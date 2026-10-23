@@ -1,0 +1,1190 @@
+{
+  "schema": "p3-C09-correction-independent-review/v1",
+  "verdict": "ACCEPT_NARROW",
+  "at": "2026-10-23T13:11:00+08:00",
+  "reviewer": "independent local Codex reviewer; not author or native Cloud execution",
+  "reviewed_commit": "05e47dc0a20f97668faa53e900570a54bdac1048",
+  "original_rejected_commit": "303e597c72b380d7cb496824eb9a0e4fd6790b8d",
+  "integration_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "scratch": "/tmp/p3-c09-correction-independent-4uh7je22",
+  "probe_count": 8,
+  "actual_caller_invocations": 9,
+  "all_passed": true,
+  "probes": [
+    {
+      "id": "P0_REAL_PRODUCER_AND_CALLER",
+      "caller": {
+        "command": [
+          "node",
+          "/tmp/p3-c09-correction-independent-4uh7je22/baseline/podcast/tools/build-transcript.mjs",
+          "ep99",
+          "--srt",
+          "ep99/c09.srt",
+          "--model",
+          "c09-independent"
+        ],
+        "cwd": "/tmp/p3-c09-correction-independent-4uh7je22/baseline/podcast",
+        "fault": null,
+        "exit_code": 0,
+        "stdout": "=== EP99 逐字稿 ===\n字幕末句 01:15（75 秒）· 3 句 · 收斂重複 0 句\nASR 修正命中 0/40 條\n  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、酒菜之聲、九菜之聲、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、我是魁叔、中美金、環球金、矽晶園、遠東瀛、音樂達、連總會、出全息、創新版、算總漲、量金金、微影、偽創、里程、新興、貴買、加選、簡達、唯創、摘盤、掉軌\n\n寫出 ep99/ep99-逐字稿.md\n寫出 ep99/transcript-timing.json\n寫出 ep99/collapsed-cues.json\n已自動產生短影音候選 ep99/shorts-candidates.json（不等於已定案或已進 Notion）\n寫出 ep99/transcript-receipt.json（review_status=asr_draft；未綁原音檔）\nVOICE_CANDIDATES_CANDIDATES_READY ep99 pairs=3 candidates=1 filtered=55 path=data/voice-lexicon-candidates/ep99.json auto_promote=false\n",
+        "stderr": ""
+      },
+      "status": "CANDIDATES_READY",
+      "eligible_episodes": [
+        "ep1",
+        "ep2",
+        "ep99"
+      ],
+      "source_method_fingerprints": [
+        {
+          "kind": "script",
+          "episode": "ep1",
+          "path": "ep1/draft.md",
+          "expected": {
+            "path": "ep1/draft.md",
+            "bytes": 184,
+            "sha256": "1b00c48a0d7bb4c8c789ee1450f9892e4584c8440c8a86633d4379b5505fad08"
+          },
+          "actual": {
+            "bytes": 184,
+            "sha256": "1b00c48a0d7bb4c8c789ee1450f9892e4584c8440c8a86633d4379b5505fad08"
+          },
+          "matches": true
+        },
+        {
+          "kind": "transcript",
+          "episode": "ep1",
+          "path": "ep1/ep1-逐字稿.md",
+          "expected": {
+            "path": "ep1/ep1-逐字稿.md",
+            "bytes": 171,
+            "sha256": "987306354b91fa464c077f2fd4aedc4aa332c2a3c6ca01393e9d1ea41374cc22"
+          },
+          "actual": {
+            "bytes": 171,
+            "sha256": "987306354b91fa464c077f2fd4aedc4aa332c2a3c6ca01393e9d1ea41374cc22"
+          },
+          "matches": true
+        },
+        {
+          "kind": "script",
+          "episode": "ep2",
+          "path": "ep2/cowork/staged/broadcast-script.md",
+          "expected": {
+            "path": "ep2/cowork/staged/broadcast-script.md",
+            "bytes": 191,
+            "sha256": "9fbf1d04b9aed86912b02b840d27e66cf2c53a6f7265d63fa89129e29b5aca96"
+          },
+          "actual": {
+            "bytes": 191,
+            "sha256": "9fbf1d04b9aed86912b02b840d27e66cf2c53a6f7265d63fa89129e29b5aca96"
+          },
+          "matches": true
+        },
+        {
+          "kind": "transcript",
+          "episode": "ep2",
+          "path": "ep2/ep2-逐字稿.md",
+          "expected": {
+            "path": "ep2/ep2-逐字稿.md",
+            "bytes": 171,
+            "sha256": "987306354b91fa464c077f2fd4aedc4aa332c2a3c6ca01393e9d1ea41374cc22"
+          },
+          "actual": {
+            "bytes": 171,
+            "sha256": "987306354b91fa464c077f2fd4aedc4aa332c2a3c6ca01393e9d1ea41374cc22"
+          },
+          "matches": true
+        },
+        {
+          "kind": "cowork/brief.writing.json",
+          "episode": "ep2",
+          "path": "ep2/cowork/brief.writing.json",
+          "expected": {
+            "path": "ep2/cowork/brief.writing.json",
+            "bytes": 117,
+            "sha256": "4895d0e91069cb04d234b325dde650f8d8e62ffa03edbdeba512d4794f3f85cc"
+          },
+          "actual": {
+            "bytes": 117,
+            "sha256": "4895d0e91069cb04d234b325dde650f8d8e62ffa03edbdeba512d4794f3f85cc"
+          },
+          "matches": true
+        },
+        {
+          "kind": "script",
+          "episode": "ep99",
+          "path": "ep99/cowork/staged/broadcast-script.md",
+          "expected": {
+            "path": "ep99/cowork/staged/broadcast-script.md",
+            "bytes": 192,
+            "sha256": "7e15d2d316c88e91cb196ddc074854b8e88efa46fc97ca0826295f2cb2a58a78"
+          },
+          "actual": {
+            "bytes": 192,
+            "sha256": "7e15d2d316c88e91cb196ddc074854b8e88efa46fc97ca0826295f2cb2a58a78"
+          },
+          "matches": true
+        },
+        {
+          "kind": "transcript",
+          "episode": "ep99",
+          "path": "ep99/ep99-逐字稿.md",
+          "expected": {
+            "path": "ep99/ep99-逐字稿.md",
+            "bytes": 844,
+            "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+          },
+          "actual": {
+            "bytes": 844,
+            "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+          },
+          "matches": true
+        },
+        {
+          "kind": "cowork/brief.writing.json",
+          "episode": "ep99",
+          "path": "ep99/cowork/brief.writing.json",
+          "expected": {
+            "path": "ep99/cowork/brief.writing.json",
+            "bytes": 119,
+            "sha256": "78e06ce3c48b51517add0b4ff13db108818eaf1c1e0137f291ee854e4a40fa07"
+          },
+          "actual": {
+            "bytes": 119,
+            "sha256": "78e06ce3c48b51517add0b4ff13db108818eaf1c1e0137f291ee854e4a40fa07"
+          },
+          "matches": true
+        },
+        {
+          "kind": "method",
+          "path": "tools/voice-lexicon-attribution.py",
+          "expected": {
+            "path": "tools/voice-lexicon-attribution.py",
+            "bytes": 9135,
+            "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+          },
+          "actual": {
+            "bytes": 9135,
+            "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+          },
+          "matches": true
+        },
+        {
+          "kind": "method",
+          "path": "tools/script-vs-delivery.py",
+          "expected": {
+            "path": "tools/script-vs-delivery.py",
+            "bytes": 18155,
+            "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+          },
+          "actual": {
+            "bytes": 18155,
+            "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+          },
+          "matches": true
+        },
+        {
+          "kind": "method",
+          "path": "tools/voice-lexicon-candidates.py",
+          "expected": {
+            "path": "tools/voice-lexicon-candidates.py",
+            "bytes": 15451,
+            "sha256": "77290a5dd73fb81c2b0662c7ee5c97187436416564d518ea52b97468a293e709"
+          },
+          "actual": {
+            "bytes": 15451,
+            "sha256": "77290a5dd73fb81c2b0662c7ee5c97187436416564d518ea52b97468a293e709"
+          },
+          "matches": true
+        }
+      ],
+      "receipt_sha256": "a1eed16a418ea392d5d0fbc4d8ea1180259dd83c6807c12db3a21a7875fef63c",
+      "transcript_receipt": {
+        "review_status": "asr_draft",
+        "outputs": [
+          {
+            "path": "ep99/ep99-逐字稿.md",
+            "matches": true
+          },
+          {
+            "path": "ep99/transcript-timing.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/collapsed-cues.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/shorts-candidates.json",
+            "matches": true
+          }
+        ],
+        "all_match": true
+      },
+      "passed": true
+    },
+    {
+      "id": "P1_SAME_INPUT_SILENT_SUCCESS_IDEMPOTENCE",
+      "caller": {
+        "command": [
+          "node",
+          "/tmp/p3-c09-correction-independent-4uh7je22/positive-idempotence/podcast/tools/build-transcript.mjs",
+          "ep99",
+          "--srt",
+          "ep99/c09.srt",
+          "--model",
+          "c09-independent"
+        ],
+        "cwd": "/tmp/p3-c09-correction-independent-4uh7je22/positive-idempotence/podcast",
+        "fault": "silent",
+        "exit_code": 0,
+        "stdout": "=== EP99 逐字稿 ===\n字幕末句 01:15（75 秒）· 3 句 · 收斂重複 0 句\nASR 修正命中 0/40 條\n  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、酒菜之聲、九菜之聲、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、我是魁叔、中美金、環球金、矽晶園、遠東瀛、音樂達、連總會、出全息、創新版、算總漲、量金金、微影、偽創、里程、新興、貴買、加選、簡達、唯創、摘盤、掉軌\n\n寫出 ep99/ep99-逐字稿.md\n寫出 ep99/transcript-timing.json\n寫出 ep99/collapsed-cues.json\n已自動產生短影音候選 ep99/shorts-candidates.json（不等於已定案或已進 Notion）\n寫出 ep99/transcript-receipt.json（review_status=asr_draft；未綁原音檔）\n",
+        "stderr": ""
+      },
+      "status": "CANDIDATES_READY",
+      "receipt_bytes_unchanged": true,
+      "output_bytes_unchanged": true,
+      "passed": true
+    },
+    {
+      "id": "N1_SAME_EPISODE_STALE_READY_TRANSCRIPT_DRIFT",
+      "caller": {
+        "command": [
+          "node",
+          "/tmp/p3-c09-correction-independent-4uh7je22/N1-same-episode-transcript-drift/podcast/tools/build-transcript.mjs",
+          "ep99",
+          "--srt",
+          "ep99/c09.srt",
+          "--model",
+          "c09-independent"
+        ],
+        "cwd": "/tmp/p3-c09-correction-independent-4uh7je22/N1-same-episode-transcript-drift/podcast",
+        "fault": "silent",
+        "exit_code": 0,
+        "stdout": "=== EP99 逐字稿 ===\n字幕末句 01:15（75 秒）· 3 句 · 收斂重複 0 句\nASR 修正命中 0/40 條\n  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、酒菜之聲、九菜之聲、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、我是魁叔、中美金、環球金、矽晶園、遠東瀛、音樂達、連總會、出全息、創新版、算總漲、量金金、微影、偽創、里程、新興、貴買、加選、簡達、唯創、摘盤、掉軌\n\n寫出 ep99/ep99-逐字稿.md\n寫出 ep99/transcript-timing.json\n寫出 ep99/collapsed-cues.json\n已自動產生短影音候選 ep99/shorts-candidates.json（不等於已定案或已進 Notion）\n寫出 ep99/transcript-receipt.json（review_status=asr_draft；未綁原音檔）\n",
+        "stderr": "VOICE_CANDIDATES_GAP ep99 候選檔讀回不符：來源 SHA 變了 ep99/ep99-逐字稿.md；逐字稿保留，候選未完成，請補跑 tools/voice-lexicon-candidates.py\n"
+      },
+      "before_voice_sha256": "a1eed16a418ea392d5d0fbc4d8ea1180259dd83c6807c12db3a21a7875fef63c",
+      "after_voice_sha256": "9afc2f1d2d41abeb2cf900d6a9c4ec43d035f0216b654f8f8f986ad3b2fe419b",
+      "gap_receipt": {
+        "schema": "voice-lexicon-candidates/1",
+        "episode": "ep99",
+        "status": "GAP",
+        "auto_promote": false,
+        "gate_changes": false,
+        "candidates": [],
+        "error": "候選檔讀回不符：來源 SHA 變了 ep99/ep99-逐字稿.md",
+        "retry": "python3 tools/voice-lexicon-candidates.py ep99"
+      },
+      "output_bytes_before": {
+        "ep99/ep99-逐字稿.md": {
+          "bytes": 844,
+          "sha256": "8ecb24a8fbf2ec58ea1cb4c6f43e4f3f4d1a4371fa5865a4ccd6ad5790a1e54f"
+        },
+        "ep99/transcript-timing.json": {
+          "bytes": 855,
+          "sha256": "6947661103c1ed5a3f1101275b0589e51dfdc38c0f9f5dc82c63edde7aaa1eae"
+        },
+        "ep99/collapsed-cues.json": {
+          "bytes": 206,
+          "sha256": "6bab7892ff552f466ff068d4ca337110941de43797c004ade0675684bbf703b9"
+        },
+        "ep99/shorts-candidates.json": {
+          "bytes": 609,
+          "sha256": "7b5ecd4a34bd806e5859f20a078ab00622436d034eab2782a9ce7e2a14338dfb"
+        }
+      },
+      "output_bytes_after": {
+        "ep99/ep99-逐字稿.md": {
+          "bytes": 844,
+          "sha256": "8ecb24a8fbf2ec58ea1cb4c6f43e4f3f4d1a4371fa5865a4ccd6ad5790a1e54f"
+        },
+        "ep99/transcript-timing.json": {
+          "bytes": 855,
+          "sha256": "6947661103c1ed5a3f1101275b0589e51dfdc38c0f9f5dc82c63edde7aaa1eae"
+        },
+        "ep99/collapsed-cues.json": {
+          "bytes": 206,
+          "sha256": "6bab7892ff552f466ff068d4ca337110941de43797c004ade0675684bbf703b9"
+        },
+        "ep99/shorts-candidates.json": {
+          "bytes": 609,
+          "sha256": "7b5ecd4a34bd806e5859f20a078ab00622436d034eab2782a9ce7e2a14338dfb"
+        }
+      },
+      "output_bytes_unchanged": true,
+      "caller_producer_methods_bytes_unchanged": true,
+      "transcript_receipt": {
+        "review_status": "asr_draft",
+        "outputs": [
+          {
+            "path": "ep99/ep99-逐字稿.md",
+            "matches": true
+          },
+          {
+            "path": "ep99/transcript-timing.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/collapsed-cues.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/shorts-candidates.json",
+            "matches": true
+          }
+        ],
+        "all_match": true
+      },
+      "passed": true,
+      "old_recorded_transcript": {
+        "path": "ep99/ep99-逐字稿.md",
+        "bytes": 844,
+        "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+      },
+      "current_transcript": {
+        "bytes": 844,
+        "sha256": "8ecb24a8fbf2ec58ea1cb4c6f43e4f3f4d1a4371fa5865a4ccd6ad5790a1e54f"
+      },
+      "drift_is_same_byte_length": true,
+      "real_producer_fresh_control": {
+        "command": [
+          "node",
+          "/tmp/p3-c09-correction-independent-4uh7je22/N1-same-episode-transcript-drift/podcast/tools/build-transcript.mjs",
+          "ep99",
+          "--srt",
+          "ep99/c09.srt",
+          "--model",
+          "c09-independent"
+        ],
+        "cwd": "/tmp/p3-c09-correction-independent-4uh7je22/N1-same-episode-transcript-drift/podcast",
+        "fault": null,
+        "exit_code": 0,
+        "stdout": "=== EP99 逐字稿 ===\n字幕末句 01:15（75 秒）· 3 句 · 收斂重複 0 句\nASR 修正命中 0/40 條\n  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、酒菜之聲、九菜之聲、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、我是魁叔、中美金、環球金、矽晶園、遠東瀛、音樂達、連總會、出全息、創新版、算總漲、量金金、微影、偽創、里程、新興、貴買、加選、簡達、唯創、摘盤、掉軌\n\n寫出 ep99/ep99-逐字稿.md\n寫出 ep99/transcript-timing.json\n寫出 ep99/collapsed-cues.json\n已自動產生短影音候選 ep99/shorts-candidates.json（不等於已定案或已進 Notion）\n寫出 ep99/transcript-receipt.json（review_status=asr_draft；未綁原音檔）\nVOICE_CANDIDATES_CANDIDATES_READY ep99 pairs=3 candidates=1 filtered=55 path=data/voice-lexicon-candidates/ep99.json auto_promote=false\n",
+        "stderr": ""
+      },
+      "fault": "PATH-only python3 exits 0 without writing; all reviewed source code unchanged"
+    },
+    {
+      "id": "N2_NULL_RECEIPT",
+      "caller": {
+        "command": [
+          "node",
+          "/tmp/p3-c09-correction-independent-4uh7je22/n2_null_receipt/podcast/tools/build-transcript.mjs",
+          "ep99",
+          "--srt",
+          "ep99/c09.srt",
+          "--model",
+          "c09-independent"
+        ],
+        "cwd": "/tmp/p3-c09-correction-independent-4uh7je22/n2_null_receipt/podcast",
+        "fault": "write",
+        "exit_code": 0,
+        "stdout": "=== EP99 逐字稿 ===\n字幕末句 01:15（75 秒）· 3 句 · 收斂重複 0 句\nASR 修正命中 0/40 條\n  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、酒菜之聲、九菜之聲、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、我是魁叔、中美金、環球金、矽晶園、遠東瀛、音樂達、連總會、出全息、創新版、算總漲、量金金、微影、偽創、里程、新興、貴買、加選、簡達、唯創、摘盤、掉軌\n\n寫出 ep99/ep99-逐字稿.md\n寫出 ep99/transcript-timing.json\n寫出 ep99/collapsed-cues.json\n已自動產生短影音候選 ep99/shorts-candidates.json（不等於已定案或已進 Notion）\n寫出 ep99/transcript-receipt.json（review_status=asr_draft；未綁原音檔）\n",
+        "stderr": "VOICE_CANDIDATES_GAP ep99 候選檔讀回不符：候選檔不是 JSON 物件；逐字稿保留，候選未完成，請補跑 tools/voice-lexicon-candidates.py\n"
+      },
+      "before_voice_sha256": "a1eed16a418ea392d5d0fbc4d8ea1180259dd83c6807c12db3a21a7875fef63c",
+      "after_voice_sha256": "c6fff2820b9bb67598639d4c71587b221c7ef27a504345f2a0b897ce7b826ee0",
+      "gap_receipt": {
+        "schema": "voice-lexicon-candidates/1",
+        "episode": "ep99",
+        "status": "GAP",
+        "auto_promote": false,
+        "gate_changes": false,
+        "candidates": [],
+        "error": "候選檔讀回不符：候選檔不是 JSON 物件",
+        "retry": "python3 tools/voice-lexicon-candidates.py ep99"
+      },
+      "output_bytes_before": {
+        "ep99/ep99-逐字稿.md": {
+          "bytes": 844,
+          "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+        },
+        "ep99/transcript-timing.json": {
+          "bytes": 855,
+          "sha256": "b21322e5542117149c39debccd99097d47a93ecb0fc120f8aedb58ae43c0641a"
+        },
+        "ep99/collapsed-cues.json": {
+          "bytes": 206,
+          "sha256": "6bab7892ff552f466ff068d4ca337110941de43797c004ade0675684bbf703b9"
+        },
+        "ep99/shorts-candidates.json": {
+          "bytes": 609,
+          "sha256": "23028ee41658a4a94ecf3f0a68cb8c5df67f8a51a879287db59c5f19e0ae4b1b"
+        }
+      },
+      "output_bytes_after": {
+        "ep99/ep99-逐字稿.md": {
+          "bytes": 844,
+          "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+        },
+        "ep99/transcript-timing.json": {
+          "bytes": 855,
+          "sha256": "b21322e5542117149c39debccd99097d47a93ecb0fc120f8aedb58ae43c0641a"
+        },
+        "ep99/collapsed-cues.json": {
+          "bytes": 206,
+          "sha256": "6bab7892ff552f466ff068d4ca337110941de43797c004ade0675684bbf703b9"
+        },
+        "ep99/shorts-candidates.json": {
+          "bytes": 609,
+          "sha256": "23028ee41658a4a94ecf3f0a68cb8c5df67f8a51a879287db59c5f19e0ae4b1b"
+        }
+      },
+      "output_bytes_unchanged": true,
+      "caller_producer_methods_bytes_unchanged": true,
+      "transcript_receipt": {
+        "review_status": "asr_draft",
+        "outputs": [
+          {
+            "path": "ep99/ep99-逐字稿.md",
+            "matches": true
+          },
+          {
+            "path": "ep99/transcript-timing.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/collapsed-cues.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/shorts-candidates.json",
+            "matches": true
+          }
+        ],
+        "all_match": true
+      },
+      "passed": true
+    },
+    {
+      "id": "N2_MALFORMED_JSON",
+      "caller": {
+        "command": [
+          "node",
+          "/tmp/p3-c09-correction-independent-4uh7je22/n2_malformed_json/podcast/tools/build-transcript.mjs",
+          "ep99",
+          "--srt",
+          "ep99/c09.srt",
+          "--model",
+          "c09-independent"
+        ],
+        "cwd": "/tmp/p3-c09-correction-independent-4uh7je22/n2_malformed_json/podcast",
+        "fault": "write",
+        "exit_code": 0,
+        "stdout": "=== EP99 逐字稿 ===\n字幕末句 01:15（75 秒）· 3 句 · 收斂重複 0 句\nASR 修正命中 0/40 條\n  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、酒菜之聲、九菜之聲、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、我是魁叔、中美金、環球金、矽晶園、遠東瀛、音樂達、連總會、出全息、創新版、算總漲、量金金、微影、偽創、里程、新興、貴買、加選、簡達、唯創、摘盤、掉軌\n\n寫出 ep99/ep99-逐字稿.md\n寫出 ep99/transcript-timing.json\n寫出 ep99/collapsed-cues.json\n已自動產生短影音候選 ep99/shorts-candidates.json（不等於已定案或已進 Notion）\n寫出 ep99/transcript-receipt.json（review_status=asr_draft；未綁原音檔）\n",
+        "stderr": "VOICE_CANDIDATES_GAP ep99 候選檔讀回不符：Unexpected end of JSON input；逐字稿保留，候選未完成，請補跑 tools/voice-lexicon-candidates.py\n"
+      },
+      "before_voice_sha256": "a1eed16a418ea392d5d0fbc4d8ea1180259dd83c6807c12db3a21a7875fef63c",
+      "after_voice_sha256": "6b4a6ff00fb51cdce154df4f48962b894fd8524bf2ae3582237ec9ea283e487b",
+      "gap_receipt": {
+        "schema": "voice-lexicon-candidates/1",
+        "episode": "ep99",
+        "status": "GAP",
+        "auto_promote": false,
+        "gate_changes": false,
+        "candidates": [],
+        "error": "候選檔讀回不符：Unexpected end of JSON input",
+        "retry": "python3 tools/voice-lexicon-candidates.py ep99"
+      },
+      "output_bytes_before": {
+        "ep99/ep99-逐字稿.md": {
+          "bytes": 844,
+          "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+        },
+        "ep99/transcript-timing.json": {
+          "bytes": 855,
+          "sha256": "b21322e5542117149c39debccd99097d47a93ecb0fc120f8aedb58ae43c0641a"
+        },
+        "ep99/collapsed-cues.json": {
+          "bytes": 206,
+          "sha256": "6bab7892ff552f466ff068d4ca337110941de43797c004ade0675684bbf703b9"
+        },
+        "ep99/shorts-candidates.json": {
+          "bytes": 609,
+          "sha256": "23028ee41658a4a94ecf3f0a68cb8c5df67f8a51a879287db59c5f19e0ae4b1b"
+        }
+      },
+      "output_bytes_after": {
+        "ep99/ep99-逐字稿.md": {
+          "bytes": 844,
+          "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+        },
+        "ep99/transcript-timing.json": {
+          "bytes": 855,
+          "sha256": "b21322e5542117149c39debccd99097d47a93ecb0fc120f8aedb58ae43c0641a"
+        },
+        "ep99/collapsed-cues.json": {
+          "bytes": 206,
+          "sha256": "6bab7892ff552f466ff068d4ca337110941de43797c004ade0675684bbf703b9"
+        },
+        "ep99/shorts-candidates.json": {
+          "bytes": 609,
+          "sha256": "23028ee41658a4a94ecf3f0a68cb8c5df67f8a51a879287db59c5f19e0ae4b1b"
+        }
+      },
+      "output_bytes_unchanged": true,
+      "caller_producer_methods_bytes_unchanged": true,
+      "transcript_receipt": {
+        "review_status": "asr_draft",
+        "outputs": [
+          {
+            "path": "ep99/ep99-逐字稿.md",
+            "matches": true
+          },
+          {
+            "path": "ep99/transcript-timing.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/collapsed-cues.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/shorts-candidates.json",
+            "matches": true
+          }
+        ],
+        "all_match": true
+      },
+      "passed": true
+    },
+    {
+      "id": "N2_ARRAY_WRONG_SHAPE",
+      "caller": {
+        "command": [
+          "node",
+          "/tmp/p3-c09-correction-independent-4uh7je22/n2_array_wrong_shape/podcast/tools/build-transcript.mjs",
+          "ep99",
+          "--srt",
+          "ep99/c09.srt",
+          "--model",
+          "c09-independent"
+        ],
+        "cwd": "/tmp/p3-c09-correction-independent-4uh7je22/n2_array_wrong_shape/podcast",
+        "fault": "write",
+        "exit_code": 0,
+        "stdout": "=== EP99 逐字稿 ===\n字幕末句 01:15（75 秒）· 3 句 · 收斂重複 0 句\nASR 修正命中 0/40 條\n  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、酒菜之聲、九菜之聲、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、我是魁叔、中美金、環球金、矽晶園、遠東瀛、音樂達、連總會、出全息、創新版、算總漲、量金金、微影、偽創、里程、新興、貴買、加選、簡達、唯創、摘盤、掉軌\n\n寫出 ep99/ep99-逐字稿.md\n寫出 ep99/transcript-timing.json\n寫出 ep99/collapsed-cues.json\n已自動產生短影音候選 ep99/shorts-candidates.json（不等於已定案或已進 Notion）\n寫出 ep99/transcript-receipt.json（review_status=asr_draft；未綁原音檔）\n",
+        "stderr": "VOICE_CANDIDATES_GAP ep99 候選檔讀回不符：候選檔不是 JSON 物件；逐字稿保留，候選未完成，請補跑 tools/voice-lexicon-candidates.py\n"
+      },
+      "before_voice_sha256": "a1eed16a418ea392d5d0fbc4d8ea1180259dd83c6807c12db3a21a7875fef63c",
+      "after_voice_sha256": "c6fff2820b9bb67598639d4c71587b221c7ef27a504345f2a0b897ce7b826ee0",
+      "gap_receipt": {
+        "schema": "voice-lexicon-candidates/1",
+        "episode": "ep99",
+        "status": "GAP",
+        "auto_promote": false,
+        "gate_changes": false,
+        "candidates": [],
+        "error": "候選檔讀回不符：候選檔不是 JSON 物件",
+        "retry": "python3 tools/voice-lexicon-candidates.py ep99"
+      },
+      "output_bytes_before": {
+        "ep99/ep99-逐字稿.md": {
+          "bytes": 844,
+          "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+        },
+        "ep99/transcript-timing.json": {
+          "bytes": 855,
+          "sha256": "b21322e5542117149c39debccd99097d47a93ecb0fc120f8aedb58ae43c0641a"
+        },
+        "ep99/collapsed-cues.json": {
+          "bytes": 206,
+          "sha256": "6bab7892ff552f466ff068d4ca337110941de43797c004ade0675684bbf703b9"
+        },
+        "ep99/shorts-candidates.json": {
+          "bytes": 609,
+          "sha256": "23028ee41658a4a94ecf3f0a68cb8c5df67f8a51a879287db59c5f19e0ae4b1b"
+        }
+      },
+      "output_bytes_after": {
+        "ep99/ep99-逐字稿.md": {
+          "bytes": 844,
+          "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+        },
+        "ep99/transcript-timing.json": {
+          "bytes": 855,
+          "sha256": "b21322e5542117149c39debccd99097d47a93ecb0fc120f8aedb58ae43c0641a"
+        },
+        "ep99/collapsed-cues.json": {
+          "bytes": 206,
+          "sha256": "6bab7892ff552f466ff068d4ca337110941de43797c004ade0675684bbf703b9"
+        },
+        "ep99/shorts-candidates.json": {
+          "bytes": 609,
+          "sha256": "23028ee41658a4a94ecf3f0a68cb8c5df67f8a51a879287db59c5f19e0ae4b1b"
+        }
+      },
+      "output_bytes_unchanged": true,
+      "caller_producer_methods_bytes_unchanged": true,
+      "transcript_receipt": {
+        "review_status": "asr_draft",
+        "outputs": [
+          {
+            "path": "ep99/ep99-逐字稿.md",
+            "matches": true
+          },
+          {
+            "path": "ep99/transcript-timing.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/collapsed-cues.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/shorts-candidates.json",
+            "matches": true
+          }
+        ],
+        "all_match": true
+      },
+      "passed": true
+    },
+    {
+      "id": "N2_CORPUS_WRONG_SHAPE",
+      "caller": {
+        "command": [
+          "node",
+          "/tmp/p3-c09-correction-independent-4uh7je22/n2_corpus_wrong_shape/podcast/tools/build-transcript.mjs",
+          "ep99",
+          "--srt",
+          "ep99/c09.srt",
+          "--model",
+          "c09-independent"
+        ],
+        "cwd": "/tmp/p3-c09-correction-independent-4uh7je22/n2_corpus_wrong_shape/podcast",
+        "fault": "write",
+        "exit_code": 0,
+        "stdout": "=== EP99 逐字稿 ===\n字幕末句 01:15（75 秒）· 3 句 · 收斂重複 0 句\nASR 修正命中 0/40 條\n  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、酒菜之聲、九菜之聲、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、我是魁叔、中美金、環球金、矽晶園、遠東瀛、音樂達、連總會、出全息、創新版、算總漲、量金金、微影、偽創、里程、新興、貴買、加選、簡達、唯創、摘盤、掉軌\n\n寫出 ep99/ep99-逐字稿.md\n寫出 ep99/transcript-timing.json\n寫出 ep99/collapsed-cues.json\n已自動產生短影音候選 ep99/shorts-candidates.json（不等於已定案或已進 Notion）\n寫出 ep99/transcript-receipt.json（review_status=asr_draft；未綁原音檔）\n",
+        "stderr": "VOICE_CANDIDATES_GAP ep99 候選檔讀回不符：corpus 結構不符或本集不在 eligible；逐字稿保留，候選未完成，請補跑 tools/voice-lexicon-candidates.py\n"
+      },
+      "before_voice_sha256": "a1eed16a418ea392d5d0fbc4d8ea1180259dd83c6807c12db3a21a7875fef63c",
+      "after_voice_sha256": "c4e6ab039301bd2a8a1d91e42e15fa395b5ead87209c3679f242252c0401e4a5",
+      "gap_receipt": {
+        "schema": "voice-lexicon-candidates/1",
+        "episode": "ep99",
+        "status": "GAP",
+        "auto_promote": false,
+        "gate_changes": false,
+        "candidates": [],
+        "error": "候選檔讀回不符：corpus 結構不符或本集不在 eligible",
+        "retry": "python3 tools/voice-lexicon-candidates.py ep99"
+      },
+      "output_bytes_before": {
+        "ep99/ep99-逐字稿.md": {
+          "bytes": 844,
+          "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+        },
+        "ep99/transcript-timing.json": {
+          "bytes": 855,
+          "sha256": "b21322e5542117149c39debccd99097d47a93ecb0fc120f8aedb58ae43c0641a"
+        },
+        "ep99/collapsed-cues.json": {
+          "bytes": 206,
+          "sha256": "6bab7892ff552f466ff068d4ca337110941de43797c004ade0675684bbf703b9"
+        },
+        "ep99/shorts-candidates.json": {
+          "bytes": 609,
+          "sha256": "23028ee41658a4a94ecf3f0a68cb8c5df67f8a51a879287db59c5f19e0ae4b1b"
+        }
+      },
+      "output_bytes_after": {
+        "ep99/ep99-逐字稿.md": {
+          "bytes": 844,
+          "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+        },
+        "ep99/transcript-timing.json": {
+          "bytes": 855,
+          "sha256": "b21322e5542117149c39debccd99097d47a93ecb0fc120f8aedb58ae43c0641a"
+        },
+        "ep99/collapsed-cues.json": {
+          "bytes": 206,
+          "sha256": "6bab7892ff552f466ff068d4ca337110941de43797c004ade0675684bbf703b9"
+        },
+        "ep99/shorts-candidates.json": {
+          "bytes": 609,
+          "sha256": "23028ee41658a4a94ecf3f0a68cb8c5df67f8a51a879287db59c5f19e0ae4b1b"
+        }
+      },
+      "output_bytes_unchanged": true,
+      "caller_producer_methods_bytes_unchanged": true,
+      "transcript_receipt": {
+        "review_status": "asr_draft",
+        "outputs": [
+          {
+            "path": "ep99/ep99-逐字稿.md",
+            "matches": true
+          },
+          {
+            "path": "ep99/transcript-timing.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/collapsed-cues.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/shorts-candidates.json",
+            "matches": true
+          }
+        ],
+        "all_match": true
+      },
+      "passed": true
+    },
+    {
+      "id": "N3_BRIEF_FINGERPRINT_DRIFT",
+      "caller": {
+        "command": [
+          "node",
+          "/tmp/p3-c09-correction-independent-4uh7je22/N3-brief-sha-drift/podcast/tools/build-transcript.mjs",
+          "ep99",
+          "--srt",
+          "ep99/c09.srt",
+          "--model",
+          "c09-independent"
+        ],
+        "cwd": "/tmp/p3-c09-correction-independent-4uh7je22/N3-brief-sha-drift/podcast",
+        "fault": "silent",
+        "exit_code": 0,
+        "stdout": "=== EP99 逐字稿 ===\n字幕末句 01:15（75 秒）· 3 句 · 收斂重複 0 句\nASR 修正命中 0/40 條\n  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、酒菜之聲、九菜之聲、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、我是魁叔、中美金、環球金、矽晶園、遠東瀛、音樂達、連總會、出全息、創新版、算總漲、量金金、微影、偽創、里程、新興、貴買、加選、簡達、唯創、摘盤、掉軌\n\n寫出 ep99/ep99-逐字稿.md\n寫出 ep99/transcript-timing.json\n寫出 ep99/collapsed-cues.json\n已自動產生短影音候選 ep99/shorts-candidates.json（不等於已定案或已進 Notion）\n寫出 ep99/transcript-receipt.json（review_status=asr_draft；未綁原音檔）\n",
+        "stderr": "VOICE_CANDIDATES_GAP ep99 候選檔讀回不符：來源 SHA 變了 ep99/cowork/brief.writing.json；逐字稿保留，候選未完成，請補跑 tools/voice-lexicon-candidates.py\n"
+      },
+      "before_voice_sha256": "a1eed16a418ea392d5d0fbc4d8ea1180259dd83c6807c12db3a21a7875fef63c",
+      "after_voice_sha256": "3b782b36e12aee346122bce247c4d1b6b3acb3574527b2e1b67001937f895298",
+      "gap_receipt": {
+        "schema": "voice-lexicon-candidates/1",
+        "episode": "ep99",
+        "status": "GAP",
+        "auto_promote": false,
+        "gate_changes": false,
+        "candidates": [],
+        "error": "候選檔讀回不符：來源 SHA 變了 ep99/cowork/brief.writing.json",
+        "retry": "python3 tools/voice-lexicon-candidates.py ep99"
+      },
+      "output_bytes_before": {
+        "ep99/ep99-逐字稿.md": {
+          "bytes": 844,
+          "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+        },
+        "ep99/transcript-timing.json": {
+          "bytes": 855,
+          "sha256": "b21322e5542117149c39debccd99097d47a93ecb0fc120f8aedb58ae43c0641a"
+        },
+        "ep99/collapsed-cues.json": {
+          "bytes": 206,
+          "sha256": "6bab7892ff552f466ff068d4ca337110941de43797c004ade0675684bbf703b9"
+        },
+        "ep99/shorts-candidates.json": {
+          "bytes": 609,
+          "sha256": "23028ee41658a4a94ecf3f0a68cb8c5df67f8a51a879287db59c5f19e0ae4b1b"
+        }
+      },
+      "output_bytes_after": {
+        "ep99/ep99-逐字稿.md": {
+          "bytes": 844,
+          "sha256": "89ef0dbce02806b98f75abf36a7fe4bab10ad752db8180077d62903d1d6114d9"
+        },
+        "ep99/transcript-timing.json": {
+          "bytes": 855,
+          "sha256": "b21322e5542117149c39debccd99097d47a93ecb0fc120f8aedb58ae43c0641a"
+        },
+        "ep99/collapsed-cues.json": {
+          "bytes": 206,
+          "sha256": "6bab7892ff552f466ff068d4ca337110941de43797c004ade0675684bbf703b9"
+        },
+        "ep99/shorts-candidates.json": {
+          "bytes": 609,
+          "sha256": "23028ee41658a4a94ecf3f0a68cb8c5df67f8a51a879287db59c5f19e0ae4b1b"
+        }
+      },
+      "output_bytes_unchanged": true,
+      "caller_producer_methods_bytes_unchanged": true,
+      "transcript_receipt": {
+        "review_status": "asr_draft",
+        "outputs": [
+          {
+            "path": "ep99/ep99-逐字稿.md",
+            "matches": true
+          },
+          {
+            "path": "ep99/transcript-timing.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/collapsed-cues.json",
+            "matches": true
+          },
+          {
+            "path": "ep99/shorts-candidates.json",
+            "matches": true
+          }
+        ],
+        "all_match": true
+      },
+      "passed": true,
+      "brief_before": {
+        "bytes": 119,
+        "sha256": "78e06ce3c48b51517add0b4ff13db108818eaf1c1e0137f291ee854e4a40fa07"
+      },
+      "brief_after": {
+        "bytes": 119,
+        "sha256": "ef2798ee2cb3516bf938c6e186f9e50f56d203facde887d1560bc148b18a7cbf"
+      },
+      "drift_is_same_byte_length": true
+    }
+  ],
+  "applied_source_matches_git_commit": {
+    "podcast/tools/lib/post-transcript-voice.mjs": {
+      "git_blob_sha256": "b5842cdb55c107a5a0f6bc9fbe5c01ed0c4b484ddf620ce1e0a81ff38d578c53",
+      "integration_sha256": "b5842cdb55c107a5a0f6bc9fbe5c01ed0c4b484ddf620ce1e0a81ff38d578c53",
+      "matches": true
+    },
+    "podcast/tools/voice-lexicon-candidates.py": {
+      "git_blob_sha256": "77290a5dd73fb81c2b0662c7ee5c97187436416564d518ea52b97468a293e709",
+      "integration_sha256": "77290a5dd73fb81c2b0662c7ee5c97187436416564d518ea52b97468a293e709",
+      "matches": true
+    },
+    "podcast/tools/post-transcript-voice.consumer.test.mjs": {
+      "git_blob_sha256": "854e4b02011da392b18c0a27a4f32ccc9d713177f14860a325d0755a716f0668",
+      "integration_sha256": "854e4b02011da392b18c0a27a4f32ccc9d713177f14860a325d0755a716f0668",
+      "matches": true
+    },
+    "podcast/tools/voice-lexicon-candidates.test.mjs": {
+      "git_blob_sha256": "ce80f0274ba1ff61bdc8c1e9bff8db2f16cf2c96bd8b75df02e31ab6ffdb933c",
+      "integration_sha256": "ce80f0274ba1ff61bdc8c1e9bff8db2f16cf2c96bd8b75df02e31ab6ffdb933c",
+      "matches": true
+    }
+  },
+  "integration_source_before": {
+    "podcast/tools/build-transcript.mjs": {
+      "bytes": 26782,
+      "sha256": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931"
+    },
+    "podcast/tools/lib/post-transcript-voice.mjs": {
+      "bytes": 7521,
+      "sha256": "b5842cdb55c107a5a0f6bc9fbe5c01ed0c4b484ddf620ce1e0a81ff38d578c53"
+    },
+    "podcast/tools/voice-lexicon-candidates.py": {
+      "bytes": 15451,
+      "sha256": "77290a5dd73fb81c2b0662c7ee5c97187436416564d518ea52b97468a293e709"
+    },
+    "podcast/tools/post-transcript-voice.consumer.test.mjs": {
+      "bytes": 14404,
+      "sha256": "854e4b02011da392b18c0a27a4f32ccc9d713177f14860a325d0755a716f0668"
+    },
+    "podcast/tools/voice-lexicon-candidates.test.mjs": {
+      "bytes": 11107,
+      "sha256": "ce80f0274ba1ff61bdc8c1e9bff8db2f16cf2c96bd8b75df02e31ab6ffdb933c"
+    },
+    "podcast/tools/lib/shorts-candidates.mjs": {
+      "bytes": 5528,
+      "sha256": "d98f47e1be473506ba994b3edc49f2cd6a377982001e1932493fb11f8cd77814"
+    },
+    "podcast/tools/asr-fixes.json": {
+      "bytes": 78634,
+      "sha256": "7f102dd8a414c2f5a48be5247818ae07144270f73fbb07c6b16ebf34e2f36d3e"
+    },
+    "podcast/voice-lexicon-奎叔.md": {
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    },
+    "podcast/pre-write-transcript-review.md": {
+      "bytes": 6861,
+      "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+    },
+    "podcast/tools/script-vs-delivery.py": {
+      "bytes": 18155,
+      "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+    },
+    "podcast/tools/voice-edit-verify.py": {
+      "bytes": 7748,
+      "sha256": "c64ad0ccacfd303e496a90d57fbbe2ba6cb4b27d37a52a65be9b9b81cc3aff5c"
+    },
+    "podcast/tools/voice-lexicon-attribution.py": {
+      "bytes": 9135,
+      "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+    }
+  },
+  "integration_source_after": {
+    "podcast/tools/build-transcript.mjs": {
+      "bytes": 26782,
+      "sha256": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931"
+    },
+    "podcast/tools/lib/post-transcript-voice.mjs": {
+      "bytes": 7521,
+      "sha256": "b5842cdb55c107a5a0f6bc9fbe5c01ed0c4b484ddf620ce1e0a81ff38d578c53"
+    },
+    "podcast/tools/voice-lexicon-candidates.py": {
+      "bytes": 15451,
+      "sha256": "77290a5dd73fb81c2b0662c7ee5c97187436416564d518ea52b97468a293e709"
+    },
+    "podcast/tools/post-transcript-voice.consumer.test.mjs": {
+      "bytes": 14404,
+      "sha256": "854e4b02011da392b18c0a27a4f32ccc9d713177f14860a325d0755a716f0668"
+    },
+    "podcast/tools/voice-lexicon-candidates.test.mjs": {
+      "bytes": 11107,
+      "sha256": "ce80f0274ba1ff61bdc8c1e9bff8db2f16cf2c96bd8b75df02e31ab6ffdb933c"
+    },
+    "podcast/tools/lib/shorts-candidates.mjs": {
+      "bytes": 5528,
+      "sha256": "d98f47e1be473506ba994b3edc49f2cd6a377982001e1932493fb11f8cd77814"
+    },
+    "podcast/tools/asr-fixes.json": {
+      "bytes": 78634,
+      "sha256": "7f102dd8a414c2f5a48be5247818ae07144270f73fbb07c6b16ebf34e2f36d3e"
+    },
+    "podcast/voice-lexicon-奎叔.md": {
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    },
+    "podcast/pre-write-transcript-review.md": {
+      "bytes": 6861,
+      "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+    },
+    "podcast/tools/script-vs-delivery.py": {
+      "bytes": 18155,
+      "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+    },
+    "podcast/tools/voice-edit-verify.py": {
+      "bytes": 7748,
+      "sha256": "c64ad0ccacfd303e496a90d57fbbe2ba6cb4b27d37a52a65be9b9b81cc3aff5c"
+    },
+    "podcast/tools/voice-lexicon-attribution.py": {
+      "bytes": 9135,
+      "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+    }
+  },
+  "integration_sources_unchanged": true,
+  "protected_five_unchanged": true,
+  "formal": false,
+  "author_tests_run": false,
+  "scope": "one targeted correction review for stale same-episode READY after current transcript/brief drift, silent-success idempotence and null/malformed/wrong-shape non-blocking real caller; no lexicon/editorial/native/formal approval",
+  "protected_five_git_tree_comparison": [
+    {
+      "path": "podcast/voice-lexicon-奎叔.md",
+      "versions": {
+        "ee1f967dab3a0c369d6616fac52178a30d437eaf": {
+          "bytes": 13744,
+          "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+        },
+        "303e597c72b380d7cb496824eb9a0e4fd6790b8d": {
+          "bytes": 13744,
+          "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+        },
+        "05e47dc0a20f97668faa53e900570a54bdac1048": {
+          "bytes": 13744,
+          "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+        },
+        "integration_worktree": {
+          "bytes": 13744,
+          "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+        }
+      },
+      "all_identical": true
+    },
+    {
+      "path": "podcast/pre-write-transcript-review.md",
+      "versions": {
+        "ee1f967dab3a0c369d6616fac52178a30d437eaf": {
+          "bytes": 6861,
+          "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+        },
+        "303e597c72b380d7cb496824eb9a0e4fd6790b8d": {
+          "bytes": 6861,
+          "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+        },
+        "05e47dc0a20f97668faa53e900570a54bdac1048": {
+          "bytes": 6861,
+          "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+        },
+        "integration_worktree": {
+          "bytes": 6861,
+          "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+        }
+      },
+      "all_identical": true
+    },
+    {
+      "path": "podcast/tools/script-vs-delivery.py",
+      "versions": {
+        "ee1f967dab3a0c369d6616fac52178a30d437eaf": {
+          "bytes": 18155,
+          "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+        },
+        "303e597c72b380d7cb496824eb9a0e4fd6790b8d": {
+          "bytes": 18155,
+          "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+        },
+        "05e47dc0a20f97668faa53e900570a54bdac1048": {
+          "bytes": 18155,
+          "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+        },
+        "integration_worktree": {
+          "bytes": 18155,
+          "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+        }
+      },
+      "all_identical": true
+    },
+    {
+      "path": "podcast/tools/voice-edit-verify.py",
+      "versions": {
+        "ee1f967dab3a0c369d6616fac52178a30d437eaf": {
+          "bytes": 7748,
+          "sha256": "c64ad0ccacfd303e496a90d57fbbe2ba6cb4b27d37a52a65be9b9b81cc3aff5c"
+        },
+        "303e597c72b380d7cb496824eb9a0e4fd6790b8d": {
+          "bytes": 7748,
+          "sha256": "c64ad0ccacfd303e496a90d57fbbe2ba6cb4b27d37a52a65be9b9b81cc3aff5c"
+        },
+        "05e47dc0a20f97668faa53e900570a54bdac1048": {
+          "bytes": 7748,
+          "sha256": "c64ad0ccacfd303e496a90d57fbbe2ba6cb4b27d37a52a65be9b9b81cc3aff5c"
+        },
+        "integration_worktree": {
+          "bytes": 7748,
+          "sha256": "c64ad0ccacfd303e496a90d57fbbe2ba6cb4b27d37a52a65be9b9b81cc3aff5c"
+        }
+      },
+      "all_identical": true
+    },
+    {
+      "path": "podcast/tools/voice-lexicon-attribution.py",
+      "versions": {
+        "ee1f967dab3a0c369d6616fac52178a30d437eaf": {
+          "bytes": 9135,
+          "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+        },
+        "303e597c72b380d7cb496824eb9a0e4fd6790b8d": {
+          "bytes": 9135,
+          "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+        },
+        "05e47dc0a20f97668faa53e900570a54bdac1048": {
+          "bytes": 9135,
+          "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+        },
+        "integration_worktree": {
+          "bytes": 9135,
+          "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+        }
+      },
+      "all_identical": true
+    }
+  ],
+  "review_at": "2026-10-23T13:12:45+08:00",
+  "shared_context": {
+    "status": "PASS",
+    "revision": 84,
+    "state_sha256": "a4c0e1ae6ab4498a5daa5a0eec080f766848939e27a0e9bfef0495cccec675d0"
+  },
+  "graph": {
+    "project": "podcast-runtime-review",
+    "generation": "2026-10-07T14:05:35Z",
+    "root": "/home/chenkuichen/app/jcv-podcast/podcast/tools",
+    "symbol_positive": "lib.post-transcript-voice.runPostTranscriptVoice",
+    "coverage": "best effort; new consumer test freshness missing",
+    "current_source_and_git_blob_fallback": true,
+    "graph_used_as_current_behavior_proof": false
+  },
+  "input_report_receipts": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/claude/C09-independent-review.md",
+      "bytes": 5287,
+      "sha256": "4bb4a50a1b386a9e73a17262eb0b22c81d76aa4ddd0e2c3f4ba86ddb93bc5ecd"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/claude/C09-independent-review.json",
+      "bytes": 12823,
+      "sha256": "47484e5de74b240f0d2eac575881b16b7c82c23b97dffb2397f998449aea121e"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/claude/C09-recovery.json",
+      "bytes": 1890,
+      "sha256": "5d7078c81093c39409e56ddb5f0e86992d4fa202673beac8715da9ddfdae6ac6"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/claude/voice-maintenance-fix-result.md",
+      "bytes": 8517,
+      "sha256": "b1222e1f028d6c8a0b0d34ffd1e6fb9989a762c4063c091cc2136893b0fafb46"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/claude/voice-maintenance-fix-result.json",
+      "bytes": 4704,
+      "sha256": "bc9f4d88bb8acfd5a22e719ca2f674d31e05a175d11f68d0085ea30c510fa938"
+    }
+  ],
+  "real_producer_receipt_summary": {
+    "schema": "voice-lexicon-candidates/1",
+    "episode": "ep99",
+    "status": "CANDIDATES_READY",
+    "auto_promote": false,
+    "gate_changes": false,
+    "maintenance": {
+      "source_selection": "voice-lexicon-attribution.build_corpus(include_staged=True)＋同集 brief／稿首集號／recording-binding 驗證",
+      "staged_source_limited_episodes": [
+        "ep2",
+        "ep99"
+      ],
+      "candidate_status": "CANDIDATE_ONLY",
+      "approval": "pending_cowork_review",
+      "writes": [
+        "data/voice-lexicon-candidates/ep<N>.json"
+      ],
+      "not_written": [
+        "voice-lexicon-奎叔.md",
+        "稿件",
+        "逐字稿",
+        "gate／禁語"
+      ]
+    },
+    "candidate_count": 1,
+    "all_candidates_pending": true,
+    "independently_rehashed_fingerprint_count": 11,
+    "source_selection": [
+      {
+        "episode": "ep1",
+        "script_kind": "draft.md",
+        "baseline": "current_draft_unverified_at_recording",
+        "eligible": true
+      },
+      {
+        "episode": "ep2",
+        "script_kind": "cowork/staged/broadcast-script.md",
+        "baseline": "current_staged_unverified_at_recording",
+        "eligible": true
+      },
+      {
+        "episode": "ep99",
+        "script_kind": "cowork/staged/broadcast-script.md",
+        "baseline": "current_staged_unverified_at_recording",
+        "eligible": true
+      }
+    ]
+  },
+  "runtime_versions": {
+    "node": "v24.13.1",
+    "python": "Python 3.12.3"
+  },
+  "narrow_acceptance": {
+    "N1_same_episode_stale_ready_fixed": true,
+    "N2_nonblocking_shape_readback_fixed": true,
+    "same_input_silent_success_idempotent": true,
+    "one_additional_source_group": "same-byte-length brief SHA drift",
+    "full_author_suite_run": false,
+    "source_code_changed_by_reviewer": false,
+    "git_stage_commit_by_reviewer": false,
+    "audio_or_external_source_used": false,
+    "native_desktop_acceptance": false,
+    "lexicon_or_speaker_attribution_approval": false,
+    "formal_acceptance": false
+  },
+  "report_receipt": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/C09-correction-independent-review.md",
+    "bytes": 4694,
+    "sha256": "5210e19e2a2fc6c80e093fb89799ae6bec5e4f6674b7e36f6ae0a9583c4f2575"
+  }
+}

@@ -1,0 +1,414 @@
+{
+  "schema": "voice-maintenance-result/1",
+  "task": "P3 C09 錄後口吻維護接線",
+  "date": "2026-10-23",
+  "repo": "qw2811569/jcv-podcast",
+  "base_commit": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "base_branch": "p3/b3-r2-completion-20261022",
+  "work_branch": "claude/voice-lexicon-staged-source-kr4nun",
+  "changed_files": [
+    {
+      "path": "podcast/tools/voice-lexicon-candidates.py",
+      "bytes": 15451,
+      "sha256": "77290a5dd73fb81c2b0662c7ee5c97187436416564d518ea52b97468a293e709"
+    },
+    {
+      "path": "podcast/tools/lib/post-transcript-voice.mjs",
+      "bytes": 2763,
+      "sha256": "37ffedc543dde02a7344647727fe4f651eaa822cfc3434d65b9158431a922b99"
+    },
+    {
+      "path": "podcast/tools/voice-lexicon-candidates.test.mjs",
+      "bytes": 11107,
+      "sha256": "ce80f0274ba1ff61bdc8c1e9bff8db2f16cf2c96bd8b75df02e31ab6ffdb933c"
+    },
+    {
+      "path": "podcast/tools/post-transcript-voice.consumer.test.mjs",
+      "bytes": 3475,
+      "sha256": "59c456492d83889f445696ccf7beccb1f9d07409cd78fa33eb1537d736075261"
+    }
+  ],
+  "protected_files_unchanged": [
+    {
+      "path": "podcast/tools/voice-lexicon-attribution.py",
+      "bytes": 9135,
+      "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+    },
+    {
+      "path": "podcast/tools/script-vs-delivery.py",
+      "bytes": 18155,
+      "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+    },
+    {
+      "path": "podcast/tools/voice-edit-verify.py",
+      "bytes": 7748,
+      "sha256": "c64ad0ccacfd303e496a90d57fbbe2ba6cb4b27d37a52a65be9b9b81cc3aff5c"
+    },
+    {
+      "path": "podcast/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    }
+  ],
+  "protected_files_absent_in_checkout": [
+    "pre-write-transcript-review.md（本 checkout 未找到，未建立、未修改）"
+  ],
+  "tests": {
+    "scope": "cloud container 本地 node --test 隔離 fixture（tmpdir）；非 native 主機、非 formal／正式環境、未接 Notion／音訊",
+    "command": "node --test podcast/tools/voice-lexicon-candidates.test.mjs podcast/tools/post-transcript-voice.test.mjs podcast/tools/post-transcript-voice.consumer.test.mjs podcast/tools/build-transcript.test.mjs",
+    "runtime": {
+      "node": "v22.22.0",
+      "python": "Python 3.13.16"
+    },
+    "total": 28,
+    "passed": 28,
+    "failed": 0,
+    "names": [
+      "逐字稿寫出後自動產生候選，且候選綁 current transcript-timing sha",
+      "--check 維持只驗不寫，不偷生候選檔",
+      "SRT 含亂碼字元 U+FFFD：沒有集別修正就整次失敗、不寫逐字稿；指名處理後才放行",
+      "有聲空窗補段綁原 SRT SHA，原檔不改且時間碼插入正確",
+      "空窗補段來源漂移或壓到原 cue 都判紅",
+      "句內漏字由來源 cue 錨定補回，時間只延伸到下一 cue 前",
+      "只有句內補字、沒有空窗插段也可以；兩種都空仍判空收據",
+      "真 build-transcript 寫出後直接完成詞庫候選與累積時序，不必第二條人工指令",
+      "歸屬工具故障不毀逐字稿，舊 READY 改 GAP，避免新實錄誤吃舊候選",
+      "上架音檔前置廣告清楚標示，固定收尾校正及雙模型疑點標註，錯集來源不接受",
+      "逐字稿收據：review_status 寫死 asr_draft，來源與四個產出的 path／SHA／bytes 都對得上實檔",
+      "逐字稿收據：同樣輸入重跑 bytes 完全相同；改一條修正表就換 SHA",
+      "逐字稿收據：--audio 綁原音檔 SHA；音檔在別集或不存在就拒絕",
+      "逐字稿收據：上架音檔來源有 path／SHA 就綁上；實檔 SHA 不符時整次失敗、不寫收據",
+      "N6：--audio 不能繞過上架音檔的 SHA 檢查；指向不同音檔時 --check 與正式寫出都拒絕",
+      "consumer：合法 staged 經真 producer 寫成 READY 候選，來源受限且待 Cowork 審",
+      "consumer：producer 失敗或 exit0 卻沒寫檔，都覆蓋舊 READY 成 GAP",
+      "候選與 receipt 失敗後，清理 EACCES 也不得逃出錄後 hook",
+      "Claude 反證：短影音標題不污染 cleaned 趨勢；raw 僅供舊 CLI 重現",
+      "三個不同集數門檻／零次錄音／自發門檻；只寫候選，不改來源",
+      "單集重複多次不湊三集；稿曾寫一次不稱純自發；錄曾出現不稱拒唸",
+      "本人明定可用、額外詞三集及未來集排除；重跑 idempotent",
+      "訪談、廣告、錄後改稿不算語料；UTF8 損壞明確失敗",
+      "缺本集不得冒充；缺稿留 GAP；完全同文零候選；現行算法一致",
+      "錄音 binding 相符留來源證據；片頭註記不能當詞彙",
+      "canonical draft 優先於 staged；只有合法 staged 進候選並標來源限制",
+      "不符同集或來源漂移拒絕；binding 綁的原件缺回 GAP 不重綁",
+      "staged 也不放鬆廣告／講者排除；重跑冪等且原件 bytes 不變"
+    ]
+  },
+  "repo_dry_run": {
+    "scope": "本 repo 實檔以 --check 執行，只印 JSON，未寫 data/voice-lexicon-candidates/；repo 內既有候選檔仍是舊 GAP 版本，未重產",
+    "results": [
+      {
+        "episode": "ep55",
+        "status": "CANDIDATES_READY",
+        "gap_reason": null,
+        "eligible_episodes": [
+          "ep33",
+          "ep35",
+          "ep36",
+          "ep39",
+          "ep42",
+          "ep44",
+          "ep45",
+          "ep46",
+          "ep47",
+          "ep48",
+          "ep49",
+          "ep50",
+          "ep51",
+          "ep54",
+          "ep55"
+        ],
+        "staged_source_limited_episodes": [
+          "ep55"
+        ],
+        "candidate_count": 15,
+        "candidates_source_limited": 5,
+        "all_candidates_pending": true,
+        "target_source": {
+          "script_kind": "cowork/staged/broadcast-script.md",
+          "script": {
+            "path": "ep55/cowork/staged/broadcast-script.md",
+            "bytes": 19372,
+            "sha256": "13ef742398413928bb2b70f6f22074ddafe44fbd8b1174abd7dcc657fffbfe22"
+          },
+          "transcript": {
+            "path": "ep55/ep55-逐字稿.md",
+            "bytes": 35737,
+            "sha256": "11a85c92efa941382018d61e77f90d1785043a7585a4b4c5827b35280f65732d"
+          },
+          "baseline": "current_staged_unverified_at_recording",
+          "eligible": true,
+          "exclusion_reasons": [],
+          "binding_note": "recording-binding 未綁任何稿，只能證明目前稿錄差異"
+        }
+      },
+      {
+        "episode": "ep56",
+        "status": "CANDIDATES_READY",
+        "gap_reason": null,
+        "eligible_episodes": [
+          "ep33",
+          "ep35",
+          "ep36",
+          "ep39",
+          "ep42",
+          "ep44",
+          "ep45",
+          "ep46",
+          "ep47",
+          "ep48",
+          "ep49",
+          "ep50",
+          "ep51",
+          "ep54",
+          "ep55",
+          "ep56"
+        ],
+        "staged_source_limited_episodes": [
+          "ep55"
+        ],
+        "candidate_count": 14,
+        "candidates_source_limited": 4,
+        "all_candidates_pending": true,
+        "target_source": {
+          "script_kind": "draft.md",
+          "script": {
+            "path": "ep56/draft.md",
+            "bytes": 31025,
+            "sha256": "109716a6120a7bf8ab20e0e4e0c6ab9e22bfe9d745421ad409afbeff9f2d6465"
+          },
+          "transcript": {
+            "path": "ep56/ep56-逐字稿.md",
+            "bytes": 22256,
+            "sha256": "ba75e0deb2e1078576682de620ceda5427ab24f40e64a132787f701070253323"
+          },
+          "baseline": "matches_recording_binding_draft",
+          "eligible": true,
+          "exclusion_reasons": [],
+          "binding_note": null
+        }
+      },
+      {
+        "episode": "ep57",
+        "status": "GAP",
+        "gap_reason": "上架音檔可能含廣告，未分離前不進歸屬",
+        "eligible_episodes": [
+          "ep33",
+          "ep35",
+          "ep36",
+          "ep39",
+          "ep42",
+          "ep44",
+          "ep45",
+          "ep46",
+          "ep47",
+          "ep48",
+          "ep49",
+          "ep50",
+          "ep51",
+          "ep54",
+          "ep55",
+          "ep56"
+        ],
+        "staged_source_limited_episodes": [
+          "ep55"
+        ],
+        "candidate_count": 14,
+        "candidates_source_limited": 4,
+        "all_candidates_pending": true,
+        "target_source": {
+          "script_kind": "cowork/staged/broadcast-script.md",
+          "script": {
+            "path": "ep57/cowork/staged/broadcast-script.md",
+            "bytes": 16074,
+            "sha256": "03f8e496e83d88f8d4f738d11b951b26ca6423de62574240d6dbb054d940439f"
+          },
+          "transcript": {
+            "path": "ep57/ep57-逐字稿.md",
+            "bytes": 26672,
+            "sha256": "c150fd0c74d1b8302adda66aa58862cf6863e4e3406eace92aeddb8d6fdd599b"
+          },
+          "baseline": "current_staged_unverified_at_recording",
+          "eligible": false,
+          "exclusion_reasons": [
+            "上架音檔可能含廣告，未分離前不進歸屬"
+          ],
+          "binding_note": null
+        }
+      },
+      {
+        "episode": "ep58",
+        "status": "CANDIDATES_READY",
+        "gap_reason": null,
+        "eligible_episodes": [
+          "ep33",
+          "ep35",
+          "ep36",
+          "ep39",
+          "ep42",
+          "ep44",
+          "ep45",
+          "ep46",
+          "ep47",
+          "ep48",
+          "ep49",
+          "ep50",
+          "ep51",
+          "ep54",
+          "ep55",
+          "ep56",
+          "ep58"
+        ],
+        "staged_source_limited_episodes": [
+          "ep55",
+          "ep58"
+        ],
+        "candidate_count": 14,
+        "candidates_source_limited": 4,
+        "all_candidates_pending": true,
+        "target_source": {
+          "script_kind": "cowork/staged/broadcast-script.md",
+          "script": {
+            "path": "ep58/cowork/staged/broadcast-script.md",
+            "bytes": 15627,
+            "sha256": "fb1c7245306b2344e4aeceeec138227763458937c5912b4ed829865d9024abb5"
+          },
+          "transcript": {
+            "path": "ep58/ep58-逐字稿.md",
+            "bytes": 18780,
+            "sha256": "ef1032631df540677fe99479694cd0e2c9ad4dc410b0f059601c11b728f3cc72"
+          },
+          "baseline": "current_staged_unverified_at_recording",
+          "eligible": true,
+          "exclusion_reasons": [],
+          "binding_note": null
+        }
+      },
+      {
+        "episode": "ep59",
+        "status": "CANDIDATES_READY",
+        "gap_reason": null,
+        "eligible_episodes": [
+          "ep33",
+          "ep35",
+          "ep36",
+          "ep39",
+          "ep42",
+          "ep44",
+          "ep45",
+          "ep46",
+          "ep47",
+          "ep48",
+          "ep49",
+          "ep50",
+          "ep51",
+          "ep54",
+          "ep55",
+          "ep56",
+          "ep58",
+          "ep59"
+        ],
+        "staged_source_limited_episodes": [
+          "ep55",
+          "ep58",
+          "ep59"
+        ],
+        "candidate_count": 14,
+        "candidates_source_limited": 5,
+        "all_candidates_pending": true,
+        "target_source": {
+          "script_kind": "cowork/staged/broadcast-script.md",
+          "script": {
+            "path": "ep59/cowork/staged/broadcast-script.md",
+            "bytes": 11734,
+            "sha256": "c2d6ac2e686c6b38e982514aef66abfc54e6b8da45241dc6a74b66913dd4d15c"
+          },
+          "transcript": {
+            "path": "ep59/ep59-逐字稿.md",
+            "bytes": 22666,
+            "sha256": "9793b7bef04ebe34bd415ac52ab5902325d715d6594bf5fbbcd801d61825dc98"
+          },
+          "baseline": "current_staged_unverified_at_recording",
+          "eligible": true,
+          "exclusion_reasons": [],
+          "binding_note": null
+        }
+      },
+      {
+        "episode": "ep60",
+        "status": "GAP",
+        "gap_reason": "無 draft.md",
+        "eligible_episodes": [
+          "ep33",
+          "ep35",
+          "ep36",
+          "ep39",
+          "ep42",
+          "ep44",
+          "ep45",
+          "ep46",
+          "ep47",
+          "ep48",
+          "ep49",
+          "ep50",
+          "ep51",
+          "ep54",
+          "ep55",
+          "ep56",
+          "ep58",
+          "ep59"
+        ],
+        "staged_source_limited_episodes": [
+          "ep55",
+          "ep58",
+          "ep59"
+        ],
+        "candidate_count": 14,
+        "candidates_source_limited": 5,
+        "all_candidates_pending": true,
+        "target_source": null
+      },
+      {
+        "episode": "ep61",
+        "status": "GAP",
+        "gap_reason": "無 draft.md",
+        "eligible_episodes": [
+          "ep33",
+          "ep35",
+          "ep36",
+          "ep39",
+          "ep42",
+          "ep44",
+          "ep45",
+          "ep46",
+          "ep47",
+          "ep48",
+          "ep49",
+          "ep50",
+          "ep51",
+          "ep54",
+          "ep55",
+          "ep56",
+          "ep58",
+          "ep59"
+        ],
+        "staged_source_limited_episodes": [
+          "ep55",
+          "ep58",
+          "ep59"
+        ],
+        "candidate_count": 14,
+        "candidates_source_limited": 5,
+        "all_candidates_pending": true,
+        "target_source": null
+      }
+    ]
+  },
+  "not_done": [
+    "未 merge／deploy",
+    "未操作正式機、Notion、音訊",
+    "未改詞庫、禁語、gate、owner-rulings、budget",
+    "未重產或提交 data/voice-lexicon-candidates/*.json",
+    "未碰 EP65／EP66 作品"
+  ]
+}
