@@ -9,8 +9,8 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 | C00 | 35 原話／16 包／73 舊 ID 及 24 負例覆蓋，舊32原話與 R6–R8、原 ledger bytes 保留 | 逐項產品證據關帳 |
 | C01 | Claude 原生 updater 2.1.309；真 Codex／Claude task/session、完整 diff／commit 已回收多包 | 後續新包回收、獨立審查、合版 |
 | C02 | O1 窄接受；C02b-R1 原來源反例已擋；I1 immutable snapshot 原 RED→19 scoped PASS，Pi 同點 ACCEPT_NARROW，commit ec73290b | 全 consumer fresh pin、正式 authority 與自然排程驗收 |
-| C03 | 原語意重播及 raw transport 四 exact pins 接受保留（a39a8dca／4487b6f3）；本次真Cloud 12路徑原件核對及同probe目標Node24唯一矩陣12/12，root ACCEPT_LOCAL_PATH_MATRIX_NARROW | 原初版REJECT／harness失敗保留；RSS正例刻意partial，只證raw writer NOOP。今天零live FinMind；真上游原文讀回、最終CI／正式仍待 |
-| C04 | EP66 兩份獨立 memo、官方技術／公司原頁、Pi 方向及最終正文主張核對；訂單階段不混淆 | 錄後實際採用與下一期新證據持續回收，不能由本集成稿代簽系統接線 |
+| C03 | 原四accepted pins保留；Cloud本地12路徑＋目標Node24 12/12窄接受。新增中央社既有單RSS真fetch1／HTTP200、20items、raw及manifest exact讀回窄接受 | 原REJECT／harness失敗保留；單feed不是全來源／文章全文。今天FinMind0，完整caller品質範圍／同樹CI／正式待驗 |
+| C04 | 已接受EP66人工研究／正文保留；事件runtime初票＋唯一R1原件完整回收，Node24五檔251/251 | **事件runtime R1 REJECT**：原B2–B5／B7反例仍在，0 further fixes，不採source／不入C14。B1／B6窄關閉與負證各自保留；錄後實際採用另驗 |
 | C05 | 真 Cloud 唯一 R1 六檔回收；Pi 關閉 raw SHA／當週日期／空 refs 三反例，synthetic research83／writing84 inputs 真 build→freeze→check→context 通過，root exact pins 接受，commit4007ccae | 真 W08 採用未提供；EP64九refs仍缺exact原件／遠端POST401；不以synthetic或先前原件缺留推論正式不存在 |
 | C06 | 同窗capture1跨phase沿用，跨集inner body拒用／合法刷新與unavailable、舊history保留；真EP65已錄marker擋住capture/model，C05/C06唯一R1接受 | prior-debt canonical producer仍未接、EP65 actual缺；U29新增EP66用語修訂已真Cloud回收並接受供本人讀稿，最新6e25f884；未代採用或實錄 |
 | C07 | 成本票一次修正 25/25，Pi 原三反例及正向 ACCEPT_NARROW，commit 5be514ec | runtime closure、同條件前後耗時 |
@@ -101,3 +101,5 @@ C03真單一RSS原文讀回 **root ACCEPT_SINGLE_SOURCE_RAW_READBACK_NARROW**：
 事件R1已真READY、native full250658B／SHAfd5b6f6039270f9adc49d4225da5eba8e2390b6f9124d217b50045a33dc80667，45paths、179752B作者原件；實際2prod＋3test改動，作者report寫3paths之差照native核。新isolated R1 candidate無rejected C06，已送原Pi9d27bfef一次同點複驗七原點；Node24用同lock Ajv8.20.0的已核ajv-only mapping，不install或重開初審。source仍未採用。
 
 C06／C08本人核准的兩張extra已真READY並回收full diff：C06 131519B／SHAc353b3f8，C08 95198B／SHA3cd4342a。兩者均只有helper＋test兩檔source變更，原Pi各一次同點複驗進行中，C06補完整正常caller／durable、C08補合法研究更新後歷史r0續接。事件R1與兩extra的所有native作者原件逐byte保存於各票native-author/並附原path映射，沒有採用source；作者自含diff與controller CLI full.diff分開保存。
+
+**C04/C05唯一R1仍REJECT，source不採、0 further fixes／0再覆核。** 目標Node24五檔251/251只能證元件suite；Pi原七點B1／B6關閉，B2晚到未綁資料改變frozen writing、B3schedule誤當實際price日與unknown gap、B4四種真validator拒絕review仍resolved、B5staged原料角色／duplicate identity、B7RSS兩品質欄仍紅。root核10sourcepins及review manifest exact。原native session13:44:06Z已完成REJECT；MCP程序未退出，先逐byte保存同session最後訊息再清理唯一已完成idle child，API明示isError傳輸負證另保，不開新review。決定／未啟動窄缺口在cloud/C04-C05-event-runtime-R1-root-decision.json及rejected-next-work-order.md；C14不納這版。

@@ -106,6 +106,8 @@
 
 C03 governed raw transport 已在P3沿既有 fetchImpl 接線，限定 collector/helper 兩production與兩既有direct tests，不改P1。初版三RED經唯一R1修正，Pi Node24兩組30cases同點接受，root四pins接受並push commit4487b6f3；原REJECT／43套作者測試與symlink permission gap均保留。這不是重開舊N1/R1或第三integration；今天週五0 live FinMind。接續真Cloud unsafe-root票已回12案例原件，root核35artifacts／9readonly後，相同probe在目標Node24.13.1唯一矩陣12/12；兩positive／十unsafe拒絕，僅本地raw-writer路徑矩陣接受，RSS正例刻意partial。原件及限制見cloud/C03-unsafe-root-root-decision.json，正式來源讀回／最終CI仍待，未重簽前Pi或冒live upstream。可行性、原P1只讀snapshot、原件與root接受在本輪cloud目錄。
 
+C03新增一次既有中央社RSS真上游窄驗收：actualNode24、native fetch1、HTTP200、20items／20articles，13993B原RSS與manifest逐byte讀回exact、四acceptedpins未變。root ACCEPT_SINGLE_SOURCE_RAW_READBACK_NARROW 在cloud/C03-live-rss-root-decision.json；此為單feed原文而非文章全文／所有來源／FinMind或formal，今天FinMind仍0。
+
 ### C04 產業、技術、訂單與財務傳導（研究主筆＋獨立反證）
 
 - 沿同集 `research.md`、來源原頁/PDF、公司與同層比較，不再造人工填表平台。
@@ -127,6 +129,8 @@ C03 governed raw transport 已在P3沿既有 fetchImpl 接線，限定 collector
 - 正例：可從原件重算及回查選題理由；反例：漲完才靠課表倒推、行情變動機械改已採用論點、兩份獨立 memo 共用一方結論皆退。
 - 完成：解釋本週為何這題、何時驗、何時撤；原政策修訂另有具體裁示，不偷換規則。
 
+C04/C05事件runtime初票及唯一R1已完成，最終REJECT：目標Node24五檔251/251，但原B2–B5／B7仍有真反例，B1／B6窄關閉。root決定與未啟動剩餘工單見cloud/C04-C05-event-runtime-R1-root-decision.json／rejected-next-work-order.md；0 further fixes／0新覆核，不採source或C14pins。原生session已完整結束REJECT，MCP退出停留清理另保傳輸負證，未重開審查。
+
 ### C06 前集回收與不重複講數字（程式＋整稿主筆）
 
 - 修改/沿用：既有公開上下文、previous review、逐字稿讀序及差分投影。
@@ -141,6 +145,8 @@ C03 governed raw transport 已在P3沿既有 fetchImpl 接線，限定 collector
 - 完成：最後整稿原句能指出本集新增判斷，錄後再驗是否有效，不用相似度取代編輯判斷。
 
 C06新producer初票與唯一R1均已真Cloud回收；同Pi thread f1b7c9ec-ccff-4a62-9db9-221b0adce723最後仍REJECT：合法canonical／historical差異gap無法被reader重算，真五筆consumer正例失敗。原B2反例已窄拒，不代B3／B4／B5完整正常鏈已驗；source未採用，0 further自動補修，原件／root決定及未啟動缺口在cloud/C06-prior-debt-runtime-R1-root-decision.json與C06-prior-debt-R1-rejected-next-work-order.md。
+
+本人其後明示核准C06／C08各再一次窄修：APPROVED receipt在cloud/C06-C08-extra-narrow-approval-status.json。C06真Codex task_e_6adb5dafdb648323b2ea86678c19f467已READY／full131519B，同原Pi一次複驗進行中；僅helper＋test，原REJECT保留、0 further fixes／0新Claude／不重置I1/I2，尚未採source。
 
 ### C07 提前研究、有界併行與成本（程式工程線）
 
@@ -160,6 +166,8 @@ C06新producer初票與唯一R1均已真Cloud回收；同Pi thread f1b7c9ec-ccff
 C08唯一R1 `d9139052` 已由同一Pi thread複驗REJECT：B1換自述authority仍重開r0、B3foreign自審／merged重hash仍放行。B2及B4僅在各自本地scope關閉；G1 148/148不代B1/B3接受。原R1／I1/I2已用完，不開第二R1／I3。具體未啟動剩餘工單在本輪cloud/C08-R1-rejected-next-work-order.md；C14 final freeze／部署不得採用這版未接受source。
 
 本人其後明確核准額外一次兩檔窄票，真Claude11e0117c與唯一Pi52d1fe01-207c-4d96-b44d-65571a3e72a4已完成，仍REJECT：原三攻擊全拒、Node24 suites123/123與33/33，但SIGKILL後合法晚到研究／writing brief使歷史r0無法續接。依該票約定保存即止、零自動補修／第二覆核；C14仍不納這版。原件／root決定在cloud/C08-B1-B3-owner-approved-root-decision.json，未啟動剩餘條件在C08-extra-rejected-next-work-order.md。帳號本人最新仍答「尚未完成／不確定」，不冒D1–D3完成。
+
+本人最新核准後C08再一次窄票真Codex task_e_6adb5dafd55c8323a0ec3a209376d107已READY／full95198B，同原Pi一次複驗已排入；只helper＋test處理合法新研究下歷史revision續接，0 further fixes／0新Claude，不重置舊額度。尚未採source，不將原H1負證改綠。
 
 ### C09 口吻與文案技巧維護（Claude Cloud 接線＋錄後原件核對）
 

@@ -1,0 +1,30 @@
+{
+  "all_match": true,
+  "rows": [
+    {
+      "name": "ajv",
+      "package_sha_matches_preflight": true,
+      "entry_sha_matches_preflight": true
+    },
+    {
+      "name": "fast-deep-equal",
+      "package_sha_matches_preflight": true,
+      "entry_sha_matches_preflight": true
+    },
+    {
+      "name": "fast-uri",
+      "package_sha_matches_preflight": true,
+      "entry_sha_matches_preflight": true
+    },
+    {
+      "name": "json-schema-traverse",
+      "package_sha_matches_preflight": true,
+      "entry_sha_matches_preflight": true
+    },
+    {
+      "name": "require-from-string",
+      "package_sha_matches_preflight": true,
+      "entry_sha_matches_preflight": true
+    }
+  ]
+}

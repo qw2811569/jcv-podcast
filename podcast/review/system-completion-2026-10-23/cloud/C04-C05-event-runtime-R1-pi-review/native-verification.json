@@ -1,0 +1,653 @@
+{
+  "full_diff": {
+    "bytes": 250658,
+    "sha256": "fd5b6f6039270f9adc49d4225da5eba8e2390b6f9124d217b50045a33dc80667"
+  },
+  "path_count": 45,
+  "all_final_native_blobs_match": true,
+  "paths": [
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "native_new_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "candidate_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "candidate_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final.stdout",
+      "bytes": 1090,
+      "sha256": "e65c1188c789e9c09b5c061cdffb4c5b29e208054a8a9b0b65d024b2d98b239f",
+      "native_new_blob": "991c1de6fa54f635157d69e558a5ebe0aa299879",
+      "candidate_blob": "991c1de6fa54f635157d69e558a5ebe0aa299879",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final2.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "native_new_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "candidate_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final2.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "candidate_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final2.stdout",
+      "bytes": 1090,
+      "sha256": "b2066a8a4c3fb081305946a800f25492d2be6c565cef070e1f9e697ecf580c21",
+      "native_new_blob": "28425f7c9392e911eeec8250678e76fc709c5add",
+      "candidate_blob": "28425f7c9392e911eeec8250678e76fc709c5add",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final3.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "native_new_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "candidate_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final3.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "candidate_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final3.stdout",
+      "bytes": 1433,
+      "sha256": "103b4442d5e2757572f422833699b5189e22d3959181746661a1a602a16d8951",
+      "native_new_blob": "bbd63f155885690be942abda2a66baeede177da7",
+      "candidate_blob": "bbd63f155885690be942abda2a66baeede177da7",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final4.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "native_new_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "candidate_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final4.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "candidate_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final4.stdout",
+      "bytes": 1343,
+      "sha256": "d1c56ad77982146271371c9bb57debee503867ca197894fe770ef34d86b22aeb",
+      "native_new_blob": "198861b4741e3937445f8d5365c698cf1ef20e65",
+      "candidate_blob": "198861b4741e3937445f8d5365c698cf1ef20e65",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final5.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "native_new_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "candidate_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final5.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "candidate_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final5.stdout",
+      "bytes": 1341,
+      "sha256": "2dac807868e2ceed4c44b8e6314c21e1542f42c132f27377c918922dee46e1b5",
+      "native_new_blob": "4fa9bf2f6d069d96a7ab902c0e6d368234e9bd46",
+      "candidate_blob": "4fa9bf2f6d069d96a7ab902c0e6d368234e9bd46",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final6.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "native_new_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "candidate_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final6.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "candidate_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-final6.stdout",
+      "bytes": 342,
+      "sha256": "eaabfc7c70e846fadc4fde6827e587ef5d2cd1447e7114d3603aef59f0779a7d",
+      "native_new_blob": "599617d416d9fe2ac2b5290f995e73aa09ffdc34",
+      "candidate_blob": "599617d416d9fe2ac2b5290f995e73aa09ffdc34",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-retry.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "native_new_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "candidate_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-retry.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "candidate_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding-retry.stdout",
+      "bytes": 1299,
+      "sha256": "e697145217a71114675e9d23f10377b8a5a20e07182bb8e3eca6c50d8320c0b6",
+      "native_new_blob": "f21039b3226fc9ac953fb9e014fe04baa10a454b",
+      "candidate_blob": "f21039b3226fc9ac953fb9e014fe04baa10a454b",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "native_new_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "candidate_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "candidate_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/builder-event-binding.stdout",
+      "bytes": 951,
+      "sha256": "b2eac5bf54bb4a49eb402c50bca757124fef79c5e4b3c4f23ce62677491a4a32",
+      "native_new_blob": "15ec1b94fa8753ec2f1e7fe170e076ef271bd9dd",
+      "candidate_blob": "15ec1b94fa8753ec2f1e7fe170e076ef271bd9dd",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/direct-tests.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "native_new_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "candidate_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/direct-tests.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "candidate_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/direct-tests.stdout",
+      "bytes": 8544,
+      "sha256": "23c389e7f5558d80f19a0b3313f7c9c9c9fdb897001331aa41f8515356da01a9",
+      "native_new_blob": "5f5ed88d9ffe6e294a5f4a77ae6fd69bc3fba7d7",
+      "candidate_blob": "5f5ed88d9ffe6e294a5f4a77ae6fd69bc3fba7d7",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/five-owned-tests-final.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "native_new_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "candidate_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/five-owned-tests-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "candidate_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/five-owned-tests-final.stdout",
+      "bytes": 60160,
+      "sha256": "b4a9d0127ed3af0aad19243826b7bb6761223e19d2c51a8184bfbac0a10be979",
+      "native_new_blob": "1256d5ca35c3d4a1382346bdaae5c840fe77f5fc",
+      "candidate_blob": "1256d5ca35c3d4a1382346bdaae5c840fe77f5fc",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/five-owned-tests.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "native_new_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "candidate_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/five-owned-tests.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "native_new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "candidate_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/five-owned-tests.stdout",
+      "bytes": 60890,
+      "sha256": "f1c9efde1e904a968b912ed7f74a1b74d034ae6df95ffb9d173f2862670b00cd",
+      "native_new_blob": "5e815fe65d0caf357930b645d8cbcad03593b9e9",
+      "candidate_blob": "5e815fe65d0caf357930b645d8cbcad03593b9e9",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/native-full.diff",
+      "bytes": 29587,
+      "sha256": "98131acf175bed40b3cac81111c74d2d712ce130abab9ba8aaec593177ceb14c",
+      "native_new_blob": "1a1164868fd137fd5627a6e60e5c2e08c6247ad6",
+      "candidate_blob": "1a1164868fd137fd5627a6e60e5c2e08c6247ad6",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/native-full.diff.sha256",
+      "bytes": 114,
+      "sha256": "cbe6f9604272233968e8d44e35aacb010dfe30514a5ff48c9f9f3ef21d9324a1",
+      "native_new_blob": "aa3705d261a6a11450ae12298800194fa45e856d",
+      "candidate_blob": "aa3705d261a6a11450ae12298800194fa45e856d",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/node-version.txt",
+      "bytes": 9,
+      "sha256": "5a64071862e0a30c10895711c2317a83576c2999e2d255bf9d95756c466bd4ce",
+      "native_new_blob": "a3745049aade2dfe5d154d7af54cbaca976d51e7",
+      "candidate_blob": "a3745049aade2dfe5d154d7af54cbaca976d51e7",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/report.json",
+      "bytes": 6553,
+      "sha256": "6304a7c898e778f587f7ddcf9616622715480fc589c6b101485f0cca245f836a",
+      "native_new_blob": "2b14a3af7cc4c1e9cb0e691e5a997fe9a3c42c3b",
+      "candidate_blob": "2b14a3af7cc4c1e9cb0e691e5a997fe9a3c42c3b",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/report.md",
+      "bytes": 2442,
+      "sha256": "740942ed2be2cd3af7896e566cc962fb92fd3723643a8b336f81dcbeb14c90f1",
+      "native_new_blob": "22928ae4c5fd6f8ba1b870963492aaff714077e7",
+      "candidate_blob": "22928ae4c5fd6f8ba1b870963492aaff714077e7",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/source-after-pins.txt",
+      "bytes": 1408,
+      "sha256": "2ca0b15f96ea762e09ff9cefe3ccc0bb482582220c6f569273538aa656dcda7f",
+      "native_new_blob": "5d5fd54870f7d3e828b79b39ba7a69a24fa91b2e",
+      "candidate_blob": "5d5fd54870f7d3e828b79b39ba7a69a24fa91b2e",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "cloud/C04-C05-event-runtime-R1/source-before-pins.txt",
+      "bytes": 1134,
+      "sha256": "ef5ebffba1265f77dc4543e10c271db8c23dbd1835f27d460b43fd0d5d62fb21",
+      "native_new_blob": "d4827ccd4130c28936171de8b94938d679b25c55",
+      "candidate_blob": "d4827ccd4130c28936171de8b94938d679b25c55",
+      "match": true,
+      "native_old_blob": "0000000000000000000000000000000000000000",
+      "base_match": true
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 251694,
+      "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+      "native_new_blob": "4fcf4c71dfde15d805cafeb5b64d11afe5463725",
+      "candidate_blob": "4fcf4c71dfde15d805cafeb5b64d11afe5463725",
+      "match": true,
+      "native_old_blob": "fa52dd2fa5d158fcac92104a381d1e4ead569c5f",
+      "base_match": true
+    },
+    {
+      "path": "podcast/tools/event-runtime-scope.test.mjs",
+      "bytes": 15364,
+      "sha256": "6758aabcba10067c2095183690147e2839da7ae2a0df8c917366c40962cea0e3",
+      "native_new_blob": "55a17da63c7bcc139a2f2b3b35253018772aa5f4",
+      "candidate_blob": "55a17da63c7bcc139a2f2b3b35253018772aa5f4",
+      "match": true,
+      "native_old_blob": "d099db70f41ca05f7849e31d12c6043d88ccc880",
+      "base_match": true
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-scope.mjs",
+      "bytes": 20113,
+      "sha256": "913711657758f020497d264df95b62660a4972675cab042b1db4249b816db785",
+      "native_new_blob": "69def993e1bbda0ee3b5870eebde4d2813939f20",
+      "candidate_blob": "69def993e1bbda0ee3b5870eebde4d2813939f20",
+      "match": true,
+      "native_old_blob": "57a73a66c2e9907e6d55651157d7a5d3567a1fa1",
+      "base_match": true
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 25194,
+      "sha256": "b94da85d036b84b7addd7b8f110739210f21876d44bbd854c48ed21c44d77d2d",
+      "native_new_blob": "91363094abe3fa450f0478e58b6a93975cdd8b14",
+      "candidate_blob": "91363094abe3fa450f0478e58b6a93975cdd8b14",
+      "match": true,
+      "native_old_blob": "1a2ec3820029178cd5a8ccdcad4823ae6e8981c4",
+      "base_match": true
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "bytes": 24768,
+      "sha256": "465379d0b83ee404d2fe0cdc62c54e692d5cac33fcc6a5c12bca589d6ce75373",
+      "native_new_blob": "7b1e9f4b87a8dceac8ba054bc7e412132fa813b1",
+      "candidate_blob": "7b1e9f4b87a8dceac8ba054bc7e412132fa813b1",
+      "match": true,
+      "native_old_blob": "2a6ed4a9dcec3ce6bb3d4e6a27a6249c207031ff",
+      "base_match": true
+    }
+  ],
+  "actual_source_test_changes": [
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/lib/event-runtime-scope.mjs",
+    "podcast/tools/prepare-cowork-materials.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs"
+  ],
+  "native_artifact_bytes": 179752,
+  "author_run_readback": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/cloud/C04-C05-event-runtime-R1/builder-event-binding-final.stdout",
+      "bytes": 1090,
+      "sha256": "e65c1188c789e9c09b5c061cdffb4c5b29e208054a8a9b0b65d024b2d98b239f",
+      "exit": "1",
+      "counts": {
+        "tests": "1",
+        "pass": "0",
+        "fail": "1",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0"
+      },
+      "errors": [
+        "'EVENT_SCOPE_SEMANTIC_DRIFT'"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/cloud/C04-C05-event-runtime-R1/builder-event-binding-final2.stdout",
+      "bytes": 1090,
+      "sha256": "b2066a8a4c3fb081305946a800f25492d2be6c565cef070e1f9e697ecf580c21",
+      "exit": "1",
+      "counts": {
+        "tests": "1",
+        "pass": "0",
+        "fail": "1",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0"
+      },
+      "errors": [
+        "'EVENT_SCOPE_SEMANTIC_DRIFT'"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/cloud/C04-C05-event-runtime-R1/builder-event-binding-final3.stdout",
+      "bytes": 1433,
+      "sha256": "103b4442d5e2757572f422833699b5189e22d3959181746661a1a602a16d8951",
+      "exit": "1",
+      "counts": {
+        "tests": "1",
+        "pass": "0",
+        "fail": "1",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0"
+      },
+      "errors": [
+        "'episode-registry.episodes.ep56 缺必要欄位 weekday'"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/cloud/C04-C05-event-runtime-R1/builder-event-binding-final4.stdout",
+      "bytes": 1343,
+      "sha256": "d1c56ad77982146271371c9bb57debee503867ca197894fe770ef34d86b22aeb",
+      "exit": "1",
+      "counts": {
+        "tests": "1",
+        "pass": "0",
+        "fail": "1",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0"
+      },
+      "errors": [
+        "'episode-registry.episodes.ep56.weekday 不合法：friday'"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/cloud/C04-C05-event-runtime-R1/builder-event-binding-final5.stdout",
+      "bytes": 1341,
+      "sha256": "2dac807868e2ceed4c44b8e6314c21e1542f42c132f27377c918922dee46e1b5",
+      "exit": "1",
+      "counts": {
+        "tests": "1",
+        "pass": "0",
+        "fail": "1",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0"
+      },
+      "errors": [
+        "\"ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-Nlpdos/docs/self-media/podcast/ep58/cowork/source-freeze.json'\""
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/cloud/C04-C05-event-runtime-R1/builder-event-binding-final6.stdout",
+      "bytes": 342,
+      "sha256": "eaabfc7c70e846fadc4fde6827e587ef5d2cd1447e7114d3603aef59f0779a7d",
+      "exit": "0",
+      "counts": {
+        "tests": "1",
+        "pass": "1",
+        "fail": "0",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0"
+      },
+      "errors": []
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/cloud/C04-C05-event-runtime-R1/builder-event-binding-retry.stdout",
+      "bytes": 1299,
+      "sha256": "e697145217a71114675e9d23f10377b8a5a20e07182bb8e3eca6c50d8320c0b6",
+      "exit": "1",
+      "counts": {
+        "tests": "1",
+        "pass": "0",
+        "fail": "1",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0"
+      },
+      "errors": [
+        "'EVENT_SCOPE_REVIEW_IDENTITY'"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/cloud/C04-C05-event-runtime-R1/builder-event-binding.stdout",
+      "bytes": 951,
+      "sha256": "b2eac5bf54bb4a49eb402c50bca757124fef79c5e4b3c4f23ce62677491a4a32",
+      "exit": "1",
+      "counts": {
+        "tests": "1",
+        "pass": "0",
+        "fail": "1",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0"
+      },
+      "errors": [
+        "'undefined is not iterable (cannot read property Symbol(Symbol.iterator))'"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/cloud/C04-C05-event-runtime-R1/direct-tests.stdout",
+      "bytes": 8544,
+      "sha256": "23c389e7f5558d80f19a0b3313f7c9c9c9fdb897001331aa41f8515356da01a9",
+      "exit": "0",
+      "counts": {
+        "tests": "39",
+        "pass": "39",
+        "fail": "0",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0"
+      },
+      "errors": []
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/cloud/C04-C05-event-runtime-R1/five-owned-tests-final.stdout",
+      "bytes": 60160,
+      "sha256": "b4a9d0127ed3af0aad19243826b7bb6761223e19d2c51a8184bfbac0a10be979",
+      "exit": "0",
+      "counts": {
+        "tests": "251",
+        "pass": "251",
+        "fail": "0",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0"
+      },
+      "errors": []
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/cloud/C04-C05-event-runtime-R1/five-owned-tests.stdout",
+      "bytes": 60890,
+      "sha256": "f1c9efde1e904a968b912ed7f74a1b74d034ae6df95ffb9d173f2862670b00cd",
+      "exit": "1",
+      "counts": {
+        "tests": "251",
+        "pass": "250",
+        "fail": "1",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0"
+      },
+      "errors": [
+        "'undefined is not iterable (cannot read property Symbol(Symbol.iterator))'"
+      ]
+    }
+  ],
+  "author_report_scope_text_stale": true,
+  "all_old_blobs_match_base": true
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "source-adoption-preimages-root-adoption/v1",
+  "decision": "ACCEPT_PREPARATION_ONLY",
+  "at": "2026-10-23T13:54:41.445780+00:00",
+  "support": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C14-source-adoption-preimages-20261023/REPORT.md",
+      "bytes": 4010,
+      "sha256": "dcde65d5193d1b2d0591041f43c0f04a30b10d715fd99d90daf3f7aecb2986e5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C14-source-adoption-preimages-20261023/inventory.json",
+      "bytes": 52606,
+      "sha256": "75070d2c31a72ae88cd9daab8fef793eb57372502ef88f261b873a2104494f71"
+    }
+  ],
+  "source_accepted": false,
+  "source_applied": false,
+  "source_tests_or_environment_mutated": false,
+  "covered_paths": 32,
+  "CAS_required_on_each_future_adoption": true,
+  "main_is_not_the_current_integration_baseline": true,
+  "C04_R1_rejected_not_to_be_composed": true,
+  "note": "Use exact per-tree preimages; main HEAD advanced concurrently and differs from accepted integration sources. Do not copy whole main or candidate files under clean-status assumptions. EP66 TXT and unrelated WIP protected."
+}
