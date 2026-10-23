@@ -8,7 +8,7 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 |---|---|---|
 | C00 | 原話27筆、73舊ID與原工單雙向對照；Pi接受計畫 | 逐項產品證據關帳 |
 | C01 | Claude原生updater2.1.309；真Codex/Claude task/session及diff/commit已回收多包 | 後續新包回收、審查、合版 |
-| C02 | O1窄接受；C02b-R1原3來源反例已擋；Pi抓mutable snapshot，root I1原反例RED→19 scoped PASS | I1 Pi同點複核；全consumer fresh pin／正式authority仍待驗 |
+| C02 | O1窄接受；C02b-R1原3來源反例已擋；Pi抓mutable snapshot，root I1原反例RED→19 scoped PASS | I1 Pi同點ACCEPT_NARROW_IMMUTABLE_SNAPSHOT已回收，程式commit ec73290b；全consumer fresh pin／正式authority仍待驗 |
 | C03 | O2 v1及C03-R1語意重播/真CLI/7個query前守門窄接受；同3raw/8refs完整CLI→brief→author synthetic正向PASS，source已commit a39a8dca | 真live raw-capable governor/來源原文讀回、最終CI及正式受控生效，今天0上游 |
 | C04 | 兩獨立EP66 memo＋NVIDIA/Delta/Wolfspeed原文＋Pi研究方向接受 | 最後正文逐主張及訂單階段核對 |
 | C05 | 本週power-rack題與下週台達10/29法說對齊，研究觀察不當買進排序 | 課表前向更新與正式主線新集完整供料 |
@@ -26,3 +26,5 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 維護分工依既有 R045／R049：三支口吻程式由Code維護，有具體候選時Claude Code在有實錄後提詞庫及回看流程窄diff、Codex核歸屬/實錄；binding可作證據，並非新增前置門檻。本輪未動詞庫及舊五檔 bytes；先前誤引用R036及未帶入R049已用R070/R071 append更正，沒有新造本人裁示。
 
 EP66內容的獨立缺口分別保留：EP65 actual未取回；五筆Q2–Q4公開版本未證；正式issuance/settlement未完成。不能據此造中獎、當日行情或訂單。持倉本輪已收到明確答覆，該項不再待本人。
+
+目前真雲端：EP66 R1 session_01R3Fs2NXmJqMR4thnFuUaSS已回收f0cb4e9f；網頁Skill0.4/同URL Artifact V3 session_01Ny2L6c9ryY22QAxgkS4PCw製作中，基準c7f988c2。沒有帳號安裝或正式發布宣稱。

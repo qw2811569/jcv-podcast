@@ -1,0 +1,15 @@
+{
+  "schema": "native-codex-cloud-dispatch/v1",
+  "source_sha": "ec73290ba667d5dfaa6628ea28c4aaa46f10b555",
+  "environment": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "branch": "p3/system-completion-20261023",
+  "attempts": 1,
+  "prompt_sha256": "b1d716de032223fa274b0a2ac6820eac2831e7fcac45813670133ec70fdf4549",
+  "prior_zero_diff_task": "task_e_6adafe217d48832390b22f1dd2e6d8d0",
+  "corrected_dispatch_limit": 1,
+  "at": "2026-10-23T06:29:49.517636+00:00",
+  "exit": 0,
+  "stdout": "https://chatgpt.com/codex/tasks/task_e_6adafedba91483239d1262b665d5c493\n",
+  "stderr": "",
+  "status": "SUBMITTED_NOT_ACCEPTED"
+}

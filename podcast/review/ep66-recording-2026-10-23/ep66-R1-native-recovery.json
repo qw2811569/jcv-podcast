@@ -1,0 +1,60 @@
+{
+  "schema": "native-claude-candidate-recovery/v1",
+  "session": "session_01R3Fs2NXmJqMR4thnFuUaSS",
+  "branch": "claude/ep66-main-script-r1-hc52dq",
+  "commit": "f0cb4e9fdb34b7678a8cfff66ef787624b1fe8ef",
+  "base": "8c606df2d1d80d4f9daf259b19a1fc41aa2ba899",
+  "status": "RECOVERED_PENDING_ROOT_TARGETED_FIX_VERIFICATION",
+  "independent_voice_review_used": "1/1",
+  "files": [
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "bytes": 10780,
+      "sha256": "7a8862cc7e01ed16c1045dd107694ea0edfaf5dfbfe1cfeb114e144e1490f153",
+      "previous_sha256": "65b4590fe0e7ec85a3a64c1928ddbc6ebe3096f01032dd801e53bfe8a2d2f534"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 10307,
+      "sha256": "5f36e5ac81a49680219588d3a84a6654d3e978f64edf9b8f980384fedfc47c9a",
+      "previous_sha256": "e8ddb6bd10297a59d81ed111c7edaa94a4a8408f26be135e05adc0b4048d51bc"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md",
+      "bytes": 15939,
+      "sha256": "5758a7946d4bf77a6824ce1d840dcd4f70d8b977ba0494df51c8e0d26db5210b",
+      "previous_sha256": "f0d5ed4909136a247159fe592a5a4e6cda1869d365a97b5cbd2ba912fef0fe9e"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/recording-guide.md",
+      "bytes": 3282,
+      "sha256": "027664a890b82322517b4b82f48a275676465e99ab8e06fd467e7511c1c3d29a",
+      "previous_sha256": "2d42bc0f9fb4339b570de897f8d17dfd993850a56a9305dd6f29d08b81a08f1d"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/title-and-description.md",
+      "bytes": 5149,
+      "sha256": "ad98df89e60194c0763b8f2140cd014dec63a70fa171c535d0f6eff17095c6bf",
+      "previous_sha256": "b6ca981791cbcccaeb25e96e6593c6fda1059be117c2d338adac55c584c625db"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/sources.json",
+      "bytes": 16340,
+      "sha256": "c97e9382ecc4f8fe2d0f26d3490b93801b2dd3f2da2f638614b25ac0278e2b3d",
+      "previous_sha256": "ab31e59460153b13eeea94956f5ce293290f3559192bcf6d412dd528ba1f644c"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/author-result.json",
+      "bytes": 7895,
+      "sha256": "2e973cfb4731bca99ae750734766694887acf4a077462d7862161c4a7cd9e0f8",
+      "previous_sha256": "090d08c0873058bac111841e7125edd938d6249ae2fa215cfe5b8c5797e61501"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/repair-result.json",
+      "bytes": 14386,
+      "sha256": "5e2478af5d27394f5a2341653928b4cb5c5d8a4b087eafb750e441d21d4bcbe7",
+      "previous_sha256": null
+    }
+  ],
+  "recovered_at": "2026-10-23T06:20:06.267214+00:00"
+}

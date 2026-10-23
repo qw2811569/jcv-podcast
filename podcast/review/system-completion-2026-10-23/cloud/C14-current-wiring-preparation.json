@@ -1,0 +1,16 @@
+{
+  "schema": "accepted-import-closure-preparation/v1",
+  "status": "PREPARED_NOT_FINAL_PINNED_NOT_CI",
+  "accepted_c03_commit": "a39a8dca5592ffdce754f7662ac97a8fda86f8f8",
+  "accepted_c02_commit": "ec73290ba667d5dfaa6628ea28c4aaa46f10b555",
+  "friday_inventory_added": [
+    "tools/lib/closure-witness.mjs",
+    "tools/lib/research-news-sources.mjs"
+  ],
+  "vm_manifest_still_not_refreshed": true,
+  "future_manifest_only_after_all_source_accepted": true,
+  "rejected_C08_not_enabled": true,
+  "ci_direct_tests_total": 79,
+  "ci_skill_paths": 2,
+  "at": "2026-10-23T06:28:08.362549+00:00"
+}

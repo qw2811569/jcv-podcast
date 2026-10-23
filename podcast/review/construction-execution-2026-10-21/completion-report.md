@@ -1,13 +1,13 @@
 # 2026-10-21 P3 施工執行與接續
 
 <!-- SYSTEM-COMPLETION-20261023-BEGIN -->
-**10/23 桌面協作施工與 EP66 並行進行；全系統尚未完工。** 已保存26筆原話（含「講錯，是要錄ep66」及「10/21之後沒有新交易」）、73舊ID與16施工包，正反覆蓋檢查通過。[施工計畫](../../../docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md)、[原話及驗收對照](../system-completion-2026-10-23/requirements.md)、[當前逐包進度](../system-completion-2026-10-23/progress.md)。
+**10/23 Claude網頁協作施工與 EP66 並行進行；全系統尚未完工。** 已保存27筆原話，含「講錯，是要錄ep66」、「10/21之後沒有新交易」與最新「claude網頁版」，73舊ID與16施工包不遺漏，27/16/73及12個負例的覆蓋檢查通過。[施工計畫](../../../docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md)、[原話及驗收對照](../system-completion-2026-10-23/requirements.md)、[逐包進度](../system-completion-2026-10-23/progress.md)、[網頁主要入口](../system-completion-2026-10-23/web-primary-entry.md)。Claude網頁版為主要使用入口，未來桌面相容保留，不再以Mac/Windows資料夾授權作本輪前提。
 
-[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)已真commit/push：R069台灣用語、O1已錄/deadline保護、O2新聞去重、C09錄後口吻consumer、C07成本缺口處理；最新003eb2d2加入Claude桌面Skill0.3.0。Skill21/21，Pi獨立反測與逐bytes重建接受「安裝包完成」，尚未安裝/驗桌面。全新整合CI與正式切換未通，不借ee1f的舊四綠燈。
+[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)已真commit/push，最新程式 ec73290b：R069台灣用語、已錄/deadline保護、新聞去重及pin-only原文語意重播/真CLI接線、錄後口吻consumer、成本缺口與休市來源/不可變snapshot。新聞live raw-capable governor、全consumer fresh fencing仍未完成；窄接受不等正式生效。Skill0.3已21/21及Pi獨立重建接受安裝包，帳號未安裝；Claude真雲端session_01Ny2L6c9ryY22QAxgkS4PCw正做網頁入口0.4與同URL展示V3。新合版完整CI、staging與正式切換仍待，不借ee1f舊四綠。
 
-正式active為EP66/fri；EP65已發布、錄完marker保全。EP66兩份獨立研究、80檔真來源包及Pi方向已回收，Claude1b80c5d9的完整三段稿/純文字/自審/標題/速查正接受來源與原桌面建議逐句反證，準備同主筆一次整合修稿。本人10/21之後無新交易已入帳，不再重問。EP65雲端ASR被Firstory CONNECT403擋住，下載/轉錄0；公開description僅作公開文字，不冒充實錄。
+正式active為EP66/fri；EP65已發布、錄完marker保全。EP66兩份獨立研究、80檔真來源、Pi與原桌面文案建議一次互審已回收；Claude f0cb4e9f 的唯一R1完整三段稿/純文字/自審/標題/速查8檔已收回，root核必修項中，尚未簽可錄。本人10/21之後無新交易已入帳，不再重問。EP65雲端ASR被Firstory CONNECT403擋住，下載/轉錄0；公開description僅作公開文字，不冒充實錄。
 
-新聞與休市來源各唯一R1已真Cloud回收，獨立審查中。C08-R1新集proof/consumer仍被獨立原件反例拒絕，不能以新schema或安全拒絕當泛化完工；保留原RED，不啟用EP66桌面交付。現有私人[原生互動導覽](https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC)沿原URL更新中，展示與runtime分明，不再請本人找Allow。
+C08-R1舊比較線的來源反例仍REJECT，8檔source已還原/隔離，不啟用不安全v2 proof。一般網頁流程已找到既有generic inbox，但排程注入、角色與每稿額度、三原件可信接回仍須接線；比較intent保留原兩臂/採用與預算保護。私人[原生互動導覽](https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC)Version2已真原生發布與逐byte讀回，同URL正更新網頁入口V3；展示/runtime及native viewer/本人手機驗證分列，不請本人找不存在的Allow。
 
 五份舊source壓縮檔已存私人draft GitHub release、全下載核SHA，再精確回收1,407,329,988 bytes（約1.31GiB）；最新ee1f與驗收原件保留。原六小時清理timer持續執行，status2是資料碟低容量警報。持倉看板由他方處理，本線不操作。手機本人採用、Notion全文、staging、正式與自然通知仍按原界線待驗；本人錄音/發布不代填。
 <!-- SYSTEM-COMPLETION-20261023-END -->
