@@ -7,6 +7,19 @@ import test from 'node:test'
 import { analyzeCoworkStyle, checkWritingStyle } from './lib/cowork-style.mjs'
 import { publicStyleText } from './lib/public-style-rules.mjs'
 
+test('口播與標題擋錢變貴類直譯，保留具體利率與估值說法', () => {
+  for (const profile of ['script', 'metadata']) {
+    for (const source of ['錢變貴了。', '資金變貴。', '錢越來越貴。', '錢<span>變貴了</span>。']) {
+      const result = analyzeCoworkStyle(`本週利率變化。\n${source}`, { profile })
+      assert.equal(result.ok, false, source)
+      assert.ok(result.findings.some(item => item.rule === 'money-cost-calque' && item.severity === 'error' && item.line === 2))
+    }
+    assert.equal(analyzeCoworkStyle('公債殖利率上升。公司融資成本提高。借款利息增加。這檔股票變貴了。', { profile }).ok, true)
+    assert.equal(analyzeCoworkStyle('<!-- 錢變貴了 -->公債殖利率上升。', { profile }).ok, true)
+    assert.equal(analyzeCoworkStyle('<!-- lint-ignore-start -->錢變貴了<!-- lint-ignore-end -->公債殖利率上升。', { profile }).ok, true)
+  }
+})
+
 test('破折號與報告式宣告列出檔名行號，不把負號或英文連字符當破折號', () => {
   const result = analyzeCoworkStyle('CoWoS-L，2026-09-16，-3%。\n這週——轉弱。\n那我就要問了', { label: '稿.md' })
   assert.equal(result.ok, false)

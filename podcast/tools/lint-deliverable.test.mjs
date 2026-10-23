@@ -29,6 +29,20 @@ function lint(name, body, profile = 'card') {
 const dateErrors = (out) =>
   out.split('\n').filter((l) => l.includes('[日期]')).map((l) => l.replace(/^.*\[日期\] /, ''))
 
+test('各種公開交付物都攔錢變貴直譯，圖卡換色標籤不能漏檢', () => {
+  for (const profile of ['podcast', 'card', 'report']) {
+    for (const body of ['錢變貴了。', '資金變貴。', '<h2>錢<span class="o">變貴了</span></h2>']) {
+      const result = lint(`money-${profile}.md`, body, profile)
+      assert.equal(result.status, 1, result.out)
+      assert.match(result.out, /\[英文直譯\].*(?:錢|資金)變貴/u)
+    }
+    const good = lint(`rates-${profile}.md`, '公債殖利率上升。借款利息增加。公司融資成本提高。股票變貴了。', profile)
+    assert.equal(good.status, 0, good.out)
+    const internal = lint(`internal-money-${profile}.md`, '<!-- lint-ignore-start -->錢變貴了<!-- lint-ignore-end -->公債殖利率上升。', profile)
+    assert.equal(internal.status, 0, internal.out)
+  }
+})
+
 test('EP55+ 口播零免責通過，加免責被擋；圖卡要求與歷史稿保持', () => {
   assert.equal(lint('ep55-no-disclaimer.md', '今天聊訂單。', 'podcast').status, 0)
   assert.equal(lint('ep56-no-disclaimer.md', '今天聊訂單。', 'podcast').status, 0)

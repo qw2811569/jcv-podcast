@@ -3,6 +3,11 @@ export function hasForbiddenDash(text) {
   return String(text).includes('——')
 }
 
+// voice-profile §8.5：只攔本人點名的英文直譯，不把「貴」一概禁用。
+export function findMoneyCostCalque(text) {
+  return String(text).replace(/<[^>]*>/gu, '').match(/(?:錢|資金)(?:變得?|更|比較|越來越|愈來愈)貴/u)
+}
+
 export function publicStyleText(source, { htmlComments = true } = {}) {
   const blank = value => value.replace(/[^\r\n]/gu, ' ')
   // voice §14.5 的備查區與 HTML 註解不進公開稿檢查，遮罩後保留原行號。

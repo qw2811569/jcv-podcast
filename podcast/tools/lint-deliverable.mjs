@@ -6,7 +6,7 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { hasForbiddenDash, publicStyleText } from './lib/public-style-rules.mjs';
+import { findMoneyCostCalque, hasForbiddenDash, publicStyleText } from './lib/public-style-rules.mjs';
 import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs';
 
 const toolsDir = path.dirname(fileURLToPath(import.meta.url));
@@ -205,6 +205,8 @@ for (const file of files) {
 
     // 4. 破折號（奎叔 voice 禁 ——）
     if (hasForbiddenDash(line)) at('破折號', '——');
+    const moneyCalque = findMoneyCostCalque(scanLine);
+    if (moneyCalque) at('英文直譯', `「${moneyCalque[0]}」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息`);
 
     // 5. 個股全名（台積→台積電；代號同列除外）
     const tsmc = line.match(/台積(?![電體])/);
