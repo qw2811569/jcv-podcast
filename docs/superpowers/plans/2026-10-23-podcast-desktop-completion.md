@@ -104,7 +104,7 @@
 - 正例：同篇不同 tracking URL 可對照；反例：同公司不同訂單被刪、轉載算兩獨立證據、舊公告今日抓到稱今日事件均拒絕。
 - 完成：來源擴充真抓取與原文讀回，來源失效可恢復；不以新增 RSS 數量宣稱研究改善。
 
-C03 governed raw transport 已在P3沿既有 fetchImpl 接線，限定 collector/helper 兩production與兩既有direct tests，不改P1。初版三RED經唯一R1修正，Pi Node24兩組30cases同點接受，root四pins接受並push commit4487b6f3；原REJECT／43套作者測試與symlink permission gap均保留。這不是重開舊N1/R1或第三integration；今天週五0 live FinMind，fixture不代native，完整unsafe-root矩陣／正式來源讀回／最終CI仍待。可行性、原P1只讀snapshot、原件與root接受在本輪cloud目錄。
+C03 governed raw transport 已在P3沿既有 fetchImpl 接線，限定 collector/helper 兩production與兩既有direct tests，不改P1。初版三RED經唯一R1修正，Pi Node24兩組30cases同點接受，root四pins接受並push commit4487b6f3；原REJECT／43套作者測試與symlink permission gap均保留。這不是重開舊N1/R1或第三integration；今天週五0 live FinMind。接續真Cloud unsafe-root票已回12案例原件，root核35artifacts／9readonly後，相同probe在目標Node24.13.1唯一矩陣12/12；兩positive／十unsafe拒絕，僅本地raw-writer路徑矩陣接受，RSS正例刻意partial。原件及限制見cloud/C03-unsafe-root-root-decision.json，正式來源讀回／最終CI仍待，未重簽前Pi或冒live upstream。可行性、原P1只讀snapshot、原件與root接受在本輪cloud目錄。
 
 ### C04 產業、技術、訂單與財務傳導（研究主筆＋獨立反證）
 
@@ -133,12 +133,14 @@ C03 governed raw transport 已在P3沿既有 fetchImpl 接線，限定 collector
 - [ ] 程式列前 1–2 集/同型集承諾、同數字、相似段落；主筆留下必回收/留別段/禁止重複的實際採用。
 - [ ] U30/U31 由 @jiucaivoice 實際公開卡面回收 EP64 親代五檔，留下「原公開主張／判準與期限→本週實際結果→命中、未命中或待驗→本集原句」對照，再轉入下週；不要求本人每週重貼，未讀全部卡面不稱已核公開原件。
 - [ ] U33已定位manual供料未保留事件閉環、研究方向至主筆工單持續缺GTC處置、五檔「不判」被收斂成正文不交代待驗等斷點；缺當時RSS／正式brief／搜尋紀錄的更細原因仍是假說。真Claude／Pi對照與修復驗收沿原包，不能以預猜來源數量結案。
-- [ ] 補canonical prior-debt producer→真forecast caller→previous_review_ref→builder/checker/authorContext／原review issues全鏈；按call_id保留每筆前週五義務及未解狀態，CASH另列。公開讀不到不刪責任、不把另一週三actual換成親代；缺合法optional actual仍保原語意。
+- [ ] 補canonical prior-debt producer→真錄前research handoff內部明示ref→builder/checker/authorContext／共用fixed-unit與原durable review issues全鏈；原release-side forecast.previous_review_ref讀法保留歷史相容，不再誤當錄前producer caller。按call_id保留每筆前週五義務及未解狀態，CASH另列。公開讀不到不刪責任、不把另一週三actual換成親代；缺合法optional actual仍保原語意。
 - [ ] 公開回讀固定@jiucaivoice、沿已驗單篇／卡面／版本來源；核實發布標記producer與confirmation consumer的真投影，保留local_seal、URL／caption及exact卡面不同強度。移除本案反覆索帳號／同貼文的fallback，外部失敗留負回執與下一來源，不把HTTP／品牌字或本機PNG當完整公開母體。
 - [x] 依U36先交人工五檔回顧：原提醒→10/16至10/22實際表現→本次差別已入MD／TXT，五算式與兩檔口吻lint通過並push1e13dd2d。既有正式率／exact卡面收據缺口不再倒灌成人工讀稿前置；未改正式scanner、發行或已錄事實。
 - 正例：同公司同數字可因新用途保留；反例：只換形容詞算新研究、漏到期承諾、把 description 當實錄均退。
 - U30/U31反例：省略本週開獎直接講下週、runtime CASH／0 檔蓋過公開五檔、只讀 caption 冒稱看完 carousel、本機 PNG 冒公開版本、未核原判準就稱全中或再向本人索取同入口，均不得關帳。
 - 完成：最後整稿原句能指出本集新增判斷，錄後再驗是否有效，不用相似度取代編輯判斷。
+
+C06新producer初票與唯一R1均已真Cloud回收；同Pi thread f1b7c9ec-ccff-4a62-9db9-221b0adce723最後仍REJECT：合法canonical／historical差異gap無法被reader重算，真五筆consumer正例失敗。原B2反例已窄拒，不代B3／B4／B5完整正常鏈已驗；source未採用，0 further自動補修，原件／root決定及未啟動缺口在cloud/C06-prior-debt-runtime-R1-root-decision.json與C06-prior-debt-R1-rejected-next-work-order.md。
 
 ### C07 提前研究、有界併行與成本（程式工程線）
 
@@ -156,6 +158,8 @@ C03 governed raw transport 已在P3沿既有 fetchImpl 接線，限定 collector
 - 完成：帳號與版本真能力讀回＋桌面原件與 server 回執；單有產品文件、CLI、mock 或示範 Artifact 均不足。
 
 C08唯一R1 `d9139052` 已由同一Pi thread複驗REJECT：B1換自述authority仍重開r0、B3foreign自審／merged重hash仍放行。B2及B4僅在各自本地scope關閉；G1 148/148不代B1/B3接受。原R1／I1/I2已用完，不開第二R1／I3。具體未啟動剩餘工單在本輪cloud/C08-R1-rejected-next-work-order.md；C14 final freeze／部署不得採用這版未接受source。
+
+本人其後明確核准額外一次兩檔窄票，真Claude11e0117c與唯一Pi52d1fe01-207c-4d96-b44d-65571a3e72a4已完成，仍REJECT：原三攻擊全拒、Node24 suites123/123與33/33，但SIGKILL後合法晚到研究／writing brief使歷史r0無法續接。依該票約定保存即止、零自動補修／第二覆核；C14仍不納這版。原件／root決定在cloud/C08-B1-B3-owner-approved-root-decision.json，未啟動剩餘條件在C08-extra-rejected-next-work-order.md。帳號本人最新仍答「尚未完成／不確定」，不冒D1–D3完成。
 
 ### C09 口吻與文案技巧維護（Claude Cloud 接線＋錄後原件核對）
 

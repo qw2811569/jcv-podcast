@@ -1,0 +1,105 @@
+{
+  "schema": "c04-c05-first-combined-review/v1",
+  "state": "NOT_ACCEPTED_FIRST_REVIEW_PENDING",
+  "candidate_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-combined-review-20261023",
+  "accepted_source_baseline": "85fb27079441e92135b4d77e3b37083032fa4652",
+  "component_diff": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C04-C05-event-runtime-adapter/event-only-combined.diff",
+  "component_diff_bytes": 122095,
+  "component_diff_sha256": "ba13e38c9c1cc192c8b3fc7b1ab9f958c7b72a001f6e2fd8403008790c75d610",
+  "assembly_receipt": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C04-C05-event-runtime-adapter/event-only-assembly.json",
+  "specs": [
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C04-C05-event-runtime-core-work-order.md",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C04-C05-event-runtime-adapter-work-order.md"
+  ],
+  "native_tasks": {
+    "core": "task_e_6adb4caefbe4832399df9da373c9c0ff",
+    "adapter": "task_e_6adb519fee3483239d13654c139d244c"
+  },
+  "native_diffs": [
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C04-C05-event-runtime-core/native-full.diff",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C04-C05-event-runtime-adapter/native-full.diff"
+  ],
+  "author_evidence_dirs": [
+    "cloud/C04-C05-event-runtime-core",
+    "cloud/C04-C05-event-runtime-adapter"
+  ],
+  "source_and_test_pins": [
+    {
+      "path": "podcast/tools/lib/event-runtime-scope.mjs",
+      "bytes": 16130,
+      "sha256": "d19ed02af4e3157b2c79a70ff9eb9485a7e0187019ce368dccecdb26614e0991"
+    },
+    {
+      "path": "podcast/tools/event-runtime-scope.test.mjs",
+      "bytes": 10209,
+      "sha256": "037bcfc7553e37b4f1137877d458e79098f64905df1e4a64be50b67ccfbd1bbf"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 24852,
+      "sha256": "b97a3f03e08bea3a7c3dc3fb21dc57004a91d59f70c90e24aaaf3d3788cadeb7"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "bytes": 24240,
+      "sha256": "b6d4e93d3c78a28d57a7f12f567d57102825e7cd24abce3a6cea6d8f90e9bf46"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 155678,
+      "sha256": "f5cfd873aaf145755ef78ffb20b75619b2a492b6c98265f809d5bd890e84c2cb"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 250423,
+      "sha256": "9c8d418bdbc65f48582e1b38374474f86e1fd407713b740e21b1e080264817ca"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13707,
+      "sha256": "6db985bf1d7ee1eaea9fe027bb3d4f7b05d6069f82ca54649af5a74d3d137b87"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "bytes": 19364,
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 13701,
+      "sha256": "1516f7954e5ee947cc9b8cd65349266dae5b667ed26f3b15f4706f438dc4bdd9"
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-context.test.mjs",
+      "bytes": 3173,
+      "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00"
+    }
+  ],
+  "changed_paths": [
+    "cloud/C04-C05-event-runtime-adapter/direct-tests.txt",
+    "cloud/C04-C05-event-runtime-adapter/red.txt",
+    "cloud/C04-C05-event-runtime-adapter/report.json",
+    "cloud/C04-C05-event-runtime-adapter/report.md",
+    "cloud/C04-C05-event-runtime-adapter/source-pins.txt",
+    "cloud/C04-C05-event-runtime-core/green.txt",
+    "cloud/C04-C05-event-runtime-core/red.txt",
+    "cloud/C04-C05-event-runtime-core/report.json",
+    "cloud/C04-C05-event-runtime-core/report.md",
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.mjs",
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs",
+    "podcast/tools/lib/event-runtime-scope.mjs",
+    "podcast/tools/lib/podcast-author-context.mjs",
+    "podcast/tools/prepare-cowork-materials.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs"
+  ],
+  "C06_rejected_source_included": false,
+  "C06_new_helper_absent": true,
+  "first_independent_review": true,
+  "maximum_targeted_fix_rounds_after_review": 1,
+  "formal": false,
+  "integration_source_applied": false,
+  "main_source_applied": false
+}

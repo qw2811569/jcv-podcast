@@ -77,3 +77,7 @@ C06真caller盤點證明previous_review_ref原reader依賴release-side本集fore
 C04/C05 consumer adapter已真派送task_e_6adb519fee3483239d13654c139d244c（唯一attempt），精確controller候選seed8d95d274297ae1cd16a720796e67f03151aef07b／ref p3/event-runtime-adapter-base-20261023；該seed保C06 R1與core exact bytes，兩者仍未採用，不是I3。所有權為builder／typed context兩semantic adapters及checker bound-receipt/null窄接口，三tests；原handoff／delivery／core／C08／C14唯讀。詳cloud/C04-C05-event-runtime-adapter-work-order.md。
 
 **C06唯一R1最終仍REJECT**（同Pi thread f1b7c9ec-ccff-4a62-9db9-221b0adce723）。B1 producer已保五筆＋CASH，但合法canonical/historical差異gap無法由reader重算，真consumer拒絕，b1-consumer exit1。B2原反例已早拒，原driver14/14與builder exit0是窄證；B3部分、B4/B5完整正常鏈因B1停止未驗。390/390是已核作者raw，不冒Pi全面驗通。root決定cloud/C06-prior-debt-runtime-R1-root-decision.json；未啟動缺口工單cloud/C06-prior-debt-R1-rejected-next-work-order.md。0 further自動修正，source不採。C04 adapter回收後會在原accepted baseline組裝僅event delta，不連帶採C06 rejected候選。
+
+C04 core＋adapter已完成event-only隔離組裝：baseline85fb2707，componentdiff122095B／SHAba13e38c9c1cc192c8b3fc7b1ab9f958c7b72a001f6e2fd8403008790c75d610。三檔六處3way衝突僅排除rejected C06 imports/options/projection，未改native event邏輯；新C06helper不存在。原兩native diff與assembly receipt保留，C04首次Pi進行中，source仍不採。
+
+兩張額度用完票的最後窄提案已備並透過async問本人：每票helper＋test、一次Codex實作＋原Pi複驗，不增Claude，失敗即停且不重置I1/I2；狀態WAITING_OWNER_REPLY，未派。詳cloud/C06-C08-extra-narrow-approval-proposal.md／approval-status.json；未收到明示同意前不做依賴施工，其他原已授權線持續。

@@ -1,0 +1,56 @@
+{
+  "state": "NATIVE_ADAPTER_ISOLATED_NOT_ACCEPTED",
+  "candidate_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-adapter-review-20261023",
+  "base": "8d95d274297ae1cd16a720796e67f03151aef07b",
+  "native_task": "task_e_6adb519fee3483239d13654c139d244c",
+  "diff_bytes": 98313,
+  "diff_sha256": "b9ac64b9710593c76dd257bb2393a64538e869218b0b021c3e997d14a5e08828",
+  "changed_paths": [
+    "cloud/C04-C05-event-runtime-adapter/direct-tests.txt",
+    "cloud/C04-C05-event-runtime-adapter/red.txt",
+    "cloud/C04-C05-event-runtime-adapter/report.json",
+    "cloud/C04-C05-event-runtime-adapter/report.md",
+    "cloud/C04-C05-event-runtime-adapter/source-pins.txt",
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs",
+    "podcast/tools/lib/podcast-author-context.mjs"
+  ],
+  "owned_pins": [
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 157926,
+      "sha256": "14f6ae3a1e91be10cced32298ec0f6ee827382c835f1c3ff6ae1cc8aa25162a6"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 250423,
+      "sha256": "9c8d418bdbc65f48582e1b38374474f86e1fd407713b740e21b1e080264817ca"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13843,
+      "sha256": "ca6e48dc5c0256a4fcd41a4e7a8e4a8c7f51558e28f93eb280e05c3cef513b16"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "bytes": 19364,
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-context.test.mjs",
+      "bytes": 3173,
+      "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 15310,
+      "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1"
+    }
+  ],
+  "main_applied": false,
+  "integration_applied": false,
+  "C06_seed_rejected": true,
+  "requires_event_only_rebase_before_Pi": true
+}
