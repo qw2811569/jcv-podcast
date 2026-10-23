@@ -1015,9 +1015,10 @@ function currentResearchReceipts(root, contract, receipts, makeReceipt) {
 // The C06 producer is intentionally independent of this episode's forecast.
 // Its document names every source receipt; binding both prevents a copied
 // projection from surviving removal, duplication, or drift of a parent call.
-function priorDebtReceipts(root, contract, makeReceipt) {
+function priorDebtReceipts(root, contract, makeReceipt, explicitRef) {
   const relative = `review/${contract.episodeArg}-recording-${contract.registry.air_date}/prior-debt.generated.md`
-  if (!fs.existsSync(path.join(root, relative))) return [] // historical briefs remain compatible
+  if (explicitRef == null) return [] // historical briefs remain compatible
+  if (explicitRef !== relative) fail('prior debt explicit ref identity mismatch')
   const generated = makeReceipt('previous_review_context_generated', relative)
   const value = readBoundPriorDebt(root, { ...generated, episode: contract.episodeArg, air_date: contract.registry.air_date })
   if (value.parent_friday === contract.episodeArg || value.calls.some(call => !call.call_id || !call.name || !call.direction || !call.window)) {
@@ -2076,6 +2077,7 @@ export function buildCoworkBrief({
   // 預設 bound：checker（consumer）重算 expected 時不得碰掛載外；只有 CLI 的 research --write 明示 canonical。
   trackingUniverseAuthority = 'bound',
   boundMethodSnapshots = null,
+  priorDebtRef = null,
 }) {
   assertEpisodeArg(episodeArg)
   assertPhase(phase)
@@ -2083,6 +2085,14 @@ export function buildCoworkBrief({
     fail(`trackingUniverseAuthority 必須是 ${TRACKING_UNIVERSE_AUTHORITIES.join('|')}：${String(trackingUniverseAuthority)}`)
   }
   const root = path.resolve(podcastDir)
+  if (priorDebtRef == null && phase === 'writing') {
+    try {
+      const research = JSON.parse(fs.readFileSync(path.join(root, episodeArg, 'cowork/brief.research.json'), 'utf8'))
+      priorDebtRef = research.required_inputs?.find(input => input.role === 'previous_review_context_generated')?.path ?? null
+    } catch (error) {
+      if (error.code !== 'ENOENT') fail(`research brief prior debt ref 無法讀取：${error.message}`)
+    }
+  }
   requireExplicitReplayMode(root, replay)
   const contract = loadEpisodeContract({ podcastDir: root, episodeArg })
   if (typeof replay !== 'boolean' || (replay && resumeRecording)) fail('replay 必須為 boolean，且不得與 resume-recording 混用')
@@ -2199,7 +2209,7 @@ export function buildCoworkBrief({
   if (selectionValidation) {
     receipts.push(...selectionValidationReceipts(selectionValidation, receipts, makeReceipt, inputDispositions))
   }
-  for (const input of priorDebtReceipts(root, contract, makeReceipt)) {
+  for (const input of priorDebtReceipts(root, contract, makeReceipt, priorDebtRef)) {
     const existing = receipts.find(receipt => receipt.path === input.path)
     if (existing && existing.sha256 !== input.sha256) fail(`prior debt 去重時 SHA 漂移：${input.path}`)
     if (!existing) receipts.push(input)
@@ -2355,6 +2365,7 @@ function parseCli(argv) {
     dailyAnalysis: null,
     resumeRecording: false,
     replay: false,
+    priorDebtRef: null,
     mode: null,
   }
   for (let index = 0; index < argv.length; index += 1) {
@@ -2370,7 +2381,7 @@ function parseCli(argv) {
       options.mode = token.slice(2)
       continue
     }
-    if (['--episode', '--phase', '--daily-analysis', '--podcast-dir'].includes(token)) {
+    if (['--episode', '--phase', '--daily-analysis', '--podcast-dir', '--prior-debt-ref'].includes(token)) {
       const value = argv[index + 1]
       if (!value || value.startsWith('--')) fail(`${token} 缺值`)
       index += 1
@@ -2378,6 +2389,7 @@ function parseCli(argv) {
       if (token === '--phase') options.phase = value
       if (token === '--daily-analysis') options.dailyAnalysis = value
       if (token === '--podcast-dir') options.podcastDir = path.resolve(value)
+      if (token === '--prior-debt-ref') options.priorDebtRef = value
       continue
     }
     fail(`未知參數：${token}`)

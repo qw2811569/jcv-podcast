@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
-import { preparePriorDebt, readBoundPriorDebt } from './prepare-prior-debt.mjs'
+import { preparePriorDebt, readBoundPriorDebt, renderPriorDebt } from './prepare-prior-debt.mjs'
 
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const repoPodcast = path.resolve(import.meta.dirname, '..')
@@ -43,6 +43,12 @@ test('bound reader rejects deletion/duplication and raw SHA drift', () => {
   const made = preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'research', write: true })
   const target = path.join(root, made.path)
   const original = fs.readFileSync(target, 'utf8')
+  const deletedValue = structuredClone(made.value)
+  deletedValue.calls.pop()
+  const deleted = renderPriorDebt(deletedValue)
+  fs.writeFileSync(target, deleted)
+  assert.throws(() => readBoundPriorDebt(root, { path: made.path, bytes: Buffer.byteLength(deleted), sha256: sha(deleted), episode: 'ep66', air_date: '2026-10-23' }), /projection semantic drift/u)
+  fs.writeFileSync(target, original)
   const changed = original.replace('"call_id": "EP64-8210"', '"call_id": "EP64-6278"')
   fs.writeFileSync(target, changed)
   assert.throws(() => readBoundPriorDebt(root, { path: made.path, bytes: Buffer.byteLength(changed), sha256: sha(changed), episode: 'ep66', air_date: '2026-10-23' }), /call population invalid/u)

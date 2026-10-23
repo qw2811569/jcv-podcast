@@ -1,0 +1,6 @@
+$ node --version
+v22.22.2
+$ baseline behavior probe at cfb7210d8f267a3bae36fba7ee050c1998826a33
+{"return_has_receipt":false,"durable_exists":false}
+RED EXPECTATION: successful materials call did not write durable event runtime scope
+exit=1

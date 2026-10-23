@@ -249,6 +249,7 @@ export function checkCoworkBrief({
       // checker 是 consumer：執行環境只掛 podcast 資料夾，重算 expected 只能驗 folder-local snapshot，
       // canonical 是否仍一致由 producer（research prepare）在綁定當下負責。
       trackingUniverseAuthority: 'bound',
+      priorDebtRef: actualRecord.value.required_inputs.find(input => input.role === 'previous_review_context_generated')?.path ?? null,
     })
   } catch (error) {
     errors.push(error.message)

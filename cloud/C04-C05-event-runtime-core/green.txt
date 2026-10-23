@@ -1,0 +1,209 @@
+TAP version 13
+# Subtest: expired known event remains unresolved until reviewed
+ok 1 - expired known event remains unresolved until reviewed
+  ---
+  duration_ms: 8.457904
+  type: 'test'
+  ...
+# Subtest: future event preserves original stance and source receipts
+ok 2 - future event preserves original stance and source receipts
+  ---
+  duration_ms: 5.457401
+  type: 'test'
+  ...
+# Subtest: matched review resolves event without inventing editorial adoption
+ok 3 - matched review resolves event without inventing editorial adoption
+  ---
+  duration_ms: 5.707092
+  type: 'test'
+  ...
+# Subtest: unknown date remains named unknown rather than today
+ok 4 - unknown date remains named unknown rather than today
+  ---
+  duration_ms: 3.648598
+  type: 'test'
+  ...
+# Subtest: feed complete does not claim unknown-event coverage
+ok 5 - feed complete does not claim unknown-event coverage
+  ---
+  duration_ms: 4.810998
+  type: 'test'
+  ...
+# Subtest: MOPS and PDF scope names readable receipts without claiming PDF was read
+ok 6 - MOPS and PDF scope names readable receipts without claiming PDF was read
+  ---
+  duration_ms: 7.499925
+  type: 'test'
+  ...
+# Subtest: durable writer is byte-idempotent and strict reader replays semantics
+ok 7 - durable writer is byte-idempotent and strict reader replays semantics
+  ---
+  duration_ms: 6.648659
+  type: 'test'
+  ...
+# Subtest: strict reader rejects deleted event even when attacker rehashes target receipt
+ok 8 - strict reader rejects deleted event even when attacker rehashes target receipt
+  ---
+  duration_ms: 5.388038
+  type: 'test'
+  ...
+# Subtest: strict reader rejects changed source SHA and source symlink
+ok 9 - strict reader rejects changed source SHA and source symlink
+  ---
+  duration_ms: 5.850748
+  type: 'test'
+  ...
+# Subtest: duplicate identity, cross-episode review, unsafe path and parent ambiguity reject
+ok 10 - duplicate identity, cross-episode review, unsafe path and parent ambiguity reject
+  ---
+  duration_ms: 20.990173
+  type: 'test'
+  ...
+# Subtest: does not call unknown global event search or treat curriculum as importance
+ok 11 - does not call unknown global event search or treat curriculum as importance
+  ---
+  duration_ms: 8.475578
+  type: 'test'
+  ...
+# Subtest: unknown existing target is preserved rather than repaired
+ok 12 - unknown existing target is preserved rather than repaired
+  ---
+  duration_ms: 11.472629
+  type: 'test'
+  ...
+# Subtest: 接棒候補進入時仍供原主線資料，不把舊同業只留在散文
+ok 13 - 接棒候補進入時仍供原主線資料，不把舊同業只留在散文
+  ---
+  duration_ms: 24.792963
+  type: 'test'
+  ...
+# Subtest: 載板深化週自動加入三家ABF原料，封測僅作前次備查
+ok 14 - 載板深化週自動加入三家ABF原料，封測僅作前次備查
+  ---
+  duration_ms: 11.818453
+  type: 'test'
+  ...
+# Subtest: EP53 單一 prepare 會交同批來源给 news producer，EP52 保留舊流程
+ok 15 - EP53 單一 prepare 會交同批來源给 news producer，EP52 保留舊流程
+  ---
+  duration_ms: 34.600279
+  type: 'test'
+  ...
+# Subtest: 既有候選池不會吃掉當週課綱同層：universe＋課綱＋ledger＋tracking 取聯集
+ok 16 - 既有候選池不會吃掉當週課綱同層：universe＋課綱＋ledger＋tracking 取聯集
+  ---
+  duration_ms: 10.386708
+  type: 'test'
+  ...
+# Subtest: 海外同業不被台股四碼 parser 拒絕，也不混進台股 collector：保留官方研究參照與缺口
+ok 17 - 海外同業不被台股四碼 parser 拒絕，也不混進台股 collector：保留官方研究參照與缺口
+  ---
+  duration_ms: 11.034553
+  type: 'test'
+  ...
+# Subtest: chain_ref 是 null 的支線週照樣供料：研究名單改由本週估值範圍決定
+ok 18 - chain_ref 是 null 的支線週照樣供料：研究名單改由本週估值範圍決定
+  ---
+  duration_ms: 8.719438
+  type: 'test'
+  ...
+# Subtest: 支線週的 state 還留著 chain_ref 就 fail closed，不得借別條鏈的教材身分
+ok 19 - 支線週的 state 還留著 chain_ref 就 fail closed，不得借別條鏈的教材身分
+  ---
+  duration_ms: 10.316191
+  type: 'test'
+  ...
+# Subtest: 完整候選含排除案例，沒有硬編 EP52 股票
+ok 20 - 完整候選含排除案例，沒有硬編 EP52 股票
+  ---
+  duration_ms: 4.689159
+  type: 'test'
+  ...
+# Subtest: 週三同層＋ledger持倉＋追蹤，1120風控價和2026年份不解析成股票
+ok 21 - 週三同層＋ledger持倉＋追蹤，1120風控價和2026年份不解析成股票
+  ---
+  duration_ms: 9.677741
+  type: 'test'
+  ...
+# Subtest: Friday 未發研究池能先產原料，不把既有強弱樣本當成新的四象限預測
+ok 22 - Friday 未發研究池能先產原料，不把既有強弱樣本當成新的四象限預測
+  ---
+  duration_ms: 2.515643
+  type: 'test'
+  ...
+# Subtest: present-invalid universe 不得降級 fallback
+ok 23 - present-invalid universe 不得降級 fallback
+  ---
+  duration_ms: 2.91684
+  type: 'test'
+  ...
+# Subtest: 來源改變會留下不同 SHA 供 cache 指紋使用
+ok 24 - 來源改變會留下不同 SHA 供 cache 指紋使用
+  ---
+  duration_ms: 3.317264
+  type: 'test'
+  ...
+# Subtest: 研究 brief 被主筆消費後，prepare fail-closed 不得晚到覆寫
+ok 25 - 研究 brief 被主筆消費後，prepare fail-closed 不得晚到覆寫
+  ---
+  duration_ms: 4.344837
+  type: 'test'
+  ...
+# Subtest: writes durable event runtime scope consumed by research brief adapter later
+ok 26 - writes durable event runtime scope consumed by research brief adapter later
+  ---
+  duration_ms: 6.1761
+  type: 'test'
+  ...
+# Subtest: recording marker blocks before collectors and before event projection write
+ok 27 - recording marker blocks before collectors and before event projection write
+  ---
+  duration_ms: 4.144723
+  type: 'test'
+  ...
+# Subtest: 單一 prepare 真會呼叫文件 producer：只用 MOPS 公告檔名，不猜 URL
+ok 28 - 單一 prepare 真會呼叫文件 producer：只用 MOPS 公告檔名，不猜 URL
+  ---
+  duration_ms: 7.950575
+  type: 'test'
+  ...
+# Subtest: prepare → 真文件collector：保留原PDF bytes與SHA，預設零文字擷取／OCR衍生檔
+ok 29 - prepare → 真文件collector：保留原PDF bytes與SHA，預設零文字擷取／OCR衍生檔
+  ---
+  duration_ms: 36.418411
+  type: 'test'
+  ...
+# Subtest: 研究補件擴充同業，保留正式候選池且補件SHA入快取
+ok 30 - 研究補件擴充同業，保留正式候選池且補件SHA入快取
+  ---
+  duration_ms: 3.941836
+  type: 'test'
+  ...
+# Subtest: MOPS 官方 PPT/PPTX 原檔名保留且重複公告去重，不改成 PDF
+ok 31 - MOPS 官方 PPT/PPTX 原檔名保留且重複公告去重，不改成 PDF
+  ---
+  duration_ms: 4.002043
+  type: 'test'
+  ...
+# Subtest: MOPS 新格式仍拒絕跨公司、路徑穿越與非允許副檔名
+ok 32 - MOPS 新格式仍拒絕跨公司、路徑穿越與非允許副檔名
+  ---
+  duration_ms: 7.665436
+  type: 'test'
+  ...
+# Subtest: supplemental config is root-contained, regular, non-symlink and SHA-bound
+ok 33 - supplemental config is root-contained, regular, non-symlink and SHA-bound
+  ---
+  duration_ms: 2.287921
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 540.5849
+exit=0

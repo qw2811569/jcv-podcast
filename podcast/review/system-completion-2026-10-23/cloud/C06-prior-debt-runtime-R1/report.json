@@ -1,0 +1,95 @@
+{
+  "schema": "c06-prior-debt-runtime-r1-native/v1",
+  "controller_base": "fbbc71da1f279805af8006dd4d226eb851748411",
+  "branch": "work",
+  "spec_compliance": "TARGETED_IMPLEMENTED",
+  "task_quality": "DIRECT_SUITES_PASS_LEGACY_DRIVERS_EARLY_REJECT",
+  "blockers": {
+    "B1": "resolved",
+    "B2": "resolved",
+    "B3": "resolved",
+    "B4": "resolved",
+    "B5": "resolved"
+  },
+  "tests": {
+    "direct": {
+      "exit": 0,
+      "tests": 390,
+      "pass": 390,
+      "fail": 0
+    },
+    "pi_probes": {
+      "exit": 1,
+      "pass": 13,
+      "fail": 1,
+      "failure": "deleted projection rejected earlier by bound reader"
+    },
+    "pi_builder": {
+      "exit": 1,
+      "failure": "deleted projection rejected by real builder before receipt laundering"
+    }
+  },
+  "artifacts": {
+    "direct.command": {
+      "bytes": 320,
+      "sha256": "fd0099eda3406f88abfb6e01ec349955b1280a84396216ea22d38ed51133a7d3"
+    },
+    "direct.stdout": {
+      "bytes": 94574,
+      "sha256": "89b3bd1b092745145a9b5945fbe10e0e77290b4324074e340af83f03fa47caee"
+    },
+    "direct.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "direct.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "probes.mjs": {
+      "bytes": 11751,
+      "sha256": "200c4cc27f66689d163e86bb5e84b55b3d6880e34d8bc5d401b602132bfb2eb4"
+    },
+    "probes.stdout": {
+      "bytes": 5823,
+      "sha256": "172c503fb7d3c2006ea86e6fc37272e951cfec282aa90c731789c03063d26832"
+    },
+    "probes.stderr": {
+      "bytes": 877,
+      "sha256": "ca338192a62186045664095d4d02ce0f28a7d9b6a5fab52f74d00b650ad040a8"
+    },
+    "probes.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "probe-results.json": {
+      "bytes": 4310,
+      "sha256": "c62e52aa1aeb663264dcf8db78892dc66e41286eafca097d1e942451398cb48f"
+    },
+    "builder-probe.mjs": {
+      "bytes": 4352,
+      "sha256": "19c5bc4ae995a3dbb73791c60ae756c61aec4b226a1250ee07a296dc69206e90"
+    },
+    "builder.stdout": {
+      "bytes": 203,
+      "sha256": "5e1638d370068f2743bf2080c55fd17ab82ef3ef7ee0945dd98ab01164ee3108"
+    },
+    "builder.stderr": {
+      "bytes": 787,
+      "sha256": "6fb099dce6b46e2d4cd8fd4496a1253c022750d1bdc93c52b1384194b774985f"
+    },
+    "builder.exit": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    }
+  },
+  "not_claimed": [
+    "formal supply",
+    "public proof",
+    "recording",
+    "model review/adoption",
+    "Notion",
+    "deployment",
+    "whole-system acceptance"
+  ]
+}

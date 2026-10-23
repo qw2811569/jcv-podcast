@@ -337,7 +337,31 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       deliveryOptions: { runner, groupAlive, inspect, acquire, release, marketProjection, clock } })
     return { ...base, ...progress, author_capture: authorCapture }
   }
-  if (observed.state !== 'SELF_REVIEWED_DRAFT') return { ...base, status: observed.state, errors: observed.errors, next_action: observed.next_action }
+  if (observed.state !== 'SELF_REVIEWED_DRAFT') {
+    // Staged inspection can already know the exact prior-debt omission.  Save
+    // that deterministic, version-bound diagnosis before returning; doing so
+    // neither opens a review round nor spends model usage.
+    const stagedRelative = `${ep}/cowork/staged/broadcast-script.md`
+    const writingBrief = `${ep}/cowork/brief.writing.json`
+    if (earlyState && fs.existsSync(safeFile(root, stagedRelative)) && fs.existsSync(safeFile(root, writingBrief))) {
+      const staged = fs.readFileSync(safeFile(root, stagedRelative), 'utf8')
+      const fixed = inspectFridayFixedUnits({ script: staged, contract, podcastDir: root })
+      const debtIssues = [...fixed.inputIssues, ...fixed.issues].filter(issue => /漏開獎|prior debt/u.test(issue))
+      if (debtIssues.length) {
+        let inputs = null
+        try { inputs = deliveryInputs(root, ep) } catch {}
+        const durable = {
+          script: { path: stagedRelative, sha256: sha(staged) },
+          brief: { path: writingBrief, sha256: fingerprint(root, writingBrief) },
+          source_sha256: inputs ? sourceDigest(ep, inputs) : null,
+          issues: debtIssues,
+          checked_call_count: fixed.details?.calls ?? 0,
+        }
+        atomic(stateFile, { ...earlyState, prior_debt_check: durable, review_issues: debtIssues })
+      }
+    }
+    return { ...base, status: observed.state, errors: observed.errors, next_action: observed.next_action }
+  }
   let guard
   try { guard = acquire({ podcastDirArg: root, episodeArg: ep }) }
   catch (error) { if (error.message.includes('BUSY')) return { ...base, status: 'WAITING_COWORK' }; throw error }
