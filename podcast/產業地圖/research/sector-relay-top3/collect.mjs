@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Small immutable official-index source packets. No stock/holdings mutation.
+import { researchFetch, ResearchFinMindBlockedError } from '../../../tools/lib/finmind-research-guard.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -20,7 +21,7 @@ export async function getPacket(file, url, headers = {}) {
     try {
       // Match the project's official-data adapter request contract; bare undici
       // requests receive HTTP 428 for some archived dates (e.g. 2022-01-03).
-      const response = await fetch(url, {redirect:'manual',headers:{Accept:'application/json','User-Agent':'Mozilla/5.0 (portfolio-dashboard/1.0; TWSE market data adapter)',...headers}, signal: AbortSignal.timeout(20000)})
+      const response = await researchFetch(url, {redirect:'manual',headers:{Accept:'application/json','User-Agent':'Mozilla/5.0 (portfolio-dashboard/1.0; TWSE market data adapter)',...headers}, signal: AbortSignal.timeout(20000)})
       if (!response.ok) {
         const error = Error(`HTTP_${response.status}`)
         error.noRetry = [301,302,303,307,308,401,403,404,428].includes(response.status)
@@ -32,6 +33,7 @@ export async function getPacket(file, url, headers = {}) {
       return {bytes, cached: false}
     } catch (error) {
       last = error
+      if (error instanceof ResearchFinMindBlockedError) throw error
       if (error.noRetry) break
       if (attempt < 2) await new Promise(resolve => setTimeout(resolve, error.retryMs || 1500 * (attempt + 1)))
     }

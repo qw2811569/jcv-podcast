@@ -25,6 +25,8 @@ from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Optional
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lib.finmind_research_guard import research_urlopen, ResearchFinMindBlockedError
 
 
 PODCAST_ROOT = Path(__file__).resolve().parents[1]
@@ -805,7 +807,7 @@ def finmind_fetch(
             headers={"Authorization": f"Bearer {token}", "User-Agent": STUDY_VERSION},
         )
         try:
-            with urllib.request.urlopen(request, timeout=45) as response:
+            with research_urlopen(request, timeout=45) as response:
                 raw = response.read()
             payload = validate_finmind_payload(json.loads(raw), dataset, stock_id)
             atomic_json(cache_path, payload)
@@ -1089,6 +1091,8 @@ def run_finmind(
             dataset, stock_id = futures[future]
             try:
                 api[(dataset, stock_id)] = future.result()
+            except ResearchFinMindBlockedError:
+                raise
             except Exception as error:  # keep exact dataset/id, never include token
                 failures.append(f"{dataset}:{stock_id}:{type(error).__name__}")
     if failures:
@@ -1233,6 +1237,8 @@ def run_large_holder_holdout(
             stock_id = futures[future]
             try:
                 api[stock_id] = future.result()
+            except ResearchFinMindBlockedError:
+                raise
             except Exception as error:
                 failures.append(f"{stock_id}:{type(error).__name__}")
     if failures:
