@@ -1,5 +1,6 @@
 import { beforeEach } from 'node:test'
-beforeEach(t => t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-19T04:00:00Z') }))
+import { setupResearchGate, fakeGateHttp } from '../../../tools/test-support/research-gate-fixture.mjs'
+beforeEach(async t => { t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-19T04:00:00Z') }); await setupResearchGate(t) })
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -45,43 +46,43 @@ test('錯股、超出日期、schema錯誤擋下；重複原件僅標示並不�
   p.data[0].stock_id='2317';assert.throws(()=>profilePayload(p,perJob),/STOCK_MISMATCH/)
   p.data[0].stock_id='2330';p.data[0].date='2026-09-09';assert.throws(()=>profilePayload(p,perJob),/DATE_OUTSIDE_QUERY/)
 })
-test('請求只用授權header、固定範圍、20秒abort signal；URL及raw不含token',async()=>{
+test('請求只用授權header、固定範圍、caller abort signal；gate無連線重用；URL及raw不含token',async t=>{
   let seen
-  const r=await requestPacket(perJob,'mock-token-private',async(url,options)=>{seen={url,options};return reply(per)})
+  const r=await requestPacket(perJob,'mock-token-private',fakeGateHttp(t,async(url,options)=>{seen={url,options};return reply(per)}))
   assert.equal(new URL(seen.url).searchParams.get('end_date'),'2026-09-08')
   assert(!r.source_url.includes('mock-token-private'));assert.equal(seen.options.headers.Authorization,'Bearer mock-token-private')
-  assert(seen.options.signal instanceof AbortSignal);assert.equal(seen.options.redirect,'error')
-  await assert.rejects(()=>requestPacket(perJob,'mock-token-private',async()=>reply({secret:'mock-token-private'})),/SECRET_IN_RESPONSE/)
+  assert(seen.options.signal instanceof AbortSignal);assert.equal(seen.options.agent,false)
+  await assert.rejects(()=>requestPacket(perJob,'mock-token-private',fakeGateHttp(t,async()=>reply({secret:'mock-token-private'}))),/SECRET_IN_RESPONSE/)
 })
-test('HTML安全挑戰、HTTP授權錯、body size 過大立即停止',async()=>{
-  await assert.rejects(()=>requestPacket(perJob,'t',async()=>new Response('<html>challenge</html>',{headers:{'content-type':'text/html'}})),/CONTENT_TYPE_SECURITY_STOP/)
-  await assert.rejects(()=>requestPacket(perJob,'t',async()=>new Response('',{status:403})),/HTTP_403/)
-  await assert.rejects(()=>requestPacket(perJob,'mock-token-private',async()=>reply(per),10),/RAW_SIZE_LIMIT/)
+test('HTML安全挑戰、HTTP授權錯、body size 過大立即停止',async t=>{
+  await assert.rejects(()=>requestPacket(perJob,'t',fakeGateHttp(t,async()=>new Response('<html>challenge</html>',{headers:{'content-type':'text/html'}}))),/CONTENT_TYPE_SECURITY_STOP/)
+  await assert.rejects(()=>requestPacket(perJob,'t',fakeGateHttp(t,async()=>new Response('',{status:403}))),/HTTP_403/)
+  await assert.rejects(()=>requestPacket(perJob,'mock-token-private',fakeGateHttp(t,async()=>reply(per)),10),/RAW_SIZE_LIMIT/)
 })
 test('正常gzip與原件SHA、收據完整；第二次只讀cache零API',async t=>{
   const options=setup(t);let calls=0
-  const fetchImpl=async()=>{calls++;return reply(revenue)}
+  const fetchImpl=async()=>{calls++;return reply(revenue)};fakeGateHttp(t,fetchImpl)
   const m=await collectFundamentals({...options,fetchImpl});assert.equal(m.complete,true);assert.equal(m.point_in_time,false)
   const r=m.records[0],gz=fs.readFileSync(path.join(options.output,r.file)),raw=zlib.gunzipSync(gz)
   assert.equal(sha(raw),r.sha256_raw);assert.equal(sha(gz),r.sha256_gzip);assert(r.fetched_at.endsWith('Z'))
   await collectFundamentals({...options,fetchImpl});assert.equal(calls,1)
 })
 test('失敗call仍計入且無重試，重新執行也不偷偷重抓',async t=>{
-  const options=setup(t);let calls=0;const fetchImpl=async()=>{calls++;return new Response('',{status:401})}
+  const options=setup(t);let calls=0;const fetchImpl=async()=>{calls++;return new Response('',{status:401})};fakeGateHttp(t,fetchImpl)
   await assert.rejects(()=>collectFundamentals({...options,fetchImpl}),/FUND_HTTP_401/)
   await assert.rejects(()=>collectFundamentals({...options,fetchImpl}),/NO_RETRY_FOR_SPENT_ATTEMPT/)
   assert.equal(calls,1)
 })
 test('總call budget先擋第二包；gzip budget擋下不得落raw包',async t=>{
   const options=setup(t,[revenueJob,perJob]);let calls=0
-  await assert.rejects(()=>collectFundamentals({...options,maxCalls:1,fetchImpl:async()=>{calls++;return reply(revenue)}}),/CALL_BUDGET/)
+  await assert.rejects(()=>collectFundamentals({...options,maxCalls:1,fetchImpl:fakeGateHttp(t,async()=>{calls++;return reply(revenue)})}),/CALL_BUDGET/)
   assert.equal(calls,1)
   const second=setup(t)
-  await assert.rejects(()=>collectFundamentals({...second,maxGzipBytes:1,fetchImpl:async()=>reply(revenue)}),/TOTAL_GZIP_LIMIT/)
+  await assert.rejects(()=>collectFundamentals({...second,maxGzipBytes:1,fetchImpl:fakeGateHttp(t,async()=>reply(revenue))}),/TOTAL_GZIP_LIMIT/)
   assert.deepEqual(fs.readdirSync(second.output),['manifest.json'])
 })
 test('超授權限制、非名單股及非整數 budget 在網路之前拒絕',async t=>{
-  const options=setup(t);let called=false;const fetchImpl=async()=>{called=true;return reply(per)}
+  const options=setup(t);let called=false;const fetchImpl=async()=>{called=true;return reply(per)};fakeGateHttp(t,fetchImpl)
   for(const bad of [{maxCalls:49},{maxCalls:NaN},{maxGzipBytes:16*1024*1024}])await assert.rejects(()=>collectFundamentals({...options,...bad,fetchImpl}),/LIMIT_OVERRIDE/)
   await assert.rejects(()=>collectFundamentals({...options,jobs:[{...perJob,stock_id:'9999'}],fetchImpl}),/JOBS_OUTSIDE_PLAN/)
   assert.equal(called,false)

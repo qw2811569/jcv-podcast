@@ -3,6 +3,8 @@
 // 沿用既有比較快照截點；PE/PB/PS 三尺各自判斷，缺一尺不讓整檔停擺，也不 guess 缺值。
 // 官方三表優先複用同截點已封存版本（course-completion-20260908），避免重打 TWSE 官方端點；
 // 沒有封存或截點不同才即時 fetch，且失敗即 throw，不做無限重試。
+import { researchFetchFor } from './lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -176,7 +178,7 @@ async function loadDataset(key, ticker, startDate, asOf, rawDir) {
     return rows
   }
   if (fs.existsSync(cacheFile)) return validate(JSON.parse(fs.readFileSync(cacheFile)))
-  const rows = await queryFinMindDataset(key, { code: ticker, startDate, endDate: asOf, timeoutMs: 20000 })
+  const rows = await queryFinMindDataset(key, { code: ticker, startDate, endDate: asOf, timeoutMs: 20000, fetchImpl: researchFetch })
   validate(rows)
   fs.writeFileSync(cacheFile, JSON.stringify(rows))
   return rows

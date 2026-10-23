@@ -1,4 +1,5 @@
-import { researchFetch } from '../tools/lib/finmind-research-guard.mjs'
+import { researchFetchFor } from '../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 

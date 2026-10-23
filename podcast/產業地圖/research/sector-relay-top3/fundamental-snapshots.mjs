@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Bounded company-level research evidence, not point-in-time strategy inputs.
-import { researchFetch, ResearchFinMindBlockedError } from '../../../tools/lib/finmind-research-guard.mjs'
+import { researchFetchFor, ResearchFinMindBlockedError } from '../../../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'

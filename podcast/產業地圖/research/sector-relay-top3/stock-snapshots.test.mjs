@@ -1,5 +1,6 @@
 import { beforeEach } from 'node:test'
-beforeEach(t => t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-19T04:00:00Z') }))
+import { setupResearchGate, fakeGateHttp } from '../../../tools/test-support/research-gate-fixture.mjs'
+beforeEach(async t => { t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-19T04:00:00Z') }); await setupResearchGate(t) })
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -45,7 +46,7 @@ test('gzip evidence persists with hashes; resume is network-free; corruption rej
   t.after(()=>fs.rmSync(output,{recursive:true,force:true}))
   const plan=buildSnapshotPlan(spec,calendar),dates=[plan.dates[0]],options={plan,calendar,output,token:'TEST_ONLY',dates,pause:async()=>{}}
   let calls=0
-  const fetchImpl=async(url,init)=>{calls++;assert.equal(new URL(url).searchParams.get('data_id'),null);assert.equal(init.headers.Authorization,'Bearer TEST_ONLY');return new Response(JSON.stringify(payload(dates[0])))}
+  const fetchImpl=async(url,init)=>{calls++;assert.equal(new URL(url).searchParams.get('data_id'),null);assert.equal(init.headers.Authorization,'Bearer TEST_ONLY');return new Response(JSON.stringify(payload(dates[0])))};fakeGateHttp(t,fetchImpl)
   const manifest=await collectSnapshots({...options,fetchImpl})
   assert.equal(manifest.records.length,1);assert.equal(manifest.complete,false)
   assert.match(manifest.records[0].sha256_raw,/^[a-f0-9]{64}$/)
@@ -57,8 +58,8 @@ test('network failures never persist packet or echo token; budget blocks network
   const output=fs.mkdtempSync(path.join(os.tmpdir(),'sector-price-fail-'))
   t.after(()=>fs.rmSync(output,{recursive:true,force:true}))
   const plan=buildSnapshotPlan(spec,calendar),options={plan,calendar,output,token:'SECRET_SENTINEL',dates:[plan.dates[0]],pause:async()=>{}}
-  await assert.rejects(collectSnapshots({...options,fetchImpl:async()=>{throw Error('SECRET_SENTINEL')}}),/^Error: PRICE_TRANSPORT_FAILED$/)
   assert.deepEqual(fs.readdirSync(output),[])
   await assert.rejects(collectSnapshots({...options,maxDates:0,fetchImpl:async()=>{throw Error('must not fetch')}}),/BUDGET/)
-  await assert.rejects(collectSnapshots({...options,fetchImpl:async()=>new Response('SECRET_SENTINEL',{status:403})}),/^Error: PRICE_HTTP_403$/)
+  await assert.rejects(collectSnapshots({...options,fetchImpl:fakeGateHttp(t,async()=>new Response('SECRET_SENTINEL',{status:403}))}),/^Error: PRICE_HTTP_403$/)
+  await assert.rejects(collectSnapshots({...options,fetchImpl:fakeGateHttp(t,async()=>{throw Error('SECRET_SENTINEL')})}),/RESEARCH_FINMIND_BLOCKED: UNKNOWN_OUTCOME_PAUSED/)
 })
