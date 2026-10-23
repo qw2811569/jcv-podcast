@@ -1,0 +1,46 @@
+{
+  "schema": "p3-claude-cloud-native-dispatch/v1",
+  "ticket": "EP66-U30-IG-Claude-readonly",
+  "status": "DISPATCHED_NOT_RECOVERED",
+  "base": "a5d11be8a10076a549f5e312b196e825bb7bc35d",
+  "session": "session_01VCTzfYKmf7w8T8vsJrYxjv",
+  "url": "https://claude.ai/code/session_01VCTzfYKmf7w8T8vsJrYxjv",
+  "cli_version": "2.1.309",
+  "manifest": {
+    "path": "dispatch-manifest.json",
+    "bytes": 3049,
+    "sha256": "59ae6f580db70f2b25d0b6db93fb0c34e69be10a60e080088ac9d9c4707d5978"
+  },
+  "prompt": {
+    "path": "dispatch-prompt.txt",
+    "bytes": 9267,
+    "sha256": "604c12b2fd8afdf37aa121548b1efdd9226706e8fe9159f4d762a15b47450ef9"
+  },
+  "native_cli": {
+    "argv": [
+      "claude",
+      "--cloud",
+      "<exact dispatch-prompt.txt contents>"
+    ],
+    "tty": true,
+    "launcher": "python3 os.execvp",
+    "initial": {
+      "chunk_id": "bcf35d",
+      "wall_time_seconds": 1.001876457,
+      "session_id": 29106,
+      "original_token_count": 0,
+      "output": ""
+    },
+    "completion": {
+      "chunk_id": "55e2a0",
+      "wall_time_seconds": 2.903215971,
+      "exit_code": 0,
+      "original_token_count": 104,
+      "output": "\u001b7\u001b[r\u001b8\u001b[?25h\u001b[?25l\u001b[?2004h\u001b[?2031h\u001b[?1004h\u001b[>0q\u001b[?u\u001b]7501;?\u0007\u001b[c\u001b[>4m\u001b[<u\u001b[?1004l\u001b[?2031l\u001b[?2004lCreated cloud session: Public IG read-only check\r\nView: https://claude.ai/code/session_01VCTzfYKmf7w8T8vsJrYxjv?from=cli&m=0\r\nResume with: claude --teleport session_01VCTzfYKmf7w8T8vsJrYxjv\r\n\u001b[?1006l\u001b[?1003l\u001b[?1002l\u001b[?1000l\u001b(B\u000f\u001b[?1016l\u001b[?1006l\u001b[?1003l\u001b[?1002l\u001b[?1000l\u001b[>4m\u001b[?1004l\u001b[?2031l\u001b[?2004l\u001b[<u\u001b[?25h\u001b7\u001b[r\u001b8\u001b]0;\u0007"
+    }
+  },
+  "actual_public_read_result": "NOT_YET_RECOVERED",
+  "native_branch": null,
+  "native_commit": null,
+  "boundary": "Dispatch only. Not actual Instagram source read, hit-rate evaluation, C08 fix, script revision, integration3, source or formal acceptance."
+}

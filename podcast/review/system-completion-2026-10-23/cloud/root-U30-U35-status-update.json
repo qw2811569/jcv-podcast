@@ -1,0 +1,30 @@
+{
+  "schema": "p3-root-status-u30-u35-update/v1",
+  "at": "2026-10-23T09:16:04.039874+00:00",
+  "source_head": "a5d11be8a10076a549f5e312b196e825bb7bc35d",
+  "rows": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/progress.md",
+      "before": "dee3f3351bfa54f3376518742b68d758460f24bdfb05d01906525a4cc8edaea6",
+      "after": "af93076619b7f5ac3c44b0a13b1b4535e749282d02fa0d891b5c04198b806389",
+      "bytes": 10073,
+      "main_exact": true
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/completion-report.md",
+      "before": "32d8d3576b481011066b3c7ba2f3f01f8caa98613e1156cf5b435e2f8b6a7274",
+      "after": "7b6d37c274be355a9963b88ea2627ff8d83bf4640effae3c79489e89e0d4d8ef",
+      "bytes": 80195,
+      "main_exact": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/recording-status.md",
+      "before": "a91cdc7f3b24129ba2ec789ad804422fb879000a32f498c8afb9cd44dd017dba",
+      "after": "3b0527b4d985fdb43e7fb8b07b854ad439126c36849da31bc978c973913d7484",
+      "bytes": 1859,
+      "main_exact": true
+    }
+  ],
+  "product_accepted": false,
+  "native_or_formal": false
+}

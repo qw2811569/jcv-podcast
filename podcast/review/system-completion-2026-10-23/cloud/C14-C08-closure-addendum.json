@@ -1,0 +1,288 @@
+{
+  "schema_version": "c14-c08-closure-addendum/v1",
+  "status": "PREPARED_FROM_UNACCEPTED_C08_NATIVE_SOURCE_NOT_FINAL_PIN_OR_CI_ACCEPTANCE",
+  "written_at_asia_taipei": "2026-10-23T16:45:53.371707+08:00",
+  "scope": "Only C08 delta: two new helpers/imports and current writer/Friday reachability; two new test selectors. No repeat of prior17 drift/507/all3 helper/Skill filter audit.",
+  "integration_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "mirror_root": "/home/chenkuichen/app/jcv-podcast",
+  "source": {
+    "native_session": "session_01WMUanK3mCk1bCHnEzaNASp",
+    "base": "4007ccae9346d9bab18d9ca03f5e3fd75c13f62d",
+    "native_code_commit": "b5b1b1baf6765c6a73f10865c57a90d8c7ac937a",
+    "native_delivery_commit": "103bfee968ce398723728c4409a04098a7793ca2",
+    "worker_confirmed_objects_fetched": true,
+    "root_acceptance": "PENDING; this addendum is not independent source acceptance",
+    "six_files_match_owner_inspection": true,
+    "files": [
+      {
+        "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+        "bytes": 7886,
+        "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e"
+      },
+      {
+        "path": "podcast/tools/lib/podcast-web-session.mjs",
+        "bytes": 41917,
+        "sha256": "af43a5779c3f143f27c6309912c39478245a32402baff40528fe5f43dd7d54f8"
+      },
+      {
+        "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+        "bytes": 16710,
+        "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4"
+      },
+      {
+        "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "bytes": 62903,
+        "sha256": "cb8a83414661119b3bbab98939fec12e6ada67675304ba6b3b72adaa29c1fadc"
+      },
+      {
+        "path": "podcast/tools/run-podcast-author-job.mjs",
+        "bytes": 85115,
+        "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+      },
+      {
+        "path": "podcast/tools/run-podcast-author-job.test.mjs",
+        "bytes": 144391,
+        "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f"
+      }
+    ],
+    "C10_and_skill_context_from_parent_only": "C10 accepted e9666668; Skill0.4.1 accepted a5d11be8; neither independently re-audited here"
+  },
+  "local_imports": {
+    "podcast/tools/lib/podcast-source-freeze.mjs": [
+      {
+        "path": "podcast/tools/lib/industry-map-binding.mjs",
+        "bytes": 7436,
+        "sha256": "75d4f93e4837b6145dd9c36f2908184e4310e8d7901e5088ca00eb5a618347c4",
+        "manifest_member": true,
+        "manifest_matches_native": true
+      },
+      {
+        "path": "podcast/tools/lib/bound-method-snapshots.mjs",
+        "bytes": 4050,
+        "sha256": "ba3fefcc5daed72d60964d984c84fd1757bf55f6eeff6a8dd70a779b04e54f67",
+        "manifest_member": true,
+        "manifest_matches_native": true
+      },
+      {
+        "path": "podcast/tools/lib/bound-method-snapshots-read.mjs",
+        "bytes": 5048,
+        "sha256": "b89ff1e4a76454e975e1f80a1edc0b19c679a7156cb965b6b5e595a35ea2b8a2",
+        "manifest_member": true,
+        "manifest_matches_native": true
+      }
+    ],
+    "podcast/tools/lib/podcast-web-session.mjs": [
+      {
+        "path": "podcast/tools/lib/episode-contract.mjs",
+        "bytes": 20287,
+        "sha256": "e7c38dc10affa9485b7163544db7d498a29b68e83fd1251e3bf3dea64f782e55",
+        "manifest_member": true,
+        "manifest_matches_native": true
+      },
+      {
+        "path": "podcast/tools/lib/podcast-author-policy.mjs",
+        "bytes": 693,
+        "sha256": "a0c23cff57a34001cc6f152c01748dc5300389604c757a3862209432dbac84ba",
+        "manifest_member": true,
+        "manifest_matches_native": true
+      },
+      {
+        "path": "podcast/tools/lib/cowork-editorial-review.mjs",
+        "bytes": 6870,
+        "sha256": "6aef1564df45952156e2544abdd28ff3628af6cf19911fcb18d362b4d87bff0e",
+        "manifest_member": true,
+        "manifest_matches_native": true
+      },
+      {
+        "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+        "bytes": 7886,
+        "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+        "manifest_member": false,
+        "manifest_matches_native": false
+      },
+      {
+        "path": "podcast/tools/run-cowork-handoff.mjs",
+        "bytes": 23150,
+        "sha256": "6d3f233a3f1f3ab22b1d284b00423b588cd1cdc19ae5b094aed3bad57ad7f449",
+        "manifest_member": true,
+        "manifest_matches_native": true
+      },
+      {
+        "path": "podcast/tools/check-cowork-brief.mjs",
+        "bytes": 13430,
+        "sha256": "67f579443a0559131ca9b548b6ade0722654882d6aafc2e19cdc3b4ca923ef28",
+        "manifest_member": true,
+        "manifest_matches_native": true
+      },
+      {
+        "path": "podcast/tools/check-cowork-staged.mjs",
+        "bytes": 23535,
+        "sha256": "ebab97ebc8a740e21b1dea50de695294ee9f917e1d1350959418ba66aa2b82f6",
+        "manifest_member": true,
+        "manifest_matches_native": true
+      },
+      {
+        "path": "podcast/tools/run-podcast-inbox-job.mjs",
+        "bytes": 41141,
+        "sha256": "d354bf865d0f476f0afd2c7cd7727a9395584d7159ba9fbf0cc8e03313358698",
+        "manifest_member": true,
+        "manifest_matches_native": true
+      },
+      {
+        "path": "podcast/tools/promote-friday-events.mjs",
+        "bytes": 12111,
+        "sha256": "ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575",
+        "manifest_member": true,
+        "manifest_matches_native": true
+      }
+    ]
+  },
+  "vm_reachability": {
+    "native_static_shell_chain": [
+      "deploy/systemd-user-formal/jcv-podcast@.service:8 -> run-temporary-vm-lane.mjs --mode production-vm %i",
+      "run-temporary-vm-lane.mjs:13 author lane -> podcast-friday-author-trigger.sh; :119-122/:140 actual spawn",
+      "podcast-friday-author-trigger.sh:16 -> run-podcast-author-job.mjs",
+      "C08 run-podcast-author-job.mjs:36-40 -> lib/podcast-source-freeze.mjs"
+    ],
+    "entry_sources": [
+      {
+        "path": "deploy/systemd-user-formal/jcv-podcast@.service",
+        "bytes": 1191,
+        "sha256": "569195b438a0ffd63a4ebd7e2cb8682d234a2db8e7223955a9804795c40a7a4a"
+      },
+      {
+        "path": "podcast/tools/run-temporary-vm-lane.mjs",
+        "bytes": 13639,
+        "sha256": "67c3704d2b0cc495a1829cf19b2a207e234f9f249625ae0023214e9f6ed1120a"
+      },
+      {
+        "path": "podcast/tools/podcast-friday-author-trigger.sh",
+        "bytes": 2203,
+        "sha256": "3fb8956b4526e8cc88baeb55136c83b9f1f472583d7277d195d9a0e3be96e0d3"
+      }
+    ],
+    "claim_kind": "Source contract only; no live unit/timer/writer invocation",
+    "required_new_manifest_rows_after_acceptance": [
+      {
+        "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+        "bytes": 7886,
+        "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e"
+      }
+    ],
+    "existing_manifest_row_to_repin_after_acceptance": {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+    },
+    "web_session": {
+      "manifest_required_by_current_writer_closure": false,
+      "friday_required": false,
+      "status": "Off by default, no current tick/inbox/author/handoff import or CLI/production entry",
+      "recommendation": "Keep in full Git/source archive and CI dependency closure; do not add a production manifest pin merely because a test imports it. If a later explicit authorized deployment entry consumes it, re-evaluate the real runtime closure before adding a pin. Adding a pin alone would not enable runtime, but is not required by current closure."
+    },
+    "tests_are_not_runtime_manifest_rows": true
+  },
+  "friday_delta_proof": {
+    "baseline_audit": {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C14-final-runtime-closure-audit.json",
+      "bytes": 124365,
+      "sha256": "caf341cb21c50445fe8dc2f8a911a7fc3257a4ab089292e572010ae12646e2ab"
+    },
+    "current_inventory": {
+      "path": "podcast/tools/lib/friday-runtime-resources.mjs",
+      "bytes": 10672,
+      "sha256": "78134357515ba17b68f89c36514ea80a3e46f8a2705b32fee32e974f968656b5"
+    },
+    "same_inventory_as_prior_audit": true,
+    "changed_existing_production_module": "podcast/tools/run-podcast-author-job.mjs",
+    "changed_existing_module_is_friday_fixed_member": false,
+    "C08_production_changes_intersect_prior_fixed_Friday_code": [],
+    "new_helpers_fixed_Friday_members": [],
+    "reason": "Prior bounded audit established fixed inventory covers literal entry imports. C08 changes only author plus two new helpers; none is in that fixed entry closure, and none of its existing member modules changes in the native delta. Thus no new Friday inbound edge; this is a delta proof, not a rerun of the old whole closure.",
+    "recommended_Friday_ENTRYPOINTS_changes": [],
+    "recommended_Friday_CODE_changes": [],
+    "why_not_append_helpers": "Existing friday-runtime-import-closure.test.mjs rejects unrelated .mjs executable inventory. Do not add off-route author/web helpers just to force a larger inventory.",
+    "shell_boundary": "Friday literal ESM inventory does not recursively package every child of general-purpose run-temporary-vm-lane; formal author shell route is separately in VM manifest. Do not equate that shell reachability with signed Friday code membership."
+  },
+  "web_inbound_bounded_search": {
+    "argv": [
+      "git",
+      "grep",
+      "-n",
+      "-F",
+      "podcast-web-session",
+      "103bfee968ce398723728c4409a04098a7793ca2",
+      "--",
+      "podcast/tools"
+    ],
+    "exit": 0,
+    "stdout": "103bfee968ce398723728c4409a04098a7793ca2:podcast/tools/lib/podcast-source-freeze.test.mjs:6:// 來源：genuineEpisode 是 podcast-web-session.test.mjs 匯出的 LOCAL SYNTHETIC raw fixture，\n103bfee968ce398723728c4409a04098a7793ca2:podcast/tools/lib/podcast-source-freeze.test.mjs:17:import { genuineEpisode } from './podcast-web-session.test.mjs'\n103bfee968ce398723728c4409a04098a7793ca2:podcast/tools/lib/podcast-web-session.test.mjs:36:} from './podcast-web-session.mjs'\n103bfee968ce398723728c4409a04098a7793ca2:podcast/tools/lib/podcast-web-session.test.mjs:754:    assert.equal(fs.readFileSync(path.join(TOOLS, file), 'utf8').includes('podcast-web-session'), false, file)\n103bfee968ce398723728c4409a04098a7793ca2:podcast/tools/lib/podcast-web-session.test.mjs:1021:import { stageWebNormalRaw3 } from ${JSON.stringify(path.join(import.meta.dirname, 'podcast-web-session.mjs'))}\n",
+    "stderr": "",
+    "classification": "Only new test imports/comments/assertions and generated test driver. No existing production source inbound import in the inspected native tools object."
+  },
+  "test_ci_delta": {
+    "current_package": {
+      "path": "package.json",
+      "bytes": 12857,
+      "sha256": "2777a5ef2ce13009c872f796964f502bacce657de8d90c11babb290ff7c6650e"
+    },
+    "current_direct_file_count": 79,
+    "new_two_present": {
+      "podcast/tools/lib/podcast-source-freeze.test.mjs": false,
+      "podcast/tools/lib/podcast-web-session.test.mjs": false
+    },
+    "after_acceptance_append_exact_once": [
+      "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "podcast/tools/lib/podcast-web-session.test.mjs"
+    ],
+    "conditional_new_count": 81,
+    "no_new_runtime_or_account_configuration": true,
+    "fixture_cross_import": {
+      "source_freeze_test_line": 17,
+      "web_test_entry_gate_lines": [
+        41,
+        42,
+        43,
+        44
+      ],
+      "contract": "source-freeze.test imports genuineEpisode fixture; web test uses IS_ENTRY based on its own file URL before registering tests. List both test files explicitly once, so fixture import does not substitute for running web cases."
+    },
+    "static_declared_calls": {
+      "source_freeze_test": 3,
+      "web_test_it": 14,
+      "actual_executed_here": 0
+    },
+    "isolated_fixtures": "Tests create synthetic roots under os.tmpdir and controlled output roots; imported web helper remains false by default. Tests explicitly enabling fixture calls do not wire a production tick. Existing whole author suite stays in previously verified isolated runtime router.",
+    "future_targeted_command": [
+      "node",
+      "--test",
+      "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "podcast/tools/lib/podcast-web-session.test.mjs"
+    ],
+    "command_executed": false,
+    "future_required_job": "Existing fast/test:ci after C08 accepted and final whole-tree freeze; required source/staging/web/native gates remain separate"
+  },
+  "deferred": [
+    "Independent C08 source acceptance and any permitted unique targeted fix",
+    "Final same-tree manifest repin/whole closure validation and four CI jobs",
+    "D1 private Drive identity, D2 real Claude-web source read, D3 trusted raw3 transport; no proof supplied here"
+  ],
+  "graph": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "coverage_checked_paths": 7,
+    "coverage": "All tools paths excluded/missing/not_tracked; package metadata_changed. Exact native Git blob plus narrowly named current inventory/package read fallback; no reindex."
+  },
+  "actions": {
+    "git_read_only_objects_and_scoped_grep": true,
+    "git_mutations": 0,
+    "fetch_or_poll": 0,
+    "suite_or_module_execution": 0,
+    "models": 0,
+    "runtime_web_enabled": false,
+    "VM_CI_operations": 0,
+    "source_or_manifest_or_package_writes": 0,
+    "only_two_logical_docs_mirrored": true
+  },
+  "markdown_bytes": 6349
+}

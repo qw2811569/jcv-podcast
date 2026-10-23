@@ -1,0 +1,689 @@
+{
+  "schema": "ep66-u30-prior-friday-call-audit/v1",
+  "status": "CORRECT_PARENT_EP64_FIVE_CALL_RECAP_MISSING_PUBLIC_VERSION_AND_SCORING_GAPS",
+  "at": "2026-10-23T08:49:29.913828+00:00",
+  "user_words": "腳本裡下週誰先表態怎麼沒有對這週的命中",
+  "read_only": true,
+  "network_calls": 0,
+  "model_calls": 0,
+  "asr_calls": 0,
+  "source_changes": 0,
+  "canonical_parent": {
+    "episode": "ep64",
+    "reason": "前一個週五為2026-10-16；EP65只是最近週三的口條/公開延續來源",
+    "registry_ep64": {
+      "episode": 64,
+      "air_date": "2026-10-16",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep63",
+      "status": "published",
+      "exception": null
+    },
+    "registry_ep66": {
+      "episode": 66,
+      "air_date": "2026-10-23",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep65",
+      "status": "in_production",
+      "exception": null
+    },
+    "canonical_evidence": [
+      {
+        "path": "podcast/editorial-method.md",
+        "line": 148,
+        "quote": "週五事件開獎先講「哪個原判斷被證實、推翻或需要改判」，再挑足以支持這個結論的新證據。比較基準是 brief 的 `parent_published_calls` 與 `input_dispositions.parent_friday_transcript` 所在的上一個週五，不是最近的週三集；`prior_actual_transcript` 是播出日前最近一集已發布的實錄（週五集時通常是週三），只對照講稿與口條，不當上週五。上週五實錄缺件時照實說，只依公開名單開獎。法說只有新的數字、指引或時程足以改變判斷才展開；換新簡報但內容不變，同型結果合併一句，細節留研究包。價格週週會動，不能把「跌了所以更值得觀察」冒充升級；升級、降級或撤回須相對上一個週五公開名單真的改變狀態或具名優先序。「觀察／追蹤／等待／先不動作」是同一類未行動結論。整段讀完若只剩多檔這類狀態，卻說不出誰相對最好、為何此刻仍不買，主筆要刪重複敘述並重寫結論，不靠拉長開獎充篇幅。大盤外資總額與殖利率可以影響新錢的總曝險，不能單憑它們把載板、液冷、AI 電源等不同產業一起降級；逐條看各自法人、股價和公司證據，有相反訊號就明講分歧（2026-09-25 本人錄後裁決）。"
+      },
+      {
+        "path": "podcast/cowork-workflow.md",
+        "line": 123,
+        "quote": "**5a 前先核對公開延續。** 本機主筆入口自動跑 `python3 tools/public-release-context.py --episode ep<N>`，把當次 Firstory RSS 與 @jiucaivoice 已知公開貼文網址、可讀 caption 存於 `data/author-jobs/<ep>/public-release-context-attempt-*.json` 並記 SHA，再交同一次研究呼叫；研究已完成而直接寫稿時也自行讀回。將實際讀到的上架說明、這集要新增的判斷及 IG 尚不能核對的部分寫在研究包；**上架說明不是實際口播**，需以已驗逐字稿另核。不能把本機圖卡或未上架稿當公開版本。公開 IG 個人頁未必列出最新單篇；貼文 caption 可讀不等於卡面圖片已讀。若要以本機圖作為已公開卡面，須在發布確認檔的 `verification.local_images` 留下每張圖的 `{\"path\":\"ep<N>/...png\",\"sha256\":\"64 位小寫 SHA\"}`，且由實際發布時核對那一版；開稿當次還要重算逐張 SHA 相符。這項要求**不授權事後拿現在的 PNG 倒填舊回執**；舊回執沒逐張證據就只認公開 caption，標明卡面未核對。新增或更正舊集發布回執會改變來源快照，相關圖卡任務須重新驗收，不得沿用先前 PASS。工具不宣稱涵蓋所有貼文。公開來源暫時不可讀不擋寫稿，但要記 gap；只有本集必須以某篇公開卡為開獎母體而無法查到具體版本時，才請本人補該篇連結，不再籠統問是否上傳圖文／音檔。Firstory RSS 的音檔 enclosure 可用於錄後逐字稿，**音檔網址不等於本輪聽校**；錄前不以本人重傳音檔為前提。這份當次讀回是 brief 以外的可追溯編輯脈絡，**不是凍結行情原料**，不取代已綁的市場、持倉或 calls。週五開獎仍認 brief 指定的上一個週五，不把 RSS 最近週三當開獎母體。"
+      }
+    ],
+    "actual_brief_source_freeze": {
+      "status": "NOT_RETAINED_NOT_VERIFIED",
+      "formal_packet_matching_paths": [],
+      "local_main_scope_checks": [
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep64/ep64-逐字稿.md",
+          "exists": false
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep64/EP64-逐字稿.md",
+          "exists": false
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep64/transcript.md",
+          "exists": false
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep64/recording-binding.json",
+          "exists": false
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/transcript-proofread/ep64",
+          "exists": false
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/notion-transcript-sync/ep64",
+          "exists": false
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/author-jobs/ep64",
+          "exists": false
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep66/cowork/brief.research.json",
+          "exists": false
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep66/cowork/brief.writing.json",
+          "exists": false
+        },
+        {
+          "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep66/cowork/source-freeze.json",
+          "exists": false
+        }
+      ],
+      "boundary": "不得把canonical推導冒稱已讀到當集真正brief親代binding；不代表遠端不存在"
+    }
+  },
+  "current_script": {
+    "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+    "covered_callback_anchors": [
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "line": 29,
+        "quote": "先對上禮拜。手上還沒放進股市的錢，上禮拜的方向是先留現金。這四天，放現金的報酬是零；組裝的鴻海、廣達、緯創、緯穎四家平均漲一趴；材料的台光電、台燿、聯茂，加上載板的欣興、南電、景碩，六家平均跌將近四趴。現金少賺了組裝那一趴，躲掉了材料載板那四趴。"
+      },
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "line": 33,
+        "quote": "第一件是鴻海二十號在凱基的投資人會議。公開資訊觀測站上，那場會附的還是八月的簡報，附檔裡沒有新的 AI 機櫃出貨或毛利數字；組裝的利潤，要等鴻海自己的第三季財報再對。股價這邊，算到二十二號收盤，鴻海這四天小漲，比加權多了快三個百分點。"
+      },
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "line": 35,
+        "quote": "第二件是穩懋的法說，原本排在今天，公司目前登記的是二十八號禮拜三下午兩點，所以這一題還沒開。要看的還是第三季毛利率，能不能站回三成。"
+      },
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "line": 37,
+        "quote": "另外是台積電能不能站回兩千五百五十。台積電二十二號收兩千三百八十五，還沒站回去。外資二十一號在上市小幅買超一天，隔天又賣了八百多億。估值比較高的 AI 硬體股，我這週還不排回前面。"
+      },
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "line": 39,
+        "quote": "埋伏那一格，上禮拜放的是現金，零檔股票，所以這格這週記的就是現金。"
+      }
+    ],
+    "five_stock_recap_present": false,
+    "gap": "現金／兩件事件／2550未取代Q2-Q4五檔逐條回收"
+  },
+  "publication": {
+    "published_at": null,
+    "published_urls": [],
+    "published_versions": [],
+    "frozen_status": "FROZEN — 尚未對外發布",
+    "original_draft_pending_card_names": {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/draft.md",
+      "line": 90,
+      "quote": "最後是誰先表態。埋伏那一格，這週研究正式發行的是現金，不選股。最後兩個候選是做晶片測試設備的鴻勁、做測試座的穎崴，下禮拜都沒有排定日期的新消息，財報跟股價之間也看不出市場漏算的地方，所以這格放現金。另外三格的早版榜還沒齊，名單等今晚籌碼掃描定案，放在卡片上。"
+    },
+    "rss": {
+      "source": "podcast/review/ep66-recording-2026-10-23/public-ep64-65-rss.xml",
+      "guid": "cmvb2csan0lfk01xg4bk6elcu",
+      "pub_date": "Fri, 16 Oct 2026 14:30:49 GMT",
+      "title": "EP.64｜週四單日狂殺 1,600 點！外資一週提款 5,900 億，金融股飆 9% 誰在偷偷進場避雨？",
+      "public_link": "https://open.firstory.fm/story/cmvb2csan0lfk01xg4bk6elcu",
+      "description_names_five_calls": false,
+      "proves_audio_published": true,
+      "proves_actual_words_or_five_card_publication": false,
+      "enclosure": {
+        "url": "https://m.cdn.firstory.me/track/cmmlxzdca1gpj01y9fau407u4/cmvb2csan0lfk01xg4bk6elcu/https%3A%2F%2Ffile.cdn.firstory.me%2FRecord%2Fcmmlxzdca1gpj01y9fau407u4%2Fcmvb2csan0lfl01xg3bddgzho.mp3?v=1792393866755",
+        "length": "21673246",
+        "type": "audio/mpeg"
+      }
+    },
+    "formal_declared_assets": [
+      {
+        "file": "EP64-下週族群風向-01-封面.png",
+        "sha256": "a8c9bff6fbece52603c8d6bfbd00278a3af56421dcb0036ba81215fb63c305ae",
+        "bytes": 80515
+      },
+      {
+        "file": "EP64-下週族群風向-02-上週開獎.png",
+        "sha256": "76477c550da5fb0b2027223cafa6a1bdefaaabdbf61706f3636d5bdcf6223222",
+        "bytes": 135796
+      },
+      {
+        "file": "EP64-下週族群風向-03-籌碼矩陣.png",
+        "sha256": "e20952764ca8c37bcd6d1ba184b1fede5cd96358ab6f5423dace9106f30ba105",
+        "bytes": 112301
+      },
+      {
+        "file": "EP64-下週族群風向-04-排行.png",
+        "sha256": "008118e5aa20101457b927b1116cc85efb54015dc2c181a8a011166b79001e44",
+        "bytes": 97963
+      }
+    ],
+    "local_png_readback": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep64/下週誰先表態/EP64-誰先表態-01-封面.png",
+        "bytes": 78104,
+        "sha256": "05de9275be5c02308ef1e4f787e0a764f71230778cc9f446e072b783548fff6f",
+        "matches_any_formal_declared_asset": null
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep64/下週誰先表態/EP64-誰先表態-02-上週開獎.png",
+        "bytes": 110468,
+        "sha256": "8920fdb6be89e87cec299feb71d87a0ae355c0b497bdd315b64db84dd6e9fd1c",
+        "matches_any_formal_declared_asset": null
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep64/下週誰先表態/EP64-誰先表態-03-籌碼矩陣.png",
+        "bytes": 102105,
+        "sha256": "fc2280e41bbf4a40a3fc76249a465a99a51c5457abb5a88d1f06d5e992974ad1",
+        "matches_any_formal_declared_asset": null
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep64/下週誰先表態/EP64-誰先表態-04-排行.png",
+        "bytes": 93216,
+        "sha256": "fce50020f72842afd35b51143f2f34810e57faf8c2870a5973781c6df320b0ff",
+        "matches_any_formal_declared_asset": null
+      }
+    ],
+    "all_four_local_assets_differ_from_formal_declared_assets": true,
+    "publication_verification_status": "MISSING_EXACT_PUBLIC_CARD_VERSION",
+    "bounded_search": "retained formal packet plus main ep64 and data publication/author/transcript locations; no live IG/Firstory/Notion query",
+    "do_not_infer": "空欄位/本機版本不符不證明當時未發布；也不准反向補作已發布回執。"
+  },
+  "five_call_inventory": [
+    {
+      "call_id": "EP64-6278",
+      "code": "6278",
+      "name": "台表科",
+      "original_direction": "已發動 · 追高別上",
+      "direction_evidence": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+        "line": 87,
+        "quote": "\"direction\": \"已發動 · 追高別上\","
+      },
+      "call_id_evidence": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json",
+        "line": 42,
+        "quote": "\"call_id\": \"EP64-6278\","
+      },
+      "contract_profile": "quadrants-v2.q2-no-chase@2",
+      "threshold": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "hit": "excess <= 0",
+        "miss": "excess > 0",
+        "partial": "無平手帶"
+      },
+      "price_observation": {
+        "start_close": 298.5,
+        "end_close": 290.5,
+        "published_return_pct": -2.68,
+        "debug_raw_return_pct": -2.680067,
+        "return_basis": "total_return",
+        "corporate_actions": [],
+        "return_status": "ok",
+        "turnover_ntd": 7517687255,
+        "eligible": true
+      },
+      "price_pointer": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+        "json_pointer": "/rows/821/measures",
+        "baseline_date": "2026-10-16",
+        "as_of": "2026-10-22"
+      },
+      "published_version_verified": false,
+      "formal_scoring_result": "NOT_ADJUDICATED",
+      "missing": [
+        "原公開卡版與實際發布時逐圖SHA核對／公開版本聯集",
+        "EP66本次definition-lock/reveal/正式結算及休市日曆窗口核定",
+        "加權報酬指數exact同窗收據；不可用加權價格指數替代"
+      ],
+      "frozen_call_anchor": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+        "line": 80,
+        "quote": "\"call_id\": \"EP64-6278\","
+      }
+    },
+    {
+      "call_id": "EP64-8210",
+      "code": "8210",
+      "name": "勤誠",
+      "original_direction": "雙賣，流出要避",
+      "direction_evidence": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+        "line": 105,
+        "quote": "\"direction\": \"雙賣，流出要避\","
+      },
+      "call_id_evidence": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json",
+        "line": 72,
+        "quote": "\"call_id\": \"EP64-8210\","
+      },
+      "contract_profile": "quadrants-v2.q3-flow-out@1",
+      "threshold": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "hit": "excess < -2",
+        "partial": "-2 <= excess <= +2",
+        "miss": "excess > +2"
+      },
+      "price_observation": {
+        "start_close": 834,
+        "end_close": 764,
+        "published_return_pct": -8.39,
+        "debug_raw_return_pct": -8.393285,
+        "return_basis": "total_return",
+        "corporate_actions": [],
+        "return_status": "ok",
+        "turnover_ntd": 1508327795,
+        "eligible": true
+      },
+      "price_pointer": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+        "json_pointer": "/rows/1011/measures",
+        "baseline_date": "2026-10-16",
+        "as_of": "2026-10-22"
+      },
+      "published_version_verified": false,
+      "formal_scoring_result": "NOT_ADJUDICATED",
+      "missing": [
+        "原公開卡版與實際發布時逐圖SHA核對／公開版本聯集",
+        "EP66本次definition-lock/reveal/正式結算及休市日曆窗口核定",
+        "加權報酬指數exact同窗收據；不可用加權價格指數替代"
+      ],
+      "frozen_call_anchor": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+        "line": 98,
+        "quote": "\"call_id\": \"EP64-8210\","
+      }
+    },
+    {
+      "call_id": "EP64-3131",
+      "code": "3131",
+      "name": "弘塑",
+      "original_direction": "雙賣，流出要避",
+      "direction_evidence": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+        "line": 123,
+        "quote": "\"direction\": \"雙賣，流出要避\","
+      },
+      "call_id_evidence": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json",
+        "line": 102,
+        "quote": "\"call_id\": \"EP64-3131\","
+      },
+      "contract_profile": "quadrants-v2.q3-flow-out@1",
+      "threshold": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "hit": "excess < -2",
+        "partial": "-2 <= excess <= +2",
+        "miss": "excess > +2"
+      },
+      "price_observation": {
+        "start_close": 2190,
+        "end_close": 1985,
+        "published_return_pct": -9.36,
+        "debug_raw_return_pct": -9.360731,
+        "return_basis": "total_return",
+        "corporate_actions": [],
+        "return_status": "ok",
+        "turnover_ntd": 571797980,
+        "eligible": true
+      },
+      "price_pointer": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+        "json_pointer": "/rows/1173/measures",
+        "baseline_date": "2026-10-16",
+        "as_of": "2026-10-22"
+      },
+      "published_version_verified": false,
+      "formal_scoring_result": "NOT_ADJUDICATED",
+      "missing": [
+        "原公開卡版與實際發布時逐圖SHA核對／公開版本聯集",
+        "EP66本次definition-lock/reveal/正式結算及休市日曆窗口核定",
+        "加權報酬指數exact同窗收據；不可用加權價格指數替代"
+      ],
+      "frozen_call_anchor": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+        "line": 116,
+        "quote": "\"call_id\": \"EP64-3131\","
+      }
+    },
+    {
+      "call_id": "EP64-6526",
+      "code": "6526",
+      "name": "達發",
+      "original_direction": "看戲別當佈局",
+      "direction_evidence": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+        "line": 141,
+        "quote": "\"direction\": \"看戲別當佈局\","
+      },
+      "call_id_evidence": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json",
+        "line": 132,
+        "quote": "\"call_id\": \"EP64-6526\","
+      },
+      "contract_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "threshold": {
+        "metric": "individual_total_return_adjusted_pct",
+        "hit_lt": 5,
+        "tie_gte": 5,
+        "tie_lte": 10,
+        "miss_gt": 10
+      },
+      "price_observation": {
+        "start_close": 783,
+        "end_close": 778,
+        "published_return_pct": -0.64,
+        "debug_raw_return_pct": -0.63857,
+        "return_basis": "total_return",
+        "corporate_actions": [],
+        "return_status": "ok",
+        "turnover_ntd": 906080194,
+        "eligible": true
+      },
+      "price_pointer": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+        "json_pointer": "/rows/850/measures",
+        "baseline_date": "2026-10-16",
+        "as_of": "2026-10-22"
+      },
+      "published_version_verified": false,
+      "formal_scoring_result": "NOT_ADJUDICATED",
+      "missing": [
+        "原公開卡版與實際發布時逐圖SHA核對／公開版本聯集",
+        "EP66本次definition-lock/reveal/正式結算及休市日曆窗口核定",
+        "原contract所需adj_pct六位小數正式reveal row；現published_return顯示值不能替代"
+      ],
+      "frozen_call_anchor": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+        "line": 134,
+        "quote": "\"call_id\": \"EP64-6526\","
+      }
+    },
+    {
+      "call_id": "EP64-8112",
+      "code": "8112",
+      "name": "至上",
+      "original_direction": "看戲別當佈局",
+      "direction_evidence": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+        "line": 159,
+        "quote": "\"direction\": \"看戲別當佈局\","
+      },
+      "call_id_evidence": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json",
+        "line": 162,
+        "quote": "\"call_id\": \"EP64-8112\","
+      },
+      "contract_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "threshold": {
+        "metric": "individual_total_return_adjusted_pct",
+        "hit_lt": 5,
+        "tie_gte": 5,
+        "tie_lte": 10,
+        "miss_gt": 10
+      },
+      "price_observation": {
+        "start_close": 84.1,
+        "end_close": 83.8,
+        "published_return_pct": -0.36,
+        "debug_raw_return_pct": -0.356718,
+        "return_basis": "total_return",
+        "corporate_actions": [],
+        "return_status": "ok",
+        "turnover_ntd": 285216381,
+        "eligible": true
+      },
+      "price_pointer": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+        "json_pointer": "/rows/1004/measures",
+        "baseline_date": "2026-10-16",
+        "as_of": "2026-10-22"
+      },
+      "published_version_verified": false,
+      "formal_scoring_result": "NOT_ADJUDICATED",
+      "missing": [
+        "原公開卡版與實際發布時逐圖SHA核對／公開版本聯集",
+        "EP66本次definition-lock/reveal/正式結算及休市日曆窗口核定",
+        "原contract所需adj_pct六位小數正式reveal row；現published_return顯示值不能替代"
+      ],
+      "frozen_call_anchor": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+        "line": 152,
+        "quote": "\"call_id\": \"EP64-8112\","
+      }
+    }
+  ],
+  "mainline": {
+    "kind": "CASH",
+    "stock_count": 0,
+    "evidence": {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+      "line": 15,
+      "quote": "\"note\": \"正式 research-mainline issuance（index 已登記、FROZEN）為單筆 CASH：本週研究主線不選股。Q1 空格來自正式發行，不回退 scanner main_ranking。\""
+    },
+    "separate_from_five_q2_q4": true
+  },
+  "events_and_conditions": [
+    {
+      "subject": "鴻海2317",
+      "original": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/draft.md",
+        "line": 114,
+        "quote": "十月二十號鴻海的投資人會議，附的還是八月的簡報。會上如果沒有講出新的AI機櫃出貨或毛利數字，我只把組裝排在材料前面當成價格比較便宜，不當成新的買進理由。十月二十三號收盤，鴻海相對加權指數落後超過三個百分點，我就把組裝從最接近現金的位置退回去，跟材料排在同一層。"
+      },
+      "original_event_register": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/event-forward-register.json",
+        "line": 11,
+        "quote": "\"event_id\": \"honhai-kgi-investor-meeting-20261020\","
+      },
+      "conditions": [
+        "會中有新AI機櫃出貨／毛利數字，才形成新買進理由",
+        "原10/23收盤相對加權落後>3pp，組裝降級"
+      ],
+      "current_evidence": "現稿只核MOPS附件仍為八月簡報，不等於已取得會議全文。10/16→22鴻海244→245(+0.409836%)，可描述價格；原10/23 checkpoint遇休市，沒有正式新結算。",
+      "current_script": {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "line": 33,
+        "quote": "第一件是鴻海二十號在凱基的投資人會議。公開資訊觀測站上，那場會附的還是八月的簡報，附檔裡沒有新的 AI 機櫃出貨或毛利數字；組裝的利潤，要等鴻海自己的第三季財報再對。股價這邊，算到二十二號收盤，鴻海這四天小漲，比加權多了快三個百分點。"
+      },
+      "formal_outcome": "事件新資訊證據未形成；未作命中計分"
+    },
+    {
+      "subject": "穩懋3105",
+      "original": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/draft.md",
+        "line": 117,
+        "quote": "十月二十三號穩懋的第三季法說。穩懋專門替客戶代工砷化鎵晶片，手機、網通裡的射頻元件都會用到，這週它跌了將近一成四。它第三季的營收已經算得出來，七到九月大約五十八億六千萬，比第二季多一成一，剛好碰到公司說的一成出頭的下緣。法說我只看兩個數字：第三季毛利率有沒有到三成以上，第四季營收有沒有再比第三季多。兩個都有，而且從二十三號收盤到二十七號收盤，它漲得比櫃買指數多，我把它列進下一輪候選；毛利率不到三成，就算營收守住，我也不追。"
+      },
+      "original_event_register": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/event-forward-register.json",
+        "line": 33,
+        "quote": "\"event_id\": \"win-semi-q3-conference-20261023\","
+      },
+      "conditions": [
+        "Q3毛利率>=30%",
+        "Q4營收相對Q3增加",
+        "價格相對櫃買跑贏；稿件原窗10/23→27，但register checkpoint10/26、stance也寫10/23→26，兩者矛盾需保留不能自行改窗"
+      ],
+      "current_evidence": "現稿載法說延10/28 14:00，尚未揭露結果；原價窗未完成且休市／補假衝突。",
+      "current_script": {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "line": 35,
+        "quote": "第二件是穩懋的法說，原本排在今天，公司目前登記的是二十八號禮拜三下午兩點，所以這一題還沒開。要看的還是第三季毛利率，能不能站回三成。"
+      },
+      "formal_outcome": "尚待事件，不能判中或失準"
+    },
+    {
+      "subject": "台積電2550＋外資改判",
+      "original": {
+        "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/draft.md",
+        "line": 109,
+        "quote": "改判點是兩個條件同時出現：外資有一天在上市轉成買超，而且台積電收盤站回兩千五百五十。兩個都到，高倍數的AI硬體排回新錢第一；只到一個，我不動。反過來，如果外資一停手，高倍數的股票就反彈得比組裝多很多，代表這週只是跌多彈多，市場根本沒有在挑價格，那今天這個排序就是我看錯了。"
+      },
+      "conditions": [
+        "上市外資至少一天轉買超",
+        "台積電收盤站回2550"
+      ],
+      "current_evidence": {
+        "foreign_twse_2026_10_21_net_ntd": 2238909816,
+        "tsmc_2026_10_22_close": 2385
+      },
+      "current_script": {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "line": 37,
+        "quote": "另外是台積電能不能站回兩千五百五十。台積電二十二號收兩千三百八十五，還沒站回去。外資二十一號在上市小幅買超一天，隔天又賣了八百多億。估值比較高的 AI 硬體股，我這週還不排回前面。"
+      },
+      "formal_outcome": "截至10/22只滿足外資一項，台積電2385<2550；不升級高倍數，這是條件更新不是五檔計分"
+    }
+  ],
+  "window": {
+    "declared_call_window": {
+      "start": "2026-10-19",
+      "end": "2026-10-23",
+      "source": "reviewed formal accepted visible range"
+    },
+    "price_observation_window": {
+      "kind": "multi_day",
+      "baseline_date": "2026-10-16",
+      "session_dates": [
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-21",
+        "2026-10-22"
+      ],
+      "as_of": "2026-10-22",
+      "fetched_at": "2026-10-22 18:32:26"
+    },
+    "calendar_gap": "原10/23終點遇實際休市；不造10/23價、不回改issuance；由既有正式producer按合法日曆核結算",
+    "definition_lock_in_packet": {
+      "source_episode": "EP62",
+      "target_episode": "EP64",
+      "not_ep64_to_ep66": true
+    },
+    "formal_reveal_or_settlement_for_ep66": "NOT_RETAINED",
+    "benchmark_gap": "現market-pack各列index_basis=price_index；Q2/Q3要求TAIEX total-return index，未拿價格指數替代"
+  },
+  "repair_boundary": {
+    "authorized_readonly_audit_complete": true,
+    "safe_next": "root讓真Claude將五檔逐一列入回顧責任，保留逐檔結果待核，不把Q1零檔當整體沒有五檔；完成公開版本與原分母收據才判中/失準。",
+    "no_unsupported_score_counts": true,
+    "do_not_modify": [
+      "EP64/EP65已錄已發布事實",
+      "舊calls/profiles/issuance與實際價格窗",
+      "EP66固定開收尾與本人持倉",
+      "全部29筆既有原話/Skill/C08/其他source"
+    ]
+  },
+  "source_pins": [
+    {
+      "path": "podcast/editorial-method.md",
+      "bytes": 35950,
+      "sha256": "6b8f4f7f5a346d90d249682f3de02d93f41c1e85ec85199380ed03f534c9751d"
+    },
+    {
+      "path": "podcast/cowork-workflow.md",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04"
+    },
+    {
+      "path": "podcast/ep-planning-checklist.md",
+      "bytes": 81913,
+      "sha256": "8ee7cd24226634eb43bd81a400c295cf30dcc9c305dcfdedaa3f710dd714168b"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/source-manifest.json",
+      "bytes": 50073,
+      "sha256": "56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/episode-registry.json",
+      "bytes": 8035,
+      "sha256": "b8d019b3214b32d8739e1607db63b7ab8ef3bb1c905b6c3055b8daf6b167078d"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json",
+      "bytes": 7827,
+      "sha256": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+      "bytes": 4826,
+      "sha256": "b0c6a82aefd4f046bac2ed0bb302be99642ffd163845710fb4bda1f86c6314e4"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/forecast-contracts.json",
+      "bytes": 4781,
+      "sha256": "991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/definition-lock.json",
+      "bytes": 2030,
+      "sha256": "8fa5f4649385558df02e34af9d986b43e365ce64afcccd849018dc3b4b186c65"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json",
+      "bytes": 9475,
+      "sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/event-forward-register.json",
+      "bytes": 3297,
+      "sha256": "93d5b6297c5fe9005e72ae9b340addce826a805b53f43a54fa8155c25da844f5"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/draft.md",
+      "bytes": 16472,
+      "sha256": "2f78bf2a84056c0a42b1c49cd5475abe232fa1e14af2c899c4097a2e9b9d690c"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/title-and-description.md",
+      "bytes": 4363,
+      "sha256": "f4cbeff3a0097f4d8cc70a215101cdcd0bf61de9b9d8953315b13790ce29fba9"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "bytes": 1752560,
+      "sha256": "1f26827b04f69a4a406ccf694698a2fa48bfc2c920c0bfca62bec5026be0c6ed"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/market-pack.provisional.json",
+      "bytes": 28405,
+      "sha256": "f58880f5bdb04bf40ab0f7af83f4030508bdca27aef26bc9269a8565450f8bdf"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 10608,
+      "sha256": "c094f27be3dd4d8db6bef2abdd312db28bf2bde3179fc2f4aadfcca789da7202"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "bytes": 11081,
+      "sha256": "46a5eef915d8669195808f20f930e8202029248970259f666d706967dfa2a540"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/public-ep64-65-rss.xml",
+      "bytes": 524642,
+      "sha256": "860d6f63c7d64ba2d22416ddb6be006962574233c977780bc7a8708dfb56103d"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/research-claude.md",
+      "bytes": 7234,
+      "sha256": "ae05858920efad0989882c1a218ed0f6b54c70664c955677cac5dbe6630e8733"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/prior-debt.md",
+      "bytes": 5359,
+      "sha256": "ad45ab3477b5edae92cb2941f53f36b5366a2359dff10450d536096f55c462dd"
+    }
+  ]
+}

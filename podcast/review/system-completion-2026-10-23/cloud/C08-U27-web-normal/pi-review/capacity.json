@@ -1,0 +1,16 @@
+{
+  "schema": "p3-c08-pi-evidence-capacity/v1",
+  "counting": "regular file bytes, no source/fixture duplication into ticket",
+  "before_this_receipt_ticket_bytes": 969928,
+  "before_this_receipt_new_evidence_bytes": 127492,
+  "this_receipt_upper_bound_bytes": 1024,
+  "final_ticket_upper_bound_bytes": 970952,
+  "final_new_evidence_upper_bound_bytes": 128516,
+  "ticket_limit_bytes": 1048576,
+  "new_evidence_limit_bytes": 153600,
+  "root_reserve_at_least_bytes": 77624,
+  "required_root_reserve_bytes": 61440,
+  "limits_satisfied": true,
+  "old_originals_deleted_or_overwritten": false,
+  "large_fixtures_and_protected_snapshot": "retained only in /tmp; key readbacks and all execution streams retained in pi-review/"
+}

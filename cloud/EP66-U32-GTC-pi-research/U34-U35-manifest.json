@@ -1,0 +1,46 @@
+{
+  "scope": "U34-U35 EP66 editorial research addendum only",
+  "created_at": "2026-10-23T09:15:36.567152+00:00",
+  "thread_id": "83872484-a56a-44b3-85e0-bdb1ca3cb253",
+  "thread_id_source": "root native structuredContent confirmation supplied in user handoff; not independently rechecked",
+  "addendum": {
+    "path": "cloud/EP66-U32-GTC-pi-research/U34-U35-addendum.md",
+    "bytes": 10443,
+    "sha256": "7c0e21d21705b1a73a5b31968b3408566dd781d331cbaa24d93df9376acfd37e"
+  },
+  "prior_artifacts_verified_unchanged": [
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/airan-official-visible-text.md",
+      "bytes": 18482,
+      "sha256": "bbe68ac80f78dcec8b71e1455166fb3a5da848a00baa9641d5317e6a585fa165"
+    },
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/dsx-official-visible-text.md",
+      "bytes": 12039,
+      "sha256": "468404dcf855e16c6a085148e4f161d2dd574a71639c57909ac99d5338c5241f"
+    },
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/report.md",
+      "bytes": 15703,
+      "sha256": "649aba5a907854611ef81795f77c4751efac116d7e754aeb92fb5f1cd1d43851"
+    },
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/web-read-receipt.json",
+      "bytes": 2307,
+      "sha256": "1a87d19ab9def6dddf05edc4e3966b9d219e4570302d9606f7bf74180da9d6b9"
+    }
+  ],
+  "prior_delivery": {
+    "path": "cloud/EP66-U32-GTC-pi-research/delivery.json",
+    "bytes": 3344,
+    "sha256": "f0bbd405acda9ad171139f6645aed0c73bc71ea1c11305746b0d2d8eefcb5f14"
+  },
+  "new_fetches": 0,
+  "model_calls": 0,
+  "ASR_calls": 0,
+  "writes": [
+    "U34-U35-addendum.md",
+    "U34-U35-manifest.json"
+  ],
+  "root_video_findings_source": "user handoff only; no native artifact supplied; no renewed fetch"
+}

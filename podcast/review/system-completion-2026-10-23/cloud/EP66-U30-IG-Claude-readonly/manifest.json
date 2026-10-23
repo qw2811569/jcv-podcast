@@ -1,0 +1,67 @@
+{
+  "schema": "p3-ep66-u30-cloud-evidence-manifest/v1",
+  "files": [
+    {
+      "path": "raw/agentproxy-status-after-fetch.json",
+      "bytes": 1408,
+      "sha256": "88cb1286fbc25a69a113274f0341c912ac7365a064e79c2258822ce2daa67833",
+      "nature": "native tool output"
+    },
+    {
+      "path": "raw/profile-fetch.argv.txt",
+      "bytes": 650,
+      "sha256": "d43777f7cccf5da9f3c43b7080395534242425fc2e3b9be65af5095f741ffc0c",
+      "nature": "native tool output"
+    },
+    {
+      "path": "raw/profile-fetch.curl-verbose-stderr.txt",
+      "bytes": 1104,
+      "sha256": "017820b173d63b926763255fa1ea379b4aaa33cef7c12f6af0d903e4b0d39002",
+      "nature": "native tool output"
+    },
+    {
+      "path": "raw/profile-fetch.curl-writeout.txt",
+      "bytes": 46,
+      "sha256": "98035bd12bd23b9e1700e90f79ff7aa5bd2d775b15ca686881a38671ebcb033c",
+      "nature": "native tool output"
+    },
+    {
+      "path": "raw/profile-fetch.end_utc",
+      "bytes": 31,
+      "sha256": "91dbbc0bdb2ae12373375c170ec63cca550a3f553a363854702b890c72ed5333",
+      "nature": "native tool output"
+    },
+    {
+      "path": "raw/profile-fetch.exit",
+      "bytes": 8,
+      "sha256": "54c2ee1754435b30ce2ad2e8b1d4a7c560a3b772e8824c8bdd18316e95e8120c",
+      "nature": "native tool output"
+    },
+    {
+      "path": "raw/profile-fetch.proxy-connect-response-headers.txt",
+      "bytes": 139,
+      "sha256": "69eb3533ea0c83140fe005a97f135ea5fa99d46618efe8b8b9435dd577f2b4d9",
+      "nature": "native tool output"
+    },
+    {
+      "path": "raw/profile-fetch.start_utc",
+      "bytes": 31,
+      "sha256": "526160bde6e864e395aeb3ee11b66320dff9aecfcd4254a178ca37c4150c4583",
+      "nature": "native tool output"
+    },
+    {
+      "path": "result.json",
+      "bytes": 2280,
+      "sha256": "93023d06abd730cc4f378446bcb17feb8e29813eb3c3482503468263755dc374",
+      "nature": "result summary"
+    },
+    {
+      "path": "result.md",
+      "bytes": 3230,
+      "sha256": "544ad0f84e26ffecace707a94961c95d4d591c45cc75810edbf00250722b21d1",
+      "nature": "result summary"
+    }
+  ],
+  "total_bytes_excluding_manifest": 8927,
+  "cap_bytes": 750000
+}

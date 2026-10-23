@@ -1,0 +1,314 @@
+{
+  "ticket": "EP66-U34-Wistron-primary-check",
+  "status": "PRIMARY_PARTIAL_FACTS_USABLE_EXACT_QUOTES_UNVERIFIED",
+  "completed_at_utc": "2026-10-23T09:14:22.212768+00:00",
+  "owner": "/root/style_guard_cloud",
+  "user_words": "我聽到別的頻道說 緯創在這次被黃仁勳稱讚，只為他服務，專心做機櫃，不像廣達跟鴻海。這樣的公司很純粹，加上現在出貨從過往的四個月壓縮到兩週，而且一次出七台機櫃。\n你看這就是深度，這就是有技巧的敘述方式",
+  "scope": {
+    "source_only": true,
+    "product_files_changed": false,
+    "git_mutations": false,
+    "video_or_audio_downloaded": false,
+    "asr_executed": false,
+    "new_model_or_finmind_calls": false,
+    "instagram_requested": false,
+    "max_ticket_bytes": 131072,
+    "raw_large_documents_retained": false
+  },
+  "rulings": [
+    {
+      "claim": "only/dedicated Wistron",
+      "verdict": "EXACT_SUBJECT_UNVERIFIED",
+      "accepted_fact": "Wistron, QCT, Foxconn (Ingrasys), Delta and others participate in DSX POD ecosystem",
+      "missing": "Berlin spoken words and timestamp resolving company/factory/line/POD subject",
+      "not_concluded": "the owner was wrong"
+    },
+    {
+      "claim": "four months to two weeks shipping",
+      "verdict": "FOUR_MONTH_BASIS_UNVERIFIED_SEPARATE_OFFICIAL_RANGE_FOUND",
+      "accepted_fact": {
+        "metric": "onsite deployment at already prepared site",
+        "before": "six months",
+        "after": "as little as 14 days",
+        "preconditions": [
+          "power",
+          "cooling",
+          "networking",
+          "other supporting site infrastructure"
+        ]
+      },
+      "not_equivalent_to": [
+        "order-to-shipment lead time",
+        "all greenfield construction",
+        "already achieved Wistron shipment speed"
+      ]
+    },
+    {
+      "claim": "seven racks at once",
+      "verdict": "SEVEN_PHYSICAL_RACKS_NOT_PRIMARY_READBACK_CONFIRMED",
+      "accepted_fact": "factory-integrated container deployment unit; NVL72 has 72 GPUs per rack",
+      "conditional_arithmetic_only": {
+        "if": "seven NVL72 compute racks verified later",
+        "formula": "7 * 72 = 504 GPUs"
+      },
+      "not_equivalent_to": [
+        "seven chip types",
+        "five system types",
+        "40-rack March POD",
+        "whole campus rack count"
+      ],
+      "secondary_leads_seen_but_not_relied_on": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-introduces-dsx-pod-ai-factories-to-accelerate-europes-infrastructure-deployment",
+      "publisher": "NVIDIA Newsroom",
+      "published": "2026-10-21",
+      "evidence_tier": "official_written",
+      "observed_via": "web.run open",
+      "locators": [
+        "News Summary; prepared site paragraph",
+        "Factory-Built Infrastructure",
+        "Global Partner Ecosystem and Availability"
+      ],
+      "supports": [
+        "factory integration and validation before shipment",
+        "prepared-site onsite deployment: six months to as little as 14 days",
+        "Wistron, QCT, Foxconn (Ingrasys), Delta among partner ecosystem",
+        "worldwide delivery expected early 2027"
+      ],
+      "does_not_establish": [
+        "four-month shipping lead time",
+        "enterprise-exclusive Wistron contract",
+        "seven physical racks per DSX POD",
+        "actual completed shipments"
+      ]
+    },
+    {
+      "id": "S2",
+      "url": "https://developer.nvidia.com/blog/achieve-productive-ai-capacity-faster-and-more-predictably-with-nvidia-dsx-pod/",
+      "publisher": "NVIDIA Technical Blog",
+      "published": "2026-10-21",
+      "author": "Premal Savla",
+      "evidence_tier": "official_written_main_body",
+      "observed_via": "official product page actual Read More link then web.run click",
+      "locators": [
+        "Technical requirements for factory-integrated deployment",
+        "Parallelizing factory integration and site preparation",
+        "A partner-led delivery model"
+      ],
+      "supports": [
+        "onsite complexity moved to controlled factory environment",
+        "factory integration and site preparation parallel",
+        "external power, water, cooling and networking still needed",
+        "compute and supporting infrastructure are coordinated"
+      ],
+      "excluded_content": "AI-Generated Summary not relied upon"
+    },
+    {
+      "id": "S3",
+      "url": "https://www.nvidia.com/en-us/data-center/products/dsx/pod/",
+      "publisher": "NVIDIA",
+      "evidence_tier": "official_product",
+      "observed_via": "web.run open",
+      "locators": [
+        "Overview",
+        "Partners",
+        "FAQ"
+      ],
+      "supports": [
+        "partners include QCT, Ingrasys and Wistron",
+        "site work remains required",
+        "partner-delivered reference design"
+      ],
+      "does_not_establish": [
+        "vendor exclusivity",
+        "vendor order allocation",
+        "seven-rack specification"
+      ]
+    },
+    {
+      "id": "S4",
+      "url": "https://blogs.nvidia.com/blog/gtc-berlin-2026-keynote/",
+      "publisher": "NVIDIA Blog",
+      "published": "2026-10-21",
+      "evidence_tier": "official_liveblog",
+      "observed_via": "web.run open/click",
+      "actual_video_links": [
+        "https://www.youtube.com/embed/R3x_MFzpUTQ?feature=oembed",
+        "https://www.youtube.com/embed/YncM7mIyb1A?feature=oembed"
+      ],
+      "supports": [
+        "DSX onsite deployment mechanism",
+        "authentic DSX keynote segment ID"
+      ]
+    },
+    {
+      "id": "S5",
+      "url": "https://www.nvidia.com/en-eu/gtc/keynote.md/",
+      "publisher": "NVIDIA",
+      "evidence_tier": "official_keynote_landing",
+      "observed_via": "direct urllib GET and web.run open",
+      "http_status": 200,
+      "raw_response_bytes": 165829,
+      "raw_response_sha256": "89580818b32d7283b001dec791df041096fd75783fc73fb8c2dc6b551e5e508c",
+      "raw_retained": false,
+      "actual_rendered_video": "v-NGxyPjcrE",
+      "stale_json_ld_video": "jw_o0xr8MWU",
+      "actual_transcript_link": "https://www.nvidia.com/gtc/keynote/transcript.md",
+      "limitation": "rendered Berlin player and stale March structured data differ"
+    },
+    {
+      "id": "S6",
+      "url": "https://www.nvidia.com/gtc/keynote/transcript.md",
+      "publisher": "NVIDIA",
+      "evidence_tier": "official_but_wrong_event_date",
+      "observed_via": "actual link from landing then direct urllib GET",
+      "http_status": 200,
+      "content_type": "text/markdown; charset=UTF-8",
+      "raw_response_bytes": 104337,
+      "raw_response_sha256": "718b74f91991fab36c4866936dc99591654b57bcc4baefebd2ff6f7bf8fb5f59",
+      "raw_retained": false,
+      "header_metadata": {
+        "date": "16 March 2026",
+        "video": "https://www.youtube.com/watch?v=jw_o0xr8MWU",
+        "duration": "02:18:51"
+      },
+      "excluded_for_berlin_quote": true
+    },
+    {
+      "id": "S7",
+      "url": "https://www.wistron.com/ch/Newsroom/2026-10-13",
+      "publisher": "Wistron",
+      "published": "2026-10-13",
+      "evidence_tier": "company_official",
+      "observed_via": "web.run open",
+      "supports": [
+        "Wistron and Wiwynn OCP demonstrations cover compute, CPU rack, storage, networking and HGX systems"
+      ],
+      "does_not_establish": [
+        "Berlin only/dedicated exact quote",
+        "enterprise-wide NVIDIA exclusivity"
+      ]
+    },
+    {
+      "id": "S8",
+      "url": "https://www.wistron.com/ch/Newsroom/2026-07-22",
+      "publisher": "Wistron",
+      "published_on_page": "2026-07-21",
+      "evidence_tier": "company_official_other_event",
+      "observed_via": "web.run open",
+      "supports": [
+        "specific Fort Worth D1 AI factory and NVIDIA collaboration"
+      ],
+      "excluded_for_berlin_quote": true,
+      "limitation": "factory/event scope cannot substitute for unknown subject of Berlin quote"
+    },
+    {
+      "id": "S9",
+      "url": "https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer",
+      "publisher": "NVIDIA Technical Blog",
+      "published_on_page": "2026-03-16",
+      "evidence_tier": "official_technical_other_architecture",
+      "observed_via": "web.run search/open",
+      "supports": [
+        "seven chip types",
+        "five rack-scale system types",
+        "40 physical racks in described Vera Rubin POD",
+        "72 GPUs and 36 CPUs per Vera Rubin NVL72 rack",
+        "future NVL576 composed of eight NVL72-scale physical racks"
+      ],
+      "excluded_for_deducing_berlin_seven_racks": true
+    }
+  ],
+  "existing_caption_readback": [
+    {
+      "video_url": "https://www.youtube.com/watch?v=R3x_MFzpUTQ",
+      "id_source": "S4 actual embedded video link",
+      "author": "NVIDIA Developer",
+      "channel_id": "UCBHcMCGaiJhv-ESTcWGJPcw",
+      "title": "The NVIDIA DSX AI Factory Platform | NVIDIA GTC Berlin 2026 Keynote",
+      "duration_seconds": 212,
+      "watch_http_status": 200,
+      "watch_bytes": 1261279,
+      "watch_sha256": "e012dc81b5ac8fbd2804756489a78cc2a12cf6030306f9ee8ed4f4d7fbe2a5c2",
+      "raw_html_retained": false,
+      "caption_track": {
+        "language": "en",
+        "kind": "asr",
+        "meaning": "existing platform-generated captions; no new ASR run"
+      },
+      "actual_caption_base_url_result": {
+        "http_status": 200,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "content_type": "text/html; charset=UTF-8"
+      },
+      "text_received": false
+    },
+    {
+      "video_url": "https://www.youtube.com/watch?v=v-NGxyPjcrE",
+      "id_source": "S5 actual rendered data-video-id and iframe, not stale JSON-LD",
+      "author": "NVIDIA",
+      "channel_id": "UCHuiy8bXnmK5nisYHUd1J5g",
+      "title": "NVIDIA GTC Berlin 2026 Keynote With CEO Jensen Huang",
+      "duration_seconds": 5519,
+      "watch_http_status": 200,
+      "watch_bytes": 1325397,
+      "watch_sha256": "cfee68107e7296382505195a41c7f1b78f203cb946636625346d9fa13773f207",
+      "raw_html_retained": false,
+      "caption_track": {
+        "language": "en",
+        "kind": "asr",
+        "meaning": "existing platform-generated captions; no new ASR run"
+      },
+      "actual_caption_base_url_result": {
+        "http_status": 200,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "content_type": "text/html; charset=UTF-8"
+      },
+      "actual_page_transcript_endpoint_result": {
+        "url": "https://www.youtube.com/youtubei/v1/get_transcript",
+        "method": "POST",
+        "params_source": "actual getTranscriptEndpoint.params from same watch page",
+        "context_source": "actual ytcfg INNERTUBE_CONTEXT from same watch page",
+        "http_status": 400,
+        "bytes": 274,
+        "sha256": "a2d9ced6deea06cd05d19d5a5092707ea009c52dd4f97409fae4899d3454d7a1",
+        "error_code": "FAILED_PRECONDITION",
+        "message": "Precondition check failed."
+      },
+      "text_received": false,
+      "final_boundary": "no additional search/retry round"
+    }
+  ],
+  "observation_limit": "No readable Berlin transcript or spoken exact quote was obtained. Negative results describe these checked surfaces only and do not prove the statement does not exist.",
+  "writer_usable": {
+    "facts": [
+      "onsite integration bottleneck",
+      "factory pre-integration and validation",
+      "factory and site work in parallel",
+      "prepared-site 6-month to fastest-14-day deployment claim",
+      "multi-company partner ecosystem",
+      "early-2027 delivery target"
+    ],
+    "inferences_label_required": [
+      "competition moving toward complete validated deployment",
+      "possible earlier AI capacity availability",
+      "possible supplier integration/testing opportunity"
+    ],
+    "unsupported": [
+      "Wistron enterprise exclusivity",
+      "vendor purity ranking",
+      "confirmed specific order",
+      "four-month shipment lead-time reduction",
+      "seven racks as this ticket primary-confirmed",
+      "consumer prices already lower",
+      "guaranteed supplier margin growth"
+    ]
+  },
+  "provenance_format": "Metadata and bounded paraphrases of primary sources; large raw HTML and full non-user transcript intentionally not retained. HTTP bytes/SHA entries are observations from actual tool GET responses, not hashes of these paraphrases."
+}

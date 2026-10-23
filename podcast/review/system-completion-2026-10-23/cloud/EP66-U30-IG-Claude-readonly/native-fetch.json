@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-23T09:04:50.217289+00:00",
+  "argv": [
+    "git",
+    "-c",
+    "gc.auto=0",
+    "fetch",
+    "--no-tags",
+    "origin",
+    "refs/heads/claude/ep66-u30-ig-readonly-ru4l1s"
+  ],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "From https://github.com/qw2811569/jcv-podcast\n * branch              claude/ep66-u30-ig-readonly-ru4l1s -> FETCH_HEAD\n",
+  "expected_native_head": "e8434dc84cbb5d9a5c18d2c370c8c261020ec1d8"
+}

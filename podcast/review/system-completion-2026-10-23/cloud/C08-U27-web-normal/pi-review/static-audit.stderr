@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/static-audit.py", line 14, in <module>
+    for x in m['source_manifest']:
+             ~^^^^^^^^^^^^^^^^^^^
+KeyError: 'source_manifest'

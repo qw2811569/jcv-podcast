@@ -1,0 +1,93 @@
+{
+  "scope": "EP66 owner U32 independent research/editorial judgment; not C08 or I3",
+  "delivered_at": "2026-10-23T09:06:55.964012+00:00",
+  "fresh_thread": {
+    "new_conversation": true,
+    "thread_id": null,
+    "note": "runtime 未提供可核 UUID；未另啟動模型，未宣稱跨模型簽字"
+  },
+  "report": {
+    "path": "cloud/EP66-U32-GTC-pi-research/report.md",
+    "bytes": 15703,
+    "sha256": "649aba5a907854611ef81795f77c4751efac116d7e754aeb92fb5f1cd1d43851"
+  },
+  "artifacts": [
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/airan-official-visible-text.md",
+      "bytes": 18482,
+      "sha256": "bbe68ac80f78dcec8b71e1455166fb3a5da848a00baa9641d5317e6a585fa165"
+    },
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/dsx-official-visible-text.md",
+      "bytes": 12039,
+      "sha256": "468404dcf855e16c6a085148e4f161d2dd574a71639c57909ac99d5338c5241f"
+    },
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/report.md",
+      "bytes": 15703,
+      "sha256": "649aba5a907854611ef81795f77c4751efac116d7e754aeb92fb5f1cd1d43851"
+    },
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/web-read-receipt.json",
+      "bytes": 2307,
+      "sha256": "1a87d19ab9def6dddf05edc4e3966b9d219e4570302d9606f7bf74180da9d6b9"
+    }
+  ],
+  "local_inputs_read": [
+    {
+      "path": "podcast/editorial-method.md",
+      "bytes": 35950,
+      "sha256": "6b8f4f7f5a346d90d249682f3de02d93f41c1e85ec85199380ed03f534c9751d"
+    },
+    {
+      "path": "podcast/voice-profile-奎叔.md",
+      "bytes": 31134,
+      "sha256": "254c26fa561f0188d2f1bac69aeec68a73845b3faac111e0e7438175095eda41"
+    },
+    {
+      "path": "docs/ai-memory/claude-p3/ig-account-self-lookup.md",
+      "bytes": 1062,
+      "sha256": "445d3f06f9ff1a566d1f89f7d34fb41a1aa2c4cd86f245ac3b4b347be427c37e"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/research-claude.md",
+      "bytes": 7234,
+      "sha256": "ae05858920efad0989882c1a218ed0f6b54c70664c955677cac5dbe6630e8733"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/research-codex.md",
+      "bytes": 10537,
+      "sha256": "b8a7090606ae594aab62b817b1dac9122236898b29579ad55dcd16247dfaae2a"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/editorial-direction.md",
+      "bytes": 3232,
+      "sha256": "6fa700eb1e154cab00427dc117c4183ca0241859423a98a31b9972f9ae45da7e"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/sources.json",
+      "bytes": 16340,
+      "sha256": "c97e9382ecc4f8fe2d0f26d3490b93801b2dd3f2da2f638614b25ac0278e2b3d"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "bytes": 11081,
+      "sha256": "46a5eef915d8669195808f20f930e8202029248970259f666d706967dfa2a540"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 10608,
+      "sha256": "c094f27be3dd4d8db6bef2abdd312db28bf2bde3179fc2f4aadfcca789da7202"
+    }
+  ],
+  "independently_read_official_pages": 2,
+  "calls": {
+    "models": 0,
+    "FinMind": 0,
+    "ASR": 0,
+    "IG": 0
+  },
+  "retained_evidence": "官方HTML全文真實讀取；保存可見文字衍生件與HTTP body指紋，未保存完整HTML，非source-freeze",
+  "writes": "only cloud/EP66-U32-GTC-pi-research/",
+  "total_before_delivery_bytes": 48531
+}

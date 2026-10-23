@@ -1,0 +1,145 @@
+{
+  "schema": "p3-c08-independent-pi-review/v1",
+  "ticket": "C08-U27-WEB-NORMAL-1",
+  "verdict": "REJECT",
+  "review_round": 1,
+  "independent_review_limit": 1,
+  "same_point_R1_limit": 1,
+  "integration3": false,
+  "actualthreadId": null,
+  "actualthreadId_authority": "root native envelope; not inferred",
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "shared_context": {"status": "PASS", "revision": 84},
+  "root_head": "a5d11be8a10076a549f5e312b196e825bb7bc35d",
+  "accepted_base": "4007ccae9346d9bab18d9ca03f5e3fd75c13f62d",
+  "native_head": "103bfee968ce398723728c4409a04098a7793ca2",
+  "native_branch": "claude/c08-web-normal-staging-6r1bfh",
+  "native_session": "session_01WMUanK3mCk1bCHnEzaNASp",
+  "source_pins": [
+    {"path": "podcast/tools/lib/podcast-source-freeze.mjs", "bytes": 7886, "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e", "match": true},
+    {"path": "podcast/tools/lib/podcast-source-freeze.test.mjs", "bytes": 16710, "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4", "match": true},
+    {"path": "podcast/tools/lib/podcast-web-session.mjs", "bytes": 41917, "sha256": "af43a5779c3f143f27c6309912c39478245a32402baff40528fe5f43dd7d54f8", "match": true},
+    {"path": "podcast/tools/lib/podcast-web-session.test.mjs", "bytes": 62903, "sha256": "cb8a83414661119b3bbab98939fec12e6ada67675304ba6b3b72adaa29c1fadc", "match": true},
+    {"path": "podcast/tools/run-podcast-author-job.mjs", "bytes": 85115, "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc", "match": true},
+    {"path": "podcast/tools/run-podcast-author-job.test.mjs", "bytes": 144391, "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f", "match": true}
+  ],
+  "integrity": {
+    "native_19_recovered_files_exact_supplied_bytes_sha256": true,
+    "native_full_diff": {"bytes": 413639, "sha256": "f6e4a8b4ac7177dd48366f511eb03bd9ba8eaa1cc5786f0cb69454ceac910ae7"},
+    "protected_file_count": 9948,
+    "changed": [],
+    "snapshot_path": "/tmp/c08-pi-before.json",
+    "snapshot_sha256": "4f999b49745b872fa55357c8bb77d59a9e8566103dfe845b99be18adc8644f4e",
+    "inspection_source": "/tmp/c08-pi-integrity.py",
+    "scope": "Existing tracked/visible untracked repo files plus ticket originals; not exhaustive external/ignored runtime inventory",
+    "other_ticket_WIP_preserved": true,
+    "G2_fixture_source_tree_before_after_equal": true
+  },
+  "owner_results_preserved": {
+    "planned_raw": {"tests": 140, "pass": 139, "fail": 1, "exit": 1, "error": "PODCAST_WORKSPACE_ROOT_UNSET", "full_streams": "test-planned-command.*", "green": false},
+    "isolated": {"tests": 140, "pass": 140, "fail": 0, "exit": 0, "full_streams": "test-isolated-routing.*"},
+    "base": "owner summary only, not full base TAP or independently rerun base"
+  },
+  "executions": [
+    {
+      "id": "G1", "runs": 1,
+      "argv": ["node", "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/run-author-isolated.mjs", "podcast/tools/lib/podcast-web-session.test.mjs", "podcast/tools/lib/podcast-source-freeze.test.mjs", "podcast/tools/run-podcast-author-job.test.mjs"],
+      "node": "v24.13.1", "exit": 0,
+      "groups": [
+        {"withWorkspace": true, "tests": 123, "pass": 123, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0},
+        {"withWorkspace": false, "tests": 17, "pass": 17, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0}
+      ],
+      "counter_format": "actual Node spec ℹ counts, not empty TAP parser",
+      "stdout": "pi-review/G1.stdout", "stderr": "pi-review/G1.stderr", "exit_file": "pi-review/G1.exit",
+      "boundary": "Only owned three direct files via existing isolated-runtime exports, not raw command or full CI"
+    },
+    {
+      "id": "G2", "runs": 1,
+      "argv": ["node", "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/G2-probe.mjs"],
+      "exit": 1, "groups": 8, "pass": 5, "fail": 3,
+      "failed_groups": [1, 2, 3],
+      "stdout": "pi-review/G2.stdout", "stderr": "pi-review/G2.stderr", "exit_file": "pi-review/G2.exit",
+      "fixture_provenance": "Owner LOCAL SYNTHETIC genuineEpisode fixture builders and authorRaw3 text reused. Independent operations/assertions. No injected briefChecker/stagedChecker/inspect; no stubVerifier in executed consumer/producer checks.",
+      "groups_summary": [
+        "FAIL: A r0+r1 exhausted; B same subject/new root/new ID/new content still stages r0; plan detects only listed roots",
+        "FAIL: same r1 bytes with wrong parent returns NOOP, despite new-content wrong-parent being rejected",
+        "FAIL: envelope/receipt/subject tamper each returns NOOP; bytes preserved but not fail-closed",
+        "PASS: missing author answer, packet byte drift and raw3 drift rejected, valid r0 accepted",
+        "PASS: guard, recorded state, dangling transactions, comparison and D1-D3 protected",
+        "PASS: actual child SIGKILL at reserved boundary; exact recovery, alternate content refused; truncated JSON preserved and blocked",
+        "PASS: two genuine Node processes synchronized at before-reserve, one winner/one loser, one reservation",
+        "PASS as gap diagnosis ONLY: true Friday validator finds eight event errors; real selection producer reports missing policy fixture source; not full Friday positive"
+      ],
+      "scratch": "/tmp/c08-pi-G2-JqxGuI",
+      "wed_fixture": "/tmp/cowork-brief-wed-r4sjfV/docs/self-media/podcast",
+      "fri_fixture": "/tmp/cowork-brief-fri-CZ592H/docs/self-media/podcast",
+      "children_full_argv_stdout_stderr_exit_or_signal": "embedded in G2.stdout KILL_CHILD and RACE_CHILDREN",
+      "key_state_readback": "embedded in G2.stdout COUNTEREXAMPLE_ROOTS/PARENT_READBACK/FOREIGN_DRIFT/KILL_CHILD/KILL_RESUME/RACE_CHILDREN"
+    }
+  ],
+  "read_only_metadata_inspection_failure": {
+    "argv": ["python3", "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/static-audit.py"],
+    "exit": 1,
+    "error": "KeyError: source_manifest; actual manifest uses source_pin_manifest",
+    "stdout": "pi-review/static-audit.stdout", "stderr": "pi-review/static-audit.stderr", "exit_file": "pi-review/static-audit.exit",
+    "repaired_or_rerun": false,
+    "not_a_test_group": true,
+    "unemitted_results_used_as_acceptance": false
+  },
+  "blocking_findings": [
+    {"id": "B1", "priority": "high", "file": "podcast/tools/lib/podcast-web-session.mjs", "lines": [[383, 388], [491, 508], [624, 638]], "finding": "Stable subject has caller-selected outputRoot counter namespace; second root can mint new r0 even after first root r1 exhausted", "evidence": "pi-review/G2.stdout:2; G2-1 FAIL", "minimal_fix": "Bind subject to one approved isolated durable authority; stage/read/plan CAS there, output copies never create budget; missing binding WAITING before reservation", "R1_tests": "Cross-root/ID/session/packet/content cannot reset, cross-root race single authority winner, exact retries/r1 preserved, omitted root cannot hide budget"},
+    {"id": "B2", "priority": "high", "file": "podcast/tools/lib/podcast-web-session.mjs", "lines": [[496, 509]], "finding": "Known raw digest bypasses parent CAS; wrong-parent retry returns NOOP", "evidence": "pi-review/G2.stdout:3; G2-2 FAIL", "minimal_fix": "Validate exact reservation parent for known-intent NOOP/resume as well as new revision", "R1_tests": "Correct r0/null and r1/exact-parent new-ID NOOP; same bytes wrong/null/stale parent reject; r2 remains rejected"},
+    {"id": "B3", "priority": "high", "file": "podcast/tools/lib/podcast-web-session.mjs", "lines": [[414, 425], [553, 570], [599, 638]], "finding": "Completed revision NOOP and lineage reader/plan do not validate derived/receipt/subject binding integrity", "evidence": "pi-review/G2.stdout:4; G2-3 FAIL", "minimal_fix": "Shared read-only integrity validation of exact schema/identity/cap, reservation/raw metadata and actual derived/receipt hashes before retry/r1/readback/plan; preserve corruption and reject", "R1_tests": "Original envelope/receipt/subject mutations plus missing/altered merged/derived and parent/packet/cap drift reject; genuine partial resume and unchanged NOOP/WAITING remain"},
+    {"id": "B4", "priority": "high", "kind": "source_and_required_validation_gap", "file": "podcast/tools/lib/podcast-web-session.mjs", "lines": [[197, 211], [233, 245]], "finding": "Friday event pair is counted/read back but not validated against original semantic promotion contract and exact staged/canonical/writing binding", "evidence": "Source call chain; owner test639/824 uses stubVerifier and invalid event fixtures. G2.stdout:15 independently gives eight true event-validator errors and missing real selection policy source; not a claimed full default-checker counterexample", "minimal_fix": "Read-only reuse original event/promotion contract before packet/reservation, reject semantic/pair/binding drift without writing active sources; add controlled complete true Friday producer/prepare/checker fixture", "R1_tests": "No stubs: valid Friday three artifacts with real selection and writing prepare pass; missing/invalid/different staged-canonical pairs fail pre-reservation; Wednesday one-artifact path unchanged"}
+  ],
+  "R1_scope": {
+    "root_must_dispatch_separately": true,
+    "allowed_minimal_source_test": ["podcast/tools/lib/podcast-web-session.mjs", "podcast/tools/lib/podcast-web-session.test.mjs"],
+    "no_requirement_relaxation": true,
+    "no_platform_or_canonical_consumer_required": true,
+    "preserve_all_originals_and_failure_evidence": true,
+    "detailed_positive_negative_tests": "pi-review.md B1-B4"
+  },
+  "nonblocking_capability_gaps": {
+    "D1": "WAITING_PRIVATE_DRIVE_IDENTITY",
+    "D2": "WAITING_WEB_SOURCE_READ",
+    "D3": "WAITING_RAW3_TRANSPORT",
+    "canonical": "WAITING_CANONICAL_LINEAGE_BINDING",
+    "native_author_identity_or_native_transport_proven": false,
+    "full_prepare_research_native_path_proven": false,
+    "Friday_stublike_fixture_is_not_true_semantic_acceptance": true,
+    "crash_boundary": "actual OS kill after reservation plus G1 exception injection, not arbitrary-byte/power-loss/directory-fsync proof",
+    "IMAP_freeze_runtime_fixture": false
+  },
+  "preserved_subitems": {
+    "off_default": true,
+    "source_freeze_extraction": "Accepted subitem by exact author diff inspection and G1 equivalence/caller tests; IMAP source-only",
+    "C05_ensurePublicContext_region_sha256": "87a126069e860791091881d18c398c4647a4ee90825df9c9a245124f1d957783",
+    "C05_readPublicReleaseContext_region_sha256": "6eec1ab99f4bdf562a015d1def588e46855da6e991804b98639df22520e2487f",
+    "C05_G1_pin_tests": "PASS",
+    "EP65_original_route": "G1 protected; actual EP65 untouched",
+    "source_or_test_edits": false,
+    "git_mutations": false,
+    "network_install_model_FinMind_VM_active_formal_operations": false
+  },
+  "artifact_pins": [
+    {"path": "pi-review.md", "bytes": 14844, "sha256": "c5f7491f4736060be1c4ba81708097250c0a3652e09504873070d6193869591f"},
+    {"path": "pi-review/G1.stdout", "bytes": 16160, "sha256": "ca78ba8e64c59852f3fb35e87788a721f3eb51e932baefe4819470926ef90f5c"},
+    {"path": "pi-review/G2-probe.mjs", "bytes": 13250, "sha256": "d6327c804a5d4fa7582053197f3ea01c1d20b6b3193463d601d7b9c203990697"},
+    {"path": "pi-review/G2.stdout", "bytes": 62049, "sha256": "758648b9576b3229fa3c08ebe05bbe8c50c4d84dc0880e103b13c1a6aef5af4d"},
+    {"path": "pi-review/G2.stderr", "bytes": 2170, "sha256": "89a9c2d941fbbccdaab8c511ee49fa0863c912fd2ae22031afe32d986c43b376"},
+    {"path": "pi-review/integrity-before.json", "bytes": 2784, "sha256": "5712c3699f55ecb05bda171ebdfa158f4b8b083cfcb9357f4cbd03737d7dbd16"},
+    {"path": "pi-review/integrity-after.json", "bytes": 178, "sha256": "67e7e408f8961ff509d5b73691d7a8e10442f3e9dce1291d458e7b7bb1d6fd3c"},
+    {"path": "pi-review/static-audit.py", "bytes": 3212, "sha256": "953160656b23193cfcb684f2166ba60d07747bec331660d4e93f08514c13697a"},
+    {"path": "pi-review/static-audit.stderr", "bytes": 332, "sha256": "c0ddd4df41216ecd5cd131bab965a2fdbc8be522164d8880e6a5b1e25fcc2d8d"}
+  ],
+  "capacity": {
+    "max_new_evidence_bytes": 153600,
+    "root_reserve_min_bytes": 61440,
+    "ticket_cap_bytes": 1048576,
+    "before_this_json_new_file_bytes": 114985,
+    "before_this_json_ticket_file_bytes": 957421,
+    "final_capacity_receipt": "pi-review/capacity.json"
+  }
+}

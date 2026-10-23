@@ -1,0 +1,44 @@
+{
+  "schema": "p3-ep66-u30-public-ig-cloud-readonly-result/v1",
+  "ticket": "EP66-U30-IG-Claude-readonly",
+  "base": "a5d11be8a10076a549f5e312b196e825bb7bc35d",
+  "target_ref": "p3/system-completion-20261023",
+  "branch": "claude/ep66-u30-ig-readonly-ru4l1s",
+  "status": "CLOUD_TRANSPORT_BLOCKED",
+  "status_tags": ["SOURCE_GAP", "TARGET_NOT_IDENTIFIED"],
+  "user_words": {
+    "U30": "腳本裡下週誰先表態怎麼沒有對這週的命中",
+    "U31": "去看我的ig 我到底要每週重複貼幾次你們才會記得"
+  },
+  "canonical_public_profile": "https://www.instagram.com/jiucaivoice/",
+  "target": {"episode": "EP64", "publication_date_to_find": "2026-10-16", "series": "下週誰先表態"},
+  "fetch": {
+    "tool": "Bash/curl 8.5.0 via Cloud agent proxy http://127.0.0.1:42705",
+    "url": "https://www.instagram.com/jiucaivoice/",
+    "attempts": 1,
+    "start_utc": "2026-10-23T09:00:48.388042514Z",
+    "end_utc": "2026-10-23T09:00:48.641316767Z",
+    "curl_exit": 56,
+    "curl_error": "CONNECT tunnel failed, response 403",
+    "proxy_connect_status": 403,
+    "proxy_relay_failure": {"kind": "connect_rejected", "detail": "gateway answered 403 to CONNECT (policy denial or upstream failure)", "host": "www.instagram.com:443", "ts": "2026-10-23T09:00:48.635Z"},
+    "instagram_http_status": null,
+    "instagram_bytes_received": 0,
+    "classification": "environment transport proxy CONNECT block; request never reached Instagram; not IG 403/429/loginwall"
+  },
+  "observed": {
+    "post_permalinks": [],
+    "caption": null,
+    "publish_timestamp": null,
+    "carousel_count": null,
+    "card_faces_read": 0,
+    "card_images_downloaded": 0,
+    "browser_captures": 0,
+    "stock_names_or_claims": []
+  },
+  "not_done_by_design": ["retry", "alternate route after block", "UA/proxy/IP change", "login or cookies", "guessed post IDs/GraphQL/API", "local PNG/draft as public proof", "any account mutation"],
+  "environment_limitations": ["controller shared-context not available in Cloud (not fabricated as PASS)", "Cloud egress policy denies CONNECT to www.instagram.com:443"],
+  "does_not_prove": ["target post absent", "weekly hit rate correct or incorrect", "C08/EP66 script/deployment acceptance"],
+  "manifest": "manifest.json",
+  "formal": false
+}

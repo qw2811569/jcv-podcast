@@ -1,0 +1,48 @@
+[
+  {
+    "id": "dsx",
+    "url": "https://nvidianews.nvidia.com/news/nvidia-introduces-dsx-pod-ai-factories-to-accelerate-europes-infrastructure-deployment",
+    "final_url": "https://nvidianews.nvidia.com/news/nvidia-introduces-dsx-pod-ai-factories-to-accelerate-europes-infrastructure-deployment",
+    "read_started_at": "2026-10-23T09:03:21.929635+00:00",
+    "read_finished_at": "2026-10-23T09:03:22.292557+00:00",
+    "http_status": 200,
+    "response_headers": {
+      "Content-Type": "text/html; charset=utf-8",
+      "Accept-Ranges": "bytes",
+      "Date": "Fri, 23 Oct 2026 09:03:22 GMT",
+      "Content-Length": "75848",
+      "Via": "1.1 google",
+      "Alt-Svc": "h3=\":443\"; ma=2592000",
+      "Connection": "close"
+    },
+    "response_body_bytes": 75848,
+    "response_body_sha256": "7f0148dc2f1056fc567a954bffe39d4d635efad19bc1077677430cbdf22c799d",
+    "retained_file": "dsx-official-visible-text.md",
+    "retention": "HTMLParser 可見文字衍生件；非完整 HTTP 原件，未 source-freeze",
+    "retained_bytes": 12039,
+    "retained_sha256": "468404dcf855e16c6a085148e4f161d2dd574a71639c57909ac99d5338c5241f"
+  },
+  {
+    "id": "airan",
+    "url": "https://nvidianews.nvidia.com/news/nvidia-nokia-and-leading-telecom-operators-turn-networks-into-distributed-intelligence-platforms",
+    "final_url": "https://nvidianews.nvidia.com/news/nvidia-nokia-and-leading-telecom-operators-turn-networks-into-distributed-intelligence-platforms",
+    "read_started_at": "2026-10-23T09:03:22.293280+00:00",
+    "read_finished_at": "2026-10-23T09:03:22.518922+00:00",
+    "http_status": 200,
+    "response_headers": {
+      "Content-Type": "text/html; charset=utf-8",
+      "Accept-Ranges": "bytes",
+      "Date": "Fri, 23 Oct 2026 09:03:22 GMT",
+      "Content-Length": "85528",
+      "Via": "1.1 google",
+      "Alt-Svc": "h3=\":443\"; ma=2592000",
+      "Connection": "close"
+    },
+    "response_body_bytes": 85528,
+    "response_body_sha256": "43d596dcb4a312156d4788ecba3904b96ca308cddf59a36c5b1055ff0a6ffe9a",
+    "retained_file": "airan-official-visible-text.md",
+    "retention": "HTMLParser 可見文字衍生件；非完整 HTTP 原件，未 source-freeze",
+    "retained_bytes": 18482,
+    "retained_sha256": "bbe68ac80f78dcec8b71e1455166fb3a5da848a00baa9641d5317e6a585fa165"
+  }
+]

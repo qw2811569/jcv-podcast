@@ -1,0 +1,5 @@
+tool: Bash (Claude Code Cloud native shell), curl/8.5.0, via pre-configured agent proxy https_proxy=http://127.0.0.1:42705
+argv: curl -sS -v --max-time 30 -o <scratch>/profile.body -D <scratch>/profile.headers -w '%{http_code} %{size_download} %{url_effective} %{redirect_url}\n' https://www.instagram.com/jiucaivoice/
+attempts: 1 (no retry, no alternate route, no UA/proxy/IP change, no login/cookies)
+body file: not created (curl wrote no body; the 75-byte proxy CONNECT reply body is not retained by curl for a failed tunnel)
+follow-up diagnostic (proxy self-status only, not an IG read): curl -sS --max-time 15 "$HTTPS_PROXY/__agentproxy/status"

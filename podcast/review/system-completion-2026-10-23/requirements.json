@@ -369,6 +369,100 @@
       "status": "captured",
       "proof": [],
       "quote_sha256": "81f391400e0d1e008ff285455acdb023984146e5ed4318c200b4932bad5e6517"
+    },
+    {
+      "id": "U30",
+      "quote": "腳本裡下週誰先表態怎麼沒有對這週的命中",
+      "source": "本對話使用者2026-10-23原文；新增需求對照，不新增owner-rulings裁示",
+      "work_orders": [
+        "C04",
+        "C06",
+        "C15"
+      ],
+      "status": "captured",
+      "proof": [],
+      "quote_sha256": "afc35b9ed1ab7464bf258d5de2966d65060ed40e53b5eee73f65958ea72a66ab"
+    },
+    {
+      "id": "U31",
+      "quote": "去看我的ig 我到底要每週重複貼幾次你們才會記得",
+      "source": "本對話使用者2026-10-23原文；新增需求對照，不新增owner-rulings裁示",
+      "work_orders": [
+        "C01",
+        "C06",
+        "C15"
+      ],
+      "status": "captured",
+      "proof": [],
+      "quote_sha256": "ba9b07a0b5836d5a4cac25fac27f4a9c6b66c93b5b544651af31865e0ff1496e"
+    },
+    {
+      "id": "U32",
+      "quote": "黃仁勳不是辦完活動了？你們預計是這集還是下一集講解",
+      "source": "本對話使用者2026-10-23原文；活動內容與集數安排另核官方來源，不新增owner-rulings裁示",
+      "work_orders": [
+        "C04",
+        "C05",
+        "C15"
+      ],
+      "status": "captured",
+      "proof": [],
+      "quote_sha256": "df922dfdd7e5d0e28d2586240939150cce655efc7f9ba445cb76f945c93f390a"
+    },
+    {
+      "id": "U33",
+      "quote": "怎麼會有這重大的疏漏？待會寫完，查出原因，並跟claude和Pi討論怎麼優化，合併到你們原先的施工步驟裡，在正式版我不希望再有這種問題",
+      "source": "本對話使用者原話；由root原話真源直接複製，不自行重打或新增owner-rulings裁示",
+      "source_ref": "podcast/review/system-completion-2026-10-23/requirements-U33-U35-new-owner-instructions.json",
+      "work_orders": [
+        "C00",
+        "C01",
+        "C06",
+        "C14",
+        "C15"
+      ],
+      "status": "captured",
+      "proof": [],
+      "quote_sha256": "c0e0f0e7e09dfbae8059b665f84edccdb595cb4a5513bcb386c21ca08a1e1235",
+      "timing": "AFTER_EP66_SCRIPT_COMPLETED",
+      "need": "先完成稿，再追producer→brief→author→review原因；真Claude/Pi討論、合併原施工與正式驗收。",
+      "execution_status": "deferred_not_started_until_EP66_script_completed"
+    },
+    {
+      "id": "U34",
+      "quote": "我聽到別的頻道說 緯創在這次被黃仁勳稱讚，只為他服務，專心做機櫃，不像廣達跟鴻海。這樣的公司很純粹，加上現在出貨從過往的四個月壓縮到兩週，而且一次出七台機櫃。\n你看這就是深度，這就是有技巧的敘述方式",
+      "source": "本對話使用者原話；由root原話真源直接複製，不自行重打或新增owner-rulings裁示",
+      "source_ref": "podcast/review/system-completion-2026-10-23/requirements-U33-U35-new-owner-instructions.json",
+      "work_orders": [
+        "C03",
+        "C04",
+        "C09",
+        "C15"
+      ],
+      "status": "captured",
+      "proof": [],
+      "quote_sha256": "252e2ca2c06b0bc17cfcfc4319d31bcbe302bfccb59a74c306b60bc9e45bc641",
+      "timing": "CURRENT_EP66_WRITING",
+      "need": "學習經營選擇→整體交付能力→生意影響的敘事；三個具體傳聞先找原文界定公司/工廠/系統範圍。",
+      "execution_status": "requirement_captured_not_implementation_proof"
+    },
+    {
+      "id": "U35",
+      "quote": "講解一個數字或者公司厲害時，要比較同業比較過往，講解突破時要講解過去跟現在的瓶頸，這種技術突破會帶來怎樣的改變，如何撼動產業或者改善人的生活",
+      "source": "本對話使用者原話；由root原話真源直接複製，不自行重打或新增owner-rulings裁示",
+      "source_ref": "podcast/review/system-completion-2026-10-23/requirements-U33-U35-new-owner-instructions.json",
+      "work_orders": [
+        "C04",
+        "C09",
+        "C14",
+        "C15"
+      ],
+      "status": "captured",
+      "proof": [],
+      "quote_sha256": "3e288b9d464dbb8e27355d119da85f67eb38935172c0e6ffe3a3e1b36175d74f",
+      "timing": "CURRENT_SCRIPT_AND_FORMAL_EDITORIAL_STANDARD",
+      "need": "同業及歷史比較；過去/現在瓶頸；技術如何解決與仍有的限制；產業/生活改變；事實/推論/前瞻分清。",
+      "execution_status": "requirement_captured_not_implementation_proof"
     }
   ],
   "work_orders": [
@@ -380,7 +474,8 @@
         "U07",
         "U19",
         "U24",
-        "U29"
+        "U29",
+        "U33"
       ],
       "status": "plan_written_pi_pending",
       "proof": [
@@ -396,7 +491,9 @@
         "U03",
         "U06",
         "U21",
-        "U24"
+        "U24",
+        "U31",
+        "U33"
       ],
       "status": "running",
       "proof": [
@@ -423,7 +520,8 @@
         "U16",
         "U17",
         "U18",
-        "U24"
+        "U24",
+        "U34"
       ],
       "status": "pending",
       "proof": [],
@@ -435,7 +533,11 @@
       "requirements": [
         "U16",
         "U18",
-        "U24"
+        "U24",
+        "U30",
+        "U32",
+        "U34",
+        "U35"
       ],
       "status": "pending",
       "proof": [],
@@ -446,7 +548,8 @@
       "title": "產業地圖課表與週五研究主線",
       "requirements": [
         "U18",
-        "U24"
+        "U24",
+        "U32"
       ],
       "status": "pending",
       "proof": [],
@@ -458,7 +561,10 @@
       "requirements": [
         "U18",
         "U20",
-        "U24"
+        "U24",
+        "U30",
+        "U31",
+        "U33"
       ],
       "status": "pending",
       "proof": [],
@@ -496,7 +602,9 @@
       "title": "稿錄比對與口吻文案維護",
       "requirements": [
         "U22",
-        "U24"
+        "U24",
+        "U34",
+        "U35"
       ],
       "status": "running",
       "proof": [],
@@ -571,7 +679,9 @@
         "U01",
         "U09",
         "U21",
-        "U24"
+        "U24",
+        "U33",
+        "U35"
       ],
       "status": "pending",
       "proof": [],
@@ -586,7 +696,13 @@
         "U26",
         "U27",
         "U28",
-        "U29"
+        "U29",
+        "U30",
+        "U31",
+        "U32",
+        "U33",
+        "U34",
+        "U35"
       ],
       "status": "running",
       "proof": [],

@@ -1,0 +1,13 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "**REJECT**。已完成唯一一次獨立 review，未修改 source/test。\n\n阻斷：\n- 換 staging root 可重買 r0。\n- 同 bytes retry 可繞過錯 parent。\n- derived／receipt 漂移後仍回成功 NOOP。\n- Friday 缺真 promotion／語意 contract 驗收。\n\n六檔 pins、19份回收原件吻合；保護檔前後未變。G1：140/140；G2：8組中3組反證失敗，完整保留。\n\n報告：票內 `pi-review.md`、`pi-review.json`。已列唯一同點 R1 範圍與必要測項。D1–D3／canonical 仍為 WAITING；容量保留超過60KiB。"
+    }
+  ],
+  "structuredContent": {
+    "threadId": "1c9c0a84-2952-4d86-b36f-7f26fe2c2200",
+    "content": "**REJECT**。已完成唯一一次獨立 review，未修改 source/test。\n\n阻斷：\n- 換 staging root 可重買 r0。\n- 同 bytes retry 可繞過錯 parent。\n- derived／receipt 漂移後仍回成功 NOOP。\n- Friday 缺真 promotion／語意 contract 驗收。\n\n六檔 pins、19份回收原件吻合；保護檔前後未變。G1：140/140；G2：8組中3組反證失敗，完整保留。\n\n報告：票內 `pi-review.md`、`pi-review.json`。已列唯一同點 R1 範圍與必要測項。D1–D3／canonical 仍為 WAITING；容量保留超過60KiB。"
+  },
+  "isError": false
+}

@@ -1,0 +1,19 @@
+你是本次EP66新增GTC資料的獨立研究/編輯判斷者，不是C08程式review，這是owner新U32明文問題，不開工程I3、不寫另一整集稿。繁體中文。
+cwd=/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023
+owner exact：「黃仁勳不是辦完活動了？你們預計是這集還是下一集講解」
+另U30要求補上週五EP64『下週誰先表態』五檔逐筆開獎；其公開卡面另有一個Claude純讀票在查，不要重抓IG或推定五檔已公開，不以最近週三EP65當親代。EP65已錄/發布不可修改。本人10/21後無新交易。
+任務只給本集/下集如何分配、最新產業事實/推論邊界以及本次可寫的精確事實表，不改EP66/任何code/歷史/evidence/Git/role/guard/預算/registry，不跑模型/ASR/API FinMind。只寫 cloud/EP66-U32-GTC-pi-research/ 的短md/json/可核原件≤128KiB。保留官方URL、發布日期、事件日與讀取時間、原件核讀證據，不能假稱聽過keynote影音。
+Root已在本輪真web核官方頁：
+https://www.nvidia.com/en-eu/gtc/keynote.md/ ：柏林keynote2026-10-21 11:00–13:00 CEST，展會10/21–22、workshop10/20。官方rollingblog已說10/22 wrapped up。
+https://blogs.nvidia.com/gtc-berlin-2026-news/
+https://nvidianews.nvidia.com/news/nvidia-introduces-dsx-pod-ai-factories-to-accelerate-europes-infrastructure-deployment （2026-10-21）
+全文關鍵段實讀：DSX POD為Vera Rubin完整AI工廠的reference design，在工廠先整合運算/網路/配線/機架電源/液冷並測試，再運到已備好電力、冷卻、網路等的site；其『as little as14days』是prepared site的deployment，不能寫從零建完整機房只要14天；夥伴early2027 worldwide delivery為前瞻時程，不是已交貨/已收款。
+更關鍵：官方『Global Partner Ecosystem』實際明列Anduril、Armada、Bull、Crusoe、DayOne、Dell、Delta、Eaton、Foxconn(Ingrasys)、GIGABYTE、HPE、Lenovo、Pegatron、QCT、Schneider、Vertiv、Wistron。標題只列部分夥伴，不能漏讀正文Delta/緯創等。不能將生態系夥伴名單寫成台達/緯創已取得多少訂單，未列光寶也不能推論光寶被排除或無訂單。
+https://nvidianews.nvidia.com/news/nvidia-nokia-and-leading-telecom-operators-turn-networks-into-distributed-intelligence-platforms （2026-10-21）：
+T-Mobile完成live commercial AI-RAN call，BT/DT/Elisa各自trial/2027時程不同；新ARC MGX2U/4U將由Dell/QCT/Supermicro提供。若這集以電源整櫃/整廠交付主軸，可把telecom/robotics留產業地圖後續，不要本集列一堆新名詞。
+原EP66內容在podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md、TXT；兩份舊research memo、editorial-direction.md、sources.json同集dir。它目前只用八月800V路線圖＋10/15 OCP台達展示＋10/29台達、10/30光寶法說來解釋為何本週值得講，沒有GTC Berlin實質新增。讀它與canonical editorial-method.md、voice-profile§8.5及docs/ai-memory/claude-p3/ig-account-self-lookup.md的相關規則即可；不用複製全規則。
+請獨立判斷：
+1. 這個新事件哪些已驗facts能直接改進本集800V/整櫃化主張？哪些是舊roadmap或尚未商業驗證不能升成訂單？台達/光寶的同層比較如何如實保留差別，是否需改論據但維持研究名單？
+2. 建議EP66本週10/23先講哪些重點/大約段落份量，EP67週三10/28追哪個具體新進度或產業地圖研究；10/29/30法說在EP67之後，不能說EP67回顧這兩場結果。不要自動讓EP67重講同一套數字、不可硬排沒有新證據的題目。
+3. 最多再獨立讀2個主要官方頁/partner IR(用上面已知頁或由其真link)，交事實/推論/未知/可用白話/後續驗證表。正向支持與最強反證都要寫；不自行預測股價或交易，不依大盤把不同產業一律升降級，不產source-freeze假原件。0 FinMind/原聲ASR/新平台。
+回傳報告path/bytes/SHA及fresh thread，供root與真Claude主筆一次窄補稿使用。

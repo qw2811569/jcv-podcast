@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/usr/bin/google-chrome",
+    "--headless=new",
+    "--no-sandbox",
+    "--disable-gpu",
+    "--disable-background-networking",
+    "--no-first-run",
+    "--disable-dev-shm-usage",
+    "--user-data-dir=/tmp/p3-ep66-ig-public-xj2bvtmk",
+    "--timeout=20000",
+    "--dump-dom",
+    "https://www.instagram.com/jiucaivoice/"
+  ],
+  "exit": 0,
+  "at": "2026-10-23T08:50:10.878885+00:00",
+  "dom_bytes": 0,
+  "dom_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 470,
+  "status": "BROWSER_RESPONSE_CAPTURED_NOT_YET_INTERPRETED"
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "p3-new-owner-instructions-pending-coverage/v1",
+  "status": "EXACT_QUOTES_CAPTURED_NO_IMPLEMENTATION_CLAIM",
+  "rows": [
+    {
+      "id": "U33",
+      "quote": "怎麼會有這重大的疏漏？待會寫完，查出原因，並跟claude和Pi討論怎麼優化，合併到你們原先的施工步驟裡，在正式版我不希望再有這種問題",
+      "timing": "AFTER_EP66_SCRIPT_COMPLETED",
+      "need": "先完成稿，再追producer→brief→author→review原因；真Claude/Pi討論、合併原施工與正式驗收。"
+    },
+    {
+      "id": "U34",
+      "quote": "我聽到別的頻道說 緯創在這次被黃仁勳稱讚，只為他服務，專心做機櫃，不像廣達跟鴻海。這樣的公司很純粹，加上現在出貨從過往的四個月壓縮到兩週，而且一次出七台機櫃。\n你看這就是深度，這就是有技巧的敘述方式",
+      "timing": "CURRENT_EP66_WRITING",
+      "need": "學習經營選擇→整體交付能力→生意影響的敘事；三個具體傳聞先找原文界定公司/工廠/系統範圍。"
+    },
+    {
+      "id": "U35",
+      "quote": "講解一個數字或者公司厲害時，要比較同業比較過往，講解突破時要講解過去跟現在的瓶頸，這種技術突破會帶來怎樣的改變，如何撼動產業或者改善人的生活",
+      "timing": "CURRENT_SCRIPT_AND_FORMAL_EDITORIAL_STANDARD",
+      "need": "同業及歷史比較；過去/現在瓶頸；技術如何解決與仍有的限制；產業/生活改變；事實/推論/前瞻分清。"
+    }
+  ],
+  "old_R8_preserved": true,
+  "no_new_owner_ruling_fabricated": true
+}

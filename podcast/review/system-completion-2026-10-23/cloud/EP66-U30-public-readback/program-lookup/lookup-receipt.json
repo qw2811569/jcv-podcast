@@ -1,0 +1,63 @@
+{
+  "schema": "ep66-public-context-native-program-lookup/v1",
+  "status": "NATIVE_PROGRAM_COMPLETED_READBACK_ONLY",
+  "at": "2026-10-23T08:56:16.385812+00:00",
+  "argv": [
+    "python3",
+    "/home/chenkuichen/app/jcv-podcast/podcast/tools/public-release-context.py",
+    "--podcast-dir",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native",
+    "--episode",
+    "ep66"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast",
+  "exit_code": 0,
+  "script": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/tools/public-release-context.py",
+    "bytes": 19815,
+    "sha256": "8fdf31cb76d3a9c21b05eb6240be2ef91be3f3d82e2e3610584e1229bd05f611"
+  },
+  "explicit_podcast_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native",
+  "root_layer": "retained P3 formal-native packet; not live formal writer or development active registry",
+  "registry": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/episode-registry.json",
+    "sha256": "b8d019b3214b32d8739e1607db63b7ab8ef3bb1c905b6c3055b8daf6b167078d",
+    "episode": "ep66",
+    "air_date": "2026-10-23"
+  },
+  "live_main_registry_untouched": true,
+  "input_root_registry_untouched": true,
+  "script_untouched": true,
+  "stdout": {
+    "bytes": 7498,
+    "sha256": "6ed9ea715000d0358893c761b35e72352a7b37a34c9963eb43ce94a99e22f1a7"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "context_sha256": "6ed9ea715000d0358893c761b35e72352a7b37a34c9963eb43ce94a99e22f1a7",
+  "podcast_status": "read",
+  "instagram": {
+    "profile": "https://www.instagram.com/jiucaivoice/",
+    "discovery_limited": true,
+    "note": "公開個人頁未必列出最近貼文；只核對已找到的公開網址，不把本機卡當已發布。",
+    "local_confirmation_gaps": [],
+    "status": "unavailable",
+    "error": "HTTP Error 429: Too Many Requests",
+    "known_posts": []
+  },
+  "post_urls": [],
+  "local_confirmation_directory_in_packet": false,
+  "known_posts_empty_does_not_mean_user_never_published_or_supplied_url": true,
+  "finmind_calls": 0,
+  "model_calls": 0,
+  "asr_calls": 0,
+  "credentials_used": false,
+  "other_host_login_used": false,
+  "images_read_or_downloaded": false,
+  "live_state_writes": 0,
+  "only_evidence_directory_written": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/EP66-U30-public-readback/program-lookup",
+  "help_exit": 0,
+  "native_stdout_stderr_exit_preserved": true
+}

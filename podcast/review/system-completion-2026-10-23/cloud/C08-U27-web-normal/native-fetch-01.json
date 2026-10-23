@@ -1,0 +1,19 @@
+{
+  "schema": "p3-c08-native-ref-fetch/v1",
+  "at": "2026-10-23T08:40:32.789967+00:00",
+  "argv": [
+    "git",
+    "-c",
+    "gc.auto=0",
+    "fetch",
+    "--no-tags",
+    "origin",
+    "refs/heads/claude/c08-web-normal-staging-6r1bfh"
+  ],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "From https://github.com/qw2811569/jcv-podcast\n * branch              claude/c08-web-normal-staging-6r1bfh -> FETCH_HEAD\n",
+  "actual_ref": "refs/heads/claude/c08-web-normal-staging-6r1bfh",
+  "observed_commit": "103bfee968ce398723728c4409a04098a7793ca2",
+  "stage_commit_push": false
+}

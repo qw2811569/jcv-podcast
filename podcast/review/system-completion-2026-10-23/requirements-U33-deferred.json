@@ -1,0 +1,27 @@
+{
+  "schema": "podcast-deferred-owner-requirement/v1",
+  "id": "U33",
+  "quote": "怎麼會有這重大的疏漏？待會寫完，查出原因，並跟claude和Pi討論怎麼優化，合併到你們原先的施工步驟裡，在正式版我不希望再有這種問題",
+  "quote_sha256": "c0e0f0e7e09dfbae8059b665f84edccdb595cb4a5513bcb386c21ca08a1e1235",
+  "source": "本對話使用者原話，由root於本輪轉交；逐字保存，不推定新原因結論或新增owner-rulings裁示",
+  "at": "2026-10-23T09:04:48.003798+00:00",
+  "status": "DEFERRED_UNTIL_EP66_U30_U32_FEED_AND_SCRIPT_FINISHED",
+  "dependencies": [
+    "先補完EP66：U30公開親代開獎及U32已核官方活動重點/稿件",
+    "優先回收既已派送的Cloud IG公開原件，讀不到保留真負回執，不再向本人要IG入口"
+  ],
+  "ordered_next_steps": [
+    "完成前述EP66供料/稿件後，依producer→brief→author→review真原件追因",
+    "以真Claude與Pi分別獨立討論改善，保留實際task/session/thread與全文原件",
+    "將原因證據與改善併入原16施工包及正式正反測；不先猜成來源少或先修prod"
+  ],
+  "coverage_followup": "後續R9完整33要求/16包/73舊ID，沿原21負例加漏U33=22；R8的32/21原件不改寫",
+  "work_order_mapping": "deferred for evidence-led root-cause integration; no new package or arbitrary implementation now",
+  "current_requirements_manifest_count": 32,
+  "current_coverage_snapshot": "R8",
+  "R8_modified_by_this_capture": false,
+  "new_owner_ruling": false,
+  "new_fix_or_integration3": false,
+  "root_cause_claimed": false,
+  "production_changes": false
+}

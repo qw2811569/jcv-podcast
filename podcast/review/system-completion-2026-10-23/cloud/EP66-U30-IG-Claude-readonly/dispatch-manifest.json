@@ -1,0 +1,58 @@
+{
+  "schema": "p3-ep66-u30-public-ig-cloud-readonly-dispatch/v1",
+  "at": "2026-10-23T09:00:06.804701+00:00",
+  "ticket": "EP66-U30-IG-Claude-readonly",
+  "repository": "https://github.com/qw2811569/jcv-podcast.git",
+  "base": "a5d11be8a10076a549f5e312b196e825bb7bc35d",
+  "target_ref": "p3/system-completion-20261023",
+  "status": "PREPARED_NOT_DISPATCHED",
+  "authorized_by": {
+    "U30": "腳本裡下週誰先表態怎麼沒有對這週的命中",
+    "U31": "去看我的ig 我到底要每週重複貼幾次你們才會記得",
+    "root": "one independent Cloud public-IG read-only ticket, not C08 fix or script I3"
+  },
+  "canonical_public_profile": "https://www.instagram.com/jiucaivoice/",
+  "known_target": {
+    "episode": "EP64",
+    "publication_date_to_find": "2026-10-16",
+    "series": "下週誰先表態",
+    "carousel_count": "actual count, do not assume 4"
+  },
+  "canonical_lookup_context": {
+    "path": "docs/ai-memory/claude-p3/ig-account-self-lookup.md",
+    "bytes": 1062,
+    "sha256": "445d3f06f9ff1a566d1f89f7d34fb41a1aa2c4cd86f245ac3b4b347be427c37e",
+    "base_and_local_exact": true
+  },
+  "existing_development_observations": {
+    "public_release_context_profile": "HTTP429 (root reports native program lookup receipts in EP66-U30-public-readback/program-lookup)",
+    "browser_profile": "0-byte HTTP_FAILURE (root reports Chrome native attempt)",
+    "opencli": "extension not connected",
+    "interpretation": "Prior development observations only; not Cloud result or proof target post missing"
+  },
+  "scope": {
+    "write_root": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly",
+    "source_draft_skill_c08_ownerfacts_changes": false,
+    "like_publish_comment_message_account_login": false,
+    "credentials_or_cookie_reuse": false,
+    "proxy_ip_rotation_or_new_platform": false,
+    "local_png_as_public": false,
+    "dispatch_count": 1,
+    "profile_read": "one ordinary Cloud native public read; stop at429/403/loginwall or environment transport block",
+    "post_media_reads": "only necessary actual permalink/media discovered on successful public read; no guessed post IDs/endpoints"
+  },
+  "caps": {
+    "all_local_artifacts_bytes": 2097152,
+    "cloud_owner_committed_artifacts_bytes": 750000,
+    "reason": "reserve room inside total2MiB for native dispatch/full Git recovery; if readable full cards cannot fit record named evidence-cap gap, never fabricate or silently omit"
+  },
+  "required_evidence": [
+    "actual tool name/URL/argv or native call and UTC timestamp/status/stdout/stderr/exit where available",
+    "actual permalink and publication date/time/caption if read",
+    "all actual carousel faces/count as actual browser captures or downloaded original bytes with nature and SHA/bytes",
+    "exact observed result, unavailable/403/429/loginwall distinguished from transport firewall failure",
+    "actual Cloud session/native commit/full diff and readable root-only result.md/json"
+  ],
+  "no_implementation_fix_or_integration3": true,
+  "formal": false
+}

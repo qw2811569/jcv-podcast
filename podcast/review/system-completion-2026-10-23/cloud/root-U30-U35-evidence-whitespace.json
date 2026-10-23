@@ -1,0 +1,81 @@
+{
+  "schema": "p3-root-source-readback-commit-whitespace/v1",
+  "at": "2026-10-23T09:18:38.577980+00:00",
+  "full_staged": {
+    "exit": 2,
+    "stdout": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/C08-diff-from-base.patch:2245: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/C08-diff-from-base.patch:2266: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/C08-diff-from-base.patch:2272: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/C08-diff-from-base.patch:2324: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-full.diff:2251: trailing whitespace.\n++ \npodcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-full.diff:2272: trailing whitespace.\n++ \npodcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-full.diff:2278: trailing whitespace.\n++ \npodcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-full.diff:2330: trailing whitespace.\n++ \npodcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-full.diff:7490: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-full.diff:7511: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-full.diff:7517: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-full.diff:7569: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/dispatch-prompt.txt:96: new blank line at EOF.\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:143: trailing whitespace.\n++> CONNECT www.instagram.com:443 HTTP/1.1\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:144: trailing whitespace.\n++> Host: www.instagram.com:443\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:145: trailing whitespace.\n++> User-Agent: curl/8.5.0\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:146: trailing whitespace.\n++> Proxy-Connection: Keep-Alive\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:147: trailing whitespace.\n++> \npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:148: trailing whitespace.\n++< HTTP/1.1 403 Forbidden\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:149: trailing whitespace.\n++< Content-Type: text/plain; charset=utf-8\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:150: trailing whitespace.\n++< X-Content-Type-Options: nosniff\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:151: trailing whitespace.\n++< Content-Length: 75\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:152: trailing whitespace.\n++< Connection: close\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:153: trailing whitespace.\n++< \npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:163: trailing whitespace.\n++000 0 https://www.instagram.com/jiucaivoice/ \npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:184: trailing whitespace.\n++HTTP/1.1 403 Forbidden\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:185: trailing whitespace.\n++Content-Type: text/plain; charset=utf-8\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:186: trailing whitespace.\n++X-Content-Type-Options: nosniff\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:187: trailing whitespace.\n++Content-Length: 75\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:188: trailing whitespace.\n++Connection: close\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff:189: trailing whitespace.\n++\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt:8: trailing whitespace.\n+> CONNECT www.instagram.com:443 HTTP/1.1\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt:9: trailing whitespace.\n+> Host: www.instagram.com:443\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt:10: trailing whitespace.\n+> User-Agent: curl/8.5.0\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt:11: trailing whitespace.\n+> Proxy-Connection: Keep-Alive\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt:12: trailing whitespace.\n+> \npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt:13: trailing whitespace.\n+< HTTP/1.1 403 Forbidden\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt:14: trailing whitespace.\n+< Content-Type: text/plain; charset=utf-8\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt:15: trailing whitespace.\n+< X-Content-Type-Options: nosniff\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt:16: trailing whitespace.\n+< Content-Length: 75\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt:17: trailing whitespace.\n+< Connection: close\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt:18: trailing whitespace.\n+< \npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-writeout.txt:1: trailing whitespace.\n+000 0 https://www.instagram.com/jiucaivoice/ \npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.proxy-connect-response-headers.txt:1: trailing whitespace.\n+HTTP/1.1 403 Forbidden\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.proxy-connect-response-headers.txt:2: trailing whitespace.\n+Content-Type: text/plain; charset=utf-8\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.proxy-connect-response-headers.txt:3: trailing whitespace.\n+X-Content-Type-Options: nosniff\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.proxy-connect-response-headers.txt:4: trailing whitespace.\n+Content-Length: 75\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.proxy-connect-response-headers.txt:5: trailing whitespace.\n+Connection: close\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.proxy-connect-response-headers.txt:6: trailing whitespace.\n+\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.proxy-connect-response-headers.txt:6: new blank line at EOF.\npodcast/review/system-completion-2026-10-23/cloud/EP66-U30-public-readback/opencli-doctor.stderr:4: new blank line at EOF.\npodcast/review/system-completion-2026-10-23/plan-coverage-r7-checker-change.diff:25: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/plan-coverage-r7-checker-change.diff:26: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/plan-coverage-r7-checker-change.diff:25: new blank line at EOF.\npodcast/review/system-completion-2026-10-23/plan-coverage-r8-checker-change.diff:23: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/plan-coverage-r8-checker-change.diff:24: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/plan-coverage-r8-checker-change.diff:23: new blank line at EOF.\npodcast/review/system-completion-2026-10-23/plan-coverage-r9-checker-change.diff:27: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/plan-coverage-r9-checker-change.diff:28: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/plan-coverage-r9-checker-change.diff:27: new blank line at EOF.\n",
+    "stderr": ""
+  },
+  "exact_native_or_derived_evidence_exclusions": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/C08-diff-from-base.patch",
+      "sha256": "7b1508e8a2de544e4c87460ceeeb8fa1f1b79e76aa86fae66d16898806fedbdf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-full.diff",
+      "sha256": "f6e4a8b4ac7177dd48366f511eb03bd9ba8eaa1cc5786f0cb69454ceac910ae7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/dispatch-prompt.txt",
+      "sha256": "604c12b2fd8afdf37aa121548b1efdd9226706e8fe9159f4d762a15b47450ef9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff",
+      "sha256": "804a6a69a585e1387b0f95f68e311a6f0467718f0bb6b23e6208d99e65037fc1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt",
+      "sha256": "017820b173d63b926763255fa1ea379b4aaa33cef7c12f6af0d903e4b0d39002"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-writeout.txt",
+      "sha256": "98035bd12bd23b9e1700e90f79ff7aa5bd2d775b15ca686881a38671ebcb033c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.proxy-connect-response-headers.txt",
+      "sha256": "69eb3533ea0c83140fe005a97f135ea5fa99d46618efe8b8b9435dd577f2b4d9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-public-readback/opencli-doctor.stderr",
+      "sha256": "e4dca652c8dfec4e324edbcefc19bba47a4663f6bc0cc632e1bd551300f26a44"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/plan-coverage-r7-checker-change.diff",
+      "sha256": "47fa2f94f2e2039b788f05b6689c9b4c8f878177931abe479c41c51521b35f84"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/plan-coverage-r8-checker-change.diff",
+      "sha256": "d830bd8efd78f31e70adabda137e07544c24a48d5233dd2f681074039008f0df"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/plan-coverage-r9-checker-change.diff",
+      "sha256": "4c743190cc26d6f1e1c80fb252fabd8fdb8c6c91c58b73e76b2c7ccb073d7fa2"
+    }
+  ],
+  "all_non_original_source_docs": {
+    "argv": [
+      "git",
+      "diff",
+      "--cached",
+      "--check",
+      "--",
+      ".",
+      ":(exclude)podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/C08-diff-from-base.patch",
+      ":(exclude)podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-full.diff",
+      ":(exclude)podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/dispatch-prompt.txt",
+      ":(exclude)podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/native-full.diff",
+      ":(exclude)podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-verbose-stderr.txt",
+      ":(exclude)podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.curl-writeout.txt",
+      ":(exclude)podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/raw/profile-fetch.proxy-connect-response-headers.txt",
+      ":(exclude)podcast/review/system-completion-2026-10-23/cloud/EP66-U30-public-readback/opencli-doctor.stderr",
+      ":(exclude)podcast/review/system-completion-2026-10-23/plan-coverage-r7-checker-change.diff",
+      ":(exclude)podcast/review/system-completion-2026-10-23/plan-coverage-r8-checker-change.diff",
+      ":(exclude)podcast/review/system-completion-2026-10-23/plan-coverage-r9-checker-change.diff"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "unchanged_originals": true,
+  "product_accepted": false
+}

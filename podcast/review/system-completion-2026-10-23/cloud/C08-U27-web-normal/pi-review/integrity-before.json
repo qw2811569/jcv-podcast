@@ -1,0 +1,90 @@
+{
+  "protected_files": 9948,
+  "snapshot_sha256": {
+    "bytes": 1831219,
+    "sha256": "4f999b49745b872fa55357c8bb77d59a9e8566103dfe845b99be18adc8644f4e"
+  },
+  "native_19": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/C08-diff-from-base.patch",
+      "match": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/C08-diff-from-base.stat",
+      "match": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/base-author-raw-summary.txt",
+      "match": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pin-readback.json",
+      "match": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/result.json",
+      "match": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/result.md",
+      "match": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/run-author-isolated.mjs",
+      "match": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-isolated-routing.exit",
+      "match": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-isolated-routing.stderr",
+      "match": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-isolated-routing.stdout",
+      "match": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-planned-command.exit",
+      "match": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-planned-command.stderr",
+      "match": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-planned-command.stdout",
+      "match": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "match": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "match": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "match": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "match": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "match": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "match": true
+    }
+  ],
+  "full_diff": {
+    "bytes": 413639,
+    "sha256": "f6e4a8b4ac7177dd48366f511eb03bd9ba8eaa1cc5786f0cb69454ceac910ae7"
+  },
+  "head": "a5d11be8a10076a549f5e312b196e825bb7bc35d"
+}

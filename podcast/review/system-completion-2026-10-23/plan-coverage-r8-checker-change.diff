@@ -1,0 +1,24 @@
+--- a/podcast/review/system-completion-2026-10-23/check-plan.py
++++ b/podcast/review/system-completion-2026-10-23/check-plan.py
+@@ -11,8 +11,8 @@
+     work_orders = data['work_orders']
+     by_requirement = {item['id']: item for item in requirements}
+     by_work_order = {item['id']: item for item in work_orders}
+-    assert len(requirements) == len(by_requirement) == 31, 'REQUIREMENT_COUNT'
+-    assert set(by_requirement) == {f'U{n:02}' for n in range(1, 32)}, 'REQUIREMENT_MISSING'
++    assert len(requirements) == len(by_requirement) == 32, 'REQUIREMENT_COUNT'
++    assert set(by_requirement) == {f'U{n:02}' for n in range(1, 33)}, 'REQUIREMENT_MISSING'
+     assert len(work_orders) == len(by_work_order) == 16, 'WORK_ORDER_COUNT'
+     assert set(by_work_order) == {f'C{n:02}' for n in range(16)}, 'WORK_ORDER_MISSING'
+     for item in requirements:
+@@ -47,7 +47,9 @@
+     assert set(by_requirement['U30']['work_orders']) == {'C04', 'C06', 'C15'}, 'PREVIOUS_CALL_REVIEW_MAPPING_LOST'
+     assert by_requirement['U31']['quote'] == '去看我的ig 我到底要每週重複貼幾次你們才會記得', 'IG_PUBLIC_SOURCE_QUOTE_CHANGED'
+     assert set(by_requirement['U31']['work_orders']) == {'C01', 'C06', 'C15'}, 'IG_PUBLIC_SOURCE_MAPPING_LOST'
+-    return {'status': 'PLAN_COVERAGE_PASS', 'requirements': 31, 'work_orders': 16,
++    assert by_requirement['U32']['quote'] == '黃仁勳不是辦完活動了？你們預計是這集還是下一集講解', 'NVIDIA_EVENT_TIMING_QUOTE_CHANGED'
++    assert set(by_requirement['U32']['work_orders']) == {'C04', 'C05', 'C15'}, 'NVIDIA_EVENT_TIMING_MAPPING_LOST'
++    return {'status': 'PLAN_COVERAGE_PASS', 'requirements': 32, 'work_orders': 16,
+             'legacy_entries': 73, 'product_accepted': False}
+ 
+ 
