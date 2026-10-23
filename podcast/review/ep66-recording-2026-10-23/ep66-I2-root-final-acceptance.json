@@ -1,0 +1,40 @@
+{
+  "schema": "ep66-root-final-content-acceptance/v1",
+  "verdict": "ACCEPT_CONTENT_FOR_OWNER_RECORDING_REVIEW",
+  "candidate": "R1+I2",
+  "source_commit": "6cead9aff98bcf935145707953886d36b51fec46",
+  "native_session": "session_012XaitHnRWWpYaHbXCrbJVY",
+  "editorial_fixes_closed": [
+    "T17",
+    "T18",
+    "T21"
+  ],
+  "exact_three_changes_only": true,
+  "md_txt_projection": "root actual exit0 byte identical",
+  "author_self_review": "actual Claude I2 four questions and final hashes present; not Code proxy signature",
+  "prior_independent_voice_review": "1/1 retained; no new independent voice round",
+  "integration_rounds_used": 2,
+  "new_full_script_generation": false,
+  "source_refs_unchanged": true,
+  "title_unchanged": true,
+  "current_owner_no_trades_after_2026_10_21_preserved": true,
+  "manual_candidate_delivered": true,
+  "owner_adopted": false,
+  "owner_recorded": false,
+  "formal_recording_gate_passed": false,
+  "system_recording_ready": false,
+  "release_ready": false,
+  "published": false,
+  "remaining_system_gaps": [
+    "EP64/65 actual",
+    "EP64 five calls public versions",
+    "EP64 formal settlement",
+    "EP66 formal issuance and biaotai scan",
+    "canonical market/release artifacts",
+    "Win Semi rescheduled price window",
+    "audience brief/tone signoff and recording binding",
+    "formal/native recording-ready proof"
+  ],
+  "internal_unvoiced_MI_INDEX_note_not_verified": true,
+  "at": "2026-10-23T06:46:18.960784+00:00"
+}

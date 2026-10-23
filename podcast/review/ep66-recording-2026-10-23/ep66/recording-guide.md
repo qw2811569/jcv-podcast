@@ -1,6 +1,6 @@
-# EP66 錄音速查（MANUAL_CANDIDATE_PENDING_ROOT_FIX_VERIFICATION，非 recording-ready）
+# EP66 錄音速查（MANUAL_CANDIDATE_PENDING_ROOT_I2_VERIFICATION，非 recording-ready）
 
-讀稿用 `EP66-口播稿.txt`；段落結構與註解在 `broadcast-script.md`。R1 整合修稿後兩檔正文一致（同一 projection 產生）。
+讀稿用 `EP66-口播稿.txt`；段落結構與註解在 `broadcast-script.md`。R1 整合修稿加 I2 三處最小校正後，兩檔正文一致（同一 projection 產生）；I2 校正見 `candidate-review.md` 第 9 節，root 確認仍待。
 
 ## 時間窗
 
@@ -51,3 +51,4 @@
 - 除權息預告表不在 packet；口播維持「下禮拜我不當變數」，未宣稱沒有除息。
 - 第三季財報實際申報截止日（法定 45 日的末日落在週末，順延適用未經官方原文確認）。
 - 正式 `check-recording-ready.mjs`、audience brief／tone signoff、recording binding。
+- root 對 I2 三處校正的確認。

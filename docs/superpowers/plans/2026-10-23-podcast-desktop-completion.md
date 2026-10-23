@@ -6,15 +6,16 @@
 
 **Architecture:** 沿用既有 collector、來源凍結、主筆、自審、雙稿 intake、gate、本人採用及發布程式。程式整理資料與控制狀態，Claude 網頁版處理研究和文案，主持人決定交易事實、採用、錄音與發布；不另建第二套調度平台。
 
-**Tech Stack:** 現有 Node.js／Python 工具、原生 Codex Cloud／Claude Cloud、Pi、既有 P2 受信任通道、Claude 桌面授權 folder／原生能力。
+**Tech Stack:** 現有 Node.js／Python 工具、原生 Codex Cloud／Claude Cloud、Pi、既有 P2 受信任通道、Claude 網頁 Skills 與核可私人交換區（接線候選）。
 
 **Spec:** `podcast/review/system-completion-2026-10-23/requirements.json`、`requirements.md`；沿原 `2026-10-20-p3-completion.md`、73 項總帳與 `workflow-optimization-2026-10-23/recommendations.md` 接續。
 
 ## Global Constraints
 
 - U27「claude網頁版」為主要入口；[網頁能力與接線驗收](../../../podcast/review/system-completion-2026-10-23/web-primary-entry.md)。桌面相容保留，但Mac／Windows資料夾授權不再是本輪主要門檻。normal flow沿既有generic inbox；比較intent存在時才套原兩臂、本人採用與原預算，不能藉前端改變繞過舊RED。
+- U28「還沒設定／不確定」記為帳號尚未設定或未核實；先備一次設定說明，不假定Skill/Drive/程式執行已啟用，不因此中止其餘工程。
 
-- U01–U27 保留原話；U25「講錯，是要錄ep66」更正 U24 的集數，EP65 原件及已發布事實保全。
+- U01–U28 保留原話；U25「講錯，是要錄ep66」更正 U24 的集數，EP65 原件及已發布事實保全。
 - U12「你這邊不用管持倉看板」優先於 U11；本計畫不操作其 repo 或約 50G 證據。
 - 固定工程基底 `ee1f967dab3a0c369d6616fac52178a30d437eaf`，整合後重新封版；既有四套綠燈不替新合版背書。
 - 本機協作代理、真 Cloud、Pi、元件測試、CI、桌面、手機、正式與自然觸發證據分開；不以假 B、空 diff、schema 或畫面展示代驗。
@@ -41,12 +42,12 @@
 
 ## 時間點與責任
 
-| 時間／事件 | 程式與腳本 | Claude 桌面／AI | 主持人／驗收 |
+| 時間／事件 | 程式與腳本 | Claude 網頁／AI | 主持人／驗收 |
 |---|---|---|---|
 | T−1 既有備料完成後 | 存原文、來源日期、疑似事件群、前集待回收與資料差分 | 先讀技術、訂單、公司/同層比較，提出可反駁主張 | 可補當週關注與交易事實 |
 | 錄音日前段 | 核對集數、實際開休市、最新資料可得日、課表與既有主線 | 完成上游研究與主要反證 | 不為缺資料補交易或強迫選股 |
 | Wed15:01／Fri15:30 既有合法資料窗口 | 補當期差分、驗雙市場、凍結來源；休市另按已驗最後交易日 | 只處理新事件造成的改判 | 不把取不到當日報價當零 |
-| 16:30／18:30 既有主筆窗口 | 原料合法才啟/續接；完成即銜接下游，不等下一個輪詢 | 在同包上研究/寫稿/自審；桌面真能力驗過才切主筆 | A/B 比較與每稿一次修改沿既有裁決 |
+| 16:30／18:30 既有主筆窗口 | 原料合法才啟/續接；完成即銜接下游，不等下一個輪詢 | 在同包上研究/寫稿/自審；網頁真能力驗過才受控切換主筆 | A/B 比較與每稿一次修改沿既有裁決 |
 | 17:30／18:15 deadline | 讀比較意圖/階段，續合法工作或回報缺件 | 不額外生第三稿、不另加預算 | 明示卡點、owner、下一步 |
 | 稿件或圖卡完成時 | 即時 gate、收據與後續；timer 只作保底巡查 | 當版全文/原圖/縮圖互審 | 本人選稿須真確認 |
 | 21:00／22:00 | 按原責任回報；22:00 起不新產卡，合法既有升格另驗 | 不因逾期重選或冒稱 CASH | 通知須真目的地回執 |
@@ -60,9 +61,9 @@
 ### C00 原話、範圍與證據總表（root＋Pi）
 
 - 檔案：本計畫、`requirements.json`／`.md`、本輪 progress 與驗收回執。
-- [x] 保存 27 筆原話與 EP66 更正，原 73 ID 全量 carry-forward，不改舊 ledger。
+- [x] 保存 28 筆原話與 EP66 更正，原 73 ID 全量 carry-forward，不改舊 ledger。
 - [ ] 每筆 Uxx 對到施工包、測試與完成證據；每個舊 ID 保留原 work order 與當前狀態。
-- 正例：全部 U01–U27 及 73 個原 ID 可追；反例：刪一筆、空 owner、無證據寫 done 必須拒絕。
+- 正例：全部 U01–U28 及 73 個原 ID 可追；反例：刪一筆、空 owner、無證據寫 done 必須拒絕。
 - 完成：Pi 獨立對照原文無遺漏；本機與真雲端派工數分開。
 
 ### C01 真雲端分工（Cloud controller＋root）
@@ -89,6 +90,8 @@
 - [ ] 正規化追蹤參數/fragment；疑似事件群保留原文、轉載血緣、矛盾與時間。
 - 正例：同篇不同 tracking URL 可對照；反例：同公司不同訂單被刪、轉載算兩獨立證據、舊公告今日抓到稱今日事件均拒絕。
 - 完成：來源擴充真抓取與原文讀回，來源失效可恢復；不以新增 RSS 數量宣稱研究改善。
+
+C03 尚未實作的 governed raw transport 現已確認可在P3接既有 fetchImpl；初次接線限 collector/helper 兩production與兩既有direct tests，不改P1。這不是重開N1/R1反例修正；各原審查及唯一R1保留。transport先一輪實作/一輪獨立反證/最多一次同點修正；今天週五0 live FinMind，fixture不代native，manifest與quota/error契約不放寬。可行性及原P1只讀source snapshot在本輪cloud目錄。
 
 ### C04 產業、技術、訂單與財務傳導（研究主筆＋獨立反證）
 

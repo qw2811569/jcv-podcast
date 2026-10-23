@@ -1,0 +1,179 @@
+{
+  "schema": "p3-c03-raw-transport-feasibility/v1",
+  "status": "FEASIBLE_P3_ONLY_INITIAL_TRANSPORT_NOT_IMPLEMENTED",
+  "ticket": "C03-GOVERNED-RAW-TRANSPORT-INITIAL",
+  "observed_at": "2026-10-23T06:45:43.874315+00:00",
+  "scope": "Two groups of source-only reads; explicit external workspace /home/chenkuichen/app/test; no import/query execution, network, test, model, environment/token value read or Git operation.",
+  "answer": "P1 fetchImpl injection is sufficient. P3 can clone the same Response, start bounded capture out-of-band, return the original Response immediately, and persist evidence only after P1 has made its own success/error decision. No P1 interface change or extra upstream fetch is required.",
+  "source_pins": [
+    {
+      "path": "/home/chenkuichen/app/test/api/_lib/finmind-governor.js",
+      "sha256": "58d76dddbb2cac4b49d521bd3429f35a2d9a6492a6692206b8be757ded943ced",
+      "bytes": 13743,
+      "lines": 329,
+      "read_groups": [
+        1,
+        2
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/research-news-sources.mjs",
+      "sha256": "7d459f989af4628be1c1f62ad9934583ad8476bf79a6b60909e2e93ee5a2b913",
+      "bytes": 10543,
+      "lines": 131,
+      "read_groups": [
+        1,
+        2
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/collect-research-news.mjs",
+      "sha256": "275db2806ec69d9407d19f270599e4b70de7b22c57aaa5d026d4216c691d7a1b",
+      "bytes": 26215,
+      "lines": 606,
+      "read_groups": [
+        1,
+        2
+      ]
+    }
+  ],
+  "source_proofs": [
+    {
+      "id": "S1",
+      "path": "P1 finmind-governor.js",
+      "lines": "178-217",
+      "finding": "query options include fetchImpl; unsupported dataset and already-aborted signal precede token consumption; consumeGovernorToken precedes exact injected fetch; existing headers/anySignal/timeout remain owned by P1."
+    },
+    {
+      "id": "S2",
+      "path": "P1 finmind-governor.js",
+      "lines": "79-145,218-318",
+      "finding": "Cached global/dataset cooldown and bucket rejection precede fetch; HTTP402-upper-limit/dataset and HTTP429/global paths, payload and schema errors remain in original governor; successful return is payload.data array or [] for null/undefined."
+    },
+    {
+      "id": "S3",
+      "path": "P1 finmind-governor.js",
+      "lines": "319-328",
+      "finding": "Original catch records silentDrop then rethrows same error. Capture/persistence must not throw through wrapper or impersonate governor errors. Error tests need an isolated existing silentDrop sink/loader fixture, never uncontrolled writes in external checkout."
+    },
+    {
+      "id": "S4",
+      "path": "P3 research-news-sources.mjs",
+      "lines": "41-68",
+      "finding": "Governed mode rejects Wed/Fri, unreadable/missing episodes registry and any episode airdate today before governor import/call; current RAW_TRANSPORT_UNAVAILABLE is a deliberate P3 refusal after finding query, not a missing P1 hook."
+    },
+    {
+      "id": "S5",
+      "path": "P3 research-news-sources.mjs",
+      "lines": "70-90",
+      "finding": "Existing pin is descriptor envelope dataset/code/start_date/end_date/retrieved_at/rows, not HTTP payload; deduped codes and requestBudget bound query attempts; current upstream_requests increments before query and is not proven actual fetch count."
+    },
+    {
+      "id": "S6",
+      "path": "P3 research-news-sources.mjs",
+      "lines": "93-130",
+      "finding": "Consumer verifies pinned bytes/descriptor and replays rowsToCandidates including quarantine and exact normalized source/rows; HTTP raw must be linked and replay-validated without weakening current semantics."
+    },
+    {
+      "id": "S7",
+      "path": "P3 collect-research-news.mjs",
+      "lines": "207-221,268-291,321-332,461-466",
+      "finding": "Existing bounded body reader and content-addressed data/raw/<sha>.txt pattern plus atomic safeOutput/readback available; supplemental persistence must use this writer path with immutable collision/refuse-drift boundary, not another raw storage service."
+    },
+    {
+      "id": "S8",
+      "path": "P3 collect-research-news.mjs",
+      "lines": "550-596",
+      "finding": "Collector currently calls supplemental without a raw writer and writes the combined v1 manifest last; consumed-brief pins protect the manifest. RSS runs earlier; FinMind preflight rejection is not a claim all RSS network is prevented."
+    }
+  ],
+  "interface_caveats": [
+    "Current pin descriptor format cannot directly accept the HTTP response body; that is a P3 adapter/persistence gap, not a P1 blocker.",
+    "Exact bytes mean Fetch Response body bytes before JSON decode/re-encoding. Native fetch may already decompress transport content; this does not claim exact TLS/compressed wire bytes.",
+    "Response.clone support, bounded stream consumption and equivalent JSON decoding must be tested with real Response objects. A custom fetch result lacking clone must yield a P3 raw-evidence gap, not synthetic raw.",
+    "One base fetch invocation does not prove one physical wire exchange if the unchanged fetch implementation follows redirects. Wrapper adds no HEAD/refetch/redirect behavior and must not label invocation count as packet-level proof.",
+    "Content-addressed replay proves integrity and semantic binding; actual live upstream identity/readback requires later native evidence, not fixture claims."
+  ],
+  "workorder": {
+    "id": "C03-GOVERNED-RAW-TRANSPORT-INITIAL",
+    "owner": "One P3 C03 source/collector owner assigned by root. Not a P1 code change and not another N1/R1 correction cycle.",
+    "dependencies": [
+      "Root supplies accepted current C03 full base/pins, preserving existing N1/R1 accepted fixes and negative originals. No concurrent edits with that source owner.",
+      "Explicit same-host workspace path remains /home/chenkuichen/app/test; do not copy credentials or change P1 quota/config/logging.",
+      "Pure contract/error tests must isolate P1 silentDrop output through an existing test seam/loader fixture; unverified log isolation is named missing evidence, not permission to write another checkout."
+    ],
+    "production_file_cap": 2,
+    "production_files": [
+      {
+        "path": "podcast/tools/lib/research-news-sources.mjs",
+        "responsibility": "Request-scoped capture wrapper around supplied/default fetch only inside existing governed query. Keep preflight gates; capture raw and pair with existing descriptor pin; extend replay validator only for transport-backed pins, preserve legacy pin-only semantics."
+      },
+      {
+        "path": "podcast/tools/collect-research-news.mjs",
+        "responsibility": "Supply narrow content-addressed writer callback backed by existing raw writer. Persist raw then descriptor, read back both before publishing combined v1 manifest; preserve RSS/O2 source policy and consumed manifest protection."
+      }
+    ],
+    "direct_test_file_cap": 2,
+    "direct_test_files": [
+      "podcast/tools/lib/research-news-sources.test.mjs",
+      "podcast/tools/collect-research-news.test.mjs"
+    ],
+    "do_not_modify": [
+      "P1 finmind-governor or any external checkout/config/credential",
+      "P1 quota/cooldown/error/silentDrop behavior",
+      "N1/R1 source/normalized semantics already accepted",
+      "default pin-only mode/requestBudget=0",
+      "research/selection policy, scheduling, package/workflows, models or formal paths"
+    ],
+    "algorithm": [
+      "Run existing governed Wed/Fri/today-airdate/registry gates before governor import/query or wrapper invocation. Pin-only remains offline and does not import governor. Do not bypass these gates for replay or raw availability.",
+      "Reserve one existing request-budget attempt per missing-code query, never refund/retry merely because capture or persistence failed. Pass one wrapped fetchImpl to query(news, {code,startDate,endDate,...}); wrapper calls baseFetch once with exactly the original args/options/signals/headers.",
+      "On a Response, clone once before body use. Start bounded clone reading immediately, catch all clone/read failures as local capture results, and return the original Response immediately. No response replacement/reconstruction, original body read/cancel, signal replacement, original abort, or raw persistence inside the P1 fetch wrapper.",
+      "Read clone concurrently with bounded bytes/time using existing 2MiB body bound as the initial explicit cap; cancellation is clone-only and must not wait on tee cancellation before original consumption. Handle all pending capture promises; no unbounded backlog or unhandled rejection. P1 retains its existing timeout/error classification.",
+      "Let P1 complete. If it throws, retain its code/status/error and existing P3 GOVERNOR gap behavior; capture errors never replace it or reset cooldown. No new fetch. Persisted success is forbidden even if a full error body was captured.",
+      "After P1 success, require full capture and decode it with equivalent Response.json UTF8/BOM semantics. Derive data array or [] for null/undefined exactly as the P1 successful contract, and compare with query-returned rows before persistence. Capture/parse/mismatch/persist failure becomes a distinct required P3 raw-evidence gap and complete=false, not upstream HTTP500 or empty-success.",
+      "Persist exact body raw_ref first. Then persist the existing descriptor pin with dataset/code/window/retrieved_at/rows and a versioned, credential-free transport_ref binding raw SHA/bytes plus capture identity. Do not put raw HTTP payload directly where the existing descriptor is expected.",
+      "Keep current source/row normalization. For a new transport-backed descriptor, validator reads raw bytes again, verifies full hash/size and origin descriptor, decodes and compares raw data to pinned rows, then runs existing source/row/quarantine replay. Governed origin must require the chain; later pin-only replay cannot silently strip transport_ref to downgrade new governed evidence. Legacy descriptor-only pins remain legal legacy evidence without a raw HTTP claim.",
+      "Publish combined v1 manifest only after raw and descriptor readback. New content-addressed files are immutable: same bytes => NOOP, existing path with drift => fail/no repair overwrite. A crash may leave orphan raw/descriptor evidence, which is retained; no success receipt or consumed-manifest overwrite and no automatic upstream retry."
+    ],
+    "budget_and_error_boundaries": {
+      "p1": "No token/cooldown constants, import policy, error classification or retry logic changed. Underlying fetch rejection is rethrown unchanged; capture-only errors stay out of P1.",
+      "p3": "Default budget0/pin-only unchanged; dedupe/sort code logic retained; requestBudget bounds query attempts. Record actual wrapper/base-fetch invocation count separately from legacy upstream_requests query-attempt counter; cached governor refusal has zero fetch even if one query attempt was reserved.",
+      "retries": "No supplemental retry loop; do not inherit RSS MAX_ATTEMPTS_PER_FEED=2 for FinMind. Clone, write or replay failure must not buy a second query.",
+      "errors": "Original P1 HTTP402/429/payload/schema/abort/network precedence remains. P3 raw-evidence failures are separate required gaps; no unknown costs/usage invented.",
+      "durability": "Raw/descriptor exact bytes/readback before manifest. Persistence is P3-only existing writer; failures retain partial evidence, never delete locks, restore consumed manifests or synthesize raw from decoded rows.",
+      "credentials": "Never persist request init/headers/Authorization, environment values, account config or unsanitized error body. Use allowlisted descriptor fields and response evidence only; raw storage is success-only, not redacted/re-serialized fake raw."
+    },
+    "positive_tests": [
+      "Use real P1 query consumer with isolated logging/dependencies and real Response fixture containing unusual whitespace/Unicode/BOM. Assert one injected base fetch, original response body unconsumed by wrapper, exact captured SHA/bytes distinct from JSON.stringify(rows), query output unchanged.",
+      "Persist raw+descriptor through collector existing writer; validate/read back every ref and replay source/event/quarantine equal to original. Repeat pin-only with governor import/fetch forbidden; zero new query/fetch and identical semantic output.",
+      "Budget0, duplicate codes, supplied valid pins and one-budget eligible nonrecording day: query attempt and fetch counts separated; no more than budget queries and no wrapper-generated second fetch.",
+      "Legitimate P1 [] from empty/null/omitted data remains empty with authentic raw receipt; legacy descriptor-only pin still passes original checker without being called transport raw."
+    ],
+    "negative_tests": [
+      "Real entry consumer with Wed, Fri, any-registry-airdate-today, missing/unparseable registry/no episodes object: reject before governor import/query/capture. This asserts zero FinMind action; it does not assert RSS fetch never runs.",
+      "HTTP402 upper-limit, HTTP429, payload402, upstream payload/schema errors, already-aborted caller and network rejection: exact P1 code/status and cooldown preserved versus baseline. Next cached-blocked query invokes no fetch; do not reset governor or refund/retry.",
+      "Missing clone, body-used/clone failure, oversized/truncated/malformed/BOM decoding, timeout/stream read failure, original body/error ordering and slow-clone tee cancellation: no hang/unhandled rejection/original cancellation/new fetch; raw gap only after P1 success, P1 original error wins otherwise.",
+      "Changed raw bytes/body.data versus descriptor rows, removed new-governed transport ref, wrong code/window/retrieved-at/origin, unsafe path/symlink, immutable collision/readback failure or crash between writes: no accepted/complete evidence or consumed-manifest overwrite; legacy/N1/R1 negatives retained."
+    ],
+    "done": "Accepted full-base P3-only two-file transport plus two direct suites prove real Response/body capture and original consumer replay, governor behavior unchanged and no extra base fetch. Report exact source/test receipts. Native upstream success remains unclaimed until later eligible-day, explicitly budgeted native evidence.",
+    "native_limit": "This turn is 2026-10-23 Fri; no native FinMind request is authorized by this read-only ticket and Friday blocking must remain. Fixtures cannot be called live quota/raw acceptance.",
+    "reject": "P1 ownership treated as blocker despite usable fetchImpl; direct ungoverned fetch, prefetch/refetch, original Response mutation, raw JSON regenerated from rows, P1 error/cooldown changed, unsupported success on partial raw, quota retry, source/pin checker weakened or another platform.",
+    "rollback": "Keep default pin-only; close/disable governed transport at existing capability gate if acceptance fails. Revert only own P3 transport diff against accepted full base, retain N1/R1 changes and all raw/descriptor/error receipts; no P1 changes or data deletion."
+  },
+  "execution": {
+    "source_read_groups": 2,
+    "source_file_count": 3,
+    "query_calls": 0,
+    "network_calls": 0,
+    "tests": 0,
+    "models": 0,
+    "git_operations": 0,
+    "environment_values_read": false,
+    "external_checkout_modified": false,
+    "production_modified": false,
+    "documents_written": 2
+  },
+  "native_accepted": false,
+  "formal": false
+}

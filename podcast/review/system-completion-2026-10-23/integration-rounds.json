@@ -11,9 +11,12 @@
     {
       "id": "I2",
       "scope": "EP66 three exact remaining corrections and actual Claude self-review",
-      "status": "PREPARED_NOT_DISPATCHED",
+      "status": "ACCEPT_CONTENT_FOR_OWNER_RECORDING_REVIEW",
       "new_full_script_generation_allowed": false,
-      "extra_independent_voice_review_allowed": false
+      "extra_independent_voice_review_allowed": false,
+      "native_session": "session_012XaitHnRWWpYaHbXCrbJVY",
+      "source_commit": "6cead9aff98bcf935145707953886d36b51fec46",
+      "acceptance": "podcast/review/ep66-recording-2026-10-23/ep66-I2-root-final-acceptance.json"
     }
   ],
   "canonical_author_budget_mutations": 0,

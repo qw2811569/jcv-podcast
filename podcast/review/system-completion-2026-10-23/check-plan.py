@@ -11,8 +11,8 @@ def validate(data):
     work_orders = data['work_orders']
     by_requirement = {item['id']: item for item in requirements}
     by_work_order = {item['id']: item for item in work_orders}
-    assert len(requirements) == len(by_requirement) == 27, 'REQUIREMENT_COUNT'
-    assert set(by_requirement) == {f'U{n:02}' for n in range(1, 28)}, 'REQUIREMENT_MISSING'
+    assert len(requirements) == len(by_requirement) == 28, 'REQUIREMENT_COUNT'
+    assert set(by_requirement) == {f'U{n:02}' for n in range(1, 29)}, 'REQUIREMENT_MISSING'
     assert len(work_orders) == len(by_work_order) == 16, 'WORK_ORDER_COUNT'
     assert set(by_work_order) == {f'C{n:02}' for n in range(16)}, 'WORK_ORDER_MISSING'
     for item in requirements:
@@ -39,7 +39,9 @@ def validate(data):
     assert 'C13' in by_requirement['U12']['work_orders'], 'OTHER_REPO_EXCLUSION_LOST'
     assert by_requirement['U27']['quote'] == 'claude網頁版', 'WEB_ENTRY_QUOTE_CHANGED'
     assert data.get('primary_claude_entry') == 'claude_web' and data.get('primary_entry_requirement') == 'U27', 'WEB_ENTRY_LOST'
-    return {'status': 'PLAN_COVERAGE_PASS', 'requirements': 27, 'work_orders': 16,
+    assert by_requirement['U28']['quote'] == '還沒設定／不確定', 'SETUP_REPLY_CHANGED'
+    assert data.get('initial_web_setup_reply_state') == 'not_configured_or_unknown' and data.get('setup_reply_requirement') == 'U28', 'SETUP_REPLY_STATE_LOST'
+    return {'status': 'PLAN_COVERAGE_PASS', 'requirements': 28, 'work_orders': 16,
             'legacy_entries': 73, 'product_accepted': False}
 
 

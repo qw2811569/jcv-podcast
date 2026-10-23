@@ -1,5 +1,7 @@
 # EP66 candidate review（Claude 主筆，R1 整合修稿）
 
+> **I2 現況（2026-10-23，追加）**：狀態 **MANUAL_CANDIDATE_PENDING_ROOT_I2_VERIFICATION**，`recording_ready=false`、`formal=false`。R1 原文與原狀態以下保留不改；R1 經 root targeted verification 判定 T17／T18／T21 未閉合，本版是 R1 加 root 既定 integration I2 的三處最小校正，見文末第 9 節。R1 原三處不是早已修完。
+
 狀態：**MANUAL_CANDIDATE_PENDING_ROOT_FIX_VERIFICATION**。沒有正式 EP66 研究主線 issuance、正式 settlement、biaotai scan、recording binding、EP64／EP65 actual 或 `check-recording-ready.mjs` 通過紀錄，**不是 recording-ready**。本檔是主筆對照與欠件清單，不自封 PASS；機械檢查回執見 `author-result.json`，逐項舊句→新句見 `repair-result.json`，來源 bytes／SHA 見 `sources.json`。
 
 - 原稿：commit `1b80c5d9cd9a9d0874cae6436c3eb522144e9022`（session `session_014Egxj4zssdX77ryvjFtrMV`），由 root 回收至本目錄；原稿由 Git 保存，未另挪路徑。
@@ -122,3 +124,40 @@
 2. 每節為何接下一節：第一段市場與美超微反例 → 回顧現金與上週公開事件 → 為何這週講電源 → 一個電流因果 → 兩家不同里程碑 → 反例 → 三問 → 新錢排序與改判點 → 持倉確認。
 3. 第一次聽能跟上：800V 只留一個電流因果；台達、光寶各一句做到哪一關；sidecar 譯為「電源側櫃」。
 4. 能不能直接錄：固定招呼語、休市 as-of、四類行事曆、上週公開事件、研究主線現金、下週排序、持倉本人確認、固定收尾都在；缺的是第 7 節 formal 項，狀態只能是 MANUAL_CANDIDATE_PENDING_ROOT_FIX_VERIFICATION。
+
+## 9. I2 整合校正（R1 之後，root 既定 integration 第二輪，最後一次有界收尾）
+
+依據：`ep66-R1-root-targeted-verification.md／json`（T17、T18、T21 未閉合）與 `ep66-R1-native-recovery.json`（R1 commit `f0cb4e9fdb34b7678a8cfff66ef787624b1fe8ef`）。基底 `2cfadc6a317d00493f99666c79e416f5e0b96164`（已核 full SHA；R1 八檔 bytes／SHA 與 recovery 相符）。這不是第三稿、不是新的獨立文案互審（1／1 已用），未新增研究、資料、來源或主張，未 reset 任何 r0→r1／attempt／state。
+
+| root 項 | R1 原句（MD 行／TXT 行） | I2 | 理由 |
+|---|---|---|---|
+| T21 | 「禮拜四一天就跌了八百多點，上市跌的家數是漲的三倍。」（11／7） | 「禮拜四一天就跌了八百多點。」 | 當日家數的 MI_INDEX 原件 body 不在 packet，未核短句刪去；不重抓、不新增來源，不稱原數字錯 |
+| T17 | 「下禮拜我用兩件事更新排序」（98／89） | 「接下來我用兩件事更新排序」 | 緯創 Q3 未釘發布日，不把未定日財報綁下週；兩個條件原文不變 |
+| T18 | 「…那之後到今天，我沒有再買賣。緯創接下來要對的，就是剛剛講的第三季營益率。」（102／91） | 刪末句 | 第三段只留動作確認：賣奇鋐／英業達、買南亞、緯創留著、10/21 之後無新交易；不重講前段條件 |
+
+正文其餘逐字不變；行數不變（MD 104、TXT 93），只改上列三行。I2 正文 SHA：MD `4831f963d979dedd0262b0f1fae8b1b7fc59d3c4f1c3fd5e1500745f905722e5`（10,678 bytes）；TXT `2a10bc9adaf27e1888e7fe8989b0bcad5a661a3634db8c040498d525609104e1`（10,205 bytes）。MD→TXT 以 `author-result.json` 既有 formatter 重產，byte 相同。diff 與機械檢查原始 argv／stdout／exit 見 `integration-I2-result.json`。
+
+第 3 節「禮拜四跌八百多點，跌家數是漲的三倍」一列為 R1 歷史；I2 口播只剩「八百多點」（−846.34 點，market pack provisional，約數）。`title-and-description.md` 未改（標題、描述與資料日期不含三處文字）；其內部 lint-ignore 備查仍有「上市普通股漲 247／跌 756」一行，屬不唸、不發布的內部備查，本票不改，記為未完見下。
+
+### I2 主筆四問（實讀 I2 版 `EP66-口播稿.txt` 全文後自答，不是 PASS）
+
+1. 開場問什麼、正文怎麼答、結尾留下什麼：開場（TXT 5–11）大部分股票一起退、組裝相對抗跌，問「出貨成長有沒有留下利潤」；第二段（43–75）三個里程碑與三問；結尾（89）「接下來我用兩件事更新排序」：緯創 Q3 營益率、台達電與光寶講到多接近交貨日。I2 後結尾不再把緯創 Q3 綁下禮拜；台達 10/29、光寶 10/30 仍在 TXT 19 有日期。
+2. 每節為何接下一節：與 R1 相同。第 7 行刪家數後，「八百多點」仍直接接第 9 行「可是在這種盤裡，有一群相對抗跌」，轉折不斷。
+3. 第一次聽能跟上：緯創 Q3 營益率條件只在 81、89 兩處（升級條件、結尾驗證點）；第三段（91）不再第三次出現。
+4. 能不能直接錄：不能自稱。三處已按 root 指定落字，但 root 對 I2 小差分的確認仍待；第 7 節 formal 欠件全數照留。狀態只能是 MANUAL_CANDIDATE_PENDING_ROOT_I2_VERIFICATION。
+
+### I2 機械檢查（真跑，非內容互審）
+
+- `check-cowork-style.mjs`（MD＋TXT 一次）exit 0；TXT 被工具判為 `metadata` profile，照實記錄。
+- `lint-deliverable.mjs`（MD＋TXT 一次）exit 0。
+- `check-humanizer.mjs`（MD＋TXT 一次）exit 0。
+- `check-script-repetition.mjs`：兩檔一次呼叫 exit 2（用法只收一檔），照實保留；依用法對 MD 一次 exit 0。TXT 為同一 projection，未另跑。
+- 標題未改，沿用 R1 已存標題檢查（含已知 description `[免責]` exit 1），未重跑。
+- 未跑：全文研究、新模型、其他 agent、ASR、網路、FinMind、全套 tests、`check-recording-ready.mjs`、Friday checker。
+
+### I2 後仍未完（具名）
+
+- root 對 I2 三處小差分的確認。
+- `title-and-description.md` 內部備查「上市普通股漲 247／跌 756」仍未經 MI_INDEX primary 核定（不唸、不發布；本票未授權改該檔）。
+- canonical market pack：目前 FAIL 字面是 provisional／盤中禁止 canonical，price_as_of 與法人 asof 為 10/22；不當 manual 內容失敗，也不豁免未核數字。
+- system／native／issuance、EP64 五筆公開 calls、EP65 actual、Notion、圖卡、正式 recording gate：照第 7 節保留。

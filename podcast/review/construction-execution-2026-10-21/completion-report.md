@@ -1,15 +1,17 @@
 # 2026-10-21 P3 施工執行與接續
 
 <!-- SYSTEM-COMPLETION-20261023-BEGIN -->
-**10/23 Claude網頁協作施工與 EP66 並行進行；全系統尚未完工。** 已保存27筆原話，含「講錯，是要錄ep66」、「10/21之後沒有新交易」與最新「claude網頁版」，73舊ID與16施工包不遺漏，27/16/73及12個負例的覆蓋檢查通過。[施工計畫](../../../docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md)、[原話及驗收對照](../system-completion-2026-10-23/requirements.md)、[逐包進度](../system-completion-2026-10-23/progress.md)、[網頁主要入口](../system-completion-2026-10-23/web-primary-entry.md)。Claude網頁版為主要使用入口，未來桌面相容保留，不再以Mac/Windows資料夾授權作本輪前提。
+**10/23 Claude網頁協作施工與 EP66 並行進行；全系統尚未完工。** 已保存28筆原話，含「講錯，是要錄ep66」、「10/21之後沒有新交易」與最新「claude網頁版」，73舊ID與16施工包不遺漏，28/16/73及15個負例的覆蓋檢查通過。[施工計畫](../../../docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md)、[原話及驗收對照](../system-completion-2026-10-23/requirements.md)、[逐包進度](../system-completion-2026-10-23/progress.md)、[網頁主要入口](../system-completion-2026-10-23/web-primary-entry.md)。Claude網頁版為主要使用入口，未來桌面相容保留，不再以Mac/Windows資料夾授權作本輪前提。
 
-[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)已真commit/push，最新程式 ec73290b：R069台灣用語、已錄/deadline保護、新聞去重及pin-only原文語意重播/真CLI接線、錄後口吻consumer、成本缺口與休市來源/不可變snapshot。新聞live raw-capable governor、全consumer fresh fencing仍未完成；窄接受不等正式生效。Skill0.3已21/21及Pi獨立重建接受安裝包，帳號未安裝；Claude真雲端session_01Ny2L6c9ryY22QAxgkS4PCw正做網頁入口0.4與同URL展示V3。新合版完整CI、staging與正式切換仍待，不借ee1f舊四綠。
+[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)已真commit/push，最新程式 ec73290b：R069台灣用語、已錄/deadline保護、新聞去重及pin-only原文語意重播/真CLI接線、錄後口吻consumer、成本缺口與休市來源/不可變snapshot。新聞live raw-capable governor、全consumer fresh fencing仍未完成；窄接受不等正式生效。Skill0.4網頁入口已真建包、21/21及Pi兩次獨立重建逐byte一致，commit9b8fc9a5；帳號未安裝，真網頁收讀/交稿未證。新合版完整CI、staging與正式切換仍待，不借ee1f舊四綠。
 
-正式active為EP66/fri；EP65已發布、錄完marker保全。EP66兩份獨立研究、80檔真來源、Pi與原桌面文案建議一次互審已回收；Claude f0cb4e9f 的唯一R1完整三段稿/純文字/自審/標題/速查8檔已收回，root核必修項中，尚未簽可錄。本人10/21之後無新交易已入帳，不再重問。EP65雲端ASR被Firstory CONNECT403擋住，下載/轉錄0；公開description僅作公開文字，不冒充實錄。
+正式active為EP66/fri；EP65已發布、錄完marker保全。EP66兩份獨立研究、80檔真來源、Pi與原桌面文案建議一次互審已回收；Claude f0cb4e9f 的唯一R1完整三段稿/純文字/自審/標題/速查8檔已收回，最後integration I2真Cloud6cead9af僅改預定三處，主筆已實讀重做當版自審，root逐byte投影及精確差分核對通過，已交[本人讀稿採用](../ep66-recording-2026-10-23/recording-status.md)；尚未代簽正式可錄gate、錄完或發布。本人10/21之後無新交易已入帳，不再重問。EP65雲端ASR被Firstory CONNECT403擋住，下載/轉錄0；公開description僅作公開文字，不冒充實錄。
 
-C08-R1舊比較線的來源反例仍REJECT，8檔source已還原/隔離，不啟用不安全v2 proof。一般網頁流程已找到既有generic inbox，但排程注入、角色與每稿額度、三原件可信接回仍須接線；比較intent保留原兩臂/採用與預算保護。私人[原生互動導覽](https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC)Version2已真原生發布與逐byte讀回，同URL正更新網頁入口V3；展示/runtime及native viewer/本人手機驗證分列，不請本人找不存在的Allow。
+C08-R1舊比較線的來源反例仍REJECT，8檔source已還原/隔離，不啟用不安全v2 proof。一般網頁流程已找到既有generic inbox，但排程注入、角色與每稿額度、三原件可信接回仍須接線；比較intent保留原兩臂/採用與預算保護。私人[原生互動導覽](https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC)Version3已真原生發布與逐byte讀回，主入口已改Claude網頁版；展示/runtime及native viewer/本人手機驗證分列，不請本人找不存在的Allow。
 
 五份舊source壓縮檔已存私人draft GitHub release、全下載核SHA，再精確回收1,407,329,988 bytes（約1.31GiB）；最新ee1f與驗收原件保留。原六小時清理timer持續執行，status2是資料碟低容量警報。持倉看板由他方處理，本線不操作。手機本人採用、Notion全文、staging、正式與自然通知仍按原界線待驗；本人錄音/發布不代填。
+
+本人U28回覆帳號「還沒設定／不確定」，先備[一次設定說明](../system-completion-2026-10-23/web/one-time-setup.md)與已驗ZIP；不假定Google Drive、程式執行或Skill已開啟，其他工程繼續。
 <!-- SYSTEM-COMPLETION-20261023-END -->
 
 <!-- DEV-STORAGE-20261022 -->

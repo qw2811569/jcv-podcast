@@ -339,6 +339,22 @@
         "podcast/review/system-completion-2026-10-23/web-primary-entry.md"
       ],
       "quote_sha256": "e8461d676c6b8acc5174301d2ee0af7d2effea88a65c3e8bdc5c348194794018"
+    },
+    {
+      "id": "U28",
+      "quote": "還沒設定／不確定",
+      "source": "本對話本人直接回答Claude網頁對話是否啟用Google Drive及程式執行與檔案建立；不確定不當作已啟用或已授權讀寫",
+      "question_context": "你準備使用的 Claude 網頁對話，目前是否已開啟「Google Drive」連接器，以及「程式執行與檔案建立」？",
+      "work_orders": [
+        "C08",
+        "C11",
+        "C15"
+      ],
+      "status": "captured",
+      "proof": [
+        "podcast/review/system-completion-2026-10-23/web/owner-setup-status.json"
+      ],
+      "quote_sha256": "c12b9ec226c50cf1a37afde06a1ed0cb4a3186edb889a9e6e6863a9279b95ccb"
     }
   ],
   "work_orders": [
@@ -453,7 +469,8 @@
         "U13",
         "U14",
         "U24",
-        "U27"
+        "U27",
+        "U28"
       ],
       "status": "running",
       "proof": [],
@@ -492,7 +509,8 @@
         "U13",
         "U15",
         "U24",
-        "U27"
+        "U27",
+        "U28"
       ],
       "status": "pending",
       "proof": [],
@@ -549,7 +567,8 @@
         "U24",
         "U25",
         "U26",
-        "U27"
+        "U27",
+        "U28"
       ],
       "status": "running",
       "proof": [],
@@ -1229,5 +1248,7 @@
     "無新證據不重跑已完成工作"
   ],
   "primary_claude_entry": "claude_web",
-  "primary_entry_requirement": "U27"
+  "primary_entry_requirement": "U27",
+  "initial_web_setup_reply_state": "not_configured_or_unknown",
+  "setup_reply_requirement": "U28"
 }

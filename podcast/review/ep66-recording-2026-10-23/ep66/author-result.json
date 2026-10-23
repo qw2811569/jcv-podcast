@@ -1,8 +1,8 @@
 {
  "schema": "ep66-manual-candidate-author-result/1",
  "episode": "ep66",
- "revision": "R1",
- "status": "MANUAL_CANDIDATE_PENDING_ROOT_FIX_VERIFICATION",
+ "revision": "R1+I2",
+ "status": "MANUAL_CANDIDATE_PENDING_ROOT_I2_VERIFICATION",
  "recording_ready": false,
  "self_pass_claimed": false,
  "generated_at_utc": "2026-10-23T06:05:54+00:00",
@@ -10,24 +10,24 @@
  "original_candidate_commit": "1b80c5d9cd9a9d0874cae6436c3eb522144e9022",
  "deliverables": {
   "broadcast-script.md": {
-   "bytes": 10780,
-   "sha256": "7a8862cc7e01ed16c1045dd107694ea0edfaf5dfbfe1cfeb114e144e1490f153"
+   "bytes": 10678,
+   "sha256": "4831f963d979dedd0262b0f1fae8b1b7fc59d3c4f1c3fd5e1500745f905722e5"
   },
   "EP66-口播稿.txt": {
-   "bytes": 10307,
-   "sha256": "5f36e5ac81a49680219588d3a84a6654d3e978f64edf9b8f980384fedfc47c9a"
+   "bytes": 10205,
+   "sha256": "2a10bc9adaf27e1888e7fe8989b0bcad5a661a3634db8c040498d525609104e1"
   },
   "title-and-description.md": {
    "bytes": 5149,
    "sha256": "ad98df89e60194c0763b8f2140cd014dec63a70fa171c535d0f6eff17095c6bf"
   },
   "candidate-review.md": {
-   "bytes": 15939,
-   "sha256": "5758a7946d4bf77a6824ce1d840dcd4f70d8b977ba0494df51c8e0d26db5210b"
+   "bytes": 20939,
+   "sha256": "31ce95f7e1291da2140b5f5784ca0f92d5728f39eb080b601c431b3ffb4fd686"
   },
   "recording-guide.md": {
-   "bytes": 3282,
-   "sha256": "027664a890b82322517b4b82f48a275676465e99ab8e06fd467e7511c1c3d29a"
+   "bytes": 3415,
+   "sha256": "2559c52e6a4b4e4bf1b1c8926c373f4c2956c4d7b66394ba01c1d5e807be8ead"
   },
   "sources.json": {
    "bytes": 16340,
@@ -159,5 +159,110 @@
   "check-friday-fixed-units: 第二段漏開獎 台表科、勤誠、弘塑、達發、至上 — intentional: published-calls.json has no public-release evidence; not voiced per owner/Pi boundary",
   "lint-deliverable on title-and-description: [免責] — description keeps the disclaimer per 2026-09-12 ruling; EP64 published description trips the identical finding under current lint (see checks)"
  ],
- "mechanical_pass_is_not_content_or_recording_ready": true
+ "mechanical_pass_is_not_content_or_recording_ready": true,
+ "formal": false,
+ "i2": {
+  "generated_at_utc": "2026-10-23T06:39:18+00:00",
+  "base_commit": "2cfadc6a317d00493f99666c79e416f5e0b96164",
+  "r1_commit": "f0cb4e9fdb34b7678a8cfff66ef787624b1fe8ef",
+  "note": "R1 plus root integration I2 three minimal corrections; R1 status/checks below kept as history. Not a third draft; R1's three items were not already fixed.",
+  "fixes": [
+   {
+    "root_item": "T21",
+    "md_line": 11,
+    "txt_line": 7,
+    "old": "禮拜四一天就跌了八百多點，上市跌的家數是漲的三倍。",
+    "new": "禮拜四一天就跌了八百多點。",
+    "kind": "delete_unverified_clause",
+    "basis": "MI_INDEX primary body not in packet; deleted, no refetch, no new source"
+   },
+   {
+    "root_item": "T17",
+    "md_line": 98,
+    "txt_line": 89,
+    "old": "下禮拜我用兩件事更新排序",
+    "new": "接下來我用兩件事更新排序",
+    "kind": "replace_time_word",
+    "basis": "Wistron Q3 release date not pinned; conditions unchanged"
+   },
+   {
+    "root_item": "T18",
+    "md_line": 102,
+    "txt_line": 91,
+    "old": "緯創接下來要對的，就是剛剛講的第三季營益率。",
+    "new": "(deleted)",
+    "kind": "delete_sentence",
+    "basis": "section 3 keeps action confirmation only"
+   }
+  ],
+  "projection_md_eq_txt": true,
+  "text_readback": {
+   "txt_lines": 93,
+   "han_characters": 3002
+  },
+  "checks": [
+   {
+    "cwd": "<repo>/podcast",
+    "cmd": [
+     "node",
+     "tools/check-cowork-style.mjs",
+     "review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+     "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"ok\": true,\n  \"audits\": [\n    {\n      \"schema_version\": \"cowork-style-audit/v1\",\n      \"file\": \"review/ep66-recording-2026-10-23/ep66/broadcast-script.md\",\n      \"profile\": \"script\",\n      \"scope\": \"mechanical-style-only\",\n      \"ok\": true,\n      \"metrics\": {\n        \"characters\": 3506,\n        \"em_dash_groups\": 0,\n        \"bold_spans\": 0,\n        \"bold_characters\": 0,\n        \"bold_spans_per_1000_chars\": 0,\n        \"phrase_occurrences\": 0,\n        \"phrases_per_1000_chars\": 0,\n        \"han_characters\": 3092,\n        \"voice_occurrences\": 2,\n        \"voice_per_10000_han_chars\": 6.5,\n        \"voice_density_severity\": \"review\"\n      },\n      \"findings\": []\n    },\n    {\n      \"schema_version\": \"cowork-style-audit/v1\",\n      \"file\": \"review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt\",\n      \"profile\": \"metadata\",\n      \"scope\": \"mechanical-style-only\",\n      \"ok\": true,\n      \"metrics\": {\n        \"characters\": 3390,\n        \"em_dash_groups\": 0,\n        \"bold_spans\": 0,\n        \"bold_characters\": 0,\n        \"bold_spans_per_1000_chars\": 0,\n        \"phrase_occurrences\": 0,\n        \"phrases_per_1000_chars\": 0,\n        \"han_characters\": 3002,\n        \"voice_occurrences\": 2,\n        \"voice_per_10000_han_chars\": 6.7,\n        \"voice_density_severity\": \"review\"\n      },\n      \"findings\": []\n    }\n  ]\n}\n",
+    "stderr": ""
+   },
+   {
+    "cwd": "<repo>/podcast",
+    "cmd": [
+     "node",
+     "tools/lint-deliverable.mjs",
+     "review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+     "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt"
+    ],
+    "exit": 0,
+    "stdout": "PASS：0 項（profile=podcast·檔數 2·比喻表 76 詞）\n",
+    "stderr": ""
+   },
+   {
+    "cwd": "<repo>/podcast",
+    "cmd": [
+     "node",
+     "tools/check-humanizer.mjs",
+     "review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+     "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt"
+    ],
+    "exit": 0,
+    "stdout": "PASS：0 項（掃 2 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\n",
+    "stderr": ""
+   },
+   {
+    "cwd": "<repo>/podcast",
+    "cmd": [
+     "node",
+     "tools/check-script-repetition.mjs",
+     "review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+     "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "用法：node tools/check-script-repetition.mjs <broadcast-script.md 或 draft.md>\n"
+   },
+   {
+    "cwd": "<repo>/podcast",
+    "cmd": [
+     "node",
+     "tools/check-script-repetition.mjs",
+     "review/ep66-recording-2026-10-23/ep66/broadcast-script.md"
+    ],
+    "exit": 0,
+    "stdout": "PASS review/ep66-recording-2026-10-23/ep66/broadcast-script.md repetition scan；語意取捨仍須依 editorial-method.md〈同集論點重複〉完成內容互審。\n",
+    "stderr": ""
+   }
+  ],
+  "title_checks": "title-and-description.md unchanged; R1 stored title checks (incl. known [免責] exit 1) reused, not rerun",
+  "root_verification": "root final small-diff verification of I2 still pending"
+ },
+ "deliverables_note": "deliverables hashes are the I2 version; R1 hashes are in ep66-R1-native-recovery.json"
 }

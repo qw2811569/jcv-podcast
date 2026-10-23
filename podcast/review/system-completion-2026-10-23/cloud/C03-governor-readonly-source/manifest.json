@@ -1,0 +1,141 @@
+{
+  "schema": "p1-readonly-dependency-snapshot/v1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED_NOT_FULL_P1_CLOSURE",
+  "source_workspace_configured": "/home/chenkuichen/app/test",
+  "entry": "api/_lib/finmind-governor.js",
+  "files": [
+    {
+      "path": "api/_lib/abort-signals.js",
+      "bytes": 1747,
+      "sha256": "1df3df0953c9f778833ce1dff1828bc3b616c479a8df19ec2bcc2acd98cdb78a",
+      "snapshot_path": "podcast/review/system-completion-2026-10-23/cloud/C03-governor-readonly-source/api/_lib/abort-signals.js.source",
+      "source_inode": 822882,
+      "source_mtime_ns": 1791070850000000000,
+      "source_unchanged": true
+    },
+    {
+      "path": "api/_lib/finmind-errors.js",
+      "bytes": 2076,
+      "sha256": "229b00a2ac0300f38841fbb5ad7c3cd22b66260867eec0d46a646f2307660ce6",
+      "snapshot_path": "podcast/review/system-completion-2026-10-23/cloud/C03-governor-readonly-source/api/_lib/finmind-errors.js.source",
+      "source_inode": 822910,
+      "source_mtime_ns": 1791070850000000000,
+      "source_unchanged": true
+    },
+    {
+      "path": "api/_lib/finmind-governor.js",
+      "bytes": 13743,
+      "sha256": "58d76dddbb2cac4b49d521bd3429f35a2d9a6492a6692206b8be757ded943ced",
+      "snapshot_path": "podcast/review/system-completion-2026-10-23/cloud/C03-governor-readonly-source/api/_lib/finmind-governor.js.source",
+      "source_inode": 822911,
+      "source_mtime_ns": 1791070850000000000,
+      "source_unchanged": true
+    },
+    {
+      "path": "api/_lib/silentDropLog.js",
+      "bytes": 9995,
+      "sha256": "304c8c7568592cb13b542b2406b2f6eeb823f6eed1e2bcacb8b9f31026e3650e",
+      "snapshot_path": "podcast/review/system-completion-2026-10-23/cloud/C03-governor-readonly-source/api/_lib/silentDropLog.js.source",
+      "source_inode": 822948,
+      "source_mtime_ns": 1785158523000000000,
+      "source_unchanged": true
+    },
+    {
+      "path": "src/lib/dataAdapters/finmindDatasetRegistry.js",
+      "bytes": 27584,
+      "sha256": "b92f7be8bf4be3fa89c6283e7bd4301686f798ffb48adf60efa846f094fc36f6",
+      "snapshot_path": "podcast/review/system-completion-2026-10-23/cloud/C03-governor-readonly-source/src/lib/dataAdapters/finmindDatasetRegistry.js.source",
+      "source_inode": 893961,
+      "source_mtime_ns": 1790401607000000000,
+      "source_unchanged": true
+    },
+    {
+      "path": "src/lib/datetime.js",
+      "bytes": 17821,
+      "sha256": "396522c0ed60763e23c63da963e3a7d90e15ff1a93a9c37d24bc479f3f8395c4",
+      "snapshot_path": "podcast/review/system-completion-2026-10-23/cloud/C03-governor-readonly-source/src/lib/datetime.js.source",
+      "source_inode": 893839,
+      "source_mtime_ns": 1786038965000000000,
+      "source_unchanged": true
+    }
+  ],
+  "test_boundary_substitutions": [
+    {
+      "module": "api/_lib/silentDropLog.js",
+      "rule": "recordSilentDrop I/O sink only; per-child loader records sanitized calls; no real local/GCS write"
+    },
+    {
+      "module": "src/lib/datetime.js",
+      "rule": "explicit-window news query does not use storageDateDaysAgo; loader may export throwing function to prove it is unused; do not evaluate unrelated UI constants/seed dependencies"
+    }
+  ],
+  "test_rules": [
+    "copy exact source to new isolated /tmp root; never import actual P1 checkout",
+    "use Node24 registerHooks only inside isolated child-process fixture for these two boundaries; unregister/end process; do not change governor/registry/error/abort source",
+    "positive and cooldown/error tests must call exact copied governor query, not hand-written replacement",
+    "no network, real env or account credential read, no external writes"
+  ],
+  "original_modules_imported": false,
+  "query_calls": 0,
+  "network_calls": 0,
+  "outside_checkout_mutations": 0,
+  "initial_scan_limit_receipt": {
+    "initial_limit": 12,
+    "discovered_source_files": 16,
+    "bound_preflight_result": "REJECT_TOO_MANY_STATIC_DEPENDENCIES_BEFORE_ANY_EXECUTION",
+    "disposed_unneeded_local_source_copies": [
+      {
+        "path": "src/constants.js",
+        "bytes": 8828,
+        "sha256": "d5f02af9cd51390725fd7d66dabf8b5758441fe307c24655a32084f9b97294a8"
+      },
+      {
+        "path": "src/lib/apiEndpoints.js",
+        "bytes": 1705,
+        "sha256": "1411bd41f66f6d9b73460bf4ac52ef5544d4f5ce0eec03b9cc857a687bccfa87"
+      },
+      {
+        "path": "src/lib/numericUtils.js",
+        "bytes": 5301,
+        "sha256": "07eff9484cd92b1cdade9fdb716dda4169c2c557394af1f8f97ca2635a370c38"
+      },
+      {
+        "path": "src/lib/toneResolver.js",
+        "bytes": 1334,
+        "sha256": "6864f56516afa024e38f014a66d6d19d4556ddefcd05ebd522616c731388b6af"
+      },
+      {
+        "path": "src/lib/watchlistUtils.js",
+        "bytes": 4495,
+        "sha256": "5e71e6f7461ffa5eaa6b586d67e166a040b9fd48ea69ffb4c5c41c7732a26455"
+      },
+      {
+        "path": "src/seedData.js",
+        "bytes": 14776,
+        "sha256": "49fd1ea0a76dcede097f4551e750007430a5f49d37bf3bebc860e80d3e5985f7"
+      },
+      {
+        "path": "src/seedDataEvents.js",
+        "bytes": 6649,
+        "sha256": "457be4342fe72bd1872d98192c2ac5e7dc3e3ccbd29bd2b61bb2b823e476013b"
+      },
+      {
+        "path": "src/seedDataJinliancheng.js",
+        "bytes": 5096,
+        "sha256": "147b8315e3c6368265ca84ac04795d4a0743e6ab94ced887664bb70b05748a71"
+      },
+      {
+        "path": "src/theme.generated.js",
+        "bytes": 3000,
+        "sha256": "b91c4ec8625d2a2b95c202edba365550577ff41577a785e5f97d4311afe9d91b"
+      },
+      {
+        "path": "src/theme.js",
+        "bytes": 10487,
+        "sha256": "37fe720908e5647ec51e5edf2019eb256c76cb826fd38bdfd14f8c29ebfa03b5"
+      }
+    ],
+    "disposition": "only controller-created, unused untracked duplicate source copies removed; original P1 source unchanged; not CI evidence"
+  },
+  "at": "2026-10-23T06:54:26.617254+00:00"
+}
