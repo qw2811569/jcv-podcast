@@ -422,11 +422,18 @@
         "C15"
       ],
       "status": "captured",
-      "proof": [],
+      "proof": [
+        "podcast/review/system-completion-2026-10-23/cloud/U33-omission-cause-Codex/report.md",
+        "podcast/review/system-completion-2026-10-23/cloud/U33-omission-cause-Pi/report.md",
+        "podcast/review/system-completion-2026-10-23/cloud/U33-omission-cause-Claude/dispatch.json",
+        "docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md",
+        "podcast/review/system-completion-2026-10-23/cloud/U33-root-adoption.md",
+        "podcast/review/system-completion-2026-10-23/cloud/U33-omission-cause-Pi/discussion-addendum.md"
+      ],
       "quote_sha256": "c0e0f0e7e09dfbae8059b665f84edccdb595cb4a5513bcb386c21ca08a1e1235",
       "timing": "AFTER_EP66_SCRIPT_COMPLETED",
       "need": "先完成稿，再追producer→brief→author→review原因；真Claude/Pi討論、合併原施工與正式驗收。",
-      "execution_status": "deferred_not_started_until_EP66_script_completed"
+      "execution_status": "post_script_actual_claude_pi_audits_root_pi_comparison_plan_integrated_runtime_pending"
     },
     {
       "id": "U34",
@@ -440,11 +447,14 @@
         "C15"
       ],
       "status": "captured",
-      "proof": [],
+      "proof": [
+        "podcast/review/system-completion-2026-10-23/cloud/EP66-U34-Wistron-primary-check/check.md",
+        "podcast/review/ep66-recording-2026-10-23/ep66-U35-root-content-acceptance.json"
+      ],
       "quote_sha256": "252e2ca2c06b0bc17cfcfc4319d31bcbe302bfccb59a74c306b60bc9e45bc641",
       "timing": "CURRENT_EP66_WRITING",
       "need": "學習經營選擇→整體交付能力→生意影響的敘事；三個具體傳聞先找原文界定公司/工廠/系統範圍。",
-      "execution_status": "requirement_captured_not_implementation_proof"
+      "execution_status": "narrative_applied_manual_specific_quotes_unverified"
     },
     {
       "id": "U35",
@@ -458,11 +468,16 @@
         "C15"
       ],
       "status": "captured",
-      "proof": [],
+      "proof": [
+        "podcast/editorial-method.md",
+        "podcast/decisions/owner-rulings.jsonl",
+        "podcast/review/system-completion-2026-10-23/web/root-build-0.4.2.json",
+        "podcast/review/ep66-recording-2026-10-23/ep66-U35-root-content-acceptance.json"
+      ],
       "quote_sha256": "3e288b9d464dbb8e27355d119da85f67eb38935172c0e6ffe3a3e1b36175d74f",
       "timing": "CURRENT_SCRIPT_AND_FORMAL_EDITORIAL_STANDARD",
       "need": "同業及歷史比較；過去/現在瓶頸；技術如何解決與仍有的限制；產業/生活改變；事實/推論/前瞻分清。",
-      "execution_status": "requirement_captured_not_implementation_proof"
+      "execution_status": "manual_content_and_canonical_completed_skill_built_formal_pending"
     }
   ],
   "work_orders": [

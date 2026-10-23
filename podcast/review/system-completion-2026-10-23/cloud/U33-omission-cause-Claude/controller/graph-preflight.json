@@ -1,0 +1,410 @@
+{
+  "summary": {
+    "tier": "Scout pre-dispatch only; no causal/absence conclusion",
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "query": ".*(collectResearchNews|buildCoworkBrief|collectEditorialIntake|runPodcastAuthor).*",
+    "returned": 0,
+    "has_more": false,
+    "coverage_paths": [
+      "podcast/tools/collect-research-news.mjs",
+      "podcast/tools/lib/research-news-sources.mjs",
+      "podcast/tools/collect-research-news.test.mjs",
+      "podcast/tools/lib/research-news-sources.test.mjs",
+      "podcast/tools/collect-research-documents.mjs",
+      "podcast/tools/collect-research-documents.test.mjs",
+      "podcast/tools/collect-editorial-intake.mjs",
+      "podcast/tools/lib/editorial-intake.mjs",
+      "podcast/tools/collect-editorial-intake-prior-context.test.mjs",
+      "podcast/tools/build-cowork-brief.mjs",
+      "podcast/tools/build-cowork-brief.test.mjs",
+      "podcast/tools/check-industry-q4-due.mjs",
+      "podcast/tools/industry-q4-binding.test.mjs",
+      "podcast/tools/run-podcast-author-job.mjs",
+      "podcast/tools/run-podcast-author-job.test.mjs",
+      "podcast/tools/lib/cowork-editorial-review.mjs",
+      "podcast/tools/lib/cowork-review-contract.mjs",
+      "podcast/tools/lib/cowork-review-contract.test.mjs",
+      "podcast/tools/check-recording-ready.mjs",
+      "podcast/tools/lib/biaotai-public-issuance.mjs",
+      "podcast/tools/public-release-context.py",
+      "podcast/tools/check-script-repetition.mjs"
+    ],
+    "path_status": "22/22 excluded subtree podcast/tools; freshness not_tracked/missing; scope known_gaps; no additional page",
+    "fallback": "Controller read imports/exports from exact Git base for seed entrypoints; Claude must read actual functions/callers/tests and case artifacts at exact base, not rely on graph absence."
+  },
+  "actual_coverage_structuredContent": {
+    "project": "jcv-podcast-temp-review",
+    "signal": "best_effort",
+    "indexed_at": "2026-10-07T03:37:38Z",
+    "metadata": {
+      "generation": "2026-10-07T03:37:38Z",
+      "index_mode": "fast",
+      "recorded_at": "2026-10-07T03:38:29Z",
+      "recording_status": "complete",
+      "ignored_files_stored": 796,
+      "ignored_files_total": 796,
+      "hash_records_complete": true,
+      "coverage_version": 3,
+      "generation_matches": true
+    },
+    "paths": [
+      {
+        "requested_path": "podcast/tools/collect-research-news.mjs",
+        "path": "podcast/tools/collect-research-news.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/lib/research-news-sources.mjs",
+        "path": "podcast/tools/lib/research-news-sources.mjs",
+        "status": "excluded",
+        "freshness": "missing",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/collect-research-news.test.mjs",
+        "path": "podcast/tools/collect-research-news.test.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/lib/research-news-sources.test.mjs",
+        "path": "podcast/tools/lib/research-news-sources.test.mjs",
+        "status": "excluded",
+        "freshness": "missing",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/collect-research-documents.mjs",
+        "path": "podcast/tools/collect-research-documents.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/collect-research-documents.test.mjs",
+        "path": "podcast/tools/collect-research-documents.test.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/collect-editorial-intake.mjs",
+        "path": "podcast/tools/collect-editorial-intake.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/lib/editorial-intake.mjs",
+        "path": "podcast/tools/lib/editorial-intake.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/collect-editorial-intake-prior-context.test.mjs",
+        "path": "podcast/tools/collect-editorial-intake-prior-context.test.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/build-cowork-brief.mjs",
+        "path": "podcast/tools/build-cowork-brief.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/build-cowork-brief.test.mjs",
+        "path": "podcast/tools/build-cowork-brief.test.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/check-industry-q4-due.mjs",
+        "path": "podcast/tools/check-industry-q4-due.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/industry-q4-binding.test.mjs",
+        "path": "podcast/tools/industry-q4-binding.test.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/run-podcast-author-job.mjs",
+        "path": "podcast/tools/run-podcast-author-job.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/run-podcast-author-job.test.mjs",
+        "path": "podcast/tools/run-podcast-author-job.test.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/lib/cowork-editorial-review.mjs",
+        "path": "podcast/tools/lib/cowork-editorial-review.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/lib/cowork-review-contract.mjs",
+        "path": "podcast/tools/lib/cowork-review-contract.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/lib/cowork-review-contract.test.mjs",
+        "path": "podcast/tools/lib/cowork-review-contract.test.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/check-recording-ready.mjs",
+        "path": "podcast/tools/check-recording-ready.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/lib/biaotai-public-issuance.mjs",
+        "path": "podcast/tools/lib/biaotai-public-issuance.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/public-release-context.py",
+        "path": "podcast/tools/public-release-context.py",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/check-script-repetition.mjs",
+        "path": "podcast/tools/check-script-repetition.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      }
+    ],
+    "path_total": 22,
+    "path_returned": 22,
+    "path_has_more": false,
+    "scopes": [
+      {
+        "requested_scope": "podcast/tools",
+        "scope": "podcast/tools",
+        "total": 1,
+        "returned": 1,
+        "truncated": false,
+        "entries": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "detail": "excluded subtree"
+          }
+        ],
+        "status": "known_gaps"
+      }
+    ],
+    "scope_total": 1,
+    "scope_returned": 1,
+    "scope_truncated": false,
+    "has_more": false,
+    "caveat": "Best-effort signal only. No recorded issue does not prove graph or source completeness; read flagged source and qualify claims when metadata is changed or unavailable."
+  },
+  "nature": "Controller pre-dispatch metadata, not a source audit or completeness claim."
+}

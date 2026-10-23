@@ -1,0 +1,127 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"project\":\"jcv-podcast-temp-review\",\"signal\":\"best_effort\",\"indexed_at\":\"2026-10-07T03:37:38Z\",\"metadata\":{\"generation\":\"2026-10-07T03:37:38Z\",\"index_mode\":\"fast\",\"recorded_at\":\"2026-10-07T03:38:29Z\",\"recording_status\":\"complete\",\"ignored_files_stored\":796,\"ignored_files_total\":796,\"hash_records_complete\":true,\"coverage_version\":3,\"generation_matches\":true},\"paths\":[{\"requested_path\":\"podcast/tools/run-podcast-author-job.mjs\",\"path\":\"podcast/tools/run-podcast-author-job.mjs\",\"status\":\"excluded\",\"freshness\":\"not_tracked\",\"recommended_action\":\"read_source_and_reindex\",\"coverage\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"match\":\"ancestor\",\"detail\":\"excluded subtree\"}]},{\"requested_path\":\"podcast/tools/run-cowork-handoff.mjs\",\"path\":\"podcast/tools/run-cowork-handoff.mjs\",\"status\":\"excluded\",\"freshness\":\"not_tracked\",\"recommended_action\":\"read_source_and_reindex\",\"coverage\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"match\":\"ancestor\",\"detail\":\"excluded subtree\"}]},{\"requested_path\":\"podcast/tools/lib/research-news-sources.mjs\",\"path\":\"podcast/tools/lib/research-news-sources.mjs\",\"status\":\"excluded\",\"freshness\":\"missing\",\"recommended_action\":\"read_source_and_reindex\",\"coverage\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"match\":\"ancestor\",\"detail\":\"excluded subtree\"}]},{\"requested_path\":\"podcast/tools/public-release-context.py\",\"path\":\"podcast/tools/public-release-context.py\",\"status\":\"excluded\",\"freshness\":\"not_tracked\",\"recommended_action\":\"read_source_and_reindex\",\"coverage\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"match\":\"ancestor\",\"detail\":\"excluded subtree\"}]},{\"requested_path\":\"podcast/tools/check-recording-ready.mjs\",\"path\":\"podcast/tools/check-recording-ready.mjs\",\"status\":\"excluded\",\"freshness\":\"not_tracked\",\"recommended_action\":\"read_source_and_reindex\",\"coverage\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"match\":\"ancestor\",\"detail\":\"excluded subtree\"}]}],\"path_total\":5,\"path_returned\":5,\"path_has_more\":false,\"scopes\":[{\"requested_scope\":\"podcast/tools\",\"scope\":\"podcast/tools\",\"total\":1,\"returned\":1,\"truncated\":false,\"entries\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"detail\":\"excluded subtree\"}],\"status\":\"known_gaps\"}],\"scope_total\":1,\"scope_returned\":1,\"scope_truncated\":false,\"has_more\":false,\"caveat\":\"Best-effort signal only. No recorded issue does not prove graph or source completeness; read flagged source and qualify claims when metadata is changed or unavailable.\"}"
+    }
+  ],
+  "structuredContent": {
+    "project": "jcv-podcast-temp-review",
+    "signal": "best_effort",
+    "indexed_at": "2026-10-07T03:37:38Z",
+    "metadata": {
+      "generation": "2026-10-07T03:37:38Z",
+      "index_mode": "fast",
+      "recorded_at": "2026-10-07T03:38:29Z",
+      "recording_status": "complete",
+      "ignored_files_stored": 796,
+      "ignored_files_total": 796,
+      "hash_records_complete": true,
+      "coverage_version": 3,
+      "generation_matches": true
+    },
+    "paths": [
+      {
+        "requested_path": "podcast/tools/run-podcast-author-job.mjs",
+        "path": "podcast/tools/run-podcast-author-job.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/run-cowork-handoff.mjs",
+        "path": "podcast/tools/run-cowork-handoff.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/lib/research-news-sources.mjs",
+        "path": "podcast/tools/lib/research-news-sources.mjs",
+        "status": "excluded",
+        "freshness": "missing",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/public-release-context.py",
+        "path": "podcast/tools/public-release-context.py",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      },
+      {
+        "requested_path": "podcast/tools/check-recording-ready.mjs",
+        "path": "podcast/tools/check-recording-ready.mjs",
+        "status": "excluded",
+        "freshness": "not_tracked",
+        "recommended_action": "read_source_and_reindex",
+        "coverage": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "match": "ancestor",
+            "detail": "excluded subtree"
+          }
+        ]
+      }
+    ],
+    "path_total": 5,
+    "path_returned": 5,
+    "path_has_more": false,
+    "scopes": [
+      {
+        "requested_scope": "podcast/tools",
+        "scope": "podcast/tools",
+        "total": 1,
+        "returned": 1,
+        "truncated": false,
+        "entries": [
+          {
+            "path": "podcast/tools",
+            "kind": "not_indexed_dir",
+            "detail": "excluded subtree"
+          }
+        ],
+        "status": "known_gaps"
+      }
+    ],
+    "scope_total": 1,
+    "scope_returned": 1,
+    "scope_truncated": false,
+    "has_more": false,
+    "caveat": "Best-effort signal only. No recorded issue does not prove graph or source completeness; read flagged source and qualify claims when metadata is changed or unavailable."
+  },
+  "isError": false
+}

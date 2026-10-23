@@ -1,0 +1,10 @@
+{
+  "scope": "owned docs checked separately; exact native raw evidence retained byte-for-byte",
+  "full_cached_diff_check_exit": 2,
+  "exact_evidence_paths_with_whitespace": [
+    "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/native-full.diff"
+  ],
+  "owned_doc_diff_check_exit": 0,
+  "output_sha256": "a1dc936ba4d9b8d606e374d9fb0c2ecd8f7895a4901476c08161c148af877d9b",
+  "output_bytes": 3689
+}

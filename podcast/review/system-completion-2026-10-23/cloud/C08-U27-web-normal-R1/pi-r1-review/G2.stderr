@@ -1,0 +1,2 @@
+FAIL B1: self-claimed replacement binding must not reopen same subject r0
+FAIL B3: completed foreign content must not become valid by updating its receipt hash

@@ -1,0 +1,339 @@
+{
+  "schema": "p3-u33-claude-readonly-audit/v1",
+  "base": "6c350ddb185153c313fa5bfd311a895189ecdf83",
+  "source_branch": "p3/system-completion-20261023",
+  "native_write_root": "podcast/review/system-completion-2026-10-23/cloud/U33-omission-cause-Claude/native",
+  "native_max_bytes": 98304,
+  "whole_ticket_max_bytes": 524288,
+  "required_source_pins": [
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "bytes": 28537,
+      "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.mjs",
+      "bytes": 16361,
+      "sha256": "8a5ca116595054a8be3d76fc34dfdc3cef729b59fd4b8878e9768d11355a1d2d"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.test.mjs",
+      "bytes": 36851,
+      "sha256": "a489e7ee252261cac98784be9491280452192a1c85db7793d1c8077b755f4e09"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.test.mjs",
+      "bytes": 10544,
+      "sha256": "8442a690c12e9b9e016d85fba1055b7300b41009fcb96bd72f86337424b1faf5"
+    },
+    {
+      "path": "podcast/tools/collect-research-documents.mjs",
+      "bytes": 11367,
+      "sha256": "0d16060021f003b3925b4751ac745b0bd8eac8ca6b26461d850ad62a91d7485e"
+    },
+    {
+      "path": "podcast/tools/collect-research-documents.test.mjs",
+      "bytes": 12807,
+      "sha256": "5a4b69f1b73f960b8a5b2fe9384e8b21cc25c133b40778a143228da5fdf568b2"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "bytes": 28311,
+      "sha256": "a2fecad6d7b3a9decadc97de23f31e73c23fe428c8f440162dc92a7db3127044"
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake-prior-context.test.mjs",
+      "bytes": 2458,
+      "sha256": "e42b9f4860f6e5bcfb26b9a23e360adb9d4fb2e95f1be909c736f987842af39f"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 153540,
+      "sha256": "50f789595582ff244a1c66a94caa6c99dcbfb516e5b99f06c7f9df0513efe082"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 248365,
+      "sha256": "32cfb3d79fa9ca0c45a35ca55d4436b9c76c394f078b7657ea278e073be7e2ba"
+    },
+    {
+      "path": "podcast/tools/check-industry-q4-due.mjs",
+      "bytes": 3527,
+      "sha256": "9d897baf0540cb231f6dbc9e2c0290bdd3b9e6e7a498d4717fd52e99cca2c39c"
+    },
+    {
+      "path": "podcast/tools/industry-q4-binding.test.mjs",
+      "bytes": 15450,
+      "sha256": "99fa441806aeec76846f7bba2e46c0ffb3b902d7cfedf13925845c222ae7e92d"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 87705,
+      "sha256": "fba570ac03668ac4be7d42513790a909110981869893bb40108f95edb0ab697c"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 141517,
+      "sha256": "fd9573b525962a8dfcb268997bc946e97c08c9e6b3cefb83d51285f840ea195b"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-editorial-review.mjs",
+      "bytes": 6870,
+      "sha256": "6aef1564df45952156e2544abdd28ff3628af6cf19911fcb18d362b4d87bff0e"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-review-contract.mjs",
+      "bytes": 12620,
+      "sha256": "77594643aa6de1bcf7880abfaa7154562f1f19a66ac2acb7b8ff218fcb8e7885"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-review-contract.test.mjs",
+      "bytes": 18513,
+      "sha256": "0ce488deb39fc1623d0ef77aa1607914c386ff6c36c9a87a9ace3af6a94c9ebe"
+    },
+    {
+      "path": "podcast/tools/check-recording-ready.mjs",
+      "bytes": 12838,
+      "sha256": "56049d2521312ec0b82ae5327897d959c283e1af6a60eb78b70b12b964b588fc"
+    },
+    {
+      "path": "podcast/tools/lib/biaotai-public-issuance.mjs",
+      "bytes": 27104,
+      "sha256": "ea0707126f44ae5f7226c40d1f12fc59f8a7c9f77a99f4a54d8585142f16c710"
+    },
+    {
+      "path": "podcast/tools/public-release-context.py",
+      "bytes": 19815,
+      "sha256": "8fdf31cb76d3a9c21b05eb6240be2ef91be3f3d82e2e3610584e1229bd05f611"
+    },
+    {
+      "path": "podcast/tools/check-script-repetition.mjs",
+      "bytes": 1066,
+      "sha256": "632b0b4808dbc46969cd269865ff325169f3e66cd0bfca257c326b202663e66d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/requirements.json",
+      "bytes": 46737,
+      "sha256": "764bb8e5cf3b309b4e3d89908439836340f43d1791ef338fd0469b754e101404"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md",
+      "bytes": 26578,
+      "sha256": "30a8a05eefc230582a7258b34bbf22de0df81175173caa6f65bc6502fce9afb7"
+    },
+    {
+      "path": "podcast/cowork-workflow.md",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04"
+    },
+    {
+      "path": "podcast/editorial-method.md",
+      "bytes": 37646,
+      "sha256": "0e90bf26251e06ddf20cba61a37a1d21e926a187c320268c54f45f26004c60ea"
+    },
+    {
+      "path": "podcast/EPISODE-PLAYBOOK.md",
+      "bytes": 77768,
+      "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5"
+    },
+    {
+      "path": "podcast/voice-profile-奎叔.md",
+      "bytes": 31332,
+      "sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232"
+    },
+    {
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "bytes": 61494,
+      "sha256": "bbadf484f40dabdc69b6fe33944c6daa0ed10ec9f89f18ec0909a94007ab14c1"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/source-manifest.json",
+      "bytes": 50073,
+      "sha256": "56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/research-codex.md",
+      "bytes": 10537,
+      "sha256": "b8a7090606ae594aab62b817b1dac9122236898b29579ad55dcd16247dfaae2a"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/research-claude.md",
+      "bytes": 7234,
+      "sha256": "ae05858920efad0989882c1a218ed0f6b54c70664c955677cac5dbe6630e8733"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/editorial-direction.md",
+      "bytes": 3232,
+      "sha256": "6fa700eb1e154cab00427dc117c4183ca0241859423a98a31b9972f9ae45da7e"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/prior-debt.md",
+      "bytes": 5359,
+      "sha256": "ad45ab3477b5edae92cb2941f53f36b5366a2359dff10450d536096f55c462dd"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "bytes": 13775,
+      "sha256": "d3ab6503929234193c50a59be87dedbb021ad4164adf5bd9131267045fe98387"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 13302,
+      "sha256": "f6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md",
+      "bytes": 56084,
+      "sha256": "38d259e364995eca49de3fafb2e0d5d19ef46d92b5779998688ade0ead4e9b61"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/sources.json",
+      "bytes": 24428,
+      "sha256": "e11db2bf41dd9bc95108c301704aeb20a660c30e6bdaf8148cd1bbd528f98d6c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-author-work-order.md",
+      "bytes": 4009,
+      "sha256": "25972cde77f08a00bad44f0f850af2ebc16d87faf3dc7662f3eee1d446bbfb50"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-author-R1-work-order.md",
+      "bytes": 6861,
+      "sha256": "c7f6e22c847aa44e67b4c1fcf4415e0ca87d8044467a2a3fb340d9db0aa9acad"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-integration-I2-work-order.md",
+      "bytes": 4194,
+      "sha256": "7f65272659c37de871bb983d4a7087ae521f403f3f77d6ffdfa6533fa7ad84a9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-U29-style-work-order.md",
+      "bytes": 6121,
+      "sha256": "f129c77e750b260dffafc09bb17b4846627e4d0b4eb88c8f045c8baebf4f2450"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-work-order.md",
+      "bytes": 18669,
+      "sha256": "3782c1272806b8ab1ccc88003f0eba162554a63cdda065f535eba30bbf9d58f7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/result.md",
+      "bytes": 3787,
+      "sha256": "3b6b0e90383810bce0c1e4bc03abf505b1642af00184ebace5e1649742fd3fff"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/result.md",
+      "bytes": 1952,
+      "sha256": "456a23150bdf57e0ff9aa10412d385ade4ce2ccfaf1a0c84a56f4bee5a493e26"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-prior-call-audit/audit.md",
+      "bytes": 4810,
+      "sha256": "4559205b3bb79b16f828ee013fcf51dfbabd6a8ac193acbd7b0bf33c8f601983"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-prior-call-audit/audit.json",
+      "bytes": 34195,
+      "sha256": "41126dca06bfe38d438aa9d7f5670cd5b05d97ed77112405887764e858b89d35"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-public-readback/program-lookup/lookup-receipt.json",
+      "bytes": 2800,
+      "sha256": "6ace370b9f17c383c39d4dae17c25aa08d511af2f1627177b2f1abb4a987939b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/result.md",
+      "bytes": 3230,
+      "sha256": "544ad0f84e26ffecace707a94961c95d4d591c45cc75810edbf00250722b21d1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U34-Wistron-primary-check/provenance.json",
+      "bytes": 12459,
+      "sha256": "ac57725f8cc4e0d3584db4f44912362b1bef59b3576d6155ab2fd547f20bdba6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-R1-root-source-acceptance.json",
+      "bytes": 1326,
+      "sha256": "a0214a1f818407559afa0a006773b9c17a3cae6571d6e8e4b26138c84f4da674"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-R1-recovery.json",
+      "bytes": 2203,
+      "sha256": "6fd9ad4a190f699049dd4ca0d4822a99a8f0b587d2d579059c8e6d9417d61fcf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1-root-recovery.json",
+      "bytes": 1792,
+      "sha256": "ec56dba5f34e64b2254ff245718497536d1de8e8a6805542711952509afd69f9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/C05-C06-current-consumer-audit.md",
+      "bytes": 12915,
+      "sha256": "e529927b020283758e9e4db0990212c30a16fde1eb394c47ef67aa1a9e5f3c88"
+    }
+  ],
+  "historical_script_git_pins": [
+    {
+      "commit": "92401742b1d5d83d8e74c8238ddb2988935ffa56",
+      "committed_at": "2026-10-23T16:20:44+08:00",
+      "title": "refine(ep66): replace translated finance copy with natural Taiwan wording [skip ci]",
+      "files": [
+        {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+          "bytes": 11081,
+          "sha256": "46a5eef915d8669195808f20f930e8202029248970259f666d706967dfa2a540"
+        },
+        {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 10608,
+          "sha256": "c094f27be3dd4d8db6bef2abdd312db28bf2bde3179fc2f4aadfcca789da7202"
+        }
+      ]
+    },
+    {
+      "commit": "935ca7fdd6519c7078eec7e8de5385e585119613",
+      "committed_at": "2026-10-23T09:39:19+00:00",
+      "title": "EP66 U35 copy R1: soften delivery-target and after-sales responsibility sentences [skip ci]",
+      "files": [
+        {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+          "bytes": 13775,
+          "sha256": "d3ab6503929234193c50a59be87dedbb021ad4164adf5bd9131267045fe98387"
+        },
+        {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 13302,
+          "sha256": "f6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67"
+        }
+      ]
+    }
+  ],
+  "max_material_causes": 5,
+  "max_offline_probes": 2,
+  "source_changes_authorized": false,
+  "new_model_delegations_authorized": false,
+  "product_acceptance": false,
+  "formal": false,
+  "status": "READY_NOT_DISPATCHED",
+  "at_utc": "2026-10-23T09:55:49.713937+00:00",
+  "owner_words_source": "requirements.json at exactbase; no inference from another conversation",
+  "work_order": {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/U33-omission-cause-Claude/work-order.md",
+    "bytes": 9713,
+    "sha256": "00ba9c2a80250c90caf26aa056b458f541eb9c254ce5aec7bc3ca8805010db10"
+  },
+  "prompt": {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/U33-omission-cause-Claude/prompt.txt",
+    "bytes": 22458,
+    "sha256": "89811e21c0572c5177421a6b927536122a06d9831437f8ba70d6c7f43b5d28e7"
+  },
+  "preflight_sources": "All pins from git show6c350, not potentially dirty local WIP",
+  "known_optional_not_at_base": [
+    "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-R1-work-order.md (use committed R1/native result and candidate-review13 instead; do not fabricate)"
+  ]
+}

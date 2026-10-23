@@ -1,0 +1,41 @@
+{
+  "schema": "p3-c08-r1-root-application/v1",
+  "at": "2026-10-23T09:42:45.747014+00:00",
+  "status": "APPLIED_NOT_ACCEPTED",
+  "head": "3805dfd0747b9d338b0610b5171316f52e3e83a6",
+  "native_head": "d91390529862a7a1cafe893c1c977aa6738c46d0",
+  "native_base": "103bfee968ce398723728c4409a04098a7793ca2",
+  "session": "session_019xrzBJsXMKvpCTnrJLQquo",
+  "owned_before": {
+    "podcast/tools/lib/podcast-web-session.mjs": "af43a5779c3f143f27c6309912c39478245a32402baff40528fe5f43dd7d54f8",
+    "podcast/tools/lib/podcast-web-session.test.mjs": "cb8a83414661119b3bbab98939fec12e6ada67675304ba6b3b72adaa29c1fadc"
+  },
+  "owned_after": {
+    "podcast/tools/lib/podcast-web-session.mjs": "19491a6d1bd49cdb3af396eca8745d7199818194678aef426f81b3619aabd034",
+    "podcast/tools/lib/podcast-web-session.test.mjs": "ab554d17c7e6dee0a15ec12008e86abfa5c05f16bf38e2af55d2c51df5ac7172"
+  },
+  "four_readonly_exact": {
+    "podcast/tools/lib/podcast-source-freeze.mjs": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+    "podcast/tools/lib/podcast-source-freeze.test.mjs": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4",
+    "podcast/tools/run-podcast-author-job.mjs": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+    "podcast/tools/run-podcast-author-job.test.mjs": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f"
+  },
+  "preflight": {
+    "argv": [
+      "git",
+      "apply",
+      "--check",
+      "--include=podcast/tools/lib/podcast-web-session.mjs",
+      "--include=podcast/tools/lib/podcast-web-session.test.mjs",
+      "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/native-full.diff"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "apply_exit": 0,
+  "main_source_applied": false,
+  "staged": false,
+  "Pi_accepted": false,
+  "formal": false
+}

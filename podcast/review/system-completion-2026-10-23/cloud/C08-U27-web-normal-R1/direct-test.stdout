@@ -1,0 +1,151 @@
+TAP version 13
+# C08_WED_GENUINE_PASS {"packet_id":"1d47f3865285b0c8b8fe36ac595bfbb2b655f6d26540c102b13bc8c11983badd","files":70,"r0":"855335be6de3ef8711c45353d422b65ba74fa16da8caa172a0261d8666ee994f","r1":"edc35042538e059d64b50168bbfaa87c7c0499c8e1d2fe21673ed833ed98774d","subject":"e05f926b93d4671f1321b889cc7394da143f35e53250d1c78b5c000348110677"}
+# Subtest: 預設關閉：未明示 enabled 不寫任何檔；tick／inbox／author 不 import 本 helper
+ok 1 - 預設關閉：未明示 enabled 不寫任何檔；tick／inbox／author 不 import 本 helper
+  ---
+  duration_ms: 5.490122
+  type: 'test'
+  ...
+# Subtest: 週三 EP58 真 producer→freeze→checker：packet 原件 SHA／bytes readback，r0 候選、同意圖 NOOP、exact-parent r1、r2 拒絕
+ok 2 - 週三 EP58 真 producer→freeze→checker：packet 原件 SHA／bytes readback，r0 候選、同意圖 NOOP、exact-parent r1、r2 拒絕
+  ---
+  duration_ms: 976.67478
+  type: 'test'
+  ...
+# Subtest: 週五 stub fixture 不是正例：stubVerifier 報告與無效兩事件只得 WAITING／GAP，注入 checker 被拒，零寫入
+ok 3 - 週五 stub fixture 不是正例：stubVerifier 報告與無效兩事件只得 WAITING／GAP，注入 checker 被拒，零寫入
+  ---
+  duration_ms: 107.457157
+  type: 'test'
+  ...
+# Subtest: 研究／凍結未齊即具名 WAITING：不先凍結 active 原料，寫稿三原件不能代替研究
+ok 4 - 研究／凍結未齊即具名 WAITING：不先凍結 active 原料，寫稿三原件不能代替研究
+  ---
+  duration_ms: 678.01894
+  type: 'test'
+  ...
+# Subtest: 來源 fail closed：method snapshot／brief／required input 竄改、packet 副本竄改、舊 packet 均不消耗額度
+ok 5 - 來源 fail closed：method snapshot／brief／required input 竄改、packet 副本竄改、舊 packet 均不消耗額度
+  ---
+  duration_ms: 481.774567
+  type: 'test'
+  ...
+# Subtest: raw3／自審 fail closed：缺件、BOM、fence 非唯一、缺主筆欄、SHA 不符、anchor 編造、blocking finding、未來時間、缺散文
+ok 6 - raw3／自審 fail closed：缺件、BOM、fence 非唯一、缺主筆欄、SHA 不符、anchor 編造、blocking finding、未來時間、缺散文
+  ---
+  duration_ms: 885.420157
+  type: 'test'
+  ...
+# Subtest: output root 隔離：相對、不存在、symlink、alias、與 podcast root／repo 重疊都拒絕
+ok 7 - output root 隔離：相對、不存在、symlink、alias、與 podcast root／repo 重疊都拒絕
+  ---
+  duration_ms: 85.510258
+  type: 'test'
+  ...
+# Subtest: crash 注入：reservation／raw3／derived／receipt 邊界中斷後以同一原件精確續接，不重買額度；換內容與外來改動 fail closed
+ok 8 - crash 注入：reservation／raw3／derived／receipt 邊界中斷後以同一原件精確續接，不重買額度；換內容與外來改動 fail closed
+  ---
+  duration_ms: 2528.273001
+  type: 'test'
+  ...
+# C08_RACE_PASS ["CANDIDATE_STAGED_FOR_REVIEW","RACE_LOST_PRESERVED"]
+# C08_R1_B1_PASS {"authority":"/tmp/c08-authority-0vK1sq","attempts":["REJECTED_REVISION_CAP","REJECTED_REVISION_CAP","REJECTED_REVISION_CAP"],"reservations":["r0.json","r1.json"]}
+# Subtest: 競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）
+ok 9 - 競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）
+  ---
+  duration_ms: 934.42551
+  type: 'test'
+  ...
+# Subtest: 既有保護不因 staging 繞過：錄完（無音檔）、錄音綁定、inbox／author 交易（含 dangling）、guard BUSY、跨日
+ok 10 - 既有保護不因 staging 繞過：錄完（無音檔）、錄音綁定、inbox／author 交易（含 dangling）、guard BUSY、跨日
+  ---
+  duration_ms: 379.902278
+  type: 'test'
+  ...
+# Subtest: 身分與分流：actor／replay 拒收，非 EP65 comparison 回 GAP，EP65 不由 staging 初始化或採用
+ok 11 - 身分與分流：actor／replay 拒收，非 EP65 comparison 回 GAP，EP65 不由 staging 初始化或採用
+  ---
+  duration_ms: 358.496441
+  type: 'test'
+  ...
+# Subtest: 切換規劃：固定 authority 共同 0→1 上限、缺 binding 具名 WAITING；漏列 root 不隱藏、舊式 per-root counter 即拒絕
+ok 12 - 切換規劃：固定 authority 共同 0→1 上限、缺 binding 具名 WAITING；漏列 root 不隱藏、舊式 per-root counter 即拒絕
+  ---
+  duration_ms: 555.075024
+  type: 'test'
+  ...
+# Subtest: subject 只由 episode＋date＋slot 決定（跨 slot packet 互用見 genuineFridayCli 正例）
+ok 13 - subject 只由 episode＋date＋slot 決定（跨 slot packet 互用見 genuineFridayCli 正例）
+  ---
+  duration_ms: 0.260601
+  type: 'test'
+  ...
+# Subtest: D1–D3 native 依賴只回 WAITING：Artifact、GitHub sync、CLI fixture、actor code、replay 都不升格
+ok 14 - D1–D3 native 依賴只回 WAITING：Artifact、GitHub sync、CLI fixture、actor code、replay 都不升格
+  ---
+  duration_ms: 0.308706
+  type: 'test'
+  ...
+# Subtest: R1-B1 無固定 binding：export／stage 在任何寫入前 WAITING；caller 另指 authority、不符 binding、overlap 全拒且零寫入
+ok 15 - R1-B1 無固定 binding：export／stage 在任何寫入前 WAITING；caller 另指 authority、不符 binding、overlap 全拒且零寫入
+  ---
+  duration_ms: 769.508732
+  type: 'test'
+  ...
+# Subtest: R1-B1 有效 binding：A root 用完 r0＋r1 後，B root／新 ID／新 session／新 packet 版本／新內容都不能新 r0；plan 漏列 root 仍見同一 cap
+ok 16 - R1-B1 有效 binding：A root 用完 r0＋r1 後，B root／新 ID／新 session／新 packet 版本／新內容都不能新 r0；plan 漏列 root 仍見同一 cap
+  ---
+  duration_ms: 758.743817
+  type: 'test'
+  ...
+# C08_R1_CROSS_ROOT_RACE_PASS {"results":[{"code":0,"signal":null,"stdout":"{\\"status\\":\\"RACE_LOST_PRESERVED\\",\\"revision\\":null}","stderr":""},{"code":0,"signal":null,"stdout":"{\\"status\\":\\"CANDIDATE_STAGED_FOR_REVIEW\\",\\"revision\\":0}","stderr":""}],"reservations":["r0.json"]}
+# C08_R1_B2_PASS {"wrong":["REJECTED_WRONG_PARENT","REJECTED_STALE_PARENT","REJECTED_STALE_PARENT"]}
+# C08_R1_B3_PASS [{"name":"pi-envelope-script","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"pi-receipt-reservation-sha","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"pi-subject-cap","retry":"LINEAGE_SUBJECT_INVALID_PRESERVED","r1":"LINEAGE_SUBJECT_INVALID_PRESERVED","readback":"LINEAGE_SUBJECT_INVALID_PRESERVED","plan":"LINEAGE_SUBJECT_INVALID_PRESERVED"},{"name":"missing-derived","retry":"LINEAGE_COMPLETED_MISSING_PRESERVED","r1":"LINEAGE_COMPLETED_MISSING_PRESERVED","readback":"LINEAGE_COMPLETED_MISSING_PRESERVED","plan":"LINEAGE_COMPLETED_MISSING_PRESERVED"},{"name":"merged-drift","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-parent","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-packet","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-subject","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-cap","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"missing-receipt-after-complete","retry":"LINEAGE_COMPLETED_MISSING_PRESERVED","r1":"LINEAGE_COMPLETED_MISSING_PRESERVED","readback":"LINEAGE_COMPLETED_MISSING_PRESERVED","plan":"LINEAGE_COMPLETED_MISSING_PRESERVED"},{"name":"receipt-rehashed-envelope","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"}]
+# C08_R1_KILL_PASS {"status":null,"signal":"SIGKILL","stdout":"","stderr":"","resumed":"CANDIDATE_STAGED_FOR_REVIEW"}
+# C08_R1_B4_FRI_GENUINE_PASS {"packet_id":"7e372b88bcc70a18190270f605d48f4bec291478aca463582d96cffe9a99b5b3","files":101,"r0":"5f17360cd63bc15d251ef84cd6cde84ffd36f3e2487dc84c395f35ebe94e1730","selection_cli":{"argv":["/opt/node22/bin/node","/home/user/jcv-podcast/podcast/tools/selection-validation.mjs","--episode","ep58","--write","--podcast-dir","/tmp/cowork-brief-fri-Qkbd7K/docs/self-media/podcast"],"status":0,"stdout":"SELECTION_VALIDATION_PASS ep58 DO_NOT_PROMOTE\\n","stderr":""},"writing_prepare_cli":{"argv":["/opt/node22/bin/node","/home/user/jcv-podcast/podcast/tools/run-cowork-handoff.mjs","--episode","ep58","--phase","writing","--mode","prepare","--podcast-dir","/tmp/cowork-brief-fri-Qkbd7K/docs/self-media/podcast"],"status":0,"stdout":"COWORK_STAGED_PASS ep58 phase=research path=ep58/cowork/staged/research-pack.md\\nCOWORK_TRANSCRIPT_REVIEW_GAP ep58 exit=1 summary_target=ep58/cowork/review.md\\nFRIDAY_EVENTS_PROMOTE_PASS ep58 state=promoted files=ep58/event-review-verdicts.json,ep58/event-forward-register.json\\nCOWORK_BRIEF_WRITTEN ep58 phase=writing inputs=80 path=ep58/cowork/brief.writing.json\\nCOWORK_HANDOFF_PREPARE_PASS ep58 phase=writing steps=4\\nCOWORK_HANDOFF_RECONCILE_SKIPPED ep58 trigger=writing-prepare post-close cowork 交接收據不存在，reconcile 不代 producer 生收據：/tmp/cowork-brief-fri-Qkbd7K/docs/self-media/podcast/.tmp/post-close/cowork-handoff-latest.json\\n","stderr":"缺件：EP58 之前找不到「稿與逐字稿都有」的集數，無法比對。\\n缺件只記進本集 review，不阻擋寫稿。\\n已檢查（/tmp/cowork-brief-fri-Qkbd7K/docs/self-media/podcast）：\\n  ep56: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep56/ep56-逐字稿.md）\\n  ep54: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep54/ep54-逐字稿.md）\\n  ep52: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep52/ep52-逐字稿.md）\\n  ep51: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep51/ep51-逐字稿.md）\\n  ep50: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep50/ep50-逐字稿.md）\\n  ep48: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep48/ep48-逐字稿.md）\\n  ep46: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep46/ep46-逐字稿.md）\\n  ep44: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep44/ep44-逐字稿.md）\\n  ep42: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep42/ep42-逐字稿.md）\\n  ep40: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep40/ep40-逐字稿.md）\\n"}}
+# C08_R1_B4_NEGATIVES [{"name":"no-writing-prepare","export":"WAITING_WRITING_PREPARE","submit":"WAITING_WRITING_PREPARE","errors":[]},{"name":"missing-staged-event-review-verdicts.json","export":"WAITING_RESEARCH","submit":"WAITING_RESEARCH","errors":["研究階段原件 event-review-verdicts.json：ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-CXcejT/docs/self-media/podcast/ep58/cowork/staged/event-review-verdicts.json'"]},{"name":"missing-staged-event-forward-register.json","export":"WAITING_RESEARCH","submit":"WAITING_RESEARCH","errors":["研究階段原件 event-forward-register.json：ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-8Hwaoe/docs/self-media/podcast/ep58/cowork/staged/event-forward-register.json'"]},{"name":"staged-differs-event-review-verdicts.json","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 與 staged 內容不同（event-review-verdicts.json），不覆寫既有 canonical；要改事件裁決請先移除 canonical 再重跑，或以 canonical 為準修 staged"]},{"name":"staged-differs-event-forward-register.json","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 與 staged 內容不同（event-forward-register.json），不覆寫既有 canonical；要改事件裁決請先移除 canonical 再重跑，或以 canonical 為準修 staged"]},{"name":"direct-brief-invalid-schema(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- event-review-verdicts.json.schema_version 必須是 friday-event-review/v3"]},{"name":"direct-brief-invalid-date(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- event-forward-register.json.air_date 必須是 2026-09-04"]},{"name":"direct-brief-invalid-roster(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- prior event roster 不相等：expected=next-week-test-event actual=not-in-prior-register\\n- review.events[0].event_id 必須沿用 source_event_id，不得另取 slug\\n- review.events[0] source event 必須是 object"]},{"name":"direct-brief-invalid-source_register(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- source_register.sha256 drift：actual=8c489ee54384c0fdafb3dd9fd63f5a52b8f7cba4db9c653aaee4da02743f3c01"]},{"name":"canonical-rebound-without-prepare","export":"WAITING_WRITING_PREPARE","submit":"WAITING_WRITING_PREPARE","errors":["SHA 漂移 role=event_review_verdicts expected=8c731aea9744faec9312baf7d5e4b7e4024249224f41b891abde0a1a7cfba5f6 actual=9ac5bb572d153515685188a4a9e0fc0893f937309a51abb381090a1f9be46f57"]}]
+# Subtest: R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation
+ok 17 - R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation
+  ---
+  duration_ms: 779.557089
+  type: 'test'
+  ...
+# Subtest: R1-B2 同 bytes 重送仍核 exact parent：r0/null、r1/exact-parent 換 ID 才 NOOP；錯／null／舊 parent 拒絕且不改原件；r2 拒絕
+ok 18 - R1-B2 同 bytes 重送仍核 exact parent：r0/null、r1/exact-parent 換 ID 才 NOOP；錯／null／舊 parent 拒絕且不改原件；r2 拒絕
+  ---
+  duration_ms: 810.465478
+  type: 'test'
+  ...
+# Subtest: R1-B3 完成後 subject／reservation／raw／derived／receipt 任一漂移：retry、r1 前置、readback、plan 全 fail closed 且保全原 bytes；未改版仍 NOOP
+ok 19 - R1-B3 完成後 subject／reservation／raw／derived／receipt 任一漂移：retry、r1 前置、readback、plan 全 fail closed 且保全原 bytes；未改版仍 NOOP
+  ---
+  duration_ms: 3598.219852
+  type: 'test'
+  ...
+# Subtest: R1-B3 合法 partial（真 child SIGKILL 於 reservation 後）與完成後 foreign mutation 分開：精確續接一次、截斷 reservation 保全並阻擋
+ok 20 - R1-B3 合法 partial（真 child SIGKILL 於 reservation 後）與完成後 foreign mutation 分開：精確續接一次、截斷 reservation 保全並阻擋
+  ---
+  duration_ms: 702.648092
+  type: 'test'
+  ...
+# Subtest: R1-B4 真週五正例：selection producer→writing prepare CLI（promote）→真 checker 後才有 packet／r0；週三一件路徑不回歸、跨 slot packet 不互用
+ok 21 - R1-B4 真週五正例：selection producer→writing prepare CLI（promote）→真 checker 後才有 packet／r0；週三一件路徑不回歸、跨 slot packet 不互用
+  ---
+  duration_ms: 1294.681567
+  type: 'test'
+  ...
+# Subtest: R1-B4 週五負例在 packet／reservation 前拒絕：缺件、staged≠canonical、直接 build brief 綁無效 pair（schema／date／roster／source_register）、canonical 換版未重跑 prepare、未跑 prepare
+ok 22 - R1-B4 週五負例在 packet／reservation 前拒絕：缺件、staged≠canonical、直接 build brief 綁無效 pair（schema／date／roster／source_register）、canonical 換版未重跑 prepare、未跑 prepare
+  ---
+  duration_ms: 8260.704755
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25090.041152

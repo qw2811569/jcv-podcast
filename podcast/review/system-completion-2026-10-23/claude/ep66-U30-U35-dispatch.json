@@ -1,12 +1,12 @@
 {
   "schema": "native-claude-cloud-dispatch/v1",
   "ticket": "EP66-U30-U35",
-  "status": "DISPATCHED_NOT_RECOVERED",
+  "status": "RECOVERED_V1_SUPERSEDED_BY_R1_NOT_APPLIED",
   "exact_base": "2bced0aaf63d1878036e3b07c71ec8411b79af16",
   "session": "session_018DWUkgNAd1d3y1xiuL16c1",
   "url": "https://claude.ai/code/session_018DWUkgNAd1d3y1xiuL16c1",
-  "native_branch": null,
-  "native_commit": null,
+  "native_branch": "claude/ep66-chapter-two-revision-bjrbl7",
+  "native_commit": "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0",
   "cli_invoked": true,
   "dispatches": 1,
   "tty_required": true,
@@ -58,5 +58,22 @@
       "output": "\u001b7\u001b[r\u001b8\u001b[?25h\u001b[?25l\u001b[?2004h\u001b[?2031h\u001b[?1004h\u001b[>0q\u001b[?u\u001b]7501;?\u0007\u001b[c\u001b[>4m\u001b[<u\u001b[?1004l\u001b[?2031l\u001b[?2004lCreated cloud session: EP66 第二章補稿\r\nView: https://claude.ai/code/session_018DWUkgNAd1d3y1xiuL16c1?from=cli&m=0\r\nResume with: claude --teleport session_018DWUkgNAd1d3y1xiuL16c1\r\n\u001b[?1006l\u001b[?1003l\u001b[?1002l\u001b[?1000l\u001b(B\u000f\u001b[?1016l\u001b[?1006l\u001b[?1003l\u001b[?1002l\u001b[?1000l\u001b[>4m\u001b[?1004l\u001b[?2031l\u001b[?2004l\u001b[<u\u001b[?25h\u001b7\u001b[r\u001b8\u001b]0;\u0007"
     },
     "streams": "Native PTY output preserved exactly as returned by tools; stdout and stderr are combined by PTY, not falsely represented as separately captured."
+  },
+  "source_candidates_applied": false,
+  "native_recovery_receipt": {
+    "path": "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/controller/native-recovery.json",
+    "bytes": 30208,
+    "sha256": "59e0b379b9fbcfbb828d2ad82a9817d9a79bbc3ba9b266918bc60df08f43dd91"
+  },
+  "root_review_required_fix": [
+    "A target vs absence of production",
+    "B conditional risks and contractual responsibilities"
+  ],
+  "unique_content_R1_prepared": true,
+  "superseded_by_unique_R1": {
+    "session": "session_01YD6C6rAM2uQTRyRjxhzcD3",
+    "native_commit": "935ca7fdd6519c7078eec7e8de5385e585119613",
+    "native_branch": "claude/ep66-broadcast-script-fidelity-4abl02",
+    "dispatch_receipt": "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-R1-dispatch.json"
   }
 }

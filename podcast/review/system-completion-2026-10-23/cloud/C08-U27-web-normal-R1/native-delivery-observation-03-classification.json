@@ -1,0 +1,57 @@
+{
+  "schema": "p3-c08-r1-native-ref-classification/v1",
+  "at": "2026-10-23T09:35:30.865584+00:00",
+  "observation": "native-delivery-observation-03.json",
+  "changed_actual_refs": [
+    {
+      "ref": "refs/heads/claude/ep66-chapter-two-revision-bjrbl7",
+      "before": null,
+      "after": "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "cat-file",
+        "-p",
+        "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0"
+      ],
+      "exit_code": 0,
+      "stdout": "tree e56ace4cd1c1ffce03624f4073b74f89e3a2595e\nparent 2bced0aaf63d1878036e3b07c71ec8411b79af16\nauthor Claude <noreply@anthropic.com> 1792747788 +0000\ncommitter Claude <noreply@anthropic.com> 1792747788 +0000\ngpgsig -----BEGIN SSH SIGNATURE-----\n U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\n amu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQOy6fW43\n HSoBghPl7t1fJCK7l5k9/RMa6Pp/kXJXYRU4jyEpnyD+XXuCkJW2AxLqgJObR/tcTZX3ugLxFUUQ\n MAQ=\n -----END SSH SIGNATURE-----\n\nEP66 U30-U35: rewrite chapter-two power block with Berlin DSX POD facts\n\nChapter two now answers why the power topic matters this week with the\n2026-10-21 GTC Berlin DSX POD release: factory pre-integration, the\nprepared-site 6-month to 14-day limit, the early-2027 delivery target,\nand the 800VDC container input interface (not a supplier/BOM claim).\nAdds peer comparison by evidence stage, old/new/remaining bottlenecks,\nand conditional business and customer effects; keeps chapter one,\nchapter three, ranking, reversal conditions and fixed lines byte-identical.\n\nTXT regenerated with the existing formatter. Candidate review appends\nsection 12 with current four-question self-review and the three named\nU30 gaps; U30 five-call review stays in an internal-only draft.\nManual candidate only: not adopted, recorded, published or formal.\n\nCo-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018DWUkgNAd1d3y1xiuL16c1\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "103bfee968ce398723728c4409a04098a7793ca2",
+        "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff-tree",
+        "--no-commit-id",
+        "--name-only",
+        "-r",
+        "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0"
+      ],
+      "exit_code": 0,
+      "stdout": "\"podcast/review/ep66-recording-2026-10-23/ep66/EP66-\\345\\217\\243\\346\\222\\255\\347\\250\\277.txt\"\npodcast/review/ep66-recording-2026-10-23/ep66/U30-prior-calls-internal-draft.md\npodcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md\npodcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md\npodcast/review/ep66-recording-2026-10-23/ep66/recording-guide.md\npodcast/review/ep66-recording-2026-10-23/ep66/sources.json\npodcast/review/ep66-recording-2026-10-23/ep66/title-and-description.md\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/before-pin-check.txt\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/base-title/cowork-style.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/base-title/cowork-style.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/base-title/cowork-style.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/base-title/cowork-style.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/base-title/humanizer.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/base-title/humanizer.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/base-title/humanizer.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/base-title/humanizer.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/base-title/lint.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/base-title/lint.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/base-title/lint.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/base-title/lint.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/cowork-style-title.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/cowork-style-title.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/cowork-style-title.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/cowork-style-title.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/cowork-style.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/cowork-style.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/cowork-style.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/cowork-style.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/humanizer-title.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/humanizer-title.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/humanizer-title.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/humanizer-title.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/humanizer.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/humanizer.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/humanizer.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/humanizer.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/lint-md.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/lint-md.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/lint-md.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/lint-md.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/lint-title.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/lint-title.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/lint-title.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/lint-title.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/lint-txt.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/lint-txt.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/lint-txt.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/lint-txt.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/repetition.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/repetition.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/repetition.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/final/repetition.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter1/lint-md.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter1/lint-md.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter1/lint-md.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter1/lint-txt.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter1/lint-txt.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter1/lint-txt.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter2-title/cowork-style-title.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter2-title/cowork-style-title.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter2-title/cowork-style-title.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter2-title/cowork-style-title.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter2-title/humanizer-title.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter2-title/humanizer-title.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter2-title/humanizer-title.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter2-title/humanizer-title.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter2-title/lint-title.argv\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter2-title/lint-title.exit\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter2-title/lint-title.stderr\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/checks/iter2-title/lint-title.stdout\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/projection/after.json\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/projection/before.json\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/projection/formatter.mjs\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/result.json\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/result.md\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/scope-diff-stat.txt\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/scope-diff.patch\npodcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/status-porcelain.txt\n",
+      "stderr": ""
+    }
+  ],
+  "classification": "Known separate EP66 delivery 8cc described by root; not C08 R1",
+  "C08_R1_native_delivery_observed": false,
+  "C08_R1_native_commit": null,
+  "C08_R1_after_source_pins": null,
+  "source_applied": false,
+  "other_owner_changes_preserved": true,
+  "no_retry_or_additional_remote_poll": true
+}

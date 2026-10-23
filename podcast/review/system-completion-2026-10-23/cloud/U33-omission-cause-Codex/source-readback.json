@@ -1,0 +1,139 @@
+{
+  "schema": "u33-root-source-readback/v1",
+  "read_at": "2026-10-23T10:04:11.926561+00:00",
+  "head": "6c350ddb185153c313fa5bfd311a895189ecdf83",
+  "source_files": [
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/source-manifest.json",
+      "bytes": 50073,
+      "sha256": "56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8",
+      "mtime_ns": 1792730977833932193
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/research-codex.md",
+      "bytes": 10537,
+      "sha256": "b8a7090606ae594aab62b817b1dac9122236898b29579ad55dcd16247dfaae2a",
+      "mtime_ns": 1792732216619813369
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/research-claude.md",
+      "bytes": 7234,
+      "sha256": "ae05858920efad0989882c1a218ed0f6b54c70664c955677cac5dbe6630e8733",
+      "mtime_ns": 1792732171077850431
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/editorial-direction.md",
+      "bytes": 3232,
+      "sha256": "6fa700eb1e154cab00427dc117c4183ca0241859423a98a31b9972f9ae45da7e",
+      "mtime_ns": 1792732721521496989
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/prior-debt.md",
+      "bytes": 5359,
+      "sha256": "ad45ab3477b5edae92cb2941f53f36b5366a2359dff10450d536096f55c462dd",
+      "mtime_ns": 1792732216620813369
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-author-work-order.md",
+      "bytes": 4009,
+      "sha256": "25972cde77f08a00bad44f0f850af2ebc16d87faf3dc7662f3eee1d446bbfb50",
+      "mtime_ns": 1792732976605808283
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-author-R1-work-order.md",
+      "bytes": 6861,
+      "sha256": "c7f6e22c847aa44e67b4c1fcf4415e0ca87d8044467a2a3fb340d9db0aa9acad",
+      "mtime_ns": 1792735089896629352
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "bytes": 28537,
+      "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4",
+      "mtime_ns": 1792740905529474988
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.mjs",
+      "bytes": 16361,
+      "sha256": "8a5ca116595054a8be3d76fc34dfdc3cef729b59fd4b8878e9768d11355a1d2d",
+      "mtime_ns": 1792740905530212378
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 23418,
+      "sha256": "45349ff10cd31042a25257221fbe91a78b55d8ea533ba669b09b8102e4162b72",
+      "mtime_ns": 1792734748419343630
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "bytes": 23150,
+      "sha256": "6d3f233a3f1f3ab22b1d284b00423b588cd1cdc19ae5b094aed3bad57ad7f449",
+      "mtime_ns": 1792730652676915901
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 153540,
+      "sha256": "50f789595582ff244a1c66a94caa6c99dcbfb516e5b99f06c7f9df0513efe082",
+      "mtime_ns": 1792740584595739643
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "mtime_ns": 1792744983253345055
+    },
+    {
+      "path": "podcast/tools/public-release-context.py",
+      "bytes": 19815,
+      "sha256": "8fdf31cb76d3a9c21b05eb6240be2ef91be3f3d82e2e3610584e1229bd05f611",
+      "mtime_ns": 1792730652664915902
+    },
+    {
+      "path": "podcast/tools/mark-published.mjs",
+      "bytes": 6179,
+      "sha256": "7c75ad5679c9dfe4f8c8e85e489b43228cf386dfbecd1bd84ac328cc640f72b0",
+      "mtime_ns": 1792730652643915903
+    },
+    {
+      "path": "podcast/tools/verify-publication.mjs",
+      "bytes": 5519,
+      "sha256": "21e21a4be86478f5f8fd848c8a39c3603a3f73c729a4411eb55bfd6bc89e2b94",
+      "mtime_ns": 1792730652722915898
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "bytes": 318624,
+      "sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228",
+      "mtime_ns": 1792730652700915900
+    }
+  ],
+  "manifest_schema": "ep66-manual-cloud-author-input/v1",
+  "manifest_files_count": 80,
+  "manifest_gaps_count": 20,
+  "manifest_file_path_queries": {
+    "research-news": [],
+    "research-brief": [],
+    "writing-brief": [],
+    "source-freeze": [],
+    "industry-map-roadmap": [],
+    "industry-map-curriculum": [],
+    "industry-map-series-state": [],
+    "publication-confirmations": []
+  },
+  "limitations": [
+    "manifest集合缺項不證明正式主機不存在",
+    "當前new code pins不倒填為原manual當次執行",
+    "未重建歷史feed或推測缺失的搜尋紀錄"
+  ],
+  "old_script": {
+    "commit": "92401742b1d5d83d8e74c8238ddb2988935ffa56",
+    "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+    "bytes": 11081,
+    "sha256": "46a5eef915d8669195808f20f930e8202029248970259f666d706967dfa2a540"
+  },
+  "pi_thread": {
+    "threadId": "cd0581bd-4490-4245-8ccc-90269ef67fe2",
+    "authority": "fresh actual native structuredContent",
+    "native_path": "podcast/review/system-completion-2026-10-23/cloud/U33-omission-cause-Pi/native-response.json",
+    "sha256": "c341793d5b311f78a9d3a4783d2ff5ee7f7ad3f0e95ca321ee9101f8d358bcf3"
+  }
+}

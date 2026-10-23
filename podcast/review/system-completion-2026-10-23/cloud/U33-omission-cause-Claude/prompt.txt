@@ -1,0 +1,401 @@
+請執行U33稿後原因調查，是真Claude Cloud純讀audit，不是改稿或實作。先核exactbase6c350ddb185153c313fa5bfd311a895189ecdf83，下方完整工單與inline manifest為本次交接；controller新工單若尚未進base，不要求你憑空讀它。
+
+# U33 稿後疏漏原因調查｜真 Claude Cloud 純讀 audit
+
+你是真 Claude Cloud 獨立原因調查者。EP66本次GTC/U35補稿已由root接受，935版本產品及原件已真commit/push進 **6c350ddb185153c313fa5bfd311a895189ecdf83**；現在依本人U33接稿後原因調查。U30公開母體等外部缺口仍未解，這不叫系統全部完工。
+
+Repo qw2811569/jcv-podcast；來源branch p3/system-completion-20261023；唯一exactbase **6c350ddb185153c313fa5bfd311a895189ecdf83**。先核full40及inline manifest的來源SHA；你自己的新Claude分支只能commit/push本新auditdir的native子目錄，不merge、不部署。你不單獨在codebase，不覆回他人改動；controller worktree可能有C08未接受WIP，不能拿那個工作目錄混入你的6c350基底。
+
+## 本人指示與完成線
+
+U33：怎麼會有這重大的疏漏？待會寫完，查出原因，並跟claude和Pi討論怎麼優化，合併到你們原先的施工步驟裡，在正式版我不希望再有這種問題
+
+U30：腳本裡下週誰先表態怎麼沒有對這週的命中
+
+U31：去看我的ig 我到底要每週重複貼幾次你們才會記得
+
+U32：黃仁勳不是辦完活動了？你們預計是這集還是下一集講解
+
+U34：我聽到別的頻道說 緯創在這次被黃仁勳稱讚，只為他服務，專心做機櫃，不像廣達跟鴻海。這樣的公司很純粹，加上現在出貨從過往的四個月壓縮到兩週，而且一次出七台機櫃。
+你看這就是深度，這就是有技巧的敘述方式
+
+U35：講解一個數字或者公司厲害時，要比較同業比較過往，講解突破時要講解過去跟現在的瓶頸，這種技術突破會帶來怎樣的改變，如何撼動產業或者改善人的生活
+
+本次要交可採用的原因與最小改善建議，最多5個material causes。不是另寫EP66、不是重新研究市場、不是工程實作，也不是多建一套提醒平台。U35/R073/editorial單一節/Skill0.4.2已永久落成，不重做規範；不能用事後新增的R073倒認早前已有同一條規則。
+
+## 真實來源與獨立性
+
+先讀本repo AGENTS/CLAUDE及cowork-workflow/editorial-method/EPISODE-PLAYBOOK，再用下列實際原件追蹤。不要先讀尚未交的Pi U33原因結論；你先交自己的獨立理由、反證與採用建議。root之後會將Pi獨立結果／反證回給**同一case**討論；你不可代Pi簽字、不可自行派新模型。
+
+1. 原80檔packet/source-manifest，research-codex.md／research-claude.md／editorial-direction.md／prior-debt.md，以及同集sources、原author工單、R1/I2/U29與本次GTC補稿收據。先分清當時writer實際讀到什麼、誰交的、哪些只有規範／計畫。
+2. 舊稿Git **92401742b1d5d83d8e74c8238ddb2988935ffa56**（2026-10-23 16:20:44+08:00，MD11081B SHA46a5eef9…，TXT10608B SHAc094f27b…）；新真正Claude交付 **935ca7fdd6519c7078eec7e8de5385e585119613**（09:39:19Z，MD13775B SHAd3ab6503…，TXT13302B SHAf6a0a158…），6c350已採用相同產品bytes。用完整SHA讀Git，勿用latest或現在mtime倒推當時已知。若clone缺歷史object，可只用本repo既有Git來源補取指定真commit（不是新外部研究），記真argv；不可猜commit內容。
+3. U30 audit.md/json已逐檔核五檔，public-readback真程式、Cloud IG代理CONNECT403原件、Chrome/OpenCLI已留觀測；RSS description、未核本地PNG、公開卡面、原聲actual與draft必須分層。429/401/CONNECT403/未核public proof不能變成使用者沒發文、帳號沒給或VM掛掉。
+4. 既有C03來源接線、C04研究、C05/C06 brief/industry-map/前集consumer的source與tests，C03及C05-C06來源接受/回收與current-consumer audit。舊收據是有時間的證據，current source存在不代表當次已被執行／供料。
+5. 原16包計畫 `docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md`、requirements.json、owner-rulings。不要改原requirements狀態或覆寫raw。可讀已存在歷史Pi編輯/官方核讀原件來辨明當時資料，但不是取得Pi本次獨立原因結論或互相簽字。
+
+## 必追的實際鏈（不是預設原因）
+
+沿 **producer → brief／packet → research／author → self-review → recording／publication consumer** 逐段追真函式／呼叫者／當次原件：
+
+- 來源產生、窗口／截止時間／市場與公司事件日、source manifest與handoff是否真的被下游消費；不預設「只有兩RSS」就是全部根因，也不拿新RSS數量作唯一解法。
+- 當次是manual Cloud製稿還是formal author job？先畫出**本次實走路徑**與**正式程式路徑**，不得把未執行的formal gate當成本次已保障，也不能把當時未跑的程式缺口硬說成直接原因。
+- U30上個週五公開承諾如何進prior context／brief／writer、CASH與Q2–Q4五檔是否被正確保留為不同責任，missing source如何往後傳，誰能提出可驗counterexample。
+- U32活動已結束卻未進本集論據，供料、研究、交接、時間與主題決策在哪一步能被證明有或沒有消費；不要將後來才查到的官方來源倒當原包早已有。
+- 自審的SHA／anchor／四問與語意責任：程式實際驗的是形狀、哪種來源及當版一致性？AI語意審查實際承擔哪些、哪些沒證明？存在規則／欄位或lint PASS≠已讀完整原件或有深度。
+- recording與publication出口各檢什麼；公開卡面與正式source-gap可否被程式辨識而保持具名，不把release門倒灌錄音，也不拿manual稿接受當formal:true。
+
+## 報告內容（每項必有證據，最多5因）
+
+先給一頁結論，再列真正producer/consumer鏈。每項原因寫：
+
+1. 具體trigger→原本應有的行為→實際看到的行為；精確path:line、真Git/version、事件／取得／寫稿時間。判為 **已證／部分已證／假說**，明列仍缺哪個原件或執行證據；不可由grep無匹配便宣稱整個repo沒有。
+2. 對照三欄：**當時已有規則**、**真caller是否消費**、**可驗反例**。要指出規則沒接上、資料取得失敗、事件時點、manual交接與AI語意漏判各自的責任邊界；不能只寫「AI要更用心」。
+3. 最小程式主導改善：沿目前模組的實際function/CLI/資料出口，哪些工作由程式做（例如完整性、身份／日窗／來源／前次責任／同版傳遞），哪些仍要AI判讀因果、同層比較與敘事取捨。先證明現有功能到哪，避免造第二份schema、平行ledger、泛用提醒檔或把生活故事格式變硬門。
+4. 正例／反例：對症、可反駁、指向現有tests／fixture或最小必要新測；只看欄位存在、字串命中、RSS數量增加、timer active不得算成功。原件缺失與外部服務拒絕要有負向傳遞、不得假裝已讀。
+5. 正式完成線與回退：確切source／tests、同樹CI、staging/phone、formal writer與自然交付層級各要哪種證據；何時保持SOURCE_GAP、停止下一mutation或回到既有舊版，不刪鎖、不重綁frozen原件、不重設nonce/guard/attempt。
+6. 對應回原16包 **C03/C04/C05/C06/C14/C15**（必要串接C00/C01只作既有責任索引），列owner/依賴/驗證出口、採用或不採的理由與最小先後。不是現在去改原計畫或再開工程I3。
+
+## 工具與成本上限
+
+- 純讀repo/Git/rg可使用。最多2個必要且小的**offline probe**，可用既有pure helper＋synthetic/temp fixture；每個先說要反駁什麼、真argv/cwd/stdout/stderr/exit與SHA。讀檔／grep不是執行probe；只讀既有test原文也不是當次測試通過。
+- 若不需要probe就0個。不得跑實際production入口／網路／FinMind／ASR／影音／新模型或agent／fulltests／install／帳號／VM／Notion／Artifact／通知。不得借其他host憑證，不改來源／guards來讓probe變綠。
+- 不大量複製80包、全文source、rawHTML、Git大diff或歷史對話。只保留必要anchor與精確引用，不掃全機聊天記錄。
+- Graph預查僅Scout：project jcv-podcast-temp-review generation2026-10-07T03:37:38Z；對collectResearchNews/buildCoworkBrief/collectEditorialIntake/runPodcastAuthor regex 0 nodes、has_more=false；22條工具/測試路徑coverage皆excluded podcast/tools，freshness not_tracked/missing，scope known_gaps。**這不證明沒有函式／caller。** controller僅從6c350 Git讀入口imports/exports作派工seed，沒有因果結論；你必須按實際原始碼追caller與必要測試。若無MCP，不冒稱用了圖譜。
+
+## 精確ownership／完成回報
+
+你僅可新增 `podcast/review/system-completion-2026-10-23/cloud/U33-omission-cause-Claude/native/`，不可寫controller/或其他目錄。
+
+- `report.md`（建議≤48KiB）、`report.json`（建議≤32KiB，短摘要/最多5因/映回原包/未驗）、`manifest.json`（所有新件SHA/bytes與已讀原件定位）。必要probe真raw加起來**native總≤96KiB**。不自我雜湊，不產生完整source snapshot。
+- 整票controller＋native＋full native diff總≤512KiB，故不要在native再複製full.diff；controller回收真正Git diff。
+- source／產品／稿／Skill／canon／requirements／C08原件0改動；不採用／不錄音／不發布、不調工程budget。
+- 對你的新分支真commit/push，只含本native子目錄。返actual branch/fullcommit/exactbase；root核完整diff與source保全後再拿Pi反證交回同case。沒有交件就保持未回收，不創作結果或問本人Cloud狀態。
+
+本報完成只等於**Claude獨立原因audit已交**，不等於Pi簽字、改善已實作、全系統驗收或U30來源缺口已解。
+
+## Inline exactbase manifest
+
+```json
+{
+  "schema": "p3-u33-claude-readonly-audit/v1",
+  "base": "6c350ddb185153c313fa5bfd311a895189ecdf83",
+  "source_branch": "p3/system-completion-20261023",
+  "native_write_root": "podcast/review/system-completion-2026-10-23/cloud/U33-omission-cause-Claude/native",
+  "native_max_bytes": 98304,
+  "whole_ticket_max_bytes": 524288,
+  "required_source_pins": [
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "bytes": 28537,
+      "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.mjs",
+      "bytes": 16361,
+      "sha256": "8a5ca116595054a8be3d76fc34dfdc3cef729b59fd4b8878e9768d11355a1d2d"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.test.mjs",
+      "bytes": 36851,
+      "sha256": "a489e7ee252261cac98784be9491280452192a1c85db7793d1c8077b755f4e09"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.test.mjs",
+      "bytes": 10544,
+      "sha256": "8442a690c12e9b9e016d85fba1055b7300b41009fcb96bd72f86337424b1faf5"
+    },
+    {
+      "path": "podcast/tools/collect-research-documents.mjs",
+      "bytes": 11367,
+      "sha256": "0d16060021f003b3925b4751ac745b0bd8eac8ca6b26461d850ad62a91d7485e"
+    },
+    {
+      "path": "podcast/tools/collect-research-documents.test.mjs",
+      "bytes": 12807,
+      "sha256": "5a4b69f1b73f960b8a5b2fe9384e8b21cc25c133b40778a143228da5fdf568b2"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "bytes": 28311,
+      "sha256": "a2fecad6d7b3a9decadc97de23f31e73c23fe428c8f440162dc92a7db3127044"
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake-prior-context.test.mjs",
+      "bytes": 2458,
+      "sha256": "e42b9f4860f6e5bcfb26b9a23e360adb9d4fb2e95f1be909c736f987842af39f"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 153540,
+      "sha256": "50f789595582ff244a1c66a94caa6c99dcbfb516e5b99f06c7f9df0513efe082"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 248365,
+      "sha256": "32cfb3d79fa9ca0c45a35ca55d4436b9c76c394f078b7657ea278e073be7e2ba"
+    },
+    {
+      "path": "podcast/tools/check-industry-q4-due.mjs",
+      "bytes": 3527,
+      "sha256": "9d897baf0540cb231f6dbc9e2c0290bdd3b9e6e7a498d4717fd52e99cca2c39c"
+    },
+    {
+      "path": "podcast/tools/industry-q4-binding.test.mjs",
+      "bytes": 15450,
+      "sha256": "99fa441806aeec76846f7bba2e46c0ffb3b902d7cfedf13925845c222ae7e92d"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 87705,
+      "sha256": "fba570ac03668ac4be7d42513790a909110981869893bb40108f95edb0ab697c"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 141517,
+      "sha256": "fd9573b525962a8dfcb268997bc946e97c08c9e6b3cefb83d51285f840ea195b"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-editorial-review.mjs",
+      "bytes": 6870,
+      "sha256": "6aef1564df45952156e2544abdd28ff3628af6cf19911fcb18d362b4d87bff0e"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-review-contract.mjs",
+      "bytes": 12620,
+      "sha256": "77594643aa6de1bcf7880abfaa7154562f1f19a66ac2acb7b8ff218fcb8e7885"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-review-contract.test.mjs",
+      "bytes": 18513,
+      "sha256": "0ce488deb39fc1623d0ef77aa1607914c386ff6c36c9a87a9ace3af6a94c9ebe"
+    },
+    {
+      "path": "podcast/tools/check-recording-ready.mjs",
+      "bytes": 12838,
+      "sha256": "56049d2521312ec0b82ae5327897d959c283e1af6a60eb78b70b12b964b588fc"
+    },
+    {
+      "path": "podcast/tools/lib/biaotai-public-issuance.mjs",
+      "bytes": 27104,
+      "sha256": "ea0707126f44ae5f7226c40d1f12fc59f8a7c9f77a99f4a54d8585142f16c710"
+    },
+    {
+      "path": "podcast/tools/public-release-context.py",
+      "bytes": 19815,
+      "sha256": "8fdf31cb76d3a9c21b05eb6240be2ef91be3f3d82e2e3610584e1229bd05f611"
+    },
+    {
+      "path": "podcast/tools/check-script-repetition.mjs",
+      "bytes": 1066,
+      "sha256": "632b0b4808dbc46969cd269865ff325169f3e66cd0bfca257c326b202663e66d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/requirements.json",
+      "bytes": 46737,
+      "sha256": "764bb8e5cf3b309b4e3d89908439836340f43d1791ef338fd0469b754e101404"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md",
+      "bytes": 26578,
+      "sha256": "30a8a05eefc230582a7258b34bbf22de0df81175173caa6f65bc6502fce9afb7"
+    },
+    {
+      "path": "podcast/cowork-workflow.md",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04"
+    },
+    {
+      "path": "podcast/editorial-method.md",
+      "bytes": 37646,
+      "sha256": "0e90bf26251e06ddf20cba61a37a1d21e926a187c320268c54f45f26004c60ea"
+    },
+    {
+      "path": "podcast/EPISODE-PLAYBOOK.md",
+      "bytes": 77768,
+      "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5"
+    },
+    {
+      "path": "podcast/voice-profile-奎叔.md",
+      "bytes": 31332,
+      "sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232"
+    },
+    {
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "bytes": 61494,
+      "sha256": "bbadf484f40dabdc69b6fe33944c6daa0ed10ec9f89f18ec0909a94007ab14c1"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/source-manifest.json",
+      "bytes": 50073,
+      "sha256": "56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/research-codex.md",
+      "bytes": 10537,
+      "sha256": "b8a7090606ae594aab62b817b1dac9122236898b29579ad55dcd16247dfaae2a"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/research-claude.md",
+      "bytes": 7234,
+      "sha256": "ae05858920efad0989882c1a218ed0f6b54c70664c955677cac5dbe6630e8733"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/editorial-direction.md",
+      "bytes": 3232,
+      "sha256": "6fa700eb1e154cab00427dc117c4183ca0241859423a98a31b9972f9ae45da7e"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/prior-debt.md",
+      "bytes": 5359,
+      "sha256": "ad45ab3477b5edae92cb2941f53f36b5366a2359dff10450d536096f55c462dd"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "bytes": 13775,
+      "sha256": "d3ab6503929234193c50a59be87dedbb021ad4164adf5bd9131267045fe98387"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 13302,
+      "sha256": "f6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md",
+      "bytes": 56084,
+      "sha256": "38d259e364995eca49de3fafb2e0d5d19ef46d92b5779998688ade0ead4e9b61"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/sources.json",
+      "bytes": 24428,
+      "sha256": "e11db2bf41dd9bc95108c301704aeb20a660c30e6bdaf8148cd1bbd528f98d6c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-author-work-order.md",
+      "bytes": 4009,
+      "sha256": "25972cde77f08a00bad44f0f850af2ebc16d87faf3dc7662f3eee1d446bbfb50"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-author-R1-work-order.md",
+      "bytes": 6861,
+      "sha256": "c7f6e22c847aa44e67b4c1fcf4415e0ca87d8044467a2a3fb340d9db0aa9acad"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-integration-I2-work-order.md",
+      "bytes": 4194,
+      "sha256": "7f65272659c37de871bb983d4a7087ae521f403f3f77d6ffdfa6533fa7ad84a9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-U29-style-work-order.md",
+      "bytes": 6121,
+      "sha256": "f129c77e750b260dffafc09bb17b4846627e4d0b4eb88c8f045c8baebf4f2450"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-work-order.md",
+      "bytes": 18669,
+      "sha256": "3782c1272806b8ab1ccc88003f0eba162554a63cdda065f535eba30bbf9d58f7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/result.md",
+      "bytes": 3787,
+      "sha256": "3b6b0e90383810bce0c1e4bc03abf505b1642af00184ebace5e1649742fd3fff"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/result.md",
+      "bytes": 1952,
+      "sha256": "456a23150bdf57e0ff9aa10412d385ade4ce2ccfaf1a0c84a56f4bee5a493e26"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-prior-call-audit/audit.md",
+      "bytes": 4810,
+      "sha256": "4559205b3bb79b16f828ee013fcf51dfbabd6a8ac193acbd7b0bf33c8f601983"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-prior-call-audit/audit.json",
+      "bytes": 34195,
+      "sha256": "41126dca06bfe38d438aa9d7f5670cd5b05d97ed77112405887764e858b89d35"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-public-readback/program-lookup/lookup-receipt.json",
+      "bytes": 2800,
+      "sha256": "6ace370b9f17c383c39d4dae17c25aa08d511af2f1627177b2f1abb4a987939b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/result.md",
+      "bytes": 3230,
+      "sha256": "544ad0f84e26ffecace707a94961c95d4d591c45cc75810edbf00250722b21d1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U34-Wistron-primary-check/provenance.json",
+      "bytes": 12459,
+      "sha256": "ac57725f8cc4e0d3584db4f44912362b1bef59b3576d6155ab2fd547f20bdba6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-R1-root-source-acceptance.json",
+      "bytes": 1326,
+      "sha256": "a0214a1f818407559afa0a006773b9c17a3cae6571d6e8e4b26138c84f4da674"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-R1-recovery.json",
+      "bytes": 2203,
+      "sha256": "6fd9ad4a190f699049dd4ca0d4822a99a8f0b587d2d579059c8e6d9417d61fcf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1-root-recovery.json",
+      "bytes": 1792,
+      "sha256": "ec56dba5f34e64b2254ff245718497536d1de8e8a6805542711952509afd69f9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/C05-C06-current-consumer-audit.md",
+      "bytes": 12915,
+      "sha256": "e529927b020283758e9e4db0990212c30a16fde1eb394c47ef67aa1a9e5f3c88"
+    }
+  ],
+  "historical_script_git_pins": [
+    {
+      "commit": "92401742b1d5d83d8e74c8238ddb2988935ffa56",
+      "committed_at": "2026-10-23T16:20:44+08:00",
+      "title": "refine(ep66): replace translated finance copy with natural Taiwan wording [skip ci]",
+      "files": [
+        {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+          "bytes": 11081,
+          "sha256": "46a5eef915d8669195808f20f930e8202029248970259f666d706967dfa2a540"
+        },
+        {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 10608,
+          "sha256": "c094f27be3dd4d8db6bef2abdd312db28bf2bde3179fc2f4aadfcca789da7202"
+        }
+      ]
+    },
+    {
+      "commit": "935ca7fdd6519c7078eec7e8de5385e585119613",
+      "committed_at": "2026-10-23T09:39:19+00:00",
+      "title": "EP66 U35 copy R1: soften delivery-target and after-sales responsibility sentences [skip ci]",
+      "files": [
+        {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+          "bytes": 13775,
+          "sha256": "d3ab6503929234193c50a59be87dedbb021ad4164adf5bd9131267045fe98387"
+        },
+        {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 13302,
+          "sha256": "f6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67"
+        }
+      ]
+    }
+  ],
+  "max_material_causes": 5,
+  "max_offline_probes": 2,
+  "source_changes_authorized": false,
+  "new_model_delegations_authorized": false,
+  "product_acceptance": false,
+  "formal": false
+}
+```

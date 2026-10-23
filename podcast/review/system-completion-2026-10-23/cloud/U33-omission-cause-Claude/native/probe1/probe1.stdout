@@ -1,0 +1,3 @@
+{"fixture":"old-92401742.md","applicable":true,"input_issues":["「誰先表態」沒有可核對的掃描檔（ep<N>/biaotai-scan.json，或帶完成標記的 biaotai-preview/）；先跑 podcast-biaotai-preview"],"content_issues":["第一段下週行事曆沒交代：營收／財報、國際大事（四類逐類講，沒有事件就明說沒有）","第二段漏開獎：台表科、勤誠、弘塑、達發、至上（上週每一條 call 都要開，失準更要講）"]}
+{"fixture":"current-6c350.md","applicable":true,"input_issues":["「誰先表態」沒有可核對的掃描檔（ep<N>/biaotai-scan.json，或帶完成標記的 biaotai-preview/）；先跑 podcast-biaotai-preview"],"content_issues":["第一段下週行事曆沒交代：營收／財報、國際大事（四類逐類講，沒有事件就明說沒有）","第二段漏開獎：台表科、勤誠、弘塑、達發、至上（上週每一條 call 都要開，失準更要講）"]}
+{"fixture":"synthetic-positive-control.md","applicable":true,"input_issues":["「誰先表態」沒有可核對的掃描檔（ep<N>/biaotai-scan.json，或帶完成標記的 biaotai-preview/）；先跑 podcast-biaotai-preview"],"content_issues":["第一段下週行事曆沒交代：營收／財報、國際大事（四類逐類講，沒有事件就明說沒有）"]}
