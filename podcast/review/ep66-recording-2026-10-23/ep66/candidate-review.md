@@ -356,3 +356,18 @@
 - `U30_PUBLIC_MOTHER_UNVERIFIED`、`U30_Q2_Q3_TAIEX_TOTAL_RETURN_MISSING`、`U30_FORMAL_WINDOW_SETTLEMENT_MISSING` 照留。
 - §12.7 的 U34 轉述未核、U33 原因調查（root 另接）、第 7、9、10、11 節各項照留，本節不新增也不消除。
 - candidate 僅供 root 驗收：owner_adopted／recorded／published／formal／system_recording_ready 皆 false。root 回收後決定是否採用。
+
+
+## 14. 本人 U36：口播先交，五檔回顧補入（Codex root 人工補段）
+
+這段由 root 直接編寫並核對，沒有冒稱真Claude新增版本或第二次R1。本人明確說每週發布；依既有EP64五檔原方向與已核10/16→10/22價格，補入本週回顧。正式統計及exact公開卡面存證留內部，不再當本次人工口播的前置；未改正式scanner、settlement、nonce／guard或已錄事實。
+
+當版全文保留原GTC／U35、日曆、持倉、開收尾、下週排序及改判點；唯一差分是第二段新增五檔回顧。台表科跌2.7%與大盤接近；勤誠跌8.4%、弘塑跌9.4%，避開提醒有對上；達發跌0.6%、至上跌0.4%，小跌但相對抗跌。沒有報「五中五」或把價格指數代入原正式超額報酬判決。
+
+四問逐項重讀：
+1. 本集新增什麼？五檔原提醒與本週已核表現逐項回收，指出強弱差別，不再只講CASH與下週。
+2. 有沒有不支持的斷言？沒有把小跌一律算命中，達發／至上明說相對抗跌；不宣稱接單、排他或正式率。
+3. 能不能直接念？新增段落為台灣白話，數字四捨五入已核，口播不塞IG／schema／工程審核說明。
+4. 全文是否一致？相同段落插入MD與TXT，移除新增段後皆逐byte回到上一版；原GTC範圍、條件、排序、持倉不變。
+
+當版MD SHA256 `e949660ed3601d1b58b794f3edc00b723781105c09c714ddee9de10de6c5f5d6`；TXT SHA256 `643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14`。兩檔既有口吻lint一次exit0，五筆算式與原正文保全通過，見`../U36-manual-checks/check.json`。這是本次人工內容核對，沒有代填採用／錄完／發布或系統gate。

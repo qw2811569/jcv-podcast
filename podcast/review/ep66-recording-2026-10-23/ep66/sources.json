@@ -604,5 +604,17 @@
   "u30_sources_layering": "audit.md/json price observations (sector-board.preclose.json 10/16→10/22) used only in internal draft; IG 429 (dev host program) = fetch failure, Cloud CONNECT 403 = request never reached IG; neither proves non-publication; no IG/FinMind refetch",
   "network_this_session": "none (no web, API, FinMind, model, ASR calls by Claude in this ticket)",
   "not_a_source_freeze": true
- }
+ },
+  "owner_directed_manual_recap_U36": {
+    "owner_words": "稿子還要多久？為什麼下週誰先表態可以拖那麼久？我就每週都會發，你們為什麼要那種無用的審核卡關自己",
+    "source_type": "current_direct_owner_message",
+    "publication_context": "本人確認每週發布；不是精確卡面bytes讀回",
+    "previous_friday": "EP64",
+    "observation_window": "2026-10-16 close -> 2026-10-22 close, 4 trading days",
+    "price_and_original_direction_source": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-prior-call-audit/audit.json",
+    "manual_recap_delivered": true,
+    "formal_hit_rate_claimed": false,
+    "exact_public_image_readback_claimed": false,
+    "receipt": "../ep66-U36-manual-prior-calls-receipt.json"
+  }
 }
