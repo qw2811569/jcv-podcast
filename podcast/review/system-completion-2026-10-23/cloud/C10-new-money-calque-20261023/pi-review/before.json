@@ -1,0 +1,198 @@
+{
+  "source": {
+    "podcast/decisions/owner-rulings.jsonl": {
+      "bytes": 60120,
+      "sha256": "3a36f505c53fdd655ab7a35f75811c79fb0fe3c4a2f1fa1c650ea72e1acdab45"
+    },
+    "podcast/tools/cowork-style.test.mjs": {
+      "bytes": 13276,
+      "sha256": "e5d95ca3852751d5e399fd97313fc25e1dfae9f4c5e8bfb1956bd46ded8d84aa"
+    },
+    "podcast/tools/lib/cowork-style.mjs": {
+      "bytes": 7638,
+      "sha256": "d71ded61d99d97f600a55fc8a0839b348b9e1f0e624aebf3a03a489e45037f5d"
+    },
+    "podcast/tools/lib/public-style-rules.mjs": {
+      "bytes": 1579,
+      "sha256": "23d307306bf612188eb05ac6dc79e19f969bc8c9f7a6d4c790b89f88066f54d1"
+    },
+    "podcast/tools/lint-deliverable.mjs": {
+      "bytes": 29308,
+      "sha256": "a3d76f31e53fdf16b5e09130089a2610225e2381701d2fd48ad5d8728fc0192f"
+    },
+    "podcast/tools/lint-deliverable.test.mjs": {
+      "bytes": 19192,
+      "sha256": "30cfe0c7da2dc435e0eea638bb4f74238655e62a25ea787e868c1ec41fa64b88"
+    },
+    "podcast/voice-profile-奎叔.md": {
+      "bytes": 31134,
+      "sha256": "254c26fa561f0188d2f1bac69aeec68a73845b3faac111e0e7438175095eda41"
+    }
+  },
+  "original_evidence": {
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/native-layout-inspection.json": {
+      "bytes": 2707,
+      "sha256": "ac83e7ac52bba4d90a00b4f9d8d203ae0269005a1d89c52543564a4625079c72"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/diff-terminal.json": {
+      "bytes": 424,
+      "sha256": "679a883887cfd90f3c603ce34f4d41f3896730586285db34f3cfcf1c6296197f"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-04.json": {
+      "bytes": 424,
+      "sha256": "1d15fbdf80108b016ef28d7681c100d8da7e0f310e0be6ffa916709586df1451"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/root-recovery-audit.json": {
+      "bytes": 4633,
+      "sha256": "872635fb46c772ed706b1669310cf9bef98497c2c5d75067a811131f31f9736f"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recover-native.py": {
+      "bytes": 5976,
+      "sha256": "61e958d61b5572a30272b0968c09632357592c01792e663177ae7c26e2fe6d77"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-terminal.stdout": {
+      "bytes": 104,
+      "sha256": "999cc4269f8aa917f3f4afedca25c309b0efb5a712b25def11b5b29a5669d111"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/diff-terminal.stdout": {
+      "bytes": 88618,
+      "sha256": "31e95b97d3228ec38c9f0ceba632721658cf165d9bf79258a7ffeccf4420425a"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/submit.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-04.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-terminal.json": {
+      "bytes": 424,
+      "sha256": "1d15fbdf80108b016ef28d7681c100d8da7e0f310e0be6ffa916709586df1451"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-02.json": {
+      "bytes": 423,
+      "sha256": "432e9002ef48b28d3b312bdb6c3b2435c5538c407bcd3b5b61e0d21f95081822"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-guard-failed.stderr": {
+      "bytes": 426,
+      "sha256": "d1ac7e9c44eb4eb7d44d939dbafbcfc6cdc45f553ce70028e04801424d93f444"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/prompt.txt": {
+      "bytes": 10961,
+      "sha256": "26b0bbcd345b82216689b07dfc45f865ac0b018c88d63fd9099f29235dfbc97d"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-04.stdout": {
+      "bytes": 104,
+      "sha256": "999cc4269f8aa917f3f4afedca25c309b0efb5a712b25def11b5b29a5669d111"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/root-recovery.json": {
+      "bytes": 5728,
+      "sha256": "9cffe57d258dd9d165acd8c4e8c225b423be2ce53d9098a5d179a67fa406123b"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-terminal.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-02.stdout": {
+      "bytes": 93,
+      "sha256": "9151a03c4e4960259b764361bc99ae16fa1c9dc7b88746398030d4b0498c7ef1"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-02.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-03.json": {
+      "bytes": 423,
+      "sha256": "e443ac6ade7ca8b9bf788a954261cac4ccf45fad0cd5833077760538ac9b800c"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-01.json": {
+      "bytes": 423,
+      "sha256": "153aa2176710e38724ca43f0ff7d274562216bf3d1105d83ef61cf1bed74c09f"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/work-order.md": {
+      "bytes": 7176,
+      "sha256": "58cd6686aca861727af8e82748186794dd50ce9aa3c2986285c68d1806903fb2"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/remote-base.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/root-handoff.md": {
+      "bytes": 3291,
+      "sha256": "6b09a81d6965fe3c342fd50fc5881e1bdc08372c6b186693d57242c47055f924"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recover-native-with-layout-deviation.py": {
+      "bytes": 6615,
+      "sha256": "b56b5efb0fb519792d0cf8b96d757d2f365b065974eab7bacda7c8be532bcde2"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/remote-base.stdout": {
+      "bytes": 82,
+      "sha256": "242814bacf1246e2517c5e0541e4d9c4432fae795c876f5e44ae0886acd3c96b"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-guard-failed.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-03.stdout": {
+      "bytes": 93,
+      "sha256": "8dd15fe16e74af790d100efa2da3638d91fc06f2396bc8b1b1f306c200e670ef"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-03.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/preparation.json": {
+      "bytes": 3138,
+      "sha256": "94f3cb2bd7339cefaa9f0967e778fa1a826d9b4c4a96378d5736f2f843dbd17d"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/diff-terminal.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/status-01.stdout": {
+      "bytes": 94,
+      "sha256": "f34caf9b5e6b67a4f53a721efda1549d95c3b4894302cbac9b5ea8bcb351a43a"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/submit.stdout": {
+      "bytes": 72,
+      "sha256": "b9a93778228c94158a5f4cd8135b14abd8bdf9b10d392ba767edfdd4b94798de"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/submit.json": {
+      "bytes": 930,
+      "sha256": "2684b7614ef5fe77779f5b2daf2b329b6f278ad35f3706360f2595eb7a2e5e91"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-guard-failed.json": {
+      "bytes": 635,
+      "sha256": "086b1157c22aacf58a3eedc59d435482a466ef44aa188c33417a50b410106cba"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-evidence/test.stdout": {
+      "bytes": 14502,
+      "sha256": "409b6005a0f2218364e0912c07a6ea22a873414e11304b837da4951cab5327dd"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-evidence/result.json": {
+      "bytes": 2829,
+      "sha256": "64d5a855eb7b16bb02f21275917c315d047935874cee5b50316642efe110dd7a"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-evidence/test.exit": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-evidence/test.argv": {
+      "bytes": 88,
+      "sha256": "ea5cd797d651a2ce02dff1cdd6fe81db85b41194343e1f84bc43e9ac66d5cd44"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-evidence/report.md": {
+      "bytes": 2712,
+      "sha256": "22991f5ea15d8a0b2c9608eed2fe31eaf3b1eabc95c60a5816cb7fb62581a2d6"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-evidence/test.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

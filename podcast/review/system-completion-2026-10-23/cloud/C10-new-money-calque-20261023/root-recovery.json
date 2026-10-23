@@ -1,0 +1,146 @@
+{
+  "schema": "bounded-native-exact-recovery/v1",
+  "status": "RECOVERED_WITH_EVIDENCE_PATH_DEVIATION_APPLIED_NOT_ACCEPTED",
+  "at": "2026-10-23T08:08:38.049597+00:00",
+  "native_task_id": "task_e_6adb14a7ff5c8323a0d5d7f5977f09b0",
+  "base": "4487b6f3322eea55220fef8165021943e3468c04",
+  "native_diff": {
+    "bytes": 88618,
+    "sha256": "31e95b97d3228ec38c9f0ceba632721658cf165d9bf79258a7ffeccf4420425a"
+  },
+  "reconstruction_dir": "/tmp/p3-c10-new-money-recovery-u_acy_3w",
+  "reconstruction_argv": [
+    "git apply --check <native diff>",
+    "git apply <native diff>"
+  ],
+  "reconstruction_apply_stderr": "",
+  "owned_before": [
+    {
+      "path": "podcast/voice-profile-奎叔.md",
+      "bytes": 30480,
+      "sha256": "907a360a06f78e849a50b4de036667577591cd53771fd3bf7a5165170ab7a660",
+      "git_blob": "aa7e930fd4a8a96edfe4c890e11f47a58cfc2a08"
+    },
+    {
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "bytes": 58598,
+      "sha256": "6fa389932d1f580c59d16cb07f09cc81f407c500844652c113de85402b4461c8",
+      "git_blob": "c28d1b0448868ce89762f66cca8d2401801d4ba0"
+    },
+    {
+      "path": "podcast/tools/lib/public-style-rules.mjs",
+      "bytes": 995,
+      "sha256": "37d6fa2f270aabb07fee24249ce70313a2775085dd4b7a49c75140a6d61ff9e7",
+      "git_blob": "e6c506859bb92bd7274d178ed27b76fac17d1be6"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-style.mjs",
+      "bytes": 7318,
+      "sha256": "65a67495e21393cf9fd3cf7b51e7c98ef1c809433075e11df56ce89dac92b43c",
+      "git_blob": "af6b2bb73b3fb59523433c16416d56e1d5ac8842"
+    },
+    {
+      "path": "podcast/tools/lint-deliverable.mjs",
+      "bytes": 28810,
+      "sha256": "417311615144023a4c5edb09cf97bf06d68306b7dfe4991a103738a45699f4d9",
+      "git_blob": "54d52d0ba90f4c61d529b1800e8eb1c08344a1d3"
+    },
+    {
+      "path": "podcast/tools/cowork-style.test.mjs",
+      "bytes": 11485,
+      "sha256": "564883c6a2b97ab296eeba8d41e1560f47ecee83359fd4856465aff35bfb2f0f",
+      "git_blob": "93e068cd1db10f86800005a9ac5d9d7d9f4fbe87"
+    },
+    {
+      "path": "podcast/tools/lint-deliverable.test.mjs",
+      "bytes": 17216,
+      "sha256": "c7a8ff4754e0ef1850653564e229e93c02122934a183d9227c6a9abaa6361e15",
+      "git_blob": "92a2e77f4fee3869c1fd134587cf3840e491b9ab"
+    }
+  ],
+  "owned_after": [
+    {
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "bytes": 60120,
+      "sha256": "3a36f505c53fdd655ab7a35f75811c79fb0fe3c4a2f1fa1c650ea72e1acdab45"
+    },
+    {
+      "path": "podcast/tools/cowork-style.test.mjs",
+      "bytes": 13276,
+      "sha256": "e5d95ca3852751d5e399fd97313fc25e1dfae9f4c5e8bfb1956bd46ded8d84aa"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-style.mjs",
+      "bytes": 7638,
+      "sha256": "d71ded61d99d97f600a55fc8a0839b348b9e1f0e624aebf3a03a489e45037f5d"
+    },
+    {
+      "path": "podcast/tools/lib/public-style-rules.mjs",
+      "bytes": 1579,
+      "sha256": "23d307306bf612188eb05ac6dc79e19f969bc8c9f7a6d4c790b89f88066f54d1"
+    },
+    {
+      "path": "podcast/tools/lint-deliverable.mjs",
+      "bytes": 29308,
+      "sha256": "a3d76f31e53fdf16b5e09130089a2610225e2381701d2fd48ad5d8728fc0192f"
+    },
+    {
+      "path": "podcast/tools/lint-deliverable.test.mjs",
+      "bytes": 19192,
+      "sha256": "30cfe0c7da2dc435e0eea638bb4f74238655e62a25ea787e868c1ec41fa64b88"
+    },
+    {
+      "path": "podcast/voice-profile-奎叔.md",
+      "bytes": 31134,
+      "sha256": "254c26fa561f0188d2f1bac69aeec68a73845b3faac111e0e7438175095eda41"
+    }
+  ],
+  "new_evidence": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-evidence/report.md",
+      "native_path": "implementation/report.md",
+      "bytes": 2712,
+      "sha256": "22991f5ea15d8a0b2c9608eed2fe31eaf3b1eabc95c60a5816cb7fb62581a2d6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-evidence/result.json",
+      "native_path": "implementation/result.json",
+      "bytes": 2829,
+      "sha256": "64d5a855eb7b16bb02f21275917c315d047935874cee5b50316642efe110dd7a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-evidence/test.argv",
+      "native_path": "implementation/test.argv",
+      "bytes": 88,
+      "sha256": "ea5cd797d651a2ce02dff1cdd6fe81db85b41194343e1f84bc43e9ac66d5cd44"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-evidence/test.exit",
+      "native_path": "implementation/test.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-evidence/test.stderr",
+      "native_path": "implementation/test.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recovery-evidence/test.stdout",
+      "native_path": "implementation/test.stdout",
+      "bytes": 14502,
+      "sha256": "409b6005a0f2218364e0912c07a6ea22a873414e11304b837da4951cab5327dd"
+    }
+  ],
+  "new_evidence_total_bytes": 20133,
+  "ruling_history_prefix_unchanged": true,
+  "owner_words_exact": true,
+  "source_acceptance": false,
+  "evidence_path_deviation": true,
+  "evidence_relocation_authority": "root 2026-10-23 routine reversible recovery decision; full native diff and original failing guard preserved",
+  "native_root_implementation_installed": false,
+  "git_staged": false,
+  "git_committed": false,
+  "live_or_formal_acceptance": false
+}

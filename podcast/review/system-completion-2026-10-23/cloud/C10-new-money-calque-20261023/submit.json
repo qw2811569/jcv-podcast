@@ -1,0 +1,21 @@
+{
+  "schema": "native-cloud-dispatch/v1",
+  "base": "4487b6f3322eea55220fef8165021943e3468c04",
+  "branch": "p3/system-completion-20261023",
+  "env": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "attempts": 1,
+  "work_order_sha256": "58cd6686aca861727af8e82748186794dd50ce9aa3c2986285c68d1806903fb2",
+  "prompt_bytes": 10961,
+  "prompt_sha256": "26b0bbcd345b82216689b07dfc45f865ac0b018c88d63fd9099f29235dfbc97d",
+  "at": "2026-10-23T08:02:43.104032+00:00",
+  "status": "NATIVE_SUBMITTED",
+  "exit_code": 0,
+  "task_id": "task_e_6adb14a7ff5c8323a0d5d7f5977f09b0",
+  "native_url": "https://chatgpt.com/codex/tasks/task_e_6adb14a7ff5c8323a0d5d7f5977f09b0",
+  "remote_base_readback": {
+    "exit_code": 0,
+    "head": "4487b6f3322eea55220fef8165021943e3468c04"
+  },
+  "stdout_sha256": "b9a93778228c94158a5f4cd8135b14abd8bdf9b10d392ba767edfdd4b94798de",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

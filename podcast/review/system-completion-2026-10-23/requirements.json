@@ -355,6 +355,20 @@
         "podcast/review/system-completion-2026-10-23/web/owner-setup-status.json"
       ],
       "quote_sha256": "c12b9ec226c50cf1a37afde06a1ed0cb4a3186edb889a9e6e6863a9279b95ccb"
+    },
+    {
+      "id": "U29",
+      "quote": "剛剛這個repo無預警斷線，繼續原本的作業外，我剛剛有在你別的對話說我討厭英文直譯過來的文案 像是新錢 ep66的稿子優化一下",
+      "source": "本對話使用者2026-10-23原文；未讀取或推測其他對話",
+      "work_orders": [
+        "C00",
+        "C10",
+        "C12",
+        "C15"
+      ],
+      "status": "captured",
+      "proof": [],
+      "quote_sha256": "81f391400e0d1e008ff285455acdb023984146e5ed4318c200b4932bad5e6517"
     }
   ],
   "work_orders": [
@@ -365,7 +379,8 @@
         "U01",
         "U07",
         "U19",
-        "U24"
+        "U24",
+        "U29"
       ],
       "status": "plan_written_pi_pending",
       "proof": [
@@ -492,7 +507,8 @@
       "title": "台灣用語與錢變貴直譯攔截",
       "requirements": [
         "U23",
-        "U24"
+        "U24",
+        "U29"
       ],
       "status": "local_verified_not_deployed",
       "proof": [
@@ -525,7 +541,8 @@
         "U08",
         "U19",
         "U20",
-        "U24"
+        "U24",
+        "U29"
       ],
       "status": "pending",
       "proof": [],
@@ -568,7 +585,8 @@
         "U25",
         "U26",
         "U27",
-        "U28"
+        "U28",
+        "U29"
       ],
       "status": "running",
       "proof": [],
@@ -1250,5 +1268,6 @@
   "primary_claude_entry": "claude_web",
   "primary_entry_requirement": "U27",
   "initial_web_setup_reply_state": "not_configured_or_unknown",
-  "setup_reply_requirement": "U28"
+  "setup_reply_requirement": "U28",
+  "latest_public_copy_preference_requirement": "U29"
 }

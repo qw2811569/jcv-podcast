@@ -1,0 +1,1160 @@
+diff --git a/implementation/report.md b/implementation/report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..53ae50748762c52902ee492b6d6343c0f92f9f7c
+--- /dev/null
++++ b/implementation/report.md
+@@ -0,0 +1,38 @@
++# C10 implementation report
++
++狀態：**APPLIED_NOT_ACCEPTED**（待 controller 的 Pi 獨立反證；不宣稱 C10、系統或 EP66 已正式驗收）。
++
++## Matcher 與高信心邊界
++
++- 共用 helper 先移除同行 HTML tag，再限於單行判定，不跨句泛化。
++- 高信心 positive：`一筆新錢`、`一筆新的錢`；或裸 `新錢` 在同句後 0–16 字接「進場／投入／投資／買股」動作。
++- 明確排除 `新錢包`、`新錢幣`、`換新錢`；程式只定位，不自動換字，不推定法人流入、新增買盤、新鈔或資金來源。
++- `publicStyleText` 保留行號；完整 lint-ignore 與 HTML 註解遮罩，未成對邊界維持 fail-closed。
++
++## 唯一 owned test run
++
++- argv：`node --test podcast/tools/cowork-style.test.mjs podcast/tools/lint-deliverable.test.mjs`
++- exit：0
++- counts：81 tests；81 pass；0 fail；0 skipped；0 cancelled。
++- 原件：`test.argv`、`test.stdout`、`test.stderr`、`test.exit`。
++
++## After pins
++
++- `podcast/voice-profile-奎叔.md`: bytes `31134`; sha256 `254c26fa561f0188d2f1bac69aeec68a73845b3faac111e0e7438175095eda41`; blob `8db60c0be99980680bf955a73ad0bf4b52957938`
++- `podcast/decisions/owner-rulings.jsonl`: bytes `60120`; sha256 `3a36f505c53fdd655ab7a35f75811c79fb0fe3c4a2f1fa1c650ea72e1acdab45`; blob `b00540f87fe7eedd5456b2f0a048a2049bd8fc18`
++- `podcast/tools/lib/public-style-rules.mjs`: bytes `1579`; sha256 `23d307306bf612188eb05ac6dc79e19f969bc8c9f7a6d4c790b89f88066f54d1`; blob `d2773c83002e979677ba32e3bd25a5b11910cd57`
++- `podcast/tools/lib/cowork-style.mjs`: bytes `7638`; sha256 `d71ded61d99d97f600a55fc8a0839b348b9e1f0e624aebf3a03a489e45037f5d`; blob `7ff0d0892f2c6c36df86d5143fc1ea435af0447f`
++- `podcast/tools/lint-deliverable.mjs`: bytes `29308`; sha256 `a3d76f31e53fdf16b5e09130089a2610225e2381701d2fd48ad5d8728fc0192f`; blob `59e5acfd180818b9d21828f8bf863a8761c50f3f`
++- `podcast/tools/cowork-style.test.mjs`: bytes `13276`; sha256 `e5d95ca3852751d5e399fd97313fc25e1dfae9f4c5e8bfb1956bd46ded8d84aa`; blob `d628f6c3bce2e11ce6beff619ba9d0229fcec8ca`
++- `podcast/tools/lint-deliverable.test.mjs`: bytes `19192`; sha256 `30cfe0c7da2dc435e0eea638bb4f74238655e62a25ea787e868c1ec41fa64b88`; blob `3d006321aaef2192067ffad4b0abdc750063aba1`
++
++## Append-only ruling proof
++
++- 原 ruling prefix：58,598 bytes；SHA-256 `6fa389932d1f580c59d16cb07f09cc81f407c500844652c113de85402b4461c8`；preserved = true。
++- R072 只 append 一行；完整保留 R069 與既有 `findMoneyCostCalque` 行為。
++
++## 未測 gap
++
++- 未做整稿自然度語意判斷；linter PASS 不等於自然度驗收。
++- 未修改或測試 EP66 稿件。
++- 依窄票限制未跑 full CI、VM、FinMind、真行情、模型或外部網路。
+diff --git a/implementation/result.json b/implementation/result.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2773c6e8c5cf032bba1ec79a506075862f8328ea
+--- /dev/null
++++ b/implementation/result.json
+@@ -0,0 +1,83 @@
++{
++  "schema": "c10-implementation-result/v1",
++  "status": "APPLIED_NOT_ACCEPTED",
++  "base": "4487b6f3322eea55220fef8165021943e3468c04",
++  "matcher": {
++    "bounded_to_single_line": true,
++    "html_tags_removed_before_match": true,
++    "positive_shapes": [
++      "一筆新錢",
++      "一筆新的錢",
++      "裸「新錢」後 0–16 字內接進場／投入／投資／買股動作"
++    ],
++    "explicit_exclusions": [
++      "新錢包",
++      "新錢幣",
++      "換新錢"
++    ],
++    "automatic_replacement": false
++  },
++  "test": {
++    "argv": "node --test podcast/tools/cowork-style.test.mjs podcast/tools/lint-deliverable.test.mjs",
++    "exit": 0,
++    "tests": 81,
++    "passed": 81,
++    "failed": 0,
++    "stdout": "implementation/test.stdout",
++    "stderr": "implementation/test.stderr"
++  },
++  "owner_rulings_prefix": {
++    "bytes": 58598,
++    "sha256": "6fa389932d1f580c59d16cb07f09cc81f407c500844652c113de85402b4461c8",
++    "preserved": true
++  },
++  "after_pins": [
++    {
++      "path": "podcast/voice-profile-奎叔.md",
++      "bytes": 31134,
++      "sha256": "254c26fa561f0188d2f1bac69aeec68a73845b3faac111e0e7438175095eda41",
++      "git_blob": "8db60c0be99980680bf955a73ad0bf4b52957938"
++    },
++    {
++      "path": "podcast/decisions/owner-rulings.jsonl",
++      "bytes": 60120,
++      "sha256": "3a36f505c53fdd655ab7a35f75811c79fb0fe3c4a2f1fa1c650ea72e1acdab45",
++      "git_blob": "b00540f87fe7eedd5456b2f0a048a2049bd8fc18"
++    },
++    {
++      "path": "podcast/tools/lib/public-style-rules.mjs",
++      "bytes": 1579,
++      "sha256": "23d307306bf612188eb05ac6dc79e19f969bc8c9f7a6d4c790b89f88066f54d1",
++      "git_blob": "d2773c83002e979677ba32e3bd25a5b11910cd57"
++    },
++    {
++      "path": "podcast/tools/lib/cowork-style.mjs",
++      "bytes": 7638,
++      "sha256": "d71ded61d99d97f600a55fc8a0839b348b9e1f0e624aebf3a03a489e45037f5d",
++      "git_blob": "7ff0d0892f2c6c36df86d5143fc1ea435af0447f"
++    },
++    {
++      "path": "podcast/tools/lint-deliverable.mjs",
++      "bytes": 29308,
++      "sha256": "a3d76f31e53fdf16b5e09130089a2610225e2381701d2fd48ad5d8728fc0192f",
++      "git_blob": "59e5acfd180818b9d21828f8bf863a8761c50f3f"
++    },
++    {
++      "path": "podcast/tools/cowork-style.test.mjs",
++      "bytes": 13276,
++      "sha256": "e5d95ca3852751d5e399fd97313fc25e1dfae9f4c5e8bfb1956bd46ded8d84aa",
++      "git_blob": "d628f6c3bce2e11ce6beff619ba9d0229fcec8ca"
++    },
++    {
++      "path": "podcast/tools/lint-deliverable.test.mjs",
++      "bytes": 19192,
++      "sha256": "30cfe0c7da2dc435e0eea638bb4f74238655e62a25ea787e868c1ec41fa64b88",
++      "git_blob": "3d006321aaef2192067ffad4b0abdc750063aba1"
++    }
++  ],
++  "untested_gaps": [
++    "未做整稿自然度語意判斷；依工單交由整稿互審。",
++    "未修改或測試 EP66 稿件。",
++    "未跑 full CI、VM、FinMind、真行情、模型或外部網路。"
++  ]
++}
+diff --git a/implementation/test.argv b/implementation/test.argv
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3dd070c633da231f591411834090e4e66acecab
+--- /dev/null
++++ b/implementation/test.argv
+@@ -0,0 +1 @@
++node --test podcast/tools/cowork-style.test.mjs podcast/tools/lint-deliverable.test.mjs
+diff --git a/implementation/test.exit b/implementation/test.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/implementation/test.exit
+@@ -0,0 +1 @@
++0
+diff --git a/implementation/test.stderr b/implementation/test.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/implementation/test.stdout b/implementation/test.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..56af26604205b05cfa05c0d338766e357fcaeb1a
+--- /dev/null
++++ b/implementation/test.stdout
+@@ -0,0 +1,496 @@
++TAP version 13
++# Subtest: 口播與標題擋錢變貴類直譯，保留具體利率與估值說法
++ok 1 - 口播與標題擋錢變貴類直譯，保留具體利率與估值說法
++  ---
++  duration_ms: 8.987127
++  type: 'test'
++  ...
++# Subtest: 兩種 Cowork profile 只攔高信心金融「新錢」直譯，保留日常用法
++ok 2 - 兩種 Cowork profile 只攔高信心金融「新錢」直譯，保留日常用法
++  ---
++  duration_ms: 6.313362
++  type: 'test'
++  ...
++# Subtest: 破折號與報告式宣告列出檔名行號，不把負號或英文連字符當破折號
++ok 3 - 破折號與報告式宣告列出檔名行號，不把負號或英文連字符當破折號
++  ---
++  duration_ms: 0.398005
++  type: 'test'
++  ...
++# Subtest: 公開口播粗體硬擋，標題敘述只提示；密度不杜撰自然度門檻
++ok 4 - 公開口播粗體硬擋，標題敘述只提示；密度不杜撰自然度門檻
++  ---
++  duration_ms: 0.668882
++  type: 'test'
++  ...
++# Subtest: 保留使用者喜歡的判斷、條件句與自然的第一人稱
++ok 5 - 保留使用者喜歡的判斷、條件句與自然的第一人稱
++  ---
++  duration_ms: 1.046583
++  type: 'test'
++  ...
++# Subtest: 內部備查與 HTML 註解不冒充公開文字，同一行公開文字仍需檢查
++ok 6 - 內部備查與 HTML 註解不冒充公開文字，同一行公開文字仍需檢查
++  ---
++  duration_ms: 0.345059
++  type: 'test'
++  ...
++# Subtest: 框架開場依明文攔截；一般句中用法只提示，保留內容判斷
++ok 7 - 框架開場依明文攔截；一般句中用法只提示，保留內容判斷
++  ---
++  duration_ms: 0.486925
++  type: 'test'
++  ...
++# Subtest: 基礎詞法與 EP55 口播載體規則分開；描述可保留免責
++ok 8 - 基礎詞法與 EP55 口播載體規則分開；描述可保留免責
++  ---
++  duration_ms: 0.785977
++  type: 'test'
++  ...
++# Subtest: §13B 明文自保旁白會擋，會改變判斷的資訊狀態不會被誤殺
++ok 9 - §13B 明文自保旁白會擋，會改變判斷的資訊狀態不會被誤殺
++  ---
++  duration_ms: 0.975789
++  type: 'test'
++  ...
++# Subtest: 口吻密度印每萬中文字真數值，零次與高密度均只供review
++ok 10 - 口吻密度印每萬中文字真數值，零次與高密度均只供review
++  ---
++  duration_ms: 0.832048
++  type: 'test'
++  ...
++# Subtest: JS 口吻計數與 Python 原算法交叉核對，公開範圍先排除內部備查
++ok 11 - JS 口吻計數與 Python 原算法交叉核對，公開範圍先排除內部備查
++  ---
++  duration_ms: 3785.486817
++  type: 'test'
++  ...
++# Subtest: EP55 起正式寫稿檢查涵蓋稿與標題，不追溯凍結 EP54、不要求 MUST-SAY
++ok 12 - EP55 起正式寫稿檢查涵蓋稿與標題，不追溯凍結 EP54、不要求 MUST-SAY
++  ---
++  duration_ms: 1.405142
++  type: 'test'
++  ...
++# Subtest: 與既有 linter 共用雙破折號規則；單個 dash 不擅自升格、固定名單不用九家寫死
++ok 13 - 與既有 linter 共用雙破折號規則；單個 dash 不擅自升格、固定名單不用九家寫死
++  ---
++  duration_ms: 4.484731
++  type: 'test'
++  ...
++# Subtest: 唯讀 CLI 實際輸出密度與錯誤 exit code，不改輸入檔
++ok 14 - 唯讀 CLI 實際輸出密度與錯誤 exit code，不改輸入檔
++  ---
++  duration_ms: 192.949531
++  type: 'test'
++  ...
++# Subtest: 真 CLI 區分口播與描述免責，EP54 舊稿不追套
++ok 15 - 真 CLI 區分口播與描述免責，EP54 舊稿不追套
++  ---
++  duration_ms: 533.659411
++  type: 'test'
++  ...
++# Subtest: 各種公開交付物都攔錢變貴直譯，圖卡換色標籤不能漏檢
++ok 16 - 各種公開交付物都攔錢變貴直譯，圖卡換色標籤不能漏檢
++  ---
++  duration_ms: 2949.240949
++  type: 'test'
++  ...
++# Subtest: podcast、card、report 攔金融「新錢」直譯並保留日常用法與遮罩
++ok 17 - podcast、card、report 攔金融「新錢」直譯並保留日常用法與遮罩
++  ---
++  duration_ms: 9182.492723
++  type: 'test'
++  ...
++# Subtest: EP55+ 口播零免責通過，加免責被擋；圖卡要求與歷史稿保持
++ok 18 - EP55+ 口播零免責通過，加免責被擋；圖卡要求與歷史稿保持
++  ---
++  duration_ms: 1349.22153
++  type: 'test'
++  ...
++# Subtest: EP58+ 比喻禁用表讀當集 voice 快照；root 增詞不回溯判紅，快照損壞判紅
++ok 19 - EP58+ 比喻禁用表讀當集 voice 快照；root 增詞不回溯判紅，快照損壞判紅
++  ---
++  duration_ms: 571.333213
++  type: 'test'
++  ...
++# Subtest: EP55+ 最終交付 linter 同步口吻裁示，不把 Cowork 已放行的自然用詞重新擋下
++ok 20 - EP55+ 最終交付 linter 同步口吻裁示，不把 Cowork 已放行的自然用詞重新擋下
++  ---
++  duration_ms: 1428.455918
++  type: 'test'
++  ...
++# Subtest: 共用破折號規則在真 linter 會攔公開雙破折號，單個 dash 保留舊行為
++ok 21 - 共用破折號規則在真 linter 會攔公開雙破折號，單個 dash 保留舊行為
++  ---
++  duration_ms: 1187.602879
++  type: 'test'
++  ...
++# Subtest: 同一行 lint-ignore 起訖不吃掉之後公開全文；註解旁的公開文字仍檢查
++ok 22 - 同一行 lint-ignore 起訖不吃掉之後公開全文；註解旁的公開文字仍檢查
++  ---
++  duration_ms: 1503.510756
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 中文全形正確
++ok 23 - 規則 6 · 中文全形正確
++  ---
++  duration_ms: 192.268774
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 中文省略「星期」前綴也收（舊卡）
++ok 24 - 規則 6 · 中文省略「星期」前綴也收（舊卡）
++  ---
++  duration_ms: 188.847664
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 英文正確
++ok 25 - 規則 6 · 英文正確
++  ---
++  duration_ms: 185.694736
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 英文大小寫不拘
++ok 26 - 規則 6 · 英文大小寫不拘
++  ---
++  duration_ms: 185.911065
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 中文算錯要擋
++ok 27 - 規則 6 · 中文算錯要擋
++  ---
++  duration_ms: 183.825566
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 英文算錯要擋
++ok 28 - 規則 6 · 英文算錯要擋
++  ---
++  duration_ms: 200.430589
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 完全沒帶星期要擋
++ok 29 - 規則 6 · 完全沒帶星期要擋
++  ---
++  duration_ms: 189.173323
++  type: 'test'
++  ...
++# Subtest: 規則 6 · regression guard：歷史中文卡不得被判紅
++ok 30 - 規則 6 · regression guard：歷史中文卡不得被判紅
++  ---
++  duration_ms: 184.940205
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 同一行兩個日期，錯的那個要被點名
++ok 31 - 規則 6 · 同一行兩個日期，錯的那個要被點名
++  ---
++  duration_ms: 192.82289
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 中文星期表七天都要對
++ok 32 - 規則 6 · 中文星期表七天都要對
++  ---
++  duration_ms: 195.955261
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 英文星期表七天都要對
++ok 33 - 規則 6 · 英文星期表七天都要對
++  ---
++  duration_ms: 223.980729
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 不存在的日期要擋（正規化後星期剛好對）
++ok 34 - 規則 6 · 不存在的日期要擋（正規化後星期剛好對）
++  ---
++  duration_ms: 182.800573
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 不存在的日期·中文
++ok 35 - 規則 6 · 不存在的日期·中文
++  ---
++  duration_ms: 190.333327
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 雙後綴要擋（中文對＋英文錯）
++ok 36 - 規則 6 · 雙後綴要擋（中文對＋英文錯）
++  ---
++  duration_ms: 188.779789
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 雙後綴要擋（英文對＋中文錯）
++ok 37 - 規則 6 · 雙後綴要擋（英文對＋中文錯）
++  ---
++  duration_ms: 205.961559
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 半殘後綴：（星期）
++ok 38 - 規則 6 · 半殘後綴：（星期）
++  ---
++  duration_ms: 200.825405
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 半殘後綴：(Tu)
++ok 39 - 規則 6 · 半殘後綴：(Tu)
++  ---
++  duration_ms: 197.894998
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 全名後綴：(Tuesday)
++ok 40 - 規則 6 · 全名後綴：(Tuesday)
++  ---
++  duration_ms: 186.734095
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 「週」不是合法前綴：（週二）
++ok 41 - 規則 6 · 「週」不是合法前綴：（週二）
++  ---
++  duration_ms: 190.812643
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 合法後綴後面再掛壞的·英文
++ok 42 - 規則 6 · 合法後綴後面再掛壞的·英文
++  ---
++  duration_ms: 187.090754
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 合法後綴後面再掛壞的·全名
++ok 43 - 規則 6 · 合法後綴後面再掛壞的·全名
++  ---
++  duration_ms: 192.996884
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 合法後綴後面再掛壞的·中文週
++ok 44 - 規則 6 · 合法後綴後面再掛壞的·中文週
++  ---
++  duration_ms: 189.163639
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 合法後綴後面再掛壞的·半殘
++ok 45 - 規則 6 · 合法後綴後面再掛壞的·半殘
++  ---
++  duration_ms: 191.800649
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 「禮拜」也是壞後綴
++ok 46 - 規則 6 · 「禮拜」也是壞後綴
++  ---
++  duration_ms: 191.667319
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 合法後綴後面掛「禮拜」
++ok 47 - 規則 6 · 合法後綴後面掛「禮拜」
++  ---
++  duration_ms: 190.457572
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 一般註記不算星期後綴·中文
++ok 48 - 規則 6 · 一般註記不算星期後綴·中文
++  ---
++  duration_ms: 200.090304
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 一般註記不算星期後綴·英文
++ok 49 - 規則 6 · 一般註記不算星期後綴·英文
++  ---
++  duration_ms: 197.809511
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 財經三字母縮寫不算星期·ADR
++ok 50 - 規則 6 · 財經三字母縮寫不算星期·ADR
++  ---
++  duration_ms: 186.000401
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 財經三字母縮寫不算星期·ETF
++ok 51 - 規則 6 · 財經三字母縮寫不算星期·ETF
++  ---
++  duration_ms: 211.251069
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 財經三字母縮寫不算星期·YoY
++ok 52 - 規則 6 · 財經三字母縮寫不算星期·YoY
++  ---
++  duration_ms: 205.621332
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 財經三字母縮寫不算星期·QoQ
++ok 53 - 規則 6 · 財經三字母縮寫不算星期·QoQ
++  ---
++  duration_ms: 221.236591
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 時區縮寫不算星期·UTC
++ok 54 - 規則 6 · 時區縮寫不算星期·UTC
++  ---
++  duration_ms: 212.517458
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 以 sat 開頭但不是星期·Satellite
++ok 55 - 規則 6 · 以 sat 開頭但不是星期·Satellite
++  ---
++  duration_ms: 197.730384
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 以 mon 開頭但不是星期·Monthly
++ok 56 - 規則 6 · 以 mon 開頭但不是星期·Monthly
++  ---
++  duration_ms: 214.218009
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 以「週」開頭但不是星期·週報
++ok 57 - 規則 6 · 以「週」開頭但不是星期·週報
++  ---
++  duration_ms: 215.487773
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 以「週」開頭但不是星期·週期
++ok 58 - 規則 6 · 以「週」開頭但不是星期·週期
++  ---
++  duration_ms: 203.582714
++  type: 'test'
++  ...
++# Subtest: 規則 6 · 跨行的第二筆錯誤也要抓到
++ok 59 - 規則 6 · 跨行的第二筆錯誤也要抓到
++  ---
++  duration_ms: 193.504804
++  type: 'test'
++  ...
++# Subtest: HTML 屬性裡的日期不算日期標籤
++ok 60 - HTML 屬性裡的日期不算日期標籤
++  ---
++  duration_ms: 200.467509
++  type: 'test'
++  ...
++# Subtest: card HTML 的 data:image base64 payload 不算公開文案
++ok 61 - card HTML 的 data:image base64 payload 不算公開文案
++  ---
++  duration_ms: 198.549292
++  type: 'test'
++  ...
++# Subtest: data:image 外面的可見 GLM 仍要擋
++ok 62 - data:image 外面的可見 GLM 仍要擋
++  ---
++  duration_ms: 204.921099
++  type: 'test'
++  ...
++# Subtest: §13B 自保話術必擋 1
++ok 63 - §13B 自保話術必擋 1
++  ---
++  duration_ms: 210.248297
++  type: 'test'
++  ...
++# Subtest: §13B 自保話術必擋 2
++ok 64 - §13B 自保話術必擋 2
++  ---
++  duration_ms: 196.759867
++  type: 'test'
++  ...
++# Subtest: §13B 自保話術必擋 3
++ok 65 - §13B 自保話術必擋 3
++  ---
++  duration_ms: 184.405846
++  type: 'test'
++  ...
++# Subtest: §13B 自保話術必擋 4
++ok 66 - §13B 自保話術必擋 4
++  ---
++  duration_ms: 186.863677
++  type: 'test'
++  ...
++# Subtest: §13B 自保話術必擋 5
++ok 67 - §13B 自保話術必擋 5
++  ---
++  duration_ms: 197.297049
++  type: 'test'
++  ...
++# Subtest: §13B 自保話術必擋 6
++ok 68 - §13B 自保話術必擋 6
++  ---
++  duration_ms: 186.159544
++  type: 'test'
++  ...
++# Subtest: §13B 自保話術必擋 7
++ok 69 - §13B 自保話術必擋 7
++  ---
++  duration_ms: 175.055352
++  type: 'test'
++  ...
++# Subtest: §13B 自保話術必擋 8
++ok 70 - §13B 自保話術必擋 8
++  ---
++  duration_ms: 185.595352
++  type: 'test'
++  ...
++# Subtest: §13B 自保話術必擋 9
++ok 71 - §13B 自保話術必擋 9
++  ---
++  duration_ms: 192.978129
++  type: 'test'
++  ...
++# Subtest: §13B 自保話術必擋 10
++ok 72 - §13B 自保話術必擋 10
++  ---
++  duration_ms: 188.980583
++  type: 'test'
++  ...
++# Subtest: §13B 自保話術必擋 11
++ok 73 - §13B 自保話術必擋 11
++  ---
++  duration_ms: 191.839472
++  type: 'test'
++  ...
++# Subtest: §13B 自保話術必擋 12
++ok 74 - §13B 自保話術必擋 12
++  ---
++  duration_ms: 246.055915
++  type: 'test'
++  ...
++# Subtest: §13B 必要資料邊界放行 1
++ok 75 - §13B 必要資料邊界放行 1
++  ---
++  duration_ms: 253.481446
++  type: 'test'
++  ...
++# Subtest: §13B 必要資料邊界放行 2
++ok 76 - §13B 必要資料邊界放行 2
++  ---
++  duration_ms: 197.785972
++  type: 'test'
++  ...
++# Subtest: §13B 必要資料邊界放行 3
++ok 77 - §13B 必要資料邊界放行 3
++  ---
++  duration_ms: 203.684873
++  type: 'test'
++  ...
++# Subtest: §13B 必要資料邊界放行 4
++ok 78 - §13B 必要資料邊界放行 4
++  ---
++  duration_ms: 202.945433
++  type: 'test'
++  ...
++# Subtest: EP51 起 Podcast 同一句雙重否定必擋
++ok 79 - EP51 起 Podcast 同一句雙重否定必擋
++  ---
++  duration_ms: 195.586046
++  type: 'test'
++  ...
++# Subtest: Podcast 正面直述與單一必要邊界放行
++ok 80 - Podcast 正面直述與單一必要邊界放行
++  ---
++  duration_ms: 210.138307
++  type: 'test'
++  ...
++# Subtest: §13B 內部 HTML 註解不算公開自保話術
++ok 81 - §13B 內部 HTML 註解不算公開自保話術
++  ---
++  duration_ms: 199.281003
++  type: 'test'
++  ...
++1..81
++# tests 81
++# suites 0
++# pass 81
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 35014.554919
+diff --git a/podcast/decisions/owner-rulings.jsonl b/podcast/decisions/owner-rulings.jsonl
+index c28d1b0448868ce89762f66cca8d2401801d4ba0..b00540f87fe7eedd5456b2f0a048a2049bd8fc18 100644
+--- a/podcast/decisions/owner-rulings.jsonl
++++ b/podcast/decisions/owner-rulings.jsonl
+@@ -45,25 +45,26 @@
+ {"id":"R047","date":"2026-10-01","topic":"Cowork 週三週五排程改為只讀回報＋週三產業地圖頁","owner_words_verbatim":false,"owner_words":"同意建議：改成「只回報狀態，加上更新週三產業地圖頁」。它的回報照舊推播到你手機，不另外存檔，因為內容多半跟 pipeline 自己的紀錄重複。","operationalized":"Cowork 週三週五排程（claude.ai trigger `trig_01MdbaS6jd2FfFLD9NXCPvp5`）的保存指令，由舊的「你是研究與全稿的唯一主筆」改為：只讀狀態回報＋週三原生產業地圖 Artifact 後置 lane；不取 guard、不寫 staged／review／inbox；回報照舊推播，不另建 repo 回報檔。","evidence":"review/feedback-loop-owner-decisions-2026-10-01.md 第 3 題","status":"current","supersedes":null,"superseded_by":null,"recorded_by":"claude-code","schema_version":"owner-ruling/1"}
+ {"id":"R048","date":"2026-10-01","topic":"錄音時程目標與可錄門檻（待可行性評估）","owner_words_verbatim":true,"owner_words":"我的理想是3:30資料到手，我要在四點半前錄音，所以第四點這樣做，你們辦得到嗎？","operationalized":"本人錄音日時程目標：15:30 資料到手、16:30 前開錄。本人回覆時附上的建議是維持雙審（主筆自審 → Claude 第二讀 → Codex 跨模型 → 最後互讀 → 同版 check-recording-ready → Notion），但同時問此時限能否做到，所以可錄門檻仍屬待本人確認；在本人確認前，`cowork-workflow.md` 對可錄門檻「待本人決定」的狀態不變，production 維持現行雙審順序。","evidence":"review/feedback-loop-owner-decisions-2026-10-01.md 第 4 題","status":"proposed","supersedes":null,"superseded_by":null,"recorded_by":"claude-code","schema_version":"owner-ruling/1"}
+ {"id":"R049","date":"2026-10-01","topic":"R045 operationalized 限縮更正（Codex 反證）","owner_words_verbatim":false,"source_type":"claude-correction","owner_words":"（無。本筆只限縮 R045 的 operationalized，不代記本人新話）","operationalized":"有具體口吻候選時，本機 Claude Code 在有該集實錄後提出窄 diff，Codex 核對歸屬與實錄；錄音 binding 可作既有證據核對，但不把「每集必提」或「binding 完成才可修」宣稱為本人裁示。三支口吻工具的程式歸 Code，其餘沿 R045。","evidence":".tmp/podcast-feedback-loop/discussion.md Round 9（Codex 反證）；review/feedback-loop-owner-decisions-2026-10-01.md 第 1 題","status":"current","supersedes":"R045","superseded_by":null,"recorded_by":"claude-code","schema_version":"owner-ruling/1"}
+ {"id":"R050","date":"2026-10-01","topic":"錄音日 Codex 審查範圍：全稿（選項 A）","owner_words_verbatim":false,"owner_words":"A：審全稿。就是現在的做法，時間比較緊。","operationalized":"錄音日可錄門檻維持雙審，且錄音日 Codex 審全稿：主筆自審 → Claude 第二讀 → Codex 跨模型全稿反證 → Claude 最後互讀 → 同版完整 check-recording-ready → Notion 唯一錄音版與讀回。前一天先審過的全稿不能替代錄音日 Codex 全稿。","evidence":"review/feedback-loop-owner-decisions-2026-10-01.md〈本人第二則回覆〉","status":"current","supersedes":null,"superseded_by":null,"recorded_by":"claude-code","schema_version":"owner-ruling/1"}
+ {"id":"R051","date":"2026-10-01","topic":"錄音日時程與逾時處置（取代 R048 proposed）","owner_words_verbatim":true,"owner_words":"最晚五點，你們現在就可以一直模擬，然後看出稿速度","operationalized":"錄音日目標沿 R048：15:30 資料到手、16:30 前開錄。16:20 仍未達可錄（兩方同版 ACCEPT、完整 check-recording-ready、Notion 讀回）就延後錄音，最晚 17:00（判讀：本人選延後並設上限）；不得降低門檻或把未審差異標可錄。17:00 仍未可錄的處置本人未裁示，屆時具名回報阻擋與原因並請本人決定。另依本人指示，Claude＋Codex 立即以隔離的模擬重播量測新時程的出稿速度。","evidence":"review/feedback-loop-owner-decisions-2026-10-01.md〈本人第二則回覆〉","status":"current","supersedes":"R048","superseded_by":null,"recorded_by":"claude-code","schema_version":"owner-ruling/1"}
+ {"id": "R052", "date": "2026-10-01", "topic": "Notion 讀寫權責：Claude 與 Codex 共同維護（含 Cowork）", "owner_words_verbatim": true, "owner_words": "notion你們兩個共同維護，包含cowork", "operationalized": "推翻「Notion 只由 Codex 讀寫、不委派 Claude」的舊規則（主 repo AGENTS.md:41-43；podcast INDEX.md:27 Notion 直連 LOCK 2026-07-15；cowork-workflow.md:153、:178）。Claude Code、Codex、Cowork 雲端排程都可讀寫 Notion，各用自己的連線（Codex：token-backed stdio `notion` MCP；Claude Code：claude.ai Notion connector；Cowork：trigger 已掛的 Notion connector），不互抄憑證。保留安全紀律：改前 fetch exact、窄改、改後讀回核對 block 順序與數量；不印憑證；不用 SQLite 快取代替 live 頁；同頁同時只一個 writer。細節見主 repo docs/decisions/2026-10-01-notion-joint-maintenance.md。", "evidence": "本對話 2026-10-01 本人回覆 Claude 詢問 Notion A/B/C 選項時的原話；前文 .tmp/disk-space-strategy/discussion.md R19", "status": "current", "supersedes": null, "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+ {"id": "R053", "date": "2026-10-01", "topic": "Cowork 改為週四週六讀 Notion 原稿給口吻品味建議；Claude／Codex 錄音前一天吸收；週三週五 Claude 主筆、Codex 互審", "owner_words_verbatim": true, "owner_words": "cowork其實只要在週四跟週六去讀notion的週三週五podcast原稿，然後給出口吻跟品味的修改建議然後回饋在noiton，放在一個你們約定好可以讀的地方即可，你跟codex要固定在錄節目前一天觸發去看這個優化建議到你們持續優化的腳本或程式中，然後週三跟週五你主筆，codex互審", "operationalized": "Cowork 排程改成週四、週六各一次：只讀 Notion 上週三／週五集數頁原稿，把口吻與品味修改建議寫到 Notion 約定的建議頁；純雲端，不讀本機、不綁資料夾、不需本機 VM。Claude 與 Codex 在錄音前一天（週二、週四）固定觸發，讀新建議並吸收進持續優化的腳本或程式（voice lexicon、風格規則、工具）。週三、週五由 Claude 主筆、Codex 互審，沿用 R045／R050。待本人確認的判讀：(1) R047 的週三產業地圖 Artifact 與錄音日狀態回報不再屬於 Cowork；(2) 判讀為 Artifact 改由週三主筆 Claude 更新、狀態回報由主筆流程自行回報。", "evidence": "本對話 2026-10-01 下午本人訊息（在磁碟與 Cowork 雲端遷移討論中途）", "status": "current", "supersedes": "R047（Cowork 的狀態回報與週三 Artifact 職責；待本人確認判讀）", "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+ {"owner_words_verbatim": true, "status": "current", "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1", "date": "2026-10-01", "id": "R054", "topic": "錄音日狀態推播改走 Telegram bot（原 Cowork 手機推播職責）", "owner_words": "用telegram bot推播", "operationalized": "回答 Claude 提的 G2（錄音日手機狀態推播：Telegram bot 或不需要）。錄音日的製作狀態推播由 Mac 端既有 production-notify 加第二個 transport 經 Telegram bot 送出（.env.local 既有 TELEGRAM_BOT_TOKEN／TELEGRAM_CHAT_ID，不印值）；沿用同一事件 signature、分 channel 記錄成功／失敗並分別重試；成功判準是 HTTP 200 且回應 ok:true，不沿用 scripts/notify-handoff.sh 失敗也 exit 0 的語義；手機實收以本人實機收到為準；推播失敗不阻擋交付。不再由 Cowork 推。", "evidence": "本對話 2026-10-01 15:00 左右本人回覆 Claude 的四題決策清單（第 2 題）", "supersedes": "R047 中 Cowork 錄音日手機推播的部分"}
+ {"owner_words_verbatim": true, "status": "current", "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1", "date": "2026-10-01", "id": "R055", "topic": "確認 R053 判讀：Cowork 只負責事後優化建議；10/02 不重開舊排程", "owner_words": "cowork只負責事後優化建議，當然就不用開", "operationalized": "回答 Claude 的第 3 題（10/02 EP60 是否暫時重開舊 Cowork 排程以保留手機推播）：不開。並確認 R053 的判讀 (1)：R047 給 Cowork 的錄音日狀態回報與週三產業地圖 Artifact 都不再屬於 Cowork；Cowork 只在週四、週六讀 Notion 原稿給口吻與品味的事後優化建議。舊 trigger trig_01MdbaS6jd2FfFLD9NXCPvp5 維持 enabled=false。週三產業地圖 Artifact 由誰負責或是否停掉，本人尚未裁示（G1）。", "evidence": "本對話 2026-10-01 15:00 左右本人回覆 Claude 的四題決策清單（第 3 題）", "supersedes": "R053 operationalized 中『待本人確認的判讀 (1)』→ 已確認"}
+ {"id": "R056", "date": "2026-10-01", "topic": "「已播完」以 RSS 為準，不等逐字稿", "owner_words_verbatim": true, "owner_words": "不是跟你說過已播完，去看rss就好", "operationalized": "集數是否已播完，以 Firstory RSS（tools/sync-published-registry.py 的 RSS_URL）上有該集 item 為準：標題前綴 EP.<N>｜、guid、pubDate、enclosure 齊全。registry 由 sync-published-registry.py --write 依 RSS 證據改成 published（EP59 已於 2026-10-01 15:2x 依此更新：pub_date_taipei 2026-09-30(Wed) 23:43）。產業地圖系列的 covered 判定改為『registry published（RSS 證明）』即可成立，逐字稿與 spoken anchor 改為事後補充、不再是 covered 的閘門；需修改 prepare-industry-map-week.mjs finalizeState 與 validateState，由 Claude 實作、Codex 互審，須在 2026-10-06(Tue) 前完成，讓 10/07 EP61 備料不被 EP59 擋住。", "evidence": "本對話 2026-10-01 15:2x 本人回覆（Claude 先前說 EP59 要逐字稿才能標已播完）", "status": "current", "supersedes": "prepare-industry-map-week.mjs:446 註解與 finalizeState 的『covered＝published＋同集 transcript＋8 字以上 anchor』程式規則", "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+ {"id": "R057", "date": "2026-10-01", "topic": "週三產業地圖 Artifact 保留，改走 Notion（雲端更新，不用本機 VM）", "owner_words_verbatim": true, "owner_words": "產業地圖一樣用notion這樣會比較省硬碟空間對吧", "operationalized": "判讀為回答 G1：週三產業地圖 Artifact 保留，比照 R053 審稿線改成純雲端——Mac 程式每週三把地圖需要的精簡投影（課表週次、系列進度、當週詳解所需欄位，附來源 SHA）寫到 Notion 私有頁，雲端週三排程讀 Notion 後原生更新同一份 Artifact（ID 1c6b1176-c19e-40a8-bb2a-4ac1198bce5c），不再使用本機 VM。磁碟事實（Claude 10/01 實測）：省空間來自退役 VM（vm_bundles du 8.5 GiB），不是來自把資料搬進 Notion；地圖每週核心資料約 93 KB、整個 產業地圖/ 71 MB（research 49M、qa 19M），資料檔仍留在 Mac 供週三節目程式逐檔驗 SHA。Artifact 免核准重發須符合官方五條件，實作前以隔離 Run now 驗同 URL 讀回。判讀若不符本人原意以本人更正為準。", "evidence": "本對話 2026-10-01 15:2x 本人訊息（Claude 先前提出 G1：停掉或保留改雲端更新）", "status": "current", "supersedes": "R047 中 Cowork 以本機 VM 更新週三 Artifact 的部分（判讀）", "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+ {"id": "R058", "date": "2026-10-01", "topic": "週三產業地圖雲端發布的取捨：選甲（接受偶爾停舊版／pending，人工修）", "owner_words_verbatim": true, "owner_words": "甲", "operationalized": "回答 Claude 的二選一（甲：接受偶爾停在舊版或標 pending、需人工修，設計簡單、目標 2026-10-14 上線；乙：保證自動修回最新版、需另建可持續重試且能擋舊發布的單一佇列）。依此，週三地圖線採 v2.10（.tmp/cowork-cloud-migration/discussion.md R27）：只發布發布前當場重驗通過的候選；受控程式永不 force／delete（不等於版本單調）；週三盡力收斂＋週四唯讀偵測失配並通知，失配可能持續到人工處置；有 receipt 的結果可追（先寫 intent、結果不明標 unknown/pending 再原生對帳），不保證逐次完整收據；不保證無短暫倒退或重複版本。", "evidence": "本對話 2026-10-01 16:0x 本人回覆「甲」", "status": "current", "supersedes": null, "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+ {"id":"R059","date":"2026-10-07","topic":"週三第一段大盤週報＋本週族群榜要算到錄音當天收盤","owner_words_verbatim":true,"owner_words":"我notion的講稿版本是算到昨天，到底在幹嘛，怎麼會只給我記錄到昨天","operationalized":"EP61 錯過 preclose 走 late-start，候選底凍結到 10/6，主筆照「明說不含錄音日」的投影寫第一段，送審又把研究包縮成兩日配合稿，結果錄好的第一段只算到前一天；錄音日 10/7 收盤的 market-pack／sector-board 16:15–16:17 已就緒卻沒用。自 EP62 起：週三第一段（大盤週報＋本週族群榜）在錄音日收盤資料已驗就緒時，必須用該錄音日投影，口播明說算到哪天收盤，法人較晚時在引用處另說法人截至哪天；late-start／preclose 的凍結候選底只保留候選事前性，不再限制第一段；正常 preclose＋postclose-delta 路徑同樣適用，不論主張是否改判。資料未就緒時如實標示較早截點，不宣稱已含錄音日；已就緒後來源消失或損壞要擋。Friday 不適用。EP61 已錄，不倒改。","evidence":"本對話 2026-10-07 22:5x 本人原話；同晚另一句「到底為什麼會犯這麼大的錯誤，我已經錄完了」。根因查證見 .tmp/card-repair-20261007/charter.md 事實 7 與 Codex／Pi 設計審查 §R3。","status":"current","supersedes":null,"superseded_by":null,"recorded_by":"claude-code","schema_version":"owner-ruling/1"}
+ {"id":"R060","date":"2026-10-07","topic":"Podcast 圖卡改在 VM 製作","owner_words_verbatim":true,"owner_words":"以後再vm這裡做圖卡","operationalized":"圖卡 lane（podcast-card-trigger.sh／run-podcast-production-tick.mjs）歸 jcv-code-dev 上的獨立 jcv-podcast repo 執行，不再假設 Mac 的 com.jiucai.podcast.cards 會出卡。正式 VM／Mac 接線或延長臨時 runtime 時，enabledLanes 要含 cards、安裝 jcv-podcast-today-cards.timer 並列入停用清單。本裁示不延長 2026-10-07 臨時 runtime，也不等於正式環境已切換；切換另案。","evidence":"本對話 2026-10-07 19:5x 本人回覆「以後再vm這裡做圖卡」（回應圖卡為何沒做的診斷）；同晚 19:52 依此加開 cards lane。","status":"current","supersedes":null,"superseded_by":null,"recorded_by":"claude-code","schema_version":"owner-ruling/1"}
+ {"id":"R061","date":"2026-10-09","topic":"資料模式族群榜卡不能當正式公開卡","owner_words_verbatim":true,"owner_words":"b","operationalized":"本人在兩案中選 B（不行：正式卡一律要有本集觀點，資料模式只當沒觀點時的草稿底；A 為可以）。族群榜卡同名 HTML 卡片根節點（唯一一處、集號相符）的 data-verdict-mode 決定正式資格：EP61 認 episode-verdict（本集定調）或 editorial；EP62 起只認 episode-verdict，因 editorial 的定調不綁已採用稿；data／presentation 模式只算草稿。圖卡 job inventory 判 MISSING、check-ep-deliverables 判 FAIL；該 HTML 進雙方簽收 subject；每個寫已驗收回執的出口在最後一次 await 後重新盤點。EP61 定調仍是上游手寫的 root card-verdict.json（圖卡來源）。自 EP62 起週三族群榜定調由圖卡產製者讀已採用 draft.md 第一段口播，寫 card-verdict.json（sector-card-verdict/v1，綁當版 draft.md 與 sector-board.json SHA），是圖卡產出、由雙方一起簽；Codex 審卡核對定調忠於稿；稿或榜改了定調就失效、交產製者重寫；缺 draft.md 時族群榜等上游、對帳單照做；稿裡沒有族群榜定調就不出正式族群榜。","evidence":"本對話 2026-10-09 本人回覆「b」，回應「資料模式族群榜卡能否當正式公開卡」的 A／B 兩案。","status":"current","supersedes":null,"superseded_by":null,"recorded_by":"claude-code","schema_version":"owner-ruling/1"}
+ {"id": "R062", "date": "2026-10-09", "topic": "EP62 兩輪互審額度用完後的改稿與可錄門檻", "owner_words_verbatim": true, "owner_words": "再跑一次修稿，但你自審就好，這樣速度快", "operationalized": "只限 EP62（2026-10-09(Fri)）一次。兩輪付費互審（Claude R1、Codex R2）都退稿、額度用完後，本人選擇再修一次稿，改由 Code（本機 Claude Code 對話）依 R2-01～R2-04 修稿並自審，不開第三輪 Claude＋Codex 互審、不重置交付額度。修稿後以既有 check-cowork-staged writing --check 驗證（PASS），事件帳經 promote-friday-events 既有入口升格（舊 canonical 備份並記 SHA），再以既有 tools/sync-staged-recording-notion.mjs 送 Notion 錄音頁。這不是雙簽採用收據，也不是 recording-ready：check-recording-ready 仍因缺採用收據與 canonical draft.md BLOCK，錄後收尾照原流程補，不倒填互審。不延伸到其他集，也不改變每集兩輪互審的預設。", "scope": "ep62 only", "artifacts": {"script_sha256": "ea3665db165d6adec7a1834af81e6bc7335994ddba22395412f4b4977be82aee", "title_sha256": "e4491e511ac483f64532914680dc97883f6aaf6b5482ab62d25cbc0b9789e36e", "event_forward_register_sha256": "8671373665f6f95d39564e42efc8ce192970898fb59de76080acfec3f7f6c66f", "event_review_verdicts_sha256": "6d532e2a8258299777f4ae09dc099bf50b01140fd58547f922164139db15f6e3", "superseded_canonical_events": {"ep62/event-review-verdicts.json": "a2dc33dfe27e4f51e97200b42a1cd89cb72ea2c35bf677aeab1a051d603cd5cd", "ep62/event-forward-register.json": "ccb8a6efef43c9e936f49771b765c33af853441bc3f808421d6cef5e3567b123"}}}
+ {"id": "R063", "date": "2026-10-11", "topic": "下週誰先表態：③新規則遞補版 shadow 並跑；①漏發時卡面寫明研究結論；不留空格", "owner_words_verbatim": true, "owner_words": "不要留空格，但你們之前有一個提議就是埋伏股可以延續兩到三周，到做個回次埋伏股真的兩到三周後有起漲嗎；（選項）開始並跑；寫明本週研究結論", "operationalized": "(1) 卡面不留空格。(2) ③流出要避新規則以新版本 shadow 實驗與 live q34-r6 前瞻並跑 8–12 個完整週、不上卡：A＝選股週還原報酬≤0 且超額≤0（價格確認轉弱）、B＝前一週超額≥0、C＝A∩B；三臂皆遞補——原兩席不合格時依原排序從同週候選池遞補符合者，全池都不合格仍補滿並標記「條件未過」。評分：中 +1、失準 −1、平手 0，不扣空席；升級須配對效用、最大失準幅度不更差、雙模型複審與本人裁示；失敗封存、不改寫已登記 cohort。Codex 主寫、Claude 審。(3) ①由研究主線發行；研究主線漏發（含雙方具名分歧）時，卡面寫明本週研究結論並註明未正式發行（例：本週研究結論：不選股，未正式發行），不寫成空格，也不冒充正式 CASH 發行；settlement 仍記 MISSED_ISSUANCE。(4) ①開獎窗不延長：回測顯示候選池 3 週內起漲率 14%、低於全市場隨機 24%（data/biaotai-review/2026-10-10/synthesis.md）。", "scope": "EP62 起"}
+ {"id": "R064", "date": "2026-10-11", "topic": "已凍結週五輪播卡的「只改文案」修訂入口；EP62 用 R063 新版", "owner_words_verbatim": true, "owner_words": "（選項）做修訂入口，EP62 用新版", "operationalized": "新增已凍結 friday_carousel 的 copy-only amendment：只允許改白名單內的呈現文字（R063 的①研究結論文案、封面副標、卡④標題等），calls／roster／frozen-calls／分數／股票代號與所有選股資料必須逐位元組相同；新版 HTML／PNG／card-data 須雙方（Codex＋Claude）對同一 subject ACCEPT；寫 append-only 修訂收據綁原凍結收據 SHA、新檔 SHA、欄位差異、R064 與審查者，不改寫原凍結收據；下游（freeze／verify published-calls、圖卡 job、check-ep-deliverables、release gate）以最新有效修訂為當版。修訂完成前 EP62 該組卡不發布。", "scope": "EP62 起"}
+ {"id": "R065", "date": "2026-10-11", "topic": "下週誰先表態 ②③④ 直接換新挑法提升勝率；不設成交額底線", "owner_words_verbatim": true, "owner_words": "你打得説明我看不懂，我就是要換規則，提升勝率；不設底線", "operationalized": "自 EP64（2026-10-16 週五）起 live 改用第二輪三方共識挑法，不先 shadow：②從候選池取收盤最貼近 MA20 的 2 檔；③先取選股週還原報酬≤0 且超額≤0 者，組內取最貼近 MA20，不足 2 檔依同排序從未達條件者補滿；④從合格池取收盤最貼近 MA20 的 2 檔；均不設成交額底線；資格、冷卻、判定門檻與①研究主線不變；每格每週固定 2 檔不留空。舊排序（弱勢方張數÷發行股數）轉為背景對照紀錄，供日後檢討。EP62 已凍結的卡照現狀發布，不重選。回測依據 data/biaotai-review/2026-10-11-r2/synthesis.md（②13/18、③7/12、④16/16，掃描近似、小樣本）。此裁示取代 R063 對 ②③④『先 shadow 再升級』的程序；③ 既有 q3-confirmation shadow v1 照常記錄。", "scope": "EP64 起"}
+ {"id": "R066", "date": "2026-10-11", "topic": "EP62 下週族群表態改用 R065 新挑法重選（發布前、觀察週開始前）", "owner_words_verbatim": true, "owner_words": "（問：所以ep62是套用新的規則嗎；答覆後選擇）改新規則", "operationalized": "EP62 尚未發布、觀察週 2026-10-12(Mon) 尚未開始，依 R065 新挑法對已凍結的 EP62 掃描重選②③④（同一份凍結 evidence，不重抓行情）：②騰輝電子-KY（池僅 1 檔）、③華星光＋環球晶、④依新排序（唯讀示範為材料*-KY、致伸，以正式 preflight 結果為準）。須在 2026-10-12 09:00 前完成並重新封存；以 append-only 的重選收據取代原凍結席次，原凍結收據不改寫；舊席次（京元電子、富世達、尖點）轉入背景對照；新席次依現行流程跑 preflight、forecast contracts、雙方審查與卡片重出；①研究結論文案（R063／R064）保留。完成前 EP62 該組卡不發布；逾時則 EP62 照原凍結版、R065 自 EP64 起。", "scope": "EP62"}
+ {"id": "R067", "date": "2026-10-11", "topic": "圖卡刪去無用文字：EP62 下週族群表態（未發布）由 Codex 重改卡面文字", "owner_words_verbatim": true, "owner_words": "我發現你圖卡都喜歡加一些沒用的字，你讓codex重新改圖卡的字；（問：哪些卡還沒發、要一起改字；選）EP62 下週族群表態", "operationalized": "EP62 下週族群表態（已依 R066 登記並升格、尚未發布）由 Codex 主導刪去卡面無用文字（同一句重複出現、流程與方法說明、更新註記等），只動文字；名單、代號、數字、觀察窗、判定門檻、契約與計分母體不變。以 append-only 文案修訂紀錄疊在 R066 之後，修訂前 bytes 留存；Codex＋Claude 對同一版 1080／240 實看簽核後才換卡。同一刪字原則改進下週族群表態出卡模板，之後的卡不再產生這些字。已發布的卡不動。", "scope": "EP62 下週族群表態；下週族群表態出卡模板"}
+ {"id": "R068", "date": "2026-10-12", "topic": "圖卡不放說明字眼：EP62 下週族群表態再刪（含④歷史筆數）", "owner_words_verbatim": true, "owner_words": "（附圖：④ 歷史 24 筆：14 中、3 平手、7 失準。）就不會有這種說明的字眼，你們不懂嗎", "operationalized": "R067 之後的 EP62 下週族群表態（未發布）再由 Codex 刪去所有說明性字眼，包括④歷史筆數、方法／口徑說明（如還原總報酬、基準名稱、普通股範圍）等；卡面只留股名、代號、數字、判定、日期與必要的格標題。名單、數字、判定、觀察窗、契約不變；append-only 疊在 R067 之後，前版留存，Codex＋Claude 同版實看簽核後換卡。出卡模板與 card-format-system.md 同步，之後的卡不再產生說明字眼；被移出卡面的資訊留在 JSON／收據。已發布的卡不動。", "scope": "EP62 下週族群表態；下週族群表態出卡模板"}
+ {"id": "R069", "date": "2026-10-23", "topic": "口播與圖卡禁用錢變貴類英文直譯，依實際機制寫白話", "owner_words_verbatim": true, "owner_words": "還有不要一直說錢變貴了，這是英文的用法，我發現圖卡也會這樣描述", "operationalized": "口播、圖卡、標題、敘述與短影音不使用「錢變貴了／資金變貴」類英文直譯。按來源明說公債殖利率上升、借款利息增加、公司融資成本提高，或說明股價與獲利、營收的關係；不把不同機制換成同一個模糊比喻，不將公債殖利率上升自動改寫為央行升息。voice-profile §8.5 為文字規範；Code 維護共用字串檢查及正負例，語意變體由整稿／圖卡互審判斷。新內容與後續受控修訂採用；既有錄音、已發布成品及當集已綁方法快照維持原件，不自動改字或重綁。依 R036，不代改 Cowork 維護的詞庫與工具。", "scope": "公開口播、圖卡、標題敘述與短影音；後續生成及受控修訂", "evidence": "本人 2026-10-23 本對話直接指示；本機查得 EP42-外面在算的帳-2026-07-30.html:100、103 有相同表述。", "status": "current", "supersedes": null, "superseded_by": null, "recorded_by": "codex", "schema_version": "owner-ruling/1"}
+ {"id": "R070", "date": "2026-10-23", "topic": "R069與本輪施工計畫的維護歸屬引用更正", "owner_words_verbatim": false, "source_type": "codex-correction", "owner_words": null, "operationalized": "R069 的台灣用語要求與本人原話維持。該行末尾引用 R036 為現行維護分工是 Codex 錯誤，應依已存在的 R045（取代 R036）：三支口吻工具程式由 Code 維護；voice-lexicon-奎叔.md 與 pre-write-transcript-review.md 的內容由 Claude Code 主筆在錄後有實錄時提窄 diff，Codex 核對歸屬、實錄與 recording binding 才落地。這是既有裁示引用更正，不是新增本人裁示；不回寫 R069 原行，不放寬 pending 候選、ASR 或正式驗收。", "evidence": "decisions/owner-rulings.jsonl R045；review/feedback-loop-owner-decisions-2026-10-01.md 第1題；本輪root現讀原行後更正。", "status": "current", "supersedes": null, "corrects": "R069-maintenance-reference-only", "superseded_by": null, "recorded_by": "codex", "schema_version": "owner-ruling/1"}
+ {"id": "R071", "date": "2026-10-23", "topic": "R070維護引用補全既有R049限縮", "owner_words_verbatim": false, "source_type": "codex-correction", "owner_words": null, "operationalized": "更正本輪 Codex R070 的不完整引用：維護責任須讀完整 R036→R045→R049 supersedes 鏈。三支口吻工具程式由 Code 維護；有具體口吻候選時，Claude Code 在有該集實錄後提出窄 diff，Codex 核對歸屬與實錄。錄音 binding 可作既有證據核對，但「每集必提」及「binding 完成才可修」不是本人裁示，也不應由本輪計畫加成新前置門檻。R069 台灣用語本人原話與字串檢查維持。本筆只改正 Codex 引用，不代記新本人話；既有原件一律保留。", "evidence": "owner-rulings.jsonl R049 原行及其 supersedes:R045；EP66原桌面建議回收者現讀提醒後由root核對全鏈。", "status": "current", "supersedes": "R070", "superseded_by": null, "recorded_by": "codex", "schema_version": "owner-ruling/1"}
++{"id":"R072","date":"2026-10-23","topic":"公開金融文案不用「新錢／一筆新的錢」英文直譯","owner_words_verbatim":true,"owner_words":"剛剛這個repo無預警斷線，繼續原本的作業外，我剛剛有在你別的對話說我討厭英文直譯過來的文案 像是新錢 ep66的稿子優化一下","operationalized":"已授權的規範變更：所有新公開口播、標題敘述、圖卡、caption、短影音及公開報告，金融語境優先依意思寫成「可投入的資金」「還沒投入的資金」「另外準備投入的資金」等台灣自然講法；主筆依實際語境重寫，不機械替換成「法人新流入」「新增買盤」「新鈔」，不補造資金來源或因果。程式只檢查高信心型態：一筆新錢／一筆新的錢，及同句短距離接進場、投入、投資或買股動作的裸「新錢」；保留新錢包、過年換新錢、新錢幣等日常含義。語意變體由整稿互審，linter PASS 不代表自然度驗收。新內容與後續受控修訂採用；不改既有錄音、已發布成品或當集凍結方法快照。本票不處理 EP66 改稿。","scope":"公開口播、標題敘述、圖卡、caption、短影音及公開報告；新內容與後續受控修訂","evidence":"本人 2026-10-23 本對話直接指示；本人提到另一次對話，但本紀錄未讀取且不主張知道該對話內容。","status":"current","supersedes":null,"superseded_by":null,"recorded_by":"codex","schema_version":"owner-ruling/1"}
+diff --git a/podcast/tools/cowork-style.test.mjs b/podcast/tools/cowork-style.test.mjs
+index 93e068cd1db10f86800005a9ac5d9d7d9f4fbe87..d628f6c3bce2e11ce6beff619ba9d0229fcec8ca 100644
+--- a/podcast/tools/cowork-style.test.mjs
++++ b/podcast/tools/cowork-style.test.mjs
+@@ -1,47 +1,75 @@
+ import assert from 'node:assert/strict'
+ import fs from 'node:fs'
+ import os from 'node:os'
+ import path from 'node:path'
+ import { spawnSync } from 'node:child_process'
+ import test from 'node:test'
+ import { analyzeCoworkStyle, checkWritingStyle } from './lib/cowork-style.mjs'
+ import { publicStyleText } from './lib/public-style-rules.mjs'
+ 
+ test('口播與標題擋錢變貴類直譯，保留具體利率與估值說法', () => {
+   for (const profile of ['script', 'metadata']) {
+     for (const source of ['錢變貴了。', '資金變貴。', '錢越來越貴。', '錢<span>變貴了</span>。']) {
+       const result = analyzeCoworkStyle(`本週利率變化。\n${source}`, { profile })
+       assert.equal(result.ok, false, source)
+       assert.ok(result.findings.some(item => item.rule === 'money-cost-calque' && item.severity === 'error' && item.line === 2))
+     }
+     assert.equal(analyzeCoworkStyle('公債殖利率上升。公司融資成本提高。借款利息增加。這檔股票變貴了。', { profile }).ok, true)
+     assert.equal(analyzeCoworkStyle('<!-- 錢變貴了 -->公債殖利率上升。', { profile }).ok, true)
+     assert.equal(analyzeCoworkStyle('<!-- lint-ignore-start -->錢變貴了<!-- lint-ignore-end -->公債殖利率上升。', { profile }).ok, true)
+   }
+ })
+ 
++test('兩種 Cowork profile 只攔高信心金融「新錢」直譯，保留日常用法', () => {
++  const positives = [
++    '手上有一筆新錢，現在要買哪一檔股票？',
++    '如果你有一筆新的錢，要投入股票還是先留現金？',
++    '新錢先別急著進場。',
++    '<h2>有一筆新<span class="o">錢</span>，要買哪檔股票？</h2>',
++    '一筆新的<span>錢</span>，先留現金。',
++  ]
++  const negatives = [
++    '過年換新錢發紅包。', '我買了新錢包。', '這是新錢幣的圖案。',
++    '買了新錢包，再看股票。', '過年換新錢，剩下的拿去投資股票。',
++    '有可投入的資金，先比較股票與現金。', '目前還沒投入的資金先留著。',
++  ]
++  for (const profile of ['script', 'metadata']) {
++    for (const source of positives) {
++      const result = analyzeCoworkStyle(`前言。\n${source}`, { label: `${profile}.md`, profile })
++      const finding = result.findings.find(item => item.rule === 'new-money-calque')
++      assert.equal(result.ok, false, source)
++      assert.deepEqual([finding?.file, finding?.line, finding?.severity], [`${profile}.md`, 2, 'error'], source)
++    }
++    for (const source of negatives) assert.equal(analyzeCoworkStyle(source, { profile }).ok, true, source)
++    assert.equal(analyzeCoworkStyle('<!-- 一筆新錢要買股票 -->可投入的資金先留著。', { profile }).ok, true)
++    assert.equal(analyzeCoworkStyle('<!-- lint-ignore-start -->一筆新的錢要投入股票<!-- lint-ignore-end -->可投入的資金先留著。', { profile }).ok, true)
++    const outside = analyzeCoworkStyle('<!-- 一筆新錢要買股票 -->一筆新的錢先留現金。', { profile })
++    assert.ok(outside.findings.some(item => item.rule === 'new-money-calque'))
++  }
++})
++
+ test('破折號與報告式宣告列出檔名行號，不把負號或英文連字符當破折號', () => {
+   const result = analyzeCoworkStyle('CoWoS-L，2026-09-16，-3%。\n這週——轉弱。\n那我就要問了', { label: '稿.md' })
+   assert.equal(result.ok, false)
+   assert.deepEqual(result.findings.map(item => [item.rule, item.line, item.file]), [
+     ['em-dash', 2, '稿.md'], ['stage-announcement', 3, '稿.md'],
+   ])
+   assert.equal(result.metrics.em_dash_groups, 1)
+   assert.equal(result.findings[0].severity, 'error')
+   assert.equal(analyzeCoworkStyle('這週——轉弱。').ok, false)
+ })
+ 
+ test('公開口播粗體硬擋，標題敘述只提示；密度不杜撰自然度門檻', () => {
+   const result = analyzeCoworkStyle('**此外**，__然而__，此外。\n值得注意的是，值得注意的是。')
+   assert.equal(result.ok, false)
+   assert.equal(result.metrics.bold_spans, 2)
+   assert.equal(result.metrics.bold_characters, 4)
+   assert.equal(result.metrics.phrase_occurrences, 5)
+   assert.ok(result.metrics.phrases_per_1000_chars > 0)
+   assert.equal(result.findings.filter(item => item.rule === 'bold-span').length, 2)
+   assert.equal(analyzeCoworkStyle('**此外**', { profile: 'metadata' }).ok, true)
+   assert.equal(analyzeCoworkStyle('**跨行\n粗體**').ok, false)
+   assert.equal(analyzeCoworkStyle('__跨行\n粗體__').ok, false)
+   for (const source of ['<strong>重點</strong>', '<B class="emphasis">重點</B>']) {
+     assert.equal(analyzeCoworkStyle(source).ok, false)
+     assert.equal(analyzeCoworkStyle(source, { profile: 'metadata' }).ok, true)
+diff --git a/podcast/tools/lib/cowork-style.mjs b/podcast/tools/lib/cowork-style.mjs
+index af6b2bb73b3fb59523433c16416d56e1d5ac8842..7ff0d0892f2c6c36df86d5143fc1ea435af0447f 100644
+--- a/podcast/tools/lib/cowork-style.mjs
++++ b/podcast/tools/lib/cowork-style.mjs
+@@ -1,70 +1,74 @@
+ // 可量測的口播風格檢查；只攔明文禁用項，密度提供定位而非冒充敘事評分。
+-import { findMoneyCostCalque, hasForbiddenDash, publicStyleText } from './public-style-rules.mjs'
++import { findMoneyCostCalque, findNewMoneyCalque, hasForbiddenDash, publicStyleText } from './public-style-rules.mjs'
+ export const COWORK_STYLE_FIRST_EPISODE = 55
+ 
+ const PHRASES = [
+   '此外', '然而', '值得注意的是', '一句話版本', '先講清楚',
+   '醜話講在前面', '我先不看', '我要看到',
+   '說實話', '講在前面',
+ ]
+ const FRAMEWORK_OPENERS = /(?:^|[。！？!?；;：:])\s*(?:醜話講在前面|先講清楚|講在前面|一句話版本|說實話)/u
+ // voice-profile §13B 逐字點名的作者自保旁白；只攔明文型態，不把公司尚未公告、
+ // 樣本限制或真實失效條件一概當成「防衛」。語意變體仍交整稿互審。
+ const SELF_PROTECTIVE_NARRATION = /我(?:不知道|查不到|只能按查得到的內容)|公開資料沒有答案|沒有公開資料可以核對|怕被誤解|不是叫你買|不拿來抄/u
+ // 與 voice-edit-verify.py 同口徑；跨語言測試守住計數，不把密度當自然度門檻。
+ const VOICE = ['我覺得', '其實', '基本上', '說真的', '老實說', '有趣', '開心', '嚇到', '漂亮', '齁', '真的']
+ 
+ export function analyzeCoworkStyle(source, { label = 'broadcast-script.md', profile = 'script', forbidSpokenDisclaimer = false } = {}) {
+   if (!['script', 'metadata'].includes(profile)) throw new Error(`未知口吻 profile：${profile}`)
+   const findings = []
+   let characters = 0
+   let boldCharacters = 0
+   let boldSpans = 0
+   let dashCount = 0
+   let phraseCount = 0
+   const original = String(source)
+   const visible = publicStyleText(original)
+   const lines = visible.text.split(/\r?\n/u)
+   const originalLines = original.split(/\r?\n/u)
+   const add = (rule, severity, index, text, detail) => findings.push({
+     rule, severity, file: label, line: index + 1, excerpt: originalLines[index].trim().slice(0, 160), detail,
+   })
+   if (visible.malformed) add('internal-boundary', 'error', 0, original, '內部註解或 lint-ignore 邊界未成對，請補齊後再驗公開文字。')
+   lines.forEach((line, index) => {
+     if (profile === 'script' && forbidSpokenDisclaimer && /非投資建議|不是投資建議|不構成投資建議/u.test(line)) {
+       add('spoken-disclaimer', 'error', index, line, '口播不放免責聲明；保留於 Podcast 節目描述（2026-09-12 本人裁示）。')
+     }
+     characters += [...line.replace(/\s/gu, '')].length
+     const dashes = [...line.matchAll(/—+/gu)]
+     dashCount += dashes.length
+     if (hasForbiddenDash(line)) add('em-dash', 'error', index, line, '公開稿禁用「——」；請依語意改用逗號、句號或冒號。')
+     else if (dashes.length) add('em-dash', 'review', index, line, '單個 em dash 列入用量檢視；沿用既有 linter 的雙破折號硬門檻，不改寫引述原文。')
+     if (findMoneyCostCalque(line)) {
+       add('money-cost-calque', 'error', index, line,
+         '依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。')
+     }
++    if (findNewMoneyCalque(line)) {
++      add('new-money-calque', 'error', index, line,
++        '依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。')
++    }
+     if (line.includes('那我就要問了')) {
+       add('stage-announcement', 'error', index, line, '刪去上台報告式宣告，直接接問題。')
+     }
+     if (SELF_PROTECTIVE_NARRATION.test(line)) {
+       add('self-protective-narration', 'error', index, line,
+         '依 voice-profile §13B：刪作者查證／自保旁白；只有資訊狀態確實改變判斷時，才保留已知狀態、影響及查核點。')
+     }
+     for (const phrase of ['各位好', '我手上']) {
+       if (line.includes(phrase)) add('owner-rejected-phrase', 'error', index, line, `2026-09-12 本人裁示禁用「${phrase}」；依根目錄詞庫與當句語意修訂。`)
+     }
+     const sentence = line.replace(/^\s*(?:#{1,6}\s+|>\s*|[-*]\s+)/u, '').replace(/\*\*|__/gu, '')
+     if (FRAMEWORK_OPENERS.test(sentence)) {
+       add('framework-opener', 'error', index, line, '依口吻規範 §13.5B，刪去「我要講了」式框架開場，直接講內容。')
+     }
+     for (const phrase of PHRASES) {
+       const count = line.split(phrase).length - 1
+       if (count) {
+         phraseCount += count
+         add('phrase-density', 'review', index, line, `${phrase} × ${count}；按語境檢查報告腔或重複宣告，不一律禁詞。`)
+       }
+     }
+     if (/(?:這|那)?[一二三四五六七八九十百\d]+家.{0,5}固定追蹤(?:的)?名單/u.test(line)) {
+       phraseCount += 1
+       add('tracking-list-announcement', 'review', index, line, '檢查是否重複宣告固定名單；檔數不在口吻規則寫死，也不由本檢查推定追蹤池。')
+     }
+diff --git a/podcast/tools/lib/public-style-rules.mjs b/podcast/tools/lib/public-style-rules.mjs
+index e6c506859bb92bd7274d178ed27b76fac17d1be6..d2773c83002e979677ba32e3bd25a5b11910cd57 100644
+--- a/podcast/tools/lib/public-style-rules.mjs
++++ b/podcast/tools/lib/public-style-rules.mjs
+@@ -1,21 +1,29 @@
+ // voice-profile-奎叔.md §13A 的既有機械判準；所有公開成品 linter 共用。
+ export function hasForbiddenDash(text) {
+   return String(text).includes('——')
+ }
+ 
+ // voice-profile §8.5：只攔本人點名的英文直譯，不把「貴」一概禁用。
+ export function findMoneyCostCalque(text) {
+   return String(text).replace(/<[^>]*>/gu, '').match(/(?:錢|資金)(?:變得?|更|比較|越來越|愈來愈)貴/u)
+ }
+ 
++// voice-profile §8.5／R072：只定位有明確投資語境的「新錢」英文直譯。
++// 一筆量詞本身已形成資金語境；裸「新錢」則必須在同句短距離內接投資動作。
++// 排除錢包、錢幣與「換新錢」，避免日常物件或換鈔因同句談股票而誤報。
++export function findNewMoneyCalque(text) {
++  const shown = String(text).replace(/<[^>]*>/gu, '')
++  return shown.match(/(?:一筆(?:新錢|新的錢)(?!包|幣)|(?<!換)新錢(?!包|幣)(?=[^。！？!?；;\n]{0,16}(?:進場|投入|投資|買(?:進|股票|哪|哪一檔))))/u)
++}
++
+ export function publicStyleText(source, { htmlComments = true } = {}) {
+   const blank = value => value.replace(/[^\r\n]/gu, ' ')
+   // voice §14.5 的備查區與 HTML 註解不進公開稿檢查，遮罩後保留原行號。
+   let text = String(source).replace(/<!--\s*lint-ignore-start\s*-->[\s\S]*?<!--\s*lint-ignore-end\s*-->/gu, blank)
+   let malformed = /<!--\s*lint-ignore-(?:start|end)\s*-->/u.test(text)
+   if (htmlComments) {
+     text = text.replace(/<!--[\s\S]*?-->/gu, blank)
+     malformed ||= text.includes('<!--')
+   }
+   return { text, malformed }
+ }
+diff --git a/podcast/tools/lint-deliverable.mjs b/podcast/tools/lint-deliverable.mjs
+index 54d52d0ba90f4c61d529b1800e8eb1c08344a1d3..59e5acfd180818b9d21828f8bf863a8761c50f3f 100644
+--- a/podcast/tools/lint-deliverable.mjs
++++ b/podcast/tools/lint-deliverable.mjs
+@@ -1,34 +1,34 @@
+ #!/usr/bin/env node
+ // 交付物共用 linter（2026-07-22 立·backlog 兌現）：禁句/全名/日期星期/免責次數/比喻禁用表/LLM 字樣，fail-closed。
+ // 用法：node tools/lint-deliverable.mjs <file...> [--profile podcast|card|report] [--allow 詞1,詞2]
+ // 任一命中 exit 1；--allow 只放行「比喻禁用表」類（其餘規則不可放行）。
+ 
+ import { readFileSync } from 'fs';
+ import path from 'path';
+ import { fileURLToPath } from 'url';
+-import { findMoneyCostCalque, hasForbiddenDash, publicStyleText } from './lib/public-style-rules.mjs';
++import { findMoneyCostCalque, findNewMoneyCalque, hasForbiddenDash, publicStyleText } from './lib/public-style-rules.mjs';
+ import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs';
+ 
+ const toolsDir = path.dirname(fileURLToPath(import.meta.url));
+ const voiceProfilePath = path.join(toolsDir, '..', 'voice-profile-奎叔.md');
+ 
+ const args = process.argv.slice(2);
+ const files = [];
+ let profile = 'podcast';
+ const allow = new Set();
+ for (let i = 0; i < args.length; i += 1) {
+   if (args[i] === '--profile') profile = args[++i];
+   else if (args[i] === '--allow') args[++i].split(',').forEach((t) => allow.add(t.trim()));
+   else files.push(args[i]);
+ }
+ if (!files.length) {
+   console.error('用法：node tools/lint-deliverable.mjs <file...> [--profile podcast|card|report] [--allow 詞,詞]');
+   process.exit(2);
+ }
+ 
+ // 比喻禁用表：動態讀 voice-profile §8（單一權威源，不在本檔硬編）
+ //
+ // 為什麼要保留 ownerEp（2026-07-30）：PLAYBOOK §7.5 規定本集主比喻「錄完才回寫」進 §8。
+ // 但回寫之後，本集自己的稿就永遠會被判「舊比喻」——EP41 回寫「整條街跳電」後
+ // check-all 由 18/18 掉成 17/18，而那兩行正是它自己首用的地方。
+ // 結果是「照規矩回寫」與「gate 全綠」互斥，操作者只能二選一，
+@@ -142,93 +142,98 @@ const SELF_DEFENSE_FORMS = [
+   /(?:沒有|缺乏)(?:足夠的|公開的|公開)?資料[^，。！？\n]{0,12}(?:可以|可供|足以)?(?:核對|確認|證實|回答|判斷|下結論)/,
+   /(?:答案|原因|結果)(?:就|仍然|仍|維持)?是(?:不知道|不明|無法確認)/,
+   /(?:我|我們)?(?:只能|只好)(?:按|依|根據)(?:目前)?(?:查得到|找得到|可查到)的(?:內容|資料)/,
+   /(?:不是叫你(?:買|賣|跟|追)|不是你的進場訊號|我也沒說|別誤會)/,
+ ];
+ 
+ // EP51 使用者再次明示：口播不要用連續否定來繞一圈才交付結論。
+ // 只擋同一句內兩個否定構造的低誤判形狀；單一必要邊界與收尾免責仍合法。
+ const DOUBLE_NEGATION_FORMS = [
+   /不是[^。！？\n]{0,48}(?:也不是|不能|不代表|沒有|不會|不是)/,
+   /不能[^。！？\n]{0,48}(?:不能|不是|沒有|不代表|不會)/,
+   /沒有[^。！？\n]{0,48}(?:不能|不是|沒有|不代表|不會)/,
+   /不只[^。！？\n]{0,48}(?:不能|不是|沒有|不代表|不會|不只)/,
+ ];
+ 
+ const findings = [];
+ let disclaimerTotal = 0;
+ let bannedCount = 0;
+ 
+ for (const file of files) {
+   const banned = loadBannedMetaphors(voiceProfileFor(file)).filter((entry) => !allow.has(entry.term));
+   bannedCount += banned.length;
+   // 從路徑推集號（ep39/draft.md → 39）。推不出來就當最新集，所有規則都跑。
+   const epMatch = file.match(/\bep(\d+)\b/i);
+   const episodeNo = epMatch ? Number(epMatch[1]) : null;
+-  const visible = publicStyleText(readFileSync(file, 'utf8'), { htmlComments: profile !== 'card' });
++  const source = readFileSync(file, 'utf8');
++  const visible = publicStyleText(source, { htmlComments: profile !== 'card' });
++  // 新增的自然用語規則一律排除 HTML 註解；保留 card 其他既有規則的掃描範圍。
++  const naturalLanguageLines = publicStyleText(source).text.split('\n');
+   const lines = visible.text.split('\n');
+   if (profile === 'podcast') {
+     const count = (visible.text.match(/非投資建議|不是投資建議|不構成投資建議/g) || []).length;
+     if (episodeNo === null || episodeNo >= 55) {
+       if (count) findings.push(`${file}: [免責] 口播不放免責聲明；保留於 Podcast 節目描述（2026-09-12 本人裁示）`);
+     } else {
+       if (count === 0) findings.push(`${file}: [免責] 歷史口播稿缺「非投資建議」收尾`);
+       if (count > 1) findings.push(`${file}: [免責] 歷史稿免責出現 ${count} 次，原規範收尾一次`);
+     }
+   }
+   if (visible.malformed) findings.push(`${file}:1: [內部邊界] HTML 註解或 lint-ignore 未成對`);
+   // Markdown 稿的 HTML 註解區塊＝內部 metadata（資料底、gate 指令、裁定摘要），
+   // 不會被念出來也不會被渲染。對它套語氣規則是誤報，而誤報跟漏報一樣會讓人學會
+   // 忽略 gate（2026-07-30 EP42 圖卡踩過一次）。卡片 HTML 不套此邏輯——
+   // 卡的 <!-- --> 是版面註解，本來就不該有口播文案。
+   lines.forEach((line, idx) => {
+     const at = (rule, detail) => findings.push(`${file}:${idx + 1}: [${rule}] ${detail}`);
+ 
+     // 1. LLM 痕跡（公開成品零容忍；內部底稿不該用本 linter）
+     // 「第三方」是正常財經用詞（第三方報價／第三方數列），裸 /三方/ 會誤報。
+     // 誤報跟漏報一樣會讓人學會忽略 gate（2026-07-30 EP42 圖卡踩到）。
+     // data: URI 的 base64 payload 不是文案，是圖檔本身的位元組。
+     // base64 字母表含大寫，隨機出現 GLM／LLM 是機率問題不是署名——
+     // 誤報跟漏報一樣會讓人學會忽略 gate，所以掃之前先把 payload 挖掉。
+     // 只挖 payload，data: 以外的可見文字照掃（同檔另一支測試釘住這一半）。
+     const scanLine = stripDataUris(line);
+     const llm = scanLine.match(/Codex|Qwen|GLM|LLM|(?<!第)三方|雙簽|sign-off|對抗審查/);
+     if (llm) at('LLM痕跡', llm[0]);
+ 
+     // 2. 尺量詞禁令（「估值三把尺」IP 專名放行）
+     const chi = line.replace(/估值三把尺/g, '');
+     const ruler = chi.match(/[一二三四五六七八九十兩\d]+把尺|檢查尺|這把尺/);
+     if (ruler) at('尺量詞', ruler[0]);
+ 
+     // 3. 說教/讀心/舊禁句
+     const preach = line.match(/誠實地圖|先講結論|四種賭法|我知道你.{0,6}想/);
+     if (preach) at('禁句', preach[0]);
+ 
+     // 4. 破折號（奎叔 voice 禁 ——）
+     if (hasForbiddenDash(line)) at('破折號', '——');
+     const moneyCalque = findMoneyCostCalque(scanLine);
+     if (moneyCalque) at('英文直譯', `「${moneyCalque[0]}」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息`);
++    const newMoneyCalque = findNewMoneyCalque(naturalLanguageLines[idx]);
++    if (newMoneyCalque) at('新錢直譯', `「${newMoneyCalque[0]}」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源`);
+ 
+     // 5. 個股全名（台積→台積電；代號同列除外）
+     const tsmc = line.match(/台積(?![電體])/);
+     if (tsmc) at('全名', '「台積」須作「台積電」（voice §9.1）');
+ 
+     // 6. 完整日期必帶星期，且星期要算對
+     // 只掃顯示文字：HTML 標籤內的屬性（data-source="…-2026-07-28-data.json" 這類檔名）
+     // 不是給人看的日期標籤，掃了每張圖卡都會誤報，gate 很快就會被繞過。
+     const shown = line.replace(/<[^>]*>/g, ' ');
+     // 中文的「星期」前綴可有可無——舊卡有 `（二）`，新卡是 `（星期二）`，兩種都合法。
+     // 後綴用 `*` 吃完整串：只驗第一個的話，`2026-07-28（星期二）(Wed)` 這種
+     // 「前面對、後面再掛一個錯的」會靜默通過。
+     // 英文只認七個真正的縮寫。用 `[A-Za-z]{3}` 的話，台股文案常見的
+     // `(ADR)`、`(ETF)`、`(YoY)`、`(QoQ)`、`(UTC)` 全會被吃成星期後綴而誤報。
+     const SUFFIX = String.raw`\((?:${WEEKDAYS_EN.join('|')})\)|（(?:星期)?[日一二三四五六]）`;
+     const dateRe = new RegExp(String.raw`(\d{4}-\d{2}-\d{2})((?:${SUFFIX})*)`, 'gi');
+     let m;
+     while ((m = dateRe.exec(shown)) !== null) {
+       const inUrl = /https?:\/\/\S*$/.test(shown.slice(0, m.index));
+       if (inUrl) continue;
+       const idx = weekdayIndex(m[1]);
+       if (idx === null) {
+         at('日期', `${m[1]} 不是有效日期`);
+         continue;
+       }
+diff --git a/podcast/tools/lint-deliverable.test.mjs b/podcast/tools/lint-deliverable.test.mjs
+index 92a2e77f4fee3869c1fd134587cf3840e491b9ab..3d006321aaef2192067ffad4b0abdc750063aba1 100644
+--- a/podcast/tools/lint-deliverable.test.mjs
++++ b/podcast/tools/lint-deliverable.test.mjs
+@@ -21,50 +21,82 @@ const DISCLAIMER = '<div>非投資建議</div>\n'
+ function lint(name, body, profile = 'card') {
+   const file = path.join(workDir, name)
+   const historical = /\bep(\d+)\b/i.exec(name)
+   writeFileSync(file, body + (profile === 'podcast' && (!historical || Number(historical[1]) >= 55) ? '' : DISCLAIMER))
+   const run = spawnSync('node', [linter, file, '--profile', profile], { encoding: 'utf8' })
+   return { status: run.status, out: `${run.stdout}${run.stderr}` }
+ }
+ 
+ const dateErrors = (out) =>
+   out.split('\n').filter((l) => l.includes('[日期]')).map((l) => l.replace(/^.*\[日期\] /, ''))
+ 
+ test('各種公開交付物都攔錢變貴直譯，圖卡換色標籤不能漏檢', () => {
+   for (const profile of ['podcast', 'card', 'report']) {
+     for (const body of ['錢變貴了。', '資金變貴。', '<h2>錢<span class="o">變貴了</span></h2>']) {
+       const result = lint(`money-${profile}.md`, body, profile)
+       assert.equal(result.status, 1, result.out)
+       assert.match(result.out, /\[英文直譯\].*(?:錢|資金)變貴/u)
+     }
+     const good = lint(`rates-${profile}.md`, '公債殖利率上升。借款利息增加。公司融資成本提高。股票變貴了。', profile)
+     assert.equal(good.status, 0, good.out)
+     const internal = lint(`internal-money-${profile}.md`, '<!-- lint-ignore-start -->錢變貴了<!-- lint-ignore-end -->公債殖利率上升。', profile)
+     assert.equal(internal.status, 0, internal.out)
+   }
+ })
+ 
++test('podcast、card、report 攔金融「新錢」直譯並保留日常用法與遮罩', () => {
++  const positives = [
++    '手上有一筆新錢，現在要買哪一檔股票？',
++    '如果你有一筆新的錢，要投入股票還是先留現金？',
++    '新錢先別急著進場。',
++    '<h2>有一筆新<span class="o">錢</span>，要買哪檔股票？</h2>',
++    '<p>一筆新的<span>錢</span>，先留現金。</p>',
++  ]
++  const negatives = [
++    '過年換新錢發紅包。', '我買了新錢包。', '這是新錢幣的圖案。',
++    '買了新錢包，再看股票。', '過年換新錢，剩下的拿去投資股票。',
++    '有可投入的資金，先比較股票與現金。', '目前還沒投入的資金先留著。',
++  ]
++  for (const profile of ['podcast', 'card', 'report']) {
++    for (const [index, body] of positives.entries()) {
++      const result = lint(`new-money-${profile}-${index}.md`, `前言。\n${body}`, profile)
++      assert.equal(result.status, 1, result.out)
++      assert.match(result.out, /:2: \[新錢直譯\].*(?:一筆新錢|一筆新的錢|新錢)/u)
++    }
++    for (const [index, body] of negatives.entries()) {
++      const result = lint(`daily-money-${profile}-${index}.md`, body, profile)
++      assert.equal(result.status, 0, result.out)
++    }
++    assert.equal(lint(`comment-${profile}.md`, '<!-- 一筆新錢要買股票 -->可投入的資金先留著。', profile).status, 0)
++    assert.equal(lint(`ignore-${profile}.md`, '<!-- lint-ignore-start -->一筆新的錢要投入股票<!-- lint-ignore-end -->可投入的資金先留著。', profile).status, 0)
++    const outside = lint(`outside-${profile}.md`, '<!-- 一筆新錢要買股票 -->一筆新的錢先留現金。', profile)
++    assert.equal(outside.status, 1, outside.out)
++    assert.match(outside.out, /\[新錢直譯\]/u)
++  }
++  assert.match(lint('unclosed-new-money.md', '<!-- lint-ignore-start -->一筆新錢要買股票', 'report').out, /\[內部邊界\]/u)
++})
++
+ test('EP55+ 口播零免責通過，加免責被擋；圖卡要求與歷史稿保持', () => {
+   assert.equal(lint('ep55-no-disclaimer.md', '今天聊訂單。', 'podcast').status, 0)
+   assert.equal(lint('ep56-no-disclaimer.md', '今天聊訂單。', 'podcast').status, 0)
+   for (const phrase of ['非投資建議', '不是投資建議', '不構成投資建議']) {
+     const result = lint('ep55-disclaimer.md', phrase, 'podcast')
+     assert.equal(result.status, 1)
+     assert.match(result.out, /免責.*節目描述/u)
+   }
+   assert.equal(lint('ep54-old.md', '今天聊訂單。', 'podcast').status, 0)
+   assert.equal(lint('card.html', '今天聊訂單。', 'card').status, 0)
+ })
+ 
+ test('EP58+ 比喻禁用表讀當集 voice 快照；root 增詞不回溯判紅，快照損壞判紅', () => {
+   const podcastDir = path.join(workDir, 'frozen-voice')
+   const episodeDir = path.join(podcastDir, 'ep58')
+   mkdirSync(path.join(episodeDir, 'cowork'), { recursive: true })
+   const profile = path.join(podcastDir, 'voice-profile-奎叔.md')
+   writeFileSync(profile, '# Voice\n已用過禁用表: 舊鐘聲(EP20 用)\n')
+   const sha = (file) => crypto.createHash('sha256').update(readFileSync(file)).digest('hex')
+   const researchBrief = path.join(episodeDir, 'cowork/brief.research.json')
+   writeFileSync(researchBrief, JSON.stringify({ episode: 'ep58', phase: 'research', required_inputs: [{
+     role: 'voice_profile', path: 'voice-profile-奎叔.md', sha256: sha(profile),
+     bytes: statSync(profile).size, producer_lane: 'none',
+   }] }))
+   const briefSha = sha(researchBrief)
+diff --git a/podcast/voice-profile-奎叔.md b/podcast/voice-profile-奎叔.md
+index aa7e930fd4a8a96edfe4c890e11f47a58cfc2a08..8db60c0be99980680bf955a73ad0bf4b52957938 100644
+--- a/podcast/voice-profile-奎叔.md
++++ b/podcast/voice-profile-奎叔.md
+@@ -54,50 +54,51 @@
+ ## 8. 比喻規則
+ - **一集一個主比喻**,延伸頂多 2-3 拍,**不混世界**(不要又餐車又老師又退潮)。
+ - 比喻要**對應角色**:資金是誰、主角是誰、風險在哪。
+ - 每集換新;**禁用「已用過 + 近親」**(用過便當→禁自助餐/排隊買飯)。
+ - 世界觀走**庶民/市井**,菜市場阿姨秒懂,不用華爾街術語。
+ - **「尺」的特別條款(2026-07-21 用戶親自澄清真因)**:AI 有個毛病——任何條列複數的東西都慣性套「這有 N 把尺/N 個關鍵尺」。「估值三把尺」是在發現這毛病**之前**定的稿,所以它**保留為 IP 專名**(特輯/引擎/圖卡照用);但「尺」作為**一般條列量詞從此全禁**——「四把尺」「三個檢查尺」「這把尺量下去」等衍生全不可用,條列就老實用「三件事/四個條件/幾個訊號」。
+ - **已用過禁用表**(持續累加;EP32-38 已回掃 2026-07-21):雨傘/搶傘 · 和牛/鐵板燒餐車 · 米其林摘星 · 夜市烤肉攤 · 遊戲王陷阱卡 · 老師黑板公布答案 · 便當 · 颱風季 · 魚尾 · 牛肉麵 · 辦桌(總鋪師) · 班級平均分 · AI街大地主 · 退潮 · 棒球牛棚接力(EP31 用) · 跨年晚會煙火/趁亮收椅子(EP32 用) · 捷運轉乘站/站對月台(EP33 用) · 拔河/主將鬆手紅布條沒動(EP34 用) · 止血測試/大出血傷口沒縫(EP35 用) · 匯率當體溫計退燒(EP35 用) · 匯率速限表/順風拉鋸警戒(EP36 用) · 慢指針不是先知(EP36 用) · 廟會搶頭香/陣頭先上路(EP37 用) · 廟口歌仔戲(野台戲)/正戲最高潮隔天拆棚(EP38 用) · 整條街跳電/還有幾盞燈亮著/電路先燒(EP41 用) · 洗三溫暖(EP42 用) · （EP39 無主比喻）。
+ 
+   > EP42 註記:稿子本身無主比喻(全篇直述數字),「洗三溫暖」是他錄音時即興加的,稿上沒有。照樣入禁用表——聽眾聽到的是他講的那句,不是我們寫的那份。
+   - ⚠ **回寫時機**(2026-07-29 EP41 實測):`lint-deliverable` 動態載入本表,**本集主比喻寫進表裡會立刻把本集自己的稿判成「舊比喻」**。所以 PLAYBOOK §7.5 的「交付後回寫」是硬順序,不是禮貌:**錄完再回寫**,不要在稿還要過 lint 的時候先寫。EP41 主比喻「整條街跳電/還有幾盞燈亮著/電路先燒」已於 2026-07-30 錄音上架後補進上表。
+   - ✅ **漏回寫已長牙**(2026-07-31):`tools/check-metaphor-writeback.mjs` — 以 `ep<N>/recording-binding.json` 當「已錄完」訊號（那正是 PLAYBOOK §7.5 規定的回寫時點），錄完但表上沒有 `(EP<N> 用)` 或 `（EP<N> 無主比喻）` 就 exit 1。實跑當下立刻抓到 EP39。
+   - **EP39 判定＝無主比喻**(2026-07-31 讀 `ep39/ep39-逐字稿.md` 全文定案，非從 Ledger 猜)：該集主體是隔日沖兩旗標的資料教學（量比≥3x、當沖率≥40%、乾淨組 vs 同亮組），全程直述加數據，沒有建立任何比喻世界。開場 [11:31]-[12:56] 的影集閒聊（絕命毒師）是 small talk 不是市場比喻。掃過常見比喻載體（餐廳/球/車/傘/燈/電/水/門/考試/軍事/遊戲）後，「電」的 14 次命中全部是股名（台達電、藍電、金像電、台積電）。
+   - ⚠ **EP40 仍缺 `recording-binding.json`**：它有 draft、卡、published-calls（local_seal），顯然錄過也出過，但沒有綁定紀錄，所以上面那支 gate 對它不生效。要嘛補綁定、要嘛說明它為什麼沒有——現在是靜默狀態。
+   - ⚠ **原缺口紀錄**(2026-07-30 發現):上表最後一筆停在 EP38,中間兩集缺席。
+     表本身沒有任何機制會發現漏回寫——`lint-deliverable` 只驗「新稿有沒有用到表上的舊比喻」,
+     **不驗「上一集的比喻有沒有被加進表」**。這是漏報型缺口:漏了不會紅,只會讓下一集重複用而沒人擋。
+     要補的話得回讀 EP39／EP40 逐字稿定主比喻,不能從 Ledger 摘要猜。
+   - 回掃出處:EP32 `ep32/draft.md`(口播稿) · EP33 `ep33/ep33-逐字稿.md` · EP34 `ep34/draft.md`(口播稿,無逐字稿) · EP35 `ep35/ep35-逐字稿.md` · EP36 `ep36/ep36-逐字稿.md` · EP37 `ep37/draft.md`(口播稿,無逐字稿) · EP38 `ep38/EP38-口播稿-2026-07-17.md` + `ep38/ep38-逐字稿.md`。七集 repo 皆有稿,無缺稿集數。
+ 
+ ## 8.5 台灣用語紀律（2026-07-23 用戶抓「場子擠」後立）
+ 
+ 奎叔是台灣散戶口吻：
+ 1. **禁大陸用語**（「場子」）。
+ 2. **禁自造壓縮詞**——AI 愛把概念壓成兩字動賓詞（「價衝」「量擠」），台灣人不會這樣講。條列問句用日常講法：**漲停了嗎／量大嗎／今天有多短**，不是「價衝了嗎／量擠嗎」。拿不準的判別法：想像奎叔在盤後直播口中講這個詞，講不出口就換白話。
+ 3. **禁用「錢變貴了／資金變貴」類英文直譯**（2026-10-23 本人裁示 R069）：口播、圖卡、標題、敘述及短影音都適用。依原始事實說「公債殖利率上升」「借款利息增加」「公司融資成本提高」；談股票則說明股價與獲利、營收的關係。不要用同一句含糊比喻代替不同機制，也不要把公債殖利率上升直接改成「央行升息」。估值涉及折現時，用白話說明利率變化如何影響未來獲利的現值。研究端仍保留正確術語與來源，不自動換字或補造原因。
++4. **金融語境不用「新錢／一筆新的錢」直譯**（2026-10-23 本人裁示 R072）：公開口播、標題敘述、圖卡、caption、短影音與公開報告，依上下文說「可投入的資金」「還沒投入的資金」「另外準備投入的資金」等台灣自然講法。實際句子由主筆依語意重寫；不可機械換成「法人新流入」「新增買盤」「新鈔」，以免補造資金來源或因果。日常的「新錢包」「過年換新錢」「新錢幣」不是本規則所指；機械檢查只定位高信心金融型態，其他語意變體仍須整稿互審，通過 linter 不等於自然度驗收。
+ 持續累加：場子 · 價衝 · 量擠 ·（待補）。教訓：2026-07-23 隔日沖卡連改兩輪（場子擠→量擠→量大），reviewer 三方都沒抓到「量擠」也是自造詞——native 語感自檢要逐詞過，不是換掉被點名的那個就完事。
+ 
+ ## 9. 合規硬線
+ 不報明牌 · 非投資建議 · **不命令**(「我的做法是/我會等/我不會因為一根就追」可;「你該買/該等」不可)· 數字 FinMind/官方驗 + **講清楚口徑**(上市外資金額 ≠ 個股外資張數;分點來源是籌碼K線不是 FinMind)。
+ 
+ ## 9.1 個股全名鐵律(2026-07-17 用戶定 · 口播/圖卡/文案皆適用)
+ - **台積電就講「台積電」全名,不縮成「台積」**(用戶:「沒有會講台積,大家都叫台積電」)。同理其他個股用大家慣講的全名,不自己縮。例外:代號+全名同列時可(「台積電 2330」)。
+ - 承 [[project_unknown_stock_handling]]、[[feedback_dogfood_screen_not_mechanism_otc_quote_bug]](真代碼真名別憑記憶)。
+ 
+ ## 10. 開場 / 結尾(IP 記憶點)
+ - 開場:「大家好,歡迎收聽韭菜之聲,我是奎叔。」(2026-09-12本人裁示；「今天禮拜X」自然接主題,別硬報時)
+ - 全集結尾:「韭菜之聲,祝大家買進就漲停,賣出就跌停。我是奎叔,星期X見。」(放整集最後、第三段收尾,不放第一段)
+ 
+ ## 11. 每週節奏(內容,非口吻,但一起記)
+ - **禮拜三**:本週族群輪動(開獎/實際輪動)。**禮拜五**:下週預測。特輯(如估值三把尺 part 系列)節奏外插播;短影音每集 2–4 支、寧缺勿濫(見 short-video-tagging.md 與 typed policy `tools/shorts-policy.json`)。
+ - 三段:①大盤週報｜市場劇本（篇幅與盤因、下週情境依 `editorial-method.md` 第一段，不另設秒數預設）②週三=追蹤問責＋本集主張、週五=舊主張開獎＋下週預判(核心段)③持倉動作。**遇專訪集:②換專訪,①只留專訪理解所需市場背景**。
+ - **③持倉動作長度規則(2026-07-21 用戶定)**:無交易≤15秒;**只買進還沒賣出的部位≤60秒,不用特別著墨**(一句帶過理由即可);**有賣出的才用3–4分鐘多描繪**——為什麼賣、賺賠多少、規則哪裡起作用。聽眾愛聽的是**獲利與操作實戰的策略與心得**,不是持倉流水帳。
+ 
+ ## 12. 第一段「市場劇本 + 補坑紀律」(每集寫稿前逐項打勾,別憑記憶)
+ 
+ **A. 市場劇本(週三／週五共用)**
+ - ☐ 用一句話交代目前市場結構，明說最新完整交易日的 as-of；不要求「到今天收盤」。
+ - ☐ 沒有 thesis 相關結構變化時只留一句答案＋驗證點；需要用市場結構證成 thesis 時才點 2–4 檔具名代表股，講清具體子產業角色，禁用「電子零組件」這類大抽屜帶過。
+ - ☐ 全段最多三個必要數字，採聽得懂的約數；不念 TOP N、不報小數點後兩位。
+ - ☐ 明講這個市場結構如何改變本集 thesis 的優先順序，不能停在漲跌重述。

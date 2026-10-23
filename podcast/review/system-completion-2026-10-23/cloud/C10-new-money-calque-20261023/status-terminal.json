@@ -1,0 +1,15 @@
+{
+  "schema": "native-cli-readback/v1",
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adb14a7ff5c8323a0d5d7f5977f09b0"
+  ],
+  "at": "2026-10-23T08:07:14.760303+00:00",
+  "exit_code": 0,
+  "stdout_bytes": 104,
+  "stdout_sha256": "999cc4269f8aa917f3f4afedca25c309b0efb5a712b25def11b5b29a5669d111",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

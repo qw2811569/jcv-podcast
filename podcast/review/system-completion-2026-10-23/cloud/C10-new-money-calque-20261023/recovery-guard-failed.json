@@ -1,0 +1,15 @@
+{
+  "schema": "bounded-native-recovery-guard/v1",
+  "status": "REJECT_EVIDENCE_LAYOUT_NO_SOURCE_APPLY",
+  "at": "2026-10-23T08:08:06.296435+00:00",
+  "argv": [
+    "python3",
+    "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recover-native.py"
+  ],
+  "exit_code": 1,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "d1ac7e9c44eb4eb7d44d939dbafbcfc6cdc45f553ce70028e04801424d93f444",
+  "guard_script_sha256": "61e958d61b5572a30272b0968c09632357592c01792e663177ae7c26e2fe6d77",
+  "source_applied": false,
+  "native_evidence_relocated": false
+}

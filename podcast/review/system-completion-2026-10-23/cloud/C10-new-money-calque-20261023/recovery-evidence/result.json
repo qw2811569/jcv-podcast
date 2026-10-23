@@ -1,0 +1,83 @@
+{
+  "schema": "c10-implementation-result/v1",
+  "status": "APPLIED_NOT_ACCEPTED",
+  "base": "4487b6f3322eea55220fef8165021943e3468c04",
+  "matcher": {
+    "bounded_to_single_line": true,
+    "html_tags_removed_before_match": true,
+    "positive_shapes": [
+      "一筆新錢",
+      "一筆新的錢",
+      "裸「新錢」後 0–16 字內接進場／投入／投資／買股動作"
+    ],
+    "explicit_exclusions": [
+      "新錢包",
+      "新錢幣",
+      "換新錢"
+    ],
+    "automatic_replacement": false
+  },
+  "test": {
+    "argv": "node --test podcast/tools/cowork-style.test.mjs podcast/tools/lint-deliverable.test.mjs",
+    "exit": 0,
+    "tests": 81,
+    "passed": 81,
+    "failed": 0,
+    "stdout": "implementation/test.stdout",
+    "stderr": "implementation/test.stderr"
+  },
+  "owner_rulings_prefix": {
+    "bytes": 58598,
+    "sha256": "6fa389932d1f580c59d16cb07f09cc81f407c500844652c113de85402b4461c8",
+    "preserved": true
+  },
+  "after_pins": [
+    {
+      "path": "podcast/voice-profile-奎叔.md",
+      "bytes": 31134,
+      "sha256": "254c26fa561f0188d2f1bac69aeec68a73845b3faac111e0e7438175095eda41",
+      "git_blob": "8db60c0be99980680bf955a73ad0bf4b52957938"
+    },
+    {
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "bytes": 60120,
+      "sha256": "3a36f505c53fdd655ab7a35f75811c79fb0fe3c4a2f1fa1c650ea72e1acdab45",
+      "git_blob": "b00540f87fe7eedd5456b2f0a048a2049bd8fc18"
+    },
+    {
+      "path": "podcast/tools/lib/public-style-rules.mjs",
+      "bytes": 1579,
+      "sha256": "23d307306bf612188eb05ac6dc79e19f969bc8c9f7a6d4c790b89f88066f54d1",
+      "git_blob": "d2773c83002e979677ba32e3bd25a5b11910cd57"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-style.mjs",
+      "bytes": 7638,
+      "sha256": "d71ded61d99d97f600a55fc8a0839b348b9e1f0e624aebf3a03a489e45037f5d",
+      "git_blob": "7ff0d0892f2c6c36df86d5143fc1ea435af0447f"
+    },
+    {
+      "path": "podcast/tools/lint-deliverable.mjs",
+      "bytes": 29308,
+      "sha256": "a3d76f31e53fdf16b5e09130089a2610225e2381701d2fd48ad5d8728fc0192f",
+      "git_blob": "59e5acfd180818b9d21828f8bf863a8761c50f3f"
+    },
+    {
+      "path": "podcast/tools/cowork-style.test.mjs",
+      "bytes": 13276,
+      "sha256": "e5d95ca3852751d5e399fd97313fc25e1dfae9f4c5e8bfb1956bd46ded8d84aa",
+      "git_blob": "d628f6c3bce2e11ce6beff619ba9d0229fcec8ca"
+    },
+    {
+      "path": "podcast/tools/lint-deliverable.test.mjs",
+      "bytes": 19192,
+      "sha256": "30cfe0c7da2dc435e0eea638bb4f74238655e62a25ea787e868c1ec41fa64b88",
+      "git_blob": "3d006321aaef2192067ffad4b0abdc750063aba1"
+    }
+  ],
+  "untested_gaps": [
+    "未做整稿自然度語意判斷；依工單交由整稿互審。",
+    "未修改或測試 EP66 稿件。",
+    "未跑 full CI、VM、FinMind、真行情、模型或外部網路。"
+  ]
+}

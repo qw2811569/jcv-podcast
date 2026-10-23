@@ -14,8 +14,9 @@
 
 - U27「claude網頁版」為主要入口；[網頁能力與接線驗收](../../../podcast/review/system-completion-2026-10-23/web-primary-entry.md)。桌面相容保留，但Mac／Windows資料夾授權不再是本輪主要門檻。normal flow沿既有generic inbox；比較intent存在時才套原兩臂、本人採用與原預算，不能藉前端改變繞過舊RED。
 - U28「還沒設定／不確定」記為帳號尚未設定或未核實；先備一次設定說明，不假定Skill/Drive/程式執行已啟用，不因此中止其餘工程。
+- U29斷線後接續原施工，新增EP66去英文直譯用語；從本次原話確立偏好，不假定已讀其他對話。新指示的內容修訂不重置既有formal修訂計數、不開工程I3。
 
-- U01–U28 保留原話；U25「講錯，是要錄ep66」更正 U24 的集數，EP65 原件及已發布事實保全。
+- U01–U29 保留原話；U25「講錯，是要錄ep66」更正 U24 的集數，EP65 原件及已發布事實保全。
 - U12「你這邊不用管持倉看板」優先於 U11；本計畫不操作其 repo 或約 50G 證據。
 - 固定工程基底 `ee1f967dab3a0c369d6616fac52178a30d437eaf`，整合後重新封版；既有四套綠燈不替新合版背書。
 - 本機協作代理、真 Cloud、Pi、元件測試、CI、桌面、手機、正式與自然觸發證據分開；不以假 B、空 diff、schema 或畫面展示代驗。
@@ -61,9 +62,9 @@
 ### C00 原話、範圍與證據總表（root＋Pi）
 
 - 檔案：本計畫、`requirements.json`／`.md`、本輪 progress 與驗收回執。
-- [x] 保存 28 筆原話與 EP66 更正，原 73 ID 全量 carry-forward，不改舊 ledger。
+- [x] 保存 29 筆原話與 EP66 更正，原 73 ID 全量 carry-forward，不改舊 ledger。
 - [ ] 每筆 Uxx 對到施工包、測試與完成證據；每個舊 ID 保留原 work order 與當前狀態。
-- 正例：全部 U01–U28 及 73 個原 ID 可追；反例：刪一筆、空 owner、無證據寫 done 必須拒絕。
+- 正例：全部 U01–U29 及 73 個原 ID 可追；反例：刪一筆、空 owner、無證據寫 done 必須拒絕。
 - 完成：Pi 獨立對照原文無遺漏；本機與真雲端派工數分開。
 
 ### C01 真雲端分工（Cloud controller＋root）
@@ -91,7 +92,7 @@
 - 正例：同篇不同 tracking URL 可對照；反例：同公司不同訂單被刪、轉載算兩獨立證據、舊公告今日抓到稱今日事件均拒絕。
 - 完成：來源擴充真抓取與原文讀回，來源失效可恢復；不以新增 RSS 數量宣稱研究改善。
 
-C03 尚未實作的 governed raw transport 現已確認可在P3接既有 fetchImpl；初次接線限 collector/helper 兩production與兩既有direct tests，不改P1。這不是重開N1/R1反例修正；各原審查及唯一R1保留。transport先一輪實作/一輪獨立反證/最多一次同點修正；今天週五0 live FinMind，fixture不代native，manifest與quota/error契約不放寬。可行性及原P1只讀source snapshot在本輪cloud目錄。
+C03 governed raw transport 已在P3沿既有 fetchImpl 接線，限定 collector/helper 兩production與兩既有direct tests，不改P1。初版三RED經唯一R1修正，Pi Node24兩組30cases同點接受，root四pins接受並push commit4487b6f3；原REJECT／43套作者測試與symlink permission gap均保留。這不是重開舊N1/R1或第三integration；今天週五0 live FinMind，fixture不代native，完整unsafe-root矩陣／正式來源讀回／最終CI仍待。可行性、原P1只讀snapshot、原件與root接受在本輪cloud目錄。
 
 ### C04 產業、技術、訂單與財務傳導（研究主筆＋獨立反證）
 

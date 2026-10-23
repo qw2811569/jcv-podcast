@@ -1,0 +1,496 @@
+TAP version 13
+# Subtest: 口播與標題擋錢變貴類直譯，保留具體利率與估值說法
+ok 1 - 口播與標題擋錢變貴類直譯，保留具體利率與估值說法
+  ---
+  duration_ms: 8.987127
+  type: 'test'
+  ...
+# Subtest: 兩種 Cowork profile 只攔高信心金融「新錢」直譯，保留日常用法
+ok 2 - 兩種 Cowork profile 只攔高信心金融「新錢」直譯，保留日常用法
+  ---
+  duration_ms: 6.313362
+  type: 'test'
+  ...
+# Subtest: 破折號與報告式宣告列出檔名行號，不把負號或英文連字符當破折號
+ok 3 - 破折號與報告式宣告列出檔名行號，不把負號或英文連字符當破折號
+  ---
+  duration_ms: 0.398005
+  type: 'test'
+  ...
+# Subtest: 公開口播粗體硬擋，標題敘述只提示；密度不杜撰自然度門檻
+ok 4 - 公開口播粗體硬擋，標題敘述只提示；密度不杜撰自然度門檻
+  ---
+  duration_ms: 0.668882
+  type: 'test'
+  ...
+# Subtest: 保留使用者喜歡的判斷、條件句與自然的第一人稱
+ok 5 - 保留使用者喜歡的判斷、條件句與自然的第一人稱
+  ---
+  duration_ms: 1.046583
+  type: 'test'
+  ...
+# Subtest: 內部備查與 HTML 註解不冒充公開文字，同一行公開文字仍需檢查
+ok 6 - 內部備查與 HTML 註解不冒充公開文字，同一行公開文字仍需檢查
+  ---
+  duration_ms: 0.345059
+  type: 'test'
+  ...
+# Subtest: 框架開場依明文攔截；一般句中用法只提示，保留內容判斷
+ok 7 - 框架開場依明文攔截；一般句中用法只提示，保留內容判斷
+  ---
+  duration_ms: 0.486925
+  type: 'test'
+  ...
+# Subtest: 基礎詞法與 EP55 口播載體規則分開；描述可保留免責
+ok 8 - 基礎詞法與 EP55 口播載體規則分開；描述可保留免責
+  ---
+  duration_ms: 0.785977
+  type: 'test'
+  ...
+# Subtest: §13B 明文自保旁白會擋，會改變判斷的資訊狀態不會被誤殺
+ok 9 - §13B 明文自保旁白會擋，會改變判斷的資訊狀態不會被誤殺
+  ---
+  duration_ms: 0.975789
+  type: 'test'
+  ...
+# Subtest: 口吻密度印每萬中文字真數值，零次與高密度均只供review
+ok 10 - 口吻密度印每萬中文字真數值，零次與高密度均只供review
+  ---
+  duration_ms: 0.832048
+  type: 'test'
+  ...
+# Subtest: JS 口吻計數與 Python 原算法交叉核對，公開範圍先排除內部備查
+ok 11 - JS 口吻計數與 Python 原算法交叉核對，公開範圍先排除內部備查
+  ---
+  duration_ms: 3785.486817
+  type: 'test'
+  ...
+# Subtest: EP55 起正式寫稿檢查涵蓋稿與標題，不追溯凍結 EP54、不要求 MUST-SAY
+ok 12 - EP55 起正式寫稿檢查涵蓋稿與標題，不追溯凍結 EP54、不要求 MUST-SAY
+  ---
+  duration_ms: 1.405142
+  type: 'test'
+  ...
+# Subtest: 與既有 linter 共用雙破折號規則；單個 dash 不擅自升格、固定名單不用九家寫死
+ok 13 - 與既有 linter 共用雙破折號規則；單個 dash 不擅自升格、固定名單不用九家寫死
+  ---
+  duration_ms: 4.484731
+  type: 'test'
+  ...
+# Subtest: 唯讀 CLI 實際輸出密度與錯誤 exit code，不改輸入檔
+ok 14 - 唯讀 CLI 實際輸出密度與錯誤 exit code，不改輸入檔
+  ---
+  duration_ms: 192.949531
+  type: 'test'
+  ...
+# Subtest: 真 CLI 區分口播與描述免責，EP54 舊稿不追套
+ok 15 - 真 CLI 區分口播與描述免責，EP54 舊稿不追套
+  ---
+  duration_ms: 533.659411
+  type: 'test'
+  ...
+# Subtest: 各種公開交付物都攔錢變貴直譯，圖卡換色標籤不能漏檢
+ok 16 - 各種公開交付物都攔錢變貴直譯，圖卡換色標籤不能漏檢
+  ---
+  duration_ms: 2949.240949
+  type: 'test'
+  ...
+# Subtest: podcast、card、report 攔金融「新錢」直譯並保留日常用法與遮罩
+ok 17 - podcast、card、report 攔金融「新錢」直譯並保留日常用法與遮罩
+  ---
+  duration_ms: 9182.492723
+  type: 'test'
+  ...
+# Subtest: EP55+ 口播零免責通過，加免責被擋；圖卡要求與歷史稿保持
+ok 18 - EP55+ 口播零免責通過，加免責被擋；圖卡要求與歷史稿保持
+  ---
+  duration_ms: 1349.22153
+  type: 'test'
+  ...
+# Subtest: EP58+ 比喻禁用表讀當集 voice 快照；root 增詞不回溯判紅，快照損壞判紅
+ok 19 - EP58+ 比喻禁用表讀當集 voice 快照；root 增詞不回溯判紅，快照損壞判紅
+  ---
+  duration_ms: 571.333213
+  type: 'test'
+  ...
+# Subtest: EP55+ 最終交付 linter 同步口吻裁示，不把 Cowork 已放行的自然用詞重新擋下
+ok 20 - EP55+ 最終交付 linter 同步口吻裁示，不把 Cowork 已放行的自然用詞重新擋下
+  ---
+  duration_ms: 1428.455918
+  type: 'test'
+  ...
+# Subtest: 共用破折號規則在真 linter 會攔公開雙破折號，單個 dash 保留舊行為
+ok 21 - 共用破折號規則在真 linter 會攔公開雙破折號，單個 dash 保留舊行為
+  ---
+  duration_ms: 1187.602879
+  type: 'test'
+  ...
+# Subtest: 同一行 lint-ignore 起訖不吃掉之後公開全文；註解旁的公開文字仍檢查
+ok 22 - 同一行 lint-ignore 起訖不吃掉之後公開全文；註解旁的公開文字仍檢查
+  ---
+  duration_ms: 1503.510756
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 中文全形正確
+ok 23 - 規則 6 · 中文全形正確
+  ---
+  duration_ms: 192.268774
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 中文省略「星期」前綴也收（舊卡）
+ok 24 - 規則 6 · 中文省略「星期」前綴也收（舊卡）
+  ---
+  duration_ms: 188.847664
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 英文正確
+ok 25 - 規則 6 · 英文正確
+  ---
+  duration_ms: 185.694736
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 英文大小寫不拘
+ok 26 - 規則 6 · 英文大小寫不拘
+  ---
+  duration_ms: 185.911065
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 中文算錯要擋
+ok 27 - 規則 6 · 中文算錯要擋
+  ---
+  duration_ms: 183.825566
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 英文算錯要擋
+ok 28 - 規則 6 · 英文算錯要擋
+  ---
+  duration_ms: 200.430589
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 完全沒帶星期要擋
+ok 29 - 規則 6 · 完全沒帶星期要擋
+  ---
+  duration_ms: 189.173323
+  type: 'test'
+  ...
+# Subtest: 規則 6 · regression guard：歷史中文卡不得被判紅
+ok 30 - 規則 6 · regression guard：歷史中文卡不得被判紅
+  ---
+  duration_ms: 184.940205
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 同一行兩個日期，錯的那個要被點名
+ok 31 - 規則 6 · 同一行兩個日期，錯的那個要被點名
+  ---
+  duration_ms: 192.82289
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 中文星期表七天都要對
+ok 32 - 規則 6 · 中文星期表七天都要對
+  ---
+  duration_ms: 195.955261
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 英文星期表七天都要對
+ok 33 - 規則 6 · 英文星期表七天都要對
+  ---
+  duration_ms: 223.980729
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 不存在的日期要擋（正規化後星期剛好對）
+ok 34 - 規則 6 · 不存在的日期要擋（正規化後星期剛好對）
+  ---
+  duration_ms: 182.800573
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 不存在的日期·中文
+ok 35 - 規則 6 · 不存在的日期·中文
+  ---
+  duration_ms: 190.333327
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 雙後綴要擋（中文對＋英文錯）
+ok 36 - 規則 6 · 雙後綴要擋（中文對＋英文錯）
+  ---
+  duration_ms: 188.779789
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 雙後綴要擋（英文對＋中文錯）
+ok 37 - 規則 6 · 雙後綴要擋（英文對＋中文錯）
+  ---
+  duration_ms: 205.961559
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 半殘後綴：（星期）
+ok 38 - 規則 6 · 半殘後綴：（星期）
+  ---
+  duration_ms: 200.825405
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 半殘後綴：(Tu)
+ok 39 - 規則 6 · 半殘後綴：(Tu)
+  ---
+  duration_ms: 197.894998
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 全名後綴：(Tuesday)
+ok 40 - 規則 6 · 全名後綴：(Tuesday)
+  ---
+  duration_ms: 186.734095
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 「週」不是合法前綴：（週二）
+ok 41 - 規則 6 · 「週」不是合法前綴：（週二）
+  ---
+  duration_ms: 190.812643
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 合法後綴後面再掛壞的·英文
+ok 42 - 規則 6 · 合法後綴後面再掛壞的·英文
+  ---
+  duration_ms: 187.090754
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 合法後綴後面再掛壞的·全名
+ok 43 - 規則 6 · 合法後綴後面再掛壞的·全名
+  ---
+  duration_ms: 192.996884
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 合法後綴後面再掛壞的·中文週
+ok 44 - 規則 6 · 合法後綴後面再掛壞的·中文週
+  ---
+  duration_ms: 189.163639
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 合法後綴後面再掛壞的·半殘
+ok 45 - 規則 6 · 合法後綴後面再掛壞的·半殘
+  ---
+  duration_ms: 191.800649
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 「禮拜」也是壞後綴
+ok 46 - 規則 6 · 「禮拜」也是壞後綴
+  ---
+  duration_ms: 191.667319
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 合法後綴後面掛「禮拜」
+ok 47 - 規則 6 · 合法後綴後面掛「禮拜」
+  ---
+  duration_ms: 190.457572
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 一般註記不算星期後綴·中文
+ok 48 - 規則 6 · 一般註記不算星期後綴·中文
+  ---
+  duration_ms: 200.090304
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 一般註記不算星期後綴·英文
+ok 49 - 規則 6 · 一般註記不算星期後綴·英文
+  ---
+  duration_ms: 197.809511
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 財經三字母縮寫不算星期·ADR
+ok 50 - 規則 6 · 財經三字母縮寫不算星期·ADR
+  ---
+  duration_ms: 186.000401
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 財經三字母縮寫不算星期·ETF
+ok 51 - 規則 6 · 財經三字母縮寫不算星期·ETF
+  ---
+  duration_ms: 211.251069
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 財經三字母縮寫不算星期·YoY
+ok 52 - 規則 6 · 財經三字母縮寫不算星期·YoY
+  ---
+  duration_ms: 205.621332
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 財經三字母縮寫不算星期·QoQ
+ok 53 - 規則 6 · 財經三字母縮寫不算星期·QoQ
+  ---
+  duration_ms: 221.236591
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 時區縮寫不算星期·UTC
+ok 54 - 規則 6 · 時區縮寫不算星期·UTC
+  ---
+  duration_ms: 212.517458
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 以 sat 開頭但不是星期·Satellite
+ok 55 - 規則 6 · 以 sat 開頭但不是星期·Satellite
+  ---
+  duration_ms: 197.730384
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 以 mon 開頭但不是星期·Monthly
+ok 56 - 規則 6 · 以 mon 開頭但不是星期·Monthly
+  ---
+  duration_ms: 214.218009
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 以「週」開頭但不是星期·週報
+ok 57 - 規則 6 · 以「週」開頭但不是星期·週報
+  ---
+  duration_ms: 215.487773
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 以「週」開頭但不是星期·週期
+ok 58 - 規則 6 · 以「週」開頭但不是星期·週期
+  ---
+  duration_ms: 203.582714
+  type: 'test'
+  ...
+# Subtest: 規則 6 · 跨行的第二筆錯誤也要抓到
+ok 59 - 規則 6 · 跨行的第二筆錯誤也要抓到
+  ---
+  duration_ms: 193.504804
+  type: 'test'
+  ...
+# Subtest: HTML 屬性裡的日期不算日期標籤
+ok 60 - HTML 屬性裡的日期不算日期標籤
+  ---
+  duration_ms: 200.467509
+  type: 'test'
+  ...
+# Subtest: card HTML 的 data:image base64 payload 不算公開文案
+ok 61 - card HTML 的 data:image base64 payload 不算公開文案
+  ---
+  duration_ms: 198.549292
+  type: 'test'
+  ...
+# Subtest: data:image 外面的可見 GLM 仍要擋
+ok 62 - data:image 外面的可見 GLM 仍要擋
+  ---
+  duration_ms: 204.921099
+  type: 'test'
+  ...
+# Subtest: §13B 自保話術必擋 1
+ok 63 - §13B 自保話術必擋 1
+  ---
+  duration_ms: 210.248297
+  type: 'test'
+  ...
+# Subtest: §13B 自保話術必擋 2
+ok 64 - §13B 自保話術必擋 2
+  ---
+  duration_ms: 196.759867
+  type: 'test'
+  ...
+# Subtest: §13B 自保話術必擋 3
+ok 65 - §13B 自保話術必擋 3
+  ---
+  duration_ms: 184.405846
+  type: 'test'
+  ...
+# Subtest: §13B 自保話術必擋 4
+ok 66 - §13B 自保話術必擋 4
+  ---
+  duration_ms: 186.863677
+  type: 'test'
+  ...
+# Subtest: §13B 自保話術必擋 5
+ok 67 - §13B 自保話術必擋 5
+  ---
+  duration_ms: 197.297049
+  type: 'test'
+  ...
+# Subtest: §13B 自保話術必擋 6
+ok 68 - §13B 自保話術必擋 6
+  ---
+  duration_ms: 186.159544
+  type: 'test'
+  ...
+# Subtest: §13B 自保話術必擋 7
+ok 69 - §13B 自保話術必擋 7
+  ---
+  duration_ms: 175.055352
+  type: 'test'
+  ...
+# Subtest: §13B 自保話術必擋 8
+ok 70 - §13B 自保話術必擋 8
+  ---
+  duration_ms: 185.595352
+  type: 'test'
+  ...
+# Subtest: §13B 自保話術必擋 9
+ok 71 - §13B 自保話術必擋 9
+  ---
+  duration_ms: 192.978129
+  type: 'test'
+  ...
+# Subtest: §13B 自保話術必擋 10
+ok 72 - §13B 自保話術必擋 10
+  ---
+  duration_ms: 188.980583
+  type: 'test'
+  ...
+# Subtest: §13B 自保話術必擋 11
+ok 73 - §13B 自保話術必擋 11
+  ---
+  duration_ms: 191.839472
+  type: 'test'
+  ...
+# Subtest: §13B 自保話術必擋 12
+ok 74 - §13B 自保話術必擋 12
+  ---
+  duration_ms: 246.055915
+  type: 'test'
+  ...
+# Subtest: §13B 必要資料邊界放行 1
+ok 75 - §13B 必要資料邊界放行 1
+  ---
+  duration_ms: 253.481446
+  type: 'test'
+  ...
+# Subtest: §13B 必要資料邊界放行 2
+ok 76 - §13B 必要資料邊界放行 2
+  ---
+  duration_ms: 197.785972
+  type: 'test'
+  ...
+# Subtest: §13B 必要資料邊界放行 3
+ok 77 - §13B 必要資料邊界放行 3
+  ---
+  duration_ms: 203.684873
+  type: 'test'
+  ...
+# Subtest: §13B 必要資料邊界放行 4
+ok 78 - §13B 必要資料邊界放行 4
+  ---
+  duration_ms: 202.945433
+  type: 'test'
+  ...
+# Subtest: EP51 起 Podcast 同一句雙重否定必擋
+ok 79 - EP51 起 Podcast 同一句雙重否定必擋
+  ---
+  duration_ms: 195.586046
+  type: 'test'
+  ...
+# Subtest: Podcast 正面直述與單一必要邊界放行
+ok 80 - Podcast 正面直述與單一必要邊界放行
+  ---
+  duration_ms: 210.138307
+  type: 'test'
+  ...
+# Subtest: §13B 內部 HTML 註解不算公開自保話術
+ok 81 - §13B 內部 HTML 註解不算公開自保話術
+  ---
+  duration_ms: 199.281003
+  type: 'test'
+  ...
+1..81
+# tests 81
+# suites 0
+# pass 81
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35014.554919

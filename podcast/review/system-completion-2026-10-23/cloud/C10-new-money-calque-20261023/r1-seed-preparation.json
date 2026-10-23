@@ -1,0 +1,502 @@
+{
+  "schema": "c10-r1-code-only-seed-preparation/v1",
+  "status": "NOT_DISPATCHED_PENDING_PI",
+  "at": "2026-10-23T08:15:38.719437+00:00",
+  "native_original_task_id": "task_e_6adb14a7ff5c8323a0d5d7f5977f09b0",
+  "native_full_diff": {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/diff-terminal.stdout",
+    "bytes": 88618,
+    "sha256": "31e95b97d3228ec38c9f0ceba632721658cf165d9bf79258a7ffeccf4420425a",
+    "actual_chunks": 13
+  },
+  "verified_bases": {
+    "original": "4487b6f3322eea55220fef8165021943e3468c04",
+    "current": "4007ccae9346d9bab18d9ca03f5e3fd75c13f62d",
+    "all_seven_git_before_blobs_exactly_equal": true
+  },
+  "seed": {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/seed-code-only.patch",
+    "bytes": 66495,
+    "sha256": "36b84b0ed3a9178a93fa86d8896748c707c684ca6f0c0ae265894a353febb934",
+    "source_chunks": 7,
+    "evidence_chunks": 0,
+    "hunks": 8,
+    "exact_native_chunk_order_preserved": true
+  },
+  "seven_pins": [
+    {
+      "path": "podcast/voice-profile-奎叔.md",
+      "before": {
+        "bytes": 30480,
+        "sha256": "907a360a06f78e849a50b4de036667577591cd53771fd3bf7a5165170ab7a660",
+        "git_blob": "aa7e930fd4a8a96edfe4c890e11f47a58cfc2a08"
+      },
+      "before_in_4487_matches_current_4007": true,
+      "after": {
+        "bytes": 31134,
+        "sha256": "254c26fa561f0188d2f1bac69aeec68a73845b3faac111e0e7438175095eda41",
+        "git_blob": "8db60c0be99980680bf955a73ad0bf4b52957938"
+      },
+      "current_worktree_matches_initial_root_recovery_after": true
+    },
+    {
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "before": {
+        "bytes": 58598,
+        "sha256": "6fa389932d1f580c59d16cb07f09cc81f407c500844652c113de85402b4461c8",
+        "git_blob": "c28d1b0448868ce89762f66cca8d2401801d4ba0"
+      },
+      "before_in_4487_matches_current_4007": true,
+      "after": {
+        "bytes": 60120,
+        "sha256": "3a36f505c53fdd655ab7a35f75811c79fb0fe3c4a2f1fa1c650ea72e1acdab45",
+        "git_blob": "b00540f87fe7eedd5456b2f0a048a2049bd8fc18"
+      },
+      "current_worktree_matches_initial_root_recovery_after": true
+    },
+    {
+      "path": "podcast/tools/lib/public-style-rules.mjs",
+      "before": {
+        "bytes": 995,
+        "sha256": "37d6fa2f270aabb07fee24249ce70313a2775085dd4b7a49c75140a6d61ff9e7",
+        "git_blob": "e6c506859bb92bd7274d178ed27b76fac17d1be6"
+      },
+      "before_in_4487_matches_current_4007": true,
+      "after": {
+        "bytes": 1579,
+        "sha256": "23d307306bf612188eb05ac6dc79e19f969bc8c9f7a6d4c790b89f88066f54d1",
+        "git_blob": "d2773c83002e979677ba32e3bd25a5b11910cd57"
+      },
+      "current_worktree_matches_initial_root_recovery_after": true
+    },
+    {
+      "path": "podcast/tools/lib/cowork-style.mjs",
+      "before": {
+        "bytes": 7318,
+        "sha256": "65a67495e21393cf9fd3cf7b51e7c98ef1c809433075e11df56ce89dac92b43c",
+        "git_blob": "af6b2bb73b3fb59523433c16416d56e1d5ac8842"
+      },
+      "before_in_4487_matches_current_4007": true,
+      "after": {
+        "bytes": 7638,
+        "sha256": "d71ded61d99d97f600a55fc8a0839b348b9e1f0e624aebf3a03a489e45037f5d",
+        "git_blob": "7ff0d0892f2c6c36df86d5143fc1ea435af0447f"
+      },
+      "current_worktree_matches_initial_root_recovery_after": true
+    },
+    {
+      "path": "podcast/tools/lint-deliverable.mjs",
+      "before": {
+        "bytes": 28810,
+        "sha256": "417311615144023a4c5edb09cf97bf06d68306b7dfe4991a103738a45699f4d9",
+        "git_blob": "54d52d0ba90f4c61d529b1800e8eb1c08344a1d3"
+      },
+      "before_in_4487_matches_current_4007": true,
+      "after": {
+        "bytes": 29308,
+        "sha256": "a3d76f31e53fdf16b5e09130089a2610225e2381701d2fd48ad5d8728fc0192f",
+        "git_blob": "59e5acfd180818b9d21828f8bf863a8761c50f3f"
+      },
+      "current_worktree_matches_initial_root_recovery_after": true
+    },
+    {
+      "path": "podcast/tools/cowork-style.test.mjs",
+      "before": {
+        "bytes": 11485,
+        "sha256": "564883c6a2b97ab296eeba8d41e1560f47ecee83359fd4856465aff35bfb2f0f",
+        "git_blob": "93e068cd1db10f86800005a9ac5d9d7d9f4fbe87"
+      },
+      "before_in_4487_matches_current_4007": true,
+      "after": {
+        "bytes": 13276,
+        "sha256": "e5d95ca3852751d5e399fd97313fc25e1dfae9f4c5e8bfb1956bd46ded8d84aa",
+        "git_blob": "d628f6c3bce2e11ce6beff619ba9d0229fcec8ca"
+      },
+      "current_worktree_matches_initial_root_recovery_after": true
+    },
+    {
+      "path": "podcast/tools/lint-deliverable.test.mjs",
+      "before": {
+        "bytes": 17216,
+        "sha256": "c7a8ff4754e0ef1850653564e229e93c02122934a183d9227c6a9abaa6361e15",
+        "git_blob": "92a2e77f4fee3869c1fd134587cf3840e491b9ab"
+      },
+      "before_in_4487_matches_current_4007": true,
+      "after": {
+        "bytes": 19192,
+        "sha256": "30cfe0c7da2dc435e0eea638bb4f74238655e62a25ea787e868c1ec41fa64b88",
+        "git_blob": "3d006321aaef2192067ffad4b0abdc750063aba1"
+      },
+      "current_worktree_matches_initial_root_recovery_after": true
+    }
+  ],
+  "source_chunk_inventory": [
+    {
+      "native_chunk_index": 7,
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "native_offset_start": 22123,
+      "native_offset_end_exclusive": 52498,
+      "bytes": 30375,
+      "sha256": "a9a3de54079a4d4d03add034f21d6bf5189f27e38c3f7060d3a79b2ba1b9f895",
+      "added_lines": 1,
+      "deleted_lines": 0,
+      "seed_offset_start": 0,
+      "seed_offset_end_exclusive": 30375,
+      "exact_native_chunk_preserved": true,
+      "hunks": [
+        {
+          "hunk_index": 1,
+          "header": "@@ -45,25 +45,26 @@",
+          "old_start": 45,
+          "old_count": 25,
+          "new_start": 45,
+          "new_count": 26,
+          "chunk_offset_start": 275,
+          "chunk_offset_end_exclusive": 30375,
+          "seed_offset_start": 275,
+          "seed_offset_end_exclusive": 30375,
+          "bytes": 30100,
+          "sha256": "db3668ffe4ff3a2583f3723333cf765d678cbf87c18d94a59c57084192ef0a82",
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "context_lines": 25
+        }
+      ]
+    },
+    {
+      "native_chunk_index": 8,
+      "path": "podcast/tools/cowork-style.test.mjs",
+      "native_offset_start": 52498,
+      "native_offset_end_exclusive": 57522,
+      "bytes": 5024,
+      "sha256": "b0771a89fda4ef0cedd56f64c2ec8d99d849d1fff4beb9dd10d173c3f765cb88",
+      "added_lines": 28,
+      "deleted_lines": 0,
+      "seed_offset_start": 30375,
+      "seed_offset_end_exclusive": 35399,
+      "exact_native_chunk_preserved": true,
+      "hunks": [
+        {
+          "hunk_index": 1,
+          "header": "@@ -1,47 +1,75 @@",
+          "old_start": 1,
+          "old_count": 47,
+          "new_start": 1,
+          "new_count": 75,
+          "chunk_offset_start": 267,
+          "chunk_offset_end_exclusive": 5024,
+          "seed_offset_start": 30642,
+          "seed_offset_end_exclusive": 35399,
+          "bytes": 4757,
+          "sha256": "ebd689c6a7bba8e6552030a569737d4fd5479e4be6f82fc09a45cacdaea049cd",
+          "added_lines": 28,
+          "deleted_lines": 0,
+          "context_lines": 47
+        }
+      ]
+    },
+    {
+      "native_chunk_index": 9,
+      "path": "podcast/tools/lib/cowork-style.mjs",
+      "native_offset_start": 57522,
+      "native_offset_end_exclusive": 63014,
+      "bytes": 5492,
+      "sha256": "f5fc0e056d457c352a0a79b60b58e0982359045c05da44f344d28387824797c2",
+      "added_lines": 5,
+      "deleted_lines": 1,
+      "seed_offset_start": 35399,
+      "seed_offset_end_exclusive": 40891,
+      "exact_native_chunk_preserved": true,
+      "hunks": [
+        {
+          "hunk_index": 1,
+          "header": "@@ -1,70 +1,74 @@",
+          "old_start": 1,
+          "old_count": 70,
+          "new_start": 1,
+          "new_count": 74,
+          "chunk_offset_start": 263,
+          "chunk_offset_end_exclusive": 5492,
+          "seed_offset_start": 35662,
+          "seed_offset_end_exclusive": 40891,
+          "bytes": 5229,
+          "sha256": "247a1c4f28525d6b1f91f8ecc902e79d3539dfc1c09cb872c35aa0491d2c38a3",
+          "added_lines": 5,
+          "deleted_lines": 1,
+          "context_lines": 69
+        }
+      ]
+    },
+    {
+      "native_chunk_index": 10,
+      "path": "podcast/tools/lib/public-style-rules.mjs",
+      "native_offset_start": 63014,
+      "native_offset_end_exclusive": 64927,
+      "bytes": 1913,
+      "sha256": "bdc7ba40cd8ca598c200d5639493ad1d16955a6aa236c270eeb4eff53a504cda",
+      "added_lines": 8,
+      "deleted_lines": 0,
+      "seed_offset_start": 40891,
+      "seed_offset_end_exclusive": 42804,
+      "exact_native_chunk_preserved": true,
+      "hunks": [
+        {
+          "hunk_index": 1,
+          "header": "@@ -1,21 +1,29 @@",
+          "old_start": 1,
+          "old_count": 21,
+          "new_start": 1,
+          "new_count": 29,
+          "chunk_offset_start": 287,
+          "chunk_offset_end_exclusive": 1913,
+          "seed_offset_start": 41178,
+          "seed_offset_end_exclusive": 42804,
+          "bytes": 1626,
+          "sha256": "ba58fe648a8c923f7d3f6a4bc47cfec5829bf2ed708422e7931346434a78a67c",
+          "added_lines": 8,
+          "deleted_lines": 0,
+          "context_lines": 21
+        }
+      ]
+    },
+    {
+      "native_chunk_index": 11,
+      "path": "podcast/tools/lint-deliverable.mjs",
+      "native_offset_start": 64927,
+      "native_offset_end_exclusive": 73808,
+      "bytes": 8881,
+      "sha256": "68fbd8520724f166fa04d36361f7bccaa98b769cbfe884232a90bc206abf2715",
+      "added_lines": 7,
+      "deleted_lines": 2,
+      "seed_offset_start": 42804,
+      "seed_offset_end_exclusive": 51685,
+      "exact_native_chunk_preserved": true,
+      "hunks": [
+        {
+          "hunk_index": 1,
+          "header": "@@ -1,34 +1,34 @@",
+          "old_start": 1,
+          "old_count": 34,
+          "new_start": 1,
+          "new_count": 34,
+          "chunk_offset_start": 263,
+          "chunk_offset_end_exclusive": 2246,
+          "seed_offset_start": 43067,
+          "seed_offset_end_exclusive": 45050,
+          "bytes": 1983,
+          "sha256": "d0bb4b3192ff98c101042c9c2101f7c0c8a7dc5afb7427238537c0327ac518c6",
+          "added_lines": 1,
+          "deleted_lines": 1,
+          "context_lines": 33
+        },
+        {
+          "hunk_index": 2,
+          "header": "@@ -142,93 +142,98 @@ const SELF_DEFENSE_FORMS = [",
+          "old_start": 142,
+          "old_count": 93,
+          "new_start": 142,
+          "new_count": 98,
+          "chunk_offset_start": 2246,
+          "chunk_offset_end_exclusive": 8881,
+          "seed_offset_start": 45050,
+          "seed_offset_end_exclusive": 51685,
+          "bytes": 6635,
+          "sha256": "1bc52b62ffd26a0345c9c14e0e01b9ce102e4f4beb070729b197c259c19f9d0f",
+          "added_lines": 6,
+          "deleted_lines": 1,
+          "context_lines": 92
+        }
+      ]
+    },
+    {
+      "native_chunk_index": 12,
+      "path": "podcast/tools/lint-deliverable.test.mjs",
+      "native_offset_start": 73808,
+      "native_offset_end_exclusive": 79195,
+      "bytes": 5387,
+      "sha256": "de83a1e6996b5a093375f35612acfa816d0e59fbe7589a6e2b2bf8a7d432ccab",
+      "added_lines": 32,
+      "deleted_lines": 0,
+      "seed_offset_start": 51685,
+      "seed_offset_end_exclusive": 57072,
+      "exact_native_chunk_preserved": true,
+      "hunks": [
+        {
+          "hunk_index": 1,
+          "header": "@@ -21,50 +21,82 @@ const DISCLAIMER = '<div>非投資建議</div>\\n'",
+          "old_start": 21,
+          "old_count": 50,
+          "new_start": 21,
+          "new_count": 82,
+          "chunk_offset_start": 283,
+          "chunk_offset_end_exclusive": 5387,
+          "seed_offset_start": 51968,
+          "seed_offset_end_exclusive": 57072,
+          "bytes": 5104,
+          "sha256": "d04b5b90496f27cec9b2b718bb308996be10b160e8dc250a51e7c68aecc2c79d",
+          "added_lines": 32,
+          "deleted_lines": 0,
+          "context_lines": 50
+        }
+      ]
+    },
+    {
+      "native_chunk_index": 13,
+      "path": "podcast/voice-profile-奎叔.md",
+      "native_offset_start": 79195,
+      "native_offset_end_exclusive": 88618,
+      "bytes": 9423,
+      "sha256": "de5e76565a233440fc2a3d281f206bbe2d31e005e49fdefe615ed42cd32efb35",
+      "added_lines": 1,
+      "deleted_lines": 0,
+      "seed_offset_start": 57072,
+      "seed_offset_end_exclusive": 66495,
+      "exact_native_chunk_preserved": true,
+      "hunks": [
+        {
+          "hunk_index": 1,
+          "header": "@@ -54,50 +54,51 @@",
+          "old_start": 54,
+          "old_count": 50,
+          "new_start": 54,
+          "new_count": 51,
+          "chunk_offset_start": 251,
+          "chunk_offset_end_exclusive": 9423,
+          "seed_offset_start": 57323,
+          "seed_offset_end_exclusive": 66495,
+          "bytes": 9172,
+          "sha256": "1b58398c4784c7c0ed7ca714efc995711f68da0a5b8d46fd58dcf14a79ce672e",
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "context_lines": 50
+        }
+      ]
+    }
+  ],
+  "excluded_evidence_chunks": [
+    {
+      "native_chunk_index": 1,
+      "path": "implementation/report.md",
+      "native_offset_start": 0,
+      "native_offset_end_exclusive": 2987,
+      "bytes": 2987,
+      "sha256": "f97e67672b297f99c6234809f7be56e1e5ec1dbacd56eb6d34f14bb90c11c7e3",
+      "added_lines": 38,
+      "deleted_lines": 0
+    },
+    {
+      "native_chunk_index": 2,
+      "path": "implementation/result.json",
+      "native_offset_start": 2987,
+      "native_offset_end_exclusive": 6142,
+      "bytes": 3155,
+      "sha256": "76ecb88d8da693f59003a65c7e660abcc3d090127b2c75374043f517b6e6fdeb",
+      "added_lines": 83,
+      "deleted_lines": 0
+    },
+    {
+      "native_chunk_index": 3,
+      "path": "implementation/test.argv",
+      "native_offset_start": 6142,
+      "native_offset_end_exclusive": 6465,
+      "bytes": 323,
+      "sha256": "7cf3341c1b09626a9d5297f84fd62bbb561e83aaead86ebbc1c1a299d976377a",
+      "added_lines": 1,
+      "deleted_lines": 0
+    },
+    {
+      "native_chunk_index": 4,
+      "path": "implementation/test.exit",
+      "native_offset_start": 6465,
+      "native_offset_end_exclusive": 6702,
+      "bytes": 237,
+      "sha256": "067448598ebc15b250d08db0803baa179cb7600096c4de03fdb6eea4ff994948",
+      "added_lines": 1,
+      "deleted_lines": 0
+    },
+    {
+      "native_chunk_index": 5,
+      "path": "implementation/test.stderr",
+      "native_offset_start": 6702,
+      "native_offset_end_exclusive": 6881,
+      "bytes": 179,
+      "sha256": "391192a1365e682d1731456e0511f8093ce3901d2bbf57f1a87580bd35af461e",
+      "added_lines": 0,
+      "deleted_lines": 0
+    },
+    {
+      "native_chunk_index": 6,
+      "path": "implementation/test.stdout",
+      "native_offset_start": 6881,
+      "native_offset_end_exclusive": 22123,
+      "bytes": 15242,
+      "sha256": "d8fbe14d3909f24390e492cf5fb28978a9fecb0639f4f05bbc96de8dc71078fa",
+      "added_lines": 496,
+      "deleted_lines": 0
+    }
+  ],
+  "temporary_applicability_validation": {
+    "directory": "/tmp/p3-c10-code-seed-check-7vosfxsl",
+    "operations": [
+      {
+        "name": "first_check",
+        "argv": [
+          "git",
+          "apply",
+          "--check",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/seed-code-only.patch"
+        ],
+        "cwd": "/tmp/p3-c10-code-seed-check-7vosfxsl",
+        "exit_code": 0,
+        "stdout": "",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "single_tmp_apply",
+        "argv": [
+          "git",
+          "apply",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/seed-code-only.patch"
+        ],
+        "cwd": "/tmp/p3-c10-code-seed-check-7vosfxsl",
+        "exit_code": 0,
+        "stdout": "",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "second_check_after_apply",
+        "argv": [
+          "git",
+          "apply",
+          "--check",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/seed-code-only.patch"
+        ],
+        "cwd": "/tmp/p3-c10-code-seed-check-7vosfxsl",
+        "exit_code": 1,
+        "stdout": "",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "error: patch failed: podcast/decisions/owner-rulings.jsonl:45\nerror: podcast/decisions/owner-rulings.jsonl: patch does not apply\nerror: patch failed: podcast/tools/cowork-style.test.mjs:1\nerror: podcast/tools/cowork-style.test.mjs: patch does not apply\nerror: patch failed: podcast/tools/lib/cowork-style.mjs:1\nerror: podcast/tools/lib/cowork-style.mjs: patch does not apply\nerror: patch failed: podcast/tools/lib/public-style-rules.mjs:1\nerror: podcast/tools/lib/public-style-rules.mjs: patch does not apply\nerror: patch failed: podcast/tools/lint-deliverable.mjs:1\nerror: podcast/tools/lint-deliverable.mjs: patch does not apply\nerror: patch failed: podcast/tools/lint-deliverable.test.mjs:21\nerror: podcast/tools/lint-deliverable.test.mjs: patch does not apply\nerror: patch failed: podcast/voice-profile-奎叔.md:54\nerror: podcast/voice-profile-奎叔.md: patch does not apply\n",
+        "stderr_sha256": "9e5034e3f92ce096e856184914a6b655b7a1ec3289e599270481076c02e6fad3"
+      }
+    ],
+    "single_apply_exact_after": true,
+    "second_apply_check_rejected": true,
+    "real_checkout_source_modified": false
+  },
+  "dispatch_conditions": [
+    "Pi original review returns REJECT with exact same-point findings.",
+    "Root supplies an already-pushed exact full40 new base and verifies all seven base Git blobs and worktree are still before pins.",
+    "Only this code-only seed may be check/applied once; never apply native 88618-byte full diff or evidence chunks.",
+    "After seed, verify all seven initial after pins before any same-point R1 edit.",
+    "If source already has after pins or foreign bytes, stop without reset/reapply/three-way/reject/forced context.",
+    "R1 scope and independent reply remain the existing ticket budget; no integration3."
+  ],
+  "pi_verdict_known": false,
+  "cloud_r1_dispatched": false,
+  "real_checkout_source_writes": 0,
+  "git_stage_commit_push": false
+}

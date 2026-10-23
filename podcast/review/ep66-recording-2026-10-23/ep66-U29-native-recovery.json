@@ -1,0 +1,66 @@
+{
+  "schema": "ep66-u29-native-recovery/v1",
+  "at": "2026-10-23T08:13:38.440545+00:00",
+  "session": "session_01FiXoxdqxncqBj8C8ip7QSE",
+  "base": "4487b6f3322eea55220fef8165021943e3468c04",
+  "branch": "claude/ep66-broadcast-script-elthr7",
+  "commit": "835bc4bf56e020302ac608d30225181a14b02fa5",
+  "status": "RECOVERED_NOT_APPLIED_REQUIRED_TWO_LOCALIZED_FIXES",
+  "native_diff": {
+    "path": "podcast/review/ep66-recording-2026-10-23/ep66-U29-native.diff",
+    "bytes": 87756,
+    "sha256": "fbd199fd76ca501b715229d9f3a1108d7edf04d277e98fe83d38f7efa885626a"
+  },
+  "files": [
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 10596,
+      "sha256": "f32cbcf9be333bb9d08b5b1df1b5c834e4b95a5c312a1629641b48b9db43062b"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "bytes": 11069,
+      "sha256": "1cd90144639229bdb879ffc116931a345cc626b26b5804f03e5ed644743fef3e"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md",
+      "bytes": 28802,
+      "sha256": "735c61bd7e6de00c68e6b8a830e23306927e28341d0df92ccdf5817ac3ac632f"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/owner-style-changes.md",
+      "bytes": 12252,
+      "sha256": "c6f5f99a519ff71ce767091333336d83a1ca31abf29d3c5e3dc43e52e1701232"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/owner-style-result.json",
+      "bytes": 30031,
+      "sha256": "e0aba0b1dc324ace03a814605f5845dd3dd0ee3f68de0b4584d9445a459c5b62"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/title-and-description.md",
+      "bytes": 5149,
+      "sha256": "7468ab73864d14dd52ac03d3fad0ca7d9af92510916cea746fd7fbf714ee452a"
+    }
+  ],
+  "source_workspace_modified": false,
+  "root_check": "Targeted instruction/fact-fidelity check; not a new independent whole-script content review.",
+  "findings": [
+    {
+      "id": "U29-F1",
+      "old": "出貨量變大、毛利率還往上",
+      "required": "依原件只說本次營收預估與毛利率上修；未核出貨量不可由營收上修推出。",
+      "scope": "MD/TXT同一句"
+    },
+    {
+      "id": "U29-F2",
+      "old": "良率、安裝、保固跟售後服務的成本也跟著變高",
+      "required": "良率是製造表現，不是名為良率的成本；白話分開顧良率與負擔安裝/保固/售後成本，不額外斷定每項成本已普遍上升。",
+      "scope": "MD/TXT同一句"
+    }
+  ],
+  "next": "U29唯一一次same-point文字修正，由真Claude確認當版並更新自審subject；保留835bc原件。既有I1/I2、formal r0/r1/usage不變。",
+  "owner_adopted": false,
+  "recorded": false,
+  "formal": false
+}

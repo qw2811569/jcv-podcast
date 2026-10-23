@@ -1,0 +1,170 @@
+{
+  "baseReconstructedPins": {
+    "podcast/decisions/owner-rulings.jsonl": {
+      "actual": {
+        "bytes": 58598,
+        "sha256": "6fa389932d1f580c59d16cb07f09cc81f407c500844652c113de85402b4461c8"
+      },
+      "expected": {
+        "bytes": 58598,
+        "sha256": "6fa389932d1f580c59d16cb07f09cc81f407c500844652c113de85402b4461c8"
+      }
+    },
+    "podcast/tools/cowork-style.test.mjs": {
+      "actual": {
+        "bytes": 11485,
+        "sha256": "564883c6a2b97ab296eeba8d41e1560f47ecee83359fd4856465aff35bfb2f0f"
+      },
+      "expected": {
+        "bytes": 11485,
+        "sha256": "564883c6a2b97ab296eeba8d41e1560f47ecee83359fd4856465aff35bfb2f0f"
+      }
+    },
+    "podcast/tools/lib/cowork-style.mjs": {
+      "actual": {
+        "bytes": 7318,
+        "sha256": "65a67495e21393cf9fd3cf7b51e7c98ef1c809433075e11df56ce89dac92b43c"
+      },
+      "expected": {
+        "bytes": 7318,
+        "sha256": "65a67495e21393cf9fd3cf7b51e7c98ef1c809433075e11df56ce89dac92b43c"
+      }
+    },
+    "podcast/tools/lib/public-style-rules.mjs": {
+      "actual": {
+        "bytes": 995,
+        "sha256": "37d6fa2f270aabb07fee24249ce70313a2775085dd4b7a49c75140a6d61ff9e7"
+      },
+      "expected": {
+        "bytes": 995,
+        "sha256": "37d6fa2f270aabb07fee24249ce70313a2775085dd4b7a49c75140a6d61ff9e7"
+      }
+    },
+    "podcast/tools/lint-deliverable.mjs": {
+      "actual": {
+        "bytes": 28810,
+        "sha256": "417311615144023a4c5edb09cf97bf06d68306b7dfe4991a103738a45699f4d9"
+      },
+      "expected": {
+        "bytes": 28810,
+        "sha256": "417311615144023a4c5edb09cf97bf06d68306b7dfe4991a103738a45699f4d9"
+      }
+    },
+    "podcast/tools/lint-deliverable.test.mjs": {
+      "actual": {
+        "bytes": 17216,
+        "sha256": "c7a8ff4754e0ef1850653564e229e93c02122934a183d9227c6a9abaa6361e15"
+      },
+      "expected": {
+        "bytes": 17216,
+        "sha256": "c7a8ff4754e0ef1850653564e229e93c02122934a183d9227c6a9abaa6361e15"
+      }
+    },
+    "podcast/voice-profile-奎叔.md": {
+      "actual": {
+        "bytes": 30480,
+        "sha256": "907a360a06f78e849a50b4de036667577591cd53771fd3bf7a5165170ab7a660"
+      },
+      "expected": {
+        "bytes": 30480,
+        "sha256": "907a360a06f78e849a50b4de036667577591cd53771fd3bf7a5165170ab7a660"
+      }
+    }
+  },
+  "sourceBefore": {
+    "podcast/decisions/owner-rulings.jsonl": {
+      "bytes": 60120,
+      "sha256": "3a36f505c53fdd655ab7a35f75811c79fb0fe3c4a2f1fa1c650ea72e1acdab45"
+    },
+    "podcast/tools/cowork-style.test.mjs": {
+      "bytes": 13276,
+      "sha256": "e5d95ca3852751d5e399fd97313fc25e1dfae9f4c5e8bfb1956bd46ded8d84aa"
+    },
+    "podcast/tools/lib/cowork-style.mjs": {
+      "bytes": 7638,
+      "sha256": "d71ded61d99d97f600a55fc8a0839b348b9e1f0e624aebf3a03a489e45037f5d"
+    },
+    "podcast/tools/lib/public-style-rules.mjs": {
+      "bytes": 1579,
+      "sha256": "23d307306bf612188eb05ac6dc79e19f969bc8c9f7a6d4c790b89f88066f54d1"
+    },
+    "podcast/tools/lint-deliverable.mjs": {
+      "bytes": 29308,
+      "sha256": "a3d76f31e53fdf16b5e09130089a2610225e2381701d2fd48ad5d8728fc0192f"
+    },
+    "podcast/tools/lint-deliverable.test.mjs": {
+      "bytes": 19192,
+      "sha256": "30cfe0c7da2dc435e0eea638bb4f74238655e62a25ea787e868c1ec41fa64b88"
+    },
+    "podcast/voice-profile-奎叔.md": {
+      "bytes": 31134,
+      "sha256": "254c26fa561f0188d2f1bac69aeec68a73845b3faac111e0e7438175095eda41"
+    }
+  },
+  "sourceAfter": {
+    "podcast/decisions/owner-rulings.jsonl": {
+      "bytes": 60120,
+      "sha256": "3a36f505c53fdd655ab7a35f75811c79fb0fe3c4a2f1fa1c650ea72e1acdab45"
+    },
+    "podcast/tools/cowork-style.test.mjs": {
+      "bytes": 13276,
+      "sha256": "e5d95ca3852751d5e399fd97313fc25e1dfae9f4c5e8bfb1956bd46ded8d84aa"
+    },
+    "podcast/tools/lib/cowork-style.mjs": {
+      "bytes": 7638,
+      "sha256": "d71ded61d99d97f600a55fc8a0839b348b9e1f0e624aebf3a03a489e45037f5d"
+    },
+    "podcast/tools/lib/public-style-rules.mjs": {
+      "bytes": 1579,
+      "sha256": "23d307306bf612188eb05ac6dc79e19f969bc8c9f7a6d4c790b89f88066f54d1"
+    },
+    "podcast/tools/lint-deliverable.mjs": {
+      "bytes": 29308,
+      "sha256": "a3d76f31e53fdf16b5e09130089a2610225e2381701d2fd48ad5d8728fc0192f"
+    },
+    "podcast/tools/lint-deliverable.test.mjs": {
+      "bytes": 19192,
+      "sha256": "30cfe0c7da2dc435e0eea638bb4f74238655e62a25ea787e868c1ec41fa64b88"
+    },
+    "podcast/voice-profile-奎叔.md": {
+      "bytes": 31134,
+      "sha256": "254c26fa561f0188d2f1bac69aeec68a73845b3faac111e0e7438175095eda41"
+    }
+  },
+  "sourceUnchanged": true,
+  "originalEvidenceUnchanged": true,
+  "nativeDiff": {
+    "bytes": 88618,
+    "sha256": "31e95b97d3228ec38c9f0ceba632721658cf165d9bf79258a7ffeccf4420425a"
+  },
+  "rulingsPrefix": {
+    "bytes": 58598,
+    "sha256": "6fa389932d1f580c59d16cb07f09cc81f407c500844652c113de85402b4461c8"
+  },
+  "r072SingleAppend": true,
+  "ownerQuoteExact": true,
+  "r072": {
+    "id": "R072",
+    "date": "2026-10-23",
+    "topic": "公開金融文案不用「新錢／一筆新的錢」英文直譯",
+    "owner_words_verbatim": true,
+    "owner_words": "剛剛這個repo無預警斷線，繼續原本的作業外，我剛剛有在你別的對話說我討厭英文直譯過來的文案 像是新錢 ep66的稿子優化一下",
+    "operationalized": "已授權的規範變更：所有新公開口播、標題敘述、圖卡、caption、短影音及公開報告，金融語境優先依意思寫成「可投入的資金」「還沒投入的資金」「另外準備投入的資金」等台灣自然講法；主筆依實際語境重寫，不機械替換成「法人新流入」「新增買盤」「新鈔」，不補造資金來源或因果。程式只檢查高信心型態：一筆新錢／一筆新的錢，及同句短距離接進場、投入、投資或買股動作的裸「新錢」；保留新錢包、過年換新錢、新錢幣等日常含義。語意變體由整稿互審，linter PASS 不代表自然度驗收。新內容與後續受控修訂採用；不改既有錄音、已發布成品或當集凍結方法快照。本票不處理 EP66 改稿。",
+    "scope": "公開口播、標題敘述、圖卡、caption、短影音及公開報告；新內容與後續受控修訂",
+    "evidence": "本人 2026-10-23 本對話直接指示；本人提到另一次對話，但本紀錄未讀取且不主張知道該對話內容。",
+    "status": "current",
+    "supersedes": null,
+    "superseded_by": null,
+    "recorded_by": "codex",
+    "schema_version": "owner-ruling/1"
+  },
+  "voiceOnlyOneAddedLine": true,
+  "voiceAddedUnder": "## 8.5 台灣用語紀律（2026-07-23 用戶抓「場子擠」後立）",
+  "voiceAddedLine": "4. **金融語境不用「新錢／一筆新的錢」直譯**（2026-10-23 本人裁示 R072）：公開口播、標題敘述、圖卡、caption、短影音與公開報告，依上下文說「可投入的資金」「還沒投入的資金」「另外準備投入的資金」等台灣自然講法。實際句子由主筆依語意重寫；不可機械換成「法人新流入」「新增買盤」「新鈔」，以免補造資金來源或因果。日常的「新錢包」「過年換新錢」「新錢幣」不是本規則所指；機械檢查只定位高信心金融型態，其他語意變體仍須整稿互審，通過 linter 不等於自然度驗收。\n",
+  "moneyCostHelperUnchanged": true,
+  "moneyCostHelperSha256": "7740350fff7f765786e1b31207f46052e4c0881e05355b8720543d1636d1bca1",
+  "scratch": "/tmp/c10-u29-pi-cz1pyxiz",
+  "node": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+  "threadId": null,
+  "threadIdNote": "工具未提供 threadId；由實際 envelope/root 連結，不捏造。"
+}

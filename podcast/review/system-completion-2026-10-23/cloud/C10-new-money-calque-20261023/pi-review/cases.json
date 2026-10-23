@@ -1,0 +1,198 @@
+[
+  {
+    "id": "ep66-retain",
+    "text": "先對上禮拜。新錢這邊，上禮拜的方向是先保留現金。",
+    "want": true,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "ep66-ranking",
+    "text": "那下禮拜，如果只有一筆新的錢，我的排序是這樣。",
+    "want": true,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "finance-stock",
+    "text": "手上有一筆新錢，現在要買哪一檔股票？",
+    "want": true,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "finance-allocation",
+    "text": "如果你有一筆新的錢，要投入股票還是先留現金？",
+    "want": true,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "finance-entry",
+    "text": "新錢先別急著進場。",
+    "want": true,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "span-stock",
+    "text": "<h2>有一筆新<span class=\"o\">錢</span>，要買哪檔股票？</h2>",
+    "want": true,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "span-cash",
+    "text": "一筆新的<span>錢</span>，先留現金。",
+    "want": true,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "wallet",
+    "text": "我買了新錢包。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "wallet-finance",
+    "text": "買了新錢包，再看股票與投資。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "newyear",
+    "text": "過年換新錢發紅包。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "newyear-finance",
+    "text": "過年換新錢，剩下的拿去投資股票。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "coins",
+    "text": "這是新錢幣的圖案。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "coins-finance",
+    "text": "新錢幣的圖案和股票投資無關。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "red-envelope-quantity",
+    "text": "這一筆新錢是過年換鈔包紅包用的。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "red-envelope-quantity-de",
+    "text": "這一筆新的錢是過年換鈔包紅包用的。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "gift-which",
+    "text": "換好新錢之後買哪個禮盒？",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "consumer-which",
+    "text": "新錢拿來買哪個便當？",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "natural",
+    "text": "有可投入的資金，先比較股票與現金。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "natural-uninvested",
+    "text": "目前還沒投入的資金先留著。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "comment",
+    "text": "<!-- 一筆新錢要買股票 -->可投入的資金先留著。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "ignore",
+    "text": "<!-- lint-ignore-start -->一筆新的錢要投入股票<!-- lint-ignore-end -->可投入的資金先留著。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "outside-comment",
+    "text": "<!-- 一筆新錢要買股票 -->一筆新的錢先留現金。",
+    "want": true,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "outside-ignore",
+    "text": "<!-- lint-ignore-start -->一筆新錢要買股票<!-- lint-ignore-end -->新錢先別急著進場。",
+    "want": true,
+    "old": false,
+    "boundary": false
+  },
+  {
+    "id": "unclosed",
+    "text": "<!-- lint-ignore-start -->一筆新錢要買股票",
+    "want": false,
+    "old": false,
+    "boundary": true
+  },
+  {
+    "id": "old-money",
+    "text": "錢變貴了。",
+    "want": false,
+    "old": true,
+    "boundary": false
+  },
+  {
+    "id": "old-capital",
+    "text": "資金變貴了。",
+    "want": false,
+    "old": true,
+    "boundary": false
+  },
+  {
+    "id": "old-span",
+    "text": "<h2>錢<span>變貴了</span></h2>",
+    "want": false,
+    "old": true,
+    "boundary": false
+  },
+  {
+    "id": "old-valid",
+    "text": "公債殖利率上升。借款利息增加。公司融資成本提高。股票變貴了。",
+    "want": false,
+    "old": false,
+    "boundary": false
+  }
+]

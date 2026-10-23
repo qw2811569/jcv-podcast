@@ -1,0 +1,13 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "**REJECT**：28 個獨立語境中有 5 個 RED，均經真 helper、script／metadata 與 CLI 重現。\n\n- 漏報：EP66「新錢這邊……先保留現金」。\n- 誤報：換鈔包紅包的「一筆新錢／一筆新的錢」，以及一般消費「買哪」。\n- 七檔與原始證據 hash 均未變；未自修。後續僅限一次 matcher 語境判定及既有測試的同點修正，禁止 I3。\n\n報告：`podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/pi-review.md`\n\n4947 bytes；SHA256：\n`c18be9e2a0a96889f046d717ba23ebe7f3432cabeb1f45aaae3cf7d7a5a95acc`\n\n同目錄 `pi-review.json` 與 `pi-review/` 保留完整判定及原始執行證據。"
+    }
+  ],
+  "structuredContent": {
+    "threadId": "68f88c43-2582-4641-9531-f960715c7998",
+    "content": "**REJECT**：28 個獨立語境中有 5 個 RED，均經真 helper、script／metadata 與 CLI 重現。\n\n- 漏報：EP66「新錢這邊……先保留現金」。\n- 誤報：換鈔包紅包的「一筆新錢／一筆新的錢」，以及一般消費「買哪」。\n- 七檔與原始證據 hash 均未變；未自修。後續僅限一次 matcher 語境判定及既有測試的同點修正，禁止 I3。\n\n報告：`podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/pi-review.md`\n\n4947 bytes；SHA256：\n`c18be9e2a0a96889f046d717ba23ebe7f3432cabeb1f45aaae3cf7d7a5a95acc`\n\n同目錄 `pi-review.json` 與 `pi-review/` 保留完整判定及原始執行證據。"
+  },
+  "isError": false
+}

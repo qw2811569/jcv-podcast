@@ -1,0 +1,241 @@
+{
+  "schema": "podcast-plan-coverage-probes/v6",
+  "at": "2026-10-23T08:05:00.913557+00:00",
+  "manifest_sha256": "11dbc3c98e92f8279b6d16ffa7b30ec51e418226f51495a2b6d7b5637d37ef8f",
+  "checker_sha256": "c1a3a1d69fdc4037743c5c4bf057ff82c0886f6fc02b7b45a0d2099f10649463",
+  "probe_sha256": "af11b30ec78bb6cab0012c412fbe53a7d0cba1557f2ef3ff0695da06e596c84a",
+  "positive": {
+    "argv": [
+      "/usr/bin/python3",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/requirements.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"PLAN_COVERAGE_PASS\", \"requirements\": 29, \"work_orders\": 16, \"legacy_entries\": 73, \"product_accepted\": false}\n",
+    "stderr": ""
+  },
+  "negatives": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/missing_original.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"REQUIREMENT_COUNT\"}\n",
+      "stderr": "",
+      "case": "missing_original",
+      "expected_error": "REQUIREMENT_COUNT"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/missing_legacy_id.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"LEGACY_COUNT\"}\n",
+      "stderr": "",
+      "case": "missing_legacy_id",
+      "expected_error": "LEGACY_COUNT"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/empty_owner.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"EMPTY_OWNER:C00\"}\n",
+      "stderr": "",
+      "case": "empty_owner",
+      "expected_error": "EMPTY_OWNER"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/done_without_evidence.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"DONE_WITHOUT_PROOF:C00\"}\n",
+      "stderr": "",
+      "case": "done_without_evidence",
+      "expected_error": "DONE_WITHOUT_PROOF"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/lost_ep66.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"EP66_CORRECTION_LOST\"}\n",
+      "stderr": "",
+      "case": "lost_ep66",
+      "expected_error": "EP66_CORRECTION_LOST"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/changed_original_quote.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"QUOTE_CHANGED:U01\"}\n",
+      "stderr": "",
+      "case": "changed_original_quote",
+      "expected_error": "QUOTE_CHANGED:U01"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/lost_no_trade_reply.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"REQUIREMENT_COUNT\"}\n",
+      "stderr": "",
+      "case": "lost_no_trade_reply",
+      "expected_error": "REQUIREMENT_COUNT"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/changed_no_trade_reply.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"QUOTE_CHANGED:U26\"}\n",
+      "stderr": "",
+      "case": "changed_no_trade_reply",
+      "expected_error": "QUOTE_CHANGED:U26"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/lost_web_reply.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"REQUIREMENT_COUNT\"}\n",
+      "stderr": "",
+      "case": "lost_web_reply",
+      "expected_error": "REQUIREMENT_COUNT"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/changed_web_reply.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"QUOTE_CHANGED:U27\"}\n",
+      "stderr": "",
+      "case": "changed_web_reply",
+      "expected_error": "QUOTE_CHANGED:U27"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/lost_web_primary.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"WEB_ENTRY_LOST\"}\n",
+      "stderr": "",
+      "case": "lost_web_primary",
+      "expected_error": "WEB_ENTRY_LOST"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/lost_setup_reply.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"REQUIREMENT_COUNT\"}\n",
+      "stderr": "",
+      "case": "lost_setup_reply",
+      "expected_error": "REQUIREMENT_COUNT"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/changed_setup_reply.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"QUOTE_CHANGED:U28\"}\n",
+      "stderr": "",
+      "case": "changed_setup_reply",
+      "expected_error": "QUOTE_CHANGED:U28"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/false_setup_ready.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"SETUP_REPLY_STATE_LOST\"}\n",
+      "stderr": "",
+      "case": "false_setup_ready",
+      "expected_error": "SETUP_REPLY_STATE_LOST"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/lost_other_repo_exclusion.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"OTHER_REPO_EXCLUSION_LOST\"}\n",
+      "stderr": "",
+      "case": "lost_other_repo_exclusion",
+      "expected_error": "OTHER_REPO_EXCLUSION_LOST"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/lost_new_copy_request.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"REQUIREMENT_COUNT\"}\n",
+      "stderr": "",
+      "case": "lost_new_copy_request",
+      "expected_error": "REQUIREMENT_COUNT"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/changed_new_copy_request.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"QUOTE_CHANGED:U29\"}\n",
+      "stderr": "",
+      "case": "changed_new_copy_request",
+      "expected_error": "QUOTE_CHANGED:U29"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/check-plan.py",
+        "/tmp/p3-plan-coverage-r6-pucru262/lost_new_copy_pointer.json"
+      ],
+      "exit": 1,
+      "stdout": "{\"status\": \"PLAN_COVERAGE_REJECT\", \"error\": \"COPY_STYLE_REQUIREMENT_LOST\"}\n",
+      "stderr": "",
+      "case": "lost_new_copy_pointer",
+      "expected_error": "COPY_STYLE_REQUIREMENT_LOST"
+    }
+  ],
+  "negative_rejections": 18,
+  "requirements": 29,
+  "work_orders": 16,
+  "legacy_ids": 73,
+  "product_accepted": false,
+  "boundary": "Requirements coverage only; not product, recording, Cloud, CI, native or formal acceptance"
+}
