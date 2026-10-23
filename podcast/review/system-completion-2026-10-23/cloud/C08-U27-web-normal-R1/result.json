@@ -1,0 +1,246 @@
+{
+  "schema": "p3-c08-unique-r1-owner-result/v1",
+  "ticket": "C08-U27-WEB-NORMAL-1-R1",
+  "fix_round": 1,
+  "further_fix_rounds_allowed": 0,
+  "integration3": false,
+  "status": "R1_CANDIDATE_FOR_SAME_POINT_PI_RECHECK",
+  "accepted": false,
+  "native_base": "103bfee968ce398723728c4409a04098a7793ca2",
+  "native_base_ref": "origin/claude/c08-web-normal-staging-6r1bfh",
+  "branch": "claude/c08-u27-web-normal-r1-mqyysy",
+  "base_source": "fetched origin claude/c08-web-normal-staging-6r1bfh; branch reset to exact base before changes (initial checkout was a5d11be integration HEAD, not used)",
+  "original_pi_thread": "1c9c0a84-2952-4d86-b36f-7f26fe2c2200",
+  "original_pi_json_null_unchanged": true,
+  "node": "v22.22.0 (Cloud; Pi original ran v24.13.1)",
+  "owned_changed": [
+    "podcast/tools/lib/podcast-web-session.mjs",
+    "podcast/tools/lib/podcast-web-session.test.mjs"
+  ],
+  "delta_vs_base_two_owned": {
+    "numstat": {
+      "podcast-web-session.mjs": "+326/-125",
+      "podcast-web-session.test.mjs": "+545/-54"
+    },
+    "git_diff_bytes": 106424,
+    "git_diff_sha256": "8f87930a0bfc511e1a99b222ac1956cda17d699d90d5ff5fd0b9e9abad13be46",
+    "note": "full diff not copied here; recover from native Git"
+  },
+  "six_pins": [
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "before": {
+        "bytes": 7886,
+        "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e"
+      },
+      "after": {
+        "bytes": 7886,
+        "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e"
+      },
+      "changed": false
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "before": {
+        "bytes": 16710,
+        "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4"
+      },
+      "after": {
+        "bytes": 16710,
+        "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4"
+      },
+      "changed": false
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "before": {
+        "bytes": 41917,
+        "sha256": "af43a5779c3f143f27c6309912c39478245a32402baff40528fe5f43dd7d54f8"
+      },
+      "after": {
+        "bytes": 57060,
+        "sha256": "19491a6d1bd49cdb3af396eca8745d7199818194678aef426f81b3619aabd034"
+      },
+      "changed": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "before": {
+        "bytes": 62903,
+        "sha256": "cb8a83414661119b3bbab98939fec12e6ada67675304ba6b3b72adaa29c1fadc"
+      },
+      "after": {
+        "bytes": 100788,
+        "sha256": "ab554d17c7e6dee0a15ec12008e86abfa5c05f16bf38e2af55d2c51df5ac7172"
+      },
+      "changed": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "before": {
+        "bytes": 85115,
+        "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+      },
+      "after": {
+        "bytes": 85115,
+        "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+      },
+      "changed": false
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "before": {
+        "bytes": 144391,
+        "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f"
+      },
+      "after": {
+        "bytes": 144391,
+        "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f"
+      },
+      "changed": false
+    }
+  ],
+  "original_ticket_evidence_in_base": {
+    "count": 14,
+    "all_byte_identical_to_base": true
+  },
+  "pi_review_files_in_native_base": false,
+  "pi_review_context": "received inline only; not written to repo",
+  "fix": {
+    "B1": "Fixed binding file <podcast root>/web-normal-authority-binding.json (owner-provisioned; helper never creates/repairs) names one isolated authority root whose authority.json mutually binds it. All subject/reservation/raw/derived/receipt/journal live only in that authority; outputRoot holds packet copies. authorityRoot/stagingRoot/checker overrides -> OVERRIDE_REFUSED. Missing binding -> WAITING_WEB_NORMAL_AUTHORITY_BINDING, invalid/overlap -> AUTHORITY_BINDING_INVALID, both before any packet/journal/reservation write. plan reads cap from authority regardless of listed roots; a listed root holding legacy per-root lineage -> REJECTED_SECOND_COUNTER.",
+    "B2": "Known-intent (same raw3 digest) branch validates exact parent before NOOP/resume: r0 requires null, r1 requires r0 digest; else REJECTED_WRONG_PARENT/REJECTED_STALE_PARENT with no write.",
+    "B3": "validateLineage shared by retry, r1 precondition, readNormalLineage and plan: exact subject bytes (identity/cap/binding), strict reservation keys+bytes+raw3 self-digest+parent chain, foreign entries, completed revisions (receipt present, journal completion event, or r1 exists) must have all raw3/derived/receipt; envelope structure must match raw3; receipt bytes must equal the receipt recomputed from exact reservation bytes and actual derived hashes. Missing/drift -> named *_PRESERVED, no rewrite; incomplete revisions resume via writeOnce byte comparison.",
+    "B4": "Friday SOURCE_READY requires read-only promoteFridayEvents(write:false) state=idempotent (original pair schema/date/roster/source_register contract, staged==canonical) and writing brief bound exactly to canonical bytes; checkers/verifier/inspect injection refused."
+  },
+  "tests": {
+    "direct": {
+      "argv": [
+        "node",
+        "--test",
+        "podcast/tools/lib/podcast-web-session.test.mjs"
+      ],
+      "exit": 0,
+      "tests": 22,
+      "pass": 22,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "stdout": "direct-test.stdout",
+      "stderr": "direct-test.stderr",
+      "exit_file": "direct-test.exit"
+    },
+    "isolated": {
+      "argv": [
+        "node",
+        "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/run-author-isolated.mjs",
+        "podcast/tools/lib/podcast-web-session.test.mjs",
+        "podcast/tools/lib/podcast-source-freeze.test.mjs",
+        "podcast/tools/run-podcast-author-job.test.mjs"
+      ],
+      "exit": 0,
+      "groups": [
+        {
+          "withWorkspace": true,
+          "tests": 123,
+          "pass": 123,
+          "fail": 0
+        },
+        {
+          "withWorkspace": false,
+          "tests": 25,
+          "pass": 25,
+          "fail": 0
+        }
+      ],
+      "stdout": "isolated-routing.stdout",
+      "stderr": "isolated-routing.stderr",
+      "exit_file": "isolated-routing.exit"
+    },
+    "streams": [
+      {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/direct-test.exit",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/direct-test.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/direct-test.stdout",
+        "bytes": 17044,
+        "sha256": "34c39ec12dcdfab99eea6ed5b78a89ad3dc1abc3f884906662c4db3f28037d72"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/isolated-routing.exit",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/isolated-routing.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/isolated-routing.stdout",
+        "bytes": 47997,
+        "sha256": "68b732e5afd48d6890d75f14385dfa0e1f6eb83c2e91c0fd3258b856ae1fb1f8"
+      }
+    ],
+    "not_run": [
+      "original planned raw command (pre-existing PODCAST_WORKSPACE_ROOT_UNSET failure preserved as-is)",
+      "full CI",
+      "npm install",
+      "original Pi G2 probe: not modified; it calls the pre-R1 per-root API (readNormalLineage({stagingRoot})) without a binding, so unmodified it can only reach WAITING; same counterexamples re-implemented in owned test with a valid binding (R1-B1..B3)"
+    ]
+  },
+  "r1_test_map": {
+    "B1": [
+      "R1-B1 無固定 binding…",
+      "R1-B1 有效 binding：A root 用完…",
+      "R1-B1 跨 root 兩個真 process…",
+      "切換規劃：固定 authority…",
+      "crash 注入（換 output root 續接）",
+      "競收（兩 process 不同 output root）"
+    ],
+    "B2": [
+      "R1-B2 同 bytes 重送仍核 exact parent…",
+      "crash 注入（同 bytes 錯 parent）"
+    ],
+    "B3": [
+      "R1-B3 完成後…任一漂移（含 Pi 三原反例＋missing derived/merged drift/receipt parent/packet/subject/cap/missing receipt/rehash）",
+      "R1-B3 合法 partial（真 SIGKILL）…"
+    ],
+    "B4": [
+      "R1-B4 真週五正例（真 selection-validation.mjs CLI→真 research brief/checker→真 run-cowork-handoff.mjs writing prepare CLI含promote→真 checker）",
+      "R1-B4 週五負例（未 prepare、缺件、staged≠canonical、direct build brief over invalid schema/date/roster/source_register、canonical 換版）",
+      "週五 stub fixture 不是正例（原 owner stub 正例改為負例）"
+    ]
+  },
+  "friday_fixture_provenance": "LOCAL SYNTHETIC; policy copied read-only from repo data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json; selection history ep40-ep56 synthetic; writing prepare CLI executes <fixture>/tools/<step> symlinked to repo tool sources; script-vs-delivery.py advisory returned COWORK_TRANSCRIPT_REVIEW_GAP (fixture has no transcripts), as designed non-blocking",
+  "gaps": {
+    "authority_binding": "LOCAL SYNTHETIC fixture binding only; no native/real binding exists in repo podcast root, so real use stays WAITING_WEB_NORMAL_AUTHORITY_BINDING",
+    "owner_rebinding": "helper cannot detect an owner re-provisioning a new binding/authority in the podcast root; that is an owner action outside the helper (helper never writes it)",
+    "shared_context": "controller shared-context check not available in Cloud; not claimed",
+    "D1": "WAITING_PRIVATE_DRIVE_IDENTITY",
+    "D2": "WAITING_WEB_SOURCE_READ",
+    "D3": "WAITING_RAW3_TRANSPORT",
+    "canonical": "WAITING_CANONICAL_LINEAGE_BINDING",
+    "canonical_consumer_enabled": false,
+    "formal": false
+  },
+  "no": [
+    "network",
+    "FinMind",
+    "model calls",
+    "VM",
+    "npm install",
+    "full CI",
+    "active/canonical/source-freeze writes",
+    "IG",
+    "P1/P2",
+    "credentials"
+  ]
+}

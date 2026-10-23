@@ -13,6 +13,14 @@
 //   - normal budget：穩定 subject = episode＋air_date＋slot＋normal-author，r0 → 一次 exact-parent r1。
 //     request／session／packet／content 都不是額度鍵；O_EXCL reservation 決定唯一贏家，
 //     crash 保留 reservation／原件／journal 精確續接，不刪、不重建、不 reset。
+//   - 額度只在固定 authority：podcast root 內既有的 web-normal-authority-binding.json 指向唯一隔離
+//     authority root（root 內 authority.json 互綁）。helper 從不建立或改寫 binding／anchor；缺件或不符
+//     一律在任何寫入前 WAITING／INVALID。caller 的 outputRoot 只放 packet 副本，不能另起 counter，
+//     也不能以參數另指 authority。
+//   - 已完成 revision 每次 retry／r1 前置／readback／plan 都經同一唯讀驗證器：subject／reservation／
+//     raw3／derived／receipt exact bytes 互綁；缺檔或漂移保留現場 fail closed，不重算壞收據、不重產。
+//   - 週五：SOURCE_READY 前唯讀重跑原 promote-friday-events 驗證（write:false），staged 與 canonical
+//     必須是同一對且 writing brief 綁同一 bytes；checker／verifier／inspect 不接受注入。
 //   - 產出只是可 review 的 envelope／plan 與候選收據，不標 ACCEPTED／ADOPTED／READY；
 //     canonical 切換須沿用同一 lineage，缺 binding 證據時一律 WAITING_CANONICAL_LINEAGE_BINDING。
 //   - D1–D3 native 依賴沒有實作驗證器，任何申報（Artifact、GitHub sync、CLI fixture、actor code）
@@ -29,7 +37,7 @@ import { inspectCoworkHandoff } from '../run-cowork-handoff.mjs'
 import { checkCoworkBrief } from '../check-cowork-brief.mjs'
 import { checkCoworkStaged, checkStagedContent } from '../check-cowork-staged.mjs'
 import { INBOX_SCHEMA_VERSION, mergeReviewMarkdown } from '../run-podcast-inbox-job.mjs'
-import { FRIDAY_EVENT_FILES } from '../promote-friday-events.mjs'
+import { FRIDAY_EVENT_FILES, promoteFridayEvents } from '../promote-friday-events.mjs'
 
 export const WEB_NORMAL_STAGING_SCHEMA = 'podcast-web-normal-staging/v1'
 export const WEB_NORMAL_PACKET_SCHEMA = 'podcast-web-normal-packet/v1'
@@ -42,6 +50,17 @@ export const NATIVE_DEPENDENCIES = Object.freeze({
   D3: 'WAITING_RAW3_TRANSPORT',
 })
 export const CANONICAL_BINDING_WAITING = 'WAITING_CANONICAL_LINEAGE_BINDING'
+export const AUTHORITY_BINDING_FILE = 'web-normal-authority-binding.json'
+export const AUTHORITY_BINDING_SCHEMA = 'podcast-web-normal-authority-binding/v1'
+export const AUTHORITY_ANCHOR_FILE = 'authority.json'
+export const AUTHORITY_ANCHOR_SCHEMA = 'podcast-web-normal-authority/v1'
+export const AUTHORITY_BINDING_WAITING = 'WAITING_WEB_NORMAL_AUTHORITY_BINDING'
+const AUTHORITY_BINDING_KEYS = ['schema', 'binding_id', 'podcast_root', 'authority_root', 'approved_by', 'approved_at', 'scope', 'canonical_consumer_enabled']
+const AUTHORITY_ANCHOR_KEYS = ['schema', 'binding_id', 'podcast_root', 'authority_root']
+const RESERVATION_KEYS = ['schema', 'subject_id', 'subject_key', 'authority_binding_id', 'revision', 'parent_digest', 'raw3_digest', 'raw3', 'packet_id', 'observed_at', 'reserving_request_id']
+const COMPLETION_EVENTS = new Set(['CANDIDATE_STAGED', 'RESUMED_COMPLETE', 'NOOP_SAME_INTENT'])
+// 這些入口只走原 checker；注入替代 checker／verifier／inspect 或另指 authority 都是繞過，不收。
+const REFUSED_OVERRIDES = ['briefChecker', 'stagedChecker', 'inspect', 'verifySelectionValidation', 'authorityRoot', 'stagingRoot']
 const WRITING_READY_STATES = new Set(['WRITING_REQUIRED', 'WRITING_REVIEW_REQUIRED', 'SELF_REVIEWED_DRAFT'])
 const RESEARCH_WAIT_STATES = new Set(['RESEARCH_REQUIRED', 'RESEARCH_REPAIR_REQUIRED'])
 const PREPARE_WAIT_STATES = new Set(['WRITING_PREPARE_REQUIRED', 'WRITING_BINDING_BLOCKED'])
@@ -175,10 +194,40 @@ function routeGate({ episode, mode, actor, replay }) {
   return null
 }
 
-export function inspectWebNormalSource({
-  podcastDir, now = new Date(), mode = 'normal', actor, replay,
-  briefChecker = checkCoworkBrief, stagedChecker = checkCoworkStaged, inspect = inspectCoworkHandoff,
-}) {
+function refuseOverrides(options) {
+  const named = REFUSED_OVERRIDES.filter(key => options[key] !== undefined)
+  return named.length ? { status: 'OVERRIDE_REFUSED', errors: [`不接受 ${named.join('、')}；只走原 checker 與固定 authority binding`],
+    native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS } } : null
+}
+
+// 週五研究三件中的兩事件：唯讀重跑原 promote（write:false）同一套 pair／schema／roster／source_register
+// 驗證；只有 staged 與 canonical 已是同一對（idempotent）才算 writing prepare 已升格。
+// writing brief 必須綁同一份 canonical bytes；缺件、不同版或 binding 不符都在 packet 前擋下。
+function inspectFridayEventPair(root, episode, sources) {
+  let promotion
+  try { promotion = promoteFridayEvents({ podcastDir: root, episodeArg: episode, write: false }) }
+  catch (error) { return { status: 'SOURCE_GAP_FRIDAY_EVENT_CONTRACT', errors: [error.message] } }
+  if (promotion.state !== 'idempotent') {
+    return { status: promotion.state === 'would_promote' ? 'WAITING_WRITING_PREPARE' : 'WAITING_RESEARCH',
+      errors: [`Friday 事件 pair state=${promotion.state}；staged 與 canonical 尚非已升格的同一對`] }
+  }
+  const pair = []
+  for (const [index, name] of FRIDAY_EVENT_FILES.entries()) {
+    const role = ['event_review_verdicts', 'event_forward_register'][index]
+    const canonical = receiptFor(root, `${episode}/${name}`, role)
+    const bound = sources.filter(input => input.role === role)
+    if (bound.length !== 1 || bound[0].path !== canonical.path || bound[0].sha256 !== canonical.sha256 || bound[0].bytes !== canonical.bytes) {
+      return { status: 'SOURCE_GAP_FRIDAY_EVENT_BINDING', errors: [`writing brief role=${role} 未 exact 綁定 canonical ${canonical.path} ${canonical.sha256}`] }
+    }
+    pair.push(canonical)
+  }
+  return { status: 'FRIDAY_EVENT_PAIR_BOUND', pair, promotion_state: promotion.state }
+}
+
+export function inspectWebNormalSource({ podcastDir, now = new Date(), mode = 'normal', actor, replay, ...overrides }) {
+  const refused = refuseOverrides(overrides)
+  if (refused) return { schema: WEB_NORMAL_STAGING_SCHEMA, read_only: true, ...refused }
+  const briefChecker = checkCoworkBrief, stagedChecker = checkCoworkStaged, inspect = inspectCoworkHandoff
   const root = fs.realpathSync(path.resolve(podcastDir))
   const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'auto' })
   const episode = contract.episodeArg
@@ -234,15 +283,68 @@ export function inspectWebNormalSource({
   if (!sources.some(input => input.role === 'staged_research_pack' && input.sha256 === researchPack.sha256)) {
     return { ...base, status: 'WAITING_RESEARCH', errors: ['writing brief 未綁定現行 staged research-pack；研究採用後須重跑 writing prepare'] }
   }
+  let fridayEvents = null
+  if (entry.slot_type === 'fri') {
+    const checked = inspectFridayEventPair(root, episode, sources)
+    if (checked.status !== 'FRIDAY_EVENT_PAIR_BOUND') return { ...base, status: checked.status, errors: checked.errors }
+    fridayEvents = { promotion_state: checked.promotion_state, canonical: checked.pair }
+  }
   return {
     ...base, status: 'SOURCE_READY', handoff_state: observed.state,
     core: {
       episode, air_date: entry.air_date, slot_type: entry.slot_type,
       research_brief: freeze.research_brief, writing_brief: writingBrief.receipt,
       source_freeze: freeze.freeze, method_manifest: freeze.method_manifest,
-      research_stage: researchStage, sources,
+      research_stage: researchStage, sources, ...(fridayEvents ? { friday_events: fridayEvents } : {}),
     },
   }
+}
+
+// ---- fixed lineage authority ----
+
+const exactKeys = (value, keys) => value && typeof value === 'object' && !Array.isArray(value) &&
+  JSON.stringify(Object.keys(value)) === JSON.stringify(keys)
+
+export function authorityBindingId({ podcastRoot, authorityRoot, approvedBy, approvedAt }) {
+  return stableSha({ schema: AUTHORITY_BINDING_SCHEMA, podcast_root: podcastRoot, authority_root: authorityRoot, approved_by: approvedBy, approved_at: approvedAt })
+}
+
+// 唯一額度 authority：只讀 podcast root 內固定檔名的既有 binding，與 authority root 內 anchor 互綁。
+// 本 helper 不建立、不修復、不改指 binding；任何不符都在寫入前回具名狀態。
+export function resolveLineageAuthority({ podcastDir, stagingRoot = null, protectedRoots = [] }) {
+  const podcastRoot = fs.realpathSync(path.resolve(podcastDir))
+  const file = path.join(podcastRoot, AUTHORITY_BINDING_FILE)
+  const result = (status, errors) => ({ status, errors: [].concat(errors), writes: 0, native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS } })
+  let stat
+  try { stat = fs.lstatSync(file) } catch (error) {
+    if (error.code === 'ENOENT') return result(AUTHORITY_BINDING_WAITING, `${AUTHORITY_BINDING_FILE} 不存在；未具已核固定 authority 前不寫 packet、不保留額度`)
+    return result('AUTHORITY_BINDING_INVALID', error.message)
+  }
+  if (stat.isSymbolicLink() || !stat.isFile()) return result('AUTHORITY_BINDING_INVALID', `${AUTHORITY_BINDING_FILE} 必須是 regular file`)
+  let binding
+  try { binding = JSON.parse(fs.readFileSync(file, 'utf8')) } catch (error) { return result('AUTHORITY_BINDING_INVALID', error.message) }
+  if (!exactKeys(binding, AUTHORITY_BINDING_KEYS) || binding.schema !== AUTHORITY_BINDING_SCHEMA || binding.podcast_root !== podcastRoot ||
+      binding.canonical_consumer_enabled !== false || typeof binding.approved_by !== 'string' || !binding.approved_by.trim() ||
+      !Number.isFinite(Date.parse(binding.approved_at)) || typeof binding.scope !== 'string' ||
+      binding.binding_id !== authorityBindingId({ podcastRoot, authorityRoot: binding.authority_root, approvedBy: binding.approved_by, approvedAt: binding.approved_at })) {
+    return result('AUTHORITY_BINDING_INVALID', 'binding schema／podcast_root／binding_id／canonical_consumer_enabled 不符')
+  }
+  let authorityRoot
+  try {
+    authorityRoot = resolveStagingRoot({ outputRoot: binding.authority_root, podcastDir: podcastRoot,
+      protectedRoots: [...protectedRoots, ...(stagingRoot ? [stagingRoot] : [])] })
+  } catch (error) {
+    if (!(error instanceof WebSessionError)) throw error
+    return result('AUTHORITY_BINDING_INVALID', `authority_root ${error.message}`)
+  }
+  let anchor
+  try { anchor = JSON.parse(readRegularIn(authorityRoot, path.join(authorityRoot, AUTHORITY_ANCHOR_FILE))) }
+  catch (error) { return result('AUTHORITY_BINDING_INVALID', `${AUTHORITY_ANCHOR_FILE}：${error.message}`) }
+  if (!exactKeys(anchor, AUTHORITY_ANCHOR_KEYS) || anchor.schema !== AUTHORITY_ANCHOR_SCHEMA || anchor.binding_id !== binding.binding_id ||
+      anchor.podcast_root !== podcastRoot || anchor.authority_root !== authorityRoot) {
+    return result('AUTHORITY_BINDING_INVALID', `${AUTHORITY_ANCHOR_FILE} 未與 binding 互綁`)
+  }
+  return { status: 'AUTHORITY_BOUND', root: authorityRoot, binding_id: binding.binding_id }
 }
 
 // ---- packet export ----
@@ -267,6 +369,9 @@ export function exportWebNormalPacket({ enabled = WEB_NORMAL_ENABLED_BY_DEFAULT,
   const root = fs.realpathSync(path.resolve(podcastDir))
   const source = inspectWebNormalSource({ podcastDir: root, ...options })
   if (source.status !== 'SOURCE_READY') return { ...source, writes: 0 }
+  // packet 也是輸出：未具固定 authority 前零寫入。
+  const authority = resolveLineageAuthority({ podcastDir: root, stagingRoot, protectedRoots })
+  if (authority.status !== 'AUTHORITY_BOUND') return authority
   const { core } = source
   const packetId = webNormalPacketId(core)
   const dir = stagingDir(stagingRoot, [core.episode, 'packets', packetId])
@@ -372,60 +477,162 @@ export function completeSelfReview({ reviewText, episode, research, script, titl
   return { selfReview: review, reviewAppend: prose }
 }
 
-// ---- normal durable lineage ----
+// ---- normal durable lineage（只在固定 authority root）----
 
 export function normalSubject({ episode, airDate, slotType }) {
   const key = `normal-author:${episode}:${airDate}:${slotType}`
   return { key, id: sha(Buffer.from(key, 'utf8')) }
 }
 
-function lineagePaths(stagingRoot, subject, episode, create = true) {
+function lineagePaths(authorityRoot, subject, episode, create = true) {
   if (!create) {
-    const dir = path.join(stagingRoot, episode, 'normal-lineage', subject.id)
+    const dir = path.join(authorityRoot, episode, 'normal-lineage', subject.id)
     return { dir, reservations: path.join(dir, 'reservations'), revisions: path.join(dir, 'revisions') }
   }
-  const dir = stagingDir(stagingRoot, [episode, 'normal-lineage', subject.id])
+  const dir = stagingDir(authorityRoot, [episode, 'normal-lineage', subject.id])
   return { dir, reservations: stagingDir(dir, ['reservations']), revisions: stagingDir(dir, ['revisions']) }
 }
 
-function readJsonIfPresent(stagingRoot, file) {
+function readJsonIfPresent(root, file) {
   try { fs.lstatSync(file) } catch (error) { if (error.code === 'ENOENT') return null; throw error }
-  try { return JSON.parse(readRegularIn(stagingRoot, file)) }
+  try { return JSON.parse(readRegularIn(root, file)) }
   catch (error) { if (error instanceof WebSessionError) throw error; fail('LINEAGE_UNREADABLE_PRESERVED', file) }
 }
 
-function loadReservations(stagingRoot, paths, subject) {
-  const found = []
-  if (!lexists(paths.reservations)) return found
-  const stat = fs.lstatSync(paths.reservations)
-  if (stat.isSymbolicLink() || !stat.isDirectory()) fail('STAGING_UNSAFE_PATH', paths.reservations)
-  for (const name of fs.readdirSync(paths.reservations).sort()) {
-    if (name.startsWith('.') && name.endsWith('.tmp')) continue
-    if (!/^r[01]\.json$/u.test(name)) fail('LINEAGE_FOREIGN_ENTRY_PRESERVED', name)
-    const value = readJsonIfPresent(stagingRoot, path.join(paths.reservations, name))
-    if (value?.schema !== WEB_NORMAL_STAGING_SCHEMA || value.subject_id !== subject.id || value.subject_key !== subject.key ||
-        `r${value.revision}.json` !== name || !SHA_RE.test(value.raw3_digest ?? '')) fail('LINEAGE_RESERVATION_INVALID_PRESERVED', name)
-    found[value.revision] = value
-  }
-  if (found[1] && (!found[0] || found[1].parent_digest !== found[0].raw3_digest)) fail('LINEAGE_RESERVATION_INVALID_PRESERVED', 'r1 parent')
-  return found
+function realDirectory(file) {
+  const stat = fs.lstatSync(file)
+  if (stat.isSymbolicLink() || !stat.isDirectory()) fail('STAGING_UNSAFE_PATH', file)
 }
 
-function writeSubject(stagingRoot, paths, subject, identity) {
-  const value = { schema: WEB_NORMAL_STAGING_SCHEMA, subject_key: subject.key, subject_id: subject.id, ...identity,
+function onlyEntries(dir, allowed) {
+  if (!lexists(dir)) return []
+  realDirectory(dir)
+  const names = fs.readdirSync(dir).sort()
+  for (const name of names) if (!allowed(name)) fail('LINEAGE_FOREIGN_ENTRY_PRESERVED', path.join(dir, name))
+  return names
+}
+
+function subjectDocument(subject, identity) {
+  return { schema: WEB_NORMAL_STAGING_SCHEMA, subject_key: subject.key, subject_id: subject.id,
+    episode: identity.episode, air_date: identity.air_date, slot_type: identity.slot_type, authority_binding_id: identity.authority_binding_id,
     cap: { revisions: ['r0', 'r1'], max_revision: NORMAL_REVISION_CAP, rule: 'r0 then one exact-parent r1; r2 rejected' },
-    budget_scope: 'staging candidate evidence shared with any future canonical consumer; not a canonical allowance',
+    budget_scope: 'single fixed authority lineage shared with any future canonical consumer; output roots hold copies only; not a canonical allowance',
     canonical_binding: CANONICAL_BINDING_WAITING }
-  const file = path.join(paths.dir, 'subject.json')
-  const existing = readJsonIfPresent(stagingRoot, file)
-  if (existing) {
-    if (existing.subject_id !== subject.id || existing.subject_key !== subject.key) fail('LINEAGE_SUBJECT_INVALID_PRESERVED', file)
-    return
-  }
-  writeOnce(file, jsonBytes(value))
 }
 
-function completeRevision({ stagingRoot, paths, reservation, raw, derived, faults }) {
+function receiptDocument(reservation, { reservationSha, envelopeSha, mergedSha }) {
+  return {
+    schema: WEB_NORMAL_STAGING_SCHEMA, status: 'CANDIDATE_STAGED_FOR_REVIEW',
+    subject_id: reservation.subject_id, subject_key: reservation.subject_key, authority_binding_id: reservation.authority_binding_id,
+    revision: reservation.revision, parent_digest: reservation.parent_digest, raw3_digest: reservation.raw3_digest, raw3: reservation.raw3,
+    packet_id: reservation.packet_id, reservation_sha256: reservationSha, envelope_sha256: envelopeSha, merged_review_sha256: mergedSha,
+    budget: { cap_max_revision: NORMAL_REVISION_CAP, consumed_through: reservation.revision, remaining_revisions: NORMAL_REVISION_CAP - reservation.revision },
+    canonical_binding: CANONICAL_BINDING_WAITING, native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS },
+    note: '可 review 候選與 staging 額度證據；不是採用、可錄或 canonical 額度。',
+  }
+}
+
+function raw3Metadata(raw3) {
+  return Array.isArray(raw3) && raw3.length === RAW3_FILES.length && raw3.every((item, index) =>
+    exactKeys(item, ['name', 'sha256', 'bytes']) && item.name === RAW3_FILES[index] && SHA_RE.test(item.sha256) && Number.isInteger(item.bytes) && item.bytes > 0)
+}
+
+// reservation 原件：exact key／順序／序列化 bytes、raw3 metadata 自證 digest、r0 parent=null、r1 parent=r0。
+function loadReservations(root, paths, subject, identity) {
+  const found = [], bytes = []
+  for (const name of onlyEntries(paths.reservations, name => /^r[01]\.json$/u.test(name) || (name.startsWith('.') && name.endsWith('.tmp')))) {
+    if (name.startsWith('.')) continue
+    const file = path.join(paths.reservations, name)
+    const value = readJsonIfPresent(root, file)
+    const raw = readRegularIn(root, file)
+    if (!exactKeys(value, RESERVATION_KEYS) || !raw.equals(jsonBytes(value)) || value.schema !== WEB_NORMAL_STAGING_SCHEMA ||
+        value.subject_id !== subject.id || value.subject_key !== subject.key || value.authority_binding_id !== identity.authority_binding_id ||
+        `r${value.revision}.json` !== name || !SHA_RE.test(value.raw3_digest ?? '') || !raw3Metadata(value.raw3) ||
+        stableSha(value.raw3.map(item => [item.name, item.sha256, item.bytes])) !== value.raw3_digest ||
+        !SHA_RE.test(value.packet_id ?? '') || !Number.isFinite(Date.parse(value.observed_at)) ||
+        !(value.reserving_request_id === null || typeof value.reserving_request_id === 'string')) fail('LINEAGE_RESERVATION_INVALID_PRESERVED', name)
+    found[value.revision] = value; bytes[value.revision] = raw
+  }
+  if (found[0] && found[0].parent_digest !== null) fail('LINEAGE_RESERVATION_INVALID_PRESERVED', 'r0 parent')
+  if (found[1] && (!found[0] || found[1].parent_digest !== found[0].raw3_digest)) fail('LINEAGE_RESERVATION_INVALID_PRESERVED', 'r1 parent')
+  return { found, bytes }
+}
+
+// 只有最後一行可能是 crash 半行（沒有換行結尾）；其他行壞掉就是外來改動。
+function readJournal(root, dir) {
+  const file = path.join(dir, 'journal.jsonl')
+  if (!lexists(file)) return []
+  const text = readRegularIn(root, file).toString('utf8')
+  const lines = text.split('\n')
+  const tail = lines.pop()
+  const events = lines.map(line => { try { return JSON.parse(line) } catch { fail('LINEAGE_UNREADABLE_PRESERVED', file) } })
+  if (tail) { try { events.push(JSON.parse(tail)) } catch { /* crash 半行保留不解讀 */ } }
+  return events
+}
+
+// 同一唯讀驗證器：retry、r1 前置、readback、plan 都走這裡。完成（receipt 存在、journal 記完成、或已有 r1）
+// 的 revision 必須 raw／derived／receipt 全部 exact 互綁；未完成的只驗已落地 raw，其餘由 writeOnce 續接比對。
+function validateLineage(root, paths, subject, identity) {
+  const state = { reservations: [], completed: [false, false], receipts: [], reservationBytes: [], journal: [] }
+  if (!lexists(paths.dir)) return state
+  onlyEntries(paths.dir, name => ['subject.json', 'reservations', 'revisions', 'journal.jsonl'].includes(name))
+  const subjectFile = path.join(paths.dir, 'subject.json')
+  const subjectPresent = lexists(subjectFile)
+  if (subjectPresent && !readRegularIn(root, subjectFile).equals(jsonBytes(subjectDocument(subject, identity)))) fail('LINEAGE_SUBJECT_INVALID_PRESERVED', subjectFile)
+  state.journal = readJournal(root, paths.dir)
+  const { found, bytes } = loadReservations(root, paths, subject, identity)
+  if (found.some(Boolean) && !subjectPresent) fail('LINEAGE_SUBJECT_MISSING_PRESERVED', subjectFile)
+  onlyEntries(paths.revisions, name => /^r[01]$/u.test(name) && Boolean(found[Number(name.slice(1))]))
+  for (const reservation of found.filter(Boolean)) {
+    const n = reservation.revision
+    const dir = path.join(paths.revisions, `r${n}`)
+    onlyEntries(dir, name => ['raw', 'derived', 'receipt.json'].includes(name))
+    onlyEntries(path.join(dir, 'raw'), name => RAW3_FILES.includes(name))
+    onlyEntries(path.join(dir, 'derived'), name => ['review.merged.md', 'envelope.json'].includes(name))
+    const receiptFile = path.join(dir, 'receipt.json')
+    const finished = lexists(receiptFile) || Boolean(n === 0 && found[1]) ||
+      state.journal.some(event => COMPLETION_EVENTS.has(event?.event) && event.revision === n)
+    const raw = {}
+    for (const item of reservation.raw3) {
+      const file = path.join(dir, 'raw', item.name)
+      if (!lexists(file)) { if (finished) fail('LINEAGE_COMPLETED_MISSING_PRESERVED', `r${n}/raw/${item.name}`); continue }
+      const back = readRegularIn(root, file)
+      if (sha(back) !== item.sha256 || back.length !== item.bytes) fail('RAW3_READBACK_MISMATCH', `r${n}/${item.name}`)
+      raw[item.name] = back
+    }
+    if (!finished) continue
+    const derived = {}
+    for (const name of ['envelope.json', 'review.merged.md']) {
+      const file = path.join(dir, 'derived', name)
+      if (!lexists(file)) fail('LINEAGE_COMPLETED_MISSING_PRESERVED', `r${n}/derived/${name}`)
+      derived[name] = readRegularIn(root, file)
+    }
+    if (!lexists(receiptFile)) fail('LINEAGE_COMPLETED_MISSING_PRESERVED', `r${n}/receipt.json`)
+    let envelope
+    try { envelope = JSON.parse(derived['envelope.json']) } catch { fail('LINEAGE_DERIVED_INVALID_PRESERVED', `r${n}/derived/envelope.json`) }
+    const files = envelope?.files
+    if (!derived['envelope.json'].equals(jsonBytes(envelope)) || envelope.schema_version !== INBOX_SCHEMA_VERSION || envelope.episode !== identity.episode ||
+        envelope.air_date !== identity.air_date || envelope.phase !== 'writing' || envelope.request_id !== reservation.reserving_request_id ||
+        !exactKeys(files, ['broadcast-script.md', 'title-and-description.md']) ||
+        files['broadcast-script.md'] !== raw['broadcast-script.md'].toString('utf8') ||
+        files['title-and-description.md'] !== raw['title-and-description.md'].toString('utf8')) fail('LINEAGE_DERIVED_INVALID_PRESERVED', `r${n}/derived/envelope.json`)
+    const expected = jsonBytes(receiptDocument(reservation, { reservationSha: sha(bytes[n]),
+      envelopeSha: sha(derived['envelope.json']), mergedSha: sha(derived['review.merged.md']) }))
+    if (!readRegularIn(root, receiptFile).equals(expected)) fail('LINEAGE_RECEIPT_INVALID_PRESERVED', `r${n}/receipt.json`)
+    state.completed[n] = true
+    state.receipts[n] = JSON.parse(expected)
+  }
+  state.reservations = found
+  state.reservationBytes = bytes
+  return state
+}
+
+function writeSubject(paths, subject, identity) {
+  // validateLineage 已核既有 subject 的 exact bytes；這裡只在缺檔時 O_EXCL 建立，存在者 writeOnce 再比一次。
+  writeOnce(path.join(paths.dir, 'subject.json'), jsonBytes(subjectDocument(subject, identity)))
+}
+
+function completeRevision({ authorityRoot, paths, reservation, raw, derived, faults }) {
   const dir = stagingDir(paths.revisions, [`r${reservation.revision}`])
   const rawDir = stagingDir(dir, ['raw'])
   for (const name of RAW3_FILES) {
@@ -433,24 +640,18 @@ function completeRevision({ stagingRoot, paths, reservation, raw, derived, fault
     faults?.(`raw:${name}`)
   }
   for (const name of RAW3_FILES) {
-    const back = readRegularIn(stagingRoot, path.join(rawDir, name))
+    const back = readRegularIn(authorityRoot, path.join(rawDir, name))
     const expected = reservation.raw3.find(item => item.name === name)
     if (sha(back) !== expected.sha256 || back.length !== expected.bytes) fail('RAW3_READBACK_MISMATCH', name)
   }
   const derivedDir = stagingDir(dir, ['derived'])
-  writeOnce(path.join(derivedDir, 'review.merged.md'), Buffer.from(derived.merged, 'utf8'))
-  writeOnce(path.join(derivedDir, 'envelope.json'), jsonBytes(derived.envelope))
+  const mergedBytes = Buffer.from(derived.merged, 'utf8'), envelopeBytes = jsonBytes(derived.envelope)
+  writeOnce(path.join(derivedDir, 'review.merged.md'), mergedBytes)
+  writeOnce(path.join(derivedDir, 'envelope.json'), envelopeBytes)
   faults?.('derived')
-  const receipt = {
-    schema: WEB_NORMAL_STAGING_SCHEMA, status: 'CANDIDATE_STAGED_FOR_REVIEW',
-    subject_id: reservation.subject_id, subject_key: reservation.subject_key, revision: reservation.revision,
-    parent_digest: reservation.parent_digest, raw3_digest: reservation.raw3_digest, raw3: reservation.raw3,
-    packet_id: reservation.packet_id, reservation_sha256: sha(fs.readFileSync(path.join(paths.reservations, `r${reservation.revision}.json`))),
-    envelope_sha256: sha(jsonBytes(derived.envelope)), merged_review_sha256: sha(Buffer.from(derived.merged, 'utf8')),
-    budget: { cap_max_revision: NORMAL_REVISION_CAP, consumed_through: reservation.revision, remaining_revisions: NORMAL_REVISION_CAP - reservation.revision },
-    canonical_binding: CANONICAL_BINDING_WAITING, native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS },
-    note: '可 review 候選與 staging 額度證據；不是採用、可錄或 canonical 額度。',
-  }
+  const receipt = receiptDocument(reservation, {
+    reservationSha: sha(readRegularIn(authorityRoot, path.join(paths.reservations, `r${reservation.revision}.json`))),
+    envelopeSha: sha(envelopeBytes), mergedSha: sha(mergedBytes) })
   writeOnce(path.join(dir, 'receipt.json'), jsonBytes(receipt))
   faults?.('receipt')
   return receipt
@@ -458,19 +659,24 @@ function completeRevision({ stagingRoot, paths, reservation, raw, derived, fault
 
 export function stageWebNormalRaw3({
   enabled = WEB_NORMAL_ENABLED_BY_DEFAULT, podcastDir, outputRoot, protectedRoots = [], packetId, raw3,
-  parentDigest = null, requestId = null, now = new Date(), mode = 'normal', actor, replay,
-  briefChecker = checkCoworkBrief, stagedChecker = checkCoworkStaged, inspect = inspectCoworkHandoff, faults = null,
+  parentDigest = null, requestId = null, now = new Date(), mode = 'normal', actor, replay, faults = null, ...overrides
 }) {
   if (enabled !== true) return { status: 'DISABLED_BY_DEFAULT', writes: 0 }
   const stagingRoot = resolveStagingRoot({ outputRoot, podcastDir, protectedRoots })
+  const refused = refuseOverrides(overrides)
+  if (refused) return { ...refused, writes: 0 }
   const root = fs.realpathSync(path.resolve(podcastDir))
-  const source = inspectWebNormalSource({ podcastDir: root, now, mode, actor, replay, briefChecker, stagedChecker, inspect })
+  const source = inspectWebNormalSource({ podcastDir: root, now, mode, actor, replay })
   if (source.status !== 'SOURCE_READY') return { ...source, writes: 0 }
+  // 額度 namespace 只有固定 authority；缺 binding 在 packet 讀取、journal、reservation 之前回 WAITING。
+  const authority = resolveLineageAuthority({ podcastDir: root, stagingRoot, protectedRoots })
+  if (authority.status !== 'AUTHORITY_BOUND') return authority
   const { core } = source
   const subject = normalSubject({ episode: core.episode, airDate: core.air_date, slotType: core.slot_type })
-  const reject = (status, errors) => ({ status, subject_id: subject.id, errors: [].concat(errors), budget_consumed: false,
+  const identity = { episode: core.episode, air_date: core.air_date, slot_type: core.slot_type, authority_binding_id: authority.binding_id }
+  const reject = (status, errors) => ({ status, subject_id: subject.id, authority_root: authority.root, errors: [].concat(errors), budget_consumed: false,
     native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS } })
-  // 1. packet 必須是本 staging root 內、與現行來源同版的那一份；舊包不消耗額度。
+  // 1. packet 必須是本 output root 內、與現行來源同版的那一份；舊包不消耗額度。packet 只是副本。
   let packet
   try { packet = readWebNormalPacket({ stagingRoot, episode: core.episode, packetId }) }
   catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
@@ -489,24 +695,39 @@ export function stageWebNormalRaw3({
     return reject('GAP_VOICE_REVISION_UNSUPPORTED', 'voice-only revision 需在同集 cowork/ 內比對原稿；staging 不寫 podcast root')
   }
   const digest = raw3Digest(raw)
-  const paths = lineagePaths(stagingRoot, subject, core.episode)
-  let reservations
-  try { reservations = loadReservations(stagingRoot, paths, subject) }
+  const paths = lineagePaths(authority.root, subject, core.episode, false)
+  const validate = () => validateLineage(authority.root, paths, subject, identity)
+  let state
+  try { state = validate() }
   catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
-  // 3. 同一 logical intent（同 bytes）不論 request ID 都是同一 revision。
+  const { reservations } = state
+  const noopResult = (current, revision) => {
+    appendJournal(paths.dir, { event: 'NOOP_SAME_INTENT', revision, raw3_digest: digest, request_id: requestId })
+    return { status: 'NOOP_SAME_INTENT', subject_id: subject.id, authority_root: authority.root, revision, raw3_digest: digest,
+      budget_consumed: false, receipt: current.receipts[revision], native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS } }
+  }
+  // 3. 同一 logical intent（同 bytes）不論 request ID 都是同一 revision；但 parent 仍須 exact（r0=null、r1=r0），
+  //    錯／null／舊 parent 即使 bytes 相同也拒絕，不以 NOOP 或續接繞過 CAS。
   const sameIndex = reservations.findIndex(item => item?.raw3_digest === digest)
   let reservation = sameIndex >= 0 ? reservations[sameIndex] : null
   let target
-  if (reservation) target = reservation.revision
-  else if (!reservations[0]) {
+  if (reservation) {
+    target = reservation.revision
+    const expectedParent = target === 0 ? null : reservations[0].raw3_digest
+    if (parentDigest !== expectedParent) {
+      return reject(target === 0 || parentDigest === null ? 'REJECTED_WRONG_PARENT' : 'REJECTED_STALE_PARENT',
+        `同一原件 r${target} 的 parent 必須 exact 為 ${expectedParent}；同 bytes 重送不略過 CAS`)
+    }
+    if (reservation.packet_id !== packetId) return reject('REJECTED_PACKET_MISMATCH', '同一原件已綁另一 packet；不重綁')
+    if (state.completed[target]) return noopResult(state, target)
+  } else if (!reservations[0]) {
     if (parentDigest !== null) return reject('REJECTED_WRONG_PARENT', 'r0 不得帶 parent')
     target = 0
   } else if (!reservations[1]) {
-    if (!fs.existsSync(path.join(paths.revisions, 'r0', 'receipt.json'))) return reject('RESERVATION_INCOMPLETE_RESUME_REQUIRED', 'r0 reservation 未完成；以同一 r0 原件續接，不能改送新內容')
+    if (!state.completed[0]) return reject('RESERVATION_INCOMPLETE_RESUME_REQUIRED', 'r0 reservation 未完成；以同一 r0 原件續接，不能改送新內容')
     if (parentDigest !== reservations[0].raw3_digest) return reject(parentDigest === null ? 'REJECTED_WRONG_PARENT' : 'REJECTED_STALE_PARENT', `r1 parent 必須 exact 等於 r0 ${reservations[0].raw3_digest}`)
     target = 1
-  } else return reject('REJECTED_REVISION_CAP', 'normal lineage 已用 r0＋r1；r2 拒絕，新 ID／session／packet／content 不重設')
-  if (reservation && reservation.packet_id !== packetId) return reject('REJECTED_PACKET_MISMATCH', '同一原件已綁另一 packet；不重綁')
+  } else return reject('REJECTED_REVISION_CAP', 'normal lineage 已用 r0＋r1；r2 拒絕，新 ID／session／packet／content／output root 不重設')
   // 4. 真 consumer preflight：原 writing brief、research 原件、合併後 review 走 checkStagedContent。
   const observedAt = reservation?.observed_at ?? now.toISOString()
   const mergeLabel = `web-normal-${subject.id.slice(0, 12)}-r${target}`
@@ -519,16 +740,17 @@ export function stageWebNormalRaw3({
   const preflight = checkStagedContent({ root, brief: writingBrief, phase: 'writing', research,
     script: raw['broadcast-script.md'].toString('utf8'), title: raw['title-and-description.md'].toString('utf8'), reviewText: merged, now })
   if (preflight.errors.length) {
-    appendJournal(paths.dir, { event: 'PREFLIGHT_REJECTED', raw3_digest: digest, request_id: requestId, errors: preflight.errors.slice(0, 20) })
+    appendJournal(lineagePaths(authority.root, subject, core.episode).dir, { event: 'PREFLIGHT_REJECTED', raw3_digest: digest, request_id: requestId, errors: preflight.errors.slice(0, 20) })
     return reject('REJECTED_PREFLIGHT', preflight.errors)
   }
-  // 5. reservation：O_EXCL 唯一贏家；輸家同 bytes 視為同一 intent，不同 bytes 拒絕且不覆寫。
-  writeSubject(stagingRoot, paths, subject, { episode: core.episode, air_date: core.air_date, slot_type: core.slot_type })
+  // 5. reservation：authority 內 O_EXCL 唯一贏家；輸家同 bytes 視為同一 intent，不同 bytes 拒絕且不覆寫。
+  lineagePaths(authority.root, subject, core.episode)
+  writeSubject(paths, subject, identity)
   let noop = Boolean(reservation)
   if (!reservation) {
     const candidate = {
-      schema: WEB_NORMAL_STAGING_SCHEMA, subject_id: subject.id, subject_key: subject.key, revision: target,
-      parent_digest: target === 0 ? null : reservations[0].raw3_digest, raw3_digest: digest,
+      schema: WEB_NORMAL_STAGING_SCHEMA, subject_id: subject.id, subject_key: subject.key, authority_binding_id: authority.binding_id,
+      revision: target, parent_digest: target === 0 ? null : reservations[0].raw3_digest, raw3_digest: digest,
       raw3: RAW3_FILES.map(name => ({ name, sha256: sha(raw[name]), bytes: raw[name].length })),
       packet_id: packetId, observed_at: observedAt, reserving_request_id: requestId,
     }
@@ -540,7 +762,7 @@ export function stageWebNormalRaw3({
     }
     catch (error) {
       if (!(error instanceof WebSessionError)) throw error
-      const winner = readJsonIfPresent(stagingRoot, path.join(paths.reservations, `r${target}.json`))
+      const winner = readJsonIfPresent(authority.root, path.join(paths.reservations, `r${target}.json`))
       if (winner?.raw3_digest !== digest) {
         appendJournal(paths.dir, { event: 'RACE_LOST', revision: target, raw3_digest: digest, winner_digest: winner?.raw3_digest ?? null, request_id: requestId })
         return reject('RACE_LOST_PRESERVED', `r${target} 已由另一 consumer 保留；不覆寫、不另計額度`)
@@ -549,25 +771,11 @@ export function stageWebNormalRaw3({
     }
     if (!noop) appendJournal(paths.dir, { event: 'RESERVED', revision: target, raw3_digest: digest, request_id: requestId })
     faults?.('reserved')
-  }
-  const receiptFile = path.join(paths.revisions, `r${reservation.revision}`, 'receipt.json')
-  const existingReceipt = readJsonIfPresent(stagingRoot, receiptFile)
-  if (existingReceipt) {
-    // 同一 intent 已完成：只做 raw readback，不重產 derived、不改任何既有檔。
-    try {
-      for (const item of reservation.raw3) {
-        const back = readRegularIn(stagingRoot, path.join(paths.revisions, `r${reservation.revision}`, 'raw', item.name))
-        if (sha(back) !== item.sha256 || back.length !== item.bytes) fail('RAW3_READBACK_MISMATCH', item.name)
-      }
-      if (existingReceipt.raw3_digest !== digest || existingReceipt.revision !== reservation.revision) fail('LINEAGE_RECEIPT_INVALID_PRESERVED', receiptFile)
-    } catch (error) {
-      if (!(error instanceof WebSessionError)) throw error
-      appendJournal(paths.dir, { event: 'NOOP_BLOCKED', revision: reservation.revision, error: error.message, request_id: requestId })
-      return reject(error.code, error.message)
-    }
-    appendJournal(paths.dir, { event: 'NOOP_SAME_INTENT', revision: reservation.revision, raw3_digest: digest, request_id: requestId })
-    return { status: 'NOOP_SAME_INTENT', subject_id: subject.id, revision: reservation.revision, raw3_digest: digest,
-      budget_consumed: false, receipt: existingReceipt, native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS } }
+    // 同 bytes 的贏家可能已由另一 consumer 完成：重新驗一次 authority 現況，不憑記憶判斷。
+    try { state = validate() }
+    catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+    if (state.completed[target]) return noopResult(state, target)
+    reservation = state.reservations[target]
   }
   const priorAdopted = Object.fromEntries(['broadcast-script.md', 'title-and-description.md'].map(name => {
     const relative = `${core.episode}/cowork/staged/${name}`
@@ -581,7 +789,7 @@ export function stageWebNormalRaw3({
   }
   let receipt
   try {
-    receipt = completeRevision({ stagingRoot, paths, reservation, raw, derived: { merged, envelope }, faults })
+    receipt = completeRevision({ authorityRoot: authority.root, paths, reservation, raw, derived: { merged, envelope }, faults })
   } catch (error) {
     if (!(error instanceof WebSessionError)) throw error
     appendJournal(paths.dir, { event: 'RESUME_BLOCKED', revision: reservation.revision, error: error.message, request_id: requestId })
@@ -589,54 +797,47 @@ export function stageWebNormalRaw3({
   }
   appendJournal(paths.dir, { event: noop ? 'RESUMED_COMPLETE' : 'CANDIDATE_STAGED', revision: reservation.revision, raw3_digest: digest, request_id: requestId })
   return {
-    status: 'CANDIDATE_STAGED_FOR_REVIEW', resumed: noop, subject_id: subject.id, revision: reservation.revision,
+    status: 'CANDIDATE_STAGED_FOR_REVIEW', resumed: noop, subject_id: subject.id, authority_root: authority.root, revision: reservation.revision,
     raw3_digest: digest, budget_consumed: !noop, receipt, native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS },
   }
 }
 
 // ---- lineage readback / cutover planning ----
 
-export function readNormalLineage({ stagingRoot, episode, airDate, slotType }) {
+// readback 只認固定 authority；同一驗證器，任何完成後漂移都 throw 具名錯誤（原件保留）。
+export function readNormalLineage({ podcastDir, episode, airDate, slotType }) {
   const subject = normalSubject({ episode, airDate, slotType })
-  const dir = path.join(stagingRoot, episode, 'normal-lineage', subject.id)
-  if (!lexists(dir)) return { subject_id: subject.id, subject_key: subject.key, reservations: [], receipts: [], journal: [] }
-  const paths = lineagePaths(stagingRoot, subject, episode, false)
-  const reservations = loadReservations(stagingRoot, paths, subject).filter(Boolean)
-  const receipts = []
-  for (const reservation of reservations) {
-    const dirRev = path.join(paths.revisions, `r${reservation.revision}`)
-    for (const item of reservation.raw3) {
-      const file = path.join(dirRev, 'raw', item.name)
-      if (!lexists(file)) continue
-      const bytes = readRegularIn(stagingRoot, file)
-      if (sha(bytes) !== item.sha256 || bytes.length !== item.bytes) fail('RAW3_READBACK_MISMATCH', `r${reservation.revision}/${item.name}`)
-    }
-    const receipt = readJsonIfPresent(stagingRoot, path.join(dirRev, 'receipt.json'))
-    if (receipt) receipts.push(receipt)
-  }
-  const journalFile = path.join(paths.dir, 'journal.jsonl')
-  const journal = lexists(journalFile) ? readRegularIn(stagingRoot, journalFile).toString('utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)) : []
-  return { subject_id: subject.id, subject_key: subject.key, reservations, receipts, journal }
+  const authority = resolveLineageAuthority({ podcastDir })
+  const empty = { subject_id: subject.id, subject_key: subject.key, reservations: [], receipts: [], journal: [] }
+  if (authority.status !== 'AUTHORITY_BOUND') return { ...empty, status: authority.status, errors: authority.errors }
+  const identity = { episode, air_date: airDate, slot_type: slotType, authority_binding_id: authority.binding_id }
+  const state = validateLineage(authority.root, lineagePaths(authority.root, subject, episode, false), subject, identity)
+  return { ...empty, status: 'LINEAGE_READ', authority_root: authority.root, authority_binding_id: authority.binding_id,
+    reservations: state.reservations.filter(Boolean), receipts: state.receipts.filter(Boolean),
+    completed: state.completed, journal: state.journal }
 }
 
-// 切換規劃只核同一 subject 的唯一 lineage；第二個 staging root 為同 subject 另起 counter 即拒絕。
-// 本票沒有 canonical consumer，也沒有 binding 證據：結果永遠是具名 WAITING，不回可採用。
-export function planCanonicalCutover({ stagingRoots, episode, airDate, slotType }) {
+// 切換規劃從固定 authority 讀共同 0→1 上限；不靠 caller 列 root。列出的 output root 若自帶舊式
+// per-root lineage 就是第二個 counter，直接拒絕。本票沒有 canonical consumer：結果永遠是具名 WAITING。
+export function planCanonicalCutover({ podcastDir, stagingRoots = [], episode, airDate, slotType }) {
   const subject = normalSubject({ episode, airDate, slotType })
-  const lineages = stagingRoots.map(root => ({ root, lineage: readNormalLineage({ stagingRoot: root, episode, airDate, slotType }) }))
-    .filter(item => item.lineage.reservations.length)
   const base = { subject_id: subject.id, subject_key: subject.key, canonical_consumer_enabled: false, claims: { ...CLAIMS } }
-  if (lineages.length > 1) return { ...base, status: 'REJECTED_SECOND_COUNTER', roots: lineages.map(item => item.root),
-    errors: ['同一 normal subject 有多條 staging lineage；切換不得初始化第二個 counter'] }
-  if (!lineages.length) return { ...base, status: 'WAITING_CANDIDATE_LINEAGE', errors: [] }
-  const { lineage, root } = lineages[0]
+  const authority = resolveLineageAuthority({ podcastDir })
+  if (authority.status !== 'AUTHORITY_BOUND') return { ...base, status: authority.status, errors: authority.errors }
+  const foreign = stagingRoots.filter(root => lexists(path.join(root, episode, 'normal-lineage')))
+  if (foreign.length) return { ...base, status: 'REJECTED_SECOND_COUNTER', roots: foreign, authority_root: authority.root,
+    errors: ['output root 內另有 normal lineage；切換不得初始化或承認第二個 counter'] }
+  let lineage
+  try { lineage = readNormalLineage({ podcastDir, episode, airDate, slotType }) }
+  catch (error) { if (!(error instanceof WebSessionError)) throw error; return { ...base, status: error.code, authority_root: authority.root, errors: [error.message] } }
+  if (!lineage.reservations.length) return { ...base, status: 'WAITING_CANDIDATE_LINEAGE', authority_root: authority.root, errors: [] }
+  const last = lineage.reservations.at(-1).revision
   return {
-    ...base, status: CANONICAL_BINDING_WAITING, lineage_root: root,
-    shared_cap: { max_revision: NORMAL_REVISION_CAP, reserved_through: lineage.reservations.at(-1).revision,
-      remaining_revisions: NORMAL_REVISION_CAP - lineage.reservations.at(-1).revision },
+    ...base, status: CANONICAL_BINDING_WAITING, authority_root: authority.root, authority_binding_id: authority.binding_id,
+    shared_cap: { max_revision: NORMAL_REVISION_CAP, reserved_through: last, remaining_revisions: NORMAL_REVISION_CAP - last },
     reservation_digests: lineage.reservations.map(item => ({ revision: item.revision, raw3_digest: item.raw3_digest, parent_digest: item.parent_digest })),
-    receipt_sha256: lineage.receipts.map(item => ({ revision: item.revision, sha256: stableSha(item) })),
-    requirement: '未來 canonical consumer 必須逐位元匯入同一 subject／reservation／receipt 並共用此 0→1 上限；不可複製 raw 後另起額度。',
+    receipt_sha256: lineage.receipts.map(item => ({ revision: item.revision, sha256: sha(jsonBytes(item)) })),
+    requirement: '未來 canonical consumer 必須逐位元匯入同一 authority／subject／reservation／receipt 並共用此 0→1 上限；不可複製 raw 後另起額度。',
     errors: ['canonical lineage binding 證據不存在；本票不啟用 canonical consumer'],
   }
 }

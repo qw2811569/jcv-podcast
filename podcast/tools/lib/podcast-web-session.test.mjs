@@ -8,8 +8,11 @@
 //   - 其後一律走真 producer／consumer：buildCoworkBrief＋writeCoworkBrief（prepare 的 brief 步驟）、
 //     共用 freezeResearchSources（主筆 job 同一段凍結）、freezeBoundMethods、checkCoworkBrief、
 //     checkCoworkStaged、inspectCoworkHandoff、checkStagedContent、mergeReviewMarkdown。
-//   - 週五 selection validation 與既有 brief 測試相同使用 stubVerifier；週五兩事件檔的語意驗證屬
-//     原 promote／inbox 路徑，本檔只 readback bytes 與 brief 綁定（具名限制，不冒充已驗）。
+//   - genuineEpisode('fri') 沿用原 stubVerifier 與無效兩事件 fixture，只作「stub／無效 pair 不得過」的負例；
+//     helper 現在只用預設真 checker，不接受注入。週五正例另由 genuineFridayCli 建：真 selection producer
+//     CLI → 真 research brief／checker → 真 writing prepare CLI（含原 promote）→ 真 checker。
+//   - R1：額度 authority 由測試在 podcast root 內放 LOCAL SYNTHETIC 受控 binding＋authority anchor
+//     （provisionAuthority）；這是 fixture 原件，不是 native binding，helper 本身從不建立它。
 //   - 研究包與 raw3 文字是本地合成主筆輸出，只為走真 checker，不代表任何真集內容。
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
@@ -27,13 +30,14 @@ import { checkEditorialIntake } from '../check-editorial-intake.mjs'
 import { checkCoworkStaged } from '../check-cowork-staged.mjs'
 import { deferIndustryMap } from './industry-map-binding.mjs'
 import { validateCoworkSelfReview } from './cowork-editorial-review.mjs'
-import { FRIDAY_EVENT_FILES } from '../promote-friday-events.mjs'
+import { FRIDAY_EVENT_FILES, promoteFridayEvents } from '../promote-friday-events.mjs'
 import { freezeResearchSources, sourceFreezeRelative } from './podcast-source-freeze.mjs'
 import {
   CANONICAL_BINDING_WAITING, NATIVE_DEPENDENCIES, RAW3_FILES, WEB_NORMAL_ENABLED_BY_DEFAULT, WebSessionError,
   classifyNativeEvidence, exportWebNormalPacket, inspectWebNormalSource, normalSubject, planCanonicalCutover,
   readNormalLineage, resolveStagingRoot, stageWebNormalRaw3,
 } from './podcast-web-session.mjs'
+import { buildCoworkHandoffPlan } from '../run-cowork-handoff.mjs'
 
 const TOOLS = path.resolve(import.meta.dirname, '..')
 const TRACKING_SYNC = path.join(TOOLS, 'sync-tracking-universe.mjs')
@@ -729,18 +733,36 @@ function treeHash(root) {
   return out
 }
 
+// helper 只用預設真 checker；不再傳 f.briefChecker／f.stagedChecker（注入會被拒）。
 function stage(f, out, extra = {}) {
-  const common = { enabled: true, podcastDir: f.root, outputRoot: out, now: f.now, briefChecker: f.briefChecker, stagedChecker: f.stagedChecker }
+  const common = { enabled: true, podcastDir: f.root, outputRoot: out, now: f.now }
   return {
     exportPacket: (more = {}) => exportWebNormalPacket({ ...common, ...extra, ...more }),
     submit: (packetId, raw3, more = {}) => stageWebNormalRaw3({ ...common, ...extra, packetId, raw3, ...more }),
   }
 }
 
-const reservationFiles = (out, f) => {
-  const dir = path.join(out, f.ep, 'normal-lineage', normalSubject({ episode: f.ep, airDate: f.entry.air_date, slotType: f.slot }).id, 'reservations')
+// LOCAL SYNTHETIC 受控 authority：binding 放 podcast root 固定檔名、anchor 放隔離 authority root，兩者互綁。
+// binding_id 在測試內獨立計算（不 import helper 的算法當 expected）。重新 provision 等於 fixture 擁有者
+// 換一個 authority，只用於讓不同測試段彼此隔離；helper 本身沒有任何建立／改指 binding 的入口。
+function provisionAuthority(t, f, { approvedBy = 'local-synthetic-fixture-owner', approvedAt = '2026-09-01T00:00:00Z' } = {}) {
+  const authority = stagingRoot(t, 'c08-authority-')
+  const bindingId = sha(Buffer.from(JSON.stringify({ schema: 'podcast-web-normal-authority-binding/v1', podcast_root: f.root,
+    authority_root: authority, approved_by: approvedBy, approved_at: approvedAt }), 'utf8'))
+  fs.writeFileSync(path.join(authority, 'authority.json'), `${JSON.stringify({ schema: 'podcast-web-normal-authority/v1', binding_id: bindingId, podcast_root: f.root, authority_root: authority }, null, 2)}\n`)
+  fs.writeFileSync(path.join(f.root, 'web-normal-authority-binding.json'), `${JSON.stringify({ schema: 'podcast-web-normal-authority-binding/v1',
+    binding_id: bindingId, podcast_root: f.root, authority_root: authority, approved_by: approvedBy, approved_at: approvedAt,
+    scope: 'LOCAL SYNTHETIC test fixture authority; not native', canonical_consumer_enabled: false }, null, 2)}\n`)
+  f.authority = authority
+  return authority
+}
+
+const lineageDir = (authority, f) => path.join(authority, f.ep, 'normal-lineage', normalSubject({ episode: f.ep, airDate: f.entry.air_date, slotType: f.slot }).id)
+const reservationFiles = (authority, f) => {
+  const dir = path.join(lineageDir(authority, f), 'reservations')
   return fs.existsSync(dir) ? fs.readdirSync(dir).sort() : []
 }
+const lineageOf = f => readNormalLineage({ podcastDir: f.root, episode: f.ep, airDate: f.entry.air_date, slotType: f.slot })
 
 // ---- tests ----
 
@@ -758,6 +780,7 @@ it('預設關閉：未明示 enabled 不寫任何檔；tick／inbox／author 不
 it('週三 EP58 真 producer→freeze→checker：packet 原件 SHA／bytes readback，r0 候選、同意圖 NOOP、exact-parent r1、r2 拒絕', t => {
   const f = genuineEpisode(t, 'wed')
   const out = stagingRoot(t)
+  provisionAuthority(t, f)
   const before = treeHash(f.root)
   const run = stage(f, out)
   const packet = run.exportPacket()
@@ -783,7 +806,9 @@ it('週三 EP58 真 producer→freeze→checker：packet 原件 SHA／bytes read
   assert.equal(first.revision, 0); assert.equal(first.budget_consumed, true)
   assert.equal(first.receipt.canonical_binding, CANONICAL_BINDING_WAITING)
   assert.equal(Object.values(first.receipt.claims).some(Boolean), false)
-  const revDir = path.join(out, 'ep58/normal-lineage', first.subject_id, 'revisions/r0')
+  assert.equal(first.authority_root, f.authority)
+  assert.equal(fs.existsSync(path.join(out, 'ep58/normal-lineage')), false, 'output root 只放 packet 副本，不是 budget namespace')
+  const revDir = path.join(f.authority, 'ep58/normal-lineage', first.subject_id, 'revisions/r0')
   for (const name of RAW3_FILES) assert.ok(fs.readFileSync(path.join(revDir, 'raw', name)).equals(Buffer.from(r0[name], 'utf8')), name)
   const merged = fs.readFileSync(path.join(revDir, 'derived/review.merged.md'), 'utf8')
   const validated = validateCoworkSelfReview({ reviewText: merged, episode: 'ep58', now: f.now, sources: {
@@ -812,30 +837,34 @@ it('週三 EP58 真 producer→freeze→checker：packet 原件 SHA／bytes read
     const denied = run.submit(packet.packet_id, r2, { parentDigest, requestId: '20260909T093000Z-brandnew' })
     assert.equal(denied.status, 'REJECTED_REVISION_CAP'); assert.equal(denied.budget_consumed, false)
   }
-  const lineage = readNormalLineage({ stagingRoot: out, episode: 'ep58', airDate: f.entry.air_date, slotType: 'wed' })
+  const lineage = lineageOf(f)
+  assert.equal(lineage.status, 'LINEAGE_READ')
   assert.deepEqual(lineage.reservations.map(item => item.revision), [0, 1])
   assert.deepEqual(lineage.receipts.map(item => item.revision), [0, 1])
   assert.deepEqual(lineage.journal.map(item => item.event), ['RESERVED', 'CANDIDATE_STAGED', 'NOOP_SAME_INTENT', 'RESERVED', 'CANDIDATE_STAGED', 'NOOP_SAME_INTENT', 'NOOP_SAME_INTENT'])
-  assert.deepEqual(reservationFiles(out, f), ['r0.json', 'r1.json'])
+  assert.deepEqual(reservationFiles(f.authority, f), ['r0.json', 'r1.json'])
   assert.deepEqual(treeHash(f.root), before, 'podcast root 前後逐檔 hash 不變')
   console.log(`C08_WED_GENUINE_PASS ${JSON.stringify({ packet_id: packet.packet_id, files: manifest.files.length, r0: first.raw3_digest, r1: second.raw3_digest, subject: first.subject_id })}`)
 })
 
-it('週五 EP58：研究階段三件（research-pack＋兩事件 JSON）入 packet，真 checker 後產 r0 候選', t => {
+it('週五 stub fixture 不是正例：stubVerifier 報告與無效兩事件只得 WAITING／GAP，注入 checker 被拒，零寫入', t => {
+  // 原候選這組曾以 stubVerifier＋{episode} 事件檔產 r0（Pi B4 指出的受限重現）；R1 起 helper 只走真 checker。
   const f = genuineEpisode(t, 'fri')
   const out = stagingRoot(t)
+  provisionAuthority(t, f)
   const before = treeHash(f.root)
-  const run = stage(f, out)
-  const packet = run.exportPacket()
-  assert.equal(packet.status, 'PACKET_STAGED', JSON.stringify(packet))
-  const manifest = JSON.parse(fs.readFileSync(packet.manifest_path, 'utf8'))
-  assert.deepEqual(manifest.core.research_stage.map(item => path.basename(item.path)), ['research-pack.md', ...FRIDAY_EVENT_FILES])
-  const roles = new Set(manifest.core.sources.map(item => item.role))
-  for (const role of ['staged_research_pack', 'event_review_verdicts', 'event_forward_register']) assert.ok(roles.has(role), role)
-  const result = run.submit(packet.packet_id, authorRaw3(f))
-  assert.equal(result.status, 'CANDIDATE_STAGED_FOR_REVIEW', JSON.stringify(result))
+  const real = stage(f, out).exportPacket()
+  assert.notEqual(real.status, 'PACKET_STAGED', JSON.stringify(real))
+  assert.equal(real.writes, 0)
+  for (const key of ['briefChecker', 'stagedChecker', 'inspect', 'verifySelectionValidation']) {
+    const injected = stage(f, out).exportPacket({ [key]: key === 'inspect' ? f.inspect ?? (() => ({})) : f.briefChecker })
+    assert.equal(injected.status, 'OVERRIDE_REFUSED', key); assert.equal(injected.writes, 0)
+    assert.equal(stage(f, out).submit('0'.repeat(64), authorRaw3(f), { [key]: f.briefChecker }).status, 'OVERRIDE_REFUSED', key)
+  }
+  // 兩事件 fixture 本身也過不了原 promote 合同（唯讀，write:false）。
+  assert.throws(() => promoteFridayEvents({ podcastDir: f.root, episodeArg: f.ep, write: false }), /內容不過驗|不得|必須/u)
+  assert.deepEqual(fs.readdirSync(out), []); assert.deepEqual(reservationFiles(f.authority, f), [])
   assert.deepEqual(treeHash(f.root), before)
-  console.log(`C08_FRI_GENUINE_PASS ${JSON.stringify({ packet_id: packet.packet_id, files: manifest.files.length, r0: result.raw3_digest })}`)
 })
 
 it('研究／凍結未齊即具名 WAITING：不先凍結 active 原料，寫稿三原件不能代替研究', t => {
@@ -857,16 +886,14 @@ it('研究／凍結未齊即具名 WAITING：不先凍結 active 原料，寫稿
   const research = genuineEpisode(t, 'wed', { stopAt: 'research' })
   assert.equal(stage(research, out).exportPacket().status, 'WAITING_WRITING_PREPARE')
   assert.equal(stage(research, out).submit('0'.repeat(64), authorRaw3(research)).status, 'WAITING_WRITING_PREPARE')
-  const fri = genuineEpisode(t, 'fri')
-  fs.unlinkSync(path.join(fri.root, 'ep58/cowork/staged', FRIDAY_EVENT_FILES[1]))
-  const friMissing = stage(fri, out).exportPacket()
-  assert.equal(friMissing.status, 'WAITING_RESEARCH'); assert.match(friMissing.errors.join(' '), /event-forward-register/u)
+  // 週五缺件／不同版見 genuineFridayCli 負例（真 producer 正例上逐項破壞）。
   assert.deepEqual(fs.readdirSync(out), [])
 })
 
 it('來源 fail closed：method snapshot／brief／required input 竄改、packet 副本竄改、舊 packet 均不消耗額度', t => {
   const f = genuineEpisode(t, 'wed')
   const out = stagingRoot(t)
+  provisionAuthority(t, f)
   const run = stage(f, out)
   const packet = run.exportPacket()
   const manifest = JSON.parse(fs.readFileSync(packet.manifest_path, 'utf8'))
@@ -899,13 +926,14 @@ it('來源 fail closed：method snapshot／brief／required input 竄改、packe
   assert.ok(['WAITING_SOURCE', 'SOURCE_FREEZE_DRIFT'].includes(freezeDrift.status), JSON.stringify(freezeDrift))
   fs.writeFileSync(freezeFile, freezeBytes)
   assert.equal(run.submit('f'.repeat(64), authorRaw3(f)).status, 'PACKET_NOT_FOUND')
-  assert.deepEqual(reservationFiles(out, f), [])
+  assert.deepEqual(reservationFiles(f.authority, f), [])
   assert.equal(run.submit(packet.packet_id, authorRaw3(f)).status, 'CANDIDATE_STAGED_FOR_REVIEW', '還原後同一 packet 才可用')
 })
 
 it('raw3／自審 fail closed：缺件、BOM、fence 非唯一、缺主筆欄、SHA 不符、anchor 編造、blocking finding、未來時間、缺散文', t => {
   const f = genuineEpisode(t, 'wed')
   const out = stagingRoot(t)
+  provisionAuthority(t, f)
   const run = stage(f, out)
   const { packet_id: id } = run.exportPacket()
   const good = authorRaw3(f)
@@ -931,7 +959,7 @@ it('raw3／自審 fail closed：缺件、BOM、fence 非唯一、缺主筆欄、
     assert.equal(result.status, expected, `${expected}: ${JSON.stringify(result.errors)}`)
     assert.equal(result.budget_consumed, false)
   }
-  assert.deepEqual(reservationFiles(out, f), [], '無效輸入不能鑄額度')
+  assert.deepEqual(reservationFiles(f.authority, f), [], '無效輸入不能鑄額度')
   assert.equal(run.submit(id, good).revision, 0)
 })
 
@@ -964,32 +992,41 @@ it('crash 注入：reservation／raw3／derived／receipt 邊界中斷後以同�
   const f = genuineEpisode(t, 'wed')
   for (const point of ['reserved', 'raw:title-and-description.md', 'derived', 'receipt']) {
     const out = stagingRoot(t, `c08-crash-${point.replace(/\W/gu, '')}-`)
+    const authority = provisionAuthority(t, f)
     const runner = stage(f, out)
     const { packet_id: id } = runner.exportPacket()
     const r0 = authorRaw3(f)
     assert.throws(() => runner.submit(id, r0, { faults: at => { if (at === point) throw Error(`CRASH_${point}`) } }), new RegExp(`CRASH_${point}`, 'u'))
-    assert.deepEqual(reservationFiles(out, f), ['r0.json'], `${point} 後保留 reservation`)
+    assert.deepEqual(reservationFiles(authority, f), ['r0.json'], `${point} 後保留 reservation`)
     const other = runner.submit(id, authorRaw3(f, { scriptSuffix: '\n換內容。' }))
     if (point === 'receipt') assert.equal(other.status, 'REJECTED_WRONG_PARENT')
     else assert.equal(other.status, 'RESERVATION_INCOMPLETE_RESUME_REQUIRED')
-    const resumed = runner.submit(id, r0, { requestId: '20260909T100000Z-resume01' })
+    // 同 bytes 但錯 parent 也不能續接（B2）。
+    assert.equal(runner.submit(id, r0, { parentDigest: '0'.repeat(64) }).status, 'REJECTED_WRONG_PARENT')
+    // 換一個 output root（只有 packet 副本）續接：仍是同一 authority reservation，不另開。
+    const otherOut = stagingRoot(t)
+    const moved = stage(f, otherOut)
+    assert.equal(moved.exportPacket().packet_id, id)
+    const resumed = moved.submit(id, r0, { requestId: '20260909T100000Z-resume01' })
     if (point === 'receipt') assert.equal(resumed.status, 'NOOP_SAME_INTENT')
     else { assert.equal(resumed.status, 'CANDIDATE_STAGED_FOR_REVIEW'); assert.equal(resumed.resumed, true); assert.equal(resumed.budget_consumed, false) }
     assert.equal(resumed.revision, 0)
-    assert.deepEqual(reservationFiles(out, f), ['r0.json'])
+    assert.deepEqual(reservationFiles(authority, f), ['r0.json'])
   }
   // 外來改動：已存 raw 被改、reservation 被改，都保留現場並拒絕。
   const out = stagingRoot(t)
+  const authority = provisionAuthority(t, f)
   const runner = stage(f, out)
   const { packet_id: id } = runner.exportPacket()
   const r0 = authorRaw3(f)
   const staged = runner.submit(id, r0)
-  const rawFile = path.join(out, 'ep58/normal-lineage', staged.subject_id, 'revisions/r0/raw/broadcast-script.md')
+  const rawFile = path.join(authority, 'ep58/normal-lineage', staged.subject_id, 'revisions/r0/raw/broadcast-script.md')
   fs.chmodSync(rawFile, 0o600); fs.appendFileSync(rawFile, 'foreign')
   const mutated = fs.readFileSync(rawFile)
   assert.equal(runner.submit(id, r0).status, 'RAW3_READBACK_MISMATCH')
   assert.ok(fs.readFileSync(rawFile).equals(mutated), '外來改動原樣保留')
-  const reservationFile = path.join(out, 'ep58/normal-lineage', staged.subject_id, 'reservations/r0.json')
+  fs.writeFileSync(rawFile, Buffer.from(r0['broadcast-script.md'], 'utf8'))
+  const reservationFile = path.join(authority, 'ep58/normal-lineage', staged.subject_id, 'reservations/r0.json')
   const reservation = JSON.parse(fs.readFileSync(reservationFile, 'utf8'))
   fs.chmodSync(reservationFile, 0o600)
   fs.writeFileSync(reservationFile, JSON.stringify({ ...reservation, subject_key: 'normal-author:ep99:x:wed' }))
@@ -1002,6 +1039,7 @@ it('crash 注入：reservation／raw3／derived／receipt 邊界中斷後以同�
 it('競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）', async t => {
   const f = genuineEpisode(t, 'wed')
   const out = stagingRoot(t)
+  const firstAuthority = provisionAuthority(t, f)
   const run = stage(f, out)
   const { packet_id: id } = run.exportPacket()
   const a = authorRaw3(f, { scriptSuffix: '\nA 版。' })
@@ -1010,10 +1048,14 @@ it('競收：同一 reservation 只有一個贏家（in-process 插隊與兩個�
   const outer = run.submit(id, a, { faults: at => { if (at === 'before-reserve' && !inner) inner = run.submit(id, b) } })
   assert.equal(inner.status, 'CANDIDATE_STAGED_FOR_REVIEW')
   assert.equal(outer.status, 'RACE_LOST_PRESERVED'); assert.equal(outer.budget_consumed, false)
-  assert.deepEqual(reservationFiles(out, f), ['r0.json'])
+  assert.deepEqual(reservationFiles(firstAuthority, f), ['r0.json'])
 
+  // 兩個真 process 各用不同 output root（各自 packet 副本）競收同一 authority：只能有一個 reservation。
+  const authority = provisionAuthority(t, f)
   const out2 = stagingRoot(t)
+  const out3 = stagingRoot(t)
   const run2 = stage(f, out2)
+  assert.equal(stage(f, out3).exportPacket().status, 'PACKET_STAGED')
   const { packet_id: id2 } = run2.exportPacket()
   const scratch = stagingRoot(t, 'c08-race-driver-')
   const driver = path.join(scratch, 'driver.mjs')
@@ -1030,7 +1072,7 @@ process.stdout.write(JSON.stringify({ status: result.status, revision: result.re
   const go = path.join(scratch, 'go')
   const children = [a, b].map((raw3, index) => {
     const ready = path.join(scratch, `ready-${index}`)
-    const child = spawn(process.execPath, [driver, JSON.stringify({ podcastDir: f.root, outputRoot: out2, packetId: id2, raw3, now: f.now.toISOString(), ready, go })], { stdio: ['ignore', 'pipe', 'pipe'] })
+    const child = spawn(process.execPath, [driver, JSON.stringify({ podcastDir: f.root, outputRoot: index ? out3 : out2, packetId: id2, raw3, now: f.now.toISOString(), ready, go })], { stdio: ['ignore', 'pipe', 'pipe'] })
     let stdout = '', stderr = ''
     child.stdout.on('data', chunk => { stdout += chunk }); child.stderr.on('data', chunk => { stderr += chunk })
     return { ready, done: new Promise(resolve => child.on('close', code => resolve({ code, stdout, stderr }))) }
@@ -1045,13 +1087,15 @@ process.stdout.write(JSON.stringify({ status: result.status, revision: result.re
   for (const result of results) assert.equal(result.code, 0, result.stderr)
   const statuses = results.map(result => JSON.parse(result.stdout).status).sort()
   assert.deepEqual(statuses, ['CANDIDATE_STAGED_FOR_REVIEW', 'RACE_LOST_PRESERVED'])
-  assert.deepEqual(reservationFiles(out2, f), ['r0.json'])
+  assert.deepEqual(reservationFiles(authority, f), ['r0.json'])
+  for (const root of [out2, out3]) assert.equal(fs.existsSync(path.join(root, 'ep58/normal-lineage')), false)
   console.log(`C08_RACE_PASS ${JSON.stringify(statuses)}`)
 })
 
 it('既有保護不因 staging 繞過：錄完（無音檔）、錄音綁定、inbox／author 交易（含 dangling）、guard BUSY、跨日', t => {
   const f = genuineEpisode(t, 'wed')
   const out = stagingRoot(t)
+  provisionAuthority(t, f)
   const run = stage(f, out)
   const { packet_id: id } = run.exportPacket()
   const before = treeHash(f.root)
@@ -1077,14 +1121,15 @@ it('既有保護不因 staging 繞過：錄完（無音檔）、錄音綁定、i
   const lock = path.join(cowork, '.session-lock')
   check(() => fs.mkdirSync(lock), 'GUARD_BUSY', () => fs.rmdirSync(lock))
   assert.equal(stageWebNormalRaw3({ enabled: true, podcastDir: f.root, outputRoot: out, packetId: id, raw3: authorRaw3(f),
-    now: new Date('2026-09-10T17:00:00+08:00'), briefChecker: f.briefChecker, stagedChecker: f.stagedChecker }).status, 'SKIPPED')
+    now: new Date('2026-09-10T17:00:00+08:00') }).status, 'SKIPPED')
   assert.deepEqual(treeHash(f.root), before)
-  assert.deepEqual(reservationFiles(out, f), [])
+  assert.deepEqual(reservationFiles(f.authority, f), [])
 })
 
 it('身分與分流：actor／replay 拒收，非 EP65 comparison 回 GAP，EP65 不由 staging 初始化或採用', t => {
   const f = genuineEpisode(t, 'wed')
   const out = stagingRoot(t)
+  provisionAuthority(t, f)
   const run = stage(f, out)
   const { packet_id: id } = run.exportPacket()
   assert.equal(run.submit(id, authorRaw3(f), { actor: 'code' }).status, 'ACTOR_OVERRIDE_REFUSED')
@@ -1092,7 +1137,7 @@ it('身分與分流：actor／replay 拒收，非 EP65 comparison 回 GAP，EP65
   assert.equal(run.submit(id, authorRaw3(f), { replay: true }).status, 'REPLAY_REFUSED')
   assert.equal(run.submit(id, authorRaw3(f), { mode: 'comparison' }).status, 'GAP_COMPARISON_UNSUPPORTED')
   assert.equal(run.exportPacket({ mode: 'comparison' }).status, 'GAP_COMPARISON_UNSUPPORTED')
-  assert.deepEqual(reservationFiles(out, f), [])
+  assert.deepEqual(reservationFiles(f.authority, f), [])
   const ep65 = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'c08-ep65-')))
   t.after(() => fs.rmSync(ep65, { recursive: true, force: true }))
   fs.mkdirSync(path.join(ep65, 'tools'))
@@ -1105,39 +1150,39 @@ it('身分與分流：actor／replay 拒收，非 EP65 comparison 回 GAP，EP65
   assert.deepEqual(treeHash(ep65), before)
 })
 
-it('切換規劃：同 lineage 共同 0→1 上限、缺 binding 具名 WAITING；複製 raw 另起 counter 即拒絕', t => {
+it('切換規劃：固定 authority 共同 0→1 上限、缺 binding 具名 WAITING；漏列 root 不隱藏、舊式 per-root counter 即拒絕', t => {
   const f = genuineEpisode(t, 'wed')
   const out = stagingRoot(t)
+  const lineageArgs = { podcastDir: f.root, episode: 'ep58', airDate: f.entry.air_date, slotType: 'wed' }
+  assert.equal(planCanonicalCutover({ stagingRoots: [out], ...lineageArgs }).status, 'WAITING_WEB_NORMAL_AUTHORITY_BINDING')
+  provisionAuthority(t, f)
+  assert.equal(planCanonicalCutover({ ...lineageArgs }).status, 'WAITING_CANDIDATE_LINEAGE')
   const run = stage(f, out)
   const { packet_id: id } = run.exportPacket()
   const r0 = run.submit(id, authorRaw3(f))
-  const lineageArgs = { episode: 'ep58', airDate: f.entry.air_date, slotType: 'wed' }
   const plan = planCanonicalCutover({ stagingRoots: [out], ...lineageArgs })
   assert.equal(plan.status, CANONICAL_BINDING_WAITING)
   assert.equal(plan.canonical_consumer_enabled, false)
+  assert.equal(plan.authority_root, f.authority)
   assert.deepEqual(plan.shared_cap, { max_revision: 1, reserved_through: 0, remaining_revisions: 1 })
   assert.equal(plan.reservation_digests[0].raw3_digest, r0.raw3_digest)
+  assert.equal(plan.receipt_sha256[0].sha256, sha(fs.readFileSync(path.join(lineageDir(f.authority, f), 'revisions/r0/receipt.json'))))
   assert.equal(Object.values(plan.claims).some(Boolean), false)
-  // 另一 staging root 拿同一份 raw 重送 = 第二個 counter；規劃必須拒絕而不是加總或擇一。
+  // 另一 output root 拿同一份 raw 重送：同 authority NOOP，不是第二個 counter；不列任何 root 仍看見同一 cap。
   const copy = stagingRoot(t)
   const second = stage(f, copy)
-  second.submit(second.exportPacket().packet_id, authorRaw3(f))
-  const rejected = planCanonicalCutover({ stagingRoots: [out, copy], ...lineageArgs })
-  assert.equal(rejected.status, 'REJECTED_SECOND_COUNTER')
-  assert.equal(planCanonicalCutover({ stagingRoots: [stagingRoot(t)], ...lineageArgs }).status, 'WAITING_CANDIDATE_LINEAGE')
+  assert.equal(second.submit(second.exportPacket().packet_id, authorRaw3(f)).status, 'NOOP_SAME_INTENT')
+  for (const roots of [[out, copy], [copy], []]) assert.deepEqual(planCanonicalCutover({ stagingRoots: roots, ...lineageArgs }).shared_cap, plan.shared_cap)
+  // 舊式（R1 前）把 lineage 放在 output root 內 = 第二個 counter；列出即拒絕。
+  fs.mkdirSync(path.join(copy, 'ep58/normal-lineage'), { recursive: true })
+  assert.equal(planCanonicalCutover({ stagingRoots: [out, copy], ...lineageArgs }).status, 'REJECTED_SECOND_COUNTER')
 })
 
-it('跨集／跨 slot 的 packet 不能互用；subject 只由 episode＋date＋slot 決定', t => {
-  const wed = genuineEpisode(t, 'wed')
-  const fri = genuineEpisode(t, 'fri')
-  const out = stagingRoot(t)
-  const wedPacket = stage(wed, out).exportPacket()
-  const friResult = stage(fri, out).submit(wedPacket.packet_id, authorRaw3(fri))
-  assert.equal(friResult.status, 'STALE_PACKET')
-  const a = normalSubject({ episode: 'ep58', airDate: wed.entry.air_date, slotType: 'wed' })
-  const b = normalSubject({ episode: 'ep58', airDate: fri.entry.air_date, slotType: 'fri' })
+it('subject 只由 episode＋date＋slot 決定（跨 slot packet 互用見 genuineFridayCli 正例）', () => {
+  const a = normalSubject({ episode: 'ep58', airDate: '2026-09-09', slotType: 'wed' })
+  const b = normalSubject({ episode: 'ep58', airDate: '2026-09-04', slotType: 'fri' })
   assert.notEqual(a.id, b.id)
-  assert.equal(a.key, `normal-author:ep58:${wed.entry.air_date}:wed`)
+  assert.equal(a.key, 'normal-author:ep58:2026-09-09:wed')
 })
 
 it('D1–D3 native 依賴只回 WAITING：Artifact、GitHub sync、CLI fixture、actor code、replay 都不升格', () => {
@@ -1147,4 +1192,450 @@ it('D1–D3 native 依賴只回 WAITING：Artifact、GitHub sync、CLI fixture�
   assert.equal(result.D3, 'WAITING_RAW3_TRANSPORT')
   assert.equal(result.canonical_success, false)
   assert.equal(result.evidence.every(item => item.accepted === false), true)
+})
+
+// ---- R1：Pi REJECT B1–B4 同點回歸（全部帶有效同一 binding 才走到真 reservation／NOOP／readback／plan）----
+
+it('R1-B1 無固定 binding：export／stage 在任何寫入前 WAITING；caller 另指 authority、不符 binding、overlap 全拒且零寫入', t => {
+  const f = genuineEpisode(t, 'wed')
+  const out = stagingRoot(t)
+  const before = treeHash(f.root)
+  const run = stage(f, out)
+  for (const result of [run.exportPacket(), run.submit('0'.repeat(64), authorRaw3(f))]) {
+    assert.equal(result.status, 'WAITING_WEB_NORMAL_AUTHORITY_BINDING', JSON.stringify(result)); assert.equal(result.writes, 0)
+  }
+  assert.equal(lineageOf(f).status, 'WAITING_WEB_NORMAL_AUTHORITY_BINDING')
+  assert.deepEqual(fs.readdirSync(out), [])
+  assert.deepEqual(treeHash(f.root), before, '缺 binding 不替 caller 建立 binding／anchor')
+  // caller 自選 counter root（舊式 outputRoot 或明示 authorityRoot）一律拒收。
+  const chosen = stagingRoot(t)
+  for (const more of [{ authorityRoot: chosen }, { stagingRoot: chosen }]) {
+    assert.equal(run.exportPacket(more).status, 'OVERRIDE_REFUSED'); assert.equal(run.submit('0'.repeat(64), authorRaw3(f), more).status, 'OVERRIDE_REFUSED')
+  }
+  const authority = provisionAuthority(t, f)
+  const bindingFile = path.join(f.root, 'web-normal-authority-binding.json')
+  const good = fs.readFileSync(bindingFile)
+  const anchorFile = path.join(authority, 'authority.json')
+  const anchor = fs.readFileSync(anchorFile)
+  const invalid = []
+  const mutateBinding = change => { const v = JSON.parse(good); change(v); fs.writeFileSync(bindingFile, JSON.stringify(v)) }
+  mutateBinding(v => { v.authority_root = chosen }); invalid.push(run.exportPacket())                 // binding_id 不再相符
+  mutateBinding(v => { v.canonical_consumer_enabled = true }); invalid.push(run.exportPacket())
+  mutateBinding(v => { v.podcast_root = '/elsewhere' }); invalid.push(run.exportPacket())
+  fs.writeFileSync(bindingFile, good)
+  fs.writeFileSync(anchorFile, JSON.stringify({ ...JSON.parse(anchor), binding_id: '0'.repeat(64) })); invalid.push(run.exportPacket())
+  fs.writeFileSync(anchorFile, anchor)
+  invalid.push(stage(f, authority).exportPacket())                                                       // output root = authority
+  fs.mkdirSync(path.join(authority, 'nested')); invalid.push(stage(f, path.join(authority, 'nested')).exportPacket())
+  for (const result of invalid) { assert.equal(result.status, 'AUTHORITY_BINDING_INVALID', JSON.stringify(result)); assert.equal(result.writes, 0) }
+  assert.deepEqual(fs.readdirSync(out), []); assert.deepEqual(fs.readdirSync(authority).sort(), ['authority.json', 'nested'])
+  assert.equal(run.exportPacket().status, 'PACKET_STAGED', '原 binding 還原後才可用')
+})
+
+it('R1-B1 有效 binding：A root 用完 r0＋r1 後，B root／新 ID／新 session／新 packet 版本／新內容都不能新 r0；plan 漏列 root 仍見同一 cap', t => {
+  const f = genuineEpisode(t, 'wed')
+  provisionAuthority(t, f)
+  const a = stagingRoot(t), b = stagingRoot(t)
+  const runA = stage(f, a), runB = stage(f, b)
+  const pa = runA.exportPacket(), pb = runB.exportPacket()
+  assert.equal(pa.packet_id, pb.packet_id, '同來源同 packet id；packet 只是副本')
+  const a0 = runA.submit(pa.packet_id, authorRaw3(f), { requestId: 'r1-a0' })
+  const a1 = runA.submit(pa.packet_id, authorRaw3(f, { scriptSuffix: '\n唯一 r1。' }), { parentDigest: a0.raw3_digest, requestId: 'r1-a1' })
+  assert.equal(a0.revision, 0); assert.equal(a1.revision, 1)
+  const attempts = [
+    runB.submit(pb.packet_id, authorRaw3(f, { scriptSuffix: '\n不同內容新 ID 新 root。' }), { requestId: 'r1-new-session-root' }),
+    runB.submit(pb.packet_id, authorRaw3(f, { scriptSuffix: '\n帶 r1 parent。' }), { parentDigest: a1.raw3_digest, requestId: 'r1-b-parent' }),
+    runB.submit(pb.packet_id, authorRaw3(f, { scriptSuffix: '\n帶 r0 parent。' }), { parentDigest: a0.raw3_digest }),
+  ]
+  for (const result of attempts) { assert.equal(result.status, 'REJECTED_REVISION_CAP', JSON.stringify(result)); assert.equal(result.budget_consumed, false) }
+  // 改 packet／source 版本：同 subject 仍在同 authority，不重開。
+  const research = path.join(f.root, 'ep58/cowork/staged/research-pack.md')
+  const original = fs.readFileSync(research)
+  fs.appendFileSync(research, '\n新版研究。\n')
+  const newVersion = runB.exportPacket()
+  assert.notEqual(newVersion.status, 'PACKET_STAGED', '改研究後須重跑 writing prepare；不得換版重買')
+  fs.writeFileSync(research, original)
+  // 同 bytes 從 B root 重送：exact parent 下 NOOP，不另計。
+  assert.equal(runB.submit(pb.packet_id, authorRaw3(f), { requestId: 'r1-b-retry' }).status, 'NOOP_SAME_INTENT')
+  assert.equal(runB.submit(pb.packet_id, authorRaw3(f, { scriptSuffix: '\n唯一 r1。' }), { parentDigest: a0.raw3_digest, requestId: 'r1-b-retry1' }).status, 'NOOP_SAME_INTENT')
+  for (const root of [a, b]) assert.equal(fs.existsSync(path.join(root, 'ep58/normal-lineage')), false)
+  assert.deepEqual(reservationFiles(f.authority, f), ['r0.json', 'r1.json'])
+  const args = { podcastDir: f.root, episode: f.ep, airDate: f.entry.air_date, slotType: f.slot }
+  for (const roots of [[a, b], [b], []]) {
+    const plan = planCanonicalCutover({ stagingRoots: roots, ...args })
+    assert.equal(plan.status, CANONICAL_BINDING_WAITING); assert.deepEqual(plan.shared_cap, { max_revision: 1, reserved_through: 1, remaining_revisions: 0 })
+  }
+  console.log(`C08_R1_B1_PASS ${JSON.stringify({ authority: f.authority, attempts: attempts.map(x => x.status), reservations: reservationFiles(f.authority, f) })}`)
+})
+
+it('R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation', async t => {
+  const f = genuineEpisode(t, 'wed')
+  const authority = provisionAuthority(t, f)
+  const roots = [stagingRoot(t), stagingRoot(t)]
+  const id = stage(f, roots[0]).exportPacket().packet_id
+  assert.equal(stage(f, roots[1]).exportPacket().packet_id, id)
+  const scratch = stagingRoot(t, 'c08-r1-race-')
+  const driver = path.join(scratch, 'driver.mjs')
+  fs.writeFileSync(driver, `import fs from 'node:fs'
+import { stageWebNormalRaw3 } from ${JSON.stringify(path.join(import.meta.dirname, 'podcast-web-session.mjs'))}
+const args = JSON.parse(process.argv[2])
+const result = stageWebNormalRaw3({ ...args, enabled: true, now: new Date(args.now), faults: at => {
+  if (at !== 'before-reserve') return
+  fs.writeFileSync(args.ready, '')
+  while (!fs.existsSync(args.go)) {}
+} })
+process.stdout.write(JSON.stringify({ status: result.status, revision: result.revision ?? null }))
+`)
+  const go = path.join(scratch, 'go')
+  const children = roots.map((outputRoot, index) => {
+    const ready = path.join(scratch, `ready-${index}`)
+    const argv = [driver, JSON.stringify({ podcastDir: f.root, outputRoot, packetId: id, raw3: authorRaw3(f, { scriptSuffix: `\n跨 root ${index}。` }), now: f.now.toISOString(), ready, go })]
+    const child = spawn(process.execPath, argv, { stdio: ['ignore', 'pipe', 'pipe'] })
+    let stdout = '', stderr = ''
+    child.stdout.on('data', chunk => { stdout += chunk }); child.stderr.on('data', chunk => { stderr += chunk })
+    return { ready, done: new Promise(resolve => child.on('close', (code, signal) => resolve({ code, signal, stdout, stderr }))) }
+  })
+  const deadline = Date.now() + 120_000
+  while (!children.every(child => fs.existsSync(child.ready))) {
+    assert.ok(Date.now() < deadline, 'race children never reached reservation')
+    await new Promise(resolve => setTimeout(resolve, 20))
+  }
+  fs.writeFileSync(go, '')
+  const results = await Promise.all(children.map(child => child.done))
+  for (const result of results) assert.equal(result.code, 0, result.stderr)
+  const statuses = results.map(result => JSON.parse(result.stdout).status).sort()
+  assert.deepEqual(statuses, ['CANDIDATE_STAGED_FOR_REVIEW', 'RACE_LOST_PRESERVED'])
+  assert.deepEqual(reservationFiles(authority, f), ['r0.json'])
+  console.log(`C08_R1_CROSS_ROOT_RACE_PASS ${JSON.stringify({ results, reservations: reservationFiles(authority, f) })}`)
+})
+
+it('R1-B2 同 bytes 重送仍核 exact parent：r0/null、r1/exact-parent 換 ID 才 NOOP；錯／null／舊 parent 拒絕且不改原件；r2 拒絕', t => {
+  const f = genuineEpisode(t, 'wed')
+  const authority = provisionAuthority(t, f)
+  const out = stagingRoot(t)
+  const run = stage(f, out)
+  const { packet_id: id } = run.exportPacket()
+  const r0raw = authorRaw3(f), r1raw = authorRaw3(f, { scriptSuffix: '\n修訂一次。' })
+  const r0 = run.submit(id, r0raw)
+  const snapshot = () => treeHash(authority)
+  let before = snapshot()
+  for (const parentDigest of ['0'.repeat(64), r0.raw3_digest]) {
+    const denied = run.submit(id, r0raw, { parentDigest, requestId: 'r0-non-null-parent' })
+    assert.equal(denied.status, 'REJECTED_WRONG_PARENT', JSON.stringify(denied))
+  }
+  assert.deepEqual(snapshot(), before, '拒絕不寫 journal／reservation／raw')
+  assert.equal(run.submit(id, r0raw, { requestId: 'r0-new-id' }).status, 'NOOP_SAME_INTENT')
+  const r1 = run.submit(id, r1raw, { parentDigest: r0.raw3_digest })
+  assert.equal(r1.revision, 1)
+  before = snapshot()
+  const wrong = [null, '0'.repeat(64), r1.raw3_digest].map(parentDigest => run.submit(id, r1raw, { parentDigest, requestId: 'r1-wrong-parent' }))
+  assert.deepEqual(wrong.map(x => x.status), ['REJECTED_WRONG_PARENT', 'REJECTED_STALE_PARENT', 'REJECTED_STALE_PARENT'])
+  assert.deepEqual(snapshot(), before)
+  assert.equal(run.submit(id, r1raw, { parentDigest: r0.raw3_digest, requestId: 'r1-new-id' }).status, 'NOOP_SAME_INTENT')
+  assert.equal(run.submit(id, authorRaw3(f, { scriptSuffix: '\n第三次。' }), { parentDigest: r1.raw3_digest }).status, 'REJECTED_REVISION_CAP')
+  assert.deepEqual(reservationFiles(authority, f), ['r0.json', 'r1.json'])
+  console.log(`C08_R1_B2_PASS ${JSON.stringify({ wrong: wrong.map(x => x.status) })}`)
+})
+
+it('R1-B3 完成後 subject／reservation／raw／derived／receipt 任一漂移：retry、r1 前置、readback、plan 全 fail closed 且保全原 bytes；未改版仍 NOOP', t => {
+  const f = genuineEpisode(t, 'wed')
+  const r1raw = authorRaw3(f, { scriptSuffix: '\n修訂。' })
+  const mutations = [
+    ['pi-envelope-script', 'revisions/r0/derived/envelope.json', v => { v.files['broadcast-script.md'] = 'FOREIGN MUTATION' }],
+    ['pi-receipt-reservation-sha', 'revisions/r0/receipt.json', v => { v.reservation_sha256 = '0'.repeat(64) }],
+    ['pi-subject-cap', 'subject.json', v => { v.cap.max_revision = 99 }],
+    ['missing-derived', 'revisions/r0/derived/review.merged.md', null],
+    ['merged-drift', 'revisions/r0/derived/review.merged.md', 'append'],
+    ['receipt-parent', 'revisions/r0/receipt.json', v => { v.parent_digest = '0'.repeat(64) }],
+    ['receipt-packet', 'revisions/r0/receipt.json', v => { v.packet_id = 'f'.repeat(64) }],
+    ['receipt-subject', 'revisions/r0/receipt.json', v => { v.subject_key = 'normal-author:ep99:x:wed' }],
+    ['receipt-cap', 'revisions/r0/receipt.json', v => { v.budget.remaining_revisions = 99 }],
+    ['missing-receipt-after-complete', 'revisions/r0/receipt.json', null],
+    ['receipt-rehashed-envelope', 'revisions/r0/derived/envelope.json', 'rehash'],
+  ]
+  const rows = []
+  for (const [name, relative, change] of mutations) {
+    const authority = provisionAuthority(t, f)
+    const out = stagingRoot(t)
+    const run = stage(f, out)
+    const { packet_id: id } = run.exportPacket()
+    const r0 = run.submit(id, authorRaw3(f))
+    assert.equal(r0.status, 'CANDIDATE_STAGED_FOR_REVIEW')
+    assert.equal(run.submit(id, authorRaw3(f), { requestId: `${name}-clean` }).status, 'NOOP_SAME_INTENT', '未改版 NOOP')
+    const dir = lineageDir(authority, f)
+    const file = path.join(dir, relative)
+    if (change === null) fs.renameSync(file, path.join(authority, `${name}.moved`))
+    else if (change === 'append') fs.appendFileSync(file, 'drift')
+    else if (change === 'rehash') {
+      // 外來者同時改 envelope 並重算 receipt hash：receipt 仍綁不到原 raw3，不能被當有效。
+      const envelope = JSON.parse(fs.readFileSync(file)); envelope.files['broadcast-script.md'] = 'FOREIGN'
+      const bytes = Buffer.from(`${JSON.stringify(envelope, null, 2)}\n`); fs.writeFileSync(file, bytes)
+      const receiptFile = path.join(dir, 'revisions/r0/receipt.json')
+      const receipt = JSON.parse(fs.readFileSync(receiptFile)); receipt.envelope_sha256 = sha(bytes)
+      fs.writeFileSync(receiptFile, `${JSON.stringify(receipt, null, 2)}\n`)
+    } else { const v = JSON.parse(fs.readFileSync(file)); change(v); fs.writeFileSync(file, JSON.stringify(v)) }
+    const preserved = treeHash(authority)
+    const retry = run.submit(id, authorRaw3(f), { requestId: `${name}-retry` })
+    const r1 = run.submit(id, r1raw, { parentDigest: r0.raw3_digest, requestId: `${name}-r1` })
+    let readback
+    try { readback = lineageOf(f).status } catch (error) { readback = error.code }
+    const plan = planCanonicalCutover({ podcastDir: f.root, episode: f.ep, airDate: f.entry.air_date, slotType: f.slot }).status
+    rows.push({ name, retry: retry.status, r1: r1.status, readback, plan })
+    for (const status of [retry.status, r1.status, readback, plan]) {
+      assert.ok(!['NOOP_SAME_INTENT', 'CANDIDATE_STAGED_FOR_REVIEW', 'LINEAGE_READ', CANONICAL_BINDING_WAITING].includes(status), `${name}: ${status}`)
+    }
+    assert.equal(retry.budget_consumed, false); assert.equal(r1.budget_consumed, false)
+    assert.deepEqual(treeHash(authority), preserved, `${name}: 原 bytes 保全、不重寫、不補 partial`)
+    assert.deepEqual(reservationFiles(authority, f), ['r0.json'])
+  }
+  console.log(`C08_R1_B3_PASS ${JSON.stringify(rows)}`)
+})
+
+it('R1-B3 合法 partial（真 child SIGKILL 於 reservation 後）與完成後 foreign mutation 分開：精確續接一次、截斷 reservation 保全並阻擋', t => {
+  const f = genuineEpisode(t, 'wed')
+  const authority = provisionAuthority(t, f)
+  const out = stagingRoot(t)
+  const { packet_id: id } = stage(f, out).exportPacket()
+  const scratch = stagingRoot(t, 'c08-r1-kill-')
+  const driver = path.join(scratch, 'kill.mjs')
+  fs.writeFileSync(driver, `import { stageWebNormalRaw3 } from ${JSON.stringify(path.join(import.meta.dirname, 'podcast-web-session.mjs'))}
+const args = JSON.parse(process.argv[2])
+stageWebNormalRaw3({ ...args, enabled: true, now: new Date(args.now), faults: at => { if (at === 'reserved') process.kill(process.pid, 'SIGKILL') } })
+`)
+  const argv = [driver, JSON.stringify({ podcastDir: f.root, outputRoot: out, packetId: id, raw3: authorRaw3(f), now: f.now.toISOString(), requestId: 'r1-kill' })]
+  const killed = spawnSync(process.execPath, argv, { encoding: 'utf8' })
+  assert.equal(killed.signal, 'SIGKILL', killed.stderr)
+  assert.deepEqual(reservationFiles(authority, f), ['r0.json'])
+  const otherRoot = stagingRoot(t)
+  const run = stage(f, otherRoot)
+  assert.equal(run.exportPacket().packet_id, id)
+  assert.equal(run.submit(id, authorRaw3(f, { scriptSuffix: '\n不能重買。' })).status, 'RESERVATION_INCOMPLETE_RESUME_REQUIRED')
+  const resumed = run.submit(id, authorRaw3(f), { requestId: 'r1-reconnect' })
+  assert.equal(resumed.status, 'CANDIDATE_STAGED_FOR_REVIEW'); assert.equal(resumed.resumed, true); assert.equal(resumed.budget_consumed, false)
+  assert.equal(run.submit(id, authorRaw3(f)).status, 'NOOP_SAME_INTENT')
+  const reservation = path.join(lineageDir(authority, f), 'reservations/r0.json')
+  fs.writeFileSync(reservation, '{')
+  assert.equal(run.submit(id, authorRaw3(f)).status, 'LINEAGE_UNREADABLE_PRESERVED')
+  assert.equal(fs.readFileSync(reservation, 'utf8'), '{')
+  console.log(`C08_R1_KILL_PASS ${JSON.stringify({ status: killed.status, signal: killed.signal, stdout: killed.stdout, stderr: killed.stderr, resumed: resumed.status })}`)
+})
+
+// ---- R1-B4：真 selection producer → 真 research brief／checker → 真 writing prepare CLI（原 promote）→ 真 checker ----
+//
+// LOCAL SYNTHETIC 週五 EP58（2026-09-04）。上游 raw 由 makeFriFixture＋promoteFridayFixture 產（同 genuineEpisode），
+// 但 Pi 指出原 fixture 缺 policy 原件且兩事件有 8 個 schema／date／status／source_register 錯誤；這裡另補：
+//   - policy：唯讀複製 repo 的 data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json（不改內容）。
+//   - 選股驗證歷史 ep40–ep56（週五 2026-07-03…08-28）：結構照 selection-validation.test.mjs fixture，只改日期鏈；
+//     ep58 verdicts.computed.json 的 parent 改為 ep56（Friday brief 與 producer 讀同一份）。
+//   - registry 補 ep56 published Friday（EP58 起事件 checker 認最近 Friday），ep56 forward register 為上一週原件。
+//   - 兩事件 staged：結構照 promote-friday-events.test.mjs 的合法 pair；canonical 不預先存在，由 writing prepare 升格。
+// 產出不經 stubVerifier／checker 注入；CLI 以真 child process 執行並保留 argv／stdout／stderr／exit。
+const REPO_PODCAST = path.resolve(TOOLS, '..')
+const SELECTION_POLICY = 'data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json'
+const WRITING_PREPARE_TOOLS = ['check-cowork-staged.mjs', 'script-vs-delivery.py', 'promote-friday-events.mjs', 'build-cowork-brief.mjs']
+
+function dayLabel(date) {
+  return `${date}(${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${date}T00:00:00Z`).getUTCDay()]})`
+}
+function plusDays(date, days) {
+  const value = new Date(`${date}T00:00:00Z`); value.setUTCDate(value.getUTCDate() + days); return value.toISOString().slice(0, 10)
+}
+
+function writeSelectionHistory(root) {
+  writeJson(path.join(root, SELECTION_POLICY), JSON.parse(fs.readFileSync(path.join(REPO_PODCAST, SELECTION_POLICY), 'utf8')))
+  for (let i = 0; i < 9; i += 1) {
+    const n = 40 + i * 2, end = plusDays('2026-07-03', i * 7), baseline = plusDays(end, -7), start = plusDays(end, -4)
+    writeJson(path.join(root, `ep${n}/biaotai-scan.json`), {
+      metadata: { episode: n, week_start: dayLabel(start), week_end: dayLabel(end), price_start: dayLabel(baseline), trading_days: [0, 1, 2, 3, 4].map(k => dayLabel(plusDays(start, k))), rule_version: 'fixture-rule-v1' },
+      evidence: [
+        { stock_id: '1234', name: '甲', market: '上市', price: { raw_return_pct: -1, adjusted_return_pct: -1, corporate_actions: [] }, metrics: { foreign_lots: -1, trust_lots: -2, excess_pct_points: -2 }, benchmark: { name: '加權價指數 FMTQIK' }, gates: { liquidity_at_least_50m: true, close_at_least_5: true, corporate_action_verified: true } },
+        { stock_id: '5678', name: '乙', market: '上櫃', price: { raw_return_pct: 1, adjusted_return_pct: 1, corporate_actions: [] }, metrics: { foreign_lots: 1, trust_lots: -2, excess_pct_points: 2 }, benchmark: { name: '櫃買價指數 tradingIndex' }, gates: { liquidity_at_least_50m: true, close_at_least_5: true, corporate_action_verified: true } },
+      ],
+    })
+    const calls = [{ call_id: `EP${n}-1234`, code: '1234', name: '甲', quadrant: 3, scored: true }, { call_id: `EP${n}-5678`, code: '5678', name: '乙', quadrant: 4, scored: true }]
+    writeJson(path.join(root, `ep${n}/published-calls.json`), { episode: `EP${n}`, window: { start: plusDays(end, 3), end: plusDays(end, 7) }, published_at: null, calls })
+    writeJson(path.join(root, `ep${n}/frozen-calls.json`), { episode: `ep${n}`, calls: calls.map(call => ({ call_id: call.call_id, contract_profile: call.quadrant === 3 ? 'q3@1' : 'q4@1' })) })
+    writeJson(path.join(root, `ep${n}/forecast-contracts.json`), { episode: `EP${n}`, parent_population: 'published-calls.json',
+      profile_snapshots: { 'q3@1': { threshold: { metric: 'excess_return_vs_taiex_total_return_pp' } }, 'q4@1': { threshold: { metric: 'absolute_return' } } },
+      contracts: [{ call_id: `EP${n}-1234`, contract_profile: 'q3@1' }, { call_id: `EP${n}-5678`, contract_profile: 'q4@1' }] })
+    writeJson(path.join(root, `ep${n + 2}/verdicts.computed.json`), {
+      episode: `ep${n + 2}`, parent_population: `ep${n}/published-calls.json`, source_contracts: `ep${n}/forecast-contracts.json`, results: [
+        { call_id: `EP${n}-1234`, code: '1234', quadrant: 3, issuance_profile: 'q3@1', baseline_verdict: '中', verdict: '中' },
+        { call_id: `EP${n}-5678`, code: '5678', quadrant: 4, issuance_profile: 'q4@1', baseline_verdict: '失準', verdict: '平手' },
+      ] })
+    writeJson(path.join(root, `ep${n}/reveal-scan-contract.json`), { episode: `ep${n}`, meta: { resolved_end: end, observation_window: { start, end }, price_window: { start: baseline, end } } })
+  }
+  writeJson(path.join(root, 'ep58/reveal-scan-contract.json'), { episode: 'ep58',
+    meta: { resolved_end: '2026-09-04', observation_window: { start: '2026-08-31', end: '2026-09-04' }, price_window: { start: '2026-08-28', end: '2026-09-04' } } })
+}
+
+function eventSources(asOf) {
+  return [
+    { kind: 'official', title: '官方結果', url: 'https://official.example/result', as_of: asOf },
+    { kind: 'news', title: '第二源交叉核對', url: 'https://news.example/report', as_of: asOf },
+  ]
+}
+const PRIOR_EVENT_STANCE = '這件事若超過市場預期，資金才會往下一層受惠者移動。'
+function fridayEventPair(sourceSha, { updatedView = '這題先不改答案，下一個驗證點是受惠公司的營收表現能否續增。' } = {}) {
+  return {
+    review: { schema_version: 'friday-event-review/v3', episode: 'ep58', air_date: '2026-09-04', status: 'recording_ready',
+      source_register: { path: 'ep56/event-forward-register.json', sha256: sourceSha },
+      events: [{ event_id: 'next-week-test-event', source_event_id: 'next-week-test-event', outcome: '兌現', stance: '維持',
+        linked_call_id: 'call-next-week-test', date: '2026-08-31', prior_view: PRIOR_EVENT_STANCE,
+        observed_result: '事件公布後，官方結果已經超過原先設定的市場門檻。',
+        taiwan_market_implication: '台股資金因此往下一層受惠者移動，主角排序已改變。',
+        updated_view: updatedView, source: eventSources('2026-09-04'), checkpoint: '2026-09-04', broadcast: true }] },
+    forward: { schema_version: 'friday-event-forward/v1', episode: 'ep58', air_date: '2026-09-04', status: 'recording_ready',
+      events: [{ event_id: 'tsmc-august-sales-test', stance: '八月營收若低於七月，先降低先進製程向設備擴散的預期。', linked_call_id: null,
+        date: '2026-09-10', source: eventSources('2026-09-04'), checkpoint: '2026-09-10', broadcast: true }] },
+  }
+}
+
+function runCli(argv, cwd) {
+  const child = spawnSync(process.execPath, argv, { cwd, encoding: 'utf8' })
+  return { argv: [process.execPath, ...argv], status: child.status, signal: child.signal, stdout: child.stdout, stderr: child.stderr }
+}
+
+export function genuineFridayCli(t, { stopAt = 'writing' } = {}) {
+  const fixture = promoteFridayFixture(makeFriFixture(t), 58)
+  const root = fs.realpathSync(fixture.root)
+  const ep = 'ep58'
+  const registry = JSON.parse(fs.readFileSync(path.join(root, 'episode-registry.json'), 'utf8'))
+  registry.episodes.ep56 = { episode: 56, air_date: '2026-08-28', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep55', status: 'published', exception: null }
+  writeJson(path.join(root, 'episode-registry.json'), registry)
+  const entry = registry.episodes[ep]
+  // 原 fixture 的 canonical 兩事件（僅 {episode}）不是研究產出；真流程 canonical 只由 writing prepare 升格。
+  for (const name of FRIDAY_EVENT_FILES) fs.unlinkSync(path.join(root, ep, name))
+  writeSelectionHistory(root)
+  writeJson(path.join(root, 'ep56/event-forward-register.json'), { schema_version: 'friday-event-forward/v1', episode: 'ep56', air_date: '2026-08-28', status: 'recording_ready',
+    events: [{ event_id: 'next-week-test-event', stance: PRIOR_EVENT_STANCE, linked_call_id: 'call-next-week-test', date: '2026-08-31', source: eventSources('2026-08-28'), checkpoint: '2026-08-31', broadcast: true }] })
+  const f = { root, ep, number: 58, slot: 'fri', entry, now: new Date(`${entry.air_date}T17:00:00+08:00`), cli: {} }
+  // 1. 真 selection producer CLI（research prepare 在 builder 前跑的同一步）。
+  f.cli.selection = runCli([path.join(TOOLS, 'selection-validation.mjs'), '--episode', ep, '--write', '--podcast-dir', root], root)
+  assert.equal(f.cli.selection.status, 0, `${f.cli.selection.stdout}${f.cli.selection.stderr}`)
+  // 2. 真 research brief（預設 verifier）＋真 checker；凍結沿用主筆 job 同一段 freezeResearchSources。
+  const research = buildCoworkBrief({ podcastDir: root, episodeArg: ep, phase: 'research' })
+  writeCoworkBrief({ podcastDir: root, brief: research })
+  const researchCheck = checkCoworkBrief({ podcastDir: root, episodeArg: ep, phase: 'research' })
+  assert.equal(researchCheck.ok, true, researchCheck.errors.join('\n'))
+  const frozen = freezeResearchSources({ root, episode: ep, entry, windowId: '16:30', attempt: 1,
+    sourceFreezeFile: authorSafeFile(root, sourceFreezeRelative(ep)), safeFile: authorSafeFile, fingerprint: authorFingerprint, record: () => {} })
+  assert.equal(frozen, true)
+  if (stopAt === 'frozen') return f
+  // 3. 主筆研究三件（本地合成）：research-pack＋合法兩事件 staged。
+  fs.mkdirSync(path.join(root, ep, 'cowork/staged'), { recursive: true })
+  fs.writeFileSync(path.join(root, ep, 'cowork/staged/research-pack.md'), researchStagedMarkdown(research))
+  const pair = fridayEventPair(sha(fs.readFileSync(path.join(root, 'ep56/event-forward-register.json'))))
+  writeJson(path.join(root, ep, 'cowork/staged', FRIDAY_EVENT_FILES[0]), pair.review)
+  writeJson(path.join(root, ep, 'cowork/staged', FRIDAY_EVENT_FILES[1]), pair.forward)
+  const stagedResearch = checkCoworkStaged({ podcastDir: root, episodeArg: ep, phase: 'research' })
+  assert.equal(stagedResearch.ok, true, stagedResearch.errors?.join('\n'))
+  if (stopAt === 'research') return f
+  // 4. 真 writing prepare CLI：executor 執行 <podcast-dir>/tools/<step>，這裡把同名原始碼 symlink 進 fixture
+  //    （不改 step、不換 runner）；plan 本身也讀回確認含 promote-friday-events。
+  for (const tool of WRITING_PREPARE_TOOLS) fs.symlinkSync(path.join(TOOLS, tool), path.join(root, 'tools', tool))
+  f.plan = buildCoworkHandoffPlan({ registry, episodeArg: ep, phase: 'writing', mode: 'prepare' })
+  f.cli.writingPrepare = runCli([path.join(TOOLS, 'run-cowork-handoff.mjs'), '--episode', ep, '--phase', 'writing', '--mode', 'prepare', '--podcast-dir', root], root)
+  assert.equal(f.cli.writingPrepare.status, 0, `${f.cli.writingPrepare.stdout}${f.cli.writingPrepare.stderr}`)
+  // 5. 真 checker：writing brief 與 handoff 狀態。
+  const writingCheck = checkCoworkBrief({ podcastDir: root, episodeArg: ep, phase: 'writing' })
+  assert.equal(writingCheck.ok, true, writingCheck.errors.join('\n'))
+  return f
+}
+
+it('R1-B4 真週五正例：selection producer→writing prepare CLI（promote）→真 checker 後才有 packet／r0；週三一件路徑不回歸、跨 slot packet 不互用', t => {
+  const f = genuineFridayCli(t)
+  assert.ok(f.plan.steps.some(step => step.tool === 'promote-friday-events.mjs'))
+  assert.match(f.cli.writingPrepare.stdout, /FRIDAY_EVENTS_PROMOTE_PASS ep58 state=promoted/u)
+  assert.match(f.cli.writingPrepare.stdout, /COWORK_HANDOFF_PREPARE_PASS ep58 phase=writing/u)
+  for (const name of FRIDAY_EVENT_FILES) {
+    assert.equal(promoteFridayEvents({ podcastDir: f.root, episodeArg: f.ep, write: false }).state, 'idempotent', name)
+  }
+  provisionAuthority(t, f)
+  const out = stagingRoot(t)
+  const before = treeHash(f.root)
+  const run = stage(f, out)
+  const packet = run.exportPacket()
+  assert.equal(packet.status, 'PACKET_STAGED', JSON.stringify(packet))
+  const manifest = JSON.parse(fs.readFileSync(packet.manifest_path, 'utf8'))
+  assert.deepEqual(manifest.core.research_stage.map(item => path.basename(item.path)), ['research-pack.md', ...FRIDAY_EVENT_FILES])
+  assert.equal(manifest.core.friday_events.promotion_state, 'idempotent')
+  const writingBrief = JSON.parse(fs.readFileSync(path.join(f.root, 'ep58/cowork/brief.writing.json'), 'utf8'))
+  for (const item of manifest.core.friday_events.canonical) {
+    const bound = writingBrief.required_inputs.find(input => input.role === item.role)
+    assert.deepEqual([bound.path, bound.sha256, bound.bytes], [item.path, item.sha256, item.bytes])
+  }
+  assert.ok(manifest.core.sources.some(item => item.role === 'selection_validation_report'))
+  const result = run.submit(packet.packet_id, authorRaw3(f))
+  assert.equal(result.status, 'CANDIDATE_STAGED_FOR_REVIEW', JSON.stringify(result))
+  assert.equal(result.revision, 0)
+  assert.deepEqual(treeHash(f.root), before)
+  // 週三 packet 不能拿來交週五（同 ep58 目錄、不同來源版本）。
+  const wed = genuineEpisode(t, 'wed')
+  provisionAuthority(t, wed)
+  const wedPacket = stage(wed, out).exportPacket()
+  assert.equal(wedPacket.status, 'PACKET_STAGED')
+  assert.equal(run.submit(wedPacket.packet_id, authorRaw3(f)).status, 'STALE_PACKET')
+  console.log(`C08_R1_B4_FRI_GENUINE_PASS ${JSON.stringify({ packet_id: packet.packet_id, files: manifest.files.length, r0: result.raw3_digest,
+    selection_cli: { argv: f.cli.selection.argv, status: f.cli.selection.status, stdout: f.cli.selection.stdout, stderr: f.cli.selection.stderr },
+    writing_prepare_cli: { argv: f.cli.writingPrepare.argv, status: f.cli.writingPrepare.status, stdout: f.cli.writingPrepare.stdout, stderr: f.cli.writingPrepare.stderr } })}`)
+})
+
+it('R1-B4 週五負例在 packet／reservation 前拒絕：缺件、staged≠canonical、直接 build brief 綁無效 pair（schema／date／roster／source_register）、canonical 換版未重跑 prepare、未跑 prepare', t => {
+  const rows = []
+  const attempt = (name, f, expectStatuses = null) => {
+    provisionAuthority(t, f)
+    const out = stagingRoot(t)
+    const run = stage(f, out)
+    const exported = run.exportPacket()
+    const submitted = run.submit('0'.repeat(64), authorRaw3(f))
+    rows.push({ name, export: exported.status, submit: submitted.status, errors: (exported.errors ?? []).slice(0, 2) })
+    for (const result of [exported, submitted]) {
+      assert.notEqual(result.status, 'PACKET_STAGED', name); assert.notEqual(result.status, 'CANDIDATE_STAGED_FOR_REVIEW', name)
+      assert.equal(result.writes, 0, `${name} ${JSON.stringify(result)}`)
+    }
+    if (expectStatuses) assert.ok(expectStatuses.includes(exported.status), `${name}: ${exported.status} ${JSON.stringify(exported.errors)}`)
+    assert.deepEqual(fs.readdirSync(out), [], name); assert.deepEqual(fs.readdirSync(f.authority), ['authority.json'], name)
+  }
+  const stagedPath = (f, index) => path.join(f.root, f.ep, 'cowork/staged', FRIDAY_EVENT_FILES[index])
+  const canonicalPath = (f, index) => path.join(f.root, f.ep, FRIDAY_EVENT_FILES[index])
+  const sourceSha = f => sha(fs.readFileSync(path.join(f.root, 'ep56/event-forward-register.json')))
+  // 未跑 writing prepare：canonical 尚未升格。
+  attempt('no-writing-prepare', genuineFridayCli(t, { stopAt: 'research' }), ['WAITING_WRITING_PREPARE'])
+  for (const index of [0, 1]) {
+    const f = genuineFridayCli(t)
+    fs.unlinkSync(stagedPath(f, index))
+    attempt(`missing-staged-${FRIDAY_EVENT_FILES[index]}`, f)
+  }
+  // 兩件各自合法、但 staged 是另一版（未升格的修改）：原 promote 判 drift。
+  for (const index of [0, 1]) {
+    const f = genuineFridayCli(t)
+    const other = fridayEventPair(sourceSha(f), { updatedView: '這題先不改答案，下一個驗證點改看受惠公司的毛利率能否回升。' })
+    if (index === 1) other.forward.events[0].stance = '八月營收若低於七月，先降低先進製程向封測擴散的預期。'
+    writeJson(stagedPath(f, index), index ? other.forward : other.review)
+    attempt(`staged-differs-${FRIDAY_EVENT_FILES[index]}`, f, ['SOURCE_GAP_FRIDAY_EVENT_CONTRACT'])
+  }
+  // staged＝canonical 都換成無效 pair，再直接 build／write writing brief（繞過 CLI promote）：brief 綁定一致，
+  // 但原 promote 合同不過；helper 必須在 packet 前擋下，不能因「有 writing brief」就算 prepare 已驗。
+  const invalid = {
+    schema: pair => { pair.review.schema_version = 'friday-event-review/v0' },
+    date: pair => { pair.forward.air_date = '2026-09-11' },
+    roster: pair => { pair.review.events[0].source_event_id = 'not-in-prior-register' },
+    source_register: pair => { pair.review.source_register.sha256 = '0'.repeat(64) },
+  }
+  for (const [name, change] of Object.entries(invalid)) {
+    const f = genuineFridayCli(t)
+    const pair = fridayEventPair(sourceSha(f)); change(pair)
+    for (const index of [0, 1]) for (const file of [stagedPath(f, index), canonicalPath(f, index)]) writeJson(file, index ? pair.forward : pair.review)
+    let direct
+    try { writeCoworkBrief({ podcastDir: f.root, brief: buildCoworkBrief({ podcastDir: f.root, episodeArg: f.ep, phase: 'writing' }) }); direct = 'WRITTEN' }
+    catch (error) { direct = `BUILDER_BLOCKED ${error.message.slice(0, 120)}` }
+    attempt(`direct-brief-invalid-${name}(${direct.split(' ')[0]})`, f, direct === 'WRITTEN' ? ['SOURCE_GAP_FRIDAY_EVENT_CONTRACT'] : null)
+  }
+  // canonical＋staged 一起換成另一份合法 pair，但 writing brief 仍綁舊 canonical bytes。
+  const f = genuineFridayCli(t)
+  const other = fridayEventPair(sourceSha(f), { updatedView: '這題先不改答案，下一個驗證點改看受惠公司的毛利率能否回升。' })
+  for (const index of [0, 1]) for (const file of [stagedPath(f, index), canonicalPath(f, index)]) writeJson(file, index ? other.forward : other.review)
+  attempt('canonical-rebound-without-prepare', f)
+  console.log(`C08_R1_B4_NEGATIVES ${JSON.stringify(rows)}`)
 })
