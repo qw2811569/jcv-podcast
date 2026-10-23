@@ -1,0 +1,93 @@
+{
+  "schema": "jcv-desktop-skill-references/1",
+  "skill_id": "jcv-podcast-desktop-writer",
+  "skill_version": "0.1.0",
+  "episode_binding": "PROGRAM_PROVIDED_SESSION_PACKET",
+  "note": "Pins are the exact base bytes these references were reviewed against. A changed canonical file refuses the build until this manifest is re-pinned in a reviewed commit; the builder never falls back to latest.",
+  "base_commit": "f45927330d1322c8ed2171130e67f6b97c6d4584",
+  "authored": [
+    {
+      "path": "references/delivery-contract.md",
+      "bytes": 3697,
+      "sha256": "61075af98c240010ec8a17f4de3e0faa4ebd2b990619e8d650e1e79e6198396b"
+    }
+  ],
+  "canonical": [
+    {
+      "reference_path": "references/canonical/cowork-workflow.md",
+      "source_repo_path": "podcast/cowork-workflow.md",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04"
+    },
+    {
+      "reference_path": "references/canonical/editorial-method.md",
+      "source_repo_path": "podcast/editorial-method.md",
+      "bytes": 35950,
+      "sha256": "6b8f4f7f5a346d90d249682f3de02d93f41c1e85ec85199380ed03f534c9751d"
+    },
+    {
+      "reference_path": "references/canonical/EPISODE-PLAYBOOK.md",
+      "source_repo_path": "podcast/EPISODE-PLAYBOOK.md",
+      "bytes": 77768,
+      "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5"
+    },
+    {
+      "reference_path": "references/canonical/audience-and-tone.md",
+      "source_repo_path": "podcast/audience-and-tone.md",
+      "bytes": 34030,
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+    },
+    {
+      "reference_path": "references/canonical/production-guideline.md",
+      "source_repo_path": "podcast/production-guideline.md",
+      "bytes": 31787,
+      "sha256": "f67df8dab2de03d557b1f325c769ca3e986d919c17da7c99a2de09d1c92e001f"
+    },
+    {
+      "reference_path": "references/canonical/pre-write-transcript-review.md",
+      "source_repo_path": "podcast/pre-write-transcript-review.md",
+      "bytes": 6861,
+      "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+    },
+    {
+      "reference_path": "references/canonical/voice-profile-奎叔.md",
+      "source_repo_path": "podcast/voice-profile-奎叔.md",
+      "bytes": 30480,
+      "sha256": "907a360a06f78e849a50b4de036667577591cd53771fd3bf7a5165170ab7a660"
+    },
+    {
+      "reference_path": "references/canonical/voice-lexicon-奎叔.md",
+      "source_repo_path": "podcast/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    }
+  ],
+  "extracts": [
+    {
+      "reference_path": "references/canonical/owner-rulings-excerpt.jsonl",
+      "source_repo_path": "podcast/decisions/owner-rulings.jsonl",
+      "ids": [
+        "R043",
+        "R044",
+        "R045",
+        "R069"
+      ],
+      "line_sha256": {
+        "R043": "65fe4f4ea2c56b9fb9ef7ebc89159f65f34e15fdeef9640fca541a6da79cf3d2",
+        "R044": "fda64d3b6b34469f5a5c2efefd87499feb607f833b12647f14d7d2a5796202d2",
+        "R045": "842dea5049cd552f12c85ca5feec88494aceb1d24dc6b21416c17de5832b9ee7",
+        "R069": "4cd08558fa13b623749542f68494e38de27a69d5572fbef563038929feaf98c2"
+      },
+      "bytes": 6296,
+      "sha256": "6238418503cd555196909151ae36a95fbbb16348351ca1b5e3945d648568389d"
+    }
+  ],
+  "provenance": [
+    {
+      "source_repo_path": "podcast/review/system-completion-2026-10-23/desktop/desktop-contract.md",
+      "role": "design contract summarized by references/delivery-contract.md; not packaged",
+      "bytes": 25058,
+      "sha256": "cd3e73beaf3fbaefa59c4080da74f04007fa0b04da531ef48986050f8343c990"
+    }
+  ]
+}
