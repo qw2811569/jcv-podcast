@@ -226,3 +226,87 @@
 - 本人尚未讀過、尚未採用；未錄音、未發布；正式錄音 gate 未過，不是 system recording-ready。
 - root 對本修正的回收。
 - 第 7、9、10 節「仍未完」各項照留，本次不新增也不消除任何欠件。
+
+## 12. EP66-U30-U35 補稿：柏林 DSX POD、同層比較與瓶頸因果（2026-10-23，追加）
+
+第 1–11 節原文逐 byte 保留（前綴 34,201 bytes，SHA `fb62e9f54e2d1a6470e0e149cc5748fbaef2ddebc1228c04ddd1ed6fcedb16f1`）。**第 8、9、10、11 節的四問都是對舊版正文的自審，屬歷史，不是 current**；其中第 11 節所引 TXT 61、63、89、91、93 等行號已因本節改寫而移位。current 自審以本節為準。這是本人新增 U30／U32／U34／U35 指示的文案票，不是 I3，不重設 R0／R1／I2、formal attempts、usage、nonce、guard 或 state；U33 原因調查由 root 稿後另接，本節不做。
+
+- Git exact base：`2bced0aaf63d1878036e3b07c71ec8411b79af16`（`p3/system-completion-20261023`，full 40 已核）。工單 8 原檔與 22 份 required sources 共 30 個 bytes／SHA 全部相符（收據 `podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/`）。
+- 本人原話依 `podcast/review/system-completion-2026-10-23/requirements.json`（46,737 bytes，SHA `764bb8e5…1404`）：U30「腳本裡下週誰先表態怎麼沒有對這週的命中」；U32「黃仁勳不是辦完活動了？你們預計是這集還是下一集講解」；U34 緯創轉述；U35「講解一個數字或者公司厲害時，要比較同業比較過往，講解突破時要講解過去跟現在的瓶頸……」。
+
+### 12.1 來源分層（本 session Claude 未開任何網頁）
+
+| 用到的事實 | 事件日／發布日 | 原件與讀取層 |
+|---|---|---|
+| DSX POD 工廠預整合；運算、網路、配線、機櫃電源、液冷移到工廠；場地準備另行進行 | 2026-10-21(Wed) GTC Berlin | NVIDIA 新聞稿；Pi HTTP 200 全文，衍生可見文字 `cloud/EP66-U32-GTC-pi-research/dsx-official-visible-text.md:59–66`（12,039 bytes，SHA `468404dc…5241f`），不是 raw HTML |
+| 「prepared site」現場部署六個月→最快 14 天 | 同上 | 同上 :59、:61 |
+| 2027 年初全球交付為目標；合作名單含 Delta、Wistron、Foxconn (Ingrasys)、QCT；本份未列 LITEON | 同上 | 同上 :60、:69 |
+| 傳統建置：裝機櫃、拉線、逐步驗證，延誤推遲開機 | 2026-10-21 | NVIDIA 技術文章；root 委派 primary worker 實開，`podcast/review/system-completion-2026-10-23/cloud/EP66-U35-DSX-technical-root-native.json`（17,488 bytes，SHA `72d574ab…f23f`）JSON 字串解析後正文 L33 |
+| 核心貨櫃電力輸入採標準 800VDC 設計，從保護、配電、接地到機櫃連接；上游由 partners 依場地設計 | 同上 | 同上 L68–69；Pi `technical-scope-addendum.md`（2,839 bytes，SHA `b2502ff1…9d627`）採用 |
+| 到場仍要接外部電、水、網路並完成驗收；工作沒有消失 | 同上 | 同上 L74–76、L83–87 |
+| 台達 OCP 660kW、光寶 Wolfspeed SiC 資格、八月路線圖、80+ 業者 | 2026-10-15／08-06／08-11 | 沿 `sources.json` 原 official_web_sources，未重讀 |
+
+推論句（「如果這條路走得通」「可能更值錢」「也可能」「要看」「如果真的交得比較早」）都帶條件；無一句寫成已發生的訂單、毛利或客戶降價。
+
+### 12.2 變更位置（只有第二段電源那一塊）
+
+- MD 51–89（原 51–81）／TXT 43–81（原 43–73）改寫；MD 1–50（標題、第一段全文含開場與收在「為什麼這週才值得拿出來講？」的橋接句、第二段回顧至「誰先表態」引言）與 MD 91 起（「二十九號台達電先講」、`friday-outlook` 排序、改判點、回到開場、第三段持倉、收尾）逐 byte 未動。驗證：第一段正文 SHA `432618e5…20efe`、第三段 SHA `e20372b9…c8a4` 皆與工單相同；三句固定句在 MD／TXT 各出現一次。
+- 刪去：54V／100kW／1,852A／125A 重算、「這套新架構要解決什麼問題？」「為什麼要拉到八百伏特？」兩個自問，以及「展示還不是營收。後面要看的是……」重述。800V 機制縮成一句（同功率、電壓拉高、電流變小；仍要 DC 對 DC 降壓與耐壓、安全、散熱）。保留值未變：八月路線（今年下半年混合式電源櫃、明年整排集中供電）、660kW、80+ 業者、四趴半／三趴多。
+- 新增：柏林 10/21 DSX POD 新事實（TXT 43、47）、14 天兩個限制與 2027 年初目標（TXT 49）、800VDC 輸入介面的層級與不能推出的事（TXT 51）、台灣合作夥伴名單與光寶未列名的解讀邊界（TXT 53）、交付競爭的改變（TXT 55）、台達本週新增具名（TXT 59）、生意影響與代價（TXT 65）、客戶少等（TXT 71）、第一問加平台目標與公司交期之分（TXT 77）、第三問加整合搬進工廠後成本歸屬（TXT 81）。
+- 篇幅：TXT 10,608→13,176 bytes，漢字約 3,125→3,840，行數 93→101；增加約兩分半。取捨：刪掉電流重算與兩段自問、把「營收先出來，毛利不一定跟著出來」與量產成本併入生意影響段，避免在原稿後再堆一堂課。
+
+### 12.3 U35 因果鏈逐環對照（正文原句）
+
+1. **同層與過往對照**：過往＝TXT 47「以前蓋 AI 機房，機櫃運到現場，才一櫃一櫃裝、拉線、接水管，最後整座再驗一次」；同層＝TXT 63「我比的是到目前為止，兩家的公開資料各自證明到哪一步，技術誰強誰弱，這幾份資料比不出來。」台達（TXT 59：OCP 整合展示＋本週具名）對光寶（TXT 61：元件合格；TXT 53：本份未列名，看光寶自己的資料）。緯創、鴻佰、雲達只同列為名單，不比純度（無同期同口徑資料）。
+2. **舊瓶頸**：TXT 47「電、冷卻、網路互相牽動，哪一段慢了，整座就晚開機。」電力側的舊瓶頸：TXT 45「很多機房是現成的，要升級，得先把電送得進去」。
+3. **新做法**：TXT 47 工廠接好測好、現場同時整地拉電；TXT 51 核心貨櫃 800V 直流輸入介面。
+4. **還剩的瓶頸**：TXT 49「場地備妥以後、現場這一段」「明年初開始在全球交付，這是目標」「到了現場，也還要接外面的電、水跟網路，再驗收一次」；TXT 51 誰供應、何時量產未定；TXT 45 仍要降壓、耐壓、安全、散熱。
+5. **公司／產業與客戶影響〔條件推論〕**：TXT 55 競爭改看整套交付；TXT 65 能力可能更值錢、代價（備料、庫存、良率、保固售後）；TXT 67 零件被取代、低壓方案；TXT 69 開放生態系、總整合商或客戶不一定讓利；TXT 71 客戶少等、早開機、價格要看成本跟競爭。
+6. **收回原三問與失效條件**：TXT 77／79／81 三問；TXT 83 升級條件與只講願景時的處理；TXT 85–95 排序與改判點原樣。
+
+反向必擋自查：TXT 全文 0 次「七台」「504」「四個月」「只為」「純粹」「證實」「新錢」「一筆新的錢」「錢變貴」；無「柏林證實台達 800V 量產」，無「DSX 沒有 800V」；有 prepared site 前提與 2027 年初目標；名單未當訂單；未用本地 PNG 或價格指數做任何命中判斷。
+
+### 12.4 U30：五檔逐筆責任與具名缺口（不進口播）
+
+親代是 EP64（10/16 週五），不是 EP65。CASH 已在口播回收（TXT 29、39），CASH 與五檔不是同一分母，不能吞掉五檔責任。依 `cloud/EP66-U30-prior-call-audit/audit.json`（SHA `41126dca…d89d35`）：
+
+| call | 原方向 | profile | 10/16→10/22 研究價格 | 已核層 | 缺件 |
+|---|---|---|---|---|---|
+| 台表科 6278 | 已發動 · 追高別上 | q2-no-chase@2（超額 ≤0 中） | 298.5→290.5，−2.680067% | 原凍結方向、call_id、價格 | 公開母體；加權報酬指數；正式窗口結算 |
+| 勤誠 8210 | 雙賣，流出要避 | q3-flow-out@1（超額 <−2pp 中，±2 平手） | 834→764，−8.393285% | 同上 | 同上 |
+| 弘塑 3131 | 雙賣，流出要避 | q3-flow-out@1 | 2190→1985，−9.360731% | 同上 | 同上 |
+| 達發 6526 | 看戲別當佈局 | q4-divergence-avoid@3（還原報酬 <5% 中） | 783→778，−0.638570%（數值 <5%） | 同上 | 公開母體；正式窗口與六位小數 reveal row |
+| 至上 8112 | 看戲別當佈局 | q4-divergence-avoid@3 | 84.1→83.8，−0.356718%（數值 <5%） | 同上 | 同上 |
+
+- **`U30_PUBLIC_MOTHER_UNVERIFIED`**：`published_at=null`、URL／版本空；frozen 標「尚未對外發布」；EP64 口播說名單「放在卡片上」；本機 PNG SHA 與 formal assets 不等；IG：開發機程式 HTTP 429 是取得失敗，Cloud 代理 CONNECT 403 未到 IG（`EP66-U30-IG-Claude-readonly/result.md`），Chrome HTTP_FAILURE、OpenCLI 未連線沿 root 原讀回。皆不證明未發布。
+- **`U30_Q2_Q3_TAIEX_TOTAL_RETURN_MISSING`**：留存 market pack 只有價格指數；Q2／Q3 不算超額。
+- **`U30_FORMAL_WINDOW_SETTLEMENT_MISSING`**：無 EP64→EP66 definition-lock／reveal／settlement；原終點 10/23 遇休市；Q4 雖數值低於 5%，正式 reveal row 與母體仍缺，不宣判。
+- 內部草段：`U30-prior-calls-internal-draft.md`，標 `INTERNAL_MANUAL_DRAFT_NOT_PUBLIC_SETTLEMENT`，不串進 MD／TXT／標題。
+
+### 12.5 主筆四問（實讀本版 `EP66-口播稿.txt` 全文 101 行後自答，不是 PASS）
+
+1. **promise：開場問什麼、正文怎麼答、結尾留下什麼。** 第一段收在 TXT 27「那 AI 機房的電源，八月就有消息了，為什麼這週才值得拿出來講？」。本版第二段先用 TXT 43 把柏林 10/21 的 DSX POD 列為本週新增，再在 TXT 55 正面回答：「所以這週值得講的，除了電壓的路線圖，還有整套東西怎麼交。」結尾 TXT 97 兩件事（緯創營益率、台達／光寶講不講得出交期）原樣，正好接 TXT 77「要聽的是公司自己講哪個產品、什麼時候交、客戶驗收了沒有」。本集比原版多了：本週柏林新事實、14 天的前提、2027 年初是目標、800V 輸入介面的層級、客戶端的影響。
+2. **sequence：每節為何接下一節。** 800V 機制（TXT 45，電送不送得進去）→柏林交付方法（TXT 47，整套怎麼交）→數字限制（TXT 49）→兩者關聯與不能畫等號（TXT 51）→名單（TXT 53）→所以競爭改看什麼（TXT 55）→兩家各在哪一關（TXT 57–63）→生意與代價（TXT 65–69）→客戶（TXT 71）→股價（TXT 73）→三問（TXT 75–81）→升級條件（TXT 83）→排序（TXT 85–95）。每一段回訪舊題都有新用途：八月路線圖從主角降成背景一句，660kW 換成「這禮拜又出現在 DSX POD 的合作名單上」的新證據層。剩下的重疊：TXT 65 一般性的「保固跟售後也要自己負責」與 TXT 69 台達特定的「驗收、庫存、售後的成本，也可能比較多攬在自己身上」有部分重疊；後者是原反例與排序依據，保留，前者是產業層面的代價，兩者主詞不同。
+3. **listener：第一次聽能跟上嗎。** 新名詞只有 DSX POD 與 GTC，TXT 43、47 先說「輝達在柏林的 GTC 大會」「輝達給合作廠商的一套參考設計」再講細節；過去／現在用「機櫃運到現場才一櫃一櫃裝」對「先在工廠裝進模組化的貨櫃裡，接好、測好再出貨」，聽得出差在哪。數字只有「六個月」「十四天」「明年初」三個，緊接兩個限制。同業比較講清楚比的是公開資料證明到哪一步（TXT 63），不比純度、不比功率大小。客戶影響停在少等、早開機，價格只說要看成本跟競爭（TXT 71）。
+4. **delivery：這份稿能直接錄嗎。** 不自稱。固定句逐字：TXT 1「大家好，歡迎收聽韭菜之聲，我是奎叔。」、TXT 99「最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。」、TXT 101「韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，下禮拜三見。」；第一段日曆（10/26 補假、WIN 28 14:00、台達 29 15:00、光寶 30 下午、FOMC 美國 27／28 台灣 29 清晨）與排序、改判點未動。標題不變，描述加一條柏林 bullet 與資料日期 DSX 口徑，免責仍留描述。**仍有 U30 三項具名缺口與第 7、9、10、11 節所列 formal 欠件**；五檔回收不在本版口播。owner_adopted／recorded／published／formal／system_recording_ready 皆 false。
+
+本節綁定（四問所引全部對應此版）：
+
+- `broadcast-script.md` 13,649 bytes，SHA `069cf5a15da2c56ffbedec871a3f941d81441f610d80e8db2e93dabcb0994597`
+- `EP66-口播稿.txt` 13,176 bytes，SHA `356557344c97d2d17de2d062a9ef2078711641e26dd8a5da891a2b027e99f314`（既有 formatter `0e4dcab0…`、parser `3da67161…` 皆未改，從 MD 重產，byte 相同；同 formatter 對 base MD 重產出 base TXT `c094f27b…` byte 相同）
+- `title-and-description.md` 5,884 bytes，SHA `fccb54a30497af8f93ceb1db228e8e2528e198f399a6fe3b8d1764472638d9cc`
+- source：`sources.json` 24,428 bytes，SHA `e11db2bf41dd9bc95108c301704aeb20a660c30e6bdaf8148cd1bbd528f98d6c`（原鍵全保留，只追加 `ticket_EP66_U30_U35`）
+
+### 12.6 機械檢查（真跑，cwd `podcast/`；非內容互審）
+
+- `check-cowork-style.mjs` MD＋TXT exit 0；`lint-deliverable.mjs` MD exit 0、TXT exit 0；`check-humanizer.mjs` MD＋TXT exit 0；`check-script-repetition.mjs` MD exit 0。
+- **第一個失敗保留**：第一次 `lint-deliverable.mjs` 對 MD／TXT 各 exit 1，兩項 [雙重否定]（「沒有，文章沒有」「不能因此說它沒有」），改寫兩句正文後重跑通過；checker 未動。第二次 title 的 `check-humanizer.mjs` exit 1（我加的資料日期句含「不等於」），改成「名單只表示合作，未載明訂單、分工或金額」後 exit 0。收據 `checks/iter1/`、`checks/iter2-title/`。
+- title 的 `check-cowork-style.mjs` 與 `lint-deliverable.mjs` 仍 exit 1，唯一 finding 是描述裡的免責句（spoken-disclaimer／[免責]）；base 2bced0a 同檔同樣 exit 1（`checks/base-title/`），屬 2026-09-12 裁示保留在描述的已知分類，不刪免責、不放寬 checker。
+- 未跑：full CI、npm install、VM、音檔、ASR、新 API／FinMind、網路 refresh、模型或其他 agent、Notion、Artifact、發布、`check-recording-ready.mjs`、Friday checker（五檔仍不念，原 BLOCK 照舊）。
+
+### 12.7 本節後仍未完（具名）
+
+- `U30_PUBLIC_MOTHER_UNVERIFIED`、`U30_Q2_Q3_TAIEX_TOTAL_RETURN_MISSING`、`U30_FORMAL_WINDOW_SETTLEMENT_MISSING`。
+- U34 轉述未核：Berlin 影片 `v-NGxyPjcrE`／DSX 段 `R3x_MFzpUTQ` 字幕 200／0 bytes、get_transcript 400 FAILED_PRECONDITION；稱讚原話、only／dedicated 主詞、四個月口徑、一次七台機櫃未核，不代表本人聽錯。
+- root 回收與本人讀稿；U33 原因調查（root 另接）。
+- 第 7、9、10、11 節「仍未完」各項照留，本節不新增也不消除。狀態：`GTC_CONTENT_UPDATED_U30_SOURCE_GAP_PENDING_ROOT_REVIEW`。

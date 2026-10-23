@@ -1,0 +1,2 @@
+cwd=/home/user/jcv-podcast/podcast
+node tools/check-cowork-style.mjs review/ep66-recording-2026-10-23/ep66/broadcast-script.md review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt
