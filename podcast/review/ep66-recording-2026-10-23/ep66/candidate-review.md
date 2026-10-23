@@ -161,3 +161,37 @@
 - `title-and-description.md` 內部備查「上市普通股漲 247／跌 756」仍未經 MI_INDEX primary 核定（不唸、不發布；本票未授權改該檔）。
 - canonical market pack：目前 FAIL 字面是 provisional／盤中禁止 canonical，price_as_of 與法人 asof 為 10/22；不當 manual 內容失敗，也不豁免未核數字。
 - system／native／issuance、EP64 五筆公開 calls、EP65 actual、Notion、圖卡、正式 recording gate：照第 7 節保留。
+
+## 10. U29 本人用語指示：去英文直譯／順口修訂（2026-10-23，追加）
+
+依據只有本人原話：「剛剛這個repo無預警斷線，繼續原本的作業外，我剛剛有在你別的對話說我討厭英文直譯過來的文案 像是新錢 ep66的稿子優化一下」。這是 I2 交付後新增的獨立用語指示，不重開工程 integration3、不重設任何 r0→r1／attempt／state，不是新研究，也不是新的獨立文案互審（1／1 已用）。第 1–9 節原文逐字保留；第 8 節與第 9 節「I2 主筆四問」引用的是 I2 舊稿（MD `4831f963…`／TXT `2a10bc9a…`），**不當 current**，current 以本節為準。
+
+- Git base：`4487b6f3322eea55220fef8165021943e3468c04`（`origin/p3/system-completion-20261023`，已核 full SHA；五檔 before bytes／SHA 與 root before pins 全部相符）。
+- U29 正文：`broadcast-script.md` 11,069 bytes，SHA `1cd90144639229bdb879ffc116931a345cc626b26b5804f03e5ed644743fef3e`；`EP66-口播稿.txt` 10,596 bytes，SHA `f32cbcf9be333bb9d08b5b1df1b5c834e4b95a5c312a1629641b48b9db43062b`。TXT 由 `author-result.json` 既有 formatter（script SHA `0e4dcab0…`、parser SHA `3da67161…`，皆未改）從 MD 重產，非手改；同一 formatter 對 I2 MD 也重產出 I2 TXT byte 相同。
+- `title-and-description.md`：描述第 10 行一字「退→跌」（同類公開用語），5,149 bytes 不變，SHA `7468ab73864d14dd52ac03d3fad0ca7d9af92510916cea746fd7fbf714ee452a`；標題、資料日期與內部備查不動。
+- `recording-guide.md`：沒有同類公開文案問題，逐 byte 不變（`2559c52e…`）。
+- 改動定位：MD 第 9、13、15、17、19、29、35、45、49、51、53、55、57、63、65、67、71、73、75、77、79、81、83、86、88、90、98 行（行數仍 104）；TXT 對應第 5、9、11、13、15、25、29、37、41、43、45、47、49、55、57、59、63、65、67、69、71、73、75、77、79、81、89 行（行數仍 93）。共 33 處原句→新句與理由，逐條見 `owner-style-changes.md`；argv／stdout／stderr／exit 見 `owner-style-result.json`。
+- 不動：固定開場（TXT 1）、固定收尾（TXT 93）、段落順序、三段標題（標題結構由 `voice-edit-verify.py` 鎖住，所以第一段標題「大部分股票一起退」未改，只是不唸的 heading）、兩個 event marker、friday-outlook marker、全部數字、日期、公司、條件與持倉段。持倉段「最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。」逐字未動（TXT 91）。
+- 有意保留：TXT 81「跟材料排在同一層」是排序層級，不是供應鏈研究用語；「關卡」「里程碑」「排前面」「改判點」「埋伏那一格」「現金少賺了組裝那一趴」屬自然口語或節目 IP；「除權息，下禮拜我不當變數」「它影響的是美國公債殖利率」原樣保留。
+
+### U29 主筆四問（實讀 U29 版 `EP66-口播稿.txt` 全文 93 行後自答，不是 PASS）
+
+1. **開場問什麼、正文怎麼答、結尾留下什麼。** 開場 TXT 5「這禮拜正中間那一檔跌了快兩趴，是大部分股票一起跌。」接 TXT 11「接下來我想驗的是，組裝廠出貨變多，有沒有真的多賺到錢。」；正文在 TXT 15 用美超微反例說「台灣這幾家的利潤率跟不跟得上，要看它們自己的財報。」，第二段 TXT 69–73 給三問；結尾 TXT 89「一是緯創第三季的營益率，二是台達電跟光寶，講不講得出台上展示的那套東西，什麼時候交到客戶手上。」回到同一組問題。結尾第二點與三問第一項 TXT 69「台上展示的那套東西，有沒有交到客戶手上，講不講得出什麼時候出貨。」現在用同一講法，不再是「講到多接近交貨日」的抽象距離；緯創 Q3 仍未綁下禮拜。
+2. **每節為何接下一節。** 結構與 I2 相同：TXT 27 問「為什麼這週才值得拿出來講？」→ TXT 29 回顧「手上還沒放進股市的錢，上禮拜的方向是先留現金。」→ 事件回顧 → TXT 43「前面留了一個問題」（原「第一段留了一個問題」，不唸段落編號）→ TXT 45「這套新架構要解決什麼問題？」→ 電流因果 → 兩家不同里程碑 → TXT 59 反例「客戶付的錢不一定都進電源廠的口袋」→ 三問 → TXT 77 排序 → 持倉。U29 只換句子講法，接續點未移動。
+3. **第一次聽能跟上嗎。** 本人點名的「新錢」兩處改成聽得懂的假設：TXT 29「手上還沒放進股市的錢」、TXT 77「如果手上只有一筆還沒進場的錢，要放哪裡，我的排序是這樣。」；沒有改成法人資金流入，也沒有說本人有新資金或新買賣。同類抽象句改成公司生意與成本：TXT 59「原本花在這些零件上的錢，會改花在整櫃的電源系統上，有人多賺，也有人少賺。」；TXT 63「良率、安裝、保固跟售後服務的成本也跟著變高」「我不會拿整個 AI 機房要砸多少錢，去推算電源廠分得到多少營收，要看公司自己報出來，新產品占營收多少。」。代名詞補主詞：TXT 9「外資卻淨買」、TXT 15「台灣這幾家的利潤率」、TXT 81「緯創股價落後加權」。
+4. **這份稿能直接錄嗎。** 不自稱。固定招呼語、休市 as-of（TXT 3）、行事曆（TXT 17–25：10/26 休市、穩懋 28 號下午兩點、台達電 29 號下午三點、光寶 30 號下午、聯準會美國 27、28 號開會台灣 29 號清晨）、上週回顧、現金埋伏格、下週排序與改判點（TXT 87）、持倉本人確認與固定收尾都在，數字與條件經 `voice-edit-verify.py` 四項比較不變。仍是 manual 內容供 root 讀稿；第 7 節與第 9 節列出的 formal 欠件全部照留，本次不新增也不消除任何欠件。
+
+### U29 機械檢查（真跑，非內容互審）
+
+- formatter 重產：I2 MD→I2 TXT byte 相同；U29 MD→U29 TXT byte 相同。exit 0。
+- `voice-edit-verify.py`（MD、TXT、title 各一次，原稿＝before pin 版）：三次 exit 0，阿拉伯數字、中文數字、標題結構、marker 四項 PASS。工具自己說明 PASS 不代表語意未動，語意由本節通讀與 `owner-style-changes.md` 逐句理由負責。
+- `lint-deliverable.mjs`：第一次跑 MD／TXT 各 exit 1，抓到本次新句「展示還不是營收，後面要看的是，東西有沒有…」形成雙重否定形狀；改成獨立兩句後重跑 MD、TXT 各 exit 0。第一次失敗原文保留在 `owner-style-result.json`。title exit 1 為既知 `[免責]`（描述依 2026-09-12 裁示保留免責），與 R1 相同，未放寬。
+- `check-cowork-style.mjs`（MD＋title）exit 0；`check-humanizer.mjs`（MD＋title）exit 0；`check-script-repetition.mjs`（MD）exit 0。
+- 目前沒有 U29 專用的英文直譯程式 matcher；上列工具不偵測直譯，不能宣稱「去直譯」已自動化驗證。字串掃描只確認 TXT 無「新錢」「新的錢」「錢變貴」等字樣，不證明沒有其他直譯。
+- 未跑：full CI、npm install、ASR、音檔、網路、FinMind、新模型或其他 reviewer、Notion、VM、`check-recording-ready.mjs`、Friday checker、`check-audience-tone.mjs`。
+
+### U29 後仍未完（具名）
+
+- 本人尚未讀過、尚未採用 U29 版；尚未錄音、尚未發布；正式錄音 gate 未過，不是 system recording-ready。
+- root 對 U29 差分的回收與讀稿確認。
+- 第 7 節、第 9 節「I2 後仍未完」各項照留（EP64／65 actual、五筆 calls 公開版本、settlement、issuance／biaotai scan、canonical market pack、穩懋改期後價格窗、audience brief／tone signoff、recording binding、內部備查 MI_INDEX 家數未核）。
