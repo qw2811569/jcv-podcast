@@ -1,0 +1,110 @@
+{
+ "schema_version": "script-focus/v1",
+ "episode": "ep66",
+ "draft_sha256": "98375c079e00367b49cce4f3e3187f8464c9776a6aac269a2bb761594bc642a2",
+ "counted_sets": [
+  {
+   "id": "ep64-card-five",
+   "triggers": [
+    "卡上點名的五檔",
+    "五檔全中"
+   ],
+   "expected_count": 5,
+   "members": [
+    "台表科",
+    "勤誠",
+    "弘塑",
+    "達發",
+    "至上"
+   ]
+  },
+  {
+   "id": "ep64-q3-pair",
+   "triggers": [
+    "流出要避那一格兩檔"
+   ],
+   "expected_count": 2,
+   "members": [
+    "勤誠",
+    "弘塑"
+   ]
+  }
+ ],
+ "counted_set_exemptions": [
+  {
+   "trigger": "站在正中間的那一檔",
+   "reason": "指全市場報酬中位數所在的那一檔股票，是統計位置不是股票集合"
+  },
+  {
+   "trigger": "最後才肯放手的那一檔",
+   "reason": "同段已具名台積電，指單一股票，不是集合"
+  }
+ ],
+ "topics": [
+  {
+   "id": "supermicro",
+   "labels": [
+    "美超微"
+   ],
+   "roles": [
+    {
+     "id": "main-thesis",
+     "required": true,
+     "new_information_any_of": [
+      "一成二到一成二點五"
+     ]
+    },
+    {
+     "id": "counterexample",
+     "required": true,
+     "new_information_any_of": [
+      "搶過去"
+     ]
+    },
+    {
+     "id": "checkpoint",
+     "required": true,
+     "new_information_any_of": [
+      "低於一成二"
+     ]
+    },
+    {
+     "id": "calendar",
+     "required": false,
+     "new_information_any_of": [
+      "十一月十號前"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "win-semi",
+   "labels": [
+    "穩懋"
+   ],
+   "roles": [
+    {
+     "id": "calendar",
+     "required": false,
+     "new_information_any_of": [
+      "延到二十八號下午兩點"
+     ]
+    },
+    {
+     "id": "event-review",
+     "required": true,
+     "new_information_any_of": [
+      "二十二號公告"
+     ]
+    },
+    {
+     "id": "event-forward",
+     "required": true,
+     "new_information_any_of": [
+      "就算營收守住"
+     ]
+    }
+   ]
+  }
+ ]
+}
