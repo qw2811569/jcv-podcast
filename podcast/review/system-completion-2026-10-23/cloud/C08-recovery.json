@@ -1,0 +1,11 @@
+{
+  "schema": "codex-native-cloud-recovery/v1",
+  "task_id": "task_e_6adae8e8efbc83239091e207b47af52a",
+  "url": "https://chatgpt.com/codex/tasks/task_e_6adae8e8efbc83239091e207b47af52a",
+  "native_status_observed": "READY",
+  "diff_bytes": 29475,
+  "diff_sha256": "249a8b2a74baf6b52068ce50bb4c8b834a0f16e45c028753e4f5a755688f7127",
+  "status": "APPLIED_FOR_INDEPENDENT_REVIEW_NOT_ACCEPTED",
+  "episode66_enabled": false,
+  "formal": false
+}

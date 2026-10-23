@@ -1,0 +1,11 @@
+{
+  "schema": "claude-native-cloud-dispatch/v1",
+  "session_id": "session_014Egxj4zssdX77ryvjFtrMV",
+  "url": "https://claude.ai/code/session_014Egxj4zssdX77ryvjFtrMV",
+  "base": "084246953f12948cff387ddf87c154f6bad22ed2",
+  "work_order": "podcast/review/system-completion-2026-10-23/claude/ep66-author-work-order.md",
+  "purpose": "Full EP66 three-section manual candidate",
+  "native_entry": "claude --cloud real PTY",
+  "local_inference": false,
+  "formal": false
+}

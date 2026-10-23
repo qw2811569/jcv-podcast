@@ -1,0 +1,1167 @@
+{
+  "schema": "p3-C08-independent-review/v1",
+  "verdict": "REJECT",
+  "at": "2026-10-23T13:16:15+08:00",
+  "base": "f45927330d1322c8ed2171130e67f6b97c6d4584",
+  "cloud_task": "task_e_6adae8e8efbc83239091e207b47af52a",
+  "scratch": "/tmp/p3-c08-independent-qqmbx_hf",
+  "integration_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "fixture_count": 2,
+  "fixture_boundary": "existing synthetic package-proof fixture only; actual unchanged CLI and proof parser, not live/native new-episode success",
+  "package_sha256": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+  "proof_parser_result": {
+    "command": [
+      "python3",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+      "--root",
+      "/tmp/p3-c08-independent-qqmbx_hf/frozen-seed",
+      "--expected-sha",
+      "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65"
+    ],
+    "exit_code": 0,
+    "stdout": "{\"ok\": true, \"status\": \"VERIFIED_FROZEN_RUN_RECEIPT_CHAIN\", \"manifest_sha256\": \"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\", \"source_count\": 8, \"source_bytes\": 2003, \"native_sha256\": \"26e0fbb553836da78f4d451de16dca87d5752c40a41ef2801c534e4566542bf9\", \"template_sha256\": \"a605867c13d44191e6e1546fbe918fc8eb11b02cd04dbae720447b05271b97be\", \"exporter_sha256\": \"65eac61e5f9b8abe6a9387514362c1ac5ee94dd919e86a3487095847666140a5\", \"transport_sha256\": \"a28972f409774211a5a1531c2375944ca0472fb079d41c4599b37744524a4853\", \"source_manifest_sha256\": \"8858bd77c370865ba1882e5fdf3a6acc1487cb1eb35635684b9e849b18cd6257\", \"helper_sha256\": \"5331f966edeea9ab8e0d8a50495c0280dc88c328bdafa1ae033a45ac5f3f9944\", \"index_sha256\": \"598bfd324f83c2cf49564d5034f023f1e6ce2322bf87b1b76b33cb64ceebbf79\", \"chunk_count\": 1, \"evidence_boundary\": \"operator SHA receipt chain integrity; not a cryptographic remote signature or content acceptance\"}\n",
+    "stderr": "",
+    "fixture_only": true
+  },
+  "cases": [
+    {
+      "id": "F1_LEGACY_FROZEN_PACKAGE_READ_AFTER_REGISTRY_ADVANCE",
+      "fixture_boundary": "existing ep65-package-proof.test.py build_run; all native transport receipts SYNTHETIC_TEST_ONLY_NOT_LIVE",
+      "variants": {
+        "base": {
+          "root": "/tmp/p3-c08-independent-qqmbx_hf/registry-advance/base",
+          "initial": {
+            "which": "base",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+              "init",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/registry-advance/base",
+              "--package-directory",
+              "/tmp/p3-c08-independent-qqmbx_hf/registry-advance/base/package",
+              "--package-sha",
+              "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+              "--skill-sha",
+              "20f103e6ba0871d2bc9cfdc03fd7565a810296e3756e06cca465473d03c6a037"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "episode": 65,
+              "environment": "candidate",
+              "recordingReady": false,
+              "candidates": [],
+              "selection": null,
+              "notionReadonlyUrl": null,
+              "gaps": [
+                "CANDIDATE_A_MISSING",
+                "CANDIDATE_B_MISSING"
+              ],
+              "appIntake": {
+                "enabled": false,
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "reason": "APP_INTAKE_NOT_CONFIGURED"
+              },
+              "publicationAllowed": false
+            }
+          },
+          "control": {
+            "which": "base",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/registry-advance/base"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "episode": 65,
+              "environment": "candidate",
+              "recordingReady": false,
+              "candidates": [],
+              "selection": null,
+              "notionReadonlyUrl": null,
+              "gaps": [
+                "CANDIDATE_A_MISSING",
+                "CANDIDATE_B_MISSING"
+              ],
+              "appIntake": {
+                "enabled": false,
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "reason": "APP_INTAKE_NOT_CONFIGURED"
+              },
+              "publicationAllowed": false
+            }
+          },
+          "recorded_only_status": {
+            "which": "base",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/registry-advance/base"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "episode": 65,
+              "environment": "candidate",
+              "recordingReady": false,
+              "candidates": [],
+              "selection": null,
+              "notionReadonlyUrl": null,
+              "gaps": [
+                "CANDIDATE_A_MISSING",
+                "CANDIDATE_B_MISSING"
+              ],
+              "appIntake": {
+                "enabled": false,
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "reason": "APP_INTAKE_NOT_CONFIGURED"
+              },
+              "publicationAllowed": false
+            }
+          },
+          "recorded_only_tree_unchanged": true,
+          "advanced_status": {
+            "which": "base",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/registry-advance/base"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "episode": 65,
+              "environment": "candidate",
+              "recordingReady": false,
+              "candidates": [],
+              "selection": null,
+              "notionReadonlyUrl": null,
+              "gaps": [
+                "CANDIDATE_A_MISSING",
+                "CANDIDATE_B_MISSING"
+              ],
+              "appIntake": {
+                "enabled": false,
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "reason": "APP_INTAKE_NOT_CONFIGURED"
+              },
+              "publicationAllowed": false
+            }
+          },
+          "advanced_tree_unchanged": true,
+          "frozen_registry": {
+            "bytes": 124,
+            "sha256": "240ac564f0baaf10c1cfaef93436e78cf0cf0b172854d8c1592c675fea9c6f8c"
+          },
+          "live_registry": {
+            "bytes": 203,
+            "sha256": "6f88c253a69924d1e3d9f97dc8198677f64543645212f88113592b501c92b3c6"
+          },
+          "package_manifest": {
+            "bytes": 2827,
+            "sha256": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65"
+          },
+          "after_advanced_status_tree": {
+            "data/ep65-flow/config.json": {
+              "type": "file",
+              "bytes": 1147,
+              "sha256": "0f76ebf78e51738393a47483c8b272931c58a8e50e121844e85bfee6d4fd8db5"
+            },
+            "data/ep65-flow/state.json": {
+              "type": "file",
+              "bytes": 199,
+              "sha256": "dc3d2341498d2e3a2d86c4c1a9a079876fda7a18e037e25742f8d9dff1b099a2"
+            },
+            "ep65/cowork/recording-completed.json": {
+              "type": "file",
+              "bytes": 28,
+              "sha256": "210106facef202a0841c996e4f8e37579375043bcba83c93eddc2ab4831253a5"
+            },
+            "episode-registry.json": {
+              "type": "file",
+              "bytes": 203,
+              "sha256": "6f88c253a69924d1e3d9f97dc8198677f64543645212f88113592b501c92b3c6"
+            },
+            "package/chunks/0000-request.py": {
+              "type": "file",
+              "bytes": 15937,
+              "sha256": "663f7e5159c016296ab353a6d975e638284cb41ef7f25a40c2fe68841f47b11b"
+            },
+            "package/chunks/0000-transport.json": {
+              "type": "file",
+              "bytes": 187,
+              "sha256": "5ba212992648de5819722e2506aad1587ffed490bf7be4fbc3634808f29b4b7d"
+            },
+            "package/chunks/0000.json": {
+              "type": "file",
+              "bytes": 5708,
+              "sha256": "8aaba60bb3325696075a8a9460ffe5cc0712941c385e4765f6fff6e746766228"
+            },
+            "package/export-source.py": {
+              "type": "file",
+              "bytes": 14432,
+              "sha256": "65eac61e5f9b8abe6a9387514362c1ac5ee94dd919e86a3487095847666140a5"
+            },
+            "package/final-request.py": {
+              "type": "file",
+              "bytes": 14568,
+              "sha256": "bc42314d7699d1407354106877b0cd19a48d270f0c6cecfb26486737ac5f26e0"
+            },
+            "package/final-transport.json": {
+              "type": "file",
+              "bytes": 186,
+              "sha256": "f02b8a279eca8a24483a2251a235bd67b23a3620057fd36d068a982fc1a35eb5"
+            },
+            "package/final.json": {
+              "type": "file",
+              "bytes": 157,
+              "sha256": "d2928b7818d35d20f2aee24a404c68cac3dd7a12e24dbcdf1847b25b0459eeb1"
+            },
+            "package/manifest.json": {
+              "type": "file",
+              "bytes": 2827,
+              "sha256": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65"
+            },
+            "package/native-transport.json": {
+              "type": "file",
+              "bytes": 187,
+              "sha256": "a28972f409774211a5a1531c2375944ca0472fb079d41c4599b37744524a4853"
+            },
+            "package/native.json": {
+              "type": "file",
+              "bytes": 2479,
+              "sha256": "26e0fbb553836da78f4d451de16dca87d5752c40a41ef2801c534e4566542bf9"
+            },
+            "package/source-manifest.json": {
+              "type": "file",
+              "bytes": 1186,
+              "sha256": "8858bd77c370865ba1882e5fdf3a6acc1487cb1eb35635684b9e849b18cd6257"
+            },
+            "package/sources/ep65/cowork/brief.research.json": {
+              "type": "file",
+              "bytes": 481,
+              "sha256": "a5995af3d358bf31d46ed90c6e46707d004bd1b96da3d24f217c0d4e1506389f"
+            },
+            "package/sources/ep65/cowork/brief.writing.json": {
+              "type": "file",
+              "bytes": 645,
+              "sha256": "f30bd71a766a489d8ea5b6ffc4a015a53f70da28cbbe0e3cd587ef87a0b1830d"
+            },
+            "package/sources/ep65/cowork/method-snapshots/379a49e3293e7db97d92e97869a7ccb182c32973b7cd1e4985a39c027239d2ae.bin": {
+              "type": "file",
+              "bytes": 17,
+              "sha256": "379a49e3293e7db97d92e97869a7ccb182c32973b7cd1e4985a39c027239d2ae"
+            },
+            "package/sources/ep65/cowork/method-snapshots/manifest.json": {
+              "type": "file",
+              "bytes": 448,
+              "sha256": "67eb9460181a30f22c025c52f4f939655b4c9903cd99643608848381aff02732"
+            },
+            "package/sources/ep65/cowork/source-freeze.json": {
+              "type": "file",
+              "bytes": 203,
+              "sha256": "b60c3274adcd439ed2a872481df5705a15214964197b4417fb702e3473b34664"
+            },
+            "package/sources/ep65/cowork/staged/research-pack.md": {
+              "type": "file",
+              "bytes": 24,
+              "sha256": "7b817f3ead558251bad8b264bfa66ee78bfc6923d88696580d04976b82f7f7a8"
+            },
+            "package/sources/episode-registry.json": {
+              "type": "file",
+              "bytes": 124,
+              "sha256": "240ac564f0baaf10c1cfaef93436e78cf0cf0b172854d8c1592c675fea9c6f8c"
+            },
+            "package/sources/evidence/source.txt": {
+              "type": "file",
+              "bytes": 61,
+              "sha256": "d62dcf5f11a0081a69ff12cf243879f4cd45076154ec586d3eaf7e575ddd35dd"
+            }
+          },
+          "after_advanced_status_tree_digest": "dc86a16712b2af645dd01d6ddeb7e1ffaf703e6c8ed34b57217263e0cf1b0c36"
+        },
+        "candidate": {
+          "root": "/tmp/p3-c08-independent-qqmbx_hf/registry-advance/candidate",
+          "initial": {
+            "which": "candidate",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/candidate-code/podcast/tools/ep65-flow.mjs",
+              "init",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/registry-advance/candidate",
+              "--package-directory",
+              "/tmp/p3-c08-independent-qqmbx_hf/registry-advance/candidate/package",
+              "--package-sha",
+              "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+              "--skill-sha",
+              "20f103e6ba0871d2bc9cfdc03fd7565a810296e3756e06cca465473d03c6a037"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "episode": 65,
+              "environment": "candidate",
+              "recordingReady": false,
+              "candidates": [],
+              "selection": null,
+              "notionReadonlyUrl": null,
+              "gaps": [
+                "CANDIDATE_A_MISSING",
+                "CANDIDATE_B_MISSING"
+              ],
+              "appIntake": {
+                "enabled": false,
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "reason": "APP_INTAKE_NOT_CONFIGURED"
+              },
+              "publicationAllowed": false
+            }
+          },
+          "control": {
+            "which": "candidate",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/candidate-code/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/registry-advance/candidate"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "episode": 65,
+              "environment": "candidate",
+              "recordingReady": false,
+              "candidates": [],
+              "selection": null,
+              "notionReadonlyUrl": null,
+              "gaps": [
+                "CANDIDATE_A_MISSING",
+                "CANDIDATE_B_MISSING"
+              ],
+              "appIntake": {
+                "enabled": false,
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "reason": "APP_INTAKE_NOT_CONFIGURED"
+              },
+              "publicationAllowed": false
+            }
+          },
+          "recorded_only_status": {
+            "which": "candidate",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/candidate-code/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/registry-advance/candidate"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "episode": 65,
+              "environment": "candidate",
+              "recordingReady": false,
+              "candidates": [],
+              "selection": null,
+              "notionReadonlyUrl": null,
+              "gaps": [
+                "CANDIDATE_A_MISSING",
+                "CANDIDATE_B_MISSING"
+              ],
+              "appIntake": {
+                "enabled": false,
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "reason": "APP_INTAKE_NOT_CONFIGURED"
+              },
+              "publicationAllowed": false
+            }
+          },
+          "recorded_only_tree_unchanged": true,
+          "advanced_status": {
+            "which": "candidate",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/candidate-code/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/registry-advance/candidate"
+            ],
+            "exit_code": 2,
+            "stdout": "{\"ok\":false,\"status\":422,\"error\":\"EPISODE_CONTRACT_WRONG_ROOT\"}\n",
+            "stderr": "",
+            "json": {
+              "ok": false,
+              "status": 422,
+              "error": "EPISODE_CONTRACT_WRONG_ROOT"
+            }
+          },
+          "advanced_tree_unchanged": true,
+          "frozen_registry": {
+            "bytes": 124,
+            "sha256": "240ac564f0baaf10c1cfaef93436e78cf0cf0b172854d8c1592c675fea9c6f8c"
+          },
+          "live_registry": {
+            "bytes": 203,
+            "sha256": "6f88c253a69924d1e3d9f97dc8198677f64543645212f88113592b501c92b3c6"
+          },
+          "package_manifest": {
+            "bytes": 2827,
+            "sha256": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65"
+          },
+          "after_advanced_status_tree": {
+            "data/ep65-flow/config.json": {
+              "type": "file",
+              "bytes": 1503,
+              "sha256": "b2a2f2d8760a3c93fe68300e479b346712db121802783b67b93f75434bfb8030"
+            },
+            "data/ep65-flow/state.json": {
+              "type": "file",
+              "bytes": 199,
+              "sha256": "dc3d2341498d2e3a2d86c4c1a9a079876fda7a18e037e25742f8d9dff1b099a2"
+            },
+            "ep65/cowork/recording-completed.json": {
+              "type": "file",
+              "bytes": 28,
+              "sha256": "210106facef202a0841c996e4f8e37579375043bcba83c93eddc2ab4831253a5"
+            },
+            "episode-registry.json": {
+              "type": "file",
+              "bytes": 203,
+              "sha256": "6f88c253a69924d1e3d9f97dc8198677f64543645212f88113592b501c92b3c6"
+            },
+            "package/chunks/0000-request.py": {
+              "type": "file",
+              "bytes": 15937,
+              "sha256": "663f7e5159c016296ab353a6d975e638284cb41ef7f25a40c2fe68841f47b11b"
+            },
+            "package/chunks/0000-transport.json": {
+              "type": "file",
+              "bytes": 187,
+              "sha256": "5ba212992648de5819722e2506aad1587ffed490bf7be4fbc3634808f29b4b7d"
+            },
+            "package/chunks/0000.json": {
+              "type": "file",
+              "bytes": 5708,
+              "sha256": "8aaba60bb3325696075a8a9460ffe5cc0712941c385e4765f6fff6e746766228"
+            },
+            "package/export-source.py": {
+              "type": "file",
+              "bytes": 14432,
+              "sha256": "65eac61e5f9b8abe6a9387514362c1ac5ee94dd919e86a3487095847666140a5"
+            },
+            "package/final-request.py": {
+              "type": "file",
+              "bytes": 14568,
+              "sha256": "bc42314d7699d1407354106877b0cd19a48d270f0c6cecfb26486737ac5f26e0"
+            },
+            "package/final-transport.json": {
+              "type": "file",
+              "bytes": 186,
+              "sha256": "f02b8a279eca8a24483a2251a235bd67b23a3620057fd36d068a982fc1a35eb5"
+            },
+            "package/final.json": {
+              "type": "file",
+              "bytes": 157,
+              "sha256": "d2928b7818d35d20f2aee24a404c68cac3dd7a12e24dbcdf1847b25b0459eeb1"
+            },
+            "package/manifest.json": {
+              "type": "file",
+              "bytes": 2827,
+              "sha256": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65"
+            },
+            "package/native-transport.json": {
+              "type": "file",
+              "bytes": 187,
+              "sha256": "a28972f409774211a5a1531c2375944ca0472fb079d41c4599b37744524a4853"
+            },
+            "package/native.json": {
+              "type": "file",
+              "bytes": 2479,
+              "sha256": "26e0fbb553836da78f4d451de16dca87d5752c40a41ef2801c534e4566542bf9"
+            },
+            "package/source-manifest.json": {
+              "type": "file",
+              "bytes": 1186,
+              "sha256": "8858bd77c370865ba1882e5fdf3a6acc1487cb1eb35635684b9e849b18cd6257"
+            },
+            "package/sources/ep65/cowork/brief.research.json": {
+              "type": "file",
+              "bytes": 481,
+              "sha256": "a5995af3d358bf31d46ed90c6e46707d004bd1b96da3d24f217c0d4e1506389f"
+            },
+            "package/sources/ep65/cowork/brief.writing.json": {
+              "type": "file",
+              "bytes": 645,
+              "sha256": "f30bd71a766a489d8ea5b6ffc4a015a53f70da28cbbe0e3cd587ef87a0b1830d"
+            },
+            "package/sources/ep65/cowork/method-snapshots/379a49e3293e7db97d92e97869a7ccb182c32973b7cd1e4985a39c027239d2ae.bin": {
+              "type": "file",
+              "bytes": 17,
+              "sha256": "379a49e3293e7db97d92e97869a7ccb182c32973b7cd1e4985a39c027239d2ae"
+            },
+            "package/sources/ep65/cowork/method-snapshots/manifest.json": {
+              "type": "file",
+              "bytes": 448,
+              "sha256": "67eb9460181a30f22c025c52f4f939655b4c9903cd99643608848381aff02732"
+            },
+            "package/sources/ep65/cowork/source-freeze.json": {
+              "type": "file",
+              "bytes": 203,
+              "sha256": "b60c3274adcd439ed2a872481df5705a15214964197b4417fb702e3473b34664"
+            },
+            "package/sources/ep65/cowork/staged/research-pack.md": {
+              "type": "file",
+              "bytes": 24,
+              "sha256": "7b817f3ead558251bad8b264bfa66ee78bfc6923d88696580d04976b82f7f7a8"
+            },
+            "package/sources/episode-registry.json": {
+              "type": "file",
+              "bytes": 124,
+              "sha256": "240ac564f0baaf10c1cfaef93436e78cf0cf0b172854d8c1592c675fea9c6f8c"
+            },
+            "package/sources/evidence/source.txt": {
+              "type": "file",
+              "bytes": 61,
+              "sha256": "d62dcf5f11a0081a69ff12cf243879f4cd45076154ec586d3eaf7e575ddd35dd"
+            }
+          },
+          "after_advanced_status_tree_digest": "e21860b651bb498b79a9951d68f2cd887e4e97e946d60179cee49605c0d2f36b"
+        }
+      },
+      "finding": "REGRESSION: candidate readonly status rejects immutable legacy package after legitimate live registry advance; base same package remains readable"
+    },
+    {
+      "id": "F2_DANGLING_RECORDING_MARKER_REAL_REGISTER",
+      "variants": {
+        "base": {
+          "root": "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/base",
+          "initial": {
+            "which": "base",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+              "init",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/base",
+              "--package-directory",
+              "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/base/package",
+              "--package-sha",
+              "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+              "--skill-sha",
+              "20f103e6ba0871d2bc9cfdc03fd7565a810296e3756e06cca465473d03c6a037"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "episode": 65,
+              "environment": "candidate",
+              "recordingReady": false,
+              "candidates": [],
+              "selection": null,
+              "notionReadonlyUrl": null,
+              "gaps": [
+                "CANDIDATE_A_MISSING",
+                "CANDIDATE_B_MISSING"
+              ],
+              "appIntake": {
+                "enabled": false,
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "reason": "APP_INTAKE_NOT_CONFIGURED"
+              },
+              "publicationAllowed": false
+            }
+          },
+          "marker": {
+            "path": "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/base/ep65/cowork/recording-completed.json",
+            "lstat_is_symlink": true,
+            "exists_following_target": false,
+            "target": "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/base/does-not-exist-c09-unused.json"
+          },
+          "register": {
+            "which": "base",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+              "register",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/base",
+              "--candidate",
+              "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/base/intake/B/0/manifest.json"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"subjectSha\":\"9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82\",\"candidate\":{\"id\":\"B\",\"arm\":\"B\",\"revision\":0,\"contentSha\":\"9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82\",\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"title\":\"EP.65 C08測試\",\"relative\":\"candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82\",\"provenance\":\"CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED\",\"checks\":{\"status\":\"NOT_RUN\"}}}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "subjectSha": "9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82",
+              "candidate": {
+                "id": "B",
+                "arm": "B",
+                "revision": 0,
+                "contentSha": "9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82",
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "title": "EP.65 C08測試",
+                "relative": "candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82",
+                "provenance": "CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+                "checks": {
+                  "status": "NOT_RUN"
+                }
+              }
+            }
+          },
+          "status_after": {
+            "which": "base",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/base"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[{\"arm\":\"B\",\"checks\":{\"status\":\"NOT_RUN\"},\"contentSha\":\"9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82\",\"id\":\"B\",\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"provenance\":\"CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED\",\"relative\":\"candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82\",\"revision\":0,\"title\":\"EP.65 C08測試\",\"draft\":\"C08獨立合成測試原稿；不是實際節目。\",\"selfReview\":\"獨立fixture，未經內容審核。\",\"previousDraft\":null,\"diff\":\"\",\"selection\":[],\"allowedSymbols\":[],\"cards\":[],\"capabilities\":{\"reviseDraft\":true,\"editorialChoice\":false,\"renderCard\":false,\"reason\":null}}],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "episode": 65,
+              "environment": "candidate",
+              "recordingReady": false,
+              "candidates": [
+                {
+                  "arm": "B",
+                  "checks": {
+                    "status": "NOT_RUN"
+                  },
+                  "contentSha": "9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82",
+                  "id": "B",
+                  "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                  "provenance": "CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+                  "relative": "candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82",
+                  "revision": 0,
+                  "title": "EP.65 C08測試",
+                  "draft": "C08獨立合成測試原稿；不是實際節目。",
+                  "selfReview": "獨立fixture，未經內容審核。",
+                  "previousDraft": null,
+                  "diff": "",
+                  "selection": [],
+                  "allowedSymbols": [],
+                  "cards": [],
+                  "capabilities": {
+                    "reviseDraft": true,
+                    "editorialChoice": false,
+                    "renderCard": false,
+                    "reason": null
+                  }
+                }
+              ],
+              "selection": null,
+              "notionReadonlyUrl": null,
+              "gaps": [
+                "CANDIDATE_A_MISSING"
+              ],
+              "appIntake": {
+                "enabled": false,
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "reason": "APP_INTAKE_NOT_CONFIGURED"
+              },
+              "publicationAllowed": false
+            }
+          },
+          "state_has_candidate_B": true,
+          "state_history_B": [
+            "9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82"
+          ],
+          "tree_changed_by_register": true,
+          "changed_paths": [
+            "data/ep65-flow/.writer/73f763087abb29492b514ee97a46252c.done.json",
+            "data/ep65-flow/.writer/73f763087abb29492b514ee97a46252c.owner.json",
+            "data/ep65-flow/.writer/protocol.json",
+            "data/ep65-flow/candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/broadcast-script.md",
+            "data/ep65-flow/candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/candidate-review.md",
+            "data/ep65-flow/candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/manifest.json",
+            "data/ep65-flow/candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/submission.json",
+            "data/ep65-flow/candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/title-and-description.md",
+            "data/ep65-flow/registration-temp-intents/9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/broadcast-script.md.1208317.54e1966641.tmp.json",
+            "data/ep65-flow/registration-temp-intents/9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/candidate-review.md.1208317.0a3b208935.tmp.json",
+            "data/ep65-flow/registration-temp-intents/9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/identity.json",
+            "data/ep65-flow/registration-temp-intents/9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/manifest.json.1208317.7eff88c6a2.tmp.json",
+            "data/ep65-flow/registration-temp-intents/9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/submission.json.1208317.7adb2ccf96.tmp.json",
+            "data/ep65-flow/registration-temp-intents/9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/title-and-description.md.1208317.d6c9a1746f.tmp.json",
+            "data/ep65-flow/state.json"
+          ]
+        },
+        "candidate": {
+          "root": "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/candidate",
+          "initial": {
+            "which": "candidate",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/candidate-code/podcast/tools/ep65-flow.mjs",
+              "init",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/candidate",
+              "--package-directory",
+              "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/candidate/package",
+              "--package-sha",
+              "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+              "--skill-sha",
+              "20f103e6ba0871d2bc9cfdc03fd7565a810296e3756e06cca465473d03c6a037"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "episode": 65,
+              "environment": "candidate",
+              "recordingReady": false,
+              "candidates": [],
+              "selection": null,
+              "notionReadonlyUrl": null,
+              "gaps": [
+                "CANDIDATE_A_MISSING",
+                "CANDIDATE_B_MISSING"
+              ],
+              "appIntake": {
+                "enabled": false,
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "reason": "APP_INTAKE_NOT_CONFIGURED"
+              },
+              "publicationAllowed": false
+            }
+          },
+          "marker": {
+            "path": "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/candidate/ep65/cowork/recording-completed.json",
+            "lstat_is_symlink": true,
+            "exists_following_target": false,
+            "target": "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/candidate/does-not-exist-c09-unused.json"
+          },
+          "register": {
+            "which": "candidate",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/candidate-code/podcast/tools/ep65-flow.mjs",
+              "register",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/candidate",
+              "--candidate",
+              "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/candidate/intake/B/0/manifest.json"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"subjectSha\":\"9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82\",\"candidate\":{\"id\":\"B\",\"arm\":\"B\",\"revision\":0,\"contentSha\":\"9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82\",\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"title\":\"EP.65 C08測試\",\"relative\":\"candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82\",\"provenance\":\"CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED\",\"checks\":{\"status\":\"NOT_RUN\"}}}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "subjectSha": "9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82",
+              "candidate": {
+                "id": "B",
+                "arm": "B",
+                "revision": 0,
+                "contentSha": "9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82",
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "title": "EP.65 C08測試",
+                "relative": "candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82",
+                "provenance": "CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+                "checks": {
+                  "status": "NOT_RUN"
+                }
+              }
+            }
+          },
+          "status_after": {
+            "which": "candidate",
+            "command": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/candidate-code/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-independent-qqmbx_hf/dangling-marker/candidate"
+            ],
+            "exit_code": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[{\"arm\":\"B\",\"checks\":{\"status\":\"NOT_RUN\"},\"contentSha\":\"9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82\",\"id\":\"B\",\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"provenance\":\"CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED\",\"relative\":\"candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82\",\"revision\":0,\"title\":\"EP.65 C08測試\",\"draft\":\"C08獨立合成測試原稿；不是實際節目。\",\"selfReview\":\"獨立fixture，未經內容審核。\",\"previousDraft\":null,\"diff\":\"\",\"selection\":[],\"allowedSymbols\":[],\"cards\":[],\"capabilities\":{\"reviseDraft\":true,\"editorialChoice\":false,\"renderCard\":false,\"reason\":null}}],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": "",
+            "json": {
+              "ok": true,
+              "status": 200,
+              "episode": 65,
+              "environment": "candidate",
+              "recordingReady": false,
+              "candidates": [
+                {
+                  "arm": "B",
+                  "checks": {
+                    "status": "NOT_RUN"
+                  },
+                  "contentSha": "9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82",
+                  "id": "B",
+                  "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                  "provenance": "CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+                  "relative": "candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82",
+                  "revision": 0,
+                  "title": "EP.65 C08測試",
+                  "draft": "C08獨立合成測試原稿；不是實際節目。",
+                  "selfReview": "獨立fixture，未經內容審核。",
+                  "previousDraft": null,
+                  "diff": "",
+                  "selection": [],
+                  "allowedSymbols": [],
+                  "cards": [],
+                  "capabilities": {
+                    "reviseDraft": true,
+                    "editorialChoice": false,
+                    "renderCard": false,
+                    "reason": null
+                  }
+                }
+              ],
+              "selection": null,
+              "notionReadonlyUrl": null,
+              "gaps": [
+                "CANDIDATE_A_MISSING"
+              ],
+              "appIntake": {
+                "enabled": false,
+                "packageSha": "c4a13f93765a03022cb18d3157f46e347c66ac213051f291e8c7fbc4d342ca65",
+                "reason": "APP_INTAKE_NOT_CONFIGURED"
+              },
+              "publicationAllowed": false
+            }
+          },
+          "state_has_candidate_B": true,
+          "state_history_B": [
+            "9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82"
+          ],
+          "tree_changed_by_register": true,
+          "changed_paths": [
+            "data/ep65-flow/.writer/70b5ca78707432d90fca29eae38ea0f2.done.json",
+            "data/ep65-flow/.writer/70b5ca78707432d90fca29eae38ea0f2.owner.json",
+            "data/ep65-flow/.writer/protocol.json",
+            "data/ep65-flow/candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/broadcast-script.md",
+            "data/ep65-flow/candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/candidate-review.md",
+            "data/ep65-flow/candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/manifest.json",
+            "data/ep65-flow/candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/submission.json",
+            "data/ep65-flow/candidates/B/r0-9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/title-and-description.md",
+            "data/ep65-flow/registration-temp-intents/9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/broadcast-script.md.1208357.1f65da7f59.tmp.json",
+            "data/ep65-flow/registration-temp-intents/9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/candidate-review.md.1208357.e867223790.tmp.json",
+            "data/ep65-flow/registration-temp-intents/9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/identity.json",
+            "data/ep65-flow/registration-temp-intents/9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/manifest.json.1208357.6f4d4b993b.tmp.json",
+            "data/ep65-flow/registration-temp-intents/9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/submission.json.1208357.9a33b31a30.tmp.json",
+            "data/ep65-flow/registration-temp-intents/9ec9584a97c4a853d36a5b090bc89c2f344e325a8ff1998d86227272645d7f82/title-and-description.md.1208357.25d9fff4bd.tmp.json",
+            "data/ep65-flow/state.json"
+          ]
+        }
+      },
+      "finding": "observe actual CLI result; pre-existing versus introduced classification recorded below",
+      "guard_bypass": {
+        "base": true,
+        "candidate": true
+      },
+      "introduced_by_C08": false,
+      "pre_existing_in_base": true
+    }
+  ],
+  "reviewed_source_before": {
+    "podcast/tools/ep65-flow.mjs": {
+      "bytes": 89550,
+      "sha256": "1a9904156f457912b7ecb7d18e8e0f9c6ab879bad43257ac01a8814093ec6900"
+    },
+    "podcast/tools/lib/comparison-episode-contract.mjs": {
+      "bytes": 3452,
+      "sha256": "118356610398dd434b6facaf16e4894acd253ce326c01c6801b5cdde6c987a05"
+    },
+    "podcast/tools/lib/comparison-episode-contract.test.mjs": {
+      "bytes": 3668,
+      "sha256": "e8610e715563c482164de872ea320e77902e1abdd9cfde1ad08ca1777c6fdc0a"
+    },
+    "podcast/tools/ep65-flow.test.mjs": {
+      "bytes": 51986,
+      "sha256": "148e924fee0fc15ad9b65d442a45c2933d41eeb70f3432911e28298336764f83"
+    },
+    "podcast/tools/ep65-package-proof.py": {
+      "bytes": 17365,
+      "sha256": "5331f966edeea9ab8e0d8a50495c0280dc88c328bdafa1ae033a45ac5f3f9944"
+    },
+    "podcast/tools/ep65-package-proof.test.py": {
+      "bytes": 14903,
+      "sha256": "6c62faddb081e608ba0018d6c8541756aaa8854277c400beaf8e419abf74198d"
+    },
+    "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-data-export.py": {
+      "bytes": 14432,
+      "sha256": "a605867c13d44191e6e1546fbe918fc8eb11b02cd04dbae720447b05271b97be"
+    }
+  },
+  "reviewed_source_after": {
+    "podcast/tools/ep65-flow.mjs": {
+      "bytes": 89550,
+      "sha256": "1a9904156f457912b7ecb7d18e8e0f9c6ab879bad43257ac01a8814093ec6900"
+    },
+    "podcast/tools/lib/comparison-episode-contract.mjs": {
+      "bytes": 3452,
+      "sha256": "118356610398dd434b6facaf16e4894acd253ce326c01c6801b5cdde6c987a05"
+    },
+    "podcast/tools/lib/comparison-episode-contract.test.mjs": {
+      "bytes": 3668,
+      "sha256": "e8610e715563c482164de872ea320e77902e1abdd9cfde1ad08ca1777c6fdc0a"
+    },
+    "podcast/tools/ep65-flow.test.mjs": {
+      "bytes": 51986,
+      "sha256": "148e924fee0fc15ad9b65d442a45c2933d41eeb70f3432911e28298336764f83"
+    },
+    "podcast/tools/ep65-package-proof.py": {
+      "bytes": 17365,
+      "sha256": "5331f966edeea9ab8e0d8a50495c0280dc88c328bdafa1ae033a45ac5f3f9944"
+    },
+    "podcast/tools/ep65-package-proof.test.py": {
+      "bytes": 14903,
+      "sha256": "6c62faddb081e608ba0018d6c8541756aaa8854277c400beaf8e419abf74198d"
+    },
+    "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-data-export.py": {
+      "bytes": 14432,
+      "sha256": "a605867c13d44191e6e1546fbe918fc8eb11b02cd04dbae720447b05271b97be"
+    }
+  },
+  "reviewed_source_bytes_unchanged": true,
+  "ep66_enabled": false,
+  "formal": false,
+  "full_author_suite_run": false,
+  "code_changes_by_reviewer": false,
+  "stage_or_commit_by_reviewer": false,
+  "review_at": "2026-10-23T13:19:54+08:00",
+  "reviewer": "independent local Codex source/fixture reviewer; Cloud task provides candidate only",
+  "shared_context": {
+    "status": "PASS",
+    "revision": 84,
+    "state_sha256": "a4c0e1ae6ab4498a5daa5a0eec080f766848939e27a0e9bfef0495cccec675d0"
+  },
+  "input_receipts": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C08-native.diff",
+      "bytes": 29475,
+      "sha256": "249a8b2a74baf6b52068ce50bb4c8b834a0f16e45c028753e4f5a755688f7127"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C08-episode-contract-work-order.md",
+      "bytes": 4237,
+      "sha256": "ef6859f667b0abcf805a1211c105c28537489a788258fc9813f68532f5f18c47"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-recovery.json",
+      "bytes": 442,
+      "sha256": "f4abbc74fc4fee3fd1611f559be43b7c9b8df8283fb60b113c264fa6c4357553"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-result.md",
+      "bytes": 5067,
+      "sha256": "cbd2f443b2bca91d9399451bbe15da7fd8987c4816ae26a540a33d7c53a7b35d"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-result.json",
+      "bytes": 1614,
+      "sha256": "728311f25dc4e01632ea3e2fd20a5c58c5ccda2ee86c5ed591ed18a00a9ba8e7"
+    }
+  ],
+  "applied_code_matches_cloud_report": {
+    "podcast/tools/ep65-flow.mjs": {
+      "expected_sha256": "1a9904156f457912b7ecb7d18e8e0f9c6ab879bad43257ac01a8814093ec6900",
+      "actual_sha256": "1a9904156f457912b7ecb7d18e8e0f9c6ab879bad43257ac01a8814093ec6900",
+      "matches": true
+    },
+    "podcast/tools/lib/comparison-episode-contract.mjs": {
+      "expected_sha256": "118356610398dd434b6facaf16e4894acd253ce326c01c6801b5cdde6c987a05",
+      "actual_sha256": "118356610398dd434b6facaf16e4894acd253ce326c01c6801b5cdde6c987a05",
+      "matches": true
+    },
+    "podcast/tools/lib/comparison-episode-contract.test.mjs": {
+      "expected_sha256": "e8610e715563c482164de872ea320e77902e1abdd9cfde1ad08ca1777c6fdc0a",
+      "actual_sha256": "e8610e715563c482164de872ea320e77902e1abdd9cfde1ad08ca1777c6fdc0a",
+      "matches": true
+    }
+  },
+  "patch_check": {
+    "command": [
+      "git",
+      "apply",
+      "--reverse",
+      "--check",
+      "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C08-native.diff"
+    ],
+    "exit_code": 0,
+    "mutated_files": false
+  },
+  "graph": {
+    "project": "podcast-runtime-review",
+    "generation": "2026-10-07T14:05:35Z",
+    "symbol_search_result_count": 0,
+    "flow_proof_paths_freshness": "not_tracked",
+    "new_helper_paths_freshness": "missing",
+    "current_source_git_base_and_real_cli_fallback_used": true,
+    "absence_or_completeness_claim": false
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "classification": "introduced_regression",
+      "severity": "blocker",
+      "path": "podcast/tools/lib/comparison-episode-contract.mjs",
+      "line": 22,
+      "caller_path": "podcast/tools/ep65-flow.mjs",
+      "caller_line": 146,
+      "summary": "immutable legacy package readonly status now depends on exact current live registry bytes; normal published/active advance causes WRONG_ROOT",
+      "base_exit": 0,
+      "candidate_exit": 2,
+      "candidate_status": 422,
+      "candidate_error": "EPISODE_CONTRACT_WRONG_ROOT",
+      "readonly_tree_bytes_unchanged": true
+    },
+    {
+      "id": "F2",
+      "classification": "pre_existing_guard_gap",
+      "severity": "boundary_gap",
+      "path": "podcast/tools/ep65-flow.mjs",
+      "line": 96,
+      "summary": "existsSync follows marker target, so dangling recording-completed symlink permits real CLI register",
+      "introduced_by_this_diff": false,
+      "base_register_exit": 0,
+      "candidate_register_exit": 0,
+      "base_and_candidate_history_B": 1,
+      "base_and_candidate_changed_fixture_files": 15,
+      "formal_mutation": false
+    }
+  ],
+  "author_suite_observation": {
+    "reported_tests": 45,
+    "reported_pass": 41,
+    "reported_fail": 3,
+    "reported_skip": 1,
+    "author_claim": "legacy unit failure fixed; two renderer failures remain EXISTING_SECTOR_PRODUCER_REJECTED",
+    "remaining_names": [
+      "D3 actual adapter...",
+      "R7 author render context..."
+    ],
+    "renderer_source_changed_by_diff": false,
+    "suite_rerun_by_reviewer": false,
+    "environment_or_preexistence_causality_independently_proven": false,
+    "not_a_full_suite_pass": true
+  },
+  "work_order": {
+    "id": "C08-R1-DT2",
+    "title": "Versioned native v2 export/proof and end-to-end episode identity with legacy readonly compatibility",
+    "owner": "one P3 integration worker; root reviews one final tree",
+    "owned_files": [
+      "podcast/tools/lib/comparison-episode-contract.mjs",
+      "podcast/tools/ep65-flow.mjs",
+      "podcast/tools/ep65-flow-adapter.mjs",
+      "podcast/tools/ep65-package-proof.py",
+      "podcast/tools/ep65-app-intake.py",
+      "podcast/tools/ep65-app-receive.mjs",
+      "podcast/tools/ep65-candidate-consumer.mjs",
+      "podcast/tools/ep65-candidate-review.mjs",
+      "podcast/tools/ep65-selection-delivery.mjs",
+      "podcast/tools/ep65-writer-lock.mjs if state path needed",
+      "existing export template explicit v2 branch or small v2 template",
+      "direct tests and existing Skill reference contract"
+    ],
+    "dependencies": [
+      {
+        "owner": "existing authorized export/readback owner",
+        "deliverable": "original native transport/index/chunk/final/source witness for lawful episode sources; no guessed endpoint or credential transfer"
+      },
+      {
+        "owner": "P2 router owner if EP65 route fixed externally",
+        "deliverable": "explicit authorized server routing handoff; do not modify external checkout from P3"
+      }
+    ],
+    "deliverables": [
+      "fix legacy readonly regression using verified frozen identity versus current mutation eligibility",
+      "all three guard marker entries checked without following symlink; no marker removal",
+      "real exporter/proof version dispatch for podcast-comparison-frozen-export/v2 and backward-compatible v1 verification",
+      "verified identity carried through author A, app B three originals, candidate subject, review context, gates, nonce/consume, adoption and existing Notion writer",
+      "stable root/episode ledger isolates episodes and preserves budget/revision history when package changes"
+    ],
+    "negative_matrix": [
+      "current registry advance keeps immutable legacy readonly available but published/recorded mutations refuse",
+      "regular/dangling/directory guard presence refuses mutation",
+      "generic proof/unknown schema/wrong root-date-slot/tampered pin-chunk-final refuse",
+      "cross-episode parent-context-subject-nonce-revision-adoption refuse",
+      "package replacement cannot reset revision budget; stale gate and nonce invalidate",
+      "fake author/app origin and replay refuse; missing research keeps actual gate BLOCKED"
+    ],
+    "positive_matrix": [
+      "Wed and Friday versioned producer-to-consumer identity flows",
+      "true verified native export witness kept distinct from synthetic fixtures",
+      "legitimate same-input and readonly legacy behavior maintained"
+    ],
+    "done": [
+      "one final integrated source tree and direct tests",
+      "exact diff/source hashes and true producer-consumer identity receipts",
+      "native readback witnesses for every claimed native slot",
+      "one independent review"
+    ],
+    "stop_conditions": [
+      "missing lawful native source remains concrete RED owner dependency and corresponding slot disabled",
+      "no formal registry/status manipulation to fabricate positive state",
+      "no second autonomous correction/research loop"
+    ],
+    "out_of_scope": [
+      "new scheduler or duplicate intake",
+      "global ep65 string replacement",
+      "external P2 checkout writes",
+      "deadline/news/calendar/voice/cost edits",
+      "formal registry/binding/Notion changes",
+      "generic proof or disabled checks used as PASS"
+    ],
+    "episode66_currently_disabled": true
+  },
+  "policy_note": {
+    "current": "R045",
+    "three_tools_owner": "Code",
+    "lexicon_and_prewrite_owner": "Claude Code post-recording narrow diff with root review",
+    "prior_five_files_byte_evidence_still_valid": true,
+    "voice_files_changed_in_this_review": false
+  },
+  "scope_note": "Exactly two isolated true CLI fixture groups. register writes were confined to /tmp to test guard behavior. No source correction, author suite rerun, native export, formal mutation, stage or commit.",
+  "report_receipt": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/C08-independent-review.md",
+    "bytes": 8906,
+    "sha256": "1c66548ad2f1d91a368bdefe241dddc4804337d02563f40406950f56f3c48e7e"
+  }
+}
