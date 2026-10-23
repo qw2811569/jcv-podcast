@@ -1,0 +1,287 @@
+{
+  "schema": "p3-ep66-u30-u35-claude-cloud-work-order/v1",
+  "ticket": "EP66-U30-U35",
+  "status": "READY_VERIFIED_BASE_NOT_DISPATCHED",
+  "prepared_at_utc": "2026-10-23T09:19:06.017304+00:00",
+  "repository": "https://github.com/qw2811569/jcv-podcast.git",
+  "source_branch": "p3/system-completion-20261023",
+  "prepared_local_head": "a5d11be8a10076a549f5e312b196e825bb7bc35d",
+  "exact_pushed_base": "2bced0aaf63d1878036e3b07c71ec8411b79af16",
+  "base_placeholder": "__ROOT_PUSHED_FULL_BASE__",
+  "dispatch_prerequisites": [
+    "root supplies pushed full40 SHA",
+    "git exact base object matches supplied SHA",
+    "eight before Git blobs match prepared pins",
+    "all required source blobs exist at exact base and match pins",
+    "Pi addendum pinned",
+    "no unresolved placeholder in final dispatch prompt"
+  ],
+  "owner_quotes": {
+    "U29": {
+      "quote": "剛剛這個repo無預警斷線，繼續原本的作業外，我剛剛有在你別的對話說我討厭英文直譯過來的文案 像是新錢 ep66的稿子優化一下",
+      "sha256": "81f391400e0d1e008ff285455acdb023984146e5ed4318c200b4932bad5e6517"
+    },
+    "U30": {
+      "quote": "腳本裡下週誰先表態怎麼沒有對這週的命中",
+      "sha256": "afc35b9ed1ab7464bf258d5de2966d65060ed40e53b5eee73f65958ea72a66ab"
+    },
+    "U31": {
+      "quote": "去看我的ig 我到底要每週重複貼幾次你們才會記得",
+      "sha256": "ba9b07a0b5836d5a4cac25fac27f4a9c6b66c93b5b544651af31865e0ff1496e"
+    },
+    "U32": {
+      "quote": "黃仁勳不是辦完活動了？你們預計是這集還是下一集講解",
+      "sha256": "df922dfdd7e5d0e28d2586240939150cce655efc7f9ba445cb76f945c93f390a"
+    },
+    "U33": {
+      "quote": "怎麼會有這重大的疏漏？待會寫完，查出原因，並跟claude和Pi討論怎麼優化，合併到你們原先的施工步驟裡，在正式版我不希望再有這種問題",
+      "sha256": "c0e0f0e7e09dfbae8059b665f84edccdb595cb4a5513bcb386c21ca08a1e1235"
+    },
+    "U34": {
+      "quote": "我聽到別的頻道說 緯創在這次被黃仁勳稱讚，只為他服務，專心做機櫃，不像廣達跟鴻海。這樣的公司很純粹，加上現在出貨從過往的四個月壓縮到兩週，而且一次出七台機櫃。\n你看這就是深度，這就是有技巧的敘述方式",
+      "sha256": "252e2ca2c06b0bc17cfcfc4319d31bcbe302bfccb59a74c306b60bc9e45bc641"
+    },
+    "U35": {
+      "quote": "講解一個數字或者公司厲害時，要比較同業比較過往，講解突破時要講解過去跟現在的瓶頸，這種技術突破會帶來怎樣的改變，如何撼動產業或者改善人的生活",
+      "sha256": "3e288b9d464dbb8e27355d119da85f67eb38935172c0e6ffe3a3e1b36175d74f"
+    }
+  },
+  "owned_existing_files": [
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "bytes": 11081,
+      "sha256": "46a5eef915d8669195808f20f930e8202029248970259f666d706967dfa2a540"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 10608,
+      "sha256": "c094f27be3dd4d8db6bef2abdd312db28bf2bde3179fc2f4aadfcca789da7202"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md",
+      "bytes": 34201,
+      "sha256": "fb62e9f54e2d1a6470e0e149cc5748fbaef2ddebc1228c04ddd1ed6fcedb16f1"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/title-and-description.md",
+      "bytes": 5149,
+      "sha256": "7468ab73864d14dd52ac03d3fad0ca7d9af92510916cea746fd7fbf714ee452a"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/recording-guide.md",
+      "bytes": 3415,
+      "sha256": "2559c52e6a4b4e4bf1b1c8926c373f4c2956c4d7b66394ba01c1d5e807be8ead"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/sources.json",
+      "bytes": 16340,
+      "sha256": "c97e9382ecc4f8fe2d0f26d3490b93801b2dd3f2da2f638614b25ac0278e2b3d"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/author-result.json",
+      "bytes": 12863,
+      "sha256": "f21567f8d778cd5b6ae72e0e307acb3da25af984d95a88fba071537bb9abd26d"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/repair-result.json",
+      "bytes": 16206,
+      "sha256": "71b9baf94506fe0bbcef746825a201e305889a62a07bdfd27f7e072e82da8da8"
+    }
+  ],
+  "owned_new_manual_draft": {
+    "path": "podcast/review/ep66-recording-2026-10-23/ep66/U30-prior-calls-internal-draft.md",
+    "expected_before": "ABSENT",
+    "scope": "internal manual price review only; no published mother/settlement claim"
+  },
+  "owned_new_receipt_root": "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts",
+  "receipt_max_bytes": 1048576,
+  "required_sources": [
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/editorial-direction.md",
+      "bytes": 3232,
+      "sha256": "6fa700eb1e154cab00427dc117c4183ca0241859423a98a31b9972f9ae45da7e"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/prior-debt.md",
+      "bytes": 5359,
+      "sha256": "ad45ab3477b5edae92cb2941f53f36b5366a2359dff10450d536096f55c462dd"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/owner-confirmed-trades.md",
+      "bytes": 560,
+      "sha256": "fdc16bf5ec68fe6dfb15c1febab7273a0853066cb7b416d62d7afc7698c24047"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66-U29-root-final-acceptance.json",
+      "bytes": 4447,
+      "sha256": "0cd2bac4a494937e3895253d8058794fc0219d62253e818c0539c0ad49f95b4d"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/source-manifest.json",
+      "bytes": 50073,
+      "sha256": "56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/requirements-U33-U35-new-owner-instructions.json",
+      "bytes": 1640,
+      "sha256": "1430d6b4666b1c43a7a2ebb27aca4b4a1f15531e417e768aed3c87193eae72de"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-prior-call-audit/audit.md",
+      "bytes": 4810,
+      "sha256": "4559205b3bb79b16f828ee013fcf51dfbabd6a8ac193acbd7b0bf33c8f601983"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-prior-call-audit/audit.json",
+      "bytes": 34195,
+      "sha256": "41126dca06bfe38d438aa9d7f5670cd5b05d97ed77112405887764e858b89d35"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-public-readback/program-lookup/lookup-receipt.json",
+      "bytes": 2800,
+      "sha256": "6ace370b9f17c383c39d4dae17c25aa08d511af2f1627177b2f1abb4a987939b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/result.md",
+      "bytes": 3230,
+      "sha256": "544ad0f84e26ffecace707a94961c95d4d591c45cc75810edbf00250722b21d1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/result.json",
+      "bytes": 2280,
+      "sha256": "93023d06abd730cc4f378446bcb17feb8e29813eb3c3482503468263755dc374"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U34-Wistron-primary-check/check.md",
+      "bytes": 6239,
+      "sha256": "ddd79f16a63f9609b73b0406b8f6050867b79b32c7d04417c33d4b87f162833c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U34-Wistron-primary-check/provenance.json",
+      "bytes": 12459,
+      "sha256": "ac57725f8cc4e0d3584db4f44912362b1bef59b3576d6155ab2fd547f20bdba6"
+    },
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/report.md",
+      "bytes": 15703,
+      "sha256": "649aba5a907854611ef81795f77c4751efac116d7e754aeb92fb5f1cd1d43851"
+    },
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/dsx-official-visible-text.md",
+      "bytes": 12039,
+      "sha256": "468404dcf855e16c6a085148e4f161d2dd574a71639c57909ac99d5338c5241f"
+    },
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/web-read-receipt.json",
+      "bytes": 2307,
+      "sha256": "1a87d19ab9def6dddf05edc4e3966b9d219e4570302d9606f7bf74180da9d6b9"
+    },
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/U34-U35-addendum.md",
+      "bytes": 10443,
+      "sha256": "7c0e21d21705b1a73a5b31968b3408566dd781d331cbaa24d93df9376acfd37e"
+    },
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/U34-U35-manifest.json",
+      "bytes": 1700,
+      "sha256": "86dbd0cdadef1e8817ee62838cc2a120acc13c5a466558f088914de77c14bcde"
+    },
+    {
+      "path": "podcast/tools/lib/recording-draft-parser.mjs",
+      "bytes": 1400,
+      "sha256": "3da67161e1bb1bf84f361cb15e0efeeefa4cfaf0d1d571641c9f54b800295325"
+    },
+    {
+      "path": "cloud/EP66-U32-GTC-pi-research/technical-scope-addendum.md",
+      "bytes": 2839,
+      "sha256": "b2502ff12a6c1316113e0e856380bb7aba9ad8c7e3aaff5f16b9166a98d29627"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U35-DSX-technical-root-native.json",
+      "bytes": 17488,
+      "sha256": "72d574abc539e0c578d5e21dfa7e963e52d006d7dcb3ea62733687531352f23f"
+    }
+  ],
+  "protected_body": {
+    "opening": "大家好，歡迎收聽韭菜之聲，我是奎叔。",
+    "holdings": "最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。",
+    "closing": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，下禮拜三見。",
+    "first_chapter_body_sha256": "432618e5234bfbf9d88dc63d4ca7691d1ee2eda2028164453512a44c3f920efe",
+    "third_chapter_sha256": "e20372b90a87affcaede408e8e8d1577059b5bbb2624004792c10db8b917c8a4"
+  },
+  "scope_prohibitions": [
+    "code",
+    "canonical",
+    "Skill",
+    "formal/live ep66",
+    "EP64/65",
+    "prior research/evidence edits",
+    "other workers changes",
+    "git main merges",
+    "runtime/state adoption/recording/publication",
+    "U33 cause investigation before script"
+  ],
+  "pi_thread": "83872484-a56a-44b3-85e0-bdb1ca3cb253",
+  "known_source_scope_refinement": {
+    "official_technical_url": "https://developer.nvidia.com/blog/achieve-productive-ai-capacity-faster-and-more-predictably-with-nvidia-dsx-pod/",
+    "section": "Power delivery",
+    "verified_by": "root delegated primary-source worker actual web open",
+    "claim": "standard input 800 VDC power design",
+    "announcement_scope": "Pi D press release not listing 800V cannot be generalized to all DSX material",
+    "does_not_establish": [
+      "Delta or LITEON product BOM/order/qualification",
+      "mass production",
+      "same product or timetable as August existing-facility hybrid power rack"
+    ]
+  },
+  "u30_named_gaps": [
+    "U30_PUBLIC_MOTHER_UNVERIFIED",
+    "U30_Q2_Q3_TAIEX_TOTAL_RETURN_MISSING",
+    "U30_FORMAL_WINDOW_SETTLEMENT_MISSING"
+  ],
+  "stop_at_gaps_no_new_ig": true,
+  "cli_preflight": {
+    "resolved_cli": "/home/chenkuichen/.local/bin/claude",
+    "observed_version": "2.1.309 (Claude Code)",
+    "dispatch_method": "Python os.execvp with exact prompt file text, true tty",
+    "dispatch_count_so_far": 0
+  },
+  "candidate_status_after_cloud": "GTC_CONTENT_UPDATED_U30_SOURCE_GAP_PENDING_ROOT_REVIEW",
+  "formal": false,
+  "owner_adopted": false,
+  "recorded": false,
+  "published": false,
+  "system_recording_ready": false,
+  "work": {
+    "path": "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-work-order.md",
+    "bytes": 18669,
+    "sha256": "3782c1272806b8ab1ccc88003f0eba162554a63cdda065f535eba30bbf9d58f7"
+  },
+  "prompt": {
+    "path": "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-prompt.txt",
+    "bytes": 27771,
+    "sha256": "ef645e9bd14ea4d8f80499c6fc54dd8e8d438685242fbdcc1d63b67b11332b44"
+  },
+  "owner_quotes_source_at_base": {
+    "path": "podcast/review/system-completion-2026-10-23/requirements.json",
+    "bytes": 46737,
+    "sha256": "764bb8e5cf3b309b4e3d89908439836340f43d1791ef338fd0469b754e101404",
+    "rows_exact": [
+      "U29",
+      "U30",
+      "U31",
+      "U32",
+      "U33",
+      "U34",
+      "U35"
+    ]
+  },
+  "verified_at_utc": "2026-10-23T09:20:32.375353+00:00",
+  "source_pin_verification": {
+    "method": "git show <exactbase>:<path> bytes and SHA256",
+    "owned_before_count": 8,
+    "required_input_count": 21,
+    "all_match": true,
+    "new_manual_and_receipt_absent_at_base_and_local": true
+  }
+}

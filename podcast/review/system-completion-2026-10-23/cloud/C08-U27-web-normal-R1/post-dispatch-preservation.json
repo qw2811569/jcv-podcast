@@ -1,0 +1,10 @@
+{
+  "schema": "p3-c08-r1-post-dispatch-preservation/v1",
+  "at": "2026-10-23T09:20:08.637329+00:00",
+  "all_original_ticket_files_hash_unchanged": true,
+  "all_six_source_hash_unchanged": true,
+  "source_applied": false,
+  "Git_stage_commit_push": false,
+  "R1_result_not_yet_observed": true,
+  "formal": false
+}

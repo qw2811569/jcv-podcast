@@ -1,0 +1,40 @@
+{
+  "schema": "p3-two-native-cloud-dispatch-status/v1",
+  "at": "2026-10-23T09:26:09.995950+00:00",
+  "source_base": "2bced0aaf63d1878036e3b07c71ec8411b79af16",
+  "updated_status_docs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/progress.md",
+      "before_sha256": "af93076619b7f5ac3c44b0a13b1b4535e749282d02fa0d891b5c04198b806389",
+      "after_sha256": "b372288d94bad49ed517f5173d731c5cd652f7d629f5b7ff0ca65faed0a53ffb",
+      "main_exact": true
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/completion-report.md",
+      "before_sha256": "7b6d37c274be355a9963b88ea2627ff8d83bf4640effae3c79489e89e0d4d8ef",
+      "after_sha256": "877da563df47549fe086c7082e928f8b25704756b0216ce5dad0d2a0e8b9fdfe",
+      "main_exact": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/recording-status.md",
+      "before_sha256": "3b0527b4d985fdb43e7fb8b07b854ad439126c36849da31bc978c973913d7484",
+      "after_sha256": "478f2b34f9ce376bf8d29db7f08196ab5fa2634a3066c0d1ed2c1a7c77dfab25",
+      "main_exact": true
+    }
+  ],
+  "dispatch_evidence_paths": [
+    "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-manifest.json",
+    "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-work-order.md",
+    "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-prompt.txt",
+    "podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-dispatch.json",
+    "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/dispatch-native.json",
+    "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/dispatch-prompt.txt",
+    "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/work-order.md",
+    "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/native-preflight.json",
+    "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/dispatch-manifest.json",
+    "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/post-dispatch-preservation.json",
+    "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/native-delivery-observation-01.json"
+  ],
+  "source_accepted": false,
+  "formal": false
+}

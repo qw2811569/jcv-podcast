@@ -1,0 +1,1029 @@
+C08-U27-WEB-NORMAL-1 — UNIQUE SAME-POINT R1. Perform this bounded implementation on your native Cloud environment; this is not a plan-only task, not U33 postscript root-cause work, and not a third integration/I3.
+
+CONNECTED REPO qw2811569/jcv-podcast. EXACT NATIVE CANDIDATE BASE 103bfee968ce398723728c4409a04098a7793ca2, existing real origin branch claude/c08-web-normal-staging-6r1bfh. Start your OWN new Claude branch at that exact full commit, not current main/p3 integration HEAD and not the older4007 initial accepted base. If initial Cloud checkout differs, use the connected repository's already-known actual Git ref/base to create your own branch at103bfee and verify HEAD/pins before changes; if the known base is genuinely unavailable or native setup cannot select it, STOP with named BASE_SOURCE_GAP, do not switch launcher or improvise another base/seed. No seed patch applies: source6 is already in103bfee. Original C05 initial correct task ID is task_e_6adafedba91483239d1262b665d5c493; old original work-order typo/status is historical and not current authority.
+
+You are not alone in this repo. Do not revert others or operate the integration checkout. Local root exclusively stages/commits/pushes/applies integration changes; you may commit/push your own native Claude branch containing ONLY the two owned paths plus finite new R1 evidence, for exact native Git/full-delta recovery. Never merge, edit source-freeze or author files, fix unrelated tests/code, change canonical policies/requirements/Skill/EP66/dates/owner facts, roles/tick/inbox, P1/P2/credentials, platforms, shared-context or CI/package/manifests. No IG access, network/FinMind/live acquisition, nested model calls, local inference, VM, npm install or full CI. Temporary LOCAL SYNTHETIC fixtures may write only their physical isolated /tmp roots; no real podcast active/canonical/source-freeze writes. Missing controller shared-context in Cloud is an honest environment gap, never fabricated PASS.
+
+The only original independent Pi review REJECT is thread1c9c0a84-2952-4d86-b36f-7f26fe2c2200 (root native-envelope authority; original JSON null remains unchanged). This is its ONLY allowed R1 correction, B1–B4. Read the detailed finite work-order and exact inline Pi md/json/G2 source below. No additional review/dispatch/R1/I3. Original1MiB ticket evidence remains preserved; ONLY new R1 sibling cloud/C08-U27-web-normal-R1 is writable for owner evidence (<=128KiB new evidence, reserving native diff/dispatch space under sibling total512KiB). No large raw/archives, no deleting failure originals or truncating them into fake pass. Preserve complete stdout/stderr/exit and finite actual args/readbacks; if essential real fixture/stream cannot be acquired within boundaries, name the gap and leave failure, never fake a checker/producer/adoption receipt.
+
+Critical behavior: fixed shared ISOLATED authority/binding cannot simply rename an arbitrary caller-selected counter root. Without approved fixed binding return WAITING before ANY output/reservation. Valid-binding positives must still work and exercise original B1–B3 counterexamples; missing-binding WAITING cannot stand in for fixing them. Every known-byte NOOP/resume still validates exact parent. Completed raw/derived/receipt/subject evidence is fully validated, corrupt completed originals are preserved and blocked, not rebuilt as partial. Friday must read-only use actual pair semantic/promotion/binding contract AND supply a real selection producer→true writing prepare CLI→true checker controlled positive; direct build/write brief and invalid two JSON/stubVerifier do not substitute. If actual policy/source fixture is missing, report the concrete source gap honestly rather than marking B4 fixed. Canonical consumer/platform stays disabled and named WAITING; D1–D3 unchanged.
+
+Your direct code ownership: podcast/tools/lib/podcast-web-session.mjs and podcast/tools/lib/podcast-web-session.test.mjs only. The other FOUR of source6 must be byte-identical at completion; all initial13 owner originals and any already-tracked evidence preserved. Readback all6 before/after pins, actual base, original report pins and source-protection evidence in result. Do not modify original Pi probe/assertions to turn them green. You may add finite R1 regression assertions in the owned direct test (valid authority binding required to reach actual flow), and any finite evidence harness under R1 sibling.
+
+Return actual native branch/full commit, full delta against103bfee, exact after pins and all test streams/exit. Test outcomes/source gaps remain distinct from formal/native web acceptance; root will recover/read independently and ask the original Pi thread to recheck same points. If still RED, stop with preserved evidence; no second correction.
+
+ACTUAL R1 MANIFEST (verified source/local Git pins and bounded delivery; protected original file paths are metadata, not a claim all are present in native base):
+{
+  "schema": "p3-c08-unique-r1-dispatch-manifest/v1",
+  "at": "2026-10-23T09:17:31.402189+00:00",
+  "ticket": "C08-U27-WEB-NORMAL-1-R1",
+  "status": "PREPARED_NOT_DISPATCHED",
+  "repository": "https://github.com/qw2811569/jcv-podcast.git",
+  "native_candidate_base": "103bfee968ce398723728c4409a04098a7793ca2",
+  "native_candidate_ref": "claude/c08-web-normal-staging-6r1bfh",
+  "original_accepted_base": "4007ccae9346d9bab18d9ca03f5e3fd75c13f62d",
+  "original_session": "session_01WMUanK3mCk1bCHnEzaNASp",
+  "original_pi_verdict": "REJECT",
+  "original_pi_thread_from_root_native_envelope": "1c9c0a84-2952-4d86-b36f-7f26fe2c2200",
+  "original_pi_json_null_thread_preserved": true,
+  "fix_round": 1,
+  "further_fix_rounds_allowed": 0,
+  "integration3": false,
+  "production_ownership": [
+    "podcast/tools/lib/podcast-web-session.mjs"
+  ],
+  "test_ownership": [
+    "podcast/tools/lib/podcast-web-session.test.mjs"
+  ],
+  "all_six_candidate_before_pins": [
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "bytes": 16710,
+      "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "bytes": 41917,
+      "sha256": "af43a5779c3f143f27c6309912c39478245a32402baff40528fe5f43dd7d54f8",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "bytes": 62903,
+      "sha256": "cb8a83414661119b3bbab98939fec12e6ada67675304ba6b3b72adaa29c1fadc",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 144391,
+      "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f",
+      "git_local_equal": true
+    }
+  ],
+  "readonly_four": [
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "bytes": 16710,
+      "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 144391,
+      "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f",
+      "git_local_equal": true
+    }
+  ],
+  "context_manifest": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-work-order.md",
+      "bytes": 9403,
+      "sha256": "3ee7f4f0dc8d5cc792b943c59d86b745010878b255171ac171a0a9b84ca58a8c",
+      "delivery": "exact full text inline in dispatch prompt; not assumed present in native base except original workorder"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review.md",
+      "bytes": 14844,
+      "sha256": "c5f7491f4736060be1c4ba81708097250c0a3652e09504873070d6193869591f",
+      "delivery": "exact full text inline in dispatch prompt; not assumed present in native base except original workorder"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review.json",
+      "bytes": 12507,
+      "sha256": "a0feb17a16aae0614c6d1dc7d5f073dcc2dc74c37cbb5558aa69a2c740dee360",
+      "delivery": "exact full text inline in dispatch prompt; not assumed present in native base except original workorder"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/G2-probe.mjs",
+      "bytes": 13250,
+      "sha256": "d6327c804a5d4fa7582053197f3ea01c1d20b6b3193463d601d7b9c203990697",
+      "delivery": "exact full text inline in dispatch prompt; not assumed present in native base except original workorder"
+    }
+  ],
+  "original_ticket_capacity": {
+    "cap_bytes": 1048576,
+    "existing_file_bytes": 971978,
+    "originals_deleted_or_modified": false
+  },
+  "R1_sibling_capacity": {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1",
+    "max_total_bytes": 524288,
+    "cloud_owner_new_evidence_max_bytes": 131072,
+    "reason": "Initial1MiB evidence directory already contains originals+REJECT and is preserved. Separate finite R1 deltas/streams retain all negatives without raising cap or deleting evidence; no large raw/source archive/snapshot."
+  },
+  "source_preservation": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/C08-diff-from-base.patch",
+      "bytes": 141524,
+      "sha256": "7b1508e8a2de544e4c87460ceeeb8fa1f1b79e76aa86fae66d16898806fedbdf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/C08-diff-from-base.stat",
+      "bytes": 448,
+      "sha256": "18918d134273665a030b7990f5969732864913fe54299ef5758a163ad76bb2c0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/actual-dispatch-manifest.json",
+      "bytes": 18002,
+      "sha256": "be4bba50cd6b720392e7c371c8ce39785e659c19b98a9bd8be245120cdd1e71f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/base-author-raw-summary.txt",
+      "bytes": 552,
+      "sha256": "d1b5e7babd960b896831fa966ad9fcddc1f2bdeb759e0d16665817798dae43b4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/dispatch-native.json",
+      "bytes": 2110,
+      "sha256": "bc16b007acd41293d9567484e1da77d01c854f74e25697ab0ba34c0fe0030846"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/dispatch-prompt.txt",
+      "bytes": 32134,
+      "sha256": "7d22b41640c34326321c0fcf98a0a9108652349e49b870891d1e5315212599ed"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-all-heads-discovery-01.json",
+      "bytes": 6345,
+      "sha256": "7f608e01902f198205c9b4001f9c68f4c2e2858698b547ede1e20551c3110f86"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-fetch-01.json",
+      "bytes": 576,
+      "sha256": "7dbaf3d8221769d44ed1a4eab16ddafacc2ed61238d7fffa01535467894b621d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-full.diff",
+      "bytes": 413639,
+      "sha256": "f6e4a8b4ac7177dd48366f511eb03bd9ba8eaa1cc5786f0cb69454ceac910ae7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-head-observation-01.json",
+      "bytes": 2007,
+      "sha256": "25beb5bca650c072e57f7308d9feb24c3607053558c4a41554543297506bfa9c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-head-observation-02.json",
+      "bytes": 2007,
+      "sha256": "23769cf3795f0540a17b313a45a3d36ceddad9b1c17dbcd6898d9695c176ab00"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-head-observation-03.json",
+      "bytes": 2254,
+      "sha256": "0cc7104943f839b4d3b2f6d1ceeec7a2ec4f98d342edc8adf539f13a43b2ba91"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-head-observation-04.json",
+      "bytes": 2254,
+      "sha256": "6dc2cfa879689b7c553c81142646aad373cd9f27d4235e529d459cbe0afc7d1b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-head-observation-05.json",
+      "bytes": 2254,
+      "sha256": "57f17872b0849cd7478112481b55d1d93f1e5dff508e5328a0ffa7be40429412"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-head-observation-06.json",
+      "bytes": 2491,
+      "sha256": "c4650c4c8270dcfbed24cb743f2a6567722f7b305ca1c3b303c42484fad0bfec"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-head-observation-07.json",
+      "bytes": 2491,
+      "sha256": "a41ad15588dd87c3753a81b697e02da9929ff36638f6f9f29b5387bc88e22c46"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-head-observation-08.json",
+      "bytes": 2491,
+      "sha256": "ebccab2ff9cbcb92345f2fa31ec26e0ae06d51199530e086e9f9ca0311b57477"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-head-observation-09.json",
+      "bytes": 2491,
+      "sha256": "49918269ba3d935f374abc6352269366170969f47fe0d7c6b1feac0a857d6c80"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-one-shot-resume-01.json",
+      "bytes": 6695,
+      "sha256": "76f455d92793f34d326be7c0e2ebf6d8410bc5022aec8821a88a7629e59d7a61"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-recovery-controller-static-check.json",
+      "bytes": 1213,
+      "sha256": "008d01a852c97ce909f2fc783a9c62b37ba6db561a5728b083e856f4bfcd7bd1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-recovery-controller.py",
+      "bytes": 6530,
+      "sha256": "8433fce57ae43c1c47453b7f657e7520775aecdd758b67e691ec53c8a73f6849"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-recovery-handoff.json",
+      "bytes": 2939,
+      "sha256": "11e8241378b22ddc2454f3d577e8528de914994a958e6e73800712fbfe26776d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-recovery-handoff.md",
+      "bytes": 1995,
+      "sha256": "c21bf2fd383e304ce458753e3ca8531b934bceac5a0b55687e9ea97754a9af47"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-recovery-pi-handoff.json",
+      "bytes": 15314,
+      "sha256": "66dfecef0d426e0c7bc7b85064b2ece300b4af33eab6ba215de8f1e6bb1d5ade"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-recovery-pi-handoff.md",
+      "bytes": 5585,
+      "sha256": "f7eb527be292f43c4503b6b44eacb317d80b29e31231b82c688bc50395eff468"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-root-inspection.json",
+      "bytes": 7862,
+      "sha256": "5e6bbad73c73c69167a46aad4c2fa91a4de62971216420b7eb66ae9d455427b0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-root-recovery.json",
+      "bytes": 7861,
+      "sha256": "fb87864ecd6883d3b934a5dfa78a3a5469fa728b8e9e60a8087b1858e45fa64e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-root-source-context-verification.json",
+      "bytes": 17941,
+      "sha256": "be2bfa9831094cf1f31109424226afd5e9916b20803812a472fe3056c5b63648"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/native-user-completion-observation.json",
+      "bytes": 640,
+      "sha256": "e7261c46937a23ad5ca2c11f8f0b7301ffe479eb6b715d7d0579fef3949cc80d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/optional-preparation.json",
+      "bytes": 5754,
+      "sha256": "4e7de666d44a42efc0b1695f830b6f7a00ff587b4b560158e471c8f9eaec02d3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-native.json",
+      "bytes": 1328,
+      "sha256": "a99b2921bf332903c0f4aec9ad4cf04f1a40a80236dc37c4693053e1113517c5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-request.txt",
+      "bytes": 5500,
+      "sha256": "be0cf6899830a11bcb3a18a11118b149ec6c676774bbf39d05fc1d50f3ee7057"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/G1.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/G1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/G1.stdout",
+      "bytes": 16160,
+      "sha256": "ca78ba8e64c59852f3fb35e87788a721f3eb51e932baefe4819470926ef90f5c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/G2-probe.mjs",
+      "bytes": 13250,
+      "sha256": "d6327c804a5d4fa7582053197f3ea01c1d20b6b3193463d601d7b9c203990697"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/G2.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/G2.stderr",
+      "bytes": 2170,
+      "sha256": "89a9c2d941fbbccdaab8c511ee49fa0863c912fd2ae22031afe32d986c43b376"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/G2.stdout",
+      "bytes": 62049,
+      "sha256": "758648b9576b3229fa3c08ebe05bbe8c50c4d84dc0880e103b13c1a6aef5af4d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/capacity.json",
+      "bytes": 722,
+      "sha256": "2442eb977324a18b824d432d8f6ab1dfa55501ff283d27336e5e2820fe517c7b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/integrity-after.json",
+      "bytes": 178,
+      "sha256": "67e7e408f8961ff509d5b73691d7a8e10442f3e9dce1291d458e7b7bb1d6fd3c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/integrity-before.json",
+      "bytes": 2784,
+      "sha256": "5712c3699f55ecb05bda171ebdfa158f4b8b083cfcb9357f4cbd03737d7dbd16"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/static-audit.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/static-audit.py",
+      "bytes": 3212,
+      "sha256": "953160656b23193cfcb684f2166ba60d07747bec331660d4e93f08514c13697a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/static-audit.stderr",
+      "bytes": 332,
+      "sha256": "c0ddd4df41216ecd5cd131bab965a2fdbc8be522164d8880e6a5b1e25fcc2d8d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/static-audit.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review.json",
+      "bytes": 12507,
+      "sha256": "a0feb17a16aae0614c6d1dc7d5f073dcc2dc74c37cbb5558aa69a2c740dee360"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review.md",
+      "bytes": 14844,
+      "sha256": "c5f7491f4736060be1c4ba81708097250c0a3652e09504873070d6193869591f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pin-readback.json",
+      "bytes": 27649,
+      "sha256": "f060d2a2be68d5bee1d9c4e97c3b1b6cc6750ce13741f4dbbe2b3331f44180ed"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pre-dispatch-remote-heads.json",
+      "bytes": 282,
+      "sha256": "5042543a228c436e85321c1f7de81ebfe5119e6d683bfc2fb748be0596905647"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pre-dispatch-remote-heads.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pre-dispatch-remote-heads.stdout",
+      "bytes": 1683,
+      "sha256": "126b6942fe43c3ec1959d3ee17bbbb156c8af950bb031a63bfd00173af3aecc0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/result.json",
+      "bytes": 9055,
+      "sha256": "bdb16c82d6f8870d2f3f3ff15960b8ac9305b79d7b8ff8d014d1c6b6bb5ac6ba"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/result.md",
+      "bytes": 6745,
+      "sha256": "e5a21f7a17f193426ae3f1560d30e9a420d8bbd942d82b3291a2af52a00b8c7a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/run-author-isolated.mjs",
+      "bytes": 2881,
+      "sha256": "1406fd3275756867737f029f49af012002d9f0405348f1e4f3a15fe50b677394"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-isolated-routing.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-isolated-routing.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-isolated-routing.stdout",
+      "bytes": 35930,
+      "sha256": "3ef0bcb490ffda8dcc727bcd321e36f512eaa0ef9f8fa9ce350eebac9e5d0ae0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-planned-command.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-planned-command.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-planned-command.stdout",
+      "bytes": 36308,
+      "sha256": "be4219922a8221fed5b4afd8753f112a8fcef8bf8749cf1c2980f09cdce35e92"
+    }
+  ],
+  "controller": {
+    "stage_commit_push_or_apply_R1": false,
+    "local_model": false,
+    "independent_pi_by_root": true
+  },
+  "live": {
+    "D1": "WAITING_PRIVATE_DRIVE_IDENTITY",
+    "D2": "WAITING_WEB_SOURCE_READ",
+    "D3": "WAITING_RAW3_TRANSPORT",
+    "canonical": "WAITING_CANONICAL_LINEAGE_BINDING",
+    "canonical_consumer_enabled": false,
+    "formal": false
+  }
+}
+
+CURRENT AUTHORITATIVE R1 WORK ORDER:
+# C08-U27-WEB-NORMAL-1-R1｜唯一同點修正
+
+**範圍：原Pi REJECT的B1–B4，僅一輪R1；不是U33稿後追因、不是I3。** 本輪只交可review staging候選，原來的七項要求不變，D1–D3及canonical切換仍各自WAITING。
+
+## Owner、基底與原件
+
+- Owner：真Claude Cloud；本機worker只派工與回收metadata/diff，不本機推論、不stage/commit/push或套R1。root獨占integration Git及採用。Cloud只可提交自己native branch上的兩個owned檔及有限R1 evidence供root回收，不merge或寫integration。你不是唯一工作者，不還原他人dirty。
+- 唯一native候選base：`103bfee968ce398723728c4409a04098a7793ca2`，實際origin branch `claude/c08-web-normal-staging-6r1bfh`；它是被拒候選，不稱accepted。原accepted full base `4007ccae9346d9bab18d9ca03f5e3fd75c13f62d`。原Pi thread由root原生envelope指定 `1c9c0a84-2952-4d86-b36f-7f26fe2c2200`；原報告JSON的null不改寫。
+- Owned僅 `podcast/tools/lib/podcast-web-session.mjs`＋同名 `.test.mjs`。source-freeze/helper test、author job/test四檔逐byte保全；C05兩public-context區域、原SOURCE/guard/已錄/raw3/nonce/cap不變。
+- 原票1MiB目錄不改不刪。R1唯一新證據root為 `podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-R1/`，controller含dispatch/diff/streams總量≤512KiB；Cloud自己新增證據≤128KiB以預留full native delta。不得複製大raw、整樹archive/snapshot或用刪負例騰容量。
+- 詳細原報告md/json、原G2 probe及最早七項工單都以exact全文inline送Cloud，SHA/bytes在manifest。所有初票19原件/REJECT/streams保留；舊失敗不改成綠。
+
+## 七項要求逐項落實
+
+1. **Off-default／隔離原樣**：tick/inbox/author/handoff不啟web helper；只寫明示隔離packet/output與已核固定隔離authority，來源root唯讀，不寫active/source-freeze/canonical，不開provider/Drive/HTTP平台、網路、模型或live inbox。相對/symlink/alias/source/repo/foreign root維持拒絕。
+2. **真producer/consumer／B4**：週三1件／週五research-pack＋兩事件3件。SOURCE_READY/packet/reservation之前唯讀復用原Friday pair語意/promotion/binding合同；staged/canonical/required-input/writing brief必須同一對exact bytes。缺件WAITING/SOURCE_GAP，不能數三檔或只見writing brief就視為執行prepare。補受控完整Friday fixture，走真selection producer、真writing prepare CLI與真checker；不注入stubVerifier/checker/runner、不手寫adopted/通過收據、不抄舊invalid事件fixture當正例。缺真source就具名保留缺口，不能用stub綠燈補驗收。
+3. **Packet/raw3/自審與完成後完整性／B3**：同一唯讀驗證器用於retry/r1前置/readback/plan；strict subject/schema/identity/cap、reservation及raw3 metadata、receipt綁exact reservation bytes、envelope/merged實際bytes對receipt hashes全部一致。已完成缺檔／漂移要拒絕並保留現場，不重新hash壞receipt作有效、不重生舊derived。合法partial recovery與完成後foreign mutation清楚分開。原四問/anchor/lessons/time/findings由真主筆交，程式只做完整性，不代簽。
+4. **單一normal lineage與exact parent／B1+B2**：subject綁已核固定且隔離的唯一authority/binding；stage/read/plan全部在同authority CAS，outputRoot只放副本不作budget namespace。不能只把caller任意root改名authorityRoot，不能要caller列全roots才安全；未具固定binding須在任何寫入/packet/reservation前WAITING。合法binding的r0→一次exact-parent r1；同bytes也先驗parent：r0/null、r1/原r0 digest才NOOP。錯/null/stale parent拒絕，ID/session/packet/source/content/outputRoot都不能重買。
+5. **canonical不可第二counter／B1+B3**：候選future切換沿同authority/reservation/receipt/shared0→1 cap；不啟canonical consumer，不替缺binding自動建active/canonical。plan漏列root也必須從固定authority看見共同cap，不以事後多roots計算當preventive enforcement。
+6. **原保護／分流不回歸**：EP65原comparison及已錄/transaction/guard/role/nonce/22:00規則不動；actor/code/replay捷徑不能繞過。normal不強迫AB，非EP65 comparison仍GAP，voice_revision等既有缺口不擴scope。
+7. **真回收與WAITING**：D1私人identity/ACL、D2真web同包讀取、D3raw3 transport及canonical各自WAITING，不以fixture/Artifact/GitHub/CLI/nativeauthority的合成fixture當帳號證據。真task/session/branch/full delta、owned test全文/exit、實際Node版本、source pins交root，再由原Pi做同點複驗。再RED就原樣封REJECT及具體依賴，沒有第二R1或I3。
+
+## 正反測與可執行命令
+
+全部明示LOCAL SYNTHETIC隔離fixtures，無network/模型/credentials/P1P2/VM/正式寫入。可以在fixture建立受控authority/binding原件，但不能把合成binding稱native或用缺binding讓全部反例停在WAITING冒修好。B1–B3反證必須帶**有效同一binding**，走到真reservation/NOOP/readback/plan才檢查。
+
+|點|必過正例|必拒反例|
+|---|---|---|
+|B1|有效固定binding：r0、exact retry、一次r1；跨root兩真process僅一個authority reservation|A耗滿後B/newID/session/packet/source/content不能新r0；換任意authority/output root或plan漏root不隱藏budget；無binding先WAITING且0寫入|
+|B2|r0/null及r1/exact-parent換requestID同bytes為NOOP|same bytes配r0/non-null、r1/null/錯hash/舊CAS拒絕，不改舊budget/raw/journal成成功；r2拒絕|
+|B3|未改完成原件的NOOP/readback/plan；真child SIGKILL reservation後exact resume、同authority競收|原3例envelope script/receipt reservation SHA/subject cap；另缺derived、merged drift、receipt parent/packet/subject/cap drift，在retry/r1前置/readback/plan均fail closed且保全原bytes；不可將完整receipt當partial補寫|
+|B4|真selection producer→真writing prepare CLI→真checker的有效Friday3件；Wednesday1件保全|缺任一、schema/date/roster/source_register錯、兩件各合法但不同版、staged/canonical/writing binding不同，均packet/reservation前拒絕|
+
+已核原CLI語法（`<...>`由owner放入真fixture）：
+
+```sh
+node podcast/tools/run-cowork-handoff.mjs --episode <fixture-episode> --phase writing --mode prepare --podcast-dir <physical-fixture-podcast-root>
+node --test podcast/tools/lib/podcast-web-session.test.mjs
+node podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/run-author-isolated.mjs podcast/tools/lib/podcast-web-session.test.mjs podcast/tools/lib/podcast-source-freeze.test.mjs podcast/tools/run-podcast-author-job.test.mjs
+```
+
+第一行須由direct test用真child CLI執行並留argv/stdout/stderr/exit，不能用build/write brief函式或假runner取代；CLI的selection/promotion/research contract來源缺件就具體SOURCE_GAP，不加參數繞過。Pi原Friday fixture真正缺 `data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json`，且原兩事件有8個schema/date/status/source_register/events錯誤；不能原樣當正例。讀原source找原producer精確API/CLI，不猜名稱。
+
+原planned raw command有既有workspace failure，不改舊FAIL。上列isolated driver沿原pinned launcher fixture分組：author withWorkspace、helpers withoutWorkspace，無filter/skip；只跑三owned-related檔，不是fullCI。source-freeze/test與author/test四readonly檔即使執行也不能修改。禁止npm install、fullCI、重抓行情/FinMind、外部原件／採用事實補造；實際缺env/原件照實記。
+
+## Done／拒收／回退
+
+Done只到兩檔samepoint R1可review候選＋全部原件＋exact native diff/pins，原Pi同點複驗ACCEPT後才可由root採用。來源fixture/genuineFriday缺口不得拿B1–B3修好遮過；有剩餘RED就完整報告而非宣稱全票完成。
+
+拒收：scope>2檔、readonly4或初票原件漂移、任意新authority namespace、用missing binding包住所有測試、fakechecker／手寫adopted、Friday只數檔、wrong-parent NOOP、foreign complete原件被重寫、刪負例超budget、啟平台/canonical/IG或另開review/fix/I3。
+
+回退：本機worker不套R1；root尚未採用前保留初候選與R1差異供審，不啟helper。若未來root需撤回，只逆本R1兩檔exact diff，不whole-file restore到4007、不影響C05或readonly4；reservation/raw/derived/receipt/journal/REJECT與失敗streams保留，不刪鎖或reset額度。
+
+
+BEGIN EXACT INLINE CONTEXT podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-work-order.md
+# C08-U27-WEB-NORMAL-1｜預設關閉的 web normal staging
+
+狀態：**工單準備完成，未派送；Done 只到可 review staging 工程。** U24 三方合作要求合併 U27「claude網頁版」已授權前向工程，不重問本人；現行 canonical writer、guard、role 與 formal 不變。本票不是 native web 接通、帳號 installed 或 recording-ready。
+
+## 上游真狀態與 dispatch gate
+
+- C05 真 implementation 為 `task_e_6adafedba91483238fee1602b665d5c493`，**Pi REJECT**；C05/C06 R1 尚待接受。
+- 原 audit 的 `task_e_6adafe217d48832390b22f1dd2e6d8d0` 是**空 dispatch**，不是 accepted implementation/base。原 audit 歷史不覆寫。
+- root 接受 C05/C06 R1、整合後填 `optional-preparation.json` 的 `accepted_full_base`、accepted source pins／回收／Pi receipts。**未填不得把本票當已核 base 派完整三檔施工。** 新 helper 的獨立設計可先準備，但不得同時寫活躍 owner 的 author job。
+- 必須等新 full base，才序列抽 source-freeze 與改 author import；保留 C05 `ensurePublicContext` 全部 accepted 改動。不得用舊 HEAD、空 dispatch、未審 diff 拼 base，不開第三個 integration 樹。
+
+## Owner 與上限
+
+root 指派一位 P3 producer/inbox owner。你不是唯一工作者；不 revert／覆寫他人，不共寫 author 檔，不改 main role 文件、P1/P2、credentials、provider、Drive/HTTP 平台、排程、package/workflow 或 formal。
+
+| 精確 ownership | 工作 |
+|---|---|
+| 新 `podcast/tools/lib/podcast-web-session.mjs` | 共用 staging packet／展開來源、raw3、自審、normal durable 0→1 lineage；沿既有 validator／merge／envelope，不建另一個 inbox。 |
+| 新 `podcast/tools/lib/podcast-source-freeze.mjs` | 等 accepted full base 後抽原 freeze 閉包並沿 `freezeBoundMethods`；純相同 semantics，不新增主筆權限或新的 proof。 |
+| `podcast/tools/run-podcast-author-job.mjs` | 只改用共用 freeze helper；原 role、launcher、source-freeze receipt、guard／transaction、額度及 publiccontext 語意不變。 |
+| 新 `podcast/tools/lib/podcast-web-session.test.mjs` | 真來源、原 consumer、自審／raw3／budget／crash-race fixture。 |
+| 新 `podcast/tools/lib/podcast-source-freeze.test.mjs` | 純抽取前後同語意、真 brief／method／source pins、拒絕 drift。 |
+| `podcast/tools/run-podcast-author-job.test.mjs` | 既有 author caller 行為與 accepted C05 publiccontext 保全。 |
+
+上限 **3 production＋3 direct test 檔**。報告、有限 probe 來源／argv／全文收據只放 `podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/`，該目錄總量 **≤1MiB**。不複製巨大 source snapshot／完整私有資料包；超限或缺必要 source 原件就具名交 root，不換平台或刪負例騰空間。
+
+## 必做接線
+
+1. **Off by default**：既有 tick 不 import／呼叫 helper，沒有自動掃件／live inbox drop／local model／provider call／active staged/canonical/source-freeze 寫入。只寫明示隔離 output root，拒相對／symlink／alias 到 source、active、其他 repo 或 formal。可唯讀已有效的 source-freeze；缺件回 `WAITING_SOURCE_FREEZE`，不得先凍結 active 原料。
+2. **真 producer/consumer**：沿原 prepare→research artifact→brief→freeze/method snapshots→checker。週三 research 一件、週五 research-pack＋兩事件 JSON 三件，經原 research contract／writing prepare 後才產 writing packet。不能手造「已採用」事實、用 `okBrief` 取代真 checker，或以三份寫稿原件代替研究。fixtures 明示 local，不冒充 native；缺完整原件就 `WAITING_RESEARCH`／具體 SOURCE_GAP。
+3. **Packet 與 raw3**：真 required-input bytes、brief、freeze、method manifest 的 SHA/bytes 完整 readback，輸出可讀原件與 manifest。raw3 為 `broadcast-script.md`、`title-and-description.md`、`candidate-review.md`；exact UTF8 bytes immutable。程式代算 SHA／填完整性欄／合併唯一合法 self-review fence；四問 answer/anchor、lessons、reviewed_at、blocking findings 與 prose 由實際主筆交，不代簽。
+4. **一條 normal budget lineage**：穩定 key 綁 episode／normal-author 工作，不能用 session/request/package/contentSHA 當新額度。r0→一次 exact-parent r1；同 revision/parent/bytes 重試（含換 request ID）NOOP，同一 logical intent 不二次計數；r2、錯 parent／舊 CAS 拒絕。不同 content 也不能靠新 ID 重設。並行只有一個 reservation 可贏；partial/crash 保留 reservation／原件／journal，精確恢復，不刪鎖、不靠重建 status reset。
+5. **切換不可第二 counter**：candidate、canonical 預留沿同一 frozen subject/lineage/budget receipt 與共同 0→1 上限。staging 不是另送一份 canonical 新額度。將來受控切換須驗同 receipt／reservation，不能 copy raw 後初始化另一個 counter；若欠 canonical binding 證據就具名 WAITING，不宣稱可採用。本票不啟用 canonical consumer。
+6. **維持安全分流**：只交既有 schema 的可 review envelope/plan 與候選收據，不冒稱 ACCEPTED/ADOPTED/READY。當前 inbox role／guard 仍可擋住；不得用 `actor:'code'`／replay 繞過。Normal 不強制 A/B；原 EP65 comparison／兩臂 gates／nonce 本人採用／額度與 v2 REJECT 不動；非 EP65 comparison 回 `GAP_COMPARISON_UNSUPPORTED`，不冒用 EP65。
+7. **Native 未具先 WAITING**：D1 private identity/ACL→`WAITING_PRIVATE_DRIVE_IDENTITY`；D2 web 同版來源讀取→`WAITING_WEB_SOURCE_READ`；D3 真 raw3 transport／full readback→`WAITING_RAW3_TRANSPORT`。不假定 GitHub sync 回寫、不以 Artifact demo 或 CLI fixture 證明 native；不讓主持人長期搬檔／抄 SHA。不得為填缺口新建 provider/Drive/HTTP 平台。
+
+## 正反測與命令
+
+全在隔離 fixtures、無 network／模型／credential；不得觸 active／formal。
+
+正測：
+
+- 用完整真 prepare/research/brief/checker/freeze 路徑驗 packet 原件與 self-review/raw3，原 source SHA/bytes readback。新 frozen/accepted 事實只可來自真 producer receipt；fixture 區別 native。
+- 同 intent/raw3 重送與新 request ID 均 NOOP；合法 r1 exact parent 只一次；budget/原件/journal 逐筆 readback。
+- crash 注入在 reservation/raw3/receipt 邊界，race 兩 consumer 只有一個成功；保留原 reservation 恢復，不重買額度。candidate→切換規劃用同 lineage/common cap；缺 canonical binding 明確 WAITING。
+- 原 author 抽取前後 receipt/source-freeze／guard/額度語意等價，accepted C05 publiccontext 保留；現有 role/tick/inbox 未啟用。隔離 output 外的受保護檔案前後 hash 不變。
+
+負測：
+
+- 缺／舊／改 byte 的 brief/freeze/method/source、raw3 缺件／自審不完整／anchor或hash不符、跨集/date/slot/root、output alias/symlink，全 fail closed，不補造原件或 owner／native 證明。
+- 新 ID/session/packet/contentSHA 重開 r0、r2、錯 parent/stale CAS、競收／半寫／foreign mutation，均不 reset／覆寫他人 lineage、不清 reservation。
+- recording-completed（即使無audio binding）、recording-binding、author/inbox transaction dangling/unreadable、guard BUSY，保留既有保護，不能因 staging mode 繞過。
+- D1–D3 缺、假 actor/code/replay、只有 Artifact/GitHub read sync、非 EP65 comparison，均只回對應 WAITING/GAP，不變 canonical success、不擴 EP65 或啟 v2。
+
+計畫執行（本次準備未跑）：
+
+```sh
+node --test podcast/tools/lib/podcast-web-session.test.mjs podcast/tools/lib/podcast-source-freeze.test.mjs podcast/tools/run-podcast-author-job.test.mjs
+```
+
+不得 full CI/npm install、呼叫本機模型或改既有測試使 guard/source 紅例變綠；不同 base 的綠燈不可拼成同版通過。
+
+## CLI 回收、獨立 Pi、Done／回退
+
+- root 以已驗的既有 Cloud CLI/launcher 派送；本文件不另造 CLI 子命令。本次**不派送**。回收真 task ID、原 argv/exit、完整完成 status、完整 diff/source hash、owned test 全文／exit 與 accepted full-base pins；空 dispatch／網站顯示／空 diff 不等於實作完成。
+- 將 exact 回收 candidate/diff＋本工單送**獨立 Pi review**，查 same source／off-default／3＋3 ownership／額度 lineage／保護／C05 publiccontext 保全。Pi REJECT 保留原件；**最多一次同點修正**後回收同樣 CLI 原件再審。再 RED 或新阻點就封 REJECT＋下一依賴，不另開第三 integration、不拓範圍。
+- Done 僅「accepted full base 上的可 review staging 工程＋真 CLI 原件＋獨立 Pi 結果」，D1–D3/native 缺件仍具名 WAITING；不得寫 live 接通／installed／recording-ready／formal。切換另依 same-source/native 驗收與 root 受控整合，不在此默改 role 文檔。
+- 回退不啟用 helper；如需撤碼，只對本票 accepted diff 的 helper/import 精確撤回，保留 C05 publiccontext／其他 owner 編輯，不能 whole-file restore 到舊 base。保留 raw3／freeze／budget/reservation／負例／CLI/Pi 收據，不刪鎖、不重寫已錄史。
+
+依據：已封 desktop 原 audit 與 authority-and-staging md/json。新 full base／accepted pins **待 root 填**；歷史 task 狀態只以本輪 root 更正為準，不回寫舊 audit。
+END EXACT INLINE CONTEXT podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-work-order.md
+
+
+BEGIN EXACT INLINE CONTEXT podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review.md
+# C08-U27-WEB-NORMAL-1：獨立 Pi review
+
+## 結論：REJECT
+
+這是原授權 staging 施工的唯一一次獨立審查，不是 I3。**存在三個以真 exports 重現的語意違約，及一個週五 producer／來源驗收阻點。** 不以 owner 已揭露限制代替合約通過。只交 root 一次同點 R1 的最小範圍；本次沒有修 source/test、放寬 requirement、派工或啟用平台。
+
+## 來源與完整性
+
+- Physical cwd：`/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023`；host：`jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal`。shared context check：PASS，revision84。
+- Root HEAD：`a5d11be8a10076a549f5e312b196e825bb7bc35d`。只以本票六檔 pins 判定候選，不把 C10／Skill0.4.1／C14 WIP 當污染，也未還原它們。
+- accepted base：`4007ccae9346d9bab18d9ca03f5e3fd75c13f62d`；native head：`103bfee968ce398723728c4409a04098a7793ca2`；branch：`claude/c08-web-normal-staging-6r1bfh`；session：`session_01WMUanK3mCk1bCHnEzaNASp`。
+- 已讀 work order、optional、actual manifest、root source/context verification/recovery、Pi handoff md/json、owner result md/json、兩份原 stdout，以及既有 desktop route／authority-and-staging md/json。舊 optional 的 `root_to_fill` 實際仍 null；採 actual manifest 的 exact base／更正與 recovery 原件為準，不因歷史字樣削弱七項要求。
+- `integrity-before.json` 對回收 **6 source＋13 owner evidence 全部19項 bytes/SHA 相符**。完整 `native-full.diff`：413639 bytes，SHA256 `f6e4a8b4ac7177dd48366f511eb03bd9ba8eaa1cc5786f0cb69454ceac910ae7`。
+- 前後保護盤點9948個現有 tracked／可見 untracked 檔及票內舊原件，**changed=[]**；快照 `/tmp/c08-pi-before.json`，SHA256 `4f999b49745b872fa55357c8bb77d59a9e8566103dfe845b99be18adc8644f4e`。不宣稱掃遍外部 checkout／ignored runtime。G2 自身 fixture 原始 source tree 前後 hash 亦相同。
+- 無適用此 worktree 的 graph。既有 2026-10-07 graph 對六路徑皆 excluded/missing/not_tracked；已改讀 exact source，不拿 graph 缺節點證明不存在。
+
+### 六檔 pins（均吻合，審查未變）
+
+| 路徑（`podcast/tools/` 下） | bytes | SHA256 |
+|---|---:|---|
+| `lib/podcast-source-freeze.mjs` | 7886 | `bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e` |
+| `lib/podcast-source-freeze.test.mjs` | 16710 | `781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4` |
+| `lib/podcast-web-session.mjs` | 41917 | `af43a5779c3f143f27c6309912c39478245a32402baff40528fe5f43dd7d54f8` |
+| `lib/podcast-web-session.test.mjs` | 62903 | `cb8a83414661119b3bbab98939fec12e6ada67675304ba6b3b72adaa29c1fadc` |
+| `run-podcast-author-job.mjs` | 85115 | `9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc` |
+| `run-podcast-author-job.test.mjs` | 144391 | `2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f` |
+
+## 實際測試，不拼成全 CI
+
+| 原件／本次組別 | 實際結果 | 邊界 |
+|---|---|---|
+| Owner 原 planned raw command | 140 tests，139 pass，1 fail，exit1 | `PODCAST_WORKSPACE_ROOT_UNSET` 的既有 launcher fixture；原件不改判。Base 只有 owner 摘要，未冒稱完整 base TAP。 |
+| Owner isolated routing | author123＋helper17 全通過，exit0 | 原 stdout/stderr/exit 保留。 |
+| **本次 G1，唯一執行** | **author123/123，helpers17/17，exit0** | Node v24.13.1，實際 ℹ spec 計數；cancel/skip/todo均0。使用原票內 driver，真 `test-isolated-runtime.mjs` exports；author withWorkspace，helpers withoutWorkspace，無 filter/skip。 |
+| **本次 G2，唯一執行** | **8組，5 pass、3 fail，exit1** | 失敗就是 B1–B3 的合約反例；未修改 probe 重跑。完整 stdout 62049 bytes／stderr／exit 留存。 |
+
+G2 只復用 owner `genuineEpisode` 的 LOCAL SYNTHETIC 上游 fixture 與合成主筆 raw3；**沒有傳入 briefChecker/stagedChecker/inspect mock 或 stubVerifier**。週三走真 build/write brief、freeze、method、handoff、內容／自審 checker。這是獨立設計的操作與斷言，不是獨立取得的 native 原料。
+
+- G2-1/2/3：跨 roots、錯 parent retry、foreign derived/receipt/subject，分別保留三份失敗。
+- G2-4：缺 answer、packet bytes drift、raw3 drift 拒絕；正常稿成功。packet70 originals；另讀 fixture 比對，research brief49項 required inputs 全在 packet，writing50項。
+- G2-5：guard BUSY、錄完狀態、dangling inbox/author transaction 阻擋；comparison GAP、D1/2/3 WAITING不變，output空。
+- G2-6：**真 Node child 在 reservation 後 SIGKILL**（status=null、signal=SIGKILL，兩個 streams空），新內容先拒絕，原 raw 精確續接且只一份 reservation。手動截斷 reservation 為 `{` 後 fail closed、原 bytes保留；此截斷不是斷電恢復證明。
+- G2-7：兩個真 Node processes 在 before-reserve barrier 同時競收，同 root 一成一敗、一份 r0。
+- G2-8：直接呼叫真 Friday event validator 得8個 schema/date/status/source_register/events 錯誤；真 selection producer 因 fixture 缺 policy source 具名 SOURCE_GAP。**沒有拿缺件 fixture 當 native，也沒有把這一組標成完整 Friday 正例。**
+
+所有 G2 fixture 留 `/tmp/c08-pi-G2-JqxGuI/`；週三原料 `/tmp/cowork-brief-wed-r4sjfV/docs/self-media/podcast`；週五原料 `/tmp/cowork-brief-fri-CZ592H/docs/self-media/podcast`。關鍵 reservation/receipt/journal readback 已嵌入 stdout，不在票內複製大包。
+
+另一次唯讀 metadata 稽核 `pi-review/static-audit.py` 因讀錯 manifest key `source_manifest`（實際是 `source_pin_manifest`）exit1；全文 stderr/argv/來源保留，**未改寫、未重跑，也不引用其未輸出的檢查作為通過證據**。這不是第三組測試，沒有呼叫 producer／checker；不混入 G1/G2 計數。
+
+## 阻斷 findings 與唯一 R1 範圍
+
+以下行號均為本候選 `podcast/tools/lib/podcast-web-session.mjs`，不是要求修改其他票。
+
+### B1｜高：outputRoot 是實際 budget namespace，換 root 可買第二份 r0
+
+**位置：383–388、491–508、624–638。** `normalSubject` 字串雖穩定，reservation 的唯一性只在 caller 的 stagingRoot 下成立。stage 完全不核已綁的共同 authority；plan 也只看 caller 提供的 roots。
+
+**原反例：`G2.stdout:2`，G2-1失敗。** A root 先合法 r0→r1 額滿，B root 以同 subject／相同 packet content identity、不同 raw內容與新ID仍成功 `CANDIDATE_STAGED_FOR_REVIEW` revision0。兩 root readback 都有各自 reservation。事後列兩 roots 才 `REJECTED_SECOND_COUNTER`；只列 B 又 `WAITING_CANONICAL_LINEAGE_BINDING` 且仍剩一次。不是 preventive shared cap。這也獨立確認 owner test1108的原缺陷，且更強：A 已耗盡仍可重開。
+
+**最小 fix：** 只在本 helper 與其 direct test，讓 subject 綁**受核固定、隔離的唯一 lineage authority／binding**，所有 stage/readback/plan 在同 authority CAS；outputRoot 不能自選 counter。未具該 binding 必須先 WAITING、零 reservation；不得寫 active source/canonical 來補綁、不建平台，也不能要求 caller 枚舉所有 roots 才安全。canonical consumer仍不啟用。
+
+**R1必要正反測：** 同 subject A耗盡後，B／改request/session／改packet或source版本／改content均不能新r0；packet可另存但不得另買budget。合法既有binding的r0、exact retry、一次r1仍可續；跨root兩process race僅一個authority reservation。plan漏列root不可隱藏或重算共同cap；無binding在任何寫入前WAITING。
+
+### B2｜高：同 bytes retry 跳過 exact parent/CAS
+
+**位置：496–509。** `sameIndex` 只比 raw3 digest；命中即用既有 revision，略過所有 parent檢查。
+
+**原反例：`G2.stdout:3`，G2-2失敗。** 新 r1 的錯parent確實拒絕；合法r1完成後，原r1 raw3配`parentDigest='0'.repeat(64)`卻回 `NOOP_SAME_INTENT`。合約要求同 revision/**parent**/bytes才能NOOP，錯parent／舊CAS不能以重送繞過。沒有因此增加counter，但仍是明文CAS違約。
+
+**最小 fix：** known-intent branch亦核reservation的exact parent（r0必須null，r1必須原r0 digest），先拒錯／stale parent，再談NOOP／crash resume。
+
+**R1必要測：** 正確r0/null與r1/exact-parent換ID重送NOOP；r0/non-null、r1/null、錯hash、舊parent即使bytes完全相同也拒絕，原budget/raw/journal不可被改造成成功。合法r1僅一次、r2仍拒絕。
+
+### B3｜高：完成後不驗 derived／receipt／subject 完整性，foreign mutation仍回成功NOOP
+
+**位置：414–425、553–570、599–638。** existing subject只驗id/key；existing receipt只比raw digest/revision；derived完全不讀。readNormalLineage／plan也不驗receipt綁reservation與derived的hash，而是對讀到的receipt重新hash。
+
+**原反例：`G2.stdout:4`，G2-3失敗。** 三個獨立root分別：(a) envelope script改成`FOREIGN MUTATION`；(b) receipt.reservation_sha256改成全0；(c) subject.cap.max_revision改99。真stage retry三者全回 `NOOP_SAME_INTENT`，舊成功receipt照回傳。tampered bytes雖保留（正確），卻沒有fail closed（錯誤）。(c)不會把程式常數cap改99，這裡不誇大為已獲99輪；(a)/(b)已足以破壞可review／共同lineage證據鏈。
+
+**最小 fix：** 同一唯讀 validator用於stage retry/r1前置/readback/plan：exact identity/schema/cap、reservation及raw3 metadata、receipt→exact reservation bytes、envelope/merged實際bytes→receipt hash均需一致；已完成缺檔／漂移須拒絕且保留現場，不重寫舊原件、不把現有壞receipt重新hash當有效。
+
+**R1必要測：** 三個原反例，加missing derived／merged bytes drift／receipt parent/packet/subject/cap drift；NOOP、r1前置、plan均拒絕；未改版正常NOOP/plan仍成功或named WAITING。合法partial recovery須與完整後foreign mutation分清，不憑receipt存在就放行。
+
+### B4｜高，source／驗收阻點：Friday只數三檔並核bytes，沒有驗原research→promotion contract
+
+**位置：197–211、233–245；對照原 `run-cowork-handoff.mjs:214–223`、`promote-friday-events.mjs:199–231`。** handoff inspect的staged research checker只驗research-pack headings；web helper只readback兩事件bytes，最後只比research-pack與writing input，不驗兩事件內容及staged pair與已綁canonical pair是否為同一對。原writing prepare會做promote的真pair validation，但**「有writing brief」不是已執行該步的可驗證收據**；直接build/write brief亦可產出它。
+
+Owner test639／824用stubVerifier、兩事件僅`{episode:...}`而仍產候選，是原缺陷的受限重現，不能算完整真producer正例。本次G2-8以真validator獨立確認同一類fixture8項語意錯誤；真selection producer缺policy原件而未成功。**未宣稱取得default checker的完整Friday positive或全鏈反例**；阻點是source未核此contract，加上必要真Friday驗收確實缺席，不是「缺native帳號」。
+
+**最小 fix：** 本helper在SOURCE_READY／packet/reservation前唯讀復用原Friday pair語意與promotion/binding驗證：research三件必須真過原contract，兩事件staged/canonical/required-input互相exact綁定；不補寫／不升格active來源，缺件WAITING／SOURCE_GAP。直接test補受控完整Friday原件與真selection producer／真writing prepare／真checker正例；不得stub驗證器、手寫adopted收據或只存在三個檔案就算成功。
+
+**R1必要測：** 真有效週五3件通過；缺任一／invalid schema/date/roster/source register／兩件分別合法但不同版／staged與canonical或writing binding不一致均在packet/reservation前拒絕；週三1件不回歸。full prepare fixture若缺原件須列具體gap，不能把stub fixture綠燈交作替代，也不要求native平台實裝。
+
+## 其餘七條核對與能力缺口（非REJECT藉口）
+
+- **Off-default／隔離：通過本次有限source/fixture審查。** 真入口`enabled===true`；tick/inbox/author/handoff不import web helper。拒相對、symlink、repo/來源重疊，未投live inbox／啟模型／網路。只寫自身/tmp與本票新review。
+- **Packet／raw3／自審：** 真bytes/SHA展開、完整research inputs與唯一fence、四問/anchor/lessons/time/findings要求及raw3不可變有G1/G2證據；不是證明真Claude web作者身份。B3的完成後derived/receipt檢查另列不混淆。
+- **Pure extraction／C05：有限接受此子項。** 直接讀accepted base→candidate的author diff，變更僅freeze import/閉包替換；原safeFile解析位置、record時機、錯誤類別注入、receipt key/order、IMAP refs、rollback、atomic寫法對應保留。G1含freeze fresh/reentry/drift/rollback等價測、原author caller；C05兩region SHA測試通過：`87a126069e860791091881d18c398c4647a4ee90825df9c9a245124f1d957783`、`6eec1ab99f4bdf562a015d1def588e46855da6e991804b98639df22520e2487f`。IMAP仍只有source等價，無獨立IMAP runtime fixture；不提升owner mutation-check敘述為本次實跑。
+- **Crash/race：** G1原exception/raw/receipt邊界＋G2真SIGKILL一邊界與真process race有效；不等於寫檔中每個byte／directory fsync／斷電全durability證明。截斷reservation保留且blocked，沒有宣稱自動復原截斷JSON。
+- **EP65／已錄／guard／transaction：** G1分流及G2保護保留；本次未碰實際EP65或已錄稿，未復活v2，也不以actor/replay繞原guard。
+- **D1** `WAITING_PRIVATE_DRIVE_IDENTITY`；**D2** `WAITING_WEB_SOURCE_READ`；**D3** `WAITING_RAW3_TRANSPORT`。缺帳號／ACL／web讀來源／真transport證據不是本票必須另建平台的理由。
+- **Canonical** `WAITING_CANONICAL_LINEAGE_BINDING`；本票不要求實裝或啟用canonical consumer。REJECT B1針對目前candidate可重買counter，不是因為缺canonical consumer。將來cutover必須核同一受控authority／reservation／receipt與cap。
+
+## 交 root 的下一步
+
+只可另派**一次同點R1**：`podcast/tools/lib/podcast-web-session.mjs`＋同名direct test，處理B1–B4並保留上述正反例。無須改source-freeze／author／C05、role/tick/inbox、requirements、平台或其他票。保持D1–D3／canonical binding具名WAITING；未具staging authority binding先零寫入WAITING。回收exact pins/diff與所有失敗原件，不因原測試140綠燈而省略反證。這不是額外integration輪或放寬工單。
+
+原件與全部本次streams見 `pi-review/`；結構化結果、argv、證據hash與容量見 `pi-review.json`。本次未作Git mutation、install、全CI、network、FinMind、model、VM／active／formal操作；不猜actualthreadId，由root保存native envelope。
+END EXACT INLINE CONTEXT podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review.md
+
+
+BEGIN EXACT INLINE CONTEXT podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review.json
+{
+  "schema": "p3-c08-independent-pi-review/v1",
+  "ticket": "C08-U27-WEB-NORMAL-1",
+  "verdict": "REJECT",
+  "review_round": 1,
+  "independent_review_limit": 1,
+  "same_point_R1_limit": 1,
+  "integration3": false,
+  "actualthreadId": null,
+  "actualthreadId_authority": "root native envelope; not inferred",
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "shared_context": {"status": "PASS", "revision": 84},
+  "root_head": "a5d11be8a10076a549f5e312b196e825bb7bc35d",
+  "accepted_base": "4007ccae9346d9bab18d9ca03f5e3fd75c13f62d",
+  "native_head": "103bfee968ce398723728c4409a04098a7793ca2",
+  "native_branch": "claude/c08-web-normal-staging-6r1bfh",
+  "native_session": "session_01WMUanK3mCk1bCHnEzaNASp",
+  "source_pins": [
+    {"path": "podcast/tools/lib/podcast-source-freeze.mjs", "bytes": 7886, "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e", "match": true},
+    {"path": "podcast/tools/lib/podcast-source-freeze.test.mjs", "bytes": 16710, "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4", "match": true},
+    {"path": "podcast/tools/lib/podcast-web-session.mjs", "bytes": 41917, "sha256": "af43a5779c3f143f27c6309912c39478245a32402baff40528fe5f43dd7d54f8", "match": true},
+    {"path": "podcast/tools/lib/podcast-web-session.test.mjs", "bytes": 62903, "sha256": "cb8a83414661119b3bbab98939fec12e6ada67675304ba6b3b72adaa29c1fadc", "match": true},
+    {"path": "podcast/tools/run-podcast-author-job.mjs", "bytes": 85115, "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc", "match": true},
+    {"path": "podcast/tools/run-podcast-author-job.test.mjs", "bytes": 144391, "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f", "match": true}
+  ],
+  "integrity": {
+    "native_19_recovered_files_exact_supplied_bytes_sha256": true,
+    "native_full_diff": {"bytes": 413639, "sha256": "f6e4a8b4ac7177dd48366f511eb03bd9ba8eaa1cc5786f0cb69454ceac910ae7"},
+    "protected_file_count": 9948,
+    "changed": [],
+    "snapshot_path": "/tmp/c08-pi-before.json",
+    "snapshot_sha256": "4f999b49745b872fa55357c8bb77d59a9e8566103dfe845b99be18adc8644f4e",
+    "inspection_source": "/tmp/c08-pi-integrity.py",
+    "scope": "Existing tracked/visible untracked repo files plus ticket originals; not exhaustive external/ignored runtime inventory",
+    "other_ticket_WIP_preserved": true,
+    "G2_fixture_source_tree_before_after_equal": true
+  },
+  "owner_results_preserved": {
+    "planned_raw": {"tests": 140, "pass": 139, "fail": 1, "exit": 1, "error": "PODCAST_WORKSPACE_ROOT_UNSET", "full_streams": "test-planned-command.*", "green": false},
+    "isolated": {"tests": 140, "pass": 140, "fail": 0, "exit": 0, "full_streams": "test-isolated-routing.*"},
+    "base": "owner summary only, not full base TAP or independently rerun base"
+  },
+  "executions": [
+    {
+      "id": "G1", "runs": 1,
+      "argv": ["node", "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/run-author-isolated.mjs", "podcast/tools/lib/podcast-web-session.test.mjs", "podcast/tools/lib/podcast-source-freeze.test.mjs", "podcast/tools/run-podcast-author-job.test.mjs"],
+      "node": "v24.13.1", "exit": 0,
+      "groups": [
+        {"withWorkspace": true, "tests": 123, "pass": 123, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0},
+        {"withWorkspace": false, "tests": 17, "pass": 17, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0}
+      ],
+      "counter_format": "actual Node spec ℹ counts, not empty TAP parser",
+      "stdout": "pi-review/G1.stdout", "stderr": "pi-review/G1.stderr", "exit_file": "pi-review/G1.exit",
+      "boundary": "Only owned three direct files via existing isolated-runtime exports, not raw command or full CI"
+    },
+    {
+      "id": "G2", "runs": 1,
+      "argv": ["node", "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/G2-probe.mjs"],
+      "exit": 1, "groups": 8, "pass": 5, "fail": 3,
+      "failed_groups": [1, 2, 3],
+      "stdout": "pi-review/G2.stdout", "stderr": "pi-review/G2.stderr", "exit_file": "pi-review/G2.exit",
+      "fixture_provenance": "Owner LOCAL SYNTHETIC genuineEpisode fixture builders and authorRaw3 text reused. Independent operations/assertions. No injected briefChecker/stagedChecker/inspect; no stubVerifier in executed consumer/producer checks.",
+      "groups_summary": [
+        "FAIL: A r0+r1 exhausted; B same subject/new root/new ID/new content still stages r0; plan detects only listed roots",
+        "FAIL: same r1 bytes with wrong parent returns NOOP, despite new-content wrong-parent being rejected",
+        "FAIL: envelope/receipt/subject tamper each returns NOOP; bytes preserved but not fail-closed",
+        "PASS: missing author answer, packet byte drift and raw3 drift rejected, valid r0 accepted",
+        "PASS: guard, recorded state, dangling transactions, comparison and D1-D3 protected",
+        "PASS: actual child SIGKILL at reserved boundary; exact recovery, alternate content refused; truncated JSON preserved and blocked",
+        "PASS: two genuine Node processes synchronized at before-reserve, one winner/one loser, one reservation",
+        "PASS as gap diagnosis ONLY: true Friday validator finds eight event errors; real selection producer reports missing policy fixture source; not full Friday positive"
+      ],
+      "scratch": "/tmp/c08-pi-G2-JqxGuI",
+      "wed_fixture": "/tmp/cowork-brief-wed-r4sjfV/docs/self-media/podcast",
+      "fri_fixture": "/tmp/cowork-brief-fri-CZ592H/docs/self-media/podcast",
+      "children_full_argv_stdout_stderr_exit_or_signal": "embedded in G2.stdout KILL_CHILD and RACE_CHILDREN",
+      "key_state_readback": "embedded in G2.stdout COUNTEREXAMPLE_ROOTS/PARENT_READBACK/FOREIGN_DRIFT/KILL_CHILD/KILL_RESUME/RACE_CHILDREN"
+    }
+  ],
+  "read_only_metadata_inspection_failure": {
+    "argv": ["python3", "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/static-audit.py"],
+    "exit": 1,
+    "error": "KeyError: source_manifest; actual manifest uses source_pin_manifest",
+    "stdout": "pi-review/static-audit.stdout", "stderr": "pi-review/static-audit.stderr", "exit_file": "pi-review/static-audit.exit",
+    "repaired_or_rerun": false,
+    "not_a_test_group": true,
+    "unemitted_results_used_as_acceptance": false
+  },
+  "blocking_findings": [
+    {"id": "B1", "priority": "high", "file": "podcast/tools/lib/podcast-web-session.mjs", "lines": [[383, 388], [491, 508], [624, 638]], "finding": "Stable subject has caller-selected outputRoot counter namespace; second root can mint new r0 even after first root r1 exhausted", "evidence": "pi-review/G2.stdout:2; G2-1 FAIL", "minimal_fix": "Bind subject to one approved isolated durable authority; stage/read/plan CAS there, output copies never create budget; missing binding WAITING before reservation", "R1_tests": "Cross-root/ID/session/packet/content cannot reset, cross-root race single authority winner, exact retries/r1 preserved, omitted root cannot hide budget"},
+    {"id": "B2", "priority": "high", "file": "podcast/tools/lib/podcast-web-session.mjs", "lines": [[496, 509]], "finding": "Known raw digest bypasses parent CAS; wrong-parent retry returns NOOP", "evidence": "pi-review/G2.stdout:3; G2-2 FAIL", "minimal_fix": "Validate exact reservation parent for known-intent NOOP/resume as well as new revision", "R1_tests": "Correct r0/null and r1/exact-parent new-ID NOOP; same bytes wrong/null/stale parent reject; r2 remains rejected"},
+    {"id": "B3", "priority": "high", "file": "podcast/tools/lib/podcast-web-session.mjs", "lines": [[414, 425], [553, 570], [599, 638]], "finding": "Completed revision NOOP and lineage reader/plan do not validate derived/receipt/subject binding integrity", "evidence": "pi-review/G2.stdout:4; G2-3 FAIL", "minimal_fix": "Shared read-only integrity validation of exact schema/identity/cap, reservation/raw metadata and actual derived/receipt hashes before retry/r1/readback/plan; preserve corruption and reject", "R1_tests": "Original envelope/receipt/subject mutations plus missing/altered merged/derived and parent/packet/cap drift reject; genuine partial resume and unchanged NOOP/WAITING remain"},
+    {"id": "B4", "priority": "high", "kind": "source_and_required_validation_gap", "file": "podcast/tools/lib/podcast-web-session.mjs", "lines": [[197, 211], [233, 245]], "finding": "Friday event pair is counted/read back but not validated against original semantic promotion contract and exact staged/canonical/writing binding", "evidence": "Source call chain; owner test639/824 uses stubVerifier and invalid event fixtures. G2.stdout:15 independently gives eight true event-validator errors and missing real selection policy source; not a claimed full default-checker counterexample", "minimal_fix": "Read-only reuse original event/promotion contract before packet/reservation, reject semantic/pair/binding drift without writing active sources; add controlled complete true Friday producer/prepare/checker fixture", "R1_tests": "No stubs: valid Friday three artifacts with real selection and writing prepare pass; missing/invalid/different staged-canonical pairs fail pre-reservation; Wednesday one-artifact path unchanged"}
+  ],
+  "R1_scope": {
+    "root_must_dispatch_separately": true,
+    "allowed_minimal_source_test": ["podcast/tools/lib/podcast-web-session.mjs", "podcast/tools/lib/podcast-web-session.test.mjs"],
+    "no_requirement_relaxation": true,
+    "no_platform_or_canonical_consumer_required": true,
+    "preserve_all_originals_and_failure_evidence": true,
+    "detailed_positive_negative_tests": "pi-review.md B1-B4"
+  },
+  "nonblocking_capability_gaps": {
+    "D1": "WAITING_PRIVATE_DRIVE_IDENTITY",
+    "D2": "WAITING_WEB_SOURCE_READ",
+    "D3": "WAITING_RAW3_TRANSPORT",
+    "canonical": "WAITING_CANONICAL_LINEAGE_BINDING",
+    "native_author_identity_or_native_transport_proven": false,
+    "full_prepare_research_native_path_proven": false,
+    "Friday_stublike_fixture_is_not_true_semantic_acceptance": true,
+    "crash_boundary": "actual OS kill after reservation plus G1 exception injection, not arbitrary-byte/power-loss/directory-fsync proof",
+    "IMAP_freeze_runtime_fixture": false
+  },
+  "preserved_subitems": {
+    "off_default": true,
+    "source_freeze_extraction": "Accepted subitem by exact author diff inspection and G1 equivalence/caller tests; IMAP source-only",
+    "C05_ensurePublicContext_region_sha256": "87a126069e860791091881d18c398c4647a4ee90825df9c9a245124f1d957783",
+    "C05_readPublicReleaseContext_region_sha256": "6eec1ab99f4bdf562a015d1def588e46855da6e991804b98639df22520e2487f",
+    "C05_G1_pin_tests": "PASS",
+    "EP65_original_route": "G1 protected; actual EP65 untouched",
+    "source_or_test_edits": false,
+    "git_mutations": false,
+    "network_install_model_FinMind_VM_active_formal_operations": false
+  },
+  "artifact_pins": [
+    {"path": "pi-review.md", "bytes": 14844, "sha256": "c5f7491f4736060be1c4ba81708097250c0a3652e09504873070d6193869591f"},
+    {"path": "pi-review/G1.stdout", "bytes": 16160, "sha256": "ca78ba8e64c59852f3fb35e87788a721f3eb51e932baefe4819470926ef90f5c"},
+    {"path": "pi-review/G2-probe.mjs", "bytes": 13250, "sha256": "d6327c804a5d4fa7582053197f3ea01c1d20b6b3193463d601d7b9c203990697"},
+    {"path": "pi-review/G2.stdout", "bytes": 62049, "sha256": "758648b9576b3229fa3c08ebe05bbe8c50c4d84dc0880e103b13c1a6aef5af4d"},
+    {"path": "pi-review/G2.stderr", "bytes": 2170, "sha256": "89a9c2d941fbbccdaab8c511ee49fa0863c912fd2ae22031afe32d986c43b376"},
+    {"path": "pi-review/integrity-before.json", "bytes": 2784, "sha256": "5712c3699f55ecb05bda171ebdfa158f4b8b083cfcb9357f4cbd03737d7dbd16"},
+    {"path": "pi-review/integrity-after.json", "bytes": 178, "sha256": "67e7e408f8961ff509d5b73691d7a8e10442f3e9dce1291d458e7b7bb1d6fd3c"},
+    {"path": "pi-review/static-audit.py", "bytes": 3212, "sha256": "953160656b23193cfcb684f2166ba60d07747bec331660d4e93f08514c13697a"},
+    {"path": "pi-review/static-audit.stderr", "bytes": 332, "sha256": "c0ddd4df41216ecd5cd131bab965a2fdbc8be522164d8880e6a5b1e25fcc2d8d"}
+  ],
+  "capacity": {
+    "max_new_evidence_bytes": 153600,
+    "root_reserve_min_bytes": 61440,
+    "ticket_cap_bytes": 1048576,
+    "before_this_json_new_file_bytes": 114985,
+    "before_this_json_ticket_file_bytes": 957421,
+    "final_capacity_receipt": "pi-review/capacity.json"
+  }
+}
+END EXACT INLINE CONTEXT podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review.json
+
+
+BEGIN EXACT INLINE CONTEXT podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/G2-probe.mjs
+// Independent bounded Pi probes. Owner LOCAL SYNTHETIC upstream fixture reused;
+// all staging/brief/checker/producer exports are real, with NO checker injection.
+// No network/model/active writes. Fixtures intentionally retained under /tmp.
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import assert from 'node:assert/strict'
+import { spawnSync, spawn } from 'node:child_process'
+import { pathToFileURL } from 'node:url'
+const repo = process.cwd()
+const load = file => import(pathToFileURL(path.join(repo, 'podcast/tools', file)))
+const api = await load('lib/podcast-web-session.mjs')
+const fixtures = await load('lib/podcast-web-session.test.mjs')
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+if (process.argv[2] === '--child') {
+  const ctx = JSON.parse(fs.readFileSync(process.argv[3]))
+  const result = api.stageWebNormalRaw3({ ...ctx.args, raw3: ctx.raw,
+    now: new Date(ctx.args.now), faults: point => {
+      if (ctx.kill && point === 'reserved') process.kill(process.pid, 'SIGKILL')
+      if (ctx.barrier && point === 'before-reserve') {
+        fs.writeFileSync(ctx.ready, '')
+        const start = Date.now()
+        while (!fs.existsSync(ctx.barrier)) {
+          if (Date.now() - start > 15000) throw Error('BARRIER_TIMEOUT')
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5)
+        }
+      }
+    } })
+  console.log(JSON.stringify(result)); process.exit(0)
+}
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'c08-pi-G2-'))
+const t = { after: () => {} } // retain fixtures for root; do not copy large data into ticket
+const f = fixtures.genuineEpisode(t, 'wed')
+const now = f.now
+const rootHash = () => {
+  const rows = []
+  const walk = dir => { for (const name of fs.readdirSync(dir).sort()) {
+    const p = path.join(dir, name), st = fs.lstatSync(p)
+    if (st.isDirectory()) walk(p)
+    else rows.push([path.relative(f.root, p), st.isSymbolicLink() ? fs.readlinkSync(p) : sha(fs.readFileSync(p))])
+  } }
+  walk(f.root); return sha(JSON.stringify(rows))
+}
+const initial = rootHash()
+const out = name => { const p = path.join(tmp, name); fs.mkdirSync(p); return p }
+const common = outputRoot => ({ enabled: true, podcastDir: f.root, outputRoot, now })
+const packet = outputRoot => api.exportWebNormalPacket(common(outputRoot))
+const submit = (outputRoot, id, raw, more = {}) => api.stageWebNormalRaw3({ ...common(outputRoot), packetId: id, raw3: raw, ...more })
+const lineage = outputRoot => api.readNormalLineage({ stagingRoot: outputRoot, episode: f.ep, airDate: f.entry.air_date, slotType: f.slot })
+const raw = suffix => fixtures.authorRaw3(f, { scriptSuffix: suffix ?? '' })
+const record = (name, value) => console.log(`${name} ${JSON.stringify(value)}`)
+let failed = 0
+async function group(n, name, fn) {
+  try { await fn(); record(`G2_${n}_PASS`, { name }) }
+  catch (e) { failed++; console.error(`G2_${n}_FAIL ${name}\n${e.stack}`) }
+}
+record('PROVENANCE', { tmp, fixtureRoot: f.root, fixture: 'owner genuineEpisode Wed EP58 synthetic raw outputs; real producer freeze/brief/checker, no injected checkers', node: process.version })
+await group(1, 'stable subject cannot buy r0 in a second root', () => {
+  const a = out('budget-a'), b = out('budget-b'), pa = packet(a), pb = packet(b)
+  const a0 = submit(a, pa.packet_id, raw(), { requestId: 'pi-a0' })
+  const a1 = submit(a, pa.packet_id, raw('\n唯一 r1。'), { parentDigest: a0.raw3_digest, requestId: 'pi-a1' })
+  const b0 = submit(b, pb.packet_id, raw('\n不同內容新 ID 新 root。'), { requestId: 'pi-new-session-root' })
+  const args = { episode: f.ep, airDate: f.entry.air_date, slotType: f.slot }
+  record('COUNTEREXAMPLE_ROOTS', { a0, a1, b0, a: lineage(a), b: lineage(b), planBoth: api.planCanonicalCutover({ stagingRoots: [a, b], ...args }), planOmittingA: api.planCanonicalCutover({ stagingRoots: [b], ...args }) })
+  assert.equal(a1.revision, 1)
+  assert.notEqual(b0.status, 'CANDIDATE_STAGED_FOR_REVIEW', 'must prevent the second counter before reservation, not discover it later')
+})
+await group(2, 'retry requires exact parent; valid retry/CAS/cap remain', () => {
+  const o = out('parent'), p = packet(o), r0 = submit(o, p.packet_id, raw())
+  const changed = raw('\n修訂一次。')
+  const wrongNew = submit(o, p.packet_id, changed, { parentDigest: '0'.repeat(64) })
+  const r1 = submit(o, p.packet_id, changed, { parentDigest: r0.raw3_digest })
+  const retry = submit(o, p.packet_id, changed, { parentDigest: r0.raw3_digest, requestId: 'new-id' })
+  const wrongRetry = submit(o, p.packet_id, changed, { parentDigest: '0'.repeat(64), requestId: 'wrong-parent' })
+  const r2 = submit(o, p.packet_id, raw('\n第三次。'), { parentDigest: r1.raw3_digest })
+  record('PARENT_READBACK', { wrongNew, r1, retry, wrongRetry, r2, reservations: lineage(o).reservations })
+  assert.equal(wrongNew.status, 'REJECTED_STALE_PARENT'); assert.equal(retry.status, 'NOOP_SAME_INTENT'); assert.equal(r2.status, 'REJECTED_REVISION_CAP')
+  assert.notEqual(wrongRetry.status, 'NOOP_SAME_INTENT', 'same bytes must not bypass incorrect parent CAS')
+})
+await group(3, 'foreign receipt/derived/subject mutations must fail closed', () => {
+  const cases = []
+  for (const kind of ['envelope', 'receipt', 'subject']) {
+    const o = out(`drift-${kind}`), p = packet(o), r0 = submit(o, p.packet_id, raw())
+    const dir = path.join(o, f.ep, 'normal-lineage', r0.subject_id)
+    const file = kind === 'envelope' ? path.join(dir, 'revisions/r0/derived/envelope.json') : kind === 'receipt' ? path.join(dir, 'revisions/r0/receipt.json') : path.join(dir, 'subject.json')
+    let v = JSON.parse(fs.readFileSync(file)); if (kind === 'receipt') v.reservation_sha256 = '0'.repeat(64)
+    else if (kind === 'subject') v.cap.max_revision = 99
+    else v.files['broadcast-script.md'] = 'FOREIGN MUTATION'
+    fs.writeFileSync(file, JSON.stringify(v)); const before = sha(fs.readFileSync(file))
+    const retry = submit(o, p.packet_id, raw(), { requestId: `drift-${kind}` })
+    cases.push({ kind, retry, preserved: before === sha(fs.readFileSync(file)), lineage: lineage(o) })
+  }
+  record('FOREIGN_DRIFT', cases)
+  assert.ok(cases.every(c => c.preserved))
+  assert.ok(cases.every(c => c.retry.status !== 'NOOP_SAME_INTENT'), 'tampered receipt or derived bytes cannot retain a success receipt')
+})
+await group(4, 'packet/source/raw/self-review integrity positives and negatives', () => {
+  const o = out('integrity'), p = packet(o), original = raw()
+  const missingAnswer = raw(); missingAnswer['candidate-review.md'] = missingAnswer['candidate-review.md'].replace('"answer": "promise 主筆短答",', '')
+  const badReview = submit(o, p.packet_id, missingAnswer)
+  const m = JSON.parse(fs.readFileSync(p.manifest_path)), item = m.files[0], copy = path.join(path.dirname(p.manifest_path), item.packet_path)
+  const bytes = fs.readFileSync(copy); fs.appendFileSync(copy, 'drift')
+  const badPacket = submit(o, p.packet_id, original); fs.writeFileSync(copy, bytes)
+  const ok = submit(o, p.packet_id, original)
+  const rawFile = path.join(o, f.ep, 'normal-lineage', ok.subject_id, 'revisions/r0/raw/broadcast-script.md')
+  fs.appendFileSync(rawFile, 'foreign'); const badRaw = submit(o, p.packet_id, original)
+  record('INTEGRITY', { badReview, badPacket, ok, badRaw, packetFiles: m.files.length })
+  assert.equal(badReview.status, 'REJECTED_PREFLIGHT'); assert.equal(badPacket.status, 'PACKET_READBACK_MISMATCH'); assert.equal(ok.status, 'CANDIDATE_STAGED_FOR_REVIEW'); assert.equal(badRaw.status, 'RAW3_READBACK_MISMATCH')
+})
+await group(5, 'guard/recorded/dangling transactions and D1-D3/comparison protection', () => {
+  const o = out('protection'), rows = []
+  const base = path.join(f.root, f.ep, 'cowork')
+  for (const [name, kind] of [['.session-lock', 'dir'], ['recording-completed.json', 'file'], ['inbox-transaction.json', 'link'], ['author-transaction.json', 'link']]) {
+    const file = path.join(base, name)
+    if (kind === 'dir') fs.mkdirSync(file)
+    else if (kind === 'link') fs.symlinkSync('/nonexistent-c08-pi', file)
+    else fs.writeFileSync(file, '{}')
+    const result = packet(o); rows.push({ name, result })
+    fs.rmSync(file, { recursive: true })
+  }
+  const dependencies = api.classifyNativeEvidence(['artifact_demo', 'github_sync', 'cli_fixture'])
+  const comparison = api.exportWebNormalPacket({ ...common(o), mode: 'comparison' })
+  record('PROTECTIONS', { rows, dependencies, comparison })
+  assert.ok(rows.every(x => x.result.status !== 'PACKET_STAGED'))
+  assert.equal(dependencies.D1, 'WAITING_PRIVATE_DRIVE_IDENTITY'); assert.equal(dependencies.D2, 'WAITING_WEB_SOURCE_READ'); assert.equal(dependencies.D3, 'WAITING_RAW3_TRANSPORT')
+  assert.equal(comparison.status, 'GAP_COMPARISON_UNSUPPORTED'); assert.deepEqual(fs.readdirSync(o), [])
+})
+await group(6, 'actual OS kill after durable reservation; precise recovery and partial preservation', () => {
+  const o = out('kill'), p = packet(o), ctxFile = path.join(tmp, 'kill.json')
+  fs.writeFileSync(ctxFile, JSON.stringify({ args: { ...common(o), packetId: p.packet_id, now: now.toISOString(), requestId: 'pi-kill' }, raw: raw(), kill: true }))
+  const killed = spawnSync(process.execPath, [import.meta.filename, '--child', ctxFile], { cwd: repo, encoding: 'utf8' })
+  record('KILL_CHILD', { argv: [process.execPath, import.meta.filename, '--child', ctxFile], status: killed.status, signal: killed.signal, stdout: killed.stdout, stderr: killed.stderr, beforeResume: lineage(o) })
+  assert.equal(killed.signal, 'SIGKILL')
+  const denied = submit(o, p.packet_id, raw('\n不能重買。'))
+  const resumed = submit(o, p.packet_id, raw(), { requestId: 'pi-reconnect' })
+  record('KILL_RESUME', { denied, resumed, after: lineage(o) })
+  assert.equal(denied.status, 'RESERVATION_INCOMPLETE_RESUME_REQUIRED'); assert.equal(resumed.resumed, true); assert.equal(lineage(o).reservations.length, 1)
+  const reservation = path.join(o, f.ep, 'normal-lineage', resumed.subject_id, 'reservations/r0.json')
+  fs.writeFileSync(reservation, '{'); const partial = submit(o, p.packet_id, raw())
+  record('PARTIAL', { partial, bytes: fs.readFileSync(reservation).toString() })
+  assert.equal(partial.status, 'LINEAGE_UNREADABLE_PRESERVED')
+})
+await group(7, 'two real processes same-root reservation race', async () => {
+  const o = out('race'), p = packet(o), barrier = path.join(tmp, 'release'), ready = []
+  const children = [0, 1].map(i => {
+    const ctxFile = path.join(tmp, `race-${i}.json`), marker = path.join(tmp, `ready-${i}`); ready.push(marker)
+    fs.writeFileSync(ctxFile, JSON.stringify({ args: { ...common(o), packetId: p.packet_id, now: now.toISOString(), requestId: `pi-race-${i}` }, raw: raw(`\n競收 ${i}。`), barrier, ready: marker }))
+    const child = spawn(process.execPath, [import.meta.filename, '--child', ctxFile], { cwd: repo, stdio: ['ignore', 'pipe', 'pipe'] })
+    let stdout = '', stderr = ''; child.stdout.on('data', x => { stdout += x }); child.stderr.on('data', x => { stderr += x })
+    return new Promise(resolve => child.on('close', (code, signal) => resolve({ argv: [process.execPath, import.meta.filename, '--child', ctxFile], code, signal, stdout, stderr })))
+  })
+  const start = Date.now()
+  while (!ready.every(p => fs.existsSync(p)) && Date.now() - start < 15000) await new Promise(r => setTimeout(r, 10))
+  fs.writeFileSync(barrier, '')
+  const results = await Promise.all(children)
+  record('RACE_CHILDREN', { results, lineage: lineage(o) })
+  assert.ok(results.every(x => x.code === 0)); const statuses = results.map(x => JSON.parse(x.stdout).status).sort()
+  assert.deepEqual(statuses, ['CANDIDATE_STAGED_FOR_REVIEW', 'RACE_LOST_PRESERVED']); assert.equal(lineage(o).reservations.length, 1)
+})
+await group(8, 'real Friday producer/checker without stub: identify fixture gap, no native claim', async () => {
+  const fri = fixtures.genuineEpisode(t, 'fri', { stopAt: 'raw' })
+  const selection = await load('selection-validation.mjs')
+  const { inspectFridayEventDocuments } = await load('check-friday-events.mjs')
+  const { loadEpisodeContract } = await load('lib/episode-contract.mjs')
+  const contract = loadEpisodeContract({ podcastDir: fri.root, episodeArg: fri.ep })
+  const pair = Object.fromEntries(['review', 'forward'].map((key, i) => [key, JSON.parse(fs.readFileSync(path.join(fri.root, fri.ep, ['event-review-verdicts.json', 'event-forward-register.json'][i])))]))
+  const issues = inspectFridayEventDocuments({ ...pair, contract, podcastDir: fri.root, draft: null })
+  let report
+  try { report = { status: 'PRODUCED', value: selection.buildSelectionValidationReport({ podcastDir: fri.root, episodeArg: fri.ep, now: fri.now }) } }
+  catch (e) { report = { status: 'SOURCE_GAP_LOCAL_FIXTURE_NOT_NATIVE', error: e.message } }
+  record('FRIDAY_REAL_CONTRACT', { root: fri.root, eventIssues: issues, selectionProducer: report })
+  assert.ok(issues.length > 0, 'owner event fixture cannot be counted as semantic Friday acceptance')
+})
+record('SOURCE_PRESERVATION', { before: initial, after: rootHash(), unchanged: initial === rootHash() })
+record('SUMMARY', { groups: 8, failed, tmp, fixtureRoot: f.root })
+process.exitCode = failed ? 1 : 0
+END EXACT INLINE CONTEXT podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pi-review/G2-probe.mjs

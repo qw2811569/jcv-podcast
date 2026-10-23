@@ -14,14 +14,14 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 | C05 | 真 Cloud 唯一 R1 六檔回收；Pi 關閉 raw SHA／當週日期／空 refs 三反例，synthetic research83／writing84 inputs 真 build→freeze→check→context 通過，root exact pins 接受，commit4007ccae | 真 W08 採用未提供；EP64九refs仍缺exact原件／遠端POST401；不以synthetic或先前原件缺留推論正式不存在 |
 | C06 | 同窗capture1跨phase沿用，跨集inner body拒用／合法刷新與unavailable、舊history保留；真EP65已錄marker擋住capture/model，C05/C06唯一R1接受 | prior-debt canonical producer仍未接、EP65 actual缺；U29新增EP66用語修訂已真Cloud回收並接受供本人讀稿，最新6e25f884；未代採用或實錄 |
 | C07 | 成本票一次修正 25/25，Pi 原三反例及正向 ACCEPT_NARROW，commit 5be514ec | runtime closure、同條件前後耗時 |
-| C08 | Skill 0.4舊Pi兩次重建原件保留；新版0.4.1從已接受commit e9666668的voice／R072精確建包，root核12entries／8canonical／8裁示，當前21/21，ACCEPT_BUILT_ONLY；新ZIP與一次設定說明已備。新版沒有另宣稱Pi重建 | 未安裝／未驗實際帳號；C05已接受，normal候選真Cloud103bfee已回收；Pi thread1c9c0a84初審REJECT，跨root額度、同bytes parent、完成原件完整性、週五pair四阻點已列唯一R1，未接受六檔source；真私人範圍／網頁讀取／原件回傳 D1–D3 待驗 |
+| C08 | Skill 0.4舊Pi兩次重建原件保留；新版0.4.1從已接受commit e9666668的voice／R072精確建包，root核12entries／8canonical／8裁示，當前21/21，ACCEPT_BUILT_ONLY；新ZIP與一次設定說明已備。新版沒有另宣稱Pi重建 | 未安裝／未驗實際帳號；C05已接受，normal候選真Cloud103bfee已回收；Pi thread1c9c0a84初審REJECT，跨root額度、同bytes parent、完成原件完整性、週五pair四阻點已列唯一R1已真派session_019xrzBJsXMKvpCTnrJLQquo，未接受六檔source；真私人範圍／網頁讀取／原件回傳 D1–D3 待驗 |
 | C09 | 真 Cloud 初版被拒，一次修正後獨立 8 probes／9 真 caller ACCEPT_NARROW，commit 3e4dc736 | 原桌面建議→本集原句→錄後實錄閉環，不自動入詞庫 |
 | C10 | U29唯一真Cloud R1精確回收；Pi原thread同點28contexts／112真CLI關閉原5RED，23原正例無退化，當前owned suites只跑一次81/81、exit0；root七pins窄接受並push e9666668，R069／舊rulings／原件保全並同步本人工作樹；新版Skill0.4.1已納入 | 原Cloud80/81、exit1與初次import失敗保留；Pi舊driver未讀Node spec計數的暫判也保留，只讀回同stdout更正。語意長距離等仍靠整稿互審，正式生效待部署；0 further fix／0I3 |
 | C11 | 同私人原生 Artifact Version3 已發布／逐 byte 讀回；Cloud 1280／390 互動實測，原 URL 不變 | native viewer／本人手機、正式圖卡雙審未證；展示與 runtime 分列 |
 | C12 | O1 防第三稿、錄完停止、原修訂／nonce 預算保留 | 原生自然 timer／通知與真目的地讀回 |
 | C13 | 五份舊 source archives 經私人 draft GitHub 保存／全下載核 SHA 後，精確回收 1,407,329,988 bytes；原六小時清理 timer 有自然執行 | 持續保留 latest／驗收原件／鎖，低容量警報不改為成功；不碰持倉看板 |
 | C14 | ee1f967 舊四 required CI 原證保留；本輪原生刷新證 old b761 operator 已成功，P3 lane 改跑另一舊版 08424695，新 jobs 排隊，非 VM 掛掉 | 新樹封版／全 closure pins／一次完整同樹 required CI，再沿原 native／staging／手機／正式／自然交付驗收 |
-| C15 | U29真Claude6e25f884的33處自然用語／兩句財務措辭已核；最新U30–U35要求已保存，EP64五檔audit與GTC官方／獨立Pi研究已交回，真Claude本集補寫準備中 | 最新正文尚未完成；U30公開母體及total-return基準具名缺口保留；尚待本人採用／錄音；formal gate／發布依舊具名缺項，圖卡不倒灌讀稿阻擋；I1/I2、原R0/R1/I2／U29原件保留、不再開第三整合 |
+| C15 | U29真Claude6e25f884的33處自然用語／兩句財務措辭已核；最新U30–U35要求已保存，EP64五檔audit與GTC官方／獨立Pi研究已交回，真Claude本集補寫已派session_018DWUkgNAd1d3y1xiuL16c1 | 最新正文尚未完成；U30公開母體及total-return基準具名缺口保留；尚待本人採用／錄音；formal gate／發布依舊具名缺項，圖卡不倒灌讀稿阻擋；I1/I2、原R0/R1/I2／U29原件保留、不再開第三整合 |
 
 維護分工依 R045／R049：三支口吻程式由 Code 維護；有具體候選時，Claude Code 在有實錄後提詞庫及回看流程窄 diff，Codex 核歸屬／實錄。binding 可作證據，並非新增前置門檻；不要求每集硬提。原 R036 誤引已用 R070／R071 append 更正，沒有新造本人裁示。
 

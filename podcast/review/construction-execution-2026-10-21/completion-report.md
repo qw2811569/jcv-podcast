@@ -3,7 +3,7 @@
 <!-- SYSTEM-COMPLETION-20261023-BEGIN -->
 **10/23 原系統施工持續；EP66依本人新增要求先補完整內容，全系統尚未完工。** 35筆本人原話、16施工包、73舊ID已完整對照；R9真checker及24負例通過，舊32原話／R6–R8／原ledger保全。這是計畫完整性，不是產品驗收。[施工計畫](../../../docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md)、[原話與標準](../system-completion-2026-10-23/requirements.md)、[逐包進度](../system-completion-2026-10-23/progress.md)。主入口為Claude網頁版，U28帳號設定未核實；[一次設定與Skill0.4.1](../system-completion-2026-10-23/web/one-time-setup.md)已備，未代簽安裝／真往返。
 
-[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)持續真commit/push。已推a5d11be8：C03唯一R1、C05/C06唯一R1、C10唯一R1各有真Cloud差異與Pi同點窄接受；C10原五反例關閉、owned81/81，新Skill0.4.1從已接受voice／R072建包，root精確核12entry／8canonical／8裁示、21/21。原失敗／限制保留，未把source／ZIP接受當部署。C08 normal真Claude103bfee已回收，Pi初審REJECT：跨root額度、same-bytes parent、完成原件完整性及週五pair合同四阻點，原六檔尚未接受，唯一兩檔R1準備中。原比較線v2仍隔離，沒有啟用不安全proof。
+[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)持續真commit/push。已推a5d11be8：C03唯一R1、C05/C06唯一R1、C10唯一R1各有真Cloud差異與Pi同點窄接受；C10原五反例關閉、owned81/81，新Skill0.4.1從已接受voice／R072建包，root精確核12entry／8canonical／8裁示、21/21。原失敗／限制保留，未把source／ZIP接受當部署。C08 normal真Claude103bfee已回收，Pi初審REJECT：跨root額度、same-bytes parent、完成原件完整性及週五pair合同四阻點，原六檔尚未接受，唯一兩檔R1已真派session_019xrzBJsXMKvpCTnrJLQquo，待回收。原比較線v2仍隔離，沒有啟用不安全proof。
 
 EP66 U29去英文直譯已由真Claude6e25f884完成並更新[本人讀稿檔](../ep66-recording-2026-10-23/recording-status.md)。最新U30–U35還要補上一個週五EP64五檔開獎、10/21–22 GTC新進度，並依同業／過往比較、舊瓶頸／新改法／產業客戶影響重整敘述，故目前正文不是最新要求的完成版。五檔audit已交；IG帳號已知 @jiucaivoice，程式429／本地橋未連線／真Cloud CONNECT403均有原件，未讀到公開卡面及完整total-return基準，不補造命中。GTC官方及獨立Pi已核DSX工廠預整合、prepared-site六個月→最快14天、2027初交付目標；台達／緯創／QCT／Ingrasys同列夥伴，不代表排他或訂單。U34的專屬稱讚／四個月／七台精確原聲未取得，與可用事實分列。先完成可核內容，再依U33由真Claude/Pi查原因並納入原施工與正式驗收。
 
