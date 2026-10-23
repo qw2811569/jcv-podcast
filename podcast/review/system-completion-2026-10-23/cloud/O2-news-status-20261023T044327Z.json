@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-23T04:43:29.266953+00:00",
+  "finished_at": "2026-10-23T04:43:29.830951+00:00",
+  "exit": 1,
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adae5507a6083238276edbebe7ba02e"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast",
+  "stdout_path": "podcast/review/system-completion-2026-10-23/cloud/O2-news-status-20261023T044327Z.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-23/cloud/O2-news-status-20261023T044327Z.stderr",
+  "stdout_sha256": "fe4870a5012c79a8fc1ae86abe01ab16cee14781e85ab62ae6bf78bef83b4daa",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

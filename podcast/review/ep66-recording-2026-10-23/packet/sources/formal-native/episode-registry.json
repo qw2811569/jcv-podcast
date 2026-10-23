@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "active_episode": "ep66",
+  "episodes": {
+    "ep39": {
+      "episode": 39,
+      "air_date": "2026-07-22",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep38",
+      "status": "published",
+      "exception": null
+    },
+    "ep40": {
+      "episode": 40,
+      "air_date": "2026-07-24",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep39",
+      "status": "published",
+      "exception": null
+    },
+    "ep41": {
+      "episode": 41,
+      "air_date": "2026-07-29",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep40",
+      "status": "published",
+      "exception": null
+    },
+    "ep42": {
+      "episode": 42,
+      "air_date": "2026-07-31",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep41",
+      "status": "published",
+      "exception": null
+    },
+    "ep43": {
+      "episode": 43,
+      "air_date": "2026-08-05",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep42",
+      "status": "published",
+      "exception": null
+    },
+    "ep44": {
+      "episode": 44,
+      "air_date": "2026-08-08",
+      "weekday": "sat",
+      "slot_type": "fri",
+      "previous_published_episode": "ep43",
+      "status": "published",
+      "exception": {
+        "reason": "原定週五時段有台北線下見面會，整理資料時間太趕，主持人在 EP43 [00:41]-[01:05] 預告「禮拜五會稍微暫停，然後禮拜六錄」",
+        "original_slot": "2026-08-07(五)",
+        "replaces": "2026-08-07(五) 的週五型時段",
+        "counts_as_episode": true,
+        "next_normal_slot": "2026-08-12(三)"
+      },
+      "release_preflight_exception": {
+        "waiver_id": "EP44-MANUAL-PRODUCTION-2026-08-14",
+        "kind": "manual_production",
+        "scope": "mark_published_only",
+        "expected_failure_id": "production_receipt",
+        "owner": "主持人",
+        "expires_on": "2026-08-14",
+        "reason": "EP44 實際為手動產製；既存 runner receipt 不是原始產製 witness，不補造。一般總 gate 必須繼續如實紅，只有首次發布蓋章的 release preflight 可接受這一個 expected failure。"
+      }
+    },
+    "ep45": {
+      "episode": 45,
+      "air_date": "2026-08-12",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep44",
+      "status": "published",
+      "exception": null
+    },
+    "ep46": {
+      "episode": 46,
+      "air_date": "2026-08-14",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep45",
+      "status": "published",
+      "exception": null
+    },
+    "ep47": {
+      "episode": 47,
+      "air_date": "2026-08-19",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep46",
+      "status": "published",
+      "exception": {
+        "reason": "EP47 製作時 EP46 尚未上架，previous_published_episode 曾暫記 ep45；2026-08-25 依 Firstory 公開頁的 datePublished 確認 EP46 已於 2026-08-14 上架，故回填為 ep46。本集於 2026-08-19(三) 錄製，集型為週三型：EP46 frozen calls 觀察窗 2026-08-17→2026-08-21、reveal_episode=EP48，本集不得做正式開獎。資料窗依 PLAYBOOK §7.2 為上週五收盤→本集錄製日收盤，但錄製時點（17:00 前）早於 TWSE T86 個股法人定稿（約 18:00），當日 2026-08-19 法人資料不存在，故依盤後資料新鮮度契約 R1 退回上一完整交易日，窗 end＝2026-08-18(二)，稿與卡一律標「截至 8/18」。",
+        "original_slot": "wed",
+        "replaces": "wed-2026-08-19",
+        "counts_as_episode": true,
+        "next_normal_slot": "fri-2026-08-21"
+      }
+    },
+    "ep48": {
+      "episode": 48,
+      "air_date": "2026-08-21",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep47",
+      "status": "published",
+      "exception": null
+    },
+    "ep49": {
+      "episode": 49,
+      "air_date": "2026-08-26",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep48",
+      "status": "published",
+      "exception": null
+    },
+    "ep50": {
+      "episode": 50,
+      "air_date": "2026-08-28",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep49",
+      "status": "published",
+      "exception": null
+    },
+    "ep51": {
+      "episode": 51,
+      "air_date": "2026-09-02",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep50",
+      "status": "published",
+      "exception": null
+    },
+    "ep52": {
+      "episode": 52,
+      "air_date": "2026-09-04",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep51",
+      "status": "published",
+      "exception": null
+    },
+    "ep53": {
+      "episode": 53,
+      "air_date": "2026-09-09",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep52",
+      "status": "published",
+      "exception": null
+    },
+    "ep54": {
+      "episode": 54,
+      "air_date": "2026-09-11",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep53",
+      "status": "published",
+      "exception": null
+    },
+    "ep55": {
+      "episode": 55,
+      "air_date": "2026-09-16",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep53",
+      "status": "published",
+      "exception": null
+    },
+    "ep56": {
+      "episode": 56,
+      "air_date": "2026-09-18",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep53",
+      "status": "published",
+      "exception": null
+    },
+    "ep57": {
+      "episode": 57,
+      "air_date": "2026-09-23",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep53",
+      "status": "published",
+      "exception": null
+    },
+    "ep58": {
+      "episode": 58,
+      "air_date": "2026-09-25",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep57",
+      "status": "published",
+      "exception": null
+    },
+    "ep59": {
+      "episode": 59,
+      "air_date": "2026-09-30",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep58",
+      "status": "published",
+      "exception": null
+    },
+    "ep60": {
+      "episode": 60,
+      "air_date": "2026-10-02",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep59",
+      "status": "published",
+      "exception": null
+    },
+    "ep61": {
+      "episode": 61,
+      "air_date": "2026-10-07",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep60",
+      "status": "published",
+      "exception": null
+    },
+    "ep62": {
+      "episode": 62,
+      "air_date": "2026-10-09",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep61",
+      "status": "published",
+      "exception": null
+    },
+    "ep63": {
+      "episode": 63,
+      "air_date": "2026-10-14",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep62",
+      "status": "published",
+      "exception": null
+    },
+    "ep64": {
+      "episode": 64,
+      "air_date": "2026-10-16",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep63",
+      "status": "published",
+      "exception": null
+    },
+    "ep65": {
+      "episode": 65,
+      "air_date": "2026-10-21",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep64",
+      "status": "published",
+      "exception": null
+    },
+    "ep66": {
+      "episode": 66,
+      "air_date": "2026-10-23",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep65",
+      "status": "in_production",
+      "exception": null
+    }
+  }
+}

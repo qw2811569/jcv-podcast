@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-news-recovered/podcast/tools/collect-research-news.test.mjs"
+  ],
+  "exit": 0,
+  "stdout_path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-news-controller-direct-test.stdout",
+  "stderr_path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-news-controller-direct-test.stderr",
+  "boundary": "Recovered Cloud patch only; original candidate unchanged; direct collector suite; no consumer integration claimed"
+}

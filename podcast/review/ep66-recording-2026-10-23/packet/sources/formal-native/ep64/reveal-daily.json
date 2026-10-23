@@ -1,0 +1,204 @@
+{
+  "_purpose": "開獎窗內逐日 OHLC。②格 stage_a 紅天數 guard 的唯一輸入。",
+  "_denominator": "官方交易日數 5；個股停牌不縮小分母（contract stage_a.denominator）",
+  "_series_note": "series[code][0] 是報酬基準日（close_start），stage_a 只算它之後的交易日；留著是為了算第一個觀察日的「對前日收漲」。",
+  "episode": "ep64",
+  "base_day": "2026-10-08",
+  "price_window": {
+    "start": "2026-10-08",
+    "end": "2026-10-16"
+  },
+  "observation_window": {
+    "start": "2026-10-12",
+    "end": "2026-10-16"
+  },
+  "official_trading_days": 5,
+  "official_source_sha256": {
+    "2026-10-08": {
+      "twse": "422b901857918c8df0785e043573430c72de1d41e57fd95d1d19bf51280a750b",
+      "tpex": "c29b797c081333d58f8f3a1401f1707ab190f63fef838d1ed2df81e121b5723e"
+    },
+    "2026-10-12": {
+      "twse": "751e476118121fcb88f9866626b330a46cebbf73499f1bd86a692eae908fcb33",
+      "tpex": "632a602b5461eba6c2603a3fffab484265e117693e472c9b1efd7463937eb7ac"
+    },
+    "2026-10-13": {
+      "twse": "c2ea1b78d2ac4bea1d32d39cb2bb6b3b855439b536484811da6aee8ef01c1bb9",
+      "tpex": "5dbfb8ac17ff59922adb9cdbb6e222779afd1820bec3dcfd6b460cb18f70289f"
+    },
+    "2026-10-14": {
+      "twse": "ae4130fce7ae47e3243ed9cb4b430934fd8fead0f3f659bf57f1af7841becac7",
+      "tpex": "bb9eb04535f2a4a76b81dc557c973dd8147348c3a7e445bdb2893605bcec4f95"
+    },
+    "2026-10-15": {
+      "twse": "643d217156ace5fd938a25fc2938e85102e4eb23daefcd41485f74f87adf1a5a",
+      "tpex": "659015b2c883d5f11e06da3243b07805233d1b943e2bbcbe39556451135ddb7f"
+    },
+    "2026-10-16": {
+      "twse": "a47b6f885d1e9932d52b1647cf906caeb8fc8ce901b5f83b9afa38778d8d1a12",
+      "tpex": "4fd67739db7fb3fa0fd3b83d23d13f31b71d830eb1ccf999f286e2e9a1661e1c"
+    }
+  },
+  "series": {
+    "4763": [
+      {
+        "date": "2026-10-08",
+        "open": 46.55,
+        "close": 46.65
+      },
+      {
+        "date": "2026-10-12",
+        "open": 46.7,
+        "close": 46.85
+      },
+      {
+        "date": "2026-10-13",
+        "open": 46.75,
+        "close": 46.65
+      },
+      {
+        "date": "2026-10-14",
+        "open": 46.75,
+        "close": 47.3
+      },
+      {
+        "date": "2026-10-15",
+        "open": 46.8,
+        "close": 46.5
+      },
+      {
+        "date": "2026-10-16",
+        "open": 46.85,
+        "close": 47.65
+      }
+    ],
+    "4915": [
+      {
+        "date": "2026-10-08",
+        "open": 63.5,
+        "close": 63.3
+      },
+      {
+        "date": "2026-10-12",
+        "open": 63.3,
+        "close": 63.4
+      },
+      {
+        "date": "2026-10-13",
+        "open": 63,
+        "close": 63.5
+      },
+      {
+        "date": "2026-10-14",
+        "open": 64,
+        "close": 64.2
+      },
+      {
+        "date": "2026-10-15",
+        "open": 64,
+        "close": 63.4
+      },
+      {
+        "date": "2026-10-16",
+        "open": 63.8,
+        "close": 62.7
+      }
+    ],
+    "4979": [
+      {
+        "date": "2026-10-08",
+        "open": 570,
+        "close": 565
+      },
+      {
+        "date": "2026-10-12",
+        "open": 571,
+        "close": 582
+      },
+      {
+        "date": "2026-10-13",
+        "open": 563,
+        "close": 535
+      },
+      {
+        "date": "2026-10-14",
+        "open": 536,
+        "close": 588
+      },
+      {
+        "date": "2026-10-15",
+        "open": 560,
+        "close": 542
+      },
+      {
+        "date": "2026-10-16",
+        "open": 551,
+        "close": 520
+      }
+    ],
+    "6488": [
+      {
+        "date": "2026-10-08",
+        "open": 1180,
+        "close": 1130
+      },
+      {
+        "date": "2026-10-12",
+        "open": 1110,
+        "close": 1115
+      },
+      {
+        "date": "2026-10-13",
+        "open": 1070,
+        "close": 1015
+      },
+      {
+        "date": "2026-10-14",
+        "open": 1020,
+        "close": 1020
+      },
+      {
+        "date": "2026-10-15",
+        "open": 950,
+        "close": 923
+      },
+      {
+        "date": "2026-10-16",
+        "open": 936,
+        "close": 902
+      }
+    ],
+    "6672": [
+      {
+        "date": "2026-10-08",
+        "open": 505,
+        "close": 555
+      },
+      {
+        "date": "2026-10-12",
+        "open": 551,
+        "close": 598
+      },
+      {
+        "date": "2026-10-13",
+        "open": 560,
+        "close": 539
+      },
+      {
+        "date": "2026-10-14",
+        "open": 551,
+        "close": 592
+      },
+      {
+        "date": "2026-10-15",
+        "open": 554,
+        "close": 570
+      },
+      {
+        "date": "2026-10-16",
+        "open": 599,
+        "close": 591
+      }
+    ]
+  }
+}

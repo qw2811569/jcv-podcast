@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""檢查原話/施工/原總帳對照；不驗收產品或正式環境。"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+
+def validate(data):
+    requirements = data['requirements']
+    work_orders = data['work_orders']
+    by_requirement = {item['id']: item for item in requirements}
+    by_work_order = {item['id']: item for item in work_orders}
+    assert len(requirements) == len(by_requirement) == 25, 'REQUIREMENT_COUNT'
+    assert set(by_requirement) == {f'U{n:02}' for n in range(1, 26)}, 'REQUIREMENT_MISSING'
+    assert len(work_orders) == len(by_work_order) == 16, 'WORK_ORDER_COUNT'
+    assert set(by_work_order) == {f'C{n:02}' for n in range(16)}, 'WORK_ORDER_MISSING'
+    for item in requirements:
+        assert item.get('quote', '').strip(), f"EMPTY_QUOTE:{item['id']}"
+        assert hashlib.sha256(item['quote'].encode()).hexdigest() == item.get('quote_sha256'), f"QUOTE_CHANGED:{item['id']}"
+        assert item.get('work_orders'), f"UNASSIGNED:{item['id']}"
+        for task in item['work_orders']:
+            assert task in by_work_order, f'UNKNOWN_WORK_ORDER:{task}'
+            assert item['id'] in by_work_order[task]['requirements'], 'REVERSE_REQUIREMENT_MISSING'
+    for item in work_orders:
+        assert item.get('owner', '').strip(), f"EMPTY_OWNER:{item['id']}"
+        assert set(item['requirements']) == {
+            req['id'] for req in requirements if item['id'] in req['work_orders']
+        }, f"REQUIREMENT_MAPPING:{item['id']}"
+        if item['status'] in {'done', 'complete', 'accepted'}:
+            assert item.get('proof'), f"DONE_WITHOUT_PROOF:{item['id']}"
+    old = data['legacy_ledger']
+    entries = old['entries']
+    assert len(entries) == old['total'] == 73, 'LEGACY_COUNT'
+    assert {entry['id'] for entry in entries} == set(range(1, 74)), 'LEGACY_ID_MISSING'
+    assert all(entry.get('original_work_order') and entry.get('status_at_read') for entry in entries), 'LEGACY_SCOPE_LOST'
+    assert data['production_episode'] == 'ep66' and data['latest_episode_correction'] == 'U25', 'EP66_CORRECTION_LOST'
+    assert by_requirement['U25']['quote'] == '講錯，是要錄ep66', 'EP66_QUOTE_CHANGED'
+    assert 'C13' in by_requirement['U12']['work_orders'], 'OTHER_REPO_EXCLUSION_LOST'
+    return {'status': 'PLAN_COVERAGE_PASS', 'requirements': 25, 'work_orders': 16,
+            'legacy_entries': 73, 'product_accepted': False}
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('manifest', nargs='?', type=Path, default=Path(__file__).with_name('requirements.json'))
+    args = parser.parse_args()
+    try:
+        print(json.dumps(validate(json.loads(args.manifest.read_text())), ensure_ascii=False))
+    except (AssertionError, KeyError, ValueError, TypeError) as error:
+        print(json.dumps({'status': 'PLAN_COVERAGE_REJECT', 'error': str(error)}, ensure_ascii=False))
+        raise SystemExit(1)

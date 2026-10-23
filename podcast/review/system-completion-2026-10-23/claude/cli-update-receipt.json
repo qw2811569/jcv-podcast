@@ -1,0 +1,18 @@
+{
+  "observed_at": "2026-10-23T04:48:06.744672+00:00",
+  "command_path": "/home/chenkuichen/.local/bin/claude",
+  "physical_binary": "/home/chenkuichen/.local/share/claude/versions/2.1.309",
+  "before_version": "2.1.309",
+  "updater_command": [
+    "claude",
+    "update"
+  ],
+  "updater_stdout": "Current version: 2.1.309\nChecking for updates to latest version...\nClaude Code is up to date (2.1.309)",
+  "updater_exit": 0,
+  "after_stdout": "2.1.309 (Claude Code)",
+  "after_exit": 0,
+  "native_cloud_canary": "session_01NLeVUdp7fdTTLHxaof5Coy",
+  "canary_command": "Python os.execvp claude --cloud (same PATH resolution)",
+  "status": "UP_TO_DATE_NATIVE_CLOUD_CREATED",
+  "scope": "CLI and dispatch only; no content/native-desktop acceptance"
+}

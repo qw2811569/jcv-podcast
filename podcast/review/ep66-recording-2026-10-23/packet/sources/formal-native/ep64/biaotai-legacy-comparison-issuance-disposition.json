@@ -1,0 +1,9 @@
+{
+  "schema_version": "biaotai-legacy-comparison-disposition/v1",
+  "experiment_id": "r065-legacy-q234-v1",
+  "episode": "ep64",
+  "phase": "issuance",
+  "status": "INADMISSIBLE",
+  "recorded_at": "2026-10-17T14:53:54.499Z",
+  "reason": "R065 comparison: window drift"
+}

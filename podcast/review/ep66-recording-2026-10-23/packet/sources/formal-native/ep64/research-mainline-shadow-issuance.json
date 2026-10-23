@@ -1,0 +1,77 @@
+{
+  "contract_version": "research-mainline-shadow-issuance-v3",
+  "strategy_id": "research-mainline-shadow-v1",
+  "episode": "ep64",
+  "cohort_kind": "WEEKLY",
+  "sequence": 7,
+  "status": "FROZEN",
+  "selection_date": "2026-10-16",
+  "issued_at": "2026-10-16T16:59:40+08:00",
+  "evidence_as_of": "2026-10-16",
+  "policy_ref": {
+    "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+    "version": "research-mainline-shadow-v3",
+    "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+  },
+  "execution": {
+    "entry_date": "2026-10-19",
+    "entry_timing": "FIRST_TRADING_DAY_OPEN",
+    "exit_date": "2026-10-23",
+    "skipped_closed_dates": [],
+    "friday_close_entry_allowed": false
+  },
+  "calls": [
+    {
+      "kind": "CASH",
+      "reason": "r2 提案 CASH（零檔），回應 ep64/research-mainline-mutual-review-2026-10-16.md 中 Codex 追加互審的三項拒簽理由；Codex 已明示支持零檔 CASH，爭點只在語氣與因果範圍，本版不改結論、不換來源、不湊檔。窗口由 v3 官方日曆 ep64/research-mainline-trading-calendar-2026-10-16.json 推導：2026-10-19(Mon) 開盤進場、2026-10-23(Fri) 收盤出場，窗口內無休市；這是預定觀察窗，不是已發生的成交或報酬。lane 只用 MARKET＝sector-board.preclose.json 回讀的 2026-10-08(Thu) 收盤→2026-10-15(Thu) 收盤，未含選股日 2026-10-16(Fri)，屬研究用暫定 lane，不是正式資格簽核。【CASH 的範圍】本決策只主張：在本輪已研究且已取得證據的候選中（穎崴 6515、鴻勁 7769 兩檔深挖，及旺矽 6223、穩懋 3105、杰力 5299、鴻海 2317、曜越 3540 等比較／初篩），沒有任何一檔同時取得「窗口內、有日期、可能產生新資訊的催化」與「已驗、市場尚未反映的事實型預期差」，因此沒有一檔有足以承擔風險、排在現金前面的正面證據。這不是普遍否定證明：多數名冊公司未完整研究，未研究不是證偽；2026-10-15 18:33 之後新增的 MOPS 場次未看到；不宣稱全市場不存在機會，也不宣稱已研究的候選下週不會上漲（回應拒簽第 3 點）。【穎崴 6515】有窗口內 2026-10-19(Mon) 至 2026-10-21(Wed) 國泰海外 NDR，lane 5,615→5,055 為 −9.97% 反轉；但 2026-Q2 對 2025-Q2 營收年增 131.44%（兩期原額重算；公司稿 131.47%，口徑差異未單方定論，公開引用另核），毛利率 38.33% 對 48.97%、營益率 23.42% 對 30.22% 下滑，9 月營收月減 26.69%；凍結 MOPS 摘要只寫說明營運概況。本輪沒有證據顯示路演會交付新的獲利指引，這只表示重估假說尚未證成，不證明路演必無新資訊。【鴻勁 7769】lane 5,925→5,225 為 −11.81% 反轉，2026-Q2 營收年增 100.4%，但毛利率 56.09% 對 58.64%、營益率 48.47% 對 52.92% 年減。元大美國 NDR 2026-10-13(Tue) 至 2026-10-20(Tue) 選股前已開始，窗口只重疊 2026-10-19(Mon)、2026-10-20(Tue) 尾段，美國場次時區未核清。淘汰理由限定為：本輪未驗到尾段會揭露的公司層級新增資訊，也未驗到市場尚未反映的預期差。凍結名冊列的附檔名 776920260730M001.pdf 只證明名冊當時列的是該檔，不證明之後沒有新簡報、口頭指引或其他公開資訊；「尾段不可能產生新資訊」不是本決策的主張（回應拒簽第 2 點）。候選池 7769 reason 中「窗口內無新資訊事件」「2026-06 以來股價自高點約 −36% 顯示市場在定價週期／估值收縮」是 Claude memo 的研究判斷紀錄，本 r2 不把它們當作 CASH 的事實依據，只讀作「本輪未驗得」；−36% 來自 FinMind 未還原日線，公司行動未核，不能識別下跌成因。9 月營收與台積電 2026-10-15(Thu) 盤後第四季財測（Claude 讀 SEC 官方原文，Codex 互審另開確認發布日）只用來確認「這些資訊在進場前已公開」的時間先後；不推定 2026-10-16(Fri) 或 2026-10-19(Mon) 開盤已反映多少，也不據此推論鴻勁需求或全部重估路徑。Claude memo 提出的反彈假說（本週跌勢屬總經恐慌、若退潮則基本面較硬的設備股先反彈）依賴尚未驗證的總經推論：總經敘事只來自新聞標題與搜尋摘要，沒有具名共識、完整公司事件覆蓋或讀過全文的總經證據；它不是已驗利空成因，也不是剩餘上漲路徑的定論，只是本輪未取得足以選 STOCK 的公司層級證據（回應拒簽第 1 點，撤回 v1「剩下的上漲路徑是總經恐慌退潮，不是可驗的研究路徑」的排他寫法）。【同業比較】旺矽 6223 過去同期利潤率最穩（毛利率 58.37% 對 58.29%、營益率 34.43% 對 32.77%），但窗口內無場次，且只比較過去獲利品質，不代表較便宜或未來報酬較高；穩懋 3105 本業由虧轉盈（營益率 14.11% 對 −3.15%），但第三季法說 2026-10-23(Fri) 14:00 晚於出場 13:30 收盤，當次結果來不及在持有期驗證，不斷言沒有會前行情，只是本輪未取得可驗預期差與相對價格；杰力 5299 以本業衰退淘汰（營益率 10.91% 對 21.04%），2026-10-21(Wed) 15:00 法說在窗口內、其後仍有兩個交易日可反應，不以流動性淘汰；曜越 3540 暫定 lane +5.04% 屬動能，只能叫趨勢股；雅特力-KY、瀚宇博、精成科場次晚於出場收盤；鴻海 2317 未驗到新財測或訂單增量，Claude 的 90 個五日窗口頻率只是 scratch 探索，不作排除依據。大中 6435、宏捷科 8086 同期財務未取得，缺資料只限制選 STOCK，不升格為已驗證劣於現金。【cash_comparison】現金勝過本輪已研究的每一檔，是因為它們都缺少足以承擔風險的正面證據，而不是已證明它們都不會漲；現金不會達成 >10% 目標，這是承擔的機會成本。Claude 的流動性（2026-10-15 成交額 < 0.5 億）與大型低波動判斷是自訂判斷、非 policy 門檻，本 CASH 不依賴它們。【數字口徑】本提案引用的 lane 與三率只代表原件內部一致與 Python 重算相符，尚未完成官方 raw 重播與當日新聞雙證，不替公開稿、卡面或任何 STOCK lane 預先簽通過。【已知缺口】ep64 未封存任何候選財報原件，同期三率只來自兩方讀回且相互一致的 MOPS 舊季數字；未做具名共識、前瞻估值、法人 flow＋stock 交叉；大中、宏捷科同期財務與久正 6167 行情缺；截點口徑為資訊上限 2026-10-16(Fri) 13:30、實際盤後研究，未宣稱盤前凍結。這些缺口限制能否選 STOCK，與主動 CASH 共存。",
+      "reentry_checkpoint": "2026-10-19(Mon) 至 2026-10-21(Wed) 穎崴 NDR：是否有可定時、公開的新獲利／產能利用或毛利指引，若只重述舊營收與長期展望＝重估假說未獲支持。2026-10-20(Tue) 鴻勁 NDR 結束前：是否有公開、可定時的新出貨、接單看法或新簡報；本輪未驗到不等於不存在，若後續查得，只供下一個選股週研究，無則短期催化假說到期。2026-10-21(Wed) 15:00 杰力法說：是否交付具體訂單、產品組合與本業利潤路徑，只有業外淨利＝不升級。2026-10-23(Fri) 14:00 穩懋第三季法說：已在本週出場後，只供下一個選股週研究。這些都是未來驗證計畫，不是已發生資訊；本週 CASH 不得事後改成事前 STOCK，新證據只供下一個選股週五在自己的新截點重新研究，屆時須依 checker 定義重驗 lane（≤3%）、同期三率、窗口內具名催化與同層比較。"
+    }
+  ],
+  "source_refs": [
+    {
+      "role": "MAINLINE",
+      "path": "data/strategy-evaluation/research-mainline-shadow-v1.md",
+      "sha256": "6072e81af63387ba71feaf4962d7998c26f1d0da7912ddfc7cab17729093f929"
+    },
+    {
+      "role": "UNIVERSE",
+      "path": "ep64/research-mainline-candidate-universe-2026-10-16.json",
+      "sha256": "697756278f8d994b2a4c0b9d21354d0fbc25607ff78d9f39fa384acfc3d4388d"
+    },
+    {
+      "role": "CATALYST",
+      "path": "ep64/editorial-intake-sources/preclose/mops-conferences-sii-202610.json",
+      "sha256": "a7d0a138d1603fff93bd1746586e9682ca86244f4beb01795e701922dc418f42"
+    },
+    {
+      "role": "CATALYST",
+      "path": "ep64/editorial-intake-sources/preclose/mops-conferences-otc-202610.json",
+      "sha256": "58dcb677f431a9b55e9f4cb730fe57e33002afccf370917f1408d5e7ae6a6da3"
+    },
+    {
+      "role": "MARKET",
+      "path": "ep64/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "sha256": "0ddf1a36f600b2cd6857cc8f3fe86912e4bc5089f868b0b36988194e94f877c6"
+    },
+    {
+      "role": "CODEX_MEMO",
+      "path": "ep64/research-mainline-codex-2026-10-16.md",
+      "sha256": "e3e989caa2966d4d9157238e4ac827db91ef3afefa1430cc85a9d27d70d8c3f8"
+    },
+    {
+      "role": "CLAUDE_MEMO",
+      "path": "ep64/research-mainline-claude-2026-10-16.md",
+      "sha256": "bfd5ca88b53eedf14d4b29e5558fbd2efc93f4af1edc9f889b7c0bd4c93466e1"
+    },
+    {
+      "role": "MUTUAL_REVIEW",
+      "path": "ep64/research-mainline-mutual-review-r2-2026-10-16.md",
+      "sha256": "00b7ebacf38de3092c2cb7a9a3d36bd7060703eb345acc19aacbdb0de749d679"
+    },
+    {
+      "role": "CALENDAR",
+      "path": "ep64/research-mainline-trading-calendar-2026-10-16.json",
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+    }
+  ]
+}

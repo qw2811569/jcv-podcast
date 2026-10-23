@@ -1,0 +1,42 @@
+{
+  "positive": {
+    "status": "PLAN_COVERAGE_PASS",
+    "requirements": 25,
+    "work_orders": 16,
+    "legacy_entries": 73,
+    "product_accepted": false
+  },
+  "negative_cases": [
+    {
+      "case": "missing_requirement",
+      "rejected": true,
+      "reason": "REQUIREMENT_COUNT"
+    },
+    {
+      "case": "missing_legacy_id",
+      "rejected": true,
+      "reason": "LEGACY_COUNT"
+    },
+    {
+      "case": "empty_owner",
+      "rejected": true,
+      "reason": "EMPTY_OWNER:C00"
+    },
+    {
+      "case": "false_done",
+      "rejected": true,
+      "reason": "DONE_WITHOUT_PROOF:C15"
+    },
+    {
+      "case": "lost_episode_correction",
+      "rejected": true,
+      "reason": "EP66_CORRECTION_LOST"
+    },
+    {
+      "case": "changed_quote",
+      "rejected": true,
+      "reason": "QUOTE_CHANGED:U02"
+    }
+  ],
+  "product_accepted": false
+}

@@ -1,0 +1,7 @@
+P3 C09：錄後口吻維護接線。使用者已明示平行施工並要求Claude桌面日後能維護文案。請實作一個有界修正，非僅提案。
+固定來源：repo qw2811569/jcv-podcast，基底 ee1f967dab3a0c369d6616fac52178a30d437eaf，分支 p3/b3-r2-completion-20261022。先核對commit。你不獨自作業，不改別線檔案、不回退既有修改，不merge/deploy，不操作正式機、Notion或音訊。
+檔案ownership：podcast/tools/voice-lexicon-candidates.py、podcast/tools/lib/post-transcript-voice.mjs，以及兩者對應既有測試；可新增小測試helper。不得修改R036 Cowork-owned的 voice-lexicon-奎叔.md、pre-write-transcript-review.md、script-vs-delivery.py、voice-edit-verify.py、voice-lexicon-attribution.py。不要改owner-rulings/profile或budget政策。
+已發現：現有voice-lexicon候選 through ep63 的 eligible母體最後只到ep56；ep57-60、ep62因無draft.md但已有cowork/staged/broadcast-script.md被排除；ep61、ep63因上架音檔可能混廣告而正確排除。status=GAP且候選approval=pending。本輪目標是修合法來源發現及明確維護回執，不放鬆廣告/講者/ASR/已錄binding證據。
+先讀既有select_pair工具介面與測試：若已支援 --include-staged，請在Code-owned候選producer中顯式採用受驗staged選擇（不要改Cowork-owned helper）。只選同一集的合法可比稿；必須保留目前原件SHA/bytes、來源/排除理由、CANDIDATE_ONLY與待Cowork審核，不能把staged存在就當錄音當時原稿已證。能核對recording binding就核；缺原件需回GAP，不自動重綁。廣告未分離與訪談講者未分離仍排除。不是全頻道自由新詞發掘，不自動入詞庫或新增禁語，不用口吻詞密度證明自然。
+測試：有canonical draft正常選；只有合法staged時進候選並標來源限制；不符同集或來源漂移拒絕；廣告/講者未分離仍不進母體；重跑冪等且原稿/逐字稿bytes不變；producer失敗回GAP而不留舊READY。至少一條從runPostTranscriptVoice真consumer到候選JSON的行為測試，不能只測schema。不要為過測試改工具排除規則。若底層介面無法在ownership內完成，交精確反例及最小需Cowork處理的工單，勿代改protected檔。
+交付：同scope實作與測試、繁中報告 podcast/review/system-completion-2026-10-23/claude/voice-maintenance-result.md 與 JSON來源/測試收據；測試需列scope不冒native或formal。可commit+push自有分支，回傳真branch/commit，便於主責從GitHub回收。最多1實作+1針對修正，不無限改版。這輪 EP65已發布保護；使用者更正今天做EP66，不能重開EP65或改既有錄音。

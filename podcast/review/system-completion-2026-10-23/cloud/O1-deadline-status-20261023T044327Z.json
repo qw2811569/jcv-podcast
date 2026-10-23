@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-23T04:43:27.765624+00:00",
+  "finished_at": "2026-10-23T04:43:28.238018+00:00",
+  "exit": 1,
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adae54a3a788323b6d5fae65747d87a"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast",
+  "stdout_path": "podcast/review/system-completion-2026-10-23/cloud/O1-deadline-status-20261023T044327Z.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-23/cloud/O1-deadline-status-20261023T044327Z.stderr",
+  "stdout_sha256": "75f2063263b3bb6960cbe8c2a44cc58a3d463389c56ae92c180ab1bf285e121f",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

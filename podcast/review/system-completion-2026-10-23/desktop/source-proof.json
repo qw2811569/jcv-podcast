@@ -1,0 +1,183 @@
+{
+  "schema": "p3-desktop-design-source-proof/v1",
+  "status": "SOURCE_REVIEW_ONLY_NO_NATIVE_ACCEPTANCE",
+  "createdAt": "2026-10-23T12:43:49.025563+08:00",
+  "physicalRoot": "/home/chenkuichen/app/jcv-podcast",
+  "candidateRoot": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022",
+  "candidateHead": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "sharedContext": {
+    "status": "PASS",
+    "revision": 84,
+    "stateSha256": "a4c0e1ae6ab4498a5daa5a0eec080f766848939e27a0e9bfef0495cccec675d0"
+  },
+  "graph": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "tier": "Verify",
+    "searches": [
+      "ep65 flow",
+      "ep65 app intake",
+      "ep65 candidate consumer"
+    ],
+    "searchHasMore": false,
+    "coveragePaths": 17,
+    "coverageHasMore": false,
+    "relevantGaps": [
+      "podcast/tools excluded",
+      ".claude excluded",
+      "method docs metadata_changed",
+      "new local review docs not_tracked"
+    ],
+    "fallback": "candidate exact source and main-local documents read; no absence claim from graph"
+  },
+  "sources": [
+    {
+      "role": "candidate",
+      "path": "podcast/tools/ep65-flow.mjs",
+      "bytes": 88623,
+      "sha256": "df24e6081ab7c96b20212c13f702d4dd4ec4161d962ae2e4221ef78e779a2afe"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/tools/ep65-app-intake.py",
+      "bytes": 21923,
+      "sha256": "c8f2b51a1f5aebd9f85fb4147b6b0d4932fe4a9f767333a4ba65f7401405814a"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/tools/ep65-app-receive.mjs",
+      "bytes": 9339,
+      "sha256": "360d5b1b0e63e725f788e1ece881fa74a0c3e5d97eeea64f501c089382d9f00c"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/tools/ep65-candidate-consumer.mjs",
+      "bytes": 28397,
+      "sha256": "9ce31ecf656f5d34631252042fd65e2c34c88446eea856b76f80d8e9b3f6efbf"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/tools/ep65-candidate-review.mjs",
+      "bytes": 18681,
+      "sha256": "19bbe90026acea287fd930723a6236758b1a6479d59e0f3543658f424f510ab0"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/tools/ep65-flow-adapter.mjs",
+      "bytes": 1990,
+      "sha256": "949a9313897b5ecaf3a88e42b8dc13895d1e14da61f853e699e5eb35a5b82fff"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/tools/ep65-selection-delivery.mjs",
+      "bytes": 3178,
+      "sha256": "6c89337d5fadcdb3ec6f8c9da9e7d57e200806d260240b402d486cbbb6984de6"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/tools/ep65-writer-lock.mjs",
+      "bytes": 6172,
+      "sha256": "ccb5099c4f1ed3a24a003156194fdb5994d7f6ee2d533356505d8ef06778d9e6"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/tools/ep65-distribution.py",
+      "bytes": 24655,
+      "sha256": "9e4ed9a97ff4882d18e6aa837917827ad1e032cedd0c2b081a8f6e072541a364"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/tools/ep65-package-proof.py",
+      "bytes": 17365,
+      "sha256": "5331f966edeea9ab8e0d8a50495c0280dc88c328bdafa1ae033a45ac5f3f9944"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "bytes": 82412,
+      "sha256": "e5d2ccda40de6ffd24335336f28bf8c48ea98950c98120163197ea70aa39a578"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/tools/podcast-friday-author-trigger.sh",
+      "bytes": 2203,
+      "sha256": "3fb8956b4526e8cc88baeb55136c83b9f1f472583d7277d195d9a0e3be96e0d3"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/cowork-workflow.md",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/editorial-method.md",
+      "bytes": 35950,
+      "sha256": "6b8f4f7f5a346d90d249682f3de02d93f41c1e85ec85199380ed03f534c9751d"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/EPISODE-PLAYBOOK.md",
+      "bytes": 77768,
+      "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5"
+    },
+    {
+      "role": "candidate",
+      "path": ".claude/skills/podcast-episode/SKILL.md",
+      "bytes": 9992,
+      "sha256": "3f5777c5c2b853d7e0de731028fc117c9163b07b48a2805fe41f2585e33a36bd"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d3-authorA-operations.md",
+      "bytes": 3753,
+      "sha256": "0fa38f1928eb264b233cd55d2a89522f3cf911b14d3195a310dd43ee827f1379"
+    },
+    {
+      "role": "candidate",
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/SKILL.md",
+      "bytes": 7993,
+      "sha256": "95b08c00ed476abded7d4e0406043d15f711930280f37c30b730f653803b4d0c"
+    },
+    {
+      "role": "main-local",
+      "path": "podcast/review/workflow-optimization-2026-10-23/recommendations.md",
+      "bytes": 10858,
+      "sha256": "b77f9477ce3bdc48f14d0d6676eacc41309f5d0afcf8f08cf9c0f7a20e5e0a54"
+    },
+    {
+      "role": "main-local",
+      "path": "docs/superpowers/plans/2026-10-20-p3-completion.md",
+      "bytes": 38369,
+      "sha256": "38884ff2422ccc807fc60efa7bfbd3ed8100a7292116bfa3b8734578d622d859"
+    },
+    {
+      "role": "main-local",
+      "path": "podcast/review/product-walkthrough-2026-10-23/how-to-use.md",
+      "bytes": 3706,
+      "sha256": "97b29705f8fe6298d9c8cc4b62c02d928656907147f5decde9122881c0832822"
+    },
+    {
+      "role": "main-local",
+      "path": "podcast/review/product-walkthrough-2026-10-23/root-native-publication-acceptance.json",
+      "bytes": 6246,
+      "sha256": "726fe53228bc8c7a85ad21a3ecab6991c49bdb7d35f3f7e1309f4f07a5f00b8e"
+    }
+  ],
+  "officialCapabilityReferences": [
+    "https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork",
+    "https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile",
+    "https://support.claude.com/en/articles/12512180-use-skills-in-claude",
+    "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+  ],
+  "boundaries": {
+    "producerCodeChanged": false,
+    "externalCheckoutChanged": false,
+    "frozenTreeChanged": false,
+    "nativeDesktopTested": false,
+    "nativePhoneTested": false,
+    "formalOperated": false,
+    "notionWritten": false
+  }
+}

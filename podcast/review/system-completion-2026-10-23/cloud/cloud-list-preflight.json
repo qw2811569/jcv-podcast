@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-23T04:40:36.587181+00:00",
+  "finished_at": "2026-10-23T04:40:37.383780+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "cloud",
+    "list",
+    "--json"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast",
+  "stdout_path": "podcast/review/system-completion-2026-10-23/cloud/cloud-list-preflight.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-23/cloud/cloud-list-preflight.stderr",
+  "stdout_sha256": "c25fc5dba6cf9b545ae10e961254c0d5676d778249f51f040ee358eddec76285",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
