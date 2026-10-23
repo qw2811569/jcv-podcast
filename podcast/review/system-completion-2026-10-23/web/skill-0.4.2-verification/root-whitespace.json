@@ -1,0 +1,28 @@
+{
+  "schema": "p3-skill-native-patch-whitespace/v1",
+  "at": "2026-10-23T09:40:06.650457+00:00",
+  "full": {
+    "exit": 2,
+    "stdout": "podcast/review/system-completion-2026-10-23/web/skill-0.4.2-verification/owned-source.patch:72: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/web/skill-0.4.2-verification/owned-source.patch:73: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/web/skill-0.4.2-verification/owned-source.patch:78: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/web/skill-0.4.2-verification/owned-source.patch:81: trailing whitespace.\n+ \npodcast/review/system-completion-2026-10-23/web/skill-0.4.2-verification/owned-source.patch:86: trailing whitespace.\n+ \n",
+    "stderr": ""
+  },
+  "preserved_patch": {
+    "path": "podcast/review/system-completion-2026-10-23/web/skill-0.4.2-verification/owned-source.patch",
+    "sha256": "626ebdc7d39a77c27c5baaedc215253dd3ced0bab1e54d4c2c140345e7b96889"
+  },
+  "source_and_docs": {
+    "argv": [
+      "git",
+      "diff",
+      "--cached",
+      "--check",
+      "--",
+      ".",
+      ":(exclude)podcast/review/system-completion-2026-10-23/web/skill-0.4.2-verification/owned-source.patch"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "patch_normalized": false
+}

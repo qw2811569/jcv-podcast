@@ -14,7 +14,7 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 | C05 | 真 Cloud 唯一 R1 六檔回收；Pi 關閉 raw SHA／當週日期／空 refs 三反例，synthetic research83／writing84 inputs 真 build→freeze→check→context 通過，root exact pins 接受，commit4007ccae | 真 W08 採用未提供；EP64九refs仍缺exact原件／遠端POST401；不以synthetic或先前原件缺留推論正式不存在 |
 | C06 | 同窗capture1跨phase沿用，跨集inner body拒用／合法刷新與unavailable、舊history保留；真EP65已錄marker擋住capture/model，C05/C06唯一R1接受 | prior-debt canonical producer仍未接、EP65 actual缺；U29新增EP66用語修訂已真Cloud回收並接受供本人讀稿，最新6e25f884；未代採用或實錄 |
 | C07 | 成本票一次修正 25/25，Pi 原三反例及正向 ACCEPT_NARROW，commit 5be514ec | runtime closure、同條件前後耗時 |
-| C08 | Skill 0.4舊Pi兩次重建原件保留；新版0.4.1從已接受commit e9666668的voice／R072精確建包，root核12entries／8canonical／8裁示，當前21/21，ACCEPT_BUILT_ONLY；新ZIP與一次設定說明已備。新版沒有另宣稱Pi重建 | 未安裝／未驗實際帳號；C05已接受，normal候選真Cloud103bfee已回收；Pi thread1c9c0a84初審REJECT，跨root額度、同bytes parent、完成原件完整性、週五pair四阻點已列唯一R1已真派session_019xrzBJsXMKvpCTnrJLQquo，未接受六檔source；真私人範圍／網頁讀取／原件回傳 D1–D3 待驗 |
+| C08 | Skill0.4.0／0.4.1與舊Pi重建原件保留；最新0.4.2從已接受c630c956的editorial／voice及R073精確建包，21/21一次通過，root獨立核12entries／8canonical／9裁示，ACCEPT_BUILT_ONLY；比較、瓶頸與影響標準已帶入，未另宣稱新Pi重建 | 未安裝／未驗實際帳號；C05已接受，normal候選真Cloud103bfee已回收；Pi thread1c9c0a84初審REJECT，跨root額度、同bytes parent、完成原件完整性、週五pair四阻點已列唯一R1已真派session_019xrzBJsXMKvpCTnrJLQquo，未接受六檔source；真私人範圍／網頁讀取／原件回傳 D1–D3 待驗 |
 | C09 | 真 Cloud 初版被拒，一次修正後獨立 8 probes／9 真 caller ACCEPT_NARROW，commit 3e4dc736 | 原桌面建議→本集原句→錄後實錄閉環，不自動入詞庫 |
 | C10 | U29唯一真Cloud R1精確回收；Pi原thread同點28contexts／112真CLI關閉原5RED，23原正例無退化，當前owned suites只跑一次81/81、exit0；root七pins窄接受並push e9666668，R069／舊rulings／原件保全並同步本人工作樹；新版Skill0.4.1已納入 | 原Cloud80/81、exit1與初次import失敗保留；Pi舊driver未讀Node spec計數的暫判也保留，只讀回同stdout更正。語意長距離等仍靠整稿互審，正式生效待部署；0 further fix／0I3 |
 | C11 | 同私人原生 Artifact Version3 已發布／逐 byte 讀回；Cloud 1280／390 互動實測，原 URL 不變 | native viewer／本人手機、正式圖卡雙審未證；展示與 runtime 分列 |
@@ -42,3 +42,5 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 - GTC Berlin已於10/21–22舉行，本集應納入。官方DSX POD把機櫃配線／電源／液冷等預整合測試移至工廠；場地水電冷卻網路先備妥，官方稱現場部署由六個月縮至最快14天，early2027為交付目標。不能與800V量產畫等號，也不等於從空地兩週蓋完機房。Delta／Wistron／QCT／Foxconn(Ingrasys)同列夥伴，未揭訂單／排他性。
 - U34「只為他服務」精確主詞、「四個月」口徑及「七台」原聲未取得；不直接否定本人所聽，也不升格為已驗事實。官方通用transcript實為3/16，未誤當10/21。查證見 cloud/EP66-U34-Wistron-primary-check/；真Pi本集研究在repo根 cloud/EP66-U32-GTC-pi-research/，native thread由root envelope核為83872484-a56a-44b3-85e0-bdb1ca3cb253。
 - C08初審G1為140/140 isolated，G2為5組通過／3組真反例失敗，不能拼成全CI綠燈。原Pi REJECT與owner原planned139/140失敗保留；僅派一次兩檔R1，與新增文案／U33稿後調查分開。
+
+U35永久標準已直接依本人原話追加R073（不取代R072），單一正文在editorial-method.md〈數字與技術要有比較、瓶頸與影響〉，voice只指回。root保留main既有editorial差異，只插新節；沒有新增keyword gate、欄位或審查輪。新版Skill0.4.2 ZIP 160116 bytes／SHA99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c；帳號安裝／真往返仍待驗。EP66初補稿8cc62bc4已回收但未套稿，因交付目標被寫成否定現況、保固責任分攤兩句需收斂，唯一窄R1已真派session_01YD6C6rAM2uQTRyRjxhzcD3；待精確回收後更新讀稿檔，U30三具名缺口照留。

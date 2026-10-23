@@ -1,0 +1,125 @@
+{
+  "schema": "jcv-desktop-skill-build/1",
+  "status": "BUILT_NOT_INSTALLED",
+  "skill_id": "jcv-podcast-desktop-writer",
+  "skill_version": "0.4.2",
+  "zip_name": "jcv-podcast-writer-0.4.2.zip",
+  "zip_bytes": 160116,
+  "zip_sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c",
+  "skill_md_sha256": "a203cf7cf330a69c3201e356d25b660d04c0a58668be40f2b5f7e50194c89dca",
+  "source_manifest_sha256": "aeb71b6d78c85f7a13c07c2da9d8f08bb527fa671f1979cccf023b87dd3e4921",
+  "file_count": 12,
+  "files": [
+    {
+      "path": "SKILL.md",
+      "origin": "authored",
+      "bytes": 8796,
+      "sha256": "a203cf7cf330a69c3201e356d25b660d04c0a58668be40f2b5f7e50194c89dca"
+    },
+    {
+      "path": "references/canonical/EPISODE-PLAYBOOK.md",
+      "origin": "canonical",
+      "source_repo_path": "podcast/EPISODE-PLAYBOOK.md",
+      "transform": "exact bytes",
+      "bytes": 77768,
+      "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5"
+    },
+    {
+      "path": "references/canonical/audience-and-tone.md",
+      "origin": "canonical",
+      "source_repo_path": "podcast/audience-and-tone.md",
+      "transform": "exact bytes",
+      "bytes": 34030,
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+    },
+    {
+      "path": "references/canonical/cowork-workflow.md",
+      "origin": "canonical",
+      "source_repo_path": "podcast/cowork-workflow.md",
+      "transform": "exact bytes",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04"
+    },
+    {
+      "path": "references/canonical/editorial-method.md",
+      "origin": "canonical",
+      "source_repo_path": "podcast/editorial-method.md",
+      "transform": "exact bytes",
+      "bytes": 37646,
+      "sha256": "0e90bf26251e06ddf20cba61a37a1d21e926a187c320268c54f45f26004c60ea"
+    },
+    {
+      "path": "references/canonical/owner-rulings-excerpt.jsonl",
+      "origin": "canonical-extract",
+      "source_repo_path": "podcast/decisions/owner-rulings.jsonl",
+      "transform": "exact JSONL lines selected by id, listed order",
+      "bytes": 12088,
+      "sha256": "c6b65c5477e4d0f954f0e64d1312a88eed5ab7469155906902e82ee15b8b7830"
+    },
+    {
+      "path": "references/canonical/pre-write-transcript-review.md",
+      "origin": "canonical",
+      "source_repo_path": "podcast/pre-write-transcript-review.md",
+      "transform": "exact bytes",
+      "bytes": 6861,
+      "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+    },
+    {
+      "path": "references/canonical/production-guideline.md",
+      "origin": "canonical",
+      "source_repo_path": "podcast/production-guideline.md",
+      "transform": "exact bytes",
+      "bytes": 31787,
+      "sha256": "f67df8dab2de03d557b1f325c769ca3e986d919c17da7c99a2de09d1c92e001f"
+    },
+    {
+      "path": "references/canonical/voice-lexicon-奎叔.md",
+      "origin": "canonical",
+      "source_repo_path": "podcast/voice-lexicon-奎叔.md",
+      "transform": "exact bytes",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    },
+    {
+      "path": "references/canonical/voice-profile-奎叔.md",
+      "origin": "canonical",
+      "source_repo_path": "podcast/voice-profile-奎叔.md",
+      "transform": "exact bytes",
+      "bytes": 31332,
+      "sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232"
+    },
+    {
+      "path": "references/delivery-contract.md",
+      "origin": "authored",
+      "bytes": 5386,
+      "sha256": "99c2d3b4f7a644ae69b19ccfe71b1c54ecae3c3c31c77bfbba9891d417c900f6"
+    },
+    {
+      "path": "references/source-manifest.json",
+      "origin": "authored",
+      "bytes": 4568,
+      "sha256": "aeb71b6d78c85f7a13c07c2da9d8f08bb527fa671f1979cccf023b87dd3e4921"
+    }
+  ],
+  "provenance": [
+    {
+      "source_repo_path": "podcast/review/system-completion-2026-10-23/desktop/desktop-contract.md",
+      "bytes": 25058,
+      "sha256": "cd3e73beaf3fbaefa59c4080da74f04007fa0b04da531ef48986050f8343c990",
+      "packaged": false
+    },
+    {
+      "source_repo_path": "podcast/review/system-completion-2026-10-23/web-primary-entry.md",
+      "bytes": 3775,
+      "sha256": "f27f64fb9f1d28c02137d869cf6911e6730c6234e0b7019f9e878cbf1f1f92ba",
+      "packaged": false
+    }
+  ],
+  "episode_binding": "PROGRAM_PROVIDED_SESSION_PACKET",
+  "account_install_performed": false,
+  "native_desktop_verified": false,
+  "toolchain": {
+    "python": "3.12.3",
+    "zlib": "1.3"
+  }
+}

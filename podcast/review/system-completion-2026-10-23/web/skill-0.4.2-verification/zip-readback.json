@@ -1,0 +1,231 @@
+{
+  "schema": "jcv-skill-0.4.2-independent-zip-readback/v1",
+  "at": "2026-10-23T09:36:43.737903+00:00",
+  "status": "PASS_BUILT_BYTES_ONLY",
+  "scope": "Exact integration source only; no statement that main canonical bytes match this ZIP.",
+  "accepted_canonical_commit": "c630c956ff369dcff509ecea93256e81d685d5bb",
+  "skill_version": "0.4.2",
+  "zip": {
+    "path": "podcast/review/system-completion-2026-10-23/web/jcv-podcast-writer-0.4.2.zip",
+    "bytes": 160116,
+    "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+  },
+  "entry_count": 12,
+  "canonical_count": 8,
+  "ruling_ids": [
+    "R043",
+    "R044",
+    "R045",
+    "R049",
+    "R069",
+    "R070",
+    "R071",
+    "R072",
+    "R073"
+  ],
+  "entries": [
+    {
+      "path": "SKILL.md",
+      "bytes": 8796,
+      "sha256": "a203cf7cf330a69c3201e356d25b660d04c0a58668be40f2b5f7e50194c89dca",
+      "matches_exact_current_integration_source": true,
+      "zip_mode": "0o100444"
+    },
+    {
+      "path": "references/canonical/EPISODE-PLAYBOOK.md",
+      "bytes": 77768,
+      "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5",
+      "matches_exact_current_integration_source": true,
+      "zip_mode": "0o100444"
+    },
+    {
+      "path": "references/canonical/audience-and-tone.md",
+      "bytes": 34030,
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45",
+      "matches_exact_current_integration_source": true,
+      "zip_mode": "0o100444"
+    },
+    {
+      "path": "references/canonical/cowork-workflow.md",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04",
+      "matches_exact_current_integration_source": true,
+      "zip_mode": "0o100444"
+    },
+    {
+      "path": "references/canonical/editorial-method.md",
+      "bytes": 37646,
+      "sha256": "0e90bf26251e06ddf20cba61a37a1d21e926a187c320268c54f45f26004c60ea",
+      "matches_exact_current_integration_source": true,
+      "zip_mode": "0o100444"
+    },
+    {
+      "path": "references/canonical/owner-rulings-excerpt.jsonl",
+      "bytes": 12088,
+      "sha256": "c6b65c5477e4d0f954f0e64d1312a88eed5ab7469155906902e82ee15b8b7830",
+      "matches_exact_current_integration_source": true,
+      "zip_mode": "0o100444"
+    },
+    {
+      "path": "references/canonical/pre-write-transcript-review.md",
+      "bytes": 6861,
+      "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a",
+      "matches_exact_current_integration_source": true,
+      "zip_mode": "0o100444"
+    },
+    {
+      "path": "references/canonical/production-guideline.md",
+      "bytes": 31787,
+      "sha256": "f67df8dab2de03d557b1f325c769ca3e986d919c17da7c99a2de09d1c92e001f",
+      "matches_exact_current_integration_source": true,
+      "zip_mode": "0o100444"
+    },
+    {
+      "path": "references/canonical/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942",
+      "matches_exact_current_integration_source": true,
+      "zip_mode": "0o100444"
+    },
+    {
+      "path": "references/canonical/voice-profile-奎叔.md",
+      "bytes": 31332,
+      "sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232",
+      "matches_exact_current_integration_source": true,
+      "zip_mode": "0o100444"
+    },
+    {
+      "path": "references/delivery-contract.md",
+      "bytes": 5386,
+      "sha256": "99c2d3b4f7a644ae69b19ccfe71b1c54ecae3c3c31c77bfbba9891d417c900f6",
+      "matches_exact_current_integration_source": true,
+      "zip_mode": "0o100444"
+    },
+    {
+      "path": "references/source-manifest.json",
+      "bytes": 4568,
+      "sha256": "aeb71b6d78c85f7a13c07c2da9d8f08bb527fa671f1979cccf023b87dd3e4921",
+      "matches_exact_current_integration_source": true,
+      "zip_mode": "0o100444"
+    }
+  ],
+  "manifest_pins_all_exact": true,
+  "old_six_canonical_entries_unchanged": true,
+  "old_eight_selected_ruling_lines_unchanged": true,
+  "authored_delivery_and_provenance_unchanged": true,
+  "source_before_unchanged_except_two_owned_manifest_and_test_files": true,
+  "preserved_source_files": [
+    {
+      "path": "podcast/tools/build-desktop-writer-skill.py",
+      "bytes": 15387,
+      "sha256": "29cfc4f65a414a48e06fa2fc267f98337a8887710abf2616e6409000ae2e3ba5",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/skills/desktop-writer/SKILL.md",
+      "bytes": 8796,
+      "sha256": "a203cf7cf330a69c3201e356d25b660d04c0a58668be40f2b5f7e50194c89dca",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/skills/desktop-writer/references/delivery-contract.md",
+      "bytes": 5386,
+      "sha256": "99c2d3b4f7a644ae69b19ccfe71b1c54ecae3c3c31c77bfbba9891d417c900f6",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/web/one-time-setup.md",
+      "bytes": 2012,
+      "sha256": "9683798b19adfb4feab27d4f8a3281ff05076d09092671d235e28f5850c2fa67",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/cowork-workflow.md",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/editorial-method.md",
+      "bytes": 37646,
+      "sha256": "0e90bf26251e06ddf20cba61a37a1d21e926a187c320268c54f45f26004c60ea",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/EPISODE-PLAYBOOK.md",
+      "bytes": 77768,
+      "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/audience-and-tone.md",
+      "bytes": 34030,
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/production-guideline.md",
+      "bytes": 31787,
+      "sha256": "f67df8dab2de03d557b1f325c769ca3e986d919c17da7c99a2de09d1c92e001f",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/pre-write-transcript-review.md",
+      "bytes": 6861,
+      "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/voice-profile-奎叔.md",
+      "bytes": 31332,
+      "sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "bytes": 61494,
+      "sha256": "bbadf484f40dabdc69b6fe33944c6daa0ed10ec9f89f18ec0909a94007ab14c1",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/desktop-contract.md",
+      "bytes": 25058,
+      "sha256": "cd3e73beaf3fbaefa59c4080da74f04007fa0b04da531ef48986050f8343c990",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/web-primary-entry.md",
+      "bytes": 3775,
+      "sha256": "f27f64fb9f1d28c02137d869cf6911e6730c6234e0b7019f9e878cbf1f1f92ba",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/web/jcv-podcast-writer-0.4.0.zip",
+      "bytes": 157736,
+      "sha256": "ddcb41eeb22e7ce4993a66c03b182fc5cabd103988af2625ae5ac6bb8225f6c4",
+      "same_c630_native_blob": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/web/jcv-podcast-writer-0.4.1.zip",
+      "bytes": 158665,
+      "sha256": "00074a7eeda273f3981abec74a766289e667ab01f177ddce75bc507b602fc172",
+      "same_c630_native_blob": true
+    }
+  ],
+  "determinism": {
+    "method": "existing builder.archive over independently reconstructed current source byte map, in memory only",
+    "new_cli_invocations": 0,
+    "new_output_files": 0,
+    "identical_zip_bytes": true,
+    "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+  },
+  "account_install_performed": false,
+  "native_web_verified": false,
+  "tests_or_models_invoked_by_this_readback": false
+}
