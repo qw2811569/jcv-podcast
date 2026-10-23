@@ -1,0 +1,26 @@
+{
+  "status": "ADAPTER_IMPLEMENTED_WAITING_FIRST_PI_REVIEW",
+  "base": "8d95d274297ae1cd16a720796e67f03151aef07b",
+  "origin_ref": "p3/event-runtime-adapter-base-20261023",
+  "direct_tests": {
+    "argv": "node --test podcast/tools/build-cowork-brief.test.mjs podcast/tools/check-cowork-brief.test.mjs podcast/tools/lib/event-runtime-context.test.mjs",
+    "node": "v22.22.2",
+    "exit": 0,
+    "tests": 211,
+    "pass": 211,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "claims": {
+    "adapter_implemented": true,
+    "core_accepted": false,
+    "c06_r1_accepted": false,
+    "whole_system_done": false,
+    "independent_pi_pending": true
+  },
+  "notes": [
+    "builder binding/inheritance test added after the sole direct-suite invocation; syntax checked only"
+  ]
+}
