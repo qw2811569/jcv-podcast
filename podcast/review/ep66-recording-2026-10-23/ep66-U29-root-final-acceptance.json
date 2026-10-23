@@ -1,0 +1,116 @@
+{
+  "schema": "ep66-owner-style-root-acceptance/v1",
+  "at": "2026-10-23T08:19:54.393288+00:00",
+  "verdict": "ACCEPT_CONTENT_FOR_OWNER_RECORDING_REVIEW",
+  "requirement": "U29",
+  "initial_native_session": "session_01FiXoxdqxncqBj8C8ip7QSE",
+  "initial_native_commit": "835bc4bf56e020302ac608d30225181a14b02fa5",
+  "fix_native_session": "session_0147u7vNT6JR2XDgHnXEV3Ar",
+  "fix_native_branch": "claude/ep66-u29-text-fix-kxdokg",
+  "fix_native_commit": "6e25f884ba0da2541a983573b9bf3cd7b0ebae2e",
+  "base": "4487b6f3322eea55220fef8165021943e3468c04",
+  "new_copy_changes": 33,
+  "targeted_fidelity_fix_clauses": 2,
+  "exact_final_fix_only": true,
+  "files": [
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 10608,
+      "sha256": "c094f27be3dd4d8db6bef2abdd312db28bf2bde3179fc2f4aadfcca789da7202"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "bytes": 11081,
+      "sha256": "46a5eef915d8669195808f20f930e8202029248970259f666d706967dfa2a540"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md",
+      "bytes": 34201,
+      "sha256": "fb62e9f54e2d1a6470e0e149cc5748fbaef2ddebc1228c04ddd1ed6fcedb16f1"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/owner-style-changes.md",
+      "bytes": 12252,
+      "sha256": "c6f5f99a519ff71ce767091333336d83a1ca31abf29d3c5e3dc43e52e1701232"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/owner-style-fix-result.json",
+      "bytes": 10629,
+      "sha256": "7d3cadab4dd9967e25af8c99ccad5822246fa80fa86a0c2969b900022f0971ce"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/owner-style-fix.md",
+      "bytes": 3493,
+      "sha256": "7b7b473906c433c0ec42c08d0f0f4950399af1717234ce9de2ed0df85ba63e31"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/owner-style-result.json",
+      "bytes": 30031,
+      "sha256": "e0aba0b1dc324ace03a814605f5845dd3dd0ee3f68de0b4584d9445a459c5b62"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/title-and-description.md",
+      "bytes": 5149,
+      "sha256": "7468ab73864d14dd52ac03d3fad0ca7d9af92510916cea746fd7fbf714ee452a"
+    }
+  ],
+  "projection": [
+    {
+      "subject": "I2",
+      "argv": [
+        "node",
+        "<new scratch>/formatter.mjs",
+        "<new scratch>/input.md"
+      ],
+      "exit": 0,
+      "projection_bytes": 10205,
+      "projection_sha256": "2a10bc9adaf27e1888e7fe8989b0bcad5a661a3634db8c040498d525609104e1",
+      "byte_identical": true,
+      "stderr": ""
+    },
+    {
+      "subject": "U29-fixed",
+      "argv": [
+        "node",
+        "<new scratch>/formatter.mjs",
+        "<new scratch>/input.md"
+      ],
+      "exit": 0,
+      "projection_bytes": 10608,
+      "projection_sha256": "c094f27be3dd4d8db6bef2abdd312db28bf2bde3179fc2f4aadfcca789da7202",
+      "byte_identical": true,
+      "stderr": ""
+    }
+  ],
+  "parser_sha256": "3da67161e1bb1bf84f361cb15e0efeeefa4cfaf0d1d571641c9f54b800295325",
+  "root_formatter_sha256": "afe4de5fad9cc01de18e158b3f57fe4921a131b848aa852f9384f7d6f766e26e",
+  "checks": {
+    "native_scope_only8_deliverables": true,
+    "final_fix_only2_clauses": true,
+    "I2_and_initial_U29_review_prefixes_preserved": true,
+    "opening_closing_and_holdings_verbatim": true,
+    "number_token_sets_equal_I2": true,
+    "number_check_is_not_full_semantic_proof": true,
+    "root_read_all_changed_clauses_for_fact_and_condition_fidelity": true,
+    "original_sources_and_guide_and_author_results_unchanged": true,
+    "final_Claude_four_question_selfreview_present": true,
+    "main_and_integration_exact_mirror": true
+  },
+  "guard_work": "C10 new money matcher currently Pi REJECT, unique fix pending; not claimed automatically verified",
+  "budgets": {
+    "new_owner_instruction_after_I2": true,
+    "new_full_drafts": 0,
+    "U29_targeted_fix_used": 1,
+    "U29_additional_fixes_allowed": 0,
+    "new_independent_whole_script_reviews": 0,
+    "integration_I3": false,
+    "formal_usage_state_changed": false
+  },
+  "owner_adopted": false,
+  "recorded": false,
+  "published": false,
+  "formal": false,
+  "system_recording_ready": false,
+  "previous_I2_acceptance_preserved": true,
+  "remaining_dependencies": "All prior named research/formal/native/publication gaps retained in candidate-review; content handoff is separate."
+}

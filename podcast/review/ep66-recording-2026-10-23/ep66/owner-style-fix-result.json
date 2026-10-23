@@ -1,0 +1,272 @@
+{
+ "schema": "ep66-owner-style-U29-fix-result/1",
+ "episode": "ep66",
+ "revision": "R1+I2+U29+U29-F1F2",
+ "ticket": "U29 text ticket: single same-point fix F1/F2 after root per-diff review",
+ "owner_words_verbatim": "剛剛這個repo無預警斷線，繼續原本的作業外，我剛剛有在你別的對話說我討厭英文直譯過來的文案 像是新錢 ep66的稿子優化一下",
+ "generated_at_utc": "2026-10-23T08:15:48+00:00",
+ "base_commit": "835bc4bf56e020302ac608d30225181a14b02fa5",
+ "base_branch": "origin/claude/ep66-broadcast-script-elthr7",
+ "base_verified_full_sha": true,
+ "base_parent": "4487b6f3322eea55220fef8165021943e3468c04",
+ "original_u29_commit_preserved": true,
+ "work_branch": "claude/ep66-u29-text-fix-kxdokg",
+ "commit": "see git log of work_branch (this file is part of that commit; it cannot contain its own commit SHA)",
+ "fix_attempt": "1 of 1",
+ "integration3_reopened": false,
+ "state_reset": false,
+ "usage_reset": false,
+ "new_research": false,
+ "new_sources": false,
+ "new_independent_review": false,
+ "files": {
+  "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md": {
+   "before": {
+    "bytes": 11069,
+    "sha256": "1cd90144639229bdb879ffc116931a345cc626b26b5804f03e5ed644743fef3e"
+   },
+   "after": {
+    "bytes": 11081,
+    "sha256": "46a5eef915d8669195808f20f930e8202029248970259f666d706967dfa2a540"
+   },
+   "changed": true,
+   "changed_lines": [
+    19,
+    71
+   ]
+  },
+  "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt": {
+   "before": {
+    "bytes": 10596,
+    "sha256": "f32cbcf9be333bb9d08b5b1df1b5c834e4b95a5c312a1629641b48b9db43062b"
+   },
+   "after": {
+    "bytes": 10608,
+    "sha256": "c094f27be3dd4d8db6bef2abdd312db28bf2bde3179fc2f4aadfcca789da7202"
+   },
+   "changed": true,
+   "changed_lines": [
+    15,
+    63
+   ],
+   "regenerated_by_formatter": true,
+   "hand_edited": false
+  },
+  "podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md": {
+   "before": {
+    "bytes": 28802,
+    "sha256": "735c61bd7e6de00c68e6b8a830e23306927e28341d0df92ccdf5817ac3ac632f"
+   },
+   "after": {
+    "bytes": 34201,
+    "sha256": "fb62e9f54e2d1a6470e0e149cc5748fbaef2ddebc1228c04ddd1ed6fcedb16f1"
+   },
+   "changed": true,
+   "append_only": true,
+   "appended_section": "## 11. U29-F1／F2 同點修正（2026-10-23，追加；root 逐差分核對後唯一一次）",
+   "section_10_marked_as_835bc_old": true
+  },
+  "podcast/review/ep66-recording-2026-10-23/ep66/owner-style-fix.md": {
+   "before": null,
+   "after": {
+    "bytes": 3493,
+    "sha256": "7b7b473906c433c0ec42c08d0f0f4950399af1717234ce9de2ed0df85ba63e31"
+   },
+   "new_file": true
+  },
+  "podcast/review/ep66-recording-2026-10-23/ep66/owner-style-fix-result.json": {
+   "before": null,
+   "after": "this file (cannot pin itself)",
+   "new_file": true
+  }
+ },
+ "candidate_review_prefix_preserved": {
+  "prefix_bytes": 28802,
+  "prefix_sha256": "735c61bd7e6de00c68e6b8a830e23306927e28341d0df92ccdf5817ac3ac632f",
+  "equals_before": true
+ },
+ "untouched": [
+  "owner-style-result.json",
+  "owner-style-changes.md",
+  "author-result.json",
+  "repair-result.json",
+  "integration-I2-result.json",
+  "sources.json",
+  "title-and-description.md",
+  "recording-guide.md"
+ ],
+ "changes": [
+  {
+   "id": "U29-F1",
+   "md_line": 19,
+   "txt_line": 15,
+   "before": "出貨量變大、毛利率還往上，對做伺服器整機的生意是好消息。",
+   "after": "營收預估調高、毛利率也往上修，對做伺服器整機的生意是好消息。",
+   "reason": "verified fact is Supermicro preliminary revenue above prior guidance and higher preliminary gross margin; revenue upgrade does not imply actual shipment volume increased"
+  },
+  {
+   "id": "U29-F2",
+   "md_line": 71,
+   "txt_line": 63,
+   "before": "整櫃的單價高，良率、安裝、保固跟售後服務的成本也跟著變高，營收先出來，毛利不一定跟著出來。",
+   "after": "整櫃的單價高，還得顧良率，也要負擔安裝、保固和售後服務的成本。營收先出來，毛利不一定跟著出來。",
+   "reason": "yield is a performance measure, not a cost item; new wording does not assert these costs have generally risen"
+  }
+ ],
+ "projection": {
+  "formatter_script_sha256": "0e4dcab08045b88885df628042d28541bcca898e6d410972783db64161970a9a",
+  "parser_sha256": "3da67161e1bb1bf84f361cb15e0efeeefa4cfaf0d1d571641c9f54b800295325",
+  "before_md_reproduces_before_txt": true,
+  "after_md_reproduces_after_txt": true
+ },
+ "line_counts": {
+  "md": 104,
+  "txt": 93,
+  "unchanged": true
+ },
+ "preserved_verbatim": {
+  "opening": "大家好，歡迎收聽韭菜之聲，我是奎叔。",
+  "holdings": "最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。",
+  "closing": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，下禮拜三見。"
+ },
+ "text_readback": {
+  "txt_lines": 93,
+  "read_in_full_by_author": true,
+  "scope": "two sentences semantics + other body/numbers/dates/conditions/open/close/holdings unchanged; no broad style re-scan"
+ },
+ "checks": [
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "<scratchpad>/formatter.mjs",
+    "<scratchpad>/before-broadcast-script.md"
+   ],
+   "exit": 0,
+   "stdout": "<projection stdout omitted; 10596 bytes; compared byte-for-byte>",
+   "stderr": "",
+   "note": "stdout byte-identical to 835bc EP66-口播稿.txt: True"
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "<scratchpad>/formatter.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md"
+   ],
+   "exit": 0,
+   "stdout": "<projection stdout omitted; 10608 bytes; compared byte-for-byte>",
+   "stderr": "",
+   "note": "stdout byte-identical to new EP66-口播稿.txt: True"
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "python3",
+    "tools/voice-edit-verify.py",
+    "<scratchpad>/before-broadcast-script.md",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md"
+   ],
+   "exit": 0,
+   "stdout": "=== 事實不變檢查（只看這四項）===\n  PASS  阿拉伯數字集合\n  PASS  中文數字集合\n  PASS  標題結構\n  PASS  event-review marker\n\n=== 口吻指標變化（參考值，不影響 PASS／FAIL）===\n                  原稿        修訂\n破折號                0         0\n粗體                 0         0\n否定式                0         0\n口吻層                4         4\n口吻/萬            12.5      12.4   （他逐字稿 107–140）\n中文字數           3,211     3,215\n\n總結：PASS — 四項硬比較都相同。**不代表公司名／語意／事實沒被動到**，那四項以外要人眼複核。\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "python3",
+    "tools/voice-edit-verify.py",
+    "<scratchpad>/before-txt.txt",
+    "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt"
+   ],
+   "exit": 0,
+   "stdout": "=== 事實不變檢查（只看這四項）===\n  PASS  阿拉伯數字集合\n  PASS  中文數字集合\n  PASS  標題結構\n  PASS  event-review marker\n\n=== 口吻指標變化（參考值，不影響 PASS／FAIL）===\n                  原稿        修訂\n破折號                0         0\n粗體                 0         0\n否定式                0         0\n口吻層                4         4\n口吻/萬            12.8      12.8   （他逐字稿 107–140）\n中文字數           3,121     3,125\n\n總結：PASS — 四項硬比較都相同。**不代表公司名／語意／事實沒被動到**，那四項以外要人眼複核。\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/lint-deliverable.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md"
+   ],
+   "exit": 0,
+   "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/lint-deliverable.mjs",
+    "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt"
+   ],
+   "exit": 0,
+   "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/check-cowork-style.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md"
+   ],
+   "exit": 0,
+   "stdout": "{\n  \"ok\": true,\n  \"audits\": [\n    {\n      \"schema_version\": \"cowork-style-audit/v1\",\n      \"file\": \"review/ep66-recording-2026-10-23/ep66/broadcast-script.md\",\n      \"profile\": \"script\",\n      \"scope\": \"mechanical-style-only\",\n      \"ok\": true,\n      \"metrics\": {\n        \"characters\": 3641,\n        \"em_dash_groups\": 0,\n        \"bold_spans\": 0,\n        \"bold_characters\": 0,\n        \"bold_spans_per_1000_chars\": 0,\n        \"phrase_occurrences\": 0,\n        \"phrases_per_1000_chars\": 0,\n        \"han_characters\": 3215,\n        \"voice_occurrences\": 4,\n        \"voice_per_10000_han_chars\": 12.4,\n        \"voice_density_severity\": \"review\"\n      },\n      \"findings\": []\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/check-humanizer.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md"
+   ],
+   "exit": 0,
+   "stdout": "PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/check-script-repetition.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md"
+   ],
+   "exit": 0,
+   "stdout": "PASS review/ep66-recording-2026-10-23/ep66/broadcast-script.md repetition scan；語意取捨仍須依 editorial-method.md〈同集論點重複〉完成內容互審。\n",
+   "stderr": ""
+  }
+ ],
+ "automation_verified_de_literal": false,
+ "new_u29_matcher_run": false,
+ "new_u29_matcher_note": "root separate ticket; not claimed",
+ "not_run": [
+  "full CI",
+  "npm install",
+  "ASR",
+  "audio",
+  "network",
+  "FinMind",
+  "model",
+  "sub-review",
+  "Notion",
+  "VM",
+  "check-recording-ready.mjs"
+ ],
+ "still_unverified": [
+  "new U29 automatic matcher (root separate ticket)",
+  "TXT 11 question sentence 組裝廠出貨變多 left as-is (outside F1/F2 scope)",
+  "owner reading/adoption",
+  "all prior named sources and formal GAPs retained"
+ ],
+ "manual_content_for_owner_reading": true,
+ "owner_adopted": false,
+ "owner_recorded": false,
+ "published": false,
+ "formal_recording_gate_passed": false,
+ "formal": false,
+ "system_recording_ready": false,
+ "self_pass_claimed": false
+}

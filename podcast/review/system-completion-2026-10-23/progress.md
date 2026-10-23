@@ -2,7 +2,7 @@
 
 狀態：施工中，未完工、未部署。Claude 網頁版為主要入口；本人 U28「還沒設定／不確定」保留為帳號設定尚未核實，不假定已啟用。本輪 29 筆原話、16 施工包、73 舊 ID 已逐項對照，R6 覆蓋檢查及 18 個負例通過；這是計畫完整性，不是產品驗收。
 
-GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在 PR29。最新已 push 的程式 commit `4007ccae9346d9bab18d9ca03f5e3fd75c13f62d` 為 C05/C06 唯一 R1 六檔窄接受；C03 raw transport 在 `4487b6f3`。斷線後從同 Pi thread 只讀回收已完成報告，沒有再審或重跑；兩票原 REJECT 與作者環境失敗均保留。EP66 I2 原內容接受保留，U29 新指示的去英文直譯修訂已另派真 Claude 雲端，未回收不冒新版。所有接受均限隔離整合樹及各票證據，不當正式使用。
+GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在 PR29。最新已 push 的程式 commit `4007ccae9346d9bab18d9ca03f5e3fd75c13f62d` 為 C05/C06 唯一 R1 六檔窄接受；C03 raw transport 在 `4487b6f3`。斷線後從同 Pi thread 只讀回收已完成報告，沒有再審或重跑；兩票原 REJECT 與作者環境失敗均保留。EP66 I2原接受保留，U29真Claude原版835bc與唯一兩句同點修正6e25已回收；root完整差分／真TXT projection核對後接受供本人讀稿，main/integration已更新。所有接受均限隔離整合樹及各票證據，不當正式使用。
 
 | 包 | 目前可核結果 | 仍須完成 |
 |---|---|---|
@@ -12,16 +12,16 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 | C03 | O2 v1／C03-R1 原文語意重播、真 CLI、7 個 query 前守門及同 3 raw／8 refs 全鏈 synthetic 正例接受，commit a39a8dca；新 raw transport 唯一 R1 真 Cloud 回收，Pi Node24 真 query／collector→pin 兩組共 30 cases 關閉原三 RED，root 四 exact pins ACCEPT_NARROW，commit 4487b6f3 | 原初版 REJECT／作者 symlink permission gap 完整保留；今天零 live FinMind，完整 symlink／unsafe-root 矩陣、合法預算下真原文讀回、最終 CI／正式仍待 |
 | C04 | EP66 兩份獨立 memo、官方技術／公司原頁、Pi 方向及最終正文主張核對；訂單階段不混淆 | 錄後實際採用與下一期新證據持續回收，不能由本集成稿代簽系統接線 |
 | C05 | 真 Cloud 唯一 R1 六檔回收；Pi 關閉 raw SHA／當週日期／空 refs 三反例，synthetic research83／writing84 inputs 真 build→freeze→check→context 通過，root exact pins 接受，commit4007ccae | 真 W08 採用未提供；EP64九refs仍缺exact原件／遠端POST401；不以synthetic或先前原件缺留推論正式不存在 |
-| C06 | 同窗capture1跨phase沿用，跨集inner body拒用／合法刷新與unavailable、舊history保留；真EP65已錄marker擋住capture/model，C05/C06唯一R1接受 | prior-debt canonical producer仍未接、EP65 actual缺；U29新增EP66用語修訂在真Claude session_01FiXoxdqxncqBj8C8ip7QSE，待root回收核對 |
+| C06 | 同窗capture1跨phase沿用，跨集inner body拒用／合法刷新與unavailable、舊history保留；真EP65已錄marker擋住capture/model，C05/C06唯一R1接受 | prior-debt canonical producer仍未接、EP65 actual缺；U29新增EP66用語修訂已真Cloud回收並接受供本人讀稿，最新6e25f884；未代採用或實錄 |
 | C07 | 成本票一次修正 25/25，Pi 原三反例及正向 ACCEPT_NARROW，commit 5be514ec | runtime closure、同條件前後耗時 |
-| C08 | Skill 0.4 網頁入口建包、21/21、Pi 兩次重建逐 byte 一致，ACCEPT_BUILT_ONLY，commit 9b8fc9a5；一次設定說明已交 | 未安裝／未驗實際帳號；C05已接受，新full base4007ccae的normal packet/raw3/同額度候選正準備真Cloud派送，真私人範圍／網頁讀取／原件回傳 D1–D3 待驗 |
+| C08 | Skill 0.4 網頁入口建包、21/21、Pi 兩次重建逐 byte 一致，ACCEPT_BUILT_ONLY，commit 9b8fc9a5；一次設定說明已交 | 未安裝／未驗實際帳號；C05已接受，新full base4007ccae的normal packet/raw3/同額度候選已真Cloud派送session_01WMUanK3mCk1bCHnEzaNASp，尚未回收，真私人範圍／網頁讀取／原件回傳 D1–D3 待驗 |
 | C09 | 真 Cloud 初版被拒，一次修正後獨立 8 probes／9 真 caller ACCEPT_NARROW，commit 3e4dc736 | 原桌面建議→本集原句→錄後實錄閉環，不自動入詞庫 |
-| C10 | R069共用linter／口播／圖卡；R070/R071引用更正，R045/R049維護；本人U29新增反對「新錢」等英文直譯，真Codex Cloud task_e_6adb14a7ff5c8323a0d5d7f5977f09b0已派 | U29共用規則、台灣自然用語、金融正例與日常true-negative待Cloud回收／Pi；Skill需隨已接受canonical更新重建，正式生效待受控部署 |
+| C10 | R069原用語攔截保留；U29真CodexCloud初版81/81，Pi獨立28語境抓到5RED（保留現金漏報、換鈔／一般消費誤報），原件完整保留 | 唯一R1 task_e_6adb185c92348323aff3b3045213433c已派，限matcher＋兩tests；未接受、不更新Skill到候選canonical，正式生效待後續部署 |
 | C11 | 同私人原生 Artifact Version3 已發布／逐 byte 讀回；Cloud 1280／390 互動實測，原 URL 不變 | native viewer／本人手機、正式圖卡雙審未證；展示與 runtime 分列 |
 | C12 | O1 防第三稿、錄完停止、原修訂／nonce 預算保留 | 原生自然 timer／通知與真目的地讀回 |
 | C13 | 五份舊 source archives 經私人 draft GitHub 保存／全下載核 SHA 後，精確回收 1,407,329,988 bytes；原六小時清理 timer 有自然執行 | 持續保留 latest／驗收原件／鎖，低容量警報不改為成功；不碰持倉看板 |
 | C14 | ee1f967 舊四 required CI 原證保留；本輪原生刷新證 old b761 operator 已成功，P3 lane 改跑另一舊版 08424695，新 jobs 排隊，非 VM 掛掉 | 新樹封版／全 closure pins／一次完整同樹 required CI，再沿原 native／staging／手機／正式／自然交付驗收 |
-| C15 | 正式 active EP66/fri；80 檔來源逐 hash；持倉答覆已收；真 Claude I2 6cead9af 僅改預定三處、主筆重做當版自審、root exact diff／TXT 投影通過，commit 2cf74351 | U29已要求文案去英文直譯，真Claude雲端修訂中；I2原稿／原接受保留，現無新交易答覆不重問，不代簽本人採用／錄完／正式 gate／發布 |
+| C15 | EP66 U29真Claude原835bc＋唯一2句同點修正6e25f884，33處自然用語／財務口徑核對；root8交付scope、原開收尾／持倉／數字、真MD→TXT projection通過並更新本人讀稿檔 | 尚待本人採用／錄音；formal gate／發布依舊具名缺項，圖卡不倒灌讀稿阻擋；I1/I2、原R0/R1/I2／U29原件保留、不再開第三整合 |
 
 維護分工依 R045／R049：三支口吻程式由 Code 維護；有具體候選時，Claude Code 在有實錄後提詞庫及回看流程窄 diff，Codex 核歸屬／實錄。binding 可作證據，並非新增前置門檻；不要求每集硬提。原 R036 誤引已用 R070／R071 append 更正，沒有新造本人裁示。
 

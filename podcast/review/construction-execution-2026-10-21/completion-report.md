@@ -12,7 +12,7 @@ C08-R1舊比較線的來源反例仍REJECT，8檔source已還原/隔離，不啟
 五份舊source壓縮檔已存私人draft GitHub release、全下載核SHA，再精確回收1,407,329,988 bytes（約1.31GiB）；最新ee1f與驗收原件保留。原六小時清理timer持續執行，status2是資料碟低容量警報。持倉看板由他方處理，本線不操作。手機本人採用、Notion全文、staging、正式與自然通知仍按原界線待驗；本人錄音/發布不代填。
 
 本人U28回覆帳號「還沒設定／不確定」，先備[一次設定說明](../system-completion-2026-10-23/web/one-time-setup.md)與已驗ZIP；不假定Google Drive、程式執行或Skill已開啟，其他工程繼續。
-本人U29斷線後要求接續原工、EP66去英文直譯；原話已完整納入29項／16包／73舊ID，R6與18負例通過。EP66去「新錢」等用語已真派Claude雲端session_01FiXoxdqxncqBj8C8ip7QSE；共用文案攔截另派Codex Cloud task_e_6adb14a7ff5c8323a0d5d7f5977f09b0，待回收與審查。
+本人U29斷線後要求接續原工、EP66去英文直譯；原話已完整納入29項／16包／73舊ID，R6與18負例通過。EP66去「新錢」等用語已由真Claude原835bc與唯一2句修正6e25f884完成；root差分／真MD→TXT逐byte核對後已更新本人讀稿。共用文案初版被Pi抓到5個語境反例，唯一CodexCloud R1 task_e_6adb185c92348323aff3b3045213433c在跑，未當完成。C08 normal staging已真派Claude session_01WMUanK3mCk1bCHnEzaNASp，待回收。
 <!-- SYSTEM-COMPLETION-20261023-END -->
 
 <!-- DEV-STORAGE-20261022 -->
