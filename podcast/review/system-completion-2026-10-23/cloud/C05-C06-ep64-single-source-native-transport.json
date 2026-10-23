@@ -1,0 +1,21 @@
+{
+  "schema": "ep64-single-source-native-transport/v1",
+  "at": "2026-10-23T07:40:25.926227+00:00",
+  "base": "https://34-80-207-76.sslip.io/agent-bridge",
+  "source_sha256": "bc116b8eb44f2c4daa2310b64bb0f035a89766258c2efd546b2e1b882b6c349c",
+  "credential_values_printed": false,
+  "credentials_copied": false,
+  "terminal_created": false,
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/api/terminal/create",
+      "status": 401
+    }
+  ],
+  "status": "NATIVE_TERMINAL_AUTH_REQUIRED_NO_RETRY",
+  "http_status": 401,
+  "request_count": 1,
+  "observe_preflight_ref": "C05-C06-ep64-native-transport-preflight.json",
+  "meaning": "Existing explicit remote credential authorizes observe GET; terminal create rejected 401. No unqualified PIN, broader token or other-host credential tried. Source existence is not disproven."
+}

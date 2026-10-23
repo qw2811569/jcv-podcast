@@ -1,0 +1,102 @@
+{
+  "group": "G2",
+  "provenance": {
+    "fixture_extract_sha256": "fa2a5c294115cf575b0efa4c06098ef632379b37baaf86a8cd001dcfec83270e",
+    "source": "podcast/tools/run-podcast-author-job.test.mjs:function fixture",
+    "lifecycle": "existing staged fixture inspector for public-cache orchestration; real inspector for EP65 stop marker"
+  },
+  "cases": [
+    {
+      "name": "same-window two phases reuse exact capture",
+      "scratch": "/tmp/author-job-z5hxNL",
+      "status": "SELF_REVIEWED_DRAFT",
+      "captures": 1,
+      "model_spy": 2,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-1-1630-research.json",
+        "sha256": "214312e239a98fb368e18b5d4ac8ef6499def56a8fecb89dad5c2c48e972b482",
+        "episode": "ep56",
+        "window": "16:30",
+        "attempt": 1,
+        "reused": false,
+        "podcast": "unavailable",
+        "instagram": "unavailable",
+        "captured_at": null,
+        "checked_at": "2026-10-23T07:21:08.091Z",
+        "body_identity": "bdaf6c4abfb1e1029dda63fb1c13e9484b722ca76d105db082581518a241664b"
+      },
+      "writing_has_reused": true
+    },
+    {
+      "name": "cross-window failed refresh retains unavailable and prior original",
+      "scratch": "/tmp/author-job-vmQsS2",
+      "first_status": "SELF_REVIEW_INCOMPLETE",
+      "second_status": "SELF_REVIEWED_DRAFT",
+      "captures": 2,
+      "model_spy": 3,
+      "prior_file_unchanged": true,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-2-1830-writing.json",
+        "sha256": "e4c57f0719c9748c6ac9df19f9d8b68ba9afcbab932b7d9b6d070ba16b55d463",
+        "episode": "ep56",
+        "window": "18:30",
+        "attempt": 2,
+        "reused": false,
+        "podcast": "unavailable",
+        "instagram": "unavailable",
+        "captured_at": null,
+        "checked_at": "2026-10-23T07:21:08.175Z",
+        "body_identity": "09d2d194bda4cb62c2fc2fdede24159e5be050b85a9b151df950897b62d0bc28"
+      },
+      "payload": {
+        "episode": "ep56",
+        "air_date": "2026-09-18",
+        "status": "unavailable",
+        "error": "SYNTHETIC_CAPTURE_UNAVAILABLE"
+      },
+      "history_prefix_preserved": true
+    },
+    {
+      "name": "same episode/window/attempt prior ref with foreign cached payload",
+      "scratch": "/tmp/author-job-PfhnF6",
+      "status": "SELF_REVIEWED_DRAFT",
+      "captures": 1,
+      "model_spy": 2,
+      "model_received_foreign": false,
+      "model_received_reused": true,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-1-1630-research.json",
+        "sha256": "292144927f7e8bb49a6b534f30c7250fe8712ba463a75b2496b18693769100ff",
+        "episode": "ep56",
+        "window": "16:30",
+        "attempt": 1,
+        "reused": false,
+        "podcast": "unavailable",
+        "instagram": "unavailable",
+        "captured_at": null,
+        "checked_at": "2026-10-23T07:21:08.195Z",
+        "body_identity": "09d2d194bda4cb62c2fc2fdede24159e5be050b85a9b151df950897b62d0bc28"
+      }
+    },
+    {
+      "name": "EP65 recording-completed marker without binding REAL inspector",
+      "scratch": "/tmp/author-job-DuG85I",
+      "status": "RECORDED_PROTECTED",
+      "errors": [],
+      "captures": 0,
+      "model_spy": 0,
+      "no_binding": true,
+      "all_fixture_files_unchanged": true
+    }
+  ],
+  "true_upstream_calls": 0,
+  "true_model_calls": 0,
+  "prior_debt": {
+    "source": "podcast/review/ep66-recording-2026-10-23/prior-debt.md",
+    "sha256": "ad45ab3477b5edae92cb2941f53f36b5366a2359dff10450d536096f55c462dd",
+    "consumer": "currentResearchReceipts -> forecast.previous_review_ref -> previous_review_context",
+    "actual_call": true,
+    "gap": "canonical producer for forecast.previous_review_ref and evidence/source metadata not supplied; no owner PASS manufactured",
+    "semantic_limit": "new binding copies file receipt only; metadata/evidence_kind/research_date/source refs are not projected as typed prior review data"
+  }
+}

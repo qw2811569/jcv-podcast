@@ -37,6 +37,7 @@ import { PREVIEW_COMPLETE_FILE, readCompletePreview } from './lib/biaotai-previe
 import { resolvePriorFriday } from './lib/previous-friday.mjs'
 import { episodeFileNames, PARENT_FRIDAY_TRANSCRIPT_FIRST_EPISODE, transcriptCandidateTiers } from './lib/transcript-tiers.mjs'
 import { FORWARD_VALUATION_METHOD_HEADING, FORWARD_VALUATION_SINCE_EPISODE } from './lib/forward-valuation-contract.mjs'
+import { checkResearchMainlineStrategyState } from './check-research-mainline-strategy.mjs'
 
 import { CHECKPOINT_CALENDAR_SINCE, CHECKPOINT_RULE, checkpointBriefPolicy, loadCheckpointCalendar, checkpointDateLabel } from './lib/trading-checkpoint.mjs'
 
@@ -458,6 +459,20 @@ export function assertW04Q4Due(q4) {
   }
 }
 
+const WEEKDAYS = Object.freeze(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
+function parseDatedLabel(value, label) {
+  const match = /^(\d{4}-\d{2}-\d{2})\(([A-Za-z]{3})\)$/u.exec(value ?? '')
+  if (!match) fail(`${label} 必須是真實 YYYY-MM-DD(ddd)`)
+  const date = new Date(`${match[1]}T00:00:00Z`)
+  if (Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== match[1]
+      || WEEKDAYS[date.getUTCDay()] !== match[2]) fail(`${label} 不是有效日期或 weekday 不一致：${String(value)}`)
+  return match[1]
+}
+function previousUtcDate(value) {
+  const date = new Date(`${value}T00:00:00Z`); date.setUTCDate(date.getUTCDate() - 1)
+  return date.toISOString().slice(0, 10)
+}
+
 // 錄音日 brief 與週二到期提醒共用同一份 W04 判準。T−1 沒有 post-close witness，
 // 因此只驗這項研究裁決，不在提醒路徑呼叫整支 brief builder。
 export function resolveQ4WeekAdoption({ q4, week, result = null, asOfMax = week.air_date }) {
@@ -466,26 +481,56 @@ export function resolveQ4WeekAdoption({ q4, week, result = null, asOfMax = week.
   if (!planned || !sector || week.topic_id !== sector.id || week.subtitle !== planned.angle) {
     fail(`industry_q4_opportunities W${String(week.week).padStart(2, '0')} 與課表不同步`)
   }
-  if (week.week > 4 && planned.status !== 'provisional') {
+  const legacyW04 = week.week === 4
+  const adoption = legacyW04 ? q4.recheck : planned.adoption
+  if (!legacyW04 && planned.status === 'provisional') return { planned, sector, currentRulers: null, adoption: null }
+  if (!legacyW04 && (planned.status !== 'adopted' || !adoption?.result_path || !adoption?.due)) {
     fail(`industry_q4_opportunities W${String(week.week).padStart(2, '0')} 尚未當週複審，不得冒充已採用`)
   }
-  if (week.week !== 4) return { planned, sector, currentRulers: null }
-  assertW04Q4Due(q4)
-  if (q4.status !== 'adopted' || !q4.recheck?.result_path) {
+  if (legacyW04) assertW04Q4Due(q4)
+  if ((legacyW04 && q4.status !== 'adopted') || !adoption?.result_path) {
     fail(`industry_q4_opportunities W04 尚待 ${W04_Q4_RECHECK_DUE} 收盤重算與複審，不能凍結本集 brief`)
   }
   const reviewed = result?.cross_model_review
-  if (!/^2026-\d{2}-\d{2}\([A-Za-z]{3}\)$/u.test(result?.as_of ?? '')
-    || result.as_of.slice(0, 10) < W04_Q4_RECHECK_DUE.slice(0, 10) || result.as_of.slice(0, 10) > asOfMax
+  const due = adoption.due
+  const dueDate = parseDatedLabel(due, 'industry_q4 adoption.due')
+  const resultDate = parseDatedLabel(result?.as_of, 'industry_q4_recheck.as_of')
+  if ((!legacyW04 && dueDate !== previousUtcDate(week.air_date))
+    || resultDate < dueDate || resultDate > asOfMax
     || result.decision !== 'adopted' || !Array.isArray(result.ranking) || result.ranking[0] !== sector.id
+    || (!legacyW04 && (result.week !== week.week || result.sector !== sector.id))
     || !result.researcher || reviewed?.status !== 'PASS' || !reviewed.reviewer || reviewed.reviewer === result.researcher) {
-    fail('industry_q4_recheck 結果缺錄音前日期、主線順位或獨立反方複審；W04 不得凍結')
+    fail(`industry_q4_recheck 結果缺錄音前日期、同週身分、主線順位或獨立反方複審；W${String(week.week).padStart(2, '0')} 不得凍結`)
   }
   const currentRulers = result.valuation_three_rulers ?? null
   if (!currentRulers?.odm || !currentRulers?.ccl || !currentRulers?.optical || !currentRulers?.abf) {
-    fail('industry_q4_recheck W04 缺四候選當期三把尺與停用格')
+    fail(`industry_q4_recheck W${String(week.week).padStart(2, '0')} 缺四候選當期三把尺與停用格`)
   }
-  return { planned, sector, currentRulers }
+  return { planned, sector, currentRulers, adoption }
+}
+
+export function verifyQ4WeekAdoption({ podcastDir, q4, week, result, asOfMax = week.air_date, makeReceipt }) {
+  const resolved = resolveQ4WeekAdoption({ q4, week, result, asOfMax })
+  const legacyW04 = week.week === 4
+  const refs = result?.source_refs
+  if (!legacyW04 && resolved.currentRulers && (!Array.isArray(refs) || refs.length === 0)) fail('industry_q4_recheck 前向採用缺非空 source_refs')
+  const receipts = []
+  for (const [index, ref] of (Array.isArray(refs) ? refs : []).entries()) {
+    if (!ref?.path || !/^[a-f0-9]{64}$/u.test(ref.sha256 ?? '')) fail('industry_q4_recheck source_ref 不合法')
+    const receipt = makeReceipt(`industry_q4_adoption_source_${index + 1}`, ref.path)
+    if (receipt.sha256 !== ref.sha256) fail(`industry_q4_recheck source SHA 漂移：${ref.path}`)
+    if (ref.bytes !== undefined && ref.bytes !== receipt.bytes) fail(`industry_q4_recheck source bytes 漂移：${ref.path}`)
+    if (!legacyW04) {
+      const { value: raw } = readJsonInput(podcastDir, ref.path, 'industry_q4_adoption_source')
+      const rawDate = parseDatedLabel(raw.as_of ?? raw.data_date, 'industry_q4_adoption_source.as_of')
+      if (raw.week !== week.week || raw.sector !== resolved.sector.id
+          || rawDate < resolved.adoption.due.slice(0, 10) || rawDate > asOfMax) {
+        fail(`industry_q4_recheck source 與目標 week/sector/cutoff 不符：${ref.path}`)
+      }
+    }
+    receipts.push(receipt)
+  }
+  return { ...resolved, sourceReceipts: receipts }
 }
 
 export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeReceipt) {
@@ -574,6 +619,7 @@ export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeRecei
   const q4Path = 'data/q4-2026-opportunities.json'
   let q4Receipt = null
   let q4RecheckReceipt = null
+  const q4AdoptionSourceReceipts = []
   let challengerModelReceipt = null
   let q4Plan = null
   let q4CurrentRulers = null
@@ -588,12 +634,15 @@ export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeRecei
       if (week.week === 4 && (q4.status !== 'adopted' || !q4.recheck?.result_path)) {
         resolveQ4WeekAdoption({ q4, week })
       }
-      const result = week.week === 4
-        ? readJsonInput(podcastDir, q4.recheck.result_path, 'industry_q4_recheck').value : null
-      const { planned, sector, currentRulers } = resolveQ4WeekAdoption({ q4, week, result })
+      const plannedWeek = q4.weeks?.find(item => item.week === week.week)
+      const adoption = week.week === 4 ? q4.recheck : plannedWeek?.adoption
+      const result = adoption?.result_path
+        ? readJsonInput(podcastDir, adoption.result_path, 'industry_q4_recheck').value : null
+      const { planned, sector, currentRulers, sourceReceipts } = verifyQ4WeekAdoption({ podcastDir, q4, week, result, makeReceipt })
       q4CurrentRulers = currentRulers
       q4Receipt = makeReceipt('industry_q4_opportunities', q4Path)
-      if (q4.recheck?.result_path) q4RecheckReceipt = makeReceipt('industry_q4_recheck', q4.recheck.result_path)
+      if (adoption?.result_path) q4RecheckReceipt = makeReceipt('industry_q4_recheck', adoption.result_path)
+      q4AdoptionSourceReceipts.push(...sourceReceipts)
       if ([4, 6, 10, 12, 15].includes(week.week)) {
         const { value: model } = readJsonInput(podcastDir, Q4_WISTRON_MODEL_PATH, 'industry_q4_wistron_model')
         if (model.price_date !== '2026-09-15(Tue)' || !model.results?.base) fail('industry_q4_wistron_model 內容不是原凍結模型')
@@ -602,7 +651,10 @@ export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeRecei
       }
       const ep57 = state.episodes.find((item) => item.episode === 'ep57')
       const ep57ActualVerified = Boolean(ep57?.transcript_ref?.path && ep57?.view_update?.decision !== 'pending')
-      q4Plan = { quarter: q4.quarter, as_of: q4.as_of, status: q4.status, recheck: q4.recheck, sector, planned, ep57ActualVerified, currentRulers: q4CurrentRulers }
+      const adopted = Boolean(currentRulers)
+      q4Plan = { quarter: q4.quarter, as_of: adopted ? result.as_of : q4.as_of,
+        status: adopted ? 'adopted' : 'provisional', recheck: adoption, sector, planned,
+        ep57ActualVerified, currentRulers: q4CurrentRulers }
     }
   }
 
@@ -611,6 +663,7 @@ export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeRecei
     revisitTopicId: /^W\d{2}$/u.test(week.revisit_of ?? '') ? season.weeks.find(item => item.week === Number(week.revisit_of.slice(1)))?.topic_id : null,
     q4Receipt,
     q4RecheckReceipt,
+    q4AdoptionSourceReceipts,
     challengerModelReceipt,
     q4Plan,
     stateReceipt: makeReceipt('industry_series_state', INDUSTRY_STATE_PATH),
@@ -908,40 +961,51 @@ function currentResearchReceipts(root, contract, receipts, makeReceipt) {
   if (!receipts.some((receipt) => receipt.path === contractPath)) return []
   const { value: forecast } = readJsonInput(root, contractPath, 'current_forecast_contracts')
   const ref = forecast.selection_policy?.hybrid_selection_authority?.q1?.issuance_ref
-  if (ref === undefined) return []
-  const expectedPath = `${contract.episodeArg}/research-mainline-shadow-issuance.json`
-  if (ref?.path !== expectedPath || !/^[a-f0-9]{64}$/u.test(ref?.sha256 ?? '')) {
-    fail('current research issuance_ref 必須指向本集 canonical 原件與 SHA')
-  }
-  const receipt = makeReceipt('current_research_mainline_issuance', ref.path)
-  if (receipt.sha256 !== ref.sha256) fail('current research issuance SHA 漂移')
-  const { value: issuance } = readJsonInput(root, ref.path, receipt.role)
-  if (issuance.episode !== contract.episodeArg || issuance.selection_date !== contract.registry.air_date) {
-    fail('current research issuance episode／selection_date 與本集不一致')
-  }
-  timestampMs(issuance.issued_at, 'current research issuance.issued_at')
-  if (!Array.isArray(issuance.source_refs) || issuance.source_refs.length === 0) {
-    fail('current research issuance 必須有 source_refs')
-  }
-  const patterns = {
-    MAINLINE: 'research-mainline-thesis',
-    UNIVERSE: 'research-mainline-candidate-universe',
-    CODEX_MEMO: 'research-mainline-codex',
-    CLAUDE_MEMO: 'research-mainline-claude',
-    MUTUAL_REVIEW: 'research-mainline-mutual-review',
-  }
-  const extra = [receipt]
-  const seen = new Set()
-  for (const source of issuance.source_refs) {
-    const basename = patterns[source?.role]
-    const extension = source?.role === 'UNIVERSE' ? 'json' : 'md'
-    const expected = `${contract.episodeArg}/${basename}-${contract.registry.air_date}.${extension}`
-    if (!basename || source.path !== expected || seen.has(source.role)) {
-      fail('current research source 必須是本集、同日期、唯一 role 的研究原件；不開放 release 檔案')
+  const extra = []
+  if (ref !== undefined) {
+    const expectedPath = `${contract.episodeArg}/research-mainline-shadow-issuance.json`
+    if (ref?.path !== expectedPath || !/^[a-f0-9]{64}$/u.test(ref?.sha256 ?? '')) fail('current research issuance_ref 必須指向本集 canonical 原件與 SHA')
+    const receipt = makeReceipt('current_research_mainline_issuance', ref.path)
+    if (receipt.sha256 !== ref.sha256) fail('current research issuance SHA 漂移')
+    const { value: issuance } = readJsonInput(root, ref.path, receipt.role)
+    if (issuance.episode !== contract.episodeArg || issuance.selection_date !== contract.registry.air_date) fail('current research issuance episode／selection_date 與本集不一致')
+    timestampMs(issuance.issued_at, 'current research issuance.issued_at')
+    if (!Array.isArray(issuance.source_refs) || issuance.source_refs.length === 0) fail('current research issuance 必須有 source_refs')
+    if (/^research-mainline-shadow-issuance-v[23]$/u.test(issuance.contract_version ?? '')) {
+      try { checkResearchMainlineStrategyState(root, contract.episodeArg) }
+      catch (error) { fail(`current research strategy authority BLOCK：${error.message}`) }
     }
-    seen.add(source.role)
-    const input = makeReceipt(`current_research_${source.role.toLowerCase()}`, source.path)
-    if (input.sha256 !== source.sha256) fail(`current research source SHA 漂移：${source.path}`)
+    extra.push(receipt)
+    const seen = new Set()
+    const counts = new Map()
+    for (const source of issuance.source_refs) {
+      const allowed = source?.role === 'MAINLINE'
+        ? source.path === 'data/strategy-evaluation/research-mainline-shadow-v1.md' || source.path === `${contract.episodeArg}/research-mainline-thesis-${contract.registry.air_date}.md`
+        : source?.role === 'UNIVERSE' ? source.path === `${contract.episodeArg}/research-mainline-candidate-universe-${contract.registry.air_date}.json`
+        : ['CODEX_MEMO', 'CLAUDE_MEMO'].includes(source?.role) ? source.path === `${contract.episodeArg}/research-mainline-${source.role === 'CODEX_MEMO' ? 'codex' : 'claude'}-${contract.registry.air_date}.md`
+        : source?.role === 'MUTUAL_REVIEW' ? new RegExp(`^${contract.episodeArg}/research-mainline-mutual-review(?:-r\\d+)?-${contract.registry.air_date}\\.md$`, 'u').test(source.path)
+        : source?.role === 'CALENDAR' ? source.path === `${contract.episodeArg}/research-mainline-trading-calendar-${contract.registry.air_date}.json`
+        : source?.role === 'MARKET' ? source.path === `${contract.episodeArg}/editorial-intake-sources/preclose/sector-board.preclose.json`
+        : source?.role === 'CATALYST' ? new RegExp(`^${contract.episodeArg}/editorial-intake-sources/preclose/mops-conferences-(?:sii|otc)-\\d{6}\\.json$`, 'u').test(source.path)
+        : false
+      const identity = `${source?.role}:${source?.path}`
+      if (!allowed || seen.has(identity)) fail('current research source 必須符合策略權威的 role＋canonical path；不開放 release 檔案')
+      seen.add(identity)
+      const count = (counts.get(source.role) ?? 0) + 1
+      counts.set(source.role, count)
+      const input = makeReceipt(`current_research_${source.role.toLowerCase()}${count > 1 ? `_${count}` : ''}`, source.path)
+      if (input.sha256 !== source.sha256) fail(`current research source SHA 漂移：${source.path}`)
+      extra.push(input)
+    }
+  }
+  const prior = forecast.previous_review_ref
+  if (prior !== undefined) {
+    if (prior?.episode !== contract.episodeArg || prior?.evidence_kind !== 'contextual_historical_source_review'
+      || !/^\d{4}-\d{2}-\d{2}$/u.test(prior?.research_date ?? '') || prior.research_date > contract.registry.air_date
+      || prior.path !== `review/${contract.episodeArg}-recording-${contract.registry.air_date}/prior-debt.md`
+      || !/^[a-f0-9]{64}$/u.test(prior.sha256 ?? '')) fail('previous_review_ref identity／evidence kind／date／canonical path 不合法')
+    const input = makeReceipt('previous_review_context', prior.path)
+    if (input.sha256 !== prior.sha256) fail('previous_review_ref SHA 漂移')
     extra.push(input)
   }
   return extra
@@ -1522,6 +1586,7 @@ function slotInputPaths(podcastDir, contract, { makeReceipt, missingHintFor, tra
         industry.roadmapReceipt,
         ...(industry.q4Receipt ? [industry.q4Receipt] : []),
         ...(industry.q4RecheckReceipt ? [industry.q4RecheckReceipt] : []),
+        ...industry.q4AdoptionSourceReceipts,
         ...(industry.challengerModelReceipt ? [industry.challengerModelReceipt] : []),
         industry.valuationReceipt,
         ...industryRelayReceipts(podcastDir, contract, makeReceipt),
@@ -1723,8 +1788,8 @@ export function industryWeekSections(industry, episode) {
       + '本專案未完成具名未來共識 EPS，因此不得寫「利多已反映幾成」，只能用固定價格的條件式獲利敏感度。'
   const continuity = '接棒比較的估值與財務供料沿 revisit_of 保留原追蹤範圍，再加本週候補；聯集是備查原料，不是全部口播、全數持倉或必須輪買的清單。先講當時已採用的具名判斷及其新證據，只有影響選擇的候補值得展開。'
     + (valuation.history_scope?.length ? `歷來比較備查（不是本週固定範圍，供料仍用本輪同期資料）：${valuation.history_scope.join('、')}；${valuation.history_companies.join('；')}。` : '')
-  const q4PositionLabel = week.week === 4 && industry.q4Plan?.status === 'adopted'
-    ? 'W04 已複審研究題目'
+  const q4PositionLabel = industry.q4Plan?.status === 'adopted'
+    ? week.week === 4 ? 'W04 已複審研究題目' : `${label} 已複審採用研究題目`
     : '本週暫定研究題目（W05–W17 不沿用 W04 採用狀態）'
   const q4Position = industry.q4Plan
     ? `${q4PositionLabel}（${industry.q4Plan.as_of} 排程截點）：${industry.q4Plan.sector.name}，${industry.q4Plan.sector.story} 本週催化：${industry.q4Plan.planned.trigger}；具名挑戰：${industry.q4Plan.planned.comparison}；最強反證：${industry.q4Plan.sector.lose.replace(/。$/u, '')}。這是研究題目，是否有新買價以本集行情重算。`
@@ -1735,11 +1800,11 @@ export function industryWeekSections(industry, episode) {
   const wistronModelBoundary = industry.challengerModelReceipt
     ? '緯創 3231 的專屬前瞻模型快照已綁為 required input；原價格是 2026-09-15(Tue) 182.5 元。須換本集現價、營收及增資後股數重算，不得以廣達或緯穎的歷史倍數替代。'
     : null
-  const w04CurrentRulers = week.week === 4 && industry.q4Plan?.currentRulers
-    ? `W04 當期三把尺以已複審 recheck 為準，不拿舊 valuation.json 代替：${[['odm', '緯創3231'], ['ccl', '聯茂6213'], ['optical', '光聖6442'], ['abf', '欣興3037']].map(([id, name]) => {
+  const w04CurrentRulers = industry.q4Plan?.currentRulers
+    ? `${label} 當期三把尺以已複審 recheck 為準，不拿舊 valuation.json 代替：${[['odm', '緯創3231'], ['ccl', '聯茂6213'], ['optical', '光聖6442'], ['abf', '欣興3037']].map(([id, name]) => {
       const row = industry.q4Plan.currentRulers[id]
       return `${name} PE=${row.pe ?? '停用'}、PB=${row.pb ?? '停用'}、PS=${row.ps ?? `停用（${row.ps_status ?? '未核'}）`}`
-    }).join('；')}。PE 為 9/30、PB 為 9/29；PS 依 recheck 所列分母與各自截點。`
+    }).join('；')}。各尺日期與來源以本週 adopted result 及綁定 source receipts 為準。`
     : null
   return [position, ...(q4Position ? [q4Position] : []), ...(ep57Boundary ? [ep57Boundary] : []), ...(wistronModelBoundary ? [wistronModelBoundary] : []), ...(w04CurrentRulers ? [w04CurrentRulers] : []), priority, conditions, coverage, continuity, `${rulers}${gaps}`, discipline, `研究包／內部附錄的本週資料缺口（課表原文，不要求口播）：${week.valuation_gap || '無'}`]
 }

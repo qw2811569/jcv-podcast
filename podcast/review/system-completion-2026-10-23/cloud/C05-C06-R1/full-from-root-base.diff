@@ -1,0 +1,618 @@
+diff --git a/podcast/tools/build-cowork-brief.mjs b/podcast/tools/build-cowork-brief.mjs
+index 0000973..26be7cd 100644
+--- a/podcast/tools/build-cowork-brief.mjs
++++ b/podcast/tools/build-cowork-brief.mjs
+@@ -37,6 +37,7 @@ import { PREVIEW_COMPLETE_FILE, readCompletePreview } from './lib/biaotai-previe
+ import { resolvePriorFriday } from './lib/previous-friday.mjs'
+ import { episodeFileNames, PARENT_FRIDAY_TRANSCRIPT_FIRST_EPISODE, transcriptCandidateTiers } from './lib/transcript-tiers.mjs'
+ import { FORWARD_VALUATION_METHOD_HEADING, FORWARD_VALUATION_SINCE_EPISODE } from './lib/forward-valuation-contract.mjs'
++import { checkResearchMainlineStrategyState } from './check-research-mainline-strategy.mjs'
+ 
+ import { CHECKPOINT_CALENDAR_SINCE, CHECKPOINT_RULE, checkpointBriefPolicy, loadCheckpointCalendar, checkpointDateLabel } from './lib/trading-checkpoint.mjs'
+ 
+@@ -458,6 +459,20 @@ export function assertW04Q4Due(q4) {
+   }
+ }
+ 
++const WEEKDAYS = Object.freeze(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
++function parseDatedLabel(value, label) {
++  const match = /^(\d{4}-\d{2}-\d{2})\(([A-Za-z]{3})\)$/u.exec(value ?? '')
++  if (!match) fail(`${label} 必須是真實 YYYY-MM-DD(ddd)`)
++  const date = new Date(`${match[1]}T00:00:00Z`)
++  if (Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== match[1]
++      || WEEKDAYS[date.getUTCDay()] !== match[2]) fail(`${label} 不是有效日期或 weekday 不一致：${String(value)}`)
++  return match[1]
++}
++function previousUtcDate(value) {
++  const date = new Date(`${value}T00:00:00Z`); date.setUTCDate(date.getUTCDate() - 1)
++  return date.toISOString().slice(0, 10)
++}
++
+ // 錄音日 brief 與週二到期提醒共用同一份 W04 判準。T−1 沒有 post-close witness，
+ // 因此只驗這項研究裁決，不在提醒路徑呼叫整支 brief builder。
+ export function resolveQ4WeekAdoption({ q4, week, result = null, asOfMax = week.air_date }) {
+@@ -466,26 +481,56 @@ export function resolveQ4WeekAdoption({ q4, week, result = null, asOfMax = week.
+   if (!planned || !sector || week.topic_id !== sector.id || week.subtitle !== planned.angle) {
+     fail(`industry_q4_opportunities W${String(week.week).padStart(2, '0')} 與課表不同步`)
+   }
+-  if (week.week > 4 && planned.status !== 'provisional') {
++  const legacyW04 = week.week === 4
++  const adoption = legacyW04 ? q4.recheck : planned.adoption
++  if (!legacyW04 && planned.status === 'provisional') return { planned, sector, currentRulers: null, adoption: null }
++  if (!legacyW04 && (planned.status !== 'adopted' || !adoption?.result_path || !adoption?.due)) {
+     fail(`industry_q4_opportunities W${String(week.week).padStart(2, '0')} 尚未當週複審，不得冒充已採用`)
+   }
+-  if (week.week !== 4) return { planned, sector, currentRulers: null }
+-  assertW04Q4Due(q4)
+-  if (q4.status !== 'adopted' || !q4.recheck?.result_path) {
++  if (legacyW04) assertW04Q4Due(q4)
++  if ((legacyW04 && q4.status !== 'adopted') || !adoption?.result_path) {
+     fail(`industry_q4_opportunities W04 尚待 ${W04_Q4_RECHECK_DUE} 收盤重算與複審，不能凍結本集 brief`)
+   }
+   const reviewed = result?.cross_model_review
+-  if (!/^2026-\d{2}-\d{2}\([A-Za-z]{3}\)$/u.test(result?.as_of ?? '')
+-    || result.as_of.slice(0, 10) < W04_Q4_RECHECK_DUE.slice(0, 10) || result.as_of.slice(0, 10) > asOfMax
++  const due = adoption.due
++  const dueDate = parseDatedLabel(due, 'industry_q4 adoption.due')
++  const resultDate = parseDatedLabel(result?.as_of, 'industry_q4_recheck.as_of')
++  if ((!legacyW04 && dueDate !== previousUtcDate(week.air_date))
++    || resultDate < dueDate || resultDate > asOfMax
+     || result.decision !== 'adopted' || !Array.isArray(result.ranking) || result.ranking[0] !== sector.id
++    || (!legacyW04 && (result.week !== week.week || result.sector !== sector.id))
+     || !result.researcher || reviewed?.status !== 'PASS' || !reviewed.reviewer || reviewed.reviewer === result.researcher) {
+-    fail('industry_q4_recheck 結果缺錄音前日期、主線順位或獨立反方複審；W04 不得凍結')
++    fail(`industry_q4_recheck 結果缺錄音前日期、同週身分、主線順位或獨立反方複審；W${String(week.week).padStart(2, '0')} 不得凍結`)
+   }
+   const currentRulers = result.valuation_three_rulers ?? null
+   if (!currentRulers?.odm || !currentRulers?.ccl || !currentRulers?.optical || !currentRulers?.abf) {
+-    fail('industry_q4_recheck W04 缺四候選當期三把尺與停用格')
++    fail(`industry_q4_recheck W${String(week.week).padStart(2, '0')} 缺四候選當期三把尺與停用格`)
++  }
++  return { planned, sector, currentRulers, adoption }
++}
++
++export function verifyQ4WeekAdoption({ podcastDir, q4, week, result, asOfMax = week.air_date, makeReceipt }) {
++  const resolved = resolveQ4WeekAdoption({ q4, week, result, asOfMax })
++  const legacyW04 = week.week === 4
++  const refs = result?.source_refs
++  if (!legacyW04 && resolved.currentRulers && (!Array.isArray(refs) || refs.length === 0)) fail('industry_q4_recheck 前向採用缺非空 source_refs')
++  const receipts = []
++  for (const [index, ref] of (Array.isArray(refs) ? refs : []).entries()) {
++    if (!ref?.path || !/^[a-f0-9]{64}$/u.test(ref.sha256 ?? '')) fail('industry_q4_recheck source_ref 不合法')
++    const receipt = makeReceipt(`industry_q4_adoption_source_${index + 1}`, ref.path)
++    if (receipt.sha256 !== ref.sha256) fail(`industry_q4_recheck source SHA 漂移：${ref.path}`)
++    if (ref.bytes !== undefined && ref.bytes !== receipt.bytes) fail(`industry_q4_recheck source bytes 漂移：${ref.path}`)
++    if (!legacyW04) {
++      const { value: raw } = readJsonInput(podcastDir, ref.path, 'industry_q4_adoption_source')
++      const rawDate = parseDatedLabel(raw.as_of ?? raw.data_date, 'industry_q4_adoption_source.as_of')
++      if (raw.week !== week.week || raw.sector !== resolved.sector.id
++          || rawDate < resolved.adoption.due.slice(0, 10) || rawDate > asOfMax) {
++        fail(`industry_q4_recheck source 與目標 week/sector/cutoff 不符：${ref.path}`)
++      }
++    }
++    receipts.push(receipt)
+   }
+-  return { planned, sector, currentRulers }
++  return { ...resolved, sourceReceipts: receipts }
+ }
+ 
+ export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeReceipt) {
+@@ -574,6 +619,7 @@ export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeRecei
+   const q4Path = 'data/q4-2026-opportunities.json'
+   let q4Receipt = null
+   let q4RecheckReceipt = null
++  const q4AdoptionSourceReceipts = []
+   let challengerModelReceipt = null
+   let q4Plan = null
+   let q4CurrentRulers = null
+@@ -588,12 +634,15 @@ export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeRecei
+       if (week.week === 4 && (q4.status !== 'adopted' || !q4.recheck?.result_path)) {
+         resolveQ4WeekAdoption({ q4, week })
+       }
+-      const result = week.week === 4
+-        ? readJsonInput(podcastDir, q4.recheck.result_path, 'industry_q4_recheck').value : null
+-      const { planned, sector, currentRulers } = resolveQ4WeekAdoption({ q4, week, result })
++      const plannedWeek = q4.weeks?.find(item => item.week === week.week)
++      const adoption = week.week === 4 ? q4.recheck : plannedWeek?.adoption
++      const result = adoption?.result_path
++        ? readJsonInput(podcastDir, adoption.result_path, 'industry_q4_recheck').value : null
++      const { planned, sector, currentRulers, sourceReceipts } = verifyQ4WeekAdoption({ podcastDir, q4, week, result, makeReceipt })
+       q4CurrentRulers = currentRulers
+       q4Receipt = makeReceipt('industry_q4_opportunities', q4Path)
+-      if (q4.recheck?.result_path) q4RecheckReceipt = makeReceipt('industry_q4_recheck', q4.recheck.result_path)
++      if (adoption?.result_path) q4RecheckReceipt = makeReceipt('industry_q4_recheck', adoption.result_path)
++      q4AdoptionSourceReceipts.push(...sourceReceipts)
+       if ([4, 6, 10, 12, 15].includes(week.week)) {
+         const { value: model } = readJsonInput(podcastDir, Q4_WISTRON_MODEL_PATH, 'industry_q4_wistron_model')
+         if (model.price_date !== '2026-09-15(Tue)' || !model.results?.base) fail('industry_q4_wistron_model 內容不是原凍結模型')
+@@ -602,7 +651,10 @@ export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeRecei
+       }
+       const ep57 = state.episodes.find((item) => item.episode === 'ep57')
+       const ep57ActualVerified = Boolean(ep57?.transcript_ref?.path && ep57?.view_update?.decision !== 'pending')
+-      q4Plan = { quarter: q4.quarter, as_of: q4.as_of, status: q4.status, recheck: q4.recheck, sector, planned, ep57ActualVerified, currentRulers: q4CurrentRulers }
++      const adopted = Boolean(currentRulers)
++      q4Plan = { quarter: q4.quarter, as_of: adopted ? result.as_of : q4.as_of,
++        status: adopted ? 'adopted' : 'provisional', recheck: adoption, sector, planned,
++        ep57ActualVerified, currentRulers: q4CurrentRulers }
+     }
+   }
+ 
+@@ -611,6 +663,7 @@ export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeRecei
+     revisitTopicId: /^W\d{2}$/u.test(week.revisit_of ?? '') ? season.weeks.find(item => item.week === Number(week.revisit_of.slice(1)))?.topic_id : null,
+     q4Receipt,
+     q4RecheckReceipt,
++    q4AdoptionSourceReceipts,
+     challengerModelReceipt,
+     q4Plan,
+     stateReceipt: makeReceipt('industry_series_state', INDUSTRY_STATE_PATH),
+@@ -908,40 +961,51 @@ function currentResearchReceipts(root, contract, receipts, makeReceipt) {
+   if (!receipts.some((receipt) => receipt.path === contractPath)) return []
+   const { value: forecast } = readJsonInput(root, contractPath, 'current_forecast_contracts')
+   const ref = forecast.selection_policy?.hybrid_selection_authority?.q1?.issuance_ref
+-  if (ref === undefined) return []
+-  const expectedPath = `${contract.episodeArg}/research-mainline-shadow-issuance.json`
+-  if (ref?.path !== expectedPath || !/^[a-f0-9]{64}$/u.test(ref?.sha256 ?? '')) {
+-    fail('current research issuance_ref 必須指向本集 canonical 原件與 SHA')
+-  }
+-  const receipt = makeReceipt('current_research_mainline_issuance', ref.path)
+-  if (receipt.sha256 !== ref.sha256) fail('current research issuance SHA 漂移')
+-  const { value: issuance } = readJsonInput(root, ref.path, receipt.role)
+-  if (issuance.episode !== contract.episodeArg || issuance.selection_date !== contract.registry.air_date) {
+-    fail('current research issuance episode／selection_date 與本集不一致')
+-  }
+-  timestampMs(issuance.issued_at, 'current research issuance.issued_at')
+-  if (!Array.isArray(issuance.source_refs) || issuance.source_refs.length === 0) {
+-    fail('current research issuance 必須有 source_refs')
+-  }
+-  const patterns = {
+-    MAINLINE: 'research-mainline-thesis',
+-    UNIVERSE: 'research-mainline-candidate-universe',
+-    CODEX_MEMO: 'research-mainline-codex',
+-    CLAUDE_MEMO: 'research-mainline-claude',
+-    MUTUAL_REVIEW: 'research-mainline-mutual-review',
+-  }
+-  const extra = [receipt]
+-  const seen = new Set()
+-  for (const source of issuance.source_refs) {
+-    const basename = patterns[source?.role]
+-    const extension = source?.role === 'UNIVERSE' ? 'json' : 'md'
+-    const expected = `${contract.episodeArg}/${basename}-${contract.registry.air_date}.${extension}`
+-    if (!basename || source.path !== expected || seen.has(source.role)) {
+-      fail('current research source 必須是本集、同日期、唯一 role 的研究原件；不開放 release 檔案')
++  const extra = []
++  if (ref !== undefined) {
++    const expectedPath = `${contract.episodeArg}/research-mainline-shadow-issuance.json`
++    if (ref?.path !== expectedPath || !/^[a-f0-9]{64}$/u.test(ref?.sha256 ?? '')) fail('current research issuance_ref 必須指向本集 canonical 原件與 SHA')
++    const receipt = makeReceipt('current_research_mainline_issuance', ref.path)
++    if (receipt.sha256 !== ref.sha256) fail('current research issuance SHA 漂移')
++    const { value: issuance } = readJsonInput(root, ref.path, receipt.role)
++    if (issuance.episode !== contract.episodeArg || issuance.selection_date !== contract.registry.air_date) fail('current research issuance episode／selection_date 與本集不一致')
++    timestampMs(issuance.issued_at, 'current research issuance.issued_at')
++    if (!Array.isArray(issuance.source_refs) || issuance.source_refs.length === 0) fail('current research issuance 必須有 source_refs')
++    if (/^research-mainline-shadow-issuance-v[23]$/u.test(issuance.contract_version ?? '')) {
++      try { checkResearchMainlineStrategyState(root, contract.episodeArg) }
++      catch (error) { fail(`current research strategy authority BLOCK：${error.message}`) }
+     }
+-    seen.add(source.role)
+-    const input = makeReceipt(`current_research_${source.role.toLowerCase()}`, source.path)
+-    if (input.sha256 !== source.sha256) fail(`current research source SHA 漂移：${source.path}`)
++    extra.push(receipt)
++    const seen = new Set()
++    const counts = new Map()
++    for (const source of issuance.source_refs) {
++      const allowed = source?.role === 'MAINLINE'
++        ? source.path === 'data/strategy-evaluation/research-mainline-shadow-v1.md' || source.path === `${contract.episodeArg}/research-mainline-thesis-${contract.registry.air_date}.md`
++        : source?.role === 'UNIVERSE' ? source.path === `${contract.episodeArg}/research-mainline-candidate-universe-${contract.registry.air_date}.json`
++        : ['CODEX_MEMO', 'CLAUDE_MEMO'].includes(source?.role) ? source.path === `${contract.episodeArg}/research-mainline-${source.role === 'CODEX_MEMO' ? 'codex' : 'claude'}-${contract.registry.air_date}.md`
++        : source?.role === 'MUTUAL_REVIEW' ? new RegExp(`^${contract.episodeArg}/research-mainline-mutual-review(?:-r\\d+)?-${contract.registry.air_date}\\.md$`, 'u').test(source.path)
++        : source?.role === 'CALENDAR' ? source.path === `${contract.episodeArg}/research-mainline-trading-calendar-${contract.registry.air_date}.json`
++        : source?.role === 'MARKET' ? source.path === `${contract.episodeArg}/editorial-intake-sources/preclose/sector-board.preclose.json`
++        : source?.role === 'CATALYST' ? new RegExp(`^${contract.episodeArg}/editorial-intake-sources/preclose/mops-conferences-(?:sii|otc)-\\d{6}\\.json$`, 'u').test(source.path)
++        : false
++      const identity = `${source?.role}:${source?.path}`
++      if (!allowed || seen.has(identity)) fail('current research source 必須符合策略權威的 role＋canonical path；不開放 release 檔案')
++      seen.add(identity)
++      const count = (counts.get(source.role) ?? 0) + 1
++      counts.set(source.role, count)
++      const input = makeReceipt(`current_research_${source.role.toLowerCase()}${count > 1 ? `_${count}` : ''}`, source.path)
++      if (input.sha256 !== source.sha256) fail(`current research source SHA 漂移：${source.path}`)
++      extra.push(input)
++    }
++  }
++  const prior = forecast.previous_review_ref
++  if (prior !== undefined) {
++    if (prior?.episode !== contract.episodeArg || prior?.evidence_kind !== 'contextual_historical_source_review'
++      || !/^\d{4}-\d{2}-\d{2}$/u.test(prior?.research_date ?? '') || prior.research_date > contract.registry.air_date
++      || prior.path !== `review/${contract.episodeArg}-recording-${contract.registry.air_date}/prior-debt.md`
++      || !/^[a-f0-9]{64}$/u.test(prior.sha256 ?? '')) fail('previous_review_ref identity／evidence kind／date／canonical path 不合法')
++    const input = makeReceipt('previous_review_context', prior.path)
++    if (input.sha256 !== prior.sha256) fail('previous_review_ref SHA 漂移')
+     extra.push(input)
+   }
+   return extra
+@@ -1522,6 +1586,7 @@ function slotInputPaths(podcastDir, contract, { makeReceipt, missingHintFor, tra
+         industry.roadmapReceipt,
+         ...(industry.q4Receipt ? [industry.q4Receipt] : []),
+         ...(industry.q4RecheckReceipt ? [industry.q4RecheckReceipt] : []),
++        ...industry.q4AdoptionSourceReceipts,
+         ...(industry.challengerModelReceipt ? [industry.challengerModelReceipt] : []),
+         industry.valuationReceipt,
+         ...industryRelayReceipts(podcastDir, contract, makeReceipt),
+@@ -1723,8 +1788,8 @@ export function industryWeekSections(industry, episode) {
+       + '本專案未完成具名未來共識 EPS，因此不得寫「利多已反映幾成」，只能用固定價格的條件式獲利敏感度。'
+   const continuity = '接棒比較的估值與財務供料沿 revisit_of 保留原追蹤範圍，再加本週候補；聯集是備查原料，不是全部口播、全數持倉或必須輪買的清單。先講當時已採用的具名判斷及其新證據，只有影響選擇的候補值得展開。'
+     + (valuation.history_scope?.length ? `歷來比較備查（不是本週固定範圍，供料仍用本輪同期資料）：${valuation.history_scope.join('、')}；${valuation.history_companies.join('；')}。` : '')
+-  const q4PositionLabel = week.week === 4 && industry.q4Plan?.status === 'adopted'
+-    ? 'W04 已複審研究題目'
++  const q4PositionLabel = industry.q4Plan?.status === 'adopted'
++    ? week.week === 4 ? 'W04 已複審研究題目' : `${label} 已複審採用研究題目`
+     : '本週暫定研究題目（W05–W17 不沿用 W04 採用狀態）'
+   const q4Position = industry.q4Plan
+     ? `${q4PositionLabel}（${industry.q4Plan.as_of} 排程截點）：${industry.q4Plan.sector.name}，${industry.q4Plan.sector.story} 本週催化：${industry.q4Plan.planned.trigger}；具名挑戰：${industry.q4Plan.planned.comparison}；最強反證：${industry.q4Plan.sector.lose.replace(/。$/u, '')}。這是研究題目，是否有新買價以本集行情重算。`
+@@ -1735,11 +1800,11 @@ export function industryWeekSections(industry, episode) {
+   const wistronModelBoundary = industry.challengerModelReceipt
+     ? '緯創 3231 的專屬前瞻模型快照已綁為 required input；原價格是 2026-09-15(Tue) 182.5 元。須換本集現價、營收及增資後股數重算，不得以廣達或緯穎的歷史倍數替代。'
+     : null
+-  const w04CurrentRulers = week.week === 4 && industry.q4Plan?.currentRulers
+-    ? `W04 當期三把尺以已複審 recheck 為準，不拿舊 valuation.json 代替：${[['odm', '緯創3231'], ['ccl', '聯茂6213'], ['optical', '光聖6442'], ['abf', '欣興3037']].map(([id, name]) => {
++  const w04CurrentRulers = industry.q4Plan?.currentRulers
++    ? `${label} 當期三把尺以已複審 recheck 為準，不拿舊 valuation.json 代替：${[['odm', '緯創3231'], ['ccl', '聯茂6213'], ['optical', '光聖6442'], ['abf', '欣興3037']].map(([id, name]) => {
+       const row = industry.q4Plan.currentRulers[id]
+       return `${name} PE=${row.pe ?? '停用'}、PB=${row.pb ?? '停用'}、PS=${row.ps ?? `停用（${row.ps_status ?? '未核'}）`}`
+-    }).join('；')}。PE 為 9/30、PB 為 9/29；PS 依 recheck 所列分母與各自截點。`
++    }).join('；')}。各尺日期與來源以本週 adopted result 及綁定 source receipts 為準。`
+     : null
+   return [position, ...(q4Position ? [q4Position] : []), ...(ep57Boundary ? [ep57Boundary] : []), ...(wistronModelBoundary ? [wistronModelBoundary] : []), ...(w04CurrentRulers ? [w04CurrentRulers] : []), priority, conditions, coverage, continuity, `${rulers}${gaps}`, discipline, `研究包／內部附錄的本週資料缺口（課表原文，不要求口播）：${week.valuation_gap || '無'}`]
+ }
+diff --git a/podcast/tools/build-cowork-brief.test.mjs b/podcast/tools/build-cowork-brief.test.mjs
+index 68813f2..30457fd 100644
+--- a/podcast/tools/build-cowork-brief.test.mjs
++++ b/podcast/tools/build-cowork-brief.test.mjs
+@@ -2087,6 +2087,66 @@ test('current issuance 與原研究綁定，保留 historical role 的語意', (
+   assert.ok(brief.guardrails.source_policy.some((s) => s.includes('issued_at')))
+ })
+ 
++test('producer-shaped issuance 保留兩筆 CATALYST、MARKET、CALENDAR 與 r2，不按 role 抹除', t => {
++  const fixture = currentResearchFixture(t)
++  const issuancePath = path.join(fixture.root, 'ep52/research-mainline-shadow-issuance.json')
++  const issuance = JSON.parse(fs.readFileSync(issuancePath, 'utf8'))
++  const refs = [
++    ['UNIVERSE', 'ep52/research-mainline-candidate-universe-2026-09-04.json'],
++    ['CATALYST', 'ep52/editorial-intake-sources/preclose/mops-conferences-sii-202609.json'],
++    ['CATALYST', 'ep52/editorial-intake-sources/preclose/mops-conferences-otc-202609.json'],
++    ['MARKET', 'ep52/editorial-intake-sources/preclose/sector-board.preclose.json'],
++    ['CODEX_MEMO', 'ep52/research-mainline-codex-2026-09-04.md'],
++    ['CLAUDE_MEMO', 'ep52/research-mainline-claude-2026-09-04.md'],
++    ['MUTUAL_REVIEW', 'ep52/research-mainline-mutual-review-r2-2026-09-04.md'],
++    ['CALENDAR', 'ep52/research-mainline-trading-calendar-2026-09-04.json'],
++  ].map(([role, relative]) => {
++    const absolute = path.join(fixture.root, relative)
++    const calendarFixture = role === 'CALENDAR'
++      ? JSON.parse(fs.readFileSync(path.join(path.resolve(import.meta.dirname, '..'), 'review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-trading-calendar-2026-10-16.json'), 'utf8'))
++      : `${role} retained source`
++    const ref = fs.existsSync(absolute)
++      ? { path: relative, sha256: sha256File(absolute) }
++      : sourceReceipt(fixture.root, relative, calendarFixture)
++    return { role, ...ref }
++  })
++  issuance.source_refs.push(...refs)
++  writeJson(issuancePath, issuance)
++  const contractsPath = path.join(fixture.root, 'ep52/forecast-contracts.json')
++  const contracts = JSON.parse(fs.readFileSync(contractsPath, 'utf8'))
++  contracts.selection_policy.hybrid_selection_authority.q1.issuance_ref.sha256 = sha256File(issuancePath)
++  writeJson(contractsPath, contracts)
++  const brief = buildFri(fixture, fixture.verifier)
++  const current = brief.required_inputs.filter(input => input.role.startsWith('current_research_'))
++  const paths = new Set(brief.required_inputs.map(input => input.path))
++  assert.ok(paths.has('ep52/editorial-intake-sources/preclose/mops-conferences-sii-202609.json'))
++  assert.ok(paths.has('ep52/editorial-intake-sources/preclose/mops-conferences-otc-202609.json'))
++  for (const role of ['current_research_calendar', 'current_research_mutual_review']) {
++    assert.ok(current.some(input => input.role === role), role)
++  }
++  assert.ok(paths.has('ep52/editorial-intake-sources/preclose/sector-board.preclose.json'))
++})
++
++test('人工 prior-debt 只有具名 contextual review metadata 才綁入同一 brief', t => {
++  const fixture = currentResearchFixture(t)
++  const relative = 'review/ep52-recording-2026-09-04/prior-debt.md'
++  const review = sourceReceipt(fixture.root, relative, '# contextual review\nnot actual or settlement\n')
++  const contractsPath = path.join(fixture.root, 'ep52/forecast-contracts.json')
++  const contracts = JSON.parse(fs.readFileSync(contractsPath, 'utf8'))
++  contracts.previous_review_ref = { episode: 'ep52', evidence_kind: 'contextual_historical_source_review',
++    research_date: '2026-09-04', ...review }
++  writeJson(contractsPath, contracts)
++  let brief = buildFri(fixture, fixture.verifier)
++  assert.equal(brief.required_inputs.find(input => input.role === 'previous_review_context')?.path, relative)
++  contracts.previous_review_ref.evidence_kind = 'actual_transcript'
++  writeJson(contractsPath, contracts)
++  assert.throws(() => buildFri(fixture, fixture.verifier), /previous_review_ref identity/u)
++  contracts.previous_review_ref.evidence_kind = 'contextual_historical_source_review'
++  contracts.previous_review_ref.episode = 'ep50'
++  writeJson(contractsPath, contracts)
++  assert.throws(() => buildFri(fixture, fixture.verifier), /previous_review_ref identity/u)
++})
++
+ for (const mutation of ['issuance-sha', 'foreign-ref', 'closed-source', 'alias-source', 'source-sha', 'identity', 'symlink']) {
+   test(`current research fail closed：${mutation}`, (t) => {
+     const fixture = currentResearchFixture(t)
+diff --git a/podcast/tools/check-industry-q4-due.mjs b/podcast/tools/check-industry-q4-due.mjs
+index 315a16e..1a00f4f 100644
+--- a/podcast/tools/check-industry-q4-due.mjs
++++ b/podcast/tools/check-industry-q4-due.mjs
+@@ -1,10 +1,11 @@
+ #!/usr/bin/env node
+ // 週二 T−1 只讀提醒：到期判準沿用 brief builder；不建立或凍結研究原料。
+ import fs from 'node:fs'
++import crypto from 'node:crypto'
+ import path from 'node:path'
+ import { fileURLToPath } from 'node:url'
+ 
+-import { assertW04Q4Due, resolveQ4WeekAdoption } from './build-cowork-brief.mjs'
++import { assertW04Q4Due, readJsonInput, verifyQ4WeekAdoption } from './build-cowork-brief.mjs'
+ import { findCurriculumWeek, loadCurriculum, stampDate } from './check-industry-map-curriculum.mjs'
+ 
+ const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+@@ -21,10 +22,13 @@ function args(argv) {
+   return { root: path.resolve(values.get('--root') ?? defaultRoot), episode: values.get('--episode'), today }
+ }
+ 
+-function read(root, relative) {
+-  const file = path.resolve(root, relative)
+-  if (!file.startsWith(`${root}${path.sep}`)) throw Error(`路徑逸出 podcast root：${relative}`)
+-  return JSON.parse(fs.readFileSync(file, 'utf8'))
++function read(root, relative, label = relative) {
++  return readJsonInput(root, relative, label).value
++}
++function receipt(root, role, relative) {
++  const { resolved } = readJsonInput(root, relative, role)
++  const bytes = fs.readFileSync(resolved.absolute)
++  return { role, path: relative, bytes: bytes.length, sha256: crypto.createHash('sha256').update(bytes).digest('hex') }
+ }
+ 
+ export function checkIndustryQ4Due({ root, episode, today }) {
+@@ -35,16 +39,20 @@ export function checkIndustryQ4Due({ root, episode, today }) {
+   const curriculum = loadCurriculum({ podcastDir: root })
+   const week = findCurriculumWeek(curriculum, entry.air_date)
+   if (!week) throw Error(`課表缺 ${stampDate(entry.air_date)} 這一週`)
+-  if (week.week !== 4) return { status: 'NOT_APPLICABLE', episode, week: week.week }
+   const q4 = read(root, 'data/q4-2026-opportunities.json')
+-  assertW04Q4Due(q4)
+-  const due = q4.recheck?.due
++  if (week.week === 4) assertW04Q4Due(q4)
++  const planned = q4.weeks?.find(item => item.week === week.week)
++  const adoption = week.week === 4 ? q4.recheck : planned?.adoption
++  if (week.week !== 4 && planned?.status === 'provisional') return { status: 'NOT_APPLICABLE', episode, week: week.week }
++  const due = adoption?.due
++  if (!due) throw Error(`W${String(week.week).padStart(2, '0')} 缺 adoption.due`)
+   if (today < due.slice(0, 10)) return { status: 'NOT_DUE', episode, due }
+   if (today >= entry.air_date) throw Error('T−1 到期提醒不得用錄音日取代週二判定')
+-  const relative = q4.recheck?.result_path
++  const relative = adoption?.result_path
+   const result = relative ? read(root, relative) : null
+-  resolveQ4WeekAdoption({ q4, week, result, asOfMax: today })
+-  return { status: 'W04_RECHECK_READY', episode, due, as_of: result.as_of }
++  verifyQ4WeekAdoption({ podcastDir: root, q4, week, result, asOfMax: today,
++    makeReceipt: (role, relativePath) => receipt(root, role, relativePath) })
++  return { status: week.week === 4 ? 'W04_RECHECK_READY' : 'Q4_RECHECK_READY', episode, week: week.week, due, as_of: result.as_of }
+ }
+ 
+ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+diff --git a/podcast/tools/industry-q4-binding.test.mjs b/podcast/tools/industry-q4-binding.test.mjs
+index 8468efd..b0741d9 100644
+--- a/podcast/tools/industry-q4-binding.test.mjs
++++ b/podcast/tools/industry-q4-binding.test.mjs
+@@ -33,8 +33,8 @@ function fixture(t) {
+   return { root, makeReceipt }
+ }
+ const load = f => resolveIndustryInputs(f.root, 'ep59', '2026-09-30', f.makeReceipt)
+-const runDueCli = (root, today = '2026-09-29') => spawnSync(process.execPath, [
+-  path.join(source, 'tools/check-industry-q4-due.mjs'), '--episode', 'ep59', '--today', today, '--root', root,
++const runDueCli = (root, today = '2026-09-29', episode = 'ep59') => spawnSync(process.execPath, [
++  path.join(source, 'tools/check-industry-q4-due.mjs'), '--episode', episode, '--today', today, '--root', root,
+ ], { encoding: 'utf8' })
+ 
+ test('W04 暫定狀態不准凍結 brief；缺季度原件也不放行', t => {
+@@ -210,3 +210,50 @@ test('W05–W17 不因 W04 採用而冒充整季已定案', t => {
+   put(f.root, 'data/q4-2026-opportunities.json', q4)
+   assert.throws(() => resolveIndustryInputs(f.root, 'ep60', '2026-10-07', f.makeReceipt), /不得冒充已採用/u)
+ })
++
++test('W08 synthetic 當週採用由 resolver 與 T−1 CLI 共用，provisional 不形成排名', t => {
++  const f = fixture(t)
++  const curriculum = JSON.parse(read('data/industry-map-curriculum.json'))
++  const week = curriculum.weeks.find(item => item.week === 8)
++  assert.equal(week.air_date, '2026-10-28')
++  const q4 = JSON.parse(read('data/q4-2026-opportunities.json'))
++  const planned = q4.weeks.find(item => item.week === 8)
++  assert.equal(resolveQ4WeekAdoption({ q4, week }).currentRulers, null)
++  const evidencePath = 'review/synthetic-w08-opportunity-comparison.json'
++  put(f.root, evidencePath, { fixture: 'synthetic', week: 8, sector: week.topic_id, as_of: '2026-10-27(Tue)' })
++  const bytes = fs.readFileSync(path.join(f.root, evidencePath))
++  planned.status = 'adopted'
++  planned.adoption = { due: '2026-10-27(Tue)', result_path: 'review/synthetic-w08-adoption.json' }
++  const rulers = JSON.parse(read('review/w04-2026-09-30-recheck.json')).valuation_three_rulers
++  put(f.root, planned.adoption.result_path, {
++    week: 8, sector: week.topic_id, as_of: '2026-10-27(Tue)', decision: 'adopted',
++    ranking: [week.topic_id], researcher: 'Codex',
++    cross_model_review: { reviewer: 'Claude', status: 'PASS' }, valuation_three_rulers: rulers,
++    source_refs: [{ path: evidencePath, sha256: crypto.createHash('sha256').update(bytes).digest('hex') }],
++  })
++  put(f.root, 'data/q4-2026-opportunities.json', q4)
++  const result = JSON.parse(fs.readFileSync(path.join(f.root, planned.adoption.result_path)))
++  assert.deepEqual(resolveQ4WeekAdoption({ q4, week, result, asOfMax: '2026-10-27' }).currentRulers, rulers)
++  const registry = JSON.parse(read('episode-registry.json'))
++  registry.active_episode = 'ep67'
++  registry.episodes.ep67 = { episode: 67, air_date: week.air_date, weekday: 'wed', slot_type: 'wed', status: 'in_production' }
++  put(f.root, 'episode-registry.json', registry)
++  const state = JSON.parse(fs.readFileSync(path.join(f.root, 'data/industry-map-series-state.json')))
++  state.episodes.push({ episode: 'ep67', air_date: week.air_date, chain_id: week.chain_id, purpose: week.purpose, chain_ref: null })
++  put(f.root, 'data/industry-map-series-state.json', state)
++  const adopted = resolveIndustryInputs(f.root, 'ep67', week.air_date, f.makeReceipt)
++  assert.equal(adopted.q4Plan.as_of, '2026-10-27(Tue)')
++  assert.equal(adopted.q4AdoptionSourceReceipts[0].sha256, result.source_refs[0].sha256)
++  const ready = runDueCli(f.root, '2026-10-27', 'ep67')
++  assert.equal(ready.status, 0, `${ready.stdout}${ready.stderr}`)
++  assert.match(ready.stdout, /Q4_RECHECK_READY/u)
++  fs.appendFileSync(path.join(f.root, evidencePath), '\n')
++  assert.throws(() => resolveIndustryInputs(f.root, 'ep67', week.air_date, f.makeReceipt), /source SHA 漂移/u)
++  const drifted = runDueCli(f.root, '2026-10-27', 'ep67')
++  assert.equal(drifted.status, 3, `${drifted.stdout}${drifted.stderr}`)
++  assert.match(drifted.stderr, /source SHA 漂移/u)
++  put(f.root, evidencePath, { fixture: 'synthetic', week: 8, sector: week.topic_id, as_of: '2026-10-27(Tue)' })
++  result.as_of = '2026-10-28(Wed)'
++  put(f.root, planned.adoption.result_path, result)
++  assert.throws(() => checkIndustryQ4Due({ root: f.root, episode: 'ep67', today: '2026-10-27' }), /錄音前日期/u)
++})
+diff --git a/podcast/tools/run-podcast-author-job.mjs b/podcast/tools/run-podcast-author-job.mjs
+index b8125c0..3df2a89 100644
+--- a/podcast/tools/run-podcast-author-job.mjs
++++ b/podcast/tools/run-podcast-author-job.mjs
+@@ -758,26 +758,60 @@ async function runAuthorJobUnlocked({
+   if (sameWindow && (state.model_calls ?? 0) === 0) delete state.error
+   state.checked_at = now.toISOString()
+   const persist = () => atomic(stateFile, state)
++  const publicContextIdentity = (context, expectedReceipt = null) => {
++    if (!context || typeof context !== 'object' || context.episode !== ep || context.air_date !== entry.air_date) return false
++    if (context.current_cutoff !== undefined && context.current_cutoff !== clock.date) return false
++    if (context.window !== undefined && context.window !== window.id) return false
++    if (context.attempt !== undefined && context.attempt !== state.attempt) return false
++    if (context.captured_at !== undefined) {
++      const captured = new Date(context.captured_at)
++      if (Number.isNaN(captured.valueOf()) || captured.valueOf() > resumeNow().valueOf()) return false
++    }
++    return expectedReceipt === null || expectedReceipt.body_identity === sha(JSON.stringify({
++      episode: context.episode, air_date: context.air_date,
++      current_cutoff: context.current_cutoff ?? null, window: context.window ?? null,
++      attempt: context.attempt ?? null, captured_at: context.captured_at ?? null,
++    }))
++  }
+   const ensurePublicContext = phase => {
+     const priorRef = state.public_release_context
+-    if (priorRef?.path && fingerprint(root, priorRef.path) === priorRef.sha256) {
+-      try { return JSON.parse(fs.readFileSync(safeFile(root, priorRef.path), 'utf8')) }
++    const compatible = priorRef?.episode === ep && priorRef?.window === window.id
++      && priorRef?.attempt === state.attempt && priorRef?.refresh_required !== true
++    if (compatible && priorRef?.path && fingerprint(root, priorRef.path) === priorRef.sha256) {
++      try {
++        const cached = JSON.parse(fs.readFileSync(safeFile(root, priorRef.path), 'utf8'))
++        if (publicContextIdentity(cached, priorRef)) {
++          return { ...cached, receipt_identity: { episode: ep, window: window.id, attempt: state.attempt,
++            reused: true, captured_at: priorRef.captured_at, checked_at: priorRef.checked_at } }
++        }
++      }
+       catch { /* corrupt receipt is not trusted; refresh it below */ }
+     }
+     let context
+     try { context = publicContext({ podcastDir: root, episodeArg: ep }) }
+-    catch (error) { context = { status: 'unavailable', error: error.message } }
++    catch (error) { context = { episode: ep, air_date: entry.air_date, status: 'unavailable', error: error.message } }
++    if (!publicContextIdentity(context)) {
++      context = { episode: ep, air_date: entry.air_date, status: 'unavailable',
++        error: 'PUBLIC_RELEASE_CONTEXT_IDENTITY_MISMATCH' }
++    }
+     const relative = `data/author-jobs/${ep}/public-release-context-attempt-${state.attempt}-${window.slug}-${phase}.json`
+     const bytes = `${JSON.stringify(context, null, 2)}\n`
+     atomic(safeFile(root, relative), bytes)
+     state.public_release_context = {
+       path: relative, sha256: sha(bytes),
++      episode: ep, window: window.id, attempt: state.attempt, reused: false,
+       podcast: context.podcast?.status ?? context.status ?? 'unavailable',
+       instagram: context.instagram?.status ?? context.status ?? 'unavailable',
++      captured_at: context.captured_at ?? context.checked_at ?? null,
+       checked_at: new Date().toISOString(),
++      body_identity: sha(JSON.stringify({ episode: context.episode, air_date: context.air_date,
++        current_cutoff: context.current_cutoff ?? null, window: context.window ?? null,
++        attempt: context.attempt ?? null, captured_at: context.captured_at ?? null })),
+     }
+     persist()
+-    return context
++    return { ...context, receipt_identity: { episode: ep, window: window.id, attempt: state.attempt,
++      reused: false, captured_at: state.public_release_context.captured_at,
++      checked_at: state.public_release_context.checked_at } }
+   }
+   // 接手自己上一輪留下的 marker：收尾成功才移除，失敗仍然留著擋 consumer。
+   let markerHeld = ownMarker
+diff --git a/podcast/tools/run-podcast-author-job.test.mjs b/podcast/tools/run-podcast-author-job.test.mjs
+index b655820..8a5aac4 100644
+--- a/podcast/tools/run-podcast-author-job.test.mjs
++++ b/podcast/tools/run-podcast-author-job.test.mjs
+@@ -181,7 +181,7 @@ function fixture(t, { ep = 'ep56', slot = 'fri', date = FRI, priorFridayStatus =
+   const options = {
+     podcastDir: root, workspaceRoot: root, now: at(`${date}T16:30:00+08:00`),
+     inspect, runner, handoff, reconcile: () => {}, cardsProtected: false,
+-    publicContext: () => ({ episode: ep, podcast: { status: 'read', recent_items: [] }, instagram: { status: 'profile_read', known_posts: [] } }),
++    publicContext: () => ({ episode: ep, air_date: date, podcast: { status: 'read', recent_items: [] }, instagram: { status: 'profile_read', known_posts: [] } }),
+     // 測試不應依賴執行機器的剩餘空間；低磁碟行為另有專測注入 false。
+     diskSpace: () => ({ ok: true, min_free_bytes: 5 * 1024 * 1024 * 1024, checks: [{ path: root, free_bytes: 8 * 1024 * 1024 * 1024 }] }),
+   }
+@@ -1297,6 +1297,70 @@ test('下一個週三起本機 Claude Code 主筆：研究不產 Friday 事件
+   assert.equal(f.activity.models.length, 2)
+ })
+ 
++test('公開讀回 receipt 綁 episode/window/attempt：同輪兩 phase 重用且保留原 capture 時間', async t => {
++  const f = fixture(t, { slot: 'wed', date: WED_NEXT })
++  f.stage.raw()
++  let captures = 0
++  const capturedAt = `${WED_NEXT}T15:59:00+08:00`
++  const result = await runAuthorJob({ ...f.options, now: at(`${WED_NEXT}T16:30:00+08:00`),
++    publicContext: () => { captures++; return { episode: f.ep, air_date: WED_NEXT, captured_at: capturedAt,
++      podcast: { status: 'read', recent_items: [] }, instagram: { status: 'profile_read', known_posts: [] } } },
++  })
++  assert.equal(result.status, 'SELF_REVIEWED_DRAFT', result.error)
++  assert.equal(captures, 1)
++  assert.deepEqual({ episode: result.public_release_context.episode, window: result.public_release_context.window,
++    attempt: result.public_release_context.attempt, captured_at: result.public_release_context.captured_at },
++  { episode: f.ep, window: '16:30', attempt: 1, captured_at: capturedAt })
++  assert.match(f.activity.modelBriefs[1], /"reused":true/u)
++  assert.match(f.activity.modelBriefs[1], new RegExp(capturedAt.replace(/[+]/gu, '\\+'), 'u'))
++})
++
++test('公開讀回 matching outer 不得重用 foreign inner episode/air_date', async t => {
++  const f = fixture(t)
++  f.stage.raw()
++  let captures = 0
++  const publicContext = () => ({ episode: f.ep, air_date: FRI, captured_at: `${FRI}T16:00:00+08:00`,
++    podcast: { status: 'read', description: captures++ ? 'CURRENT_DESCRIPTION' : 'INITIAL_DESCRIPTION' },
++    instagram: { status: 'profile_read', known_posts: [] } })
++  const runner = async (...args) => {
++    const result = await f.options.runner(...args)
++    if (f.activity.models.length === 1) {
++      const state = stateOf(f)
++      const cachedPath = path.join(f.root, state.public_release_context.path)
++      const cached = JSON.parse(fs.readFileSync(cachedPath, 'utf8'))
++      cached.episode = 'ep54'; cached.air_date = '2026-09-11'
++      cached.podcast.description = 'FOREIGN_OLD_DESCRIPTION_NOT_ACTUAL'
++      fs.writeFileSync(cachedPath, `${JSON.stringify(cached, null, 2)}\n`)
++      state.public_release_context.sha256 = crypto.createHash('sha256').update(fs.readFileSync(cachedPath)).digest('hex')
++      fs.writeFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`), `${JSON.stringify(state, null, 2)}\n`)
++    }
++    return result
++  }
++  const second = await runAuthorJob({ ...f.options, publicContext, runner })
++  assert.equal(second.status, 'SELF_REVIEWED_DRAFT', second.error)
++  assert.equal(captures, 2, 'foreign cached body must force one refresh')
++  assert.doesNotMatch(f.activity.modelBriefs.at(-1), /FOREIGN_OLD_DESCRIPTION_NOT_ACTUAL/u)
++  assert.match(f.activity.modelBriefs.at(-1), /CURRENT_DESCRIPTION/u)
++})
++
++test('公開讀回不跨必需 window 冒 fresh：新 window 重新 capture，原 state 用量歷史保留', async t => {
++  const f = fixture(t)
++  f.stage.raw()
++  f.activity.skipSelfReview = true
++  let captures = 0
++  const publicContext = () => ({ episode: f.ep, air_date: FRI, captured_at: `${FRI}T${captures++ ? '18:30' : '16:30'}:00+08:00`,
++    podcast: { status: 'read', recent_items: [] }, instagram: { status: 'profile_read', known_posts: [] } })
++  const first = await runAuthorJob({ ...f.options, publicContext })
++  assert.equal(first.status, 'SELF_REVIEW_INCOMPLETE')
++  const history = first.model_usage_history
++  f.activity.skipSelfReview = false
++  const second = await runAuthorJob({ ...f.options, publicContext, now: at(`${FRI}T18:30:00+08:00`) })
++  assert.equal(second.status, 'SELF_REVIEWED_DRAFT', second.error)
++  assert.equal(captures, 2)
++  assert.equal(second.public_release_context.window, '18:30')
++  assert.deepEqual(second.model_usage_history.slice(0, history.length), history)
++})
++
+ test('模型返回後來源或語意視圖漂移，保留 transaction 並停止寫稿', async t => {
+   for (const tamper of ['context', 'source']) {
+     const f = fixture(t); f.stage.raw()

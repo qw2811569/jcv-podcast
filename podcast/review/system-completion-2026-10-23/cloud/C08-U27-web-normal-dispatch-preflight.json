@@ -1,0 +1,338 @@
+{
+  "schema": "p3-c08-claude-cloud-dispatch-preflight/v1",
+  "ticket": "C08-U27-WEB-NORMAL-1",
+  "status": "WAITING_C05_C06_R1_ACCEPTANCE_AND_EXACT_FULL_BASE",
+  "dispatch_ready": false,
+  "created_at": "2026-10-23T07:49:51.065956+00:00",
+  "assessment": {
+    "work_order_contract_sufficient": true,
+    "ownership_3prod_3tests_sufficient": true,
+    "accepted_source_pin_manifest_complete": false,
+    "cloud_context_delivery_verified": false,
+    "code_seed_required": false,
+    "code_seed_apply_permitted": false
+  },
+  "latest_root_status": {
+    "correct_c05_implementation": "task_e_6adafedba91483239d1262b665d5c493",
+    "correction_basis": "Root cited initial recovery receipt; no additional task/Git query performed in this preparation",
+    "incorrect_id_in_original_workorder_do_not_reuse": "task_e_6adafedba91483238fee1602b665d5c493",
+    "obsolete_empty_dispatch_do_not_reuse": "task_e_6adafe217d48832390b22f1dd2e6d8d0",
+    "c05_c06_r1_pi_thread": "ffc1e903-d327-45d2-b82a-cfa01d4f074d",
+    "c05_c06_r1_recheck_cell": 1977,
+    "c05_c06_r1_acceptance": "PENDING_RECHECK_NOT_ACCEPTED",
+    "c03_raw_r1_decision": "ACCEPT_NARROW",
+    "c03_commit_pushed_short_reference": "4487b6f3",
+    "c03_full40_not_resolved_here": true,
+    "old_documents_overwritten": false
+  },
+  "root_to_fill": {
+    "accepted_full_base_commit": null,
+    "accepted_source_pin_manifest": null,
+    "accepted_c05_c06_r1_cli_receipt": null,
+    "accepted_c05_c06_r1_pi_receipt": null,
+    "accepted_c03_raw_r1_receipt": null,
+    "accepted_c03_full_commit": null,
+    "repo_and_cloud_target_ref": null,
+    "claude_cloud_dispatch_helper_reference": null,
+    "actual_claude_cloud_session_or_task_id": null,
+    "context_delivery_mode_and_readback": null,
+    "fixture_source_delivery_mode_and_pins": null,
+    "assigned_p3_owner": null
+  },
+  "root_fill_rule": "Only after root acceptance/push use actual full40hex in external dispatch prompt or controlled attachment; tracked historical placeholder stays, no selfreferential commit. Do not substitute short SHA/current dirty checkout/old audit pins.",
+  "context_manifest": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-work-order.md",
+      "bytes": 9403,
+      "sha256": "3ee7f4f0dc8d5cc792b943c59d86b745010878b255171ac171a0a9b84ca58a8c",
+      "integration_present": true,
+      "main_present": true,
+      "main_matches": true,
+      "cloud_access_verified": false,
+      "use": "dispatch instruction"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/optional-preparation.json",
+      "bytes": 5754,
+      "sha256": "4e7de666d44a42efc0b1695f830b6f7a00ff587b4b560158e471c8f9eaec02d3",
+      "integration_present": true,
+      "main_present": true,
+      "main_matches": true,
+      "cloud_access_verified": false,
+      "use": "read-only context/history; accepted source comes only from new full base"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/C08-web-primary-existing-route.md",
+      "bytes": 18111,
+      "sha256": "a7229e8c98a7d8c0dd1b4cd922779cfdebd134d49911d6986413dc8ea33112e8",
+      "integration_present": true,
+      "main_present": false,
+      "main_matches": false,
+      "cloud_access_verified": false,
+      "use": "read-only context/history; accepted source comes only from new full base"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/C08-web-primary-existing-route.json",
+      "bytes": 83925,
+      "sha256": "a33b45066ad7e392a79c1dd2569a23d541070774b00e8e3ab5ac139e2990b078",
+      "integration_present": true,
+      "main_present": false,
+      "main_matches": false,
+      "cloud_access_verified": false,
+      "use": "read-only context/history; accepted source comes only from new full base"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/C08-web-primary-authority-and-staging.md",
+      "bytes": 7732,
+      "sha256": "2ac4c93029fe75f6276cd198eb89133e8900da33d5af2367f0bdf819be5b9b75",
+      "integration_present": true,
+      "main_present": false,
+      "main_matches": false,
+      "cloud_access_verified": false,
+      "use": "read-only context/history; accepted source comes only from new full base"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/C08-web-primary-authority-and-staging.json",
+      "bytes": 11916,
+      "sha256": "424411d374876b5dead1ff158091882db8757e22fccad8da4272474965a6771f",
+      "integration_present": true,
+      "main_present": false,
+      "main_matches": false,
+      "cloud_access_verified": false,
+      "use": "read-only context/history; accepted source comes only from new full base"
+    }
+  ],
+  "context_total_bytes": 136841,
+  "main_missing_readonly_attachments": [
+    "podcast/review/system-completion-2026-10-23/desktop/C08-web-primary-existing-route.md",
+    "podcast/review/system-completion-2026-10-23/desktop/C08-web-primary-existing-route.json",
+    "podcast/review/system-completion-2026-10-23/desktop/C08-web-primary-authority-and-staging.md",
+    "podcast/review/system-completion-2026-10-23/desktop/C08-web-primary-authority-and-staging.json"
+  ],
+  "context_delivery_requirement": "Existing Claude cloud attachment/inline/readable repo mechanism must deliver exact referenced context. Merely passing local relative paths is not proof; this preparation does not copy/upload attachments or invent a transport.",
+  "ownership": {
+    "production": [
+      "podcast/tools/lib/podcast-web-session.mjs",
+      "podcast/tools/lib/podcast-source-freeze.mjs",
+      "podcast/tools/run-podcast-author-job.mjs"
+    ],
+    "tests": [
+      "podcast/tools/lib/podcast-web-session.test.mjs",
+      "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "podcast/tools/run-podcast-author-job.test.mjs"
+    ],
+    "additional_source_or_authority_edits": false,
+    "report_root": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal",
+    "report_max_bytes": 1048576
+  },
+  "accepted_base_source_pin_checklist": [
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "role": "owned production",
+      "expected_state": "absent as planned new file; if present stop for root reconciliation",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "role": "owned production",
+      "expected_state": "absent as planned new file; if present stop for root reconciliation",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "role": "owned production",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "role": "owned direct test",
+      "expected_state": "absent as planned new file; if present stop for root reconciliation",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "role": "owned direct test",
+      "expected_state": "absent as planned new file; if present stop for root reconciliation",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "role": "owned direct test",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/check-cowork-staged.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/run-podcast-inbox-job.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/lib/bound-method-snapshots.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/lib/bound-method-snapshots-read.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/lib/bound-method-roles.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/lib/cowork-editorial-review.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-policy.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/cowork-session-guard.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/run-podcast-production-tick.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/lib/episode-contract.mjs",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    },
+    {
+      "path": "podcast/tools/episode-types.json",
+      "role": "read-only source/checker/protection context",
+      "expected_state": "existing accepted-base file",
+      "accepted_state_verified": null,
+      "accepted_bytes": null,
+      "accepted_sha256": null
+    }
+  ],
+  "pin_checklist_boundary": "Paths are explicit dependency checklist from existing audit/workorder, not a new source read or current accepted pins. Four planned-new files require verified absence; every existing listed file requires accepted-base SHA/bytes. Entire source remains bound to the same complete base tree.",
+  "seed_requirements": {
+    "code_seed": "NONE",
+    "do_not_apply": [
+      "old rejected C08-R1 v2 patches",
+      "EP65 pilot code/proof",
+      "C03 raw initial/R1 patches",
+      "any unaccepted C05/C06 diff"
+    ],
+    "source": "same accepted full base only",
+    "fixture": "reuse accepted repository genuine producer/checker fixtures; attach minimal approved read-only source receipts only if missing, with SHA/bytes and isolation manifest; never synthesize frozen/adopted/active evidence",
+    "private_credentials_or_runtime_config_seed": "FORBIDDEN"
+  },
+  "carry_forward_contract": [
+    "off by default, no tick/live-inbox/provider/model/active/canonical write",
+    "real prepare->research Wed1/Fri3->brief->freeze->checker; no okBrief acceptance",
+    "exact immutable raw3 with real selfreview, program integrity only",
+    "normal stable subject r0->one exact-parent r1; same retry NOOP including new ID; r2 refused",
+    "crash/race retains single reservation; no reset by session/package/content",
+    "candidate/canonical same lineage/budget receipt/shared cap, no second counter",
+    "D1-D3 named WAITING; normal not forced AB; non-EP65 comparison GAP",
+    "old EP65/role/main docs/v2 REJECT unchanged",
+    "freeze extraction only after C05/C06 R1 accepted base; ensurePublicContext preserved",
+    "actual Cloud CLI/native completion/full diff/owned test evidence, original independent Pi and one same-point correction only",
+    "staging engineering Done only; no live/account installed/recording-ready/formal claims"
+  ],
+  "execution": {
+    "dispatch": false,
+    "product_edits": false,
+    "source_reads": false,
+    "tests": false,
+    "git_operations": false,
+    "models": false,
+    "network": false,
+    "new_review_or_fix": false,
+    "new_integration_tree": false,
+    "logical_documents": 2,
+    "mirrors": [
+      "integration",
+      "main"
+    ],
+    "read_only_inspection": "existing work order/preparation and referenced audit document hash availability only"
+  },
+  "preflight_document": {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-dispatch-preflight.md",
+    "sha256": "199fd88dbb166b633e8652a1e79f1ba533ee808e943281535dd29890f91a529a",
+    "bytes": 5752
+  }
+}

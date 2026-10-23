@@ -758,26 +758,60 @@ async function runAuthorJobUnlocked({
   if (sameWindow && (state.model_calls ?? 0) === 0) delete state.error
   state.checked_at = now.toISOString()
   const persist = () => atomic(stateFile, state)
+  const publicContextIdentity = (context, expectedReceipt = null) => {
+    if (!context || typeof context !== 'object' || context.episode !== ep || context.air_date !== entry.air_date) return false
+    if (context.current_cutoff !== undefined && context.current_cutoff !== clock.date) return false
+    if (context.window !== undefined && context.window !== window.id) return false
+    if (context.attempt !== undefined && context.attempt !== state.attempt) return false
+    if (context.captured_at !== undefined) {
+      const captured = new Date(context.captured_at)
+      if (Number.isNaN(captured.valueOf()) || captured.valueOf() > resumeNow().valueOf()) return false
+    }
+    return expectedReceipt === null || expectedReceipt.body_identity === sha(JSON.stringify({
+      episode: context.episode, air_date: context.air_date,
+      current_cutoff: context.current_cutoff ?? null, window: context.window ?? null,
+      attempt: context.attempt ?? null, captured_at: context.captured_at ?? null,
+    }))
+  }
   const ensurePublicContext = phase => {
     const priorRef = state.public_release_context
-    if (priorRef?.path && fingerprint(root, priorRef.path) === priorRef.sha256) {
-      try { return JSON.parse(fs.readFileSync(safeFile(root, priorRef.path), 'utf8')) }
+    const compatible = priorRef?.episode === ep && priorRef?.window === window.id
+      && priorRef?.attempt === state.attempt && priorRef?.refresh_required !== true
+    if (compatible && priorRef?.path && fingerprint(root, priorRef.path) === priorRef.sha256) {
+      try {
+        const cached = JSON.parse(fs.readFileSync(safeFile(root, priorRef.path), 'utf8'))
+        if (publicContextIdentity(cached, priorRef)) {
+          return { ...cached, receipt_identity: { episode: ep, window: window.id, attempt: state.attempt,
+            reused: true, captured_at: priorRef.captured_at, checked_at: priorRef.checked_at } }
+        }
+      }
       catch { /* corrupt receipt is not trusted; refresh it below */ }
     }
     let context
     try { context = publicContext({ podcastDir: root, episodeArg: ep }) }
-    catch (error) { context = { status: 'unavailable', error: error.message } }
+    catch (error) { context = { episode: ep, air_date: entry.air_date, status: 'unavailable', error: error.message } }
+    if (!publicContextIdentity(context)) {
+      context = { episode: ep, air_date: entry.air_date, status: 'unavailable',
+        error: 'PUBLIC_RELEASE_CONTEXT_IDENTITY_MISMATCH' }
+    }
     const relative = `data/author-jobs/${ep}/public-release-context-attempt-${state.attempt}-${window.slug}-${phase}.json`
     const bytes = `${JSON.stringify(context, null, 2)}\n`
     atomic(safeFile(root, relative), bytes)
     state.public_release_context = {
       path: relative, sha256: sha(bytes),
+      episode: ep, window: window.id, attempt: state.attempt, reused: false,
       podcast: context.podcast?.status ?? context.status ?? 'unavailable',
       instagram: context.instagram?.status ?? context.status ?? 'unavailable',
+      captured_at: context.captured_at ?? context.checked_at ?? null,
       checked_at: new Date().toISOString(),
+      body_identity: sha(JSON.stringify({ episode: context.episode, air_date: context.air_date,
+        current_cutoff: context.current_cutoff ?? null, window: context.window ?? null,
+        attempt: context.attempt ?? null, captured_at: context.captured_at ?? null })),
     }
     persist()
-    return context
+    return { ...context, receipt_identity: { episode: ep, window: window.id, attempt: state.attempt,
+      reused: false, captured_at: state.public_release_context.captured_at,
+      checked_at: state.public_release_context.checked_at } }
   }
   // 接手自己上一輪留下的 marker：收尾成功才移除，失敗仍然留著擋 consumer。
   let markerHeld = ownMarker

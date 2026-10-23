@@ -1,0 +1,80 @@
+{
+  "schema": "c05-c06-r1-result/v1",
+  "status": "THREE_COUNTEREXAMPLES_FIXED_WITH_NAMED_REMAINING_GAPS",
+  "root_base": "a0d401e7e40f883ac375613879afbd88ac38730d",
+  "root_tree": "047855e9a30dc6a4b8cdef081be45b5d95a6a7b3",
+  "seed": {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-native-diff-terminal.stdout",
+    "bytes": 53596,
+    "sha256": "117a603e946fb4b5030993fd343edaddc28e5ac58607581b00515bfbde6ba72b"
+  },
+  "after_seed_pins_verified": true,
+  "final_pins": [
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 153540,
+      "sha256": "50f789595582ff244a1c66a94caa6c99dcbfb516e5b99f06c7f9df0513efe082"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 248365,
+      "sha256": "32cfb3d79fa9ca0c45a35ca55d4436b9c76c394f078b7657ea278e073be7e2ba"
+    },
+    {
+      "path": "podcast/tools/check-industry-q4-due.mjs",
+      "bytes": 3527,
+      "sha256": "9d897baf0540cb231f6dbc9e2c0290bdd3b9e6e7a498d4717fd52e99cca2c39c"
+    },
+    {
+      "path": "podcast/tools/industry-q4-binding.test.mjs",
+      "bytes": 15450,
+      "sha256": "99fa441806aeec76846f7bba2e46c0ffb3b902d7cfedf13925845c222ae7e92d"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 87705,
+      "sha256": "fba570ac03668ac4be7d42513790a909110981869893bb40108f95edb0ab697c"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 141517,
+      "sha256": "fd9573b525962a8dfcb268997bc946e97c08c9e6b3cefb83d51285f840ea195b"
+    }
+  ],
+  "diffs": {
+    "R1-only.diff": {
+      "bytes": 22030,
+      "sha256": "aa5d6ce8e306f07953a61ed2f8efde49aba49125c163a438180d28242c338607"
+    },
+    "full-from-root-base.diff": {
+      "bytes": 41586,
+      "sha256": "1f50321aedaba0258d1930856f247728c5131636d5344409d76adc373d269826"
+    }
+  },
+  "tests": {
+    "direct_suites": {
+      "exit": 1,
+      "tests": 330,
+      "pass": 329,
+      "fail": 1,
+      "environment_gap": "PODCAST_WORKSPACE_ROOT_UNSET; external workspace launcher absent"
+    },
+    "targeted_r1_r2": {
+      "exit": 0
+    },
+    "g2_replay": {
+      "exit": 0,
+      "foreign_received": false,
+      "ep65_protected": true,
+      "true_upstream_calls": 0,
+      "true_model_calls": 0
+    }
+  },
+  "remaining_gaps": [
+    "EP64_NINE_REFS_POSITIVE_UNPROVEN",
+    "ENTRYPOINT_NOT_RETAINED",
+    "EXACT_BYTES_NOT_RECOVERED",
+    "PRODUCER_NOT_CONNECTED",
+    "REMAINING_GLUE"
+  ]
+}

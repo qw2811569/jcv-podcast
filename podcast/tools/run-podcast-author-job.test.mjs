@@ -181,7 +181,7 @@ function fixture(t, { ep = 'ep56', slot = 'fri', date = FRI, priorFridayStatus =
   const options = {
     podcastDir: root, workspaceRoot: root, now: at(`${date}T16:30:00+08:00`),
     inspect, runner, handoff, reconcile: () => {}, cardsProtected: false,
-    publicContext: () => ({ episode: ep, podcast: { status: 'read', recent_items: [] }, instagram: { status: 'profile_read', known_posts: [] } }),
+    publicContext: () => ({ episode: ep, air_date: date, podcast: { status: 'read', recent_items: [] }, instagram: { status: 'profile_read', known_posts: [] } }),
     // 測試不應依賴執行機器的剩餘空間；低磁碟行為另有專測注入 false。
     diskSpace: () => ({ ok: true, min_free_bytes: 5 * 1024 * 1024 * 1024, checks: [{ path: root, free_bytes: 8 * 1024 * 1024 * 1024 }] }),
   }
@@ -1295,6 +1295,70 @@ test('下一個週三起本機 Claude Code 主筆：研究不產 Friday 事件�
   assert.equal(noop.model_usage.research.prompt_tokens_including_cache, 60)
   assert.equal(noop.model_usage.writing.total_cost_usd, 0.42)
   assert.equal(f.activity.models.length, 2)
+})
+
+test('公開讀回 receipt 綁 episode/window/attempt：同輪兩 phase 重用且保留原 capture 時間', async t => {
+  const f = fixture(t, { slot: 'wed', date: WED_NEXT })
+  f.stage.raw()
+  let captures = 0
+  const capturedAt = `${WED_NEXT}T15:59:00+08:00`
+  const result = await runAuthorJob({ ...f.options, now: at(`${WED_NEXT}T16:30:00+08:00`),
+    publicContext: () => { captures++; return { episode: f.ep, air_date: WED_NEXT, captured_at: capturedAt,
+      podcast: { status: 'read', recent_items: [] }, instagram: { status: 'profile_read', known_posts: [] } } },
+  })
+  assert.equal(result.status, 'SELF_REVIEWED_DRAFT', result.error)
+  assert.equal(captures, 1)
+  assert.deepEqual({ episode: result.public_release_context.episode, window: result.public_release_context.window,
+    attempt: result.public_release_context.attempt, captured_at: result.public_release_context.captured_at },
+  { episode: f.ep, window: '16:30', attempt: 1, captured_at: capturedAt })
+  assert.match(f.activity.modelBriefs[1], /"reused":true/u)
+  assert.match(f.activity.modelBriefs[1], new RegExp(capturedAt.replace(/[+]/gu, '\\+'), 'u'))
+})
+
+test('公開讀回 matching outer 不得重用 foreign inner episode/air_date', async t => {
+  const f = fixture(t)
+  f.stage.raw()
+  let captures = 0
+  const publicContext = () => ({ episode: f.ep, air_date: FRI, captured_at: `${FRI}T16:00:00+08:00`,
+    podcast: { status: 'read', description: captures++ ? 'CURRENT_DESCRIPTION' : 'INITIAL_DESCRIPTION' },
+    instagram: { status: 'profile_read', known_posts: [] } })
+  const runner = async (...args) => {
+    const result = await f.options.runner(...args)
+    if (f.activity.models.length === 1) {
+      const state = stateOf(f)
+      const cachedPath = path.join(f.root, state.public_release_context.path)
+      const cached = JSON.parse(fs.readFileSync(cachedPath, 'utf8'))
+      cached.episode = 'ep54'; cached.air_date = '2026-09-11'
+      cached.podcast.description = 'FOREIGN_OLD_DESCRIPTION_NOT_ACTUAL'
+      fs.writeFileSync(cachedPath, `${JSON.stringify(cached, null, 2)}\n`)
+      state.public_release_context.sha256 = crypto.createHash('sha256').update(fs.readFileSync(cachedPath)).digest('hex')
+      fs.writeFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`), `${JSON.stringify(state, null, 2)}\n`)
+    }
+    return result
+  }
+  const second = await runAuthorJob({ ...f.options, publicContext, runner })
+  assert.equal(second.status, 'SELF_REVIEWED_DRAFT', second.error)
+  assert.equal(captures, 2, 'foreign cached body must force one refresh')
+  assert.doesNotMatch(f.activity.modelBriefs.at(-1), /FOREIGN_OLD_DESCRIPTION_NOT_ACTUAL/u)
+  assert.match(f.activity.modelBriefs.at(-1), /CURRENT_DESCRIPTION/u)
+})
+
+test('公開讀回不跨必需 window 冒 fresh：新 window 重新 capture，原 state 用量歷史保留', async t => {
+  const f = fixture(t)
+  f.stage.raw()
+  f.activity.skipSelfReview = true
+  let captures = 0
+  const publicContext = () => ({ episode: f.ep, air_date: FRI, captured_at: `${FRI}T${captures++ ? '18:30' : '16:30'}:00+08:00`,
+    podcast: { status: 'read', recent_items: [] }, instagram: { status: 'profile_read', known_posts: [] } })
+  const first = await runAuthorJob({ ...f.options, publicContext })
+  assert.equal(first.status, 'SELF_REVIEW_INCOMPLETE')
+  const history = first.model_usage_history
+  f.activity.skipSelfReview = false
+  const second = await runAuthorJob({ ...f.options, publicContext, now: at(`${FRI}T18:30:00+08:00`) })
+  assert.equal(second.status, 'SELF_REVIEWED_DRAFT', second.error)
+  assert.equal(captures, 2)
+  assert.equal(second.public_release_context.window, '18:30')
+  assert.deepEqual(second.model_usage_history.slice(0, history.length), history)
 })
 
 test('模型返回後來源或語意視圖漂移，保留 transaction 並停止寫稿', async t => {

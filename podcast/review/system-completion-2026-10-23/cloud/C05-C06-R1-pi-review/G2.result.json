@@ -1,0 +1,263 @@
+{
+  "group": "G2",
+  "fixture_extract_sha256": "fa2a5c294115cf575b0efa4c06098ef632379b37baaf86a8cd001dcfec83270e",
+  "boundary": "true runAuthorJob; existing test fixture lifecycle inspector, except EP65 true inspectCoworkHandoff; only capture/model I/O spies; not full brief proof",
+  "cases": [
+    {
+      "name": "canonical producer body two phases (no invented window/attempt/time required)",
+      "root": "/tmp/author-job-y3x0iJ",
+      "status": "SELF_REVIEWED_DRAFT",
+      "captures": 1,
+      "model_spy": 2,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-1-1630-research.json",
+        "sha256": "58c9e9999234099f9ec3137014486d6a2169e1c278a07c0dcbc08f1d9b75cdff",
+        "episode": "ep56",
+        "window": "16:30",
+        "attempt": 1,
+        "reused": false,
+        "podcast": "read",
+        "instagram": "profile_read",
+        "captured_at": null,
+        "checked_at": "2026-10-23T07:36:37.726Z",
+        "body_identity": "09d2d194bda4cb62c2fc2fdede24159e5be050b85a9b151df950897b62d0bc28"
+      },
+      "writing_reused": true,
+      "valid_description": true
+    },
+    {
+      "name": "same-window original capture timestamp preserved",
+      "root": "/tmp/author-job-4E8dFF",
+      "status": "SELF_REVIEWED_DRAFT",
+      "captures": 1,
+      "model_spy": 2,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-1-1630-research.json",
+        "sha256": "731413951cfa295965733a9f46362a5660c0ea33e9decc35e794833b08e63b72",
+        "episode": "ep56",
+        "window": "16:30",
+        "attempt": 1,
+        "reused": false,
+        "podcast": "read",
+        "instagram": "profile_read",
+        "captured_at": "2026-09-18T16:29:00+08:00",
+        "checked_at": "2026-10-23T07:36:37.756Z",
+        "body_identity": "1bd4636c397cd9864451fb5a62fd337fa6a4297381388276c2382ef20a60b558"
+      },
+      "writing_reused": true,
+      "writing_original_time": true
+    },
+    {
+      "name": "original matching outer foreign inner; refresh valid",
+      "root": "/tmp/author-job-w2rrY8",
+      "status": "SELF_REVIEWED_DRAFT",
+      "captures": 1,
+      "model_spy": 2,
+      "foreign_received": false,
+      "unavailable_received": false,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-1-1630-research.json",
+        "sha256": "58c9e9999234099f9ec3137014486d6a2169e1c278a07c0dcbc08f1d9b75cdff",
+        "episode": "ep56",
+        "window": "16:30",
+        "attempt": 1,
+        "reused": false,
+        "podcast": "read",
+        "instagram": "profile_read",
+        "captured_at": null,
+        "checked_at": "2026-10-23T07:36:37.773Z",
+        "body_identity": "09d2d194bda4cb62c2fc2fdede24159e5be050b85a9b151df950897b62d0bc28"
+      },
+      "old_file_unchanged": true
+    },
+    {
+      "name": "original matching outer foreign inner; refresh also foreign",
+      "root": "/tmp/author-job-JKaMFq",
+      "status": "SELF_REVIEWED_DRAFT",
+      "captures": 1,
+      "model_spy": 2,
+      "foreign_received": false,
+      "unavailable_received": true,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-1-1630-research.json",
+        "sha256": "77ee3922bcef6fa0d6b0c327d552ccf8e8a9a27010f08033afcfc59ff193bf7d",
+        "episode": "ep56",
+        "window": "16:30",
+        "attempt": 1,
+        "reused": false,
+        "podcast": "unavailable",
+        "instagram": "unavailable",
+        "captured_at": null,
+        "checked_at": "2026-10-23T07:36:37.790Z",
+        "body_identity": "09d2d194bda4cb62c2fc2fdede24159e5be050b85a9b151df950897b62d0bc28"
+      },
+      "old_file_unchanged": true
+    },
+    {
+      "name": "wrong air_date",
+      "status": "SELF_REVIEWED_DRAFT",
+      "captures": 1,
+      "model_spy": 2,
+      "invalid_received": false,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-1-1630-research.json",
+        "sha256": "77ee3922bcef6fa0d6b0c327d552ccf8e8a9a27010f08033afcfc59ff193bf7d",
+        "episode": "ep56",
+        "window": "16:30",
+        "attempt": 1,
+        "reused": false,
+        "podcast": "unavailable",
+        "instagram": "unavailable",
+        "captured_at": null,
+        "checked_at": "2026-10-23T07:36:37.807Z",
+        "body_identity": "09d2d194bda4cb62c2fc2fdede24159e5be050b85a9b151df950897b62d0bc28"
+      }
+    },
+    {
+      "name": "wrong cutoff",
+      "status": "SELF_REVIEWED_DRAFT",
+      "captures": 1,
+      "model_spy": 2,
+      "invalid_received": false,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-1-1630-research.json",
+        "sha256": "77ee3922bcef6fa0d6b0c327d552ccf8e8a9a27010f08033afcfc59ff193bf7d",
+        "episode": "ep56",
+        "window": "16:30",
+        "attempt": 1,
+        "reused": false,
+        "podcast": "unavailable",
+        "instagram": "unavailable",
+        "captured_at": null,
+        "checked_at": "2026-10-23T07:36:37.827Z",
+        "body_identity": "09d2d194bda4cb62c2fc2fdede24159e5be050b85a9b151df950897b62d0bc28"
+      }
+    },
+    {
+      "name": "wrong inner window",
+      "status": "SELF_REVIEWED_DRAFT",
+      "captures": 1,
+      "model_spy": 2,
+      "invalid_received": false,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-1-1630-research.json",
+        "sha256": "77ee3922bcef6fa0d6b0c327d552ccf8e8a9a27010f08033afcfc59ff193bf7d",
+        "episode": "ep56",
+        "window": "16:30",
+        "attempt": 1,
+        "reused": false,
+        "podcast": "unavailable",
+        "instagram": "unavailable",
+        "captured_at": null,
+        "checked_at": "2026-10-23T07:36:37.844Z",
+        "body_identity": "09d2d194bda4cb62c2fc2fdede24159e5be050b85a9b151df950897b62d0bc28"
+      }
+    },
+    {
+      "name": "future capture",
+      "status": "SELF_REVIEWED_DRAFT",
+      "captures": 1,
+      "model_spy": 2,
+      "invalid_received": false,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-1-1630-research.json",
+        "sha256": "77ee3922bcef6fa0d6b0c327d552ccf8e8a9a27010f08033afcfc59ff193bf7d",
+        "episode": "ep56",
+        "window": "16:30",
+        "attempt": 1,
+        "reused": false,
+        "podcast": "unavailable",
+        "instagram": "unavailable",
+        "captured_at": null,
+        "checked_at": "2026-10-23T07:36:37.861Z",
+        "body_identity": "09d2d194bda4cb62c2fc2fdede24159e5be050b85a9b151df950897b62d0bc28"
+      }
+    },
+    {
+      "name": "malformed capture",
+      "status": "SELF_REVIEWED_DRAFT",
+      "captures": 1,
+      "model_spy": 2,
+      "invalid_received": false,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-1-1630-research.json",
+        "sha256": "77ee3922bcef6fa0d6b0c327d552ccf8e8a9a27010f08033afcfc59ff193bf7d",
+        "episode": "ep56",
+        "window": "16:30",
+        "attempt": 1,
+        "reused": false,
+        "podcast": "unavailable",
+        "instagram": "unavailable",
+        "captured_at": null,
+        "checked_at": "2026-10-23T07:36:37.878Z",
+        "body_identity": "09d2d194bda4cb62c2fc2fdede24159e5be050b85a9b151df950897b62d0bc28"
+      }
+    },
+    {
+      "name": "cross-window refresh success preserves history",
+      "root": "/tmp/author-job-6gfug7",
+      "first_status": "SELF_REVIEW_INCOMPLETE",
+      "second_status": "SELF_REVIEWED_DRAFT",
+      "captures": 2,
+      "model_spy": 3,
+      "prior_model_calls": 2,
+      "current_model_calls": 1,
+      "prior_attempt": 1,
+      "current_attempt": 2,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-2-1830-writing.json",
+        "sha256": "c524e9a1a3c716534e5d2e08345f4e734bb6692ab6bee4facbb93acbcac68617",
+        "episode": "ep56",
+        "window": "18:30",
+        "attempt": 2,
+        "reused": false,
+        "podcast": "read",
+        "instagram": "profile_read",
+        "captured_at": "2026-09-18T18:29:00+08:00",
+        "checked_at": "2026-10-23T07:36:37.910Z",
+        "body_identity": "b9dc2b91509179050bb6b0ef46e0af2850ca2646b80610460358f9889f3f5197"
+      },
+      "old_file_unchanged": true,
+      "history_prefix_preserved": true
+    },
+    {
+      "name": "cross-window refresh unavailable preserves history",
+      "root": "/tmp/author-job-3va91p",
+      "first_status": "SELF_REVIEW_INCOMPLETE",
+      "second_status": "SELF_REVIEWED_DRAFT",
+      "captures": 2,
+      "model_spy": 3,
+      "prior_model_calls": 2,
+      "current_model_calls": 1,
+      "prior_attempt": 1,
+      "current_attempt": 2,
+      "receipt": {
+        "path": "data/author-jobs/ep56/public-release-context-attempt-2-1830-writing.json",
+        "sha256": "e4c57f0719c9748c6ac9df19f9d8b68ba9afcbab932b7d9b6d070ba16b55d463",
+        "episode": "ep56",
+        "window": "18:30",
+        "attempt": 2,
+        "reused": false,
+        "podcast": "unavailable",
+        "instagram": "unavailable",
+        "captured_at": null,
+        "checked_at": "2026-10-23T07:36:37.932Z",
+        "body_identity": "09d2d194bda4cb62c2fc2fdede24159e5be050b85a9b151df950897b62d0bc28"
+      },
+      "old_file_unchanged": true,
+      "history_prefix_preserved": true
+    },
+    {
+      "name": "EP65 real inspector marker without binding",
+      "root": "/tmp/author-job-popuoB",
+      "status": "RECORDED_PROTECTED",
+      "errors": [],
+      "captures": 0,
+      "models": 0,
+      "no_binding": true,
+      "files_unchanged": true
+    }
+  ],
+  "true_network": 0,
+  "true_models": 0
+}

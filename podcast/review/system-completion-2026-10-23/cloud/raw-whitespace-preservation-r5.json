@@ -1,0 +1,27 @@
+{
+  "schema": "p3-original-whitespace-preservation/v1",
+  "at": "2026-10-23T08:03:11.849272+00:00",
+  "full_staged_check_exit": 2,
+  "source_check_exit": 0,
+  "preserved_originals": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1-diff-terminal.stdout",
+      "bytes": 248183,
+      "sha256": "ea5a4a8a95550509d8927bb4d809e6282beeba36eb7ebdd8c68b50d72132359e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1/R1-only.diff",
+      "bytes": 22030,
+      "sha256": "aa5d6ce8e306f07953a61ed2f8efde49aba49125c163a438180d28242c338607"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1/full-from-root-base.diff",
+      "bytes": 41586,
+      "sha256": "1f50321aedaba0258d1930856f247728c5131636d5344409d76adc373d269826"
+    }
+  ],
+  "classification": "Only original native diff and retained author diff context-space lines; original bytes preserved. Source whitespace passes.",
+  "full_check_pass_claimed": false,
+  "finding_count": 88,
+  "intermediate_ci": "[skip ci]; final complete same-tree required CI still required"
+}

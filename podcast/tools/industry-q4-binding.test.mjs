@@ -33,8 +33,8 @@ function fixture(t) {
   return { root, makeReceipt }
 }
 const load = f => resolveIndustryInputs(f.root, 'ep59', '2026-09-30', f.makeReceipt)
-const runDueCli = (root, today = '2026-09-29') => spawnSync(process.execPath, [
-  path.join(source, 'tools/check-industry-q4-due.mjs'), '--episode', 'ep59', '--today', today, '--root', root,
+const runDueCli = (root, today = '2026-09-29', episode = 'ep59') => spawnSync(process.execPath, [
+  path.join(source, 'tools/check-industry-q4-due.mjs'), '--episode', episode, '--today', today, '--root', root,
 ], { encoding: 'utf8' })
 
 test('W04 暫定狀態不准凍結 brief；缺季度原件也不放行', t => {
@@ -209,4 +209,51 @@ test('W05–W17 不因 W04 採用而冒充整季已定案', t => {
   q4.weeks[1].status = 'adopted'
   put(f.root, 'data/q4-2026-opportunities.json', q4)
   assert.throws(() => resolveIndustryInputs(f.root, 'ep60', '2026-10-07', f.makeReceipt), /不得冒充已採用/u)
+})
+
+test('W08 synthetic 當週採用由 resolver 與 T−1 CLI 共用，provisional 不形成排名', t => {
+  const f = fixture(t)
+  const curriculum = JSON.parse(read('data/industry-map-curriculum.json'))
+  const week = curriculum.weeks.find(item => item.week === 8)
+  assert.equal(week.air_date, '2026-10-28')
+  const q4 = JSON.parse(read('data/q4-2026-opportunities.json'))
+  const planned = q4.weeks.find(item => item.week === 8)
+  assert.equal(resolveQ4WeekAdoption({ q4, week }).currentRulers, null)
+  const evidencePath = 'review/synthetic-w08-opportunity-comparison.json'
+  put(f.root, evidencePath, { fixture: 'synthetic', week: 8, sector: week.topic_id, as_of: '2026-10-27(Tue)' })
+  const bytes = fs.readFileSync(path.join(f.root, evidencePath))
+  planned.status = 'adopted'
+  planned.adoption = { due: '2026-10-27(Tue)', result_path: 'review/synthetic-w08-adoption.json' }
+  const rulers = JSON.parse(read('review/w04-2026-09-30-recheck.json')).valuation_three_rulers
+  put(f.root, planned.adoption.result_path, {
+    week: 8, sector: week.topic_id, as_of: '2026-10-27(Tue)', decision: 'adopted',
+    ranking: [week.topic_id], researcher: 'Codex',
+    cross_model_review: { reviewer: 'Claude', status: 'PASS' }, valuation_three_rulers: rulers,
+    source_refs: [{ path: evidencePath, sha256: crypto.createHash('sha256').update(bytes).digest('hex') }],
+  })
+  put(f.root, 'data/q4-2026-opportunities.json', q4)
+  const result = JSON.parse(fs.readFileSync(path.join(f.root, planned.adoption.result_path)))
+  assert.deepEqual(resolveQ4WeekAdoption({ q4, week, result, asOfMax: '2026-10-27' }).currentRulers, rulers)
+  const registry = JSON.parse(read('episode-registry.json'))
+  registry.active_episode = 'ep67'
+  registry.episodes.ep67 = { episode: 67, air_date: week.air_date, weekday: 'wed', slot_type: 'wed', status: 'in_production' }
+  put(f.root, 'episode-registry.json', registry)
+  const state = JSON.parse(fs.readFileSync(path.join(f.root, 'data/industry-map-series-state.json')))
+  state.episodes.push({ episode: 'ep67', air_date: week.air_date, chain_id: week.chain_id, purpose: week.purpose, chain_ref: null })
+  put(f.root, 'data/industry-map-series-state.json', state)
+  const adopted = resolveIndustryInputs(f.root, 'ep67', week.air_date, f.makeReceipt)
+  assert.equal(adopted.q4Plan.as_of, '2026-10-27(Tue)')
+  assert.equal(adopted.q4AdoptionSourceReceipts[0].sha256, result.source_refs[0].sha256)
+  const ready = runDueCli(f.root, '2026-10-27', 'ep67')
+  assert.equal(ready.status, 0, `${ready.stdout}${ready.stderr}`)
+  assert.match(ready.stdout, /Q4_RECHECK_READY/u)
+  fs.appendFileSync(path.join(f.root, evidencePath), '\n')
+  assert.throws(() => resolveIndustryInputs(f.root, 'ep67', week.air_date, f.makeReceipt), /source SHA 漂移/u)
+  const drifted = runDueCli(f.root, '2026-10-27', 'ep67')
+  assert.equal(drifted.status, 3, `${drifted.stdout}${drifted.stderr}`)
+  assert.match(drifted.stderr, /source SHA 漂移/u)
+  put(f.root, evidencePath, { fixture: 'synthetic', week: 8, sector: week.topic_id, as_of: '2026-10-27(Tue)' })
+  result.as_of = '2026-10-28(Wed)'
+  put(f.root, planned.adoption.result_path, result)
+  assert.throws(() => checkIndustryQ4Due({ root: f.root, episode: 'ep67', today: '2026-10-27' }), /錄音前日期/u)
 })

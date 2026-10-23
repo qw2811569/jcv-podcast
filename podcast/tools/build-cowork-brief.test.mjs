@@ -2087,6 +2087,66 @@ test('current issuance 與原研究綁定，保留 historical role 的語意', (
   assert.ok(brief.guardrails.source_policy.some((s) => s.includes('issued_at')))
 })
 
+test('producer-shaped issuance 保留兩筆 CATALYST、MARKET、CALENDAR 與 r2，不按 role 抹除', t => {
+  const fixture = currentResearchFixture(t)
+  const issuancePath = path.join(fixture.root, 'ep52/research-mainline-shadow-issuance.json')
+  const issuance = JSON.parse(fs.readFileSync(issuancePath, 'utf8'))
+  const refs = [
+    ['UNIVERSE', 'ep52/research-mainline-candidate-universe-2026-09-04.json'],
+    ['CATALYST', 'ep52/editorial-intake-sources/preclose/mops-conferences-sii-202609.json'],
+    ['CATALYST', 'ep52/editorial-intake-sources/preclose/mops-conferences-otc-202609.json'],
+    ['MARKET', 'ep52/editorial-intake-sources/preclose/sector-board.preclose.json'],
+    ['CODEX_MEMO', 'ep52/research-mainline-codex-2026-09-04.md'],
+    ['CLAUDE_MEMO', 'ep52/research-mainline-claude-2026-09-04.md'],
+    ['MUTUAL_REVIEW', 'ep52/research-mainline-mutual-review-r2-2026-09-04.md'],
+    ['CALENDAR', 'ep52/research-mainline-trading-calendar-2026-09-04.json'],
+  ].map(([role, relative]) => {
+    const absolute = path.join(fixture.root, relative)
+    const calendarFixture = role === 'CALENDAR'
+      ? JSON.parse(fs.readFileSync(path.join(path.resolve(import.meta.dirname, '..'), 'review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-trading-calendar-2026-10-16.json'), 'utf8'))
+      : `${role} retained source`
+    const ref = fs.existsSync(absolute)
+      ? { path: relative, sha256: sha256File(absolute) }
+      : sourceReceipt(fixture.root, relative, calendarFixture)
+    return { role, ...ref }
+  })
+  issuance.source_refs.push(...refs)
+  writeJson(issuancePath, issuance)
+  const contractsPath = path.join(fixture.root, 'ep52/forecast-contracts.json')
+  const contracts = JSON.parse(fs.readFileSync(contractsPath, 'utf8'))
+  contracts.selection_policy.hybrid_selection_authority.q1.issuance_ref.sha256 = sha256File(issuancePath)
+  writeJson(contractsPath, contracts)
+  const brief = buildFri(fixture, fixture.verifier)
+  const current = brief.required_inputs.filter(input => input.role.startsWith('current_research_'))
+  const paths = new Set(brief.required_inputs.map(input => input.path))
+  assert.ok(paths.has('ep52/editorial-intake-sources/preclose/mops-conferences-sii-202609.json'))
+  assert.ok(paths.has('ep52/editorial-intake-sources/preclose/mops-conferences-otc-202609.json'))
+  for (const role of ['current_research_calendar', 'current_research_mutual_review']) {
+    assert.ok(current.some(input => input.role === role), role)
+  }
+  assert.ok(paths.has('ep52/editorial-intake-sources/preclose/sector-board.preclose.json'))
+})
+
+test('人工 prior-debt 只有具名 contextual review metadata 才綁入同一 brief', t => {
+  const fixture = currentResearchFixture(t)
+  const relative = 'review/ep52-recording-2026-09-04/prior-debt.md'
+  const review = sourceReceipt(fixture.root, relative, '# contextual review\nnot actual or settlement\n')
+  const contractsPath = path.join(fixture.root, 'ep52/forecast-contracts.json')
+  const contracts = JSON.parse(fs.readFileSync(contractsPath, 'utf8'))
+  contracts.previous_review_ref = { episode: 'ep52', evidence_kind: 'contextual_historical_source_review',
+    research_date: '2026-09-04', ...review }
+  writeJson(contractsPath, contracts)
+  let brief = buildFri(fixture, fixture.verifier)
+  assert.equal(brief.required_inputs.find(input => input.role === 'previous_review_context')?.path, relative)
+  contracts.previous_review_ref.evidence_kind = 'actual_transcript'
+  writeJson(contractsPath, contracts)
+  assert.throws(() => buildFri(fixture, fixture.verifier), /previous_review_ref identity/u)
+  contracts.previous_review_ref.evidence_kind = 'contextual_historical_source_review'
+  contracts.previous_review_ref.episode = 'ep50'
+  writeJson(contractsPath, contracts)
+  assert.throws(() => buildFri(fixture, fixture.verifier), /previous_review_ref identity/u)
+})
+
 for (const mutation of ['issuance-sha', 'foreign-ref', 'closed-source', 'alias-source', 'source-sha', 'identity', 'symlink']) {
   test(`current research fail closed：${mutation}`, (t) => {
     const fixture = currentResearchFixture(t)
