@@ -1,0 +1,25 @@
+{
+  "schema": "extra-narrow-owner-decision/v1",
+  "state": "APPROVED",
+  "asked_at": "2026-10-23T12:42:43.119979+00:00",
+  "proposal": "C06-C08-extra-narrow-approval-proposal.md",
+  "requested": [
+    "C06 one Codex implementation + original Pi one review",
+    "C08 one Codex implementation + original Pi one review"
+  ],
+  "new_Claude_sessions": 0,
+  "scope_each": [
+    "helper",
+    "test"
+  ],
+  "dependent_dispatch_allowed": true,
+  "elapsed_time_is_not_approval": true,
+  "C04_independent_work_continues": true,
+  "owner_reply": "核准兩張各一次窄修",
+  "owner_question_reference": "call_a6f47cbcd8c44c72b0ce9f3c3732b0d8 item0",
+  "recorded_at": "2026-10-23T13:08:29.402761+00:00",
+  "implementation_rounds_each": 1,
+  "original_Pi_reviews_each": 1,
+  "further_automatic_fixes_each": 0,
+  "I1_I2_reset": false
+}
