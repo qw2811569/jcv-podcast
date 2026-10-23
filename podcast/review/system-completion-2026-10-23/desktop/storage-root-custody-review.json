@@ -1,0 +1,59 @@
+{
+  "schema": "p3-c13-root-custody-review/v1",
+  "at": "2026-10-23T05:43:33.997578+00:00",
+  "status": "ACCEPT_EXACT_FIVE_SOURCE_ARCHIVE_RECLAMATION",
+  "release_id": 421481666,
+  "private": true,
+  "draft": true,
+  "published_at": null,
+  "seal_sha256": "146374091e4f3927fe6d79ad2a04b25663b6fa655d79bae31f1be65621bb2b88",
+  "originals": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-e35de7d/source.tar.gz",
+      "asset_id": 668080303,
+      "bytes": 272915984,
+      "sha256": "501831239e1b6077648c4fc762a76b5e9dedf89800bb76d68069201ded034961",
+      "identity_matches_seal": true,
+      "native_asset_matches": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-a20f9a95e7e1/source.tar.gz",
+      "asset_id": 668084147,
+      "bytes": 275915907,
+      "sha256": "e7f58c5e7f09728ca8daf35ee458ca8b11266dcd3abcd16cfce5b01fa7c4275b",
+      "identity_matches_seal": true,
+      "native_asset_matches": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-19d9da861015/source.tar.gz",
+      "asset_id": 668089301,
+      "bytes": 281387655,
+      "sha256": "29eec034c7ff6192e1a29e38a211c991fe8c0636546254d75a65c4c0c0a9a778",
+      "identity_matches_seal": true,
+      "native_asset_matches": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-6dbfd958b15e/source.tar.gz",
+      "asset_id": 668095068,
+      "bytes": 286077986,
+      "sha256": "c76e12442f107eda741123449f4a6417e92669ce740edc42bb762aa84741485b",
+      "identity_matches_seal": true,
+      "native_asset_matches": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-3a2a6d1c639b/source.tar.gz",
+      "asset_id": 668096883,
+      "bytes": 291032456,
+      "sha256": "451f6a8c2a02e479250692c142c2de8bf7adbb163c306240f041b54d68cf1b2e",
+      "identity_matches_seal": true,
+      "native_asset_matches": true
+    }
+  ],
+  "total_reclaimable_bytes": 1407329988,
+  "latest_excluded_path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-ee1f967dab3a/source.tar.gz",
+  "manifest_asset_id": 668099425,
+  "manifest_matches": true,
+  "remote_full_download_verification_in_seal": true,
+  "root_additional_full_download": false,
+  "deleted_originals": 0
+}

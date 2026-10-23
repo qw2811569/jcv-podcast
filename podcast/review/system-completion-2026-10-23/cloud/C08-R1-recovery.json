@@ -1,0 +1,72 @@
+{
+  "schema": "p3-c08-r1-native-recovery/v1",
+  "at": "2026-10-23T05:45:23.786554+00:00",
+  "task": "task_e_6adaef7472c083238370490e98734992",
+  "base": "e1de7dc2ded226d73e70e4aea85af819bfd2295f",
+  "diff_sha256": "115523f107214faebf300a43fd34b73f17c5f102fb3b7e7734586855583d43ce",
+  "status": "APPLIED_FOR_INDEPENDENT_REVIEW_NOT_ACCEPTED",
+  "original_candidate_exact_before_replacement": true,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-R1-result.json",
+      "bytes": 3101,
+      "sha256": "885536978a837b6d94c1b48dcfd43444b1d0f2a8b8079458311bd489b760791a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-R1-result.md",
+      "bytes": 5417,
+      "sha256": "90e24eab97d40f537d8a5953bfeafddfcdfe721ef99d26bfd7d052b35ca4ac84"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-result.json",
+      "bytes": 1614,
+      "sha256": "728311f25dc4e01632ea3e2fd20a5c58c5ccda2ee86c5ed591ed18a00a9ba8e7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-result.md",
+      "bytes": 5067,
+      "sha256": "cbd2f443b2bca91d9399451bbe15da7fd8987c4816ae26a540a33d7c53a7b35d"
+    },
+    {
+      "path": "podcast/tools/comparison-data-export.py",
+      "bytes": 3625,
+      "sha256": "ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6"
+    },
+    {
+      "path": "podcast/tools/comparison-package-proof-v2.py",
+      "bytes": 7019,
+      "sha256": "c9836721e84e4115dbd51227b5ff06f2b09774586defaabcc8d5f303ae6de7b7"
+    },
+    {
+      "path": "podcast/tools/comparison-package-proof-v2.test.py",
+      "bytes": 4429,
+      "sha256": "ca537505e3f91addb7e2eb98ca72b08b269de68bb277f3ec920bebebde530815"
+    },
+    {
+      "path": "podcast/tools/ep65-flow.mjs",
+      "bytes": 90627,
+      "sha256": "02ab28a86b81317241a213ab81bd4e40007dfab5ea67dfe643daba3db7c15678"
+    },
+    {
+      "path": "podcast/tools/ep65-flow.test.mjs",
+      "bytes": 52852,
+      "sha256": "77737934438fb56ad84068e4551c5013abcf289e1e0437a8d86700923bf280f4"
+    },
+    {
+      "path": "podcast/tools/ep65-package-proof.py",
+      "bytes": 18032,
+      "sha256": "c9b1e6809423327b232a7bb7375d8ba1f9ba7f2fde95c5574037a457d69de8dd"
+    },
+    {
+      "path": "podcast/tools/lib/comparison-episode-contract.mjs",
+      "bytes": 4130,
+      "sha256": "cf7a9021765fa94bc9c93a4e7c1f8677b26c17e2fdfe7e6d14156afe99ba1816"
+    },
+    {
+      "path": "podcast/tools/lib/comparison-episode-contract.test.mjs",
+      "bytes": 4277,
+      "sha256": "852d3d2c3648805036b118a2df3975eb48aa4fa88bc80dce78edbe204ce282c0"
+    }
+  ],
+  "formal": false
+}

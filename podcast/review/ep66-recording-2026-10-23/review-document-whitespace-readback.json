@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-23T05:58:35.580971+00:00",
+  "argv": [
+    "git",
+    "diff",
+    "--check",
+    "HEAD^",
+    "HEAD"
+  ],
+  "exit": 2,
+  "stdout": "podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/rss-headers.txt:1: trailing whitespace.\n+HTTP/1.1 403 Forbidden\npodcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/rss-headers.txt:2: trailing whitespace.\n+content-length: 16\npodcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/rss-headers.txt:3: trailing whitespace.\n+content-type: text/plain\npodcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/rss-headers.txt:4: trailing whitespace.\n+date: Fri, 23 Oct 2026 05:36:23 GMT\npodcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/rss-headers.txt:5: trailing whitespace.\n+server: envoy\npodcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/rss-headers.txt:6: trailing whitespace.\n+connection: close\npodcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/rss-headers.txt:7: trailing whitespace.\n+\npodcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/rss-headers.txt:7: new blank line at EOF.\npodcast/review/ep66-recording-2026-10-23/voice-advice-checklist.md:92: new blank line at EOF.\npodcast/review/system-completion-2026-10-23/claude/ep66-author-R1-work-order.md:25: new blank line at EOF.\n",
+  "stderr": "",
+  "interpretation": "Whitespace-only findings in original HTTP CRLF evidence, preserved checklist EOF, and root work-order EOF; commit exists, no PASS claimed; original receipt bytes not normalized.",
+  "source_code_changed": false,
+  "commit": "8c606df2d1d80d4f9daf259b19a1fc41aa2ba899"
+}

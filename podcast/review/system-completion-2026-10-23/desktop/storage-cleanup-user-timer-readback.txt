@@ -1,0 +1,18 @@
+NextElapseUSecRealtime=Fri 2026-10-23 18:17:20 CST
+LastTriggerUSec=Fri 2026-10-23 12:17:12 CST
+Result=success
+Id=jcv-dev-cache-clean.timer
+LoadState=loaded
+ActiveState=active
+SubState=waiting
+FragmentPath=/home/chenkuichen/.config/systemd/user/jcv-dev-cache-clean.timer
+UnitFileState=enabled
+
+Result=exit-code
+ExecStart={ path=/usr/bin/python3 ; argv[]=/usr/bin/python3 -I -B /home/chenkuichen/.config/jcv-development/tools/dev-cache-clean.py --apply ; ignore_errors=no ; start_time=[Fri 2026-10-23 12:17:12 CST] ; stop_time=[Fri 2026-10-23 12:17:16 CST] ; pid=1085659 ; code=exited ; status=2 }
+Id=jcv-dev-cache-clean.service
+LoadState=loaded
+ActiveState=failed
+SubState=failed
+FragmentPath=/home/chenkuichen/.config/systemd/user/jcv-dev-cache-clean.service
+UnitFileState=static

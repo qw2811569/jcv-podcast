@@ -1,0 +1,240 @@
+{
+  "schema": "p3-c13-cold-custody-final-seal/v1",
+  "at": "2026-10-23T05:41:01.129983+00:00",
+  "status": "PASS_PRIVATE_DRAFT_REMOTE_FULL_HASH_CUSTODY_LOCAL_ORIGINALS_RETAINED",
+  "repository": {
+    "id": 1408213190,
+    "full_name": "qw2811569/jcv-podcast",
+    "private": true
+  },
+  "repo_readback_command": {
+    "argv": [
+      "gh",
+      "api",
+      "repos/qw2811569/jcv-podcast"
+    ],
+    "exit": 0
+  },
+  "release": {
+    "id": 421481666,
+    "tag_name": "untagged-96d5ac133dc18e2963be",
+    "html_url": "https://github.com/qw2811569/jcv-podcast/releases/tag/untagged-96d5ac133dc18e2963be",
+    "draft": true,
+    "published_at": null,
+    "target_commitish": "ee1f967dab3a0c369d6616fac52178a30d437eaf"
+  },
+  "release_readback_command": {
+    "argv": [
+      "gh",
+      "api",
+      "repos/qw2811569/jcv-podcast/releases/421481666"
+    ],
+    "exit": 0
+  },
+  "release_creation_tag_requested": "p3-dev-source-cold-20261023T052924Z",
+  "draft_tag_note": "GitHub final draft API reports an untagged name; restore uses exact release/asset IDs. Creation metadata remains an original snapshot, not a published tag.",
+  "originals": [
+    {
+      "identity": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-e35de7d/source.tar.gz",
+        "dev": 2049,
+        "inode": 10225612,
+        "bytes": 272915984,
+        "mode": "0o600",
+        "uid": 1001,
+        "gid": 1002,
+        "nlink": 1,
+        "mtime_ns": 1792660755942198572,
+        "ctime_ns": 1792660755966198571
+      },
+      "sha256_from_fresh_full_archive_preflight": "501831239e1b6077648c4fc762a76b5e9dedf89800bb76d68069201ded034961",
+      "file_identity_unchanged_after_remote_verification": true,
+      "asset_id": 668080303,
+      "asset_name": "p3-source-e35de7d6c688.tar.gz",
+      "current_api_url": "https://api.github.com/repos/qw2811569/jcv-podcast/releases/assets/668080303",
+      "current_browser_download_url": "https://github.com/qw2811569/jcv-podcast/releases/download/untagged-96d5ac133dc18e2963be/p3-source-e35de7d6c688.tar.gz",
+      "downloaded_sha256": "501831239e1b6077648c4fc762a76b5e9dedf89800bb76d68069201ded034961",
+      "downloaded_bytes": 272915984
+    },
+    {
+      "identity": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-a20f9a95e7e1/source.tar.gz",
+        "dev": 2049,
+        "inode": 10225614,
+        "bytes": 275915907,
+        "mode": "0o600",
+        "uid": 1001,
+        "gid": 1002,
+        "nlink": 1,
+        "mtime_ns": 1792664685408967662,
+        "ctime_ns": 1792664685466967658
+      },
+      "sha256_from_fresh_full_archive_preflight": "e7f58c5e7f09728ca8daf35ee458ca8b11266dcd3abcd16cfce5b01fa7c4275b",
+      "file_identity_unchanged_after_remote_verification": true,
+      "asset_id": 668084147,
+      "asset_name": "p3-source-a20f9a95e7e1.tar.gz",
+      "current_api_url": "https://api.github.com/repos/qw2811569/jcv-podcast/releases/assets/668084147",
+      "current_browser_download_url": "https://github.com/qw2811569/jcv-podcast/releases/download/untagged-96d5ac133dc18e2963be/p3-source-a20f9a95e7e1.tar.gz",
+      "downloaded_sha256": "e7f58c5e7f09728ca8daf35ee458ca8b11266dcd3abcd16cfce5b01fa7c4275b",
+      "downloaded_bytes": 275915907
+    },
+    {
+      "identity": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-19d9da861015/source.tar.gz",
+        "dev": 2049,
+        "inode": 10225615,
+        "bytes": 281387655,
+        "mode": "0o600",
+        "uid": 1001,
+        "gid": 1002,
+        "nlink": 1,
+        "mtime_ns": 1792667744743788246,
+        "ctime_ns": 1792667744803788243
+      },
+      "sha256_from_fresh_full_archive_preflight": "29eec034c7ff6192e1a29e38a211c991fe8c0636546254d75a65c4c0c0a9a778",
+      "file_identity_unchanged_after_remote_verification": true,
+      "asset_id": 668089301,
+      "asset_name": "p3-source-19d9da861015.tar.gz",
+      "current_api_url": "https://api.github.com/repos/qw2811569/jcv-podcast/releases/assets/668089301",
+      "current_browser_download_url": "https://github.com/qw2811569/jcv-podcast/releases/download/untagged-96d5ac133dc18e2963be/p3-source-19d9da861015.tar.gz",
+      "downloaded_sha256": "29eec034c7ff6192e1a29e38a211c991fe8c0636546254d75a65c4c0c0a9a778",
+      "downloaded_bytes": 281387655
+    },
+    {
+      "identity": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-6dbfd958b15e/source.tar.gz",
+        "dev": 2049,
+        "inode": 8698830,
+        "bytes": 286077986,
+        "mode": "0o600",
+        "uid": 1001,
+        "gid": 1002,
+        "nlink": 1,
+        "mtime_ns": 1792671314336999004,
+        "ctime_ns": 1792671314377574381
+      },
+      "sha256_from_fresh_full_archive_preflight": "c76e12442f107eda741123449f4a6417e92669ce740edc42bb762aa84741485b",
+      "file_identity_unchanged_after_remote_verification": true,
+      "asset_id": 668095068,
+      "asset_name": "p3-source-6dbfd958b15e.tar.gz",
+      "current_api_url": "https://api.github.com/repos/qw2811569/jcv-podcast/releases/assets/668095068",
+      "current_browser_download_url": "https://github.com/qw2811569/jcv-podcast/releases/download/untagged-96d5ac133dc18e2963be/p3-source-6dbfd958b15e.tar.gz",
+      "downloaded_sha256": "c76e12442f107eda741123449f4a6417e92669ce740edc42bb762aa84741485b",
+      "downloaded_bytes": 286077986
+    },
+    {
+      "identity": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-3a2a6d1c639b/source.tar.gz",
+        "dev": 2049,
+        "inode": 8699368,
+        "bytes": 291032456,
+        "mode": "0o600",
+        "uid": 1001,
+        "gid": 1002,
+        "nlink": 1,
+        "mtime_ns": 1792675236328339153,
+        "ctime_ns": 1792675236363339151
+      },
+      "sha256_from_fresh_full_archive_preflight": "451f6a8c2a02e479250692c142c2de8bf7adbb163c306240f041b54d68cf1b2e",
+      "file_identity_unchanged_after_remote_verification": true,
+      "asset_id": 668096883,
+      "asset_name": "p3-source-3a2a6d1c639b.tar.gz",
+      "current_api_url": "https://api.github.com/repos/qw2811569/jcv-podcast/releases/assets/668096883",
+      "current_browser_download_url": "https://github.com/qw2811569/jcv-podcast/releases/download/untagged-96d5ac133dc18e2963be/p3-source-3a2a6d1c639b.tar.gz",
+      "downloaded_sha256": "451f6a8c2a02e479250692c142c2de8bf7adbb163c306240f041b54d68cf1b2e",
+      "downloaded_bytes": 291032456
+    }
+  ],
+  "latest_excluded_original": {
+    "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-ee1f967dab3a/source.tar.gz",
+    "dev": 2049,
+    "inode": 8702831,
+    "bytes": 291047718,
+    "mode": "0o600",
+    "uid": 1001,
+    "gid": 1002,
+    "nlink": 1,
+    "mtime_ns": 1792682970542867489,
+    "ctime_ns": 1792682970576867487
+  },
+  "source_archives_deleted": 0,
+  "originals_retained": true,
+  "remote_manifest": {
+    "status": "PASS_ACTUAL_FULL_DOWNLOAD_SHA256_AND_BYTES",
+    "asset_id": 668099425,
+    "asset_name": "storage-cold-custody-manifest.json",
+    "api_url": "https://api.github.com/repos/qw2811569/jcv-podcast/releases/assets/668099425",
+    "browser_download_url": "https://github.com/qw2811569/jcv-podcast/releases/download/untagged-96d5ac133dc18e2963be/storage-cold-custody-manifest.json",
+    "metadata_digest": "sha256:16e2da344b13bc6be26ce396f18cd128e499119f826fbbe05848d76e36e39821",
+    "download_argv": [
+      "gh",
+      "api",
+      "repos/qw2811569/jcv-podcast/releases/assets/668099425",
+      "-H",
+      "Accept: application/octet-stream"
+    ],
+    "download_exit": 0,
+    "downloaded_bytes": 24689,
+    "downloaded_sha256": "16e2da344b13bc6be26ce396f18cd128e499119f826fbbe05848d76e36e39821",
+    "verification_scratch_path": "/tmp/p3-c13-cold-verify-hxiqa4xu/storage-cold-custody-manifest.json",
+    "verification_scratch_removed": true,
+    "before_download_space": {
+      "path": "/tmp/p3-c13-cold-verify-hxiqa4xu",
+      "available_bytes": 35173793792,
+      "total_bytes": 258906374144
+    },
+    "after_verification_scratch_removal_space": {
+      "path": "/tmp/p3-c13-cold-verify-hxiqa4xu",
+      "available_bytes": 35173777408,
+      "total_bytes": 258906374144
+    }
+  },
+  "local_manifest": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/storage-cold-custody-manifest.json",
+    "bytes": 24689,
+    "sha256": "16e2da344b13bc6be26ce396f18cd128e499119f826fbbe05848d76e36e39821"
+  },
+  "custody_result": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/storage-cold-custody-result.json",
+    "bytes": 43391,
+    "sha256": "b268c199aef0cc1b800f41b7a2e0223da6909c163b8368562d3301dbd57e92ec"
+  },
+  "preparation_script": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/storage-cold-custody-preparation-script.py",
+    "bytes": 18295,
+    "sha256": "e7bbc445da88c3639f618da3d6538367d6d91c506ad25398a6414fcac7d87ed8"
+  },
+  "execution": {
+    "argv": [
+      "python3",
+      "/tmp/p3-c13-cold-custody-20261023.py"
+    ],
+    "session_id": 79682,
+    "exit": 0,
+    "final_tool_chunk": "1d754d"
+  },
+  "verification_scratch_removed": true,
+  "verification_scratch_removed_bytes": 1407354677,
+  "C07_after": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.mjs",
+      "bytes": 13568,
+      "sha256": "006192dd9819b858e37c533ff7997de8c8829a5f4b34fc3a87c717408108e7df"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/production-cost-evidence.mjs",
+      "bytes": 14193,
+      "sha256": "f8a490145c75068bb597464bec8658c79c403a9c92310227b5593a1d9c0c85c4"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs",
+      "bytes": 23434,
+      "sha256": "05af3a91be236d32b49f5c778dd779fa772750085358eb9b519ca3bd3e548575"
+    }
+  ],
+  "C07_unchanged": true,
+  "formal": false,
+  "native_or_staging_restore_accepted": false,
+  "new_daemon_or_runtime_cleanup_tool": false,
+  "remaining_gate": "Root must review exact custody and separately authorize any exact original-file reclamation. No original deletion is authorized or performed this round."
+}

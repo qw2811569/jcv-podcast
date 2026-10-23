@@ -1,0 +1,25 @@
+# /home/chenkuichen/.config/systemd/user/jcv-dev-cache-clean.timer
+[Unit]
+Description=Development cache cleanup every six hours
+
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:15:00
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+
+# /home/chenkuichen/.config/systemd/user/jcv-dev-cache-clean.service
+[Unit]
+Description=Expire development download caches and report low disk space
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /home/chenkuichen/.config/jcv-development/tools/dev-cache-clean.py --apply
+Nice=15
+IOSchedulingClass=idle
+CPUQuota=25%
+MemoryMax=192M
+TimeoutStartSec=5min
+UMask=0077

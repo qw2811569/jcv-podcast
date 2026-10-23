@@ -1,0 +1,655 @@
+[
+  {
+    "root": "/home/chenkuichen/app/jcv-podcast/.tmp",
+    "method": "du one-filesystem/max-depth=1 metadata size summary; no file content read",
+    "exit": 0,
+    "stderr": "",
+    "rows": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp",
+        "allocated_bytes": 3090087936
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/branch-close-20261016",
+        "allocated_bytes": 740700160
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/formal-runtime",
+        "allocated_bytes": 550375424
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-ee1f967dab3a",
+        "allocated_bytes": 291057664
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-3a2a6d1c639b",
+        "allocated_bytes": 291041280
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-6dbfd958b15e",
+        "allocated_bytes": 286089216
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-19d9da861015",
+        "allocated_bytes": 281399296
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-a20f9a95e7e1",
+        "allocated_bytes": 275927040
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-e35de7d",
+        "allocated_bytes": 272924672
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/card-repair-20261007",
+        "allocated_bytes": 19800064
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/worktree-archive-20261018",
+        "allocated_bytes": 19234816
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/integration-a05-20261015",
+        "allocated_bytes": 15630336
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/integration-a05-baseline-20261015",
+        "allocated_bytes": 15331328
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/ci-folded-root-20261022",
+        "allocated_bytes": 10096640
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/ci-groups-root-source-20261022",
+        "allocated_bytes": 6361088
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/ci-ff-umask-format-root-20261022",
+        "allocated_bytes": 6361088
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/ci-folded-B1-root-20261022",
+        "allocated_bytes": 5054464
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/ep62-today",
+        "allocated_bytes": 876544
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/cloud-review",
+        "allocated_bytes": 323584
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/a05-readonly-pins-runtime-20261011-candidate-v2",
+        "allocated_bytes": 102400
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/a05-readonly-pins-runtime-20261011-fresh-v2",
+        "allocated_bytes": 102400
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/a05-readonly-pins-runtime-20261011-candidate-v1",
+        "allocated_bytes": 102400
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/a05-readonly-runtime-20261011-v5",
+        "allocated_bytes": 102400
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/a05-readonly-pins-runtime-20261011-fresh-v1",
+        "allocated_bytes": 102400
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/a05-readonly-runtime-20261011-rebuild-r1",
+        "allocated_bytes": 102400
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/a05-readonly-runtime-20261011-v6",
+        "allocated_bytes": 102400
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/a05-readonly-runtime-20261011-v3",
+        "allocated_bytes": 81920
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/a05-readonly-runtime-20261011-v2",
+        "allocated_bytes": 81920
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/a05-readonly-runtime-20261011-v1",
+        "allocated_bytes": 77824
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/conversation-cleanup-20261013",
+        "allocated_bytes": 57344
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/cloud-briefs",
+        "allocated_bytes": 12288
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/handoff",
+        "allocated_bytes": 8192
+      }
+    ],
+    "direct_large_files_or_archives": []
+  },
+  {
+    "root": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-cloud-2026-10-22",
+    "method": "du one-filesystem/max-depth=1 metadata size summary; no file content read",
+    "exit": 0,
+    "stderr": "",
+    "rows": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-cloud-2026-10-22",
+        "allocated_bytes": 344064
+      }
+    ],
+    "direct_large_files_or_archives": []
+  },
+  {
+    "root": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022",
+    "method": "du one-filesystem/max-depth=1 metadata size summary; no file content read",
+    "exit": 0,
+    "stderr": "",
+    "rows": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022",
+        "allocated_bytes": 143331328
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967",
+        "allocated_bytes": 20639744
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1",
+        "allocated_bytes": 20598784
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fourth-6dbfd95",
+        "allocated_bytes": 15171584
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-third-19d9da8",
+        "allocated_bytes": 14487552
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-second-a20f9a9",
+        "allocated_bytes": 13840384
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-final-e35de7d",
+        "allocated_bytes": 9281536
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-native-consumer",
+        "allocated_bytes": 2510848
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/source-export-ee1f967dab3a",
+        "allocated_bytes": 2473984
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/source-export-3a2a6d1c639b",
+        "allocated_bytes": 2469888
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/source-export-6dbfd958b15e",
+        "allocated_bytes": 2363392
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-synthetic-temp-e45d84d",
+        "allocated_bytes": 2314240
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/source-export-19d9da861015",
+        "allocated_bytes": 2252800
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/source-export-a20f9a95e7e1",
+        "allocated_bytes": 2154496
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-ff-umask-terminal-c9ea0d5",
+        "allocated_bytes": 1204224
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-stage-sixth-20261023",
+        "allocated_bytes": 1163264
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-folded-step-name-cb3df80",
+        "allocated_bytes": 1048576
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-source",
+        "allocated_bytes": 876544
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-C1-R3-final",
+        "allocated_bytes": 864256
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-iso-two-workers-98973cd",
+        "allocated_bytes": 856064
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-corrections",
+        "allocated_bytes": 798720
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/independent-CI-five-umask-existing-9427c21",
+        "allocated_bytes": 753664
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source",
+        "allocated_bytes": 729088
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-observer-mock-WIP-bb1449d",
+        "allocated_bytes": 724992
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F1-source",
+        "allocated_bytes": 720896
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B1B2",
+        "allocated_bytes": 684032
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-E1-R3",
+        "allocated_bytes": 659456
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293",
+        "allocated_bytes": 655360
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-ff-umask-checkpoint-7891384",
+        "allocated_bytes": 618496
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-folded-B1-14794cb",
+        "allocated_bytes": 610304
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-capacity",
+        "allocated_bytes": 589824
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-design",
+        "allocated_bytes": 577536
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F1-corrections",
+        "allocated_bytes": 573440
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-staging-service-reference-design",
+        "allocated_bytes": 561152
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow",
+        "allocated_bytes": 544768
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4",
+        "allocated_bytes": 512000
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-F6-source",
+        "allocated_bytes": 471040
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design",
+        "allocated_bytes": 442368
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-loaded-pin-setup-design",
+        "allocated_bytes": 430080
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-C1-assessment",
+        "allocated_bytes": 393216
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-C1-wire-Q2",
+        "allocated_bytes": 389120
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-matrix-terminal-70e8857",
+        "allocated_bytes": 360448
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/staging-frozen-artifact",
+        "allocated_bytes": 323584
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-design-v3",
+        "allocated_bytes": 323584
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-ff-umask-root-candidate",
+        "allocated_bytes": 307200
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-matrix-checkpoint-f46e128",
+        "allocated_bytes": 307200
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections",
+        "allocated_bytes": 290816
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/staging-frozen-artifact-ee1f967",
+        "allocated_bytes": 282624
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-load-retire-b05e-bundle",
+        "allocated_bytes": 274432
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-isolated-two-workers",
+        "allocated_bytes": 245760
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-first-baseline-design",
+        "allocated_bytes": 245760
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve",
+        "allocated_bytes": 241664
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-retire-fixed-b05e-bundle",
+        "allocated_bytes": 229376
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-retire-diagnostic-b05e-bundle",
+        "allocated_bytes": 225280
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-run-context",
+        "allocated_bytes": 221184
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-static-inputs-ee1f967",
+        "allocated_bytes": 208896
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-reference-b05e-bundle",
+        "allocated_bytes": 200704
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-reference-bundle",
+        "allocated_bytes": 200704
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-native-data-recipe-final",
+        "allocated_bytes": 200704
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp",
+        "allocated_bytes": 196608
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/independent-CI-folded-step-name-3924a12",
+        "allocated_bytes": 167936
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/independent-CI-real-groups-existing-d535484",
+        "allocated_bytes": 159744
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-budget-proc-design",
+        "allocated_bytes": 159744
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-1600818",
+        "allocated_bytes": 131072
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-static-inputs-6dbfd95",
+        "allocated_bytes": 126976
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-static-inputs-3a2a6d1",
+        "allocated_bytes": 126976
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-native-data-publisher-35c7455",
+        "allocated_bytes": 122880
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-native-data-publisher-8434f9a",
+        "allocated_bytes": 122880
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-five-umask-F4-format",
+        "allocated_bytes": 106496
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-controlgroup-interface",
+        "allocated_bytes": 86016
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-controller-demand-diagnosis-1623",
+        "allocated_bytes": 81920
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-native-consumer",
+        "allocated_bytes": 77824
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-iso-diagnosis-940e293",
+        "allocated_bytes": 73728
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fourth-round-terminal",
+        "allocated_bytes": 61440
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-third-round-terminal",
+        "allocated_bytes": 61440
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-first-round-terminal",
+        "allocated_bytes": 61440
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-second-round-terminal",
+        "allocated_bytes": 61440
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-initial",
+        "allocated_bytes": 53248
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fourth-initial",
+        "allocated_bytes": 53248
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-initial",
+        "allocated_bytes": 53248
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-controlgroup-interface",
+        "allocated_bytes": 49152
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-native-20261022T0911",
+        "allocated_bytes": 45056
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/independent-CI-real-groups-implementation-79be2a1",
+        "allocated_bytes": 40960
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-implementation",
+        "allocated_bytes": 36864
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-review-transport-9f6e422",
+        "allocated_bytes": 36864
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-real-groups-root-focused",
+        "allocated_bytes": 36864
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-folded-existing-raw-426bae4",
+        "allocated_bytes": 32768
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-folded-root-focused",
+        "allocated_bytes": 32768
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-folded-step-name",
+        "allocated_bytes": 28672
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/independent-CI-five-umask-f84c8aa",
+        "allocated_bytes": 28672
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-source-artifact-transport-8ebd030",
+        "allocated_bytes": 28672
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-folded-B1-root-focused",
+        "allocated_bytes": 28672
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/independent-CI-folded-B1-final-d19924b",
+        "allocated_bytes": 24576
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/latest-source6",
+        "allocated_bytes": 24576
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/final-source6",
+        "allocated_bytes": 24576
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-folded-B1-final",
+        "allocated_bytes": 24576
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/staging-frozen-artifact-6dbfd95",
+        "allocated_bytes": 20480
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/staging-frozen-artifact-3a2a6d1",
+        "allocated_bytes": 20480
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fourth-operator-budget-step-passed",
+        "allocated_bytes": 16384
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-peer-dev-sixth-preflight",
+        "allocated_bytes": 16384
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-controller-handoff-1621",
+        "allocated_bytes": 16384
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-node24-concurrency-probe",
+        "allocated_bytes": 16384
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-real-groups-apply-attempts",
+        "allocated_bytes": 16384
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-round-terminal",
+        "allocated_bytes": 16384
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-review-preflight-dev",
+        "allocated_bytes": 16384
+      }
+    ],
+    "direct_large_files_or_archives": []
+  },
+  {
+    "root": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022",
+    "method": "du one-filesystem/max-depth=1 metadata size summary; no file content read",
+    "exit": 0,
+    "stderr": "",
+    "rows": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022",
+        "allocated_bytes": 3977216
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-T1-final",
+        "allocated_bytes": 688128
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-v2",
+        "allocated_bytes": 593920
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-design",
+        "allocated_bytes": 446464
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/git-sync",
+        "allocated_bytes": 335872
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/claude-checkpoint-1",
+        "allocated_bytes": 196608
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-native-facts",
+        "allocated_bytes": 151552
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/O1-native-first",
+        "allocated_bytes": 24576
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/claude-checkpoint-1-native-diag",
+        "allocated_bytes": 8192
+      }
+    ],
+    "direct_large_files_or_archives": []
+  },
+  {
+    "root": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23",
+    "method": "du one-filesystem/max-depth=1 metadata size summary; no file content read",
+    "exit": 0,
+    "stderr": "",
+    "rows": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23",
+        "allocated_bytes": 26025984
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud",
+        "allocated_bytes": 3633152
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/claude",
+        "allocated_bytes": 102400
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/desktop",
+        "allocated_bytes": 45056
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/__pycache__",
+        "allocated_bytes": 12288
+      }
+    ],
+    "direct_large_files_or_archives": []
+  }
+]

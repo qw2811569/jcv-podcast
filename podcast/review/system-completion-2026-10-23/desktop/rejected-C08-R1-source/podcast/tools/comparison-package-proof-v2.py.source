@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Strict verifier for a versioned native comparison export receipt chain."""
+import hashlib, json, os, re, stat
+from pathlib import Path
+
+SHA=re.compile(r'[a-f0-9]{64}')
+MAX=16*1024*1024
+TEMPLATE=Path(__file__).with_name('comparison-data-export.py')
+def need(v,c):
+    if not v: raise ValueError(c)
+def digest(b): return hashlib.sha256(b).hexdigest()
+def canonical(v): return json.dumps(v,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()
+def load(b):
+    def unique(rows):
+        out={}
+        for k,v in rows: need(k not in out,'JSON_DUPLICATE_KEY');out[k]=v
+        return out
+    try:return json.loads(b,object_pairs_hook=unique,parse_constant=lambda _:need(False,'JSON_NONFINITE'))
+    except (ValueError,UnicodeError,RecursionError) as e:
+        if isinstance(e,ValueError) and str(e).startswith('JSON_'):raise
+        raise ValueError('JSON_INVALID') from None
+def rel(v):
+    need(isinstance(v,str) and v and not v.startswith('/') and '\\' not in v and '\0' not in v and all(x not in ('','.','..') for x in v.split('/')),'PATH_INVALID');return v
+def read(root,name,limit=MAX,empty=False):
+    p=root/rel(name)
+    for x in [p,*p.parents]: need(not x.is_symlink(),'SYMLINK_FORBIDDEN')
+    try: fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    except OSError: raise ValueError('FILE_MISSING_OR_UNREADABLE') from None
+    with os.fdopen(fd,'rb') as f:
+        s=os.fstat(f.fileno());need(stat.S_ISREG(s.st_mode) and (empty or s.st_size>0) and s.st_size<=limit,'FILE_INVALID_OR_TOO_LARGE');b=f.read(limit+1)
+    need(len(b)<=limit,'FILE_INVALID_OR_TOO_LARGE');return b
+def verify(root,expected):
+    root=Path(root).absolute();need(root.is_dir() and not root.is_symlink(),'ROOT_NOT_DIRECTORY')
+    mb=read(root,'manifest.json',4*1024*1024);need(digest(mb)==expected and SHA.fullmatch(expected or ''),'PACKAGE_SHA_MISMATCH')
+    m=load(mb);need(m.get('schema_version')=='podcast-comparison-frozen-export/v2' and m.get('frozen') is True and m.get('status')=='FROZEN_EXACT_EXPORT','PACKAGE_SCHEMA_UNSUPPORTED')
+    c=m.get('episode_contract',{});ep=c.get('episode');date=c.get('air_date');slot=c.get('slot')
+    need(c.get('schema')=='podcast-comparison-episode-contract/v2' and re.fullmatch(r'ep[1-9][0-9]*',ep or '') and re.fullmatch(r'\d{4}-\d{2}-\d{2}',date or '') and slot in ('wed','fri'),'PACKAGE_EPISODE_MISMATCH')
+    need(m.get('episode')==ep and m.get('air_date')==date and m.get('slot_type')==slot,'PACKAGE_EPISODE_MISMATCH')
+    import datetime
+    need(datetime.date.fromisoformat(date).weekday()==({'wed':2,'fri':4}[slot]),'PACKAGE_SLOT_MISMATCH')
+    identity=m.get('source_identity',{});repo=m.get('repo',{});shared=m.get('shared_context',{})
+    need(all(isinstance(identity.get(k),str) and identity[k] for k in ('instance','project','owner','host')),'SOURCE_IDENTITY_INVALID')
+    need(repo.get('origin')=='https://github.com/qw2811569/jcv-podcast.git' and isinstance(repo.get('physical_root'),str) and repo['physical_root'].startswith('/') and re.fullmatch(r'[a-f0-9]{40}',repo.get('head','')),'SOURCE_REPO_INVALID')
+    need(shared.get('status')=='PASS' and type(shared.get('revision')) is int and shared['revision']>0 and SHA.fullmatch(shared.get('state_sha256','')),'SHARED_CONTEXT_INVALID')
+    template=read(TEMPLATE.parent,TEMPLATE.name);exporter=read(root,'export-source.py');native_b=read(root,'native.json',4*1024*1024);transport_b=read(root,'native-transport.json');proof_b=read(root,'source-manifest.json')
+    native,transport,proof=map(load,(native_b,transport_b,proof_b))
+    need(proof.get('schema')=='podcast-comparison-native-proof/v2' and proof.get('template_sha256')==digest(template) and proof.get('exporter_sha256')==digest(exporter),'SOURCE_TEMPLATE_DRIFT')
+    need(proof.get('native_sha256')==digest(native_b) and proof.get('transport_sha256')==digest(transport_b),'NATIVE_SHA_CHAIN_DRIFT')
+    need(transport.get('exitCode')==0 and transport.get('closedObserved') is True and transport.get('sourceSha256')==digest(exporter) and transport.get('outputBytes')==len(native_b),'NATIVE_TRANSPORT_INVALID')
+    need(native.get('schema_version')=='podcast-comparison-native-export/v2' and native.get('episode_contract')==c and native.get('source_identity')==identity and native.get('repo')==repo and native.get('shared_context')==shared,'NATIVE_IDENTITY_DRIFT')
+    rows=m.get('files');need(isinstance(rows,list) and 5<=len(rows)<=256,'FILES_INVALID')
+    core={'episode-registry.json',*[f'{ep}/cowork/{x}' for x in ('brief.research.json','brief.writing.json','source-freeze.json','method-snapshots/manifest.json','staged/research-pack.md')]};need(core<=set(r.get('path') for r in rows),'CORE_MISSING')
+    files={};total=0
+    for r in rows:
+        name=rel(r.get('path'));need(name not in files and type(r.get('bytes')) is int and 0<=r['bytes']<=MAX and SHA.fullmatch(r.get('sha256','')),'FILES_INVALID')
+        b=read(root/'sources',name,empty=True);need(len(b)==r['bytes'] and digest(b)==r['sha256'],'SOURCE_BYTES_DRIFT');files[name]=b;total+=len(b);need(total<=128*1024*1024,'FILES_TOTAL_TOO_LARGE')
+    reg=load(files['episode-registry.json']);entry=reg.get('episodes',{}).get(ep,{});need(entry.get('air_date')==date and entry.get('slot_type')==slot,'REGISTRY_TARGET_INVALID')
+    index=digest(canonical(rows));need(proof.get('index_sha256')==index,'INDEX_DRIFT')
+    chunks=proof.get('chunks');need(isinstance(chunks,list) and chunks,'CHUNK_RECEIPTS_MISSING')
+    rebuilt=b''
+    for i,row in enumerate(chunks):
+        p=f'chunks/{i:04d}.json';b=read(root,p);need(row=={'path':p,'bytes':len(b),'sha256':digest(b)},'CHUNK_SHA_CHAIN_DRIFT');d=load(b);need(d.get('schema')=='podcast-comparison-chunk/v2' and d.get('index_sha256')==index and d.get('sequence')==i,'CHUNK_INDEX_DRIFT');rebuilt+=bytes.fromhex(d.get('data_hex',''))
+    need(rebuilt==b''.join(files[r['path']] for r in rows),'CHUNK_PAYLOAD_DRIFT')
+    final_b=read(root,'final.json');need(proof.get('final')=={'path':'final.json','bytes':len(final_b),'sha256':digest(final_b)},'FINAL_RECHECK_INVALID');final=load(final_b)
+    need(final=={'schema':'podcast-comparison-final/v2','index_sha256':index,'status':'SOURCE_RECHECKED'},'FINAL_RECHECK_INVALID')
+    for name,b in files.items():need(read(root/'sources',name,empty=True)==b,'FINAL_SOURCE_DRIFT')
+    need(read(TEMPLATE.parent,TEMPLATE.name)==template and read(root,'export-source.py')==exporter,'FINAL_TEMPLATE_DRIFT')
+    return {'ok':True,'status':'VERIFIED_NATIVE_V2_RECEIPT_CHAIN','manifest_sha256':expected,'manifest':m,'episode_contract':c,'source_count':len(files),'source_bytes':total,'native_sha256':digest(native_b),'template_sha256':digest(template),'v2_helper_sha256':digest(Path(__file__).read_bytes()),'exporter_sha256':digest(exporter),'transport_sha256':digest(transport_b),'source_manifest_sha256':digest(proof_b),'index_sha256':index,'chunk_count':len(chunks),'evidence_boundary':'authenticated transport receipt integrity; not a remote signature or content acceptance'}

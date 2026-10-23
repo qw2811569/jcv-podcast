@@ -1,0 +1,12 @@
+jcv-podcast-today-expire.service            static   -
+jcv-podcast-today@.service                  static   -
+jcv-podcast-today-author.timer              disabled enabled
+jcv-podcast-today-biaotai-preview.timer     disabled enabled
+jcv-podcast-today-cards.timer               disabled enabled
+jcv-podcast-today-expire.timer              disabled enabled
+jcv-podcast-today-mainline-preflight.timer  disabled enabled
+jcv-podcast-today-postclose.timer           disabled enabled
+jcv-podcast-today-recording-deadline.timer  disabled enabled
+jcv-podcast-today-recording-preflight.timer disabled enabled
+jcv-podcast-today-recording-refresh.timer   disabled enabled
+jcv-podcast-today-release.timer             disabled enabled

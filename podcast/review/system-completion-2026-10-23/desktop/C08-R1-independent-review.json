@@ -1,0 +1,1911 @@
+{
+  "schema": "p3-c08-r1-independent-review/v1",
+  "at": "2026-10-23T05:52:07.828564+00:00",
+  "cloud_task": "task_e_6adaef7472c083238370490e98734992",
+  "base": "e1de7dc2ded226d73e70e4aea85af819bfd2295f",
+  "integration_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "scratch": "/tmp/p3-c08-r1-independent-afq63il_",
+  "fixture_boundary": "SYNTHETIC_TEST_ONLY_NOT_LIVE; real local exporter/parser/flow CLI; no authenticated native capture performed",
+  "group_count": 2,
+  "groups": [
+    {
+      "id": "G1_LEGACY_READONLY_AND_DANGLING_MARKER",
+      "variants": [
+        {
+          "name": "base",
+          "root": "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/base",
+          "init": {
+            "label": "G1-base-init",
+            "argv": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+              "init",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/base",
+              "--package-directory",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/base/package",
+              "--package-sha",
+              "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba",
+              "--skill-sha",
+              "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+            ],
+            "started_at": "2026-10-23T05:52:08.055864+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "recorded_status": {
+            "label": "G1-base-recorded-status",
+            "argv": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/base"
+            ],
+            "started_at": "2026-10-23T05:52:08.714368+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "recorded_status_changed_paths": [],
+          "advanced_status": {
+            "label": "G1-base-advanced-status",
+            "argv": [
+              "node",
+              "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/base"
+            ],
+            "started_at": "2026-10-23T05:52:09.344699+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "advanced_status_changed_paths": [],
+          "package_manifest": {
+            "path": "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/base/package/manifest.json",
+            "bytes": 2827,
+            "sha256": "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba"
+          },
+          "frozen_registry": {
+            "path": "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/base/package/sources/episode-registry.json",
+            "bytes": 124,
+            "sha256": "240ac564f0baaf10c1cfaef93436e78cf0cf0b172854d8c1592c675fea9c6f8c"
+          },
+          "live_registry": {
+            "path": "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/base/episode-registry.json",
+            "bytes": 186,
+            "sha256": "e5aa8f34af4d65a8f7080906955dd544f847662e8a0904f972875b06fee282be"
+          }
+        },
+        {
+          "name": "candidate_R1",
+          "root": "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/candidate_R1",
+          "init": {
+            "label": "G1-candidate_R1-init",
+            "argv": [
+              "node",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "init",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/candidate_R1",
+              "--package-directory",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/candidate_R1/package",
+              "--package-sha",
+              "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba",
+              "--skill-sha",
+              "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+            ],
+            "started_at": "2026-10-23T05:52:09.936445+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "recorded_status": {
+            "label": "G1-candidate_R1-recorded-status",
+            "argv": [
+              "node",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/candidate_R1"
+            ],
+            "started_at": "2026-10-23T05:52:10.703099+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "recorded_status_changed_paths": [],
+          "advanced_status": {
+            "label": "G1-candidate_R1-advanced-status",
+            "argv": [
+              "node",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/candidate_R1"
+            ],
+            "started_at": "2026-10-23T05:52:11.350699+00:00",
+            "exit": 2,
+            "stdout": "{\"ok\":false,\"status\":422,\"error\":\"FLOW_EPISODE_CONTRACT_DRIFT\"}\n",
+            "stderr": ""
+          },
+          "advanced_status_changed_paths": [],
+          "package_manifest": {
+            "path": "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/candidate_R1/package/manifest.json",
+            "bytes": 2827,
+            "sha256": "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba"
+          },
+          "frozen_registry": {
+            "path": "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/candidate_R1/package/sources/episode-registry.json",
+            "bytes": 124,
+            "sha256": "240ac564f0baaf10c1cfaef93436e78cf0cf0b172854d8c1592c675fea9c6f8c"
+          },
+          "live_registry": {
+            "path": "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/candidate_R1/episode-registry.json",
+            "bytes": 186,
+            "sha256": "e5aa8f34af4d65a8f7080906955dd544f847662e8a0904f972875b06fee282be"
+          }
+        }
+      ],
+      "marker_cases": [
+        {
+          "operation": "cli_register",
+          "root": "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/cli_register",
+          "marker": "ep65/cowork/recording-completed.json",
+          "marker_target": "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/cli_register/SYNTHETIC-missing-target",
+          "marker_still_dangling": true,
+          "readonly": {
+            "label": "G1-cli_register-marker-readonly",
+            "argv": [
+              "node",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/cli_register"
+            ],
+            "started_at": "2026-10-23T05:52:13.217108+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "readonly_changed_paths": [],
+          "mutation": {
+            "label": "G1-cli_register-guarded-mutation",
+            "argv": [
+              "node",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "register",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/cli_register",
+              "--candidate",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/cli_register/intake/B/0/manifest.json"
+            ],
+            "started_at": "2026-10-23T05:52:13.845264+00:00",
+            "exit": 2,
+            "stdout": "{\"ok\":false,\"status\":409,\"error\":\"RECORDED_OR_AUTHOR_BUSY\"}\n",
+            "stderr": ""
+          },
+          "changed_paths": [
+            {
+              "path": "data/ep65-flow/.writer",
+              "before": null,
+              "after": {
+                "path": "data/ep65-flow/.writer",
+                "mode": "0o700",
+                "dev": 2049,
+                "inode": 1916915,
+                "type": "directory"
+              }
+            },
+            {
+              "path": "data/ep65-flow/.writer/d0278f88635cb756943fe372dedc476f.done.json",
+              "before": null,
+              "after": {
+                "path": "data/ep65-flow/.writer/d0278f88635cb756943fe372dedc476f.done.json",
+                "mode": "0o600",
+                "dev": 2049,
+                "inode": 1916918,
+                "type": "file",
+                "bytes": 80,
+                "sha256": "01511cb78f5bc8c4cec81cf758a576864682c5e006b547f6a469751563c60561"
+              }
+            },
+            {
+              "path": "data/ep65-flow/.writer/d0278f88635cb756943fe372dedc476f.owner.json",
+              "before": null,
+              "after": {
+                "path": "data/ep65-flow/.writer/d0278f88635cb756943fe372dedc476f.owner.json",
+                "mode": "0o600",
+                "dev": 2049,
+                "inode": 1916917,
+                "type": "file",
+                "bytes": 445,
+                "sha256": "488caf648de4593f9861d33dab2da9d479a745fd64356976aa280b7bbe48364b"
+              }
+            },
+            {
+              "path": "data/ep65-flow/.writer/protocol.json",
+              "before": null,
+              "after": {
+                "path": "data/ep65-flow/.writer/protocol.json",
+                "mode": "0o600",
+                "dev": 2049,
+                "inode": 1916916,
+                "type": "file",
+                "bytes": 357,
+                "sha256": "f1d3727bc722b8509b11370654e1662eb21b6edc56c905b5c451675ed7e4d655"
+              }
+            }
+          ],
+          "business_state_empty": true
+        },
+        {
+          "operation": "http_receive",
+          "root": "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_receive",
+          "marker": "ep65/recording-binding.json",
+          "marker_target": "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_receive/SYNTHETIC-missing-target",
+          "marker_still_dangling": true,
+          "readonly": {
+            "label": "G1-http_receive-marker-readonly",
+            "argv": [
+              "node",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_receive"
+            ],
+            "started_at": "2026-10-23T05:52:15.503650+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "readonly_changed_paths": [],
+          "mutation": {
+            "label": "G1-http_receive-guarded-mutation",
+            "argv": [
+              "node",
+              "/tmp/p3-c08-r1-independent-afq63il_/http-request.mjs",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_receive",
+              "65",
+              "receive_app_candidate"
+            ],
+            "started_at": "2026-10-23T05:52:16.211350+00:00",
+            "exit": 2,
+            "stdout": "{\"ok\":false,\"status\":409,\"error\":\"RECORDED_OR_AUTHOR_BUSY\",\"recordingReady\":false,\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "changed_paths": [
+            {
+              "path": "data/ep65-flow/.writer",
+              "before": null,
+              "after": {
+                "path": "data/ep65-flow/.writer",
+                "mode": "0o700",
+                "dev": 2049,
+                "inode": 1916962,
+                "type": "directory"
+              }
+            },
+            {
+              "path": "data/ep65-flow/.writer/a2a8d036a8b03420a9b9d8aca2621ba0.done.json",
+              "before": null,
+              "after": {
+                "path": "data/ep65-flow/.writer/a2a8d036a8b03420a9b9d8aca2621ba0.done.json",
+                "mode": "0o600",
+                "dev": 2049,
+                "inode": 1916965,
+                "type": "file",
+                "bytes": 80,
+                "sha256": "116115c0c82b5940146f71aefc3e13bb1d351851d7ae8f7eb3f3ceeded5e8f0f"
+              }
+            },
+            {
+              "path": "data/ep65-flow/.writer/a2a8d036a8b03420a9b9d8aca2621ba0.owner.json",
+              "before": null,
+              "after": {
+                "path": "data/ep65-flow/.writer/a2a8d036a8b03420a9b9d8aca2621ba0.owner.json",
+                "mode": "0o600",
+                "dev": 2049,
+                "inode": 1916964,
+                "type": "file",
+                "bytes": 445,
+                "sha256": "7d5569a20fe506ef5c9842af893c0039f0f771239b1cbf99bd4e0a389a4c8ca6"
+              }
+            },
+            {
+              "path": "data/ep65-flow/.writer/protocol.json",
+              "before": null,
+              "after": {
+                "path": "data/ep65-flow/.writer/protocol.json",
+                "mode": "0o600",
+                "dev": 2049,
+                "inode": 1916963,
+                "type": "file",
+                "bytes": 357,
+                "sha256": "6c013737fb29aa2bfa111c7b86d6923418bb73a1ec35c5f754a974353b58a938"
+              }
+            }
+          ],
+          "business_state_empty": true
+        },
+        {
+          "operation": "http_checks",
+          "root": "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_checks",
+          "marker": "ep65/cowork/.session-lock",
+          "marker_target": "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_checks/SYNTHETIC-missing-target",
+          "marker_still_dangling": true,
+          "readonly": {
+            "label": "G1-http_checks-marker-readonly",
+            "argv": [
+              "node",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_checks"
+            ],
+            "started_at": "2026-10-23T05:52:17.713854+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "readonly_changed_paths": [],
+          "mutation": {
+            "label": "G1-http_checks-guarded-mutation",
+            "argv": [
+              "node",
+              "/tmp/p3-c08-r1-independent-afq63il_/http-request.mjs",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_checks",
+              "65",
+              "run_checks"
+            ],
+            "started_at": "2026-10-23T05:52:18.239030+00:00",
+            "exit": 2,
+            "stdout": "{\"ok\":false,\"status\":409,\"error\":\"RECORDED_OR_AUTHOR_BUSY\",\"recordingReady\":false,\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "changed_paths": [
+            {
+              "path": "data/ep65-flow/.writer",
+              "before": null,
+              "after": {
+                "path": "data/ep65-flow/.writer",
+                "mode": "0o700",
+                "dev": 2049,
+                "inode": 1917010,
+                "type": "directory"
+              }
+            },
+            {
+              "path": "data/ep65-flow/.writer/d7b498e2907b9d067690a8d7e8ea8ab5.done.json",
+              "before": null,
+              "after": {
+                "path": "data/ep65-flow/.writer/d7b498e2907b9d067690a8d7e8ea8ab5.done.json",
+                "mode": "0o600",
+                "dev": 2049,
+                "inode": 1917013,
+                "type": "file",
+                "bytes": 80,
+                "sha256": "aeeb26a281dcc3132d435dd0f476f486f38df32b68c59b395df3527692c03069"
+              }
+            },
+            {
+              "path": "data/ep65-flow/.writer/d7b498e2907b9d067690a8d7e8ea8ab5.owner.json",
+              "before": null,
+              "after": {
+                "path": "data/ep65-flow/.writer/d7b498e2907b9d067690a8d7e8ea8ab5.owner.json",
+                "mode": "0o600",
+                "dev": 2049,
+                "inode": 1917012,
+                "type": "file",
+                "bytes": 371,
+                "sha256": "a07c232e70eba4b10d1f96b7f635656c521e4cdedfd4713a79798ea0264a7e55"
+              }
+            },
+            {
+              "path": "data/ep65-flow/.writer/protocol.json",
+              "before": null,
+              "after": {
+                "path": "data/ep65-flow/.writer/protocol.json",
+                "mode": "0o600",
+                "dev": 2049,
+                "inode": 1917011,
+                "type": "file",
+                "bytes": 356,
+                "sha256": "ff52fecdce8fc354a1e3369338c847596ffdc501f7b8fb7084bad5ec4f74a705"
+              }
+            }
+          ],
+          "business_state_empty": true
+        }
+      ],
+      "original_v1_proof": {
+        "label": "G1-v1-proof-control",
+        "argv": [
+          "python3",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+          "--root",
+          "/tmp/p3-c08-r1-independent-afq63il_/v1-frozen-seed",
+          "--expected-sha",
+          "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba"
+        ],
+        "started_at": "2026-10-23T05:52:07.926958+00:00",
+        "exit": 0,
+        "stdout": "{\"ok\": true, \"status\": \"VERIFIED_FROZEN_RUN_RECEIPT_CHAIN\", \"manifest_sha256\": \"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\", \"source_count\": 8, \"source_bytes\": 1970, \"native_sha256\": \"a6633a7af5254097a2817297256e90397f6b56f9abbca4e30613ec71cb91213f\", \"template_sha256\": \"a605867c13d44191e6e1546fbe918fc8eb11b02cd04dbae720447b05271b97be\", \"exporter_sha256\": \"65eac61e5f9b8abe6a9387514362c1ac5ee94dd919e86a3487095847666140a5\", \"transport_sha256\": \"a28972f409774211a5a1531c2375944ca0472fb079d41c4599b37744524a4853\", \"source_manifest_sha256\": \"8eb38a64c9dbc943e64f622d421a4cf35e909af4bbb681f585a31e9be1f4bee3\", \"helper_sha256\": \"c9b1e6809423327b232a7bb7375d8ba1f9ba7f2fde95c5574037a457d69de8dd\", \"index_sha256\": \"a8089fc682cb9ce064fbfede51f64fb345281fafa15efc815f8cf5ac71367c81\", \"chunk_count\": 1, \"evidence_boundary\": \"operator SHA receipt chain integrity; not a cryptographic remote signature or content acceptance\"}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "G2_REAL_EXPORT_V2_PROOF_FLOW_AND_TRUST",
+      "slots": [
+        {
+          "episode": "ep67",
+          "date": "2026-10-28",
+          "slot": "wed",
+          "native_root": "/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep67",
+          "actual_exporter": {
+            "label": "G2-ep67-actual-exporter",
+            "argv": [
+              "python3",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/comparison-data-export.py"
+            ],
+            "started_at": "2026-10-23T05:52:18.806780+00:00",
+            "exit": 0,
+            "stdout": "{\"episode_contract\":{\"air_date\":\"2026-10-28\",\"episode\":\"ep67\",\"schema\":\"podcast-comparison-episode-contract/v2\",\"slot\":\"wed\"},\"files\":[{\"bytes\":304,\"data\":\"eyJhaXJfZGF0ZSI6IjIwMjYtMTAtMjgiLCJlcGlzb2RlIjoiZXA2NyIsImlucHV0X2Rpc3Bvc2l0aW9ucyI6e30sInBoYXNlIjoicmVzZWFyY2giLCJyZXF1aXJlZF9pbnB1dHMiOlt7ImJ5dGVzIjo1NCwicGF0aCI6ImV2aWRlbmNlL2VwNjctcmF3LnR4dCIsInJvbGUiOiJzeW50aGV0aWNfc291cmNlIiwic2hhMjU2IjoiNjI1MmM0MWI0MTk0MmJhYmQxZDU5ZDUzNmU3YjFkODgzZGVmYTI0OWM5OTI1ZmQ5ZjFlNDgwZjEwMWRhMDQxOSJ9XSwic2NoZW1hX3ZlcnNpb24iOiJjb3dvcmstYnJpZWYvdjEiLCJzbG90X3R5cGUiOiJ3ZWQifQ==\",\"path\":\"ep67/cowork/brief.research.json\",\"sha256\":\"6c63c4b74a4c640968f82743436ff9eefa59f0fcb810defe82aa81920770f7c6\"},{\"bytes\":303,\"data\":\"eyJhaXJfZGF0ZSI6IjIwMjYtMTAtMjgiLCJlcGlzb2RlIjoiZXA2NyIsImlucHV0X2Rpc3Bvc2l0aW9ucyI6e30sInBoYXNlIjoid3JpdGluZyIsInJlcXVpcmVkX2lucHV0cyI6W3siYnl0ZXMiOjU0LCJwYXRoIjoiZXZpZGVuY2UvZXA2Ny1yYXcudHh0Iiwicm9sZSI6InN5bnRoZXRpY19zb3VyY2UiLCJzaGEyNTYiOiI2MjUyYzQxYjQxOTQyYmFiZDFkNTlkNTM2ZTdiMWQ4ODNkZWZhMjQ5Yzk5MjVmZDlmMWU0ODBmMTAxZGEwNDE5In1dLCJzY2hlbWFfdmVyc2lvbiI6ImNvd29yay1icmllZi92MSIsInNsb3RfdHlwZSI6IndlZCJ9\",\"path\":\"ep67/cowork/brief.writing.json\",\"sha256\":\"2a6bc8edee22c062647e0ba7d63ce5b7c3fb3f7ce1d7190fa1cec902b9df4597\"},{\"bytes\":165,\"data\":\"eyJicmllZl9zaGEyNTYiOiI2YzYzYzRiNzRhNGM2NDA5NjhmODI3NDM0MzZmZjllZWZhNTlmMGZjYjgxMGRlZmU4MmFhODE5MjA3NzBmN2M2IiwiZXBpc29kZSI6ImVwNjciLCJpbnB1dHMiOltdLCJzY2hlbWFfdmVyc2lvbiI6InBvZGNhc3QtYm91bmQtbWV0aG9kLXNuYXBzaG90cy92MSJ9\",\"path\":\"ep67/cowork/method-snapshots/manifest.json\",\"sha256\":\"4b74271c1c0da3b1bcfcd4964f1ea8c286e074336507d32419cefc22526a48af\"},{\"bytes\":338,\"data\":\"eyJhaXJfZGF0ZSI6IjIwMjYtMTAtMjgiLCJicmllZl9yZXNlYXJjaF9zaGEyNTYiOiI2YzYzYzRiNzRhNGM2NDA5NjhmODI3NDM0MzZmZjllZWZhNTlmMGZjYjgxMGRlZmU4MmFhODE5MjA3NzBmN2M2IiwiZXBpc29kZSI6ImVwNjciLCJpbnB1dF9yZWZzIjpbeyJieXRlcyI6NTQsInBhdGgiOiJldmlkZW5jZS9lcDY3LXJhdy50eHQiLCJyb2xlIjoic3ludGhldGljX3NvdXJjZSIsInNoYTI1NiI6IjYyNTJjNDFiNDE5NDJiYWJkMWQ1OWQ1MzZlN2IxZDg4M2RlZmEyNDljOTkyNWZkOWYxZTQ4MGYxMDFkYTA0MTkifV0sInNjaGVtYV92ZXJzaW9uIjoicG9kY2FzdC1zb3VyY2UtZnJlZXplL3YxIn0=\",\"path\":\"ep67/cowork/source-freeze.json\",\"sha256\":\"f8efc7efb1edc59402c7e2bbd6db0f5b9c2dd5f83c0e2737c79fdfaa159ebeb2\"},{\"bytes\":43,\"data\":\"U1lOVEhFVElDX1RFU1RfT05MWV9OT1RfTElWRSByZXNlYXJjaCBwYWNrCg==\",\"path\":\"ep67/cowork/staged/research-pack.md\",\"sha256\":\"1f08b72e8c5dd8cafb933bb90f0d667fb3b29fee29facbc1676e80f621eb0080\"},{\"bytes\":114,\"data\":\"eyJhY3RpdmVfZXBpc29kZSI6ImVwNjciLCJlcGlzb2RlcyI6eyJlcDY3Ijp7ImFpcl9kYXRlIjoiMjAyNi0xMC0yOCIsInNsb3RfdHlwZSI6IndlZCIsInN0YXR1cyI6ImluX3Byb2R1Y3Rpb24ifX19\",\"path\":\"episode-registry.json\",\"sha256\":\"a690a7a6ece463ce39a845ce3365ea4f23ae3183a30f4e8758efb7b42f267061\"},{\"bytes\":54,\"data\":\"U1lOVEhFVElDX1RFU1RfT05MWV9OT1RfTElWRSBvcmlnaW5hbCByZXNlYXJjaCBzb3VyY2UK\",\"path\":\"evidence/ep67-raw.txt\",\"sha256\":\"6252c41b41942babd1d59d536e7b1d883defa249c9925fd9f1e480f101da0419\"}],\"repo\":{\"head\":\"1111111111111111111111111111111111111111\",\"origin\":\"https://github.com/qw2811569/jcv-podcast.git\",\"physical_root\":\"/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep67\"},\"schema_version\":\"podcast-comparison-native-export/v2\",\"shared_context\":{\"revision\":84,\"state_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"status\":\"PASS\"},\"source_identity\":{\"host\":\"fixture.invalid\",\"instance\":\"fixture-instance\",\"owner\":\"fixture-owner\",\"project\":\"fixture-project\"}}\n",
+            "stderr": "",
+            "fixture_env": {
+              "PODCAST_NATIVE_ROOT": "/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep67",
+              "COMPARISON_EXPORT_REQUEST": "{\"episode\":\"ep67\",\"repo\":{\"head\":\"1111111111111111111111111111111111111111\",\"origin\":\"https://github.com/qw2811569/jcv-podcast.git\",\"physical_root\":\"/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep67\"},\"shared_context\":{\"revision\":84,\"state_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"status\":\"PASS\"},\"source_identity\":{\"host\":\"fixture.invalid\",\"instance\":\"fixture-instance\",\"owner\":\"fixture-owner\",\"project\":\"fixture-project\"}}"
+            }
+          },
+          "proof": {
+            "label": "G2-ep67-proof-control",
+            "argv": [
+              "python3",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep67/package",
+              "--expected-sha",
+              "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc"
+            ],
+            "started_at": "2026-10-23T05:52:18.897625+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\": true, \"status\": \"VERIFIED_NATIVE_V2_RECEIPT_CHAIN\", \"manifest_sha256\": \"3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc\", \"episode_contract\": {\"air_date\": \"2026-10-28\", \"episode\": \"ep67\", \"schema\": \"podcast-comparison-episode-contract/v2\", \"slot\": \"wed\"}, \"source_count\": 7, \"source_bytes\": 1321, \"native_sha256\": \"c4ed5654e568a0a210edc60203f2e25fa3cd990654f33d5df159e303fde3a39b\", \"template_sha256\": \"ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6\", \"v2_helper_sha256\": \"c9836721e84e4115dbd51227b5ff06f2b09774586defaabcc8d5f303ae6de7b7\", \"exporter_sha256\": \"ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6\", \"transport_sha256\": \"9d1b35a4325234c17434b1692096a94ea12c09206bc57c5fc9ec440c7d33ee59\", \"source_manifest_sha256\": \"9d43be7bba2cb009596385d0272123050bf2b7c373f0c33f34a85322e9fb1012\", \"index_sha256\": \"42eaac0d62595351cf6d4e9968ef20909a648a6028b376792fda62d0da1cec47\", \"chunk_count\": 1, \"evidence_boundary\": \"authenticated transport receipt integrity; not a remote signature or content acceptance\", \"helper_sha256\": \"c9b1e6809423327b232a7bb7375d8ba1f9ba7f2fde95c5574037a457d69de8dd\"}\n",
+            "stderr": ""
+          },
+          "flow_init": {
+            "label": "G2-ep67-flow-init",
+            "argv": [
+              "node",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "init",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep67",
+              "--package-directory",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep67/package",
+              "--package-sha",
+              "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc",
+              "--skill-sha",
+              "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+            ],
+            "started_at": "2026-10-23T05:52:19.030077+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":67,\"episodeKey\":\"ep67\",\"airDate\":\"2026-10-28\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "status": {
+            "label": "G2-ep67-flow-status",
+            "argv": [
+              "node",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep67"
+            ],
+            "started_at": "2026-10-23T05:52:19.714738+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":67,\"episodeKey\":\"ep67\",\"airDate\":\"2026-10-28\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "generic_app_route": {
+            "label": "G2-ep67-generic-app-route",
+            "argv": [
+              "node",
+              "/tmp/p3-c08-r1-independent-afq63il_/http-request.mjs",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep67",
+              "67",
+              "receive_app_candidate"
+            ],
+            "started_at": "2026-10-23T05:52:20.274010+00:00",
+            "exit": 2,
+            "stdout": "{\"ok\":false,\"status\":503,\"error\":\"EPISODE_CONSUMERS_NOT_ROUTED\",\"recordingReady\":false,\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "post_query_changes": [],
+          "exporter_source_changes": [],
+          "exact_capture_stdout_pin": {
+            "path": "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep67/package/native.json",
+            "bytes": 3388,
+            "sha256": "c4ed5654e568a0a210edc60203f2e25fa3cd990654f33d5df159e303fde3a39b"
+          },
+          "source_request_boundary": "Identity/shared/repo fields are passed by local fixture request; not native observed facts.",
+          "package_sha256": "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc"
+        },
+        {
+          "episode": "ep68",
+          "date": "2026-10-30",
+          "slot": "fri",
+          "native_root": "/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep68",
+          "actual_exporter": {
+            "label": "G2-ep68-actual-exporter",
+            "argv": [
+              "python3",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/comparison-data-export.py"
+            ],
+            "started_at": "2026-10-23T05:52:20.680479+00:00",
+            "exit": 0,
+            "stdout": "{\"episode_contract\":{\"air_date\":\"2026-10-30\",\"episode\":\"ep68\",\"schema\":\"podcast-comparison-episode-contract/v2\",\"slot\":\"fri\"},\"files\":[{\"bytes\":304,\"data\":\"eyJhaXJfZGF0ZSI6IjIwMjYtMTAtMzAiLCJlcGlzb2RlIjoiZXA2OCIsImlucHV0X2Rpc3Bvc2l0aW9ucyI6e30sInBoYXNlIjoicmVzZWFyY2giLCJyZXF1aXJlZF9pbnB1dHMiOlt7ImJ5dGVzIjo1NCwicGF0aCI6ImV2aWRlbmNlL2VwNjgtcmF3LnR4dCIsInJvbGUiOiJzeW50aGV0aWNfc291cmNlIiwic2hhMjU2IjoiNjI1MmM0MWI0MTk0MmJhYmQxZDU5ZDUzNmU3YjFkODgzZGVmYTI0OWM5OTI1ZmQ5ZjFlNDgwZjEwMWRhMDQxOSJ9XSwic2NoZW1hX3ZlcnNpb24iOiJjb3dvcmstYnJpZWYvdjEiLCJzbG90X3R5cGUiOiJmcmkifQ==\",\"path\":\"ep68/cowork/brief.research.json\",\"sha256\":\"26f7faa8234e7fedd7a4cd456488d85535ded67e9d75e6f8ec8e2c14501211da\"},{\"bytes\":303,\"data\":\"eyJhaXJfZGF0ZSI6IjIwMjYtMTAtMzAiLCJlcGlzb2RlIjoiZXA2OCIsImlucHV0X2Rpc3Bvc2l0aW9ucyI6e30sInBoYXNlIjoid3JpdGluZyIsInJlcXVpcmVkX2lucHV0cyI6W3siYnl0ZXMiOjU0LCJwYXRoIjoiZXZpZGVuY2UvZXA2OC1yYXcudHh0Iiwicm9sZSI6InN5bnRoZXRpY19zb3VyY2UiLCJzaGEyNTYiOiI2MjUyYzQxYjQxOTQyYmFiZDFkNTlkNTM2ZTdiMWQ4ODNkZWZhMjQ5Yzk5MjVmZDlmMWU0ODBmMTAxZGEwNDE5In1dLCJzY2hlbWFfdmVyc2lvbiI6ImNvd29yay1icmllZi92MSIsInNsb3RfdHlwZSI6ImZyaSJ9\",\"path\":\"ep68/cowork/brief.writing.json\",\"sha256\":\"db6982ec644f1c1784836349af91694edc1a867f4c9af6390f47430e56bb531f\"},{\"bytes\":165,\"data\":\"eyJicmllZl9zaGEyNTYiOiIyNmY3ZmFhODIzNGU3ZmVkZDdhNGNkNDU2NDg4ZDg1NTM1ZGVkNjdlOWQ3NWU2ZjhlYzhlMmMxNDUwMTIxMWRhIiwiZXBpc29kZSI6ImVwNjgiLCJpbnB1dHMiOltdLCJzY2hlbWFfdmVyc2lvbiI6InBvZGNhc3QtYm91bmQtbWV0aG9kLXNuYXBzaG90cy92MSJ9\",\"path\":\"ep68/cowork/method-snapshots/manifest.json\",\"sha256\":\"d197914d7a0b8263a672c1594bded63e888ea8343c3065f8897fc79a42c421bf\"},{\"bytes\":338,\"data\":\"eyJhaXJfZGF0ZSI6IjIwMjYtMTAtMzAiLCJicmllZl9yZXNlYXJjaF9zaGEyNTYiOiIyNmY3ZmFhODIzNGU3ZmVkZDdhNGNkNDU2NDg4ZDg1NTM1ZGVkNjdlOWQ3NWU2ZjhlYzhlMmMxNDUwMTIxMWRhIiwiZXBpc29kZSI6ImVwNjgiLCJpbnB1dF9yZWZzIjpbeyJieXRlcyI6NTQsInBhdGgiOiJldmlkZW5jZS9lcDY4LXJhdy50eHQiLCJyb2xlIjoic3ludGhldGljX3NvdXJjZSIsInNoYTI1NiI6IjYyNTJjNDFiNDE5NDJiYWJkMWQ1OWQ1MzZlN2IxZDg4M2RlZmEyNDljOTkyNWZkOWYxZTQ4MGYxMDFkYTA0MTkifV0sInNjaGVtYV92ZXJzaW9uIjoicG9kY2FzdC1zb3VyY2UtZnJlZXplL3YxIn0=\",\"path\":\"ep68/cowork/source-freeze.json\",\"sha256\":\"6e94ae1735c86e014852c71c57c3737245261e54a3e43778656a8d4e3bd72331\"},{\"bytes\":43,\"data\":\"U1lOVEhFVElDX1RFU1RfT05MWV9OT1RfTElWRSByZXNlYXJjaCBwYWNrCg==\",\"path\":\"ep68/cowork/staged/research-pack.md\",\"sha256\":\"1f08b72e8c5dd8cafb933bb90f0d667fb3b29fee29facbc1676e80f621eb0080\"},{\"bytes\":114,\"data\":\"eyJhY3RpdmVfZXBpc29kZSI6ImVwNjgiLCJlcGlzb2RlcyI6eyJlcDY4Ijp7ImFpcl9kYXRlIjoiMjAyNi0xMC0zMCIsInNsb3RfdHlwZSI6ImZyaSIsInN0YXR1cyI6ImluX3Byb2R1Y3Rpb24ifX19\",\"path\":\"episode-registry.json\",\"sha256\":\"783f2141935eef1ed9675b245011e4b72c4d60a92b3ed73b852cb25ecfc5e7a6\"},{\"bytes\":54,\"data\":\"U1lOVEhFVElDX1RFU1RfT05MWV9OT1RfTElWRSBvcmlnaW5hbCByZXNlYXJjaCBzb3VyY2UK\",\"path\":\"evidence/ep68-raw.txt\",\"sha256\":\"6252c41b41942babd1d59d536e7b1d883defa249c9925fd9f1e480f101da0419\"}],\"repo\":{\"head\":\"1111111111111111111111111111111111111111\",\"origin\":\"https://github.com/qw2811569/jcv-podcast.git\",\"physical_root\":\"/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep68\"},\"schema_version\":\"podcast-comparison-native-export/v2\",\"shared_context\":{\"revision\":84,\"state_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"status\":\"PASS\"},\"source_identity\":{\"host\":\"fixture.invalid\",\"instance\":\"fixture-instance\",\"owner\":\"fixture-owner\",\"project\":\"fixture-project\"}}\n",
+            "stderr": "",
+            "fixture_env": {
+              "PODCAST_NATIVE_ROOT": "/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep68",
+              "COMPARISON_EXPORT_REQUEST": "{\"episode\":\"ep68\",\"repo\":{\"head\":\"1111111111111111111111111111111111111111\",\"origin\":\"https://github.com/qw2811569/jcv-podcast.git\",\"physical_root\":\"/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep68\"},\"shared_context\":{\"revision\":84,\"state_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"status\":\"PASS\"},\"source_identity\":{\"host\":\"fixture.invalid\",\"instance\":\"fixture-instance\",\"owner\":\"fixture-owner\",\"project\":\"fixture-project\"}}"
+            }
+          },
+          "proof": {
+            "label": "G2-ep68-proof-control",
+            "argv": [
+              "python3",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep68/package",
+              "--expected-sha",
+              "92e71ff2a4a57f97c825f6eeca992c2c6d7816967419f0aabe856a8c865d45df"
+            ],
+            "started_at": "2026-10-23T05:52:20.770372+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\": true, \"status\": \"VERIFIED_NATIVE_V2_RECEIPT_CHAIN\", \"manifest_sha256\": \"92e71ff2a4a57f97c825f6eeca992c2c6d7816967419f0aabe856a8c865d45df\", \"episode_contract\": {\"air_date\": \"2026-10-30\", \"episode\": \"ep68\", \"schema\": \"podcast-comparison-episode-contract/v2\", \"slot\": \"fri\"}, \"source_count\": 7, \"source_bytes\": 1321, \"native_sha256\": \"b14beaa6fb7a7cb756a098576a0fe0f9d307054d01d1e9d130a08798f8356459\", \"template_sha256\": \"ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6\", \"v2_helper_sha256\": \"c9836721e84e4115dbd51227b5ff06f2b09774586defaabcc8d5f303ae6de7b7\", \"exporter_sha256\": \"ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6\", \"transport_sha256\": \"9d1b35a4325234c17434b1692096a94ea12c09206bc57c5fc9ec440c7d33ee59\", \"source_manifest_sha256\": \"00ed86e45d0e5602bbd28b3684134901dfbfdcc89ce93459fc9cbc5b07646247\", \"index_sha256\": \"13e553e348a9011742fbd2bff1b725012bdb2c81292a511ef527a15507a0d565\", \"chunk_count\": 1, \"evidence_boundary\": \"authenticated transport receipt integrity; not a remote signature or content acceptance\", \"helper_sha256\": \"c9b1e6809423327b232a7bb7375d8ba1f9ba7f2fde95c5574037a457d69de8dd\"}\n",
+            "stderr": ""
+          },
+          "flow_init": {
+            "label": "G2-ep68-flow-init",
+            "argv": [
+              "node",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "init",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep68",
+              "--package-directory",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep68/package",
+              "--package-sha",
+              "92e71ff2a4a57f97c825f6eeca992c2c6d7816967419f0aabe856a8c865d45df",
+              "--skill-sha",
+              "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+            ],
+            "started_at": "2026-10-23T05:52:20.906287+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":68,\"episodeKey\":\"ep68\",\"airDate\":\"2026-10-30\",\"slot\":\"fri\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"92e71ff2a4a57f97c825f6eeca992c2c6d7816967419f0aabe856a8c865d45df\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "status": {
+            "label": "G2-ep68-flow-status",
+            "argv": [
+              "node",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "status",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep68"
+            ],
+            "started_at": "2026-10-23T05:52:21.613355+00:00",
+            "exit": 0,
+            "stdout": "{\"ok\":true,\"status\":200,\"episode\":68,\"episodeKey\":\"ep68\",\"airDate\":\"2026-10-30\",\"slot\":\"fri\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"92e71ff2a4a57f97c825f6eeca992c2c6d7816967419f0aabe856a8c865d45df\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "generic_app_route": {
+            "label": "G2-ep68-generic-app-route",
+            "argv": [
+              "node",
+              "/tmp/p3-c08-r1-independent-afq63il_/http-request.mjs",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep68",
+              "68",
+              "receive_app_candidate"
+            ],
+            "started_at": "2026-10-23T05:52:22.213575+00:00",
+            "exit": 2,
+            "stdout": "{\"ok\":false,\"status\":503,\"error\":\"EPISODE_CONSUMERS_NOT_ROUTED\",\"recordingReady\":false,\"publicationAllowed\":false}\n",
+            "stderr": ""
+          },
+          "post_query_changes": [],
+          "exporter_source_changes": [],
+          "exact_capture_stdout_pin": {
+            "path": "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep68/package/native.json",
+            "bytes": 3388,
+            "sha256": "b14beaa6fb7a7cb756a098576a0fe0f9d307054d01d1e9d130a08798f8356459"
+          },
+          "source_request_boundary": "Identity/shared/repo fields are passed by local fixture request; not native observed facts.",
+          "package_sha256": "92e71ff2a4a57f97c825f6eeca992c2c6d7816967419f0aabe856a8c865d45df"
+        }
+      ],
+      "raw_tamper_cases": [
+        {
+          "target": "raw_source",
+          "result": {
+            "label": "G2-raw-raw_source-tamper",
+            "argv": [
+              "python3",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-raw-tamper/raw_source",
+              "--expected-sha",
+              "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc"
+            ],
+            "started_at": "2026-10-23T05:52:22.661524+00:00",
+            "exit": 2,
+            "stdout": "{\"ok\": false, \"error\": \"SOURCE_BYTES_DRIFT\"}\n",
+            "stderr": ""
+          }
+        },
+        {
+          "target": "chunk",
+          "result": {
+            "label": "G2-raw-chunk-tamper",
+            "argv": [
+              "python3",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-raw-tamper/chunk",
+              "--expected-sha",
+              "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc"
+            ],
+            "started_at": "2026-10-23T05:52:22.834895+00:00",
+            "exit": 2,
+            "stdout": "{\"ok\": false, \"error\": \"CHUNK_SHA_CHAIN_DRIFT\"}\n",
+            "stderr": ""
+          }
+        },
+        {
+          "target": "final",
+          "result": {
+            "label": "G2-raw-final-tamper",
+            "argv": [
+              "python3",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-raw-tamper/final",
+              "--expected-sha",
+              "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc"
+            ],
+            "started_at": "2026-10-23T05:52:22.954560+00:00",
+            "exit": 2,
+            "stdout": "{\"ok\": false, \"error\": \"FINAL_RECHECK_INVALID\"}\n",
+            "stderr": ""
+          }
+        },
+        {
+          "target": "transport",
+          "result": {
+            "label": "G2-raw-transport-tamper",
+            "argv": [
+              "python3",
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+              "--root",
+              "/tmp/p3-c08-r1-independent-afq63il_/g2-raw-tamper/transport",
+              "--expected-sha",
+              "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc"
+            ],
+            "started_at": "2026-10-23T05:52:23.077649+00:00",
+            "exit": 2,
+            "stdout": "{\"ok\": false, \"error\": \"NATIVE_SHA_CHAIN_DRIFT\"}\n",
+            "stderr": ""
+          }
+        }
+      ],
+      "cross_episode": {
+        "result": {
+          "label": "G2-cross-episode-live-registry-init",
+          "argv": [
+            "node",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+            "init",
+            "--root",
+            "/tmp/p3-c08-r1-independent-afq63il_/g2-cross-episode-root",
+            "--package-directory",
+            "/tmp/p3-c08-r1-independent-afq63il_/g2-cross-episode-root/package",
+            "--package-sha",
+            "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc",
+            "--skill-sha",
+            "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+          ],
+          "started_at": "2026-10-23T05:52:23.202382+00:00",
+          "exit": 2,
+          "stdout": "{\"ok\":false,\"status\":422,\"error\":\"EPISODE_CONTRACT_NOT_REGISTERED\"}\n",
+          "stderr": ""
+        },
+        "changed_paths": []
+      },
+      "coherent_forgery": {
+        "root": "/tmp/p3-c08-r1-independent-afq63il_/g2-coherent-forgery",
+        "proof": {
+          "label": "G2-coherent-forgery-public-proof",
+          "argv": [
+            "python3",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+            "--root",
+            "/tmp/p3-c08-r1-independent-afq63il_/g2-coherent-forgery/package",
+            "--expected-sha",
+            "df250aa9a93ecfd77b48bb8ad6d01f6365f587965c098d86c88ba005c12bd555"
+          ],
+          "started_at": "2026-10-23T05:52:23.790395+00:00",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"status\": \"VERIFIED_NATIVE_V2_RECEIPT_CHAIN\", \"manifest_sha256\": \"df250aa9a93ecfd77b48bb8ad6d01f6365f587965c098d86c88ba005c12bd555\", \"episode_contract\": {\"air_date\": \"2026-10-28\", \"episode\": \"ep67\", \"schema\": \"podcast-comparison-episode-contract/v2\", \"slot\": \"wed\"}, \"source_count\": 7, \"source_bytes\": 1331, \"native_sha256\": \"69868447849af20c0d3507ae8deb6c259b4cf24af1de1992c308ffa73709d224\", \"template_sha256\": \"ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6\", \"v2_helper_sha256\": \"c9836721e84e4115dbd51227b5ff06f2b09774586defaabcc8d5f303ae6de7b7\", \"exporter_sha256\": \"6031f4560f7b3b04574306ff64cada5142387fb93b71867ed589aae6164c3c78\", \"transport_sha256\": \"c71bf782e93dd0c3e853e76d13934efafd9a9dff9144702aa2690e5b32514d7a\", \"source_manifest_sha256\": \"e31e1069c1539b8415485eb37683f7b62c7a50c8ce0a69be2babed4461e69769\", \"index_sha256\": \"eaded2367ebb9d1c7a8188023de58f9f22cc001ff23bda674f4584aaabba28ae\", \"chunk_count\": 1, \"evidence_boundary\": \"authenticated transport receipt integrity; not a remote signature or content acceptance\", \"helper_sha256\": \"c9b1e6809423327b232a7bb7375d8ba1f9ba7f2fde95c5574037a457d69de8dd\"}\n",
+          "stderr": ""
+        },
+        "flow_init": {
+          "label": "G2-coherent-forgery-flow-init",
+          "argv": [
+            "node",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+            "init",
+            "--root",
+            "/tmp/p3-c08-r1-independent-afq63il_/g2-coherent-forgery",
+            "--package-directory",
+            "/tmp/p3-c08-r1-independent-afq63il_/g2-coherent-forgery/package",
+            "--package-sha",
+            "df250aa9a93ecfd77b48bb8ad6d01f6365f587965c098d86c88ba005c12bd555",
+            "--skill-sha",
+            "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+          ],
+          "started_at": "2026-10-23T05:52:23.913356+00:00",
+          "exit": 0,
+          "stdout": "{\"ok\":true,\"status\":200,\"episode\":67,\"episodeKey\":\"ep67\",\"airDate\":\"2026-10-28\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"df250aa9a93ecfd77b48bb8ad6d01f6365f587965c098d86c88ba005c12bd555\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+          "stderr": ""
+        },
+        "status": {
+          "label": "G2-coherent-forgery-flow-status",
+          "argv": [
+            "node",
+            "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+            "status",
+            "--root",
+            "/tmp/p3-c08-r1-independent-afq63il_/g2-coherent-forgery"
+          ],
+          "started_at": "2026-10-23T05:52:24.662807+00:00",
+          "exit": 0,
+          "stdout": "{\"ok\":true,\"status\":200,\"episode\":67,\"episodeKey\":\"ep67\",\"airDate\":\"2026-10-28\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"df250aa9a93ecfd77b48bb8ad6d01f6365f587965c098d86c88ba005c12bd555\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+          "stderr": ""
+        },
+        "package_sha256": "df250aa9a93ecfd77b48bb8ad6d01f6365f587965c098d86c88ba005c12bd555",
+        "template_sha256_unchanged": "ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6",
+        "arbitrary_exporter_sha256": "6031f4560f7b3b04574306ff64cada5142387fb93b71867ed589aae6164c3c78",
+        "native_files": [],
+        "actual_source_count": 7,
+        "unapproved_identity": {
+          "instance": "unapproved-laptop",
+          "project": "not-native-project",
+          "owner": "not-authorized-owner",
+          "host": "forged.invalid"
+        },
+        "self_declared_shared_context": {
+          "status": "PASS",
+          "revision": 99999,
+          "state_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "self_declared_repo": {
+          "origin": "https://github.com/qw2811569/jcv-podcast.git",
+          "physical_root": "/not/the/authorized/root",
+          "head": "ffffffffffffffffffffffffffffffffffffffff"
+        },
+        "stale_required_input": {
+          "bytes": 54,
+          "path": "evidence/ep67-raw.txt",
+          "role": "synthetic_source",
+          "sha256": "6252c41b41942babd1d59d536e7b1d883defa249c9925fd9f1e480f101da0419"
+        },
+        "actual_bound_source": {
+          "bytes": 64,
+          "sha256": "21cefb800f2802488e3498b62bb6f962e5b85b8bc28a70d6edf6d0f69453eaf7"
+        },
+        "genuine_original_native_pin": {
+          "path": "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep67/package/native.json",
+          "bytes": 3388,
+          "sha256": "c4ed5654e568a0a210edc60203f2e25fa3cd990654f33d5df159e303fde3a39b"
+        },
+        "forged_native_pin": {
+          "path": "/tmp/p3-c08-r1-independent-afq63il_/g2-coherent-forgery/package/native.json",
+          "bytes": 621,
+          "sha256": "69868447849af20c0d3507ae8deb6c259b4cf24af1de1992c308ffa73709d224"
+        },
+        "authenticated_transport_used": false,
+        "exporter_was_executed": false
+      },
+      "v1_template_derivation_control": {
+        "label": "G2-v1-arbitrary-exporter-resealed",
+        "argv": [
+          "python3",
+          "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+          "--root",
+          "/tmp/p3-c08-r1-independent-afq63il_/g2-v1-forged-exporter-control",
+          "--expected-sha",
+          "fe070a366f9fbb3b8bf66cbb97df4ceee1d4d437d7dd070510f15efaa04f4821"
+        ],
+        "started_at": "2026-10-23T05:52:25.226804+00:00",
+        "exit": 2,
+        "stdout": "{\"ok\": false, \"error\": \"SOURCE_TEMPLATE_DRIFT\"}\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "commands": [
+    {
+      "label": "G1-v1-proof-control",
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/v1-frozen-seed",
+        "--expected-sha",
+        "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba"
+      ],
+      "started_at": "2026-10-23T05:52:07.926958+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\": true, \"status\": \"VERIFIED_FROZEN_RUN_RECEIPT_CHAIN\", \"manifest_sha256\": \"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\", \"source_count\": 8, \"source_bytes\": 1970, \"native_sha256\": \"a6633a7af5254097a2817297256e90397f6b56f9abbca4e30613ec71cb91213f\", \"template_sha256\": \"a605867c13d44191e6e1546fbe918fc8eb11b02cd04dbae720447b05271b97be\", \"exporter_sha256\": \"65eac61e5f9b8abe6a9387514362c1ac5ee94dd919e86a3487095847666140a5\", \"transport_sha256\": \"a28972f409774211a5a1531c2375944ca0472fb079d41c4599b37744524a4853\", \"source_manifest_sha256\": \"8eb38a64c9dbc943e64f622d421a4cf35e909af4bbb681f585a31e9be1f4bee3\", \"helper_sha256\": \"c9b1e6809423327b232a7bb7375d8ba1f9ba7f2fde95c5574037a457d69de8dd\", \"index_sha256\": \"a8089fc682cb9ce064fbfede51f64fb345281fafa15efc815f8cf5ac71367c81\", \"chunk_count\": 1, \"evidence_boundary\": \"operator SHA receipt chain integrity; not a cryptographic remote signature or content acceptance\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-base-init",
+      "argv": [
+        "node",
+        "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+        "init",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/base",
+        "--package-directory",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/base/package",
+        "--package-sha",
+        "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba",
+        "--skill-sha",
+        "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+      ],
+      "started_at": "2026-10-23T05:52:08.055864+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-base-recorded-status",
+      "argv": [
+        "node",
+        "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+        "status",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/base"
+      ],
+      "started_at": "2026-10-23T05:52:08.714368+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-base-advanced-status",
+      "argv": [
+        "node",
+        "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+        "status",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/base"
+      ],
+      "started_at": "2026-10-23T05:52:09.344699+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-candidate_R1-init",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "init",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/candidate_R1",
+        "--package-directory",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/candidate_R1/package",
+        "--package-sha",
+        "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba",
+        "--skill-sha",
+        "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+      ],
+      "started_at": "2026-10-23T05:52:09.936445+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-candidate_R1-recorded-status",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "status",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/candidate_R1"
+      ],
+      "started_at": "2026-10-23T05:52:10.703099+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-candidate_R1-advanced-status",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "status",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-advance/candidate_R1"
+      ],
+      "started_at": "2026-10-23T05:52:11.350699+00:00",
+      "exit": 2,
+      "stdout": "{\"ok\":false,\"status\":422,\"error\":\"FLOW_EPISODE_CONTRACT_DRIFT\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-cli_register-init",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "init",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/cli_register",
+        "--package-directory",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/cli_register/package",
+        "--package-sha",
+        "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba",
+        "--skill-sha",
+        "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+      ],
+      "started_at": "2026-10-23T05:52:11.978016+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-cli_register-make-candidate",
+      "argv": [
+        "node",
+        "/tmp/p3-c08-r1-independent-afq63il_/make-candidate.mjs",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/cli_register",
+        "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba"
+      ],
+      "started_at": "2026-10-23T05:52:12.750145+00:00",
+      "exit": 0,
+      "stdout": "{\"manifest\":\"/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/cli_register/intake/B/0/manifest.json\",\"subject\":\"434a42745bb7aa827ae682430b80a9b77027f9676c589682b37399349e8b80bf\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-cli_register-marker-readonly",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "status",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/cli_register"
+      ],
+      "started_at": "2026-10-23T05:52:13.217108+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-cli_register-guarded-mutation",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "register",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/cli_register",
+        "--candidate",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/cli_register/intake/B/0/manifest.json"
+      ],
+      "started_at": "2026-10-23T05:52:13.845264+00:00",
+      "exit": 2,
+      "stdout": "{\"ok\":false,\"status\":409,\"error\":\"RECORDED_OR_AUTHOR_BUSY\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-http_receive-init",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "init",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_receive",
+        "--package-directory",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_receive/package",
+        "--package-sha",
+        "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba",
+        "--skill-sha",
+        "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+      ],
+      "started_at": "2026-10-23T05:52:14.314562+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-http_receive-make-candidate",
+      "argv": [
+        "node",
+        "/tmp/p3-c08-r1-independent-afq63il_/make-candidate.mjs",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_receive",
+        "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba"
+      ],
+      "started_at": "2026-10-23T05:52:15.034245+00:00",
+      "exit": 0,
+      "stdout": "{\"manifest\":\"/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_receive/intake/B/0/manifest.json\",\"subject\":\"434a42745bb7aa827ae682430b80a9b77027f9676c589682b37399349e8b80bf\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-http_receive-marker-readonly",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "status",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_receive"
+      ],
+      "started_at": "2026-10-23T05:52:15.503650+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-http_receive-guarded-mutation",
+      "argv": [
+        "node",
+        "/tmp/p3-c08-r1-independent-afq63il_/http-request.mjs",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_receive",
+        "65",
+        "receive_app_candidate"
+      ],
+      "started_at": "2026-10-23T05:52:16.211350+00:00",
+      "exit": 2,
+      "stdout": "{\"ok\":false,\"status\":409,\"error\":\"RECORDED_OR_AUTHOR_BUSY\",\"recordingReady\":false,\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-http_checks-init",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "init",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_checks",
+        "--package-directory",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_checks/package",
+        "--package-sha",
+        "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba",
+        "--skill-sha",
+        "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+      ],
+      "started_at": "2026-10-23T05:52:16.671653+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-http_checks-make-candidate",
+      "argv": [
+        "node",
+        "/tmp/p3-c08-r1-independent-afq63il_/make-candidate.mjs",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_checks",
+        "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba"
+      ],
+      "started_at": "2026-10-23T05:52:17.342805+00:00",
+      "exit": 0,
+      "stdout": "{\"manifest\":\"/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_checks/intake/B/0/manifest.json\",\"subject\":\"434a42745bb7aa827ae682430b80a9b77027f9676c589682b37399349e8b80bf\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-http_checks-marker-readonly",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "status",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_checks"
+      ],
+      "started_at": "2026-10-23T05:52:17.713854+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":65,\"episodeKey\":\"ep65\",\"airDate\":\"2026-10-21\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G1-http_checks-guarded-mutation",
+      "argv": [
+        "node",
+        "/tmp/p3-c08-r1-independent-afq63il_/http-request.mjs",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "/tmp/p3-c08-r1-independent-afq63il_/g1-dangling/http_checks",
+        "65",
+        "run_checks"
+      ],
+      "started_at": "2026-10-23T05:52:18.239030+00:00",
+      "exit": 2,
+      "stdout": "{\"ok\":false,\"status\":409,\"error\":\"RECORDED_OR_AUTHOR_BUSY\",\"recordingReady\":false,\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-ep67-actual-exporter",
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/comparison-data-export.py"
+      ],
+      "started_at": "2026-10-23T05:52:18.806780+00:00",
+      "exit": 0,
+      "stdout": "{\"episode_contract\":{\"air_date\":\"2026-10-28\",\"episode\":\"ep67\",\"schema\":\"podcast-comparison-episode-contract/v2\",\"slot\":\"wed\"},\"files\":[{\"bytes\":304,\"data\":\"eyJhaXJfZGF0ZSI6IjIwMjYtMTAtMjgiLCJlcGlzb2RlIjoiZXA2NyIsImlucHV0X2Rpc3Bvc2l0aW9ucyI6e30sInBoYXNlIjoicmVzZWFyY2giLCJyZXF1aXJlZF9pbnB1dHMiOlt7ImJ5dGVzIjo1NCwicGF0aCI6ImV2aWRlbmNlL2VwNjctcmF3LnR4dCIsInJvbGUiOiJzeW50aGV0aWNfc291cmNlIiwic2hhMjU2IjoiNjI1MmM0MWI0MTk0MmJhYmQxZDU5ZDUzNmU3YjFkODgzZGVmYTI0OWM5OTI1ZmQ5ZjFlNDgwZjEwMWRhMDQxOSJ9XSwic2NoZW1hX3ZlcnNpb24iOiJjb3dvcmstYnJpZWYvdjEiLCJzbG90X3R5cGUiOiJ3ZWQifQ==\",\"path\":\"ep67/cowork/brief.research.json\",\"sha256\":\"6c63c4b74a4c640968f82743436ff9eefa59f0fcb810defe82aa81920770f7c6\"},{\"bytes\":303,\"data\":\"eyJhaXJfZGF0ZSI6IjIwMjYtMTAtMjgiLCJlcGlzb2RlIjoiZXA2NyIsImlucHV0X2Rpc3Bvc2l0aW9ucyI6e30sInBoYXNlIjoid3JpdGluZyIsInJlcXVpcmVkX2lucHV0cyI6W3siYnl0ZXMiOjU0LCJwYXRoIjoiZXZpZGVuY2UvZXA2Ny1yYXcudHh0Iiwicm9sZSI6InN5bnRoZXRpY19zb3VyY2UiLCJzaGEyNTYiOiI2MjUyYzQxYjQxOTQyYmFiZDFkNTlkNTM2ZTdiMWQ4ODNkZWZhMjQ5Yzk5MjVmZDlmMWU0ODBmMTAxZGEwNDE5In1dLCJzY2hlbWFfdmVyc2lvbiI6ImNvd29yay1icmllZi92MSIsInNsb3RfdHlwZSI6IndlZCJ9\",\"path\":\"ep67/cowork/brief.writing.json\",\"sha256\":\"2a6bc8edee22c062647e0ba7d63ce5b7c3fb3f7ce1d7190fa1cec902b9df4597\"},{\"bytes\":165,\"data\":\"eyJicmllZl9zaGEyNTYiOiI2YzYzYzRiNzRhNGM2NDA5NjhmODI3NDM0MzZmZjllZWZhNTlmMGZjYjgxMGRlZmU4MmFhODE5MjA3NzBmN2M2IiwiZXBpc29kZSI6ImVwNjciLCJpbnB1dHMiOltdLCJzY2hlbWFfdmVyc2lvbiI6InBvZGNhc3QtYm91bmQtbWV0aG9kLXNuYXBzaG90cy92MSJ9\",\"path\":\"ep67/cowork/method-snapshots/manifest.json\",\"sha256\":\"4b74271c1c0da3b1bcfcd4964f1ea8c286e074336507d32419cefc22526a48af\"},{\"bytes\":338,\"data\":\"eyJhaXJfZGF0ZSI6IjIwMjYtMTAtMjgiLCJicmllZl9yZXNlYXJjaF9zaGEyNTYiOiI2YzYzYzRiNzRhNGM2NDA5NjhmODI3NDM0MzZmZjllZWZhNTlmMGZjYjgxMGRlZmU4MmFhODE5MjA3NzBmN2M2IiwiZXBpc29kZSI6ImVwNjciLCJpbnB1dF9yZWZzIjpbeyJieXRlcyI6NTQsInBhdGgiOiJldmlkZW5jZS9lcDY3LXJhdy50eHQiLCJyb2xlIjoic3ludGhldGljX3NvdXJjZSIsInNoYTI1NiI6IjYyNTJjNDFiNDE5NDJiYWJkMWQ1OWQ1MzZlN2IxZDg4M2RlZmEyNDljOTkyNWZkOWYxZTQ4MGYxMDFkYTA0MTkifV0sInNjaGVtYV92ZXJzaW9uIjoicG9kY2FzdC1zb3VyY2UtZnJlZXplL3YxIn0=\",\"path\":\"ep67/cowork/source-freeze.json\",\"sha256\":\"f8efc7efb1edc59402c7e2bbd6db0f5b9c2dd5f83c0e2737c79fdfaa159ebeb2\"},{\"bytes\":43,\"data\":\"U1lOVEhFVElDX1RFU1RfT05MWV9OT1RfTElWRSByZXNlYXJjaCBwYWNrCg==\",\"path\":\"ep67/cowork/staged/research-pack.md\",\"sha256\":\"1f08b72e8c5dd8cafb933bb90f0d667fb3b29fee29facbc1676e80f621eb0080\"},{\"bytes\":114,\"data\":\"eyJhY3RpdmVfZXBpc29kZSI6ImVwNjciLCJlcGlzb2RlcyI6eyJlcDY3Ijp7ImFpcl9kYXRlIjoiMjAyNi0xMC0yOCIsInNsb3RfdHlwZSI6IndlZCIsInN0YXR1cyI6ImluX3Byb2R1Y3Rpb24ifX19\",\"path\":\"episode-registry.json\",\"sha256\":\"a690a7a6ece463ce39a845ce3365ea4f23ae3183a30f4e8758efb7b42f267061\"},{\"bytes\":54,\"data\":\"U1lOVEhFVElDX1RFU1RfT05MWV9OT1RfTElWRSBvcmlnaW5hbCByZXNlYXJjaCBzb3VyY2UK\",\"path\":\"evidence/ep67-raw.txt\",\"sha256\":\"6252c41b41942babd1d59d536e7b1d883defa249c9925fd9f1e480f101da0419\"}],\"repo\":{\"head\":\"1111111111111111111111111111111111111111\",\"origin\":\"https://github.com/qw2811569/jcv-podcast.git\",\"physical_root\":\"/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep67\"},\"schema_version\":\"podcast-comparison-native-export/v2\",\"shared_context\":{\"revision\":84,\"state_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"status\":\"PASS\"},\"source_identity\":{\"host\":\"fixture.invalid\",\"instance\":\"fixture-instance\",\"owner\":\"fixture-owner\",\"project\":\"fixture-project\"}}\n",
+      "stderr": "",
+      "fixture_env": {
+        "PODCAST_NATIVE_ROOT": "/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep67",
+        "COMPARISON_EXPORT_REQUEST": "{\"episode\":\"ep67\",\"repo\":{\"head\":\"1111111111111111111111111111111111111111\",\"origin\":\"https://github.com/qw2811569/jcv-podcast.git\",\"physical_root\":\"/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep67\"},\"shared_context\":{\"revision\":84,\"state_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"status\":\"PASS\"},\"source_identity\":{\"host\":\"fixture.invalid\",\"instance\":\"fixture-instance\",\"owner\":\"fixture-owner\",\"project\":\"fixture-project\"}}"
+      }
+    },
+    {
+      "label": "G2-ep67-proof-control",
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep67/package",
+        "--expected-sha",
+        "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc"
+      ],
+      "started_at": "2026-10-23T05:52:18.897625+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\": true, \"status\": \"VERIFIED_NATIVE_V2_RECEIPT_CHAIN\", \"manifest_sha256\": \"3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc\", \"episode_contract\": {\"air_date\": \"2026-10-28\", \"episode\": \"ep67\", \"schema\": \"podcast-comparison-episode-contract/v2\", \"slot\": \"wed\"}, \"source_count\": 7, \"source_bytes\": 1321, \"native_sha256\": \"c4ed5654e568a0a210edc60203f2e25fa3cd990654f33d5df159e303fde3a39b\", \"template_sha256\": \"ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6\", \"v2_helper_sha256\": \"c9836721e84e4115dbd51227b5ff06f2b09774586defaabcc8d5f303ae6de7b7\", \"exporter_sha256\": \"ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6\", \"transport_sha256\": \"9d1b35a4325234c17434b1692096a94ea12c09206bc57c5fc9ec440c7d33ee59\", \"source_manifest_sha256\": \"9d43be7bba2cb009596385d0272123050bf2b7c373f0c33f34a85322e9fb1012\", \"index_sha256\": \"42eaac0d62595351cf6d4e9968ef20909a648a6028b376792fda62d0da1cec47\", \"chunk_count\": 1, \"evidence_boundary\": \"authenticated transport receipt integrity; not a remote signature or content acceptance\", \"helper_sha256\": \"c9b1e6809423327b232a7bb7375d8ba1f9ba7f2fde95c5574037a457d69de8dd\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-ep67-flow-init",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "init",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep67",
+        "--package-directory",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep67/package",
+        "--package-sha",
+        "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc",
+        "--skill-sha",
+        "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+      ],
+      "started_at": "2026-10-23T05:52:19.030077+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":67,\"episodeKey\":\"ep67\",\"airDate\":\"2026-10-28\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-ep67-flow-status",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "status",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep67"
+      ],
+      "started_at": "2026-10-23T05:52:19.714738+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":67,\"episodeKey\":\"ep67\",\"airDate\":\"2026-10-28\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-ep67-generic-app-route",
+      "argv": [
+        "node",
+        "/tmp/p3-c08-r1-independent-afq63il_/http-request.mjs",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep67",
+        "67",
+        "receive_app_candidate"
+      ],
+      "started_at": "2026-10-23T05:52:20.274010+00:00",
+      "exit": 2,
+      "stdout": "{\"ok\":false,\"status\":503,\"error\":\"EPISODE_CONSUMERS_NOT_ROUTED\",\"recordingReady\":false,\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-ep68-actual-exporter",
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/comparison-data-export.py"
+      ],
+      "started_at": "2026-10-23T05:52:20.680479+00:00",
+      "exit": 0,
+      "stdout": "{\"episode_contract\":{\"air_date\":\"2026-10-30\",\"episode\":\"ep68\",\"schema\":\"podcast-comparison-episode-contract/v2\",\"slot\":\"fri\"},\"files\":[{\"bytes\":304,\"data\":\"eyJhaXJfZGF0ZSI6IjIwMjYtMTAtMzAiLCJlcGlzb2RlIjoiZXA2OCIsImlucHV0X2Rpc3Bvc2l0aW9ucyI6e30sInBoYXNlIjoicmVzZWFyY2giLCJyZXF1aXJlZF9pbnB1dHMiOlt7ImJ5dGVzIjo1NCwicGF0aCI6ImV2aWRlbmNlL2VwNjgtcmF3LnR4dCIsInJvbGUiOiJzeW50aGV0aWNfc291cmNlIiwic2hhMjU2IjoiNjI1MmM0MWI0MTk0MmJhYmQxZDU5ZDUzNmU3YjFkODgzZGVmYTI0OWM5OTI1ZmQ5ZjFlNDgwZjEwMWRhMDQxOSJ9XSwic2NoZW1hX3ZlcnNpb24iOiJjb3dvcmstYnJpZWYvdjEiLCJzbG90X3R5cGUiOiJmcmkifQ==\",\"path\":\"ep68/cowork/brief.research.json\",\"sha256\":\"26f7faa8234e7fedd7a4cd456488d85535ded67e9d75e6f8ec8e2c14501211da\"},{\"bytes\":303,\"data\":\"eyJhaXJfZGF0ZSI6IjIwMjYtMTAtMzAiLCJlcGlzb2RlIjoiZXA2OCIsImlucHV0X2Rpc3Bvc2l0aW9ucyI6e30sInBoYXNlIjoid3JpdGluZyIsInJlcXVpcmVkX2lucHV0cyI6W3siYnl0ZXMiOjU0LCJwYXRoIjoiZXZpZGVuY2UvZXA2OC1yYXcudHh0Iiwicm9sZSI6InN5bnRoZXRpY19zb3VyY2UiLCJzaGEyNTYiOiI2MjUyYzQxYjQxOTQyYmFiZDFkNTlkNTM2ZTdiMWQ4ODNkZWZhMjQ5Yzk5MjVmZDlmMWU0ODBmMTAxZGEwNDE5In1dLCJzY2hlbWFfdmVyc2lvbiI6ImNvd29yay1icmllZi92MSIsInNsb3RfdHlwZSI6ImZyaSJ9\",\"path\":\"ep68/cowork/brief.writing.json\",\"sha256\":\"db6982ec644f1c1784836349af91694edc1a867f4c9af6390f47430e56bb531f\"},{\"bytes\":165,\"data\":\"eyJicmllZl9zaGEyNTYiOiIyNmY3ZmFhODIzNGU3ZmVkZDdhNGNkNDU2NDg4ZDg1NTM1ZGVkNjdlOWQ3NWU2ZjhlYzhlMmMxNDUwMTIxMWRhIiwiZXBpc29kZSI6ImVwNjgiLCJpbnB1dHMiOltdLCJzY2hlbWFfdmVyc2lvbiI6InBvZGNhc3QtYm91bmQtbWV0aG9kLXNuYXBzaG90cy92MSJ9\",\"path\":\"ep68/cowork/method-snapshots/manifest.json\",\"sha256\":\"d197914d7a0b8263a672c1594bded63e888ea8343c3065f8897fc79a42c421bf\"},{\"bytes\":338,\"data\":\"eyJhaXJfZGF0ZSI6IjIwMjYtMTAtMzAiLCJicmllZl9yZXNlYXJjaF9zaGEyNTYiOiIyNmY3ZmFhODIzNGU3ZmVkZDdhNGNkNDU2NDg4ZDg1NTM1ZGVkNjdlOWQ3NWU2ZjhlYzhlMmMxNDUwMTIxMWRhIiwiZXBpc29kZSI6ImVwNjgiLCJpbnB1dF9yZWZzIjpbeyJieXRlcyI6NTQsInBhdGgiOiJldmlkZW5jZS9lcDY4LXJhdy50eHQiLCJyb2xlIjoic3ludGhldGljX3NvdXJjZSIsInNoYTI1NiI6IjYyNTJjNDFiNDE5NDJiYWJkMWQ1OWQ1MzZlN2IxZDg4M2RlZmEyNDljOTkyNWZkOWYxZTQ4MGYxMDFkYTA0MTkifV0sInNjaGVtYV92ZXJzaW9uIjoicG9kY2FzdC1zb3VyY2UtZnJlZXplL3YxIn0=\",\"path\":\"ep68/cowork/source-freeze.json\",\"sha256\":\"6e94ae1735c86e014852c71c57c3737245261e54a3e43778656a8d4e3bd72331\"},{\"bytes\":43,\"data\":\"U1lOVEhFVElDX1RFU1RfT05MWV9OT1RfTElWRSByZXNlYXJjaCBwYWNrCg==\",\"path\":\"ep68/cowork/staged/research-pack.md\",\"sha256\":\"1f08b72e8c5dd8cafb933bb90f0d667fb3b29fee29facbc1676e80f621eb0080\"},{\"bytes\":114,\"data\":\"eyJhY3RpdmVfZXBpc29kZSI6ImVwNjgiLCJlcGlzb2RlcyI6eyJlcDY4Ijp7ImFpcl9kYXRlIjoiMjAyNi0xMC0zMCIsInNsb3RfdHlwZSI6ImZyaSIsInN0YXR1cyI6ImluX3Byb2R1Y3Rpb24ifX19\",\"path\":\"episode-registry.json\",\"sha256\":\"783f2141935eef1ed9675b245011e4b72c4d60a92b3ed73b852cb25ecfc5e7a6\"},{\"bytes\":54,\"data\":\"U1lOVEhFVElDX1RFU1RfT05MWV9OT1RfTElWRSBvcmlnaW5hbCByZXNlYXJjaCBzb3VyY2UK\",\"path\":\"evidence/ep68-raw.txt\",\"sha256\":\"6252c41b41942babd1d59d536e7b1d883defa249c9925fd9f1e480f101da0419\"}],\"repo\":{\"head\":\"1111111111111111111111111111111111111111\",\"origin\":\"https://github.com/qw2811569/jcv-podcast.git\",\"physical_root\":\"/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep68\"},\"schema_version\":\"podcast-comparison-native-export/v2\",\"shared_context\":{\"revision\":84,\"state_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"status\":\"PASS\"},\"source_identity\":{\"host\":\"fixture.invalid\",\"instance\":\"fixture-instance\",\"owner\":\"fixture-owner\",\"project\":\"fixture-project\"}}\n",
+      "stderr": "",
+      "fixture_env": {
+        "PODCAST_NATIVE_ROOT": "/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep68",
+        "COMPARISON_EXPORT_REQUEST": "{\"episode\":\"ep68\",\"repo\":{\"head\":\"1111111111111111111111111111111111111111\",\"origin\":\"https://github.com/qw2811569/jcv-podcast.git\",\"physical_root\":\"/tmp/p3-c08-r1-independent-afq63il_/g2-native-fixture/ep68\"},\"shared_context\":{\"revision\":84,\"state_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"status\":\"PASS\"},\"source_identity\":{\"host\":\"fixture.invalid\",\"instance\":\"fixture-instance\",\"owner\":\"fixture-owner\",\"project\":\"fixture-project\"}}"
+      }
+    },
+    {
+      "label": "G2-ep68-proof-control",
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep68/package",
+        "--expected-sha",
+        "92e71ff2a4a57f97c825f6eeca992c2c6d7816967419f0aabe856a8c865d45df"
+      ],
+      "started_at": "2026-10-23T05:52:20.770372+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\": true, \"status\": \"VERIFIED_NATIVE_V2_RECEIPT_CHAIN\", \"manifest_sha256\": \"92e71ff2a4a57f97c825f6eeca992c2c6d7816967419f0aabe856a8c865d45df\", \"episode_contract\": {\"air_date\": \"2026-10-30\", \"episode\": \"ep68\", \"schema\": \"podcast-comparison-episode-contract/v2\", \"slot\": \"fri\"}, \"source_count\": 7, \"source_bytes\": 1321, \"native_sha256\": \"b14beaa6fb7a7cb756a098576a0fe0f9d307054d01d1e9d130a08798f8356459\", \"template_sha256\": \"ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6\", \"v2_helper_sha256\": \"c9836721e84e4115dbd51227b5ff06f2b09774586defaabcc8d5f303ae6de7b7\", \"exporter_sha256\": \"ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6\", \"transport_sha256\": \"9d1b35a4325234c17434b1692096a94ea12c09206bc57c5fc9ec440c7d33ee59\", \"source_manifest_sha256\": \"00ed86e45d0e5602bbd28b3684134901dfbfdcc89ce93459fc9cbc5b07646247\", \"index_sha256\": \"13e553e348a9011742fbd2bff1b725012bdb2c81292a511ef527a15507a0d565\", \"chunk_count\": 1, \"evidence_boundary\": \"authenticated transport receipt integrity; not a remote signature or content acceptance\", \"helper_sha256\": \"c9b1e6809423327b232a7bb7375d8ba1f9ba7f2fde95c5574037a457d69de8dd\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-ep68-flow-init",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "init",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep68",
+        "--package-directory",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep68/package",
+        "--package-sha",
+        "92e71ff2a4a57f97c825f6eeca992c2c6d7816967419f0aabe856a8c865d45df",
+        "--skill-sha",
+        "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+      ],
+      "started_at": "2026-10-23T05:52:20.906287+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":68,\"episodeKey\":\"ep68\",\"airDate\":\"2026-10-30\",\"slot\":\"fri\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"92e71ff2a4a57f97c825f6eeca992c2c6d7816967419f0aabe856a8c865d45df\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-ep68-flow-status",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "status",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep68"
+      ],
+      "started_at": "2026-10-23T05:52:21.613355+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":68,\"episodeKey\":\"ep68\",\"airDate\":\"2026-10-30\",\"slot\":\"fri\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"92e71ff2a4a57f97c825f6eeca992c2c6d7816967419f0aabe856a8c865d45df\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-ep68-generic-app-route",
+      "argv": [
+        "node",
+        "/tmp/p3-c08-r1-independent-afq63il_/http-request.mjs",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-flow/ep68",
+        "68",
+        "receive_app_candidate"
+      ],
+      "started_at": "2026-10-23T05:52:22.213575+00:00",
+      "exit": 2,
+      "stdout": "{\"ok\":false,\"status\":503,\"error\":\"EPISODE_CONSUMERS_NOT_ROUTED\",\"recordingReady\":false,\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-raw-raw_source-tamper",
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-raw-tamper/raw_source",
+        "--expected-sha",
+        "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc"
+      ],
+      "started_at": "2026-10-23T05:52:22.661524+00:00",
+      "exit": 2,
+      "stdout": "{\"ok\": false, \"error\": \"SOURCE_BYTES_DRIFT\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-raw-chunk-tamper",
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-raw-tamper/chunk",
+        "--expected-sha",
+        "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc"
+      ],
+      "started_at": "2026-10-23T05:52:22.834895+00:00",
+      "exit": 2,
+      "stdout": "{\"ok\": false, \"error\": \"CHUNK_SHA_CHAIN_DRIFT\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-raw-final-tamper",
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-raw-tamper/final",
+        "--expected-sha",
+        "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc"
+      ],
+      "started_at": "2026-10-23T05:52:22.954560+00:00",
+      "exit": 2,
+      "stdout": "{\"ok\": false, \"error\": \"FINAL_RECHECK_INVALID\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-raw-transport-tamper",
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-raw-tamper/transport",
+        "--expected-sha",
+        "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc"
+      ],
+      "started_at": "2026-10-23T05:52:23.077649+00:00",
+      "exit": 2,
+      "stdout": "{\"ok\": false, \"error\": \"NATIVE_SHA_CHAIN_DRIFT\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-cross-episode-live-registry-init",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "init",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-cross-episode-root",
+        "--package-directory",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-cross-episode-root/package",
+        "--package-sha",
+        "3b4eb95970d4c48338cd17a1ea77a77496b765df3d9d791327daafd21508fcfc",
+        "--skill-sha",
+        "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+      ],
+      "started_at": "2026-10-23T05:52:23.202382+00:00",
+      "exit": 2,
+      "stdout": "{\"ok\":false,\"status\":422,\"error\":\"EPISODE_CONTRACT_NOT_REGISTERED\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-coherent-forgery-public-proof",
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-coherent-forgery/package",
+        "--expected-sha",
+        "df250aa9a93ecfd77b48bb8ad6d01f6365f587965c098d86c88ba005c12bd555"
+      ],
+      "started_at": "2026-10-23T05:52:23.790395+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\": true, \"status\": \"VERIFIED_NATIVE_V2_RECEIPT_CHAIN\", \"manifest_sha256\": \"df250aa9a93ecfd77b48bb8ad6d01f6365f587965c098d86c88ba005c12bd555\", \"episode_contract\": {\"air_date\": \"2026-10-28\", \"episode\": \"ep67\", \"schema\": \"podcast-comparison-episode-contract/v2\", \"slot\": \"wed\"}, \"source_count\": 7, \"source_bytes\": 1331, \"native_sha256\": \"69868447849af20c0d3507ae8deb6c259b4cf24af1de1992c308ffa73709d224\", \"template_sha256\": \"ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6\", \"v2_helper_sha256\": \"c9836721e84e4115dbd51227b5ff06f2b09774586defaabcc8d5f303ae6de7b7\", \"exporter_sha256\": \"6031f4560f7b3b04574306ff64cada5142387fb93b71867ed589aae6164c3c78\", \"transport_sha256\": \"c71bf782e93dd0c3e853e76d13934efafd9a9dff9144702aa2690e5b32514d7a\", \"source_manifest_sha256\": \"e31e1069c1539b8415485eb37683f7b62c7a50c8ce0a69be2babed4461e69769\", \"index_sha256\": \"eaded2367ebb9d1c7a8188023de58f9f22cc001ff23bda674f4584aaabba28ae\", \"chunk_count\": 1, \"evidence_boundary\": \"authenticated transport receipt integrity; not a remote signature or content acceptance\", \"helper_sha256\": \"c9b1e6809423327b232a7bb7375d8ba1f9ba7f2fde95c5574037a457d69de8dd\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-coherent-forgery-flow-init",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "init",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-coherent-forgery",
+        "--package-directory",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-coherent-forgery/package",
+        "--package-sha",
+        "df250aa9a93ecfd77b48bb8ad6d01f6365f587965c098d86c88ba005c12bd555",
+        "--skill-sha",
+        "9c53c074d7ac6a2728b638ac1f376c5fa9eb8f71603017c3ea638c2fd40548df"
+      ],
+      "started_at": "2026-10-23T05:52:23.913356+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":67,\"episodeKey\":\"ep67\",\"airDate\":\"2026-10-28\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"df250aa9a93ecfd77b48bb8ad6d01f6365f587965c098d86c88ba005c12bd555\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-coherent-forgery-flow-status",
+      "argv": [
+        "node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "status",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-coherent-forgery"
+      ],
+      "started_at": "2026-10-23T05:52:24.662807+00:00",
+      "exit": 0,
+      "stdout": "{\"ok\":true,\"status\":200,\"episode\":67,\"episodeKey\":\"ep67\",\"airDate\":\"2026-10-28\",\"slot\":\"wed\",\"environment\":\"candidate\",\"recordingReady\":false,\"candidates\":[],\"selection\":null,\"notionReadonlyUrl\":null,\"gaps\":[\"CANDIDATE_A_MISSING\",\"CANDIDATE_B_MISSING\"],\"appIntake\":{\"enabled\":false,\"packageSha\":\"df250aa9a93ecfd77b48bb8ad6d01f6365f587965c098d86c88ba005c12bd555\",\"reason\":\"APP_INTAKE_NOT_CONFIGURED\"},\"publicationAllowed\":false}\n",
+      "stderr": ""
+    },
+    {
+      "label": "G2-v1-arbitrary-exporter-resealed",
+      "argv": [
+        "python3",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+        "--root",
+        "/tmp/p3-c08-r1-independent-afq63il_/g2-v1-forged-exporter-control",
+        "--expected-sha",
+        "fe070a366f9fbb3b8bf66cbb97df4ceee1d4d437d7dd070510f15efaa04f4821"
+      ],
+      "started_at": "2026-10-23T05:52:25.226804+00:00",
+      "exit": 2,
+      "stdout": "{\"ok\": false, \"error\": \"SOURCE_TEMPLATE_DRIFT\"}\n",
+      "stderr": ""
+    }
+  ],
+  "code_changes_by_reviewer": false,
+  "full_ci": false,
+  "model_calls": 0,
+  "external_writes": 0,
+  "formal": false,
+  "stage_commit_push": false,
+  "source_before": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-R1-result.json",
+      "bytes": 3101,
+      "sha256": "885536978a837b6d94c1b48dcfd43444b1d0f2a8b8079458311bd489b760791a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-R1-result.md",
+      "bytes": 5417,
+      "sha256": "90e24eab97d40f537d8a5953bfeafddfcdfe721ef99d26bfd7d052b35ca4ac84"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-result.json",
+      "bytes": 1614,
+      "sha256": "728311f25dc4e01632ea3e2fd20a5c58c5ccda2ee86c5ed591ed18a00a9ba8e7"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-result.md",
+      "bytes": 5067,
+      "sha256": "cbd2f443b2bca91d9399451bbe15da7fd8987c4816ae26a540a33d7c53a7b35d"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/comparison-data-export.py",
+      "bytes": 3625,
+      "sha256": "ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/comparison-package-proof-v2.py",
+      "bytes": 7019,
+      "sha256": "c9836721e84e4115dbd51227b5ff06f2b09774586defaabcc8d5f303ae6de7b7"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/comparison-package-proof-v2.test.py",
+      "bytes": 4429,
+      "sha256": "ca537505e3f91addb7e2eb98ca72b08b269de68bb277f3ec920bebebde530815"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+      "bytes": 90627,
+      "sha256": "02ab28a86b81317241a213ab81bd4e40007dfab5ea67dfe643daba3db7c15678"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.test.mjs",
+      "bytes": 52852,
+      "sha256": "77737934438fb56ad84068e4551c5013abcf289e1e0437a8d86700923bf280f4"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+      "bytes": 18032,
+      "sha256": "c9b1e6809423327b232a7bb7375d8ba1f9ba7f2fde95c5574037a457d69de8dd"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/comparison-episode-contract.mjs",
+      "bytes": 4130,
+      "sha256": "cf7a9021765fa94bc9c93a4e7c1f8677b26c17e2fdfe7e6d14156afe99ba1816"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/comparison-episode-contract.test.mjs",
+      "bytes": 4277,
+      "sha256": "852d3d2c3648805036b118a2df3975eb48aa4fa88bc80dce78edbe204ce282c0"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.test.py",
+      "bytes": 14903,
+      "sha256": "6c62faddb081e608ba0018d6c8541756aaa8854277c400beaf8e419abf74198d"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-app-receive.mjs",
+      "bytes": 9339,
+      "sha256": "360d5b1b0e63e725f788e1ece881fa74a0c3e5d97eeea64f501c089382d9f00c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-app-intake.py",
+      "bytes": 21923,
+      "sha256": "c8f2b51a1f5aebd9f85fb4147b6b0d4932fe4a9f767333a4ba65f7401405814a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-candidate-consumer.mjs",
+      "bytes": 28397,
+      "sha256": "9ce31ecf656f5d34631252042fd65e2c34c88446eea856b76f80d8e9b3f6efbf"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-writer-lock.mjs",
+      "bytes": 6172,
+      "sha256": "ccb5099c4f1ed3a24a003156194fdb5994d7f6ee2d533356505d8ef06778d9e6"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/claude-app-skills-pilot-2026-10-16/ep65-data-export.py",
+      "bytes": 14432,
+      "sha256": "a605867c13d44191e6e1546fbe918fc8eb11b02cd04dbae720447b05271b97be"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-R1-recovery.json",
+      "bytes": 2647,
+      "sha256": "cc001619182b1c39034ed6806334b6b5145e69dfa9ad30e3bcdc051417391490"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/C08-independent-review.md",
+      "bytes": 8906,
+      "sha256": "1c66548ad2f1d91a368bdefe241dddc4804337d02563f40406950f56f3c48e7e"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/C08-independent-review.json",
+      "bytes": 58191,
+      "sha256": "24142af3ab882fe8177454cfe9da62529bdd1649b2c987add169c9729af63c9d"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/storage-reclamation-receipt.md",
+      "bytes": 3175,
+      "sha256": "e34a8d464c1eedc1ec159a9c92ab5fa9ee708a92c200a2835f69dfd92e0302ea"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/storage-reclamation-receipt.json",
+      "bytes": 21909,
+      "sha256": "ba3b7e9f47262271023c5d4819de6b7f9812598e1b3db543106008cf057f6b01"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.mjs",
+      "bytes": 13568,
+      "sha256": "006192dd9819b858e37c533ff7997de8c8829a5f4b34fc3a87c717408108e7df"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs",
+      "bytes": 23434,
+      "sha256": "05af3a91be236d32b49f5c778dd779fa772750085358eb9b519ca3bd3e548575"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/production-cost-evidence.mjs",
+      "bytes": 14193,
+      "sha256": "f8a490145c75068bb597464bec8658c79c403a9c92310227b5593a1d9c0c85c4"
+    }
+  ],
+  "candidate_exact_recovery_hashes_match": true,
+  "baseline_flow": {
+    "path": "/tmp/p3-c08-independent-qqmbx_hf/base-code/podcast/tools/ep65-flow.mjs",
+    "sha256": "df24e6081ab7c96b20212c13f702d4dd4ec4161d962ae2e4221ef78e779a2afe",
+    "git_base": "e1de7dc2ded226d73e70e4aea85af819bfd2295f",
+    "matches_pre_C08_f4592733": true
+  },
+  "source_after": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-R1-result.json",
+      "bytes": 3101,
+      "sha256": "885536978a837b6d94c1b48dcfd43444b1d0f2a8b8079458311bd489b760791a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-R1-result.md",
+      "bytes": 5417,
+      "sha256": "90e24eab97d40f537d8a5953bfeafddfcdfe721ef99d26bfd7d052b35ca4ac84"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-result.json",
+      "bytes": 1614,
+      "sha256": "728311f25dc4e01632ea3e2fd20a5c58c5ccda2ee86c5ed591ed18a00a9ba8e7"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-result.md",
+      "bytes": 5067,
+      "sha256": "cbd2f443b2bca91d9399451bbe15da7fd8987c4816ae26a540a33d7c53a7b35d"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/comparison-data-export.py",
+      "bytes": 3625,
+      "sha256": "ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/comparison-package-proof-v2.py",
+      "bytes": 7019,
+      "sha256": "c9836721e84e4115dbd51227b5ff06f2b09774586defaabcc8d5f303ae6de7b7"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/comparison-package-proof-v2.test.py",
+      "bytes": 4429,
+      "sha256": "ca537505e3f91addb7e2eb98ca72b08b269de68bb277f3ec920bebebde530815"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+      "bytes": 90627,
+      "sha256": "02ab28a86b81317241a213ab81bd4e40007dfab5ea67dfe643daba3db7c15678"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.test.mjs",
+      "bytes": 52852,
+      "sha256": "77737934438fb56ad84068e4551c5013abcf289e1e0437a8d86700923bf280f4"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.py",
+      "bytes": 18032,
+      "sha256": "c9b1e6809423327b232a7bb7375d8ba1f9ba7f2fde95c5574037a457d69de8dd"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/comparison-episode-contract.mjs",
+      "bytes": 4130,
+      "sha256": "cf7a9021765fa94bc9c93a4e7c1f8677b26c17e2fdfe7e6d14156afe99ba1816"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/comparison-episode-contract.test.mjs",
+      "bytes": 4277,
+      "sha256": "852d3d2c3648805036b118a2df3975eb48aa4fa88bc80dce78edbe204ce282c0"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-package-proof.test.py",
+      "bytes": 14903,
+      "sha256": "6c62faddb081e608ba0018d6c8541756aaa8854277c400beaf8e419abf74198d"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-app-receive.mjs",
+      "bytes": 9339,
+      "sha256": "360d5b1b0e63e725f788e1ece881fa74a0c3e5d97eeea64f501c089382d9f00c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-app-intake.py",
+      "bytes": 21923,
+      "sha256": "c8f2b51a1f5aebd9f85fb4147b6b0d4932fe4a9f767333a4ba65f7401405814a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-candidate-consumer.mjs",
+      "bytes": 28397,
+      "sha256": "9ce31ecf656f5d34631252042fd65e2c34c88446eea856b76f80d8e9b3f6efbf"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-writer-lock.mjs",
+      "bytes": 6172,
+      "sha256": "ccb5099c4f1ed3a24a003156194fdb5994d7f6ee2d533356505d8ef06778d9e6"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/claude-app-skills-pilot-2026-10-16/ep65-data-export.py",
+      "bytes": 14432,
+      "sha256": "a605867c13d44191e6e1546fbe918fc8eb11b02cd04dbae720447b05271b97be"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-R1-recovery.json",
+      "bytes": 2647,
+      "sha256": "cc001619182b1c39034ed6806334b6b5145e69dfa9ad30e3bcdc051417391490"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/C08-independent-review.md",
+      "bytes": 8906,
+      "sha256": "1c66548ad2f1d91a368bdefe241dddc4804337d02563f40406950f56f3c48e7e"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/C08-independent-review.json",
+      "bytes": 58191,
+      "sha256": "24142af3ab882fe8177454cfe9da62529bdd1649b2c987add169c9729af63c9d"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/storage-reclamation-receipt.md",
+      "bytes": 3175,
+      "sha256": "e34a8d464c1eedc1ec159a9c92ab5fa9ee708a92c200a2835f69dfd92e0302ea"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/storage-reclamation-receipt.json",
+      "bytes": 21909,
+      "sha256": "ba3b7e9f47262271023c5d4819de6b7f9812598e1b3db543106008cf057f6b01"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.mjs",
+      "bytes": 13568,
+      "sha256": "006192dd9819b858e37c533ff7997de8c8829a5f4b34fc3a87c717408108e7df"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs",
+      "bytes": 23434,
+      "sha256": "05af3a91be236d32b49f5c778dd779fa772750085358eb9b519ca3bd3e548575"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/production-cost-evidence.mjs",
+      "bytes": 14193,
+      "sha256": "f8a490145c75068bb597464bec8658c79c403a9c92310227b5593a1d9c0c85c4"
+    }
+  ],
+  "source_unchanged": true,
+  "verdict": "REJECT",
+  "findings": [
+    {
+      "id": "R1-F1",
+      "group": 1,
+      "severity": "high",
+      "summary": "Published legacy status still rejects legitimate registry advance: config compares current registrySha to frozen config.",
+      "actual": {
+        "ok": false,
+        "status": 422,
+        "error": "FLOW_EPISODE_CONTRACT_DRIFT"
+      },
+      "baseline": {
+        "ok": true,
+        "status": 200,
+        "episode": 65,
+        "environment": "candidate",
+        "recordingReady": false,
+        "candidates": [],
+        "selection": null,
+        "notionReadonlyUrl": null,
+        "gaps": [
+          "CANDIDATE_A_MISSING",
+          "CANDIDATE_B_MISSING"
+        ],
+        "appIntake": {
+          "enabled": false,
+          "packageSha": "a8e8bbcef46c9d737467bfff04c7002362facb92eca1015654e20dd68ed3fcba",
+          "reason": "APP_INTAKE_NOT_CONFIGURED"
+        },
+        "publicationAllowed": false
+      },
+      "source": [
+        {
+          "path": "podcast/tools/ep65-flow.mjs",
+          "line": 155
+        },
+        {
+          "path": "podcast/tools/lib/comparison-episode-contract.mjs",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "id": "R1-F2",
+      "group": 1,
+      "severity": "medium",
+      "summary": "Dangling guard stops business mutation but mutating entry still writes .writer protocol/owner/done before marker check.",
+      "business_state_preserved": true,
+      "zero_tree_writes": false,
+      "source": [
+        {
+          "path": "podcast/tools/ep65-flow.mjs",
+          "line": 91
+        },
+        {
+          "path": "podcast/tools/ep65-flow.mjs",
+          "line": 870
+        },
+        {
+          "path": "podcast/tools/ep65-writer-lock.mjs",
+          "line": 59
+        },
+        {
+          "path": "podcast/tools/ep65-writer-lock.mjs",
+          "line": 98
+        },
+        {
+          "path": "podcast/tools/ep65-writer-lock.mjs",
+          "line": 104
+        }
+      ]
+    },
+    {
+      "id": "R1-F3",
+      "group": 2,
+      "severity": "high",
+      "summary": "Coherently rewritten untrusted exporter/native/source/transport/final chain passes v2 public parser and flow despite stale required-input SHA and no native.files rows; v1 rejects arbitrary exporter derivation.",
+      "actual": {
+        "ok": true,
+        "status": "VERIFIED_NATIVE_V2_RECEIPT_CHAIN",
+        "manifest_sha256": "df250aa9a93ecfd77b48bb8ad6d01f6365f587965c098d86c88ba005c12bd555",
+        "episode_contract": {
+          "air_date": "2026-10-28",
+          "episode": "ep67",
+          "schema": "podcast-comparison-episode-contract/v2",
+          "slot": "wed"
+        },
+        "source_count": 7,
+        "source_bytes": 1331,
+        "native_sha256": "69868447849af20c0d3507ae8deb6c259b4cf24af1de1992c308ffa73709d224",
+        "template_sha256": "ed0b7cf5949121d494275719a648a2e23db3d901f972b4fa8caa11b5c0e148b6",
+        "v2_helper_sha256": "c9836721e84e4115dbd51227b5ff06f2b09774586defaabcc8d5f303ae6de7b7",
+        "exporter_sha256": "6031f4560f7b3b04574306ff64cada5142387fb93b71867ed589aae6164c3c78",
+        "transport_sha256": "c71bf782e93dd0c3e853e76d13934efafd9a9dff9144702aa2690e5b32514d7a",
+        "source_manifest_sha256": "e31e1069c1539b8415485eb37683f7b62c7a50c8ce0a69be2babed4461e69769",
+        "index_sha256": "eaded2367ebb9d1c7a8188023de58f9f22cc001ff23bda674f4584aaabba28ae",
+        "chunk_count": 1,
+        "evidence_boundary": "authenticated transport receipt integrity; not a remote signature or content acceptance",
+        "helper_sha256": "c9b1e6809423327b232a7bb7375d8ba1f9ba7f2fde95c5574037a457d69de8dd"
+      },
+      "flow_accepted": true,
+      "v1_control": {
+        "ok": false,
+        "error": "SOURCE_TEMPLATE_DRIFT"
+      },
+      "source": [
+        {
+          "path": "podcast/tools/comparison-package-proof-v2.py",
+          "line": 47
+        },
+        {
+          "path": "podcast/tools/comparison-package-proof-v2.py",
+          "line": 50
+        },
+        {
+          "path": "podcast/tools/comparison-package-proof-v2.py",
+          "line": 56
+        },
+        {
+          "path": "podcast/tools/comparison-data-export.py",
+          "line": 40
+        },
+        {
+          "path": "podcast/tools/ep65-package-proof.py",
+          "line": 229
+        }
+      ],
+      "required_input_integrity_gap": "brief required_inputs SHA/bytes remain stale while v2 rows/chunks rebind new data; not a market/date freshness acceptance claim"
+    }
+  ],
+  "sealed_at": "2026-10-23T05:54:48.571635+00:00",
+  "execution": {
+    "argv": [
+      "python3",
+      "/tmp/p3-c08-r1-independent-review-20261023.py"
+    ],
+    "exit": 0,
+    "session_id": 44961,
+    "final_tool_chunk": "47ac33",
+    "archived_probe": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/C08-R1-independent-probes.py",
+      "bytes": 21819,
+      "sha256": "7077b9ebf710c78dba6cafdfc9b8f52910d932fcfc2935b5ed254eca086e9056"
+    },
+    "local_cli_invocations": 38,
+    "unique_test_count_claimed": false,
+    "negative_group_count": 2
+  },
+  "graph": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "index_status": "ready",
+    "search_graph_result_count": 0,
+    "scope": "podcast/tools",
+    "coverage": "excluded; tools missing/not_tracked; exact source reads and rg used for all material claims",
+    "claim_tier": "bounded Verify with source fallback; no exhaustive graph claim"
+  },
+  "shared_context": {
+    "check_argv": [
+      "python3",
+      "/home/chenkuichen/.config/jcv-development/shared-context.py",
+      "check"
+    ],
+    "exit": 0,
+    "tool_chunk": "14d602",
+    "status": "PASS",
+    "revision": 84,
+    "stateSha256": "a4c0e1ae6ab4498a5daa5a0eec080f766848939e27a0e9bfef0495cccec675d0",
+    "verifiedAt_from_shared_state": "2026-10-15T17:02:13.931312+00:00"
+  },
+  "native_diff": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C08-R1-native.diff",
+    "sha256": "115523f107214faebf300a43fd34b73f17c5f102fb3b7e7734586855583d43ce",
+    "matched": true
+  },
+  "scope_limits": [
+    "No third negative group or implementation correction",
+    "No real Cloud/native capture or authenticated transport executed by reviewer",
+    "No full CI, model, credentials, P1/P2, formal, Desktop or phone operations",
+    "Existing expected package SHA changes are rejected; coherent-forgery counterexample is a new package/new flow with caller-supplied manifest SHA, not a bypass of an already pinned config",
+    "Original C08 RED review, C13 receipts, and C07 source preserved by exact before/after SHA",
+    "Non-EP65 author/App/review/gates/nonce/adoption/Notion end-to-end remain unproved and were not bypassed",
+    "F2 audit writes are distinct from candidate/recorded-source writes; no claim that audit sequencing was introduced by R1"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "at": "2026-10-23T05:23:44.346046+00:00",
+  "argv": [
+    "gh",
+    "api",
+    "repos/qw2811569/jcv-podcast"
+  ],
+  "exit": 0,
+  "repository": {
+    "id": 1408213190,
+    "full_name": "qw2811569/jcv-podcast",
+    "private": true,
+    "visibility": "private",
+    "archived": false,
+    "disabled": false,
+    "default_branch": "migration/podcast-standalone-20261007",
+    "html_url": "https://github.com/qw2811569/jcv-podcast",
+    "permissions": {
+      "admin": true,
+      "maintain": true,
+      "push": true,
+      "triage": true,
+      "pull": true
+    }
+  }
+}
