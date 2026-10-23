@@ -146,7 +146,7 @@ C04/C05事件runtime初票及唯一R1已完成，最終REJECT：目標Node24五�
 
 C06新producer初票與唯一R1均已真Cloud回收；同Pi thread f1b7c9ec-ccff-4a62-9db9-221b0adce723最後仍REJECT：合法canonical／historical差異gap無法被reader重算，真五筆consumer正例失敗。原B2反例已窄拒，不代B3／B4／B5完整正常鏈已驗；source未採用，0 further自動補修，原件／root決定及未啟動缺口在cloud/C06-prior-debt-runtime-R1-root-decision.json與C06-prior-debt-R1-rejected-next-work-order.md。
 
-本人其後明示核准C06／C08各再一次窄修：APPROVED receipt在cloud/C06-C08-extra-narrow-approval-status.json。C06真Codex task_e_6adb5dafdb648323b2ea86678c19f467已READY／full131519B，同原Pi一次複驗進行中；僅helper＋test，原REJECT保留、0 further fixes／0新Claude／不重置I1/I2，尚未採source。
+本人其後明示核准C06／C08各再一次窄修，APPROVED receipt在cloud/C06-C08-extra-narrow-approval-status.json。C06真Codex task_e_6adb5dafdb648323b2ea86678c19f467／full131519B，原Pi一次複驗ACCEPT_NARROW：Node24七檔395/395、原14probes、真caller→writing與durable退回補證。root依原初票／R1／最新helper聯集14pins採整合（10source bytes改變），main並行版本保全。決定cloud/C06-owner-extra-narrow-root-source-acceptance.json；原REJECT保留，0 further fixes／0新Claude／不重置I1/I2。合版CI與正式供料／公開原件／實錄另待，不宣稱系統完工。
 
 ### C07 提前研究、有界併行與成本（程式工程線）
 

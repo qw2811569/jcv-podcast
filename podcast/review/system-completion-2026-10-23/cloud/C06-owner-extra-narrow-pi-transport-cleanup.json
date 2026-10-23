@@ -1,0 +1,19 @@
+{
+  "schema": "pi-completed-transport-cleanup/v1",
+  "at": "2026-10-23T14:02:43.254263+00:00",
+  "threadId": "f1b7c9ec-ccff-4a62-9db9-221b0adce723",
+  "pid": 2051194,
+  "pid_start_ticks": 98028677,
+  "pid_start_utc": "2026-10-23T13:35:36.770000+00:00",
+  "request_start_utc": "2026-10-23T13:35:38.931Z",
+  "binding": "Unique completed Pi child of exact installed bridge; start within5s of native request. Original argv erased by process title; no argv session-id assertion.",
+  "process_children": [],
+  "native_completion_id": "3b2f8cb0",
+  "native_completion_utc": "2026-10-23T14:01:10.025Z",
+  "native_completion_receipt": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow-pi-native-completion.json",
+  "action": "SIGTERM only the completed idle Pi child",
+  "mcp_success_claimed": false,
+  "source_changed": false,
+  "new_review_calls": 0,
+  "bridge_source_changed": false
+}

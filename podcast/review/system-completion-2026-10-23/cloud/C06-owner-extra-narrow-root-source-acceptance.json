@@ -1,0 +1,256 @@
+{
+  "schema": "c06-owner-extra-root-source-acceptance/v1",
+  "at": "2026-10-23T14:05:05.605462+00:00",
+  "decision": "ACCEPT_NARROW",
+  "source_accepted": true,
+  "scope": "Original C06 producer/caller/consumer source set with latest owner-approved two-file helper fix; local source acceptance only.",
+  "native_tasks": [
+    "task_e_6adb43c77434832394debeae5abcfdfa",
+    "task_e_6adb4bde8b3c83239f8f6aa1309c9dfa",
+    "task_e_6adb5dafdb648323b2ea86678c19f467"
+  ],
+  "latest_native_diff_bytes": 131519,
+  "latest_native_diff_sha256": "c353b3f8100734bbcd491ed8b18843c07188b6be2ca87411af3cd3d55fd22244",
+  "pi_thread_from_existing_native_API_and_current_session": "f1b7c9ec-ccff-4a62-9db9-221b0adce723",
+  "native_completion": "3b2f8cb0",
+  "native_review_complete": true,
+  "MCP_return_pending": true,
+  "MCP_transport_note": "Native session completed ACCEPT_NARROW; bridge only resolves process close. Completed idle Pi child cleaned with SIGTERM, so API transport return will be retained as a separate failure. No second review or success claim from API.",
+  "support": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow-pi-review/report.md",
+      "bytes": 12788,
+      "sha256": "fdbebc7b637224340c8a975c8ddc4eb7e36c6bd4b6faafc1ee3df1d288a6bdfe"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow-pi-review/report.json",
+      "bytes": 6325,
+      "sha256": "b99df6f615b43bcb622fb7fa4bffce815d7c888681f305d135cd4ee93c8732e2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow-pi-review/evidence-manifest.json",
+      "bytes": 8841,
+      "sha256": "de292e9c51ad70aedf39e19d1d3234c4ea1f8dbd1f791bed7d0602d8b78b9435"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow-pi-native-completion.json",
+      "bytes": 6568,
+      "sha256": "6172408807d2f37242f12dc648e6f6585213691fe0bdec364439ae0c0b31837f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow-pi-transport-cleanup.json",
+      "bytes": 977,
+      "sha256": "2efddd22bce877450623ea272d9323b047ff1da3456b3d51e3c7d5ec736c0462"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/adoption-plan.json",
+      "bytes": 9890,
+      "sha256": "bb040318f4067ee04bc9c020f81801b8aeb6232a06b2cd69ea8f06134fc4eeb3"
+    }
+  ],
+  "root_review_manifest_rows_exact": 48,
+  "root_lossless_compressed_rows_exact": 7,
+  "source_test_pins": [
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 155788,
+      "sha256": "375b69c9e614f6cee85ea6a4ed9abda011e79d594231c0b85541afaa6ca4a43b"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 248365,
+      "sha256": "32cfb3d79fa9ca0c45a35ca55d4436b9c76c394f078b7657ea278e073be7e2ba"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13566,
+      "sha256": "0b8a7ecbdbc030533e3b77c1d366d5c4b596f746580c2b510b91c9b897b5eb5a"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "bytes": 19364,
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+    },
+    {
+      "path": "podcast/tools/lib/friday-fixed-units.mjs",
+      "bytes": 15854,
+      "sha256": "629f08bb17ebf149fbb4249b9a094cd6436d76cc57750a46e7db31c57224c1f3"
+    },
+    {
+      "path": "podcast/tools/lib/friday-fixed-units.test.mjs",
+      "bytes": 14846,
+      "sha256": "df6cf073c08f78fd68e29f731e61b4aa7c5409c8690d18fc9716713af0624b29"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 14918,
+      "sha256": "e7b97b90a8e60096691550f8781d8374ea6bbf517d31ddca75347f5949f028e6"
+    },
+    {
+      "path": "podcast/tools/lib/prior-debt-context.test.mjs",
+      "bytes": 3495,
+      "sha256": "bb3da1ccfe8eab1d0539ee1cee081f49bf7120975f0692b5c663542d02daeabc"
+    },
+    {
+      "path": "podcast/tools/prepare-prior-debt.mjs",
+      "bytes": 18757,
+      "sha256": "47b6779bc97176fc6bfc6c5df4f12d55757e23850de5101778e46b6d3b6e8bf6"
+    },
+    {
+      "path": "podcast/tools/prepare-prior-debt.test.mjs",
+      "bytes": 8970,
+      "sha256": "5397fb8fe3a9d61e0b1679bbf9fd31f4d4490de2350fc0c416d5b615a7c55b11"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "bytes": 23694,
+      "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.test.mjs",
+      "bytes": 40485,
+      "sha256": "94dc9af453cebae24f34df0d39a3d0454a35a74f07085df82c8e4d6b1636e10f"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "bytes": 84755,
+      "sha256": "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+      "bytes": 119677,
+      "sha256": "4e39312bccdbfdd30844ce17774e1f842112aa5317f1668e98d7bbb9b5e1bbf3"
+    }
+  ],
+  "source_path_count": 14,
+  "changed_source_paths": [
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/check-cowork-brief.mjs",
+    "podcast/tools/lib/friday-fixed-units.mjs",
+    "podcast/tools/lib/podcast-author-context.mjs",
+    "podcast/tools/lib/prior-debt-context.test.mjs",
+    "podcast/tools/prepare-prior-debt.mjs",
+    "podcast/tools/prepare-prior-debt.test.mjs",
+    "podcast/tools/run-cowork-handoff.mjs",
+    "podcast/tools/run-cowork-handoff.test.mjs",
+    "podcast/tools/run-podcast-delivery-job.mjs"
+  ],
+  "integration_source_applied": true,
+  "main_source_applied": false,
+  "main_reason": "Concurrent main HEAD and source differ from accepted integration baseline; preserve it. This receipt/commit is for explicit integration source.",
+  "readonly_author_and_test_not_adopted": true,
+  "C04_event_source_not_adopted": true,
+  "B1_B5": {
+    "B1": {
+      "status": "resolved_narrow",
+      "proof": [
+        "b1-consumer.stdout",
+        "b1-disclosure.stdout",
+        "suite.stdout.gz"
+      ],
+      "claim": "Complete real manifest packet-only, canonical-empty and canonical-disclosure producers are readable by bound reader and authorContext with original five IDs and independent CASH; comparison metadata/raw drift rejects."
+    },
+    "B2": {
+      "status": "original_counterexamples_reject",
+      "proof": [
+        "probes.stdout",
+        "probe-results.json",
+        "builder-probe.stdout",
+        "suite.stdout.gz"
+      ],
+      "probe_count": 14,
+      "probe_pass": 14,
+      "claim": "Original deletion, duplicates, Wednesday parent, semantic drift, empty receipts, missing or changed sources, and symlink rejection retained. Real builder rejects deletion early; no assertion softened."
+    },
+    "B3": {
+      "status": "local_chain_verified",
+      "proof": [
+        "normal-chain.stdout",
+        "normal-chain-result.json",
+        "frozen-source-negative.stdout",
+        "suite.stdout.gz"
+      ],
+      "claim": "Research/writing true builder/checker/context remain same bound packet; source freeze preserved; late actual stays missing/unconsumable; direct late-canonical case passes; bound source drift rejects.",
+      "timing_limit": "Full caller receives canonical frozen-calls after producer but before research builder as required by preexisting parent contract; canonical arriving after research is independently bounded-tested, not falsely attributed to that caller sequence."
+    },
+    "B4": {
+      "status": "real_caller_execution_verified",
+      "proof": [
+        "normal-chain-result.json",
+        "normal-chain.stdout",
+        "legacy-compat.stdout",
+        "suite.stdout.gz"
+      ],
+      "claim": "Normal caller executes producer->builder CLI->write->checker->context->freeze->writing; legacy non-opt-in with generated present has no new gate; existing explicit manual contextual-ref test passes.",
+      "real_product_components_not_stubbed": [
+        "prior-debt producer",
+        "selection verifier",
+        "brief builder",
+        "brief checker",
+        "author context",
+        "research staged checker",
+        "source freeze",
+        "event promotion",
+        "handoff inspect",
+        "delivery early return"
+      ],
+      "fake_external_ports": [
+        "prepare-cowork-materials local collection port",
+        "prepare-shared-research transport",
+        "advisory script-vs-delivery.py"
+      ]
+    },
+    "B5": {
+      "status": "real_durable_early_return_verified",
+      "proof": [
+        "normal-chain.stdout",
+        "normal-chain-result.json",
+        "normal-chain-fixture.json.gz"
+      ],
+      "claim": "Real normal inspector, old empty review_issues -> named missing fifth call durable diagnostics; script/brief/source digests exact; all other state exact preserved.",
+      "checked_call_count": 5,
+      "model_calls_delta": 0,
+      "model_usage_delta": 0,
+      "rounds_delta": 0,
+      "attempts_delta": 0,
+      "guard_calls_delta": 0,
+      "notion_calls_delta": 0,
+      "adoption_delta": 0,
+      "limit": "Negative writing fixture also lacks outlook marker and model self-review fence; those errors retained. This is not a recording-ready script or a fabricated accepted review. Old fixture has no accepted adoption history."
+    }
+  },
+  "suite": {
+    "once": true,
+    "files": 7,
+    "tests": 395,
+    "pass": 395,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "owned_helper_tests": 8,
+    "stdout": "suite.stdout.gz",
+    "stderr": "suite.stderr",
+    "argv": "commands.json"
+  },
+  "original_and_R1_REJECT_preserved": true,
+  "further_fixes": 0,
+  "further_reviews": 0,
+  "I1_I2_reset": false,
+  "new_Claude_sessions": 0,
+  "protected_EP66_TXT": {
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt": {
+      "bytes": 14155,
+      "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+    },
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt": {
+      "bytes": 14155,
+      "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+    }
+  },
+  "final_integrated_tree_CI_pending": true,
+  "C08_review_pending": true,
+  "formal": false,
+  "whole_system_complete": false
+}

@@ -551,6 +551,25 @@ test('EP54 Friday research prepare 在 build-cowork-brief 之前跑 selection-va
   )
 })
 
+test('EP66 Friday research explicitly produces and binds prior debt; historical writing stays compatible', () => {
+  const registry = { episodes: { ep66: { episode: 66, air_date: '2026-10-23', slot_type: 'fri' } } }
+  for (const phase of ['research', 'writing']) {
+    const plan = buildCoworkHandoffPlan({ registry, episodeArg: 'ep66', phase, mode: 'prepare' })
+    const producer = plan.steps.find(step => step.tool === 'prepare-prior-debt.mjs')
+    const builder = plan.steps.find(step => step.tool === 'build-cowork-brief.mjs')
+    if (phase === 'research') {
+      assert.ok(producer)
+      assert.ok(plan.steps.indexOf(producer) < plan.steps.indexOf(builder))
+      assert.ok(producer.args.includes('--write'))
+      const ref = builder.args.indexOf('--prior-debt-ref')
+      assert.equal(builder.args[ref + 1], 'review/ep66-recording-2026-10-23/prior-debt.generated.md')
+    } else {
+      assert.equal(producer, undefined)
+      assert.equal(builder.args.includes('--prior-debt-ref'), false)
+    }
+  }
+})
+
 test('selection-validation 只掛 Friday research prepare，且 EP52 及更早不追溯', () => {
   assert.equal(planTools({ episodeArg: 'ep52' }).includes('selection-validation.mjs'), false)
   assert.equal(planTools({ episodeArg: 'ep53' }).includes('selection-validation.mjs'), false)

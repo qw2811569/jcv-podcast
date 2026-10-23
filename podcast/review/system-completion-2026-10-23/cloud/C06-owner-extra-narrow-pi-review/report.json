@@ -1,0 +1,155 @@
+{
+  "schema": "C06-owner-extra-narrow-pi-review/v1",
+  "thread": "f1b7c9ec-ccff-4a62-9db9-221b0adce723",
+  "verdict": "ACCEPT_NARROW",
+  "spec_compliance": "ACCEPT_NARROW",
+  "task_quality": "ACCEPT_NARROW",
+  "material_blockers": [],
+  "scope": "One owner-authorized same-point narrow recheck; helper/tests plus real bounded local caller/writing/durable consumers. Not production or overall system acceptance.",
+  "native_task": "task_e_6adb5dafdb648323b2ea86678c19f467",
+  "controller_base_and_candidate_head": "749cda80b29674001696a21b7034d35461f8aa2c",
+  "candidate": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-owner-extra-review-20261023",
+  "native_diff": {
+    "bytes": 131519,
+    "sha256": "c353b3f8100734bbcd491ed8b18843c07188b6be2ca87411af3cd3d55fd22244",
+    "paths": 35,
+    "source_paths": 2,
+    "report_raw_paths": 33
+  },
+  "environment": {
+    "node": "v24.13.1",
+    "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+    "shared_context_revision": 84,
+    "shared_context_check": "PASS",
+    "ajv": "8.20.0",
+    "hook": "dependencies.mjs",
+    "dependencies_preflight": "dependency-pins.json"
+  },
+  "B1": {
+    "status": "resolved_narrow",
+    "proof": [
+      "b1-consumer.stdout",
+      "b1-disclosure.stdout",
+      "suite.stdout.gz"
+    ],
+    "claim": "Complete real manifest packet-only, canonical-empty and canonical-disclosure producers are readable by bound reader and authorContext with original five IDs and independent CASH; comparison metadata/raw drift rejects."
+  },
+  "B2": {
+    "status": "original_counterexamples_reject",
+    "proof": [
+      "probes.stdout",
+      "probe-results.json",
+      "builder-probe.stdout",
+      "suite.stdout.gz"
+    ],
+    "probe_count": 14,
+    "probe_pass": 14,
+    "claim": "Original deletion, duplicates, Wednesday parent, semantic drift, empty receipts, missing or changed sources, and symlink rejection retained. Real builder rejects deletion early; no assertion softened."
+  },
+  "B3": {
+    "status": "local_chain_verified",
+    "proof": [
+      "normal-chain.stdout",
+      "normal-chain-result.json",
+      "frozen-source-negative.stdout",
+      "suite.stdout.gz"
+    ],
+    "claim": "Research/writing true builder/checker/context remain same bound packet; source freeze preserved; late actual stays missing/unconsumable; direct late-canonical case passes; bound source drift rejects.",
+    "timing_limit": "Full caller receives canonical frozen-calls after producer but before research builder as required by preexisting parent contract; canonical arriving after research is independently bounded-tested, not falsely attributed to that caller sequence."
+  },
+  "B4": {
+    "status": "real_caller_execution_verified",
+    "proof": [
+      "normal-chain-result.json",
+      "normal-chain.stdout",
+      "legacy-compat.stdout",
+      "suite.stdout.gz"
+    ],
+    "claim": "Normal caller executes producer->builder CLI->write->checker->context->freeze->writing; legacy non-opt-in with generated present has no new gate; existing explicit manual contextual-ref test passes.",
+    "real_product_components_not_stubbed": [
+      "prior-debt producer",
+      "selection verifier",
+      "brief builder",
+      "brief checker",
+      "author context",
+      "research staged checker",
+      "source freeze",
+      "event promotion",
+      "handoff inspect",
+      "delivery early return"
+    ],
+    "fake_external_ports": [
+      "prepare-cowork-materials local collection port",
+      "prepare-shared-research transport",
+      "advisory script-vs-delivery.py"
+    ]
+  },
+  "B5": {
+    "status": "real_durable_early_return_verified",
+    "proof": [
+      "normal-chain.stdout",
+      "normal-chain-result.json",
+      "normal-chain-fixture.json.gz"
+    ],
+    "claim": "Real normal inspector, old empty review_issues -> named missing fifth call durable diagnostics; script/brief/source digests exact; all other state exact preserved.",
+    "checked_call_count": 5,
+    "model_calls_delta": 0,
+    "model_usage_delta": 0,
+    "rounds_delta": 0,
+    "attempts_delta": 0,
+    "guard_calls_delta": 0,
+    "notion_calls_delta": 0,
+    "adoption_delta": 0,
+    "limit": "Negative writing fixture also lacks outlook marker and model self-review fence; those errors retained. This is not a recording-ready script or a fabricated accepted review. Old fixture has no accepted adoption history."
+  },
+  "suites": {
+    "once": true,
+    "files": 7,
+    "tests": 395,
+    "pass": 395,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "owned_helper_tests": 8,
+    "stdout": "suite.stdout.gz",
+    "stderr": "suite.stderr",
+    "argv": "commands.json"
+  },
+  "harness_history": {
+    "fixture_setup_failures": 5,
+    "artifact": "setup-history.json.gz",
+    "only_own_fixture_or_driver_prerequisites_changed": true,
+    "successful_run_before_argv_capture": "pre-argv-capture.json.gz",
+    "subsequent_change": "Only added exact command/cwd/env observations; normal-chain and frozen-source assertions unchanged and pass again. Suites not repeated."
+  },
+  "final_fixture": {
+    "root": "/tmp/c06-normal-chain-9FoLaH/docs/self-media/podcast",
+    "snapshot": "normal-chain-fixture.json.gz",
+    "rebuild": "normal-chain.mjs",
+    "no_current_forecast": true,
+    "no_selection_issuance": true
+  },
+  "integrity": {
+    "before": "before-pins.json.gz",
+    "after": "after-pins.json.gz",
+    "pins_checked": 54,
+    "additional_dependency_pins_checked": 9,
+    "all_subject_pins_unchanged": true,
+    "head_unchanged": true,
+    "dirty_status_unchanged": true,
+    "source_or_test_edits": 0,
+    "native_original_edits": 0,
+    "git_mutations": 0
+  },
+  "limits": [
+    "No network/provider/model/subagent/credentials/Notion/VM/npm install/fullCI/C03/C08/G1G2 rerun.",
+    "Original and R1 REJECT evidence left unchanged; this additional owner authorization is not an automatic repair round.",
+    "No actual full recording gate acceptance, public proof, hit-rate, native recording, real-model review/adoption, delivery or deployment claim.",
+    "Only tested original counterexamples and local consumer-shaped chain; no blanket future/traversal or exhaustive matrix claim.",
+    "Root adoption remains a separate decision."
+  ],
+  "report": "report.md",
+  "manifest": "evidence-manifest.json"
+}

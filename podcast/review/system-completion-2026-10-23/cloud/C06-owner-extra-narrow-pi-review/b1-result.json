@@ -1,0 +1,71 @@
+{
+  "node": "v24.13.1",
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow-pi-review/b1-consumer.mjs"
+  ],
+  "root": "/tmp/c06-r1-b1-consumer-oLmpXR",
+  "manifest": {
+    "path": "review/ep66-recording-2026-10-23/packet/source-manifest.json",
+    "bytes": 50073,
+    "sha256": "56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8"
+  },
+  "rawPins": [
+    {
+      "path": "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json",
+      "bytes": 7827,
+      "sha256": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308"
+    },
+    {
+      "path": "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+      "bytes": 4826,
+      "sha256": "b0c6a82aefd4f046bac2ed0bb302be99642ffd163845710fb4bda1f86c6314e4"
+    },
+    {
+      "path": "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/forecast-contracts.json",
+      "bytes": 4781,
+      "sha256": "991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847"
+    },
+    {
+      "path": "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json",
+      "bytes": 9475,
+      "sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"
+    }
+  ],
+  "generated": {
+    "path": "review/ep66-recording-2026-10-23/prior-debt.generated.md",
+    "bytes": 8558,
+    "sha256": "1a300c818eb78adff4814b48b1aca1cbbb373617ffa17be603c68aaf4c0fbc4f",
+    "calls": 5,
+    "cash": {
+      "state": "FROZEN_CASH",
+      "source_path": "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json",
+      "source_sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"
+    },
+    "gaps": [
+      "optional actual transcript/proof is not bound",
+      "exact public proof is unresolved",
+      "formal settlement and any hit rate are not asserted",
+      "canonical formal population differs from reviewed historical packet (0 vs 5); formal population was not changed"
+    ]
+  },
+  "canonicalPins": [
+    {
+      "path": "ep64/published-calls.json",
+      "sha256": "d7e760bc21641481bda0ec2262bad489de7aeb8ba48dd15c9a1ef24d28b9fb72"
+    },
+    {
+      "path": "ep64/frozen-calls.json",
+      "sha256": "adf9ccab04fb3eb3022d4267807edc2478e9a7a1dfea327978ae3b8465da4b43"
+    },
+    {
+      "path": "ep64/forecast-contracts.json",
+      "sha256": "42d76fbf967fff2d21c850bdccdc41ca7c727b25c2d99194273f43714de76652"
+    },
+    {
+      "path": "ep64/research-mainline-shadow-issuance.json",
+      "sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"
+    }
+  ],
+  "pass": true
+}

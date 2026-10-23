@@ -1,0 +1,60 @@
+{
+  "hook": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow-pi-review/dependencies.mjs",
+    "sha256": "ddd9e11ed580554224302a52348c7cfe417f8e0d98da731014264892cd4f7124",
+    "scope": "ajv-only existing P3 main installed8.20.0 matching lock"
+  },
+  "installed_lock_match": true,
+  "pins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-owner-extra-review-20261023/package.json",
+      "bytes": 12356,
+      "sha256": "f0d25b9267699f583172cdc96c8c06f0431b8931c4022acb2bdefe2ce174164a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-owner-extra-review-20261023/package-lock.json",
+      "bytes": 4729,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/package.json",
+      "bytes": 7674,
+      "sha256": "c939291583241d6723df3b5004b190c273374c630e84e39f6b80d5f48e88f876"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/package-lock.json",
+      "bytes": 4729,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/ajv/package.json",
+      "realpath": "/home/chenkuichen/app/jcv-podcast/node_modules/ajv/package.json",
+      "version": "8.20.0",
+      "sha256": "1f9033ee5a6515e7d76938b7072941862d1ed228a6879cc7fe10cdeb75107989"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/fast-deep-equal/package.json",
+      "realpath": "/home/chenkuichen/app/jcv-podcast/node_modules/fast-deep-equal/package.json",
+      "version": "3.1.3",
+      "sha256": "a5c63940db0260739be9e2ac67f3aac268df4db5770420ee4e34e493152f97d2"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/fast-uri/package.json",
+      "realpath": "/home/chenkuichen/app/jcv-podcast/node_modules/fast-uri/package.json",
+      "version": "3.1.4",
+      "sha256": "a9fff7e32f1e48fd1f9eee683ff19ab75ac068f6cb62c2261a40d7b5bccbf86a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/json-schema-traverse/package.json",
+      "realpath": "/home/chenkuichen/app/jcv-podcast/node_modules/json-schema-traverse/package.json",
+      "version": "1.0.0",
+      "sha256": "156fb24af02845c190701360d06dfda35ef04282e34a734289ea9535ad9819ae"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/require-from-string/package.json",
+      "realpath": "/home/chenkuichen/app/jcv-podcast/node_modules/require-from-string/package.json",
+      "version": "2.0.2",
+      "sha256": "c0002f7d4c7d7e2a885cf0f97226344902417c3a0980f2beca41962d2bc1f6d8"
+    }
+  ]
+}

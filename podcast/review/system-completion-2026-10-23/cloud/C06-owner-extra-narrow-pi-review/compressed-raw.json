@@ -1,0 +1,14 @@
+[
+  {
+    "uncompressed_path": "suite.stdout",
+    "bytes": 42536,
+    "sha256": "248f62dac62a09fba51187a305ba3807e4946ecca6c71388742aaf1f3e1b8958",
+    "lossless_artifact": "suite.stdout.gz"
+  },
+  {
+    "uncompressed_path": "fixture-seed.json",
+    "bytes": 46948,
+    "sha256": "5afbbb397df7fb230a043af7402a79c09ba76b77191afde10eae61397357dbf4",
+    "lossless_artifact": "fixture-seed.json.gz"
+  }
+]
