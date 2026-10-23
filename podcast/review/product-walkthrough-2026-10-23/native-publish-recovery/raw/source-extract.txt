@@ -1,0 +1,12 @@
+cmd: git fetch origin claude/p3-b3-r2-native-source-0tu08o; git show b522eaba7ee2ce4fe7d3bfd6d69c0202feb8c2ad:podcast/review/product-walkthrough-2026-10-23/product-walkthrough.html > $SCRATCHPAD/product-walkthrough.html
+cwd: /home/user/jcv-podcast
+local branch: claude/product-walkthrough-artifact-896hgw @ c80d280fb5363b0517fb06fa4281f0ff21a68c9e
+remote containing b522: origin/claude/p3-b3-r2-native-source-0tu08o
+blob id: ba3885b1df3c2df5265ea604978d9f90403193e6
+scratch copy: /tmp/claude-0/-home-user-jcv-podcast/bacb9542-bccb-50a4-b9f5-e5e3c4c99652/scratchpad/product-walkthrough.html
+bytes: 45582
+sha256: 65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044
+title: <title>韭菜之聲工作台｜成品導覽</title>
+window.claude refs: 0
+external hosts: fonts.googleapis.com only
+claude --version: 2.1.309 (Claude Code)
