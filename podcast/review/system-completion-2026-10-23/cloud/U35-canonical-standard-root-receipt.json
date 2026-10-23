@@ -1,0 +1,71 @@
+{
+  "schema": "p3-u35-canonical-owner-standard/v1",
+  "at": "2026-10-23T09:32:25.085281+00:00",
+  "owner_requirement": "U35",
+  "ruling": "R073",
+  "owner_words_sha256": "3e288b9d464dbb8e27355d119da85f67eb38935172c0e6ffe3a3e1b36175d74f",
+  "source_base": "da377e4a330d499097216676ae243880e3360d97",
+  "changes": [
+    {
+      "root": "integration",
+      "path": "podcast/editorial-method.md",
+      "before_bytes": 35950,
+      "before_sha256": "6b8f4f7f5a346d90d249682f3de02d93f41c1e85ec85199380ed03f534c9751d",
+      "after_bytes": 37646,
+      "after_sha256": "0e90bf26251e06ddf20cba61a37a1d21e926a187c320268c54f45f26004c60ea",
+      "exact_old_content_preserved": true
+    },
+    {
+      "root": "integration",
+      "path": "podcast/voice-profile-奎叔.md",
+      "before_bytes": 31134,
+      "before_sha256": "254c26fa561f0188d2f1bac69aeec68a73845b3faac111e0e7438175095eda41",
+      "after_bytes": 31332,
+      "after_sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232",
+      "exact_old_content_preserved": true
+    },
+    {
+      "root": "integration",
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "before_bytes": 60120,
+      "before_sha256": "3a36f505c53fdd655ab7a35f75811c79fb0fe3c4a2f1fa1c650ea72e1acdab45",
+      "after_bytes": 61494,
+      "after_sha256": "bbadf484f40dabdc69b6fe33944c6daa0ed10ec9f89f18ec0909a94007ab14c1",
+      "exact_old_content_preserved": true
+    },
+    {
+      "root": "main",
+      "path": "podcast/editorial-method.md",
+      "before_bytes": 32926,
+      "before_sha256": "beb33efd0d059063728616b56c44dabdc62629678291f3ef0a5a9e8f143f6c68",
+      "after_bytes": 34622,
+      "after_sha256": "644a1f28c708e4502785f25eeede00ab7571da2c316166915b15bbe655aa6707",
+      "exact_old_content_preserved": true
+    },
+    {
+      "root": "main",
+      "path": "podcast/voice-profile-奎叔.md",
+      "before_bytes": 31134,
+      "before_sha256": "254c26fa561f0188d2f1bac69aeec68a73845b3faac111e0e7438175095eda41",
+      "after_bytes": 31332,
+      "after_sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232",
+      "exact_old_content_preserved": true
+    },
+    {
+      "root": "main",
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "before_bytes": 60120,
+      "before_sha256": "3a36f505c53fdd655ab7a35f75811c79fb0fe3c4a2f1fa1c650ea72e1acdab45",
+      "after_bytes": 61494,
+      "after_sha256": "bbadf484f40dabdc69b6fe33944c6daa0ed10ec9f89f18ec0909a94007ab14c1",
+      "exact_old_content_preserved": true
+    }
+  ],
+  "ruling_line_bytes": 1374,
+  "ruling_line_sha256": "761a6e305e61b2b8f8558df5c743f718b28b2a6411f02bc7774d485f6919c2cc",
+  "main_preserves_existing_editorial_differences": true,
+  "new_runtime_gate": false,
+  "new_integration_round": false,
+  "u33_investigation_started": false,
+  "deployed_or_installed": false
+}
