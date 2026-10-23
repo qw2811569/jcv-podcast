@@ -1,0 +1,514 @@
+{"sandbox":"socket EPERM verified","group":"G1","node":"v22.22.2"}
+{
+  "group": "G1",
+  "fixture_only": true,
+  "results": [
+    {
+      "name": "true_P1_query_BOM_exact_body",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": true,
+      "gaps": [],
+      "silentDrop": [],
+      "raw_sha256": "dc71a14c42711b39e042c283a2a0f8aed5b211aad594fbe148388d32556f8f6d",
+      "raw_bytes": 119
+    },
+    {
+      "name": "empty_",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": true,
+      "gaps": [],
+      "silentDrop": []
+    },
+    {
+      "name": "empty_null",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": true,
+      "gaps": [],
+      "silentDrop": []
+    },
+    {
+      "name": "empty_undefined",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": true,
+      "gaps": [],
+      "silentDrop": []
+    },
+    {
+      "name": "baseline_vs_capture_402",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": false,
+      "gaps": [
+        {
+          "source_type": "finmind_news_media_claim",
+          "stock_id": "2330",
+          "reason": "GOVERNOR_402",
+          "required": true
+        }
+      ],
+      "silentDrop": [
+        {
+          "context": "finmind-governor.queryFinMindDataset",
+          "reason": "rate_limited",
+          "code": "2330",
+          "dataset": "TaiwanStockNews",
+          "error": {
+            "code": "rate_limited",
+            "status": 402,
+            "message": "FinMind TaiwanStockNews requests reached upper limit"
+          }
+        }
+      ],
+      "baseline_error": {
+        "code": "rate_limited",
+        "status": 402,
+        "message": "FinMind TaiwanStockNews requests reached upper limit"
+      },
+      "cached": {
+        "attempts": 1,
+        "base_fetch": 0,
+        "gaps": [
+          {
+            "source_type": "finmind_news_media_claim",
+            "stock_id": "2330",
+            "reason": "GOVERNOR_402",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "baseline_vs_capture_429",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": false,
+      "gaps": [
+        {
+          "source_type": "finmind_news_media_claim",
+          "stock_id": "2330",
+          "reason": "GOVERNOR_429",
+          "required": true
+        }
+      ],
+      "silentDrop": [
+        {
+          "context": "finmind-governor.queryFinMindDataset",
+          "reason": "rate_limited",
+          "code": "2330",
+          "dataset": "TaiwanStockNews",
+          "error": {
+            "code": "rate_limited",
+            "status": 429,
+            "message": "FinMind TaiwanStockNews rate limited (429): too many"
+          }
+        }
+      ],
+      "baseline_error": {
+        "code": "rate_limited",
+        "status": 429,
+        "message": "FinMind TaiwanStockNews rate limited (429): too many"
+      },
+      "cached": {
+        "attempts": 1,
+        "base_fetch": 0,
+        "gaps": [
+          {
+            "source_type": "finmind_news_media_claim",
+            "stock_id": "2330",
+            "reason": "GOVERNOR_429",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "baseline_vs_capture_payload402",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": false,
+      "gaps": [
+        {
+          "source_type": "finmind_news_media_claim",
+          "stock_id": "2330",
+          "reason": "GOVERNOR_402",
+          "required": true
+        }
+      ],
+      "silentDrop": [
+        {
+          "context": "finmind-governor.queryFinMindDataset",
+          "reason": "rate_limited",
+          "code": "2330",
+          "dataset": "TaiwanStockNews",
+          "error": {
+            "code": "rate_limited",
+            "status": 402,
+            "message": "FinMind TaiwanStockNews requests reached upper limit"
+          }
+        }
+      ],
+      "baseline_error": {
+        "code": "rate_limited",
+        "status": 402,
+        "message": "FinMind TaiwanStockNews requests reached upper limit"
+      },
+      "cached": {
+        "attempts": 1,
+        "base_fetch": 0,
+        "gaps": [
+          {
+            "source_type": "finmind_news_media_claim",
+            "stock_id": "2330",
+            "reason": "GOVERNOR_402",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "baseline_vs_capture_invalid",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": false,
+      "gaps": [
+        {
+          "source_type": "finmind_news_media_claim",
+          "stock_id": "2330",
+          "reason": "GOVERNOR_Unexpected token 'o', \"not json\" is not valid JSON",
+          "required": true
+        }
+      ],
+      "silentDrop": [
+        {
+          "context": "finmind-governor.queryFinMindDataset",
+          "reason": "fetch-failed",
+          "code": "2330",
+          "dataset": "TaiwanStockNews",
+          "error": {
+            "message": "Unexpected token 'o', \"not json\" is not valid JSON"
+          }
+        }
+      ],
+      "baseline_error": {
+        "message": "Unexpected token 'o', \"not json\" is not valid JSON"
+      },
+      "cached": null
+    },
+    {
+      "name": "baseline_vs_capture_schema",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": false,
+      "gaps": [
+        {
+          "source_type": "finmind_news_media_claim",
+          "stock_id": "2330",
+          "reason": "GOVERNOR_FinMind TaiwanStockNews: non-array data payload (schema drift)",
+          "required": true
+        }
+      ],
+      "silentDrop": [
+        {
+          "context": "finmind-governor.queryFinMindDataset",
+          "reason": "upstream_schema_error",
+          "code": "2330",
+          "dataset": "TaiwanStockNews",
+          "error": {
+            "code": "upstream_schema_error",
+            "status": null,
+            "message": "FinMind TaiwanStockNews: non-array data payload (schema drift)"
+          }
+        }
+      ],
+      "baseline_error": {
+        "code": "upstream_schema_error",
+        "status": null,
+        "message": "FinMind TaiwanStockNews: non-array data payload (schema drift)"
+      },
+      "cached": null
+    },
+    {
+      "name": "original_abort_no_fetch",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 0,
+      "silentDrop": {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "fetch-failed",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "message": "FIXTURE_ABORT"
+        }
+      }
+    },
+    {
+      "name": "oversize_success_query_P3_gap_no_tee_hang",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": false,
+      "gaps": [
+        {
+          "source_type": "finmind_news_media_claim",
+          "stock_id": "2330",
+          "reason": "RAW_CAPTURE_CAPTURE_TOO_LARGE",
+          "required": true
+        }
+      ],
+      "silentDrop": []
+    },
+    {
+      "name": "clone_throw_original_query_success",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": false,
+      "gaps": [
+        {
+          "source_type": "finmind_news_media_claim",
+          "stock_id": "2330",
+          "reason": "RAW_CAPTURE_FIXTURE_CLONE_THROW",
+          "required": true
+        }
+      ],
+      "silentDrop": []
+    },
+    {
+      "name": "clone_stream_failure_original_query_success",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": false,
+      "gaps": [
+        {
+          "source_type": "finmind_news_media_claim",
+          "stock_id": "2330",
+          "reason": "RAW_CAPTURE_FIXTURE_STREAM_FAIL",
+          "required": true
+        }
+      ],
+      "silentDrop": []
+    },
+    {
+      "name": "clone_stream_timeout_original_query_success",
+      "status": "PASS",
+      "attempts": 1,
+      "base_fetch": 1,
+      "complete": false,
+      "gaps": [
+        {
+          "source_type": "finmind_news_media_claim",
+          "stock_id": "2330",
+          "reason": "RAW_CAPTURE_CAPTURE_TIMEOUT",
+          "required": true
+        }
+      ],
+      "silentDrop": []
+    },
+    {
+      "name": "RED_unbounded_arrayBuffer_fallback",
+      "status": "PASS",
+      "finding": "FIXED",
+      "expected": "bounded RAW_CAPTURE gap",
+      "observed": {
+        "settled": true,
+        "result": {
+          "mode": "governed",
+          "request_budget": 1,
+          "upstream_requests": 1,
+          "base_fetch_invocations": 1,
+          "query_window": {
+            "start_date": "2026-10-13",
+            "end_date": "2026-10-26"
+          },
+          "supplemental_sources": [],
+          "event_candidates": [],
+          "quarantine": [],
+          "gaps": [
+            {
+              "source_type": "finmind_news_media_claim",
+              "stock_id": "2330",
+              "reason": "RAW_CAPTURE_CAPTURE_READER_UNAVAILABLE",
+              "required": true
+            }
+          ],
+          "complete": false
+        }
+      },
+      "attempts": 1,
+      "base_fetch": 1,
+      "fixture": "native original Response/json; clone-only no-reader arrayBuffer never resolves fault"
+    }
+  ],
+  "summary": {
+    "imports": 20,
+    "baseCalls": 13,
+    "rssCalls": 0,
+    "networkTripwire": 0,
+    "unhandled": [],
+    "silentDrop": [
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "rate_limited",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "code": "rate_limited",
+          "status": 402,
+          "message": "FinMind TaiwanStockNews requests reached upper limit"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "rate_limited",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "code": "rate_limited",
+          "status": 402,
+          "message": "FinMind TaiwanStockNews requests reached upper limit"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "rate_limited_cached",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "code": "rate_limited_cached",
+          "status": 402,
+          "message": "FinMind news temporarily rate limited"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "rate_limited",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "code": "rate_limited",
+          "status": 429,
+          "message": "FinMind TaiwanStockNews rate limited (429): too many"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "rate_limited",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "code": "rate_limited",
+          "status": 429,
+          "message": "FinMind TaiwanStockNews rate limited (429): too many"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "rate_limited_cached",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "code": "rate_limited_cached",
+          "status": 429,
+          "message": "FinMind requests temporarily rate limited (global)"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "rate_limited",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "code": "rate_limited",
+          "status": 402,
+          "message": "FinMind TaiwanStockNews requests reached upper limit"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "rate_limited",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "code": "rate_limited",
+          "status": 402,
+          "message": "FinMind TaiwanStockNews requests reached upper limit"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "rate_limited_cached",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "code": "rate_limited_cached",
+          "status": 402,
+          "message": "FinMind news temporarily rate limited"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "fetch-failed",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "message": "Unexpected token 'o', \"not json\" is not valid JSON"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "fetch-failed",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "message": "Unexpected token 'o', \"not json\" is not valid JSON"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "upstream_schema_error",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "code": "upstream_schema_error",
+          "status": null,
+          "message": "FinMind TaiwanStockNews: non-array data payload (schema drift)"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "upstream_schema_error",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "code": "upstream_schema_error",
+          "status": null,
+          "message": "FinMind TaiwanStockNews: non-array data payload (schema drift)"
+        }
+      },
+      {
+        "context": "finmind-governor.queryFinMindDataset",
+        "reason": "fetch-failed",
+        "code": "2330",
+        "dataset": "TaiwanStockNews",
+        "error": {
+          "message": "FIXTURE_ABORT"
+        }
+      }
+    ]
+  }
+}

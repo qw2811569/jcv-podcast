@@ -1,0 +1,108 @@
+[
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/G1.argv",
+    "exact_added_evidence": true,
+    "bytes": 349
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/G1.exit",
+    "exact_added_evidence": true,
+    "bytes": 2
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/G1.stderr",
+    "exact_added_evidence": true,
+    "bytes": 0
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/G1.stdout",
+    "exact_added_evidence": true,
+    "bytes": 14026
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/G2.argv",
+    "exact_added_evidence": true,
+    "bytes": 349
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/G2.exit",
+    "exact_added_evidence": true,
+    "bytes": 2
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/G2.stderr",
+    "exact_added_evidence": true,
+    "bytes": 0
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/G2.stdout",
+    "exact_added_evidence": true,
+    "bytes": 4849
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/fixture-root.txt",
+    "exact_added_evidence": true,
+    "bytes": 21
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/full-diff.patch",
+    "exact_added_evidence": true,
+    "bytes": 86207
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/probe.mjs",
+    "exact_added_evidence": true,
+    "bytes": 16307
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/receipt.json",
+    "exact_added_evidence": true,
+    "bytes": 8546
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/report.md",
+    "exact_added_evidence": true,
+    "bytes": 2420
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/run.py",
+    "exact_added_evidence": true,
+    "bytes": 1897
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/test.argv",
+    "exact_added_evidence": true,
+    "bytes": 127
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/test.exit",
+    "exact_added_evidence": true,
+    "bytes": 2
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/test.stderr",
+    "exact_added_evidence": true,
+    "bytes": 0
+  },
+  {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/test.stdout",
+    "exact_added_evidence": true,
+    "bytes": 9664
+  },
+  {
+    "path": "podcast/tools/collect-research-news.mjs",
+    "reverse_to_exact_before": true
+  },
+  {
+    "path": "podcast/tools/collect-research-news.test.mjs",
+    "reverse_to_exact_before": true
+  },
+  {
+    "path": "podcast/tools/lib/research-news-sources.mjs",
+    "reverse_to_exact_before": true
+  },
+  {
+    "path": "podcast/tools/lib/research-news-sources.test.mjs",
+    "reverse_to_exact_before": true
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "schema": "native-cloud-cli-readback/v1",
+  "task_id": "task_e_6adb0be42490832383c8701f437259e4",
+  "at": "2026-10-23T07:32:46.647854+00:00",
+  "action": "status",
+  "exit": 0,
+  "stdout_bytes": 100,
+  "stdout_sha256": "029392b3b2a262df4dd06c9456f17251ab62ebf0110eefe97fd176c5a4389cda",
+  "stderr_bytes": 0
+}

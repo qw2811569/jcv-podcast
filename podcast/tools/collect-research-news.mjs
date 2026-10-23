@@ -10,7 +10,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { collectSupplementalSources } from './lib/research-news-sources.mjs'
+import { collectSupplementalSources, validateSupplementalSources } from './lib/research-news-sources.mjs'
 
 const TTL_MS = 60 * 60 * 1000 // bounded same-day reuse window; never serves a >60min-stale fetch as "current"
 const MAX_ATTEMPTS_PER_FEED = 2
@@ -288,6 +288,34 @@ function safeOutput(root, relative, bytes) {
   }
 }
 
+// Evidence objects are immutable: an existing address is either the same bytes (NOOP)
+// or corruption.  Unlike the stable manifest path, evidence is never repaired in place.
+function writeContentAddressedEvidence(root, { kind, bytes }) {
+  if (!['finmind-response-body', 'finmind-descriptor'].includes(kind) || !Buffer.isBuffer(bytes)) throw new Error('RAW_EVIDENCE_BAD_INPUT')
+  const digest = crypto.createHash('sha256').update(bytes).digest('hex')
+  const relative = `data/raw/${digest}.${kind === 'finmind-descriptor' ? 'json' : 'txt'}`
+  const existing = assertSafeExistingFile(root, relative, 'UNSAFE_RAW_EVIDENCE')
+  if (existing) {
+    if (!fs.readFileSync(existing).equals(bytes)) throw new Error('RAW_EVIDENCE_DRIFT')
+  } else {
+    const file = path.join(assertSafeRoot(root), relative)
+    const temp = `${file}.tmp-${process.pid}-${crypto.randomBytes(4).toString('hex')}`
+    try {
+      fs.writeFileSync(temp, bytes, { flag: 'wx', mode: 0o600 })
+      try { fs.linkSync(temp, file) } catch (error) {
+        if (error?.code !== 'EEXIST') throw error
+        const raced = assertSafeExistingFile(root, relative, 'UNSAFE_RAW_EVIDENCE')
+        if (!raced || !fs.readFileSync(raced).equals(bytes)) throw new Error('RAW_EVIDENCE_DRIFT')
+      }
+    } finally {
+      if (fs.existsSync(temp)) fs.unlinkSync(temp)
+    }
+  }
+  const readback = fs.readFileSync(assertSafeExistingFile(root, relative, 'UNSAFE_RAW_EVIDENCE'))
+  if (!readback.equals(bytes)) throw new Error('RAW_EVIDENCE_READBACK_FAILED')
+  return { path: relative, sha256: digest, bytes: bytes.length }
+}
+
 // Read-side counterpart to safeOutput: walks the SAME root→parent→leaf chain before trusting
 // an existing file for cache/receipt validation. Previously only the leaf was checked, so a
 // parent (or root) swapped to a symlink after the original safe write could still validate as
@@ -417,6 +445,14 @@ export async function collectResearchNews({
     }
   }
   if (prior) {
+    // Supplemental evidence is immutable rather than a refreshable cache layer.  If its
+    // descriptor/body chain has drifted, never turn that into an RSS/FinMind retry (and,
+    // critically, never overwrite evidence already consumed by a brief).
+    if (Array.isArray(prior.supplemental_sources) && prior.supplemental_sources.length > 0) {
+      try { validateSupplementalSources(podcastRoot, prior) } catch (error) {
+        throw new Error(`RESEARCH_NEWS_SUPPLEMENTAL_CACHE_DRIFT: ${error?.message ?? 'INVALID'}`)
+      }
+    }
     const priorFetchedMs = Date.parse(prior.retrieved_at)
     const priorDateValid = Number.isFinite(priorFetchedMs)
     // A corrupted retrieved_at must not reach Intl.DateTimeFormat as an Invalid Date — that
@@ -547,7 +583,11 @@ export async function collectResearchNews({
   }
 
   const organized = organizeArticles(articles)
-  const supplementalResult = supplemental ? await collectSupplementalSources({ podcastRoot, asOfDate, stockIds, clock: () => now, ...supplemental }) : null
+  const supplementalResult = supplemental ? await collectSupplementalSources({
+    podcastRoot, asOfDate, stockIds, clock: () => now, fetchImpl,
+    writeRawEvidence: evidence => writeContentAddressedEvidence(podcastRoot, evidence),
+    ...supplemental,
+  }) : null
 
   const manifest = {
     version: MANIFEST_VERSION,
@@ -576,7 +616,7 @@ export async function collectResearchNews({
     // up with anything Cowork can actually use" — a fully-quarantined feed is complete:true
     // but must not be mistaken for a legitimate zero-news day.
     complete: coverage.every((c) => c.status !== 'failed') && (supplementalResult?.complete ?? true),
-    supplemental_request_receipt: supplementalResult ? { mode: supplementalResult.mode, request_budget: supplementalResult.request_budget, upstream_requests: supplementalResult.upstream_requests, query_window: supplementalResult.query_window } : null,
+    supplemental_request_receipt: supplementalResult ? { mode: supplementalResult.mode, request_budget: supplementalResult.request_budget, upstream_requests: supplementalResult.upstream_requests, base_fetch_invocations: supplementalResult.base_fetch_invocations, query_window: supplementalResult.query_window } : null,
     usable_article_count: organized.articles.length,
     has_data_quality_gap: coverage.some((c) => c.all_quarantined === true),
   }

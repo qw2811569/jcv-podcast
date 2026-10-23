@@ -1,0 +1,22 @@
+{
+  "schema": "p3-original-whitespace-preservation/v1",
+  "at": "2026-10-23T07:47:19.120519+00:00",
+  "full_staged_check_exit": 2,
+  "source_check_exit": 0,
+  "preserved_originals": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-diff-terminal.stdout",
+      "bytes": 203373,
+      "sha256": "d9e62705c3037adc2b53935d3f3e4285d1395f77cbe0d28d3d824107e5398a6c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/full-diff.patch",
+      "bytes": 86207,
+      "sha256": "f794579e1aa92ef84bb21c5653f9e28f8f947c30d523885b86e4b6df35478f74"
+    }
+  ],
+  "classification": "Only exact native full diff stdout and embedded original patch have context-space lines; preserve original bytes. No product source whitespace failures.",
+  "full_check_pass_claimed": false,
+  "finding_count": 49,
+  "intermediate_commit": "skip ci until final accepted complete tree; required final same-tree CI remains pending"
+}

@@ -1,0 +1,100 @@
+{
+  "schema": "p3-root-narrow-source-acceptance/v1",
+  "at": "2026-10-23T07:46:49.986880+00:00",
+  "scope": "C03 governed raw transport, unique R1",
+  "verdict": "ACCEPT_NARROW_SOURCE",
+  "task": "task_e_6adb0be42490832383c8701f437259e4",
+  "native_base": "76026be4726ac58bdd4a6f00c6f8341ed375c5b0",
+  "pi_thread": "3ccec60f-e62c-4073-ac9b-380da162b48f",
+  "pi_decision": "ACCEPT_NARROW",
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/research-news-sources.mjs",
+      "bytes": 16361,
+      "sha256": "8a5ca116595054a8be3d76fc34dfdc3cef729b59fd4b8878e9768d11355a1d2d"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "bytes": 28537,
+      "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.test.mjs",
+      "bytes": 10544,
+      "sha256": "8442a690c12e9b9e016d85fba1055b7300b41009fcb96bd72f86337424b1faf5"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.test.mjs",
+      "bytes": 36851,
+      "sha256": "a489e7ee252261cac98784be9491280452192a1c85db7793d1c8077b755f4e09"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-pi-review.md",
+      "bytes": 8958,
+      "sha256": "a115a5a70f82e7045093031bfccd3184633539fcd27b2a7e353e82e9ac293e61"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-pi-review.json",
+      "bytes": 5542,
+      "sha256": "5f6ecc9c6a5f099b6e7d3fb116f1f560de776f66038488f76aace86ca58ecbfe"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-pi-native.json",
+      "bytes": 1658,
+      "sha256": "1e81e399bddade0d810cc526638c0d324738558ac0b10c3b4e19e2227ae76bfa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-diff-terminal.stdout",
+      "bytes": 203373,
+      "sha256": "d9e62705c3037adc2b53935d3f3e4285d1395f77cbe0d28d3d824107e5398a6c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-root-recovery.json",
+      "bytes": 3147,
+      "sha256": "db0b3797924c00f50fd156305118684f7714a6fd0cf9511d54e8b468d7d657b2"
+    }
+  ],
+  "accepted_findings": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "independent_groups": 2,
+  "independent_cases": 30,
+  "originals_preserved": {
+    "files": 132,
+    "unchanged": true,
+    "changed": [],
+    "before_after_sha256": "bd1d4f0717f913fb3b68956262acbb575864010613edd8bdf17ac1a1b27f183c",
+    "old_six_receipt_bytes_sha_match": true,
+    "old_reject_preserved": true,
+    "old_null_threadId_preserved": true,
+    "author_R1_artifacts_preserved": true
+  },
+  "remaining_unverified": [
+    "symlink runtime: original/author permission setup gap retained; omitted, not passed",
+    "unsafe root/ancestor full runtime matrix",
+    "owned 43-test suites not rerun",
+    "old N1/R1/CLI v1/RSS/O2 full sealing matrix",
+    "all identity/date/body-data mutation variants",
+    "general network-error matrix",
+    "full CI/integration3"
+  ],
+  "not_claimed": [
+    "live source expansion",
+    "native upstream identity",
+    "TLS/compressed wire bytes",
+    "web wiring",
+    "formal",
+    "EP66 recording ready",
+    "whole C03 complete",
+    "same-tree final CI",
+    "deployment",
+    "source symlink runtime acceptance"
+  ],
+  "integration_rounds_used": 2,
+  "future_integration_rounds_allowed": 0,
+  "source_mirror_policy": "accepted source remains in isolated integration worktree; main source checkout preserved"
+}

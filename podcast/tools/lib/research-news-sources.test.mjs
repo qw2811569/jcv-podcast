@@ -59,16 +59,62 @@ test('raw drift, credential URL, mismatched descriptor and missing row ref are r
   assert.throws(() => validateSupplementalSources(f2.root, { event_candidates: got.event_candidates }), /ROW_MISSING_RAW/u)
 })
 
-test('decoded-row-only governor is rejected before query, including transports that would return 402/429', async t => {
+test('governor error remains authoritative and capture does not turn 402/429 into raw success', async t => {
   for (const status of [402, 429]) {
     const f = fixture(t); const workspace = path.join(f.root, `p1-${status}`); fs.mkdirSync(path.join(workspace, 'api/_lib'), { recursive: true })
     fs.writeFileSync(path.join(f.root, 'episode-registry.json'), JSON.stringify({ episodes: {} }))
     fs.writeFileSync(path.join(workspace, 'package.json'), '{"type":"module"}')
     const marker = path.join(f.root, `called-${status}`)
     fs.writeFileSync(path.join(workspace, 'api/_lib/finmind-governor.js'), `import fs from 'node:fs'; export async function queryFinMindDataset(){ fs.writeFileSync(${JSON.stringify(marker)},'called'); const e=new Error('HTTP_${status}'); e.status=${status}; throw e }`)
-    await assert.rejects(collectSupplementalSources({ ...options(f), sourceRefs: [], mode: 'governed', workspaceRoot: workspace, requestBudget: 1, clock: () => new Date('2026-10-26T01:00:00Z') }), /RAW_TRANSPORT_UNAVAILABLE/u)
-    assert.equal(fs.existsSync(marker), false)
+    const got = await collectSupplementalSources({ ...options(f), sourceRefs: [], mode: 'governed', workspaceRoot: workspace, requestBudget: 1, clock: () => new Date('2026-10-26T01:00:00Z') })
+    assert.equal(got.complete, false)
+    assert.equal(got.gaps[0].reason, `GOVERNOR_${status}`)
+    assert.equal(fs.existsSync(marker), true)
   }
+})
+
+test('governed fetch clones the true BOM body once, persists transport chain, and replays offline', async t => {
+  const f = fixture(t)
+  const workspace = path.join(f.root, 'p1-success')
+  fs.mkdirSync(path.join(workspace, 'api/_lib'), { recursive: true })
+  fs.writeFileSync(path.join(workspace, 'package.json'), '{"type":"module"}')
+  fs.writeFileSync(path.join(workspace, 'api/_lib/finmind-governor.js'), `export async function queryFinMindDataset(_name, options) { const response = await options.fetchImpl('https://fixture.invalid', { headers: { Accept: 'application/json' } }); if (!response.ok) { const e = Error('HTTP_' + response.status); e.status=response.status; throw e } const payload = await response.json(); return payload.data == null ? [] : payload.data }`)
+  fs.writeFileSync(path.join(f.root, 'episode-registry.json'), JSON.stringify({ episodes: {} }))
+  const rows = [{ date: '2026-10-22', title: 'Unicode 台積電', link: 'https://example.com/a' }]
+  const body = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(` {\n  "data": ${JSON.stringify(rows)}\n}`)])
+  let fetches = 0
+  const writes = []
+  const writeRawEvidence = ({ kind, bytes }) => {
+    writes.push({ kind, bytes: Buffer.from(bytes) })
+    const digest = sha(bytes); const ext = kind === 'finmind-descriptor' ? 'json' : 'txt'; const relative = `data/raw/${digest}.${ext}`
+    fs.mkdirSync(path.join(f.root, 'data/raw'), { recursive: true }); fs.writeFileSync(path.join(f.root, relative), bytes)
+    return { path: relative, sha256: digest, bytes: bytes.length }
+  }
+  const governed = await collectSupplementalSources({ ...options(f), sourceRefs: [], mode: 'governed', workspaceRoot: workspace,
+    requestBudget: 1, clock: () => new Date('2026-10-26T01:00:00Z'), fetchImpl: async () => { fetches++; return new Response(body) }, writeRawEvidence })
+  assert.equal(governed.complete, true); assert.equal(governed.upstream_requests, 1); assert.equal(governed.base_fetch_invocations, 1); assert.equal(fetches, 1)
+  assert.deepEqual(writes.map(x => x.kind), ['finmind-response-body', 'finmind-descriptor'])
+  assert.deepEqual(writes[0].bytes, body, 'body is captured before JSON decode, not reconstructed from rows')
+  const descriptorRef = governed.supplemental_sources[0].raw_refs_sha256_bytes[0]
+  assert.equal(governed.supplemental_sources[0].transport_binding, 'finmind-governed-response/v1')
+  const replay = await collectSupplementalSources({ ...options(f), sourceRefs: [{ source_type: 'finmind_news_pin', code: '2330', ...descriptorRef }],
+    clock: () => new Date('2026-10-26T01:01:00Z'), fetchImpl: async () => { throw Error('offline replay must not fetch') } })
+  assert.deepEqual(replay.event_candidates, governed.event_candidates)
+  const manifest = { supplemental_sources: governed.supplemental_sources, event_candidates: governed.event_candidates, supplemental_quarantine: governed.quarantine }
+  assert.equal(validateSupplementalSources(f.root, manifest).length, 2)
+  const descriptor = JSON.parse(fs.readFileSync(path.join(f.root, descriptorRef.path)))
+  const downgraded = { ...descriptor }
+  delete downgraded.transport_ref
+  const downgradedBytes = Buffer.from(`${JSON.stringify(downgraded)}\n`)
+  const downgradedRef = { path: `data/raw/${sha(downgradedBytes)}.json`, sha256: sha(downgradedBytes), bytes: downgradedBytes.length }
+  fs.writeFileSync(path.join(f.root, downgradedRef.path), downgradedBytes)
+  const rebound = structuredClone(manifest)
+  rebound.supplemental_sources[0].raw_refs_sha256_bytes = [downgradedRef]
+  for (const row of [...rebound.event_candidates, ...rebound.supplemental_quarantine]) row.raw_ref = downgradedRef
+  assert.throws(() => validateSupplementalSources(f.root, rebound), /TRANSPORT_REF_INVALID/u)
+  await assert.rejects(collectSupplementalSources({ ...options(f), sourceRefs: [{ source_type: 'finmind_news_pin', code: '2330', transport_binding: 'finmind-governed-response/v1', ...downgradedRef }], clock: () => new Date('2026-10-26T01:01:00Z') }), /TRANSPORT_REF_INVALID/u)
+  fs.writeFileSync(path.join(f.root, descriptor.transport_ref.body_ref.path), '{"data":[]}')
+  assert.throws(() => validateSupplementalSources(f.root, manifest), /RAW_DRIFT|TRANSPORT_BODY_MISMATCH/u)
 })
 
 test('registry air date and malformed registry block before governor import', async t => {

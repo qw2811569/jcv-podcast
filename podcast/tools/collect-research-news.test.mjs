@@ -502,7 +502,7 @@ test('全部日期壞掉時仍是 complete:true，但標記 data quality gap，�
     fetchedAt: '2026-09-04T06:00:00.000Z',
     fetchImpl: feedFetch({ 'feeds.feedburner.com': xml }),
   })
-  assert.equal(result.manifest.complete, true)
+  assert.equal(result.manifest.complete, true, JSON.stringify(result.manifest.gaps))
   assert.equal(result.manifest.articles.length, 0)
   assert.equal(result.manifest.usable_article_count, 0)
   assert.equal(result.manifest.has_data_quality_gap, true)
@@ -710,4 +710,33 @@ test('第一次抓取後把 data/raw 換成 symlink（內容 byte-identical 的�
   fs.symlinkSync(decoyDir, rawDir)
 
   await assert.rejects(collectResearchNews({ ...base, fetchedAt: '2026-09-04T06:30:00.000Z' }), /UNSAFE_OUTPUT_PARENT/)
+})
+
+test('collector persists governed body then descriptor and publishes transport-backed manifest last', async t => {
+  const root = mkroot(t)
+  fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify({ episodes: {} }))
+  const workspace = path.join(root, 'p1')
+  fs.mkdirSync(path.join(workspace, 'api/_lib'), { recursive: true })
+  fs.writeFileSync(path.join(workspace, 'package.json'), '{"type":"module"}')
+  fs.writeFileSync(path.join(workspace, 'api/_lib/finmind-governor.js'), `export async function queryFinMindDataset(_key, o) { const r=await o.fetchImpl('https://fixture.invalid', {}); const p=await r.json(); return p.data ?? [] }`)
+  const newsRows = [{ date: '2026-10-25', title: '公司公告', link: 'https://example.com/n' }]
+  const result = await collectResearchNews({ podcastRoot: root, episodeArg: 'ep66', asOfDate: '2026-10-26', fetchedAt: '2026-10-26T01:00:00Z',
+    sources: [{ url: 'https://feeds.feedburner.com/rsscna/finance', publisher: '中央社', kind: 'original_article' }], stockIds: ['2330'],
+    fetchImpl: async url => String(url).includes('fixture.invalid') ? new Response(JSON.stringify({ status: 200, data: newsRows })) : new Response(rssFeed([])),
+    supplemental: { mode: 'governed', workspaceRoot: workspace, requestBudget: 1 } })
+  assert.equal(result.manifest.complete, true, JSON.stringify(result.manifest.gaps))
+  assert.equal(result.manifest.supplemental_request_receipt.base_fetch_invocations, 1)
+  const descriptorRef = result.manifest.supplemental_sources[0].raw_refs_sha256_bytes[0]
+  assert.equal(result.manifest.supplemental_sources[0].transport_binding, 'finmind-governed-response/v1')
+  const descriptor = JSON.parse(fs.readFileSync(path.join(root, descriptorRef.path)))
+  assert.equal(descriptor.transport_ref.version, 'finmind-governed-response/v1')
+  assert.ok(fs.existsSync(path.join(root, descriptor.transport_ref.body_ref.path)))
+  assert.ok(fs.existsSync(path.join(root, result.manifestPath)))
+
+  let laterFetches = 0
+  fs.appendFileSync(path.join(root, descriptor.transport_ref.body_ref.path), 'x')
+  await assert.rejects(collectResearchNews({ podcastRoot: root, episodeArg: 'ep66', asOfDate: '2026-10-26', fetchedAt: '2026-10-26T01:30:00Z',
+    sources: [{ url: 'https://feeds.feedburner.com/rsscna/finance', publisher: '中央社', kind: 'original_article' }], stockIds: ['2330'],
+    fetchImpl: async () => { laterFetches++; throw Error('drift must not refetch') }, supplemental: { mode: 'governed', workspaceRoot: workspace, requestBudget: 1 } }), /SUPPLEMENTAL_CACHE_DRIFT/u)
+  assert.equal(laterFetches, 0)
 })
