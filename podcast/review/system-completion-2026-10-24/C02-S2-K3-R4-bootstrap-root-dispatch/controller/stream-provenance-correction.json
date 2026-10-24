@@ -1,0 +1,33 @@
+{
+  "author_original_names_unchanged": true,
+  "first_stream": {
+    "raw_prefix": "author-direct",
+    "classification": "CLOUD_AUTHOR_ORIGINAL",
+    "reported_runtime": "v24.15.0",
+    "reported_exit": 1,
+    "inner_cases": 14,
+    "pass": 13,
+    "fail": 1,
+    "owned_pgid": 6081,
+    "descendant": 6088
+  },
+  "second_stream": {
+    "raw_prefix": "controller-direct",
+    "classification": "CLOUD_AUTHOR_ORIGINAL_LABELLED_CONTROLLER_BY_AUTHOR__NOT_LOCAL_CONTROLLER",
+    "reported_runtime": "v24.15.0",
+    "reported_exit": 1,
+    "inner_cases": 14,
+    "pass": 13,
+    "fail": 1,
+    "owned_pgid": 6282,
+    "descendant": 6289
+  },
+  "reported_author_side_invocations": 2,
+  "author_limit": 1,
+  "execution_limit_exceeded_by_author_report": true,
+  "local_controller_direct_runs": 0,
+  "local_controller_pid": null,
+  "local_controller_session": null,
+  "both_keep_red": true,
+  "raws_are_native_author_files_not_independent_local_execution_receipts": true
+}

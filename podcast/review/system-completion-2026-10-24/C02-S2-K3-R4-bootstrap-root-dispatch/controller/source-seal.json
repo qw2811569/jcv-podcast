@@ -1,0 +1,157 @@
+{
+  "at": "2026-10-24T07:42:37.100252+00:00",
+  "status": "INCOMPLETE_RUNTIME_RED_LOCAL_DIRECT_NOT_STARTED",
+  "candidate_physicalroot": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "candidate_head": "38a76f6802bdb19752b7fd422434ef4d33414c1c",
+  "candidate_index_tree": "04a27c1dc0ee136dba7e8c7179ddc262ca797571",
+  "source": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+      "readonly_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 23537,
+      "sha256": "7703cb5085dbb083bdba020784b18b361cecec74dbfb2e7798d7f8d17e0ceb0e",
+      "git_blob": "52e10de7f03903a7ae1a9f800c38d211041b8696",
+      "index_exact": true
+    }
+  ],
+  "readonly_regions": [
+    {
+      "name": "prefix",
+      "new_offset": 0,
+      "bytes": 811,
+      "sha256": "b59418d0305274bcacdabe03a598cadad71ddee9110300fe8477be966afaf081",
+      "same_old": true
+    },
+    {
+      "name": "suffix",
+      "new_offset": 3782,
+      "bytes": 19755,
+      "sha256": "450af1c1296d9e33775731280942e3a289d7543cd096d13cb499771855acfcb9",
+      "same_old": true
+    },
+    {
+      "name": "testbody",
+      "new_offset": 4037,
+      "bytes": 19500,
+      "sha256": "44015070cb11d58929c7f1f2b4d91a7faa7dbee8086fb0f1b839e727e027d078",
+      "same_old": true
+    }
+  ],
+  "R4_native_files_after_static_read_exact": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/REPORT.md",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.command.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.end.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.exit.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.runtime.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.start.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.stderr.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/author-direct.stdout.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/bootstrap-lifecycle-matrix.json",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/combined-source-vs-84ee.diff",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.command.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.end.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.exit.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.runtime.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.start.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.stderr.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/controller-direct.stdout.txt",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/manifest.json",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/r4-string-only.diff",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R4-bootstrap-source/region-helper-pins.json",
+      "same_bytes": true,
+      "blob_exact": true
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "same_bytes": true,
+      "blob_exact": true
+    }
+  ],
+  "root_head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "controller_product_authorship": false,
+  "local_controller_direct_started": false,
+  "source_accepted": false
+}

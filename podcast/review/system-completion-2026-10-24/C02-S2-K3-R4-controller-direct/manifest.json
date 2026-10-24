@@ -1,0 +1,52 @@
+{
+  "at": "2026-10-24T07:46:57.808067+00:00",
+  "count": 9,
+  "files": [
+    {
+      "path": "invocation-start.json",
+      "bytes": 715,
+      "sha256": "ade0dfc34779699e98db3bea7b8171bdc3dfa6a3c2918782d60f9ec3116d120f"
+    },
+    {
+      "path": "invocation.json",
+      "bytes": 1074,
+      "sha256": "9797a03c5ffefa29e8cdf5c0ac6e064ef086a6215616153ae1dd3b3a68ac7345"
+    },
+    {
+      "path": "pins-after.json",
+      "bytes": 1237,
+      "sha256": "504719635f1e169b221ef6e91ded20deb0f8cbc2e1246a57465c3053f18fe24a"
+    },
+    {
+      "path": "preflight.json",
+      "bytes": 1492,
+      "sha256": "5c0b39bbbda1ae5d5d2ef83a7821812144f3d3dba6bcc4d8ffb3730bc6244e37"
+    },
+    {
+      "path": "proc-child-visibility.json",
+      "bytes": 276,
+      "sha256": "c5d77e09eb7c77f5bd0e83582563d2d6082f466dc00cfd6237b8bfd764560b2e"
+    },
+    {
+      "path": "report.md",
+      "bytes": 2507,
+      "sha256": "70c40585de019ee3608b73bff4e4c925fdbf9410be1efcf1b98a785e42479ab6"
+    },
+    {
+      "path": "result.json",
+      "bytes": 1919,
+      "sha256": "021e177067508bca8379c309e0bd424738b8938c2ab4ea31926ac864ea3b4bf6"
+    },
+    {
+      "path": "stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "stdout.txt",
+      "bytes": 2698,
+      "sha256": "8037e31af7d7bd90676ac314a069e96591cf9edfd04a3346817a8ba317a48929"
+    }
+  ],
+  "scope": "new true local-controller evidence only; original109package immutable"
+}

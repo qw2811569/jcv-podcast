@@ -1,0 +1,27 @@
+{
+  "ended_at": "2026-10-24T08:03:53.764201+00:00",
+  "verdict": "INCOMPLETE_ONE_TEST_BOOTSTRAP_FAIL_CLOSED_HUNK",
+  "self_excluded": true,
+  "new_files": {
+    "report.md": {
+      "bytes": 6613,
+      "sha256": "7b8c310c07189236977fc08db466d9ff261e7ab57644cefe40117cb81d5b2f11"
+    },
+    "pins-before.json": {
+      "bytes": 50355,
+      "sha256": "079c7ca0b4bd4d917bb05afa199fa90ab5b238209309af33d51c4500053e61dc"
+    },
+    "pins-after.json": {
+      "bytes": 50350,
+      "sha256": "e89cbb55d485ab0d734a86bec5d867e6f8b3c4aa1d1f0c1ed7e5d23381435b77"
+    }
+  },
+  "preexisting_prompt_preserved": {
+    "bytes": 4635,
+    "sha256": "8b60143c3cb8dde8272acd9d57d483c6392f49dd7a00cb6fa0aa12e8133b748a",
+    "inode": 12587827
+  },
+  "originals_exact": 145,
+  "probe_runs": 0,
+  "suite_runs": 0
+}
