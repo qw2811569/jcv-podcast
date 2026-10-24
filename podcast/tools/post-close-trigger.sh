@@ -127,8 +127,21 @@ witness = {
     "log_path": os.environ["PODCAST_WITNESS_LOG"],
 }
 
-# Bound execution keeps JSON construction outside the K leaf.  The Node callee reads the
-# complete raw payload before validation and owns every fixed publication/sidecar pair.
+def atomic_write(target, payload):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_name(f"{target.name}.tmp-{os.getpid()}")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+    os.replace(temporary, target)
+
+atomic_write(run_path, witness)
+atomic_write(latest_path, witness)
+if os.environ["PODCAST_WITNESS_ALERT"] == "1":
+    atomic_write(alert_path, witness)
+PY
+}
+
+# Bound execution keeps JSON construction outside the K leaf. The Node callee reads
+# the complete raw payload and exclusively owns every fixed publication/sidecar pair.
 write_witness() {
   if [ "$BOUND_WITNESS_WRITER" -eq 0 ]; then
     write_witness_legacy "$@"
@@ -153,19 +166,8 @@ PY
 )" || return $?
   printf '%s\n' "$payload" | "$NODE_BIN" tools/check-post-close-witness.mjs \
     --write-witness post-close --alert "$alert" "${CALENDAR_CONTEXT_ARGS[@]}"
-}
-
-def atomic_write(target, payload):
-    target.parent.mkdir(parents=True, exist_ok=True)
-    temporary = target.with_name(f"{target.name}.tmp-{os.getpid()}")
-    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
-    os.replace(temporary, target)
-
-atomic_write(run_path, witness)
-atomic_write(latest_path, witness)
-if os.environ["PODCAST_WITNESS_ALERT"] == "1":
-    atomic_write(alert_path, witness)
-PY
+  local writer_rc=$?
+  if [ "$writer_rc" -ne 0 ]; then exit "$writer_rc"; fi
 }
 
 emit_alert() {
@@ -303,6 +305,12 @@ receipt = {
     "post_close_witness_written": False,
 }
 
+temporary = target.with_name(f"{target.name}.tmp-{os.getpid()}")
+temporary.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
+os.replace(temporary, target)
+PRECLOSE_RECEIPT_PY
+}
+
 write_preclose_receipt() {
   if [ "$BOUND_WITNESS_WRITER" -eq 0 ]; then
     write_preclose_receipt_legacy "$@"
@@ -322,11 +330,8 @@ PY
 )" || return $?
   printf '%s\n' "$payload" | "$NODE_BIN" tools/check-post-close-witness.mjs \
     --write-witness preclose --alert 0 "${CALENDAR_CONTEXT_ARGS[@]}"
-}
-temporary = target.with_name(f"{target.name}.tmp-{os.getpid()}")
-temporary.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
-os.replace(temporary, target)
-PRECLOSE_RECEIPT_PY
+  local writer_rc=$?
+  if [ "$writer_rc" -ne 0 ]; then exit "$writer_rc"; fi
 }
 
 # 跑一個 producer／checker，非零就 block（寫 witness + alert + 用原 exit code 離開）。
@@ -339,6 +344,10 @@ run_or_block() {
   "$NODE_BIN" "$@" >> "$LOG" 2>&1
   local rc=$?
   if [ "$rc" -ne 0 ]; then
+    if tail -n +"$COMMAND_LOG_START" "$LOG" | /usr/bin/grep -Eq 'critical=true|code=(REF_DRIFT|REF_MISSING|SOURCE_INVALID|PIN_INVALID|LINKAGE_INVALID|RANGE_INVALID|PRIVATE_HANDLE_REQUIRED)'; then
+      tail -n +"$COMMAND_LOG_START" "$LOG" >&2
+      exit "$rc"
+    fi
     block_run "$phase" "$rc" "${label}（exit ${rc}）"
   fi
 }

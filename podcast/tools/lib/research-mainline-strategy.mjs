@@ -1178,7 +1178,7 @@ export function validateResearchMainlineIssuance(issuance, { policy = null, cale
       fail(`issuance.execution.entry_timing=${issuance.execution.entry_timing} 與 policy ${policy.policy_version} 的 ${policy.cadence.execution_timing} 不一致`)
     }
     const expectedContract = policy.contract_version === RESEARCH_MAINLINE_POLICY_CONTRACT_V3
-      ? RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3
+      ? (v4 ? RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4 : RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V3)
       : policy.contract_version === RESEARCH_MAINLINE_POLICY_CONTRACT_V2
         ? RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V2
         : RESEARCH_MAINLINE_ISSUANCE_CONTRACT

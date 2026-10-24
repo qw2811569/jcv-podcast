@@ -176,3 +176,13 @@ for (const kind of ['symlink', 'directory']) {
     else assert.equal(fs.statSync(lock).isDirectory(), true)
   })
 }
+
+test('R1 bound publication remains inside the existing producer OS-lock lifetime', () => {
+  const source = fs.readFileSync(triggerSource, 'utf8')
+  const lock = source.indexOf('exec 9>> "$PRODUCER_LOCK"')
+  const writer = source.indexOf('write_witness() {')
+  const main = source.indexOf('post-close trigger 啟動 run_id=')
+  assert.ok(lock >= 0 && writer > lock && main > writer)
+  assert.match(source.slice(lock, main), /--write-witness post-close/u)
+  assert.doesNotMatch(source, /rm\s+(?:-[^\s]+\s+)*["']?\$PRODUCER_LOCK/u)
+})

@@ -1963,3 +1963,13 @@ test('review R1 bug7: official schema faults stay BLOCKED and last slot does not
  assert.doesNotMatch(pending.witness.message,/下個排程補跑/)
  assert.match(pending.witness.message,/末輪|截止/)
 })
+
+test('R1 bound writer keeps both Python heredocs closed and never falls back after Node failure', () => {
+  const source = fs.readFileSync(triggerSource, 'utf8')
+  assert.match(source, /atomic_write\(alert_path, witness\)\nPY\n}\n\n# Bound execution/u)
+  assert.match(source, /post_close_witness_written":False[\s\S]*\nPY\n\)" \|\| return/u)
+  assert.equal((source.match(/^PRECLOSE_RECEIPT_PY$/gmu) ?? []).length, 1)
+  assert.match(source, /--write-witness post-close[\s\S]*if \[ "\$writer_rc" -ne 0 \]; then exit "\$writer_rc"; fi/u)
+  assert.match(source, /--write-witness preclose[\s\S]*if \[ "\$writer_rc" -ne 0 \]; then exit "\$writer_rc"; fi/u)
+  assert.doesNotMatch(source, /--write-witness[^\n]*(?:\|\| true|write_witness_legacy)/u)
+})

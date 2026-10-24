@@ -541,8 +541,13 @@ test('promote recording-market-pack 使用 process.execPath，PATH 沒有 node �
   const toolsDir = path.join(root, 'tools')
   const episodeDir = path.join(root, 'ep99')
   fs.mkdirSync(toolsDir, { recursive: true })
+  fs.mkdirSync(path.join(toolsDir, 'lib'), { recursive: true })
   fs.mkdirSync(episodeDir, { recursive: true })
   fs.copyFileSync(PROMOTER, path.join(toolsDir, 'promote-draft.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib/calendar-source-binding.mjs'), path.join(toolsDir, 'lib/calendar-source-binding.mjs'))
+  for (const name of ['research-mainline-lineage.mjs', 'research-mainline-strategy.mjs']) {
+    fs.copyFileSync(path.join(import.meta.dirname, 'lib', name), path.join(toolsDir, 'lib', name))
+  }
   fs.writeFileSync(path.join(toolsDir, 'check-market-pack.mjs'), `
 if (!process.argv.includes('--profile') || !process.argv.includes('recording')) process.exit(9)
 console.log('PASS stub')

@@ -63,15 +63,6 @@ if (sourceJson) {
   if (calendarHandle.profile !== descriptor.profile || calendarHandle.view_generation !== descriptor.view_generation || calendarHandle.data.B.selection_date !== sourceDate) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
 }
 
-// First official fetch occurs only after the explicit bound context is validated.
-{
-  const { json } = await fetchOfficial('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O', 'tpex_master')
-  for (const r of json) {
-    const c = String(r.SecuritiesCompanyCode ?? '').trim()
-    if (c) tpexMaster.set(c, { industry_code: String(r.SecuritiesIndustryCode ?? '').trim() })
-  }
-}
-
 const sessionsArg = arg('--sessions')
 const weekArg = arg('--week')
 if (!sessionsArg && !weekArg) { console.error('缺 --sessions <iso,iso,...> 或 --week <該週任一日>'); process.exit(2) }
@@ -92,7 +83,37 @@ else {
 // 只排除已由上市、上櫃官方雙重確認的休市日；來源故障不得推成休市。
 candidateDates = candidateDates.filter((date) => !confirmedDualMarketClosure(date))
 
-const outDir = arg('--out', path.join(podcastDir, `ep${episode}`))
+// The operation, including its real requested range, is fixed before the first
+// official read.  Re-reading with requiredRange binds this invocation rather
+// than merely proving that some calendar binding exists.
+if (calendarHandle && candidateDates.length) {
+  calendarHandle = readCalendarSourceBinding({
+    podcastDir: fs.realpathSync(sourceRoot),
+    bindingRef: calendarHandle.binding_ref,
+    episode: sourceEpisode,
+    requiredRange: { from: candidateDates[0], through: candidateDates.at(-1) },
+  })
+}
+
+// First official fetch occurs only after explicit context and operation range validation.
+{
+  const { json } = await fetchOfficial('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O', 'tpex_master')
+  for (const r of json) {
+    const c = String(r.SecuritiesCompanyCode ?? '').trim()
+    if (c) tpexMaster.set(c, { industry_code: String(r.SecuritiesIndustryCode ?? '').trim() })
+  }
+}
+
+const requestedOutDir = arg('--out', path.join(podcastDir, `ep${episode}`))
+const outDir = path.resolve(requestedOutDir)
+const physicalRoot = fs.realpathSync(podcastDir)
+const relativeOut = path.relative(physicalRoot, outDir)
+if (!relativeOut || path.isAbsolute(relativeOut) || relativeOut === '..' || relativeOut.startsWith(`..${path.sep}`)) throw new Error('CALENDAR_SOURCE_OUTPUT_OUTSIDE_ROOT')
+let outCursor = physicalRoot
+for (const part of relativeOut.split(path.sep)) {
+  outCursor = path.join(outCursor, part)
+  if (fs.existsSync(outCursor) && fs.lstatSync(outCursor).isSymbolicLink()) throw new Error('CALENDAR_SOURCE_OUTPUT_SYMLINK')
+}
 const provisional = process.argv.includes('--provisional')
 const recording = process.argv.includes('--recording')
 const recordingInstitutionalFallbackDate = arg('--recording-institutional-fallback-date')

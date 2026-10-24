@@ -5,6 +5,7 @@ import crypto from 'node:crypto'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { AsyncLocalStorage } from 'node:async_hooks'
 
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { resolveTrackingUniverseSource, WORKSPACE_TRACKING_SOURCE_PATH } from './sync-tracking-universe.mjs'
@@ -27,7 +28,7 @@ const THIS_FILE = fileURLToPath(import.meta.url)
 const PODCAST_DIR = path.resolve(path.dirname(THIS_FILE), '..')
 const MOPS_URL = 'https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1'
 const MOPS_REFERER = 'https://mopsov.twse.com.tw/mops/web/t100sb02_1'
-let ACTIVE_CALENDAR_HANDLE = null
+const CALENDAR_CONTEXT = new AsyncLocalStorage()
 
 function usage() {
   return [
@@ -92,7 +93,16 @@ function receipt(root, file, extra = {}) {
 }
 
 function runNode(podcastDir, args, { allow = [0] } = {}) {
-  const child = spawnSync(process.execPath, args, {
+  const context = CALENDAR_CONTEXT.getStore()
+  const contextAware = new Set(['collect-market-pack.mjs', 'check-market-pack.mjs', 'promote-draft.mjs', 'check-editorial-intake.mjs'])
+  const childArgs = context && contextAware.has(path.basename(args[0])) && !args.includes('--calendar-source-json')
+    ? [...args,
+        '--podcast-root', context.root,
+        '--calendar-source-episode', context.handle.data.B.episode,
+        '--selection-date', context.handle.data.B.selection_date,
+        '--calendar-source-json', JSON.stringify({ profile: context.handle.profile, binding_ref: context.handle.binding_ref, view_generation: context.handle.view_generation })]
+    : args
+  const child = spawnSync(process.execPath, childArgs, {
     cwd: podcastDir,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
@@ -100,7 +110,13 @@ function runNode(podcastDir, args, { allow = [0] } = {}) {
   process.stdout.write(child.stdout ?? '')
   process.stderr.write(child.stderr ?? '')
   if (child.error || !allow.includes(child.status)) {
-    throw new Error(`${path.basename(args[0])} exit ${String(child.status)}${child.error ? `：${child.error.message}` : ''}`)
+    const error = new Error(`${path.basename(args[0])} exit ${String(child.status)}${child.error ? `：${child.error.message}` : ''}`)
+    error.code = 'CHILD_PROCESS_FAILED'
+    error.critical = Boolean(context)
+    error.stdout = child.stdout
+    error.stderr = child.stderr
+    error.exitCode = child.status
+    throw error
   }
   return child.status
 }
@@ -318,6 +334,9 @@ export function recoverPreparedCommit({ episodeDir, phase, output, finalSources 
     if (!fs.existsSync(finalSources)) {
       throw new Error(`${phase} canonical artifact 已存在，但 source snapshot 缺失：${finalSources}`)
     }
+    if (CALENDAR_CONTEXT.getStore() && !fs.existsSync(`${output}.calendar-source.json`)) {
+      throw new Error(`${phase} canonical artifact 已存在，但 calendar source companion 缺失`)
+    }
     if (preparedNames.length > 1) {
       throw new Error(`${phase} 已完成卻殘留多個 prepared commit：${preparedNames.join('、')}`)
     }
@@ -365,14 +384,16 @@ export function recoverPreparedCommit({ episodeDir, phase, output, finalSources 
   }
   if (stageExists) moveStage(stageDir, finalSources)
   publishPreparedCommit({ prepared, output })
+  writeCalendarCompanion(output)
   return 'recovered'
 }
 
 function writeCalendarCompanion(output) {
-  if (!ACTIVE_CALENDAR_HANDLE) return
+  const context = CALENDAR_CONTEXT.getStore()
+  if (!context) return
   const raw = fs.readFileSync(output)
-  const artifact = { path: relativePosix(ACTIVE_CALENDAR_ROOT, output), bytes: raw.length, sha256: crypto.createHash('sha256').update(raw).digest('hex') }
-  const companion = { contract: 'calendar-source-companion/v1', artifact_ref: artifact, binding_ref: ACTIVE_CALENDAR_HANDLE.binding_ref, episode: ACTIVE_CALENDAR_HANDLE.data.B.episode, date: ACTIVE_CALENDAR_HANDLE.data.B.selection_date, purpose: ACTIVE_CALENDAR_HANDLE.data.B.purpose, generations: { view_generation: ACTIVE_CALENDAR_HANDLE.view_generation } }
+  const artifact = { path: relativePosix(context.root, output), bytes: raw.length, sha256: crypto.createHash('sha256').update(raw).digest('hex') }
+  const companion = { contract: 'calendar-source-companion/v1', artifact_ref: artifact, binding_ref: context.handle.binding_ref, episode: context.handle.data.B.episode, date: context.handle.data.B.selection_date, purpose: context.handle.data.B.purpose, generations: { view_generation: context.handle.view_generation } }
   fs.writeFileSync(`${output}.calendar-source.json`, `${JSON.stringify(companion, null, 2)}\n`, { flag: 'wx', mode: 0o600 })
 }
 
@@ -674,14 +695,15 @@ async function collectLateStart({ podcastDir, contract, week, baseline }) {
 }
 
 function guardedCalendarEffect(effect) {
-  return ACTIVE_CALENDAR_HANDLE
-    ? consumeCalendarSourceBindingLeaf({ podcastDir: ACTIVE_CALENDAR_ROOT, handle: ACTIVE_CALENDAR_HANDLE, effect })
+  const context = CALENDAR_CONTEXT.getStore()
+  return context
+    ? consumeCalendarSourceBindingLeaf({ podcastDir: context.root, handle: context.handle, effect })
     : effect()
 }
-let ACTIVE_CALENDAR_ROOT = null
 
 export async function main(argv = process.argv.slice(2)) {
   const options = parseArgs(argv)
+  let calendarContext = null
   if (options.sourceJson) {
     if (fs.realpathSync(options.sourceRoot) !== fs.realpathSync(options.podcastDir)) throw new Error('CALENDAR_SOURCE_ROOT_MISMATCH')
     let descriptor
@@ -689,19 +711,19 @@ export async function main(argv = process.argv.slice(2)) {
     if (Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation') throw new Error('CALENDAR_SOURCE_JSON_INVALID')
     const resolved = loadEpisodeContract({ podcastDir: options.podcastDir, episodeArg: options.episodeArg })
     if (resolved.episodeArg !== options.sourceEpisode) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
-    ACTIVE_CALENDAR_ROOT = fs.realpathSync(options.podcastDir)
-    ACTIVE_CALENDAR_HANDLE = readCalendarSourceBinding({ podcastDir: ACTIVE_CALENDAR_ROOT, bindingRef: descriptor.binding_ref, episode: options.sourceEpisode })
-    if (ACTIVE_CALENDAR_HANDLE.profile !== descriptor.profile || ACTIVE_CALENDAR_HANDLE.view_generation !== descriptor.view_generation || ACTIVE_CALENDAR_HANDLE.data.B.selection_date !== options.sourceDate) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+    const root = fs.realpathSync(options.podcastDir)
+    const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref, episode: options.sourceEpisode })
+    if (handle.profile !== descriptor.profile || handle.view_generation !== descriptor.view_generation || handle.data.B.selection_date !== options.sourceDate) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+    calendarContext = Object.freeze({ root, handle })
   }
-  dateLabel(options.week)
-  dateLabel(options.baseline)
-  const contract = loadEpisodeContract({
-    podcastDir: options.podcastDir,
-    episodeArg: options.episodeArg,
+  return CALENDAR_CONTEXT.run(calendarContext, async () => {
+    dateLabel(options.week)
+    dateLabel(options.baseline)
+    const contract = loadEpisodeContract({ podcastDir: options.podcastDir, episodeArg: options.episodeArg })
+    if (options.phase === 'preclose') return collectPreclose({ ...options, contract })
+    if (options.phase === 'late-start') return collectLateStart({ ...options, contract })
+    return collectPostclose({ ...options, contract })
   })
-  if (options.phase === 'preclose') return collectPreclose({ ...options, contract })
-  if (options.phase === 'late-start') return collectLateStart({ ...options, contract })
-  return collectPostclose({ ...options, contract })
 }
 
 if (process.argv[1] === THIS_FILE) {

@@ -60,11 +60,21 @@ if (sourceJson) {
   let descriptor
   try { descriptor = JSON.parse(sourceJson) } catch { throw new Error('CALENDAR_SOURCE_JSON_INVALID') }
   if (Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation' || fs.realpathSync(sourceRoot) !== fs.realpathSync(podcastDir) || sourceEpisode !== `ep${pack.episode}`) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
-  calendarHandle = readCalendarSourceBinding({ podcastDir: sourceRoot, bindingRef: descriptor.binding_ref, episode: sourceEpisode })
+  const requestedDates = Array.isArray(pack.session_dates) ? [...pack.session_dates].sort() : []
+  if (!requestedDates.length) throw new Error('CALENDAR_SOURCE_RANGE_MISSING')
+  calendarHandle = readCalendarSourceBinding({ podcastDir: sourceRoot, bindingRef: descriptor.binding_ref, episode: sourceEpisode,
+    requiredRange: { from: requestedDates[0], through: requestedDates.at(-1) } })
   const companionPath = `${packPath}.calendar-source.json`
   if (!fs.existsSync(companionPath)) throw new Error('CALENDAR_SOURCE_COMPANION_MISSING')
   const companion = JSON.parse(fs.readFileSync(companionPath, 'utf8'))
   const ref = { path: path.relative(podcastDir, packPath).split(path.sep).join('/'), bytes: packRaw.length, sha256: crypto.createHash('sha256').update(packRaw).digest('hex') }
+  const keys = (value, expected) => value && typeof value === 'object' && !Array.isArray(value)
+    && Object.keys(value).sort().join(',') === [...expected].sort().join(',')
+  if (!keys(companion, ['contract', 'artifact_ref', 'binding_ref', 'episode', 'date', 'purpose', 'generations'])
+    || !keys(companion.artifact_ref, ['path', 'bytes', 'sha256'])
+    || !keys(companion.binding_ref, ['path', 'bytes', 'sha256'])
+    || !keys(companion.generations, ['view_generation'])
+    || companion.contract !== 'calendar-source-companion/v1') throw new Error('CALENDAR_SOURCE_COMPANION_INVALID')
   if (calendarHandle.profile !== descriptor.profile || calendarHandle.view_generation !== descriptor.view_generation || calendarHandle.data.B.selection_date !== sourceDate
     || JSON.stringify(companion.artifact_ref) !== JSON.stringify(ref) || JSON.stringify(companion.binding_ref) !== JSON.stringify(calendarHandle.binding_ref)
     || companion.episode !== sourceEpisode || companion.date !== sourceDate || companion.purpose !== calendarHandle.data.B.purpose || companion.generations?.view_generation !== calendarHandle.view_generation) throw new Error('CALENDAR_SOURCE_COMPANION_MISMATCH')

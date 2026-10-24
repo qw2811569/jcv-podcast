@@ -559,9 +559,19 @@ function readState(root, paths, windowKey) {
   return state
 }
 
-function writeState(root, paths, state) {
-  state.updated_at = new Date().toISOString()
-  atomicWrite(contained(root, paths.state), jsonBytes(state))
+function writeState(root, paths, state, ctx = null) {
+  const persist = () => {
+    state.updated_at = new Date().toISOString()
+    atomicWrite(contained(root, paths.state), jsonBytes(state))
+  }
+  if (!ctx?.calendarSourceHandle) return persist()
+  return consumeCalendarSourceBindingLeaf({ podcastDir: root, handle: ctx.calendarSourceHandle,
+    effect: fresh => { ctx.calendarSourceHandle = fresh; return persist() } })
+}
+
+function isSourceCritical(error) {
+  return error instanceof CalendarSourceBindingError || error?.critical === true
+    || error?.name === 'ChildStartCleanupIncompleteError'
 }
 
 function protectedSnapshot(root, paths, pinnedSourcePaths = []) {
@@ -633,6 +643,11 @@ export async function runResearchMainlineJob({
   if (calendarSourceHandle) {
     const fresh = refreshCalendarSourceBinding({ podcastDir: ctx.root, handle: calendarSourceHandle })
     if (fresh.data.registry_identity.episode !== episode || fresh.data.B.selection_date !== ctx.row.air_date || fresh.data.B.purpose !== 'FORWARD_ISSUANCE') throw new Error('calendar source binding does not match mainline target')
+    if (fresh.data.annual_view.sha256 !== ctx.calendar?.sha256
+      || fresh.data.B.required_calendar_range.from > ctx.row.air_date
+      || fresh.data.B.required_calendar_range.through < ctx.window.exit_date) {
+      throw new CalendarSourceBindingError('RANGE_INVALID', 'calendar source binding does not cover the derived execution window')
+    }
     ctx.calendarSourceHandle = fresh
   }
   const { root, paths } = ctx
@@ -674,8 +689,17 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
   if (state.window_key !== gate.window_key) {
     return { ...result, status: 'SOURCE_DRIFT', next_action: `${paths.state} 綁的是另一組來源（policy／日曆／序號）；不沿用也不重買，交人工裁決` }
   }
+  const sourceDescriptor = ctx.calendarSourceHandle ? {
+    profile: ctx.calendarSourceHandle.profile,
+    binding_ref: ctx.calendarSourceHandle.binding_ref,
+    view_generation: ctx.calendarSourceHandle.view_generation,
+  } : null
+  if (Object.hasOwn(state, 'calendar_source') && !isDeepStrictEqual(state.calendar_source, sourceDescriptor)) {
+    throw new CalendarSourceBindingError('SOURCE_DRIFT', 'job immutable calendar source differs from the resumed binding')
+  }
+  state.calendar_source = sourceDescriptor
   state.runs.push({ at: clock().toISOString(), gate: gate.status })
-  writeState(root, paths, state)
+  writeState(root, paths, state, ctx)
 
   const spawnAllowed = () => {
     const local = taipei(clock())
@@ -709,7 +733,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
       if (processAlive(open.pgid)) return { status: 'MODEL_STILL_RUNNING', stage, pgid: open.pgid }
       open.finished_at = clock().toISOString()
       open.code = 'INTERRUPTED'
-      writeState(root, paths, state)
+      writeState(root, paths, state, ctx)
     }
     const prior = readIf(root, rel)
     if (pair) {
@@ -721,7 +745,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
         if (record.attempts.length) return { status: 'MODEL_OUTPUT_UNVERIFIED', stage,
           next_action: 'proposal stage 曾中斷；兩個輸出即使存在也須人工核對，不自動採用' }
         Object.assign(record, { done: true, output_sha: outputDigest(rels), adopted: true })
-        writeState(root, paths, state)
+        writeState(root, paths, state, ctx)
         return { reused: true }
       }
     }
@@ -733,7 +757,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
       // attempt may be half-written: stop for a human instead of adopting it.
       if (record.attempts.length) return { status: 'MODEL_OUTPUT_UNVERIFIED', stage, next_action: `${rel} 來自中斷的 attempt，可能不完整；人工確認後再處理` }
       Object.assign(record, { done: true, output_sha: sha(prior), adopted: true })
-      writeState(root, paths, state)
+      writeState(root, paths, state, ctx)
       return { reused: true }
     }
     if (STAGES[stage].output === 'mutual' && prior) {
@@ -763,7 +787,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
     const prefix = STAGES[stage].output === 'mutual' ? (prior ?? Buffer.alloc(0)) : null
     const attempt = { started_at: clock().toISOString(), brief: briefPath }
     record.attempts.push(attempt)
-    writeState(root, paths, state) // durable before spending money
+    writeState(root, paths, state, ctx) // durable before spending money
     result.model_calls += 1
     let run
     try {
@@ -773,13 +797,13 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
           handle: ctx.calendarSourceHandle, effect: fresh => { ctx.calendarSourceHandle = fresh; return start() } }) : null,
         onSpawn: ({ pgid }) => { attempt.pgid = pgid; writeState(root, paths, state) } })
     } catch (error) {
-      if (error instanceof CalendarSourceBindingError || error?.name === 'ChildStartCleanupIncompleteError') throw error
+      if (isSourceCritical(error)) throw error
       run = { code: 'RUNNER_ERROR', error: error.message }
     }
     attempt.finished_at = clock().toISOString()
     attempt.code = run?.code ?? 1
     if (run?.error) attempt.error = String(run.error)
-    writeState(root, paths, state)
+    writeState(root, paths, state, ctx)
     const after = protectedSnapshot(root, paths, sourcePaths)
     // The two independent memo processes run concurrently in one folder.
     // Each snapshot may legitimately see the other memo arrive; both exact
@@ -800,7 +824,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
       record.prefix_sha = sha(prefix)
     }
     Object.assign(record, { done: true, output_sha: pair ? outputDigest(rels) : sha(out) })
-    writeState(root, paths, state)
+    writeState(root, paths, state, ctx)
     return { ok: true }
   }
 
@@ -808,7 +832,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
     state.last_status = status
     state.last_next_action = extra.next_action ?? extra.message ?? null
     state.last_stage = extra.stage ?? null
-    writeState(root, paths, state)
+    writeState(root, paths, state, ctx)
     result.stages = summarize(state)
     const { message, ...rest } = extra
     return { ...result, status, ...rest, ...(message ? { next_action: message } : {}) }
@@ -852,7 +876,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
   if (!state.pre_review_source_shas) {
     try { state.pre_review_source_shas = preReviewSourceInventory(root, paths) }
     catch (error) { return stop('SOURCE_INVENTORY_FAILED', { next_action: `v1 互審前來源盤點失敗：${error.message}` }) }
-    writeState(root, paths, state)
+    writeState(root, paths, state, ctx)
   }
   for (const stage of ['claude_mutual', 'codex_mutual']) {
     const run = await runStage(stage, { proposalSha: inputs.proposalSha })
@@ -876,7 +900,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
       state.revision = { proposal_sha: first.proposalSha, review_sha: sha(firstReview),
         universe_sha: sha(readIf(root, paths.universe)),
         review_source_shas: reviewSourceShas(root, firstReview, paths, state.pre_review_source_shas) }
-      writeState(root, paths, state)
+      writeState(root, paths, state, ctx)
     }
     const revision = state.revision
     if (MAX_DECISION_REVISIONS !== 1) throw new Error('unexpected revision policy')
@@ -891,7 +915,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
       return stop('SOURCE_DRIFT', { next_action: 'r2 提案在互審開始後變動；舊簽名作廢' })
     }
     state.proposal_sha_r2 = second.proposalSha
-    writeState(root, paths, state)
+    writeState(root, paths, state, ctx)
     const header = Buffer.from(`REVISES_DECISION_SHA256: ${revision.proposal_sha}\nPRIOR_REVIEW_SHA256: ${revision.review_sha}\n`)
     const existingReview = readIf(root, paths.mutual_r2)
     if (!existingReview) fs.writeFileSync(contained(root, paths.mutual_r2), header, { flag: 'wx' })
@@ -929,7 +953,7 @@ async function runLocked({ gate, ctx, clock, modelRunner, workspaceRoot, checker
     validateResearchMainlineIndex(updated)
     updatedIndexRaw = jsonBytes(updated)
   } catch (error) {
-    if (error instanceof CalendarSourceBindingError) throw error
+    if (isSourceCritical(error)) throw error
     return stop('ISSUANCE_INVALID', { next_action: `既有 validator 拒絕：${error.message}` })
   }
 
@@ -997,6 +1021,7 @@ export function commitIssuance({ ctx, issuanceRaw, updatedIndexRaw, checker, clo
         effect: fresh => { ctx.calendarSourceHandle = fresh; return commitEffect() } })
       : commitEffect()
   } catch (error) {
+    if (isSourceCritical(error)) throw error
     // Undo only bytes we wrote ourselves; anything else stays for a human.
     const notes = []
     if (wroteIndex && fs.readFileSync(indexPath).equals(updatedIndexRaw)) { atomicWrite(indexPath, ctx.indexRaw); notes.push('index restored') }

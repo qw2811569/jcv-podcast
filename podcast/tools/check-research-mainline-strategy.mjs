@@ -243,7 +243,20 @@ export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
       let calendarSource = null
       if (loaded.value.calendar_source) {
         const handle = readCalendarSourceBinding({ podcastDir, bindingRef: loaded.value.calendar_source.binding_ref,
-          episode: entry.episode })
+          episode: entry.episode, requiredRange: {
+            from: loaded.value.selection_date,
+            through: loaded.value.execution.exit_date,
+          } })
+        if (handle.data.registry_identity.episode !== entry.episode
+          || handle.data.registry_identity.air_date !== loaded.value.selection_date
+          || handle.data.B.selection_date !== loaded.value.selection_date
+          || handle.data.B.purpose !== 'FORWARD_ISSUANCE') {
+          fail(`${entry.episode} calendar source operation identity mismatch`)
+        }
+        if (Date.parse(handle.data.B.bound_at) > Date.parse(handle.data.B.source_cutoff_at)
+          || Date.parse(handle.data.B.source_cutoff_at) > Date.parse(loaded.value.issued_at)) {
+          fail(`${entry.episode} calendar source bound/cutoff/issued chronology mismatch`)
+        }
         calendarSource = { profile: handle.profile, binding_ref: handle.binding_ref, view_generation: handle.view_generation }
       }
       issuance = validateResearchMainlineIssuance(loaded.value, { policy: issuancePolicy, calendar, calendarSource })

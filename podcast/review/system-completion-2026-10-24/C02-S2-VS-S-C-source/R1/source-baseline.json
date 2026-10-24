@@ -1,0 +1,31 @@
+{
+  "schema": "SC-R1-source-baseline/v1",
+  "seed": "4ddf9c7805eff2dcf8dee68907658f6b2044ef46",
+  "files": [
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "bytes": 56253,
+      "sha256": "c5c30bd14eee0a965bbd3015007352126b530b378ab9ea12f8a917a52a230da9"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "bytes": 19907,
+      "sha256": "922c6359882ec9de8c68e00e61d993c907635bbfec112498f56cd95b28078399"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea"
+    },
+    {
+      "path": "podcast/tools/post-close-producer-lock.test.mjs",
+      "bytes": 7956,
+      "sha256": "19928e17ba1c62b398f7575fdb069864ea1ed6da63e1a380eb70f5b9abc756bb"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.test.mjs",
+      "bytes": 7589,
+      "sha256": "fd1a1e3f0d67b7fa08789271747ed0d685be8a469ad960f1f7f0dfcdd91a0e62"
+    }
+  ]
+}

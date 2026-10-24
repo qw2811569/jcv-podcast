@@ -15,13 +15,13 @@ import { exitCodeFor, inspectResearchMainlineJob, loadDecisionInputs, loadRevisi
 import { readCalendarSourceBinding, readCalendarSourceBindingPin } from './lib/calendar-source-binding.mjs'
 
 const PODCAST_DIR = path.resolve(import.meta.dirname, '..')
-const WORKSPACE_ROOT = resolveWorkspaceRoot(PODCAST_DIR)
 const CLAUDE_MODEL_ENV = { CLAUDE_MODEL: 'claude-opus-5-5', CLAUDE_CODE_EFFORT_LEVEL: 'medium', CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' }
 const LAUNCHERS = { claude: 'scripts/launch-claude.sh', codex: 'scripts/launch-codex.sh' }
 
 // Real models only through the repo launchers (brief file under .tmp/, redaction
 // header auto-injected); never `codex exec` directly.
-export function launcherModelRunner({ workspaceRoot = WORKSPACE_ROOT } = {}) {
+export function launcherModelRunner({ workspaceRoot } = {}) {
+  workspaceRoot ??= resolveWorkspaceRoot(PODCAST_DIR)
   return ({ party, briefPath, logPath, onSpawn, startGuard }) => runChild('/bin/bash',
     [path.join(workspaceRoot, LAUNCHERS[party]), '--local', briefPath],
     { cwd: workspaceRoot, log: logPath, onSpawn, startGuard, timeoutMs: 20 * 60_000,
@@ -31,6 +31,7 @@ export function launcherModelRunner({ workspaceRoot = WORKSPACE_ROOT } = {}) {
 export function parseArgs(argv) {
   const out = { mode: 'write', episode: null, scheduled: false, now: null, revision: false,
     podcastRoot: null, calendarSourceEpisode: null, selectionDate: null, calendarSource: null }
+  const sourceFlagsSeen = new Set()
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]
     if (arg === '--check' || arg === '--dry-run') out.mode = 'check'
@@ -39,10 +40,11 @@ export function parseArgs(argv) {
     else if (arg === '--scheduled') out.scheduled = true
     else if (arg === '--revision') out.revision = true
     else if (arg === '--now') out.now = argv[++i] ?? null
-    else if (arg === '--podcast-root') out.podcastRoot = argv[++i] ?? null
-    else if (arg === '--calendar-source-episode') out.calendarSourceEpisode = argv[++i] ?? null
-    else if (arg === '--selection-date') out.selectionDate = argv[++i] ?? null
+    else if (arg === '--podcast-root') { sourceFlagsSeen.add(arg); out.podcastRoot = argv[++i] ?? null }
+    else if (arg === '--calendar-source-episode') { sourceFlagsSeen.add(arg); out.calendarSourceEpisode = argv[++i] ?? null }
+    else if (arg === '--selection-date') { sourceFlagsSeen.add(arg); out.selectionDate = argv[++i] ?? null }
     else if (arg === '--calendar-source-json') {
+      sourceFlagsSeen.add(arg)
       const raw = argv[++i]
       try { out.calendarSource = JSON.parse(raw) } catch { throw new Error('--calendar-source-json must be JSON') }
     }
@@ -54,26 +56,36 @@ export function parseArgs(argv) {
   if (out.revision && out.mode !== 'inputs') throw new Error('--revision requires --check-inputs')
   if (out.mode === 'write' && out.now) throw new Error('--now is only accepted with read-only checks')
   if (out.now && !Number.isFinite(Date.parse(out.now))) throw new Error(`--now is not an ISO timestamp: ${out.now}`)
-  const sourceFlags = [out.podcastRoot, out.calendarSourceEpisode, out.selectionDate, out.calendarSource]
-  if (sourceFlags.some(Boolean) && !sourceFlags.every(Boolean)) throw new Error('calendar source context requires all four flags')
+  if (sourceFlagsSeen.size && sourceFlagsSeen.size !== 4) throw new Error('calendar source context requires all four flags')
+  if (sourceFlagsSeen.size === 4 && [out.podcastRoot, out.calendarSourceEpisode, out.selectionDate, out.calendarSource]
+    .some(value => value === null || value === undefined)) throw new Error('calendar source context values cannot be null')
   return out
 }
 
 function calendarSourceContext(args, podcastDir, episode, selectionDate) {
   const pin = readCalendarSourceBindingPin({ podcastDir, episode, required: Boolean(args.calendarSource) })
-  if (!args.calendarSource) return null
-  if (path.resolve(args.podcastRoot) !== fs.realpathSync(podcastDir)) throw new Error('--podcast-root differs from physical podcast root')
+  if (!args.calendarSource) {
+    if (pin) throw new Error('calendar source context is required for an owned binding')
+    return null
+  }
+  const root = fs.realpathSync(podcastDir)
+  if (!path.isAbsolute(args.podcastRoot) || fs.realpathSync(args.podcastRoot) !== root) throw new Error('--podcast-root differs from physical podcast root')
   if (args.calendarSourceEpisode !== episode || args.selectionDate !== selectionDate) throw new Error('calendar source context differs from selected operation target')
   const value = args.calendarSource
   if (!value || Object.keys(value).sort().join(',') !== 'binding_ref,profile,view_generation') throw new Error('calendar source JSON must be closed')
-  if (JSON.stringify(value.binding_ref) !== JSON.stringify(pin.binding_ref) || value.view_generation !== pin.view_generation) throw new Error('calendar source descriptor differs from own PIN')
+  if (!value.binding_ref || Object.keys(value.binding_ref).sort().join(',') !== 'bytes,path,sha256'
+    || value.binding_ref.path !== pin.binding_ref.path || value.binding_ref.bytes !== pin.binding_ref.bytes
+    || value.binding_ref.sha256 !== pin.binding_ref.sha256 || value.view_generation !== pin.view_generation) throw new Error('calendar source descriptor differs from own PIN')
   const handle = readCalendarSourceBinding({ podcastDir, bindingRef: value.binding_ref, episode })
   if (value.profile !== handle.profile || value.view_generation !== handle.view_generation || handle.data.B.selection_date !== selectionDate || handle.data.B.purpose !== 'FORWARD_ISSUANCE') throw new Error('calendar source descriptor semantic mismatch')
   return handle
 }
 
-export async function main(argv = process.argv.slice(2), { podcastDir = PODCAST_DIR, workspaceRoot = WORKSPACE_ROOT,
-  modelRunner = launcherModelRunner({ workspaceRoot }), now = null } = {}) {
+export async function main(argv = process.argv.slice(2), options = {}) {
+  const podcastDir = options.podcastDir ?? PODCAST_DIR
+  const workspaceRoot = options.workspaceRoot ?? (options.modelRunner ? podcastDir : resolveWorkspaceRoot(podcastDir))
+  const modelRunner = options.modelRunner ?? launcherModelRunner({ workspaceRoot })
+  const now = options.now ?? null
   const args = parseArgs(argv)
   if (args.mode === 'check') {
     const { context, ...result } = inspectResearchMainlineJob({ podcastDir, episode: args.episode,

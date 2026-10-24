@@ -68,6 +68,21 @@ function exactKeys(value, keys, label) {
   const missing = keys.filter(key => !Object.hasOwn(value, key))
   if (unknown.length || missing.length) fail(`${label} keys 必須 closed（unknown=${unknown.join(',')} missing=${missing.join(',')}）`)
 }
+function parseClosedJson(raw, label) {
+  const text = Buffer.isBuffer(raw) ? raw.toString('utf8') : String(raw)
+  if (text.includes('\uFFFD')) fail(`${label} 必須是有效 UTF-8`)
+  let at = 0
+  const ws = () => { while (/\s/u.test(text[at] ?? '')) at += 1 }
+  const string = () => { const start = at++; while (at < text.length) { if (text[at] === '\\') at += 2; else if (text[at++] === '"') return JSON.parse(text.slice(start, at)) }; throw new Error('unterminated string') }
+  const value = () => {
+    ws()
+    if (text[at] === '{') { at += 1; ws(); const keys = new Set(); if (text[at] !== '}') for (;;) { ws(); if (text[at] !== '"') throw new Error('object key'); const key = string(); if (keys.has(key)) fail(`${label} 有重複 key：${key}`); keys.add(key); ws(); if (text[at++] !== ':') throw new Error('colon'); value(); ws(); if (text[at] === '}') break; if (text[at++] !== ',') throw new Error('comma') }; at += 1; return }
+    if (text[at] === '[') { at += 1; ws(); if (text[at] !== ']') for (;;) { value(); ws(); if (text[at] === ']') break; if (text[at++] !== ',') throw new Error('comma') }; at += 1; return }
+    if (text[at] === '"') { string(); return }
+    const match = /^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)/u.exec(text.slice(at)); if (!match) throw new Error('value'); at += match[0].length
+  }
+  try { value(); ws(); if (at !== text.length) throw new Error('trailing bytes'); return JSON.parse(text) } catch (error) { if (error instanceof PostCloseWitnessError) throw error; fail(`${label} 無法解析：${error.message}`) }
+}
 function parseDate(value, label) {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(String(value))) fail(`${label} 必須是 YYYY-MM-DD`)
   const date = new Date(`${value}T00:00:00Z`)
@@ -85,6 +100,7 @@ function safeTarget(root, relative, label) {
   return target
 }
 function validateWriterPayload(mode, payload, alert) {
+  if (!['post-close', 'preclose'].includes(mode) || !Number.isInteger(alert) || ![0, 1].includes(alert)) fail('writer mode/alert 不合法')
   if (mode === 'post-close') {
     exactKeys(payload, POST_CLOSE_WITNESS_KEYS, 'post-close witness')
     if (payload.schema_version !== POST_CLOSE_WITNESS_SCHEMA_VERSION) fail('post-close schema_version 不合法')
@@ -93,9 +109,15 @@ function validateWriterPayload(mode, payload, alert) {
     for (const field of ['run_id','started_at','updated_at','status','phase','episode','node_path','node_version','message','log_path']) assertString(payload[field], field)
     for (const field of ['exit_code','recording_lane_exit_code','release_lane_exit_code','strategy_evaluation_exit_code']) assertInteger(payload[field], field)
     if (payload.episode !== 'auto') fail('episode 必須是 auto')
-    if (payload.status === 'READY' && (payload.phase !== 'complete' || payload.exit_code !== 0)) fail('READY phase/exit 語意不合法')
+    const started = Date.parse(payload.started_at), updated = Date.parse(payload.updated_at)
+    if (!Number.isFinite(started) || !Number.isFinite(updated) || updated < started) fail('witness timestamps/順序不合法')
+    if (payload.status === 'RUNNING' && (payload.phase !== 'preflight' || payload.exit_code !== 0 || alert !== 0)) fail('RUNNING phase/exit/alert 語意不合法')
+    if (payload.status === 'READY' && (payload.phase !== 'complete' || payload.exit_code !== 0 || alert !== 0)) fail('READY phase/exit 語意不合法')
     if (payload.status === 'RECORDING_DATA_READY_RELEASE_BLOCKED' && (payload.phase !== 'release-best-effort' || payload.exit_code !== 0)) fail('blocked-release phase/exit 語意不合法')
-    if (alert === 1 && !['BLOCKED','PENDING_OFFICIAL_DATA','REVIEW_REQUIRED'].includes(payload.status)) fail('alert=1 只允許阻擋狀態')
+    if (payload.status === 'DEFERRED' && (payload.exit_code !== 0 || alert !== 0)) fail('DEFERRED phase/exit/alert 語意不合法')
+    if (payload.status === 'SKIPPED' && (payload.phase !== 'calendar' || payload.exit_code !== 0 || alert !== 0)) fail('SKIPPED phase/exit/alert 語意不合法')
+    if (['BLOCKED','PENDING_OFFICIAL_DATA','REVIEW_REQUIRED'].includes(payload.status) && alert !== 1) fail('阻擋狀態必須 alert=1')
+    if (payload.status === 'REVIEW_REQUIRED' && payload.exit_code !== 3) fail('REVIEW_REQUIRED exit 必須是 3')
     return
   }
   exactKeys(payload, PRECLOSE_KEYS, 'preclose receipt')
@@ -103,15 +125,16 @@ function validateWriterPayload(mode, payload, alert) {
   if (payload.schema_version !== 'post-close-preclose-lane/v1' || !/^ep[1-9]\d*$/u.test(payload.episode)) fail('preclose identity 不合法')
   if (!RUN_ID.test(payload.run_id)) fail('preclose run_id 不合法')
   parseDate(payload.ran_on, 'ran_on')
+  if (!Number.isFinite(Date.parse(payload.checked_at))) fail('checked_at 必須是有效 timestamp')
   if (!['PRECLOSE_READY','BLOCKED'].includes(payload.status)) fail('preclose status 不合法')
   if (!['created','skipped-existing'].includes(payload.collect_disposition)) fail('collect_disposition 不合法')
   if (payload.collect_disposition === 'skipped-existing' ? payload.collect_exit_code !== null : !Number.isInteger(payload.collect_exit_code)) fail('collect_exit_code/disposition 不一致')
   assertInteger(payload.check_exit_code, 'check_exit_code')
+  if ((payload.status === 'PRECLOSE_READY') !== (payload.check_exit_code === 0 && (payload.collect_disposition === 'skipped-existing' || payload.collect_exit_code === 0))) fail('preclose status 與 collect/check exit 不一致')
   if (payload.artifact_path !== `${payload.episode}/editorial-intake.preclose.json` || payload.post_close_witness_written !== false) fail('preclose artifact/witness 語意不合法')
 }
 function parseDescriptor(raw) {
-  let descriptor
-  try { descriptor = JSON.parse(raw) } catch (error) { fail(`--calendar-source-json 無法解析：${error.message}`) }
+  const descriptor = parseClosedJson(raw, '--calendar-source-json')
   exactKeys(descriptor, ['profile','binding_ref','view_generation'], 'calendar source descriptor')
   exactKeys(descriptor.binding_ref, ['path','bytes','sha256'], 'binding_ref')
   if (descriptor.profile !== CALENDAR_SOURCE_PROFILE || !Number.isSafeInteger(descriptor.binding_ref.bytes) || descriptor.binding_ref.bytes < 0 || !SHA256.test(descriptor.binding_ref.sha256) || !SHA256.test(descriptor.view_generation)) fail('calendar source descriptor 不合法')
@@ -141,16 +164,33 @@ function publishOne({ root, relative, raw, handle, episode }) {
   fs.writeFileSync(stageCompFile, stageCompRaw, { flag: 'wx' })
   // The stage checker consumes the exact raw pair; it is deliberately not the ready-only public reader.
   if (!fs.readFileSync(stageFile).equals(raw)) fail('stage payload drifted before promotion')
-  const checkedComp = JSON.parse(fs.readFileSync(stageCompFile))
+  const checkedPayloadRaw = fs.readFileSync(stageFile)
+  const checkedCompRaw = fs.readFileSync(stageCompFile)
+  const checkedComp = parseClosedJson(checkedCompRaw, 'companion')
   exactKeys(checkedComp, ['contract','artifact_ref','binding_ref','episode','date','purpose','generations'], 'companion')
+  exactKeys(checkedComp.artifact_ref, ['path','bytes','sha256'], 'companion.artifact_ref')
+  exactKeys(checkedComp.binding_ref, ['path','bytes','sha256'], 'companion.binding_ref')
+  exactKeys(checkedComp.generations, ['view_generation'], 'companion.generations')
+  const expectedStageRef = refFor(stageRel, checkedPayloadRaw)
+  if (checkedComp.contract !== 'calendar-source-companion/v1' || JSON.stringify(checkedComp.artifact_ref) !== JSON.stringify(expectedStageRef) ||
+      JSON.stringify(checkedComp.binding_ref) !== JSON.stringify(handle.binding_ref) || checkedComp.episode !== episode ||
+      checkedComp.date !== handle.data.B.selection_date || checkedComp.purpose !== handle.data.B.purpose ||
+      checkedComp.generations.view_generation !== handle.view_generation) fail('checked companion 語意不合法')
   const finalRef = refFor(relative, raw)
   consumeCalendarSourceBindingLeaf({ podcastDir: root, handle, effect: fresh => {
-    if (!fs.readFileSync(stageFile).equals(raw) || fresh.view_generation !== handle.view_generation || fresh.data.B.episode !== episode) fail('checked pair/source drifted before publication')
+    const leafPayload = fs.readFileSync(stageFile), leafCompRaw = fs.readFileSync(stageCompFile)
+    if (!leafPayload.equals(checkedPayloadRaw) || !leafCompRaw.equals(checkedCompRaw) || fresh.view_generation !== handle.view_generation ||
+        JSON.stringify(fresh.binding_ref) !== JSON.stringify(handle.binding_ref) || fresh.data.B.episode !== episode ||
+        fresh.data.B.selection_date !== checkedComp.date || fresh.data.B.purpose !== checkedComp.purpose) fail('checked pair/source drifted before publication')
     const target = safeTarget(root, relative, 'witness target')
     const sidecar = safeTarget(root, `${relative}.calendar-source.json`, 'witness companion')
+    const finalComp = structuredClone(checkedComp)
+    finalComp.artifact_ref.path = relative
+    const finalCompRaw = Buffer.from(`${JSON.stringify(finalComp, null, 2)}\n`)
     atomicReplace(target, raw)
-    atomicReplace(sidecar, Buffer.from(`${JSON.stringify(companion(fresh, finalRef, episode), null, 2)}\n`))
-    if (!fs.readFileSync(target).equals(raw)) fail('published payload readback drifted')
+    atomicReplace(sidecar, finalCompRaw)
+    if (!fs.readFileSync(target).equals(raw) || !fs.readFileSync(sidecar).equals(finalCompRaw)) fail('published pair readback drifted')
+    if (JSON.stringify(parseClosedJson(fs.readFileSync(sidecar), 'published companion').artifact_ref) !== JSON.stringify(finalRef)) fail('published companion triple drifted')
   } })
   fs.unlinkSync(stageFile)
   fs.unlinkSync(stageCompFile)
@@ -158,13 +198,14 @@ function publishOne({ root, relative, raw, handle, episode }) {
 }
 
 export function writeBoundPostCloseWitness({ podcastRoot, calendarSourceEpisode, selectionDate, calendarSourceJson, mode, alert, raw }) {
+  if (typeof podcastRoot !== 'string' || !path.isAbsolute(podcastRoot)) fail('--podcast-root 必須是 physical ABS path')
   const root = fs.realpathSync(podcastRoot)
+  if (path.normalize(podcastRoot) !== root) fail('--podcast-root 必須是 physical ABS repo/podcast path')
   if (!Buffer.isBuffer(raw) || raw.length === 0) fail('stdin 必須是一份完整非空 UTF-8 JSON')
-  let payload
-  try { payload = JSON.parse(raw.toString('utf8')) } catch (error) { fail(`stdin JSON 無法解析：${error.message}`) }
+  const payload = parseClosedJson(raw, 'stdin JSON')
   validateWriterPayload(mode, payload, alert)
   const descriptor = parseDescriptor(calendarSourceJson)
-  const active = activeEpisodeContract(root, calendarSourceEpisode)
+  const active = activeEpisodeContract(root)
   const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref, episode: calendarSourceEpisode })
   if (descriptor.view_generation !== handle.view_generation || handle.data.B.episode !== calendarSourceEpisode || active.episodeArg !== calendarSourceEpisode || handle.data.B.selection_date !== selectionDate || active.airDate !== selectionDate) fail('operation/context/B identity 不一致')
   if (handle.data.B.purpose !== 'FORWARD_ISSUANCE' && handle.data.B.purpose !== 'RECORDING_KNOWN_FACTS') fail('binding purpose 不適用 witness writer')
@@ -213,7 +254,11 @@ function resolveRegularFile(podcastDir, relativePath, label) {
   return targetReal
 }
 
-function activeEpisodeContract(podcastDir, expectedEpisodeArg) {
+function activeEpisodeContract(podcastDir, expectedEpisodeArg = null) {
+  if (expectedEpisodeArg === null) {
+    const registryPath = resolveRegularFile(podcastDir, 'episode-registry.json', 'episode registry')
+    expectedEpisodeArg = readJsonObject(registryPath, 'episode registry').active_episode
+  }
   if (!/^ep[1-9][0-9]*$/.test(String(expectedEpisodeArg ?? ''))) {
     fail(`--episode 必須是 ep<N>，收到「${String(expectedEpisodeArg ?? '')}」`)
   }
@@ -305,9 +350,35 @@ export function validatePostCloseWitnessValue(witness, { airDate }) {
 export function validateCurrentPostCloseWitness({
   podcastDir = DEFAULT_PODCAST_DIR,
   episodeArg,
+  podcastRoot = null,
+  calendarSourceEpisode = null,
+  selectionDate = null,
+  calendarSourceJson = null,
 }) {
   const active = activeEpisodeContract(podcastDir, episodeArg)
   const witnessFile = resolveRegularFile(podcastDir, POST_CLOSE_WITNESS_PATH, 'post-close witness')
+  const sidecarRelative = `${POST_CLOSE_WITNESS_PATH}.calendar-source.json`
+  const hasBoundEvidence = fs.existsSync(path.resolve(podcastDir, sidecarRelative))
+  const supplied = [podcastRoot, calendarSourceEpisode, selectionDate, calendarSourceJson].filter(value => value !== null)
+  if (hasBoundEvidence || supplied.length) {
+    if (supplied.length !== 4) fail('bound --check 缺完整 calendar source context')
+    if (!path.isAbsolute(podcastRoot) || fs.realpathSync(podcastRoot) !== fs.realpathSync(podcastDir)) fail('bound --check podcast root 不一致')
+    const descriptor = parseDescriptor(calendarSourceJson)
+    const selected = activeEpisodeContract(podcastDir)
+    if (selected.episodeArg !== calendarSourceEpisode || selected.episodeArg !== episodeArg || selected.airDate !== selectionDate) fail('bound --check operation/context 不一致')
+    const handle = readCalendarSourceBinding({ podcastDir, bindingRef: descriptor.binding_ref, episode: calendarSourceEpisode })
+    const raw = fs.readFileSync(witnessFile)
+    const compRaw = fs.readFileSync(resolveRegularFile(podcastDir, sidecarRelative, 'post-close witness companion'))
+    const comp = parseClosedJson(compRaw, 'post-close witness companion')
+    exactKeys(comp, ['contract','artifact_ref','binding_ref','episode','date','purpose','generations'], 'post-close witness companion')
+    exactKeys(comp.artifact_ref, ['path','bytes','sha256'], 'companion.artifact_ref')
+    exactKeys(comp.binding_ref, ['path','bytes','sha256'], 'companion.binding_ref')
+    exactKeys(comp.generations, ['view_generation'], 'companion.generations')
+    if (comp.contract !== 'calendar-source-companion/v1' || JSON.stringify(comp.artifact_ref) !== JSON.stringify(refFor(POST_CLOSE_WITNESS_PATH, raw)) ||
+        JSON.stringify(comp.binding_ref) !== JSON.stringify(handle.binding_ref) || comp.episode !== calendarSourceEpisode ||
+        comp.date !== selectionDate || comp.purpose !== handle.data.B.purpose || comp.generations.view_generation !== descriptor.view_generation ||
+        descriptor.view_generation !== handle.view_generation) fail('bound --check pair/source linkage 不一致')
+  }
   const witness = readJsonObject(witnessFile, 'post-close witness')
   const validated = validatePostCloseWitnessValue(witness, { airDate: active.airDate })
   return {
@@ -330,6 +401,7 @@ function parseCli(argv) {
     selectionDate: null,
     calendarSourceJson: null,
   }
+  const seen = new Set()
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index]
     if (token === '--check') {
@@ -339,13 +411,15 @@ function parseCli(argv) {
     }
     if (token === '--episode' || token === '--podcast-dir' || token === '--write-witness' || token === '--alert' ||
         token === '--podcast-root' || token === '--calendar-source-episode' || token === '--selection-date' || token === '--calendar-source-json') {
+      if (seen.has(token)) fail(`${token} 重複`)
+      seen.add(token)
       const value = argv[index + 1]
       if (!value || value.startsWith('--')) fail(`${token} 缺值`)
       index += 1
       if (token === '--episode') options.episodeArg = value
       if (token === '--podcast-dir') options.podcastDir = path.resolve(value)
       if (token === '--write-witness') options.writeWitness = value
-      if (token === '--alert') options.alert = Number(value)
+      if (token === '--alert') { if (!/^[01]$/u.test(value)) fail('--alert 只允許字面 0 或 1'); options.alert = Number(value) }
       if (token === '--podcast-root') options.podcastRoot = value
       if (token === '--calendar-source-episode') options.calendarSourceEpisode = value
       if (token === '--selection-date') options.selectionDate = value
@@ -356,6 +430,10 @@ function parseCli(argv) {
   }
   if (options.check === Boolean(options.writeWitness)) fail('--check 與 --write-witness 必須且只能選一個')
   if (options.check && !options.episodeArg) fail('缺 --episode ep<N>')
+  if (options.check) {
+    const supplied = ['podcastRoot','calendarSourceEpisode','selectionDate','calendarSourceJson'].filter(key => options[key] !== null)
+    if (supplied.length !== 0 && supplied.length !== 4) fail('bound --check 缺完整 calendar source context')
+  }
   if (options.writeWitness) {
     if (!['post-close','preclose'].includes(options.writeWitness)) fail('--write-witness 只允許 post-close 或 preclose')
     if (![0, 1].includes(options.alert)) fail('--alert 只允許 0 或 1')
@@ -365,7 +443,7 @@ function parseCli(argv) {
   return options
 }
 
-function main() {
+async function main() {
   try {
     const options = parseCli(process.argv.slice(2))
     if (options.writeWitness) {
@@ -387,10 +465,11 @@ function main() {
     )
   } catch (error) {
     const cause = error?.cause ? ` cause=${error.cause.code ?? error.cause.name ?? 'Error'}:${error.cause.message}` : ''
-    console.error(`POST_CLOSE_WITNESS_BLOCKED name=${error.name ?? 'Error'} code=${error.code ?? 'UNKNOWN'} critical=${error.critical === true} ${error.message}${cause}`)
+    if (error?.critical === true) console.error(`POST_CLOSE_WITNESS_BLOCKED name=${error.name ?? 'Error'} code=${error.code ?? 'UNKNOWN'} critical=true ${error.message}${cause}`)
+    else console.error(`POST_CLOSE_WITNESS_BLOCKED ${error.message}${cause}`)
     process.exit(error instanceof PostCloseWitnessError ? 1 : 2)
   }
 }
 
 const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
-if (isMain) main()
+if (isMain) await main()

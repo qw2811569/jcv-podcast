@@ -191,3 +191,33 @@ test('bound writer source drift is critical and causes zero next-target mutation
   assert.equal(fs.existsSync(path.join(fixture.root, '.tmp/post-close/latest.json')), false)
   assert.equal(fs.existsSync(path.join(fixture.root, '.tmp/post-close/runs/20261024T063000Z-1234.json')), false)
 })
+
+test('bound writer rejects duplicate JSON authority and non-literal alert without writes', (t) => {
+  const { fixture, descriptor } = boundFixture(t)
+  const duplicate = Buffer.from(writerPayload().toString().replace('"status": "RUNNING",', '"status": "RUNNING",\n  "status": "READY",'))
+  const child = writeBound(fixture.root, descriptor, duplicate)
+  assert.equal(child.status, 1)
+  assert.match(child.stderr, /重複 key：status/u)
+  assert.equal(fs.existsSync(path.join(fixture.root, '.tmp/post-close/latest.json')), false)
+  const coerced = spawnSync(process.execPath, [CHECKER,
+    '--write-witness', 'post-close', '--alert', '1.0',
+    '--podcast-root', fixture.root, '--calendar-source-episode', 'ep68',
+    '--selection-date', '2026-10-30', '--calendar-source-json', JSON.stringify(descriptor),
+  ], { input: writerPayload(), encoding: 'utf8' })
+  assert.equal(coerced.status, 1)
+  assert.match(coerced.stderr, /字面 0 或 1/u)
+})
+
+test('bound writer publishes the checked final companion triple and keeps legacy prefix', (t) => {
+  const { fixture, descriptor } = boundFixture(t)
+  const payload = writerPayload({ status: 'READY', phase: 'complete' })
+  const child = writeBound(fixture.root, descriptor, payload)
+  assert.equal(child.status, 0, child.stderr)
+  const relative = '.tmp/post-close/latest.json'
+  const companion = JSON.parse(fs.readFileSync(path.join(fixture.root, `${relative}.calendar-source.json`)))
+  assert.equal(companion.artifact_ref.path, relative)
+  assert.equal(companion.artifact_ref.bytes, payload.length)
+  const legacy = spawnSync(process.execPath, [CHECKER, '--check', '--episode', 'ep999', '--podcast-dir', fixture.root], { encoding: 'utf8' })
+  assert.match(legacy.stderr, /^POST_CLOSE_WITNESS_BLOCKED /u)
+  assert.doesNotMatch(legacy.stderr, /^POST_CLOSE_WITNESS_BLOCKED name=/u)
+})

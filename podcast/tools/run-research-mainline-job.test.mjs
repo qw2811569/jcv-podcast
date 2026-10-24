@@ -36,6 +36,12 @@ test('v4 calendar source CLI transport is closed and all-or-nothing', () => {
   assert.throws(() => parseArgs(['--episode', 'ep68', '--calendar-source-json', JSON.stringify(descriptor)]),
     /requires all four flags/u)
   assert.throws(() => parseArgs(['--episode', 'ep68', '--calendar-source-json', '{']), /must be JSON/u)
+  assert.throws(() => parseArgs(['--episode', 'ep68', '--podcast-root', '/tmp/podcast',
+    '--calendar-source-episode', 'ep68', '--selection-date', '2026-10-30',
+    '--calendar-source-json', 'null']), /cannot be null/u)
+  assert.throws(() => parseArgs(['--episode', 'ep68', '--podcast-root', '/tmp/podcast',
+    '--calendar-source-episode', 'ep68', '--selection-date', '2026-10-30',
+    '--calendar-source-json', JSON.stringify({ ...descriptor, extra: true })]), /closed/u)
 })
 
 function tree(t) {

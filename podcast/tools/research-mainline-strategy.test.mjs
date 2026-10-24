@@ -14,6 +14,7 @@ import {
   CANONICAL_RESEARCH_MAINLINE_POLICY,
   RESEARCH_MAINLINE_INDEX_CONTRACT,
   RESEARCH_MAINLINE_ISSUANCE_CONTRACT,
+  RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4,
   RESEARCH_MAINLINE_POLICY_CONTRACT,
   RESEARCH_MAINLINE_REVIEW_CONTRACT,
   RESEARCH_MAINLINE_SIGNOFF_CONTRACT,
@@ -41,6 +42,11 @@ function sealRawManifest(podcastDir) {
 }
 
 const H = (seed) => researchMainlineSha256Bytes(seed)
+
+test('v4 issuance contract has an independent public identity', () => {
+  assert.equal(RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4, 'research-mainline-shadow-issuance-v4')
+  assert.notEqual(RESEARCH_MAINLINE_ISSUANCE_CONTRACT_V4, RESEARCH_MAINLINE_ISSUANCE_CONTRACT)
+})
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))

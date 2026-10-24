@@ -1,0 +1,126 @@
+TAP version 13
+# Subtest: current allowed blocked-release witness 代表錄音資料已就緒，可供研究 brief 使用
+ok 1 - current allowed blocked-release witness 代表錄音資料已就緒，可供研究 brief 使用
+  ---
+  duration_ms: 126.898937
+  type: 'test'
+  ...
+# Subtest: negative：status 必須 exact enum，不能被含 READY 的惡意字串騙過
+ok 2 - negative：status 必須 exact enum，不能被含 READY 的惡意字串騙過
+  ---
+  duration_ms: 73.650953
+  type: 'test'
+  ...
+# Subtest: negative：started_at 換算 Asia/Taipei 後必須等於 active air_date
+ok 3 - negative：started_at 換算 Asia/Taipei 後必須等於 active air_date
+  ---
+  duration_ms: 78.688927
+  type: 'test'
+  ...
+# Subtest: negative：recording lane 只有 0 或 3 表示錄音資料已就緒
+ok 4 - negative：recording lane 只有 0 或 3 表示錄音資料已就緒
+  ---
+  duration_ms: 55.150855
+  type: 'test'
+  ...
+# Subtest: negative：overall exit_code 非 0 即使 status 寫 READY 也 BLOCK
+ok 5 - negative：overall exit_code 非 0 即使 status 寫 READY 也 BLOCK
+  ---
+  duration_ms: 57.046009
+  type: 'test'
+  ...
+# Subtest: negative：schema_version、未知欄位或 status-phase 語意不合即 BLOCK
+ok 6 - negative：schema_version、未知欄位或 status-phase 語意不合即 BLOCK
+  ---
+  duration_ms: 203.468153
+  type: 'test'
+  ...
+# Subtest: negative：CLI episode 必須等於 registry active_episode
+ok 7 - negative：CLI episode 必須等於 registry active_episode
+  ---
+  duration_ms: 58.982405
+  type: 'test'
+  ...
+# Subtest: bound writer publishes raw bytes to each fixed target with an own calendar companion
+ok 8 - bound writer publishes raw bytes to each fixed target with an own calendar companion
+  ---
+  duration_ms: 237.282389
+  type: 'test'
+  ...
+# Subtest: bound writer source drift is critical and causes zero next-target mutation
+ok 9 - bound writer source drift is critical and causes zero next-target mutation
+  ---
+  duration_ms: 101.380052
+  type: 'test'
+  ...
+# Subtest: bound writer rejects duplicate JSON authority and non-literal alert without writes
+ok 10 - bound writer rejects duplicate JSON authority and non-literal alert without writes
+  ---
+  duration_ms: 137.419531
+  type: 'test'
+  ...
+# Subtest: bound writer publishes the checked final companion triple and keeps legacy prefix
+ok 11 - bound writer publishes the checked final companion triple and keeps legacy prefix
+  ---
+  duration_ms: 225.610219
+  type: 'test'
+  ...
+# Subtest: real producer shells: overlapping second does no work; failure releases OS lock for third
+ok 12 - real producer shells: overlapping second does no work; failure releases OS lock for third
+  ---
+  duration_ms: 1344.317805
+  type: 'test'
+  ...
+# Subtest: producer lock symlink is rejected without touching witness or target
+ok 13 - producer lock symlink is rejected without touching witness or target
+  ---
+  duration_ms: 10.901337
+  type: 'test'
+  ...
+# Subtest: producer lock directory is rejected without touching witness or target
+ok 14 - producer lock directory is rejected without touching witness or target
+  ---
+  duration_ms: 11.822649
+  type: 'test'
+  ...
+# Subtest: R1 bound publication remains inside the existing producer OS-lock lifetime
+ok 15 - R1 bound publication remains inside the existing producer OS-lock lifetime
+  ---
+  duration_ms: 0.843766
+  type: 'test'
+  ...
+# file:///workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1969
+#   assert.match(source, /atomic_write\\(alert_path, witness\\)\\nPY\\n}\\n\\n\# Bound execution/u)
+#                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: Invalid regular expression: /atomic_write\\(alert_path, witness\\)\\nPY\\n}\\n\\n\# Bound execution/u: Lone quantifier brackets
+#     at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+#     at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:107:18)
+#     at \#translate (node:internal/modules/esm/loader:546:20)
+#     at afterLoad (node:internal/modules/esm/loader:596:29)
+#     at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:601:12)
+#     at \#createModuleJob (node:internal/modules/esm/loader:624:36)
+#     at \#getJobFromResolveResult (node:internal/modules/esm/loader:343:34)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:311:41)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:664:25)
+# Node.js v22.22.2
+# Subtest: podcast/tools/post-close-trigger.test.mjs
+not ok 3 - podcast/tools/post-close-trigger.test.mjs
+  ---
+  duration_ms: 62.274432
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/post-close-trigger.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 15
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2984.071471
