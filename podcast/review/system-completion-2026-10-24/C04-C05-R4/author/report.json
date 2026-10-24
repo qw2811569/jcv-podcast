@@ -1,0 +1,10 @@
+{
+  "schema": "c04-r4-author-report/v1",
+  "runtime": "v22.22.2",
+  "scope_source_changes": ["podcast/tools/lib/event-runtime-scope.mjs", "podcast/tools/event-runtime-scope.test.mjs"],
+  "before": { "distinct": 59, "pass": 57, "fail": 2 },
+  "after": { "distinct": 59, "pass": 59, "fail": 0 },
+  "union": { "tests": 444, "pass": 444, "fail": 0, "original_preserved": 442, "owned_added": 2 },
+  "environment_overrides": {},
+  "claims": { "ready": false, "merged": false, "adopted": false, "native": false, "formal": false, "ci": false }
+}

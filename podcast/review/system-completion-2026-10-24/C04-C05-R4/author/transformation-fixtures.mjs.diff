@@ -1,0 +1,11 @@
+--- reference/r3-pi-fixtures.mjs
++++ author/working/fixtures.mjs
+@@ -3,7 +3,7 @@
+ import os from 'node:os'
+ import crypto from 'node:crypto'
+ import { pathToFileURL } from 'node:url'
+-const C='/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024'
++const C='/workspace/jcv-podcast'
+ const tools=path.join(C,'podcast/tools')
+ const load=relative=>import(pathToFileURL(path.join(tools,relative)))
+ const {projectEventRuntimeScope:project,readEventRuntimeScope:read,writeEventRuntimeScope:write}=await load('lib/event-runtime-scope.mjs')

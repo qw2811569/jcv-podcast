@@ -69,6 +69,58 @@ test('matched review resolves event without inventing editorial adoption', t => 
   assert.equal(Object.hasOwn(result.events[0], 'editorial_adoption'), false)
 })
 
+test('review current evidence enforces the source event floor while preserving future pending semantics', t => {
+  const cases = [
+    { name: 'before floor', eventDate: '2026-10-06', asOf: '2026-10-05', outcome: '兌現', stance: '維持', checkpoint: '2026-10-10', accepted: false },
+    { name: 'equal floor', eventDate: '2026-10-06', asOf: '2026-10-06', outcome: '兌現', stance: '維持', checkpoint: '2026-10-10', accepted: true },
+    { name: 'after floor', eventDate: '2026-10-06', asOf: '2026-10-08', outcome: '兌現', stance: '維持', checkpoint: '2026-10-10', accepted: true },
+    { name: 'after air date', eventDate: '2026-10-06', asOf: '2026-10-10', outcome: '兌現', stance: '維持', checkpoint: '2026-10-10', accepted: false },
+    { name: 'future pending has no result floor', eventDate: '2026-10-10', asOf: '2026-10-02', outcome: '延後', stance: '待公布', checkpoint: '2026-10-10', accepted: true },
+    { name: 'past deferred still observes floor', eventDate: '2026-10-06', asOf: '2026-10-05', outcome: '延後', stance: '待公布', checkpoint: '2026-10-10', accepted: false },
+  ]
+  for (const item of cases) {
+    const f = fixture(t)
+    f.write('episode-registry.json', { episodes: { ep60: { episode: 60, air_date: '2026-10-02', slot_type: 'fri' }, ep62: { episode: 62, air_date: '2026-10-09', slot_type: 'fri' } } })
+    f.register.events[0].date = item.eventDate
+    f.register.events[0].checkpoint = item.eventDate
+    const registerReceipt = f.write('ep60/event-forward-register.json', f.register)
+    const reviewed = { broadcast: true, checkpoint: item.checkpoint, date: item.eventDate, event_id: 'past-event', linked_call_id: null,
+      observed_result: '結果已由當期來源確認', outcome: item.outcome, prior_view: '原句 past-event', source: reviewSources(item.asOf),
+      source_event_id: 'past-event', stance: item.stance, taiwan_market_implication: '對台股的影響保持追蹤', updated_view: '依公告進度更新後續判斷' }
+    f.write('ep62/event-review-verdicts.json', { schema_version: 'friday-event-review/v3', episode: 'ep62', air_date: '2026-10-09', status: 'recording_ready', source_register: { path: registerReceipt.path, sha256: registerReceipt.sha256 }, events: [reviewed] })
+    const invoke = () => projectEventRuntimeScope({ podcastRoot: f.root, episodeArg: 'ep62', researchCutoff: '2026-10-09' })
+    if (item.accepted) assert.doesNotThrow(invoke, item.name)
+    else assert.throws(invoke, /REVIEW_SOURCE_INVALID/u, item.name)
+  }
+})
+
+test('review evidence domain identity matches the Friday registrable-domain rules', t => {
+  const acceptedPairs = [
+    ['https://mops.twse.com.tw/official-event', 'https://www.cna.com.tw/news/confirmed-event'],
+    ['https://MOPS.TWSE.COM.TW./official-event', 'https://WWW.CNA.COM.TW./news/confirmed-event'],
+    ['https://127.0.0.1/official-event', 'https://127.0.0.2/news/confirmed-event'],
+    ['https://[2001:db8::1]/official-event', 'https://[2001:db8::2]/news/confirmed-event'],
+    ['https://localhost/official-event', 'https://intranet/news/confirmed-event'],
+  ]
+  const rejectedPairs = [
+    ['https://mops.twse.com.tw/official-event', 'https://news.twse.com.tw/confirmed-event'],
+    ['https://example.co.uk/official-event', 'https://news.example.co.uk/confirmed-event'],
+    ['https://example.test/same', 'https://example.test/same'],
+  ]
+  for (const [first, second] of [...acceptedPairs, ...rejectedPairs]) {
+    const f = fixture(t)
+    f.write('episode-registry.json', { episodes: { ep60: { episode: 60, air_date: '2026-10-02', slot_type: 'fri' }, ep62: { episode: 62, air_date: '2026-10-09', slot_type: 'fri' } } })
+    const reviewed = { broadcast: true, checkpoint: '2026-10-10', date: '2026-10-06', event_id: 'past-event', linked_call_id: null,
+      observed_result: '結果已由兩個來源確認', outcome: '兌現', prior_view: '原句 past-event',
+      source: [{ kind: 'official', url: first, title: '官方結果', as_of: '2026-10-06' }, { kind: 'news', url: second, title: '第二來源', as_of: '2026-10-06' }],
+      source_event_id: 'past-event', stance: '維持', taiwan_market_implication: '對台股的影響保持追蹤', updated_view: '依實際結果更新後續判斷' }
+    f.write('ep62/event-review-verdicts.json', { schema_version: 'friday-event-review/v3', episode: 'ep62', air_date: '2026-10-09', status: 'recording_ready', source_register: { path: f.registerReceipt.path, sha256: f.registerReceipt.sha256 }, events: [reviewed] })
+    const invoke = () => projectEventRuntimeScope({ podcastRoot: f.root, episodeArg: 'ep62', researchCutoff: '2026-10-09' })
+    if (acceptedPairs.some(pair => pair[0] === first && pair[1] === second)) assert.doesNotThrow(invoke, `${first} / ${second}`)
+    else assert.throws(invoke, /REVIEW_SOURCE_INVALID/u, `${first} / ${second}`)
+  }
+})
+
 test('invalid review cannot resolve and pending review remains unresolved', t => {
   const f = fixture(t)
   f.write('episode-registry.json', { episodes: { ep60: { episode: 60, air_date: '2026-10-02', slot_type: 'fri' }, ep62: { episode: 62, air_date: '2026-10-09', slot_type: 'fri' } } })

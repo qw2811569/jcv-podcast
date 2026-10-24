@@ -1,0 +1,11 @@
+--- reference/r3-pi-friday-compatibility.mjs
++++ author/working/friday-compatibility.mjs
+@@ -5,7 +5,7 @@
+ import assert from 'node:assert/strict'
+ import {pathToFileURL} from 'node:url'
+ import {put,get,project,cleanups} from './fixtures.mjs'
+-const T='/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024/podcast/tools'
++const T='/workspace/jcv-podcast/podcast/tools'
+ const {checkFridayEvents}=await import(pathToFileURL(T+'/check-friday-events.mjs'))
+ const s=fs.readFileSync(T+'/check-friday-events.test.mjs','utf8')
+ const extract=n=>{const a=s.indexOf('function '+n+'(');assert.ok(a>=0,n);return s.slice(a,s.indexOf('\n}\n',a)+2).replaceAll('import.meta.dirname',JSON.stringify(T))}

@@ -1,0 +1,16 @@
+--- reference/r3-pi-r1-matrix.mjs
++++ author/working/r1-matrix.mjs
+@@ -3,10 +3,10 @@
+ import os from 'node:os'
+ import assert from 'node:assert/strict'
+ import {pathToFileURL} from 'node:url'
+-const C="/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024"
++const C="/workspace/jcv-podcast"
+ const T=C+'/podcast/tools'
+-const original="/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3/reference/first-review-fixture-driver.mjs"
+-let prefix=fs.readFileSync(original,'utf8').split('\ntry {')[0].replaceAll('/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-combined-review-20261023',C)
++const original="/workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C04-C05-R4/author/working/first-review-fixture-driver.mjs"
++let prefix=fs.readFileSync(original,'utf8').split('\ntry {')[0].replaceAll('/workspace/jcv-podcast',C)
+ prefix+='\nexport {fixture,callerFixture,basic,put,get,receipt,sha,cleanups,build,materials,write,read,project,writeBrief,check,context,temp};'
+ const H=await import('data:text/javascript;base64,'+Buffer.from(prefix).toString('base64'))
+ const {fixture,callerFixture,basic,put,get,receipt,sha,cleanups,build,materials,write,read,project,writeBrief,check,context,temp}=H

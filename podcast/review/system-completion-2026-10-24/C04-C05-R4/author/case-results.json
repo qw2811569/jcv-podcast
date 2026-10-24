@@ -1,0 +1,303 @@
+{
+  "schema": "c04-r4-case-results/v1",
+  "distinct_count": 59,
+  "pass": 59,
+  "fail": 0,
+  "cases": [
+    {
+      "driver": "r1-matrix",
+      "name": "B1-canonical-uppercase-materials-full-chain",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B1-late-start-uppercase-SHA-only-materials",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B1-wrong-episode",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B1-MOPS-SHA-drift",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B2-population-omit-event_register-fresh-builder",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B2-population-omit-research_news-fresh-builder",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B2-population-omit-editorial_intake-fresh-builder",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B2-target-only-rehash-delete-row",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B2-target-only-rehash-date",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B2-target-only-rehash-stance",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B2-target-only-rehash-identity",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B2-target-only-rehash-clear-receipts",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B2-bound-writing-late-unbound-documents",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B2-bound-late-review-not-reselected",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B2-legacy-unbound-scope-remains-null",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B2-bound-source-drift",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B3-unknown-market-null-named-gap",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B4-original-Friday-valid-resolved",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B4-original-Friday-valid-pending",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B4-original-Friday-invalid-missing-field",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B4-original-Friday-invalid-wrong-prior",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B4-original-Friday-invalid-wrong-source",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B4-original-Friday-invalid-wrong-date",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B4-original-Friday-invalid-bad-status",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B5-root",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B5-ancestor",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B5-dangling-target",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B5-unknown-target",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B5-nested-cross-episode",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B5-duplicate-review",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B5-wrong-role",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B5-wrong-path",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B5-wrong-bytes",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B5-ambiguous-parent",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B5-role-specific-official-document-script-path",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B5-duplicate-nested-raw-identity",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B6-durable-missing-register",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B6-durable-empty-register",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B7-materials-to-typed-source-coverage",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "B7-RSS-quality-context",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "guards-materials-idempotence-Taipei",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "guards-before-port-cowork/source-freeze.json",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "guards-before-port-recording-binding.json",
+      "status": "PASS"
+    },
+    {
+      "driver": "r1-matrix",
+      "name": "guards-before-port-cowork/recording-completed.json",
+      "status": "PASS"
+    },
+    {
+      "driver": "normal-chain",
+      "name": "B3-true-materials-research-writing-valid",
+      "status": "PASS"
+    },
+    {
+      "driver": "normal-chain",
+      "name": "B3-true-materials-research-writing-missing-target",
+      "status": "PASS"
+    },
+    {
+      "driver": "normal-chain",
+      "name": "B3-true-materials-research-writing-closed-target",
+      "status": "PASS"
+    },
+    {
+      "driver": "normal-chain",
+      "name": "B3-true-materials-research-writing-invalid-target-price",
+      "status": "PASS"
+    },
+    {
+      "driver": "normal-chain",
+      "name": "B3-empty-invalid-price-resolver",
+      "status": "PASS"
+    },
+    {
+      "driver": "normal-chain",
+      "name": "B2-late-valid-documents-checker-and-all-context",
+      "status": "PASS"
+    },
+    {
+      "driver": "normal-chain",
+      "name": "B7-true-news-materials-to-research-writing-quality",
+      "status": "PASS"
+    },
+    {
+      "driver": "consumer-probes",
+      "name": "B4-two-kind-labels-without-source-identities",
+      "status": "PASS"
+    },
+    {
+      "driver": "consumer-probes",
+      "name": "B5-data-raw-prefix-with-staged-md-not-governed-raw",
+      "status": "PASS"
+    },
+    {
+      "driver": "consumer-probes",
+      "name": "C06-five-calls-CASH-and-event-scope-normal-producer-context",
+      "status": "PASS"
+    },
+    {
+      "driver": "friday-compatibility",
+      "name": "B4-stale-evidence-before-source-event-floor-must-not-resolve",
+      "status": "PASS"
+    },
+    {
+      "driver": "friday-compatibility",
+      "name": "B4-legal-deferred-with-maintained-stance-remains-unresolved",
+      "status": "PASS"
+    },
+    {
+      "driver": "positive-boundaries-complete-fixture",
+      "name": "B2-initial-documents-bound-then-byte-drift-rejected-real-consumers",
+      "status": "PASS"
+    },
+    {
+      "driver": "positive-boundaries-complete-fixture",
+      "name": "B2-late-documents-full-context-and-rebuilt-inputs-unchanged",
+      "status": "PASS"
+    },
+    {
+      "driver": "positive-boundaries-complete-fixture",
+      "name": "B4-legal-current-distinct-compound-domains",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+--- reference/r3-pi-normal-chain.mjs
++++ author/working/normal-chain.mjs
+@@ -6,7 +6,7 @@
+ import {spawnSync} from 'node:child_process'
+ import {pathToFileURL} from 'node:url'
+ import {callerFixture,basic,put,get,receipt,sha,cleanups,build,materials,write,project,writeBrief,check,context} from './fixtures.mjs'
+-const C='/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024',T=C+'/podcast/tools'
++const C='/workspace/jcv-podcast',T=C+'/podcast/tools'
+ const {collectResearchNews}=await import(pathToFileURL(T+'/collect-research-news.mjs'))
+ const {resolveActualMarketAsOf}=await import(pathToFileURL(T+'/prepare-cowork-materials.mjs'))
+ const {checkEditorialIntake}=await import(pathToFileURL(T+'/check-editorial-intake.mjs'))

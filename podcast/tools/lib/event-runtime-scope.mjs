@@ -10,7 +10,21 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/u
 const HASH = /^[a-f0-9]{64}$/u
 const REGISTER_SCHEMA = 'friday-event-forward/v1'
 const REVIEW_SCHEMA = 'friday-event-review/v3'
+const COMPOUND_PUBLIC_SUFFIXES = new Set([
+  'co.jp', 'co.uk', 'com.au', 'com.cn', 'com.tw', 'edu.tw', 'gov.cn', 'gov.tw',
+  'net.tw', 'org.tw',
+])
 const DISCLAIMER = '本投影只涵蓋已綁定的事件與來源；RSS complete 只代表已配置 feed 的抓取／解析完成，不能發現所有未知事件，也不代表 AI 已採用、已讀 PDF 正文或活動確已發生。'
+
+function registrableDomain(hostname) {
+  const host = hostname.toLowerCase().replace(/\.$/u, '')
+  if (!host.includes('.') || /^\d{1,3}(?:\.\d{1,3}){3}$/u.test(host) || host.includes(':')) return host
+  const labels = host.split('.')
+  const suffix = labels.slice(-2).join('.')
+  return COMPOUND_PUBLIC_SUFFIXES.has(suffix) && labels.length >= 3
+    ? labels.slice(-3).join('.')
+    : suffix
+}
 
 function safeRelative(relative) {
   if (typeof relative !== 'string' || path.isAbsolute(relative) || relative.includes('\\') ||
@@ -96,16 +110,17 @@ function validateReview(doc, episode, airDate, register) {
     if (row.prior_view !== sourceEvent.stance || row.date !== sourceEvent.date || row.linked_call_id !== sourceEvent.linked_call_id) throw Error('EVENT_SCOPE_REVIEW_PRIOR_IDENTITY')
     const urls = new Set()
     const domains = new Set()
+    const evidenceFloor = sourceEvent.date <= airDate ? sourceEvent.date : null
     const validIdentity = source => {
       if (!source || typeof source !== 'object' || Array.isArray(source) ||
           !['official', 'secondary', 'news'].includes(source.kind) ||
           typeof source.title !== 'string' || source.title.trim().length < 2 ||
-          !DATE.test(source.as_of ?? '') || source.as_of > airDate || typeof source.url !== 'string') return false
+          !DATE.test(source.as_of ?? '') || source.as_of > airDate ||
+          (evidenceFloor !== null && source.as_of < evidenceFloor) || typeof source.url !== 'string') return false
       try {
         const parsed = new URL(source.url)
         if (!['http:', 'https:'].includes(parsed.protocol) || !parsed.hostname || urls.has(parsed.href)) return false
-        const labels = parsed.hostname.toLowerCase().split('.').filter(Boolean)
-        const domain = labels.slice(-2).join('.')
+        const domain = registrableDomain(parsed.hostname)
         if (!domain || domains.has(domain)) return false
         urls.add(parsed.href); domains.add(domain)
         return true

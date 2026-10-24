@@ -1,0 +1,98 @@
+{
+  "schema": "c04-r4-author-union/v1",
+  "reference_controller_task": "task_e_6adc0a65784083239950d8986d49e194",
+  "reference_unique_counts": {
+    "tests": 442,
+    "pass": 442
+  },
+  "files": [
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/prepare-prior-debt.test.mjs",
+    "podcast/tools/lib/prior-debt-context.test.mjs",
+    "podcast/tools/run-cowork-handoff.test.mjs",
+    "podcast/tools/lib/friday-fixed-units.test.mjs",
+    "podcast/tools/run-podcast-delivery-job.test.mjs"
+  ],
+  "pins": [
+    {
+      "path": "podcast/tools/event-runtime-scope.test.mjs",
+      "sha256": "29df5d4e334c3b2ff23fe359f4f4df987f915bab328753ff64c10afca7710c50",
+      "bytes": 18179
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "sha256": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2",
+      "bytes": 28438
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+      "bytes": 251694
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-context.test.mjs",
+      "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00",
+      "bytes": 3173
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6",
+      "bytes": 19364
+    },
+    {
+      "path": "podcast/tools/prepare-prior-debt.test.mjs",
+      "sha256": "5397fb8fe3a9d61e0b1679bbf9fd31f4d4490de2350fc0c416d5b615a7c55b11",
+      "bytes": 8970
+    },
+    {
+      "path": "podcast/tools/lib/prior-debt-context.test.mjs",
+      "sha256": "bb3da1ccfe8eab1d0539ee1cee081f49bf7120975f0692b5c663542d02daeabc",
+      "bytes": 3495
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.test.mjs",
+      "sha256": "94dc9af453cebae24f34df0d39a3d0454a35a74f07085df82c8e4d6b1636e10f",
+      "bytes": 40485
+    },
+    {
+      "path": "podcast/tools/lib/friday-fixed-units.test.mjs",
+      "sha256": "df6cf073c08f78fd68e29f731e61b4aa7c5409c8690d18fc9716713af0624b29",
+      "bytes": 14846
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+      "sha256": "4e39312bccdbfdd30844ce17774e1f842112aa5317f1668e98d7bbb9b5e1bbf3",
+      "bytes": 119677
+    }
+  ],
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/prepare-prior-debt.test.mjs",
+    "podcast/tools/lib/prior-debt-context.test.mjs",
+    "podcast/tools/run-cowork-handoff.test.mjs",
+    "podcast/tools/lib/friday-fixed-units.test.mjs",
+    "podcast/tools/run-podcast-delivery-job.test.mjs"
+  ],
+  "executed_for_R4": true,
+  "runtime": "v22.22.2",
+  "result": {
+    "tests": 444,
+    "pass": 444,
+    "fail": 0,
+    "added_owned_tests": 2
+  },
+  "raw_stdout": "author/raw/union.stdout",
+  "raw_stderr": "author/raw/union.stderr",
+  "raw_exit": "author/raw/union.exit"
+}

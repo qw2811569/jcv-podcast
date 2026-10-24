@@ -1,0 +1,11 @@
+--- reference/r3-pi-consumer-probes.mjs
++++ author/working/consumer-probes.mjs
+@@ -5,7 +5,7 @@
+ import assert from 'node:assert/strict'
+ import {pathToFileURL} from 'node:url'
+ import {basic,temp,put,receipt,cleanups,project,write,context} from './fixtures.mjs'
+-const C='/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024',T=C+'/podcast/tools'
++const C='/workspace/jcv-podcast',T=C+'/podcast/tools'
+ const {preparePriorDebt}=await import(pathToFileURL(T+'/prepare-prior-debt.mjs'))
+ const {checkFridayEvents}=await import(pathToFileURL(T+'/check-friday-events.mjs'))
+ const s=fs.readFileSync(T+'/check-friday-events.test.mjs','utf8')

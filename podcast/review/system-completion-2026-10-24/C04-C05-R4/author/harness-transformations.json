@@ -1,0 +1,101 @@
+{
+  "schema": "c04-r4-harness-transformations/v1",
+  "allowed_transformations": [
+    "source absolute root",
+    "same-directory fixtures import via working filename",
+    "first-review-fixture-driver path"
+  ],
+  "files": [
+    {
+      "reference": "r3-pi-fixtures.mjs",
+      "working": "fixtures.mjs",
+      "before": {
+        "sha256": "28407e6c46781546245006f2af2bc65ffb2657375b1e5abc06f1946013c93da3",
+        "bytes": 5363
+      },
+      "after": {
+        "sha256": "2d9e291e18b803d8195e9d62694bc25dc46066cd9d82e64ab54c3c947201d3e9",
+        "bytes": 5306
+      },
+      "unified_diff": "author/transformation-fixtures.mjs.diff"
+    },
+    {
+      "reference": "first-review-fixture-driver.mjs",
+      "working": "first-review-fixture-driver.mjs",
+      "before": {
+        "sha256": "fe784b5fd1289d9432d92c1d2a93975ee68e08dc4fec570aff034b557b42bd3a",
+        "bytes": 17339
+      },
+      "after": {
+        "sha256": "27696b00fa4095e917db5d2e25c6864e526c5ba307073d6ccac2c90a363d2954",
+        "bytes": 17276
+      },
+      "unified_diff": "author/transformation-first-review-fixture-driver.mjs.diff"
+    },
+    {
+      "reference": "r3-pi-r1-matrix.mjs",
+      "working": "r1-matrix.mjs",
+      "before": {
+        "sha256": "340811ac58f43c00333924330cca3fdeed25f3481c184cb9261f44c4e3574969",
+        "bytes": 20263
+      },
+      "after": {
+        "sha256": "e60034231d5521584aaa57085896c21543d40aae6df6e97fcdbd873e49301f15",
+        "bytes": 20098
+      },
+      "unified_diff": "author/transformation-r1-matrix.mjs.diff"
+    },
+    {
+      "reference": "r3-pi-normal-chain.mjs",
+      "working": "normal-chain.mjs",
+      "before": {
+        "sha256": "3379cfbb6d4f700535d137afb303e9292eba6103cccf11e7d16557e792bfd018",
+        "bytes": 11510
+      },
+      "after": {
+        "sha256": "9874f01a3c6f7352532712cdf2923bf3541d375f9bd05b845640336c0fc9d9d3",
+        "bytes": 11453
+      },
+      "unified_diff": "author/transformation-normal-chain.mjs.diff"
+    },
+    {
+      "reference": "r3-pi-consumer-probes.mjs",
+      "working": "consumer-probes.mjs",
+      "before": {
+        "sha256": "7af1a3f2fca79322ac9275f7a0a07a07c773911578fed9e94d2dc8b4fe5f20a5",
+        "bytes": 4848
+      },
+      "after": {
+        "sha256": "222d6307739623a2725c9c40fb21c9782fcd7a9e5a434b6e4b365a2d36cc5691",
+        "bytes": 4791
+      },
+      "unified_diff": "author/transformation-consumer-probes.mjs.diff"
+    },
+    {
+      "reference": "r3-pi-friday-compatibility.mjs",
+      "working": "friday-compatibility.mjs",
+      "before": {
+        "sha256": "ececa57929cfa78329a414ca16a466940db58f5bed69a1a2364bf398671fe87e",
+        "bytes": 3388
+      },
+      "after": {
+        "sha256": "7abe7a47a6b79e2e4563529a4e1add3d8f2078c0a0e0d74c8c089fafc7fe2991",
+        "bytes": 3331
+      },
+      "unified_diff": "author/transformation-friday-compatibility.mjs.diff"
+    },
+    {
+      "reference": "r3-pi-positive-boundaries-complete-fixture.mjs",
+      "working": "positive-boundaries-complete-fixture.mjs",
+      "before": {
+        "sha256": "725b5a2bead662555b47e4b350dcad3c989121e52f5dddd9effa4f2124cfc073",
+        "bytes": 7524
+      },
+      "after": {
+        "sha256": "7ba3e7190712de0b98ae6974b7dbe50611bb4edf76063eec30ce6e075a7dee68",
+        "bytes": 7467
+      },
+      "unified_diff": "author/transformation-positive-boundaries-complete-fixture.mjs.diff"
+    }
+  ]
+}
