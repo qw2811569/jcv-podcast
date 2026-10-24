@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-10-24T01:36:42.596369+00:00",
+  "finished_at": "2026-10-24T01:36:42.602632+00:00",
+  "exit": 0,
+  "argv": [
+    "git",
+    "rev-parse",
+    "HEAD"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S1/baseline-local.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C02-S1/baseline-local.stderr",
+  "stdout_sha256": "aa67d24f0dc3db0aea349919ab894402b0df517a0b75faf1e5d4de3b536038af",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-24T01:43:54.420029+00:00",
+  "finished_at": "2026-10-24T01:43:55.999965+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adc0bb2696c8323b6fbf2bf34a1f8bd"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S1/status-014354.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C02-S1/status-014354.stderr",
+  "stdout_sha256": "f160742a5162112ce24f5ae0b8497213904059c1831222d6515b87d1267431f3",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,22 @@
+{
+  "started_at": "2026-10-24T01:36:44.477225+00:00",
+  "finished_at": "2026-10-24T01:36:52.349280+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "cloud",
+    "exec",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--branch",
+    "p3/calendar-fresh-s1-20261024",
+    "--attempts",
+    "1",
+    "<exact prompt in podcast/review/system-completion-2026-10-24/C02-S1/calendar-fresh-s1-prompt.md>"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C02-S1/calendar-fresh-s1-submit.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C02-S1/calendar-fresh-s1-submit.stderr",
+  "stdout_sha256": "249efd713e2cf091a4a62a6aa1518c769633934ba6de45de6ddf0b7e8682e29c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
