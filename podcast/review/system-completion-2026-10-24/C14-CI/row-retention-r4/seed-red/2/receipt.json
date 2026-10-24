@@ -1,0 +1,73 @@
+{
+  "source": "podcast/tools/friday-recovery-busy.test.mjs",
+  "sourceSha256": "4a19f2dd40fea1a795ba6314ec2fbf2b2b06898529cf3c0221d6c0c85e8244b9",
+  "root": "/tmp/cowork-brief-fri-SXsa3M/docs/self-media/podcast",
+  "helperExecuted": true,
+  "loaderChange": "append export; original test registration disabled; helper body and import.meta dirname unchanged",
+  "packs": [
+    {
+      "path": "ep60/editorial-intake-sources/postclose/market-pack.postclose.json",
+      "bytes": 139,
+      "sha256": "d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b",
+      "asOf": "2026-10-22",
+      "sessionDates": [
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-21",
+        "2026-10-22"
+      ],
+      "rows": [],
+      "synthetic": null
+    },
+    {
+      "path": "ep60/market-pack.json",
+      "bytes": 176,
+      "sha256": "ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531",
+      "asOf": "2026-10-22",
+      "sessionDates": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01"
+      ],
+      "rows": [],
+      "synthetic": null
+    }
+  ],
+  "parentRefs": [
+    {
+      "parent": "ep60/cowork/brief.research.json",
+      "path": "ep60/editorial-intake-sources/postclose/market-pack.postclose.json",
+      "expectedSha256": "d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b",
+      "actualSha256": "d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b",
+      "hashMatched": true,
+      "bytesMatched": true
+    },
+    {
+      "parent": "ep60/editorial-intake.postclose-delta.json",
+      "path": "ep60/editorial-intake-sources/postclose/market-pack.postclose.json",
+      "expectedSha256": "d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b",
+      "actualSha256": "d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b",
+      "hashMatched": true,
+      "bytesMatched": true
+    }
+  ],
+  "preclose": {
+    "path": "ep60/editorial-intake.preclose.json",
+    "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f"
+  },
+  "airDate": "2026-10-23(Fri)",
+  "marketDelta": {
+    "before_as_of": "2026-10-22(Thu)",
+    "after_as_of": "2026-10-22(Thu)",
+    "new_sessions": [],
+    "rows": []
+  },
+  "precloseRefMatched": true,
+  "contract": {
+    "nonemptyDualMarket": false,
+    "noAirdateRows": true,
+    "lastCompleteAsOf": true,
+    "deltaEmpty": true,
+    "refsMatched": true
+  }
+}

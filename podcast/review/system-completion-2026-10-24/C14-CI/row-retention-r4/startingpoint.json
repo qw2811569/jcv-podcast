@@ -1,0 +1,22 @@
+{
+  "acceptedBase": "f709ca7c283e6e49c60012bdeb39e01574895d62",
+  "unacceptedNativeSourceSeal": "d573be80b0df267aaf170db74f1075dbd0e7daed",
+  "previousVerdict": "REJECT; source adopted0",
+  "paths": [
+    ".github/workflows/podcast-ci.yml",
+    "podcast/tools/friday-card-scope.test.mjs",
+    "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+    "podcast/tools/friday-recovery-busy.test.mjs",
+    "podcast/tools/friday-recovery-launcher.test.mjs",
+    "podcast/tools/friday-recovery-render.test.mjs",
+    "podcast/tools/lib/friday-cards-retry.test.mjs",
+    "podcast/tools/lib/friday-runtime-resources.test.mjs",
+    "podcast/tools/post-close-trigger.sh",
+    "podcast/tools/post-close-trigger.test.mjs",
+    "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+    "podcast/tools/testlib/friday-generation-authority-fixture.mjs"
+  ],
+  "exactBytesMatched": true,
+  "localSourceAuthorship": false,
+  "note": "Native source-only delta staged as UNACCEPTED starting point, not adopted root source"
+}

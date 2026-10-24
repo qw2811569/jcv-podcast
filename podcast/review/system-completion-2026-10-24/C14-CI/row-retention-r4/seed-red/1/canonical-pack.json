@@ -1,0 +1,11 @@
+{
+  "schema_version": "market-pack/v1",
+  "episode": 60,
+  "as_of": "2026-10-22",
+  "session_dates": [
+    "2026-09-29",
+    "2026-09-30",
+    "2026-10-01"
+  ],
+  "rows": []
+}

@@ -1,0 +1,133 @@
+(node:3533523) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/helper-export-loader.mjs", pathToFileURL("./")); register("/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/helper-export-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ actual helper podcast/tools/friday-card-scope.test.mjs retains synthetic nonempty dual market (1999.572931ms)
+ℹ {"source":"podcast/tools/friday-card-scope.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":0,"sha256":"d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b"},{"path":"ep60/market-pack.json","rows":0,"sha256":"ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531"}],"contract":{"nonemptyDualMarket":false,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+✖ actual helper podcast/tools/friday-legacy-usage-accounting.test.mjs retains synthetic nonempty dual market (560.443921ms)
+ℹ {"source":"podcast/tools/friday-legacy-usage-accounting.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":0,"sha256":"d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b"},{"path":"ep60/market-pack.json","rows":0,"sha256":"ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531"}],"contract":{"nonemptyDualMarket":false,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+✖ actual helper podcast/tools/friday-recovery-busy.test.mjs retains synthetic nonempty dual market (568.080644ms)
+ℹ {"source":"podcast/tools/friday-recovery-busy.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":0,"sha256":"d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b"},{"path":"ep60/market-pack.json","rows":0,"sha256":"ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531"}],"contract":{"nonemptyDualMarket":false,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+✖ actual helper podcast/tools/friday-recovery-launcher.test.mjs retains synthetic nonempty dual market (452.357814ms)
+ℹ {"source":"podcast/tools/friday-recovery-launcher.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":0,"sha256":"d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b"},{"path":"ep60/market-pack.json","rows":0,"sha256":"ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531"}],"contract":{"nonemptyDualMarket":false,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+✖ actual helper podcast/tools/friday-recovery-render.test.mjs retains synthetic nonempty dual market (530.583919ms)
+ℹ {"source":"podcast/tools/friday-recovery-render.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":0,"sha256":"d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b"},{"path":"ep60/market-pack.json","rows":0,"sha256":"ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531"}],"contract":{"nonemptyDualMarket":false,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+✖ actual helper podcast/tools/lib/friday-runtime-resources.test.mjs retains synthetic nonempty dual market (456.430318ms)
+ℹ {"source":"podcast/tools/lib/friday-runtime-resources.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":0,"sha256":"d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b"},{"path":"ep60/market-pack.json","rows":0,"sha256":"ff20dddcc69d37bbe1f166d4477eb0e1ce2d411a47b5166ba1e776678d6dd531"}],"contract":{"nonemptyDualMarket":false,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4790.87495
+
+✖ failing tests:
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs:10:40
+✖ actual helper podcast/tools/friday-card-scope.test.mjs retains synthetic nonempty dual market (1999.572931ms)
+  AssertionError [ERR_ASSERTION]: current and canonical packs must each retain actual 10/22 TWSE/TPEX ordinary_share rows with breadth50
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs:23:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs:10:40
+✖ actual helper podcast/tools/friday-legacy-usage-accounting.test.mjs retains synthetic nonempty dual market (560.443921ms)
+  AssertionError [ERR_ASSERTION]: current and canonical packs must each retain actual 10/22 TWSE/TPEX ordinary_share rows with breadth50
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs:23:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs:10:40
+✖ actual helper podcast/tools/friday-recovery-busy.test.mjs retains synthetic nonempty dual market (568.080644ms)
+  AssertionError [ERR_ASSERTION]: current and canonical packs must each retain actual 10/22 TWSE/TPEX ordinary_share rows with breadth50
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs:23:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs:10:40
+✖ actual helper podcast/tools/friday-recovery-launcher.test.mjs retains synthetic nonempty dual market (452.357814ms)
+  AssertionError [ERR_ASSERTION]: current and canonical packs must each retain actual 10/22 TWSE/TPEX ordinary_share rows with breadth50
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs:23:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs:10:40
+✖ actual helper podcast/tools/friday-recovery-render.test.mjs retains synthetic nonempty dual market (530.583919ms)
+  AssertionError [ERR_ASSERTION]: current and canonical packs must each retain actual 10/22 TWSE/TPEX ordinary_share rows with breadth50
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs:23:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs:10:40
+✖ actual helper podcast/tools/lib/friday-runtime-resources.test.mjs retains synthetic nonempty dual market (456.430318ms)
+  AssertionError [ERR_ASSERTION]: current and canonical packs must each retain actual 10/22 TWSE/TPEX ordinary_share rows with breadth50
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs:23:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

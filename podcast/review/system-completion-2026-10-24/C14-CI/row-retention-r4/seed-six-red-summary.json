@@ -1,0 +1,80 @@
+[
+  {
+    "source": "podcast/tools/friday-card-scope.test.mjs",
+    "currentRows": 0,
+    "canonicalRows": 0,
+    "parentRefs": 2,
+    "contract": {
+      "nonemptyDualMarket": false,
+      "noAirdateRows": true,
+      "lastCompleteAsOf": true,
+      "deltaEmpty": true,
+      "refsMatched": true
+    }
+  },
+  {
+    "source": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+    "currentRows": 0,
+    "canonicalRows": 0,
+    "parentRefs": 2,
+    "contract": {
+      "nonemptyDualMarket": false,
+      "noAirdateRows": true,
+      "lastCompleteAsOf": true,
+      "deltaEmpty": true,
+      "refsMatched": true
+    }
+  },
+  {
+    "source": "podcast/tools/friday-recovery-busy.test.mjs",
+    "currentRows": 0,
+    "canonicalRows": 0,
+    "parentRefs": 2,
+    "contract": {
+      "nonemptyDualMarket": false,
+      "noAirdateRows": true,
+      "lastCompleteAsOf": true,
+      "deltaEmpty": true,
+      "refsMatched": true
+    }
+  },
+  {
+    "source": "podcast/tools/friday-recovery-launcher.test.mjs",
+    "currentRows": 0,
+    "canonicalRows": 0,
+    "parentRefs": 2,
+    "contract": {
+      "nonemptyDualMarket": false,
+      "noAirdateRows": true,
+      "lastCompleteAsOf": true,
+      "deltaEmpty": true,
+      "refsMatched": true
+    }
+  },
+  {
+    "source": "podcast/tools/friday-recovery-render.test.mjs",
+    "currentRows": 0,
+    "canonicalRows": 0,
+    "parentRefs": 2,
+    "contract": {
+      "nonemptyDualMarket": false,
+      "noAirdateRows": true,
+      "lastCompleteAsOf": true,
+      "deltaEmpty": true,
+      "refsMatched": true
+    }
+  },
+  {
+    "source": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+    "currentRows": 0,
+    "canonicalRows": 0,
+    "parentRefs": 2,
+    "contract": {
+      "nonemptyDualMarket": false,
+      "noAirdateRows": true,
+      "lastCompleteAsOf": true,
+      "deltaEmpty": true,
+      "refsMatched": true
+    }
+  }
+]
