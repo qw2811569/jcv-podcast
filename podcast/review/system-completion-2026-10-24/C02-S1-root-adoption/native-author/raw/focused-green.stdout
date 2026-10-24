@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: C02-S1-fresh consumption accepts real append and no-op while preserving source identity
+ok 1 - C02-S1-fresh consumption accepts real append and no-op while preserving source identity
+  ---
+  duration_ms: 45.561769
+  type: 'test'
+  ...
+# Subtest: C02-S1-stale brand rejects every source drift and missing source through both APIs
+ok 2 - C02-S1-stale brand rejects every source drift and missing source through both APIs
+  ---
+  duration_ms: 75.713393
+  type: 'test'
+  ...
+# Subtest: C02-S1-private provenance rejects foreign root path generation refs and forged snapshots
+ok 3 - C02-S1-private provenance rejects foreign root path generation refs and forged snapshots
+  ---
+  duration_ms: 22.548065
+  type: 'test'
+  ...
+# Subtest: C02-S1-bundle and path drift fail fresh while legacy static values remain exact
+ok 4 - C02-S1-bundle and path drift fail fresh while legacy static values remain exact
+  ---
+  duration_ms: 10.760315
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 388.42033

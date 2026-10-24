@@ -1,0 +1,84 @@
+{
+  "schema": "p3-c02-s1-root-source-adoption/v1",
+  "at": "2026-10-24T02:06:55.096335+00:00",
+  "rootPredecessor": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "candidateSeal": "3333a607522f625708b7eaf38a8f5399feda29cb",
+  "nativeTask": "task_e_6adc0bb2696c8323b6fbf2bf34a1f8bd",
+  "nativeFullDiffSha256": "59d90928e7d60e98be57d0c3dcb1939471614879132264da4e24dfb3df0dcec8",
+  "sourceOnlyDiffSha256": "ac2e99349349d588c193fbe908000391376852e13204647317efc83024080e1e",
+  "piThread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "piNativeFinal": "2026-10-24T02:03:10.518Z",
+  "piVerdict": "SOURCE_FRESH_PRIMITIVE_ACCEPTED_NARROW",
+  "mcpIsError": false,
+  "controllerTests": 24,
+  "independentPiTests": 65,
+  "testsNotCombinedAsUniqueSuite": true,
+  "qualityQualifications": [
+    {
+      "id": "Q1",
+      "kind": "metadata_fidelity",
+      "finding": "author focused/regression exact argv lists nonexistent optional market-closure.test.mjs; do not infer past existence or rewrite argv",
+      "disposition": "do not rely on those exact invocation claims; controller actual Node24 two-existing-entry raw and independent direct source probe support acceptance"
+    },
+    {
+      "id": "Q2",
+      "kind": "unit_coverage_gap",
+      "finding": "author five source cases alternate drift/missing; not ten cases",
+      "author_cases": {
+        "annual.json": "drift",
+        "twse.pdf": "missing",
+        "twse.txt": "drift",
+        "tpex.json": "missing",
+        "tpex.txt": "drift"
+      },
+      "disposition": "independently ran all ten source/mode combinations through both APIs; no author assertion/source changes"
+    },
+    {
+      "id": "Q3",
+      "kind": "proof_layer_precision",
+      "finding": "author modified bundle day/market/descriptor cases retain old G and mainly prove digest fence",
+      "disposition": "14 independently rehashed malformed-generation semantic reader cases plus canonical check; source trust unchanged"
+    }
+  ],
+  "actualSourceChangedPaths": [
+    "podcast/tools/lib/closure-witness.mjs",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/lib/market-closure.mjs"
+  ],
+  "optionalFourthPathNotFabricated": true,
+  "pins": [
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "beforeBytes": 11742,
+      "beforeSha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932",
+      "afterBytes": 13541,
+      "afterSha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.test.mjs",
+      "beforeBytes": 12816,
+      "beforeSha256": "03776c8f377c46c06d5213b22d7db4e86883ccac7659e692f73aae762e2b08c6",
+      "afterBytes": 20895,
+      "afterSha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141"
+    },
+    {
+      "path": "podcast/tools/lib/market-closure.mjs",
+      "beforeBytes": 2084,
+      "beforeSha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412",
+      "afterBytes": 2509,
+      "afterSha256": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363"
+    }
+  ],
+  "sourceAdopted": true,
+  "allConsumersAccepted": false,
+  "C02Done": false,
+  "native": false,
+  "formal": false,
+  "diffRepresentationCaveat": {
+    "initialStrictByteComparisonStoppedBeforeSourceMutation": true,
+    "piDiffSha256": "3fc307287abb481404c0c32a2ebfe9c9731f6f492e7e3f14014bae5b7639d757",
+    "reason": "different unified context lengths; all three full-index paths/preimage/postimage headers exact",
+    "computedPatchIsFromExactAcceptedGitBase": true
+  },
+  "completedAt": "2026-10-24T02:06:55.101624+00:00"
+}

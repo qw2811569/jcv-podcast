@@ -1,0 +1,1416 @@
+{
+  "schema": "c02-s1-pi-evidence-manifest/v1",
+  "at": "2026-10-24T02:02:36.042610+00:00",
+  "source_subject": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/source-subject.json",
+  "reads": [
+    {
+      "path": "/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md",
+      "bytes": 40065,
+      "sha256": "b8363bc835d6f09204afab2ed8b10c7a7a7e7e7147d3b6e3ec7d43ddf3f55ac9",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/.pi/agent/skills/codebase-memory/SKILL.md",
+      "bytes": 5137,
+      "sha256": "8efe4aa10efa92b52148cce5840abac552b92e5dc3af567e5d167a5e33624db1",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/package-lock.json",
+      "bytes": 4729,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/package.json",
+      "bytes": 12991,
+      "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/allowlist.json",
+      "bytes": 357,
+      "sha256": "a5ae3689aeb3b42b82058850f753843dc03bd7b94959f1be907b6050bcae046b",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/baseline-dirty.json",
+      "bytes": 639,
+      "sha256": "92bf19bc860fb5159c8e55c382a7d8a3a5fef3fd01e29b0e2237fbf8abc984a2",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/baseline-dirty.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/baseline-dirty.stdout",
+      "bytes": 527,
+      "sha256": "4bbdc8f018a451e08ac7540a6e67b75cdc21329117f5312f8b3ae6df3465510a",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/baseline-local.json",
+      "bytes": 623,
+      "sha256": "652a639d397b3513b8fd0ee8553f563e19c6e5c99289e632eeb88b55327402d7",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/baseline-local.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/baseline-local.stdout",
+      "bytes": 41,
+      "sha256": "aa67d24f0dc3db0aea349919ab894402b0df517a0b75faf1e5d4de3b536038af",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/baseline-remote.json",
+      "bytes": 679,
+      "sha256": "ba70cdd164085872d6197d5c519e13f0c4b30b0061ce52b81cc2835b157a0c8f",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/baseline-remote.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/baseline-remote.stdout",
+      "bytes": 82,
+      "sha256": "21e5304df377bbb0860027112f5b0e5594fde7460666277b951ccb359d1e3e0a",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/calendar-fresh-s1-prompt.md",
+      "bytes": 8518,
+      "sha256": "dae6c24c1d1cf0074266b992e852c615ffacf82626e9d37f0863925533afbd31",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/calendar-fresh-s1-submit.json",
+      "bytes": 878,
+      "sha256": "f82786b5b55b261d63e3c234482bcb63e00cc93353d03427e9627312005ec658",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/calendar-fresh-s1-submit.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/calendar-fresh-s1-submit.stdout",
+      "bytes": 72,
+      "sha256": "249efd713e2cf091a4a62a6aa1518c769633934ba6de45de6ddf0b7e8682e29c",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/cloud-list-preflight.json",
+      "bytes": 647,
+      "sha256": "b307257bb36426f373909ca68cfb626fe80f25b37f3a9af04f1099411ecc1816",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/cloud-list-preflight.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/cloud-list-preflight.stdout",
+      "bytes": 10962,
+      "sha256": "6b582f9dc0e15b3ea1eb53a92cb70dfa84bf4a226363acdda19ec38820673dda",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/codex-version.json",
+      "bytes": 611,
+      "sha256": "4346ad371b592338593d23703639e148e264809c91fbeca2bd8d949ea470ad91",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/codex-version.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/codex-version.stdout",
+      "bytes": 18,
+      "sha256": "22054e4b428e0a164a766c17aa80feb64ce2fab392aa0abb260d2164b10e4f18",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/controller-focused.json",
+      "bytes": 4710,
+      "sha256": "e72c5408fdc7efc2fac9b51ff819f8eaff7e02b01ee9851884cfd28c36ad407a",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "semantic source/evidence reading"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/controller-focused.py",
+      "bytes": 2381,
+      "sha256": "4f56b233e80a092d5865ff692688d8fd25b2a57f62b7dea5e61828544f0dfd9e",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/controller-focused.stderr.gz",
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "gzip original stream"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/controller-focused.stdout.gz",
+      "bytes": 1657,
+      "sha256": "a789dd7179e3f46ae67297e3b1f8b6106dd6a05c09f99afef81df4e8d83c606e",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "gzip original stream"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/controller-recover.py",
+      "bytes": 4569,
+      "sha256": "8050ef61e5c93d952bff991bb55f3a134af2d1ed66d64d52ef0d4754be94282c",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/dependencies.mjs",
+      "bytes": 462,
+      "sha256": "ddd9e11ed580554224302a52348c7cfe417f8e0d98da731014264892cd4f7124",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/dependency-before.json",
+      "bytes": 516,
+      "sha256": "e3a5b909dc35911f459249c8b013c3671f03a73be148e3701159acb742b69c9e",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/dependency-before.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/dependency-before.stdout",
+      "bytes": 6773,
+      "sha256": "d8175e2d728bce3bac6706415b76a9f7e8304c63ebc70e0e54823794616711b8",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "semantic source/evidence reading"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/dependency-check.mjs",
+      "bytes": 1846,
+      "sha256": "2aa3a67f4ded93e0dff4051bac964f48a57bf8f6922cd44f619444cf8407ee6c",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/dispatch.json",
+      "bytes": 1146,
+      "sha256": "078be5f9e2491b5f795f2f9935a8d602a55341831893f57ec0b51cdfb0857e19",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/dispatch.py",
+      "bytes": 8111,
+      "sha256": "7d91f0423ee218c55e127838f35a02af66f2341a9ae2cd38ddcfc1ae94eab856",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/native-diff.json",
+      "bytes": 688,
+      "sha256": "98991076c2b1b3e7fb4def6bf719050cdbe637cdc67bbbfaa8d877f6400fb6f5",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/native-diff.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/native-diff.stdout",
+      "bytes": 82028,
+      "sha256": "59d90928e7d60e98be57d0c3dcb1939471614879132264da4e24dfb3df0dcec8",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/native-full.diff",
+      "bytes": 82028,
+      "sha256": "59d90928e7d60e98be57d0c3dcb1939471614879132264da4e24dfb3df0dcec8",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "native source/evidence patch"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/native-task-source-receipt.json",
+      "bytes": 1419,
+      "sha256": "7f00c2f8d074c32deae2867546a22c0ea0c35d01d476fcce9e8926e5dce29837",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/preflight.json",
+      "bytes": 1644,
+      "sha256": "56bf6d264408bb701891b4d97fec287500bca497725b964fd120446dafd03f09",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/recovery-controller-caveat.json",
+      "bytes": 742,
+      "sha256": "765601879ee76ad2b2cc48b4540b19f0ca0e41a9146733f3b53d5a557001bc4e",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/design/controller-final-readback.json",
+      "bytes": 8368,
+      "sha256": "83ca3651fa59c2253b0615665fff705276fef97a6f7b0149b1977807f0cff159",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/design/native-final.txt",
+      "bytes": 491,
+      "sha256": "857535463920ae8db29d8a2e0241a1127514d842e0451b3abd0c5d64ef4c100e",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/design/native-session-final.json",
+      "bytes": 1262,
+      "sha256": "5e1eb2450bf5d54c1118b85fa32c07df27b800a7e01f6721053244876f6f8720",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/design/report.json",
+      "bytes": 22144,
+      "sha256": "302efd02524b2258f6c2bca2da51911bd852a284d1dc6fb6499a631f17eb6a33",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/design/report.md",
+      "bytes": 32030,
+      "sha256": "0970692a0b9bee462628800dc300df7ec481794d2d398221319b531bae29ae2a",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/environment-source-dispatch.json",
+      "bytes": 2870,
+      "sha256": "c98c37ec98e53b470100c62713222d8d849e326c8c5a21bee671109dd4ef3611",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/counterexamples.json",
+      "bytes": 993,
+      "sha256": "ef2edd9bc3209e3b20e2e9fb229ced7a97794f03b664e5517c738a26a343d1ef",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/counterexamples.mjs",
+      "bytes": 6646,
+      "sha256": "8591f92ef46d4ca76b5ef0e3f3a3a4129ad6fa293b53fd00412573463e6e215f",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/counterexamples.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/counterexamples.stdout",
+      "bytes": 2846,
+      "sha256": "3e016a1c59b0754741bc7256ff0439a965cca24808d3243451295ac8436ee282",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/producer.json",
+      "bytes": 1019,
+      "sha256": "2577c937533a9fd9a60aa9fca612e0ce5bbe05373986cf98946e42319de93bb7",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/producer.stdout",
+      "bytes": 2182,
+      "sha256": "689f2aa0ddafe98defb221197345b1a40a7d75f0b3285d47fb3db1a6c79cef78",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/report.md",
+      "bytes": 8051,
+      "sha256": "8d9815157e260b90f9733336c41ad862276f54ef8ac71d9cebaf16eb836fef6e",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/review-candidate.json",
+      "bytes": 14354,
+      "sha256": "f5e91dca62217600b8678933ed0d1fef67e4fdd056cbf86dd7ca3682c1c6ba63",
+      "uses": [
+        "semantic source/evidence reading",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/review-package.json",
+      "bytes": 5023,
+      "sha256": "e18f4f8116d70c807953fcbd2768ff3778f5b734caa7308f8c006959ff76ecaa",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/seed-provenance.json",
+      "bytes": 4948,
+      "sha256": "3547c3ee249d9a917bad3bf8350bebdc74f3bd779f0cce3cac8ebc91cb756ac3",
+      "uses": [
+        "semantic source/evidence reading",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/shared-context.json",
+      "bytes": 678,
+      "sha256": "fe617abf330cdf0e3936a684341040e4c1dfe863698dd11c7d405ffe48c8d2f0",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/shared-context.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/shared-context.stdout",
+      "bytes": 221,
+      "sha256": "72b9a903b828a3468bb5ab7d432895a0213b3430453ac5e0b087ef94a615b45c",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/status-013836.json",
+      "bytes": 668,
+      "sha256": "1cc0298164e37cc8721d69e6d6b9eb8d5ddd26f4e1a54282efa4c0afa5149147",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/status-013836.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/status-013836.stdout",
+      "bytes": 87,
+      "sha256": "710fcd6415b1a675af8310c897514536a1ac4aa8c4dd604ac58f7965ee006fbe",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/status-014354.json",
+      "bytes": 668,
+      "sha256": "82b8bb646af5eb22f8ed97e9793cbf8d89f3755c82fcb3dfef673b15e39b84b9",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/status-014354.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/status-014354.stdout",
+      "bytes": 99,
+      "sha256": "f160742a5162112ce24f5ae0b8497213904059c1831222d6515b87d1267431f3",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/work-order.md",
+      "bytes": 8518,
+      "sha256": "dae6c24c1d1cf0074266b992e852c615ffacf82626e9d37f0863925533afbd31",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/AGENTS.md",
+      "bytes": 910,
+      "sha256": "1ad88e857c308e1eeb4d7fd692f2434e4a0cdf0e1fc86a6d0294fc572ff9574e",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/INDEX.md",
+      "bytes": 743,
+      "sha256": "ea39fb662bddcc04abf05db7b2fe9fa5a71fbf1b2ce37099fdf3084643a1d247",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/package-lock.json",
+      "bytes": 4729,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/package.json",
+      "bytes": 12991,
+      "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/INDEX.md",
+      "bytes": 13676,
+      "sha256": "0939cf287db84bdf6d23458f4bfdd198d33e11743bd96466915df66703100094",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json",
+      "bytes": 183535,
+      "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/producer.json",
+      "bytes": 788,
+      "sha256": "fe4a02b0b47dfc80edbbac4f9b045fb1d19f04e1f6f841ed567fc094c23c198b",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/producer.stdout",
+      "bytes": 2086,
+      "sha256": "2e34300d08d1e6da6d07df06a84f0bba0a69751b3a37fc4225526909a4b1b7d3",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/focused-final.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/focused-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author counted run original stream",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/focused-final.stdout",
+      "bytes": 1284,
+      "sha256": "2b1cc59de03db1d8f02bffc4e9b7686d496cfeca83cec839b235a21507de324c",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author counted run original stream",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/focused-green-2.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/focused-green-2.stdout",
+      "bytes": 1284,
+      "sha256": "1bff39a499f9fdca7c4f5b365c5f6a078b148933471f91e940f2b3f1edff5614",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/focused-green.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/focused-green.stdout",
+      "bytes": 1078,
+      "sha256": "27643e22e25d8cd049fb8427ed5b2a709826b2447bb9ae6db7eb78c7e88f23ba",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/green-fence-product.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/green-fence-product.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author counted run original stream",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/green-fence-product.stdout",
+      "bytes": 2732,
+      "sha256": "a44aa296fc91b7b5985477f2909be6aa3fb0a5d5abf96a570fe4ce1d49accde5",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author counted run original stream",
+        "author raw all retained runs",
+        "RED/GREEN counter raw semantic comparison"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/red-fence-prechange.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/red-fence-prechange.stderr",
+      "bytes": 1021,
+      "sha256": "2d5920ebda3face0fcd586db0279224c4a5d600e137f734ce29ae774f2918ae8",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/red-fence-prechange.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/red-fence-product.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/red-fence-product.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author counted run original stream",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/red-fence-product.stdout",
+      "bytes": 2846,
+      "sha256": "b034274188296309d05d377cd4b7b9cdc44296ff492f95c732520fa2789a8502",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author counted run original stream",
+        "author raw all retained runs",
+        "RED/GREEN counter raw semantic comparison"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/regression-final.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/regression-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author counted run original stream",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/regression-final.stdout",
+      "bytes": 5351,
+      "sha256": "a27a086c50a5be3ffe2122130fce6be025f742fbf5ea236959f6e1af29752969",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author counted run original stream",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/regression.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/raw/regression.stdout",
+      "bytes": 5357,
+      "sha256": "6d3b55948c7785bbb236f0812e04c6f54285bbf34e0f2f704caf54d65c9ca532",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "author raw all retained runs"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/red-fence-driver.mjs",
+      "bytes": 6646,
+      "sha256": "8591f92ef46d4ca76b5ef0e3f3a3a4129ad6fa293b53fd00412573463e6e215f",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/design/controller-final-readback.json",
+      "bytes": 8368,
+      "sha256": "83ca3651fa59c2253b0615665fff705276fef97a6f7b0149b1977807f0cff159",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/design/native-final.txt",
+      "bytes": 491,
+      "sha256": "857535463920ae8db29d8a2e0241a1127514d842e0451b3abd0c5d64ef4c100e",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/design/native-session-final.json",
+      "bytes": 1262,
+      "sha256": "5e1eb2450bf5d54c1118b85fa32c07df27b800a7e01f6721053244876f6f8720",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/design/report.json",
+      "bytes": 22144,
+      "sha256": "302efd02524b2258f6c2bca2da51911bd852a284d1dc6fb6499a631f17eb6a33",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/design/report.md",
+      "bytes": 32030,
+      "sha256": "0970692a0b9bee462628800dc300df7ec481794d2d398221319b531bae29ae2a",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/environment-source-dispatch.json",
+      "bytes": 2870,
+      "sha256": "c98c37ec98e53b470100c62713222d8d849e326c8c5a21bee671109dd4ef3611",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/counterexamples.json",
+      "bytes": 993,
+      "sha256": "ef2edd9bc3209e3b20e2e9fb229ced7a97794f03b664e5517c738a26a343d1ef",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/counterexamples.mjs",
+      "bytes": 6646,
+      "sha256": "8591f92ef46d4ca76b5ef0e3f3a3a4129ad6fa293b53fd00412573463e6e215f",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/counterexamples.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/counterexamples.stdout",
+      "bytes": 2846,
+      "sha256": "3e016a1c59b0754741bc7256ff0439a965cca24808d3243451295ac8436ee282",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/producer.json",
+      "bytes": 1019,
+      "sha256": "2577c937533a9fd9a60aa9fca612e0ce5bbe05373986cf98946e42319de93bb7",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/producer.stdout",
+      "bytes": 2182,
+      "sha256": "689f2aa0ddafe98defb221197345b1a40a7d75f0b3285d47fb3db1a6c79cef78",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/readonly/report.md",
+      "bytes": 8051,
+      "sha256": "8d9815157e260b90f9733336c41ad862276f54ef8ac71d9cebaf16eb836fef6e",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/report.json",
+      "bytes": 14222,
+      "sha256": "33481fe33f7e03b4c805913a5ad04bd396b43130a1289966d8895ad816dfde9c",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript",
+        "semantic source/evidence reading"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/report.md",
+      "bytes": 4547,
+      "sha256": "ba21545030d5731f8ae78626c7d77ca99e3c5b9b2db83a31f150b868f51b0822",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/tools/fixtures/research-mainline/twse-holiday-schedule-2026.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/tools/lib/closure-witness.test.mjs",
+      "bytes": 20895,
+      "sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/tools/lib/market-closure.mjs",
+      "bytes": 2509,
+      "sha256": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363",
+      "uses": [
+        "full-byte candidate provenance verification",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/tools/lib/podcast-source-freeze.mjs",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/tools/lib/research-mainline-strategy.mjs",
+      "bytes": 84746,
+      "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/tools/lib/trading-checkpoint.mjs",
+      "bytes": 20890,
+      "sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/tools/prepare-prior-debt.mjs",
+      "bytes": 18757,
+      "sha256": "47b6779bc97176fc6bfc6c5df4f12d55757e23850de5101778e46b6d3b6e8bf6",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 20148,
+      "sha256": "4763638b7e078c9541794cba36d3648ca71bd8e13f8f6fd3f1665cb02d629850",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/tools/prepare-research-mainline-calendar.test.mjs",
+      "bytes": 11223,
+      "sha256": "43fbb13a7b0312101420920ed9259a5eb1240d13dea4d454ba2edb6309923ff1",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/before.json",
+      "bytes": 40516,
+      "sha256": "97d410e100c68a5d68cafc379ff1b2cb6b8e22de91537d3ca202c9717ecc35ba",
+      "uses": [
+        "semantic source/evidence reading"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/dependency-verification.json",
+      "bytes": 4151,
+      "sha256": "6a69444248d31c3877b20dd9672e2d1d539d65c0731ce42186c9c18e42524dc5",
+      "uses": [
+        "semantic source/evidence reading"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/independent-execution.json",
+      "bytes": 2925,
+      "sha256": "248a57ced786fe71e5dcea6c8cfd3dbcc2bcbf36cff2d052f366e27b6db4ba23",
+      "uses": [
+        "semantic source/evidence reading"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/independent-probe.stdout.gz",
+      "bytes": 10318,
+      "sha256": "c72ce6d1559bc28e184bf0accac895a6b0f8be2f94980733dc1a5ecd7cb096cb",
+      "uses": [
+        "own raw product observations"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/original-verification.json",
+      "bytes": 2599,
+      "sha256": "4d2ebcc55495f1675fa9369ef324fb4c1ac8748c7e83390bb75544cd69de2d5f",
+      "uses": [
+        "semantic source/evidence reading"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/prompt.md",
+      "bytes": 7631,
+      "sha256": "b0fbd661aa3ac2d02fb21a2b490b25f827f3a01592a0f934590a6fd2680f796f",
+      "uses": [
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/source-subject.json",
+      "bytes": 20180,
+      "sha256": "9f3d8420bfceb7a452954c333883d59b69a35b177062f3031270770a44303ce4",
+      "uses": [
+        "semantic source/evidence reading",
+        "full-byte initial preservation inventory; semantic ranges recorded by review tool transcript"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/.package-lock.json",
+      "bytes": 4033,
+      "sha256": "794e40a00eb4c1c07e3eec31bb9398dfa294917927484b15a342e4d27b22ae76",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/ajv/dist/2020.js",
+      "bytes": 2894,
+      "sha256": "908e9670b478b2ba126802a221b7e47006f50cf467e2c5dd7935d3dbef10a20a",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/ajv/dist/ajv.js",
+      "bytes": 2841,
+      "sha256": "edaed56fc546f5551b0d6dc2ff2a9cc25c2d6c83318a086eaa8c3ad0b2479297",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/ajv/package.json",
+      "bytes": 4405,
+      "sha256": "1f9033ee5a6515e7d76938b7072941862d1ed228a6879cc7fe10cdeb75107989",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/fast-deep-equal/index.js",
+      "bytes": 1177,
+      "sha256": "eb469e206280321a3878f2335ec98aa2104a155079d8ed83a23029098dccd215",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/fast-deep-equal/package.json",
+      "bytes": 1496,
+      "sha256": "a5c63940db0260739be9e2ac67f3aac268df4db5770420ee4e34e493152f97d2",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/fast-uri/index.js",
+      "bytes": 13202,
+      "sha256": "9d6fdc3569a8fef29d6d30c36e16de1753ebd76895aa6e72a3b1c226eb24cc33",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/fast-uri/package.json",
+      "bytes": 1983,
+      "sha256": "a9fff7e32f1e48fd1f9eee683ff19ab75ac068f6cb62c2261a40d7b5bccbf86a",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/json-schema-traverse/index.js",
+      "bytes": 2428,
+      "sha256": "024191b747afac01b28ff11d744e9f82720bbad5f716163ba5c962eb62aa2350",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/json-schema-traverse/package.json",
+      "bytes": 1004,
+      "sha256": "156fb24af02845c190701360d06dfda35ef04282e34a734289ea9535ad9819ae",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/require-from-string/index.js",
+      "bytes": 866,
+      "sha256": "cb059342a762b955997bf780f3693add176922727f2fa9f11fcaf1b3fc323239",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/node_modules/require-from-string/package.json",
+      "bytes": 511,
+      "sha256": "c0002f7d4c7d7e2a885cf0f97226344902417c3a0980f2beca41962d2bc1f6d8",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/package-lock.json",
+      "bytes": 4729,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/package.json",
+      "bytes": 7674,
+      "sha256": "c939291583241d6723df3b5004b190c273374c630e84e39f6b80d5f48e88f876",
+      "uses": [
+        "installed mapping byte verification, no install or stub"
+      ]
+    }
+  ],
+  "read_scope_note": "full bytes hashed; semantic source/diff/raw reading is bounded to S1; other source-subject control/reference entries are preservation checks, not re-review of unrelated tasks",
+  "written": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/evidence.py",
+      "exists": true,
+      "bytes": 6089,
+      "sha256": "2e98b42f7b0b3bcab7b5ad7b05c7bf486dfb14cbed1a1a00806f2078f4872798",
+      "inode": 12631224
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/run-probe.py",
+      "exists": true,
+      "bytes": 2438,
+      "sha256": "64fcb74a8b231a9b85329de36490bfcd0e441cdda49d93ed2a02aa5c0786b56b",
+      "inode": 12631253
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/independent-probe.mjs",
+      "exists": true,
+      "bytes": 18089,
+      "sha256": "123001461593de0532a47ea41df333e7e2361b17ed50beb67629bc2ede2ceafe",
+      "inode": 12631249
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/finalize.py",
+      "exists": true,
+      "bytes": 12895,
+      "sha256": "fcedf336bd6181189e10b604c7b91cb9d30bbb5380157c8d9f101e9eeef160ea",
+      "inode": 12631298
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/before.json",
+      "exists": true,
+      "bytes": 40516,
+      "sha256": "97d410e100c68a5d68cafc379ff1b2cb6b8e22de91537d3ca202c9717ecc35ba",
+      "inode": 12631226
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/after-preservation.json",
+      "exists": true,
+      "bytes": 45512,
+      "sha256": "a5b35fe980e09c4729f9fbf4b2f111f51a0a8da15b49b98d9aa1bc5fda5bd07c",
+      "inode": 12631300
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/read-receipts.jsonl",
+      "exists": true,
+      "bytes": 90656,
+      "sha256": "2660bb63fe4f5197383ab3cd83659920546a16556b6040bd0e34be7f3dc984dd",
+      "inode": 12631225
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/source-only.diff",
+      "exists": true,
+      "bytes": 22059,
+      "sha256": "3fc307287abb481404c0c32a2ebfe9c9731f6f492e7e3f14014bae5b7639d757",
+      "inode": 12631227
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/original-verification.json",
+      "exists": true,
+      "bytes": 2599,
+      "sha256": "4d2ebcc55495f1675fa9369ef324fb4c1ac8748c7e83390bb75544cd69de2d5f",
+      "inode": 12631228
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/dependency-verification.json",
+      "exists": true,
+      "bytes": 4151,
+      "sha256": "6a69444248d31c3877b20dd9672e2d1d539d65c0731ce42186c9c18e42524dc5",
+      "inode": 12631254
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/independent-execution.json",
+      "exists": true,
+      "bytes": 2925,
+      "sha256": "248a57ced786fe71e5dcea6c8cfd3dbcc2bcbf36cff2d052f366e27b6db4ba23",
+      "inode": 12631257
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/independent-probe.stdout.gz",
+      "exists": true,
+      "bytes": 10318,
+      "sha256": "c72ce6d1559bc28e184bf0accac895a6b0f8be2f94980733dc1a5ecd7cb096cb",
+      "inode": 12631255
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/independent-probe.stderr.gz",
+      "exists": true,
+      "bytes": 20,
+      "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+      "inode": 12631256
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/report.md",
+      "exists": true,
+      "bytes": 14908,
+      "sha256": "b320e3743f7726bdb277ed318569876622a8bfcc0f5faa879f203c7d43c663e7",
+      "inode": 12631280
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/report.json",
+      "exists": true,
+      "bytes": 85926,
+      "sha256": "2dd137d7030197f136f466fdc7cd16f4830614f07a8ddab4fc0f7dcc8922b5a1",
+      "inode": 12631301
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-pi-review/review-trace.json",
+      "exists": true,
+      "bytes": 2001,
+      "sha256": "c72db3acc92b08df4bc6011edb8a021b71ff0fab462ae9cc6b953c1b385e0a0d",
+      "inode": 12631302
+    }
+  ],
+  "compressed_stream_raw_identities": {
+    "stdout": {
+      "artifact": "independent-probe.stdout.gz",
+      "raw_bytes": 318318,
+      "raw_sha256": "38d5d0a9e2cb81b0d15159bc4edd4519962123e4bc15eb4732e069cb2d150130",
+      "compressed": {
+        "exists": true,
+        "bytes": 10318,
+        "sha256": "c72ce6d1559bc28e184bf0accac895a6b0f8be2f94980733dc1a5ecd7cb096cb",
+        "inode": 12631255
+      }
+    },
+    "stderr": {
+      "artifact": "independent-probe.stderr.gz",
+      "raw_bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compressed": {
+        "exists": true,
+        "bytes": 20,
+        "sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+        "inode": 12631256
+      }
+    }
+  },
+  "existing_inputs_never_overwritten": [
+    "prompt.md",
+    "source-subject.json"
+  ],
+  "self_identity_note": "this manifest omits its recursive self SHA; final tool receipt prints actual bytes/SHA",
+  "source_and_originals_unchanged": true,
+  "scratch_removed": true
+}

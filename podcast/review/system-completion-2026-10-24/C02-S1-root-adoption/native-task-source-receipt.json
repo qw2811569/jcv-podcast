@@ -1,0 +1,36 @@
+{
+  "schema": "single-native-cloud-task-source-receipt/v1",
+  "ticket": "C02 S1",
+  "actual_native_task_id": "task_e_6adc0bb2696c8323b6fbf2bf34a1f8bd",
+  "actual_native_url": "https://chatgpt.com/codex/tasks/task_e_6adc0bb2696c8323b6fbf2bf34a1f8bd",
+  "source_seed": "7201e60993a57175508bfe77f4089238e97bde1e",
+  "source_branch": "p3/calendar-fresh-s1-20261024",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "submission_exit": 0,
+  "source_mutable_allowlist": [
+    "podcast/tools/lib/closure-witness.mjs",
+    "podcast/tools/lib/market-closure.mjs",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/lib/market-closure.test.mjs"
+  ],
+  "source_scope_count": 4,
+  "native_submission_count": 1,
+  "source_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+  "source_base": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "preflight": {
+    "status": "PASS",
+    "local_head": "7201e60993a57175508bfe77f4089238e97bde1e",
+    "remote_head_tokens": [
+      "7201e60993a57175508bfe77f4089238e97bde1e",
+      "refs/heads/p3/calendar-fresh-s1-20261024"
+    ],
+    "shared_revision": 86
+  },
+  "submit_receipt": "calendar-fresh-s1-submit.json",
+  "stdout_bytes": 72,
+  "stdout_sha256": "249efd713e2cf091a4a62a6aa1518c769633934ba6de45de6ddf0b7e8682e29c",
+  "source_controller_authored": false,
+  "recovery_count_so_far": 0,
+  "accepted": false,
+  "formal": false
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "c02-s1-source-pi-review-package/v1",
+  "state": "SEALED_NOT_ACCEPTED",
+  "candidate_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+  "candidate_branch": "p3/calendar-fresh-s1-review-20261024",
+  "source_seal": "3333a607522f625708b7eaf38a8f5399feda29cb",
+  "seed": "7201e60993a57175508bfe77f4089238e97bde1e",
+  "root_accepted_base": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "native_task": "task_e_6adc0bb2696c8323b6fbf2bf34a1f8bd",
+  "native_diff": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/native-full.diff",
+  "native_diff_bytes": 82028,
+  "native_diff_sha256": "59d90928e7d60e98be57d0c3dcb1939471614879132264da4e24dfb3df0dcec8",
+  "exact_native_provenance": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/review-candidate.json",
+  "source_test_pins": [
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.test.mjs",
+      "bytes": 20895,
+      "sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141"
+    },
+    {
+      "path": "podcast/tools/lib/market-closure.mjs",
+      "bytes": 2509,
+      "sha256": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363"
+    },
+    {
+      "path": "podcast/tools/lib/market-closure.test.mjs",
+      "exists": false
+    }
+  ],
+  "source_changed_paths": [
+    "podcast/tools/lib/closure-witness.mjs",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/lib/market-closure.mjs"
+  ],
+  "allowlist": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/allowlist.json",
+  "spec": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/work-order.md",
+  "design_reference": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/reference/design/report.json",
+  "design_correction": "C04 R2 109fe is REJECTED. S2 waits future truly accepted R3+current C06/C08 fresh base; S1 has no authority/carrier adoption.",
+  "author_report": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/report.md",
+  "author_report_json": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1/report.json",
+  "author_evidence_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024/podcast/review/system-completion-2026-10-24/C02-S1",
+  "review_thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "controller_focused_status": "PASS_COMPONENTS_NOT_S1_ACCEPTANCE",
+  "author_claim_only": {
+    "node": "v22.22.2",
+    "named_S1_tests": 5,
+    "direct_regression_tests": 24,
+    "fence_RED_to_GREEN": true
+  },
+  "scope_caveat": "3 actual changed paths. Optional new market-closure.test.mjs remains nonexistent; author put all 5 new named tests in existing closure-witness.test.mjs. No fake test file created. Reviewer decides coverage and scope.",
+  "controller_recovery_caveat": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/recovery-controller-caveat.json",
+  "accepted": false,
+  "formal": false,
+  "C02_done": false,
+  "controller_focused_receipt": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024/podcast/review/system-completion-2026-10-24/C02-S1/controller-focused.json",
+  "controller_focused_counts": {
+    "tests": 24,
+    "pass": 24,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "protected_base_pins_exact": [
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/prepare-prior-debt.mjs",
+      "exact": true
+    },
+    {
+      "path": "package.json",
+      "exact": true
+    },
+    {
+      "path": "package-lock.json",
+      "exact": true
+    }
+  ],
+  "source_candidate_clean_after_focused": true,
+  "author_argv_caveat": "Author report lists optional nonexistent market-closure.test.mjs in Node22 argv. Raw and actual controller Node24 two-file24/24 exist; reviewer must check metadata fidelity, do not assume a 4th source/test file exists."
+}
