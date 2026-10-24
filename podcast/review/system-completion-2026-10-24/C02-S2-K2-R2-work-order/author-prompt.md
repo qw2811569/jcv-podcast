@@ -15,3 +15,5 @@ Pi原8案必同點保P0正常成功、N1–N7全typedcritical拒：purpose、202
 新normal/負例真完成才一次必要focused5（兩原readonlytests＋三newbindingtests），argv --test --test-concurrency=1；用既有真dependency mapping，不install/stub。Cloud若只Node22如實報實際runtime與raw，原R1 REPORT誤寫Node24而收據Node22的矛盾保持，不改歷史；controller會另Node24。sourcecomplete/seal後才必要focused，缺件就INCOMPLETE明示，別用suite綠掩蓋。封actualargv/start/end/ns/elapsed/exit/raw，G/B/PIN/census真triples、每案actualerror/callback及source/evidencemanifest；新API仍未sourceaccepted。
 
 只有這張source票。不得另叫model/agent/Claude/Pi/Cloud、任何網路/Notion/金融API、VM/CI/部署/外部checkout/credentials；正常fixtures全ownedtemp，官方原件readonly，不hardlink可變負例到它。不存在的具體依賴只按seedGitobject讀exact readonlyfile，保missingmoduleerror，不fullcheckout900MB/造小假module/放寬assert。fullK/其他consumer雙OS/金融STOCK/fullS2/nativeformal都仍待後續，不拿它們擴本票或阻本次有限Done。
+
+Root既有consumer契約提醒（不擴scope）：API-CONTRACT必讓V在privatefresh／同步sourceleaf內實際消費已驗年度G/annualview/facts與自己B的G/PQ/range，再依原v3policy導window；不是只有無G資料的brand或descriptor。提供V需要的已驗資料/consume API槽位，不能叫V借legacyannualbrand、手造parsedcalendar或改readonlylegacyparser。原clarification66–77/103–105已定，不是新設計阻塞；具體export/signature由你本票一次定稿。
