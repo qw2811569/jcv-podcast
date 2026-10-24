@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-10-24T02:15:16.690848+00:00",
+  "finished_at": "2026-10-24T02:15:16.694990+00:00",
+  "exit": 0,
+  "argv": [
+    "git",
+    "rev-parse",
+    "HEAD"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C04-C05-R4/baseline-local.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C04-C05-R4/baseline-local.stderr",
+  "stdout_sha256": "e9babc5cbfa14d879fa904ce1fc7fda5409254ba8ea576aaab0c196ab7e82717",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

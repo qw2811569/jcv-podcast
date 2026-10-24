@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-24T02:26:27.437470+00:00",
+  "finished_at": "2026-10-24T02:26:27.521997+00:00",
+  "exit": 0,
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--import",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/dependency-check.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C04-C05-R4/dependency-before.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C04-C05-R4/dependency-before.stderr",
+  "stdout_sha256": "571696c6ea3037d00cfc489c8af27a228e6de67aac14960b55c67c182d8ff16d",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
