@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-24T02:03:44.459687+00:00",
+  "reviewThread": "5100e09c-1137-4974-871a-387a868e7cc5",
+  "nativeFinalAt": "2026-10-24T02:02:42.493Z",
+  "nativeVerdict": "ADOPT_WITH_MODIFICATIONS",
+  "rootDecision": "ACCEPT_DESIGN_WITH_ALL_REQUIRED_MODIFICATIONS",
+  "implementationPaths": [
+    "podcast/tools/lib/png-rgba-decoder.mjs",
+    "podcast/tools/lib/png-rgba-decoder.test.mjs",
+    "podcast/tools/check-card-source-alignment.mjs",
+    "podcast/tools/check-card-source-alignment.test.mjs"
+  ],
+  "implementationNotYetAccepted": true,
+  "newCloudAuthorized": {
+    "base": "622f12fde5efd17ece9382f143ab07502617f9fb",
+    "sourcePaths": 4,
+    "implementations": 1,
+    "independentPiSourceReviews": 1,
+    "thread": "same 5100e09c-1137-4974-871a-387a868e7cc5"
+  },
+  "pins": {
+    "report.md": "e5b75a84f14ed5a4ed62f576a2ce95580e8347c552aa0569415163d634ecb762",
+    "report.json": "fd6fd97b8fa01abc565fe0423ce8e1fcd912b78a1d8c2b9afe7b75659cb6ec00",
+    "evidence-manifest.json": "36c19a75df7b924d32453ac8f993791aa934aae50b82a70053d3fb468a6e8bd8",
+    "native-final.txt": "b6ad10250440d1b11e03a59b6eec1860b2340355b512c073ec73270feb33585d",
+    "native-session-final.json": "e442920b0f9ed5586cd2441e31d067aa9d3cf8194778fdbc4269a370e1358450"
+  }
+}

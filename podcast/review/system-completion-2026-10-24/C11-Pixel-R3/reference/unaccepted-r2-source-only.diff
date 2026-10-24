@@ -1,0 +1,801 @@
+diff --git a/podcast/tools/check-card-source-alignment.mjs b/podcast/tools/check-card-source-alignment.mjs
+index 2e7608a8edd12a2acdfbde8c01c731992e7461ec..a33a5b5fc6494bf393cc202bf341312969c8ea78 100644
+--- a/podcast/tools/check-card-source-alignment.mjs
++++ b/podcast/tools/check-card-source-alignment.mjs
+@@ -19,50 +19,51 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
+ //   decoded output hash     ← **解碼後的像素**，不是 PNG／JPEG 檔案 bytes
+ //
+ // 為什麼用 decoded 而不是檔案 bytes（Codex R33 §A）：PNG 重壓縮會換 bytes 但畫面沒變。
+ // 用檔案 hash 會製造假警報，而誤擋跟漏擋一樣會讓人學會忽略 gate。
+ //
+ // 用法：
+ //   node tools/check-card-source-alignment.mjs ep42
+ //   node tools/check-card-source-alignment.mjs ep42 --record   # 產生／更新 receipt
+ //   node tools/check-card-source-alignment.mjs ep52 --record --scope-extend \
+ //     --reason <原因> --review-evidence reviews/<codex>.md --review-evidence reviews/<claude>.md
+ //     # 同一集新增一整組（新系列子夾）卡圖；prior 的卡／role／來源／renderer／字型全部逐項比對未變
+ //   node tools/check-card-source-alignment.mjs ep52 --record --scope-extend --refresh-scope <既有系列子夾> \
+ //     --reason <原因> --review-evidence reviews/<codex>.md --review-evidence reviews/<claude>.md
+ //     # 同一次原子 transition 內，允許具名既有 scope 的 source／卡 HTML／像素內容更新；
+ //     # role／路徑集合／renderer／字型仍 exact，未具名的既有 scope 漂移一律照舊擋下
+ //   node tools/check-card-source-alignment.mjs ep60 --record --scope-extend --refresh-scope <系列子夾> --reason <原因> --subject-preview
+ //     # 唯讀：只印這次 transition 的 SCOPE_EXTENSION_SUBJECT_SHA256 給兩位復核者簽，不跑 gate、不驗證據、不寫 receipt（exit 3）
+ //   node tools/check-card-source-alignment.mjs ep42 --reconcile-published \
+ //     --url <公開網址> --reviewed-by <複核者> --confirmed-by <版本確認者> --reason <原因>
+ import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import crypto from 'node:crypto'
+ import { execFileSync } from 'node:child_process'
+ import { fileURLToPath } from 'node:url'
++import { decodePngRgba, hasPngSignature, readPngFileBounded } from './lib/png-rgba-decoder.mjs'
+ 
+ import { inspectCardOutputApplicability, isCardHtmlRel, isCardImageRel } from './lib/card-output-applicability.mjs'
+ import {
+   artifactPaths,
+   cardRoleProjectionFromArtifacts,
+   normalizeArtifactRel,
+ } from './lib/card-role-projection.mjs'
+ 
+ const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+ const epArg = process.argv[2]
+ if (!epArg) { console.error('用法：node tools/check-card-source-alignment.mjs ep42 [--record]'); process.exit(2) }
+ if (!/^ep[1-9]\d*$/u.test(epArg)) {
+   console.error('episode 必須是 canonical lowercase basename（例如 ep50）；拒絕路徑、uppercase、leading zero 與 dot alias')
+   process.exit(2)
+ }
+ const episodeNumber = Number.parseInt(epArg.slice(2), 10)
+ const strictReceiptSchema = Number.isInteger(episodeNumber) && episodeNumber >= 50
+ const epDir = path.join(podcastDir, epArg)
+ let researchRole
+ try { researchRole = researchRoleFromArgs(podcastDir, epArg) }
+ catch (error) { console.error(error.message); process.exit(1) }
+ if (!fs.existsSync(epDir)) { console.error(`找不到 ${epArg}/`); process.exit(2) }
+ const canonicalPodcastDir = fs.realpathSync(podcastDir)
+ const canonicalEpDir = fs.realpathSync(epDir)
+ if (path.dirname(canonicalEpDir) !== canonicalPodcastDir || path.basename(canonicalEpDir) !== epArg) {
+@@ -567,84 +568,124 @@ const rendererReviewEvidence = (rel, expectedSubjectSha256, label = '--review-ev
+   if (stat.nlink !== 1) throw new Error(`${label} 不得是 hardlink：${rel}`)
+   const real = fs.realpathSync(abs)
+   if (!insidePath(canonicalEpDir, real)) throw new Error(`${label} 不得逃出 episode 目錄：${rel}`)
+   const bytes = fs.readFileSync(fridayArtifactFileForPath(real))
+   const markers = rendererReviewMarkers(bytes.toString('utf8'), label, markerName)
+   if (markers.subjectSha256 !== expectedSubjectSha256) {
+     throw new Error(`${label} REVIEW_SUBJECT_SHA256 沒有 exact bind current renderer subject`)
+   }
+   return {
+     rel,
+     sha256: sha(bytes),
+     reviewer: markers.reviewer,
+     family: markers.family,
+     _inode: `${stat.dev}:${stat.ino}`,
+   }
+ }
+ 
+ // decoded 像素 hash：解到 **RGBA 原始位元組**再 hash。
+ //
+ // 第一版用 `sips` 轉 TIFF 再 hash 檔案——那是錯的，因為 TIFF 容器含 metadata
+ // （色彩描述檔、解析度），無損來回轉之後 hash 照樣變。實測 png→tiff→png：
+ //   TIFF 檔案 hash：不同 ❌（假警報）
+ //   PIL RGBA 純像素：相同 ✅
+ // 名字叫 decoded 但驗的是容器，就是 Codex 警告的那種假警報來源。
+ const decodedHash = (file) => {
++  const artifactFile = fridayArtifactFileForPath(file)
++  const encoded = readPngFileBounded(artifactFile)
++  const pngCandidate = path.extname(file).toLowerCase() === '.png' || hasPngSignature(encoded)
++  if (pngCandidate) {
++    try {
++      const decoded = decodePngRgba(encoded)
++      return { hash: decoded.hash, size: decoded.size, method: decoded.method, raw_length: decoded.rgba.length }
++    } catch (error) {
++      // Only a structurally valid but unsupported PNG may use the legacy decoders.
++      // Invalid PNG and resource-limit failures are terminal and cannot be laundered.
++      if (error?.code !== 'PNG_UNSUPPORTED') throw error
++    }
++  }
+   try {
+     const size = execFileSync(
+       'ffprobe',
+       ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=s=x:p=0', file],
+       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+     ).trim()
+     const rgba = execFileSync(
+       'ffmpeg',
+       ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'],
+       { maxBuffer: 512 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] },
+     )
+-    return { hash: sha(rgba), size, method: 'ffmpeg_rgba_pixels' }
++    return { hash: sha(rgba), size, method: 'ffmpeg_rgba_pixels', raw_length: rgba.length }
+   } catch { /* 沒有 ffmpeg／ffprobe 再試 Pillow */ }
+ 
+   const py = `
+ from PIL import Image
+ import hashlib,sys
+ im=Image.open(sys.argv[1]).convert('RGBA')
+ print(hashlib.sha256(im.tobytes()).hexdigest())
+ print(f'{im.size[0]}x{im.size[1]}')
++print(len(im.tobytes()))
+ `
+   try {
+     const out = execFileSync(
+       'python3',
+       ['-c', py, file],
+       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+     ).trim().split('\n')
+-    return { hash: out[0], size: out[1], method: 'rgba_pixels' }
++    return { hash: out[0], size: out[1], method: 'rgba_pixels', raw_length: Number(out[2]) }
+   } catch (e) {
+     // 沒有 PIL 就退回檔案 hash，**並明說退化了**——不得假裝驗的是像素
+-    return { hash: sha(fs.readFileSync(fridayArtifactFileForPath(file))), method: 'file_bytes_fallback' }
++    return { hash: sha(encoded), method: 'file_bytes_fallback', encoded_length: encoded.length }
+   }
+ }
+ 
++const PIXEL_METHODS = new Set(['ffmpeg_rgba_pixels', 'rgba_pixels'])
++const canonicalPixelSize = (value) => {
++  const match = /^(\d+)x(\d+)$/u.exec(String(value ?? ''))
++  if (!match) return null
++  const width = Number(match[1]); const height = Number(match[2])
++  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || width > 16384 || height > 16384) return null
++  const rawLength = width * height * 4
++  if (!Number.isSafeInteger(rawLength) || rawLength > 128 * 1024 * 1024) return null
++  return { width, height, rawLength, canonical: `${width}x${height}` }
++}
++const decodedComparison = (before, after) => {
++  if (!before || !after) return { comparable: false, reason: '缺少像素紀錄' }
++  if (before.method === 'file_bytes_fallback' && after.method === 'file_bytes_fallback') {
++    const valid = /^[a-f0-9]{64}$/u.test(before.hash ?? '') && /^[a-f0-9]{64}$/u.test(after.hash ?? '')
++    return { comparable: valid, changed: !valid || before.hash !== after.hash, degraded: true, reason: valid ? null : 'file bytes hash 格式錯誤' }
++  }
++  if (!PIXEL_METHODS.has(before.method) || !PIXEL_METHODS.has(after.method)) return { comparable: false, reason: `未知或不同 family 的解碼方式（${before.method}／${after.method}）` }
++  const beforeSize = canonicalPixelSize(before.size); const afterSize = canonicalPixelSize(after.size)
++  if (!beforeSize || !afterSize) return { comparable: false, reason: '缺少或非法 canonical 像素尺寸' }
++  if (beforeSize.canonical !== afterSize.canonical) return { comparable: true, changed: true, dimensionChanged: true }
++  if (![before.hash, after.hash].every((hash) => /^[a-f0-9]{64}$/u.test(hash))) return { comparable: false, reason: '像素 SHA256 格式錯誤' }
++  const beforeLength = before.raw_length ?? beforeSize.rawLength
++  if (beforeLength !== beforeSize.rawLength || after.raw_length !== afterSize.rawLength || beforeLength !== after.raw_length) return { comparable: false, reason: 'RGBA raw length 與尺寸不一致' }
++  return { comparable: true, changed: before.hash !== after.hash }
++}
++
+ const cards = population.imageFiles
+ if (!cards.length) {
+   if (population.signals.length) {
+     console.error(`❌ ${epArg} 的 rendered card population 是 0，但獨立適用性證據非空：`)
+     for (const signal of population.signals) console.error(`   ${signal}`)
+     console.error('FAIL: 應存在的卡圖已缺失；空 image 集合不能自行證明「資料綁定不適用」')
+     process.exit(1)
+   }
+   console.log(`${epArg} 沒有卡圖 — 資料綁定不適用`)
+   process.exit(0)
+ }
+ 
+ const nowStamp = () => new Intl.DateTimeFormat('sv-SE', {
+   timeZone: 'Asia/Taipei',
+   dateStyle: 'short',
+   timeStyle: 'medium',
+ }).format(new Date())
+ 
+ // `--record` 是把同一批 source／renderer／pixels 寫成 receipt，不是把新的字型集合
+ // 重新宣布成可信。既有 receipt 之後，path／SHA／URL／宣告來源任一改變都必須留下
+ // rebaseline audit；只有真正首次 record 沒有 before baseline，才可直接建立。
+ const canonicalFontPath = (fontPath) => {
+   const resolved = path.resolve(String(fontPath ?? ''))
+   try { return fs.realpathSync(resolved) } catch { return resolved }
+ }
+@@ -1566,57 +1607,57 @@ const scopeExtensionErrors = (prior, {
+     if (priorFonts.has(url)) continue
+     const outside = after.declared_in.filter((rel) => !inAddedScope(rel))
+     if (outside.length) errors.push(`--scope-extend 新字型只能由新 scope HTML 宣告：${url}（${outside.join('、')}）`)
+   }
+ 
+   return {
+     errors,
+     addedCards,
+     addedRoles: [...addedRoles].sort(),
+     addedScopeDirs: [...addedScopeDirs].sort(),
+     addedRootSources: [...addedRootSources].sort(),
+     derivedSnapshots: [...derivedSnapshots].sort((left, right) => left.source_key.localeCompare(right.source_key)),
+   }
+ }
+ 
+ // prior 圖像必須用 current 成品獨立重算像素比對，不是相信 receipt 自己說沒變。
+ // refreshScopeDirs 內的卡片是唯一例外——它們的內容更新由 scopeRefreshSummary 另外
+ // 逐項記真實 before/after，這裡只保留「不得刪除」，不強制像素/尺寸/解碼方式不變。
+ const scopeExtensionPixelErrors = (prior, currentCards, refreshScopeDirs = new Set()) => {
+   const errors = []
+   const byRel = new Map(currentCards.map((card) => [card.rel, card]))
+   for (const priorCard of Array.isArray(prior.cards) ? prior.cards : []) {
+     const now = byRel.get(priorCard?.rel)
+     if (!now) { errors.push(`--scope-extend prior 卡圖已不存在：${String(priorCard?.rel)}`); continue }
+     if (refreshScopeDirs.has(scopeDirOf(priorCard?.rel))) continue
+-    if (now.method !== priorCard.method) {
+-      errors.push(`--scope-extend prior 卡圖 ${priorCard.rel} 的解碼方式與 receipt 不同（${priorCard.method}／${now.method}），無法證明未變`)
+-    } else if (now.hash !== priorCard.hash) {
+-      errors.push(`--scope-extend prior 卡圖 ${priorCard.rel} 的像素已改變`)
+-    }
+-    if (priorCard.size && now.size && priorCard.size !== now.size) {
++    const comparison = decodedComparison(priorCard, now)
++    if (!comparison.comparable) {
++      errors.push(`--scope-extend prior 卡圖 ${priorCard.rel} 無法證明未變：${comparison.reason}`)
++    } else if (comparison.dimensionChanged) {
+       errors.push(`--scope-extend prior 卡圖 ${priorCard.rel} 的尺寸已改變`)
++    } else if (comparison.changed) {
++      errors.push(`--scope-extend prior 卡圖 ${priorCard.rel} 的像素已改變`)
+     }
+   }
+   return errors
+ }
+ 
+ // --refresh-scope 具名子夾的真實變動列表：只收「真的不同」的 before/after sha256，
+ // 不是相信旗標自己說有改——沒有任何一項真的變、或指定的子夾根本沒東西可比，都是
+ // no-op scope 操作，跟其他 no-op 擴充一樣要 fail closed。
+ const scopeRefreshSummary = (prior, refreshScopeDirs, { currentSources, currentTemplates, currentCards }) => {
+   const errors = []
+   const refreshed = []
+   const priorSources = prior.source_hashes ?? {}
+   const priorTemplates = prior.template_hashes ?? {}
+   const priorCardsByRel = new Map((Array.isArray(prior.cards) ? prior.cards : []).map((card) => [String(card?.rel), card]))
+   const currentCardsByRel = new Map(currentCards.map((card) => [card.rel, card]))
+   for (const dir of [...refreshScopeDirs].sort()) {
+     const changed_sources = {}
+     for (const [key, hash] of Object.entries(priorSources)) {
+       if (scopeDirOf(key) !== dir) continue
+       const after = currentSources[key]
+       if (after === undefined || after === hash) continue
+       changed_sources[key] = { before_sha256: hash, after_sha256: after }
+     }
+     const changed_templates = {}
+     for (const [key, hash] of Object.entries(priorTemplates)) {
+@@ -2461,58 +2502,60 @@ const localDrift = JSON.stringify(fpNow.episode_local) !== JSON.stringify(r.rend
+ const recordedFontFiles = r.render_fingerprint?.font_files
+ const fontDrift = Array.isArray(recordedFontFiles) && JSON.stringify(fpNow.font_files) !== JSON.stringify(recordedFontFiles)
+ if (strictReceiptSchema) {
+   const strictErrors = strictReceiptErrors(r, cards.map((card) => card.rel), fpNow, {
+     headPrior: verificationReceiptState.working ? verificationReceiptState.head : null,
+   })
+   if (strictErrors.length) {
+     for (const error of strictErrors) console.error(`❌ receipt schema：${error}`)
+     fail += strictErrors.length
+   }
+ }
+ if (sharedDrift || localDrift || fontDrift) {
+   console.error('❌ renderer 指紋變了（共用 renderer、episode-local shot.mjs 或 @font-face file:// binary 被改過）')
+   console.error(`   ${driftInstruction}`)
+   fail += 1
+ } else console.log('renderer 指紋：✅ 未變')
+ if (!Array.isArray(recordedFontFiles)) {
+   console.log('字型 binary：舊 receipt 沒有 font_files，跳過（重跑 --record 後就會納入）')
+ }
+ 
+ // 3. 像素有沒有變
+ const now = new Map(cards.map((c) => [c.rel, decodedHash(c.abs)]))
+ const recorded = new Map((r.cards ?? []).map((c) => [c.rel, c]))
+ // 只有「同一種解碼方式」算得出來的 hash 才能互相比較。record 那台有 ffmpeg、驗這台沒有（或反過來），
+ // 兩邊 hash 必然不同但畫面可能一模一樣 — 把它報成「畫面變了」是假警報，而假警報會訓練大家忽略紅燈。
+-const pxIncomparable = [...now].filter(([rel, v]) => recorded.has(rel) && recorded.get(rel).method !== v.method)
+-const pxChanged = [...now].filter(([rel, v]) =>
+-  recorded.has(rel) && recorded.get(rel).method === v.method && recorded.get(rel).hash !== v.hash)
++const pxComparisons = [...now].filter(([rel]) => recorded.has(rel)).map(([rel, value]) => [rel, value, decodedComparison(recorded.get(rel), value)])
++const pxIncomparable = pxComparisons.filter(([, , comparison]) => !comparison.comparable)
++const pxDimensions = pxComparisons.filter(([, , comparison]) => comparison.dimensionChanged)
++const pxChanged = pxComparisons.filter(([, , comparison]) => comparison.comparable && comparison.changed && !comparison.dimensionChanged)
+ const pxMissing = [...recorded.keys()].filter((rel) => !now.has(rel))
+ const pxNew = [...now.keys()].filter((rel) => !recorded.has(rel))
+ console.log(`卡圖 ${cards.length} 張（${now.values().next().value?.method}）`)
+ if (pxIncomparable.length) {
+   console.error(`❌ ${pxIncomparable.length} 張的像素 hash 無法比對（解碼方式不同，不是畫面變了）`)
+-  for (const [rel, v] of pxIncomparable) {
+-    console.error(`   ${rel}：record 用 ${recorded.get(rel).method}／這台是 ${v.method}`)
++  for (const [rel, v, comparison] of pxIncomparable) {
++    console.error(`   ${rel}：record 用 ${recorded.get(rel).method}／這台是 ${v.method}（${comparison.reason}）`)
+   }
+   console.error('   修法：在跟出圖同一種解碼環境重驗（缺 ffmpeg 就裝，或都退到 Pillow）。')
+   console.error('   ⚠ 不要用 --record 蓋掉 — 那是把「沒驗過」洗成「驗過了」，綁定就失去意義。')
+   fail += 1
+ }
+ if (pxChanged.length) { console.error(`❌ ${pxChanged.length} 張畫面變了：${pxChanged.map(([r_]) => r_).join('、')}`); fail += 1 }
++if (pxDimensions.length) { console.error(`❌ ${pxDimensions.length} 張尺寸變了：${pxDimensions.map(([r_]) => r_).join('、')}`); fail += 1 }
+ if (pxNew.length) { console.error(`❌ ${pxNew.length} 張沒被 receipt 涵蓋：${pxNew.join('、')}`); fail += 1 }
+ if (pxMissing.length) {
+   console.error(`❌ receipt 裡有 ${pxMissing.length} 張卡圖已不存在：${pxMissing.join('、')}`)
+   console.error('   公開過的卡圖被刪＝那份綁定失效，要嘛把圖找回來，要嘛重跑 --record 並說明為什麼刪。')
+   fail += 1
+ }
+-if (!pxChanged.length && !pxNew.length && !pxIncomparable.length) console.log(`   ✅ ${unchangedLabel}`)
++if (!pxChanged.length && !pxDimensions.length && !pxNew.length && !pxIncomparable.length) console.log(`   ✅ ${unchangedLabel}`)
+ 
+ if (r.cards?.[0]?.method === 'file_bytes_fallback') {
+   console.warn('\n⚠ 像素 hash 退化成檔案 bytes（PIL 不可用）— PNG 重壓縮會誤報，這是已知退化不是驗過了')
+ }
+ if (fail) { console.error(`\nFAIL: ${fail} 項 — 卡圖與資料源不同步`); process.exit(1) }
+ if (reconciliationMode) {
+   console.log('\nPASS: 已公開 artifact identity 與追認 baseline 均未漂移（未 rerender；不提供 source→PNG provenance）')
+ } else {
+   console.log('\nPASS: 卡圖綁定的資料源、renderer、像素三者皆與出圖時一致')
+ }
+diff --git a/podcast/tools/check-card-source-alignment.test.mjs b/podcast/tools/check-card-source-alignment.test.mjs
+index eea345e17e52a4e4d680149b0b8579ce6afa05a4..91a0806b571d7ee87ba2479913b436a389efd163 100644
+--- a/podcast/tools/check-card-source-alignment.test.mjs
++++ b/podcast/tools/check-card-source-alignment.test.mjs
+@@ -65,50 +65,57 @@ function makeRealPng(width, height, pixels, { level = 9 } = {}) {
+ }
+ const BASE_PIXELS = [[40, 90, 140, 255], [200, 60, 20, 255], [30, 160, 70, 255], [220, 200, 30, 255]]
+ const CHANGED_PIXELS = [[41, 90, 140, 255], [200, 60, 20, 255], [30, 160, 70, 255], [220, 200, 30, 255]]
+ const makeDefaultPng = () => makeRealPng(2, 2, BASE_PIXELS)
+ // 同一份像素、不同壓縮等級＋多一個 tEXt metadata chunk：檔案 bytes 不同，解碼出的
+ // RGBA 完全相同——用來證明 gate 比對的是「像素」不是「檔案」，不會被無害的重壓縮/加註解誤判。
+ const makeSamePixelDifferentEncodingPng = (comment = 'same pixels, different bytes') => {
+   const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+   const ihdr = Buffer.alloc(13)
+   ihdr.writeUInt32BE(2, 0); ihdr.writeUInt32BE(2, 4)
+   ihdr[8] = 8; ihdr[9] = 6
+   const raw = Buffer.alloc(2 * (1 + 2 * 4))
+   let offset = 0
+   for (let y = 0; y < 2; y++) {
+     raw[offset++] = 0
+     for (let x = 0; x < 2; x++) {
+       const [r, g, b, a] = BASE_PIXELS[y * 2 + x]
+       raw[offset++] = r; raw[offset++] = g; raw[offset++] = b; raw[offset++] = a
+     }
+   }
+   const idat = zlib.deflateSync(raw, { level: 1 })
+   const text = pngChunk('tEXt', Buffer.from(`Comment\0${comment}`, 'latin1'))
+   return Buffer.concat([sig, pngChunk('IHDR', ihdr), text, pngChunk('IDAT', idat), pngChunk('IEND', Buffer.alloc(0))])
+ }
+ const makeChangedPixelPng = () => makeRealPng(2, 2, CHANGED_PIXELS)
++const makePalettePng = () => {
++  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(1); ihdr.writeUInt32BE(1, 4); ihdr[8] = 8; ihdr[9] = 3
++  return Buffer.concat([
++    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), pngChunk('IHDR', ihdr),
++    pngChunk('PLTE', Buffer.from([40, 90, 140])), pngChunk('IDAT', zlib.deflateSync(Buffer.from([0, 0]))), pngChunk('IEND', Buffer.alloc(0)),
++  ])
++}
+ 
+ function makeFixture(t, { badAsset = false, episode = 'ep44' } = {}) {
+   const podcastDir = fs.mkdtempSync(path.join(os.tmpdir(), 'card-reconcile-'))
+   t.after(() => fs.rmSync(podcastDir, { recursive: true, force: true }))
+   const toolsDir = path.join(podcastDir, 'tools')
+   const libDir = path.join(toolsDir, 'lib')
+   const epDir = path.join(podcastDir, episode)
+   const cardDir = path.join(epDir, 'cards')
+   fs.mkdirSync(libDir, { recursive: true })
+   fs.cpSync(import.meta.dirname, toolsDir, {recursive:true})
+   for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', moduleName), path.join(libDir, moduleName))
+   for (const moduleName of ['card-artifact-classification.mjs', 'friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', moduleName), path.join(libDir, moduleName))
+   fs.mkdirSync(cardDir, { recursive: true })
+   const copied = new Set()
+   function copyModule(source) {
+     if (copied.has(source)) return
+     copied.add(source)
+     const target = path.join(toolsDir, path.relative(import.meta.dirname, source))
+     fs.mkdirSync(path.dirname(target), { recursive: true })
+     fs.copyFileSync(source, target)
+     for (const match of fs.readFileSync(source, 'utf8').matchAll(/from ['"](\.[^'"]+\.mjs)['"]/g)) {
+       copyModule(path.resolve(path.dirname(source), match[1]))
+     }
+   }
+   copyModule(sourceTool)
+@@ -1785,86 +1792,126 @@ test('EP52 scope 擴充：prior 卡圖只是重新壓縮／多一個 metadata ch
+   // 換壓縮等級＋多一個 tEXt chunk：檔案 bytes 換了，解碼出的 RGBA 沒換。
+   fs.writeFileSync(path.join(fixture.cardDir, 'cover.png'), makeSamePixelDifferentEncodingPng())
+ 
+   const extended = runScopeExtend(fixture, receiptPath)
+   assert.equal(extended.status, 0, `${extended.stdout}${extended.stderr}`)
+   const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+   const coverCard = receipt.cards.find((card) => card.rel === 'cards/cover.png')
+   assert.match(coverCard?.method ?? '', REAL_PIXEL_METHOD, JSON.stringify(receipt.cards))
+   assert.equal(fixture.run().status, 0)
+ })
+ 
+ test('EP52 scope 擴充拒絕：prior 卡圖尺寸改變必紅', (t) => {
+   const { fixture, receiptPath, beforeReceipt } = makeScopeExtensionFixture(t)
+   const second = addScopeDir(fixture, '大小事後來呢', { names: ['cover', 'reveal'] })
+   writeStrictDeliverables(fixture, { ...FIRST_SCOPE_ROLE, weekly_event_review: second.descriptor })
+   const resized = makeRealPng(3, 2, [...BASE_PIXELS, [10, 20, 30, 255], [40, 50, 60, 255]])
+   fs.writeFileSync(path.join(fixture.cardDir, 'cover.png'), resized)
+ 
+   const rejected = runScopeExtendDirect(fixture)
+   const all = `${rejected.stdout}${rejected.stderr}`
+   assert.equal(rejected.status, 1, all)
+   assert.match(all, /prior 卡圖 cards\/cover\.png 的尺寸已改變/)
+   assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
+ })
+ 
+-// 拿掉 ffmpeg：PATH 最前面放必失敗的 ffmpeg／ffprobe 替身。只限縮成 /usr/bin:/bin 不夠——Linux 的 apt
+-// ffmpeg 就裝在 /usr/bin，hosted CI 上方法根本沒變。兩種退路各自是必跑的一條（Codex R9 I1）：
+-// 真解碼對真解碼（ffmpeg_rgba_pixels 對 PIL 的 rgba_pixels）不能因環境沒 PIL 就改測另一件事。
+-function rejectAfterDecoderChange(t, { shimPython3 }) {
++// Synthetic prior 使用固定 knownRGBA oracle（另由作者在有 external 的環境核 ffmpeg/Pillow）；
++// receipt 只遷移 legacy method label，hash/size/raw length 均保持首次 portable record 的已知值。
++function legacyPriorThenPortable(t, { unsupported = false, shimPython3 = false }) {
+   const { fixture, receiptPath, beforeReceipt } = makeScopeExtensionFixture(t)
+-  const priorReceipt = JSON.parse(beforeReceipt.toString('utf8'))
+-  assert.equal(priorReceipt.cards[0]?.method, 'ffmpeg_rgba_pixels', beforeReceipt.toString('utf8'))
++  const priorReceipt = JSON.parse(beforeReceipt)
++  const knownRgba = Buffer.from(BASE_PIXELS.flat())
++  assert.equal(priorReceipt.cards[0].hash, sha(knownRgba))
++  assert.equal(priorReceipt.cards[0].size, '2x2'); assert.equal(priorReceipt.cards[0].raw_length, knownRgba.length)
++  for (const card of priorReceipt.cards) card.method = 'ffmpeg_rgba_pixels'
++  fs.writeFileSync(receiptPath, `${JSON.stringify(priorReceipt, null, 2)}\n`)
+   const second = addScopeDir(fixture, '大小事後來呢', { names: ['cover', 'reveal'] })
+   writeStrictDeliverables(fixture, { ...FIRST_SCOPE_ROLE, weekly_event_review: second.descriptor })
++  if (unsupported) fs.writeFileSync(path.join(fixture.cardDir, 'cover.png'), makePalettePng())
+   const shims = fs.mkdtempSync(path.join(os.tmpdir(), 'no-ffmpeg-'))
+   t.after(() => fs.rmSync(shims, { recursive: true, force: true }))
+   for (const name of ['ffmpeg', 'ffprobe', ...(shimPython3 ? ['python3'] : [])]) {
+     fs.writeFileSync(path.join(shims, name), '#!/bin/sh\nexit 127\n', { mode: 0o755 })
+   }
+   const env = { ...process.env, PATH: `${shims}:/usr/bin:/bin`, NODE_OPTIONS: '--jitless' }
+   const tool = path.join(fixture.podcastDir, 'tools', 'check-card-source-alignment.mjs')
+-  const rejected = spawnSync(process.execPath, [
+-    tool, 'ep52', '--record', '--scope-extend', '--reason', '測試解碼方式不同',
+-  ], { cwd: fixture.podcastDir, encoding: 'utf8', env, timeout: 30_000 })
+-  return { env, rejected, all: `${rejected.stdout}${rejected.stderr}`, receiptPath, beforeReceipt }
++  const run = (...args) => spawnSync(process.execPath, [tool, 'ep52', ...args], { cwd: fixture.podcastDir, encoding: 'utf8', env, timeout: 30_000 })
++  return { fixture: { ...fixture, run }, receiptPath, priorBytes: fs.readFileSync(receiptPath) }
+ }
+ 
+-test('EP52 scope 擴充拒絕：prior 卡圖改用 PIL 真解碼（rgba_pixels）也不能跨方法宣稱未變', (t) => {
+-  const pilCheck = spawnSync('/usr/bin/python3', ['-c', 'import PIL'], { stdio: 'ignore' })
+-  assert.equal(pilCheck.status, 0, '這條必跑：需要 /usr/bin/python3 裝 Pillow（hosted CI 由「Install ffmpeg and Pillow」步驟提供），不得退成 fallback 版本')
+-  const { rejected, all, receiptPath, beforeReceipt } = rejectAfterDecoderChange(t, { shimPython3: false })
+-  assert.equal(rejected.status, 1, all)
+-  assert.ok(all.includes('prior 卡圖 cards/cover.png 的解碼方式與 receipt 不同（ffmpeg_rgba_pixels／rgba_pixels），無法證明未變'), all)
+-  assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
++test('EP52 scope 擴充：known legacy prior 與 portable current 同 RGBA/尺寸可跨 known pixel family', (t) => {
++  const { fixture, receiptPath } = legacyPriorThenPortable(t, {})
++  const accepted = runScopeExtend(fixture, receiptPath, { reason: 'known raw RGBA family migration' })
++  assert.equal(accepted.status, 0, `${accepted.stdout}${accepted.stderr}`)
++  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
++  assert.equal(receipt.cards.find((card) => card.rel === 'cards/cover.png')?.method, 'rgba_pixels')
+ })
+ 
+-test('EP52 scope 擴充拒絕：prior 卡圖退化成檔案 bytes（file_bytes_fallback）時無法宣稱未變', (t) => {
+-  const { rejected, all, receiptPath, beforeReceipt } = rejectAfterDecoderChange(t, { shimPython3: true })
++test('EP52 scope 擴充拒絕：有效但 unsupported palette PNG 無 external 時不得把 file bytes 跨成 pixels', (t) => {
++  const { fixture, receiptPath, priorBytes } = legacyPriorThenPortable(t, { unsupported: true, shimPython3: true })
++  const rejected = fixture.run('--record', '--scope-extend', '--reason', 'unsupported 不可跨 family')
++  const all = `${rejected.stdout}${rejected.stderr}`
+   assert.equal(rejected.status, 1, all)
+-  assert.ok(all.includes('prior 卡圖 cards/cover.png 的解碼方式與 receipt 不同（ffmpeg_rgba_pixels／file_bytes_fallback），無法證明未變'), all)
+-  assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
++  assert.match(all, /未知或不同 family 的解碼方式（ffmpeg_rgba_pixels／file_bytes_fallback）/)
++  assert.deepEqual(fs.readFileSync(receiptPath), priorBytes)
++})
++
++test('ordinary verify：known legacy pixel family 與 portable current 同 hash/size/raw length 可比', (t) => {
++  const fixture = makeFixture(t)
++  assert.equal(fixture.run('--record').status, 0)
++  const receiptPath = path.join(fixture.epDir, 'card-render-receipt.json')
++  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
++  receipt.cards[0].method = 'ffmpeg_rgba_pixels'
++  fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`)
++  const verified = fixture.run()
++  assert.equal(verified.status, 0, `${verified.stdout}${verified.stderr}`)
++})
++
++for (const [label, mutate, expected] of [
++  ['unknown method 即使 label/hash 相同仍拒絕', (card) => { card.method = 'mystery_pixels' }, /未知或不同 family/],
++  ['missing size 拒絕', (card) => { delete card.size }, /缺少或非法 canonical 像素尺寸/],
++  ['偽同 hash 但 dimensions 不同仍拒絕', (card) => { card.size = '1x4' }, /尺寸變了/],
++  ['非法 raw length 拒絕', (card) => { card.raw_length = 15 }, /raw length/],
++]) test(`ordinary verify：${label}`, (t) => {
++  const fixture = makeFixture(t)
++  assert.equal(fixture.run('--record').status, 0)
++  const receiptPath = path.join(fixture.epDir, 'card-render-receipt.json')
++  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8')); mutate(receipt.cards[0])
++  fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`)
++  const rejected = fixture.run(); const all = `${rejected.stdout}${rejected.stderr}`
++  assert.equal(rejected.status, 1, all); assert.match(all, expected)
++})
++
++test('ordinary verify：damaged PNG CRC is terminal and receipt remains byte exact', (t) => {
++  const fixture = makeFixture(t)
++  assert.equal(fixture.run('--record').status, 0)
++  const receiptPath = path.join(fixture.epDir, 'card-render-receipt.json'); const before = fs.readFileSync(receiptPath)
++  const damaged = Buffer.from(fixture.png); damaged[damaged.length - 1] ^= 1
++  fs.writeFileSync(path.join(fixture.cardDir, 'card.png'), damaged)
++  const rejected = fixture.run(); const all = `${rejected.stdout}${rejected.stderr}`
++  assert.notEqual(rejected.status, 0, all); assert.match(all, /PNG invalid: CRC IEND/)
++  assert.deepEqual(fs.readFileSync(receiptPath), before)
+ })
+ 
+ test('EP52 scope 擴充沒有新增任何卡時 fail closed 且 receipt bytes 不變', (t) => {
+   const { fixture, receiptPath, beforeReceipt } = makeScopeExtensionFixture(t)
+   const rejected = fixture.run('--record', '--scope-extend', '--reason', '沒有東西可擴充')
+   assert.equal(rejected.status, 2, `${rejected.stdout}${rejected.stderr}`)
+   assert.match(`${rejected.stdout}${rejected.stderr}`, /沒有新增任何卡圖/)
+   assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
+ })
+ 
+ test('EP52 scope 擴充缺 reason／缺 record／只有一份 evidence 都 fail closed', (t) => {
+   const { fixture, receiptPath, beforeReceipt } = makeScopeExtensionFixture(t)
+   const second = addScopeDir(fixture, '大小事後來呢', { names: ['cover', 'reveal'] })
+   writeStrictDeliverables(fixture, { ...FIRST_SCOPE_ROLE, weekly_event_review: second.descriptor })
+ 
+   const noReason = fixture.run('--record', '--scope-extend')
+   assert.equal(noReason.status, 2, `${noReason.stdout}${noReason.stderr}`)
+   assert.match(`${noReason.stdout}${noReason.stderr}`, /--scope-extend 缺必要參數：--reason/)
+ 
+   const noRecord = fixture.run('--scope-extend', '--reason', 'x')
+   assert.equal(noRecord.status, 2, `${noRecord.stdout}${noRecord.stderr}`)
+   assert.match(`${noRecord.stdout}${noRecord.stderr}`, /只能搭配 --record/)
+ 
+   const subjectSha = probeScopeSubject(fixture, receiptPath)
+   const single = writeScopeReview(fixture, 'codex-only.md', { reviewer: 'Codex', subjectSha })
+diff --git a/podcast/tools/lib/png-rgba-decoder.mjs b/podcast/tools/lib/png-rgba-decoder.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b11af8dc23d9219856afe31a7f2458309d6ae32
+--- /dev/null
++++ b/podcast/tools/lib/png-rgba-decoder.mjs
+@@ -0,0 +1,151 @@
++import { createHash } from 'node:crypto'
++import fs from 'node:fs'
++import { inflateSync } from 'node:zlib'
++
++const SIGNATURE = Buffer.from('89504e470d0a1a0a', 'hex')
++export const PNG_LIMITS = Object.freeze({
++  maxInputBytes: 64 * 1024 * 1024,
++  maxDimension: 16384,
++  maxRgbaBytes: 128 * 1024 * 1024,
++  maxFilteredBytes: 128 * 1024 * 1024,
++})
++const fail = (message, code = 'PNG_INVALID') => {
++  const error = new Error(`PNG invalid: ${message}`); error.code = code; throw error
++}
++const crcTable = Uint32Array.from({ length: 256 }, (_, index) => {
++  let value = index
++  for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ ((value & 1) ? 0xedb88320 : 0)
++  return value >>> 0
++})
++const crc32 = (bytes) => {
++  let crc = 0xffffffff
++  for (const byte of bytes) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8)
++  return (crc ^ 0xffffffff) >>> 0
++}
++const safeProduct = (values, label, limit = Number.MAX_SAFE_INTEGER) => {
++  let result = 1
++  for (const value of values) {
++    if (!Number.isSafeInteger(value) || value <= 0 || result > Math.floor(limit / value)) fail(label, 'PNG_LIMIT')
++    result *= value
++  }
++  return result
++}
++const validDepths = new Map([[0, [1, 2, 4, 8, 16]], [2, [8, 16]], [3, [1, 2, 4, 8]], [4, [8, 16]], [6, [8, 16]]])
++const paeth = (left, above, corner) => {
++  const prediction = left + above - corner
++  const dl = Math.abs(prediction - left); const da = Math.abs(prediction - above); const dc = Math.abs(prediction - corner)
++  return dl <= da && dl <= dc ? left : da <= dc ? above : corner
++}
++
++export const hasPngSignature = (bytes) => Buffer.isBuffer(bytes) && bytes.length >= 8 && bytes.subarray(0, 8).equals(SIGNATURE)
++
++export function readPngFileBounded(file) {
++  const fd = fs.openSync(file, 'r')
++  try {
++    const stat = fs.fstatSync(fd)
++    if (!stat.isFile() || stat.size > PNG_LIMITS.maxInputBytes) fail('encoded input limit', 'PNG_LIMIT')
++    const bytes = Buffer.allocUnsafe(stat.size)
++    let offset = 0
++    while (offset < bytes.length) {
++      const count = fs.readSync(fd, bytes, offset, bytes.length - offset, offset)
++      if (!count) fail('encoded input changed while reading')
++      offset += count
++    }
++    const probe = Buffer.alloc(1)
++    if (fs.readSync(fd, probe, 0, 1, offset)) fail('encoded input changed while reading')
++    return bytes
++  } finally { fs.closeSync(fd) }
++}
++
++export function decodePngRgba(bytes) {
++  if (!Buffer.isBuffer(bytes)) fail('input must be a Buffer')
++  if (bytes.length > PNG_LIMITS.maxInputBytes) fail('encoded input limit', 'PNG_LIMIT')
++  if (!hasPngSignature(bytes)) fail('signature')
++  let offset = 8; let width; let height; let depth; let color; let channels
++  let seenIdat = false; let idatEnded = false; let seenIend = false; let seenPlte = false; let seenTrns = false
++  let unsupportedReason = null
++  const idats = []
++  while (offset < bytes.length) {
++    if (bytes.length - offset < 12) fail('truncated chunk envelope')
++    const length = bytes.readUInt32BE(offset)
++    if (length > bytes.length - offset - 12) fail('truncated chunk data')
++    const typeBytes = bytes.subarray(offset + 4, offset + 8)
++    if (![...typeBytes].every((byte) => (byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122)) || (typeBytes[2] & 32)) fail('chunk type/reserved bit')
++    const type = typeBytes.toString('ascii')
++    const data = bytes.subarray(offset + 8, offset + 8 + length)
++    const expectedCrc = bytes.readUInt32BE(offset + 8 + length)
++    if (crc32(bytes.subarray(offset + 4, offset + 8 + length)) !== expectedCrc) fail(`CRC ${type}`)
++    offset += 12 + length
++    if (width === undefined && type !== 'IHDR') fail('IHDR must be first')
++    if (type === 'IHDR') {
++      if (width !== undefined || length !== 13) fail('IHDR duplicate/length')
++      width = data.readUInt32BE(0); height = data.readUInt32BE(4); depth = data[8]; color = data[9]
++      if (!width || !height || width > PNG_LIMITS.maxDimension || height > PNG_LIMITS.maxDimension) fail('dimensions', 'PNG_LIMIT')
++      if (!validDepths.get(color)?.includes(depth)) fail('illegal bit depth/color type combination')
++      if (data[10] !== 0 || data[11] !== 0) fail('compression/filter method')
++      if (![0, 1].includes(data[12])) fail('interlace method')
++      if (depth !== 8 || ![2, 6].includes(color) || data[12] !== 0) unsupportedReason = 'requires static RGB8/RGBA8 noninterlaced'
++      channels = color === 2 ? 3 : color === 6 ? 4 : null
++      safeProduct([width, height, 4], 'RGBA limit', PNG_LIMITS.maxRgbaBytes)
++    } else if (type === 'PLTE') {
++      if (seenPlte || seenIdat || seenTrns || !length || length > 768 || length % 3 || [0, 4].includes(color)) fail('PLTE length/order')
++      if (color === 3 && length / 3 > 2 ** depth) fail('PLTE exceeds bit depth')
++      seenPlte = true
++    } else if (type === 'tRNS') {
++      if (seenTrns || seenIdat || [4, 6].includes(color) || (color === 3 && !seenPlte)) fail('tRNS length/order/color type')
++      if ((color === 0 && length !== 2) || (color === 2 && length !== 6) || (color === 3 && (!length || length > 2 ** depth))) fail('tRNS length/order/color type')
++      seenTrns = true; unsupportedReason ??= 'tRNS transparency'
++    } else if (type === 'IDAT') {
++      if (idatEnded) fail('non-contiguous IDAT')
++      if (color === 3 && !seenPlte) fail('palette PNG missing PLTE')
++      seenIdat = true; idats.push(data)
++    } else if (type === 'IEND') {
++      if (length || !seenIdat || seenIend) fail('IEND length/order')
++      seenIend = true
++      if (offset !== bytes.length) fail('trailing bytes after IEND')
++    } else {
++      if (seenIdat) idatEnded = true
++      if (!(typeBytes[0] & 32)) unsupportedReason ??= `unknown critical chunk ${type}`
++      if (['acTL', 'fcTL', 'fdAT'].includes(type)) unsupportedReason ??= 'animated PNG'
++    }
++    if (seenIend) break
++  }
++  if (!seenIend) fail('missing IEND')
++  if (unsupportedReason) {
++    const error = new Error(`PNG unsupported: ${unsupportedReason}`); error.code = 'PNG_UNSUPPORTED'; throw error
++  }
++  const stride = safeProduct([width, channels], 'filtered scanline limit', PNG_LIMITS.maxFilteredBytes)
++  const filteredBytes = safeProduct([stride + 1, height], 'filtered scanline limit', PNG_LIMITS.maxFilteredBytes)
++  const rgbaBytes = safeProduct([width, height, 4], 'RGBA limit', PNG_LIMITS.maxRgbaBytes)
++  const compressed = Buffer.concat(idats)
++  let raw
++  try {
++    const result = inflateSync(compressed, { maxOutputLength: filteredBytes, info: true })
++    raw = result.buffer
++    if (result.engine.bytesWritten !== compressed.length) fail('trailing compressed stream')
++  } catch (error) {
++    if (error?.code === 'PNG_INVALID' || error?.code === 'PNG_LIMIT') throw error
++    fail(`deflate/limit: ${error.message}`, error?.code === 'ERR_BUFFER_TOO_LARGE' ? 'PNG_LIMIT' : 'PNG_INVALID')
++  }
++  if (raw.length !== filteredBytes) fail('scanline length')
++  const rgba = Buffer.allocUnsafe(rgbaBytes)
++  let prior = Buffer.alloc(stride); let row = Buffer.allocUnsafe(stride)
++  for (let y = 0; y < height; y++) {
++    const start = y * (stride + 1); const filter = raw[start]
++    if (filter > 4) fail('scanline filter')
++    for (let index = 0; index < stride; index++) {
++      const left = index >= channels ? row[index - channels] : 0
++      const above = prior[index]; const corner = index >= channels ? prior[index - channels] : 0
++      const predictor = filter === 0 ? 0 : filter === 1 ? left : filter === 2 ? above
++        : filter === 3 ? Math.floor((left + above) / 2) : paeth(left, above, corner)
++      row[index] = (raw[start + 1 + index] + predictor) & 255
++    }
++    if (channels === 4) row.copy(rgba, y * stride)
++    else for (let x = 0; x < width; x++) {
++      const target = (y * width + x) * 4
++      rgba[target] = row[x * 3]; rgba[target + 1] = row[x * 3 + 1]; rgba[target + 2] = row[x * 3 + 2]; rgba[target + 3] = 255
++    }
++    ;[prior, row] = [row, prior]
++  }
++  return { rgba, hash: createHash('sha256').update(rgba).digest('hex'), size: `${width}x${height}`, method: 'rgba_pixels' }
++}
+diff --git a/podcast/tools/lib/png-rgba-decoder.test.mjs b/podcast/tools/lib/png-rgba-decoder.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3dc896e1517e66d96b8025e49e2048abf5648294
+--- /dev/null
++++ b/podcast/tools/lib/png-rgba-decoder.test.mjs
+@@ -0,0 +1,113 @@
++import assert from 'node:assert/strict'
++import { createHash } from 'node:crypto'
++import test from 'node:test'
++import { deflateSync } from 'node:zlib'
++
++import { decodePngRgba, PNG_LIMITS } from './png-rgba-decoder.mjs'
++
++const signature = Buffer.from('89504e470d0a1a0a', 'hex')
++const crcTable = Uint32Array.from({ length: 256 }, (_, index) => {
++  let value = index
++  for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ ((value & 1) ? 0xedb88320 : 0)
++  return value >>> 0
++})
++const crc32 = (bytes) => {
++  let crc = 0xffffffff
++  for (const byte of bytes) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8)
++  return (crc ^ 0xffffffff) >>> 0
++}
++const chunk = (type, data = Buffer.alloc(0)) => {
++  const name = Buffer.from(type, 'ascii')
++  const header = Buffer.alloc(8); header.writeUInt32BE(data.length); name.copy(header, 4)
++  const trailer = Buffer.alloc(4); trailer.writeUInt32BE(crc32(Buffer.concat([name, data])))
++  return Buffer.concat([header, data, trailer])
++}
++const ihdr = (width, height, depth = 8, color = 6, interlace = 0) => {
++  const data = Buffer.alloc(13)
++  data.writeUInt32BE(width); data.writeUInt32BE(height, 4)
++  data[8] = depth; data[9] = color; data[12] = interlace
++  return chunk('IHDR', data)
++}
++const png = ({ width = 1, height = 1, depth = 8, color = 6, interlace = 0, raw, before = [], idats, after = [] }) => Buffer.concat([
++  signature, ihdr(width, height, depth, color, interlace), ...before,
++  ...(idats ?? [deflateSync(raw)]).map((part) => chunk('IDAT', part)), ...after, chunk('IEND'),
++])
++const invalid = (bytes, pattern) => assert.throws(() => decodePngRgba(bytes), pattern)
++const unsupported = (bytes) => assert.throws(() => decodePngRgba(bytes), (error) => error.code === 'PNG_UNSUPPORTED')
++
++test('decodes RGB8 and adds opaque alpha', () => {
++  const decoded = decodePngRgba(png({ width: 2, color: 2, raw: Buffer.from([0, 1, 2, 3, 4, 5, 6]) }))
++  assert.deepEqual(decoded.rgba, Buffer.from([1, 2, 3, 255, 4, 5, 6, 255]))
++  assert.equal(decoded.size, '2x1'); assert.equal(decoded.method, 'rgba_pixels')
++})
++
++test('decodes non-square multi-row RGBA8 and preserves RGB under zero/partial alpha', () => {
++  const expected = Buffer.from([9, 8, 7, 0, 6, 5, 4, 128, 3, 2, 1, 255, 11, 12, 13, 14])
++  const decoded = decodePngRgba(png({ width: 2, height: 2, raw: Buffer.concat([Buffer.from([0]), expected.subarray(0, 8), Buffer.from([0]), expected.subarray(8)]) }))
++  assert.deepEqual(decoded.rgba, expected)
++  assert.equal(decoded.hash, createHash('sha256').update(expected).digest('hex'))
++})
++
++// Fixed filtered bytes and expected pixels are an oracle, not generated by an inverse of production code.
++for (const [filter, filtered, expected] of [
++  [0, [0, 10, 20, 30, 40, 50, 60, 70, 80], [10, 20, 30, 40, 50, 60, 70, 80]],
++  [1, [1, 10, 20, 30, 40, 40, 40, 40, 40], [10, 20, 30, 40, 50, 60, 70, 80]],
++  [2, [0, 10, 20, 30, 40, 50, 60, 70, 80, 2, 1, 2, 3, 4, 5, 6, 7, 8], [10, 20, 30, 40, 50, 60, 70, 80, 11, 22, 33, 44, 55, 66, 77, 88]],
++  [3, [0, 10, 20, 30, 40, 50, 60, 70, 80, 3, 6, 12, 18, 24, 25, 25, 26, 26], [10, 20, 30, 40, 50, 60, 70, 80, 11, 22, 33, 44, 55, 66, 77, 88]],
++  [4, [0, 10, 20, 30, 40, 50, 60, 70, 80, 4, 1, 2, 3, 4, 5, 6, 7, 8], [10, 20, 30, 40, 50, 60, 70, 80, 11, 22, 33, 44, 55, 66, 77, 88]],
++]) test(`filter ${filter} fixed scanline oracle`, () => {
++  const height = filtered.length === 9 ? 1 : 2
++  assert.deepEqual(decodePngRgba(png({ width: 2, height, raw: Buffer.from(filtered) })).rgba, Buffer.from(expected))
++})
++
++test('split IDAT and recompression/ancillary metadata produce identical pixels', () => {
++  const raw = Buffer.from([0, 1, 2, 3, 4]); const compressed = deflateSync(raw, { level: 1 })
++  const a = decodePngRgba(png({ raw }))
++  const b = decodePngRgba(png({ raw, before: [chunk('tEXt', Buffer.from('k\0v'))], idats: [compressed.subarray(0, 4), compressed.subarray(4)] }))
++  assert.deepEqual(a.rgba, b.rgba); assert.equal(a.hash, b.hash)
++})
++
++test('valid palette, gray16, Adam7 and APNG are unsupported only after envelope validation', () => {
++  unsupported(png({ color: 3, raw: Buffer.from([0, 0]), before: [chunk('PLTE', Buffer.from([1, 2, 3]))] }))
++  unsupported(png({ depth: 16, color: 0, raw: Buffer.from([0, 0, 0]) }))
++  unsupported(png({ interlace: 1, raw: Buffer.from([0, 1, 2, 3, 4]) }))
++  unsupported(png({ raw: Buffer.from([0, 1, 2, 3, 4]), before: [chunk('acTL', Buffer.from('0000000100000000', 'hex'))] }))
++  const bad = png({ color: 3, raw: Buffer.from([0, 0]), before: [chunk('PLTE', Buffer.from([1, 2, 3]))] })
++  bad[bad.length - 1] ^= 1
++  invalid(bad, /CRC IEND/)
++})
++
++test('rejects signature, CRC, chunk envelope/order/type and IEND failures', () => {
++  invalid(Buffer.from('not png'), /signature/)
++  const ancillary = png({ raw: Buffer.from([0, 1, 2, 3, 4]), before: [chunk('tEXt', Buffer.from('x'))] }); ancillary[42] ^= 1
++  invalid(ancillary, /CRC/)
++  invalid(Buffer.concat([signature, chunk('IDAT', Buffer.alloc(0)), ihdr(1, 1)]), /IHDR must be first/)
++  invalid(Buffer.concat([signature, ihdr(1, 1), ihdr(1, 1), chunk('IDAT', deflateSync(Buffer.from([0, 1, 2, 3, 4]))), chunk('IEND')]), /IHDR duplicate/)
++  invalid(Buffer.concat([png({ raw: Buffer.from([0, 1, 2, 3, 4]) }), Buffer.from([0])]), /trailing/)
++  invalid(png({ raw: Buffer.from([0, 1, 2, 3, 4]) }).subarray(0, -12), /missing IEND/)
++})
++
++test('rejects illegal IHDR, PLTE/tRNS and IDAT ordering', () => {
++  invalid(png({ depth: 4, color: 2, raw: Buffer.alloc(1) }), /bit depth.*color type/)
++  invalid(png({ interlace: 2, raw: Buffer.alloc(1) }), /interlace/)
++  invalid(png({ raw: Buffer.from([0, 1, 2, 3, 4]), before: [chunk('PLTE', Buffer.alloc(4))] }), /PLTE/)
++  invalid(png({ raw: Buffer.from([0, 1, 2, 3, 4]), before: [chunk('tRNS', Buffer.alloc(1))] }), /tRNS/)
++  const compressed = deflateSync(Buffer.from([0, 1, 2, 3, 4]))
++  invalid(png({ raw: null, idats: [compressed.subarray(0, 2)], after: [chunk('tEXt'), chunk('IDAT', compressed.subarray(2))] }), /non-contiguous IDAT/)
++})
++
++test('rejects bad filter, damaged/short/long/trailing deflate streams', () => {
++  invalid(png({ raw: Buffer.from([5, 1, 2, 3, 4]) }), /scanline filter/)
++  invalid(png({ raw: null, idats: [Buffer.from('bad')] }), /deflate/)
++  invalid(png({ raw: Buffer.from([0, 1, 2, 3]) }), /scanline length/)
++  invalid(png({ raw: Buffer.from([0, 1, 2, 3, 4, 5]) }), /scanline|deflate/)
++  const stream = Buffer.concat([deflateSync(Buffer.from([0, 1, 2, 3, 4])), deflateSync(Buffer.from([0]))])
++  invalid(png({ raw: null, idats: [stream] }), /trailing compressed/)
++})
++
++test('publishes fixed limits and rejects dimensions/output before inflate', () => {
++  assert.deepEqual(PNG_LIMITS, { maxInputBytes: 64 * 1024 * 1024, maxDimension: 16384, maxRgbaBytes: 128 * 1024 * 1024, maxFilteredBytes: 128 * 1024 * 1024 })
++  invalid(png({ width: 0, raw: Buffer.alloc(1) }), /dimensions/)
++  invalid(png({ width: 16385, raw: Buffer.alloc(1) }), /dimensions/)
++  invalid(png({ width: 10000, height: 10000, raw: Buffer.alloc(1) }), /RGBA limit/)
++})

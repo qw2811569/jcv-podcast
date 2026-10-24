@@ -1,0 +1,124 @@
+{
+  "schema": "c11-pixel-r2-author-candidate/v1",
+  "status": "CANDIDATE_NOT_ACCEPTED",
+  "futureDoneOnly": "SOURCE_PIXEL_DECODER_ACCEPTED",
+  "baseRequired": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "implementationHeadBeforeCommit": "41b9951d26668706e9b124997341e8663856310d",
+  "referencePinsVerified": [
+    {
+      "path": "reference/pi-design-report.md",
+      "bytes": 13128,
+      "sha256": "e5b75a84f14ed5a4ed62f576a2ce95580e8347c552aa0569415163d634ecb762",
+      "verified": true
+    },
+    {
+      "path": "reference/pi-design-report.json",
+      "bytes": 3338,
+      "sha256": "fd6fd97b8fa01abc565fe0423ce8e1fcd912b78a1d8c2b9afe7b75659cb6ec00",
+      "verified": true
+    },
+    {
+      "path": "reference/root-design-decision.json",
+      "bytes": 1254,
+      "sha256": "0f7f89d85bb078e99b6d4b37c1feeface460fe3a573f3357f4d5536618429936",
+      "verified": true
+    },
+    {
+      "path": "reference/current-diagnostic-results.json",
+      "bytes": 7733,
+      "sha256": "f2c4d849f4736311fbe55974e1df511c1a7393223836fea9a985cd50dff14797",
+      "verified": true
+    },
+    {
+      "path": "reference/historical-reference-pins.json",
+      "bytes": 1709,
+      "sha256": "4003d4455122a2af44c6c175c054e3ca478e16a5be14b4c7466b7ad17f6be694",
+      "verified": true
+    },
+    {
+      "path": "reference/rejected-r6-png-rgba-decoder.mjs.source",
+      "bytes": 5169,
+      "sha256": "8940c5af66c60948653056915c3f3516a489b1e30e3029a48d039d31e857c046",
+      "verified": true
+    },
+    {
+      "path": "reference/rejected-r6-png-rgba-decoder.test.mjs.source",
+      "bytes": 4908,
+      "sha256": "307fa7601c8c56b8a0e85df5a062c87f71b204e56339ceec805c952808fafc20",
+      "verified": true
+    }
+  ],
+  "implementationPins": [
+    {
+      "path": "podcast/tools/lib/png-rgba-decoder.mjs",
+      "bytes": 7945,
+      "sha256": "b8219cce6c23ee39a17974dab7bc8abd15d891c5c9ff4c5e001524afe694d643"
+    },
+    {
+      "path": "podcast/tools/lib/png-rgba-decoder.test.mjs",
+      "bytes": 6945,
+      "sha256": "948e0517d709100537dfd956ab5b86ede71d8565b14ad96e5985866672fb543e"
+    },
+    {
+      "path": "podcast/tools/check-card-source-alignment.mjs",
+      "bytes": 143210,
+      "sha256": "eb825de2d56b9390a53579e9280f73918544e53821eed4269ca7bc89845ca364"
+    },
+    {
+      "path": "podcast/tools/check-card-source-alignment.test.mjs",
+      "bytes": 143983,
+      "sha256": "b4801235a9d99b34cb1a3f5bdb8fa3f8bdb20a569120107fad5cebfd9fbaa799"
+    }
+  ],
+  "tests": {
+    "red": {
+      "command": "node --test podcast/tools/lib/png-rgba-decoder.test.mjs",
+      "exit": 1,
+      "reason": "ERR_MODULE_NOT_FOUND before production helper existed",
+      "evidence": "raw/red-decoder.txt"
+    },
+    "green": {
+      "command": "node --test podcast/tools/lib/png-rgba-decoder.test.mjs podcast/tools/check-card-source-alignment.test.mjs",
+      "node": "v22.22.2",
+      "exit": 0,
+      "tests": 153,
+      "pass": 153,
+      "fail": 0,
+      "skipped": 0,
+      "evidence": "raw/green-direct-suites.txt"
+    }
+  },
+  "externalOracle": {
+    "ffmpeg": "MISSING exit 127",
+    "pillow": "MISSING exit 1",
+    "node24": "MISSING; available Node is v22.22.2",
+    "evidence": "raw/external-oracle-environment.txt",
+    "completed": false
+  },
+  "contractMigration": [
+    {
+      "old": "scope assertion near former line 1832 rejected ffmpeg_rgba_pixels versus rgba_pixels",
+      "new": "known pixel families compare only with canonical equal dimensions, valid SHA256, expected/equal raw length and equal hash; scope positive exercises legacy label to portable current"
+    },
+    {
+      "old": "scope assertion near former line 1841 used supported PNG with decoder shims and expected file_bytes_fallback rejection",
+      "new": "supported PNG remains portable without external tools; a valid palette PNG exercises unsupported fallback and rejects file bytes versus pixels"
+    }
+  ],
+  "notReached": [
+    "Node >=24 mandated rerun",
+    "independent real ffmpeg raw oracle",
+    "independent real Pillow raw oracle",
+    "controller complete ordinary/scope CLI oracle matrix",
+    "independent Pi implementation review on final four pins",
+    "controller/root source acceptance"
+  ],
+  "claims": {
+    "sourceAccepted": false,
+    "fullC11Accepted": false,
+    "nativeAccepted": false,
+    "formalAccepted": false,
+    "productionChanged": false,
+    "cloudOrAgentsUsed": false
+  }
+}
