@@ -1,0 +1,30 @@
+{
+  "sourceSeal": "07104272fb477ad5b6a42d36c97865f6fef529a6",
+  "protected17Matched": true,
+  "M1FastNormalizedSHA256": "a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99",
+  "actualSixNonemptyProbe": "6RED seed -> 6GREEN candidate; narrow contract only",
+  "actualSixCanonicalConsumer": "0PASS/6FAIL source defect, source frozen; 30/30 direct suite does not override",
+  "directSix": {
+    "nativeExit": 0,
+    "summary": {
+      "tests": 30,
+      "pass": 30,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "stdoutBytes": 21945,
+    "stdoutSha256": "f40a0487931ac859dd12024b68eef914fd3d2e5e71fc54638893fd93b0c4dc12",
+    "stderrBytes": 0,
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sourcePinsMatched": true,
+    "protectedMatched": true,
+    "start": "2026-10-24T02:23:07.535617+00:00",
+    "end": "2026-10-24T02:30:49.260223+00:00"
+  },
+  "fullFriday": "NOT_REPEATED; original806/805pass/1fail0skip retained outside this ticket",
+  "isolated": "NOT_REPEATED; original1/1 retained",
+  "sourceAdopted": false,
+  "sourceFrozen": true
+}

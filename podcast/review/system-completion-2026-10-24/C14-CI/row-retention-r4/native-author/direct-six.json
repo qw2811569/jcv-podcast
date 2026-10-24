@@ -1,0 +1,68 @@
+{
+  "runtime": {
+    "requested": "Node 24.13.1 if already available",
+    "actual": "v22.22.2",
+    "executable": "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "platform": "Linux-6.18.55-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    {
+      "path": "podcast/tools/friday-card-scope.test.mjs",
+      "bytes": 39589,
+      "sha256": "b32858d1e4f6aa84f415616dd1550fc919f1792fb7afd590933e61e32f27502e"
+    },
+    {
+      "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "bytes": 14835,
+      "sha256": "d445c063313ab3f1950c17fd25c750e0dd9cc00fff5171c693c1f33d181b5054"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-busy.test.mjs",
+      "bytes": 20957,
+      "sha256": "927e3d475f9780cdb689c7dd1838ccfedaf78b970189ccfd516f6f33816b955c"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "bytes": 18010,
+      "sha256": "2ded3b790d688e41285d9d87c7810e7ac8259b735296712cb55c61f0bebac90c"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-render.test.mjs",
+      "bytes": 20455,
+      "sha256": "66f72dd424371b564ad6efb3df068d1244ec8eed9806fde60d28174ac0ca0dee"
+    },
+    {
+      "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "bytes": 29329,
+      "sha256": "af5de8eb5028f75ffc7b3f4665ec0069e79dcaaf78d21a17694f8d519d361c6a"
+    }
+  ],
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/friday-card-scope.test.mjs",
+    "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+    "podcast/tools/friday-recovery-busy.test.mjs",
+    "podcast/tools/friday-recovery-launcher.test.mjs",
+    "podcast/tools/friday-recovery-render.test.mjs",
+    "podcast/tools/lib/friday-runtime-resources.test.mjs"
+  ],
+  "exit": 1,
+  "stdout": {
+    "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.stdout",
+    "bytes": 23744,
+    "sha256": "89c8dbd4251ee761fbae02c8a4326854a02b1ded8de433307b718ceb222d57fb"
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/direct-six.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "result": {
+    "tests": 30,
+    "pass": 17,
+    "fail": 13,
+    "limitation": "Playwright bundled browser and system Chrome/Chromium/Brave/Edge are unavailable; failures preserved without wrapping success."
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "sourceTask": "task_e_6adc15725bd88323bdd2b7b44ac026ff",
+  "seed": "43b8a981257f1b0492f691e497b477cfd75a7c55",
+  "sources": [
+    {
+      "path": "podcast/tools/friday-card-scope.test.mjs",
+      "sha256": "b32858d1e4f6aa84f415616dd1550fc919f1792fb7afd590933e61e32f27502e",
+      "bytes": 39589,
+      "outsideHelperBytesUnchanged": true
+    },
+    {
+      "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "sha256": "d445c063313ab3f1950c17fd25c750e0dd9cc00fff5171c693c1f33d181b5054",
+      "bytes": 14835,
+      "outsideHelperBytesUnchanged": true
+    },
+    {
+      "path": "podcast/tools/friday-recovery-busy.test.mjs",
+      "sha256": "927e3d475f9780cdb689c7dd1838ccfedaf78b970189ccfd516f6f33816b955c",
+      "bytes": 20957,
+      "outsideHelperBytesUnchanged": true
+    },
+    {
+      "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "sha256": "2ded3b790d688e41285d9d87c7810e7ac8259b735296712cb55c61f0bebac90c",
+      "bytes": 18010,
+      "outsideHelperBytesUnchanged": true
+    },
+    {
+      "path": "podcast/tools/friday-recovery-render.test.mjs",
+      "sha256": "66f72dd424371b564ad6efb3df068d1244ec8eed9806fde60d28174ac0ca0dee",
+      "bytes": 20455,
+      "outsideHelperBytesUnchanged": true
+    },
+    {
+      "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "sha256": "af5de8eb5028f75ffc7b3f4665ec0069e79dcaaf78d21a17694f8d519d361c6a",
+      "bytes": 29329,
+      "outsideHelperBytesUnchanged": true
+    }
+  ],
+  "protected17Unchanged": true,
+  "allOriginalTestBodiesAndImportsUnchanged": true,
+  "localSourceAuthorship": false
+}

@@ -1,0 +1,5 @@
+{
+  "nativeFullDiffBytes": 189734,
+  "nativeFullDiffSha256": "f420af1c85d8d6de8866143448da2722763158ecb026f72aabc58a11a6c6be35",
+  "earlierPrintCorrection": "initial apply script reused raw variable for last source file; printed29329 was source bytes, not native full.diff; actual immutable full.diff189734 bytes"
+}

@@ -1,0 +1,13 @@
+# R4 六fixture原生候選唯讀新工程覆核
+
+請root沿全案plan thread f689ba75-f693-47c3-b2ff-f1aa9e46657c作本次唯一新工程審查；不是重複call、不是沿用ACCEPT_PLAN。Source frozen07104272fb477ad5b6a42d36c97865f6fef529a6，acceptedbasef709，12native舊delta只是UNACCEPTED startingpoint09f6d41b，seed43b8a981，前票source採用0。
+
+真Cloud task task_e_6adc15725bd88323bdd2b7b44ac026ff READY；完整native full.diff189734B / f420af1c85d8d6de8866143448da2722763158ecb026f72aabc58a11a6c6be35。請讀full.diff、六sourcehelper與原作者raw/probe/controllerraw，source-pins12/candidate-source-seal/protected-pins核byte。六source之外imports/testbody保持exact，17protected包含2shared/production/workflow/guard/M1不變。
+
+A修復窄面：六actual helper各執行一次，current/canonical rows均實際2rows22、TWSE/TPEX ordinary_share400/800、synthetic:true、closure delta.rows/new_sessions空、父ref/hash/bytes吻合。seed同六actualhelper6RED→candidate6GREEN。
+
+新增真source反例必讀：actual-canonical-consumer-six.json與controller-helper-green-data/{0..5}/actual-canonical-consumer.json。六canonical session_dates仍09/29,09/30,10/01，asof22/rows22，真bothMarketsAdvancingSharePct原函式6/6拒『session_dates必須唯一且尾日為22』。不能以nonempty6GREEN簽Done；未修改候選或production，root已定此為source缺陷。原helper前置probe漏驗session_dates是contract覆蓋缺口，真consumer補出；不改expected掩蓋。marker harness-r0只許字串造成自有falseRED已留；synthetic:true本來合法，修的是evidence harness；更正後的consumerRED與此分開。
+
+作者runtime22.22.2而非要求24.13.1，明列未驗。作者helper6GREEN，direct-six30/17pass/13fail（缺browser）原件保留；controller24.13.1 direct六檔已自然終局30/30pass/0skip/exit0（stdout21945B / f40a0487931ac859dd12024b68eef914fd3d2e5e71fc54638893fd93b0c4dc12），仍不能覆source consumer6RED，不重跑fullFriday。原完整806/805/1和單次隔離1/1分層保留，不能覆寫原asyncRED或冒稱H2完成。
+
+請作ACCEPT_NARROW或REJECT，逐項source/行號與真consumer負件指出阻擋；禁止改source、重跑tests/CI、開模型/agent、signal程序或環境操作。若結論source需修，root另具名Cloud票，本票不自行local補修。wrapper歷史已由root明確糾正：possible TimeoutExpired只是條件提醒，實際wrapper正常exit1/空stderr；不虛構不存在exception原件。

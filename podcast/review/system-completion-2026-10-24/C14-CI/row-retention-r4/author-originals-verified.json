@@ -1,0 +1,14 @@
+[
+  {
+    "command": "helper-green",
+    "sourcePins6Matched": true,
+    "streamsMatched": true,
+    "receiptsMatched": 6
+  },
+  {
+    "command": "direct-six",
+    "sourcePins6Matched": true,
+    "streamsMatched": true,
+    "receiptsMatched": 0
+  }
+]

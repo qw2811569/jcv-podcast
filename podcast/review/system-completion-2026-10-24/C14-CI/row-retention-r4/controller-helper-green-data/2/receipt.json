@@ -1,0 +1,111 @@
+{
+  "source": "podcast/tools/friday-recovery-busy.test.mjs",
+  "sourceSha256": "927e3d475f9780cdb689c7dd1838ccfedaf78b970189ccfd516f6f33816b955c",
+  "root": "/tmp/cowork-brief-fri-wVauAi/docs/self-media/podcast",
+  "helperExecuted": true,
+  "loaderChange": "append export; original test registration disabled; helper body and import.meta dirname unchanged",
+  "packs": [
+    {
+      "path": "ep60/editorial-intake-sources/postclose/market-pack.postclose.json",
+      "bytes": 528,
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "asOf": "2026-10-22",
+      "sessionDates": [
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-21",
+        "2026-10-22"
+      ],
+      "rows": [
+        {
+          "date": "2026-10-22",
+          "market": "twse",
+          "breadth": {
+            "scope": "ordinary_share",
+            "advancing": 400,
+            "universe_count": 800
+          }
+        },
+        {
+          "date": "2026-10-22",
+          "market": "tpex",
+          "breadth": {
+            "scope": "ordinary_share",
+            "advancing": 400,
+            "universe_count": 800
+          }
+        }
+      ],
+      "synthetic": true
+    },
+    {
+      "path": "ep60/market-pack.json",
+      "bytes": 565,
+      "sha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+      "asOf": "2026-10-22",
+      "sessionDates": [
+        "2026-09-29",
+        "2026-09-30",
+        "2026-10-01"
+      ],
+      "rows": [
+        {
+          "date": "2026-10-22",
+          "market": "twse",
+          "breadth": {
+            "scope": "ordinary_share",
+            "advancing": 400,
+            "universe_count": 800
+          }
+        },
+        {
+          "date": "2026-10-22",
+          "market": "tpex",
+          "breadth": {
+            "scope": "ordinary_share",
+            "advancing": 400,
+            "universe_count": 800
+          }
+        }
+      ],
+      "synthetic": true
+    }
+  ],
+  "parentRefs": [
+    {
+      "parent": "ep60/cowork/brief.research.json",
+      "path": "ep60/editorial-intake-sources/postclose/market-pack.postclose.json",
+      "expectedSha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "actualSha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "hashMatched": true,
+      "bytesMatched": true
+    },
+    {
+      "parent": "ep60/editorial-intake.postclose-delta.json",
+      "path": "ep60/editorial-intake-sources/postclose/market-pack.postclose.json",
+      "expectedSha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "actualSha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "hashMatched": true,
+      "bytesMatched": true
+    }
+  ],
+  "preclose": {
+    "path": "ep60/editorial-intake.preclose.json",
+    "sha256": "6d4b570b75610a5de87e79af785d2e563a3381c533459cdd93b18bb07105952f"
+  },
+  "airDate": "2026-10-23(Fri)",
+  "marketDelta": {
+    "before_as_of": "2026-10-22(Thu)",
+    "after_as_of": "2026-10-22(Thu)",
+    "new_sessions": [],
+    "rows": []
+  },
+  "precloseRefMatched": true,
+  "contract": {
+    "nonemptyDualMarket": true,
+    "noAirdateRows": true,
+    "lastCompleteAsOf": true,
+    "deltaEmpty": true,
+    "refsMatched": true
+  }
+}

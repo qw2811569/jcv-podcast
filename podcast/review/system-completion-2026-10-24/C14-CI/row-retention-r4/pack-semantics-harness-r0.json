@@ -1,0 +1,6 @@
+{
+  "exit": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "12247d17ee2a85fc5f08f8ba7f219a6e27a892b326ecb61476558920e4f0c650",
+  "classification": "controller evidence harness incorrectly required string marker; canonical generated pack already has explicit synthetic:true; no source changed; read existing six outputs only"
+}

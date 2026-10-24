@@ -1,0 +1,89 @@
+{
+  "schema_version": "editorial-intake/preclose-v1",
+  "episode": "EP60",
+  "phase": "preclose",
+  "air_date": "2026-10-23(Fri)",
+  "slot_type": "fri",
+  "captured_at": "2026-10-23T09:10:00+08:00",
+  "market_close_deadline": "2026-10-23T13:30:00+08:00",
+  "data_cutoff": {
+    "market_as_of": "2026-10-22(Thu)",
+    "completed_sessions": [
+      "2026-10-19(Mon)",
+      "2026-10-20(Tue)",
+      "2026-10-21(Wed)",
+      "2026-10-22(Thu)"
+    ],
+    "close_dependent_fields": [
+      "2026-10-23 closing prices"
+    ]
+  },
+  "source_receipts": [
+    {
+      "id": "provisional_market_pack",
+      "role": "market_context",
+      "path": "ep60/editorial-intake-sources/preclose/market-pack.provisional.json",
+      "sha256": "9bd1168be6a6ce1d2cf4f3eb87e288551116ae08967121468aa49fccf188e8ef"
+    },
+    {
+      "id": "preclose_sector_board",
+      "role": "full_market_candidate_scan",
+      "path": "ep60/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "sha256": "499a0664b59ee4359c346b8461972351cd973c74636954fd221aabd0afb2841d"
+    },
+    {
+      "id": "mops_conferences_1",
+      "role": "investor_conference_roster_and_decks",
+      "market": "sii",
+      "path": "ep60/editorial-intake-sources/preclose/mops-conferences-sii-202609.json",
+      "sha256": "fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad33f264324ec681a8"
+    },
+    {
+      "id": "mops_conferences_2",
+      "role": "investor_conference_roster_and_decks",
+      "market": "otc",
+      "path": "ep60/editorial-intake-sources/preclose/mops-conferences-otc-202609.json",
+      "sha256": "74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf"
+    },
+    {
+      "id": "tracking_universe",
+      "role": "standing_watchlist",
+      "path": "ep60/editorial-intake-sources/preclose/tracking-universe.snapshot.md",
+      "sha256": "e783becc260a32f2ab4f9d2bebafa3e95f710a80d833ce3585d8a5a9ef8cec8d"
+    }
+  ],
+  "prior_context": [],
+  "market_candidates": {
+    "top": [],
+    "bottom": [],
+    "eligible_count": 1900
+  },
+  "investor_conferences": [],
+  "tracking_universe": [
+    {
+      "stock_id": "3037",
+      "name": "欣興"
+    }
+  ],
+  "candidate_union": [
+    {
+      "stock_id": "3037",
+      "name": "欣興",
+      "origins": [
+        "tracking_universe"
+      ],
+      "snapshot": {}
+    }
+  ],
+  "coverage": {
+    "twse_ordinary_count": 1100,
+    "tpex_ordinary_count": 800,
+    "eligible_market_candidates": 1900,
+    "ranked_top_count": 0,
+    "ranked_bottom_count": 0,
+    "investor_conference_count": 0,
+    "tracking_stock_count": 1,
+    "candidate_union_count": 1,
+    "mops_markets": []
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "exit": 2,
+  "stdoutSha256": "427a27fb8f99e1b17f97e129c6275011342990474922b7b5e14b98d90b5cdf24",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "rawOriginalsPreserved": true,
+  "interpretation": "native original stdout/diff whitespace retained byte-for-byte"
+}

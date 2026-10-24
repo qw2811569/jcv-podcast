@@ -1,0 +1,12 @@
+{
+  "task": "task_e_6adc15725bd88323bdd2b7b44ac026ff",
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adc15725bd88323bdd2b7b44ac026ff"
+  ],
+  "exit": 1,
+  "stdoutSha256": "9472c04d03c66ba03b8809babb56100a7f835d9f539fca6cddfde47f0b6937cb",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

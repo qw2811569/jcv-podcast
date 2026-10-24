@@ -1,0 +1,102 @@
+{
+  "runtime": {
+    "requested": "Node 24.13.1 if already available",
+    "actual": "v22.22.2",
+    "executable": "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "platform": "Linux-6.18.55-x86_64-with-glibc2.39"
+  },
+  "sources": [
+    {
+      "path": "podcast/tools/friday-card-scope.test.mjs",
+      "bytes": 39589,
+      "sha256": "b32858d1e4f6aa84f415616dd1550fc919f1792fb7afd590933e61e32f27502e"
+    },
+    {
+      "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "bytes": 14835,
+      "sha256": "d445c063313ab3f1950c17fd25c750e0dd9cc00fff5171c693c1f33d181b5054"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-busy.test.mjs",
+      "bytes": 20957,
+      "sha256": "927e3d475f9780cdb689c7dd1838ccfedaf78b970189ccfd516f6f33816b955c"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "bytes": 18010,
+      "sha256": "2ded3b790d688e41285d9d87c7810e7ac8259b735296712cb55c61f0bebac90c"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-render.test.mjs",
+      "bytes": 20455,
+      "sha256": "66f72dd424371b564ad6efb3df068d1244ec8eed9806fde60d28174ac0ca0dee"
+    },
+    {
+      "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "bytes": 29329,
+      "sha256": "af5de8eb5028f75ffc7b3f4665ec0069e79dcaaf78d21a17694f8d519d361c6a"
+    }
+  ],
+  "argv": [
+    "node",
+    "--experimental-loader",
+    "/workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/helper-export-loader.mjs",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-helper-preconditions.test.mjs"
+  ],
+  "environment": {
+    "C14_PROBE_PATHS": [
+      "/workspace/jcv-podcast/podcast/tools/friday-card-scope.test.mjs",
+      "/workspace/jcv-podcast/podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "/workspace/jcv-podcast/podcast/tools/friday-recovery-busy.test.mjs",
+      "/workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs",
+      "/workspace/jcv-podcast/podcast/tools/friday-recovery-render.test.mjs",
+      "/workspace/jcv-podcast/podcast/tools/lib/friday-runtime-resources.test.mjs"
+    ],
+    "C14_PROBE_OUT": "/workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data"
+  },
+  "exit": 0,
+  "stdout": {
+    "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.stdout",
+    "bytes": 5164,
+    "sha256": "034a84146c1bb524dcb41a6f378dd2b5a45138bf4bf693fdef40c6723ec46906"
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "receipts": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/0/receipt.json",
+      "bytes": 3290,
+      "sha256": "02867ba9008c478218029f8a109c59a3f768ac6f824f5fff1322978e97eeb277"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/1/receipt.json",
+      "bytes": 3303,
+      "sha256": "704e7fd2e5e99627f238a94bebebdcae764f6b76532fea4408cb36caacc433fc"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/2/receipt.json",
+      "bytes": 3293,
+      "sha256": "57d9ddac52a2ea558af52b2810b598dab9706eb9f1c179c325b9214b10273b4e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/3/receipt.json",
+      "bytes": 3297,
+      "sha256": "49fea606fabf6f4df758b4ffe615bd1b4edbd6ec6f30092e6d38cc88ff22d4ee"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/4/receipt.json",
+      "bytes": 3295,
+      "sha256": "55f2e140bc428cdc5558bb1c92855efb9bc755b278de895faafa11afadc50d96"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/helper-green-data/5/receipt.json",
+      "bytes": 3301,
+      "sha256": "570a0c87b6f3eacc6c7d07770295b98ad5b1150f1f1f338579aa933a5e7a40e4"
+    }
+  ]
+}

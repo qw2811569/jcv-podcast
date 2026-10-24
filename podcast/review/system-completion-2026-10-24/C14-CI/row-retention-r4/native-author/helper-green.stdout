@@ -1,0 +1,56 @@
+TAP version 13
+# (node:5918) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+# --import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/helper-export-loader.mjs", pathToFileURL("./"));'
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:5918) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# Subtest: actual helper podcast/tools/friday-card-scope.test.mjs retains synthetic nonempty dual market
+ok 1 - actual helper podcast/tools/friday-card-scope.test.mjs retains synthetic nonempty dual market
+  ---
+  duration_ms: 2297.891494
+  type: 'test'
+  ...
+# {"source":"podcast/tools/friday-card-scope.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":2,"sha256":"5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e"},{"path":"ep60/market-pack.json","rows":2,"sha256":"0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad"}],"contract":{"nonemptyDualMarket":true,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+# Subtest: actual helper podcast/tools/friday-legacy-usage-accounting.test.mjs retains synthetic nonempty dual market
+ok 2 - actual helper podcast/tools/friday-legacy-usage-accounting.test.mjs retains synthetic nonempty dual market
+  ---
+  duration_ms: 612.572727
+  type: 'test'
+  ...
+# {"source":"podcast/tools/friday-legacy-usage-accounting.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":2,"sha256":"5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e"},{"path":"ep60/market-pack.json","rows":2,"sha256":"0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad"}],"contract":{"nonemptyDualMarket":true,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+# Subtest: actual helper podcast/tools/friday-recovery-busy.test.mjs retains synthetic nonempty dual market
+ok 3 - actual helper podcast/tools/friday-recovery-busy.test.mjs retains synthetic nonempty dual market
+  ---
+  duration_ms: 701.95992
+  type: 'test'
+  ...
+# {"source":"podcast/tools/friday-recovery-busy.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":2,"sha256":"5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e"},{"path":"ep60/market-pack.json","rows":2,"sha256":"0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad"}],"contract":{"nonemptyDualMarket":true,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+# Subtest: actual helper podcast/tools/friday-recovery-launcher.test.mjs retains synthetic nonempty dual market
+ok 4 - actual helper podcast/tools/friday-recovery-launcher.test.mjs retains synthetic nonempty dual market
+  ---
+  duration_ms: 639.032196
+  type: 'test'
+  ...
+# {"source":"podcast/tools/friday-recovery-launcher.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":2,"sha256":"5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e"},{"path":"ep60/market-pack.json","rows":2,"sha256":"0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad"}],"contract":{"nonemptyDualMarket":true,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+# Subtest: actual helper podcast/tools/friday-recovery-render.test.mjs retains synthetic nonempty dual market
+ok 5 - actual helper podcast/tools/friday-recovery-render.test.mjs retains synthetic nonempty dual market
+  ---
+  duration_ms: 704.798177
+  type: 'test'
+  ...
+# {"source":"podcast/tools/friday-recovery-render.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":2,"sha256":"5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e"},{"path":"ep60/market-pack.json","rows":2,"sha256":"0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad"}],"contract":{"nonemptyDualMarket":true,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+# Subtest: actual helper podcast/tools/lib/friday-runtime-resources.test.mjs retains synthetic nonempty dual market
+ok 6 - actual helper podcast/tools/lib/friday-runtime-resources.test.mjs retains synthetic nonempty dual market
+  ---
+  duration_ms: 805.048301
+  type: 'test'
+  ...
+# {"source":"podcast/tools/lib/friday-runtime-resources.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":2,"sha256":"5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e"},{"path":"ep60/market-pack.json","rows":2,"sha256":"0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad"}],"contract":{"nonemptyDualMarket":true,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6158.182874

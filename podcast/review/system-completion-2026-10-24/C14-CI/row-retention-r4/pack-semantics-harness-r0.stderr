@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: generated market evidence explicitly marked synthetic
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/pack-semantics.mjs:12:10
+    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'true',
+  expected: /synthetic|合成/i,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v24.13.1

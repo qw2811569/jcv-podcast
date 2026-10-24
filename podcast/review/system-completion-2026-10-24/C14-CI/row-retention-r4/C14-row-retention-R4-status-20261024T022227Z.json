@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-24T02:22:27.734280+00:00",
+  "finished_at": "2026-10-24T02:22:29.223497+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adc15725bd88323bdd2b7b44ac026ff"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/C14-row-retention-R4-status-20261024T022227Z.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/C14-row-retention-R4-status-20261024T022227Z.stderr",
+  "stdout_sha256": "fb906e75ec696bee53bb8c6b95916367767579e6beb0a45d0181dc8c74e80fbf",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

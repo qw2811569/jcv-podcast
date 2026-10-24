@@ -1,0 +1,18 @@
+{
+  "started_at": "2026-10-24T02:18:19.247711+00:00",
+  "finished_at": "2026-10-24T02:18:21.710780+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "cloud",
+    "list",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--json"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/cloud-list-preflight.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/cloud-list-preflight.stderr",
+  "stdout_sha256": "810e8cae36c0000807df263a95fc44d70f618c2407269dbe2ada7116019bbe7d",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

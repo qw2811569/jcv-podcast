@@ -1,0 +1,51 @@
+{
+  "source": "podcast/tools/friday-recovery-render.test.mjs",
+  "actualProducerExecutedOnce": true,
+  "packPath": "ep60/market-pack.json",
+  "packSha256": "0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad",
+  "packBytes": 565,
+  "pack": {
+    "schema_version": "market-pack/v1",
+    "episode": 60,
+    "as_of": "2026-10-22",
+    "session_dates": [
+      "2026-09-29",
+      "2026-09-30",
+      "2026-10-01"
+    ],
+    "rows": [
+      {
+        "date": "2026-10-22",
+        "market": "twse",
+        "breadth": {
+          "scope": "ordinary_share",
+          "advancing": 400,
+          "universe_count": 800
+        }
+      },
+      {
+        "date": "2026-10-22",
+        "market": "tpex",
+        "breadth": {
+          "scope": "ordinary_share",
+          "advancing": 400,
+          "universe_count": 800
+        }
+      }
+    ],
+    "synthetic": true
+  },
+  "result": {
+    "ok": false,
+    "error": "hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22",
+    "stack": "Error: hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22\n    at fail (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:30:35)\n    at bothMarketsAdvancingSharePct (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:74:5)\n    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/actual-canonical-consumer-six.mjs:8:30\n    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+  },
+  "regeneratedOrMutatedFixtureData": false,
+  "originalNonemptyProbeContract": {
+    "nonemptyDualMarket": true,
+    "noAirdateRows": true,
+    "lastCompleteAsOf": true,
+    "deltaEmpty": true,
+    "refsMatched": true
+  }
+}

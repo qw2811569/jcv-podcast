@@ -1,0 +1,23 @@
+(node:3547462) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/helper-export-loader.mjs", pathToFileURL("./")); register("/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024/podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/helper-export-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ actual helper podcast/tools/friday-card-scope.test.mjs retains synthetic nonempty dual market (4262.384556ms)
+ℹ {"source":"podcast/tools/friday-card-scope.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":2,"sha256":"5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e"},{"path":"ep60/market-pack.json","rows":2,"sha256":"0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad"}],"contract":{"nonemptyDualMarket":true,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+✔ actual helper podcast/tools/friday-legacy-usage-accounting.test.mjs retains synthetic nonempty dual market (786.167028ms)
+ℹ {"source":"podcast/tools/friday-legacy-usage-accounting.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":2,"sha256":"5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e"},{"path":"ep60/market-pack.json","rows":2,"sha256":"0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad"}],"contract":{"nonemptyDualMarket":true,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+✔ actual helper podcast/tools/friday-recovery-busy.test.mjs retains synthetic nonempty dual market (969.602739ms)
+ℹ {"source":"podcast/tools/friday-recovery-busy.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":2,"sha256":"5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e"},{"path":"ep60/market-pack.json","rows":2,"sha256":"0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad"}],"contract":{"nonemptyDualMarket":true,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+✔ actual helper podcast/tools/friday-recovery-launcher.test.mjs retains synthetic nonempty dual market (948.845159ms)
+ℹ {"source":"podcast/tools/friday-recovery-launcher.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":2,"sha256":"5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e"},{"path":"ep60/market-pack.json","rows":2,"sha256":"0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad"}],"contract":{"nonemptyDualMarket":true,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+✔ actual helper podcast/tools/friday-recovery-render.test.mjs retains synthetic nonempty dual market (1009.124883ms)
+ℹ {"source":"podcast/tools/friday-recovery-render.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":2,"sha256":"5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e"},{"path":"ep60/market-pack.json","rows":2,"sha256":"0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad"}],"contract":{"nonemptyDualMarket":true,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+✔ actual helper podcast/tools/lib/friday-runtime-resources.test.mjs retains synthetic nonempty dual market (1027.601052ms)
+ℹ {"source":"podcast/tools/lib/friday-runtime-resources.test.mjs","packs":[{"path":"ep60/editorial-intake-sources/postclose/market-pack.postclose.json","rows":2,"sha256":"5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e"},{"path":"ep60/market-pack.json","rows":2,"sha256":"0616966a656e0e835c9f3e0cf3c88d8831b937a55733f9cbbdb850fe9712ccad"}],"contract":{"nonemptyDualMarket":true,"noAirdateRows":true,"lastCompleteAsOf":true,"deltaEmpty":true,"refsMatched":true}}
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9433.162548

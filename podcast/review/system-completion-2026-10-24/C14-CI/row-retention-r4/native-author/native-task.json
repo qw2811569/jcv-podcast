@@ -1,0 +1,23 @@
+{
+  "status": "READY_WITH_BROWSER_LIMITATION",
+  "author": "Codex Cloud task",
+  "sourceAllowlist": [
+    "podcast/tools/friday-card-scope.test.mjs",
+    "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+    "podcast/tools/friday-recovery-busy.test.mjs",
+    "podcast/tools/friday-recovery-launcher.test.mjs",
+    "podcast/tools/friday-recovery-render.test.mjs",
+    "podcast/tools/lib/friday-runtime-resources.test.mjs"
+  ],
+  "sourceCount": 6,
+  "helperProbe": "GREEN 6/6",
+  "directConsumers": "17 pass / 13 fail (browser unavailable)",
+  "noSubagent": true,
+  "noCI": true,
+  "baseAtStart": "43b8a981257f1b0492f691e497b477cfd75a7c55",
+  "fullDiff": {
+    "path": "podcast/review/system-completion-2026-10-24/C14-CI/row-retention-r4/native-author/full.diff",
+    "bytes": 19111,
+    "sha256": "6dcf50b8934d10640316155f674a8d0f003fee02dd3ed59dc1457653b14038e4"
+  }
+}
