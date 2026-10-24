@@ -46,9 +46,17 @@ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs = 
       if (timer) clearTimeout(timer)
       if (pgid) try { process.kill(-pgid, 'SIGKILL') } catch {}
       void (async () => {
-        if (pgid !== null) await waitGroupGone(pgid, groupGraceMs)
+        const gone = pgid === null ? true : await waitGroupGone(pgid, groupGraceMs)
         settled = true
-        reject(error)
+        if (gone) reject(error)
+        else reject(Object.assign(new Error('started child process group cleanup did not complete'), {
+          name: 'ChildStartCleanupError',
+          code: 'CHILD_START_CLEANUP_INCOMPLETE',
+          cause: error,
+          pid: pgid,
+          pgid,
+          group_gone: false
+        }))
       })()
     }
 
@@ -66,20 +74,31 @@ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs = 
       started = true
       let fd
       try {
-        fd = fs.openSync(log, 'a', 0o600)
-        child = spawn(file, args, { cwd, env, detached: true,
-          stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] })
-      } finally {
-        if (fd !== undefined) fs.closeSync(fd)
+        try {
+          fd = fs.openSync(log, 'a', 0o600)
+          child = spawn(file, args, { cwd, env, detached: true,
+            stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] })
+          // Capture ownership and observe lifecycle as soon as spawn returns. In
+          // particular, closeSync and bookkeeping below are allowed to throw.
+          pgid = child.pid ?? null
+          child.once('error', error => { void settle(127, error.message) })
+          child.once('close', code => { void settle(code) })
+        } finally {
+          if (fd !== undefined) fs.closeSync(fd)
+        }
+      } catch (error) {
+        // A guard may catch start()'s exception. Remember post-spawn failures so
+        // that doing so cannot turn a partially started child into success.
+        if (startGuard !== null && child !== null) guardedFailure ??= error
+        throw error
       }
-      pgid = child.pid ?? null
-      child.once('error', error => { void settle(127, error.message) })
-      child.once('close', code => { void settle(code) })
       try {
         if (pgid) {
           const bookkeeping = onSpawn({ pid: pgid, pgid })
-          if (startGuard !== null && bookkeeping != null && typeof bookkeeping.then === 'function')
+          if (startGuard !== null && bookkeeping != null && typeof bookkeeping.then === 'function') {
+            if (bookkeeping instanceof Promise) void bookkeeping.catch(() => {})
             throw makeError('ChildStartAsyncBookkeepingError', 'guarded onSpawn must finish synchronously')
+          }
         }
       } catch (error) {
         if (startGuard !== null) { guardedFailure = error; throw error }
@@ -106,6 +125,7 @@ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs = 
         try { thenable = value != null && typeof value.then === 'function' }
         catch (error) { thrown = error }
       }
+      if (thenable && value instanceof Promise) void value.catch(() => {})
       const failure = guardedFailure ?? thrown ?? startViolation ??
         (thenable ? makeError('ChildStartGuardThenableError', 'startGuard must not return a thenable') : null) ??
         (!started ? makeError('ChildStartGuardMissingStartError', 'startGuard must call start synchronously') : null)

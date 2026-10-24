@@ -1,0 +1,32 @@
+{
+  "files": [
+    {
+      "path": "addendum.md",
+      "bytes": 1399,
+      "sha256": "e31afa3de0ac67df92642466433c98b3332a5ab15baf24855352275c08510144"
+    },
+    {
+      "path": "api-probe.mjs",
+      "bytes": 1681,
+      "sha256": "f637685172952155de546cde6b552399c9335fa5daef5502780b1de3cb4c8fe0"
+    },
+    {
+      "path": "invocation.json",
+      "bytes": 1544,
+      "sha256": "64478b4db7a7865fe5effe1aa21951ea1b197f64e986f91706be1409a2576461"
+    },
+    {
+      "path": "stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "stdout.txt",
+      "bytes": 480,
+      "sha256": "666bcb5a39f97d6566a29cdfd8a770e2e98b5f757491741c0604bf98ae582179"
+    }
+  ],
+  "source_unchanged": true,
+  "draft_sha256": "49146f26590214c331f0fc4cd2e75d154b01dc2f9d8702785b115d3ba4519ca0",
+  "pins_sha256": "dbc8fb4d22a50ba8c564220bb272de475bd6b40b9573128ed6585d7e8ae87c25"
+}
