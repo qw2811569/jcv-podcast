@@ -6,7 +6,7 @@
     "sha256": "d21c6f303b684c69173db756081f7a3772a1e050515067a7629544856880c6c3"
   },
   "no_stock_return_pct_or_hit_rate": true,
-  "source_inputs_sha256": "db8199286dab2cc14b578d726c6bf6e77699a864d9f5c4df5b721c6549166673",
+  "source_inputs_sha256": "0da728a79250d65a84cada91fccf85c064df3c89b2103cefee878c0fbec32b69",
   "claims": [
     {
       "page": 1,
@@ -257,6 +257,21 @@
         19,
         45
       ]
+    },
+    {
+      "page": 4,
+      "slot": "time_label",
+      "visible_claim": "穩懋法說 · 鴻海另追財報",
+      "source_ids": [
+        "S-WIN",
+        "S-HONHAI"
+      ],
+      "script_line_refs": [
+        19,
+        43,
+        45
+      ],
+      "meaning": "10/28僅指穩懋法說；鴻海自己的第三季財報另追，未指定公告日期。"
     }
   ],
   "sources": {
@@ -456,5 +471,12 @@
         "exact_quote": "二十九號台達電先講。三件事講得出具體的時間跟數字，它就從研究名單，進到我拿來跟現金比的名單；只講願景、只講技術，就是這次沒拿到升級的證據，先留在研究名單，這跟技術成不成功是兩回事。三十號光寶用同一套問題對，看 Wolfspeed 那個驗證過的元件，有沒有真的做成電源櫃，交到客戶手上。"
       }
     ]
+  },
+  "single_label_revision": {
+    "at": "2026-10-25T05:38:29+08:00",
+    "previous_inputs_sha256": "db8199286dab2cc14b578d726c6bf6e77699a864d9f5c4df5b721c6549166673",
+    "current_inputs_sha256": "0da728a79250d65a84cada91fccf85c064df3c89b2103cefee878c0fbec32b69",
+    "Root_ruling": "Concede：避免10/28同時被讀成鴻海財報日期。",
+    "other_visible_copy_unchanged": true
   }
 }

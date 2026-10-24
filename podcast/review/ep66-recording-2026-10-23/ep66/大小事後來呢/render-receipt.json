@@ -3,12 +3,12 @@
   "episode": "EP66",
   "series": "大小事後來呢",
   "scope": "weekly_event_review",
-  "started_at_utc": "2026-10-24T21:09:26.471Z",
-  "finished_at_utc": "2026-10-24T21:09:30.570Z",
+  "started_at_utc": "2026-10-24T21:36:24.326Z",
+  "finished_at_utc": "2026-10-24T21:36:30.575Z",
   "runtime": {
     "node": "v24.13.1",
     "execPath": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
-    "PID": 1371350,
+    "PID": 1921540,
     "chromium": "151.0.7922.34",
     "playwright": "1.62.1"
   },
@@ -22,11 +22,11 @@
     "bytes": 6342,
     "sha256": "d21c6f303b684c69173db756081f7a3772a1e050515067a7629544856880c6c3"
   },
-  "input_sha256": "db8199286dab2cc14b578d726c6bf6e77699a864d9f5c4df5b721c6549166673",
+  "input_sha256": "0da728a79250d65a84cada91fccf85c064df3c89b2103cefee878c0fbec32b69",
   "html": {
     "file": "EP66-大小事後來呢.html",
-    "bytes": 16392,
-    "sha256": "b2061639412e36002edd9c90c847d2b93451c9744c5e08471b3d355e0095d375"
+    "bytes": 16396,
+    "sha256": "a6d04933edf6454bf121e1d59d60f6a4a604173c3d237a131a9bd1fd897d8c54"
   },
   "fonts": [
     {
@@ -167,8 +167,8 @@
       "file": "EP66-大小事後來呢-04.png",
       "width": 1080,
       "height": 1080,
-      "bytes": 148099,
-      "sha256": "25b741d8059362b5d5cd825b5c894a61f227896f44d632b617f129c8b1fc0aaf"
+      "bytes": 150315,
+      "sha256": "fb55f68920089dc67d8d79c80c0575390666106671d8c57d3a01041f4f5547ba"
     },
     {
       "file": "EP66-大小事後來呢-01-240.png",
@@ -195,8 +195,8 @@
       "file": "EP66-大小事後來呢-04-240.png",
       "width": 240,
       "height": 240,
-      "bytes": 19587,
-      "sha256": "84ed12560906d28113354d4a294481f978464818b61fc22525444e6a63536eb1"
+      "bytes": 19606,
+      "sha256": "54b9eefddfd2aaf9a415f25a78207628097996c932e293fdc5571f5ee0c34eac"
     }
   ],
   "full_PNG_count": 4,

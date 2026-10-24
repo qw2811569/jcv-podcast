@@ -1,0 +1,324 @@
+{
+  "schema": "ep66-card-root-initial-review/v1",
+  "reviewer": "Codex /root",
+  "verdict": "ACCEPT_NARROW_REVIEW15",
+  "scope": "Only15 review cards; original forecast core4 remains blocked; not release acceptance or published",
+  "artifacts": [
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/每週台股大小事/EP66-每週台股大小事-01.png",
+      "bytes": 109316,
+      "sha256": "adb42d993777e3c4e5aafe99039683dbfa4a23efd0d0500016ca157b2c3a11a9",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/每週台股大小事/EP66-每週台股大小事-02.png",
+      "bytes": 124089,
+      "sha256": "19c941705e5ea9d7b937ad916d4da196ebeee1d70301a33940762d54751a23e0",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/每週台股大小事/EP66-每週台股大小事-03.png",
+      "bytes": 140354,
+      "sha256": "282d780e97c963ede89ea3a796a67ab232b5f7706196afe1d6dd0d79d0d7ad1f",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/每週台股大小事/EP66-每週台股大小事-04.png",
+      "bytes": 132856,
+      "sha256": "4cdfe41317855707eca6e88b9acd529414c609051a0435b0e386bfd283002318",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/每週台股大小事/EP66-每週台股大小事-05.png",
+      "bytes": 137501,
+      "sha256": "2ebfc3688c564cf39f1e39fdbd959de9f41fd13903fb1c60274a7b09d0417bb9",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/每週台股大小事/EP66-每週台股大小事-06.png",
+      "bytes": 133159,
+      "sha256": "3c0981bb196782847dc6e07fdc63cd5d13d1c8fcf03b942515cf5f252a814bdc",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/每週台股大小事/EP66-每週台股大小事-01-240.png",
+      "bytes": 17601,
+      "sha256": "211e022c37caca3c42a6cda52966be2861769feabad1aa3bfc13723fe919b440",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/每週台股大小事/EP66-每週台股大小事-02-240.png",
+      "bytes": 16900,
+      "sha256": "8b0e619549a1cc677f1f5630a33c45a376e0d3d34ddf98e8cedf4236021d0315",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/每週台股大小事/EP66-每週台股大小事-03-240.png",
+      "bytes": 19342,
+      "sha256": "3fe3e9d0a85c6fd82484e898fd64a00d8fe0411dbd131bc0901258e72c772cce",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/每週台股大小事/EP66-每週台股大小事-04-240.png",
+      "bytes": 18481,
+      "sha256": "9355b6ec099516f234a476cbbcd326de1e718a74735acde59d3c2fdbdbac2d0f",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/每週台股大小事/EP66-每週台股大小事-05-240.png",
+      "bytes": 18612,
+      "sha256": "efdac3096d6a6f7a72380048f90464c9bb90eb5859a42e6f6a8ad022009c652e",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/每週台股大小事/EP66-每週台股大小事-06-240.png",
+      "bytes": 17768,
+      "sha256": "70afe5ce59133eeeba46bdcd988420f7ac0269aa5545860f86fbb48770012d6c",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-01.png",
+      "bytes": 134696,
+      "sha256": "5c6c411d764df38491f3cc6ad96c416bbac6126327c86b66d5724dc95e292e18",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-02.png",
+      "bytes": 145253,
+      "sha256": "c766be0a8041ae5d627808eff49ca83f2c250d4c61386cb510aeae0ffbad7b0d",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-03.png",
+      "bytes": 143154,
+      "sha256": "c783b01ee73153b80e2a859d9be493111de39225a0cadc7b7bab2f268f4ca2f8",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-04.png",
+      "bytes": 148099,
+      "sha256": "25b741d8059362b5d5cd825b5c894a61f227896f44d632b617f129c8b1fc0aaf",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-01-240.png",
+      "bytes": 21062,
+      "sha256": "36199fe76820500b784fb3e557bf7b59ce580dcb6a87548e38ec00db8426d09c",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-02-240.png",
+      "bytes": 19420,
+      "sha256": "3eacedcf9f19295f8a602cd17ef27569324c0733d0d0d09e087f4cb8909fd184",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-03-240.png",
+      "bytes": 19757,
+      "sha256": "120c7368cd0129f76463800cc6bacd759e83830e86c2944cc57d14dbb451efc8",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-04-240.png",
+      "bytes": 19587,
+      "sha256": "84ed12560906d28113354d4a294481f978464818b61fc22525444e6a63536eb1",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-01.png",
+      "bytes": 118218,
+      "sha256": "c165b5a97a8113e20b5563f21f2bf3a6fc018062f3c7ca35500abc35844cd8df",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-02.png",
+      "bytes": 128408,
+      "sha256": "2852580dbed274ac1307cde7bdb219898f9cc470897ec6534b599a745a3dd864",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-03.png",
+      "bytes": 160121,
+      "sha256": "8795b15e6803334736a33cbdced2d1b28177fc14ab7b3fb24390bb90c3f04187",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-04.png",
+      "bytes": 149785,
+      "sha256": "1822d5bbf5b11f17db5af1d7ed2890c31d1b18cba32e956b01561a0af2ac547c",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-05.png",
+      "bytes": 125410,
+      "sha256": "c73ff836bf4cf07f46d63b9a34a53c574c230339dbb4e67f800d97ec9a09382e",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-01-240.png",
+      "bytes": 18980,
+      "sha256": "13c681bb78028bb173dc411c94628e582a3bf65dd146b1d7ebd231cca3d33ae7",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-02-240.png",
+      "bytes": 18708,
+      "sha256": "e47133a9b3cd9c00e91591ff66679c47908a0a87f884246aef68485df76406db",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-03-240.png",
+      "bytes": 24378,
+      "sha256": "1b47567d50bb4cdb031fda6d3a64267e3a87b8edcea701036f95b8da95f32b4e",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-04-240.png",
+      "bytes": 22759,
+      "sha256": "45656b467bfa077c2a021d35aab0a169aa87859ed0d849498f81332ca52df4e0",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-05-240.png",
+      "bytes": 19807,
+      "sha256": "339a50bc4666455afa3b3ee6e43eb41da81bae14660eba8c3282e77592b34177",
+      "dimensions": [
+        240,
+        240
+      ],
+      "Root_actually_viewed": true
+    }
+  ],
+  "observations": [
+    "逐張實看15張1080及15張240真原件；主題與公司名稱可辨讀，沒有裁字/遮擋，最後一頁各自深底。",
+    "原兩事件逐52claim來源表與原接受稿一致，穩懋毛利三成是待驗條件，沒有當成股票報酬。",
+    "台達展示與光寶元件驗證分開；不把公開資料未說明誤寫成尚未交貨。",
+    "14天緊貼場地電力/冷卻/網路備妥限制，歸屬輝達目標，全球開始交付2027年初不冒現況。",
+    "日期、星期、法說時間和假日已按原接受來源對照，Power generator再實際用Date核星期。",
+    "全組無個股報酬%/命中率，不以原手工五檔回顧偽造正式結算。"
+  ],
+  "blocking_findings_for_15": [],
+  "full_episode_missing": [
+    "下週族群表態core4的全市場scan/finalization及正式EP64 reveal/definition-lock/settlement缺件，未產四圖。"
+  ],
+  "source_verification_scope": "accepted script and retained source maps; not a new primary-source fetch or formal return-basis acceptance",
+  "blind_to_Claude_initial_visual_review": true,
+  "same_version_Claude_visual_review_pending": true,
+  "published": false
+}

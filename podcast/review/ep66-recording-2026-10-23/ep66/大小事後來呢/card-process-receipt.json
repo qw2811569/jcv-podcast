@@ -1,0 +1,181 @@
+{
+  "episode": "EP66",
+  "_purpose": "本集review成品的真實作者檢查收據；綁定當版HTML與實際PNG。第二人整組覆核尚未完成，CARD-PROC-02保blocked，未宣稱正式gate PASS。",
+  "status": "V2_SINGLE_LABEL_AUTHOR_CHECKED_SAME_VERSION_MUTUAL_REVIEW_PENDING",
+  "audience_brief": {
+    "path": "podcast/review/ep66-recording-2026-10-23/ep66/audience-brief.json",
+    "bytes": 6342,
+    "sha256": "d21c6f303b684c69173db756081f7a3772a1e050515067a7629544856880c6c3"
+  },
+  "reviews": [
+    {
+      "scope": "大小事後來呢",
+      "reviewed_at": "2026-10-25T05:38:29+08:00",
+      "reviewers": [
+        "Codex / calendar_test_resume"
+      ],
+      "audited": [
+        "/home/chenkuichen/app/jcv-podcast/podcast/audience-and-tone.md",
+        "/home/chenkuichen/app/jcv-podcast/podcast/voice-profile-奎叔.md",
+        "/home/chenkuichen/app/jcv-podcast/podcast/card-format-system.md",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/audience-brief.json",
+        "/home/chenkuichen/app/jcv-podcast/.claude/skills/podcast-episode/SKILL.md",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/sources.json",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/root-calendar-fact-check.md",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/owner-update.md",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/weekly-taiwan-watch-render.mjs",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/review-inputs.json",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/claim-source-map.json",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢.html",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-01.png",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-02.png",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-03.png",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-04.png",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-01-240.png",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-02-240.png",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-03-240.png",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-04-240.png"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "逐張讀過本版全部主標、事實、重點與三欄；none：沒有我／我們、自我指涉製作話術或硬湊對仗。所有後來呢detail-text一律28px／35.84px／900，不把股價價格反應當營運已實現。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "none：卡面未解釋製作流程、review、accepted或另一份卡如何分工。卡面品牌為韭菜之聲，HTML metadata仍pending。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "全 deterministic HTML/CSS＋本機字型，0 AI生圖呼叫、0插畫重生。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "動手前實讀本集已接受口播稿與sources/current card-format及R2 accepted84事件renderer；既有EP30 baseline檔在main與podcast/.tmp未找到，沒有冒稱看過。採用可實讀、可核Git blob的R2已接受renderer，再做本集artifact排版調整；真audited paths如下。"
+        },
+        "CARD-PROC-02": {
+          "status": "blocked",
+          "note": "v1已由Root逐張看完及Claude盲初審narrow接受；本次只改04日期旁標籤。原審查不簽新圖，待Root實看新04的1080/240及同Claude互讀核新subject。",
+          "blocker_ref": "Root and Claude same-version v2 review pending"
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：鴻海小漲／利潤仍待驗\n具體錨點：10/20凱基會議仍用八月附件，鴻海自己的第三季利潤尚待確認；穩懋法說延到10/28。\n觀眾問題：股價相對抗跌之後，究竟有沒有新的獲利答案？\n淘汰平淡候選：不使用「事件回顧」或單獨「大小事後來呢」當主標，因其沒有具體主角與未解問題；此為文案比較，沒有宣稱生成過另一張圖。"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "沿Root同一份audience-brief d21c6f303b684c69173db756081f7a3772a1e050515067a7629544856880c6c3，未另造brief或簽章。\n第1張：具名鴻海小漲與利潤未驗的落差，讓新觀眾知道股價反應不等於營運答案；下步為鴻海自己的第三季財報與穩懋10/28法說。\n第2張：10/20會議仍附八月簡報，沒有新AI機櫃出貨或毛利數字；鴻海只保留小漲、比加權抗跌的定性，營運判斷續等自己的財報。\n第3張：穩懋原10/23延期到10/28，沒有假裝法說已發生；目前判斷保持待揭曉，下一步對第三季毛利率三成門檻。\n第4張：同時保留鴻海利潤與穩懋毛利兩條原問題，以新的公司營運數字更新；沒有開獎、命中率、手工五檔績效或百分比。\n本次04日期旁明示「穩懋法說 · 鴻海另追財報」；10/28只指穩懋，鴻海沒有編造財報日期。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "大小事後來呢/EP66-大小事後來呢.html",
+          "sha256": "a6d04933edf6454bf121e1d59d60f6a4a604173c3d237a131a9bd1fd897d8c54"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "d21c6f303b684c69173db756081f7a3772a1e050515067a7629544856880c6c3",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "大小事後來呢",
+        "audience_binding": "override",
+        "named_subject": "鴻海投資人會議與穩懋延期法說",
+        "current_conflict": "鴻海股價相對抗跌，但會後附件仍是舊簡報；穩懋原定法說延期，營運條件仍未公布。",
+        "stock_or_financial_payoff": "分清股價反應、會議資料與公司尚未交出的本業數字，保留原問題。",
+        "next_public_checkpoint": "鴻海第三季財報與2026-10-28穩懋法說。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "92e701a4256e5f14749374e4022e319d850b80562e776f995ea8469c56c750b9"
+          }
+        ]
+      }
+    }
+  ],
+  "actual_visual_review": {
+    "full_PNGs": [
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-01.png",
+        "bytes": 134696,
+        "sha256": "5c6c411d764df38491f3cc6ad96c416bbac6126327c86b66d5724dc95e292e18"
+      },
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-02.png",
+        "bytes": 145253,
+        "sha256": "c766be0a8041ae5d627808eff49ca83f2c250d4c61386cb510aeae0ffbad7b0d"
+      },
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-03.png",
+        "bytes": 143154,
+        "sha256": "c783b01ee73153b80e2a859d9be493111de39225a0cadc7b7bab2f268f4ca2f8"
+      },
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-04.png",
+        "bytes": 150315,
+        "sha256": "fb55f68920089dc67d8d79c80c0575390666106671d8c57d3a01041f4f5547ba"
+      }
+    ],
+    "thumbnail_240s": [
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-01-240.png",
+        "bytes": 21062,
+        "sha256": "36199fe76820500b784fb3e557bf7b59ce580dcb6a87548e38ec00db8426d09c"
+      },
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-02-240.png",
+        "bytes": 19420,
+        "sha256": "3eacedcf9f19295f8a602cd17ef27569324c0733d0d0d09e087f4cb8909fd184"
+      },
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-03-240.png",
+        "bytes": 19757,
+        "sha256": "120c7368cd0129f76463800cc6bacd759e83830e86c2944cc57d14dbb451efc8"
+      },
+      {
+        "path": "podcast/review/ep66-recording-2026-10-23/ep66/大小事後來呢/EP66-大小事後來呢-04-240.png",
+        "bytes": 19606,
+        "sha256": "54b9eefddfd2aaf9a415f25a78207628097996c932e293fdc5571f5ee0c34eac"
+      }
+    ],
+    "findings": [
+      "第1張：具名鴻海小漲與利潤未驗的落差，讓新觀眾知道股價反應不等於營運答案；下步為鴻海自己的第三季財報與穩懋10/28法說。",
+      "第2張：10/20會議仍附八月簡報，沒有新AI機櫃出貨或毛利數字；鴻海只保留小漲、比加權抗跌的定性，營運判斷續等自己的財報。",
+      "第3張：穩懋原10/23延期到10/28，沒有假裝法說已發生；目前判斷保持待揭曉，下一步對第三季毛利率三成門檻。",
+      "第4張：同時保留鴻海利潤與穩懋毛利兩條原問題，以新的公司營運數字更新；沒有開獎、命中率、手工五檔績效或百分比。 本次新04的1080/240均已實看，日期旁已明指穩懋法說，鴻海另追財報，無溢出。"
+    ],
+    "overflow_measurements_all_empty": true,
+    "cover_disclaimer_present": true,
+    "source_footer_each_event_present": true,
+    "dark_last_only": true,
+    "stock_price_returns_or_hit_rate": false
+  },
+  "unresolved": [
+    "Root實看新04的1080／240",
+    "同Claude互讀核新subject",
+    "正式發布流程未在此review輸出執行"
+  ],
+  "published": false,
+  "formal_acceptance": false,
+  "prior_v1_HTML_subject": [
+    {
+      "rel": "大小事後來呢/EP66-大小事後來呢.html",
+      "sha256": "b2061639412e36002edd9c90c847d2b93451c9744c5e08471b3d355e0095d375"
+    }
+  ],
+  "single_label_revision": {
+    "changed": "content.cards[id=followup-summary].time",
+    "before": "下一個已知公開檢查點",
+    "after": "穩懋法說 · 鴻海另追財報",
+    "same_first3_PNGs_and_thumbnails": true,
+    "no_reuse_of_v1_acceptance_for_v2": true
+  }
+}
