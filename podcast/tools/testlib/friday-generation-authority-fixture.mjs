@@ -99,11 +99,15 @@ export async function prepareGenerationFridayCardFixture(t, { q1 = 'missed', pri
     const rel = `${directory}/biaotai-scan.json`
     if (!fs.existsSync(path.join(root, rel))) continue
     const scan = read(rel), end = scan.metadata.week_end.slice(0, 10), start = addDays(end, -4)
-    const sessions = sessionsBetween(start, end), baseline = previousSession(start)
-    scan.metadata = { ...scan.metadata, week_start: dateLabel(start), week_end: dateLabel(end), price_start: dateLabel(baseline), trading_days: sessions.map(dateLabel) }
-    const payload = { contract_version: 'dual-market-session-calendar-v1', selection_slot_date: end, market_as_of_date: sessions.at(-1),
+    const confirmedClosure = (await moduleAt('lib/market-closure.mjs')).confirmedDualMarketClosure(end)
+    const marketAsOf = confirmedClosure?.last_complete_session ?? end
+    const sessions = sessionsBetween(start, end).filter(date => date <= marketAsOf), baseline = previousSession(start)
+    scan.metadata = { ...scan.metadata, week_start: dateLabel(start), week_end: dateLabel(end), price_start: dateLabel(baseline),
+      market_as_of_date: marketAsOf, trading_days: sessions.map(dateLabel) }
+    const payload = { contract_version: 'dual-market-session-calendar-v1', selection_slot_date: end, market_as_of_date: marketAsOf,
       observations: Array.from({ length: 5 }, (_, i) => { const date = addDays(start, i); return { date,
-        status: strategy.isResearchMainlineTradingDay(calendar, date) ? 'COMPLETE' : 'CLOSED', twse_source_sha256: 'a'.repeat(64), tpex_source_sha256: 'b'.repeat(64) } }) }
+        status: date > marketAsOf || !strategy.isResearchMainlineTradingDay(calendar, date) ? 'CLOSED' : 'COMPLETE',
+        twse_source_sha256: 'a'.repeat(64), tpex_source_sha256: 'b'.repeat(64) } }) }
     scan.market_calendar = { ...payload, snapshot_sha256: canonicalSha256(payload) }
     if (scan.selection_preflight) scan.selection_preflight.source_hashes.market_calendar = scan.market_calendar.snapshot_sha256
     write(rel, scan)
@@ -177,8 +181,33 @@ export async function prepareGenerationFridayCardFixture(t, { q1 = 'missed', pri
   }
   const sessions = sessionsBetween(execution.entry_date, execution.exit_date)
   const selectionSessions = scan.metadata.trading_days.map(day => day.slice(0, 10))
-  write('ep60/market-pack.json', { schema_version: 'market-pack/v1', episode: 60, as_of: DAY, session_dates: selectionSessions, extensions: { synthetic_score_slot: input.card.score.items[0].slot },
-    rows: ['twse', 'tpex'].map(market => ({ date: DAY, market, breadth: { scope: 'ordinary_share', advancing: 400, universe_count: 800 } })) })
+  write('ep60/market-pack.json', { schema_version: 'market-pack/v1', episode: 60, as_of: scan.metadata.market_as_of_date, session_dates: selectionSessions, extensions: { synthetic_score_slot: input.card.score.items[0].slot },
+    rows: ['twse', 'tpex'].map(market => ({ date: scan.metadata.market_as_of_date, market, breadth: { scope: 'ordinary_share', advancing: 400, universe_count: 800 } })) })
+  // 2026-10-23 is a confirmed dual-market closure that is intentionally
+  // absent from the immutable annual calendar fixture. Rebuild the intake from
+  // the real producer/checker contract instead of merely redating ordinary-day rows.
+  const closure = (await moduleAt('lib/market-closure.mjs')).confirmedDualMarketClosure(DAY)
+  assert.equal(closure.last_complete_session, '2026-10-22')
+  const closureLabel = label(closure.last_complete_session)
+  const preclose = read('ep60/editorial-intake.preclose.json')
+  preclose.data_cutoff.market_as_of = closureLabel
+  preclose.data_cutoff.completed_sessions = preclose.data_cutoff.completed_sessions.filter(day => day.slice(0, 10) <= closure.last_complete_session)
+  write('ep60/editorial-intake.preclose.json', preclose)
+  const postclose = read('ep60/editorial-intake.postclose-delta.json')
+  const marketReceipt = postclose.current_source_receipts.find(receipt => receipt.role === 'closing_market_delta')
+  const currentMarketPack = read(marketReceipt.path)
+  currentMarketPack.as_of = closure.last_complete_session
+  currentMarketPack.session_dates = preclose.data_cutoff.completed_sessions.map(day => day.slice(0, 10))
+  currentMarketPack.rows = ['twse', 'tpex'].map(market => ({ date: closure.last_complete_session, market,
+    breadth: { scope: 'ordinary_share', advancing: 400, universe_count: 800 } }))
+  write(marketReceipt.path, currentMarketPack)
+  postclose.market_delta = { before_as_of: closureLabel, after_as_of: closureLabel, new_sessions: [], rows: [] }
+  const requiredClosureRecheck = (await moduleAt('lib/market-closure.mjs')).requiredClosureRecheck(DAY)
+  postclose.required_rechecks = [requiredClosureRecheck, ...postclose.required_rechecks.filter(item => !item.includes(DAY) && !item.includes('上市與上櫃'))]
+  write('ep60/editorial-intake.postclose-delta.json', postclose)
+  write('ep60/market-pack.json', { ...read('ep60/market-pack.json'), as_of: closure.last_complete_session,
+    session_dates: selectionSessions.filter(day => day <= closure.last_complete_session),
+    rows: read('ep60/market-pack.json').rows })
   write('ep60/selection-preflight.json', scan.selection_preflight)
   const finalization = read('ep60/selection-finalization.json')
   Object.assign(finalization, { scan_sha256: ref('ep60/biaotai-scan.json').sha256, receipt_sha256: ref('ep60/selection-preflight.json').sha256,
