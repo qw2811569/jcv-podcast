@@ -24,6 +24,7 @@ import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
 import { authorContext } from './lib/podcast-author-context.mjs'
 import { selectTranscript } from './lib/transcript-authority.mjs'
+import { writeEventRuntimeScope } from './lib/event-runtime-scope.mjs'
 
 const TOOL = path.join(import.meta.dirname, 'build-cowork-brief.mjs')
 const STAGED_CHECKER = path.join(import.meta.dirname, 'check-cowork-staged.mjs')
@@ -3153,6 +3154,49 @@ function methodFixtures(t, episodeNumber) {
     { slot: 'fri', fixture: methodFriFixture(t, episodeNumber) },
   ]
 }
+
+test('event runtime scope is bound by research and inherited unchanged by writing', t => {
+  const fixture = methodFriFixture(t, 58)
+  const registry = JSON.parse(fs.readFileSync(path.join(fixture.root, 'episode-registry.json'), 'utf8'))
+  const current = registry.episodes[fixture.episodeArg]
+  if (!Object.values(registry.episodes).some(entry => entry.slot_type === 'fri' && entry.air_date < current.air_date)) {
+    const priorDate = new Date(`${current.air_date}T00:00:00Z`); priorDate.setUTCDate(priorDate.getUTCDate() - 7)
+    registry.episodes.ep56 = { ...current, episode: 56, air_date: priorDate.toISOString().slice(0, 10), weekday: 'fri', slot_type: 'fri', status: 'published' }
+    writeJson(path.join(fixture.root, 'episode-registry.json'), registry)
+  }
+  const [parentEpisode, parent] = Object.entries(registry.episodes)
+    .filter(([, entry]) => entry.slot_type === 'fri' && entry.air_date < current.air_date)
+    .sort((a, b) => b[1].air_date.localeCompare(a[1].air_date))[0]
+  writeJson(path.join(fixture.root, parentEpisode, 'event-forward-register.json'), {
+    schema_version: 'friday-event-forward/v1', episode: parentEpisode, air_date: parent.air_date,
+    events: [{ broadcast: true, checkpoint: current.air_date, date: current.air_date,
+      event_id: 'adapter-due', linked_call_id: null,
+      source: [{ kind: 'official', url: 'https://example.test/adapter-due' }], stance: '保留原句' }],
+  })
+  const produced = writeEventRuntimeScope({ podcastRoot: fixture.root, episodeArg: fixture.episodeArg,
+    researchCutoff: current.air_date, marketAsOf: null,
+    knownEventRefs: [{ role: 'event_register', path: `${parentEpisode}/event-forward-register.json` }],
+    newsPath: fs.existsSync(path.join(fixture.root, fixture.episodeArg, 'editorial-intake-sources/research/research-news.json'))
+      ? `${fixture.episodeArg}/editorial-intake-sources/research/research-news.json` : null,
+    documentsPath: fs.existsSync(path.join(fixture.root, fixture.episodeArg, 'editorial-intake-sources/research/research-documents.json'))
+      ? `${fixture.episodeArg}/editorial-intake-sources/research/research-documents.json` : null,
+    intakePaths: ['preclose', 'late-start', 'postclose-delta'].map(phase => `${fixture.episodeArg}/editorial-intake.${phase}.json`)
+      .filter(relative => fs.existsSync(path.join(fixture.root, relative))) })
+  const verifier = stubVerifier([`${fixture.episodeArg}/biaotai-scan.json`])
+  const options = phase => ({ podcastDir: fixture.root, episodeArg: fixture.episodeArg, phase,
+    verifySelectionValidation: verifier })
+  const research = buildCoworkBrief(options('research'))
+  const bound = research.required_inputs.find(input => input.role === 'event_runtime_scope')
+  const { producer_lane, ...boundCore } = bound
+  const { written, ...producedCore } = produced
+  assert.equal(producer_lane, 'none')
+  assert.deepEqual(boundCore, producedCore)
+  writeCoworkBrief({ podcastDir: fixture.root, brief: research })
+  freezeResearch(fixture)
+  const writing = buildCoworkBrief(options('writing'))
+  assert.deepEqual(writing.required_inputs.find(input => input.role === 'event_runtime_scope'), bound)
+  assert.ok(writing.guardrails.source_policy.some(line => line.includes('採用／不採／待查')))
+})
 
 // Codex R18：週五第二段要對「上一個週五怎麼講」。prior_actual_transcript 是播出日前最近一集已發布的實錄，
 // 週五集時多半是週三，所以另有 parent_friday_transcript，由唯一 resolver 找上一個週五再取那一集的實錄。

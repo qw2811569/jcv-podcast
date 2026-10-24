@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { loadSupplementalNewsConfig, prepareCoworkMaterials, resolveMaterialCandidates, resolveMaterialDocuments } from './prepare-cowork-materials.mjs'
+import { loadSupplementalNewsConfig, prepareCoworkMaterials, resolveActualMarketAsOf, resolveMaterialCandidates, resolveMaterialDocuments } from './prepare-cowork-materials.mjs'
 import { seasonWeeks, writeSeason, roadmapMarkdown } from './testlib/industry-season-fixture.mjs'
 
 // 週三 fixture：課綱消費端跑的是完整課表檢查，所以這裡要備齊 25 週課表、roadmap、overview、
@@ -12,7 +12,7 @@ import { seasonWeeks, writeSeason, roadmapMarkdown } from './testlib/industry-se
 function wedFixture(t, { week = 1, chainless = false } = {}) {
   const { root, write } = fixture(t, 'wed')
   const airDate = week === 1 ? '2026-09-09' : '2026-09-16'
-  write('episode-registry.json', { episodes: { ep53: { air_date: airDate, slot_type: 'wed' } } })
+  write('episode-registry.json', { episodes: { ep53: { episode: 53, air_date: airDate, slot_type: 'wed' } } })
   write('產業地圖/data/overview.json', { chain_files: ['advanced-packaging.json'] })
   const chainRef = write('產業地圖/data/chains/advanced-packaging.json', {
     id: 'advanced-packaging',
@@ -80,9 +80,9 @@ function fixture(t, slot = 'fri') {
     fs.mkdirSync(path.dirname(full), { recursive: true })
     const bytes = JSON.stringify(value)
     fs.writeFileSync(full, bytes)
-    return { path: relative, sha256: crypto.createHash('sha256').update(bytes).digest('hex') }
+    return { path: relative, sha256: crypto.createHash('sha256').update(bytes).digest('hex'), bytes: Buffer.byteLength(bytes) }
   }
-  write('episode-registry.json', { episodes: { ep52: { air_date: '2026-09-04', slot_type: slot } } })
+  write('episode-registry.json', { episodes: { ep52: { episode: 52, air_date: '2026-09-04', slot_type: slot } } })
   return { root, write }
 }
 
@@ -281,6 +281,43 @@ test('研究 brief 被主筆消費後，prepare fail-closed 不得晚到覆寫',
   )
 })
 
+test('writes durable event runtime scope consumed by research brief adapter later', async t => {
+  const { root, write } = fixture(t)
+  write('ep52/editorial-intake.late-start.json', { episode: 'ep52', candidate_union: [{ stock_id: '3026' }], tracking_universe: [] })
+  const newsPath = 'ep52/editorial-intake-sources/research/research-news.json'
+  const first = await prepareCoworkMaterials({
+    podcastRoot: root, episodeArg: 'ep52', fetchedAt: '2026-09-05T15:30:00Z',
+    collect: async () => ({ manifest: { candidates: [], market_as_of_date: '2026-09-04' }, manifestPath: 'fixture' }),
+  })
+  const target = path.join(root, first.eventRuntimeScopeReceipt.path)
+  const before = fs.statSync(target)
+  assert.equal(first.eventRuntimeScopeReceipt.role, 'event_runtime_scope')
+  assert.equal(first.eventRuntimeScopeReceipt.path, 'ep52/cowork/event-runtime-scope.json')
+  const scope = JSON.parse(fs.readFileSync(target))
+  assert.equal(scope.research_cutoff, '2026-09-05')
+  assert.equal(scope.market_as_of, null)
+  assert.ok(scope.source_scope.gaps.includes('market_as_of_unknown'))
+  assert.equal(scope.source_scope.unknown_event_coverage, false)
+  const second = await prepareCoworkMaterials({
+    podcastRoot: root, episodeArg: 'ep52', fetchedAt: '2026-09-05T15:30:00Z',
+    collect: async () => ({ manifest: { candidates: [], market_as_of_date: '2026-09-04' }, manifestPath: 'fixture' }),
+  })
+  const after = fs.statSync(target)
+  assert.equal(second.eventRuntimeScopeReceipt.written, false)
+  assert.equal(after.ino, before.ino); assert.equal(after.mtimeMs, before.mtimeMs)
+  assert.equal(fs.existsSync(path.join(root, newsPath)), false)
+})
+
+test('recording marker blocks before collectors and before event projection write', async t => {
+  const { root, write } = fixture(t)
+  write('ep52/editorial-intake.late-start.json', { candidate_union: [{ stock_id: '3026' }], tracking_universe: [] })
+  write('ep52/cowork/recording-completed.json', { schema_version: 'host-recording-completed/v1', episode: 'ep52' })
+  let called = false
+  await assert.rejects(() => prepareCoworkMaterials({ podcastRoot: root, episodeArg: 'ep52', collect: async () => { called = true } }), /RECORDED_PROTECTED/u)
+  assert.equal(called, false)
+  assert.equal(fs.existsSync(path.join(root, 'ep52/cowork/event-runtime-scope.json')), false)
+})
+
 test('單一 prepare 真會呼叫文件 producer：只用 MOPS 公告檔名，不猜 URL', async (t) => {
   const { root, write } = fixture(t)
   const raw = write('ep52/editorial-intake-sources/preclose/mops.json', { events: [
@@ -386,4 +423,48 @@ test('supplemental config is root-contained, regular, non-symlink and SHA-bound'
   assert.throws(() => loadSupplementalNewsConfig(root, '../pins.json', digest), /UNSAFE/u)
   fs.symlinkSync('pins.json', path.join(root, 'linked.json'))
   assert.throws(() => loadSupplementalNewsConfig(root, 'linked.json', digest), /SYMLINK/u)
+})
+
+test('market scope uses the last actual trading date and never the closed target date', () => {
+  const candidates = [{ stock_id: '2330', series: [{ date: '2026-10-08', price: { close: 100 } }] }]
+  assert.equal(resolveActualMarketAsOf({ as_of_date: '2026-10-09', official_closed_dates: ['2026-10-09'], dates: ['2026-10-07', '2026-10-08'], candidates }), '2026-10-08')
+  assert.equal(resolveActualMarketAsOf({ as_of_date: '2026-10-09', official_closed_dates: ['2026-10-09'], dates: [] }), null)
+  assert.equal(resolveActualMarketAsOf({ market_as_of_date: '2026-10-08', as_of_date: '2026-10-09' }), null)
+  assert.equal(resolveActualMarketAsOf({ as_of_date: '2026-10-09', dates: ['2026-10-09'], candidates }), null)
+})
+
+test('market scope requires a finite positive numeric close', () => {
+  for (const price of [{}, [], { close: null }, { close: 0 }, { close: -1 }, { close: '100' }, { close: Number.NaN }]) {
+    assert.equal(resolveActualMarketAsOf({ as_of_date: '2026-10-09', candidates: [{ series: [{ date: '2026-10-09', price }] }] }), null)
+  }
+  assert.equal(resolveActualMarketAsOf({ as_of_date: '2026-10-09', candidates: [{ series: [{ date: '2026-10-09', price: { close: 100 } }] }] }), '2026-10-09')
+})
+
+test('normal materials market branch uses offline official rows as actual market date', async t => {
+  const { root, write } = fixture(t)
+  write('ep52/editorial-intake.late-start.json', { episode: 'ep52', candidate_union: [{ stock_id: '3026' }], tracking_universe: [] })
+  write('data/sector-taxonomy.json', { groups: { fixture: ['3026'] } })
+  const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
+    ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value
+  const marketTransport = async (_url, cacheKey) => {
+    const [, prefix, compact] = cacheKey.match(/^(mi_|tpex_q_|t86_|tpex_detail_)(\d{8})$/u)
+    const row = prefix === 'mi_' ? { date: compact, stat: 'OK', tables: [{ title: '每日收盤行情', fields: ['證券代號', '證券名稱', '成交股數', '成交金額', '開盤價', '最高價', '最低價', '收盤價', '本益比'], data: [['3026', '禾伸堂', '1,000', '100,000', '99', '101', '98', '100', '10']] }] }
+      : prefix === 'tpex_q_' ? { date: compact, stat: 'ok', tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '收盤', '漲跌', '開盤', '最高', '最低', '成交股數', '成交金額(元)'], data: [['9999', '測試', '10', '0', '10', '10', '10', '1,000', '10,000']] }] }
+        : prefix === 't86_' ? { date: compact, stat: 'OK', fields: ['證券代號', '證券名稱', '外陸資買賣超股數(不含外資自營商)', '外資自營商買賣超股數', '投信買賣超股數', '自營商買賣超股數', '三大法人買賣超股數'], data: [['3026', '禾伸堂', 100, 0, 50, 0, 150]] }
+          : { date: compact, stat: 'ok', tables: [{ fields: ['代號', '名稱', ...Array.from({ length: 7 }, () => ['買進股數', '賣出股數', '買賣超股數']).flat(), '三大法人買賣超股數合計'], data: [['9999', '測試', ...Array(22).fill(0)]] }] }
+    const cache = path.join(root, '.cache/official', `${cacheKey}.json`)
+    fs.mkdirSync(path.dirname(cache), { recursive: true }); fs.writeFileSync(cache, JSON.stringify(row))
+    const bytes = JSON.stringify(canonical(row)); const digest = crypto.createHash('sha256').update(bytes).digest('hex')
+    const raw = path.join(root, 'data/raw', `${digest}.json`)
+    fs.mkdirSync(path.dirname(raw), { recursive: true }); fs.writeFileSync(raw, bytes)
+    return { json: row, fromCache: false }
+  }
+  const result = await prepareCoworkMaterials({
+    podcastRoot: root, episodeArg: 'ep52', fetchedAt: '2026-09-05T15:30:00Z', marketTransport,
+    collect: async () => ({ manifest: { candidates: [] }, manifestPath: 'fixture' }),
+  })
+  const scope = JSON.parse(fs.readFileSync(path.join(root, result.eventRuntimeScopeReceipt.path)))
+  assert.equal(scope.market_as_of, '2026-09-04')
+  assert.equal(scope.air_date, '2026-09-04')
+  assert.equal(scope.research_cutoff, '2026-09-05')
 })
