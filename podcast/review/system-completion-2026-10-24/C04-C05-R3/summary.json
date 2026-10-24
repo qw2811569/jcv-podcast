@@ -1,0 +1,469 @@
+{
+  "schema": "c04-c05-r3-result/v1",
+  "base": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "startingpoint": "109fe585be7a80605f8aa537b350d1049d518ad1",
+  "node": "v22.22.2",
+  "limitations": [
+    "Cloud had Node 22.22.2 only; controller Node 24.13.1 focused recheck remains required.",
+    "No full CI, network, provider, paid API, VM/GCP/native, Notion, push, merge, or deploy was run."
+  ],
+  "before": {
+    "logical": 54,
+    "pass": 49,
+    "fail": 5,
+    "failed": [
+      "B2-late-valid-documents-checker-and-all-context",
+      "B3-true-materials-research-writing-invalid-target-price",
+      "B3-empty-invalid-price-resolver",
+      "B4-two-kind-labels-without-source-identities",
+      "B5-data-raw-prefix-with-staged-md-not-governed-raw"
+    ]
+  },
+  "after": {
+    "logical": 54,
+    "pass": 54,
+    "fail": 0,
+    "cases": [
+      {
+        "name": "B1-canonical-uppercase-materials-full-chain",
+        "status": "PASS"
+      },
+      {
+        "name": "B1-late-start-uppercase-SHA-only-materials",
+        "status": "PASS"
+      },
+      {
+        "name": "B1-wrong-episode",
+        "status": "PASS"
+      },
+      {
+        "name": "B1-MOPS-SHA-drift",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-population-omit-event_register-fresh-builder",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-population-omit-research_news-fresh-builder",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-population-omit-editorial_intake-fresh-builder",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-target-only-rehash-delete-row",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-target-only-rehash-date",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-target-only-rehash-stance",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-target-only-rehash-identity",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-target-only-rehash-clear-receipts",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-bound-writing-late-unbound-documents",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-bound-late-review-not-reselected",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-legacy-unbound-scope-remains-null",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-bound-source-drift",
+        "status": "PASS"
+      },
+      {
+        "name": "B3-unknown-market-null-named-gap",
+        "status": "PASS"
+      },
+      {
+        "name": "B4-original-Friday-valid-resolved",
+        "status": "PASS"
+      },
+      {
+        "name": "B4-original-Friday-valid-pending",
+        "status": "PASS"
+      },
+      {
+        "name": "B4-original-Friday-invalid-missing-field",
+        "status": "PASS"
+      },
+      {
+        "name": "B4-original-Friday-invalid-wrong-prior",
+        "status": "PASS"
+      },
+      {
+        "name": "B4-original-Friday-invalid-wrong-source",
+        "status": "PASS"
+      },
+      {
+        "name": "B4-original-Friday-invalid-wrong-date",
+        "status": "PASS"
+      },
+      {
+        "name": "B4-original-Friday-invalid-bad-status",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-root",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-ancestor",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-dangling-target",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-unknown-target",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-nested-cross-episode",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-duplicate-review",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-wrong-role",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-wrong-path",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-wrong-bytes",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-ambiguous-parent",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-role-specific-official-document-script-path",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-duplicate-nested-raw-identity",
+        "status": "PASS"
+      },
+      {
+        "name": "B6-durable-missing-register",
+        "status": "PASS"
+      },
+      {
+        "name": "B6-durable-empty-register",
+        "status": "PASS"
+      },
+      {
+        "name": "B7-materials-to-typed-source-coverage",
+        "status": "PASS"
+      },
+      {
+        "name": "B7-RSS-quality-context",
+        "status": "PASS"
+      },
+      {
+        "name": "guards-materials-idempotence-Taipei",
+        "status": "PASS"
+      },
+      {
+        "name": "guards-before-port-cowork/source-freeze.json",
+        "status": "PASS"
+      },
+      {
+        "name": "guards-before-port-recording-binding.json",
+        "status": "PASS"
+      },
+      {
+        "name": "guards-before-port-cowork/recording-completed.json",
+        "status": "PASS"
+      },
+      {
+        "name": "B3-true-materials-research-writing-valid",
+        "status": "PASS"
+      },
+      {
+        "name": "B3-true-materials-research-writing-missing-target",
+        "status": "PASS"
+      },
+      {
+        "name": "B3-true-materials-research-writing-closed-target",
+        "status": "PASS"
+      },
+      {
+        "name": "B3-true-materials-research-writing-invalid-target-price",
+        "status": "PASS"
+      },
+      {
+        "name": "B3-empty-invalid-price-resolver",
+        "status": "PASS"
+      },
+      {
+        "name": "B2-late-valid-documents-checker-and-all-context",
+        "status": "PASS"
+      },
+      {
+        "name": "B7-true-news-materials-to-research-writing-quality",
+        "status": "PASS"
+      },
+      {
+        "name": "B4-two-kind-labels-without-source-identities",
+        "status": "PASS"
+      },
+      {
+        "name": "B5-data-raw-prefix-with-staged-md-not-governed-raw",
+        "status": "PASS"
+      },
+      {
+        "name": "C06-five-calls-CASH-and-event-scope-normal-producer-context",
+        "status": "PASS"
+      }
+    ]
+  },
+  "tests": {
+    "owned": {
+      "tests": 256,
+      "pass": 256
+    },
+    "focused_union": {
+      "tests": 442,
+      "pass": 442
+    }
+  },
+  "pins": [
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "before": {
+        "bytes": 157852,
+        "sha256": "80c0612e9424e9488d8dc6fe925b6a0afb72307b998f36e2b0ec7f14d24b0dbf"
+      },
+      "after": {
+        "bytes": 158930,
+        "sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207"
+      },
+      "changed": true
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "before": {
+        "bytes": 251694,
+        "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90"
+      },
+      "after": {
+        "bytes": 251694,
+        "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90"
+      },
+      "changed": false
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "before": {
+        "bytes": 13694,
+        "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"
+      },
+      "after": {
+        "bytes": 13694,
+        "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"
+      },
+      "changed": false
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "before": {
+        "bytes": 19364,
+        "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+      },
+      "after": {
+        "bytes": 19364,
+        "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+      },
+      "changed": false
+    },
+    {
+      "path": "podcast/tools/event-runtime-scope.test.mjs",
+      "before": {
+        "bytes": 16459,
+        "sha256": "34f1e049e2b8d8ef5221f9779100d87f860b334a1bd9d3f47f0669bb65092fee"
+      },
+      "after": {
+        "bytes": 18179,
+        "sha256": "29df5d4e334c3b2ff23fe359f4f4df987f915bab328753ff64c10afca7710c50"
+      },
+      "changed": true
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-context.test.mjs",
+      "before": {
+        "bytes": 3173,
+        "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00"
+      },
+      "after": {
+        "bytes": 3173,
+        "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00"
+      },
+      "changed": false
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-scope.mjs",
+      "before": {
+        "bytes": 21858,
+        "sha256": "74b53a5b23047cf560a20a847069f81733786063f4d6e382d93da072debf97fd"
+      },
+      "after": {
+        "bytes": 22701,
+        "sha256": "87a97729dd39d6f64a09464eaed267b7a33a4fb2dcd798bc9a9bba3864718da5"
+      },
+      "changed": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "before": {
+        "bytes": 15310,
+        "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1"
+      },
+      "after": {
+        "bytes": 15310,
+        "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1"
+      },
+      "changed": false
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "before": {
+        "bytes": 25441,
+        "sha256": "52e90afdb354255becd51ef071f9ea7f0fc81a899d4f868ed2b371afb21e703c"
+      },
+      "after": {
+        "bytes": 25928,
+        "sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543"
+      },
+      "changed": true
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "before": {
+        "bytes": 27943,
+        "sha256": "d41b1556b88478d143b1f7018d824d88fa65b2aeaef0c42164edd33f0a10bf4d"
+      },
+      "after": {
+        "bytes": 28438,
+        "sha256": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2"
+      },
+      "changed": true
+    }
+  ],
+  "protectedPins": [
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "actual": {
+        "bytes": 85115,
+        "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+      },
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 144391,
+      "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f",
+      "actual": {
+        "bytes": 144391,
+        "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f"
+      },
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/prepare-prior-debt.mjs",
+      "bytes": 18757,
+      "sha256": "47b6779bc97176fc6bfc6c5df4f12d55757e23850de5101778e46b6d3b6e8bf6",
+      "actual": {
+        "bytes": 18757,
+        "sha256": "47b6779bc97176fc6bfc6c5df4f12d55757e23850de5101778e46b6d3b6e8bf6"
+      },
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/bound-method-snapshots.mjs",
+      "bytes": 4050,
+      "sha256": "ba3fefcc5daed72d60964d984c84fd1757bf55f6eeff6a8dd70a779b04e54f67",
+      "actual": {
+        "bytes": 4050,
+        "sha256": "ba3fefcc5daed72d60964d984c84fd1757bf55f6eeff6a8dd70a779b04e54f67"
+      },
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/bound-method-roles.mjs",
+      "bytes": 2097,
+      "sha256": "5bb2d89db3fb8cae2a5341ea5bd1eec49174b12b74ddf553619d5b0e958c5c30",
+      "actual": {
+        "bytes": 2097,
+        "sha256": "5bb2d89db3fb8cae2a5341ea5bd1eec49174b12b74ddf553619d5b0e958c5c30"
+      },
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "bytes": 11742,
+      "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932",
+      "actual": {
+        "bytes": 11742,
+        "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+      },
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/market-closure.mjs",
+      "bytes": 2084,
+      "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412",
+      "actual": {
+        "bytes": 2084,
+        "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+      },
+      "exact": true
+    },
+    {
+      "path": "package.json",
+      "bytes": 12991,
+      "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f",
+      "actual": {
+        "bytes": 12991,
+        "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f"
+      },
+      "exact": true
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 4729,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373",
+      "actual": {
+        "bytes": 4729,
+        "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+      },
+      "exact": true
+    }
+  ]
+}

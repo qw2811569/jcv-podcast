@@ -433,6 +433,13 @@ test('market scope uses the last actual trading date and never the closed target
   assert.equal(resolveActualMarketAsOf({ as_of_date: '2026-10-09', dates: ['2026-10-09'], candidates }), null)
 })
 
+test('market scope requires a finite positive numeric close', () => {
+  for (const price of [{}, [], { close: null }, { close: 0 }, { close: -1 }, { close: '100' }, { close: Number.NaN }]) {
+    assert.equal(resolveActualMarketAsOf({ as_of_date: '2026-10-09', candidates: [{ series: [{ date: '2026-10-09', price }] }] }), null)
+  }
+  assert.equal(resolveActualMarketAsOf({ as_of_date: '2026-10-09', candidates: [{ series: [{ date: '2026-10-09', price: { close: 100 } }] }] }), '2026-10-09')
+})
+
 test('normal materials market branch uses offline official rows as actual market date', async t => {
   const { root, write } = fixture(t)
   write('ep52/editorial-intake.late-start.json', { episode: 'ep52', candidate_union: [{ stock_id: '3026' }], tracking_universe: [] })

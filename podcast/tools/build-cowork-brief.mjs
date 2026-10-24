@@ -1044,10 +1044,16 @@ export function researchBriefBinds(root, episodeArg, relative, sha256) {
   } catch { return false }
 }
 
-function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false) {
+function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false, boundResearchRoles = null) {
   const marketHistory = documents === 'market'
   const role = marketHistory ? 'research_market_history' : documents ? 'research_documents' : 'candidate_financials'
   const relative = `${contract.episodeArg}/editorial-intake-sources/research/${marketHistory ? 'market-history' : documents ? 'research-documents' : 'candidate-financials'}.json`
+  // Once the research brief exists it is the population authority for every
+  // later rebuild/check and for writing.  A document manifest may legitimately
+  // arrive later, but must not silently join an already frozen consumer set.
+  // On the first research bind (no authority yet), present valid documents are
+  // still included normally.
+  if (documents === true && boundResearchRoles && !boundResearchRoles.has(role)) return []
   if (!fs.existsSync(path.join(root, relative))) return []
   const { value: material } = readJsonInput(root, relative, role)
   if (material.episode !== contract.episodeArg || material.as_of_date !== contract.registry.air_date ||
@@ -2091,6 +2097,17 @@ export function buildCoworkBrief({
     fail(`trackingUniverseAuthority 必須是 ${TRACKING_UNIVERSE_AUTHORITIES.join('|')}：${String(trackingUniverseAuthority)}`)
   }
   const root = path.resolve(podcastDir)
+  let boundResearchRoles = null
+  try {
+    const boundResearch = JSON.parse(fs.readFileSync(path.join(root, episodeArg, 'cowork/brief.research.json'), 'utf8'))
+    // Malformed/legacy briefs are validated by their established gates below;
+    // only a real input list can act as a frozen population authority.
+    if (Array.isArray(boundResearch.required_inputs)) {
+      boundResearchRoles = new Set(boundResearch.required_inputs.map(input => input.role))
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') fail(`research brief source population 無法讀取：${error.message}`)
+  }
   if (eventRuntimeScopeReceipt === undefined) {
     if (phase === 'writing') {
       try {
@@ -2255,7 +2272,7 @@ export function buildCoworkBrief({
     if (!existing) receipts.push(input)
   }
   receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, false))
-  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, true))
+  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, true, boundResearchRoles))
   receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, 'market'))
   receipts.push(...researchNewsReceipts(root, contract, receipts, makeReceipt))
   receipts.push(...valuationStationReceipts(root, contract, makeReceipt))

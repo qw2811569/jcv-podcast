@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "node",
+    "podcast/review/system-completion-2026-10-24/C04-C05-R3/drivers/normal-chain.mjs"
+  ],
+  "candidate": "detached HEAD 7a46a5a",
+  "exit": 1,
+  "cwd": "/workspace/jcv-podcast",
+  "node": "v22.22.2",
+  "env": {
+    "CANDIDATE_ROOT": "detached HEAD 7a46a5a"
+  },
+  "stdout": {
+    "bytes": 15101,
+    "sha256": "2f36ddb6a773c18cce8824b55475dbed0d729e8f5476cfc881cd624151ce6b3f"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

@@ -273,7 +273,14 @@ export function resolveActualMarketAsOf(manifest) {
     ? manifest.as_of_date : null
   if (!target) return null
   const usable = (manifest.candidates ?? []).flatMap(candidate => candidate?.series ?? [])
-    .filter(row => /^\d{4}-\d{2}-\d{2}$/u.test(row?.date ?? '') && row?.price && typeof row.price === 'object')
+    // The market-history producer retains a row even when an official table
+    // contains "--" for every OHLC field.  Such a row describes coverage, not
+    // an observed trading day.  A finite positive close is the producer's
+    // minimum usable price evidence (and deliberately excludes arrays and
+    // numeric-looking strings).
+    .filter(row => /^\d{4}-\d{2}-\d{2}$/u.test(row?.date ?? '') &&
+      row?.price !== null && typeof row.price === 'object' && !Array.isArray(row.price) &&
+      typeof row.price.close === 'number' && Number.isFinite(row.price.close) && row.price.close > 0)
     .map(row => row.date)
   if (usable.includes(target)) return target
   if (!(manifest.official_closed_dates ?? []).includes(target)) return null

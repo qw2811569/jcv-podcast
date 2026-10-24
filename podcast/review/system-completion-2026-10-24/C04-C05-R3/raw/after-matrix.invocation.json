@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "node",
+    "podcast/review/system-completion-2026-10-24/C04-C05-R3/drivers/r1-matrix.mjs"
+  ],
+  "candidate": "/workspace/jcv-podcast",
+  "exit": 0,
+  "cwd": "/workspace/jcv-podcast",
+  "node": "v22.22.2",
+  "env": {
+    "CANDIDATE_ROOT": "/workspace/jcv-podcast"
+  },
+  "stdout": {
+    "bytes": 15124,
+    "sha256": "c9b46a14ac3561ced675c6808a3ef2340fbc063d2fd07871fdd6cc0cbe53b2de"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

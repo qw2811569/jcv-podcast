@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/prepare-prior-debt.test.mjs",
+    "podcast/tools/lib/prior-debt-context.test.mjs",
+    "podcast/tools/run-cowork-handoff.test.mjs",
+    "podcast/tools/lib/friday-fixed-units.test.mjs",
+    "podcast/tools/run-podcast-delivery-job.test.mjs"
+  ],
+  "candidate": "/workspace/jcv-podcast",
+  "exit": 0,
+  "cwd": "/workspace/jcv-podcast",
+  "node": "v22.22.2",
+  "env": {
+    "CANDIDATE_ROOT": "/workspace/jcv-podcast"
+  },
+  "stdout": {
+    "bytes": 105957,
+    "sha256": "aac17f97cce26416728b5a6bc5d7249fae37ffdbfd13d170220ae2e9a19b7ac1"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

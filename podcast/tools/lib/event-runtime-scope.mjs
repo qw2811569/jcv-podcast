@@ -94,8 +94,26 @@ function validateReview(doc, episode, airDate, register) {
         typeof row.broadcast !== 'boolean' || !DATE.test(row.date ?? '') || !DATE.test(row.checkpoint ?? '') || !Array.isArray(row.source) || !row.source.length ||
         !['prior_view', 'observed_result', 'taiwan_market_implication', 'updated_view'].every(key => typeof row[key] === 'string' && row[key].trim())) throw Error('EVENT_SCOPE_REVIEW_EVENT_INVALID')
     if (row.prior_view !== sourceEvent.stance || row.date !== sourceEvent.date || row.linked_call_id !== sourceEvent.linked_call_id) throw Error('EVENT_SCOPE_REVIEW_PRIOR_IDENTITY')
-    if (row.source.length < 2 || !row.source.some(source => source?.kind === 'official') || !row.source.some(source => ['secondary', 'news'].includes(source?.kind)) ||
-        row.source.some(source => !['official', 'secondary', 'news'].includes(source?.kind) || !DATE.test(source?.as_of ?? '') || source.as_of > airDate)) throw Error('EVENT_SCOPE_REVIEW_SOURCE_INVALID')
+    const urls = new Set()
+    const domains = new Set()
+    const validIdentity = source => {
+      if (!source || typeof source !== 'object' || Array.isArray(source) ||
+          !['official', 'secondary', 'news'].includes(source.kind) ||
+          typeof source.title !== 'string' || source.title.trim().length < 2 ||
+          !DATE.test(source.as_of ?? '') || source.as_of > airDate || typeof source.url !== 'string') return false
+      try {
+        const parsed = new URL(source.url)
+        if (!['http:', 'https:'].includes(parsed.protocol) || !parsed.hostname || urls.has(parsed.href)) return false
+        const labels = parsed.hostname.toLowerCase().split('.').filter(Boolean)
+        const domain = labels.slice(-2).join('.')
+        if (!domain || domains.has(domain)) return false
+        urls.add(parsed.href); domains.add(domain)
+        return true
+      } catch { return false }
+    }
+    if (row.source.length < 2 || !row.source.every(validIdentity) ||
+        !row.source.some(source => source.kind === 'official') ||
+        !row.source.some(source => ['secondary', 'news'].includes(source.kind))) throw Error('EVENT_SCOPE_REVIEW_SOURCE_INVALID')
     ids.add(row.source_event_id)
   }
 }
@@ -201,8 +219,8 @@ function loadInputs({ podcastRoot, episodeArg, knownEventRefs, newsPath, documen
     if (!row || !HASH.test(row.sha256 ?? '')) throw Error(`EVENT_SCOPE_${role.toUpperCase()}_RECEIPT_INVALID`)
     safeRelative(row.path)
     if (!(row.path.startsWith(`${episodeArg}/`) || row.path.startsWith('data/raw/'))) throw Error(`EVENT_SCOPE_${role.toUpperCase()}_CROSS_EPISODE`)
-    if (role === 'official_document' && !row.path.startsWith('data/raw/')) throw Error('EVENT_SCOPE_OFFICIAL_DOCUMENT_PATH')
-    if (role === 'rss_raw' && !row.path.startsWith('data/raw/')) throw Error('EVENT_SCOPE_RSS_RAW_PATH')
+    if (role === 'official_document' && !/^data\/raw\/[a-f0-9]{64}\.pdf$/u.test(row.path)) throw Error('EVENT_SCOPE_OFFICIAL_DOCUMENT_PATH')
+    if (role === 'rss_raw' && !/^data\/raw\/[a-f0-9]{64}\.(?:json|html|txt)$/u.test(row.path)) throw Error('EVENT_SCOPE_RSS_RAW_PATH')
     const identity = `${role}\0${row.path}`
     if (nestedIdentities.has(identity)) throw Error('EVENT_SCOPE_DUPLICATE_NESTED_SOURCE')
     nestedIdentities.add(identity)

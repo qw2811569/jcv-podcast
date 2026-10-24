@@ -9,7 +9,7 @@ import { eventRuntimeScopePath, projectEventRuntimeScope, readEventRuntimeScope,
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const reviewSources = date => [
   { kind: 'official', url: 'https://official.example.test/result', title: '官方結果', as_of: date },
-  { kind: 'news', url: 'https://news.example.test/result', title: '第二來源', as_of: date },
+  { kind: 'news', url: 'https://news.independent.test/result', title: '第二來源', as_of: date },
 ]
 
 function fixture(t) {
@@ -84,6 +84,16 @@ test('invalid review cannot resolve and pending review remains unresolved', t =>
   assert.throws(() => projectEventRuntimeScope({ podcastRoot: f.root, episodeArg: 'ep62', researchCutoff: '2026-10-09' }), /REVIEW_EVENT_SHAPE/u)
 })
 
+test('review source kind labels without URL and title cannot resolve an event', t => {
+  const f = fixture(t)
+  f.write('episode-registry.json', { episodes: { ep60: { episode: 60, air_date: '2026-10-02', slot_type: 'fri' }, ep62: { episode: 62, air_date: '2026-10-09', slot_type: 'fri' } } })
+  const reviewed = { broadcast: true, checkpoint: '2026-10-10', date: '2026-10-06', event_id: 'past-event', linked_call_id: null,
+    observed_result: '結果', outcome: '兌現', prior_view: '原句 past-event', source: [{ kind: 'official', as_of: '2026-10-06' }, { kind: 'news', as_of: '2026-10-06' }],
+    source_event_id: 'past-event', stance: '維持', taiwan_market_implication: '影響', updated_view: '更新' }
+  f.write('ep62/event-review-verdicts.json', { schema_version: 'friday-event-review/v3', episode: 'ep62', air_date: '2026-10-09', status: 'recording_ready', source_register: { path: f.registerReceipt.path, sha256: f.registerReceipt.sha256 }, events: [reviewed] })
+  assert.throws(() => projectEventRuntimeScope({ podcastRoot: f.root, episodeArg: 'ep62', researchCutoff: '2026-10-09' }), /REVIEW_SOURCE_INVALID/u)
+})
+
 test('canonical uppercase intake accepts path/SHA receipt and verifies actual bytes', t => {
   const f = fixture(t); const raw = f.write('ep61/raw/mops.json', { events: [] })
   f.write('ep61/editorial-intake.preclose.json', { episode: 'EP61', source_receipts: [{ id: 'mops_conferences_sii', path: raw.path, sha256: raw.sha256 }] })
@@ -139,7 +149,8 @@ test('RSS quality fields survive projection and duplicate raw identity is reject
 test('MOPS and PDF scope names readable receipts without claiming PDF was read', t => {
   const f = fixture(t)
   const mops = f.write('ep61/raw/mops.json', { events: [] })
-  const pdf = f.write('data/raw/a.pdf', '%PDF fixture')
+  const pdfBytes = '%PDF fixture'
+  const pdf = f.write(`data/raw/${sha(pdfBytes)}.pdf`, pdfBytes)
   f.write('ep61/editorial-intake.preclose.json', { episode: 'ep61', source_receipts: [{ id: 'mops_conferences_sii', ...mops }] })
   f.write('ep61/docs.json', { version: 'research-documents/v1', episode: 'ep61', documents: [{ stock_id: '2330', pdf_path: pdf.path, extraction_status: 'NOT_RUN_COWORK_READS_ORIGINAL', publication_time_verified: false }], source_receipts: [pdf], gaps: [] })
   const result = projectEventRuntimeScope({ podcastRoot: f.root, episodeArg: 'ep61', researchCutoff: '2026-10-07', documentsPath: 'ep61/docs.json', intakePaths: ['ep61/editorial-intake.preclose.json'] })
@@ -147,6 +158,13 @@ test('MOPS and PDF scope names readable receipts without claiming PDF was read',
   assert.equal(result.source_scope.official_documents[0].extraction_status, 'NOT_RUN_COWORK_READS_ORIGINAL')
   assert.equal(result.source_scope.official_documents[0].receipt.sha256, pdf.sha256)
   assert.match(result.coverage_disclaimer, /不代表 AI 已採用、已讀 PDF 正文/u)
+})
+
+test('official documents require a content-addressed PDF raw identity', t => {
+  const f = fixture(t)
+  const staged = f.write('data/raw/staged-script.md', '# not governed raw')
+  f.write('ep61/docs.json', { version: 'research-documents/v1', episode: 'ep61', documents: [{ stock_id: '2330', pdf_path: staged.path }], source_receipts: [staged], gaps: [] })
+  assert.throws(() => projectEventRuntimeScope({ podcastRoot: f.root, episodeArg: 'ep61', researchCutoff: '2026-10-07', documentsPath: 'ep61/docs.json' }), /OFFICIAL_DOCUMENT_PATH/u)
 })
 
 test('durable writer is byte-idempotent and strict reader replays semantics', t => {

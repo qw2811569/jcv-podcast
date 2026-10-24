@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs"
+  ],
+  "candidate": "/workspace/jcv-podcast",
+  "exit": 0,
+  "cwd": "/workspace/jcv-podcast",
+  "node": "v22.22.2",
+  "env": {
+    "CANDIDATE_ROOT": "/workspace/jcv-podcast"
+  },
+  "stdout": {
+    "bytes": 61167,
+    "sha256": "24e239db45e2860048086cde88d7d54fdc5b5bac5bc71fa3870e0101c414b591"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
