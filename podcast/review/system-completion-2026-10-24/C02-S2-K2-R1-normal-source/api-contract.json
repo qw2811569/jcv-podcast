@@ -1,0 +1,13 @@
+{
+  "schema":"c02-s2-k2-r1-normal-source-api/v1",
+  "exports":["CALENDAR_SOURCE_PROFILE","CALENDAR_BINDING_CONTRACT","CalendarSourceBindingError","prepareCalendarSourceBinding","readCalendarSourceBinding"],
+  "request_keys":["contract","episode","selection_date","purpose","required_calendar_range","source_cutoff_at","inputs","retrieval_ref","extraction_ref","policy_ref","authority_refs"],
+  "import_keys":["contract","entry","inputs","retrieval_ref","extraction_ref","imported_at"],
+  "adoption_keys":["contract","entry","profile","profile_contract_ref","import_ref","inputs","adopted_at"],
+  "intent_keys":["contract","episode","request_path","request_sha256","binding_ref"],
+  "pin_keys":["contract","episode","binding_ref","view_generation"],
+  "descriptor_keys":["profile","binding_ref","view_generation"],
+  "lock":"data/calendar-source-bundles.lock",
+  "bank":"data/calendar-source-bindings/<episode>/",
+  "cli":"--source-binding-request REL --expected-sha256 SHA --podcast-root ROOT (--check|--write)"
+}

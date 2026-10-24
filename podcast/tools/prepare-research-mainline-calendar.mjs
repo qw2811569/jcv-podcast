@@ -277,6 +277,30 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const explicitForward = process.argv.includes('--source-binding-request')
+  if (explicitForward) {
+    // This branch deliberately owns parsing, lazy import and producer failures.  In
+    // particular, it must never fall through to the legacy --write notification.
+    try {
+      const args = process.argv.slice(2)
+      const allowed = new Set(['--source-binding-request', '--expected-sha256', '--podcast-root', '--write', '--check'])
+      if (args.some(arg => arg.startsWith('--') && !allowed.has(arg))) throw Error('unknown explicit source-binding option')
+      const value = flag => { const index = args.indexOf(flag); return index < 0 ? null : args[index + 1] }
+      const requestPath = value('--source-binding-request')
+      const expectedSha256 = value('--expected-sha256')
+      const podcastDir = value('--podcast-root')
+      const write = args.includes('--write')
+      if (!requestPath || !expectedSha256 || !podcastDir || write === args.includes('--check')) {
+        throw Error('usage: --source-binding-request REL --expected-sha256 SHA --podcast-root ROOT (--check|--write)')
+      }
+      const { prepareCalendarSourceBinding } = await import('./lib/calendar-source-binding.mjs')
+      const result = prepareCalendarSourceBinding({ podcastDir, requestPath, expectedSha256, write })
+      console.log(JSON.stringify(result))
+    } catch (error) {
+      console.error(`CALENDAR_SOURCE_BINDING_CRITICAL ${error.code ?? 'UNEXPECTED'} ${error.message}`)
+      process.exitCode = 2
+    }
+  } else {
   try {
     const args = process.argv.slice(2)
     const closureIndex = args.indexOf('--closure-manifest')
@@ -315,5 +339,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       } catch (notifyError) { console.error(`MAINLINE_CALENDAR_NOTIFY_FAILED ${notifyError.message}`) }
     }
     process.exitCode = 2
+  }
   }
 }
