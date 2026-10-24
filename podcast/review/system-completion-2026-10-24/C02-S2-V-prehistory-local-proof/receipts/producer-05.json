@@ -1,0 +1,69 @@
+{
+  "case": "LOCAL-SYNTHETIC-SEQ05",
+  "clock_sampled": "2026-10-24T05:45:56.355Z",
+  "clock_observed_after": "2026-10-24T05:45:56.367Z",
+  "before_index": {
+    "path": "data/strategy-evaluation/research-mainline-shadow-index.json",
+    "bytes": 2020,
+    "sha256": "5a4dec5c95b2f083b098fa4b155f4f869e2980bec337572a66ce643c5c8c76cf",
+    "inode": 12585963,
+    "device": 2049
+  },
+  "producer_return": {
+    "episode": "ep60",
+    "status": "MISSED_ISSUANCE",
+    "settlement_ref": {
+      "path": "ep60/research-mainline-shadow-settlement.json",
+      "sha256": "898267ecf4fb97a406047cbbe8b5eb5b155f3b9951729b775ce6bc98a970b387"
+    },
+    "settlement": {
+      "contract_version": "research-mainline-shadow-settlement-v1",
+      "strategy_id": "research-mainline-shadow-v1",
+      "episode": "ep60",
+      "cohort_kind": "WEEKLY",
+      "sequence": 5,
+      "settled_at": "2026-10-24T05:45:56.355Z",
+      "issuance_ref": null,
+      "price_evidence_ref": null,
+      "status": "MISSED_ISSUANCE",
+      "window": null,
+      "results": [],
+      "reason": "LOCAL_SYNTHETIC seq5: no issuance before deadline; procedural MISSED, never CASH.",
+      "source_refs": []
+    },
+    "written": true
+  },
+  "disk_triple": {
+    "path": "ep60/research-mainline-shadow-settlement.json",
+    "bytes": 462,
+    "sha256": "898267ecf4fb97a406047cbbe8b5eb5b155f3b9951729b775ce6bc98a970b387",
+    "inode": 12585971,
+    "device": 2049
+  },
+  "index_ref": {
+    "path": "ep60/research-mainline-shadow-settlement.json",
+    "sha256": "898267ecf4fb97a406047cbbe8b5eb5b155f3b9951729b775ce6bc98a970b387"
+  },
+  "after_index": {
+    "path": "data/strategy-evaluation/research-mainline-shadow-index.json",
+    "bytes": 2360,
+    "sha256": "51f511742d662c619b0208e2ffbcd616ebf940678b6996e9e317ac1945895ee6",
+    "inode": 12585972,
+    "device": 2049
+  },
+  "actual_checker": {
+    "episode": "ep60",
+    "required": true,
+    "pilot_absent": false,
+    "entries": 5,
+    "reviews": 1,
+    "active_policy_version": "research-mainline-shadow-v3",
+    "completed_review_groups": [
+      [
+        1,
+        4
+      ]
+    ],
+    "target_terminal_status": "MISSED_ISSUANCE"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "contract_version": "research-mainline-shadow-settlement-v1",
+  "strategy_id": "research-mainline-shadow-v1",
+  "episode": "ep58",
+  "cohort_kind": "WEEKLY",
+  "sequence": 4,
+  "settled_at": "2026-10-24T05:45:56.328Z",
+  "issuance_ref": null,
+  "price_evidence_ref": null,
+  "status": "MISSED_ISSUANCE",
+  "window": null,
+  "results": [],
+  "reason": "LOCAL_SYNTHETIC seq4: no issuance before deadline; procedural MISSED, never CASH.",
+  "source_refs": []
+}

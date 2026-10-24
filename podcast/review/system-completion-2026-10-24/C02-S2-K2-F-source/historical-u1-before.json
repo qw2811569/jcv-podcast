@@ -1,0 +1,429 @@
+{
+  "schema": "k2-f-historical-u1-preservation/v1",
+  "count": 47,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/FIXTURE-CONTRACT.json",
+      "bytes": 1698,
+      "sha256": "7d34a54417f7a326240e6c5f07f000f8d19e1c6baf017a2b9097c1ea5c7ca423",
+      "device": "27",
+      "inode": "1062002",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/FIXTURE-CONTRACT.md",
+      "bytes": 749,
+      "sha256": "b586d20e088258f08db1d894e650eb0858f17b8b025bad17d39aac78bf7d01ff",
+      "device": "27",
+      "inode": "1062003",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/api-data.json",
+      "bytes": 72703,
+      "sha256": "fbe7c3dd474e70cde1a49a03dfa7f27c96ee46fcda45e545a917a21445410052",
+      "device": "27",
+      "inode": "1062004",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/case-receipts.json",
+      "bytes": 325933,
+      "sha256": "0595d1f39b767a297d4c09ba1c9f563b074936e197bec5d59460ca250b96afc9",
+      "device": "27",
+      "inode": "1062005",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/delivery-manifest.json",
+      "bytes": 12620,
+      "sha256": "2b27d5e3fdbd1adb143d6d33037752130f285b4e61f381bf900a224a6cfc8880",
+      "device": "27",
+      "inode": "1062006",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 6787,
+      "sha256": "85dd226de7235747d018a1fb9bb60ab96b3fb24afd57bb7972db95acaca39ecd",
+      "device": "27",
+      "inode": "1062011",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/calendar-source-binding.integration.test.mjs",
+      "bytes": 1064,
+      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
+      "device": "27",
+      "inode": "1062012",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "device": "27",
+      "inode": "1062014",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 12820,
+      "sha256": "c4ef98cd7750daa01087ed4bdc7e1efedd78514dcdaf6a8bc0e95ed6555e656f",
+      "device": "27",
+      "inode": "1062015",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "device": "27",
+      "inode": "1062016",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/lib/closure-witness.test.mjs",
+      "bytes": 20895,
+      "sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141",
+      "device": "27",
+      "inode": "1062017",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "device": "27",
+      "inode": "1062018",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/prepare-research-mainline-calendar.test.mjs",
+      "bytes": 11223,
+      "sha256": "43fbb13a7b0312101420920ed9259a5eb1240d13dea4d454ba2edb6309923ff1",
+      "device": "27",
+      "inode": "1062019",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/after/podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 6268,
+      "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+      "device": "27",
+      "inode": "1062021",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "bytes": 6787,
+      "sha256": "85dd226de7235747d018a1fb9bb60ab96b3fb24afd57bb7972db95acaca39ecd",
+      "device": "27",
+      "inode": "1062025",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/calendar-source-binding.integration.test.mjs",
+      "bytes": 1064,
+      "sha256": "bf6b4b6981786dd82dd29c4db5fd085340dac02a021f30c58ad384c5ce7c3218",
+      "device": "27",
+      "inode": "1062026",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/calendar-source-binding.mjs",
+      "bytes": 34204,
+      "sha256": "4d644e0a9ec97543267ea33dc577bb8250f170a05282b2ef585a6b2bd7707a5f",
+      "device": "27",
+      "inode": "1062028",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/calendar-source-binding.test.mjs",
+      "bytes": 12820,
+      "sha256": "c4ef98cd7750daa01087ed4bdc7e1efedd78514dcdaf6a8bc0e95ed6555e656f",
+      "device": "27",
+      "inode": "1062029",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "device": "27",
+      "inode": "1062030",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/lib/closure-witness.test.mjs",
+      "bytes": 20895,
+      "sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141",
+      "device": "27",
+      "inode": "1062031",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/prepare-research-mainline-calendar.mjs",
+      "bytes": 21670,
+      "sha256": "9119d9e3d16f530a2d0a8abb328bbbab28dd9cc604311e44a50bbd6569281ccd",
+      "device": "27",
+      "inode": "1062032",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/prepare-research-mainline-calendar.test.mjs",
+      "bytes": 11223,
+      "sha256": "43fbb13a7b0312101420920ed9259a5eb1240d13dea4d454ba2edb6309923ff1",
+      "device": "27",
+      "inode": "1062033",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/executed/before/podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+      "bytes": 6268,
+      "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+      "device": "27",
+      "inode": "1062035",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/execution.json",
+      "bytes": 906,
+      "sha256": "12eb153c26aaa89a88a5e95939c16131991f8d75367aef4e9a099a3bff7921ca",
+      "device": "27",
+      "inode": "1062036",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/focused5.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "device": "27",
+      "inode": "1062037",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/focused5.stdout",
+      "bytes": 9601,
+      "sha256": "676aafc8c85bdd58741ca299cc2f84f2f6dab3f5ee79ac2127239e233276c363",
+      "device": "27",
+      "inode": "1062038",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/binding.json",
+      "bytes": 1525,
+      "sha256": "418398ca1629243fa0c52c7a675bfca1f2217be54ee13358e1feea4e8efaa180",
+      "device": "27",
+      "inode": "1062041",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/intent.json",
+      "bytes": 390,
+      "sha256": "fb0fe282cc1a9f531382c1baf797d50c177e39b3cc3472dbbda4e7976bbf881e",
+      "device": "27",
+      "inode": "1062042",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/normal-import.json",
+      "bytes": 1366,
+      "sha256": "100e485e5d892a135793cefeea27e8a373af209f08eace002ff22b5a14f9d6c4",
+      "device": "27",
+      "inode": "1062043",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/pin.json",
+      "bytes": 348,
+      "sha256": "6b66bc33ace1be4d55c6b48a89fd8c578e67e79748880b3f2aca910f28b04a9f",
+      "device": "27",
+      "inode": "1062044",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/profile-adoption.json",
+      "bytes": 1510,
+      "sha256": "1d92e2b1117a0e990b224ebe9fc040890d6a4ee1893be693ee52665896a9eec5",
+      "device": "27",
+      "inode": "1062045",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/registry-snapshot.json",
+      "bytes": 293,
+      "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576",
+      "device": "27",
+      "inode": "1062046",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/request.json",
+      "bytes": 2189,
+      "sha256": "0682f879fd923da04285e86218196e06ec818543dc2e27ba973dcff0fc3a27a5",
+      "device": "27",
+      "inode": "1062047",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/truth.json",
+      "bytes": 18185,
+      "sha256": "c10eb45a4f636053c5639e19c0d23f387bc21746ef9bc5326f5f4c52697f7525",
+      "device": "27",
+      "inode": "1062048",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/P0/year-view.json",
+      "bytes": 4702,
+      "sha256": "3694a5e49fbaffe23ccfb3b999067471b8e1ecd067b698650c67ae64eefb03de",
+      "device": "27",
+      "inode": "1062049",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/binding.json",
+      "bytes": 1525,
+      "sha256": "5e320e8aa69fe2023755c36b5279ae3dbae62731b4d02d93e3cd7755e8cc3c18",
+      "device": "27",
+      "inode": "1062051",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/intent.json",
+      "bytes": 390,
+      "sha256": "b188606014de41c3494fb51616e31c20f4da10f1b072175cf84e965e49e4a722",
+      "device": "27",
+      "inode": "1062052",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/normal-import.json",
+      "bytes": 1366,
+      "sha256": "b9898bce2c6f08ac788c3bf63c213c84b44299088141696781ac8bed9de618e4",
+      "device": "27",
+      "inode": "1062053",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/pin.json",
+      "bytes": 348,
+      "sha256": "ded2218cf01583fa176554f4ee0d34bffca631f3c75c8866884ed031d3dfe184",
+      "device": "27",
+      "inode": "1062054",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/profile-adoption.json",
+      "bytes": 1510,
+      "sha256": "20e4c9af80583286c8ef51334eafc6ed228bb29ae27c88435285e09f929f3031",
+      "device": "27",
+      "inode": "1062055",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/registry-snapshot.json",
+      "bytes": 293,
+      "sha256": "3d068e8340db49f31dbb76db0d2c64e72fea2207251920d3fe9de1276e70e96e",
+      "device": "27",
+      "inode": "1062056",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/request.json",
+      "bytes": 2189,
+      "sha256": "44325c286ca166ba72ea96ac927d5a8d87c0f0b949892f5249d6c1a8a0bd018f",
+      "device": "27",
+      "inode": "1062057",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/truth.json",
+      "bytes": 18185,
+      "sha256": "2e7f33294aa610aa70c57072515bcaf1be60e7853c0bcc600211087b0048e4ec",
+      "device": "27",
+      "inode": "1062058",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/normal/RANGE/year-view.json",
+      "bytes": 4702,
+      "sha256": "163cb88b82905b5c022a60bb6e2299127762dd7c2eec0286377950bc92822bc3",
+      "device": "27",
+      "inode": "1062059",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/scope-protection.json",
+      "bytes": 4150,
+      "sha256": "b7b524e66dc4a53848b23ce22f65d8b881d544fbb0fb7ea49048d15c684fd8c3",
+      "device": "27",
+      "inode": "1062060",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/source-after.json",
+      "bytes": 2126,
+      "sha256": "7f8dd7b9f0e35a5c553255c915c496e8897ba382a34ea206e2f3c5c465bbe7a1",
+      "device": "27",
+      "inode": "1062061",
+      "nlink": 1,
+      "regular": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-source/source-before.json",
+      "bytes": 1703,
+      "sha256": "c8db11164192e28e714291e6a3fe79cf55caf2d6a2366cfffba49b319abb3b71",
+      "device": "27",
+      "inode": "1062062",
+      "nlink": 1,
+      "regular": true
+    }
+  ]
+}

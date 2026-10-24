@@ -1,0 +1,17 @@
+{
+  "schema": "root-s-c-fixed-writer-design-decision/v1",
+  "decision": "ADOPT_DESIGN_AFTER_EXACT_TWO_REQUIRED_CORRECTIONS",
+  "original_pi_verdict": "INCOMPLETE_S_C_PORT",
+  "pi_thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "review_scope": "provided-text semantic only; no tools/source edits/tests",
+  "corrections": [
+    "original post-close closed15, never invent sixteenth key; preclose11 retained, receipt companion target differs from intake artifact_path",
+    "closed8 includes REVIEW_REQUIRED; mode-specific stage validator; original ready-only reader unchanged"
+  ],
+  "no_second_pi_or_source_review": true,
+  "source_accepted": false,
+  "seed_release": false,
+  "submit_release": false,
+  "fullK2_S2_43rows_92_CI_native_formal": false
+}
+

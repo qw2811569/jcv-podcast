@@ -1,0 +1,43 @@
+{
+  "schema": "k2-r3-api-contract/v1",
+  "exports": [
+    "CALENDAR_SOURCE_PROFILE",
+    "CALENDAR_BINDING_CONTRACT",
+    "CalendarSourceBindingError",
+    "prepareCalendarSourceBinding",
+    "readCalendarSourceBinding",
+    "refreshCalendarSourceBinding",
+    "consumeCalendarSourceBindingLeaf",
+    "readCalendarSourceBindingPin"
+  ],
+  "handle_keys": [
+    "profile",
+    "binding_ref",
+    "view_generation",
+    "applied_exceptions",
+    "data"
+  ],
+  "data_keys": [
+    "G",
+    "B",
+    "annual_view",
+    "policy",
+    "registry_identity",
+    "range"
+  ],
+  "G_keys": 7,
+  "B_keys": 14,
+  "D_keys": 15,
+  "deep_frozen": true,
+  "private_weakmap_capability": true,
+  "fixed_episode_paths": [
+    "normal-import.json",
+    "profile-adoption.json",
+    "registry-snapshot.json",
+    "year-view.json",
+    "binding.json",
+    "intent.json",
+    "pin.json"
+  ],
+  "typed_critical_errors": true
+}

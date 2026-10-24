@@ -1,0 +1,52 @@
+{
+  "schema": "vs-conditional-exact-k3-candidate-recovery/v1",
+  "at": "2026-10-24T12:35:42.444947+00:00",
+  "release_sha256": "1424eb2a03ce273560781db17d7c7f6d744cd0b90d06777ef6de783b0e808893",
+  "prerequisite_U2_F_full_recovered_and_old_seed_protected": true,
+  "pre_recovery_index_tree": "94a8cac4534139acbfadb577b2f1b73ee57117a0",
+  "candidate_index_tree": "4424e33a3c2a56bd37b747f065c9ab66f56dc8a7",
+  "tree_is_commit": false,
+  "HEAD": "e18c6d7a6d9860aaa44c66adee1364d325fa56fe",
+  "root_HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "K3_task": "task_e_6adc6a0d111c83238ae1d005ff626925",
+  "K3_native_tree": "c70c1ad39ffc9a7160a191b8a65542d132b3c0d5",
+  "K3_exact_blobs": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 7368,
+      "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+      "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 24006,
+      "sha256": "d792f7c1062c66f66fd0dce4ad674931d21b342852262df40fefca4e9ca3a38a",
+      "git_blob": "d5cfd5491d56b28c98f592774cb285bcf2d18a84"
+    }
+  ],
+  "U2_F_native70_unchanged": true,
+  "original_protected94_unchanged_count": 93,
+  "explicit_authorized_protected_replacement": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "original_blob": "8f3f24cdac505859dd99ce53ce115703662193d6",
+      "released_K3_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880"
+    }
+  ],
+  "K2_helper_fixture_unchanged": true,
+  "source_classification": {
+    "K2": "UNACCEPTED_CANDIDATE",
+    "K3": "ACCEPT_NARROW_PENDING_EXACT_INTEGRATION"
+  },
+  "local_product_authorship": false,
+  "controller_tests": 0,
+  "Cloud_submit": false,
+  "ref_advanced": false,
+  "shared_context": {
+    "status": "PASS",
+    "revision": 89,
+    "stateSha256": "dc50493fcefb5cdb135e23d77cf469247a585a9386dae23e587cafd559bfb1a6",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  }
+}

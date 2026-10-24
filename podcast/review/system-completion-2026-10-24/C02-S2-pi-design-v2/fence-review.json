@@ -1,0 +1,816 @@
+{
+  "kind": "DESIGN_REVIEW_NOT_EXECUTED_COVERAGE",
+  "row_count": 43,
+  "executed_product_test_count": 0,
+  "zero_rows_claimed_tested": true,
+  "rows": [
+    {
+      "id": "F01",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "mainline preflight → calendar CLI --write → forward append",
+      "owned_paths": [
+        "podcast/tools/podcast-mainline-preflight-trigger.sh",
+        "podcast/tools/prepare-research-mainline-calendar.mjs",
+        "podcast/tools/lib/closure-witness.mjs"
+      ],
+      "existing_outer": "producer lock if caller owns; no new job lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "append content-addressed G (both issuer refs re-read)",
+      "independent_observables": "bundle tree hashes/inodes; create/link syscall count",
+      "positive_case": "C02-S2-F01-normal-real-caller",
+      "negative_case": "C02-S2-F01-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Normal CLI forward branch -> appendForwardClosureBundle. Same real bank lock, locked full-ref revalidation, create-only + previousG; v2 not widened.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F02",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "calendar CLI --write → binding creation",
+      "owned_paths": [
+        "podcast/tools/prepare-research-mainline-calendar.mjs"
+      ],
+      "existing_outer": "same producer outer; append finished before binding leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "create-only content-addressed B blob",
+      "independent_observables": "B blob bytes/inode; source generations inventory",
+      "positive_case": "C02-S2-F02-normal-real-caller",
+      "negative_case": "C02-S2-F02-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Actual future B create port under source leaf; complete fixed expectedRef/profile/episode/purpose/cutoff. Self SHA is identity, not authority.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F03",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "calendar producer → episode fixed binding pin",
+      "owned_paths": [
+        "podcast/tools/prepare-research-mainline-calendar.mjs"
+      ],
+      "existing_outer": "same producer outer",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "create-only episode pin/companion; existing identical is no-op",
+      "independent_observables": "episode pin inode/SHA; no mutable latest",
+      "positive_case": "C02-S2-F03-normal-real-caller",
+      "negative_case": "C02-S2-F03-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "B create is not episode adoption. Real episode pin create/compare under same leaf after B validation; no replacing consumed pin.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F04",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "post-close → collect-market-pack → writeMarketPackDraft",
+      "owned_paths": [
+        "podcast/tools/post-close-trigger.sh",
+        "podcast/tools/collect-market-pack.mjs",
+        "podcast/tools/lib/recording-market-pack.mjs"
+      ],
+      "existing_outer": "existing post-close producer lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "draft and typed companion local write; downloads outside leaf",
+      "independent_observables": "draft+receipt paths/inodes; raw proof separate",
+      "positive_case": "C02-S2-F04-normal-real-caller",
+      "negative_case": "C02-S2-F04-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "collect-market-pack -> synchronous writeMarketPackDraft(:714 -> helper:66-71). Collector leaf is sufficient; helper stays readonly.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F05",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "post-close checker → canonical market pack promotion",
+      "owned_paths": [
+        "podcast/tools/post-close-trigger.sh",
+        "podcast/tools/check-market-pack.mjs",
+        "podcast/tools/promote-draft.mjs"
+      ],
+      "existing_outer": "existing post-close producer lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "checked draft→canonical pack plus companion after true dual-market checker",
+      "independent_observables": "canonical and receipt pair SHA/inode; no fake10/23 row",
+      "positive_case": "C02-S2-F05-normal-real-caller",
+      "negative_case": "C02-S2-F05-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "REJECT",
+      "review_minimum_correction_or_condition": "post-close :440 -> tools/promote-draft.mjs -> checker execFileSync -> :44 renameSync. Add actual writer hunk. Revalidate under leaf AFTER checker process exits.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F06",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "preclose/postclose/late → editorial collector commitPreparedSnapshot",
+      "owned_paths": [
+        "podcast/tools/collect-editorial-intake.mjs",
+        "podcast/tools/lib/editorial-intake.mjs",
+        "podcast/tools/check-editorial-intake.mjs"
+      ],
+      "existing_outer": "existing collector ownership; preserve new-only",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each supported snapshot commit and companion; parameterize 3 phases",
+      "independent_observables": "all three snapshot trees; rollback/no-overwrite markers",
+      "positive_case": "C02-S2-F06-normal-real-caller",
+      "negative_case": "C02-S2-F06-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "collect-editorial-intake commitPreparedSnapshot at all three phase call sites (:455/:535/:649), after each network await. Private staging/evidence not silently treated as canonical completion.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F07",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "run-slot → actual Python scanner start",
+      "owned_paths": [
+        "podcast/tools/run-slot.mjs",
+        "podcast/tools/scan_biaotai.py"
+      ],
+      "existing_outer": "existing slot/producer ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual spawn of scanner into isolated stage only",
+      "independent_observables": "real child PID/count + inherited B/G transport; no canonical writes",
+      "positive_case": "C02-S2-F07-normal-real-caller",
+      "negative_case": "C02-S2-F07-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only",
+      "design_verdict": "REJECT",
+      "review_minimum_correction_or_condition": "runSlotShell :1021 currently spawnSync. Add async new-profile driver using guarded runChild; keep old sync exports. Marker/manifest/registration handled separately at F08.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F08",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "run-slot scanner result → scan promotion",
+      "owned_paths": [
+        "podcast/tools/run-slot.mjs",
+        "podcast/tools/scan_biaotai.py"
+      ],
+      "existing_outer": "existing slot/producer ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "verified staged scanner output plus companion→canonical",
+      "independent_observables": "scan metadata market_as_of/sessions/B; canonical SHA/inode; child stage separately",
+      "positive_case": "C02-S2-F08-normal-real-caller",
+      "negative_case": "C02-S2-F08-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "Actual scan promotion plus manifest/selection-finalization marker/registerIssuances at run-slot writes. Each final group fresh; no source-invalid catch restoring canonical files after the barrier.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F09",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "prepare-reveal-inputs → definition lock",
+      "owned_paths": [
+        "podcast/tools/prepare-reveal-inputs.mjs"
+      ],
+      "existing_outer": "existing caller ownership; source leaf if direct",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "source+target bindings checked then definition/reveal output",
+      "independent_observables": "source B and target B separately; definitionlock SHA/inode",
+      "positive_case": "C02-S2-F09-normal-real-caller",
+      "negative_case": "C02-S2-F09-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Definition-lock dual episode source/target checks, exact refs/G. Reject mixed banks unless independently specified safe sorted multi-lock protocol (not required by this narrow design).",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F10",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "author/checkpoint → promote-audience-brief",
+      "owned_paths": [
+        "podcast/tools/lib/trading-checkpoint.mjs",
+        "podcast/tools/promote-audience-brief.mjs"
+      ],
+      "existing_outer": "existing author writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "audience canonical and marker/receipt pair; checkpoint closed trading day refused",
+      "independent_observables": "audience/marker/receipt full before/after; old announcement dates unchanged",
+      "positive_case": "C02-S2-F10-normal-real-caller",
+      "negative_case": "C02-S2-F10-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Checkpoint existing outer then actual audience promotion. Revalidate target receipt and consumed status under leaf, not only an earlier checker.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F11",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "handoff → promote-friday-events",
+      "owned_paths": [
+        "podcast/tools/lib/trading-checkpoint.mjs",
+        "podcast/tools/promote-friday-events.mjs"
+      ],
+      "existing_outer": "existing handoff/writer ownership; direct uses source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "event-review/event-forward atomic pair (no mutable ambient event fallback)",
+      "independent_observables": "both canonical files, pair temp/rollback outcome, source role/date checks",
+      "positive_case": "C02-S2-F11-normal-real-caller",
+      "negative_case": "C02-S2-F11-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Actual event pair + companion; fresh leaf around synchronous calls after C04 validation, preserve consumed original pair and event-runtime scope.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F12",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "delivery → accepted audience revision",
+      "owned_paths": [
+        "podcast/tools/lib/audience-brief-revision.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "revision record then current pointer under existing CAS rules",
+      "independent_observables": "revision+pointer inventory/inodes; C06 receipt content exact",
+      "positive_case": "C02-S2-F12-normal-real-caller",
+      "negative_case": "C02-S2-F12-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Accepted audience revision record AND pointer. Retain used revision/unknown intent on late drift; no cap rebuy.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F13",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "handoff → prepare-cowork-materials normal CLI",
+      "owned_paths": [
+        "podcast/tools/run-cowork-handoff.mjs",
+        "podcast/tools/prepare-cowork-materials.mjs",
+        "podcast/tools/collect-candidate-financials.mjs"
+      ],
+      "existing_outer": "existing handoff ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each durable material port/receipt group; preserve consumed freeze",
+      "independent_observables": "material tree and companion SHA; late unbound docs not adopted",
+      "positive_case": "C02-S2-F13-normal-real-caller",
+      "negative_case": "C02-S2-F13-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "REJECT",
+      "review_minimum_correction_or_condition": "prepare-cowork-materials :300/:319/:325/:333 await producers that themselves write artifacts. Mandatory minimal pinned attempt root + guarded canonical port promotions; cannot wrap whole async call. Guard direct canonical financial collector too.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F14",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "handoff → build research brief",
+      "owned_paths": [
+        "podcast/tools/build-cowork-brief.mjs",
+        "podcast/tools/check-cowork-brief.mjs"
+      ],
+      "existing_outer": "existing caller ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "research writeBriefAtomic + binding companion",
+      "independent_observables": "research JSON/Markdown/receipt inode/SHA; required_inputs reconstruction",
+      "positive_case": "C02-S2-F14-normal-real-caller",
+      "negative_case": "C02-S2-F14-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Normal handoff -> build research brief true write. Required input refs and source_policy carry B/G; full fresh refs at write, not a helper-only test.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F15",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "handoff → build writing brief",
+      "owned_paths": [
+        "podcast/tools/build-cowork-brief.mjs",
+        "podcast/tools/check-cowork-brief.mjs"
+      ],
+      "existing_outer": "existing caller ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "writing writeBriefAtomic + binding companion",
+      "independent_observables": "writing JSON/Markdown/receipt; frozen inputs immutable",
+      "positive_case": "C02-S2-F15-normal-real-caller",
+      "negative_case": "C02-S2-F15-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Same for writing brief, also exact frozen research source set; late unbound document is not an additional adopted source.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F16",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "normal author job -> authorContext pure object -> parent atomic context/brief",
+      "owned_paths": [
+        "podcast/tools/run-podcast-author-job.mjs"
+      ],
+      "existing_outer": "original author guard when present; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "context output; critical binding failures never optional projection gaps",
+      "independent_observables": "context file and machine identity B/G; root/episode/ref negative0",
+      "positive_case": "C02-S2-F16-normal-real-caller",
+      "negative_case": "C02-S2-F16-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "NO normal author-context CLI/export writer found. Pure authorContext returns object; actual parent atomic(contextPath) at author job:908, then brief write. Move row owner to parent; existing projection retains full brief contract.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F17",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "author → freezeResearchSources → method snapshots/source freeze",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-source-freeze.mjs",
+        "podcast/tools/run-podcast-author-job.mjs"
+      ],
+      "existing_outer": "existing author writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "synchronous method snapshot and source-freeze group; no helper source rebind",
+      "independent_observables": "method manifest/input snapshots + freeze hashes; C04/C08 pins",
+      "positive_case": "C02-S2-F17-normal-real-caller",
+      "negative_case": "C02-S2-F17-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "freezeResearchSources method/source freeze real writes under existing author outer then leaf. Frozen B/G remains exact; missing late source is not grounds to rewrite consumed freeze.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F18",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "author stage → budget/attempt/state persist",
+      "owned_paths": [
+        "podcast/tools/run-podcast-author-job.mjs"
+      ],
+      "existing_outer": "existing author writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each normal-profile source-dependent budget/attempt/state durable group",
+      "independent_observables": "budget/attempt/state monotonic diff at barrier; no rebuy",
+      "positive_case": "C02-S2-F18-normal-real-caller",
+      "negative_case": "C02-S2-F18-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Author durable attempt/budget/state guards, distinguish reservation from actual child/model start. Spawn failure/unknown or late bound drift never refunds/rebuys or deletes another owner freeze.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F19",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "author runAuthorChild → actual spawn",
+      "owned_paths": [
+        "podcast/tools/run-podcast-author-job.mjs"
+      ],
+      "existing_outer": "existing author writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual spawn syscall only; release source before child completion",
+      "independent_observables": "OS child PID/count; logs diagnostic list; later result adoption separate",
+      "positive_case": "C02-S2-F19-normal-real-caller",
+      "negative_case": "C02-S2-F19-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "Actual author runAuthorChild(:184) owns direct spawn(:191), NOT lib/run-child. Install guard around that syscall plus synchronous onSpawn bookkeeping; forwarding only into lib/run-child leaves author bypass. Job preflight before runner await is insufficient.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F20",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "card job → budget/attempt/state persist",
+      "owned_paths": [
+        "podcast/tools/run-podcast-card-job.mjs"
+      ],
+      "existing_outer": "existing card writer lease",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each source-dependent budget/attempt/state local group",
+      "independent_observables": "per-stage budget/state counters before barrier; review caps unchanged",
+      "positive_case": "C02-S2-F20-normal-real-caller",
+      "negative_case": "C02-S2-F20-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Card real state/budget/history guards preserve C06 final-claim attribution. Do not create new launcher or count return0 as model success.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F21",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "card job → runChild actual model/CLI start",
+      "owned_paths": [
+        "podcast/tools/run-podcast-card-job.mjs",
+        "podcast/tools/lib/run-child.mjs"
+      ],
+      "existing_outer": "existing card writer lease",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each protected actual spawn syscall",
+      "independent_observables": "real OS child PID/count; all later child waits outside source leaf",
+      "positive_case": "C02-S2-F21-normal-real-caller",
+      "negative_case": "C02-S2-F21-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "Card exec -> runChild actual model/CLI launch guard. Every awaited child completion outside source leaf. Child own canonical mutation gates remain necessary.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F22",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "card job → reviewed candidate canonical promotion",
+      "owned_paths": [
+        "podcast/tools/run-podcast-card-job.mjs"
+      ],
+      "existing_outer": "existing card writer lease",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "canonical candidate/receipt adoption; staged result is not permission",
+      "independent_observables": "card canonical tree + receipts before/after; renderer unchanged",
+      "positive_case": "C02-S2-F22-normal-real-caller",
+      "negative_case": "C02-S2-F22-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "Card awaits import friday-companion-promotion before leaf, then synchronous promoteFridayCompanionCandidate within leaf. Existing helper need not be edited.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F23",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "delivery → budget/attempt/state persist",
+      "owned_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each source-dependent budget/attempt/state local group",
+      "independent_observables": "before-barrier consumption versus additional post-drift0; no cap reset",
+      "positive_case": "C02-S2-F23-normal-real-caller",
+      "negative_case": "C02-S2-F23-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Delivery state/attempt/model budget groups; source fence errors not optional delivery gap/fork/retry. Late invalid B cannot start another model pass.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F24",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "delivery → runChild actual model/CLI start",
+      "owned_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs",
+        "podcast/tools/lib/run-child.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual spawn syscall",
+      "independent_observables": "real child count/PID; no paid model/Notion during test",
+      "positive_case": "C02-S2-F24-normal-real-caller",
+      "negative_case": "C02-S2-F24-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "Delivery actual runChild start guard. Plain earlier preflight, Promise creation or argument construction not sufficient.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F25",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "delivery → recording-ready/adoption",
+      "owned_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "canonical recording adoption/receipt/state group",
+      "independent_observables": "canonical artifacts/acceptance state; r0/r1 consumption conserved",
+      "positive_case": "C02-S2-F25-normal-real-caller",
+      "negative_case": "C02-S2-F25-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "Recording-ready/adoption, pending receipt, actual receipt and final DELIVERED persist each fresh, under delivery outer; no post-Notion await cached authorization.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F26",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "delivery → external dispatch initiation",
+      "owned_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "delivery-local guarded client adapter wraps every actual client.call synchronous request initiation (create, each append batch, resume); save callback also fresh; await outside source leaf",
+      "independent_observables": "injected transport initiation counters for first create and later append/resume separately, actual PID; read-only trace native client.call->request Promise executor->stdin.write before first await; no external call",
+      "positive_case": "C02-S2-F26-normal-real-caller",
+      "negative_case": "C02-S2-F26-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "dispatch-start-only",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "Every supplied client.call, including readback/search/create/update/each children batch/final append/resume. Known stdio request Promise executor writes stdin synchronously before call first await. Save callback persist itself final-fresh. Separate late barriers after each response/save; no await under leaf.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F27",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "web normal source → packet export",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "existing_outer": "original output-root/write-once CAS (no invented web outer lock)",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each packet copy/manifest publish under fixed source B",
+      "independent_observables": "packet/output inventory; source root remains readonly; authority untouched",
+      "positive_case": "C02-S2-F27-normal-real-caller",
+      "negative_case": "C02-S2-F27-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Actual web packet blob and manifest writes after source/authority inspection; browser/model transport not run under leaf; packet remains staging, not native acceptance.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F28",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "web raw3 → context/subject creation",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "existing_outer": "original fixed authority CAS, source leaf last",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "content-addressed context and subject creation for new request",
+      "independent_observables": "context/subject hashes; fixed authority roots; C08 identity preserved",
+      "positive_case": "C02-S2-F28-normal-real-caller",
+      "negative_case": "C02-S2-F28-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Context blobs/context JSON/subject actual O_EXCL writes, not just reservation; require same authority/source B, no copied root provenance.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F29",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "web raw3 → O_EXCL reservation budget",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "existing_outer": "original fixed authority CAS, source leaf last",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "reservation r0/r1 O_EXCL at real boundary",
+      "independent_observables": "reservation inode/SHA, cap, winner/loser process receipts",
+      "positive_case": "C02-S2-F29-normal-real-caller",
+      "negative_case": "C02-S2-F29-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Actual reservation O_EXCL and journal; same r0/r1 shared cap, preserve winner/loser and legacy unavailable behavior. Drift cannot buy new revision.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F30",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "web raw3 → derived outputs/receipt commit",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "existing_outer": "original fixed authority CAS, source leaf last",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "derived output/commit receipt; exact existing reservation replay uses its own immutable B/context",
+      "independent_observables": "derived+receipt hashes; earlier consumed budget stays; no rebind on resume",
+      "positive_case": "C02-S2-F30-normal-real-caller",
+      "negative_case": "C02-S2-F30-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "completeRevision raw/derived/receipt plus FINAL CANDIDATE_STAGED/RESUMED_COMPLETE journal append all covered. No diagnostic relabel of these durable records.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F31",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "mainline job → stage/state/budget local persist",
+      "owned_paths": [
+        "podcast/tools/lib/research-mainline-job.mjs"
+      ],
+      "existing_outer": "existing episode job lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each source-dependent stage/state/model reservation local group",
+      "independent_observables": "stage/state/budget snapshot; policy/raw/calendar exact; no source lock await",
+      "positive_case": "C02-S2-F31-normal-real-caller",
+      "negative_case": "C02-S2-F31-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "Mainline stage brief/attempt/state writes fresh; generated model payloads stay attempt material until fresh adoption. Preserve same six-stage accounting and actual party provenance.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F32",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "mainline launcherModelRunner → runChild actual spawn",
+      "owned_paths": [
+        "podcast/tools/run-research-mainline-job.mjs",
+        "podcast/tools/lib/research-mainline-job.mjs",
+        "podcast/tools/lib/run-child.mjs"
+      ],
+      "existing_outer": "existing episode job lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual spawn syscall; synchronous startGuard callback required",
+      "independent_observables": "OS child count/PID; runner wait outside leaf; not pre-runner stale receipt",
+      "positive_case": "C02-S2-F32-normal-real-caller",
+      "negative_case": "C02-S2-F32-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "launcherModelRunner must accept/forward guard to runChild, inside actual spawn thunk. Do not assume job-level preflight or runner promise is sufficient.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F33",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "mainline commitIssuance → journal/issuance/index",
+      "owned_paths": [
+        "podcast/tools/lib/research-mainline-job.mjs",
+        "podcast/tools/lib/research-mainline-strategy.mjs",
+        "podcast/tools/lib/research-mainline-lineage.mjs"
+      ],
+      "existing_outer": "episode job → settlement lock → source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "existing transaction journal + STOCK issuance-v4 + index commit",
+      "independent_observables": "journal/index/issuance refs and inode; full v3 economics/lineage actual validation",
+      "positive_case": "C02-S2-F33-normal-real-caller",
+      "negative_case": "C02-S2-F33-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "commitIssuance existing SETTLEMENT_LOCK -> source leaf -> journal/issuance/index -> default pure synchronous checker/readback -> COMMITTED. Default checker is NOT a CLI. No nested source lock in read-only lineage/checker; do not wrap whole async job.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F34",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "record-research-mainline-missed direct CLI",
+      "owned_paths": [
+        "podcast/tools/record-research-mainline-missed.mjs"
+      ],
+      "existing_outer": "existing settlement lock → source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "normal legitimate MISSED terminal/index; never retroactive CASH",
+      "independent_observables": "terminal+index SHA/inode; barrier mutation0; original expiration rules",
+      "positive_case": "C02-S2-F34-normal-real-caller",
+      "negative_case": "C02-S2-F34-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "record-research-mainline-missed real CLI joins existing settlement outer, then leaf. Wrong G/purpose/issued deadline cannot be reclassified as legitimate MISSED.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F35",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "settle-research-mainline direct CLI",
+      "owned_paths": [
+        "podcast/tools/settle-research-mainline.mjs",
+        "podcast/tools/lib/research-mainline-lineage.mjs",
+        "podcast/tools/lib/research-mainline-strategy.mjs"
+      ],
+      "existing_outer": "MISSING TODAY; new-profile joins existing shared settlement namespace, then source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "settlement/index publish using issuance own B",
+      "independent_observables": "settlement/index SHA/inode; prices source/date validation and idempotency unchanged",
+      "positive_case": "C02-S2-F35-normal-real-caller",
+      "negative_case": "C02-S2-F35-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "REJECT",
+      "review_minimum_correction_or_condition": "Current settleResearchMainline has NO settlement lock. Amend new-profile branch to join existing canonical settlement lock namespace and revalidate index before source leaf/write; do not claim an existing guard or invent a parallel lock.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F36",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "compute-verdicts --write",
+      "owned_paths": [
+        "podcast/tools/compute-verdicts.mjs"
+      ],
+      "existing_outer": "existing caller ownership; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "verdicts.computed write after shared issuance/calendar validator",
+      "independent_observables": "verdicts computed file SHA/inode; numerical results exact",
+      "positive_case": "C02-S2-F36-normal-real-caller",
+      "negative_case": "C02-S2-F36-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Actual verdict-file write with issuance own source pin; preserve v3 economic/price calculation and legacy exact output.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F37",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "compute-verdicts --sync-scoring-population",
+      "owned_paths": [
+        "podcast/tools/compute-verdicts.mjs"
+      ],
+      "existing_outer": "existing caller ownership; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "scoring-population write after source validation",
+      "independent_observables": "scoring file SHA/inode; no modified math/population policy",
+      "positive_case": "C02-S2-F37-normal-real-caller",
+      "negative_case": "C02-S2-F37-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Separate actual scoring-population sync/index write, not implied by F36; own B and same source/target population.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F38",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "prepare-friday-release promote",
+      "owned_paths": [
+        "podcast/tools/prepare-friday-release.mjs"
+      ],
+      "existing_outer": "existing card writer lease",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each local canonical promotion/contracts/receipt group; freeze child outside leaf",
+      "independent_observables": "roster/contracts/receipt inventories; no browser/model await under leaf",
+      "positive_case": "C02-S2-F38-normal-real-caller",
+      "negative_case": "C02-S2-F38-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "Inside actual prepareFridayRelease writer groups. Whole function is NOT sync-leaf safe: freezeRunner and comparison spawnSync wait. Release leaf before those, pass binding, child F39/F40 fence real writes, reacquire for final receipt.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F39",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "freeze-published-calls real CLI after browser preflight",
+      "owned_paths": [
+        "podcast/tools/freeze-published-calls.mjs"
+      ],
+      "existing_outer": "existing caller ownership; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "published snapshot atomic rename only; browser waits outside leaf",
+      "independent_observables": "published snapshot SHA/inode; no changed publication/DOM semantics",
+      "positive_case": "C02-S2-F39-normal-real-caller",
+      "negative_case": "C02-S2-F39-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "Real freeze-published CLI completes browser awaits, then leaf immediately before snapshot write. No calling import-only helper as substitute for this CLI proof.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F40",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "selection-validation --freeze/direct or freeze caller",
+      "owned_paths": [
+        "podcast/tools/selection-validation.mjs"
+      ],
+      "existing_outer": "existing caller ownership; no nested reacquire of held source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "warning selection issuance canonical write (own B; no source rebind)",
+      "independent_observables": "selection issuance SHA/inode; exact policy/projection/idempotence",
+      "positive_case": "C02-S2-F40-normal-real-caller",
+      "negative_case": "C02-S2-F40-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Direct selection freeze and actual freeze caller both covered. Reader helper must not recursively acquire already-held source leaf; actual writer owns final leaf.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F41",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "selection-validation report writer",
+      "owned_paths": [
+        "podcast/tools/selection-validation.mjs"
+      ],
+      "existing_outer": "existing caller ownership; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "selection-validation-report.md actual write",
+      "independent_observables": "report bytes/inode; frozen issuance unchanged",
+      "positive_case": "C02-S2-F41-normal-real-caller",
+      "negative_case": "C02-S2-F41-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT",
+      "review_minimum_correction_or_condition": "Actual selection report --write output covered, cannot rename canonical report a diagnostic. No policy/Permit/SOURCE/native authority added.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F42",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "post-close operational witness publish",
+      "owned_paths": [
+        "podcast/tools/post-close-trigger.sh",
+        "podcast/tools/check-post-close-witness.mjs"
+      ],
+      "existing_outer": "existing post-close producer lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "validated fixed witness+companion actual publish in same critical Node callee",
+      "independent_observables": "witness inode/SHA; shell cannot treat completed checker as a lease",
+      "positive_case": "C02-S2-F42-normal-real-caller",
+      "negative_case": "C02-S2-F42-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "Current write_witness embeds Python os.replace for multiple JSON targets. Guarded Node publication port under same post-close producer ownership required; cannot put only a source read in front of Python wait. Preserve C14 raw-first/consumed retry.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    },
+    {
+      "id": "F43",
+      "status": "PROOF_OBLIGATION_NOT_RUN_NOT_COVERAGE",
+      "normal_caller": "run-podcast-release-job → actual release child start",
+      "owned_paths": [
+        "podcast/tools/run-podcast-release-job.mjs",
+        "podcast/tools/lib/run-child.mjs"
+      ],
+      "existing_outer": "existing release/slot ownership; no source→outer",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "new-profile actual spawn; old synchronous runRelease API preserved; new-profile async branch uses guarded runChild",
+      "independent_observables": "OS child count/PID + downstream run-slot own fence; no spawnSync wait under source leaf",
+      "positive_case": "C02-S2-F43-normal-real-caller",
+      "negative_case": "C02-S2-F43-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only",
+      "design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "review_minimum_correction_or_condition": "Preserve runRelease sync API default; new async guarded branch + CLI await, then matching guarded run-slot dispatch. Real child start/PID and downstream write stopped at their respective barriers; spawnSync wait never inside leaf.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased."
+    }
+  ],
+  "raw_matrix_pin": {
+    "exists": true,
+    "bytes": 39471,
+    "sha256": "94fa5b3a5eeba52087c06b204680a5a7b628723d2b171d5f2a09e690a4d522c0"
+  },
+  "all_row_counts_are_obligations_not_cases": true,
+  "overturnable_by_source_review": true
+}

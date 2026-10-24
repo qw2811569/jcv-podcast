@@ -1,0 +1,156 @@
+{
+  "case": "LOCAL-SYNTHETIC-REVIEW-1-4",
+  "review": {
+    "contract_version": "research-mainline-shadow-review-v1",
+    "strategy_id": "research-mainline-shadow-v1",
+    "reviewed_at": "2026-10-24T05:45:56.341Z",
+    "range": {
+      "start_sequence": 1,
+      "end_sequence": 4,
+      "settled_weekly_count": 4
+    },
+    "policy_ref": {
+      "path": "data/strategy-evaluation/research-mainline-shadow-policy-v1.json",
+      "version": "research-mainline-shadow-v1",
+      "sha256": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307"
+    },
+    "settlement_refs": [
+      {
+        "path": "ep52/research-mainline-shadow-settlement.json",
+        "sha256": "d0163c0749fc0285cff0b9cff8a7a9dfc900f322754dd57fd6c8e1a521b318d1"
+      },
+      {
+        "path": "ep54/research-mainline-shadow-settlement.json",
+        "sha256": "e4779ddce0f950234c42aa049517f99972f01f53e952b730f58228bf6a2946ae"
+      },
+      {
+        "path": "ep56/research-mainline-shadow-settlement.json",
+        "sha256": "ff9dece66eaa699170ebd600db0388c6ea694675960a0565e259e827cbafd401"
+      },
+      {
+        "path": "ep58/research-mainline-shadow-settlement.json",
+        "sha256": "256aef0a236ba4a6c5683a475a87e26be11ef3a1d4c1426f018b49887cc34ac5"
+      }
+    ],
+    "review_evidence_refs": {
+      "codex_memo": {
+        "path": "data/strategy-evaluation/reviews/research-mainline-codex-0001-0004-2026-10-24.md",
+        "sha256": "70f68f926dd64c9fe26b4e5aa07481394a7b8ba2f9bb10cb38e521c6b8b51f69"
+      },
+      "claude_memo": {
+        "path": "data/strategy-evaluation/reviews/research-mainline-claude-0001-0004-2026-10-24.md",
+        "sha256": "110a03a0898ee320a59681fea276d4c9a4858ed563582d25212fbd42025fcafe"
+      },
+      "mutual_review": {
+        "path": "data/strategy-evaluation/reviews/research-mainline-mutual-0001-0004-2026-10-24.md",
+        "sha256": "e01172f94c613c109e6c3f9724894eb38837d79b59b165db61edf121bafece82"
+      },
+      "signoff": {
+        "path": "data/strategy-evaluation/reviews/research-mainline-signoff-0001-0004-2026-10-24.json",
+        "sha256": "5938c41ca7dc540cfa755f956f241e35f2fc45ca8d718dc9f500bfab65c6fdcc"
+      }
+    },
+    "metrics": {
+      "cohorts_closed_positions": 0,
+      "cohorts_closed_cash": 0,
+      "cohorts_missed_issuance": 4,
+      "cohorts_void_calendar": 0,
+      "cohorts_void_source": 0,
+      "stock_calls": 0,
+      "large_hits": 0,
+      "hits": 0,
+      "ties": 0,
+      "misses": 0,
+      "win_rate_pct": null,
+      "win_rate_basis": "all_stock_calls_in_denominator_including_ties",
+      "summary": "LOCAL_SYNTHETIC range 1-4: four producer-written MISSED records; zero stock calls; no price rows."
+    },
+    "decision": {
+      "action": "KEEP",
+      "rationale": "LOCAL_SYNTHETIC fixture retains the original policy; no amendment or owner ruling.",
+      "next_policy_ref": null,
+      "effective_from": null,
+      "retroactive": false
+    }
+  },
+  "signoff": {
+    "contract_version": "research-mainline-shadow-review-signoff-v1",
+    "strategy_id": "research-mainline-shadow-v1",
+    "range": {
+      "start_sequence": 1,
+      "end_sequence": 4
+    },
+    "reviewers": {
+      "codex": {
+        "correctness": 10,
+        "regression_safety": 10,
+        "coverage": 10,
+        "decision": "LGTM",
+        "statement": "LOCAL_SYNTHETIC codex fixture role only; not a live model signature or owner financial authority."
+      },
+      "claude": {
+        "correctness": 10,
+        "regression_safety": 10,
+        "coverage": 10,
+        "decision": "LGTM",
+        "statement": "LOCAL_SYNTHETIC claude fixture role only; not a live model signature or owner financial authority."
+      }
+    }
+  },
+  "constructor": "controller fixture output; public validators plus actual file checker; no production review writer claimed",
+  "review_triple": {
+    "path": "data/strategy-evaluation/research-mainline-review-0001-0004-2026-10-24.json",
+    "bytes": 2727,
+    "sha256": "8b6686736ca5a80dea4416015d0c29480dcb642c951403f1f02fdc16de1237a6",
+    "inode": 12585968,
+    "device": 2049
+  },
+  "evidence_triples": [
+    {
+      "path": "data/strategy-evaluation/reviews/research-mainline-codex-0001-0004-2026-10-24.md",
+      "bytes": 186,
+      "sha256": "70f68f926dd64c9fe26b4e5aa07481394a7b8ba2f9bb10cb38e521c6b8b51f69",
+      "inode": 12585964,
+      "device": 2049
+    },
+    {
+      "path": "data/strategy-evaluation/reviews/research-mainline-claude-0001-0004-2026-10-24.md",
+      "bytes": 187,
+      "sha256": "110a03a0898ee320a59681fea276d4c9a4858ed563582d25212fbd42025fcafe",
+      "inode": 12585965,
+      "device": 2049
+    },
+    {
+      "path": "data/strategy-evaluation/reviews/research-mainline-mutual-0001-0004-2026-10-24.md",
+      "bytes": 187,
+      "sha256": "e01172f94c613c109e6c3f9724894eb38837d79b59b165db61edf121bafece82",
+      "inode": 12585966,
+      "device": 2049
+    },
+    {
+      "path": "data/strategy-evaluation/reviews/research-mainline-signoff-0001-0004-2026-10-24.json",
+      "bytes": 697,
+      "sha256": "5938c41ca7dc540cfa755f956f241e35f2fc45ca8d718dc9f500bfab65c6fdcc",
+      "inode": 12585967,
+      "device": 2049
+    }
+  ],
+  "actual_checker": {
+    "episode": "ep58",
+    "required": true,
+    "pilot_absent": false,
+    "entries": 4,
+    "reviews": 1,
+    "active_policy_version": "research-mainline-shadow-v3",
+    "completed_review_groups": [],
+    "target_terminal_status": "MISSED_ISSUANCE"
+  },
+  "index_triple": {
+    "path": "data/strategy-evaluation/research-mainline-shadow-index.json",
+    "bytes": 2020,
+    "sha256": "5a4dec5c95b2f083b098fa4b155f4f869e2980bec337572a66ce643c5c8c76cf",
+    "inode": 12585963,
+    "device": 2049
+  },
+  "clock_observed_after": "2026-10-24T05:45:56.354Z"
+}

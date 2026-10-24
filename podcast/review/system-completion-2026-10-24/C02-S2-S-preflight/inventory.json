@@ -1,0 +1,316 @@
+{
+  "schema": "c02-s2-S-readonly-preflight/v1",
+  "at": "2026-10-24T05:11:18.917819+00:00",
+  "state": "PREFLIGHT_ONLY_WAIT_K_ENGINEERING_ACCEPTANCE_AND_ROOT_RELEASE",
+  "acceptedBase": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "source": [
+    {
+      "path": "podcast/tools/collect-market-pack.mjs",
+      "bytes": 38314,
+      "sha256": "69907ace91da9276b2caf5aacf1cd2920152388fdf9b9c0a1c5d478013a246a7",
+      "lineCount": 724,
+      "currentEquals84ee": true
+    },
+    {
+      "path": "podcast/tools/check-market-pack.mjs",
+      "bytes": 39459,
+      "sha256": "1d0b5d1d56ea466fc44dd0185111cfbaf11cfe29ead019fff0ad059fdc2fed76",
+      "lineCount": 671,
+      "currentEquals84ee": true
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "bytes": 28311,
+      "sha256": "a2fecad6d7b3a9decadc97de23f31e73c23fe428c8f440162dc92a7db3127044",
+      "lineCount": 676,
+      "currentEquals84ee": true
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad",
+      "lineCount": 837,
+      "currentEquals84ee": true
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.mjs",
+      "bytes": 48501,
+      "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180",
+      "lineCount": 1067,
+      "currentEquals84ee": true
+    },
+    {
+      "path": "podcast/tools/run-slot.mjs",
+      "bytes": 50427,
+      "sha256": "b84bc9da70176ea8d59dfc621d99d0506a4ff048b6cc7d4b62568bbd1b5f678f",
+      "lineCount": 1291,
+      "currentEquals84ee": true
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "bytes": 318624,
+      "sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228",
+      "lineCount": 7227,
+      "currentEquals84ee": true
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "bytes": 10935,
+      "sha256": "c270f811ceffd32b83a09efbb412b8352abfd24a817dd53fc354d92d3abb5d3b",
+      "lineCount": 155,
+      "currentEquals84ee": true
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "bytes": 52728,
+      "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+      "lineCount": 1013,
+      "currentEquals84ee": true
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "bytes": 8460,
+      "sha256": "cfa443f633358741d87f6f8eaf6ac321929da9d83a6bdb67a890be1d995574a5",
+      "lineCount": 232,
+      "currentEquals84ee": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.mjs",
+      "bytes": 6244,
+      "sha256": "1e5b4f0e32dbfec059de7e6f6f9787d90045049704966dc388d7e3817af0837c",
+      "lineCount": 102,
+      "currentEquals84ee": true
+    },
+    {
+      "path": "podcast/tools/promote-draft.mjs",
+      "bytes": 2476,
+      "sha256": "d207af683413d4c6e20d4676a8773fabde6fc937f91f8f5d71937780dac5b1fc",
+      "lineCount": 45,
+      "currentEquals84ee": true
+    }
+  ],
+  "sourceScopeCount": 12,
+  "scopeExpanded": false,
+  "original43RowsUnchanged": true,
+  "original90MinimumEffectGroupsUnchanged": true,
+  "SminimumGroups": 17,
+  "Srows": [
+    {
+      "id": "F04",
+      "normalCaller": "post-close → collect-market-pack → writeMarketPackDraft",
+      "groups": [
+        {
+          "id": "F04-E01",
+          "effect": "market draft write + paired companion"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "normalCaller": "post-close checker → canonical market pack promotion",
+      "groups": [
+        {
+          "id": "F05-E01",
+          "effect": "checked draft canonical rename + exact companion publish"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "normalCaller": "preclose/postclose/late → editorial collector commitPreparedSnapshot",
+      "groups": [
+        {
+          "id": "F06-E01",
+          "effect": "preclose snapshot commit"
+        },
+        {
+          "id": "F06-E02",
+          "effect": "postclose snapshot commit"
+        },
+        {
+          "id": "F06-E03",
+          "effect": "late snapshot commit"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "normalCaller": "run-slot → actual Python scanner start",
+      "groups": [
+        {
+          "id": "F07-E01",
+          "effect": "actual Python scanner spawn + synchronous PID bookkeeping"
+        },
+        {
+          "id": "F07-E02",
+          "effect": "each source-dependent mutating child CLI actual spawn in guarded async scheduler"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "normalCaller": "run-slot scanner result → scan promotion",
+      "groups": [
+        {
+          "id": "F08-E01",
+          "effect": "scan canonical pair promotion"
+        },
+        {
+          "id": "F08-E02",
+          "effect": "selection-preflight/first-pass group"
+        },
+        {
+          "id": "F08-E03",
+          "effect": "finalization marker write"
+        },
+        {
+          "id": "F08-E04",
+          "effect": "manifest write"
+        },
+        {
+          "id": "F08-E05",
+          "effect": "registerIssuances group"
+        },
+        {
+          "id": "F08-E06",
+          "effect": "source-valid own rollback restore group"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "normalCaller": "prepare-reveal-inputs → definition lock",
+      "groups": [
+        {
+          "id": "F09-E01",
+          "effect": "definition-lock write with source B and target B"
+        }
+      ]
+    },
+    {
+      "id": "F42",
+      "normalCaller": "post-close operational witness publish",
+      "groups": [
+        {
+          "id": "F42-E01",
+          "effect": "operational witness each fixed JSON target/companion actual Node publication"
+        }
+      ]
+    },
+    {
+      "id": "F43",
+      "normalCaller": "run-podcast-release-job → actual release child start",
+      "groups": [
+        {
+          "id": "F43-E01",
+          "effect": "runReleaseGuarded dry child actual start"
+        },
+        {
+          "id": "F43-E02",
+          "effect": "runReleaseGuarded actual release child start; child selects run-slot guarded branch"
+        }
+      ]
+    }
+  ],
+  "groupCountsAreNotCasesOrCoverage": true,
+  "original34ModifiableTestsCount": 34,
+  "relatedExistingTests": [
+    {
+      "path": "podcast/tools/recording-market-pack.test.mjs",
+      "memberOfOriginal34Modifiable": true,
+      "memberOf43ReadUnion": true
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.test.mjs",
+      "memberOfOriginal34Modifiable": true,
+      "memberOf43ReadUnion": true
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.test.mjs",
+      "memberOfOriginal34Modifiable": true,
+      "memberOf43ReadUnion": true
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.test.mjs",
+      "memberOfOriginal34Modifiable": true,
+      "memberOf43ReadUnion": true
+    },
+    {
+      "path": "podcast/tools/run-slot.test.mjs",
+      "memberOfOriginal34Modifiable": true,
+      "memberOf43ReadUnion": true
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "memberOfOriginal34Modifiable": true,
+      "memberOf43ReadUnion": true
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "memberOfOriginal34Modifiable": true,
+      "memberOf43ReadUnion": true
+    },
+    {
+      "path": "podcast/tools/post-close-producer-lock.test.mjs",
+      "memberOfOriginal34Modifiable": true,
+      "memberOf43ReadUnion": true
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.test.mjs",
+      "memberOfOriginal34Modifiable": true,
+      "memberOf43ReadUnion": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.test.mjs",
+      "memberOfOriginal34Modifiable": true,
+      "memberOf43ReadUnion": true
+    }
+  ],
+  "exactExistingFocusedArgv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--import",
+    "./podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/recording-market-pack.test.mjs",
+    "podcast/tools/collect-editorial-intake.test.mjs",
+    "podcast/tools/lib/editorial-intake.test.mjs",
+    "podcast/tools/check-editorial-intake.test.mjs",
+    "podcast/tools/run-slot.test.mjs",
+    "podcast/tools/prepare-reveal-inputs.test.mjs",
+    "podcast/tools/post-close-trigger.test.mjs",
+    "podcast/tools/post-close-producer-lock.test.mjs",
+    "podcast/tools/check-post-close-witness.test.mjs",
+    "podcast/tools/run-podcast-release-job.test.mjs"
+  ],
+  "focusedExecuted": false,
+  "newIntegrationFilesRemainProposedUntilKAccepted": [
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+  ],
+  "promoteDraftTestFileExists": false,
+  "KInterfaceNamesAuthorityFieldsBrandGuardNotAssumed": true,
+  "privateAuthorityRequirements": "K accepted API only; annual+TWSEraw/text+TPExraw/text and every retrieval/extraction/authority/registry/policy ref fresh; exact B triple/expectedG/root/episode/date/purpose/range/cutoff; own companion never self-authorizes",
+  "unacceptedPriorPartialNotImported": true,
+  "productTestsExecuted": 0,
+  "CloudPiCiVmNetworkCalls": 0,
+  "newWorktreeOrRefMutation": false,
+  "knownComputedDependencies": [
+    "run-slot buildCommands dynamic child CLI list:600-772; all old gates retained",
+    "Python PODCAST_NODE_BIN:1152 and actual Node replay verifier:1153; curl subprocess fallbacks:1868,1941",
+    "Python __file__ default policy/history/ledger/registry/types; --output-dir alone does not isolate all writes",
+    "check-market-pack createRequire(ajv), tools/market-pack.schema.json, raw proof paths",
+    "recording-market-pack.test RAW_DIR=podcast/.tmp-fixtures/raw; cached official collector fixture:249-368",
+    "post-close accepted script runtime lib dependencies and same producer lock; source boundary does not widen libraries",
+    "new K verifier/startGuard/fixture imports unknown until accepted seal"
+  ],
+  "namedUnknowns": [
+    "accepted K export signatures / typed-error discriminator / private brand and same-bank leaf invocation",
+    "accepted K Python-to-real-pinned-Node verification transport and owned-stage semantics",
+    "new bound profile/fixture-root CLI flags for promoter/collector/slot/release; current CLI is legacy only",
+    "normal actual Python scanner offline minimal input view and cache/history/policy-ledger paths; existing fake scanner cannot prove it",
+    "per-target operational/preclose witness+companion atomicity/recovery grouping accepted API",
+    "registration/production receipt helper actual target list and leaf scope from final normal caller; read-only dependencies are not edit authorization",
+    "final accepted K/V issuance subject and typed companion shape; no second authority schema"
+  ]
+}
