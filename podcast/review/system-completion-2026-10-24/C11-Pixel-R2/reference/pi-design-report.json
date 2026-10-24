@@ -1,0 +1,41 @@
+{
+  "schema": "c11-pi-source-pixel-design-review/v1",
+  "verdict": "ADOPT_WITH_MODIFICATIONS",
+  "reviewKind": "DESIGN_ONLY_READ_ONLY_SOURCE_REVIEW",
+  "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "head": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "sharedContext": {"status": "PASS", "revision": 86, "stateSha256": "f862d58d249724f874a3a7b4113150b1b8c08c6b22819b34a330372a266592aa"},
+  "implementationPaths": [
+    "podcast/tools/lib/png-rgba-decoder.mjs",
+    "podcast/tools/lib/png-rgba-decoder.test.mjs",
+    "podcast/tools/check-card-source-alignment.mjs",
+    "podcast/tools/check-card-source-alignment.test.mjs"
+  ],
+  "fourPathsSufficient": true,
+  "ordering": "portable-first; unsupported only uses existing ffmpeg then Pillow then explicit filebytes",
+  "requiredModifications": [
+    "Invalid and resource-limit errors terminal before any external decoder; unsupported must not return before checking PNG envelope and CRC",
+    "Static noninterlaced RGB8 without tRNS and RGBA8 only; true unpremultiplied row-major RGBA8",
+    "Bound encoded input before allocation, dimensions, RGBA and filtered scanlines, bounded exact inflate and compressed consumption",
+    "Explicit known method allowlist; valid equal dimensions and actual equal SHA256 in both callers; unknown never comparable",
+    "Limit new cross-method permission to proved static supported PNG semantics; unsupported animation must not masquerade as whole-animation pixel proof",
+    "Keep same-filebytes legacy comparison explicitly degraded and never cross it with pixels",
+    "Explicit contract migration for assertions near 1832 and 1841, including portable-first changes to fixture prior-method assumptions",
+    "Independent knownRGBA and ffmpeg/Pillow oracle, direct helper plus both real CLI positive and negative evidence"
+  ],
+  "historicalEvidence": {"syntheticCases": 7, "rerunHere": false, "sealedArtifactsVerified": 54, "receiptPairsExact": 7, "rawOracleBytes": 16, "rawOracleSha256": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa"},
+  "futureDoneOnly": "SOURCE_PIXEL_DECODER_ACCEPTED",
+  "doneRequirements": ["real Cloud raw task ID and original artifacts", "full exact-four-path diff against current source", "exact four SHA256 and size pins", "controller meaningful regressions and independent raw oracle artifacts", "explicit old assertion delta", "one independent Pi source review on identical implementation pins"],
+  "sourceAcceptedNow": false,
+  "fullC11Accepted": false,
+  "nativeAccepted": false,
+  "formalAccepted": false,
+  "legacyR6Accepted": false,
+  "legacyPhase6Changed": false,
+  "ep64Reopened": false,
+  "executed": {"tests": false, "probe": false, "modelsOrSubagents": false, "cloud": false, "network": false, "installation": false, "ci": false, "vm": false, "production": false, "notion": false, "canonicalWrites": false},
+  "rollback": "Revert only this ticket's four-path delta with evidence retained; no whole-tree reset, old receipt deletion, re-record laundering, nonce reset or budget reopening",
+  "pending": ["implementation", "controller regressions", "independent implementation source review", "root final integration", "separate remaining C11 and phase6/native/formal acceptance"],
+  "details": "report.md",
+  "evidence": "evidence-manifest.json"
+}

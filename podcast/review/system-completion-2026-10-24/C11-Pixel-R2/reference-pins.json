@@ -1,0 +1,44 @@
+[
+  {
+    "path": "reference/pi-design-report.md",
+    "original_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-pi-design-review/report.md",
+    "bytes": 13128,
+    "sha256": "e5b75a84f14ed5a4ed62f576a2ce95580e8347c552aa0569415163d634ecb762"
+  },
+  {
+    "path": "reference/pi-design-report.json",
+    "original_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-pi-design-review/report.json",
+    "bytes": 3338,
+    "sha256": "fd6fd97b8fa01abc565fe0423ce8e1fcd912b78a1d8c2b9afe7b75659cb6ec00"
+  },
+  {
+    "path": "reference/root-design-decision.json",
+    "original_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-pi-design-review/root-design-decision.json",
+    "bytes": 1254,
+    "sha256": "0f7f89d85bb078e99b6d4b37c1feeface460fe3a573f3357f4d5536618429936"
+  },
+  {
+    "path": "reference/current-diagnostic-results.json",
+    "original_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-source-applicability-20261024/results.json",
+    "bytes": 7733,
+    "sha256": "f2c4d849f4736311fbe55974e1df511c1a7393223836fea9a985cd50dff14797"
+  },
+  {
+    "path": "reference/historical-reference-pins.json",
+    "original_path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-source-applicability-20261024/source-pins-before.json",
+    "bytes": 1709,
+    "sha256": "4003d4455122a2af44c6c175c054e3ca478e16a5be14b4c7466b7ad17f6be694"
+  },
+  {
+    "path": "reference/rejected-r6-png-rgba-decoder.mjs.source",
+    "original_path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6/podcast/tools/lib/png-rgba-decoder.mjs",
+    "bytes": 5169,
+    "sha256": "8940c5af66c60948653056915c3f3516a489b1e30e3029a48d039d31e857c046"
+  },
+  {
+    "path": "reference/rejected-r6-png-rgba-decoder.test.mjs.source",
+    "original_path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-cards-r7-window-r6/podcast/tools/lib/png-rgba-decoder.test.mjs",
+    "bytes": 4908,
+    "sha256": "307fa7601c8c56b8a0e85df5a062c87f71b204e56339ceec805c952808fafc20"
+  }
+]
