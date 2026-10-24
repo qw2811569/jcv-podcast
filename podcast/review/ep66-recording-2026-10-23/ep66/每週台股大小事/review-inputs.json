@@ -1,0 +1,417 @@
+{
+  "schema": "ep66-episode-only-review-display-inputs/v1",
+  "status": "REVIEW_NOT_PUBLISHED",
+  "source_mode": "accepted_EP66_script_and_preserved_sources_only",
+  "content": {
+    "episode": "EP66",
+    "scope": "weekly_taiwan_watch",
+    "series": "每週台股大小事",
+    "directory": "每週台股大小事",
+    "as_of": "2026-10-23",
+    "window": {
+      "from": "2026-10-26",
+      "through": "2026-10-30"
+    },
+    "cover": {
+      "kicker": "下週行事曆",
+      "scope": "三場法說・一個利率決定",
+      "headline": "每週台股大小事",
+      "question": "電源從展示走向交貨，法說能講到哪一步？",
+      "box_label": "下週重點",
+      "footer_left": "10/26 補假休市",
+      "footer_right": "交易日 10/27–10/30",
+      "claim_refs": [
+        "S-CALENDAR",
+        "S-FED",
+        "S-DELTA",
+        "S-LITEON"
+      ]
+    },
+    "cards": [
+      {
+        "id": "win-conference",
+        "role": "forward-1",
+        "date": "2026-10-28",
+        "time": "14:00｜台灣時間",
+        "headline": "穩懋毛利能回三成？",
+        "fact": "第三季法說改到下週三，原定10/23的題目繼續追。",
+        "box_label": "重點看什麼",
+        "watch": "第三季毛利率，能否站回三成。",
+        "details": [
+          {
+            "label": "已確認",
+            "text": "公司現行登記：10/28 下午兩點。"
+          },
+          {
+            "label": "關係到什麼",
+            "text": "原本等的獲利表現，要等法說揭曉。"
+          },
+          {
+            "label": "下一步",
+            "text": "拿公布的第三季數字，對照三成門檻。"
+          }
+        ],
+        "source_labels": [
+          "穩懋官方IR",
+          "EP66既有來源"
+        ],
+        "claim_refs": [
+          "S-WIN"
+        ],
+        "tone": "light"
+      },
+      {
+        "id": "fed-decision",
+        "role": "forward-2",
+        "date": "2026-10-29",
+        "time": "02:00｜台灣時間",
+        "headline": "聯準會決策，估值怎麼算？",
+        "fact": "美國10/27–28開會，結果在台灣週四清晨公布。",
+        "box_label": "重點看什麼",
+        "watch": "美債殖利率變化，高估值股票較敏感。",
+        "details": [
+          {
+            "label": "時間換算",
+            "text": "美東10/28 14:00，台灣10/29 02:00。"
+          },
+          {
+            "label": "影響在哪",
+            "text": "殖利率升高，未來獲利折回今天的價值較低。"
+          },
+          {
+            "label": "公司進度",
+            "text": "電源廠交期與營收，仍看各自法說。"
+          }
+        ],
+        "source_labels": [
+          "Fed官方行事曆",
+          "EP66既有判讀"
+        ],
+        "claim_refs": [
+          "S-FED"
+        ],
+        "tone": "light"
+      },
+      {
+        "id": "delta-conference",
+        "role": "forward-3",
+        "date": "2026-10-29",
+        "time": "15:00｜台灣時間",
+        "headline": "台達電，展示之後談交貨",
+        "fact": "十月已展示整合電源配置，下週四開第三季法說。",
+        "box_label": "重點看什麼",
+        "watch": "產品何時交，客戶驗收走到哪一步。",
+        "details": [
+          {
+            "label": "交期",
+            "text": "公司有沒有說明具體產品與出貨時間。"
+          },
+          {
+            "label": "營收",
+            "text": "新產品從哪一季開始，有多少營收。"
+          },
+          {
+            "label": "成本",
+            "text": "毛利影響有沒有拆出，庫存應收是否先升。"
+          }
+        ],
+        "source_labels": [
+          "台達電官方IR",
+          "10/15官方OCP公告"
+        ],
+        "claim_refs": [
+          "S-DELTA"
+        ],
+        "tone": "light"
+      },
+      {
+        "id": "liteon-conference",
+        "role": "forward-4",
+        "date": "2026-10-30",
+        "time": "下午｜台灣時間",
+        "headline": "光寶，元件合格走到哪？",
+        "fact": "八月已有八百伏特直流電源平台元件驗證，下週五開法說。",
+        "box_label": "重點看什麼",
+        "watch": "驗證過的元件，是否做成可交貨的電源櫃。",
+        "details": [
+          {
+            "label": "已到哪裡",
+            "text": "碳化矽功率元件通過平台資格驗證。"
+          },
+          {
+            "label": "往下追",
+            "text": "產品交期、客戶驗收與量產進度。"
+          },
+          {
+            "label": "同一把尺",
+            "text": "和台達電一樣，對照營收及毛利貢獻。"
+          }
+        ],
+        "source_labels": [
+          "MOPS法說資料",
+          "Wolfspeed 8/6公告"
+        ],
+        "claim_refs": [
+          "S-LITEON"
+        ],
+        "tone": "light"
+      },
+      {
+        "id": "power-checkpoints",
+        "role": "forward-5-close",
+        "date": "2026-10-29",
+        "date_through": "2026-10-30",
+        "time": "台達電、光寶接力法說",
+        "headline": "交貨還得賺到錢",
+        "fact": "兩家公司都用同一組問題，更新研究名單的位置。",
+        "box_label": "下週重點",
+        "watch": "交期、產品營收、毛利與成本。",
+        "details": [
+          {
+            "label": "具體交期",
+            "text": "什麼產品、什麼時候交到客戶手上。"
+          },
+          {
+            "label": "營收貢獻",
+            "text": "哪一季開始，新產品占多少。"
+          },
+          {
+            "label": "賺不賺得到",
+            "text": "毛利影響拆開講，並看庫存與應收。"
+          }
+        ],
+        "source_labels": [
+          "EP66已接受口播稿",
+          "台達電與光寶法說時程"
+        ],
+        "claim_refs": [
+          "S-THREE-CHECKS"
+        ],
+        "tone": "dark"
+      }
+    ]
+  },
+  "claim_sources": {
+    "S-CALENDAR": [
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 17,
+        "exact_quote": "接著是下禮拜的行事曆。下禮拜一，二十六號，光復節補假休市，所以下禮拜只有二十七號到三十號，四個交易日。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 19,
+        "exact_quote": "法說會有三場跟今天的題目有關。穩懋的第三季法說，原本排在今天，公司現在公告的是二十八號禮拜三下午兩點，等一下講。二十九號禮拜四下午三點，台達電的第三季法說；三十號禮拜五下午，光寶的第三季法說。這兩場是第二段的重點。"
+      }
+    ],
+    "S-WIN": [
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 19,
+        "exact_quote": "法說會有三場跟今天的題目有關。穩懋的第三季法說，原本排在今天，公司現在公告的是二十八號禮拜三下午兩點，等一下講。二十九號禮拜四下午三點，台達電的第三季法說；三十號禮拜五下午，光寶的第三季法說。這兩場是第二段的重點。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 45,
+        "exact_quote": "第二件是穩懋的法說，原本排在今天，公司目前登記的是二十八號禮拜三下午兩點，所以這一題還沒開。要看的還是第三季毛利率，能不能站回三成。"
+      }
+    ],
+    "S-FED": [
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 25,
+        "exact_quote": "國際這邊，聯準會美國時間二十七、二十八號開會，結果出來是台灣二十九號清晨。它影響的是美國公債殖利率；殖利率往上，明年後年才賺得到的錢，折回今天就更不值錢，估值高的股票比較敏感。可是利率高低，看不出哪一家先出貨，所以今天這個題目，我不拿利率當判斷的依據。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/root-calendar-fact-check.md",
+          "bytes": 1899,
+          "sha256": "590626c85322663175c53d3c8b023fe7ec5ec8a09fab99a06eab02d4a71a8347"
+        },
+        "official_urls": [
+          "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "https://www.federalreserve.gov/newsevents/2026-october.htm"
+        ]
+      }
+    ],
+    "S-DELTA": [
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 19,
+        "exact_quote": "法說會有三場跟今天的題目有關。穩懋的第三季法說，原本排在今天，公司現在公告的是二十八號禮拜三下午兩點，等一下講。二十九號禮拜四下午三點，台達電的第三季法說；三十號禮拜五下午，光寶的第三季法說。這兩場是第二段的重點。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 69,
+        "exact_quote": "台達電十月十五號在 OCP 這個開放運算的大會上，展示了一整套八百伏特的配置，一個電源櫃六百六十千瓦，後面接 DC 對 DC 轉換，連散熱一起整合；這禮拜又出現在 DSX POD 的合作名單上。這是整合展示：規格、配置都很具體了；訂單數量、出貨時間、這項產品的營收，公告裡都還沒寫，要等公司自己講。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 87,
+        "exact_quote": "第一，交期。台上展示的那套東西，有沒有交到客戶手上，講不講得出什麼時候出貨。輝達說的明年初是平台的目標，要聽的是公司自己講哪個產品、什麼時候交、客戶驗收了沒有。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 89,
+        "exact_quote": "第二，營收看不看得到。八百伏特這類產品，講不講得出占營收多少，或是從哪一季開始有營收。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 91,
+        "exact_quote": "第三，賺不賺得到。看公司有沒有把新產品對毛利的影響拆出來講；拆出來的數字才算八百伏特的貢獻，整體毛利率的變化算不到它頭上。整合搬進工廠以後，測試、安裝、保固的成本落在誰身上；再看庫存跟應收帳款，是不是先堆高。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 93,
+        "exact_quote": "二十九號台達電先講。三件事講得出具體的時間跟數字，它就從研究名單，進到我拿來跟現金比的名單；只講願景、只講技術，就是這次沒拿到升級的證據，先留在研究名單，這跟技術成不成功是兩回事。三十號光寶用同一套問題對，看 Wolfspeed 那個驗證過的元件，有沒有真的做成電源櫃，交到客戶手上。"
+      }
+    ],
+    "S-LITEON": [
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 19,
+        "exact_quote": "法說會有三場跟今天的題目有關。穩懋的第三季法說，原本排在今天，公司現在公告的是二十八號禮拜三下午兩點，等一下講。二十九號禮拜四下午三點，台達電的第三季法說；三十號禮拜五下午，光寶的第三季法說。這兩場是第二段的重點。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 71,
+        "exact_quote": "光寶走的是另一關。八月，做碳化矽功率元件的 Wolfspeed 公告，它的碳化矽技術，已經通過光寶八百伏特電源側櫃跟機櫃電源平台的資格驗證。這是元件合格：光寶的電源平台裡，有關鍵零件驗證過了；整機交到客戶手上、拿到量產訂單，是後面的關卡。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 93,
+        "exact_quote": "二十九號台達電先講。三件事講得出具體的時間跟數字，它就從研究名單，進到我拿來跟現金比的名單；只講願景、只講技術，就是這次沒拿到升級的證據，先留在研究名單，這跟技術成不成功是兩回事。三十號光寶用同一套問題對，看 Wolfspeed 那個驗證過的元件，有沒有真的做成電源櫃，交到客戶手上。"
+      }
+    ],
+    "S-HONHAI": [
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 43,
+        "exact_quote": "第一件是鴻海二十號在凱基的投資人會議。公開資訊觀測站上，那場會附的還是八月的簡報，附檔裡沒有新的 AI 機櫃出貨或毛利數字；組裝的利潤，要等鴻海自己的第三季財報再對。股價這邊，算到二十二號收盤，鴻海這四天小漲，比加權多了快三個百分點。"
+      }
+    ],
+    "S-THREE-CHECKS": [
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 87,
+        "exact_quote": "第一，交期。台上展示的那套東西，有沒有交到客戶手上，講不講得出什麼時候出貨。輝達說的明年初是平台的目標，要聽的是公司自己講哪個產品、什麼時候交、客戶驗收了沒有。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 89,
+        "exact_quote": "第二，營收看不看得到。八百伏特這類產品，講不講得出占營收多少，或是從哪一季開始有營收。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 91,
+        "exact_quote": "第三，賺不賺得到。看公司有沒有把新產品對毛利的影響拆出來講；拆出來的數字才算八百伏特的貢獻，整體毛利率的變化算不到它頭上。整合搬進工廠以後，測試、安裝、保固的成本落在誰身上；再看庫存跟應收帳款，是不是先堆高。"
+      },
+      {
+        "source": {
+          "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+          "bytes": 14155,
+          "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+        },
+        "line": 93,
+        "exact_quote": "二十九號台達電先講。三件事講得出具體的時間跟數字，它就從研究名單，進到我拿來跟現金比的名單；只講願景、只講技術，就是這次沒拿到升級的證據，先留在研究名單，這跟技術成不成功是兩回事。三十號光寶用同一套問題對，看 Wolfspeed 那個驗證過的元件，有沒有真的做成電源櫃，交到客戶手上。"
+      }
+    ]
+  },
+  "source_pins": [
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 14155,
+      "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/sources.json",
+      "bytes": 25208,
+      "sha256": "536f800912da326bb65af174541b64a293437f7915679dbb61850e8fc7c8e0ae"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/root-calendar-fact-check.md",
+      "bytes": 1899,
+      "sha256": "590626c85322663175c53d3c8b023fe7ec5ec8a09fab99a06eab02d4a71a8347"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/owner-update.md",
+      "bytes": 3235,
+      "sha256": "bedd977da850fc53e9688a642355a5ee7c5d9f87f91e8b7b9f95d5183dedbaf9"
+    }
+  ],
+  "stock_price_returns_or_hit_rate": false,
+  "no_canonical_runtime_or_formal_acceptance_created": true,
+  "created_at_utc": "2026-10-24T20:57:00.027742+00:00"
+}

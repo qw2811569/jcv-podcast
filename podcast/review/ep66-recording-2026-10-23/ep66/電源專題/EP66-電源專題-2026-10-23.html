@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EP66 電源專題｜審稿版</title><style>@font-face{font-family:'Noto Serif TC';src:url('../每週台股大小事/assets/fonts/NotoSerifTC-VariableFont_wght.ttf');font-weight:100 900;font-display:block}
+@font-face{font-family:'Noto Sans TC';src:url('../每週台股大小事/assets/fonts/NotoSansTC-VariableFont_wght.ttf');font-weight:100 900;font-display:block}
+@font-face{font-family:'Gloock';src:url('../每週台股大小事/assets/fonts/Gloock-Regular.ttf');font-weight:400;font-display:block}
+@font-face{font-family:'PlexMono';src:url('../每週台股大小事/assets/fonts/IBMPlexMono-Regular.ttf');font-weight:400;font-display:block}
+@font-face{font-family:'PlexMonoB';src:url('../每週台股大小事/assets/fonts/IBMPlexMono-Bold.ttf');font-weight:700;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--cream:#F4EEE1;--ink:#23201B;--orange:#F0501C;--micro:#A99A86;--gloss:#6F665B;--line:#D8CDBA;--grey:#8C8478}
+body{font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.card{width:1080px;height:1080px;position:relative;overflow:hidden;padding:66px 76px;display:flex;flex-direction:column}
+.cream{background:var(--cream);color:var(--ink)}
+.dark{background:var(--ink);color:var(--cream)}
+.top{display:flex;justify-content:space-between;font-family:"Noto Sans TC";font-weight:700;font-size:20px;letter-spacing:1.5px;color:var(--gloss)}
+.dark .top{color:#B9AE9C}
+.wm{position:absolute;font-family:"Noto Serif TC";font-weight:900;font-size:215px;color:rgba(35,32,27,.05);right:-8px;bottom:30px;letter-spacing:6px}
+.dark .wm{color:rgba(244,238,225,.05)}
+.foot{margin-top:auto;font-family:"Noto Sans TC";font-weight:500;font-size:18px;letter-spacing:.5px;color:var(--micro);padding-top:14px}
+.dark .foot{color:#8C8273}
+.up{color:var(--orange)}.dn{color:var(--grey)}
+/* cover (cream) */
+.cv-k{font-family:"Noto Sans TC";font-weight:900;font-size:28px;letter-spacing:6px;color:var(--orange);margin-top:104px}
+.cv-h{font-family:"Noto Serif TC";font-weight:900;font-size:140px;line-height:1.1;letter-spacing:4px;margin-top:20px;color:var(--ink)}
+.cv-week{font-family:"Noto Sans TC";font-weight:900;font-size:31px;letter-spacing:5px;color:var(--gloss);margin-top:30px}
+.cv-week b{color:var(--orange)}
+.cv-sub{font-family:"Noto Serif TC";font-weight:700;font-size:46px;line-height:1.62;margin-top:44px;max-width:900px;color:#3a352d}
+.cv-sub b{color:var(--orange)}
+/* matrix */
+.m-title{font-family:"Noto Serif TC";font-weight:900;font-size:48px;letter-spacing:1px;margin-top:16px}
+.m-title .o{color:var(--orange)}
+.m-note{font-family:"Noto Sans TC";font-weight:500;font-size:20px;color:var(--gloss);margin-top:10px;line-height:1.4}
+table{width:100%;border-collapse:collapse;margin-top:22px}
+th{font-family:"Noto Sans TC";font-weight:700;font-size:20px;color:var(--gloss);text-align:right;padding:0 3px 12px;border-bottom:2px solid var(--line)}
+th:first-child{text-align:left}
+td{font-family:"Noto Sans TC";font-weight:900;font-size:28px;text-align:right;padding:14px 3px;border-bottom:1px solid var(--line)}
+td:first-child{text-align:left;font-size:28px}
+td.tag{font-family:"Noto Sans TC";font-weight:700;font-size:19px;text-align:right}
+.sub{font-size:17px;color:var(--gloss);font-weight:500}
+.t-orange{color:var(--orange)}.t-grey{color:var(--grey)}
+/* ranking (dark) */
+.r-title{font-family:"Noto Serif TC";font-weight:900;font-size:47px;letter-spacing:1px;margin-top:14px;color:var(--ink)}
+.dark .r-title{color:var(--cream)}
+.r-title .o{color:var(--orange)}
+.r-note{font-family:"Noto Sans TC";font-weight:500;font-size:19px;color:var(--gloss);margin-top:9px;line-height:1.5}
+.dark .r-note{color:#B0A794}
+.tier{margin-top:24px}
+.dark .tier{margin-top:11px}
+.dark .item{margin-top:5px}
+.dark .sig{font-size:20px;line-height:1.4}
+.dark .r-title{margin-top:10px}
+.dark .tier-h{margin-bottom:8px}
+.tier-h{font-family:"Noto Sans TC";font-weight:900;font-size:23px;letter-spacing:.5px;display:flex;align-items:center;gap:11px;margin-bottom:11px;color:var(--ink)}
+.dark .tier-h{color:var(--cream)}
+.dot{width:15px;height:15px;border-radius:3px;display:inline-block}
+.item{display:flex;gap:14px;margin-top:11px;align-items:baseline}
+.nm{font-family:"Noto Sans TC";font-weight:900;font-size:25px;min-width:184px;color:var(--ink)}
+.dark .nm{color:var(--cream)}
+.sig{font-family:"Noto Sans TC";font-weight:500;font-size:21px;line-height:1.45;color:#4a443b;flex:1}
+.dark .sig{color:#CDC4B2}
+.sig b{font-weight:900;color:var(--ink)}
+.dark .sig b{color:#FBF3E4}
+/* verdict page */
+.score{display:flex;gap:34px;margin-top:14px;align-items:baseline}
+.sc{display:flex;gap:10px;align-items:baseline}
+.sc .n{font-family:"Noto Serif TC";font-weight:900;font-size:52px;color:var(--ink)}
+.sc .n.o{color:var(--orange)}.sc .n.g{color:var(--grey)}
+.sc .t{font-family:"Noto Sans TC";font-weight:900;font-size:22px;color:var(--gloss)}
+.vt td{font-size:23px;padding:10px 3px}
+.vt td:first-child{font-weight:700;font-size:23px}
+.vt td.act{font-weight:900}
+.mv{display:inline-block;font-family:"Noto Sans TC";font-weight:900;font-size:14px;padding:2px 8px;border-radius:5px;margin-left:8px;vertical-align:middle;letter-spacing:1px}
+.mv-keep{border:1.5px solid #D98A2B;color:#D98A2B}
+.mv-flip{background:#8C4A3B;color:#F4EEE1}
+.mv-down{border:1.5px solid #8C8478;color:#B7AE9F}
+.mv-new{background:#F0501C;color:#F4EEE1}
+.pill{display:inline-block;font-family:"Noto Sans TC";font-weight:900;font-size:18px;padding:5px 14px;border-radius:18px;letter-spacing:1px}
+.p-hit{background:var(--orange);color:var(--cream)}
+.p-mid{border:2px solid var(--orange);color:var(--orange)}
+.p-miss{background:var(--grey);color:var(--cream)}
+.p-keep{border:2px solid var(--line);color:var(--gloss)}
+.p-fix{border:2px solid var(--gloss);color:var(--gloss)}
+
+
+body{margin:0;background:#D8CDBA;font-family:'Noto Sans TC',sans-serif}
+.card{width:1080px;height:1080px;padding:64px 76px;position:relative;overflow:hidden;display:flex;flex-direction:column;margin:24px auto}
+.top{font-family:'PlexMono','Noto Sans TC',sans-serif;font-size:18px;line-height:1.5;letter-spacing:1px;display:flex;justify-content:space-between;color:var(--gloss);border-bottom:1px solid var(--line);padding-bottom:18px}
+.dark .top{color:var(--micro)}
+.chapter{color:var(--orange);font-size:24px;font-weight:900;letter-spacing:4px;margin-top:32px}
+h1{font-family:'Noto Serif TC','Songti TC',serif;font-weight:900;font-size:72px;line-height:1.24;letter-spacing:8px;margin-top:24px;padding-bottom:.18em;position:relative;z-index:1}
+.cover h1{font-size:126px;line-height:1.15;margin-top:60px;letter-spacing:8px}
+.number{font-family:'Gloock',serif;letter-spacing:0;font-weight:400}.accent{color:var(--orange)}
+.subtitle{font-family:'Noto Serif TC','Songti TC',serif;font-weight:700;font-size:38px;line-height:1.55;letter-spacing:3px;margin-top:28px;position:relative;z-index:1}
+.blocks{display:flex;flex-direction:column;gap:16px;margin-top:36px;margin-bottom:24px;position:relative;z-index:1}
+.block{border-left:5px solid var(--orange);padding:4px 0 4px 24px}
+.block-label{color:var(--orange);font-size:24px;line-height:1.35;letter-spacing:2px;font-weight:900;margin-bottom:8px}
+.block-text{font-size:32px;line-height:1.45;font-weight:500}
+.cover .blocks{margin-top:auto;margin-bottom:36px}
+.flow{display:flex;align-items:stretch;gap:10px;margin-top:38px;position:relative;z-index:1}
+.flow-node{flex:1;border:1px solid var(--line);padding:22px 10px;text-align:center;font-size:25px;line-height:1.5;font-weight:700}
+.flow-arrow{display:flex;align-items:center;color:var(--orange);font-size:36px}
+.has-flow h1{font-size:66px}.has-flow .subtitle{font-size:32px}.has-flow .blocks{margin-top:24px;gap:16px}.has-flow .block-text{font-size:30px}.has-flow .flow{margin-top:24px}
+.foot{display:flex;justify-content:space-between;font-size:17px;font-weight:500;margin-top:auto;padding-top:16px;border-top:1px solid var(--line);color:var(--gloss);line-height:1.5;position:relative;z-index:1}
+.dark .foot{color:var(--micro)}
+.wm{position:absolute;bottom:90px;right:4px;font-family:'Noto Serif TC','Songti TC',serif;font-size:170px;letter-spacing:16px;line-height:1;color:rgba(35,32,27,.045);z-index:0}
+.dark .wm{color:rgba(244,238,225,.045)}
+</style></head><body><section class="card cream cover " data-page="1" data-review-status="pending"><div class="top"><span>韭菜之聲 EP.66 · 電源專題</span><span>2026-10-23(Fri) · 1/5</span></div><div class="chapter">800V電源</div><h1><span class="accent">台達電、光寶</span><br>交得出貨嗎？</h1><p class="subtitle">整櫃生意，利潤還要看交貨與成本</p><div class="blocks"><div class="block"><div class="block-label">下週法說</div><div class="block-text"><span class="number">10/29</span> 台達電 · <span class="number">10/30</span> 光寶<br>先看交期，再看營收與毛利</div></div></div><div class="wm" aria-hidden="true">電源</div><footer class="foot"><span>觀念分享 · 非投資建議</span><span>下週 10/27–10/30</span></footer></section>
+<section class="card cream  has-flow" data-page="2" data-review-status="pending"><div class="top"><span>韭菜之聲 EP.66 · 電源專題</span><span>2026-10-23(Fri) · 2/5</span></div><div class="chapter">機房怎麼交</div><h1>最快 <span class="number">14</span> 天<br>從哪一天開始算？</h1><p class="subtitle">DSX POD：工作沒消失，是搬到工廠先做</p><div class="flow"><div class="flow-node">工廠整合</div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node">接好、測好</div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-node">現場接電、水、網路</div></div><div class="blocks"><div class="block"><div class="block-label">14 天的前提</div><div class="block-text">場地電力、冷卻、網路先備妥<br>整地、拉電不含在內</div></div><div class="block"><div class="block-label">輝達公開的目標</div><div class="block-text">現場部署：<span class="number">6</span> 個月縮到最快 <span class="number">14</span> 天<br>全球開始交付：<span class="number">2027</span> 年初</div></div></div><div class="wm" aria-hidden="true">電源</div><footer class="foot"><span>台達電 10/29 · 光寶 10/30</span><span>資料截至 2026-10-23</span></footer></section>
+<section class="card cream  " data-page="3" data-review-status="pending"><div class="top"><span>韭菜之聲 EP.66 · 電源專題</span><span>2026-10-23(Fri) · 3/5</span></div><div class="chapter">兩家走到哪</div><h1>台達展示、光寶驗證<br>是同一關嗎？</h1><p class="subtitle">公開資料證明到哪裡？</p><div class="blocks"><div class="block"><div class="block-label">台達電｜整合展示</div><div class="block-text"><span class="number">10/15</span> 展示 <span class="number">660</span> 千瓦電源櫃整合配置<br>訂單、出貨時間、產品營收仍待說明</div></div><div class="block"><div class="block-label">光寶｜元件合格</div><div class="block-text">Wolfspeed 元件通過光寶 <span class="number">800</span>V 平台驗證<br>整機交貨、量產訂單仍待公司資料</div></div><div class="block"><div class="block-label">合作名單不是訂單</div><div class="block-text">DSX POD 名單看不出誰做哪塊、分多少<br>光寶沒列在這份名單上</div></div></div><div class="wm" aria-hidden="true">電源</div><footer class="foot"><span>台達電 10/29 · 光寶 10/30</span><span>資料截至 2026-10-23</span></footer></section>
+<section class="card cream  " data-page="4" data-review-status="pending"><div class="top"><span>韭菜之聲 EP.66 · 電源專題</span><span>2026-10-23(Fri) · 4/5</span></div><div class="chapter">營收與利潤</div><h1>整櫃單價變高<br>毛利跟得上嗎？</h1><p class="subtitle">營收先出來，毛利不一定跟著來</p><div class="blocks"><div class="block"><div class="block-label">賣的東西變大</div><div class="block-text">從一顆電源供應器，走向整櫃系統<br>整櫃單價高，毛利還要看成本</div></div><div class="block"><div class="block-label">成本也可能搬過來</div><div class="block-text">備料、庫存、良率、保固、售後<br>誰扛哪一段，要看合約怎麼分</div></div><div class="block"><div class="block-label">現在還不知道</div><div class="block-text">毛利不能從單價直接推<br>兩家先不排前後</div></div></div><div class="wm" aria-hidden="true">電源</div><footer class="foot"><span>台達電 10/29 · 光寶 10/30</span><span>資料截至 2026-10-23</span></footer></section>
+<section class="card dark  " data-page="5" data-review-status="pending"><div class="top"><span>韭菜之聲 EP.66 · 電源專題</span><span>2026-10-23(Fri) · 5/5</span></div><div class="chapter">下週法說</div><h1>下週兩場法說<br>聽這三件事</h1><p class="subtitle"><span class="number">10/26</span>（一）補假休市，交易日 <span class="number">10/27</span>–<span class="number">10/30</span></p><div class="blocks"><div class="block"><div class="block-label">時間</div><div class="block-text"><span class="number">10/29</span>（四）<span class="number">15</span>:<span class="number">00</span> 台達電<br><span class="number">10/30</span>（五）下午 光寶</div></div><div class="block"><div class="block-label">三件事</div><div class="block-text">交期：時間表有沒有更具體<br>營收看得到嗎？毛利拆得出來嗎？</div></div><div class="block"><div class="block-label">再多看一眼</div><div class="block-text">庫存、應收帳款有沒有先堆高</div></div></div><div class="wm" aria-hidden="true">電源</div><footer class="foot"><span>台達電 10/29 · 光寶 10/30</span><span>資料截至 2026-10-23</span></footer></section></body></html>

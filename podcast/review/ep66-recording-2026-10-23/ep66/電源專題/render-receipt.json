@@ -1,0 +1,240 @@
+{
+  "schema": "ep66-power-review-render/v1",
+  "status": "REVIEW_RENDERED_NOT_PUBLISHED",
+  "started_utc": "2026-10-24T21:20:42.949Z",
+  "ended_utc": "2026-10-24T21:20:46.849Z",
+  "PID": 1577449,
+  "node": "v24.13.1",
+  "browser": "151.0.7922.34",
+  "playwright": "1.62.1",
+  "author_copy_sha256": "43b72f7fd34e3c58b99a22a4f5b29e6f00993f401ff1549d6dc082473261efa5",
+  "source_script_sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+  "html": {
+    "file": "EP66-電源專題-2026-10-23.html",
+    "sha256": "4806d175da6b109058e047e2bd136a90d15a83330e5b3cecd1f1c1c71f6569be"
+  },
+  "outputs": [
+    {
+      "file": "EP66-電源專題-01.png",
+      "bytes": 118218,
+      "sha256": "c165b5a97a8113e20b5563f21f2bf3a6fc018062f3c7ca35500abc35844cd8df",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "file": "EP66-電源專題-02.png",
+      "bytes": 128408,
+      "sha256": "2852580dbed274ac1307cde7bdb219898f9cc470897ec6534b599a745a3dd864",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "file": "EP66-電源專題-03.png",
+      "bytes": 160121,
+      "sha256": "8795b15e6803334736a33cbdced2d1b28177fc14ab7b3fb24390bb90c3f04187",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "file": "EP66-電源專題-04.png",
+      "bytes": 149785,
+      "sha256": "1822d5bbf5b11f17db5af1d7ed2890c31d1b18cba32e956b01561a0af2ac547c",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "file": "EP66-電源專題-05.png",
+      "bytes": 125410,
+      "sha256": "c73ff836bf4cf07f46d63b9a34a53c574c230339dbb4e67f800d97ec9a09382e",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "file": "EP66-電源專題-01-240.png",
+      "bytes": 18980,
+      "sha256": "13c681bb78028bb173dc411c94628e582a3bf65dd146b1d7ebd231cca3d33ae7",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "file": "EP66-電源專題-02-240.png",
+      "bytes": 18708,
+      "sha256": "e47133a9b3cd9c00e91591ff66679c47908a0a87f884246aef68485df76406db",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "file": "EP66-電源專題-03-240.png",
+      "bytes": 24378,
+      "sha256": "1b47567d50bb4cdb031fda6d3a64267e3a87b8edcea701036f95b8da95f32b4e",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "file": "EP66-電源專題-04-240.png",
+      "bytes": 22759,
+      "sha256": "45656b467bfa077c2a021d35aab0a169aa87859ed0d849498f81332ca52df4e0",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "file": "EP66-電源專題-05-240.png",
+      "bytes": 19807,
+      "sha256": "339a50bc4666455afa3b3ee6e43eb41da81bae14660eba8c3282e77592b34177",
+      "width": 240,
+      "height": 240
+    }
+  ],
+  "measurements": [
+    {
+      "page": 1,
+      "width": 1080,
+      "height": 1080,
+      "dark": false,
+      "overflow": [],
+      "fonts": [
+        {
+          "family": "Noto Serif TC",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans TC",
+          "status": "loaded"
+        },
+        {
+          "family": "Gloock",
+          "status": "loaded"
+        },
+        {
+          "family": "PlexMono",
+          "status": "loaded"
+        },
+        {
+          "family": "PlexMonoB",
+          "status": "loaded"
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "width": 1080,
+      "height": 1080,
+      "dark": false,
+      "overflow": [],
+      "fonts": [
+        {
+          "family": "Noto Serif TC",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans TC",
+          "status": "loaded"
+        },
+        {
+          "family": "Gloock",
+          "status": "loaded"
+        },
+        {
+          "family": "PlexMono",
+          "status": "loaded"
+        },
+        {
+          "family": "PlexMonoB",
+          "status": "loaded"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "width": 1080,
+      "height": 1080,
+      "dark": false,
+      "overflow": [],
+      "fonts": [
+        {
+          "family": "Noto Serif TC",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans TC",
+          "status": "loaded"
+        },
+        {
+          "family": "Gloock",
+          "status": "loaded"
+        },
+        {
+          "family": "PlexMono",
+          "status": "loaded"
+        },
+        {
+          "family": "PlexMonoB",
+          "status": "loaded"
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "width": 1080,
+      "height": 1080,
+      "dark": false,
+      "overflow": [],
+      "fonts": [
+        {
+          "family": "Noto Serif TC",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans TC",
+          "status": "loaded"
+        },
+        {
+          "family": "Gloock",
+          "status": "loaded"
+        },
+        {
+          "family": "PlexMono",
+          "status": "loaded"
+        },
+        {
+          "family": "PlexMonoB",
+          "status": "loaded"
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "width": 1080,
+      "height": 1080,
+      "dark": true,
+      "overflow": [],
+      "fonts": [
+        {
+          "family": "Noto Serif TC",
+          "status": "loaded"
+        },
+        {
+          "family": "Noto Sans TC",
+          "status": "loaded"
+        },
+        {
+          "family": "Gloock",
+          "status": "loaded"
+        },
+        {
+          "family": "PlexMono",
+          "status": "loaded"
+        },
+        {
+          "family": "PlexMonoB",
+          "status": "loaded"
+        }
+      ]
+    }
+  ],
+  "no_overflow": true,
+  "all_full_1080": true,
+  "all_thumbs_240": true,
+  "published": false,
+  "source_gate_or_visual_signoff": false
+}

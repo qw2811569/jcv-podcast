@@ -1,0 +1,119 @@
+{
+  "schema_version": "audience-brief/v1",
+  "episode": "EP66",
+  "audience_version": "1.6",
+  "canonical_refs": [
+    {
+      "rel": "audience-and-tone.md",
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+    },
+    {
+      "rel": "voice-profile-奎叔.md",
+      "sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232"
+    },
+    {
+      "rel": "card-format-system.md",
+      "sha256": "92e701a4256e5f14749374e4022e319d850b80562e776f995ea8469c56c750b9"
+    }
+  ],
+  "primary_entry_state": "newcomer",
+  "secondary_entry_state": "loyal",
+  "planned_outputs": [
+    "podcast",
+    "carousel"
+  ],
+  "carousel_scopes": [
+    {
+      "scope": "下週族群風向",
+      "audience_binding": "override",
+      "named_subject": "EP64五檔的原判斷回收，以及EP66下一週的正式分類名單",
+      "current_conflict": "原本的承諾要完整回收，新的分類則仍需全市場掃描，不能用本集口播的研究名單代替。",
+      "stock_or_financial_payoff": "原承諾與新名單各按自己的資料責任呈現，實際卡面等正式原件齊備後製作。",
+      "next_public_checkpoint": "2026-10-27至2026-10-30；本組先補全市場掃描及EP64正式開獎原件。"
+    },
+    {
+      "scope": "每週台股大小事",
+      "audience_binding": "override",
+      "named_subject": "穩懋、台達電、光寶法說與聯準會會議",
+      "current_conflict": "800V消息與合作名單已公布，交期、實際營收及成本分工仍要聽公司自己說。",
+      "stock_or_financial_payoff": "把事件時間和影響公司營收、利潤的具體欄位放在一起，不把新聞當訂單。",
+      "next_public_checkpoint": "2026-10-28穩懋、2026-10-29台達電與聯準會結果、2026-10-30光寶。"
+    },
+    {
+      "scope": "大小事後來呢",
+      "audience_binding": "override",
+      "named_subject": "鴻海投資人會議與穩懋延期法說",
+      "current_conflict": "鴻海股價相對抗跌，但會後附件仍是舊簡報；穩懋原定法說延期，營運條件仍未公布。",
+      "stock_or_financial_payoff": "分清股價反應、會議資料與公司尚未交出的本業數字，保留原問題。",
+      "next_public_checkpoint": "鴻海第三季財報與2026-10-28穩懋法說。"
+    },
+    {
+      "scope": "電源專題",
+      "audience_binding": "override",
+      "named_subject": "台達電、光寶的800V平台與DSX POD",
+      "current_conflict": "台達電已整合展示，光寶完成關鍵元件資格驗證，兩者都還要回答交貨與利潤。",
+      "stock_or_financial_payoff": "整櫃生意可能提高收入，同時增加備料、測試及保固成本，不能直接推高毛利。",
+      "next_public_checkpoint": "2026-10-29台達電、2026-10-30光寶法說的交期、營收、毛利與庫存。"
+    }
+  ],
+  "content_job_primary": "交付判讀",
+  "content_job_secondary": [
+    "翻譯",
+    "留下下一步"
+  ],
+  "named_subject": "台達電與光寶：800V從技術里程碑到客戶交貨還差什麼",
+  "current_conflict": "機房把整合與測試搬進工廠，可以縮短現場部署時間，但電源廠是否增加利潤，仍取決於交貨、產品收入及誰扛成本。",
+  "one_sentence_answer": "兩家先留在研究名單，下週法說用同樣的交期、產品營收與毛利成本問題，看公開里程碑有沒有往客戶交貨推進。",
+  "minimum_context_for_newcomer": "800V是AI機房供電的新架構；台達電的整套展示與光寶的元件資格驗證，證明的是不同里程碑。",
+  "evidence": [
+    {
+      "claim": "台達電10月15日展示800V整合配置；光寶平台的關鍵碳化矽元件已通過資格驗證。",
+      "source": "broadcast-script.md及sources.json的台達電、Wolfspeed官方原件。"
+    },
+    {
+      "claim": "DSX POD把運算、電源、液冷與配線先在工廠整合；14天是場地準備完成以後的現場部署目標。",
+      "source": "broadcast-script.md及sources.json的NVIDIA DSX POD官方原件。"
+    }
+  ],
+  "stock_or_financial_payoff": "讓觀眾知道台達電與光寶的收入與利潤還需要哪一項公司資料，而非只記住800V名詞。",
+  "next_public_checkpoint": "2026-10-29台達電、2026-10-30光寶法說。",
+  "conditional_topics": {
+    "performance": {
+      "applies": true,
+      "not_applicable_reason": null,
+      "denominator": "EP64原五檔台表科、勤誠、弘塑、達發、至上是責任回收範圍；公開母體尚未核，沒有正式計分。當前兩事件與電源專題卡不含個股報酬或命中率。",
+      "basis": "原10月16日至10月22日觀察窗不能代替正式契約結算；core4仍缺合法結算及加權報酬指數原件，不畫正式結果。",
+      "tracking_vs_holdings_boundary": "研究名單不當成交易；本人持倉僅沿原稿確認內容，圖卡不新增買賣。"
+    },
+    "valuation": {
+      "applies": false,
+      "not_applicable_reason": "本次卡面不作價格、倍數、目標價或未來股價估計，只呈現公開產品里程碑及法說待驗條件。",
+      "as_of": null,
+      "method_by_subject": null,
+      "financial_quality_check": null,
+      "post_snapshot_evidence": null
+    }
+  },
+  "audience_evidence": {
+    "observed_facts": [
+      "本人要求圖卡實際交付，並指出工程施工期間漏追。",
+      "本集已接受口播稿完整交代台達電、光寶的產品里程碑及下週法說。"
+    ],
+    "inferences": [
+      "讀者需要分清公開展示、零件驗證、實際交貨與營收獲利。"
+    ],
+    "unknowns": [
+      "兩事件卡與專題卡的實際社群成效。",
+      "公司法說將公布的產品交期、營收與毛利。"
+    ],
+    "forbidden_inferences": [
+      "合作名單不是訂單，不能推算供應商分到多少營收。",
+      "不能把800V展示與元件合格寫成已量產交貨。",
+      "不得把新增專題卡當成原core4已完成。"
+    ]
+  },
+  "measurement": {
+    "hypothesis": "把里程碑與公司法說日期直接連在卡上，比只有800V名詞更能讓讀者理解下一次該核對什麼。",
+    "primary_metric": "審稿者能否在240縮圖指出兩家公司、目前里程碑及下一法說日期；發布後成效待真數據。"
+  }
+}

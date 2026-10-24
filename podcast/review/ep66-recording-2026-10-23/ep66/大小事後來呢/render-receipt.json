@@ -1,0 +1,213 @@
+{
+  "status": "REVIEW_RENDERED_NOT_PUBLISHED",
+  "episode": "EP66",
+  "series": "大小事後來呢",
+  "scope": "weekly_event_review",
+  "started_at_utc": "2026-10-24T21:09:26.471Z",
+  "finished_at_utc": "2026-10-24T21:09:30.570Z",
+  "runtime": {
+    "node": "v24.13.1",
+    "execPath": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "PID": 1371350,
+    "chromium": "151.0.7922.34",
+    "playwright": "1.62.1"
+  },
+  "renderer": {
+    "source": "R2 accepted84 renderWeeklyTaiwanWatchHtml public API",
+    "episode_only_css_adjustments": true,
+    "canonical_product_source_modified": false
+  },
+  "audience_brief": {
+    "path": "podcast/review/ep66-recording-2026-10-23/ep66/audience-brief.json",
+    "bytes": 6342,
+    "sha256": "d21c6f303b684c69173db756081f7a3772a1e050515067a7629544856880c6c3"
+  },
+  "input_sha256": "db8199286dab2cc14b578d726c6bf6e77699a864d9f5c4df5b721c6549166673",
+  "html": {
+    "file": "EP66-大小事後來呢.html",
+    "bytes": 16392,
+    "sha256": "b2061639412e36002edd9c90c847d2b93451c9744c5e08471b3d355e0095d375"
+  },
+  "fonts": [
+    {
+      "path": "assets/fonts/NotoSansTC-VariableFont_wght.ttf",
+      "bytes": 11941968,
+      "sha256": "864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f"
+    },
+    {
+      "path": "assets/fonts/NotoSerifTC-VariableFont_wght.ttf",
+      "bytes": 16851596,
+      "sha256": "0077e18f57c6908f4a000969880940bdb0dad057c0e8d98b49dc364c3d1b09c6"
+    },
+    {
+      "path": "assets/fonts/Gloock-Regular.ttf",
+      "bytes": 95156,
+      "sha256": "e86b4ce66dbd3f1f83eee8db99ec96e0da1128c3f53df0e9b3b7472025dfe960"
+    },
+    {
+      "path": "assets/fonts/IBMPlexMono-Regular.ttf",
+      "bytes": 133796,
+      "sha256": "ab08018ccd276b79fb2c636bb95b9c543598f9d50505fe92506fcb4dae7810cd"
+    },
+    {
+      "path": "assets/fonts/IBMPlexMono-Bold.ttf",
+      "bytes": 136008,
+      "sha256": "dbd2a2fb024579438d6400a84e57579bfd2dbe67c306c8fd9fde92a61e4f2eea"
+    }
+  ],
+  "measurements": [
+    {
+      "page": 1,
+      "width": 1080,
+      "height": 1080,
+      "dark": false,
+      "title": "鴻海小漲\n利潤仍待驗",
+      "overflow": [],
+      "details": []
+    },
+    {
+      "page": 2,
+      "width": 1080,
+      "height": 1080,
+      "dark": false,
+      "title": "鴻海小漲，利潤仍等財報",
+      "overflow": [],
+      "details": [
+        {
+          "text": "10/20投資人會議，附的是既有八月簡報。",
+          "fontSize": "28px",
+          "lineHeight": "35.84px"
+        },
+        {
+          "text": "組裝相對抗跌，營運改善續看公司財報。",
+          "fontSize": "28px",
+          "lineHeight": "35.84px"
+        },
+        {
+          "text": "第三季財報，對照鴻海自己的利潤表現。",
+          "fontSize": "28px",
+          "lineHeight": "35.84px"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "width": 1080,
+      "height": 1080,
+      "dark": false,
+      "title": "穩懋改期，毛利答案待揭曉",
+      "overflow": [],
+      "details": [
+        {
+          "text": "公司現行登記：10/28 下午兩點。",
+          "fontSize": "28px",
+          "lineHeight": "35.84px"
+        },
+        {
+          "text": "法說尚未舉行，原先的毛利觀察繼續追。",
+          "fontSize": "28px",
+          "lineHeight": "35.84px"
+        },
+        {
+          "text": "10/28公布第三季表現後再更新判斷。",
+          "fontSize": "28px",
+          "lineHeight": "35.84px"
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "width": 1080,
+      "height": 1080,
+      "dark": true,
+      "title": "鴻海等財報，穩懋等法說",
+      "overflow": [],
+      "details": [
+        {
+          "text": "自己的第三季財報，能否確認利潤改善。",
+          "fontSize": "28px",
+          "lineHeight": "35.84px"
+        },
+        {
+          "text": "10/28法說，毛利率能否站回三成。",
+          "fontSize": "28px",
+          "lineHeight": "35.84px"
+        },
+        {
+          "text": "具體營運數字，再更新當下判斷。",
+          "fontSize": "28px",
+          "lineHeight": "35.84px"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "file": "EP66-大小事後來呢-01.png",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 134696,
+      "sha256": "5c6c411d764df38491f3cc6ad96c416bbac6126327c86b66d5724dc95e292e18"
+    },
+    {
+      "file": "EP66-大小事後來呢-02.png",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 145253,
+      "sha256": "c766be0a8041ae5d627808eff49ca83f2c250d4c61386cb510aeae0ffbad7b0d"
+    },
+    {
+      "file": "EP66-大小事後來呢-03.png",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 143154,
+      "sha256": "c783b01ee73153b80e2a859d9be493111de39225a0cadc7b7bab2f268f4ca2f8"
+    },
+    {
+      "file": "EP66-大小事後來呢-04.png",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 148099,
+      "sha256": "25b741d8059362b5d5cd825b5c894a61f227896f44d632b617f129c8b1fc0aaf"
+    },
+    {
+      "file": "EP66-大小事後來呢-01-240.png",
+      "width": 240,
+      "height": 240,
+      "bytes": 21062,
+      "sha256": "36199fe76820500b784fb3e557bf7b59ce580dcb6a87548e38ec00db8426d09c"
+    },
+    {
+      "file": "EP66-大小事後來呢-02-240.png",
+      "width": 240,
+      "height": 240,
+      "bytes": 19420,
+      "sha256": "3eacedcf9f19295f8a602cd17ef27569324c0733d0d0d09e087f4cb8909fd184"
+    },
+    {
+      "file": "EP66-大小事後來呢-03-240.png",
+      "width": 240,
+      "height": 240,
+      "bytes": 19757,
+      "sha256": "120c7368cd0129f76463800cc6bacd759e83830e86c2944cc57d14dbb451efc8"
+    },
+    {
+      "file": "EP66-大小事後來呢-04-240.png",
+      "width": 240,
+      "height": 240,
+      "bytes": 19587,
+      "sha256": "84ed12560906d28113354d4a294481f978464818b61fc22525444e6a63536eb1"
+    }
+  ],
+  "full_PNG_count": 4,
+  "thumbnail_240_count": 4,
+  "all_full_1080": true,
+  "all_thumbs_240": true,
+  "no_overflow": true,
+  "color_rhythm_last_dark_only": true,
+  "formal_audience_tone_signoff": false,
+  "Root_final_review_pending": true,
+  "published": false,
+  "new_model_calls": 0,
+  "stock_price_return_pct_or_hit_rate": false
+}
