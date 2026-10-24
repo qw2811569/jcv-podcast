@@ -35,9 +35,35 @@ import {
 } from './lib/recording-market-pack.mjs'
 import { parseEpisodeArg } from './lib/slot-params.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { readCalendarSourceBinding, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
+import fs from 'node:fs'
+import crypto from 'node:crypto'
 
-// 上櫃 master：普通股判定的必要條件（廣度要重算就需要它）
+// 上櫃 master 必須等 calendar source context 驗證後才開始抓取。
 const tpexMaster = new Map()
+
+const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : d }
+const episode = parseEpisodeArg(arg('--episode'))
+
+const sourceJson = arg('--calendar-source-json')
+const sourceEpisode = arg('--calendar-source-episode')
+const sourceDate = arg('--selection-date')
+const sourceRoot = arg('--podcast-root')
+const sourceFlags = [sourceJson, sourceEpisode, sourceDate, sourceRoot]
+if (sourceFlags.some(Boolean) && !sourceFlags.every(Boolean)) throw new Error('CALENDAR_SOURCE_CONTEXT_INCOMPLETE')
+let calendarHandle = null
+if (sourceJson) {
+  const root = fs.realpathSync(sourceRoot)
+  if (root !== fs.realpathSync(podcastDir) || sourceEpisode !== `ep${episode}`) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+  let descriptor
+  try { descriptor = JSON.parse(sourceJson) } catch { throw new Error('CALENDAR_SOURCE_JSON_INVALID') }
+  const keys = Object.keys(descriptor).sort().join(',')
+  if (keys !== 'binding_ref,profile,view_generation') throw new Error('CALENDAR_SOURCE_JSON_INVALID')
+  calendarHandle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref, episode: sourceEpisode })
+  if (calendarHandle.profile !== descriptor.profile || calendarHandle.view_generation !== descriptor.view_generation || calendarHandle.data.B.selection_date !== sourceDate) throw new Error('CALENDAR_SOURCE_CONTEXT_MISMATCH')
+}
+
+// First official fetch occurs only after the explicit bound context is validated.
 {
   const { json } = await fetchOfficial('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O', 'tpex_master')
   for (const r of json) {
@@ -45,9 +71,6 @@ const tpexMaster = new Map()
     if (c) tpexMaster.set(c, { industry_code: String(r.SecuritiesIndustryCode ?? '').trim() })
   }
 }
-
-const arg = (n, d = null) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : d }
-const episode = parseEpisodeArg(arg('--episode'))
 
 const sessionsArg = arg('--sessions')
 const weekArg = arg('--week')
@@ -711,7 +734,27 @@ const pack = {
 }
 
 // R31 §B1：先寫 draft，checker PASS 才升格。不留可被下游誤吃的 PASS artifact。
-const draft = writeMarketPackDraft({ outDir, pack, recording })
+const publishDraft = () => {
+  const draftPath = writeMarketPackDraft({ outDir, pack, recording })
+  if (calendarHandle) {
+    const raw = fs.readFileSync(draftPath)
+    const rel = path.relative(podcastDir, draftPath).split(path.sep).join('/')
+    const companion = {
+      contract: 'calendar-source-companion/v1',
+      artifact_ref: { path: rel, bytes: raw.length, sha256: crypto.createHash('sha256').update(raw).digest('hex') },
+      binding_ref: calendarHandle.binding_ref,
+      episode: sourceEpisode,
+      date: calendarHandle.data.B.selection_date,
+      purpose: calendarHandle.data.B.purpose,
+      generations: { view_generation: calendarHandle.view_generation },
+    }
+    fs.writeFileSync(`${draftPath}.calendar-source.json`, `${JSON.stringify(companion, null, 2)}\n`, { flag: 'wx', mode: 0o600 })
+  }
+  return draftPath
+}
+const draft = calendarHandle
+  ? consumeCalendarSourceBindingLeaf({ podcastDir, handle: calendarHandle, effect: publishDraft })
+  : publishDraft()
 console.log(`草稿：${path.relative(podcastDir, draft)}`)
 console.log(`  ${sessions.length} 個交易日 ${sessions.join('、')}｜${rows.length} 列`)
 for (const r of rows) {
