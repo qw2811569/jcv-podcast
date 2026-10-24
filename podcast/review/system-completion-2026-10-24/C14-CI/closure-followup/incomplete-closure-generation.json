@@ -1,0 +1,18 @@
+{
+  "fixture": "generation",
+  "scanMetadataMarketAsOf": null,
+  "scanMetadataWeekEnd": "2026-10-23(Fri)",
+  "calendarMarketAsOf": "2026-10-23",
+  "packAsOf": "2026-10-22",
+  "packSessions": [
+    "2026-10-19",
+    "2026-10-20",
+    "2026-10-21",
+    "2026-10-22"
+  ],
+  "packRows": [],
+  "errors": {
+    "2026-10-23": "hybrid quadrant selection: market-pack as_of=2026-10-22 不是 2026-10-23",
+    "2026-10-22": "hybrid quadrant selection: market-pack 2026-10-22 必須精確有 twse／tpex 兩列"
+  }
+}

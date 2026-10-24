@@ -1,0 +1,42 @@
+{
+  "schema": "c14-ci-r2-source-pins/v1",
+  "seed": "9c1f29800005529832313c7e56298110eedaba7b",
+  "node": "v24.13.1",
+  "sources": [
+    {
+      "path": ".github/workflows/podcast-ci.yml",
+      "bytes": 8702,
+      "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "bytes": 52728,
+      "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea"
+    },
+    {
+      "path": "podcast/tools/friday-card-scope.test.mjs",
+      "bytes": 39471,
+      "sha256": "8d8afd78aef9a377771ceb6df989e462338a88b4f14318f4a0534a4543d7dcc9"
+    },
+    {
+      "path": "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+      "bytes": 30032,
+      "sha256": "e651f375625bb5b512fe86f902f4dfe8f4cb341d661a4287ab979a1dd55d1756"
+    },
+    {
+      "path": "podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+      "bytes": 29860,
+      "sha256": "02b8f90b2cecf5141453f001ad5cfd0532d198dd34e801402b590a283802469d"
+    },
+    {
+      "path": "podcast/tools/lib/friday-cards-retry.test.mjs",
+      "bytes": 9582,
+      "sha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60"
+    }
+  ]
+}

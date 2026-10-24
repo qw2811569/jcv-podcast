@@ -1,0 +1,10 @@
+✔ native incomplete closure fixture provenance: future (1458.876805ms)
+✔ native incomplete closure fixture provenance: generation (1170.368273ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3899.638177
