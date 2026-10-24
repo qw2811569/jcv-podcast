@@ -1,0 +1,113 @@
+{
+  "schema": "c02-s2-k3-child-draft-pins/v1",
+  "at": "2026-10-24T05:43:35.842093+00:00",
+  "status": "DRAFT_PENDING_ROOT_RELEASE",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "root_head_observed": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "scope": [
+    "podcast/tools/lib/run-child.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "new_test_absent": true,
+  "accepted_reads": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 2278,
+      "sha256": "84e870766decefce56dd6f35ef073708f28e514355a250a2384a9fe4bf715d57",
+      "git_blob": "8f3f24cdac505859dd99ce53ce115703662193d6",
+      "current_exact_base": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "bytes": 279867,
+      "sha256": "24f123a58faa79aa12352abc65b8d6a6cf45dc6e98c825b3b185d71a6e033520",
+      "git_blob": "2ed0792fce223cc2982b4b7da768b9107ba0a0f1",
+      "current_exact_base": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.test.mjs",
+      "bytes": 199307,
+      "sha256": "d8717deade23f7fce4612a856d50a1fa4482598a0347753919985286beffde9d",
+      "git_blob": "52516c13b2afaf7f344ebd28f89db9f8e3234f0e",
+      "current_exact_base": true
+    },
+    {
+      "path": "podcast/tools/ep64-card-rescue.test.mjs",
+      "bytes": 14049,
+      "sha256": "bb4386d1ecfa72246653d5303832967ece58446e4af0514afe59dd01414099e6",
+      "git_blob": "6efd763eec11c8d1af4ee7d8674bf03fa2df09bc",
+      "current_exact_base": true
+    },
+    {
+      "path": "podcast/tools/lib/ep64-card-rescue-authority.mjs",
+      "bytes": 13163,
+      "sha256": "3bccb2c931b862d7a5684606871692f9be9be6f27f3ea1de145e1b9db70fe2d6",
+      "git_blob": "dfb09a942165de43c22bd9caddf06868aa40c941",
+      "current_exact_base": true
+    },
+    {
+      "path": "podcast/tools/lib/ep64-producer-child.py",
+      "bytes": 4524,
+      "sha256": "8a7b098d5b4692716c435c4f464cb2d78f36b75d88e5e8640f5225143a35ce07",
+      "git_blob": "5948bd11b21e3c7df9b894da6b21ba41db58fdd5",
+      "current_exact_base": true
+    },
+    {
+      "path": "podcast/tools/run-research-mainline-job.mjs",
+      "bytes": 6247,
+      "sha256": "0bffe32802b59ca6833e0d5a5dfc0b1097fc2890b1b6319d72e9ec0bafa48790",
+      "git_blob": "ce572793ba105550a295eceab622865a32f3fc22",
+      "current_exact_base": true
+    },
+    {
+      "path": "podcast/tools/ep64-card-rescue.mjs",
+      "bytes": 17859,
+      "sha256": "5212249a2c85a131cfd6b8e3e90aa6d03d20e9529cfe4338a2a9778f696cba95",
+      "git_blob": "0093cb1de0a489fa823d93ca6a5bcef1940579a1",
+      "current_exact_base": true
+    },
+    {
+      "path": "podcast/tools/ep64-reviewed-repair.mjs",
+      "bytes": 23983,
+      "sha256": "2d508cbd2381fdabb7cc60b5efb6391f9c470141020a5404a7005fbb843274d3",
+      "git_blob": "c966b00eeda9967c9c563c18addb052efb744f9a",
+      "current_exact_base": true
+    }
+  ],
+  "unaccepted_reference": {
+    "classification": "UNACCEPTED_REFERENCE_NOT_STARTINGPOINT",
+    "task": "task_e_6adc3f6b7e20832381ce2f4a5c7281f4",
+    "git_blob": "0ee41cad41b53b9788002ec9ddf7a1c7ac828e92",
+    "bytes": 3274,
+    "sha256": "325109f361b96969889942c9eaceac8e0e4545feeb4ac97d8fb752b7b1f3ad34"
+  },
+  "existing_loader": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/dependencies.mjs",
+    "bytes": 462,
+    "sha256": "ddd9e11ed580554224302a52348c7cfe417f8e0d98da731014264892cd4f7124",
+    "external_dependency": "/home/chenkuichen/app/jcv-podcast/node_modules/ajv (read-only; no install)"
+  },
+  "graph": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "tier": "Verify",
+    "coverage": "podcast/tools excluded; exact source reads and rg fallback; no reindex"
+  },
+  "shared_context": {
+    "revision": 88,
+    "check": "PASS"
+  },
+  "performed": {
+    "tests": 0,
+    "cloud": 0,
+    "pi": 0,
+    "source_mutations": 0,
+    "worktrees_created": 0,
+    "refs_mutated": 0
+  },
+  "draft": {
+    "path": "draft.md",
+    "bytes": 10610,
+    "sha256": "8f6ea88c71f4a9e82859afefae7c956ff98c240eafdba68ac242b6b690f1e278"
+  }
+}
