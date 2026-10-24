@@ -1,0 +1,17 @@
+實作具名 K2-R4-SOURCE，唯一helper修SC01/SC02。沿同WT R3 native UNACCEPTED進度，不從84ee重寫，不重置任何歷史額度。Root正確授權：podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source-work-order/root-seed-release.json（7414B/SHA4b31a7c8220540e2bc2f28a3249d27cfa8c562912a1fca13946fe9f0eb819497）。controller只在另一明確SUBMIT_RELEASE後才真正nativeexec；收到本task即實作，不因SEED_ONLY/draft舊階段字串再次停等。你不獨占repo，不回退他人/K3，不另問owner逐鍵。
+
+先全文讀同dir work-order-draft.md（4824B/SHAaf863cd6a829daee4533eb5cdbee4e833d681dca8223da4f30ea6e9f270ee574）、draft-manifest.json及本release。再讀以下原件（共同根podcast/review/system-completion-2026-10-24/）：C02-S2-K2-R3-normal-root-dispatch/controller/{source-completeness-gate.json,candidate-recovery.json}，C02-S2-K2-R3-normal-source/{API-CONTRACT.md,API-CONTRACT.json}，C02-S2-K2-R3-work-order/{work-order.md,root-seed-release.json}，C02-S2-K2-R2-pi-review/report.md的H2/H5。原R3 API native原件是seed內2010B/900B，不造替代；原Pi OUTPUT/raw皆readonly，不執行覆件。
+
+唯一允改產品：podcast/tools/lib/calendar-source-binding.mjs，起點32579B/SHAa3209f1785e0e44a03700cb4b0d0f90fe99bfeee74db58a005b11846e157b56b。六readonly產品exact pins在本release：unit/fixture/integration/fence、prepare-calendar及closure-witness，不准加改任何產品tests/CLI/shell/runChild/policy/lineage/parser/annual/runtime清單。作者新evidence只 podcast/review/system-completion-2026-10-24/C02-S2-K2-R4-source/；原R3 7native/作者5原件及全部舊負件不改。controller不本機補產品。
+
+SC01：現data.policy.lineage.authority_ref只有path/SHA。從同次已核authority raw取得真bytes，export完整{path,bytes,sha256}，保原authority原文及P3→P2→BASE順序、BASE兩authority欄null、effective_ref=B.policy_ref。原P/Q wire不可改，不重填caller已有bytes，不從可改payload自取expected，非寫bytes常數。data其餘形狀/語義已定，非新框架。
+
+SC02：prepare/read/refresh/consumeLeaf/readPin全部來源階段完整newlayer typedcritical：realpath/path/request/registry/intent/PIN JSON/fsmissing/annual/lineage/date/range/clock/source/receipt/aux/fullrefs/lockacquire/fresh等。新轉換保cause，已CalendarSourceBindingError原instance/code不包；raw槽位ROOT_INVALID、ANNUAL_INVALID、POLICY_INVALID、JSON_INVALID(sameintentJSON)，invaliddate=DATE_INVALID，封最終exact code table。不要改legacy原validator或globalmock避路徑。
+
+來源boundary不可包caller effect。原同步leaf先同physical lock內fresh，才effect(freshHandle)；caller Error/typedError/含code=EEXIST sentinel必原identity向外，不誤變BUSY或SOURCE。只有真正acquire碰既有foreign lock才BUSY；BUSY callback0且foreign lock bytes/identity不動，不刪搶鎖。清理僅真取得自己的鎖，不讓catch/cleanup覆蓋effect原identity；保同步initiation與原asyncunsupported，不宣稱撤回任意callback既有效果。
+
+保原全部source語義：G7/B14/D15/aux/privatebrand/deepfreeze/refresh/5inputs/dualmarket/receipt/extraction/微秒/真Friday/fixedpaths/PIN/partial拒/registryidentity/status/sameintentactive/原bytes-bound/previousunsupported/normalcreateonly/owncatch。正常fixture已10/26–11/06，不改它；已驗G/B/annual(含trading_exception_dates)/PQ/range仍能給V在freshleaf內實消費，不借legacybrand。原16及finiteDone不縮，後續K2-TEST另owner證，不在本票做大suite。
+
+只一次syntax＋一個必要小focused harness，既有tests全部readonly、不跑focused5/fullsuite。用現有真factory/五官方inputs/PQ/ownedtemp。小案只證SC01與SC02：正常producer/read、兩Q真fulltriples/BASE null；來源missing/JSON/annual/lineage/date實際code/critical/cause；已typed同identity；正常leaf callback1、caller sentinel原identity含EEXIST、真foreignBUSY callback0/lock不變。不要拿test名稱或未跑案宣告GREEN。新harness/API說明/code table/argv/runtime/start/end/ns/exit/raw封ownprefix；僅Node22就真報，controller另分層，不改原R3 41PASS缺證。
+
+任一缺件/越allowlist/readonly漂移/假bytes/source非typed/effect混包就明示INCOMPLETE保raw、0採，不以fullsuite遮。API source接受由Root/原05a另判，fullK2/16+finite/全K/S2/V/S/STOCK/43rows90groups/雙OS/nativeformal均未Done。此task唯一attempt1，不另Cloud/agent/Claude/Pi/model、網路/金融/NotionAPI、外部checkout/credentials/VM/CI/部署/新WT，不full900MB/假module。缺具名dependency只exact Gitblob讀並保error，不放寬assert。

@@ -53,3 +53,30 @@ test('C02-S2-K2 Pi P0 succeeds and N1-N7 semantic mutations all reject criticall
   function fakeRef(ref,name){const rel=`data/strategy-evaluation/${name}`,raw=fs.readFileSync(path.join(repo,'podcast',rel));return {path:rel,bytes:raw.length,sha256:digest(raw)}}
   for(const [name,mutate] of cases)await t.test(name,()=>{const f=makeCalendarSourceBindingFixture(repo);try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00.123Z')});assert.doesNotThrow(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'}));const ref=semanticMutation(f,mutate);assert.throws(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:ref,episode:'ep68'}),e=>e instanceof CalendarSourceBindingError&&e.critical)}finally{f.cleanup()}})
 })
+
+test('C02-S2-K2-R3 exposes frozen verified data and permits identity-stable registry progress',()=>{
+  const f=makeCalendarSourceBindingFixture(repo);try{
+    const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')})
+    const registry=JSON.parse(fs.readFileSync(path.join(f.root,'episode-registry.json')))
+    registry.episodes.ep68.status='recorded';registry.active_episode='ep69';registry.episodes.ep69={...registry.episodes.ep68,episode:69,air_date:'2026-11-06'}
+    fs.writeFileSync(path.join(f.root,'episode-registry.json'),`${JSON.stringify(registry,null,2)}\n`)
+    const ready=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-25T00:00:00Z')})
+    assert.equal(ready.status,'READY');assert.equal(ready.bound_at,made.bound_at)
+    const handle=readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'})
+    assert.deepEqual(Object.keys(handle.data),['G','B','annual_view','policy','registry_identity','range'])
+    assert.equal(handle.data.policy.lineage.length,3);assert.equal(handle.data.policy.effective_ref.sha256,handle.data.B.policy_ref.sha256)
+    assert.equal(handle.data.annual_view.market,'TWSE');assert.ok(handle.data.annual_view.trading_exception_dates.length>0)
+    assert.deepEqual(handle.data.range.requested,{from:'2026-10-26',through:'2026-11-06'});assert.ok(Object.isFrozen(handle.data.policy.lineage[0].policy))
+  }finally{f.cleanup()}
+})
+
+test('C02-S2-K2-R3 generic Friday range succeeds and strict date/path/rebind cases reject',()=>{
+  const f=makeCalendarSourceBindingFixture(repo);try{
+    const registry=JSON.parse(fs.readFileSync(path.join(f.root,'episode-registry.json')));registry.active_episode='ep69';registry.episodes={ep69:{...registry.episodes.ep68,episode:69,air_date:'2026-11-13'}};fs.writeFileSync(path.join(f.root,'episode-registry.json'),`${JSON.stringify(registry,null,2)}\n`)
+    const request=JSON.parse(fs.readFileSync(path.join(f.root,f.requestPath)));request.episode='ep69';request.selection_date='2026-11-13';request.required_calendar_range={from:'2026-11-09',through:'2026-11-20'};const requestPath='requests/ep69.json', requestRef=rewrite(f.root,requestPath,request)
+    const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath,expectedSha256:requestRef.sha256,write:true,clock:()=>new Date('2026-10-24T06:30:00Z')})
+    assert.equal(readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep69',requiredRange:request.required_calendar_range}).data.registry_identity.air_date,'2026-11-13')
+    assert.throws(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep69',requiredRange:{from:'2026-13-01',through:'2026-11-20'}}),e=>e.code==='DATE_INVALID'&&e.critical)
+    const alternate={...made.descriptor.binding_ref,path:'data/calendar-source-bindings/ep69/alternate.json'};fs.copyFileSync(path.join(f.root,made.descriptor.binding_ref.path),path.join(f.root,alternate.path));assert.throws(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:alternate,episode:'ep69'}),e=>e.code==='REF_DRIFT'||e.code==='PATH_INVALID')
+  }finally{f.cleanup()}
+})

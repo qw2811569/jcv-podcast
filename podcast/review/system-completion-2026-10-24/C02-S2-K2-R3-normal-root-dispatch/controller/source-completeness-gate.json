@@ -1,0 +1,71 @@
+{
+  "schema": "c02-k2-r3-controller-source-completeness/v1",
+  "at": "2026-10-24T07:56:27.584418+00:00",
+  "verdict": "REJECT_INCOMPLETE_STATIC",
+  "not_Pi_verdict": true,
+  "source_accepted": false,
+  "task": "task_e_6adc6312a19483238dc8443db219c1bb",
+  "candidate_tree": "15bb826cd85e3125a3cac8f3b830e5ac4ed2956b",
+  "findings": [
+    {
+      "id": "SC01",
+      "kind": "STATIC_SOURCE_INCOMPLETE_NOT_DYNAMIC_RED",
+      "line": 163,
+      "finding": "data.policy.lineage.authority_ref is copied from readonly original policy revision.authority_ref. Both originals have only path+sha256, no bytes. H2 requires verified full triples for every exported ref; the newly exposed data misses this field.",
+      "original_wire_preserved": true,
+      "required_fix_scope": "new helper payload only, not readonly original policy"
+    },
+    {
+      "id": "SC02",
+      "kind": "STATIC_SOURCE_INCOMPLETE_NOT_DYNAMIC_RED",
+      "line": 187,
+      "finding": "fresh directly invokes readonly annual parser before the later guarded validateSources; parser exceptions can escape as noncritical Error. Existing same-intent branch directly JSON.parse(intent) and public realpathSync calls are also outside new typed boundary.",
+      "other_lines": [
+        227,
+        206
+      ]
+    },
+    {
+      "id": "SC03",
+      "kind": "MISSING_FINITE_EVIDENCE_NOT_DYNAMIC_RED",
+      "finding": "Only five author artifacts exist: API-CONTRACT.md/json, focused5 TAP stdout/stderr, runtime.json. No alternate 16-case/raw/census matrix was submitted. TAP adds two tests to prior39. Neither A duplicateTWSE+TPEx drift nor E previous-ref original mutation is tested in those two cases; the test named rebind never mutates previous_binding_ref. N5 inherited test still changes only B policy. Missing five refs each missing/drift, isolated equal-offset/1us chronology, parentP/Q census, BUSY then foreign drift retry, partial PIN permutations and actual normal artifact triples/case table remain."
+    },
+    {
+      "id": "SC04",
+      "kind": "MISSING_AUTHOR_RUNTIME_FIELDS_NOT_DYNAMIC_RED",
+      "finding": "runtime truthfully records Node22/41PASS but omits requested start/end/elapsed_ns. Preserve it unchanged; it does not constitute controller Node24 evidence."
+    }
+  ],
+  "scope_and94protected_exact": true,
+  "readonly_prepare_closure_exact": true,
+  "fixture_already_full_union_in_seed": true,
+  "fixture_sha256": "0a0c7726b8b811958fbaaf396aff878cc73d517a8307f891a71ce06840fbe4f4",
+  "normal_union_not_a_defect": true,
+  "authority_wire_evidence": [
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v2.json",
+      "authority_ref_keys": [
+        "path",
+        "sha256"
+      ],
+      "bytes": 2091,
+      "sha256": "d19777d657edf76452ca4d3b86215a7951ad2d5b826743d245b61d6315cfa171"
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "authority_ref_keys": [
+        "path",
+        "sha256"
+      ],
+      "bytes": 2156,
+      "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+    }
+  ],
+  "author_runtime": "v22.22.2",
+  "author_tests": 41,
+  "author_pass": 41,
+  "controller_tests": 0,
+  "controller_focused5_started": false,
+  "no_alternate_finite_raw_in_native7": true,
+  "controller_source_authorship": false
+}
