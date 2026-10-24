@@ -39,6 +39,7 @@ function fixture(t) {
 
 test('L1 legacy success preserves streams, shape, pid and synchronous onSpawn', async t => {
   const { log } = fixture(t); const seen = []
+  fs.writeFileSync(log, 'existing\n')
   const promise = runChild(node, ['-e', "console.log('OUT_nonce');console.error('ERR_nonce')"],
     { log, onSpawn: value => seen.push(value) })
   assert.equal(seen.length, 1)
@@ -46,7 +47,7 @@ test('L1 legacy success preserves streams, shape, pid and synchronous onSpawn', 
   assert.deepEqual(Object.keys(result), ['code', 'pid', 'pgid', 'group_gone'])
   assert.equal(result.code, 0); assert.equal(result.pid, result.pgid); assert.equal(result.group_gone, true)
   assert.deepEqual(seen, [{ pid: result.pid, pgid: result.pgid }])
-  assert.equal(fs.readFileSync(log, 'utf8'), 'OUT_nonce\nERR_nonce\n')
+  assert.equal(fs.readFileSync(log, 'utf8'), 'existing\nOUT_nonce\nERR_nonce\n')
 })
 
 test('L2 legacy nonzero, null timeout and real timeout outcomes', async t => {
@@ -97,9 +98,12 @@ test('L4 inherited fd, surviving descendant result, and pgid protection', async 
   { log: path.join(dir, 'group'), groupGraceMs: 30, onSpawn: ({ pgid }) => { descendant = pgid } })
   assert.equal(wrapper.group_gone, false); assert.equal(processGroupAlive(descendant), true)
   try { process.kill(-descendant, 'SIGKILL') } catch {}
-  // PID 1 in some containers does not reap adopted children; a zombie is no
-  // longer runnable even though kill(-pgid, 0) continues to report the group.
   await assertProcessStopped(Number(fs.readFileSync(path.join(dir, 'group'), 'utf8').trim()))
+  const terminal = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], {
+    log: path.join(dir, 'strict-group'), timeoutMs: 20, groupGraceMs: 3000 })
+  assert.equal(terminal.code, 124)
+  assert.equal(terminal.group_gone, true)
+  assert.equal(processGroupAlive(terminal.pgid), false)
   assert.equal(processGroupAlive(0), true); assert.equal(processGroupAlive(-1), true)
 })
 
@@ -154,13 +158,40 @@ test('S2 guarded log-fd close failure owns, observes, and drains the real child'
       startGuard(start) { try { start() } catch (error) { assert.equal(error, sentinel) } } }).catch(error => error)
     assert.equal(error, sentinel); assert.equal(closeCalls, 1)
     assert.equal(Number.isInteger(ownedPid), true); assert.equal(processGroupAlive(ownedPid), false)
+    assert.throws(() => originalClose(logFd), { code: 'EBADF' })
     fs.writeSync(inheritedFd, 'parent-still-open')
   } finally {
     fs.openSync = originalOpen; fs.closeSync = originalClose; process.kill = originalKill
-    if (logFd !== undefined) { try { originalClose(logFd) } catch {} }
     originalClose(inheritedFd)
   }
   assert.equal(fs.readFileSync(inheritedPath, 'utf8'), 'parent-still-open')
+})
+
+test('S3 guarded cleanup never closes a descriptor reused for a foreign file', async t => {
+  const { dir, log } = fixture(t); const sentinel = new Error('close-after-close sentinel')
+  const foreign = path.join(dir, 'foreign'); const originalOpen = fs.openSync; const originalClose = fs.closeSync
+  let logFd; let foreignFd
+  try {
+    fs.openSync = (...args) => { const fd = originalOpen(...args); if (args[0] === log) logFd = fd; return fd }
+    fs.closeSync = fd => {
+      if (fd !== logFd) return originalClose(fd)
+      originalClose(fd)
+      foreignFd = originalOpen(foreign, 'w+')
+      assert.equal(foreignFd, fd)
+      throw sentinel
+    }
+    const error = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log, groupGraceMs: 3000,
+      startGuard(start) { try { start() } catch (caught) { assert.equal(caught, sentinel) } } }).catch(caught => caught)
+    assert.equal(error.name, 'ChildStartCleanupError')
+    assert.equal(error.code, 'CHILD_START_CLEANUP_INCOMPLETE')
+    assert.equal(error.cause, sentinel); assert.equal(error.log_fd_closed, false)
+    assert.equal(error.group_gone, true)
+    fs.writeSync(foreignFd, 'foreign-still-open')
+  } finally {
+    fs.openSync = originalOpen; fs.closeSync = originalClose
+    if (foreignFd !== undefined) originalClose(foreignFd)
+  }
+  assert.equal(fs.readFileSync(foreign, 'utf8'), 'foreign-still-open')
 })
 
 test('G2/G3 before-start rejection, abort, missing and delayed saved thunks make no effects', async t => {
@@ -195,8 +226,10 @@ test('G4 reuse, AsyncFunction and ordinary thenables reject and clean started gr
     startGuard(start) { start(); try { start() } catch {} } }).catch(e => e)
   assert.equal(reuse.name, 'ChildStartGuardReuseError'); assert.equal(count, 1); assert.equal(processGroupAlive(pid), false)
   for (const guard of [async () => {}, () => Promise.resolve()]) {
-    const error = await runChild(node, ['-e', ''], { log: path.join(dir, Math.random().toString()), startGuard: guard }).catch(e => e)
+    const log = path.join(dir, Math.random().toString()); let spawned = 0
+    const error = await runChild(node, ['-e', ''], { log, startGuard: guard, onSpawn: () => spawned++ }).catch(e => e)
     assert.match(error.name, /AsyncFunction|Thenable/)
+    assert.equal(spawned, 0); assert.equal(fs.existsSync(log), false)
   }
   let afterPid
   const after = await runChild(node, ['-e', 'setInterval(()=>{},1000)'], { log: path.join(dir, 'after'), groupGraceMs: 3000,
@@ -227,6 +260,31 @@ test('G5 post-start guard/onSpawn errors keep identity, clean group, and reject 
   assert.equal(asyncError.name, 'ChildStartAsyncBookkeepingError'); assert.equal(processGroupAlive(asyncPid), false)
 })
 
+test('G6 swallowed guarded no-child start errors reject with original identity', async t => {
+  const { dir } = fixture(t)
+  const cases = [
+    { name: 'open', log: path.join(dir, 'missing', 'child.log') },
+    { name: 'spawn', log: path.join(dir, 'spawn.log'), spawnError: new Error('synchronous spawn sentinel') }
+  ]
+  for (const item of cases) {
+    const childProcess = createRequire(import.meta.url)('node:child_process')
+    const originalSpawn = childProcess.spawn
+    if (item.spawnError) { childProcess.spawn = () => { throw item.spawnError }; syncBuiltinESMExports() }
+    let captured; let spawned = 0
+    try {
+      const error = await runChild(node, [], { log: item.log, timeoutMs: 20,
+        startGuard(start) { try { start() } catch (caught) { captured = caught } },
+        onSpawn: () => spawned++ }).catch(caught => caught)
+      assert.equal(error, captured)
+      if (item.spawnError) assert.equal(error, item.spawnError)
+      else assert.equal(error.code, 'ENOENT')
+      assert.equal(spawned, 0)
+    } finally {
+      childProcess.spawn = originalSpawn; syncBuiltinESMExports()
+    }
+  }
+})
+
 async function driftBarrier(t, label, guardFactory) {
   const { dir, log } = fixture(t); const source = path.join(dir, 'source'); fs.writeFileSync(source, 'original')
   const request = path.join(dir, 'request'); const ack = path.join(dir, 'ack'); const marker = path.join(dir, 'child-marker')
@@ -249,8 +307,14 @@ async function driftBarrier(t, label, guardFactory) {
   assert.equal(transcript.every((entry, index) => index === 0 || entry.monotonic_ms >= transcript[index - 1].monotonic_ms), true)
   assert.equal(spawned, 0); assert.equal(fs.existsSync(log), false); assert.equal(fs.existsSync(marker), false)
   t.diagnostic(`barrier-transcript ${JSON.stringify(transcript)}`)
-  if (writer.exitCode === null)
-    await new Promise((resolve, reject) => { writer.once('error', reject); writer.once('close', resolve) })
+  if (writer.exitCode === null) {
+    const closed = await Promise.race([
+      new Promise((resolve, reject) => { writer.once('error', reject); writer.once('close', () => resolve(true)) }),
+      sleep(1000).then(() => false)
+    ])
+    if (!closed) { writer.kill('SIGKILL'); await new Promise(resolve => writer.once('close', resolve)) }
+    assert.equal(closed, true)
+  }
 }
 
 test('B1 transparent OS barrier detects drift before guard', t => driftBarrier(t, 'beforeguard', source => () => {
@@ -259,7 +323,9 @@ test('B1 transparent OS barrier detects drift before guard', t => driftBarrier(t
 
 test('B2 transparent OS barrier rechecks bytes immediately before actual start', t => driftBarrier(t, 'beforestart',
   (source, transcript) => start => {
-    transcript.push({ event: 'guard-check', monotonic_ms: performance.now() })
-    if (fs.readFileSync(source, 'utf8') !== 'original') throw new Error('source drift')
+    const fresh = fs.readFileSync(source)
+    transcript.push({ event: 'guard-check', bytes: fresh.length,
+      sha256: createHash('sha256').update(fresh).digest('hex'), monotonic_ms: performance.now() })
+    if (fresh.toString() !== 'original') throw new Error('source drift')
     start()
   }))

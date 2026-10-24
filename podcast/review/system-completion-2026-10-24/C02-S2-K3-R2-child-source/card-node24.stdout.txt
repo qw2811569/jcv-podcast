@@ -1,0 +1,11 @@
+✔ 真 OS 子程序：非零碼與逾時回傳，不把 wrapper exit冒稱成功 (226.803535ms)
+✔ 直接子程序退出、孫程序仍在同一 group：不能宣稱整輪已停 (449.436853ms)
+✔ 圖卡前輪子程序尚存活時不啟動新 checker 或模型；消失後才續接 (183.562276ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1383.5757
