@@ -7,7 +7,10 @@ export const CLOSURE_WITNESS_CONTRACT = 'trading-calendar-closure-source-bundle/
 const sha256 = value => createHash('sha256').update(value).digest('hex')
 const isObject = value => value && typeof value === 'object' && !Array.isArray(value)
 const hex = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value)
-const verifiedBundles = new WeakSet()
+// A verified snapshot deliberately carries no public authority metadata.  The
+// provenance needed to re-read it lives only in this module, keyed by object
+// identity, so clones and caller-authored lookalikes cannot acquire a brand.
+const verifiedBundles = new WeakMap()
 
 function physicalRoot(root) {
   const lexical = path.resolve(root)
@@ -166,7 +169,30 @@ export function readClosureBundle({ root, bundlePath, expectedGeneration }) {
   const bundle = validateBundleObject(root, parsed)
   if (sha256(Buffer.from(JSON.stringify(bundle))) !== expectedGeneration) throw Error('BUNDLE_GENERATION_MISMATCH')
   const result = freezeVerifiedSnapshot({ ...bundle, generation: expectedGeneration })
-  verifiedBundles.add(result)
+  verifiedBundles.set(result, Object.freeze({ physicalRoot: root, bundlePath, expectedGeneration }))
   return result
 }
 export const isVerifiedClosureBundle = value => isObject(value) && verifiedBundles.has(value)
+
+function exactExpectedRef(expectedRef) {
+  const keys = ['root', 'bundlePath', 'expectedGeneration']
+  if (!isObject(expectedRef) || Object.keys(expectedRef).sort().join() !== keys.sort().join()) throw Error('CLOSURE_EXPECTED_REF_INVALID')
+  if (typeof expectedRef.root !== 'string' || typeof expectedRef.bundlePath !== 'string' || !hex(expectedRef.expectedGeneration)) throw Error('CLOSURE_EXPECTED_REF_INVALID')
+  return expectedRef
+}
+
+// This is the sole brand-to-fresh bridge.  Supplying expectedRef is mandatory
+// for new durable consumers; the omitted form exists only so the established
+// two-argument market adapter can remain source-compatible while losing its
+// stale-brand fast path.
+export function refreshVerifiedClosureBundle(snapshot, expectedRef = undefined) {
+  if (!isObject(snapshot) || !verifiedBundles.has(snapshot)) throw Error('CLOSURE_SOURCE_BUNDLE_INVALID')
+  const provenance = verifiedBundles.get(snapshot)
+  if (expectedRef !== undefined) {
+    const expected = exactExpectedRef(expectedRef)
+    let expectedRoot
+    try { expectedRoot = physicalRoot(expected.root) } catch (error) { throw error }
+    if (expectedRoot !== provenance.physicalRoot || expected.bundlePath !== provenance.bundlePath || expected.expectedGeneration !== provenance.expectedGeneration) throw Error('CLOSURE_EXPECTED_REF_MISMATCH')
+  }
+  return readClosureBundle({ root: provenance.physicalRoot, bundlePath: provenance.bundlePath, expectedGeneration: provenance.expectedGeneration })
+}

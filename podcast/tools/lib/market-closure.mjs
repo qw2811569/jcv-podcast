@@ -1,4 +1,4 @@
-import { isVerifiedClosureBundle } from './closure-witness.mjs'
+import { refreshVerifiedClosureBundle } from './closure-witness.mjs'
 
 // 錄音日與交易日分開。此筆只允許已由上市、上櫃兩市場官方公告核對的休市日；
 // 不用「當日 API 沒資料」推斷休市，避免把資料源故障當成零交易。
@@ -16,10 +16,22 @@ const CLOSED_AIR_DATES = Object.freeze({
 
 export function confirmedDualMarketClosure(airDate, sourceBundle = null) {
   if (sourceBundle !== null) {
-    if (!isVerifiedClosureBundle(sourceBundle) || sourceBundle.affected_date !== airDate) throw Error('CLOSURE_SOURCE_BUNDLE_INVALID')
-    return Object.freeze({ last_complete_session: null, reason: '官方臨時全日休市', source_generation: sourceBundle.generation })
+    const fresh = refreshVerifiedClosureBundle(sourceBundle)
+    if (fresh.affected_date !== airDate) throw Error('CLOSURE_SOURCE_BUNDLE_INVALID')
+    return closureFromBundle(fresh)
   }
   return CLOSED_AIR_DATES[airDate] ?? null
+}
+
+function closureFromBundle(bundle) {
+  return Object.freeze({ last_complete_session: null, reason: '官方臨時全日休市', source_generation: bundle.generation })
+}
+
+export function consumeVerifiedClosure(airDate, snapshot, expectedRef) {
+  if (expectedRef === undefined) throw Error('CLOSURE_EXPECTED_REF_REQUIRED')
+  const fresh = refreshVerifiedClosureBundle(snapshot, expectedRef)
+  if (fresh.affected_date !== airDate) throw Error('CLOSURE_SOURCE_BUNDLE_INVALID')
+  return closureFromBundle(fresh)
 }
 
 export const CLOSED_AIR_DATE_RECHECK = '2026-09-25 上市與上櫃中秋節休市；行情截至 2026-09-24，不存在 2026-09-25 收盤或當日法人資料。'

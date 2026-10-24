@@ -6,7 +6,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { appendClosureBundle, readClosureBundle, validateClosureManifest } from './closure-witness.mjs'
-import { confirmedDualMarketClosure } from './market-closure.mjs'
+import { confirmedDualMarketClosure, consumeVerifiedClosure } from './market-closure.mjs'
 
 const repo = path.resolve(import.meta.dirname, '../..')
 const auditPath = path.join(repo, 'review/system-completion-2026-10-23/cloud/closure-authority-audit.json')
@@ -179,4 +179,96 @@ test('input and output ancestor symlinks fail before mkdir, lock, temp, or appen
   assert.throws(() => appendClosureBundle({ root: outputRoot, manifestPath: 'manifest.json', expectedSha256: expected, bundleRoot: 'bundles/generations' }), /PATH_ANCESTOR_SYMLINK/)
   assert.deepEqual(fs.readdirSync(path.join(outside, 'bundles')), [])
   assert.equal(fs.existsSync(path.join(outputRoot, 'bundles.lock')), false)
+})
+
+test('C02-S1-fresh consumption accepts real append and no-op while preserving source identity', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'c02-s1-good-')); t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const { expected } = fixture(root)
+  const sourceNames = ['sources/annual.json', 'sources/twse.pdf', 'sources/twse.txt', 'sources/tpex.json', 'sources/tpex.txt']
+  const before = sourceNames.map(name => [name, fs.statSync(path.join(root, name)).ino, sha(fs.readFileSync(path.join(root, name)))])
+  const made = appendClosureBundle({ root, manifestPath: 'manifest.json', expectedSha256: expected })
+  const generationInode = fs.statSync(path.join(root, made.path)).ino
+  const snapshot = readClosureBundle({ root, bundlePath: made.path, expectedGeneration: made.generation })
+  const ref = { root, bundlePath: made.path, expectedGeneration: made.generation }
+  assert.equal(confirmedDualMarketClosure('2026-10-23', snapshot).source_generation, made.generation)
+  assert.equal(consumeVerifiedClosure('2026-10-23', snapshot, ref).source_generation, made.generation)
+  assert.ok(Object.isFrozen(snapshot) && Object.isFrozen(snapshot.annual) && Object.isFrozen(snapshot.sources) && Object.isFrozen(snapshot.sources[0]))
+  const unchanged = JSON.stringify(snapshot)
+  Reflect.set(snapshot.annual, 'bytes', 0); Reflect.set(snapshot.sources[0], 'market', 'fake'); Reflect.set(snapshot.sources, 'length', 0)
+  assert.equal(JSON.stringify(snapshot), unchanged)
+  assert.equal(appendClosureBundle({ root, manifestPath: 'manifest.json', expectedSha256: expected }).source_state, 'identical_noop')
+  assert.equal(fs.statSync(path.join(root, made.path)).ino, generationInode)
+  for (const [name, inode, digest] of before) assert.deepEqual([fs.statSync(path.join(root, name)).ino, sha(fs.readFileSync(path.join(root, name)))], [inode, digest])
+})
+
+test('C02-S1-stale brand rejects every source drift and missing source through both APIs', t => {
+  const cases = ['annual.json', 'twse.pdf', 'twse.txt', 'tpex.json', 'tpex.txt']
+  for (const [index, leaf] of cases.entries()) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), `c02-s1-stale-${index}-`)); t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const { expected } = fixture(root)
+    const made = appendClosureBundle({ root, manifestPath: 'manifest.json', expectedSha256: expected })
+    const snapshot = readClosureBundle({ root, bundlePath: made.path, expectedGeneration: made.generation })
+    const original = JSON.stringify(snapshot); const target = path.join(root, 'sources', leaf)
+    if (index % 2) fs.rmSync(target); else fs.appendFileSync(target, 'DRIFT')
+    const ref = { root, bundlePath: made.path, expectedGeneration: made.generation }
+    assert.throws(() => confirmedDualMarketClosure('2026-10-23', snapshot), /(?:HASH_OR_SIZE_MISMATCH|ENOENT)/)
+    assert.throws(() => consumeVerifiedClosure('2026-10-23', snapshot, ref), /(?:HASH_OR_SIZE_MISMATCH|ENOENT)/)
+    assert.equal(JSON.stringify(snapshot), original)
+  }
+})
+
+test('C02-S1-private provenance rejects foreign root path generation refs and forged snapshots', t => {
+  const roots = [0, 1].map(i => fs.mkdtempSync(path.join(os.tmpdir(), `c02-s1-root-${i}-`)))
+  t.after(() => roots.forEach(root => fs.rmSync(root, { recursive: true, force: true })))
+  const made = roots.map(root => { const { expected } = fixture(root); return appendClosureBundle({ root, manifestPath: 'manifest.json', expectedSha256: expected }) })
+  const snapshot = readClosureBundle({ root: roots[0], bundlePath: made[0].path, expectedGeneration: made[0].generation })
+  const good = { root: roots[0], bundlePath: made[0].path, expectedGeneration: made[0].generation }
+  fs.mkdirSync(path.join(roots[0], 'other')); fs.copyFileSync(path.join(roots[0], made[0].path), path.join(roots[0], 'other', `${made[0].generation}.json`))
+  for (const ref of [
+    { ...good, root: roots[1] }, { ...good, bundlePath: `other/${made[0].generation}.json` }, { ...good, expectedGeneration: '0'.repeat(64) },
+    { root: roots[0], bundlePath: made[0].path }, { ...good, extra: true }, null,
+  ]) assert.throws(() => consumeVerifiedClosure('2026-10-23', snapshot, ref), /CLOSURE_EXPECTED_REF_(?:INVALID|MISMATCH)/)
+  assert.throws(() => consumeVerifiedClosure('2026-10-23', snapshot), /CLOSURE_EXPECTED_REF_REQUIRED/)
+  for (const forged of [{ ...snapshot }, structuredClone(snapshot), { generation: made[0].generation }, JSON.parse(JSON.stringify(snapshot))]) {
+    assert.throws(() => confirmedDualMarketClosure('2026-10-23', forged), /CLOSURE_SOURCE_BUNDLE_INVALID/)
+    assert.throws(() => consumeVerifiedClosure('2026-10-23', forged, good), /CLOSURE_SOURCE_BUNDLE_INVALID/)
+  }
+  assert.throws(() => consumeVerifiedClosure('2026-10-22', snapshot, good), /CLOSURE_SOURCE_BUNDLE_INVALID/)
+})
+
+test('C02-S1-bundle and path drift fail fresh while legacy static values remain exact', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'c02-s1-bundle-')); t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const { expected } = fixture(root); const made = appendClosureBundle({ root, manifestPath: 'manifest.json', expectedSha256: expected })
+  const snapshot = readClosureBundle({ root, bundlePath: made.path, expectedGeneration: made.generation })
+  const ref = { root, bundlePath: made.path, expectedGeneration: made.generation }
+  fs.appendFileSync(path.join(root, made.path), 'DRIFT')
+  assert.throws(() => confirmedDualMarketClosure('2026-10-23', snapshot), /BUNDLE_GENERATION_MISMATCH/)
+  assert.throws(() => consumeVerifiedClosure('2026-10-23', snapshot, ref), /BUNDLE_GENERATION_MISMATCH/)
+  assert.deepEqual(confirmedDualMarketClosure('2026-09-25'), { last_complete_session: '2026-09-24', reason: '中秋節' })
+  assert.deepEqual(confirmedDualMarketClosure('2026-09-28'), { last_complete_session: '2026-09-24', reason: '教師節' })
+  assert.deepEqual(confirmedDualMarketClosure('2026-10-09'), { last_complete_session: '2026-10-08', reason: '國慶日補假' })
+  assert.deepEqual(confirmedDualMarketClosure('2026-10-23'), { last_complete_session: '2026-10-22', reason: '薔琵颱風全日休市' })
+  assert.equal(confirmedDualMarketClosure('2026-10-16'), null)
+})
+
+test('C02-S1-replaced source symlink and malformed generation fail closed', t => {
+  for (const mode of ['leaf-symlink', 'ancestor-symlink', 'wrong-date', 'missing-market', 'descriptor-disconnect']) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), `c02-s1-replaced-${mode}-`)); t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const { expected } = fixture(root); const made = appendClosureBundle({ root, manifestPath: 'manifest.json', expectedSha256: expected })
+    const snapshot = readClosureBundle({ root, bundlePath: made.path, expectedGeneration: made.generation })
+    const ref = { root, bundlePath: made.path, expectedGeneration: made.generation }
+    if (mode === 'leaf-symlink') {
+      const target = path.join(root, 'sources/twse.pdf'); fs.renameSync(target, `${target}.real`); fs.symlinkSync(`${target}.real`, target)
+    } else if (mode === 'ancestor-symlink') {
+      const sourceDir = path.join(root, 'sources'); fs.renameSync(sourceDir, `${sourceDir}.real`); fs.symlinkSync(`${sourceDir}.real`, sourceDir)
+    } else {
+      const generationPath = path.join(root, made.path); const bundle = JSON.parse(fs.readFileSync(generationPath))
+      if (mode === 'wrong-date') bundle.affected_date = '2026-10-22'
+      if (mode === 'missing-market') bundle.sources.pop()
+      if (mode === 'descriptor-disconnect') bundle.sources[0].text_path = bundle.sources[1].text_path
+      fs.writeFileSync(generationPath, JSON.stringify(bundle))
+    }
+    assert.throws(() => confirmedDualMarketClosure('2026-10-23', snapshot), /(?:PATH_ANCESTOR_SYMLINK|SOURCE_NOT_BOUNDED_REGULAR_FILE|BUNDLE_GENERATION_MISMATCH)/)
+    assert.throws(() => consumeVerifiedClosure('2026-10-23', snapshot, ref), /(?:PATH_ANCESTOR_SYMLINK|SOURCE_NOT_BOUNDED_REGULAR_FILE|BUNDLE_GENERATION_MISMATCH)/)
+  }
 })
