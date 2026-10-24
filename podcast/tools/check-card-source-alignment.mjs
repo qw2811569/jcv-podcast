@@ -41,6 +41,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { decodePngRgba, hasPngSignature, readPngFileBounded } from './lib/png-rgba-decoder.mjs'
 
 import { inspectCardOutputApplicability, isCardHtmlRel, isCardImageRel } from './lib/card-output-applicability.mjs'
 import {
@@ -588,7 +589,23 @@ const rendererReviewEvidence = (rel, expectedSubjectSha256, label = '--review-ev
 //   TIFF 檔案 hash：不同 ❌（假警報）
 //   PIL RGBA 純像素：相同 ✅
 // 名字叫 decoded 但驗的是容器，就是 Codex 警告的那種假警報來源。
+// Runtime-only provenance. Symbols survive the internal object spreads used by scope
+// comparison, but JSON ignores them, so this does not create a receipt schema field.
+const PORTABLE_SUPPORTED_STATIC = Symbol('portable-supported-static')
 const decodedHash = (file) => {
+  const artifactFile = fridayArtifactFileForPath(file)
+  const encoded = readPngFileBounded(artifactFile)
+  const pngCandidate = path.extname(file).toLowerCase() === '.png' || hasPngSignature(encoded)
+  if (pngCandidate) {
+    try {
+      const decoded = decodePngRgba(encoded)
+      return { hash: decoded.hash, size: decoded.size, method: decoded.method, raw_length: decoded.rgba.length, [PORTABLE_SUPPORTED_STATIC]: true }
+    } catch (error) {
+      // Only a structurally valid but unsupported PNG may use the legacy decoders.
+      // Invalid PNG and resource-limit failures are terminal and cannot be laundered.
+      if (error?.code !== 'PNG_UNSUPPORTED') throw error
+    }
+  }
   try {
     const size = execFileSync(
       'ffprobe',
@@ -600,7 +617,7 @@ const decodedHash = (file) => {
       ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'],
       { maxBuffer: 512 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] },
     )
-    return { hash: sha(rgba), size, method: 'ffmpeg_rgba_pixels' }
+    return { hash: sha(rgba), size, method: 'ffmpeg_rgba_pixels', raw_length: rgba.length }
   } catch { /* 沒有 ffmpeg／ffprobe 再試 Pillow */ }
 
   const py = `
@@ -609,6 +626,7 @@ import hashlib,sys
 im=Image.open(sys.argv[1]).convert('RGBA')
 print(hashlib.sha256(im.tobytes()).hexdigest())
 print(f'{im.size[0]}x{im.size[1]}')
+print(len(im.tobytes()))
 `
   try {
     const out = execFileSync(
@@ -616,11 +634,41 @@ print(f'{im.size[0]}x{im.size[1]}')
       ['-c', py, file],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
     ).trim().split('\n')
-    return { hash: out[0], size: out[1], method: 'rgba_pixels' }
+    return { hash: out[0], size: out[1], method: 'rgba_pixels', raw_length: Number(out[2]) }
   } catch (e) {
     // 沒有 PIL 就退回檔案 hash，**並明說退化了**——不得假裝驗的是像素
-    return { hash: sha(fs.readFileSync(fridayArtifactFileForPath(file))), method: 'file_bytes_fallback' }
+    return { hash: sha(encoded), method: 'file_bytes_fallback', encoded_length: encoded.length }
   }
+}
+
+const PIXEL_METHODS = new Set(['ffmpeg_rgba_pixels', 'rgba_pixels'])
+const canonicalPixelSize = (value) => {
+  if (typeof value !== 'string') return null
+  const match = /^([1-9]\d*)x([1-9]\d*)$/u.exec(value)
+  if (!match) return null
+  const width = Number(match[1]); const height = Number(match[2])
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || width > 16384 || height > 16384) return null
+  const rawLength = width * height * 4
+  if (!Number.isSafeInteger(rawLength) || rawLength > 128 * 1024 * 1024) return null
+  return { width, height, rawLength, canonical: `${width}x${height}` }
+}
+const decodedComparison = (before, after) => {
+  if (!before || !after) return { comparable: false, reason: '缺少像素紀錄' }
+  if (before.method === 'file_bytes_fallback' && after.method === 'file_bytes_fallback') {
+    const valid = /^[a-f0-9]{64}$/u.test(before.hash ?? '') && /^[a-f0-9]{64}$/u.test(after.hash ?? '')
+    return { comparable: valid, changed: !valid || before.hash !== after.hash, degraded: true, reason: valid ? null : 'file bytes hash 格式錯誤' }
+  }
+  if (!PIXEL_METHODS.has(before.method) || !PIXEL_METHODS.has(after.method)) return { comparable: false, reason: `未知或不同 family 的解碼方式（${before.method}／${after.method}）` }
+  if (before.method !== after.method && after[PORTABLE_SUPPORTED_STATIC] !== true) {
+    return { comparable: false, reason: '跨解碼方式只允許 current portable supported-static PNG' }
+  }
+  const beforeSize = canonicalPixelSize(before.size); const afterSize = canonicalPixelSize(after.size)
+  if (!beforeSize || !afterSize) return { comparable: false, reason: '缺少或非法 canonical 像素尺寸' }
+  if (beforeSize.canonical !== afterSize.canonical) return { comparable: true, changed: true, dimensionChanged: true }
+  if (![before.hash, after.hash].every((hash) => /^[a-f0-9]{64}$/u.test(hash))) return { comparable: false, reason: '像素 SHA256 格式錯誤' }
+  const beforeLength = before.raw_length ?? beforeSize.rawLength
+  if (beforeLength !== beforeSize.rawLength || after.raw_length !== afterSize.rawLength || beforeLength !== after.raw_length) return { comparable: false, reason: 'RGBA raw length 與尺寸不一致' }
+  return { comparable: true, changed: before.hash !== after.hash }
 }
 
 const cards = population.imageFiles
@@ -1588,13 +1636,13 @@ const scopeExtensionPixelErrors = (prior, currentCards, refreshScopeDirs = new S
     const now = byRel.get(priorCard?.rel)
     if (!now) { errors.push(`--scope-extend prior 卡圖已不存在：${String(priorCard?.rel)}`); continue }
     if (refreshScopeDirs.has(scopeDirOf(priorCard?.rel))) continue
-    if (now.method !== priorCard.method) {
-      errors.push(`--scope-extend prior 卡圖 ${priorCard.rel} 的解碼方式與 receipt 不同（${priorCard.method}／${now.method}），無法證明未變`)
-    } else if (now.hash !== priorCard.hash) {
-      errors.push(`--scope-extend prior 卡圖 ${priorCard.rel} 的像素已改變`)
-    }
-    if (priorCard.size && now.size && priorCard.size !== now.size) {
+    const comparison = decodedComparison(priorCard, now)
+    if (!comparison.comparable) {
+      errors.push(`--scope-extend prior 卡圖 ${priorCard.rel} 無法證明未變：${comparison.reason}`)
+    } else if (comparison.dimensionChanged) {
       errors.push(`--scope-extend prior 卡圖 ${priorCard.rel} 的尺寸已改變`)
+    } else if (comparison.changed) {
+      errors.push(`--scope-extend prior 卡圖 ${priorCard.rel} 的像素已改變`)
     }
   }
   return errors
@@ -2329,7 +2377,11 @@ if (record) {
     if (scopeAudit.subject.refreshed_scopes.length) {
       console.log(`  scope 內容更新：${scopeAudit.subject.refreshed_scopes.map((item) => item.scope).join('、')}`)
     }
-    console.log(`  prior ${scopeAudit.subject.before.cards.length} 張卡的像素、role、來源、renderer 與字型均逐項比對未變（--refresh-scope 具名範圍除外）`)
+    const scopeHasByteFallback = [...scopeAudit.subject.before.cards, ...currentCards]
+      .some((card) => card?.method === 'file_bytes_fallback')
+    console.log(scopeHasByteFallback
+      ? `  prior ${scopeAudit.subject.before.cards.length} 張卡的 role、來源、renderer 與字型未變；file_bytes_fallback 卡只證 encoded bytes 一致，未證 prior pixels 不變（--refresh-scope 具名範圍除外）`
+      : `  prior ${scopeAudit.subject.before.cards.length} 張卡的像素、role、來源、renderer 與字型均逐項比對未變（--refresh-scope 具名範圍除外）`)
   }
   console.log(`  資料源 ${Object.keys(sources).length} 份：${Object.keys(sources).join('、')}`)
   console.log(`  像素 hash 方式：${receipt.cards[0]?.method}`)
@@ -2483,36 +2535,41 @@ const now = new Map(cards.map((c) => [c.rel, decodedHash(c.abs)]))
 const recorded = new Map((r.cards ?? []).map((c) => [c.rel, c]))
 // 只有「同一種解碼方式」算得出來的 hash 才能互相比較。record 那台有 ffmpeg、驗這台沒有（或反過來），
 // 兩邊 hash 必然不同但畫面可能一模一樣 — 把它報成「畫面變了」是假警報，而假警報會訓練大家忽略紅燈。
-const pxIncomparable = [...now].filter(([rel, v]) => recorded.has(rel) && recorded.get(rel).method !== v.method)
-const pxChanged = [...now].filter(([rel, v]) =>
-  recorded.has(rel) && recorded.get(rel).method === v.method && recorded.get(rel).hash !== v.hash)
+const pxComparisons = [...now].filter(([rel]) => recorded.has(rel)).map(([rel, value]) => [rel, value, decodedComparison(recorded.get(rel), value)])
+const pxIncomparable = pxComparisons.filter(([, , comparison]) => !comparison.comparable)
+const pxDimensions = pxComparisons.filter(([, , comparison]) => comparison.dimensionChanged)
+const pxChanged = pxComparisons.filter(([, , comparison]) => comparison.comparable && comparison.changed && !comparison.dimensionChanged)
 const pxMissing = [...recorded.keys()].filter((rel) => !now.has(rel))
 const pxNew = [...now.keys()].filter((rel) => !recorded.has(rel))
 console.log(`卡圖 ${cards.length} 張（${now.values().next().value?.method}）`)
 if (pxIncomparable.length) {
   console.error(`❌ ${pxIncomparable.length} 張的像素 hash 無法比對（解碼方式不同，不是畫面變了）`)
-  for (const [rel, v] of pxIncomparable) {
-    console.error(`   ${rel}：record 用 ${recorded.get(rel).method}／這台是 ${v.method}`)
+  for (const [rel, v, comparison] of pxIncomparable) {
+    console.error(`   ${rel}：record 用 ${recorded.get(rel).method}／這台是 ${v.method}（${comparison.reason}）`)
   }
   console.error('   修法：在跟出圖同一種解碼環境重驗（缺 ffmpeg 就裝，或都退到 Pillow）。')
   console.error('   ⚠ 不要用 --record 蓋掉 — 那是把「沒驗過」洗成「驗過了」，綁定就失去意義。')
   fail += 1
 }
 if (pxChanged.length) { console.error(`❌ ${pxChanged.length} 張畫面變了：${pxChanged.map(([r_]) => r_).join('、')}`); fail += 1 }
+if (pxDimensions.length) { console.error(`❌ ${pxDimensions.length} 張尺寸變了：${pxDimensions.map(([r_]) => r_).join('、')}`); fail += 1 }
 if (pxNew.length) { console.error(`❌ ${pxNew.length} 張沒被 receipt 涵蓋：${pxNew.join('、')}`); fail += 1 }
 if (pxMissing.length) {
   console.error(`❌ receipt 裡有 ${pxMissing.length} 張卡圖已不存在：${pxMissing.join('、')}`)
   console.error('   公開過的卡圖被刪＝那份綁定失效，要嘛把圖找回來，要嘛重跑 --record 並說明為什麼刪。')
   fail += 1
 }
-if (!pxChanged.length && !pxNew.length && !pxIncomparable.length) console.log(`   ✅ ${unchangedLabel}`)
+if (!pxChanged.length && !pxDimensions.length && !pxNew.length && !pxIncomparable.length) console.log(`   ✅ ${unchangedLabel}`)
 
-if (r.cards?.[0]?.method === 'file_bytes_fallback') {
+const hasEncodedByteFallback = [...recorded.values(), ...now.values()].some((card) => card?.method === 'file_bytes_fallback')
+if (hasEncodedByteFallback) {
   console.warn('\n⚠ 像素 hash 退化成檔案 bytes（PIL 不可用）— PNG 重壓縮會誤報，這是已知退化不是驗過了')
 }
 if (fail) { console.error(`\nFAIL: ${fail} 項 — 卡圖與資料源不同步`); process.exit(1) }
 if (reconciliationMode) {
   console.log('\nPASS: 已公開 artifact identity 與追認 baseline 均未漂移（未 rerender；不提供 source→PNG provenance）')
 } else {
-  console.log('\nPASS: 卡圖綁定的資料源、renderer、像素三者皆與出圖時一致')
+  console.log(hasEncodedByteFallback
+    ? '\nPASS: 資料源與 renderer 一致；含 file_bytes_fallback 的卡只證 encoded bytes 一致，未證 prior pixels 不變'
+    : '\nPASS: 卡圖綁定的資料源、renderer、像素三者皆與出圖時一致')
 }
