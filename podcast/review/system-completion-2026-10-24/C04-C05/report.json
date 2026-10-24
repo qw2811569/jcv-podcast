@@ -1,0 +1,137 @@
+{
+  "schema": "c04-c05-event-runtime-r2-report/v1",
+  "status": "READY_FOR_ROOT_PI_REVIEW",
+  "formal": false,
+  "whole_system_complete": false,
+  "node": "v22.22.2",
+  "changed_paths": [
+    "podcast/tools/lib/event-runtime-scope.mjs",
+    "podcast/tools/prepare-cowork-materials.mjs",
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/check-cowork-brief.mjs",
+    "podcast/tools/lib/podcast-author-context.mjs",
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs"
+  ],
+  "after_pins": {
+    "podcast/tools/lib/event-runtime-scope.mjs": {
+      "bytes": 21858,
+      "sha256": "74b53a5b23047cf560a20a847069f81733786063f4d6e382d93da072debf97fd"
+    },
+    "podcast/tools/prepare-cowork-materials.mjs": {
+      "bytes": 25441,
+      "sha256": "52e90afdb354255becd51ef071f9ea7f0fc81a899d4f868ed2b371afb21e703c"
+    },
+    "podcast/tools/build-cowork-brief.mjs": {
+      "bytes": 157852,
+      "sha256": "80c0612e9424e9488d8dc6fe925b6a0afb72307b998f36e2b0ec7f14d24b0dbf"
+    },
+    "podcast/tools/check-cowork-brief.mjs": {
+      "bytes": 13694,
+      "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"
+    },
+    "podcast/tools/lib/podcast-author-context.mjs": {
+      "bytes": 15310,
+      "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1"
+    },
+    "podcast/tools/event-runtime-scope.test.mjs": {
+      "bytes": 16459,
+      "sha256": "34f1e049e2b8d8ef5221f9779100d87f860b334a1bd9d3f47f0669bb65092fee"
+    },
+    "podcast/tools/prepare-cowork-materials.test.mjs": {
+      "bytes": 27943,
+      "sha256": "d41b1556b88478d143b1f7018d824d88fa65b2aeaef0c42164edd33f0a10bf4d"
+    },
+    "podcast/tools/build-cowork-brief.test.mjs": {
+      "bytes": 251694,
+      "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90"
+    },
+    "podcast/tools/check-cowork-brief.test.mjs": {
+      "bytes": 19364,
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+    },
+    "podcast/tools/lib/event-runtime-context.test.mjs": {
+      "bytes": 3173,
+      "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00"
+    }
+  },
+  "runs": [
+    {
+      "name": "baseline",
+      "argv": "node --test podcast/tools/event-runtime-scope.test.mjs podcast/tools/prepare-cowork-materials.test.mjs podcast/tools/build-cowork-brief.test.mjs podcast/tools/lib/event-runtime-context.test.mjs podcast/tools/check-cowork-brief.test.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "env": {
+        "NODE_OPTIONS": ""
+      },
+      "exit": 1,
+      "tests": 210,
+      "pass": 209,
+      "fail": 1,
+      "stdout": "baseline.stdout",
+      "stderr": "baseline.stderr"
+    },
+    {
+      "name": "r1-driver-red",
+      "argv": "node podcast/review/system-completion-2026-10-24/C04-C05/drivers.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "env": {},
+      "exit": 1,
+      "cases": 45,
+      "pass": 41,
+      "fail": 4,
+      "stdout": "drivers.stdout",
+      "stderr": "drivers.stderr"
+    },
+    {
+      "name": "r1-driver-after",
+      "argv": "node podcast/review/system-completion-2026-10-24/C04-C05/drivers.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "env": {},
+      "exit": 1,
+      "cases": 45,
+      "pass": 43,
+      "fail": 2,
+      "harness_boundaries": [
+        "B3 driver did not pass narrow offline marketTransport",
+        "B5 product rejection is not wrapped as expected rejection by old driver"
+      ],
+      "stdout": "drivers-green.stdout",
+      "stderr": "drivers-green.stderr"
+    },
+    {
+      "name": "final-owned-suite",
+      "argv": "node --test podcast/tools/event-runtime-scope.test.mjs podcast/tools/prepare-cowork-materials.test.mjs podcast/tools/build-cowork-brief.test.mjs podcast/tools/lib/event-runtime-context.test.mjs podcast/tools/check-cowork-brief.test.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "env": {
+        "NODE_OPTIONS": "",
+        "TMPDIR": "unset: existing IMAP isolated-root test requires OS /tmp"
+      },
+      "exit": 0,
+      "tests": 253,
+      "pass": 253,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "seconds": 57.969097608999995,
+      "stdout": "final-suite.stdout",
+      "stderr": "final-suite.stderr"
+    }
+  ],
+  "boundaries": {
+    "B1": "resolved_owned",
+    "B2": "resolved_owned",
+    "B3": "resolved_owned_true_offline_owned_test",
+    "B4": "resolved_owned",
+    "B5": "resolved_owned",
+    "B6": "resolved_owned",
+    "B7": "resolved_owned",
+    "C06": "preserved_owned_suite_not_controller_accepted"
+  },
+  "node24_verified": false,
+  "dependency_install_or_stub": false,
+  "temporary_fixture_boundary": "Owned fixtures clean up after themselves. Final suite could not set TMPDIR to evidence/tmp because two existing C06/IMAP tests reject non-/tmp isolated roots; the attempted run failed 251/253 only for IMAP_LOCAL_READER_REQUIRES_ISOLATED_ROOT and was overwritten by the required green run."
+}
