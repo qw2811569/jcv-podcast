@@ -1,0 +1,15 @@
+{
+  "seal": "f690c0978cf92c3b2551b7a54842fc52f9210163",
+  "seed": "66ea6a6feac8e55b781f057125aa8fad8efd0e82",
+  "candidate": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+  "source_changed_paths": [
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/lib/event-runtime-scope.mjs"
+  ],
+  "native_paths": 78,
+  "native_old_new_blobs_exact": true,
+  "other_eight_scope_unchanged": true,
+  "reference_unchanged": true,
+  "protected_base_pins_exact": 14,
+  "accepted": false
+}

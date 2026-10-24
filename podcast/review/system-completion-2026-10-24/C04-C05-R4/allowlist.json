@@ -1,0 +1,6 @@
+{
+  "paths": [
+    "podcast/tools/lib/event-runtime-scope.mjs",
+    "podcast/tools/event-runtime-scope.test.mjs"
+  ]
+}

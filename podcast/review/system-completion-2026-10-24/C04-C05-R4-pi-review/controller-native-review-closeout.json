@@ -1,0 +1,149 @@
+{
+  "schema": "c04-r4-controller-native-review-closeout/v1",
+  "at": "2026-10-24T02:43:36.008329+00:00",
+  "thread": "9d27bfef-e818-4cc8-99b6-2c05c1cd6f55",
+  "functions_cell": 160,
+  "review_calls": 1,
+  "native_final_timestamp": "2026-10-24T02:42:21.773Z",
+  "native_stop_reason": "stop",
+  "mcp_isError": false,
+  "mcp_transport_completed": true,
+  "verdict": "ACCEPT_NARROW",
+  "source_blockers": [],
+  "source_seal": "f690c0978cf92c3b2551b7a54842fc52f9210163",
+  "accepted_base": "f709ca7c283e6e49c60012bdeb39e01574895d62",
+  "source_adopted_by_worker": false,
+  "candidate_clean": true,
+  "pi_manifest_files_verified": 86,
+  "all_current_inventory_checks": 259,
+  "snapshot_raw_bytes": 38443,
+  "snapshot_raw_sha256": "6734da71d9f51601fed062f17ebcb3cda1cd6d89541860a56b65dcb57d426347",
+  "before_after_raw_bytes_exact": true,
+  "errors": [],
+  "logical59": {
+    "distinct": 59,
+    "pass": 59,
+    "fail": 0,
+    "each_fixed_driver_run_once": true,
+    "original_name_set_exact": true,
+    "all_original57_preserved": true,
+    "stream_counts": [
+      44,
+      7,
+      3,
+      2,
+      3
+    ],
+    "request_1_plus4_vs_reference_2_plus3_discrepancy_disclosed": true,
+    "assertions_expected_body_case_selection_unchanged": true,
+    "all_path_only_transforms_reversible": true
+  },
+  "independent_table": {
+    "rows": 38,
+    "pass": 38,
+    "fail": 0,
+    "all_original_ten_suffixes_positive_negative": true,
+    "floor_before_equal_after_airdate_upper_future_pending_deferred": true,
+    "case_trailingdot_IPv4_IPv6_dotless_same_domain_normalized_duplicate": true,
+    "bound_read_ignores_unbound_current_forward_register": true,
+    "not_added_to_original59_or_union444_coverage": true
+  },
+  "controller_suite": {
+    "node": "v24.13.1",
+    "completed": true,
+    "invocations": 1,
+    "unique_entry_files": 10,
+    "tests": 444,
+    "pass": 444,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0,
+    "seconds": 67.95832705497742,
+    "lossless_gzip_raw_SHA_footer_current17_pins_exact": true,
+    "rerun_by_reviewer": false,
+    "original442_assertions_retained_plus2_owned_table_tests": true
+  },
+  "controller_product_reruns_here": 0,
+  "original_request_stream_count_correction": {
+    "incorrect_label_last_two": [
+      1,
+      4
+    ],
+    "immutable_actual_stream_counts": [
+      44,
+      7,
+      3,
+      2,
+      3
+    ],
+    "total59_and_all_original_names_assertions_unchanged": true,
+    "original_work_order_prompt_not_rewritten": true
+  },
+  "review_quality_limits_preserved": [
+    "Initial non-PTY wrapper yield attempts lack separately named partial streams/exits among delivered author artifacts; only completed union receipts available. No missing attempt recreated or inferred successful/failed.",
+    "Author union TAP lacks independently resolved executable/process.version receipt; author environment_overrides={} is a declaration. Actual Node24 independent drivers and controller union used instead.",
+    "Committed domain unit table does not enumerate every suffix; this reviewer independently verified all ten positive/negative plus exact algorithm, without claiming committed coverage is exhaustive.",
+    "Historical overwritten author failed TMPDIR 251/253 raw remains unavailable; historical independent review negatives preserved.",
+    "Fixture/transport-local evidence is not official live data, real Claude/native exchange, formal or complete system evidence."
+  ],
+  "pins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/report.md",
+      "bytes": 12194,
+      "sha256": "7149286be9101193f6863eda96a5d8f3fd347b7957d88cf9516ba1c8e077c11a"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/summary.json",
+      "bytes": 5687,
+      "sha256": "f51c701ebaeabc7e9a886c87d09b67483e53ec382fa589cd6af21eacc6535edd"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/case-results.json",
+      "bytes": 10735,
+      "sha256": "a0eba2c211139dfb442270af06e3eeae11ec3dbbc62c0fe13e6108b582831160"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/evidence-manifest.json",
+      "bytes": 13426,
+      "sha256": "efca33a1cbe566d5ab20c19dffd5e832543627ba29bd04c68890301417170867"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/final-verification.json",
+      "bytes": 746,
+      "sha256": "75499c84ff3918b18e2094bbe133b626c8c5dba13a344fe30804b9f98e6d90f3"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/native-session-final.json",
+      "bytes": 4208,
+      "sha256": "76735d7ead7458f6e420d0f97476f4e3ccf3d4540af8cb9965bb438568d39c04"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/native-final.txt",
+      "bytes": 591,
+      "sha256": "dbae6b7f5e5dd1e020d637a906dab157503e734fed074b7acedcf50a8bf97fc6"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/native-pi-envelope.json",
+      "bytes": 1394,
+      "sha256": "43403d8ef0be5caf58b0466333e2ea569647026ac2584c6579a83a67f5d73e54"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/source-subject.json",
+      "bytes": 12161,
+      "sha256": "fa55a69b5f175c43f563ddb13a7c6f13d4230a000c2d3aa974d52d48d37aac6b"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/prompt.md",
+      "bytes": 5458,
+      "sha256": "d8d907e26bdfff5ab30dfc564aa14e18bd55a456b1c8389f5b7c33f7a56ea22b"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/invocation.json",
+      "bytes": 530,
+      "sha256": "2507bda9c089779312831e77055e31e125e29d60afa6f442b416e47cea48cd87"
+    }
+  ],
+  "native_formal_system_C02_S2_signed": false
+}

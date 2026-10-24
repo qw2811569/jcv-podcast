@@ -1,0 +1,11 @@
+{
+  "original_distinct_cases": 59,
+  "own_pass": 59,
+  "fail": 0,
+  "author_before": "57/2",
+  "author_after": "59/0",
+  "author_raw_files_exact": 55,
+  "author_transforms_exact_reversible": 7,
+  "controller_union": "444/444 Node24, not rerun",
+  "retained_unit_assertions": true
+}

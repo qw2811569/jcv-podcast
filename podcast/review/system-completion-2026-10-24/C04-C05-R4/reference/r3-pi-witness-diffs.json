@@ -1,0 +1,33 @@
+{
+  "changes": "absolute source/import/fixture-driver location only; no assertions, expectations or cases changed",
+  "drivers": [
+    {
+      "path": "fixtures.mjs",
+      "reference_sha256": "e83b6d348989a658b6b6b955ec1943d4562049b76e1ed52808b8568fee93f8f0",
+      "generated_sha256": "28407e6c46781546245006f2af2bc65ffb2657375b1e5abc06f1946013c93da3",
+      "diff": "--- immutable-reference/fixtures.mjs\n+++ own/fixtures.mjs\n@@ -3,7 +3,7 @@\n import os from 'node:os'\n import crypto from 'node:crypto'\n import { pathToFileURL } from 'node:url'\n-const C='/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024'\n+const C='/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024'\n const tools=path.join(C,'podcast/tools')\n const load=relative=>import(pathToFileURL(path.join(tools,relative)))\n const {projectEventRuntimeScope:project,readEventRuntimeScope:read,writeEventRuntimeScope:write}=await load('lib/event-runtime-scope.mjs')\n",
+      "transform_reversible": true
+    },
+    {
+      "path": "r1-matrix.mjs",
+      "reference_sha256": "cc3354cca57a0a9fca426625d9f1060b41723992f69b666fb721e3db30af6aec",
+      "generated_sha256": "340811ac58f43c00333924330cca3fdeed25f3481c184cb9261f44c4e3574969",
+      "diff": "--- immutable-reference/r1-matrix.mjs\n+++ own/r1-matrix.mjs\n@@ -3,9 +3,9 @@\n import os from 'node:os'\n import assert from 'node:assert/strict'\n import {pathToFileURL} from 'node:url'\n-const C=\"/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024\"\n+const C=\"/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024\"\n const T=C+'/podcast/tools'\n-const original=\"/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024/podcast/review/system-completion-2026-10-24/C04-C05/reference/C04-C05-event-runtime-first-pi-review/drivers.mjs\"\n+const original=\"/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3/reference/first-review-fixture-driver.mjs\"\n let prefix=fs.readFileSync(original,'utf8').split('\\ntry {')[0].replaceAll('/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-combined-review-20261023',C)\n prefix+='\\nexport {fixture,callerFixture,basic,put,get,receipt,sha,cleanups,build,materials,write,read,project,writeBrief,check,context,temp};'\n const H=await import('data:text/javascript;base64,'+Buffer.from(prefix).toString('base64'))\n",
+      "transform_reversible": true
+    },
+    {
+      "path": "normal-chain.mjs",
+      "reference_sha256": "776d83dba1ce710d76151344924aaab7bafb314f43e937bda9d0b18700c47c16",
+      "generated_sha256": "3379cfbb6d4f700535d137afb303e9292eba6103cccf11e7d16557e792bfd018",
+      "diff": "--- immutable-reference/normal-chain.mjs\n+++ own/normal-chain.mjs\n@@ -6,7 +6,7 @@\n import {spawnSync} from 'node:child_process'\n import {pathToFileURL} from 'node:url'\n import {callerFixture,basic,put,get,receipt,sha,cleanups,build,materials,write,project,writeBrief,check,context} from './fixtures.mjs'\n-const C='/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024',T=C+'/podcast/tools'\n+const C='/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024',T=C+'/podcast/tools'\n const {collectResearchNews}=await import(pathToFileURL(T+'/collect-research-news.mjs'))\n const {resolveActualMarketAsOf}=await import(pathToFileURL(T+'/prepare-cowork-materials.mjs'))\n const {checkEditorialIntake}=await import(pathToFileURL(T+'/check-editorial-intake.mjs'))\n",
+      "transform_reversible": true
+    },
+    {
+      "path": "consumer-probes.mjs",
+      "reference_sha256": "c4a2df8cc9cda8aebdd797f214f17e66aa50eca80bb30bb37a8aa29c242fbbcb",
+      "generated_sha256": "7af1a3f2fca79322ac9275f7a0a07a07c773911578fed9e94d2dc8b4fe5f20a5",
+      "diff": "--- immutable-reference/consumer-probes.mjs\n+++ own/consumer-probes.mjs\n@@ -5,7 +5,7 @@\n import assert from 'node:assert/strict'\n import {pathToFileURL} from 'node:url'\n import {basic,temp,put,receipt,cleanups,project,write,context} from './fixtures.mjs'\n-const C='/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024',T=C+'/podcast/tools'\n+const C='/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024',T=C+'/podcast/tools'\n const {preparePriorDebt}=await import(pathToFileURL(T+'/prepare-prior-debt.mjs'))\n const {checkFridayEvents}=await import(pathToFileURL(T+'/check-friday-events.mjs'))\n const s=fs.readFileSync(T+'/check-friday-events.test.mjs','utf8')\n",
+      "transform_reversible": true
+    }
+  ]
+}

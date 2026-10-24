@@ -1,0 +1,329 @@
+{
+  "all_76_artifacts_snapshot": "before.json and after.json, now losslessly archived as before.json.gz and after.json.gz",
+  "raw_manifest_files_exact": 55,
+  "transforms": [
+    {
+      "working": "fixtures.mjs",
+      "before": {
+        "bytes": 5363,
+        "sha256": "28407e6c46781546245006f2af2bc65ffb2657375b1e5abc06f1946013c93da3"
+      },
+      "after": {
+        "bytes": 5306,
+        "sha256": "2d9e291e18b803d8195e9d62694bc25dc46066cd9d82e64ab54c3c947201d3e9"
+      },
+      "path_only_exact": true,
+      "reversible": true,
+      "unified_diff_exact": true
+    },
+    {
+      "working": "first-review-fixture-driver.mjs",
+      "before": {
+        "bytes": 17339,
+        "sha256": "fe784b5fd1289d9432d92c1d2a93975ee68e08dc4fec570aff034b557b42bd3a"
+      },
+      "after": {
+        "bytes": 17276,
+        "sha256": "27696b00fa4095e917db5d2e25c6864e526c5ba307073d6ccac2c90a363d2954"
+      },
+      "path_only_exact": true,
+      "reversible": true,
+      "unified_diff_exact": true
+    },
+    {
+      "working": "r1-matrix.mjs",
+      "before": {
+        "bytes": 20263,
+        "sha256": "340811ac58f43c00333924330cca3fdeed25f3481c184cb9261f44c4e3574969"
+      },
+      "after": {
+        "bytes": 20098,
+        "sha256": "e60034231d5521584aaa57085896c21543d40aae6df6e97fcdbd873e49301f15"
+      },
+      "path_only_exact": true,
+      "reversible": true,
+      "unified_diff_exact": true
+    },
+    {
+      "working": "normal-chain.mjs",
+      "before": {
+        "bytes": 11510,
+        "sha256": "3379cfbb6d4f700535d137afb303e9292eba6103cccf11e7d16557e792bfd018"
+      },
+      "after": {
+        "bytes": 11453,
+        "sha256": "9874f01a3c6f7352532712cdf2923bf3541d375f9bd05b845640336c0fc9d9d3"
+      },
+      "path_only_exact": true,
+      "reversible": true,
+      "unified_diff_exact": true
+    },
+    {
+      "working": "consumer-probes.mjs",
+      "before": {
+        "bytes": 4848,
+        "sha256": "7af1a3f2fca79322ac9275f7a0a07a07c773911578fed9e94d2dc8b4fe5f20a5"
+      },
+      "after": {
+        "bytes": 4791,
+        "sha256": "222d6307739623a2725c9c40fb21c9782fcd7a9e5a434b6e4b365a2d36cc5691"
+      },
+      "path_only_exact": true,
+      "reversible": true,
+      "unified_diff_exact": true
+    },
+    {
+      "working": "friday-compatibility.mjs",
+      "before": {
+        "bytes": 3388,
+        "sha256": "ececa57929cfa78329a414ca16a466940db58f5bed69a1a2364bf398671fe87e"
+      },
+      "after": {
+        "bytes": 3331,
+        "sha256": "7abe7a47a6b79e2e4563529a4e1add3d8f2078c0a0e0d74c8c089fafc7fe2991"
+      },
+      "path_only_exact": true,
+      "reversible": true,
+      "unified_diff_exact": true
+    },
+    {
+      "working": "positive-boundaries-complete-fixture.mjs",
+      "before": {
+        "bytes": 7524,
+        "sha256": "725b5a2bead662555b47e4b350dcad3c989121e52f5dddd9effa4f2124cfc073"
+      },
+      "after": {
+        "bytes": 7467,
+        "sha256": "7ba3e7190712de0b98ae6974b7dbe50611bb4edf76063eec30ce6e075a7dee68"
+      },
+      "path_only_exact": true,
+      "reversible": true,
+      "unified_diff_exact": true
+    }
+  ],
+  "driver_runs": [
+    {
+      "phase": "before",
+      "driver": "r1-matrix",
+      "argv": "node podcast/review/system-completion-2026-10-24/C04-C05-R4/author/working/r1-matrix.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "runtime_from_stream": "v22.22.2",
+      "exit": 0,
+      "case_rows": 44,
+      "pass": 44,
+      "fail": 0,
+      "stdout": {
+        "bytes": 15138,
+        "sha256": "fcdbf231c2c6435c1d2a2cd2b373a8c270479435b8dbb0c4779864393a3f7a3e"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "phase": "before",
+      "driver": "normal-chain",
+      "argv": "node podcast/review/system-completion-2026-10-24/C04-C05-R4/author/working/normal-chain.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "runtime_from_stream": "v22.22.2",
+      "exit": 0,
+      "case_rows": 7,
+      "pass": 7,
+      "fail": 0,
+      "stdout": {
+        "bytes": 12644,
+        "sha256": "ddf880a4c9bf4e6ab93e42dd4108016262b5f88463b3e41507f58b0846c96c55"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "phase": "before",
+      "driver": "consumer-probes",
+      "argv": "node podcast/review/system-completion-2026-10-24/C04-C05-R4/author/working/consumer-probes.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "runtime_from_stream": "v22.22.2",
+      "exit": 0,
+      "case_rows": 3,
+      "pass": 3,
+      "fail": 0,
+      "stdout": {
+        "bytes": 2459,
+        "sha256": "ef7e4f262e0ed5468817068e03d87622088044d9e481653556e4b2801b612750"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "phase": "before",
+      "driver": "friday-compatibility",
+      "argv": "node podcast/review/system-completion-2026-10-24/C04-C05-R4/author/working/friday-compatibility.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "runtime_from_stream": "v22.22.2",
+      "exit": 1,
+      "case_rows": 2,
+      "pass": 1,
+      "fail": 1,
+      "stdout": {
+        "bytes": 3869,
+        "sha256": "3a889e01237f7a9f3cf8e503a2e839be5b6709e349a8422582289d5665ae0216"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "phase": "before",
+      "driver": "positive-boundaries-complete-fixture",
+      "argv": "node podcast/review/system-completion-2026-10-24/C04-C05-R4/author/working/positive-boundaries-complete-fixture.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "runtime_from_stream": "v22.22.2",
+      "exit": 1,
+      "case_rows": 3,
+      "pass": 2,
+      "fail": 1,
+      "stdout": {
+        "bytes": 3330,
+        "sha256": "2074e4d9f0e260809258c09fcee57db36680f79d86cdd7f53707e2406a22f652"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "phase": "after",
+      "driver": "r1-matrix",
+      "argv": "node podcast/review/system-completion-2026-10-24/C04-C05-R4/author/working/r1-matrix.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "runtime_from_stream": "v22.22.2",
+      "exit": 0,
+      "case_rows": 44,
+      "pass": 44,
+      "fail": 0,
+      "stdout": {
+        "bytes": 15138,
+        "sha256": "c79206ad69c9d6721bdc9580acb22f1b2f04db32f2569171427d0b03dcd7cbe1"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "phase": "after",
+      "driver": "normal-chain",
+      "argv": "node podcast/review/system-completion-2026-10-24/C04-C05-R4/author/working/normal-chain.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "runtime_from_stream": "v22.22.2",
+      "exit": 0,
+      "case_rows": 7,
+      "pass": 7,
+      "fail": 0,
+      "stdout": {
+        "bytes": 12644,
+        "sha256": "ddf880a4c9bf4e6ab93e42dd4108016262b5f88463b3e41507f58b0846c96c55"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "phase": "after",
+      "driver": "consumer-probes",
+      "argv": "node podcast/review/system-completion-2026-10-24/C04-C05-R4/author/working/consumer-probes.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "runtime_from_stream": "v22.22.2",
+      "exit": 0,
+      "case_rows": 3,
+      "pass": 3,
+      "fail": 0,
+      "stdout": {
+        "bytes": 2459,
+        "sha256": "ef7e4f262e0ed5468817068e03d87622088044d9e481653556e4b2801b612750"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "phase": "after",
+      "driver": "friday-compatibility",
+      "argv": "node podcast/review/system-completion-2026-10-24/C04-C05-R4/author/working/friday-compatibility.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "runtime_from_stream": "v22.22.2",
+      "exit": 0,
+      "case_rows": 2,
+      "pass": 2,
+      "fail": 0,
+      "stdout": {
+        "bytes": 2610,
+        "sha256": "76abbf252c74dd9434ec34f0af182f2d0f02f5124252b08b91ce04f5ea5ebc1a"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "phase": "after",
+      "driver": "positive-boundaries-complete-fixture",
+      "argv": "node podcast/review/system-completion-2026-10-24/C04-C05-R4/author/working/positive-boundaries-complete-fixture.mjs",
+      "cwd": "/workspace/jcv-podcast",
+      "runtime_from_stream": "v22.22.2",
+      "exit": 0,
+      "case_rows": 3,
+      "pass": 3,
+      "fail": 0,
+      "stdout": {
+        "bytes": 4212,
+        "sha256": "5e96ef066923bc5d9f55cbd1dc9162ba07bc4736524a025838c36a196a112b6e"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "all_before_after_names_exact": true,
+  "union": {
+    "argv": "node --test --test-concurrency=1 podcast/tools/event-runtime-scope.test.mjs podcast/tools/prepare-cowork-materials.test.mjs podcast/tools/build-cowork-brief.test.mjs podcast/tools/lib/event-runtime-context.test.mjs podcast/tools/check-cowork-brief.test.mjs podcast/tools/prepare-prior-debt.test.mjs podcast/tools/lib/prior-debt-context.test.mjs podcast/tools/run-cowork-handoff.test.mjs podcast/tools/lib/friday-fixed-units.test.mjs podcast/tools/run-podcast-delivery-job.test.mjs",
+    "cwd": "/workspace/jcv-podcast",
+    "exit": 0,
+    "counts": {
+      "tests": 444,
+      "pass": 444,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "runtime": "v22.22.2 declared by report/suite; union raw itself has no process.version or resolved executable receipt",
+    "footer": [
+      "# suites 0",
+      "# pass 444",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0",
+      "# duration_ms 209186.952922",
+      "4.367221",
+      " 0",
+      "# duration_ms 210605.298457"
+    ]
+  },
+  "quality_limitations": [
+    "Initial non-PTY wrapper yield attempts have no separately named partial stdout/stderr/exit in the 76 delivered artifacts; only completed union streams and exit are available. Do not reconstruct the missing wrapper attempts.",
+    "Author env_overrides={} is a declared value in report/raw-manifest, not an independently captured complete environment.",
+    "Historical overwritten R1/R2 failed raw remains unavailable."
+  ],
+  "not_used_as_pi_node24_acceptance": true
+}

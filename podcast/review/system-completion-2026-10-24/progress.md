@@ -16,8 +16,10 @@ Ruling: 新 branch 基於 E60845080（runtime 等於 Hf121923d），原 H/T/E �
 Graph Verify：jcv-podcast-temp-review，generation2026-10-07T03:37:38Z；父已check15paths與tools/workflows scopes：tools excluded、workflow not_tracked。精確 source read/rg fallback，不 reindex，不以 graph 缺席作產品結論。
 
 Task1 C14-CI: pending
-Task2 C04-C05: pending
+Task2 C04-C05: R4 source已採完整九實變；全C04/native/formal仍待
 Task3 C08: source accepted622f12；native web／real-episode往返仍待驗
+Task3a C02-S1: source acceptedf709ca7c；S2完整binding/consumer/fence待C04接受後exclusive施工
+Task3b C11-Pixel: 真Cloud四檔回收、Node24直接153/153；原Pi source審進行中，未接受
 Task4 exact integration/CI/native: pending
 Task5 live/native product: pending
 Task6 closeout73: pending
@@ -69,3 +71,27 @@ C02 S1 primitive新真Cloud：base622f12／seed7201e60993a57175508bfe77f4089238e
 02:03Z C11當版缺口已獨立7個真CLI synthetic case定位，同RGBA因decoder label不同在兩caller拒；舊R6 decoder僅reference，整R6 REJECT不變。新Pi設計thread5100e09c-1137-4974-871a-387a868e7cc5／native02:02:42.493Z ADOPT_WITH_MODIFICATIONS，MCP正常完成；root採四paths portable-first/invalid及limit terminal/unsupported envelope+CRC/已證static限定跨method/兩caller合法相同dims+真SHA/兩舊assert替代正負例。C11-pi-design-review/，source尚未接受；新Cloud seed41b9951d26668706e9b124997341e8663856310d正真submit，只到SOURCE_PIXEL_DECODER_ACCEPTED，不重開EP64/不改phase6/正式資料。
 
 C04R3已回真native356893B/SHAd511aad8、seal b7bea803，controller Node24十檔去重442/442/0skip；root已送原Pi9d27bfef一次接受審，source仍未採。C14兩task十二source則送原全案plan Pi f689ba75一次source工程覆核（未找到C14專用thread，不冒稱既有工程審）。完整Friday單輪真footer806/805PASS/1FAIL/0skip，Node kernel exit1；唯一asyncguard2000ms案再單次isolated 1/1/exit0/287778ms，原assert/timeouts全保，不能抹fullRED或斷言flake/ASR因果。原30目標為29PASS＋1深入新asyncRED。controller誤設1800s外層以精確ownwrapper SIGSTOP避免誤kill，nativeNode/Chrome無signal；先封Z/kernel256，再SIGCONT，wrapper自然exit1無TimeoutExpired。全套／四required CI均未接受；源封件與負件各層保。
+
+02:28Z source主場已固定commit/push f709ca7c283e6e49c60012bdeb39e01574895d62（C08六檔＋S1三實改），原H/E/main HEAD未移。S1原raw.diff空白context被cached whitespacecheck列trailing whitespace，原diff不改；source/test/progress窄check0與whitespace-data-caveat.json分層，沒有全域放寬。
+
+C04 R3原Pi native02:05:00.919Z REJECT：原54全部PASS，新增5邊界3PASS/2RED，59distinct=57PASS/2RED。B4 evidence早於eventfloor仍錯resolved，及mops.twse.com.tw/www.cna.com.tw合法compound-domain被錯擋，均既有validator契約。0source採；原nativefinal封後精確idletransport SIGTERM，MCP『pi exited null』另保，非重審。R4 task_e_6adc14badd448323aaa8a489201502b4／seed66ea6a6feac8e55b781f057125aa8fad8efd0e82／basef709，R3九delta只作UNACCEPTED startingpoint；新票僅event-runtime-scope helper/test兩檔。真native353760B/SHAdc33c7e9回收，candidate f690c0978cf92c3b2551b7a54842fc52f9210163，累積f709→final九實變delta81411B。controller Node24十檔union444/444/0skip、17pins前後exact；原Pi9d27同thread R4source覆核進行中。0採用，不以444綠代獨立59邊界。
+
+C14前輪原Pi native02:08:06.010Z REJECT：兩sharedfixture已保22雙市場rows，但六副本先把原兩row換23後filter<=22，兩pack皆空；重封parent只讓空資料自洽。F2與M1未見窄阻擋，完整Friday RED仍保。原wrapper從未TimeoutExpired，Pi誤讀root條件提醒為曾有exception的歷史轉述已另root-wrapper-history-clarification.json更正，不編造原件。R4 task_e_6adc15725bd88323bdd2b7b44ac026ff／seed43b8a981257f1b0492f691e497b477cfd75a7c55／basef709＋12delta明示UNACCEPTED startingpoint，只動六duplicatedhelpers；真native189734B/SHAf420af1c回收、seal07104272fb477ad5b6a42d36c97865f6fef529a6。六實際helper兩pack各2row與raw/parent保全通，但六canonical仍舊session_dates至10/01，真bothMarketsAdvancingSharePct六路全拒，不能只nonempty綠簽。Node24直接六檔一次執行中；root沿f689原Pi本輪source覆核已送，source0採用。另controller synthetic:true harness過窄的r0負件保，與canonical真RED分開。下一張session_dates六檔票只準備未submit，等Pi結論。
+
+C11 R2 task_e_6adc12db25748323b128be2dc6438956／seed41b9951d26668706e9b124997341e8663856310d／base622f12，native READY02:20:31Z唯一回收full132582B/SHAca1fdd42，四source pins逐blob exact；author Node22原153/153，controller Node24.13.1完整兩suite153/153/0skip/exit0，02:23:27Z完成。ordinary與完整scope兩真CLI各exit0、八張prior真ffmpeg/Pillow raworacle逐byteexact、16項postcondition PASS。原harness錯要求method不准migration的exit1保，無重跑CLI/改source。root沿5100原Pi一次source審已送，特別核supported-static跨method分類、canonical尺寸與PLTE/tRNS邊界三靜態注意處，未先冒動態RED或source接受；fullC11/native/formal未簽。
+
+CI admission最新權威rev87／SHA9c027d8d04f7b01f4acc9df13573b73b7831e655f4b5446b0b11c44bc70da737，check PASS；原外方owner02:01:54Z合法解除HOLD，admissionResumed true，CI VM RUNNING新IP34.81.250.1、boot1295c7d8-7358-4e4c-8291-a8d7cba0cda9。精確交接 /home/chenkuichen/app/test/.tmp/codex-handoffs/2026-10-24-ci-boot-observe.md 已讀；原P3 H排隊run39970356054/job120471084575/runner158於02:05:17自然started，只證啟動，不借為新H2綠；root未清他人HOLD/未重複dispatch。先前rev86 HOLD是歷史snapshot，現已不阻新同版整合CI。
+
+C09母帶真ASR已完成：offline large-v3/CPUint8/4threads/0install，01:32:24.999491Z→02:08:28.534607Z，2163.534586s、exit0。SRT36621B/SHAb19685c1、TXT25039B/SHAe959635a、逐字稿21575B/SHAf4ba12d0，433segments尾1455.6s在1459.416s母帶內。仍ASR_DRAFT，不冒human_reviewed/canonical binding。既有script-vs-delivery唯讀一次已跑exit0，30skipped/88added/40reword僅候選；中文數字使Arabic抽取in_script=0、unmatched=[]不等全部數字對，opening與4gram誤配另註。獨立31G＋13補充錄後addendum正在做，只寫C09新review；原A03稿面snapshot、本人裁示/詞庫/稿/音訊不變，不自動新增交易或詞彙歸屬。
+
+C04 R4 source正式窄採：原Pi9d27 native02:42:21.773Z ACCEPT_NARROW，MCP正常退出。固定59名稱全59PASS（實際drivers44+7+3+2+3；先前工單最後兩份1+4是分流文字誤標，原body/集合未改）；38獨立table rows全PASS分列，controller444不重跑。root重新核86份Pi原件、十source及16protected，Git f709→f690完整binary/full-index累積delta81411B/SHA b558a51b8b6e198cdb1903311681cd227e5aa2a8755e5ad76922f8d62b690c2d逐byte exact，才apply九實變，十scope postpins全match，無root自寫production hunk。第一次root preflight誤假設new helper在base已有，FileNotFoundError在apply前停止、source0mutation；改為先查Git tree且新增path需working path/symlink俱不存在，再精確套同一delta，原r0記錄保。C04-C05-R4-root-adoption/root-decision.json；原R2/R3 REJECT、作者弱runtime/初yield缺partial raw五限制照留，不補造。全C04/C02S2/native/formal仍未簽。
+
+C11 R2原Pi獨立實作審正常結束REJECT：F1合法palette unsupported在ordinary/scope新跨method錯放、F2非canonical02x2被洗成合法、F3 PLTE1/tRNS2錯分unsupported再filebytes放行。13觀測分層為2helper分類＋11consumer，6錯放行及5正確拒controls；原153未重跑。root四source及158原件fresh exact，source0採。原prompt稱author四檔diff漏helper的轉述由Pi原bytes更正：34137B/SHA1307eaad確有四headers及兩helper，不改作者原件，非產品REJECT原因。R3新task_e_6adc1a6a1b208323b109f2f589f8be03／seedeb06c44b291f480267a2f35ac06e6edc47325f9c／basef709，R2四路只作UNACCEPTED startingpoint，精確四paths修三反例及必要bounds/zipbomb/兩consumer回歸。新no-checkout+sparse控制樹allocated約42MB，保完整tools及所需manifest，未再複製553MB歷史圖文。只到SOURCE_PIXEL_DECODER_ACCEPTED，不改phase6/EP64budget。
+
+C14 R4原Pi正常結束REJECT，六canonical session_dates反例成立；root12sourcefresh exact。338份manifest read receipts有4個進行中版本在worker收尾後變動（REPORT、direct-six.stdout、pi-review-prompt、review-state），原清單/新pins都保，不能說338全部exact；source未變、footer最後30/30由Pi另觀察，六真RED不受影響。R5新task_e_6adc1b1a7ff08323b28f6505d58187e4／seeddd27db2062c605620809aa609d404c9e8611a423／basef709＋UNACCEPTED十二路起點；六helper真負件及24控制先保。已READY/full510356B/SHA147c75dc、seal5a1407cca9a171902388af3fca1ae756554ff220，Node24fresh六actual helper/consumer各回50、兩pack/refs及24負例保，直接六檔原命令一次執行中，終局後才固定審包交原Pi。這次未能證明完整六檔歷史fixture閉包，故使用完整隔離WT，不為省空間漏inputs。
+
+S2交集已核：24production與C14十二路只共享post-close-trigger.sh，加directtest再多post-close-trigger.test.mjs；R5 active六helpers交集0。postclose已有未採的RAW_FIRST/witness保全hunk，不能把穩定當accepted。S2待共享兩檔root採用版固定再fresh repin/exclusive施工，不從舊版開工後整檔覆蓋。C02-S2-work-order/C14-exact-intersection-readback.json。
+
+Shared context最新revision88/check PASS，SHA4c1e82db387b477de6bab450bf3f1ae0c966bea1ca4a34395653aae75e2489f4；CI admission已恢復界線沿rev87，不做VM操作。C08兩回傳檔另explicit fields唯讀請求成功，但工具仍未回owners/lastModifyingUser/ownedByMe/version；不由欄位缺席推檔案無owner，也不冒Claude同帳號獨證。Drive16checks窄PASS不變。
+
+C09 addendum已完成：script-comparison-draft/report.md、observations.json逐44id、verification.json及builder。876次SRT引用（含重複）/169原稿原句/35筆表格quote-timecode皆exact，433逐字稿行=SRT原句；20protected原件前後exact，6原輸入pins與ASR/audio期望hash皆符。個人開場、持有語氣及三條件重壓都保上下文，未配到的長尾排序只列待聽核；沒有由ASR產新交易、詞庫、裁示或human_reviewed/binding。

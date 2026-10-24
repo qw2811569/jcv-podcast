@@ -1,0 +1,9 @@
+**R4 覆核完成：ACCEPT_NARROW。**
+
+- 接受 subject 為 `f709ca7c` → `f690c097` 的完整累積 event delta，不只兩檔修正。
+- 固定 59 cases 全 PASS；有界表 38 列全 PASS。
+- controller 444/444 回執已核，未重跑 union。
+- 首末 pins 一致、candidate clean、scratch 空；R3 REJECT 與負件保留。
+- 未採用 source，不簽 native／formal／整系統；作者證據限制已列報告。
+
+報告：`/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-pi-review/report.md`

@@ -250,6 +250,7 @@ export function checkCoworkBrief({
       // canonical 是否仍一致由 producer（research prepare）在綁定當下負責。
       trackingUniverseAuthority: 'bound',
       priorDebtRef: actualRecord.value.required_inputs.find(input => input.role === 'previous_review_context_generated')?.path ?? null,
+      eventRuntimeScopeReceipt: actualRecord.value.required_inputs.find(input => input.role === 'event_runtime_scope') ?? null,
     })
   } catch (error) {
     errors.push(error.message)
