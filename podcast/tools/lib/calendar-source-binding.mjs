@@ -84,13 +84,16 @@ function writeCreate(root, rel, raw) {
   return refFor(rel, raw)
 }
 function withLock(root, effect) {
-  const rel = 'data/calendar-source-bundles.lock'; const lock = safe(root, rel)
-  fs.mkdirSync(path.dirname(lock), { recursive: true })
+  const rel = 'data/calendar-source-bundles.lock'; let lock
+  try { lock = safe(root, rel); fs.mkdirSync(path.dirname(lock), { recursive: true }) }
+  catch (error) { if (error instanceof CalendarSourceBindingError) throw error; fail('LOCK_INVALID', 'calendar source binding lock could not be prepared', error) }
   let fd
   try { fd = fs.openSync(lock, 'wx') }
   catch (error) { if (error.code === 'EEXIST') fail('BUSY', 'calendar source binding lock is busy', error); fail('LOCK_INVALID', 'calendar source binding lock could not be acquired', error) }
   let value, primary, cleanup
-  try { fs.writeFileSync(fd, `${process.pid}\n`); value = effect() } catch (error) { primary = error }
+  try { fs.writeFileSync(fd, `${process.pid}\n`) }
+  catch (error) { primary = error instanceof CalendarSourceBindingError ? error : new CalendarSourceBindingError('LOCK_INVALID', 'calendar source binding lock metadata could not be written', { cause: error }) }
+  if (!primary) { try { value = effect() } catch (error) { primary = error } }
   try { fs.closeSync(fd) } catch (error) { cleanup = error }
   try { fs.unlinkSync(lock) } catch (error) { cleanup ??= error }
   if (primary) throw primary
@@ -206,7 +209,7 @@ function fresh(root, bindingRef, expectedEpisode = null) {
   if (binding.view_ref.sha256!==pin.view_generation) fail('PIN_INVALID','view generation mismatch')
   return {binding,view,pin,intent,calendar:sources.annual,policy,registry:current.row}
 }
-function refForExisting(root,rel) { let raw; try { raw=fs.readFileSync(safe(root,rel)) } catch { fail('BOUND_ARTIFACT_MISSING',`${rel} is missing from an owned binding`) }; return refFor(rel,raw) }
+function refForExisting(root,rel) { let raw; try { raw=fs.readFileSync(safe(root,rel)) } catch (error) { if (error instanceof CalendarSourceBindingError) throw error; fail('BOUND_ARTIFACT_MISSING',`${rel} is missing from an owned binding`,error) }; return refFor(rel,raw) }
 
 export function readCalendarSourceBinding({podcastDir,bindingRef,episode,requiredRange=null}) {
   const root=boundary('ROOT_INVALID',()=>fs.realpathSync(podcastDir)); const result=boundary('SOURCE_INVALID',()=>fresh(root,bindingRef,episode))
