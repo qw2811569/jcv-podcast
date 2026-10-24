@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adc059b92708323aa805c2d402e060d"
+  ],
+  "exit": 1,
+  "at": "20261024T012329Z",
+  "stdoutSha256": "4191085dbd5ffe2e7f3b5145d99a62d9784dfec74690b6d8b0d8bac235f766ed"
+}

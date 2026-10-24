@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-10-24T01:10:43.809850+00:00",
+  "finished_at": "2026-10-24T01:10:43.813908+00:00",
+  "exit": 0,
+  "argv": [
+    "git",
+    "rev-parse",
+    "HEAD"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/baseline-local.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/baseline-local.stderr",
+  "stdout_sha256": "6445332414c1ad84ce4258e364fdb54e78c325fcba9530727b847b3b2ba2cec7",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

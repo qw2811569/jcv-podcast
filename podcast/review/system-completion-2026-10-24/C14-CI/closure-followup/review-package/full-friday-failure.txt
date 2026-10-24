@@ -1,0 +1,18 @@
+✖ failing tests:
+
+test at podcast/tools/friday-generation-integration.test.mjs:155:1
+✖ SYNTHETIC carousel original visible financial text REJECT repairs new capture and five gates (123102.987451ms)
+  AssertionError [ERR_ASSERTION]: new same-role carousel must pass original five gates
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024/podcast/tools/friday-generation-integration.test.mjs:210:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

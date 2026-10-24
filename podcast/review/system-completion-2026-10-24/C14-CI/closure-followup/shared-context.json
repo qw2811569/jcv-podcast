@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-10-24T01:10:44.746696+00:00",
+  "finished_at": "2026-10-24T01:10:44.840730+00:00",
+  "exit": 0,
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "check"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/shared-context.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/shared-context.stderr",
+  "stdout_sha256": "72b9a903b828a3468bb5ab7d432895a0213b3430453ac5e0b087ef94a615b45c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

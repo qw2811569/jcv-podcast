@@ -1,0 +1,29 @@
+{
+  "at": "2026-10-24T02:01:31.646262+00:00",
+  "nativePID": 3378163,
+  "nativeStartTicks": 102295143,
+  "nativeParentPID": 3378161,
+  "nativeState": "Z",
+  "kernelExitStatusRaw": 256,
+  "decodedNativeExitCode": 1,
+  "procStatRaw": "3378163 (MainThread) Z 3378161 3378157 3378157 0 -1 4227084 19819 37142172 0 11219 76 20 181296 34099 20 0 1 0 102295143 0 0 18446744073709551615 0 0 0 0 0 0 512 16781312 1024 1 0 0 17 2 0 0 0 0 0 0 0 0 0 0 0 0 256\n",
+  "wrapperPID": 3378161,
+  "wrapperStartTicks": 102295066,
+  "wrapperStateBeforeResume": "T",
+  "rawStdoutPath": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024/podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/controller-verify/friday.stdout",
+  "rawStdoutBytes": 99436,
+  "rawStdoutSha256": "ccd51fb4add0fa33fe380e7063f203fb8481d698441a39ec0cbb172743ea4008",
+  "rawStderrBytes": 0,
+  "footer": {
+    "tests": 806,
+    "pass": 805,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "sameNativePIDUninterrupted": true,
+  "nodeOrChromeSignals": [],
+  "controllerBudgetCorrectionOnly": true,
+  "wrapperResumeSignal": "SIGCONT after persisted kernel/byte receipts"
+}

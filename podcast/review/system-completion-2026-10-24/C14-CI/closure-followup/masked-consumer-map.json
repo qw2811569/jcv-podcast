@@ -1,0 +1,152 @@
+[
+  {
+    "path": "podcast/tools/friday-carousel-review-once.test.mjs",
+    "sourceSha256": "fcd77df40887af41c3c1f8cda1777892c51f900996a94f58b910cb075f374522",
+    "failCount": 3,
+    "sharedFixtureImports": [
+      {
+        "line": 29,
+        "text": "import {prepareFutureFridayCardFixture} from './testlib/friday-future-authority-fixture.mjs'"
+      }
+    ],
+    "cases": [
+      "✖ real sealed future sources include raw mirror/renderQA from absent to captured; no artificial authority (4897.397496ms)",
+      "✖ issued carousel full pipeline preserves original pair and rejects signed evidence drift (5640.571642ms)",
+      "✖ issued carousel full pipeline seals original REJECT pair (6222.174637ms)"
+    ],
+    "claimBoundary": "direct import association; downstream target branches were masked, exact downstream correctness still requires final execution"
+  },
+  {
+    "path": "podcast/tools/friday-future-authority-fixture.test.mjs",
+    "sourceSha256": "6da0e0db781e620af879005175a74db7d583e7c4e198e76c6ffd70a5501e4cb2",
+    "failCount": 2,
+    "sharedFixtureImports": [
+      {
+        "line": 7,
+        "text": "import { prepareFutureFridayCardFixture } from './testlib/friday-future-authority-fixture.mjs'"
+      }
+    ],
+    "cases": [
+      "✖ future Friday authority: true research seal, real Chrome and unchanged authority gates (4470.917006ms)",
+      "✖ issued Friday authority: timely producer issuance and original checker/render/prepare (4223.899176ms)"
+    ],
+    "claimBoundary": "direct import association; downstream target branches were masked, exact downstream correctness still requires final execution"
+  },
+  {
+    "path": "podcast/tools/friday-generation-integration.test.mjs",
+    "sourceSha256": "06489d2970e31a2fb25a420735076f9d0e5d2efeef2a78dcec681deff9e44a67",
+    "failCount": 1,
+    "sharedFixtureImports": [
+      {
+        "line": 15,
+        "text": "const {prepareFutureFridayCardFixture}=await import(pathToFileURL(`${TOOLS}/testlib/friday-future-authority-fixture.mjs`).href)"
+      },
+      {
+        "line": 156,
+        "text": " const {prepareGenerationFridayCardFixture}=await import('./testlib/friday-generation-authority-fixture.mjs')"
+      }
+    ],
+    "cases": [
+      "✖ SYNTHETIC carousel original visible financial text REJECT repairs new capture and five gates (6241.281449ms)"
+    ],
+    "claimBoundary": "direct import association; downstream target branches were masked, exact downstream correctness still requires final execution"
+  },
+  {
+    "path": "podcast/tools/friday-prereview-qa.test.mjs",
+    "sourceSha256": "56cabe3043577fdc0793b675df896c1f498d4c5136a5f2a1c828ed25b0fd4740",
+    "failCount": 1,
+    "sharedFixtureImports": [
+      {
+        "line": 14,
+        "text": "import {prepareFutureFridayCardFixture} from './testlib/friday-future-authority-fixture.mjs'"
+      }
+    ],
+    "cases": [
+      "✖ native production policy carousel full pipeline preserves original pair and rejects signed evidence drift (5073.125848ms)"
+    ],
+    "claimBoundary": "direct import association; downstream target branches were masked, exact downstream correctness still requires final execution"
+  },
+  {
+    "path": "podcast/tools/friday-recovery-carousel.test.mjs",
+    "sourceSha256": "4768846e745cb5a8732cd1d3bb103405aff9c60012cb1145bce959f3b2d4a3c6",
+    "failCount": 4,
+    "sharedFixtureImports": [
+      {
+        "line": 10,
+        "text": "import {prepareFutureFridayCardFixture} from './testlib/friday-future-authority-fixture.mjs'"
+      }
+    ],
+    "cases": [
+      "✖ R4 carousel recovery capture (5020.552559ms)",
+      "✖ R4 carousel recovery nonzero (4997.292143ms)",
+      "✖ R4 carousel recovery unknown (4896.488757ms)",
+      "✖ R4 carousel recovery live (5101.486966ms)"
+    ],
+    "claimBoundary": "direct import association; downstream target branches were masked, exact downstream correctness still requires final execution"
+  },
+  {
+    "path": "podcast/tools/friday-shared-qa.test.mjs",
+    "sourceSha256": "69d5e5bcc4f7f05b791484754c25363e0d98f62328fb42a119443a2b80aeffc3",
+    "failCount": 3,
+    "sharedFixtureImports": [
+      {
+        "line": 17,
+        "text": "const {prepareFutureFridayCardFixture}=await import(pathToFileURL(`${TOOLS}/testlib/friday-future-authority-fixture.mjs`).href)"
+      }
+    ],
+    "cases": [
+      "✖ peer companion QA scope write vs carousel (after-verified) (5175.899694ms)",
+      "✖ peer companion QA scope write vs carousel (busy-after-capture-peer) (5000.135328ms)",
+      "✖ peer companion QA scope write vs carousel (three-role) (5254.306993ms)"
+    ],
+    "claimBoundary": "direct import association; downstream target branches were masked, exact downstream correctness still requires final execution"
+  },
+  {
+    "path": "podcast/tools/lib/friday-prereview-overlay.test.mjs",
+    "sourceSha256": "a8bfc0e47411910827325fd2205c339fd2c3ee19767781ac4980e8f1e050af2e",
+    "failCount": 1,
+    "sharedFixtureImports": [
+      {
+        "line": 8,
+        "text": "import {prepareFutureFridayCardFixture} from '../testlib/friday-future-authority-fixture.mjs'"
+      }
+    ],
+    "cases": [
+      "✖ bounded prereview ignores unrelated nested audio aliases and large data; selected originals remain immutable (8410.009849ms)"
+    ],
+    "claimBoundary": "direct import association; downstream target branches were masked, exact downstream correctness still requires final execution"
+  },
+  {
+    "path": "podcast/tools/lib/friday-prereview-qa.test.mjs",
+    "sourceSha256": "7b339821127f10f3bb73ddb1c26ba5bef26d78c33ec36f67b6b65c318c3f9b91",
+    "failCount": 4,
+    "sharedFixtureImports": [
+      {
+        "line": 8,
+        "text": "import { prepareFutureFridayCardFixture } from '../testlib/friday-future-authority-fixture.mjs'"
+      }
+    ],
+    "cases": [
+      "✖ production renderer supplies native policy before any review; prereview inspection is repeatable and read-only (8414.487907ms)",
+      "✖ coordinator refuses missing-QA before either paid review (9040.994902ms)",
+      "✖ coordinator refuses wrong-number before either paid review (9735.510931ms)",
+      "✖ coordinator refuses OS-fallback-drift before either paid review (8738.666685ms)"
+    ],
+    "claimBoundary": "direct import association; downstream target branches were masked, exact downstream correctness still requires final execution"
+  },
+  {
+    "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+    "sourceSha256": "4da270e44940612c248c0fe57773d68fef8c525cfed621fc6ab72980ee0b7743",
+    "failCount": 1,
+    "sharedFixtureImports": [
+      {
+        "line": 166,
+        "text": "import {prepareFutureFridayCardFixture} from '../testlib/friday-future-authority-fixture.mjs'"
+      }
+    ],
+    "cases": [
+      "✖ fixed carousel capture/full reader tolerate scanner history upsert but reject sealed resource drift (6297.259082ms)"
+    ],
+    "claimBoundary": "direct import association; downstream target branches were masked, exact downstream correctness still requires final execution"
+  }
+]

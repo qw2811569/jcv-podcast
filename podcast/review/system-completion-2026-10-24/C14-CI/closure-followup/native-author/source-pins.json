@@ -1,0 +1,30 @@
+{
+  "schema": "c14-closure-r3-five-source-pins/v1",
+  "sources": [
+    {
+      "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "bytes": 14717,
+      "sha256": "31cd1e62554240fc2d8770fee5f426ec2da6d40856af2b68373b64cf3cc0dbdd"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-busy.test.mjs",
+      "bytes": 20839,
+      "sha256": "4a19f2dd40fea1a795ba6314ec2fbf2b2b06898529cf3c0221d6c0c85e8244b9"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "bytes": 17892,
+      "sha256": "5cbeb515dbf610dfdc20bad37fa9bb82841cb8aee80b18940a6879d6b8ca3033"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-render.test.mjs",
+      "bytes": 20337,
+      "sha256": "d9116e3b06dc9ad9b8eead0e5934c57d810f27f60321b349cdf819127988737c"
+    },
+    {
+      "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "bytes": 29211,
+      "sha256": "d58db77432453442e758398d989ee54af9ce6db72f243bb1d5dcb6515a04202a"
+    }
+  ]
+}

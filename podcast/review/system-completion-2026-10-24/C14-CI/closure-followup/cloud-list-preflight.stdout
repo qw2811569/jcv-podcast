@@ -1,0 +1,325 @@
+{
+  "tasks": [
+    {
+      "id": "task_e_6adbff3f8cac832390271f30424c6110",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adbff3f8cac832390271f30424c6110",
+      "title": "Complete C04/C05 event runtime R2",
+      "status": "ready",
+      "updated_at": "2026-10-24T00:56:19.736061096Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 26,
+        "lines_added": 3963,
+        "lines_removed": 7
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adbff3da8d883238bd22b4b835a9bca",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adbff3da8d883238bd22b4b835a9bca",
+      "title": "Execute new authorization C08 R2 work order",
+      "status": "ready",
+      "updated_at": "2026-10-24T00:48:45.765916109Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 27,
+        "lines_added": 5635,
+        "lines_removed": 49
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adbfedb80188323b25d39a15d5f4b54",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adbfedb80188323b25d39a15d5f4b54",
+      "title": "Fix C14 CI workflow issues",
+      "status": "ready",
+      "updated_at": "2026-10-24T00:53:03.300930976Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 29,
+        "lines_added": 2404,
+        "lines_removed": 11
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adbaabe7df48323a43b4ee37311c202",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adbaabe7df48323a43b4ee37311c202",
+      "title": "Implement integrity protocols for data sourcing",
+      "status": "ready",
+      "updated_at": "2026-10-23T18:45:35.802326917Z",
+      "environment_id": null,
+      "environment_label": "jcv-p4-review",
+      "summary": {
+        "files_changed": 3,
+        "lines_added": 132,
+        "lines_removed": 1
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb9c982a1c8323baf1693d55ecf253",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb9c982a1c8323baf1693d55ecf253",
+      "title": "Integrate calendar updates into pipeline",
+      "status": "ready",
+      "updated_at": "2026-10-23T17:44:00.561055898Z",
+      "environment_id": null,
+      "environment_label": "jcv-p4-review",
+      "summary": {
+        "files_changed": 2,
+        "lines_added": 22,
+        "lines_removed": 2
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb5dafdb648323b2ea86678c19f467",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb5dafdb648323b2ea86678c19f467",
+      "title": "Implement Codex Cloud for C06",
+      "status": "ready",
+      "updated_at": "2026-10-23T13:18:33.615717887Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 35,
+        "lines_added": 820,
+        "lines_removed": 16
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb5dafd55c8323a0ec3a209376d107",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb5dafd55c8323a0ec3a209376d107",
+      "title": "Implement C08 historical resume in Codex Cloud",
+      "status": "ready",
+      "updated_at": "2026-10-23T13:23:57.614362001Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 26,
+        "lines_added": 633,
+        "lines_removed": 8
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb5a651f9883239b9b6a3d757542c4",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb5a651f9883239b9b6a3d757542c4",
+      "title": "Verify C04/C05 component implementation",
+      "status": "ready",
+      "updated_at": "2026-10-23T13:15:26.858647108Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 45,
+        "lines_added": 4285,
+        "lines_removed": 16
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb519fee3483239d13654c139d244c",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb519fee3483239d13654c139d244c",
+      "title": "Verify Codex Cloud consumer-adapter implementation",
+      "status": "ready",
+      "updated_at": "2026-10-23T12:27:25.810437917Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 10,
+        "lines_added": 1495,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb4caefbe4832399df9da373c9c0ff",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb4caefbe4832399df9da373c9c0ff",
+      "title": "Implement C04/C05 event runtime scope",
+      "status": "ready",
+      "updated_at": "2026-10-23T12:08:06.865432977Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 8,
+        "lines_added": 712,
+        "lines_removed": 4
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb4bde8b3c83239f8f6aa1309c9dfa",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb4bde8b3c83239f8f6aa1309c9dfa",
+      "title": "Fix five material blockers in C06",
+      "status": "ready",
+      "updated_at": "2026-10-23T12:09:05.426563024Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 25,
+        "lines_added": 2962,
+        "lines_removed": 20
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb487454708323a0e8409b8690f207",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb487454708323a0e8409b8690f207",
+      "title": "Implement data integrity guidelines",
+      "status": "ready",
+      "updated_at": "2026-10-23T11:48:40.995750904Z",
+      "environment_id": null,
+      "environment_label": "jcv-p4-review",
+      "summary": {
+        "files_changed": 4,
+        "lines_added": 17,
+        "lines_removed": 4
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb4594dec08323b9a861ce5fe6c4d8",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb4594dec08323b9a861ce5fe6c4d8",
+      "title": "Execute bounded C03 acceptance process",
+      "status": "ready",
+      "updated_at": "2026-10-23T11:37:00.698894023Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 36,
+        "lines_added": 1605,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb4594a5388323bc25f78c77b14348",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb4594a5388323bc25f78c77b14348",
+      "title": "Verify and create isolated branch from base",
+      "status": "ready",
+      "updated_at": "2026-10-23T11:35:44.530688047Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 19,
+        "lines_added": 558,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb43c77434832394debeae5abcfdfa",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb43c77434832394debeae5abcfdfa",
+      "title": "Implement C06 prior-debt producer chain",
+      "status": "ready",
+      "updated_at": "2026-10-23T11:31:24.314810037Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 17,
+        "lines_added": 486,
+        "lines_removed": 1
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb1ef667688323863dd8cc681dd779",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb1ef667688323863dd8cc681dd779",
+      "title": "Fix bounded formal review findings",
+      "status": "ready",
+      "updated_at": "2026-10-23T08:55:15.900751113Z",
+      "environment_id": null,
+      "environment_label": "jcv-p4-review",
+      "summary": {
+        "files_changed": 10,
+        "lines_added": 132,
+        "lines_removed": 22
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb185c92348323aff3b3045213433c",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb185c92348323aff3b3045213433c",
+      "title": "Implement C10 unique point R1 fixes",
+      "status": "ready",
+      "updated_at": "2026-10-23T08:22:55.190866947Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 38,
+        "lines_added": 3747,
+        "lines_removed": 3
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb14a7ff5c8323a0d5d7f5977f09b0",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb14a7ff5c8323a0d5d7f5977f09b0",
+      "title": "Complete narrow ticket implementation and tests",
+      "status": "ready",
+      "updated_at": "2026-10-23T08:06:58.780195951Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 13,
+        "lines_added": 701,
+        "lines_removed": 3
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb0be42490832383c8701f437259e4",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb0be42490832383c8701f437259e4",
+      "title": "Execute R1 implementation from cloud base",
+      "status": "ready",
+      "updated_at": "2026-10-23T07:29:31.946387052Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 22,
+        "lines_added": 3280,
+        "lines_removed": 18
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adb09664d148323b8580285090a98fe",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adb09664d148323b8580285090a98fe",
+      "title": "Execute implementation for counterexamples R1/R2/R3",
+      "status": "ready",
+      "updated_at": "2026-10-23T07:22:37.511040925Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 21,
+        "lines_added": 3688,
+        "lines_removed": 70
+      },
+      "is_review": false,
+      "attempt_total": 1
+    }
+  ],
+  "cursor": "+RID:~G4U-AJOIzhlT614DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMuqzsfEzcrEysjQy87MzcjK087OxM7O//qKnYuTn5mfyJ2anM7FyMjKms3KxsvMy5zGycbOzMbJzsXOncXGmJn/#ISV:2#IEO:65567#QCF:8#CID:2"
+}

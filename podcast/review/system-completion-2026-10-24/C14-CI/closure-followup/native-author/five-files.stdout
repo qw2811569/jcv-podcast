@@ -1,0 +1,180 @@
+✔ legacy call accounting preserves settled metadata and refuses unknown calls: settled (1789.878281ms)
+✔ legacy call accounting preserves settled metadata and refuses unknown calls: live-child (1197.927302ms)
+✔ legacy call accounting preserves settled metadata and refuses unknown calls: missing-usage (1145.720667ms)
+✖ REPRO producer busy at promotion: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (4083.621642ms)
+ℹ FIRST {"status":"REVIEW_REQUIRED","reason":"final_candidate_not_sealed","busyCalls":2,"calls":["production"],"promotion_ledger":null,"attempts":1}
+ℹ INSPECT {"status":"REVIEW_REQUIRED"}
+✖ R4 first reviewer nonzero: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (4183.802746ms)
+✖ R4 first reviewer unknown: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (3717.36014ms)
+✖ R4 first reviewer live: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (3925.099242ms)
+✖ R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (5764.418036ms)
+✖ R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates (5432.326634ms)
+✖ scanner history upsert preserves verified authority while sealed inputs and fixed resources stay bound: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (4042.45644ms)
+ℹ VERIFIED {"status":"REVIEW_REQUIRED","formal":false,"calls":["production"]}
+✔ explicit history consumption requires a presealed episode snapshot and exact raw pin (6.069074ms)
+✖ fixed carousel capture/full reader tolerate scanner history upsert but reject sealed resource drift (3079.175362ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","errors":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"],"calls":["production"],"cli":[{"tool":"check-cowork-brief.mjs","args":["--episode","ep60","--phase","research","--check"]},{"tool":"check-cowork-staged.mjs","args":["--episode","ep60","--phase","research","--check"]}],"steps":[{"label":"research-input-check","code":0,"error":null,"duration_ms":0},{"label":"research-output-check","code":0,"error":null,"duration_ms":0}]}
+ℹ tests 12
+ℹ suites 0
+ℹ pass 4
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45602.023643
+
+✖ failing tests:
+
+test at podcast/tools/friday-recovery-busy.test.mjs:88:43
+✖ REPRO producer busy at promotion: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (4083.621642ms)
+  AssertionError [ERR_ASSERTION]: the original pair must be durable before a busy return
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-busy.test.mjs:141:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-recovery-launcher.test.mjs:88:93
+✖ R4 first reviewer nonzero: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (4183.802746ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs:135:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-recovery-launcher.test.mjs:88:93
+✖ R4 first reviewer unknown: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (3717.36014ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs:135:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-recovery-launcher.test.mjs:88:93
+✖ R4 first reviewer live: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (3925.099242ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs:135:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-recovery-render.test.mjs:88:65
+✖ R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (5764.418036ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REVIEW_REQUIRED'
+  - 'CARDS_VERIFIED'
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-render.test.mjs:165:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REVIEW_REQUIRED',
+    expected: 'CARDS_VERIFIED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-recovery-render.test.mjs:88:65
+✖ R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates (5432.326634ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'REVIEW_REQUIRED'
+  - 'CARDS_VERIFIED'
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-render.test.mjs:165:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'REVIEW_REQUIRED',
+    expected: 'CARDS_VERIFIED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/lib/friday-runtime-resources.test.mjs:88:43
+✖ scanner history upsert preserves verified authority while sealed inputs and fixed resources stay bound: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (4042.45644ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/friday-runtime-resources.test.mjs:135:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/lib/friday-runtime-resources.test.mjs:183:1
+✖ fixed carousel capture/full reader tolerate scanner history upsert but reject sealed resource drift (3079.175362ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/friday-runtime-resources.test.mjs:219:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

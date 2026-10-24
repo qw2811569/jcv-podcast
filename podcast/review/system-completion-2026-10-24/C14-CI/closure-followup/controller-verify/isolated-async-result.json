@@ -1,0 +1,85 @@
+{
+  "start": "2026-10-24T02:01:36.315872+00:00",
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-name-pattern",
+    "^SYNTHETIC\\ carousel\\ original\\ visible\\ financial\\ text\\ REJECT\\ repairs\\ new\\ capture\\ and\\ five\\ gates$",
+    "podcast/tools/friday-generation-integration.test.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+  "sourceHead": "d573be80b0df267aaf170db74f1075dbd0e7daed",
+  "sourcePinsSha256": "268b559cf8735c30430050f419d7f2b32c5a9986a209373952d59043e94b785c",
+  "nodeVersion": "v24.13.1",
+  "nodeSha256": "d95de52ccb76fb2c5775bf176f29f3025e4b19352c092aad51ce5d930717359f",
+  "testOriginalTimeoutMs": 600000,
+  "asyncGuardTimeoutMs": 2000,
+  "asyncGuardIdleMs": 120,
+  "ASRAtStart": [
+    {
+      "pid": 3399388,
+      "scriptsOrModules": [
+        "run-offline-asr.py"
+      ],
+      "start": {
+        "pid": 3399388,
+        "state": "S",
+        "ppid": 1944325,
+        "startTicks": 102329447,
+        "utime": 23,
+        "stime": 8,
+        "rss": "14744 kB"
+      }
+    },
+    {
+      "pid": 3399392,
+      "scriptsOrModules": [
+        "transcribe.py"
+      ],
+      "start": {
+        "pid": 3399392,
+        "state": "S",
+        "ppid": 3399388,
+        "startTicks": 102329484,
+        "utime": 641460,
+        "stime": 23756,
+        "rss": "4851220 kB"
+      }
+    }
+  ],
+  "onlyThisExactCaseSelected": true,
+  "fullSuiteRepeated": false,
+  "nativePID": 3494560,
+  "nativeStart": {
+    "pid": 3494560,
+    "state": "R",
+    "ppid": 3494528,
+    "startTicks": 102504715,
+    "utime": 0,
+    "stime": 0,
+    "rss": "508 kB"
+  },
+  "controllerTimeout": false,
+  "end": "2026-10-24T02:06:25.197254+00:00",
+  "nativeExit": 0,
+  "chromeVersions": {
+    "/home/chenkuichen/.cache/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell": {
+      "exit": 0,
+      "version": "Google Chrome for Testing 151.0.7922.34"
+    }
+  },
+  "stdoutBytes": 96403,
+  "stdoutSha256": "b2b66ddb1e03e84c42faf705c30396aa90172cb0280d467611059fa8ba1bb72a",
+  "stderrBytes": 0,
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "summary": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "sourcePinsAfterMatched": true
+}

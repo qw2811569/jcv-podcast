@@ -1,0 +1,16 @@
+{
+  "exit": 2,
+  "stdoutSha256": "218cc0d3295797634cc9f831b93898544ca1c2c6fe345984d8605e405a055393",
+  "affectedPaths": [
+    "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/C14-closure-R3-diff-20261024T012600Z.stdout",
+    "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/apply.stderr",
+    "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/controller-verify/friday.stdout",
+    "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/full.diff",
+    "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/native-author/five-files.stdout",
+    "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/native-author/focused.stdout",
+    "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/native-author/full-friday.stdout",
+    "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/review-package/full-friday-failure.txt"
+  ],
+  "interpretation": "Native stdout/diff originals preserved byte-for-byte; no source edit or evidence cleanup to silence whitespace",
+  "cachedPathsAllInC14Followup": true
+}

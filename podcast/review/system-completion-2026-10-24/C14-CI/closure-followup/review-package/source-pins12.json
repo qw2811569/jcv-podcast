@@ -1,0 +1,129 @@
+{
+  "base": "9c1f29800005529832313c7e56298110eedaba7b",
+  "candidate": "d573be80b0df267aaf170db74f1075dbd0e7daed",
+  "count": 12,
+  "sources": [
+    {
+      "path": ".github/workflows/podcast-ci.yml",
+      "baseBytes": 8702,
+      "baseSha256": "1658970eccf62b110f1e2bedbc5cecca3805c3a397769e93bae93635f9348ea5",
+      "candidateBytes": 8702,
+      "candidateSha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+      "nativeTasks": [
+        "task_e_6adbfedb80188323b25d39a15d5f4b54"
+      ]
+    },
+    {
+      "path": "podcast/tools/friday-card-scope.test.mjs",
+      "baseBytes": 37608,
+      "baseSha256": "a0fd0e1e7fca79e8f0d95a617149093cabc9073a99db6fab2e7195a42e5312c5",
+      "candidateBytes": 39471,
+      "candidateSha256": "8d8afd78aef9a377771ceb6df989e462338a88b4f14318f4a0534a4543d7dcc9",
+      "nativeTasks": [
+        "task_e_6adbfedb80188323b25d39a15d5f4b54"
+      ]
+    },
+    {
+      "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "baseBytes": 12854,
+      "baseSha256": "bea80ef53ef66368fa5ac2154bdca416b263e6e1256e2b879062080348f85ab9",
+      "candidateBytes": 14717,
+      "candidateSha256": "31cd1e62554240fc2d8770fee5f426ec2da6d40856af2b68373b64cf3cc0dbdd",
+      "nativeTasks": [
+        "task_e_6adc059b92708323aa805c2d402e060d"
+      ]
+    },
+    {
+      "path": "podcast/tools/friday-recovery-busy.test.mjs",
+      "baseBytes": 18976,
+      "baseSha256": "4006dcb8da878136c99d5f0c99d7375e7912dc28dadf38cdde86612c719ecd41",
+      "candidateBytes": 20839,
+      "candidateSha256": "4a19f2dd40fea1a795ba6314ec2fbf2b2b06898529cf3c0221d6c0c85e8244b9",
+      "nativeTasks": [
+        "task_e_6adc059b92708323aa805c2d402e060d"
+      ]
+    },
+    {
+      "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "baseBytes": 16029,
+      "baseSha256": "7e6cf8dcd4c3c90c3c775b66a8ee23ed08a6a721ae139980408e767b088f2897",
+      "candidateBytes": 17892,
+      "candidateSha256": "5cbeb515dbf610dfdc20bad37fa9bb82841cb8aee80b18940a6879d6b8ca3033",
+      "nativeTasks": [
+        "task_e_6adc059b92708323aa805c2d402e060d"
+      ]
+    },
+    {
+      "path": "podcast/tools/friday-recovery-render.test.mjs",
+      "baseBytes": 18474,
+      "baseSha256": "c78222bec0f094a85ed40bb84f115c50388e895d9d43fef06df351994c55987f",
+      "candidateBytes": 20337,
+      "candidateSha256": "d9116e3b06dc9ad9b8eead0e5934c57d810f27f60321b349cdf819127988737c",
+      "nativeTasks": [
+        "task_e_6adc059b92708323aa805c2d402e060d"
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/friday-cards-retry.test.mjs",
+      "baseBytes": 9517,
+      "baseSha256": "5e5e21af8ff1a01ea16a7f6ca1d1f3344670984dbdf0d84383d243ab71f7b6e0",
+      "candidateBytes": 9582,
+      "candidateSha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60",
+      "nativeTasks": [
+        "task_e_6adbfedb80188323b25d39a15d5f4b54"
+      ]
+    },
+    {
+      "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "baseBytes": 27347,
+      "baseSha256": "4da270e44940612c248c0fe57773d68fef8c525cfed621fc6ab72980ee0b7743",
+      "candidateBytes": 29211,
+      "candidateSha256": "d58db77432453442e758398d989ee54af9ce6db72f243bb1d5dcb6515a04202a",
+      "nativeTasks": [
+        "task_e_6adc059b92708323aa805c2d402e060d"
+      ]
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "baseBytes": 52036,
+      "baseSha256": "76250ad01fdd8df55758b7182a4984a20e8ed8ba97b194ff69c2a217502d5d4b",
+      "candidateBytes": 52728,
+      "candidateSha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+      "nativeTasks": [
+        "task_e_6adbfedb80188323b25d39a15d5f4b54"
+      ]
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "baseBytes": 108202,
+      "baseSha256": "f68bf2ffd7ec00597bfbbec0feeb29d515fd89041fc9f722b4adc6833562075e",
+      "candidateBytes": 110046,
+      "candidateSha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+      "nativeTasks": [
+        "task_e_6adbfedb80188323b25d39a15d5f4b54"
+      ]
+    },
+    {
+      "path": "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+      "baseBytes": 27937,
+      "baseSha256": "6ff9d5621a1c8d0c720a03669dc90458210849fd06e15fff5e2d999046476455",
+      "candidateBytes": 30362,
+      "candidateSha256": "35ed0b5aad112c2dbfe652e77bdfdf186023e0b3ce4b8fdbe5d3866a16554b11",
+      "nativeTasks": [
+        "task_e_6adbfedb80188323b25d39a15d5f4b54",
+        "task_e_6adc059b92708323aa805c2d402e060d"
+      ]
+    },
+    {
+      "path": "podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+      "baseBytes": 27765,
+      "baseSha256": "173bad0073c1eb2ab479667cc761626bac0504f6514274a9af484bf569642b69",
+      "candidateBytes": 30190,
+      "candidateSha256": "3dc15bab5d7d73897715ddf7faee60db97af6502ee09995cfe2d7b9f26322914",
+      "nativeTasks": [
+        "task_e_6adbfedb80188323b25d39a15d5f4b54",
+        "task_e_6adc059b92708323aa805c2d402e060d"
+      ]
+    }
+  ]
+}

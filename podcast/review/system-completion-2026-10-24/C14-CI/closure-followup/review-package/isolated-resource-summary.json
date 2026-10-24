@@ -1,0 +1,76 @@
+{
+  "samples": 288,
+  "firstAt": "2026-10-24T02:01:37.313511+00:00",
+  "lastAt": "2026-10-24T02:06:25.192685+00:00",
+  "load1Min": 6.65,
+  "load1Max": 8.11,
+  "load5Min": 7.1,
+  "load5Max": 7.42,
+  "memAvailableMinKb": 16580316,
+  "ASR": [
+    {
+      "pid": 3399388,
+      "scriptsOrModules": [
+        "run-offline-asr.py"
+      ],
+      "sameStartTicks": true,
+      "first": {
+        "pid": 3399388,
+        "state": "S",
+        "ppid": 1944325,
+        "startTicks": 102329447,
+        "utime": 23,
+        "stime": 8,
+        "rss": "14744 kB"
+      },
+      "last": {
+        "pid": 3399388,
+        "state": "S",
+        "ppid": 1944325,
+        "startTicks": 102329447,
+        "utime": 23,
+        "stime": 8,
+        "rss": "14744 kB"
+      },
+      "RSSMinKb": 14744,
+      "RSSMaxKb": 14744,
+      "cpuTicksDelta": 0
+    },
+    {
+      "pid": 3399392,
+      "scriptsOrModules": [
+        "transcribe.py"
+      ],
+      "sameStartTicks": true,
+      "first": {
+        "pid": 3399392,
+        "state": "S",
+        "ppid": 3399388,
+        "startTicks": 102329484,
+        "utime": 641788,
+        "stime": 23810,
+        "rss": "4894440 kB"
+      },
+      "last": {
+        "pid": 3399392,
+        "state": "S",
+        "ppid": 3399388,
+        "startTicks": 102329484,
+        "utime": 749106,
+        "stime": 27440,
+        "rss": "4852032 kB"
+      },
+      "RSSMinKb": 4851424,
+      "RSSMaxKb": 5027816,
+      "cpuTicksDelta": 110948
+    }
+  ],
+  "Chrome": {
+    "/home/chenkuichen/.cache/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell": {
+      "exit": 0,
+      "version": "Google Chrome for Testing 151.0.7922.34"
+    }
+  },
+  "causalAttribution": "NOT_ESTABLISHED; concurrent resource evidence only",
+  "fullSuiteRedRetained": true
+}

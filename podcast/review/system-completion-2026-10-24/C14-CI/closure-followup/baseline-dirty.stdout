@@ -1,0 +1,9 @@
+## p3/c14-ci-closure-r3-20261024
+?? podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/C14-closure-R3-prompt.md
+?? podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/baseline-local.json
+?? podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/baseline-local.stderr
+?? podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/baseline-local.stdout
+?? podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/baseline-remote.json
+?? podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/baseline-remote.stderr
+?? podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/baseline-remote.stdout
+?? podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/dispatch.py

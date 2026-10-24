@@ -1,0 +1,397 @@
+{
+  "schema": "c14-controller-readback/v2",
+  "sourceHead": "d573be80b0df267aaf170db74f1075dbd0e7daed",
+  "summary": {
+    "tests": 806,
+    "suites": 0,
+    "pass": 805,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "nodeVersion": "v24.13.1",
+  "nativeNodeExit": 1,
+  "nativeStdoutSha256": "ccd51fb4add0fa33fe380e7063f203fb8481d698441a39ec0cbb172743ea4008",
+  "originalThirtyCases": [
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-carousel-review-once.test.mjs:43:1",
+        "name": "✖ real sealed future sources include raw mirror/renderQA from absent to captured; no artificial authority (4897.397496ms)",
+        "closureBlocked": false,
+        "firstError": "Error: hybrid quadrant selection: market-pack as_of=2026-10-22 不是 2026-10-23"
+      },
+      "normalizedName": "real sealed future sources include raw mirror/renderQA from absent to captured; no artificial authority",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-carousel-review-once.test.mjs:80:42",
+        "name": "✖ issued carousel full pipeline preserves original pair and rejects signed evidence drift (5640.571642ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+      },
+      "normalizedName": "issued carousel full pipeline preserves original pair and rejects signed evidence drift",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-carousel-review-once.test.mjs:80:42",
+        "name": "✖ issued carousel full pipeline seals original REJECT pair (6222.174637ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+      },
+      "normalizedName": "issued carousel full pipeline seals original REJECT pair",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-future-authority-fixture.test.mjs:19:1",
+        "name": "✖ future Friday authority: true research seal, real Chrome and unchanged authority gates (4470.917006ms)",
+        "closureBlocked": false,
+        "firstError": "Error: hybrid quadrant selection: market-pack as_of=2026-10-22 不是 2026-10-23"
+      },
+      "normalizedName": "future Friday authority: true research seal, real Chrome and unchanged authority gates",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-future-authority-fixture.test.mjs:124:1",
+        "name": "✖ issued Friday authority: timely producer issuance and original checker/render/prepare (4223.899176ms)",
+        "closureBlocked": false,
+        "firstError": "Error: hybrid quadrant selection: market-pack as_of=2026-10-22 不是 2026-10-23"
+      },
+      "normalizedName": "issued Friday authority: timely producer issuance and original checker/render/prepare",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-generation-integration.test.mjs:155:1",
+        "name": "✖ SYNTHETIC carousel original visible financial text REJECT repairs new capture and five gates (6241.281449ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+      },
+      "normalizedName": "SYNTHETIC carousel original visible financial text REJECT repairs new capture and five gates",
+      "executedAndPassed": false,
+      "stillFailed": true,
+      "rootCauseSame": false
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-legacy-usage-accounting.test.mjs:72:70",
+        "name": "✖ legacy call accounting preserves settled metadata and refuses unknown calls: settled (223.140994ms)",
+        "closureBlocked": true,
+        "firstError": "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情"
+      },
+      "normalizedName": "legacy call accounting preserves settled metadata and refuses unknown calls: settled",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-legacy-usage-accounting.test.mjs:72:70",
+        "name": "✖ legacy call accounting preserves settled metadata and refuses unknown calls: live-child (161.312353ms)",
+        "closureBlocked": true,
+        "firstError": "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情"
+      },
+      "normalizedName": "legacy call accounting preserves settled metadata and refuses unknown calls: live-child",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-legacy-usage-accounting.test.mjs:72:70",
+        "name": "✖ legacy call accounting preserves settled metadata and refuses unknown calls: missing-usage (141.956388ms)",
+        "closureBlocked": true,
+        "firstError": "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情"
+      },
+      "normalizedName": "legacy call accounting preserves settled metadata and refuses unknown calls: missing-usage",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-prereview-qa.test.mjs:26:1",
+        "name": "✖ native production policy carousel full pipeline preserves original pair and rejects signed evidence drift (5073.125848ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+      },
+      "normalizedName": "native production policy carousel full pipeline preserves original pair and rejects signed evidence drift",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-recovery-busy.test.mjs:72:43",
+        "name": "✖ REPRO producer busy at promotion: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (216.953279ms)",
+        "closureBlocked": true,
+        "firstError": "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情"
+      },
+      "normalizedName": "REPRO producer busy at promotion: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-recovery-carousel.test.mjs:13:61",
+        "name": "✖ R4 carousel recovery capture (5020.552559ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: {\"reason\":\"carousel_single_draft_blocked\",\"errors\":[\"hybrid quadrant selection: market-pack as_of=2026-10-22 不是 2026-10-23\"]}"
+      },
+      "normalizedName": "R4 carousel recovery capture",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-recovery-carousel.test.mjs:13:61",
+        "name": "✖ R4 carousel recovery nonzero (4997.292143ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+      },
+      "normalizedName": "R4 carousel recovery nonzero",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-recovery-carousel.test.mjs:13:61",
+        "name": "✖ R4 carousel recovery unknown (4896.488757ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+      },
+      "normalizedName": "R4 carousel recovery unknown",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-recovery-carousel.test.mjs:13:61",
+        "name": "✖ R4 carousel recovery live (5101.486966ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+      },
+      "normalizedName": "R4 carousel recovery live",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-recovery-launcher.test.mjs:72:93",
+        "name": "✖ R4 first reviewer nonzero: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (224.065608ms)",
+        "closureBlocked": true,
+        "firstError": "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情"
+      },
+      "normalizedName": "R4 first reviewer nonzero: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-recovery-launcher.test.mjs:72:93",
+        "name": "✖ R4 first reviewer unknown: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (155.384149ms)",
+        "closureBlocked": true,
+        "firstError": "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情"
+      },
+      "normalizedName": "R4 first reviewer unknown: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-recovery-launcher.test.mjs:72:93",
+        "name": "✖ R4 first reviewer live: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (141.210949ms)",
+        "closureBlocked": true,
+        "firstError": "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情"
+      },
+      "normalizedName": "R4 first reviewer live: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-recovery-render.test.mjs:72:65",
+        "name": "✖ R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (229.922047ms)",
+        "closureBlocked": true,
+        "firstError": "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情"
+      },
+      "normalizedName": "R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-recovery-render.test.mjs:72:65",
+        "name": "✖ R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates (170.246543ms)",
+        "closureBlocked": true,
+        "firstError": "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情"
+      },
+      "normalizedName": "R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-shared-qa.test.mjs:35:1",
+        "name": "✖ peer companion QA scope write vs carousel (after-verified) (5175.899694ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: {\"reason\":\"carousel_single_draft_blocked\",\"errors\":[\"hybrid quadrant selection: market-pack as_of=2026-10-22 不是 2026-10-23\"]}"
+      },
+      "normalizedName": "peer companion QA scope write vs carousel (after-verified)",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-shared-qa.test.mjs:35:1",
+        "name": "✖ peer companion QA scope write vs carousel (busy-after-capture-peer) (5000.135328ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: resume after deterministic busy interruption"
+      },
+      "normalizedName": "peer companion QA scope write vs carousel (busy-after-capture-peer)",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/friday-shared-qa.test.mjs:35:1",
+        "name": "✖ peer companion QA scope write vs carousel (three-role) (5254.306993ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: same episode actual coordinator and all three scope APIs"
+      },
+      "normalizedName": "peer companion QA scope write vs carousel (three-role)",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/lib/friday-prereview-overlay.test.mjs:11:1",
+        "name": "✖ bounded prereview ignores unrelated nested audio aliases and large data; selected originals remain immutable (8410.009849ms)",
+        "closureBlocked": false,
+        "firstError": "Error: hybrid quadrant selection: market-pack as_of=2026-10-22 不是 2026-10-23"
+      },
+      "normalizedName": "bounded prereview ignores unrelated nested audio aliases and large data; selected originals remain immutable",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/lib/friday-prereview-qa.test.mjs:42:1",
+        "name": "✖ production renderer supplies native policy before any review; prereview inspection is repeatable and read-only (8414.487907ms)",
+        "closureBlocked": false,
+        "firstError": "Error: hybrid quadrant selection: market-pack as_of=2026-10-22 不是 2026-10-23"
+      },
+      "normalizedName": "production renderer supplies native policy before any review; prereview inspection is repeatable and read-only",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/lib/friday-prereview-qa.test.mjs:67:3",
+        "name": "✖ coordinator refuses missing-QA before either paid review (9040.994902ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ENOENT[^]*card-qa\\.config\\.json/u. Input:"
+      },
+      "normalizedName": "coordinator refuses missing-QA before either paid review",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/lib/friday-prereview-qa.test.mjs:67:3",
+        "name": "✖ coordinator refuses wrong-number before either paid review (9735.510931ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /FRIDAY_PREREVIEW_QA: rendered original drift: ep60\\/下週族群風向\\/EP60-下週族群風向\\.html/u. Input:"
+      },
+      "normalizedName": "coordinator refuses wrong-number before either paid review",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/lib/friday-prereview-qa.test.mjs:67:3",
+        "name": "✖ coordinator refuses OS-fallback-drift before either paid review (8738.666685ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /font|platformFonts/u. Input:"
+      },
+      "normalizedName": "coordinator refuses OS-fallback-drift before either paid review",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/lib/friday-runtime-resources.test.mjs:72:43",
+        "name": "✖ scanner history upsert preserves verified authority while sealed inputs and fixed resources stay bound: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (300.560131ms)",
+        "closureBlocked": true,
+        "firstError": "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情"
+      },
+      "normalizedName": "scanner history upsert preserves verified authority while sealed inputs and fixed resources stay bound: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    },
+    {
+      "original": {
+        "testAt": "podcast/tools/lib/friday-runtime-resources.test.mjs:167:1",
+        "name": "✖ fixed carousel capture/full reader tolerate scanner history upsert but reject sealed resource drift (6297.259082ms)",
+        "closureBlocked": false,
+        "firstError": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+      },
+      "normalizedName": "fixed carousel capture/full reader tolerate scanner history upsert but reject sealed resource drift",
+      "executedAndPassed": true,
+      "stillFailed": false,
+      "rootCauseSame": null
+    }
+  ],
+  "originalThirtyPassed": 29,
+  "originalThirtyStillFailedDifferentBranch": 1,
+  "observedFailureNames": [
+    "SYNTHETIC carousel original visible financial text REJECT repairs new capture and five gates"
+  ],
+  "protected14Unchanged": true,
+  "sourcePins12UnchangedAfterRun": true,
+  "M1FastNormalizedSha256": "a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99",
+  "requiredJobs": [
+    "bug45",
+    "fast",
+    "friday-cards",
+    "friday-operator"
+  ],
+  "nativeRequiredCI": "NOT_RUN; root exact-H required jobs pending",
+  "fullSuiteAccepted": false,
+  "sourceReviewPending": true,
+  "formal": false,
+  "rootAdopted": false
+}

@@ -1,0 +1,254 @@
+✔ actual scope exports exist; new source wait is content pending before the 20:00 publication-hour gate (48.142941ms)
+✔ real check mode is read-only for all fixed roles; bare packet cannot impersonate seal (19.787984ms)
+✔ new admission never resets legacy history, applies retroactively, accepts rescue or arbitrary role (9.64643ms)
+✔ 22:00 call inspects but cannot bind owner or start a new paid draw (9.338032ms)
+✔ real sealed research dispatches a companion without carousel outputs while normal author keeps its guard (1424.710267ms)
+ℹ {"status":"LAUNCHER_UNAVAILABLE","reason":"candidate_production_incomplete","seen":["launch-claude.sh"],"steps":[{"label":"claude-card-production","code":127}],"log":null}
+✔ a third content pass needs an unchanged, exact bound REJECT with a named real defect (7.458623ms)
+✔ exact per-scope subject survives unrelated QA additions but revokes own or shared rules (5.012887ms)
+✔ actual observer invokes zero child processes even with copy, interrupted or misleading green state (61.029953ms)
+✔ legacy two content signatures remain pending controlled promotion; they never become fake approved formal cards (1660.933346ms)
+✔ model launch rechecks actual clock after inputs; crossing 22:00 does not purchase even the first call (1089.739373ms)
+✔ a live card child from another scope is not mistaken for a reclaimable dead parent lock (890.621854ms)
+✔ a new namespace never resets a same-episode paid legacy/full card history (980.675318ms)
+✔ future candidate protocol does not buy reviewers when draft production failed before a candidate was sealed (1151.230629ms)
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (3837.158556ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"final_candidate_not_sealed","steps":[{"label":"claude-card-production","code":0,"error":null,"duration_ms":0},{"label":"friday-final-layout-candidate","code":1,"error":null,"duration_ms":0}],"calls":["production"],"tail":"SYNTHETIC production without acceptance\n{\"type\":\"result\",\"usage\":{\"input_tokens\":11,\"output_tokens\":7},\"total_cost_usd\":0.02}\n  PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\nRENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）\n"}
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates (3767.981998ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"final_candidate_not_sealed","steps":[{"label":"claude-card-production","code":0,"error":null,"duration_ms":0},{"label":"friday-final-layout-candidate","code":1,"error":null,"duration_ms":0}],"calls":["production"],"tail":"SYNTHETIC production without acceptance\n{\"type\":\"result\",\"usage\":{\"input_tokens\":11,\"output_tokens\":7},\"total_cost_usd\":0.02}\n  PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\nRENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）\n"}
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch rejects swapped reviewer identities (3819.445284ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"final_candidate_not_sealed","steps":[{"label":"claude-card-production","code":0,"error":null,"duration_ms":0},{"label":"friday-final-layout-candidate","code":1,"error":null,"duration_ms":0}],"calls":["production"],"tail":"SYNTHETIC production without acceptance\n{\"type\":\"result\",\"usage\":{\"input_tokens\":11,\"output_tokens\":7},\"total_cost_usd\":0.02}\n  PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\nRENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）\n"}
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch seals original claude REJECT pair (3690.88721ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"final_candidate_not_sealed","steps":[{"label":"claude-card-production","code":0,"error":null,"duration_ms":0},{"label":"friday-final-layout-candidate","code":1,"error":null,"duration_ms":0}],"calls":["production"],"tail":"{\"type\":\"result\",\"usage\":{\"input_tokens\":11,\"output_tokens\":7},\"total_cost_usd\":0.02}\n  PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\nRENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）\n"}
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review seals original codex REJECT pair (3811.655405ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"final_candidate_not_sealed","steps":[{"label":"claude-card-production","code":0,"error":null,"duration_ms":0},{"label":"friday-final-layout-candidate","code":1,"error":null,"duration_ms":0}],"calls":["production"],"tail":"{\"type\":\"result\",\"usage\":{\"input_tokens\":11,\"output_tokens\":7},\"total_cost_usd\":0.02}\n  PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\nRENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）\n"}
+✔ 新週五15:30至22:00每十分鐘收料，界外與週三不啟動 (51.402206ms)
+✔ R2 真postclose已delivered不啟preview；獨立preview故障不拖research/witness (2129.070264ms)
+✔ 正式timer Friday每10分鐘延至22:00，Wed slots逐字保全 (3.042987ms)
+✔ R2 獨立preview timer每10分鐘15:30至22:00，保留18:25舊slot (1.485832ms)
+✔ R2 真preview CLI用retry policy：21:50缺料→22:00可重抓→完整不換generation；新時窗外不抓，舊date行為保留 (3568.602146ms)
+✔ consumed brief/staged state is classified before a faulty baseline helper and preserves witness bytes or absence (3432.38655ms)
+✔ EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=0/check=0 不改錄音結果 (1712.057599ms)
+✔ EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=9/check=-1 不改錄音結果 (1710.46818ms)
+✔ EP53 週三 raw-first：原料→witness→交接，release／出圖不跑；prepare=0/check=8 不改錄音結果 (1755.465383ms)
+✔ EP53 週三 raw-first：renderer 一次都沒被呼叫，release lane 也沒有 (1782.135558ms)
+✔ EP53 週三 raw-first：交接後 witness bytes 不再變動（brief 綁的 SHA 不會當場失效） (1763.169966ms)
+✔ EP53 週三 raw-first negative：原料 checker 紅就停在原地，不寫 READY、不交接 (1616.219413ms)
+✔ EP53 週三 raw-first negative：沒有盤前底就 fail closed，不憑空建 postclose delta (1185.081431ms)
+✔ EP59 週三 raw-first：已驗 late-start 取代 preclose/postclose，canonical market／sector／scorecard 仍照常跑 (1695.710618ms)
+✔ EP59 late-start negative：與 preclose 同時存在時停止，不混用候選底 (1151.953429ms)
+✔ EP59 late-start negative：與 postclose 同時存在時停止，不混用候選底 (1129.261259ms)
+✔ EP59 重試：late-start 集補跑交接只驗 late-start，不再因 preclose ENOENT 空轉；仍不重抓、不改 witness (1057.544364ms)
+✔ EP59 重試 negative：late-start 與 preclose 並存時停下，不混用候選底、不補跑交接 (883.134506ms)
+✔ EP53 週三 raw-first：canonical 已存在就跳過重抓，但 checker 一次都不准省 (1558.982969ms)
+✔ EP53 週三 raw-first negative：既有 canonical 壞掉時 BLOCK，不得交接 (1264.867451ms)
+✔ 重試：當集已成功交付時只唯讀重驗，不重抓、不重跑 recording、不碰 witness (974.725479ms)
+✔ 重試 negative：已交接的 brief 與 current 來源漂移時 BLOCK，且保留舊 witness bytes (980.685225ms)
+✔ 重試 negative：既有 canonical 壞掉時 BLOCK，且保留舊 witness bytes (956.734951ms)
+✔ 重試：交接失敗過但沒人消費 staged 時，補跑交接；仍不重抓、不改 witness (1064.473067ms)
+✔ 重試 negative：staged 產出已存在但交接沒成功時停下，不在消費者背後重建 brief (885.299749ms)
+✔ 重試：brief 已落地、交接收據完全缺失（process 死在寫 receipt 之前）、且沒有 staged 產出時，只重驗 brief，不得重跑 prepare (968.569383ms)
+✔ 重試：brief 已落地、交接收據是 BLOCKED（prepare 或 check 失敗，但 brief 已寫出）、且沒有 staged 產出時，只重驗 brief，不得重跑 prepare (971.856462ms)
+✔ 重試 negative：brief 已落地但與 current 來源漂移（receipt 缺失）時 BLOCK，不得補跑 prepare (971.179812ms)
+✔ brief symlink present 與 current witness：保留連結並擋下，不視為可補建 (786.54588ms)
+✔ brief symlink dangling 與 current witness：保留連結並擋下，不視為可補建 (769.221487ms)
+✔ brief symlink present 與 missing witness：保留連結並擋下，不視為可補建 (779.125377ms)
+✔ brief symlink dangling 與 missing witness：保留連結並擋下，不視為可補建 (786.254438ms)
+✔ 重試 missing witness 加既有 brief 必須保留版本，不退成首次交付 (810.130856ms)
+✔ 重試 invalid witness 加既有 brief 必須保留版本，不退成首次交付 (788.885447ms)
+✔ 重試：舊 witness 過不了 checker 就當首次交付，允許重建 (1598.978826ms)
+✔ EP52 及更早：重試分類完全不介入，舊路徑仍照原樣重跑 (1371.255665ms)
+✔ EP52 pilot 不由排程追溯重建 Cowork brief (1352.286586ms)
+✔ EP53 播出日仍 active EP52 時，在任何 producer 與 Cowork 呼叫前停止 (765.293604ms)
+✔ EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=0/check=0 (1562.029451ms)
+✔ EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=9/check=-1 (1549.602231ms)
+✔ EP54 週五 raw-first：intake→recording→witness→交接，release 不跑；prepare=0/check=8 (1571.045157ms)
+✔ negative：Node <22 在 producer 前 fail-closed，寫 witness＋alert (252.755406ms)
+✔ negative：真 producer 非零會留下 argv、exit、alert，不再只躺在 launchd log (1192.408257ms)
+✔ P0 negative：active 還是過期 EP48 時，在 producer 前 fail-closed，不得重跑舊集 (769.918454ms)
+✔ 成功也有 READY witness，但不建 alert (1194.204526ms)
+✔ RSS 上架對帳接線：排程在接班前把 RSS 證實的前集標 published，只動 status (2783.054454ms)
+✔ RSS 對帳失敗只告警、照常收料，registry bytes 不動 (1386.404077ms)
+✔ strategy evaluation 非零只留 release witness，不擋錄音、不告警 (1325.044304ms)
+✔ release lane producer 紅只寫低嚴重度 witness，recording ready 仍 exit 0 (1252.894658ms)
+✔ release dry-run 紅就跳過 actual，留下明示 sentinel 且不擋錄音 (1249.992111ms)
+✔ P1 Friday：15:30 不等無關晚場法說，先 collect＋check postclose intake，通過才跑 recording (1442.229617ms)
+✔ P1 Friday negative：官方資料延遲使 postclose collect 非零時 fail-closed，不宣稱 READY (1221.587004ms)
+✔ P1 Friday negative：postclose checker 非零時 fail-closed，release／evaluation 不得先跑 (1215.706967ms)
+✔ P1 Friday：15:30 hard floor 未到只 DEFERRED，任何 producer 與 canonical collect 都不跑 (1152.857431ms)
+✔ P1 Friday 17:30：canonical＋READY witness 已存在時保留 witness bytes，不重跑 collect／recording (1137.073861ms)
+✔ EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=0/check=0 (1022.884826ms)
+✔ EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=9/check=-1 (1013.54738ms)
+✔ EP54 Friday 17:30 補交 Cowork、保留原 witness；prepare=0/check=8 (1071.030745ms)
+✔ P1 Friday 17:30 negative：canonical 存在但 READY witness checker 紅時 fail-closed，不靜默 SKIP (1225.28327ms)
+✔ P1 Wednesday：不建立 Friday-only postclose delta (1246.732648ms)
+✔ T-1 lane 週二對週三集：週二先獨立出卡，preclose 不写 T 日 witness (935.359206ms)
+✔ T-1 lane 週二對週三集：還沒有盤前底時才 collect，並在同一輪 check (939.1417ms)
+✔ T-1 lane 週四對週五集：週二先獨立出卡，preclose 不写 T 日 witness (888.756686ms)
+✔ T-1 lane 週四對週五集：還沒有盤前底時才 collect，並在同一輪 check (900.329596ms)
+✔ T-1 baseline：雙市場公告確認 2026-09-25 休市時，排程改用最後完整交易日 2026-09-24 (957.923218ms)
+✔ T-1 W04 到期：TPEx collect 失敗仍先告警研究未採用，原收料錯誤也保留 (1103.934303ms)
+✔ T-1 W04 桌面通知正文具名到期；其他告警仍用原通用正文且 W04 只發一次 (1148.599399ms)
+✔ T-1 W04 已採用：到期檢查通過，收卡與盤前底照跑 (942.156215ms)
+✔ T-1 非 W04：不啟動 W04 到期檢查 (925.265009ms)
+✔ T-1 EP61 非 W04：仍呼叫共用檢查器，NOT_APPLICABLE 不告警且盤前收料照跑 (933.785116ms)
+✔ T-1 lane wrongday：active 已排在更晚日期時，初始化 gate 擋下且不碰 preclose (778.757324ms)
+✔ T-1 lane：EP52 及更早不適用，維持舊路徑由 same-day gate 處理 (1071.302644ms)
+✔ T-1 lane negative：collect 紅時 fail closed，留 BLOCKED 收據但不寫 T 日 witness (941.156989ms)
+✔ 週二出卡失敗仍完成 preclose；整體回非零且不冒充 T 日 witness (914.675393ms)
+✔ T-1 lane negative：checker 紅時一樣 fail closed，收據記下 check exit (920.430126ms)
+✔ launchd plist 明帶 >=22 的絕對 Node，不依賴預設 PATH (1.090921ms)
+✔ 週三補跑格：15:01 BLOCKED → 16:00 補跑 first-delivery 交付 → 17:30 delivered 只重驗，不重抓、不換 witness、不重建 brief (5014.371678ms)
+✔ 週三補跑格：15:01、16:00 連續 BLOCKED 時 17:30 仍走 first-delivery，不會被前一輪的 BLOCKED witness 判成已交付 (4891.912844ms)
+✔ launchd plist 真解析：週三五各有五次機會，最後重試在 Cowork 18:30 前 (75.017333ms)
+✔ RESUME_AFTER_RAW EP54 17:16 blocked witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變 (1562.309415ms)
+✔ RESUME_AFTER_RAW EP54 17:16 missing witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變 (1552.889699ms)
+✔ RESUME_AFTER_RAW EP54 17:16 postclose-check失敗：保留raw、BLOCKED，evaluation/交接不先跑 (1226.243449ms)
+✔ RESUME_AFTER_RAW EP54 17:16 recording-dry-run失敗：保留raw、BLOCKED，evaluation/交接不先跑 (1395.83836ms)
+✔ RESUME_AFTER_RAW EP54 17:16 recording-producer失敗：保留raw、BLOCKED，evaluation/交接不先跑 (1341.731064ms)
+✔ RESUME_AFTER_RAW EP54 17:16 已有brief與blocked witness：保留所有來源，不重新交接或改witness (781.81978ms)
+✔ RESUME_AFTER_RAW EP54 17:16 已有brief與missing witness：保留所有來源，不重新交接或改witness (768.449147ms)
+✔ RESUME_AFTER_RAW EP54 17:16 已有staged與blocked witness：保留所有來源，不重新交接或改witness (829.634674ms)
+✔ RESUME_AFTER_RAW EP54 17:16 已有staged與missing witness：保留所有來源，不重新交接或改witness (787.046013ms)
+✔ RESUME_AFTER_RAW EP52 17:16：既有raw但witness RED仍fail-closed，不追溯套用EP53+續跑 (1195.330851ms)
+✔ RESUME_AFTER_RAW EP54 17:30 blocked witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變 (1504.099355ms)
+✔ RESUME_AFTER_RAW EP54 17:30 missing witness：重驗既有raw後續recording與交接，原preclose/delta bytes不變 (1512.825237ms)
+✔ RESUME_AFTER_RAW EP54 17:30 postclose-check失敗：保留raw、BLOCKED，evaluation/交接不先跑 (1215.848557ms)
+✔ RESUME_AFTER_RAW EP54 17:30 recording-dry-run失敗：保留raw、BLOCKED，evaluation/交接不先跑 (1307.202208ms)
+✔ RESUME_AFTER_RAW EP54 17:30 recording-producer失敗：保留raw、BLOCKED，evaluation/交接不先跑 (1317.689285ms)
+✔ RESUME_AFTER_RAW EP54 17:30 已有brief與blocked witness：保留所有來源，不重新交接或改witness (786.109158ms)
+✔ RESUME_AFTER_RAW EP54 17:30 已有brief與missing witness：保留所有來源，不重新交接或改witness (780.869227ms)
+✔ RESUME_AFTER_RAW EP54 17:30 已有staged與blocked witness：保留所有來源，不重新交接或改witness (797.610127ms)
+✔ RESUME_AFTER_RAW EP54 17:30 已有staged與missing witness：保留所有來源，不重新交接或改witness (771.38734ms)
+✔ RESUME_AFTER_RAW EP52 17:30：既有raw但witness RED仍fail-closed，不追溯套用EP53+續跑 (1202.368121ms)
+✔ REVEAL_INPUTS EP54：prepare或definition checker失敗就BLOCKED，不進recording、初始化裁定或交Cowork (2559.944534ms)
+✔ REVEAL_INPUTS EP54：缺裁定檔時初始化失敗就BLOCKED，不進recording或交Cowork (1324.124072ms)
+✔ REVEAL_INPUTS EP54：既有definition-lock只check、既有裁定不init，完整保留bytes後再recording (1464.042915ms)
+✔ EP62 週五 late-start：已驗 late-start 取代 preclose/postclose 後照常交接 (1439.818671ms)
+✔ EP62 週五 late-start negative：與 preclose 並存時停止，不混用候選底 (1078.49567ms)
+✔ EP62 週五重試：late-start 集補跑交接只驗 late-start，不因 preclose ENOENT 空轉 (1023.350191ms)
+✔ IMAP_NOT_YET 可重試：post-close 保留 witness，不寫交接失敗收據／不發故障通知 (1649.522322ms)
+✔ bug7: official postclose data pending preserves failed command exit and retries in same tree (2325.647867ms)
+✔ bug7: dense but finite formal retry calendar covers official-data gap (2.29333ms)
+✔ bug7: Wednesday retries start ten minutes after the 15:01 first attempt (0.30074ms)
+✔ review R1 bug7: official schema faults stay BLOCKED and last slot does not promise another retry (2604.77227ms)
+ℹ tests 128
+ℹ suites 0
+ℹ pass 123
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165734.138213
+
+✖ failing tests:
+
+test at podcast/tools/friday-card-scope.test.mjs:284:217
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (3837.158556ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-card-scope.test.mjs:336:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-card-scope.test.mjs:284:217
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates (3767.981998ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-card-scope.test.mjs:336:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-card-scope.test.mjs:284:217
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch rejects swapped reviewer identities (3819.445284ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-card-scope.test.mjs:336:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-card-scope.test.mjs:284:217
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch seals original claude REJECT pair (3690.88721ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-card-scope.test.mjs:336:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-card-scope.test.mjs:284:217
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review seals original codex REJECT pair (3811.655405ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-card-scope.test.mjs:336:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

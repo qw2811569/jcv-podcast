@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-24T01:26:00.141215+00:00",
+  "finished_at": "2026-10-24T01:26:03.358807+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adc059b92708323aa805c2d402e060d"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/C14-closure-R3-status-20261024T012600Z.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/closure-followup/C14-closure-R3-status-20261024T012600Z.stderr",
+  "stdout_sha256": "f9e98e479a87f3f0af04c3bd7949f7245dadc0cc4bf35a01a1383f9c40951274",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

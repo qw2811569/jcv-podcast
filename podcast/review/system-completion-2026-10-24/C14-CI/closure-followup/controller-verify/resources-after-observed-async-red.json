@@ -1,0 +1,755 @@
+{
+  "at": "2026-10-24T01:46:08.488497+00:00",
+  "scope": "snapshot after failure observed during still-running full Friday; not a reconstruction of exact failing instant",
+  "loadavg": "7.64 7.61 6.87 11/1716 3442747",
+  "meminfo": {
+    "MemTotal": "32856952 kB",
+    "MemAvailable": "17717248 kB",
+    "SwapTotal": "0 kB",
+    "SwapFree": "0 kB"
+  },
+  "node": "v24.13.1",
+  "chromeExecutables": {
+    "/home/chenkuichen/.cache/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell": {
+      "exit": 0,
+      "version": "Google Chrome for Testing 151.0.7922.34"
+    }
+  },
+  "processSummary": [
+    {
+      "pid": 98693,
+      "ppid": 235898,
+      "comm": "MainThread",
+      "utimeTicks": 824,
+      "stimeTicks": 227,
+      "VmRSS": "63792 kB"
+    },
+    {
+      "pid": 98701,
+      "ppid": 235898,
+      "comm": "MainThread",
+      "utimeTicks": 839,
+      "stimeTicks": 230,
+      "VmRSS": "63968 kB"
+    },
+    {
+      "pid": 235228,
+      "ppid": 235222,
+      "comm": "MainThread",
+      "utimeTicks": 75999,
+      "stimeTicks": 24103,
+      "VmRSS": "205956 kB"
+    },
+    {
+      "pid": 235898,
+      "ppid": 235228,
+      "comm": "MainThread",
+      "utimeTicks": 272199,
+      "stimeTicks": 42507,
+      "VmRSS": "550020 kB"
+    },
+    {
+      "pid": 235961,
+      "ppid": 235228,
+      "comm": "MainThread",
+      "utimeTicks": 65534,
+      "stimeTicks": 30179,
+      "VmRSS": "51088 kB"
+    },
+    {
+      "pid": 236340,
+      "ppid": 235228,
+      "comm": "MainThread",
+      "utimeTicks": 14090,
+      "stimeTicks": 4938,
+      "VmRSS": "62636 kB"
+    },
+    {
+      "pid": 244649,
+      "ppid": 235898,
+      "comm": "MainThread",
+      "utimeTicks": 3673,
+      "stimeTicks": 879,
+      "VmRSS": "39192 kB"
+    },
+    {
+      "pid": 256901,
+      "ppid": 256259,
+      "comm": "MainThread",
+      "utimeTicks": 3,
+      "stimeTicks": 2,
+      "VmRSS": "23248 kB"
+    },
+    {
+      "pid": 256902,
+      "ppid": 256259,
+      "comm": "MainThread",
+      "utimeTicks": 6,
+      "stimeTicks": 1,
+      "VmRSS": "24864 kB"
+    },
+    {
+      "pid": 688763,
+      "ppid": 235898,
+      "comm": "MainThread",
+      "utimeTicks": 3460,
+      "stimeTicks": 864,
+      "VmRSS": "42152 kB"
+    },
+    {
+      "pid": 781569,
+      "ppid": 3390532,
+      "comm": "MainThread",
+      "utimeTicks": 37129,
+      "stimeTicks": 3128,
+      "VmRSS": "267948 kB"
+    },
+    {
+      "pid": 973533,
+      "ppid": 1,
+      "comm": "python3",
+      "utimeTicks": 10292,
+      "stimeTicks": 4466,
+      "VmRSS": "12272 kB"
+    },
+    {
+      "pid": 1228340,
+      "ppid": 1228240,
+      "comm": "MainThread",
+      "utimeTicks": 3,
+      "stimeTicks": 4,
+      "VmRSS": "44012 kB"
+    },
+    {
+      "pid": 1228341,
+      "ppid": 1228240,
+      "comm": "MainThread",
+      "utimeTicks": 5,
+      "stimeTicks": 3,
+      "VmRSS": "47068 kB"
+    },
+    {
+      "pid": 1333626,
+      "ppid": 2785796,
+      "comm": "MainThread",
+      "utimeTicks": 397,
+      "stimeTicks": 111,
+      "VmRSS": "56392 kB"
+    },
+    {
+      "pid": 1350204,
+      "ppid": 2785796,
+      "comm": "MainThread",
+      "utimeTicks": 138,
+      "stimeTicks": 31,
+      "VmRSS": "74088 kB"
+    },
+    {
+      "pid": 1350210,
+      "ppid": 2785796,
+      "comm": "MainThread",
+      "utimeTicks": 137,
+      "stimeTicks": 29,
+      "VmRSS": "74376 kB"
+    },
+    {
+      "pid": 1350274,
+      "ppid": 1350210,
+      "comm": "MainThread",
+      "utimeTicks": 133,
+      "stimeTicks": 23,
+      "VmRSS": "73896 kB"
+    },
+    {
+      "pid": 1942902,
+      "ppid": 235228,
+      "comm": "MainThread",
+      "utimeTicks": 246802,
+      "stimeTicks": 26906,
+      "VmRSS": "925044 kB"
+    },
+    {
+      "pid": 1943175,
+      "ppid": 235228,
+      "comm": "MainThread",
+      "utimeTicks": 1819,
+      "stimeTicks": 960,
+      "VmRSS": "168900 kB"
+    },
+    {
+      "pid": 1944893,
+      "ppid": 1942902,
+      "comm": "MainThread",
+      "utimeTicks": 415,
+      "stimeTicks": 89,
+      "VmRSS": "46076 kB"
+    },
+    {
+      "pid": 1984443,
+      "ppid": 1942902,
+      "comm": "MainThread",
+      "utimeTicks": 402,
+      "stimeTicks": 85,
+      "VmRSS": "56340 kB"
+    },
+    {
+      "pid": 2019104,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 3,
+      "stimeTicks": 3,
+      "VmRSS": "44164 kB"
+    },
+    {
+      "pid": 2202490,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 4,
+      "stimeTicks": 3,
+      "VmRSS": "47288 kB"
+    },
+    {
+      "pid": 2202637,
+      "ppid": 2202636,
+      "comm": "MainThread",
+      "utimeTicks": 52,
+      "stimeTicks": 7,
+      "VmRSS": "65672 kB"
+    },
+    {
+      "pid": 2233088,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 2,
+      "stimeTicks": 3,
+      "VmRSS": "44228 kB"
+    },
+    {
+      "pid": 2280656,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 4,
+      "stimeTicks": 2,
+      "VmRSS": "47232 kB"
+    },
+    {
+      "pid": 2280684,
+      "ppid": 2280683,
+      "comm": "MainThread",
+      "utimeTicks": 54,
+      "stimeTicks": 5,
+      "VmRSS": "67392 kB"
+    },
+    {
+      "pid": 2322420,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 3,
+      "stimeTicks": 2,
+      "VmRSS": "44176 kB"
+    },
+    {
+      "pid": 2415805,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 4,
+      "stimeTicks": 3,
+      "VmRSS": "47292 kB"
+    },
+    {
+      "pid": 2416764,
+      "ppid": 2416763,
+      "comm": "MainThread",
+      "utimeTicks": 54,
+      "stimeTicks": 7,
+      "VmRSS": "67552 kB"
+    },
+    {
+      "pid": 2676272,
+      "ppid": 1,
+      "comm": "MainThread",
+      "utimeTicks": 6641,
+      "stimeTicks": 1126,
+      "VmRSS": "61536 kB"
+    },
+    {
+      "pid": 2676620,
+      "ppid": 1,
+      "comm": "MainThread",
+      "utimeTicks": 6639,
+      "stimeTicks": 1156,
+      "VmRSS": "61872 kB"
+    },
+    {
+      "pid": 2785796,
+      "ppid": 235228,
+      "comm": "MainThread",
+      "utimeTicks": 69553,
+      "stimeTicks": 12621,
+      "VmRSS": "548604 kB"
+    },
+    {
+      "pid": 2785807,
+      "ppid": 235228,
+      "comm": "MainThread",
+      "utimeTicks": 2392,
+      "stimeTicks": 1892,
+      "VmRSS": "47684 kB"
+    },
+    {
+      "pid": 2786193,
+      "ppid": 2786034,
+      "comm": "MainThread",
+      "utimeTicks": 4,
+      "stimeTicks": 1,
+      "VmRSS": "30032 kB"
+    },
+    {
+      "pid": 2786332,
+      "ppid": 2785796,
+      "comm": "MainThread",
+      "utimeTicks": 1191,
+      "stimeTicks": 282,
+      "VmRSS": "41196 kB"
+    },
+    {
+      "pid": 2786648,
+      "ppid": 2786584,
+      "comm": "MainThread",
+      "utimeTicks": 3,
+      "stimeTicks": 1,
+      "VmRSS": "30068 kB"
+    },
+    {
+      "pid": 2928632,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 2370,
+      "stimeTicks": 480,
+      "VmRSS": "74424 kB"
+    },
+    {
+      "pid": 2928633,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 3,
+      "stimeTicks": 3,
+      "VmRSS": "44220 kB"
+    },
+    {
+      "pid": 2928692,
+      "ppid": 2928691,
+      "comm": "MainThread",
+      "utimeTicks": 55,
+      "stimeTicks": 7,
+      "VmRSS": "65636 kB"
+    },
+    {
+      "pid": 3044122,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 5,
+      "stimeTicks": 4,
+      "VmRSS": "49976 kB"
+    },
+    {
+      "pid": 3044128,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 3,
+      "stimeTicks": 4,
+      "VmRSS": "46724 kB"
+    },
+    {
+      "pid": 3044164,
+      "ppid": 3044163,
+      "comm": "MainThread",
+      "utimeTicks": 64,
+      "stimeTicks": 9,
+      "VmRSS": "70940 kB"
+    },
+    {
+      "pid": 3044925,
+      "ppid": 3044825,
+      "comm": "MainThread",
+      "utimeTicks": 7,
+      "stimeTicks": 3,
+      "VmRSS": "49568 kB"
+    },
+    {
+      "pid": 3045242,
+      "ppid": 3044946,
+      "comm": "MainThread",
+      "utimeTicks": 6,
+      "stimeTicks": 6,
+      "VmRSS": "46700 kB"
+    },
+    {
+      "pid": 3045243,
+      "ppid": 3044946,
+      "comm": "MainThread",
+      "utimeTicks": 10,
+      "stimeTicks": 4,
+      "VmRSS": "49984 kB"
+    },
+    {
+      "pid": 3045325,
+      "ppid": 3045324,
+      "comm": "MainThread",
+      "utimeTicks": 81,
+      "stimeTicks": 26,
+      "VmRSS": "69012 kB"
+    },
+    {
+      "pid": 3085493,
+      "ppid": 896,
+      "comm": "MainThread",
+      "utimeTicks": 8,
+      "stimeTicks": 4,
+      "VmRSS": "50732 kB"
+    },
+    {
+      "pid": 3085501,
+      "ppid": 3085493,
+      "comm": "MainThread",
+      "utimeTicks": 2239,
+      "stimeTicks": 934,
+      "VmRSS": "125228 kB"
+    },
+    {
+      "pid": 3104003,
+      "ppid": 896,
+      "comm": "python3",
+      "utimeTicks": 21,
+      "stimeTicks": 8,
+      "VmRSS": "13216 kB"
+    },
+    {
+      "pid": 3225298,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 332,
+      "stimeTicks": 73,
+      "VmRSS": "58164 kB"
+    },
+    {
+      "pid": 3225299,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 3,
+      "stimeTicks": 3,
+      "VmRSS": "46688 kB"
+    },
+    {
+      "pid": 3225387,
+      "ppid": 3225386,
+      "comm": "MainThread",
+      "utimeTicks": 67,
+      "stimeTicks": 8,
+      "VmRSS": "71148 kB"
+    },
+    {
+      "pid": 3236662,
+      "ppid": 3236451,
+      "comm": "MainThread",
+      "utimeTicks": 4,
+      "stimeTicks": 1,
+      "VmRSS": "43876 kB"
+    },
+    {
+      "pid": 3236663,
+      "ppid": 3236451,
+      "comm": "MainThread",
+      "utimeTicks": 5,
+      "stimeTicks": 1,
+      "VmRSS": "46880 kB"
+    },
+    {
+      "pid": 3378161,
+      "ppid": 3378157,
+      "comm": "python3",
+      "utimeTicks": 213,
+      "stimeTicks": 65,
+      "VmRSS": "16720 kB"
+    },
+    {
+      "pid": 3378163,
+      "ppid": 3378161,
+      "comm": "MainThread",
+      "utimeTicks": 30,
+      "stimeTicks": 7,
+      "VmRSS": "62268 kB"
+    },
+    {
+      "pid": 3390477,
+      "ppid": 3390473,
+      "comm": "MainThread",
+      "utimeTicks": 3478,
+      "stimeTicks": 1836,
+      "VmRSS": "53788 kB"
+    },
+    {
+      "pid": 3390532,
+      "ppid": 3390477,
+      "comm": "MainThread",
+      "utimeTicks": 312168,
+      "stimeTicks": 124005,
+      "VmRSS": "186864 kB"
+    },
+    {
+      "pid": 3396867,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 4,
+      "stimeTicks": 4,
+      "VmRSS": "49988 kB"
+    },
+    {
+      "pid": 3396870,
+      "ppid": 1944325,
+      "comm": "MainThread",
+      "utimeTicks": 4,
+      "stimeTicks": 4,
+      "VmRSS": "46712 kB"
+    },
+    {
+      "pid": 3396909,
+      "ppid": 3396908,
+      "comm": "MainThread",
+      "utimeTicks": 63,
+      "stimeTicks": 9,
+      "VmRSS": "70880 kB"
+    },
+    {
+      "pid": 3399388,
+      "ppid": 1944325,
+      "comm": "python3",
+      "utimeTicks": 23,
+      "stimeTicks": 8,
+      "VmRSS": "16712 kB"
+    },
+    {
+      "pid": 3413848,
+      "ppid": 3413819,
+      "comm": "MainThread",
+      "utimeTicks": 5,
+      "stimeTicks": 3,
+      "VmRSS": "49552 kB"
+    },
+    {
+      "pid": 3414098,
+      "ppid": 3413862,
+      "comm": "MainThread",
+      "utimeTicks": 4,
+      "stimeTicks": 3,
+      "VmRSS": "46676 kB"
+    },
+    {
+      "pid": 3414099,
+      "ppid": 3413862,
+      "comm": "MainThread",
+      "utimeTicks": 24,
+      "stimeTicks": 9,
+      "VmRSS": "53228 kB"
+    },
+    {
+      "pid": 3414184,
+      "ppid": 3414183,
+      "comm": "MainThread",
+      "utimeTicks": 75,
+      "stimeTicks": 8,
+      "VmRSS": "71240 kB"
+    },
+    {
+      "pid": 3414199,
+      "ppid": 3414197,
+      "comm": "MainThread",
+      "utimeTicks": 89,
+      "stimeTicks": 18,
+      "VmRSS": "70864 kB"
+    },
+    {
+      "pid": 3425415,
+      "ppid": 896,
+      "comm": "python3",
+      "utimeTicks": 7,
+      "stimeTicks": 3,
+      "VmRSS": "13128 kB"
+    },
+    {
+      "pid": 3428907,
+      "ppid": 3428822,
+      "comm": "MainThread",
+      "utimeTicks": 3,
+      "stimeTicks": 2,
+      "VmRSS": "46816 kB"
+    },
+    {
+      "pid": 3428908,
+      "ppid": 3428822,
+      "comm": "MainThread",
+      "utimeTicks": 6,
+      "stimeTicks": 2,
+      "VmRSS": "49936 kB"
+    },
+    {
+      "pid": 3437273,
+      "ppid": 3378163,
+      "comm": "MainThread",
+      "utimeTicks": 2064,
+      "stimeTicks": 269,
+      "VmRSS": "344980 kB"
+    },
+    {
+      "pid": 3441031,
+      "ppid": 3441029,
+      "comm": "MainThread",
+      "utimeTicks": 2,
+      "stimeTicks": 1,
+      "VmRSS": "41364 kB"
+    },
+    {
+      "pid": 3442630,
+      "ppid": 3437273,
+      "comm": "MainThread",
+      "utimeTicks": 179,
+      "stimeTicks": 22,
+      "VmRSS": "245464 kB"
+    },
+    {
+      "pid": 3442655,
+      "ppid": 3442630,
+      "comm": "chrome-headless",
+      "utimeTicks": 28,
+      "stimeTicks": 18,
+      "VmRSS": "103984 kB"
+    },
+    {
+      "pid": 3442657,
+      "ppid": 3442655,
+      "comm": "chrome-headless",
+      "utimeTicks": 0,
+      "stimeTicks": 1,
+      "VmRSS": "42072 kB"
+    },
+    {
+      "pid": 3442658,
+      "ppid": 3442655,
+      "comm": "chrome-headless",
+      "utimeTicks": 1,
+      "stimeTicks": 1,
+      "VmRSS": "42272 kB"
+    },
+    {
+      "pid": 3442673,
+      "ppid": 3442657,
+      "comm": "chrome-headless",
+      "utimeTicks": 7,
+      "stimeTicks": 2,
+      "VmRSS": "73164 kB"
+    },
+    {
+      "pid": 3442675,
+      "ppid": 3442655,
+      "comm": "chrome-headless",
+      "utimeTicks": 2,
+      "stimeTicks": 2,
+      "VmRSS": "64996 kB"
+    },
+    {
+      "pid": 3442709,
+      "ppid": 3442658,
+      "comm": "chrome-headless",
+      "utimeTicks": 39,
+      "stimeTicks": 32,
+      "VmRSS": "165556 kB"
+    },
+    {
+      "pid": 3442742,
+      "ppid": 3442733,
+      "comm": "python3",
+      "utimeTicks": 12,
+      "stimeTicks": 3,
+      "VmRSS": "13040 kB"
+    },
+    {
+      "pid": 3916295,
+      "ppid": 235228,
+      "comm": "MainThread",
+      "utimeTicks": 216972,
+      "stimeTicks": 20553,
+      "VmRSS": "621916 kB"
+    },
+    {
+      "pid": 3916306,
+      "ppid": 235228,
+      "comm": "MainThread",
+      "utimeTicks": 3618,
+      "stimeTicks": 2943,
+      "VmRSS": "44100 kB"
+    },
+    {
+      "pid": 3916914,
+      "ppid": 3916295,
+      "comm": "MainThread",
+      "utimeTicks": 1824,
+      "stimeTicks": 454,
+      "VmRSS": "39196 kB"
+    },
+    {
+      "pid": 3917071,
+      "ppid": 3916988,
+      "comm": "MainThread",
+      "utimeTicks": 3,
+      "stimeTicks": 3,
+      "VmRSS": "29052 kB"
+    },
+    {
+      "pid": 3920819,
+      "ppid": 1,
+      "comm": "MainThread",
+      "utimeTicks": 1347,
+      "stimeTicks": 327,
+      "VmRSS": "43124 kB"
+    }
+  ],
+  "ASRProvisionalSubstringMatches": [
+    {
+      "pid": 3399388,
+      "comm": "python3",
+      "scriptPathsOnly": [
+        "podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/run-offline-asr.py"
+      ],
+      "VmRSS": "16712 kB"
+    },
+    {
+      "pid": 3399392,
+      "comm": "python",
+      "scriptPathsOnly": [
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/vendor/transcription/transcribe.py"
+      ],
+      "VmRSS": "4893580 kB"
+    },
+    {
+      "pid": 3442733,
+      "comm": "bash",
+      "scriptPathsOnly": [],
+      "VmRSS": "3756 kB"
+    }
+  ],
+  "ASRQualifiedScriptModuleMatches": [
+    {
+      "pid": 3399388,
+      "scriptOrModuleBasenames": [
+        "run-offline-asr.py"
+      ]
+    },
+    {
+      "pid": 3399392,
+      "scriptOrModuleBasenames": [
+        "transcribe.py"
+      ]
+    }
+  ],
+  "ASRClassifierBoundary": "Script/module basename only; no inference from embedded shell code. Snapshot is after observed full-suite failure, not at exact failing instant."
+}

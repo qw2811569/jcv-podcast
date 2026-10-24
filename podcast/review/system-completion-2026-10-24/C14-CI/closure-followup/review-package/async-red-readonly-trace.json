@@ -1,0 +1,55 @@
+{
+  "sourcePins": [
+    {
+      "path": "podcast/tools/freeze-published-calls.mjs",
+      "sha256": "ff1ad25ff2676b105bba18c904772f27dc05bed8c0164d8524667e7c11f708d6"
+    },
+    {
+      "path": "podcast/tools/lib/forecast-role-rendered-text.mjs",
+      "sha256": "8a2649753b48ab3f49633eaed3d3f66af08bf74cfc6f08032475e852c5d681d7"
+    },
+    {
+      "path": "podcast/tools/lib/episode-artifacts.mjs",
+      "sha256": "04e45807fbce090c8136e26885a5c6f80176e4ab6e94f04ccbe8be1768680b4c"
+    },
+    {
+      "path": "podcast/tools/friday-generation-integration.test.mjs",
+      "sha256": "06489d2970e31a2fb25a420735076f9d0e5d2efeef2a78dcec681deff9e44a67"
+    }
+  ],
+  "caller": "friday-generation-integration.test.mjs155-208 -> actual runFridayCardScope -> prepare-friday-release -> freeze-published-calls renderedForecastRoleText at378 -> waitForForecastRoleReady",
+  "guardDefinition": "forecast-role-rendered-text379-436 defaults idleMs120, timeoutMs2000 using native performance.now; every frame fontsLoaded, all six pending counters zero, msSinceMutation>=120, stable frame identity>=2 polls, no workers/unexpected pages",
+  "observedState": "all pending counts0; msSinceMutation1329.4>120; error lastStates omits fontsLoaded/frame stability so exact failed condition unresolved",
+  "syntheticClock": "test NODE_OPTIONS shim only changes Date; guard budget is performance.now, not Date",
+  "resourceBoundary": "resources-after-observed-async-red.json is a later snapshot, not exact failing instant. Qualified ASR2 scripts running concurrently then; no causal attribution.",
+  "fullNativeSummary": {
+    "tests": 806,
+    "pass": 805,
+    "fail": 1,
+    "skipped": 0,
+    "exit": 1
+  },
+  "fullStdoutSha256": "ccd51fb4add0fa33fe380e7063f203fb8481d698441a39ec0cbb172743ea4008",
+  "diagnosticGap": [
+    "fontsLoaded per frame",
+    "frameKey and stablePolls",
+    "native performance elapsed per await/poll"
+  ],
+  "responsibilityConclusion": "UNRESOLVED: real producer guard rejection observed; current evidence does not distinguish font/frame readiness failure versus scheduling delay or test-harness cause",
+  "nextWorkOrder": "async-red-next-work-order.md; NOT_DISPATCHED; proposed scope only",
+  "isolatedOneAttempt": {
+    "resultPath": "../controller-verify/isolated-async-result.json",
+    "summary": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "nativeExit": 0,
+    "stdoutSha256": "b2b66ddb1e03e84c42faf705c30396aa90172cb0280d467611059fa8ba1bb72a",
+    "sourcePinsAfterMatched": true,
+    "interpretation": "Single isolated PASS; does not establish cause or erase full-suite RED"
+  }
+}

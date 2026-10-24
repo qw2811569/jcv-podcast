@@ -1,0 +1,22 @@
+[
+  {
+    "line": 105,
+    "text": "ℹ CAROUSEL_ORIGINAL {\"status\":\"REVIEW_REQUIRED\",\"reason\":\"friday_original_pair_rejected\",\"calls\":[\"production\",\"claude\",\"codex\"]}"
+  },
+  {
+    "line": 109,
+    "text": "  \"error\": \"freeze-published-calls 失敗 (exit 1)：BLOCK: freeze 前無法讀取 forecast role 的 rendered text：card async state 未在 2000ms 內收斂：[{\\\"timeouts\\\":0,\\\"intervals\\\":0,\\\"animationFrames\\\":0,\\\"idleCallbacks\\\":0,\\\"postTasks\\\":0,\\\"cssAnimations\\\":0,\\\"msSinceMutation\\\":1329.3999999761581,\\\"workerAttempts\\\":0}]\""
+  },
+  {
+    "line": 112,
+    "text": "ℹ CAROUSEL_REPAIR {\"status\":\"REVIEW_REQUIRED\",\"reason\":\"friday-release-prepare_blocked\",\"steps\":[{\"label\":\"research-input-check\",\"code\":0,\"error\":null},{\"label\":\"research-output-check\",\"code\":0,\"error\":null},{\"label\":\"claude-card-production\",\"code\":0,\"error\":null},{\"label\":\"friday-draft-source-baseline\",\"code\":0,\"error\":null},{\"label\":\"claude-card-review\",\"code\":0,\"error\":null},{\"label\":\"codex-card-review\",\"code\":0,\"error\":null},{\"label\":\"friday-release-prepare\",\"code\":1,\"error\":null}],\"sets\":[{\"role\":\"friday_carousel\",\"label\":\"下週族群表態\",\"status\":\"PRESENT_UNVERIFIED\",\"status_scope\":\"inventory_only; episode-level verification is the outer status\",\"images\":4,\"required_images\":4,\"missing\":[]}],\"calls\":[\"production\",\"claude\",\"codex\",\"production\",\"claude\",\"codex\"]}"
+  },
+  {
+    "line": 342,
+    "text": "BLOCK: freeze 前無法讀取 forecast role 的 rendered text：card async state 未在 2000ms 內收斂：[{\"timeouts\":0,\"intervals\":0,\"animationFrames\":0,\"idleCallbacks\":0,\"postTasks\":0,\"cssAnimations\":0,\"msSinceMutation\":1572.6000000238419,\"workerAttempts\":0}]"
+  },
+  {
+    "line": 344,
+    "text": "ℹ FIRST {\"status\":\"REVIEW_REQUIRED\",\"reason\":\"carousel_single_draft_blocked\",\"errors\":[\"FRIDAY_PREREVIEW_QA: freeze-published-calls.mjs exit=1: BLOCK: freeze 前無法讀取 forecast role 的 rendered text：card async state 未在 2000ms 內收斂：[{\\\"timeouts\\\":0,\\\"intervals\\\":0,\\\"animationFrames\\\":0,\\\"idleCallbacks\\\":0,\\\"postTasks\\\":0,\\\"cssAnimations\\\":0,\\\"msSinceMutation\\\":1572.6000000238419,\\\"workerAttempts\\\":0}]\\n\"],\"calls\":[\"production\"]}"
+  }
+]
