@@ -1,0 +1,47 @@
+{
+  "status": "SOURCE_TEST_PROOF_INCOMPLETE_CONTROLLER_DIRECT_NOT_STARTED",
+  "root_stop_honored": true,
+  "controller_direct_runs": 0,
+  "controller_direct_pid": null,
+  "controller_direct_session": null,
+  "other_suites_runs": 0,
+  "extra_probes": 0,
+  "author_direct_invocations": 1,
+  "author_runtime": "v24.15.0",
+  "author_exit": 0,
+  "author_reported_outer_tests": 1,
+  "author_actual_inner_cases_executed": 0,
+  "author_warning": "node:test run() is being called recursively within a test file. skipping running files.",
+  "author_proof_invalid": true,
+  "author_bootstrap_corrected_after_sole_run": true,
+  "final_bootstrap_direct_execution": "NOT_RUN",
+  "matrix": [
+    {
+      "id": "T1",
+      "implemented_assertions": "same wrapperPGID emitted, original groupfalse/initialalive retained, assertGroupGone(originalPGID), strictprocessGroupAlivefalse",
+      "proof": "NOT_EXECUTED_IN_AUTHOR_OR_CONTROLLER",
+      "source_completeness": "INCOMPLETE",
+      "blocking_static_gap": "Embedded coordinator while child.poll() is None has no own deadline; no try/finally terminating/draining worker/owned groups. Outer spawnSync timeout60000 only bounds Python wait and can leave Nodeworker/children."
+    },
+    {
+      "id": "T2",
+      "implemented_assertions": "close/error promise registered atspawn, closedflag, normal/postkill/finally1000msdeadlines with timerclear; old barrierasserts retained",
+      "proof": "NOT_EXECUTED_IN_AUTHOR_OR_CONTROLLER",
+      "source_completeness": "STATIC_HUNK_PRESENT_NO_RUNTIME_CLAIM"
+    },
+    {
+      "id": "T3",
+      "implemented_assertions": "open/spawn each350msrace, pendingnamederror, timerfinallyclear, originalidentity/ENOENT/sentinel/onSpawn0/spyrestore retained",
+      "proof": "NOT_EXECUTED_IN_AUTHOR_OR_CONTROLLER",
+      "source_completeness": "STATIC_HUNK_PRESENT_NO_RUNTIME_CLAIM"
+    }
+  ],
+  "helper_unchanged": {
+    "path": "podcast/tools/lib/run-child.mjs",
+    "bytes": 7368,
+    "sha256": "a129d15f9fb8945a3aa3f0f401cd139e85398498d4c8c8f6b315f25914755000",
+    "git_blob": "0512daffe7309f46d5d0166e19d0f0b85ab06880",
+    "readonly_unchanged": true
+  },
+  "source_acceptance": false
+}
