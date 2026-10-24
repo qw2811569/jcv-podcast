@@ -1,0 +1,29 @@
+{
+  "schema": "Root-SC-initial-review-disposition/v1",
+  "decision": "ADOPT_REJECT_FINDINGS_PREPARE_ORIGINAL_SINGLE_SC_R1",
+  "threadId": "05a23126-0698-47a3-a147-e0cd01493812",
+  "completed_initial_reviews": 1,
+  "original_targeted_fix_used": false,
+  "source_accepted": false,
+  "raw_preserved": {
+    "tests": 117,
+    "pass": 17,
+    "fail": 100,
+    "skipped": 0
+  },
+  "syntax_errors": "Node ordinary main for-await; Bash line153 unexpected ')'; not a proven Python SyntaxError",
+  "required_correction_groups": [
+    "legal async stdin plus both shell heredoc boundaries",
+    "real checked raw payload and companion plus last leaf reread of same pair and readback/partial protection",
+    "original phase/exit/alert/preclose semantics rather than only closed keys",
+    "closed duplicate-safe all-entry CLI/ABS operation routing and bound read of own pair",
+    "bound residue, child context and typed failures without fallback preserving RAW_FIRST producer ownership"
+  ],
+  "required_proofs": [
+    "all original fixed target phases normal and two OS next actual mutation0",
+    "consumed delivered/retry fault isolation and unchanged canonical bytes",
+    "same final before/executed/after/delivered with truthful raw runtime"
+  ],
+  "new_Cloud_run_release": false,
+  "full_gates_unchanged": true
+}

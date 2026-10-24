@@ -1,0 +1,484 @@
+TAP version 13
+# Subtest: preview不寫檔；真作業日、scored=true、來源hash，不編造公開與績效
+ok 1 - preview不寫檔；真作業日、scored=true、來源hash，不編造公開與績效
+  ---
+  duration_ms: 82.187425
+  type: 'test'
+  ...
+# Subtest: 建立後既有check-definition及init-adjudication真CLI可消費；拒overwrite、check保留日期
+ok 2 - 建立後既有check-definition及init-adjudication真CLI可消費；拒overwrite、check保留日期
+  ---
+  duration_ms: 514.937731
+  type: 'test'
+  ...
+# Subtest: missing scored
+ok 3 - missing scored
+  ---
+  duration_ms: 19.29091
+  type: 'test'
+  ...
+# Subtest: duplicate code
+ok 4 - duplicate code
+  ---
+  duration_ms: 18.938
+  type: 'test'
+  ...
+# Subtest: contract population drift
+ok 5 - contract population drift
+  ---
+  duration_ms: 17.035677
+  type: 'test'
+  ...
+# Subtest: window mismatch
+ok 6 - window mismatch
+  ---
+  duration_ms: 18.113823
+  type: 'test'
+  ...
+# Subtest: card bytes drift
+ok 7 - card bytes drift
+  ---
+  duration_ms: 20.556962
+  type: 'test'
+  ...
+# Subtest: missing profile
+ok 8 - missing profile
+  ---
+  duration_ms: 16.345411
+  type: 'test'
+  ...
+# Subtest: published target
+ok 9 - published target
+  ---
+  duration_ms: 15.955695
+  type: 'test'
+  ...
+# Subtest: check拒絕source更新，price-start不冒稱官方已驗
+ok 10 - check拒絕source更新，price-start不冒稱官方已驗
+  ---
+  duration_ms: 30.255478
+  type: 'test'
+  ...
+# Subtest: CLI只接明確參數；拒絕根路徑覆寫與write/check同時
+ok 11 - CLI只接明確參數；拒絕根路徑覆寫與write/check同時
+  ---
+  duration_ms: 0.736379
+  type: 'test'
+  ...
+# Subtest: previous-window用source觀察窗exact選擇，不按EP-2；零或多match拒絕
+ok 12 - previous-window用source觀察窗exact選擇，不按EP-2；零或多match拒絕
+  ---
+  duration_ms: 17.732636
+  type: 'test'
+  ...
+# Subtest: 已確認雙市場休市：開獎窗綁最後完整交易日，不要求休市日假收盤
+ok 13 - 已確認雙市場休市：開獎窗綁最後完整交易日，不要求休市日假收盤
+  ---
+  duration_ms: 14.998488
+  type: 'test'
+  ...
+# Subtest: release guarded CLI 拒絕 partial 與 duplicate control flags
+ok 14 - release guarded CLI 拒絕 partial 與 duplicate control flags
+  ---
+  duration_ms: 2.231007
+  type: 'test'
+  ...
+# Subtest: Friday 20:30 補 release；休市 Friday 仍使用已驗 air_date，不手算交易日
+ok 15 - Friday 20:30 補 release；休市 Friday 仍使用已驗 air_date，不手算交易日
+  ---
+  duration_ms: 45.735241
+  type: 'test'
+  ...
+# Subtest: 週五主線未發行只等待，不重掃、不買圖卡模型；同集發行後下一個 tick 接手
+ok 16 - 週五主線未發行只等待，不重掃、不買圖卡模型；同集發行後下一個 tick 接手
+  ---
+  duration_ms: 6.935001
+  type: 'test'
+  ...
+# Subtest: 週六 00–02 補跑只在同集研究主線正式登記並通過 checker 後開放
+ok 17 - 週六 00–02 補跑只在同集研究主線正式登記並通過 checker 後開放
+  ---
+  duration_ms: 8.100084
+  type: 'test'
+  ...
+# Subtest: release launchd 至少每五分鐘重試，不能只排 20:30／21:30 兩次
+ok 18 - release launchd 至少每五分鐘重試，不能只排 20:30／21:30 兩次
+  ---
+  duration_ms: 0.674175
+  type: 'test'
+  ...
+# Subtest: 先 dry-run 再正式跑；失敗停下，不冒稱來源完成
+ok 19 - 先 dry-run 再正式跑；失敗停下，不冒稱來源完成
+  ---
+  duration_ms: 4.357937
+  type: 'test'
+  ...
+# Subtest: 上週五休市（2026-09-25 中秋）：週報酬基期改用已驗休市表的最後完整交易日，不用休市日
+ok 20 - 上週五休市（2026-09-25 中秋）：週報酬基期改用已驗休市表的最後完整交易日，不用休市日
+  ---
+  duration_ms: 1.508286
+  type: 'test'
+  ...
+# Subtest: calendar stage control flags 需成對且以 literal -- 分隔 business argv
+ok 21 - calendar stage control flags 需成對且以 literal -- 分隔 business argv
+  ---
+  duration_ms: 5.770641
+  type: 'test'
+  ...
+# Subtest: Slice 1：只取 §3 Ledger 尾列，忽略後續章節的 EP 表格
+ok 22 - Slice 1：只取 §3 Ledger 尾列，忽略後續章節的 EP 表格
+  ---
+  duration_ms: 0.919442
+  type: 'test'
+  ...
+# Subtest: Slice 2：artifact 回讀以 draft 優先；scorecard 驗過前仍是 draft
+ok 23 - Slice 2：artifact 回讀以 draft 優先；scorecard 驗過前仍是 draft
+  ---
+  duration_ms: 6.665022
+  type: 'test'
+  ...
+# Subtest: weekly scorecard render 判斷由 manifest descriptor 解 canonical 子目錄，root 舊檔不算
+ok 24 - weekly scorecard render 判斷由 manifest descriptor 解 canonical 子目錄，root 舊檔不算
+  ---
+  duration_ms: 4.111942
+  type: 'test'
+  ...
+# Subtest: Slice 3：每個 logical step 建出 playbook 指令，集號一律 ep<N>
+ok 25 - Slice 3：每個 logical step 建出 playbook 指令，集號一律 ep<N>
+  ---
+  duration_ms: 2.118719
+  type: 'test'
+  ...
+# Subtest: scan-biaotai resume 先驗 frozen first-pass receipt，再只跑 final scanner
+ok 26 - scan-biaotai resume 先驗 frozen first-pass receipt，再只跑 final scanner
+  ---
+  duration_ms: 0.445216
+  type: 'test'
+  ...
+# Subtest: 休市 Friday scanner 只用 research brief 預先鎖定的 intake SHA 回放
+ok 27 - 休市 Friday scanner 只用 research brief 預先鎖定的 intake SHA 回放
+  ---
+  duration_ms: 60.275121
+  type: 'test'
+  ...
+# Subtest: 休市當日掃描只接受已驗雙市場休市，行情截到最後開市日
+ok 28 - 休市當日掃描只接受已驗雙市場休市，行情截到最後開市日
+  ---
+  duration_ms: 1054.088042
+  type: 'test'
+  ...
+# Subtest: A2/A3 selection policy 以同一 canonical repo-relative path 傳給 first/final scanner
+ok 29 - A2/A3 selection policy 以同一 canonical repo-relative path 傳給 first/final scanner
+  ---
+  duration_ms: 1.919849
+  type: 'test'
+  ...
+# Subtest: buildCommands 不自行猜 live policy；Friday runner 必須先解析 governance freeze
+ok 30 - buildCommands 不自行猜 live policy；Friday runner 必須先解析 governance freeze
+  ---
+  duration_ms: 0.894169
+  type: 'test'
+  ...
+# Subtest: A3 resume final scanner 仍沿用同一 canonical selection policy
+ok 31 - A3 resume final scanner 仍沿用同一 canonical selection policy
+  ---
+  duration_ms: 0.606856
+  type: 'test'
+  ...
+# Subtest: biaotai selection policy 拒絕 absolute、traversal、unknown、非 canonical 與 symlink escape
+ok 32 - biaotai selection policy 拒絕 absolute、traversal、unknown、非 canonical 與 symlink escape
+  ---
+  duration_ms: 3.973712
+  type: 'test'
+  ...
+# Subtest: PENDING/FAIL/壞 JSON scan 都不得跳過三步 preflight；只有 PASS 才進 checker
+ok 33 - PENDING/FAIL/壞 JSON scan 都不得跳過三步 preflight；只有 PASS 才進 checker
+  ---
+  duration_ms: 9.679258
+  type: 'test'
+  ...
+# Subtest: prospective issuance 漏 union freeze fail-closed；A1 UNKNOWN 仍可讓 A2 live 進 checker
+ok 34 - prospective issuance 漏 union freeze fail-closed；A1 UNKNOWN 仍可讓 A2 live 進 checker
+  ---
+  duration_ms: 5.480615
+  type: 'test'
+  ...
+# Subtest: A3 finalized receipt resumes as draft/canonical and nextSteps never rescans
+ok 35 - A3 finalized receipt resumes as draft/canonical and nextSteps never rescans
+  ---
+  duration_ms: 4.896003
+  type: 'test'
+  ...
+# Subtest: EP52 A3 receipt 缺 A3-live/A2-shadow cohort 時不得寫 finalization marker
+ok 36 - EP52 A3 receipt 缺 A3-live/A2-shadow cohort 時不得寫 finalization marker
+  ---
+  duration_ms: 2.580479
+  type: 'test'
+  ...
+# Subtest: Slice 4：真 spawn 後逐步回讀 artifact，跑完整條 §5.3 producer DAG
+ok 37 - Slice 4：真 spawn 後逐步回讀 artifact，跑完整條 §5.3 producer DAG
+  ---
+  duration_ms: 1943.287854
+  type: 'test'
+  ...
+# Subtest: Slice 5：子行程非零即 fail-closed 該線，獨立 scorecard 仍跑完
+ok 38 - Slice 5：子行程非零即 fail-closed 該線，獨立 scorecard 仍跑完
+  ---
+  duration_ms: 1357.491898
+  type: 'test'
+  ...
+# Subtest: Slice 6：--dry-run 列完整命令但零 spawn、零 artifact 寫入
+ok 39 - Slice 6：--dry-run 列完整命令但零 spawn、零 artifact 寫入
+  ---
+  duration_ms: 5.21763
+  type: 'test'
+  ...
+# Subtest: Slice 7：resume 只補 verify，終態由薄殼翻成 WAITING_FOR_INPUT
+ok 40 - Slice 7：resume 只補 verify，終態由薄殼翻成 WAITING_FOR_INPUT
+  ---
+  duration_ms: 165.719577
+  type: 'test'
+  ...
+# Subtest: Slice 8：CLI 可直接執行，輸出 ep/slot/status 且 dry-run exit 0
+ok 41 - Slice 8：CLI 可直接執行，輸出 ep/slot/status 且 dry-run exit 0
+  ---
+  duration_ms: 249.942708
+  type: 'test'
+  ...
+# Subtest: 週三 CLI --lane recording 可為空且不碰 release producer；未知 lane fail closed
+ok 42 - 週三 CLI --lane recording 可為空且不碰 release producer；未知 lane fail closed
+  ---
+  duration_ms: 491.686014
+  type: 'test'
+  ...
+# Subtest: CLI --biaotai-selection-policy 在 Friday dry-run 的兩輪 scanner 都傳 A3
+ok 43 - CLI --biaotai-selection-policy 在 Friday dry-run 的兩輪 scanner 都傳 A3
+  ---
+  duration_ms: 274.759907
+  type: 'test'
+  ...
+# Subtest: EP50+ Friday runner 不帶旗標時仍從 live strategy freeze 顯式傳 A3
+ok 44 - EP50+ Friday runner 不帶旗標時仍從 live strategy freeze 顯式傳 A3
+  ---
+  duration_ms: 269.486478
+  type: 'test'
+  ...
+# Subtest: mutation：EP50+ frozen live policy bytes 漂移時 runner 在 spawn 前 fail-closed
+ok 45 - mutation：EP50+ frozen live policy bytes 漂移時 runner 在 spawn 前 fail-closed
+  ---
+  duration_ms: 275.099831
+  type: 'test'
+  ...
+# Subtest: EP50+ 顯式 A2 也不得覆蓋 frozen live A3
+ok 46 - EP50+ 顯式 A2 也不得覆蓋 frozen live A3
+  ---
+  duration_ms: 281.24042
+  type: 'test'
+  ...
+# Subtest: EP50+ freeze 缺失只擋 Friday release，不倒灌 recording lane
+ok 47 - EP50+ freeze 缺失只擋 Friday release，不倒灌 recording lane
+  ---
+  duration_ms: 534.880841
+  type: 'test'
+  ...
+# Subtest: Slice 9：pipeline_dryrun／identity 漂移不得被存在性誤判 canonical
+ok 48 - Slice 9：pipeline_dryrun／identity 漂移不得被存在性誤判 canonical
+  ---
+  duration_ms: 2.691016
+  type: 'test'
+  ...
+# Subtest: type profile 決定 producer artifacts；Friday 明確包含 market pack
+ok 49 - type profile 決定 producer artifacts；Friday 明確包含 market pack
+  ---
+  duration_ms: 0.62919
+  type: 'test'
+  ...
+# Subtest: 週三 recording lane 無 producer 也 READY；release 尚未完成不會倒灌
+ok 50 - 週三 recording lane 無 producer 也 READY；release 尚未完成不會倒灌
+  ---
+  duration_ms: 6.821398
+  type: 'test'
+  ...
+# Subtest: all lane 的 biaotai producer 壞掉仍完成 recording lane，lane status 各自誠實
+ok 51 - all lane 的 biaotai producer 壞掉仍完成 recording lane，lane status 各自誠實
+  ---
+  duration_ms: 3167.720981
+  type: 'test'
+  ...
+# Subtest: resume registration throw 只紅 release，絕不再用 ran:[] 餓死 recording
+ok 52 - resume registration throw 只紅 release，絕不再用 ran:[] 餓死 recording
+  ---
+  duration_ms: 5882.269819
+  type: 'test'
+  ...
+# Subtest: 開獎線：scan 到位才收日線，日線到位才准算 verdict
+ok 53 - 開獎線：scan 到位才收日線，日線到位才准算 verdict
+  ---
+  duration_ms: 0.415604
+  type: 'test'
+  ...
+# Subtest: 開獎 collector/checker 非零後不得在同一輪無限重排
+ok 54 - 開獎 collector/checker 非零後不得在同一輪無限重排
+  ---
+  duration_ms: 0.456041
+  type: 'test'
+  ...
+# Subtest: Friday --plan 從 registry/type 投影且列出 collect-market-pack
+ok 55 - Friday --plan 從 registry/type 投影且列出 collect-market-pack
+  ---
+  duration_ms: 255.151113
+  type: 'test'
+  ...
+# Subtest: Friday reveal-scan child 非零只跑一次，該線 fail-closed 而非撞 maxSteps
+ok 56 - Friday reveal-scan child 非零只跑一次，該線 fail-closed 而非撞 maxSteps
+  ---
+  duration_ms: 3373.980905
+  type: 'test'
+  ...
+# Subtest: Friday compute-verdicts：未 indexed source 的 settlement SKIP 後仍依序 checker 再 compute
+ok 57 - Friday compute-verdicts：未 indexed source 的 settlement SKIP 後仍依序 checker 再 compute
+  ---
+  duration_ms: 4600.411417
+  type: 'test'
+  ...
+# Subtest: R065 background subprocess failure preserves formal reveal gates and writes a failure receipt
+ok 58 - R065 background subprocess failure preserves formal reveal gates and writes a failure receipt
+  ---
+  duration_ms: 3390.296126
+  type: 'test'
+  ...
+# Subtest: Friday compute-verdicts：indexed evidence 缺失時 settlement fail closed，後續 checker/compute 不執行
+ok 59 - Friday compute-verdicts：indexed evidence 缺失時 settlement fail closed，後續 checker/compute 不執行
+  ---
+  duration_ms: 4096.271487
+  type: 'test'
+  ...
+# Subtest: Friday resume 既有 reveal-scan 仍須先過 checker；checker 紅不得跑 daily
+ok 60 - Friday resume 既有 reveal-scan 仍須先過 checker；checker 紅不得跑 daily
+  ---
+  duration_ms: 3348.18518
+  type: 'test'
+  ...
+# Subtest: negative：--status 有缺件必回 REVIEW_REQUIRED/exit 3，不得紅燈 exit 0
+ok 61 - negative：--status 有缺件必回 REVIEW_REQUIRED/exit 3，不得紅燈 exit 0
+  ---
+  duration_ms: 260.390335
+  type: 'test'
+  ...
+# Subtest: actual producer 缺 manifest 時由 canonical type 生成，且沒有 segment_contract shadow copy
+ok 62 - actual producer 缺 manifest 時由 canonical type 生成，且沒有 segment_contract shadow copy
+  ---
+  duration_ms: 1917.199596
+  type: 'test'
+  ...
+# Subtest: EP50+ runner 對既有 stale manifest fail closed，status 也不能略過
+ok 63 - EP50+ runner 對既有 stale manifest fail closed，status 也不能略過
+  ---
+  duration_ms: 6.009413
+  type: 'test'
+  ...
+# Subtest: Friday --plan 曝光 type 實際產生的 manifest roles 與 dynamic planned placeholders
+ok 64 - Friday --plan 曝光 type 實際產生的 manifest roles 與 dynamic planned placeholders
+  ---
+  duration_ms: 13.101444
+  type: 'test'
+  ...
+# Subtest: repo 只能有 run-slot 這一支 producer；package entry 也指向同一實作
+ok 65 - repo 只能有 run-slot 這一支 producer；package entry 也指向同一實作
+  ---
+  duration_ms: 0.949415
+  type: 'test'
+  ...
+# Subtest: runner 的 ep<N> argv 可被 Python scan CLI 接受
+ok 66 - runner 的 ep<N> argv 可被 Python scan CLI 接受
+  ---
+  duration_ms: 1121.052213
+  type: 'test'
+  ...
+# Subtest: Friday scan 成為 canonical 前先驗 v5 四象限 capability，再驗 MA20
+ok 67 - Friday scan 成為 canonical 前先驗 v5 四象限 capability，再驗 MA20
+  ---
+  duration_ms: 0.796787
+  type: 'test'
+  ...
+# Subtest: EP52 起 Friday release 在 scan canonical 前另驗研究主線埋伏股
+ok 68 - EP52 起 Friday release 在 scan canonical 前另驗研究主線埋伏股
+  ---
+  duration_ms: 0.569778
+  type: 'test'
+  ...
+# Subtest: Friday actual runner 以 first→receipt→second 產生 PASS scan，只有 final pass 寫 history/ledger
+ok 69 - Friday actual runner 以 first→receipt→second 產生 PASS scan，只有 final pass 寫 history/ledger
+  ---
+  duration_ms: 4545.478443
+  type: 'test'
+  ...
+# Subtest: Friday resume 有 finalization 但 cache 缺失時，先重驗 checker 再 deterministic re-register
+ok 70 - Friday resume 有 finalization 但 cache 缺失時，先重驗 checker 再 deterministic re-register
+  ---
+  duration_ms: 5354.142993
+  type: 'test'
+  ...
+# Subtest: Friday resume 未重帶日期時，registration 採 canonical operational as-of 且不重跑 scanner
+ok 71 - Friday resume 未重帶日期時，registration 採 canonical operational as-of 且不重跑 scanner
+  ---
+  duration_ms: 5449.637734
+  type: 'test'
+  ...
+# Subtest: application exception 不得顯示成 spawn-error
+ok 72 - application exception 不得顯示成 spawn-error
+  ---
+  duration_ms: 0.571048
+  type: 'test'
+  ...
+# Subtest: CLI registration application error 會印原始原因，不冒充 spawn failure
+ok 73 - CLI registration application error 會印原始原因，不冒充 spawn failure
+  ---
+  duration_ms: 5673.153222
+  type: 'test'
+  ...
+# Subtest: registration 第二寫失敗會恢復 index/cache 並移除本輪新 marker
+ok 74 - registration 第二寫失敗會恢復 index/cache 並移除本輪新 marker
+  ---
+  duration_ms: 4616.21647
+  type: 'test'
+  ...
+# Subtest: MA20 檢查失敗時不可先註冊 append-once issuance
+ok 75 - MA20 檢查失敗時不可先註冊 append-once issuance
+  ---
+  duration_ms: 4436.204584
+  type: 'test'
+  ...
+# Subtest: 已登記 A3 cohort 後即使 finalization 損壞，resume 也不得重跑 scanner 覆寫三份原件
+ok 76 - 已登記 A3 cohort 後即使 finalization 損壞，resume 也不得重跑 scanner 覆寫三份原件
+  ---
+  duration_ms: 2263.278835
+  type: 'test'
+  ...
+# Subtest: cache 遺失但 append-once index 已登記同週時，仍不得重跑 scanner
+ok 77 - cache 遺失但 append-once index 已登記同週時，仍不得重跑 scanner
+  ---
+  duration_ms: 2305.736658
+  type: 'test'
+  ...
+# Subtest: Friday preflight FAIL 不得跑 second/checker 或寫 history/ledger，且失敗不冒充 MA20
+ok 78 - Friday preflight FAIL 不得跑 second/checker 或寫 history/ledger，且失敗不冒充 MA20
+  ---
+  duration_ms: 3307.069377
+  type: 'test'
+  ...
+# Subtest: final scanner 留下 PASS scan 後 nonzero，resume 驗 frozen first-pass 後只重跑 final
+ok 79 - final scanner 留下 PASS scan 後 nonzero，resume 驗 frozen first-pass 後只重跑 final
+  ---
+  duration_ms: 6164.504206
+  type: 'test'
+  ...
+1..79
+# tests 79
+# suites 0
+# pass 79
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84434.360694

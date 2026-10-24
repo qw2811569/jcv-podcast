@@ -9,6 +9,7 @@ import test from 'node:test'
 
 import {
   buildCommands,
+  cliOptions,
   findLedgerTail,
   formatFailureCause,
   readArtifactState,
@@ -16,6 +17,15 @@ import {
   weeklyScorecardNeedsRender,
   writeBiaotaiFinalizationMarker,
 } from './run-slot.mjs'
+
+test('calendar stage control flags 需成對且以 literal -- 分隔 business argv', () => {
+  assert.throws(() => cliOptions(['--episode', 'ep66', '--calendar-source-stage-operation', 'B1']), /成對/)
+  assert.throws(() => cliOptions(['--episode', 'ep66', '--calendar-source-stage-operation', 'B1',
+    '--calendar-source-stage-attempt', '0123456789abcdef01234567']), /literal --/)
+  const parsed = cliOptions(['--episode', 'ep66', '--calendar-source-stage-operation', 'B1',
+    '--calendar-source-stage-attempt', '0123456789abcdef01234567', '--', 'ep66', '--write'])
+  assert.deepEqual(parsed.stageBusinessArgv, ['ep66', '--write'])
+})
 import { nextSteps } from './lib/slot-steps.mjs'
 import { sha256File } from './lib/production-receipt.mjs'
 

@@ -1,0 +1,40 @@
+{
+  "schema": "S-C-original-R1-root-final-disposition/v1",
+  "at_utc": "2026-10-24T17:16:27.986072+00:00",
+  "decision": "REJECT_S_C_R1_RED_AND_INCOMPLETE",
+  "report": "native-completed-report.md",
+  "report_bytes": 4068,
+  "report_sha256": "b0863080c462987a883180ee4bdee34939649c3b5e68185153f2becd43b643bc",
+  "root_full_report_read": true,
+  "native_final_timestamp": "2026-10-24T16:50:41.628Z",
+  "source_partial_progress": [
+    "async Node main and heredoc source repaired",
+    "checked pair/readback partial implementation retained",
+    "four direct-writer narrow PASS retained"
+  ],
+  "open": [
+    "new test regexp SyntaxError; complete shell suite not loaded",
+    "caller ran vs writer created|skipped-existing preclose mismatch",
+    "READY -1 exit code incompatible ready reader",
+    "required residue routing; context to real children; full typed propagation; RAW_FIRST bound check",
+    "partial/crash/resume and all-phase normal; two-OS actual boundary evidence"
+  ],
+  "unique_R1_used": true,
+  "source_accepted": false,
+  "additional_cloud_or_fix_or_rerun": false,
+  "apply": false,
+  "all_final_gates_held": true,
+  "MCP_transport": {
+    "cell": "253",
+    "state": "wrapper pending after native final; functions cell terminated only",
+    "native_user_line": 511,
+    "native_final_line": 512,
+    "matched_user_prompt_sha256": "18b1a9ec9eb8ee3a4f8faf4a91913b6ecf0cd9766c4d25ef30df68060706a731",
+    "native_final_stopReason": "stop",
+    "native_tools": 0,
+    "no_matching_known_thread_or_exact_prompt_process_at_17_15_UTC": true,
+    "process_signals": 0,
+    "new_review_calls": 0,
+    "private_thinking_copied": false
+  }
+}

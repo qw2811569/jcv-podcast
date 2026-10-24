@@ -46,6 +46,17 @@ function bindingDescriptor(raw, label) {
   return value
 }
 
+function admittedCalendarInputs(handle) {
+  const sources = handle.data.G.exceptions.flatMap(row => row.sources ?? [])
+  return {
+    annual: handle.data.G.annual_ref,
+    twse_raw: sources.find(row => row.market === 'twse')?.raw_ref,
+    twse_text: sources.find(row => row.market === 'twse')?.text_ref,
+    tpex_raw: sources.find(row => row.market === 'tpex')?.raw_ref,
+    tpex_text: sources.find(row => row.market === 'tpex')?.text_ref,
+  }
+}
+
 export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sourceArg, priceStart, write = false, check = false, now = new Date(),
   calendarSource = null, sourceCalendarSource = null, sourceEpisode = null }) {
   episode(episodeArg); date(priceStart, 'price-start')
@@ -83,6 +94,27 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
   if (window.start >= window.end || priceStart >= window.start) fail('觀察窗／計價窗順序不合法')
   if (window.end !== expectedWindowEnd) {
     fail(`source window.end 必須等於本集最後完整交易日 ${expectedWindowEnd}`)
+  }
+  let targetHandle = null
+  let sourceHandle = null
+  if (calendarSource !== null || sourceCalendarSource !== null) {
+    if (calendarSource === null || sourceCalendarSource === null) fail('target/source calendar source 必須成對提供')
+    const targetDescriptor = bindingDescriptor(calendarSource, 'calendar-source-json')
+    const sourceDescriptor = bindingDescriptor(sourceCalendarSource, 'source-calendar-source-json')
+    targetHandle = readCalendarSourceBinding({ podcastDir, bindingRef: targetDescriptor.binding_ref,
+      episode: episodeArg, requiredRange: { from: priceStart, through: window.end } })
+    sourceHandle = readCalendarSourceBinding({ podcastDir, bindingRef: sourceDescriptor.binding_ref,
+      episode: sourceArg, requiredRange: { from: priceStart, through: window.end } })
+    if (targetDescriptor.view_generation !== targetHandle.view_generation
+      || sourceDescriptor.view_generation !== sourceHandle.view_generation) {
+      fail('calendar source descriptor view_generation 與 binding 不一致')
+    }
+    if (targetHandle.data.B.selection_date !== selectionDate
+      || targetHandle.data.B.episode !== episodeArg || sourceHandle.data.B.episode !== sourceArg) {
+      fail('source/target calendar binding identity 不一致')
+    }
+    same(admittedCalendarInputs(targetHandle), admittedCalendarInputs(sourceHandle),
+      'source/target admitted calendar input bank')
   }
   if (evaluationOrderProblems(issuance.evaluation_order).length) fail('source evaluation_order 不合格')
   if (typeof issuance.benchmark !== 'string' || !issuance.benchmark.trim()) fail('source benchmark 缺')
@@ -147,18 +179,7 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
       if (fs.existsSync(temp)) fs.unlinkSync(temp)
     }
   }
-  if (calendarSource !== null || sourceCalendarSource !== null) {
-    if (calendarSource === null || sourceCalendarSource === null) fail('target/source calendar source 必須成對提供')
-    const targetDescriptor = bindingDescriptor(calendarSource, 'calendar-source-json')
-    const sourceDescriptor = bindingDescriptor(sourceCalendarSource, 'source-calendar-source-json')
-    const targetHandle = readCalendarSourceBinding({ podcastDir, bindingRef: targetDescriptor.binding_ref,
-      episode: episodeArg, requiredRange: { from: priceStart, through: window.end } })
-    const sourceHandle = readCalendarSourceBinding({ podcastDir, bindingRef: sourceDescriptor.binding_ref,
-      episode: sourceArg, requiredRange: { from: priceStart, through: window.end } })
-    if (targetHandle.data.B.source_profile !== sourceHandle.data.B.source_profile
-      || JSON.stringify(targetHandle.data.B.required_calendar_range) !== JSON.stringify(sourceHandle.data.B.required_calendar_range)) {
-      fail('source/target calendar binding 必須同 bank/range')
-    }
+  if (targetHandle && sourceHandle) {
     consumeCalendarSourceBindingLeaf({ podcastDir, handle: targetHandle,
       requiredRange: targetHandle.data.B.required_calendar_range, effect: () => {
         refreshCalendarSourceBinding({ podcastDir, handle: sourceHandle,
@@ -179,6 +200,7 @@ export function parseArgs(argv) {
       '--selection-date': 'selectionDate', '--calendar-source-json': 'calendarSource',
       '--source-episode': 'sourceEpisode', '--source-calendar-source-json': 'sourceCalendarSource' }
     if (!mapping[key] || !argv[i + 1] || argv[i + 1].startsWith('--')) fail(`無效參數 ${key}`)
+    if (Object.hasOwn(args, mapping[key])) fail(`重複參數 ${key}`)
     args[mapping[key]] = argv[++i]
   }
   if (args.write && args.check) fail('--write 與 --check 不可同時使用')

@@ -5945,9 +5945,26 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     if args.owned_stage is not None:
-        stage = args.owned_stage.resolve()
+        declared_stage = args.owned_stage.absolute()
+        if declared_stage.exists() and declared_stage.is_symlink():
+            raise DataAbort("--owned-stage 不得是 symlink")
+        # Check every existing lexical ancestor before creating anything.  A
+        # later resolve() alone would erase evidence that the caller entered
+        # the stage through a symlink.
+        current = declared_stage
+        ancestors = []
+        while current != current.parent:
+            ancestors.append(current)
+            current = current.parent
+        for candidate in reversed(ancestors):
+            if candidate.exists() and candidate.is_symlink():
+                raise DataAbort("--owned-stage 路徑不得含 symlink")
+        source_history = args.history.absolute()
+        source_ledger = args.policy_ledger.absolute()
         stage.mkdir(parents=True, exist_ok=True)
-        if stage.is_symlink() or not stage.is_dir():
+        stage = declared_stage.resolve(strict=True)
+        stage_stat = stage.stat()
+        if stage.is_symlink() or not stage.is_dir() or stage_stat.st_nlink < 1:
             raise DataAbort("--owned-stage 必須是實體目錄")
         args.output_dir = stage / "output"
         args.history = stage / "biaotai-history.json"
@@ -5955,8 +5972,6 @@ def main() -> int:
         args.cache_dir = stage / "cache"
         # Inputs remain the caller-pinned canonical view.  Seed mutable state
         # into the private stage once; the scanner never writes the originals.
-        source_history = Path(__file__).resolve().with_name("biaotai-history.json")
-        source_ledger = Path(__file__).resolve().with_name("biaotai-policy-ledger.jsonl")
         if not args.history.exists() and source_history.exists():
             args.history.parent.mkdir(parents=True, exist_ok=True)
             args.history.write_bytes(source_history.read_bytes())

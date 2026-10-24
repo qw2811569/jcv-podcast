@@ -1,0 +1,36 @@
+{
+  "at_utc": "2026-10-24T19:37:33.257679+00:00",
+  "status": "ROOT_REVIEW_READY_AWAIT_OWNER_FOUR_EXTRA_TASKS",
+  "full_proposal_read": true,
+  "source_tests29_references21_independently_verified": true,
+  "each_owner_extra_tasks": 1,
+  "each_owner_dev": 3,
+  "each_owner_final": 1,
+  "each_owner_Pi": 1,
+  "first_final_RED_stops": true,
+  "Cloud_owned_fixed_browser_cache_only_once_if_required": true,
+  "no_other_source_or_integration_budget_reset": true,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/work-order-proposal.md",
+      "bytes": 13515,
+      "sha256": "f0961ebc915c420e81179fee7b82ecd627fd0857de78a295a3abee5bf4638a8c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/input-pins.json",
+      "bytes": 30590,
+      "sha256": "fe816617ef0d73ba5a50c8448584d167fd2ae2dd5a33d72d5f51be6aa6448e3e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/root-input-review.json",
+      "bytes": 846,
+      "sha256": "fc54a63452e03a5ce01d9ec7bbecbafa63f45bca49d8a23da5e907d4910d6db6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-VAC-extra-closeout-proposal/root-execution-amendment.md",
+      "bytes": 1812,
+      "sha256": "5cb9f2c6850efca3d96d5b0b8aa8ad5978c8217f4feb47518ab5686a1909084e"
+    }
+  ],
+  "executed_extra_tasks": 0
+}

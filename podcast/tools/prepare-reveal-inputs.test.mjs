@@ -12,7 +12,24 @@ function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prepare-reveal-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
-  for (const file of ['tools/episode-types.json', 'tools/check-definition-lock.mjs', 'tools/init-reveal-adjudication.mjs', 'tools/lib/episode-contract.mjs', 'tools/lib/evaluation-plan.mjs']) fs.copyFileSync(path.join(productionRoot, file), path.join(root, file))
+  const copied = new Set()
+  const copyClosure = (file) => {
+    if (copied.has(file)) return
+    copied.add(file)
+    const source = path.join(productionRoot, file)
+    const target = path.join(root, file)
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.copyFileSync(source, target)
+    if (!file.endsWith('.mjs')) return
+    const text = fs.readFileSync(source, 'utf8')
+    for (const match of text.matchAll(/(?:from\s+|import\s*)['"](\.[^'"]+)['"]/gu)) {
+      const dependency = path.relative(productionRoot,
+        path.resolve(path.dirname(source), match[1])).split(path.sep).join('/')
+      copyClosure(dependency)
+    }
+  }
+  for (const file of ['tools/episode-types.json', 'tools/check-definition-lock.mjs',
+    'tools/init-reveal-adjudication.mjs']) copyClosure(file)
   fs.mkdirSync(path.join(root, 'ep52')); fs.mkdirSync(path.join(root, 'ep54'))
   const write = (rel, value) => fs.writeFileSync(path.join(root, rel), `${JSON.stringify(value, null, 2)}\n`)
   const read = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel)))
@@ -76,6 +93,7 @@ test('CLI只接明確參數；拒絕根路徑覆寫與write/check同時', () => 
   assert.deepEqual(parseArgs(['--episode','ep54','--source','ep52','--price-start','2026-09-04','--write']),{episodeArg:'ep54',sourceArg:'ep52',priceStart:'2026-09-04',write:true})
   assert.throws(()=>parseArgs(['--podcast-dir','/tmp']),/無效參數/)
   assert.throws(()=>parseArgs(['--write','--check']),/不可同時/)
+  assert.throws(()=>parseArgs(['--episode','ep54','--episode','ep54']),/重複/)
 })
 test('previous-window用source觀察窗exact選擇，不按EP-2；零或多match拒絕', (t) => {
   const f=fixture(t)

@@ -5,6 +5,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
+import { pathToFileURL } from 'node:url'
 
 import {
   assertManifestMatchesContract,
@@ -1195,8 +1196,49 @@ function readGuardedSlotContext(options, episodeArg) {
   }
   const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref,
     episode: episodeArg, requiredRange: { from: options.selectionDate, through: options.selectionDate } })
+  if (descriptor.view_generation !== handle.view_generation) {
+    throw new Error('--calendar-source-json view_generation 與實際 binding 不一致')
+  }
   if (handle.data.B.selection_date !== options.selectionDate) throw new Error('--selection-date 與 binding 不一致')
   return { root, descriptor, handle }
+}
+
+const STAGE_OPERATION_TO_CALLEE = Object.freeze({
+  B1: 'collect-reveal-scan.mjs',
+  B2: 'collect-reveal-daily.mjs',
+  B3: 'preflight-new-call.mjs',
+  B4: 'biaotai-legacy-comparison.mjs',
+  B5: 'collect-sector-board.mjs',
+  B6: 'collect-weekly-scorecard.mjs',
+  B7: 'gen-weekly-scorecard.mjs',
+})
+
+async function runCalendarSourceStage(options) {
+  const operation = options.calendarSourceStageOperation
+  const attempt = options.calendarSourceStageAttempt
+  if (!Object.hasOwn(STAGE_OPERATION_TO_CALLEE, operation)
+    || !/^[a-f0-9]{24}$/u.test(attempt ?? '')) {
+    throw new Error('calendar source stage operation/attempt 不合法')
+  }
+  const episodeArg = `ep${parseEpisodeArg(options.episodeArg)}`
+  const context = readGuardedSlotContext(options, episodeArg)
+  if (!context) throw new Error('calendar source stage 缺 closed calendar context')
+  const stage = path.join(context.root, '.cache', 'calendar-source-slots', attempt)
+  const viewRoot = path.join(stage, 'view', 'podcast')
+  const expected = path.join(viewRoot, 'tools', STAGE_OPERATION_TO_CALLEE[operation])
+  const stat = fs.lstatSync(expected)
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1
+    || fs.realpathSync(expected) !== expected) {
+    throw new Error('calendar source stage callee 必須是 owned regular file')
+  }
+  consumeCalendarSourceBindingLeaf({
+    podcastDir: context.root,
+    handle: context.handle,
+    requiredRange: context.handle.data.B.required_calendar_range,
+    effect: () => {},
+  })
+  process.argv = [process.execPath, expected, ...options.stageBusinessArgv]
+  await import(`${pathToFileURL(expected).href}?calendar-source-attempt=${attempt}`)
 }
 
 // Async entry is intentionally distinct so legacy callers never receive a
@@ -1232,7 +1274,7 @@ const USAGE = [
   'EP50+ Friday release 未帶 selection policy 時，必從 q1-live-strategy-freeze 解析並驗 hash。',
 ].join('\n')
 
-function cliOptions(argv) {
+export function cliOptions(argv) {
   const options = {}
   const valueFlags = {
     '--episode': 'episodeArg',
@@ -1247,9 +1289,15 @@ function cliOptions(argv) {
     '--calendar-source-episode': 'calendarSourceEpisode',
     '--selection-date': 'selectionDate',
     '--calendar-source-json': 'calendarSourceJson',
+    '--calendar-source-stage-operation': 'calendarSourceStageOperation',
+    '--calendar-source-stage-attempt': 'calendarSourceStageAttempt',
   }
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index]
+    if (token === '--') {
+      options.stageBusinessArgv = argv.slice(index + 1)
+      break
+    }
     if (token === '--dry-run') {
       options.dryRun = true
       continue
@@ -1279,6 +1327,10 @@ function cliOptions(argv) {
   }
   const modes = [options.plan, options.dryRun, options.status].filter(Boolean).length
   if (modes > 1) throw new Error('--plan、--dry-run、--status 只能擇一')
+  const stageCount = [options.calendarSourceStageOperation, options.calendarSourceStageAttempt]
+    .filter(value => value != null).length
+  if (stageCount !== 0 && stageCount !== 2) throw new Error('calendar source stage flags 必須成對提供')
+  if (stageCount && !options.stageBusinessArgv) throw new Error('calendar source stage 缺 literal --')
   return options
 }
 
@@ -1327,6 +1379,10 @@ export function main(argv = process.argv.slice(2)) {
 export async function mainGuarded(argv = process.argv.slice(2)) {
   try {
     const options = cliOptions(argv)
+    if (options.calendarSourceStageOperation) {
+      await runCalendarSourceStage(options)
+      return process.exitCode ?? 0
+    }
     const result = await runSlotShellGuarded(options)
     process.stdout.write(`RUN-SLOT ${result.episodeArg} slot=${result.slotType} lane=${result.lane} status=${result.status}\n`)
     return result.status === 'BLOCKED' ? 1 : result.status === 'REVIEW_REQUIRED' ? 3 : 0

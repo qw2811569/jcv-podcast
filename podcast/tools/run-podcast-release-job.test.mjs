@@ -3,7 +3,14 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { inspectRelease, planRelease, runRelease } from './run-podcast-release-job.mjs'
+import { guardedCli, inspectRelease, planRelease, runRelease } from './run-podcast-release-job.mjs'
+
+test('release guarded CLI 拒絕 partial 與 duplicate control flags', () => {
+  assert.throws(() => guardedCli(['--podcast-root', '/tmp']), /整組/)
+  assert.throws(() => guardedCli(['--podcast-root', '/tmp', '--podcast-root', '/tmp',
+    '--calendar-source-episode', 'ep58', '--selection-date', '2026-09-25',
+    '--calendar-source-json', '{}']), /重複/)
+})
 
 const episode = { active_episode: 'ep58', episodes: {
   ep58: { episode: 58, air_date: '2026-09-25', slot_type: 'fri', status: 'in_production' },

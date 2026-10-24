@@ -100,6 +100,14 @@ function guardedContext(value, { root, episode, selectionDate }) {
   }
   const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: value.binding_ref,
     episode, requiredRange: { from: selectionDate, through: selectionDate } })
+  if (value.view_generation !== handle.view_generation) {
+    throw new Error('calendar source descriptor view_generation 與 binding 不一致')
+  }
+  if (handle.data.B.selection_date !== selectionDate
+    || handle.data.B.registry_air_date !== selectionDate
+    || handle.data.B.episode !== episode) {
+    throw new Error('calendar source binding 與 release episode/selection date 不一致')
+  }
   return { descriptor: value, handle }
 }
 
@@ -131,12 +139,13 @@ export async function runReleaseGuarded({ root = ROOT, now = new Date(), calenda
     phase: 'release', exit_code: actual.code ?? 1, error: actual.error ?? '' }
 }
 
-function guardedCli(argv) {
+export function guardedCli(argv) {
   const values = {}
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i]
     if (!['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'].includes(key)) continue
-    if (!argv[i + 1]) throw new Error(`${key} 缺值`)
+    if (Object.hasOwn(values, key)) throw new Error(`${key} 重複`)
+    if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error(`${key} 缺值`)
     values[key] = argv[++i]
   }
   const present = Object.keys(values).length
@@ -149,10 +158,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     const check = process.argv.includes('--check')
     const guarded = guardedCli(process.argv.slice(2))
+    if (guarded && fs.realpathSync(guarded.root) !== fs.realpathSync(ROOT)) {
+      throw new Error('--podcast-root 與 release physical root 不一致')
+    }
+    const inspected = check ? inspectRelease({ root: guarded?.root ?? ROOT }) : null
+    if (guarded) guardedContext(guarded.descriptor, { root: guarded.root,
+      episode: guarded.episode, selectionDate: guarded.selectionDate })
+    if (guarded && check && inspected.status === 'DUE'
+      && (guarded.episode !== inspected.episode || guarded.selectionDate !== inspected.air_date)) {
+      throw new Error('calendar source CLI identity 與 resolved release plan 不一致')
+    }
     const result = guarded && !check
       ? await runReleaseGuarded({ root: guarded.root, calendarSource: guarded.descriptor })
       : check
-      ? inspectRelease()
+      ? inspected
       : runRelease()
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`)
     if (result.status === 'BLOCKED') process.exitCode = 1
