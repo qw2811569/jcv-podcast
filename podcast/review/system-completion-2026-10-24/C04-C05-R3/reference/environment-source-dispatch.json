@@ -1,0 +1,57 @@
+{
+  "tasks": [
+    {
+      "name": "observer",
+      "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+      "branch": "p3/b3-resume-20261021",
+      "source_head": "23d19029c50363378806bc8837f42f76043d6a9b",
+      "submitted_at": "2026-10-21T15:55:21.738513+00:00",
+      "prompt_sha256": "9f3104c4cc4e17bbada9ccacc550d265da6077f5194ca38ae5806ee768640ba1",
+      "exit": 0,
+      "task_id": "task_e_6ad8e067f7d88323833ec93fb3ee52c3",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6ad8e067f7d88323833ec93fb3ee52c3",
+      "native_status": "ready",
+      "diff_sha256": "fbf0b0798618fae824a10b5141b5b1f18caec111d0f385a7844ecc0a823bc7db",
+      "accepted": false,
+      "root_review_status": "NOT_SOURCE_ACCEPTED",
+      "accepted_whole_task": false
+    },
+    {
+      "name": "transaction-design",
+      "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+      "branch": "p3/b3-resume-20261021",
+      "source_head": "23d19029c50363378806bc8837f42f76043d6a9b",
+      "submitted_at": "2026-10-21T15:55:26.846198+00:00",
+      "prompt_sha256": "d6bbc56c25e5f5c96be2373925598a9fba8be16bb89631c406345542645207ff",
+      "exit": 0,
+      "task_id": "task_e_6ad8e06d22288323b905abb9ad4fcce3",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6ad8e06d22288323b905abb9ad4fcce3",
+      "native_status": "ready",
+      "full_diff_sha256": "7800121298955515a07ed1f4137b303a7be039f8c9d0e148006191fd854964e8",
+      "accepted": false,
+      "root_findings": [
+        "Conditional-progress LoadUnit->RefUnit adds unnecessary GC race; root native proved RefUnit alone loads/holds.",
+        "Read primitives inside complete Boundary would require recursively observing and journaling its own observer.",
+        "Generic ManagerCustody.call and new session framework exceed smallest R2 design; not accepted as implementation specification.",
+        "No actual capture.py ownership despite source read observer gap."
+      ],
+      "diff_sha256": "7800121298955515a07ed1f4137b303a7be039f8c9d0e148006191fd854964e8",
+      "root_review_status": "NOT_SOURCE_ACCEPTED",
+      "accepted_whole_task": false
+    },
+    {
+      "name": "implementation",
+      "branch": "p3/b3-resume-20261021",
+      "source_head": "23d19029c50363378806bc8837f42f76043d6a9b",
+      "submitted_at": "2026-10-21T16:07:12.218632+00:00",
+      "prompt_sha256": "3435a5b6fe2a12ec52fd49ed39695e172aef78de547eea6eff55cf5b67c09906",
+      "exit": 0,
+      "task_id": "task_e_6ad8e32e52888323a0955d863d978f08",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6ad8e32e52888323a0955d863d978f08",
+      "native_status": "ready",
+      "accepted_whole_task": false,
+      "diff_sha256": "551866838cf294dd80893a0b325a7452c51697a330dba737eb1fdccc9a641226",
+      "root_disposition": "REJECT whole Cloud patch; narrow adapter replay and timer rejection retained after root correction only"
+    }
+  ]
+}

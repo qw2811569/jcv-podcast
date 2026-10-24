@@ -1,0 +1,19 @@
+{
+  "schema": "c04-r3-source-ownership/v1",
+  "paths": [
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs",
+    "podcast/tools/lib/event-runtime-scope.mjs",
+    "podcast/tools/lib/podcast-author-context.mjs",
+    "podcast/tools/prepare-cowork-materials.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs"
+  ],
+  "count": 10,
+  "fixed_base": "622f12fde5efd17ece9382f143ab07502617f9fb",
+  "unaccepted_startingpoint": "109fe585be7a80605f8aa537b350d1049d518ad1",
+  "source_task": "task_e_6adbff3f8cac832390271f30424c6110"
+}
