@@ -3,10 +3,21 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
 import { prepareCalendarSourceBinding, readCalendarSourceBinding, CalendarSourceBindingError } from './calendar-source-binding.mjs'
 import { makeCalendarSourceBindingFixture } from '../testlib/calendar-source-binding-fixture.mjs'
 
 const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..')
+const digest=raw=>createHash('sha256').update(raw).digest('hex')
+const canonical=value=>Buffer.from(`${JSON.stringify(Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])),null,2)}\n`)
+const rewrite=(root,rel,value)=>{const raw=canonical(value);fs.writeFileSync(path.join(root,rel),raw);return {path:rel,bytes:raw.length,sha256:digest(raw)}}
+function semanticMutation(f,mutate){
+  const base='data/calendar-source-bindings/ep68/', read=rel=>JSON.parse(fs.readFileSync(path.join(f.root,rel)))
+  const state={request:read(f.requestPath),binding:read(base+'binding.json'),view:read(base+'year-view.json'),adoption:read(base+'profile-adoption.json')};mutate(state)
+  const adoptionRef=rewrite(f.root,base+'profile-adoption.json',state.adoption);for(const d of state.view.exceptions[0].sources)d.adoption_ref=adoptionRef
+  state.binding.view_ref=rewrite(f.root,base+'year-view.json',state.view);const requestRaw=canonical(state.request);fs.writeFileSync(path.join(f.root,f.requestPath),requestRaw)
+  const bindingRef=rewrite(f.root,base+'binding.json',state.binding),intent=read(base+'intent.json'),pin=read(base+'pin.json');intent.request_sha256=digest(requestRaw);intent.binding_ref=bindingRef;pin.binding_ref=bindingRef;pin.view_generation=state.binding.view_ref.sha256;rewrite(f.root,base+'intent.json',intent);rewrite(f.root,base+'pin.json',pin);return bindingRef
+}
 test('C02-S2-K2-normal source creates and freshly reads an immutable binding',()=>{
   const f=makeCalendarSourceBindingFixture(repo); try {
     const clock=()=>new Date('2026-10-24T06:30:00.123Z')
@@ -27,4 +38,18 @@ test('C02-S2-K2 caller triple and deleted PIN fail critically',()=>{
     fs.unlinkSync(path.join(f.root,'data/calendar-source-bindings/ep68/pin.json'))
     assert.throws(()=>prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256}),/PIN is missing/u)
   } finally { f.cleanup() }
+})
+
+test('C02-S2-K2 Pi P0 succeeds and N1-N7 semantic mutations all reject critically',async t=>{
+  const cases=[
+    ['N1 purpose',s=>{s.binding.purpose='INVALID_PURPOSE'}],
+    ['N2 2027 scope',s=>{s.view.scope.calendar_year=2027}],
+    ['N3 empty inventory',s=>{s.view.exception_inventory=[]}],
+    ['N4 date-only midnight',s=>{s.view.exceptions[0].sources[0].published.at='2026-10-22T00:00:00+08:00'}],
+    ['N5 effective v2 substitution',s=>{s.binding.policy_ref=fakeRef(s.binding.policy_ref,'research-mainline-shadow-policy-v2.json')}],
+    ['N6 cutoff 1us early',s=>{s.request.source_cutoff_at='2026-10-24T01:55:00.844666+00:00';s.binding.source_cutoff_at=s.request.source_cutoff_at}],
+    ['N7 fake financial adoption',s=>{s.adoption.entry='OWNER_FINANCIAL_APPROVAL'}],
+  ]
+  function fakeRef(ref,name){const rel=`data/strategy-evaluation/${name}`,raw=fs.readFileSync(path.join(repo,'podcast',rel));return {path:rel,bytes:raw.length,sha256:digest(raw)}}
+  for(const [name,mutate] of cases)await t.test(name,()=>{const f=makeCalendarSourceBindingFixture(repo);try{const made=prepareCalendarSourceBinding({podcastDir:f.root,requestPath:f.requestPath,expectedSha256:f.expectedSha256,write:true,clock:()=>new Date('2026-10-24T06:30:00.123Z')});assert.doesNotThrow(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:made.descriptor.binding_ref,episode:'ep68'}));const ref=semanticMutation(f,mutate);assert.throws(()=>readCalendarSourceBinding({podcastDir:f.root,bindingRef:ref,episode:'ep68'}),e=>e instanceof CalendarSourceBindingError&&e.critical)}finally{f.cleanup()}})
 })

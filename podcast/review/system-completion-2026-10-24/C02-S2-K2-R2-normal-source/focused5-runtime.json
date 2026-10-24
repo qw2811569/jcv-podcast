@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/lib/calendar-source-binding.test.mjs",
+    "podcast/tools/calendar-source-binding.integration.test.mjs",
+    "podcast/tools/calendar-source-binding-fence.integration.test.mjs"
+  ],
+  "cwd": "/workspace/jcv-podcast",
+  "started_at": "2026-10-24T07:03:28.831833Z",
+  "ended_at": "2026-10-24T07:03:32.828891Z",
+  "elapsed_ns": 3976189120,
+  "exit": 0,
+  "runtime": {
+    "execPath": "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "version": "v22.22.2"
+  },
+  "stdout": {
+    "path": "focused5.stdout",
+    "bytes": 7918,
+    "sha256": "3275ced9463af242befb71359d8a7825daec07439c992b09faae54f37f713ef6"
+  },
+  "stderr": {
+    "path": "focused5.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "note": "Node 22 is the installed author runtime; controller Node 24 remains pending."
+}

@@ -1,0 +1,47 @@
+{
+  "at": "2026-10-24T07:36:19.614277+00:00",
+  "verdict": "REJECT_INCOMPLETE",
+  "self_excluded": true,
+  "files": {
+    "boundedpins-after.json": {
+      "bytes": 23850,
+      "sha256": "da442c944303d8abf8648005ff2aa5998bbc6796856d27cda8114f91c7e88a37"
+    },
+    "boundedpins-before.json": {
+      "bytes": 23491,
+      "sha256": "086264bca39e7045784882a9289ff222fccf0a5d63d22095d7d072ea822bd001"
+    },
+    "harness.mjs": {
+      "bytes": 9892,
+      "sha256": "72ae74b723cbbb586c18c02d2fbee93449586e18f04193a5b17956a9a6667f6e"
+    },
+    "raw.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "raw.stdout": {
+      "bytes": 129319,
+      "sha256": "cdf892a1dc5764f252bc63b3f9eda086cce88802bb637a82de4a81cc8ec9a3bc"
+    },
+    "report.md": {
+      "bytes": 11987,
+      "sha256": "f94ad2763c97f77806b4e7b6931962a16c0b5294fe1e32050d0e96d529d62b89"
+    },
+    "results.json": {
+      "bytes": 210676,
+      "sha256": "2040fca3ad6fcdf09eda058ee757052f50a8900a72440aa5384f9f4f419c62bf"
+    },
+    "runtime.json": {
+      "bytes": 1361,
+      "sha256": "3638ff1365f1a6ad160aa32cca349c77367eb3d80c2dcf382a607ad9c23c5646"
+    }
+  },
+  "original_pins_exact": 73,
+  "heads_unchanged": {
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024": "5ec97fa61caf7bc8279687403f26100913c09b8c"
+  },
+  "fixture_cleanup": true,
+  "dynamic_runs": 1,
+  "cases": 16
+}
