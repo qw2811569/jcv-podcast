@@ -1,0 +1,67 @@
+{
+  "schema": "r1-reference-only/v1",
+  "native_task": "task_e_6adb5a651f9883239b9b6a3d757542c4",
+  "rejected": true,
+  "pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/reference/r1-candidate/podcast/tools/build-cowork-brief.mjs",
+      "bytes": 155678,
+      "sha256": "f5cfd873aaf145755ef78ffb20b75619b2a492b6c98265f809d5bd890e84c2cb",
+      "original": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/podcast/tools/build-cowork-brief.mjs"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/reference/r1-candidate/podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 251694,
+      "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+      "original": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/podcast/tools/build-cowork-brief.test.mjs"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/reference/r1-candidate/podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13707,
+      "sha256": "6db985bf1d7ee1eaea9fe027bb3d4f7b05d6069f82ca54649af5a74d3d137b87",
+      "original": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/podcast/tools/check-cowork-brief.mjs"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/reference/r1-candidate/podcast/tools/check-cowork-brief.test.mjs",
+      "bytes": 19364,
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6",
+      "original": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/podcast/tools/check-cowork-brief.test.mjs"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/reference/r1-candidate/podcast/tools/event-runtime-scope.test.mjs",
+      "bytes": 15364,
+      "sha256": "6758aabcba10067c2095183690147e2839da7ae2a0df8c917366c40962cea0e3",
+      "original": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/podcast/tools/event-runtime-scope.test.mjs"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/reference/r1-candidate/podcast/tools/lib/event-runtime-context.test.mjs",
+      "bytes": 3173,
+      "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00",
+      "original": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/podcast/tools/lib/event-runtime-context.test.mjs"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/reference/r1-candidate/podcast/tools/lib/event-runtime-scope.mjs",
+      "bytes": 20113,
+      "sha256": "913711657758f020497d264df95b62660a4972675cab042b1db4249b816db785",
+      "original": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/podcast/tools/lib/event-runtime-scope.mjs"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/reference/r1-candidate/podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 13701,
+      "sha256": "1516f7954e5ee947cc9b8cd65349266dae5b667ed26f3b15f4706f438dc4bdd9",
+      "original": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/podcast/tools/lib/podcast-author-context.mjs"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/reference/r1-candidate/podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 25194,
+      "sha256": "b94da85d036b84b7addd7b8f110739210f21876d44bbd854c48ed21c44d77d2d",
+      "original": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/podcast/tools/prepare-cowork-materials.mjs"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/reference/r1-candidate/podcast/tools/prepare-cowork-materials.test.mjs",
+      "bytes": 24768,
+      "sha256": "465379d0b83ee404d2fe0cdc62c54e692d5cac33fcc6a5c12bca589d6ce75373",
+      "original": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r1-review-20261023/podcast/tools/prepare-cowork-materials.test.mjs"
+    }
+  ]
+}

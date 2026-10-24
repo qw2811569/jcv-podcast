@@ -1,0 +1,130 @@
+{
+  "immutable_reference": true,
+  "files": [
+    {
+      "path": "reference/C04-C05-event-runtime-R1-pi-review/coverage-gap-context.mjs",
+      "sha256": "42be750f9c55ad84542ab50c52f54ec9f1748f7c927ac8b69785979cfee537ed",
+      "bytes": 2645
+    },
+    {
+      "path": "reference/C04-C05-event-runtime-R1-pi-review/dependencies.mjs",
+      "sha256": "ddd9e11ed580554224302a52348c7cfe417f8e0d98da731014264892cd4f7124",
+      "bytes": 462
+    },
+    {
+      "path": "reference/C04-C05-event-runtime-R1-pi-review/drivers.mjs",
+      "sha256": "767f2cc23f873fc999b2afcfc92855f797442008c9bb0e86c9b9ddce14032d42",
+      "bytes": 20156
+    },
+    {
+      "path": "reference/C04-C05-event-runtime-R1-pi-review/market-and-coverage.mjs",
+      "sha256": "bdb712fadd1c7cc42744c7c0781d378f553471710216b8eb995ff76a72b7afe9",
+      "bytes": 1932
+    },
+    {
+      "path": "reference/C04-C05-event-runtime-R1-pi-review/report.json",
+      "sha256": "8841694ba1fdfefaf2997d4028972268301d30b718a9e62b273dd976df07471e",
+      "bytes": 8208
+    },
+    {
+      "path": "reference/C04-C05-event-runtime-R1-pi-review/report.md",
+      "sha256": "db7a67fee2e1cc24d795c7d7e35c67b28d6f081cda4021c5ed713dfbb7ba14a4",
+      "bytes": 13157
+    },
+    {
+      "path": "reference/C04-C05-event-runtime-R1-pi-review/suite.json",
+      "sha256": "d81da699e67f669e98ad68689ab93f130dcb5e27a5df6f0dc24a4c2f4587324c",
+      "bytes": 927
+    },
+    {
+      "path": "reference/C04-C05-event-runtime-R1-rejected-next-work-order.md",
+      "sha256": "45506fcc540d818e6c4358fae2cc6e7450a8e5481b0faeb2c3e1a06700d809d0",
+      "bytes": 2157
+    },
+    {
+      "path": "reference/C04-C05-event-runtime-R1-root-decision.json",
+      "sha256": "07ebd8c2e7a1b5b37f4a31dfff5145fc946cd5393184df23e110111626b5b004",
+      "bytes": 7878
+    },
+    {
+      "path": "reference/C04-C05-event-runtime-R1-work-order.md",
+      "sha256": "494fa582e6960a7e9038e5212da17c15823b37dea4a36f23585eb8242c463e49",
+      "bytes": 7337
+    },
+    {
+      "path": "reference/C04-C05-event-runtime-adapter-work-order.md",
+      "sha256": "5a1cb2bda3fd994340e571e8222405b9f20c70caf8e8dd5c27f6d5cc23c7aaf2",
+      "bytes": 5019
+    },
+    {
+      "path": "reference/C04-C05-event-runtime-core-work-order.md",
+      "sha256": "82ba9a688c6d4272a8620f64f9e8bf83541a0aadcfa93091eb6fddd0ecf39c56",
+      "bytes": 6563
+    },
+    {
+      "path": "reference/C04-C05-event-runtime-first-pi-review/drivers.mjs",
+      "sha256": "fe784b5fd1289d9432d92c1d2a93975ee68e08dc4fec570aff034b557b42bd3a",
+      "bytes": 17339
+    },
+    {
+      "path": "reference/environment-source-dispatch.json",
+      "sha256": "c98c37ec98e53b470100c62713222d8d849e326c8c5a21bee671109dd4ef3611",
+      "bytes": 2870
+    },
+    {
+      "path": "reference/r1-candidate/podcast/tools/build-cowork-brief.mjs",
+      "sha256": "f5cfd873aaf145755ef78ffb20b75619b2a492b6c98265f809d5bd890e84c2cb",
+      "bytes": 155678
+    },
+    {
+      "path": "reference/r1-candidate/podcast/tools/build-cowork-brief.test.mjs",
+      "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+      "bytes": 251694
+    },
+    {
+      "path": "reference/r1-candidate/podcast/tools/check-cowork-brief.mjs",
+      "sha256": "6db985bf1d7ee1eaea9fe027bb3d4f7b05d6069f82ca54649af5a74d3d137b87",
+      "bytes": 13707
+    },
+    {
+      "path": "reference/r1-candidate/podcast/tools/check-cowork-brief.test.mjs",
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6",
+      "bytes": 19364
+    },
+    {
+      "path": "reference/r1-candidate/podcast/tools/event-runtime-scope.test.mjs",
+      "sha256": "6758aabcba10067c2095183690147e2839da7ae2a0df8c917366c40962cea0e3",
+      "bytes": 15364
+    },
+    {
+      "path": "reference/r1-candidate/podcast/tools/lib/event-runtime-context.test.mjs",
+      "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00",
+      "bytes": 3173
+    },
+    {
+      "path": "reference/r1-candidate/podcast/tools/lib/event-runtime-scope.mjs",
+      "sha256": "913711657758f020497d264df95b62660a4972675cab042b1db4249b816db785",
+      "bytes": 20113
+    },
+    {
+      "path": "reference/r1-candidate/podcast/tools/lib/podcast-author-context.mjs",
+      "sha256": "1516f7954e5ee947cc9b8cd65349266dae5b667ed26f3b15f4706f438dc4bdd9",
+      "bytes": 13701
+    },
+    {
+      "path": "reference/r1-candidate/podcast/tools/prepare-cowork-materials.mjs",
+      "sha256": "b94da85d036b84b7addd7b8f110739210f21876d44bbd854c48ed21c44d77d2d",
+      "bytes": 25194
+    },
+    {
+      "path": "reference/r1-candidate/podcast/tools/prepare-cowork-materials.test.mjs",
+      "sha256": "465379d0b83ee404d2fe0cdc62c54e692d5cac33fcc6a5c12bca589d6ce75373",
+      "bytes": 24768
+    },
+    {
+      "path": "reference/source-pins.json",
+      "sha256": "5ce333cb3ebe2614552dafcd0417da54e3fee9c57660f2390572710c82e62db5",
+      "bytes": 4102
+    }
+  ]
+}
