@@ -1,0 +1,1823 @@
+{
+  "schema": "c02-s2-effect-groups-draft/v3",
+  "status": "PROOF_OBLIGATIONS_NOT_EXECUTED_NOT_COVERAGE",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "rows": [
+    {
+      "id": "F01",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "mainline preflight → calendar CLI --write → forward append",
+      "owned_paths": [
+        "podcast/tools/podcast-mainline-preflight-trigger.sh",
+        "podcast/tools/prepare-research-mainline-calendar.mjs",
+        "podcast/tools/lib/closure-witness.mjs"
+      ],
+      "existing_outer": "producer lock if caller owns; no new job lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "normal producer canonical YearView v3 G create-only append; not relabel old recording-only G",
+      "independent_observables": "bundle tree hashes/inodes; create/link syscall count",
+      "positive_case": "C02-S2-F01-normal-real-caller",
+      "negative_case": "C02-S2-F01-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Normal CLI forward branch -> appendForwardClosureBundle. Same real bank lock, locked full-ref revalidation, create-only + previousG; v2 not widened.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F01-E01",
+          "effect": "generation create-only append",
+          "positive_case": "C02-S2-F01-E01-normal",
+          "negative_case": "C02-S2-F01-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F02",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "calendar CLI --write → binding creation",
+      "owned_paths": [
+        "podcast/tools/prepare-research-mainline-calendar.mjs"
+      ],
+      "existing_outer": "same producer outer; append finished before binding leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "create-only content-addressed B blob",
+      "independent_observables": "B blob bytes/inode; source generations inventory",
+      "positive_case": "C02-S2-F02-normal-real-caller",
+      "negative_case": "C02-S2-F02-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Actual future B create port under source leaf; complete fixed expectedRef/profile/episode/purpose/cutoff. Self SHA is identity, not authority.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F02-E01",
+          "effect": "binding B blob create",
+          "positive_case": "C02-S2-F02-E01-normal",
+          "negative_case": "C02-S2-F02-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F03",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "calendar producer → episode fixed binding pin",
+      "owned_paths": [
+        "podcast/tools/prepare-research-mainline-calendar.mjs"
+      ],
+      "existing_outer": "same producer outer",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "create-only episode pin/companion; existing identical is no-op",
+      "independent_observables": "episode pin inode/SHA; no mutable latest",
+      "positive_case": "C02-S2-F03-normal-real-caller",
+      "negative_case": "C02-S2-F03-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "B create is not episode adoption. Real episode pin create/compare under same leaf after B validation; no replacing consumed pin.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F03-E01",
+          "effect": "episode pin create-or-compare no-op",
+          "positive_case": "C02-S2-F03-E01-normal",
+          "negative_case": "C02-S2-F03-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F04",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "post-close → collect-market-pack → writeMarketPackDraft",
+      "owned_paths": [
+        "podcast/tools/post-close-trigger.sh",
+        "podcast/tools/collect-market-pack.mjs"
+      ],
+      "existing_outer": "existing post-close producer lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "draft and typed companion local write; downloads outside leaf",
+      "independent_observables": "draft+receipt paths/inodes; raw proof separate",
+      "positive_case": "C02-S2-F04-normal-real-caller",
+      "negative_case": "C02-S2-F04-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "collect-market-pack -> synchronous writeMarketPackDraft(:714 -> helper:66-71). Collector leaf is sufficient; helper stays readonly.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F04-E01",
+          "effect": "market draft write + paired companion",
+          "positive_case": "C02-S2-F04-E01-normal",
+          "negative_case": "C02-S2-F04-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F05",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "post-close checker → canonical market pack promotion",
+      "owned_paths": [
+        "podcast/tools/post-close-trigger.sh",
+        "podcast/tools/check-market-pack.mjs",
+        "podcast/tools/promote-draft.mjs"
+      ],
+      "existing_outer": "existing post-close producer lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "checked draft→canonical pack plus companion after true dual-market checker",
+      "independent_observables": "canonical and receipt pair SHA/inode; no fake10/23 row",
+      "positive_case": "C02-S2-F05-normal-real-caller",
+      "negative_case": "C02-S2-F05-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "post-close :440 -> tools/promote-draft.mjs -> checker execFileSync -> :44 renameSync. Add actual writer hunk. Revalidate under leaf AFTER checker process exits.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "REJECT",
+      "effect_groups": [
+        {
+          "id": "F05-E01",
+          "effect": "checked draft canonical rename + exact companion publish",
+          "positive_case": "C02-S2-F05-E01-normal",
+          "negative_case": "C02-S2-F05-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "required_kind_dimension": [
+        "market-pack",
+        "recording-market-pack",
+        "sector-board"
+      ],
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F06",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "preclose/postclose/late → editorial collector commitPreparedSnapshot",
+      "owned_paths": [
+        "podcast/tools/collect-editorial-intake.mjs",
+        "podcast/tools/lib/editorial-intake.mjs",
+        "podcast/tools/check-editorial-intake.mjs"
+      ],
+      "existing_outer": "existing collector ownership; preserve new-only",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each supported snapshot commit and companion; parameterize 3 phases",
+      "independent_observables": "all three snapshot trees; rollback/no-overwrite markers",
+      "positive_case": "C02-S2-F06-normal-real-caller",
+      "negative_case": "C02-S2-F06-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "collect-editorial-intake commitPreparedSnapshot at all three phase call sites (:455/:535/:649), after each network await. Private staging/evidence not silently treated as canonical completion.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F06-E01",
+          "effect": "preclose snapshot commit",
+          "positive_case": "C02-S2-F06-E01-normal",
+          "negative_case": "C02-S2-F06-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F06-E02",
+          "effect": "postclose snapshot commit",
+          "positive_case": "C02-S2-F06-E02-normal",
+          "negative_case": "C02-S2-F06-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F06-E03",
+          "effect": "late snapshot commit",
+          "positive_case": "C02-S2-F06-E03-normal",
+          "negative_case": "C02-S2-F06-E03-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 3,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "required_phase_dimension": [
+        "preclose",
+        "postclose",
+        "late"
+      ],
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F07",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "run-slot → actual Python scanner start",
+      "owned_paths": [
+        "podcast/tools/run-slot.mjs",
+        "podcast/tools/scan_biaotai.py"
+      ],
+      "existing_outer": "retain normal slot/producer ownership; source leaf only at spawn syscall",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual spawn of scanner into isolated stage only",
+      "independent_observables": "real child PID/count + inherited B/G transport; no canonical writes",
+      "positive_case": "C02-S2-F07-normal-real-caller",
+      "negative_case": "C02-S2-F07-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "new named runSlotShellGuarded/mainGuarded async orchestration; preserve old sync functions",
+      "review_minimum_correction_or_condition": "runSlotShell :1021 currently spawnSync. Add async new-profile driver using guarded runChild; keep old sync exports. Marker/manifest/registration handled separately at F08.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "REJECT",
+      "effect_groups": [
+        {
+          "id": "F07-E01",
+          "effect": "actual Python scanner spawn + synchronous PID bookkeeping",
+          "positive_case": "C02-S2-F07-E01-normal",
+          "negative_case": "C02-S2-F07-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F07-E02",
+          "effect": "each source-dependent mutating child CLI actual spawn in guarded async scheduler",
+          "positive_case": "C02-S2-F07-E02-normal",
+          "negative_case": "C02-S2-F07-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 2,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F08",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "run-slot scanner result → scan promotion",
+      "owned_paths": [
+        "podcast/tools/run-slot.mjs",
+        "podcast/tools/scan_biaotai.py"
+      ],
+      "existing_outer": "existing slot/producer ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "verified staged scanner output plus companion→canonical",
+      "independent_observables": "scan metadata market_as_of/sessions/B; canonical SHA/inode; child stage separately",
+      "positive_case": "C02-S2-F08-normal-real-caller",
+      "negative_case": "C02-S2-F08-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Actual scan promotion plus manifest/selection-finalization marker/registerIssuances at run-slot writes. Each final group fresh; no source-invalid catch restoring canonical files after the barrier.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F08-E01",
+          "effect": "scan canonical pair promotion",
+          "positive_case": "C02-S2-F08-E01-normal",
+          "negative_case": "C02-S2-F08-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F08-E02",
+          "effect": "selection-preflight/first-pass group",
+          "positive_case": "C02-S2-F08-E02-normal",
+          "negative_case": "C02-S2-F08-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F08-E03",
+          "effect": "finalization marker write",
+          "positive_case": "C02-S2-F08-E03-normal",
+          "negative_case": "C02-S2-F08-E03-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F08-E04",
+          "effect": "manifest write",
+          "positive_case": "C02-S2-F08-E04-normal",
+          "negative_case": "C02-S2-F08-E04-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F08-E05",
+          "effect": "registerIssuances group",
+          "positive_case": "C02-S2-F08-E05-normal",
+          "negative_case": "C02-S2-F08-E05-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F08-E06",
+          "effect": "source-valid own rollback restore group",
+          "positive_case": "C02-S2-F08-E06-normal",
+          "negative_case": "C02-S2-F08-E06-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 6,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F09",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "prepare-reveal-inputs → definition lock",
+      "owned_paths": [
+        "podcast/tools/prepare-reveal-inputs.mjs"
+      ],
+      "existing_outer": "existing caller ownership; source leaf if direct",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "source+target bindings checked then definition/reveal output",
+      "independent_observables": "source B and target B separately; definitionlock SHA/inode",
+      "positive_case": "C02-S2-F09-normal-real-caller",
+      "negative_case": "C02-S2-F09-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Definition-lock dual episode source/target checks, exact refs/G. Reject mixed banks unless independently specified safe sorted multi-lock protocol (not required by this narrow design).",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F09-E01",
+          "effect": "definition-lock write with source B and target B",
+          "positive_case": "C02-S2-F09-E01-normal",
+          "negative_case": "C02-S2-F09-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F10",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "author/checkpoint → promote-audience-brief",
+      "owned_paths": [
+        "podcast/tools/lib/trading-checkpoint.mjs",
+        "podcast/tools/promote-audience-brief.mjs"
+      ],
+      "existing_outer": "existing author writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "audience canonical and marker/receipt pair; checkpoint closed trading day refused",
+      "independent_observables": "audience/marker/receipt full before/after; old announcement dates unchanged",
+      "positive_case": "C02-S2-F10-normal-real-caller",
+      "negative_case": "C02-S2-F10-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Checkpoint existing outer then actual audience promotion. Revalidate target receipt and consumed status under leaf, not only an earlier checker.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F10-E01",
+          "effect": "audience canonical/marker/companion pair",
+          "positive_case": "C02-S2-F10-E01-normal",
+          "negative_case": "C02-S2-F10-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F11",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "handoff → promote-friday-events",
+      "owned_paths": [
+        "podcast/tools/lib/trading-checkpoint.mjs",
+        "podcast/tools/promote-friday-events.mjs"
+      ],
+      "existing_outer": "existing handoff/writer ownership; direct uses source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "event-review/event-forward atomic pair (no mutable ambient event fallback)",
+      "independent_observables": "both canonical files, pair temp/rollback outcome, source role/date checks",
+      "positive_case": "C02-S2-F11-normal-real-caller",
+      "negative_case": "C02-S2-F11-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Actual event pair + companion; fresh leaf around synchronous calls after C04 validation, preserve consumed original pair and event-runtime scope.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F11-E01",
+          "effect": "event review/forward pair + companion",
+          "positive_case": "C02-S2-F11-E01-normal",
+          "negative_case": "C02-S2-F11-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F12",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "delivery → accepted audience revision",
+      "owned_paths": [
+        "podcast/tools/lib/audience-brief-revision.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "revision record then current pointer under existing CAS rules",
+      "independent_observables": "revision+pointer inventory/inodes; C06 receipt content exact",
+      "positive_case": "C02-S2-F12-normal-real-caller",
+      "negative_case": "C02-S2-F12-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Accepted audience revision record AND pointer. Retain used revision/unknown intent on late drift; no cap rebuy.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F12-E01",
+          "effect": "accepted revision record",
+          "positive_case": "C02-S2-F12-E01-normal",
+          "negative_case": "C02-S2-F12-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F12-E02",
+          "effect": "accepted revision pointer",
+          "positive_case": "C02-S2-F12-E02-normal",
+          "negative_case": "C02-S2-F12-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 2,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F13",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "handoff → prepare-cowork-materials normal CLI",
+      "owned_paths": [
+        "podcast/tools/collect-candidate-financials.mjs",
+        "podcast/tools/prepare-cowork-materials.mjs",
+        "podcast/tools/run-cowork-handoff.mjs"
+      ],
+      "existing_outer": "existing handoff ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "owned minimal staged output from original async producers, then individual guarded canonical material/receipt ports; direct financial front door guarded",
+      "independent_observables": "material tree and companion SHA; late unbound docs not adopted",
+      "positive_case": "C02-S2-F13-normal-real-caller",
+      "negative_case": "C02-S2-F13-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "prepare-cowork-materials :300/:319/:325/:333 await producers that themselves write artifacts. Mandatory minimal pinned attempt root + guarded canonical port promotions; cannot wrap whole async call. Guard direct canonical financial collector too.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "REJECT",
+      "effect_groups": [
+        {
+          "id": "F13-E01",
+          "effect": "minimal pinned input-view create/compare before any subproducer",
+          "positive_case": "C02-S2-F13-E01-normal",
+          "negative_case": "C02-S2-F13-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F13-E02",
+          "effect": "financial staged material canonical port + receipts",
+          "positive_case": "C02-S2-F13-E02-normal",
+          "negative_case": "C02-S2-F13-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F13-E03",
+          "effect": "history staged material canonical port + receipts",
+          "positive_case": "C02-S2-F13-E03-normal",
+          "negative_case": "C02-S2-F13-E03-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F13-E04",
+          "effect": "documents staged material canonical port + receipts",
+          "positive_case": "C02-S2-F13-E04-normal",
+          "negative_case": "C02-S2-F13-E04-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F13-E05",
+          "effect": "news staged material canonical port + receipts",
+          "positive_case": "C02-S2-F13-E05-normal",
+          "negative_case": "C02-S2-F13-E05-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F13-E06",
+          "effect": "standalone financial bound-root guard before fetch/raw/manifest write",
+          "positive_case": "C02-S2-F13-E06-normal",
+          "negative_case": "C02-S2-F13-E06-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 6,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "required_port_dimension": [
+        "financial",
+        "history",
+        "documents",
+        "news",
+        "direct financial CLI/export"
+      ],
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F14",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "handoff → build research brief",
+      "owned_paths": [
+        "podcast/tools/build-cowork-brief.mjs",
+        "podcast/tools/check-cowork-brief.mjs"
+      ],
+      "existing_outer": "existing caller ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "research writeBriefAtomic + binding companion",
+      "independent_observables": "research JSON/Markdown/receipt inode/SHA; required_inputs reconstruction",
+      "positive_case": "C02-S2-F14-normal-real-caller",
+      "negative_case": "C02-S2-F14-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Normal handoff -> build research brief true write. Required input refs and source_policy carry B/G; full fresh refs at write, not a helper-only test.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F14-E01",
+          "effect": "research brief JSON/Markdown/companion group",
+          "positive_case": "C02-S2-F14-E01-normal",
+          "negative_case": "C02-S2-F14-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F15",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "handoff → build writing brief",
+      "owned_paths": [
+        "podcast/tools/build-cowork-brief.mjs",
+        "podcast/tools/check-cowork-brief.mjs"
+      ],
+      "existing_outer": "existing caller ownership",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "writing writeBriefAtomic + binding companion",
+      "independent_observables": "writing JSON/Markdown/receipt; frozen inputs immutable",
+      "positive_case": "C02-S2-F15-normal-real-caller",
+      "negative_case": "C02-S2-F15-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Same for writing brief, also exact frozen research source set; late unbound document is not an additional adopted source.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F15-E01",
+          "effect": "writing brief JSON/Markdown/companion group",
+          "positive_case": "C02-S2-F15-E01-normal",
+          "negative_case": "C02-S2-F15-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F16",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "author job authorContext object → parent atomic(contextPath), then brief/prompt atomic",
+      "owned_paths": [
+        "podcast/tools/run-podcast-author-job.mjs"
+      ],
+      "existing_outer": "original author guard when present; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual parent writes; pure author-context helper readonly",
+      "independent_observables": "context file and machine identity B/G; root/episode/ref negative0",
+      "positive_case": "C02-S2-F16-normal-real-caller",
+      "negative_case": "C02-S2-F16-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "NO normal author-context CLI/export writer found. Pure authorContext returns object; actual parent atomic(contextPath) at author job:908, then brief write. Move row owner to parent; existing projection retains full brief contract.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F16-E01",
+          "effect": "author parent atomic contextPath",
+          "positive_case": "C02-S2-F16-E01-normal",
+          "negative_case": "C02-S2-F16-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F16-E02",
+          "effect": "author parent atomic brief/prompt",
+          "positive_case": "C02-S2-F16-E02-normal",
+          "negative_case": "C02-S2-F16-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 2,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F17",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "author → freezeResearchSources → method snapshots/source freeze",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-source-freeze.mjs",
+        "podcast/tools/run-podcast-author-job.mjs"
+      ],
+      "existing_outer": "existing author writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "synchronous method snapshot and source-freeze group; no helper source rebind",
+      "independent_observables": "method manifest/input snapshots + freeze hashes; C04/C08 pins",
+      "positive_case": "C02-S2-F17-normal-real-caller",
+      "negative_case": "C02-S2-F17-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "freezeResearchSources method/source freeze real writes under existing author outer then leaf. Frozen B/G remains exact; missing late source is not grounds to rewrite consumed freeze.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F17-E01",
+          "effect": "bound method snapshot group",
+          "positive_case": "C02-S2-F17-E01-normal",
+          "negative_case": "C02-S2-F17-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F17-E02",
+          "effect": "source-freeze group",
+          "positive_case": "C02-S2-F17-E02-normal",
+          "negative_case": "C02-S2-F17-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 2,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F18",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "author stage → budget/attempt/state persist",
+      "owned_paths": [
+        "podcast/tools/run-podcast-author-job.mjs"
+      ],
+      "existing_outer": "existing author writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each normal-profile source-dependent budget/attempt/state durable group",
+      "independent_observables": "budget/attempt/state monotonic diff at barrier; no rebuy",
+      "positive_case": "C02-S2-F18-normal-real-caller",
+      "negative_case": "C02-S2-F18-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Author durable attempt/budget/state guards, distinguish reservation from actual child/model start. Spawn failure/unknown or late bound drift never refunds/rebuys or deletes another owner freeze.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F18-E01",
+          "effect": "author planned stage/state",
+          "positive_case": "C02-S2-F18-E01-normal",
+          "negative_case": "C02-S2-F18-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F18-E02",
+          "effect": "author durable budget/attempt reservation",
+          "positive_case": "C02-S2-F18-E02-normal",
+          "negative_case": "C02-S2-F18-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F18-E03",
+          "effect": "author active-child/PID bookkeeping",
+          "positive_case": "C02-S2-F18-E03-normal",
+          "negative_case": "C02-S2-F18-E03-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F18-E04",
+          "effect": "author post-child/unknown/failure state",
+          "positive_case": "C02-S2-F18-E04-normal",
+          "negative_case": "C02-S2-F18-E04-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 4,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F19",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "author runAuthorChild → actual spawn",
+      "owned_paths": [
+        "podcast/tools/run-podcast-author-job.mjs"
+      ],
+      "existing_outer": "existing author writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual spawn syscall only; release source before child completion",
+      "independent_observables": "OS child PID/count; logs diagnostic list; later result adoption separate",
+      "positive_case": "C02-S2-F19-normal-real-caller",
+      "negative_case": "C02-S2-F19-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only",
+      "review_minimum_correction_or_condition": "Actual author runAuthorChild(:184) owns direct spawn(:191), NOT lib/run-child. Install guard around that syscall plus synchronous onSpawn bookkeeping; forwarding only into lib/run-child leaves author bypass. Job preflight before runner await is insufficient.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F19-E01",
+          "effect": "runAuthorChild actual spawn syscall + synchronous onSpawn bookkeeping",
+          "positive_case": "C02-S2-F19-E01-normal",
+          "negative_case": "C02-S2-F19-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F20",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "card job → budget/attempt/state persist",
+      "owned_paths": [
+        "podcast/tools/run-podcast-card-job.mjs"
+      ],
+      "existing_outer": "existing card writer lease",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each source-dependent budget/attempt/state local group",
+      "independent_observables": "per-stage budget/state counters before barrier; review caps unchanged",
+      "positive_case": "C02-S2-F20-normal-real-caller",
+      "negative_case": "C02-S2-F20-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Card real state/budget/history guards preserve C06 final-claim attribution. Do not create new launcher or count return0 as model success.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F20-E01",
+          "effect": "card initial/stage state",
+          "positive_case": "C02-S2-F20-E01-normal",
+          "negative_case": "C02-S2-F20-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F20-E02",
+          "effect": "card durable budget/attempt/history",
+          "positive_case": "C02-S2-F20-E02-normal",
+          "negative_case": "C02-S2-F20-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F20-E03",
+          "effect": "card pending model start state",
+          "positive_case": "C02-S2-F20-E03-normal",
+          "negative_case": "C02-S2-F20-E03-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F20-E04",
+          "effect": "card post-response/unknown/failure state",
+          "positive_case": "C02-S2-F20-E04-normal",
+          "negative_case": "C02-S2-F20-E04-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 4,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F21",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "card job → runChild actual model/CLI start",
+      "owned_paths": [
+        "podcast/tools/run-podcast-card-job.mjs",
+        "podcast/tools/lib/run-child.mjs"
+      ],
+      "existing_outer": "existing card writer lease",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each protected actual spawn syscall",
+      "independent_observables": "real OS child PID/count; all later child waits outside source leaf",
+      "positive_case": "C02-S2-F21-normal-real-caller",
+      "negative_case": "C02-S2-F21-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only",
+      "review_minimum_correction_or_condition": "Card exec -> runChild actual model/CLI launch guard. Every awaited child completion outside source leaf. Child own canonical mutation gates remain necessary.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F21-E01",
+          "effect": "card actual model/CLI spawn syscall + synchronous onSpawn bookkeeping",
+          "positive_case": "C02-S2-F21-E01-normal",
+          "negative_case": "C02-S2-F21-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F22",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "card job → reviewed candidate canonical promotion",
+      "owned_paths": [
+        "podcast/tools/run-podcast-card-job.mjs"
+      ],
+      "existing_outer": "existing card writer lease",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "canonical candidate/receipt adoption; staged result is not permission",
+      "independent_observables": "card canonical tree + receipts before/after; renderer unchanged",
+      "positive_case": "C02-S2-F22-normal-real-caller",
+      "negative_case": "C02-S2-F22-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Card awaits import friday-companion-promotion before leaf, then synchronous promoteFridayCompanionCandidate within leaf. Existing helper need not be edited.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F22-E01",
+          "effect": "sync promoteFridayCompanionCandidate after import await",
+          "positive_case": "C02-S2-F22-E01-normal",
+          "negative_case": "C02-S2-F22-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F22-E02",
+          "effect": "reviewed card canonical adoption/receipt group",
+          "positive_case": "C02-S2-F22-E02-normal",
+          "negative_case": "C02-S2-F22-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 2,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F23",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "delivery → budget/attempt/state persist",
+      "owned_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each source-dependent budget/attempt/state local group",
+      "independent_observables": "before-barrier consumption versus additional post-drift0; no cap reset",
+      "positive_case": "C02-S2-F23-normal-real-caller",
+      "negative_case": "C02-S2-F23-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Delivery state/attempt/model budget groups; source fence errors not optional delivery gap/fork/retry. Late invalid B cannot start another model pass.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F23-E01",
+          "effect": "delivery initial/stage state",
+          "positive_case": "C02-S2-F23-E01-normal",
+          "negative_case": "C02-S2-F23-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F23-E02",
+          "effect": "delivery durable budget/attempt/history",
+          "positive_case": "C02-S2-F23-E02-normal",
+          "negative_case": "C02-S2-F23-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F23-E03",
+          "effect": "delivery active-child/PID state",
+          "positive_case": "C02-S2-F23-E03-normal",
+          "negative_case": "C02-S2-F23-E03-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F23-E04",
+          "effect": "delivery post-response/unknown/failure state",
+          "positive_case": "C02-S2-F23-E04-normal",
+          "negative_case": "C02-S2-F23-E04-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 4,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F24",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "delivery → runChild actual model/CLI start",
+      "owned_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs",
+        "podcast/tools/lib/run-child.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual spawn syscall",
+      "independent_observables": "real child count/PID; no paid model/Notion during test",
+      "positive_case": "C02-S2-F24-normal-real-caller",
+      "negative_case": "C02-S2-F24-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only",
+      "review_minimum_correction_or_condition": "Delivery actual runChild start guard. Plain earlier preflight, Promise creation or argument construction not sufficient.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F24-E01",
+          "effect": "delivery actual spawn syscall + synchronous onSpawn bookkeeping",
+          "positive_case": "C02-S2-F24-E01-normal",
+          "negative_case": "C02-S2-F24-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F25",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "delivery → recording-ready/adoption",
+      "owned_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "canonical recording adoption/receipt/state group",
+      "independent_observables": "canonical artifacts/acceptance state; r0/r1 consumption conserved",
+      "positive_case": "C02-S2-F25-normal-real-caller",
+      "negative_case": "C02-S2-F25-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Recording-ready/adoption, pending receipt, actual receipt and final DELIVERED persist each fresh, under delivery outer; no post-Notion await cached authorization.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F25-E01",
+          "effect": "pending delivery/recording intent",
+          "positive_case": "C02-S2-F25-E01-normal",
+          "negative_case": "C02-S2-F25-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F25-E02",
+          "effect": "recording canonical adoption",
+          "positive_case": "C02-S2-F25-E02-normal",
+          "negative_case": "C02-S2-F25-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F25-E03",
+          "effect": "delivery receipt write",
+          "positive_case": "C02-S2-F25-E03-normal",
+          "negative_case": "C02-S2-F25-E03-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F25-E04",
+          "effect": "final DELIVERED persist",
+          "positive_case": "C02-S2-F25-E04-normal",
+          "negative_case": "C02-S2-F25-E04-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 4,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F26",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "delivery → external dispatch initiation",
+      "owned_paths": [
+        "podcast/tools/run-podcast-delivery-job.mjs"
+      ],
+      "existing_outer": "existing delivery writer guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "delivery-local guarded client adapter wraps every actual client.call synchronous request initiation (create, each append batch, resume); save callback also fresh; await outside source leaf",
+      "independent_observables": "injected transport initiation counters for first create and later append/resume separately, actual PID; read-only trace native client.call->request Promise executor->stdin.write before first await; no external call",
+      "positive_case": "C02-S2-F26-normal-real-caller",
+      "negative_case": "C02-S2-F26-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "dispatch-start-only",
+      "review_minimum_correction_or_condition": "Every supplied client.call, including readback/search/create/update/each children batch/final append/resume. Known stdio request Promise executor writes stdin synchronously before call first await. Save callback persist itself final-fresh. Separate late barriers after each response/save; no await under leaf.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F26-E01",
+          "effect": "search/read/readback client.call initiation",
+          "positive_case": "C02-S2-F26-E01-normal",
+          "negative_case": "C02-S2-F26-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F26-E02",
+          "effect": "create/update client.call initiation",
+          "positive_case": "C02-S2-F26-E02-normal",
+          "negative_case": "C02-S2-F26-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F26-E03",
+          "effect": "each children append including final append initiation",
+          "positive_case": "C02-S2-F26-E03-normal",
+          "negative_case": "C02-S2-F26-E03-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F26-E04",
+          "effect": "resume client.call initiation",
+          "positive_case": "C02-S2-F26-E04-normal",
+          "negative_case": "C02-S2-F26-E04-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F26-E05",
+          "effect": "each save synchronous persist after response",
+          "positive_case": "C02-S2-F26-E05-normal",
+          "negative_case": "C02-S2-F26-E05-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F26-E06",
+          "effect": "final delivered/receipt persist after last response",
+          "positive_case": "C02-S2-F26-E06-normal",
+          "negative_case": "C02-S2-F26-E06-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F26-E07",
+          "effect": "source fence error catch must stop before fork/retry/NOTION_FAILED business write",
+          "positive_case": "C02-S2-F26-E07-normal",
+          "negative_case": "C02-S2-F26-E07-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 7,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "required_late_barriers": [
+        "before create",
+        "after create response before save",
+        "before each append batch including final",
+        "after each append response before save",
+        "resume",
+        "after final readback before final receipt/state"
+      ],
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F27",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "web normal source → packet export",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "existing_outer": "original output-root/write-once CAS (no invented web outer lock)",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each packet copy/manifest publish under fixed source B",
+      "independent_observables": "packet/output inventory; source root remains readonly; authority untouched",
+      "positive_case": "C02-S2-F27-normal-real-caller",
+      "negative_case": "C02-S2-F27-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Actual web packet blob and manifest writes after source/authority inspection; browser/model transport not run under leaf; packet remains staging, not native acceptance.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F27-E01",
+          "effect": "each packet blob copy",
+          "positive_case": "C02-S2-F27-E01-normal",
+          "negative_case": "C02-S2-F27-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F27-E02",
+          "effect": "packet manifest publish",
+          "positive_case": "C02-S2-F27-E02-normal",
+          "negative_case": "C02-S2-F27-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 2,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F28",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "web raw3 → context/subject creation",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "existing_outer": "original fixed authority CAS, source leaf last",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "content-addressed context and subject creation for new request",
+      "independent_observables": "context/subject hashes; fixed authority roots; C08 identity preserved",
+      "positive_case": "C02-S2-F28-normal-real-caller",
+      "negative_case": "C02-S2-F28-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Context blobs/context JSON/subject actual O_EXCL writes, not just reservation; require same authority/source B, no copied root provenance.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F28-E01",
+          "effect": "context content-addressed blobs",
+          "positive_case": "C02-S2-F28-E01-normal",
+          "negative_case": "C02-S2-F28-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F28-E02",
+          "effect": "context JSON/subject create",
+          "positive_case": "C02-S2-F28-E02-normal",
+          "negative_case": "C02-S2-F28-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 2,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F29",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "web raw3 → O_EXCL reservation budget",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "existing_outer": "original fixed authority CAS, source leaf last",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "reservation r0/r1 O_EXCL at real boundary",
+      "independent_observables": "reservation inode/SHA, cap, winner/loser process receipts",
+      "positive_case": "C02-S2-F29-normal-real-caller",
+      "negative_case": "C02-S2-F29-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Actual reservation O_EXCL and journal; same r0/r1 shared cap, preserve winner/loser and legacy unavailable behavior. Drift cannot buy new revision.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F29-E01",
+          "effect": "reservation r0/r1 O_EXCL",
+          "positive_case": "C02-S2-F29-E01-normal",
+          "negative_case": "C02-S2-F29-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F29-E02",
+          "effect": "reservation/NOOP/race journal append",
+          "positive_case": "C02-S2-F29-E02-normal",
+          "negative_case": "C02-S2-F29-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 2,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "required_revision_dimension": [
+        "r0",
+        "exact-parent r1",
+        "same-intent NOOP",
+        "winner/loser",
+        "incomplete-resume",
+        "final append"
+      ],
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F30",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "web raw3 → derived outputs/receipt commit",
+      "owned_paths": [
+        "podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "existing_outer": "original fixed authority CAS, source leaf last",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "derived output/commit receipt; exact existing reservation replay uses its own immutable B/context",
+      "independent_observables": "derived+receipt hashes; earlier consumed budget stays; no rebind on resume",
+      "positive_case": "C02-S2-F30-normal-real-caller",
+      "negative_case": "C02-S2-F30-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "completeRevision raw/derived/receipt plus FINAL CANDIDATE_STAGED/RESUMED_COMPLETE journal append all covered. No diagnostic relabel of these durable records.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F30-E01",
+          "effect": "completeRevision raw/derived group",
+          "positive_case": "C02-S2-F30-E01-normal",
+          "negative_case": "C02-S2-F30-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F30-E02",
+          "effect": "receipt commit",
+          "positive_case": "C02-S2-F30-E02-normal",
+          "negative_case": "C02-S2-F30-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F30-E03",
+          "effect": "FINAL CANDIDATE_STAGED/RESUMED_COMPLETE journal append",
+          "positive_case": "C02-S2-F30-E03-normal",
+          "negative_case": "C02-S2-F30-E03-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 3,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "required_revision_dimension": [
+        "r0",
+        "exact-parent r1",
+        "same-intent NOOP",
+        "winner/loser",
+        "incomplete-resume",
+        "final append"
+      ],
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F31",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "mainline job → stage/state/budget local persist",
+      "owned_paths": [
+        "podcast/tools/lib/research-mainline-job.mjs"
+      ],
+      "existing_outer": "existing episode job lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each source-dependent stage/state/model reservation local group",
+      "independent_observables": "stage/state/budget snapshot; policy/raw/calendar exact; no source lock await",
+      "positive_case": "C02-S2-F31-normal-real-caller",
+      "negative_case": "C02-S2-F31-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Mainline stage brief/attempt/state writes fresh; generated model payloads stay attempt material until fresh adoption. Preserve same six-stage accounting and actual party provenance.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F31-E01",
+          "effect": "each stage brief/prompt write",
+          "positive_case": "C02-S2-F31-E01-normal",
+          "negative_case": "C02-S2-F31-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F31-E02",
+          "effect": "stage attempt/budget reservation",
+          "positive_case": "C02-S2-F31-E02-normal",
+          "negative_case": "C02-S2-F31-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F31-E03",
+          "effect": "stage state/history/adoption",
+          "positive_case": "C02-S2-F31-E03-normal",
+          "negative_case": "C02-S2-F31-E03-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F31-E04",
+          "effect": "source-invalid/unknown/recovery durable state",
+          "positive_case": "C02-S2-F31-E04-normal",
+          "negative_case": "C02-S2-F31-E04-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 4,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "required_stage_dimension_actual_84ee": [
+        "codex_memo",
+        "claude_memo",
+        "claude_proposal",
+        "claude_mutual",
+        "codex_mutual",
+        "claude_proposal_r2",
+        "claude_mutual_r2",
+        "codex_mutual_r2"
+      ],
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F32",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "mainline launcherModelRunner → runChild actual spawn",
+      "owned_paths": [
+        "podcast/tools/run-research-mainline-job.mjs",
+        "podcast/tools/lib/research-mainline-job.mjs",
+        "podcast/tools/lib/run-child.mjs"
+      ],
+      "existing_outer": "existing episode job lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "actual spawn syscall; synchronous startGuard callback required",
+      "independent_observables": "OS child count/PID; runner wait outside leaf; not pre-runner stale receipt",
+      "positive_case": "C02-S2-F32-normal-real-caller",
+      "negative_case": "C02-S2-F32-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "spawn-syscall-only",
+      "review_minimum_correction_or_condition": "launcherModelRunner must accept/forward guard to runChild, inside actual spawn thunk. Do not assume job-level preflight or runner promise is sufficient.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F32-E01",
+          "effect": "mainline launcherModelRunner → actual runChild spawn + synchronous bookkeeping",
+          "positive_case": "C02-S2-F32-E01-normal",
+          "negative_case": "C02-S2-F32-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "required_stage_dimension_actual_84ee": [
+        "codex_memo",
+        "claude_memo",
+        "claude_proposal",
+        "claude_mutual",
+        "codex_mutual",
+        "claude_proposal_r2",
+        "claude_mutual_r2",
+        "codex_mutual_r2"
+      ],
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F33",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "mainline commitIssuance → journal/issuance/index",
+      "owned_paths": [
+        "podcast/tools/lib/research-mainline-job.mjs",
+        "podcast/tools/lib/research-mainline-strategy.mjs",
+        "podcast/tools/lib/research-mainline-lineage.mjs"
+      ],
+      "existing_outer": "episode job → settlement lock → source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "existing transaction journal + STOCK issuance-v4 + index commit",
+      "independent_observables": "journal/index/issuance refs and inode; full v3 economics/lineage actual validation",
+      "positive_case": "C02-S2-F33-normal-real-caller",
+      "negative_case": "C02-S2-F33-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "commitIssuance existing SETTLEMENT_LOCK -> source leaf -> journal/issuance/index -> default pure synchronous checker/readback -> COMMITTED. Default checker is NOT a CLI. No nested source lock in read-only lineage/checker; do not wrap whole async job.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F33-E01",
+          "effect": "existing journal/issuance/index + pure checker/readback/COMMITTED synchronous transaction group",
+          "positive_case": "C02-S2-F33-E01-normal",
+          "negative_case": "C02-S2-F33-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F34",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "record-research-mainline-missed direct CLI",
+      "owned_paths": [
+        "podcast/tools/record-research-mainline-missed.mjs"
+      ],
+      "existing_outer": "existing settlement lock → source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "normal legitimate MISSED terminal/index; never retroactive CASH",
+      "independent_observables": "terminal+index SHA/inode; barrier mutation0; original expiration rules",
+      "positive_case": "C02-S2-F34-normal-real-caller",
+      "negative_case": "C02-S2-F34-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "record-research-mainline-missed real CLI joins existing settlement outer, then leaf. Wrong G/purpose/issued deadline cannot be reclassified as legitimate MISSED.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F34-E01",
+          "effect": "legitimate MISSED terminal + index under existing settlement lock",
+          "positive_case": "C02-S2-F34-E01-normal",
+          "negative_case": "C02-S2-F34-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F35",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "settle-research-mainline direct CLI",
+      "owned_paths": [
+        "podcast/tools/settle-research-mainline.mjs",
+        "podcast/tools/lib/research-mainline-lineage.mjs",
+        "podcast/tools/lib/research-mainline-strategy.mjs"
+      ],
+      "existing_outer": "NONE in current settle writer; new-profile must acquire SAME existing .process-settlement-lock namespace before final source leaf; do not claim old guard",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "settlement/index publish using issuance own B",
+      "independent_observables": "settlement/index SHA/inode; prices source/date validation and idempotency unchanged",
+      "positive_case": "C02-S2-F35-normal-real-caller",
+      "negative_case": "C02-S2-F35-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Current settleResearchMainline has NO settlement lock. Amend new-profile branch to join existing canonical settlement lock namespace and revalidate index before source leaf/write; do not claim an existing guard or invent a parallel lock.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "REJECT",
+      "effect_groups": [
+        {
+          "id": "F35-E01",
+          "effect": "settlement/index group after newly joining canonical shared settlement lock and locked index/issuance re-read",
+          "positive_case": "C02-S2-F35-E01-normal",
+          "negative_case": "C02-S2-F35-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F36",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "compute-verdicts --write",
+      "owned_paths": [
+        "podcast/tools/compute-verdicts.mjs"
+      ],
+      "existing_outer": "existing caller ownership; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "verdicts.computed write after shared issuance/calendar validator",
+      "independent_observables": "verdicts computed file SHA/inode; numerical results exact",
+      "positive_case": "C02-S2-F36-normal-real-caller",
+      "negative_case": "C02-S2-F36-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Actual verdict-file write with issuance own source pin; preserve v3 economic/price calculation and legacy exact output.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F36-E01",
+          "effect": "verdicts.computed --write",
+          "positive_case": "C02-S2-F36-E01-normal",
+          "negative_case": "C02-S2-F36-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F37",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "compute-verdicts --sync-scoring-population",
+      "owned_paths": [
+        "podcast/tools/compute-verdicts.mjs"
+      ],
+      "existing_outer": "existing caller ownership; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "scoring-population write after source validation",
+      "independent_observables": "scoring file SHA/inode; no modified math/population policy",
+      "positive_case": "C02-S2-F37-normal-real-caller",
+      "negative_case": "C02-S2-F37-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Separate actual scoring-population sync/index write, not implied by F36; own B and same source/target population.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F37-E01",
+          "effect": "scoring-population --sync write",
+          "positive_case": "C02-S2-F37-E01-normal",
+          "negative_case": "C02-S2-F37-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F38",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "prepare-friday-release promote",
+      "owned_paths": [
+        "podcast/tools/prepare-friday-release.mjs"
+      ],
+      "existing_outer": "existing card writer lease",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "each local canonical promotion/contracts/receipt group; freeze child outside leaf",
+      "independent_observables": "roster/contracts/receipt inventories; no browser/model await under leaf",
+      "positive_case": "C02-S2-F38-normal-real-caller",
+      "negative_case": "C02-S2-F38-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Inside actual prepareFridayRelease writer groups. Whole function is NOT sync-leaf safe: freezeRunner and comparison spawnSync wait. Release leaf before those, pass binding, child F39/F40 fence real writes, reacquire for final receipt.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F38-E01",
+          "effect": "prepareFridayRelease promotion/disposition group",
+          "positive_case": "C02-S2-F38-E01-normal",
+          "negative_case": "C02-S2-F38-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F38-E02",
+          "effect": "pre-freeze receipt group",
+          "positive_case": "C02-S2-F38-E02-normal",
+          "negative_case": "C02-S2-F38-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F38-E03",
+          "effect": "post-freeze child final FROZEN receipt group",
+          "positive_case": "C02-S2-F38-E03-normal",
+          "negative_case": "C02-S2-F38-E03-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 3,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F39",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "freeze-published-calls real CLI after browser preflight",
+      "owned_paths": [
+        "podcast/tools/freeze-published-calls.mjs"
+      ],
+      "existing_outer": "existing caller ownership; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "published snapshot atomic rename only; browser waits outside leaf",
+      "independent_observables": "published snapshot SHA/inode; no changed publication/DOM semantics",
+      "positive_case": "C02-S2-F39-normal-real-caller",
+      "negative_case": "C02-S2-F39-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Real freeze-published CLI completes browser awaits, then leaf immediately before snapshot write. No calling import-only helper as substitute for this CLI proof.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F39-E01",
+          "effect": "published snapshot atomic rename after browser awaits",
+          "positive_case": "C02-S2-F39-E01-normal",
+          "negative_case": "C02-S2-F39-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F40",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "selection-validation --freeze/direct or freeze caller",
+      "owned_paths": [
+        "podcast/tools/selection-validation.mjs"
+      ],
+      "existing_outer": "existing caller ownership; no nested reacquire of held source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "warning selection issuance canonical write (own B; no source rebind)",
+      "independent_observables": "selection issuance SHA/inode; exact policy/projection/idempotence",
+      "positive_case": "C02-S2-F40-normal-real-caller",
+      "negative_case": "C02-S2-F40-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Direct selection freeze and actual freeze caller both covered. Reader helper must not recursively acquire already-held source leaf; actual writer owns final leaf.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F40-E01",
+          "effect": "direct selection issuance freeze",
+          "positive_case": "C02-S2-F40-E01-normal",
+          "negative_case": "C02-S2-F40-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F40-E02",
+          "effect": "freeze-published caller selection issuance freeze",
+          "positive_case": "C02-S2-F40-E02-normal",
+          "negative_case": "C02-S2-F40-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 2,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F41",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "selection-validation report writer",
+      "owned_paths": [
+        "podcast/tools/selection-validation.mjs"
+      ],
+      "existing_outer": "existing caller ownership; direct source leaf",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "selection-validation-report.md actual write",
+      "independent_observables": "report bytes/inode; frozen issuance unchanged",
+      "positive_case": "C02-S2-F41-normal-real-caller",
+      "negative_case": "C02-S2-F41-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Actual selection report --write output covered, cannot rename canonical report a diagnostic. No policy/Permit/SOURCE/native authority added.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT",
+      "effect_groups": [
+        {
+          "id": "F41-E01",
+          "effect": "selection report actual --write",
+          "positive_case": "C02-S2-F41-E01-normal",
+          "negative_case": "C02-S2-F41-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F42",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "post-close operational witness publish",
+      "owned_paths": [
+        "podcast/tools/post-close-trigger.sh",
+        "podcast/tools/check-post-close-witness.mjs"
+      ],
+      "existing_outer": "existing post-close producer lock",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "validated fixed witness+companion actual publish in same critical Node callee",
+      "independent_observables": "witness inode/SHA; shell cannot treat completed checker as a lease",
+      "positive_case": "C02-S2-F42-normal-real-caller",
+      "negative_case": "C02-S2-F42-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "local-sync",
+      "review_minimum_correction_or_condition": "Current write_witness embeds Python os.replace for multiple JSON targets. Guarded Node publication port under same post-close producer ownership required; cannot put only a source read in front of Python wait. Preserve C14 raw-first/consumed retry.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F42-E01",
+          "effect": "operational witness each fixed JSON target/companion actual Node publication",
+          "positive_case": "C02-S2-F42-E01-normal",
+          "negative_case": "C02-S2-F42-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 1,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    },
+    {
+      "id": "F43",
+      "status": "V3_DRAFT_CORRECTED_PROOF_OBLIGATION_NOT_EXECUTED",
+      "normal_caller": "run-podcast-release-job → actual release child start",
+      "owned_paths": [
+        "podcast/tools/run-podcast-release-job.mjs",
+        "podcast/tools/lib/run-child.mjs"
+      ],
+      "existing_outer": "existing release/slot ownership; no source→outer",
+      "source_leaf": "same physical ${bundleRoot}.lock; acquire last; fresh B/G/annual/fullrefs/registry/consumer pins; synchronous next edge only",
+      "protected_mutation": "new-profile actual spawn; old synchronous runRelease API preserved; new-profile async branch uses guarded runChild",
+      "independent_observables": "OS child count/PID + downstream run-slot own fence; no spawnSync wait under source leaf",
+      "positive_case": "C02-S2-F43-normal-real-caller",
+      "negative_case": "C02-S2-F43-two-process-bound-drift-stops-next-mutation",
+      "dispatch_mode": "new named runReleaseGuarded async + CLI await; legacy runRelease remains sync and synchronously refuses bound-target missing params",
+      "review_minimum_correction_or_condition": "Preserve runRelease sync API default; new async guarded branch + CLI await, then matching guarded run-slot dispatch. Real child start/PID and downstream write stopped at their respective barriers; spawnSync wait never inside leaf.",
+      "review_common_protocol": "Normal public caller, A/B separate OS processes; A fixes B/G and pauses outside leaf before named NEXT effect; B drifts already-bound ref; A resumes -> exact code/return and actual effect counter0 + target bytes/SHA/inode unchanged since barrier. Separate legitimate positive, every actual sub-port and every async interleaving. Prior effects are not erased.",
+      "prior_v2_design_verdict": "ADOPT_WITH_MODIFICATIONS",
+      "effect_groups": [
+        {
+          "id": "F43-E01",
+          "effect": "runReleaseGuarded dry child actual start",
+          "positive_case": "C02-S2-F43-E01-normal",
+          "negative_case": "C02-S2-F43-E01-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        },
+        {
+          "id": "F43-E02",
+          "effect": "runReleaseGuarded actual release child start; child selects run-slot guarded branch",
+          "positive_case": "C02-S2-F43-E02-normal",
+          "negative_case": "C02-S2-F43-E02-twoOS-bound-drift-nextEffect0",
+          "required_evidence": "A/B distinct OS PID/start; initialized real caller; barrier outside leaf; actual baseline; B changes bound own ref; A source error+nextEffect counter0+target SHA/bytes/inode exact; valid same-caller positive reaches actual effect",
+          "done": false
+        }
+      ],
+      "effect_group_count_not_case_count": 2,
+      "must_expand_parameterized_stages": "Each actual phase/model round/send batch/save/resume path in this row must have separate actual case receipts; one example never covers entire row/group",
+      "calendar_context_rule": "closure-bundle/v3 YearView(G) private profile/year/scope/source_as_of/inventory/allrefs hash; caller calendar demand union ⊆ B.range ⊆ G.scope; boundpurpose/availability/adoption/cutoff and originalpolicy remain checked even applied_exceptions=[]"
+    }
+  ],
+  "row_count": 43,
+  "minimum_named_effect_groups": 90,
+  "case_count": "NOT_FIXED: parameterized stages/batches/normal branches must expand, no summed coverage",
+  "new_tests_run": 0,
+  "common_rules": [
+    "B/G private provenance remains at primary normal root; staged view is no authority copy",
+    "outer writer/job then same existing settlement when used, source leaf last; no source→outer; only synchronous actual initiation/write",
+    "source invalid errors rethrow before business state/retry/restore/final journal writes; diagnostic logs/ownlock cleanup explicit separate allowed paths",
+    "F35 new-profile joins existing canonical .process-settlement-lock namespace; locked re-read then source; default checker pure sync no nested leaf",
+    "All five raw/annual refs plus availability/precision receipt refs fresh; lock is not lease; contention same physical bank; BUSY no steal",
+    "Each group A/B OS process baseline→nextEffect0 with same-caller positive; staged writes separate from canonical/remote effects; no status-only boolean evidence",
+    "Early budget refusal whole budget0; late barrier keeps earlier legitimate reservation/send and requires additional effect0; no rebuy/refund or hiding unknown outcome",
+    "Writer census derived from actual final diff/caller trace maps every write/send/spawn/finalappend/catch path to a group+case; unmapped effect means REJECT",
+    "F13 if minimal stage root cannot preserve original input/source/consumed semantics, stop and return exact writer/path needed; cannot silently enlarge41 or call wrapper covered",
+    "Legacy sync exports remain sync; explicit guarded async branches and CLI await; no Promise passed as old sync state, no spawnSync under source leaf",
+    "Real known-facts closure affected window test and legal future STOCK full caller positive separate; no invented future closure/no historical issuance backfill",
+    "Root adopted04:30 YearView clarification; source coverage, callerB.range, and policywindow are distinct. ValidP1 has nonemptyG with10/23inventory and applied_exceptions=[]; Gnull/relabel/backfill reject. Need explicit Root RELEASE before Cloud."
+  ],
+  "clarification_status": "ADOPTED_DESIGN_NOT_SOURCE_ACCEPTED",
+  "year_profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1"
+}

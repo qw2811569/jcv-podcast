@@ -1,0 +1,58 @@
+{
+  "schema": "c02-s2-root-design-clarification-adoption/v1",
+  "status": "ADOPTED_DESIGN_NOT_SOURCE_ACCEPTED",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "native_final": "2026-10-24T04:30:27.378Z",
+  "transport_isError": false,
+  "thread_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "pins_exact": [
+    "clarification.md",
+    "summary.json",
+    "prompt.md",
+    "podcast/review/system-completion-2026-10-24/C02-S2-pi-design-v2/report.md",
+    "podcast/review/system-completion-2026-10-24/C02-official-readback-20261024/root-direct-official-source-readback.json"
+  ],
+  "year_profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+  "root_adopts_entire_clarification": true,
+  "no_new_policy_or_owner_authority": true,
+  "forward_fixture": "normal 2026-10-30 STOCK flow with original policy and true annual sessions; applied_exceptions=[] is valid; complete normal chain still pending",
+  "negative_requirements": [
+    "historical backfill rejected",
+    "G=null/recording-only relabel rejected"
+  ],
+  "closed_scope": "2026 annual bytes and known 2026-10-23 full-day official fact only; five refs and availability/extraction receipts full fresh",
+  "product_tests_run": 0,
+  "product_source_edits": false,
+  "cloud_release": false,
+  "limitations": [
+    "Design adoption does not accept S2 source implementation",
+    "Future actual closed-week native proof needs actual future evidence; not fabricated",
+    "Previous v2 report and native/MCP timeout receipts remain unchanged"
+  ],
+  "files": {
+    "clarification.md": {
+      "bytes": 12174,
+      "sha256": "c3fcc131d2e70ebf5d754e657e0a56e4d68931559ae11fb16795bbc3ff5211bf"
+    },
+    "summary.json": {
+      "bytes": 1605,
+      "sha256": "b414ec2e5514566b24eba76ddbd8fd89c8f9302a84b356f21c83f18a0e4c7908"
+    },
+    "evidence-manifest.json": {
+      "bytes": 912,
+      "sha256": "2dd899087bf160061de3bc3010305844b67bd82e7b30bfde1a9d044029a65ce7"
+    },
+    "prompt.md": {
+      "bytes": 2743,
+      "sha256": "9f0df3c7d4482f19e3cb20c7de859b552e178e41750c874c5de1acaee886741b"
+    },
+    "native-pi-envelope.json": {
+      "bytes": 1650,
+      "sha256": "5a21e2e98119b089f450036a966131449efbba261c65ca16861e349f7227df48"
+    },
+    "native-final-public-projection.json": {
+      "bytes": 1035,
+      "sha256": "904bb4d80943796313ce8642ceb48bc73ac95ac02a26d6a94018f20c3e38b30e"
+    }
+  }
+}

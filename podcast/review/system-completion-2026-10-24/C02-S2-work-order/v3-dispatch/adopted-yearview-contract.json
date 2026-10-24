@@ -1,0 +1,104 @@
+{
+  "schema": "c02-s2-adopted-design-contract/v3",
+  "status": "ADOPTED_DESIGN_NOT_SOURCE_ACCEPTED",
+  "reference": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "year_view": {
+    "contract": "closure-bundle/v3",
+    "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+    "scope": {
+      "market": "TWSE",
+      "calendar_year": 2026,
+      "from": "2026-01-01",
+      "through": "2026-12-31"
+    },
+    "source_as_of": "2026-10-24T01:58:52.525577+00:00",
+    "exception_inventory": "EXPLICIT_KNOWN_FACTS_NOT_FUTURE_COMPLETENESS",
+    "annual_ref": "actual A: normal importer verified ref, not fabricated",
+    "exceptions": [
+      {
+        "date": "2026-10-23",
+        "closure": "FULL_DAY",
+        "sources": "exact true TWSE/TPEx descriptors, date-only publication + real retrieval/extraction receipt refs"
+      }
+    ]
+  },
+  "G": "SHA256(normal producer canonical YearView bytes including profile/scope/source_as_of/inventory/all refs); new G, never recording-only relabel",
+  "binding": {
+    "contract": "episode-calendar-source-binding/v1",
+    "source_profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+    "view_ref": "actual {path,bytes,sha256:G}",
+    "purpose": [
+      "FORWARD_ISSUANCE",
+      "RECORDING_KNOWN_FACTS"
+    ],
+    "required_calendar_range": "true caller calendar-demand union, within year view; exceptions need not fall inside B.range",
+    "policy_ref": "effective original v3 P",
+    "authority_refs": "original actual Q lineage",
+    "source_cutoff_at": "normal source-cutoff obeying original job gates",
+    "bound_at": "normal truthful binding event",
+    "previous_binding_ref": "original create-only/previous-binding rules, no consumed rebind"
+  },
+  "issuance_discriminator": {
+    "field": "contract_version",
+    "value": "research-mainline-shadow-issuance-v4"
+  },
+  "issuance_calendar_source": {
+    "profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+    "binding_ref": "actual {path,bytes,sha256:B}",
+    "view_generation": "exact nonempty G == B.view_ref.sha256"
+  },
+  "time_order": "all needed source availability + profile engineering adoption + B binding <= source_cutoff <= decision <= issuance, original deadline/sequence unchanged",
+  "range_order": "actual caller calendar demand union subset B.required_calendar_range subset G.scope",
+  "publication_both_issuers": {
+    "date": "2026-10-22",
+    "at": null,
+    "precision": "date"
+  },
+  "retrieval_exact": {
+    "twse": "2026-10-24T01:55:00.844667+00:00",
+    "tpex": "2026-10-24T01:54:05.494118+00:00"
+  },
+  "full_fresh": "annual A + TWSE raw/text + TPEx raw/text five refs AND all availability/extraction/authority receipts, even applied_exceptions=[]",
+  "P1": {
+    "name": "C02-S2-P1-YearView-forward-STOCK-normal-chain",
+    "fixture_only": true,
+    "selection": "2026-10-30",
+    "example_minimum_B_range": {
+      "from": "2026-10-26",
+      "through": "2026-11-06"
+    },
+    "range_must_include_actual_caller_union": true,
+    "example_cutoff": "2026-10-30T20:00:00+08:00",
+    "expected_entry": "2026-11-02",
+    "expected_exit": "2026-11-06",
+    "verify_with_actual_annual_and_original_parser_rules": true,
+    "applied_exceptions": [],
+    "normal_chain": [
+      "normal YearView producer/import",
+      "B normal bind",
+      "normal STOCK job/decision/mutual",
+      "issuance-v4/journal/index",
+      "own-B checker/consumer",
+      "normal context/source freeze"
+    ],
+    "all_existing_policy_authority_stock_price_sequence_deadline_gates_kept": true
+  },
+  "KNOWN_FACTS": {
+    "name": "C02-S2-KnownFacts-real1023-window-only",
+    "selection": "2026-10-16",
+    "expected_exit": "2026-10-22",
+    "legal_historical_issuance_claim": false,
+    "does_not_replace_P1": true
+  },
+  "negatives": [
+    "N1 true10/24 view retro-injected into10/16 decision/issuance: reject before next effect",
+    "N2 view_generation null/annual-only brand despite no window exception: reject before next effect",
+    "recording-only date-scope G relabeled YearView in B: reject",
+    "wrongpurpose/cutoff microsecond before actualretrieved/wrong profile/range/authority/ref/source-year: reject",
+    "newprofile unknown/omitted B on boundtarget cannot silently fallbacklegacy"
+  ],
+  "implementation_executed": false,
+  "source_accepted": false,
+  "native_formal": false,
+  "root_cloud_release": false
+}
