@@ -92,8 +92,6 @@ jobs:
         run: npm run test:podcast-runtime:isolated
       - name: Browser regressions
         run: npm run test:browser
-      - name: Claude writer skill contracts
-        run: python3 podcast/tools/build-desktop-writer-skill.test.py
       - name: Historical phone sandbox upgrade safety
         run: |
           python3 podcast/review/claude-app-skills-pilot-2026-10-16/web-entry-runtime/feedback-deploy.test.py
@@ -155,6 +153,8 @@ jobs:
         run: python3 -I -B scripts/ci/p3-runner-readback.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run install:browsers
+      - name: Claude writer skill contracts
+        run: python3 podcast/tools/build-desktop-writer-skill.test.py
       - name: All Friday card contracts
         run: npm run -s test:friday-cards
       - name: Actual checkout and complete source tree
