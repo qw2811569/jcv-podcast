@@ -17,7 +17,7 @@ export function putCalendarBindingJSON(fixture, rel, value) {
 }
 const walk = root => fs.readdirSync(root,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.join(root,entry.name)):[path.join(root,entry.name)])
 export const snapshotCalendarBindingBank = fixture => Object.fromEntries(walk(fixture.root).map(file=>[path.relative(fixture.root,file),fs.readFileSync(file)]))
-export const pinCalendarBindingBank = fixture => Object.fromEntries(walk(fixture.root).sort().map(file=>[path.relative(fixture.root,file),ref(fixture.root,path.relative(fixture.root,file))]))
+export const pinCalendarBindingBank = fixture => Object.fromEntries(walk(fixture.root).sort().map(file=>{const rel=path.relative(fixture.root,file),stat=fs.statSync(file);return [rel,{...ref(fixture.root,rel),device:String(stat.dev),inode:String(stat.ino),nlink:stat.nlink}]}))
 export function resetCalendarBindingBank(fixture, bank) {
   for(const file of walk(fixture.root)) if(!Object.hasOwn(bank,path.relative(fixture.root,file))) fs.unlinkSync(file)
   for(const [rel,raw] of Object.entries(bank)){const dest=path.join(fixture.root,rel);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,raw)}

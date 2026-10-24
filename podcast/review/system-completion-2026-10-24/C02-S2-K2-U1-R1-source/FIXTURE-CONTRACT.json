@@ -1,0 +1,59 @@
+{
+  "schema": "calendar-source-binding-fixture-contract/v1",
+  "source": {
+    "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+    "bytes": 6268,
+    "sha256": "797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335",
+    "device": "27",
+    "inode": "277101"
+  },
+  "exports": {
+    "calendarBindingMaterialJSON": {
+      "signature": "(value) => Buffer",
+      "side_effects": []
+    },
+    "readCalendarBindingJSON": {
+      "signature": "(fixture, rel) => JSON value",
+      "side_effects": [
+        "reads rel"
+      ]
+    },
+    "putCalendarBindingJSON": {
+      "signature": "(fixture, rel, value) => ref triple",
+      "side_effects": [
+        "canonical JSON write"
+      ]
+    },
+    "snapshotCalendarBindingBank": {
+      "signature": "(fixture) => {rel: Buffer}",
+      "side_effects": [
+        "reads full bank"
+      ]
+    },
+    "pinCalendarBindingBank": {
+      "signature": "(fixture) => {rel: {path,bytes,sha256,device,inode,nlink}}",
+      "side_effects": [
+        "stats and reads full bank"
+      ]
+    },
+    "resetCalendarBindingBank": {
+      "signature": "(fixture, bank) => void",
+      "side_effects": [
+        "removes additions and restores bytes"
+      ]
+    },
+    "resealCalendarBindingState": {
+      "signature": "(fixture, state) => binding ref triple",
+      "side_effects": [
+        "writes request/adoption/view/binding/intent/pin as requested"
+      ]
+    },
+    "makeCalendarSourceBindingFixture": {
+      "signature": "(repoRoot) => fixture",
+      "side_effects": [
+        "creates owned temp root and copies pinned sources"
+      ],
+      "return": "{root,request,requestPath,expectedSha256,cleanup,ref}"
+    }
+  }
+}

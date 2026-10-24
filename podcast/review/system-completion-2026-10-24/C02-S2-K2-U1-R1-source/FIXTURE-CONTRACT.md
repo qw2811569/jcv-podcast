@@ -1,0 +1,3 @@
+# Calendar source binding fixture contract
+
+This contract is sealed to `podcast/tools/testlib/calendar-source-binding-fixture.mjs` (6268 bytes, SHA-256 `797f1cec507d7f33182ab678a3cab9ea9d514a6e4e0be56b9a65e00126cce335`). It exposes only the eight named exports enumerated in `FIXTURE-CONTRACT.json`. Wire refs remain exact `{path, bytes, sha256}` triples; device/inode/nlink occur only in diagnostic bank pins. The factory creates an owned temporary tree from pinned source bytes, returns the stated fixture shape, and cleanup recursively removes that tree. Snapshot/reset restore exact bytes; reseal updates only the documented request/adoption/view/binding/intent/PIN DAG. JSON writes are ordered, two-space UTF-8 JSON with one literal LF suffix.

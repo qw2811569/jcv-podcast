@@ -1,0 +1,42 @@
+{
+  "authority_refs": [
+    {
+      "bytes": 1404,
+      "path": "data/strategy-evaluation/research-mainline-shadow-v2-amendment-authority-2026-09-25.json",
+      "sha256": "d5e4054f31723d0c8c2f78f03a6535b8f1e2343b3143fed72b4f1605cc95e3d1"
+    },
+    {
+      "bytes": 1336,
+      "path": "data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json",
+      "sha256": "dcbc7c5460c25a2e77485a6deae3170e369c4b8f9aaa0ee73b8d2ad502aeadb1"
+    }
+  ],
+  "bound_at": "2026-10-24T10:33:41.028+00:00",
+  "contract": "episode-calendar-source-binding/v1",
+  "episode": "ep68",
+  "policy_ref": {
+    "bytes": 2156,
+    "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+    "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+  },
+  "previous_binding_ref": null,
+  "purpose": "FORWARD_ISSUANCE",
+  "registry_air_date": "2026-10-30",
+  "registry_ref": {
+    "bytes": 293,
+    "path": "data/calendar-source-bindings/ep68/registry-snapshot.json",
+    "sha256": "f0309d5456d5f473e173c08f95b97ffe62f7ebce5476bdf7f3e497da5614e576"
+  },
+  "required_calendar_range": {
+    "from": "2026-10-26",
+    "through": "2026-11-06"
+  },
+  "selection_date": "2026-10-30",
+  "source_cutoff_at": "2026-10-30T20:00:00+08:00",
+  "source_profile": "TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1",
+  "view_ref": {
+    "bytes": 4702,
+    "path": "data/calendar-source-bindings/ep68/year-view.json",
+    "sha256": "3694a5e49fbaffe23ccfb3b999067471b8e1ecd067b698650c67ae64eefb03de"
+  }
+}

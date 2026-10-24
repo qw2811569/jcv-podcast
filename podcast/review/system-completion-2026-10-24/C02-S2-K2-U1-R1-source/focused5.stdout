@@ -1,0 +1,326 @@
+TAP version 13
+# Subtest: C02-S2-K2 drift and one-microsecond cutoff are fenced
+ok 1 - C02-S2-K2 drift and one-microsecond cutoff are fenced
+  ---
+  duration_ms: 86.489165
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2 private handle rejects clone/spread and deep-freezes public data
+ok 2 - C02-S2-K2 private handle rejects clone/spread and deep-freezes public data
+  ---
+  duration_ms: 99.950227
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2 valid private leaf is synchronous, fresh, and BUSY-safe
+ok 3 - C02-S2-K2 valid private leaf is synchronous, fresh, and BUSY-safe
+  ---
+  duration_ms: 130.614249
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2 foreign drift after read prevents refresh and leaf effect
+ok 4 - C02-S2-K2 foreign drift after read prevents refresh and leaf effect
+  ---
+  duration_ms: 73.716163
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes
+    # Subtest: LOCK-parent-regularfile
+    ok 1 - LOCK-parent-regularfile
+      ---
+      duration_ms: 71.089615
+      type: 'test'
+      ...
+    # Subtest: LOCK-metadata-writefail
+    ok 2 - LOCK-metadata-writefail
+      ---
+      duration_ms: 77.867975
+      type: 'test'
+      ...
+    # Subtest: MISSING-owned-cause
+    ok 3 - MISSING-owned-cause
+      ---
+      duration_ms: 48.552916
+      type: 'test'
+      ...
+    1..3
+ok 5 - C02-S2-K2-R5 finite lock and owned-artifact boundaries retain exact causes
+  ---
+  duration_ms: 199.0288
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2 explicit CLI check/write stays source-only
+ok 6 - C02-S2-K2 explicit CLI check/write stays source-only
+  ---
+  duration_ms: 746.325171
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2-normal source creates and freshly reads an immutable binding
+ok 7 - C02-S2-K2-normal source creates and freshly reads an immutable binding
+  ---
+  duration_ms: 196.147458
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2 caller triple and deleted PIN fail critically
+ok 8 - C02-S2-K2 caller triple and deleted PIN fail critically
+  ---
+  duration_ms: 71.314006
+  type: 'test'
+  ...
+# Subtest: C02-S2-K2-U1 original Pi16 executable finite projection
+    # Subtest: O16-P0-normal-default-clock
+    ok 1 - O16-P0-normal-default-clock
+      ---
+      duration_ms: 110.018026
+      type: 'test'
+      ...
+    # Subtest: O16-N1
+    ok 2 - O16-N1
+      ---
+      duration_ms: 68.420896
+      type: 'test'
+      ...
+    # Subtest: O16-N2
+    ok 3 - O16-N2
+      ---
+      duration_ms: 67.614811
+      type: 'test'
+      ...
+    # Subtest: O16-N3
+    ok 4 - O16-N3
+      ---
+      duration_ms: 63.703696
+      type: 'test'
+      ...
+    # Subtest: O16-N4
+    ok 5 - O16-N4
+      ---
+      duration_ms: 72.529671
+      type: 'test'
+      ...
+    # Subtest: O16-N5
+    ok 6 - O16-N5
+      ---
+      duration_ms: 78.595703
+      type: 'test'
+      ...
+    # Subtest: O16-N6
+    ok 7 - O16-N6
+      ---
+      duration_ms: 81.750262
+      type: 'test'
+      ...
+    # Subtest: O16-N7
+    ok 8 - O16-N7
+      ---
+      duration_ms: 70.259715
+      type: 'test'
+      ...
+    # Subtest: O16-A-market-census
+    ok 9 - O16-A-market-census
+      ---
+      duration_ms: 72.278409
+      type: 'test'
+      ...
+    # Subtest: O16-B-status-progress
+    ok 10 - O16-B-status-progress
+      ---
+      duration_ms: 98.834713
+      type: 'test'
+      ...
+    # Subtest: O16-C-sameintent-active-progress
+    ok 11 - O16-C-sameintent-active-progress
+      ---
+      duration_ms: 110.494306
+      type: 'test'
+      ...
+    # Subtest: O16-D-alternate-binding
+    ok 12 - O16-D-alternate-binding
+      ---
+      duration_ms: 68.689897
+      type: 'test'
+      ...
+    # Subtest: O16-E-previous-binding
+    ok 13 - O16-E-previous-binding
+      ---
+      duration_ms: 59.445318
+      type: 'test'
+      ...
+    # Subtest: O16-F-month13
+    ok 14 - O16-F-month13
+      ---
+      duration_ms: 77.348547
+      type: 'test'
+      ...
+    # Subtest: O16-API-data
+    ok 15 - O16-API-data
+      ---
+      duration_ms: 121.83911
+      type: 'test'
+      ...
+    # Subtest: O16-RANGE-generic-Friday
+    ok 16 - O16-RANGE-generic-Friday
+      ---
+      duration_ms: 104.384603
+      type: 'test'
+      ...
+    1..16
+ok 9 - C02-S2-K2-U1 original Pi16 executable finite projection
+  ---
+  duration_ms: 1330.556053
+  type: 'test'
+  ...
+# Subtest: official audit bytes form a typed dual-market, append-only generation and rerun is a no-op
+ok 10 - official audit bytes form a typed dual-market, append-only generation and rerun is a no-op
+  ---
+  duration_ms: 52.970035
+  type: 'test'
+  ...
+# Subtest: verified closure snapshot cannot acquire different claims after readback
+ok 11 - verified closure snapshot cannot acquire different claims after readback
+  ---
+  duration_ms: 26.188697
+  type: 'test'
+  ...
+# Subtest: wrong hash, issuer, one market, path escape and body contradiction fail closed before output
+ok 12 - wrong hash, issuer, one market, path escape and body contradiction fail closed before output
+  ---
+  duration_ms: 24.969379
+  type: 'test'
+  ...
+# Subtest: two independent CLI processes cannot replace a generation
+ok 13 - two independent CLI processes cannot replace a generation
+  ---
+  duration_ms: 382.119454
+  type: 'test'
+  ...
+# Subtest: annual hex alone and independently hashed contradictory text are rejected without output
+ok 14 - annual hex alone and independently hashed contradictory text are rejected without output
+  ---
+  duration_ms: 16.142477
+  type: 'test'
+  ...
+# Subtest: read freshly revalidates annual/raw/text and adapter rejects thin, direct, or spread-forged objects
+ok 15 - read freshly revalidates annual/raw/text and adapter rejects thin, direct, or spread-forged objects
+  ---
+  duration_ms: 20.752603
+  type: 'test'
+  ...
+# Subtest: input and output ancestor symlinks fail before mkdir, lock, temp, or append
+ok 16 - input and output ancestor symlinks fail before mkdir, lock, temp, or append
+  ---
+  duration_ms: 12.95516
+  type: 'test'
+  ...
+# Subtest: C02-S1-fresh consumption accepts real append and no-op while preserving source identity
+ok 17 - C02-S1-fresh consumption accepts real append and no-op while preserving source identity
+  ---
+  duration_ms: 24.595062
+  type: 'test'
+  ...
+# Subtest: C02-S1-stale brand rejects every source drift and missing source through both APIs
+ok 18 - C02-S1-stale brand rejects every source drift and missing source through both APIs
+  ---
+  duration_ms: 64.864354
+  type: 'test'
+  ...
+# Subtest: C02-S1-private provenance rejects foreign root path generation refs and forged snapshots
+ok 19 - C02-S1-private provenance rejects foreign root path generation refs and forged snapshots
+  ---
+  duration_ms: 23.495352
+  type: 'test'
+  ...
+# Subtest: C02-S1-bundle and path drift fail fresh while legacy static values remain exact
+ok 20 - C02-S1-bundle and path drift fail fresh while legacy static values remain exact
+  ---
+  duration_ms: 11.945948
+  type: 'test'
+  ...
+# Subtest: C02-S1-replaced source symlink and malformed generation fail closed
+ok 21 - C02-S1-replaced source symlink and malformed generation fail closed
+  ---
+  duration_ms: 56.141699
+  type: 'test'
+  ...
+# Subtest: 外部公告只能形成衝突，不合成 TWSE raw，原 bytes 保持不變
+ok 22 - 外部公告只能形成衝突，不合成 TWSE raw，原 bytes 保持不變
+  ---
+  duration_ms: 68.217202
+  type: 'test'
+  ...
+# Subtest: 具名 official revision 對未消費集做 CAS refresh、保存舊原件，重跑 exact no-op
+ok 23 - 具名 official revision 對未消費集做 CAS refresh、保存舊原件，重跑 exact no-op
+  ---
+  duration_ms: 65.163263
+  type: 'test'
+  ...
+# Subtest: 真檔案中的 brief/issuance SHA pin 擋 refresh，不呼叫來源、不改 bytes
+    # Subtest: ep60/cowork/brief.research.json
+    ok 1 - ep60/cowork/brief.research.json
+      ---
+      duration_ms: 12.807982
+      type: 'test'
+      ...
+    # Subtest: ep60/research-mainline-shadow-issuance.json
+    ok 2 - ep60/research-mainline-shadow-issuance.json
+      ---
+      duration_ms: 14.992824
+      type: 'test'
+      ...
+    1..2
+ok 24 - 真檔案中的 brief/issuance SHA pin 擋 refresh，不呼叫來源、不改 bytes
+  ---
+  duration_ms: 28.884077
+  type: 'test'
+  ...
+# Subtest: fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫
+    # Subtest: pin
+    ok 1 - pin
+      ---
+      duration_ms: 10.82403
+      type: 'test'
+      ...
+    # Subtest: registry
+    ok 2 - registry
+      ---
+      duration_ms: 14.196804
+      type: 'test'
+      ...
+    1..2
+ok 25 - fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫
+  ---
+  duration_ms: 25.602796
+  type: 'test'
+  ...
+# Subtest: 不可達、redirect、錯 content-type/year/損毀皆不假 READY 且不覆寫
+ok 26 - 不可達、redirect、錯 content-type/year/損毀皆不假 READY 且不覆寫
+  ---
+  duration_ms: 46.129085
+  type: 'test'
+  ...
+# Subtest: symlink calendar path 與不完整 control 皆拒絕
+ok 27 - symlink calendar path 與不完整 control 皆拒絕
+  ---
+  duration_ms: 11.510044
+  type: 'test'
+  ...
+# Subtest: 缺日曆也先驗休市衝突／control；拒絕前零 fetch、零寫入
+ok 28 - 缺日曆也先驗休市衝突／control；拒絕前零 fetch、零寫入
+  ---
+  duration_ms: 15.004177
+  type: 'test'
+  ...
+# Subtest: state／brief／receipt 損毀、未知 shape 或已有 consumer 歷史，都不能證明未消費
+ok 29 - state／brief／receipt 損毀、未知 shape 或已有 consumer 歷史，都不能證明未消費
+  ---
+  duration_ms: 56.887813
+  type: 'test'
+  ...
+1..29
+# tests 52
+# suites 0
+# pass 52
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5248.888193
