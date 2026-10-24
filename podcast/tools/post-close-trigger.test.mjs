@@ -15,6 +15,8 @@ const episodeContractSource = path.join(import.meta.dirname, 'lib', 'episode-con
 const episodeTypesSource = path.join(import.meta.dirname, 'episode-types.json')
 const handoffReceiptWriterSource = path.join(import.meta.dirname, 'lib', 'write-cowork-handoff-receipt.py')
 const marketClosureSource = path.join(import.meta.dirname, 'lib', 'market-closure.mjs')
+const closureWitnessSource = path.join(import.meta.dirname, 'lib', 'closure-witness.mjs')
+const researchMainlineStrategySource = path.join(import.meta.dirname, 'lib', 'research-mainline-strategy.mjs')
 const resolveMarketBaselineSource = path.join(import.meta.dirname, 'resolve-market-baseline.mjs')
 
 // 建 fixture 目錄與跑 trigger 拆成兩步：週三補跑格（16:00／17:30）的整個論點就是
@@ -39,6 +41,8 @@ function setupFixtureDir(t, {
   fs.copyFileSync(activeEpisodeCheckSource, path.join(toolsDir, 'check-active-episode-date.mjs'))
   fs.copyFileSync(episodeContractSource, path.join(toolsDir, 'lib', 'episode-contract.mjs'))
   fs.copyFileSync(marketClosureSource, path.join(toolsDir, 'lib', 'market-closure.mjs'))
+  fs.copyFileSync(closureWitnessSource, path.join(toolsDir, 'lib', 'closure-witness.mjs'))
+  fs.copyFileSync(researchMainlineStrategySource, path.join(toolsDir, 'lib', 'research-mainline-strategy.mjs'))
   fs.copyFileSync(resolveMarketBaselineSource, path.join(toolsDir, 'resolve-market-baseline.mjs'))
   fs.copyFileSync(episodeTypesSource, path.join(toolsDir, 'episode-types.json'))
   fs.copyFileSync(handoffReceiptWriterSource, path.join(toolsDir, 'lib', 'write-cowork-handoff-receipt.py'))
@@ -110,12 +114,16 @@ function runTrigger(fixture, fakeNodeBody, {
   dow = '3',
   now = `${today}T17:30:00+08:00`,
   env = {},
+  delegateBaseline = true,
 } = {}) {
   const { podcastDir, toolsDir, preclosePath, witnessPath, precloseBytesBefore, witnessBytesBefore } = fixture
   const fakeNode = path.join(podcastDir, 'fake-node.sh')
+  const realDelegates = delegateBaseline
+    ? '*check-active-episode-date.mjs|*ensure-production-episode.mjs|*resolve-market-baseline.mjs'
+    : '*check-active-episode-date.mjs|*ensure-production-episode.mjs'
   const delegatedBody = fakeNodeBody.replace(
     /^#!\/bin\/bash\n/,
-    `#!/bin/bash\ncase "$1" in\n  *check-active-episode-date.mjs|*ensure-production-episode.mjs|*resolve-market-baseline.mjs) exec "${process.execPath}" "$@" ;;\nesac\n`,
+    `#!/bin/bash\ncase "$1" in\n  ${realDelegates}) exec "${process.execPath}" "$@" ;;\nesac\n`,
   )
   fs.writeFileSync(fakeNode, delegatedBody, { mode: 0o755 })
   const child = spawnSync(
@@ -163,6 +171,28 @@ function runTrigger(fixture, fakeNodeBody, {
     lines, read, logText,
   }
 }
+
+test('consumed brief/staged state is classified before a faulty baseline helper and preserves witness bytes or absence', t => {
+  const fake = `#!/bin/bash
+echo "$*" >> calls.log
+if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+if [[ "$*" == *resolve-market-baseline.mjs* ]]; then echo bounded-baseline-fault >&2; exit 77; fi
+exit 0
+`
+  for (const consumed of ['brief', 'staged']) for (const witness of ['existing', 'missing']) {
+    const relative = consumed === 'brief' ? 'ep53/cowork/brief.research.json' : 'ep53/cowork/staged/research-pack.md'
+    const fixture = setupFixtureDir(t, {
+      ...WEDNESDAY_EP53,
+      existingWitness: witness === 'existing' ? CURRENT_WITNESS : null,
+      existingFiles: { [relative]: consumed === 'brief' ? '{}\n' : '# consumed fixture\n' },
+    })
+    const before = fixture.witnessBytesBefore
+    const result = runTrigger(fixture, fake, { ...WEDNESDAY_EP53, delegateBaseline: false })
+    assert.equal(result.witnessBytesAfter, before, `${consumed}/${witness}: consumed witness state changed`)
+    assert.equal(result.lines('calls.log').some(call => call.includes('resolve-market-baseline.mjs')), false)
+    assert.equal(result.lines('calls.log').some(call => /collect-|run-slot|run-cowork-handoff/u.test(call)), false)
+  }
+})
 
 function makeFixture(t, fakeNodeBody, options = {}) {
   return runTrigger(setupFixtureDir(t, options), fakeNodeBody, options)

@@ -580,14 +580,17 @@ fi
 MONDAY="${WINDOWS%% *}"
 LASTFRI="${WINDOWS##* }"
 
-# 星期五是日曆候選，不一定是實際收盤日。只用雙市場已核實的休市對照改正，
-# 不用「抓不到行情」猜休市；解析失敗時停止，不能把休市日當基期交給下游。
-RESOLVED_BASELINE="$("$NODE_BIN" tools/resolve-market-baseline.mjs "$LASTFRI" 2>>"$LOG")"
-BASELINE_RC=$?
-if [ "$BASELINE_RC" -ne 0 ] || [ -z "$RESOLVED_BASELINE" ]; then
-  block_run "date-window" 2 "無法由雙市場休市表解析行情基期：候選=$LASTFRI"
+# T-1 has no consumed research handoff to protect and needs the resolved
+# baseline before its early exit. Air-date Wednesday/Friday resolves only after
+# raw-first classification below.
+if [ "$DOW" -ne 3 ] && [ "$DOW" -ne 5 ]; then
+  RESOLVED_BASELINE="$("$NODE_BIN" tools/resolve-market-baseline.mjs "$LASTFRI" 2>>"$LOG")"
+  BASELINE_RC=$?
+  if [ "$BASELINE_RC" -ne 0 ] || [ -z "$RESOLVED_BASELINE" ]; then
+    block_run "date-window" 2 "無法由雙市場休市表解析行情基期：候選=$LASTFRI"
+  fi
+  LASTFRI="$RESOLVED_BASELINE"
 fi
-LASTFRI="$RESOLVED_BASELINE"
 
 # 排程先以 Firstory 公開 RSS 對帳已上架集數；未上架的不猜，證據不足就保留原狀。
 # 對帳失敗只告警、照常收料：registry 不動時，接班只會引用更舊但確實 published 的集，
@@ -768,6 +771,19 @@ if [ "$RAW_FIRST_MODE" != "first-delivery" ]; then
     exit "$?"
   fi
   exit 0
+fi
+
+# Only a first delivery needs a market baseline. Classify an already-consumed
+# brief/staged tree first so a helper/import failure cannot replace (or create)
+# its terminal witness before the retry-only no-write contract takes effect.
+# Every producer still uses the real closure-aware resolver below.
+if [ "$DOW" -eq 3 ] || [ "$DOW" -eq 5 ]; then
+  RESOLVED_BASELINE="$("$NODE_BIN" tools/resolve-market-baseline.mjs "$LASTFRI" 2>>"$LOG")"
+  BASELINE_RC=$?
+  if [ "$BASELINE_RC" -ne 0 ] || [ -z "$RESOLVED_BASELINE" ]; then
+    block_run "date-window" 2 "無法由雙市場休市表解析行情基期：候選=$LASTFRI"
+  fi
+  LASTFRI="$RESOLVED_BASELINE"
 fi
 
 # Friday 首次 freeze 是 new-only。先驗證 preclose，再硬擋 15:30 前的呼叫；

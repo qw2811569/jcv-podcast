@@ -100,7 +100,7 @@ test('R2 真preview CLI用retry policy：21:50缺料→22:00可重抓→完整�
   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
   fs.mkdirSync(path.join(root, 'bin'))
   const tools = path.resolve(import.meta.dirname, '..')
-  for (const rel of ['podcast-biaotai-preview.mjs', 'lib/biaotai-preview-complete.mjs', 'lib/market-closure.mjs', 'lib/friday-cards-retry.mjs']) {
+  for (const rel of ['podcast-biaotai-preview.mjs', 'lib/biaotai-preview-complete.mjs', 'lib/market-closure.mjs', 'lib/closure-witness.mjs', 'lib/research-mainline-strategy.mjs', 'lib/friday-cards-retry.mjs']) {
     fs.copyFileSync(path.join(tools, rel), path.join(root, 'tools', rel))
   }
   const clock = path.join(root, 'clock.mjs')

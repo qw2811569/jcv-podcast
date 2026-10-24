@@ -177,6 +177,30 @@ export async function prepareFutureFridayCardFixture(t, { q1 = 'missed', priorFr
   const selectionSessions = scan.metadata.trading_days.map(day => day.slice(0, 10))
   write('ep60/market-pack.json', { schema_version: 'market-pack/v1', episode: 60, as_of: DAY, session_dates: selectionSessions,
     rows: ['twse', 'tpex'].map(market => ({ date: DAY, market, breadth: { scope: 'ordinary_share', advancing: 400, universe_count: 800 } })) })
+  // 2026-10-23 is a confirmed dual-market closure that is intentionally
+  // absent from the immutable annual calendar fixture. Rebuild the intake from
+  // the real producer/checker contract instead of merely redating ordinary-day rows.
+  const closure = (await moduleAt('lib/market-closure.mjs')).confirmedDualMarketClosure(DAY)
+  assert.equal(closure.last_complete_session, '2026-10-22')
+  const closureLabel = label(closure.last_complete_session)
+  const preclose = read('ep60/editorial-intake.preclose.json')
+  preclose.data_cutoff.market_as_of = closureLabel
+  preclose.data_cutoff.completed_sessions = preclose.data_cutoff.completed_sessions.filter(day => day.slice(0, 10) <= closure.last_complete_session)
+  write('ep60/editorial-intake.preclose.json', preclose)
+  const postclose = read('ep60/editorial-intake.postclose-delta.json')
+  const marketReceipt = postclose.current_source_receipts.find(receipt => receipt.role === 'closing_market_delta')
+  const currentMarketPack = read(marketReceipt.path)
+  currentMarketPack.as_of = closure.last_complete_session
+  currentMarketPack.session_dates = preclose.data_cutoff.completed_sessions.map(day => day.slice(0, 10))
+  currentMarketPack.rows = (currentMarketPack.rows ?? []).filter(row => row.date.slice(0, 10) <= closure.last_complete_session)
+  write(marketReceipt.path, currentMarketPack)
+  postclose.market_delta = { before_as_of: closureLabel, after_as_of: closureLabel, new_sessions: [], rows: [] }
+  const requiredClosureRecheck = (await moduleAt('lib/market-closure.mjs')).requiredClosureRecheck(DAY)
+  postclose.required_rechecks = [requiredClosureRecheck, ...postclose.required_rechecks.filter(item => !item.includes(DAY) && !item.includes('上市與上櫃'))]
+  write('ep60/editorial-intake.postclose-delta.json', postclose)
+  write('ep60/market-pack.json', { ...read('ep60/market-pack.json'), as_of: closure.last_complete_session,
+    session_dates: selectionSessions.filter(day => day <= closure.last_complete_session),
+    rows: read('ep60/market-pack.json').rows.filter(row => row.date <= closure.last_complete_session) })
   write('ep60/selection-preflight.json', scan.selection_preflight)
   const finalization = read('ep60/selection-finalization.json')
   Object.assign(finalization, { scan_sha256: ref('ep60/biaotai-scan.json').sha256, receipt_sha256: ref('ep60/selection-preflight.json').sha256,
