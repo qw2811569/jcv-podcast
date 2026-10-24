@@ -1,0 +1,59 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/friday-card-scope.test.mjs",
+    "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+    "podcast/tools/friday-recovery-busy.test.mjs",
+    "podcast/tools/friday-recovery-launcher.test.mjs",
+    "podcast/tools/friday-recovery-render.test.mjs",
+    "podcast/tools/lib/friday-runtime-resources.test.mjs"
+  ],
+  "cwd": "/workspace/jcv-podcast",
+  "node": "v22.22.2",
+  "sourcePins": [
+    {
+      "path": "podcast/tools/friday-card-scope.test.mjs",
+      "sha256": "f945669e5e492477841ead342ca83d3ed6ea72ecb74e0b2818a34e6278abf689",
+      "bytes": 39572
+    },
+    {
+      "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "sha256": "ede9f501417899024ca1ea65365fb68f5bb70bf1383de2839af40628f4ec1b95",
+      "bytes": 14818
+    },
+    {
+      "path": "podcast/tools/friday-recovery-busy.test.mjs",
+      "sha256": "0a5f97010d87bcd44a0d4a5a6cc4095cc2e59cfc53c9583f6033c8aa93cea7a8",
+      "bytes": 20940
+    },
+    {
+      "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "sha256": "fd2905e6cf50a61fb1bb860ace0ea3c12d0a7c5f04cbb0bdd8d0239d87cc9aef",
+      "bytes": 17993
+    },
+    {
+      "path": "podcast/tools/friday-recovery-render.test.mjs",
+      "sha256": "2ce8a0cad5ecd1d984783b31e22355990725d8a672c7f2bc87f3094777b9d0da",
+      "bytes": 20438
+    },
+    {
+      "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "sha256": "ee51aac9727628d59466fe22ed1343767658d30430be570cbfd2b11cdbb04751",
+      "bytes": 29312
+    }
+  ],
+  "stdout": {
+    "path": "podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/native-author/direct-six.stdout",
+    "sha256": "97a103723ceb486e736911c6b50145ac6a4d0c010253d29d457666b94cfbf119",
+    "bytes": 23751
+  },
+  "stderr": {
+    "path": "podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/native-author/direct-six.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "exitCode": 1,
+  "runtimeSeconds": 74.08155727386475
+}

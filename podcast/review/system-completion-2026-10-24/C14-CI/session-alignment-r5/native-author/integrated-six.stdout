@@ -1,0 +1,56 @@
+TAP version 13
+# (node:5813) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+# --import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/workspace/jcv-podcast/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/helper-export-loader.mjs", pathToFileURL("./"));'
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:5813) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# Subtest: actual integrated closure producer and canonical consumer podcast/tools/friday-card-scope.test.mjs
+ok 1 - actual integrated closure producer and canonical consumer podcast/tools/friday-card-scope.test.mjs
+  ---
+  duration_ms: 2228.618082
+  type: 'test'
+  ...
+# {"source":"podcast/tools/friday-card-scope.test.mjs","positive":{"nonempty":true,"sameLegalSessions":true,"synthetic":true,"refs":true,"closure":true,"intake":{"status":"PASS","errors":[],"episodeArg":"ep60","episode":60,"phase":"postclose","candidateCount":1,"gapLabelIds":[],"lateStartPath":null,"preclosePath":"/tmp/cowork-brief-fri-Qy31XG/docs/self-media/podcast/ep60/editorial-intake.preclose.json","postclosePath":"/tmp/cowork-brief-fri-Qy31XG/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"}},"consumer":{"ok":true,"breadth":50},"negatives":[{"label":"stale-tail","blocked":true},{"label":"duplicate-session","blocked":true},{"label":"fake-airdate-market-repinned","blocked":true},{"label":"receipt-byte-sha-drift","blocked":true}],"restored":true}
+# Subtest: actual integrated closure producer and canonical consumer podcast/tools/friday-legacy-usage-accounting.test.mjs
+ok 2 - actual integrated closure producer and canonical consumer podcast/tools/friday-legacy-usage-accounting.test.mjs
+  ---
+  duration_ms: 557.104476
+  type: 'test'
+  ...
+# {"source":"podcast/tools/friday-legacy-usage-accounting.test.mjs","positive":{"nonempty":true,"sameLegalSessions":true,"synthetic":true,"refs":true,"closure":true,"intake":{"status":"PASS","errors":[],"episodeArg":"ep60","episode":60,"phase":"postclose","candidateCount":1,"gapLabelIds":[],"lateStartPath":null,"preclosePath":"/tmp/cowork-brief-fri-pibXTW/docs/self-media/podcast/ep60/editorial-intake.preclose.json","postclosePath":"/tmp/cowork-brief-fri-pibXTW/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"}},"consumer":{"ok":true,"breadth":50},"negatives":[{"label":"stale-tail","blocked":true},{"label":"duplicate-session","blocked":true},{"label":"fake-airdate-market-repinned","blocked":true},{"label":"receipt-byte-sha-drift","blocked":true}],"restored":true}
+# Subtest: actual integrated closure producer and canonical consumer podcast/tools/friday-recovery-busy.test.mjs
+ok 3 - actual integrated closure producer and canonical consumer podcast/tools/friday-recovery-busy.test.mjs
+  ---
+  duration_ms: 618.09608
+  type: 'test'
+  ...
+# {"source":"podcast/tools/friday-recovery-busy.test.mjs","positive":{"nonempty":true,"sameLegalSessions":true,"synthetic":true,"refs":true,"closure":true,"intake":{"status":"PASS","errors":[],"episodeArg":"ep60","episode":60,"phase":"postclose","candidateCount":1,"gapLabelIds":[],"lateStartPath":null,"preclosePath":"/tmp/cowork-brief-fri-G0UCVC/docs/self-media/podcast/ep60/editorial-intake.preclose.json","postclosePath":"/tmp/cowork-brief-fri-G0UCVC/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"}},"consumer":{"ok":true,"breadth":50},"negatives":[{"label":"stale-tail","blocked":true},{"label":"duplicate-session","blocked":true},{"label":"fake-airdate-market-repinned","blocked":true},{"label":"receipt-byte-sha-drift","blocked":true}],"restored":true}
+# Subtest: actual integrated closure producer and canonical consumer podcast/tools/friday-recovery-launcher.test.mjs
+ok 4 - actual integrated closure producer and canonical consumer podcast/tools/friday-recovery-launcher.test.mjs
+  ---
+  duration_ms: 619.297409
+  type: 'test'
+  ...
+# {"source":"podcast/tools/friday-recovery-launcher.test.mjs","positive":{"nonempty":true,"sameLegalSessions":true,"synthetic":true,"refs":true,"closure":true,"intake":{"status":"PASS","errors":[],"episodeArg":"ep60","episode":60,"phase":"postclose","candidateCount":1,"gapLabelIds":[],"lateStartPath":null,"preclosePath":"/tmp/cowork-brief-fri-sIpIYn/docs/self-media/podcast/ep60/editorial-intake.preclose.json","postclosePath":"/tmp/cowork-brief-fri-sIpIYn/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"}},"consumer":{"ok":true,"breadth":50},"negatives":[{"label":"stale-tail","blocked":true},{"label":"duplicate-session","blocked":true},{"label":"fake-airdate-market-repinned","blocked":true},{"label":"receipt-byte-sha-drift","blocked":true}],"restored":true}
+# Subtest: actual integrated closure producer and canonical consumer podcast/tools/friday-recovery-render.test.mjs
+ok 5 - actual integrated closure producer and canonical consumer podcast/tools/friday-recovery-render.test.mjs
+  ---
+  duration_ms: 708.602677
+  type: 'test'
+  ...
+# {"source":"podcast/tools/friday-recovery-render.test.mjs","positive":{"nonempty":true,"sameLegalSessions":true,"synthetic":true,"refs":true,"closure":true,"intake":{"status":"PASS","errors":[],"episodeArg":"ep60","episode":60,"phase":"postclose","candidateCount":1,"gapLabelIds":[],"lateStartPath":null,"preclosePath":"/tmp/cowork-brief-fri-CQQoiS/docs/self-media/podcast/ep60/editorial-intake.preclose.json","postclosePath":"/tmp/cowork-brief-fri-CQQoiS/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"}},"consumer":{"ok":true,"breadth":50},"negatives":[{"label":"stale-tail","blocked":true},{"label":"duplicate-session","blocked":true},{"label":"fake-airdate-market-repinned","blocked":true},{"label":"receipt-byte-sha-drift","blocked":true}],"restored":true}
+# Subtest: actual integrated closure producer and canonical consumer podcast/tools/lib/friday-runtime-resources.test.mjs
+ok 6 - actual integrated closure producer and canonical consumer podcast/tools/lib/friday-runtime-resources.test.mjs
+  ---
+  duration_ms: 727.315645
+  type: 'test'
+  ...
+# {"source":"podcast/tools/lib/friday-runtime-resources.test.mjs","positive":{"nonempty":true,"sameLegalSessions":true,"synthetic":true,"refs":true,"closure":true,"intake":{"status":"PASS","errors":[],"episodeArg":"ep60","episode":60,"phase":"postclose","candidateCount":1,"gapLabelIds":[],"lateStartPath":null,"preclosePath":"/tmp/cowork-brief-fri-t4iFQ8/docs/self-media/podcast/ep60/editorial-intake.preclose.json","postclosePath":"/tmp/cowork-brief-fri-t4iFQ8/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"}},"consumer":{"ok":true,"breadth":50},"negatives":[{"label":"stale-tail","blocked":true},{"label":"duplicate-session","blocked":true},{"label":"fake-airdate-market-repinned","blocked":true},{"label":"receipt-byte-sha-drift","blocked":true}],"restored":true}
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5945.845474

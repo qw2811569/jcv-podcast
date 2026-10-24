@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-24T02:47:55.187775+00:00",
+  "finished_at": "2026-10-24T02:47:56.439740+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adc1b1a7ff08323b28f6505d58187e4"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/C14-session-alignment-R5-status-20261024T024755Z.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/C14-session-alignment-R5-status-20261024T024755Z.stderr",
+  "stdout_sha256": "ad847b796b898cf1fcd28cb47215ee43b4947b3272b275e4b1bb7a71d288eb6d",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

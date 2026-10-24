@@ -1,0 +1,7 @@
+{
+  "exit": 2,
+  "stdoutSha256": "b5ec72baecc0f33232bdc646f3da4e80b790d8cd0ae2d2a578cefe7526230866",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "rawNativeOriginalsPreserved": true,
+  "meaning": "original native stdout/diff whitespace retained; canonical source not cleaned or changed"
+}
