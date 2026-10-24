@@ -1,0 +1,90 @@
+{
+  "schema": "k2-u1-r1-draft-package/v1",
+  "status": "DRAFT_ROOT_REVIEW_NO_SEED_SUBMIT",
+  "at": "2026-10-24T09:53:13.068984+00:00",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/work-order-draft.md",
+      "bytes": 4490,
+      "sha256": "db9953f9be1f41841c522e51ed04b78f6e242c0d2e6d441e26e739657834c90e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/targeted-fix-map.json",
+      "bytes": 25706,
+      "sha256": "5b5808f8f39177d68132bef9a6f7d477aa88d24bd952134a169603d305d51f6d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/source-readonly-pins.json",
+      "bytes": 83621,
+      "sha256": "10fd9e6e1348d7389aaa096a970312364e016ba5d8ef759e264dd0f8ca7f0845"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-work-order/evidence-delivery.json",
+      "bytes": 10765,
+      "sha256": "c0d11ac5e6a8ef836838a2d7091c1b2d5c6bfc495131dbe9fa7d2e33385839ce"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/dispatch-draft.json",
+      "bytes": 2132,
+      "sha256": "0286992ca42a9a386e32df07ff86bbf55ad6c5163ce0f625672ac2223e0939ee"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-final-readback.md",
+      "bytes": 1222,
+      "sha256": "078342376b3cdbb63fc3c63d84f968623158fc042537f574fcfe2b017e14d4ea"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-final-readback.json",
+      "bytes": 2563,
+      "sha256": "ba44e04d4bb25fa017a8d1cccefa596b8aed45e9055d91069c660e32aa021b6e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/newline-static-readback.json",
+      "bytes": 2601,
+      "sha256": "5a19c6e99ac1606a0d28ceb197397a7acf80cad78ac4c3a59c4fa689a948c463"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-u1-tui.raw",
+      "bytes": 32472,
+      "sha256": "31766b169db83ec5a16ea294c1f8508f91fd7ec870f6bfca2a1b8d477ff9f015"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-task-status.json",
+      "bytes": 545,
+      "sha256": "983121c95a10e5497eaaff1ab07c4b299ddd9148ee0e786e068af694597d5de7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-task-status.stdout",
+      "bytes": 100,
+      "sha256": "57b9aa98750eb11bc23e08088a6d7c6c456cf064583d63c03edad3a37073f703"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-task-status.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-task-list.json",
+      "bytes": 510,
+      "sha256": "298d7913faa152de5accaaf6504a63e62ab962699453942174171edecdfe1403"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-task-list.stdout",
+      "bytes": 10988,
+      "sha256": "f0079e9b4780d1a80e2d72cdc3b77cab2272c296a65574f8b4a825c1eb32e89a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-task-list.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "draft_readability_target_bytes": 5000,
+  "draft_actual_bytes": 4490,
+  "target_is_not_hard_gate": true,
+  "source_authorship": false,
+  "controller_tests": 0,
+  "seed_created": false,
+  "cloud_submitted": false,
+  "accepted": false
+}

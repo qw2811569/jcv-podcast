@@ -1,0 +1,42 @@
+{
+  "status": "OBSERVED_NATIVE_SOURCE_NOT_AUTHOR_CONTRACT_NOT_ACCEPTED",
+  "path": "podcast/tools/testlib/calendar-source-binding-fixture.mjs",
+  "bytes": 6182,
+  "sha256": "24722c18e05581ddf336cbda6b534a262b158f2a00d11dbdd0f596dcb8a20228",
+  "exports": [
+    {
+      "line": 12,
+      "source_declaration": "export const calendarBindingMaterialJSON = value => Buffer.from(`${JSON.stringify(ordered(value),null,2)}\\n`)"
+    },
+    {
+      "line": 13,
+      "source_declaration": "export const readCalendarBindingJSON = (fixture, rel) => JSON.parse(fs.readFileSync(path.join(fixture.root,rel)))"
+    },
+    {
+      "line": 14,
+      "source_declaration": "export function putCalendarBindingJSON(fixture, rel, value) {"
+    },
+    {
+      "line": 19,
+      "source_declaration": "export const snapshotCalendarBindingBank = fixture => Object.fromEntries(walk(fixture.root).map(file=>[path.relative(fixture.root,file),fs.readFileSync(file)]))"
+    },
+    {
+      "line": 20,
+      "source_declaration": "export const pinCalendarBindingBank = fixture => Object.fromEntries(walk(fixture.root).sort().map(file=>[path.relative(fixture.root,file),ref(fixture.root,path.relative(fixture.root,file))]))"
+    },
+    {
+      "line": 21,
+      "source_declaration": "export function resetCalendarBindingBank(fixture, bank) {"
+    },
+    {
+      "line": 25,
+      "source_declaration": "export function resealCalendarBindingState(fixture, state) {"
+    },
+    {
+      "line": 38,
+      "source_declaration": "export function makeCalendarSourceBindingFixture(repoRoot) {"
+    }
+  ],
+  "required_FIXTURE_CONTRACT_md_json": "NOT_IN_NATIVE_DIFF",
+  "later_U2_F_contract_seal": "NOT_READY"
+}

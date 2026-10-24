@@ -1,0 +1,78 @@
+{
+  "schema": "k2-u1-controller-review-package/v1",
+  "at": "2026-10-24T09:01:44.125936+00:00",
+  "task": "task_e_6adc7242212883238f80cb2ca04cbe12",
+  "verdict": "REJECT_INCOMPLETE_TEST_PROOF_AND_STATIC_ASSERTIONS",
+  "source_accepted": false,
+  "candidate_tree": "91ce6a2c7d846b97e9cb1116b9f1c58de4c08a91",
+  "native_files": 2,
+  "author_evidence_files": 0,
+  "controller_tests": 0,
+  "files": [
+    {
+      "path": "dispatch.json",
+      "bytes": 1872,
+      "sha256": "95d3e90d366662ac61a29aa0b8722f33a893dd8d84849c4d84a00cbfcbb3160d"
+    },
+    {
+      "path": "preflight.json",
+      "bytes": 1837,
+      "sha256": "1709604fa9d4564bd01f518f143c76119e5587495c7e97338c70e167243ad70a"
+    },
+    {
+      "path": "calendar-test-k2-u1-submit.json",
+      "bytes": 1181,
+      "sha256": "bfd1781dbc03db8986f8dc3a8c1c09d4a020a9d5b30c3a9b75af408845a1cd64"
+    },
+    {
+      "path": "calendar-test-k2-u1-submit.stdout",
+      "bytes": 72,
+      "sha256": "d337848c2f87a229f4e7bc5f7f285ffa85473ee84daadadd2dbdc5e52bada725"
+    },
+    {
+      "path": "calendar-test-k2-u1-submit.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native-full.json",
+      "bytes": 905,
+      "sha256": "a354d4ba3ba8890e075636711358543642668bfada8150b7afd713f8e93c5d7f"
+    },
+    {
+      "path": "native-full.diff",
+      "bytes": 24996,
+      "sha256": "f5832bc4b6fac4b546e97bea0d42886957290058fbd3d63dd0047f28fd7b2a27"
+    },
+    {
+      "path": "native-full.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "candidate-recovery.json",
+      "bytes": 16647,
+      "sha256": "368ed4b6433fd41c377ed4d2aa75dda5125d84011f0b650bb6355ab49ced4da0"
+    },
+    {
+      "path": "u1-proof-gate.json",
+      "bytes": 4541,
+      "sha256": "a627bdfbebdae77a46da6902dfe2d31d26b58ac8b7dcb19af65cc846a667a5c1"
+    },
+    {
+      "path": "fixture-exports-observed.json",
+      "bytes": 1673,
+      "sha256": "1e92c42212baa7d976cc10671ead799b6320791d8cc02d7d0a14a619520f27eb"
+    },
+    {
+      "path": "final-source-test-pins.json",
+      "bytes": 2643,
+      "sha256": "a936edbeed8d73d896084781350726369a246dc763e9b33fe1e4b0a890c5c713"
+    },
+    {
+      "path": "review-closeout.md",
+      "bytes": 2139,
+      "sha256": "ee7b3b38239bcb2e0f1d80cb00caa4b67eb7d8e3561a5527277665d757c65047"
+    }
+  ]
+}

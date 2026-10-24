@@ -1,0 +1,58 @@
+{
+  "schema": "k2-u1-native-author-final-tui-readback/v1",
+  "at": "2026-10-24T09:48:23.751187+00:00",
+  "task": {
+    "id": "task_e_6adc7242212883238f80cb2ca04cbe12",
+    "url": "https://chatgpt.com/codex/tasks/task_e_6adc7242212883238f80cb2ca04cbe12",
+    "title": "Implement K2-U1 subtest with shared fixture",
+    "status": "ready",
+    "updated_at": "2026-10-24T08:56:47.169730901Z",
+    "environment_id": null,
+    "environment_label": "jcv-p3-review",
+    "summary": {
+      "files_changed": 2,
+      "lines_added": 76,
+      "lines_removed": 70
+    },
+    "is_review": false,
+    "attempt_total": 1
+  },
+  "route": "Installed codex cloud TUI; selected exact title at first row, Enter, Prompt, End; read only; Escape then q quit. Native list exact ID/title independently matched.",
+  "raw": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S2-K2-U1-R1-root-dispatch/controller/native-u1-tui.raw",
+    "bytes": 32472,
+    "sha256": "31766b169db83ec5a16ea294c1f8508f91fd7ec870f6bfca2a1b8d477ff9f015",
+    "kind": "native terminal stream including ANSI; not an executed-suite raw log"
+  },
+  "native_status": {
+    "argv": [
+      "codex",
+      "cloud",
+      "status",
+      "task_e_6adc7242212883238f80cb2ca04cbe12"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "started_at": "2026-10-24T09:40:50.662176+00:00",
+    "finished_at": "2026-10-24T09:40:52.752677+00:00",
+    "exit": 0,
+    "stdout_sha256": "57b9aa98750eb11bc23e08088a6d7c6c456cf064583d63c03edad3a37073f703",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "new_task_submitted": false,
+    "source_changed": false
+  },
+  "author_final_claim": {
+    "runtime": "v22.22.2",
+    "focused5_runs": 1,
+    "reported_pass": 33,
+    "reported_failed_file": 1,
+    "failure": "SyntaxError: Invalid shorthand property initializer at O16-API-data",
+    "post_failure_fix_or_retry": false,
+    "author_reported_commit_short": "4550dc9",
+    "author_reported_pr_metadata_title": "test: add executable K2-U1 Pi16 cases"
+  },
+  "proof_boundary": "Author final text was natively read. Original native diff still only unit+fixture; suite raw, actual executed-version seals and per-case evidence were not delivered. Neither reported footer nor parse failure proves original16 execution/acceptance.",
+  "original_closeout_preserved": true,
+  "controller_tests": 0,
+  "new_cloud_tasks": 0,
+  "product_authorship": false
+}

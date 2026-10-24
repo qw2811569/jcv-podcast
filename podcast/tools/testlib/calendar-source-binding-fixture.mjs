@@ -7,6 +7,34 @@ const sha = raw => createHash('sha256').update(raw).digest('hex')
 const ref = (root, rel) => { const raw=fs.readFileSync(path.join(root,rel)); return {path:rel,bytes:raw.length,sha256:sha(raw)} }
 const copy = (source, root, rel) => { const dest=path.join(root,rel); fs.mkdirSync(path.dirname(dest),{recursive:true}); fs.copyFileSync(source,dest); return ref(root,rel) }
 
+const ordered = value => Array.isArray(value) ? value.map(ordered) : value && typeof value === 'object'
+  ? Object.fromEntries(Object.keys(value).sort().map(key=>[key,ordered(value[key])])) : value
+export const calendarBindingMaterialJSON = value => Buffer.from(`${JSON.stringify(ordered(value),null,2)}\n`)
+export const readCalendarBindingJSON = (fixture, rel) => JSON.parse(fs.readFileSync(path.join(fixture.root,rel)))
+export function putCalendarBindingJSON(fixture, rel, value) {
+  const dest=path.join(fixture.root,rel); fs.mkdirSync(path.dirname(dest),{recursive:true})
+  fs.writeFileSync(dest,calendarBindingMaterialJSON(value)); return fixture.ref(rel)
+}
+const walk = root => fs.readdirSync(root,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.join(root,entry.name)):[path.join(root,entry.name)])
+export const snapshotCalendarBindingBank = fixture => Object.fromEntries(walk(fixture.root).map(file=>[path.relative(fixture.root,file),fs.readFileSync(file)]))
+export const pinCalendarBindingBank = fixture => Object.fromEntries(walk(fixture.root).sort().map(file=>[path.relative(fixture.root,file),ref(fixture.root,path.relative(fixture.root,file))]))
+export function resetCalendarBindingBank(fixture, bank) {
+  for(const file of walk(fixture.root)) if(!Object.hasOwn(bank,path.relative(fixture.root,file))) fs.unlinkSync(file)
+  for(const [rel,raw] of Object.entries(bank)){const dest=path.join(fixture.root,rel);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,raw)}
+}
+export function resealCalendarBindingState(fixture, state) {
+  const base=`data/calendar-source-bindings/${state.episode??'ep68'}/`
+  if(state.requestDirty) putCalendarBindingJSON(fixture,fixture.requestPath,state.request)
+  if(state.adoption){const adoptionRef=putCalendarBindingJSON(fixture,base+'profile-adoption.json',state.adoption);for(const descriptor of state.view.exceptions[0].sources)descriptor.adoption_ref=adoptionRef}
+  state.binding.view_ref=putCalendarBindingJSON(fixture,base+'year-view.json',state.view)
+  const bindingRef=putCalendarBindingJSON(fixture,state.callerPath??base+'binding.json',state.binding)
+  const intent=readCalendarBindingJSON(fixture,base+'intent.json'), pin=readCalendarBindingJSON(fixture,base+'pin.json')
+  intent.request_sha256=fixture.ref(fixture.requestPath).sha256; intent.binding_ref=bindingRef
+  pin.binding_ref=bindingRef; pin.view_generation=state.binding.view_ref.sha256
+  putCalendarBindingJSON(fixture,base+'intent.json',intent); putCalendarBindingJSON(fixture,base+'pin.json',pin)
+  return bindingRef
+}
+
 export function makeCalendarSourceBindingFixture(repoRoot) {
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'calendar-binding-'))
   const source=(...parts)=>path.join(repoRoot,'podcast',...parts)

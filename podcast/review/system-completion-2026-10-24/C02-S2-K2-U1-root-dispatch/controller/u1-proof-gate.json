@@ -1,0 +1,143 @@
+{
+  "schema": "k2-u1-controller-static-proof-gate/v1",
+  "at": "2026-10-24T09:01:02.137493+00:00",
+  "verdict": "REJECT_INCOMPLETE_TEST_PROOF_AND_STATIC_ASSERTIONS",
+  "source_accepted": false,
+  "not_Pi_verdict": true,
+  "task": "task_e_6adc7242212883238f80cb2ca04cbe12",
+  "candidate_tree": "91ce6a2c7d846b97e9cb1116b9f1c58de4c08a91",
+  "unit_fixture_only": true,
+  "helper_and7readonly_exact": true,
+  "original94protected_exact": true,
+  "actual_16_subtest_source_progress": true,
+  "observed_original16": [
+    {
+      "finiteID": "O16-P0",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-N1",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-N2",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-N3",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-N4",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-N5",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-N6",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-N7",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-A-market-census",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-B-status-progress",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-C-sameintent-active-progress",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-D-alternate-binding",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-E-previous-binding",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-F-month13",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-API-data",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    },
+    {
+      "finiteID": "O16-RANGE-generic-Friday",
+      "identifier_in_actual_unit": true,
+      "actual_execution_proof": false
+    }
+  ],
+  "findings": [
+    {
+      "id": "U1-F01",
+      "kind": "MISSING_NATIVE_AUTHOR_PROOF_NOT_DYNAMIC_RED",
+      "finding": "Native diff contains only unit+fixture. No author evidence prefix files: no focused5 raw/runtime/argv/exit, executed source before/after seal, per-ID receipts or fixture contract. Cannot call these16 executed."
+    },
+    {
+      "id": "U1-F02",
+      "kind": "STATIC_TEST_EXPECTATION_ERROR_NOT_DYNAMIC_RED",
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "line": 53,
+      "expected_by_new_test": 68,
+      "actual_readonly_source_contract": "binding.episode=ep68; data.registry_identity.episode=result.binding.episode",
+      "helper_line": 219
+    },
+    {
+      "id": "U1-F03",
+      "kind": "STATIC_TEST_EXPECTATION_ERROR_NOT_DYNAMIC_RED",
+      "path": "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "line": 58,
+      "expected_by_new_test": [
+        "v3",
+        "v2",
+        "BASE"
+      ],
+      "actual_readonly_policy_versions": [
+        "research-mainline-shadow-v3",
+        "research-mainline-shadow-v2",
+        "research-mainline-shadow-v1"
+      ],
+      "helper_line": 172
+    },
+    {
+      "id": "U1-F04",
+      "kind": "MISSING_REQUIRED_REGRESSION_ASSERTIONS",
+      "finding": "Unit removed original first check IMPORT_REQUIRED and assertion binding_ref.bytes equals actual B bytes. Preserve those assertions or provide their equivalent actual asserted meaning; a renamed smoke test alone does not do so."
+    },
+    {
+      "id": "U1-F05",
+      "kind": "INCOMPLETE_NORMAL_TRUTH_AND_FIXTURE_RECEIPTS",
+      "finding": "artifacts() reads seven JSON/ref values but does not save author receipts before cleanup. pinCalendarBindingBank lacks inode, sameintent compares JSON/ref without inode. FIXTURE-CONTRACT.md/json absent."
+    }
+  ],
+  "author_focused5_proof": "NOT_DELIVERED",
+  "executed16": "UNPROVEN",
+  "controller_tests": 0,
+  "controller_focused5": false,
+  "no_source_authorship": true
+}

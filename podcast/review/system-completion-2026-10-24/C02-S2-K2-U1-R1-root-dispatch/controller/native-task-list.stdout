@@ -1,0 +1,325 @@
+{
+  "tasks": [
+    {
+      "id": "task_e_6adc7242212883238f80cb2ca04cbe12",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc7242212883238f80cb2ca04cbe12",
+      "title": "Implement K2-U1 subtest with shared fixture",
+      "status": "ready",
+      "updated_at": "2026-10-24T08:56:47.169730901Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 2,
+        "lines_added": 76,
+        "lines_removed": 70
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc6c90a7b883239b052c5805a93933",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc6c90a7b883239b052c5805a93933",
+      "title": "Implement named K2-R5-Finite with helpers",
+      "status": "ready",
+      "updated_at": "2026-10-24T08:32:55.285660028Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 11,
+        "lines_added": 555,
+        "lines_removed": 4
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc6a0d111c83238ae1d005ff626925",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc6a0d111c83238ae1d005ff626925",
+      "title": "Implement Python string in run-child.test.mjs",
+      "status": "ready",
+      "updated_at": "2026-10-24T08:22:10.395935058Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 18,
+        "lines_added": 934,
+        "lines_removed": 3
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc6739a060832393a4fa348548eb28",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc6739a060832393a4fa348548eb28",
+      "title": "Implement K2-R4-SOURCE with specific constraints",
+      "status": "ready",
+      "updated_at": "2026-10-24T08:11:00.957554101Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 13,
+        "lines_added": 258,
+        "lines_removed": 17
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc6312a19483238dc8443db219c1bb",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc6312a19483238dc8443db219c1bb",
+      "title": "Implement K2-R3 according to specifications",
+      "status": "ready",
+      "updated_at": "2026-10-24T07:53:20.356717109Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 7,
+        "lines_added": 408,
+        "lines_removed": 23
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc5f5e93188323ab142dec73342dd4",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc5f5e93188323ab142dec73342dd4",
+      "title": "Implement K3-R4 SOLE_BOOTSTRAP_HUNK",
+      "status": "ready",
+      "updated_at": "2026-10-24T07:37:13.946974992Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 21,
+        "lines_added": 1160,
+        "lines_removed": 20
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc5bbe0598832380b7f803e4480ef8",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc5bbe0598832380b7f803e4480ef8",
+      "title": "Implement K3-R3 test hunks in run-child.test.mjs",
+      "status": "ready",
+      "updated_at": "2026-10-24T07:21:12.380584955Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 14,
+        "lines_added": 982,
+        "lines_removed": 17
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc577f7388832389244c8458fb9cb3",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc577f7388832389244c8458fb9cb3",
+      "title": "Implement K2-R2 Narrow Ticket as Specified",
+      "status": "ready",
+      "updated_at": "2026-10-24T07:04:38.543881893Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 13,
+        "lines_added": 878,
+        "lines_removed": 24
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc5459af40832388645b5c68bfa6c4",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc5459af40832388645b5c68bfa6c4",
+      "title": "Implement final two-file repair for K3-R2",
+      "status": "ready",
+      "updated_at": "2026-10-24T06:50:48.538980007Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 25,
+        "lines_added": 1120,
+        "lines_removed": 15
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc4dad570c8323a6c29a0cdd7ebf36",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc4dad570c8323a6c29a0cdd7ebf36",
+      "title": "Complete K3-R1 two-file repair",
+      "status": "ready",
+      "updated_at": "2026-10-24T06:22:49.311781883Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 21,
+        "lines_added": 1291,
+        "lines_removed": 27
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc4abb5d5883238aff58c2e1528f8f",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc4abb5d5883238aff58c2e1528f8f",
+      "title": "Implement K2-NORMAL source for C02 S2 R1",
+      "status": "ready",
+      "updated_at": "2026-10-24T06:11:57.373624086Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 16,
+        "lines_added": 569,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc47b8727c83238a8cc9773d65126c",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc47b8727c83238a8cc9773d65126c",
+      "title": "Complete C02 S2 K2 normal source task",
+      "status": "ready",
+      "updated_at": "2026-10-24T05:53:57.689048051Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 0,
+        "lines_added": 0,
+        "lines_removed": 0
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc46b2720083238d7a2a7814a46a1f",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc46b2720083238d7a2a7814a46a1f",
+      "title": "Implement K3-CHILD task in branch",
+      "status": "ready",
+      "updated_at": "2026-10-24T05:53:49.869399070Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 14,
+        "lines_added": 493,
+        "lines_removed": 22
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc3f6b7e20832381ce2f4a5c7281f4",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc3f6b7e20832381ce2f4a5c7281f4",
+      "title": "Implement C02 S2 K work order tasks",
+      "status": "ready",
+      "updated_at": "2026-10-24T05:21:59.725428104Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 18,
+        "lines_added": 676,
+        "lines_removed": 16
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc3810f44c83238d6aa56664713c4e",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc3810f44c83238d6aa56664713c4e",
+      "title": "Implement C02 S2 source and verification",
+      "status": "ready",
+      "updated_at": "2026-10-24T04:49:50.501866102Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 15,
+        "lines_added": 440,
+        "lines_removed": 8
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc27939e008323847852086791bc97",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc27939e008323847852086791bc97",
+      "title": "Implement C11-Pixel-R4 work order",
+      "status": "ready",
+      "updated_at": "2026-10-24T03:46:40.685431003Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 52,
+        "lines_added": 2395,
+        "lines_removed": 2
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc1b1a7ff08323b28f6505d58187e4",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc1b1a7ff08323b28f6505d58187e4",
+      "title": "Implement C14 R5 session alignment task",
+      "status": "ready",
+      "updated_at": "2026-10-24T02:46:55.263495922Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 47,
+        "lines_added": 9036,
+        "lines_removed": 12
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc1a6a1b208323b109f2f589f8be03",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc1a6a1b208323b109f2f589f8be03",
+      "title": "Execute C11-Pixel-R3 work order",
+      "status": "ready",
+      "updated_at": "2026-10-24T03:00:19.818288087Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 22,
+        "lines_added": 3952,
+        "lines_removed": 15
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc15725bd88323bdd2b7b44ac026ff",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc15725bd88323bdd2b7b44ac026ff",
+      "title": "Implement work-order.md in row-retention-r4",
+      "status": "ready",
+      "updated_at": "2026-10-24T02:22:02.944647073Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 48,
+        "lines_added": 2898,
+        "lines_removed": 12
+      },
+      "is_review": false,
+      "attempt_total": 1
+    },
+    {
+      "id": "task_e_6adc14badd448323aaa8a489201502b4",
+      "url": "https://chatgpt.com/codex/tasks/task_e_6adc14badd448323aaa8a489201502b4",
+      "title": "Fix issues in event-runtime-scope files",
+      "status": "ready",
+      "updated_at": "2026-10-24T02:23:38.745430946Z",
+      "environment_id": null,
+      "environment_label": "jcv-p3-review",
+      "summary": {
+        "files_changed": 78,
+        "lines_added": 4635,
+        "lines_removed": 3
+      },
+      "is_review": false,
+      "attempt_total": 1
+    }
+  ],
+  "cursor": "+RID:~G4U-AJOIzhmdfl8DALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMqqzszEzcnEzMzQxsjJzsXN087OxM7O//qKnYuTn5mfyJ2am83KnJ2amsrKxsvMy52dncadysbFzM7Nyc7MnMr/#ISV:2#IEO:65567#QCF:8#CID:2"
+}
