@@ -1,0 +1,62 @@
+{
+  "at": "2026-10-24T00:44:50.651262+00:00",
+  "physicalCwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+  "head": "9c1f29800005529832313c7e56298110eedaba7b",
+  "owned": {
+    ".github/workflows/podcast-ci.yml": {
+      "bytes": 8702,
+      "sha256": "1658970eccf62b110f1e2bedbc5cecca3805c3a397769e93bae93635f9348ea5"
+    },
+    "podcast/tools/post-close-trigger.sh": {
+      "bytes": 52036,
+      "sha256": "76250ad01fdd8df55758b7182a4984a20e8ed8ba97b194ff69c2a217502d5d4b"
+    },
+    "podcast/tools/post-close-trigger.test.mjs": {
+      "bytes": 108202,
+      "sha256": "f68bf2ffd7ec00597bfbbec0feeb29d515fd89041fc9f722b4adc6833562075e"
+    },
+    "podcast/tools/friday-card-scope.test.mjs": {
+      "bytes": 37608,
+      "sha256": "a0fd0e1e7fca79e8f0d95a617149093cabc9073a99db6fab2e7195a42e5312c5"
+    },
+    "podcast/tools/testlib/friday-future-authority-fixture.mjs": {
+      "bytes": 27937,
+      "sha256": "6ff9d5621a1c8d0c720a03669dc90458210849fd06e15fff5e2d999046476455"
+    },
+    "podcast/tools/testlib/friday-generation-authority-fixture.mjs": {
+      "bytes": 27765,
+      "sha256": "173bad0073c1eb2ab479667cc761626bac0504f6514274a9af484bf569642b69"
+    },
+    "podcast/tools/lib/friday-cards-retry.test.mjs": {
+      "bytes": 9517,
+      "sha256": "5e5e21af8ff1a01ea16a7f6ca1d1f3344670984dbdf0d84383d243ab71f7b6e0"
+    }
+  },
+  "protected": {
+    "scripts/friday-operator/native_trust.py": {
+      "bytes": 82155,
+      "sha256": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9"
+    },
+    "scripts/friday-operator/test_native_trust.py": {
+      "bytes": 90188,
+      "sha256": "08c2e9c02eb85e68f43d438f2abe6f1363374175a0829ffb698c5c08ef5fcd52"
+    },
+    "scripts/friday-operator/SOURCE.json": {
+      "bytes": 4961,
+      "sha256": "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae"
+    },
+    "package.json": {
+      "bytes": 12991,
+      "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f"
+    },
+    "package-lock.json": {
+      "bytes": 4729,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+    }
+  },
+  "node": {
+    "path": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "version": "v24.13.1",
+    "sha256": "d95de52ccb76fb2c5775bf176f29f3025e4b19352c092aad51ce5d930717359f"
+  }
+}

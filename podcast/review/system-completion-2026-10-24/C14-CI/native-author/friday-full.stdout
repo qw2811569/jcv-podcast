@@ -1,0 +1,1545 @@
+✔ legacy owner remains fixed and marker without pointer cannot reuse old ACCEPT (18.620104ms)
+✔ complete immutable parent history survives changed live bytes; current read still refuses (217.737352ms)
+✔ SYNTHETIC one role prepare keeps current, activation has one pending selection and lease CAS (801.602501ms)
+✔ history recomputes mainline policy and registry projections solely from archived raw tree (444.968173ms)
+✔ signed null history rejects an injected absent raw file (187.37515ms)
+✔ history preserves an existing empty diagnostic log as empty bytes (177.930302ms)
+✔ actual scope exports exist; new source wait is content pending before the 20:00 publication-hour gate (25.912635ms)
+✔ real check mode is read-only for all fixed roles; bare packet cannot impersonate seal (10.211797ms)
+✔ new admission never resets legacy history, applies retroactively, accepts rescue or arbitrary role (4.226436ms)
+✔ 22:00 call inspects but cannot bind owner or start a new paid draw (4.259844ms)
+✔ real sealed research dispatches a companion without carousel outputs while normal author keeps its guard (764.274707ms)
+ℹ {"status":"LAUNCHER_UNAVAILABLE","reason":"candidate_production_incomplete","seen":["launch-claude.sh"],"steps":[{"label":"claude-card-production","code":127}],"log":null}
+✔ a third content pass needs an unchanged, exact bound REJECT with a named real defect (4.621122ms)
+✔ exact per-scope subject survives unrelated QA additions but revokes own or shared rules (2.946985ms)
+✔ actual observer invokes zero child processes even with copy, interrupted or misleading green state (32.285985ms)
+✔ legacy two content signatures remain pending controlled promotion; they never become fake approved formal cards (761.990165ms)
+✔ model launch rechecks actual clock after inputs; crossing 22:00 does not purchase even the first call (592.089246ms)
+✔ a live card child from another scope is not mistaken for a reclaimable dead parent lock (624.23104ms)
+✔ a new namespace never resets a same-episode paid legacy/full card history (668.449463ms)
+✔ future candidate protocol does not buy reviewers when draft production failed before a candidate was sealed (632.23313ms)
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (2384.580306ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"final_candidate_not_sealed","steps":[{"label":"claude-card-production","code":0,"error":null,"duration_ms":0},{"label":"friday-final-layout-candidate","code":1,"error":null,"duration_ms":0}],"calls":["production"],"tail":"SYNTHETIC production without acceptance\n{\"type\":\"result\",\"usage\":{\"input_tokens\":11,\"output_tokens\":7},\"total_cost_usd\":0.02}\n  PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\nRENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）\n"}
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates (1945.453021ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"final_candidate_not_sealed","steps":[{"label":"claude-card-production","code":0,"error":null,"duration_ms":0},{"label":"friday-final-layout-candidate","code":1,"error":null,"duration_ms":0}],"calls":["production"],"tail":"SYNTHETIC production without acceptance\n{\"type\":\"result\",\"usage\":{\"input_tokens\":11,\"output_tokens\":7},\"total_cost_usd\":0.02}\n  PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\nRENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）\n"}
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch rejects swapped reviewer identities (1880.71914ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"final_candidate_not_sealed","steps":[{"label":"claude-card-production","code":0,"error":null,"duration_ms":0},{"label":"friday-final-layout-candidate","code":1,"error":null,"duration_ms":0}],"calls":["production"],"tail":"SYNTHETIC production without acceptance\n{\"type\":\"result\",\"usage\":{\"input_tokens\":11,\"output_tokens\":7},\"total_cost_usd\":0.02}\n  PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\nRENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）\n"}
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch seals original claude REJECT pair (3154.40588ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"final_candidate_not_sealed","steps":[{"label":"claude-card-production","code":0,"error":null,"duration_ms":0},{"label":"friday-final-layout-candidate","code":1,"error":null,"duration_ms":0}],"calls":["production"],"tail":"{\"type\":\"result\",\"usage\":{\"input_tokens\":11,\"output_tokens\":7},\"total_cost_usd\":0.02}\n  PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\nRENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）\n"}
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review seals original codex REJECT pair (2664.137112ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"final_candidate_not_sealed","steps":[{"label":"claude-card-production","code":0,"error":null,"duration_ms":0},{"label":"friday-final-layout-candidate","code":1,"error":null,"duration_ms":0}],"calls":["production"],"tail":"{\"type\":\"result\",\"usage\":{\"input_tokens\":11,\"output_tokens\":7},\"total_cost_usd\":0.02}\n  PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\nRENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）\n"}
+✔ 真子process只傳check/episode，不因pending exit1吞掉JSON，不取production lock (77.760343ms)
+✔ 同步阻塞status child有界timeout，deadline仍發status不可驗告警 (186.470939ms)
+✔ HTTP fixture經原telegramTransport：ok:false不假sent，ok:true才記接受 (122.20781ms)
+✔ timer獨立service instance每分鐘到22:10，不被cards/service同步阻塞 (0.519832ms)
+✔ 真production lock與card worker flock持有中，deadline仍送，原鎖bytes不變 (88.697344ms)
+✔ 2026-10-23 cards runtime retains the ordinary tick entry without a second card timer (18.285831ms)
+✔ 2026-10-30 cards runtime retains the ordinary tick entry without a second card timer (9.494729ms)
+✔ 2026-10-16 cards runtime retains the ordinary tick entry without a second card timer (10.37729ms)
+✔ 2026-10-21 cards runtime retains the ordinary tick entry without a second card timer (7.582588ms)
+✔ 2026-10-23 cards runtime retains the ordinary tick entry without a second card timer (9.184383ms)
+✔ future Friday retains ordinary production tick on non-air day 2026-10-22T16:00:00+08:00 (11.782567ms)
+✔ future Friday retains ordinary production tick on non-air day 2026-10-24T00:30:00+08:00 (19.025991ms)
+✔ future Friday retains ordinary production tick on non-air day 2026-10-25T10:00:00+08:00 (12.989491ms)
+✔ future Friday retains ordinary production tick on non-air day 2026-10-26T10:00:00+08:00 (12.701843ms)
+✔ future Friday retains ordinary production tick on non-air day 2026-10-27T10:00:00+08:00 (8.310858ms)
+✔ deadline is a separately pinned lane and wrong writer cannot execute it (41.45764ms)
+✔ carousel has its own V2 source collector and real cross-namespace history admission (28.624673ms)
+✔ real future authority terminal fixture is after 22:00: zero production/reviews and no owner binding (6747.576393ms)
+✖ real sealed future sources include raw mirror/renderQA from absent to captured; no artificial authority (3966.478603ms)
+✖ issued carousel full pipeline preserves original pair and rejects signed evidence drift (5562.650121ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","errors":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"],"calls":["production"],"cli":[{"tool":"check-cowork-brief.mjs","args":["--episode","ep60","--phase","research","--check"]},{"tool":"check-cowork-staged.mjs","args":["--episode","ep60","--phase","research","--check"]}],"steps":[{"label":"research-input-check","code":0,"error":null,"duration_ms":0},{"label":"research-output-check","code":0,"error":null,"duration_ms":0}]}
+✖ issued carousel full pipeline seals original REJECT pair (1649.014291ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","errors":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"],"calls":["production"],"cli":[{"tool":"check-cowork-brief.mjs","args":["--episode","ep60","--phase","research","--check"]},{"tool":"check-cowork-staged.mjs","args":["--episode","ep60","--phase","research","--check"]}],"steps":[{"label":"research-input-check","code":0,"error":null,"duration_ms":0},{"label":"research-output-check","code":0,"error":null,"duration_ms":0}]}
+✔ R4 companion history never counts as carousel paid history (3.790197ms)
+✔ R4 future carousel admission fresh (2006.519197ms)
+ℹ {"mode":"fresh","status":"REVIEW_REQUIRED","reason":"carousel_production_failed_no_reviews","protocol":"friday-single-draft/v2","calls":["launch-claude.sh"]}
+✔ R4 future carousel admission mode (1202.390791ms)
+ℹ {"mode":"mode","status":"REVIEW_REQUIRED","reason":"carousel_production_failed_no_reviews","protocol":"friday-single-draft/v2","calls":["launch-claude.sh"]}
+✔ R4 future carousel admission legacy (1089.972329ms)
+ℹ {"mode":"legacy","status":"INPUT_BLOCKED","reason":"carousel_paid_history_requires_original_mode","calls":[]}
+✔ R4 future carousel admission legacy-mode (1129.959011ms)
+ℹ {"mode":"legacy-mode","status":"INPUT_BLOCKED","reason":"carousel_mode_drift","calls":[]}
+✔ R4 future carousel admission missing-mode (1077.896981ms)
+ℹ {"mode":"missing-mode","status":"INPUT_BLOCKED","reason":"carousel_paid_history_requires_original_mode","calls":[]}
+✔ R4 future carousel admission v2-other-history (1060.066593ms)
+ℹ {"mode":"v2-other-history","status":"INPUT_BLOCKED","reason":"carousel_mode_history_drift","calls":[]}
+✔ R4 future carousel admission v2-orphan-review (1143.632747ms)
+ℹ {"mode":"v2-orphan-review","status":"INPUT_BLOCKED","reason":"carousel_mode_history_drift","calls":[]}
+✔ R4 future carousel admission v2-attempt-no-receipt (1094.942907ms)
+ℹ {"mode":"v2-attempt-no-receipt","status":"INPUT_BLOCKED","reason":"carousel_mode_history_drift","calls":[]}
+✖ actual renderer writes a private final-layout 1080/240 candidate while canonical approval and images stay untouched (1280.211942ms)
+✔ weekly_taiwan_watch: fixed future owner without carousel; actual source/process/visual gates and mutation rejection (8520.255853ms)
+✔ weekly_event_review: fixed future owner without carousel; actual source/process/visual gates and mutation rejection (8565.992077ms)
+✔ future/role/owner/manifest/source guards fail closed (1146.043875ms)
+✔ fixed owner rejects spoofing, old dates, orphan ledgers, aliases and missing semantic research (1102.823919ms)
+✖ weekly_taiwan_watch: synthetic actual Chrome CLI candidate promotes only from two exact durable reviews without changing pixels or public copy (1195.348548ms)
+✖ weekly_event_review: synthetic actual Chrome CLI candidate promotes only from two exact durable reviews without changing pixels or public copy (1136.329329ms)
+▶ companion consumes exact sealed research inputs instead of replaying carousel production
+  ✔ selected input drift rejects: ep60/selection-validation-report.json (55.089325ms)
+  ✔ selected input drift rejects: ep60/cowork/staged/research-pack.md (3.597086ms)
+  ✔ selected input drift rejects: data/raw/275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0.txt (14.01712ms)
+  ✔ frozen method bytes reject drift (2.479566ms)
+  ✔ selected original alias and hardlink reject (6.91546ms)
+✔ companion consumes exact sealed research inputs instead of replaying carousel production (1486.30834ms)
+✔ source snapshot binds a failed receipt without inventing raw bytes: weekly_taiwan_watch (1531.2196ms)
+✔ source snapshot binds a failed receipt without inventing raw bytes: weekly_event_review (1296.363764ms)
+✖ future Friday authority: true research seal, real Chrome and unchanged authority gates (1309.069898ms)
+✖ issued Friday authority: timely producer issuance and original checker/render/prepare (1140.164111ms)
+✖ SYNTHETIC trusted original REJECT repairs one generation through actual runner and original gates (2552.184968ms)
+ℹ render-weekly-taiwan-watch.mjs exit=1   PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）
+RENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）
+
+ℹ ORIGINAL {"status":"REVIEW_REQUIRED","reason":"final_candidate_not_sealed","calls":["production"]}
+✖ SYNTHETIC carousel original visible financial text REJECT repairs new capture and five gates (1777.501331ms)
+ℹ CAROUSEL_ORIGINAL {"status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","errors":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"],"calls":["production"]}
+✖ legacy call accounting preserves settled metadata and refuses unknown calls: settled (231.668558ms)
+✖ legacy call accounting preserves settled metadata and refuses unknown calls: live-child (169.621818ms)
+✖ legacy call accounting preserves settled metadata and refuses unknown calls: missing-usage (162.503996ms)
+✔ weekly_taiwan_watch can prepare a correction after carousel froze, preserving all peer canonicals (381.42567ms)
+✔ weekly_event_review can prepare a correction after carousel froze, preserving all peer canonicals (292.609521ms)
+✔ carousel cannot reopen its own canonical release (74.025562ms)
+✔ weekly_taiwan_watch cannot reopen its own promotion (78.236219ms)
+✔ weekly_event_review cannot reopen its own promotion (71.068017ms)
+✖ native production policy carousel full pipeline preserves original pair and rejects signed evidence drift (1829.034056ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","errors":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"],"calls":["production"],"cli":[{"tool":"check-cowork-brief.mjs","args":["--episode","ep60","--phase","research","--check"]},{"tool":"check-cowork-staged.mjs","args":["--episode","ep60","--phase","research","--check"]}],"steps":[{"label":"research-input-check","code":0,"error":null,"duration_ms":187},{"label":"research-output-check","code":0,"error":null,"duration_ms":230}]}
+✖ REPRO producer busy at promotion: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (217.671658ms)
+✖ R4 carousel recovery capture (1886.85566ms)
+ℹ {"first":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","calls":["production"]}
+✖ R4 carousel recovery nonzero (1730.802554ms)
+ℹ {"first":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","calls":["production"]}
+ℹ {"second":"REVIEW_REQUIRED","calls":["production"]}
+✖ R4 carousel recovery unknown (1668.17937ms)
+ℹ {"first":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","calls":["production"]}
+ℹ {"second":"REVIEW_REQUIRED","calls":["production"]}
+✖ R4 carousel recovery live (1718.19468ms)
+ℹ {"first":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","calls":["production"]}
+ℹ {"second":"REVIEW_REQUIRED","calls":["production"]}
+✖ R4 first reviewer nonzero: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (233.654312ms)
+✖ R4 first reviewer unknown: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (169.756515ms)
+✖ R4 first reviewer live: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (167.070634ms)
+✖ R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (230.437897ms)
+✖ R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates (184.716889ms)
+✔ repair directory entry is durably fsynced in owner before reservation completes (175.501531ms)
+✔ launch authority rejects serialized true, expired clock and replay (132.447956ms)
+✔ actual companion runner protocol and two-field terminal ref bind the same original pair (74.037346ms)
+✔ runner protocol mapping still rejects foreign protocol or terminal SHA (72.610305ms)
+✔ friday_carousel one original rejection reserves once and consumes once (225.393622ms)
+✔ weekly_taiwan_watch one original rejection reserves once and consumes once (166.922608ms)
+✔ weekly_event_review one original rejection reserves once and consumes once (155.196461ms)
+✔ friday_carousel refuses dual ACCEPT before any repair write (51.392696ms)
+✔ friday_carousel refuses free prose before any repair write (55.271328ms)
+✔ friday_carousel refuses unsettled before any repair write (31.847363ms)
+✔ friday_carousel refuses wrong source before any repair write (31.576397ms)
+✔ friday_carousel refuses deadline before any repair write (52.914217ms)
+✔ friday_carousel refuses pre-window before any repair write (33.563005ms)
+✔ friday_carousel refuses parent generation before any repair write (35.448866ms)
+✔ friday_carousel refuses ACCEPT defect before any repair write (47.329013ms)
+✔ weekly_taiwan_watch refuses dual ACCEPT before any repair write (58.304275ms)
+✔ weekly_taiwan_watch refuses free prose before any repair write (53.770426ms)
+✔ weekly_taiwan_watch refuses unsettled before any repair write (29.794095ms)
+✔ weekly_taiwan_watch refuses wrong source before any repair write (31.420406ms)
+✔ weekly_taiwan_watch refuses deadline before any repair write (60.823459ms)
+✔ weekly_taiwan_watch refuses pre-window before any repair write (35.249971ms)
+✔ weekly_taiwan_watch refuses parent generation before any repair write (33.148915ms)
+✔ weekly_taiwan_watch refuses ACCEPT defect before any repair write (58.815246ms)
+✔ weekly_event_review refuses dual ACCEPT before any repair write (55.548059ms)
+✔ weekly_event_review refuses free prose before any repair write (67.217112ms)
+✔ weekly_event_review refuses unsettled before any repair write (33.09867ms)
+✔ weekly_event_review refuses wrong source before any repair write (28.069393ms)
+✔ weekly_event_review refuses deadline before any repair write (53.024308ms)
+✔ weekly_event_review refuses pre-window before any repair write (37.606412ms)
+✔ weekly_event_review refuses parent generation before any repair write (35.534004ms)
+✔ weekly_event_review refuses ACCEPT defect before any repair write (61.023587ms)
+✔ friday_carousel refuses reservation drift without another launch (68.717264ms)
+✔ friday_carousel refuses reservation symlink without another launch (66.983467ms)
+✔ friday_carousel refuses reservation hardlink without another launch (72.955439ms)
+✔ friday_carousel refuses consume orphan without another launch (70.665084ms)
+✔ friday_carousel refuses consume symlink without another launch (70.268526ms)
+✔ friday_carousel refuses consume hardlink without another launch (73.471603ms)
+✔ friday_carousel refuses missing reservation without another launch (40.170093ms)
+✔ weekly_taiwan_watch refuses reservation drift without another launch (79.120502ms)
+✔ weekly_taiwan_watch refuses reservation symlink without another launch (85.343057ms)
+✔ weekly_taiwan_watch refuses reservation hardlink without another launch (75.220402ms)
+✔ weekly_taiwan_watch refuses consume orphan without another launch (79.789937ms)
+✔ weekly_taiwan_watch refuses consume symlink without another launch (75.546802ms)
+✔ weekly_taiwan_watch refuses consume hardlink without another launch (80.563008ms)
+✔ weekly_taiwan_watch refuses missing reservation without another launch (48.044824ms)
+✔ weekly_event_review refuses reservation drift without another launch (76.700698ms)
+✔ weekly_event_review refuses reservation symlink without another launch (80.144872ms)
+✔ weekly_event_review refuses reservation hardlink without another launch (75.213506ms)
+✔ weekly_event_review refuses consume orphan without another launch (84.021038ms)
+✔ weekly_event_review refuses consume symlink without another launch (75.71807ms)
+✔ weekly_event_review refuses consume hardlink without another launch (82.466612ms)
+✔ weekly_event_review refuses missing reservation without another launch (42.656839ms)
+✔ two independent processes share only one consumed launch even after reentry (310.590973ms)
+✔ source drift after reservation preserves consumed unknown receipt and never launches twice (97.235911ms)
+✔ runner ledger missing latest cannot reserve from old caller options (57.973195ms)
+✔ runner ledger spent generation cannot reserve from old caller options (45.510674ms)
+✔ runner ledger other terminal journal cannot reserve from old caller options (49.232333ms)
+✔ runner ledger unknown launch cannot reserve from old caller options (43.46118ms)
+✔ runner ledger incomplete usage cannot reserve from old caller options (43.179939ms)
+✔ friday_carousel crash at durable claim before intent never buys again (62.135342ms)
+✔ weekly_taiwan_watch crash at durable claim before intent never buys again (66.943762ms)
+✔ weekly_event_review crash at durable claim before intent never buys again (64.330596ms)
+✔ damaged authority duplicate latest key never grants a launch (32.386446ms)
+✔ damaged authority invalid latest UTF8 never grants a launch (31.721198ms)
+✔ damaged authority claim directory replaced never grants a launch (84.076825ms)
+✔ deadline crossing during durable consume never authorizes a late model (81.044171ms)
+✔ numeric diagnostic without visible renderer mapping never authorizes paid correction (57.837338ms)
+✔ terminal pair journal has real seal/read exports (first RED) (2.630853ms)
+✔ friday_carousel terminal REJECT/ACCEPT and exact reentry (50.650932ms)
+✔ friday_carousel terminal ACCEPT/REJECT and exact reentry (29.691377ms)
+✔ friday_carousel terminal REJECT/REJECT and exact reentry (29.774297ms)
+✔ friday_carousel terminal ACCEPT/ACCEPT and exact reentry (27.209423ms)
+✔ weekly_taiwan_watch terminal REJECT/ACCEPT and exact reentry (30.655475ms)
+✔ weekly_taiwan_watch terminal ACCEPT/REJECT and exact reentry (27.906319ms)
+✔ weekly_taiwan_watch terminal REJECT/REJECT and exact reentry (28.683991ms)
+✔ weekly_taiwan_watch terminal ACCEPT/ACCEPT and exact reentry (31.401239ms)
+✔ weekly_event_review terminal REJECT/ACCEPT and exact reentry (29.007023ms)
+✔ weekly_event_review terminal ACCEPT/REJECT and exact reentry (26.933819ms)
+✔ weekly_event_review terminal REJECT/REJECT and exact reentry (24.820963ms)
+✔ weekly_event_review terminal ACCEPT/ACCEPT and exact reentry (24.979965ms)
+✔ friday_carousel refuses missing findings original (2.987458ms)
+✔ friday_carousel refuses review nonce mismatch signed (3.327049ms)
+✔ friday_carousel refuses nonfinite usage (2.948105ms)
+✔ friday_carousel refuses wrong attempt (4.206618ms)
+✔ friday_carousel refuses unknown label (3.131086ms)
+✔ friday_carousel refuses missing original reviewer signature (3.272092ms)
+✔ friday_carousel refuses provider swap (2.745032ms)
+✔ friday_carousel refuses same nonce (2.688238ms)
+✔ friday_carousel refuses nonzero launch (2.465003ms)
+✔ friday_carousel refuses child not gone (1.94389ms)
+✔ friday_carousel refuses unknown usage (2.135059ms)
+✔ friday_carousel refuses usage forged (2.936884ms)
+✔ friday_carousel refuses duplicate call (2.551404ms)
+✔ friday_carousel refuses history incomplete (1.531312ms)
+✔ friday_carousel refuses pending launch (1.849038ms)
+✔ friday_carousel refuses active child (1.680234ms)
+✔ friday_carousel refuses missing state (2.268107ms)
+✔ friday_carousel refuses wrong subject domain (3.278841ms)
+✔ friday_carousel refuses wrong role (2.181445ms)
+✔ friday_carousel refuses wrong episode (1.716162ms)
+✔ friday_carousel refuses unknown option (1.171814ms)
+✔ friday_carousel refuses unknown proof (2.660629ms)
+✔ friday_carousel refuses traversal candidate (2.345654ms)
+✔ friday_carousel refuses mutable candidate (1.969027ms)
+✔ friday_carousel refuses source drift (1.977405ms)
+✔ friday_carousel refuses output drift (3.303575ms)
+✔ friday_carousel refuses review tamper (3.199907ms)
+✔ friday_carousel refuses findings tamper (3.180484ms)
+✔ friday_carousel refuses launcher tamper (3.015281ms)
+✔ friday_carousel refuses duplicate signature (2.705804ms)
+✔ friday_carousel refuses wrong findings provider signed (4.805459ms)
+✔ friday_carousel refuses symlink review (2.193205ms)
+✔ friday_carousel refuses hardlink review (4.150259ms)
+✔ friday_carousel refuses parent symlink (1.983442ms)
+✔ weekly_taiwan_watch refuses missing findings original (3.754154ms)
+✔ weekly_taiwan_watch refuses review nonce mismatch signed (3.784838ms)
+✔ weekly_taiwan_watch refuses nonfinite usage (2.538531ms)
+✔ weekly_taiwan_watch refuses wrong attempt (3.302896ms)
+✔ weekly_taiwan_watch refuses unknown label (4.056239ms)
+✔ weekly_taiwan_watch refuses missing original reviewer signature (5.44633ms)
+✔ weekly_taiwan_watch refuses provider swap (2.880379ms)
+✔ weekly_taiwan_watch refuses same nonce (2.862418ms)
+✔ weekly_taiwan_watch refuses nonzero launch (2.935926ms)
+✔ weekly_taiwan_watch refuses child not gone (2.097777ms)
+✔ weekly_taiwan_watch refuses unknown usage (2.620663ms)
+✔ weekly_taiwan_watch refuses usage forged (2.597819ms)
+✔ weekly_taiwan_watch refuses duplicate call (2.157137ms)
+✔ weekly_taiwan_watch refuses history incomplete (1.607348ms)
+✔ weekly_taiwan_watch refuses pending launch (1.022564ms)
+✔ weekly_taiwan_watch refuses active child (1.257873ms)
+✔ weekly_taiwan_watch refuses missing state (2.125261ms)
+✔ weekly_taiwan_watch refuses wrong subject domain (1.789154ms)
+✔ weekly_taiwan_watch refuses wrong role (1.298873ms)
+✔ weekly_taiwan_watch refuses wrong episode (2.212465ms)
+✔ weekly_taiwan_watch refuses unknown option (1.468194ms)
+✔ weekly_taiwan_watch refuses unknown proof (3.601357ms)
+✔ weekly_taiwan_watch refuses traversal candidate (2.139828ms)
+✔ weekly_taiwan_watch refuses mutable candidate (2.077183ms)
+✔ weekly_taiwan_watch refuses source drift (1.983469ms)
+✔ weekly_taiwan_watch refuses output drift (2.361917ms)
+✔ weekly_taiwan_watch refuses review tamper (2.724827ms)
+✔ weekly_taiwan_watch refuses findings tamper (3.38646ms)
+✔ weekly_taiwan_watch refuses launcher tamper (3.604252ms)
+✔ weekly_taiwan_watch refuses duplicate signature (3.782068ms)
+✔ weekly_taiwan_watch refuses wrong findings provider signed (3.462022ms)
+✔ weekly_taiwan_watch refuses symlink review (2.731728ms)
+✔ weekly_taiwan_watch refuses hardlink review (2.867932ms)
+✔ weekly_taiwan_watch refuses parent symlink (1.605892ms)
+✔ weekly_event_review refuses missing findings original (2.469511ms)
+✔ weekly_event_review refuses review nonce mismatch signed (3.450138ms)
+✔ weekly_event_review refuses nonfinite usage (2.644752ms)
+✔ weekly_event_review refuses wrong attempt (2.902759ms)
+✔ weekly_event_review refuses unknown label (4.397619ms)
+✔ weekly_event_review refuses missing original reviewer signature (3.416303ms)
+✔ weekly_event_review refuses provider swap (2.95891ms)
+✔ weekly_event_review refuses same nonce (2.535833ms)
+✔ weekly_event_review refuses nonzero launch (3.309093ms)
+✔ weekly_event_review refuses child not gone (2.749138ms)
+✔ weekly_event_review refuses unknown usage (3.075008ms)
+✔ weekly_event_review refuses usage forged (2.772815ms)
+✔ weekly_event_review refuses duplicate call (3.403478ms)
+✔ weekly_event_review refuses history incomplete (1.419304ms)
+✔ weekly_event_review refuses pending launch (1.08306ms)
+✔ weekly_event_review refuses active child (1.459323ms)
+✔ weekly_event_review refuses missing state (1.835122ms)
+✔ weekly_event_review refuses wrong subject domain (2.321707ms)
+✔ weekly_event_review refuses wrong role (1.579973ms)
+✔ weekly_event_review refuses wrong episode (2.140397ms)
+✔ weekly_event_review refuses unknown option (1.199027ms)
+✔ weekly_event_review refuses unknown proof (3.163179ms)
+✔ weekly_event_review refuses traversal candidate (3.116628ms)
+✔ weekly_event_review refuses mutable candidate (1.359661ms)
+✔ weekly_event_review refuses source drift (1.728928ms)
+✔ weekly_event_review refuses output drift (2.257331ms)
+✔ weekly_event_review refuses review tamper (3.395123ms)
+✔ weekly_event_review refuses findings tamper (3.299199ms)
+✔ weekly_event_review refuses launcher tamper (3.665866ms)
+✔ weekly_event_review refuses duplicate signature (2.793055ms)
+✔ weekly_event_review refuses wrong findings provider signed (4.979595ms)
+✔ weekly_event_review refuses symlink review (3.252051ms)
+✔ weekly_event_review refuses hardlink review (2.608407ms)
+✔ weekly_event_review refuses parent symlink (2.527112ms)
+✔ friday_carousel sealed evidence cannot rebind or be replaced (18.012159ms)
+✔ weekly_taiwan_watch sealed evidence cannot rebind or be replaced (19.121438ms)
+✔ weekly_event_review sealed evidence cannot rebind or be replaced (29.284595ms)
+✔ friday_carousel peer QA change retains scope identity; own QA change blocks (21.002995ms)
+✔ weekly_taiwan_watch peer QA change retains scope identity; own QA change blocks (17.654277ms)
+✔ writeonce collision preserves original journal bytes (5.154261ms)
+✔ friday_carousel sealed journal aliases and bytes are refused (15.659937ms)
+✔ weekly_taiwan_watch sealed journal aliases and bytes are refused (19.674658ms)
+✔ weekly_event_review sealed journal aliases and bytes are refused (19.503983ms)
+✔ logical registry binding is used instead of a raw SHA (21.584434ms)
+✖ peer companion QA scope write vs carousel (after-verified) (1616.375254ms)
+✖ peer companion QA scope write vs carousel (busy-after-capture-peer) (1419.217784ms)
+ℹ FIRST {"status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","errors":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"],"calls":["production"]}
+✖ peer companion QA scope write vs carousel (three-role) (1767.39514ms)
+ℹ THREE_ROLE {"status":"WAITING_CARD_INPUT","formal":false,"groups":[{"role":"friday_carousel","label":"下週族群表態","status":"REVIEW_REQUIRED","formal":false,"verified":false,"missing":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"],"step":"claude-card-production","owner":"Code（核對 Claude 啟動結果）","reason":"carousel_single_draft_blocked"},{"role":"weekly_taiwan_watch","label":"每週台股大小事","status":"REVIEW_REQUIRED","formal":false,"verified":false,"missing":["data/research-card-jobs/ep60：前次模型啟動結果未明，保留原額度及程序證據"],"step":"claude-card-production","owner":"Code（核對 Claude 啟動結果）"},{"role":"weekly_event_review","label":"大小事後來呢","status":"REVIEW_REQUIRED","formal":false,"verified":false,"missing":["data/research-card-jobs/ep60：前次模型啟動結果未明，保留原額度及程序證據"],"step":"claude-card-production","owner":"Code（核對 Claude 啟動結果）"}],"calls":["production"],"roleCalls":[{"role":"friday_carousel","stage":"production"}]}
+✔ three fixed QA roles ignore only peer semantics; own/global/path/schema failures remain bound (3.270934ms)
+✔ friday_carousel original pair → typed numeric mismatch, readonly and ineligible (52.760313ms)
+✔ weekly_taiwan_watch original pair → typed numeric mismatch, readonly and ineligible (34.695244ms)
+✔ weekly_event_review original pair → typed numeric mismatch, readonly and ineligible (49.93657ms)
+✔ friday_carousel blocks observed differs from target (27.280347ms)
+✔ friday_carousel blocks expected differs from evidence (30.132868ms)
+✔ friday_carousel blocks claimed equal numbers (27.372771ms)
+✔ friday_carousel blocks unknown kind (26.12042ms)
+✔ friday_carousel blocks unknown defect key (26.85651ms)
+✔ friday_carousel blocks schema alias (27.136636ms)
+✔ friday_carousel blocks incomplete locator (29.543568ms)
+✔ friday_carousel blocks unknown locator key (24.32124ms)
+✔ friday_carousel blocks unknown ref key (25.47942ms)
+✔ friday_carousel blocks wrong SHA (23.8068ms)
+✔ friday_carousel blocks wrong bytes (30.246499ms)
+✔ friday_carousel blocks traversal (25.094625ms)
+✔ friday_carousel blocks basename only (24.148037ms)
+✔ friday_carousel blocks mutable latest (23.642653ms)
+✔ friday_carousel blocks target is source (23.84622ms)
+✔ friday_carousel blocks source is target (22.818092ms)
+✔ friday_carousel blocks no evidence (24.912028ms)
+✔ friday_carousel blocks invalid pointer (24.483516ms)
+✔ friday_carousel blocks bad escape (26.180656ms)
+✔ friday_carousel blocks array leading zero (26.280502ms)
+✔ friday_carousel blocks array dash (27.615464ms)
+✔ friday_carousel blocks array length (26.290272ms)
+✔ friday_carousel blocks prototype (24.115439ms)
+✔ friday_carousel blocks inherited property (24.275846ms)
+✔ friday_carousel blocks missing property (23.177523ms)
+✔ friday_carousel blocks NaN string (25.956968ms)
+✔ friday_carousel blocks nonnumber (24.321952ms)
+✔ weekly_taiwan_watch blocks observed differs from target (28.153953ms)
+✔ weekly_taiwan_watch blocks expected differs from evidence (28.99556ms)
+✔ weekly_taiwan_watch blocks claimed equal numbers (29.290225ms)
+✔ weekly_taiwan_watch blocks unknown kind (31.147527ms)
+✔ weekly_taiwan_watch blocks unknown defect key (26.808407ms)
+✔ weekly_taiwan_watch blocks schema alias (28.754651ms)
+✔ weekly_taiwan_watch blocks incomplete locator (27.921272ms)
+✔ weekly_taiwan_watch blocks unknown locator key (27.586736ms)
+✔ weekly_taiwan_watch blocks unknown ref key (25.881519ms)
+✔ weekly_taiwan_watch blocks wrong SHA (28.710563ms)
+✔ weekly_taiwan_watch blocks wrong bytes (31.166542ms)
+✔ weekly_taiwan_watch blocks traversal (30.833194ms)
+✔ weekly_taiwan_watch blocks basename only (29.915842ms)
+✔ weekly_taiwan_watch blocks mutable latest (30.63629ms)
+✔ weekly_taiwan_watch blocks target is source (30.219536ms)
+✔ weekly_taiwan_watch blocks source is target (25.754885ms)
+✔ weekly_taiwan_watch blocks no evidence (40.445977ms)
+✔ weekly_taiwan_watch blocks invalid pointer (32.328267ms)
+✔ weekly_taiwan_watch blocks bad escape (26.92436ms)
+✔ weekly_taiwan_watch blocks array leading zero (32.671111ms)
+✔ weekly_taiwan_watch blocks array dash (31.193753ms)
+✔ weekly_taiwan_watch blocks array length (29.523885ms)
+✔ weekly_taiwan_watch blocks prototype (27.57082ms)
+✔ weekly_taiwan_watch blocks inherited property (32.068888ms)
+✔ weekly_taiwan_watch blocks missing property (26.844009ms)
+✔ weekly_taiwan_watch blocks NaN string (25.692933ms)
+✔ weekly_taiwan_watch blocks nonnumber (27.747379ms)
+✔ weekly_event_review blocks observed differs from target (25.320005ms)
+✔ weekly_event_review blocks expected differs from evidence (32.533298ms)
+✔ weekly_event_review blocks claimed equal numbers (28.380524ms)
+✔ weekly_event_review blocks unknown kind (28.008733ms)
+✔ weekly_event_review blocks unknown defect key (23.430564ms)
+✔ weekly_event_review blocks schema alias (25.209416ms)
+✔ weekly_event_review blocks incomplete locator (27.681889ms)
+✔ weekly_event_review blocks unknown locator key (28.191459ms)
+✔ weekly_event_review blocks unknown ref key (27.416594ms)
+✔ weekly_event_review blocks wrong SHA (27.368058ms)
+✔ weekly_event_review blocks wrong bytes (28.724688ms)
+✔ weekly_event_review blocks traversal (30.005852ms)
+✔ weekly_event_review blocks basename only (26.715097ms)
+✔ weekly_event_review blocks mutable latest (24.790263ms)
+✔ weekly_event_review blocks target is source (28.166046ms)
+✔ weekly_event_review blocks source is target (26.446422ms)
+✔ weekly_event_review blocks no evidence (26.531664ms)
+✔ weekly_event_review blocks invalid pointer (25.199039ms)
+✔ weekly_event_review blocks bad escape (27.620928ms)
+✔ weekly_event_review blocks array leading zero (25.85988ms)
+✔ weekly_event_review blocks array dash (31.042523ms)
+✔ weekly_event_review blocks array length (27.600942ms)
+✔ weekly_event_review blocks prototype (28.380375ms)
+✔ weekly_event_review blocks inherited property (27.739404ms)
+✔ weekly_event_review blocks missing property (27.544816ms)
+✔ weekly_event_review blocks NaN string (30.923938ms)
+✔ weekly_event_review blocks nonnumber (31.75492ms)
+✔ friday_carousel blocks free prose (22.159163ms)
+✔ friday_carousel blocks empty defects (25.933189ms)
+✔ friday_carousel blocks duplicate id (30.245711ms)
+✔ friday_carousel blocks ACCEPT defect (27.178611ms)
+✔ friday_carousel blocks dual ACCEPT (23.102212ms)
+✔ friday_carousel blocks no JSON target (22.564915ms)
+✔ friday_carousel refuses original tamper (18.025138ms)
+✔ friday_carousel refuses symlink (18.919977ms)
+✔ friday_carousel refuses hardlink (17.971983ms)
+✔ friday_carousel refuses journal tamper (17.569907ms)
+✔ friday_carousel refuses unknown ledger (15.098491ms)
+✔ friday_carousel refuses wrong domain (19.320522ms)
+✔ friday_carousel refuses bad UTF8 (16.871027ms)
+✔ weekly_taiwan_watch blocks free prose (34.36745ms)
+✔ weekly_taiwan_watch blocks empty defects (30.79839ms)
+✔ weekly_taiwan_watch blocks duplicate id (27.736688ms)
+✔ weekly_taiwan_watch blocks ACCEPT defect (28.663505ms)
+✔ weekly_taiwan_watch blocks dual ACCEPT (24.516427ms)
+✔ weekly_taiwan_watch blocks no JSON target (28.435249ms)
+✔ weekly_taiwan_watch refuses original tamper (24.282767ms)
+✔ weekly_taiwan_watch refuses symlink (20.71165ms)
+✔ weekly_taiwan_watch refuses hardlink (20.895929ms)
+✔ weekly_taiwan_watch refuses journal tamper (19.178041ms)
+✔ weekly_taiwan_watch refuses unknown ledger (20.913946ms)
+✔ weekly_taiwan_watch refuses wrong domain (20.20067ms)
+✔ weekly_taiwan_watch refuses bad UTF8 (21.182011ms)
+✔ weekly_event_review blocks free prose (27.187648ms)
+✔ weekly_event_review blocks empty defects (27.04864ms)
+✔ weekly_event_review blocks duplicate id (26.960257ms)
+✔ weekly_event_review blocks ACCEPT defect (29.168203ms)
+✔ weekly_event_review blocks dual ACCEPT (25.045448ms)
+✔ weekly_event_review blocks no JSON target (28.491388ms)
+✔ weekly_event_review refuses original tamper (18.566131ms)
+✔ weekly_event_review refuses symlink (21.750792ms)
+✔ weekly_event_review refuses hardlink (22.284326ms)
+✔ weekly_event_review refuses journal tamper (20.747895ms)
+✔ weekly_event_review refuses unknown ledger (18.318304ms)
+✔ weekly_event_review refuses wrong domain (19.078265ms)
+✔ weekly_event_review refuses bad UTF8 (19.228504ms)
+✔ friday_carousel blocks original invalid UTF8 target from sealed original pair (22.77285ms)
+✔ friday_carousel blocks actual numbers equal from sealed original pair (20.626793ms)
+✔ friday_carousel blocks evidence absent from sealed research map from sealed original pair (21.980956ms)
+✔ friday_carousel strict escaped RFC6901 pointer positive (22.889161ms)
+✔ friday_carousel Codex REJECT owns original findings (26.174069ms)
+✔ friday_carousel duplicate id across two original REJECT findings blocked (22.692743ms)
+✔ friday_carousel target and evidence must independently be exact inventory members (20.789639ms)
+✔ weekly_taiwan_watch blocks original invalid UTF8 target from sealed original pair (31.142452ms)
+✔ weekly_taiwan_watch blocks actual numbers equal from sealed original pair (29.868109ms)
+✔ weekly_taiwan_watch blocks evidence absent from sealed research map from sealed original pair (24.254758ms)
+✔ weekly_taiwan_watch blocks unsealed source map from sealed original pair (26.809405ms)
+✔ weekly_taiwan_watch blocks source map drift from sealed original pair (29.068158ms)
+✔ weekly_taiwan_watch strict escaped RFC6901 pointer positive (28.120202ms)
+✔ weekly_taiwan_watch Codex REJECT owns original findings (27.154555ms)
+✔ weekly_taiwan_watch duplicate id across two original REJECT findings blocked (28.18588ms)
+✔ weekly_taiwan_watch target and evidence must independently be exact inventory members (23.833ms)
+✔ weekly_event_review blocks original invalid UTF8 target from sealed original pair (29.258263ms)
+✔ weekly_event_review blocks actual numbers equal from sealed original pair (27.390953ms)
+✔ weekly_event_review blocks evidence absent from sealed research map from sealed original pair (27.492453ms)
+✔ weekly_event_review blocks unsealed source map from sealed original pair (28.436985ms)
+✔ weekly_event_review blocks source map drift from sealed original pair (26.172248ms)
+✔ weekly_event_review strict escaped RFC6901 pointer positive (26.91745ms)
+✔ weekly_event_review Codex REJECT owns original findings (28.159087ms)
+✔ weekly_event_review duplicate id across two original REJECT findings blocked (28.020379ms)
+✔ weekly_event_review target and evidence must independently be exact inventory members (20.63521ms)
+✔ friday_carousel blocks duplicate target JSON key as ambiguous numeric evidence (24.745731ms)
+✔ friday_carousel blocks escaped duplicate target JSON key as ambiguous numeric evidence (28.17997ms)
+✔ friday_carousel blocks duplicate evidence JSON key as ambiguous numeric evidence (23.241881ms)
+✔ friday_carousel blocks unsafe integer target as ambiguous numeric evidence (25.129755ms)
+✔ friday_carousel blocks unsafe integer evidence as ambiguous numeric evidence (23.123992ms)
+✔ weekly_taiwan_watch blocks duplicate target JSON key as ambiguous numeric evidence (29.871174ms)
+✔ weekly_taiwan_watch blocks escaped duplicate target JSON key as ambiguous numeric evidence (31.249356ms)
+✔ weekly_taiwan_watch blocks duplicate evidence JSON key as ambiguous numeric evidence (27.54759ms)
+✔ weekly_taiwan_watch blocks unsafe integer target as ambiguous numeric evidence (31.29291ms)
+✔ weekly_taiwan_watch blocks unsafe integer evidence as ambiguous numeric evidence (28.743214ms)
+✔ weekly_event_review blocks duplicate target JSON key as ambiguous numeric evidence (27.042318ms)
+✔ weekly_event_review blocks escaped duplicate target JSON key as ambiguous numeric evidence (26.671657ms)
+✔ weekly_event_review blocks duplicate evidence JSON key as ambiguous numeric evidence (43.62603ms)
+✔ weekly_event_review blocks unsafe integer target as ambiguous numeric evidence (38.529035ms)
+✔ weekly_event_review blocks unsafe integer evidence as ambiguous numeric evidence (29.043445ms)
+✔ friday_carousel rejects duplicate keys in original signed findings (26.105319ms)
+✔ weekly_taiwan_watch rejects duplicate keys in original signed findings (33.685949ms)
+✔ weekly_event_review rejects duplicate keys in original signed findings (30.986606ms)
+✔ R9 locator friday_carousel visible /ranking/0/name, synthetic reviewer (28.146424ms)
+✔ R9 locator friday_carousel visible /score/items/0/slot, synthetic reviewer (23.97456ms)
+✔ R9 locator friday_carousel visible /score/items/0/verdict, synthetic reviewer (24.632295ms)
+✔ R9 locator friday_carousel blocks empty observed (21.736571ms)
+✔ R9 locator friday_carousel blocks whitespace observed (21.08979ms)
+✔ R9 locator friday_carousel blocks empty expected (26.264915ms)
+✔ R9 locator friday_carousel blocks wrong observed (27.354682ms)
+✔ R9 locator friday_carousel blocks wrong expected (24.035204ms)
+✔ R9 locator friday_carousel blocks numeric coercion (21.966411ms)
+✔ R9 locator friday_carousel blocks numeric expected (26.075541ms)
+✔ R9 locator friday_carousel blocks unknown kind (23.795459ms)
+✔ R9 locator friday_carousel blocks caller semantic mapping (24.015852ms)
+✔ R9 locator friday_carousel blocks source target (24.271717ms)
+✔ R9 locator friday_carousel blocks wrong source (24.955417ms)
+✔ R9 locator friday_carousel blocks layout index (26.197973ms)
+✔ R9 locator friday_carousel blocks arbitrary JSON (22.917617ms)
+✔ R9 locator friday_carousel blocks unsupported body (26.758243ms)
+✔ R9 locator friday_carousel blocks unsupported trigger (24.304337ms)
+✔ R9 locator friday_carousel blocks unsupported evidence (23.964225ms)
+✔ R9 locator friday_carousel blocks escaped target pointer (26.829105ms)
+✔ R9 locator friday_carousel blocks bad escaped evidence pointer (22.233205ms)
+✔ R9 locator friday_carousel blocks array noncanonical index (22.867045ms)
+✔ R9 locator friday_carousel blocks arbitrary target file (22.896913ms)
+✔ R9 locator friday_carousel blocks wrong SHA (26.335851ms)
+✔ R9 locator friday_carousel blocks wrong source bytes (27.415721ms)
+✔ R9 locator friday_carousel rejects equal strings without coercion (27.362055ms)
+✔ R9 locator friday_carousel original text tamper refuses pair (18.467344ms)
+✔ R9 locator friday_carousel escaped evidence RFC6901 exact string allowed (22.106758ms)
+✔ R9 locator weekly_taiwan_watch visible /cover/headline, synthetic reviewer (29.615496ms)
+✔ R9 locator weekly_taiwan_watch visible /cover/question, synthetic reviewer (29.414075ms)
+✔ R9 locator weekly_taiwan_watch visible /cover/kicker, synthetic reviewer (30.258ms)
+✔ R9 locator weekly_taiwan_watch visible /cover/scope, synthetic reviewer (34.919426ms)
+✔ R9 locator weekly_taiwan_watch visible /cards/0/headline, synthetic reviewer (26.499252ms)
+✔ R9 locator weekly_taiwan_watch visible /cards/0/fact, synthetic reviewer (26.630832ms)
+✔ R9 locator weekly_taiwan_watch visible /cards/0/watch, synthetic reviewer (27.445833ms)
+✔ R9 locator weekly_taiwan_watch visible /cards/0/details/0/text, synthetic reviewer (36.026961ms)
+✔ R9 locator weekly_taiwan_watch visible /cards/0/uncertainty, synthetic reviewer (30.383807ms)
+✔ R9 locator weekly_taiwan_watch blocks empty observed (43.973754ms)
+✔ R9 locator weekly_taiwan_watch blocks whitespace observed (30.143557ms)
+✔ R9 locator weekly_taiwan_watch blocks empty expected (27.189308ms)
+✔ R9 locator weekly_taiwan_watch blocks wrong observed (29.317646ms)
+✔ R9 locator weekly_taiwan_watch blocks wrong expected (28.133759ms)
+✔ R9 locator weekly_taiwan_watch blocks numeric coercion (26.548538ms)
+✔ R9 locator weekly_taiwan_watch blocks numeric expected (26.809191ms)
+✔ R9 locator weekly_taiwan_watch blocks unknown kind (28.821633ms)
+✔ R9 locator weekly_taiwan_watch blocks caller semantic mapping (27.753282ms)
+✔ R9 locator weekly_taiwan_watch blocks source target (29.260949ms)
+✔ R9 locator weekly_taiwan_watch blocks wrong source (28.869791ms)
+✔ R9 locator weekly_taiwan_watch blocks layout index (24.830466ms)
+✔ R9 locator weekly_taiwan_watch blocks arbitrary JSON (31.65447ms)
+✔ R9 locator weekly_taiwan_watch blocks unsupported body (27.153496ms)
+✔ R9 locator weekly_taiwan_watch blocks unsupported trigger (27.671826ms)
+✔ R9 locator weekly_taiwan_watch blocks unsupported evidence (28.796212ms)
+✔ R9 locator weekly_taiwan_watch blocks escaped target pointer (29.248913ms)
+✔ R9 locator weekly_taiwan_watch blocks bad escaped evidence pointer (27.993893ms)
+✔ R9 locator weekly_taiwan_watch blocks array noncanonical index (30.646018ms)
+✔ R9 locator weekly_taiwan_watch blocks arbitrary target file (32.367323ms)
+✔ R9 locator weekly_taiwan_watch blocks wrong SHA (26.301563ms)
+✔ R9 locator weekly_taiwan_watch blocks wrong source bytes (27.399272ms)
+✔ R9 locator weekly_taiwan_watch rejects equal strings without coercion (25.857884ms)
+✔ R9 locator weekly_taiwan_watch original text tamper refuses pair (20.401922ms)
+✔ R9 locator weekly_taiwan_watch escaped evidence RFC6901 exact string allowed (25.128549ms)
+✔ R9 locator weekly_event_review visible /cover/headline, synthetic reviewer (26.580612ms)
+✔ R9 locator weekly_event_review visible /cover/question, synthetic reviewer (26.672555ms)
+✔ R9 locator weekly_event_review visible /cover/kicker, synthetic reviewer (31.150674ms)
+✔ R9 locator weekly_event_review visible /cover/scope, synthetic reviewer (27.372083ms)
+✔ R9 locator weekly_event_review visible /cards/0/headline, synthetic reviewer (28.359284ms)
+✔ R9 locator weekly_event_review visible /cards/0/fact, synthetic reviewer (29.539184ms)
+✔ R9 locator weekly_event_review visible /cards/0/watch, synthetic reviewer (29.505121ms)
+✔ R9 locator weekly_event_review visible /cards/0/details/0/text, synthetic reviewer (29.136969ms)
+✔ R9 locator weekly_event_review visible /cards/0/uncertainty, synthetic reviewer (28.676484ms)
+✔ R9 locator weekly_event_review blocks empty observed (35.344194ms)
+✔ R9 locator weekly_event_review blocks whitespace observed (30.199532ms)
+✔ R9 locator weekly_event_review blocks empty expected (28.903107ms)
+✔ R9 locator weekly_event_review blocks wrong observed (27.409894ms)
+✔ R9 locator weekly_event_review blocks wrong expected (29.976352ms)
+✔ R9 locator weekly_event_review blocks numeric coercion (26.67714ms)
+✔ R9 locator weekly_event_review blocks numeric expected (28.102975ms)
+✔ R9 locator weekly_event_review blocks unknown kind (28.629205ms)
+✔ R9 locator weekly_event_review blocks caller semantic mapping (27.471072ms)
+✔ R9 locator weekly_event_review blocks source target (27.848305ms)
+✔ R9 locator weekly_event_review blocks wrong source (28.969508ms)
+✔ R9 locator weekly_event_review blocks layout index (32.42925ms)
+✔ R9 locator weekly_event_review blocks arbitrary JSON (26.39873ms)
+✔ R9 locator weekly_event_review blocks unsupported body (28.430397ms)
+✔ R9 locator weekly_event_review blocks unsupported trigger (28.998143ms)
+✔ R9 locator weekly_event_review blocks unsupported evidence (29.183617ms)
+✔ R9 locator weekly_event_review blocks escaped target pointer (28.940617ms)
+✔ R9 locator weekly_event_review blocks bad escaped evidence pointer (28.852127ms)
+✔ R9 locator weekly_event_review blocks array noncanonical index (31.459415ms)
+✔ R9 locator weekly_event_review blocks arbitrary target file (35.510958ms)
+✔ R9 locator weekly_event_review blocks wrong SHA (31.312907ms)
+✔ R9 locator weekly_event_review blocks wrong source bytes (28.913755ms)
+✔ R9 locator weekly_event_review rejects equal strings without coercion (28.269899ms)
+✔ R9 locator weekly_event_review original text tamper refuses pair (20.953899ms)
+✔ R9 locator weekly_event_review escaped evidence RFC6901 exact string allowed (27.993482ms)
+✔ R9 locator weekly_taiwan_watch title fallback is visible only without headline (29.078062ms)
+✔ R9 locator weekly_taiwan_watch blocks hidden title (28.81889ms)
+✔ R9 locator weekly_taiwan_watch blocks hidden uncertainty (32.339644ms)
+✔ R9 locator weekly_taiwan_watch blocks wrong schema (26.907346ms)
+✔ R9 locator weekly_taiwan_watch blocks wrong role series (28.598794ms)
+✔ R9 locator weekly_taiwan_watch blocks source labels (25.43894ms)
+✔ R9 locator weekly_event_review title fallback is visible only without headline (36.007907ms)
+✔ R9 locator weekly_event_review blocks hidden title (34.103467ms)
+✔ R9 locator weekly_event_review blocks hidden uncertainty (29.810389ms)
+✔ R9 locator weekly_event_review blocks wrong schema (29.180843ms)
+✔ R9 locator weekly_event_review blocks wrong role series (28.676211ms)
+✔ R9 locator weekly_event_review blocks source labels (31.836318ms)
+✔ R9 locator weekly_taiwan_watch renderer actually displays supported financial string (200.112152ms)
+✔ R9 locator weekly_taiwan_watch refuses unbound text research {"unsealedEvidence":true} (30.884296ms)
+✔ R9 locator weekly_taiwan_watch refuses unbound text research {"unsealedSourceMap":true} (32.300002ms)
+✔ R9 locator weekly_taiwan_watch refuses unbound text research {"badSourceMap":true} (25.205576ms)
+✔ R9 locator weekly_event_review renderer actually displays supported financial string (25.608725ms)
+✔ R9 locator weekly_event_review refuses unbound text research {"unsealedEvidence":true} (25.411601ms)
+✔ R9 locator weekly_event_review refuses unbound text research {"unsealedSourceMap":true} (26.35793ms)
+✔ R9 locator weekly_event_review refuses unbound text research {"badSourceMap":true} (27.397399ms)
+✔ R9 locator friday_carousel preserves whitespace, no normalization (21.938916ms)
+✔ R9 locator weekly_taiwan_watch preserves whitespace, no normalization (26.361744ms)
+✔ R9 locator weekly_event_review preserves whitespace, no normalization (34.244594ms)
+✔ R9 cleanup locator blocks final-renderer removed /ranking/0/industry (24.920176ms)
+✔ R9 cleanup locator blocks final-renderer removed /ranking/0/market (21.045413ms)
+✔ R9 cleanup locator blocks final-renderer removed /ranking/0/status (25.65362ms)
+✔ R9 cleanup locator blocks final-renderer removed /q4_disclosure/card_copy (22.384354ms)
+✔ R9 cleanup locator blocks clock-only score slot removed from mini (22.699974ms)
+✔ 永不 resolve 的 font ready 仍在原 readiness budget 內拒絕 (106.56242ms)
+✔ font 在 budget 內由 loading 轉為 loaded，且已有三次穩定 frame 採樣才接受 (53.315415ms)
+✔ 缺少 FontFaceSet 沿用 optional 語意，但未知 status fail closed (156.181466ms)
+✔ 凍結 wall clock 不會拖死 monotonic readiness deadline (103.280554ms)
+▶ async pending、Worker、popup、tracker 與不穩定 frame topology 都保守拒絕
+  ✔ async pending: timeouts (102.255391ms)
+  ✔ async pending: intervals (101.534123ms)
+  ✔ async pending: animationFrames (101.254231ms)
+  ✔ async pending: idleCallbacks (102.321708ms)
+  ✔ async pending: postTasks (103.190055ms)
+  ✔ async pending: cssAnimations (101.552014ms)
+  ✔ Worker (0.976579ms)
+  ✔ popup (1.093189ms)
+  ✔ missing tracker (1.735079ms)
+  ✔ frame topology (101.964122ms)
+✔ async pending、Worker、popup、tracker 與不穩定 frame topology 都保守拒絕 (720.882739ms)
+✔ child death during partial write never publishes a torn final; reentry/idempotence/different bytes (176.754159ms)
+✔ child death after no-clobber link recovers only its exact owned staging inode (152.231004ms)
+✔ unknown hardlink, symlink and old torn final are preserved and rejected (16.323321ms)
+✔ competing children with different bytes never replace the winning final (213.640154ms)
+✔ new generation marker never falls back to legacy candidate or promotion (68.913623ms)
+✔ same owner second generation capture, promotion and human readers select only current evidence (1046.658399ms)
+✔ carousel readers select second evidence input, keep mode and release owner, refuse legacy fallback (259.487619ms)
+✔ partial promotion transition verifies exact before-or-after bytes and resumes original plan (814.311516ms)
+✔ Taipei 日期選當日 Friday，active 前進與已錄都不抑制欠卡 (20.39172ms)
+✔ 21:00 一次含日期/缺件/step/owner，22:00另一次；已錄/author鎖不擋 (29.637172ms)
+✔ 失敗不假sent，下分鐘重試；成功即使缺件變更也只送一次 (20.59959ms)
+✔ 真三組verified才完成，file exists/formal旗標/漏組/重複組/錯日期均不算 (74.830333ms)
+✔ 讀status失敗與無Telegram都保留待送；不冒傳送成功 (21.082305ms)
+✔ B6 notified/deduped/busy/disabled/exit0若無Telegram原sent receipt均不得寫sent (44.588945ms)
+✔ carousel scope VERIFIED可用，不能以單一research結果替代全部三組 (6.130246ms)
+✔ 真deduped原receipt可恢復checkpoint，假sent state不能壓掉告警 (23.622496ms)
+✔ 很長缺件仍保留三組步驟與owner，Telegram截斷不能吃掉最後一組 (9.66049ms)
+✔ 22:11以後只drain失敗outbox至23:50，不重驗/不造新事件，23:51停止 (39.908011ms)
+✔ 已發生的21:00告警失敗，卡後來verified仍補送原outbox，不把事故抹掉 (21.953887ms)
+✔ failed outbox JSON corruption after22:10 retains original bytes and sends an explicit recovery alert (30.284127ms)
+▶ sent checkpoint must retain the exact payload bound to its original Telegram receipt
+  ✔ body (16.957751ms)
+  ✔ title (18.097271ms)
+  ✔ missing (17.567793ms)
+✔ sent checkpoint must retain the exact payload bound to its original Telegram receipt (53.265032ms)
+✔ Friday deadline uses actual Taipei date, full year and weekday; no 20:00 publication-hour gate (23.417177ms)
+✔ invalid dates and non-Friday registry are rejected, rather than silently normalized (2.065818ms)
+✔ bare READY, ACCEPT and mismatched role cannot become verified formal cards (0.716234ms)
+✔ normal new Friday production starts at actual postclose 15:30, rather than midnight (2.320016ms)
+✔ new Friday briefs require one original review per provider and mechanical promotion, not two extra attestation calls (0.962287ms)
+✔ deadline status names the exact active model step and distinguishes an unsettled launch (0.833104ms)
+✔ 新週五15:30至22:00每十分鐘收料，界外與週三不啟動 (22.244801ms)
+✔ R2 真postclose已delivered不啟preview；獨立preview故障不拖research/witness (603.262801ms)
+✔ 正式timer Friday每10分鐘延至22:00，Wed slots逐字保全 (2.735482ms)
+✔ R2 獨立preview timer每10分鐘15:30至22:00，保留18:25舊slot (0.942002ms)
+✔ R2 真preview CLI用retry policy：21:50缺料→22:00可重抓→完整不換generation；新時窗外不抓，舊date行為保留 (912.624634ms)
+✔ private final-layout candidate shows source labels without approving editorial or changing canonical preview (58.803443ms)
+✔ candidate refuses old or invalid Friday, wrong role, wrong episode and partial source coverage (18.182856ms)
+✔ source changes create a different candidate; pending and approved are separate evidence (30.926443ms)
+✔ unbound parsed input cannot alter a card while retaining the original raw-source digest (6.143159ms)
+✔ review candidate labels the pending editorial hash as reviewed provenance so approval cannot force a second HTML change (14.079642ms)
+✔ mechanical receipt merges only the two original findings, preserves their own words and original refs (3.17602ms)
+✔ one reviewer cannot prefill the other (1.068073ms)
+✔ missing 240 finding (0.204795ms)
+✔ different candidates (0.179335ms)
+✔ duplicate provider (0.551836ms)
+✔ missing process item (0.478111ms)
+✔ a failed process finding remains blocked (0.329318ms)
+✔ incompatible audience binding (0.603034ms)
+✔ one reviewer cannot turn the other finding into n_a (0.317959ms)
+✔ missing card inventory (0.774192ms)
+✔ all companion readers and producer reject foreign roles and legacy Friday before creating lifecycle files (12.476142ms)
+✔ candidate collector refuses escaped or symlinked manifests and missing COMPLETE readback stays read only (8.736444ms)
+✔ SYNTHETIC event-review new generation marker never falls back to legacy candidate or promotion (71.27646ms)
+✔ SYNTHETIC event-review same owner second generation capture, promotion and human readers select only current evidence (1123.246168ms)
+✔ real full PNG decoder accepts 1080 and 240, rejects CRC/truncation/filter/dimension/trailing bytes (63.044136ms)
+✔ pure human converter retains both original notes and all 1080/240 findings without minting a reviewer (4.975178ms)
+✔ pure converter rejects one provider twice (1.269909ms)
+✔ pure converter rejects another payload (3.823837ms)
+✔ pure converter rejects one missing card (2.957096ms)
+✔ pure converter rejects reviewer impersonates pair (0.885751ms)
+✔ pure converter rejects blocked original (0.825584ms)
+✔ pure converter rejects empty note (0.808924ms)
+✔ pure converter rejects ineligible n_a (0.688413ms)
+✔ pure converter rejects audience disagreement (0.714804ms)
+✔ pure converter rejects missing process item (0.592511ms)
+✔ pure converter rejects unknown process item key (0.403661ms)
+✔ synchronous reader and real CLI cannot upgrade caller proof or legacy into mechanical authority; zero writes (606.143452ms)
+✔ real visual CLI rejects a forged two-provider mechanical marker without original pair; legacy sign bytes remain intact (776.173422ms)
+✔ full protocol accepts the actual renderer receipt thumbnail layout through exact durable copies; swapped/omitted pairs fail (96.803691ms)
+✖ bounded prereview ignores unrelated nested audio aliases and large data; selected originals remain immutable (1289.653808ms)
+✔ fixture clock shares one advancing epoch across child processes (106.479052ms)
+✖ production renderer supplies native policy before any review; prereview inspection is repeatable and read-only (1112.798391ms)
+✖ coordinator refuses missing-QA before either paid review (1494.329542ms)
+ℹ {"defect":"missing-QA","status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","input_errors":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"],"steps":[{"label":"research-input-check","code":0,"error":null,"duration_ms":232},{"label":"research-output-check","code":0,"error":null,"duration_ms":226}],"calls":["production"]}
+✖ coordinator refuses wrong-number before either paid review (1454.762304ms)
+ℹ {"defect":"wrong-number","status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","input_errors":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"],"steps":[{"label":"research-input-check","code":0,"error":null,"duration_ms":224},{"label":"research-output-check","code":0,"error":null,"duration_ms":229}],"calls":["production"]}
+✖ coordinator refuses OS-fallback-drift before either paid review (1511.918853ms)
+ℹ {"defect":"OS-fallback-drift","status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","input_errors":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"],"steps":[{"label":"research-input-check","code":0,"error":null,"duration_ms":234},{"label":"research-output-check","code":0,"error":null,"duration_ms":228}],"calls":["production"]}
+✔ pure snapshot extraction preserves every legacy field, order and bytes in every branch (3.946928ms)
+✔ future policy is fixed before calls; historical and paid legacy cannot migrate (5.462429ms)
+✔ no partial proof is a complete release verifier (0.238053ms)
+✔ P1 stage: exact raw signed archive, both original findings and full producer plan; no human or formal result created (188.413368ms)
+✔ P2/P3 stage: same durable issued_at gives byte-identical proof after crash/retry; no nonce materialization (98.340439ms)
+✔ N1 HTML 10.2 -> 10.3 (78.812756ms)
+✔ N2 raw card-data whitespace (69.35169ms)
+✔ N2 missing original card bytes (76.006342ms)
+✔ N3 unknown semantic field changed (113.187424ms)
+✔ N3 generated_from unknown raw field (91.44264ms)
+✔ N4 fake human findings after seal (67.084791ms)
+✔ N4 unsigned process changed from pending to pass (68.647775ms)
+✔ N5 forecast arbitrary profile benchmark (89.745354ms)
+✔ N5 frozen arbitrary metadata (74.219634ms)
+✔ N6 PNG recompression/ancillary bytes (68.911384ms)
+✔ N6 240 bytes drift (73.165731ms)
+✔ N7 dropped archive cannot downgrade (61.446166ms)
+✔ N7 old acceptance cannot downgrade (69.796521ms)
+✔ N8 forged nonce (68.793035ms)
+✔ N8 failed launcher (66.360126ms)
+✔ N8 launcher original bytes drift (72.927965ms)
+✔ N8 original text drift (75.883109ms)
+✔ N10 signed process receipt drift (91.111611ms)
+✔ unknown acceptance field (71.182144ms)
+✔ wrong role (78.50616ms)
+✔ old date (72.468199ms)
+✔ extra marker (91.144067ms)
+✔ arbitrary HTML DOM (69.527487ms)
+✔ shrunken trusted inventory (79.25829ms)
+✔ N9 signed HTML with dynamic marker-dependent script cannot acquire archive evidence despite reversible marker hash (68.232977ms)
+✔ unknown draft schema refused; unknown fields preserved as bytes rather than reconstructed away (115.820701ms)
+✔ safe archive reader rejects traversal, symlinks, parent symlinks, hardlinks and changed raw bytes (5.431971ms)
+✔ source raw bytes cannot disagree with the original source map at capture (74.335596ms)
+✔ P4 stage: existing legal calendar/profile bytes and unknown metadata remain exact (88.913441ms)
+✔ canonical files must be explicitly signed absent before future promotion (64.566446ms)
+✔ R2 published archive reader requires exact root originals and original draft authority validation (125.912474ms)
+✔ R2 full verifier stays blocked with explicit durable trust gaps even for a caller trusted flag (1.046034ms)
+✔ R2 signed source projection uses fixed raw-to-logical adapter and keeps raw refs (130.119982ms)
+✔ R2 reviewer-owned process is an optional closed addition to stage findings (68.686896ms)
+✔ R2 actual producer options retain schema_version/episode raw and cannot rebind another episode (77.590682ms)
+✔ installed Friday lane entry import closure is fully pinned, including equivalence (37.15246ms)
+✔ fixed shared closure covers entry imports plus explicit schema/font resources with manifest raw pins (77.750556ms)
+✔ native Node resolver confirms the installed entry module closure is pinned (161.457933ms)
+✔ spawned humanizer gate and its actual patterns are pinned runtime resources (1.809551ms)
+✔ read-only ops entry and its actual imports are pinned alongside the Friday readers (7.053377ms)
+✖ scanner history upsert preserves verified authority while sealed inputs and fixed resources stay bound: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (226.147945ms)
+✔ explicit history consumption requires a presealed episode snapshot and exact raw pin (7.897762ms)
+✖ fixed carousel capture/full reader tolerate scanner history upsert but reject sealed resource drift (1687.930665ms)
+ℹ {"status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","errors":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"],"calls":["production"],"cli":[{"tool":"check-cowork-brief.mjs","args":["--episode","ep60","--phase","research","--check"]},{"tool":"check-cowork-staged.mjs","args":["--episode","ep60","--phase","research","--check"]}],"steps":[{"label":"research-input-check","code":0,"error":null,"duration_ms":0},{"label":"research-output-check","code":0,"error":null,"duration_ms":0}]}
+✔ write-once archive keeps the exact original bytes and refuses drift or path aliases (13.129201ms)
+✔ a pinned future protocol cannot enter the V1 producer admission, including a missing mode receipt (10.559764ms)
+✔ raw archive identity stays raw except the two fixed established projections (1.318588ms)
+✔ registry archive preserves target identity while later registration is excluded by the original adapter (0.693654ms)
+✔ index archive uses the exact original logical bytes, not a hash or projection supplied by the proof (3.7735ms)
+✔ 2026-10-23(Fri): real coordinator with worker stubs persists the source; projection stays read-only/unknown (73.444832ms)
+✔ 2026-10-23(Fri): ordinary runCardJob check preserves the future schema and fixed receipt guidance (29.285104ms)
+✔ 2026-10-23(Fri): coordinator CARDS_VERIFIED is a declaration, never READY (6.703465ms)
+✔ 2026-10-23(Fri): coordinator WAITING_CARD_INPUT is a declaration, never READY (8.115957ms)
+✔ 2026-10-23(Fri): coordinator DEADLINE_MISSED is a declaration, never READY (5.658232ms)
+✔ 2026-10-23(Fri): coordinator WORKER_BUSY is a declaration, never READY (5.400049ms)
+✔ 2026-10-23(Fri): coordinator NOT_DUE is a declaration, never READY (6.940883ms)
+✔ 2026-10-23(Fri): coordinator NOT_APPLICABLE is a declaration, never READY (4.662076ms)
+✔ 2026-10-16(Fri) legacy: retains legacy receipt route (5.084741ms)
+✔ 2026-10-21(Wed) Wednesday: retains legacy receipt route (5.921989ms)
+✔ 2026-10-23(Fri): invalid registry bad schema cannot fall back to old success (5.695212ms)
+✔ 2026-10-23(Fri): invalid registry wrong episode cannot fall back to old success (4.37438ms)
+✔ 2026-10-23(Fri): invalid registry impossible date cannot fall back to old success (4.924689ms)
+✔ 2026-10-23(Fri): invalid registry unknown slot cannot fall back to old success (4.024818ms)
+✔ 2026-10-23(Fri): invalid registry weekday mismatch cannot fall back to old success (5.393777ms)
+✔ 2026-10-23(Fri): invalid registry unknown status cannot fall back to old success (5.057444ms)
+✔ 2026-10-23(Fri): invalid registry missing previous cannot fall back to old success (6.684268ms)
+✔ 2026-10-23(Fri): invalid registry missing active row cannot fall back to old success (8.488302ms)
+✔ 2026-10-23(Fri): missing current receipt never falls back (6.097982ms)
+✔ 2026-10-23(Fri): bad JSON current receipt never falls back (5.508952ms)
+✔ 2026-10-23(Fri): oversize current receipt never falls back (9.973226ms)
+✔ 2026-10-23(Fri): symlink file current receipt never falls back (4.817883ms)
+✔ 2026-10-23(Fri): symlink directory current receipt never falls back (5.670131ms)
+✔ 2026-10-23(Fri): rejects receipt schema (4.972918ms)
+✔ 2026-10-23(Fri): rejects receipt episode (5.073702ms)
+✔ 2026-10-23(Fri): rejects receipt air date (4.247705ms)
+✔ 2026-10-23(Fri): rejects receipt unknown status (4.859257ms)
+✔ 2026-10-23(Fri): rejects receipt missing scope (5.911061ms)
+✔ 2026-10-23(Fri): rejects receipt duplicate scope (8.356803ms)
+✔ 2026-10-23(Fri): rejects receipt extra scope (5.632727ms)
+✔ 2026-10-23(Fri): rejects receipt unknown scope status (4.175157ms)
+✔ 2026-10-23(Fri): rejects receipt bad observed time (4.574333ms)
+✔ 2026-10-23(Fri): rejects receipt missing observed time (4.429094ms)
+✔ 2026-10-23(Fri): rejects receipt future observed time 2026-10-23(Fri) (5.566347ms)
+✔ 2026-10-23(Fri): observed_at TTL, not file mtime or legacy checked_at (7.010986ms)
+✔ 2026-10-23(Fri): unverified copy/lifecycle friday-copy-amendments.jsonl cannot downgrade to old success (6.634816ms)
+✔ 2026-10-23(Fri): unverified copy/lifecycle copy-versions cannot downgrade to old success (14.627935ms)
+✔ 2026-10-23(Fri): unverified copy/lifecycle current-generation.json cannot downgrade to old success (7.114402ms)
+✔ 2026-10-23(Fri): existing ordinary completion shape gets fixed guidance, caller paths ignored (0.567753ms)
+✔ 2026-10-23(Fri): invalid future notification shape {"schema_version":"other/v1"} cannot gain completion (0.53584ms)
+✔ 2026-10-23(Fri): invalid future notification shape {"schema":"other/v1"} cannot gain completion (0.084345ms)
+✔ 2026-10-23(Fri): invalid future notification shape {"groups":[]} cannot gain completion (0.087979ms)
+✔ 2026-10-23(Fri): invalid future notification shape {"air_date":"2026-10-21"} cannot gain completion (0.038025ms)
+✔ 2026-10-23(Fri): invalid future notification shape {"slot_type":"wed"} cannot gain completion (0.037601ms)
+✔ 2026-10-16(Fri): legacy notification keeps the old receipt guidance (0.262901ms)
+✔ 2026-10-23(Fri): unknown research owner cannot be interpreted as no copy amendment (7.825939ms)
+✔ 2026-10-23(Fri): research receipt without owner cannot be interpreted as no copy amendment (7.08278ms)
+✔ 2026-10-23(Fri): fixed valid research ownership permits the declaration reader (8.082917ms)
+✔ 2026-10-23(Fri): unknown future group claims cannot complete through notification (0.267184ms)
+✔ 2026-10-22(Thu)/2026-10-23(Fri): real ordinary NOT_DUE stays silent and tick succeeds (20.527424ms)
+✔ 2026-10-23(Fri): non-notifying card transitions keep their existing null/exit-zero behavior (0.222157ms)
+✔ 2026-10-23(Fri): ordinary producer reaches all real scope input checks and ignores an old success (95.797648ms)
+✔ historical observations preserve six failed previews and Sunday blocked status (25.241767ms)
+✔ complete preview remains distinct from absent formal inputs and author transaction (4.984384ms)
+✔ historical Telegram timeout and recording alert are separate observations (4.197011ms)
+✔ latest alias cannot silently increase execution counts (1.568131ms)
+✔ wrong year, wrong weekday and impossible dates fail closed (1.202867ms)
+✔ fabricated receipt time, table classification and final readiness are rejected (6.414128ms)
+✔ source verifier checks exact bytes, pointers and lines; rejects drift and path escape (4.799704ms)
+✔ actual coordinator/watchdog warns at 21:00, retries failure and dedupes; 22:00 stays incomplete (97.051226ms)
+✔ source waits are isolated and all three actual scope consumers are dispatched (61.956258ms)
+✔ ten-minute retry survives process restart; check never writes or dispatches (77.025788ms)
+✔ deadline only inspects exact current evidence, without buying a new round (7.064161ms)
+✔ check before first run creates no state; verified outputs require fresh worker inspection (10.62293ms)
+✔ one worker failure cannot consume another group attempt or claim completion (35.687718ms)
+✔ real existing worker scope rejects bare files as CONTENT_PENDING without verified research (124.803778ms)
+✔ producer ACCEPT is rechecked; stale output cannot become a completed scope (49.721736ms)
+✔ corrupt persisted retry state fails closed before paid dispatch (7.29379ms)
+✔ a long first scope crossing 22:00 prevents a fresh second paid dispatch (25.89937ms)
+✔ a second coordinator respects the actual held OS lock without deleting it (42.960707ms)
+✔ later scope invalidation cannot leave an earlier stale formal group in the final result (32.886052ms)
+✔ settlement transport through ordinary future-Friday consumer (408.62055ms)
+ℹ inner regressions executed: tests 5, fail 0
+ℹ tests 793
+ℹ suites 0
+ℹ pass 754
+ℹ fail 39
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 150622.178851
+
+✖ failing tests:
+
+test at podcast/tools/friday-card-scope.test.mjs:284:217
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (2384.580306ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-card-scope.test.mjs:336:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-card-scope.test.mjs:284:217
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates (1945.453021ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-card-scope.test.mjs:336:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-card-scope.test.mjs:284:217
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch rejects swapped reviewer identities (1880.71914ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-card-scope.test.mjs:336:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-card-scope.test.mjs:284:217
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch seals original claude REJECT pair (3154.40588ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-card-scope.test.mjs:336:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-card-scope.test.mjs:284:217
+✖ sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review seals original codex REJECT pair (2664.137112ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-card-scope.test.mjs:336:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-carousel-review-once.test.mjs:43:1
+✖ real sealed future sources include raw mirror/renderQA from absent to captured; no artificial authority (3966.478603ms)
+  Error: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）
+      at playwrightLaunchOptions (file:///tmp/cowork-brief-fri-FjT2IP/docs/self-media/podcast/tools/lib/episode-artifacts.mjs:166:11)
+      at defaultLaunch (file:///tmp/cowork-brief-fri-FjT2IP/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:293:21)
+      at renderInStage (file:///tmp/cowork-brief-fri-FjT2IP/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:306:25)
+      at renderFridayCarouselDraftUnlocked (file:///tmp/cowork-brief-fri-FjT2IP/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:523:28)
+      at renderFridayCarouselDraft (file:///tmp/cowork-brief-fri-FjT2IP/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:450:22)
+      at Object.prepareDraft (file:///workspace/jcv-podcast/podcast/tools/testlib/friday-future-authority-fixture.mjs:349:26)
+      at async TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-carousel-review-once.test.mjs:52:2)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)
+
+test at podcast/tools/friday-carousel-review-once.test.mjs:80:42
+✖ issued carousel full pipeline preserves original pair and rejects signed evidence drift (5562.650121ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-carousel-review-once.test.mjs:117:10)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-carousel-review-once.test.mjs:80:42
+✖ issued carousel full pipeline seals original REJECT pair (1649.014291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-carousel-review-once.test.mjs:117:10)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-companion-candidate.test.mjs:11:1
+✖ actual renderer writes a private final-layout 1080/240 candidate while canonical approval and images stay untouched (1280.211942ms)
+  AssertionError [ERR_ASSERTION]: RENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）
+    PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-companion-candidate.test.mjs:30:26)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-companion-promotion.test.mjs:13:65
+✖ weekly_taiwan_watch: synthetic actual Chrome CLI candidate promotes only from two exact durable reviews without changing pixels or public copy (1195.348548ms)
+  AssertionError [ERR_ASSERTION]: RENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）
+    PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-companion-promotion.test.mjs:37:26)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-companion-promotion.test.mjs:13:65
+✖ weekly_event_review: synthetic actual Chrome CLI candidate promotes only from two exact durable reviews without changing pixels or public copy (1136.329329ms)
+  AssertionError [ERR_ASSERTION]: RENDER FAIL: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）
+    PASS：0 項（掃 1 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-companion-promotion.test.mjs:37:26)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-future-authority-fixture.test.mjs:19:1
+✖ future Friday authority: true research seal, real Chrome and unchanged authority gates (1309.069898ms)
+  Error: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）
+      at playwrightLaunchOptions (file:///tmp/cowork-brief-fri-QljEKB/docs/self-media/podcast/tools/lib/episode-artifacts.mjs:166:11)
+      at defaultLaunch (file:///tmp/cowork-brief-fri-QljEKB/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:293:21)
+      at renderInStage (file:///tmp/cowork-brief-fri-QljEKB/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:306:25)
+      at renderFridayCarouselDraftUnlocked (file:///tmp/cowork-brief-fri-QljEKB/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:523:28)
+      at renderFridayCarouselDraft (file:///tmp/cowork-brief-fri-QljEKB/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:450:22)
+      at Object.prepareDraft (file:///workspace/jcv-podcast/podcast/tools/testlib/friday-future-authority-fixture.mjs:349:26)
+      at async TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-future-authority-fixture.test.mjs:34:18)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at podcast/tools/friday-future-authority-fixture.test.mjs:124:1
+✖ issued Friday authority: timely producer issuance and original checker/render/prepare (1140.164111ms)
+  Error: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）
+      at playwrightLaunchOptions (file:///tmp/cowork-brief-fri-B197Ik/docs/self-media/podcast/tools/lib/episode-artifacts.mjs:166:11)
+      at defaultLaunch (file:///tmp/cowork-brief-fri-B197Ik/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:293:21)
+      at renderInStage (file:///tmp/cowork-brief-fri-B197Ik/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:306:25)
+      at renderFridayCarouselDraftUnlocked (file:///tmp/cowork-brief-fri-B197Ik/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:523:28)
+      at renderFridayCarouselDraft (file:///tmp/cowork-brief-fri-B197Ik/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:450:22)
+      at Object.prepareDraft (file:///workspace/jcv-podcast/podcast/tools/testlib/friday-future-authority-fixture.mjs:349:26)
+      at async TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-future-authority-fixture.test.mjs:140:18)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)
+
+test at podcast/tools/friday-generation-integration.test.mjs:33:1
+✖ SYNTHETIC trusted original REJECT repairs one generation through actual runner and original gates (2552.184968ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'final_candidate_not_sealed'
+  - 'friday_original_pair_rejected'
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-generation-integration.test.mjs:82:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'final_candidate_not_sealed',
+    expected: 'friday_original_pair_rejected',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-generation-integration.test.mjs:155:1
+✖ SYNTHETIC carousel original visible financial text REJECT repairs new capture and five gates (1777.501331ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'carousel_single_draft_blocked'
+  - 'friday_original_pair_rejected'
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-generation-integration.test.mjs:204:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'carousel_single_draft_blocked',
+    expected: 'friday_original_pair_rejected',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-legacy-usage-accounting.test.mjs:72:70
+✖ legacy call accounting preserves settled metadata and refuses unknown calls: settled (231.668558ms)
+  Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情
+      at fail (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)
+      at resolveEditorialIntake (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:938:7)
+      at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2180:7)
+      at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-legacy-usage-accounting.test.mjs:50:14)
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-legacy-usage-accounting.test.mjs:73:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'COWORK_BRIEF_BLOCKED'
+  }
+
+test at podcast/tools/friday-legacy-usage-accounting.test.mjs:72:70
+✖ legacy call accounting preserves settled metadata and refuses unknown calls: live-child (169.621818ms)
+  Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情
+      at fail (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)
+      at resolveEditorialIntake (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:938:7)
+      at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2180:7)
+      at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-legacy-usage-accounting.test.mjs:50:14)
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-legacy-usage-accounting.test.mjs:73:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    code: 'COWORK_BRIEF_BLOCKED'
+  }
+
+test at podcast/tools/friday-legacy-usage-accounting.test.mjs:72:70
+✖ legacy call accounting preserves settled metadata and refuses unknown calls: missing-usage (162.503996ms)
+  Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情
+      at fail (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)
+      at resolveEditorialIntake (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:938:7)
+      at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2180:7)
+      at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-legacy-usage-accounting.test.mjs:50:14)
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-legacy-usage-accounting.test.mjs:73:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    code: 'COWORK_BRIEF_BLOCKED'
+  }
+
+test at podcast/tools/friday-prereview-qa.test.mjs:26:1
+✖ native production policy carousel full pipeline preserves original pair and rejects signed evidence drift (1829.034056ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-prereview-qa.test.mjs:65:10)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-recovery-busy.test.mjs:72:43
+✖ REPRO producer busy at promotion: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (217.671658ms)
+  Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情
+      at fail (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)
+      at resolveEditorialIntake (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:938:7)
+      at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2180:7)
+      at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-busy.test.mjs:46:14)
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-busy.test.mjs:73:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'COWORK_BRIEF_BLOCKED'
+  }
+
+test at podcast/tools/friday-recovery-carousel.test.mjs:13:61
+✖ R4 carousel recovery capture (1886.85566ms)
+  AssertionError [ERR_ASSERTION]: {"reason":"carousel_single_draft_blocked","errors":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"]}
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-carousel.test.mjs:55:10)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-recovery-carousel.test.mjs:13:61
+✖ R4 carousel recovery nonzero (1730.802554ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-carousel.test.mjs:71:15)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-recovery-carousel.test.mjs:13:61
+✖ R4 carousel recovery unknown (1668.17937ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-carousel.test.mjs:71:15)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-recovery-carousel.test.mjs:13:61
+✖ R4 carousel recovery live (1718.19468ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-carousel.test.mjs:71:15)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-recovery-launcher.test.mjs:72:93
+✖ R4 first reviewer nonzero: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (233.654312ms)
+  Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情
+      at fail (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)
+      at resolveEditorialIntake (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:938:7)
+      at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2180:7)
+      at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs:46:14)
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs:73:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'COWORK_BRIEF_BLOCKED'
+  }
+
+test at podcast/tools/friday-recovery-launcher.test.mjs:72:93
+✖ R4 first reviewer unknown: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (169.756515ms)
+  Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情
+      at fail (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)
+      at resolveEditorialIntake (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:938:7)
+      at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2180:7)
+      at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs:46:14)
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs:73:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    code: 'COWORK_BRIEF_BLOCKED'
+  }
+
+test at podcast/tools/friday-recovery-launcher.test.mjs:72:93
+✖ R4 first reviewer live: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (167.070634ms)
+  Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情
+      at fail (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)
+      at resolveEditorialIntake (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:938:7)
+      at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2180:7)
+      at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs:46:14)
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs:73:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    code: 'COWORK_BRIEF_BLOCKED'
+  }
+
+test at podcast/tools/friday-recovery-render.test.mjs:72:65
+✖ R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (230.437897ms)
+  Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情
+      at fail (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)
+      at resolveEditorialIntake (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:938:7)
+      at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2180:7)
+      at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-render.test.mjs:46:14)
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-render.test.mjs:73:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'COWORK_BRIEF_BLOCKED'
+  }
+
+test at podcast/tools/friday-recovery-render.test.mjs:72:65
+✖ R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates (184.716889ms)
+  Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情
+      at fail (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)
+      at resolveEditorialIntake (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:938:7)
+      at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2180:7)
+      at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-render.test.mjs:46:14)
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-render.test.mjs:73:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    code: 'COWORK_BRIEF_BLOCKED'
+  }
+
+test at podcast/tools/friday-shared-qa.test.mjs:35:1
+✖ peer companion QA scope write vs carousel (after-verified) (1616.375254ms)
+  AssertionError [ERR_ASSERTION]: {"reason":"carousel_single_draft_blocked","errors":["Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）"]}
+  + actual - expected
+  
+  + 'REVIEW_REQUIRED'
+  - 'CARDS_VERIFIED'
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-shared-qa.test.mjs:167:10)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'REVIEW_REQUIRED',
+    expected: 'CARDS_VERIFIED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/friday-shared-qa.test.mjs:35:1
+✖ peer companion QA scope write vs carousel (busy-after-capture-peer) (1419.217784ms)
+  Error: ENOENT: no such file or directory, open '/tmp/cowork-brief-fri-lWRzga/docs/self-media/podcast/ep60/card-qa.config.json'
+      at Object.openSync (node:fs:559:18)
+      at Object.readFileSync (node:fs:443:35)
+      at peerWrite (file:///workspace/jcv-podcast/podcast/tools/friday-shared-qa.test.mjs:44:26)
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-shared-qa.test.mjs:239:39)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/tmp/cowork-brief-fri-lWRzga/docs/self-media/podcast/ep60/card-qa.config.json'
+  }
+
+test at podcast/tools/friday-shared-qa.test.mjs:35:1
+✖ peer companion QA scope write vs carousel (three-role) (1767.39514ms)
+  AssertionError [ERR_ASSERTION]: same episode actual coordinator and all three scope APIs
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/friday-shared-qa.test.mjs:103:10)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/lib/friday-prereview-overlay.test.mjs:11:1
+✖ bounded prereview ignores unrelated nested audio aliases and large data; selected originals remain immutable (1289.653808ms)
+  Error: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）
+      at playwrightLaunchOptions (file:///tmp/cowork-brief-fri-RGsEuV/docs/self-media/podcast/tools/lib/episode-artifacts.mjs:166:11)
+      at defaultLaunch (file:///tmp/cowork-brief-fri-RGsEuV/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:293:21)
+      at renderInStage (file:///tmp/cowork-brief-fri-RGsEuV/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:306:25)
+      at renderFridayCarouselDraftUnlocked (file:///tmp/cowork-brief-fri-RGsEuV/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:523:28)
+      at renderFridayCarouselDraft (file:///tmp/cowork-brief-fri-RGsEuV/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:450:22)
+      at Object.prepareDraft (file:///workspace/jcv-podcast/podcast/tools/testlib/friday-future-authority-fixture.mjs:349:26)
+      at async TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/friday-prereview-overlay.test.mjs:16:2)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at podcast/tools/lib/friday-prereview-qa.test.mjs:42:1
+✖ production renderer supplies native policy before any review; prereview inspection is repeatable and read-only (1112.798391ms)
+  Error: Playwright bundled browser 不存在（/root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome），也找不到系統 Chrome/Chromium/Brave/Edge（linux）
+      at playwrightLaunchOptions (file:///tmp/cowork-brief-fri-OvwK6R/docs/self-media/podcast/tools/lib/episode-artifacts.mjs:166:11)
+      at defaultLaunch (file:///tmp/cowork-brief-fri-OvwK6R/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:293:21)
+      at renderInStage (file:///tmp/cowork-brief-fri-OvwK6R/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:306:25)
+      at renderFridayCarouselDraftUnlocked (file:///tmp/cowork-brief-fri-OvwK6R/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:523:28)
+      at renderFridayCarouselDraft (file:///tmp/cowork-brief-fri-OvwK6R/docs/self-media/podcast/tools/render-friday-carousel-draft.mjs:450:22)
+      at Object.prepareDraft (file:///workspace/jcv-podcast/podcast/tools/testlib/friday-future-authority-fixture.mjs:349:26)
+      at async TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/friday-prereview-qa.test.mjs:50:3)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)
+
+test at podcast/tools/lib/friday-prereview-qa.test.mjs:67:3
+✖ coordinator refuses missing-QA before either paid review (1494.329542ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ENOENT[^]*card-qa\.config\.json/u. Input:
+  
+  '{"episode":"ep60","air_date":"2026-10-23","slot_type":"fri","exception":null,"expected_roles":["friday_carousel"],"sets":[{"role":"friday_carousel","label":"下週族群表態","status":"MISSING","status_scope":"inventory_only; episode-level verification is the outer status","images":0,"required_images":4,"missing":["下週族群風向/EP60-下週族群風向.html","下週族群風向/EP60-下週族群風向-01-封面.png","下週族群風向/EP60-下週族群風向-02-上週開獎.png","下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png","下週族群風向/EP60-下週族群風向-04-排行.png"]}],"scope":"card-production-only; does not imply recording, Notion or publishing","review_protocol":"friday-single-draft/v2","input_sha256":"3b76864149fe2cddc0cab7dcc907b4ec9db719b928f47edc001a076d75128761","source_sha256":{".tmp/post-close/latest.json":"3a69c3487870a656714c8ccf2f84ceecb06f8adc73692eedbfb0f10d7f65b655","data/card-jobs/ep60/latest.json":null,"data/raw/275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0.txt":"275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0","data/research-card-inputs/ep60/verified.json":"3480195d643add157bf1c0ae4234060c88ae0ef9cfcf151c3e9cc0e25db343d4","data/research-card-jobs/ep60/friday-release.jsonl":null,"data/strategy-evaluation/research-mainline-shadow-index.json":"faf4d2d79d11376507759b2ba4b93c7d11db0ff13d95109c401f9712a7edcbb4","data/strategy-evaluation/research-mainline-shadow-policy-v1.json":"43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307","data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json":"d9c858b85ed3b58a87846f1e24bf6786c3bf0decedf55573ad58fa80c7e7a783","ep40/biaotai-scan.json":"a0e0840bfcb47e1c6ef366f09cf09c5808e49ebef407fc87f318849ab93dc0e0","ep40/forecast-contracts.json":"a05afc43952ec850b1123e81967981d135ccc9c2006f5fec79f41c342e239ea4","ep40/published-calls.json":"53f819894e97912bb97563b428868ac67f703c661da25d2c756a6807b32df06e","ep42/biaotai-scan.json":"23ad36a057c9e4c85725ce9343a6b88d248c3cfb9e1f7e2984f478055fc062c7","ep42/forecast-contracts.json":"13a363b7319efcb41bc8c15c453667bc87582f1fa261dd55d93d87680341c0aa","ep42/published-calls.json":"6e1a68e41a40a027e94710f1a1579a00a78c16629f6959eaf603931f6b26ca89","ep42/verdicts.computed.json":"93ad29256d0883aa9a43c4da70d442ee0139a08c4353b6b241cde5336a90a9f1","ep44/biaotai-scan.json":"266d1e183ac5fb3ef8f74edbfb236239c989e75bb20202549ec7a75a1d89e72e","ep44/forecast-contracts.json":"0dcfb10904df6901e5ce20dc86f94da73459822e8a49e9c91337e2c49d258758","ep44/published-calls.json":"66dad6e7863ef241ba2cd4af0ae84429b6e9795a40153f129ac5ecf1bea6267e","ep44/verdicts.computed.json":"3b57094cc3cdcd1834ff10672a7bf7af3b644e5bf4abd745f38cc9eee862e5c4","ep46/biaotai-scan.json":"5efcdce4a53098601128996aa71c387058151246ceeb0b01aa9363f5a2244fca","ep46/forecast-contracts.json":"3a20a217572ca84a82c9b0a12f10f9265463e661ccc0b70de17448e34f0e5b05","ep46/published-calls.json":"8cd377b4a950db70dafa98f5b4b0382df60e204e7d2e55b8f89264ff9a0ce698","ep46/verdicts.computed.json":"0d1c0ac06ac1af9729eb8d69f756be89d3b82bc177168fb90b958817eff892b8","ep48/biaotai-scan.json":"a4d5af214a07477b53e1a457a54ffa90ad280388a4f29790933362b1eca13198","ep48/forecast-contracts.json":"7da4b1a6179a71999b2625c3355fc6880f44cbc342892710efe081454d00d749","ep48/published-calls.json":"64aaa57f80bc5e5c817a8056cc71c42709e430c5c9e2a1548a62ee1d2ed1a10b","ep48/verdicts.computed.json":"2ff0a3c0c1b0ce901c839374cf66ae00a3f2cd87c46996fefa6a01a8a5e795fa","ep50/biaotai-scan.json":"62ff2337269f8e7b5431d262017cda9e6989a86aec19f983ce1db8d103445e04","ep50/forecast-contracts.json":"7b88d865aea325dcb20190b2275f8dfbe045afea6257597df77d37cbec8f2918","ep50/published-calls.json":"c1b92ffdda1d361d58d9bd73c77c9b20c8018e05e7ade27aee297579e2c00191","ep50/verdicts.computed.json":"2515e7699a169f54d497b939ce132344abe18f665bce94daa306640f1c9136ba","ep52/biaotai-scan.json":"aed8120c86b38c3e8c347befa3de7ba560df8550c831fe1c9ca6df9620c4a442","ep52/forecast-contracts.json":"e36dc267f0d44231f5630d70289e558034c3f74c8191dc25d542cf38d99279db","ep52/published-calls.json":"a29c02f5d73390fb5467433f1030298c3e5b98dc045003bbccc5a20a968db4a1","ep52/verdicts.computed.json":"29483c3763433a7bbb6293027c81322704fd4a51f63f74d9e93fc10262073385","ep54/biaotai-scan.json":"b5d9f025fc63111b6c14e5ea75ea9390627aa6579ec64ff3e3cb6a2b24a44bf7","ep54/forecast-contracts.json":"3c81b471ce4ff35334fc90856e7a4c623bf1228e0a6d3673383ce451a7df5eee","ep54/published-calls.json":"f88a90091644d6b258116a72c54d3005d9769d6b9a898107a49455d4b0d8482f","ep54/reveal-scan-contract.json":"033ec02c8ac0ec38d23a5860d7d1c4119d75c8eee18d4c9edbdcb8fa65f7bc24","ep54/verdicts.computed.json":"54fd450fd7eee2f9ec9fe7190db9215014e9cdaf2fb1690c6ef8501f41c2e475","ep56/biaotai-scan.json":"89cda2a2a7328c9b2bf966573c4106788f23c95e2ede9f6664b11afd7d596d96","ep56/forecast-contracts.json":"4706660da36dd3c450ebca497899a850a84395592470bd855fbd98a10f569211","ep56/published-calls.json":"67a0ee6d76e445e2f62c05d88deb87a7d6ef3ca58a5a12c8a7a1fba0a1358a70","ep56/reveal-scan-contract.json":"ef5c304e842c263faea9835b1b4d6c7eee095ae68dcc6bce7a2bfec729e69754","ep56/verdicts.computed.json":"0d4fbecad4b5c816d0357bce782bfd70fc01e4b7bad24129b4963b904859d531","ep58/biaotai-scan.json":"938acb24826d8e69b30be67af5b15c182b0d6fd5c287e0814dd62f2d99f5928a","ep58/forecast-contracts.json":"e069f5e081dd1ba7f5e226242f618a6193e6e80e7c3f58e90f59ffc9e037142f","ep58/frozen-calls.json":"cf4ce73a9bd7b0bca6c29510b4cd74a9a309881c62e923e257570f3e84454e46","ep58/published-calls.json":"b1c51601b59749047d0a05143fcaa8c4c5e895799f167e35de747f0ec54d4b0d","ep58/reveal-scan-contract.json":"54746d3e806d9717b87bd606be3a9cce607fd9d70e33bfdf4f30ed46be3dc7e0","ep58/verdicts.computed.json":"ecabb0c84e6f0d1bd7f2aeca6d85558b28174c4a681eac8c233008f9ed7dfc16","ep59/EP59.txt":"8737aa873bda90ce5334ca1bf32c1f166d001ca257cde13e1e67ff6e6114a9d1","ep60/audience-brief.json":"a815ddf7830921319222c5602cf266d4cafead97b9df60249fc3ea4fb59b703a","ep60/biaotai-scan.json":"c130fadff17173c06895335b77e011fa711b06b55f7afaddae3e71a423b70afc","ep60/cowork/audience-brief-promotion.json":"c0794e3d69debac9a37aa9210592e391f7a9365a74f106dde3d85bb3032987df","ep60/cowork/brief.research.json":"3b76864149fe2cddc0cab7dcc907b4ec9db719b928f47edc001a076d75128761","ep60/cowork/method-snapshots/02456297d90a59dd5960f0064b860a1f49df261015d3e8c6cc942c01ffb27c6b.bin":"02456297d90a59dd5960f0064b860a1f49df261015d3e8c6cc942c01ffb27c6b","ep60/cowork/method-snapshots/2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e.bin":"2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e","ep60/cowork/method-snapshots/360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2.bin":"360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2","ep60/cowork/method-snapshots/4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24.bin":"4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24","ep60/cowork/method-snapshots/5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606.bin":"5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606","ep60/cowork/method-snapshots/6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0.bin":"6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0","ep60/cowork/method-snapshots/78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2.bin":"78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2","ep60/cowork/method-snapshots/87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9.bin":"87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9","ep60/cowork/method-snapshots/a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771.bin":"a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771","ep60/cowork/method-snapshots/b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023.bin":"b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023","ep60/cowork/method-snapshots/b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d.bin":"b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d","ep60/cowork/method-snapshots/cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83.bin":"cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83","ep60/cowork/method-snapshots/e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109.bin":"e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109","ep60/cowork/method-snapshots/efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3.bin":"efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3","ep60/cowork/method-snapshots/f6c7c9314705194ad57d5b493fa2febb17701840a8941717161532e4bceced0e.bin":"f6c7c9314705194ad57d5b493fa2febb17701840a8941717161532e4bceced0e","ep60/cowork/shared-research.json":"a17aa644ee96446ef7316d5ba85e2a306697bc37d5dec1c772ad54767280d82e","ep60/cowork/source-freeze.json":"fb575254e96f3fdbc6898c337f41a5a4e95ed459599399252b16b9a99405130f","ep60/cowork/staged/research-pack.md":"b29d11f7cd6d7f38d8811b6595a6306efe95aa749f47ae6e727f79035c07eeeb","ep60/definition-lock.json":"a18dee875cea3c6ec88f79407b792c8ececcf8f798a6f76761b03ab7eca7045e","ep60/editorial-intake-sources/postclose/market-pack.postclose.json":"d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b","ep60/editorial-intake-sources/postclose/mops-conferences-otc-202609.json":"74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf","ep60/editorial-intake-sources/postclose/mops-conferences-sii-202609.json":"fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad33f264324ec681a8","ep60/editorial-intake-sources/postclose/sector-board.postclose.json":"499a0664b59ee4359c346b8461972351cd973c74636954fd221aabd0afb2841d","ep60/editorial-intake-sources/preclose/market-pack.provisional.json":"e5c8fcfa9ace0ea99c702bfd1bf39fd79ff9c665f98d39fb2b1385724b37e72c","ep60/editorial-intake-sources/preclose/mops-conferences-otc-202609.json":"74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf","ep60/editorial-intake-sources/preclose/mops-conferences-sii-202609.json":"fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad'... 3784 more characters
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/friday-prereview-qa.test.mjs:110:12)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '{"episode":"ep60","air_date":"2026-10-23","slot_type":"fri","exception":null,"expected_roles":["friday_carousel"],"sets":[{"role":"friday_carousel","label":"下週族群表態","status":"MISSING","status_scope":"inventory_only; episode-level verification is the outer status","images":0,"required_images":4,"missing":["下週族群風向/EP60-下週族群風向.html","下週族群風向/EP60-下週族群風向-01-封面.png","下週族群風向/EP60-下週族群風向-02-上週開獎.png","下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png","下週族群風向/EP60-下週族群風向-04-排行.png"]}],"scope":"card-production-only; does not imply recording, Notion or publishing","review_protocol":"friday-single-draft/v2","input_sha256":"3b76864149fe2cddc0cab7dcc907b4ec9db719b928f47edc001a076d75128761","source_sha256":{".tmp/post-close/latest.json":"3a69c3487870a656714c8ccf2f84ceecb06f8adc73692eedbfb0f10d7f65b655","data/card-jobs/ep60/latest.json":null,"data/raw/275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0.txt":"275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0","data/research-card-inputs/ep60/verified.json":"3480195d643add157bf1c0ae4234060c88ae0ef9cfcf151c3e9cc0e25db343d4","data/research-card-jobs/ep60/friday-release.jsonl":null,"data/strategy-evaluation/research-mainline-shadow-index.json":"faf4d2d79d11376507759b2ba4b93c7d11db0ff13d95109c401f9712a7edcbb4","data/strategy-evaluation/research-mainline-shadow-policy-v1.json":"43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307","data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json":"d9c858b85ed3b58a87846f1e24bf6786c3bf0decedf55573ad58fa80c7e7a783","ep40/biaotai-scan.json":"a0e0840bfcb47e1c6ef366f09cf09c5808e49ebef407fc87f318849ab93dc0e0","ep40/forecast-contracts.json":"a05afc43952ec850b1123e81967981d135ccc9c2006f5fec79f41c342e239ea4","ep40/published-calls.json":"53f819894e97912bb97563b428868ac67f703c661da25d2c756a6807b32df06e","ep42/biaotai-scan.json":"23ad36a057c9e4c85725ce9343a6b88d248c3cfb9e1f7e2984f478055fc062c7","ep42/forecast-contracts.json":"13a363b7319efcb41bc8c15c453667bc87582f1fa261dd55d93d87680341c0aa","ep42/published-calls.json":"6e1a68e41a40a027e94710f1a1579a00a78c16629f6959eaf603931f6b26ca89","ep42/verdicts.computed.json":"93ad29256d0883aa9a43c4da70d442ee0139a08c4353b6b241cde5336a90a9f1","ep44/biaotai-scan.json":"266d1e183ac5fb3ef8f74edbfb236239c989e75bb20202549ec7a75a1d89e72e","ep44/forecast-contracts.json":"0dcfb10904df6901e5ce20dc86f94da73459822e8a49e9c91337e2c49d258758","ep44/published-calls.json":"66dad6e7863ef241ba2cd4af0ae84429b6e9795a40153f129ac5ecf1bea6267e","ep44/verdicts.computed.json":"3b57094cc3cdcd1834ff10672a7bf7af3b644e5bf4abd745f38cc9eee862e5c4","ep46/biaotai-scan.json":"5efcdce4a53098601128996aa71c387058151246ceeb0b01aa9363f5a2244fca","ep46/forecast-contracts.json":"3a20a217572ca84a82c9b0a12f10f9265463e661ccc0b70de17448e34f0e5b05","ep46/published-calls.json":"8cd377b4a950db70dafa98f5b4b0382df60e204e7d2e55b8f89264ff9a0ce698","ep46/verdicts.computed.json":"0d1c0ac06ac1af9729eb8d69f756be89d3b82bc177168fb90b958817eff892b8","ep48/biaotai-scan.json":"a4d5af214a07477b53e1a457a54ffa90ad280388a4f29790933362b1eca13198","ep48/forecast-contracts.json":"7da4b1a6179a71999b2625c3355fc6880f44cbc342892710efe081454d00d749","ep48/published-calls.json":"64aaa57f80bc5e5c817a8056cc71c42709e430c5c9e2a1548a62ee1d2ed1a10b","ep48/verdicts.computed.json":"2ff0a3c0c1b0ce901c839374cf66ae00a3f2cd87c46996fefa6a01a8a5e795fa","ep50/biaotai-scan.json":"62ff2337269f8e7b5431d262017cda9e6989a86aec19f983ce1db8d103445e04","ep50/forecast-contracts.json":"7b88d865aea325dcb20190b2275f8dfbe045afea6257597df77d37cbec8f2918","ep50/published-calls.json":"c1b92ffdda1d361d58d9bd73c77c9b20c8018e05e7ade27aee297579e2c00191","ep50/verdicts.computed.json":"2515e7699a169f54d497b939ce132344abe18f665bce94daa306640f1c9136ba","ep52/biaotai-scan.json":"aed8120c86b38c3e8c347befa3de7ba560df8550c831fe1c9ca6df9620c4a442","ep52/forecast-contracts.json":"e36dc267f0d44231f5630d70289e558034c3f74c8191dc25d542cf38d99279db","ep52/published-calls.json":"a29c02f5d73390fb5467433f1030298c3e5b98dc045003bbccc5a20a968db4a1","ep52/verdicts.computed.json":"29483c3763433a7bbb6293027c81322704fd4a51f63f74d9e93fc10262073385","ep54/biaotai-scan.json":"b5d9f025fc63111b6c14e5ea75ea9390627aa6579ec64ff3e3cb6a2b24a44bf7","ep54/forecast-contracts.json":"3c81b471ce4ff35334fc90856e7a4c623bf1228e0a6d3673383ce451a7df5eee","ep54/published-calls.json":"f88a90091644d6b258116a72c54d3005d9769d6b9a898107a49455d4b0d8482f","ep54/reveal-scan-contract.json":"033ec02c8ac0ec38d23a5860d7d1c4119d75c8eee18d4c9edbdcb8fa65f7bc24","ep54/verdicts.computed.json":"54fd450fd7eee2f9ec9fe7190db9215014e9cdaf2fb1690c6ef8501f41c2e475","ep56/biaotai-scan.json":"89cda2a2a7328c9b2bf966573c4106788f23c95e2ede9f6664b11afd7d596d96","ep56/forecast-contracts.json":"4706660da36dd3c450ebca497899a850a84395592470bd855fbd98a10f569211","ep56/published-calls.json":"67a0ee6d76e445e2f62c05d88deb87a7d6ef3ca58a5a12c8a7a1fba0a1358a70","ep56/reveal-scan-contract.json":"ef5c304e842c263faea9835b1b4d6c7eee095ae68dcc6bce7a2bfec729e69754","ep56/verdicts.computed.json":"0d4fbecad4b5c816d0357bce782bfd70fc01e4b7bad24129b4963b904859d531","ep58/biaotai-scan.json":"938acb24826d8e69b30be67af5b15c182b0d6fd5c287e0814dd62f2d99f5928a","ep58/forecast-contracts.json":"e069f5e081dd1ba7f5e226242f618a6193e6e80e7c3f58e90f59ffc9e037142f","ep58/frozen-calls.json":"cf4ce73a9bd7b0bca6c29510b4cd74a9a309881c62e923e257570f3e84454e46","ep58/published-calls.json":"b1c51601b59749047d0a05143fcaa8c4c5e895799f167e35de747f0ec54d4b0d","ep58/reveal-scan-contract.json":"54746d3e806d9717b87bd606be3a9cce607fd9d70e33bfdf4f30ed46be3dc7e0","ep58/verdicts.computed.json":"ecabb0c84e6f0d1bd7f2aeca6d85558b28174c4a681eac8c233008f9ed7dfc16","ep59/EP59.txt":"8737aa873bda90ce5334ca1bf32c1f166d001ca257cde13e1e67ff6e6114a9d1","ep60/audience-brief.json":"a815ddf7830921319222c5602cf266d4cafead97b9df60249fc3ea4fb59b703a","ep60/biaotai-scan.json":"c130fadff17173c06895335b77e011fa711b06b55f7afaddae3e71a423b70afc","ep60/cowork/audience-brief-promotion.json":"c0794e3d69debac9a37aa9210592e391f7a9365a74f106dde3d85bb3032987df","ep60/cowork/brief.research.json":"3b76864149fe2cddc0cab7dcc907b4ec9db719b928f47edc001a076d75128761","ep60/cowork/method-snapshots/02456297d90a59dd5960f0064b860a1f49df261015d3e8c6cc942c01ffb27c6b.bin":"02456297d90a59dd5960f0064b860a1f49df261015d3e8c6cc942c01ffb27c6b","ep60/cowork/method-snapshots/2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e.bin":"2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e","ep60/cowork/method-snapshots/360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2.bin":"360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2","ep60/cowork/method-snapshots/4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24.bin":"4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24","ep60/cowork/method-snapshots/5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606.bin":"5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606","ep60/cowork/method-snapshots/6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0.bin":"6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0","ep60/cowork/method-snapshots/78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2.bin":"78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2","ep60/cowork/method-snapshots/87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9.bin":"87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9","ep60/cowork/method-snapshots/a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771.bin":"a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771","ep60/cowork/method-snapshots/b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023.bin":"b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023","ep60/cowork/method-snapshots/b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d.bin":"b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d","ep60/cowork/method-snapshots/cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83.bin":"cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83","ep60/cowork/method-snapshots/e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109.bin":"e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109","ep60/cowork/method-snapshots/efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3.bin":"efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3","ep60/cowork/method-snapshots/f6c7c9314705194ad57d5b493fa2febb17701840a8941717161532e4bceced0e.bin":"f6c7c9314705194ad57d5b493fa2febb17701840a8941717161532e4bceced0e","ep60/cowork/shared-research.json":"a17aa644ee96446ef7316d5ba85e2a306697bc37d5dec1c772ad54767280d82e","ep60/cowork/source-freeze.json":"fb575254e96f3fdbc6898c337f41a5a4e95ed459599399252b16b9a99405130f","ep60/cowork/staged/research-pack.md":"b29d11f7cd6d7f38d8811b6595a6306efe95aa749f47ae6e727f79035c07eeeb","ep60/definition-lock.json":"a18dee875cea3c6ec88f79407b792c8ececcf8f798a6f76761b03ab7eca7045e","ep60/editorial-intake-sources/postclose/market-pack.postclose.json":"d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b","ep60/editorial-intake-sources/postclose/mops-conferences-otc-202609.json":"74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf","ep60/editorial-intake-sources/postclose/mops-conferences-sii-202609.json":"fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad33f264324ec681a8","ep60/editorial-intake-sources/postclose/sector-board.postclose.json":"499a0664b59ee4359c346b8461972351cd973c74636954fd221aabd0afb2841d","ep60/editorial-intake-sources/preclose/market-pack.provisional.json":"e5c8fcfa9ace0ea99c702bfd1bf39fd79ff9c665f98d39fb2b1385724b37e72c","ep60/editorial-intake-sources/preclose/mops-conferences-otc-202609.json":"74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf","ep60/editorial-intake-sources/preclose/mops-conferences-sii-202609.json":"fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad'... 3784 more characters,
+    expected: /ENOENT[^]*card-qa\.config\.json/u,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at podcast/tools/lib/friday-prereview-qa.test.mjs:67:3
+✖ coordinator refuses wrong-number before either paid review (1454.762304ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /FRIDAY_PREREVIEW_QA: rendered original drift: ep60\/下週族群風向\/EP60-下週族群風向\.html/u. Input:
+  
+  '{"episode":"ep60","air_date":"2026-10-23","slot_type":"fri","exception":null,"expected_roles":["friday_carousel"],"sets":[{"role":"friday_carousel","label":"下週族群表態","status":"MISSING","status_scope":"inventory_only; episode-level verification is the outer status","images":0,"required_images":4,"missing":["下週族群風向/EP60-下週族群風向.html","下週族群風向/EP60-下週族群風向-01-封面.png","下週族群風向/EP60-下週族群風向-02-上週開獎.png","下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png","下週族群風向/EP60-下週族群風向-04-排行.png"]}],"scope":"card-production-only; does not imply recording, Notion or publishing","review_protocol":"friday-single-draft/v2","input_sha256":"3b76864149fe2cddc0cab7dcc907b4ec9db719b928f47edc001a076d75128761","source_sha256":{".tmp/post-close/latest.json":"3a69c3487870a656714c8ccf2f84ceecb06f8adc73692eedbfb0f10d7f65b655","data/card-jobs/ep60/latest.json":null,"data/raw/275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0.txt":"275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0","data/research-card-inputs/ep60/verified.json":"3480195d643add157bf1c0ae4234060c88ae0ef9cfcf151c3e9cc0e25db343d4","data/research-card-jobs/ep60/friday-release.jsonl":null,"data/strategy-evaluation/research-mainline-shadow-index.json":"faf4d2d79d11376507759b2ba4b93c7d11db0ff13d95109c401f9712a7edcbb4","data/strategy-evaluation/research-mainline-shadow-policy-v1.json":"43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307","data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json":"d9c858b85ed3b58a87846f1e24bf6786c3bf0decedf55573ad58fa80c7e7a783","ep40/biaotai-scan.json":"a0e0840bfcb47e1c6ef366f09cf09c5808e49ebef407fc87f318849ab93dc0e0","ep40/forecast-contracts.json":"a05afc43952ec850b1123e81967981d135ccc9c2006f5fec79f41c342e239ea4","ep40/published-calls.json":"53f819894e97912bb97563b428868ac67f703c661da25d2c756a6807b32df06e","ep42/biaotai-scan.json":"23ad36a057c9e4c85725ce9343a6b88d248c3cfb9e1f7e2984f478055fc062c7","ep42/forecast-contracts.json":"13a363b7319efcb41bc8c15c453667bc87582f1fa261dd55d93d87680341c0aa","ep42/published-calls.json":"6e1a68e41a40a027e94710f1a1579a00a78c16629f6959eaf603931f6b26ca89","ep42/verdicts.computed.json":"93ad29256d0883aa9a43c4da70d442ee0139a08c4353b6b241cde5336a90a9f1","ep44/biaotai-scan.json":"266d1e183ac5fb3ef8f74edbfb236239c989e75bb20202549ec7a75a1d89e72e","ep44/forecast-contracts.json":"0dcfb10904df6901e5ce20dc86f94da73459822e8a49e9c91337e2c49d258758","ep44/published-calls.json":"66dad6e7863ef241ba2cd4af0ae84429b6e9795a40153f129ac5ecf1bea6267e","ep44/verdicts.computed.json":"3b57094cc3cdcd1834ff10672a7bf7af3b644e5bf4abd745f38cc9eee862e5c4","ep46/biaotai-scan.json":"5efcdce4a53098601128996aa71c387058151246ceeb0b01aa9363f5a2244fca","ep46/forecast-contracts.json":"3a20a217572ca84a82c9b0a12f10f9265463e661ccc0b70de17448e34f0e5b05","ep46/published-calls.json":"8cd377b4a950db70dafa98f5b4b0382df60e204e7d2e55b8f89264ff9a0ce698","ep46/verdicts.computed.json":"0d1c0ac06ac1af9729eb8d69f756be89d3b82bc177168fb90b958817eff892b8","ep48/biaotai-scan.json":"a4d5af214a07477b53e1a457a54ffa90ad280388a4f29790933362b1eca13198","ep48/forecast-contracts.json":"7da4b1a6179a71999b2625c3355fc6880f44cbc342892710efe081454d00d749","ep48/published-calls.json":"64aaa57f80bc5e5c817a8056cc71c42709e430c5c9e2a1548a62ee1d2ed1a10b","ep48/verdicts.computed.json":"2ff0a3c0c1b0ce901c839374cf66ae00a3f2cd87c46996fefa6a01a8a5e795fa","ep50/biaotai-scan.json":"62ff2337269f8e7b5431d262017cda9e6989a86aec19f983ce1db8d103445e04","ep50/forecast-contracts.json":"7b88d865aea325dcb20190b2275f8dfbe045afea6257597df77d37cbec8f2918","ep50/published-calls.json":"c1b92ffdda1d361d58d9bd73c77c9b20c8018e05e7ade27aee297579e2c00191","ep50/verdicts.computed.json":"2515e7699a169f54d497b939ce132344abe18f665bce94daa306640f1c9136ba","ep52/biaotai-scan.json":"aed8120c86b38c3e8c347befa3de7ba560df8550c831fe1c9ca6df9620c4a442","ep52/forecast-contracts.json":"e36dc267f0d44231f5630d70289e558034c3f74c8191dc25d542cf38d99279db","ep52/published-calls.json":"a29c02f5d73390fb5467433f1030298c3e5b98dc045003bbccc5a20a968db4a1","ep52/verdicts.computed.json":"29483c3763433a7bbb6293027c81322704fd4a51f63f74d9e93fc10262073385","ep54/biaotai-scan.json":"b5d9f025fc63111b6c14e5ea75ea9390627aa6579ec64ff3e3cb6a2b24a44bf7","ep54/forecast-contracts.json":"3c81b471ce4ff35334fc90856e7a4c623bf1228e0a6d3673383ce451a7df5eee","ep54/published-calls.json":"f88a90091644d6b258116a72c54d3005d9769d6b9a898107a49455d4b0d8482f","ep54/reveal-scan-contract.json":"033ec02c8ac0ec38d23a5860d7d1c4119d75c8eee18d4c9edbdcb8fa65f7bc24","ep54/verdicts.computed.json":"54fd450fd7eee2f9ec9fe7190db9215014e9cdaf2fb1690c6ef8501f41c2e475","ep56/biaotai-scan.json":"89cda2a2a7328c9b2bf966573c4106788f23c95e2ede9f6664b11afd7d596d96","ep56/forecast-contracts.json":"4706660da36dd3c450ebca497899a850a84395592470bd855fbd98a10f569211","ep56/published-calls.json":"67a0ee6d76e445e2f62c05d88deb87a7d6ef3ca58a5a12c8a7a1fba0a1358a70","ep56/reveal-scan-contract.json":"ef5c304e842c263faea9835b1b4d6c7eee095ae68dcc6bce7a2bfec729e69754","ep56/verdicts.computed.json":"0d4fbecad4b5c816d0357bce782bfd70fc01e4b7bad24129b4963b904859d531","ep58/biaotai-scan.json":"938acb24826d8e69b30be67af5b15c182b0d6fd5c287e0814dd62f2d99f5928a","ep58/forecast-contracts.json":"e069f5e081dd1ba7f5e226242f618a6193e6e80e7c3f58e90f59ffc9e037142f","ep58/frozen-calls.json":"cf4ce73a9bd7b0bca6c29510b4cd74a9a309881c62e923e257570f3e84454e46","ep58/published-calls.json":"b1c51601b59749047d0a05143fcaa8c4c5e895799f167e35de747f0ec54d4b0d","ep58/reveal-scan-contract.json":"54746d3e806d9717b87bd606be3a9cce607fd9d70e33bfdf4f30ed46be3dc7e0","ep58/verdicts.computed.json":"ecabb0c84e6f0d1bd7f2aeca6d85558b28174c4a681eac8c233008f9ed7dfc16","ep59/EP59.txt":"8737aa873bda90ce5334ca1bf32c1f166d001ca257cde13e1e67ff6e6114a9d1","ep60/audience-brief.json":"a815ddf7830921319222c5602cf266d4cafead97b9df60249fc3ea4fb59b703a","ep60/biaotai-scan.json":"c130fadff17173c06895335b77e011fa711b06b55f7afaddae3e71a423b70afc","ep60/cowork/audience-brief-promotion.json":"c59cd798581141106f47a1eb8f971d8cb2455a476a8d0b7639cf34932f15c104","ep60/cowork/brief.research.json":"3b76864149fe2cddc0cab7dcc907b4ec9db719b928f47edc001a076d75128761","ep60/cowork/method-snapshots/02456297d90a59dd5960f0064b860a1f49df261015d3e8c6cc942c01ffb27c6b.bin":"02456297d90a59dd5960f0064b860a1f49df261015d3e8c6cc942c01ffb27c6b","ep60/cowork/method-snapshots/2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e.bin":"2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e","ep60/cowork/method-snapshots/360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2.bin":"360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2","ep60/cowork/method-snapshots/4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24.bin":"4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24","ep60/cowork/method-snapshots/5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606.bin":"5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606","ep60/cowork/method-snapshots/6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0.bin":"6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0","ep60/cowork/method-snapshots/78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2.bin":"78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2","ep60/cowork/method-snapshots/87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9.bin":"87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9","ep60/cowork/method-snapshots/a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771.bin":"a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771","ep60/cowork/method-snapshots/b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023.bin":"b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023","ep60/cowork/method-snapshots/b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d.bin":"b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d","ep60/cowork/method-snapshots/cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83.bin":"cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83","ep60/cowork/method-snapshots/e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109.bin":"e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109","ep60/cowork/method-snapshots/efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3.bin":"efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3","ep60/cowork/method-snapshots/f6c7c9314705194ad57d5b493fa2febb17701840a8941717161532e4bceced0e.bin":"f6c7c9314705194ad57d5b493fa2febb17701840a8941717161532e4bceced0e","ep60/cowork/shared-research.json":"a17aa644ee96446ef7316d5ba85e2a306697bc37d5dec1c772ad54767280d82e","ep60/cowork/source-freeze.json":"fb575254e96f3fdbc6898c337f41a5a4e95ed459599399252b16b9a99405130f","ep60/cowork/staged/research-pack.md":"b29d11f7cd6d7f38d8811b6595a6306efe95aa749f47ae6e727f79035c07eeeb","ep60/definition-lock.json":"a18dee875cea3c6ec88f79407b792c8ececcf8f798a6f76761b03ab7eca7045e","ep60/editorial-intake-sources/postclose/market-pack.postclose.json":"d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b","ep60/editorial-intake-sources/postclose/mops-conferences-otc-202609.json":"74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf","ep60/editorial-intake-sources/postclose/mops-conferences-sii-202609.json":"fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad33f264324ec681a8","ep60/editorial-intake-sources/postclose/sector-board.postclose.json":"499a0664b59ee4359c346b8461972351cd973c74636954fd221aabd0afb2841d","ep60/editorial-intake-sources/preclose/market-pack.provisional.json":"e5c8fcfa9ace0ea99c702bfd1bf39fd79ff9c665f98d39fb2b1385724b37e72c","ep60/editorial-intake-sources/preclose/mops-conferences-otc-202609.json":"74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf","ep60/editorial-intake-sources/preclose/mops-conferences-sii-202609.json":"fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad'... 3784 more characters
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/friday-prereview-qa.test.mjs:110:12)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '{"episode":"ep60","air_date":"2026-10-23","slot_type":"fri","exception":null,"expected_roles":["friday_carousel"],"sets":[{"role":"friday_carousel","label":"下週族群表態","status":"MISSING","status_scope":"inventory_only; episode-level verification is the outer status","images":0,"required_images":4,"missing":["下週族群風向/EP60-下週族群風向.html","下週族群風向/EP60-下週族群風向-01-封面.png","下週族群風向/EP60-下週族群風向-02-上週開獎.png","下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png","下週族群風向/EP60-下週族群風向-04-排行.png"]}],"scope":"card-production-only; does not imply recording, Notion or publishing","review_protocol":"friday-single-draft/v2","input_sha256":"3b76864149fe2cddc0cab7dcc907b4ec9db719b928f47edc001a076d75128761","source_sha256":{".tmp/post-close/latest.json":"3a69c3487870a656714c8ccf2f84ceecb06f8adc73692eedbfb0f10d7f65b655","data/card-jobs/ep60/latest.json":null,"data/raw/275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0.txt":"275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0","data/research-card-inputs/ep60/verified.json":"3480195d643add157bf1c0ae4234060c88ae0ef9cfcf151c3e9cc0e25db343d4","data/research-card-jobs/ep60/friday-release.jsonl":null,"data/strategy-evaluation/research-mainline-shadow-index.json":"faf4d2d79d11376507759b2ba4b93c7d11db0ff13d95109c401f9712a7edcbb4","data/strategy-evaluation/research-mainline-shadow-policy-v1.json":"43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307","data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json":"d9c858b85ed3b58a87846f1e24bf6786c3bf0decedf55573ad58fa80c7e7a783","ep40/biaotai-scan.json":"a0e0840bfcb47e1c6ef366f09cf09c5808e49ebef407fc87f318849ab93dc0e0","ep40/forecast-contracts.json":"a05afc43952ec850b1123e81967981d135ccc9c2006f5fec79f41c342e239ea4","ep40/published-calls.json":"53f819894e97912bb97563b428868ac67f703c661da25d2c756a6807b32df06e","ep42/biaotai-scan.json":"23ad36a057c9e4c85725ce9343a6b88d248c3cfb9e1f7e2984f478055fc062c7","ep42/forecast-contracts.json":"13a363b7319efcb41bc8c15c453667bc87582f1fa261dd55d93d87680341c0aa","ep42/published-calls.json":"6e1a68e41a40a027e94710f1a1579a00a78c16629f6959eaf603931f6b26ca89","ep42/verdicts.computed.json":"93ad29256d0883aa9a43c4da70d442ee0139a08c4353b6b241cde5336a90a9f1","ep44/biaotai-scan.json":"266d1e183ac5fb3ef8f74edbfb236239c989e75bb20202549ec7a75a1d89e72e","ep44/forecast-contracts.json":"0dcfb10904df6901e5ce20dc86f94da73459822e8a49e9c91337e2c49d258758","ep44/published-calls.json":"66dad6e7863ef241ba2cd4af0ae84429b6e9795a40153f129ac5ecf1bea6267e","ep44/verdicts.computed.json":"3b57094cc3cdcd1834ff10672a7bf7af3b644e5bf4abd745f38cc9eee862e5c4","ep46/biaotai-scan.json":"5efcdce4a53098601128996aa71c387058151246ceeb0b01aa9363f5a2244fca","ep46/forecast-contracts.json":"3a20a217572ca84a82c9b0a12f10f9265463e661ccc0b70de17448e34f0e5b05","ep46/published-calls.json":"8cd377b4a950db70dafa98f5b4b0382df60e204e7d2e55b8f89264ff9a0ce698","ep46/verdicts.computed.json":"0d1c0ac06ac1af9729eb8d69f756be89d3b82bc177168fb90b958817eff892b8","ep48/biaotai-scan.json":"a4d5af214a07477b53e1a457a54ffa90ad280388a4f29790933362b1eca13198","ep48/forecast-contracts.json":"7da4b1a6179a71999b2625c3355fc6880f44cbc342892710efe081454d00d749","ep48/published-calls.json":"64aaa57f80bc5e5c817a8056cc71c42709e430c5c9e2a1548a62ee1d2ed1a10b","ep48/verdicts.computed.json":"2ff0a3c0c1b0ce901c839374cf66ae00a3f2cd87c46996fefa6a01a8a5e795fa","ep50/biaotai-scan.json":"62ff2337269f8e7b5431d262017cda9e6989a86aec19f983ce1db8d103445e04","ep50/forecast-contracts.json":"7b88d865aea325dcb20190b2275f8dfbe045afea6257597df77d37cbec8f2918","ep50/published-calls.json":"c1b92ffdda1d361d58d9bd73c77c9b20c8018e05e7ade27aee297579e2c00191","ep50/verdicts.computed.json":"2515e7699a169f54d497b939ce132344abe18f665bce94daa306640f1c9136ba","ep52/biaotai-scan.json":"aed8120c86b38c3e8c347befa3de7ba560df8550c831fe1c9ca6df9620c4a442","ep52/forecast-contracts.json":"e36dc267f0d44231f5630d70289e558034c3f74c8191dc25d542cf38d99279db","ep52/published-calls.json":"a29c02f5d73390fb5467433f1030298c3e5b98dc045003bbccc5a20a968db4a1","ep52/verdicts.computed.json":"29483c3763433a7bbb6293027c81322704fd4a51f63f74d9e93fc10262073385","ep54/biaotai-scan.json":"b5d9f025fc63111b6c14e5ea75ea9390627aa6579ec64ff3e3cb6a2b24a44bf7","ep54/forecast-contracts.json":"3c81b471ce4ff35334fc90856e7a4c623bf1228e0a6d3673383ce451a7df5eee","ep54/published-calls.json":"f88a90091644d6b258116a72c54d3005d9769d6b9a898107a49455d4b0d8482f","ep54/reveal-scan-contract.json":"033ec02c8ac0ec38d23a5860d7d1c4119d75c8eee18d4c9edbdcb8fa65f7bc24","ep54/verdicts.computed.json":"54fd450fd7eee2f9ec9fe7190db9215014e9cdaf2fb1690c6ef8501f41c2e475","ep56/biaotai-scan.json":"89cda2a2a7328c9b2bf966573c4106788f23c95e2ede9f6664b11afd7d596d96","ep56/forecast-contracts.json":"4706660da36dd3c450ebca497899a850a84395592470bd855fbd98a10f569211","ep56/published-calls.json":"67a0ee6d76e445e2f62c05d88deb87a7d6ef3ca58a5a12c8a7a1fba0a1358a70","ep56/reveal-scan-contract.json":"ef5c304e842c263faea9835b1b4d6c7eee095ae68dcc6bce7a2bfec729e69754","ep56/verdicts.computed.json":"0d4fbecad4b5c816d0357bce782bfd70fc01e4b7bad24129b4963b904859d531","ep58/biaotai-scan.json":"938acb24826d8e69b30be67af5b15c182b0d6fd5c287e0814dd62f2d99f5928a","ep58/forecast-contracts.json":"e069f5e081dd1ba7f5e226242f618a6193e6e80e7c3f58e90f59ffc9e037142f","ep58/frozen-calls.json":"cf4ce73a9bd7b0bca6c29510b4cd74a9a309881c62e923e257570f3e84454e46","ep58/published-calls.json":"b1c51601b59749047d0a05143fcaa8c4c5e895799f167e35de747f0ec54d4b0d","ep58/reveal-scan-contract.json":"54746d3e806d9717b87bd606be3a9cce607fd9d70e33bfdf4f30ed46be3dc7e0","ep58/verdicts.computed.json":"ecabb0c84e6f0d1bd7f2aeca6d85558b28174c4a681eac8c233008f9ed7dfc16","ep59/EP59.txt":"8737aa873bda90ce5334ca1bf32c1f166d001ca257cde13e1e67ff6e6114a9d1","ep60/audience-brief.json":"a815ddf7830921319222c5602cf266d4cafead97b9df60249fc3ea4fb59b703a","ep60/biaotai-scan.json":"c130fadff17173c06895335b77e011fa711b06b55f7afaddae3e71a423b70afc","ep60/cowork/audience-brief-promotion.json":"c59cd798581141106f47a1eb8f971d8cb2455a476a8d0b7639cf34932f15c104","ep60/cowork/brief.research.json":"3b76864149fe2cddc0cab7dcc907b4ec9db719b928f47edc001a076d75128761","ep60/cowork/method-snapshots/02456297d90a59dd5960f0064b860a1f49df261015d3e8c6cc942c01ffb27c6b.bin":"02456297d90a59dd5960f0064b860a1f49df261015d3e8c6cc942c01ffb27c6b","ep60/cowork/method-snapshots/2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e.bin":"2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e","ep60/cowork/method-snapshots/360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2.bin":"360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2","ep60/cowork/method-snapshots/4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24.bin":"4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24","ep60/cowork/method-snapshots/5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606.bin":"5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606","ep60/cowork/method-snapshots/6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0.bin":"6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0","ep60/cowork/method-snapshots/78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2.bin":"78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2","ep60/cowork/method-snapshots/87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9.bin":"87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9","ep60/cowork/method-snapshots/a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771.bin":"a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771","ep60/cowork/method-snapshots/b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023.bin":"b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023","ep60/cowork/method-snapshots/b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d.bin":"b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d","ep60/cowork/method-snapshots/cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83.bin":"cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83","ep60/cowork/method-snapshots/e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109.bin":"e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109","ep60/cowork/method-snapshots/efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3.bin":"efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3","ep60/cowork/method-snapshots/f6c7c9314705194ad57d5b493fa2febb17701840a8941717161532e4bceced0e.bin":"f6c7c9314705194ad57d5b493fa2febb17701840a8941717161532e4bceced0e","ep60/cowork/shared-research.json":"a17aa644ee96446ef7316d5ba85e2a306697bc37d5dec1c772ad54767280d82e","ep60/cowork/source-freeze.json":"fb575254e96f3fdbc6898c337f41a5a4e95ed459599399252b16b9a99405130f","ep60/cowork/staged/research-pack.md":"b29d11f7cd6d7f38d8811b6595a6306efe95aa749f47ae6e727f79035c07eeeb","ep60/definition-lock.json":"a18dee875cea3c6ec88f79407b792c8ececcf8f798a6f76761b03ab7eca7045e","ep60/editorial-intake-sources/postclose/market-pack.postclose.json":"d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b","ep60/editorial-intake-sources/postclose/mops-conferences-otc-202609.json":"74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf","ep60/editorial-intake-sources/postclose/mops-conferences-sii-202609.json":"fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad33f264324ec681a8","ep60/editorial-intake-sources/postclose/sector-board.postclose.json":"499a0664b59ee4359c346b8461972351cd973c74636954fd221aabd0afb2841d","ep60/editorial-intake-sources/preclose/market-pack.provisional.json":"e5c8fcfa9ace0ea99c702bfd1bf39fd79ff9c665f98d39fb2b1385724b37e72c","ep60/editorial-intake-sources/preclose/mops-conferences-otc-202609.json":"74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf","ep60/editorial-intake-sources/preclose/mops-conferences-sii-202609.json":"fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad'... 3784 more characters,
+    expected: /FRIDAY_PREREVIEW_QA: rendered original drift: ep60\/下週族群風向\/EP60-下週族群風向\.html/u,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at podcast/tools/lib/friday-prereview-qa.test.mjs:67:3
+✖ coordinator refuses OS-fallback-drift before either paid review (1511.918853ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /font|platformFonts/u. Input:
+  
+  '{"episode":"ep60","air_date":"2026-10-23","slot_type":"fri","exception":null,"expected_roles":["friday_carousel"],"sets":[{"role":"friday_carousel","label":"下週族群表態","status":"MISSING","status_scope":"inventory_only; episode-level verification is the outer status","images":0,"required_images":4,"missing":["下週族群風向/EP60-下週族群風向.html","下週族群風向/EP60-下週族群風向-01-封面.png","下週族群風向/EP60-下週族群風向-02-上週開獎.png","下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png","下週族群風向/EP60-下週族群風向-04-排行.png"]}],"scope":"card-production-only; does not imply recording, Notion or publishing","review_protocol":"friday-single-draft/v2","input_sha256":"3b76864149fe2cddc0cab7dcc907b4ec9db719b928f47edc001a076d75128761","source_sha256":{".tmp/post-close/latest.json":"3a69c3487870a656714c8ccf2f84ceecb06f8adc73692eedbfb0f10d7f65b655","data/card-jobs/ep60/latest.json":null,"data/raw/275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0.txt":"275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0","data/research-card-inputs/ep60/verified.json":"3480195d643add157bf1c0ae4234060c88ae0ef9cfcf151c3e9cc0e25db343d4","data/research-card-jobs/ep60/friday-release.jsonl":null,"data/strategy-evaluation/research-mainline-shadow-index.json":"faf4d2d79d11376507759b2ba4b93c7d11db0ff13d95109c401f9712a7edcbb4","data/strategy-evaluation/research-mainline-shadow-policy-v1.json":"43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307","data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json":"d9c858b85ed3b58a87846f1e24bf6786c3bf0decedf55573ad58fa80c7e7a783","ep40/biaotai-scan.json":"a0e0840bfcb47e1c6ef366f09cf09c5808e49ebef407fc87f318849ab93dc0e0","ep40/forecast-contracts.json":"a05afc43952ec850b1123e81967981d135ccc9c2006f5fec79f41c342e239ea4","ep40/published-calls.json":"53f819894e97912bb97563b428868ac67f703c661da25d2c756a6807b32df06e","ep42/biaotai-scan.json":"23ad36a057c9e4c85725ce9343a6b88d248c3cfb9e1f7e2984f478055fc062c7","ep42/forecast-contracts.json":"13a363b7319efcb41bc8c15c453667bc87582f1fa261dd55d93d87680341c0aa","ep42/published-calls.json":"6e1a68e41a40a027e94710f1a1579a00a78c16629f6959eaf603931f6b26ca89","ep42/verdicts.computed.json":"93ad29256d0883aa9a43c4da70d442ee0139a08c4353b6b241cde5336a90a9f1","ep44/biaotai-scan.json":"266d1e183ac5fb3ef8f74edbfb236239c989e75bb20202549ec7a75a1d89e72e","ep44/forecast-contracts.json":"0dcfb10904df6901e5ce20dc86f94da73459822e8a49e9c91337e2c49d258758","ep44/published-calls.json":"66dad6e7863ef241ba2cd4af0ae84429b6e9795a40153f129ac5ecf1bea6267e","ep44/verdicts.computed.json":"3b57094cc3cdcd1834ff10672a7bf7af3b644e5bf4abd745f38cc9eee862e5c4","ep46/biaotai-scan.json":"5efcdce4a53098601128996aa71c387058151246ceeb0b01aa9363f5a2244fca","ep46/forecast-contracts.json":"3a20a217572ca84a82c9b0a12f10f9265463e661ccc0b70de17448e34f0e5b05","ep46/published-calls.json":"8cd377b4a950db70dafa98f5b4b0382df60e204e7d2e55b8f89264ff9a0ce698","ep46/verdicts.computed.json":"0d1c0ac06ac1af9729eb8d69f756be89d3b82bc177168fb90b958817eff892b8","ep48/biaotai-scan.json":"a4d5af214a07477b53e1a457a54ffa90ad280388a4f29790933362b1eca13198","ep48/forecast-contracts.json":"7da4b1a6179a71999b2625c3355fc6880f44cbc342892710efe081454d00d749","ep48/published-calls.json":"64aaa57f80bc5e5c817a8056cc71c42709e430c5c9e2a1548a62ee1d2ed1a10b","ep48/verdicts.computed.json":"2ff0a3c0c1b0ce901c839374cf66ae00a3f2cd87c46996fefa6a01a8a5e795fa","ep50/biaotai-scan.json":"62ff2337269f8e7b5431d262017cda9e6989a86aec19f983ce1db8d103445e04","ep50/forecast-contracts.json":"7b88d865aea325dcb20190b2275f8dfbe045afea6257597df77d37cbec8f2918","ep50/published-calls.json":"c1b92ffdda1d361d58d9bd73c77c9b20c8018e05e7ade27aee297579e2c00191","ep50/verdicts.computed.json":"2515e7699a169f54d497b939ce132344abe18f665bce94daa306640f1c9136ba","ep52/biaotai-scan.json":"aed8120c86b38c3e8c347befa3de7ba560df8550c831fe1c9ca6df9620c4a442","ep52/forecast-contracts.json":"e36dc267f0d44231f5630d70289e558034c3f74c8191dc25d542cf38d99279db","ep52/published-calls.json":"a29c02f5d73390fb5467433f1030298c3e5b98dc045003bbccc5a20a968db4a1","ep52/verdicts.computed.json":"29483c3763433a7bbb6293027c81322704fd4a51f63f74d9e93fc10262073385","ep54/biaotai-scan.json":"b5d9f025fc63111b6c14e5ea75ea9390627aa6579ec64ff3e3cb6a2b24a44bf7","ep54/forecast-contracts.json":"3c81b471ce4ff35334fc90856e7a4c623bf1228e0a6d3673383ce451a7df5eee","ep54/published-calls.json":"f88a90091644d6b258116a72c54d3005d9769d6b9a898107a49455d4b0d8482f","ep54/reveal-scan-contract.json":"033ec02c8ac0ec38d23a5860d7d1c4119d75c8eee18d4c9edbdcb8fa65f7bc24","ep54/verdicts.computed.json":"54fd450fd7eee2f9ec9fe7190db9215014e9cdaf2fb1690c6ef8501f41c2e475","ep56/biaotai-scan.json":"89cda2a2a7328c9b2bf966573c4106788f23c95e2ede9f6664b11afd7d596d96","ep56/forecast-contracts.json":"4706660da36dd3c450ebca497899a850a84395592470bd855fbd98a10f569211","ep56/published-calls.json":"67a0ee6d76e445e2f62c05d88deb87a7d6ef3ca58a5a12c8a7a1fba0a1358a70","ep56/reveal-scan-contract.json":"ef5c304e842c263faea9835b1b4d6c7eee095ae68dcc6bce7a2bfec729e69754","ep56/verdicts.computed.json":"0d4fbecad4b5c816d0357bce782bfd70fc01e4b7bad24129b4963b904859d531","ep58/biaotai-scan.json":"938acb24826d8e69b30be67af5b15c182b0d6fd5c287e0814dd62f2d99f5928a","ep58/forecast-contracts.json":"e069f5e081dd1ba7f5e226242f618a6193e6e80e7c3f58e90f59ffc9e037142f","ep58/frozen-calls.json":"cf4ce73a9bd7b0bca6c29510b4cd74a9a309881c62e923e257570f3e84454e46","ep58/published-calls.json":"b1c51601b59749047d0a05143fcaa8c4c5e895799f167e35de747f0ec54d4b0d","ep58/reveal-scan-contract.json":"54746d3e806d9717b87bd606be3a9cce607fd9d70e33bfdf4f30ed46be3dc7e0","ep58/verdicts.computed.json":"ecabb0c84e6f0d1bd7f2aeca6d85558b28174c4a681eac8c233008f9ed7dfc16","ep59/EP59.txt":"8737aa873bda90ce5334ca1bf32c1f166d001ca257cde13e1e67ff6e6114a9d1","ep60/audience-brief.json":"a815ddf7830921319222c5602cf266d4cafead97b9df60249fc3ea4fb59b703a","ep60/biaotai-scan.json":"c130fadff17173c06895335b77e011fa711b06b55f7afaddae3e71a423b70afc","ep60/cowork/audience-brief-promotion.json":"848aa06814601eb011fa06b50184312b147b5769107281b9800a0b039c6a323c","ep60/cowork/brief.research.json":"3b76864149fe2cddc0cab7dcc907b4ec9db719b928f47edc001a076d75128761","ep60/cowork/method-snapshots/02456297d90a59dd5960f0064b860a1f49df261015d3e8c6cc942c01ffb27c6b.bin":"02456297d90a59dd5960f0064b860a1f49df261015d3e8c6cc942c01ffb27c6b","ep60/cowork/method-snapshots/2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e.bin":"2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e","ep60/cowork/method-snapshots/360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2.bin":"360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2","ep60/cowork/method-snapshots/4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24.bin":"4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24","ep60/cowork/method-snapshots/5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606.bin":"5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606","ep60/cowork/method-snapshots/6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0.bin":"6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0","ep60/cowork/method-snapshots/78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2.bin":"78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2","ep60/cowork/method-snapshots/87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9.bin":"87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9","ep60/cowork/method-snapshots/a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771.bin":"a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771","ep60/cowork/method-snapshots/b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023.bin":"b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023","ep60/cowork/method-snapshots/b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d.bin":"b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d","ep60/cowork/method-snapshots/cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83.bin":"cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83","ep60/cowork/method-snapshots/e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109.bin":"e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109","ep60/cowork/method-snapshots/efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3.bin":"efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3","ep60/cowork/method-snapshots/f6c7c9314705194ad57d5b493fa2febb17701840a8941717161532e4bceced0e.bin":"f6c7c9314705194ad57d5b493fa2febb17701840a8941717161532e4bceced0e","ep60/cowork/shared-research.json":"a17aa644ee96446ef7316d5ba85e2a306697bc37d5dec1c772ad54767280d82e","ep60/cowork/source-freeze.json":"fb575254e96f3fdbc6898c337f41a5a4e95ed459599399252b16b9a99405130f","ep60/cowork/staged/research-pack.md":"b29d11f7cd6d7f38d8811b6595a6306efe95aa749f47ae6e727f79035c07eeeb","ep60/definition-lock.json":"a18dee875cea3c6ec88f79407b792c8ececcf8f798a6f76761b03ab7eca7045e","ep60/editorial-intake-sources/postclose/market-pack.postclose.json":"d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b","ep60/editorial-intake-sources/postclose/mops-conferences-otc-202609.json":"74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf","ep60/editorial-intake-sources/postclose/mops-conferences-sii-202609.json":"fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad33f264324ec681a8","ep60/editorial-intake-sources/postclose/sector-board.postclose.json":"499a0664b59ee4359c346b8461972351cd973c74636954fd221aabd0afb2841d","ep60/editorial-intake-sources/preclose/market-pack.provisional.json":"e5c8fcfa9ace0ea99c702bfd1bf39fd79ff9c665f98d39fb2b1385724b37e72c","ep60/editorial-intake-sources/preclose/mops-conferences-otc-202609.json":"74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf","ep60/editorial-intake-sources/preclose/mops-conferences-sii-202609.json":"fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad'... 3784 more characters
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/friday-prereview-qa.test.mjs:110:12)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '{"episode":"ep60","air_date":"2026-10-23","slot_type":"fri","exception":null,"expected_roles":["friday_carousel"],"sets":[{"role":"friday_carousel","label":"下週族群表態","status":"MISSING","status_scope":"inventory_only; episode-level verification is the outer status","images":0,"required_images":4,"missing":["下週族群風向/EP60-下週族群風向.html","下週族群風向/EP60-下週族群風向-01-封面.png","下週族群風向/EP60-下週族群風向-02-上週開獎.png","下週族群風向/EP60-下週族群風向-03-籌碼矩陣.png","下週族群風向/EP60-下週族群風向-04-排行.png"]}],"scope":"card-production-only; does not imply recording, Notion or publishing","review_protocol":"friday-single-draft/v2","input_sha256":"3b76864149fe2cddc0cab7dcc907b4ec9db719b928f47edc001a076d75128761","source_sha256":{".tmp/post-close/latest.json":"3a69c3487870a656714c8ccf2f84ceecb06f8adc73692eedbfb0f10d7f65b655","data/card-jobs/ep60/latest.json":null,"data/raw/275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0.txt":"275799a76340a354bae42389d0d088d2be2eb48773344a35252ea9bae0aa0eb0","data/research-card-inputs/ep60/verified.json":"3480195d643add157bf1c0ae4234060c88ae0ef9cfcf151c3e9cc0e25db343d4","data/research-card-jobs/ep60/friday-release.jsonl":null,"data/strategy-evaluation/research-mainline-shadow-index.json":"faf4d2d79d11376507759b2ba4b93c7d11db0ff13d95109c401f9712a7edcbb4","data/strategy-evaluation/research-mainline-shadow-policy-v1.json":"43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307","data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json":"d9c858b85ed3b58a87846f1e24bf6786c3bf0decedf55573ad58fa80c7e7a783","ep40/biaotai-scan.json":"a0e0840bfcb47e1c6ef366f09cf09c5808e49ebef407fc87f318849ab93dc0e0","ep40/forecast-contracts.json":"a05afc43952ec850b1123e81967981d135ccc9c2006f5fec79f41c342e239ea4","ep40/published-calls.json":"53f819894e97912bb97563b428868ac67f703c661da25d2c756a6807b32df06e","ep42/biaotai-scan.json":"23ad36a057c9e4c85725ce9343a6b88d248c3cfb9e1f7e2984f478055fc062c7","ep42/forecast-contracts.json":"13a363b7319efcb41bc8c15c453667bc87582f1fa261dd55d93d87680341c0aa","ep42/published-calls.json":"6e1a68e41a40a027e94710f1a1579a00a78c16629f6959eaf603931f6b26ca89","ep42/verdicts.computed.json":"93ad29256d0883aa9a43c4da70d442ee0139a08c4353b6b241cde5336a90a9f1","ep44/biaotai-scan.json":"266d1e183ac5fb3ef8f74edbfb236239c989e75bb20202549ec7a75a1d89e72e","ep44/forecast-contracts.json":"0dcfb10904df6901e5ce20dc86f94da73459822e8a49e9c91337e2c49d258758","ep44/published-calls.json":"66dad6e7863ef241ba2cd4af0ae84429b6e9795a40153f129ac5ecf1bea6267e","ep44/verdicts.computed.json":"3b57094cc3cdcd1834ff10672a7bf7af3b644e5bf4abd745f38cc9eee862e5c4","ep46/biaotai-scan.json":"5efcdce4a53098601128996aa71c387058151246ceeb0b01aa9363f5a2244fca","ep46/forecast-contracts.json":"3a20a217572ca84a82c9b0a12f10f9265463e661ccc0b70de17448e34f0e5b05","ep46/published-calls.json":"8cd377b4a950db70dafa98f5b4b0382df60e204e7d2e55b8f89264ff9a0ce698","ep46/verdicts.computed.json":"0d1c0ac06ac1af9729eb8d69f756be89d3b82bc177168fb90b958817eff892b8","ep48/biaotai-scan.json":"a4d5af214a07477b53e1a457a54ffa90ad280388a4f29790933362b1eca13198","ep48/forecast-contracts.json":"7da4b1a6179a71999b2625c3355fc6880f44cbc342892710efe081454d00d749","ep48/published-calls.json":"64aaa57f80bc5e5c817a8056cc71c42709e430c5c9e2a1548a62ee1d2ed1a10b","ep48/verdicts.computed.json":"2ff0a3c0c1b0ce901c839374cf66ae00a3f2cd87c46996fefa6a01a8a5e795fa","ep50/biaotai-scan.json":"62ff2337269f8e7b5431d262017cda9e6989a86aec19f983ce1db8d103445e04","ep50/forecast-contracts.json":"7b88d865aea325dcb20190b2275f8dfbe045afea6257597df77d37cbec8f2918","ep50/published-calls.json":"c1b92ffdda1d361d58d9bd73c77c9b20c8018e05e7ade27aee297579e2c00191","ep50/verdicts.computed.json":"2515e7699a169f54d497b939ce132344abe18f665bce94daa306640f1c9136ba","ep52/biaotai-scan.json":"aed8120c86b38c3e8c347befa3de7ba560df8550c831fe1c9ca6df9620c4a442","ep52/forecast-contracts.json":"e36dc267f0d44231f5630d70289e558034c3f74c8191dc25d542cf38d99279db","ep52/published-calls.json":"a29c02f5d73390fb5467433f1030298c3e5b98dc045003bbccc5a20a968db4a1","ep52/verdicts.computed.json":"29483c3763433a7bbb6293027c81322704fd4a51f63f74d9e93fc10262073385","ep54/biaotai-scan.json":"b5d9f025fc63111b6c14e5ea75ea9390627aa6579ec64ff3e3cb6a2b24a44bf7","ep54/forecast-contracts.json":"3c81b471ce4ff35334fc90856e7a4c623bf1228e0a6d3673383ce451a7df5eee","ep54/published-calls.json":"f88a90091644d6b258116a72c54d3005d9769d6b9a898107a49455d4b0d8482f","ep54/reveal-scan-contract.json":"033ec02c8ac0ec38d23a5860d7d1c4119d75c8eee18d4c9edbdcb8fa65f7bc24","ep54/verdicts.computed.json":"54fd450fd7eee2f9ec9fe7190db9215014e9cdaf2fb1690c6ef8501f41c2e475","ep56/biaotai-scan.json":"89cda2a2a7328c9b2bf966573c4106788f23c95e2ede9f6664b11afd7d596d96","ep56/forecast-contracts.json":"4706660da36dd3c450ebca497899a850a84395592470bd855fbd98a10f569211","ep56/published-calls.json":"67a0ee6d76e445e2f62c05d88deb87a7d6ef3ca58a5a12c8a7a1fba0a1358a70","ep56/reveal-scan-contract.json":"ef5c304e842c263faea9835b1b4d6c7eee095ae68dcc6bce7a2bfec729e69754","ep56/verdicts.computed.json":"0d4fbecad4b5c816d0357bce782bfd70fc01e4b7bad24129b4963b904859d531","ep58/biaotai-scan.json":"938acb24826d8e69b30be67af5b15c182b0d6fd5c287e0814dd62f2d99f5928a","ep58/forecast-contracts.json":"e069f5e081dd1ba7f5e226242f618a6193e6e80e7c3f58e90f59ffc9e037142f","ep58/frozen-calls.json":"cf4ce73a9bd7b0bca6c29510b4cd74a9a309881c62e923e257570f3e84454e46","ep58/published-calls.json":"b1c51601b59749047d0a05143fcaa8c4c5e895799f167e35de747f0ec54d4b0d","ep58/reveal-scan-contract.json":"54746d3e806d9717b87bd606be3a9cce607fd9d70e33bfdf4f30ed46be3dc7e0","ep58/verdicts.computed.json":"ecabb0c84e6f0d1bd7f2aeca6d85558b28174c4a681eac8c233008f9ed7dfc16","ep59/EP59.txt":"8737aa873bda90ce5334ca1bf32c1f166d001ca257cde13e1e67ff6e6114a9d1","ep60/audience-brief.json":"a815ddf7830921319222c5602cf266d4cafead97b9df60249fc3ea4fb59b703a","ep60/biaotai-scan.json":"c130fadff17173c06895335b77e011fa711b06b55f7afaddae3e71a423b70afc","ep60/cowork/audience-brief-promotion.json":"848aa06814601eb011fa06b50184312b147b5769107281b9800a0b039c6a323c","ep60/cowork/brief.research.json":"3b76864149fe2cddc0cab7dcc907b4ec9db719b928f47edc001a076d75128761","ep60/cowork/method-snapshots/02456297d90a59dd5960f0064b860a1f49df261015d3e8c6cc942c01ffb27c6b.bin":"02456297d90a59dd5960f0064b860a1f49df261015d3e8c6cc942c01ffb27c6b","ep60/cowork/method-snapshots/2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e.bin":"2467ba8378431f26017a8c02fc62658fe6b83aeed44436b667965d3c33d9af2e","ep60/cowork/method-snapshots/360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2.bin":"360d9dd9aea1b565b218b0b1a88507d89d412d5cf0961d3556532fac618116a2","ep60/cowork/method-snapshots/4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24.bin":"4286760c7fc97f76cb4c741521b9f4c4732fa780868acafdac46e6f228212b24","ep60/cowork/method-snapshots/5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606.bin":"5c3e987c2f37c26521281283227cc3256b87b5b803b8d405e85c2b4812179606","ep60/cowork/method-snapshots/6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0.bin":"6bfbdd33c47afbe29f608744b17b13ad66dfc6a330ba352846dd38e7a6e17dc0","ep60/cowork/method-snapshots/78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2.bin":"78c972964a7f5fd6765ae318353991def0d352b34c3455e4a57f30340b3954e2","ep60/cowork/method-snapshots/87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9.bin":"87b62276a8f684d4387278be77369c093db0a8f43898ef0534cda6d5d9887cb9","ep60/cowork/method-snapshots/a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771.bin":"a7e768bc62a8fe45a80efbbfbf40fdd76cfdc3310e8b99e67198326292be3771","ep60/cowork/method-snapshots/b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023.bin":"b322e777285c0e514046959b0243f2353a2cc46fb64f84af665e62f4216ad023","ep60/cowork/method-snapshots/b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d.bin":"b816c5e63d113544bdbdd9ce8d3e6349be9e8002a14e08fb3f749e69e2ae8c5d","ep60/cowork/method-snapshots/cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83.bin":"cce1eb9c9cd339b12bf9ee08c0cc5315b9bae0ae6194a763a69ba8e96a8c0f83","ep60/cowork/method-snapshots/e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109.bin":"e29f6d5df19512db9ad202bcd20ba78b74df4d03a525e88d398042ca1afc9109","ep60/cowork/method-snapshots/efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3.bin":"efe2beac58b602e312577f870a3ed4fa27910032f03c6143eb03a15e130799f3","ep60/cowork/method-snapshots/f6c7c9314705194ad57d5b493fa2febb17701840a8941717161532e4bceced0e.bin":"f6c7c9314705194ad57d5b493fa2febb17701840a8941717161532e4bceced0e","ep60/cowork/shared-research.json":"a17aa644ee96446ef7316d5ba85e2a306697bc37d5dec1c772ad54767280d82e","ep60/cowork/source-freeze.json":"fb575254e96f3fdbc6898c337f41a5a4e95ed459599399252b16b9a99405130f","ep60/cowork/staged/research-pack.md":"b29d11f7cd6d7f38d8811b6595a6306efe95aa749f47ae6e727f79035c07eeeb","ep60/definition-lock.json":"a18dee875cea3c6ec88f79407b792c8ececcf8f798a6f76761b03ab7eca7045e","ep60/editorial-intake-sources/postclose/market-pack.postclose.json":"d990a91c1a6dc32a2a4f28f514524031f41776d4a4ed4087a955b32dd066964b","ep60/editorial-intake-sources/postclose/mops-conferences-otc-202609.json":"74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf","ep60/editorial-intake-sources/postclose/mops-conferences-sii-202609.json":"fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad33f264324ec681a8","ep60/editorial-intake-sources/postclose/sector-board.postclose.json":"499a0664b59ee4359c346b8461972351cd973c74636954fd221aabd0afb2841d","ep60/editorial-intake-sources/preclose/market-pack.provisional.json":"e5c8fcfa9ace0ea99c702bfd1bf39fd79ff9c665f98d39fb2b1385724b37e72c","ep60/editorial-intake-sources/preclose/mops-conferences-otc-202609.json":"74fe5f688e1c8fe97e3ae239b584afe19c531e782fc26135ec58de653091bddf","ep60/editorial-intake-sources/preclose/mops-conferences-sii-202609.json":"fd6f0a639631f47b6aa5e48ffda26542ce14eee338795dad'... 3784 more characters,
+    expected: /font|platformFonts/u,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at podcast/tools/lib/friday-runtime-resources.test.mjs:72:43
+✖ scanner history upsert preserves verified authority while sealed inputs and fixed resources stay bound: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (226.147945ms)
+  Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情
+      at fail (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)
+      at resolveEditorialIntake (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:938:7)
+      at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2180:7)
+      at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/lib/friday-runtime-resources.test.mjs:46:14)
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/friday-runtime-resources.test.mjs:73:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'COWORK_BRIEF_BLOCKED'
+  }
+
+test at podcast/tools/lib/friday-runtime-resources.test.mjs:167:1
+✖ fixed carousel capture/full reader tolerate scanner history upsert but reject sealed resource drift (1687.930665ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'production',
+  -   'claude',
+  -   'codex'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/friday-runtime-resources.test.mjs:203:10)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'production' ],
+    expected: [ 'production', 'claude', 'codex' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "focused",
+    "command": "node --test --test-concurrency=1 podcast/tools/post-close-trigger.test.mjs podcast/tools/friday-card-scope.test.mjs podcast/tools/lib/friday-cards-retry.test.mjs"
+  },
+  {
+    "id": "fast-closure",
+    "command": "node --test --test-concurrency=1 podcast/tools/post-close-trigger.test.mjs podcast/tools/lib/friday-cards-retry.test.mjs"
+  },
+  {
+    "id": "friday-full",
+    "command": "npm run -s test:friday-cards"
+  },
+  {
+    "id": "native-trust",
+    "command": "python3 scripts/friday-operator/test_native_trust.py"
+  },
+  {
+    "id": "writer-skill",
+    "command": "python3 podcast/tools/build-desktop-writer-skill.test.py"
+  },
+  {
+    "id": "workflow-contract",
+    "command": "python3 <local exact workflow body/hash check>"
+  }
+]

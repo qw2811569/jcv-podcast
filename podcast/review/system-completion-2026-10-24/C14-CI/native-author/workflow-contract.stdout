@@ -1,0 +1,5 @@
+fast_bytes 4131
+fast_sha256 a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99
+required_jobs ['bug45', 'fast', 'friday-cards']
+skill_in_fast False
+skill_in_friday True

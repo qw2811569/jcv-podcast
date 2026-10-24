@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-10-24T00:41:53.265564+00:00",
+  "finished_at": "2026-10-24T00:41:53.303052+00:00",
+  "exit": 0,
+  "argv": [
+    "git",
+    "rev-parse",
+    "HEAD"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/baseline-local.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/baseline-local.stderr",
+  "stdout_sha256": "c8251da29395c27054dbb7fda7c60fe18c5872fb4a642e569ab8203a877c3360",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,9 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "podcast/review/system-completion-2026-10-24/C14-CI/f2-real-helper-harness.mjs"
+  ],
+  "exit": 0,
+  "observedStdout": "{\"cases\":24,\"RED\":12,\"GREEN\":12,\"forbiddenCalls\":0}\n",
+  "receipt": "controller-verify/f2-real-helper/receipt.json"
+}

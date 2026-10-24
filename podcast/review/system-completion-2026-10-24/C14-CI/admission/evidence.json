@@ -1,0 +1,490 @@
+{
+  "at": "2026-10-24T00:42:34.662612+00:00",
+  "sourceMutations": 0,
+  "controllerOrVMOperations": 0,
+  "queries": {
+    "service": {
+      "argv": [
+        "systemctl",
+        "--user",
+        "show",
+        "jcv-ci-wake.service",
+        "--property=Id,LoadState,ActiveState,SubState,Result,MainPID,ExecMainPID,ExecMainStatus,ExecMainCode,ExecMainStartTimestamp,ExecMainExitTimestamp,InactiveEnterTimestamp"
+      ],
+      "exit": 0,
+      "stdoutBytes": 304,
+      "stdoutSha256": "4009b795643f725ed3cde70c05d515f1b1ac2b907551ec9cf237c17dec05219c",
+      "stderrBytes": 0
+    },
+    "timer": {
+      "argv": [
+        "systemctl",
+        "--user",
+        "show",
+        "jcv-ci-wake.timer",
+        "--property=Id,LoadState,ActiveState,SubState,Result,LastTriggerUSec,NextElapseUSecRealtime,NextElapseUSecMonotonic"
+      ],
+      "exit": 0,
+      "stdoutBytes": 208,
+      "stdoutSha256": "0b021ffd9c59756d43c9455834fe4848e70e5657277d299aa6e3ffda0f409a9e",
+      "stderrBytes": 0
+    },
+    "runners": {
+      "argv": [
+        "gh",
+        "api",
+        "repos/qw2811569/jcv-podcast/actions/runners?per_page=100"
+      ],
+      "exit": 0,
+      "stdoutBytes": 30,
+      "stdoutSha256": "3f0ea89dee64544046623ff19c82d9443bdc098ade1db35a4c9be094b13cfd47",
+      "stderrBytes": 0
+    },
+    "fast-job": {
+      "argv": [
+        "gh",
+        "api",
+        "repos/qw2811569/jcv-podcast/actions/jobs/120471084575"
+      ],
+      "exit": 0,
+      "stdoutBytes": 862,
+      "stdoutSha256": "b80406a1085d86bd2d63584bc781627cce65ef40855b32a4f543d981b12970c6",
+      "stderrBytes": 0
+    },
+    "current-running": {
+      "argv": [
+        "gh",
+        "api",
+        "repos/qw2811569/jcv-podcast/actions/runs?status=in_progress&per_page=30"
+      ],
+      "exit": 0,
+      "stdoutBytes": 36,
+      "stdoutSha256": "a2790a384d7d281e7395679000c35d27768d89dbd7052f725b8f4688beb59915",
+      "stderrBytes": 0
+    },
+    "current-queued": {
+      "argv": [
+        "gh",
+        "api",
+        "repos/qw2811569/jcv-podcast/actions/runs?status=queued&per_page=30"
+      ],
+      "exit": 0,
+      "stdoutBytes": 12775,
+      "stdoutSha256": "4732ea2e75eec439c14de388aa883808e9607a93e140cc87e1ec163d628ac0fe",
+      "stderrBytes": 0
+    }
+  },
+  "markers": {
+    "/home/chenkuichen/.local/share/jcv-ci-control/per-repo-20261017-g1/p3-hold.json": {
+      "exists": false,
+      "symlink": false
+    },
+    "/home/chenkuichen/.local/share/jcv-ci-control/wake-stop.json": {
+      "exists": true,
+      "symlink": false,
+      "safeFields": {
+        "at": "2026-10-23(Fri) 17:01:10 UTC",
+        "owner": "visual-webkit-apply2"
+      }
+    }
+  },
+  "service": {
+    "MainPID": "0",
+    "Result": "success",
+    "ExecMainStartTimestamp": "Sat 2026-10-24 08:42:05 CST",
+    "ExecMainExitTimestamp": "Sat 2026-10-24 08:42:05 CST",
+    "ExecMainPID": "3104247",
+    "ExecMainCode": "1",
+    "ExecMainStatus": "0",
+    "Id": "jcv-ci-wake.service",
+    "LoadState": "loaded",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "InactiveEnterTimestamp": "Sat 2026-10-24 08:42:05 CST"
+  },
+  "timer": {
+    "NextElapseUSecRealtime": "",
+    "NextElapseUSecMonotonic": "1w 4d 19h 25min 35.792416s",
+    "LastTriggerUSec": "Sat 2026-10-24 08:42:05 CST",
+    "Result": "success",
+    "Id": "jcv-ci-wake.timer",
+    "LoadState": "loaded",
+    "ActiveState": "active",
+    "SubState": "waiting"
+  },
+  "runners": [],
+  "fastJob": {
+    "id": 120471084575,
+    "run_id": 39970356054,
+    "head_sha": "f121923dbff2d12d067d3d3b47c8538159008307",
+    "name": "fast",
+    "status": "queued",
+    "conclusion": null,
+    "started_at": "2026-10-23T14:31:28Z",
+    "completed_at": null,
+    "runner_id": 0,
+    "runner_name": "",
+    "labels": [
+      "self-hosted",
+      "jcv-ci-1",
+      "jcv-podcast"
+    ]
+  },
+  "current-running": [],
+  "current-queued": [
+    {
+      "id": 39970356054,
+      "head_sha": "f121923dbff2d12d067d3d3b47c8538159008307",
+      "head_branch": "p3/system-completion-20261023",
+      "status": "queued",
+      "conclusion": null,
+      "event": "workflow_dispatch",
+      "created_at": "2026-10-23T14:31:26Z",
+      "updated_at": "2026-10-23T14:31:26Z"
+    }
+  ],
+  "boundedTail": {
+    "path": "/home/chenkuichen/.local/share/jcv-ci-control/controller-receipts.jsonl",
+    "sourceBytes": 14403449,
+    "mtime": 1792802088.5195954,
+    "readBytes": 126119,
+    "sha256": "697609b8f0aa56caa4b224a9386e6fa4435dd8c8caa5cf20fd70c347cab7913a",
+    "P3rows": [
+      {
+        "at": "2026-10-23(Fri) 15:52:57 UTC",
+        "event": "p3-runner-active",
+        "selectedDemand": [
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970356054,
+            "jobId": 120471084575,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "workflow_dispatch",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          },
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970058002,
+            "jobId": 120470049384,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "pull_request",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          }
+        ],
+        "otherDemandCount": 0
+      },
+      {
+        "at": "2026-10-23(Fri) 15:55:06 UTC",
+        "event": "p3-runner-active",
+        "selectedDemand": [
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970356054,
+            "jobId": 120471084575,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "workflow_dispatch",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          },
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970058002,
+            "jobId": 120470049384,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "pull_request",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          }
+        ],
+        "otherDemandCount": 0
+      },
+      {
+        "at": "2026-10-23(Fri) 15:57:05 UTC",
+        "event": "p3-runner-active",
+        "selectedDemand": [
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970356054,
+            "jobId": 120471084575,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "workflow_dispatch",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          },
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970058002,
+            "jobId": 120470049384,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "pull_request",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          }
+        ],
+        "otherDemandCount": 0
+      },
+      {
+        "at": "2026-10-23(Fri) 15:59:02 UTC",
+        "event": "p3-runner-active",
+        "selectedDemand": [
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970356054,
+            "jobId": 120471084575,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "workflow_dispatch",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          },
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970058002,
+            "jobId": 120470049384,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "pull_request",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          }
+        ],
+        "otherDemandCount": 0
+      },
+      {
+        "at": "2026-10-23(Fri) 16:01:09 UTC",
+        "event": "p3-runner-active",
+        "selectedDemand": [
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970356054,
+            "jobId": 120471084575,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "workflow_dispatch",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          },
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970058002,
+            "jobId": 120470049384,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "pull_request",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          }
+        ],
+        "otherDemandCount": 0
+      },
+      {
+        "at": "2026-10-23(Fri) 16:03:17 UTC",
+        "event": "p3-runner-active",
+        "selectedDemand": [
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970356054,
+            "jobId": 120471084575,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "workflow_dispatch",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          },
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970058002,
+            "jobId": 120470049384,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "pull_request",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          }
+        ],
+        "otherDemandCount": 0
+      },
+      {
+        "at": "2026-10-23(Fri) 16:05:25 UTC",
+        "event": "p3-runner-active",
+        "selectedDemand": [
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970356054,
+            "jobId": 120471084575,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "workflow_dispatch",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          },
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970058002,
+            "jobId": 120470049384,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "pull_request",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          }
+        ],
+        "otherDemandCount": 0
+      },
+      {
+        "at": "2026-10-23(Fri) 16:09:15 UTC",
+        "event": "p3-runner-active",
+        "selectedDemand": [
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970356054,
+            "jobId": 120471084575,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "workflow_dispatch",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          },
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970058002,
+            "jobId": 120470049384,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "pull_request",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          }
+        ],
+        "otherDemandCount": 0
+      },
+      {
+        "at": "2026-10-23(Fri) 16:11:18 UTC",
+        "event": "p3-runner-active",
+        "selectedDemand": [
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970356054,
+            "jobId": 120471084575,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "workflow_dispatch",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          },
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970058002,
+            "jobId": 120470049384,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "pull_request",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          }
+        ],
+        "otherDemandCount": 0
+      },
+      {
+        "at": "2026-10-23(Fri) 16:13:27 UTC",
+        "event": "p3-registered",
+        "hours": 123.75847960194443,
+        "selectedDemand": [
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970356054,
+            "jobId": 120471084575,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "workflow_dispatch",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          },
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970058002,
+            "jobId": 120470049384,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "pull_request",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          }
+        ],
+        "otherDemandCount": 0,
+        "guestHistoricalFields": {
+          "at": "2026-10-23(Fri) 16:13:26 UTC",
+          "ok": true,
+          "active": true
+        }
+      },
+      {
+        "at": "2026-10-23(Fri) 16:15:20 UTC",
+        "event": "p3-runner-active",
+        "selectedDemand": [
+          {
+            "repo": "qw2811569/jcv-podcast",
+            "runId": 39970356054,
+            "jobId": 120471084575,
+            "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+            "event": "workflow_dispatch",
+            "labels": [
+              "self-hosted",
+              "jcv-ci-1",
+              "jcv-podcast"
+            ]
+          }
+        ],
+        "otherDemandCount": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-24T00:54:23.766849+00:00",
+  "finished_at": "2026-10-24T00:54:25.629780+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adbfedb80188323b25d39a15d5f4b54"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/C14-CI-status-20261024T005423Z.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/C14-CI-status-20261024T005423Z.stderr",
+  "stdout_sha256": "e1fa39fc559ab265e4ded1dd311831aece409b91ef69b65a7201d321bb405a72",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

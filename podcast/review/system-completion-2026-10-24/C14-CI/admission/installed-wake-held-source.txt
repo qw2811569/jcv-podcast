@@ -1,0 +1,22 @@
+5: ACCOUNT = 'joyce.lee@cctech-support.com'
+6: PROJECT = 'jcv-code-dev-20261005'
+7: VM = 'jcv-ci-1'
+8: REPO = 'qw2811569/portfolio-dashboard'
+9: HOLD = BASE/'wake-stop.json'
+10: WITNESS = BASE/'witness-until.json'
+119: def main():
+120:     lock=(BASE/'wake.lock').open('a')
+121:     try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+122:     except BlockingIOError:return
+123:     vm=run(GCLOUD+['compute','instances','describe',VM,'--zone=asia-east1-b'])
+124:     if str(vm['id'])!='955611109486997079' or vm.get('serviceAccounts') or vm['machineType'].split('/')[-1]!='t2d-standard-8':
+125:         raise RuntimeError('STOP VM identity/profile differs')
+126:     hours=spend(vm)
+127:     if '--status' in sys.argv:
+128:         log({'event':'status','vmStatus':vm['status'],'hours':hours,'guest':serial('status') if vm['status']=='RUNNING' else None});return
+129:     if HOLD.exists():
+130:         log({'event':'held','vmStatus':vm['status'],'hours':hours});return
+131:     p1_jobs=demand()
+132:     extra_jobs = {lane: module.guarded_demand(sys.modules[__name__]) if hours < 200 else [] for lane, module in lanes.items()}
+133:     jobs = p1_jobs + [job for rows in extra_jobs.values() for job in rows]
+134:     witness = False

@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-24T00:41:54.212874+00:00",
+  "finished_at": "2026-10-24T00:41:55.138723+00:00",
+  "exit": 0,
+  "argv": [
+    "git",
+    "status",
+    "--short",
+    "--branch"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/baseline-dirty.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/baseline-dirty.stderr",
+  "stdout_sha256": "3fd87e38733ef97941883370c9024672b436d5bba01c3b950ae6653f1a9f220c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

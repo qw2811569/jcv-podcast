@@ -1,0 +1,58 @@
+{
+  "parser": "production native_trust._workflow_jobs unchanged",
+  "fastNormalizedSha256": "e8dc926d0b74690c12590e14215ce473fafc816b05a4609264d884cf2609dcfb",
+  "requiredJobs": [
+    "bug45",
+    "fast",
+    "friday-cards",
+    "friday-operator"
+  ],
+  "jobs": {
+    "fast": {
+      "stepNames": [
+        "Run actions/checkout@v4",
+        "Run actions/setup-node@v4",
+        "Run actions/setup-python@v5",
+        "Read effective native P3 runner budget",
+        "Run npm ci --ignore-scripts --no-audit --no-fund",
+        "Install Chromium for the real browser regressions",
+        "Run npm run -s test:ci",
+        "Isolated Podcast runtime",
+        "Browser regressions",
+        "Claude writer skill contracts",
+        "Historical phone sandbox upgrade safety",
+        "EP65 exporter and importer contracts",
+        "Run python3 -m unittest test_backtest_biaotai_q34 test_biaotai_issued_shares_mutation test_biaotai_official_fetcher_transport test_biaotai_flow_cache test_biaotai_policy_ledger test_fetch_us_market test_pre_spike_chip_study test_public_release_context test_q2_provenance_parity test_scan_biaotai_quadrants test_scan_biaotai_returns",
+        "P3 CI admission guards",
+        "Actual checkout and complete source tree"
+      ],
+      "skillCheckCount": 1
+    },
+    "friday-cards": {
+      "stepNames": [
+        "Run actions/checkout@v4",
+        "Run actions/setup-node@v4",
+        "Run actions/setup-python@v5",
+        "Read effective native P3 runner budget",
+        "Run npm ci --ignore-scripts --no-audit --no-fund",
+        "Run npm run install:browsers",
+        "All Friday card contracts",
+        "Actual checkout and complete source tree"
+      ],
+      "skillCheckCount": 0
+    },
+    "bug45": {
+      "stepNames": [
+        "Run actions/checkout@v4",
+        "Run actions/setup-node@v4",
+        "Run actions/setup-python@v5",
+        "Read effective native P3 runner budget",
+        "Run npm ci --ignore-scripts --no-audit --no-fund",
+        "Run npm run install:browsers",
+        "Checkpoint and author recovery contracts",
+        "Actual checkout and complete source tree"
+      ],
+      "skillCheckCount": 0
+    }
+  }
+}

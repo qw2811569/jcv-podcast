@@ -1,0 +1,11 @@
+==============================================
+2026-10-24(Sat) 08:57:00 CST post-close trigger 啟動 run_id=20261024T005700Z-3193635
+2026-10-24(Sat) 08:57:00 CST OFFICIAL_TRANSPORT=direct-first-with-vm-fallback
+262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc  tools/post-close-trigger.sh
+{
+  "status": "LEGACY_EXPLICIT_ROLLOVER",
+  "episode": "ep53"
+}
+ACTIVE_EPISODE_DATE_OK ep53 2026-09-09(wed) slot=wed
+2026-10-24(Sat) 08:57:00 CST RAW_FIRST_MODE=delivered episode=ep53 reason=current-witness-passed-checker
+2026-10-24(Sat) 08:57:00 CST RETRY_NOOP ep53：唯讀重驗全過；未重抓、未改 witness、未重跑 prepare

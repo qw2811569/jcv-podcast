@@ -1,0 +1,92 @@
+[
+  {
+    "test_at": "podcast/tools/friday-legacy-usage-accounting.test.mjs:72:70",
+    "case": "✖ legacy call accounting preserves settled metadata and refuses unknown calls: settled (231.668558ms)",
+    "directFrames": [
+      "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情",
+      "at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-legacy-usage-accounting.test.mjs:50:14)",
+      "code: 'COWORK_BRIEF_BLOCKED'"
+    ]
+  },
+  {
+    "test_at": "podcast/tools/friday-legacy-usage-accounting.test.mjs:72:70",
+    "case": "✖ legacy call accounting preserves settled metadata and refuses unknown calls: live-child (169.621818ms)",
+    "directFrames": [
+      "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情",
+      "at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-legacy-usage-accounting.test.mjs:50:14)",
+      "code: 'COWORK_BRIEF_BLOCKED'"
+    ]
+  },
+  {
+    "test_at": "podcast/tools/friday-legacy-usage-accounting.test.mjs:72:70",
+    "case": "✖ legacy call accounting preserves settled metadata and refuses unknown calls: missing-usage (162.503996ms)",
+    "directFrames": [
+      "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情",
+      "at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-legacy-usage-accounting.test.mjs:50:14)",
+      "code: 'COWORK_BRIEF_BLOCKED'"
+    ]
+  },
+  {
+    "test_at": "podcast/tools/friday-recovery-busy.test.mjs:72:43",
+    "case": "✖ REPRO producer busy at promotion: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (217.671658ms)",
+    "directFrames": [
+      "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情",
+      "at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-busy.test.mjs:46:14)",
+      "code: 'COWORK_BRIEF_BLOCKED'"
+    ]
+  },
+  {
+    "test_at": "podcast/tools/friday-recovery-launcher.test.mjs:72:93",
+    "case": "✖ R4 first reviewer nonzero: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (233.654312ms)",
+    "directFrames": [
+      "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情",
+      "at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs:46:14)",
+      "code: 'COWORK_BRIEF_BLOCKED'"
+    ]
+  },
+  {
+    "test_at": "podcast/tools/friday-recovery-launcher.test.mjs:72:93",
+    "case": "✖ R4 first reviewer unknown: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (169.756515ms)",
+    "directFrames": [
+      "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情",
+      "at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs:46:14)",
+      "code: 'COWORK_BRIEF_BLOCKED'"
+    ]
+  },
+  {
+    "test_at": "podcast/tools/friday-recovery-launcher.test.mjs:72:93",
+    "case": "✖ R4 first reviewer live: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (167.070634ms)",
+    "directFrames": [
+      "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情",
+      "at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-launcher.test.mjs:46:14)",
+      "code: 'COWORK_BRIEF_BLOCKED'"
+    ]
+  },
+  {
+    "test_at": "podcast/tools/friday-recovery-render.test.mjs:72:65",
+    "case": "✖ R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (230.437897ms)",
+    "directFrames": [
+      "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情",
+      "at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-render.test.mjs:46:14)",
+      "code: 'COWORK_BRIEF_BLOCKED'"
+    ]
+  },
+  {
+    "test_at": "podcast/tools/friday-recovery-render.test.mjs:72:65",
+    "case": "✖ R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates (184.716889ms)",
+    "directFrames": [
+      "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情",
+      "at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/friday-recovery-render.test.mjs:46:14)",
+      "code: 'COWORK_BRIEF_BLOCKED'"
+    ]
+  },
+  {
+    "test_at": "podcast/tools/lib/friday-runtime-resources.test.mjs:72:43",
+    "case": "✖ scanner history upsert preserves verified authority while sealed inputs and fixed resources stay bound: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates (226.147945ms)",
+    "directFrames": [
+      "Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情",
+      "at sealedFutureResearch (file:///workspace/jcv-podcast/podcast/tools/lib/friday-runtime-resources.test.mjs:46:14)",
+      "code: 'COWORK_BRIEF_BLOCKED'"
+    ]
+  }
+]

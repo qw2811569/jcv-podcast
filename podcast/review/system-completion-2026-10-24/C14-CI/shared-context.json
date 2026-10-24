@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-10-24T00:41:55.139353+00:00",
+  "finished_at": "2026-10-24T00:41:55.245896+00:00",
+  "exit": 0,
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "check"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/shared-context.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/shared-context.stderr",
+  "stdout_sha256": "46ed9b9a4422ffaa61c8f2b13576ede1330713c6a5ed5a150623a99ad099ac83",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

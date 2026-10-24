@@ -1,0 +1,11 @@
+✔ real closure source checker positive and four unweakened negatives: scope (700.140869ms)
+✔ real closure source checker positive and four unweakened negatives: future (1273.781274ms)
+✔ real closure source checker positive and four unweakened negatives: generation (1162.268056ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4259.343885

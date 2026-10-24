@@ -1,0 +1,11 @@
+==============================================
+2026-10-24(Sat) 08:57:03 CST post-close trigger 啟動 run_id=20261024T005703Z-3194642
+2026-10-24(Sat) 08:57:03 CST OFFICIAL_TRANSPORT=direct-first-with-vm-fallback
+262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc  tools/post-close-trigger.sh
+{
+  "status": "LEGACY_EXPLICIT_ROLLOVER",
+  "episode": "ep53"
+}
+ACTIVE_EPISODE_DATE_OK ep53 2026-09-09(wed) slot=wed
+2026-10-24(Sat) 08:57:03 CST RETRY_BLOCKED episode=ep53 mode=first-delivery phase=cowork-witness-missing exit=4 witness_preserved=true 已有 staged 但 witness 缺失；保留交付版本，先核對來源
+2026-10-24(Sat) 08:57:03 CST ALERT 已有 staged 但 witness 缺失；保留交付版本，先核對來源

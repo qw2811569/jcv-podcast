@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    "scripts/friday-operator/test_native_trust.py"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+  "start": "2026-10-24T00:55:32.932413+00:00",
+  "end": "2026-10-24T00:55:35.467204+00:00",
+  "exit": 0,
+  "stdoutBytes": 0,
+  "stderrBytes": 8215,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "1eb51a69c557734fd613c6a5cfa9ba0936fdf867b83c0af8a4573e9157fd318e"
+}

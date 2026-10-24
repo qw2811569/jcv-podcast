@@ -1,0 +1,850 @@
+{
+  "schema": "c14-real-helper-fault-red-green/v1",
+  "node": "v24.13.1",
+  "seedShellSha256": "76250ad01fdd8df55758b7182a4984a20e8ed8ba97b194ff69c2a217502d5d4b",
+  "candidateShellSha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+  "runtimeFixtureSourceSha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+  "rows": [
+    {
+      "id": "wed-brief-existing-RED-seed",
+      "version": "RED-seed",
+      "day": "wed",
+      "consumed": "brief",
+      "state": "existing",
+      "childExit": 2,
+      "helperProbeExit": 1,
+      "helperInvoked": true,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "f0c6afd91607c9d3647d570c60ecefa9e799168081c51d7552e25a5d0501529a",
+      "witnessAfterSha256": "a6cdc0aeea9591082287f9caf602abbca0edd84a05c7947f548f629fb8777dda",
+      "preserved": false,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "wed-brief-existing-GREEN-candidate",
+      "version": "GREEN-candidate",
+      "day": "wed",
+      "consumed": "brief",
+      "state": "existing",
+      "childExit": 0,
+      "helperProbeExit": 1,
+      "helperInvoked": false,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "f0c6afd91607c9d3647d570c60ecefa9e799168081c51d7552e25a5d0501529a",
+      "witnessAfterSha256": "f0c6afd91607c9d3647d570c60ecefa9e799168081c51d7552e25a5d0501529a",
+      "preserved": true,
+      "calls": [
+        "tools/check-post-close-witness.mjs --check --episode ep53",
+        "tools/check-editorial-intake.mjs auto --phase preclose",
+        "tools/check-editorial-intake.mjs auto --phase postclose",
+        "tools/check-market-pack.mjs --pack ep53/market-pack.json",
+        "tools/check-sector-board.mjs --scan ep53/sector-board.json --market-pack ep53/market-pack.json",
+        "tools/verify-weekly-scorecard.mjs --episode ep53 --data-only",
+        "tools/check-cowork-brief.mjs --episode ep53 --phase research --check"
+      ],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "wed-brief-missing-RED-seed",
+      "version": "RED-seed",
+      "day": "wed",
+      "consumed": "brief",
+      "state": "missing",
+      "childExit": 2,
+      "helperProbeExit": 1,
+      "helperInvoked": true,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": null,
+      "witnessAfterSha256": "a318a2ce2c550aaec7ea9de335c81b791aecce76011dd5ffe896e785abb0d683",
+      "preserved": false,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "wed-brief-missing-GREEN-candidate",
+      "version": "GREEN-candidate",
+      "day": "wed",
+      "consumed": "brief",
+      "state": "missing",
+      "childExit": 4,
+      "helperProbeExit": 1,
+      "helperInvoked": false,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": null,
+      "witnessAfterSha256": null,
+      "preserved": true,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "wed-brief-blocked-RED-seed",
+      "version": "RED-seed",
+      "day": "wed",
+      "consumed": "brief",
+      "state": "blocked",
+      "childExit": 2,
+      "helperProbeExit": 1,
+      "helperInvoked": true,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "de974f7f400df9dfafb08c4a0ffcdc97eba749447780ad48f5ada2b92e0737c5",
+      "witnessAfterSha256": "0794e2705961e7dfb0547a0333cbd824c4002c0c63cba9a2ec3e873c366ad720",
+      "preserved": false,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "wed-brief-blocked-GREEN-candidate",
+      "version": "GREEN-candidate",
+      "day": "wed",
+      "consumed": "brief",
+      "state": "blocked",
+      "childExit": 9,
+      "helperProbeExit": 1,
+      "helperInvoked": false,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "de974f7f400df9dfafb08c4a0ffcdc97eba749447780ad48f5ada2b92e0737c5",
+      "witnessAfterSha256": "de974f7f400df9dfafb08c4a0ffcdc97eba749447780ad48f5ada2b92e0737c5",
+      "preserved": true,
+      "calls": [
+        "tools/check-post-close-witness.mjs --check --episode ep53"
+      ],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "wed-staged-existing-RED-seed",
+      "version": "RED-seed",
+      "day": "wed",
+      "consumed": "staged",
+      "state": "existing",
+      "childExit": 2,
+      "helperProbeExit": 1,
+      "helperInvoked": true,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "f0c6afd91607c9d3647d570c60ecefa9e799168081c51d7552e25a5d0501529a",
+      "witnessAfterSha256": "d46cf1dc12fbdca1af7c95ad46d48be9e629794b22cbfadcef03b2e0bc13d2f4",
+      "preserved": false,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "wed-staged-existing-GREEN-candidate",
+      "version": "GREEN-candidate",
+      "day": "wed",
+      "consumed": "staged",
+      "state": "existing",
+      "childExit": 4,
+      "helperProbeExit": 1,
+      "helperInvoked": false,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "f0c6afd91607c9d3647d570c60ecefa9e799168081c51d7552e25a5d0501529a",
+      "witnessAfterSha256": "f0c6afd91607c9d3647d570c60ecefa9e799168081c51d7552e25a5d0501529a",
+      "preserved": true,
+      "calls": [
+        "tools/check-post-close-witness.mjs --check --episode ep53"
+      ],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "wed-staged-missing-RED-seed",
+      "version": "RED-seed",
+      "day": "wed",
+      "consumed": "staged",
+      "state": "missing",
+      "childExit": 2,
+      "helperProbeExit": 1,
+      "helperInvoked": true,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": null,
+      "witnessAfterSha256": "855509202761950f99be7e5400fd896aceffe6891929f715fe9e776c3eae8296",
+      "preserved": false,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "wed-staged-missing-GREEN-candidate",
+      "version": "GREEN-candidate",
+      "day": "wed",
+      "consumed": "staged",
+      "state": "missing",
+      "childExit": 4,
+      "helperProbeExit": 1,
+      "helperInvoked": false,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": null,
+      "witnessAfterSha256": null,
+      "preserved": true,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "wed-staged-blocked-RED-seed",
+      "version": "RED-seed",
+      "day": "wed",
+      "consumed": "staged",
+      "state": "blocked",
+      "childExit": 2,
+      "helperProbeExit": 1,
+      "helperInvoked": true,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "de974f7f400df9dfafb08c4a0ffcdc97eba749447780ad48f5ada2b92e0737c5",
+      "witnessAfterSha256": "381fd7fe3999017f070e3c06a58d862e73fc68d98c5212aeb619db4c3a9ceeb5",
+      "preserved": false,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "wed-staged-blocked-GREEN-candidate",
+      "version": "GREEN-candidate",
+      "day": "wed",
+      "consumed": "staged",
+      "state": "blocked",
+      "childExit": 9,
+      "helperProbeExit": 1,
+      "helperInvoked": false,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "de974f7f400df9dfafb08c4a0ffcdc97eba749447780ad48f5ada2b92e0737c5",
+      "witnessAfterSha256": "de974f7f400df9dfafb08c4a0ffcdc97eba749447780ad48f5ada2b92e0737c5",
+      "preserved": true,
+      "calls": [
+        "tools/check-post-close-witness.mjs --check --episode ep53"
+      ],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "fri-brief-existing-RED-seed",
+      "version": "RED-seed",
+      "day": "fri",
+      "consumed": "brief",
+      "state": "existing",
+      "childExit": 2,
+      "helperProbeExit": 1,
+      "helperInvoked": true,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "f0c6afd91607c9d3647d570c60ecefa9e799168081c51d7552e25a5d0501529a",
+      "witnessAfterSha256": "6e2c7df6a0bec072da44e7bc1d7d70bafc5bc3959eeb30ec7167f1bef650a689",
+      "preserved": false,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "fri-brief-existing-GREEN-candidate",
+      "version": "GREEN-candidate",
+      "day": "fri",
+      "consumed": "brief",
+      "state": "existing",
+      "childExit": 0,
+      "helperProbeExit": 1,
+      "helperInvoked": false,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "f0c6afd91607c9d3647d570c60ecefa9e799168081c51d7552e25a5d0501529a",
+      "witnessAfterSha256": "f0c6afd91607c9d3647d570c60ecefa9e799168081c51d7552e25a5d0501529a",
+      "preserved": true,
+      "calls": [
+        "tools/check-post-close-witness.mjs --check --episode ep54",
+        "tools/check-editorial-intake.mjs auto --phase preclose",
+        "tools/check-editorial-intake.mjs auto --phase postclose",
+        "tools/check-cowork-brief.mjs --episode ep54 --phase research --check"
+      ],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "fri-brief-missing-RED-seed",
+      "version": "RED-seed",
+      "day": "fri",
+      "consumed": "brief",
+      "state": "missing",
+      "childExit": 2,
+      "helperProbeExit": 1,
+      "helperInvoked": true,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": null,
+      "witnessAfterSha256": "2526aec273e8fa3da302b57716fa147321f84cd0379f5fd65be66a0129a2b22c",
+      "preserved": false,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "fri-brief-missing-GREEN-candidate",
+      "version": "GREEN-candidate",
+      "day": "fri",
+      "consumed": "brief",
+      "state": "missing",
+      "childExit": 4,
+      "helperProbeExit": 1,
+      "helperInvoked": false,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": null,
+      "witnessAfterSha256": null,
+      "preserved": true,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "fri-brief-blocked-RED-seed",
+      "version": "RED-seed",
+      "day": "fri",
+      "consumed": "brief",
+      "state": "blocked",
+      "childExit": 2,
+      "helperProbeExit": 1,
+      "helperInvoked": true,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "de974f7f400df9dfafb08c4a0ffcdc97eba749447780ad48f5ada2b92e0737c5",
+      "witnessAfterSha256": "8bfe51a5deb91fe16d354c7969c33f985a494ecc6b88f426c8070deacae535ba",
+      "preserved": false,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "fri-brief-blocked-GREEN-candidate",
+      "version": "GREEN-candidate",
+      "day": "fri",
+      "consumed": "brief",
+      "state": "blocked",
+      "childExit": 9,
+      "helperProbeExit": 1,
+      "helperInvoked": false,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "de974f7f400df9dfafb08c4a0ffcdc97eba749447780ad48f5ada2b92e0737c5",
+      "witnessAfterSha256": "de974f7f400df9dfafb08c4a0ffcdc97eba749447780ad48f5ada2b92e0737c5",
+      "preserved": true,
+      "calls": [
+        "tools/check-post-close-witness.mjs --check --episode ep54"
+      ],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "fri-staged-existing-RED-seed",
+      "version": "RED-seed",
+      "day": "fri",
+      "consumed": "staged",
+      "state": "existing",
+      "childExit": 2,
+      "helperProbeExit": 1,
+      "helperInvoked": true,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "f0c6afd91607c9d3647d570c60ecefa9e799168081c51d7552e25a5d0501529a",
+      "witnessAfterSha256": "9a783d32ec069005b31df976755a8c5dd8103b14b968c3393c72eee9b2ddd948",
+      "preserved": false,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "fri-staged-existing-GREEN-candidate",
+      "version": "GREEN-candidate",
+      "day": "fri",
+      "consumed": "staged",
+      "state": "existing",
+      "childExit": 4,
+      "helperProbeExit": 1,
+      "helperInvoked": false,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "f0c6afd91607c9d3647d570c60ecefa9e799168081c51d7552e25a5d0501529a",
+      "witnessAfterSha256": "f0c6afd91607c9d3647d570c60ecefa9e799168081c51d7552e25a5d0501529a",
+      "preserved": true,
+      "calls": [
+        "tools/check-post-close-witness.mjs --check --episode ep54"
+      ],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "fri-staged-missing-RED-seed",
+      "version": "RED-seed",
+      "day": "fri",
+      "consumed": "staged",
+      "state": "missing",
+      "childExit": 2,
+      "helperProbeExit": 1,
+      "helperInvoked": true,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": null,
+      "witnessAfterSha256": "973a733bbdad39fe70ccd3e351223206bd47c7b60ffe77d7174010b94989f511",
+      "preserved": false,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "fri-staged-missing-GREEN-candidate",
+      "version": "GREEN-candidate",
+      "day": "fri",
+      "consumed": "staged",
+      "state": "missing",
+      "childExit": 4,
+      "helperProbeExit": 1,
+      "helperInvoked": false,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": null,
+      "witnessAfterSha256": null,
+      "preserved": true,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "fri-staged-blocked-RED-seed",
+      "version": "RED-seed",
+      "day": "fri",
+      "consumed": "staged",
+      "state": "blocked",
+      "childExit": 2,
+      "helperProbeExit": 1,
+      "helperInvoked": true,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "de974f7f400df9dfafb08c4a0ffcdc97eba749447780ad48f5ada2b92e0737c5",
+      "witnessAfterSha256": "7369398052311dac6036ad0e8df1a5369618c79c263437caa3312705541e7f26",
+      "preserved": false,
+      "calls": [],
+      "forbiddenProducerModelUpstreamCalls": []
+    },
+    {
+      "id": "fri-staged-blocked-GREEN-candidate",
+      "version": "GREEN-candidate",
+      "day": "fri",
+      "consumed": "staged",
+      "state": "blocked",
+      "childExit": 9,
+      "helperProbeExit": 1,
+      "helperInvoked": false,
+      "completeModuleClosure": [
+        {
+          "path": "resolve-market-baseline.mjs",
+          "sha256": "b2083860f8ff312ced0e57547bee5f496ec93c82390e3aa7066189c29ac4a20d"
+        },
+        {
+          "path": "lib/market-closure.mjs",
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        {
+          "path": "lib/closure-witness.mjs",
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        {
+          "path": "lib/research-mainline-strategy.mjs",
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        }
+      ],
+      "injectedHelperSha256": "b03550eab14994c93d11748300ac7871d9bc2de0ceb33ab7a946466698f0d574",
+      "witnessBeforeSha256": "de974f7f400df9dfafb08c4a0ffcdc97eba749447780ad48f5ada2b92e0737c5",
+      "witnessAfterSha256": "de974f7f400df9dfafb08c4a0ffcdc97eba749447780ad48f5ada2b92e0737c5",
+      "preserved": true,
+      "calls": [
+        "tools/check-post-close-witness.mjs --check --episode ep54"
+      ],
+      "forbiddenProducerModelUpstreamCalls": []
+    }
+  ]
+}

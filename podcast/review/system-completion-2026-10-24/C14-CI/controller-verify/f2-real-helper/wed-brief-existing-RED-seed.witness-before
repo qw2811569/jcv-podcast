@@ -1,0 +1,6 @@
+{
+  "schema_version": "post-close-operational-witness/v1",
+  "status": "RECORDING_DATA_READY_RELEASE_BLOCKED",
+  "phase": "fixture-consumed",
+  "run_id": "retained-byte-subject"
+}

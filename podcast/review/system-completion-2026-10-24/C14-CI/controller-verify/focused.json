@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/post-close-trigger.test.mjs",
+    "podcast/tools/friday-card-scope.test.mjs",
+    "podcast/tools/lib/friday-cards-retry.test.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+  "start": "2026-10-24T00:55:32.681311+00:00",
+  "end": "2026-10-24T00:59:24.914889+00:00",
+  "exit": 0,
+  "stdoutBytes": 29499,
+  "stderrBytes": 0,
+  "stdoutSha256": "1d48186fe4f51c9e0dee0fbc5b30bd06668e1a209361f61973d31503d8b9a102",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

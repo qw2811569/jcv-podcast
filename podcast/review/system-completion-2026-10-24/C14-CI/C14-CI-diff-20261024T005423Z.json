@@ -1,0 +1,18 @@
+{
+  "started_at": "2026-10-24T00:54:25.630839+00:00",
+  "finished_at": "2026-10-24T00:54:29.235975+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "cloud",
+    "diff",
+    "--attempt",
+    "1",
+    "task_e_6adbfedb80188323b25d39a15d5f4b54"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/C14-CI-diff-20261024T005423Z.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/C14-CI-diff-20261024T005423Z.stderr",
+  "stdout_sha256": "ffd5611312b4c4ae6a6c03fbcf92cf7033daea0468e3f45ff5d70a8f021c5bc9",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

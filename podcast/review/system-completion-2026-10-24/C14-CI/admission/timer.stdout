@@ -1,0 +1,8 @@
+NextElapseUSecRealtime=
+NextElapseUSecMonotonic=1w 4d 19h 25min 35.792416s
+LastTriggerUSec=Sat 2026-10-24 08:42:05 CST
+Result=success
+Id=jcv-ci-wake.timer
+LoadState=loaded
+ActiveState=active
+SubState=waiting

@@ -1,0 +1,70 @@
+✖ real closure source checker positive and four unweakened negatives: scope (765.928697ms)
+✖ real closure source checker positive and four unweakened negatives: future (1725.689659ms)
+✖ real closure source checker positive and four unweakened negatives: generation (1459.509107ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5152.602699
+
+✖ failing tests:
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/closure-negative-harness.mjs:14:154
+✖ real closure source checker positive and four unweakened negatives: scope (765.928697ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/podcast/review/system-completion-2026-10-24/C14-CI/closure-negative-harness.mjs:20:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/closure-negative-harness.mjs:14:154
+✖ real closure source checker positive and four unweakened negatives: future (1725.689659ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/podcast/review/system-completion-2026-10-24/C14-CI/closure-negative-harness.mjs:20:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/closure-negative-harness.mjs:14:154
+✖ real closure source checker positive and four unweakened negatives: generation (1459.509107ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024/podcast/review/system-completion-2026-10-24/C14-CI/closure-negative-harness.mjs:20:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

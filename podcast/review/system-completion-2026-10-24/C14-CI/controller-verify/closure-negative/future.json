@@ -1,0 +1,83 @@
+{
+  "fixture": "future",
+  "originalPreSha256": "f1da6303e98be8cc7f07729996be657a578e4afc18606d6f116a299074e0bfcc",
+  "originalPostSha256": "7c16a664a891367ae631fc28ad16ed856661ca32451de6f3939762923ccd6a4d",
+  "rows": [
+    {
+      "label": "positive-valid-closure",
+      "status": "PASS",
+      "errors": [],
+      "episodeArg": "ep60",
+      "episode": 60,
+      "phase": "postclose",
+      "candidateCount": 1,
+      "gapLabelIds": [],
+      "lateStartPath": null,
+      "preclosePath": "/tmp/cowork-brief-fri-EgbWBb/docs/self-media/podcast/ep60/editorial-intake.preclose.json",
+      "postclosePath": "/tmp/cowork-brief-fri-EgbWBb/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"
+    },
+    {
+      "label": "fake-air-date-market-repinned",
+      "status": "BLOCKED",
+      "errors": [
+        "休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session"
+      ],
+      "episodeArg": "ep60",
+      "episode": 60,
+      "phase": "postclose",
+      "candidateCount": 1,
+      "gapLabelIds": [],
+      "lateStartPath": null,
+      "preclosePath": "/tmp/cowork-brief-fri-EgbWBb/docs/self-media/podcast/ep60/editorial-intake.preclose.json",
+      "postclosePath": "/tmp/cowork-brief-fri-EgbWBb/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"
+    },
+    {
+      "label": "stale-preclose-cutoff-repinned",
+      "status": "BLOCKED",
+      "errors": [
+        "preclose.data_cutoff.completed_sessions 最後一日必須等於 market_as_of",
+        "postclose.market_delta.before_as_of 必須等於 current preclose market_as_of",
+        "postclose.conference_delta.mainline_relevance.source.sha256 與 current source 不一致：ep60/editorial-intake.preclose.json",
+        "postclose.conference_delta.mainline_relevance.source 必須與 postclose.preclose 同一份 frozen receipt"
+      ],
+      "episodeArg": "ep60",
+      "episode": 60,
+      "phase": "postclose",
+      "candidateCount": 1,
+      "gapLabelIds": [],
+      "lateStartPath": null,
+      "preclosePath": "/tmp/cowork-brief-fri-EgbWBb/docs/self-media/podcast/ep60/editorial-intake.preclose.json",
+      "postclosePath": "/tmp/cowork-brief-fri-EgbWBb/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"
+    },
+    {
+      "label": "missing-exact-closure-recheck",
+      "status": "BLOCKED",
+      "errors": [
+        "休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情"
+      ],
+      "episodeArg": "ep60",
+      "episode": 60,
+      "phase": "postclose",
+      "candidateCount": 1,
+      "gapLabelIds": [],
+      "lateStartPath": null,
+      "preclosePath": "/tmp/cowork-brief-fri-EgbWBb/docs/self-media/podcast/ep60/editorial-intake.preclose.json",
+      "postclosePath": "/tmp/cowork-brief-fri-EgbWBb/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"
+    },
+    {
+      "label": "receipt-byte-sha-drift",
+      "status": "BLOCKED",
+      "errors": [
+        "postclose.current_source_receipts[0].sha256 與 current source 不一致：ep60/editorial-intake-sources/postclose/market-pack.postclose.json"
+      ],
+      "episodeArg": "ep60",
+      "episode": 60,
+      "phase": "postclose",
+      "candidateCount": 1,
+      "gapLabelIds": [],
+      "lateStartPath": null,
+      "preclosePath": "/tmp/cowork-brief-fri-EgbWBb/docs/self-media/podcast/ep60/editorial-intake.preclose.json",
+      "postclosePath": "/tmp/cowork-brief-fri-EgbWBb/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"
+    }
+  ]
+}

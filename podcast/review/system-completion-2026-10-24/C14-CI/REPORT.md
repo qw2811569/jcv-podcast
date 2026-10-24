@@ -1,0 +1,19 @@
+# C14 CI R2 候選驗證：部分通過、完整 Friday 仍 RED
+
+Source候選 b7b32f9fc72bdb0a3cd9bdd6caec879521761bda；原seed9c1f29800005529832313c7e56298110eedaba7b。作者為真Codex Cloud task_e_6adbfedb80188323b25d39a15d5f4b54，native READY及CLI stdout/stderr/exit/full.diff304992B、SHAffd5611312b4c4ae6a6c03fbcf92cf7033daea0468e3f45ff5d70a8f021c5bc9均保留。controller只exact apply與驗證，沒有本機補source。七source pins全部等作者原件，native-author artifact manifest全數吻合；原assertions無移除、所有scope外tracked source未變。
+
+本機Node24.13.1＋真Chrome（沿相同lock的既有dependencies、零install）最終：focused128/128、0skip/exit0；native trust原56 tests OK；writer skill原21 tests OK。原Cloud root owner不符與缺browser的失敗原件保留，不能用本機結果回寫作者log；作者focused127是其較早原件，本機final128另列不混算。
+
+F2額外獨立controller驗證：f2-real-helper-harness.mjs只抽取原fixture建置/runner方法，在disposable root保完整四module literal closure，真resolver植入throw並用原生Node先probe確證故障。seed與candidate shell各跑Wed/Fri×brief/staged×existing/missing/blocked＝24cases；12 seed RED全部真helper被叫且witnessbytes/原缺檔狀態改變，12 candidate GREEN全部保原狀，producer/model/release/upstream calls0。逐case stdout/stderr/log/before/after/hashes與receipt在controller-verify/f2-real-helper。沒有改canonical tests/source或把fake helper當真fault。
+
+三個修正seams的真checkEditorialIntake都PASS，並分別拒假10/23行情（重pin後仍擋）、過舊preclose（重pin後仍擋）、缺精確closure recheck、receiptbytes/SHA漂移；3 contexts各1正+4負，原件在closure-negative。controller自寫harness初次誤讀不存在.ok造成3fail，保harness-r0負件，改成真status契約後3/3；此為harness correction，不是修改產品assert換綠。
+
+Production workflow parser重讀M1 normalized SHA=a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99，四required（含friday-operator）原steps/commands精確保留，只將同一skill命令放friday-cards正常必經step。in-memory if:false/continue-on-error負例皆由原parser拒CI_WORKFLOW_BYPASS。真GitHub required job執行與失敗阻擋尚未在本票執行，仍需root exact-H CI，不宣稱nativeCI已綠。
+
+完整本機Friday為793 tests/763pass/30fail/0skip/exit1，stdout185029B、SHA0496f108df07256b33eedd49fb3412716a8a9abc2d822bbb78b5ce9faa24d692。十個closure setup反例分布五個duplicated sealedFutureResearch；另20個在sharedfixture下游，直接原件含market-pack.asof22但scanmetadatafallbackslot23，以及只到production/REVIEW_REQUIRED等被遮蔽目標，不能把20全部當獨立產品缺陷或缺browser。
+
+精確source否定了「renderer要求休市日假行情」假說：hybrid-quadrant-selection408–426原本有confirmed closure分支，讀scan.metadata.market_as_of_date??slotEnd；兩sharedfixture未設該metadata且annual不含10/23臨時休市。另其原DAY兩rows被filter後rows=[]。真native bothMarketsAdvancingSharePct對當前實際fixture以asOf23拒日期、以asOf22拒缺twse/tpex雙rows；兩原probe在incomplete-closure-*。所以後續需重建fixture完整lastcomplete來源與seals，productionhelper維持原bytes。30逐case及完整frames在full-friday-failure-diagnosis.json；十個setup原frames及五sourcepins另存remaining-closure-*。
+
+root最新已明示授權後續真Cloud限五duplicatedtests＋兩sharedfixture共七paths，依本負件另建branch p3/c14-ci-closure-r3-20261024、runtimebaseb7、evidence/workorderseed2acae2b73edb8b55108bb75f4cecbfdcf17f102f；新票及其任務receipt在該worktree C14-CI/closure-followup。舊b7與全部負件固定。本票未merge/root採用、未dispatchGitHubCI、未部署/VM/Notion/正式操作。C02 freshclosure/checkpoint/mainline另由root/c04audit處理，此票不改其source。
+
+admission獨立唯讀發現舊queued/runner0及globalhold/held；原件保admission/。root後續native快照已更正為freshRUNNING、ownerC3/四READY缺P2而R3退出，HOLD原狀，具體owner交接見admission/REPORT最後段；不稱VMoutage、不清HOLD或盲重入。

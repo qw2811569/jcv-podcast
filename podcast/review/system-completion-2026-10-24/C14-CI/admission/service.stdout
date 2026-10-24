@@ -1,0 +1,12 @@
+MainPID=0
+Result=success
+ExecMainStartTimestamp=Sat 2026-10-24 08:42:05 CST
+ExecMainExitTimestamp=Sat 2026-10-24 08:42:05 CST
+ExecMainPID=3104247
+ExecMainCode=1
+ExecMainStatus=0
+Id=jcv-ci-wake.service
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+InactiveEnterTimestamp=Sat 2026-10-24 08:42:05 CST

@@ -1,0 +1,19 @@
+{
+  "sourcePinsMatched": true,
+  "protectedPinsUnchanged": true,
+  "fastNormalizedSha256": "a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99",
+  "requiredJobs": [
+    "bug45",
+    "fast",
+    "friday-cards",
+    "friday-operator"
+  ],
+  "allPriorStepsPreservedExceptSkillPlacement": true,
+  "skillRequiredJob": "friday-cards",
+  "skillCommandExact": true,
+  "bypassNegatives": {
+    "skip": "CI_WORKFLOW_BYPASS",
+    "allow-failure": "CI_WORKFLOW_BYPASS"
+  },
+  "nativeRequiredJobRun": "NOT_RUN_IN_THIS_TICKET; root exact-H CI required"
+}

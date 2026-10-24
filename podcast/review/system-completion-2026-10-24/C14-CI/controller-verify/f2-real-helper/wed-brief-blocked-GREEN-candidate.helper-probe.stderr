@@ -1,0 +1,11 @@
+file:///tmp/post-close-trigger-hfsGiD/tools/resolve-market-baseline.mjs:4
+throw new Error('C14_BOUNDED_REAL_BASELINE_HELPER_FAULT')
+      ^
+
+Error: C14_BOUNDED_REAL_BASELINE_HELPER_FAULT
+    at file:///tmp/post-close-trigger-hfsGiD/tools/resolve-market-baseline.mjs:4:7
+    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.13.1

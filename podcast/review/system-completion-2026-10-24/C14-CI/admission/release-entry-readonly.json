@@ -1,0 +1,7 @@
+{
+  "path": "/home/chenkuichen/.local/share/jcv-ci-control/wake.py",
+  "sha256": "7c3c45fc30c92466c8e824f6735bbada57621188aa124a1bb8d1041d5c8207ec",
+  "boundary": "readonly source; no execution",
+  "lines": "119-134",
+  "finding": "HOLD.exists() at129 returns held before P1/P3 demand at131-132; --status at127 invokes spend at126 and serial status so not a pure local status entry; no release or owner-status entry observed in installed controller or per-repo searched source. No expiry field in marker."
+}

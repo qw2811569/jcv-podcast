@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-24T00:42:57.251790+00:00",
+  "argv": [
+    "journalctl",
+    "--user",
+    "-u",
+    "jcv-ci-wake.service",
+    "-n",
+    "30",
+    "--no-pager",
+    "--output=short-iso"
+  ],
+  "exit": 0,
+  "stdoutBytes": 6034,
+  "stdoutSha256": "33632cb975a8ac9788d2cd60016ce9a802c1f7f53c2544ffc829542568fee2dc"
+}

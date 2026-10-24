@@ -1,0 +1,13 @@
+==============================================
+2026-10-24(Sat) 08:57:07 CST post-close trigger 啟動 run_id=20261024T005707Z-3195839
+2026-10-24(Sat) 08:57:07 CST OFFICIAL_TRANSPORT=direct-first-with-vm-fallback
+262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc  tools/post-close-trigger.sh
+{
+  "status": "CURRENT",
+  "episode": "ep54",
+  "air_date": "2026-09-11"
+}
+ACTIVE_EPISODE_DATE_OK ep54 2026-09-11(fri) slot=fri
+2026-10-24(Sat) 08:57:07 CST RAW_FIRST_MODE=consumed-drift episode=ep54 reason=current-witness-passed-checker
+2026-10-24(Sat) 08:57:07 CST RETRY_BLOCKED episode=ep54 mode=consumed-drift phase=cowork-staged-consumed exit=4 witness_preserved=true ep54 已有主筆 staged 產出但 research brief 缺失；重跑 prepare 會換掉已使用的來源。已保留 witness 原 bytes，請核對 brief 與 staged 產出
+2026-10-24(Sat) 08:57:07 CST ALERT ep54 已有主筆 staged 產出但 research brief 缺失；重跑 prepare 會換掉已使用的來源。已保留 witness 原 bytes，請核對 brief 與 staged 產出
