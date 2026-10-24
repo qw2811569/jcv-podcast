@@ -4,9 +4,11 @@ import { createHash, randomBytes } from 'node:crypto'
 import {
   existsSync,
   linkSync,
+  mkdirSync,
   readFileSync,
   realpathSync,
   renameSync,
+  rmdirSync,
   statSync,
   unlinkSync,
   writeFileSync,
@@ -34,6 +36,7 @@ import {
 } from './lib/research-mainline-strategy.mjs'
 import { loadResearchMainlinePriceEvidenceResolver } from './lib/research-mainline-price-evidence.mjs'
 import { loadResearchMainlineCalendarForIssuance } from './lib/research-mainline-lineage.mjs'
+import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
 
 export const RESEARCH_MAINLINE_SETTLEMENT_BASENAME = 'research-mainline-shadow-settlement.json'
 
@@ -60,6 +63,13 @@ export class ResearchMainlineSettlementProducerError extends Error {
 
 function fail(message) {
   throw new ResearchMainlineSettlementProducerError(message)
+}
+function parseSourceDescriptor(raw) {
+  const keys=[...String(raw).matchAll(/"((?:\\.|[^"\\])*)"\s*:/gu)].map(match=>JSON.parse(`"${match[1]}"`))
+  if(new Set(keys).size!==keys.length)fail('calendar source JSON 有 duplicate key')
+  const value=JSON.parse(raw), exact=(object,expected)=>object&&typeof object==='object'&&!Array.isArray(object)&&Object.keys(object).length===expected.length&&expected.every(key=>Object.hasOwn(object,key))
+  if(!exact(value,['profile','binding_ref','view_generation'])||!exact(value.binding_ref,['path','bytes','sha256']))fail('calendar source descriptor keys 必須 closed')
+  return value
 }
 
 function sha256(raw) {
@@ -325,6 +335,8 @@ export function settleResearchMainline({
   revealEpisode: revealEpisodeInput,
   now: nowInput = new Date(),
   write = false,
+  calendarSource = null,
+  calendarSelectionDate = null,
 }) {
   const root = resolve(podcastDir)
   containedDirectory(root, root, 'podcast root')
@@ -407,6 +419,12 @@ export function settleResearchMainline({
     || issuance.sequence !== entry.sequence
     || issuance.selection_date !== entry.selection_date
   ) fail(`${episode} issuance identity 與 canonical index 不一致`)
+  let calendarHandle = null
+  if (calendarSource) {
+    if (calendarSource.profile !== CALENDAR_SOURCE_PROFILE) fail('calendar source descriptor profile 不合法')
+    calendarHandle = readCalendarSourceBinding({ podcastDir: root, bindingRef: calendarSource.binding_ref, episode })
+    if (calendarHandle.view_generation !== calendarSource.view_generation || calendarHandle.data.B.selection_date !== issuance.selection_date || calendarSelectionDate !== issuance.selection_date) fail('calendar source context 與 issuance 不一致')
+  }
 
   const exitDate = issuance.execution.exit_date ?? researchMainlineWeekFriday(issuance.execution.entry_date)
   requireClosedWindow(now, exitDate)
@@ -459,14 +477,20 @@ export function settleResearchMainline({
   validateResearchMainlineIndex(updatedIndex)
 
   if (write) {
-    if (!adoptedOrphan) {
-      writeNewFileAtomically(root, absoluteSettlementPath, settlementRaw, `${episode} settlement`)
-    }
-    const currentIndex = readFileSync(containedFile(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX))
-    if (sha256(currentIndex) !== indexLoaded.sha256) {
-      fail('canonical index 在 producer 執行期間已改變；拒絕以 stale index 覆寫')
-    }
-    replaceFileAtomically(root, indexPath, jsonBytes(updatedIndex), CANONICAL_RESEARCH_MAINLINE_INDEX)
+    const settlementLock = resolve(root, 'data/strategy-evaluation/.process-settlement-lock')
+    try { mkdirSync(settlementLock) } catch (error) { fail(`shared settlement lock 無法取得：${error.message}`) }
+    try {
+      const publish = () => {
+        const currentIndex = readFileSync(containedFile(root, indexPath, CANONICAL_RESEARCH_MAINLINE_INDEX))
+        const currentIssuance = readFileSync(containedFile(root, resolve(root, issuancePath), `${episode} issuance`))
+        const currentDefinition = readFileSync(containedFile(root, resolve(root, revealEpisode, 'definition-lock.json'), `${revealEpisode}/definition-lock.json`))
+        if (sha256(currentIndex) !== indexLoaded.sha256 || sha256(currentIssuance) !== issuanceLoaded.sha256 || sha256(currentDefinition) !== lockLoaded.sha256) fail('settlement authority 在 producer 執行期間已改變')
+        if (!adoptedOrphan) writeNewFileAtomically(root, absoluteSettlementPath, settlementRaw, `${episode} settlement`)
+        replaceFileAtomically(root, indexPath, jsonBytes(updatedIndex), CANONICAL_RESEARCH_MAINLINE_INDEX)
+      }
+      if (calendarHandle) consumeCalendarSourceBindingLeaf({ podcastDir: root, handle: calendarHandle, effect: publish })
+      else publish()
+    } finally { rmdirSync(settlementLock) }
   }
   return {
     episode,
@@ -481,18 +505,25 @@ export function settleResearchMainline({
 }
 
 export function main(argv = process.argv.slice(2), { podcastDir = FIXED_PODCAST_DIR, now = new Date() } = {}) {
-  const positional = argv.filter((value) => !value.startsWith('--'))
-  const flags = argv.filter((value) => value.startsWith('--'))
-  if (positional.length !== 1 || flags.some((flag) => flag !== '--write')) {
+  const valueFlags = new Set(['--podcast-root','--calendar-source-episode','--selection-date','--calendar-source-json'])
+  const positional = []; const values = {}; let write = false
+  for (let i=0;i<argv.length;i+=1) { const token=argv[i]; if(token==='--write'){write=true;continue} if(valueFlags.has(token)){if(Object.hasOwn(values,token)||!argv[i+1]||argv[i+1].startsWith('--')){console.error(USAGE);return 2}values[token]=argv[++i];continue} if(token.startsWith('--')){console.error(USAGE);return 2} positional.push(token) }
+  if (positional.length !== 1 || Object.keys(values).length !== 4) {
     console.error(USAGE)
     return 2
   }
   try {
+    const root = realpathSync(values['--podcast-root'])
+    if (root !== resolve(values['--podcast-root']) || values['--calendar-source-episode'] === '') fail('calendar source root/episode 不合法')
+    const calendarSource = parseSourceDescriptor(values['--calendar-source-json'])
+    if (values['--calendar-source-episode'] !== calendarSource?.binding_ref?.path?.match(/\/([^/]+)\/binding\.json$/u)?.[1]) fail('calendar source episode 與 descriptor path 不一致')
     const result = settleResearchMainline({
-      podcastDir,
+      podcastDir: root,
       revealEpisode: positional[0],
       now,
-      write: flags.includes('--write'),
+      write,
+      calendarSource,
+      calendarSelectionDate: values['--selection-date'],
     })
     if (result.skipped) {
       console.log(`SKIP source=${result.episode} reveal=${result.reveal_episode} reason=${result.skip_reason}`)

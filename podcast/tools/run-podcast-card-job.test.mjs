@@ -2930,3 +2930,9 @@ test('EP60 週五 producer brief 先交代完整 forecast metadata 與 exact 權
   assert.ok(text.includes('["data_pending","invalidation","threshold","large_hit_upgrade"]'))
   assert.match(text, /不得.*預設/u)
 })
+test('C02-S2-F20/F21 card source keeps state and child start inside fresh binding leaves', () => {
+  const source = fs.readFileSync(path.join(import.meta.dirname, 'run-podcast-card-job.mjs'), 'utf8')
+  assert.match(source, /persistState=[\s\S]*consumeCalendarSourceBindingLeaf/u)
+  assert.match(source, /startGuard:start=>consumeCalendarSourceBindingLeaf/u)
+  assert.match(source, /onSpawn: child => \{ result\.active_child = \{ \.\.\.child, label \}; persist\(\) \}/u)
+})

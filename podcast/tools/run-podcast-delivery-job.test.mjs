@@ -1401,6 +1401,17 @@ test('F3：recording_version 與通知綁獨立重算的當版值，不是自己
   assert.ok(notice.next.endsWith(version.url))
 })
 
+test('C02-S2-X delivery 拒絕在未綁定集數塞入 calendar descriptor，且零狀態寫入', async t => {
+  const f = fixture(t, 'ep60', 'fri')
+  const state = path.join(f.root, 'data/delivery-jobs/ep60/latest.json')
+  await assert.rejects(runDeliveryJob({ ...f.options, check: true, calendarSource: {
+    profile: 'TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1',
+    binding_ref: { path: 'data/calendar-source-bindings/ep60/binding.json', bytes: 1, sha256: '0'.repeat(64) },
+    view_generation: '0'.repeat(64),
+  } }), /CALENDAR_SOURCE_DESCRIPTOR_UNEXPECTED/u)
+  assert.equal(fs.existsSync(state), false)
+})
+
 test('F4a：staged 頁與當版同一投影 → 沿用同一頁，零新頁零寫入，recording_version 指向 staged 頁', async t => {
   const f = fixture(t, 'ep60', 'fri')
   const { receipt } = await stagedPage(f, stagedText(f, 'broadcast-script.md'))

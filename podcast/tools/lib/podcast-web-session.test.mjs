@@ -793,6 +793,17 @@ it('預設關閉：未明示 enabled 不寫任何檔；tick／inbox／author 不
   }
 })
 
+it('C02-S2-X web 在無 owned PIN 時拒絕外來 calendar descriptor，packet 零寫入', t => {
+  const f = genuineEpisode(t, 'wed')
+  const out = stagingRoot(t)
+  provisionAuthority(t, f)
+  assert.throws(() => exportWebNormalPacket({ enabled: true, podcastDir: f.root, outputRoot: out, now: f.now,
+    calendarSource: { profile: 'TWSE_CALENDAR_YEAR_VIEW_KNOWN_EXCEPTIONS/v1',
+      binding_ref: { path: 'data/calendar-source-bindings/ep58/binding.json', bytes: 1, sha256: '0'.repeat(64) },
+      view_generation: '0'.repeat(64) } }), error => error?.code === 'CALENDAR_SOURCE_DESCRIPTOR_UNEXPECTED')
+  assert.equal(fs.existsSync(path.join(out, 'ep58')), false)
+})
+
 it('週三 EP58 真 producer→freeze→checker：packet 原件 SHA／bytes readback，r0 候選、同意圖 NOOP、exact-parent r1、r2 拒絕', t => {
   const f = genuineEpisode(t, 'wed')
   const out = stagingRoot(t)

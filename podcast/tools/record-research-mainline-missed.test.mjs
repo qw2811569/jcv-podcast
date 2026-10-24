@@ -6,6 +6,9 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { recordMissedIssuance } from './record-research-mainline-missed.mjs'
 import { validateResearchMainlineSettlement } from './lib/research-mainline-strategy.mjs'
+import { prepareCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
+import { makeCalendarSourceBindingFixture } from './testlib/calendar-source-binding-fixture.mjs'
+const repo = path.resolve(import.meta.dirname, '../..')
 const policyRel = 'data/strategy-evaluation/research-mainline-shadow-policy-v1.json'
 const indexRel = 'data/strategy-evaluation/research-mainline-shadow-index.json'
 // 正式 index 在 2026-10-03 已結算出 EP60（seq 5）。這兩條要測的是「EP60 截止當下還沒有紀錄」，
@@ -46,6 +49,17 @@ test('preview is read-only; write appends a real MISSED record, never CASH or fa
   assert.deepEqual(index.entries[0].settlement_ref, result.settlement_ref)
   assert.doesNotThrow(() => validateResearchMainlineSettlement(result.settlement))
   assert.throws(() => recordMissedIssuance({ ...f.options, write: true }), /already has authority/)
+})
+test('bound MISSED rejects source drift before any settlement effect', t => {
+  const bound = makeCalendarSourceBindingFixture(repo)
+  t.after(bound.cleanup)
+  const made = prepareCalendarSourceBinding({ podcastDir: bound.root, requestPath: bound.requestPath,
+    expectedSha256: bound.expectedSha256, write: true, clock: () => new Date('2026-10-24T06:30:00Z') })
+  fs.appendFileSync(path.join(bound.root, bound.request.inputs.twse_text.path), 'foreign')
+  assert.throws(() => recordMissedIssuance({ podcastDir: bound.root, episode: 'ep68', reason: 'deadline passed',
+    now: new Date('2026-10-31T00:00:00+08:00'), write: true, calendarSource: made.descriptor }),
+  error => error?.critical === true && error?.code === 'REF_DRIFT')
+  assert.equal(fs.existsSync(path.join(bound.root, 'ep68/research-mainline-shadow-settlement.json')), false)
 })
 test('cutoff, missing reason, non-Friday, skipped sequence and policy drift are rejected', t => {
   const f = fixture(t)

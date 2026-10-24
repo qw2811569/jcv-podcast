@@ -42,6 +42,16 @@ import {
   unitCrossCheck,
 } from './collect-candidate-financials.mjs'
 
+test('C02-S2-F13-E06 financial CLI requires complete governed source transport', () => {
+  assert.throws(() => parseArgs(['--episode', 'ep66', '--as-of', '2026-10-23', '--stocks', '2330',
+    '--podcast-root', '/tmp']), /完整提供四個欄位/u)
+  const parsed = parseArgs(['--episode', 'ep66', '--as-of', '2026-10-23', '--stocks', '2330',
+    '--podcast-dir', '/tmp', '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66',
+    '--selection-date', '2026-10-23', '--calendar-source-json',
+    '{"profile":"x","binding_ref":{"path":"x","bytes":1,"sha256":"x"},"view_generation":"x"}'])
+  assert.equal(parsed.calendarSourceTransport.episode, 'ep66')
+})
+
 test('財務 JSON 的逾時包含 body；有限重試後只轉同一 TPEx 官方來源', async () => {
   let calls = 0
   const url = SOURCES.monthly_revenue_tpex.url

@@ -53,14 +53,23 @@ import {
   evaluateResearchMainlineSettlementProfile,
   researchMainlineSettlementProfileProblems,
 } from './lib/research-mainline-settlement-profile.mjs'
+import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
 
-const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const argv = process.argv.slice(2)
+const sourceValue = flag => { const positions=argv.flatMap((value,index)=>value===flag?[index]:[]); if(positions.length>1){console.error(`❌ ${flag} 重複`);process.exit(2)} const i=positions[0]; if(i===undefined)return null; if(!argv[i+1]||argv[i+1].startsWith('--')){console.error(`❌ ${flag} 缺值`);process.exit(2)} return argv[i+1] }
+const sourceContext = { root:sourceValue('--podcast-root'), episode:sourceValue('--calendar-source-episode'), selectionDate:sourceValue('--selection-date'), json:sourceValue('--calendar-source-json') }
+const sourceSupplied = Object.values(sourceContext).filter(value=>value!==null).length
+if (sourceSupplied !== 0 && sourceSupplied !== 4) { console.error('❌ calendar source context 必須四項完整提供'); process.exit(2) }
+const defaultPodcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const podcastDir = sourceSupplied ? fs.realpathSync(sourceContext.root) : defaultPodcastDir
+if (sourceSupplied && (path.resolve(sourceContext.root)!==podcastDir || path.normalize(sourceContext.root)!==podcastDir)) { console.error('❌ --podcast-root 必須是 physical ABS podcast path'); process.exit(2) }
 const ep = argv.find((a) => /^ep\d+$/.test(a))
 const arg = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null }
 const doWrite = argv.includes('--write')
 const doVerify = argv.includes('--verify')
 const doSyncScoringPopulation = argv.includes('--sync-scoring-population')
+let calendarSourceHandle = null
+const parseSourceDescriptor = raw => { const keys=[...String(raw).matchAll(/"((?:\\.|[^"\\])*)"\s*:/gu)].map(match=>JSON.parse(`"${match[1]}"`));if(new Set(keys).size!==keys.length)throw new Error('duplicate key');const value=JSON.parse(raw),exact=(object,expected)=>object&&typeof object==='object'&&!Array.isArray(object)&&Object.keys(object).length===expected.length&&expected.every(key=>Object.hasOwn(object,key));if(!exact(value,['profile','binding_ref','view_generation'])||!exact(value.binding_ref,['path','bytes','sha256']))throw new Error('closed keys required');return value }
 
 if (!ep) {
   console.error('用法：node tools/compute-verdicts.mjs ep42 [--write] [--verify] [--sync-scoring-population] [--daily <json>]')
@@ -566,6 +575,13 @@ if (researchProfiles.length) {
     policy: researchPolicy,
     calendar: researchCalendar,
   })
+  if (sourceSupplied) {
+    let descriptor
+    try { descriptor=parseSourceDescriptor(sourceContext.json) } catch { console.error('❌ --calendar-source-json 不是 closed JSON'); process.exit(2) }
+    if (descriptor?.profile!==CALENDAR_SOURCE_PROFILE || sourceContext.episode!==String(srcEp).toLowerCase() || sourceContext.selectionDate!==researchIssuance.selection_date) { console.error('❌ calendar source operation/context 與 issuance 不一致'); process.exit(1) }
+    calendarSourceHandle=readCalendarSourceBinding({podcastDir,bindingRef:descriptor.binding_ref,episode:sourceContext.episode})
+    if(calendarSourceHandle.view_generation!==descriptor.view_generation||calendarSourceHandle.data.B.selection_date!==sourceContext.selectionDate){console.error('❌ calendar source binding generation/date 不一致');process.exit(1)}
+  }
   researchReturnBasis = researchIssuance.policy_ref.version === 'research-mainline-shadow-v3'
     ? 'first_trading_day_open_to_last_trading_day_close_total_return'
     : researchIssuance.policy_ref.version === 'research-mainline-shadow-v2'
@@ -1214,11 +1230,13 @@ if (doVerify) {
 
 if (doWrite) {
   const p = path.join(podcastDir, ep, 'verdicts.computed.json')
-  fs.writeFileSync(p, `${JSON.stringify(out, null, 2)}\n`)
+  const writeVerdict = () => fs.writeFileSync(p, `${JSON.stringify(out, null, 2)}\n`)
+  if(calendarSourceHandle)consumeCalendarSourceBindingLeaf({podcastDir,handle:calendarSourceHandle,effect:writeVerdict});else writeVerdict()
   console.log(`\n寫出 ${ep}/verdicts.computed.json`)
   const populationPath = path.join(podcastDir, ep, 'scoring-population.json')
   if (!fs.existsSync(populationPath)) {
-    fs.writeFileSync(populationPath, `${JSON.stringify(buildCardFirstScoringPopulation(), null, 2)}\n`)
+    const writePopulation = () => fs.writeFileSync(populationPath, `${JSON.stringify(buildCardFirstScoringPopulation(), null, 2)}\n`)
+    if(calendarSourceHandle)consumeCalendarSourceBindingLeaf({podcastDir,handle:calendarSourceHandle,effect:writePopulation});else writePopulation()
     console.log(`建立 ${ep}/scoring-population.json（frozen card-first 母體）`)
   }
 }
@@ -1281,7 +1299,8 @@ if (doSyncScoringPopulation) {
       verdict_trace: result.trace,
     }
   })
-  fs.writeFileSync(p, `${JSON.stringify(pop, null, 2)}\n`)
+  const syncPopulation = () => fs.writeFileSync(p, `${JSON.stringify(pop, null, 2)}\n`)
+  if(calendarSourceHandle)consumeCalendarSourceBindingLeaf({podcastDir,handle:calendarSourceHandle,effect:syncPopulation});else syncPopulation()
   console.log(`\nSYNCED: ${rel}（保留 ${pop.items.length} 筆 card/evidence 欄，只覆寫機械 verdict 派生欄）`)
 }
 

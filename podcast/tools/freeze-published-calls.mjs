@@ -23,6 +23,9 @@ import { createRequire } from 'node:module'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 import { validatePublicIssuance } from './lib/biaotai-public-issuance.mjs'
 import { validateHybridQuadrantSelection } from './lib/hybrid-quadrant-selection.mjs'
+import { consumeCalendarSourceBindingLeaf, readCalendarSourceBinding,
+  readCalendarSourceBindingPin } from './lib/calendar-source-binding.mjs'
+import { isDeepStrictEqual } from 'node:util'
 import { finalizationGapIssue } from './lib/finalization-gap.mjs'
 import { extractForecastRoleStockCodes } from './lib/forecast-role-stock-codes.mjs'
 import {
@@ -66,6 +69,26 @@ if (!policyArg || policyArg.startsWith('--')) {
 }
 const podcastDir = inspect && rootIndex >= 0 ? path.resolve(process.argv[rootIndex + 1])
   : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const sourceOption = flag => { const at = process.argv.indexOf(flag); return at < 0 ? null : process.argv[at + 1] }
+const sourceFlags = ['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json']
+const sourceCount = sourceFlags.filter(flag => process.argv.includes(flag)).length
+if (sourceCount !== 0 && sourceCount !== 4) throw new Error('calendar source context requires all four flags')
+let calendarSourceHandle = null
+if (sourceCount) {
+  const sourceRoot = sourceOption('--podcast-root'), sourceEpisode = sourceOption('--calendar-source-episode')
+  const selectionDate = sourceOption('--selection-date')
+  if (!sourceRoot || !path.isAbsolute(sourceRoot) || fs.realpathSync(sourceRoot) !== fs.realpathSync(podcastDir)
+    || sourceEpisode !== epArg) throw new Error('calendar source context differs from freeze target')
+  let descriptor
+  try { descriptor = JSON.parse(sourceOption('--calendar-source-json')) } catch { throw new Error('--calendar-source-json must be JSON') }
+  const pin = readCalendarSourceBindingPin({ podcastDir, episode: epArg, required: true })
+  if (!descriptor || Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation'
+    || !descriptor.binding_ref || Object.keys(descriptor.binding_ref).sort().join(',') !== 'bytes,path,sha256'
+    || !isDeepStrictEqual(descriptor.binding_ref, pin.binding_ref) || descriptor.view_generation !== pin.view_generation) throw new Error('calendar source descriptor differs from own PIN')
+  calendarSourceHandle = readCalendarSourceBinding({ podcastDir, bindingRef: descriptor.binding_ref, episode: epArg })
+  if (calendarSourceHandle.profile !== descriptor.profile || calendarSourceHandle.view_generation !== descriptor.view_generation
+    || calendarSourceHandle.data.B.selection_date !== selectionDate || calendarSourceHandle.data.B.purpose !== 'FORWARD_ISSUANCE') throw new Error('calendar source descriptor semantic mismatch')
+}
 const epDir = path.resolve(podcastDir, epArg)
 if (!fs.existsSync(epDir)) {
   console.error(`找不到 ${epArg}/`)
@@ -891,7 +914,7 @@ if (episodeNumber >= SELECTION_VALIDATION_FIRST_EPISODE) {
   try {
     ;({ freezeSelectionValidation } = createRequire(import.meta.url)('./selection-validation.mjs'))
     if (typeof freezeSelectionValidation !== 'function') throw new Error('未匯出 freezeSelectionValidation')
-    freezeSelectionValidation({ podcastDir, episodeArg: epArg, previewCalls: snapshot })
+    freezeSelectionValidation({ podcastDir, episodeArg: epArg, previewCalls: snapshot, calendarSourceHandle })
   } catch (error) {
     console.error(`BLOCK: EP${episodeNumber} 需要 selection validation freeze，但 tools/selection-validation.mjs 載入或來源預驗失敗：${error.message}`)
     console.error('  公開 snapshot 尚未寫入；先依最終名單建立 forecast-contracts.json 並備妥 scan，再重跑。不得手造 issuance 或回填時間。')
@@ -906,8 +929,12 @@ if (inspect) {
 }
 // tmp + rename：寫到一半崩潰不能留下截斷的公開 snapshot（下游 producer 會把它當來路不明而擋住）。
 const tmpOut = `${outPath}.${process.pid}.tmp`
-fs.writeFileSync(tmpOut, publishedSnapshotBytes(snapshot))
-fs.renameSync(tmpOut, outPath)
+const publishSnapshot = () => {
+  fs.writeFileSync(tmpOut, publishedSnapshotBytes(snapshot))
+  fs.renameSync(tmpOut, outPath)
+}
+if (calendarSourceHandle) consumeCalendarSourceBindingLeaf({ podcastDir, handle: calendarSourceHandle, effect: publishSnapshot })
+else publishSnapshot()
 console.log(`FROZEN: ${path.relative(podcastDir, outPath)}`)
 console.log(`  計分母體 ${calls.length} 檔${calls.length ? `：${calls.map((c) => `${c.name} ${c.code}`).join('、')}` : '（finalized no-call）'}`)
 console.log(
@@ -921,7 +948,7 @@ console.log('  ⚠ 卡實際發佈後，回填 published_at／published_urls 才
 if (episodeNumber >= SELECTION_VALIDATION_FIRST_EPISODE) {
   let freezeResult
   try {
-    freezeResult = freezeSelectionValidation({ podcastDir, episodeArg: epArg })
+    freezeResult = freezeSelectionValidation({ podcastDir, episodeArg: epArg, calendarSourceHandle })
   } catch (error) {
     // policy／source drift 走這條：凍結是不可逆的，寧可停在這裡也不留一份對不上來源的 issuance。
     console.error(`BLOCK: selection validation freeze 失敗：${error.message}`)

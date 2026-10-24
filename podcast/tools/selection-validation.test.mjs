@@ -11,6 +11,13 @@ import {
 } from './selection-validation.mjs'
 import { canonicalSha256 } from './preflight-new-call.mjs'
 
+test('C02-S2-F40/F41 CLI rejects a partial calendar-source transport before any writer', () => {
+  const run = spawnSync(process.execPath, [TOOL, '--episode', 'ep60', '--freeze',
+    '--podcast-root', ROOT], { encoding: 'utf8' })
+  assert.equal(run.status, 1)
+  assert.match(run.stderr, /calendar source context requires all four flags/u)
+})
+
 const ROOT = path.resolve(import.meta.dirname, '..')
 const TOOL = path.join(import.meta.dirname, 'selection-validation.mjs')
 const row = (v, d = 'RETAIN') => ({ comparable: true, baseline_verdict: v, decisions: { A: 'RETAIN', B: d, C: d } })

@@ -38,6 +38,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { isDeepStrictEqual } from 'node:util'
 
 import { loadEpisodeContract } from './episode-contract.mjs'
 import { AUTHOR_TRANSACTION_RELATIVE } from './podcast-author-policy.mjs'
@@ -48,6 +49,8 @@ import { checkCoworkBrief } from '../check-cowork-brief.mjs'
 import { checkCoworkStaged, checkStagedContent } from '../check-cowork-staged.mjs'
 import { INBOX_SCHEMA_VERSION, mergeReviewMarkdown } from '../run-podcast-inbox-job.mjs'
 import { FRIDAY_EVENT_FILES, promoteFridayEvents } from '../promote-friday-events.mjs'
+import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding,
+  readCalendarSourceBindingPin, consumeCalendarSourceBindingLeaf } from './calendar-source-binding.mjs'
 
 export const WEB_NORMAL_STAGING_SCHEMA = 'podcast-web-normal-staging/v1'
 export const WEB_NORMAL_PACKET_SCHEMA = 'podcast-web-normal-packet/v1'
@@ -68,6 +71,20 @@ export const AUTHORITY_ANCHOR_SCHEMA = 'podcast-web-normal-authority/v2'
 export const AUTHORITY_BINDING_WAITING = 'WAITING_WEB_NORMAL_AUTHORITY_BINDING'
 export const AUTHORITY_MIGRATION_REQUIRED = 'AUTHORITY_MIGRATION_REQUIRED'
 export const AUTHORITY_REPO_IDENTITY = 'qw2811569/jcv-podcast'
+
+function webCalendarFence(root, episode, calendarSource) {
+  const pin = readCalendarSourceBindingPin({ podcastDir: root, episode })
+  if ((calendarSource == null) !== (pin == null)) fail(pin ? 'CALENDAR_SOURCE_DESCRIPTOR_REQUIRED' : 'CALENDAR_SOURCE_DESCRIPTOR_UNEXPECTED', episode)
+  if (!pin) return effect => effect()
+  if (!calendarSource || typeof calendarSource !== 'object' || Array.isArray(calendarSource) ||
+      !exactKeys(calendarSource, ['profile', 'binding_ref', 'view_generation']) || calendarSource.profile !== CALENDAR_SOURCE_PROFILE ||
+      calendarSource.view_generation !== pin.view_generation || !isDeepStrictEqual(calendarSource.binding_ref, pin.binding_ref)) {
+    fail('CALENDAR_SOURCE_DESCRIPTOR_INVALID', episode)
+  }
+  const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: calendarSource.binding_ref, episode })
+  return effect => consumeCalendarSourceBindingLeaf({ podcastDir: root, handle,
+    requiredRange: handle.data.B.required_calendar_range, effect })
+}
 export const AUTHORITY_STATE_DIR = '.jcv-podcast-state'
 export const AUTHORITY_NAMESPACE = 'web-normal-authorities'
 // v2 lineage（subject／reservation／receipt）與 revision context；v1 原件沿用 WEB_NORMAL_STAGING_SCHEMA。
@@ -496,7 +513,7 @@ export function webNormalPacketId(core) {
   return stableSha({ schema: WEB_NORMAL_PACKET_SCHEMA, core })
 }
 
-export function exportWebNormalPacket({ enabled = WEB_NORMAL_ENABLED_BY_DEFAULT, podcastDir, outputRoot, protectedRoots = [], ...options }) {
+export function exportWebNormalPacket({ enabled = WEB_NORMAL_ENABLED_BY_DEFAULT, podcastDir, outputRoot, protectedRoots = [], calendarSource = null, ...options }) {
   if (enabled !== true) return { status: 'DISABLED_BY_DEFAULT', writes: 0 }
   const stagingRoot = resolveStagingRoot({ outputRoot, podcastDir, protectedRoots })
   const root = fs.realpathSync(path.resolve(podcastDir))
@@ -506,16 +523,20 @@ export function exportWebNormalPacket({ enabled = WEB_NORMAL_ENABLED_BY_DEFAULT,
   const authority = resolveLineageAuthority({ podcastDir: root, stagingRoot, protectedRoots })
   if (authority.status !== 'AUTHORITY_BOUND') return authority
   const { core } = source
+  const sourceEffect = webCalendarFence(root, core.episode, calendarSource)
   const packetId = webNormalPacketId(core)
-  const dir = stagingDir(stagingRoot, [core.episode, 'packets', packetId])
+  const dir = sourceEffect(() => stagingDir(stagingRoot, [core.episode, 'packets', packetId]))
   const files = []
   for (const item of packetFiles(core)) {
     // 單次讀取→比對收據→寫副本→副本 readback；讀到的 bytes 與 inspect 當下不同即 drift。
     const bytes = podcastRegular(root, item.path)
     if (sha(bytes) !== item.sha256 || bytes.length !== item.bytes) fail('SOURCE_GAP_DRIFT', item.path)
     const parts = ['files', ...item.path.split('/')]
-    const target = path.join(stagingDir(dir, parts.slice(0, -1)), parts.at(-1))
-    writeOnce(target, bytes)
+    let target
+    sourceEffect(() => {
+      target = path.join(stagingDir(dir, parts.slice(0, -1)), parts.at(-1))
+      writeOnce(target, bytes)
+    })
     const copy = readRegularIn(stagingRoot, target)
     if (sha(copy) !== item.sha256 || copy.length !== item.bytes) fail('PACKET_READBACK_MISMATCH', item.path)
     files.push({ ...item, packet_path: parts.join('/') })
@@ -525,7 +546,7 @@ export function exportWebNormalPacket({ enabled = WEB_NORMAL_ENABLED_BY_DEFAULT,
     provenance: 'program readback of existing producer artifacts under podcast root; not native web transport',
     core, files, native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS },
   }
-  writeOnce(path.join(dir, 'manifest.json'), jsonBytes(manifest))
+  sourceEffect(() => writeOnce(path.join(dir, 'manifest.json'), jsonBytes(manifest)))
   return { status: 'PACKET_STAGED', packet_id: packetId, episode: core.episode, file_count: files.length,
     manifest_path: path.join(dir, 'manifest.json'), native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS } }
 }
@@ -910,7 +931,7 @@ function completeRevision({ authorityRoot, paths, reservation, raw, derived, fau
 
 export function stageWebNormalRaw3({
   enabled = WEB_NORMAL_ENABLED_BY_DEFAULT, podcastDir, outputRoot, protectedRoots = [], packetId, raw3,
-  parentDigest = null, requestId = null, now = new Date(), mode = 'normal', actor, replay, faults = null, ...overrides
+  parentDigest = null, requestId = null, now = new Date(), mode = 'normal', actor, replay, faults = null, calendarSource = null, ...overrides
 }) {
   if (enabled !== true) return { status: 'DISABLED_BY_DEFAULT', writes: 0 }
   const stagingRoot = resolveStagingRoot({ outputRoot, podcastDir, protectedRoots })
@@ -923,6 +944,7 @@ export function stageWebNormalRaw3({
   const authority = resolveLineageAuthority({ podcastDir: root, stagingRoot, protectedRoots })
   if (authority.status !== 'AUTHORITY_BOUND') return authority
   const { core } = source
+  const sourceEffect = webCalendarFence(root, core.episode, calendarSource)
   const subject = normalSubject({ episode: core.episode, airDate: core.air_date, slotType: core.slot_type })
   const identity = { episode: core.episode, air_date: core.air_date, slot_type: core.slot_type, authority_binding_id: authority.binding_id }
   const reject = (status, errors) => ({ status, subject_id: subject.id, authority_root: authority.root, errors: [].concat(errors), budget_consumed: false,
@@ -948,7 +970,7 @@ export function stageWebNormalRaw3({
   if (state.legacy) return reject(LEGACY_CONTEXT_UNAVAILABLE, 'v1 reservation／subject 沒有 revision context；不遷移、不改寫、不再 reserve')
   const { reservations } = state
   const noopResult = (current, revision) => {
-    appendJournal(paths.dir, { event: 'NOOP_SAME_INTENT', revision, raw3_digest: digest, request_id: requestId })
+    sourceEffect(() => appendJournal(paths.dir, { event: 'NOOP_SAME_INTENT', revision, raw3_digest: digest, request_id: requestId }))
     return { status: 'NOOP_SAME_INTENT', subject_id: subject.id, authority_root: authority.root, revision, raw3_digest: digest,
       budget_consumed: false, receipt: current.receipts[revision], native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS } }
   }
@@ -998,16 +1020,16 @@ export function stageWebNormalRaw3({
   const preflight = checkStagedContent({ root, brief: JSON.parse(briefBytes), phase: 'writing', research: derived.research,
     script: raw['broadcast-script.md'].toString('utf8'), title: raw['title-and-description.md'].toString('utf8'), reviewText: derived.merged, now })
   if (preflight.errors.length) {
-    appendJournal(lineagePaths(authority.root, subject, core.episode).dir, { event: 'PREFLIGHT_REJECTED', raw3_digest: digest, request_id: requestId, errors: preflight.errors.slice(0, 20) })
+    sourceEffect(() => appendJournal(lineagePaths(authority.root, subject, core.episode).dir, { event: 'PREFLIGHT_REJECTED', raw3_digest: digest, request_id: requestId, errors: preflight.errors.slice(0, 20) }))
     return reject('REJECTED_PREFLIGHT', preflight.errors)
   }
   // 5. context（content-addressed write-once）→ reservation：authority 內 O_EXCL 唯一贏家；
   //    輸家同 bytes 視為同一 intent，不同 bytes 拒絕且不覆寫。
-  lineagePaths(authority.root, subject, core.episode)
-  writeSubject(paths, subject, identity)
+  sourceEffect(() => lineagePaths(authority.root, subject, core.episode))
+  sourceEffect(() => writeSubject(paths, subject, identity))
   let noop = Boolean(reservation)
   if (!reservation) {
-    try { writeRevisionContext(paths, context) }
+    try { sourceEffect(() => writeRevisionContext(paths, context)) }
     catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
     const candidate = {
       schema: WEB_NORMAL_LINEAGE_SCHEMA, subject_id: subject.id, subject_key: subject.key, authority_binding_id: authority.binding_id,
@@ -1018,18 +1040,18 @@ export function stageWebNormalRaw3({
     faults?.('before-reserve')
     try {
       // 'existing' = 同一呼叫者以逐位元相同的 reservation 重放：仍是同一 intent，不另計額度。
-      noop = writeOnce(path.join(paths.reservations, `r${target}.json`), jsonBytes(candidate)) === 'existing'
+      noop = sourceEffect(() => writeOnce(path.join(paths.reservations, `r${target}.json`), jsonBytes(candidate))) === 'existing'
     }
     catch (error) {
       if (!(error instanceof WebSessionError)) throw error
       const winner = readJsonIfPresent(authority.root, path.join(paths.reservations, `r${target}.json`))
       if (winner?.raw3_digest !== digest) {
-        appendJournal(paths.dir, { event: 'RACE_LOST', revision: target, raw3_digest: digest, winner_digest: winner?.raw3_digest ?? null, request_id: requestId })
+        sourceEffect(() => appendJournal(paths.dir, { event: 'RACE_LOST', revision: target, raw3_digest: digest, winner_digest: winner?.raw3_digest ?? null, request_id: requestId }))
         return reject('RACE_LOST_PRESERVED', `r${target} 已由另一 consumer 保留；不覆寫、不另計額度`)
       }
       noop = true
     }
-    if (!noop) appendJournal(paths.dir, { event: 'RESERVED', revision: target, raw3_digest: digest, request_id: requestId })
+    if (!noop) sourceEffect(() => appendJournal(paths.dir, { event: 'RESERVED', revision: target, raw3_digest: digest, request_id: requestId }))
     faults?.('reserved')
     // 同 bytes 的贏家可能已由另一 consumer 完成：重新驗一次 authority 現況（含勝者 context），不憑記憶判斷。
     try { state = validate() }
@@ -1042,13 +1064,13 @@ export function stageWebNormalRaw3({
   }
   let receipt
   try {
-    receipt = completeRevision({ authorityRoot: authority.root, paths, reservation, raw, derived, faults })
+    receipt = sourceEffect(() => completeRevision({ authorityRoot: authority.root, paths, reservation, raw, derived, faults }))
   } catch (error) {
     if (!(error instanceof WebSessionError)) throw error
-    appendJournal(paths.dir, { event: 'RESUME_BLOCKED', revision: reservation.revision, error: error.message, request_id: requestId })
+    sourceEffect(() => appendJournal(paths.dir, { event: 'RESUME_BLOCKED', revision: reservation.revision, error: error.message, request_id: requestId }))
     return reject(error.code, error.message)
   }
-  appendJournal(paths.dir, { event: noop ? 'RESUMED_COMPLETE' : 'CANDIDATE_STAGED', revision: reservation.revision, raw3_digest: digest, request_id: requestId })
+  sourceEffect(() => appendJournal(paths.dir, { event: noop ? 'RESUMED_COMPLETE' : 'CANDIDATE_STAGED', revision: reservation.revision, raw3_digest: digest, request_id: requestId }))
   return {
     status: 'CANDIDATE_STAGED_FOR_REVIEW', resumed: noop, subject_id: subject.id, authority_root: authority.root, revision: reservation.revision,
     raw3_digest: digest, context_digest: reservation.context_digest, budget_consumed: !noop, receipt, native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS },

@@ -32,6 +32,8 @@ import { isResearchMainlineTradingDay, parseResearchMainlineTradingCalendar,
 import { assertNotSourcePreview } from './lib/card-source-preview.mjs'
 import { DRAFT_MARKER, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT, releaseMarker } from './lib/friday-release-markers.mjs'
 import { evaluationOrderProblems } from './lib/evaluation-plan.mjs'
+import { CalendarSourceBindingError, consumeCalendarSourceBindingLeaf, readCalendarSourceBinding,
+  readCalendarSourceBindingPin, refreshCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
 
 export { FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT }
 
@@ -342,6 +344,25 @@ function atomicWrite(file, bytes, { create = false } = {}) {
   } finally { fs.rmSync(temporary, { force: true }) }
 }
 
+export function resolveReleaseCalendarSource({ podcastDir, episodeArg, selectionDate, descriptor = null }) {
+  const pin = readCalendarSourceBindingPin({ podcastDir, episode: episodeArg, required: Boolean(descriptor) })
+  if (!descriptor) {
+    if (pin) throw new CalendarSourceBindingError('CONTEXT_REQUIRED', 'calendar source context is required for an owned binding')
+    return null
+  }
+  if (Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation'
+    || !descriptor.binding_ref || Object.keys(descriptor.binding_ref).sort().join(',') !== 'bytes,path,sha256'
+    || !isDeepStrictEqual(descriptor.binding_ref, pin.binding_ref) || descriptor.view_generation !== pin.view_generation) {
+    throw new CalendarSourceBindingError('SOURCE_DRIFT', 'calendar source descriptor differs from the owned PIN')
+  }
+  const handle = readCalendarSourceBinding({ podcastDir, bindingRef: descriptor.binding_ref, episode: episodeArg })
+  if (handle.profile !== descriptor.profile || handle.view_generation !== descriptor.view_generation
+    || handle.data.B.selection_date !== selectionDate || handle.data.B.purpose !== 'FORWARD_ISSUANCE') {
+    throw new CalendarSourceBindingError('CONTEXT_INVALID', 'calendar source descriptor differs from the selected release')
+  }
+  return handle
+}
+
 const digestOf = (value) => shaBytes(JSON.stringify(value))
 const SHA = /^[a-f0-9]{64}$/u
 function singleLine(text, key) {
@@ -472,16 +493,20 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, acc
   return { reviewSha }
 }
 
-export function defaultFreezeRunner({ root, episodeArg, htmlRel }) {
+export function defaultFreezeRunner({ root, episodeArg, htmlRel, calendarSourceHandle = null }) {
+  const sourceArgs = calendarSourceHandle ? ['--podcast-root', root, '--calendar-source-episode', episodeArg,
+    '--selection-date', calendarSourceHandle.data.B.selection_date, '--calendar-source-json', JSON.stringify({
+      profile: calendarSourceHandle.profile, binding_ref: calendarSourceHandle.binding_ref,
+      view_generation: calendarSourceHandle.view_generation })] : []
   const run = spawnSync(process.execPath, [path.join(root, 'tools/freeze-published-calls.mjs'), episodeArg,
-    '--policy', 'quadrants-v2', '--card', htmlRel], { cwd: root, encoding: 'utf8', env: process.env })
+    '--policy', 'quadrants-v2', '--card', htmlRel, ...sourceArgs], { cwd: root, encoding: 'utf8', env: process.env })
   return { code: run.status ?? 1, stdout: run.stdout ?? '', stderr: run.stderr ?? (run.error ? String(run.error.message) : '') }
 }
 // Validates an existing issuance, or freezes a missing one on the real clock
 // (FROZEN before the window opens, MISSED_ISSUANCE after). Never backdates.
-export function defaultIssuanceFreezer({ root, episodeArg, now }) {
+export function defaultIssuanceFreezer({ root, episodeArg, now, calendarSourceHandle = null }) {
   const { freezeSelectionValidation } = createRequire(import.meta.url)('./selection-validation.mjs')
-  const result = freezeSelectionValidation({ podcastDir: root, episodeArg, now })
+  const result = freezeSelectionValidation({ podcastDir: root, episodeArg, now, calendarSourceHandle })
   if (Number(episodeArg.slice(2)) >= 64) {
     const comparison = spawnSync(process.execPath, [
       path.join(DEFAULT_ROOT, 'tools', 'biaotai-legacy-comparison.mjs'), 'issue',
@@ -546,12 +571,15 @@ export function expectedFridayReleasePlan({ root, episodeArg, projection, draftH
 // Each file is either already the planned bytes (resume), or exactly the
 // accepted draft state (absent for canonical files) and gets written. Any
 // third state is unexplained data and is never overwritten.
-function applyPlan(plan, onWrite) {
+function applyPlan(plan, onWrite, source = null) {
   for (const item of plan) {
     const current = regularFile(item.file) ? shaFile(item.file) : null
     if (current === item.planned) continue
     insist(current === item.draft, `${item.rel} 既不是雙方簽的草稿也不是本 producer 預寫的 planned bytes；不覆寫來路不明資料`)
-    atomicWrite(item.file, item.bytes, { create: item.draft === null })
+    const effect = () => atomicWrite(item.file, item.bytes, { create: item.draft === null })
+    if (source?.handle) consumeCalendarSourceBindingLeaf({ podcastDir: source.root, handle: source.handle,
+      effect: fresh => { source.handle = fresh; return effect() } })
+    else effect()
     onWrite(item.key)
   }
 }
@@ -569,8 +597,13 @@ const plannedOutputs = (plan) => Object.fromEntries(plan.map((item) => [item.rel
  */
 export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mode = 'check', now = new Date(),
   clock = () => new Date(), acceptedPath = null, freezeRunner = defaultFreezeRunner,
-  issuanceFreezer = defaultIssuanceFreezer, onWrite = () => {}, validateDraft = validateDraftProjection } = {}) {
+  issuanceFreezer = defaultIssuanceFreezer, onWrite = () => {}, validateDraft = validateDraftProjection,
+  calendarSourceHandle = null } = {}) {
   const root = path.resolve(podcastDir)
+  const source = calendarSourceHandle ? { root, handle: refreshCalendarSourceBinding({ podcastDir: root, handle: calendarSourceHandle }) } : null
+  const sourceEffect = effect => source ? consumeCalendarSourceBindingLeaf({ podcastDir: root, handle: source.handle,
+    effect: fresh => { source.handle = fresh; return effect() } }) : effect()
+  const persistReceipt = (file, entry) => sourceEffect(() => appendReceipt(file, entry))
   if (!/^ep\d+$/.test(episodeArg ?? '')) throw new Error('需要明確 ep<N>')
   if (!['check', 'promote'].includes(mode)) throw new Error(`未知 mode ${mode}`)
   const writer = mode === 'promote' ? acquireCardWriter(root, episodeArg) : null
@@ -624,15 +657,15 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
         ...(accepted ? { draft_acceptance: accepted.relative } : {}) }
       if (mode === 'check') return { episode: episodeArg, ...report }
       insist(accepted, '升格需要 --accepted：兩位審核者對當版草稿的簽核收據；沒有就不寫任何 canonical')
-      appendReceipt(paths.receipt, { stage: 'PREPARING', at: issuedAt, issued_at: issuedAt, episode: episodeArg,
+      persistReceipt(paths.receipt, { stage: 'PREPARING', at: issuedAt, issued_at: issuedAt, episode: episodeArg,
         acceptance: { path: accepted.relative, sha256: accepted.sha, subject: accepted.value.subject,
           source_digest: accepted.value.source_digest, draft_projection_digest: accepted.value.draft_projection_digest },
         reviews: verified.reviewSha, draft: Object.fromEntries(plan.filter((item) => item.draft).map((item) => [item.rel, item.draft])),
         inputs: report.inputs, calls: report.calls, q1: report.q1, window: report.window, outputs: plannedOutputs(plan),
         ...(revision ? { accepted_card: card } : {}) })
-      applyPlan(plan, onWrite)
+      applyPlan(plan, onWrite, source)
       promoted = { inputs: report.inputs, calls: report.calls, q1: report.q1, window: report.window, outputs: plannedOutputs(plan) }
-      appendReceipt(paths.receipt, { stage: 'PROMOTED', at: clock().toISOString(), episode: episodeArg, ...promoted })
+      persistReceipt(paths.receipt, { stage: 'PROMOTED', at: clock().toISOString(), episode: episodeArg, ...promoted })
     } else if (prior.stage === 'PREPARING') {
       // Crashed between the write-ahead receipt and PROMOTED. Rebuild the same
       // plan from the same accepted draft and issue time, then finish it.
@@ -666,9 +699,9 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
       }
       if (mode === 'check') return { episode: episodeArg, status: 'PROMOTION_INTERRUPTED', calls: prior.calls,
         next_action: '升格中斷；--promote 會只補寫與 planned bytes 相同的檔。' }
-      applyPlan(plan, onWrite)
+      applyPlan(plan, onWrite, source)
       promoted = { inputs: prior.inputs, calls: prior.calls, q1: prior.q1, window: prior.window, outputs: prior.outputs }
-      appendReceipt(paths.receipt, { stage: 'PROMOTED', at: clock().toISOString(), episode: episodeArg, resumed: true, ...promoted })
+      persistReceipt(paths.receipt, { stage: 'PROMOTED', at: clock().toISOString(), episode: episodeArg, resumed: true, ...promoted })
     } else {
       insist(['PROMOTED', 'FREEZE_FAILED', 'FROZEN'].includes(prior.stage), `release 收據最後一筆 ${prior.stage} 不是本 producer 可續跑的狀態`)
       // The promoted card/HTML and canonical roster must be exactly the bytes
@@ -692,12 +725,12 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
     const frozen = readJson(paths.frozen, 'frozen-calls.json')
     let freeze = null
     if (!regularFile(paths.published)) {
-      freeze = freezeRunner({ root, episodeArg, htmlRel: paths.htmlRel })
+      freeze = sourceEffect(() => freezeRunner({ root, episodeArg, htmlRel: paths.htmlRel, calendarSourceHandle: source?.handle }))
       // freeze-published-calls writes the snapshot before the issuance; when
       // only the issuance failed, the snapshot exists and the issuance step
       // below retries it on the real clock.
       if (freeze.code !== 0 && !regularFile(paths.published)) {
-        appendReceipt(paths.receipt, { stage: 'FREEZE_FAILED', at: clock().toISOString(), episode: episodeArg,
+        persistReceipt(paths.receipt, { stage: 'FREEZE_FAILED', at: clock().toISOString(), episode: episodeArg,
           inputs: promoted.inputs, calls: promoted.calls, q1: promoted.q1, window: promoted.window,
           outputs: Object.fromEntries(['frozen', 'forecast', 'card', 'html', ...(promoted.outputs?.[REVIEWED_EVALUATION_PATH] ? ['disposition'] : [])].map((key) => [path.relative(root, paths[key]), promoted.outputs[path.relative(root, paths[key])]])),
           freeze: { code: freeze.code, stderr: freeze.stderr.slice(-2000) } })
@@ -715,7 +748,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
     // The snapshot alone is not a finished freeze: the issuance must exist and
     // match, or be frozen now on the real clock (FROZEN/MISSED, never backdated).
     let issuance
-    try { issuance = issuanceFreezer({ root, episodeArg, now: clock() }) }
+    try { issuance = issuanceFreezer({ root, episodeArg, now: clock(), calendarSourceHandle: source?.handle }) }
     catch (error) { throw new ReleaseBlocked(`selection-validation issuance 無法補凍或核對：${error.message}`) }
     insist(typeof issuance?.status === 'string' && ['FROZEN', 'MISSED_ISSUANCE'].includes(issuance.status),
       `selection-validation issuance 狀態 ${issuance?.status ?? '(none)'} 不是 FROZEN／MISSED_ISSUANCE`)
@@ -725,7 +758,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
     if (prior?.stage === 'FROZEN') {
       insist(isDeepStrictEqual(prior.outputs, outputs), 'canonical 與 FROZEN 收據不同；fail closed，不自動撤回')
     } else {
-      appendReceipt(paths.receipt, { stage: 'FROZEN', at: clock().toISOString(), episode: episodeArg,
+      persistReceipt(paths.receipt, { stage: 'FROZEN', at: clock().toISOString(), episode: episodeArg,
         inputs: promoted.inputs, calls: promoted.calls, q1: promoted.q1, window: promoted.window, outputs,
         issuance_status: issuance.status,
         ...(freeze ? { freeze_code: freeze.code, freeze_stdout: freeze.stdout.trim().split('\n').slice(0, 6) } : {}) })
@@ -741,11 +774,29 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [episodeArg, flag = '--check', ...rest] = process.argv.slice(2)
   try {
-    const acceptedPath = rest[0] === '--accepted' && rest.length === 2 ? rest[1] : null
-    if (!/^ep\d+$/.test(episodeArg ?? '') || !['--check', '--promote'].includes(flag) || (rest.length && !acceptedPath)) {
+    const options = {}, allowed = new Set(['--accepted', '--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'])
+    for (let i = 0; i < rest.length; i += 2) {
+      if (!allowed.has(rest[i]) || !rest[i + 1] || rest[i + 1].startsWith('--') || Object.hasOwn(options, rest[i])) throw new Error('invalid or duplicate release option')
+      options[rest[i]] = rest[i + 1]
+    }
+    const acceptedPath = options['--accepted'] ?? null
+    if (!/^ep\d+$/.test(episodeArg ?? '') || !['--check', '--promote'].includes(flag)) {
       throw new Error('用法：node tools/prepare-friday-release.mjs ep<N> [--check|--promote] [--accepted data/card-jobs/ep<N>/draft-acceptance-<n>.json]')
     }
-    const result = prepareFridayRelease({ episodeArg, mode: flag.slice(2), acceptedPath })
+    const sourceFlags = ['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json']
+    const sourceCount = sourceFlags.filter(key => options[key] !== undefined).length
+    if (sourceCount !== 0 && sourceCount !== 4) throw new Error('calendar source context requires all four flags')
+    let calendarSourceHandle = null
+    if (sourceCount) {
+      const root = fs.realpathSync(DEFAULT_ROOT)
+      if (!path.isAbsolute(options['--podcast-root']) || fs.realpathSync(options['--podcast-root']) !== root
+        || options['--calendar-source-episode'] !== episodeArg) throw new Error('calendar source context differs from release target')
+      let descriptor
+      try { descriptor = JSON.parse(options['--calendar-source-json']) } catch { throw new Error('--calendar-source-json must be JSON') }
+      calendarSourceHandle = resolveReleaseCalendarSource({ podcastDir: root, episodeArg,
+        selectionDate: options['--selection-date'], descriptor })
+    }
+    const result = prepareFridayRelease({ episodeArg, mode: flag.slice(2), acceptedPath, calendarSourceHandle })
     console.log(JSON.stringify(result, null, 2))
     if (result.status === 'BLOCKED') process.exitCode = 1
   } catch (error) { console.error(`FRIDAY_RELEASE_ERROR ${error.message}`); process.exitCode = 2 }

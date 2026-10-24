@@ -4,7 +4,15 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { spawnSync } from 'node:child_process'
 import { DRAFT_ACCEPTANCE_SCHEMA, prepareFridayRelease, validateForecastWindow } from './prepare-friday-release.mjs'
+
+test('C02-S2-F38 release CLI rejects an incomplete source descriptor before promotion', () => {
+  const tool = path.join(import.meta.dirname, 'prepare-friday-release.mjs')
+  const run = spawnSync(process.execPath, [tool, 'ep60', '--promote', '--podcast-root', path.resolve(import.meta.dirname, '..')], { encoding: 'utf8' })
+  assert.equal(run.status, 2)
+  assert.match(run.stderr, /calendar source context requires all four flags/u)
+})
 
 // The roster/authority validation needs a full episode tree and is exercised
 // against the real EP60 fixture elsewhere; here it is stubbed so that the

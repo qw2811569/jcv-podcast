@@ -6,6 +6,12 @@ import {
   parseResearchMainlineTradingCalendar, isResearchMainlineTradingDay,
   RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT,
 } from './research-mainline-strategy.mjs'
+import {
+  CALENDAR_SOURCE_PROFILE,
+  readCalendarSourceBinding,
+  readCalendarSourceBindingPin,
+  consumeCalendarSourceBindingLeaf,
+} from './calendar-source-binding.mjs'
 
 export const CHECKPOINT_CALENDAR_SINCE = '2026-10-18'
 export const CHECKPOINT_RULE = 'checkpoint-policy/v1: 交易觀察 checkpoint 只用已綁 path／SHA／year 的 TWSE CALENDAR 原始 holidaySchedule；非開市日先 BLOCK，只提供下一開市候選，確認語意後重新交 staged，禁止自動移動事件日。公布／公告／舉行等 calendar date 保留原日，不要求同年交易日曆；同樣採有限全句句型（例如美國PMI公布、台積電法說會舉行、台股休市），不可後接反彈／追隨等動作，未知事件請簡化重交。每個日期與動作以逗號或句號等標點分句、每句自帶 YYYY-MM-DD(Ddd)，不可借獨立 checkpoint 補日期；除完整日期外不得另藏時間單位或序數，財務期間與指標除外。交易觀察必須明寫台股或 TWSE；多對象比較只接受可辨識的台股市場與財務指標，未知／混合市場須拆成各自明確日期與市場的分句，其他市場或市場不明不提供 TWSE 候選。交易句採有限台股詞法，未辨識詞彙請簡化重交，例如完整日期＋台股收盤觀察外資買賣超；技術線、財務量測與已辨識台股公司／族群可用。混寫、相對日期、缺年、跨年未知、來源缺失或 invalid 一律 BLOCK。audience 升格保持 staged exact bytes，不重排 JSON。'
@@ -17,6 +23,64 @@ const ANNOUNCEMENT = /公布|發布|發佈|公告|舉行|召開|演說|投票|�
 const EVENT = /公布|發布|發佈|公告|法說|財報|PMI|PPI|GDP|CPI|PCE|FOMC|非農|利率決議|演說|會議|選舉/u
 const FOREIGN_MARKET = /美股|美債|港股|日股|歐股|陸股|A股|ADR|美國市場/u
 const TAIWAN_MARKET = /台股|\bTWSE\b/u
+
+// M consumers deliberately share one strict decoder.  The JSON descriptor is
+// transport, never authority: every process reconstructs its own private K
+// handle from the referenced bytes before it can reach a source-sensitive
+// effect.
+export function parseCalendarSourceTransport(argv) {
+  const names = ['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json']
+  const values = new Map()
+  for (let index = 0; index < argv.length; index += 1) {
+    if (!names.includes(argv[index])) continue
+    if (values.has(argv[index])) throw Error(`${argv[index]} 不可重複`)
+    const value = argv[index + 1]
+    if (!value || value.startsWith('--')) throw Error(`${argv[index]} 缺少值`)
+    values.set(argv[index], value)
+    index += 1
+  }
+  if (values.size === 0) return null
+  if (values.size !== names.length) throw Error('calendar source transport 必須完整提供四個欄位')
+  let descriptor
+  try { descriptor = JSON.parse(values.get('--calendar-source-json')) } catch { throw Error('--calendar-source-json 必須是 JSON') }
+  if (!descriptor || Array.isArray(descriptor) || typeof descriptor !== 'object' ||
+      !isDeepStrictEqual(Object.keys(descriptor).sort(), ['binding_ref', 'profile', 'view_generation'])) {
+    throw Error('--calendar-source-json 不是 closed K descriptor')
+  }
+  return Object.freeze({
+    podcastRoot: values.get('--podcast-root'),
+    episode: values.get('--calendar-source-episode'),
+    selectionDate: values.get('--selection-date'),
+    descriptor: Object.freeze(descriptor),
+  })
+}
+
+export function openCalendarSourceTransport({ transport, podcastDir, episode, selectionDate, requiredRange = null }) {
+  const root = fs.realpathSync(podcastDir)
+  const pin = readCalendarSourceBindingPin({ podcastDir: root, episode, required: Boolean(transport) })
+  if (!transport) {
+    if (pin) throw Error('owned calendar source PIN requires explicit transport')
+    return null
+  }
+  if (!path.isAbsolute(transport.podcastRoot) || fs.realpathSync(transport.podcastRoot) !== root) throw Error('--podcast-root 與 physical podcast root 不一致')
+  if (transport.episode !== episode || transport.selectionDate !== selectionDate) throw Error('calendar source transport 與 selected target 不一致')
+  const descriptor = transport.descriptor
+  if (descriptor.profile !== CALENDAR_SOURCE_PROFILE ||
+      !descriptor.binding_ref || !isDeepStrictEqual(Object.keys(descriptor.binding_ref).sort(), ['bytes', 'path', 'sha256']) ||
+      typeof descriptor.view_generation !== 'string') throw Error('calendar source descriptor 無效')
+  const handle = readCalendarSourceBinding({ podcastDir: root, bindingRef: descriptor.binding_ref, episode, requiredRange })
+  if (handle.view_generation !== descriptor.view_generation) throw Error('calendar source view_generation drift')
+  return handle
+}
+
+export function calendarSourceDescriptor(handle) {
+  return handle ? { profile: handle.profile, binding_ref: handle.binding_ref, view_generation: handle.view_generation } : null
+}
+
+export function withCalendarSourceEffect({ podcastDir, handle, requiredRange = null }, effect) {
+  if (!handle) return effect(null)
+  return consumeCalendarSourceBindingLeaf({ podcastDir, handle, requiredRange, effect })
+}
 
 export function checkpointDateLabel(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(String(value))) throw Error(`checkpoint 日期必須含完整年份：${String(value)}`)

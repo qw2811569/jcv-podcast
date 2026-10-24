@@ -8,6 +8,8 @@ import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { CalendarSourceBindingError, consumeCalendarSourceBindingLeaf,
+  readCalendarSourceBinding, readCalendarSourceBindingPin } from './lib/calendar-source-binding.mjs'
 
 export const POLICY_PATH = 'data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json'
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -303,7 +305,29 @@ function writeJson(root, relative, value, exclusive = false) {
   fs.writeFileSync(target, bytes, { flag: exclusive ? 'wx' : 'w' })
 }
 
-export function freezeSelectionValidation({ podcastDir = ROOT, episodeArg, now = new Date(), previewCalls = null }) {
+export function resolveSelectionCalendarSource({ podcastDir, episodeArg, selectionDate, descriptor = null }) {
+  const pin = readCalendarSourceBindingPin({ podcastDir, episode: episodeArg, required: Boolean(descriptor) })
+  if (!descriptor) {
+    if (pin) throw new CalendarSourceBindingError('CONTEXT_REQUIRED', 'calendar source context is required for an owned binding')
+    return null
+  }
+  if (!descriptor || Object.keys(descriptor).sort().join(',') !== 'binding_ref,profile,view_generation'
+    || !descriptor.binding_ref || Object.keys(descriptor.binding_ref).sort().join(',') !== 'bytes,path,sha256') {
+    throw new CalendarSourceBindingError('CONTEXT_INVALID', 'calendar source descriptor must be closed')
+  }
+  if (!isDeepStrictEqual(descriptor.binding_ref, pin.binding_ref) || descriptor.view_generation !== pin.view_generation) {
+    throw new CalendarSourceBindingError('SOURCE_DRIFT', 'calendar source descriptor differs from the owned PIN')
+  }
+  const handle = readCalendarSourceBinding({ podcastDir, bindingRef: descriptor.binding_ref, episode: episodeArg })
+  if (handle.profile !== descriptor.profile || handle.view_generation !== descriptor.view_generation
+    || handle.data.B.selection_date !== selectionDate || handle.data.B.purpose !== 'FORWARD_ISSUANCE') {
+    throw new CalendarSourceBindingError('CONTEXT_INVALID', 'calendar source descriptor differs from the selected operation')
+  }
+  return handle
+}
+
+export function freezeSelectionValidation({ podcastDir = ROOT, episodeArg, now = new Date(), previewCalls = null,
+  calendarSourceHandle = null }) {
   const n = episodeNumber(episodeArg), { read, refs } = sourceReader(podcastDir), policy = loadPolicy(read)
   if (n < policy.effective_episode && n !== policy.pilot_episode) return { status: 'LEGACY_NOT_ENROLLED' }
   if (n % 2 !== 0) fail('warning issuance requires a Friday episode, not a midweek episode')
@@ -329,7 +353,9 @@ export function freezeSelectionValidation({ podcastDir = ROOT, episodeArg, now =
     source_refs_at_freeze: [...refs.values()],
     publication: 'internal shadow only; does not establish public publication',
   }
-  writeJson(podcastDir, relative, issuance, true)
+  const effect = () => writeJson(podcastDir, relative, issuance, true)
+  if (calendarSourceHandle) consumeCalendarSourceBindingLeaf({ podcastDir, handle: calendarSourceHandle, effect })
+  else effect()
   return { status, existing: false }
 }
 
@@ -505,10 +531,14 @@ export function renderSelectionValidationReport(report) {
     '[方法參考：Bailey 等人的回測過度擬合研究](https://www.davidhbailey.com/dhbpapers/overfitting.pdf)。只固定 B/C 兩個候選，不反覆調參數挑贏家。', '')
   return lines.join('\n')
 }
-export function writeSelectionValidationReport({ podcastDir = ROOT, episodeArg, now }) {
+export function writeSelectionValidationReport({ podcastDir = ROOT, episodeArg, now, calendarSourceHandle = null }) {
   const report = buildSelectionValidationReport({ podcastDir, episodeArg, now })
-  writeJson(podcastDir, `${episodeArg}/selection-validation-report.json`, report)
-  fs.writeFileSync(localPath(podcastDir, `${episodeArg}/selection-validation-report.md`, { output: true }), renderSelectionValidationReport(report))
+  const effect = () => {
+    writeJson(podcastDir, `${episodeArg}/selection-validation-report.json`, report)
+    fs.writeFileSync(localPath(podcastDir, `${episodeArg}/selection-validation-report.md`, { output: true }), renderSelectionValidationReport(report))
+  }
+  if (calendarSourceHandle) consumeCalendarSourceBindingLeaf({ podcastDir, handle: calendarSourceHandle, effect })
+  else effect()
   return report
 }
 export function verifySelectionValidationReport({ podcastDir = ROOT, episodeArg, now }) {
@@ -528,11 +558,26 @@ export function main(argv = process.argv.slice(2)) {
       if (seen.has(arg)) fail(`duplicate option ${arg}`)
       seen.add(arg)
       if (['--write', '--check', '--freeze'].includes(arg)) { opts.mode = arg; continue }
-      if (!['--episode', '--podcast-dir'].includes(arg) || !argv[i + 1] || argv[i + 1].startsWith('--')) fail(`invalid option ${arg}`)
-      opts[arg === '--episode' ? 'episodeArg' : 'podcastDir'] = argv[++i]
+      if (!['--episode', '--podcast-dir', '--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'].includes(arg) || !argv[i + 1] || argv[i + 1].startsWith('--')) fail(`invalid option ${arg}`)
+      const value = argv[++i]
+      if (arg === '--episode') opts.episodeArg = value
+      else if (arg === '--podcast-dir') opts.podcastDir = value
+      else opts[arg.slice(2).replaceAll('-', '_')] = value
     }
     if (['--write', '--check', '--freeze'].filter(x => seen.has(x)).length !== 1) fail('choose exactly one --write/--check/--freeze')
     episodeNumber(opts.episodeArg)
+    const sourceKeys = ['podcast_root', 'calendar_source_episode', 'selection_date', 'calendar_source_json']
+    const sourceCount = sourceKeys.filter(key => opts[key] !== undefined).length
+    if (sourceCount !== 0 && sourceCount !== 4) fail('calendar source context requires all four flags')
+    if (sourceCount === 4) {
+      const root = fs.realpathSync(opts.podcastDir)
+      if (!path.isAbsolute(opts.podcast_root) || fs.realpathSync(opts.podcast_root) !== root
+        || opts.calendar_source_episode !== opts.episodeArg) fail('calendar source context differs from operation target')
+      let descriptor
+      try { descriptor = JSON.parse(opts.calendar_source_json) } catch { fail('--calendar-source-json must be JSON') }
+      opts.calendarSourceHandle = resolveSelectionCalendarSource({ podcastDir: root, episodeArg: opts.episodeArg,
+        selectionDate: opts.selection_date, descriptor })
+    }
     const result = opts.mode === '--freeze' ? freezeSelectionValidation(opts) : opts.mode === '--check' ? verifySelectionValidationReport(opts).report : writeSelectionValidationReport(opts)
     console.log(`SELECTION_VALIDATION_PASS ${opts.episodeArg} ${result.status ?? result.decision.status}`)
     return 0

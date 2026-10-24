@@ -1301,3 +1301,9 @@ test('R2 inspection keeps actual browser ticker and font gates before all writes
     assert.deepEqual(stubFreezeCalls(f.root),[])
   })
 })
+test('C02-S2-F39 freeze CLI rejects partial source transport before browser or snapshot writes', () => {
+  const tool = path.join(import.meta.dirname, 'freeze-published-calls.mjs')
+  const run = spawnSync(process.execPath, [tool, 'ep60', '--podcast-root', path.resolve(import.meta.dirname, '..')], { encoding: 'utf8' })
+  assert.notEqual(run.status, 0)
+  assert.match(run.stderr, /calendar source context requires all four flags/u)
+})

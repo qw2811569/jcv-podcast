@@ -44,6 +44,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import {
+  parseCalendarSourceTransport, openCalendarSourceTransport, withCalendarSourceEffect,
+} from './lib/trading-checkpoint.mjs'
+import { readCalendarSourceBindingPin, refreshCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
 
 import { sha256 } from './lib/market-fetch.mjs'
 import { fetchViaOfficialRelay, supportsOfficialRelay } from './lib/official-vm-transport.mjs'
@@ -831,6 +835,7 @@ export async function collectCandidateFinancials({
   politeDelayMs = 1200,
   mopsFetchOptions = {},
   allowSystemicGap = false,
+  calendarSourceHandle = null,
 } = {}) {
   ensure(typeof episodeArg === 'string' && /^ep\d+$/u.test(episodeArg), `--episode 要是 ep<N>，收到 ${episodeArg}`)
   ensure(/^\d{4}-\d{2}-\d{2}$/u.test(String(asOfDate ?? '')), `--as-of 要是 YYYY-MM-DD，收到 ${asOfDate}`)
@@ -839,6 +844,15 @@ export async function collectCandidateFinancials({
   ensure(ids.every((id) => /^\d{4,6}[A-Z]?$/u.test(id)), `stockIds 有不合法代號：${ids.join(',')}`)
   ensure(new Set(ids).size === ids.length, 'stockIds 有重複')
   if (selectionContext !== undefined) validateSelectionContext(podcastRoot, selectionContext)
+
+  // A bound canonical root may only be written through a process-private
+  // handle.  This check precedes fetch and every raw/manifest mutation; a JSON
+  // descriptor alone can never authorize financial collection.
+  if (write) {
+    const pin = readCalendarSourceBindingPin({ podcastDir: podcastRoot, episode: episodeArg, required: false })
+    if (pin && !calendarSourceHandle) throw new CollectorError('BOUND_FINANCIAL_SOURCE_PORT_REQUIRED')
+    if (calendarSourceHandle) refreshCalendarSourceBinding({ podcastDir: podcastRoot, handle: calendarSourceHandle })
+  }
 
   const resolvedFetch = fetchImpl ?? globalThis.fetch
   ensure(typeof resolvedFetch === 'function', '環境缺 fetch，且沒有注入 fetchImpl')
@@ -1171,7 +1185,8 @@ export async function collectCandidateFinancials({
 
   if (write) {
     manifest.output = { path: manifestRelative, bytes: null }
-    const bytes = writeJsonAtomic(manifestPath, manifest)
+    const bytes = withCalendarSourceEffect({ podcastDir: podcastRoot, handle: calendarSourceHandle },
+      () => writeJsonAtomic(manifestPath, manifest))
     manifest.output.bytes = bytes
   }
   return { manifest, manifestPath }
@@ -1193,7 +1208,8 @@ export function usage() {
 
 export function parseArgs(argv) {
   const options = { podcastRoot: DEFAULT_PODCAST_ROOT, write: false }
-  const valueFlags = new Set(['--episode', '--as-of', '--stocks', '--podcast-dir', '--polite-delay-ms'])
+  const valueFlags = new Set(['--episode', '--as-of', '--stocks', '--podcast-dir', '--polite-delay-ms',
+    '--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'])
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index]
     if (flag === '--write') { options.write = true; continue }
@@ -1207,6 +1223,7 @@ export function parseArgs(argv) {
     if (flag === '--podcast-dir') options.podcastRoot = path.resolve(value)
     if (flag === '--polite-delay-ms') options.politeDelayMs = Number(value)
   }
+  options.calendarSourceTransport = parseCalendarSourceTransport(argv)
   return options
 }
 
@@ -1215,6 +1232,11 @@ async function main() {
   if (options.help) {
     process.stdout.write(`${usage()}\n`)
     return
+  }
+  if (options.calendarSourceTransport) {
+    if (options.calendarSourceTransport.podcastRoot !== options.podcastRoot) throw new CollectorError('--podcast-root 與 --podcast-dir 必須一致')
+    options.calendarSourceHandle = openCalendarSourceTransport({ transport: options.calendarSourceTransport,
+      podcastDir: options.podcastRoot, episode: options.episodeArg, selectionDate: options.asOfDate })
   }
   const { manifest, manifestPath } = await collectCandidateFinancials(options)
   const complete = manifest.candidates.filter((candidate) => candidate.complete).length

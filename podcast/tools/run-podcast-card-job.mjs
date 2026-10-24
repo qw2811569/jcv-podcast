@@ -42,6 +42,7 @@ import { inspectResearchMainlinePreflight, verifiedMainlineForEpisode } from './
 import { processGroupAlive, runChild } from './lib/run-child.mjs'
 import { probeReleaseProducerLock, scratchTempDir } from './lib/platform-runtime.mjs'
 import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
+import { consumeCalendarSourceBindingLeaf, refreshCalendarSourceBinding } from './lib/calendar-source-binding.mjs'
 
 export { processGroupAlive, runChild } from './lib/run-child.mjs'
 
@@ -1349,7 +1350,8 @@ export async function runCardJob(options = {}) {
 async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = null, now = new Date(), check = false,
   episodeArg = 'auto', verifyReviewedOnly = false, rescueAuthority = null, reviewedRepairAuthority = null,
   runner = runChild, groupAlive = processGroupAlive, diskSpace = null, producerBusy = releaseProducerBusy,
-  verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection, afterChild = () => {}, clock = () => new Date() } = {}, capability = null) {
+  verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection, afterChild = () => {}, clock = () => new Date(),
+  calendarSourceHandle = null } = {}, capability = null) {
   const companionRole=capability?.kind===FRIDAY_COMPANION_EXECUTION?capability.role:null
   const futureFriday=capability===FRIDAY_RESEARCH_EXECUTION||Boolean(companionRole)
   const researchOnly=capability===RESEARCH_EXECUTION||capability===FRIDAY_RESEARCH_EXECUTION
@@ -1358,6 +1360,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   const fullContinuation=capability===FULL_EXECUTION
   const roundLimit=futureFriday?1:AUTOMATIC_ROUNDS
   let generationContext=null
+  let sourceContext=null
   const jobDirectory=ep=>futureFriday?resolveFridayCardGeneration(root,ep,scopeRole).evidenceDirectory:companionRole?capability.directory:researchOnly?resolveFridayCardLifecycle(root,ep).directory:fullContinuation?fullCardDirectory(ep):`data/card-jobs/${ep}`
   const carouselSource=(root,ep)=>researchOnly&&regular(root,`${resolveFridayCardGeneration(root,ep,RESEARCH_CARD_ROLE).ownerDirectory}/equivalence-mode.json`)
     ?fridayCarouselReviewSourceSnapshot(root,ep):cardSourceSnapshot(root,ep)
@@ -1381,7 +1384,9 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       for(const key of ['pending_model_launch','active_child','model_usage_history_incomplete']){if(value[key]!==undefined)accounting[key]=value[key];else delete accounting[key]}
       atomic(ownerPath,accounting)
     }
-    return atomic(file,companionRole?{...value,schema_version:'friday-companion-card/v1',role:companionRole}:researchOnly?{...value,schema_version:RESEARCH_CARD_SCHEMA,role:RESEARCH_CARD_ROLE,status:value.status==='CARDS_VERIFIED'?'RESEARCH_CARD_SCOPE_VERIFIED':value.status}:value)
+    const effect=()=>atomic(file,companionRole?{...value,schema_version:'friday-companion-card/v1',role:companionRole}:researchOnly?{...value,schema_version:RESEARCH_CARD_SCHEMA,role:RESEARCH_CARD_ROLE,status:value.status==='CARDS_VERIFIED'?'RESEARCH_CARD_SCOPE_VERIFIED':value.status}:value)
+    return sourceContext ? consumeCalendarSourceBindingLeaf({podcastDir:root,handle:sourceContext.handle,
+      effect:fresh=>{sourceContext.handle=fresh;return effect()}}) : effect()
   }
   const inspectSets=(root,contract)=>inspectCardSets(root,contract).filter(s=>!scopeOnly||s.role===scopeRole)
   const root = path.resolve(podcastDir)
@@ -1399,6 +1404,12 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     [root, scratchTempDir()], Number(process.env.PODCAST_CARD_MIN_FREE_BYTES ?? DEFAULT_MIN_FREE_BYTES),
   ))
   const current = loadEpisodeContract({ podcastDir: root, episodeArg })
+  if(calendarSourceHandle) {
+    const fresh=refreshCalendarSourceBinding({podcastDir:root,handle:calendarSourceHandle})
+    if(fresh.data.registry_identity.episode!==current.episodeArg||fresh.data.B.selection_date!==current.registry.air_date
+      ||fresh.data.B.purpose!=='FORWARD_ISSUANCE')throw Error('calendar source binding does not match card target')
+    sourceContext={handle:fresh}
+  }
   if(futureFriday)generationContext=resolveFridayCardGeneration(root,current.episodeArg,scopeRole)
   if(generationContext?.generation===2){
     try {
@@ -1993,6 +2004,8 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       persist()
     }
     const response = await runner(file, args, { cwd, log, env: { ...env, JCV_CARD_WRITER_LEASE: writerLease },
+      ...(sourceContext?{startGuard:start=>consumeCalendarSourceBindingLeaf({podcastDir:root,handle:sourceContext.handle,
+        effect:fresh=>{sourceContext.handle=fresh;return start()}})}:{}),
       onSpawn: child => { result.active_child = { ...child, label }; persist() } })
     if (draftLaunch) {
       const {relative,nonce,before} = draftLaunch

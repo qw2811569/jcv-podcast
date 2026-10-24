@@ -6,12 +6,27 @@ import path from 'node:path'
 import test from 'node:test'
 import {
   CHECKPOINT_RULE, checkpointDateLabel, loadCheckpointCalendar, nextCheckpointTradingDay,
-  normalizeCheckpointDocument, inspectCheckpointDocument,
+  normalizeCheckpointDocument, inspectCheckpointDocument, parseCalendarSourceTransport,
 } from './trading-checkpoint.mjs'
 import { parseResearchMainlineTradingCalendar } from './research-mainline-strategy.mjs'
 
 const OFFICIAL = fs.readFileSync(path.join(import.meta.dirname, '../fixtures/research-mainline/twse-holiday-schedule-2026.json'))
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+
+test('C02-S2-M transport is all-or-none and closed before authority lookup', () => {
+  assert.equal(parseCalendarSourceTransport(['--episode', 'ep66']), null)
+  assert.throws(() => parseCalendarSourceTransport(['--podcast-root', '/tmp']), /完整提供四個欄位/u)
+  assert.throws(() => parseCalendarSourceTransport([
+    '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66', '--selection-date', '2026-10-23',
+    '--calendar-source-json', '{"profile":"x","binding_ref":{},"view_generation":"x","extra":true}',
+  ]), /closed K descriptor/u)
+  const transport = parseCalendarSourceTransport([
+    '--podcast-root', '/tmp', '--calendar-source-episode', 'ep66', '--selection-date', '2026-10-23',
+    '--calendar-source-json', '{"profile":"x","binding_ref":{"path":"x","bytes":1,"sha256":"x"},"view_generation":"x"}',
+  ])
+  assert.deepEqual(Object.keys(transport.descriptor).sort(), ['binding_ref', 'profile', 'view_generation'])
+  assert.equal(transport.episode, 'ep66')
+})
 function fixture(t, airDate = '2026-10-23') {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'checkpoint-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))

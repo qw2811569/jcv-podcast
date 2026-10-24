@@ -28,6 +28,8 @@ import { resolveWednesdayMarketProjection } from './lib/wednesday-market-project
 import { baselineWitnessIssue, reviewEchoInstruction } from './lib/revision-baseline.mjs'
 import { sha, digest, json, safeFile, fingerprint, boundMethods, consumedSource, deliveryInputs, scriptSnapshotPath, deliveryEvidencePorts } from './lib/delivery-evidence-read.mjs'
 import { evaluateDeliveryEvidence } from './lib/delivery-evidence-core.mjs'
+import { CALENDAR_SOURCE_PROFILE, readCalendarSourceBinding,
+  readCalendarSourceBindingPin, consumeCalendarSourceBindingLeaf } from './lib/calendar-source-binding.mjs'
 export { deliveryInputs } from './lib/delivery-evidence-read.mjs'
 
 // Preserve the producer's lazy ABI, including its original projection default.
@@ -235,7 +237,7 @@ export function planReviewScope(root, ep, rounds, inputs, roundDir) {
 export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolveWorkspaceRoot(podcastDir), now = new Date(), check = false, repair = false,
   runner = runChild, groupAlive = processGroupAlive, inspect = inspectCoworkHandoff, acquire = acquireGuard, release = releaseGuard, notionClient = openNotionClient, reconcile = reportAutomaticReconcile,
   notifyRecordable = null, unauthorizedSingleReviewRecordableExperiment = false, clock = () => new Date(),
-  marketProjection = resolveWednesdayMarketProjection, candidateReview = null } = {}) {
+  marketProjection = resolveWednesdayMarketProjection, candidateReview = null, calendarSource = null } = {}) {
   const root = path.resolve(podcastDir)
   let candidateContext = candidateReview === null ? null : await validateCandidateReview({ podcastDir: root, candidateReview })
   if (candidateContext && (repair || unauthorizedSingleReviewRecordableExperiment)) throw Error('CANDIDATE_REVIEW_UNSUPPORTED_OPTION')
@@ -250,6 +252,29 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     }
   }
   const ep = contract.episodeArg
+  const ownedCalendarPin = readCalendarSourceBindingPin({ podcastDir: root, episode: ep })
+  if ((calendarSource === null) !== (ownedCalendarPin === null)) {
+    throw Error(ownedCalendarPin ? 'CALENDAR_SOURCE_DESCRIPTOR_REQUIRED' : 'CALENDAR_SOURCE_DESCRIPTOR_UNEXPECTED')
+  }
+  let calendarHandle = null
+  if (calendarSource !== null) {
+    if (!calendarSource || typeof calendarSource !== 'object' || Array.isArray(calendarSource) ||
+        JSON.stringify(Object.keys(calendarSource).sort()) !== JSON.stringify(['binding_ref', 'profile', 'view_generation']) ||
+        calendarSource.profile !== CALENDAR_SOURCE_PROFILE || calendarSource.view_generation !== ownedCalendarPin.view_generation ||
+        JSON.stringify(calendarSource.binding_ref) !== JSON.stringify(ownedCalendarPin.binding_ref)) {
+      throw Error('CALENDAR_SOURCE_DESCRIPTOR_INVALID')
+    }
+    calendarHandle = readCalendarSourceBinding({ podcastDir: root, bindingRef: calendarSource.binding_ref,
+      episode: ep, requiredRange: { from: contract.registry.air_date, through: contract.registry.air_date } })
+  }
+  const sourceEffect = effect => calendarHandle
+    ? consumeCalendarSourceBindingLeaf({ podcastDir: root, handle: calendarHandle,
+      requiredRange: calendarHandle.data.B.required_calendar_range, effect })
+    : effect()
+  const guardNotionClient = client => new Proxy(client, { get(target, property, receiver) {
+    if (property !== 'call') return Reflect.get(target, property, receiver)
+    return (...args) => { let pending; sourceEffect(() => { pending = target.call(...args) }); return pending }
+  } })
   const unauthorizedSingleReviewRecordable = unauthorizedSingleReviewRecordableExperiment === true &&
     contract.episode >= UNAUTHORIZED_RECORDABLE_EXPERIMENT_MIN_EPISODE
   const localAuthor = podcastAuthorRole(contract.registry) === 'claude-code'
@@ -357,7 +382,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
           issues: debtIssues,
           checked_call_count: fixed.details?.calls ?? 0,
         }
-        atomic(stateFile, { ...earlyState, prior_debt_check: durable, review_issues: debtIssues })
+        sourceEffect(() => atomic(stateFile, { ...earlyState, prior_debt_check: durable, review_issues: debtIssues }))
       }
     }
     return { ...base, status: observed.state, errors: observed.errors, next_action: observed.next_action }
@@ -368,7 +393,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
   let state
   const jobDir = path.dirname(stateFile)
   const reviewFile = safeFile(root, `${ep}/cowork/review.md`)
-  const persist = () => atomic(stateFile, state)
+  const persist = () => sourceEffect(() => atomic(stateFile, state))
   // 只有未授權實驗分支會先交可錄稿；production 預設不得在任何訊息宣稱「錄音不受互審影響」。
   const recordableLead = () => unauthorizedSingleReviewRecordable && state?.recordable?.status === 'DELIVERED'
     ? `可錄稿已交 Notion（${state.recordable.url}，${state.recordable.projection_sha256.slice(0, 12)}），錄音不受互審影響；`
@@ -389,7 +414,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     message = message.replaceAll('`', '&#96;').split(/\r\n|[\r\n\u2028\u2029]/u).map(line => `> ${line}`).join('\n')
     const source = fs.existsSync(reviewFile) ? fs.readFileSync(reviewFile, 'utf8') : ''
     if (source.includes(message)) return true
-    atomic(reviewFile, `${source}\n\n## Code delivery ${now.toISOString()}\n\n${message}\n`)
+    sourceEffect(() => atomic(reviewFile, `${source}\n\n## Code delivery ${now.toISOString()}\n\n${message}\n`))
     return true
   }
   try {
@@ -499,7 +524,8 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       const logFile = path.join(jobDir, `attempt-${state.attempts}.log`)
       const logOffset = fs.existsSync(logFile) ? fs.statSync(logFile).size : 0
       const r = await runner(file, args, { cwd, env, log: logFile, timeoutMs: MODEL_TIMEOUT_MS,
-        onSpawn: child => { state.active_child = { ...child, label }; persist() } })
+        startGuard: start => sourceEffect(start),
+        onSpawn: child => { state.active_child = { ...child, label }; sourceEffect(() => atomic(stateFile, state)) } })
       const modelStep = ['claude-review', 'codex-review', 'claude-final-review'].includes(label)
       const logSlice = modelStep ? readModelLogSlice(logFile, logOffset) : null
       const usage = logSlice ? reviewModelUsage(logSlice.text, label) : null
@@ -555,13 +581,13 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       const voiceCandidateReceipt = Number(ep.slice(2)) >= 59 ? (() => {
         const ledger = { schema_version: 'voice-defense-candidates/v1', script_sha256: voiceScriptSha,
           candidates: voiceDefenseCandidates(fs.readFileSync(safeFile(root, voiceScriptPath), 'utf8')) }
-        atomic(safeFile(root, voiceCandidatePath), JSON.stringify(ledger))
+        sourceEffect(() => atomic(safeFile(root, voiceCandidatePath), JSON.stringify(ledger)))
         return { path: voiceCandidatePath, sha256: fingerprint(root, voiceCandidatePath) }
       })() : null
       const voiceCandidateFile = voiceCandidateReceipt && { file: safeFile(root, voiceCandidateReceipt.path), sha256: voiceCandidateReceipt.sha256 }
       const snapshotUnchanged = () => Object.entries(snapshot).every(([file, hash]) => fingerprint(root, file) === hash)
       const contextRelative = `${roundDir}/review-context.json`
-      atomic(safeFile(root, contextRelative), JSON.stringify(reviewerContext(root, ep, inputs)))
+      sourceEffect(() => atomic(safeFile(root, contextRelative), JSON.stringify(reviewerContext(root, ep, inputs))))
       const reviewContext = { path: contextRelative, sha256: fingerprint(root, contextRelative) }
       const contextUnchanged = () => fingerprint(root, reviewContext.path) === reviewContext.sha256
       state.attempts++
@@ -720,7 +746,8 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
             let client = null
             try {
               client = await notionClient()
-              delivered(await syncRecordingNotion({ client, episode: ep, projection, prior: existing, save: async value => atomic(receiptPath, value) }), false)
+              delivered(await syncRecordingNotion({ client: guardNotionClient(client), episode: ep, projection, prior: existing,
+                save: async value => sourceEffect(() => atomic(receiptPath, value)) }), false)
             } catch (error) {
               state.recordable = { status: 'NOTION_FAILED', ...version, projection_sha256: projection.sha256, error: error.message }; persist()
             } finally { client?.close() }
@@ -885,7 +912,8 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     state.status = 'NOTION_PENDING'; persist()
     const client = await notionClient()
     try {
-      state.notion = await syncRecordingNotion({ client, episode: ep, projection, prior: state.notion, save: async value => { state.notion = value; persist() } })
+      state.notion = await syncRecordingNotion({ client: guardNotionClient(client), episode: ep, projection, prior: state.notion,
+        save: async value => { state.notion = value; persist() } })
     } finally { client.close() }
     if (!unchanged()) throw Error('DELIVERY_SOURCE_CHANGED_DURING_NOTION')
     adoptDelivery(root, ep, state.accepted.proposal)
@@ -917,7 +945,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     const receiptText = JSON.stringify(receipt,null,2) + '\n'
     // Persist planned bytes first so an interrupted atomic receipt write can resume.
     state.pending_receipt_sha256 = sha(receiptText); persist()
-    atomic(safeFile(root,receiptRelative), receiptText)
+    sourceEffect(() => atomic(safeFile(root,receiptRelative), receiptText))
     state.delivery_receipt_sha256 = state.pending_receipt_sha256; delete state.pending_receipt_sha256
     // A prior repair error is historical context in the attempt log, not the
     // result of this successful run. Leaving it on a DELIVERED receipt makes
@@ -968,12 +996,31 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (process.argv[2] === '--subject' && /^ep\d+$/u.test(process.argv[3] ?? '') && /^[12]$/u.test(process.argv[4] ?? '') && process.argv.length === 5) {
       console.log(deliverySubject(ROOT, process.argv[3], process.argv[4]))
     } else {
-      if (process.argv.slice(2).some(a => !['--check', '--repair'].includes(a))) throw Error('只接受 --check 或 --repair')
-      const options = { check: process.argv.includes('--check'), repair: process.argv.includes('--repair') }
+      const argv = process.argv.slice(2), values = {}
+      for (let i = 0; i < argv.length; i += 1) {
+        const key = argv[i]
+        if (['--check', '--repair'].includes(key)) continue
+        if (!['--podcast-root', '--calendar-source-episode', '--selection-date', '--calendar-source-json'].includes(key) || !argv[i + 1]) {
+          throw Error('只接受 --check、--repair 或完整 calendar source flags')
+        }
+        values[key] = argv[++i]
+      }
+      const calendarCount = Object.keys(values).length
+      if (calendarCount !== 0 && calendarCount !== 4) throw Error('calendar source flags 必須整組提供')
+      const cliRoot = values['--podcast-root'] ?? ROOT
+      if (calendarCount && fs.realpathSync(cliRoot) !== fs.realpathSync(ROOT)) throw Error('--podcast-root 必須是本程式 podcast root')
+      const options = { podcastDir: cliRoot, check: argv.includes('--check'), repair: argv.includes('--repair'),
+        ...(calendarCount ? { calendarSource: JSON.parse(values['--calendar-source-json']) } : {}) }
+      if (calendarCount) {
+        const selected = loadEpisodeContract({ podcastDir: cliRoot, episodeArg: 'auto' })
+        if (values['--calendar-source-episode'] !== selected.episodeArg || values['--selection-date'] !== selected.registry.air_date) {
+          throw Error('calendar source episode/selection date 與實際 operation 不一致')
+        }
+      }
       // 會叫模型的執行（含人工 --repair）與排程 tick 共用同一把 OS lock；--check 唯讀不拿。
       // 人工執行也走排程同一個通知入口（去重共用 state）；--check 唯讀，不送通知也不寫通知 state。
-      const locked = options.check ? { busy: false, value: await runDeliveryJob(options) } : await withProductionLock(ROOT, () => runAndNotify({
-        podcastDir: ROOT, lane: 'delivery', run: () => runDeliveryJob(options), episodeHint: episodeHintFromRegistry(ROOT),
+      const locked = options.check ? { busy: false, value: await runDeliveryJob(options) } : await withProductionLock(cliRoot, () => runAndNotify({
+        podcastDir: cliRoot, lane: 'delivery', run: () => runDeliveryJob(options), episodeHint: episodeHintFromRegistry(cliRoot),
         log: n => { if (n.action !== 'ignored') console.error(JSON.stringify({ lane: 'delivery-notify', ...n })) } }))
       if (locked.busy) {
         console.log(JSON.stringify({ status: 'PRODUCTION_LOCK_BUSY', lock: locked.lock, holder_pid: locked.holder, next_action: '排程或另一個 delivery 正在跑；本次未叫任何模型。確認持有程序結束後再跑，不按年齡搶鎖。' }, null, 2))
