@@ -1,0 +1,58 @@
+{
+  "schema": "c02-s2-k-sealed-draft-manifest/v1",
+  "at": "2026-10-24T05:09:59.794564+00:00",
+  "status": "SEALED_DRAFT_ROOT_REVIEW_REQUIRED_NO_RELEASE",
+  "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "files": [
+    {
+      "path": "api-contract.md",
+      "bytes": 6225,
+      "sha256": "68ec0fbb976acc621a29ffc41c8754ff5aae01ce47a2c7087b01023c426da083"
+    },
+    {
+      "path": "reference-pins.json",
+      "bytes": 4033,
+      "sha256": "43315ecbd795d9b5c940b39057f0eb21469adbbb66e1e9df6f9948d94a47e62f"
+    },
+    {
+      "path": "scope-and-pins.json",
+      "bytes": 32566,
+      "sha256": "eb0c82a0466a2cceb73999fcc2a0d698b163066085408730e111cbef230eade7"
+    },
+    {
+      "path": "seed-reference-plan.json",
+      "bytes": 5671,
+      "sha256": "5ec59676011f869796dd56306b4d26cd47afe4ede0dc43517910010d1222e35d"
+    },
+    {
+      "path": "verification-plan.json",
+      "bytes": 8510,
+      "sha256": "a95f8fc7ea6bedfb50825104212fbdf47143861809950731c91e1835fa1052f3"
+    },
+    {
+      "path": "work-order.md",
+      "bytes": 8217,
+      "sha256": "67bed1c927de717a66608546b53340393e022215bb9677957a5f5def9f03bcae"
+    }
+  ],
+  "draft_scope": {
+    "production": {
+      "existing": 4,
+      "new": 1
+    },
+    "modifiable_existing_tests": 2,
+    "new_tests": 4,
+    "new_fixture": 1,
+    "readonly_focused_existing_tests": 4
+  },
+  "total_bytes_before_manifest": 65222,
+  "API_names_and_exact_CLI_frozen_by_K_author_before_downstream": "semanticcontract fixed here; author must publish exactimplementationexports/argv as reviewedhandoff, no downstreamguess",
+  "source_implementation": false,
+  "new_WT": false,
+  "new_seed_copy": false,
+  "new_gitref": false,
+  "Cloud_dispatch": false,
+  "Pi_call": false,
+  "regression_run": false,
+  "root_release_required": true
+}
