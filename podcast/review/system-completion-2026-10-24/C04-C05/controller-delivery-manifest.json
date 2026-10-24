@@ -2,10 +2,17 @@
   "schema": "c04-c05-r2-controller-delivery/v1",
   "source_seal": "109fe585be7a80605f8aa537b350d1049d518ad1",
   "native_task": "task_e_6adbff3f8cac832390271f30424c6110",
-  "aggregate_evidence_bytes": 2220763,
+  "aggregate_evidence_bytes_excluding_this_manifest": 2223520,
   "under_3MiB": true,
   "reference_verified_unchanged": true,
   "candidate_clean_after_focused": true,
+  "shared_context_current": {
+    "status": "PASS",
+    "revision": 86,
+    "stateSha256": "f862d58d249724f874a3a7b4113150b1b8c08c6b22819b34a330372a266592aa",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+  },
   "files": [
     {
       "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/baseline-dirty.json",
@@ -111,6 +118,11 @@
       "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/controller-recover.py",
       "bytes": 4378,
       "sha256": "9dad35dca0281f9d10eea448c58d62b9fe9f2bcfc73a5d3dc81be5efe56519f5"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/controller-report.md",
+      "bytes": 2536,
+      "sha256": "b8d46a05a3fb43f920078330e617be3003c4ae72f0bfb2f917e74ba510c215e1"
     },
     {
       "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/dependencies.mjs",
@@ -361,6 +373,11 @@
       "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/review-package.json",
       "bytes": 4853,
       "sha256": "a85897f7e8485c36cef514935d11a4d1033f56e615c53ccdb6df1b1e79494381"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/shared-context-current.json",
+      "bytes": 221,
+      "sha256": "72b9a903b828a3468bb5ab7d432895a0213b3430453ac5e0b087ef94a615b45c"
     },
     {
       "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/shared-context.json",
@@ -702,6 +719,9 @@
       "bytes": 7738,
       "sha256": "f6da63fd19b0a48ed999eb04aa82476bffc856a4e9973d3020a787d6da7044d8"
     }
+  ],
+  "exclusions": [
+    "this manifest"
   ],
   "accepted": false,
   "formal": false
