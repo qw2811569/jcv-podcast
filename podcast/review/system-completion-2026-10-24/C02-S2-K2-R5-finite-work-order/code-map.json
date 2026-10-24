@@ -1,0 +1,712 @@
+{
+  "schema": "k2-r5-fixed-finite-code-map/v1",
+  "base89_ref": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K2-finite-tests-work-order/case-census.json",
+    "bytes": 38266,
+    "sha256": "dab713d90e3b4c906ef67d2499bb457827b0f8c2129564b02892320334133364",
+    "case_count": 89,
+    "immutable": true
+  },
+  "original89": [
+    {
+      "finiteID": "O16-P0",
+      "entry": "prepare+read",
+      "code": "WRITTEN/READY",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N1",
+      "entry": "read",
+      "code": "PROFILE_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N2",
+      "entry": "read",
+      "code": "VIEW_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N3",
+      "entry": "read",
+      "code": "VIEW_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N4",
+      "entry": "read",
+      "code": "DESCRIPTOR_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N5",
+      "entry": "read",
+      "code": "POLICY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N6",
+      "entry": "read",
+      "code": "LINKAGE_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-N7",
+      "entry": "read",
+      "code": "ADOPTION_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-A-market-census",
+      "entry": "read",
+      "code": "VIEW_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-B-status-progress",
+      "entry": "read",
+      "code": "SUCCESS",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-C-sameintent-active-progress",
+      "entry": "sameintent prepare",
+      "code": "READY reused",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-D-alternate-binding",
+      "entry": "read",
+      "code": "PATH_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-E-previous-binding",
+      "entry": "read",
+      "code": "REBIND_UNSUPPORTED",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-F-month13",
+      "entry": "read",
+      "code": "DATE_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-API-data",
+      "entry": "read/refresh/leaf",
+      "code": "SUCCESS",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "O16-RANGE-generic-Friday",
+      "entry": "prepare+read",
+      "code": "WRITTEN/READY",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-annual-missing",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-annual-drift",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-twse_raw-missing",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-twse_raw-drift",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-twse_text-missing",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-twse_text-drift",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-tpex_raw-missing",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-tpex_raw-drift",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-tpex_text-missing",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REF-tpex_text-drift",
+      "entry": "each of prepare(write:false sameintent), read, refresh(existing private h), leaf(existing h)",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "API-triples",
+      "entry": "read+refresh+leaf",
+      "code": "SUCCESS",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "API-deepfreeze",
+      "entry": "read+refresh+leaf",
+      "code": "SUCCESS",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "API-clone",
+      "entry": "read+refresh+leaf",
+      "code": "PRIVATE_HANDLE_REQUIRED",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "API-spread",
+      "entry": "read+refresh+leaf",
+      "code": "PRIVATE_HANDLE_REQUIRED",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "API-data-only",
+      "entry": "read+refresh+leaf",
+      "code": "PRIVATE_HANDLE_REQUIRED",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "API-crossroot",
+      "entry": "read+refresh+leaf",
+      "code": "PRIVATE_HANDLE_REQUIRED",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "API-refresh-leaf-data",
+      "entry": "read+refresh+leaf",
+      "code": "SUCCESS",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-P3-missing",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-P3-drift",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-P2-missing",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "POLICY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-P2-drift",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "POLICY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-BASE-missing",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "POLICY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-BASE-drift",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "POLICY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-Q-v2-missing",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-Q-v2-drift",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-Q-v3-missing",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "REF_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-Q-v3-drift",
+      "entry": "read+refresh+leaf+sameintent check",
+      "code": "REF_DRIFT",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-duplicate-authority",
+      "entry": "read",
+      "code": "POLICY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PQ-missing-authority",
+      "entry": "read",
+      "code": "REQUEST_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REG-episode-missing",
+      "entry": "read+refresh+leaf",
+      "code": "REGISTRY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REG-row-episode",
+      "entry": "read+refresh+leaf",
+      "code": "REGISTRY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REG-air-date",
+      "entry": "read+refresh+leaf",
+      "code": "REGISTRY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REG-slot",
+      "entry": "read+refresh+leaf",
+      "code": "REGISTRY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REG-weekday",
+      "entry": "read+refresh+leaf",
+      "code": "REGISTRY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "REG-first-inactive",
+      "entry": "normal check/write",
+      "code": "REGISTRY_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PATH-view",
+      "entry": "read",
+      "code": "PATH_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PATH-registry",
+      "entry": "read",
+      "code": "PATH_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PATH-import",
+      "entry": "read",
+      "code": "PATH_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PATH-adoption",
+      "entry": "read",
+      "code": "PATH_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-only-normal-import.json",
+      "entry": "readCalendarSourceBindingPin(required:false)",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-only-profile-adoption.json",
+      "entry": "readCalendarSourceBindingPin(required:false)",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-only-registry-snapshot.json",
+      "entry": "readCalendarSourceBindingPin(required:false)",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-only-year-view.json",
+      "entry": "readCalendarSourceBindingPin(required:false)",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-only-binding.json",
+      "entry": "readCalendarSourceBindingPin(required:false)",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-only-intent.json",
+      "entry": "readCalendarSourceBindingPin(required:false)",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PART-delete-PIN",
+      "entry": "readPin optional + sameintent check/write",
+      "code": "BOUND_ARTIFACT_MISSING",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PIN-contract",
+      "entry": "readPin(required:false/true)",
+      "code": "PIN_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PIN-episode",
+      "entry": "readPin(required:false/true)",
+      "code": "PIN_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PIN-binding-path",
+      "entry": "readPin(required:false/true)",
+      "code": "PIN_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "PIN-generation",
+      "entry": "readPin(required:false/true)",
+      "code": "PIN_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TIME-offset-equal",
+      "entry": "read",
+      "code": "SUCCESS",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "TIME-cutoff-minus1us",
+      "entry": "read",
+      "code": "TIME_ORDER_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TIME-import-before-asof1us",
+      "entry": "read",
+      "code": "TIME_ORDER_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TIME-import-after-adopt1us",
+      "entry": "read",
+      "code": "TIME_ORDER_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TIME-adopt-after-bound1us",
+      "entry": "read",
+      "code": "TIME_ORDER_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "BUSY-then-drift-retry",
+      "entry": "leaf BUSY then refresh+leaf retry",
+      "code": "BUSY then REF_DRIFT",
+      "critical": true,
+      "steps": [
+        {
+          "entry": "leaf with foreign lock",
+          "code": "BUSY",
+          "critical": true,
+          "callback_delta": 0
+        },
+        {
+          "entry": "refresh after foreign drift and fixture lock removal",
+          "code": "REF_DRIFT",
+          "critical": true
+        },
+        {
+          "entry": "leaf retry",
+          "code": "REF_DRIFT",
+          "critical": true,
+          "callback_delta": 0
+        }
+      ]
+    },
+    {
+      "finiteID": "TYPED-date-rollover",
+      "entry": "read",
+      "code": "DATE_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TYPED-root",
+      "entry": "public entry",
+      "code": "ROOT_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TYPED-intent-JSON",
+      "entry": "public entry",
+      "code": "JSON_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TYPED-annual-parser",
+      "entry": "read",
+      "code": "ANNUAL_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "TYPED-invalid-clock",
+      "entry": "public entry",
+      "code": "DATE_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "EFFECT-error",
+      "entry": "leaf",
+      "code": null,
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "EFFECT-EEXIST",
+      "entry": "leaf",
+      "code": "EEXIST",
+      "critical": null,
+      "steps": null
+    },
+    {
+      "finiteID": "EFFECT-typed",
+      "entry": "leaf",
+      "code": "K2_TEST_TYPED_SENTINEL",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-issuer",
+      "entry": "read",
+      "code": "DESCRIPTOR_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-url",
+      "entry": "read",
+      "code": "DESCRIPTOR_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-id",
+      "entry": "read",
+      "code": "DESCRIPTOR_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-receipt-census",
+      "entry": "read",
+      "code": "RECEIPT_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-audit-record",
+      "entry": "read",
+      "code": "EXTRACTION_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-raw-text",
+      "entry": "read",
+      "code": "SOURCE_ADMISSION_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-import-entry",
+      "entry": "read",
+      "code": "IMPORT_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "AUX-closed-keys",
+      "entry": "read",
+      "code": "SCHEMA_INVALID",
+      "critical": true,
+      "steps": null
+    },
+    {
+      "finiteID": "A-raw-drift-companion",
+      "entry": "read",
+      "code": "VIEW_INVALID",
+      "critical": true,
+      "steps": null
+    }
+  ],
+  "append3": [
+    {
+      "finiteID": "LOCK-parent-regularfile",
+      "entry": "consumeCalendarSourceBindingLeaf",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "LOCK_INVALID",
+        "critical": true,
+        "cause_code": "EEXIST",
+        "callback_delta": 0,
+        "foreign_regularfile_bytes_inode_unchanged": true
+      }
+    },
+    {
+      "finiteID": "LOCK-metadata-writefail",
+      "entry": "consumeCalendarSourceBindingLeaf",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "LOCK_INVALID",
+        "critical": true,
+        "cause_identity": "same EIO sentinel",
+        "callback_delta": 0,
+        "owned_lock_removed": true
+      }
+    },
+    {
+      "finiteID": "MISSING-owned-cause",
+      "entry": "readCalendarSourceBinding",
+      "expected": {
+        "outcome": "CalendarSourceBindingError",
+        "code": "BOUND_ARTIFACT_MISSING",
+        "critical": true,
+        "cause_code": "ENOENT",
+        "callback_delta": 0,
+        "canonical_write_delta": 0
+      }
+    }
+  ],
+  "source_code_table": {
+    "schema": "k2-r4-source-code-table/v1",
+    "critical": true,
+    "new_or_fixed_boundaries": {
+      "ROOT_INVALID": "physical root resolution",
+      "ANNUAL_INVALID": "legacy annual parser",
+      "POLICY_INVALID": "legacy lineage load/effective-policy assertion",
+      "JSON_INVALID": "JSON decoding, including same-intent JSON",
+      "DATE_INVALID": "invalid date or clock value",
+      "LOCK_INVALID": "non-EEXIST lock acquisition or cleanup failure",
+      "BUSY": "only an existing foreign lock observed by atomic lock acquisition",
+      "SOURCE_INVALID": "otherwise-untyped source-stage exception"
+    },
+    "preservation": {
+      "already_typed": "same instance and code",
+      "caller_leaf_effect": "same thrown identity; outside source conversion",
+      "wrapped_source_error": "original error retained as cause"
+    }
+  },
+  "exact_code_no_OR": true,
+  "source_changes_other_than_three_hunks": false
+}
