@@ -1,0 +1,46 @@
+{
+  "schema": "c02-s2-k2-normal-draft-manifest/v1",
+  "at": "2026-10-24T05:43:49.199716+00:00",
+  "status": "SEALED_DRAFT_FOR_ROOT_EXACT_CONTRACT_REVIEW_NO_RELEASE",
+  "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "files": [
+    {
+      "path": "closed-contract-draft.json",
+      "bytes": 5195,
+      "sha256": "5c913e4b006f2fbf2f4b4a3b2ee15efdd9e1cfe0dcc5d0a6c9a11eb21fbc4ba9"
+    },
+    {
+      "path": "diagnostic-public-final-receipt.json",
+      "bytes": 1269,
+      "sha256": "5d65a16777c77f0cc9a416b6b02bffe2d1006e54599de5c27f0669232e595e9e"
+    },
+    {
+      "path": "diagnostic-public-final.txt",
+      "bytes": 3382,
+      "sha256": "d6080d55bc577c8b002a4749a469dcb68001f64e18bbcad9db6f8367ad8505c8"
+    },
+    {
+      "path": "inputs-and-references.json",
+      "bytes": 7156,
+      "sha256": "97c68788ef6dbfccb71ec50d4f5751bf3856fa43e69a3d788229507f237a30e0"
+    },
+    {
+      "path": "scope-pins.json",
+      "bytes": 32063,
+      "sha256": "0ebff06b30427ba568939707b166c626ff3ccd4a232d924d66d829533fc8377c"
+    },
+    {
+      "path": "work-order-draft.md",
+      "bytes": 13819,
+      "sha256": "6f35a844d0805f9352eb8b60501a9b70874c7a3638bcd0be45a239b053fa7b6b"
+    }
+  ],
+  "main_bytes": 13819,
+  "source_written": false,
+  "newWT": false,
+  "newCloud": false,
+  "newPi": false,
+  "newrefs": false,
+  "tests_run": 0,
+  "fullK_fullS2_unchanged": true
+}

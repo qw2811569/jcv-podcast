@@ -1,0 +1,36 @@
+{
+  "schema": "c02-s2-k-root-cloud-release/v1",
+  "status": "RELEASED_ONE_NATIVE_SOURCE_TASK_NOT_YET_SUBMITTED",
+  "at": "2026-10-24T05:14:01.425444+00:00",
+  "owner": "/root/c04_event_r2",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "branch": "p3/calendar-source-k-20261024",
+  "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-source-k-20261024",
+  "manifest": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K-work-order/manifest.json",
+    "bytes": 1794,
+    "sha256": "cff2c61457ac3464d4dd7f4c9a57445e27a78bcb50bb1a40f7f08994240bd61c"
+  },
+  "root_verification": "sealed-package-verification.json",
+  "production_scope": "four existing narrow hunks +one new binding; no prior partial adoption",
+  "test_scope": "two existing modifiable tests +four new tests/one fixture; four remaining old focused tests readonly",
+  "author_evidence": "podcast/review/system-completion-2026-10-24/C02-S2-K-source/",
+  "controller_evidence": "podcast/review/system-completion-2026-10-24/C02-S2-K-root-dispatch/controller/",
+  "sparse_rule": "no-checkout then exact necessary sparse Git blobs; <= previous609/~54.5MB initially; add only concrete readonly dependency gaps, never full900MB",
+  "seed_inputs": "compact K metadata + bounded genuine official input/receipt references once; no partial native source baseline or whole90group prompt",
+  "root_addendum": "Apply original weekday requirements only where original caller/purpose requires; no new blanket Friday gate. Cooperative API/lock boundary, synchronous initiation before external await.",
+  "submission_limit": 1,
+  "attempts": 1,
+  "source_acceptance": false,
+  "full_S2_acceptance": false,
+  "previous_S2_attempt": "REJECT_INCOMPLETE preserved; no reset/resubmit",
+  "requires": "fresh native preflight/remote seed/exact full.diff, complete K actualnormal CLI and every port/ref twoOS proofs, truthful runtime/raws, necessary Node24 focused10, original05a engineering review and root exact adoption",
+  "forbidden": [
+    "controller product authorship",
+    "new Claude/Pi/subagent",
+    "CI/VM/deploy/Notion/live financial calls",
+    "policy/authority/annual or economics changes",
+    "unknown launch resubmit",
+    "stubs/assertion weakening/metadata fabrication/full installs"
+  ]
+}
