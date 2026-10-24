@@ -1,0 +1,14 @@
+{
+  "schema": "c02-k3-r1-root-draft-readback/v1",
+  "at": "2026-10-24T06:11:50.082584+00:00",
+  "draft_exact": {
+    "bytes": 11154,
+    "sha256": "f09dd656718f58b01177b4e8affd0ed10455792f3e0db0513d1e9d1fb23cee42"
+  },
+  "native_unaccepted_source_checks": 2,
+  "reference_checks": 6,
+  "candidate_index_tree_exact": true,
+  "root_head_exact": true,
+  "product_tests_run": 0,
+  "source_adopted_paths": 0
+}

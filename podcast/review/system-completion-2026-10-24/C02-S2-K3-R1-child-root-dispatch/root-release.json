@@ -1,0 +1,68 @@
+{
+  "schema": "c02-s2-k3-r1-root-seed-release/v1",
+  "status": "SEED_RELEASE_ONLY__WAIT_ROOT_INDEPENDENT_SEED_READBACK_BEFORE_SUBMIT",
+  "at": "2026-10-24T06:11:50.082584+00:00",
+  "owner": "/root/c08_resume_r2",
+  "accepted_base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "existing_branch": "p3/calendar-child-k3-20261024",
+  "existing_worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-child-k3-20261024",
+  "previous_task": "task_e_6adc46b2720083238d7a2a7814a46a1f",
+  "previous_result": "AUTHOR_INCOMPLETE_NO_ADOPTION; original Node22 rescue RED retained, Node24 same test passes on both old and candidate; cannot assert original RED cause",
+  "unaccepted_starting_source": [
+    {
+      "path": "podcast/tools/lib/run-child.mjs",
+      "bytes": 4887,
+      "sha256": "e1f86403985edf111becfebd256e75289ad83c718cf01e0fde8c37c19dda01a2"
+    },
+    {
+      "path": "podcast/tools/lib/run-child.test.mjs",
+      "bytes": 9813,
+      "sha256": "c83f954563ad6e762759a53507db4a12551c716d894ce8f2915bad895c6a3a01"
+    }
+  ],
+  "draft": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-work-order/draft.md",
+    "bytes": 11154,
+    "sha256": "f09dd656718f58b01177b4e8affd0ed10455792f3e0db0513d1e9d1fb23cee42"
+  },
+  "pins": {
+    "path": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-work-order/pins.json",
+    "bytes": 3600,
+    "sha256": "ac8f68e75f145a3a1b603f64249f6acc8a1ef542585b9f9bbaa87028e1d09676"
+  },
+  "root_verification": "../C02-S2-K3-R1-child-work-order/root-verification.json",
+  "source_allowlist": [
+    "podcast/tools/lib/run-child.mjs",
+    "podcast/tools/lib/run-child.test.mjs"
+  ],
+  "author_evidence": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-source/",
+  "controller_evidence": "podcast/review/system-completion-2026-10-24/C02-S2-K3-R1-child-root-dispatch/controller/",
+  "prepare_allowed": "preserve all original native 14 blobs/raws, exact native UNACCEPTED two-source starting state and metadata-only references; commit/push only exact native state plus bounded work-order/release/reference inputs on same existing sparse tree; no controller product edits or new WT",
+  "controller_submit_gate": "do not submit until root independently git-shows the actual pushed seed, two source pins and every required prompt reference including this exact R1 release; then root sends explicit SUBMIT_RELEASE",
+  "author_permission_after_actual_root_submit": "perform the two-file engineering repair under the sealed work order; no further approval needed for specified code/test work",
+  "cleanup_failure": {
+    "name": "ChildStartCleanupError",
+    "code": "CHILD_START_CLEANUP_INCOMPLETE",
+    "cause": "exact original Error identity",
+    "pid_pgid": "actual owned child",
+    "group_gone": false,
+    "normal_drained_failure": "reject original error identity; no-guard old behavior unchanged"
+  },
+  "scope": "S1 cleanupfalse explicit critical failure and S2 early PID/listener ownership, smallest missing coverage/barriers; no K2/callers/Python/shell/policy/CI/sourcefresh wiring",
+  "final_source_provenance": "retain original K3 native delta and R1 native delta separately, and derive exact combined two-file source delta against accepted84ee; never claim unaccepted starting code was accepted",
+  "submission_limit": 1,
+  "attempts": 1,
+  "pi_review": "root requests original05a only after genuine complete source/evidence and necessary Node24 checks",
+  "source_acceptance": false,
+  "full_K_S2_acceptance": false,
+  "forbidden": [
+    "controller product authorship",
+    "new Claude/Pi/subagent",
+    "additional source paths or assertions weakened",
+    "VM/CI/deployment/Notion/financial/live model calls",
+    "dependency install",
+    "unknown/repeated submit",
+    "new full or sparse worktree"
+  ],
+  "source_no_guard_api": "preserve original promise rejection/result and all callers"
+}
