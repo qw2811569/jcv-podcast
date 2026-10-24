@@ -1,0 +1,50 @@
+{
+  "all_root_pre_15_pins_exact": true,
+  "native_27_blobs_exact": true,
+  "source_only_diff_exact_subset": true,
+  "native_paths": [
+    "podcast/review/system-completion-2026-10-24/C08/c08-b1b3-attack-matrix.mjs",
+    "podcast/review/system-completion-2026-10-24/C08/h1-source-receipt-witness.mjs",
+    "podcast/review/system-completion-2026-10-24/C08/raw/attack.exit",
+    "podcast/review/system-completion-2026-10-24/C08/raw/attack.stderr",
+    "podcast/review/system-completion-2026-10-24/C08/raw/attack.stdout",
+    "podcast/review/system-completion-2026-10-24/C08/raw/direct.exit",
+    "podcast/review/system-completion-2026-10-24/C08/raw/direct.stderr",
+    "podcast/review/system-completion-2026-10-24/C08/raw/direct.stdout",
+    "podcast/review/system-completion-2026-10-24/C08/raw/h1-green.exit",
+    "podcast/review/system-completion-2026-10-24/C08/raw/h1-green.stderr",
+    "podcast/review/system-completion-2026-10-24/C08/raw/h1-green.stdout",
+    "podcast/review/system-completion-2026-10-24/C08/raw/h1-red.exit",
+    "podcast/review/system-completion-2026-10-24/C08/raw/h1-red.stderr",
+    "podcast/review/system-completion-2026-10-24/C08/raw/h1-red.stdout",
+    "podcast/review/system-completion-2026-10-24/C08/raw/historical-resume.exit",
+    "podcast/review/system-completion-2026-10-24/C08/raw/historical-resume.stderr",
+    "podcast/review/system-completion-2026-10-24/C08/raw/historical-resume.stdout",
+    "podcast/review/system-completion-2026-10-24/C08/report.json",
+    "podcast/review/system-completion-2026-10-24/C08/report.md",
+    "podcast/review/system-completion-2026-10-24/C08/run-isolated.mjs",
+    "podcast/review/system-completion-2026-10-24/C08/source-pins-after.json",
+    "podcast/tools/lib/podcast-source-freeze.mjs",
+    "podcast/tools/lib/podcast-source-freeze.test.mjs",
+    "podcast/tools/lib/podcast-web-session.mjs",
+    "podcast/tools/lib/podcast-web-session.test.mjs",
+    "podcast/tools/run-podcast-author-job.mjs",
+    "podcast/tools/run-podcast-author-job.test.mjs"
+  ],
+  "current_context_regions": [
+    {
+      "start": "  const publicContextIdentity = (context, expectedReceipt = null) => {",
+      "bytes": 3401,
+      "sha256": "87a126069e860791091881d18c398c4647a4ee90825df9c9a245124f1d957783",
+      "exact_current": true
+    },
+    {
+      "start": "function readPublicReleaseContext(",
+      "bytes": 585,
+      "sha256": "6eec1ab99f4bdf562a015d1def588e46855da6e991804b98639df22520e2487f",
+      "exact_current": true
+    }
+  ],
+  "focused_stream_hashes_verified": true,
+  "controller_source_context_receipt_matches": true
+}

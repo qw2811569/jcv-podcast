@@ -1,0 +1,20 @@
+{
+  "current_accepted_author_bytes": 87705,
+  "candidate_author_bytes": 85115,
+  "exact_current_context_regions": [
+    {
+      "start": "  const publicContextIdentity = (context, expectedReceipt = null) => {",
+      "bytes": 3401,
+      "sha256": "87a126069e860791091881d18c398c4647a4ee90825df9c9a245124f1d957783",
+      "byte_equal_current_accepted": true
+    },
+    {
+      "start": "function readPublicReleaseContext(",
+      "bytes": 585,
+      "sha256": "6eec1ab99f4bdf562a015d1def588e46855da6e991804b98639df22520e2487f",
+      "byte_equal_current_accepted": true
+    }
+  ],
+  "native_author_diff": "only source-freeze imports/schema/closure extraction; full native diff retained",
+  "same_hash_as_old_reference": "true after equivalent extraction; not proof of whole-file overwrite"
+}

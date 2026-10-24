@@ -1,0 +1,88 @@
+{
+  "node": "v24.13.1",
+  "fixtures": "LOCAL SYNTHETIC",
+  "killed": {
+    "argv": [
+      "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+      "/tmp/c08-r2-guard-Jbeqw3/reserve-kill.mjs",
+      "{\"enabled\":true,\"podcastDir\":\"/tmp/cowork-brief-wed-XVTEqS/docs/self-media/podcast\",\"now\":\"2026-09-09T09:00:00.000Z\",\"outputRoot\":\"/tmp/c08-r2-guard-Jbeqw3/out-a\",\"packetId\":\"5b1c5d248d94248e7cb7ee699cba233b6f786a7aefe4eb3839f8d56f2a71278c\",\"raw3\":{\"broadcast-script.md\":\"# 第一段 大盤週報\\n大家好，歡迎收聽韭菜之聲，我是奎叔。本週大盤先看量能，再看族群。\\n\\n# 第二段 追蹤名單\\n每週對帳單先講欣興這一檔的進度。\\n\\n# 第三段 持倉\\n這週持倉沒有動作。\\n\",\"title-and-description.md\":\"## 推薦標題\\nEP.58｜本地測試標題\\n\\n## 節目描述\\n觀察市場。\\n\",\"candidate-review.md\":\"# 主筆自審\\n\\n稿錄回看：上集直接進盤。採用理由：本地 fixture。缺件：無。\\n\\n```cowork-self-review\\n{\\n  \\\"reviewed_at\\\": \\\"2026-09-09T08:00:00Z\\\",\\n  \\\"answers\\\": {\\n    \\\"promise\\\": {\\n      \\\"answer\\\": \\\"promise 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"sequence\\\": {\\n      \\\"answer\\\": \\\"sequence 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"listener\\\": {\\n      \\\"answer\\\": \\\"listener 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"delivery\\\": {\\n      \\\"answer\\\": \\\"delivery 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    }\\n  },\\n  \\\"lessons\\\": {\\n    \\\"applied\\\": [],\\n    \\\"next_check\\\": \\\"下次驗開場鉤子\\\"\\n  },\\n  \\\"blocking_findings\\\": [],\\n  \\\"sources\\\": {\\n    \\\"research\\\": {\\n      \\\"sha256\\\": \\\"a36ab62acee933ac290de84155b337adabc570c65973f99ec7783a4f2b643987\\\"\\n    }\\n  }\\n}\\n```\\n\"},\"requestId\":\"fresh-guard-winner\"}"
+    ],
+    "exit": null,
+    "signal": "SIGKILL",
+    "stdout": "",
+    "stderr": ""
+  },
+  "rows": [
+    {
+      "case": "fresh-malformed-file-set",
+      "status": "RAW3_FILE_SET",
+      "authority_exact": true
+    },
+    {
+      "case": "fresh-malformed-self-review-fence",
+      "status": "SELF_REVIEW_FENCE",
+      "authority_exact": true
+    },
+    {
+      "case": "fresh-self-review-missing-author-field",
+      "status": "SELF_REVIEW_AUTHOR_FIELD_MISSING",
+      "authority_exact": true
+    },
+    {
+      "case": "fresh-self-review-wrong-explicit-research-sha",
+      "status": "SELF_REVIEW_INTEGRITY_MISMATCH",
+      "authority_exact": true
+    },
+    {
+      "case": "fresh-lock-after-reservation",
+      "status": "GUARD_BUSY",
+      "authority_exact": true
+    },
+    {
+      "case": "fresh-author-transaction-after-reservation",
+      "status": "AUTHOR_TRANSACTION_BLOCKED",
+      "authority_exact": true
+    },
+    {
+      "case": "fresh-inbox-transaction-after-reservation",
+      "status": "INBOX_TRANSACTION_BLOCKED",
+      "authority_exact": true
+    },
+    {
+      "case": "fresh-recorded-after-reservation",
+      "status": "RECORDED_PROTECTED",
+      "authority_exact": true
+    },
+    {
+      "case": "fresh-malformed-recorded-after-reservation",
+      "status": "RECORDING_STATE_BLOCKED",
+      "authority_exact": true
+    },
+    {
+      "case": "historical-shortcut-malformed-file-set",
+      "status": "RAW3_FILE_SET",
+      "authority_exact": true
+    },
+    {
+      "case": "historical-shortcut-malformed-self-review",
+      "status": "RESERVATION_INCOMPLETE_RESUME_REQUIRED",
+      "authority_exact": true
+    },
+    {
+      "case": "fresh-research-without-reprepare-after-reservation",
+      "status": "WAITING_WRITING_PREPARE",
+      "authority_exact": true
+    },
+    {
+      "case": "historical-resume-after-guards-cleared-and-real-reprepare",
+      "status": "CANDIDATE_STAGED_FOR_REVIEW",
+      "budget_consumed": false,
+      "single_r0": true,
+      "reservation_exact": true,
+      "journal_full_prefix_exact": true,
+      "appended_events": [
+        "RESUMED_COMPLETE"
+      ]
+    }
+  ]
+}

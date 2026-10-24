@@ -22,7 +22,6 @@ import crypto from 'node:crypto'
 import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-import { resolveIndustryMapBinding } from './lib/industry-map-binding.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { acquireGuard, releaseGuard } from './cowork-session-guard.mjs'
@@ -36,7 +35,9 @@ import { scratchTempDir } from './lib/platform-runtime.mjs'
 import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
 import { authorContext } from './lib/podcast-author-context.mjs'
 import { parseModelUsage, readModelLogSlice } from './lib/model-usage.mjs'
-import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
+import {
+  SOURCE_FREEZE_SCHEMA, freezeResearchSources as freezeSharedResearchSources, sourceFreezeRelative,
+} from './lib/podcast-source-freeze.mjs'
 import { authorPrepareDigest } from './lib/author-prepare-digest.mjs'
 import { withProductionLock } from './lib/production-lock.mjs'
 import { readResumeAuthority, consumeResumeAuthority, assertResumeTime } from './lib/author-resume-authority.mjs'
@@ -58,7 +59,6 @@ export const SAME_WINDOW_REVISION_LIMIT = 1
 export const PREPARE_RECOVERY_LIMIT = 4
 // Claude/Node 暫存曾在仍有約 2 GiB 可用時收到 ENOSPC；1 GiB 只是假安全線。
 // 以 5 GiB fail-fast，避免 16:30 先取 guard、耗模型，18:30 才發現寫不出檔。
-const SOURCE_FREEZE_SCHEMA = 'podcast-source-freeze/v1'
 
 // 兩個 window 是區間不是瞬間：tick 週期 600s，相位不保證落在整點半，所以 16:30 那一刻
 // 不一定有 tick。16:29 不跑、16:30 起算，18:30 之後算第二個 window，23:00 收工。
@@ -817,52 +817,11 @@ async function runAuthorJobUnlocked({
   let markerHeld = ownMarker
   let guardStuck = null
 
-  const sourceFreezeFile = safeFile(root, `${ep}/cowork/source-freeze.json`)
-  const freezeResearchSources = (expectedSha = null) => {
-    let existing = null
-    try { existing = JSON.parse(fs.readFileSync(sourceFreezeFile, 'utf8')) } catch (error) {
-      if (error.code !== 'ENOENT') throw new AuthorJobError(`AUTHOR_SOURCE_FREEZE_INVALID ${error.message}`)
-    }
-    const briefSha = fingerprint(root, `${ep}/cowork/brief.research.json`)
-    if (!briefSha) throw new AuthorJobError('AUTHOR_SOURCE_FREEZE_MISSING_RESEARCH_BRIEF')
-    if (expectedSha && briefSha !== expectedSha) throw new AuthorJobError('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
-    // EP58+ preserves the exact method/ruling bytes before a model reads the
-    // brief. Root method docs can evolve for the next episode, but the version
-    // that shaped this one must remain recoverable even if it was uncommitted.
-    if (Number(ep.slice(2)) >= 58) {
-      let methodSnapshot
-      try { methodSnapshot = freezeBoundMethods({ podcastDir: root, episode: ep, briefSha256: briefSha }) }
-      catch (error) { throw new AuthorJobError(`AUTHOR_METHOD_SNAPSHOT_BLOCKED ${error.message}`) }
-      if (methodSnapshot.changed) record('method-snapshots', methodSnapshot)
-    }
-    const industryMap = resolveIndustryMapBinding({ podcastDir: root, contract: { episode: ep.slice(2), episodeArg: ep, slotType: entry.slot_type, registry: entry } })
-    const imapRefs = industryMap ? JSON.parse(fs.readFileSync(safeFile(root, `${ep}/cowork/brief.research.json`))).required_inputs.filter(input => ['industry_map_packet', 'industry_map_freeze_receipt'].includes(input.role)) : null
-    if (existing) {
-      if (imapRefs && JSON.stringify(existing.input_refs) !== JSON.stringify(imapRefs)) throw new AuthorJobError('AUTHOR_IMAP_SOURCE_FREEZE_DRIFT')
-      if (existing.schema_version !== SOURCE_FREEZE_SCHEMA || existing.episode !== ep || existing.brief_research_sha256 !== briefSha) {
-        throw new AuthorJobError('AUTHOR_SOURCE_FREEZE_DRIFT')
-      }
-      return false
-    }
-    const receipt = {
-      schema_version: SOURCE_FREEZE_SCHEMA, episode: ep, air_date: entry.air_date,
-      ...(imapRefs ? { input_refs: imapRefs } : {}),
-      brief_research_sha256: briefSha, created_at: new Date().toISOString(),
-      created_by: 'claude-code-author', window: window.id, attempt: state.attempt,
-      note: '主筆開始消費研究 brief 後，盤後 producer 不得自動重抓或覆寫本集研究原料。',
-    }
-    atomic(sourceFreezeFile, receipt)
-    try {
-      if (fingerprint(root, `${ep}/cowork/brief.research.json`) !== briefSha) {
-        throw new AuthorJobError('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
-      }
-      record('source-freeze', { path: `${ep}/cowork/source-freeze.json`, brief_research_sha256: briefSha })
-    } catch (error) {
-      fs.unlinkSync(sourceFreezeFile)
-      throw error
-    }
-    return true
-  }
+  const sourceFreezeFile = safeFile(root, sourceFreezeRelative(ep))
+  const freezeResearchSources = (expectedSha = null) => freezeSharedResearchSources({
+    root, episode: ep, entry, windowId: window.id, attempt: state.attempt, expectedSha,
+    sourceFreezeFile, safeFile, fingerprint, record, fail: message => new AuthorJobError(message),
+  })
 
   const record = (label, value) => { state.steps.push({ label, ...value, at: new Date().toISOString() }); persist() }
   const markerBody = () => ({

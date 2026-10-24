@@ -1,0 +1,18 @@
+{
+  "name": "focused",
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024/podcast/review/system-completion-2026-10-24/C08/controller-focused-suites.mjs",
+    "podcast/tools/lib/podcast-source-freeze.test.mjs",
+    "podcast/tools/lib/podcast-web-session.test.mjs",
+    "podcast/tools/run-podcast-author-job.test.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024",
+  "started_at": "2026-10-24T00:50:13.622843+00:00",
+  "finished_at": "2026-10-24T00:51:42.842754+00:00",
+  "exit": 0,
+  "stdout_bytes": 33639,
+  "stdout_sha256": "d80f3417d08dd8915151eea2421503c19cd402f5611f4757d3fa1acede959218",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

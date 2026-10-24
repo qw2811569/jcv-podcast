@@ -1,0 +1,115 @@
+{
+  "node": "v22.22.2",
+  "fixtures": "LOCAL SYNTHETIC",
+  "rows": [
+    {
+      "case": "H1_omitted_source_receipts_control",
+      "current_source": "SOURCE_READY",
+      "writing_checker": true,
+      "killed": {
+        "argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "/tmp/c08-h1-receipt-S6x3Hp/consumer.mjs",
+          "{\"enabled\":true,\"podcastDir\":\"/tmp/cowork-brief-wed-Ykbz0t/docs/self-media/podcast\",\"now\":\"2026-09-09T09:00:00.000Z\",\"outputRoot\":\"/tmp/c08-h1-receipt-jNPy2z\",\"packetId\":\"a9889956aacfbadf46f3c37fccc39057e963578f21eb922f03ff6358081d02f6\",\"raw3\":{\"broadcast-script.md\":\"# 第一段 大盤週報\\n大家好，歡迎收聽韭菜之聲，我是奎叔。本週大盤先看量能，再看族群。\\n\\n# 第二段 追蹤名單\\n每週對帳單先講欣興這一檔的進度。\\n\\n# 第三段 持倉\\n這週持倉沒有動作。\\n\",\"title-and-description.md\":\"## 推薦標題\\nEP.58｜本地測試標題\\n\\n## 節目描述\\n觀察市場。\\n\",\"candidate-review.md\":\"# 主筆自審\\n\\n稿錄回看：上集直接進盤。採用理由：本地 fixture。缺件：無。\\n\\n```cowork-self-review\\n{\\n  \\\"reviewed_at\\\": \\\"2026-09-09T08:00:00Z\\\",\\n  \\\"answers\\\": {\\n    \\\"promise\\\": {\\n      \\\"answer\\\": \\\"promise 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"sequence\\\": {\\n      \\\"answer\\\": \\\"sequence 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"listener\\\": {\\n      \\\"answer\\\": \\\"listener 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"delivery\\\": {\\n      \\\"answer\\\": \\\"delivery 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    }\\n  },\\n  \\\"lessons\\\": {\\n    \\\"applied\\\": [],\\n    \\\"next_check\\\": \\\"下次驗開場鉤子\\\"\\n  },\\n  \\\"blocking_findings\\\": []\\n}\\n```\\n\"},\"kill\":true,\"requestId\":\"h1-original-winner\"}"
+        ],
+        "exit": null,
+        "signal": "SIGKILL",
+        "stdout": "",
+        "stderr": ""
+      },
+      "resumed": {
+        "argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "/tmp/c08-h1-receipt-S6x3Hp/consumer.mjs",
+          "{\"enabled\":true,\"podcastDir\":\"/tmp/cowork-brief-wed-Ykbz0t/docs/self-media/podcast\",\"now\":\"2026-09-09T09:00:00.000Z\",\"outputRoot\":\"/tmp/c08-h1-receipt-VjspIy\",\"packetId\":\"a9889956aacfbadf46f3c37fccc39057e963578f21eb922f03ff6358081d02f6\",\"raw3\":{\"broadcast-script.md\":\"# 第一段 大盤週報\\n大家好，歡迎收聽韭菜之聲，我是奎叔。本週大盤先看量能，再看族群。\\n\\n# 第二段 追蹤名單\\n每週對帳單先講欣興這一檔的進度。\\n\\n# 第三段 持倉\\n這週持倉沒有動作。\\n\",\"title-and-description.md\":\"## 推薦標題\\nEP.58｜本地測試標題\\n\\n## 節目描述\\n觀察市場。\\n\",\"candidate-review.md\":\"# 主筆自審\\n\\n稿錄回看：上集直接進盤。採用理由：本地 fixture。缺件：無。\\n\\n```cowork-self-review\\n{\\n  \\\"reviewed_at\\\": \\\"2026-09-09T08:00:00Z\\\",\\n  \\\"answers\\\": {\\n    \\\"promise\\\": {\\n      \\\"answer\\\": \\\"promise 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"sequence\\\": {\\n      \\\"answer\\\": \\\"sequence 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"listener\\\": {\\n      \\\"answer\\\": \\\"listener 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"delivery\\\": {\\n      \\\"answer\\\": \\\"delivery 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    }\\n  },\\n  \\\"lessons\\\": {\\n    \\\"applied\\\": [],\\n    \\\"next_check\\\": \\\"下次驗開場鉤子\\\"\\n  },\\n  \\\"blocking_findings\\\": []\\n}\\n```\\n\"},\"requestId\":\"h1-new-process-resumer\"}"
+        ],
+        "exit": 0,
+        "signal": null,
+        "stdout": "{\"status\":\"CANDIDATE_STAGED_FOR_REVIEW\",\"resumed\":true,\"subject_id\":\"e05f926b93d4671f1321b889cc7394da143f35e53250d1c78b5c000348110677\",\"authority_root\":\"/tmp/cowork-brief-wed-Ykbz0t/docs/.jcv-podcast-state/web-normal-authorities/593dd44e522e01b3e3ae7faaefe9b0862f96b1909ebb121e22de82ab089dfdde\",\"revision\":0,\"raw3_digest\":\"855335be6de3ef8711c45353d422b65ba74fa16da8caa172a0261d8666ee994f\",\"context_digest\":\"bd2cb96aa33fd1f850d066aed1c1133b118729b0554d5d7cf018223bf94ca6d8\",\"budget_consumed\":false,\"receipt\":{\"schema\":\"podcast-web-normal-lineage/v2\",\"status\":\"CANDIDATE_STAGED_FOR_REVIEW\",\"subject_id\":\"e05f926b93d4671f1321b889cc7394da143f35e53250d1c78b5c000348110677\",\"subject_key\":\"normal-author:ep58:2026-09-09:wed\",\"authority_binding_id\":\"d8c0cd8d97150eee06d221bd33930420e938d8405c4c343cc34128a7ddc8dfad\",\"revision\":0,\"parent_digest\":null,\"raw3_digest\":\"855335be6de3ef8711c45353d422b65ba74fa16da8caa172a0261d8666ee994f\",\"raw3\":[{\"name\":\"broadcast-script.md\",\"sha256\":\"22531834b47de330bfb224df821b3aafd679d88651e5dba5ba5f31f23ed325b1\",\"bytes\":245},{\"name\":\"title-and-description.md\",\"sha256\":\"746438e0a3ab6677d0ad2b4662efbedd5767d541a5679f7464d9ecddd54988e3\",\"bytes\":76},{\"name\":\"candidate-review.md\",\"sha256\":\"ba4ff6d8e569130ae4e9e5f7cecd19a0ecabb33b5569b9e22330d9722bdc5ed1\",\"bytes\":672}],\"packet_id\":\"a9889956aacfbadf46f3c37fccc39057e963578f21eb922f03ff6358081d02f6\",\"context_digest\":\"bd2cb96aa33fd1f850d066aed1c1133b118729b0554d5d7cf018223bf94ca6d8\",\"reservation_sha256\":\"74ab13f91624cbf8cb6071264bb802ce69cd14530e76deb6377d719d867ec21a\",\"envelope_sha256\":\"5f055135182750f88692b2b1cb5769f887e840e670220f0d28f1d4862663af6e\",\"merged_review_sha256\":\"3c79c48b73062edbde88414daf617ded126bdcd32096d32060a3f32bb15422e9\",\"budget\":{\"cap_max_revision\":1,\"consumed_through\":0,\"remaining_revisions\":1},\"canonical_binding\":\"WAITING_CANONICAL_LINEAGE_BINDING\",\"native\":{\"D1\":\"WAITING_PRIVATE_DRIVE_IDENTITY\",\"D2\":\"WAITING_WEB_SOURCE_READ\",\"D3\":\"WAITING_RAW3_TRANSPORT\"},\"claims\":{\"accepted\":false,\"adopted\":false,\"ready\":false,\"recording_ready\":false,\"canonical\":false,\"published\":false},\"note\":\"可 review 候選與 staging 額度證據；不是採用、可錄或 canonical 額度。\"},\"native\":{\"D1\":\"WAITING_PRIVATE_DRIVE_IDENTITY\",\"D2\":\"WAITING_WEB_SOURCE_READ\",\"D3\":\"WAITING_RAW3_TRANSPORT\"},\"claims\":{\"accepted\":false,\"adopted\":false,\"ready\":false,\"recording_ready\":false,\"canonical\":false,\"published\":false}}",
+        "stderr": ""
+      },
+      "result": "CANDIDATE_STAGED_FOR_REVIEW",
+      "errors": [],
+      "historical_packet": "a9889956aacfbadf46f3c37fccc39057e963578f21eb922f03ff6358081d02f6",
+      "current_packet": "69b0148c61b89e2759208625b3a9d165d44eeeeebab0bbd1d84809442467d1b8",
+      "reservation_sha256": "74ab13f91624cbf8cb6071264bb802ce69cd14530e76deb6377d719d867ec21a",
+      "context_sha256": "bd2cb96aa33fd1f850d066aed1c1133b118729b0554d5d7cf018223bf94ca6d8",
+      "historical_brief_sha256": "52957b7804fcd0694338ce81917125ffc409b166f986485c9a6d1c2d16fe0197",
+      "current_brief_sha256": "4b125627f2afffb7986d997a6033959da0aa39f551abd1de4271f6ca57951dff",
+      "raw3_digest": "855335be6de3ef8711c45353d422b65ba74fa16da8caa172a0261d8666ee994f",
+      "request": "h1-original-winner",
+      "parent": null,
+      "reservation_and_context_and_blobs_preserved": true,
+      "current_sources_preserved": true,
+      "journal_append_only": true,
+      "single_r0": true,
+      "completed": [
+        true,
+        false
+      ],
+      "shared_cap": {
+        "max_revision": 1,
+        "reserved_through": 0,
+        "remaining_revisions": 1
+      },
+      "derived_exact": true,
+      "budget_consumed": false
+    },
+    {
+      "case": "H1_valid_explicit_historical_source_receipts",
+      "current_source": "SOURCE_READY",
+      "writing_checker": true,
+      "killed": {
+        "argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "/tmp/c08-h1-receipt-hl5UwV/consumer.mjs",
+          "{\"enabled\":true,\"podcastDir\":\"/tmp/cowork-brief-wed-tvLTAf/docs/self-media/podcast\",\"now\":\"2026-09-09T09:00:00.000Z\",\"outputRoot\":\"/tmp/c08-h1-receipt-M5CwfT\",\"packetId\":\"12b8d3520d50353ea1b384e7acde850878eadc5170186dd7cc1ec4d4064fa379\",\"raw3\":{\"broadcast-script.md\":\"# 第一段 大盤週報\\n大家好，歡迎收聽韭菜之聲，我是奎叔。本週大盤先看量能，再看族群。\\n\\n# 第二段 追蹤名單\\n每週對帳單先講欣興這一檔的進度。\\n\\n# 第三段 持倉\\n這週持倉沒有動作。\\n\",\"title-and-description.md\":\"## 推薦標題\\nEP.58｜本地測試標題\\n\\n## 節目描述\\n觀察市場。\\n\",\"candidate-review.md\":\"# 主筆自審\\n\\n稿錄回看：上集直接進盤。採用理由：本地 fixture。缺件：無。\\n\\n```cowork-self-review\\n{\\n  \\\"reviewed_at\\\": \\\"2026-09-09T08:00:00Z\\\",\\n  \\\"answers\\\": {\\n    \\\"promise\\\": {\\n      \\\"answer\\\": \\\"promise 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"sequence\\\": {\\n      \\\"answer\\\": \\\"sequence 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"listener\\\": {\\n      \\\"answer\\\": \\\"listener 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"delivery\\\": {\\n      \\\"answer\\\": \\\"delivery 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    }\\n  },\\n  \\\"lessons\\\": {\\n    \\\"applied\\\": [],\\n    \\\"next_check\\\": \\\"下次驗開場鉤子\\\"\\n  },\\n  \\\"blocking_findings\\\": [],\\n  \\\"sources\\\": {\\n    \\\"research\\\": {\\n      \\\"sha256\\\": \\\"a36ab62acee933ac290de84155b337adabc570c65973f99ec7783a4f2b643987\\\"\\n    },\\n    \\\"script\\\": {\\n      \\\"sha256\\\": \\\"22531834b47de330bfb224df821b3aafd679d88651e5dba5ba5f31f23ed325b1\\\"\\n    },\\n    \\\"title\\\": {\\n      \\\"sha256\\\": \\\"746438e0a3ab6677d0ad2b4662efbedd5767d541a5679f7464d9ecddd54988e3\\\"\\n    }\\n  }\\n}\\n```\\n\"},\"kill\":true,\"requestId\":\"h1-original-winner\"}"
+        ],
+        "exit": null,
+        "signal": "SIGKILL",
+        "stdout": "",
+        "stderr": ""
+      },
+      "resumed": {
+        "argv": [
+          "/root/.nvm/versions/node/v22.22.2/bin/node",
+          "/tmp/c08-h1-receipt-hl5UwV/consumer.mjs",
+          "{\"enabled\":true,\"podcastDir\":\"/tmp/cowork-brief-wed-tvLTAf/docs/self-media/podcast\",\"now\":\"2026-09-09T09:00:00.000Z\",\"outputRoot\":\"/tmp/c08-h1-receipt-z8oKi6\",\"packetId\":\"12b8d3520d50353ea1b384e7acde850878eadc5170186dd7cc1ec4d4064fa379\",\"raw3\":{\"broadcast-script.md\":\"# 第一段 大盤週報\\n大家好，歡迎收聽韭菜之聲，我是奎叔。本週大盤先看量能，再看族群。\\n\\n# 第二段 追蹤名單\\n每週對帳單先講欣興這一檔的進度。\\n\\n# 第三段 持倉\\n這週持倉沒有動作。\\n\",\"title-and-description.md\":\"## 推薦標題\\nEP.58｜本地測試標題\\n\\n## 節目描述\\n觀察市場。\\n\",\"candidate-review.md\":\"# 主筆自審\\n\\n稿錄回看：上集直接進盤。採用理由：本地 fixture。缺件：無。\\n\\n```cowork-self-review\\n{\\n  \\\"reviewed_at\\\": \\\"2026-09-09T08:00:00Z\\\",\\n  \\\"answers\\\": {\\n    \\\"promise\\\": {\\n      \\\"answer\\\": \\\"promise 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"sequence\\\": {\\n      \\\"answer\\\": \\\"sequence 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"listener\\\": {\\n      \\\"answer\\\": \\\"listener 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    },\\n    \\\"delivery\\\": {\\n      \\\"answer\\\": \\\"delivery 主筆短答\\\",\\n      \\\"anchor\\\": \\\"大家好\\\"\\n    }\\n  },\\n  \\\"lessons\\\": {\\n    \\\"applied\\\": [],\\n    \\\"next_check\\\": \\\"下次驗開場鉤子\\\"\\n  },\\n  \\\"blocking_findings\\\": [],\\n  \\\"sources\\\": {\\n    \\\"research\\\": {\\n      \\\"sha256\\\": \\\"a36ab62acee933ac290de84155b337adabc570c65973f99ec7783a4f2b643987\\\"\\n    },\\n    \\\"script\\\": {\\n      \\\"sha256\\\": \\\"22531834b47de330bfb224df821b3aafd679d88651e5dba5ba5f31f23ed325b1\\\"\\n    },\\n    \\\"title\\\": {\\n      \\\"sha256\\\": \\\"746438e0a3ab6677d0ad2b4662efbedd5767d541a5679f7464d9ecddd54988e3\\\"\\n    }\\n  }\\n}\\n```\\n\"},\"requestId\":\"h1-new-process-resumer\"}"
+        ],
+        "exit": 0,
+        "signal": null,
+        "stdout": "{\"status\":\"SELF_REVIEW_INTEGRITY_MISMATCH\",\"subject_id\":\"e05f926b93d4671f1321b889cc7394da143f35e53250d1c78b5c000348110677\",\"authority_root\":\"/tmp/cowork-brief-wed-tvLTAf/docs/.jcv-podcast-state/web-normal-authorities/b74b83654969c66e691cb930c38d74337bf125c102a94d8673c7c37f0799f49c\",\"errors\":[\"SELF_REVIEW_INTEGRITY_MISMATCH sources.research.sha256 不是本版原件\"],\"budget_consumed\":false,\"native\":{\"D1\":\"WAITING_PRIVATE_DRIVE_IDENTITY\",\"D2\":\"WAITING_WEB_SOURCE_READ\",\"D3\":\"WAITING_RAW3_TRANSPORT\"},\"claims\":{\"accepted\":false,\"adopted\":false,\"ready\":false,\"recording_ready\":false,\"canonical\":false,\"published\":false}}",
+        "stderr": ""
+      },
+      "result": "SELF_REVIEW_INTEGRITY_MISMATCH",
+      "errors": [
+        "SELF_REVIEW_INTEGRITY_MISMATCH sources.research.sha256 不是本版原件"
+      ],
+      "historical_packet": "12b8d3520d50353ea1b384e7acde850878eadc5170186dd7cc1ec4d4064fa379",
+      "current_packet": "8f0aa32ca5ba8685d0c4ac62cd2edc77f1de2879a710a5a810da7c3127acef87",
+      "reservation_sha256": "790b25d6bcfd8a0e5d0f033c65da17f76e77b364ec43e0c00aeb586d571a9927",
+      "context_sha256": "00d81e17f9bc0ca13028d635445aab5df16302ae9a6588d04f17fa2c41e17cd1",
+      "historical_brief_sha256": "52957b7804fcd0694338ce81917125ffc409b166f986485c9a6d1c2d16fe0197",
+      "current_brief_sha256": "4b125627f2afffb7986d997a6033959da0aa39f551abd1de4271f6ca57951dff",
+      "raw3_digest": "3e9ca8a54ce0425166ad1237e7183be96bb4c0a92ea97bc980deb7b2d68dccd3",
+      "request": "h1-original-winner",
+      "parent": null,
+      "reservation_and_context_and_blobs_preserved": true,
+      "current_sources_preserved": true,
+      "journal_append_only": true,
+      "single_r0": true,
+      "completed": [
+        false,
+        false
+      ],
+      "shared_cap": {
+        "max_revision": 1,
+        "reserved_through": 0,
+        "remaining_revisions": 1
+      },
+      "derived_exact": null,
+      "budget_consumed": false
+    }
+  ],
+  "failed_cases": 1
+}

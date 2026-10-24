@@ -1,0 +1,92 @@
+{
+  "schema": "c08-r2-controller-verification/v1",
+  "status": "READY_FOR_ROOT_PI_REVIEW",
+  "source_seal_exact_after_tests": true,
+  "all_27_native_files_still_byte_exact": true,
+  "node": "v24.13.1",
+  "node_binary": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+  "counts": {
+    "author": 123,
+    "freeze_web_session": 33,
+    "h1_explicit_and_control": 2,
+    "original_h1": 2,
+    "attacks_accepted": 0,
+    "attacks": 3
+  },
+  "runs": [
+    {
+      "name": "focused",
+      "argv": [
+        "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024/podcast/review/system-completion-2026-10-24/C08/controller-focused-suites.mjs",
+        "podcast/tools/lib/podcast-source-freeze.test.mjs",
+        "podcast/tools/lib/podcast-web-session.test.mjs",
+        "podcast/tools/run-podcast-author-job.test.mjs"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024",
+      "started_at": "2026-10-24T00:50:13.622843+00:00",
+      "finished_at": "2026-10-24T00:51:42.842754+00:00",
+      "exit": 0,
+      "stdout_bytes": 33639,
+      "stdout_sha256": "d80f3417d08dd8915151eea2421503c19cd402f5611f4757d3fa1acede959218",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "h1-explicit",
+      "argv": [
+        "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024/podcast/review/system-completion-2026-10-24/C08/controller-h1-source-receipt-witness.mjs",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024",
+      "started_at": "2026-10-24T00:50:13.623520+00:00",
+      "finished_at": "2026-10-24T00:50:19.508746+00:00",
+      "exit": 0,
+      "stdout_bytes": 16704,
+      "stdout_sha256": "4dc407919a95c3fee4c23f0a663f0a8f640da7bc061121955bf6dda09f30bc56",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "historical-original",
+      "argv": [
+        "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024/podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved-pi-review/historical-resume.mjs",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024",
+      "started_at": "2026-10-24T00:50:13.624059+00:00",
+      "finished_at": "2026-10-24T00:50:18.394961+00:00",
+      "exit": 0,
+      "stdout_bytes": 1692,
+      "stdout_sha256": "ccee550706a8ea85e0f4d5759ae232d9638316776b34346b81a9d247c8c4f273",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "attack",
+      "argv": [
+        "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024/podcast/review/system-completion-2026-10-24/C08/c08-b1b3-attack-matrix.mjs",
+        "--mode",
+        "new",
+        "--module",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024/podcast/tools/lib/podcast-web-session.mjs"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024",
+      "started_at": "2026-10-24T00:50:13.624889+00:00",
+      "finished_at": "2026-10-24T00:50:17.708301+00:00",
+      "exit": 0,
+      "stdout_bytes": 1583,
+      "stdout_sha256": "5d3ad6190a81fba87989650e624e7033aa98a29c3b9b7b6ef8462530aaa965b8",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "new_installs": 0,
+  "controller_source_edits": 0,
+  "canonical": false,
+  "formal": false,
+  "source_accepted": false
+}

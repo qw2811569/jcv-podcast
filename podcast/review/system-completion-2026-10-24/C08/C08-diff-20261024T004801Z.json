@@ -1,0 +1,18 @@
+{
+  "started_at": "2026-10-24T00:48:02.387324+00:00",
+  "finished_at": "2026-10-24T00:48:03.491509+00:00",
+  "exit": 1,
+  "argv": [
+    "codex",
+    "cloud",
+    "diff",
+    "--attempt",
+    "1",
+    "task_e_6adbff3da8d883238bd22b4b835a9bca"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-web-resume-r2-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C08/C08-diff-20261024T004801Z.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C08/C08-diff-20261024T004801Z.stderr",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "31203c59164b988a1cf08ae5a5489045a71929679e1eb0146a53af524edc9390"
+}

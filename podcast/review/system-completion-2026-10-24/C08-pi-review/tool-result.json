@@ -1,0 +1,13 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "pi exited null: (no output)"
+    }
+  ],
+  "structuredContent": {
+    "threadId": "52d1fe01-207c-4d96-b44d-65571a3e72a4",
+    "content": "pi exited null: (no output)"
+  },
+  "isError": true
+}
