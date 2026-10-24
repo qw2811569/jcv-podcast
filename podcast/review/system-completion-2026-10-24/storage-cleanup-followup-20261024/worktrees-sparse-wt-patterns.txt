@@ -1,0 +1,8 @@
+/home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-r44-integration
+/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-accepted
+/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-batch
+/home/chenkuichen/app/jcv-podcast.worktrees/ep64-card-rescue
+/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-a-reading-permission
+/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-app-intake
+/home/chenkuichen/app/jcv-podcast.worktrees/friday-r18-tool-ci
+/home/chenkuichen/app/jcv-podcast.worktrees/integrate-ep64-cards

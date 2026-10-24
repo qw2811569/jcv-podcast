@@ -1,0 +1,33 @@
+diff --git a/podcast/tools/check-card-source-alignment.test.mjs b/podcast/tools/check-card-source-alignment.test.mjs
+index 34e83e3..4592f19 100644
+--- a/podcast/tools/check-card-source-alignment.test.mjs
++++ b/podcast/tools/check-card-source-alignment.test.mjs
+@@ -1936,10 +1936,26 @@ test('ordinary verify：unsupported palette 經 Pillow 不得取得新跨 method
+   const fixture = makeFixture(t); assert.equal(fixture.run('--record').status, 0)
+   const receiptPath = path.join(fixture.epDir, 'card-render-receipt.json')
+   const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8')); receipt.cards[0].method = 'ffmpeg_rgba_pixels'; receipt.cards[0].supported_static = true
++  const knownRgba = Buffer.from(BASE_PIXELS.flat())
++  assert.equal(receipt.cards[0].hash, sha(knownRgba)); assert.equal(receipt.cards[0].size, '2x2'); assert.equal(receipt.cards[0].raw_length, knownRgba.length)
+   fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`); const before = fs.readFileSync(receiptPath)
+   fs.writeFileSync(path.join(fixture.cardDir, 'card.png'), makePalettePng())
+-  const rejected = fixture.run(); assert.equal(rejected.status, 1, `${rejected.stdout}${rejected.stderr}`)
+-  assert.match(`${rejected.stdout}${rejected.stderr}`, /跨解碼方式只允許 current portable supported-static PNG|ffmpeg_rgba_pixels／file_bytes_fallback/)
++  const shims = fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-no-ffmpeg-')); t.after(() => fs.rmSync(shims, { recursive: true, force: true }))
++  for (const name of ['ffmpeg', 'ffprobe']) fs.writeFileSync(path.join(shims, name), '#!/bin/sh\nexit 127\n', { mode: 0o755 })
++  const env = { ...process.env, PATH: `${shims}${path.delimiter}${process.env.PATH ?? ''}`, NODE_OPTIONS: '--jitless' }
++  const pillow = spawnSync('python3', ['-c', 'from PIL import Image; print(Image.__version__)'], { cwd: fixture.podcastDir, encoding: 'utf8', env, timeout: 30_000 })
++  assert.equal(pillow.error, undefined, pillow.error?.stack); assert.equal(pillow.signal, null); assert.ok(Number.isInteger(pillow.status), `${pillow.stdout}${pillow.stderr}`)
++  const hasPillow = pillow.status === 0
++  t.diagnostic(`Pillow capability: ${hasPillow ? `available (${pillow.stdout.trim()})` : `unavailable (exit ${pillow.status})`}`)
++  const tool = path.join(fixture.podcastDir, 'tools', 'check-card-source-alignment.mjs')
++  const rejected = spawnSync(process.execPath, [tool, 'ep44'], { cwd: fixture.podcastDir, encoding: 'utf8', env, timeout: 30_000 })
++  assert.equal(rejected.error, undefined, rejected.error?.stack); assert.equal(rejected.signal, null)
++  const all = `${rejected.stdout}${rejected.stderr}`; assert.equal(rejected.status, 1, all)
++  const expectedRoute = hasPillow ? 'rgba_pixels' : 'file_bytes_fallback'
++  t.diagnostic(`Observed current route: ${expectedRoute}; prior route: ffmpeg_rgba_pixels`)
++  assert.match(all, hasPillow
++    ? /record 用 ffmpeg_rgba_pixels／這台是 rgba_pixels（跨解碼方式只允許 current portable supported-static PNG）/
++    : /record 用 ffmpeg_rgba_pixels／這台是 file_bytes_fallback（未知或不同 family 的解碼方式（ffmpeg_rgba_pixels／file_bytes_fallback））/)
+   assert.deepEqual(fs.readFileSync(receiptPath), before)
+ })
+ 

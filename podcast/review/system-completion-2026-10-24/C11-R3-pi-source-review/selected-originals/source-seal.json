@@ -1,0 +1,213 @@
+{
+  "schema": "c11-r3-cloud-candidate-source-seal/v1",
+  "at": "2026-10-24T03:01:40.130601+00:00",
+  "state": "FROZEN_PENDING_CONTROLLER_AND_PI",
+  "candidate_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r3-20261024",
+  "accepted_base": "f709ca7c283e6e49c60012bdeb39e01574895d62",
+  "seed": "eb06c44b291f480267a2f35ac06e6edc47325f9c",
+  "seed_source_status": "UNACCEPTED_R2_REJECTED_STARTINGPOINT",
+  "task_id": "task_e_6adc1a6a1b208323b109f2f589f8be03",
+  "source_authored_locally": false,
+  "native_before_after_blobs_exact": true,
+  "source": [
+    {
+      "path": "podcast/tools/check-card-source-alignment.mjs",
+      "native_before": "a33a5b5fc6494bf393cc202bf341312969c8ea78",
+      "native_after": "3184b48ee6695b58b90567226629dd7e8229cf76",
+      "bytes": 144400,
+      "sha256": "948aad6999ce054693b480c067de8595ab685d265f45926205a8042136d807b1",
+      "git_blob": "3184b48ee6695b58b90567226629dd7e8229cf76"
+    },
+    {
+      "path": "podcast/tools/check-card-source-alignment.test.mjs",
+      "native_before": "91a0806b571d7ee87ba2479913b436a389efd163",
+      "native_after": "34e83e3f47c0aacdf832e1f87e0021de8beb870c",
+      "bytes": 149110,
+      "sha256": "ae9fd0447d4d4b80642380fb772d6634320c316968e34e5d073e5b7e612f23a1",
+      "git_blob": "34e83e3f47c0aacdf832e1f87e0021de8beb870c"
+    },
+    {
+      "path": "podcast/tools/lib/png-rgba-decoder.mjs",
+      "native_before": "0b11af8dc23d9219856afe31a7f2458309d6ae32",
+      "native_after": "5ad9a7ae80ebf7f85f87016cc75666dbaf07537d",
+      "bytes": 8073,
+      "sha256": "6fdcce7cb7ab1a858fa4bcb9390428eb1132563159abcd55b5f5f8dc528b5eb0",
+      "git_blob": "5ad9a7ae80ebf7f85f87016cc75666dbaf07537d"
+    },
+    {
+      "path": "podcast/tools/lib/png-rgba-decoder.test.mjs",
+      "native_before": "3dc896e1517e66d96b8025e49e2048abf5648294",
+      "native_after": "fbf54a505ac0ca33b0f9cb00d0fea95bf2545abb",
+      "bytes": 9177,
+      "sha256": "5d443e859104be2072f0dfb864f1d13506a121f48ae155849c8f2efec198f294",
+      "git_blob": "fbf54a505ac0ca33b0f9cb00d0fea95bf2545abb"
+    }
+  ],
+  "author_originals": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/four-path.diff",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "bad9fecfbfcf7fc9d164a671a32b1b0b3a0f4d6e",
+      "bytes": 20851,
+      "sha256": "21a28b16eb6c2533bc813f6975cf233f809a0c28745d7708399e2e324a90651a",
+      "git_blob": "bad9fecfbfcf7fc9d164a671a32b1b0b3a0f4d6e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/green-final.exit",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "git_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/green-final.stderr",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/green-final.stdout",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "afdc0d1fe19fdbd547b18776a43bb63d5c0fe32f",
+      "bytes": 38265,
+      "sha256": "aa6c52354d3f429b2f41300f66d9d7c5dafc81299b1746094e62ca7e1678200c",
+      "git_blob": "afdc0d1fe19fdbd547b18776a43bb63d5c0fe32f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/green-full.exit",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "git_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/green-full.stderr",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/green-full.stdout",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "e7b9679d3fe5f90042187b75530387c94adfa37c",
+      "bytes": 42437,
+      "sha256": "3bd54209ba1a5ab2fb42e9cbfb1f6b82807d121acc6a3f569db7ce382824121d",
+      "git_blob": "e7b9679d3fe5f90042187b75530387c94adfa37c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/node-version.txt",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "a3745049aade2dfe5d154d7af54cbaca976d51e7",
+      "bytes": 9,
+      "sha256": "5a64071862e0a30c10895711c2317a83576c2999e2d255bf9d95756c466bd4ce",
+      "git_blob": "a3745049aade2dfe5d154d7af54cbaca976d51e7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/red-decoder.exit",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "git_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/red-decoder.stderr",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/red-decoder.stdout",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "5b8480ae59c542f073785d0ff26556bf7e69ab4e",
+      "bytes": 4977,
+      "sha256": "1da093d430faf8333b6c6ff4376b7d90260fe9c781102e3fcd9432bb520e2adf",
+      "git_blob": "5b8480ae59c542f073785d0ff26556bf7e69ab4e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/red-full.exit",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "git_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/red-full.stderr",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/red-full.stdout",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "06a18d34239f811c348c792e4e3f3ac7ded58c76",
+      "bytes": 46296,
+      "sha256": "95f502a3d63e1838448a3853c6148da1df863db9a7ba31c2ec84ce14b273b6f1",
+      "git_blob": "06a18d34239f811c348c792e4e3f3ac7ded58c76"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/tool-versions.txt",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "259efdaf899dd185da0868529d831758d8988e55",
+      "bytes": 216,
+      "sha256": "62436d3f691a82fed85122eb843a235a742d65350e1f4f4504a86fc1ef82a908",
+      "git_blob": "259efdaf899dd185da0868529d831758d8988e55"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/raw/zipbomb-metrics.json",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "9b73cf9c94ea4e3e2011ca23e4cdc7d112be06ae",
+      "bytes": 73,
+      "sha256": "3a3cca69c81e2daf6c6c7452796b569c3d9af570ae6779026495c037e34ab60e",
+      "git_blob": "9b73cf9c94ea4e3e2011ca23e4cdc7d112be06ae"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/report.json",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "3ff9ad6708a6c4233e5e10f7eca36db2ff29cc4f",
+      "bytes": 1099,
+      "sha256": "1253c233736b0797c48449d8e7138aedaf2df7c0ae63a43cb9aa2ad6082fb631",
+      "git_blob": "3ff9ad6708a6c4233e5e10f7eca36db2ff29cc4f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R3/author/report.md",
+      "native_before": "0000000000000000000000000000000000000000",
+      "native_after": "113e14de1917dbe3964ff218de081552474ba64d",
+      "bytes": 4577,
+      "sha256": "3a9d967e5fd427f477eedc611695ecfd2b6b9f53ed4edeb92398cba2ce55fd31",
+      "git_blob": "113e14de1917dbe3964ff218de081552474ba64d"
+    }
+  ],
+  "author_total_bytes": 158808,
+  "diffs": {
+    "native_full": {
+      "path": "native-full.diff",
+      "bytes": 217315,
+      "sha256": "78c2f574bf3bc390fb8f86a04d7331dc1ba707b7278829d484dcda1fa4f1ae1e"
+    },
+    "native_repair_vs_unaccepted_seed": {
+      "path": "native-repair-source-only.diff",
+      "bytes": 47736,
+      "sha256": "7728baa78a65eb46e7e15a65babd3710ca1979e38da8a1e7e76bfdb402b4f2f0"
+    },
+    "complete_four_path_vs_accepted_base": {
+      "path": "source-only.diff",
+      "bytes": 45468,
+      "sha256": "7b90a6b656320487d97533ba21fc83a3244bc972f4c1a5b801ebd0558a8fd0be"
+    }
+  },
+  "pi_thread": "5100e09c-1137-4974-871a-387a868e7cc5",
+  "future_done_only": "SOURCE_PIXEL_DECODER_ACCEPTED",
+  "formal": false
+}

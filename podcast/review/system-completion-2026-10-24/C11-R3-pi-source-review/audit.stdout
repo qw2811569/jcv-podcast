@@ -1,0 +1,248 @@
+{
+  "checks": {
+    "fullAcceptedBaseDiffReconstructsExactFourPins": true,
+    "threeDistinctDiffsVerified": {
+      "native_full": {
+        "path": "native-full.diff",
+        "bytes": 217315,
+        "sha256": "78c2f574bf3bc390fb8f86a04d7331dc1ba707b7278829d484dcda1fa4f1ae1e"
+      },
+      "native_repair_vs_unaccepted_seed": {
+        "path": "native-repair-source-only.diff",
+        "bytes": 47736,
+        "sha256": "7728baa78a65eb46e7e15a65babd3710ca1979e38da8a1e7e76bfdb402b4f2f0"
+      },
+      "complete_four_path_vs_accepted_base": {
+        "path": "source-only.diff",
+        "bytes": 45468,
+        "sha256": "7b90a6b656320487d97533ba21fc83a3244bc972f4c1a5b801ebd0558a8fd0be"
+      }
+    },
+    "rootFourPreimages": [
+      {
+        "path": "podcast/tools/check-card-source-alignment.mjs",
+        "exists": true,
+        "bytes": 139924,
+        "sha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283",
+        "exactAtF709E498AndRootWorkingFile": true
+      },
+      {
+        "path": "podcast/tools/check-card-source-alignment.test.mjs",
+        "exists": true,
+        "bytes": 141297,
+        "sha256": "1098021c159b3294a7ac6a683a20035fbea61444631be1775b94d01ce9ba134b",
+        "exactAtF709E498AndRootWorkingFile": true
+      },
+      {
+        "path": "podcast/tools/lib/png-rgba-decoder.mjs",
+        "exists": false,
+        "absentAtF709E498AndRootWorkingTree": true
+      },
+      {
+        "path": "podcast/tools/lib/png-rgba-decoder.test.mjs",
+        "exists": false,
+        "absentAtF709E498AndRootWorkingTree": true
+      }
+    ],
+    "candidateIsNotRootTreeEquivalent": true,
+    "controllerFullSuiteRetainsRed": {
+      "exit": 1,
+      "total": 169,
+      "pass": 168,
+      "fail": 1,
+      "skip": 0,
+      "stdoutSha256": "09ebefa3025ce56eb8f0107858759358062748da34c19193a937e2e6c414ae99"
+    },
+    "original13ArtifactChecks": [
+      {
+        "id": "F1-valid-unsupported-classification",
+        "exit": 2,
+        "receipt": "N/A"
+      },
+      {
+        "id": "F3-malformed-trns-classification",
+        "exit": 1,
+        "receipt": "N/A"
+      },
+      {
+        "id": "F1-ordinary",
+        "exit": 1,
+        "receiptExact": true
+      },
+      {
+        "id": "F1-scope",
+        "exit": 1,
+        "receiptExact": true
+      },
+      {
+        "id": "F2-ordinary",
+        "exit": 1,
+        "receiptExact": true
+      },
+      {
+        "id": "F2-scope",
+        "exit": 1,
+        "receiptExact": true
+      },
+      {
+        "id": "F3-ordinary",
+        "exit": 1,
+        "receiptExact": true
+      },
+      {
+        "id": "F3-scope",
+        "exit": 1,
+        "receiptExact": true
+      },
+      {
+        "id": "shape-control",
+        "exit": 1,
+        "receiptExact": true
+      },
+      {
+        "id": "rawlength-control",
+        "exit": 1,
+        "receiptExact": true
+      },
+      {
+        "id": "unknown-control",
+        "exit": 1,
+        "receiptExact": true
+      },
+      {
+        "id": "crc-control",
+        "exit": 1,
+        "receiptExact": true
+      },
+      {
+        "id": "pixel-control",
+        "exit": 1,
+        "receiptExact": true
+      }
+    ],
+    "fourPositiveIndex": {
+      "state": "FOUR_POSITIVE_CONSUMERS_PASS",
+      "supported_static_legacy_to_portable": {
+        "path": "controller-supported-corrected-fixture/controller-cli-oracles.json",
+        "cases": 2,
+        "current_external_decoders_shimmed": true,
+        "fixture_rgba": "285a8c00c83c14ff1ea046ffdcc81eff",
+        "external_oracle": "all4 prior images each of2 fixtures real ffmpeg/Pillow byteexact, includes RGB under alpha0"
+      },
+      "valid_unsupported_same_ffmpeg_method": {
+        "path": "controller-legacy-corrected-fixture/controller-legacy-positive-results.json",
+        "cases": 2,
+        "external_real_ffmpeg_pillow": true,
+        "fixture_rgba": "285a8cffc83c14ff1ea046ffdcc81eff"
+      },
+      "synthetic_review_markers": true,
+      "formal": false
+    },
+    "fourPositiveOriginalArtifactsVerified": [
+      {
+        "family": "supported",
+        "id": "controller-cli-ordinary-no-external",
+        "exit": 0,
+        "ordinaryReceiptExact": true,
+        "scope4to6AndProtectedFieldsExact": false,
+        "rawOraclePairsInGroup": 8
+      },
+      {
+        "family": "supported",
+        "id": "controller-cli-scope-no-external",
+        "exit": 0,
+        "ordinaryReceiptExact": false,
+        "scope4to6AndProtectedFieldsExact": true,
+        "rawOraclePairsInGroup": 8
+      },
+      {
+        "family": "unsupported-same-method",
+        "id": "legacy-unsupported-ordinary",
+        "exit": 0,
+        "ordinaryReceiptExact": true,
+        "scope4to6AndProtectedFieldsExact": false,
+        "rawOraclePairsInGroup": 2
+      },
+      {
+        "family": "unsupported-same-method",
+        "id": "legacy-unsupported-scope",
+        "exit": 0,
+        "ordinaryReceiptExact": false,
+        "scope4to6AndProtectedFieldsExact": true,
+        "rawOraclePairsInGroup": 2
+      }
+    ],
+    "authorAttempts": {
+      "red-decoder": {
+        "exit": 1,
+        "counts": {
+          "tests": [
+            "17"
+          ],
+          "pass": [
+            "16"
+          ],
+          "fail": [
+            "1"
+          ],
+          "skipped": [
+            "0"
+          ]
+        }
+      },
+      "red-full": {
+        "exit": 1,
+        "counts": {
+          "tests": [
+            "169"
+          ],
+          "pass": [
+            "164"
+          ],
+          "fail": [
+            "5"
+          ],
+          "skipped": [
+            "0"
+          ]
+        }
+      },
+      "green-full": {
+        "exit": 1,
+        "counts": {
+          "tests": [
+            "169"
+          ],
+          "pass": [
+            "167"
+          ],
+          "fail": [
+            "2"
+          ],
+          "skipped": [
+            "0"
+          ]
+        }
+      },
+      "green-final": {
+        "exit": 0,
+        "counts": {
+          "tests": [
+            "169"
+          ],
+          "pass": [
+            "169"
+          ],
+          "fail": [
+            "0"
+          ],
+          "skipped": [
+            "0"
+          ]
+        }
+      }
+    }
+  },
+  "productionTestsRunHere": 0,
+  "state": "READ_ONLY_AUDIT_PASS_NOT_SOURCE_DONE"
+}

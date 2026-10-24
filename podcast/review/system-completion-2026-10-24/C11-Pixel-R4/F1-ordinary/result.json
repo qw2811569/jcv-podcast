@@ -1,0 +1,43 @@
+{
+  "id": "F1-ordinary",
+  "kind": "real-cli",
+  "consumer": "ordinary",
+  "issue": "unsupported-cross-method",
+  "synthetic": true,
+  "formal": false,
+  "oracle": {
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "bytes": 16,
+    "size": "2x2",
+    "ffmpegPillowExact": true
+  },
+  "cli": {
+    "exit": 1,
+    "signal": null,
+    "error": null,
+    "stdoutSha256": "365f31ee0f057b3b108c61a24158b814006c30d1983f1df8f7b3e585a6da01f7",
+    "stderrSha256": "39d4eb90a39f97a388208307ba561833f1f660377bd61c3b7b2d00784f425c8e"
+  },
+  "receiptByteExact": true,
+  "receiptBeforeSha256": "143fef9c234ea5b9e1bd38eaf07ecd1171e158b55ee8bfc990cd1c6ac6b3c065",
+  "receiptAfterSha256": "143fef9c234ea5b9e1bd38eaf07ecd1171e158b55ee8bfc990cd1c6ac6b3c065",
+  "priorCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "2x2",
+    "method": "ffmpeg_rgba_pixels",
+    "raw_length": 16
+  },
+  "afterCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "2x2",
+    "method": "ffmpeg_rgba_pixels",
+    "raw_length": 16
+  },
+  "cardsBefore": 4,
+  "cardsAfter": 4,
+  "expectedByContract": "reject exit1 and byteexact receipt",
+  "counterexampleReproduced": false,
+  "harnessChecksPassed": true
+}

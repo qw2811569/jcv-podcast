@@ -1,0 +1,51 @@
+{
+  "id": "F1-scope",
+  "kind": "real-cli",
+  "consumer": "scope",
+  "issue": "unsupported-cross-method",
+  "synthetic": true,
+  "formal": false,
+  "oracle": {
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "bytes": 16,
+    "size": "2x2",
+    "ffmpegPillowExact": true
+  },
+  "probe": {
+    "exit": 1,
+    "signal": null,
+    "error": null,
+    "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrSha256": "2b23138b718c11ad2141e762ff86bc1b0ef99f7f41bcb70b96f48abc445eb334"
+  },
+  "rejectionStage": "structural-before-review",
+  "cli": {
+    "exit": 1,
+    "signal": null,
+    "error": null,
+    "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrSha256": "2b23138b718c11ad2141e762ff86bc1b0ef99f7f41bcb70b96f48abc445eb334"
+  },
+  "receiptByteExact": true,
+  "receiptBeforeSha256": "ef9022f065ed8069335bbf78b8b67aa0e9204af7cf77d38c847036df263ccefa",
+  "receiptAfterSha256": "ef9022f065ed8069335bbf78b8b67aa0e9204af7cf77d38c847036df263ccefa",
+  "priorCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "2x2",
+    "method": "ffmpeg_rgba_pixels",
+    "raw_length": 16
+  },
+  "afterCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "2x2",
+    "method": "ffmpeg_rgba_pixels",
+    "raw_length": 16
+  },
+  "cardsBefore": 4,
+  "cardsAfter": 4,
+  "expectedByContract": "reject exit1 and byteexact receipt",
+  "counterexampleReproduced": false,
+  "harnessChecksPassed": true
+}

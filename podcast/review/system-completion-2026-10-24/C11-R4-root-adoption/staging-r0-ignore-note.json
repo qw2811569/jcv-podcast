@@ -1,0 +1,9 @@
+{
+  "r0GitAddExit": 1,
+  "cause": "explicit file selection included ignored generated Python bytecode cache",
+  "ignoredGeneratedFiles": [
+    "podcast/review/system-completion-2026-10-24/C11-Pixel-R4/__pycache__/dispatch.cpython-312.pyc"
+  ],
+  "response": "exclude generated cache; preserve original evidence and partial authorized index; do not force-add or reset others",
+  "sourceMutationByStageRepair": 0
+}

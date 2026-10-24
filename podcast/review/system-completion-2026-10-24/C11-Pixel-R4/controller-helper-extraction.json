@@ -1,0 +1,12 @@
+{
+  "source": "podcast/tools/check-card-source-alignment.test.mjs",
+  "sourceSha256": "337ce057376e9345b8b011daec15e9528789028b1676fc268ad02fee6a39892b",
+  "diagnosticSha256": "4fe7455fbf3d15fca1ea47a99740e42e5ce4f85a5a26617a547f91ff1f5fd8d5",
+  "transforms": [
+    "test registration no-op",
+    "import.meta.dirname fixed exact candidate tools",
+    "export existing helpers"
+  ],
+  "originalAssertionsChanged": false,
+  "registeredOriginalTestsRun": 0
+}

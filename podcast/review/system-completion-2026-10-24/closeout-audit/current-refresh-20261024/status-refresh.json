@@ -1,0 +1,508 @@
+{
+  "schema": "p3-closeout-current-six-action-refresh/v1",
+  "at": "2026-10-24T03:52:59.337983+00:00",
+  "physical_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "head_observed": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+  "source_authority": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+  "scope": "A02/A03/A07/A08/A10/A11 append-only refresh, no73matrix/index rebuild",
+  "newly_closed_original73": 0,
+  "previous_original9_narrow_scopes_preserved": true,
+  "full_system_formal": false,
+  "rows": [
+    {
+      "id": "A02",
+      "status": "OPEN_UNKNOWN_COST_AND_PIPELINE_TIME",
+      "latest_proof": "既有EP66 productionCost唯讀export仍四lane NO_RECEIPT/incomplete；measured_model_calls0只按持久jobhistory，不是native billable calls0。offline ASR有獨立2163.534586秒，本項不能混作整體製作耗時/節省。",
+      "remaining_proof": [
+        "同條件before/after真job/collector起訖、等待/overlap/attempt/token/price及native app usage；缺值維持null/unknown",
+        "沒有合法新normalepisode原件時不得為補量測重叫模型、回填收據或把manualEP66成本當0"
+      ],
+      "owner": "P3 producer/成本主責彙整既有真receipts；未來合法製作窗口由root/本人決定",
+      "external_dependency": "若舊收據從未記錄需未來合法同條件製作；不能代本人等待時間/native bill單。",
+      "sources": [
+        "closeout-audit/readonly-checks.json",
+        "closeout-audit/cost-ep66-current-source-readonly.stdout"
+      ],
+      "numeric_facts": {
+        "known_cost_usd": null,
+        "total_cost_usd": null,
+        "pipeline_wall_duration_ms": null,
+        "waiting_duration_ms": null,
+        "native_app_model_duration_ms": null,
+        "measured_model_calls_basis": "persisted_job_history_and_mainline_attempts_not_native_billable_calls"
+      }
+    },
+    {
+      "id": "A03",
+      "status": "AUDIO_OFFLINE_ASR_AND_44ID_POST_RECORDING_DRAFT_EXIST_HUMAN_ACCEPTANCE_PENDING",
+      "latest_proof": "真Drive母帶58377878B/SHA1d3c11c4…，offline large-v3 CPU int8/4threads原ASR exit0；433segments尾1455.6秒在1459.416秒母帶內。31G＋13補充＝44id錄後draft已存在；verification只簽hash/quote/timecode/id integrity。",
+      "remaining_proof": [
+        "本人/合法聽校者核ASR缺字、未匹配與長尾排序、數字/股票/持倉語意；ASR候選不當拒唸或真交易",
+        "如需canonical transcript/recording binding與Notion同頁全文採用，走既有合法authority；R049不新增完成binding才能提出窄diff的硬門",
+        "未聽音訊、不重跑ASR/比較工具、不改稿/詞庫/裁示；已錄EP66不假作新normalepisode"
+      ],
+      "owner": "內容回饋主責整理已存44id draft；本人或授權聽校者決定內容/數字/原音採用",
+      "external_dependency": "人工聽核、本人語意/交易確認；binding/同頁採用另須真合法流程及原件",
+      "sources": [
+        "C09-audio-readback-20261024/download-receipt.json",
+        "C09-audio-readback-20261024/asr-invocation.json",
+        "C09-audio-readback-20261024/script-comparison-draft/report.md",
+        "C09-audio-readback-20261024/script-comparison-draft/observations.json",
+        "C09-audio-readback-20261024/script-comparison-draft/verification.json"
+      ],
+      "numeric_facts": {
+        "ASR_exit": 0,
+        "ASR_seconds": 2163.5345864250557,
+        "segments": 433,
+        "draft_ids": 44,
+        "historical_quote_checks": 876,
+        "historical_quote_checks_include_repeats": true,
+        "manual_listening_by_this_refresh": false
+      }
+    },
+    {
+      "id": "A07",
+      "status": "C11_R3_REJECT_TEST_ONLY_T1_SOURCE_NOT_ADOPTED",
+      "latest_proof": "原Pi5100 R3 REJECT：R2 F1-F3在其受審scope成立，未見新production阻擋；唯一T1是unsupported palette測試未固定Pillow路由，正常ffmpeg same-method成功卻錯期待1。169/168PASS/1FAIL/0skip/exit1原RED保，原13觀測/4正例不相加抵綠。",
+      "remaining_proof": [
+        "由原owner真Cloud只修T1單test hunk child-local ffmpeg/ffprobe shim與route assertions，不改production/expected1/skip或全域環境",
+        "新pin在有Pillow正常環境完整兩suite及真Pillow route原件、同原Pi覆核、root窄採；此附錄不重跑、不替未來版本接受",
+        "合法新scope/原已錄EP64不重開，source窄採仍不代fullC11/formal1080/240本人UI"
+      ],
+      "owner": "原C11 source/controller owner＋原Pi5100；root裁allowlist/adoption",
+      "external_dependency": "正常環境真Pillow oracle、原Pi/root接受；合法後續scope與本人/native UI另待",
+      "sources": [
+        "C11-R3-pi-source-review/report.md",
+        "C11-R3-pi-source-review/summary.json",
+        "C11-R3-pi-source-review/controller-native-review-closeout.json"
+      ],
+      "numeric_facts": {
+        "node": "v24.13.1",
+        "exit": 1,
+        "total": 169,
+        "pass": 168,
+        "fail": 1,
+        "skip": 0,
+        "rerunHere": false
+      }
+    },
+    {
+      "id": "A08",
+      "status": "SOURCE_ACCEPTED_971_CI_ADMISSION_RESUMED_SAME_TREE_NATIVE_DEPLOYMENT_PENDING",
+      "latest_proof": "C08/S1/C04R4/C14R5 source已root窄採，當前971 accepted。CI admission已02:01:54Z恢復，oldH run39970356054/job120471084575於02:05:17自然started；不是今日仍舊HOLD，也不是新971整合CI成功。sharedrev88本機check PASS。P2 PR5 03:50:27Z真metadata仍48110ae…open/draft/unmerged。",
+      "remaining_proof": [
+        "S2 allconsumer/sourcefence/fullfinancialpositive尚待設計與實作；其餘C11 test blocker先閉，再以真正最終同樹跑requiredCI/manifest/readback，不借CI6/oldH或窄suite",
+        "P3安裝owner交真repo/config/批准SHA/六protected/原lock；P2 owner交same-source supervisor/proxy/login/trustedactor/phone鏈",
+        "真Root TTY/F5/plan-config/批准digest/freshreviews/index/COMMITTED→RESTORED→RELEASED原生回讀；staging測後TERMINATED；正式部署另須root/本人原批准與idle/backup/pins/rollback/十lane",
+        "自然timer17:30/18:15/21/22、通知目的地/去重及本人手機讀回須合法日期/installed來源；人工tick、舊已過時窗不能補造"
+      ],
+      "owner": "root/P3原生安裝主責；P2外部owner；環境owner與本人分別負責批准/真手機UI",
+      "external_dependency": "P2真同源/native交付、可用部署/測試窗口與批准、自然日期及目的地收據；本附錄不操作VM/CI",
+      "sources": [
+        "C14-ci-admission-rev87-readback.json",
+        "C14-R5-root-adoption/adoption-commit.json",
+        "P2-owner-current-readback/pr5-metadata.json",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-stage-sixth-20261023/native-install-handoff.md"
+      ],
+      "numeric_facts": {
+        "accepted_source_commit": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+        "admissionResumed": true,
+        "P2_head": "48110ae0e441e1f9e9148e658ce94f13885f709f",
+        "P2_open": "open",
+        "P2_draft": true,
+        "P2_merged": false
+      }
+    },
+    {
+      "id": "A10",
+      "status": "PRIVATE_DRIVE_ROUNDTRIP_16PASS_D1_D2_D3_STILL_PENDING",
+      "latest_proof": "真Drive metadata/list/fetch/HTTPS GET200回讀echo479B與readback365B，16checks全PASS；input/nativeinput/echo bytes exact，source id/title/probeid/句子/parent/time核實。owner已回報原對話執行，但沒有獨立Claude native tool trace或同帳號原對話identity。explicitownerfields請求成功但adapter未回owners/lastModifyingUser/ownedByMe/version，不能由缺欄位推無owner。",
+      "remaining_proof": [
+        "D1：真同一privateaccount／原webconversation identity獨立證據，folder ACL不能代",
+        "D2：合法真集在同原對話實讀完整frozen/source/method快照，非synthetic probe",
+        "D3：合法真raw3 native transport/context/historicalsourceSHA/原budget/CAS/exactrebuild與原caller採用，不由smoke/source測試關閉",
+        "P2手機/nativeUI、本人選稿/採用/rollback及Notion同頁全文讀回；無合法新normalepisode原件時先保pending，不借已錄EP66/EP65補造"
+      ],
+      "owner": "本人原帳號/原對話identity；P3既有writer/主責與P2手機owner交付各自證據",
+      "external_dependency": "本人/nativeUI與privateprovider身份、合法新episode/source/原額度；root部署批准不能由controller代簽",
+      "sources": [
+        "C08-native-web-20261024/drive-probe-smoke-decision.json",
+        "C08-native-web-20261024/drive-probe-smoke-report.md",
+        "C08-native-web-20261024/root-probe-identity-fields-refresh.json",
+        "P2-owner-current-readback/pr5-metadata.json"
+      ],
+      "numeric_facts": {
+        "smoke_checks_pass": 16,
+        "D1_D2_D3": {
+          "D1_same_private_account_identity": "PENDING independent same-account/original-conversation identity evidence; folder owner/writer ACL alone insufficient",
+          "D2_real_episode_same_web_conversation_source_read": "PENDING; this synthetic private probe has no episode source/material read witness",
+          "D3_legal_raw3_native_transport": "PENDING; no real episode legal raw3 transport/context/historical source SHA/budget/rebuild acceptance in this smoke",
+          "full_C08": "NOT_ACCEPTED_BY_THIS_PROBE"
+        },
+        "identityFieldsReturned": false,
+        "controller_new_provider_writes": 0
+      }
+    },
+    {
+      "id": "A11",
+      "status": "REAL_BOUNDED_RECLAMATION_DONE_12_615839744GB_CURRENT_REQUEST6_487638016GB_NO_NEW_FORMAL_CLOSE",
+      "latest_proof": "本輪對話清理累計12615839744B＝12.615839744GB，保前次6128201728B不重計，最新請求6487638016B。7舊WT（root4/data3）no-force退休保branch/commit/recovery；2dirtyWT只sparse254張逐blob相同圖片、9480其他leaf bytes/inodes與dirty狀態保。舊browser600duplicate/2167emptydirs與早批可重建cache有真receipt。",
+      "remaining_proof": [
+        "保回復argv/branches/原件，後續只按root精確範圍回收；不由本附錄擴刪除授權或新建daemon",
+        "最新df是收據snapshot root34742366208B/data11208536064B；兩磁碟不可混算歸因，不冒現在fresh容量",
+        "finalsame-sourcedefault自然CI/cleanup與正式capacity/writer狀態仍另驗，source accepted/空間回收不代formal73"
+      ],
+      "owner": "root與原capacity/cleanup owner；本附錄僅讀收據",
+      "external_dependency": "未來same-source整合CI/default自然trigger與正式部署容量批准；不能代本人操作",
+      "sources": [
+        "storage-cleanup-followup-20261024/root-final-cleanup-summary.json",
+        "storage-cleanup-followup-20261024/root-four-retirement.json",
+        "storage-cleanup-followup-20261024/root-data-three-retirement.json",
+        "storage-cleanup-followup-20261024/root-sparse-two.json",
+        "storage-cleanup-followup-20261024/root-duplicate-cleanup.json",
+        "storage-cleanup-20261024/worker/cleanup-result.json"
+      ],
+      "numeric_facts": {
+        "conversation_bytes": 12615839744,
+        "current_request_bytes": 6487638016,
+        "prior_bytes_not_recounted": 6128201728,
+        "retired_worktrees": 7,
+        "verified_images_sparsed": 254,
+        "own_audit_compression_net_bytes_not_in_headline": 102285312
+      }
+    }
+  ],
+  "body_hash_checks": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/ep66.mp3",
+      "bytes": 58377878,
+      "sha256": "1d3c11c4430ca21c7e673d1f8996e1fba74adf6e94de023f6b7585ad440cb99c",
+      "expected_sha256": "1d3c11c4430ca21c7e673d1f8996e1fba74adf6e94de023f6b7585ad440cb99c",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-draft/ep66.srt",
+      "bytes": 36621,
+      "sha256": "b19685c1f9355cb93c298a9661088385a64578092a0b2e70f1c28e27a89f1247",
+      "expected_sha256": "b19685c1f9355cb93c298a9661088385a64578092a0b2e70f1c28e27a89f1247",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-draft/ep66.txt",
+      "bytes": 25039,
+      "sha256": "e959635aaee5076a4fa3d37ca802f5cff359d382180b6452e4dd79ba90269957",
+      "expected_sha256": "e959635aaee5076a4fa3d37ca802f5cff359d382180b6452e4dd79ba90269957",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-draft/ep66.逐字稿.txt",
+      "bytes": 21575,
+      "sha256": "f4ba12d05b3a12e57396dd9dd2a0d524f101f8aed8464db98b988730601dd014",
+      "expected_sha256": "f4ba12d05b3a12e57396dd9dd2a0d524f101f8aed8464db98b988730601dd014",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/report.md",
+      "bytes": 19221,
+      "sha256": "90ad4c44e664e3fddb3c38de5fac1e6c3bec11eeaa99d3e4889043b2064282b9",
+      "expected_sha256": "90ad4c44e664e3fddb3c38de5fac1e6c3bec11eeaa99d3e4889043b2064282b9",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/observations.json",
+      "bytes": 352576,
+      "sha256": "643c677ca9c514e99a200ca926a6305dacbbef6312c5d3a483ec8573a34bff8c",
+      "expected_sha256": "643c677ca9c514e99a200ca926a6305dacbbef6312c5d3a483ec8573a34bff8c",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/build-addendum.py",
+      "bytes": 25975,
+      "sha256": "9b665fed1ea6ae96d39fcd650cec8b8910edfa8427a1760d3e91b7f43a809317",
+      "expected_sha256": "9b665fed1ea6ae96d39fcd650cec8b8910edfa8427a1760d3e91b7f43a809317",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C08-native-web-20261024/jcv-podcast-讀寫驗證-20261024.json",
+      "bytes": 479,
+      "sha256": "e7127747aee4e33e2af4f9f28ffccefaeec452eb9902ffda02fc64297faf2b84",
+      "expected_sha256": "e7127747aee4e33e2af4f9f28ffccefaeec452eb9902ffda02fc64297faf2b84",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C08-native-web-20261024/probe-native-readback.body",
+      "bytes": 479,
+      "sha256": "e7127747aee4e33e2af4f9f28ffccefaeec452eb9902ffda02fc64297faf2b84",
+      "expected_sha256": "e7127747aee4e33e2af4f9f28ffccefaeec452eb9902ffda02fc64297faf2b84",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C08-native-web-20261024/drive-echo-input.txt",
+      "bytes": 479,
+      "sha256": "e7127747aee4e33e2af4f9f28ffccefaeec452eb9902ffda02fc64297faf2b84",
+      "expected_sha256": "e7127747aee4e33e2af4f9f28ffccefaeec452eb9902ffda02fc64297faf2b84",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C08-native-web-20261024/drive-readback.json",
+      "bytes": 365,
+      "sha256": "9c5b7414f1497cb067089b90a9a16aa96163dde11e98f199fd28c7a6ba736aca",
+      "expected_sha256": "9c5b7414f1497cb067089b90a9a16aa96163dde11e98f199fd28c7a6ba736aca",
+      "exact": true
+    }
+  ],
+  "accepted_source_pin_checks": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/podcast-web-session.mjs",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "authority": "C08-root-decision.json",
+      "expected_sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/podcast-web-session.test.mjs",
+      "bytes": 141052,
+      "sha256": "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2",
+      "authority": "C08-root-decision.json",
+      "expected_sha256": "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/podcast-source-freeze.mjs",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+      "authority": "C08-root-decision.json",
+      "expected_sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "bytes": 16710,
+      "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4",
+      "authority": "C08-root-decision.json",
+      "expected_sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "authority": "C08-root-decision.json",
+      "expected_sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 144391,
+      "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f",
+      "authority": "C08-root-decision.json",
+      "expected_sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "authority": "C02-S1-root-adoption/root-decision.json",
+      "expected_sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/closure-witness.test.mjs",
+      "bytes": 20895,
+      "sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141",
+      "authority": "C02-S1-root-adoption/root-decision.json",
+      "expected_sha256": "4b955b15bd50a6317dc9f9e61e3955aca7aaabdaa7bb4529a3c03f5c632b8141",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/market-closure.mjs",
+      "bytes": 2509,
+      "sha256": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363",
+      "authority": "C02-S1-root-adoption/root-decision.json",
+      "expected_sha256": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/event-runtime-scope.mjs",
+      "bytes": 23322,
+      "sha256": "f18a53747479a23d96e37c65ef4280a4f7a9bff0995855ce8f3d10e02750bc1c",
+      "authority": "C04-C05-R4-root-adoption/root-decision.json",
+      "expected_sha256": "f18a53747479a23d96e37c65ef4280a4f7a9bff0995855ce8f3d10e02750bc1c",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 25928,
+      "sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543",
+      "authority": "C04-C05-R4-root-adoption/root-decision.json",
+      "expected_sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/build-cowork-brief.mjs",
+      "bytes": 158930,
+      "sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207",
+      "authority": "C04-C05-R4-root-adoption/root-decision.json",
+      "expected_sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13694,
+      "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306",
+      "authority": "C04-C05-R4-root-adoption/root-decision.json",
+      "expected_sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 15310,
+      "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1",
+      "authority": "C04-C05-R4-root-adoption/root-decision.json",
+      "expected_sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/event-runtime-scope.test.mjs",
+      "bytes": 23017,
+      "sha256": "89d26ff2343cde8819f6ba9080bb4a46581a2f6cdc73c71effaea47aaa9d1feb",
+      "authority": "C04-C05-R4-root-adoption/root-decision.json",
+      "expected_sha256": "89d26ff2343cde8819f6ba9080bb4a46581a2f6cdc73c71effaea47aaa9d1feb",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/prepare-cowork-materials.test.mjs",
+      "bytes": 28438,
+      "sha256": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2",
+      "authority": "C04-C05-R4-root-adoption/root-decision.json",
+      "expected_sha256": "1b8cc9babe2863f22d52926fd0be59239486ea6d51a5557928f26c286cb8d3a2",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 251694,
+      "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+      "authority": "C04-C05-R4-root-adoption/root-decision.json",
+      "expected_sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/check-cowork-brief.test.mjs",
+      "bytes": 19364,
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6",
+      "authority": "C04-C05-R4-root-adoption/root-decision.json",
+      "expected_sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/event-runtime-context.test.mjs",
+      "bytes": 3173,
+      "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00",
+      "authority": "C04-C05-R4-root-adoption/root-decision.json",
+      "expected_sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/.github/workflows/podcast-ci.yml",
+      "bytes": 8702,
+      "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+      "authority": "C14-R5-root-adoption/root-decision.json",
+      "expected_sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/friday-card-scope.test.mjs",
+      "bytes": 39572,
+      "sha256": "f945669e5e492477841ead342ca83d3ed6ea72ecb74e0b2818a34e6278abf689",
+      "authority": "C14-R5-root-adoption/root-decision.json",
+      "expected_sha256": "f945669e5e492477841ead342ca83d3ed6ea72ecb74e0b2818a34e6278abf689",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "bytes": 14818,
+      "sha256": "ede9f501417899024ca1ea65365fb68f5bb70bf1383de2839af40628f4ec1b95",
+      "authority": "C14-R5-root-adoption/root-decision.json",
+      "expected_sha256": "ede9f501417899024ca1ea65365fb68f5bb70bf1383de2839af40628f4ec1b95",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/friday-recovery-busy.test.mjs",
+      "bytes": 20940,
+      "sha256": "0a5f97010d87bcd44a0d4a5a6cc4095cc2e59cfc53c9583f6033c8aa93cea7a8",
+      "authority": "C14-R5-root-adoption/root-decision.json",
+      "expected_sha256": "0a5f97010d87bcd44a0d4a5a6cc4095cc2e59cfc53c9583f6033c8aa93cea7a8",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/friday-recovery-launcher.test.mjs",
+      "bytes": 17993,
+      "sha256": "fd2905e6cf50a61fb1bb860ace0ea3c12d0a7c5f04cbb0bdd8d0239d87cc9aef",
+      "authority": "C14-R5-root-adoption/root-decision.json",
+      "expected_sha256": "fd2905e6cf50a61fb1bb860ace0ea3c12d0a7c5f04cbb0bdd8d0239d87cc9aef",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/friday-recovery-render.test.mjs",
+      "bytes": 20438,
+      "sha256": "2ce8a0cad5ecd1d984783b31e22355990725d8a672c7f2bc87f3094777b9d0da",
+      "authority": "C14-R5-root-adoption/root-decision.json",
+      "expected_sha256": "2ce8a0cad5ecd1d984783b31e22355990725d8a672c7f2bc87f3094777b9d0da",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/friday-cards-retry.test.mjs",
+      "bytes": 9582,
+      "sha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60",
+      "authority": "C14-R5-root-adoption/root-decision.json",
+      "expected_sha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "bytes": 29312,
+      "sha256": "ee51aac9727628d59466fe22ed1343767658d30430be570cbfd2b11cdbb04751",
+      "authority": "C14-R5-root-adoption/root-decision.json",
+      "expected_sha256": "ee51aac9727628d59466fe22ed1343767658d30430be570cbfd2b11cdbb04751",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/post-close-trigger.sh",
+      "bytes": 52728,
+      "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+      "authority": "C14-R5-root-adoption/root-decision.json",
+      "expected_sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+      "authority": "C14-R5-root-adoption/root-decision.json",
+      "expected_sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/testlib/friday-future-authority-fixture.mjs",
+      "bytes": 30362,
+      "sha256": "35ed0b5aad112c2dbfe652e77bdfdf186023e0b3ce4b8fdbe5d3866a16554b11",
+      "authority": "C14-R5-root-adoption/root-decision.json",
+      "expected_sha256": "35ed0b5aad112c2dbfe652e77bdfdf186023e0b3ce4b8fdbe5d3866a16554b11",
+      "exact": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+      "bytes": 30190,
+      "sha256": "3dc15bab5d7d73897715ddf7faee60db97af6502ee09995cfe2d7b9f26322914",
+      "authority": "C14-R5-root-adoption/root-decision.json",
+      "expected_sha256": "3dc15bab5d7d73897715ddf7faee60db97af6502ee09995cfe2d7b9f26322914",
+      "exact": true
+    }
+  ],
+  "read_scope": "Selected authority entrypoints/fields, actual hashes for necessary bodies/source. Did not semantically review all44 rows, listen audio, recheck876quotes, read all73/1553 or repeat source suites.",
+  "P2_author_report_not_fresh_CI": true,
+  "no_new_tests_API_Cloud_Pi_or_WT": true,
+  "old_reports_ledgers_sources_lexicon_unchanged": true
+}

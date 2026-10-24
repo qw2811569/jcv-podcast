@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "python3",
+    "-c",
+    "import sys;from PIL import Image;import PIL;print(sys.executable);print(PIL.__version__)"
+  ],
+  "pythonResolved": "/usr/bin/python3",
+  "exit": 0,
+  "stdoutSha256": "dbf2457f9b7012e3c912c62281da571ee777b245a139bb51647e3f5080389a48",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "pathModified": false
+}

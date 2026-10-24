@@ -1,0 +1,152 @@
+{
+  "at": "2026-10-24T03:43:51.500293+00:00",
+  "rows": [
+    {
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/disk-cleanup-2026-10-18/worktree_cleanup.py",
+      "sha256": "d1f33333598aab8e70f7d424177dfcd38c3fa89dbf3141e1f4e66ec8e3c88434",
+      "bytes": 25449,
+      "lines": [
+        132
+      ],
+      "outsideAllThreeCandidateTrees": true,
+      "preservedAtExistingExternalLocation": true,
+      "currentRepoHead": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "bytesEqualCurrentRepoHEAD": false,
+      "currentRepoGitLocator": null,
+      "candidateSourceRecovery": "restore referenced candidate WT at exact full HEAD using ready receipt; this round does not remove archived reference scripts"
+    },
+    {
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/bug-ledger-r25-friday-audit.py",
+      "sha256": "480e392440cab14787fd62aad2e80243c43957a6a2402fbbab63a440ccb652a9",
+      "bytes": 8006,
+      "lines": [
+        12
+      ],
+      "outsideAllThreeCandidateTrees": true,
+      "preservedAtExistingExternalLocation": true,
+      "currentRepoHead": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "bytesEqualCurrentRepoHEAD": false,
+      "currentRepoGitLocator": null,
+      "candidateSourceRecovery": "restore referenced candidate WT at exact full HEAD using ready receipt; this round does not remove archived reference scripts"
+    },
+    {
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r6-resolve-integration.py",
+      "sha256": "399344f580c8a7fa3b34cc209674a4fc4e7edaef0dfe81c735214b88fe0500f4",
+      "bytes": 3235,
+      "lines": [
+        3
+      ],
+      "outsideAllThreeCandidateTrees": true,
+      "preservedAtExistingExternalLocation": true,
+      "currentRepoHead": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "bytesEqualCurrentRepoHEAD": false,
+      "currentRepoGitLocator": null,
+      "candidateSourceRecovery": "restore referenced candidate WT at exact full HEAD using ready receipt; this round does not remove archived reference scripts"
+    },
+    {
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r7-ci-verify.py",
+      "sha256": "894caf015fe1a0569a235b42b0c9692b56587c4b90168da8e727755bce01cb93",
+      "bytes": 12886,
+      "lines": [
+        10
+      ],
+      "outsideAllThreeCandidateTrees": true,
+      "preservedAtExistingExternalLocation": true,
+      "currentRepoHead": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "bytesEqualCurrentRepoHEAD": false,
+      "currentRepoGitLocator": null,
+      "candidateSourceRecovery": "restore referenced candidate WT at exact full HEAD using ready receipt; this round does not remove archived reference scripts"
+    },
+    {
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r7-claude-probe-journal.mjs",
+      "sha256": "9311b379f8dfee8b14617ad86a8404cf450932aa09e37f4c1670f2ac32392564",
+      "bytes": 10276,
+      "lines": [
+        7,
+        8,
+        12
+      ],
+      "outsideAllThreeCandidateTrees": true,
+      "preservedAtExistingExternalLocation": true,
+      "currentRepoHead": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "bytesEqualCurrentRepoHEAD": false,
+      "currentRepoGitLocator": null,
+      "candidateSourceRecovery": "restore referenced candidate WT at exact full HEAD using ready receipt; this round does not remove archived reference scripts"
+    },
+    {
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r7-launch-review.py",
+      "sha256": "8672aa15d43f4cdc0730c5c9034ce24b1c14c75a859179fd2151924afd016a21",
+      "bytes": 694,
+      "lines": [
+        6
+      ],
+      "outsideAllThreeCandidateTrees": true,
+      "preservedAtExistingExternalLocation": true,
+      "currentRepoHead": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "bytesEqualCurrentRepoHEAD": false,
+      "currentRepoGitLocator": null,
+      "candidateSourceRecovery": "restore referenced candidate WT at exact full HEAD using ready receipt; this round does not remove archived reference scripts"
+    },
+    {
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r7-test.py",
+      "sha256": "3c016130f76f5e53db43c82fe4e9bfee892e881aa3cea3a299bf1b55d0791035",
+      "bytes": 902,
+      "lines": [
+        5
+      ],
+      "outsideAllThreeCandidateTrees": true,
+      "preservedAtExistingExternalLocation": true,
+      "currentRepoHead": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "bytesEqualCurrentRepoHEAD": false,
+      "currentRepoGitLocator": null,
+      "candidateSourceRecovery": "restore referenced candidate WT at exact full HEAD using ready receipt; this round does not remove archived reference scripts"
+    },
+    {
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r8-ci-verify.py",
+      "sha256": "56b93858473f1de4663f92115bba10240adc6cb209c9c16d9d1ce78c59a5dbfb",
+      "bytes": 9697,
+      "lines": [
+        10
+      ],
+      "outsideAllThreeCandidateTrees": true,
+      "preservedAtExistingExternalLocation": true,
+      "currentRepoHead": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "bytesEqualCurrentRepoHEAD": false,
+      "currentRepoGitLocator": null,
+      "candidateSourceRecovery": "restore referenced candidate WT at exact full HEAD using ready receipt; this round does not remove archived reference scripts"
+    }
+  ],
+  "probeCorrection": "Initial optional assumption every external archived script is tracked at main HEAD was false; no files/refs were changed. Existing external scripts are preserved and SHA-pinned here; candidate source and evidence are all exact tracked blobs with anchored refs in three-ready.",
+  "candidateRestoreArgv": [
+    [
+      "git",
+      "-C",
+      "/home/chenkuichen/app/jcv-podcast",
+      "worktree",
+      "add",
+      "--detach",
+      "/mnt/data/worktrees/p3-friday-r6-fixture",
+      "c9efbb1a2c7cb13e55a559b96c05af82d193e66c"
+    ],
+    [
+      "git",
+      "-C",
+      "/home/chenkuichen/app/jcv-podcast",
+      "worktree",
+      "add",
+      "--detach",
+      "/mnt/data/worktrees/p3-friday-r6-integrated",
+      "ec36b89aade3020221eed7fdca54eee6835d95bd"
+    ],
+    [
+      "git",
+      "-C",
+      "/home/chenkuichen/app/jcv-podcast",
+      "worktree",
+      "add",
+      "--detach",
+      "/mnt/data/worktrees/p3-friday-r7-journal",
+      "2f7015a424e95e5cbc743f7bf55a7b3b677ceb85"
+    ]
+  ]
+}

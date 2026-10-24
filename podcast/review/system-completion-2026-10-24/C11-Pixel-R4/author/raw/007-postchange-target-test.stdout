@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: ordinary verify：unsupported palette 經 Pillow 不得取得新跨 method 權限
+not ok 1 - ordinary verify：unsupported palette 經 Pillow 不得取得新跨 method 權限
+  ---
+  duration_ms: 2592.237387
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/check-card-source-alignment.test.mjs:1935:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /ffmpeg_rgba_pixels／file_bytes_fallback（未知或不同 family 的解碼方式/. Input:
+    
+    '=== 卡圖 ↔ 資料源綁定（EP44）===\n' +
+      '\n' +
+      '資料源 2 份\n' +
+      '   ✅ 與出圖時一致\n' +
+      '卡 HTML 1 份\n' +
+      '   ✅ 與出圖時一致\n' +
+      'renderer 指紋：✅ 未變\n' +
+      '卡圖 1 張（file_bytes_fallback）\n' +
+      'Warning: disabling flag --expose_wasm due to conflicting flags\n' +
+      '❌ 1 張的像素 hash 無法比對（解碼方式不同，不是畫面變了）\n' +
+      '   cards/card.png：record 用 ffmpeg_rgba_pixels／這台是 file_bytes_fallback（未知或不同 family 的解碼方式（ffmpeg_rgba_pixels／file_bytes_fallback））\n' +
+      '   修法：在跟出圖同一種解碼環境重驗（缺 ffmpeg 就裝，或都退到 Pillow）。\n' +
+      '   ⚠ 不要用 --record 蓋掉 — 那是把「沒驗過」洗成「驗過了」，綁定就失去意義。\n' +
+      '\n' +
+      '⚠ 像素 hash 退化成檔案 bytes（PIL 不可用）— PNG 重壓縮會誤報，這是已知退化不是驗過了\n' +
+      '\n' +
+      'FAIL: 1 項 — 卡圖與資料源不同步\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    === 卡圖 ↔ 資料源綁定（EP44）===
+    
+    資料源 2 份
+       ✅ 與出圖時一致
+    卡 HTML 1 份
+       ✅ 與出圖時一致
+    renderer 指紋：✅ 未變
+    卡圖 1 張（file_bytes_fallback）
+    Warning: disabling flag --expose_wasm due to conflicting flags
+    ❌ 1 張的像素 hash 無法比對（解碼方式不同，不是畫面變了）
+       cards/card.png：record 用 ffmpeg_rgba_pixels／這台是 file_bytes_fallback（未知或不同 family 的解碼方式（ffmpeg_rgba_pixels／file_bytes_fallback））
+       修法：在跟出圖同一種解碼環境重驗（缺 ffmpeg 就裝，或都退到 Pillow）。
+       ⚠ 不要用 --record 蓋掉 — 那是把「沒驗過」洗成「驗過了」，綁定就失去意義。
+    
+    ⚠ 像素 hash 退化成檔案 bytes（PIL 不可用）— PNG 重壓縮會誤報，這是已知退化不是驗過了
+    
+    FAIL: 1 項 — 卡圖與資料源不同步
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/check-card-source-alignment.test.mjs:1956:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Pillow capability: unavailable (exit 1)
+# Observed current route: file_bytes_fallback; prior route: ffmpeg_rgba_pixels
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2862.471707

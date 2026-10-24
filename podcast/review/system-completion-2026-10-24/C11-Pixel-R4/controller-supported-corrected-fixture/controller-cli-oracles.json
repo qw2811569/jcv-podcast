@@ -1,0 +1,213 @@
+{
+  "synthetic": true,
+  "formal": false,
+  "sourceSha256": "948aad6999ce054693b480c067de8595ab685d265f45926205a8042136d807b1",
+  "cases": 2,
+  "passed": 2,
+  "rows": [
+    {
+      "id": "controller-cli-ordinary-no-external",
+      "synthetic": true,
+      "reviewMarkersSynthetic": true,
+      "formal": false,
+      "sourceSha256": "948aad6999ce054693b480c067de8595ab685d265f45926205a8042136d807b1",
+      "node": "v24.13.1",
+      "external": [
+        {
+          "rel": "cards/card.png",
+          "rgbaBytes": 16,
+          "rgbaSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+          "ffmpeg": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "pillow": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+          }
+        },
+        {
+          "rel": "cards/cover.png",
+          "rgbaBytes": 16,
+          "rgbaSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+          "ffmpeg": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "pillow": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+          }
+        },
+        {
+          "rel": "cards/matrix.png",
+          "rgbaBytes": 16,
+          "rgbaSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+          "ffmpeg": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "pillow": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+          }
+        },
+        {
+          "rel": "cards/reveal.png",
+          "rgbaBytes": 16,
+          "rgbaSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+          "ffmpeg": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "pillow": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+          }
+        }
+      ],
+      "cli": {
+        "exit": 0,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "fab68cacbecb1c0c9d5938b00f510c60d564dc49845ab322867af82cede758e4",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "receiptBeforeSha256": "43286ea36e55f53b75f73643b99f1571429e03c2b61e4eedf716ffb178066bc9",
+      "receiptAfterSha256": "43286ea36e55f53b75f73643b99f1571429e03c2b61e4eedf716ffb178066bc9",
+      "receiptUnchanged": true,
+      "pass": true
+    },
+    {
+      "id": "controller-cli-scope-no-external",
+      "synthetic": true,
+      "reviewMarkersSynthetic": true,
+      "formal": false,
+      "sourceSha256": "948aad6999ce054693b480c067de8595ab685d265f45926205a8042136d807b1",
+      "node": "v24.13.1",
+      "external": [
+        {
+          "rel": "cards/card.png",
+          "rgbaBytes": 16,
+          "rgbaSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+          "ffmpeg": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "pillow": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+          }
+        },
+        {
+          "rel": "cards/cover.png",
+          "rgbaBytes": 16,
+          "rgbaSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+          "ffmpeg": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "pillow": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+          }
+        },
+        {
+          "rel": "cards/matrix.png",
+          "rgbaBytes": 16,
+          "rgbaSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+          "ffmpeg": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "pillow": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+          }
+        },
+        {
+          "rel": "cards/reveal.png",
+          "rgbaBytes": 16,
+          "rgbaSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+          "ffmpeg": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "pillow": {
+            "exit": 0,
+            "signal": null,
+            "error": null,
+            "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+            "stderrSha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+          }
+        }
+      ],
+      "reviewProbe": {
+        "exit": 2,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "9842c04705be474019a8a92a4b1f0e2f61c25d1fd6dd5a19f389a42b5fe27d5e",
+        "stderrSha256": "6083359753a7aa0e6cd09a70d3056f3104ab6d6b30ffc2559626cc97e1fb9301"
+      },
+      "expectedReceiptAppend": true,
+      "cli": {
+        "exit": 0,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "05ee6d306895056d24742f97a02d1eae49c58acc5c6a52e4ddc0d422d7a847ff",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "receiptBeforeSha256": "656fcd4de784b918a5410983ff871a6dc31e38a67a705b6e3210483ddea742cc",
+      "receiptAfterSha256": "67f6cd39622ec14e13f03219724e6f01f88d0605a8dfae5ba63a489e59ff7e91",
+      "receiptUnchanged": false,
+      "priorPixelIdentityAndProtectedFieldsExact": true,
+      "addedCards": 2,
+      "pass": true
+    }
+  ]
+}

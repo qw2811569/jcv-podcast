@@ -1,0 +1,11 @@
+{
+  "sourceDriverRoot": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r3-20261024/podcast/review/system-completion-2026-10-24/C11-Pixel-R3",
+  "transforms": [
+    "C11 R3 -> R4 own paths",
+    "regression F1 fixture selects already explicit opaque setup; other original cases remain current alpha0",
+    "same-method and supported positive drivers otherwise unchanged",
+    "recover narrows source allowlist from four to one test path"
+  ],
+  "executed": false,
+  "sourceAuthoredLocally": false
+}

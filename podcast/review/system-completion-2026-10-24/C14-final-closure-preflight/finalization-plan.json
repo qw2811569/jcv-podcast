@@ -1,0 +1,119 @@
+{
+  "at": "2026-10-24T03:57:36.044359+00:00",
+  "acceptedBase": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+  "status": "READONLY_FINAL_CLOSURE_PREFLIGHT_NOT_IMPLEMENTED_NOT_CI",
+  "acceptedOnly": {
+    "VMCurrentRows": 511,
+    "VMCurrentStaleRows": 8,
+    "VMRequiredNewProductionPaths": [
+      "podcast/tools/lib/event-runtime-scope.mjs",
+      "podcast/tools/lib/podcast-source-freeze.mjs"
+    ],
+    "VMMinimumRowsAfterClosure": 513,
+    "FridayInventoryCurrentResources": 196,
+    "FridayInventoryCurrentCodeRows": 180,
+    "FridayInventoryRequiredAddition": "tools/lib/event-runtime-scope.mjs",
+    "FridayInventoryResourcesAfterAddition": 197,
+    "FridayInventoryCodeRowsAfterAddition": 181,
+    "newDirectTestsMissingFromRequiredJobs": [
+      "podcast/tools/event-runtime-scope.test.mjs",
+      "podcast/tools/lib/event-runtime-context.test.mjs",
+      "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "podcast/tools/lib/podcast-web-session.test.mjs"
+    ],
+    "recommendedExistingSelector": "package.json:scripts.test:ci",
+    "testCiCurrentDirectFiles": 82,
+    "testCiAfterAcceptedFour": 86
+  },
+  "ifC11LaterAccepted": {
+    "unacceptedCurrentCandidate": "C11 R3 production/helper bytes read-only; original reject and pending R4 test fix remain separate",
+    "VMAdditionalNewProductionPath": "podcast/tools/lib/png-rgba-decoder.mjs",
+    "VMMinimumRowsAcceptedPlusC11": 514,
+    "FridayInventoryAdditionalPath": "tools/lib/png-rgba-decoder.mjs",
+    "FridayInventoryResourcesAcceptedPlusC11": 198,
+    "FridayInventoryCodeRowsAcceptedPlusC11": 182,
+    "requiredDirectTests": [
+      "podcast/tools/check-card-source-alignment.test.mjs",
+      "podcast/tools/lib/png-rgba-decoder.test.mjs"
+    ],
+    "recommendedSelector": "package.json:scripts.test:ci",
+    "testCiAfterAcceptedFourAndC11Two": 88,
+    "candidateCheckerTestCopy": "check-card-source-alignment.test.mjs:116 cpSync(import.meta.dirname, toolsDir,{recursive:true}) includes new tools/lib/png-rgba-decoder.mjs when present in candidate root",
+    "FridayFutureFixtureCopy": "both shared future/generation fixture helpers cpSync(SOURCE/tools); fonts are separately copied, no new helper copy line required",
+    "decoderDependencies": "node:crypto,node:fs,node:zlib only; no new npm package or external native decoder required for portable path"
+  },
+  "S2DesignPending": {
+    "existingProductionPaths": 41,
+    "proposedNewProductionPath": "podcast/tools/lib/calendar-source-binding.mjs",
+    "designFocusedTests": 43,
+    "currentlyUnselected": 19,
+    "remainingAfterFourAcceptedDirectTests": [
+      "podcast/tools/calendar-source-binding-fence.integration.test.mjs",
+      "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "podcast/tools/check-editorial-intake.test.mjs",
+      "podcast/tools/check-post-close-witness.test.mjs",
+      "podcast/tools/collect-editorial-intake.test.mjs",
+      "podcast/tools/freeze-published-calls.test.mjs",
+      "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "podcast/tools/lib/editorial-intake.test.mjs",
+      "podcast/tools/lib/podcast-author-context.test.mjs",
+      "podcast/tools/lib/run-child.test.mjs",
+      "podcast/tools/post-close-producer-lock.test.mjs",
+      "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "podcast/tools/recording-market-pack.test.mjs",
+      "podcast/tools/selection-validation.test.mjs",
+      "podcast/tools/settle-research-mainline.test.mjs"
+    ],
+    "remainingCountAfterFourAccepted": 15,
+    "futureTestFiles": 5,
+    "runtimeCodeForwardReader": "research-mainline-lineage.mjs is existing; any new or modified literal/source-aware reader must be proven by actual returned source and rehashed",
+    "finalPinCount": null,
+    "finalSelectorsCount": null,
+    "rule": "do not pin design placeholders, absent future files, copied e498/971 hashes, or infer all runtime files from test success; recompute actual production imports/CLI/copy closure after READY+acceptance"
+  },
+  "intentionallyNotRuntimePinnedNow": {
+    "path": "podcast/tools/lib/podcast-web-session.mjs",
+    "reason": "default-disabled opt-in source-only helper; lines1-32 say no tick/inbox/author import; only test callers found in current tracked source. Keep in full Git source artifact and direct CI test, do not add to deployed Friday/VM runtime solely because tests are accepted."
+  },
+  "noProductionChangeDuringThisAudit": true,
+  "preserve": {
+    "source28": 28,
+    "bootstrapNativeBundle36": 36,
+    "nativeProductionFiles": 6,
+    "PermitCaptureSchemas": "unchanged; native_trust.py/test_native_trust.py and original source not edited",
+    "M1FastNormalizedBodySha256": "a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99",
+    "requiredJobs": [
+      "fast",
+      "friday-cards",
+      "bug45",
+      "friday-operator"
+    ],
+    "jobMinutes": 45,
+    "runnerSourceRuntimeMaxMinutes": 50,
+    "requiredSkillCommand": "python3 podcast/tools/build-desktop-writer-skill.test.py; existing friday-cards required job, no continue-on-error/if bypass"
+  },
+  "pinMutationLocationsForRoot": [
+    "podcast/tools/lib/friday-runtime-resources.mjs:28 FRIDAY_RUNTIME_CODE (accepted event helper + conditional C11 decoder; not source-freeze which is outside Friday19 entry closure)",
+    "package.json scripts.test:ci (retain existing82 direct paths, append accepted4 and conditional C11two; future S2 choose required jobs after actual source/timing, no original selector removal)",
+    "deploy/vm-runtime-manifest.json files (preserve current511 entries, repair8 current SHA mismatches; add accepted2 plus conditionalC11one; repin inventory/package/checker rows after their final bytes settle)"
+  ],
+  "expectedExistingManifestRowUpdatesBeforeS2": {
+    "acceptedOnlyMinimum": 10,
+    "acceptedPlusC11Minimum": 11,
+    "explanation": "8 stale current rows + changed runtime-resources inventory + changed package selector; conditional C11 changes already-pinned checker. No production/native trust repin recipe is run."
+  },
+  "closureAlgorithm": [
+    "Freeze exact accepted subject + explicitly accepted later delta; distinguish C11/S2 candidate from accepted.",
+    "Preserve declared511 manifest rows; traverse all380 pinned local JS roots plus installed Friday19 roots and actual CLI/copy edges; resolve generated-code relative bases manually. Imported names are not arbitrary files from broad tools glob.",
+    "Refresh FRIDAY_RUNTIME_CODE with exact reachable executable additions; preserve ten schemas/six fonts/data semantics; explicit resource consumers codePins/collectFridayCarouselResources/reader derive from this same list.",
+    "Rehash every retained/new runtime row from final physical/Git subject; compare mode/blob/bytes/SHA on full source artifact; package.json and runtime-resources own pins must reflect their final changed bytes.",
+    "Recompute S2 actual local imports and actual source-aware reader/new-binding membership only after real returned source; retain dynamic/CLI/copy diagnostics until resolved.",
+    "Verify original SOURCE28/NATIVE6+2 metadata=36, Permit/Capture, protected M1 normalizedbody, four required jobs/commands/45+50 and original skip policy; no weakening.",
+    "Select required direct tests explicitly; test:node wildcard is not run by the four required jobs.",
+    "Root H2 on one final candidate must run exact four required job commands including Friday native import closure, all original assertions and genuine new direct tests; do not splice earlier component greens.",
+    "Commit/push final pins/selectors/source first; only then unique final freeze head/tree, full git-ls-tree exporter and exactly one archive+streaming readback on that subject.",
+    "Do not execute the old hardcoded pin-final-accepted-source.py. Old export-frozen-source.py also hardcodes historical WT/OUT and limits; preserve algorithms but explicitly adapt current repo/ref/new output locations before using."
+  ],
+  "nativeTestNotRunHere": true,
+  "fullArchiveNotCreatedHere": true
+}

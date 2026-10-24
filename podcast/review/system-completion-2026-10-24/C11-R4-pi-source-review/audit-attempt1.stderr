@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-R4-pi-source-review/audit.py", line 206, in <module>
+    elif mode=='audit':write('audit.json',audit());print('PASS: read-only evidence audit; no product executions')
+                                          ^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-R4-pi-source-review/audit.py", line 113, in audit
+    native=reconstruct(E/'native-full.diff',SEED,C);assert len(native)==52
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-R4-pi-source-review/audit.py", line 84, in reconstruct
+    old=[] if b'--- /dev/null\n' in section else git(root,'show',base+':'+rel).splitlines(keepends=True)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-R4-pi-source-review/audit.py", line 28, in git
+    return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.DEVNULL)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r4-20261024', 'show', '363fcdf719e5646c1180a43617fef8962c52f94d:podcast/review/system-completion-2026-10-24/C11-Pixel-R4/author/raw/001-node-version.stderr']' returned non-zero exit status 128.

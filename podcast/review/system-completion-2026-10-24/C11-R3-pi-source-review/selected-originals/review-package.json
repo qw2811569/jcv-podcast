@@ -1,0 +1,105 @@
+{
+  "schema": "c11-r3-review-package/v1",
+  "state": "READY_FOR_PI_WITH_CONTROLLER_RED",
+  "accepted": false,
+  "candidate_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r3-20261024",
+  "task_id": "task_e_6adc1a6a1b208323b109f2f589f8be03",
+  "source_seal": "source-seal.json",
+  "source": [
+    {
+      "path": "podcast/tools/check-card-source-alignment.mjs",
+      "native_before": "a33a5b5fc6494bf393cc202bf341312969c8ea78",
+      "native_after": "3184b48ee6695b58b90567226629dd7e8229cf76",
+      "bytes": 144400,
+      "sha256": "948aad6999ce054693b480c067de8595ab685d265f45926205a8042136d807b1",
+      "git_blob": "3184b48ee6695b58b90567226629dd7e8229cf76"
+    },
+    {
+      "path": "podcast/tools/check-card-source-alignment.test.mjs",
+      "native_before": "91a0806b571d7ee87ba2479913b436a389efd163",
+      "native_after": "34e83e3f47c0aacdf832e1f87e0021de8beb870c",
+      "bytes": 149110,
+      "sha256": "ae9fd0447d4d4b80642380fb772d6634320c316968e34e5d073e5b7e612f23a1",
+      "git_blob": "34e83e3f47c0aacdf832e1f87e0021de8beb870c"
+    },
+    {
+      "path": "podcast/tools/lib/png-rgba-decoder.mjs",
+      "native_before": "0b11af8dc23d9219856afe31a7f2458309d6ae32",
+      "native_after": "5ad9a7ae80ebf7f85f87016cc75666dbaf07537d",
+      "bytes": 8073,
+      "sha256": "6fdcce7cb7ab1a858fa4bcb9390428eb1132563159abcd55b5f5f8dc528b5eb0",
+      "git_blob": "5ad9a7ae80ebf7f85f87016cc75666dbaf07537d"
+    },
+    {
+      "path": "podcast/tools/lib/png-rgba-decoder.test.mjs",
+      "native_before": "3dc896e1517e66d96b8025e49e2048abf5648294",
+      "native_after": "fbf54a505ac0ca33b0f9cb00d0fea95bf2545abb",
+      "bytes": 9177,
+      "sha256": "5d443e859104be2072f0dfb864f1d13506a121f48ae155849c8f2efec198f294",
+      "git_blob": "fbf54a505ac0ca33b0f9cb00d0fea95bf2545abb"
+    }
+  ],
+  "native_full_diff": {
+    "path": "native-full.diff",
+    "bytes": 217315,
+    "sha256": "78c2f574bf3bc390fb8f86a04d7331dc1ba707b7278829d484dcda1fa4f1ae1e"
+  },
+  "complete_four_path_vs_accepted_base": {
+    "path": "source-only.diff",
+    "bytes": 45468,
+    "sha256": "7b90a6b656320487d97533ba21fc83a3244bc972f4c1a5b801ebd0558a8fd0be"
+  },
+  "node24_full_suite": {
+    "path": "controller-direct-suite.json",
+    "stdout": "controller-direct-suite.stdout",
+    "stderr": "controller-direct-suite.stderr",
+    "node": "v24.13.1",
+    "exit": 1,
+    "tests": 169,
+    "pass": 168,
+    "fail": 1,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "stdout_sha256": "09ebefa3025ce56eb8f0107858759358062748da34c19193a937e2e6c414ae99",
+    "failure": "ordinary verify unsupported palette through Pillow test1935\u20131941 did not shim ffmpeg/ffprobe; native actual sameffmpeg method accepts exit0, test expected1. Pi must independently classify; no local test/source repair."
+  },
+  "original_13_regression": {
+    "path": "controller-13-observations-final.json",
+    "observations": 13,
+    "expectations_met": 13
+  },
+  "additional_four_positive_consumers": {
+    "path": "controller-four-positive-final.json",
+    "exit0": 4
+  },
+  "author_originals": {
+    "bytes": 158808,
+    "all_unchanged": true,
+    "intermediate_green_full_exit": 1,
+    "final_green_exit": 0,
+    "node": "v22.22.2",
+    "final_tests": 169,
+    "external_missing": true
+  },
+  "controller_setup_negatives": {
+    "path": "controller-run-receipts.json",
+    "preserved": true,
+    "interpretation": "alpha0 vsopaque fixture mismatch and protected-reference filename typo stopped before requested F1/positive consumer calls; corrected only own harness, all original streams retained"
+  },
+  "source_and_references": {
+    "source_unchanged": true,
+    "original_pi13_reference_pngs_byteexact": true,
+    "no_local_production_or_test_edits": true,
+    "accepted_base": "f709ca7c283e6e49c60012bdeb39e01574895d62",
+    "seed": "eb06c44b291f480267a2f35ac06e6edc47325f9c"
+  },
+  "next_test_only_work_order": "conditional-test-only-work-order.md",
+  "next_work_order_dispatched": false,
+  "pi_thread": "5100e09c-1137-4974-871a-387a868e7cc5",
+  "done_not_granted": "SOURCE_PIXEL_DECODER_ACCEPTED",
+  "full_c11_accepted": false,
+  "native_accepted": false,
+  "formal_accepted": false,
+  "report": "REPORT.md"
+}

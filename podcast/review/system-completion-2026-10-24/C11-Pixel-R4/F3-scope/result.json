@@ -1,0 +1,43 @@
+{
+  "id": "F3-scope",
+  "kind": "real-cli",
+  "consumer": "scope",
+  "issue": "malformed-trns",
+  "synthetic": true,
+  "formal": false,
+  "probe": {
+    "exit": 1,
+    "signal": null,
+    "error": null,
+    "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrSha256": "708335141ea7dfdcc9053f9ed6a002db45b8b3de09b96b4dcec4f3b5311d89b3"
+  },
+  "rejectionStage": "structural-before-review",
+  "cli": {
+    "exit": 1,
+    "signal": null,
+    "error": null,
+    "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrSha256": "708335141ea7dfdcc9053f9ed6a002db45b8b3de09b96b4dcec4f3b5311d89b3"
+  },
+  "receiptByteExact": true,
+  "receiptBeforeSha256": "745ac34d8ecf1f35315b9663f0416fbd285aa1f3887d37a066ad534be875be25",
+  "receiptAfterSha256": "745ac34d8ecf1f35315b9663f0416fbd285aa1f3887d37a066ad534be875be25",
+  "priorCover": {
+    "rel": "cards/cover.png",
+    "hash": "cfcb269fbc6f3400071b5a6f37eb7f5635136a27099d2323bee43cef67211341",
+    "method": "file_bytes_fallback",
+    "encoded_length": 97
+  },
+  "afterCover": {
+    "rel": "cards/cover.png",
+    "hash": "cfcb269fbc6f3400071b5a6f37eb7f5635136a27099d2323bee43cef67211341",
+    "method": "file_bytes_fallback",
+    "encoded_length": 97
+  },
+  "cardsBefore": 4,
+  "cardsAfter": 4,
+  "expectedByContract": "reject exit1 and byteexact receipt",
+  "counterexampleReproduced": false,
+  "harnessChecksPassed": true
+}

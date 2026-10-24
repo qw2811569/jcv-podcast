@@ -1,0 +1,52 @@
+{
+  "at": "2026-10-24T03:50:59.809810+00:00",
+  "acceptedHead": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+  "productionPinsSelectorsRefsMutated": false,
+  "testsCIRuntimeImportsCloudPiVMInvocations": 0,
+  "manifestRows": 511,
+  "manifestStaleCount": 8,
+  "runtimeDistinctResources": 196,
+  "acceptedImportClosureCount": 180,
+  "acceptedRuntimeInventoryMissing": [
+    "podcast/tools/lib/event-runtime-scope.mjs"
+  ],
+  "acceptedManifestMissing": [
+    "podcast/tools/lib/event-runtime-scope.mjs"
+  ],
+  "C11OverlayImportClosureCount": 181,
+  "C11OverlayRuntimeInventoryMissing": [
+    "podcast/tools/lib/event-runtime-scope.mjs",
+    "podcast/tools/lib/png-rgba-decoder.mjs"
+  ],
+  "C11OverlayManifestMissing": [
+    "podcast/tools/lib/event-runtime-scope.mjs",
+    "podcast/tools/lib/png-rgba-decoder.mjs"
+  ],
+  "C11AddedImports": [
+    "podcast/tools/lib/png-rgba-decoder.mjs"
+  ],
+  "S2DesignOnlyUnselectedTests": 19,
+  "nativeBundleTotal": 36,
+  "M1NormalizedFastBodySha256": "a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99",
+  "graphGeneration": "2026-10-07T03:37:38Z",
+  "graphCoverage": "tools excluded; workflows/manifest/native missing or not_tracked; source read fallback; no reindex",
+  "acceptedAllManifestProductionMissing": [
+    "podcast/tools/lib/event-runtime-scope.mjs",
+    "podcast/tools/lib/podcast-source-freeze.mjs"
+  ],
+  "acceptedAllManifestCorrectedLocalClosureCount": 382,
+  "acceptedVMMinimumAfterClosure": 513,
+  "acceptedPlusC11VMMinimumAfterClosure": 514,
+  "acceptedDirectTestsMissingFromRequiredJobs": [
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs",
+    "podcast/tools/lib/podcast-source-freeze.test.mjs",
+    "podcast/tools/lib/podcast-web-session.test.mjs"
+  ],
+  "C11DirectTestsMissingFromRequiredJobs": [
+    "podcast/tools/check-card-source-alignment.test.mjs",
+    "podcast/tools/lib/png-rgba-decoder.test.mjs"
+  ],
+  "S2UnselectedDesignTestsRemainingAfterAcceptedFour": 15,
+  "sourcePinsAllEqualAccepted971": true
+}

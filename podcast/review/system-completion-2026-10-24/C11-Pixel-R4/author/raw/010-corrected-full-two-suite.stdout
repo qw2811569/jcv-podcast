@@ -1,0 +1,1026 @@
+TAP version 13
+# Subtest: published reconciliation 先 exact 驗 snapshot，再留下 no-rerender/no-provenance receipt
+ok 1 - published reconciliation 先 exact 驗 snapshot，再留下 no-rerender/no-provenance receipt
+  ---
+  duration_ms: 1177.563838
+  type: 'test'
+  ...
+# Subtest: reconciliation 後 source 漂移仍要紅，不能因為是追認模式就放行
+ok 2 - reconciliation 後 source 漂移仍要紅，不能因為是追認模式就放行
+  ---
+  duration_ms: 1101.731648
+  type: 'test'
+  ...
+# Subtest: issuance snapshot 的 PNG hash 不相符時不得寫追認 receipt
+ok 3 - issuance snapshot 的 PNG hash 不相符時不得寫追認 receipt
+  ---
+  duration_ms: 722.715404
+  type: 'test'
+  ...
+# Subtest: 追認參數缺任一欄都 fail closed
+ok 4 - 追認參數缺任一欄都 fail closed
+  ---
+  duration_ms: 755.791459
+  type: 'test'
+  ...
+# Subtest: 追認 reviewer／confirmed-by／reason 不接受 invisible-only audit identity
+ok 5 - 追認 reviewer／confirmed-by／reason 不接受 invisible-only audit identity
+  ---
+  duration_ms: 2058.955783
+  type: 'test'
+  ...
+# Subtest: 正確 fixture：非空 source population record 後 verify 為綠
+ok 6 - 正確 fixture：非空 source population record 後 verify 為綠
+  ---
+  duration_ms: 991.710346
+  type: 'test'
+  ...
+# Subtest: EP50+ 首次 record 寫入 schema、空 audit、exact card role 與 shared path set
+ok 7 - EP50+ 首次 record 寫入 schema、空 audit、exact card role 與 shared path set
+  ---
+  duration_ms: 988.630336
+  type: 'test'
+  ...
+# Subtest: EP49-like legacy receipt 只缺 gate-owned deliverables.json 時 verify 綠且不改 receipt
+ok 8 - EP49-like legacy receipt 只缺 gate-owned deliverables.json 時 verify 綠且不改 receipt
+  ---
+  duration_ms: 977.439336
+  type: 'test'
+  ...
+# Subtest: legacy receipt 缺 market-pack 仍必須紅
+ok 9 - legacy receipt 缺 market-pack 仍必須紅
+  ---
+  duration_ms: 996.165146
+  type: 'test'
+  ...
+# Subtest: legacy record 後真正新增其他 source 仍必須紅
+ok 10 - legacy record 後真正新增其他 source 仍必須紅
+  ---
+  duration_ms: 968.320088
+  type: 'test'
+  ...
+# Subtest: schema2 receipt 缺 deliverables.json 必須紅
+ok 11 - schema2 receipt 缺 deliverables.json 必須紅
+  ---
+  duration_ms: 1014.335861
+  type: 'test'
+  ...
+# Subtest: episode 入口拒絕 path/absolute/uppercase/leading-zero/dot/symlink aliases 且不改 receipt
+ok 12 - episode 入口拒絕 path/absolute/uppercase/leading-zero/dot/symlink aliases 且不改 receipt
+  ---
+  duration_ms: 4203.409349
+  type: 'test'
+  ...
+# Subtest: mutation：同一個 @font-face file URL 的 binary bytes 被替換時 verify 必紅
+ok 13 - mutation：同一個 @font-face file URL 的 binary bytes 被替換時 verify 必紅
+  ---
+  duration_ms: 1281.276145
+  type: 'test'
+  ...
+# Subtest: font rebaseline 缺 reason 或 reviewer 時 fail closed，不能寫 receipt
+ok 14 - font rebaseline 缺 reason 或 reviewer 時 fail closed，不能寫 receipt
+  ---
+  duration_ms: 1678.895499
+  type: 'test'
+  ...
+# Subtest: 顯式 font rebaseline 會留下 before／after audit，後續相同基準 record 為 idempotent
+ok 15 - 顯式 font rebaseline 會留下 before／after audit，後續相同基準 record 為 idempotent
+  ---
+  duration_ms: 1653.932284
+  type: 'test'
+  ...
+# Subtest: 無 font SHA 漂移時拒絕假的 --font-rebaseline，首次普通 record 不受影響
+ok 16 - 無 font SHA 漂移時拒絕假的 --font-rebaseline，首次普通 record 不受影響
+  ---
+  duration_ms: 1064.522522
+  type: 'test'
+  ...
+# Subtest: font rebaseline audit 不接受 variation selector U+FE0F 冒充可見 reason／reviewer
+ok 17 - font rebaseline audit 不接受 variation selector U+FE0F 冒充可見 reason／reviewer
+  ---
+  duration_ms: 920.850913
+  type: 'test'
+  ...
+# Subtest: font rebaseline audit 不接受 combining acute U+0301 冒充可見 reason／reviewer
+ok 18 - font rebaseline audit 不接受 combining acute U+0301 冒充可見 reason／reviewer
+  ---
+  duration_ms: 1025.578052
+  type: 'test'
+  ...
+# Subtest: font rebaseline audit 不接受 combining grapheme joiner U+034F 冒充可見 reason／reviewer
+ok 19 - font rebaseline audit 不接受 combining grapheme joiner U+034F 冒充可見 reason／reviewer
+  ---
+  duration_ms: 1016.608958
+  type: 'test'
+  ...
+# Subtest: EP50 writer/verify 共用 visible identity，拒絕 zero width space U+200B
+ok 20 - EP50 writer/verify 共用 visible identity，拒絕 zero width space U+200B
+  ---
+  duration_ms: 1640.567678
+  type: 'test'
+  ...
+# Subtest: EP50 writer/verify 共用 visible identity，拒絕 variation selector U+FE0F
+ok 21 - EP50 writer/verify 共用 visible identity，拒絕 variation selector U+FE0F
+  ---
+  duration_ms: 1730.693058
+  type: 'test'
+  ...
+# Subtest: EP50 writer/verify 共用 visible identity，拒絕 combining acute U+0301
+ok 22 - EP50 writer/verify 共用 visible identity，拒絕 combining acute U+0301
+  ---
+  duration_ms: 1687.614657
+  type: 'test'
+  ...
+# Subtest: EP50 writer/verify 共用 visible identity，拒絕 combining grapheme joiner U+034F
+ok 23 - EP50 writer/verify 共用 visible identity，拒絕 combining grapheme joiner U+034F
+  ---
+  duration_ms: 1724.069934
+  type: 'test'
+  ...
+# Subtest: EP50 writer/verify 共用 visible identity，拒絕 Hangul choseong filler U+115F
+ok 24 - EP50 writer/verify 共用 visible identity，拒絕 Hangul choseong filler U+115F
+  ---
+  duration_ms: 1773.238657
+  type: 'test'
+  ...
+# Subtest: EP50 writer/verify 共用 visible identity，拒絕 Hangul jungseong filler U+1160
+ok 25 - EP50 writer/verify 共用 visible identity，拒絕 Hangul jungseong filler U+1160
+  ---
+  duration_ms: 1698.001511
+  type: 'test'
+  ...
+# Subtest: EP50 writer/verify 共用 visible identity，拒絕 Hangul filler U+3164
+ok 26 - EP50 writer/verify 共用 visible identity，拒絕 Hangul filler U+3164
+  ---
+  duration_ms: 1660.142697
+  type: 'test'
+  ...
+# Subtest: EP50 writer/verify 共用 visible identity，拒絕 halfwidth Hangul filler U+FFA0
+ok 27 - EP50 writer/verify 共用 visible identity，拒絕 halfwidth Hangul filler U+FFA0
+  ---
+  duration_ms: 1666.337029
+  type: 'test'
+  ...
+# Subtest: font URL query 改寫仍是同一實體 path，普通 record 不得洗 SHA
+ok 28 - font URL query 改寫仍是同一實體 path，普通 record 不得洗 SHA
+  ---
+  duration_ms: 1329.763407
+  type: 'test'
+  ...
+# Subtest: font URL fragment 改寫仍是同一實體 path，普通 record 不得洗 SHA
+ok 29 - font URL fragment 改寫仍是同一實體 path，普通 record 不得洗 SHA
+  ---
+  duration_ms: 1366.732132
+  type: 'test'
+  ...
+# Subtest: 同一實體 font 漂移時同步增減另一 font，仍須授權且 audit 保留完整集合
+ok 30 - 同一實體 font 漂移時同步增減另一 font，仍須授權且 audit 保留完整集合
+  ---
+  duration_ms: 1346.853559
+  type: 'test'
+  ...
+# Subtest: 完整換成全新 font path 也不得用普通 record 洗 baseline
+ok 31 - 完整換成全新 font path 也不得用普通 record 洗 baseline
+  ---
+  duration_ms: 1343.239319
+  type: 'test'
+  ...
+# Subtest: 只新增一個 font 也必須 font rebaseline
+ok 32 - 只新增一個 font 也必須 font rebaseline
+  ---
+  duration_ms: 1406.136001
+  type: 'test'
+  ...
+# Subtest: 只移除一個 font 也必須 font rebaseline
+ok 33 - 只移除一個 font 也必須 font rebaseline
+  ---
+  duration_ms: 1382.068581
+  type: 'test'
+  ...
+# Subtest: reconcile-published 也不能繞過 font replacement，授權後保留既有 audit history
+ok 34 - reconcile-published 也不能繞過 font replacement，授權後保留既有 audit history
+  ---
+  duration_ms: 1991.153823
+  type: 'test'
+  ...
+# Subtest: recorded shared renderer 項目從 current expected set 消失時必紅
+ok 35 - recorded shared renderer 項目從 current expected set 消失時必紅
+  ---
+  duration_ms: 1020.50142
+  type: 'test'
+  ...
+# Subtest: deliverables cards 路徑改變必視為 source drift
+ok 36 - deliverables cards 路徑改變必視為 source drift
+  ---
+  duration_ms: 1028.242675
+  type: 'test'
+  ...
+# Subtest: EP50 card role unmapped 必須 fail closed
+ok 37 - EP50 card role unmapped 必須 fail closed
+  ---
+  duration_ms: 1380.630617
+  type: 'test'
+  ...
+# Subtest: EP50 card role duplicate 必須 fail closed
+ok 38 - EP50 card role duplicate 必須 fail closed
+  ---
+  duration_ms: 1347.31589
+  type: 'test'
+  ...
+# Subtest: EP50 card role role remap 必須 fail closed
+ok 39 - EP50 card role role remap 必須 fail closed
+  ---
+  duration_ms: 1341.643614
+  type: 'test'
+  ...
+# Subtest: EP50 current 新增 shared dependency path 也必須紅
+ok 40 - EP50 current 新增 shared dependency path 也必須紅
+  ---
+  duration_ms: 1352.093578
+  type: 'test'
+  ...
+# Subtest: EP50 schema2 shared 刪除 hash entry 必須 verify/record fail closed
+ok 41 - EP50 schema2 shared 刪除 hash entry 必須 verify/record fail closed
+  ---
+  duration_ms: 1335.654726
+  type: 'test'
+  ...
+# Subtest: EP50 schema2 shared duplicate path 必須 verify/record fail closed
+ok 42 - EP50 schema2 shared duplicate path 必須 verify/record fail closed
+  ---
+  duration_ms: 1338.218406
+  type: 'test'
+  ...
+# Subtest: EP50 receipt card 重複列入時不得用 Map collapse 冒充一對一
+ok 43 - EP50 receipt card 重複列入時不得用 Map collapse 冒充一對一
+  ---
+  duration_ms: 1072.379993
+  type: 'test'
+  ...
+# Subtest: EP50 audit history 刪除必須紅
+ok 44 - EP50 audit history 刪除必須紅
+  ---
+  duration_ms: 2380.345788
+  type: 'test'
+  ...
+# Subtest: EP50 audit history 重排必須紅
+ok 45 - EP50 audit history 重排必須紅
+  ---
+  duration_ms: 2220.591559
+  type: 'test'
+  ...
+# Subtest: EP50 audit history 斷鏈必須紅
+ok 46 - EP50 audit history 斷鏈必須紅
+  ---
+  duration_ms: 2166.207721
+  type: 'test'
+  ...
+# Subtest: working receipt 被 rm 時以 git HEAD 為 oracle，普通 record 不能洗 font transition
+ok 47 - working receipt 被 rm 時以 git HEAD 為 oracle，普通 record 不能洗 font transition
+  ---
+  duration_ms: 1835.944668
+  type: 'test'
+  ...
+# Subtest: legacy HEAD/working 無 font_files 時合法 rebaseline 明列 before=[] 且可 verify
+ok 48 - legacy HEAD/working 無 font_files 時合法 rebaseline 明列 before=[] 且可 verify
+  ---
+  duration_ms: 1496.095132
+  type: 'test'
+  ...
+# Subtest: --recover-legacy-font-bootstrap 永遠拒絕且 receipt bytes 不變
+ok 49 - --recover-legacy-font-bootstrap 永遠拒絕且 receipt bytes 不變
+  ---
+  duration_ms: 1399.511809
+  type: 'test'
+  ...
+# Subtest: retrospective receipt 不得被 plain --record 降級
+ok 50 - retrospective receipt 不得被 plain --record 降級
+  ---
+  duration_ms: 1329.477546
+  type: 'test'
+  ...
+# Subtest: git HEAD 與 working 都是 retrospective 時 verify 必須綠，不得誤報 provenance downgrade
+ok 51 - git HEAD 與 working 都是 retrospective 時 verify 必須綠，不得誤報 provenance downgrade
+  ---
+  duration_ms: 1170.667056
+  type: 'test'
+  ...
+# Subtest: git HEAD retrospective 即使 working 換回普通 receipt，plain record 仍拒絕
+ok 52 - git HEAD retrospective 即使 working 換回普通 receipt，plain record 仍拒絕
+  ---
+  duration_ms: 1797.411642
+  type: 'test'
+  ...
+# Subtest: git HEAD schema2 而 working receipt 降級時 record/reconcile 都拒絕
+ok 53 - git HEAD schema2 而 working receipt 降級時 record/reconcile 都拒絕
+  ---
+  duration_ms: 1305.282971
+  type: 'test'
+  ...
+# Subtest: retrospective superseded immediate prior 必須保留 history prefix 與 font handoff
+ok 54 - retrospective superseded immediate prior 必須保留 history prefix 與 font handoff
+  ---
+  duration_ms: 2023.886606
+  type: 'test'
+  ...
+# Subtest: malformed working prior 對 record 與 reconcile 都 fail closed
+ok 55 - malformed working prior 對 record 與 reconcile 都 fail closed
+  ---
+  duration_ms: 1753.519826
+  type: 'test'
+  ...
+# Subtest: weekly_taiwan_watch 的 shared renderer 內容漂移必須讓 receipt 失效
+ok 56 - weekly_taiwan_watch 的 shared renderer 內容漂移必須讓 receipt 失效
+  ---
+  duration_ms: 770.100033
+  type: 'test'
+  ...
+# Subtest: weekly_event_review 的 shared renderer 內容漂移必須讓 receipt 失效
+ok 57 - weekly_event_review 的 shared renderer 內容漂移必須讓 receipt 失效
+  ---
+  duration_ms: 808.552669
+  type: 'test'
+  ...
+# Subtest: EP50 普通 record 不得洗掉 episode-local renderer 漂移
+ok 58 - EP50 普通 record 不得洗掉 episode-local renderer 漂移
+  ---
+  duration_ms: 774.981041
+  type: 'test'
+  ...
+# Subtest: EP50 顯式 renderer rebaseline 以兩份 review 與 current gates append audit 後 verify 通過
+ok 59 - EP50 顯式 renderer rebaseline 以兩份 review 與 current gates append audit 後 verify 通過
+  ---
+  duration_ms: 1955.252907
+  type: 'test'
+  ...
+# Subtest: EP50 合法 renderer audit 的 subject 或 subject_sha256 被手改後 verify 必紅
+ok 60 - EP50 合法 renderer audit 的 subject 或 subject_sha256 被手改後 verify 必紅
+  ---
+  duration_ms: 2225.917564
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline 不得把 shared renderer 檔案刪除洗成 absent baseline
+ok 61 - EP50 renderer rebaseline 不得把 shared renderer 檔案刪除洗成 absent baseline
+  ---
+  duration_ms: 712.436762
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline no-op 必須拒絕且 receipt bytes 不變
+ok 62 - EP50 renderer rebaseline no-op 必須拒絕且 receipt bytes 不變
+  ---
+  duration_ms: 731.002123
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline 缺 reason 必須拒絕且 receipt bytes 不變
+ok 63 - EP50 renderer rebaseline 缺 reason 必須拒絕且 receipt bytes 不變
+  ---
+  duration_ms: 667.274333
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline 只有一份 evidence 必須拒絕且 receipt bytes 不變
+ok 64 - EP50 renderer rebaseline 只有一份 evidence 必須拒絕且 receipt bytes 不變
+  ---
+  duration_ms: 1596.346594
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline 兩份同 family 必須拒絕且 receipt bytes 不變
+ok 65 - EP50 renderer rebaseline 兩份同 family 必須拒絕且 receipt bytes 不變
+  ---
+  duration_ms: 1568.887458
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline 同檔重複 必須拒絕且 receipt bytes 不變
+ok 66 - EP50 renderer rebaseline 同檔重複 必須拒絕且 receipt bytes 不變
+  ---
+  duration_ms: 1610.987629
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline subject SHA 竄改 必須拒絕且 receipt bytes 不變
+ok 67 - EP50 renderer rebaseline subject SHA 竄改 必須拒絕且 receipt bytes 不變
+  ---
+  duration_ms: 1552.680936
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline DECISION BLOCK 必須拒絕且 receipt bytes 不變
+ok 68 - EP50 renderer rebaseline DECISION BLOCK 必須拒絕且 receipt bytes 不變
+  ---
+  duration_ms: 1577.17714
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline visual-signoff gate exit 1 必須拒絕且 receipt bytes 不變
+ok 69 - EP50 renderer rebaseline visual-signoff gate exit 1 必須拒絕且 receipt bytes 不變
+  ---
+  duration_ms: 873.240653
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline card-process gate exit 1 必須拒絕且 receipt bytes 不變
+ok 70 - EP50 renderer rebaseline card-process gate exit 1 必須拒絕且 receipt bytes 不變
+  ---
+  duration_ms: 1016.398269
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline 同時新增 shared dependency path 必須拒絕且 receipt bytes 不變
+ok 71 - EP50 renderer rebaseline 同時新增 shared dependency path 必須拒絕且 receipt bytes 不變
+  ---
+  duration_ms: 741.455687
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline 不得豁免 role remap
+ok 72 - EP50 renderer rebaseline 不得豁免 role remap
+  ---
+  duration_ms: 733.851424
+  type: 'test'
+  ...
+# Subtest: EP50 renderer review subject 後發生 unrelated source drift 必須拒絕且 receipt bytes 不變
+ok 73 - EP50 renderer review subject 後發生 unrelated source drift 必須拒絕且 receipt bytes 不變
+  ---
+  duration_ms: 1566.666203
+  type: 'test'
+  ...
+# Subtest: EP50 renderer rebaseline 不得豁免 font drift
+ok 74 - EP50 renderer rebaseline 不得豁免 font drift
+  ---
+  duration_ms: 729.111314
+  type: 'test'
+  ...
+# Subtest: mutation：非空 cards + current/receipt source population 都是 0 時必紅
+ok 75 - mutation：非空 cards + current/receipt source population 都是 0 時必紅
+  ---
+  duration_ms: 714.661772
+  type: 'test'
+  ...
+# Subtest: mutation：HTML/receipt 仍在但 rendered cards 全刪，不得退回 N/A
+ok 76 - mutation：HTML/receipt 仍在但 rendered cards 全刪，不得退回 N/A
+  ---
+  duration_ms: 761.811243
+  type: 'test'
+  ...
+# Subtest: EP52 合法新增第二、三組卡：普通 record 被當 prior drift，--scope-extend 是唯一 append-only 出口
+ok 77 - EP52 合法新增第二、三組卡：普通 record 被當 prior drift，--scope-extend 是唯一 append-only 出口
+  ---
+  duration_ms: 4380.375351
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充後把新增卡手填進 prior 洗掉 transition，verify 必紅
+ok 78 - EP52 scope 擴充後把新增卡手填進 prior 洗掉 transition，verify 必紅
+  ---
+  duration_ms: 2261.541702
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充的 subject 被手改後 verify 必紅
+ok 79 - EP52 scope 擴充的 subject 被手改後 verify 必紅
+  ---
+  duration_ms: 2108.305854
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：刪掉一張 prior 卡
+ok 80 - EP52 scope 擴充拒絕：刪掉一張 prior 卡
+  ---
+  duration_ms: 895.564731
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：把 prior 卡換 role
+ok 81 - EP52 scope 擴充拒絕：把 prior 卡換 role
+  ---
+  duration_ms: 887.237539
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：往既有 scope 塞雜圖
+ok 82 - EP52 scope 擴充拒絕：往既有 scope 塞雜圖
+  ---
+  duration_ms: 900.333788
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：既有資料源漂移
+ok 83 - EP52 scope 擴充拒絕：既有資料源漂移
+  ---
+  duration_ms: 922.497558
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：既有卡 HTML 漂移
+ok 84 - EP52 scope 擴充拒絕：既有卡 HTML 漂移
+  ---
+  duration_ms: 892.915588
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：既有 episode-local renderer 漂移
+ok 85 - EP52 scope 擴充拒絕：既有 episode-local renderer 漂移
+  ---
+  duration_ms: 889.582547
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：新 scope 少產一張已宣告的卡
+ok 86 - EP52 scope 擴充拒絕：新 scope 少產一張已宣告的卡
+  ---
+  duration_ms: 902.123762
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：新 scope 多出未宣告的雜圖
+ok 87 - EP52 scope 擴充拒絕：新 scope 多出未宣告的雜圖
+  ---
+  duration_ms: 766.405097
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：新增資料源落在既有 scope
+ok 88 - EP52 scope 擴充拒絕：新增資料源落在既有 scope
+  ---
+  duration_ms: 773.547395
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充不得夾帶 prior 卡圖像素改變（真實 RGBA 改一個 pixel）
+ok 89 - EP52 scope 擴充不得夾帶 prior 卡圖像素改變（真實 RGBA 改一個 pixel）
+  ---
+  duration_ms: 776.414227
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充：prior 卡圖只是重新壓縮／多一個 metadata chunk（像素相同）必須放行
+ok 90 - EP52 scope 擴充：prior 卡圖只是重新壓縮／多一個 metadata chunk（像素相同）必須放行
+  ---
+  duration_ms: 1966.324917
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：prior 卡圖尺寸改變必紅
+ok 91 - EP52 scope 擴充拒絕：prior 卡圖尺寸改變必紅
+  ---
+  duration_ms: 778.497888
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕 prior pixel metadata：unknown method
+ok 92 - EP52 scope 擴充拒絕 prior pixel metadata：unknown method
+  ---
+  duration_ms: 790.374006
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕 prior pixel metadata：missing size
+ok 93 - EP52 scope 擴充拒絕 prior pixel metadata：missing size
+  ---
+  duration_ms: 764.608574
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕 prior pixel metadata：noncanonical leading-zero size
+ok 94 - EP52 scope 擴充拒絕 prior pixel metadata：noncanonical leading-zero size
+  ---
+  duration_ms: 775.713401
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕 prior pixel metadata：non-string size
+ok 95 - EP52 scope 擴充拒絕 prior pixel metadata：non-string size
+  ---
+  duration_ms: 764.557879
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕 prior pixel metadata：raw length mismatch
+ok 96 - EP52 scope 擴充拒絕 prior pixel metadata：raw length mismatch
+  ---
+  duration_ms: 770.761451
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充：known legacy prior 與 portable current 同 RGBA/尺寸可跨 known pixel family
+ok 97 - EP52 scope 擴充：known legacy prior 與 portable current 同 RGBA/尺寸可跨 known pixel family
+  ---
+  duration_ms: 1637.709791
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：有效但 unsupported palette PNG 無 external 時不得把 file bytes 跨成 pixels
+ok 98 - EP52 scope 擴充拒絕：有效但 unsupported palette PNG 無 external 時不得把 file bytes 跨成 pixels
+  ---
+  duration_ms: 816.589261
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：unsupported palette 經 Pillow 不得取得新跨 method 權限
+ok 99 - EP52 scope 擴充拒絕：unsupported palette 經 Pillow 不得取得新跨 method 權限
+  ---
+  duration_ms: 930.648033
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充：malformed palette tRNS is terminal and receipt remains byte exact
+ok 100 - EP52 scope 擴充：malformed palette tRNS is terminal and receipt remains byte exact
+  ---
+  duration_ms: 892.154394
+  type: 'test'
+  ...
+# Subtest: ordinary verify：known legacy pixel family 與 portable current 同 hash/size/raw length 可比
+ok 101 - ordinary verify：known legacy pixel family 與 portable current 同 hash/size/raw length 可比
+  ---
+  duration_ms: 878.160524
+  type: 'test'
+  ...
+# Subtest: ordinary verify：unknown method 即使 label/hash 相同仍拒絕
+ok 102 - ordinary verify：unknown method 即使 label/hash 相同仍拒絕
+  ---
+  duration_ms: 888.295961
+  type: 'test'
+  ...
+# Subtest: ordinary verify：missing size 拒絕
+ok 103 - ordinary verify：missing size 拒絕
+  ---
+  duration_ms: 772.504663
+  type: 'test'
+  ...
+# Subtest: ordinary verify：leading-zero size 拒絕
+ok 104 - ordinary verify：leading-zero size 拒絕
+  ---
+  duration_ms: 801.736091
+  type: 'test'
+  ...
+# Subtest: ordinary verify：non-string size 拒絕
+ok 105 - ordinary verify：non-string size 拒絕
+  ---
+  duration_ms: 807.912447
+  type: 'test'
+  ...
+# Subtest: ordinary verify：zero size 拒絕
+ok 106 - ordinary verify：zero size 拒絕
+  ---
+  duration_ms: 980.003392
+  type: 'test'
+  ...
+# Subtest: ordinary verify：偽同 hash 但 dimensions 不同仍拒絕
+ok 107 - ordinary verify：偽同 hash 但 dimensions 不同仍拒絕
+  ---
+  duration_ms: 1035.813522
+  type: 'test'
+  ...
+# Subtest: ordinary verify：非法 raw length 拒絕
+ok 108 - ordinary verify：非法 raw length 拒絕
+  ---
+  duration_ms: 1105.609941
+  type: 'test'
+  ...
+# Subtest: ordinary verify：unsupported palette 經 Pillow 不得取得新跨 method 權限
+ok 109 - ordinary verify：unsupported palette 經 Pillow 不得取得新跨 method 權限
+  ---
+  duration_ms: 2900.142039
+  type: 'test'
+  ...
+# Pillow capability: unavailable (exit 1)
+# Observed current route: file_bytes_fallback; prior route: ffmpeg_rgba_pixels
+# Subtest: ordinary verify：malformed palette tRNS is terminal and receipt remains byte exact
+ok 110 - ordinary verify：malformed palette tRNS is terminal and receipt remains byte exact
+  ---
+  duration_ms: 1140.545567
+  type: 'test'
+  ...
+# Subtest: ordinary verify：damaged PNG CRC is terminal and receipt remains byte exact
+ok 111 - ordinary verify：damaged PNG CRC is terminal and receipt remains byte exact
+  ---
+  duration_ms: 1083.166731
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充沒有新增任何卡時 fail closed 且 receipt bytes 不變
+ok 112 - EP52 scope 擴充沒有新增任何卡時 fail closed 且 receipt bytes 不變
+  ---
+  duration_ms: 1168.831015
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充缺 reason／缺 record／只有一份 evidence 都 fail closed
+ok 113 - EP52 scope 擴充缺 reason／缺 record／只有一份 evidence 都 fail closed
+  ---
+  duration_ms: 2464.208415
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充 review 證據拒絕：兩份同 family
+ok 114 - EP52 scope 擴充 review 證據拒絕：兩份同 family
+  ---
+  duration_ms: 2100.718446
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充 review 證據拒絕：拿 renderer rebaseline 的收據冒充
+ok 115 - EP52 scope 擴充 review 證據拒絕：拿 renderer rebaseline 的收據冒充
+  ---
+  duration_ms: 1983.169128
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充時 visual-signoff／card-process 沒 PASS 就 fail closed
+ok 116 - EP52 scope 擴充時 visual-signoff／card-process 沒 PASS 就 fail closed
+  ---
+  duration_ms: 1269.992844
+  type: 'test'
+  ...
+# Subtest: EP52 新 scope HTML 沿用同一支字型：仍要 --font-rebaseline，且字型 binary 同時被換必紅
+ok 117 - EP52 新 scope HTML 沿用同一支字型：仍要 --font-rebaseline，且字型 binary 同時被換必紅
+  ---
+  duration_ms: 3118.47012
+  type: 'test'
+  ...
+# Subtest: EP52 --scope-extend 與 --renderer-rebaseline 不得同時使用
+ok 118 - EP52 --scope-extend 與 --renderer-rebaseline 不得同時使用
+  ---
+  duration_ms: 1075.6861
+  type: 'test'
+  ...
+# Subtest: EP52 一次擴充兩組新 scope 也合法，audit 記錄兩個 added_roles
+ok 119 - EP52 一次擴充兩組新 scope 也合法，audit 記錄兩個 added_roles
+  ---
+  duration_ms: 2362.349974
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：同一個新 role 的卡圖橫跨兩個系列子夾
+ok 120 - EP52 scope 擴充拒絕：同一個新 role 的卡圖橫跨兩個系列子夾
+  ---
+  duration_ms: 1119.2716
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：同一個新系列子夾被兩個不同新 role 瓜分
+ok 121 - EP52 scope 擴充拒絕：同一個新系列子夾被兩個不同新 role 瓜分
+  ---
+  duration_ms: 1110.512207
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：新 scope 出現未被任何 role 宣告的卡 HTML
+ok 122 - EP52 scope 擴充拒絕：新 scope 出現未被任何 role 宣告的卡 HTML
+  ---
+  duration_ms: 1163.948372
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充：friday_carousel 新增 root 級 biaotai-scan.json 合法（具名 allow-list 命中）
+ok 123 - EP52 scope 擴充：friday_carousel 新增 root 級 biaotai-scan.json 合法（具名 allow-list 命中）
+  ---
+  duration_ms: 2409.260227
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：added_root_sources 被塞進未登記的來源（subject_sha256 同步竄改也要紅）
+ok 124 - EP52 scope 擴充拒絕：added_root_sources 被塞進未登記的來源（subject_sha256 同步竄改也要紅）
+  ---
+  duration_ms: 2388.763217
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：新增 root json 沒被具名 allow-list 認領（不是任意 root json 都能過）
+ok 125 - EP52 scope 擴充拒絕：新增 root json 沒被具名 allow-list 認領（不是任意 root json 都能過）
+  ---
+  duration_ms: 1177.690329
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：root 資料源被 manifest 宣告但新增角色不在允許清單內
+ok 126 - EP52 scope 擴充拒絕：root 資料源被 manifest 宣告但新增角色不在允許清單內
+  ---
+  duration_ms: 1141.968868
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充：friday_carousel 同時新增兩份 root 級輸入（biaotai-scan.json＋market-pack.json）合法
+ok 127 - EP52 scope 擴充：friday_carousel 同時新增兩份 root 級輸入（biaotai-scan.json＋market-pack.json）合法
+  ---
+  duration_ms: 2369.925908
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：market-pack.json 被 manifest 宣告但新增角色不是 friday_carousel
+ok 128 - EP52 scope 擴充拒絕：market-pack.json 被 manifest 宣告但新增角色不是 friday_carousel
+  ---
+  duration_ms: 1138.052775
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：published-calls.json 缺 published_urls／published_versions 時視為未綁定，即使跟 friday_carousel 新卡同時出現也要擋
+ok 129 - EP52 scope 擴充拒絕：published-calls.json 缺 published_urls／published_versions 時視為未綁定，即使跟 friday_carousel 新卡同時出現也要擋
+  ---
+  duration_ms: 1103.862508
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充：真 EP52 形狀——biaotai-scan.json＋market-pack.json＋未發布 published-calls.json 三份 root 同時新增合法
+ok 130 - EP52 scope 擴充：真 EP52 形狀——biaotai-scan.json＋market-pack.json＋未發布 published-calls.json 三份 root 同時新增合法
+  ---
+  duration_ms: 2322.851355
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：published-calls.json 新增角色不是 friday_carousel 時仍照一般 root-source 規則擋
+ok 131 - EP52 scope 擴充拒絕：published-calls.json 新增角色不是 friday_carousel 時仍照一般 root-source 規則擋
+  ---
+  duration_ms: 1081.161461
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：published-calls.card_source 指到別的 scope 的 HTML（跨 scope 綁定）
+ok 132 - EP52 scope 擴充拒絕：published-calls.card_source 指到別的 scope 的 HTML（跨 scope 綁定）
+  ---
+  duration_ms: 1060.934518
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：published-calls.assets 少一張 friday_carousel 的卡
+ok 133 - EP52 scope 擴充拒絕：published-calls.assets 少一張 friday_carousel 的卡
+  ---
+  duration_ms: 1071.155065
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：published-calls.assets 多帶 friday_carousel 以外的卡
+ok 134 - EP52 scope 擴充拒絕：published-calls.assets 多帶 friday_carousel 以外的卡
+  ---
+  duration_ms: 1107.580932
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：published-calls.assets 的 sha256 與實際卡圖不一致
+ok 135 - EP52 scope 擴充拒絕：published-calls.assets 的 sha256 與實際卡圖不一致
+  ---
+  duration_ms: 1068.018458
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：任意 root JSON 不會被誤判成 derived-snapshot
+ok 136 - EP52 scope 擴充拒絕：任意 root JSON 不會被誤判成 derived-snapshot
+  ---
+  duration_ms: 1115.109225
+  type: 'test'
+  ...
+# Subtest: EP52 三組十二張同批擴充：derived snapshot 僅綁新增 Friday，其他新角色不改其歸屬
+ok 137 - EP52 三組十二張同批擴充：derived snapshot 僅綁新增 Friday，其他新角色不改其歸屬
+  ---
+  duration_ms: 2366.530857
+  type: 'test'
+  ...
+# Subtest: EP52 derived snapshot 拒絕錯集或缺集號：EP51
+ok 138 - EP52 derived snapshot 拒絕錯集或缺集號：EP51
+  ---
+  duration_ms: 1107.050766
+  type: 'test'
+  ...
+# Subtest: EP52 derived snapshot 拒絕錯集或缺集號：undefined
+ok 139 - EP52 derived snapshot 拒絕錯集或缺集號：undefined
+  ---
+  duration_ms: 1087.005327
+  type: 'test'
+  ...
+# Subtest: EP52 scope 擴充拒絕：published-calls.json 已發布（published_at／urls 非空）不得當 derived-snapshot 收
+ok 140 - EP52 scope 擴充拒絕：published-calls.json 已發布（published_at／urls 非空）不得當 derived-snapshot 收
+  ---
+  duration_ms: 1073.187986
+  type: 'test'
+  ...
+# Subtest: EP60 升格 transition：--refresh-scope 下週族群風向 收進 published-calls derived snapshot；preview 與正式 subject 相同且不寫檔
+ok 141 - EP60 升格 transition：--refresh-scope 下週族群風向 收進 published-calls derived snapshot；preview 與正式 subject 相同且不寫檔
+  ---
+  duration_ms: 4479.774014
+  type: 'test'
+  ...
+# Subtest: EP60 升格 transition 拒絕：沒具名 refresh Friday 子夾時，published-calls 仍照一般 root-source 規則擋
+ok 142 - EP60 升格 transition 拒絕：沒具名 refresh Friday 子夾時，published-calls 仍照一般 root-source 規則擋
+  ---
+  duration_ms: 2457.854679
+  type: 'test'
+  ...
+# Subtest: EP60 升格 transition 拒絕：published-calls 綁的 HTML 不是當版（升格後又改 HTML）
+ok 143 - EP60 升格 transition 拒絕：published-calls 綁的 HTML 不是當版（升格後又改 HTML）
+  ---
+  duration_ms: 2253.047124
+  type: 'test'
+  ...
+# Subtest: EP60 週五發行開始後，普通 --record 不得洗掉已簽收據
+ok 144 - EP60 週五發行開始後，普通 --record 不得洗掉已簽收據
+  ---
+  duration_ms: 3454.985568
+  type: 'test'
+  ...
+# Subtest: EP60 verify：published-calls 進了 receipt 卻沒有兩方復核的 derived snapshot 綁它＝紅；EP52 不追溯
+ok 145 - EP60 verify：published-calls 進了 receipt 卻沒有兩方復核的 derived snapshot 綁它＝紅；EP52 不追溯
+  ---
+  duration_ms: 5425.838359
+  type: 'test'
+  ...
+# Subtest: EP60 --subject-preview 在製程收據等當版復核（gate 紅）時仍印 subject；正式 record 同一狀態照樣擋
+ok 146 - EP60 --subject-preview 在製程收據等當版復核（gate 紅）時仍印 subject；正式 record 同一狀態照樣擋
+  ---
+  duration_ms: 3001.418641
+  type: 'test'
+  ...
+# Subtest: --subject-preview 參數驗證：只能搭配 --record --scope-extend、不得帶 --review-evidence
+ok 147 - --subject-preview 參數驗證：只能搭配 --record --scope-extend、不得帶 --review-evidence
+  ---
+  duration_ms: 2783.913772
+  type: 'test'
+  ...
+# Subtest: EP52 --refresh-scope 允許具名既有 scope 的內容更新（不需要新增 scope）
+ok 148 - EP52 --refresh-scope 允許具名既有 scope 的內容更新（不需要新增 scope）
+  ---
+  duration_ms: 2686.952082
+  type: 'test'
+  ...
+# Subtest: EP52 --scope-extend 與 --refresh-scope 是同一個原子 transition：新增第二組同時更新既有第一組內容
+ok 149 - EP52 --scope-extend 與 --refresh-scope 是同一個原子 transition：新增第二組同時更新既有第一組內容
+  ---
+  duration_ms: 2472.74788
+  type: 'test'
+  ...
+# Subtest: EP52 --refresh-scope 只放行具名 scope，其他既有 scope 漂移仍然紅
+ok 150 - EP52 --refresh-scope 只放行具名 scope，其他既有 scope 漂移仍然紅
+  ---
+  duration_ms: 2364.000228
+  type: 'test'
+  ...
+# Subtest: EP52 --refresh-scope 參數驗證：只能搭配 --scope-extend、不得重複、必須是既有 scope、必須有真實變動
+ok 151 - EP52 --refresh-scope 參數驗證：只能搭配 --scope-extend、不得重複、必須是既有 scope、必須有真實變動
+  ---
+  duration_ms: 1863.128005
+  type: 'test'
+  ...
+# Subtest: EP52 refreshed_scopes 的 before/after 被改成相同值後 verify 必紅（假裝有變動）
+ok 152 - EP52 refreshed_scopes 的 before/after 被改成相同值後 verify 必紅（假裝有變動）
+  ---
+  duration_ms: 2239.860917
+  type: 'test'
+  ...
+# Subtest: decodes RGB8 and adds opaque alpha
+ok 153 - decodes RGB8 and adds opaque alpha
+  ---
+  duration_ms: 11.414429
+  type: 'test'
+  ...
+# Subtest: decodes genuinely non-square multi-row RGBA8 and preserves RGB under zero/partial alpha
+ok 154 - decodes genuinely non-square multi-row RGBA8 and preserves RGB under zero/partial alpha
+  ---
+  duration_ms: 1.496342
+  type: 'test'
+  ...
+# Subtest: filter 0 fixed scanline oracle
+ok 155 - filter 0 fixed scanline oracle
+  ---
+  duration_ms: 1.219817
+  type: 'test'
+  ...
+# Subtest: filter 1 fixed scanline oracle
+ok 156 - filter 1 fixed scanline oracle
+  ---
+  duration_ms: 0.864582
+  type: 'test'
+  ...
+# Subtest: filter 2 fixed scanline oracle
+ok 157 - filter 2 fixed scanline oracle
+  ---
+  duration_ms: 0.974749
+  type: 'test'
+  ...
+# Subtest: filter 3 fixed scanline oracle
+ok 158 - filter 3 fixed scanline oracle
+  ---
+  duration_ms: 0.591421
+  type: 'test'
+  ...
+# Subtest: filter 4 fixed scanline oracle
+ok 159 - filter 4 fixed scanline oracle
+  ---
+  duration_ms: 0.697346
+  type: 'test'
+  ...
+# Subtest: split IDAT and recompression/ancillary metadata produce identical pixels
+ok 160 - split IDAT and recompression/ancillary metadata produce identical pixels
+  ---
+  duration_ms: 1.249157
+  type: 'test'
+  ...
+# Subtest: valid palette, gray16, Adam7 and APNG are unsupported only after envelope validation
+ok 161 - valid palette, gray16, Adam7 and APNG are unsupported only after envelope validation
+  ---
+  duration_ms: 2.655795
+  type: 'test'
+  ...
+# Subtest: rejects signature, CRC, chunk envelope/order/type and IEND failures
+ok 162 - rejects signature, CRC, chunk envelope/order/type and IEND failures
+  ---
+  duration_ms: 1.770614
+  type: 'test'
+  ...
+# Subtest: rejects illegal IHDR, PLTE/tRNS and IDAT ordering
+ok 163 - rejects illegal IHDR, PLTE/tRNS and IDAT ordering
+  ---
+  duration_ms: 1.629302
+  type: 'test'
+  ...
+# Subtest: palette tRNS is bounded by actual PLTE entries, while short/equal tables remain unsupported
+ok 164 - palette tRNS is bounded by actual PLTE entries, while short/equal tables remain unsupported
+  ---
+  duration_ms: 0.961974
+  type: 'test'
+  ...
+# Subtest: rejects bad filter, damaged/short/long/trailing deflate streams
+ok 165 - rejects bad filter, damaged/short/long/trailing deflate streams
+  ---
+  duration_ms: 5.043665
+  type: 'test'
+  ...
+# Subtest: publishes fixed limits and rejects dimensions/output before inflate
+ok 166 - publishes fixed limits and rejects dimensions/output before inflate
+  ---
+  duration_ms: 0.610016
+  type: 'test'
+  ...
+# Subtest: enforces the actual Buffer and bounded-file input limits
+ok 167 - enforces the actual Buffer and bounded-file input limits
+  ---
+  duration_ms: 6.870471
+  type: 'test'
+  ...
+# Subtest: rejects filtered allocation above its independent bound before inflate
+ok 168 - rejects filtered allocation above its independent bound before inflate
+  ---
+  duration_ms: 0.558082
+  type: 'test'
+  ...
+# Subtest: caps a genuinely high-compression inflate bomb during inflate
+ok 169 - caps a genuinely high-compression inflate bomb during inflate
+  ---
+  duration_ms: 7.696757
+  type: 'test'
+  ...
+1..169
+# tests 169
+# suites 0
+# pass 169
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 226068.542161

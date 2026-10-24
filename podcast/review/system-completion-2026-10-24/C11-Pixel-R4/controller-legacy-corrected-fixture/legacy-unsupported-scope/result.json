@@ -1,0 +1,52 @@
+{
+  "id": "legacy-unsupported-scope",
+  "kind": "real-cli",
+  "consumer": "scope",
+  "issue": "unsupported-cross-method",
+  "synthetic": true,
+  "formal": false,
+  "oracle": {
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "bytes": 16,
+    "size": "2x2",
+    "ffmpegPillowExact": true
+  },
+  "probe": {
+    "exit": 2,
+    "signal": null,
+    "error": null,
+    "stdoutSha256": "06e9981ab853397a91521664a2ab5ab374725f36ee783eb84ae3ca22899c2907",
+    "stderrSha256": "6083359753a7aa0e6cd09a70d3056f3104ab6d6b30ffc2559626cc97e1fb9301"
+  },
+  "syntheticReviewMarkersOnly": true,
+  "rejectionStage": "reviewed-final-consumer",
+  "cli": {
+    "exit": 0,
+    "signal": null,
+    "error": null,
+    "stdoutSha256": "585f10d038ccf64b5b70bc02a8a6216f3fa5532e1727d5e1d21737277f8acf8c",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "receiptByteExact": false,
+  "receiptBeforeSha256": "9e0fe36d482eac6138ae7e7cf8116c5dfac1706a95869a3a7f83a9d148ea3901",
+  "receiptAfterSha256": "fc63726dd1cae44c61040b4807ececad7a6a9b10ca4f20c8dfc087dd08cd8dac",
+  "priorCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "2x2",
+    "method": "ffmpeg_rgba_pixels",
+    "raw_length": 16
+  },
+  "afterCover": {
+    "rel": "cards/cover.png",
+    "hash": "0d1017f1f16e24a50527eddbb58a5ecf9119e425cc125e20b8fccfaafd05c3fa",
+    "size": "2x2",
+    "method": "ffmpeg_rgba_pixels",
+    "raw_length": 16
+  },
+  "cardsBefore": 4,
+  "cardsAfter": 6,
+  "expectedByContract": "valid unsupported same-method ffmpeg legacy accepts exit0; ordinary receipt exact / scope appends two only",
+  "counterexampleReproduced": true,
+  "harnessChecksPassed": true
+}

@@ -1,0 +1,98 @@
+{
+  "at": "2026-10-24T03:40:39.363495+00:00",
+  "rgExit": 0,
+  "roots": [
+    "/home/chenkuichen/app/jcv-podcast",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "/home/chenkuichen/.config/jcv-development",
+    "/home/chenkuichen/.config/systemd/user",
+    "/etc/systemd/system",
+    "/home/chenkuichen/app/test/scripts",
+    "/home/chenkuichen/app/test/.tmp/codex-handoffs",
+    "/home/chenkuichen/app/jcv-agent-bridge",
+    "/home/chenkuichen/app/jcv-podcast-formal",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c08-b1-b3-review-20261023",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c08-historical-extra-review-20261023",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-r2-20261024",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-row-retention-r4-20261024",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-20261024",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-fresh-s1-review-20261024",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-review-20261024",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r2-20261024",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r3-20261024",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023"
+  ],
+  "hits": [
+    {
+      "worktree": "/mnt/data/worktrees/p3-friday-r6-integrated",
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/disk-cleanup-2026-10-18/worktree_cleanup.py",
+      "line": 132,
+      "classification": "ARCHIVED_REVIEW_CODE"
+    },
+    {
+      "worktree": "/mnt/data/worktrees/p3-friday-r6-fixture",
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r7-ci-verify.py",
+      "line": 10,
+      "classification": "ARCHIVED_REVIEW_CODE"
+    },
+    {
+      "worktree": "/mnt/data/worktrees/p3-friday-r7-journal",
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r7-test.py",
+      "line": 5,
+      "classification": "ARCHIVED_REVIEW_CODE"
+    },
+    {
+      "worktree": "/mnt/data/worktrees/p3-friday-r7-journal",
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r7-launch-review.py",
+      "line": 6,
+      "classification": "ARCHIVED_REVIEW_CODE"
+    },
+    {
+      "worktree": "/mnt/data/worktrees/p3-friday-r6-fixture",
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/bug-ledger-r25-friday-audit.py",
+      "line": 12,
+      "classification": "ARCHIVED_REVIEW_CODE"
+    },
+    {
+      "worktree": "/mnt/data/worktrees/p3-friday-r7-journal",
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r8-ci-verify.py",
+      "line": 10,
+      "classification": "ARCHIVED_REVIEW_CODE"
+    },
+    {
+      "worktree": "/mnt/data/worktrees/p3-friday-r6-integrated",
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r6-resolve-integration.py",
+      "line": 3,
+      "classification": "ARCHIVED_REVIEW_CODE"
+    },
+    {
+      "worktree": "/mnt/data/worktrees/p3-friday-r7-journal",
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r7-claude-probe-journal.mjs",
+      "line": 7,
+      "classification": "ARCHIVED_REVIEW_CODE"
+    },
+    {
+      "worktree": "/mnt/data/worktrees/p3-friday-r7-journal",
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r7-claude-probe-journal.mjs",
+      "line": 8,
+      "classification": "ARCHIVED_REVIEW_CODE"
+    },
+    {
+      "worktree": "/mnt/data/worktrees/p3-friday-r7-journal",
+      "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/friday-r7-claude-probe-journal.mjs",
+      "line": 12,
+      "classification": "ARCHIVED_REVIEW_CODE"
+    }
+  ],
+  "fullMatchedLinesOmitted": true,
+  "priorMetadataCount": {
+    "/mnt/data/worktrees/p3-friday-r6-fixture": 628,
+    "/mnt/data/worktrees/p3-friday-r6-integrated": 2366,
+    "/mnt/data/worktrees/p3-friday-r7-journal": 164
+  },
+  "archive": "worktrees-large-raws.tar.gz",
+  "archiveMember": "worktrees-references.json"
+}

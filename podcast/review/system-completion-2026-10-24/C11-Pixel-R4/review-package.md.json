@@ -1,0 +1,14 @@
+{
+  "report": {
+    "path": "REPORT.md",
+    "bytes": 7180,
+    "sha256": "d7f7c3f030d96f7da0a966d3bf6bf3052ebd3acf4c19db1fc28a03661697d7a8"
+  },
+  "package": {
+    "path": "review-package.json",
+    "bytes": 4887,
+    "sha256": "57f57f8c947777b06ca9776a83838240427d9f00db4ff99e0e3cbbc4a509d87f"
+  },
+  "allStreamsTerminalBeforeFixed": true,
+  "fixedAt": "2026-10-24T03:53:38.644280+00:00"
+}

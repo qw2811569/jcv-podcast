@@ -1,0 +1,16 @@
+{
+  "observations13": {
+    "helperClassifications": 2,
+    "finalConsumerCalls": 11,
+    "allExpectationsMet": true,
+    "receiptByteExact": true
+  },
+  "positiveConsumers4": {
+    "supportedLegacyToPortable": 2,
+    "validUnsupportedSameMethod": 2,
+    "allExit0": true
+  },
+  "uniqueCoverageNotSummed": true,
+  "synthetic": true,
+  "formal": false
+}

@@ -1,0 +1,97 @@
+{
+  "id": "controller-cli-ordinary-no-external",
+  "synthetic": true,
+  "reviewMarkersSynthetic": true,
+  "formal": false,
+  "sourceSha256": "948aad6999ce054693b480c067de8595ab685d265f45926205a8042136d807b1",
+  "node": "v24.13.1",
+  "external": [
+    {
+      "rel": "cards/card.png",
+      "rgbaBytes": 16,
+      "rgbaSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+      "ffmpeg": {
+        "exit": 0,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pillow": {
+        "exit": 0,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+        "stderrSha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+      }
+    },
+    {
+      "rel": "cards/cover.png",
+      "rgbaBytes": 16,
+      "rgbaSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+      "ffmpeg": {
+        "exit": 0,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pillow": {
+        "exit": 0,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+        "stderrSha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+      }
+    },
+    {
+      "rel": "cards/matrix.png",
+      "rgbaBytes": 16,
+      "rgbaSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+      "ffmpeg": {
+        "exit": 0,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pillow": {
+        "exit": 0,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+        "stderrSha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+      }
+    },
+    {
+      "rel": "cards/reveal.png",
+      "rgbaBytes": 16,
+      "rgbaSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+      "ffmpeg": {
+        "exit": 0,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pillow": {
+        "exit": 0,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "5b36ab9b01397ece79a32095ceaf20405b4528aedc95a74c4679986017a1e1b8",
+        "stderrSha256": "9141880f8a0cebaec8813f9b25073e484d9a382a3849723c2c8a087ac131e52b"
+      }
+    }
+  ],
+  "cli": {
+    "exit": 0,
+    "signal": null,
+    "error": null,
+    "stdoutSha256": "fab68cacbecb1c0c9d5938b00f510c60d564dc49845ab322867af82cede758e4",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "receiptBeforeSha256": "43286ea36e55f53b75f73643b99f1571429e03c2b61e4eedf716ffb178066bc9",
+  "receiptAfterSha256": "43286ea36e55f53b75f73643b99f1571429e03c2b61e4eedf716ffb178066bc9",
+  "receiptUnchanged": true,
+  "pass": true
+}

@@ -1,0 +1,15 @@
+{
+  "started_at": "2026-10-24T03:35:42.229061+00:00",
+  "finished_at": "2026-10-24T03:35:42.233029+00:00",
+  "exit": 0,
+  "argv": [
+    "git",
+    "rev-parse",
+    "HEAD"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r4-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R4/baseline-local.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R4/baseline-local.stderr",
+  "stdout_sha256": "6462ac166ec79817c3d8225a177ce6d2f234140dfac254e8fbeea61b10ec6cd1",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

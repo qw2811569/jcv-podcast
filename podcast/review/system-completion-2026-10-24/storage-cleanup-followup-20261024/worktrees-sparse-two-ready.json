@@ -1,0 +1,130 @@
+{
+  "at": "2026-10-24T03:35:57.670844+00:00",
+  "status": "TWO_SPARSE_CANDIDATES_READONLY_EXACT_BLOBS_CHECK_RULES",
+  "rows": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-a-reading-permission",
+      "head": "0e921969694ba18b5ab52720ffd44058f5ac85ab",
+      "branch": "ep65-r6-a-reading-permission",
+      "commonGit": "/home/chenkuichen/app/jcv-podcast/.git",
+      "archiveInventoryIndex": 23,
+      "archiveMember": "worktrees-inventory.json",
+      "existingSparse": {
+        "core.sparseCheckout": null,
+        "core.sparseCheckoutCone": null
+      },
+      "existingSparsePatternPath": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/ep65-r6-a-reading-permission/info/sparse-checkout",
+      "existingSparsePatternExists": false,
+      "workingStatusBeforeAfterExact": true,
+      "statusSha256": "5b7b8e6b05d37b79fe13522737d4ae4999605257dc3bec6a73dbe452eb5740ad",
+      "trackedDirtyCount": 2,
+      "nonGitCount": 0,
+      "statusNativeRecords": [
+        " M podcast/tools/ep65-app-reading.py",
+        " M podcast/tools/ep65-app-reading.test.py"
+      ],
+      "assetCount": 127,
+      "potentialAllocatedBytes": 51511296,
+      "assetManifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/worktrees-sparse-ep65-r6-a-reading-permission-assets.json.gz",
+      "assetManifestSha256": "560051b02ecbb30d169e026794b7e7f09d6a19fa0dfe1ad5b981ce72c513fa95",
+      "patternFile": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/worktrees-sparse-ep65-r6-a-reading-permission.patterns",
+      "patternSha256": "21929a35d0bbb812d177d7ed277bb0ef66dac2e874f9bc73652b9b5d6aeb5246",
+      "nativeCheckRulesExit": 0,
+      "exactExcludedSetMatched": true,
+      "everyOtherTrackedPathIncluded": true,
+      "totalTrackedPaths": 4865,
+      "retainedTrackedPaths": 4738,
+      "activeReferences": [],
+      "externalCodeReferences": [],
+      "canonicalAliases": [],
+      "protectionCheck": "not explicit protected; no active process/code reference/canonical alias in preserved snapshots; root must fresh-check",
+      "uniqueUntrackedIgnoredDirtyAndAllReviewRawRetained": true,
+      "applyArgv": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-a-reading-permission",
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "--stdin"
+      ],
+      "applyStdinFile": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/worktrees-sparse-ep65-r6-a-reading-permission.patterns",
+      "restoreArgv": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-a-reading-permission",
+        "sparse-checkout",
+        "disable"
+      ],
+      "actualRemovedBytes": 0
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-app-intake",
+      "head": "0e921969694ba18b5ab52720ffd44058f5ac85ab",
+      "branch": "fix/ep65-r6-app-intake-20261018",
+      "commonGit": "/home/chenkuichen/app/jcv-podcast/.git",
+      "archiveInventoryIndex": 24,
+      "archiveMember": "worktrees-inventory.json",
+      "existingSparse": {
+        "core.sparseCheckout": null,
+        "core.sparseCheckoutCone": null
+      },
+      "existingSparsePatternPath": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/ep65-r6-app-intake/info/sparse-checkout",
+      "existingSparsePatternExists": false,
+      "workingStatusBeforeAfterExact": true,
+      "statusSha256": "a4da296a697a74cdb8624876b2864ff2a3fe9c8e620fb55f429bf990955f3fd8",
+      "trackedDirtyCount": 1,
+      "nonGitCount": 4,
+      "statusNativeRecords": [
+        " M podcast/tools/ep65-flow.mjs",
+        "?? node_modules",
+        "?? podcast/tools/ep65-app-receive.fixtures.mjs",
+        "?? podcast/tools/ep65-app-receive.mjs",
+        "?? podcast/tools/ep65-app-receive.test.mjs"
+      ],
+      "assetCount": 127,
+      "potentialAllocatedBytes": 51503104,
+      "assetManifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/worktrees-sparse-ep65-r6-app-intake-assets.json.gz",
+      "assetManifestSha256": "afe73b3f165cc3165b19324123bb3350c3b6834ed9dfdbd38a2651fae706aa4a",
+      "patternFile": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/worktrees-sparse-ep65-r6-app-intake.patterns",
+      "patternSha256": "21929a35d0bbb812d177d7ed277bb0ef66dac2e874f9bc73652b9b5d6aeb5246",
+      "nativeCheckRulesExit": 0,
+      "exactExcludedSetMatched": true,
+      "everyOtherTrackedPathIncluded": true,
+      "totalTrackedPaths": 4865,
+      "retainedTrackedPaths": 4738,
+      "activeReferences": [],
+      "externalCodeReferences": [],
+      "canonicalAliases": [],
+      "protectionCheck": "not explicit protected; no active process/code reference/canonical alias in preserved snapshots; root must fresh-check",
+      "uniqueUntrackedIgnoredDirtyAndAllReviewRawRetained": true,
+      "applyArgv": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-app-intake",
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "--stdin"
+      ],
+      "applyStdinFile": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/worktrees-sparse-ep65-r6-app-intake.patterns",
+      "restoreArgv": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-r6-app-intake",
+        "sparse-checkout",
+        "disable"
+      ],
+      "actualRemovedBytes": 0
+    }
+  ],
+  "potentialAllocatedBytes": 103014400,
+  "actualRemovedBytes": 0,
+  "sourceReviewRawDirtyUntrackedIgnoredRetained": true,
+  "allUidProcessSnapshotAt": "2026-10-24T03:29:28.487359+00:00",
+  "referenceSnapshot": "worktrees-sparse-code-references.json",
+  "aliasSnapshot": "worktrees-sparse-aliases.json",
+  "rootFreshChecksRequired": true,
+  "priorSmallBatchSummaryOmittedSuccessfulRows": true,
+  "correction": "this separate bounded receipt restores two verified successful rows; no WT/config/ref mutated"
+}

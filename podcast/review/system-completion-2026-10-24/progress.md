@@ -19,7 +19,7 @@ Task1 C14-CI: R5十二source已窄採；最終同版四required CI/native/formal
 Task2 C04-C05: R4 source已採完整九實變；全C04/native/formal仍待
 Task3 C08: source accepted622f12；native web／real-episode往返仍待驗
 Task3a C02-S1: source acceptedf709ca7c；C04/C14依賴已採，S2 v2 scope正追加原Pi設計覆核，尚未派實作
-Task3b C11-Pixel: R3原Pi僅T1 test blocker REJECT；Node24完整169/168/1/0skip保留，R4一test hunk窄修準備中，source未採
+Task3b C11-Pixel: R4原Pi SOURCE_PIXEL_DECODER_ACCEPTED，完整四source窄採；169/169/0skip與真Pillow route，fullC11/native/formal仍待
 Task4 exact integration/CI/native: pending
 Task5 live/native product: pending
 Task6 closeout73: pending
@@ -103,3 +103,11 @@ C14 R5原Pi f689ba75已正常MCP完成ACCEPT_NARROW，root保存真native envelo
 C11 R3原Pi5100 native03:22:57.173Z REJECT，R2 F1-F3已修，唯一T1在test1935–1944未固定Pillow route，實際同method ffmpeg合法exit0卻期待1。原完整Node24兩suite169/168PASS/1FAIL/0skip/exit1保留，原13觀測及4正例不抵。root15審件/四sourcefresh exact，nativefinal已存後精確idlechild3684594/PPID2928632/start102936794/無children在03:32SIGTERM，MCP isErrortrue原envelope另保，native結論不改。授權下一R4只此test hunk child-local兩shim/route assertions；保python/expected1/receipt及三source，不能本機改production、全域禁ffmpeg、skip或改期待。使用新約42MB sparse控制樹，不建完整900MB副本。
 
 S2 scope v2設計包已具體：原24＋17必要production窄hunk（41existing paths＋new binding），43具名actual write/spawn fencing邊界。真官方metadata發現v2無法表達TPEx日期精度與10/24真retrieved，兩真API反例均拒且zero writes；forward明示新版sourcebundle/issuance表示，舊v2/S1與固定v3政策不改、不補造published時分/倒填retrieved。原Pi05a設計覆核後才派Cloud；fullDone需合法adoption後future STOCK正常producer→issuance/checker→allconsumer及雙process nextMutationStopped，不以安全拒或非金融profile代替。
+
+容量催清已終局：本次再回收6487638016B（6.49GB），加前次合12615839744B（12.62GB）。包含4root/3data舊WT均no-force退休，branches/commits/recovery argv全保；2dirty舊WT只sparse掉254張逐blob等HEAD圖片，9480其餘leaf bytes/inodes與dirty/untracked/ignored全exact。唯一外部r8生成node_modules link改直連同canonical object，依賴anchors與target保。自有膨脹raw壓縮另回收102285312B不計headline。最後df snapshot root34742366208B/data11208536064B，不混歸因。storage-cleanup-followup-20261024/root-final-cleanup-summary.json；C11R4控制樹42.31MB，不再fullcopy。
+
+C11 R4原Pi5100 native04:02:40.562Z SOURCE_PIXEL_DECODER_ACCEPTED，MCP正常完成isErrorfalse；T1 child-local真Pillow10.2.0/current rgba_pixels對prior ffmpeg_rgba_pixels，expected1/receipt exact保。controller唯一完整Node24兩suite169/169/0fail/0skip/exit0（16376B/SHA4005fc6b），fresh原13（2helper+11consumer）與4positives各自通，不加成unique。作者中途regex/full RED、兩次full偏離原一次指示、PILLOW_NOT_EXERCISED等原件/品質限制保；R3 REJECT不改。root fresh422件1355831B及四pins/25Pi原件，原受審完整四delta47232B/SHA1c6cc697c5011ff3b9765d9b9b38590284c23b2b817f2c022ea9653448105352精確apply，24protected C04/C14/S1及allrefs全穩。prepared controller誤把4repo-relative source pins當review-relative的resolver缺口，root另存新版綁exact候選四path/保25localartifact confinement，共29entries全核；原prepared腳本保且未執行，沒有丟pin/改production斷言。C11-R4-root-adoption/root-decision.json；fullC11/legacyR6/phase6/EP64額度/native/staging/formal均未簽。
+
+Final closure唯讀預檢已封：VM511保留並應補已採event-runtime-scope、podcast-source-freeze及新採pngdecoder，最低514（尚未算S2）；Friday196→198。八existing runtimeSHA已漂移，加inventory/package/checker必要重pin在最終合版處理。已採C04/C08四directtests及C11兩directtests需加入required selector，M1 body/SOURCE28/native36/45+50保；S2 actual source回收後才決定最終rows。C14-final-closure-preflight/REPORT.md，沒有重用507或執行hardcoded old exporter/repinner。
+
+P2 owner03:50:27Z原生GitHub metadata新讀回PR5仍48110ae0e441e1f9e9148e658ce94f13885f709f/open/draft/unmerged；無新same-source/native交付、亦無reauth錯誤，PR body舊CI只authorreport。沒有修改外部checkout/催訊/合PR。closeout-audit/current-refresh-20261024已更新6項窄狀態，原73/原9已驗/新增closed0均保，真ASR/Drive/容量已不再誤報缺席；cost全量仍unknown。

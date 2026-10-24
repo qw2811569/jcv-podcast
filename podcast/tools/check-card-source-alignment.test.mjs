@@ -63,8 +63,8 @@ function makeRealPng(width, height, pixels, { level = 9 } = {}) {
   const idat = zlib.deflateSync(raw, { level })
   return Buffer.concat([sig, pngChunk('IHDR', ihdr), pngChunk('IDAT', idat), pngChunk('IEND', Buffer.alloc(0))])
 }
-const BASE_PIXELS = [[40, 90, 140, 255], [200, 60, 20, 255], [30, 160, 70, 255], [220, 200, 30, 255]]
-const CHANGED_PIXELS = [[41, 90, 140, 255], [200, 60, 20, 255], [30, 160, 70, 255], [220, 200, 30, 255]]
+const BASE_PIXELS = [[40, 90, 140, 0], [200, 60, 20, 255], [30, 160, 70, 255], [220, 200, 30, 255]]
+const CHANGED_PIXELS = [[41, 90, 140, 0], [200, 60, 20, 255], [30, 160, 70, 255], [220, 200, 30, 255]]
 const makeDefaultPng = () => makeRealPng(2, 2, BASE_PIXELS)
 // 同一份像素、不同壓縮等級＋多一個 tEXt metadata chunk：檔案 bytes 不同，解碼出的
 // RGBA 完全相同——用來證明 gate 比對的是「像素」不是「檔案」，不會被無害的重壓縮/加註解誤判。
@@ -87,6 +87,23 @@ const makeSamePixelDifferentEncodingPng = (comment = 'same pixels, different byt
   return Buffer.concat([sig, pngChunk('IHDR', ihdr), text, pngChunk('IDAT', idat), pngChunk('IEND', Buffer.alloc(0))])
 }
 const makeChangedPixelPng = () => makeRealPng(2, 2, CHANGED_PIXELS)
+const makePalettePng = () => {
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(2); ihdr.writeUInt32BE(2, 4); ihdr[8] = 8; ihdr[9] = 3
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), pngChunk('IHDR', ihdr),
+    pngChunk('PLTE', Buffer.from(BASE_PIXELS.flatMap(([r, g, b]) => [r, g, b]))),
+    pngChunk('tRNS', Buffer.from(BASE_PIXELS.map((pixel) => pixel[3]))),
+    pngChunk('IDAT', zlib.deflateSync(Buffer.from([0, 0, 1, 0, 2, 3]))), pngChunk('IEND', Buffer.alloc(0)),
+  ])
+}
+const makeMalformedPaletteTrnsPng = () => {
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(2); ihdr.writeUInt32BE(2, 4); ihdr[8] = 8; ihdr[9] = 3
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), pngChunk('IHDR', ihdr),
+    pngChunk('PLTE', Buffer.from([40, 90, 140])), pngChunk('tRNS', Buffer.from([255, 0])),
+    pngChunk('IDAT', zlib.deflateSync(Buffer.from([0, 0, 0, 0, 0, 0]))), pngChunk('IEND', Buffer.alloc(0)),
+  ])
+}
 
 function makeFixture(t, { badAsset = false, episode = 'ep44' } = {}) {
   const podcastDir = fs.mkdtempSync(path.join(os.tmpdir(), 'card-reconcile-'))
@@ -1807,15 +1824,36 @@ test('EP52 scope 擴充拒絕：prior 卡圖尺寸改變必紅', (t) => {
   assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
 })
 
-// 拿掉 ffmpeg：PATH 最前面放必失敗的 ffmpeg／ffprobe 替身。只限縮成 /usr/bin:/bin 不夠——Linux 的 apt
-// ffmpeg 就裝在 /usr/bin，hosted CI 上方法根本沒變。兩種退路各自是必跑的一條（Codex R9 I1）：
-// 真解碼對真解碼（ffmpeg_rgba_pixels 對 PIL 的 rgba_pixels）不能因環境沒 PIL 就改測另一件事。
-function rejectAfterDecoderChange(t, { shimPython3 }) {
-  const { fixture, receiptPath, beforeReceipt } = makeScopeExtensionFixture(t)
-  const priorReceipt = JSON.parse(beforeReceipt.toString('utf8'))
-  assert.equal(priorReceipt.cards[0]?.method, 'ffmpeg_rgba_pixels', beforeReceipt.toString('utf8'))
+for (const [label, mutate] of [
+  ['unknown method', (card) => { card.method = 'mystery_pixels' }],
+  ['missing size', (card) => { delete card.size }],
+  ['noncanonical leading-zero size', (card) => { card.size = '02x2' }],
+  ['non-string size', (card) => { card.size = 4 }],
+  ['raw length mismatch', (card) => { card.raw_length = 15 }],
+]) test(`EP52 scope 擴充拒絕 prior pixel metadata：${label}`, (t) => {
+  const { fixture, receiptPath } = makeScopeExtensionFixture(t)
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8')); mutate(receipt.cards[0])
+  fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`); const before = fs.readFileSync(receiptPath)
   const second = addScopeDir(fixture, '大小事後來呢', { names: ['cover', 'reveal'] })
   writeStrictDeliverables(fixture, { ...FIRST_SCOPE_ROLE, weekly_event_review: second.descriptor })
+  const rejected = runScopeExtendDirect(fixture)
+  assert.equal(rejected.status, 1, `${rejected.stdout}${rejected.stderr}`)
+  assert.deepEqual(fs.readFileSync(receiptPath), before)
+})
+
+// Synthetic prior 使用固定 knownRGBA oracle（另由作者在有 external 的環境核 ffmpeg/Pillow）；
+// receipt 只遷移 legacy method label，hash/size/raw length 均保持首次 portable record 的已知值。
+function legacyPriorThenPortable(t, { unsupported = false, shimPython3 = false }) {
+  const { fixture, receiptPath, beforeReceipt } = makeScopeExtensionFixture(t)
+  const priorReceipt = JSON.parse(beforeReceipt)
+  const knownRgba = Buffer.from(BASE_PIXELS.flat())
+  assert.equal(priorReceipt.cards[0].hash, sha(knownRgba))
+  assert.equal(priorReceipt.cards[0].size, '2x2'); assert.equal(priorReceipt.cards[0].raw_length, knownRgba.length)
+  for (const card of priorReceipt.cards) card.method = 'ffmpeg_rgba_pixels'
+  fs.writeFileSync(receiptPath, `${JSON.stringify(priorReceipt, null, 2)}\n`)
+  const second = addScopeDir(fixture, '大小事後來呢', { names: ['cover', 'reveal'] })
+  writeStrictDeliverables(fixture, { ...FIRST_SCOPE_ROLE, weekly_event_review: second.descriptor })
+  if (unsupported) fs.writeFileSync(path.join(fixture.cardDir, 'cover.png'), makePalettePng())
   const shims = fs.mkdtempSync(path.join(os.tmpdir(), 'no-ffmpeg-'))
   t.after(() => fs.rmSync(shims, { recursive: true, force: true }))
   for (const name of ['ffmpeg', 'ffprobe', ...(shimPython3 ? ['python3'] : [])]) {
@@ -1823,26 +1861,122 @@ function rejectAfterDecoderChange(t, { shimPython3 }) {
   }
   const env = { ...process.env, PATH: `${shims}:/usr/bin:/bin`, NODE_OPTIONS: '--jitless' }
   const tool = path.join(fixture.podcastDir, 'tools', 'check-card-source-alignment.mjs')
-  const rejected = spawnSync(process.execPath, [
-    tool, 'ep52', '--record', '--scope-extend', '--reason', '測試解碼方式不同',
-  ], { cwd: fixture.podcastDir, encoding: 'utf8', env, timeout: 30_000 })
-  return { env, rejected, all: `${rejected.stdout}${rejected.stderr}`, receiptPath, beforeReceipt }
+  const run = (...args) => spawnSync(process.execPath, [tool, 'ep52', ...args], { cwd: fixture.podcastDir, encoding: 'utf8', env, timeout: 30_000 })
+  return { fixture: { ...fixture, run }, receiptPath, priorBytes: fs.readFileSync(receiptPath) }
 }
 
-test('EP52 scope 擴充拒絕：prior 卡圖改用 PIL 真解碼（rgba_pixels）也不能跨方法宣稱未變', (t) => {
-  const pilCheck = spawnSync('/usr/bin/python3', ['-c', 'import PIL'], { stdio: 'ignore' })
-  assert.equal(pilCheck.status, 0, '這條必跑：需要 /usr/bin/python3 裝 Pillow（hosted CI 由「Install ffmpeg and Pillow」步驟提供），不得退成 fallback 版本')
-  const { rejected, all, receiptPath, beforeReceipt } = rejectAfterDecoderChange(t, { shimPython3: false })
-  assert.equal(rejected.status, 1, all)
-  assert.ok(all.includes('prior 卡圖 cards/cover.png 的解碼方式與 receipt 不同（ffmpeg_rgba_pixels／rgba_pixels），無法證明未變'), all)
-  assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
+test('EP52 scope 擴充：known legacy prior 與 portable current 同 RGBA/尺寸可跨 known pixel family', (t) => {
+  const { fixture, receiptPath } = legacyPriorThenPortable(t, {})
+  const accepted = runScopeExtend(fixture, receiptPath, { reason: 'known raw RGBA family migration' })
+  assert.equal(accepted.status, 0, `${accepted.stdout}${accepted.stderr}`)
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+  assert.equal(receipt.cards.find((card) => card.rel === 'cards/cover.png')?.method, 'rgba_pixels')
 })
 
-test('EP52 scope 擴充拒絕：prior 卡圖退化成檔案 bytes（file_bytes_fallback）時無法宣稱未變', (t) => {
-  const { rejected, all, receiptPath, beforeReceipt } = rejectAfterDecoderChange(t, { shimPython3: true })
+test('EP52 scope 擴充拒絕：有效但 unsupported palette PNG 無 external 時不得把 file bytes 跨成 pixels', (t) => {
+  const { fixture, receiptPath, priorBytes } = legacyPriorThenPortable(t, { unsupported: true, shimPython3: true })
+  const rejected = fixture.run('--record', '--scope-extend', '--reason', 'unsupported 不可跨 family')
+  const all = `${rejected.stdout}${rejected.stderr}`
   assert.equal(rejected.status, 1, all)
-  assert.ok(all.includes('prior 卡圖 cards/cover.png 的解碼方式與 receipt 不同（ffmpeg_rgba_pixels／file_bytes_fallback），無法證明未變'), all)
-  assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
+  assert.match(all, /未知或不同 family 的解碼方式（ffmpeg_rgba_pixels／file_bytes_fallback）/)
+  assert.deepEqual(fs.readFileSync(receiptPath), priorBytes)
+})
+
+test('EP52 scope 擴充拒絕：unsupported palette 經 Pillow 不得取得新跨 method 權限', (t) => {
+  const { fixture, receiptPath, priorBytes } = legacyPriorThenPortable(t, { unsupported: true })
+  const receipt = JSON.parse(priorBytes); receipt.cards[0].supported_static = true
+  fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`); const before = fs.readFileSync(receiptPath)
+  const rejected = fixture.run('--record', '--scope-extend', '--reason', 'unsupported Pillow 不可跨 method')
+  assert.equal(rejected.status, 1, `${rejected.stdout}${rejected.stderr}`)
+  assert.match(`${rejected.stdout}${rejected.stderr}`, /跨解碼方式只允許 current portable supported-static PNG|ffmpeg_rgba_pixels／file_bytes_fallback/)
+  assert.deepEqual(fs.readFileSync(receiptPath), before)
+})
+
+test('EP52 scope 擴充：malformed palette tRNS is terminal and receipt remains byte exact', (t) => {
+  const { fixture, receiptPath } = makeScopeExtensionFixture(t)
+  const second = addScopeDir(fixture, '大小事後來呢', { names: ['cover', 'reveal'] })
+  writeStrictDeliverables(fixture, { ...FIRST_SCOPE_ROLE, weekly_event_review: second.descriptor })
+  fs.writeFileSync(path.join(fixture.cardDir, 'cover.png'), makeMalformedPaletteTrnsPng())
+  const before = fs.readFileSync(receiptPath); const rejected = runScopeExtendDirect(fixture)
+  assert.equal(rejected.status, 1, `${rejected.stdout}${rejected.stderr}`)
+  assert.match(`${rejected.stdout}${rejected.stderr}`, /tRNS exceeds PLTE entries/)
+  assert.deepEqual(fs.readFileSync(receiptPath), before)
+})
+
+test('ordinary verify：known legacy pixel family 與 portable current 同 hash/size/raw length 可比', (t) => {
+  const fixture = makeFixture(t)
+  assert.equal(fixture.run('--record').status, 0)
+  const receiptPath = path.join(fixture.epDir, 'card-render-receipt.json')
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+  receipt.cards[0].method = 'ffmpeg_rgba_pixels'
+  fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`)
+  const verified = fixture.run()
+  assert.equal(verified.status, 0, `${verified.stdout}${verified.stderr}`)
+})
+
+for (const [label, mutate, expected] of [
+  ['unknown method 即使 label/hash 相同仍拒絕', (card) => { card.method = 'mystery_pixels' }, /未知或不同 family/],
+  ['missing size 拒絕', (card) => { delete card.size }, /缺少或非法 canonical 像素尺寸/],
+  ['leading-zero size 拒絕', (card) => { card.size = '02x2' }, /缺少或非法 canonical 像素尺寸/],
+  ['non-string size 拒絕', (card) => { card.size = 4 }, /缺少或非法 canonical 像素尺寸/],
+  ['zero size 拒絕', (card) => { card.size = '0x2' }, /缺少或非法 canonical 像素尺寸/],
+  ['偽同 hash 但 dimensions 不同仍拒絕', (card) => { card.size = '1x4' }, /尺寸變了/],
+  ['非法 raw length 拒絕', (card) => { card.raw_length = 15 }, /raw length/],
+]) test(`ordinary verify：${label}`, (t) => {
+  const fixture = makeFixture(t)
+  assert.equal(fixture.run('--record').status, 0)
+  const receiptPath = path.join(fixture.epDir, 'card-render-receipt.json')
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8')); mutate(receipt.cards[0])
+  fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`)
+  const rejected = fixture.run(); const all = `${rejected.stdout}${rejected.stderr}`
+  assert.equal(rejected.status, 1, all); assert.match(all, expected)
+})
+
+test('ordinary verify：unsupported palette 經 Pillow 不得取得新跨 method 權限', (t) => {
+  const fixture = makeFixture(t); assert.equal(fixture.run('--record').status, 0)
+  const receiptPath = path.join(fixture.epDir, 'card-render-receipt.json')
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8')); receipt.cards[0].method = 'ffmpeg_rgba_pixels'; receipt.cards[0].supported_static = true
+  const knownRgba = Buffer.from(BASE_PIXELS.flat())
+  assert.equal(receipt.cards[0].hash, sha(knownRgba)); assert.equal(receipt.cards[0].size, '2x2'); assert.equal(receipt.cards[0].raw_length, knownRgba.length)
+  fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`); const before = fs.readFileSync(receiptPath)
+  fs.writeFileSync(path.join(fixture.cardDir, 'card.png'), makePalettePng())
+  const shims = fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-no-ffmpeg-')); t.after(() => fs.rmSync(shims, { recursive: true, force: true }))
+  for (const name of ['ffmpeg', 'ffprobe']) fs.writeFileSync(path.join(shims, name), '#!/bin/sh\nexit 127\n', { mode: 0o755 })
+  const env = { ...process.env, PATH: `${shims}${path.delimiter}${process.env.PATH ?? ''}`, NODE_OPTIONS: '--jitless' }
+  const pillow = spawnSync('python3', ['-c', 'from PIL import Image; print(Image.__version__)'], { cwd: fixture.podcastDir, encoding: 'utf8', env, timeout: 30_000 })
+  assert.equal(pillow.error, undefined, pillow.error?.stack); assert.equal(pillow.signal, null); assert.ok(Number.isInteger(pillow.status), `${pillow.stdout}${pillow.stderr}`)
+  const hasPillow = pillow.status === 0
+  t.diagnostic(`Pillow capability: ${hasPillow ? `available (${pillow.stdout.trim()})` : `unavailable (exit ${pillow.status})`}`)
+  const tool = path.join(fixture.podcastDir, 'tools', 'check-card-source-alignment.mjs')
+  const rejected = spawnSync(process.execPath, [tool, 'ep44'], { cwd: fixture.podcastDir, encoding: 'utf8', env, timeout: 30_000 })
+  assert.equal(rejected.error, undefined, rejected.error?.stack); assert.equal(rejected.signal, null)
+  const all = `${rejected.stdout}${rejected.stderr}`; assert.equal(rejected.status, 1, all)
+  const expectedRoute = hasPillow ? 'rgba_pixels' : 'file_bytes_fallback'
+  t.diagnostic(`Observed current route: ${expectedRoute}; prior route: ffmpeg_rgba_pixels`)
+  assert.match(all, hasPillow
+    ? /record 用 ffmpeg_rgba_pixels／這台是 rgba_pixels（跨解碼方式只允許 current portable supported-static PNG）/
+    : /record 用 ffmpeg_rgba_pixels／這台是 file_bytes_fallback（未知或不同 family 的解碼方式（ffmpeg_rgba_pixels／file_bytes_fallback））/)
+  assert.deepEqual(fs.readFileSync(receiptPath), before)
+})
+
+test('ordinary verify：malformed palette tRNS is terminal and receipt remains byte exact', (t) => {
+  const fixture = makeFixture(t); assert.equal(fixture.run('--record').status, 0)
+  const receiptPath = path.join(fixture.epDir, 'card-render-receipt.json'); const before = fs.readFileSync(receiptPath)
+  fs.writeFileSync(path.join(fixture.cardDir, 'card.png'), makeMalformedPaletteTrnsPng())
+  const rejected = fixture.run(); assert.equal(rejected.status, 1, `${rejected.stdout}${rejected.stderr}`)
+  assert.match(`${rejected.stdout}${rejected.stderr}`, /tRNS exceeds PLTE entries/)
+  assert.deepEqual(fs.readFileSync(receiptPath), before)
+})
+
+test('ordinary verify：damaged PNG CRC is terminal and receipt remains byte exact', (t) => {
+  const fixture = makeFixture(t)
+  assert.equal(fixture.run('--record').status, 0)
+  const receiptPath = path.join(fixture.epDir, 'card-render-receipt.json'); const before = fs.readFileSync(receiptPath)
+  const damaged = Buffer.from(fixture.png); damaged[damaged.length - 1] ^= 1
+  fs.writeFileSync(path.join(fixture.cardDir, 'card.png'), damaged)
+  const rejected = fixture.run(); const all = `${rejected.stdout}${rejected.stderr}`
+  assert.notEqual(rejected.status, 0, all); assert.match(all, /PNG invalid: CRC IEND/)
+  assert.deepEqual(fs.readFileSync(receiptPath), before)
 })
 
 test('EP52 scope 擴充沒有新增任何卡時 fail closed 且 receipt bytes 不變', (t) => {

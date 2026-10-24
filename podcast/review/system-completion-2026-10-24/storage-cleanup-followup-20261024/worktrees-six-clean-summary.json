@@ -1,0 +1,203 @@
+{
+  "rows": [
+    {
+      "inventoryIndex": 17,
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-dev-cards",
+      "head": "05e80e06458efb78c07e17915358c9bf1606d606",
+      "branch": "",
+      "commonGit": "/home/chenkuichen/app/jcv-podcast/.git",
+      "allocatedBytes": 734490624,
+      "decision": "HOLD_LIVE_CODE_OR_ALIAS_REFERENCE",
+      "activeCount": 0,
+      "codeCount": 23,
+      "codeFirst": [
+        {
+          "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep64-dev-cards-2026-10-18/lanes/biaotai/extract-dom.mjs",
+          "line": 3
+        },
+        {
+          "file": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep64-dev-cards-2026-10-18/lanes/biaotai/prepare.py",
+          "line": 22
+        }
+      ],
+      "metadataCount": 166,
+      "aliasCount": 0,
+      "anchoredRefCount": 122,
+      "ancestor": true,
+      "recoveryCommand": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-dev-cards",
+        "05e80e06458efb78c07e17915358c9bf1606d606"
+      ]
+    },
+    {
+      "inventoryIndex": 42,
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-review-20261023",
+      "head": "fbbc71da1f279805af8006dd4d226eb851748411",
+      "branch": "p3/c06-prior-debt-runtime-r1-base-20261023",
+      "commonGit": "/home/chenkuichen/app/jcv-podcast/.git",
+      "allocatedBytes": 910385152,
+      "decision": "HOLD_LIVE_CODE_OR_ALIAS_REFERENCE",
+      "activeCount": 0,
+      "codeCount": 22,
+      "codeFirst": [
+        {
+          "file": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/builder-probe.mjs",
+          "line": 7
+        },
+        {
+          "file": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-ci-closure-r3-20261024/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs",
+          "line": 8
+        }
+      ],
+      "metadataCount": 154,
+      "aliasCount": 0,
+      "anchoredRefCount": 6,
+      "ancestor": false,
+      "recoveryCommand": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-review-20261023",
+        "fbbc71da1f279805af8006dd4d226eb851748411"
+      ]
+    },
+    {
+      "inventoryIndex": 54,
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-adapter-base-20261023",
+      "head": "8d95d274297ae1cd16a720796e67f03151aef07b",
+      "branch": "p3/event-runtime-adapter-base-20261023",
+      "commonGit": "/home/chenkuichen/app/jcv-podcast/.git",
+      "allocatedBytes": 911200256,
+      "decision": "SEALED_CLEAN_NEEDS_EXPLICIT_CLOSED_OR_REJECT_OWNER",
+      "activeCount": 0,
+      "codeCount": 0,
+      "codeFirst": [],
+      "metadataCount": 11,
+      "aliasCount": 0,
+      "anchoredRefCount": 2,
+      "ancestor": false,
+      "recoveryCommand": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-adapter-base-20261023",
+        "8d95d274297ae1cd16a720796e67f03151aef07b"
+      ]
+    },
+    {
+      "inventoryIndex": 60,
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024",
+      "head": "109fe585be7a80605f8aa537b350d1049d518ad1",
+      "branch": "p3/event-runtime-r2-review-20261024",
+      "commonGit": "/home/chenkuichen/app/jcv-podcast/.git",
+      "allocatedBytes": 932884480,
+      "decision": "HOLD_LIVE_CODE_OR_ALIAS_REFERENCE",
+      "activeCount": 0,
+      "codeCount": 8,
+      "codeFirst": [
+        {
+          "file": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R3-pi-review/prepare-witness.py",
+          "line": 3
+        },
+        {
+          "file": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-pi-review/consumer-probes.mjs",
+          "line": 8
+        }
+      ],
+      "metadataCount": 40,
+      "aliasCount": 0,
+      "anchoredRefCount": 2,
+      "ancestor": false,
+      "recoveryCommand": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024",
+        "109fe585be7a80605f8aa537b350d1049d518ad1"
+      ]
+    },
+    {
+      "inventoryIndex": 62,
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024",
+      "head": "b7bea80311e31c20f82f43118504a04bd31f88a8",
+      "branch": "p3/event-runtime-r3-review-20261024",
+      "commonGit": "/home/chenkuichen/app/jcv-podcast/.git",
+      "allocatedBytes": 934985728,
+      "decision": "HOLD_LIVE_CODE_OR_ALIAS_REFERENCE",
+      "activeCount": 0,
+      "codeCount": 31,
+      "codeFirst": [
+        {
+          "file": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/reference/r3-pi-consumer-probes.mjs",
+          "line": 8
+        },
+        {
+          "file": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r4-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4/reference/r3-pi-fixtures.mjs",
+          "line": 6
+        }
+      ],
+      "metadataCount": 84,
+      "aliasCount": 0,
+      "anchoredRefCount": 2,
+      "ancestor": false,
+      "recoveryCommand": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r3-review-20261024",
+        "b7bea80311e31c20f82f43118504a04bd31f88a8"
+      ]
+    },
+    {
+      "inventoryIndex": 72,
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/branch-close-20261016/worktree",
+      "head": "570e36036a995e5eae6bb8acb061b2f1791decfd",
+      "branch": "docs/close-editorial-valuation-v1-20261016",
+      "commonGit": "/home/chenkuichen/app/jcv-podcast/.git",
+      "allocatedBytes": 728858624,
+      "decision": "SEALED_CLEAN_NEEDS_EXPLICIT_CLOSED_OR_REJECT_OWNER",
+      "activeCount": 0,
+      "codeCount": 0,
+      "codeFirst": [],
+      "metadataCount": 113,
+      "aliasCount": 0,
+      "anchoredRefCount": 2,
+      "ancestor": false,
+      "recoveryCommand": [
+        "git",
+        "-C",
+        "/home/chenkuichen/app/jcv-podcast",
+        "worktree",
+        "add",
+        "--detach",
+        "/home/chenkuichen/app/jcv-podcast/.tmp/branch-close-20261016/worktree",
+        "570e36036a995e5eae6bb8acb061b2f1791decfd"
+      ]
+    }
+  ],
+  "processCoverage": {
+    "uid": 0,
+    "processes": 371,
+    "permissionDeniedCount": 0
+  },
+  "rootMustFreshCheck": true,
+  "actualRemovedBytes": 0
+}

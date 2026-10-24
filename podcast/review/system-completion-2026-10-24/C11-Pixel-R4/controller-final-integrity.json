@@ -1,0 +1,20 @@
+{
+  "state": "FROZEN_READY_FOR_ROOT_PI",
+  "source4Exact": true,
+  "threeOtherSourcesUnchangedFromR3": true,
+  "testOutsideCallbackExact": true,
+  "native52PostimagesExact": true,
+  "authorOriginals51Exact": true,
+  "originalR3Artifacts421Exact": true,
+  "originalR3Sources4Exact": true,
+  "protectedLegacySnapshotEntries": 429,
+  "snapshotCountsMayRepeatSamePath": true,
+  "rootC11PreimagesStillAcceptedBase": true,
+  "newDecoderAbsentFromRoot": true,
+  "authorDiff3250BytesPreserved": true,
+  "authorAndControllerDiffBodiesEqualExceptIndexAbbreviation": true,
+  "authorDiffIndexAbbreviation": 7,
+  "controllerIndexAbbreviation": 8,
+  "controllerSourceAuthorship": false,
+  "sourceAdopted": false
+}

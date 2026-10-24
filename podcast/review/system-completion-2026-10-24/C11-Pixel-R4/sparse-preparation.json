@@ -1,0 +1,98 @@
+{
+  "at": "2026-10-24T03:34:37.022538+00:00",
+  "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r4-20261024",
+  "base": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+  "branch": "p3/pixel-source-c11-r4-20261024",
+  "records": [
+    {
+      "argv": [
+        "git",
+        "worktree",
+        "add",
+        "--no-checkout",
+        "-b",
+        "p3/pixel-source-c11-r4-20261024",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r4-20261024",
+        "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Preparing worktree (new branch 'p3/pixel-source-c11-r4-20261024')\n"
+    },
+    {
+      "argv": [
+        "git",
+        "sparse-checkout",
+        "init",
+        "--no-cone"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r4-20261024",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "--stdin"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r4-20261024",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "read-tree",
+        "-mu",
+        "HEAD"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r4-20261024",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "-"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r4-20261024",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "-"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r4-20261024",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "du",
+        "-s",
+        "-B1",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r4-20261024"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "exit": 0,
+      "stdout": "42311680\t/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r4-20261024\n",
+      "stderr": ""
+    }
+  ],
+  "sourcePinsExactToR3": true,
+  "sparseAllocatedBytes": 42311680
+}

@@ -1,0 +1,4 @@
+report_json_valid=true
+diff_check=true
+ M podcast/tools/check-card-source-alignment.test.mjs
+?? podcast/review/system-completion-2026-10-24/C11-Pixel-R4/author/

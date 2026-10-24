@@ -1,0 +1,40 @@
+{
+  "state": "CONTRACT_ONLY_PENDING_REAL_PI_FINAL",
+  "actualGateFilename": "root-native-gate.json",
+  "actualGateMustNotExistUntilRootChecksTrueFinal": true,
+  "required": {
+    "state": "REAL_R4_PI_FINAL_VERIFIED",
+    "thread": "5100e09c-1137-4974-871a-387a868e7cc5",
+    "sourceDiffSha256": "1c6cc697c5011ff3b9765d9b9b38590284c23b2b817f2c022ea9653448105352",
+    "acceptedSourcePins": "exact adoption-inputs.json source array including bound preimages",
+    "nativeEnvelope": {
+      "path": "native-pi-envelope.json",
+      "bytes": "actual original integer",
+      "sha256": "actual original SHA256"
+    },
+    "summary": {
+      "path": "summary.json",
+      "bytes": "actual original integer",
+      "sha256": "actual original SHA256"
+    },
+    "reviewManifest": {
+      "path": "evidence-manifest.json",
+      "bytes": "actual original integer",
+      "sha256": "actual original SHA256"
+    },
+    "summaryVerdictPath": [
+      "verdict"
+    ],
+    "reviewManifestPinEntryCount": "actual recursively discovered path/bytes/sha256 entries count, not guessed or unique file claim",
+    "nativeFinalTimestamp": "true provider final time if actually supplied, otherwise null",
+    "rootObservation": "true root wait completion observation, never inferred provider timestamp"
+  },
+  "requiredReviewDirectory": "../C11-R4-pi-source-review/",
+  "nativeMustBe": {
+    "isError": false,
+    "structuredContent.threadId": "5100e09c-1137-4974-871a-387a868e7cc5",
+    "structuredContent.content": "true final acceptance"
+  },
+  "oldR3RejectedOrErroredEnvelopeCannotBeUsed": true,
+  "pendingMayNotAuthorizeSourceAcceptanceOrApply": true
+}

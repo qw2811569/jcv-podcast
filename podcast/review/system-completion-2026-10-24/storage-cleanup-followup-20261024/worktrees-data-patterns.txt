@@ -1,0 +1,3 @@
+/mnt/data/worktrees/p3-friday-r6-fixture
+/mnt/data/worktrees/p3-friday-r6-integrated
+/mnt/data/worktrees/p3-friday-r7-journal

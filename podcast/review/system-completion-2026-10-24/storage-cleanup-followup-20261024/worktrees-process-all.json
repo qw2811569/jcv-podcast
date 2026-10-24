@@ -1,0 +1,561 @@
+{
+  "at": "2026-10-24T03:25:17.819949+00:00",
+  "scannerUid": 0,
+  "processes": 371,
+  "hits": [
+    {
+      "pid": 956096,
+      "comm": "bash",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 956096,
+      "comm": "bash",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 1944893,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 1984443,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2019104,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2019128,
+      "comm": "codebase-memory",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2202483,
+      "comm": "npm exec @notio",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2202490,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2202636,
+      "comm": "sh",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2202636,
+      "comm": "sh",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 2202637,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2202637,
+      "comm": "MainThread",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 2233088,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2233095,
+      "comm": "codebase-memory",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2280656,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2280657,
+      "comm": "npm exec @notio",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2280683,
+      "comm": "sh",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2280683,
+      "comm": "sh",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 2280684,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2280684,
+      "comm": "MainThread",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 2322420,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2322437,
+      "comm": "codebase-memory",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2415805,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2415808,
+      "comm": "npm exec @notio",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2416763,
+      "comm": "sh",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2416763,
+      "comm": "sh",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 2416764,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2416764,
+      "comm": "MainThread",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 2928632,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2928633,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2928639,
+      "comm": "npm exec @notio",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2928653,
+      "comm": "codebase-memory",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2928691,
+      "comm": "sh",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2928691,
+      "comm": "sh",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 2928692,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 2928692,
+      "comm": "MainThread",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3044121,
+      "comm": "npm exec @notio",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3044122,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3044128,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3044156,
+      "comm": "codebase-memory",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3044163,
+      "comm": "sh",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3044163,
+      "comm": "sh",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3044164,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3044164,
+      "comm": "MainThread",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3225298,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3225299,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3225305,
+      "comm": "npm exec @notio",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3225318,
+      "comm": "codebase-memory",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3225386,
+      "comm": "sh",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3225386,
+      "comm": "sh",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3225387,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3225387,
+      "comm": "MainThread",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3396867,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3396870,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3396877,
+      "comm": "npm exec @notio",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3396892,
+      "comm": "codebase-memory",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3396908,
+      "comm": "sh",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3396908,
+      "comm": "sh",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3396909,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3396909,
+      "comm": "MainThread",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3495189,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3495190,
+      "comm": "npm exec @notio",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3495215,
+      "comm": "sh",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3495215,
+      "comm": "sh",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3495216,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3495216,
+      "comm": "MainThread",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3495796,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3495829,
+      "comm": "codebase-memory",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3611216,
+      "comm": "MainThread",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3684594,
+      "comm": "pi",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "target": "/home/chenkuichen/app/jcv-podcast"
+    },
+    {
+      "pid": 3684594,
+      "comm": "pi",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3712133,
+      "comm": "python3",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "target": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024"
+    },
+    {
+      "pid": 3712133,
+      "comm": "python3",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3713853,
+      "comm": "sudo",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "target": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024"
+    },
+    {
+      "pid": 3713853,
+      "comm": "sudo",
+      "field": "cmdline",
+      "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3713853,
+      "comm": "sudo",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3713863,
+      "comm": "python3",
+      "field": "cwd",
+      "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "target": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024"
+    },
+    {
+      "pid": 3713863,
+      "comm": "python3",
+      "field": "cmdline",
+      "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "onlyMatchedPathStored": true
+    },
+    {
+      "pid": 3713863,
+      "comm": "python3",
+      "field": "environ",
+      "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "onlyMatchedPathStored": true
+    }
+  ],
+  "permissionDenied": []
+}

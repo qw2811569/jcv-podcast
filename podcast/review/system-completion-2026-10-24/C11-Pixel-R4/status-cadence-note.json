@@ -1,0 +1,9 @@
+{
+  "firstStatusAt": "2026-10-24T03:36:25.399357+00:00",
+  "submissionAt": "2026-10-24T03:35:43.871179+00:00",
+  "firstStatus": "PENDING exit1",
+  "firstPollEarlierThan120s": true,
+  "emptyDiffRequested": false,
+  "futurePollsMinimumSeconds": 120,
+  "noResubmit": true
+}

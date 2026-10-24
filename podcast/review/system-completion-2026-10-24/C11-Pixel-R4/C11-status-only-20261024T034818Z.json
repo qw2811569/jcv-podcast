@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-24T03:48:18.617448+00:00",
+  "finished_at": "2026-10-24T03:48:20.271833+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adc27939e008323847852086791bc97"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r4-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R4/C11-status-only-20261024T034818Z.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C11-Pixel-R4/C11-status-only-20261024T034818Z.stderr",
+  "stdout_sha256": "9ee6dd582af4b4d8d683f611bcc1689d73a26c8d8773c48b2e3515207cba7428",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

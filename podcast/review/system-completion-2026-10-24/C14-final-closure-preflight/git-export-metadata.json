@@ -1,0 +1,12 @@
+{
+  "head": "971691f800e2b5c4cb8dc481cc950674c3032e4b",
+  "tree": "eff46495e5c1165d09f43e8cfd3935231b065d36",
+  "trackedBlobRows": 12113,
+  "uncompressedBlobBytes": 907353228,
+  "maxBlobBytes": 16851596,
+  "originalExporter20000RowLimitSatisfied": true,
+  "originalExporter1GiBLimitSatisfied": true,
+  "originalExporter64MiBBlobLimitSatisfied": true,
+  "archiveCreated": false,
+  "notFinalSourceCount": "C11/S2/pin/selector/evidence final commits not included; recalculate final tree"
+}

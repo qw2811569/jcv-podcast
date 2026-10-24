@@ -1,0 +1,18 @@
+TAP version 13
+# Subtest: ordinary verify：unsupported palette 經 Pillow 不得取得新跨 method 權限
+ok 1 - ordinary verify：unsupported palette 經 Pillow 不得取得新跨 method 權限
+  ---
+  duration_ms: 2867.419633
+  type: 'test'
+  ...
+# Pillow capability: unavailable (exit 1)
+# Observed current route: file_bytes_fallback; prior route: ffmpeg_rgba_pixels
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3122.168498

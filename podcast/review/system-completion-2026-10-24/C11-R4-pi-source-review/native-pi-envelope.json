@@ -1,0 +1,13 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "**SOURCE_PIXEL_DECODER_ACCEPTED（完整四路source-only窄scope）。**\n\n- T1閉合：局部shim固定真Pillow路由，保留expected1與receipt exact。\n- controller完整suite：169/169、0fail、0skip、exit0；13觀測與4正例分帳成立。\n- 首末四pins及422原件不變；本審未重跑產品test／CLI、未採碼。\n- 不接受整樹、R6／phase6、EP64預算或完整C11／native／staging／formal。\n\n報告及pins／manifest已存於root：\n`podcast/review/system-completion-2026-10-24/C11-R4-pi-source-review/report.md`"
+    }
+  ],
+  "structuredContent": {
+    "threadId": "5100e09c-1137-4974-871a-387a868e7cc5",
+    "content": "**SOURCE_PIXEL_DECODER_ACCEPTED（完整四路source-only窄scope）。**\n\n- T1閉合：局部shim固定真Pillow路由，保留expected1與receipt exact。\n- controller完整suite：169/169、0fail、0skip、exit0；13觀測與4正例分帳成立。\n- 首末四pins及422原件不變；本審未重跑產品test／CLI、未採碼。\n- 不接受整樹、R6／phase6、EP64預算或完整C11／native／staging／formal。\n\n報告及pins／manifest已存於root：\n`podcast/review/system-completion-2026-10-24/C11-R4-pi-source-review/report.md`"
+  },
+  "isError": false
+}

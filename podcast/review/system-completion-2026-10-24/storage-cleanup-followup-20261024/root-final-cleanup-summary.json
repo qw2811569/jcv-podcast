@@ -1,0 +1,69 @@
+{
+  "previousCleanupBytesNotRecounted": 6128201728,
+  "currentRequestBytes": 6487638016,
+  "conversationTotalBytes": 12615839744,
+  "parts": [
+    {
+      "scope": "browser duplicates and empty dirs",
+      "receipt": "root-duplicate-cleanup.json",
+      "actualAllocatedBytesRemoved": 669511680
+    },
+    {
+      "scope": "four root worktrees",
+      "receipt": "root-four-retirement.json",
+      "actualAllocatedBytesRemoved": 3507929088
+    },
+    {
+      "scope": "historical duplicate images",
+      "receipt": "root-sparse-two.json",
+      "actualAllocatedBytesRemoved": 103014400
+    },
+    {
+      "scope": "three data worktrees",
+      "receipt": "root-data-three-retirement.json",
+      "actualAllocatedBytesRemoved": 2207182848
+    }
+  ],
+  "ownAuditRawCompressionSeparateFromHeadline": {
+    "archive": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/worktrees-large-raws.tar.gz",
+    "archiveBytes": 3059512,
+    "archiveAllocatedBytes": 3059712,
+    "archiveSha256": "ef9ea0d3e0087fc6ee9cc3c8bf3924256200a4b74d6e72ac5043fd0061246201",
+    "originals": [
+      {
+        "name": "worktrees-inventory.json",
+        "bytes": 5758700,
+        "allocatedBytes": 5758976,
+        "sha256": "9a792680b33686faed1b699fbaf22618428b58587d1bcc03b0ce3e4e391f487e",
+        "archiveRoundtripExact": true
+      },
+      {
+        "name": "worktrees-references.json",
+        "bytes": 44959019,
+        "allocatedBytes": 44965888,
+        "sha256": "8e3c8f4b32ec40646c07ef4bed517f4170521a618c16097b3d84a8f6b048edf1",
+        "archiveRoundtripExact": true
+      },
+      {
+        "name": "worktrees-final-candidates.json",
+        "bytes": 54614109,
+        "allocatedBytes": 54620160,
+        "sha256": "f4277d865207172c96971d1a7d62464c35818b6b19ae1b192bd277efb8024c05",
+        "archiveRoundtripExact": true
+      }
+    ],
+    "onlyOwnNewAuditRawFilesRemoved": true,
+    "removedUncompressedAllocatedBytes": 105345024,
+    "netAllocatedBytesReclaimed": 102285312,
+    "previousCleanupReceiptsChanged": false
+  },
+  "remainingDiskSpace": {
+    "/": 34742366208,
+    "/mnt/data": 11208536064
+  },
+  "allRetiredBranchesAndCommitsRetained": true,
+  "allCurrentRootAndNativeProtectedTreesPreserved": true,
+  "rootDraftAndAudioAndAsrPreserved": true,
+  "newNarrowCloudControlTreeBytes": 42311680,
+  "newFullWorktreeCreatedForC11R4": false
+}

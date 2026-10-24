@@ -1,0 +1,150 @@
+{
+  "schema": "p3-closeout-current-refresh-manifest/v1",
+  "at": "2026-10-24T03:54:24.438079+00:00",
+  "selected_originals_before_after": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/closeout-audit/report.md",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/closeout-audit/current-authority-correction.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/closeout-audit/readonly-checks.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/closeout-audit/cost-ep66-current-source-readonly.stdout",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/download-receipt.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/asr-invocation.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/report.md",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/observations.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C09-audio-readback-20261024/script-comparison-draft/verification.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C08-native-web-20261024/drive-probe-smoke-decision.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C08-native-web-20261024/drive-probe-smoke-report.md",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C08-native-web-20261024/root-probe-identity-fields-refresh.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C08-root-decision.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C02-S1-root-adoption/root-decision.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05-R4-root-adoption/root-decision.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C14-R5-root-adoption/root-decision.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C14-R5-root-adoption/adoption-commit.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-R3-pi-source-review/report.md",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-R3-pi-source-review/summary.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-R3-pi-source-review/controller-native-review-closeout.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C14-ci-admission-rev87-readback.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/P2-owner-current-readback/pr5-metadata.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/root-final-cleanup-summary.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/root-four-retirement.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/root-data-three-retirement.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/root-sparse-two.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-followup-20261024/root-duplicate-cleanup.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/storage-cleanup-20261024/worker/cleanup-result.json",
+      "unchanged": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-stage-sixth-20261023/native-install-handoff.md",
+      "unchanged": true
+    }
+  ],
+  "all_selected_originals_unchanged": true,
+  "own_files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/current-refresh-20261024/build-refresh.py",
+      "bytes": 14464,
+      "sha256": "67d404f202260c7847d9dedfc7fc0461157dfec3709b2c99173bc9e1dbae38f6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/current-refresh-20261024/report.md",
+      "bytes": 5685,
+      "sha256": "40273d3e430539c9f0ee10cbc765a9140224ea394a6d032b917eb0f01c669338"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/current-refresh-20261024/selected-entrypoint-pins.json",
+      "bytes": 9014,
+      "sha256": "8f9e8fe7cc7735e9d7e691561389f9073c3f7e203fc3c02a3a3a5c3fa68d430d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/closeout-audit/current-refresh-20261024/status-refresh.json",
+      "bytes": 29921,
+      "sha256": "e7db1d31a82fb57e99be78c8665702b289d6b1f57caa0f15f1ddca1d0b324e80"
+    }
+  ],
+  "own_bytes_before_manifest": 59084,
+  "new_formal73_closed": 0,
+  "root_old_reports_ledger_source_lexicon_mutated": false,
+  "matrix73_or_index1553_rebuilt": false,
+  "new_product_tests_API_Cloud_Pi_WT": 0
+}

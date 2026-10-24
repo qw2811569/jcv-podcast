@@ -1,0 +1,6 @@
+SCOPE_EXTENSION_SUBJECT_SHA256=70a7a8e4612a0769db56e16ef2df02325a00e99b36d52ab2054b1851b61c2b3f
+RECORDED: EP52 6 張卡
+  scope 擴充：新增 role weekly_event_review，新增 2 張卡
+  prior 4 張卡的像素、role、來源、renderer 與字型均逐項比對未變（--refresh-scope 具名範圍除外）
+  資料源 4 份：deliverables.json、published-calls.json、cards/card-data.json、大小事後來呢/card-data.json
+  像素 hash 方式：rgba_pixels

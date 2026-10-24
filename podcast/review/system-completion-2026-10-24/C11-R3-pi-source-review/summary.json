@@ -1,0 +1,49 @@
+{
+  "schema": "c11-pixel-r3-frozen-source-pi-review/v1",
+  "verdict": "REJECT",
+  "reason": "The unique controller full Node24 suite remains RED due to one test's unfixed declared Pillow route; no new blocking production defect found in the reviewed four-path scope",
+  "thread": "5100e09c-1137-4974-871a-387a868e7cc5",
+  "candidateRoot": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-pixel-source-c11-r3-20261024",
+  "acceptedRoot": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+  "acceptedBase": "f709ca7c283e6e49c60012bdeb39e01574895d62",
+  "rootHeadAtReview": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+  "seed": "eb06c44b291f480267a2f35ac06e6edc47325f9c",
+  "task": "task_e_6adc1a6a1b208323b109f2f589f8be03",
+  "sharedContext": {"status": "PASS", "revision": 88, "stateSha256": "4c1e82db387b477de6bab450bf3f1ae0c966bea1ca4a34395653aae75e2489f4"},
+  "sourcePins": [
+    {"path": "podcast/tools/check-card-source-alignment.mjs", "bytes": 144400, "sha256": "948aad6999ce054693b480c067de8595ab685d265f45926205a8042136d807b1", "gitBlob": "3184b48ee6695b58b90567226629dd7e8229cf76"},
+    {"path": "podcast/tools/check-card-source-alignment.test.mjs", "bytes": 149110, "sha256": "ae9fd0447d4d4b80642380fb772d6634320c316968e34e5d073e5b7e612f23a1", "gitBlob": "34e83e3f47c0aacdf832e1f87e0021de8beb870c"},
+    {"path": "podcast/tools/lib/png-rgba-decoder.mjs", "bytes": 8073, "sha256": "6fdcce7cb7ab1a858fa4bcb9390428eb1132563159abcd55b5f5f8dc528b5eb0", "gitBlob": "5ad9a7ae80ebf7f85f87016cc75666dbaf07537d"},
+    {"path": "podcast/tools/lib/png-rgba-decoder.test.mjs", "bytes": 9177, "sha256": "5d443e859104be2072f0dfb864f1d13506a121f48ae155849c8f2efec198f294", "gitBlob": "fbf54a505ac0ca33b0f9cb00d0fea95bf2545abb"}
+  ],
+  "r2Findings": {"F1": "Runtime-only portable-success Symbol gates new cross-method permission; same-method legacy preserved", "F2": "Original canonical string enforced without normalization laundering", "F3": "Actual PLTE entries constrain tRNS before unsupported return"},
+  "newBlockingProductionFindings": [],
+  "testBlockers": [
+    {"id": "T1", "path": "podcast/tools/check-card-source-alignment.test.mjs", "lines": "1935-1944", "claim": "unsupported palette through Pillow must reject new cross-method comparison", "actual": "fixture.run inherits ffmpeg, current/prior both ffmpeg_rgba_pixels, valid same-method comparison exits0, assert expects1", "minimalAllowedHunk": "This single test's child-local ffmpeg/ffprobe shims and route/capability assertions only; retain Python, expected1 and receipt exact", "mustNotChange": ["other three source pins", "global fixture run/env", "same-method valid unsupported positives", "production", "expected rejection", "skip conditions"]}
+  ],
+  "conditionalTestOnlyWorkOrderDirectionSupported": true,
+  "conditionalWorkOrderDispatchedHere": false,
+  "evidenceCountsSeparate": {
+    "controllerFullSuite": {"node": "v24.13.1", "exit": 1, "total": 169, "pass": 168, "fail": 1, "skip": 0, "rerunHere": false},
+    "original13": {"helperClassifications": 2, "consumerCalls": 11, "allExpectationsMet": true, "rerunHere": false},
+    "fourPositives": {"supportedLegacyToPortable": 2, "validUnsupportedSameMethod": 2, "allExit0": true, "rerunHere": false},
+    "freshProductTests": 0,
+    "freshConsumerCalls": 0,
+    "uniqueCountNotSummed": true
+  },
+  "integrity": {"frozenArtifacts": 421, "frozenArtifactBytes": 1680803, "completeDiffFromF709ReconstructsFourPins": true, "fourRootPreimagesEqualF709E498Working": true, "candidateWholeTreeNotEquivalentToRoot": true, "sourceAndArtifactsUnchanged": true},
+  "sourceDoneGranted": false,
+  "nativeAccepted": false,
+  "stagingAccepted": false,
+  "formalAccepted": false,
+  "fullC11Accepted": false,
+  "legacyR6Accepted": false,
+  "ep64BudgetReopened": false,
+  "sourceOrOriginalsModified": false,
+  "filesDeleted": 0,
+  "modelsOrAgentsCalled": 0,
+  "report": "report.md",
+  "readOnlyAudit": "audit.json",
+  "pins": "source-before-after-pins.json",
+  "evidence": "evidence-manifest.json"
+}
