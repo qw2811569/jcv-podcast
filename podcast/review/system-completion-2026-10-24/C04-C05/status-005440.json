@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-24T00:54:40.913674+00:00",
+  "finished_at": "2026-10-24T00:54:41.561216+00:00",
+  "exit": 1,
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adbff3f8cac832390271f30424c6110"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C04-C05/status-005440.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C04-C05/status-005440.stderr",
+  "stdout_sha256": "338c61c519ed62223a753e7f7a336f5582b8d1d416b6422c1e4ad8a3910b91eb",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

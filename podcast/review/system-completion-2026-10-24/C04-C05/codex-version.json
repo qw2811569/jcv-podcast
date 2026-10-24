@@ -1,0 +1,14 @@
+{
+  "started_at": "2026-10-24T00:43:37.194236+00:00",
+  "finished_at": "2026-10-24T00:43:37.280025+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "--version"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C04-C05/codex-version.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C04-C05/codex-version.stderr",
+  "stdout_sha256": "22054e4b428e0a164a766c17aa80feb64ce2fab392aa0abb260d2164b10e4f18",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

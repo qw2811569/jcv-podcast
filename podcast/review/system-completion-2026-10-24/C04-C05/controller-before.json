@@ -1,0 +1,60 @@
+{
+  "head": "123cc5d5688a47ed6dc2a32057af6c9a5d5fcf1a",
+  "paths": {
+    "podcast/tools/build-cowork-brief.mjs": {
+      "bytes": 155788,
+      "sha256": "375b69c9e614f6cee85ea6a4ed9abda011e79d594231c0b85541afaa6ca4a43b"
+    },
+    "podcast/tools/build-cowork-brief.test.mjs": {
+      "bytes": 248365,
+      "sha256": "32cfb3d79fa9ca0c45a35ca55d4436b9c76c394f078b7657ea278e073be7e2ba"
+    },
+    "podcast/tools/check-cowork-brief.mjs": {
+      "bytes": 13566,
+      "sha256": "0b8a7ecbdbc030533e3b77c1d366d5c4b596f746580c2b510b91c9b897b5eb5a"
+    },
+    "podcast/tools/check-cowork-brief.test.mjs": {
+      "bytes": 19364,
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+    },
+    "podcast/tools/event-runtime-scope.test.mjs": {
+      "exists": false
+    },
+    "podcast/tools/lib/event-runtime-context.test.mjs": {
+      "exists": false
+    },
+    "podcast/tools/lib/event-runtime-scope.mjs": {
+      "exists": false
+    },
+    "podcast/tools/lib/podcast-author-context.mjs": {
+      "bytes": 14918,
+      "sha256": "e7b97b90a8e60096691550f8781d8374ea6bbf517d31ddca75347f5949f028e6"
+    },
+    "podcast/tools/prepare-cowork-materials.mjs": {
+      "bytes": 23418,
+      "sha256": "45349ff10cd31042a25257221fbe91a78b55d8ea533ba669b09b8102e4162b72"
+    },
+    "podcast/tools/prepare-cowork-materials.test.mjs": {
+      "bytes": 21918,
+      "sha256": "f6556851883b2dae2e0a1605d79d38db571c519ecce9793934b9a325d6d998cd"
+    },
+    "package.json": {
+      "bytes": 12991,
+      "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f"
+    },
+    "package-lock.json": {
+      "bytes": 4729,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+    },
+    "podcast/tools/prepare-prior-debt.mjs": {
+      "bytes": 18757,
+      "sha256": "47b6779bc97176fc6bfc6c5df4f12d55757e23850de5101778e46b6d3b6e8bf6"
+    },
+    "podcast/tools/check-friday-events.mjs": {
+      "bytes": 38284,
+      "sha256": "7b2c2cb82ac2f1519d0b96494683055e663d7a8365d4bb155205d723139a786e"
+    }
+  },
+  "node": "v24.13.1",
+  "note": "Source untouched by controller. Only native author diff will be applied; unowned paths rejected."
+}

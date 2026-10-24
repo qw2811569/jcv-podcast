@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-24T00:43:37.280766+00:00",
+  "finished_at": "2026-10-24T00:43:38.085897+00:00",
+  "exit": 0,
+  "argv": [
+    "codex",
+    "cloud",
+    "list",
+    "--json"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C04-C05/cloud-list-preflight.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C04-C05/cloud-list-preflight.stderr",
+  "stdout_sha256": "432bf4a11f5b5cfd45168bdd59e660b9ab8cedca036770c208a750443c93f673",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

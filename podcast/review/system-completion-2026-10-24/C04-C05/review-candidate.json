@@ -1,0 +1,318 @@
+{
+  "schema": "c04-c05-r2-native-review-candidate/v1",
+  "state": "SEALED_NOT_ACCEPTED",
+  "candidate_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024",
+  "candidate_branch": "p3/event-runtime-r2-review-20261024",
+  "seed": "123cc5d5688a47ed6dc2a32057af6c9a5d5fcf1a",
+  "native_task": "task_e_6adbff3f8cac832390271f30424c6110",
+  "native_diff_bytes": 296800,
+  "native_diff_sha256": "c5856a307bad4e39f8f3461b02ee5b11517d859c190e4605e6c820f110387628",
+  "rows": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/baseline.exit",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "kind": "author_evidence",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "actual_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/baseline.meta",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "fc460c516933dacf55f317f853d1249e3d9e4fa2",
+      "kind": "author_evidence",
+      "bytes": 324,
+      "sha256": "0d76a2eda6cb3b20e74887d68dfa80dd2fa10883dcb996386fcfe4a60e76766e",
+      "actual_blob": "fc460c516933dacf55f317f853d1249e3d9e4fa2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/baseline.stderr",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "kind": "author_evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/baseline.stdout",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "24acc854033bba8990395360a8949b319c4cddf6",
+      "kind": "author_evidence",
+      "bytes": 52176,
+      "sha256": "59ebd4a6c8b5b00d5dafc4f7a04327a48b1c343fb8e86066908408e4f1b8b073",
+      "actual_blob": "24acc854033bba8990395360a8949b319c4cddf6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/drivers-green.exit",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "kind": "author_evidence",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "actual_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/drivers-green.stderr",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "kind": "author_evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/drivers-green.stdout",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "4c44af5dbf403c3c432041bc2636f3cc6c3e71d7",
+      "kind": "author_evidence",
+      "bytes": 16594,
+      "sha256": "e64b4055ad314c6ce3e26280f61a0532c47fc187e2995e185ad06bf0f05ad40e",
+      "actual_blob": "4c44af5dbf403c3c432041bc2636f3cc6c3e71d7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/drivers.exit",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+      "kind": "author_evidence",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "actual_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/drivers.mjs",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "571252d842fb2905e3e4970c2a4df5bf68138e77",
+      "kind": "author_evidence",
+      "bytes": 20106,
+      "sha256": "cab7584702504941975d629277455e84b3deb8457c1eca656598f2fd5491506b",
+      "actual_blob": "571252d842fb2905e3e4970c2a4df5bf68138e77"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/drivers.stderr",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "kind": "author_evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/drivers.stdout",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "8f369cd62aa381c0243aff9c7efc87109a550a15",
+      "kind": "author_evidence",
+      "bytes": 17716,
+      "sha256": "b0d41b7eb87d87eca0480cd52c7de7acb6ca7b11d2fe6ada4c4d9aa59283e1f6",
+      "actual_blob": "8f369cd62aa381c0243aff9c7efc87109a550a15"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/final-suite.exit",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+      "kind": "author_evidence",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actual_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/final-suite.meta",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "77d018e5309a6badf91e609453312743c6c4bc7f",
+      "kind": "author_evidence",
+      "bytes": 394,
+      "sha256": "310a7f0d8239d78e818ce8f02335dfc2107ce1827f3539afac1159f582516517",
+      "actual_blob": "77d018e5309a6badf91e609453312743c6c4bc7f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/final-suite.stderr",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "kind": "author_evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/final-suite.stdout",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "9d8bff5465b8835b309b13221dab53c006b33161",
+      "kind": "author_evidence",
+      "bytes": 60541,
+      "sha256": "ec67de99cbb475810571c965bb08a9ed09b89613a6ba31cd7f5313391b8bcdf8",
+      "actual_blob": "9d8bff5465b8835b309b13221dab53c006b33161"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/report.json",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "9bfccf7a65046e1cdcfd959f4f50ee9eb1702696",
+      "kind": "author_evidence",
+      "bytes": 5146,
+      "sha256": "2015fee2a5116bea56d717d714e667641744b8bcaef49c177ef0325f234ac43c",
+      "actual_blob": "9bfccf7a65046e1cdcfd959f4f50ee9eb1702696"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C04-C05/report.md",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "73aa978c13a25001c77a0215a900ff8881bbfab7",
+      "kind": "author_evidence",
+      "bytes": 4962,
+      "sha256": "32c5f80bd896cf2cce8f39b1d374392199de67b359d1af73daf5f3ccf4b4994c",
+      "actual_blob": "73aa978c13a25001c77a0215a900ff8881bbfab7"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "old_blob": "bcdc02f17a8b634bf659d470953c79d06ec4ee62",
+      "new_blob": "6332ebed7e77b2766c1ee7f804322d3f86f517d3",
+      "kind": "source_test",
+      "bytes": 157852,
+      "sha256": "80c0612e9424e9488d8dc6fe925b6a0afb72307b998f36e2b0ec7f14d24b0dbf",
+      "actual_blob": "6332ebed7e77b2766c1ee7f804322d3f86f517d3"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "old_blob": "30457fd726f0f242e8844ab5212d74a2a1d133d3",
+      "new_blob": "4fcf4c71dfde15d805cafeb5b64d11afe5463725",
+      "kind": "source_test",
+      "bytes": 251694,
+      "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90",
+      "actual_blob": "4fcf4c71dfde15d805cafeb5b64d11afe5463725"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "old_blob": "577b425a41144b91323fabd65aa88e856338bd18",
+      "new_blob": "bdb6279989acd527b501488a6a06bdbe53d2565f",
+      "kind": "source_test",
+      "bytes": 13694,
+      "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306",
+      "actual_blob": "bdb6279989acd527b501488a6a06bdbe53d2565f"
+    },
+    {
+      "path": "podcast/tools/event-runtime-scope.test.mjs",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "c9efd42e1d1b072eaf5f33efe5a86b65ae2f88dd",
+      "kind": "source_test",
+      "bytes": 16459,
+      "sha256": "34f1e049e2b8d8ef5221f9779100d87f860b334a1bd9d3f47f0669bb65092fee",
+      "actual_blob": "c9efd42e1d1b072eaf5f33efe5a86b65ae2f88dd"
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-context.test.mjs",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "0bd8b9ccfb39f24fded2afc178bea2bea1315ef3",
+      "kind": "source_test",
+      "bytes": 3173,
+      "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00",
+      "actual_blob": "0bd8b9ccfb39f24fded2afc178bea2bea1315ef3"
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-scope.mjs",
+      "old_blob": "0000000000000000000000000000000000000000",
+      "new_blob": "0af2e97a28fdb2fa3ced23b711b2ee512178d9e9",
+      "kind": "source_test",
+      "bytes": 21858,
+      "sha256": "74b53a5b23047cf560a20a847069f81733786063f4d6e382d93da072debf97fd",
+      "actual_blob": "0af2e97a28fdb2fa3ced23b711b2ee512178d9e9"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "old_blob": "1b2cb79d00c8e0a8ae896c322b81fe7ae5cc0792",
+      "new_blob": "1a589140d3da9b83c868ebee7db1a275e249a084",
+      "kind": "source_test",
+      "bytes": 15310,
+      "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1",
+      "actual_blob": "1a589140d3da9b83c868ebee7db1a275e249a084"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "old_blob": "c5cf3a600161c678d3ac0b9191e7b08d23ad71b6",
+      "new_blob": "f6fd8fc375351d1ea1d989645a29f50c1b3995e3",
+      "kind": "source_test",
+      "bytes": 25441,
+      "sha256": "52e90afdb354255becd51ef071f9ea7f0fc81a899d4f868ed2b371afb21e703c",
+      "actual_blob": "f6fd8fc375351d1ea1d989645a29f50c1b3995e3"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "old_blob": "500984f344f6614f81f85b0a254f1ff1d0399d0f",
+      "new_blob": "7b33775e0f1d6da3b3f49bc585004b70d9ca9cad",
+      "kind": "source_test",
+      "bytes": 27943,
+      "sha256": "d41b1556b88478d143b1f7018d824d88fa65b2aeaef0c42164edd33f0a10bf4d",
+      "actual_blob": "7b33775e0f1d6da3b3f49bc585004b70d9ca9cad"
+    }
+  ],
+  "source_test_pins": [
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 157852,
+      "sha256": "80c0612e9424e9488d8dc6fe925b6a0afb72307b998f36e2b0ec7f14d24b0dbf"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 251694,
+      "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13694,
+      "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "bytes": 19364,
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+    },
+    {
+      "path": "podcast/tools/event-runtime-scope.test.mjs",
+      "bytes": 16459,
+      "sha256": "34f1e049e2b8d8ef5221f9779100d87f860b334a1bd9d3f47f0669bb65092fee"
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-context.test.mjs",
+      "bytes": 3173,
+      "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00"
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-scope.mjs",
+      "bytes": 21858,
+      "sha256": "74b53a5b23047cf560a20a847069f81733786063f4d6e382d93da072debf97fd"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 15310,
+      "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 25441,
+      "sha256": "52e90afdb354255becd51ef071f9ea7f0fc81a899d4f868ed2b371afb21e703c"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "bytes": 27943,
+      "sha256": "d41b1556b88478d143b1f7018d824d88fa65b2aeaef0c42164edd33f0a10bf4d"
+    }
+  ],
+  "all_native_old_blobs_match_seed": true,
+  "all_native_new_blobs_match_candidate": true,
+  "source_changed_paths": [
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.mjs",
+    "podcast/tools/event-runtime-scope.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs",
+    "podcast/tools/lib/event-runtime-scope.mjs",
+    "podcast/tools/lib/podcast-author-context.mjs",
+    "podcast/tools/prepare-cowork-materials.mjs",
+    "podcast/tools/prepare-cowork-materials.test.mjs"
+  ],
+  "author_evidence_bytes": 177967,
+  "controller_is_author": false,
+  "accepted": false,
+  "formal": false,
+  "source_seal": "109fe585be7a80605f8aa537b350d1049d518ad1",
+  "sealed_candidate_clean_after_focused": true,
+  "controller_focused_receipt": "controller-focused.json"
+}

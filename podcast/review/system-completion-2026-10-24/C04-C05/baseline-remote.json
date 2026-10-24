@@ -1,0 +1,17 @@
+{
+  "started_at": "2026-10-24T00:43:36.164571+00:00",
+  "finished_at": "2026-10-24T00:43:37.019649+00:00",
+  "exit": 0,
+  "argv": [
+    "git",
+    "ls-remote",
+    "--heads",
+    "origin",
+    "p3/event-runtime-r2-20261024"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C04-C05/baseline-remote.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C04-C05/baseline-remote.stderr",
+  "stdout_sha256": "f25e15c54a2fd81ee25b0a612e2f58bc17bbf079f3d0645a8a4c5be068700070",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

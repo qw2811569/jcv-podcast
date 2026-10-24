@@ -1,0 +1,91 @@
+{
+  "schema": "c04-c05-r2-root-pi-review-package/v1",
+  "state": "SEALED_NOT_ACCEPTED",
+  "candidate_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024",
+  "candidate_branch": "p3/event-runtime-r2-review-20261024",
+  "source_seal": "109fe585be7a80605f8aa537b350d1049d518ad1",
+  "seed": "123cc5d5688a47ed6dc2a32057af6c9a5d5fcf1a",
+  "native_task": "task_e_6adbff3f8cac832390271f30424c6110",
+  "native_diff": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/native-full.diff",
+  "native_diff_bytes": 296800,
+  "native_diff_sha256": "c5856a307bad4e39f8f3461b02ee5b11517d859c190e4605e6c820f110387628",
+  "source_test_pins": [
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 157852,
+      "sha256": "80c0612e9424e9488d8dc6fe925b6a0afb72307b998f36e2b0ec7f14d24b0dbf"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 251694,
+      "sha256": "3b0d6b08bbfafbae1ff99a67413002673608f596163c85fcec99e660cb2f2b90"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13694,
+      "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.test.mjs",
+      "bytes": 19364,
+      "sha256": "e4cecf51efd5c552835e65c4331f949cb99b22e007c2adfcbc716cdd45c7bfe6"
+    },
+    {
+      "path": "podcast/tools/event-runtime-scope.test.mjs",
+      "bytes": 16459,
+      "sha256": "34f1e049e2b8d8ef5221f9779100d87f860b334a1bd9d3f47f0669bb65092fee"
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-context.test.mjs",
+      "bytes": 3173,
+      "sha256": "247f58d751407f137a403e05541445fa48d450684aad8f000e4b5571f2835c00"
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-scope.mjs",
+      "bytes": 21858,
+      "sha256": "74b53a5b23047cf560a20a847069f81733786063f4d6e382d93da072debf97fd"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 15310,
+      "sha256": "139f4af8edca836343975a80b46f30fb527ff9e4d1245224e29f4e432610b5a1"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 25441,
+      "sha256": "52e90afdb354255becd51ef071f9ea7f0fc81a899d4f868ed2b371afb21e703c"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "bytes": 27943,
+      "sha256": "d41b1556b88478d143b1f7018d824d88fa65b2aeaef0c42164edd33f0a10bf4d"
+    }
+  ],
+  "exact_native_provenance": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/review-candidate.json",
+  "author_report": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024/podcast/review/system-completion-2026-10-24/C04-C05/report.md",
+  "author_report_json": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024/podcast/review/system-completion-2026-10-24/C04-C05/report.json",
+  "author_evidence_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-review-20261024/podcast/review/system-completion-2026-10-24/C04-C05",
+  "spec": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/work-order.md",
+  "reference_manifest": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/reference-manifest.json",
+  "review_thread": "9d27bfef-e818-4cc8-99b6-2c05c1cd6f55",
+  "controller_focused_status": "PASS_COMPONENTS_NOT_SPEC_ACCEPTANCE",
+  "material_caveats": [
+    "Native report lists 10 changed source/test paths, but actual native diff has 9; check-cowork-brief.test.mjs unchanged byte exact.",
+    "Author final direct suite Node22.22.2 253/253, not Node24 controller acceptance.",
+    "Author bounded drivers-green exit1:43pass/2fail; B3 normal materials market driver still root-boundary failure, B5 duplicate harness treats correct throw as FAIL. Inspect actual source and exact normal/negative fixtures.",
+    "Author discloses failed TMPDIR suite 251/253 was overwritten by final green raw; preserve this negative evidence absence, do not claim all raw retained.",
+    "RED driver only demonstrates two B2 omission assertions plus fixture/harness errors; do not claim fresh R2 RED for every B2/B3/B4/B5/B7."
+  ],
+  "accepted": false,
+  "formal": false,
+  "controller_focused_receipt": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-r2-20261024/podcast/review/system-completion-2026-10-24/C04-C05/controller-focused.json",
+  "controller_focused_counts": {
+    "tests": 439,
+    "pass": 439,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "controller_dependency_exact_before_after": true
+}
