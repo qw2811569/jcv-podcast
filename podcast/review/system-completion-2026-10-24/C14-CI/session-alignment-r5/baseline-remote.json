@@ -1,0 +1,17 @@
+{
+  "started_at": "2026-10-24T02:42:24.944455+00:00",
+  "finished_at": "2026-10-24T02:42:25.817811+00:00",
+  "exit": 0,
+  "argv": [
+    "git",
+    "ls-remote",
+    "--heads",
+    "origin",
+    "p3/c14-session-alignment-r5-20261024"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/baseline-remote.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/baseline-remote.stderr",
+  "stdout_sha256": "484cd5bb074d164c5020a386d01bb1690f5d8cfd57fe4ffc5049aa7a9af7a773",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

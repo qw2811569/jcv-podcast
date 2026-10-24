@@ -1,0 +1,255 @@
+{
+  "source": "podcast/tools/friday-card-scope.test.mjs",
+  "sourceSha256": "f945669e5e492477841ead342ca83d3ed6ea72ecb74e0b2818a34e6278abf689",
+  "actualHelperExecutedOnce": true,
+  "originalTestBodiesRegistered": false,
+  "root": "/tmp/cowork-brief-fri-Qy31XG/docs/self-media/podcast",
+  "packs": [
+    {
+      "path": "ep60/editorial-intake-sources/postclose/market-pack.postclose.json",
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "bytes": 528,
+      "value": {
+        "as_of": "2026-10-22",
+        "rows": [
+          {
+            "date": "2026-10-22",
+            "market": "twse",
+            "breadth": {
+              "scope": "ordinary_share",
+              "advancing": 400,
+              "universe_count": 800
+            }
+          },
+          {
+            "date": "2026-10-22",
+            "market": "tpex",
+            "breadth": {
+              "scope": "ordinary_share",
+              "advancing": 400,
+              "universe_count": 800
+            }
+          }
+        ],
+        "session_dates": [
+          "2026-10-19",
+          "2026-10-20",
+          "2026-10-21",
+          "2026-10-22"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "path": "ep60/market-pack.json",
+      "sha256": "7825242f60e5771f107dd448db942e8314f6c4a61fbd75d0e56b50a0f986b4ab",
+      "bytes": 583,
+      "value": {
+        "schema_version": "market-pack/v1",
+        "episode": 60,
+        "as_of": "2026-10-22",
+        "session_dates": [
+          "2026-10-19",
+          "2026-10-20",
+          "2026-10-21",
+          "2026-10-22"
+        ],
+        "rows": [
+          {
+            "date": "2026-10-22",
+            "market": "twse",
+            "breadth": {
+              "scope": "ordinary_share",
+              "advancing": 400,
+              "universe_count": 800
+            }
+          },
+          {
+            "date": "2026-10-22",
+            "market": "tpex",
+            "breadth": {
+              "scope": "ordinary_share",
+              "advancing": 400,
+              "universe_count": 800
+            }
+          }
+        ],
+        "synthetic": true
+      }
+    }
+  ],
+  "parents": [
+    {
+      "parent": "ep60/cowork/brief.research.json",
+      "role": "postclose_current_market_pack",
+      "path": "ep60/editorial-intake-sources/postclose/market-pack.postclose.json",
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "bytes": 528,
+      "producer_lane": "none",
+      "actualSha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "hashMatched": true,
+      "bytesMatched": true
+    },
+    {
+      "parent": "ep60/editorial-intake.postclose-delta.json",
+      "id": "current_market_pack",
+      "role": "closing_market_delta",
+      "path": "ep60/editorial-intake-sources/postclose/market-pack.postclose.json",
+      "sha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "actualSha256": "5a29e4500216a95d8c318275eb43011aea0bca74b5a446c337c7dd3c399cbf3e",
+      "hashMatched": true,
+      "bytesMatched": true
+    }
+  ],
+  "negatives": [
+    {
+      "label": "stale-tail",
+      "blocked": true,
+      "error": "hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22",
+      "badPack": {
+        "schema_version": "market-pack/v1",
+        "episode": 60,
+        "as_of": "2026-10-22",
+        "session_dates": [
+          "2026-10-19",
+          "2026-10-20",
+          "2026-10-21"
+        ],
+        "rows": [
+          {
+            "date": "2026-10-22",
+            "market": "twse",
+            "breadth": {
+              "scope": "ordinary_share",
+              "advancing": 400,
+              "universe_count": 800
+            }
+          },
+          {
+            "date": "2026-10-22",
+            "market": "tpex",
+            "breadth": {
+              "scope": "ordinary_share",
+              "advancing": 400,
+              "universe_count": 800
+            }
+          }
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "label": "duplicate-session",
+      "blocked": true,
+      "error": "hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22",
+      "badPack": {
+        "schema_version": "market-pack/v1",
+        "episode": 60,
+        "as_of": "2026-10-22",
+        "session_dates": [
+          "2026-10-19",
+          "2026-10-20",
+          "2026-10-21",
+          "2026-10-22",
+          "2026-10-22"
+        ],
+        "rows": [
+          {
+            "date": "2026-10-22",
+            "market": "twse",
+            "breadth": {
+              "scope": "ordinary_share",
+              "advancing": 400,
+              "universe_count": 800
+            }
+          },
+          {
+            "date": "2026-10-22",
+            "market": "tpex",
+            "breadth": {
+              "scope": "ordinary_share",
+              "advancing": 400,
+              "universe_count": 800
+            }
+          }
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "label": "fake-airdate-market-repinned",
+      "blocked": true,
+      "currentBytes": 546,
+      "currentSha256": "ec3b47bf9da2088b3b8cd38d985837e3d6a329bdd110c6a99c082bb30255e31c",
+      "repinnedParent": {
+        "id": "current_market_pack",
+        "role": "closing_market_delta",
+        "path": "ep60/editorial-intake-sources/postclose/market-pack.postclose.json",
+        "sha256": "ec3b47bf9da2088b3b8cd38d985837e3d6a329bdd110c6a99c082bb30255e31c"
+      },
+      "result": {
+        "status": "BLOCKED",
+        "errors": [
+          "休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session"
+        ],
+        "episodeArg": "ep60",
+        "episode": 60,
+        "phase": "postclose",
+        "candidateCount": 1,
+        "gapLabelIds": [],
+        "lateStartPath": null,
+        "preclosePath": "/tmp/cowork-brief-fri-Qy31XG/docs/self-media/podcast/ep60/editorial-intake.preclose.json",
+        "postclosePath": "/tmp/cowork-brief-fri-Qy31XG/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"
+      }
+    },
+    {
+      "label": "receipt-byte-sha-drift",
+      "blocked": true,
+      "result": {
+        "status": "BLOCKED",
+        "errors": [
+          "postclose.current_source_receipts[0].sha256 與 current source 不一致：ep60/editorial-intake-sources/postclose/market-pack.postclose.json"
+        ],
+        "episodeArg": "ep60",
+        "episode": 60,
+        "phase": "postclose",
+        "candidateCount": 1,
+        "gapLabelIds": [],
+        "lateStartPath": null,
+        "preclosePath": "/tmp/cowork-brief-fri-Qy31XG/docs/self-media/podcast/ep60/editorial-intake.preclose.json",
+        "postclosePath": "/tmp/cowork-brief-fri-Qy31XG/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"
+      }
+    }
+  ],
+  "positive": {
+    "nonempty": true,
+    "sameLegalSessions": true,
+    "synthetic": true,
+    "refs": true,
+    "closure": true,
+    "intake": {
+      "status": "PASS",
+      "errors": [],
+      "episodeArg": "ep60",
+      "episode": 60,
+      "phase": "postclose",
+      "candidateCount": 1,
+      "gapLabelIds": [],
+      "lateStartPath": null,
+      "preclosePath": "/tmp/cowork-brief-fri-Qy31XG/docs/self-media/podcast/ep60/editorial-intake.preclose.json",
+      "postclosePath": "/tmp/cowork-brief-fri-Qy31XG/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"
+    }
+  },
+  "airDate": "2026-10-23(Fri)",
+  "marketDelta": {
+    "before_as_of": "2026-10-22(Thu)",
+    "after_as_of": "2026-10-22(Thu)",
+    "new_sessions": [],
+    "rows": []
+  },
+  "canonicalConsumer": {
+    "ok": true,
+    "breadth": 50
+  },
+  "rawBytesRestoredAfterNegatives": true
+}

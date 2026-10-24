@@ -1,0 +1,8 @@
+[
+  "podcast/tools/friday-card-scope.test.mjs",
+  "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+  "podcast/tools/friday-recovery-busy.test.mjs",
+  "podcast/tools/friday-recovery-launcher.test.mjs",
+  "podcast/tools/friday-recovery-render.test.mjs",
+  "podcast/tools/lib/friday-runtime-resources.test.mjs"
+]

@@ -1,0 +1,99 @@
+{
+  "at": "2026-10-24T03:33:51.428630+00:00",
+  "decision": "ADOPT_C14_R5_COMPLETE_TWELVE_SOURCE_DELTA_NARROW",
+  "rootBase": "e4989b023263120d6d7c4f9f15d6d3a5c683f1a3",
+  "acceptedBase": "f709ca7c283e6e49c60012bdeb39e01574895d62",
+  "reviewedSeal": "5a1407cca9a171902388af3fca1ae756554ff220",
+  "nativeTask": "task_e_6adc1b1a7ff08323b28f6505d58187e4",
+  "piThread": "f689ba75-f693-47c3-b2ff-f1aa9e46657c",
+  "piVerdict": "ACCEPT_NARROW",
+  "mcpIsError": false,
+  "nativeEnvelope": {
+    "bytes": 1390,
+    "sha256": "b5b8bc0374d8b7a7581b9589b0f2d7e3134d400137e3b4d0ed5d3a151ccccbb1"
+  },
+  "nativeFinalTimestamp": null,
+  "rootNativeEnvelopeObservation": "Root reports wait543 completed normally, observed 2026-10-24 03:25–03:26 UTC; provider native final timestamp absent, not inferred.",
+  "sourceDiff": {
+    "bytes": 41886,
+    "sha256": "f91bb2ac0adf60a0fc35f9482775f46bfbe5b86c77d046b22ac527df15a33869"
+  },
+  "sourcePostPins": [
+    {
+      "path": ".github/workflows/podcast-ci.yml",
+      "bytes": 8702,
+      "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5"
+    },
+    {
+      "path": "podcast/tools/friday-card-scope.test.mjs",
+      "bytes": 39572,
+      "sha256": "f945669e5e492477841ead342ca83d3ed6ea72ecb74e0b2818a34e6278abf689"
+    },
+    {
+      "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+      "bytes": 14818,
+      "sha256": "ede9f501417899024ca1ea65365fb68f5bb70bf1383de2839af40628f4ec1b95"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-busy.test.mjs",
+      "bytes": 20940,
+      "sha256": "0a5f97010d87bcd44a0d4a5a6cc4095cc2e59cfc53c9583f6033c8aa93cea7a8"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+      "bytes": 17993,
+      "sha256": "fd2905e6cf50a61fb1bb860ace0ea3c12d0a7c5f04cbb0bdd8d0239d87cc9aef"
+    },
+    {
+      "path": "podcast/tools/friday-recovery-render.test.mjs",
+      "bytes": 20438,
+      "sha256": "2ce8a0cad5ecd1d984783b31e22355990725d8a672c7f2bc87f3094777b9d0da"
+    },
+    {
+      "path": "podcast/tools/lib/friday-cards-retry.test.mjs",
+      "bytes": 9582,
+      "sha256": "11fea7c663771d670100d46fc3ad3426daa764f750aa8cc8989e8e6e9b56af60"
+    },
+    {
+      "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+      "bytes": 29312,
+      "sha256": "ee51aac9727628d59466fe22ed1343767658d30430be570cbfd2b11cdbb04751"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "bytes": 52728,
+      "sha256": "262437465a6f75beafd54e124c62b86bac6d32a3c5df670c3d32723e6b37c9cc"
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "bytes": 110046,
+      "sha256": "151c7554c99f4911136adf3a8208f7bccf91991fb05bec5b3daa7baf7e4cfdea"
+    },
+    {
+      "path": "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+      "bytes": 30362,
+      "sha256": "35ed0b5aad112c2dbfe652e77bdfdf186023e0b3ce4b8fdbe5d3866a16554b11"
+    },
+    {
+      "path": "podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+      "bytes": 30190,
+      "sha256": "3dc15bab5d7d73897715ddf7faee60db97af6502ee09995cfe2d7b9f26322914"
+    }
+  ],
+  "C04nineStable": true,
+  "protected17ExpectedPostExact": true,
+  "allRefsStableDuringApply": true,
+  "originalArtifactCount": 191,
+  "originalArtifactBytes": 1931908,
+  "reviewReadReceiptEntriesChecked": 857,
+  "reviewerOutputEntriesChecked": 8,
+  "countsAreNotUniqueFiles": true,
+  "sourceAuthoredByRoot": false,
+  "staged": false,
+  "committed": false,
+  "sameVersionFinalCiAccepted": false,
+  "nativeAccepted": false,
+  "stagingAccepted": false,
+  "formalAccepted": false,
+  "fullC14Accepted": false
+}

@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-10-24T02:42:25.818396+00:00",
+  "finished_at": "2026-10-24T02:42:25.874269+00:00",
+  "exit": 0,
+  "argv": [
+    "git",
+    "status",
+    "--short",
+    "--branch"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024",
+  "stdout_path": "podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/baseline-dirty.stdout",
+  "stderr_path": "podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/baseline-dirty.stderr",
+  "stdout_sha256": "c928843ba6a9d48022f3c61f1c8c30a0ad1290931e21488eb81ecbda049939a9",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

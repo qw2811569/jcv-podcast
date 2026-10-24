@@ -15,11 +15,11 @@ Ruling: 新 branch 基於 E60845080（runtime 等於 Hf121923d），原 H/T/E �
 
 Graph Verify：jcv-podcast-temp-review，generation2026-10-07T03:37:38Z；父已check15paths與tools/workflows scopes：tools excluded、workflow not_tracked。精確 source read/rg fallback，不 reindex，不以 graph 缺席作產品結論。
 
-Task1 C14-CI: pending
+Task1 C14-CI: R5十二source已窄採；最終同版四required CI/native/formal仍待
 Task2 C04-C05: R4 source已採完整九實變；全C04/native/formal仍待
 Task3 C08: source accepted622f12；native web／real-episode往返仍待驗
-Task3a C02-S1: source acceptedf709ca7c；S2完整binding/consumer/fence待C04接受後exclusive施工
-Task3b C11-Pixel: 真Cloud四檔回收、Node24直接153/153；原Pi source審進行中，未接受
+Task3a C02-S1: source acceptedf709ca7c；C04/C14依賴已採，S2 v2 scope正追加原Pi設計覆核，尚未派實作
+Task3b C11-Pixel: R3原Pi僅T1 test blocker REJECT；Node24完整169/168/1/0skip保留，R4一test hunk窄修準備中，source未採
 Task4 exact integration/CI/native: pending
 Task5 live/native product: pending
 Task6 closeout73: pending
@@ -95,3 +95,11 @@ S2交集已核：24production與C14十二路只共享post-close-trigger.sh，加
 Shared context最新revision88/check PASS，SHA4c1e82db387b477de6bab450bf3f1ae0c966bea1ca4a34395653aae75e2489f4；CI admission已恢復界線沿rev87，不做VM操作。C08兩回傳檔另explicit fields唯讀請求成功，但工具仍未回owners/lastModifyingUser/ownedByMe/version；不由欄位缺席推檔案無owner，也不冒Claude同帳號獨證。Drive16checks窄PASS不變。
 
 C09 addendum已完成：script-comparison-draft/report.md、observations.json逐44id、verification.json及builder。876次SRT引用（含重複）/169原稿原句/35筆表格quote-timecode皆exact，433逐字稿行=SRT原句；20protected原件前後exact，6原輸入pins與ASR/audio期望hash皆符。個人開場、持有語氣及三條件重壓都保上下文，未配到的長尾排序只列待聽核；沒有由ASR產新交易、詞庫、裁示或human_reviewed/binding。
+
+本人再次催清容量後，第二批已真刪669511680B：600個與保留canonical逐SHA相同的舊browser檔及2167個空Playwright樹，450protected原件全exact。系統碟available30592495616→31261913088B；data9001353216B不變，不混算磁碟。兩批累積6797713408B（約6.80GB），舊6128201728B不重計；receipt storage-cleanup-followup-20261024/root-duplicate-cleanup.json。P3整體57.76GB仍有冗餘副本，正分批退休；不先開新完整WT，窄票沿已驗sparse方式。
+
+C14 R5原Pi f689ba75已正常MCP完成ACCEPT_NARROW，root保存真native envelope/isErrorfalse。191件1931908B、十二source/17protected首末exact；controller原六檔30/30/0skip/exit0，六actual helper→canonical各回50及24負例均保，不重跑fullFriday。root以受審abbreviated-index原diff41886B/SHAf91bb2ac0adf60a0fc35f9482775f46bfbe5b86c77d046b22ac527df15a33869精確apply，e498的12preimages仍等f709，C04九source未變/allrefs穩定；C14-R5-root-adoption/root-decision.json。recording分支只有source核、不是實跑；同版CI/native/staging/formal/fullC14均未簽。
+
+C11 R3原Pi5100 native03:22:57.173Z REJECT，R2 F1-F3已修，唯一T1在test1935–1944未固定Pillow route，實際同method ffmpeg合法exit0卻期待1。原完整Node24兩suite169/168PASS/1FAIL/0skip/exit1保留，原13觀測及4正例不抵。root15審件/四sourcefresh exact，nativefinal已存後精確idlechild3684594/PPID2928632/start102936794/無children在03:32SIGTERM，MCP isErrortrue原envelope另保，native結論不改。授權下一R4只此test hunk child-local兩shim/route assertions；保python/expected1/receipt及三source，不能本機改production、全域禁ffmpeg、skip或改期待。使用新約42MB sparse控制樹，不建完整900MB副本。
+
+S2 scope v2設計包已具體：原24＋17必要production窄hunk（41existing paths＋new binding），43具名actual write/spawn fencing邊界。真官方metadata發現v2無法表達TPEx日期精度與10/24真retrieved，兩真API反例均拒且zero writes；forward明示新版sourcebundle/issuance表示，舊v2/S1與固定v3政策不改、不補造published時分/倒填retrieved。原Pi05a設計覆核後才派Cloud；fullDone需合法adoption後future STOCK正常producer→issuance/checker→allconsumer及雙process nextMutationStopped，不以安全拒或非金融profile代替。

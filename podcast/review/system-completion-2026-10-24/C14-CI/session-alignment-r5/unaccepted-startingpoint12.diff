@@ -1,0 +1,441 @@
+diff --git a/.github/workflows/podcast-ci.yml b/.github/workflows/podcast-ci.yml
+index 57d35748..55375c13 100644
+--- a/.github/workflows/podcast-ci.yml
++++ b/.github/workflows/podcast-ci.yml
+@@ -92,8 +92,6 @@ jobs:
+         run: npm run test:podcast-runtime:isolated
+       - name: Browser regressions
+         run: npm run test:browser
+-      - name: Claude writer skill contracts
+-        run: python3 podcast/tools/build-desktop-writer-skill.test.py
+       - name: Historical phone sandbox upgrade safety
+         run: |
+           python3 podcast/review/claude-app-skills-pilot-2026-10-16/web-entry-runtime/feedback-deploy.test.py
+@@ -155,6 +153,8 @@ jobs:
+         run: python3 -I -B scripts/ci/p3-runner-readback.py
+       - run: npm ci --ignore-scripts --no-audit --no-fund
+       - run: npm run install:browsers
++      - name: Claude writer skill contracts
++        run: python3 podcast/tools/build-desktop-writer-skill.test.py
+       - name: All Friday card contracts
+         run: npm run -s test:friday-cards
+       - name: Actual checkout and complete source tree
+diff --git a/podcast/tools/friday-card-scope.test.mjs b/podcast/tools/friday-card-scope.test.mjs
+index 9ad8e13a..8385c984 100644
+--- a/podcast/tools/friday-card-scope.test.mjs
++++ b/podcast/tools/friday-card-scope.test.mjs
+@@ -69,6 +69,23 @@ async function sealedFutureResearch(t,{withPriorFriday=false}={}) {
+  write('.tmp/post-close/latest.json',fs.readFileSync(path.join(root,'.tmp/post-close/latest.json'),'utf8').replaceAll('2026-10-02','2026-10-23'))
+  const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)])
+  for(const file of walk(path.join(root,'ep60')).filter(file=>file.includes('editorial-intake')||file.endsWith('/market-pack.json')||file.endsWith('/recording-market-pack.json')))fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('2026-10-02','2026-10-23'))
++ // Rebuild the confirmed 10/23 closure shape; a date substitution would retain
++ // impossible same-day market rows from the ordinary 10/02 fixture.
++ const preclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.preclose.json')))
++ preclose.data_cutoff.market_as_of='2026-10-22(Thu)'
++ preclose.data_cutoff.completed_sessions=['2026-10-19(Mon)','2026-10-20(Tue)','2026-10-21(Wed)','2026-10-22(Thu)']
++ write('ep60/editorial-intake.preclose.json',preclose)
++ const postclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.postclose-delta.json')))
++ const marketReceipt=postclose.current_source_receipts.find(receipt=>receipt.role==='closing_market_delta')
++ const currentPack=JSON.parse(fs.readFileSync(path.join(root,marketReceipt.path)))
++ const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))
++ currentPack.as_of='2026-10-22';currentPack.session_dates=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10));currentPack.rows=retainedMarketRows;currentPack.synthetic=true
++ write(marketReceipt.path,currentPack)
++ postclose.market_delta={before_as_of:'2026-10-22(Thu)',after_as_of:'2026-10-22(Thu)',new_sessions:[],rows:[]}
++ const {requiredClosureRecheck}=await import('./lib/market-closure.mjs')
++ postclose.required_rechecks=[requiredClosureRecheck('2026-10-23'),...postclose.required_rechecks.filter(item=>!item.includes('2026-10-23')&&!item.includes('上市與上櫃'))]
++ write('ep60/editorial-intake.postclose-delta.json',postclose)
++ for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';if(Array.isArray(pack.session_dates))pack.session_dates=pack.session_dates.filter(day=>day<='2026-10-22');if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}
+  const rebind=value=>{if(Array.isArray(value)){value.forEach(rebind);return}if(!value||typeof value!=='object')return;Object.values(value).forEach(rebind);if(typeof value.path==='string'&&typeof value.sha256==='string'){const file=path.join(root,value.path);if(fs.existsSync(file)&&fs.statSync(file).isFile()){const raw=fs.readFileSync(file);value.sha256=hash(raw);if('bytes'in value)value.bytes=raw.length}}}
+  for(let pass=0;pass<3;pass++)for(const file of walk(path.join(root,'ep60')).filter(p=>p.includes('editorial-intake')&&p.endsWith('.json'))){let value;try{value=JSON.parse(fs.readFileSync(file))}catch{continue}rebind(value);fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n')}
+ 
+diff --git a/podcast/tools/friday-legacy-usage-accounting.test.mjs b/podcast/tools/friday-legacy-usage-accounting.test.mjs
+index f6614ed6..a0d41356 100644
+--- a/podcast/tools/friday-legacy-usage-accounting.test.mjs
++++ b/podcast/tools/friday-legacy-usage-accounting.test.mjs
+@@ -39,6 +39,23 @@ async function sealedFutureResearch(t,{withPriorFriday=false}={}) {
+  write('.tmp/post-close/latest.json',fs.readFileSync(path.join(root,'.tmp/post-close/latest.json'),'utf8').replaceAll('2026-10-02','2026-10-23'))
+  const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)])
+  for(const file of walk(path.join(root,'ep60')).filter(file=>file.includes('editorial-intake')||file.endsWith('/market-pack.json')||file.endsWith('/recording-market-pack.json')))fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('2026-10-02','2026-10-23'))
++ // Rebuild the confirmed 10/23 closure shape; a date substitution would retain
++ // impossible same-day market rows from the ordinary 10/02 fixture.
++ const preclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.preclose.json')))
++ preclose.data_cutoff.market_as_of='2026-10-22(Thu)'
++ preclose.data_cutoff.completed_sessions=['2026-10-19(Mon)','2026-10-20(Tue)','2026-10-21(Wed)','2026-10-22(Thu)']
++ write('ep60/editorial-intake.preclose.json',preclose)
++ const postclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.postclose-delta.json')))
++ const marketReceipt=postclose.current_source_receipts.find(receipt=>receipt.role==='closing_market_delta')
++ const currentPack=JSON.parse(fs.readFileSync(path.join(root,marketReceipt.path)))
++ const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))
++ currentPack.as_of='2026-10-22';currentPack.session_dates=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10));currentPack.rows=retainedMarketRows;currentPack.synthetic=true
++ write(marketReceipt.path,currentPack)
++ postclose.market_delta={before_as_of:'2026-10-22(Thu)',after_as_of:'2026-10-22(Thu)',new_sessions:[],rows:[]}
++ const {requiredClosureRecheck}=await import('./lib/market-closure.mjs')
++ postclose.required_rechecks=[requiredClosureRecheck('2026-10-23'),...postclose.required_rechecks.filter(item=>!item.includes('2026-10-23')&&!item.includes('上市與上櫃'))]
++ write('ep60/editorial-intake.postclose-delta.json',postclose)
++ for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';if(Array.isArray(pack.session_dates))pack.session_dates=pack.session_dates.filter(day=>day<='2026-10-22');if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}
+  const rebind=value=>{if(Array.isArray(value)){value.forEach(rebind);return}if(!value||typeof value!=='object')return;Object.values(value).forEach(rebind);if(typeof value.path==='string'&&typeof value.sha256==='string'){const file=path.join(root,value.path);if(fs.existsSync(file)&&fs.statSync(file).isFile()){const raw=fs.readFileSync(file);value.sha256=hash(raw);if('bytes'in value)value.bytes=raw.length}}}
+  for(let pass=0;pass<3;pass++)for(const file of walk(path.join(root,'ep60')).filter(p=>p.includes('editorial-intake')&&p.endsWith('.json'))){let value;try{value=JSON.parse(fs.readFileSync(file))}catch{continue}rebind(value);fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n')}
+ 
+diff --git a/podcast/tools/friday-recovery-busy.test.mjs b/podcast/tools/friday-recovery-busy.test.mjs
+index f8720164..dc3bfb6b 100644
+--- a/podcast/tools/friday-recovery-busy.test.mjs
++++ b/podcast/tools/friday-recovery-busy.test.mjs
+@@ -35,6 +35,23 @@ async function sealedFutureResearch(t,{withPriorFriday=false}={}) {
+  write('.tmp/post-close/latest.json',fs.readFileSync(path.join(root,'.tmp/post-close/latest.json'),'utf8').replaceAll('2026-10-02','2026-10-23'))
+  const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)])
+  for(const file of walk(path.join(root,'ep60')).filter(file=>file.includes('editorial-intake')||file.endsWith('/market-pack.json')||file.endsWith('/recording-market-pack.json')))fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('2026-10-02','2026-10-23'))
++ // Rebuild the confirmed 10/23 closure shape; a date substitution would retain
++ // impossible same-day market rows from the ordinary 10/02 fixture.
++ const preclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.preclose.json')))
++ preclose.data_cutoff.market_as_of='2026-10-22(Thu)'
++ preclose.data_cutoff.completed_sessions=['2026-10-19(Mon)','2026-10-20(Tue)','2026-10-21(Wed)','2026-10-22(Thu)']
++ write('ep60/editorial-intake.preclose.json',preclose)
++ const postclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.postclose-delta.json')))
++ const marketReceipt=postclose.current_source_receipts.find(receipt=>receipt.role==='closing_market_delta')
++ const currentPack=JSON.parse(fs.readFileSync(path.join(root,marketReceipt.path)))
++ const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))
++ currentPack.as_of='2026-10-22';currentPack.session_dates=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10));currentPack.rows=retainedMarketRows;currentPack.synthetic=true
++ write(marketReceipt.path,currentPack)
++ postclose.market_delta={before_as_of:'2026-10-22(Thu)',after_as_of:'2026-10-22(Thu)',new_sessions:[],rows:[]}
++ const {requiredClosureRecheck}=await import('./lib/market-closure.mjs')
++ postclose.required_rechecks=[requiredClosureRecheck('2026-10-23'),...postclose.required_rechecks.filter(item=>!item.includes('2026-10-23')&&!item.includes('上市與上櫃'))]
++ write('ep60/editorial-intake.postclose-delta.json',postclose)
++ for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';if(Array.isArray(pack.session_dates))pack.session_dates=pack.session_dates.filter(day=>day<='2026-10-22');if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}
+  const rebind=value=>{if(Array.isArray(value)){value.forEach(rebind);return}if(!value||typeof value!=='object')return;Object.values(value).forEach(rebind);if(typeof value.path==='string'&&typeof value.sha256==='string'){const file=path.join(root,value.path);if(fs.existsSync(file)&&fs.statSync(file).isFile()){const raw=fs.readFileSync(file);value.sha256=hash(raw);if('bytes'in value)value.bytes=raw.length}}}
+  for(let pass=0;pass<3;pass++)for(const file of walk(path.join(root,'ep60')).filter(p=>p.includes('editorial-intake')&&p.endsWith('.json'))){let value;try{value=JSON.parse(fs.readFileSync(file))}catch{continue}rebind(value);fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n')}
+ 
+diff --git a/podcast/tools/friday-recovery-launcher.test.mjs b/podcast/tools/friday-recovery-launcher.test.mjs
+index 9e4e9765..7fbaf480 100644
+--- a/podcast/tools/friday-recovery-launcher.test.mjs
++++ b/podcast/tools/friday-recovery-launcher.test.mjs
+@@ -35,6 +35,23 @@ async function sealedFutureResearch(t,{withPriorFriday=false}={}) {
+  write('.tmp/post-close/latest.json',fs.readFileSync(path.join(root,'.tmp/post-close/latest.json'),'utf8').replaceAll('2026-10-02','2026-10-23'))
+  const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)])
+  for(const file of walk(path.join(root,'ep60')).filter(file=>file.includes('editorial-intake')||file.endsWith('/market-pack.json')||file.endsWith('/recording-market-pack.json')))fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('2026-10-02','2026-10-23'))
++ // Rebuild the confirmed 10/23 closure shape; a date substitution would retain
++ // impossible same-day market rows from the ordinary 10/02 fixture.
++ const preclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.preclose.json')))
++ preclose.data_cutoff.market_as_of='2026-10-22(Thu)'
++ preclose.data_cutoff.completed_sessions=['2026-10-19(Mon)','2026-10-20(Tue)','2026-10-21(Wed)','2026-10-22(Thu)']
++ write('ep60/editorial-intake.preclose.json',preclose)
++ const postclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.postclose-delta.json')))
++ const marketReceipt=postclose.current_source_receipts.find(receipt=>receipt.role==='closing_market_delta')
++ const currentPack=JSON.parse(fs.readFileSync(path.join(root,marketReceipt.path)))
++ const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))
++ currentPack.as_of='2026-10-22';currentPack.session_dates=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10));currentPack.rows=retainedMarketRows;currentPack.synthetic=true
++ write(marketReceipt.path,currentPack)
++ postclose.market_delta={before_as_of:'2026-10-22(Thu)',after_as_of:'2026-10-22(Thu)',new_sessions:[],rows:[]}
++ const {requiredClosureRecheck}=await import('./lib/market-closure.mjs')
++ postclose.required_rechecks=[requiredClosureRecheck('2026-10-23'),...postclose.required_rechecks.filter(item=>!item.includes('2026-10-23')&&!item.includes('上市與上櫃'))]
++ write('ep60/editorial-intake.postclose-delta.json',postclose)
++ for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';if(Array.isArray(pack.session_dates))pack.session_dates=pack.session_dates.filter(day=>day<='2026-10-22');if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}
+  const rebind=value=>{if(Array.isArray(value)){value.forEach(rebind);return}if(!value||typeof value!=='object')return;Object.values(value).forEach(rebind);if(typeof value.path==='string'&&typeof value.sha256==='string'){const file=path.join(root,value.path);if(fs.existsSync(file)&&fs.statSync(file).isFile()){const raw=fs.readFileSync(file);value.sha256=hash(raw);if('bytes'in value)value.bytes=raw.length}}}
+  for(let pass=0;pass<3;pass++)for(const file of walk(path.join(root,'ep60')).filter(p=>p.includes('editorial-intake')&&p.endsWith('.json'))){let value;try{value=JSON.parse(fs.readFileSync(file))}catch{continue}rebind(value);fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n')}
+ 
+diff --git a/podcast/tools/friday-recovery-render.test.mjs b/podcast/tools/friday-recovery-render.test.mjs
+index c66ebd85..b6f8e033 100644
+--- a/podcast/tools/friday-recovery-render.test.mjs
++++ b/podcast/tools/friday-recovery-render.test.mjs
+@@ -35,6 +35,23 @@ async function sealedFutureResearch(t,{withPriorFriday=false}={}) {
+  write('.tmp/post-close/latest.json',fs.readFileSync(path.join(root,'.tmp/post-close/latest.json'),'utf8').replaceAll('2026-10-02','2026-10-23'))
+  const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)])
+  for(const file of walk(path.join(root,'ep60')).filter(file=>file.includes('editorial-intake')||file.endsWith('/market-pack.json')||file.endsWith('/recording-market-pack.json')))fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('2026-10-02','2026-10-23'))
++ // Rebuild the confirmed 10/23 closure shape; a date substitution would retain
++ // impossible same-day market rows from the ordinary 10/02 fixture.
++ const preclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.preclose.json')))
++ preclose.data_cutoff.market_as_of='2026-10-22(Thu)'
++ preclose.data_cutoff.completed_sessions=['2026-10-19(Mon)','2026-10-20(Tue)','2026-10-21(Wed)','2026-10-22(Thu)']
++ write('ep60/editorial-intake.preclose.json',preclose)
++ const postclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.postclose-delta.json')))
++ const marketReceipt=postclose.current_source_receipts.find(receipt=>receipt.role==='closing_market_delta')
++ const currentPack=JSON.parse(fs.readFileSync(path.join(root,marketReceipt.path)))
++ const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))
++ currentPack.as_of='2026-10-22';currentPack.session_dates=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10));currentPack.rows=retainedMarketRows;currentPack.synthetic=true
++ write(marketReceipt.path,currentPack)
++ postclose.market_delta={before_as_of:'2026-10-22(Thu)',after_as_of:'2026-10-22(Thu)',new_sessions:[],rows:[]}
++ const {requiredClosureRecheck}=await import('./lib/market-closure.mjs')
++ postclose.required_rechecks=[requiredClosureRecheck('2026-10-23'),...postclose.required_rechecks.filter(item=>!item.includes('2026-10-23')&&!item.includes('上市與上櫃'))]
++ write('ep60/editorial-intake.postclose-delta.json',postclose)
++ for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';if(Array.isArray(pack.session_dates))pack.session_dates=pack.session_dates.filter(day=>day<='2026-10-22');if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}
+  const rebind=value=>{if(Array.isArray(value)){value.forEach(rebind);return}if(!value||typeof value!=='object')return;Object.values(value).forEach(rebind);if(typeof value.path==='string'&&typeof value.sha256==='string'){const file=path.join(root,value.path);if(fs.existsSync(file)&&fs.statSync(file).isFile()){const raw=fs.readFileSync(file);value.sha256=hash(raw);if('bytes'in value)value.bytes=raw.length}}}
+  for(let pass=0;pass<3;pass++)for(const file of walk(path.join(root,'ep60')).filter(p=>p.includes('editorial-intake')&&p.endsWith('.json'))){let value;try{value=JSON.parse(fs.readFileSync(file))}catch{continue}rebind(value);fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n')}
+ 
+diff --git a/podcast/tools/lib/friday-cards-retry.test.mjs b/podcast/tools/lib/friday-cards-retry.test.mjs
+index 82749018..f4acee21 100644
+--- a/podcast/tools/lib/friday-cards-retry.test.mjs
++++ b/podcast/tools/lib/friday-cards-retry.test.mjs
+@@ -100,7 +100,7 @@ test('R2 真preview CLI用retry policy：21:50缺料→22:00可重抓→完整
+   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
+   fs.mkdirSync(path.join(root, 'bin'))
+   const tools = path.resolve(import.meta.dirname, '..')
+-  for (const rel of ['podcast-biaotai-preview.mjs', 'lib/biaotai-preview-complete.mjs', 'lib/market-closure.mjs', 'lib/friday-cards-retry.mjs']) {
++  for (const rel of ['podcast-biaotai-preview.mjs', 'lib/biaotai-preview-complete.mjs', 'lib/market-closure.mjs', 'lib/closure-witness.mjs', 'lib/research-mainline-strategy.mjs', 'lib/friday-cards-retry.mjs']) {
+     fs.copyFileSync(path.join(tools, rel), path.join(root, 'tools', rel))
+   }
+   const clock = path.join(root, 'clock.mjs')
+diff --git a/podcast/tools/lib/friday-runtime-resources.test.mjs b/podcast/tools/lib/friday-runtime-resources.test.mjs
+index 3530adf5..11622c20 100644
+--- a/podcast/tools/lib/friday-runtime-resources.test.mjs
++++ b/podcast/tools/lib/friday-runtime-resources.test.mjs
+@@ -35,6 +35,23 @@ async function sealedFutureResearch(t,{withPriorFriday=false}={}) {
+  write('.tmp/post-close/latest.json',fs.readFileSync(path.join(root,'.tmp/post-close/latest.json'),'utf8').replaceAll('2026-10-02','2026-10-23'))
+  const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)])
+  for(const file of walk(path.join(root,'ep60')).filter(file=>file.includes('editorial-intake')||file.endsWith('/market-pack.json')||file.endsWith('/recording-market-pack.json')))fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('2026-10-02','2026-10-23'))
++ // Rebuild the confirmed 10/23 closure shape; a date substitution would retain
++ // impossible same-day market rows from the ordinary 10/02 fixture.
++ const preclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.preclose.json')))
++ preclose.data_cutoff.market_as_of='2026-10-22(Thu)'
++ preclose.data_cutoff.completed_sessions=['2026-10-19(Mon)','2026-10-20(Tue)','2026-10-21(Wed)','2026-10-22(Thu)']
++ write('ep60/editorial-intake.preclose.json',preclose)
++ const postclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.postclose-delta.json')))
++ const marketReceipt=postclose.current_source_receipts.find(receipt=>receipt.role==='closing_market_delta')
++ const currentPack=JSON.parse(fs.readFileSync(path.join(root,marketReceipt.path)))
++ const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))
++ currentPack.as_of='2026-10-22';currentPack.session_dates=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10));currentPack.rows=retainedMarketRows;currentPack.synthetic=true
++ write(marketReceipt.path,currentPack)
++ postclose.market_delta={before_as_of:'2026-10-22(Thu)',after_as_of:'2026-10-22(Thu)',new_sessions:[],rows:[]}
++ const {requiredClosureRecheck}=await import('../lib/market-closure.mjs')
++ postclose.required_rechecks=[requiredClosureRecheck('2026-10-23'),...postclose.required_rechecks.filter(item=>!item.includes('2026-10-23')&&!item.includes('上市與上櫃'))]
++ write('ep60/editorial-intake.postclose-delta.json',postclose)
++ for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';if(Array.isArray(pack.session_dates))pack.session_dates=pack.session_dates.filter(day=>day<='2026-10-22');if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}
+  const rebind=value=>{if(Array.isArray(value)){value.forEach(rebind);return}if(!value||typeof value!=='object')return;Object.values(value).forEach(rebind);if(typeof value.path==='string'&&typeof value.sha256==='string'){const file=path.join(root,value.path);if(fs.existsSync(file)&&fs.statSync(file).isFile()){const raw=fs.readFileSync(file);value.sha256=hash(raw);if('bytes'in value)value.bytes=raw.length}}}
+  for(let pass=0;pass<3;pass++)for(const file of walk(path.join(root,'ep60')).filter(p=>p.includes('editorial-intake')&&p.endsWith('.json'))){let value;try{value=JSON.parse(fs.readFileSync(file))}catch{continue}rebind(value);fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n')}
+ 
+diff --git a/podcast/tools/post-close-trigger.sh b/podcast/tools/post-close-trigger.sh
+index fb2f1c28..9b8fc3c2 100755
+--- a/podcast/tools/post-close-trigger.sh
++++ b/podcast/tools/post-close-trigger.sh
+@@ -580,14 +580,17 @@ fi
+ MONDAY="${WINDOWS%% *}"
+ LASTFRI="${WINDOWS##* }"
+ 
+-# 星期五是日曆候選，不一定是實際收盤日。只用雙市場已核實的休市對照改正，
+-# 不用「抓不到行情」猜休市；解析失敗時停止，不能把休市日當基期交給下游。
+-RESOLVED_BASELINE="$("$NODE_BIN" tools/resolve-market-baseline.mjs "$LASTFRI" 2>>"$LOG")"
+-BASELINE_RC=$?
+-if [ "$BASELINE_RC" -ne 0 ] || [ -z "$RESOLVED_BASELINE" ]; then
+-  block_run "date-window" 2 "無法由雙市場休市表解析行情基期：候選=$LASTFRI"
++# T-1 has no consumed research handoff to protect and needs the resolved
++# baseline before its early exit. Air-date Wednesday/Friday resolves only after
++# raw-first classification below.
++if [ "$DOW" -ne 3 ] && [ "$DOW" -ne 5 ]; then
++  RESOLVED_BASELINE="$("$NODE_BIN" tools/resolve-market-baseline.mjs "$LASTFRI" 2>>"$LOG")"
++  BASELINE_RC=$?
++  if [ "$BASELINE_RC" -ne 0 ] || [ -z "$RESOLVED_BASELINE" ]; then
++    block_run "date-window" 2 "無法由雙市場休市表解析行情基期：候選=$LASTFRI"
++  fi
++  LASTFRI="$RESOLVED_BASELINE"
+ fi
+-LASTFRI="$RESOLVED_BASELINE"
+ 
+ # 排程先以 Firstory 公開 RSS 對帳已上架集數；未上架的不猜，證據不足就保留原狀。
+ # 對帳失敗只告警、照常收料：registry 不動時，接班只會引用更舊但確實 published 的集，
+@@ -770,6 +773,19 @@ if [ "$RAW_FIRST_MODE" != "first-delivery" ]; then
+   exit 0
+ fi
+ 
++# Only a first delivery needs a market baseline. Classify an already-consumed
++# brief/staged tree first so a helper/import failure cannot replace (or create)
++# its terminal witness before the retry-only no-write contract takes effect.
++# Every producer still uses the real closure-aware resolver below.
++if [ "$DOW" -eq 3 ] || [ "$DOW" -eq 5 ]; then
++  RESOLVED_BASELINE="$("$NODE_BIN" tools/resolve-market-baseline.mjs "$LASTFRI" 2>>"$LOG")"
++  BASELINE_RC=$?
++  if [ "$BASELINE_RC" -ne 0 ] || [ -z "$RESOLVED_BASELINE" ]; then
++    block_run "date-window" 2 "無法由雙市場休市表解析行情基期：候選=$LASTFRI"
++  fi
++  LASTFRI="$RESOLVED_BASELINE"
++fi
++
+ # Friday 首次 freeze 是 new-only。先驗證 preclose，再硬擋 15:30 前的呼叫；
+ # 未到只留 DEFERRED witness，任何 producer 都不跑。15:30 快照只代表當時已取到的
+ # 官方兩市場收盤資料與 MOPS/IR as-of，不會因同日較晚、但與候選主線無關的法說拖延。
+diff --git a/podcast/tools/post-close-trigger.test.mjs b/podcast/tools/post-close-trigger.test.mjs
+index ad007e96..56a09e47 100644
+--- a/podcast/tools/post-close-trigger.test.mjs
++++ b/podcast/tools/post-close-trigger.test.mjs
+@@ -15,6 +15,8 @@ const episodeContractSource = path.join(import.meta.dirname, 'lib', 'episode-con
+ const episodeTypesSource = path.join(import.meta.dirname, 'episode-types.json')
+ const handoffReceiptWriterSource = path.join(import.meta.dirname, 'lib', 'write-cowork-handoff-receipt.py')
+ const marketClosureSource = path.join(import.meta.dirname, 'lib', 'market-closure.mjs')
++const closureWitnessSource = path.join(import.meta.dirname, 'lib', 'closure-witness.mjs')
++const researchMainlineStrategySource = path.join(import.meta.dirname, 'lib', 'research-mainline-strategy.mjs')
+ const resolveMarketBaselineSource = path.join(import.meta.dirname, 'resolve-market-baseline.mjs')
+ 
+ // 建 fixture 目錄與跑 trigger 拆成兩步：週三補跑格（16:00／17:30）的整個論點就是
+@@ -39,6 +41,8 @@ function setupFixtureDir(t, {
+   fs.copyFileSync(activeEpisodeCheckSource, path.join(toolsDir, 'check-active-episode-date.mjs'))
+   fs.copyFileSync(episodeContractSource, path.join(toolsDir, 'lib', 'episode-contract.mjs'))
+   fs.copyFileSync(marketClosureSource, path.join(toolsDir, 'lib', 'market-closure.mjs'))
++  fs.copyFileSync(closureWitnessSource, path.join(toolsDir, 'lib', 'closure-witness.mjs'))
++  fs.copyFileSync(researchMainlineStrategySource, path.join(toolsDir, 'lib', 'research-mainline-strategy.mjs'))
+   fs.copyFileSync(resolveMarketBaselineSource, path.join(toolsDir, 'resolve-market-baseline.mjs'))
+   fs.copyFileSync(episodeTypesSource, path.join(toolsDir, 'episode-types.json'))
+   fs.copyFileSync(handoffReceiptWriterSource, path.join(toolsDir, 'lib', 'write-cowork-handoff-receipt.py'))
+@@ -110,12 +114,16 @@ function runTrigger(fixture, fakeNodeBody, {
+   dow = '3',
+   now = `${today}T17:30:00+08:00`,
+   env = {},
++  delegateBaseline = true,
+ } = {}) {
+   const { podcastDir, toolsDir, preclosePath, witnessPath, precloseBytesBefore, witnessBytesBefore } = fixture
+   const fakeNode = path.join(podcastDir, 'fake-node.sh')
++  const realDelegates = delegateBaseline
++    ? '*check-active-episode-date.mjs|*ensure-production-episode.mjs|*resolve-market-baseline.mjs'
++    : '*check-active-episode-date.mjs|*ensure-production-episode.mjs'
+   const delegatedBody = fakeNodeBody.replace(
+     /^#!\/bin\/bash\n/,
+-    `#!/bin/bash\ncase "$1" in\n  *check-active-episode-date.mjs|*ensure-production-episode.mjs|*resolve-market-baseline.mjs) exec "${process.execPath}" "$@" ;;\nesac\n`,
++    `#!/bin/bash\ncase "$1" in\n  ${realDelegates}) exec "${process.execPath}" "$@" ;;\nesac\n`,
+   )
+   fs.writeFileSync(fakeNode, delegatedBody, { mode: 0o755 })
+   const child = spawnSync(
+@@ -164,6 +172,28 @@ function runTrigger(fixture, fakeNodeBody, {
+   }
+ }
+ 
++test('consumed brief/staged state is classified before a faulty baseline helper and preserves witness bytes or absence', t => {
++  const fake = `#!/bin/bash
++echo "$*" >> calls.log
++if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
++if [[ "$*" == *resolve-market-baseline.mjs* ]]; then echo bounded-baseline-fault >&2; exit 77; fi
++exit 0
++`
++  for (const consumed of ['brief', 'staged']) for (const witness of ['existing', 'missing']) {
++    const relative = consumed === 'brief' ? 'ep53/cowork/brief.research.json' : 'ep53/cowork/staged/research-pack.md'
++    const fixture = setupFixtureDir(t, {
++      ...WEDNESDAY_EP53,
++      existingWitness: witness === 'existing' ? CURRENT_WITNESS : null,
++      existingFiles: { [relative]: consumed === 'brief' ? '{}\n' : '# consumed fixture\n' },
++    })
++    const before = fixture.witnessBytesBefore
++    const result = runTrigger(fixture, fake, { ...WEDNESDAY_EP53, delegateBaseline: false })
++    assert.equal(result.witnessBytesAfter, before, `${consumed}/${witness}: consumed witness state changed`)
++    assert.equal(result.lines('calls.log').some(call => call.includes('resolve-market-baseline.mjs')), false)
++    assert.equal(result.lines('calls.log').some(call => /collect-|run-slot|run-cowork-handoff/u.test(call)), false)
++  }
++})
++
+ function makeFixture(t, fakeNodeBody, options = {}) {
+   return runTrigger(setupFixtureDir(t, options), fakeNodeBody, options)
+ }
+diff --git a/podcast/tools/testlib/friday-future-authority-fixture.mjs b/podcast/tools/testlib/friday-future-authority-fixture.mjs
+index 30d690aa..f7e4ef0a 100644
+--- a/podcast/tools/testlib/friday-future-authority-fixture.mjs
++++ b/podcast/tools/testlib/friday-future-authority-fixture.mjs
+@@ -97,11 +97,15 @@ export async function prepareFutureFridayCardFixture(t, { q1 = 'missed', priorFr
+     const rel = `${directory}/biaotai-scan.json`
+     if (!fs.existsSync(path.join(root, rel))) continue
+     const scan = read(rel), end = scan.metadata.week_end.slice(0, 10), start = addDays(end, -4)
+-    const sessions = sessionsBetween(start, end), baseline = previousSession(start)
+-    scan.metadata = { ...scan.metadata, week_start: dateLabel(start), week_end: dateLabel(end), price_start: dateLabel(baseline), trading_days: sessions.map(dateLabel) }
+-    const payload = { contract_version: 'dual-market-session-calendar-v1', selection_slot_date: end, market_as_of_date: sessions.at(-1),
++    const confirmedClosure = (await moduleAt('lib/market-closure.mjs')).confirmedDualMarketClosure(end)
++    const marketAsOf = confirmedClosure?.last_complete_session ?? end
++    const sessions = sessionsBetween(start, end).filter(date => date <= marketAsOf), baseline = previousSession(start)
++    scan.metadata = { ...scan.metadata, week_start: dateLabel(start), week_end: dateLabel(end), price_start: dateLabel(baseline),
++      market_as_of_date: marketAsOf, trading_days: sessions.map(dateLabel) }
++    const payload = { contract_version: 'dual-market-session-calendar-v1', selection_slot_date: end, market_as_of_date: marketAsOf,
+       observations: Array.from({ length: 5 }, (_, i) => { const date = addDays(start, i); return { date,
+-        status: strategy.isResearchMainlineTradingDay(calendar, date) ? 'COMPLETE' : 'CLOSED', twse_source_sha256: 'a'.repeat(64), tpex_source_sha256: 'b'.repeat(64) } }) }
++        status: date > marketAsOf || !strategy.isResearchMainlineTradingDay(calendar, date) ? 'CLOSED' : 'COMPLETE',
++        twse_source_sha256: 'a'.repeat(64), tpex_source_sha256: 'b'.repeat(64) } }) }
+     scan.market_calendar = { ...payload, snapshot_sha256: canonicalSha256(payload) }
+     if (scan.selection_preflight) scan.selection_preflight.source_hashes.market_calendar = scan.market_calendar.snapshot_sha256
+     write(rel, scan)
+@@ -175,8 +179,33 @@ export async function prepareFutureFridayCardFixture(t, { q1 = 'missed', priorFr
+   }
+   const sessions = sessionsBetween(execution.entry_date, execution.exit_date)
+   const selectionSessions = scan.metadata.trading_days.map(day => day.slice(0, 10))
+-  write('ep60/market-pack.json', { schema_version: 'market-pack/v1', episode: 60, as_of: DAY, session_dates: selectionSessions,
+-    rows: ['twse', 'tpex'].map(market => ({ date: DAY, market, breadth: { scope: 'ordinary_share', advancing: 400, universe_count: 800 } })) })
++  write('ep60/market-pack.json', { schema_version: 'market-pack/v1', episode: 60, as_of: scan.metadata.market_as_of_date, session_dates: selectionSessions,
++    rows: ['twse', 'tpex'].map(market => ({ date: scan.metadata.market_as_of_date, market, breadth: { scope: 'ordinary_share', advancing: 400, universe_count: 800 } })) })
++  // 2026-10-23 is a confirmed dual-market closure that is intentionally
++  // absent from the immutable annual calendar fixture. Rebuild the intake from
++  // the real producer/checker contract instead of merely redating ordinary-day rows.
++  const closure = (await moduleAt('lib/market-closure.mjs')).confirmedDualMarketClosure(DAY)
++  assert.equal(closure.last_complete_session, '2026-10-22')
++  const closureLabel = label(closure.last_complete_session)
++  const preclose = read('ep60/editorial-intake.preclose.json')
++  preclose.data_cutoff.market_as_of = closureLabel
++  preclose.data_cutoff.completed_sessions = preclose.data_cutoff.completed_sessions.filter(day => day.slice(0, 10) <= closure.last_complete_session)
++  write('ep60/editorial-intake.preclose.json', preclose)
++  const postclose = read('ep60/editorial-intake.postclose-delta.json')
++  const marketReceipt = postclose.current_source_receipts.find(receipt => receipt.role === 'closing_market_delta')
++  const currentMarketPack = read(marketReceipt.path)
++  currentMarketPack.as_of = closure.last_complete_session
++  currentMarketPack.session_dates = preclose.data_cutoff.completed_sessions.map(day => day.slice(0, 10))
++  currentMarketPack.rows = ['twse', 'tpex'].map(market => ({ date: closure.last_complete_session, market,
++    breadth: { scope: 'ordinary_share', advancing: 400, universe_count: 800 } }))
++  write(marketReceipt.path, currentMarketPack)
++  postclose.market_delta = { before_as_of: closureLabel, after_as_of: closureLabel, new_sessions: [], rows: [] }
++  const requiredClosureRecheck = (await moduleAt('lib/market-closure.mjs')).requiredClosureRecheck(DAY)
++  postclose.required_rechecks = [requiredClosureRecheck, ...postclose.required_rechecks.filter(item => !item.includes(DAY) && !item.includes('上市與上櫃'))]
++  write('ep60/editorial-intake.postclose-delta.json', postclose)
++  write('ep60/market-pack.json', { ...read('ep60/market-pack.json'), as_of: closure.last_complete_session,
++    session_dates: selectionSessions.filter(day => day <= closure.last_complete_session),
++    rows: read('ep60/market-pack.json').rows })
+   write('ep60/selection-preflight.json', scan.selection_preflight)
+   const finalization = read('ep60/selection-finalization.json')
+   Object.assign(finalization, { scan_sha256: ref('ep60/biaotai-scan.json').sha256, receipt_sha256: ref('ep60/selection-preflight.json').sha256,
+diff --git a/podcast/tools/testlib/friday-generation-authority-fixture.mjs b/podcast/tools/testlib/friday-generation-authority-fixture.mjs
+index cc8cf368..ae1757c9 100644
+--- a/podcast/tools/testlib/friday-generation-authority-fixture.mjs
++++ b/podcast/tools/testlib/friday-generation-authority-fixture.mjs
+@@ -99,11 +99,15 @@ export async function prepareGenerationFridayCardFixture(t, { q1 = 'missed', pri
+     const rel = `${directory}/biaotai-scan.json`
+     if (!fs.existsSync(path.join(root, rel))) continue
+     const scan = read(rel), end = scan.metadata.week_end.slice(0, 10), start = addDays(end, -4)
+-    const sessions = sessionsBetween(start, end), baseline = previousSession(start)
+-    scan.metadata = { ...scan.metadata, week_start: dateLabel(start), week_end: dateLabel(end), price_start: dateLabel(baseline), trading_days: sessions.map(dateLabel) }
+-    const payload = { contract_version: 'dual-market-session-calendar-v1', selection_slot_date: end, market_as_of_date: sessions.at(-1),
++    const confirmedClosure = (await moduleAt('lib/market-closure.mjs')).confirmedDualMarketClosure(end)
++    const marketAsOf = confirmedClosure?.last_complete_session ?? end
++    const sessions = sessionsBetween(start, end).filter(date => date <= marketAsOf), baseline = previousSession(start)
++    scan.metadata = { ...scan.metadata, week_start: dateLabel(start), week_end: dateLabel(end), price_start: dateLabel(baseline),
++      market_as_of_date: marketAsOf, trading_days: sessions.map(dateLabel) }
++    const payload = { contract_version: 'dual-market-session-calendar-v1', selection_slot_date: end, market_as_of_date: marketAsOf,
+       observations: Array.from({ length: 5 }, (_, i) => { const date = addDays(start, i); return { date,
+-        status: strategy.isResearchMainlineTradingDay(calendar, date) ? 'COMPLETE' : 'CLOSED', twse_source_sha256: 'a'.repeat(64), tpex_source_sha256: 'b'.repeat(64) } }) }
++        status: date > marketAsOf || !strategy.isResearchMainlineTradingDay(calendar, date) ? 'CLOSED' : 'COMPLETE',
++        twse_source_sha256: 'a'.repeat(64), tpex_source_sha256: 'b'.repeat(64) } }) }
+     scan.market_calendar = { ...payload, snapshot_sha256: canonicalSha256(payload) }
+     if (scan.selection_preflight) scan.selection_preflight.source_hashes.market_calendar = scan.market_calendar.snapshot_sha256
+     write(rel, scan)
+@@ -177,8 +181,33 @@ export async function prepareGenerationFridayCardFixture(t, { q1 = 'missed', pri
+   }
+   const sessions = sessionsBetween(execution.entry_date, execution.exit_date)
+   const selectionSessions = scan.metadata.trading_days.map(day => day.slice(0, 10))
+-  write('ep60/market-pack.json', { schema_version: 'market-pack/v1', episode: 60, as_of: DAY, session_dates: selectionSessions, extensions: { synthetic_score_slot: input.card.score.items[0].slot },
+-    rows: ['twse', 'tpex'].map(market => ({ date: DAY, market, breadth: { scope: 'ordinary_share', advancing: 400, universe_count: 800 } })) })
++  write('ep60/market-pack.json', { schema_version: 'market-pack/v1', episode: 60, as_of: scan.metadata.market_as_of_date, session_dates: selectionSessions, extensions: { synthetic_score_slot: input.card.score.items[0].slot },
++    rows: ['twse', 'tpex'].map(market => ({ date: scan.metadata.market_as_of_date, market, breadth: { scope: 'ordinary_share', advancing: 400, universe_count: 800 } })) })
++  // 2026-10-23 is a confirmed dual-market closure that is intentionally
++  // absent from the immutable annual calendar fixture. Rebuild the intake from
++  // the real producer/checker contract instead of merely redating ordinary-day rows.
++  const closure = (await moduleAt('lib/market-closure.mjs')).confirmedDualMarketClosure(DAY)
++  assert.equal(closure.last_complete_session, '2026-10-22')
++  const closureLabel = label(closure.last_complete_session)
++  const preclose = read('ep60/editorial-intake.preclose.json')
++  preclose.data_cutoff.market_as_of = closureLabel
++  preclose.data_cutoff.completed_sessions = preclose.data_cutoff.completed_sessions.filter(day => day.slice(0, 10) <= closure.last_complete_session)
++  write('ep60/editorial-intake.preclose.json', preclose)
++  const postclose = read('ep60/editorial-intake.postclose-delta.json')
++  const marketReceipt = postclose.current_source_receipts.find(receipt => receipt.role === 'closing_market_delta')
++  const currentMarketPack = read(marketReceipt.path)
++  currentMarketPack.as_of = closure.last_complete_session
++  currentMarketPack.session_dates = preclose.data_cutoff.completed_sessions.map(day => day.slice(0, 10))
++  currentMarketPack.rows = ['twse', 'tpex'].map(market => ({ date: closure.last_complete_session, market,
++    breadth: { scope: 'ordinary_share', advancing: 400, universe_count: 800 } }))
++  write(marketReceipt.path, currentMarketPack)
++  postclose.market_delta = { before_as_of: closureLabel, after_as_of: closureLabel, new_sessions: [], rows: [] }
++  const requiredClosureRecheck = (await moduleAt('lib/market-closure.mjs')).requiredClosureRecheck(DAY)
++  postclose.required_rechecks = [requiredClosureRecheck, ...postclose.required_rechecks.filter(item => !item.includes(DAY) && !item.includes('上市與上櫃'))]
++  write('ep60/editorial-intake.postclose-delta.json', postclose)
++  write('ep60/market-pack.json', { ...read('ep60/market-pack.json'), as_of: closure.last_complete_session,
++    session_dates: selectionSessions.filter(day => day <= closure.last_complete_session),
++    rows: read('ep60/market-pack.json').rows })
+   write('ep60/selection-preflight.json', scan.selection_preflight)
+   const finalization = read('ep60/selection-finalization.json')
+   Object.assign(finalization, { scan_sha256: ref('ep60/biaotai-scan.json').sha256, receipt_sha256: ref('ep60/selection-preflight.json').sha256,

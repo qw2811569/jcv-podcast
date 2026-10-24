@@ -1,0 +1,133 @@
+(node:3606061) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/helper-export-loader.mjs", pathToFileURL("./")); register("/home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/helper-export-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ actual integrated closure producer and canonical consumer podcast/tools/friday-card-scope.test.mjs (1870.454558ms)
+ℹ {"source":"podcast/tools/friday-card-scope.test.mjs","positive":{"nonempty":true,"sameLegalSessions":false,"synthetic":true,"refs":true,"closure":true,"intake":{"status":"PASS","errors":[],"episodeArg":"ep60","episode":60,"phase":"postclose","candidateCount":1,"gapLabelIds":[],"lateStartPath":null,"preclosePath":"/tmp/cowork-brief-fri-sLwjlr/docs/self-media/podcast/ep60/editorial-intake.preclose.json","postclosePath":"/tmp/cowork-brief-fri-sLwjlr/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"}},"consumer":{"ok":false,"error":"hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22","stack":"Error: hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22\n    at fail (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:30:35)\n    at bothMarketsAdvancingSharePct (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:74:5)\n    at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:27:91)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Test.run (node:internal/test_runner/test:1110:7)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)"},"negatives":[{"label":"stale-tail","blocked":true},{"label":"duplicate-session","blocked":true},{"label":"fake-airdate-market-repinned","blocked":true},{"label":"receipt-byte-sha-drift","blocked":true}],"restored":true}
+✖ actual integrated closure producer and canonical consumer podcast/tools/friday-legacy-usage-accounting.test.mjs (605.628923ms)
+ℹ {"source":"podcast/tools/friday-legacy-usage-accounting.test.mjs","positive":{"nonempty":true,"sameLegalSessions":false,"synthetic":true,"refs":true,"closure":true,"intake":{"status":"PASS","errors":[],"episodeArg":"ep60","episode":60,"phase":"postclose","candidateCount":1,"gapLabelIds":[],"lateStartPath":null,"preclosePath":"/tmp/cowork-brief-fri-hRO62X/docs/self-media/podcast/ep60/editorial-intake.preclose.json","postclosePath":"/tmp/cowork-brief-fri-hRO62X/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"}},"consumer":{"ok":false,"error":"hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22","stack":"Error: hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22\n    at fail (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:30:35)\n    at bothMarketsAdvancingSharePct (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:74:5)\n    at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:27:91)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Test.run (node:internal/test_runner/test:1110:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)"},"negatives":[{"label":"stale-tail","blocked":true},{"label":"duplicate-session","blocked":true},{"label":"fake-airdate-market-repinned","blocked":true},{"label":"receipt-byte-sha-drift","blocked":true}],"restored":true}
+✖ actual integrated closure producer and canonical consumer podcast/tools/friday-recovery-busy.test.mjs (470.328927ms)
+ℹ {"source":"podcast/tools/friday-recovery-busy.test.mjs","positive":{"nonempty":true,"sameLegalSessions":false,"synthetic":true,"refs":true,"closure":true,"intake":{"status":"PASS","errors":[],"episodeArg":"ep60","episode":60,"phase":"postclose","candidateCount":1,"gapLabelIds":[],"lateStartPath":null,"preclosePath":"/tmp/cowork-brief-fri-jHSWqe/docs/self-media/podcast/ep60/editorial-intake.preclose.json","postclosePath":"/tmp/cowork-brief-fri-jHSWqe/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"}},"consumer":{"ok":false,"error":"hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22","stack":"Error: hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22\n    at fail (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:30:35)\n    at bothMarketsAdvancingSharePct (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:74:5)\n    at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:27:91)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Test.run (node:internal/test_runner/test:1110:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)"},"negatives":[{"label":"stale-tail","blocked":true},{"label":"duplicate-session","blocked":true},{"label":"fake-airdate-market-repinned","blocked":true},{"label":"receipt-byte-sha-drift","blocked":true}],"restored":true}
+✖ actual integrated closure producer and canonical consumer podcast/tools/friday-recovery-launcher.test.mjs (462.83806ms)
+ℹ {"source":"podcast/tools/friday-recovery-launcher.test.mjs","positive":{"nonempty":true,"sameLegalSessions":false,"synthetic":true,"refs":true,"closure":true,"intake":{"status":"PASS","errors":[],"episodeArg":"ep60","episode":60,"phase":"postclose","candidateCount":1,"gapLabelIds":[],"lateStartPath":null,"preclosePath":"/tmp/cowork-brief-fri-FdV0uf/docs/self-media/podcast/ep60/editorial-intake.preclose.json","postclosePath":"/tmp/cowork-brief-fri-FdV0uf/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"}},"consumer":{"ok":false,"error":"hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22","stack":"Error: hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22\n    at fail (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:30:35)\n    at bothMarketsAdvancingSharePct (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:74:5)\n    at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:27:91)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Test.run (node:internal/test_runner/test:1110:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)"},"negatives":[{"label":"stale-tail","blocked":true},{"label":"duplicate-session","blocked":true},{"label":"fake-airdate-market-repinned","blocked":true},{"label":"receipt-byte-sha-drift","blocked":true}],"restored":true}
+✖ actual integrated closure producer and canonical consumer podcast/tools/friday-recovery-render.test.mjs (447.113299ms)
+ℹ {"source":"podcast/tools/friday-recovery-render.test.mjs","positive":{"nonempty":true,"sameLegalSessions":false,"synthetic":true,"refs":true,"closure":true,"intake":{"status":"PASS","errors":[],"episodeArg":"ep60","episode":60,"phase":"postclose","candidateCount":1,"gapLabelIds":[],"lateStartPath":null,"preclosePath":"/tmp/cowork-brief-fri-e9JRWE/docs/self-media/podcast/ep60/editorial-intake.preclose.json","postclosePath":"/tmp/cowork-brief-fri-e9JRWE/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"}},"consumer":{"ok":false,"error":"hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22","stack":"Error: hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22\n    at fail (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:30:35)\n    at bothMarketsAdvancingSharePct (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:74:5)\n    at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:27:91)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Test.run (node:internal/test_runner/test:1110:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)"},"negatives":[{"label":"stale-tail","blocked":true},{"label":"duplicate-session","blocked":true},{"label":"fake-airdate-market-repinned","blocked":true},{"label":"receipt-byte-sha-drift","blocked":true}],"restored":true}
+✖ actual integrated closure producer and canonical consumer podcast/tools/lib/friday-runtime-resources.test.mjs (448.644492ms)
+ℹ {"source":"podcast/tools/lib/friday-runtime-resources.test.mjs","positive":{"nonempty":true,"sameLegalSessions":false,"synthetic":true,"refs":true,"closure":true,"intake":{"status":"PASS","errors":[],"episodeArg":"ep60","episode":60,"phase":"postclose","candidateCount":1,"gapLabelIds":[],"lateStartPath":null,"preclosePath":"/tmp/cowork-brief-fri-OJkAkq/docs/self-media/podcast/ep60/editorial-intake.preclose.json","postclosePath":"/tmp/cowork-brief-fri-OJkAkq/docs/self-media/podcast/ep60/editorial-intake.postclose-delta.json"}},"consumer":{"ok":false,"error":"hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22","stack":"Error: hybrid quadrant selection: market-pack session_dates 必須唯一且尾日為 2026-10-22\n    at fail (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:30:35)\n    at bothMarketsAdvancingSharePct (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/tools/lib/hybrid-quadrant-selection.mjs:74:5)\n    at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:27:91)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Test.run (node:internal/test_runner/test:1110:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)"},"negatives":[{"label":"stale-tail","blocked":true},{"label":"duplicate-session","blocked":true},{"label":"fake-airdate-market-repinned","blocked":true},{"label":"receipt-byte-sha-drift","blocked":true}],"restored":true}
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4620.152792
+
+✖ failing tests:
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:13:40
+✖ actual integrated closure producer and canonical consumer podcast/tools/friday-card-scope.test.mjs (1870.454558ms)
+  AssertionError [ERR_ASSERTION]: actual canonical consumer must accept actual generated pack
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:41:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:13:40
+✖ actual integrated closure producer and canonical consumer podcast/tools/friday-legacy-usage-accounting.test.mjs (605.628923ms)
+  AssertionError [ERR_ASSERTION]: actual canonical consumer must accept actual generated pack
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:41:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:13:40
+✖ actual integrated closure producer and canonical consumer podcast/tools/friday-recovery-busy.test.mjs (470.328927ms)
+  AssertionError [ERR_ASSERTION]: actual canonical consumer must accept actual generated pack
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:41:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:13:40
+✖ actual integrated closure producer and canonical consumer podcast/tools/friday-recovery-launcher.test.mjs (462.83806ms)
+  AssertionError [ERR_ASSERTION]: actual canonical consumer must accept actual generated pack
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:41:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:13:40
+✖ actual integrated closure producer and canonical consumer podcast/tools/friday-recovery-render.test.mjs (447.113299ms)
+  AssertionError [ERR_ASSERTION]: actual canonical consumer must accept actual generated pack
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:41:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:13:40
+✖ actual integrated closure producer and canonical consumer podcast/tools/lib/friday-runtime-resources.test.mjs (448.644492ms)
+  AssertionError [ERR_ASSERTION]: actual canonical consumer must accept actual generated pack
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c14-session-alignment-r5-20261024/podcast/review/system-completion-2026-10-24/C14-CI/session-alignment-r5/integrated-six.test.mjs:41:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

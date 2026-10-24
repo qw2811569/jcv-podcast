@@ -1,0 +1,13 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "**ACCEPT_NARROW**：接受 R5 seal `5a1407cc…` 的完整十二檔 source-only delta；原 R4 sessions 缺陷已同點閉合。\n\n- 六路 consumer 回50、24負例仍拒；controller原六檔30/30、exit0。\n- e498／f709十二個preimages相同，不覆蓋C04。\n- 首末十二source、17protected、191原件均未變。\n- recording僅核source分支；最終同版CI／native／staging／formal／fullC14仍未接受。\n\n交付於 `podcast/review/system-completion-2026-10-24/C14-R5-pi-source-review/`，含報告、完整pins、摘要及證據manifest。未採碼、未重跑測試。"
+    }
+  ],
+  "structuredContent": {
+    "threadId": "f689ba75-f693-47c3-b2ff-f1aa9e46657c",
+    "content": "**ACCEPT_NARROW**：接受 R5 seal `5a1407cc…` 的完整十二檔 source-only delta；原 R4 sessions 缺陷已同點閉合。\n\n- 六路 consumer 回50、24負例仍拒；controller原六檔30/30、exit0。\n- e498／f709十二個preimages相同，不覆蓋C04。\n- 首末十二source、17protected、191原件均未變。\n- recording僅核source分支；最終同版CI／native／staging／formal／fullC14仍未接受。\n\n交付於 `podcast/review/system-completion-2026-10-24/C14-R5-pi-source-review/`，含報告、完整pins、摘要及證據manifest。未採碼、未重跑測試。"
+  },
+  "isError": false
+}

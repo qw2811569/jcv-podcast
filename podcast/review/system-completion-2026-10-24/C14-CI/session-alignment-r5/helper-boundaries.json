@@ -1,0 +1,32 @@
+[
+  {
+    "path": "podcast/tools/friday-card-scope.test.mjs",
+    "seedSha256": "b32858d1e4f6aa84f415616dd1550fc919f1792fb7afd590933e61e32f27502e",
+    "outsideHelperSha256": "8bd2047db0e6b09c4c240f001e2660531e993cd6b3f8e597c97d95cc54386746"
+  },
+  {
+    "path": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+    "seedSha256": "d445c063313ab3f1950c17fd25c750e0dd9cc00fff5171c693c1f33d181b5054",
+    "outsideHelperSha256": "c8c661484a165d3f9ff9510fde377f78974f79bf7347ce88db04811859a7799e"
+  },
+  {
+    "path": "podcast/tools/friday-recovery-busy.test.mjs",
+    "seedSha256": "927e3d475f9780cdb689c7dd1838ccfedaf78b970189ccfd516f6f33816b955c",
+    "outsideHelperSha256": "c0b99a40b32796b295cd0d272d638b95b6dd77fb4c4719513c3e4075c168e424"
+  },
+  {
+    "path": "podcast/tools/friday-recovery-launcher.test.mjs",
+    "seedSha256": "2ded3b790d688e41285d9d87c7810e7ac8259b735296712cb55c61f0bebac90c",
+    "outsideHelperSha256": "399b660b9accf76eb22f36598d2738333b3a14739064872c91a14414c04f5de1"
+  },
+  {
+    "path": "podcast/tools/friday-recovery-render.test.mjs",
+    "seedSha256": "66f72dd424371b564ad6efb3df068d1244ec8eed9806fde60d28174ac0ca0dee",
+    "outsideHelperSha256": "85e0bb6c060bcbb309c8edd3042a94623b736c3cc6096f43f98700b76ae73e08"
+  },
+  {
+    "path": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+    "seedSha256": "af5de8eb5028f75ffc7b3f4665ec0069e79dcaaf78d21a17694f8d519d361c6a",
+    "outsideHelperSha256": "b83bbbe5578800cf08af8251aaab7cfb7aea25c6cd82e81ab66e41e15930b474"
+  }
+]

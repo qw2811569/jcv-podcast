@@ -39,6 +39,24 @@ async function sealedFutureResearch(t,{withPriorFriday=false}={}) {
  write('.tmp/post-close/latest.json',fs.readFileSync(path.join(root,'.tmp/post-close/latest.json'),'utf8').replaceAll('2026-10-02','2026-10-23'))
  const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)])
  for(const file of walk(path.join(root,'ep60')).filter(file=>file.includes('editorial-intake')||file.endsWith('/market-pack.json')||file.endsWith('/recording-market-pack.json')))fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('2026-10-02','2026-10-23'))
+ // Rebuild the confirmed 10/23 closure shape; a date substitution would retain
+ // impossible same-day market rows from the ordinary 10/02 fixture.
+ const preclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.preclose.json')))
+ preclose.data_cutoff.market_as_of='2026-10-22(Thu)'
+ preclose.data_cutoff.completed_sessions=['2026-10-19(Mon)','2026-10-20(Tue)','2026-10-21(Wed)','2026-10-22(Thu)']
+ write('ep60/editorial-intake.preclose.json',preclose)
+ const postclose=JSON.parse(fs.readFileSync(path.join(root,'ep60/editorial-intake.postclose-delta.json')))
+ const marketReceipt=postclose.current_source_receipts.find(receipt=>receipt.role==='closing_market_delta')
+ const currentPack=JSON.parse(fs.readFileSync(path.join(root,marketReceipt.path)))
+ const retainedMarketRows=['twse','tpex'].map(market=>({date:'2026-10-22',market,breadth:{scope:'ordinary_share',advancing:400,universe_count:800}}))
+ const lastCompleteSessions=preclose.data_cutoff.completed_sessions.map(day=>day.slice(0,10))
+ currentPack.as_of='2026-10-22';currentPack.session_dates=lastCompleteSessions;currentPack.rows=retainedMarketRows;currentPack.synthetic=true
+ write(marketReceipt.path,currentPack)
+ postclose.market_delta={before_as_of:'2026-10-22(Thu)',after_as_of:'2026-10-22(Thu)',new_sessions:[],rows:[]}
+ const {requiredClosureRecheck}=await import('./lib/market-closure.mjs')
+ postclose.required_rechecks=[requiredClosureRecheck('2026-10-23'),...postclose.required_rechecks.filter(item=>!item.includes('2026-10-23')&&!item.includes('上市與上櫃'))]
+ write('ep60/editorial-intake.postclose-delta.json',postclose)
+ for(const rel of ['ep60/market-pack.json','ep60/recording-market-pack.json']){const file=path.join(root,rel);if(!fs.existsSync(file))continue;const pack=JSON.parse(fs.readFileSync(file));pack.as_of='2026-10-22';pack.session_dates=lastCompleteSessions;if(Array.isArray(pack.rows))pack.rows=retainedMarketRows;pack.synthetic=true;write(rel,pack)}
  const rebind=value=>{if(Array.isArray(value)){value.forEach(rebind);return}if(!value||typeof value!=='object')return;Object.values(value).forEach(rebind);if(typeof value.path==='string'&&typeof value.sha256==='string'){const file=path.join(root,value.path);if(fs.existsSync(file)&&fs.statSync(file).isFile()){const raw=fs.readFileSync(file);value.sha256=hash(raw);if('bytes'in value)value.bytes=raw.length}}}
  for(let pass=0;pass<3;pass++)for(const file of walk(path.join(root,'ep60')).filter(p=>p.includes('editorial-intake')&&p.endsWith('.json'))){let value;try{value=JSON.parse(fs.readFileSync(file))}catch{continue}rebind(value);fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n')}
 

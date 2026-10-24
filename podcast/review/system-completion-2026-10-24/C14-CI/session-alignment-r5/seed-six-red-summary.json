@@ -1,0 +1,104 @@
+[
+  {
+    "source": "podcast/tools/friday-card-scope.test.mjs",
+    "consumer": "hybrid quadrant selection: market-pack session_dates \u5fc5\u9808\u552f\u4e00\u4e14\u5c3e\u65e5\u70ba 2026-10-22",
+    "positive": {
+      "nonempty": true,
+      "sameLegalSessions": false,
+      "synthetic": true,
+      "refs": true,
+      "closure": true
+    },
+    "negativeLabels": [
+      "stale-tail",
+      "duplicate-session",
+      "fake-airdate-market-repinned",
+      "receipt-byte-sha-drift"
+    ]
+  },
+  {
+    "source": "podcast/tools/friday-legacy-usage-accounting.test.mjs",
+    "consumer": "hybrid quadrant selection: market-pack session_dates \u5fc5\u9808\u552f\u4e00\u4e14\u5c3e\u65e5\u70ba 2026-10-22",
+    "positive": {
+      "nonempty": true,
+      "sameLegalSessions": false,
+      "synthetic": true,
+      "refs": true,
+      "closure": true
+    },
+    "negativeLabels": [
+      "stale-tail",
+      "duplicate-session",
+      "fake-airdate-market-repinned",
+      "receipt-byte-sha-drift"
+    ]
+  },
+  {
+    "source": "podcast/tools/friday-recovery-busy.test.mjs",
+    "consumer": "hybrid quadrant selection: market-pack session_dates \u5fc5\u9808\u552f\u4e00\u4e14\u5c3e\u65e5\u70ba 2026-10-22",
+    "positive": {
+      "nonempty": true,
+      "sameLegalSessions": false,
+      "synthetic": true,
+      "refs": true,
+      "closure": true
+    },
+    "negativeLabels": [
+      "stale-tail",
+      "duplicate-session",
+      "fake-airdate-market-repinned",
+      "receipt-byte-sha-drift"
+    ]
+  },
+  {
+    "source": "podcast/tools/friday-recovery-launcher.test.mjs",
+    "consumer": "hybrid quadrant selection: market-pack session_dates \u5fc5\u9808\u552f\u4e00\u4e14\u5c3e\u65e5\u70ba 2026-10-22",
+    "positive": {
+      "nonempty": true,
+      "sameLegalSessions": false,
+      "synthetic": true,
+      "refs": true,
+      "closure": true
+    },
+    "negativeLabels": [
+      "stale-tail",
+      "duplicate-session",
+      "fake-airdate-market-repinned",
+      "receipt-byte-sha-drift"
+    ]
+  },
+  {
+    "source": "podcast/tools/friday-recovery-render.test.mjs",
+    "consumer": "hybrid quadrant selection: market-pack session_dates \u5fc5\u9808\u552f\u4e00\u4e14\u5c3e\u65e5\u70ba 2026-10-22",
+    "positive": {
+      "nonempty": true,
+      "sameLegalSessions": false,
+      "synthetic": true,
+      "refs": true,
+      "closure": true
+    },
+    "negativeLabels": [
+      "stale-tail",
+      "duplicate-session",
+      "fake-airdate-market-repinned",
+      "receipt-byte-sha-drift"
+    ]
+  },
+  {
+    "source": "podcast/tools/lib/friday-runtime-resources.test.mjs",
+    "consumer": "hybrid quadrant selection: market-pack session_dates \u5fc5\u9808\u552f\u4e00\u4e14\u5c3e\u65e5\u70ba 2026-10-22",
+    "positive": {
+      "nonempty": true,
+      "sameLegalSessions": false,
+      "synthetic": true,
+      "refs": true,
+      "closure": true
+    },
+    "negativeLabels": [
+      "stale-tail",
+      "duplicate-session",
+      "fake-airdate-market-repinned",
+      "receipt-byte-sha-drift"
+    ]
+  }
+]
