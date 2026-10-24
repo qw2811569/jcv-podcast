@@ -1,0 +1,546 @@
+{
+  "schema": "c02-r2-pi-design-review/v1",
+  "at": "2026-10-24T01:29:35.737444+00:00",
+  "thread": "05a23126-0698-47a3-a147-e0cd01493812",
+  "review_only": true,
+  "verdict": "MODIFY_S1_AND_S2_DESIGN",
+  "S1": {
+    "decision": "ADOPT_WITH_MODIFICATIONS",
+    "independent_primitive_deliverable": true,
+    "not_all_consumer_completion": true,
+    "production_allowlist": [
+      "podcast/tools/lib/closure-witness.mjs",
+      "podcast/tools/lib/market-closure.mjs"
+    ],
+    "test_allowlist": [
+      "podcast/tools/lib/closure-witness.test.mjs",
+      "podcast/tools/lib/market-closure.test.mjs"
+    ],
+    "new_test_paths": [
+      "podcast/tools/lib/market-closure.test.mjs"
+    ],
+    "contract": [
+      "private reader provenance physical root/path/expected G",
+      "original opt-in adapter also performs fresh full-ref reread",
+      "S2 always supplies explicit expected reference from durable binding",
+      "preserve deep freeze, brand, source trust and legacy static API",
+      "fresh snapshot is not a lock lease"
+    ],
+    "dod": "SOURCE_FRESH_PRIMITIVE_ACCEPTED only; exact positive and stale/ref/root/path/G negatives",
+    "suggested_command": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node --test --test-concurrency=1 --test-name-pattern='^C02-S1-' podcast/tools/lib/closure-witness.test.mjs podcast/tools/lib/market-closure.test.mjs"
+  },
+  "S2": {
+    "decision": "ADOPT_WITH_MODIFICATIONS",
+    "recommended_dispatch": "one exclusive integrated C02 Cloud source work-order AFTER root adopts C04/C06 on a fresh repinned base; not dispatched here",
+    "production_hunk_allowlist": [
+      "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "podcast/tools/podcast-mainline-preflight-trigger.sh",
+      "podcast/tools/collect-market-pack.mjs",
+      "podcast/tools/check-market-pack.mjs",
+      "podcast/tools/lib/recording-market-pack.mjs",
+      "podcast/tools/collect-editorial-intake.mjs",
+      "podcast/tools/lib/editorial-intake.mjs",
+      "podcast/tools/check-editorial-intake.mjs",
+      "podcast/tools/run-slot.mjs",
+      "podcast/tools/scan_biaotai.py",
+      "podcast/tools/prepare-reveal-inputs.mjs",
+      "podcast/tools/lib/trading-checkpoint.mjs",
+      "podcast/tools/lib/research-mainline-job.mjs",
+      "podcast/tools/check-research-mainline-strategy.mjs",
+      "podcast/tools/post-close-trigger.sh",
+      "podcast/tools/check-post-close-witness.mjs",
+      "podcast/tools/run-cowork-handoff.mjs",
+      "podcast/tools/prepare-cowork-materials.mjs",
+      "podcast/tools/build-cowork-brief.mjs",
+      "podcast/tools/check-cowork-brief.mjs",
+      "podcast/tools/lib/podcast-author-context.mjs",
+      "podcast/tools/lib/podcast-source-freeze.mjs",
+      "podcast/tools/run-podcast-author-job.mjs",
+      "podcast/tools/run-podcast-release-job.mjs"
+    ],
+    "new_paths": [
+      "podcast/tools/lib/calendar-source-binding.mjs",
+      "podcast/tools/lib/calendar-source-binding.test.mjs",
+      "podcast/tools/calendar-source-binding.integration.test.mjs",
+      "podcast/tools/testlib/calendar-source-binding-fixture.mjs"
+    ],
+    "doc_paths": [
+      "docs/contracts/trading-calendar-sources-v2.md"
+    ],
+    "existing_direct_test_allowlist": [
+      "podcast/tools/build-cowork-brief.test.mjs",
+      "podcast/tools/check-cowork-brief.test.mjs",
+      "podcast/tools/check-editorial-intake.test.mjs",
+      "podcast/tools/check-post-close-witness.test.mjs",
+      "podcast/tools/collect-editorial-intake.test.mjs",
+      "podcast/tools/lib/editorial-intake.test.mjs",
+      "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "podcast/tools/lib/trading-checkpoint.test.mjs",
+      "podcast/tools/post-close-producer-lock.test.mjs",
+      "podcast/tools/post-close-trigger.test.mjs",
+      "podcast/tools/prepare-cowork-materials.test.mjs",
+      "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+      "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "podcast/tools/recording-market-pack.test.mjs",
+      "podcast/tools/run-cowork-handoff.test.mjs",
+      "podcast/tools/run-podcast-author-job.test.mjs",
+      "podcast/tools/run-podcast-release-job.test.mjs",
+      "podcast/tools/run-research-mainline-job.test.mjs",
+      "podcast/tools/run-slot.test.mjs"
+    ],
+    "proposed_direct_test_allowlist": [
+      "podcast/tools/lib/podcast-author-context.test.mjs"
+    ],
+    "test_allowlist_rule": "run only modified seam direct tests plus named new binding integration; no C14 duplicated fixtures/tests or renderer changes",
+    "dependency_edges": [
+      {
+        "from": "S1 accepted source primitive",
+        "to": "S2 integrated source ticket"
+      },
+      {
+        "from": "root adoption of C04 seal 109fe585be7a80605f8aa537b350d1049d518ad1",
+        "to": "fresh-base port of materials/builder/checker/author-context necessary hunks"
+      },
+      {
+        "from": "root adoption of actual C06 prior-debt/source-freeze seam",
+        "to": "fresh-base port of freeze/author prespawn necessary hunks"
+      },
+      {
+        "from": "S2 integrated source acceptance",
+        "to": "C14 same-tree manifest/closure/selectors/CI"
+      },
+      {
+        "from": "legal forward financial source-contract adoption",
+        "to": "new mainline issuance positive, never rewrite old issuance"
+      }
+    ],
+    "binding_fields": [
+      "schema_version",
+      "source_contract_profile",
+      "episode",
+      "registry_air_date",
+      "selection_date_if_applicable",
+      "registry_ref(path,sha256,bytes)",
+      "required_date_range(start,end,purpose)",
+      "annual_ref(path,sha256,bytes,year)",
+      "exceptions(affected_date,bundle_path,expected_generation)",
+      "previous_binding_ref"
+    ],
+    "binding_semantics": "create-only content-addressed episode source pin; NOT authority, signer, mutable latest or financial policy amendment",
+    "closed_schema_strategy": "companion artifact receipts; typed required_inputs receipt in existing brief schema; explicit forward profile/version or CONTRACT_AUTHORITY_REQUIRED for unsupported financial contract",
+    "lock_contract": "retain existing outer writer/guard locks and job->settlement; common source leaf last; fresh full refs before next protected mutation; never source->outer acquisition, await/model/other CLI while holding source lock",
+    "fence_limit": "cooperating writers and pre-use drift detection, not arbitrary noncooperating OS writer atomicity",
+    "legacy": "old annual bytes, exact v2/v3 parser/resolver, policy/issuance/consumed freeze unchanged",
+    "integration_test_names": [
+      "C02-S2-normal-producer-to-all-carriers-one-B-G",
+      "C02-S2-PIN01-checkpoint-forward-profile-closure",
+      "C02-S2-PIN02-forward-window-source-or-authority-required",
+      "C02-S2-FENCE01-bound-drift-before-next-mutation",
+      "C02-S2-late-unbound-cross-episode-mixed-G",
+      "C02-S2-source-invalid-before-port",
+      "C02-S2-pack-last-complete-dual-market",
+      "C02-S2-two-process-fence-at-append-pin-freeze-issue",
+      "C02-S2-legacy-static-ordinary-readback"
+    ],
+    "suggested_command": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node --test --test-concurrency=1 --test-name-pattern='^C02-S2-' podcast/tools/lib/calendar-source-binding.test.mjs podcast/tools/calendar-source-binding.integration.test.mjs",
+    "tests_exist_or_executed_now": false,
+    "source_dod": "all matrix boundaries read same B/G or fail before protected writes/model; true normal producer-to-consumer/freeze positive; cross-process nextMutationStopped; original SHA preservation",
+    "full_functional_dod": "also legal forward financial profile positive; authority-required safe refusal alone is partial, not all S2 or C02 Done"
+  },
+  "root_design_corrections": [
+    "D1：brand≠fresh。",
+    "D2：fresh≠lease。",
+    "D3：binding≠authority。",
+    "D4：episode/date/G 要有日期範圍。",
+    "D5：不改 legacy 來掩診斷。",
+    "D6：carrier 必須閉環。",
+    "D7：先等互斥 base。",
+    "D8：Done 分級且有實際終點。"
+  ],
+  "subject": {
+    "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+    "sealed_head": "9c1f29800005529832313c7e56298110eedaba7b",
+    "observed_head_during_read": "622f12fde5efd17ece9382f143ab07502617f9fb",
+    "head_at_seal": "622f12fde5efd17ece9382f143ab07502617f9fb",
+    "extra_interface_reads_are_observed_revision_only": true,
+    "source_pins": [
+      {
+        "path": "podcast/tools/lib/closure-witness.mjs",
+        "expected": {
+          "bytes": 11742,
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        "actual": {
+          "bytes": 11742,
+          "sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/lib/market-closure.mjs",
+        "expected": {
+          "bytes": 2084,
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        "actual": {
+          "bytes": 2084,
+          "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+        "expected": {
+          "bytes": 20148,
+          "sha256": "4763638b7e078c9541794cba36d3648ca71bd8e13f8f6fd3f1665cb02d629850"
+        },
+        "actual": {
+          "bytes": 20148,
+          "sha256": "4763638b7e078c9541794cba36d3648ca71bd8e13f8f6fd3f1665cb02d629850"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/lib/trading-checkpoint.mjs",
+        "expected": {
+          "bytes": 20890,
+          "sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8"
+        },
+        "actual": {
+          "bytes": 20890,
+          "sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/lib/research-mainline-job.mjs",
+        "expected": {
+          "bytes": 57195,
+          "sha256": "d587efd419e7a0114a6cee1b251ce08fc6f1b3c1d400deeab56a80575e49cdce"
+        },
+        "actual": {
+          "bytes": 57195,
+          "sha256": "d587efd419e7a0114a6cee1b251ce08fc6f1b3c1d400deeab56a80575e49cdce"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+        "expected": {
+          "bytes": 84746,
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        },
+        "actual": {
+          "bytes": 84746,
+          "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/lib/editorial-intake.mjs",
+        "expected": {
+          "bytes": 34162,
+          "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
+        },
+        "actual": {
+          "bytes": 34162,
+          "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/check-editorial-intake.mjs",
+        "expected": {
+          "bytes": 48501,
+          "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180"
+        },
+        "actual": {
+          "bytes": 48501,
+          "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/prepare-cowork-materials.mjs",
+        "expected": {
+          "bytes": 23418,
+          "sha256": "45349ff10cd31042a25257221fbe91a78b55d8ea533ba669b09b8102e4162b72"
+        },
+        "actual": {
+          "bytes": 23418,
+          "sha256": "45349ff10cd31042a25257221fbe91a78b55d8ea533ba669b09b8102e4162b72"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/collect-market-pack.mjs",
+        "expected": {
+          "bytes": 38314,
+          "sha256": "69907ace91da9276b2caf5aacf1cd2920152388fdf9b9c0a1c5d478013a246a7"
+        },
+        "actual": {
+          "bytes": 38314,
+          "sha256": "69907ace91da9276b2caf5aacf1cd2920152388fdf9b9c0a1c5d478013a246a7"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/build-cowork-brief.mjs",
+        "expected": {
+          "bytes": 155788,
+          "sha256": "375b69c9e614f6cee85ea6a4ed9abda011e79d594231c0b85541afaa6ca4a43b"
+        },
+        "actual": {
+          "bytes": 155788,
+          "sha256": "375b69c9e614f6cee85ea6a4ed9abda011e79d594231c0b85541afaa6ca4a43b"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/collect-research-news.mjs",
+        "expected": {
+          "bytes": 28537,
+          "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4"
+        },
+        "actual": {
+          "bytes": 28537,
+          "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/prepare-reveal-inputs.mjs",
+        "expected": {
+          "bytes": 10935,
+          "sha256": "c270f811ceffd32b83a09efbb412b8352abfd24a817dd53fc354d92d3abb5d3b"
+        },
+        "actual": {
+          "bytes": 10935,
+          "sha256": "c270f811ceffd32b83a09efbb412b8352abfd24a817dd53fc354d92d3abb5d3b"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/check-research-mainline-strategy.mjs",
+        "expected": {
+          "bytes": 24506,
+          "sha256": "3acaaeda25cd1efebac9dd388249159ab656d3feb0034e948766011d89d06d32"
+        },
+        "actual": {
+          "bytes": 24506,
+          "sha256": "3acaaeda25cd1efebac9dd388249159ab656d3feb0034e948766011d89d06d32"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/run-podcast-release-job.mjs",
+        "expected": {
+          "bytes": 6244,
+          "sha256": "1e5b4f0e32dbfec059de7e6f6f9787d90045049704966dc388d7e3817af0837c"
+        },
+        "actual": {
+          "bytes": 6244,
+          "sha256": "1e5b4f0e32dbfec059de7e6f6f9787d90045049704966dc388d7e3817af0837c"
+        },
+        "exact": true
+      },
+      {
+        "path": "deploy/vm-runtime-manifest.json",
+        "expected": {
+          "bytes": 80741,
+          "sha256": "2e4dcfe0d1ebfbdfdcb97111a97c39173ff1dd0e3796104ffb1629e4978ff0fc"
+        },
+        "actual": {
+          "bytes": 80741,
+          "sha256": "2e4dcfe0d1ebfbdfdcb97111a97c39173ff1dd0e3796104ffb1629e4978ff0fc"
+        },
+        "exact": true
+      },
+      {
+        "path": "docs/contracts/trading-calendar-sources-v2.md",
+        "expected": {
+          "bytes": 3908,
+          "sha256": "345f5f28e3eace7884ebee1082fd2127b813909fb5c752442924a69a20517073"
+        },
+        "actual": {
+          "bytes": 3908,
+          "sha256": "345f5f28e3eace7884ebee1082fd2127b813909fb5c752442924a69a20517073"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/lib/closure-witness.test.mjs",
+        "expected": {
+          "bytes": 12816,
+          "sha256": "03776c8f377c46c06d5213b22d7db4e86883ccac7659e692f73aae762e2b08c6"
+        },
+        "actual": {
+          "bytes": 12816,
+          "sha256": "03776c8f377c46c06d5213b22d7db4e86883ccac7659e692f73aae762e2b08c6"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/tools/fixtures/research-mainline/twse-holiday-schedule-2026.json",
+        "expected": {
+          "bytes": 3774,
+          "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+        },
+        "actual": {
+          "bytes": 3774,
+          "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json",
+        "expected": {
+          "bytes": 183535,
+          "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+        },
+        "actual": {
+          "bytes": 183535,
+          "sha256": "ba24b401d0591669040e485e3c986014c23f9796ed424315264678d26d0a159e"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C02-I1-root-acceptance.json",
+        "expected": {
+          "bytes": 3240,
+          "sha256": "6f3b8237c13d66fe730a9e784a00bba6e5cb3ae0bfa34a18476a71f15023bdf1"
+        },
+        "actual": {
+          "bytes": 3240,
+          "sha256": "6f3b8237c13d66fe730a9e784a00bba6e5cb3ae0bfa34a18476a71f15023bdf1"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C02-I1-pi-review.md",
+        "expected": {
+          "bytes": 3375,
+          "sha256": "7a7a29fe32206ccd885dcfc383531a035d311d25f7cbcaba61ab029b50d62ac4"
+        },
+        "actual": {
+          "bytes": 3375,
+          "sha256": "7a7a29fe32206ccd885dcfc383531a035d311d25f7cbcaba61ab029b50d62ac4"
+        },
+        "exact": true
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-23/requirements.json",
+        "expected": {
+          "bytes": 47822,
+          "sha256": "67b0aa8cbb10e3c3abac3bed612c5e9dcb5e7feff4ee832337b328b04187a9b5"
+        },
+        "actual": {
+          "bytes": 47822,
+          "sha256": "67b0aa8cbb10e3c3abac3bed612c5e9dcb5e7feff4ee832337b328b04187a9b5"
+        },
+        "exact": true
+      }
+    ],
+    "all_23_pins_exact": true,
+    "old_evidence_count": 34,
+    "all_34_old_evidence_exact": true,
+    "not_acceptance_of_C04_C06_or_new_HEAD": true
+  },
+  "cases": [
+    {
+      "id": "POS01",
+      "proof_layer": "true CLI append/read(expectedGeneration)/adapter",
+      "observed": "ACCEPT",
+      "limit": "historical audit source bytes; not normal carrier or formal adoption",
+      "artifacts": [
+        "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/producer.json",
+        "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/producer.stdout"
+      ],
+      "rerun_in_this_review": false
+    },
+    {
+      "id": "PIN01",
+      "proof_layer": "checkpoint normalizer/calendar reader",
+      "observed": "accepted 2026-10-23 close observation with annual-only pin, G=null",
+      "limit": "not audience gate, promotion or model execution",
+      "artifacts": [
+        "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/counterexamples.json",
+        "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/counterexamples.stdout"
+      ],
+      "rerun_in_this_review": false
+    },
+    {
+      "id": "PIN02",
+      "proof_layer": "execution resolver actually used by mainline job",
+      "observed": "selection=2026-10-16 entry=2026-10-19 exit=2026-10-23",
+      "limit": "not issuance; legacy pure resolver must remain unchanged",
+      "artifacts": [
+        "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/counterexamples.json",
+        "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/counterexamples.stdout"
+      ],
+      "rerun_in_this_review": false
+    },
+    {
+      "id": "FENCE01",
+      "proof_layer": "fresh reader versus reused frozen branded snapshot/adapter",
+      "observed": "reader rejects SOURCE_RAW_HASH_OR_SIZE_MISMATCH; old adapter accepts stale snapshot",
+      "limit": "not immutable-memory regression or all production writers race proof",
+      "artifacts": [
+        "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/counterexamples.json",
+        "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/counterexamples.stdout"
+      ],
+      "rerun_in_this_review": false
+    }
+  ],
+  "sealed_probe_process_results": {
+    "node": "v24.13.1",
+    "probe_exit": 1,
+    "probe_stderr_bytes": 0,
+    "positive_count": 1,
+    "counterexample_count": 3,
+    "producer_cli_child_exit": 0,
+    "generation": "cb86cf12378be54f405abe62502fcdb2dd1d8a9a39a1a38d4dc617ed9fa65c1f"
+  },
+  "prototype_limits": [
+    "missing auditPath exit2 is setup error",
+    "metadata path error made that intermediate Node exit indeterminate",
+    "early raw overwritten: no retrospective endorsement",
+    "final probe and producer raw/argv/exits retained and hash verified"
+  ],
+  "C14": {
+    "scope": "same-tree source manifest repin/closure/selectors/required CI; separate 5 duplicated tests and 2 shared fixtures repair",
+    "renderer_production_defect_proven": false,
+    "fixtures_not_native_market_evidence": true
+  },
+  "N1_remaining": [
+    "true dual-market official raw/metadata and normal producer readback; TPEx direct notice absent, TAIFEX no substitute",
+    "legal forward source/financial contract adoption through original authority, not new arbitrary signer",
+    "actual deployment/normal scheduling/all-consumer prespawn and write-time source fencing readback",
+    "controlled writer/lock/recovery and existing budget/issuance protections"
+  ],
+  "done_formula": "S1 accepted + S2 all carriers including legally supported forward mainline positive + C14 same-tree required CI/pins + N1 official/adoption/native readback",
+  "rollback": "revert only unadopted delta/new entry activation; never delete or replace G/B/consumed brief/freeze/issuance/locks/budget, never silently fall back to unbound annual; preserve C04/C06 and original evidence",
+  "historical_verdicts": {
+    "R1": "REJECT preserved",
+    "I1": "ACCEPT_NARROW_IMMUTABLE_SNAPSHOT preserved"
+  },
+  "executed_here": {
+    "source_design_reading": true,
+    "hash_verification": true,
+    "product_probes": false,
+    "tests": false,
+    "CI": false,
+    "network": false,
+    "subagents_or_additional_models": false,
+    "Cloud_dispatch": false,
+    "VM_GCP_Notion_operations": false,
+    "product_source_mutations": false
+  },
+  "formal": false,
+  "native": false,
+  "C02_done": false,
+  "report_md_identity": {
+    "bytes": 32030,
+    "sha256": "0970692a0b9bee462628800dc300df7ec481794d2d398221319b531bae29ae2a"
+  }
+}

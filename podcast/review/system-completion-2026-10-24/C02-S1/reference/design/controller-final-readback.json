@@ -1,0 +1,258 @@
+{
+  "schema": "c02-design-controller-final-readback/v1",
+  "source23_exact": [
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/market-closure.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-job.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/collect-market-pack.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/check-research-mainline-strategy.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-release-job.mjs",
+      "exact": true
+    },
+    {
+      "path": "deploy/vm-runtime-manifest.json",
+      "exact": true
+    },
+    {
+      "path": "docs/contracts/trading-calendar-sources-v2.md",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.test.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/tools/fixtures/research-mainline/twse-holiday-schedule-2026.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/closure-authority-audit.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C02-I1-root-acceptance.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C02-I1-pi-review.md",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/requirements.json",
+      "exact": true
+    }
+  ],
+  "old34_evidence_exact": [
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/annual-consumer-pins.stderr",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/annual-consumer-pins.stdout",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/c14-pin-observation.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/checkpoint-pins.stderr",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/checkpoint-pins.stdout",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/closure-consumers.stderr",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/closure-consumers.stdout",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/counterexamples.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/counterexamples.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/counterexamples.stderr",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/counterexamples.stdout",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/graph-boundary.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/manifest.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/minimal-work-order-proposal.md",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/producer-consumer-symbols.stderr",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/producer-consumer-symbols.stdout",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/producer.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/producer.stderr",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/producer.stdout",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/production-consumers-filtered.stdout",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/report.md",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/review-package.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/run-2-controller-error.txt",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/run-2.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/run-2.stderr",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/run-2.stdout",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/run-probe.py",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/setup-1-driver.mjs",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/setup-1.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/setup-1.stderr",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/setup-1.stdout",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/source-before.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/source-preservation.json",
+      "exact": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-24/C02-remaining-readonly/trace-commands.json",
+      "exact": true
+    }
+  ],
+  "reviewer_files": {
+    "report.md": {
+      "bytes": 32030,
+      "sha256": "0970692a0b9bee462628800dc300df7ec481794d2d398221319b531bae29ae2a"
+    },
+    "report.json": {
+      "bytes": 22144,
+      "sha256": "302efd02524b2258f6c2bca2da51911bd852a284d1dc6fb6499a631f17eb6a33"
+    },
+    "evidence-manifest.json": {
+      "bytes": 44665,
+      "sha256": "f7aef44e3b60cfe2a94db0beba3d685db83c662970d1a6355bfdfe294e3bfb3f"
+    }
+  },
+  "native_final_complete": true,
+  "mcp_envelope_pending": true,
+  "controller_note": "invocation status was updated after reviewer manifest, then restored byte-exact to sealed 622B/SHAc315... input. Final controller status is separate controller-invocation-final.json. No reviewer report/manifest or source changed.",
+  "root_corrections": [
+    "Pi S2 dependency edge names root adoption of C04 seal109fe585; that subject was subsequently REJECTED. Treat it as wait for a future root-accepted C04 outcome on fresh base, never adopt rejected109fe585. C04 R3 current task task_e_6adc0a65784083239950d8986d49e194 is unaccepted.",
+    "S1 alone is source fresh primitive only. S2 carrier closure, legal forward financial profile positive, same-tree CI and true official/adoption/native readback still required."
+  ],
+  "source_mutations": false,
+  "formal": false
+}

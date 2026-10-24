@@ -1,0 +1,8 @@
+完成設計覆核：**S1、S2 均須修正後採納**。
+
+- S1 可獨立交 fresh-consumption primitive。
+- S2 須等 C04/C06 採用後，在新 base 完成全鏈 carrier／寫前 fence。
+- 已交付 `podcast/review/system-completion-2026-10-24/C02-pi-design-review/{report.md,report.json,evidence-manifest.json}`。
+- 23 source pins、34 舊證據皆 exact；未改 source、未跑 CI／網路／正式操作。
+
+歷史 verdict 保留；**C02 未完成，formal/native 均為 false**。
