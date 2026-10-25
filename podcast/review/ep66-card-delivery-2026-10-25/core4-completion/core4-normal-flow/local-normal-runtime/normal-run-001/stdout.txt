@@ -1,0 +1,3 @@
+[PASS] v5.1-a2-provisional-r1-2026-08-15 2026-10-19(Mon)..2026-10-23(Fri)
+[saved] /home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/ep66/biaotai-scan.json
+[saved] /home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/ep66/biaotai-scan.md

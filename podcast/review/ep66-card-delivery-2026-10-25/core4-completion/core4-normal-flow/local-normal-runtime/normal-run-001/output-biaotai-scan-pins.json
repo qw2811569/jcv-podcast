@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-25T05:40:32.214696+00:00",
+  "status": "RUN001_PLAINTEXT_AND_GZIP_PRESERVED",
+  "plaintext": {
+    "path": ".tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/ep66/biaotai-scan.json",
+    "bytes": 12426391,
+    "sha256": "8c1bf0027bf24f68a86f31acb359cb38c48dbd307842b5b096b00c90983e3e6e"
+  },
+  "gzip": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/local-normal-runtime/normal-run-001/output-biaotai-scan.json.gz",
+    "bytes": 426956,
+    "sha256": "b19ef54853d8bb087c25e798863c0f3742f9a6722d49b7c05b434423e798ab72"
+  },
+  "gzip_mtime_header": 0,
+  "decompressed_plaintext_exact": true,
+  "plaintext_retained_at_original_runtime_path": true,
+  "Root_disposition": "run001 exit0 used Git84 historical inputs; not accepted as corrected history/owner-publication normal",
+  "source_and_original_receipts_unchanged": true,
+  "formal_history_update_has_not_been_run": true
+}

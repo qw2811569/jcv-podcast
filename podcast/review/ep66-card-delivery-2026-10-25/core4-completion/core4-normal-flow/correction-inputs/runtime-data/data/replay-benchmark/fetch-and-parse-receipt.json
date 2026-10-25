@@ -1,0 +1,234 @@
+{
+  "schema": "ep66-taiex-total-return-official-readonly/v1",
+  "at_utc": "2026-10-25T04:06:36.522893+00:00",
+  "name": "發行量加權股價報酬指數",
+  "requested_window_close_to_close": [
+    "2026-10-16",
+    "2026-10-22"
+  ],
+  "required_observation_dates": [
+    "20261016",
+    "20261019",
+    "20261020",
+    "20261021",
+    "20261022"
+  ],
+  "rows": [
+    {
+      "date_requested": "20261016",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261016&type=IND&response=json",
+      "method": "GET",
+      "at_utc": "2026-10-25T04:06:36.197474+00:00",
+      "completed_utc": "2026-10-25T04:06:36.521458+00:00",
+      "http": 200,
+      "response_headers": {
+        "Content-Type": "application/json;charset=UTF-8",
+        "Date": "Sun, 25 Oct 2026 04:06:36 GMT"
+      },
+      "raw_file": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/twse-mi-index-ind-20261016.raw",
+      "bytes": 28389,
+      "sha256": "111df8137f6dd84cfa6205efd4e8263b244e93d20f307e015eb7ca22bef3b56e",
+      "fetch_error": null,
+      "source_code": "podcast/tools/collect-reveal-scan.mjs:500-532 (exact existing official endpoint/name)",
+      "usable": true,
+      "stat": "OK",
+      "returned_date": "20261016",
+      "matching_total_return_rows": [
+        {
+          "title": "報酬指數(臺灣證券交易所)",
+          "fields": [
+            "報酬指數",
+            "收盤指數",
+            "漲跌(+/-)",
+            "漲跌點數",
+            "漲跌百分比(%)",
+            "特殊處理註記"
+          ],
+          "row": [
+            "發行量加權股價報酬指數",
+            "108,938.83",
+            "<p style ='color:red'>+</p>",
+            "326.94",
+            "0.30",
+            ""
+          ]
+        }
+      ],
+      "close_total_return_index": "108938.83"
+    },
+    {
+      "date_requested": "20261019",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261019&type=IND&response=json",
+      "method": "GET",
+      "at_utc": "2026-10-25T04:06:36.198821+00:00",
+      "completed_utc": "2026-10-25T04:06:36.377607+00:00",
+      "http": 200,
+      "response_headers": {
+        "Content-Type": "application/json;charset=UTF-8",
+        "Date": "Sun, 25 Oct 2026 04:06:36 GMT"
+      },
+      "raw_file": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/twse-mi-index-ind-20261019.raw",
+      "bytes": 29123,
+      "sha256": "728c3a11137c09462d04efdd771e805c42f5d7131ec41728fd04d300c3c016c9",
+      "fetch_error": null,
+      "source_code": "podcast/tools/collect-reveal-scan.mjs:500-532 (exact existing official endpoint/name)",
+      "usable": true,
+      "stat": "OK",
+      "returned_date": "20261019",
+      "matching_total_return_rows": [
+        {
+          "title": "報酬指數(臺灣證券交易所)",
+          "fields": [
+            "報酬指數",
+            "收盤指數",
+            "漲跌(+/-)",
+            "漲跌點數",
+            "漲跌百分比(%)",
+            "特殊處理註記"
+          ],
+          "row": [
+            "發行量加權股價報酬指數",
+            "108,270.13",
+            "<p style ='color:green'>-</p>",
+            "668.70",
+            "-0.61",
+            ""
+          ]
+        }
+      ],
+      "close_total_return_index": "108270.13"
+    },
+    {
+      "date_requested": "20261020",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261020&type=IND&response=json",
+      "method": "GET",
+      "at_utc": "2026-10-25T04:06:36.380397+00:00",
+      "completed_utc": "2026-10-25T04:06:36.423728+00:00",
+      "http": 200,
+      "response_headers": {
+        "Content-Type": "application/json;charset=UTF-8",
+        "Date": "Sun, 25 Oct 2026 04:06:36 GMT"
+      },
+      "raw_file": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/twse-mi-index-ind-20261020.raw",
+      "bytes": 29085,
+      "sha256": "817e7b3223148c6564566b30d3ff239bd6daafdacec57c1aeb85aa6d0b657459",
+      "fetch_error": null,
+      "source_code": "podcast/tools/collect-reveal-scan.mjs:500-532 (exact existing official endpoint/name)",
+      "usable": true,
+      "stat": "OK",
+      "returned_date": "20261020",
+      "matching_total_return_rows": [
+        {
+          "title": "報酬指數(臺灣證券交易所)",
+          "fields": [
+            "報酬指數",
+            "收盤指數",
+            "漲跌(+/-)",
+            "漲跌點數",
+            "漲跌百分比(%)",
+            "特殊處理註記"
+          ],
+          "row": [
+            "發行量加權股價報酬指數",
+            "107,046.57",
+            "<p style ='color:green'>-</p>",
+            "1,223.56",
+            "-1.13",
+            ""
+          ]
+        }
+      ],
+      "close_total_return_index": "107046.57"
+    },
+    {
+      "date_requested": "20261021",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261021&type=IND&response=json",
+      "method": "GET",
+      "at_utc": "2026-10-25T04:06:36.425095+00:00",
+      "completed_utc": "2026-10-25T04:06:36.459689+00:00",
+      "http": 200,
+      "response_headers": {
+        "Content-Type": "application/json;charset=UTF-8",
+        "Date": "Sun, 25 Oct 2026 04:06:36 GMT"
+      },
+      "raw_file": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/twse-mi-index-ind-20261021.raw",
+      "bytes": 28466,
+      "sha256": "5e8f1b7f74934e65f27d96464c2b3cecabed44963910d7d00bbfe1c3ce7179ed",
+      "fetch_error": null,
+      "source_code": "podcast/tools/collect-reveal-scan.mjs:500-532 (exact existing official endpoint/name)",
+      "usable": true,
+      "stat": "OK",
+      "returned_date": "20261021",
+      "matching_total_return_rows": [
+        {
+          "title": "報酬指數(臺灣證券交易所)",
+          "fields": [
+            "報酬指數",
+            "收盤指數",
+            "漲跌(+/-)",
+            "漲跌點數",
+            "漲跌百分比(%)",
+            "特殊處理註記"
+          ],
+          "row": [
+            "發行量加權股價報酬指數",
+            "108,422.07",
+            "<p style ='color:red'>+</p>",
+            "1,375.50",
+            "1.28",
+            ""
+          ]
+        }
+      ],
+      "close_total_return_index": "108422.07"
+    },
+    {
+      "date_requested": "20261022",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261022&type=IND&response=json",
+      "method": "GET",
+      "at_utc": "2026-10-25T04:06:36.461080+00:00",
+      "completed_utc": "2026-10-25T04:06:36.502482+00:00",
+      "http": 200,
+      "response_headers": {
+        "Content-Type": "application/json;charset=UTF-8",
+        "Date": "Sun, 25 Oct 2026 04:06:36 GMT"
+      },
+      "raw_file": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/twse-mi-index-ind-20261022.raw",
+      "bytes": 29065,
+      "sha256": "0335e7438506835c148fd0c7dfabb46a997fcae13dbed57b08b5344abbb7e4de",
+      "fetch_error": null,
+      "source_code": "podcast/tools/collect-reveal-scan.mjs:500-532 (exact existing official endpoint/name)",
+      "usable": true,
+      "stat": "OK",
+      "returned_date": "20261022",
+      "matching_total_return_rows": [
+        {
+          "title": "報酬指數(臺灣證券交易所)",
+          "fields": [
+            "報酬指數",
+            "收盤指數",
+            "漲跌(+/-)",
+            "漲跌點數",
+            "漲跌百分比(%)",
+            "特殊處理註記"
+          ],
+          "row": [
+            "發行量加權股價報酬指數",
+            "106,465.02",
+            "<p style ='color:green'>-</p>",
+            "1,957.05",
+            "-1.81",
+            ""
+          ]
+        }
+      ],
+      "close_total_return_index": "106465.02"
+    }
+  ],
+  "all_dates_official_exact_and_positive": true,
+  "not_price_index": true,
+  "no_FinMind_or_estimation": true,
+  "product_changes_or_models_or_writer": 0,
+  "close_to_close_total_return_pct": "-2.270824828942994889884534280",
+  "rounded6_return_pct": "-2.270825"
+}

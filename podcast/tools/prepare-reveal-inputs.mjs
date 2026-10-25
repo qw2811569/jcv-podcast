@@ -34,11 +34,21 @@ function read(root, rel) {
 function same(a, b, label) {
   if (!isDeepStrictEqual(a, b)) fail(`${label} 不一致`)
 }
-export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sourceArg, priceStart, write = false, check = false, now = new Date() }) {
+export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sourceArg, priceStart, write = false, check = false, now = new Date(), historicalReview = null }) {
   episode(episodeArg); date(priceStart, 'price-start')
   const current = loadEpisodeContract({ podcastDir, episodeArg })
-  const expectedWindowEnd = confirmedDualMarketClosure(current.registry.air_date)?.last_complete_session
+  let expectedWindowEnd = confirmedDualMarketClosure(current.registry.air_date)?.last_complete_session
     ?? current.registry.air_date
+  if (historicalReview) {
+    const receipt = read(podcastDir, historicalReview.receiptPath ?? 'replay-receipt.json')
+    if (receipt.value.schema_version !== 'isolated-replay-receipt/1' || receipt.value.mode !== 'isolated-replay'
+      || receipt.value.source_episode !== episodeArg || receipt.value.air_date !== current.registry.air_date) fail('historical review receipt 契約／episode／air_date 不符')
+    const end = date(historicalReview.verifiedClosureLastSession, 'verifiedClosureLastSession')
+    const air = new Date(`${current.registry.air_date}T00:00:00Z`)
+    const closed = new Date(`${end}T00:00:00Z`)
+    if (air.getUTCDay() !== 5 || !(closed < air) || (air - closed) / 86400000 > 4) fail('historical review closure 不是 Friday 前相鄰完整交易日')
+    expectedWindowEnd = end
+  }
   if (sourceArg === 'previous-window') {
     const registry = read(podcastDir, 'episode-registry.json').value
     const matches = []
@@ -46,7 +56,7 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
       if (entry.slot_type !== 'fri' || entry.episode >= current.episode) continue
       if (!fs.existsSync(path.join(podcastDir, key, 'published-calls.json'))) continue
       const candidate = read(podcastDir, `${key}/published-calls.json`).value
-      if (candidate.window?.end === expectedWindowEnd) matches.push(key)
+      if (candidate.window?.end === (historicalReview ? current.registry.air_date : expectedWindowEnd)) matches.push(key)
     }
     if (matches.length !== 1) fail(`previous-window 必須exact一集，找到 ${matches.length}：${matches.join(',')}`)
     sourceArg = matches[0]
@@ -62,14 +72,16 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
   const issuance = contracts.value
   same(parent.episode, sourceArg.toUpperCase(), 'published-calls episode')
   same(issuance.episode, sourceArg.toUpperCase(), 'forecast-contracts episode')
-  if (issuance.parent_population !== 'published-calls.json') fail('source parent_population 必須是 published-calls.json')
+  const parentPopulation = issuance.parent_population ?? (historicalReview ? 'published-calls.json' : null)
+  if (parentPopulation !== 'published-calls.json') fail('source parent_population 必須是 published-calls.json')
   if (parent.forecast_role_policy !== 'quadrants-v2') fail('只支援現行 quadrants-v2 policy')
   const window = { start: date(parent.window?.start, 'window.start'), end: date(parent.window?.end, 'window.end') }
   same(window, { start: issuance.window?.start, end: issuance.window?.end }, 'source window')
   if (window.start >= window.end || priceStart >= window.start) fail('觀察窗／計價窗順序不合法')
-  if (window.end !== expectedWindowEnd) {
+  if (window.end !== expectedWindowEnd && !historicalReview) {
     fail(`source window.end 必須等於本集最後完整交易日 ${expectedWindowEnd}`)
   }
+  if (historicalReview && window.end !== current.registry.air_date) fail('historical review 必須保留 source 原計畫 window.end')
   if (evaluationOrderProblems(issuance.evaluation_order).length) fail('source evaluation_order 不合格')
   if (typeof issuance.benchmark !== 'string' || !issuance.benchmark.trim()) fail('source benchmark 缺')
   if (!Array.isArray(parent.calls) || !Array.isArray(issuance.contracts)) fail('source calls/contracts 缺')
@@ -100,10 +112,10 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
     broadcast_addition_policy: '揭露不計分（口播加點放 broadcast_disclosure[]，結果照報）',
     card03_is_forecast_role: false,
     carryover_policy: '續用案必須同時在當集預測卡④佔一席，否則當集收案（不得只在開獎卡掛續用）',
-    evaluation_window: { ...window, source: `${sourceArg.toUpperCase()} published-calls.json window（卡④觀察週）` },
+    evaluation_window: { start: window.start, end: expectedWindowEnd, planned_end: window.end, source: `${sourceArg.toUpperCase()} published-calls.json 原計畫窗；有效尾由已驗閉市日導出` },
     price_window: {
       _why: '觀察窗與計價窗不同；計價基準日由後續collector的雙市場官方交易日曆獨立驗證。',
-      start_rule: 'previous_trading_session(evaluation_window.start)', start_expected: priceStart, end: window.end,
+      start_rule: 'previous_trading_session(evaluation_window.start)', start_expected: priceStart, end: expectedWindowEnd,
       binding: 'producer 必須從 pinned 官方交易日曆獨立導出 start，再與 start_expected 比對；不一致即 BLOCK。',
     },
     benchmark: issuance.benchmark,

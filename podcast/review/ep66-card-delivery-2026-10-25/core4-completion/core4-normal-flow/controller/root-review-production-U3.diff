@@ -1,0 +1,262 @@
+diff --git a/podcast/tools/check-scoring-population.mjs b/podcast/tools/check-scoring-population.mjs
+index f8e641f5e442da1c123eb0aeabab0c7bdbf99939..4110914fe7482f5d85ab7dba13b55c697d861082
+--- a/podcast/tools/check-scoring-population.mjs
++++ b/podcast/tools/check-scoring-population.mjs
+@@ -13,6 +13,7 @@
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import { strictFinite, describeValue } from './lib/strict-number.mjs'
++import { findOwnerPublicationConfirmation } from './lib/q2-publication-provenance.mjs'
+ 
+ const target = process.argv[2]
+ if (!target) {
+@@ -155,7 +156,10 @@
+       const t = v.proof?.type ?? (v.url ? 'url_claimed' : 'local_seal')
+       return RANK[t] > RANK[best] ? t : best
+     }, 'local_seal')
+-    if (!snap.published_versions?.length) {
++    const ownerConfirmation = findOwnerPublicationConfirmation({ podcastDir, sourceEpisode: callEp, publishedCallsPath: snapPath })
++    if (!snap.published_versions?.length && ownerConfirmation) {
++      warnings.push(`${callEp} 發布事實由本人於 ${ownerConfirmation.recorded_at} 確認（owner-confirmed）；無 URL，未聲稱 url-verified 或事前已知`)
++    } else if (!snap.published_versions?.length) {
+       warnings.push(`${callEp} 還沒蓋章（published_versions 空）— 開獎母體無發布紀錄`)
+     } else if (proofLevel === 'local_seal') {
+       warnings.push(
+diff --git a/podcast/tools/compute-verdicts.mjs b/podcast/tools/compute-verdicts.mjs
+index 46cb5d48afcde1568b7b648e9845632faa51225d..f9e21f5a815bedcc2fe8c4ceb56b4d4aac11bcb1
+--- a/podcast/tools/compute-verdicts.mjs
++++ b/podcast/tools/compute-verdicts.mjs
+@@ -1,5 +1,6 @@
+ #!/usr/bin/env node
+ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
++import { findOwnerPublicationConfirmation } from './lib/q2-publication-provenance.mjs'
+ // 機械開獎：從凍結契約 ＋ 報酬掃描算出 verdict 與 strip，不經 LLM。
+ //
+ // 為什麼要這支：EP42 的開獎判定花了 3h20m 三輪三方 review，而**淨產出是 0 個判定改善**
+@@ -1041,10 +1042,12 @@
+     process.exit(1)
+   }
+   const proofRank = { absent: -1, local_seal: 0, url_claimed: 1, url_verified: 2 }
+-  const publicationProofLevel = (parent.published_versions || []).reduce((best, version) => {
++  let publicationProofLevel = (parent.published_versions || []).reduce((best, version) => {
+     const type = version.proof?.type ?? (version.url ? 'url_claimed' : 'local_seal')
+     return (proofRank[type] ?? -1) > proofRank[best] ? type : best
+   }, 'absent')
++  const ownerConfirmation = findOwnerPublicationConfirmation({ podcastDir, sourceEpisode: srcEp, publishedCallsPath: path.join(podcastDir, parentRel) })
++  if (publicationProofLevel === 'absent' && ownerConfirmation) publicationProofLevel = 'owner-confirmed'
+   const callsById = new Map(scoredParent.map((call) => [call.call_id, call]))
+   const items = results.map((result) => {
+     const call = callsById.get(result.call_id)
+@@ -1088,7 +1091,9 @@
+     scoring_basis: 'total_return_adjusted vs TAIEX 發行量加權股價報酬指數（TWSE MI_INDEX type=IND）',
+     verification_status: 'computed',
+     publication_proof_level: publicationProofLevel,
+-    publication_proof_note: publicationProofLevel === 'absent'
++    publication_proof_note: publicationProofLevel === 'owner-confirmed'
++      ? `${String(srcEp).toUpperCase()} publication fact=owner-confirmed at ${ownerConfirmation.recorded_at}；無 URL、未冒稱事前已知或 url-verified。`
++      : publicationProofLevel === 'absent'
+       ? `${String(srcEp).toUpperCase()} published-calls.json 沒有發布版本；母體與卡 bytes 可驗，但不得宣稱已公開。`
+       : `${String(srcEp).toUpperCase()} publication proof level=${publicationProofLevel}。`,
+     note: '本檔由 tools/compute-verdicts.mjs --write 從 frozen published-calls、reveal scan、source issuance contract 與 reveal adjudication 建立；不得手改派生欄。',
+diff --git a/podcast/tools/lib/q2-publication-provenance.mjs b/podcast/tools/lib/q2-publication-provenance.mjs
+index 581387bb3e8b19178a2dfc9d0b579f0c5fb73b52..7aa3baba2dddd131da95e93ce69224eada7bafb6
+--- a/podcast/tools/lib/q2-publication-provenance.mjs
++++ b/podcast/tools/lib/q2-publication-provenance.mjs
+@@ -1,3 +1,7 @@
++import { createHash } from 'node:crypto'
++import fs from 'node:fs'
++import path from 'node:path'
++
+ // Q2 出處 v2（Codex R8 §4 × Claude R9；與 scan_biaotai.py 的 validate_q2_publication_evidence 同一契約）：
+ // 本人確認證明「卡有發出」，recorded_at 是「何時得知」，不得當 source_published_at。
+ // 兩語言同一份語義由 podcast/tests/fixtures/q2-provenance-parity.json 對帳：同一份 baseline bytes，
+@@ -25,6 +29,36 @@
+   const [year, month, day] = match.slice(1, 4).map(Number)
+   if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return null
+   return new Date(value)
++}
++
++// Retrospective review publication fact. This deliberately returns a separate
++// kind instead of synthesising published_at/url_verified or preregistration.
++export function findOwnerPublicationConfirmation({ podcastDir, sourceEpisode, publishedCallsPath }) {
++  const root = fs.realpathSync(podcastDir)
++  const bytes = fs.readFileSync(publishedCallsPath)
++  const populationSha256 = createHash('sha256').update(bytes).digest('hex')
++  const expectedEpisode = String(sourceEpisode).toUpperCase()
++  for (const episodeDir of fs.readdirSync(root).filter((name) => /^ep\d+$/.test(name)).sort()) {
++    const dir = path.join(root, episodeDir, 'publication-confirmations')
++    if (!fs.existsSync(dir)) continue
++    for (const name of fs.readdirSync(dir).filter((file) => file.endsWith('.json')).sort()) {
++      const file = path.join(dir, name)
++      const stat = fs.lstatSync(file)
++      if (!stat.isFile() || stat.isSymbolicLink()) continue
++      const proof = JSON.parse(fs.readFileSync(file, 'utf8'))
++      if (proof.episode !== expectedEpisode || proof.source_type !== 'direct_owner_reply'
++        || proof.published !== true || proof.publication_fact_accepted !== true
++        || proof.local_population_ref?.path !== `${String(sourceEpisode).toLowerCase()}/published-calls.json`
++        || proof.local_population_ref?.sha256 !== populationSha256 || !strictIsoDatetime(proof.recorded_at)
++        || proof.original_published_at !== null || proof.as_of_selection_proof !== false) continue
++      const snapshot = JSON.parse(bytes)
++      const expected = (snapshot.calls ?? []).filter((call) => call.scored !== false)
++        .map(({ call_id, code, name, quadrant }) => ({ call_id, code, name, quadrant }))
++      if (JSON.stringify(proof.referenced_calls) !== JSON.stringify(expected)) continue
++      return { kind: 'owner-confirmed', recorded_at: proof.recorded_at, path: path.relative(root, file).split(path.sep).join('/'), sha256: createHash('sha256').update(fs.readFileSync(file)).digest('hex') }
++    }
++  }
++  return null
+ }
+ 
+ const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/
+diff --git a/podcast/tools/prepare-reveal-inputs.mjs b/podcast/tools/prepare-reveal-inputs.mjs
+index 1f81f3a2e97f1cfad4200df03fac9cca3cf5ecd1..1312c03d354a06a07dbb1a093d7aa609c3abb025
+--- a/podcast/tools/prepare-reveal-inputs.mjs
++++ b/podcast/tools/prepare-reveal-inputs.mjs
+@@ -34,11 +34,21 @@
+ function same(a, b, label) {
+   if (!isDeepStrictEqual(a, b)) fail(`${label} 不一致`)
+ }
+-export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sourceArg, priceStart, write = false, check = false, now = new Date() }) {
++export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sourceArg, priceStart, write = false, check = false, now = new Date(), historicalReview = null }) {
+   episode(episodeArg); date(priceStart, 'price-start')
+   const current = loadEpisodeContract({ podcastDir, episodeArg })
+-  const expectedWindowEnd = confirmedDualMarketClosure(current.registry.air_date)?.last_complete_session
++  let expectedWindowEnd = confirmedDualMarketClosure(current.registry.air_date)?.last_complete_session
+     ?? current.registry.air_date
++  if (historicalReview) {
++    const receipt = read(podcastDir, historicalReview.receiptPath ?? 'replay-receipt.json')
++    if (receipt.value.schema_version !== 'isolated-replay-receipt/1' || receipt.value.mode !== 'isolated-replay'
++      || receipt.value.source_episode !== episodeArg || receipt.value.air_date !== current.registry.air_date) fail('historical review receipt 契約／episode／air_date 不符')
++    const end = date(historicalReview.verifiedClosureLastSession, 'verifiedClosureLastSession')
++    const air = new Date(`${current.registry.air_date}T00:00:00Z`)
++    const closed = new Date(`${end}T00:00:00Z`)
++    if (air.getUTCDay() !== 5 || !(closed < air) || (air - closed) / 86400000 > 4) fail('historical review closure 不是 Friday 前相鄰完整交易日')
++    expectedWindowEnd = end
++  }
+   if (sourceArg === 'previous-window') {
+     const registry = read(podcastDir, 'episode-registry.json').value
+     const matches = []
+@@ -46,7 +56,7 @@
+       if (entry.slot_type !== 'fri' || entry.episode >= current.episode) continue
+       if (!fs.existsSync(path.join(podcastDir, key, 'published-calls.json'))) continue
+       const candidate = read(podcastDir, `${key}/published-calls.json`).value
+-      if (candidate.window?.end === expectedWindowEnd) matches.push(key)
++      if (candidate.window?.end === (historicalReview ? current.registry.air_date : expectedWindowEnd)) matches.push(key)
+     }
+     if (matches.length !== 1) fail(`previous-window 必須exact一集，找到 ${matches.length}：${matches.join(',')}`)
+     sourceArg = matches[0]
+@@ -62,14 +72,16 @@
+   const issuance = contracts.value
+   same(parent.episode, sourceArg.toUpperCase(), 'published-calls episode')
+   same(issuance.episode, sourceArg.toUpperCase(), 'forecast-contracts episode')
+-  if (issuance.parent_population !== 'published-calls.json') fail('source parent_population 必須是 published-calls.json')
++  const parentPopulation = issuance.parent_population ?? (historicalReview ? 'published-calls.json' : null)
++  if (parentPopulation !== 'published-calls.json') fail('source parent_population 必須是 published-calls.json')
+   if (parent.forecast_role_policy !== 'quadrants-v2') fail('只支援現行 quadrants-v2 policy')
+   const window = { start: date(parent.window?.start, 'window.start'), end: date(parent.window?.end, 'window.end') }
+   same(window, { start: issuance.window?.start, end: issuance.window?.end }, 'source window')
+   if (window.start >= window.end || priceStart >= window.start) fail('觀察窗／計價窗順序不合法')
+-  if (window.end !== expectedWindowEnd) {
++  if (window.end !== expectedWindowEnd && !historicalReview) {
+     fail(`source window.end 必須等於本集最後完整交易日 ${expectedWindowEnd}`)
+   }
++  if (historicalReview && window.end !== current.registry.air_date) fail('historical review 必須保留 source 原計畫 window.end')
+   if (evaluationOrderProblems(issuance.evaluation_order).length) fail('source evaluation_order 不合格')
+   if (typeof issuance.benchmark !== 'string' || !issuance.benchmark.trim()) fail('source benchmark 缺')
+   if (!Array.isArray(parent.calls) || !Array.isArray(issuance.contracts)) fail('source calls/contracts 缺')
+@@ -100,10 +112,10 @@
+     broadcast_addition_policy: '揭露不計分（口播加點放 broadcast_disclosure[]，結果照報）',
+     card03_is_forecast_role: false,
+     carryover_policy: '續用案必須同時在當集預測卡④佔一席，否則當集收案（不得只在開獎卡掛續用）',
+-    evaluation_window: { ...window, source: `${sourceArg.toUpperCase()} published-calls.json window（卡④觀察週）` },
++    evaluation_window: { start: window.start, end: expectedWindowEnd, planned_end: window.end, source: `${sourceArg.toUpperCase()} published-calls.json 原計畫窗；有效尾由已驗閉市日導出` },
+     price_window: {
+       _why: '觀察窗與計價窗不同；計價基準日由後續collector的雙市場官方交易日曆獨立驗證。',
+-      start_rule: 'previous_trading_session(evaluation_window.start)', start_expected: priceStart, end: window.end,
++      start_rule: 'previous_trading_session(evaluation_window.start)', start_expected: priceStart, end: expectedWindowEnd,
+       binding: 'producer 必須從 pinned 官方交易日曆獨立導出 start，再與 start_expected 比對；不一致即 BLOCK。',
+     },
+     benchmark: issuance.benchmark,
+diff --git a/podcast/tools/scan_biaotai.py b/podcast/tools/scan_biaotai.py
+index 850377d393c4c2a8b8d3750e5aa7efe52c45bdf5..03687a4fde8b09dff192fa47d558003f70b83d9d
+--- a/podcast/tools/scan_biaotai.py
++++ b/podcast/tools/scan_biaotai.py
+@@ -2441,6 +2441,7 @@
+     expected_intake_sha256: str,
+     podcast_dir: Path | None = None,
+     now_taipei: datetime | None = None,
++    historical_review_receipt: Path | None = None,
+ ) -> CompanyProfileReplay:
+     """Replay the company master exactly as the pinned postclose intake observed it.
+ 
+@@ -2497,7 +2498,10 @@
+         or any(market_as_of_date < day <= selection_slot_date for day in sessions)
+     ):
+         _replay_abort("休市 slot 與最後交易日不相鄰，或期間另有交易 session")
+-    observation_date = selection_slot_date if holiday_slot else market_as_of_date
++    historical_review = historical_review_receipt is not None
++    observation_date = market_as_of_date if historical_review else (
++        selection_slot_date if holiday_slot else market_as_of_date
++    )
+     # target close <= observed <= snapshot <= intake built <= replayed now.
+     target_close = _replay_market_close(market_as_of_date)
+ 
+@@ -2532,6 +2536,21 @@
+     built_at = _replay_taipei_datetime(intake.get("built_at"), "intake built_at")
+     if built_at > now:
+         _replay_abort(f"intake built_at {intake.get('built_at')} 在未來")
++    if historical_review:
++        receipt_path = Path(historical_review_receipt).resolve()
++        if not receipt_path.is_relative_to(base) or receipt_path.parent != base:
++            _replay_abort("historical review receipt 必須是隔離 podcast root 的 replay-receipt.json")
++        receipt = _replay_json(receipt_path, "historical review receipt")
++        if receipt.get("schema_version") != "isolated-replay-receipt/1" or receipt.get("mode") != "isolated-replay":
++            _replay_abort("historical review receipt 契約不符")
++        if receipt.get("source_episode") != f"ep{episode}" or receipt.get("air_date") != selection_slot_date.isoformat():
++            _replay_abort("historical review receipt episode／air_date 不符")
++        pinned = receipt.get("refetched_postclose") or {}
++        if pinned.get("path") != f"ep{episode}/{intake_path.name}" or pinned.get("sha256") != intake_sha256:
++            _replay_abort("historical review receipt 未精確綁定本次 intake bytes")
++        replay_built_at = _replay_taipei_datetime(receipt.get("replay_built_at"), "replay_built_at")
++        if replay_built_at > now or replay_built_at < built_at:
++            _replay_abort("historical review receipt replay_built_at 時序不合法")
+ 
+     receipts = intake.get("current_source_receipts")
+     if not isinstance(receipts, list) or not receipts:
+@@ -2612,7 +2631,7 @@
+     )
+     if snapshot_at > now:
+         _replay_abort(f"sector-board snapshot 時間 {window.get('fetched_at')} 在未來")
+-    if built_at.date() != observation_date:
++    if not historical_review and built_at.date() != observation_date:
+         _replay_abort(
+             f"intake built_at {intake.get('built_at')} 不在目標 as-of "
+             f"{observation_date.isoformat()} 當天（Asia/Taipei）"
+@@ -5924,6 +5943,10 @@
+             "鏈內自洽鎖不住『這是不是原本那份 intake』，頂層一定要先鎖 bytes。"
+         ),
+     )
++    parser.add_argument(
++        "--historical-review-replay-receipt", type=Path,
++        help="retrospective review 專用：以隔離 root 的 isolated-replay receipt 綁定真重建時間；普通 live 不放寬",
++    )
+     parser.add_argument("--refresh", action="store_true", help="忽略 cache，重抓官方資料")
+     parser.add_argument("--no-history-write", action="store_true", help="驗證用：不更新 history")
+     parser.add_argument(
+@@ -5946,6 +5969,8 @@
+             "必須成對給定：回放入口不收沒有事先鎖定 bytes 的 intake，"
+             "也不收沒有 intake 的孤兒 SHA"
+         )
++    if args.historical_review_replay_receipt is not None and args.company_profile_replay is None:
++        raise DataAbort("--historical-review-replay-receipt 只能搭配 company-profile replay")
+     if not (args.price_start < args.week_start <= args.week_end):
+         raise DataAbort("日期必須滿足 price-start < week-start <= week-end")
+     if args.week_end.weekday() != 4:
+@@ -6037,6 +6062,8 @@
+             market_as_of_date=market_as_of_date,
+             trading_sessions=list(price_history),
+             expected_intake_sha256=args.company_profile_replay_intake_sha256,
++            podcast_dir=Path(__file__).resolve().parent.parent,
++            historical_review_receipt=args.historical_review_replay_receipt,
+         )
+     companies = fetch_company_maps(
+         fetcher, market_as_of_date, replay=company_profile_replay

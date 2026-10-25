@@ -1,0 +1,109 @@
+{
+  "schema": "formal-history-three-native-originals-manifest/v1",
+  "sealed_at_UTC": "2026-10-25T05:36:54.434021+00:00",
+  "status": "THREE_ORIGINALS_READ_STABLE_LOCAL_EXACT",
+  "requested_count": 3,
+  "read_count": 3,
+  "missing_count": 0,
+  "total_original_bytes": 26338002,
+  "identity": {
+    "instance/name": "jcv-dev",
+    "instance/id": "6713727124463636319",
+    "project/project-id": "jcv-dev-joyce-20260605",
+    "instance/network-interfaces/0/access-configs/0/external-ip": "34.80.207.76"
+  },
+  "fresh_gcloud_identity": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/fresh-gcloud-identity-r2.stdout.json",
+    "bytes": 767,
+    "sha256": "a875d5b939a15e4933db214444907b48fb4d027205e9615eab986ff8695bb5f4"
+  },
+  "native_stat": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/stat-three-formal-inputs.json",
+    "bytes": 1323,
+    "sha256": "542cf4f81d51a3944e3f47f867af35e5e689b7cf67edd103e23e6ad65153f05e"
+  },
+  "native_stat_transport": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/stat-three-formal-inputs-transport.json",
+    "bytes": 612,
+    "sha256": "c7c4cc672549f9a95af5aa713e4df3ef46434f7488e5b1523f540d266b38289e"
+  },
+  "native_readback": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/read-three-formal-inputs.json",
+    "bytes": 35120177,
+    "sha256": "656bd6236b20e505f378b531ac27716f89b5d24e195dc308ed1a640075001ddd"
+  },
+  "native_read_transport": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/read-three-formal-inputs-transport.json",
+    "bytes": 616,
+    "sha256": "35a81dd3a42514b1fd273dbfc9e2eafdccfbb17f2c2d1f74a233a3cd4aa874bf"
+  },
+  "original_receipt": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/originals-receipt.json",
+    "bytes": 3135,
+    "sha256": "4bf0bc5cb7c991276f5e33d247185ab2a442854fbbfb5982b092c0e1724c09c1"
+  },
+  "originals": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/originals/podcast/tools/biaotai-history.json",
+      "bytes": 314717,
+      "sha256": "df5232c78020072c11d851692735a4171ff418cbae39c091fa694d9f2ca26e14"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/originals/podcast/tools/biaotai-policy-ledger.jsonl",
+      "bytes": 11209725,
+      "sha256": "9c6c0602364f013ab6c77cf874960c0201ba423bd348830b8b3492ec8b5427fe"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/originals/podcast/ep64/biaotai-scan.json",
+      "bytes": 14813560,
+      "sha256": "e0a351c3a1b17c6bb9728709d20e317e0c730a7835d4c73ca9ba49cb5bdc07f9"
+    }
+  ],
+  "source_refs_locations": [],
+  "extra_finalization_reads": 0,
+  "no_missing_inference_about_publication": true,
+  "source_times_not_rewritten": true,
+  "no_file_size_skip": true,
+  "single_file_over_4MB_count": 2,
+  "protected_current": {
+    "main": {
+      "HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "index": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.git/index",
+        "bytes": 600892,
+        "sha256": "fb75e69dea5c745b887f6261739c857223b626d1d379c7d5c71d9798aa764aa5"
+      }
+    },
+    "R2": {
+      "HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "index": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-system-completion-r2-20261024/index",
+        "bytes": 1998109,
+        "sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb"
+      }
+    },
+    "K2": {
+      "HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+      "index": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-calendar-normal-k2-20261024/index",
+        "bytes": 2103236,
+        "sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+      }
+    }
+  },
+  "protected_same_as_prior_collection": true,
+  "helper_source": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/bridge-exec.mjs",
+    "bytes": 4777,
+    "sha256": "deadf1ff0c3f0d53ea7a1476a287793dfd3e8db6b83f50442c3fe843439a6c8e"
+  },
+  "original_helper_source": {
+    "path": "/home/chenkuichen/app/jcv-podcast/.tmp/formal-runtime/evidence/bridge-exec.mjs",
+    "bytes": 4777,
+    "sha256": "deadf1ff0c3f0d53ea7a1476a287793dfd3e8db6b83f50442c3fe843439a6c8e"
+  },
+  "helper_byte_exact": true,
+  "formal_source_producer_or_content_writes": 0,
+  "model_tests_IG_or_market_HTTP": 0,
+  "local_controller_corrections": "Initial shell format parse error before gcloud; first native dotted network projection omitted networkInterfaces; missing-helper local invocation before copying. All fixed only in owned metadata; no formal producer/source commands occurred in those local failures."
+}

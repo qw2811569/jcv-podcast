@@ -12,7 +12,8 @@ function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prepare-reveal-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
-  for (const file of ['tools/episode-types.json', 'tools/check-definition-lock.mjs', 'tools/init-reveal-adjudication.mjs', 'tools/lib/episode-contract.mjs', 'tools/lib/evaluation-plan.mjs']) fs.copyFileSync(path.join(productionRoot, file), path.join(root, file))
+  fs.cpSync(path.join(productionRoot, 'tools/lib'), path.join(root, 'tools/lib'), { recursive: true })
+  for (const file of ['tools/episode-types.json', 'tools/check-definition-lock.mjs', 'tools/init-reveal-adjudication.mjs', 'tools/preflight-new-call.mjs', 'tools/lib/episode-contract.mjs', 'tools/lib/evaluation-plan.mjs', 'tools/lib/friday-copy-amendment.mjs']) fs.copyFileSync(path.join(productionRoot, file), path.join(root, file))
   fs.mkdirSync(path.join(root, 'ep52')); fs.mkdirSync(path.join(root, 'ep54'))
   const write = (rel, value) => fs.writeFileSync(path.join(root, rel), `${JSON.stringify(value, null, 2)}\n`)
   const read = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel)))
@@ -105,4 +106,27 @@ test('已確認雙市場休市：開獎窗綁最後完整交易日，不要求�
   })
   assert.equal(result.lock.evaluation_window.end, '2026-09-24')
   assert.equal(result.lock.price_window.end, '2026-09-24')
+})
+
+test('historical review 保留原計畫尾、接受舊契約缺 parent_population，並只由 receipt＋閉市證據導出有效尾', (t) => {
+  const f = fixture(t)
+  const registry = f.read('episode-registry.json')
+  registry.episodes.ep54.air_date = '2026-09-25'
+  f.write('episode-registry.json', registry)
+  for (const rel of ['ep52/published-calls.json', 'ep52/forecast-contracts.json']) {
+    const value = f.read(rel); value.window = { start: '2026-09-21', end: '2026-09-25' }
+    if (rel.endsWith('forecast-contracts.json')) delete value.parent_population
+    f.write(rel, value)
+  }
+  f.write('replay-receipt.json', { schema_version: 'isolated-replay-receipt/1', mode: 'isolated-replay', source_episode: 'ep54', air_date: '2026-09-25' })
+  const historicalReview = { receiptPath: 'replay-receipt.json', verifiedClosureLastSession: '2026-09-24' }
+  for (const sourceArg of ['ep52', 'previous-window']) {
+    const { lock } = prepareRevealInputs({ ...f.options, sourceArg, historicalReview })
+    assert.equal(lock.evaluation_window.planned_end, '2026-09-25')
+    assert.equal(lock.evaluation_window.end, '2026-09-24')
+    assert.equal(lock.price_window.end, '2026-09-24')
+  }
+  assert.throws(() => prepareRevealInputs({ ...f.options, sourceArg: 'ep52' }), /parent_population/)
+  const receipt = f.read('replay-receipt.json'); receipt.air_date = '2026-09-24'; f.write('replay-receipt.json', receipt)
+  assert.throws(() => prepareRevealInputs({ ...f.options, historicalReview }), /receipt/)
 })

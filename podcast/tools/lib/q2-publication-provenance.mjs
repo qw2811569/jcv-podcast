@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+
 // Q2 出處 v2（Codex R8 §4 × Claude R9；與 scan_biaotai.py 的 validate_q2_publication_evidence 同一契約）：
 // 本人確認證明「卡有發出」，recorded_at 是「何時得知」，不得當 source_published_at。
 // 兩語言同一份語義由 podcast/tests/fixtures/q2-provenance-parity.json 對帳：同一份 baseline bytes，
@@ -25,6 +29,36 @@ export function strictIsoDatetime(value) {
   const [year, month, day] = match.slice(1, 4).map(Number)
   if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return null
   return new Date(value)
+}
+
+// Retrospective review publication fact. This deliberately returns a separate
+// kind instead of synthesising published_at/url_verified or preregistration.
+export function findOwnerPublicationConfirmation({ podcastDir, sourceEpisode, publishedCallsPath }) {
+  const root = fs.realpathSync(podcastDir)
+  const bytes = fs.readFileSync(publishedCallsPath)
+  const populationSha256 = createHash('sha256').update(bytes).digest('hex')
+  const expectedEpisode = String(sourceEpisode).toUpperCase()
+  for (const episodeDir of fs.readdirSync(root).filter((name) => /^ep\d+$/.test(name)).sort()) {
+    const dir = path.join(root, episodeDir, 'publication-confirmations')
+    if (!fs.existsSync(dir)) continue
+    for (const name of fs.readdirSync(dir).filter((file) => file.endsWith('.json')).sort()) {
+      const file = path.join(dir, name)
+      const stat = fs.lstatSync(file)
+      if (!stat.isFile() || stat.isSymbolicLink()) continue
+      const proof = JSON.parse(fs.readFileSync(file, 'utf8'))
+      if (proof.episode !== expectedEpisode || proof.source_type !== 'direct_owner_reply'
+        || proof.published !== true || proof.publication_fact_accepted !== true
+        || proof.local_population_ref?.path !== `${String(sourceEpisode).toLowerCase()}/published-calls.json`
+        || proof.local_population_ref?.sha256 !== populationSha256 || !strictIsoDatetime(proof.recorded_at)
+        || proof.original_published_at !== null || proof.as_of_selection_proof !== false) continue
+      const snapshot = JSON.parse(bytes)
+      const expected = (snapshot.calls ?? []).filter((call) => call.scored !== false)
+        .map(({ call_id, code, name, quadrant }) => ({ call_id, code, name, quadrant }))
+      if (JSON.stringify(proof.referenced_calls) !== JSON.stringify(expected)) continue
+      return { kind: 'owner-confirmed', recorded_at: proof.recorded_at, path: path.relative(root, file).split(path.sep).join('/'), sha256: createHash('sha256').update(fs.readFileSync(file)).digest('hex') }
+    }
+  }
+  return null
 }
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/

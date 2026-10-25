@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
+import { findOwnerPublicationConfirmation } from './lib/q2-publication-provenance.mjs'
 // 機械開獎：從凍結契約 ＋ 報酬掃描算出 verdict 與 strip，不經 LLM。
 //
 // 為什麼要這支：EP42 的開獎判定花了 3h20m 三輪三方 review，而**淨產出是 0 個判定改善**
@@ -1041,10 +1042,12 @@ function buildCardFirstScoringPopulation() {
     process.exit(1)
   }
   const proofRank = { absent: -1, local_seal: 0, url_claimed: 1, url_verified: 2 }
-  const publicationProofLevel = (parent.published_versions || []).reduce((best, version) => {
+  let publicationProofLevel = (parent.published_versions || []).reduce((best, version) => {
     const type = version.proof?.type ?? (version.url ? 'url_claimed' : 'local_seal')
     return (proofRank[type] ?? -1) > proofRank[best] ? type : best
   }, 'absent')
+  const ownerConfirmation = findOwnerPublicationConfirmation({ podcastDir, sourceEpisode: srcEp, publishedCallsPath: path.join(podcastDir, parentRel) })
+  if (publicationProofLevel === 'absent' && ownerConfirmation) publicationProofLevel = 'owner-confirmed'
   const callsById = new Map(scoredParent.map((call) => [call.call_id, call]))
   const items = results.map((result) => {
     const call = callsById.get(result.call_id)
@@ -1088,7 +1091,9 @@ function buildCardFirstScoringPopulation() {
     scoring_basis: 'total_return_adjusted vs TAIEX 發行量加權股價報酬指數（TWSE MI_INDEX type=IND）',
     verification_status: 'computed',
     publication_proof_level: publicationProofLevel,
-    publication_proof_note: publicationProofLevel === 'absent'
+    publication_proof_note: publicationProofLevel === 'owner-confirmed'
+      ? `${String(srcEp).toUpperCase()} publication fact=owner-confirmed at ${ownerConfirmation.recorded_at}；無 URL、未冒稱事前已知或 url-verified。`
+      : publicationProofLevel === 'absent'
       ? `${String(srcEp).toUpperCase()} published-calls.json 沒有發布版本；母體與卡 bytes 可驗，但不得宣稱已公開。`
       : `${String(srcEp).toUpperCase()} publication proof level=${publicationProofLevel}。`,
     note: '本檔由 tools/compute-verdicts.mjs --write 從 frozen published-calls、reveal scan、source issuance contract 與 reveal adjudication 建立；不得手改派生欄。',

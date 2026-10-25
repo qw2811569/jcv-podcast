@@ -20,7 +20,8 @@ function fixture(ep = 'ep46', alsoCopy = ['ep44']) {
     path.join(toolsDir, 'check-definition-lock.mjs'),
     path.join(root, 'podcast/tools/check-definition-lock.mjs'),
   )
-  fs.mkdirSync(path.join(root, 'podcast/tools/lib'), { recursive: true })
+  fs.copyFileSync(path.join(toolsDir, 'preflight-new-call.mjs'), path.join(root, 'podcast/tools/preflight-new-call.mjs'))
+  fs.cpSync(path.join(toolsDir, 'lib'), path.join(root, 'podcast/tools/lib'), { recursive: true })
   fs.copyFileSync(
     path.join(toolsDir, 'lib/episode-contract.mjs'),
     path.join(root, 'podcast/tools/lib/episode-contract.mjs'),

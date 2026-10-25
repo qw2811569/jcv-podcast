@@ -1,0 +1,270 @@
+{
+  "contract_version": "research-mainline-candidate-universe-v1",
+  "strategy_id": "research-mainline-shadow-v1",
+  "episode": "ep66",
+  "selection_date": "2026-10-23",
+  "evidence_as_of": "2026-10-23",
+  "discovery_window": {
+    "start_date": "2026-10-26",
+    "end_date": "2026-10-30"
+  },
+  "coverage": {
+    "channels": [
+      "MOPS_WINDOW",
+      "SUPPLY_CHAIN_PEERS"
+    ],
+    "markets": [
+      "TWSE",
+      "TPEx"
+    ],
+    "full_market_exhaustiveness_claimed": false,
+    "statement": "本檔只收錄 ep66 兩份獨立 memo（research-mainline-codex-2026-10-23.md、research-mainline-claude-2026-10-23.md）實際走過的候選；任一方深挖或比較過的都保留，不用交集刪除；兩方在未讀對方的情況下都獨立選 CASH。提名入口：凍結 MOPS 十月法說月表 ep66/editorial-intake-sources/preclose/mops-conferences-sii-202610.json（66e69adb…33bf，上市 101 筆）與 mops-conferences-otc-202610.json（35b8d3e3…571b，上櫃 54 筆），fetched_at 2026-10-22T18:32:39／41+08:00，早於選股日截點；Codex 篩與窗口重疊者上市 23、上櫃 12 共 35 場；2026-10-22 18:32 之後新增或改期的場次兩方都沒看到。再沿供應鏈補同層 peer：創意、全新、世芯-KY、華星光（Codex）；華新科、南亞科（Claude）。窗口：v3 官方日曆 ep66/research-mainline-trading-calendar-2026-10-23.json（7644c1a8…2117）推導 2026-10-26(Mon) 補假，2026-10-27(Tue) 開盤進場、2026-10-30(Fri) 收盤出場，四個交易日。選股日 2026-10-23(Fri) 因薔琵颱風臨時全日休市（Codex 讀證交所公告頁與鉅亨 2026-10-22 20:23 原報導；Claude 依三家新聞摘要），此臨時休市不在年度日曆 bytes 內，選股日無收盤價；不影響本期進出場日，但 lane 量尺須由 checker 明定。lane：本檔逐檔引用 sector-board.preclose.json（1f26827b…c6ed）的 2026-10-16(Fri) 收盤→2026-10-22(Thu) 收盤（Codex 採此口徑並以官方 content-addressed raw 重播）；Claude 自算 2026-10-15(Thu)→2026-10-22(Thu)，未封存，致精測（+5.51% 對 −1.76%）與穩懋（−3.19% 對 −2.99%）等 lane 標示分歧，留互審依 checker 定義裁決。同期財務：兩方均以 2026-Q2 對 2025-Q2；聯亞為兩方重疊、數字一致。Codex 讀智原、聯亞、創意官方原件並記錄取得 bytes SHA 但未封存；Claude 以 collect-candidate-financials 抓 MOPS 只存 /tmp scratch（fin-manifest 65bd2ba8…4b97），均屬來源封存缺口，取得時刻 2026-10-23 下午晚於 13:30，所用皆為 2026-07 至 2026-08 已公開舊季資料與 2026-10-10 前公布的月營收。保留給互審裁決的分歧：(1) 深挖對象不同：Codex 深挖智原、聯亞，Claude 完整深挖穩懋，三檔都列 DEEP_DIVE；聯亞兩方都有實質研究；(2) 穩懋 Codex 只列 WATCH、智原 Claude 未作比較，兩方須確認對方淘汰理由；(3) Claude 的流動性（< 0.5 億）與大型股淘汰為自訂判斷，非 policy 門檻；(4) lane 基準日分歧如上；(5) 籌碼：Codex 未完成凍結交叉、chip_risk=WATCH，Claude 用 FinMind 法人未以官方 T86／TPEx 核對；(6) 截點口徑：兩方名義資訊上限 2026-10-23 13:30，實際研究在盤後完成，均未宣稱盤前凍結。已知缺口：未做具名市場共識、前瞻估值與可比倍數；全新官方同期原件、世芯-KY／華星光同期財務、穩懋 t05st03 未核；多數名冊公司（含旺宏以外的 10-29 場次、弘塑、力旺、譜瑞-KY 等）未完整研究，未研究不是證偽；10-30 盤後場次在出場收盤後，不作催化。本檔不寫正式 issuance 結果。"
+  },
+  "candidates": [
+    {
+      "stock_id": "3081",
+      "name": "聯亞",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-28(Wed)"
+      ],
+      "supply_chain_role": "化合物半導體光通訊 InP 雷射磊晶上游（矽光子／光模組供應鏈），需經材料、磊晶品質、後段加工產能與客戶驗收才轉成收入（Codex 敘述；Claude 一致定位為 InP 雷射磊晶）",
+      "disposition": "DEEP_DIVE",
+      "reason": "Codex 主體深挖（第四節）、Claude 作完整同業比較，兩方未讀對方均未選。催化：凍結 MOPS otc:3081:2026-10-28:8a2fa1115e87，2026-10-28(Wed) 14:00 元大線上法說，說明第三季營運概況；盤後公布，反應日 2026-10-29(Thu)、2026-10-30(Fri)。事實（兩方各自取得、數字一致）：2026-Q2 對 2025-Q2 營收 1,221,178 對 553,094 仟元（+120.79%），毛利率 57.45% 對 43.33%，營益率 46.89% 對 26.95%（Codex 讀官方財報第 5 頁，取得 bytes SHA 2da0c316…bea4，未封存進 repo；Claude 讀 MOPS 單季，只存 scratch）。9 月營收 540,492 仟元（Codex：官方財務頁＋2026-10-05 公告新聞；Claude：開放資料＋FinMind），Claude 計第三季 15.62 億、季增 27.9%、年增 182.6%，高於外資原估約 15 億（搜尋摘要轉述）。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 2,545→2,375，−6.68%，反轉（Codex 依此表判 REVERSAL；Claude 以 2026-10-15(Thu)→10-22 自算 −10.04%，基準日不同）。兩方淘汰理由：Codex——成長已公開，缺法說將超出既有期待的新證據，同層全新官方同期完整原件未取得，相對優勢未閉合；Claude——第三季營收超預期 10-05 已公布、10-07 股價 3,140 後一路回落，好消息已先被定價，10-22 下跌原因未找到報導，窗口內無核實日期的美股同業財報，96 個四日窗口 16 次 >+10%、最差 −24.1% 只證波動不證方向。籌碼：Codex 未完成凍結交叉，chip_risk=WATCH（非 PASS）。缺口：後段交付瓶頸與利潤是否超預期是兩方共同的下一步驗證點。"
+    },
+    {
+      "stock_id": "3035",
+      "name": "智原",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-27(Tue)"
+      ],
+      "supply_chain_role": "ASIC 設計服務／矽智財與量產整合；客戶立案→NRE 里程碑→晶片／封裝驗證→量產收入（Codex 敘述）",
+      "disposition": "DEEP_DIVE",
+      "reason": "只有 Codex 深挖（第三節），Claude 只列入窗口表（未進一步比較，未說明淘汰理由；本檔不替 Claude 補理由）。催化：凍結 MOPS sii:3035:2026-10-27:eb2dd6947618，2026-10-27(Tue) 14:30 第三季線上法說，盤後，反應日三天。事實（Codex 讀官方 2Q26 新聞稿第 1–3 頁，取得 bytes SHA 642271790…2a92，未封存；同日時報新聞交叉）：2026-Q2 對 2025-Q2 營收 3,314 對 4,512 百萬元（−26.6%），毛利率 45.2% 對 24.2%，營業利益 271 對 64 百萬元（+324.0%），營益率 8.2% 對 1.4%；AI 占比 NRE 35.4%、量產 0.4%。2026-09 月營收 1,418,351 千元、年增 4.41%（官方月營收片段＋2026-10-07 MoneyDJ）。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 197.5→192，−2.78%，安靜（兩方一致；Claude 10-15 基準亦 −2.78%）。Codex 淘汰：成熟製程與 MCU 改善不能跨級推論為先進 AI ASIC 量產；同期獲利改善早已公開；無同期前瞻獲利／倍數證明風險報酬優於創意。Codex 待驗推論：低毛利收入基期改變與高毛利服務貢獻可能被忽略，未證成。籌碼 WATCH。"
+    },
+    {
+      "stock_id": "3105",
+      "name": "穩懋",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-28(Wed)"
+      ],
+      "supply_chain_role": "砷化鎵（GaAs）晶圓代工，手機射頻 PA 為主，延伸 GaN、低軌衛星射頻與光通訊 VCSEL／EML（Claude 依一般產業知識與經濟日報 2026-10-18 報導；未以 MOPS t05st03 核對）",
+      "disposition": "DEEP_DIVE",
+      "reason": "Claude 完整深挖（含失效條件草案）、Codex 列 WATCH（「未取得完整候選證據鏈，不升格 call」）並以官方頁核對法說日，兩方均未選。催化：凍結 MOPS 2026-10-22 版，第三季法說由 10-23 因颱風延至 2026-10-28(Wed) 14:00 網路直播（Claude 以 MoneyDJ 重訊標題摘要交叉；Codex 實開官方頁一致），盤後公布，反應日 2026-10-29(Thu)、2026-10-30(Fri)。事實（Claude MOPS 單季，與 ep64 兩方數字一致，未封存）：2026-Q2 對 2025-Q2 營收 5,257,268 對 3,780,398 仟元（+39.1%），毛利率 28.24% 對 18.46%，營益率 14.11% 對 −3.15%；第三季營收 58.59 億、季增 11.4%、年增 30.6%。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 501→486，−2.99%，安靜（Codex 註明接近分界，依未取整比率不改成反轉；Claude 以 10-15 基準算 −3.19%，兩方 lane 標示待互審依 checker 定義裁決）。Claude 預期差推論：營業槓桿使第三季營益率可能明顯高於 14.11%；光通訊／低軌衛星若講得更具體可能重新定價；股價自 2026-10-05(Mon) 615 跌至 486。Claude 反證（事實）：第三季營收已公開，未知只剩毛利率與第四季展望；公司上季已示警記憶體缺貨影響手機旺季；第四季射頻淡季；投信 10-12 起連續賣超、外資轉買（FinMind，未以官方 T86 核對）；反應日只兩天。Codex：工具查核法說日；未做完整候選深挖。"
+    },
+    {
+      "stock_id": "3443",
+      "name": "創意",
+      "market": "TWSE",
+      "origins": [
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [],
+      "supply_chain_role": "ASIC 設計服務與量產，與智原同層（Codex 點名）",
+      "disposition": "PEER_COMPARISON",
+      "reason": "只有 Codex 作智原同層比較；凍結窗口內無 MOPS 場次。事實（Codex 讀官方 2026-Q2 報告第 5 頁，核閱日 2026-07-30；2026-07-31 MoneyDJ／台視交叉）：2026-Q2 對 2025-Q2 營收 13,896,557 對 6,104,577 千元，毛利 2,994,017 對 2,033,918 千元，營業利益 1,676,346 對 943,662 千元，重算毛利率 21.55% 對 33.32%、營益率 12.06% 對 15.46%；新聞營益率 12.10% 與重算差異未雙證。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 7,480→7,585，+1.40%，安靜。Codex：AI ASIC 量產規模證據比智原更直接，但未證成自身當週驚喜，不替代入選、不自動接收席位。"
+    },
+    {
+      "stock_id": "2455",
+      "name": "全新",
+      "market": "TWSE",
+      "origins": [
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [],
+      "supply_chain_role": "化合物半導體磊晶，與聯亞同層（Codex 點名）",
+      "disposition": "PEER_COMPARISON",
+      "reason": "只有 Codex 點名；窗口內無凍結 MOPS 場次。Codex 找到 H1 財務公告與 2026-07-30 同日新聞及二手表去年資料，但未取得可逐頁核對的官方同期完整原件，同期三率為 GAP，不拿 H1 與聯亞 Q2 混比。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 493→467，−5.27%，反轉。此比較缺口使聯亞的相對優勢未閉合。"
+    },
+    {
+      "stock_id": "2327",
+      "name": "國巨*",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-29(Thu)"
+      ],
+      "supply_chain_role": "被動元件（MLCC、晶片電阻）龍頭",
+      "disposition": "PEER_COMPARISON",
+      "reason": "只有 Claude 作完整比較；Codex 只列名冊（2026-10-29 場次之一，多數僅剩一交易日反映）。催化：凍結 MOPS 2026-10-29(Thu) 16:00 摩根士丹利線上法說，說明第三季營運成果，反應日只剩 2026-10-30(Fri)。事實（Claude MOPS 單季，未封存）：2026-Q2 對 2025-Q2 營收 44,456,327 對 32,771,388 仟元（+35.7%），毛利率 38.50% 對 35.56%，營益率 26.43% 對 21.49%；第三季營收 495.3 億、季增 11.4%、年增 49.7%；經濟日報 2026-10-23 13:15（截點前）報導日韓大廠調漲消費型 MLCC，國巨自己漲幅與時點未見。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 567→507，−10.58%，反轉（Claude 10-15 基準 −11.52%）。Claude 淘汰：只有一個反應日；上一次 2026-07 第二季法說優於預期後股價跌停（摘要＋FinMind 未封存）；外資持續賣超（FinMind）；漲價題材 2 月即有報導。"
+    },
+    {
+      "stock_id": "2337",
+      "name": "旺宏",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-27(Tue)"
+      ],
+      "supply_chain_role": "記憶體：NOR Flash、SLC NAND、eMMC",
+      "disposition": "PEER_COMPARISON",
+      "reason": "Claude 作完整比較；Codex 列為記憶體鏈候補（WATCH，尚無完整同期財務與預期差比較）。催化：凍結 MOPS 2026-10-27(Tue) 16:00 第三季營運成果報告，反應日三天。事實（Claude MOPS 單季，未封存）：2026-Q2 對 2025-Q2 營收 19,124,524 對 6,799,341 仟元（+181.3%），毛利率 64.42% 對 15.65%，營益率 46.89% 對 −15.87%；第三季營收 242.37 億、季增 26.7%。時報資訊 2026-10-19 報導本土法人法說前目標價 218→155、估第三季毛利率 71.5%（新聞轉述）。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 107→99.5，−7.01%，反轉（Claude 10-15 基準 −4.78%）。Claude 預期差推論：法人已先砍估，若毛利率與第四季展望高於法人，三個反應日有反彈機會。Claude 淘汰：南亞科第三季自結毛利率 85.7% 創新高後股價仍跌（單篇報導），市場定價長鑫與 2028 供給過剩；2026-06-22 至今 −46.4% 期間營收逐月創高。"
+    },
+    {
+      "stock_id": "6239",
+      "name": "力成",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-27(Tue)"
+      ],
+      "supply_chain_role": "記憶體與邏輯 IC 封裝測試",
+      "disposition": "PEER_COMPARISON",
+      "reason": "Claude 作比較、Codex 列記憶體鏈候補（WATCH）。催化：凍結 MOPS 2026-10-27(Tue) 14:30 第三季營運成果及展望。事實（Claude MOPS 單季，未封存）：2026-Q2 對 2025-Q2 營收 23,115,832 對 18,060,026 仟元（+28.0%），毛利率 21.76% 對 15.92%，營益率 15.27% 對 10.17%；第三季營收季增 9.6%，與 7 月法說指引一致、未超出。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 274→248，−9.49%，反轉（Claude 10-15 基準 −8.32%）。Claude 淘汰：無超出指引的事實、受記憶體週期疑慮影響、96 個四日窗口 6 次 >+10% 為比較組最低。"
+    },
+    {
+      "stock_id": "3661",
+      "name": "世芯-KY",
+      "market": "TWSE",
+      "origins": [
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [],
+      "supply_chain_role": "ASIC 設計服務，與智原、創意同層（Codex 次要 peer）",
+      "disposition": "PEER_COMPARISON",
+      "reason": "只有 Codex 列為次要 peer，未完成同期財務深挖，不宣稱勝過或輸給主候選；窗口內無凍結 MOPS 場次。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 3,685→3,495，−5.16%，兩份 memo 均未引用此列，僅作揭露"
+    },
+    {
+      "stock_id": "4979",
+      "name": "華星光",
+      "market": "TPEx",
+      "origins": [
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [],
+      "supply_chain_role": "光通訊元件下游製造／封裝，與聯亞上下游相鄰（Codex 點名）",
+      "disposition": "PEER_COMPARISON",
+      "reason": "只有 Codex 列為次要上下游比較，未完成同期財務；Codex 明言不以較大跌幅代替供應鏈與獲利證據，亦無具名採購原件支持與聯亞的供貨關係。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 520→450，−13.46%，兩份 memo 均未引用此列，僅作揭露"
+    },
+    {
+      "stock_id": "2492",
+      "name": "華新科",
+      "market": "TWSE",
+      "origins": [
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [],
+      "supply_chain_role": "被動元件，與國巨同層（Claude 點名）",
+      "disposition": "PEER_COMPARISON",
+      "reason": "只有 Claude 作國巨同層比較；窗口內無 MOPS 場次。事實（Claude MOPS 單季，未封存）：2026-Q2 對 2025-Q2 營收 11,310,273 對 9,554,487 仟元（+18.4%），毛利率 20.29% 對 16.99%，營益率 10.27% 對 5.81%；9 月營收年增 53.9%。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 395→368，−6.84%，反轉。無窗口內催化，不升格。"
+    },
+    {
+      "stock_id": "2408",
+      "name": "南亞科",
+      "market": "TWSE",
+      "origins": [
+        "SUPPLY_CHAIN_PEER"
+      ],
+      "event_dates": [],
+      "supply_chain_role": "DRAM 記憶體，與旺宏同族群對照（Claude 引用）",
+      "disposition": "PEER_COMPARISON",
+      "reason": "只有 Claude 引用作旺宏的族群反向對照：2026-10-12 那週自結第三季毛利率 85.7% 創新高，股價自高點跌約 15.9%（旺得富 2026-10-18 單篇報導，WebFetch 讀原文；未雙證）。其 2026-10-23 盤後法說晚於截點，不引用。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 447.5→414，−7.49%，兩份 memo 均未引用此列"
+    },
+    {
+      "stock_id": "6510",
+      "name": "精測",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-28(Wed)"
+      ],
+      "supply_chain_role": "半導體測試介面（探針卡、測試板）",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-28(Wed) 14:30 第三季線上法說。Claude 以 10-15→10-22 自算 +5.51% 判動能只能叫趨勢股；Codex 列 WATCH（未取得完整證據鏈）。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 3,120→3,065，−1.76%，安靜——兩方基準日不同造成 lane 分歧，保留給互審依 checker 定義裁決；本檔不據此升格。"
+    },
+    {
+      "stock_id": "4169",
+      "name": "泰宗",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-27(Tue)"
+      ],
+      "supply_chain_role": "藥品製造（兩份 memo 均未細核產品）",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-27(Tue) 14:30 說明營運概況。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 145.5→151，+3.78%，動能 >3%，只能叫趨勢股，不得進埋伏股 issuance（Claude；Codex 未深究）；成交額約 0.65 億。"
+    },
+    {
+      "stock_id": "6530",
+      "name": "創威",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-27(Tue)"
+      ],
+      "supply_chain_role": "光通訊相關（Codex 歸類；未細核）",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-27(Tue) 14:30 營運現況及展望。Codex 列 WATCH（未取得完整證據鏈）；Claude 以流動性淘汰（2026-10-22 成交額約 0.34 億，屬 Claude 自訂判斷、非 policy 門檻）。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 93.3→87，−6.75%，反轉"
+    },
+    {
+      "stock_id": "7769",
+      "name": "鴻勁",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-28(Wed)"
+      ],
+      "supply_chain_role": "IC 測試分選機與溫控整合設備",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-28(Wed) 14:30 國泰線上法說，摘要為營運及業務狀況。Claude 淘汰：不是財報型法說、本週未跌深；Codex 未列入研究。Claude 列 MOPS 單季 2026-Q2 對 2025-Q2 營收 13,793,769 對 6,884,583 仟元，毛利率 56.09% 對 58.64%，營益率 48.47% 對 52.92%（未封存）。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 5,285→5,275，−0.19%，安靜"
+    },
+    {
+      "stock_id": "2303",
+      "name": "聯電",
+      "market": "TWSE",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-28(Wed)"
+      ],
+      "supply_chain_role": "成熟製程晶圓代工",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-28(Wed) 17:00 第三季財務暨營運報告。Claude 以「四天 +10% 不現實的大型股」淘汰（自訂判斷，非 policy 門檻）；Codex 未列入研究。Claude 列 MOPS 單季 2026-Q2 對 2025-Q2 營收 68,732,662 對 58,757,657 仟元，毛利率 32.48% 對 28.72%，營益率 21.75% 對 18.41%（未封存）。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 133→125.5，−5.64%，反轉"
+    },
+    {
+      "stock_id": "6548",
+      "name": "長科*",
+      "market": "TPEx",
+      "origins": [
+        "MOPS_WINDOW"
+      ],
+      "event_dates": [
+        "2026-10-28(Wed)"
+      ],
+      "supply_chain_role": "導線架等封裝材料（兩份 memo 均未細核）",
+      "disposition": "SCREENED_OUT",
+      "reason": "2026-10-28(Wed) 14:30 凱基法說。Claude 列 MOPS 單季 2026-Q2 對 2025-Q2 營收 4,315,083 對 3,248,656 仟元，毛利率 22.72% 對 20.71%，營益率 14.75% 對 11.16%（未封存），但未進入其留下比較名單、也未寫明淘汰理由；Codex 只列名冊。lane：ep66/editorial-intake-sources/preclose/sector-board.preclose.json（1f26827b…c6ed，baseline 2026-10-16(Fri) 收盤→as_of 2026-10-22(Thu) 收盤，total_return，corporate_actions 空） 83.4→73.5，−11.87%，反轉。未研究不是證偽，屬覆蓋缺口，留互審。"
+    }
+  ],
+  "deep_dive_stock_ids": [
+    "3081",
+    "3035",
+    "3105"
+  ]
+}

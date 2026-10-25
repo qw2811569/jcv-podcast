@@ -14,6 +14,7 @@ const fixtureFiles = [
   'tools/compute-verdicts.mjs',
   'tools/init-reveal-adjudication.mjs',
   'tools/lib/friday-copy-amendment.mjs',
+  'tools/lib/q2-publication-provenance.mjs',
   'tools/lib/card-writer-lease.mjs',
   'tools/lib/research-card-lane.mjs',
   // Actual research-card-lane static closure; retain exact import and missing-dependency assertions.

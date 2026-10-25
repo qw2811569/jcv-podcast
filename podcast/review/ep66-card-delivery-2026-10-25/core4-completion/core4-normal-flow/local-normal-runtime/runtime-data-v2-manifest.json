@@ -1,0 +1,1169 @@
+{
+  "at": "2026-10-25T05:40:34.470526+00:00",
+  "status": "PURE_DATA_V2_READY_FOR_SINGLE_CORRECTIVE_CLOUD_NOT_RUN",
+  "actor": "calendar_test_resume; Root delegated data-only materialization",
+  "runtime_root": "/home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast",
+  "runtime_root_repo_relative": ".tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast",
+  "data_file_count": 139,
+  "data_total_bytes": 177101502,
+  "data_files": [
+    {
+      "relative_path": ".cache/biaotai/fmtqik_202610_asof_20261022.json",
+      "bytes": 2646,
+      "sha256": "48270550307ea016fd8a8facb989e5c83875cee9f8a8dff599df8b5325189b8b",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905968505856106
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20260922.json",
+      "bytes": 531934,
+      "sha256": "31132a00feea1afcbe90df917f1a2cf552e42e067931d23bc2800b31417f6ee5",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912228869046
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20260923.json",
+      "bytes": 530565,
+      "sha256": "90b4219fc0670d4c4e4e83343d3c5b10b9b747f0d5fb8bf356200a172b430226",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912235825242
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20260924.json",
+      "bytes": 530033,
+      "sha256": "caaa507be54f49d3805a1af6a74840fd73cb6b8f4b67b239822f36547d2d8ed7",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912243835183
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20260925.json",
+      "bytes": 81,
+      "sha256": "7e07ee8fd4ed4529fbaa02fa2c7950455634d52ad887a586e5a34988a31231d6",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912247635179
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20260928.json",
+      "bytes": 81,
+      "sha256": "7e07ee8fd4ed4529fbaa02fa2c7950455634d52ad887a586e5a34988a31231d6",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912247972517
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20260929.json",
+      "bytes": 532341,
+      "sha256": "e569a4c1721908333b60eb86b767076f48b73f56589064ed33f357ffc18f5407",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912251340650
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20260930.json",
+      "bytes": 531601,
+      "sha256": "e6f9dc54a02ed4f2fc35feb00e550089f528eaf361912f69e82f26bf07879aa8",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912258213371
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261001.json",
+      "bytes": 531145,
+      "sha256": "7096734a0493b47ee5ac9a314c72f96c520220f6af21d4e2f2e3220aa510735f",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912263574705
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261002.json",
+      "bytes": 531777,
+      "sha256": "dcf6d9b95bb03b557302f6a06bf61c243cbb3541819a7ee6ec1dde69f9097d2f",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912268756216
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261005.json",
+      "bytes": 533059,
+      "sha256": "be9a073bde892218f9bccc1b9bb754008d0e6e8afe22b10bf428335e695c241f",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912273933673
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261006.json",
+      "bytes": 531875,
+      "sha256": "bd5af1a66b79a46b233bfe875546b36b8db9cec5951e7370d8eb3a9a64b43edd",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912279286478
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261007.json",
+      "bytes": 530930,
+      "sha256": "ab3663ae7e0a6e02ee547e2729f723de925aa666b4d66cd22eba685ca43e8798",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912285404316
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261008.json",
+      "bytes": 531632,
+      "sha256": "52a6e2079099ad59b9e39340038b3458d5a560bb07319671fdbf7a7eb79cef59",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912289802047
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261009.json",
+      "bytes": 81,
+      "sha256": "7e07ee8fd4ed4529fbaa02fa2c7950455634d52ad887a586e5a34988a31231d6",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912292515349
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261012.json",
+      "bytes": 532263,
+      "sha256": "3758f94570c4b41e949d6593cebe046da097d47cfe75d1e43f30f5fe74615afb",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912295268151
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261013.json",
+      "bytes": 534293,
+      "sha256": "673db8e83cad19e4c97e8d36216a96dc336d2d62e77c1a7df9e391ffd10f09ae",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912300489929
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261014.json",
+      "bytes": 531214,
+      "sha256": "67de635e9e958c788f8f9bfc3c3a69fd747e9375934aebe555153245ce4f05ba",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912306673343
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261015.json",
+      "bytes": 534127,
+      "sha256": "f3c3deb7561a04107bf429c336af504019fa040ac1e3c138e4c532fbef0ff438",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912313110775
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261016.json",
+      "bytes": 12503193,
+      "sha256": "5997d04092fcd4f3d41951582c02e403430e090e3e63f928431b2bffe4b7b07d",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912388501459
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261019.json",
+      "bytes": 533449,
+      "sha256": "d4ac4b117c3eb995eb228ec66812d08e888478b3ccfc34e1282731175472cac6",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911558721183
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261020.json",
+      "bytes": 533135,
+      "sha256": "9525cab111f1b6feaff3ababd7e9b5a3753f92c3fa3cace5da9b64780bac3dd7",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911566359657
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261021.json",
+      "bytes": 531706,
+      "sha256": "dabb2d859ad70ccba49c8a630009bc9ab6c1c98167f76dc4d4946ebacdedcf28",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911573216959
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261022.json",
+      "bytes": 534054,
+      "sha256": "6618b0490cdd16c1db53f72058f3e042b5dabe71d443832c5fa7039563949783",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911580669342
+    },
+    {
+      "relative_path": ".cache/biaotai/mi_20261023.json",
+      "bytes": 81,
+      "sha256": "7e07ee8fd4ed4529fbaa02fa2c7950455634d52ad887a586e5a34988a31231d6",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912455976161
+    },
+    {
+      "relative_path": ".cache/biaotai/t86_20261019.json",
+      "bytes": 388432,
+      "sha256": "7e4ae48ea3e170e9092f34bddd7e95a1ccc6df37c25e94cbfbcadc3ca6b89ebf",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911586864595
+    },
+    {
+      "relative_path": ".cache/biaotai/t86_20261020.json",
+      "bytes": 389397,
+      "sha256": "49eb3c9055a042c1de45c7086e4ed5d209ec5c94b296c9c18aaca07c9638c5e0",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911591297281
+    },
+    {
+      "relative_path": ".cache/biaotai/t86_20261021.json",
+      "bytes": 384152,
+      "sha256": "b4060b0244c81abe0ea4630ff001b4539cd010870cbf78950e793e454c573a7d",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911596815700
+    },
+    {
+      "relative_path": ".cache/biaotai/t86_20261022.json",
+      "bytes": 382394,
+      "sha256": "b18b9d24dde4fcac9b185ad7cc4747a58cb3ba3eca26b870880eb9c537897005",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911601942204
+    },
+    {
+      "relative_path": ".cache/biaotai/tpex_prepost.json",
+      "bytes": 36653,
+      "sha256": "ff97708a882ad469dfab69817fd761df86057b76ca4181505dfe65dba5c4b7ce",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792906170750702549,
+      "source": "Root real normal-run-001 original OfficialFetcher normal JSON serialization",
+      "source_receipt": {
+        "source": "TPEx ex-right/ex-dividend",
+        "url": "https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost",
+        "cache": "/home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/.cache/biaotai/tpex_prepost.json",
+        "cache_hit": false,
+        "transport": "urllib",
+        "sha256": "ff97708a882ad469dfab69817fd761df86057b76ca4181505dfe65dba5c4b7ce"
+      },
+      "no_HTTP_wire_bytes_claimed": true
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexindex_202610_asof_20261022.json",
+      "bytes": 3048,
+      "sha256": "563b119293bb4a33a91db6a3961abc541d42b3d9667b49113b90520922ba692e",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905968623052372
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexinsti_20261019.json",
+      "bytes": 393278,
+      "sha256": "37621ebccb7bb56f7c16fe1060940e9fc609833b1212577e914047e68c19f9f0",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911606736031
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexinsti_20261020.json",
+      "bytes": 388957,
+      "sha256": "d6201d80fb302a7bd44360147938e8e1baa8cfa13f6511c9b90014771c0e3d50",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911610719450
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexinsti_20261021.json",
+      "bytes": 398387,
+      "sha256": "8cfcf7e64cb03015a40da6673cf2f011aa6775b9f8c53f4f5b7bd63ba7e1346a",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911614564064
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexinsti_20261022.json",
+      "bytes": 402624,
+      "sha256": "b17040fefe01ad8c847cb70997fe33b9b178d9125e1fb997f54d33f2ade78009",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911618311235
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20260922.json",
+      "bytes": 4380200,
+      "sha256": "a206fffcae7d0080259340f22841e38eae237c712ba9efa951cd3ecc129096ec",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912477486616
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20260923.json",
+      "bytes": 4410578,
+      "sha256": "c893899da878198571b270dd2225f125c26245caf80a9d4a18fdeaa1a3918077",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912520972490
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20260924.json",
+      "bytes": 4395991,
+      "sha256": "fb229642e93066c06bf9ba44995ec5861d3742470d1b644ce2dd9ca42e0cdb1c",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912565199626
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20260925.json",
+      "bytes": 2197,
+      "sha256": "60c80515f9389c4cbd32eca176a9087e5f8568aaf64da8545893a08a60adc58b",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912590016506
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20260928.json",
+      "bytes": 2197,
+      "sha256": "f455ffd0899de1ae145e3e1a9d4b7c8291e124d46e7f2dbae16451fb0e8879d0",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912590401593
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20260929.json",
+      "bytes": 4423914,
+      "sha256": "dc3d247a346affd92809b671c3d1808cbe438d75f95e5f147770aee1371b1c27",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912612376618
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20260930.json",
+      "bytes": 4447734,
+      "sha256": "b81e2b0c9773d4c853d9d046fe133478d9edf5b7df6ddac4daf5a9dbf8d54c5e",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912646470697
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261001.json",
+      "bytes": 4484313,
+      "sha256": "31368a0a53964c9e5b70f0b40a887fd87c30060eef79d822924794afe895329c",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912681725548
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261002.json",
+      "bytes": 4504784,
+      "sha256": "9afd07f04bc4c7f0ba61086db265e0d6657eea668f1874255f56d0ce7e4b2d9a",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912721395537
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261005.json",
+      "bytes": 4564396,
+      "sha256": "95041d1ea3c1f2ae0691a6e44a61d135649f010f49da442c51220c2043e65fc0",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912762842662
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261006.json",
+      "bytes": 4610479,
+      "sha256": "40b1f28336c9a797327f078d09b0450c5582e84c63d96cdc7855f8046e2412ac",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912809645215
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261007.json",
+      "bytes": 4627000,
+      "sha256": "6e376fe4a9cf333a3c51cfcdbf449fe87d8c49dcf4c6e644ae1bed59f8822986",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912859516483
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261008.json",
+      "bytes": 4616553,
+      "sha256": "c9151faed220f24adfc82af7fa38307f60d51079e21022734c50bdcf5fea0017",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912913619755
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261009.json",
+      "bytes": 2197,
+      "sha256": "8ae5c4bb982dec59cfc82e271d81a51a99490e0fc2172e6540e84962ecee816a",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912937810324
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261012.json",
+      "bytes": 4654018,
+      "sha256": "2cefe2e8bb7c502f5ad8f66693b0b5618749c99854398e647179e70491e1e0d0",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905912962457762
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261013.json",
+      "bytes": 4694618,
+      "sha256": "f8729a70990908e458f8d235d6a5616dbb31511bf8b4623a49ce8099dac4b16a",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913016606831
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261014.json",
+      "bytes": 4703819,
+      "sha256": "521443beb390d310718be4b70e5d3e146e6d067a8ac103b10efb2a7e648715c8",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913071663848
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261015.json",
+      "bytes": 4744030,
+      "sha256": "959ba7f796818eeec65c485c48028f5452299262ea8ea45d1a27012d3ddc5a75",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913122118646
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261016.json",
+      "bytes": 4746919,
+      "sha256": "3971d04c0211818a16993766e150e6eab9654478e17bf0e2352d2c691663bf24",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913174654838
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261019.json",
+      "bytes": 4820401,
+      "sha256": "ba9847673d874af7a31c0798bb51977a110b422b43c75c5e7c7b7ba573caf6cf",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911641270363
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261020.json",
+      "bytes": 4839691,
+      "sha256": "54d58d61c629bccb84bc9434979832566dd1013abf62a8b72df6bdbf73368577",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911682544582
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261021.json",
+      "bytes": 4881201,
+      "sha256": "e4dc5e7fed6cce6061b5538363a592de782d58ad5f8c3811cca79ac4a5f17dab",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911730273661
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261022.json",
+      "bytes": 4908817,
+      "sha256": "5af02b276e87de1728577209ca93f45907352f82ec24ff3121d93ee169af3187",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905911773060019
+    },
+    {
+      "relative_path": ".cache/biaotai/tpexq_20261023.json",
+      "bytes": 2197,
+      "sha256": "67c36952841bfd5203c8e4ce73713a6992174571a2be931524a841d2495acadb",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913207987944
+    },
+    {
+      "relative_path": ".cache/biaotai/twse_exright_20260922_20261022.json",
+      "bytes": 22180,
+      "sha256": "ace5670ff16fc098628f9f7963e6ecfd3c945ed9d6fa930d95e70be914cbf3a3",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913208504960
+    },
+    {
+      "relative_path": ".cache/biaotai/twse_exright_detail_1235_20260924.json",
+      "bytes": 656,
+      "sha256": "411c0b52c1fdc714750aca517c5527476189b99fd753703ee071b38df436cbda",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913208976748
+    },
+    {
+      "relative_path": ".cache/biaotai/twse_exright_detail_1449_20261012.json",
+      "bytes": 654,
+      "sha256": "38f97166e280155f6d720201355ec01b074c401fa1f334c2542343f8e4599dc8",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913209421469
+    },
+    {
+      "relative_path": ".cache/biaotai/twse_exright_detail_1711_20261020.json",
+      "bytes": 689,
+      "sha256": "37eb787f3e8946bb91fc02128668643ecbb48d2e0f3450f949fab3bba244c0a2",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913209968892
+    },
+    {
+      "relative_path": ".cache/biaotai/twse_exright_detail_1727_20261013.json",
+      "bytes": 690,
+      "sha256": "37cf4030eebd17caf2bff7cdd676dfb858e1901a56d968b1f7e0572968abfa08",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913210329306
+    },
+    {
+      "relative_path": ".cache/biaotai/twse_exright_detail_2614_20261006.json",
+      "bytes": 699,
+      "sha256": "fafcfd4ca54beec3c195b21be86ba4326b4fc40890c385fd629c495d0dfa9ad8",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913210690841
+    },
+    {
+      "relative_path": ".cache/biaotai/twse_exright_detail_2890_20261007.json",
+      "bytes": 697,
+      "sha256": "74a95b2640bb9a794c04630e67cb03ed1cacf62220afda174ce4522c76c89d3d",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913210984276
+    },
+    {
+      "relative_path": ".cache/biaotai/twse_exright_detail_6834_20261002.json",
+      "bytes": 690,
+      "sha256": "e3fa16b5658fddb949684b6404cc55c8abd8ac996c38c2a396dbdb9f97ed43b3",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913211315391
+    },
+    {
+      "relative_path": ".cache/biaotai/twse_exright_detail_8021_20261006.json",
+      "bytes": 684,
+      "sha256": "f3e690cc8997372539f41bdf34ec14ad0407bbee7271f614e806d2a83f92df31",
+      "nlink": 1,
+      "actual_file_mtime_ns": 1792905913211560189
+    },
+    {
+      "relative_path": "data/biaotai-policy-q34-r7-2026-10-11.json",
+      "bytes": 4960,
+      "sha256": "aecdbf04257605b5f0cbaba23b432c667221c45e8673ee926d2d2f70c8634b48",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/biaotai-seat-policy-q2-r2-2026-10-11.json",
+      "bytes": 400,
+      "sha256": "d03a270b04a5dd32f74212a91640c9760274d898f93b3f8a8b87b245cb15ad44",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+      "bytes": 1888,
+      "sha256": "3bfec947e182e656def68193ec906bcd58964d749677b552d6a77512c1d35b3d",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/ordinary-share-rule.json",
+      "bytes": 1867,
+      "sha256": "29f3e870ed3f122b825065a753830045e431a1f40634d9e5f67d90afe934370d",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/original-formal-company-cache/observation-metadata.json",
+      "bytes": 8107,
+      "sha256": "31fca06032e3b94baeee4b42087a36e7b4a28d42a4aaabe57f3cd083d25ac67d",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/original-formal-company-cache/tpex_ind.json",
+      "bytes": 1250372,
+      "sha256": "4da751faa1660152e9eaa4ed2989bda2adf0c2a8b6e726bb31266f565656a33e",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/original-formal-company-cache/twse_ind.json",
+      "bytes": 1552636,
+      "sha256": "99be8e61908e44884cc85ea2b0c378074bf9af13aa20ce32df5a57ecaaf90d3c",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/raw/2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97.json",
+      "bytes": 515,
+      "sha256": "2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/raw/63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461.json",
+      "bytes": 1328851,
+      "sha256": "63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/raw/6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1.json",
+      "bytes": 5115302,
+      "sha256": "6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/raw/8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38.json",
+      "bytes": 96870,
+      "sha256": "8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/raw/b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1.json",
+      "bytes": 5272843,
+      "sha256": "b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/raw/b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7.json",
+      "bytes": 1889096,
+      "sha256": "b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/raw/d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94.json",
+      "bytes": 1074774,
+      "sha256": "d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/raw/dcbdadf1f6d2ec8211a470ebb0d926b049eb4572c6bb32eeb855d29b19e06ab3.json",
+      "bytes": 1949979,
+      "sha256": "dcbdadf1f6d2ec8211a470ebb0d926b049eb4572c6bb32eeb855d29b19e06ab3",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/raw/e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada.json",
+      "bytes": 8903,
+      "sha256": "e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/raw/ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c.json",
+      "bytes": 31550,
+      "sha256": "ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-benchmark/fetch-and-parse-receipt.json",
+      "bytes": 8476,
+      "sha256": "373878825b5081c4de33fa9a5534c65738dcf105752ed3a39c11ed3145c32b5c",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-benchmark/twse-mi-index-ind-20261016.raw",
+      "bytes": 28389,
+      "sha256": "111df8137f6dd84cfa6205efd4e8263b244e93d20f307e015eb7ca22bef3b56e",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-benchmark/twse-mi-index-ind-20261019.raw",
+      "bytes": 29123,
+      "sha256": "728c3a11137c09462d04efdd771e805c42f5d7131ec41728fd04d300c3c016c9",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-benchmark/twse-mi-index-ind-20261020.raw",
+      "bytes": 29085,
+      "sha256": "817e7b3223148c6564566b30d3ff239bd6daafdacec57c1aeb85aa6d0b657459",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-benchmark/twse-mi-index-ind-20261021.raw",
+      "bytes": 28466,
+      "sha256": "5e8f1b7f74934e65f27d96464c2b3cecabed44963910d7d00bbfe1c3ce7179ed",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-benchmark/twse-mi-index-ind-20261022.raw",
+      "bytes": 29065,
+      "sha256": "0335e7438506835c148fd0c7dfabb46a997fcae13dbed57b08b5344abbb7e4de",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-corporate-actions/tpex-prepost-original.json",
+      "bytes": 31550,
+      "sha256": "ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/fetch-receipt.json",
+      "bytes": 18871,
+      "sha256": "2037f24591958d9b5b4f3f84438e0e8143742dddc99e89acff9b6f1657ffd5fe",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/tpex-flow-2026-10-19.raw",
+      "bytes": 142520,
+      "sha256": "220546215b4d3aa46ffddfba59a8470f4d28249bc3087f8b6e2dc2299b4b8676",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/tpex-flow-2026-10-20.raw",
+      "bytes": 139891,
+      "sha256": "9e07e7288dea1fa85fd0c98787f8a83265992188fbacb2d39c437770aedfe06c",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/tpex-flow-2026-10-21.raw",
+      "bytes": 143399,
+      "sha256": "8253019c7558f0620c672d1eccaa4ca72c1f58b3ed342fd424f736d5be0b5dc1",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/tpex-flow-2026-10-22.raw",
+      "bytes": 145944,
+      "sha256": "0ab4c35c46f9d35e95052480236ddc468114283ef55dd7e95418d33cd751b345",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/tpex-price-2026-10-19.raw",
+      "bytes": 1918994,
+      "sha256": "2a85eb38e960014cbc47ebb2be4b8b8da25c802f2cf8119840583d7df5184461",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/tpex-price-2026-10-20.raw",
+      "bytes": 1922621,
+      "sha256": "e1b525081b66a43eb510ae46f13c8adbd8f7491bbf5c7f0dbe7d17805b0ae526",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/tpex-price-2026-10-21.raw",
+      "bytes": 1940977,
+      "sha256": "e00654236aa5076a1c0dfce650552556f85bedafc789efcdc57889babff3ae89",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/tpex-price-2026-10-22.raw",
+      "bytes": 1949979,
+      "sha256": "968961200b6563ca6d0aaa53d4378ee122a8a38c7d01a3689e3f871aa1a4a825",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/twse-flow-2026-10-19.raw",
+      "bytes": 196497,
+      "sha256": "66dc8af2d3efc3e64ce94fc8edde0acb541a40733760add1b443607ab19ed7f1",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/twse-flow-2026-10-20.raw",
+      "bytes": 197033,
+      "sha256": "a9a0c684c88aba4e8de9fa8ad0d420ca0f02b9238e9db6a90d131f1e4259fba9",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/twse-flow-2026-10-21.raw",
+      "bytes": 192360,
+      "sha256": "52c45163cdc22b0189996a31774ea1f20e31f5226ee4f2c920cc96c8e040e84d",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/twse-flow-2026-10-22.raw",
+      "bytes": 191031,
+      "sha256": "eb7413d2a1cb732e3b7268fd0c46446e688ca31b3ab73fa074e51a0b3511e25b",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/twse-price-2026-10-19.raw",
+      "bytes": 248766,
+      "sha256": "ed065bae5d32a30f47b53ef10fd455307280c3114c111bff04f41a9976bcc8c2",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/twse-price-2026-10-20.raw",
+      "bytes": 248074,
+      "sha256": "959b02b6d28ffc52b9880db20d2df822df7d74ec60820ecf8f54813862e8107f",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/twse-price-2026-10-21.raw",
+      "bytes": 246645,
+      "sha256": "7324c8cb60b1e17607bd380292628774c25751b54a7ce98dae154cdf1a04aaab",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-flow/twse-price-2026-10-22.raw",
+      "bytes": 248993,
+      "sha256": "3348a0574662d856c1d2948862641c65fadfb7568576a10298dce5ab71f299b6",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/replay-price-history/dual-market-session-calendar.json",
+      "bytes": 6481,
+      "sha256": "635ee7adac1cbc20d8bae33b47dede9dc6a43ec34472f74dbe83531a3e16977f",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/sector-taxonomy.json",
+      "bytes": 2470,
+      "sha256": "f4297b2bbf852290aa6f580b262b9b5ae82d729ceadd2bd40129cfae2b274a43",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "bytes": 2156,
+      "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+      "nlink": 1
+    },
+    {
+      "relative_path": "data/tpex-corporate-actions.json",
+      "bytes": 103733,
+      "sha256": "76d52fe37c7d8514db9cdc3d9c0213a37b96cb4492a3a2479a96e984a839b20c",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep64/biaotai-scan.json",
+      "bytes": 14813560,
+      "sha256": "e0a351c3a1b17c6bb9728709d20e317e0c730a7835d4c73ca9ba49cb5bdc07f9",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep64/forecast-contracts.json",
+      "bytes": 4781,
+      "sha256": "991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep64/published-calls.json",
+      "bytes": 7827,
+      "sha256": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep64/下週族群風向/EP64-下週族群風向-01-封面.png",
+      "bytes": 80515,
+      "sha256": "a8c9bff6fbece52603c8d6bfbd00278a3af56421dcb0036ba81215fb63c305ae",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep64/下週族群風向/EP64-下週族群風向-02-上週開獎.png",
+      "bytes": 135796,
+      "sha256": "76477c550da5fb0b2027223cafa6a1bdefaaabdbf61706f3636d5bdcf6223222",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep64/下週族群風向/EP64-下週族群風向-03-籌碼矩陣.png",
+      "bytes": 112301,
+      "sha256": "e20952764ca8c37bcd6d1ba184b1fede5cd96358ab6f5423dace9106f30ba105",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep64/下週族群風向/EP64-下週族群風向-04-排行.png",
+      "bytes": 97963,
+      "sha256": "008118e5aa20101457b927b1116cc85efb54015dc2c181a8a011166b79001e44",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep64/下週族群風向/EP64-下週族群風向.html",
+      "bytes": 15785,
+      "sha256": "7bdf5be5b8e472f28f7e009e834347d1ef8fb62820b7dd86b50bd1ebc5d6c3d3",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/editorial-intake-sources/preclose/market-pack.provisional.json",
+      "bytes": 28405,
+      "sha256": "f58880f5bdb04bf40ab0f7af83f4030508bdca27aef26bc9269a8565450f8bdf",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/editorial-intake-sources/preclose/mops-conferences-otc-202610.json",
+      "bytes": 35826,
+      "sha256": "35b8d3e3c1fa4506e8ed525f45509700bcc26ee06ef385f954656b6351d4571b",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/editorial-intake-sources/preclose/mops-conferences-sii-202610.json",
+      "bytes": 62797,
+      "sha256": "66e69adb5b29943e33e6bee344c84aaf1a70d1ed62bcac13fe9c5dc3e69733bf",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "bytes": 1752560,
+      "sha256": "1f26827b04f69a4a406ccf694698a2fa48bfc2c920c0bfca62bec5026be0c6ed",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/editorial-intake-sources/preclose/tracking-universe.snapshot.md",
+      "bytes": 18392,
+      "sha256": "e6f37c02c996d436d236916cf5bc324984cb37114cb7075a9d95645d0c90cc7b",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/editorial-intake.postclose-delta.json",
+      "bytes": 3057,
+      "sha256": "3ed42ae27f76ac259ad251b118e7404042cfb63613215c5c4eb487d3c9768414",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/editorial-intake.preclose.json",
+      "bytes": 54243,
+      "sha256": "9cd4dd406aa415fcfc53cc33c1aff51d12574fbf5c9bda03b9a5a50b12b16606",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/market-pack.json",
+      "bytes": 28204,
+      "sha256": "ac633d2b4556775ca1dc5b9ee398d0a701ef7c124e3bfb0a555d5b21769169fb",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/publication-confirmations/ep64-owner-20261025.json",
+      "bytes": 1366,
+      "sha256": "cbcc66fa4b0fc6f3e469a7e5dc6db347105d7eb07d333cfcdf9782df17020b80",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/research-mainline-candidate-universe-2026-10-23.json",
+      "bytes": 23979,
+      "sha256": "26e2916025b2ca190fa32b47cb2a4864ae8e0833577a9378e68245110b7e9bd4",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/research-mainline-decision-r2-2026-10-23.json",
+      "bytes": 9682,
+      "sha256": "b78537be6b291cd2c03f3794fad17b34b262069230efdd794fd6210c529562c6",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/research-mainline-shadow-issuance.json",
+      "bytes": 11010,
+      "sha256": "0875eaff6362e4e4769a1c9392c302cfbdeac2027513db4e3b23dbee1573d718",
+      "nlink": 1
+    },
+    {
+      "relative_path": "ep66/research-mainline-trading-calendar-2026-10-23.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "nlink": 1
+    },
+    {
+      "relative_path": "episode-registry.json",
+      "bytes": 8035,
+      "sha256": "b8d019b3214b32d8739e1607db63b7ab8ef3bb1c905b6c3055b8daf6b167078d",
+      "nlink": 1
+    },
+    {
+      "relative_path": "replay-receipt.json",
+      "bytes": 1185,
+      "sha256": "4887a95d3fd1659c2e60cfb8950d25aa3cfbda5c2ea30cc90678f16567ac27c5",
+      "nlink": 1
+    },
+    {
+      "relative_path": "tools/biaotai-history.json",
+      "bytes": 314717,
+      "sha256": "df5232c78020072c11d851692735a4171ff418cbae39c091fa694d9f2ca26e14",
+      "nlink": 1
+    },
+    {
+      "relative_path": "tools/biaotai-policy-ledger.jsonl",
+      "bytes": 11209725,
+      "sha256": "9c6c0602364f013ab6c77cf874960c0201ba423bd348830b8b3492ec8b5427fe",
+      "nlink": 1
+    },
+    {
+      "relative_path": "tools/episode-types.json",
+      "bytes": 5014,
+      "sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
+      "nlink": 1
+    }
+  ],
+  "mapping_for_Cloud": "Copy data_files relative_path under the finite replay root; source modules are separate immutable source inputs, not payload data. Preserve receipt/source timestamps; cache file copy time is never a new observation.",
+  "replaces_v1_data_only": [
+    {
+      "relative_path": "tools/biaotai-history.json",
+      "prior_existed": true,
+      "before": {
+        "runtime": {
+          "path": ".tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/tools/biaotai-history.json",
+          "bytes": 286538,
+          "sha256": "3ff378821a6cbe7d1bd7b731989bc4b5493ebea0be6ab7f2058e5607352359e2"
+        },
+        "preserved_before": {
+          "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/local-normal-runtime/data-v2-before/tools/biaotai-history.json",
+          "bytes": 286538,
+          "sha256": "3ff378821a6cbe7d1bd7b731989bc4b5493ebea0be6ab7f2058e5607352359e2"
+        }
+      },
+      "formal_original": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/originals/podcast/tools/biaotai-history.json",
+        "bytes": 314717,
+        "sha256": "df5232c78020072c11d851692735a4171ff418cbae39c091fa694d9f2ca26e14"
+      },
+      "after": {
+        "path": ".tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/tools/biaotai-history.json",
+        "bytes": 314717,
+        "sha256": "df5232c78020072c11d851692735a4171ff418cbae39c091fa694d9f2ca26e14"
+      },
+      "copy_byte_exact": true
+    },
+    {
+      "relative_path": "tools/biaotai-policy-ledger.jsonl",
+      "prior_existed": true,
+      "before": {
+        "runtime": {
+          "path": ".tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/tools/biaotai-policy-ledger.jsonl",
+          "bytes": 10350750,
+          "sha256": "d8f32c71163259210478ead3c7c6752b1a5d8974efdee2910f47f1919574c626"
+        },
+        "preserved_before": {
+          "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/local-normal-runtime/data-v2-before/tools/biaotai-policy-ledger.jsonl",
+          "bytes": 10350750,
+          "sha256": "d8f32c71163259210478ead3c7c6752b1a5d8974efdee2910f47f1919574c626"
+        }
+      },
+      "formal_original": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/originals/podcast/tools/biaotai-policy-ledger.jsonl",
+        "bytes": 11209725,
+        "sha256": "9c6c0602364f013ab6c77cf874960c0201ba423bd348830b8b3492ec8b5427fe"
+      },
+      "after": {
+        "path": ".tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/tools/biaotai-policy-ledger.jsonl",
+        "bytes": 11209725,
+        "sha256": "9c6c0602364f013ab6c77cf874960c0201ba423bd348830b8b3492ec8b5427fe"
+      },
+      "copy_byte_exact": true
+    },
+    {
+      "relative_path": "ep64/biaotai-scan.json",
+      "prior_existed": false,
+      "before": null,
+      "formal_original": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/originals/podcast/ep64/biaotai-scan.json",
+        "bytes": 14813560,
+        "sha256": "e0a351c3a1b17c6bb9728709d20e317e0c730a7835d4c73ca9ba49cb5bdc07f9"
+      },
+      "after": {
+        "path": ".tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/ep64/biaotai-scan.json",
+        "bytes": 14813560,
+        "sha256": "e0a351c3a1b17c6bb9728709d20e317e0c730a7835d4c73ca9ba49cb5bdc07f9"
+      },
+      "copy_byte_exact": true
+    }
+  ],
+  "v1_ready_manifest_preserved": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/local-normal-runtime/runtime-ready-manifest.json",
+    "bytes": 40994,
+    "sha256": "2bc9ae2eccbab9ada4d96ec3c97a483229338b028e25a4d49161d7e7576e4136"
+  },
+  "original83_manifest_preserved": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/ready-manifest.json",
+    "bytes": 42056,
+    "sha256": "e3fb1ca2411fac638055ae7edeaeaf9acc9585024b449a0ab5f58a7ee80ccb58"
+  },
+  "retained_preclose_postclose_and_replay_receipt": {
+    "ep66/editorial-intake.preclose.json": {
+      "path": "ep66/editorial-intake.preclose.json",
+      "bytes": 54243,
+      "sha256": "9cd4dd406aa415fcfc53cc33c1aff51d12574fbf5c9bda03b9a5a50b12b16606",
+      "nlink": 1
+    },
+    "ep66/editorial-intake.postclose-delta.json": {
+      "path": "ep66/editorial-intake.postclose-delta.json",
+      "bytes": 3057,
+      "sha256": "3ed42ae27f76ac259ad251b118e7404042cfb63613215c5c4eb487d3c9768414",
+      "nlink": 1
+    },
+    "replay-receipt.json": {
+      "path": "replay-receipt.json",
+      "bytes": 1185,
+      "sha256": "4887a95d3fd1659c2e60cfb8950d25aa3cfbda5c2ea30cc90678f16567ac27c5",
+      "nlink": 1
+    }
+  },
+  "run001_negative_preserved": {
+    "pins": {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/local-normal-runtime/normal-run-001/output-biaotai-scan-pins.json",
+      "bytes": 956,
+      "sha256": "95b8d4909fcca21bad41d7975e53764b262b21f3718f5bb0357132c44d655e55"
+    },
+    "gzip": {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/local-normal-runtime/normal-run-001/output-biaotai-scan.json.gz",
+      "bytes": 426956,
+      "sha256": "b19ef54853d8bb087c25e798863c0f3742f9a6722d49b7c05b434423e798ab72"
+    },
+    "plaintext_bytes": 12426391,
+    "plaintext_sha256": "8c1bf0027bf24f68a86f31acb359cb38c48dbd307842b5b096b00c90983e3e6e",
+    "excluded_from_data_payload": true
+  },
+  "excluded_sources": {
+    "count": 59,
+    "paths": [
+      "tools/check-definition-lock.mjs",
+      "tools/check-replay-isolation.mjs",
+      "tools/check-research-mainline-strategy.mjs",
+      "tools/check-scoring-population.mjs",
+      "tools/collect-reveal-scan.mjs",
+      "tools/compute-verdicts.mjs",
+      "tools/lib/biaotai-seat-policy.mjs",
+      "tools/lib/card-artifact-classification.mjs",
+      "tools/lib/card-font-paths.mjs",
+      "tools/lib/card-output-applicability.mjs",
+      "tools/lib/card-registry-source.mjs",
+      "tools/lib/card-source-preview.mjs",
+      "tools/lib/card-writer-lease.mjs",
+      "tools/lib/closure-witness.mjs",
+      "tools/lib/disclosure-stock-name.mjs",
+      "tools/lib/editorial-intake.mjs",
+      "tools/lib/ep62-copy-cleanup.mjs",
+      "tools/lib/ep62-promotion-state.mjs",
+      "tools/lib/ep62-reselection.mjs",
+      "tools/lib/episode-contract.mjs",
+      "tools/lib/evaluation-plan.mjs",
+      "tools/lib/friday-archive-write-once.mjs",
+      "tools/lib/friday-card-generation.mjs",
+      "tools/lib/friday-cards-policy.mjs",
+      "tools/lib/friday-carousel-presentation.mjs",
+      "tools/lib/friday-copy-amendment.mjs",
+      "tools/lib/friday-copy-cleanup-text.mjs",
+      "tools/lib/friday-release-markers.mjs",
+      "tools/lib/friday-repair-transaction.mjs",
+      "tools/lib/friday-review-pair-journal.mjs",
+      "tools/lib/friday-reviewed-qualitative.mjs",
+      "tools/lib/friday-selection-authority.mjs",
+      "tools/lib/friday-source-bindings.mjs",
+      "tools/lib/friday-typed-repair-findings.mjs",
+      "tools/lib/hybrid-quadrant-selection.mjs",
+      "tools/lib/market-closure.mjs",
+      "tools/lib/market-fetch.mjs",
+      "tools/lib/model-usage.mjs",
+      "tools/lib/official-vm-transport.mjs",
+      "tools/lib/q1-sector-confirmation.mjs",
+      "tools/lib/q2-publication-provenance.mjs",
+      "tools/lib/q4-return-band.mjs",
+      "tools/lib/research-card-completion.mjs",
+      "tools/lib/research-card-lane.mjs",
+      "tools/lib/research-mainline-job.mjs",
+      "tools/lib/research-mainline-lineage.mjs",
+      "tools/lib/research-mainline-price-evidence.mjs",
+      "tools/lib/research-mainline-raw-manifest.mjs",
+      "tools/lib/research-mainline-settlement-profile.mjs",
+      "tools/lib/research-mainline-statuses.mjs",
+      "tools/lib/research-mainline-strategy.mjs",
+      "tools/lib/reveal-daily-contract.mjs",
+      "tools/lib/strategy-governance.mjs",
+      "tools/lib/strict-number.mjs",
+      "tools/lib/threshold-grammar.mjs",
+      "tools/lib/workspace-roots.mjs",
+      "tools/preflight-new-call.mjs",
+      "tools/prepare-reveal-inputs.mjs",
+      "tools/scan_biaotai.py"
+    ],
+    "source_SHA_byte_exact_v1": true,
+    "source_map": {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/local-normal-runtime/runtime-manifest.json",
+      "bytes": 131261,
+      "sha256": "3a42fd06ba4387de611c14c99bc2d215c2b98371cafb2d7751f97384fa4d09d5"
+    }
+  },
+  "excluded_generated_outputs": [
+    "ep66/biaotai-scan.json",
+    "ep66/biaotai-scan.md",
+    "normal-run-001/output-biaotai-scan.json.gz"
+  ],
+  "all_required_baseline_data_included": true,
+  "includes_both_monthly_price_benchmarks": true,
+  "benchmark_receipt": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/local-normal-runtime/benchmark-fetch-receipt.json",
+    "bytes": 2508,
+    "sha256": "aa355759d9458ef1e983b44b7bf91f384fa623ba2db3aa5739765368d9f4d29b"
+  },
+  "includes_original_TAIEX_total_return_raw": true,
+  "new_TPEx_live_cache_from_root_run001_included": true,
+  "formal_originals_receipt": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/originals-receipt.json",
+    "bytes": 3135,
+    "sha256": "4bf0bc5cb7c991276f5e33d247185ab2a442854fbbfb5982b092c0e1724c09c1"
+  },
+  "gitguards_before": [
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast",
+      "HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "index_sha256": "fb75e69dea5c745b887f6261739c857223b626d1d379c7d5c71d9798aa764aa5"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+      "index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+    }
+  ],
+  "gitguards_after": [
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast",
+      "HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "index_sha256": "fb75e69dea5c745b887f6261739c857223b626d1d379c7d5c71d9798aa764aa5"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb"
+    },
+    {
+      "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+      "index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+    }
+  ],
+  "product_source_edits": 0,
+  "fullscanner_tests_or_models_executed": 0,
+  "v2_full_normal_verified": false,
+  "source_or_engineering_accepted": false,
+  "canonical_writes": 0
+}

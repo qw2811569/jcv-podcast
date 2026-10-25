@@ -1,0 +1,89 @@
+{
+  "task_id": "task_e_6add8f0d5bc48323866c2fcd0cbd82f4",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "diff",
+    "task_e_6add8f0d5bc48323866c2fcd0cbd82f4",
+    "--attempt",
+    "1"
+  ],
+  "pid": 1644768,
+  "cwd": "/home/chenkuichen/app/jcv-podcast",
+  "start_utc": "2026-10-25T05:18:24.536030+00:00",
+  "start_ns": 1792905504536024597,
+  "end_utc": "2026-10-25T05:18:32.393944+00:00",
+  "end_ns": 1792905512393969073,
+  "exit": 0,
+  "stdout": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-full.stdout",
+    "bytes": 587897,
+    "sha256": "3a69025dddbed349ad6df7323debe6e62e3740f36a4de8f02bfdbf3e916ebf82"
+  },
+  "stderr": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-full.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "new_submission": false,
+  "source_seed": "a77e5f2f9a70b8ce0d78eb5508d848b27085a0e6",
+  "one_full_only": true,
+  "stdout_path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-full.stdout",
+  "stdout_sha256": "3a69025dddbed349ad6df7323debe6e62e3740f36a4de8f02bfdbf3e916ebf82",
+  "native_diff_sections": 42,
+  "protected_before": {
+    "main": {
+      "HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "index": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.git/index",
+        "bytes": 600892,
+        "sha256": "fb75e69dea5c745b887f6261739c857223b626d1d379c7d5c71d9798aa764aa5"
+      }
+    },
+    "R2": {
+      "HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "index": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-system-completion-r2-20261024/index",
+        "bytes": 1998109,
+        "sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb"
+      }
+    },
+    "K2": {
+      "HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+      "index": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-calendar-normal-k2-20261024/index",
+        "bytes": 2103236,
+        "sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+      }
+    }
+  },
+  "protected_after": {
+    "main": {
+      "HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "index": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.git/index",
+        "bytes": 600892,
+        "sha256": "fb75e69dea5c745b887f6261739c857223b626d1d379c7d5c71d9798aa764aa5"
+      }
+    },
+    "R2": {
+      "HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "index": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-system-completion-r2-20261024/index",
+        "bytes": 1998109,
+        "sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb"
+      }
+    },
+    "K2": {
+      "HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+      "index": {
+        "path": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-calendar-normal-k2-20261024/index",
+        "bytes": 2103236,
+        "sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+      }
+    }
+  },
+  "physical_apply": false,
+  "controller_tests": 0,
+  "source_accepted": false
+}

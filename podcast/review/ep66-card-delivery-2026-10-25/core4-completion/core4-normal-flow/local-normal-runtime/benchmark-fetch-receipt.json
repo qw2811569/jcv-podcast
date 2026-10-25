@@ -1,0 +1,55 @@
+{
+  "started_at": "2026-10-25T05:26:07.927297+00:00",
+  "source_sha256": "8eb2caacd005c2c85f2a64d5df8f4bdea9e2c0a23a046cf5c71302ae502b9c92",
+  "public_API": "scan_biaotai.fetch_benchmarks(fetcher, date(2026,10,16), date(2026,10,22))",
+  "purpose": "Scanner normal price-index regime/excess only; does not replace reveal total-return benchmark IND",
+  "snapshots_are": "Original OfficialFetcher normal JSON serialization, not HTTP wire bytes/headers",
+  "original_public_API_result": {
+    "上市": {
+      "start": 47111.26,
+      "end": 46041.43,
+      "return_pct": -2.2708583892683043
+    },
+    "上櫃": {
+      "start": 400.26,
+      "end": 381.69,
+      "return_pct": -4.639484335182131
+    }
+  },
+  "status": "PASS_TWO_BENCHMARK_INPUTS_ONLY",
+  "finished_at": "2026-10-25T05:26:08.623602+00:00",
+  "sources": {
+    "fmtqik_202610_asof_20261022.json": {
+      "source": "TWSE FMTQIK",
+      "url": "https://www.twse.com.tw/exchangeReport/FMTQIK?response=json&date=20261022",
+      "cache": "/home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/.cache/biaotai/fmtqik_202610_asof_20261022.json",
+      "cache_hit": false,
+      "transport": "urllib",
+      "sha256": "48270550307ea016fd8a8facb989e5c83875cee9f8a8dff599df8b5325189b8b"
+    },
+    "tpexindex_202610_asof_20261022.json": {
+      "source": "TPEx tradingIndex",
+      "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingIndex?date=2026/10/22&response=json",
+      "cache": "/home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/.cache/biaotai/tpexindex_202610_asof_20261022.json",
+      "cache_hit": false,
+      "transport": "urllib",
+      "sha256": "563b119293bb4a33a91db6a3961abc541d42b3d9667b49113b90520922ba692e"
+    }
+  },
+  "files": [
+    {
+      "path": ".tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/.cache/biaotai/fmtqik_202610_asof_20261022.json",
+      "cache_key": "fmtqik_202610_asof_20261022.json",
+      "bytes": 2646,
+      "sha256": "48270550307ea016fd8a8facb989e5c83875cee9f8a8dff599df8b5325189b8b",
+      "returned_date": "20261022"
+    },
+    {
+      "path": ".tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/.cache/biaotai/tpexindex_202610_asof_20261022.json",
+      "cache_key": "tpexindex_202610_asof_20261022.json",
+      "bytes": 3048,
+      "sha256": "563b119293bb4a33a91db6a3961abc541d42b3d9667b49113b90520922ba692e",
+      "returned_date": "20261001"
+    }
+  ]
+}

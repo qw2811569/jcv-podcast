@@ -1,0 +1,104 @@
+{
+  "schema": "ep66-root-independent-prior-call-math-audit/v1",
+  "recorded_at": "2026-10-25T05:12:42.190805+00:00",
+  "source_refs": [
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/formal-readback/sources/ep64/forecast-contracts.json",
+      "bytes": 4781,
+      "sha256": "991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "bytes": 1752560,
+      "sha256": "1f26827b04f69a4a406ccf694698a2fa48bfc2c920c0bfca62bec5026be0c6ed"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/benchmark-readonly.json",
+      "bytes": 4585,
+      "sha256": "d61a24a1af69571f4622dfe340ff8727aa358ddf2b7a8b066e173a22d3087b98"
+    }
+  ],
+  "population": "original EP64 five calls, no CASH synthetic row",
+  "price_window": {
+    "start": "2026-10-16",
+    "end": "2026-10-22"
+  },
+  "benchmark_total_return_pct": "-2.270824828942994889884534280",
+  "large_hit_rule": "Original sourceContracts has no large_hit_rule; unchanged compute-verdicts fallback is abs(excess)>=10 and profile large_hit_policy!=none.",
+  "rows": [
+    {
+      "call_id": "EP64-6278",
+      "code": "6278",
+      "name": "台表科",
+      "market": "twse",
+      "profile": "quadrants-v2.q2-no-chase@2",
+      "start_close": "298.5",
+      "end_close": "290.5",
+      "corporate_actions_reported": [],
+      "adj_pct_6": "-2.680067",
+      "excess_pct_points_6": "-0.409242",
+      "independent_expected_verdict": "中"
+    },
+    {
+      "call_id": "EP64-8210",
+      "code": "8210",
+      "name": "勤誠",
+      "market": "twse",
+      "profile": "quadrants-v2.q3-flow-out@1",
+      "start_close": "834",
+      "end_close": "764",
+      "corporate_actions_reported": [],
+      "adj_pct_6": "-8.393285",
+      "excess_pct_points_6": "-6.122460",
+      "independent_expected_verdict": "中"
+    },
+    {
+      "call_id": "EP64-3131",
+      "code": "3131",
+      "name": "弘塑",
+      "market": "tpex",
+      "profile": "quadrants-v2.q3-flow-out@1",
+      "start_close": "2190",
+      "end_close": "1985",
+      "corporate_actions_reported": [],
+      "adj_pct_6": "-9.360731",
+      "excess_pct_points_6": "-7.089906",
+      "independent_expected_verdict": "中"
+    },
+    {
+      "call_id": "EP64-6526",
+      "code": "6526",
+      "name": "達發",
+      "market": "twse",
+      "profile": "quadrants-v2.q4-divergence-avoid@3",
+      "start_close": "783",
+      "end_close": "778",
+      "corporate_actions_reported": [],
+      "adj_pct_6": "-0.638570",
+      "excess_pct_points_6": "1.632255",
+      "independent_expected_verdict": "中"
+    },
+    {
+      "call_id": "EP64-8112",
+      "code": "8112",
+      "name": "至上",
+      "market": "twse",
+      "profile": "quadrants-v2.q4-divergence-avoid@3",
+      "start_close": "84.1",
+      "end_close": "83.8",
+      "corporate_actions_reported": [],
+      "adj_pct_6": "-0.356718",
+      "excess_pct_points_6": "1.914107",
+      "independent_expected_verdict": "中"
+    }
+  ],
+  "expected_strip": {
+    "大中": 0,
+    "中": 5,
+    "失準": 0,
+    "平手": 0
+  },
+  "scope": "Independent arithmetic and frozen-profile comparison for reviewing Cloud normal outputs; not a replacement for real collector, company-action verification, or formal settlement receipt.",
+  "owner_publication_fact_accepted": true,
+  "formal_settlement_accepted": false
+}

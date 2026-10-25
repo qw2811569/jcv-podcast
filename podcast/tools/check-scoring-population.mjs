@@ -13,6 +13,7 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { strictFinite, describeValue } from './lib/strict-number.mjs'
+import { findOwnerPublicationConfirmation } from './lib/q2-publication-provenance.mjs'
 
 const target = process.argv[2]
 if (!target) {
@@ -155,7 +156,10 @@ if (callEp) {
       const t = v.proof?.type ?? (v.url ? 'url_claimed' : 'local_seal')
       return RANK[t] > RANK[best] ? t : best
     }, 'local_seal')
-    if (!snap.published_versions?.length) {
+    const ownerConfirmation = findOwnerPublicationConfirmation({ podcastDir, sourceEpisode: callEp, publishedCallsPath: snapPath })
+    if (!snap.published_versions?.length && ownerConfirmation) {
+      warnings.push(`${callEp} 發布事實由本人於 ${ownerConfirmation.recorded_at} 確認（owner-confirmed）；無 URL，未聲稱 url-verified 或事前已知`)
+    } else if (!snap.published_versions?.length) {
       warnings.push(`${callEp} 還沒蓋章（published_versions 空）— 開獎母體無發布紀錄`)
     } else if (proofLevel === 'local_seal') {
       warnings.push(

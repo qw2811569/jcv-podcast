@@ -1,0 +1,80 @@
+## 裁定：REJECT_SOURCE_AND_INCOMPLETE_NORMAL
+**限本次inline原件的初審；必要全文覆核未完成，不冒稱完成全部必讀。**
+
+目前工具介面沒有內建 **Read**。依你的限制，我未用exec/bash代讀，也未執行、修改或另開模型。因此，下列區分「inline source已確認」與「仍須全文反證」，不把Root hostile findings直接當裁定。行號沿本包native候選定位，未重新核行。
+
+### 已確認的實質問題
+
+以下產品路徑皆相對於：
+`core4-normal-flow/controller/native-author-originals/podcast/tools/`
+
+#### 1. P1 — review有效尾並非由閉市proof導出
+**`prepare-reveal-inputs.mjs:42–50、72–86、112–120`**
+
+新增分支只驗receipt四項identity，再以「Friday前1–4日」接受caller傳入的`verifiedClosureLastSession`，覆蓋原closure helper結果。
+
+反例：10/23 slot、原19→23窗口，傳20可派生19→20；傳19甚至得到start=end，因原順序檢查驗的是覆蓋前的窗口。這不符合「planned23保留、effective22由已驗閉市導出」。
+
+**最小修正：** review receipt須連到已驗closure資料及其pins，實際有效尾必與可信closure解析結果相同；派生後再驗窗口順序。保留原calls/contracts bytes，不修改金融尺。
+
+#### 2. P1 — 新Node finder沒有review／撤回／future邊界
+**`lib/q2-publication-provenance.mjs:36–58`**
+
+所供完整新增函式可確認：
+
+- 無review context或時點參數。
+- 按目錄、檔名排序，遇第一份true即return，未按確認時間處理最新狀態。
+- 新`published:false`直接跳過，不能撤回較舊true。
+- 只驗timestamp格式，未拒未來確認。
+- 只拒leaf symlink；ancestor可能經symlink讀到root外。
+- proof驗證與回傳SHA分別讀檔，可能回傳另一份bytes的SHA。
+- `referenced_calls`用`JSON.stringify`比較，合法object key重排也會錯拒。
+
+**最小修正：** 明選有限review context及真時點，綁定實際母體；確認紀錄按既定最新／撤回語義處理，核physical containment，使用同一份raw完成驗證及SHA。逐欄核ID/profile，勿將owner fact變成asof或URL證明。
+
+**consumer新增呼叫：**
+`compute-verdicts.mjs:1049–1050`、
+`check-scoring-population.mjs:159–162`未傳review context。
+新增接線確實未區分模式；是否已有不可繞的上層review guard，仍須全文確認，不能僅憑U3斷言全部default入口可繞。
+
+#### 3. P2 — 新JSON邊界會出現未分類例外
+**`scan_biaotai.py:2543–2553`；`lib/q2-publication-provenance.mjs:44–55`**
+
+Python receipt為`null`／array，或`refetched_postclose`為非空字串時，直接`.get`可成`AttributeError`。Node proof為`null`會TypeError；無效JSON亦直接拋解析錯誤。
+
+**最小修正：** 先驗object及nested型別，沿現有DataAbort／錯誤契約拒絕；明確規定無關或壞receipt如何處理，不以未知例外取代分類。
+
+### hostile findings尚不能完整Concede的部分
+
+#### 4. P1待全文確認 — Python及prepare隔離入口
+**`scan_biaotai.py:2475–2477、2540–2542、5972–5973`；`prepare-reveal-inputs.mjs`入口／write前**
+
+新增Python檢查確實只有receipt解析後位於`base`直下，沒有在該段驗marker、固定basename或禁止canonical root；新增prepare段也未接隔離checker。
+
+但未讀既有`check-replay-isolation.mjs`及完整caller，**不能宣布全鏈必無其他guard**。應由原作者一次補齊或指出既有不可繞guard：public API與CLI均需驗physical replay root、marker、receipt path/SHA/time，並限制output/cache/history/policy等實際路徑；canonical誤用必在mutation前拒。no-history/no-policy要求亦須落到實際入口。
+
+#### 5. P1待全文確認 — Python Q2當前確認未貫穿baseline重驗
+**`scan_biaotai.py:3269–3455、4870–4990、6005–6011`**
+
+U3只將review flag傳入company-profile loader，沒有顯示傳入Q2 ledger／baseline／重驗。若hostile所引「recorded_at日≥selection週尾即排除」仍無review分流，本次10/25確認便不能成為10/23 review的Q2來源。
+
+此項需完整沿producer→baseline→重驗核實；**scanner exit0不證明消費了EP64確認**，也不反證此缺口。修正應有限傳遞review context，保default cutoff，不倒填`published_at`。
+
+### 成立部分與證據分帳
+
+- **EP64已發布依本人確認成立**；真`recorded_at`為10/25 04:51:08.987879Z。不再要求IG或同一確認；平台獨立驗證、事前已知性另帳。
+- 新note明列`owner-confirmed`，沒有冒充`url_verified`／asof，方向正確。
+- Python新增段確有intake SHA、receipt identity及`built_at≤replay_built_at≤now`檢查；不能說全無SHA／時間鏈。
+- planned/effective分欄及review-only舊`parent_population`相容方向可保；不等於閉市proof已成立。
+- Root scanner receipt明載05:29:26–32Z、PID1785486、exit0及六項protected SHA前後相同。**保留這次受控scanner成功**；Cloud proxy403不判產品碼錯。runtime/import同版鏈與scanner輸出內容未在本次獨立讀驗。
+- 82 Node／5 Python及reveal preview目前只有所供摘要／manifest，未讀raw，不冒稱獨立核完。四個test U3中三個主要補import closure；唯一新增prepare正例使用四欄receipt，不能證隔離／closure安全。
+
+### 一次有界修正應交的同版證據
+
+1. 真EP64 direct與previous-window唯一選中相同五檔；planned23／effective22、來源SHA、closure proof及write前重驗。
+2. 真22日觀測／25日重建通過；canonical root、marker／receipt／intake SHA漂移、future master、JSON錯型、symlink拒絕且無不應有寫入。
+3. Python Q2明示消費本次owner receipt並完成baseline及重驗；Node同來源一致。default cutoff保原，future／撤回／未知publication各自分類。
+4. 同版必要suites完整streams，加真scanner→reveal／五檔verdict→selection→card-data／projection；TAIEX報酬指數−2.270825%、FROZEN CASH Q1及Q2–Q4原序選位均交原件。
+5. 完整版本／輸入輸出pins與時間鏈。四圖、HTML、總覽、ZIP及native/formal仍另驗。
+
+**未授新操作、未採用source。此次報告可供一次修正整理，但必讀全文缺口仍須保留，不能登記成完整source初審已閉。**

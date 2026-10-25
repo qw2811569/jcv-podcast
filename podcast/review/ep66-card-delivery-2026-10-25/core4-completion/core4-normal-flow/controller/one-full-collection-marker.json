@@ -1,0 +1,12 @@
+{
+  "at_utc": "2026-10-25T05:18:24.535322+00:00",
+  "task_id": "task_e_6add8f0d5bc48323866c2fcd0cbd82f4",
+  "attempt": 1,
+  "state": "FULL_REQUEST_COMMITTED_NO_RETRY",
+  "READY_receipt": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/status-004.json",
+    "bytes": 945,
+    "sha256": "f172c8b4a8c5d25b7e808b2f80004a2f781f85bb1c292c4e1762c116843da741"
+  },
+  "never_apply": true
+}

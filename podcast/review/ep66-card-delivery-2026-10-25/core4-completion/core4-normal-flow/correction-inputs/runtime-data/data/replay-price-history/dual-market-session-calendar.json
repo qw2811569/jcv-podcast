@@ -1,0 +1,152 @@
+{
+  "contract_version": "dual-market-session-calendar-v1",
+  "selection_slot_date": "2026-10-23",
+  "market_as_of_date": "2026-10-22",
+  "observations": [
+    {
+      "date": "2026-09-22",
+      "status": "COMPLETE",
+      "twse_source_sha256": "31132a00feea1afcbe90df917f1a2cf552e42e067931d23bc2800b31417f6ee5",
+      "tpex_source_sha256": "a206fffcae7d0080259340f22841e38eae237c712ba9efa951cd3ecc129096ec"
+    },
+    {
+      "date": "2026-09-23",
+      "status": "COMPLETE",
+      "twse_source_sha256": "90b4219fc0670d4c4e4e83343d3c5b10b9b747f0d5fb8bf356200a172b430226",
+      "tpex_source_sha256": "c893899da878198571b270dd2225f125c26245caf80a9d4a18fdeaa1a3918077"
+    },
+    {
+      "date": "2026-09-24",
+      "status": "COMPLETE",
+      "twse_source_sha256": "caaa507be54f49d3805a1af6a74840fd73cb6b8f4b67b239822f36547d2d8ed7",
+      "tpex_source_sha256": "fb229642e93066c06bf9ba44995ec5861d3742470d1b644ce2dd9ca42e0cdb1c"
+    },
+    {
+      "date": "2026-09-25",
+      "status": "CLOSED",
+      "twse_source_sha256": "7e07ee8fd4ed4529fbaa02fa2c7950455634d52ad887a586e5a34988a31231d6",
+      "tpex_source_sha256": "60c80515f9389c4cbd32eca176a9087e5f8568aaf64da8545893a08a60adc58b"
+    },
+    {
+      "date": "2026-09-28",
+      "status": "CLOSED",
+      "twse_source_sha256": "7e07ee8fd4ed4529fbaa02fa2c7950455634d52ad887a586e5a34988a31231d6",
+      "tpex_source_sha256": "f455ffd0899de1ae145e3e1a9d4b7c8291e124d46e7f2dbae16451fb0e8879d0"
+    },
+    {
+      "date": "2026-09-29",
+      "status": "COMPLETE",
+      "twse_source_sha256": "e569a4c1721908333b60eb86b767076f48b73f56589064ed33f357ffc18f5407",
+      "tpex_source_sha256": "dc3d247a346affd92809b671c3d1808cbe438d75f95e5f147770aee1371b1c27"
+    },
+    {
+      "date": "2026-09-30",
+      "status": "COMPLETE",
+      "twse_source_sha256": "e6f9dc54a02ed4f2fc35feb00e550089f528eaf361912f69e82f26bf07879aa8",
+      "tpex_source_sha256": "b81e2b0c9773d4c853d9d046fe133478d9edf5b7df6ddac4daf5a9dbf8d54c5e"
+    },
+    {
+      "date": "2026-10-01",
+      "status": "COMPLETE",
+      "twse_source_sha256": "7096734a0493b47ee5ac9a314c72f96c520220f6af21d4e2f2e3220aa510735f",
+      "tpex_source_sha256": "31368a0a53964c9e5b70f0b40a887fd87c30060eef79d822924794afe895329c"
+    },
+    {
+      "date": "2026-10-02",
+      "status": "COMPLETE",
+      "twse_source_sha256": "dcf6d9b95bb03b557302f6a06bf61c243cbb3541819a7ee6ec1dde69f9097d2f",
+      "tpex_source_sha256": "9afd07f04bc4c7f0ba61086db265e0d6657eea668f1874255f56d0ce7e4b2d9a"
+    },
+    {
+      "date": "2026-10-05",
+      "status": "COMPLETE",
+      "twse_source_sha256": "be9a073bde892218f9bccc1b9bb754008d0e6e8afe22b10bf428335e695c241f",
+      "tpex_source_sha256": "95041d1ea3c1f2ae0691a6e44a61d135649f010f49da442c51220c2043e65fc0"
+    },
+    {
+      "date": "2026-10-06",
+      "status": "COMPLETE",
+      "twse_source_sha256": "bd5af1a66b79a46b233bfe875546b36b8db9cec5951e7370d8eb3a9a64b43edd",
+      "tpex_source_sha256": "40b1f28336c9a797327f078d09b0450c5582e84c63d96cdc7855f8046e2412ac"
+    },
+    {
+      "date": "2026-10-07",
+      "status": "COMPLETE",
+      "twse_source_sha256": "ab3663ae7e0a6e02ee547e2729f723de925aa666b4d66cd22eba685ca43e8798",
+      "tpex_source_sha256": "6e376fe4a9cf333a3c51cfcdbf449fe87d8c49dcf4c6e644ae1bed59f8822986"
+    },
+    {
+      "date": "2026-10-08",
+      "status": "COMPLETE",
+      "twse_source_sha256": "52a6e2079099ad59b9e39340038b3458d5a560bb07319671fdbf7a7eb79cef59",
+      "tpex_source_sha256": "c9151faed220f24adfc82af7fa38307f60d51079e21022734c50bdcf5fea0017"
+    },
+    {
+      "date": "2026-10-09",
+      "status": "CLOSED",
+      "twse_source_sha256": "7e07ee8fd4ed4529fbaa02fa2c7950455634d52ad887a586e5a34988a31231d6",
+      "tpex_source_sha256": "8ae5c4bb982dec59cfc82e271d81a51a99490e0fc2172e6540e84962ecee816a"
+    },
+    {
+      "date": "2026-10-12",
+      "status": "COMPLETE",
+      "twse_source_sha256": "3758f94570c4b41e949d6593cebe046da097d47cfe75d1e43f30f5fe74615afb",
+      "tpex_source_sha256": "2cefe2e8bb7c502f5ad8f66693b0b5618749c99854398e647179e70491e1e0d0"
+    },
+    {
+      "date": "2026-10-13",
+      "status": "COMPLETE",
+      "twse_source_sha256": "673db8e83cad19e4c97e8d36216a96dc336d2d62e77c1a7df9e391ffd10f09ae",
+      "tpex_source_sha256": "f8729a70990908e458f8d235d6a5616dbb31511bf8b4623a49ce8099dac4b16a"
+    },
+    {
+      "date": "2026-10-14",
+      "status": "COMPLETE",
+      "twse_source_sha256": "67de635e9e958c788f8f9bfc3c3a69fd747e9375934aebe555153245ce4f05ba",
+      "tpex_source_sha256": "521443beb390d310718be4b70e5d3e146e6d067a8ac103b10efb2a7e648715c8"
+    },
+    {
+      "date": "2026-10-15",
+      "status": "COMPLETE",
+      "twse_source_sha256": "f3c3deb7561a04107bf429c336af504019fa040ac1e3c138e4c532fbef0ff438",
+      "tpex_source_sha256": "959ba7f796818eeec65c485c48028f5452299262ea8ea45d1a27012d3ddc5a75"
+    },
+    {
+      "date": "2026-10-16",
+      "status": "COMPLETE",
+      "twse_source_sha256": "5997d04092fcd4f3d41951582c02e403430e090e3e63f928431b2bffe4b7b07d",
+      "tpex_source_sha256": "3971d04c0211818a16993766e150e6eab9654478e17bf0e2352d2c691663bf24"
+    },
+    {
+      "date": "2026-10-19",
+      "status": "COMPLETE",
+      "twse_source_sha256": "d4ac4b117c3eb995eb228ec66812d08e888478b3ccfc34e1282731175472cac6",
+      "tpex_source_sha256": "ba9847673d874af7a31c0798bb51977a110b422b43c75c5e7c7b7ba573caf6cf"
+    },
+    {
+      "date": "2026-10-20",
+      "status": "COMPLETE",
+      "twse_source_sha256": "9525cab111f1b6feaff3ababd7e9b5a3753f92c3fa3cace5da9b64780bac3dd7",
+      "tpex_source_sha256": "54d58d61c629bccb84bc9434979832566dd1013abf62a8b72df6bdbf73368577"
+    },
+    {
+      "date": "2026-10-21",
+      "status": "COMPLETE",
+      "twse_source_sha256": "dabb2d859ad70ccba49c8a630009bc9ab6c1c98167f76dc4d4946ebacdedcf28",
+      "tpex_source_sha256": "e4dc5e7fed6cce6061b5538363a592de782d58ad5f8c3811cca79ac4a5f17dab"
+    },
+    {
+      "date": "2026-10-22",
+      "status": "COMPLETE",
+      "twse_source_sha256": "6618b0490cdd16c1db53f72058f3e042b5dabe71d443832c5fa7039563949783",
+      "tpex_source_sha256": "5af02b276e87de1728577209ca93f45907352f82ec24ff3121d93ee169af3187"
+    },
+    {
+      "date": "2026-10-23",
+      "status": "CLOSED",
+      "twse_source_sha256": "7e07ee8fd4ed4529fbaa02fa2c7950455634d52ad887a586e5a34988a31231d6",
+      "tpex_source_sha256": "67c36952841bfd5203c8e4ce73713a6992174571a2be931524a841d2495acadb"
+    }
+  ],
+  "snapshot_sha256": "f04102a7b400489c5ff4031340798633b0042d749deda03518b2a6a5b3c4805b"
+}

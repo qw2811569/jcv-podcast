@@ -1,0 +1,93 @@
+{
+  "schema": "ep66-core4-original-Pi-initial-review-receipt/v1",
+  "status": "COMPLETED_REJECT_WITH_EXPLICIT_INCOMPLETE_FULL_SOURCE_READ",
+  "thread_id": "05a23126-0698-47a3-a147-e0cd01493812",
+  "attempt": 1,
+  "started_utc": "2026-10-25T05:36:02.324506+00:00",
+  "returned_utc": "2026-10-25T05:37:10.915Z",
+  "sealed_utc": "2026-10-25T05:39:38.179317+00:00",
+  "isError": false,
+  "prompt": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/pi-initial-review/actual-prompt.txt",
+    "utf8_bytes": 69141,
+    "unicode_codepoints": 59517,
+    "utf16_units": 59517,
+    "sha256": "04577efe2beebbd84f78ee7e8b365a5d7ee680a268f375472db28794220790ae"
+  },
+  "raw_mcp_object": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/pi-initial-review/mcp-reply.json",
+    "bytes": 13035,
+    "sha256": "af39493910f9c72e1f04b0071f720637986d7b8f2407bd922365d2abd4ba49cd"
+  },
+  "public_report_exact_assistant_text": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/pi-initial-review/report-original.txt",
+    "bytes": 6339,
+    "sha256": "d31b6c7702dc1e25ecc161f690a2aaceb7bd26ea78c6081621d25cb50209d1e9"
+  },
+  "readable_report": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/pi-initial-review/report.md",
+    "bytes": 6340,
+    "sha256": "8b6a1d596a753e0be797467c7bd8d6ef118c9fd8815fa38150ee7e05e2e3a6e8"
+  },
+  "verdict": "REJECT_SOURCE_AND_INCOMPLETE_NORMAL",
+  "scope_limitation": "Pi explicitly reports no builtin Read. Controller prompt additionally prohibited bash/exec instead of allowing bounded readonly cat, so mandatory full-source/caller reads did not occur. That extra transport restriction came from this controller prompt, not a new Root or owner requirement. Inline materials were reviewed; no claim of complete source initial review.",
+  "confirmed_by_Pi_inline": [
+    "closure-proof/effective-end caller override",
+    "Node finder review/default/latest-withdrawal/future/ancestor containment",
+    "Node finder read/verify vs second SHA read TOCTOU and object-key-order-sensitive comparison",
+    "new JSON boundaries unclassified type errors"
+  ],
+  "full_read_still_needed": [
+    "entry/caller root isolation full guard closure",
+    "Python Q2 owner producer/baseline/revalidation full chain",
+    "runtime source import/pins and scanner output independent read"
+  ],
+  "preserved_facts": [
+    "EP64 publication accepted by owner; IG is not a dependency",
+    "Root same-code scanner exit0 retained, not final normal acceptance",
+    "proxy403 is not proven product code fault",
+    "82/5 suite summaries do not prove normal"
+  ],
+  "session_after": {
+    "path": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-23T05-28-27-509Z_05a23126-0698-47a3-a147-e0cd01493812.jsonl",
+    "bytes": 13958474,
+    "sha256": "8695d384b4e56c6559f4fba71f99210a46c6ab4f09dbdc23da6162dccc5818c9",
+    "original_prefix_exact": true,
+    "append_bytes": 120347,
+    "append_sha256": "d396fe5954aa05bd9d298e75ee611251da547bddf3e153e4eec7c943668517d1",
+    "entry_type_counts": {
+      "message": 3
+    },
+    "message_role_counts": {
+      "system": 1,
+      "user": 1,
+      "assistant": 1
+    },
+    "content_block_type_counts": {
+      "text": 2,
+      "thinking": 1
+    },
+    "tool_call_name_counts": {},
+    "user_text_hashes": [
+      {
+        "bytes": 69141,
+        "sha256": "04577efe2beebbd84f78ee7e8b365a5d7ee680a268f375472db28794220790ae",
+        "equals_prompt": true,
+        "equals_trimmed_prompt": false
+      }
+    ],
+    "public_assistant_text_hashes": [
+      {
+        "bytes": 6339,
+        "sha256": "d31b6c7702dc1e25ecc161f690a2aaceb7bd26ea78c6081621d25cb50209d1e9",
+        "equals_report": true,
+        "equals_report_trimmed": true
+      }
+    ],
+    "parse_errors": []
+  },
+  "new_review_or_retry_after_result": 0,
+  "controller_tests_source_apply_platform_writes": 0,
+  "thinking_or_reasoning_copied": false,
+  "serialization_boundary": "mcp-reply.json contains complete returned CallToolResult object as JSON serialization, not MCP HTTP wire bytes. report-original.txt is exact structuredContent.content UTF8 with no appended LF."
+}

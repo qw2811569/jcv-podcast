@@ -1,0 +1,244 @@
+{
+  "episode": "EP64",
+  "issued_at": "2026-10-18",
+  "card_source": "ep64/下週族群風向/EP64-下週族群風向.html",
+  "card_html_sha256": "7bdf5be5b8e472f28f7e009e834347d1ef8fb62820b7dd86b50bd1ebc5d6c3d3",
+  "forecast_role_policy": "quadrants-v2",
+  "scoring_basis": "計分只算卡④點名的正式預測；證據頁只補理由，卡③只回顧已發生的籌碼，都不會多算一檔。",
+  "benchmark": "profile-specific：①研究主線採首個交易日開盤→最後交易日收盤絕對總報酬；②③④依各自 contract profile",
+  "window": {
+    "start": "2026-10-19",
+    "end": "2026-10-23",
+    "source": "reviewed formal accepted visible range"
+  },
+  "reveal_episode": null,
+  "published_at": null,
+  "published_urls": [],
+  "published_versions": [],
+  "assets": [
+    {
+      "file": "EP64-下週族群風向-01-封面.png",
+      "sha256": "a8c9bff6fbece52603c8d6bfbd00278a3af56421dcb0036ba81215fb63c305ae",
+      "bytes": 80515
+    },
+    {
+      "file": "EP64-下週族群風向-02-上週開獎.png",
+      "sha256": "76477c550da5fb0b2027223cafa6a1bdefaaabdbf61706f3636d5bdcf6223222",
+      "bytes": 135796
+    },
+    {
+      "file": "EP64-下週族群風向-03-籌碼矩陣.png",
+      "sha256": "e20952764ca8c37bcd6d1ba184b1fede5cd96358ab6f5423dace9106f30ba105",
+      "bytes": 112301
+    },
+    {
+      "file": "EP64-下週族群風向-04-排行.png",
+      "sha256": "008118e5aa20101457b927b1116cc85efb54015dc2c181a8a011166b79001e44",
+      "bytes": 97963
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "EP64-6278",
+      "code": "6278",
+      "name": "台表科",
+      "card_role": "quadrants",
+      "quadrant": 2,
+      "slot": "已發動 · 追高別上",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "新訊號",
+      "source_status_code": "new_signal",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": 0.152684,
+        "foreign_lots": 22117.441,
+        "trust_lots": 5185,
+        "recent2_foreign": 8105.557,
+        "recent2_trust": 4959,
+        "price_state": "expressed",
+        "raw_return_pct": 20.362903,
+        "excess_pct_points": 24.828582,
+        "avg_daily_volume_lots": 33959.065,
+        "industry": "光電",
+        "q2_entry_class": "new",
+        "q2_entry_rule_id": "q2_new_raw_weekly_return_gt_20",
+        "q2_entry_gate_pass": true
+      }
+    },
+    {
+      "call_id": "EP64-8210",
+      "code": "8210",
+      "name": "勤誠",
+      "card_role": "quadrants",
+      "quadrant": 3,
+      "slot": "雙賣，流出要避",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "流出要避",
+      "source_status_code": "flow_out_avoid",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.566158,
+        "foreign_lots": -826.266,
+        "trust_lots": -160,
+        "recent2_foreign": -343.181,
+        "recent2_trust": -18,
+        "price_state": "building",
+        "raw_return_pct": -4.576659,
+        "excess_pct_points": -0.11098,
+        "avg_daily_volume_lots": 1459.426,
+        "industry": "電腦及週邊設備",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP64-3131",
+      "code": "3131",
+      "name": "弘塑",
+      "card_role": "quadrants",
+      "quadrant": 3,
+      "slot": "雙賣，流出要避",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "流出要避",
+      "source_status_code": "flow_out_avoid",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.956788,
+        "foreign_lots": -338.728,
+        "trust_lots": -31.069,
+        "recent2_foreign": -131.696,
+        "recent2_trust": -0.401,
+        "price_state": "building",
+        "raw_return_pct": -11.156187,
+        "excess_pct_points": -4.957597,
+        "avg_daily_volume_lots": 354.026,
+        "industry": "半導體",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP64-6526",
+      "code": "6526",
+      "name": "達發",
+      "card_role": "quadrants",
+      "quadrant": 4,
+      "slot": "看戲別當佈局",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "看戲別當佈局",
+      "source_status_code": "divergence_watch_only",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.283047,
+        "foreign_lots": -451.189,
+        "trust_lots": 563,
+        "recent2_foreign": -198.059,
+        "recent2_trust": 246,
+        "price_state": "latent",
+        "raw_return_pct": -2.247191,
+        "excess_pct_points": 2.218488,
+        "avg_daily_volume_lots": 1594.043,
+        "industry": "半導體",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP64-8112",
+      "code": "8112",
+      "name": "至上",
+      "card_role": "quadrants",
+      "quadrant": 4,
+      "slot": "看戲別當佈局",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "看戲別當佈局",
+      "source_status_code": "divergence_watch_only",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.32972,
+        "foreign_lots": 2154.376,
+        "trust_lots": -1801.997,
+        "recent2_foreign": 855.613,
+        "recent2_trust": -994.165,
+        "price_state": "latent",
+        "raw_return_pct": -1.175088,
+        "excess_pct_points": 3.290591,
+        "avg_daily_volume_lots": 5465.233,
+        "industry": "電子通路",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    }
+  ],
+  "disclosure": [
+    {
+      "code": "6278",
+      "name": "台表科",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "② 已發動",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "8210",
+      "name": "勤誠",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "③ 雙賣風險",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "3131",
+      "name": "弘塑",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "③ 雙賣風險",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "6526",
+      "name": "達發",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "④ 法人分歧",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "8112",
+      "name": "至上",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "④ 法人分歧",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    }
+  ]
+}

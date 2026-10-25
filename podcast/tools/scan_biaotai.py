@@ -2441,6 +2441,7 @@ def load_company_profile_replay(
     expected_intake_sha256: str,
     podcast_dir: Path | None = None,
     now_taipei: datetime | None = None,
+    historical_review_receipt: Path | None = None,
 ) -> CompanyProfileReplay:
     """Replay the company master exactly as the pinned postclose intake observed it.
 
@@ -2497,7 +2498,10 @@ def load_company_profile_replay(
         or any(market_as_of_date < day <= selection_slot_date for day in sessions)
     ):
         _replay_abort("休市 slot 與最後交易日不相鄰，或期間另有交易 session")
-    observation_date = selection_slot_date if holiday_slot else market_as_of_date
+    historical_review = historical_review_receipt is not None
+    observation_date = market_as_of_date if historical_review else (
+        selection_slot_date if holiday_slot else market_as_of_date
+    )
     # target close <= observed <= snapshot <= intake built <= replayed now.
     target_close = _replay_market_close(market_as_of_date)
 
@@ -2532,6 +2536,21 @@ def load_company_profile_replay(
     built_at = _replay_taipei_datetime(intake.get("built_at"), "intake built_at")
     if built_at > now:
         _replay_abort(f"intake built_at {intake.get('built_at')} 在未來")
+    if historical_review:
+        receipt_path = Path(historical_review_receipt).resolve()
+        if not receipt_path.is_relative_to(base) or receipt_path.parent != base:
+            _replay_abort("historical review receipt 必須是隔離 podcast root 的 replay-receipt.json")
+        receipt = _replay_json(receipt_path, "historical review receipt")
+        if receipt.get("schema_version") != "isolated-replay-receipt/1" or receipt.get("mode") != "isolated-replay":
+            _replay_abort("historical review receipt 契約不符")
+        if receipt.get("source_episode") != f"ep{episode}" or receipt.get("air_date") != selection_slot_date.isoformat():
+            _replay_abort("historical review receipt episode／air_date 不符")
+        pinned = receipt.get("refetched_postclose") or {}
+        if pinned.get("path") != f"ep{episode}/{intake_path.name}" or pinned.get("sha256") != intake_sha256:
+            _replay_abort("historical review receipt 未精確綁定本次 intake bytes")
+        replay_built_at = _replay_taipei_datetime(receipt.get("replay_built_at"), "replay_built_at")
+        if replay_built_at > now or replay_built_at < built_at:
+            _replay_abort("historical review receipt replay_built_at 時序不合法")
 
     receipts = intake.get("current_source_receipts")
     if not isinstance(receipts, list) or not receipts:
@@ -2612,7 +2631,7 @@ def load_company_profile_replay(
     )
     if snapshot_at > now:
         _replay_abort(f"sector-board snapshot 時間 {window.get('fetched_at')} 在未來")
-    if built_at.date() != observation_date:
+    if not historical_review and built_at.date() != observation_date:
         _replay_abort(
             f"intake built_at {intake.get('built_at')} 不在目標 as-of "
             f"{observation_date.isoformat()} 當天（Asia/Taipei）"
@@ -5924,6 +5943,10 @@ def parse_args() -> argparse.Namespace:
             "鏈內自洽鎖不住『這是不是原本那份 intake』，頂層一定要先鎖 bytes。"
         ),
     )
+    parser.add_argument(
+        "--historical-review-replay-receipt", type=Path,
+        help="retrospective review 專用：以隔離 root 的 isolated-replay receipt 綁定真重建時間；普通 live 不放寬",
+    )
     parser.add_argument("--refresh", action="store_true", help="忽略 cache，重抓官方資料")
     parser.add_argument("--no-history-write", action="store_true", help="驗證用：不更新 history")
     parser.add_argument(
@@ -5946,6 +5969,8 @@ def main() -> int:
             "必須成對給定：回放入口不收沒有事先鎖定 bytes 的 intake，"
             "也不收沒有 intake 的孤兒 SHA"
         )
+    if args.historical_review_replay_receipt is not None and args.company_profile_replay is None:
+        raise DataAbort("--historical-review-replay-receipt 只能搭配 company-profile replay")
     if not (args.price_start < args.week_start <= args.week_end):
         raise DataAbort("日期必須滿足 price-start < week-start <= week-end")
     if args.week_end.weekday() != 4:
@@ -6037,6 +6062,8 @@ def main() -> int:
             market_as_of_date=market_as_of_date,
             trading_sessions=list(price_history),
             expected_intake_sha256=args.company_profile_replay_intake_sha256,
+            podcast_dir=Path(__file__).resolve().parent.parent,
+            historical_review_receipt=args.historical_review_replay_receipt,
         )
     companies = fetch_company_maps(
         fetcher, market_as_of_date, replay=company_profile_replay

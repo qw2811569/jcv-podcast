@@ -1,0 +1,80 @@
+{
+  "schema": "formal-history-originals-local-verified-receipt/v1",
+  "new_retrieval_UTC": "2026-10-25T05:35:15.065406+00:00",
+  "identity": {
+    "instance/name": "jcv-dev",
+    "instance/id": "6713727124463636319",
+    "project/project-id": "jcv-dev-joyce-20260605",
+    "instance/network-interfaces/0/access-configs/0/external-ip": "34.80.207.76"
+  },
+  "operator_PID": 2819846,
+  "requested_count": 3,
+  "read_count": 3,
+  "total_original_bytes": 26338002,
+  "files": [
+    {
+      "relative_path": "tools/biaotai-history.json",
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/tools/biaotai-history.json",
+      "initial_stat": {
+        "relative_path": "tools/biaotai-history.json",
+        "status": "REGULAR",
+        "bytes": 314717,
+        "mtime_ns": 1792152384836085794,
+        "dev": 2049,
+        "inode": 566979
+      },
+      "status": "READ_STABLE",
+      "bytes": 314717,
+      "sha256": "df5232c78020072c11d851692735a4171ff418cbae39c091fa694d9f2ca26e14",
+      "mtime_ns": 1792152384836085794,
+      "mtime_UTC": "2026-10-16T12:06:24.836086+00:00",
+      "inode": 566979,
+      "dev": 2049,
+      "local_original": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/originals/podcast/tools/biaotai-history.json"
+    },
+    {
+      "relative_path": "tools/biaotai-policy-ledger.jsonl",
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/tools/biaotai-policy-ledger.jsonl",
+      "initial_stat": {
+        "relative_path": "tools/biaotai-policy-ledger.jsonl",
+        "status": "REGULAR",
+        "bytes": 11209725,
+        "mtime_ns": 1792152383594067020,
+        "dev": 2049,
+        "inode": 528144
+      },
+      "status": "READ_STABLE",
+      "bytes": 11209725,
+      "sha256": "9c6c0602364f013ab6c77cf874960c0201ba423bd348830b8b3492ec8b5427fe",
+      "mtime_ns": 1792152383594067020,
+      "mtime_UTC": "2026-10-16T12:06:23.594067+00:00",
+      "inode": 528144,
+      "dev": 2049,
+      "local_original": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/originals/podcast/tools/biaotai-policy-ledger.jsonl"
+    },
+    {
+      "relative_path": "ep64/biaotai-scan.json",
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep64/biaotai-scan.json",
+      "initial_stat": {
+        "relative_path": "ep64/biaotai-scan.json",
+        "status": "REGULAR",
+        "bytes": 14813560,
+        "mtime_ns": 1792152384780084947,
+        "dev": 2049,
+        "inode": 566496
+      },
+      "status": "READ_STABLE",
+      "bytes": 14813560,
+      "sha256": "e0a351c3a1b17c6bb9728709d20e317e0c730a7835d4c73ca9ba49cb5bdc07f9",
+      "mtime_ns": 1792152384780084947,
+      "mtime_UTC": "2026-10-16T12:06:24.780085+00:00",
+      "inode": 566496,
+      "dev": 2049,
+      "local_original": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/formal-history-inputs/originals/podcast/ep64/biaotai-scan.json"
+    }
+  ],
+  "source_refs_locations": [],
+  "source_refs_explicit_finalization_values": [],
+  "no_product_application": true,
+  "no_source_models_or_producer": true
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "ep66-root-native-preflight-data/v1",
+  "started_at": "2026-10-25T05:43:08.318Z",
+  "finished_at": "2026-10-25T05:43:10.667Z",
+  "pid": 1981609,
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "/home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/tools/preflight-new-call.mjs",
+    "--scan",
+    "/home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/ep66/biaotai-scan.json",
+    "--output",
+    "/home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-candidate/docs/self-media/podcast/ep66/selection-preflight.json",
+    "--selection-slot-date",
+    "2026-10-23"
+  ],
+  "exit_code": 0,
+  "input_scan_sha256": "8c1bf0027bf24f68a86f31acb359cb38c48dbd307842b5b096b00c90983e3e6e",
+  "input_scan_unchanged": true,
+  "provider": "existing FinMind evaluator, real HTTPS, credential used only in child RAM",
+  "credential_value_recorded": false,
+  "scope": "preflight real source evidence on run001 first-pass; not final selection or updated-history acceptance"
+}

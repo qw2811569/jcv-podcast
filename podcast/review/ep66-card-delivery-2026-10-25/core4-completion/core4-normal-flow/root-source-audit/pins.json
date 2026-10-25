@@ -1,0 +1,98 @@
+{
+  "schema": "ep66-core4-hostile-source-audit-pins/v1",
+  "status": "STATIC_GAPS_NOT_SOURCE_ACCEPTANCE_OR_TEST_RESULT",
+  "at_utc": "2026-10-25T05:26:40.980985+00:00",
+  "input_seed": "a77e5f2f9a70b8ce0d78eb5508d848b27085a0e6",
+  "task_id": "task_e_6add8f0d5bc48323866c2fcd0cbd82f4",
+  "files": [
+    {
+      "source_path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/cloud-delivery/source.diff",
+      "review_copy": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-author-originals/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/cloud-delivery/source.diff",
+      "bytes": 23870,
+      "sha256": "b42c79211a6e8d285e9b09b5b2a4ace31ec42dbf76f36270d2ff4a3726aecb3a",
+      "native_blob": "ccabb34bb504bd08ba8b54322ede5a213687dc18",
+      "classification": "AUTHOR_DELIVERY"
+    },
+    {
+      "source_path": "podcast/tools/check-definition-lock.test.mjs",
+      "review_copy": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-author-originals/podcast/tools/check-definition-lock.test.mjs",
+      "bytes": 6954,
+      "sha256": "3ba4a21ecac6d77e80a9af3ce1aa3f3a8c03ae479defe1d15d64c822e2356d74",
+      "native_blob": "ebee32dced67616b15591aa032d05bc140a4793d",
+      "classification": "OWNED_TEST"
+    },
+    {
+      "source_path": "podcast/tools/check-scoring-population.mjs",
+      "review_copy": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-author-originals/podcast/tools/check-scoring-population.mjs",
+      "bytes": 17174,
+      "sha256": "a96cf9bdd628187867c0533879cc4a1eafb33cfc6fd40cebfa42a99d8af12e26",
+      "native_blob": "4110914fe7482f5d85ab7dba13b55c697d861082",
+      "classification": "OWNED_PRODUCTION"
+    },
+    {
+      "source_path": "podcast/tools/check-scoring-population.test.mjs",
+      "review_copy": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-author-originals/podcast/tools/check-scoring-population.test.mjs",
+      "bytes": 2985,
+      "sha256": "852127e85dd71ee5272770ecf6a38382bca590590aa0432789edc18271634f06",
+      "native_blob": "a00c0ecec1039c312410a465825fa7f66bbf9fbb",
+      "classification": "OWNED_TEST"
+    },
+    {
+      "source_path": "podcast/tools/compute-verdicts.mjs",
+      "review_copy": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-author-originals/podcast/tools/compute-verdicts.mjs",
+      "bytes": 74721,
+      "sha256": "8eec3ce871b9f5c852eae2f656f094a5e7831aa3bcda19c9f08bd96e45e6ddac",
+      "native_blob": "f9e21f5a815bedcc2fe8c4ceb56b4d4aac11bcb1",
+      "classification": "OWNED_PRODUCTION"
+    },
+    {
+      "source_path": "podcast/tools/compute-verdicts.test.mjs",
+      "review_copy": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-author-originals/podcast/tools/compute-verdicts.test.mjs",
+      "bytes": 47357,
+      "sha256": "3ed381812a39353041ace94d35b785a540f9d1dff5e38699f732222a349fd099",
+      "native_blob": "0fa25a7ce5f58769892a2aadee060b49e908c627",
+      "classification": "OWNED_TEST"
+    },
+    {
+      "source_path": "podcast/tools/lib/q2-publication-provenance.mjs",
+      "review_copy": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-author-originals/podcast/tools/lib/q2-publication-provenance.mjs",
+      "bytes": 11898,
+      "sha256": "4d127f09205b8e0b1cd95c1149e51863998a65d7c0848119af3f353ac25ed13c",
+      "native_blob": "7aa3baba2dddd131da95e93ce69224eada7bafb6",
+      "classification": "OWNED_PRODUCTION"
+    },
+    {
+      "source_path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "review_copy": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-author-originals/podcast/tools/prepare-reveal-inputs.mjs",
+      "bytes": 12157,
+      "sha256": "0cdb2f9ce560cac33fdde3149b4faddbbdd922d0e5cf474e39f58a129c99ca1d",
+      "native_blob": "1312c03d354a06a07dbb1a093d7aa609c3abb025",
+      "classification": "OWNED_PRODUCTION"
+    },
+    {
+      "source_path": "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "review_copy": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-author-originals/podcast/tools/prepare-reveal-inputs.test.mjs",
+      "bytes": 9671,
+      "sha256": "7072b77e80e74981d49934f11b050e5e2d69b39c81eff25e68cb6e2f9823b0a8",
+      "native_blob": "71c18738e9cad031c7e18019985afa5fa3fa3a38",
+      "classification": "OWNED_TEST"
+    },
+    {
+      "source_path": "podcast/tools/scan_biaotai.py",
+      "review_copy": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/controller/native-author-originals/podcast/tools/scan_biaotai.py",
+      "bytes": 320634,
+      "sha256": "8eb2caacd005c2c85f2a64d5df8f4bdea9e2c0a23a046cf5c71302ae502b9c92",
+      "native_blob": "03687a4fde8b09dff192fa47d558003f70b83d9d",
+      "classification": "OWNED_PRODUCTION"
+    }
+  ],
+  "findings": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/root-source-audit/findings.md",
+    "bytes": 7545,
+    "sha256": "2d0f8b93d69235182bc07a445a38f6cb96e64e9c7c192f73c3a3bcf95b2177ae"
+  },
+  "tests_run": 0,
+  "code_changes": 0,
+  "apply": 0,
+  "model_calls": 0
+}

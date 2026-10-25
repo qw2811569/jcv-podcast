@@ -1,0 +1,82 @@
+diff --git a/podcast/tools/check-definition-lock.test.mjs b/podcast/tools/check-definition-lock.test.mjs
+index 6310c838a8d23a6d6c4c5b07df173f04c59d8bfd..ebee32dced67616b15591aa032d05bc140a4793d
+--- a/podcast/tools/check-definition-lock.test.mjs
++++ b/podcast/tools/check-definition-lock.test.mjs
+@@ -20,7 +20,8 @@
+     path.join(toolsDir, 'check-definition-lock.mjs'),
+     path.join(root, 'podcast/tools/check-definition-lock.mjs'),
+   )
+-  fs.mkdirSync(path.join(root, 'podcast/tools/lib'), { recursive: true })
++  fs.copyFileSync(path.join(toolsDir, 'preflight-new-call.mjs'), path.join(root, 'podcast/tools/preflight-new-call.mjs'))
++  fs.cpSync(path.join(toolsDir, 'lib'), path.join(root, 'podcast/tools/lib'), { recursive: true })
+   fs.copyFileSync(
+     path.join(toolsDir, 'lib/episode-contract.mjs'),
+     path.join(root, 'podcast/tools/lib/episode-contract.mjs'),
+diff --git a/podcast/tools/check-scoring-population.test.mjs b/podcast/tools/check-scoring-population.test.mjs
+index 6ba2e0ea4772bc65cc481912cf9d3f37da3ceeef..a00c0ecec1039c312410a465825fa7f66bbf9fbb
+--- a/podcast/tools/check-scoring-population.test.mjs
++++ b/podcast/tools/check-scoring-population.test.mjs
+@@ -16,8 +16,9 @@
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-scoring-population-'))
+   fs.mkdirSync(path.join(root, 'podcast/tools'), { recursive: true })
+   fs.copyFileSync(path.join(toolsDir, 'check-scoring-population.mjs'), path.join(root, 'podcast/tools/check-scoring-population.mjs'))
++  fs.copyFileSync(path.join(toolsDir, 'preflight-new-call.mjs'), path.join(root, 'podcast/tools/preflight-new-call.mjs'))
+   // 嚴格數值解析的共用 lib（`Number(null)===0` 那族的唯一定義），checker 匯入它
+-  fs.mkdirSync(path.join(root, 'podcast/tools/lib'), { recursive: true })
++  fs.cpSync(path.join(toolsDir, 'lib'), path.join(root, 'podcast/tools/lib'), { recursive: true })
+   fs.copyFileSync(path.join(toolsDir, 'lib/strict-number.mjs'), path.join(root, 'podcast/tools/lib/strict-number.mjs'))
+   // card_evidence 指向上一集的實體卡檔、母體要反向核對上一集 published-calls，
+   // 所以來源集也要整個抄過來——少抄就會量到「卡檔不存在」而不是我們要量的那條規則。
+diff --git a/podcast/tools/compute-verdicts.test.mjs b/podcast/tools/compute-verdicts.test.mjs
+index 575af0cb6321151e3c641c08324c4763361a3eb7..0fa25a7ce5f58769892a2aadee060b49e908c627
+--- a/podcast/tools/compute-verdicts.test.mjs
++++ b/podcast/tools/compute-verdicts.test.mjs
+@@ -14,6 +14,7 @@
+   'tools/compute-verdicts.mjs',
+   'tools/init-reveal-adjudication.mjs',
+   'tools/lib/friday-copy-amendment.mjs',
++  'tools/lib/q2-publication-provenance.mjs',
+   'tools/lib/card-writer-lease.mjs',
+   'tools/lib/research-card-lane.mjs',
+   // Actual research-card-lane static closure; retain exact import and missing-dependency assertions.
+diff --git a/podcast/tools/prepare-reveal-inputs.test.mjs b/podcast/tools/prepare-reveal-inputs.test.mjs
+index a6f9ed2d702d5465fba01741fd6ba2e025f0d0b4..71c18738e9cad031c7e18019985afa5fa3fa3a38
+--- a/podcast/tools/prepare-reveal-inputs.test.mjs
++++ b/podcast/tools/prepare-reveal-inputs.test.mjs
+@@ -12,7 +12,8 @@
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prepare-reveal-'))
+   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
+-  for (const file of ['tools/episode-types.json', 'tools/check-definition-lock.mjs', 'tools/init-reveal-adjudication.mjs', 'tools/lib/episode-contract.mjs', 'tools/lib/evaluation-plan.mjs']) fs.copyFileSync(path.join(productionRoot, file), path.join(root, file))
++  fs.cpSync(path.join(productionRoot, 'tools/lib'), path.join(root, 'tools/lib'), { recursive: true })
++  for (const file of ['tools/episode-types.json', 'tools/check-definition-lock.mjs', 'tools/init-reveal-adjudication.mjs', 'tools/preflight-new-call.mjs', 'tools/lib/episode-contract.mjs', 'tools/lib/evaluation-plan.mjs', 'tools/lib/friday-copy-amendment.mjs']) fs.copyFileSync(path.join(productionRoot, file), path.join(root, file))
+   fs.mkdirSync(path.join(root, 'ep52')); fs.mkdirSync(path.join(root, 'ep54'))
+   const write = (rel, value) => fs.writeFileSync(path.join(root, rel), `${JSON.stringify(value, null, 2)}\n`)
+   const read = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel)))
+@@ -106,3 +107,26 @@
+   assert.equal(result.lock.evaluation_window.end, '2026-09-24')
+   assert.equal(result.lock.price_window.end, '2026-09-24')
+ })
++
++test('historical review 保留原計畫尾、接受舊契約缺 parent_population，並只由 receipt＋閉市證據導出有效尾', (t) => {
++  const f = fixture(t)
++  const registry = f.read('episode-registry.json')
++  registry.episodes.ep54.air_date = '2026-09-25'
++  f.write('episode-registry.json', registry)
++  for (const rel of ['ep52/published-calls.json', 'ep52/forecast-contracts.json']) {
++    const value = f.read(rel); value.window = { start: '2026-09-21', end: '2026-09-25' }
++    if (rel.endsWith('forecast-contracts.json')) delete value.parent_population
++    f.write(rel, value)
++  }
++  f.write('replay-receipt.json', { schema_version: 'isolated-replay-receipt/1', mode: 'isolated-replay', source_episode: 'ep54', air_date: '2026-09-25' })
++  const historicalReview = { receiptPath: 'replay-receipt.json', verifiedClosureLastSession: '2026-09-24' }
++  for (const sourceArg of ['ep52', 'previous-window']) {
++    const { lock } = prepareRevealInputs({ ...f.options, sourceArg, historicalReview })
++    assert.equal(lock.evaluation_window.planned_end, '2026-09-25')
++    assert.equal(lock.evaluation_window.end, '2026-09-24')
++    assert.equal(lock.price_window.end, '2026-09-24')
++  }
++  assert.throws(() => prepareRevealInputs({ ...f.options, sourceArg: 'ep52' }), /parent_population/)
++  const receipt = f.read('replay-receipt.json'); receipt.air_date = '2026-09-24'; f.write('replay-receipt.json', receipt)
++  assert.throws(() => prepareRevealInputs({ ...f.options, historicalReview }), /receipt/)
++})
