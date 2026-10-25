@@ -1,0 +1,147 @@
+{
+  "schema": "EP66-core4-review-images/v1",
+  "episode": "EP66",
+  "created_at": "2026-10-25T07:12:12.310111+00:00",
+  "images": [
+    {
+      "path": "下週族群風向/EP66-下週族群風向-01-封面.png",
+      "manifest_png_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/EP66-下週族群風向-01-封面.png",
+      "bytes": 81419,
+      "sha256": "31a8186131dcdcd3cc31242b71a94cb97ec674f24b5cba45e5c8eee4d1c1cac8",
+      "expected_bytes": 81419,
+      "expected_sha256": "31a8186131dcdcd3cc31242b71a94cb97ec674f24b5cba45e5c8eee4d1c1cac8",
+      "width": 1080,
+      "height": 1080,
+      "role": "original",
+      "card_role": "cover",
+      "page": 1
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-01-封面-240.png",
+      "manifest_png_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/EP66-下週族群風向-01-封面-240.png",
+      "bytes": 24660,
+      "sha256": "167f5f6535e610bca94c9de41a5605bf44b6c20f0ff65ad132ae2a596c244dee",
+      "expected_bytes": 24660,
+      "expected_sha256": "167f5f6535e610bca94c9de41a5605bf44b6c20f0ff65ad132ae2a596c244dee",
+      "width": 240,
+      "height": 240,
+      "role": "thumbnail",
+      "card_role": "cover",
+      "page": 1
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-02-上週開獎.png",
+      "manifest_png_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/EP66-下週族群風向-02-上週開獎.png",
+      "bytes": 132039,
+      "sha256": "e80a71a2ff4f53205a1e274423ab28ca4ca16cdafcb3234118c741b80daa35d3",
+      "expected_bytes": 132039,
+      "expected_sha256": "e80a71a2ff4f53205a1e274423ab28ca4ca16cdafcb3234118c741b80daa35d3",
+      "width": 1080,
+      "height": 1080,
+      "role": "original",
+      "card_role": "reveal",
+      "page": 2
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-02-上週開獎-240.png",
+      "manifest_png_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/EP66-下週族群風向-02-上週開獎-240.png",
+      "bytes": 30854,
+      "sha256": "030e133fccca9e778f158584194d4b0bdf31e4e98e237431ef7d29d6c8764acc",
+      "expected_bytes": 30854,
+      "expected_sha256": "030e133fccca9e778f158584194d4b0bdf31e4e98e237431ef7d29d6c8764acc",
+      "width": 240,
+      "height": 240,
+      "role": "thumbnail",
+      "card_role": "reveal",
+      "page": 2
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-03-籌碼矩陣.png",
+      "manifest_png_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/EP66-下週族群風向-03-籌碼矩陣.png",
+      "bytes": 112049,
+      "sha256": "bedbeec23c8e9a4c2c724110431d0f2677674e6bb8b0bd0dcafadf69ba06761c",
+      "expected_bytes": 112049,
+      "expected_sha256": "bedbeec23c8e9a4c2c724110431d0f2677674e6bb8b0bd0dcafadf69ba06761c",
+      "width": 1080,
+      "height": 1080,
+      "role": "original",
+      "card_role": "matrix",
+      "page": 3
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-03-籌碼矩陣-240.png",
+      "manifest_png_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/EP66-下週族群風向-03-籌碼矩陣-240.png",
+      "bytes": 27593,
+      "sha256": "3d913731d3cbf6e2324d787e6874c890f52ba95fca4e89573d3886985b5917b1",
+      "expected_bytes": 27593,
+      "expected_sha256": "3d913731d3cbf6e2324d787e6874c890f52ba95fca4e89573d3886985b5917b1",
+      "width": 240,
+      "height": 240,
+      "role": "thumbnail",
+      "card_role": "matrix",
+      "page": 3
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-04-排行.png",
+      "manifest_png_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/EP66-下週族群風向-04-排行.png",
+      "bytes": 102202,
+      "sha256": "2dd3edfc23647d1614d3939413ef4d9a06f7b9fdc4a4000c1eed423437f09d2c",
+      "expected_bytes": 102202,
+      "expected_sha256": "2dd3edfc23647d1614d3939413ef4d9a06f7b9fdc4a4000c1eed423437f09d2c",
+      "width": 1080,
+      "height": 1080,
+      "role": "original",
+      "card_role": "ranking",
+      "page": 4
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-04-排行-240.png",
+      "manifest_png_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/EP66-下週族群風向-04-排行-240.png",
+      "bytes": 24046,
+      "sha256": "b2ebc2b881a372af23bf85ed984c899ffc25f75217c19f9d44457c7fcd693b10",
+      "expected_bytes": 24046,
+      "expected_sha256": "b2ebc2b881a372af23bf85ed984c899ffc25f75217c19f9d44457c7fcd693b10",
+      "width": 240,
+      "height": 240,
+      "role": "thumbnail",
+      "card_role": "ranking",
+      "page": 4
+    }
+  ],
+  "source_files": [
+    {
+      "path": "下週族群風向/EP66-下週族群風向.html",
+      "manifest_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/EP66-下週族群風向.html",
+      "bytes": 16057,
+      "sha256": "b5cfad2f0324945cdb6a78e9a499d30d67c920513c84a2dd8e333cac57810357"
+    },
+    {
+      "path": "下週族群風向/card-data.json",
+      "manifest_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/card-data.json",
+      "bytes": 20419,
+      "sha256": "e4ca436c72acad94b5b18d3c52c61bcd2dbfbe274744ee9a2b80773c546b6f34"
+    },
+    {
+      "path": "下週族群風向/draft-roster-projection.json",
+      "manifest_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/draft-roster-projection.json",
+      "bytes": 27295,
+      "sha256": "37330a2128db0467e1f828fbc15057d3ddbe1f5f389ec54b4657dae11f4b9ed8"
+    },
+    {
+      "path": "下週族群風向/render-options.json",
+      "manifest_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/render-options.json",
+      "bytes": 386,
+      "sha256": "547a18f2f83d645805a646aca425175a64d27cec1f8b59f7ec87120e866b174d"
+    },
+    {
+      "path": "下週族群風向/render-qa.json",
+      "manifest_path": "podcast/review/ep66-recording-2026-10-23/ep66/下週族群風向/render-qa.json",
+      "bytes": 14056,
+      "sha256": "525f76cde37b3ec905daf4e80cd52c1eec2ef0a549c39ce05a714d2f40470e08"
+    }
+  ],
+  "source_mode": "local-author-frozen-source; real A3 selection chain; review-owned daily raw replay validated",
+  "native_daily_overall_accepted": false,
+  "published": false,
+  "full_episode_release_accepted": false
+}

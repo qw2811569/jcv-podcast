@@ -1,0 +1,289 @@
+{
+  "schema_version": "friday-carousel-draft-render-v1",
+  "episode": "EP66",
+  "status": "DRAFT_VISUAL_QA_PASS",
+  "rendered_at": "2026-10-25T07:09:53.686Z",
+  "drafted_at": "2026-10-25T07:08:39.699Z",
+  "renderer": {
+    "cli": {
+      "path": "tools/render-friday-carousel-draft.mjs",
+      "sha256": "6f368b4a5dc32084b130a9d8ef7bf4866091a408f09595dd15bf3c2a737e1609"
+    },
+    "presentation": {
+      "path": "tools/lib/friday-carousel-presentation.mjs",
+      "sha256": "a09cd60f698603c16d1295aa7aad63252feae4ff0baacae72f25d16870a89fa4"
+    },
+    "qa_base": {
+      "path": "tools/lib/card-qa-base.mjs",
+      "sha256": "1f11d4a90f2d8fb73ef3657497068250278d6ed67f1f0ee62bcc8ab94e36a38e"
+    },
+    "browser": "151.0.7922.34"
+  },
+  "inputs": {
+    "ep66/下週族群風向/card-data.json": "e4ca436c72acad94b5b18d3c52c61bcd2dbfbe274744ee9a2b80773c546b6f34",
+    "ep66/下週族群風向/draft-roster-projection.json": "37330a2128db0467e1f828fbc15057d3ddbe1f5f389ec54b4657dae11f4b9ed8",
+    "ep66/下週族群風向/render-options.json": "547a18f2f83d645805a646aca425175a64d27cec1f8b59f7ec87120e866b174d",
+    "ep66/definition-lock.json": "ac8814e1d26ae05a68b324a380e1193073c84a0ccc23c579ebcbec339b15ddad",
+    "ep66/research-mainline-trading-calendar-2026-10-23.json": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+  },
+  "generated_from_verified": {
+    "ep66/biaotai-scan.json": "36caefdd5c2747764eab7029810dc79392b341eda6dee7798b18f8a477c2d4ed",
+    "ep66/selection-first-pass.json": "1a46773a397f79338a7b353bbb5063e8f47941de28786c76c14ace33c2c29c9b",
+    "ep66/selection-preflight.json": "f1cda567f1d1d6c954cc7b936f7c3fecb9b54f0fd9f053fee9e45d612ffefb9d",
+    "ep66/selection-finalization.json": "8c906752a27791bf8036f8eb59fed79b08c40251a87cc13b329e5b7e277c0838",
+    "ep66/research-mainline-shadow-issuance.json": "0875eaff6362e4e4769a1c9392c302cfbdeac2027513db4e3b23dbee1573d718",
+    "ep66/research-mainline-trading-calendar-2026-10-23.json": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+    "ep66/research-mainline-candidate-universe-2026-10-23.json": "26e2916025b2ca190fa32b47cb2a4864ae8e0833577a9378e68245110b7e9bd4",
+    "ep66/definition-lock.json": "ac8814e1d26ae05a68b324a380e1193073c84a0ccc23c579ebcbec339b15ddad",
+    "ep64/forecast-contracts.json": "991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847",
+    "ep64/published-calls.json": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308",
+    "ep66/scoring-population.json": "2cefbb70b4e951050ee4db7a08794546e33b7bc7c880bc74b1e5def93ffe16e8",
+    "ep66/verdicts.computed.json": "860f16a992cc00ed85cd27cfcaf29242b61d99bcbdf9fad807f2c839bdf3e14e",
+    "ep66/reveal-adjudication.json": "c4584a03c05452f11e980e074ec687b9611c4bb9a62ee9c995ac2afb6c93d887",
+    "ep66/market-pack.json": "ac633d2b4556775ca1dc5b9ee398d0a701ef7c124e3bfb0a555d5b21769169fb",
+    "biaotai-scan.json": "36caefdd5c2747764eab7029810dc79392b341eda6dee7798b18f8a477c2d4ed",
+    "selection-first-pass.json": "1a46773a397f79338a7b353bbb5063e8f47941de28786c76c14ace33c2c29c9b",
+    "selection-preflight.json": "f1cda567f1d1d6c954cc7b936f7c3fecb9b54f0fd9f053fee9e45d612ffefb9d",
+    "selection-finalization.json": "8c906752a27791bf8036f8eb59fed79b08c40251a87cc13b329e5b7e277c0838",
+    "definition-lock.json": "ac8814e1d26ae05a68b324a380e1193073c84a0ccc23c579ebcbec339b15ddad",
+    "scoring-population.json": "2cefbb70b4e951050ee4db7a08794546e33b7bc7c880bc74b1e5def93ffe16e8",
+    "verdicts.computed.json": "860f16a992cc00ed85cd27cfcaf29242b61d99bcbdf9fad807f2c839bdf3e14e",
+    "reveal-adjudication.json": "c4584a03c05452f11e980e074ec687b9611c4bb9a62ee9c995ac2afb6c93d887",
+    "market-pack.json": "ac633d2b4556775ca1dc5b9ee398d0a701ef7c124e3bfb0a555d5b21769169fb",
+    "research-mainline-shadow-issuance.json": "0875eaff6362e4e4769a1c9392c302cfbdeac2027513db4e3b23dbee1573d718",
+    "research-mainline-trading-calendar-2026-10-23.json": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+    "research-mainline-shadow-policy-v3.json": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+  },
+  "outputs": {
+    "ep66/下週族群風向/EP66-下週族群風向.html": "b5cfad2f0324945cdb6a78e9a499d30d67c920513c84a2dd8e333cac57810357",
+    "ep66/下週族群風向/EP66-下週族群風向-01-封面.png": "31a8186131dcdcd3cc31242b71a94cb97ec674f24b5cba45e5c8eee4d1c1cac8",
+    "ep66/下週族群風向/EP66-下週族群風向-02-上週開獎.png": "e80a71a2ff4f53205a1e274423ab28ca4ca16cdafcb3234118c741b80daa35d3",
+    "ep66/下週族群風向/EP66-下週族群風向-03-籌碼矩陣.png": "bedbeec23c8e9a4c2c724110431d0f2677674e6bb8b0bd0dcafadf69ba06761c",
+    "ep66/下週族群風向/EP66-下週族群風向-04-排行.png": "2dd3edfc23647d1614d3939413ef4d9a06f7b9fdc4a4000c1eed423437f09d2c"
+  },
+  "review_thumbnails_240": {
+    "dir": "../../../../../podcast/review/ep66-card-delivery-2026-10-25/core4-completion/core4-normal-flow/core4-render-run-001/rendered-20261025T070953686Z-0223155d",
+    "files": {
+      "EP66-下週族群風向-01-封面-240.png": "167f5f6535e610bca94c9de41a5605bf44b6c20f0ff65ad132ae2a596c244dee",
+      "EP66-下週族群風向-02-上週開獎-240.png": "030e133fccca9e778f158584194d4b0bdf31e4e98e237431ef7d29d6c8764acc",
+      "EP66-下週族群風向-03-籌碼矩陣-240.png": "3d913731d3cbf6e2324d787e6874c890f52ba95fca4e89573d3886985b5917b1",
+      "EP66-下週族群風向-04-排行-240.png": "b2ebc2b881a372af23bf85ed984c899ffc25f75217c19f9d44457c7fcd693b10"
+    }
+  },
+  "canonical_absent": [
+    "ep66/frozen-calls.json",
+    "ep66/forecast-contracts.json",
+    "ep66/published-calls.json",
+    "data/card-jobs/ep66/friday-release.jsonl"
+  ],
+  "draft_visual_qa": {
+    "status": "PASS",
+    "proves": "這份 card-data 經共用 presentation 畫成 core4：通用 1080 QA（溢出／裁字／安全區／星期／破折號／底色節奏）零錯、五個字型實際載入、卡②③④列出的代號與 card-data 同序、四張 PNG 是對應頁的真圖且各不相同、240 縮圖由同一張 PNG 縮放。",
+    "fonts": {
+      "Noto Serif TC": true,
+      "Noto Sans TC": true,
+      "Gloock": true,
+      "PlexMono": true,
+      "PlexMonoB": true
+    },
+    "dom": {
+      "roles": [
+        "cover",
+        "opening",
+        "matrix",
+        "quadrants"
+      ],
+      "draft": "true",
+      "releaseReady": "false",
+      "opening": [
+        "6278",
+        "8210",
+        "3131",
+        "6526",
+        "8112"
+      ],
+      "matrix": [
+        "6902",
+        "1714",
+        "6139",
+        "2439",
+        "3227"
+      ],
+      "quadrants": [
+        "6902",
+        "1714",
+        "6139",
+        "2439",
+        "3227"
+      ]
+    },
+    "pngs": [
+      {
+        "file": "EP66-下週族群風向-01-封面.png",
+        "role": "cover",
+        "sha256": "31a8186131dcdcd3cc31242b71a94cb97ec674f24b5cba45e5c8eee4d1c1cac8",
+        "width": 1080,
+        "height": 1080,
+        "colors": 2470,
+        "dominantShare": 0.9062620027434842,
+        "thumbnail": {
+          "file": "EP66-下週族群風向-01-封面-240.png",
+          "sha256": "167f5f6535e610bca94c9de41a5605bf44b6c20f0ff65ad132ae2a596c244dee",
+          "width": 240,
+          "height": 240,
+          "colors": 2167,
+          "dominantShare": 0.8386631944444445
+        }
+      },
+      {
+        "file": "EP66-下週族群風向-02-上週開獎.png",
+        "role": "opening",
+        "sha256": "e80a71a2ff4f53205a1e274423ab28ca4ca16cdafcb3234118c741b80daa35d3",
+        "width": 1080,
+        "height": 1080,
+        "colors": 4411,
+        "dominantShare": 0.9080949931412894,
+        "thumbnail": {
+          "file": "EP66-下週族群風向-02-上週開獎-240.png",
+          "sha256": "030e133fccca9e778f158584194d4b0bdf31e4e98e237431ef7d29d6c8764acc",
+          "width": 240,
+          "height": 240,
+          "colors": 4062,
+          "dominantShare": 0.7948958333333334
+        }
+      },
+      {
+        "file": "EP66-下週族群風向-03-籌碼矩陣.png",
+        "role": "matrix",
+        "sha256": "bedbeec23c8e9a4c2c724110431d0f2677674e6bb8b0bd0dcafadf69ba06761c",
+        "width": 1080,
+        "height": 1080,
+        "colors": 3949,
+        "dominantShare": 0.916025377229081,
+        "thumbnail": {
+          "file": "EP66-下週族群風向-03-籌碼矩陣-240.png",
+          "sha256": "3d913731d3cbf6e2324d787e6874c890f52ba95fca4e89573d3886985b5917b1",
+          "width": 240,
+          "height": 240,
+          "colors": 3780,
+          "dominantShare": 0.8075
+        }
+      },
+      {
+        "file": "EP66-下週族群風向-04-排行.png",
+        "role": "quadrants",
+        "sha256": "2dd3edfc23647d1614d3939413ef4d9a06f7b9fdc4a4000c1eed423437f09d2c",
+        "width": 1080,
+        "height": 1080,
+        "colors": 4335,
+        "dominantShare": 0.9262285665294925,
+        "thumbnail": {
+          "file": "EP66-下週族群風向-04-排行-240.png",
+          "sha256": "b2ebc2b881a372af23bf85ed984c899ffc25f75217c19f9d44457c7fcd693b10",
+          "width": 240,
+          "height": 240,
+          "colors": 3100,
+          "dominantShare": 0.8616666666666667
+        }
+      }
+    ],
+    "font_integrity": {
+      "declarations": {
+        "imports": [],
+        "fontFaces": [
+          "@font-face { font-family: \"Noto Sans TC\"; src: url(\"file:///home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-final/docs/self-media/podcast/vendor/fonts/NotoSansTC-VariableFont_wght.ttf\"); font-weight: 100 900; }",
+          "@font-face { font-family: \"Noto Serif TC\"; src: url(\"file:///home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-final/docs/self-media/podcast/vendor/fonts/NotoSerifTC-VariableFont_wght.ttf\"); font-weight: 100 900; }",
+          "@font-face { font-family: Gloock; src: url(\"file:///home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-final/docs/self-media/podcast/vendor/fonts/Gloock-Regular.ttf\"); }",
+          "@font-face { font-family: PlexMono; src: url(\"file:///home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-final/docs/self-media/podcast/vendor/fonts/IBMPlexMono-Regular.ttf\"); }",
+          "@font-face { font-family: PlexMonoB; src: url(\"file:///home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-final/docs/self-media/podcast/vendor/fonts/IBMPlexMono-Bold.ttf\"); }"
+        ],
+        "inaccessibleStylesheets": []
+      },
+      "localFonts": [
+        {
+          "url": "file:///home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-final/docs/self-media/podcast/vendor/fonts/Gloock-Regular.ttf",
+          "sha256": "e86b4ce66dbd3f1f83eee8db99ec96e0da1128c3f53df0e9b3b7472025dfe960",
+          "bytes": 95156
+        },
+        {
+          "url": "file:///home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-final/docs/self-media/podcast/vendor/fonts/IBMPlexMono-Bold.ttf",
+          "sha256": "dbd2a2fb024579438d6400a84e57579bfd2dbe67c306c8fd9fde92a61e4f2eea",
+          "bytes": 136008
+        },
+        {
+          "url": "file:///home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-final/docs/self-media/podcast/vendor/fonts/IBMPlexMono-Regular.ttf",
+          "sha256": "ab08018ccd276b79fb2c636bb95b9c543598f9d50505fe92506fcb4dae7810cd",
+          "bytes": 133796
+        },
+        {
+          "url": "file:///home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-final/docs/self-media/podcast/vendor/fonts/NotoSansTC-VariableFont_wght.ttf",
+          "sha256": "864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f",
+          "bytes": 11941968
+        },
+        {
+          "url": "file:///home/chenkuichen/app/jcv-podcast/.tmp/friday-replay-20261025-core4-final/docs/self-media/podcast/vendor/fonts/NotoSerifTC-VariableFont_wght.ttf",
+          "sha256": "0077e18f57c6908f4a000969880940bdb0dad057c0e8d98b49dc364c3d1b09c6",
+          "bytes": 16851596
+        }
+      ],
+      "platformFonts": [
+        {
+          "familyName": "Gloock",
+          "postScriptName": "Gloock-Regular",
+          "isCustomFont": true,
+          "glyphCount": 8
+        },
+        {
+          "familyName": "IBM Plex Mono",
+          "postScriptName": "IBMPlexMono-Bold",
+          "isCustomFont": true,
+          "glyphCount": 232
+        },
+        {
+          "familyName": "IBM Plex Mono",
+          "postScriptName": "IBMPlexMono-Regular",
+          "isCustomFont": true,
+          "glyphCount": 212
+        },
+        {
+          "familyName": "Noto Sans TC Thin",
+          "postScriptName": "NotoSansTC-Thin",
+          "isCustomFont": true,
+          "glyphCount": 1098
+        },
+        {
+          "familyName": "Noto Serif TC ExtraLight",
+          "postScriptName": "NotoSerifTC-ExtraLight",
+          "isCustomFont": true,
+          "glyphCount": 172
+        }
+      ],
+      "remoteResources": [],
+      "dynamicFontFaces": [],
+      "hashes": {
+        "declarations": "c44d48d3249aba578233efd047986e1b752c3bb62d3bf4fb2ebf46442783b1fd",
+        "localFonts": "ca74588fb8f55f83ca3ceb8f877d8261ee8dbec98d8be00c0a45001dda1e2b72",
+        "platformFonts": "832d0fd20c2a1fb4e877626bcdb1bc373d397f9a08c378df71200bd8a7e7bbcb",
+        "remoteResources": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  },
+  "unproven": {
+    "card_facts": {
+      "status": "NOT_PROVEN",
+      "by": "check-card-qa（卡②③逐列對 verdicts／scan）與 prepare-friday-release（官方日曆重算預測窗、hybrid authority exact 名單）"
+    },
+    "independent_review": {
+      "status": "NOT_PROVEN",
+      "by": "run-podcast-card-job：Codex 與 Claude 各自實看 1080／240 後對同一 subject 簽 ACCEPT"
+    },
+    "release": {
+      "status": "NOT_PROVEN",
+      "by": "prepare-friday-release（唯一 canonical writer；雙方接受草稿後才升格）"
+    },
+    "publication": {
+      "status": "NOT_PROVEN",
+      "by": "本人發布確認；本 CLI 不發布、不寫 published_at"
+    }
+  }
+}
