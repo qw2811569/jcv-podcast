@@ -1,0 +1,230 @@
+{
+  "original_readback": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/ep66-existing-company-cache.json",
+    "bytes": 3744293,
+    "sha256": "487c131802698a5876820e432237784d9440f3ca5b8ec19ac63972602d4ad88d"
+  },
+  "projection": "Only original metadata; base64 omitted, separate company JSON copies retain all bytes.",
+  "original_metadata": {
+    "schema": "EP66-formal-existing-company-cache-and-run-receipts/v1",
+    "at_UTC": "2026-10-25T04:17:10.883376+00:00",
+    "identity": {
+      "instance/name": "jcv-dev",
+      "instance/id": "6713727124463636319",
+      "project/project-id": "jcv-dev-joyce-20260605"
+    },
+    "operator_PID": 2782428,
+    "scanner_source": {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/tools/scan_biaotai.py",
+      "bytes": 318624,
+      "sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228"
+    },
+    "default_cache_path_from_exact_source": "/home/chenkuichen/.tmp/biaotai-cache",
+    "run_slot_does_not_override_cache_dir": true,
+    "full_existing_cache_files": [
+      {
+        "path": "/home/chenkuichen/.tmp/biaotai-cache/tpex_ind.json",
+        "exists": true,
+        "symlink": false,
+        "bytes": 1250372,
+        "sha256": "4da751faa1660152e9eaa4ed2989bda2adf0c2a8b6e726bb31266f565656a33e",
+        "mtime_UTC": "2026-10-16T11:04:43.980147+00:00",
+        "mtime_ns": 1792148683980147018,
+        "ctime_UTC": "2026-10-16T11:04:43.980147+00:00",
+        "dev": 2049,
+        "inode": 566851,
+        "stable_during_read": true,
+        "JSON_top_type": "list",
+        "row_count": 893,
+        "date_field_counts": {
+          "Date": {
+            "1151016": 893
+          },
+          "date": {},
+          "出表日期": {},
+          "資料日期": {}
+        },
+        "fields_in_first_record": [
+          "Date",
+          "SecuritiesCompanyCode",
+          "CompanyName",
+          "CompanyAbbreviation",
+          "Registration",
+          "SecuritiesIndustryCode",
+          "Address",
+          "UnifiedBusinessNo.",
+          "Chairman",
+          "GeneralManager",
+          "Spokesman",
+          "TitleOfSpokesman",
+          "DeputySpokesperson",
+          "Telephone",
+          "DateOfIncorporation",
+          "DateOfListing",
+          "ParValueOfCommonStock",
+          "Paidin.Capital.NTDollars",
+          "PrivateStock.shares",
+          "PreferredStock.shares",
+          "PreparationOfFinancialReportType",
+          "StockTransferAgent",
+          "StockTransferAgentTelephone",
+          "StockTransferAgentAddress",
+          "AccountingFirm",
+          "CPA.CharteredPublicAccountant.First",
+          "CPA.CharteredPublicAccountant.Second",
+          "Symbol",
+          "Fax",
+          "EmailAddress",
+          "WebAddress",
+          "IssueShares"
+        ]
+      },
+      {
+        "path": "/home/chenkuichen/.tmp/biaotai-cache/twse_ind.json",
+        "exists": true,
+        "symlink": false,
+        "bytes": 1552636,
+        "sha256": "99be8e61908e44884cc85ea2b0c378074bf9af13aa20ce32df5a57ecaaf90d3c",
+        "mtime_UTC": "2026-10-23T16:02:31.160810+00:00",
+        "mtime_ns": 1792771351160809933,
+        "ctime_UTC": "2026-10-23T16:02:31.161810+00:00",
+        "dev": 2049,
+        "inode": 566306,
+        "stable_during_read": true,
+        "JSON_top_type": "list",
+        "row_count": 1097,
+        "date_field_counts": {
+          "Date": {},
+          "date": {},
+          "出表日期": {
+            "1151022": 1097
+          },
+          "資料日期": {}
+        },
+        "fields_in_first_record": [
+          "出表日期",
+          "公司代號",
+          "公司名稱",
+          "公司簡稱",
+          "外國企業註冊地國",
+          "產業別",
+          "住址",
+          "營利事業統一編號",
+          "董事長",
+          "總經理",
+          "發言人",
+          "發言人職稱",
+          "代理發言人",
+          "總機電話",
+          "成立日期",
+          "上市日期",
+          "普通股每股面額",
+          "實收資本額",
+          "私募股數",
+          "特別股",
+          "編制財務報表類型",
+          "股票過戶機構",
+          "過戶電話",
+          "過戶地址",
+          "簽證會計師事務所",
+          "簽證會計師1",
+          "簽證會計師2",
+          "英文簡稱",
+          "英文通訊地址",
+          "傳真機號碼",
+          "電子郵件信箱",
+          "網址",
+          "已發行普通股數或TDR原股發行股數"
+        ]
+      }
+    ],
+    "existing_same_name_sidecar_metadata": [],
+    "existing_EP66_observation_metadata": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep66/editorial-intake.preclose.json",
+        "exists": true,
+        "symlink": false,
+        "bytes": 54243,
+        "sha256": "9cd4dd406aa415fcfc53cc33c1aff51d12574fbf5c9bda03b9a5a50b12b16606",
+        "mtime_UTC": "2026-10-22T10:32:42.419765+00:00",
+        "mtime_ns": 1792665162419764960,
+        "ctime_UTC": "2026-10-22T10:32:42.419765+00:00",
+        "dev": 2049,
+        "inode": 578063,
+        "stable_during_read": true,
+        "metadata": {
+          "schema_version": "editorial-intake/preclose-v1",
+          "episode": "EP66",
+          "phase": "preclose"
+        },
+        "selected_existing_source_receipts": [],
+        "linked_board_metadata": []
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/ep66/editorial-intake.postclose-delta.json",
+        "exists": false,
+        "symlink": false
+      }
+    ],
+    "bounded_original_and_latest_runtime_receipts": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/release/2026-10-23T17-57-30.283Z-1792412.json",
+        "exists": true,
+        "symlink": false,
+        "bytes": 414,
+        "sha256": "3ae3ae91dea0c7c32a4423a3dca162a06b4d339657bffef5889b500bfa4da814",
+        "mtime_UTC": "2026-10-23T17:57:36.938190+00:00",
+        "mtime_ns": 1792778256938190325,
+        "ctime_UTC": "2026-10-23T17:57:36.938190+00:00",
+        "dev": 2049,
+        "inode": 566363,
+        "stable_during_read": true,
+        "runtime_receipt": {
+          "schema": "podcast-vm-lane/v1",
+          "lane": "release",
+          "started_at": "2026-10-23T17:57:30.283Z",
+          "runtime_manifest_sha256": "63cdaaa00c4bce676a06d471ed460f157f880361d2631742e0bb6e6926274a86",
+          "status": "COMMAND_FAILED",
+          "external_writes_verified": false,
+          "target": {
+            "episode": "ep66",
+            "date": "2026-10-23"
+          },
+          "exit_code": 1,
+          "signal": null,
+          "finished_at": "2026-10-23T17:57:36.939Z"
+        },
+        "wrapper_PID_from_source_defined_receipt_filename": 1792412
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/release/latest.json",
+        "exists": true,
+        "symlink": false,
+        "bytes": 417,
+        "sha256": "9e33689ca957407a48650391f5c70ae25ce5f876087e74fbce221894fe5a7998",
+        "mtime_UTC": "2026-10-25T04:15:52.683835+00:00",
+        "mtime_ns": 1792901752683835194,
+        "ctime_UTC": "2026-10-25T04:15:52.683835+00:00",
+        "dev": 2049,
+        "inode": 579706,
+        "stable_during_read": true,
+        "runtime_receipt": {
+          "schema": "podcast-vm-lane/v1",
+          "lane": "release",
+          "started_at": "2026-10-25T04:15:52.538Z",
+          "runtime_manifest_sha256": "63cdaaa00c4bce676a06d471ed460f157f880361d2631742e0bb6e6926274a86",
+          "status": "COMMAND_COMPLETED",
+          "external_writes_verified": false,
+          "target": {
+            "episode": "ep66",
+            "date": "2026-10-23"
+          },
+          "exit_code": 0,
+          "signal": null,
+          "finished_at": "2026-10-25T04:15:52.684Z"
+        }
+      }
+    ],
+    "scope": "read-only existing files; no HTTP company fetch, producer/model/service/lock or formal file writes; mtime is not invented fetched_at/observation receipt; absent original response headers remain absent"
+  }
+}

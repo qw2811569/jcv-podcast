@@ -1,0 +1,477 @@
+{
+  "status": "RAW_INPUTS_READY_PIPELINE_CONTRACT_GAPS_EXACT",
+  "at_utc": "2026-10-25T04:21:26.520975+00:00",
+  "operation": "Root delegated readonly data/API analysis and bounded official raw fetch; no product edits/tests/models/writers",
+  "graph": {
+    "project": "jcv-podcast-temp-review",
+    "indexed_at": "2026-10-07T03:37:38Z",
+    "coverage": "podcast/tools excluded; direct current source fallback; no reindex"
+  },
+  "source_code_pins": [
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "bytes": 318624,
+      "sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228"
+    },
+    {
+      "path": "podcast/tools/collect-editorial-intake.mjs",
+      "bytes": 28311,
+      "sha256": "a2fecad6d7b3a9decadc97de23f31e73c23fe428c8f440162dc92a7db3127044"
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "bytes": 10935,
+      "sha256": "c270f811ceffd32b83a09efbb412b8352abfd24a817dd53fc354d92d3abb5d3b"
+    },
+    {
+      "path": "podcast/tools/check-definition-lock.mjs",
+      "bytes": 8423,
+      "sha256": "cf2cd13e6cee0e59c0e6572339e4be08cd479387776990b99d1ecbf506df6a04"
+    },
+    {
+      "path": "podcast/tools/collect-reveal-scan.mjs",
+      "bytes": 86017,
+      "sha256": "85c3be1ba0d373395b33c4af20f3f7c346daf5b01e0b840a3360f8c3d0753e72"
+    },
+    {
+      "path": "podcast/tools/collect-reveal-daily.mjs",
+      "bytes": 11446,
+      "sha256": "ff20683a0ace4b61d195e25e432779a15660377afcc8d06fda2e0d2859ba99d3"
+    },
+    {
+      "path": "podcast/tools/init-reveal-adjudication.mjs",
+      "bytes": 4357,
+      "sha256": "c30f446474c95a6bc27c7411ed9e4038fe70a37b82ad66b030f5899a85e832f5"
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "bytes": 74163,
+      "sha256": "28db1b2377dccebcadd12baa718459972533a3fe40f8c3f139d1e827e2bf192f"
+    },
+    {
+      "path": "podcast/tools/lib/q2-publication-provenance.mjs",
+      "bytes": 9784,
+      "sha256": "7e47610f832426f1e661d83c915b5b776e1e1abf41447470d78c6e5acd2e4f91"
+    },
+    {
+      "path": "podcast/tools/lib/friday-carousel-presentation.mjs",
+      "bytes": 30265,
+      "sha256": "0927d4ef8e64eb9ed1d55e934662b559222c4794d51b8a6dbf54f321b650e8d2"
+    },
+    {
+      "path": "podcast/tools/render-friday-carousel-draft.mjs",
+      "bytes": 39223,
+      "sha256": "24bffc59706caf4e53d4f92ab414eb13dd59c6aeed85b45fa2127c0ac2840cf3"
+    },
+    {
+      "path": "podcast/tools/prepare-friday-release.mjs",
+      "bytes": 42893,
+      "sha256": "cdbc67e01541febbc0b29705ad5c6324f3d0abc6bae0268245c5d16190052552"
+    },
+    {
+      "path": "podcast/tools/test_scan_biaotai_holiday.py",
+      "bytes": 4800,
+      "sha256": "db1456986dcc6733e3e1020b1c37328a95e8691957a05e9fa3e94b6b125e5ef7"
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.test.mjs",
+      "bytes": 7995,
+      "sha256": "cc848f5861d6bb1c4a6b9b53a44b62c2d626c71daf406a585cdc9c445edc6d97"
+    },
+    {
+      "path": "podcast/tools/check-definition-lock.test.mjs",
+      "bytes": 6807,
+      "sha256": "022dee64ff4edfc9b089cd78686708aefdc717bbf9cfd157580d1564f159544c"
+    },
+    {
+      "path": "podcast/tools/collect-reveal-scan.test.mjs",
+      "bytes": 34211,
+      "sha256": "31868c55ceba9b5f7684e778c1a62a264c50dd249d836304cf5e527c98a974bc"
+    },
+    {
+      "path": "podcast/cowork-workflow.md",
+      "bytes": 78110,
+      "sha256": "3490efe46cbb2de152b02de297c2403f9fd2fe12b92b310a3f51f5f79ceffd03"
+    }
+  ],
+  "data_authority_pins": [
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "bytes": 1752560,
+      "sha256": "1f26827b04f69a4a406ccf694698a2fa48bfc2c920c0bfca62bec5026be0c6ed"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/formal-readback/sources/ep64/published-calls.json",
+      "bytes": 7827,
+      "sha256": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/formal-readback/sources/ep64/forecast-contracts.json",
+      "bytes": 4781,
+      "sha256": "991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-prior-call-audit/audit.json",
+      "bytes": 34195,
+      "sha256": "41126dca06bfe38d438aa9d7f5670cd5b05d97ed77112405887764e858b89d35"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/formal-readback/sources/ep66/research-mainline-shadow-issuance.json",
+      "bytes": 11010,
+      "sha256": "0875eaff6362e4e4769a1c9392c302cfbdeac2027513db4e3b23dbee1573d718"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake.preclose.json",
+      "bytes": 54243,
+      "sha256": "9cd4dd406aa415fcfc53cc33c1aff51d12574fbf5c9bda03b9a5a50b12b16606"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/formal-readback/sources/ep66/market-pack.json",
+      "bytes": 28204,
+      "sha256": "ac633d2b4556775ca1dc5b9ee398d0a701ef7c124e3bfb0a555d5b21769169fb"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/formal-readback/sources/ep66/research-mainline-trading-calendar-2026-10-23.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/data-readiness/market-price-flow-raw-20261025T041642820456Z/fetch-receipt.json",
+      "bytes": 18871,
+      "sha256": "2037f24591958d9b5b4f3f84438e0e8143742dddc99e89acff9b6f1657ffd5fe"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/fetch-and-parse-receipt.json",
+      "bytes": 8476,
+      "sha256": "373878825b5081c4de33fa9a5534c65738dcf105752ed3a39c11ed3145c32b5c"
+    }
+  ],
+  "new_price_flow_raw": {
+    "receipt": {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/data-readiness/market-price-flow-raw-20261025T041642820456Z/fetch-receipt.json",
+      "bytes": 18871,
+      "sha256": "2037f24591958d9b5b4f3f84438e0e8143742dddc99e89acff9b6f1657ffd5fe"
+    },
+    "successful_requests": 16,
+    "wire_bytes": 10073724,
+    "days": [
+      "2026-10-19",
+      "2026-10-20",
+      "2026-10-21",
+      "2026-10-22"
+    ],
+    "markets": [
+      "TWSE",
+      "TPEx"
+    ],
+    "kinds": [
+      "price/volume",
+      "institutional flow"
+    ],
+    "no_hand_selected_roster": true,
+    "fetched_at_real_now": true
+  },
+  "benchmark_now_available": {
+    "receipt": {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/fetch-and-parse-receipt.json",
+      "bytes": 8476,
+      "sha256": "373878825b5081c4de33fa9a5534c65738dcf105752ed3a39c11ed3145c32b5c"
+    },
+    "name": "發行量加權股價報酬指數",
+    "return_pct": "-2.270825",
+    "not_price_index": true
+  },
+  "SB_actual_coverage": {
+    "source": {
+      "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "bytes": 1752560,
+      "sha256": "1f26827b04f69a4a406ccf694698a2fa48bfc2c920c0bfca62bec5026be0c6ed"
+    },
+    "window": {
+      "kind": "multi_day",
+      "baseline_date": "2026-10-16",
+      "session_dates": [
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-21",
+        "2026-10-22"
+      ],
+      "as_of": "2026-10-22",
+      "fetched_at": "2026-10-22 18:32:26"
+    },
+    "rows": 1976,
+    "TWSE_ordinary_scanned": 1084,
+    "TPEx_ordinary_scanned": 892,
+    "contains_scanner_weekly_flow_or_MA20": false
+  },
+  "original_SB_raw_request": [
+    {
+      "source_id": "twse_master",
+      "role": "master",
+      "endpoint": "TWSE t187ap03_L",
+      "returned_date": "2026-10-21",
+      "observed_at": "2026-10-22 18:32:26",
+      "sha256": "63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461",
+      "formal_native_relative_path": "data/raw/63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461.json",
+      "local_existing": [],
+      "status": "REQUEST_ORIGINAL_FORMAL_READBACK_BY_SHA",
+      "use": "Original SB provenance only; not scanner weekly flow/MA20 roster."
+    },
+    {
+      "source_id": "tpex_master",
+      "role": "master",
+      "endpoint": "TPEx mopsfin_t187ap03_O",
+      "returned_date": "2026-10-22",
+      "observed_at": "2026-10-22 18:32:26",
+      "sha256": "d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94",
+      "formal_native_relative_path": "data/raw/d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94.json",
+      "local_existing": [],
+      "status": "REQUEST_ORIGINAL_FORMAL_READBACK_BY_SHA",
+      "use": "Original SB provenance only; not scanner weekly flow/MA20 roster."
+    },
+    {
+      "source_id": "twse_recent_listings",
+      "role": "master",
+      "endpoint": "TWSE company/newlisting",
+      "returned_date": "2026-10-22",
+      "observed_at": "2026-10-22 18:32:26",
+      "sha256": "8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38",
+      "formal_native_relative_path": "data/raw/8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38.json",
+      "local_existing": [],
+      "status": "REQUEST_ORIGINAL_FORMAL_READBACK_BY_SHA",
+      "use": "Original SB provenance only; not scanner weekly flow/MA20 roster."
+    },
+    {
+      "source_id": "twse_corporate_actions",
+      "role": "corporate_actions",
+      "endpoint": "TWSE TWT49U",
+      "returned_date": "2026-10-22",
+      "observed_at": "2026-10-22 18:32:26",
+      "sha256": "e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada",
+      "formal_native_relative_path": "data/raw/e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada.json",
+      "local_existing": [],
+      "status": "REQUEST_ORIGINAL_FORMAL_READBACK_BY_SHA",
+      "use": "Original SB provenance only; not scanner weekly flow/MA20 roster."
+    },
+    {
+      "source_id": "tpex_corporate_actions",
+      "role": "corporate_actions",
+      "endpoint": "TPEx tpex_exright_prepost",
+      "returned_date": "2026-10-22",
+      "observed_at": "2026-10-22 18:32:26",
+      "sha256": "ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c",
+      "formal_native_relative_path": "data/raw/ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c.json",
+      "local_existing": [],
+      "status": "REQUEST_ORIGINAL_FORMAL_READBACK_BY_SHA",
+      "use": "Original SB provenance only; not scanner weekly flow/MA20 roster."
+    },
+    {
+      "source_id": "twse_corporate_action_detail_1711_20261020",
+      "role": "corporate_actions",
+      "endpoint": "TWSE TWT49UDetail",
+      "returned_date": "2026-10-20",
+      "observed_at": "2026-10-22 18:32:26",
+      "sha256": "2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97",
+      "formal_native_relative_path": "data/raw/2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97.json",
+      "local_existing": [],
+      "status": "REQUEST_ORIGINAL_FORMAL_READBACK_BY_SHA",
+      "use": "Original SB provenance only; not scanner weekly flow/MA20 roster."
+    },
+    {
+      "source_id": "twse_quotes_baseline",
+      "role": "quotes_baseline",
+      "endpoint": "twse 當日行情",
+      "returned_date": "2026-10-16",
+      "observed_at": "2026-10-22 18:32:26",
+      "sha256": "6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1",
+      "formal_native_relative_path": "data/raw/6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1.json",
+      "local_existing": [],
+      "status": "REQUEST_ORIGINAL_FORMAL_READBACK_BY_SHA",
+      "use": "Original SB provenance only; not scanner weekly flow/MA20 roster."
+    },
+    {
+      "source_id": "twse_quotes_end",
+      "role": "quotes_end",
+      "endpoint": "twse 當日行情",
+      "returned_date": "2026-10-22",
+      "observed_at": "2026-10-22 18:32:26",
+      "sha256": "b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1",
+      "formal_native_relative_path": "data/raw/b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1.json",
+      "local_existing": [],
+      "status": "REQUEST_ORIGINAL_FORMAL_READBACK_BY_SHA",
+      "use": "Original SB provenance only; not scanner weekly flow/MA20 roster."
+    },
+    {
+      "source_id": "tpex_quotes_baseline",
+      "role": "quotes_baseline",
+      "endpoint": "tpex 當日行情",
+      "returned_date": "2026-10-16",
+      "observed_at": "2026-10-22 18:32:26",
+      "sha256": "b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7",
+      "formal_native_relative_path": "data/raw/b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7.json",
+      "local_existing": [],
+      "status": "REQUEST_ORIGINAL_FORMAL_READBACK_BY_SHA",
+      "use": "Original SB provenance only; not scanner weekly flow/MA20 roster."
+    },
+    {
+      "source_id": "tpex_quotes_end",
+      "role": "quotes_end",
+      "endpoint": "tpex 當日行情",
+      "returned_date": "2026-10-22",
+      "observed_at": "2026-10-22 18:32:26",
+      "sha256": "dcbdadf1f6d2ec8211a470ebb0d926b049eb4572c6bb32eeb855d29b19e06ab3",
+      "formal_native_relative_path": "data/raw/dcbdadf1f6d2ec8211a470ebb0d926b049eb4572c6bb32eeb855d29b19e06ab3.json",
+      "local_existing": [
+        {
+          "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/data/raw/dcbdadf1f6d2ec8211a470ebb0d926b049eb4572c6bb32eeb855d29b19e06ab3.json",
+          "bytes": 1949979,
+          "sha256": "dcbdadf1f6d2ec8211a470ebb0d926b049eb4572c6bb32eeb855d29b19e06ab3"
+        }
+      ],
+      "status": "LOCAL_EXACT",
+      "use": "Original SB provenance only; not scanner weekly flow/MA20 roster."
+    }
+  ],
+  "research_Q1": {
+    "source": {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/formal-readback/sources/ep66/research-mainline-shadow-issuance.json",
+      "bytes": 11010,
+      "sha256": "0875eaff6362e4e4769a1c9392c302cfbdeac2027513db4e3b23dbee1573d718"
+    },
+    "status": "FROZEN",
+    "calls_kind": [
+      "CASH"
+    ],
+    "does_not_supply_Q2_Q3_Q4": true
+  },
+  "prior_EP64": {
+    "calls_source": {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/formal-readback/sources/ep64/published-calls.json",
+      "bytes": 7827,
+      "sha256": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308"
+    },
+    "contracts_source": {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/formal-readback/sources/ep64/forecast-contracts.json",
+      "bytes": 4781,
+      "sha256": "991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847"
+    },
+    "five_calls": [
+      {
+        "call_id": "EP64-6278",
+        "code": "6278",
+        "name": "台表科",
+        "direction": "已發動 · 追高別上",
+        "scored": true
+      },
+      {
+        "call_id": "EP64-8210",
+        "code": "8210",
+        "name": "勤誠",
+        "direction": "雙賣，流出要避",
+        "scored": true
+      },
+      {
+        "call_id": "EP64-3131",
+        "code": "3131",
+        "name": "弘塑",
+        "direction": "雙賣，流出要避",
+        "scored": true
+      },
+      {
+        "call_id": "EP64-6526",
+        "code": "6526",
+        "name": "達發",
+        "direction": "看戲別當佈局",
+        "scored": true
+      },
+      {
+        "call_id": "EP64-8112",
+        "code": "8112",
+        "name": "至上",
+        "direction": "看戲別當佈局",
+        "scored": true
+      }
+    ],
+    "immutable_window": {
+      "start": "2026-10-19",
+      "end": "2026-10-23",
+      "source": "reviewed formal accepted visible range"
+    },
+    "parent_population_field_present": false,
+    "published_at": null,
+    "published_urls": [],
+    "published_versions": [],
+    "audit_source": {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-prior-call-audit/audit.json",
+      "bytes": 34195,
+      "sha256": "41126dca06bfe38d438aa9d7f5670cd5b05d97ed77112405887764e858b89d35"
+    },
+    "owner_U36_manual_recap_does_not_supply_formal_scoring": true
+  },
+  "exact_gaps": [
+    {
+      "interface": "buildPostcloseDelta -> scanner load_company_profile_replay",
+      "producer": "collect-editorial-intake.mjs:collectPostclose calls lib/editorial-intake.mjs:buildPostcloseDelta",
+      "producer_current_behavior": "Mechanism calls confirmedDualMarketClosure, but main market-closure.mjs is a static map with no10/23 and no filesystem reads. Therefore actual main EP66 expectedMarketDate remains air_date23; changing data root cannot supply22. R2 Git84 helper is a different source version with10/23 entry; copying that is a Root source-version choice, not data-root rebinding.",
+      "consumer": "scan_biaotai.py:load_company_profile_replay",
+      "consumer_rejections": [
+        "intake schema must be original postclose-delta; current retained input is preclose",
+        "built_at.date must equal holiday selection slot 10/23",
+        "source observed_at.date must equal 10/23",
+        "returned_date must be <= market_as_of 10/22 and an actual session"
+      ],
+      "Root_reported_actual_formal_error": "ABORT: TPEx company profile Date 不符 selection as-of 2026-10-22(Thu)：期待1151022，實為1151023",
+      "formal_cache_23_alone_solves_current_contract": false,
+      "earlier_collector_as_of_error_string_inference": "SUPERSEDED_BY_ROOT_BINDING_ADDENDUM: neither old error text nor presence of helper call establishes an actual EP66 closure entry. Main helper has none."
+    },
+    {
+      "interface": "EP64 forecast contracts -> prepareRevealInputs",
+      "source": "prepare-reveal-inputs.mjs:65",
+      "required": "issuance.parent_population === published-calls.json",
+      "actual": "key absent in original EP64 forecast-contracts; init-reveal-adjudication.mjs already defaults absent parent_population to published-calls.json",
+      "do_not_modify_old_contracts": true
+    },
+    {
+      "interface": "EP64 frozen planned window -> current effective reveal window",
+      "source": "prepare-reveal-inputs.mjs:40-49,67-71",
+      "actual": "Main helper has no10/23; expectedWindowEnd=23 and previous-window matches EP64 before parent_population rejection. Only a helper version supplying10/23->22 exposes the later immutable planned23/effective22 seam.",
+      "consumer": "collect-reveal-scan.mjs:deriveWindowsFromPinnedCalendar requires effective observation.end COMPLETE; check-definition-lock requires price.end===effective evaluation.end",
+      "minimal_direction": "Keep old source23 and original SHA; resolve only new lock effective end22 from official dual-market closure, retaining planned-vs-effective provenance. No date rewrite."
+    },
+    {
+      "interface": "public EP64 mother -> A2/reveal",
+      "source": "scan_biaotai.py:owner_publication_confirmation; lib/q2-publication-provenance.mjs:q2PublicationProvenanceError",
+      "actual": "URL/versions empty is not itself proof of nonpublication. Existing owner-exact-ledger path exists but requires trusted original proof strictly before selection day; a fresh answer today cannot satisfy cutoff.",
+      "Root_work_in_progress": "strict checking Notion; no invented confirmation, original user answer not re-asked."
+    },
+    {
+      "interface": "producer data -> core4 presentation",
+      "source": "render-friday-carousel-draft.mjs:5-8; lib/friday-carousel-presentation.mjs:88-124",
+      "actual": "Renderer deliberately does not build card-data/projection; author creates episode draft from verified data. score.items must contain all5 and actual finite returns/excess + one of 4 verdict words; data_pending cannot be substituted with flat/tie or method text."
+    }
+  ],
+  "product_code_changes": 0,
+  "tests_run": 0,
+  "model_calls": 0,
+  "canonical_writer_calls": 0,
+  "root_binding_correction": {
+    "addendum": "root-binding-addendum.md",
+    "main_helper": {
+      "path": "podcast/tools/lib/market-closure.mjs",
+      "bytes": 1395,
+      "sha256": "0338eea86935469f488197e469959842a459b2bb997b631236761ab24d3974eb"
+    },
+    "R2_Git84_helper": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/tools/lib/market-closure.mjs",
+      "bytes": 2509,
+      "sha256": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363"
+    },
+    "source_pins_original_array_unchanged": true,
+    "Root_probe_negatives_preserved": true
+  }
+}

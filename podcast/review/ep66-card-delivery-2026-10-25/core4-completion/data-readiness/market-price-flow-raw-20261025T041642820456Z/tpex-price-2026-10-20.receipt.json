@@ -1,0 +1,25 @@
+{
+  "requested_date": "2026-10-20",
+  "kind": "tpex-price",
+  "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/10/20&response=json",
+  "method": "GET",
+  "started_utc": "2026-10-25T04:16:43.243263+00:00",
+  "normal_source": "podcast/tools/scan_biaotai.py::fetch_price_day",
+  "source_sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228",
+  "retry_count": 0,
+  "credentials_read": false,
+  "HTTP_status": 200,
+  "response_headers": {
+    "Content-Type": "application/json;charset=UTF-8",
+    "Date": "Sun, 25 Oct 2026 04:16:43 GMT"
+  },
+  "raw_path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/data-readiness/market-price-flow-raw-20261025T041642820456Z/tpex-price-2026-10-20.raw",
+  "bytes": 1922621,
+  "sha256": "e1b525081b66a43eb510ae46f13c8adbd8f7491bbf5c7f0dbe7d17805b0ae526",
+  "returned_date": "20261020",
+  "normal_parser_rows": 869,
+  "normal_date_and_parser_PASS": true,
+  "usable": true,
+  "error": null,
+  "finished_utc": "2026-10-25T04:16:43.940955+00:00"
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": "isolated-replay-receipt/1",
+  "mode": "isolated-replay",
+  "source_episode": "ep66",
+  "air_date": "2026-10-23",
+  "historical_as_of": "2026-10-23",
+  "replay_built_at": "2026-10-25T04:58:53.042Z",
+  "operator": "Codex calendar_test_resume under explicit Root delegation",
+  "reason": "EP66 retrospective review only. Original preclose/company/SB/MOPS observations remain10/22; 16 price/flow official wire responses were truly fetched10/25. postclose built_at is actual now. Retained market-pack validation is not promoted. MOPS were not refetched: generated mops_ir_as_of denotes this rebuilt snapshot, never proof all10/25 IR was read. EP64 publication is accepted per latest direct owner confirmation; no backdated publication time, preregistration or formal/native acceptance claimed.",
+  "source_preclose": {
+    "path": "ep66/editorial-intake.preclose.json",
+    "bytes": 54243,
+    "sha256": "9cd4dd406aa415fcfc53cc33c1aff51d12574fbf5c9bda03b9a5a50b12b16606"
+  },
+  "refetched_postclose": {
+    "path": "ep66/editorial-intake.postclose-delta.json",
+    "bytes": 3057,
+    "sha256": "3ed42ae27f76ac259ad251b118e7404042cfb63613215c5c4eb487d3c9768414"
+  }
+}

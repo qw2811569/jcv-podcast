@@ -1,0 +1,128 @@
+{
+  "collector_existing_legal_entry": {
+    "argv": [
+      "node",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast/tools/collect-editorial-intake.mjs",
+      "--episode",
+      "ep66",
+      "--phase",
+      "postclose",
+      "--week",
+      "2026-10-19",
+      "--baseline",
+      "2026-10-16",
+      "--podcast-dir",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast"
+    ],
+    "notes": [
+      "Only byte-exact physical tools+necessary inputs per cowork-workflow:250-260, not new WT.",
+      "Preserve original preclose; real built_at/observed_at now, historical returned dates.",
+      "Conditional on the physically imported closure-helper version: main market-closure.mjs is a static map without10/23, so changing podcast-dir alone does NOT admit EP66 market-asof22. Preserve same-version source pins and supply a Root-approved helper/source version before treating this as a positive EP66 command.",
+      "No --replay flag on this CLI. Existing handoff/materials --replay is a separate command."
+    ],
+    "current_main_EP66_positive_proven": false
+  },
+  "scanner_positive_target_after_explicit_source_amendment": {
+    "argv": [
+      "python3",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast/tools/scan_biaotai.py",
+      "--episode",
+      "ep66",
+      "--week-start",
+      "2026-10-19",
+      "--week-end",
+      "2026-10-23",
+      "--price-start",
+      "2026-10-16",
+      "--verified-closure-last-session",
+      "2026-10-22",
+      "--output-dir",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast/ep66",
+      "--cache-dir",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast/.cache/biaotai",
+      "--history",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast/tools/biaotai-history.json",
+      "--policy",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
+      "--selection-policy",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast/data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+      "--episode-registry",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast/episode-registry.json",
+      "--episode-types",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast/tools/episode-types.json",
+      "--policy-ledger",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast/tools/biaotai-policy-ledger.jsonl",
+      "--company-profile-replay",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast/ep66/editorial-intake.postclose-delta.json",
+      "--company-profile-replay-intake-sha256",
+      "ACTUAL_NEW_POSTCLOSE_SHA64",
+      "--no-history-write",
+      "--no-policy-ledger-write"
+    ],
+    "currently_authorized_or_executed": false,
+    "blocked_until": [
+      "Root-approved same-version closure-helper source that actually resolves slot10/23 -> lastcomplete10/22; main static map currently does not",
+      "Root approved narrowly scoped source/time semantics amendment",
+      "actual replay-receipt SHA chain and genuine historical company master admission",
+      "prior public Q2 identity and original selected-prefix gate obligations closed"
+    ],
+    "expected_evidence": [
+      "full actual argv/start/end/exit/stdout/stderr/source pins",
+      "actual16 input/returned dates/real retrieved timestamps, market-asof22 and slot23 separate",
+      "normal nonempty dual-market scan, original policy ranking order",
+      "28+2 prior card PNGs untouched; no canonical issuance/publication writer"
+    ]
+  },
+  "reveal_public_API_existing": {
+    "signature": "prepareRevealInputs({podcastDir:R,episodeArg:\"ep66\",sourceArg:\"ep64\",priceStart:\"2026-10-16\",write:false})",
+    "module": "podcast/tools/prepare-reveal-inputs.mjs",
+    "currently_fails_before_writing": [
+      "parent_population missing",
+      "source planned window23 != current effective22"
+    ]
+  },
+  "official_reveal_producer_existing": {
+    "signature": "await collectRevealScan({episodeArg:\"ep66\",podcastDir:R})",
+    "module": "podcast/tools/collect-reveal-scan.mjs",
+    "writes": "Returns contract; normal fetchOfficial writes raw/cache at physical module root. Use physical replay tools for all cache writes confined to replay root.",
+    "no_stub_or_injected_mock_fetcher": true
+  },
+  "presentation_existing": {
+    "public_API": "renderFridayCarouselHtml(cardData,{revealWindows,closedDayNames,revealCorrection})",
+    "public_module": "podcast/tools/lib/friday-carousel-presentation.mjs",
+    "CLI": [
+      "node",
+      "podcast/tools/render-friday-carousel-draft.mjs",
+      "--episode",
+      "ep66",
+      "--root",
+      "/absolute/operator-selected/.tmp/friday-replay-ep66/docs/self-media/podcast",
+      "--review-dir",
+      "CORE4_REVIEW_OUTSIDE_EP66"
+    ],
+    "required_inputs": [
+      "real biaotai-scan and source closure",
+      "actual effective definition-lock/reveal/daily/verdicts all5",
+      "current original CASH issuance + frozen candidate universe + official calendar",
+      "author card-data.json/draft-roster-projection.json/render-options.json exact derived inputs"
+    ],
+    "not_executed": true
+  },
+  "closure_root_binding_correction": {
+    "at_utc": "2026-10-25T04:35:04.592570+00:00",
+    "main_helper": {
+      "path": "podcast/tools/lib/market-closure.mjs",
+      "bytes": 1395,
+      "sha256": "0338eea86935469f488197e469959842a459b2bb997b631236761ab24d3974eb"
+    },
+    "data_root_read_by_confirmedDualMarketClosure": null,
+    "main_map_dates": [
+      "2026-09-25",
+      "2026-09-28",
+      "2026-10-09"
+    ],
+    "episode23_present": false,
+    "source": "root-binding-addendum.md",
+    "old_absolute_EP66_closure_claim_withdrawn": true
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "episode": "EP64",
+  "source_type": "direct_owner_reply",
+  "published": true,
+  "recorded_at": "2026-10-25T04:51:08.987879+00:00",
+  "owner_reply": "我就有發，別在那邊拖磨",
+  "local_population_ref": {
+    "path": "ep64/published-calls.json",
+    "sha256": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308"
+  },
+  "referenced_calls": [
+    {
+      "call_id": "EP64-6278",
+      "code": "6278",
+      "name": "台表科",
+      "quadrant": 2
+    },
+    {
+      "call_id": "EP64-8210",
+      "code": "8210",
+      "name": "勤誠",
+      "quadrant": 3
+    },
+    {
+      "call_id": "EP64-3131",
+      "code": "3131",
+      "name": "弘塑",
+      "quadrant": 3
+    },
+    {
+      "call_id": "EP64-6526",
+      "code": "6526",
+      "name": "達發",
+      "quadrant": 4
+    },
+    {
+      "call_id": "EP64-8112",
+      "code": "8112",
+      "name": "至上",
+      "quadrant": 4
+    }
+  ],
+  "scope": "接受本人對本次所指EP64母體已發布的確認，供本集回顧與圖卡製作；不再要求IG網址或同一確認。",
+  "publication_fact_accepted": true,
+  "platform_png_bytes_independently_verified": false,
+  "published_url": null,
+  "original_published_at": null,
+  "as_of_selection_proof": false,
+  "timestamp_policy": "recorded_at為現在真確認時間；不倒填原發布時間、不聲稱23日已取得。"
+}

@@ -1,0 +1,25 @@
+{
+  "requested_date": "2026-10-22",
+  "kind": "twse-flow",
+  "url": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261022&selectType=ALLBUT0999&response=json",
+  "method": "GET",
+  "started_utc": "2026-10-25T04:16:44.197566+00:00",
+  "normal_source": "podcast/tools/scan_biaotai.py::fetch_flow_day",
+  "source_sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228",
+  "retry_count": 0,
+  "credentials_read": false,
+  "HTTP_status": 200,
+  "response_headers": {
+    "Content-Type": "application/json;charset=UTF-8",
+    "Date": "Sun, 25 Oct 2026 04:16:44 GMT"
+  },
+  "raw_path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/data-readiness/market-price-flow-raw-20261025T041642820456Z/twse-flow-2026-10-22.raw",
+  "bytes": 191031,
+  "sha256": "eb7413d2a1cb732e3b7268fd0c46446e688ca31b3ab73fa074e51a0b3511e25b",
+  "returned_date": "20261022",
+  "normal_parser_rows": 1072,
+  "normal_date_and_parser_PASS": true,
+  "usable": true,
+  "error": null,
+  "finished_utc": "2026-10-25T04:16:44.239484+00:00"
+}

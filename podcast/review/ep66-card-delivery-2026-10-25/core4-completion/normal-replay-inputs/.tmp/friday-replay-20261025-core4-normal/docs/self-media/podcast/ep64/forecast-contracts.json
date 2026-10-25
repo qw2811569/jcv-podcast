@@ -1,0 +1,141 @@
+{
+  "schema_version": "forecast-contracts-v2",
+  "episode": "EP64",
+  "note": "",
+  "window": {
+    "start": "2026-10-19",
+    "end": "2026-10-23"
+  },
+  "profile_snapshots": {
+    "quadrants-v2.q2-no-chase@2": {
+      "direction": "two_stage_no_chase",
+      "note": "②法人買＋價已動：觀察窗期末跑贏報酬指數算失準，沒有跑贏算中。",
+      "stage_b_threshold": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "hit": "excess <= 0",
+        "miss": "excess > 0",
+        "partial": "無平手帶"
+      }
+    },
+    "quadrants-v2.q3-flow-out@1": {
+      "direction": "underperform",
+      "note": "③流出要避：發卡週股價仍撐著；觀察窗期末轉為落後大盤才算警語說對。",
+      "threshold": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "hit": "excess < -2",
+        "partial": "-2 <= excess <= +2",
+        "miss": "excess > +2"
+      }
+    },
+    "quadrants-v2.q4-divergence-avoid@3": {
+      "direction": "risk_reward_no_position_return_band",
+      "supersedes": "quadrants-v2.q4-divergence-avoid@2",
+      "issued_for_new_calls_from": "EP50",
+      "note": "④看戲別當佈局改按聽眾是否錯過值得進場的個股總報酬評分；公司行動一律採官方事件還原後、保留小數六位的 adj_pct，卡面 published_return_pct／raw return 只作顯示與附註。",
+      "tie_policy": "published_total_return_band",
+      "large_hit_policy": "none",
+      "threshold": {
+        "metric": "individual_total_return_adjusted_pct",
+        "hit_lt": 5,
+        "tie_gte": 5,
+        "tie_lte": 10,
+        "miss_gt": 10
+      },
+      "falsifiability_guard": "用 reveal row 保留小數六位的 adj_pct 判定：個股還原總報酬低於 5% 算中；5% 至 10%（含兩端）算平手；超過 10% 必須判失準。不得改用卡面四位或一位顯示值，也不得再用超額報酬升級大中。"
+    }
+  },
+  "profile_snapshot_sources": {
+    "quadrants-v2.q2-no-chase@2": "ep62/forecast-contracts.json",
+    "quadrants-v2.q3-flow-out@1": "ep62/forecast-contracts.json",
+    "quadrants-v2.q4-divergence-avoid@3": "ep62/forecast-contracts.json"
+  },
+  "contracts": [
+    {
+      "call_id": "EP64-6278",
+      "contract_profile": "quadrants-v2.q2-no-chase@2",
+      "stance": "已發動 · 追高別上"
+    },
+    {
+      "call_id": "EP64-8210",
+      "contract_profile": "quadrants-v2.q3-flow-out@1",
+      "stance": "雙賣，流出要避"
+    },
+    {
+      "call_id": "EP64-3131",
+      "contract_profile": "quadrants-v2.q3-flow-out@1",
+      "stance": "雙賣，流出要避"
+    },
+    {
+      "call_id": "EP64-6526",
+      "contract_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "stance": "看戲別當佈局"
+    },
+    {
+      "call_id": "EP64-8112",
+      "contract_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "stance": "看戲別當佈局"
+    }
+  ],
+  "benchmark": "profile-specific：①研究主線採首個交易日開盤→最後交易日收盤絕對總報酬；②③④依各自 contract profile",
+  "evaluation_order": [
+    "data_pending",
+    "invalidation",
+    "threshold",
+    "large_hit_upgrade"
+  ],
+  "selection_policy": {
+    "hybrid_selection_authority": {
+      "contract_version": "research-q1-scanner-q234-v2",
+      "copy_bindings": {
+        "cover_kicker": {
+          "metric": "both_markets_advancing_share_pct",
+          "value": 62.3
+        },
+        "cover_non_q1_count": {
+          "metric": "hybrid_roster_non_q1_count",
+          "value": 5
+        },
+        "cover_q1_count": {
+          "metric": "hybrid_roster_q1_count",
+          "value": 0
+        }
+      },
+      "q1": {
+        "lane": "research_mainline",
+        "capacity": 2,
+        "stock_ids": [],
+        "cash_slots": 2,
+        "issuance_ref": {
+          "path": "ep64/research-mainline-shadow-issuance.json",
+          "sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"
+        },
+        "policy_ref": {
+          "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+          "version": "research-mainline-shadow-v3",
+          "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+        }
+      },
+      "q2_q4": {
+        "lane": "formal_scanner",
+        "stock_ids_by_quadrant": {
+          "q2": [
+            "6278"
+          ],
+          "q3": [
+            "8210",
+            "3131"
+          ],
+          "q4": [
+            "6526",
+            "8112"
+          ]
+        },
+        "finalization_ref": {
+          "path": "ep64/selection-finalization.json",
+          "sha256": "6a62c293cdd43160f2f8569b701a4847a84586e61c8d7e7d27cf1e6e78dc1cb0"
+        }
+      }
+    }
+  },
+  "issued_at": "2026-10-18T08:25:10.323Z"
+}

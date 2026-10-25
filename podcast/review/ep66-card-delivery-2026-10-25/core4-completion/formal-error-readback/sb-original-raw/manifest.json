@@ -1,0 +1,249 @@
+{
+  "schema": "formal-original-SB-nine-raw-manifest/v1",
+  "at_UTC": "2026-10-25T04:29:56.858864+00:00",
+  "status": "EXACT_NAMED_ORIGINAL_READBACK_ONLY_NOT_SCANNER_OR_REPLAY_ACCEPTANCE",
+  "identity": {
+    "instance/name": "jcv-dev",
+    "instance/id": "6713727124463636319",
+    "project/project-id": "jcv-dev-joyce-20260605",
+    "instance/network-interfaces/0/access-configs/0/external-ip": "34.80.207.76"
+  },
+  "native_observed_at_UTC": "2026-10-25T04:29:10.759783+00:00",
+  "operator_PID": 2787805,
+  "request": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/sb-original-raw/request-used.json",
+    "bytes": 5326,
+    "sha256": "965d481e0e429085eca17319b6506fe69544f045e429a35ecebebb0742763f0e"
+  },
+  "requested_count": 9,
+  "match_count": 9,
+  "missing_count": 0,
+  "negative_count": 0,
+  "total_matched_raw_bytes": 14818704,
+  "files": [
+    {
+      "source_id": "twse_master",
+      "expected_sha256": "63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461",
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/raw/63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461.json",
+      "original_declared_observed_at": "2026-10-22 18:32:26",
+      "original_declared_returned_date": "2026-10-21",
+      "status": "MATCH",
+      "bytes": 1328851,
+      "sha256": "63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461",
+      "mtime_UTC": "2026-10-22T10:32:34.148640+00:00",
+      "mtime_ns": 1792665154148639943,
+      "inode": 578051,
+      "dev": 2049,
+      "stable_during_read": true,
+      "local_raw_original": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/sb-original-raw/63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461.json",
+        "bytes": 1328851,
+        "sha256": "63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461"
+      }
+    },
+    {
+      "source_id": "tpex_master",
+      "expected_sha256": "d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94",
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/raw/d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94.json",
+      "original_declared_observed_at": "2026-10-22 18:32:26",
+      "original_declared_returned_date": "2026-10-22",
+      "status": "MATCH",
+      "bytes": 1074774,
+      "sha256": "d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94",
+      "mtime_UTC": "2026-10-22T10:30:03.878369+00:00",
+      "mtime_ns": 1792665003878368582,
+      "inode": 578014,
+      "dev": 2049,
+      "stable_during_read": true,
+      "local_raw_original": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/sb-original-raw/d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94.json",
+        "bytes": 1074774,
+        "sha256": "d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94"
+      }
+    },
+    {
+      "source_id": "twse_recent_listings",
+      "expected_sha256": "8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38",
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/raw/8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38.json",
+      "original_declared_observed_at": "2026-10-22 18:32:26",
+      "original_declared_returned_date": "2026-10-22",
+      "status": "MATCH",
+      "bytes": 96870,
+      "sha256": "8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38",
+      "mtime_UTC": "2026-10-20T10:32:04.503312+00:00",
+      "mtime_ns": 1792492324503312098,
+      "inode": 576352,
+      "dev": 2049,
+      "stable_during_read": true,
+      "local_raw_original": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/sb-original-raw/8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38.json",
+        "bytes": 96870,
+        "sha256": "8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38"
+      }
+    },
+    {
+      "source_id": "twse_corporate_actions",
+      "expected_sha256": "e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada",
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/raw/e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada.json",
+      "original_declared_observed_at": "2026-10-22 18:32:26",
+      "original_declared_returned_date": "2026-10-22",
+      "status": "MATCH",
+      "bytes": 8903,
+      "sha256": "e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada",
+      "mtime_UTC": "2026-10-22T10:32:36.653678+00:00",
+      "mtime_ns": 1792665156653677806,
+      "inode": 578053,
+      "dev": 2049,
+      "stable_during_read": true,
+      "local_raw_original": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/sb-original-raw/e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada.json",
+        "bytes": 8903,
+        "sha256": "e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada"
+      }
+    },
+    {
+      "source_id": "tpex_corporate_actions",
+      "expected_sha256": "ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c",
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/raw/ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c.json",
+      "original_declared_observed_at": "2026-10-22 18:32:26",
+      "original_declared_returned_date": "2026-10-22",
+      "status": "MATCH",
+      "bytes": 31550,
+      "sha256": "ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c",
+      "mtime_UTC": "2026-10-22T10:32:37.922697+00:00",
+      "mtime_ns": 1792665157922696989,
+      "inode": 578054,
+      "dev": 2049,
+      "stable_during_read": true,
+      "local_raw_original": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/sb-original-raw/ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c.json",
+        "bytes": 31550,
+        "sha256": "ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c"
+      }
+    },
+    {
+      "source_id": "twse_corporate_action_detail_1711_20261020",
+      "expected_sha256": "2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97",
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/raw/2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97.json",
+      "original_declared_observed_at": "2026-10-22 18:32:26",
+      "original_declared_returned_date": "2026-10-20",
+      "status": "MATCH",
+      "bytes": 515,
+      "sha256": "2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97",
+      "mtime_UTC": "2026-10-20T10:32:09.055381+00:00",
+      "mtime_ns": 1792492329055380889,
+      "inode": 576357,
+      "dev": 2049,
+      "stable_during_read": true,
+      "local_raw_original": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/sb-original-raw/2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97.json",
+        "bytes": 515,
+        "sha256": "2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97"
+      }
+    },
+    {
+      "source_id": "twse_quotes_baseline",
+      "expected_sha256": "6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1",
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/raw/6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1.json",
+      "original_declared_observed_at": "2026-10-22 18:32:26",
+      "original_declared_returned_date": "2026-10-16",
+      "status": "MATCH",
+      "bytes": 5115302,
+      "sha256": "6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1",
+      "mtime_UTC": "2026-10-16T12:04:24.715270+00:00",
+      "mtime_ns": 1792152264715270094,
+      "inode": 566953,
+      "dev": 2049,
+      "stable_during_read": true,
+      "local_raw_original": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/sb-original-raw/6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1.json",
+        "bytes": 5115302,
+        "sha256": "6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1"
+      }
+    },
+    {
+      "source_id": "twse_quotes_end",
+      "expected_sha256": "b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1",
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/raw/b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1.json",
+      "original_declared_observed_at": "2026-10-22 18:32:26",
+      "original_declared_returned_date": "2026-10-22",
+      "status": "MATCH",
+      "bytes": 5272843,
+      "sha256": "b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1",
+      "mtime_UTC": "2026-10-22T10:32:13.848333+00:00",
+      "mtime_ns": 1792665133848333099,
+      "inode": 578031,
+      "dev": 2049,
+      "stable_during_read": true,
+      "local_raw_original": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/sb-original-raw/b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1.json",
+        "bytes": 5272843,
+        "sha256": "b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1"
+      }
+    },
+    {
+      "source_id": "tpex_quotes_baseline",
+      "expected_sha256": "b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7",
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/data/raw/b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7.json",
+      "original_declared_observed_at": "2026-10-22 18:32:26",
+      "original_declared_returned_date": "2026-10-16",
+      "status": "MATCH",
+      "bytes": 1889096,
+      "sha256": "b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7",
+      "mtime_UTC": "2026-10-16T12:04:31.916379+00:00",
+      "mtime_ns": 1792152271916378943,
+      "inode": 566970,
+      "dev": 2049,
+      "stable_during_read": true,
+      "local_raw_original": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/sb-original-raw/b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7.json",
+        "bytes": 1889096,
+        "sha256": "b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7"
+      }
+    }
+  ],
+  "source_observation_boundary": "Original request observation/returned dates retained as original SB evidence, not new observation time. These raw sources do not substitute weekly flow/MA20 or establish23day company replay by themselves.",
+  "native_full_readback": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/sb-original-raw/formal-nine-SB-originals.json",
+    "bytes": 19764674,
+    "sha256": "c0d6951da509b669f17d72d0ea12af71d00b161caadafc8404b8c3ca9ad0b2ff"
+  },
+  "native_transport": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/sb-original-raw/formal-nine-SB-originals-transport.json",
+    "bytes": 616,
+    "sha256": "cea3455840cb166c76bf7b947ac9db6092f0ed44035af07886b861afdbb12621"
+  },
+  "original_prior_manifest_and_pins_exact_unchanged": [
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/manifest.json",
+      "bytes": 11069,
+      "sha256": "011fa1f23227b10f251f9b8308c886f1c3c40ada62f0a0c0570c63b2db88f829"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/pins.json",
+      "bytes": 1050,
+      "sha256": "d0e1d339b596c034c731f7013f50d4c5174a7d7b6e29e526dd02e3b5732b1087"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/formal-error-readback/final-readback.json",
+      "bytes": 19855,
+      "sha256": "e8f0d53e86356cafb77364b41120b039f4ce44387ef97982710c745fd77dd84a"
+    }
+  ],
+  "protected_3HEAD_2index": {
+    "main": {
+      "head": "61be6aef29358dc57aba4f2d418f32c22cb59350"
+    },
+    "RootR2": {
+      "head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb"
+    },
+    "K2": {
+      "head": "8f2a63807e4db6923177219adc2076829678c5a0",
+      "index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+    }
+  },
+  "all_3HEAD_2index_exact": true,
+  "formal_write_source_producer_model_tests_or_company_HTTP_fetches": 0,
+  "no_alternate_path_or_disk_scan": true
+}

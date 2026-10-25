@@ -1,0 +1,112 @@
+{
+  "schema": "ep66-total-return-benchmark-readonly-input/v1",
+  "status": "OFFICIAL_RAW_READY_NOT_APPLIED_OR_FORMALLY_SETTLED",
+  "sealed_utc": "2026-10-25T04:12:09.821625+00:00",
+  "name": "發行量加權股價報酬指數",
+  "start_date": "2026-10-16",
+  "start_value": "108938.83",
+  "end_date": "2026-10-22",
+  "end_value": "106465.02",
+  "return_pct_decimal": "-2.270824828942994889884534280",
+  "return_pct_rounded6": "-2.270825",
+  "formula": "(end_value / start_value - 1) * 100",
+  "expected_observation_dates": [
+    "2026-10-16",
+    "2026-10-19",
+    "2026-10-20",
+    "2026-10-21",
+    "2026-10-22"
+  ],
+  "observations": [
+    {
+      "date": "2026-10-16",
+      "value": "108938.83",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261016&type=IND&response=json",
+      "raw": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/twse-mi-index-ind-20261016.raw",
+        "bytes": 28389,
+        "sha256": "111df8137f6dd84cfa6205efd4e8263b244e93d20f307e015eb7ca22bef3b56e"
+      },
+      "observed_utc": "2026-10-25T04:06:36.197474+00:00",
+      "http_status": 200
+    },
+    {
+      "date": "2026-10-19",
+      "value": "108270.13",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261019&type=IND&response=json",
+      "raw": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/twse-mi-index-ind-20261019.raw",
+        "bytes": 29123,
+        "sha256": "728c3a11137c09462d04efdd771e805c42f5d7131ec41728fd04d300c3c016c9"
+      },
+      "observed_utc": "2026-10-25T04:06:36.198821+00:00",
+      "http_status": 200
+    },
+    {
+      "date": "2026-10-20",
+      "value": "107046.57",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261020&type=IND&response=json",
+      "raw": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/twse-mi-index-ind-20261020.raw",
+        "bytes": 29085,
+        "sha256": "817e7b3223148c6564566b30d3ff239bd6daafdacec57c1aeb85aa6d0b657459"
+      },
+      "observed_utc": "2026-10-25T04:06:36.380397+00:00",
+      "http_status": 200
+    },
+    {
+      "date": "2026-10-21",
+      "value": "108422.07",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261021&type=IND&response=json",
+      "raw": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/twse-mi-index-ind-20261021.raw",
+        "bytes": 28466,
+        "sha256": "5e8f1b7f74934e65f27d96464c2b3cecabed44963910d7d00bbfe1c3ce7179ed"
+      },
+      "observed_utc": "2026-10-25T04:06:36.425095+00:00",
+      "http_status": 200
+    },
+    {
+      "date": "2026-10-22",
+      "value": "106465.02",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261022&type=IND&response=json",
+      "raw": {
+        "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/twse-mi-index-ind-20261022.raw",
+        "bytes": 29065,
+        "sha256": "0335e7438506835c148fd0c7dfabb46a997fcae13dbed57b08b5344abbb7e4de"
+      },
+      "observed_utc": "2026-10-25T04:06:36.461080+00:00",
+      "http_status": 200
+    }
+  ],
+  "fetch_receipt": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/reveal-inputs/taiex-total-return-20261025T040636196702Z/fetch-and-parse-receipt.json",
+    "bytes": 8476,
+    "sha256": "373878825b5081c4de33fa9a5534c65738dcf105752ed3a39c11ed3145c32b5c"
+  },
+  "source_component": {
+    "path": "podcast/tools/collect-reveal-scan.mjs",
+    "definition_name_line": 37,
+    "parser_lines": [
+      500,
+      512
+    ],
+    "official_fetch_lines": [
+      514,
+      532
+    ],
+    "pin": {
+      "path": "podcast/tools/collect-reveal-scan.mjs",
+      "bytes": 86017,
+      "sha256": "85c3be1ba0d373395b33c4af20f3f7c346daf5b01e0b840a3360f8c3d0753e72"
+    }
+  },
+  "boundaries": [
+    "以既有TWSE MI_INDEX type=IND官方接口，精確取報酬指數table/name/close；不是價格指數。",
+    "這只交唯讀輸入，不建立/改寫definition-lock、reveal、settlement或舊ledger。",
+    "本輪未另驗10/23休市公告；10/16→10/22為Root明示價格觀察窗，正式結算仍須既有producer合法日曆核定。"
+  ],
+  "models": 0,
+  "product_source_changes": 0,
+  "formal_writer_operations": 0
+}

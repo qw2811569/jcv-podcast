@@ -1,0 +1,685 @@
+{
+  "status": "READY_FOR_ROOT_SEED_AS_REVIEW_INPUT_NOT_FULL_NORMAL_ACCEPTANCE",
+  "at_utc": "2026-10-25T05:01:02.389788+00:00",
+  "actor": "Codex calendar_test_resume / Root delegated",
+  "physical_replay_root": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast",
+  "replay_root_in_repo": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast",
+  "preclose_wrapper": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/editorial-intake.preclose.json",
+    "bytes": 54243,
+    "sha256": "9cd4dd406aa415fcfc53cc33c1aff51d12574fbf5c9bda03b9a5a50b12b16606"
+  },
+  "postclose_pure_producer_output": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/editorial-intake.postclose-delta.json",
+    "bytes": 3057,
+    "sha256": "3ed42ae27f76ac259ad251b118e7404042cfb63613215c5c4eb487d3c9768414"
+  },
+  "actual_postclose_built_at": "2026-10-25T04:58:52.942Z",
+  "replay_receipt": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/replay-receipt.json",
+    "bytes": 1185,
+    "sha256": "4887a95d3fd1659c2e60cfb8950d25aa3cfbda5c2ea30cc90678f16567ac27c5"
+  },
+  "existing_replay_isolation_checker_PASS": true,
+  "existing_schema_used": "isolated-replay-receipt/1; unmodified R2 pure builder output editorial-intake/postclose-delta-v1",
+  "view_file_count": 83,
+  "view_total_bytes": 57186861,
+  "files": [
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/mi_20261019.json",
+      "bytes": 533449,
+      "sha256": "d4ac4b117c3eb995eb228ec66812d08e888478b3ccfc34e1282731175472cac6",
+      "relative_to_replay_root": ".cache/biaotai/mi_20261019.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/mi_20261020.json",
+      "bytes": 533135,
+      "sha256": "9525cab111f1b6feaff3ababd7e9b5a3753f92c3fa3cace5da9b64780bac3dd7",
+      "relative_to_replay_root": ".cache/biaotai/mi_20261020.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/mi_20261021.json",
+      "bytes": 531706,
+      "sha256": "dabb2d859ad70ccba49c8a630009bc9ab6c1c98167f76dc4d4946ebacdedcf28",
+      "relative_to_replay_root": ".cache/biaotai/mi_20261021.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/mi_20261022.json",
+      "bytes": 534054,
+      "sha256": "6618b0490cdd16c1db53f72058f3e042b5dabe71d443832c5fa7039563949783",
+      "relative_to_replay_root": ".cache/biaotai/mi_20261022.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/t86_20261019.json",
+      "bytes": 388432,
+      "sha256": "7e4ae48ea3e170e9092f34bddd7e95a1ccc6df37c25e94cbfbcadc3ca6b89ebf",
+      "relative_to_replay_root": ".cache/biaotai/t86_20261019.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/t86_20261020.json",
+      "bytes": 389397,
+      "sha256": "49eb3c9055a042c1de45c7086e4ed5d209ec5c94b296c9c18aaca07c9638c5e0",
+      "relative_to_replay_root": ".cache/biaotai/t86_20261020.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/t86_20261021.json",
+      "bytes": 384152,
+      "sha256": "b4060b0244c81abe0ea4630ff001b4539cd010870cbf78950e793e454c573a7d",
+      "relative_to_replay_root": ".cache/biaotai/t86_20261021.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/t86_20261022.json",
+      "bytes": 382394,
+      "sha256": "b18b9d24dde4fcac9b185ad7cc4747a58cb3ba3eca26b870880eb9c537897005",
+      "relative_to_replay_root": ".cache/biaotai/t86_20261022.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/tpexinsti_20261019.json",
+      "bytes": 393278,
+      "sha256": "37621ebccb7bb56f7c16fe1060940e9fc609833b1212577e914047e68c19f9f0",
+      "relative_to_replay_root": ".cache/biaotai/tpexinsti_20261019.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/tpexinsti_20261020.json",
+      "bytes": 388957,
+      "sha256": "d6201d80fb302a7bd44360147938e8e1baa8cfa13f6511c9b90014771c0e3d50",
+      "relative_to_replay_root": ".cache/biaotai/tpexinsti_20261020.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/tpexinsti_20261021.json",
+      "bytes": 398387,
+      "sha256": "8cfcf7e64cb03015a40da6673cf2f011aa6775b9f8c53f4f5b7bd63ba7e1346a",
+      "relative_to_replay_root": ".cache/biaotai/tpexinsti_20261021.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/tpexinsti_20261022.json",
+      "bytes": 402624,
+      "sha256": "b17040fefe01ad8c847cb70997fe33b9b178d9125e1fb997f54d33f2ade78009",
+      "relative_to_replay_root": ".cache/biaotai/tpexinsti_20261022.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/tpexq_20261019.json",
+      "bytes": 4820401,
+      "sha256": "ba9847673d874af7a31c0798bb51977a110b422b43c75c5e7c7b7ba573caf6cf",
+      "relative_to_replay_root": ".cache/biaotai/tpexq_20261019.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/tpexq_20261020.json",
+      "bytes": 4839691,
+      "sha256": "54d58d61c629bccb84bc9434979832566dd1013abf62a8b72df6bdbf73368577",
+      "relative_to_replay_root": ".cache/biaotai/tpexq_20261020.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/tpexq_20261021.json",
+      "bytes": 4881201,
+      "sha256": "e4dc5e7fed6cce6061b5538363a592de782d58ad5f8c3811cca79ac4a5f17dab",
+      "relative_to_replay_root": ".cache/biaotai/tpexq_20261021.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/.cache/biaotai/tpexq_20261022.json",
+      "bytes": 4908817,
+      "sha256": "5af02b276e87de1728577209ca93f45907352f82ec24ff3121d93ee169af3187",
+      "relative_to_replay_root": ".cache/biaotai/tpexq_20261022.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
+      "bytes": 4960,
+      "sha256": "aecdbf04257605b5f0cbaba23b432c667221c45e8673ee926d2d2f70c8634b48",
+      "relative_to_replay_root": "data/biaotai-policy-q34-r7-2026-10-11.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+      "bytes": 1888,
+      "sha256": "3bfec947e182e656def68193ec906bcd58964d749677b552d6a77512c1d35b3d",
+      "relative_to_replay_root": "data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/original-formal-company-cache/observation-metadata.json",
+      "bytes": 8107,
+      "sha256": "31fca06032e3b94baeee4b42087a36e7b4a28d42a4aaabe57f3cd083d25ac67d",
+      "relative_to_replay_root": "data/original-formal-company-cache/observation-metadata.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/original-formal-company-cache/tpex_ind.json",
+      "bytes": 1250372,
+      "sha256": "4da751faa1660152e9eaa4ed2989bda2adf0c2a8b6e726bb31266f565656a33e",
+      "relative_to_replay_root": "data/original-formal-company-cache/tpex_ind.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/original-formal-company-cache/twse_ind.json",
+      "bytes": 1552636,
+      "sha256": "99be8e61908e44884cc85ea2b0c378074bf9af13aa20ce32df5a57ecaaf90d3c",
+      "relative_to_replay_root": "data/original-formal-company-cache/twse_ind.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/raw/2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97.json",
+      "bytes": 515,
+      "sha256": "2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97",
+      "relative_to_replay_root": "data/raw/2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/raw/63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461.json",
+      "bytes": 1328851,
+      "sha256": "63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461",
+      "relative_to_replay_root": "data/raw/63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/raw/6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1.json",
+      "bytes": 5115302,
+      "sha256": "6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1",
+      "relative_to_replay_root": "data/raw/6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/raw/8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38.json",
+      "bytes": 96870,
+      "sha256": "8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38",
+      "relative_to_replay_root": "data/raw/8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/raw/b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1.json",
+      "bytes": 5272843,
+      "sha256": "b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1",
+      "relative_to_replay_root": "data/raw/b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/raw/b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7.json",
+      "bytes": 1889096,
+      "sha256": "b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7",
+      "relative_to_replay_root": "data/raw/b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/raw/d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94.json",
+      "bytes": 1074774,
+      "sha256": "d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94",
+      "relative_to_replay_root": "data/raw/d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/raw/dcbdadf1f6d2ec8211a470ebb0d926b049eb4572c6bb32eeb855d29b19e06ab3.json",
+      "bytes": 1949979,
+      "sha256": "dcbdadf1f6d2ec8211a470ebb0d926b049eb4572c6bb32eeb855d29b19e06ab3",
+      "relative_to_replay_root": "data/raw/dcbdadf1f6d2ec8211a470ebb0d926b049eb4572c6bb32eeb855d29b19e06ab3.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/raw/e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada.json",
+      "bytes": 8903,
+      "sha256": "e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada",
+      "relative_to_replay_root": "data/raw/e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/raw/ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c.json",
+      "bytes": 31550,
+      "sha256": "ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c",
+      "relative_to_replay_root": "data/raw/ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-benchmark/fetch-and-parse-receipt.json",
+      "bytes": 8476,
+      "sha256": "373878825b5081c4de33fa9a5534c65738dcf105752ed3a39c11ed3145c32b5c",
+      "relative_to_replay_root": "data/replay-benchmark/fetch-and-parse-receipt.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-benchmark/twse-mi-index-ind-20261016.raw",
+      "bytes": 28389,
+      "sha256": "111df8137f6dd84cfa6205efd4e8263b244e93d20f307e015eb7ca22bef3b56e",
+      "relative_to_replay_root": "data/replay-benchmark/twse-mi-index-ind-20261016.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-benchmark/twse-mi-index-ind-20261019.raw",
+      "bytes": 29123,
+      "sha256": "728c3a11137c09462d04efdd771e805c42f5d7131ec41728fd04d300c3c016c9",
+      "relative_to_replay_root": "data/replay-benchmark/twse-mi-index-ind-20261019.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-benchmark/twse-mi-index-ind-20261020.raw",
+      "bytes": 29085,
+      "sha256": "817e7b3223148c6564566b30d3ff239bd6daafdacec57c1aeb85aa6d0b657459",
+      "relative_to_replay_root": "data/replay-benchmark/twse-mi-index-ind-20261020.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-benchmark/twse-mi-index-ind-20261021.raw",
+      "bytes": 28466,
+      "sha256": "5e8f1b7f74934e65f27d96464c2b3cecabed44963910d7d00bbfe1c3ce7179ed",
+      "relative_to_replay_root": "data/replay-benchmark/twse-mi-index-ind-20261021.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-benchmark/twse-mi-index-ind-20261022.raw",
+      "bytes": 29065,
+      "sha256": "0335e7438506835c148fd0c7dfabb46a997fcae13dbed57b08b5344abbb7e4de",
+      "relative_to_replay_root": "data/replay-benchmark/twse-mi-index-ind-20261022.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/fetch-receipt.json",
+      "bytes": 18871,
+      "sha256": "2037f24591958d9b5b4f3f84438e0e8143742dddc99e89acff9b6f1657ffd5fe",
+      "relative_to_replay_root": "data/replay-price-flow/fetch-receipt.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/tpex-flow-2026-10-19.raw",
+      "bytes": 142520,
+      "sha256": "220546215b4d3aa46ffddfba59a8470f4d28249bc3087f8b6e2dc2299b4b8676",
+      "relative_to_replay_root": "data/replay-price-flow/tpex-flow-2026-10-19.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/tpex-flow-2026-10-20.raw",
+      "bytes": 139891,
+      "sha256": "9e07e7288dea1fa85fd0c98787f8a83265992188fbacb2d39c437770aedfe06c",
+      "relative_to_replay_root": "data/replay-price-flow/tpex-flow-2026-10-20.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/tpex-flow-2026-10-21.raw",
+      "bytes": 143399,
+      "sha256": "8253019c7558f0620c672d1eccaa4ca72c1f58b3ed342fd424f736d5be0b5dc1",
+      "relative_to_replay_root": "data/replay-price-flow/tpex-flow-2026-10-21.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/tpex-flow-2026-10-22.raw",
+      "bytes": 145944,
+      "sha256": "0ab4c35c46f9d35e95052480236ddc468114283ef55dd7e95418d33cd751b345",
+      "relative_to_replay_root": "data/replay-price-flow/tpex-flow-2026-10-22.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/tpex-price-2026-10-19.raw",
+      "bytes": 1918994,
+      "sha256": "2a85eb38e960014cbc47ebb2be4b8b8da25c802f2cf8119840583d7df5184461",
+      "relative_to_replay_root": "data/replay-price-flow/tpex-price-2026-10-19.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/tpex-price-2026-10-20.raw",
+      "bytes": 1922621,
+      "sha256": "e1b525081b66a43eb510ae46f13c8adbd8f7491bbf5c7f0dbe7d17805b0ae526",
+      "relative_to_replay_root": "data/replay-price-flow/tpex-price-2026-10-20.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/tpex-price-2026-10-21.raw",
+      "bytes": 1940977,
+      "sha256": "e00654236aa5076a1c0dfce650552556f85bedafc789efcdc57889babff3ae89",
+      "relative_to_replay_root": "data/replay-price-flow/tpex-price-2026-10-21.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/tpex-price-2026-10-22.raw",
+      "bytes": 1949979,
+      "sha256": "968961200b6563ca6d0aaa53d4378ee122a8a38c7d01a3689e3f871aa1a4a825",
+      "relative_to_replay_root": "data/replay-price-flow/tpex-price-2026-10-22.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/twse-flow-2026-10-19.raw",
+      "bytes": 196497,
+      "sha256": "66dc8af2d3efc3e64ce94fc8edde0acb541a40733760add1b443607ab19ed7f1",
+      "relative_to_replay_root": "data/replay-price-flow/twse-flow-2026-10-19.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/twse-flow-2026-10-20.raw",
+      "bytes": 197033,
+      "sha256": "a9a0c684c88aba4e8de9fa8ad0d420ca0f02b9238e9db6a90d131f1e4259fba9",
+      "relative_to_replay_root": "data/replay-price-flow/twse-flow-2026-10-20.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/twse-flow-2026-10-21.raw",
+      "bytes": 192360,
+      "sha256": "52c45163cdc22b0189996a31774ea1f20e31f5226ee4f2c920cc96c8e040e84d",
+      "relative_to_replay_root": "data/replay-price-flow/twse-flow-2026-10-21.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/twse-flow-2026-10-22.raw",
+      "bytes": 191031,
+      "sha256": "eb7413d2a1cb732e3b7268fd0c46446e688ca31b3ab73fa074e51a0b3511e25b",
+      "relative_to_replay_root": "data/replay-price-flow/twse-flow-2026-10-22.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/twse-price-2026-10-19.raw",
+      "bytes": 248766,
+      "sha256": "ed065bae5d32a30f47b53ef10fd455307280c3114c111bff04f41a9976bcc8c2",
+      "relative_to_replay_root": "data/replay-price-flow/twse-price-2026-10-19.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/twse-price-2026-10-20.raw",
+      "bytes": 248074,
+      "sha256": "959b02b6d28ffc52b9880db20d2df822df7d74ec60820ecf8f54813862e8107f",
+      "relative_to_replay_root": "data/replay-price-flow/twse-price-2026-10-20.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/twse-price-2026-10-21.raw",
+      "bytes": 246645,
+      "sha256": "7324c8cb60b1e17607bd380292628774c25751b54a7ce98dae154cdf1a04aaab",
+      "relative_to_replay_root": "data/replay-price-flow/twse-price-2026-10-21.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/replay-price-flow/twse-price-2026-10-22.raw",
+      "bytes": 248993,
+      "sha256": "3348a0574662d856c1d2948862641c65fadfb7568576a10298dce5ab71f299b6",
+      "relative_to_replay_root": "data/replay-price-flow/twse-price-2026-10-22.raw",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/data/sector-taxonomy.json",
+      "bytes": 2470,
+      "sha256": "f4297b2bbf852290aa6f580b262b9b5ae82d729ceadd2bd40129cfae2b274a43",
+      "relative_to_replay_root": "data/sector-taxonomy.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep64/forecast-contracts.json",
+      "bytes": 4781,
+      "sha256": "991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847",
+      "relative_to_replay_root": "ep64/forecast-contracts.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep64/published-calls.json",
+      "bytes": 7827,
+      "sha256": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308",
+      "relative_to_replay_root": "ep64/published-calls.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep64/下週族群風向/EP64-下週族群風向-01-封面.png",
+      "bytes": 80515,
+      "sha256": "a8c9bff6fbece52603c8d6bfbd00278a3af56421dcb0036ba81215fb63c305ae",
+      "relative_to_replay_root": "ep64/下週族群風向/EP64-下週族群風向-01-封面.png",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep64/下週族群風向/EP64-下週族群風向-02-上週開獎.png",
+      "bytes": 135796,
+      "sha256": "76477c550da5fb0b2027223cafa6a1bdefaaabdbf61706f3636d5bdcf6223222",
+      "relative_to_replay_root": "ep64/下週族群風向/EP64-下週族群風向-02-上週開獎.png",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep64/下週族群風向/EP64-下週族群風向-03-籌碼矩陣.png",
+      "bytes": 112301,
+      "sha256": "e20952764ca8c37bcd6d1ba184b1fede5cd96358ab6f5423dace9106f30ba105",
+      "relative_to_replay_root": "ep64/下週族群風向/EP64-下週族群風向-03-籌碼矩陣.png",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep64/下週族群風向/EP64-下週族群風向-04-排行.png",
+      "bytes": 97963,
+      "sha256": "008118e5aa20101457b927b1116cc85efb54015dc2c181a8a011166b79001e44",
+      "relative_to_replay_root": "ep64/下週族群風向/EP64-下週族群風向-04-排行.png",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep64/下週族群風向/EP64-下週族群風向.html",
+      "bytes": 15785,
+      "sha256": "7bdf5be5b8e472f28f7e009e834347d1ef8fb62820b7dd86b50bd1ebc5d6c3d3",
+      "relative_to_replay_root": "ep64/下週族群風向/EP64-下週族群風向.html",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/editorial-intake-sources/preclose/market-pack.provisional.json",
+      "bytes": 28405,
+      "sha256": "f58880f5bdb04bf40ab0f7af83f4030508bdca27aef26bc9269a8565450f8bdf",
+      "relative_to_replay_root": "ep66/editorial-intake-sources/preclose/market-pack.provisional.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/editorial-intake-sources/preclose/mops-conferences-otc-202610.json",
+      "bytes": 35826,
+      "sha256": "35b8d3e3c1fa4506e8ed525f45509700bcc26ee06ef385f954656b6351d4571b",
+      "relative_to_replay_root": "ep66/editorial-intake-sources/preclose/mops-conferences-otc-202610.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/editorial-intake-sources/preclose/mops-conferences-sii-202610.json",
+      "bytes": 62797,
+      "sha256": "66e69adb5b29943e33e6bee344c84aaf1a70d1ed62bcac13fe9c5dc3e69733bf",
+      "relative_to_replay_root": "ep66/editorial-intake-sources/preclose/mops-conferences-sii-202610.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "bytes": 1752560,
+      "sha256": "1f26827b04f69a4a406ccf694698a2fa48bfc2c920c0bfca62bec5026be0c6ed",
+      "relative_to_replay_root": "ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/editorial-intake-sources/preclose/tracking-universe.snapshot.md",
+      "bytes": 18392,
+      "sha256": "e6f37c02c996d436d236916cf5bc324984cb37114cb7075a9d95645d0c90cc7b",
+      "relative_to_replay_root": "ep66/editorial-intake-sources/preclose/tracking-universe.snapshot.md",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/editorial-intake.postclose-delta.json",
+      "bytes": 3057,
+      "sha256": "3ed42ae27f76ac259ad251b118e7404042cfb63613215c5c4eb487d3c9768414",
+      "relative_to_replay_root": "ep66/editorial-intake.postclose-delta.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/editorial-intake.preclose.json",
+      "bytes": 54243,
+      "sha256": "9cd4dd406aa415fcfc53cc33c1aff51d12574fbf5c9bda03b9a5a50b12b16606",
+      "relative_to_replay_root": "ep66/editorial-intake.preclose.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/market-pack.json",
+      "bytes": 28204,
+      "sha256": "ac633d2b4556775ca1dc5b9ee398d0a701ef7c124e3bfb0a555d5b21769169fb",
+      "relative_to_replay_root": "ep66/market-pack.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/publication-confirmations/ep64-owner-20261025.json",
+      "bytes": 1366,
+      "sha256": "cbcc66fa4b0fc6f3e469a7e5dc6db347105d7eb07d333cfcdf9782df17020b80",
+      "relative_to_replay_root": "ep66/publication-confirmations/ep64-owner-20261025.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/research-mainline-candidate-universe-2026-10-23.json",
+      "bytes": 23979,
+      "sha256": "26e2916025b2ca190fa32b47cb2a4864ae8e0833577a9378e68245110b7e9bd4",
+      "relative_to_replay_root": "ep66/research-mainline-candidate-universe-2026-10-23.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/research-mainline-decision-r2-2026-10-23.json",
+      "bytes": 9682,
+      "sha256": "b78537be6b291cd2c03f3794fad17b34b262069230efdd794fd6210c529562c6",
+      "relative_to_replay_root": "ep66/research-mainline-decision-r2-2026-10-23.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/research-mainline-shadow-issuance.json",
+      "bytes": 11010,
+      "sha256": "0875eaff6362e4e4769a1c9392c302cfbdeac2027513db4e3b23dbee1573d718",
+      "relative_to_replay_root": "ep66/research-mainline-shadow-issuance.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/research-mainline-trading-calendar-2026-10-23.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+      "relative_to_replay_root": "ep66/research-mainline-trading-calendar-2026-10-23.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/episode-registry.json",
+      "bytes": 8035,
+      "sha256": "b8d019b3214b32d8739e1607db63b7ab8ef3bb1c905b6c3055b8daf6b167078d",
+      "relative_to_replay_root": "episode-registry.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/replay-receipt.json",
+      "bytes": 1185,
+      "sha256": "4887a95d3fd1659c2e60cfb8950d25aa3cfbda5c2ea30cc90678f16567ac27c5",
+      "relative_to_replay_root": "replay-receipt.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/tools/check-replay-isolation.mjs",
+      "bytes": 5016,
+      "sha256": "51c02294760f7c8049943e079e3bcedf08c4e864dc93ede42929e09df4bae55e",
+      "relative_to_replay_root": "tools/check-replay-isolation.mjs",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/tools/episode-types.json",
+      "bytes": 5014,
+      "sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
+      "relative_to_replay_root": "tools/episode-types.json",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/tools/lib/closure-witness.mjs",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "relative_to_replay_root": "tools/lib/closure-witness.mjs",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/tools/lib/editorial-intake.mjs",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad",
+      "relative_to_replay_root": "tools/lib/editorial-intake.mjs",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/tools/lib/market-closure.mjs",
+      "bytes": 2509,
+      "sha256": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363",
+      "relative_to_replay_root": "tools/lib/market-closure.mjs",
+      "nlink": 1
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/tools/lib/research-mainline-strategy.mjs",
+      "bytes": 84746,
+      "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+      "relative_to_replay_root": "tools/lib/research-mainline-strategy.mjs",
+      "nlink": 1
+    }
+  ],
+  "required_metadata_files": [
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/build-postclose.mjs",
+      "bytes": 4184,
+      "sha256": "c1efa3f407cece9f97a56a07a3ebf1fe5e51d5da925a5d260479ca4c78253345"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/pure-builder-input-refs.json",
+      "bytes": 2649,
+      "sha256": "29c76bdb27f6e5e02615fecc2830a538e5c01255c74724c8c7f8abeadf1ec188"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/materialization-manifest.json",
+      "bytes": 53329,
+      "sha256": "54ee7c61525e86c1beea1a8487a4b555a1c0b411fcfbe9dee0a51deccb3dc22a"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/pure-builder-result.json",
+      "bytes": 1213,
+      "sha256": "8685bc0f1c2e1b057fb8b62ab88d930df1d3f3e76f5466ccbfea267aa72ae171"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/controller/build-execution.json",
+      "bytes": 709,
+      "sha256": "0c2efbc93d0837d9e5bf55a5b624a7eb1014727c283d45324842c92eea12b0a7"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/controller/build-postclose.stdout.txt",
+      "bytes": 1088,
+      "sha256": "f266b3a44a06e05b822af8f04e4111b87f76285448e1f100f4a6915579ad4a02"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/controller/build-postclose.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "Root_publication_confirmation": {
+    "original": {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/publication-owner-confirmation/owner-confirmation.json",
+      "bytes": 1366,
+      "sha256": "cbcc66fa4b0fc6f3e469a7e5dc6db347105d7eb07d333cfcdf9782df17020b80"
+    },
+    "copied": {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/publication-confirmations/ep64-owner-20261025.json",
+      "bytes": 1366,
+      "sha256": "cbcc66fa4b0fc6f3e469a7e5dc6db347105d7eb07d333cfcdf9782df17020b80"
+    },
+    "human_fact_accepted": true,
+    "public_unknown_is_NOT_a_block": true,
+    "recorded_at_retained": "2026-10-25T04:51:08.987879+00:00",
+    "original_ledger_byte_exact": true,
+    "not_backdated": true
+  },
+  "source_modules_byte_exact_R2_Git84": 5,
+  "new_official_price_flow_wire_count": 16,
+  "original_SB_raw_count": 10,
+  "true_official_total_return_index_wire_count": 5,
+  "limitations_for_author": [
+    "Pure builder/isolation PASS is not scanner or public/native/formal acceptance. Existing source admission is still for Root Cloud to connect.",
+    "Original company/SB/MOPS observations are untouched. Market pack retains its PENDING_CHECKER fields.",
+    "MOPS sources were not refetched; postclose generated mops_ir_as_of is this rebuild timestamp, not a claim of complete current IR reading.",
+    "No full MA20/bank refetch here; Cloud may use the original official collectors under Root workorder.",
+    "Do not modify retained preclose, calls, observation fields, old raw or old receipts to pass."
+  ],
+  "exclude_from_Cloud": [
+    "normal-replay-inputs/controller temporary execution process files except listed exact evidence",
+    "all .git/index, objects, credentials, node_modules, audio",
+    "all IG requests/readback transports",
+    "formal-nine-SB-originals.json and ep66-existing-company-cache.json large base64 envelopes; use retained split raw and observation-metadata.json",
+    "unrelated legacy/codebase/candidate reports outside this explicit file list"
+  ],
+  "no_tests_models_product_source_edits_or_canonical_writers": true,
+  "source_cap_reset": false,
+  "published": false
+}

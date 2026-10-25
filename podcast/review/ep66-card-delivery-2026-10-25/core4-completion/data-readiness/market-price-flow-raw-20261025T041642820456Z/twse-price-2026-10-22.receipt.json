@@ -1,0 +1,25 @@
+{
+  "requested_date": "2026-10-22",
+  "kind": "twse-price",
+  "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261022&type=ALLBUT0999&response=json",
+  "method": "GET",
+  "started_utc": "2026-10-25T04:16:44.023785+00:00",
+  "normal_source": "podcast/tools/scan_biaotai.py::fetch_price_day",
+  "source_sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228",
+  "retry_count": 0,
+  "credentials_read": false,
+  "HTTP_status": 200,
+  "response_headers": {
+    "Content-Type": "application/json;charset=UTF-8",
+    "Date": "Sun, 25 Oct 2026 04:16:44 GMT"
+  },
+  "raw_path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/data-readiness/market-price-flow-raw-20261025T041642820456Z/twse-price-2026-10-22.raw",
+  "bytes": 248993,
+  "sha256": "3348a0574662d856c1d2948862641c65fadfb7568576a10298dce5ab71f299b6",
+  "returned_date": "20261022",
+  "normal_parser_rows": 1081,
+  "normal_date_and_parser_PASS": true,
+  "usable": true,
+  "error": null,
+  "finished_utc": "2026-10-25T04:16:44.101566+00:00"
+}

@@ -1,0 +1,154 @@
+{
+  "status": "DOMAIN_SOURCE_SELECTION_FINAL_FOR_SEED",
+  "sealed_ready_manifest_unchanged": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/ready-manifest.json",
+    "bytes": 42056,
+    "sha256": "e3fb1ca2411fac638055ae7edeaeaf9acc9585024b449a0ab5f58a7ee80ccb58"
+  },
+  "review_originals_required_in_replay_view": [
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/editorial-intake.preclose.json",
+      "bytes": 54243,
+      "sha256": "9cd4dd406aa415fcfc53cc33c1aff51d12574fbf5c9bda03b9a5a50b12b16606"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/editorial-intake.postclose-delta.json",
+      "bytes": 3057,
+      "sha256": "3ed42ae27f76ac259ad251b118e7404042cfb63613215c5c4eb487d3c9768414"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/replay-receipt.json",
+      "bytes": 1185,
+      "sha256": "4887a95d3fd1659c2e60cfb8950d25aa3cfbda5c2ea30cc90678f16567ac27c5"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/research-mainline-shadow-issuance.json",
+      "bytes": 11010,
+      "sha256": "0875eaff6362e4e4769a1c9392c302cfbdeac2027513db4e3b23dbee1573d718"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/research-mainline-candidate-universe-2026-10-23.json",
+      "bytes": 23979,
+      "sha256": "26e2916025b2ca190fa32b47cb2a4864ae8e0833577a9378e68245110b7e9bd4"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/research-mainline-trading-calendar-2026-10-23.json",
+      "bytes": 3774,
+      "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/market-pack.json",
+      "bytes": 28204,
+      "sha256": "ac633d2b4556775ca1dc5b9ee398d0a701ef7c124e3bfb0a555d5b21769169fb"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/episode-registry.json",
+      "bytes": 8035,
+      "sha256": "b8d019b3214b32d8739e1607db63b7ab8ef3bb1c905b6c3055b8daf6b167078d"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/tools/episode-types.json",
+      "bytes": 5014,
+      "sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep64/published-calls.json",
+      "bytes": 7827,
+      "sha256": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep64/forecast-contracts.json",
+      "bytes": 4781,
+      "sha256": "991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847"
+    },
+    {
+      "path": "podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast/ep66/publication-confirmations/ep64-owner-20261025.json",
+      "bytes": 1366,
+      "sha256": "cbcc66fa4b0fc6f3e469a7e5dc6db347105d7eb07d333cfcdf9782df17020b80"
+    }
+  ],
+  "do_not_use_Git84_instead_of_formal_registry_or_episode66_snapshots": true,
+  "original_production_receipt": {
+    "path": "podcast/review/ep66-card-delivery-2026-10-25/formal-readback/sources/ep66/production-run-receipt.json",
+    "bytes": 2479,
+    "sha256": "7eedf803eeff96f3b95fe876911ad9224277c278200be10fe39bddcd536f3cc9",
+    "purpose": "provenance-only formal failed run; must include original review path if not already in static65; not promoted or used as new intake schema"
+  },
+  "Git84_existing_readonly_domain": [
+    {
+      "source_kind": "base Git84 existing path; no controller checkout pointer",
+      "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
+      "exists_in_base": true,
+      "bytes": 4960,
+      "sha256": "aecdbf04257605b5f0cbaba23b432c667221c45e8673ee926d2d2f70c8634b48",
+      "consumer_write_mode": "readonly, retain no-history-write/no-policy-ledger-write"
+    },
+    {
+      "source_kind": "base Git84 existing path; no controller checkout pointer",
+      "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "path": "podcast/data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+      "exists_in_base": true,
+      "bytes": 1888,
+      "sha256": "3bfec947e182e656def68193ec906bcd58964d749677b552d6a77512c1d35b3d",
+      "consumer_write_mode": "readonly, retain no-history-write/no-policy-ledger-write"
+    },
+    {
+      "source_kind": "base Git84 existing path; no controller checkout pointer",
+      "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "path": "podcast/data/sector-taxonomy.json",
+      "exists_in_base": true,
+      "bytes": 2470,
+      "sha256": "f4297b2bbf852290aa6f580b262b9b5ae82d729ceadd2bd40129cfae2b274a43",
+      "consumer_write_mode": "readonly, retain no-history-write/no-policy-ledger-write"
+    },
+    {
+      "source_kind": "base Git84 existing path; no controller checkout pointer",
+      "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+      "exists_in_base": true,
+      "bytes": 2156,
+      "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84",
+      "consumer_write_mode": "readonly, retain no-history-write/no-policy-ledger-write"
+    },
+    {
+      "source_kind": "base Git84 existing path; no controller checkout pointer",
+      "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "path": "podcast/tools/biaotai-history.json",
+      "exists_in_base": true,
+      "bytes": 286538,
+      "sha256": "3ff378821a6cbe7d1bd7b731989bc4b5493ebea0be6ab7f2058e5607352359e2",
+      "consumer_write_mode": "readonly, retain no-history-write/no-policy-ledger-write"
+    },
+    {
+      "source_kind": "base Git84 existing path; no controller checkout pointer",
+      "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "path": "podcast/tools/biaotai-policy-ledger.jsonl",
+      "exists_in_base": true,
+      "bytes": 10350750,
+      "sha256": "d8f32c71163259210478ead3c7c6752b1a5d8974efdee2910f47f1919574c626",
+      "consumer_write_mode": "readonly, retain no-history-write/no-policy-ledger-write"
+    }
+  ],
+  "current_FROZEN_issuance_policy_ref": {
+    "path": "data/strategy-evaluation/research-mainline-shadow-policy-v3.json",
+    "version": "research-mainline-shadow-v3",
+    "sha256": "17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84"
+  },
+  "provenance_only_unresolved_absolute_fields": [
+    "physical_replay_root",
+    "source.path pointing to original controller/R2 checkout",
+    "wire_source_path in materialization history; use retained file list for actual payload"
+  ],
+  "Cloud_use": "All operational paths are repo-relative within the sealed input directory. build-postclose.mjs uses relative imports. Never ask Cloud to access /home controller roots.",
+  "wire_and_normal_cache_policy": "Ready manifest lists both wire and normalized cache for direct use; their JSON equality was checked. Cache is normal serialization, not new data or selection.",
+  "prohibited_payloads": [
+    "node_modules",
+    "audio",
+    "credential files",
+    "IG requests/transport",
+    "large formal HTTP/base64 envelopes",
+    "unrelated metadata or whole checkout",
+    "controller temporary process/session files"
+  ]
+}

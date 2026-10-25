@@ -1,0 +1,68 @@
+{
+  "preclose": {
+    "path": "ep66/editorial-intake.preclose.json",
+    "bytes": 54243,
+    "sha256": "9cd4dd406aa415fcfc53cc33c1aff51d12574fbf5c9bda03b9a5a50b12b16606"
+  },
+  "original_source_receipts": [
+    {
+      "id": "provisional_market_pack",
+      "role": "market_context",
+      "path": "ep66/editorial-intake-sources/preclose/market-pack.provisional.json",
+      "sha256": "f58880f5bdb04bf40ab0f7af83f4030508bdca27aef26bc9269a8565450f8bdf",
+      "validation": "PROVISIONAL_PRE_CLOSE"
+    },
+    {
+      "id": "preclose_sector_board",
+      "role": "full_market_candidate_scan",
+      "path": "ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "sha256": "1f26827b04f69a4a406ccf694698a2fa48bfc2c920c0bfca62bec5026be0c6ed",
+      "validation": "PASS_FULL_MARKET"
+    },
+    {
+      "id": "mops_conferences_1",
+      "role": "investor_conference_roster_and_decks",
+      "path": "ep66/editorial-intake-sources/preclose/mops-conferences-sii-202610.json",
+      "sha256": "66e69adb5b29943e33e6bee344c84aaf1a70d1ed62bcac13fe9c5dc3e69733bf",
+      "market": "sii",
+      "year_month": "2026-10"
+    },
+    {
+      "id": "mops_conferences_2",
+      "role": "investor_conference_roster_and_decks",
+      "path": "ep66/editorial-intake-sources/preclose/mops-conferences-otc-202610.json",
+      "sha256": "35b8d3e3c1fa4506e8ed525f45509700bcc26ee06ef385f954656b6351d4571b",
+      "market": "otc",
+      "year_month": "2026-10"
+    },
+    {
+      "id": "tracking_universe",
+      "role": "standing_watchlist",
+      "path": "ep66/editorial-intake-sources/preclose/tracking-universe.snapshot.md",
+      "sha256": "e6f37c02c996d436d236916cf5bc324984cb37114cb7075a9d95645d0c90cc7b",
+      "canonical_source": "workspace:docs/podcast/tracking-universe.md"
+    }
+  ],
+  "current_market_pack": {
+    "path": "ep66/market-pack.json",
+    "sha256": "ac633d2b4556775ca1dc5b9ee398d0a701ef7c124e3bfb0a555d5b21769169fb"
+  },
+  "current_sector_board": {
+    "path": "ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+    "sha256": "1f26827b04f69a4a406ccf694698a2fa48bfc2c920c0bfca62bec5026be0c6ed"
+  },
+  "current_conference_receipts": [
+    {
+      "path": "ep66/editorial-intake-sources/preclose/mops-conferences-sii-202610.json",
+      "sha256": "66e69adb5b29943e33e6bee344c84aaf1a70d1ed62bcac13fe9c5dc3e69733bf",
+      "market": "sii",
+      "year_month": "2026-10"
+    },
+    {
+      "path": "ep66/editorial-intake-sources/preclose/mops-conferences-otc-202610.json",
+      "sha256": "35b8d3e3c1fa4506e8ed525f45509700bcc26ee06ef385f954656b6351d4571b",
+      "market": "otc",
+      "year_month": "2026-10"
+    }
+  ]
+}

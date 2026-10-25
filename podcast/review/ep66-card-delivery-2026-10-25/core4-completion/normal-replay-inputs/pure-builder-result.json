@@ -1,0 +1,29 @@
+{
+  "status": "PURE_BUILDER_OUTPUT_AND_EXISTING_ISOLATION_CHECK_PASS",
+  "started_utc": "2026-10-25T04:58:52.942Z",
+  "finished_utc": "2026-10-25T04:58:53.073Z",
+  "PID": 1315062,
+  "node": "v24.13.1",
+  "public_API": "R2 Git84 buildPostcloseDelta + assertIsolatedReplayRoot",
+  "physical_root": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/.tmp/friday-replay-20261025-core4-normal/docs/self-media/podcast",
+  "postclose": {
+    "path": "ep66/editorial-intake.postclose-delta.json",
+    "bytes": 3057,
+    "sha256": "3ed42ae27f76ac259ad251b118e7404042cfb63613215c5c4eb487d3c9768414",
+    "built_at": "2026-10-25T04:58:52.942Z",
+    "market_before_as_of": "2026-10-22(Thu)",
+    "market_after_as_of": "2026-10-22(Thu)"
+  },
+  "preclose_unchanged": true,
+  "replay_receipt_sha256": "4887a95d3fd1659c2e60cfb8950d25aa3cfbda5c2ea30cc90678f16567ac27c5",
+  "isolation_check": {
+    "sourceEpisode": "ep66",
+    "airDate": "2026-10-23",
+    "replayBuiltAt": "2026-10-25T04:58:53.042Z"
+  },
+  "published": false,
+  "canonical_writes": 0,
+  "product_source_edits": 0,
+  "scanner_executed": false,
+  "source_admission_full_normal_NOT_claimed": true
+}

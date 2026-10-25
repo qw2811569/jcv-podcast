@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-card-delivery-2026-10-25/core4-completion/normal-replay-inputs/build-postclose.mjs"
+  ],
+  "start_utc": "2026-10-25T04:58:52.807908+00:00",
+  "finish_utc": "2026-10-25T04:58:53.095074+00:00",
+  "exit_code": 0,
+  "invoker_bytes": 4184,
+  "invoker_sha256": "c1efa3f407cece9f97a56a07a3ebf1fe5e51d5da925a5d260479ca4c78253345",
+  "stdout_sha256": "f266b3a44a06e05b822af8f04e4111b87f76285448e1f100f4a6915579ad4a02",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "attempt": 1,
+  "pure_producer_invocation_not_test_suite": true
+}
