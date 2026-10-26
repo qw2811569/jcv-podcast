@@ -1,0 +1,20 @@
+{
+  "at_utc": "2026-10-26T14:32:18.782445+00:00",
+  "decision": "ACCEPT_NARROW_SOURCE_ONLY",
+  "task_id": "task_e_6adf61ff029c8323ab6ba14799d1929d",
+  "native_candidate_tree": "cea178d14a9806ab8a828437d67f8df05829367d",
+  "product_paths": [
+    ".github/workflows/podcast-desktop-preflight.yml"
+  ],
+  "root_read_complete_yaml_verifier_and_both_receipts": true,
+  "pi_result": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/ci-source-review-result.json",
+  "retained_P2": [
+    "verifier does not census untracked/full tree; native inventory supplies actual scope",
+    "author receipts omit cwd; no invented historic invocation"
+  ],
+  "hosted_platform_load_and_capacity": "PENDING",
+  "suite_result": "PENDING",
+  "actual_parallel": "PENDING",
+  "required4_native_formal": "HELD_UNCHANGED",
+  "next": "One feature push automatic hosted trial; inspect before any dispatch."
+}

@@ -1,0 +1,22 @@
+{
+  "capacity_status": "HOSTED_CAPACITY_PENDING",
+  "command": "python3 -I -B -",
+  "delivery_status": "SOURCE_ONLY",
+  "ended_at_utc": "2026-10-26T14:24:09.744098023Z",
+  "exit_code": 0,
+  "phase": "final",
+  "pid": 5168,
+  "protected_after_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-preflight/final/protected-after.sha256",
+  "protected_before_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-preflight/final/protected-before.sha256",
+  "python_version": "Python 3.11.15",
+  "schema": "p3-desktop-ci-preflight-static-validation/v1",
+  "scope": "STATIC_ONLY_NOT_YAML_PARSER_OR_HOSTED_OR_NATIVE_PROOF",
+  "started_at_utc": "2026-10-26T14:24:07.714419709Z",
+  "status": "PASS_EXACT_FIXED_WORKFLOW_STATIC_CONTRACT",
+  "stderr_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-preflight/final/stderr.txt",
+  "stdin_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-preflight/verifier.stdin.py",
+  "stdin_sha256": "69cd7290c53070f713458f0243783c09839b7fbb8bab6b33938c2d5561e0fd43",
+  "stdout_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-preflight/final/stdout.txt",
+  "yaml_after_sha256": "2cf7b354cf26db509318425f0a5444d597ccc61e25c832e1a0ed21a45e95d1d5",
+  "yaml_before_sha256": "2cf7b354cf26db509318425f0a5444d597ccc61e25c832e1a0ed21a45e95d1d5"
+}
