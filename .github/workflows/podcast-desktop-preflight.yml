@@ -1,0 +1,76 @@
+name: podcast-desktop-preflight
+
+'on':
+  workflow_dispatch:
+
+concurrency:
+  group: podcast-desktop-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  focused-contracts:
+    name: ${{ matrix.lane }} (supplemental)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - lane: calendar
+            tests: >-
+              podcast/tools/prepare-research-mainline-calendar.test.mjs
+              podcast/tools/record-research-mainline-missed.test.mjs
+              podcast/tools/lib/prior-debt-context.test.mjs
+          - lane: desktop
+            tests: >-
+              podcast/tools/lib/podcast-source-freeze.test.mjs
+              podcast/tools/lib/author-resume-authority.test.mjs
+              podcast/tools/ep65-writer-cap.test.mjs
+              podcast/tools/ep65-writer-stream.test.mjs
+              podcast/tools/ep65-writer-recovery.test.mjs
+          - lane: receipts
+            tests: >-
+              podcast/tools/run-cowork-handoff.test.mjs
+              podcast/tools/run-podcast-inbox-job.test.mjs
+              podcast/tools/cowork-receipt-freshness.test.mjs
+              podcast/tools/lib/cowork-handoff-receipt.test.mjs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.1'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Identify supplemental checkout
+        env:
+          PREFLIGHT_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          printf 'scope=SUPPLEMENTAL_PREFLIGHT_ONLY\nsource_head=%s\n' "$PREFLIGHT_SOURCE_HEAD"
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --version
+          python3 --version
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run complete named supplemental group
+        env:
+          PREFLIGHT_TEST_FILES: ${{ matrix.tests }}
+        run: |
+          read -r -a test_files <<< "$PREFLIGHT_TEST_FILES"
+          test "${#test_files[@]}" -gt 0
+          for test_file in "${test_files[@]}"; do
+            test -f "$test_file"
+          done
+          node --test --test-concurrency=1 "${test_files[@]}"
