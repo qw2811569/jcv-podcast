@@ -94,63 +94,145 @@ class TempCase(unittest.TestCase):
 
 class SupervisorContracts(TempCase):
     def test_finalizer_real_normal_and_monitor_fault(self) -> None:
+        evidence_root = (REPO / "podcast/review/system-completion-2026-10-26/desktop-ready/"
+                         "cloud-results/ci-native-handshake-proof/raw")
+        evidence_root.mkdir(parents=True, exist_ok=True)
+        run_root = evidence_root / f"run-{time.time_ns()}-{os.getpid()}"
+        run_root.mkdir()
         for mode in ("setpgrp", "setsid"):
             for monitor_fault in (False, True):
                 with self.subTest(mode=mode, monitor_fault=monitor_fault):
                     fixture = self.temp / f"fixture-{mode}-{monitor_fault}"
                     fixture.mkdir()
-                    release = fixture / "release"
+                    allow_escape = fixture / "allow_escape"
+                    allow_parent_exit = fixture / "allow_parent_exit"
                     child_code = f'''import os,pathlib,sys,time
-p=pathlib.Path(sys.argv[1]); p.joinpath('grandchild').write_text(str(os.getpid()))
-while not p.joinpath('release').exists(): time.sleep(.005)
-os.{mode}(); time.sleep(30)
+p=pathlib.Path(sys.argv[1]); pid=os.getpid()
+def ticks(): return int(pathlib.Path('/proc/self/stat').read_text().rsplit(')',1)[1].split()[19])
+p.joinpath('grandchild').write_text(__import__('json').dumps({{'pid':pid,'start_ticks':ticks()}}))
+while not p.joinpath('allow_escape').exists(): time.sleep(.005)
+os.{mode}()
+p.joinpath('escape_ack').write_text(__import__('json').dumps({{'pid':pid,'start_ticks':ticks(),'pgid':os.getpgrp(),'sid':os.getsid(0),'mode':'{mode}'}}))
+time.sleep(30)
 '''
                     parent_code = r'''import pathlib,subprocess,sys,time
 p=pathlib.Path(sys.argv[1]); code=sys.argv[2]
 subprocess.Popen([sys.executable,'-I','-B','-c',code,str(p)])
-p.joinpath('parent').write_text(str(__import__('os').getpid()))
-while not p.joinpath('release').exists(): time.sleep(.005)
+p.joinpath('tree').write_text(str(__import__('os').getpid()))
+while not p.joinpath('allow_parent_exit').exists(): time.sleep(.005)
 '''
                     barrier_code = r'''import pathlib,sys,time
 p=pathlib.Path(sys.argv[1]); name=sys.argv[2]; p.joinpath(name).write_text(str(__import__('os').getpid()))
-while not p.joinpath('release').exists(): time.sleep(.005)
+while not p.joinpath('allow_parent_exit').exists(): time.sleep(.005)
 '''
                     specs = [{"name": "tree", "argv": py(parent_code) + [str(fixture), child_code]}]
                     specs += [{"name": name, "argv": py(barrier_code) + [str(fixture), name]} for name in ("peer1", "peer2")]
                     foreign = subprocess.Popen(py("import time;time.sleep(30)"), start_new_session=True)
-                    released = injected = False
+                    foreign_before = SUP.proc_identity(foreign.pid)
+                    observed: dict[str, object] = {
+                        "mode": mode, "monitor_fault": monitor_fault,
+                        "foreign_before": foreign_before, "events": [],
+                    }
+                    escaped = parent_released = fault_armed = injected = False
+                    original_discover = SUP.discover_owned
+
+                    def observed_discover(runs):
+                        nonlocal escaped, parent_released, fault_armed
+                        table = original_discover(runs)
+                        ready = all((fixture / name).exists() for name in ("tree", "peer1", "peer2", "grandchild"))
+                        if ready:
+                            grand = json.loads((fixture / "grandchild").read_text())
+                            tree = next(run for run in runs if run["name"] == "tree")
+                            identity = tree["owned"].get(grand["pid"])
+                            edge = next((edge for edge in tree["provenance"]
+                                         if edge["child"]["pid"] == grand["pid"]), None)
+                            direct = {run["name"]: SUP.proc_identity(run["pid"]) for run in runs}
+                            if (not escaped and identity and edge
+                                    and identity["start_ticks"] == grand["start_ticks"]
+                                    and edge["child"]["start_ticks"] == grand["start_ticks"]
+                                    and edge["parent"]["pid"] == tree["pid"]
+                                    and edge["parent"]["start_ticks"] == tree["identity"]["start_ticks"]
+                                    and all(direct.values())):
+                                observed["discover_before_escape"] = {"grandchild": grand, "identity": identity,
+                                                                       "edge": edge, "direct": direct}
+                                observed["events"].append("original_discover_proved_edge_before_allow_escape")
+                                allow_escape.write_text("go")
+                                escaped = True
+                        if escaped and (fixture / "escape_ack").exists() and not fault_armed:
+                            ack = json.loads((fixture / "escape_ack").read_text())
+                            live = SUP.proc_identity(ack["pid"])
+                            tree = next(run for run in runs if run["name"] == "tree")
+                            direct = {run["name"]: SUP.proc_identity(run["pid"]) for run in runs}
+                            old_sid = tree["identity"]["session"]
+                            group_ok = (ack["pgid"] == ack["pid"] and
+                                        (ack["sid"] == ack["pid"] if mode == "setsid" else ack["sid"] == old_sid))
+                            if (live and live["start_ticks"] == ack["start_ticks"]
+                                    and live["pgrp"] == ack["pgid"] and live["session"] == ack["sid"]
+                                    and group_ok and all(direct.values())):
+                                observed["escape_ack"] = ack
+                                observed["escape_proc_readback"] = live
+                                observed["direct_alive_after_escape"] = direct
+                                observed["events"].append("escape_ack_and_proc_identity_verified")
+                                fault_armed = True
+                                if not monitor_fault:
+                                    allow_parent_exit.write_text("go")
+                                    parent_released = True
+                                    observed["events"].append("allow_parent_exit_released_after_escape_ack")
+                        return table
 
                     def fault(point):
-                        nonlocal released, injected
-                        if point == "after_discover" and (fixture / "grandchild").exists() and not released:
-                            release.write_text("go")
-                            released = True
-                            if monitor_fault:
-                                injected = True
-                                raise OSError("narrow monitor fault after provenance handshake")
-                        elif point == "monitor" and monitor_fault and released and not injected:
+                        nonlocal injected
+                        if point == "monitor" and monitor_fault and fault_armed and not injected:
                             injected = True
+                            observed["events"].append("next_monitor_fault_injected_while_parents_held")
                             raise OSError("narrow monitor fault after provenance handshake")
+                    status = receipt = log = None
+                    output = None
                     try:
+                        SUP.discover_owned = observed_discover
                         status, receipt, log = self.run_sup(specs, require_overlap=True,
                                                             term_grace_seconds=.05, fault=fault)
-                        self.assertTrue(released, receipt)
-                        self.assertTrue(any(g["provenance"] for g in receipt["groups"]), receipt)
-                        provenance = next(g["provenance"] for g in receipt["groups"] if g["provenance"])
-                        self.assertTrue(all(edge["parent"]["start_ticks"] > 0 for edge in provenance), provenance)
+                        output = Path(receipt["output"])
+                        observed["foreign_after"] = SUP.proc_identity(foreign.pid)
+                        observed["foreign_alive_after_supervisor"] = foreign.poll() is None
+                        observed["status"] = status
+                        observed["receipt"] = receipt
+                        observed["log_sha256"] = hashlib.sha256(log.encode()).hexdigest()
+                        case_root = run_root / f"{mode}-{'fault' if monitor_fault else 'normal'}"
+                        case_root.mkdir()
+                        (case_root / "observer.json").write_text(json.dumps(observed, indent=2, sort_keys=True) + "\n")
+                        (case_root / "capture.log").write_text(log)
+                        for group in receipt["groups"]:
+                            for stream in ("stdout", "stderr"):
+                                data = reconstruct(group[stream])
+                                (case_root / f"{group['name']}.{stream}.bin").write_bytes(data)
+                                self.assertEqual(parse_frames(log)[("stream", f"{group['name']}.{stream}")], data)
+                        (case_root / "receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+                        self.assertTrue(escaped and fault_armed, receipt)
+                        self.assertEqual(set(observed["discover_before_escape"]["direct"]), {"tree", "peer1", "peer2"})
+                        grand = observed["discover_before_escape"]["grandchild"]
+                        reaps = [item for item in receipt["finalizer"]["adopted_reaps"]
+                                 if item["identity"]["pid"] == grand["pid"]]
+                        self.assertEqual(len(reaps), 1, receipt)
+                        self.assertEqual(reaps[0].get("waited"), grand["pid"], reaps)
                         self.assertTrue(receipt["finalizer"]["complete"], receipt)
                         self.assertEqual(receipt["finalizer"]["residual"], [], receipt)
                         self.assertEqual(receipt["finalizer"]["unknown_adopted"], [], receipt)
                         self.assertTrue(all(item["waited"] for item in receipt["finalizer"]["direct_results"]), receipt)
-                        self.assertTrue(receipt["finalizer"]["adopted_reaps"], receipt)
                         self.assertIsNone(foreign.poll(), receipt)
+                        self.assertEqual(observed["foreign_before"], observed["foreign_after"])
                         self.assertEqual(json.loads(parse_frames(log)[("receipt", "supervisor")]), receipt)
                         if monitor_fault:
+                            self.assertFalse(parent_released)
+                            self.assertTrue(injected)
                             self.assertNotEqual(status, 0, receipt)
                             self.assertEqual(receipt["primary_failure"]["kind"], "exception", receipt)
                         else:
+                            self.assertTrue(parent_released)
                             self.assertEqual(status, 0, receipt)
+                            self.assertEqual({item["exit"] for item in receipt["finalizer"]["direct_results"]}, {0})
                     finally:
+                        SUP.discover_owned = original_discover
                         if foreign.poll() is None:
                             os.killpg(foreign.pid, signal.SIGKILL)
                         foreign.wait()
