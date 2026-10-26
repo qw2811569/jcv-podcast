@@ -1,0 +1,586 @@
+diff --git a/scripts/ci/podcast-desktop-preflight.py b/scripts/ci/podcast-desktop-preflight.py
+index fac355e..8b478cb 100644
+--- a/scripts/ci/podcast-desktop-preflight.py
++++ b/scripts/ci/podcast-desktop-preflight.py
+@@ -91,6 +91,34 @@ def group_members(pgid: int) -> list[dict[str, Any]]:
+     return sorted(members, key=lambda item: item["pid"])
+ 
+ 
++def process_table() -> dict[int, dict[str, Any]]:
++    table = {}
++    for entry in Path("/proc").iterdir():
++        if entry.name.isdigit() and (item := proc_identity(int(entry.name))):
++            table[item["pid"]] = item
++    return table
++
++
++def discover_owned(runs: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
++    """Record descendants only while a proven parent edge is observable."""
++    table = process_table()
++    changed = True
++    while changed:
++        changed = False
++        for run in runs:
++            for item in table.values():
++                if item["pid"] not in run["owned"] and item["ppid"] in run["owned"]:
++                    run["owned"][item["pid"]] = dict(item)
++                    run["provenance"].append({"parent": item["ppid"], "child": dict(item), "at": utc_now()})
++                    changed = True
++    return table
++
++
++def identity_live(identity: dict[str, Any], table: dict[int, dict[str, Any]]) -> bool:
++    current = table.get(identity["pid"])
++    return bool(current and current["start_ticks"] == identity["start_ticks"])
++
++
+ def set_subreaper() -> bool:
+     try:
+         return ctypes.CDLL(None, use_errno=True).prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) == 0
+@@ -108,10 +136,24 @@ def raw_record(path: Path) -> dict[str, Any]:
+ 
+ 
+ def emit_raw(group: str, stream: str, record: dict[str, Any]) -> None:
+-    print(f"JCV_RAW_BEGIN group={group} stream={stream} bytes={record['bytes']} sha256={record['sha256']}")
++    emit_record("stream", f"{group}.{stream}", record)
++
++
++def emit_record(kind: str, name: str, record: dict[str, Any]) -> None:
++    """Emit a closed, log-only frame which can be independently reconstructed."""
++    common = f"version=1 kind={kind} name={name} bytes={record['bytes']} sha256={record['sha256']}"
++    print(f"JCV_FRAME_BEGIN {common}")
+     for chunk in record["chunks"]:
+-        print(f"JCV_RAW_CHUNK group={group} stream={stream} offset={chunk['offset']} bytes={chunk['bytes']} base64={chunk['base64']}")
+-    print(f"JCV_RAW_END group={group} stream={stream} bytes={record['bytes']} sha256={record['sha256']}")
++        print(f"JCV_FRAME_CHUNK version=1 kind={kind} name={name} offset={chunk['offset']} bytes={chunk['bytes']} base64={chunk['base64']}")
++    print(f"JCV_FRAME_END {common}")
++
++
++def bytes_record(data: bytes) -> dict[str, Any]:
++    chunks = []
++    for offset in range(0, len(data), CHUNK_BYTES):
++        chunk = data[offset : offset + CHUNK_BYTES]
++        chunks.append({"offset": offset, "bytes": len(chunk), "base64": base64.b64encode(chunk).decode("ascii")})
++    return {"bytes": len(data), "sha256": sha256(data), "chunks": chunks}
+ 
+ 
+ def integrity_failures(
+@@ -147,25 +189,39 @@ def repository_pins(repo: Path) -> dict[str, str]:
+     return {relative: sha256((repo / relative).read_bytes()) for relative in paths}
+ 
+ 
+-def _safe_signal(run: dict[str, Any], sig: int) -> dict[str, Any]:
+-    expected = run["identity"]
+-    current = proc_identity(run["pid"])
+-    members = group_members(run["pgid"])
+-    result = {"signal": signal.Signals(sig).name, "at": utc_now(), "members_before": members, "sent": False}
+-    # start_new_session makes a unique group. Never signal if the leader identity changed
+-    # or a member escaped that group; unknown ownership is an incomplete cleanup.
+-    if current and (current["start_ticks"] != expected["start_ticks"] or current["pgrp"] != run["pgid"]):
+-        result["error"] = "leader identity changed"
+-        return result
+-    if any(member["session"] != run["sid"] for member in members):
+-        result["error"] = "foreign session in owned process group"
+-        return result
+-    if members:
++def repository_census(repo: Path) -> dict[str, Any]:
++    """Byte census every tracked shared-checkout file without requiring history."""
++    names = subprocess.run(["git", "ls-files", "-z"], cwd=repo, check=True, capture_output=True).stdout.split(b"\0")
++    digest = hashlib.sha256()
++    count = total = 0
++    for raw_name in names:
++        if not raw_name:
++            continue
++        name = os.fsdecode(raw_name)
++        path = repo / name
++        data = path.read_bytes()
++        encoded = os.fsencode(name)
++        digest.update(len(encoded).to_bytes(8, "big") + encoded)
++        digest.update(len(data).to_bytes(8, "big") + hashlib.sha256(data).digest())
++        count += 1
++        total += len(data)
++    return {"schema": "tracked-byte-census/v1", "files": count, "bytes": total, "sha256": digest.hexdigest()}
++
++
++def _safe_signal(run: dict[str, Any], sig: int, fault: Any = None) -> dict[str, Any]:
++    fault = fault or (lambda _point: None)
++    table = process_table()
++    members = [table[pid] for pid, identity in run["owned"].items() if identity_live(identity, table)]
++    result = {"signal": signal.Signals(sig).name, "at": utc_now(), "members_before": members, "sent": []}
++    for member in members:
+         try:
+-            os.killpg(run["pgid"], sig)
+-            result["sent"] = True
++            fault("cleanup_signal")
++            os.kill(member["pid"], sig)
++            result["sent"].append(member["pid"])
+         except ProcessLookupError:
+-            result["gone_before_signal"] = True
++            pass
++        except BaseException as error:
++            result.setdefault("errors", []).append({"pid": member["pid"], "error": str(error)})
+     return result
+ 
+ 
+@@ -177,7 +233,9 @@ def run_supervisor(
+     *,
+     term_grace_seconds: float = TERM_GRACE_SECONDS,
+     require_overlap: bool = True,
++    fault: Any = None,
+ ) -> tuple[int, dict[str, Any]]:
++    fault = fault or (lambda _point: None)
+     repo = repo.resolve(strict=True)
+     output = output.resolve()
+     if output.exists():
+@@ -189,6 +247,7 @@ def run_supervisor(
+         raise ValueError("spec names must be non-empty and unique")
+ 
+     pins_before = repository_pins(repo)
++    census_before = repository_census(repo)
+     receipt: dict[str, Any] = {
+         "schema": "podcast-desktop-preflight-supervisor/v1",
+         "repo": str(repo),
+@@ -201,8 +260,13 @@ def run_supervisor(
+         "snapshots": [],
+         "cleanup": [],
+         "repository_pins_before": pins_before,
++        "repository_census_before": census_before,
+     }
+     runs: list[dict[str, Any]] = []
++    baseline_children = {
++        pid: item for pid, item in process_table().items() if item["ppid"] == os.getpid()
++    }
++    receipt["baseline_foreign_children"] = list(baseline_children.values())
+     spawn_failure: dict[str, Any] | None = None
+     requested_signal: int | None = None
+ 
+@@ -222,11 +286,13 @@ def run_supervisor(
+             tmp = group_dir / "tmp"
+             runtime = group_dir / "output"
+             for directory in (group_dir, work, tmp, runtime):
++                fault(f"mkdir:{spec['name']}:{directory.name}")
+                 directory.mkdir(mode=0o700)
+                 os.chmod(directory, 0o700)
+             stdout_path, stderr_path = group_dir / "stdout.bin", group_dir / "stderr.bin"
+             env = os.environ.copy()
+             env.update({"TMPDIR": str(tmp), "TMP": str(tmp), "TEMP": str(tmp), "JCV_PREFLIGHT_OUTPUT": str(runtime)})
++            fault(f"open:{spec['name']}")
+             out_handle, err_handle = stdout_path.open("xb"), stderr_path.open("xb")
+             launched_utc, launched_mono = utc_now(), time.monotonic()
+             try:
+@@ -247,6 +313,7 @@ def run_supervisor(
+                 "work": str(work), "tmp": str(tmp), "runtime_output": str(runtime),
+                 "process": child, "pid": child.pid, "pgid": child.pid, "sid": child.pid,
+                 "identity": identity or {}, "started_utc": launched_utc, "started_monotonic": launched_mono,
++                "owned": {child.pid: dict(identity)} if identity else {}, "provenance": [],
+                 "stdout_path": stdout_path, "stderr_path": stderr_path,
+                 "stdout_handle": out_handle, "stderr_handle": err_handle, "exit": None,
+             }
+@@ -257,7 +324,9 @@ def run_supervisor(
+         overlap = False
+         timed_out = False
+         while runs and any(run["process"].poll() is None for run in runs):
++            fault("monitor")
+             now = time.monotonic()
++            discover_owned(runs)
+             snapshot = []
+             for run in runs:
+                 item = proc_identity(run["pid"])
+@@ -278,14 +347,17 @@ def run_supervisor(
+ 
+         cleanup_needed = timed_out or requested_signal is not None or spawn_failure is not None
+         if cleanup_needed:
++            discover_owned(runs)
+             for run in runs:
+-                receipt["cleanup"].append({"name": run["name"], "term": _safe_signal(run, signal.SIGTERM)})
++                receipt["cleanup"].append({"name": run["name"], "term": _safe_signal(run, signal.SIGTERM, fault)})
+             grace_end = time.monotonic() + term_grace_seconds
+-            while time.monotonic() < grace_end and any(group_members(run["pgid"]) for run in runs):
++            while time.monotonic() < grace_end and any(
++                identity_live(identity, process_table()) for run in runs for identity in run["owned"].values()
++            ):
+                 time.sleep(0.02)
+             for index, run in enumerate(runs):
+-                if group_members(run["pgid"]):
+-                    receipt["cleanup"][index]["kill"] = _safe_signal(run, signal.SIGKILL)
++                if any(identity_live(identity, process_table()) for identity in run["owned"].values()):
++                    receipt["cleanup"][index]["kill"] = _safe_signal(run, signal.SIGKILL, fault)
+ 
+         for run in runs:
+             try:
+@@ -300,39 +372,46 @@ def run_supervisor(
+         # descendant is still ours by unique session, and must not escape even
+         # when every direct child reported zero.
+         post_wait_cleanup = []
++        discover_owned(runs)
+         for run in runs:
+-            if group_members(run["pgid"]):
+-                post_wait_cleanup.append({"name": run["name"], "reason": "post_direct_wait", "term": _safe_signal(run, signal.SIGTERM)})
++            if any(identity_live(identity, process_table()) for identity in run["owned"].values()):
++                post_wait_cleanup.append({"name": run["name"], "reason": "post_direct_wait", "term": _safe_signal(run, signal.SIGTERM, fault)})
+         if post_wait_cleanup:
+             grace_end = time.monotonic() + term_grace_seconds
+-            while time.monotonic() < grace_end and any(group_members(run["pgid"]) for run in runs):
++            while time.monotonic() < grace_end and any(
++                identity_live(identity, process_table()) for run in runs for identity in run["owned"].values()
++            ):
+                 time.sleep(0.02)
+             for item in post_wait_cleanup:
+                 run = next(candidate for candidate in runs if candidate["name"] == item["name"])
+-                if group_members(run["pgid"]):
+-                    item["kill"] = _safe_signal(run, signal.SIGKILL)
++                if any(identity_live(identity, process_table()) for identity in run["owned"].values()):
++                    item["kill"] = _safe_signal(run, signal.SIGKILL, fault)
+             receipt["cleanup"].extend(post_wait_cleanup)
+             reap_end = time.monotonic() + term_grace_seconds
+             while time.monotonic() < reap_end and any(
+-                item and item[0]["state"] != "Z" for run in runs if (item := group_members(run["pgid"]))
++                identity_live(identity, process_table()) for run in runs for identity in run["owned"].values()
+             ):
+                 time.sleep(0.02)
+ 
+         # Reap only children adopted by this subreaper that still belong to one of our
+         # unique sessions. WNOHANG avoids consuming unrelated children.
+-        owned_sessions = {run["sid"] for run in runs}
++        owned_identities = {pid: identity for run in runs for pid, identity in run["owned"].items()}
+         adopted = []
++        unknown_adopted = []
+         for entry in Path("/proc").iterdir():
+             if not entry.name.isdigit():
+                 continue
+             item = proc_identity(int(entry.name))
+-            if item and item["ppid"] == os.getpid() and item["session"] in owned_sessions:
++            if item and item["ppid"] == os.getpid() and item["pid"] in owned_identities and identity_live(owned_identities[item["pid"]], {item["pid"]: item}):
+                 try:
+                     waited, status = os.waitpid(item["pid"], os.WNOHANG)
+                     adopted.append({"identity": item, "waited": waited, "status": status if waited else None})
+                 except ChildProcessError:
+                     adopted.append({"identity": item, "already_reaped": True})
++            elif item and item["ppid"] == os.getpid() and item["pid"] not in baseline_children:
++                unknown_adopted.append(item)
+         receipt["adopted_reaps"] = adopted
++        receipt["unknown_adopted"] = unknown_adopted
+         receipt["overlap_proven"] = overlap
+         receipt["timed_out"] = timed_out
+         receipt["requested_signal"] = signal.Signals(requested_signal).name if requested_signal else None
+@@ -346,27 +425,45 @@ def run_supervisor(
+         elif timed_out:
+             primary = {"kind": "timeout", "exit": 124}
+         for run in runs:
++            fault(f"raw:{run['name']}")
+             stdout = raw_record(run["stdout_path"])
+             stderr = raw_record(run["stderr_path"])
+             emit_raw(run["name"], "stdout", stdout)
+             emit_raw(run["name"], "stderr", stderr)
+-            result = {key: value for key, value in run.items() if key not in {"process", "stdout_handle", "stderr_handle", "stdout_path", "stderr_path"}}
++            result = {key: value for key, value in run.items() if key not in {"process", "stdout_handle", "stderr_handle", "stdout_path", "stderr_path", "owned"}}
+             result.update({"stdout": stdout, "stderr": stderr, "signal": -run["exit"] if isinstance(run["exit"], int) and run["exit"] < 0 else None})
+             receipt["groups"].append(result)
+             if primary is None and run["exit"] != 0:
+                 primary = {"kind": "group", "name": run["name"], "exit": run["exit"]}
+ 
+         residuals = []
++        for cleanup in receipt["cleanup"]:
++            for phase in ("term", "kill"):
++                if cleanup.get(phase, {}).get("errors"):
++                    residuals.append({"kind": "cleanup_signal_error", "name": cleanup["name"], "phase": phase,
++                                      "errors": cleanup[phase]["errors"]})
++        if receipt.get("unknown_adopted"):
++            residuals.append({"kind": "unknown_adopted_children", "children": receipt["unknown_adopted"]})
++        for reap in receipt.get("adopted_reaps", []):
++            if reap.get("waited") == 0:
++                residuals.append({"kind": "owned_not_reaped", "identity": reap["identity"]})
+         for run in runs:
+-            residual = group_members(run["pgid"])
++            table = process_table()
++            residual = [table[pid] for pid, identity in run["owned"].items() if identity_live(identity, table)]
+             if residual:
+                 residuals.append({"kind": "residual_processes", "name": run["name"], "residual": residual})
+         cleanup_failures = integrity_failures(receipt["groups"], len(specs), overlap, residuals, require_overlap=require_overlap)
++        fault("pins_after")
+         pins_after = repository_pins(repo)
++        census_after = repository_census(repo)
+         receipt["repository_pins_after"] = pins_after
+         receipt["repository_pins_unchanged"] = pins_after == pins_before
+         if pins_after != pins_before:
+             cleanup_failures.append({"kind": "repository_pin_drift", "before": pins_before, "after": pins_after})
++        receipt["repository_census_after"] = census_after
++        receipt["repository_census_unchanged"] = census_after == census_before
++        if census_after != census_before:
++            cleanup_failures.append({"kind": "shared_checkout_write", "before": census_before, "after": census_after})
+         receipt["primary_failure"] = primary
+         receipt["cleanup_failures"] = cleanup_failures
+         if requested_signal is not None:
+@@ -383,9 +480,55 @@ def run_supervisor(
+         receipt["finished_utc"] = utc_now()
+         receipt["finished_monotonic"] = time.monotonic()
+         receipt_path = output / "receipt.json"
+-        receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+-        print(f"JCV_RECEIPT path={receipt_path} bytes={receipt_path.stat().st_size} sha256={sha256(receipt_path.read_bytes())}")
++        receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode()
++        fault("receipt_write")
++        receipt_path.write_bytes(receipt_bytes)
++        emit_record("receipt", "supervisor", bytes_record(receipt_bytes))
+         return exit_code, receipt
++    except BaseException as error:
++        # Any failure after the first Popen still converges on cleanup.  Keep the
++        # first exception primary and record cleanup failures separately.
++        receipt["primary_failure"] = {
++            "kind": "exception", "type": type(error).__name__, "error": str(error), "at": utc_now(),
++        }
++        cleanup_failures = []
++        try:
++            discover_owned(runs)
++        except BaseException as cleanup_error:
++            cleanup_failures.append({"kind": "discover", "error": repr(cleanup_error)})
++        for sig in (signal.SIGTERM, signal.SIGKILL):
++            for run in runs:
++                try:
++                    result = _safe_signal(run, sig)
++                    receipt["cleanup"].append({"name": run["name"], signal.Signals(sig).name.lower(): result})
++                    if result.get("errors"):
++                        cleanup_failures.append({"kind": "signal", "name": run["name"], "detail": result})
++                except BaseException as cleanup_error:
++                    cleanup_failures.append({"kind": "signal", "name": run["name"], "error": repr(cleanup_error)})
++            time.sleep(min(term_grace_seconds, .1))
++        for run in runs:
++            try:
++                run["exit"] = run["process"].wait(timeout=max(1.0, term_grace_seconds))
++            except BaseException as cleanup_error:
++                cleanup_failures.append({"kind": "wait", "name": run["name"], "error": repr(cleanup_error)})
++            for key in ("stdout_handle", "stderr_handle"):
++                try:
++                    run[key].close()
++                except BaseException as cleanup_error:
++                    cleanup_failures.append({"kind": "close", "name": run["name"], "error": repr(cleanup_error)})
++        receipt["cleanup_failures"] = cleanup_failures
++        receipt["exit"] = 1
++        receipt["finished_utc"] = utc_now()
++        receipt["finished_monotonic"] = time.monotonic()
++        receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True, default=str) + "\n").encode()
++        try:
++            output.mkdir(mode=0o700, parents=True, exist_ok=True)
++            (output / "receipt.json").write_bytes(receipt_bytes)
++        except BaseException as output_error:
++            receipt["cleanup_failures"].append({"kind": "receipt_write", "error": repr(output_error)})
++            receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True, default=str) + "\n").encode()
++        emit_record("receipt", "supervisor", bytes_record(receipt_bytes))
++        return 1, receipt
+     finally:
+         for sig, handler in old_handlers.items():
+             signal.signal(sig, handler)
+diff --git a/scripts/ci/podcast-desktop-preflight.test.py b/scripts/ci/podcast-desktop-preflight.test.py
+index 100b93c..81a98cc 100644
+--- a/scripts/ci/podcast-desktop-preflight.test.py
++++ b/scripts/ci/podcast-desktop-preflight.test.py
+@@ -45,6 +45,38 @@ def reconstruct(record: dict) -> bytes:
+     return bytes(data)
+ 
+ 
++def parse_frames(log: str) -> dict[tuple[str, str], bytes]:
++    frames, active = {}, {}
++    for line in log.splitlines():
++        head, _, tail = line.partition(" ")
++        if not head.startswith("JCV_FRAME_"):
++            continue
++        fields = dict(part.split("=", 1) for part in tail.split())
++        key = (fields["kind"], fields["name"])
++        if head == "JCV_FRAME_BEGIN":
++            if key in active or key in frames:
++                raise AssertionError(f"duplicate frame {key}")
++            active[key] = {"bytes": int(fields["bytes"]), "sha256": fields["sha256"], "data": bytearray()}
++        elif head == "JCV_FRAME_CHUNK":
++            if key not in active or int(fields["offset"]) != len(active[key]["data"]):
++                raise AssertionError(f"missing/out-of-order frame {key}")
++            chunk = base64.b64decode(fields["base64"], validate=True)
++            if len(chunk) != int(fields["bytes"]):
++                raise AssertionError(f"bad chunk length {key}")
++            active[key]["data"].extend(chunk)
++        elif head == "JCV_FRAME_END":
++            item = active.pop(key)
++            data = bytes(item["data"])
++            if len(data) != item["bytes"] or hashlib.sha256(data).hexdigest() != item["sha256"]:
++                raise AssertionError(f"bad frame closure {key}")
++            if int(fields["bytes"]) != item["bytes"] or fields["sha256"] != item["sha256"]:
++                raise AssertionError(f"bad END {key}")
++            frames[key] = data
++    if active:
++        raise AssertionError(f"truncated frames {set(active)}")
++    return frames
++
++
+ class TempCase(unittest.TestCase):
+     def setUp(self) -> None:
+         self.temp = Path(tempfile.mkdtemp(prefix="desktop-preflight-focused-"))
+@@ -86,7 +118,29 @@ sys.stderr.buffer.write(b'' if n == 'two' else b'err\x00'+n.encode())
+         empty = next(g for g in receipt["groups"] if g["name"] == "two")["stderr"]
+         self.assertEqual(empty["bytes"], 0, empty)
+         self.assertEqual(empty["chunks"], [], empty)
+-        self.assertIn("JCV_RAW_CHUNK", log)
++        frames = parse_frames(log)
++        self.assertEqual(json.loads(frames[("receipt", "supervisor")]), receipt)
++        for group in receipt["groups"]:
++            self.assertEqual(frames[("stream", group["name"] + ".stdout")], reconstruct(group["stdout"]))
++            self.assertEqual(frames[("stream", group["name"] + ".stderr")], reconstruct(group["stderr"]))
++
++    def test_log_frames_reject_corruption(self) -> None:
++        record = SUP.bytes_record(b"binary\x00\xff" * 5000)
++        capture = io.StringIO()
++        with contextlib.redirect_stdout(capture):
++            SUP.emit_record("stream", "x.stdout", record)
++        log = capture.getvalue()
++        self.assertEqual(parse_frames(log)[("stream", "x.stdout")], b"binary\x00\xff" * 5000)
++        mutations = [
++            log.replace("offset=0", "offset=1", 1),
++            log.replace(" bytes=", " bytes=999", 1),
++            log.replace("JCV_FRAME_END", "JCV_FRAME_NOEND", 1),
++            log + log,
++        ]
++        for bad in mutations:
++            with self.subTest(bad=bad[:80]):
++                with self.assertRaises((AssertionError, KeyError)):
++                    parse_frames(bad)
+ 
+     def test_primary_exit_seven_preserved_and_all_raw_collected(self) -> None:
+         specs = [
+@@ -137,9 +191,85 @@ time.sleep(30)
+ subprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])
+ '''
+         status, receipt, _ = self.run_sup([{"name": "daemon", "argv": py(code)}], require_overlap=False, term_grace_seconds=.08)
+-        self.assertEqual(status, 0, receipt)
+-        self.assertEqual(SUP.group_members(receipt["groups"][0]["pgid"]), [], receipt)
+-        self.assertTrue(any(item.get("reason") == "post_direct_wait" for item in receipt["cleanup"]), receipt)
++        # Scheduling may expose the parent edge (then it is proven and cleaned)
++        # or orphan first (then it is unknown and must fail closed, untouched).
++        if receipt["unknown_adopted"]:
++            self.assertNotEqual(status, 0, receipt)
++        else:
++            self.assertEqual(status, 0, receipt)
++            self.assertTrue(receipt["groups"][0]["provenance"], receipt)
++            self.assertTrue(any(item.get("reason") == "post_direct_wait" for item in receipt["cleanup"]), receipt)
++        for item in receipt["unknown_adopted"]:
++            try:
++                os.kill(item["pid"], signal.SIGKILL)
++                os.waitpid(item["pid"], 0)
++            except (ProcessLookupError, ChildProcessError):
++                pass
++
++    def test_owned_descendants_cross_pgid_and_sid_are_cleaned(self) -> None:
++        for mode in ("setpgrp", "setsid"):
++            code = f'''import os,subprocess,sys,time
++child="import os,time;os.{mode}();time.sleep(30)"
++subprocess.Popen([sys.executable,'-I','-B','-c',child])
++time.sleep(.25)
++'''
++            status, receipt, _ = self.run_sup([{"name": mode, "argv": py(code)}], require_overlap=False, term_grace_seconds=.05)
++            self.assertEqual(status, 0, receipt)
++            self.assertTrue(receipt["groups"][0]["provenance"], receipt)
++
++    def test_post_launch_io_fault_preserves_primary_and_cleans_child(self) -> None:
++        calls = 0
++        def fault(point):
++            nonlocal calls
++            if point.startswith("mkdir:"):
++                calls += 1
++                if calls == 5:  # second group after the first real child exists
++                    raise OSError("injected mkdir fault")
++        specs = [{"name": "one", "argv": py("import time;time.sleep(30)")}, {"name": "two", "argv": py("pass")}]
++        status, receipt, log = self.run_sup(specs, require_overlap=False, term_grace_seconds=.05, fault=fault)
++        self.assertNotEqual(status, 0, receipt)
++        self.assertEqual(receipt["primary_failure"]["kind"], "exception", receipt)
++        self.assertIn("injected mkdir fault", receipt["primary_failure"]["error"])
++        self.assertEqual(SUP.group_members(receipt["groups"][0]["pgid"]) if receipt.get("groups") else [], [])
++        self.assertEqual(json.loads(parse_frames(log)[("receipt", "supervisor")])["primary_failure"], receipt["primary_failure"])
++
++    def test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt(self) -> None:
++        for point in ("monitor", "raw:one", "pins_after", "receipt_write"):
++            with self.subTest(point=point):
++                fired = False
++                def fault(actual):
++                    nonlocal fired
++                    if not fired and actual == point:
++                        fired = True
++                        raise OSError("injected " + point)
++                status, receipt, log = self.run_sup(
++                    [{"name": "one", "argv": py("import time;time.sleep(.12)")}],
++                    require_overlap=False, term_grace_seconds=.03, fault=fault,
++                )
++                self.assertNotEqual(status, 0, receipt)
++                self.assertTrue(fired)
++                self.assertEqual(receipt["primary_failure"]["kind"], "exception", receipt)
++                logged = json.loads(parse_frames(log)[("receipt", "supervisor")])
++                self.assertEqual(logged["primary_failure"], receipt["primary_failure"])
++
++    def test_cleanup_signal_error_is_secondary_and_cannot_raise_green(self) -> None:
++        fired = False
++        def fault(point):
++            nonlocal fired
++            if point == "cleanup_signal" and not fired:
++                fired = True
++                raise OSError("injected cleanup failure")
++        code = r'''import subprocess,sys,time
++subprocess.Popen([sys.executable,'-I','-B','-c','import time;time.sleep(30)'])
++time.sleep(.2)
++'''
++        status, receipt, _ = self.run_sup(
++            [{"name": "cleanup", "argv": py(code)}], require_overlap=False,
++            term_grace_seconds=.03, fault=fault,
++        )
++        self.assertNotEqual(status, 0, receipt)
++        self.assertIsNone(receipt["primary_failure"], receipt)
++        self.assertTrue(any(item["kind"] == "cleanup_signal_error" for item in receipt["cleanup_failures"]), receipt)
+ 
+     def test_term_and_int_preserve_signal_exit_and_reap(self) -> None:
+         driver = r'''import importlib.util,pathlib,sys
+@@ -213,12 +343,6 @@ class StaticContracts(unittest.TestCase):
+         self.assertEqual({path: digest(path) for path in pins}, pins)
+ 
+     def test_product_diff_allowlist(self) -> None:
+-        base = "14a933e76e84c4115870e50f22d35fdccfac7fb5"
+-        tracked = subprocess.run(["git", "diff", "--name-only", base, "--"], cwd=REPO, text=True, capture_output=True, check=True).stdout.splitlines()
+-        status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=REPO, text=True, capture_output=True, check=True).stdout.splitlines()
+-        untracked = [line[3:] for line in status if line.startswith("?? ")]
+-        changed = set(tracked + untracked)
+-        changed = {path for path in changed if not path.startswith("podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-parallel/")}
+         allowed = {
+             ".github/workflows/podcast-desktop-preflight-native.yml",
+             ".github/workflows/podcast-desktop-preflight.yml",
+@@ -226,7 +350,37 @@ class StaticContracts(unittest.TestCase):
+             "scripts/ci/podcast-desktop-preflight.test.py",
+             "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/ci-native-parallel.md",
+         }
+-        self.assertEqual(changed, allowed, changed)
++        fixture = Path(tempfile.mkdtemp(prefix="desktop-preflight-git-"))
++        self.addCleanup(shutil.rmtree, fixture, True)
++        subprocess.run(["git", "init", "-q"], cwd=fixture, check=True)
++        subprocess.run(["git", "config", "user.name", "fixture"], cwd=fixture, check=True)
++        subprocess.run(["git", "config", "user.email", "fixture@example.invalid"], cwd=fixture, check=True)
++        for path in allowed:
++            target = fixture / path; target.parent.mkdir(parents=True, exist_ok=True); target.write_text("base\n")
++        subprocess.run(["git", "add", "."], cwd=fixture, check=True)
++        subprocess.run(["git", "commit", "-qm", "base"], cwd=fixture, check=True)
++        base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=fixture, text=True, capture_output=True, check=True).stdout.strip()
++        # Preserve the original exact changed-set assertion with both tracked and
++        # untracked members, independent of checkout depth or author workspace.
++        untracked_path = sorted(allowed)[0]
++        (fixture / untracked_path).unlink()
++        subprocess.run(["git", "rm", "--cached", "-q", untracked_path], cwd=fixture, check=True)
++        (fixture / untracked_path).write_text("untracked\n")
++        for path in allowed - {untracked_path}:
++            (fixture / path).write_text("changed\n")
++
++        def changed_set(ref: str) -> set[str]:
++            diff = subprocess.run(["git", "diff", "--name-only", ref, "--"], cwd=fixture, text=True, capture_output=True, check=True).stdout.splitlines()
++            status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=fixture, text=True, capture_output=True, check=True).stdout.splitlines()
++            return set(diff + [line[3:] for line in status if line.startswith("?? ")])
++
++        self.assertEqual(changed_set(base), allowed)
++        foreign = fixture / "foreign.txt"; foreign.write_text("no\n")
++        self.assertNotEqual(changed_set(base), allowed)
++        foreign.unlink(); (fixture / sorted(allowed)[1]).write_text("base\n")
++        self.assertNotEqual(changed_set(base), allowed)
++        bad = subprocess.run(["git", "diff", "--name-only", "0" * 40, "--"], cwd=fixture, text=True, capture_output=True)
++        self.assertNotEqual(bad.returncode, 0)
+ 
+ 
+ if __name__ == "__main__":

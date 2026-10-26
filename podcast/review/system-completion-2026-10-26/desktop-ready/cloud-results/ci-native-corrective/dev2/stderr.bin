@@ -1,0 +1,21 @@
+test_fixed_groups_and_cli_are_closed (__main__.StaticContracts.test_fixed_groups_and_cli_are_closed) ... ok
+test_product_diff_allowlist (__main__.StaticContracts.test_product_diff_allowlist) ... ok
+test_python_compiles_without_pyc (__main__.StaticContracts.test_python_compiles_without_pyc) ... ok
+test_retired_hosted_and_protected_pins (__main__.StaticContracts.test_retired_hosted_and_protected_pins) ... ok
+test_workflow_single_native_job_and_exact_commands (__main__.StaticContracts.test_workflow_single_native_job_and_exact_commands) ... ok
+test_early_spawn_failure_cleans_started_group (__main__.SupervisorContracts.test_early_spawn_failure_cleans_started_group) ... ok
+test_incomplete_evidence_and_cleanup_never_raise_green (__main__.SupervisorContracts.test_incomplete_evidence_and_cleanup_never_raise_green) ... ok
+test_log_frames_reject_corruption (__main__.SupervisorContracts.test_log_frames_reject_corruption) ... ok
+test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt (__main__.SupervisorContracts.test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt) ... ok
+test_owned_descendants_cross_pgid_and_sid_are_cleaned (__main__.SupervisorContracts.test_owned_descendants_cross_pgid_and_sid_are_cleaned) ... ok
+test_post_launch_io_fault_preserves_primary_and_cleans_child (__main__.SupervisorContracts.test_post_launch_io_fault_preserves_primary_and_cleans_child) ... ok
+test_primary_exit_seven_preserved_and_all_raw_collected (__main__.SupervisorContracts.test_primary_exit_seven_preserved_and_all_raw_collected) ... ok
+test_successful_direct_child_cannot_leave_daemonized_descendant (__main__.SupervisorContracts.test_successful_direct_child_cannot_leave_daemonized_descendant) ... ok
+test_term_and_int_preserve_signal_exit_and_reap (__main__.SupervisorContracts.test_term_and_int_preserve_signal_exit_and_reap) ... ok
+test_three_child_barrier_overlap_isolation_and_binary_roundtrip (__main__.SupervisorContracts.test_three_child_barrier_overlap_isolation_and_binary_roundtrip) ... ok
+test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group (__main__.SupervisorContracts.test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 5.239s
+
+OK

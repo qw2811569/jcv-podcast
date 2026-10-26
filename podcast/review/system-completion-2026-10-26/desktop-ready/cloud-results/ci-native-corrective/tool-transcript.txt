@@ -1,0 +1,7 @@
+physical checkout: /workspace/jcv-podcast
+branch created locally: review/p3-native-ci-corrective-20261026
+remote operations: none
+cloud/VM/metadata/controller/provider/writer operations: none
+model/task launches: none
+dev commands: python3 -I -B scripts/ci/podcast-desktop-preflight.test.py (three executions)
+focused final: python3 -I -B scripts/ci/podcast-desktop-preflight.test.py (one execution)

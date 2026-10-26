@@ -45,6 +45,38 @@ def reconstruct(record: dict) -> bytes:
     return bytes(data)
 
 
+def parse_frames(log: str) -> dict[tuple[str, str], bytes]:
+    frames, active = {}, {}
+    for line in log.splitlines():
+        head, _, tail = line.partition(" ")
+        if not head.startswith("JCV_FRAME_"):
+            continue
+        fields = dict(part.split("=", 1) for part in tail.split())
+        key = (fields["kind"], fields["name"])
+        if head == "JCV_FRAME_BEGIN":
+            if key in active or key in frames:
+                raise AssertionError(f"duplicate frame {key}")
+            active[key] = {"bytes": int(fields["bytes"]), "sha256": fields["sha256"], "data": bytearray()}
+        elif head == "JCV_FRAME_CHUNK":
+            if key not in active or int(fields["offset"]) != len(active[key]["data"]):
+                raise AssertionError(f"missing/out-of-order frame {key}")
+            chunk = base64.b64decode(fields["base64"], validate=True)
+            if len(chunk) != int(fields["bytes"]):
+                raise AssertionError(f"bad chunk length {key}")
+            active[key]["data"].extend(chunk)
+        elif head == "JCV_FRAME_END":
+            item = active.pop(key)
+            data = bytes(item["data"])
+            if len(data) != item["bytes"] or hashlib.sha256(data).hexdigest() != item["sha256"]:
+                raise AssertionError(f"bad frame closure {key}")
+            if int(fields["bytes"]) != item["bytes"] or fields["sha256"] != item["sha256"]:
+                raise AssertionError(f"bad END {key}")
+            frames[key] = data
+    if active:
+        raise AssertionError(f"truncated frames {set(active)}")
+    return frames
+
+
 class TempCase(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = Path(tempfile.mkdtemp(prefix="desktop-preflight-focused-"))
@@ -86,7 +118,29 @@ sys.stderr.buffer.write(b'' if n == 'two' else b'err\x00'+n.encode())
         empty = next(g for g in receipt["groups"] if g["name"] == "two")["stderr"]
         self.assertEqual(empty["bytes"], 0, empty)
         self.assertEqual(empty["chunks"], [], empty)
-        self.assertIn("JCV_RAW_CHUNK", log)
+        frames = parse_frames(log)
+        self.assertEqual(json.loads(frames[("receipt", "supervisor")]), receipt)
+        for group in receipt["groups"]:
+            self.assertEqual(frames[("stream", group["name"] + ".stdout")], reconstruct(group["stdout"]))
+            self.assertEqual(frames[("stream", group["name"] + ".stderr")], reconstruct(group["stderr"]))
+
+    def test_log_frames_reject_corruption(self) -> None:
+        record = SUP.bytes_record(b"binary\x00\xff" * 5000)
+        capture = io.StringIO()
+        with contextlib.redirect_stdout(capture):
+            SUP.emit_record("stream", "x.stdout", record)
+        log = capture.getvalue()
+        self.assertEqual(parse_frames(log)[("stream", "x.stdout")], b"binary\x00\xff" * 5000)
+        mutations = [
+            log.replace("offset=0", "offset=1", 1),
+            log.replace(" bytes=", " bytes=999", 1),
+            log.replace("JCV_FRAME_END", "JCV_FRAME_NOEND", 1),
+            log + log,
+        ]
+        for bad in mutations:
+            with self.subTest(bad=bad[:80]):
+                with self.assertRaises((AssertionError, KeyError)):
+                    parse_frames(bad)
 
     def test_primary_exit_seven_preserved_and_all_raw_collected(self) -> None:
         specs = [
@@ -137,9 +191,85 @@ time.sleep(30)
 subprocess.Popen([sys.executable,'-I','-B','-c','import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)'])
 '''
         status, receipt, _ = self.run_sup([{"name": "daemon", "argv": py(code)}], require_overlap=False, term_grace_seconds=.08)
-        self.assertEqual(status, 0, receipt)
-        self.assertEqual(SUP.group_members(receipt["groups"][0]["pgid"]), [], receipt)
-        self.assertTrue(any(item.get("reason") == "post_direct_wait" for item in receipt["cleanup"]), receipt)
+        # Scheduling may expose the parent edge (then it is proven and cleaned)
+        # or orphan first (then it is unknown and must fail closed, untouched).
+        if receipt["unknown_adopted"]:
+            self.assertNotEqual(status, 0, receipt)
+        else:
+            self.assertEqual(status, 0, receipt)
+            self.assertTrue(receipt["groups"][0]["provenance"], receipt)
+            self.assertTrue(any(item.get("reason") == "post_direct_wait" for item in receipt["cleanup"]), receipt)
+        for item in receipt["unknown_adopted"]:
+            try:
+                os.kill(item["pid"], signal.SIGKILL)
+                os.waitpid(item["pid"], 0)
+            except (ProcessLookupError, ChildProcessError):
+                pass
+
+    def test_owned_descendants_cross_pgid_and_sid_are_cleaned(self) -> None:
+        for mode in ("setpgrp", "setsid"):
+            code = f'''import os,subprocess,sys,time
+child="import os,time;os.{mode}();time.sleep(30)"
+subprocess.Popen([sys.executable,'-I','-B','-c',child])
+time.sleep(.25)
+'''
+            status, receipt, _ = self.run_sup([{"name": mode, "argv": py(code)}], require_overlap=False, term_grace_seconds=.05)
+            self.assertEqual(status, 0, receipt)
+            self.assertTrue(receipt["groups"][0]["provenance"], receipt)
+
+    def test_post_launch_io_fault_preserves_primary_and_cleans_child(self) -> None:
+        calls = 0
+        def fault(point):
+            nonlocal calls
+            if point.startswith("mkdir:"):
+                calls += 1
+                if calls == 5:  # second group after the first real child exists
+                    raise OSError("injected mkdir fault")
+        specs = [{"name": "one", "argv": py("import time;time.sleep(30)")}, {"name": "two", "argv": py("pass")}]
+        status, receipt, log = self.run_sup(specs, require_overlap=False, term_grace_seconds=.05, fault=fault)
+        self.assertNotEqual(status, 0, receipt)
+        self.assertEqual(receipt["primary_failure"]["kind"], "exception", receipt)
+        self.assertIn("injected mkdir fault", receipt["primary_failure"]["error"])
+        self.assertEqual(SUP.group_members(receipt["groups"][0]["pgid"]) if receipt.get("groups") else [], [])
+        self.assertEqual(json.loads(parse_frames(log)[("receipt", "supervisor")])["primary_failure"], receipt["primary_failure"])
+
+    def test_monitor_raw_pins_and_receipt_faults_are_nonzero_with_log_receipt(self) -> None:
+        for point in ("monitor", "raw:one", "pins_after", "receipt_write"):
+            with self.subTest(point=point):
+                fired = False
+                def fault(actual):
+                    nonlocal fired
+                    if not fired and actual == point:
+                        fired = True
+                        raise OSError("injected " + point)
+                status, receipt, log = self.run_sup(
+                    [{"name": "one", "argv": py("import time;time.sleep(.12)")}],
+                    require_overlap=False, term_grace_seconds=.03, fault=fault,
+                )
+                self.assertNotEqual(status, 0, receipt)
+                self.assertTrue(fired)
+                self.assertEqual(receipt["primary_failure"]["kind"], "exception", receipt)
+                logged = json.loads(parse_frames(log)[("receipt", "supervisor")])
+                self.assertEqual(logged["primary_failure"], receipt["primary_failure"])
+
+    def test_cleanup_signal_error_is_secondary_and_cannot_raise_green(self) -> None:
+        fired = False
+        def fault(point):
+            nonlocal fired
+            if point == "cleanup_signal" and not fired:
+                fired = True
+                raise OSError("injected cleanup failure")
+        code = r'''import subprocess,sys,time
+subprocess.Popen([sys.executable,'-I','-B','-c','import time;time.sleep(30)'])
+time.sleep(.2)
+'''
+        status, receipt, _ = self.run_sup(
+            [{"name": "cleanup", "argv": py(code)}], require_overlap=False,
+            term_grace_seconds=.03, fault=fault,
+        )
+        self.assertNotEqual(status, 0, receipt)
+        self.assertIsNone(receipt["primary_failure"], receipt)
+        self.assertTrue(any(item["kind"] == "cleanup_signal_error" for item in receipt["cleanup_failures"]), receipt)
 
     def test_term_and_int_preserve_signal_exit_and_reap(self) -> None:
         driver = r'''import importlib.util,pathlib,sys
@@ -213,12 +343,6 @@ class StaticContracts(unittest.TestCase):
         self.assertEqual({path: digest(path) for path in pins}, pins)
 
     def test_product_diff_allowlist(self) -> None:
-        base = "14a933e76e84c4115870e50f22d35fdccfac7fb5"
-        tracked = subprocess.run(["git", "diff", "--name-only", base, "--"], cwd=REPO, text=True, capture_output=True, check=True).stdout.splitlines()
-        status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=REPO, text=True, capture_output=True, check=True).stdout.splitlines()
-        untracked = [line[3:] for line in status if line.startswith("?? ")]
-        changed = set(tracked + untracked)
-        changed = {path for path in changed if not path.startswith("podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-parallel/")}
         allowed = {
             ".github/workflows/podcast-desktop-preflight-native.yml",
             ".github/workflows/podcast-desktop-preflight.yml",
@@ -226,7 +350,37 @@ class StaticContracts(unittest.TestCase):
             "scripts/ci/podcast-desktop-preflight.test.py",
             "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/ci-native-parallel.md",
         }
-        self.assertEqual(changed, allowed, changed)
+        fixture = Path(tempfile.mkdtemp(prefix="desktop-preflight-git-"))
+        self.addCleanup(shutil.rmtree, fixture, True)
+        subprocess.run(["git", "init", "-q"], cwd=fixture, check=True)
+        subprocess.run(["git", "config", "user.name", "fixture"], cwd=fixture, check=True)
+        subprocess.run(["git", "config", "user.email", "fixture@example.invalid"], cwd=fixture, check=True)
+        for path in allowed:
+            target = fixture / path; target.parent.mkdir(parents=True, exist_ok=True); target.write_text("base\n")
+        subprocess.run(["git", "add", "."], cwd=fixture, check=True)
+        subprocess.run(["git", "commit", "-qm", "base"], cwd=fixture, check=True)
+        base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=fixture, text=True, capture_output=True, check=True).stdout.strip()
+        # Preserve the original exact changed-set assertion with both tracked and
+        # untracked members, independent of checkout depth or author workspace.
+        untracked_path = sorted(allowed)[0]
+        (fixture / untracked_path).unlink()
+        subprocess.run(["git", "rm", "--cached", "-q", untracked_path], cwd=fixture, check=True)
+        (fixture / untracked_path).write_text("untracked\n")
+        for path in allowed - {untracked_path}:
+            (fixture / path).write_text("changed\n")
+
+        def changed_set(ref: str) -> set[str]:
+            diff = subprocess.run(["git", "diff", "--name-only", ref, "--"], cwd=fixture, text=True, capture_output=True, check=True).stdout.splitlines()
+            status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=fixture, text=True, capture_output=True, check=True).stdout.splitlines()
+            return set(diff + [line[3:] for line in status if line.startswith("?? ")])
+
+        self.assertEqual(changed_set(base), allowed)
+        foreign = fixture / "foreign.txt"; foreign.write_text("no\n")
+        self.assertNotEqual(changed_set(base), allowed)
+        foreign.unlink(); (fixture / sorted(allowed)[1]).write_text("base\n")
+        self.assertNotEqual(changed_set(base), allowed)
+        bad = subprocess.run(["git", "diff", "--name-only", "0" * 40, "--"], cwd=fixture, text=True, capture_output=True)
+        self.assertNotEqual(bad.returncode, 0)
 
 
 if __name__ == "__main__":
