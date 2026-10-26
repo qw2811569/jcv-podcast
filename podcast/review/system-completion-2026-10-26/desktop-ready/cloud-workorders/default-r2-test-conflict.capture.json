@@ -1,0 +1,49 @@
+{
+  "unit": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/default-r2-test-conflict",
+  "engine": "node-test",
+  "source_paths": [
+    "podcast/tools/ep62-reselection.test.mjs",
+    "podcast/data/strategy-evaluation/pre-spike-chip-study-2026-08-30.json",
+    "podcast/ep37/collect-post-close-data.mjs",
+    "podcast/ep39/collect-weekly-scorecard-data.mjs",
+    "podcast/ep58/每週台股大小事/fetch-sources.mjs",
+    "podcast/tools/analyze-pre-spike-chips.py",
+    "podcast/tools/collect-abf-valuation.mjs",
+    "podcast/tools/finmind-research-gate.md",
+    "podcast/tools/finmind-research-gate.mjs",
+    "podcast/tools/finmind-research-gate.test.mjs",
+    "podcast/tools/finmind-research-guard.test.mjs",
+    "podcast/tools/lib/finmind-research-calendar.mjs",
+    "podcast/tools/lib/finmind-research-gate.mjs",
+    "podcast/tools/lib/finmind-research-guard.mjs",
+    "podcast/tools/lib/finmind_research_guard.py",
+    "podcast/tools/prepare-ep62-reselection.mjs",
+    "podcast/tools/test-finmind-research-gate-mutations.mjs",
+    "podcast/tools/test-support/research-gate-fixture.mjs",
+    "podcast/weekly-scorecard-2026-06-23/recompute-verify.py",
+    "podcast/產業地圖/research/monthly-revenue-cohort/run.mjs",
+    "podcast/產業地圖/research/sector-relay-top3/check-snapshot-batch.mjs",
+    "podcast/產業地圖/research/sector-relay-top3/collect.mjs",
+    "podcast/產業地圖/research/sector-relay-top3/fundamental-snapshots.mjs",
+    "podcast/產業地圖/research/sector-relay-top3/fundamental-snapshots.test.mjs",
+    "podcast/產業地圖/research/sector-relay-top3/stock-snapshots.mjs",
+    "podcast/產業地圖/research/sector-relay-top3/stock-snapshots.test.mjs",
+    ".github/workflows/podcast-ci.yml",
+    ".github/workflows/friday-operator-ci.yml",
+    "scripts/ci/p3-wake.py",
+    "scripts/ci/p3-guest.py",
+    "scripts/ci/jcv-p3-ci-runner.service",
+    "scripts/ci/p3-runner-readback.py",
+    "podcast/tools/friday-ci-contract.test.mjs",
+    "scripts/friday-operator/native_trust.py",
+    "scripts/friday-operator/SOURCE.json",
+    "podcast/tools/fixtures/ep62-history/index.mjs",
+    "podcast/tools/fixtures/ep62-history/source-pins.json"
+  ],
+  "dev_tests": [
+    "podcast/tools/ep62-reselection.test.mjs"
+  ],
+  "final_tests": [
+    "podcast/tools/ep62-reselection.test.mjs"
+  ]
+}

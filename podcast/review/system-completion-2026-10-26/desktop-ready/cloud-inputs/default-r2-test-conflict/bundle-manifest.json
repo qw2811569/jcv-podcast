@@ -1,0 +1,82 @@
+{
+  "schema": "default-r2-test-conflict-lossless-bundle/v1",
+  "created_utc": "2026-10-26T20:49:36.317943+00:00",
+  "base64_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-inputs/default-r2-test-conflict/input-bundle.tar.gz.base64",
+  "base64_bytes": 197428,
+  "base64_sha256": "6dfd489d1935d5eb9e7fc8c1b96b94302253f2bf36d7cdf2a7e23859fb755782",
+  "gzip_bytes": 146147,
+  "gzip_sha256": "fffe76083f809e1e3a21fcc3121fc0f45a8c440630727b95702460c6c78aedfa",
+  "regular_file_count": 10,
+  "payload_bytes": 581229,
+  "files": [
+    {
+      "path": "auto-merge-26-paths.json",
+      "bytes": 30402,
+      "sha256": "ed2efabed513d70cebc987f3e84610a6f5e46e61b4b86f481c2b66ba375565da",
+      "mode": "0644"
+    },
+    {
+      "path": "base/ep62-reselection.test.mjs",
+      "bytes": 66352,
+      "sha256": "2fd18ec1a0c30b0d9964c5bb06df7172ce521d982648fab422e532189768775c",
+      "mode": "0644"
+    },
+    {
+      "path": "case-assert-census.json",
+      "bytes": 216083,
+      "sha256": "9eb527668ce14668b31b5f727dc7c33cd9fd56129dac7958a7968e2502e1e91e",
+      "mode": "0664"
+    },
+    {
+      "path": "default-D/ep62-reselection.test.mjs",
+      "bytes": 66651,
+      "sha256": "5ed02a22ed8cf65b359cfb5d4b607ae58718717cb5797364e0d270707603bc49",
+      "mode": "0644"
+    },
+    {
+      "path": "graph-coverage.json",
+      "bytes": 28625,
+      "sha256": "cfa49ab1a9e71ab7ff2fd9c96a9740dc8cb357d1ac212cd2ddbffcede9e00102",
+      "mode": "0664"
+    },
+    {
+      "path": "inputs.json",
+      "bytes": 12748,
+      "sha256": "36281e1a870e2068b7c1172f724f8c2090a4df56f98119829da5492e8d527b89",
+      "mode": "0644"
+    },
+    {
+      "path": "mechanical-merge-original-readback.json",
+      "bytes": 14353,
+      "sha256": "7f2f40ed308f1e79d0a233c8cd08eeffb3ec9561513ee85a81328208fe010388",
+      "mode": "0644"
+    },
+    {
+      "path": "merge-result/ep62-reselection.test.mjs",
+      "bytes": 67352,
+      "sha256": "a1ac6539809d78e007040c8618e76681420b4f42ec52d0ac77063591cb68dedd",
+      "mode": "0644"
+    },
+    {
+      "path": "r2-84/ep62-reselection.test.mjs",
+      "bytes": 66918,
+      "sha256": "b99c7fbe63aafd4d5462f3103a631d1bdebeb97b4825983fd25735a2313fbfbe",
+      "mode": "0644"
+    },
+    {
+      "path": "suite-dependencies.json",
+      "bytes": 11745,
+      "sha256": "bcd256f2226c69f86ac4f6511b1e444e0c0160000a94f8cb7745926caa300f12",
+      "mode": "0664"
+    }
+  ],
+  "strict_readback": "PASS; base64/gzip/tar/path/type/count/mode/bytes/SHA; every decoded file equals original Git/metadata bytes",
+  "workorder": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/default-r2-test-conflict.md",
+    "bytes": 7229,
+    "sha256": "c2a6cbd237ef718636cfc2c77b1075f442973c7d06d33f2a26a0160690eacc14"
+  },
+  "product_source_changed": false,
+  "product_or_suite_execution": false,
+  "cloud_model_commit_push": false
+}

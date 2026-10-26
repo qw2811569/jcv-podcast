@@ -1,0 +1,913 @@
+{
+  "schema": "default-r2-automerge-pins/v1",
+  "merge_result_tree": "e90fc6bc813e268b610d90e13248ac904ed36a66",
+  "changed_default_paths": 26,
+  "owner_conflict_count": 1,
+  "other_frozen_paths_count": 25,
+  "paths": [
+    {
+      "path": "podcast/data/strategy-evaluation/pre-spike-chip-study-2026-08-30.json",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5445c59d872f05593b31395808176cdd6d8eb39c",
+        "bytes": 402933,
+        "sha256": "57c27fd3e03c8509abca2627078096e299e9bf6dd7ef9621524f1965b45bdfeb"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5445c59d872f05593b31395808176cdd6d8eb39c",
+        "bytes": 402933,
+        "sha256": "57c27fd3e03c8509abca2627078096e299e9bf6dd7ef9621524f1965b45bdfeb"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c70f92a41432d88fdcac5005041bc840f42a6708",
+        "bytes": 402933,
+        "sha256": "4bdfbb0aa1933b85641fa2a718385e7f8e534fd207c201c2e9c0099934425ee1"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c70f92a41432d88fdcac5005041bc840f42a6708",
+        "bytes": 402933,
+        "sha256": "4bdfbb0aa1933b85641fa2a718385e7f8e534fd207c201c2e9c0099934425ee1"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/ep37/collect-post-close-data.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "003f2235ca432aba0614862999b5f007751f324e",
+        "bytes": 24903,
+        "sha256": "22d4bf859014f0c9d28e878d04731be3ec3e74da6df4855381e2ca1538dc058b"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "003f2235ca432aba0614862999b5f007751f324e",
+        "bytes": 24903,
+        "sha256": "22d4bf859014f0c9d28e878d04731be3ec3e74da6df4855381e2ca1538dc058b"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6f933c9841800f6fe564f4c6993b1c9ef24a3c23",
+        "bytes": 25042,
+        "sha256": "916f219acc0d70554ef4b3bdf706d1d5279bb560554b3cb46b98e1e9e37393db"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6f933c9841800f6fe564f4c6993b1c9ef24a3c23",
+        "bytes": 25042,
+        "sha256": "916f219acc0d70554ef4b3bdf706d1d5279bb560554b3cb46b98e1e9e37393db"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/ep39/collect-weekly-scorecard-data.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7f4f191a48042b653dc494dfbbdbd0582fc92a77",
+        "bytes": 26001,
+        "sha256": "7407613947d85a7d54d0fced3c5bfec1926cdc65b470354c50fe261ad65f48ca"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7f4f191a48042b653dc494dfbbdbd0582fc92a77",
+        "bytes": 26001,
+        "sha256": "7407613947d85a7d54d0fced3c5bfec1926cdc65b470354c50fe261ad65f48ca"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7cdca3e9864b8d286c6166fd7bfea7996ddcea8b",
+        "bytes": 26140,
+        "sha256": "0145519bf5a5bae836b9ccffa6ecc5340d7318fd33bf414c9e41ff006288b2ba"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7cdca3e9864b8d286c6166fd7bfea7996ddcea8b",
+        "bytes": 26140,
+        "sha256": "0145519bf5a5bae836b9ccffa6ecc5340d7318fd33bf414c9e41ff006288b2ba"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/ep58/每週台股大小事/fetch-sources.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bf97f259c9af20a90434c664ca42d5cf44b6f560",
+        "bytes": 10362,
+        "sha256": "9169ecfe8cd47e5271779643edd041a7ff74a20fce11c777659be1b9c317541e"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bf97f259c9af20a90434c664ca42d5cf44b6f560",
+        "bytes": 10362,
+        "sha256": "9169ecfe8cd47e5271779643edd041a7ff74a20fce11c777659be1b9c317541e"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0529ced89414ffc13db6a86547746943361a9e7c",
+        "bytes": 10601,
+        "sha256": "0117122be1862f999d0f5a8c36914c108c09a43a4d9d00e8416573dee2eaf1a8"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0529ced89414ffc13db6a86547746943361a9e7c",
+        "bytes": 10601,
+        "sha256": "0117122be1862f999d0f5a8c36914c108c09a43a4d9d00e8416573dee2eaf1a8"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/analyze-pre-spike-chips.py",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "979d77dbc28255ad795523fda8a56076bf7fbbf6",
+        "bytes": 83706,
+        "sha256": "90646c9ad74e9d18f95d59be4cbea5677a3ab97cd9793a6ff792f3bd67ed6625"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "979d77dbc28255ad795523fda8a56076bf7fbbf6",
+        "bytes": 83706,
+        "sha256": "90646c9ad74e9d18f95d59be4cbea5677a3ab97cd9793a6ff792f3bd67ed6625"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "be8da72e41ea50692f31f27d0ad5a5a241cc91c9",
+        "bytes": 83982,
+        "sha256": "c6d6e9b12501b95c8fddd5d304f468c1493801b145e6b147d633b0a9fe0f66c0"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "be8da72e41ea50692f31f27d0ad5a5a241cc91c9",
+        "bytes": 83982,
+        "sha256": "c6d6e9b12501b95c8fddd5d304f468c1493801b145e6b147d633b0a9fe0f66c0"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/collect-abf-valuation.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "70cfd301ae9ca8a40ba813684150c98d2f84744a",
+        "bytes": 22814,
+        "sha256": "f63d0120a4cde71d74e5c5ae8c3b7ceb8404551266d5ebf4c8c8622aed2e902d"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "70cfd301ae9ca8a40ba813684150c98d2f84744a",
+        "bytes": 22814,
+        "sha256": "f63d0120a4cde71d74e5c5ae8c3b7ceb8404551266d5ebf4c8c8622aed2e902d"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4a08777f2a695d864ae2d8189da713f948f3ff26",
+        "bytes": 22964,
+        "sha256": "ce22c4cc2f149e075f4d6c427a94fd75efd083e842ab4a9bd110e103b5c29fa6"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4a08777f2a695d864ae2d8189da713f948f3ff26",
+        "bytes": 22964,
+        "sha256": "ce22c4cc2f149e075f4d6c427a94fd75efd083e842ab4a9bd110e103b5c29fa6"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/ep62-reselection.test.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "7d02456e833387d15595ea46cd258fe75da4f256",
+        "bytes": 66352,
+        "sha256": "2fd18ec1a0c30b0d9964c5bb06df7172ce521d982648fab422e532189768775c"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "77fef3de3ee2b9120b9eefd10dd6648312f3444c",
+        "bytes": 66918,
+        "sha256": "b99c7fbe63aafd4d5462f3103a631d1bdebeb97b4825983fd25735a2313fbfbe"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ec4f92c412618689309a99d63d5b68e39c400589",
+        "bytes": 66651,
+        "sha256": "5ed02a22ed8cf65b359cfb5d4b607ae58718717cb5797364e0d270707603bc49"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "297034912d17eaba6f5fb86357e1c13f0dca82c8",
+        "bytes": 67352,
+        "sha256": "a1ac6539809d78e007040c8618e76681420b4f42ec52d0ac77063591cb68dedd"
+      },
+      "classification": "UNRESOLVED_OWNER_TEST",
+      "must_remain_unchanged": false
+    },
+    {
+      "path": "podcast/tools/finmind-research-gate.md",
+      "base": {
+        "exists": false
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1eee3bc84a9d648b1ce02db9e02d236bea6384fa",
+        "bytes": 6999,
+        "sha256": "652d523ebc999879cd7e62e186069050a97e6ed44b9baa05266e2c422c6d2e76"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1eee3bc84a9d648b1ce02db9e02d236bea6384fa",
+        "bytes": 6999,
+        "sha256": "652d523ebc999879cd7e62e186069050a97e6ed44b9baa05266e2c422c6d2e76"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/finmind-research-gate.mjs",
+      "base": {
+        "exists": false
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2d8e5bd8f7fc49e28491d7fe88499266012f7d66",
+        "bytes": 1436,
+        "sha256": "60e50c1fd849caf13aabbcce37866a22eb66f5c8822e723d537bc03d433fd7c7"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2d8e5bd8f7fc49e28491d7fe88499266012f7d66",
+        "bytes": 1436,
+        "sha256": "60e50c1fd849caf13aabbcce37866a22eb66f5c8822e723d537bc03d433fd7c7"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/finmind-research-gate.test.mjs",
+      "base": {
+        "exists": false
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "754a5e32fac345af88d8bb326322dc85f6ed03ba",
+        "bytes": 17092,
+        "sha256": "d1df0bbfc30d6186ddcc7f6533ff82d484e0e02b692e85462713eb43015ba000"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "754a5e32fac345af88d8bb326322dc85f6ed03ba",
+        "bytes": 17092,
+        "sha256": "d1df0bbfc30d6186ddcc7f6533ff82d484e0e02b692e85462713eb43015ba000"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/finmind-research-guard.test.mjs",
+      "base": {
+        "exists": false
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "598510c952f006ec2899e938606deef6cb52408c",
+        "bytes": 25721,
+        "sha256": "e541cd9aa03e2f3eb6b604ebeba0072b3f09d32bdf23e31676b404aac1fd6032"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "598510c952f006ec2899e938606deef6cb52408c",
+        "bytes": 25721,
+        "sha256": "e541cd9aa03e2f3eb6b604ebeba0072b3f09d32bdf23e31676b404aac1fd6032"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/lib/finmind-research-calendar.mjs",
+      "base": {
+        "exists": false
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5050d533398d672db91723df4f1f3576ae1bdfb2",
+        "bytes": 2934,
+        "sha256": "6d325bbbef5721fed2f7de511e2ec9e090dd1d376c295a400d9a0deb1d8ee6e1"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5050d533398d672db91723df4f1f3576ae1bdfb2",
+        "bytes": 2934,
+        "sha256": "6d325bbbef5721fed2f7de511e2ec9e090dd1d376c295a400d9a0deb1d8ee6e1"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/lib/finmind-research-gate.mjs",
+      "base": {
+        "exists": false
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4c6e841a95ff09cf55d6e84390ecd47caa0cd828",
+        "bytes": 18576,
+        "sha256": "c6011103c6e6773048d01ee987ce18d0e00ed07fd9069ec472b5e5c27f1a8514"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4c6e841a95ff09cf55d6e84390ecd47caa0cd828",
+        "bytes": 18576,
+        "sha256": "c6011103c6e6773048d01ee987ce18d0e00ed07fd9069ec472b5e5c27f1a8514"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/lib/finmind-research-guard.mjs",
+      "base": {
+        "exists": false
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c2e39542297ff0ae30670e081422463d34465c80",
+        "bytes": 2763,
+        "sha256": "6039a7fc8d3072f8f50cf9d632f4ff5db5ca9277d00cb9179a1b4924a8dda004"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c2e39542297ff0ae30670e081422463d34465c80",
+        "bytes": 2763,
+        "sha256": "6039a7fc8d3072f8f50cf9d632f4ff5db5ca9277d00cb9179a1b4924a8dda004"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/lib/finmind_research_guard.py",
+      "base": {
+        "exists": false
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2530a6762b026bc41593ee70498880634de5e49a",
+        "bytes": 5253,
+        "sha256": "4eb4ea2c2aaebda0640ed8531a67b2d4eabac40a47f96d692746d48212def937"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2530a6762b026bc41593ee70498880634de5e49a",
+        "bytes": 5253,
+        "sha256": "4eb4ea2c2aaebda0640ed8531a67b2d4eabac40a47f96d692746d48212def937"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/prepare-ep62-reselection.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1b0612b1953255fabbb555bb09a73976a3e28a0a",
+        "bytes": 15597,
+        "sha256": "58368b5d0a77214934f4c57a9d53c7f6424b309ceeb5e415e1a73ce50ee139c7"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1b0612b1953255fabbb555bb09a73976a3e28a0a",
+        "bytes": 15597,
+        "sha256": "58368b5d0a77214934f4c57a9d53c7f6424b309ceeb5e415e1a73ce50ee139c7"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "206ec2a8912625b91c80de99bec2e9fef7576e1d",
+        "bytes": 15982,
+        "sha256": "f057aeb82c52c258b1e22182661faad61d99db86424d466eb89fd8f27e56a2d6"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "206ec2a8912625b91c80de99bec2e9fef7576e1d",
+        "bytes": 15982,
+        "sha256": "f057aeb82c52c258b1e22182661faad61d99db86424d466eb89fd8f27e56a2d6"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/test-finmind-research-gate-mutations.mjs",
+      "base": {
+        "exists": false
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0eb60f1b0f4aa3d9549862648ed81d180a2028f2",
+        "bytes": 2483,
+        "sha256": "d817a564d0fb912667e8b2b85f54ea04867038c5a78d9c9fd5768178d155ba84"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0eb60f1b0f4aa3d9549862648ed81d180a2028f2",
+        "bytes": 2483,
+        "sha256": "d817a564d0fb912667e8b2b85f54ea04867038c5a78d9c9fd5768178d155ba84"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/tools/test-support/research-gate-fixture.mjs",
+      "base": {
+        "exists": false
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "514e0fe114ef7598334e0bfdfba744e9d0698f51",
+        "bytes": 2400,
+        "sha256": "137ea6b08d2809b64cb01555db12641c2061abaa44241f035a37a517c1ea92ae"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "514e0fe114ef7598334e0bfdfba744e9d0698f51",
+        "bytes": 2400,
+        "sha256": "137ea6b08d2809b64cb01555db12641c2061abaa44241f035a37a517c1ea92ae"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/weekly-scorecard-2026-06-23/recompute-verify.py",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "77f1730b186676ace479dd26e812ed5d626ef7c5",
+        "bytes": 2003,
+        "sha256": "65872bea5ae916a641fe6fb298b1f7444198bef7332aa3fa87041364155e4806"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "77f1730b186676ace479dd26e812ed5d626ef7c5",
+        "bytes": 2003,
+        "sha256": "65872bea5ae916a641fe6fb298b1f7444198bef7332aa3fa87041364155e4806"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0c92c19652b58ec44d61f8c65d35511c220376cc",
+        "bytes": 2160,
+        "sha256": "fb82dd458c97dc8baff6dc7d9152fdf11df3fb1a4853aad45ccdbb313938c9bb"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0c92c19652b58ec44d61f8c65d35511c220376cc",
+        "bytes": 2160,
+        "sha256": "fb82dd458c97dc8baff6dc7d9152fdf11df3fb1a4853aad45ccdbb313938c9bb"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/產業地圖/research/monthly-revenue-cohort/run.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ecdb8681e898709cc27d310a1ae5eef958989a7a",
+        "bytes": 43262,
+        "sha256": "bc0d575b7bb44718540d73695a79d30894a0e882a282ace5b0c2daf0068fc141"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ecdb8681e898709cc27d310a1ae5eef958989a7a",
+        "bytes": 43262,
+        "sha256": "bc0d575b7bb44718540d73695a79d30894a0e882a282ace5b0c2daf0068fc141"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0487201b6a566fa5a6ad7e4777bf6af72032e835",
+        "bytes": 43504,
+        "sha256": "e7be2a89bd0b465a680a9ddc735a12f1c7f3141abfdbd1daeebfa26b1bb3508f"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0487201b6a566fa5a6ad7e4777bf6af72032e835",
+        "bytes": 43504,
+        "sha256": "e7be2a89bd0b465a680a9ddc735a12f1c7f3141abfdbd1daeebfa26b1bb3508f"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/產業地圖/research/sector-relay-top3/check-snapshot-batch.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "504debbd63bec62c2ab4790aa79373e63bb96eb0",
+        "bytes": 4555,
+        "sha256": "2facb81750a1b81dc1c7fd7d3a5278852963f9b2cd0982403e2793c570a85296"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "504debbd63bec62c2ab4790aa79373e63bb96eb0",
+        "bytes": 4555,
+        "sha256": "2facb81750a1b81dc1c7fd7d3a5278852963f9b2cd0982403e2793c570a85296"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "49a0326c2223b66abda53903d016326de02bee98",
+        "bytes": 4700,
+        "sha256": "19dabf6ec301343341a2178cb87e47ebdb3f4ec93bb975945909d1317598a2c0"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "49a0326c2223b66abda53903d016326de02bee98",
+        "bytes": 4700,
+        "sha256": "19dabf6ec301343341a2178cb87e47ebdb3f4ec93bb975945909d1317598a2c0"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/產業地圖/research/sector-relay-top3/collect.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6de885883b6e6276e2a934ecb5092cb4db65b092",
+        "bytes": 6394,
+        "sha256": "1cb35962bf16013b1ea0ee43d67ae145838178a7832bfccbfc5377343098c2d9"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6de885883b6e6276e2a934ecb5092cb4db65b092",
+        "bytes": 6394,
+        "sha256": "1cb35962bf16013b1ea0ee43d67ae145838178a7832bfccbfc5377343098c2d9"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "230df1f3f91e89b3301c7e7fb36e85189bd64a04",
+        "bytes": 6636,
+        "sha256": "6fa2de3df2540d11e5e033e374e65e7ab139bdca10674bb5e30dc9348af5bbe9"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "230df1f3f91e89b3301c7e7fb36e85189bd64a04",
+        "bytes": 6636,
+        "sha256": "6fa2de3df2540d11e5e033e374e65e7ab139bdca10674bb5e30dc9348af5bbe9"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/產業地圖/research/sector-relay-top3/fundamental-snapshots.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6b3fa34c3d435d9b4b5e7dc947f008465587682c",
+        "bytes": 13367,
+        "sha256": "b348c2fba419c4538bd4e475bf4ffe56449a494b6dceb474547a729384313b46"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "6b3fa34c3d435d9b4b5e7dc947f008465587682c",
+        "bytes": 13367,
+        "sha256": "b348c2fba419c4538bd4e475bf4ffe56449a494b6dceb474547a729384313b46"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bc9a83115842c0959d92857a791fda3446c34d0c",
+        "bytes": 13737,
+        "sha256": "de47257b52d49ae4d0020636659963a5c9c73a388dead730fef7506c8e8d03db"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "bc9a83115842c0959d92857a791fda3446c34d0c",
+        "bytes": 13737,
+        "sha256": "de47257b52d49ae4d0020636659963a5c9c73a388dead730fef7506c8e8d03db"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/產業地圖/research/sector-relay-top3/fundamental-snapshots.test.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "da7f84ee29daaa7ceb56400b122be1b858fb5d39",
+        "bytes": 6117,
+        "sha256": "a1e44778187c1235fa268b530dee578ae86f8b8a05cdf1f1340a89af9ac5a8c5"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "da7f84ee29daaa7ceb56400b122be1b858fb5d39",
+        "bytes": 6117,
+        "sha256": "a1e44778187c1235fa268b530dee578ae86f8b8a05cdf1f1340a89af9ac5a8c5"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "990a98bbbbad7019b1997a23cbbab308c5d01803",
+        "bytes": 6606,
+        "sha256": "f22a0175d60faf4c2597754488a2ead37876b6a1b254875da2b78e6cf73296d0"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "990a98bbbbad7019b1997a23cbbab308c5d01803",
+        "bytes": 6606,
+        "sha256": "f22a0175d60faf4c2597754488a2ead37876b6a1b254875da2b78e6cf73296d0"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/產業地圖/research/sector-relay-top3/stock-snapshots.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2cac1b24c1304409f8e3768972a9c2e06dcc8948",
+        "bytes": 8841,
+        "sha256": "56ac33e32254fe197bca28252562d4b8e4a9302bd5f25757d949bb501d9abfad"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2cac1b24c1304409f8e3768972a9c2e06dcc8948",
+        "bytes": 8841,
+        "sha256": "56ac33e32254fe197bca28252562d4b8e4a9302bd5f25757d949bb501d9abfad"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "fec73c656d4918f4d52c239c716a23e65ec4c520",
+        "bytes": 9092,
+        "sha256": "123ef955816ae1ef5842bc02da08062303d8cc8c2f7ba53ef1ca0f517e660377"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "fec73c656d4918f4d52c239c716a23e65ec4c520",
+        "bytes": 9092,
+        "sha256": "123ef955816ae1ef5842bc02da08062303d8cc8c2f7ba53ef1ca0f517e660377"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    },
+    {
+      "path": "podcast/產業地圖/research/sector-relay-top3/stock-snapshots.test.mjs",
+      "base": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "828554c1c0c96f13d8a7d2bef54aa15c22b49279",
+        "bytes": 4676,
+        "sha256": "8662a412ae7e98e87eb1c53a4c86f8fc6ef28d6fddda5a9e32a446ef32f02ef5"
+      },
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "828554c1c0c96f13d8a7d2bef54aa15c22b49279",
+        "bytes": 4676,
+        "sha256": "8662a412ae7e98e87eb1c53a4c86f8fc6ef28d6fddda5a9e32a446ef32f02ef5"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "863b505cfe0ef652fb59970f600269b030c4c379",
+        "bytes": 5031,
+        "sha256": "2453f5795213360af980f6dae640bd2cbbff9f07a417c6a258bd7acdf90e2612"
+      },
+      "merge_result": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "863b505cfe0ef652fb59970f600269b030c4c379",
+        "bytes": 5031,
+        "sha256": "2453f5795213360af980f6dae640bd2cbbff9f07a417c6a258bd7acdf90e2612"
+      },
+      "classification": "EXACT_DEFAULT",
+      "must_remain_unchanged": true
+    }
+  ],
+  "v1_recorder_source_paths": [
+    "podcast/tools/ep62-reselection.test.mjs",
+    "podcast/data/strategy-evaluation/pre-spike-chip-study-2026-08-30.json",
+    "podcast/ep37/collect-post-close-data.mjs",
+    "podcast/ep39/collect-weekly-scorecard-data.mjs",
+    "podcast/ep58/每週台股大小事/fetch-sources.mjs",
+    "podcast/tools/analyze-pre-spike-chips.py",
+    "podcast/tools/collect-abf-valuation.mjs",
+    "podcast/tools/finmind-research-gate.md",
+    "podcast/tools/finmind-research-gate.mjs",
+    "podcast/tools/finmind-research-gate.test.mjs",
+    "podcast/tools/finmind-research-guard.test.mjs",
+    "podcast/tools/lib/finmind-research-calendar.mjs",
+    "podcast/tools/lib/finmind-research-gate.mjs",
+    "podcast/tools/lib/finmind-research-guard.mjs",
+    "podcast/tools/lib/finmind_research_guard.py",
+    "podcast/tools/prepare-ep62-reselection.mjs",
+    "podcast/tools/test-finmind-research-gate-mutations.mjs",
+    "podcast/tools/test-support/research-gate-fixture.mjs",
+    "podcast/weekly-scorecard-2026-06-23/recompute-verify.py",
+    "podcast/產業地圖/research/monthly-revenue-cohort/run.mjs",
+    "podcast/產業地圖/research/sector-relay-top3/check-snapshot-batch.mjs",
+    "podcast/產業地圖/research/sector-relay-top3/collect.mjs",
+    "podcast/產業地圖/research/sector-relay-top3/fundamental-snapshots.mjs",
+    "podcast/產業地圖/research/sector-relay-top3/fundamental-snapshots.test.mjs",
+    "podcast/產業地圖/research/sector-relay-top3/stock-snapshots.mjs",
+    "podcast/產業地圖/research/sector-relay-top3/stock-snapshots.test.mjs",
+    ".github/workflows/podcast-ci.yml",
+    ".github/workflows/friday-operator-ci.yml",
+    "scripts/ci/p3-wake.py",
+    "scripts/ci/p3-guest.py",
+    "scripts/ci/jcv-p3-ci-runner.service",
+    "scripts/ci/p3-runner-readback.py",
+    "podcast/tools/friday-ci-contract.test.mjs",
+    "scripts/friday-operator/native_trust.py",
+    "scripts/friday-operator/SOURCE.json",
+    "podcast/tools/fixtures/ep62-history/index.mjs",
+    "podcast/tools/fixtures/ep62-history/source-pins.json"
+  ],
+  "source_paths_count": 37,
+  "source_paths_bytes": 1129421,
+  "closure_boundary": "Recorder pins this explicit list; other original dependencies remain the exact immutable merge input Git tree and are not copied into each raw archive."
+}

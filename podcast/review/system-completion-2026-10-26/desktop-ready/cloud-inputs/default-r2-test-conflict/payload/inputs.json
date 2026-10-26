@@ -1,0 +1,398 @@
+{
+  "schema": "default-r2-conflict-input/v1",
+  "created_utc": "2026-10-26T20:44:25.396433+00:00",
+  "refs": {
+    "base": "0fc991e5bb5d517f790adc12b54345b51a86b205",
+    "r2-84": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "default-D": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+    "merge-result": "e90fc6bc813e268b610d90e13248ac904ed36a66"
+  },
+  "merge_result_is_unaccepted_tree_not_commit": true,
+  "root_seed_commit": "ROOT_TO_FILL_AFTER_REVIEW",
+  "intended_final_lineage_parents": [
+    "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "61be6aef29358dc57aba4f2d418f32c22cb59350"
+  ],
+  "owner_only_path": "podcast/tools/ep62-reselection.test.mjs",
+  "source_versions": [
+    {
+      "role": "base",
+      "git_ref": "0fc991e5bb5d517f790adc12b54345b51a86b205",
+      "original_path": "podcast/tools/ep62-reselection.test.mjs",
+      "payload_path": "base/ep62-reselection.test.mjs",
+      "exists": true,
+      "mode": "100644",
+      "type": "blob",
+      "blob": "7d02456e833387d15595ea46cd258fe75da4f256",
+      "bytes": 66352,
+      "sha256": "2fd18ec1a0c30b0d9964c5bb06df7172ce521d982648fab422e532189768775c"
+    },
+    {
+      "role": "r2-84",
+      "git_ref": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "original_path": "podcast/tools/ep62-reselection.test.mjs",
+      "payload_path": "r2-84/ep62-reselection.test.mjs",
+      "exists": true,
+      "mode": "100644",
+      "type": "blob",
+      "blob": "77fef3de3ee2b9120b9eefd10dd6648312f3444c",
+      "bytes": 66918,
+      "sha256": "b99c7fbe63aafd4d5462f3103a631d1bdebeb97b4825983fd25735a2313fbfbe"
+    },
+    {
+      "role": "default-D",
+      "git_ref": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "original_path": "podcast/tools/ep62-reselection.test.mjs",
+      "payload_path": "default-D/ep62-reselection.test.mjs",
+      "exists": true,
+      "mode": "100644",
+      "type": "blob",
+      "blob": "ec4f92c412618689309a99d63d5b68e39c400589",
+      "bytes": 66651,
+      "sha256": "5ed02a22ed8cf65b359cfb5d4b607ae58718717cb5797364e0d270707603bc49"
+    },
+    {
+      "role": "merge-result",
+      "git_ref": "e90fc6bc813e268b610d90e13248ac904ed36a66",
+      "original_path": "podcast/tools/ep62-reselection.test.mjs",
+      "payload_path": "merge-result/ep62-reselection.test.mjs",
+      "exists": true,
+      "mode": "100644",
+      "type": "blob",
+      "blob": "297034912d17eaba6f5fb86357e1c13f0dca82c8",
+      "bytes": 67352,
+      "sha256": "a1ac6539809d78e007040c8618e76681420b4f42ec52d0ac77063591cb68dedd"
+    }
+  ],
+  "git_three_stages": [
+    {
+      "mode": "100644",
+      "blob": "7d02456e833387d15595ea46cd258fe75da4f256",
+      "stage": 1,
+      "raw_git_path": "podcast/tools/ep62-reselection.test.mjs"
+    },
+    {
+      "mode": "100644",
+      "blob": "77fef3de3ee2b9120b9eefd10dd6648312f3444c",
+      "stage": 2,
+      "raw_git_path": "podcast/tools/ep62-reselection.test.mjs"
+    },
+    {
+      "mode": "100644",
+      "blob": "ec4f92c412618689309a99d63d5b68e39c400589",
+      "stage": 3,
+      "raw_git_path": "podcast/tools/ep62-reselection.test.mjs"
+    }
+  ],
+  "conflict": {
+    "merge_lines_inclusive": [
+      1,
+      8
+    ],
+    "marker_lines": [
+      1,
+      3,
+      8
+    ],
+    "r2_stage2_lines_inclusive": [
+      1,
+      1
+    ],
+    "default_stage3_lines_inclusive": [
+      1,
+      4
+    ],
+    "base_stage1_lines_inclusive": [
+      1,
+      1
+    ],
+    "nonconflict_suffix_starts_at_merge_line": 9,
+    "nonconflict_suffix_bytes": 66912,
+    "nonconflict_suffix_sha256": "a9569bc7874377f87f0586e827817dd8d63e1e6308e045b7ac53768f5c6d8780"
+  },
+  "m1_fast": {
+    "bytes": 4131,
+    "sha256": "a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99",
+    "native_trust_constant": "a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99",
+    "matches_native_trust_constant": true,
+    "normalization": "Exact _workflow_jobs indentation bounds; body.rstrip()+newline, native_trust.py:747-758,994-996; no product function executed"
+  },
+  "protected_pins": [
+    {
+      "path": ".github/workflows/podcast-ci.yml",
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "55375c13c410d758c20d662dfd81e48f6e86084f",
+        "bytes": 8702,
+        "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ac81d4516a51a9767dfe9ee898e2a6e6ebce7b62",
+        "bytes": 2048,
+        "sha256": "ef22d27dd976ad163a1cdb73eaf8ffa336c4298fc1c2b5ee5d801658c6a373ba"
+      },
+      "merged": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "55375c13c410d758c20d662dfd81e48f6e86084f",
+        "bytes": 8702,
+        "sha256": "fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5"
+      },
+      "merged_equals_accepted_r2": true,
+      "matches_h1_accepted_sha256": true
+    },
+    {
+      "path": ".github/workflows/friday-operator-ci.yml",
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "22e1444c83a494fcc57824f06d3d5dd3e8efccc9",
+        "bytes": 13218,
+        "sha256": "311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94"
+      },
+      "default": {
+        "exists": false
+      },
+      "merged": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "22e1444c83a494fcc57824f06d3d5dd3e8efccc9",
+        "bytes": 13218,
+        "sha256": "311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94"
+      },
+      "merged_equals_accepted_r2": true,
+      "matches_h1_accepted_sha256": true
+    },
+    {
+      "path": "scripts/ci/p3-wake.py",
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ae4badc5c55958121caeaf71705e777c7136e4ab",
+        "bytes": 6088,
+        "sha256": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ae4badc5c55958121caeaf71705e777c7136e4ab",
+        "bytes": 6088,
+        "sha256": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101"
+      },
+      "merged": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ae4badc5c55958121caeaf71705e777c7136e4ab",
+        "bytes": 6088,
+        "sha256": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101"
+      },
+      "merged_equals_accepted_r2": true,
+      "matches_h1_accepted_sha256": true
+    },
+    {
+      "path": "scripts/ci/p3-guest.py",
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "31bb1af227e75d3604f3b15dd3fca52868e1dcb4",
+        "bytes": 13126,
+        "sha256": "6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "31bb1af227e75d3604f3b15dd3fca52868e1dcb4",
+        "bytes": 13126,
+        "sha256": "6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb"
+      },
+      "merged": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "31bb1af227e75d3604f3b15dd3fca52868e1dcb4",
+        "bytes": 13126,
+        "sha256": "6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb"
+      },
+      "merged_equals_accepted_r2": true,
+      "matches_h1_accepted_sha256": true
+    },
+    {
+      "path": "scripts/ci/jcv-p3-ci-runner.service",
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2e62d33f4eca35230ccbde1d29804b7f411bef8c",
+        "bytes": 1726,
+        "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"
+      },
+      "default": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "cd95f7cdbccaf6c79b5965edc9eeeb6bca726ba5",
+        "bytes": 1587,
+        "sha256": "428941460c3500a9e93babd1c3e50f8f42daf6f479a5f537945fde3cd6f65f71"
+      },
+      "merged": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "2e62d33f4eca35230ccbde1d29804b7f411bef8c",
+        "bytes": 1726,
+        "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"
+      },
+      "merged_equals_accepted_r2": true,
+      "matches_h1_accepted_sha256": true
+    },
+    {
+      "path": "scripts/ci/p3-runner-readback.py",
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "abe8e0565fade960cf776712953db710d1356984",
+        "bytes": 2086,
+        "sha256": "ce88ce65fec74cffc2364ae0cc4590bc1b9a7184cc958b3303acb859ee153679"
+      },
+      "default": {
+        "exists": false
+      },
+      "merged": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "abe8e0565fade960cf776712953db710d1356984",
+        "bytes": 2086,
+        "sha256": "ce88ce65fec74cffc2364ae0cc4590bc1b9a7184cc958b3303acb859ee153679"
+      },
+      "merged_equals_accepted_r2": true,
+      "matches_h1_accepted_sha256": true
+    },
+    {
+      "path": "podcast/tools/friday-ci-contract.test.mjs",
+      "r2": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ddd8e7a63e2e3d34635c9b3fe7def1e28bcaf863",
+        "bytes": 2905,
+        "sha256": "471df5f447347c482c9593e09490d22e754065640e0cae63bff360b84a274c65"
+      },
+      "default": {
+        "exists": false
+      },
+      "merged": {
+        "exists": true,
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ddd8e7a63e2e3d34635c9b3fe7def1e28bcaf863",
+        "bytes": 2905,
+        "sha256": "471df5f447347c482c9593e09490d22e754065640e0cae63bff360b84a274c65"
+      },
+      "merged_equals_accepted_r2": true,
+      "matches_h1_accepted_sha256": true
+    }
+  ],
+  "native_four_products": [
+    {
+      "path": ".github/workflows/podcast-desktop-preflight-native.yml",
+      "accepted_h1": {
+        "path": ".github/workflows/podcast-desktop-preflight-native.yml",
+        "bytes": 2829,
+        "sha256": "0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3",
+        "mode": "100644",
+        "blob": "4eb8962ab9e10948e75dfd9cd504a171fefba5a9"
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": false
+      },
+      "merged": {
+        "exists": false
+      },
+      "merged_matches_accepted_h1": false,
+      "classification": "ABSENT_IN_BOTH_INPUTS_REQUIRES_LATER_EXACT_H1_OVERLAY"
+    },
+    {
+      "path": ".github/workflows/podcast-desktop-preflight.yml",
+      "accepted_h1": {
+        "path": ".github/workflows/podcast-desktop-preflight.yml",
+        "bytes": 2472,
+        "sha256": "7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7",
+        "mode": "100644",
+        "blob": "6079f1588c5d4036b6fdd7b63d74c55df2402255"
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": false
+      },
+      "merged": {
+        "exists": false
+      },
+      "merged_matches_accepted_h1": false,
+      "classification": "ABSENT_IN_BOTH_INPUTS_REQUIRES_LATER_EXACT_H1_OVERLAY"
+    },
+    {
+      "path": "scripts/ci/podcast-desktop-preflight.py",
+      "accepted_h1": {
+        "path": "scripts/ci/podcast-desktop-preflight.py",
+        "bytes": 26096,
+        "sha256": "d70b741da527f6e882210bff66aa44945645be03fe0af273dd816d0fec8c7b64",
+        "mode": "100644",
+        "blob": "a5a60ed50201e70640fd5f85c3b3934aaff76bb5"
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": false
+      },
+      "merged": {
+        "exists": false
+      },
+      "merged_matches_accepted_h1": false,
+      "classification": "ABSENT_IN_BOTH_INPUTS_REQUIRES_LATER_EXACT_H1_OVERLAY"
+    },
+    {
+      "path": "scripts/ci/podcast-desktop-preflight.test.py",
+      "accepted_h1": {
+        "path": "scripts/ci/podcast-desktop-preflight.test.py",
+        "bytes": 38263,
+        "sha256": "37c840ea97ac6646a4e9f8668858963a8ce5a4df86427f3eb46d488b9ef765cd",
+        "mode": "100644",
+        "blob": "fcd0ef8699f2c900907c62e0ebd91ff26b8af4c1"
+      },
+      "r2": {
+        "exists": false
+      },
+      "default": {
+        "exists": false
+      },
+      "merged": {
+        "exists": false
+      },
+      "merged_matches_accepted_h1": false,
+      "classification": "ABSENT_IN_BOTH_INPUTS_REQUIRES_LATER_EXACT_H1_OVERLAY"
+    }
+  ],
+  "original_merge_receipt_sha256": "7f2f40ed308f1e79d0a233c8cd08eeffb3ec9561513ee85a81328208fe010388",
+  "products_or_tests_executed": false
+}

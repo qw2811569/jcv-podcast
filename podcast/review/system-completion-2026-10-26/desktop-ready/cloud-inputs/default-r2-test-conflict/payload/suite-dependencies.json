@@ -1,0 +1,301 @@
+{
+  "schema": "ep62-original-suite-dependencies/v1",
+  "source_tree": "e90fc6bc813e268b610d90e13248ac904ed36a66",
+  "exact_full_suite_argv": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "podcast/tools/ep62-reselection.test.mjs"
+  ],
+  "v1_engine": "node-test",
+  "reporter_policy": "Unmodified Node default reporter, complete stdout/stderr/footer and actual exit; no NODE_OPTIONS or reporter wrappers",
+  "literal_module_dependencies": [
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/fixtures/ep62-history/index.mjs",
+    "podcast/tools/lib/biaotai-disclosure.mjs",
+    "podcast/tools/lib/biaotai-formal-provenance.mjs",
+    "podcast/tools/lib/biaotai-seat-policy.mjs",
+    "podcast/tools/lib/disclosure-stock-name.mjs",
+    "podcast/tools/lib/ep62-copy-cleanup.mjs",
+    "podcast/tools/lib/ep62-promotion-state.mjs",
+    "podcast/tools/lib/ep62-reselection.mjs",
+    "podcast/tools/lib/friday-copy-amendment.mjs",
+    "podcast/tools/prepare-ep62-copy-cleanup.mjs",
+    "podcast/tools/prepare-ep62-reselection.mjs",
+    "podcast/tools/prepare-reveal-inputs.mjs",
+    "podcast/tools/promote-ep62-reselection.mjs",
+    "podcast/tools/q3-confirmation-shadow.mjs",
+    "podcast/tools/render-friday-carousel-draft.mjs",
+    "podcast/tools/selection-validation.mjs",
+    "podcast/tools/settle-ep62-background.mjs",
+    "podcast/tools/test-support/research-gate-fixture.mjs",
+    "podcast/tools/testlib/q3-reveal-fixture.mjs"
+  ],
+  "explicit_original_cli_entry_dependencies": [
+    "verify-published-calls",
+    "freeze-published-calls",
+    "compute-verdicts",
+    "check-definition-lock",
+    "init-reveal-adjudication",
+    "check-forecast-contracts"
+  ],
+  "dependency_pins": [
+    {
+      "path": "package-lock.json",
+      "mode": "100644",
+      "blob": "2a6e73c363499d1cde4a85e7df848385d8b3cd0f",
+      "bytes": 4729,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "blob": "b5b24f6285e64766d08b46b518624702ff26d3ae",
+      "bytes": 12991,
+      "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "mode": "100644",
+      "blob": "19ff9cc83eb5150925b20e6fa4fcdd9865b1f360",
+      "bytes": 158930,
+      "sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207"
+    },
+    {
+      "path": "podcast/tools/check-definition-lock.mjs",
+      "mode": "100644",
+      "blob": "58c4e36c66d0077a3b83129e87290ff7c7a2542e",
+      "bytes": 8423,
+      "sha256": "cf2cd13e6cee0e59c0e6572339e4be08cd479387776990b99d1ecbf506df6a04"
+    },
+    {
+      "path": "podcast/tools/check-forecast-contracts.mjs",
+      "mode": "100644",
+      "blob": "2fdbad94e90fb00e92ae843b661f67421f6a468d",
+      "bytes": 23903,
+      "sha256": "aac76ae1f2beb113cf69bce202f85c8a87206292f06bb453eae456db52f91c49"
+    },
+    {
+      "path": "podcast/tools/compute-verdicts.mjs",
+      "mode": "100644",
+      "blob": "46cb5d48afcde1568b7b648e9845632faa51225d",
+      "bytes": 74163,
+      "sha256": "28db1b2377dccebcadd12baa718459972533a3fe40f8c3f139d1e827e2bf192f"
+    },
+    {
+      "path": "podcast/tools/episode-types.json",
+      "mode": "100644",
+      "blob": "79eef063d75b37a703327c7f5f574f4ddc41311e",
+      "bytes": 5014,
+      "sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150"
+    },
+    {
+      "path": "podcast/tools/fixtures/ep62-history/bytes.json.gz",
+      "mode": "100644",
+      "blob": "85951c8923f1ef97fc2525e45f905b1c3095edde",
+      "bytes": 4629332,
+      "sha256": "2cd7ac3de5ccfa6ae115821fd7b1578aad1d900f4eed88cfae6c7957d2dcc2f5"
+    },
+    {
+      "path": "podcast/tools/fixtures/ep62-history/index.mjs",
+      "mode": "100644",
+      "blob": "31c60a9283c0f96a278f26de50022c441f0eb2a7",
+      "bytes": 4199,
+      "sha256": "0f2af883b86dab3b095e27edf2843ca2b5537482c6c81aa0fb652665dc5eb750"
+    },
+    {
+      "path": "podcast/tools/fixtures/ep62-history/warning-history.json.gz",
+      "mode": "100644",
+      "blob": "007544f6ef8d690ff01db05752ef8dd24c7ed348",
+      "bytes": 4938977,
+      "sha256": "d014a3ece01673b2e59236271d42cd5ae04d549432f3ed0de8564b3bd0be86a6"
+    },
+    {
+      "path": "podcast/tools/freeze-published-calls.mjs",
+      "mode": "100644",
+      "blob": "897d62d94cc4827fc675ae2408572502a4dbffb3",
+      "bytes": 45227,
+      "sha256": "ff1ad25ff2676b105bba18c904772f27dc05bed8c0164d8524667e7c11f708d6"
+    },
+    {
+      "path": "podcast/tools/init-reveal-adjudication.mjs",
+      "mode": "100644",
+      "blob": "c12a26c661d63494bd71c5106766c688253f90aa",
+      "bytes": 4357,
+      "sha256": "c30f446474c95a6bc27c7411ed9e4038fe70a37b82ad66b030f5899a85e832f5"
+    },
+    {
+      "path": "podcast/tools/lib/biaotai-disclosure.mjs",
+      "mode": "100644",
+      "blob": "5e84a5848f13610e6230597031f6da56f073866e",
+      "bytes": 26682,
+      "sha256": "c079d12b4c2f5696186316e472349b6daa54d9db3fc0ec006f215f91af3c4c44"
+    },
+    {
+      "path": "podcast/tools/lib/biaotai-formal-provenance.mjs",
+      "mode": "100644",
+      "blob": "f463ba6c2b890e0cf8fb746baaaf1768c14c4461",
+      "bytes": 43723,
+      "sha256": "3d95d8df99763e6cbc8519e067f37d64ad51fa4afddb496183eaa4ea9506fed0"
+    },
+    {
+      "path": "podcast/tools/lib/biaotai-seat-policy.mjs",
+      "mode": "100644",
+      "blob": "183d08ac4b1057fa552de76f013d963b93886066",
+      "bytes": 5925,
+      "sha256": "a626153d0ae7f313ded0c854b2eb135ab2e97d2b70e67ac084abfeda271ed490"
+    },
+    {
+      "path": "podcast/tools/lib/disclosure-stock-name.mjs",
+      "mode": "100644",
+      "blob": "cd029279a8270ceabb30099c0d1eac3f1d6405ca",
+      "bytes": 527,
+      "sha256": "2c1b315c7b15d83b2f50032e62f41aa87b9fb4ccddccb18df068b5de2db57db9"
+    },
+    {
+      "path": "podcast/tools/lib/ep62-copy-cleanup.mjs",
+      "mode": "100644",
+      "blob": "0471b323d5408163f21d5331df62b04646c69307",
+      "bytes": 17436,
+      "sha256": "5a0bb90cf9b670bca1b8b75693b29eec457e36e22319474e8efcb9b6ef74be7b"
+    },
+    {
+      "path": "podcast/tools/lib/ep62-promotion-state.mjs",
+      "mode": "100644",
+      "blob": "c2e0c0527369b23a7454aad1fe931112aad5114f",
+      "bytes": 3786,
+      "sha256": "7365892117f7310d48061d82d28b56ba81fbce226bc206e43fe6c489e9b84547"
+    },
+    {
+      "path": "podcast/tools/lib/ep62-reselection.mjs",
+      "mode": "100644",
+      "blob": "049eb57360e1c6d7fd881d0fc7adbfcb59db8706",
+      "bytes": 28041,
+      "sha256": "cc037c678baf6320f7f6d3283a12117336854ae6ef1e02a3b641f162bba64719"
+    },
+    {
+      "path": "podcast/tools/lib/ep64-reviewed-historical-pins.json",
+      "mode": "100644",
+      "blob": "07d51eab40abdd7b7baedb808d33ed3bea8551e9",
+      "bytes": 4963,
+      "sha256": "7343bc1e70e57526d673fa34f5faac00ae8e038fce6170fe2ffdf45719915d50"
+    },
+    {
+      "path": "podcast/tools/lib/friday-copy-amendment.mjs",
+      "mode": "100644",
+      "blob": "f3868913ba38c53aa67537d891689d20c2d608b4",
+      "bytes": 30201,
+      "sha256": "4c2db0585ac5c2740e9c57c513c4d703da7be40cfe75092eaf3effdcb3e9208f"
+    },
+    {
+      "path": "podcast/tools/prepare-ep62-copy-cleanup.mjs",
+      "mode": "100644",
+      "blob": "7df1a2bf2d720a588d6e05b2f86f5debc8cb1b4a",
+      "bytes": 7353,
+      "sha256": "ede06c89ee0063d4b7fc597fb009af0aaf0e1260436043e5306308a5f7d21d17"
+    },
+    {
+      "path": "podcast/tools/prepare-ep62-reselection.mjs",
+      "mode": "100644",
+      "blob": "206ec2a8912625b91c80de99bec2e9fef7576e1d",
+      "bytes": 15982,
+      "sha256": "f057aeb82c52c258b1e22182661faad61d99db86424d466eb89fd8f27e56a2d6"
+    },
+    {
+      "path": "podcast/tools/prepare-reveal-inputs.mjs",
+      "mode": "100644",
+      "blob": "1f81f3a2e97f1cfad4200df03fac9cca3cf5ecd1",
+      "bytes": 10935,
+      "sha256": "c270f811ceffd32b83a09efbb412b8352abfd24a817dd53fc354d92d3abb5d3b"
+    },
+    {
+      "path": "podcast/tools/promote-ep62-reselection.mjs",
+      "mode": "100644",
+      "blob": "abb8b56f6c92f7d36e4e7628713bb313a74ac787",
+      "bytes": 6388,
+      "sha256": "b1b967939267b9200db29b474a975129d1dec0801cf81e9ec683c26645139a1b"
+    },
+    {
+      "path": "podcast/tools/q3-confirmation-shadow.mjs",
+      "mode": "100644",
+      "blob": "21336d9eec54b68077891a941c0f35c70655d5d9",
+      "bytes": 33395,
+      "sha256": "b6fec4e233d28d586a197917c58cc85855f6bbe56737484138bdbbaad310a93a"
+    },
+    {
+      "path": "podcast/tools/render-friday-carousel-draft.mjs",
+      "mode": "100644",
+      "blob": "f8244957501c4aa4c70d81d49e8bc45fdb9528df",
+      "bytes": 44449,
+      "sha256": "6f368b4a5dc32084b130a9d8ef7bf4866091a408f09595dd15bf3c2a737e1609"
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "mode": "100755",
+      "blob": "850377d393c4c2a8b8d3750e5aa7efe52c45bdf5",
+      "bytes": 318624,
+      "sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228"
+    },
+    {
+      "path": "podcast/tools/selection-validation.mjs",
+      "mode": "100644",
+      "blob": "e32191b7d647b9e7547f9df7fe0a81bde227c3f8",
+      "bytes": 39872,
+      "sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02"
+    },
+    {
+      "path": "podcast/tools/settle-ep62-background.mjs",
+      "mode": "100644",
+      "blob": "9c96b3ed5716f461de682c0d9a927aece00f3166",
+      "bytes": 9845,
+      "sha256": "4c0957840ef5957b81f4641b202acab43c617d020086fd36f24fb5335df1b13f"
+    },
+    {
+      "path": "podcast/tools/test-support/research-gate-fixture.mjs",
+      "mode": "100644",
+      "blob": "514e0fe114ef7598334e0bfdfba744e9d0698f51",
+      "bytes": 2400,
+      "sha256": "137ea6b08d2809b64cb01555db12641c2061abaa44241f035a37a517c1ea92ae"
+    },
+    {
+      "path": "podcast/tools/testlib/q3-reveal-fixture.mjs",
+      "mode": "100644",
+      "blob": "8fe8ef0efc74e9cd9696be5f6128a7b6add25f24",
+      "bytes": 3002,
+      "sha256": "09773243491b9b402524aabbc8778065c93dd92a970c4997354055a72ad22b53"
+    },
+    {
+      "path": "podcast/tools/verify-published-calls.mjs",
+      "mode": "100644",
+      "blob": "022a0a6d68f927decf00a827a116aa42e01680ab",
+      "bytes": 3897,
+      "sha256": "f314f5d12e076369a400ba0f4b157498b02610d373e5db88c902d7c73b39abb2"
+    }
+  ],
+  "history_fixture": {
+    "index": "podcast/tools/fixtures/ep62-history/index.mjs",
+    "source_pins": "podcast/tools/fixtures/ep62-history/source-pins.json",
+    "source_pins_bytes": 158136,
+    "source_pins_sha256": "9136d4197512753bd44629cda8ebde56bc06d4d53645b48463de937afe712403",
+    "archive": {
+      "bytes": 4629332,
+      "sha256": "2cd7ac3de5ccfa6ae115821fd7b1578aad1d900f4eed88cfae6c7957d2dcc2f5"
+    },
+    "warning_archive": {
+      "bytes": 4938977,
+      "sha256": "d014a3ece01673b2e59236271d42cd5ae04d549432f3ed0de8564b3bd0be86a6"
+    },
+    "files_count": 121,
+    "registered_files_count": 198,
+    "warning_files_count": 36,
+    "source_boundary": "Original packaged bytes and reuse refs in complete seed; do not copy historical trees or forge fixture/archive, do not read documentary source paths"
+  },
+  "runtime_requirements": [
+    "Root selected Node24.13.1; recorder captures resolved executable SHA",
+    "Python3 available for original embedded offline scan_biaotai child; keep its original argv/env",
+    "Existing node_modules matching package-lock; do not install or fetch new packages in author task",
+    "Full original seed tree including fixture gzip payloads and all canonical inputs, not test-file-only checkout"
+  ],
+  "closure_limit": "This is a literal direct-import plus explicit original CLI/data inventory, not claimed exhaustive computed-import/fs closure; complete immutable seed and owner-only delta preserve remaining dependencies.",
+  "product_or_suite_execution": false
+}
