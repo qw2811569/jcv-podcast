@@ -12,7 +12,7 @@ Root封新seed時，以原未接受finalizer helper＋**回收的dev執行版tes
 
 原event38 fileChange在dev event45前；event57才restore。完整public dev aggregate 5,004B已回收：四case都在line223 full-dict equality因foreign state R→S失敗；Ran2／FAILED4／exit1，不能改綠。其command是rendered、aggregate是combined，不能偽補原argv／分離streams。
 
-## 唯一產品 hunk
+## 同一method的兩個窄hunks
 
 owner僅 `scripts/ci/podcast-desktop-preflight.test.py`。只改 `SupervisorContracts.test_finalizer_real_normal_and_monitor_fault` 的 foreign whole-dict equality及同method的proof輸出root；其他18 methods/body byte-exact，原19 methods及四case／所有原義務保留，禁skip/filter／mock owned／改helper。原foreign.pollNone斷言保留；用下列精確語義替代壞斷言：
 
@@ -35,7 +35,7 @@ self.assertNotIn(observed["foreign_after"]["state"], ("Z", "X", "x"))
 先凍結候選，0dev，不另compile／跑指定兩methods。唯一suite invocation：
 
 ```bash
-PODCAST_CI_NATIVE_PROOF_ROOT="$PWD/podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-identity-assertion/raw" python3 -I -B scripts/ci/podcast-desktop-preflight.test.py
+python3 podcast/review/system-completion-2026-10-26/desktop-ready/ci-identity-capture-once.py
 ```
 
 完整19，不filter／skip／增加timeout藏重跑。外層機械capture僅包這一次，保實際argv／stdin、UTC／PID／exit、原stdout/stderr/footer、Python／Node runtime pins與before/executed/after source SHA；metadata hash／封裝不import或執行產品。禁止真Node suite／完整CI／paid provider／native trial。
@@ -45,3 +45,7 @@ teardown前保四case完整observer／ack/proc／provenance／barriers／direct�
 交相對3f60版最小diff、其餘18body exact／19methods與readonly pins前後對帳、唯一final完整原件。首RED即停，**候選source與diff保留，不roll back**，不補跑／改版／造GREEN。Root全文核source與raw後才原Pi1；原單次native trial仍由Root另依gate決定，本作者不跑。Done只source/focused selftests窄接受，非GitHub／正式／Desktop完成。
 
 Root封定：output-root窄修因Git84 .gitignore不忽略review，literal REPO raw路徑會污染實際CI checkout；default只self.temp、明示construction env收件，與foreign stable身份同屬本matrix harness修復。只有這兩hunks，任何final RED仍原封停，不revert/compile/重測。完整唯讀input bundle已入同seed，先讀其原native recovery/失敗回執/actual executed source pins，不額外GET或猜原source。
+
+## Root完整suite收件封定
+
+本票唯一final必用同seed的Root控制器`ci-identity-capture-once.py`；該控制器只啟一次上列原Python argv（proof環境由控制器設定），完整wait到suite自然結尾，即使中間出現RED也不得Ctrl-C/bail/head/殺掉suite。最終非零後停source、不改不重跑。控制器O_EXCL intent保final1上限、stdout/stderr分流完整raw、source/hash/runtime/PID/UTC/exit/readback及完整可還原archive；不得更改控制器或繞過直接另跑suite。Source允兩個hunks，其餘18body與helper/YAML/7pins不動。這是收件工具修復，不是額外dev或把failed改成PASS。
