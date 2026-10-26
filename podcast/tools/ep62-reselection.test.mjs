@@ -1,4 +1,11 @@
+<<<<<<< 84ee22d780edcc1f1f0a15dc93d5d7c6d4645458
 import test, {after} from 'node:test'
+=======
+import { beforeEach } from 'node:test'
+import { setupResearchGate, fakeGateHttp } from './test-support/research-gate-fixture.mjs'
+beforeEach(async t => { t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-19T04:00:00Z') }); await setupResearchGate(t) })
+import test from 'node:test'
+>>>>>>> 61be6aef29358dc57aba4f2d418f32c22cb59350
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -293,11 +300,11 @@ test('F4 cover footer remains original; update appears once on ranking page with
 import { supplementR066PreflightSources } from './prepare-ep62-reselection.mjs'
 test('supplement uses evaluator with exactly required ids, locked dates, frozen benchmark and content-addressed responses',async t=>{
  const f=frozenFixture(t),source=syntheticSource(),requests=[]
- const result=await supplementR066PreflightSources({podcastDir:f.temp,scan,token:'synthetic-fixture-token',fetchImpl:async url=>{
+ const result=await supplementR066PreflightSources({podcastDir:f.temp,scan,token:'synthetic-fixture-token',fetchImpl:fakeGateHttp(t,async url=>{
   const p=new URL(url).searchParams,id=p.get('data_id');requests.push(id)
   assert.equal(p.get('start_date'),'2025-10-08');assert.equal(p.get('end_date'),'2026-10-09')
   return new Response(source.response_records[`finmind:TaiwanStockPrice:${id}`].raw_body,{status:200})
- }})
+ })})
  assert.deepEqual(requests,['6488','4763','4915']);assert.equal(result.receipt.gate,'PASS')
  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.temp,result.source_path))),result.sourceEvidence)
  for(const record of Object.values(result.receipt.raw_records))assert.equal(hashR066File(f.temp,record.path),record.sha256)
@@ -305,13 +312,13 @@ test('supplement uses evaluator with exactly required ids, locked dates, frozen 
 })
 test('supplement fetches only same-pool required successor after HARD_BLOCK, stops at a real UNKNOWN',async t=>{
  const f=frozenFixture(t),source=syntheticSource(),requests=[]
- const result=await supplementR066PreflightSources({podcastDir:f.temp,scan,token:'synthetic-fixture-token',fetchImpl:async url=>{
+ const result=await supplementR066PreflightSources({podcastDir:f.temp,scan,token:'synthetic-fixture-token',fetchImpl:fakeGateHttp(t,async url=>{
   const id=new URL(url).searchParams.get('data_id');requests.push(id)
   if(!source.response_records[`finmind:TaiwanStockPrice:${id}`])return new Response('{}',{status:503})
   const payload=JSON.parse(source.response_records[`finmind:TaiwanStockPrice:${id}`].raw_body)
   if(id==='6488')payload.data.forEach(row=>row.close=100)
   return new Response(JSON.stringify(payload),{status:200})
- }})
+ })})
  assert.deepEqual(requests,['6488','4763','4915',rankR066Pool(scan).q3[2]])
  assert.equal(result.receipt.gate,'FAIL');assert(!requests.includes('0050'))
 })

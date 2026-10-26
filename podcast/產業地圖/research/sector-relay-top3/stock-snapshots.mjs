@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // Sparse adjusted-price evidence only. A price response never certifies a historical sector universe.
+import { researchFetchFor, ResearchFinMindBlockedError } from '../../../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
@@ -70,8 +72,8 @@ function atomicWrite(file, bytes) {
 async function requestSnapshot(date, token, fetchImpl, maxBytes) {
   const sourceUrl = `${endpoint}?${new URLSearchParams({dataset:'TaiwanStockPriceAdj',start_date:date})}`
   let response
-  try { response = await fetchImpl(sourceUrl,{headers:{Authorization:`Bearer ${token}`},signal:AbortSignal.timeout(20000)}) }
-  catch { throw Error('PRICE_TRANSPORT_FAILED') }
+  try { response = await researchFetch(sourceUrl,{headers:{Authorization:`Bearer ${token}`},signal:AbortSignal.timeout(20000)},fetchImpl) }
+  catch (error) { if (error instanceof ResearchFinMindBlockedError) throw error; throw Error('PRICE_TRANSPORT_FAILED') }
   if (!response.ok) throw Error(`PRICE_HTTP_${response.status}`)
   let size=0; const chunks=[]
   try {

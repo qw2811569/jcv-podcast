@@ -1,3 +1,5 @@
+import { researchFetchFor } from '../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -56,7 +58,7 @@ function mdTable(headers, rows) {
 }
 
 async function json(url) {
-  const response = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0' } })
+  const response = await researchFetch(url, { headers: { 'user-agent': 'Mozilla/5.0' } })
   if (!response.ok) throw new Error(`${response.status} ${url}`)
   return response.json()
 }

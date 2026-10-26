@@ -5,6 +5,8 @@
 // - 發布報酬一律用除權息還原總報酬；raw 只留 debug
 // - 價格與除權息事件來自 FinMind，起終價另用 TWSE／TPEx 官方日行情抽核
 
+import { researchFetchFor } from '../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -120,7 +122,7 @@ async function finmind(dataset, code, startDate, endDate, token) {
     start_date: startDate,
     end_date: endDate,
   })
-  const response = await fetch(`https://api.finmindtrade.com/api/v4/data?${params}`, {
+  const response = await researchFetch(`https://api.finmindtrade.com/api/v4/data?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   })
   const body = await response.json()

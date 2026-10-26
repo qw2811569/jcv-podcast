@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // A bounded consistency check, not proof of a provider-issued data vintage.
+import { researchFetchFor } from '../../../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
@@ -42,7 +44,7 @@ for (const id of stocks) {
     if (fs.existsSync(file) || fs.existsSync(metaFile)) throw Error('BATCH_CHECK_ORPHAN')
     if (!process.argv.includes('--collect')) throw Error('BATCH_CHECK_SOURCE_MISSING_USE_COLLECT')
     if (!process.env.FINMIND_TOKEN) throw Error('FINMIND_TOKEN_REQUIRED')
-    const r = await fetch(source, {redirect:'error', headers:{Authorization:`Bearer ${process.env.FINMIND_TOKEN}`},signal:AbortSignal.timeout(20000)})
+    const r = await researchFetch(source, {redirect:'error', headers:{Authorization:`Bearer ${process.env.FINMIND_TOKEN}`},signal:AbortSignal.timeout(20000)})
     if (!r.ok) throw Error(`BATCH_CHECK_HTTP_${r.status}`)
     const chunks = []; let length = 0
     for await (const chunk of r.body) {

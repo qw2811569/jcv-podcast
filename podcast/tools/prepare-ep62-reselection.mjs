@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // Prepare an immutable review subject. This never registers or publishes calls.
+import { researchFetchFor, ResearchFinMindBlockedError } from './lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -66,7 +68,9 @@ export async function supplementR066PreflightSources({podcastDir=ROOT,scan,token
  const sourceEvidence=structuredClone(scan.selection_preflight.source_evidence),rankings=rankR066Pool(scan)
  const pool=new Set(Object.values(rankings).flat()),fetched=[],sourceHashes={},requestHashes={}
  const asOfDate=scan.metadata.market_as_of_date,endDateExclusive=scan.selection_preflight.end_date_exclusive
+ let guardRefusal
  const evaluate=createFinMindEvaluator({token:token??await loadFinMindToken(),asOfDate,endDateExclusive,sourceHashes,requestHashes,sourceEvidence,fetchImpl:async(url,options)=>{
+  if(guardRefusal)throw guardRefusal
   const descriptor=Object.fromEntries(new URL(url).searchParams);delete descriptor.token
   const id=descriptor.data_id
   if(id==='0050') {
@@ -75,11 +79,13 @@ export async function supplementR066PreflightSources({podcastDir=ROOT,scan,token
    return new Response(record.raw_body,{status:record.http_status})
   }
   if(!pool.has(id))throw Error('history request outside frozen qualified pool')
-  return fetchImpl(url,options)
+  try { return await researchFetch(url,options,fetchImpl) }
+  catch(error) {if(error instanceof ResearchFinMindBlockedError)guardRefusal=error;throw error}
  }})
  const query=async id=>{
   if(sourceEvidence.response_records[`finmind:TaiwanStockPrice:${id}`])return
-  await evaluate(id);fetched.push(id)
+  try {await evaluate(id)} finally {if(guardRefusal)throw guardRefusal}
+  fetched.push(id)
   sourceEvidence.external_keys=Object.keys(sourceEvidence.response_records).sort()
  }
  for(const id of ['6488','4763','4915'])await query(id)

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // Bounded company-level research evidence, not point-in-time strategy inputs.
+import { researchFetchFor, ResearchFinMindBlockedError } from '../../../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
@@ -102,8 +104,8 @@ function atomicWrite(file,bytes) {
 export async function requestPacket(job,token,fetchImpl=fetch,maxBytes=LIMITS.rawBytes) {
   const url=`${endpoint}?${new URLSearchParams({dataset:job.dataset,data_id:job.stock_id,start_date:START,end_date:END})}`
   let response
-  try {response=await fetchImpl(url,{headers:{Authorization:`Bearer ${token}`},signal:AbortSignal.timeout(LIMITS.timeoutMs),redirect:'error'})}
-  catch {throw Error('FUND_TRANSPORT_FAILED')}
+  try {response=await researchFetch(url,{headers:{Authorization:`Bearer ${token}`},signal:AbortSignal.timeout(LIMITS.timeoutMs),redirect:'error'},fetchImpl)}
+  catch(error) {if(error instanceof ResearchFinMindBlockedError)throw error;throw Error('FUND_TRANSPORT_FAILED')}
   if(!response.ok)throw Error(`FUND_HTTP_${response.status}`)
   if(!String(response.headers.get('content-type')??'').includes('application/json'))throw Error('FUND_CONTENT_TYPE_SECURITY_STOP')
   if(Number(response.headers.get('content-length')??0)>maxBytes){await response.body?.cancel();throw Error('FUND_RAW_SIZE_LIMIT')}
@@ -145,7 +147,7 @@ export async function collectFundamentals({plan,output,token,jobs=plan.jobs,fetc
       manifest.records.push({id,...job,file:name,source_url,fetched_at:new Date().toISOString(),sha256_raw:sha(raw),sha256_gzip:sha(gz),bytes_raw:raw.length,bytes_gzip:gz.length,profile})
       manifest.complete=plan.jobs.every(j=>manifest.records.some(r=>r.id===`${j.dataset}/${j.stock_id}`));manifest.total_gzip_bytes=total;save()
       console.log(`[fundamental] ${job.stock_id} ${job.dataset} ${profile.first_label}..${profile.last_label}: ${profile.row_count} rows, ${gz.length} gzip bytes, PIT=false`)
-    } catch(error) {attempt.status='failed';attempt.error_code=/^FUND_[A-Z0-9_]+$/.test(error.message)?error.message:'FUND_PROCESSING_FAILED';save();throw Error(attempt.error_code)}
+    } catch(error) {if(error instanceof ResearchFinMindBlockedError){attempt.status='blocked';attempt.error_code=error.code;save();throw error}attempt.status='failed';attempt.error_code=/^FUND_[A-Z0-9_]+$/.test(error.message)?error.message:'FUND_PROCESSING_FAILED';save();throw Error(attempt.error_code)}
     await pause(intervalMs)
   }
   return manifest

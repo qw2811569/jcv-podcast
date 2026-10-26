@@ -1,4 +1,8 @@
 import urllib.request, urllib.parse, json, re
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from lib.finmind_research_guard import research_urlopen
 tok=None
 with open('.env.local') as f:
     for line in f:
@@ -7,7 +11,7 @@ with open('.env.local') as f:
 def q(sid):
     p={'dataset':'TaiwanStockPriceAdj','data_id':sid,'start_date':'2026-05-22','token':tok}
     url='https://api.finmindtrade.com/api/v4/data?'+urllib.parse.urlencode(p)
-    with urllib.request.urlopen(url, timeout=45) as r:
+    with research_urlopen(url, timeout=45) as r:
         return sorted(json.load(r).get('data',[]), key=lambda x:x['date'])
 # (代碼,名稱,貼文日=最早點名,組,持倉,tags)
 U=[("3231","緯創","2026-05-25","A級",True,"真重疊|A級"),
