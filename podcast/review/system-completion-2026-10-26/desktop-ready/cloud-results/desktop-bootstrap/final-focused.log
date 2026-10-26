@@ -1,0 +1,1310 @@
+argv=node --test --test-concurrency=1 podcast/tools/lib/podcast-native-phases.test.mjs podcast/tools/lib/podcast-native-writer.test.mjs podcast/tools/run-cowork-handoff.test.mjs podcast/tools/run-podcast-author-job.test.mjs podcast/tools/lib/podcast-source-freeze.test.mjs podcast/tools/lib/podcast-web-session.test.mjs
+pid=6104
+utc=2026-10-26T15:15:55Z
+node=v22.22.2
+head=269e17b26f331e4ab1ee0d3506b4cd17855ffc12
+TAP version 13
+# Subtest: desktop phase bootstrap exposes only the four sealed public operations
+ok 1 - desktop phase bootstrap exposes only the four sealed public operations
+  ---
+  duration_ms: 1.843638
+  type: 'test'
+  ...
+# Subtest: phase APIs reject an aliased or non-podcast execution root before effects
+ok 2 - phase APIs reject an aliased or non-podcast execution root before effects
+  ---
+  duration_ms: 1.939795
+  type: 'test'
+  ...
+# Subtest: durable PREPARING、canonical request reuse、foreign busy、cancel 後下一 owner
+ok 3 - durable PREPARING、canonical request reuse、foreign busy、cancel 後下一 owner
+  ---
+  duration_ms: 507.787063
+  type: 'test'
+  ...
+# Subtest: same persistent inode mutex returns busy without running effect
+ok 4 - same persistent inode mutex returns busy without running effect
+  ---
+  duration_ms: 159.740384
+  type: 'test'
+  ...
+# C08_FREEZE_EQUIVALENT wed58 steps=method-snapshots+source-freeze
+# C08_FREEZE_EQUIVALENT fri58 steps=method-snapshots+source-freeze
+# C08_FREEZE_EQUIVALENT wed55 steps=source-freeze
+# Subtest: 抽取前後同語意：EP58 週三／週五首次凍結、重入、EP55 無方法快照
+ok 5 - 抽取前後同語意：EP58 週三／週五首次凍結、重入、EP55 無方法快照
+  ---
+  duration_ms: 1048.305081
+  type: 'test'
+  ...
+# Subtest: 抽取前後同語意：drift／缺件／損壞／方法原件漂移／記錄失敗／凍結後 brief 被換，錯誤與 rollback 相同
+ok 6 - 抽取前後同語意：drift／缺件／損壞／方法原件漂移／記錄失敗／凍結後 brief 被換，錯誤與 rollback 相同
+  ---
+  duration_ms: 583.547597
+  type: 'test'
+  ...
+# Subtest: 唯讀 inspectSourceFreeze：有效凍結 readback；缺件 WAITING 且不建立；brief／air_date／方法快照漂移與 symlink 拒絕
+ok 7 - 唯讀 inspectSourceFreeze：有效凍結 readback；缺件 WAITING 且不建立；brief／air_date／方法快照漂移與 symlink 拒絕
+  ---
+  duration_ms: 294.319063
+  type: 'test'
+  ...
+# C08_WED_GENUINE_PASS {"packet_id":"f789494a759ea124950b6bd2002d0987940f84ddc4467142e513a4c5f816ae3d","files":70,"r0":"855335be6de3ef8711c45353d422b65ba74fa16da8caa172a0261d8666ee994f","r1":"edc35042538e059d64b50168bbfaa87c7c0499c8e1d2fe21673ed833ed98774d","subject":"e05f926b93d4671f1321b889cc7394da143f35e53250d1c78b5c000348110677"}
+# Subtest: 預設關閉：未明示 enabled 不寫任何檔；tick／inbox／author 不 import 本 helper
+ok 8 - 預設關閉：未明示 enabled 不寫任何檔；tick／inbox／author 不 import 本 helper
+  ---
+  duration_ms: 8.387823
+  type: 'test'
+  ...
+# Subtest: 週三 EP58 真 producer→freeze→checker：packet 原件 SHA／bytes readback，r0 候選、同意圖 NOOP、exact-parent r1、r2 拒絕
+ok 9 - 週三 EP58 真 producer→freeze→checker：packet 原件 SHA／bytes readback，r0 候選、同意圖 NOOP、exact-parent r1、r2 拒絕
+  ---
+  duration_ms: 2213.36945
+  type: 'test'
+  ...
+# Subtest: 週五 stub fixture 不是正例：stubVerifier 報告與無效兩事件只得 WAITING／GAP，注入 checker 被拒，零寫入
+ok 10 - 週五 stub fixture 不是正例：stubVerifier 報告與無效兩事件只得 WAITING／GAP，注入 checker 被拒，零寫入
+  ---
+  duration_ms: 247.113076
+  type: 'test'
+  ...
+# Subtest: 研究／凍結未齊即具名 WAITING：不先凍結 active 原料，寫稿三原件不能代替研究
+ok 11 - 研究／凍結未齊即具名 WAITING：不先凍結 active 原料，寫稿三原件不能代替研究
+  ---
+  duration_ms: 1398.686691
+  type: 'test'
+  ...
+# Subtest: 來源 fail closed：method snapshot／brief／required input 竄改、packet 副本竄改、舊 packet 均不消耗額度
+ok 12 - 來源 fail closed：method snapshot／brief／required input 竄改、packet 副本竄改、舊 packet 均不消耗額度
+  ---
+  duration_ms: 985.426584
+  type: 'test'
+  ...
+# Subtest: raw3／自審 fail closed：缺件、BOM、fence 非唯一、缺主筆欄、SHA 不符、anchor 編造、blocking finding、未來時間、缺散文
+ok 13 - raw3／自審 fail closed：缺件、BOM、fence 非唯一、缺主筆欄、SHA 不符、anchor 編造、blocking finding、未來時間、缺散文
+  ---
+  duration_ms: 2443.156068
+  type: 'test'
+  ...
+# Subtest: output root 隔離：相對、不存在、symlink、alias、與 podcast root／repo 重疊都拒絕
+ok 14 - output root 隔離：相對、不存在、symlink、alias、與 podcast root／repo 重疊都拒絕
+  ---
+  duration_ms: 213.337639
+  type: 'test'
+  ...
+# Subtest: crash 注入：reservation／raw3／derived／receipt 邊界中斷後以同一原件精確續接，不重買額度；換內容與外來改動 fail closed
+ok 15 - crash 注入：reservation／raw3／derived／receipt 邊界中斷後以同一原件精確續接，不重買額度；換內容與外來改動 fail closed
+  ---
+  duration_ms: 6873.353272
+  type: 'test'
+  ...
+# C08_RACE_PASS ["CANDIDATE_STAGED_FOR_REVIEW","RACE_LOST_PRESERVED"]
+# C08_R1_B1_PASS {"authority":"/tmp/cowork-brief-wed-2v69VI/docs/.jcv-podcast-state/web-normal-authorities/985ca5c5fb0efadf53133d8b009397cc7487b517de004494203f3e4e05866a58","attempts":["REJECTED_REVISION_CAP","REJECTED_REVISION_CAP","REJECTED_REVISION_CAP"],"reservations":["r0.json","r1.json"]}
+# Subtest: 競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）
+ok 16 - 競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）
+  ---
+  duration_ms: 2763.674139
+  type: 'test'
+  ...
+# Subtest: 既有保護不因 staging 繞過：錄完（無音檔）、錄音綁定、inbox／author 交易（含 dangling）、guard BUSY、跨日
+ok 17 - 既有保護不因 staging 繞過：錄完（無音檔）、錄音綁定、inbox／author 交易（含 dangling）、guard BUSY、跨日
+  ---
+  duration_ms: 661.328466
+  type: 'test'
+  ...
+# Subtest: 身分與分流：actor／replay 拒收，非 EP65 comparison 回 GAP，EP65 不由 staging 初始化或採用
+ok 18 - 身分與分流：actor／replay 拒收，非 EP65 comparison 回 GAP，EP65 不由 staging 初始化或採用
+  ---
+  duration_ms: 633.241249
+  type: 'test'
+  ...
+# Subtest: 切換規劃：固定 authority 共同 0→1 上限、缺 binding 具名 WAITING；漏列 root 不隱藏、舊式 per-root counter 即拒絕
+ok 19 - 切換規劃：固定 authority 共同 0→1 上限、缺 binding 具名 WAITING；漏列 root 不隱藏、舊式 per-root counter 即拒絕
+  ---
+  duration_ms: 1658.96894
+  type: 'test'
+  ...
+# Subtest: subject 只由 episode＋date＋slot 決定（跨 slot packet 互用見 genuineFridayCli 正例）
+ok 20 - subject 只由 episode＋date＋slot 決定（跨 slot packet 互用見 genuineFridayCli 正例）
+  ---
+  duration_ms: 0.96058
+  type: 'test'
+  ...
+# Subtest: D1–D3 native 依賴只回 WAITING：Artifact、GitHub sync、CLI fixture、actor code、replay 都不升格
+ok 21 - D1–D3 native 依賴只回 WAITING：Artifact、GitHub sync、CLI fixture、actor code、replay 都不升格
+  ---
+  duration_ms: 0.761909
+  type: 'test'
+  ...
+# Subtest: R1-B1 無固定 binding：export／stage 在任何寫入前 WAITING；caller 另指 authority、不符 binding、overlap 全拒且零寫入
+ok 22 - R1-B1 無固定 binding：export／stage 在任何寫入前 WAITING；caller 另指 authority、不符 binding、overlap 全拒且零寫入
+  ---
+  duration_ms: 1524.922174
+  type: 'test'
+  ...
+# Subtest: R1-B1 有效 binding：A root 用完 r0＋r1 後，B root／新 ID／新 session／新 packet 版本／新內容都不能新 r0；plan 漏列 root 仍見同一 cap
+ok 23 - R1-B1 有效 binding：A root 用完 r0＋r1 後，B root／新 ID／新 session／新 packet 版本／新內容都不能新 r0；plan 漏列 root 仍見同一 cap
+  ---
+  duration_ms: 2035.178972
+  type: 'test'
+  ...
+# C08_R1_CROSS_ROOT_RACE_PASS {"results":[{"code":0,"signal":null,"stdout":"{\\"status\\":\\"CANDIDATE_STAGED_FOR_REVIEW\\",\\"revision\\":0}","stderr":""},{"code":0,"signal":null,"stdout":"{\\"status\\":\\"RACE_LOST_PRESERVED\\",\\"revision\\":null}","stderr":""}],"reservations":["r0.json"]}
+# C08_R1_B2_PASS {"wrong":["REJECTED_WRONG_PARENT","REJECTED_STALE_PARENT","REJECTED_STALE_PARENT"]}
+# C08_R1_B3_PASS [{"name":"pi-envelope-script","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"pi-receipt-reservation-sha","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"pi-subject-cap","retry":"LINEAGE_SUBJECT_INVALID_PRESERVED","r1":"LINEAGE_SUBJECT_INVALID_PRESERVED","readback":"LINEAGE_SUBJECT_INVALID_PRESERVED","plan":"LINEAGE_SUBJECT_INVALID_PRESERVED"},{"name":"missing-derived","retry":"LINEAGE_COMPLETED_MISSING_PRESERVED","r1":"LINEAGE_COMPLETED_MISSING_PRESERVED","readback":"LINEAGE_COMPLETED_MISSING_PRESERVED","plan":"LINEAGE_COMPLETED_MISSING_PRESERVED"},{"name":"merged-drift","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"receipt-parent","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-packet","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-subject","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-cap","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"missing-receipt-after-complete","retry":"LINEAGE_COMPLETED_MISSING_PRESERVED","r1":"LINEAGE_COMPLETED_MISSING_PRESERVED","readback":"LINEAGE_COMPLETED_MISSING_PRESERVED","plan":"LINEAGE_COMPLETED_MISSING_PRESERVED"},{"name":"receipt-rehashed-envelope","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"}]
+# C08_R1_KILL_PASS {"status":null,"signal":"SIGKILL","stdout":"","stderr":"","resumed":"CANDIDATE_STAGED_FOR_REVIEW"}
+# C08_R1_B4_FRI_GENUINE_PASS {"packet_id":"ba802d4ea9e4221a119423144f20197f23e60c89eeab1c79cc521c19a4b1cd3f","files":101,"r0":"5f17360cd63bc15d251ef84cd6cde84ffd36f3e2487dc84c395f35ebe94e1730","selection_cli":{"argv":["/root/.nvm/versions/node/v22.22.2/bin/node","/workspace/jcv-podcast/podcast/tools/selection-validation.mjs","--episode","ep58","--write","--podcast-dir","/tmp/cowork-brief-fri-ELSUrP/docs/self-media/podcast"],"status":0,"stdout":"SELECTION_VALIDATION_PASS ep58 DO_NOT_PROMOTE\\n","stderr":""},"writing_prepare_cli":{"argv":["/root/.nvm/versions/node/v22.22.2/bin/node","/workspace/jcv-podcast/podcast/tools/run-cowork-handoff.mjs","--episode","ep58","--phase","writing","--mode","prepare","--podcast-dir","/tmp/cowork-brief-fri-ELSUrP/docs/self-media/podcast"],"status":0,"stdout":"COWORK_STAGED_PASS ep58 phase=research path=ep58/cowork/staged/research-pack.md\\nCOWORK_TRANSCRIPT_REVIEW_GAP ep58 exit=1 summary_target=ep58/cowork/review.md\\nFRIDAY_EVENTS_PROMOTE_PASS ep58 state=promoted files=ep58/event-review-verdicts.json,ep58/event-forward-register.json\\nCOWORK_BRIEF_WRITTEN ep58 phase=writing inputs=80 path=ep58/cowork/brief.writing.json\\nCOWORK_HANDOFF_PREPARE_PASS ep58 phase=writing steps=4\\nCOWORK_HANDOFF_RECONCILE_SKIPPED ep58 trigger=writing-prepare post-close cowork 交接收據不存在，reconcile 不代 producer 生收據：/tmp/cowork-brief-fri-ELSUrP/docs/self-media/podcast/.tmp/post-close/cowork-handoff-latest.json\\n","stderr":"缺件：EP58 之前找不到「稿與逐字稿都有」的集數，無法比對。\\n缺件只記進本集 review，不阻擋寫稿。\\n已檢查（/tmp/cowork-brief-fri-ELSUrP/docs/self-media/podcast）：\\n  ep56: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep56/ep56-逐字稿.md）\\n  ep54: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep54/ep54-逐字稿.md）\\n  ep52: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep52/ep52-逐字稿.md）\\n  ep51: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep51/ep51-逐字稿.md）\\n  ep50: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep50/ep50-逐字稿.md）\\n  ep48: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep48/ep48-逐字稿.md）\\n  ep46: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep46/ep46-逐字稿.md）\\n  ep44: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep44/ep44-逐字稿.md）\\n  ep42: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep42/ep42-逐字稿.md）\\n  ep40: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep40/ep40-逐字稿.md）\\n"}}
+# C08_R1_B4_NEGATIVES [{"name":"no-writing-prepare","export":"WAITING_WRITING_PREPARE","submit":"WAITING_WRITING_PREPARE","errors":[]},{"name":"missing-staged-event-review-verdicts.json","export":"WAITING_RESEARCH","submit":"WAITING_RESEARCH","errors":["研究階段原件 event-review-verdicts.json：ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-yD2HOM/docs/self-media/podcast/ep58/cowork/staged/event-review-verdicts.json'"]},{"name":"missing-staged-event-forward-register.json","export":"WAITING_RESEARCH","submit":"WAITING_RESEARCH","errors":["研究階段原件 event-forward-register.json：ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-mQTw9u/docs/self-media/podcast/ep58/cowork/staged/event-forward-register.json'"]},{"name":"staged-differs-event-review-verdicts.json","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 與 staged 內容不同（event-review-verdicts.json），不覆寫既有 canonical；要改事件裁決請先移除 canonical 再重跑，或以 canonical 為準修 staged"]},{"name":"staged-differs-event-forward-register.json","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 與 staged 內容不同（event-forward-register.json），不覆寫既有 canonical；要改事件裁決請先移除 canonical 再重跑，或以 canonical 為準修 staged"]},{"name":"direct-brief-invalid-schema(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- event-review-verdicts.json.schema_version 必須是 friday-event-review/v3"]},{"name":"direct-brief-invalid-date(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- event-forward-register.json.air_date 必須是 2026-09-04"]},{"name":"direct-brief-invalid-roster(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- prior event roster 不相等：expected=next-week-test-event actual=not-in-prior-register\\n- review.events[0].event_id 必須沿用 source_event_id，不得另取 slug\\n- review.events[0] source event 必須是 object"]},{"name":"direct-brief-invalid-source_register(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- source_register.sha256 drift：actual=8c489ee54384c0fdafb3dd9fd63f5a52b8f7cba4db9c653aaee4da02743f3c01"]},{"name":"canonical-rebound-without-prepare","export":"WAITING_WRITING_PREPARE","submit":"WAITING_WRITING_PREPARE","errors":["SHA 漂移 role=event_review_verdicts expected=8c731aea9744faec9312baf7d5e4b7e4024249224f41b891abde0a1a7cfba5f6 actual=9ac5bb572d153515685188a4a9e0fc0893f937309a51abb381090a1f9be46f57"]}]
+# C08_B1_LAYOUT_PASS {"podcast_root":"/tmp/cowork-brief-wed-7obanS/docs/self-media/podcast","repo_root":"/tmp/cowork-brief-wed-7obanS/docs/self-media","repo_identity":"qw2811569/jcv-podcast","authority_root":"/tmp/cowork-brief-wed-7obanS/docs/.jcv-podcast-state/web-normal-authorities/1e7d72005ac872bd57aba6a375a13f753b426fd1f910521f89c39b08ed15557e"}
+# C08_B1_PROVISION_PASS [{"name":"idempotent","status":"AUTHORITY_ALREADY_PROVISIONED"},{"name":"conflict","status":"AUTHORITY_PROVISION_CONFLICT"},{"name":"binding-removed-reprovision","status":"AUTHORITY_PARTIAL_INITIALIZATION"},{"name":"partial-after-anchor","status":"AUTHORITY_PARTIAL_INITIALIZATION"},{"name":"unknown-nonempty","status":"AUTHORITY_ROOT_NOT_EMPTY_UNKNOWN"},{"name":"existing-v1-binding","status":"AUTHORITY_MIGRATION_REQUIRED"},{"name":"existing-other-v2-binding","status":"AUTHORITY_MIGRATION_REQUIRED"}]
+# Subtest: R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation
+ok 24 - R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation
+  ---
+  duration_ms: 1864.163213
+  type: 'test'
+  ...
+# Subtest: R1-B2 同 bytes 重送仍核 exact parent：r0/null、r1/exact-parent 換 ID 才 NOOP；錯／null／舊 parent 拒絕且不改原件；r2 拒絕
+ok 25 - R1-B2 同 bytes 重送仍核 exact parent：r0/null、r1/exact-parent 換 ID 才 NOOP；錯／null／舊 parent 拒絕且不改原件；r2 拒絕
+  ---
+  duration_ms: 1938.063321
+  type: 'test'
+  ...
+# Subtest: R1-B3 完成後 subject／reservation／raw／derived／receipt 任一漂移：retry、r1 前置、readback、plan 全 fail closed 且保全原 bytes；未改版仍 NOOP
+ok 26 - R1-B3 完成後 subject／reservation／raw／derived／receipt 任一漂移：retry、r1 前置、readback、plan 全 fail closed 且保全原 bytes；未改版仍 NOOP
+  ---
+  duration_ms: 15128.094031
+  type: 'test'
+  ...
+# Subtest: R1-B3 合法 partial（真 child SIGKILL 於 reservation 後）與完成後 foreign mutation 分開：精確續接一次、截斷 reservation 保全並阻擋
+ok 27 - R1-B3 合法 partial（真 child SIGKILL 於 reservation 後）與完成後 foreign mutation 分開：精確續接一次、截斷 reservation 保全並阻擋
+  ---
+  duration_ms: 2206.885742
+  type: 'test'
+  ...
+# Subtest: R1-B4 真週五正例：selection producer→writing prepare CLI（promote）→真 checker 後才有 packet／r0；週三一件路徑不回歸、跨 slot packet 不互用
+ok 28 - R1-B4 真週五正例：selection producer→writing prepare CLI（promote）→真 checker 後才有 packet／r0；週三一件路徑不回歸、跨 slot packet 不互用
+  ---
+  duration_ms: 4746.62529
+  type: 'test'
+  ...
+# Subtest: R1-B4 週五負例在 packet／reservation 前拒絕：缺件、staged≠canonical、直接 build brief 綁無效 pair（schema／date／roster／source_register）、canonical 換版未重跑 prepare、未跑 prepare
+ok 29 - R1-B4 週五負例在 packet／reservation 前拒絕：缺件、staged≠canonical、直接 build brief 綁無效 pair（schema／date／roster／source_register）、canonical 換版未重跑 prepare、未跑 prepare
+  ---
+  duration_ms: 29776.679424
+  type: 'test'
+  ...
+# Subtest: B1 固定選址：A 只由 P 推出；非 R/podcast、無 .git、.git symlink、外層 repo、origin 不符都拒；override 不收
+ok 30 - B1 固定選址：A 只由 P 推出；非 R/podcast、無 .git、.git symlink、外層 repo、origin 不符都拒；override 不收
+  ---
+  duration_ms: 626.659979
+  type: 'test'
+  ...
+# Subtest: B1 provision：一次發佈、同設定只重讀、衝突／partial／非空未知 A／既有他處 binding 都具名拒絕且不建空 A
+ok 31 - B1 provision：一次發佈、同設定只重讀、衝突／partial／非空未知 A／既有他處 binding 都具名拒絕且不建空 A
+  ---
+  duration_ms: 3354.336288
+  type: 'test'
+  ...
+# C08_B1_PROVISION_RACE_PASS [{"status":"AUTHORITY_PROVISIONED","writes":2},{"status":"AUTHORITY_PROVISION_CONFLICT","writes":0}]
+# C08_B1_SWAP_PASS {"rows":[{"name":"swap-binding-anchor-authority","export":"AUTHORITY_MIGRATION_REQUIRED","stage_new_r0":"AUTHORITY_MIGRATION_REQUIRED","readback":"AUTHORITY_MIGRATION_REQUIRED","plan":"AUTHORITY_MIGRATION_REQUIRED"},{"name":"same-A-new-binding-id","stage_new_r0":"PACKET_NOT_FOUND","readback":"LINEAGE_RESERVATION_INVALID_PRESERVED","plan":"LINEAGE_RESERVATION_INVALID_PRESERVED"}],"other_subject_r0":"CANDIDATE_STAGED_FOR_REVIEW"}
+# C08_B3_ATTACK_MATRIX [{"name":"d22-merged-prose-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"d24-envelope-self-review-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"envelope-review-append-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"envelope-prior-adopted-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"merged-observed-at-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"context-prior-adopted-in-place","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"context-missing","retry":"LINEAGE_CONTEXT_MISSING_PRESERVED","r1":"LINEAGE_CONTEXT_MISSING_PRESERVED","readback":"LINEAGE_CONTEXT_MISSING_PRESERVED","plan":"LINEAGE_CONTEXT_MISSING_PRESERVED"},{"name":"context-research-blob","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"context-merge-base-rehashed-chain","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"context-core-packet-rehashed-chain","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"context-writing-brief-rehashed-chain","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"context-research-receipt-rehashed-chain","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"raw3-script-mutated","retry":"RAW3_READBACK_MISMATCH","r1":"RAW3_READBACK_MISMATCH","readback":"RAW3_READBACK_MISMATCH","plan":"RAW3_READBACK_MISMATCH"},{"name":"reservation-context-digest-swapped","retry":"LINEAGE_CONTEXT_MISSING_PRESERVED","r1":"LINEAGE_CONTEXT_MISSING_PRESERVED","readback":"LINEAGE_CONTEXT_MISSING_PRESERVED","plan":"LINEAGE_CONTEXT_MISSING_PRESERVED"}]
+# C08_B3_PRISTINE_PASS {"r0":{"status":"CANDIDATE_STAGED_FOR_REVIEW","revision":0,"raw3_digest":"855335be6de3ef8711c45353d422b65ba74fa16da8caa172a0261d8666ee994f","context_digest":"f8166d937ec754ae06753d937ae512327d3cc5f848c4a070e568e2bd0c11d173"},"r1":{"status":"CANDIDATE_STAGED_FOR_REVIEW","revision":1,"raw3_digest":"b13e76cb9d6b40aef6083167250a64d53c2dd5f759b5ea72b5197cc24116ad19","context_digest":"f8166d937ec754ae06753d937ae512327d3cc5f848c4a070e568e2bd0c11d173"},"contexts":["f8166d937ec754ae06753d937ae512327d3cc5f848c4a070e568e2bd0c11d173","f8166d937ec754ae06753d937ae512327d3cc5f848c4a070e568e2bd0c11d173"]}
+# C08_B3_WINNER_RESUME_PASS {"outer":"CANDIDATE_STAGED_FOR_REVIEW","inner":"WINNER_CRASH","killed":"SIGKILL","resumed":"CANDIDATE_STAGED_FOR_REVIEW","request":"b3-killed"}
+# C08_B3_LEGACY_PASS {"same_bytes":"LEGACY_REVISION_CONTEXT_UNAVAILABLE","new_r1":"LEGACY_REVISION_CONTEXT_UNAVAILABLE","readback":"LEGACY_REVISION_CONTEXT_UNAVAILABLE","plan":"LEGACY_REVISION_CONTEXT_UNAVAILABLE","shared_cap":{"max_revision":1,"reserved_through":0,"remaining_revisions":1}}
+# Subtest: B1 provision 兩個真 process 競跑：恰一個 PROVISIONED，另一個具名不寫，結果可被 consumer 綁定
+ok 32 - B1 provision 兩個真 process 競跑：恰一個 PROVISIONED，另一個具名不寫，結果可被 consumer 綁定
+  ---
+  duration_ms: 1253.140586
+  type: 'test'
+  ...
+# Subtest: B1 同點攻擊：同 P 用盡 r0／r1 後換自述 binding＋anchor＋authority，stage／readback／plan 全拒且無新 reservation；另一合法 subject 正常 r0
+ok 33 - B1 同點攻擊：同 P 用盡 r0／r1 後換自述 binding＋anchor＋authority，stage／readback／plan 全拒且無新 reservation；另一合法 subject 正常 r0
+  ---
+  duration_ms: 3016.498896
+  type: 'test'
+  ...
+# Subtest: B3 同點攻擊矩陣：d22／d24 同型 foreign 變更＋receipt 重 hash 與 context／raw3／source／merge-base／priorAdopted／packet tamper，retry／r1／readback／plan 四出口全拒且保全
+ok 34 - B3 同點攻擊矩陣：d22／d24 同型 foreign 變更＋receipt 重 hash 與 context／raw3／source／merge-base／priorAdopted／packet tamper，retry／r1／readback／plan 四出口全拒且保全
+  ---
+  duration_ms: 22334.698482
+  type: 'test'
+  ...
+# Subtest: B3 新版 pristine r0／r1：跨 process、跨 output、重建 current source 後按歷史 context 讀回；derived 由 context 精確重建
+ok 35 - B3 新版 pristine r0／r1：跨 process、跨 output、重建 current source 後按歷史 context 讀回；derived 由 context 精確重建
+  ---
+  duration_ms: 3755.953585
+  type: 'test'
+  ...
+# Subtest: B3 勝者續接：同 bytes 輸家以勝者 reservation 的時間／request／context 生成；SIGKILL-after-reservation 精確續接不另買
+ok 36 - B3 勝者續接：同 bytes 輸家以勝者 reservation 的時間／request／context 生成；SIGKILL-after-reservation 精確續接不另買
+  ---
+  duration_ms: 3961.437071
+  type: 'test'
+  ...
+# Subtest: B3 legacy v1：無可認證 context 的 v1 reservation 回 LEGACY_REVISION_CONTEXT_UNAVAILABLE，保留原 cap／bytes，不再 reserve／NOOP／LINEAGE_READ
+ok 37 - B3 legacy v1：無可認證 context 的 v1 reservation 回 LEGACY_REVISION_CONTEXT_UNAVAILABLE，保留原 cap／bytes，不再 reserve／NOOP／LINEAGE_READ
+  ---
+  duration_ms: 1240.235246
+  type: 'test'
+  ...
+# COWORK_TRANSCRIPT_REVIEW_GAP ep55 exit=1 summary_target=ep55/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep55 exit=error summary_target=ep55/cowork/review.md
+# 回看工具未完成：timeout；記缺件，寫稿繼續。
+# 回看工具未完成：timeout；記缺件，寫稿繼續。
+# COWORK_TRANSCRIPT_REVIEW_GAP ep56 exit=1 summary_target=ep56/cowork/review.md
+# COWORK_TRANSCRIPT_REVIEW_GAP ep56 exit=error summary_target=ep56/cowork/review.md
+# IMAP_RANKING_DEFERRED ep63 未取得合格當日 packet；延後 IMAP 排名主張，研究與主筆照常；禁止 latest cache 補缺。
+# {"status":"IMAP_NOT_YET","retryable":true}
+# Subtest: 未完成 inbox 採用會擋住獨立 consumer，損毀或 dangling marker 也不放行
+ok 38 - 未完成 inbox 採用會擋住獨立 consumer，損毀或 dangling marker 也不放行
+  ---
+  duration_ms: 53.197328
+  type: 'test'
+  ...
+# Subtest: 錄完後 research／writing prepare 零 child 寫入，check 仍可讀；壞檔與 dangling link 同樣停止
+ok 39 - 錄完後 research／writing prepare 零 child 寫入，check 仍可讀；壞檔與 dangling link 同樣停止
+  ---
+  duration_ms: 4.983218
+  type: 'test'
+  ...
+# Subtest: 錄完聲明在 prepare 步驟間出現，下個 writer 不執行
+ok 40 - 錄完聲明在 prepare 步驟間出現，下個 writer 不執行
+  ---
+  duration_ms: 1.962401
+  type: 'test'
+  ...
+# Subtest: 本人先確認錄完但尚無音檔：狀態不再進入寫稿，錯集／損毀／未來聲明保守阻擋
+ok 41 - 本人先確認錄完但尚無音檔：狀態不再進入寫稿，錯集／損毀／未來聲明保守阻擋
+  ---
+  duration_ms: 8.063371
+  type: 'test'
+  ...
+# Subtest: consumer status 在同一隔離目錄從缺件走到當版自審；查詢永不叫 producer
+ok 42 - consumer status 在同一隔離目錄從缺件走到當版自審；查詢永不叫 producer
+  ---
+  duration_ms: 12.664555
+  type: 'test'
+  ...
+# Subtest: consumer status 真 CLI 在非錄音日、published 與 raw 缺件零寫入，不能拿狀態當已交稿
+ok 43 - consumer status 真 CLI 在非錄音日、published 與 raw 缺件零寫入，不能拿狀態當已交稿
+  ---
+  duration_ms: 1084.083407
+  type: 'test'
+  ...
+# Subtest: research prepare 將週三 snapshot、witness 與 brief 收成單一入口
+ok 44 - research prepare 將週三 snapshot、witness 與 brief 收成單一入口
+  ---
+  duration_ms: 1.448741
+  type: 'test'
+  ...
+# Subtest: research prepare 不需要 caller 提供 daily path，builder 由 registry air_date 自動定位
+ok 45 - research prepare 不需要 caller 提供 daily path，builder 由 registry air_date 自動定位
+  ---
+  duration_ms: 0.282411
+  type: 'test'
+  ...
+# Subtest: writing prepare 先驗 research staged，再建立 writing brief
+ok 46 - writing prepare 先驗 research staged，再建立 writing brief
+  ---
+  duration_ms: 0.605845
+  type: 'test'
+  ...
+# Subtest: EP55+ 週三週五 writing prepare 真入口有稿錄回看，缺件仍接 writing builder
+ok 47 - EP55+ 週三週五 writing prepare 真入口有稿錄回看，缺件仍接 writing builder
+  ---
+  duration_ms: 9.363244
+  type: 'test'
+  ...
+# Subtest: check mode 只驗當期 staged，不會重建任何檔案
+ok 48 - check mode 只驗當期 staged，不會重建任何檔案
+  ---
+  duration_ms: 0.916066
+  type: 'test'
+  ...
+# Subtest: child 非零原樣 fail closed，後續步驟不執行
+ok 49 - child 非零原樣 fail closed，後續步驟不執行
+  ---
+  duration_ms: 0.921911
+  type: 'test'
+  ...
+# Subtest: 非法 phase 直接 usage BLOCK
+ok 50 - 非法 phase 直接 usage BLOCK
+  ---
+  duration_ms: 0.318253
+  type: 'test'
+  ...
+# Subtest: 明示 recording 接續先驗 canonical receipt，再把模式傳給 builder
+ok 51 - 明示 recording 接續先驗 canonical receipt，再把模式傳給 builder
+  ---
+  duration_ms: 0.37809
+  type: 'test'
+  ...
+# Subtest: 週三接續只重驗 snapshot，不同步改寫已存在的研究來源
+ok 52 - 週三接續只重驗 snapshot，不同步改寫已存在的研究來源
+  ---
+  duration_ms: 0.297078
+  type: 'test'
+  ...
+# Subtest: writing 接續仍須先通過 research staged 驗收
+ok 53 - writing 接續仍須先通過 research staged 驗收
+  ---
+  duration_ms: 0.460614
+  type: 'test'
+  ...
+# Subtest: receipt 驗收失敗時接續入口不執行 builder、不自動切回其他 authority
+ok 54 - receipt 驗收失敗時接續入口不執行 builder、不自動切回其他 authority
+  ---
+  duration_ms: 0.699471
+  type: 'test'
+  ...
+# Subtest: 接續旗標只能用於 prepare，不能以字串冒充 boolean
+ok 55 - 接續旗標只能用於 prepare，不能以字串冒充 boolean
+  ---
+  duration_ms: 5.729979
+  type: 'test'
+  ...
+# Subtest: CLI 拒絕重複接續／日期回填旗標，尚未讀 registry 就停止
+ok 56 - CLI 拒絕重複接續／日期回填旗標，尚未讀 registry 就停止
+  ---
+  duration_ms: 919.758438
+  type: 'test'
+  ...
+# Subtest: 真 CLI＋stub child 接線：resume（只驗參數與順序）
+ok 57 - 真 CLI＋stub child 接線：resume（只驗參數與順序）
+  ---
+  duration_ms: 798.755255
+  type: 'test'
+  ...
+# Subtest: 真 CLI＋stub child 接線：receipt failure（只驗參數與順序）
+ok 58 - 真 CLI＋stub child 接線：receipt failure（只驗參數與順序）
+  ---
+  duration_ms: 492.356915
+  type: 'test'
+  ...
+# Subtest: 真 CLI＋stub child 接線：ordinary（只驗參數與順序）
+ok 59 - 真 CLI＋stub child 接線：ordinary（只驗參數與順序）
+  ---
+  duration_ms: 816.674994
+  type: 'test'
+  ...
+# Subtest: 經 symlink script path 啟動仍會執行 main，錯誤必須非零且有輸出
+ok 60 - 經 symlink script path 啟動仍會執行 main，錯誤必須非零且有輸出
+  ---
+  duration_ms: 306.329887
+  type: 'test'
+  ...
+# Subtest: EP53 起週三正式供料先驗當日證據，再按整季課表準備本週進度
+ok 61 - EP53 起週三正式供料先驗當日證據，再按整季課表準備本週進度
+  ---
+  duration_ms: 0.719203
+  type: 'test'
+  ...
+# Subtest: 課表自動準備不回填 pilot、週五、writing、check、recording 接續或 replay
+ok 62 - 課表自動準備不回填 pilot、週五、writing、check、recording 接續或 replay
+  ---
+  duration_ms: 0.434168
+  type: 'test'
+  ...
+# Subtest: check-post-close-witness.mjs 不通過就停止供料，不能越過本週證據或課程進度
+ok 63 - check-post-close-witness.mjs 不通過就停止供料，不能越過本週證據或課程進度
+  ---
+  duration_ms: 1.294544
+  type: 'test'
+  ...
+# Subtest: prepare-industry-map-week.mjs 不通過就停止供料，不能越過本週證據或課程進度
+ok 64 - prepare-industry-map-week.mjs 不通過就停止供料，不能越過本週證據或課程進度
+  ---
+  duration_ms: 1.050853
+  type: 'test'
+  ...
+# Subtest: 正式週三 prepare 遇到既有 brief.research.json，任何 writer 前就保留已交接來源
+ok 65 - 正式週三 prepare 遇到既有 brief.research.json，任何 writer 前就保留已交接來源
+  ---
+  duration_ms: 5.536709
+  type: 'test'
+  ...
+# Subtest: 正式週三 prepare 遇到既有 staged/research-pack.md，任何 writer 前就保留已交接來源
+ok 66 - 正式週三 prepare 遇到既有 staged/research-pack.md，任何 writer 前就保留已交接來源
+  ---
+  duration_ms: 5.51163
+  type: 'test'
+  ...
+# Subtest: 研究來源在 check-post-close-witness.mjs 後出現，下一步 writer 前再次停止
+ok 67 - 研究來源在 check-post-close-witness.mjs 後出現，下一步 writer 前再次停止
+  ---
+  duration_ms: 4.947013
+  type: 'test'
+  ...
+# Subtest: 研究來源在 prepare-industry-map-week.mjs 後出現，下一步 writer 前再次停止
+ok 68 - 研究來源在 prepare-industry-map-week.mjs 後出現，下一步 writer 前再次停止
+  ---
+  duration_ms: 4.262866
+  type: 'test'
+  ...
+# Subtest: 研究來源在 prepare-cowork-materials.mjs 後出現，下一步 writer 前再次停止
+ok 69 - 研究來源在 prepare-cowork-materials.mjs 後出現，下一步 writer 前再次停止
+  ---
+  duration_ms: 6.20051
+  type: 'test'
+  ...
+# Subtest: EP55 真 CLI＋stub children 確認未來週三七步接線與 podcast-dir（不抓未來資料）
+ok 70 - EP55 真 CLI＋stub children 確認未來週三七步接線與 podcast-dir（不抓未來資料）
+  ---
+  duration_ms: 1449.556767
+  type: 'test'
+  ...
+# Subtest: EP54 Friday research prepare 在 build-cowork-brief 之前跑 selection-validation
+ok 71 - EP54 Friday research prepare 在 build-cowork-brief 之前跑 selection-validation
+  ---
+  duration_ms: 0.541744
+  type: 'test'
+  ...
+# Subtest: EP66 Friday research explicitly produces and binds prior debt; historical writing stays compatible
+ok 72 - EP66 Friday research explicitly produces and binds prior debt; historical writing stays compatible
+  ---
+  duration_ms: 0.651355
+  type: 'test'
+  ...
+# Subtest: selection-validation 只掛 Friday research prepare，且 EP52 及更早不追溯
+ok 73 - selection-validation 只掛 Friday research prepare，且 EP52 及更早不追溯
+  ---
+  duration_ms: 0.540843
+  type: 'test'
+  ...
+# Subtest: resume-recording 的 Friday prepare 仍然重跑 selection-validation，不吃上次結果
+ok 74 - resume-recording 的 Friday prepare 仍然重跑 selection-validation，不吃上次結果
+  ---
+  duration_ms: 0.30388
+  type: 'test'
+  ...
+# Subtest: executor 對 selection-validation 補 --podcast-dir，且它失敗時 builder 不執行
+ok 75 - executor 對 selection-validation 補 --podcast-dir，且它失敗時 builder 不執行
+  ---
+  duration_ms: 1.022854
+  type: 'test'
+  ...
+# Subtest: EP54 Friday writing prepare 在 research staged 驗過後、build-cowork-brief 之前升格事件檔
+ok 76 - EP54 Friday writing prepare 在 research staged 驗過後、build-cowork-brief 之前升格事件檔
+  ---
+  duration_ms: 0.460881
+  type: 'test'
+  ...
+# Subtest: promote-friday-events 只掛 Friday writing prepare，EP52 pilot 與週三不追溯，check／research 不掛
+ok 77 - promote-friday-events 只掛 Friday writing prepare，EP52 pilot 與週三不追溯，check／research 不掛
+  ---
+  duration_ms: 0.726603
+  type: 'test'
+  ...
+# Subtest: executor 對 promote-friday-events 補 --podcast-dir，且它失敗時 builder 不執行
+ok 78 - executor 對 promote-friday-events 補 --podcast-dir，且它失敗時 builder 不執行
+  ---
+  duration_ms: 0.841426
+  type: 'test'
+  ...
+# Subtest: replay research plan replaces witness and propagates flag to material + brief writers
+ok 79 - replay research plan replaces witness and propagates flag to material + brief writers
+  ---
+  duration_ms: 0.43369
+  type: 'test'
+  ...
+# Subtest: replay writing rechecks research before building writing contract
+ok 80 - replay writing rechecks research before building writing contract
+  ---
+  duration_ms: 0.344154
+  type: 'test'
+  ...
+# Subtest: replay cannot combine recording resume authority
+ok 81 - replay cannot combine recording resume authority
+  ---
+  duration_ms: 0.812071
+  type: 'test'
+  ...
+# Subtest: real production CLI rejects replay before running steps
+ok 82 - real production CLI rejects replay before running steps
+  ---
+  duration_ms: 304.985922
+  type: 'test'
+  ...
+# Subtest: dedicated root without replay flag refuses before opening registry or spawning child
+ok 83 - dedicated root without replay flag refuses before opening registry or spawning child
+  ---
+  duration_ms: 305.885053
+  type: 'test'
+  ...
+# Subtest: consumer 入口（research check、writing prepare／check）不排 sync-tracking-universe：canonical 同步只屬 Mac 的 research prepare
+ok 84 - consumer 入口（research check、writing prepare／check）不排 sync-tracking-universe：canonical 同步只屬 Mac 的 research prepare
+  ---
+  duration_ms: 0.925046
+  type: 'test'
+  ...
+# Subtest: 寫稿 brief 只差早版晚到：回 WRITING_PREPARE_REQUIRED；其他綁定差異照舊 BLOCK
+ok 85 - 寫稿 brief 只差早版晚到：回 WRITING_PREPARE_REQUIRED；其他綁定差異照舊 BLOCK
+  ---
+  duration_ms: 10.921937
+  type: 'test'
+  ...
+# Subtest: IMAP EP63 週三 freeze 排在 writers 前，exit 2 仍走主筆
+ok 86 - IMAP EP63 週三 freeze 排在 writers 前，exit 2 仍走主筆
+  ---
+  duration_ms: 238.153201
+  type: 'test'
+  ...
+# Subtest: IMAP 舊集、週五、replay、resume 不開真 reader
+ok 87 - IMAP 舊集、週五、replay、resume 不開真 reader
+  ---
+  duration_ms: 0.377026
+  type: 'test'
+  ...
+# Subtest: IMAP_NOT_YET exit 75 可重試，停止所有 writer／brief／deferred
+ok 88 - IMAP_NOT_YET exit 75 可重試，停止所有 writer／brief／deferred
+  ---
+  duration_ms: 1.853821
+  type: 'test'
+  ...
+# Subtest: 主筆當版自審完成即啟動交付；缺稿或失敗不啟動，既有 production lock 忙碌交輪詢續接
+ok 89 - 主筆當版自審完成即啟動交付；缺稿或失敗不啟動，既有 production lock 忙碌交輪詢續接
+  ---
+  duration_ms: 4785.299425
+  type: 'test'
+  ...
+# Subtest: 受控補寫沿既有 prepare／writing／self-review 收交易，原呼叫與費用追加保留
+ok 90 - 受控補寫沿既有 prepare／writing／self-review 收交易，原呼叫與費用追加保留
+  ---
+  duration_ms: 162.903908
+  type: 'test'
+  ...
+# Subtest: 補寫可在排程窗外依限時授權執行，不偽造 now／window
+ok 91 - 補寫可在排程窗外依限時授權執行，不偽造 now／window
+  ---
+  duration_ms: 87.571441
+  type: 'test'
+  ...
+# Subtest: 補寫失敗一次性消耗不退回、transaction 留存、舊 log 不覆寫
+ok 92 - 補寫失敗一次性消耗不退回、transaction 留存、舊 log 不覆寫
+  ---
+  duration_ms: 125.648231
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕授權檔 SHA 漂移，零新模型與原 state 不動
+ok 93 - 補寫拒絕授權檔 SHA 漂移，零新模型與原 state 不動
+  ---
+  duration_ms: 51.685594
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕state SHA 漂移，零新模型與原 state 不動
+ok 94 - 補寫拒絕state SHA 漂移，零新模型與原 state 不動
+  ---
+  duration_ms: 53.047076
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕transaction SHA 漂移，零新模型與原 state 不動
+ok 95 - 補寫拒絕transaction SHA 漂移，零新模型與原 state 不動
+  ---
+  duration_ms: 83.09456
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕缺本人原文，零新模型與原 state 不動
+ok 96 - 補寫拒絕缺本人原文，零新模型與原 state 不動
+  ---
+  duration_ms: 55.995457
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕過期，零新模型與原 state 不動
+ok 97 - 補寫拒絕過期，零新模型與原 state 不動
+  ---
+  duration_ms: 52.216973
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕超長有效期，零新模型與原 state 不動
+ok 98 - 補寫拒絕超長有效期，零新模型與原 state 不動
+  ---
+  duration_ms: 55.659601
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕跨集授權，零新模型與原 state 不動
+ok 99 - 補寫拒絕跨集授權，零新模型與原 state 不動
+  ---
+  duration_ms: 50.909549
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕任意 boolean，零新模型與原 state 不動
+ok 100 - 補寫拒絕任意 boolean，零新模型與原 state 不動
+  ---
+  duration_ms: 56.465126
+  type: 'test'
+  ...
+# Subtest: 補寫持 production lock 再取 guard；競爭者不能耗授權或呼叫模型
+ok 101 - 補寫持 production lock 再取 guard；競爭者不能耗授權或呼叫模型
+  ---
+  duration_ms: 100.973405
+  type: 'test'
+  ...
+# Subtest: 補寫在 guard 內再驗 SHA，拒絕 acquire 前後競爭漂移
+ok 102 - 補寫在 guard 內再驗 SHA，拒絕 acquire 前後競爭漂移
+  ---
+  duration_ms: 52.125913
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕仍存活的 child，即使 prior status 已不是 AUTHORING
+ok 103 - 補寫拒絕仍存活的 child，即使 prior status 已不是 AUTHORING
+  ---
+  duration_ms: 49.048234
+  type: 'test'
+  ...
+# Subtest: 補寫遇已錄／已發零模型，不消耗授權、不改原 state
+ok 104 - 補寫遇已錄／已發零模型，不消耗授權、不改原 state
+  ---
+  duration_ms: 48.303112
+  type: 'test'
+  ...
+# Subtest: 補寫 CLI 沒有 boolean／time／episode gate 捷徑，必須 exact 授權檔及 SHA
+ok 105 - 補寫 CLI 沒有 boolean／time／episode gate 捷徑，必須 exact 授權檔及 SHA
+  ---
+  duration_ms: 1.064276
+  type: 'test'
+  ...
+# Subtest: 補寫已發保護與 guard 內已錄競爭，均不消耗 ID
+ok 106 - 補寫已發保護與 guard 內已錄競爭，均不消耗 ID
+  ---
+  duration_ms: 111.536432
+  type: 'test'
+  ...
+# Subtest: 補寫不能退回研究，也不能用授權略過原料 SHA freeze gate
+ok 107 - 補寫不能退回研究，也不能用授權略過原料 SHA freeze gate
+  ---
+  duration_ms: 48.618244
+  type: 'test'
+  ...
+# Subtest: 補寫 prepare 失敗保留原 transaction 與一次性消耗，零新模型
+ok 108 - 補寫 prepare 失敗保留原 transaction 與一次性消耗，零新模型
+  ---
+  duration_ms: 109.202755
+  type: 'test'
+  ...
+# Subtest: 補寫 spawn／傳輸例外也追加未知費用紀錄，不把舊用量當本輪
+ok 109 - 補寫 spawn／傳輸例外也追加未知費用紀錄，不把舊用量當本輪
+  ---
+  duration_ms: 79.28505
+  type: 'test'
+  ...
+# Subtest: 補寫拒絕 root 外與 symlink 授權，不建立越界 receipt
+ok 110 - 補寫拒絕 root 外與 symlink 授權，不建立越界 receipt
+  ---
+  duration_ms: 70.706451
+  type: 'test'
+  ...
+# Subtest: 補寫模型群仍活著時保留新 guard，production lock 釋放後仍不得續入
+ok 111 - 補寫模型群仍活著時保留新 guard，production lock 釋放後仍不得續入
+  ---
+  duration_ms: 93.171003
+  type: 'test'
+  ...
+# Subtest: 補寫 runner 拋錯但 onSpawn 已留下存活 child，仍保留 guard
+ok 112 - 補寫 runner 拋錯但 onSpawn 已留下存活 child，仍保留 guard
+  ---
+  duration_ms: 75.761954
+  type: 'test'
+  ...
+# Subtest: R1：補寫保留先前 parent 死亡那輪未知成本，cost report 不漏呼叫
+ok 113 - R1：補寫保留先前 parent 死亡那輪未知成本，cost report 不漏呼叫
+  ---
+  duration_ms: 92.518262
+  type: 'test'
+  ...
+# Subtest: R1：同原文與時點換 UUID／有效期／expected SHA 仍是授權重播
+ok 114 - R1：同原文與時點換 UUID／有效期／expected SHA 仍是授權重播
+  ---
+  duration_ms: 99.073035
+  type: 'test'
+  ...
+# Subtest: R1：production lock 必須識別真正的 author 程序，不能誤判殘鎖
+ok 115 - R1：production lock 必須識別真正的 author 程序，不能誤判殘鎖
+  ---
+  duration_ms: 1.310763
+  type: 'test'
+  ...
+# Subtest: R1：補寫與排程共用真 worker.lock；持鎖期間不耗授權
+ok 116 - R1：補寫與排程共用真 worker.lock；持鎖期間不耗授權
+  ---
+  duration_ms: 133.248335
+  type: 'test'
+  ...
+# Subtest: R1：補寫收據索引跨排程新窗保留
+ok 117 - R1：補寫收據索引跨排程新窗保留
+  ---
+  duration_ms: 84.506317
+  type: 'test'
+  ...
+# Subtest: R1：一般 author 取 guard 前後 state 漂移不能拿舊 prior 覆寫
+ok 118 - R1：一般 author 取 guard 前後 state 漂移不能拿舊 prior 覆寫
+  ---
+  duration_ms: 18.961969
+  type: 'test'
+  ...
+# Subtest: R1：真 CLI 遇非播出日 SKIPPED 必回非零，原 state／transaction 不動
+ok 119 - R1：真 CLI 遇非播出日 SKIPPED 必回非零，原 state／transaction 不動
+  ---
+  duration_ms: 1183.128059
+  type: 'test'
+  ...
+# Subtest: R3：runner_failed 已入帳的 child 不能在新授權／新窗再記 missing_parent_died
+ok 120 - R3：runner_failed 已入帳的 child 不能在新授權／新窗再記 missing_parent_died
+  ---
+  duration_ms: 222.964716
+  type: 'test'
+  ...
+# Subtest: R3：中斷舊 child 已補帳後、prepare 前再中止，新授權不得重複補帳
+ok 121 - R3：中斷舊 child 已補帳後、prepare 前再中止，新授權不得重複補帳
+  ---
+  duration_ms: 113.327576
+  type: 'test'
+  ...
+# Subtest: R3：舊格式沒有 model_usage_history 且 child 中斷，仍可補寫並標歷史費用不完整
+ok 122 - R3：舊格式沒有 model_usage_history 且 child 中斷，仍可補寫並標歷史費用不完整
+  ---
+  duration_ms: 97.449811
+  type: 'test'
+  ...
+# Subtest: R3：parent 死於呼叫計數落地後但 onSpawn 之前，也保留未知呼叫
+ok 123 - R3：parent 死於呼叫計數落地後但 onSpawn 之前，也保留未知呼叫
+  ---
+  duration_ms: 72.109087
+  type: 'test'
+  ...
+# Subtest: R3：source freeze 原件遺失不得用補寫重新封存，即使研究 brief 看似有效
+ok 124 - R3：source freeze 原件遺失不得用補寫重新封存，即使研究 brief 看似有效
+  ---
+  duration_ms: 134.986119
+  type: 'test'
+  ...
+# Subtest: R3：prepare 期間 source freeze 遺失，保留消耗並阻止新模型
+ok 125 - R3：prepare 期間 source freeze 遺失，保留消耗並阻止新模型
+  ---
+  duration_ms: 64.686293
+  type: 'test'
+  ...
+# Subtest: R3：一次性收據保留授權 JSON 原始 bytes，可逐 byte 重驗原 SHA
+ok 126 - R3：一次性收據保留授權 JSON 原始 bytes，可逐 byte 重驗原 SHA
+  ---
+  duration_ms: 67.995395
+  type: 'test'
+  ...
+# Subtest: 主筆語意視圖保留未來規則與逐筆來源，明列共用 PDF 且不暴露 withheld 文件
+ok 127 - 主筆語意視圖保留未來規則與逐筆來源，明列共用 PDF 且不暴露 withheld 文件
+  ---
+  duration_ms: 14.08462
+  type: 'test'
+  ...
+# Subtest: 週三族群榜提供已綁原件的精簡導覽，不吞雙市場覆蓋、反證或來源漂移
+ok 128 - 週三族群榜提供已綁原件的精簡導覽，不吞雙市場覆蓋、反證或來源漂移
+  ---
+  duration_ms: 32.810819
+  type: 'test'
+  ...
+# Subtest: 族群摘要的 Top20/40、雙市場前後十名與廣度分母按原件計算
+ok 129 - 族群摘要的 Top20/40、雙市場前後十名與廣度分母按原件計算
+  ---
+  duration_ms: 9.519826
+  type: 'test'
+  ...
+# Subtest: 偶數家數的族群窗口中位數取中間兩檔平均
+ok 130 - 偶數家數的族群窗口中位數取中間兩檔平均
+  ---
+  duration_ms: 8.236592
+  type: 'test'
+  ...
+# Subtest: 週三主筆外層真流程留下族群導覽成功／降級收據，兩者都繼續叫模型
+ok 131 - 週三主筆外層真流程留下族群導覽成功／降級收據，兩者都繼續叫模型
+  ---
+  duration_ms: 72.956692
+  type: 'test'
+  ...
+# Subtest: Claude JSON 回執只抽用量、費用與耗時，忽略正文與雜訊；缺回執不擋稿
+ok 132 - Claude JSON 回執只抽用量、費用與耗時，忽略正文與雜訊；缺回執不擋稿
+  ---
+  duration_ms: 8.568626
+  type: 'test'
+  ...
+# Subtest: 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變
+ok 133 - 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變
+  ---
+  duration_ms: 268.461363
+  type: 'test'
+  ...
+# Subtest: 主筆語意視圖遇文件清單 SHA 漂移即停止，writing 保留研究包 SHA
+ok 134 - 主筆語意視圖遇文件清單 SHA 漂移即停止，writing 保留研究包 SHA
+  ---
+  duration_ms: 16.619658
+  type: 'test'
+  ...
+# Subtest: 文件清單缺件在叫模型前停止，不凍結無法消費的來源；同窗補回可接續
+ok 135 - 文件清單缺件在叫模型前停止，不凍結無法消費的來源；同窗補回可接續
+  ---
+  duration_ms: 49.63004
+  type: 'test'
+  ...
+# Subtest: 語意視圖寫不出時不先凍結來源，零模型同窗修好可重試且不殘留舊錯誤
+ok 136 - 語意視圖寫不出時不先凍結來源，零模型同窗修好可重試且不殘留舊錯誤
+  ---
+  duration_ms: 42.793495
+  type: 'test'
+  ...
+# Subtest: 凍結瞬間 research brief 漂移須撤銷本次 freeze，不使兩個 window 永久卡住
+ok 137 - 凍結瞬間 research brief 漂移須撤銷本次 freeze，不使兩個 window 永久卡住
+  ---
+  duration_ms: 55.398255
+  type: 'test'
+  ...
+# Subtest: 真 OS 子程序：等待群組消失才回傳，錯誤與逾時皆不冒充成功
+ok 138 - 真 OS 子程序：等待群組消失才回傳，錯誤與逾時皆不冒充成功
+  ---
+  duration_ms: 391.815039
+  type: 'test'
+  ...
+# Subtest: 壞掉的 durable state 不當作空窗重付費
+ok 139 - 壞掉的 durable state 不當作空窗重付費
+  ---
+  duration_ms: 18.855097
+  type: 'test'
+  ...
+# Subtest: marker 不可改到 consumer 看不到的另一條路徑
+ok 140 - marker 不可改到 consumer 看不到的另一條路徑
+  ---
+  duration_ms: 7.066321
+  type: 'test'
+  ...
+# Subtest: 真來源 checker 拒絕未驗 brief，零模型
+ok 141 - 真來源 checker 拒絕未驗 brief，零模型
+  ---
+  duration_ms: 38.013759
+  type: 'test'
+  ...
+# Subtest: 上游尚未建立 cowork 目錄時先回 WAITING_SOURCE，不讓 guard 缺目錄變成 exit 2
+ok 142 - 上游尚未建立 cowork 目錄時先回 WAITING_SOURCE，不讓 guard 缺目錄變成 exit 2
+  ---
+  duration_ms: 10.814198
+  type: 'test'
+  ...
+# Subtest: writer state 目錄建立失敗時先於 acquire fail closed，不留下殘鎖
+ok 143 - writer state 目錄建立失敗時先於 acquire fail closed，不留下殘鎖
+  ---
+  duration_ms: 10.220352
+  type: 'test'
+  ...
+# Subtest: 外部 transaction marker 優先於缺料等待，必須交 Code 而非靜音成 WAITING_SOURCE
+ok 144 - 外部 transaction marker 優先於缺料等待，必須交 Code 而非靜音成 WAITING_SOURCE
+  ---
+  duration_ms: 9.111801
+  type: 'test'
+  ...
+# Subtest: 同 window AUTHORING 優先於 brief 漂移等待，保留中斷／存活警報
+ok 145 - 同 window AUTHORING 優先於 brief 漂移等待，保留中斷／存活警報
+  ---
+  duration_ms: 10.676201
+  type: 'test'
+  ...
+# Subtest: WRITING_BINDING_BLOCKED 仍走 guard 內收據，不被缺料早退吞掉
+ok 146 - WRITING_BINDING_BLOCKED 仍走 guard 內收據，不被缺料早退吞掉
+  ---
+  duration_ms: 13.358117
+  type: 'test'
+  ...
+# Subtest: 跨 window 仍在跑的 AUTHORING 優先於缺料等待，回報 AUTHOR_GROUP_ALIVE
+ok 147 - 跨 window 仍在跑的 AUTHORING 優先於缺料等待，回報 AUTHOR_GROUP_ALIVE
+  ---
+  duration_ms: 47.729794
+  type: 'test'
+  ...
+# Subtest: 既有 AUTHOR_GROUP_ALIVE 仍活著時，釋鎖後也不得重叫模型
+ok 148 - 既有 AUTHOR_GROUP_ALIVE 仍活著時，釋鎖後也不得重叫模型
+  ---
+  duration_ms: 48.963437
+  type: 'test'
+  ...
+# Subtest: PREPARING 的子程序群仍活著時，跨 window 不得重跑 prepare
+ok 149 - PREPARING 的子程序群仍活著時，跨 window 不得重跑 prepare
+  ---
+  duration_ms: 52.700921
+  type: 'test'
+  ...
+# Subtest: inbox transaction 優先於缺料等待，不先取 writer guard
+ok 150 - inbox transaction 優先於缺料等待，不先取 writer guard
+  ---
+  duration_ms: 10.495196
+  type: 'test'
+  ...
+# Subtest: prepare 子程序群仍存活即保留 guard，不可啟動 writing
+ok 151 - prepare 子程序群仍存活即保留 guard，不可啟動 writing
+  ---
+  duration_ms: 23.34144
+  type: 'test'
+  ...
+# Subtest: window 邊界：16:29 不跑、16:30 起算、18:30 是第二窗、23:00 收工
+ok 152 - window 邊界：16:29 不跑、16:30 起算、18:30 是第二窗、23:00 收工
+  ---
+  duration_ms: 5.254378
+  type: 'test'
+  ...
+# Subtest: 尚未切換的舊週三／非當日／16:29：NOT_DUE、零模型、不寫 state
+ok 153 - 尚未切換的舊週三／非當日／16:29：NOT_DUE、零模型、不寫 state
+  ---
+  duration_ms: 28.931984
+  type: 'test'
+  ...
+# Subtest: 下一個週三起本機 Claude Code 主筆：研究不產 Friday 事件檔，仍完成整稿
+ok 154 - 下一個週三起本機 Claude Code 主筆：研究不產 Friday 事件檔，仍完成整稿
+  ---
+  duration_ms: 45.995056
+  type: 'test'
+  ...
+# Subtest: 公開讀回 receipt 綁 episode/window/attempt：同輪兩 phase 重用且保留原 capture 時間
+ok 155 - 公開讀回 receipt 綁 episode/window/attempt：同輪兩 phase 重用且保留原 capture 時間
+  ---
+  duration_ms: 36.545589
+  type: 'test'
+  ...
+# Subtest: 公開讀回 matching outer 不得重用 foreign inner episode/air_date
+ok 156 - 公開讀回 matching outer 不得重用 foreign inner episode/air_date
+  ---
+  duration_ms: 45.233347
+  type: 'test'
+  ...
+# Subtest: 公開讀回不跨必需 window 冒 fresh：新 window 重新 capture，原 state 用量歷史保留
+ok 157 - 公開讀回不跨必需 window 冒 fresh：新 window 重新 capture，原 state 用量歷史保留
+  ---
+  duration_ms: 65.631135
+  type: 'test'
+  ...
+# Subtest: 模型返回後來源或語意視圖漂移，保留 transaction 並停止寫稿
+ok 158 - 模型返回後來源或語意視圖漂移，保留 transaction 並停止寫稿
+  ---
+  duration_ms: 55.432048
+  type: 'test'
+  ...
+# Subtest: 錄完保護走真 inspectCoworkHandoff：零模型、不寫 state、不留 marker
+ok 159 - 錄完保護走真 inspectCoworkHandoff：零模型、不寫 state、不留 marker
+  ---
+  duration_ms: 9.904614
+  type: 'test'
+  ...
+# Subtest: raw 缺：WAITING_SOURCE 不耗 window；同 window 下一 tick 補上 raw 仍可叫模型
+ok 160 - raw 缺：WAITING_SOURCE 不耗 window；同 window 下一 tick 補上 raw 仍可叫模型
+  ---
+  duration_ms: 43.371499
+  type: 'test'
+  ...
+# Subtest: 磁碟低於門檻先等待，不取 guard、不叫模型、不消耗 window
+ok 161 - 磁碟低於門檻先等待，不取 guard、不叫模型、不消耗 window
+  ---
+  duration_ms: 11.90503
+  type: 'test'
+  ...
+# Subtest: 主筆第一次消費 brief 前留下 durable source freeze，成功後仍保留
+ok 162 - 主筆第一次消費 brief 前留下 durable source freeze，成功後仍保留
+  ---
+  duration_ms: 38.376967
+  type: 'test'
+  ...
+# Subtest: EP58 主筆啟動前凍結方法原件，留下可重驗的當集版本
+ok 163 - EP58 主筆啟動前凍結方法原件，留下可重驗的當集版本
+  ---
+  duration_ms: 61.198073
+  type: 'test'
+  ...
+# Subtest: EP58+ 方法原件按階段讀：主幹全文、其餘照 source_policy 定點，不再泛指讀全部；EP57 以前提示不變
+ok 164 - EP58+ 方法原件按階段讀：主幹全文、其餘照 source_policy 定點，不再泛指讀全部；EP57 以前提示不變
+  ---
+  duration_ms: 90.881345
+  type: 'test'
+  ...
+# Subtest: 週五研究 prompt 帶 check-friday-events 解出的上一個 Friday register，不叫主筆自行回溯
+ok 165 - 週五研究 prompt 帶 check-friday-events 解出的上一個 Friday register，不叫主筆自行回溯
+  ---
+  duration_ms: 44.696976
+  type: 'test'
+  ...
+# Subtest: EP60 Friday 主筆收到唯一不口播的下週展望錨點，不倒打 EP58
+ok 166 - EP60 Friday 主筆收到唯一不口播的下週展望錨點，不倒打 EP58
+  ---
+  duration_ms: 51.808328
+  type: 'test'
+  ...
+# Subtest: 上一個 Friday 已 published 但 canonical register 缺檔／損壞：零模型、不動 register，修好後同 window 可重試
+ok 167 - 上一個 Friday 已 published 但 canonical register 缺檔／損壞：零模型、不動 register，修好後同 window 可重試
+  ---
+  duration_ms: 67.650391
+  type: 'test'
+  ...
+# Subtest: 上一個 Friday 尚未證明 published：零模型、不凍結、不留 marker，對帳後同 window 可重試
+ok 168 - 上一個 Friday 尚未證明 published：零模型、不凍結、不留 marker，對帳後同 window 可重試
+  ---
+  duration_ms: 48.441041
+  type: 'test'
+  ...
+# Subtest: 週三不解上一個 Friday：Friday 未上架不擋週三研究
+ok 169 - 週三不解上一個 Friday：Friday 未上架不擋週三研究
+  ---
+  duration_ms: 36.10233
+  type: 'test'
+  ...
+# Subtest: 真 guard 競爭：BUSY 不耗 window、不寫 state；鎖放掉之後同 window 仍可跑
+ok 170 - 真 guard 競爭：BUSY 不耗 window、不寫 state；鎖放掉之後同 window 仍可跑
+  ---
+  duration_ms: 41.688873
+  type: 'test'
+  ...
+# Subtest: 同 window 不重叫：第二次 tick 是 WINDOW_ATTEMPT_USED，模型呼叫數不變
+ok 171 - 同 window 不重叫：第二次 tick 是 WINDOW_ATTEMPT_USED，模型呼叫數不變
+  ---
+  duration_ms: 38.182108
+  type: 'test'
+  ...
+# Subtest: 18:30 補跑同集：attempt 遞增、只跑寫稿輪、registry bytes 不變
+ok 172 - 18:30 補跑同集：attempt 遞增、只跑寫稿輪、registry bytes 不變
+  ---
+  duration_ms: 62.219574
+  type: 'test'
+  ...
+# Subtest: 研究已由別輪完成：直接寫稿仍自行讀公開內容；公開站失敗不阻稿
+ok 173 - 研究已由別輪完成：直接寫稿仍自行讀公開內容；公開站失敗不阻稿
+  ---
+  duration_ms: 35.546904
+  type: 'test'
+  ...
+# Subtest: 兩事件檔缺：研究模型只跑一次，writing prepare 擋下、不進寫稿輪、marker 留著
+ok 174 - 兩事件檔缺：研究模型只跑一次，writing prepare 擋下、不進寫稿輪、marker 留著
+  ---
+  duration_ms: 29.168209
+  type: 'test'
+  ...
+# Subtest: child 非零離開：AUTHOR_CHILD_FAILED、marker 留著、guard 已釋放、不寫成功狀態
+ok 175 - child 非零離開：AUTHOR_CHILD_FAILED、marker 留著、guard 已釋放、不寫成功狀態
+  ---
+  duration_ms: 21.728103
+  type: 'test'
+  ...
+# Subtest: process group 未消失：AUTHOR_GROUP_ALIVE 且不釋鎖
+ok 176 - process group 未消失：AUTHOR_GROUP_ALIVE 且不釋鎖
+  ---
+  duration_ms: 22.701461
+  type: 'test'
+  ...
+# Subtest: AUTHORING 中斷且 group 已消失：AUTHOR_INTERRUPTED，不叫模型、不自動接管
+ok 177 - AUTHORING 中斷且 group 已消失：AUTHOR_INTERRUPTED，不叫模型、不自動接管
+  ---
+  duration_ms: 44.284505
+  type: 'test'
+  ...
+# Subtest: writing prepare 失敗：PREPARE_FAILED、不進寫稿輪、marker 留著
+ok 178 - writing prepare 失敗：PREPARE_FAILED、不進寫稿輪、marker 留著
+  ---
+  duration_ms: 29.601538
+  type: 'test'
+  ...
+# Subtest: writing prepare 輸入修復後：同窗只補跑程式，不重叫研究模型，成功後接寫稿
+ok 179 - writing prepare 輸入修復後：同窗只補跑程式，不重叫研究模型，成功後接寫稿
+  ---
+  duration_ms: 46.556748
+  type: 'test'
+  ...
+# Subtest: writing prepare 同 digest 跨窗不重撞，換 input 才可續接
+ok 180 - writing prepare 同 digest 跨窗不重撞，換 input 才可續接
+  ---
+  duration_ms: 59.214028
+  type: 'test'
+  ...
+# Subtest: writing prepare 重試時拿鎖後研究狀態漂移：不重叫研究模型
+ok 181 - writing prepare 重試時拿鎖後研究狀態漂移：不重叫研究模型
+  ---
+  duration_ms: 45.866532
+  type: 'test'
+  ...
+# Subtest: writing prepare 失敗留下無效 brief：綁定受阻時仍先補 prepare
+ok 182 - writing prepare 失敗留下無效 brief：綁定受阻時仍先補 prepare
+  ---
+  duration_ms: 53.785292
+  type: 'test'
+  ...
+# Subtest: writing prepare 跨窗來源漂移且真對帳寫 state：下一 tick 不消費失敗 brief
+ok 183 - writing prepare 跨窗來源漂移且真對帳寫 state：下一 tick 不消費失敗 brief
+  ---
+  duration_ms: 54.400903
+  type: 'test'
+  ...
+# Subtest: writing prepare 跨窗研究漂移且真對帳寫 state：下一 tick 不重叫研究模型
+ok 184 - writing prepare 跨窗研究漂移且真對帳寫 state：下一 tick 不重叫研究模型
+  ---
+  duration_ms: 45.777679
+  type: 'test'
+  ...
+# Subtest: writing prepare 補跑時 handoff 拋錯：後一窗仍先重跑 prepare
+ok 185 - writing prepare 補跑時 handoff 拋錯：後一窗仍先重跑 prepare
+  ---
+  duration_ms: 57.686612
+  type: 'test'
+  ...
+# Subtest: writing prepare 中途被殺：舊 PREPARING 收據在後一窗仍須補 prepare
+ok 186 - writing prepare 中途被殺：舊 PREPARING 收據在後一窗仍須補 prepare
+  ---
+  duration_ms: 46.434951
+  type: 'test'
+  ...
+# Subtest: writing prepare 內容持續改變仍有跨窗四次續接上限
+ok 187 - writing prepare 內容持續改變仍有跨窗四次續接上限
+  ---
+  duration_ms: 77.893975
+  type: 'test'
+  ...
+# Subtest: 上一個週五資料夾的備註／低層 ASR／新候選都不算修復、不耗續接額度；綁定實錄改了才算；真正修復仍可續跑
+ok 188 - 上一個週五資料夾的備註／低層 ASR／新候選都不算修復、不耗續接額度；綁定實錄改了才算；真正修復仍可續跑
+  ---
+  duration_ms: 72.751605
+  type: 'test'
+  ...
+# Subtest: writing prepare 成功補跑後清掉待補旗標與舊錯誤
+ok 189 - writing prepare 成功補跑後清掉待補旗標與舊錯誤
+  ---
+  duration_ms: 57.653678
+  type: 'test'
+  ...
+# Subtest: SELF_REVIEWED_DRAFT 無新退稿就 NOOP；退稿要綁本版 input_sha256 才在 18:30 續叫模型一次
+ok 190 - SELF_REVIEWED_DRAFT 無新退稿就 NOOP；退稿要綁本版 input_sha256 才在 18:30 續叫模型一次
+  ---
+  duration_ms: 46.146608
+  type: 'test'
+  ...
+# Subtest: 同窗有限重試：18:30 寫稿後當版被具體退稿，同窗補一次修訂；新版再被退才交 Code
+ok 191 - 同窗有限重試：18:30 寫稿後當版被具體退稿，同窗補一次修訂；新版再被退才交 Code
+  ---
+  duration_ms: 54.232181
+  type: 'test'
+  ...
+# Subtest: 錄前驗收類的 review.md 追加不是退稿訊號（pendingCodeRejection 只認 delivery state）
+ok 192 - 錄前驗收類的 review.md 追加不是退稿訊號（pendingCodeRejection 只認 delivery state）
+  ---
+  duration_ms: 21.585364
+  type: 'test'
+  ...
+# Subtest: 退稿訊號四個條件各自 fail closed：少任何一條都不叫模型
+ok 193 - 退稿訊號四個條件各自 fail closed：少任何一條都不叫模型
+  ---
+  duration_ms: 50.001212
+  type: 'test'
+  ...
+# Subtest: 非本 job 寫的 marker：停下交 Code，不自動清除、不叫模型
+ok 194 - 非本 job 寫的 marker：停下交 Code，不自動清除、不叫模型
+  ---
+  duration_ms: 10.204199
+  type: 'test'
+  ...
+# Subtest: --check 唯讀：不取鎖、不寫檔，印出當日時段與 state 現況
+ok 195 - --check 唯讀：不取鎖、不寫檔，印出當日時段與 state 現況
+  ---
+  duration_ms: 9.693914
+  type: 'test'
+  ...
+# Subtest: staged 祖先目錄是 symlink：逐層拒絕，零寫入
+ok 196 - staged 祖先目錄是 symlink：逐層拒絕，零寫入
+  ---
+  duration_ms: 11.601981
+  type: 'test'
+  ...
+# Subtest: EP59 週五：研究同一輪交 brief，writing prepare 時在 guard＋marker 內原位元組升格；仍只兩次模型
+ok 197 - EP59 週五：研究同一輪交 brief，writing prepare 時在 guard＋marker 內原位元組升格；仍只兩次模型
+  ---
+  duration_ms: 83.978107
+  type: 'test'
+  ...
+# Subtest: EP59 缺 brief 不阻稿：升格兩次都 MISSING、仍 SELF_REVIEWED_DRAFT、模型次數不變，寫稿 prompt 允許同一次補交
+ok 198 - EP59 缺 brief 不阻稿：升格兩次都 MISSING、仍 SELF_REVIEWED_DRAFT、模型次數不變，寫稿 prompt 允許同一次補交
+  ---
+  duration_ms: 65.960204
+  type: 'test'
+  ...
+# Subtest: EP59 研究交 template 殘值：INVALID 不擋稿；寫稿那一次既有呼叫補交後升格，producer 記 writing
+ok 199 - EP59 研究交 template 殘值：INVALID 不擋稿；寫稿那一次既有呼叫補交後升格，producer 記 writing
+  ---
+  duration_ms: 67.227129
+  type: 'test'
+  ...
+# Subtest: EP59 跨 window：16:30 研究交 brief 但 prepare 失敗，18:30 補跑 prepare 仍認得 16:30 那次呼叫
+ok 200 - EP59 跨 window：16:30 研究交 brief 但 prepare 失敗，18:30 補跑 prepare 仍認得 16:30 那次呼叫
+  ---
+  duration_ms: 75.363392
+  type: 'test'
+  ...
+# Subtest: EP59 staged brief 在研究呼叫之後被別人改：來源不明，不升格也不阻稿
+ok 201 - EP59 staged brief 在研究呼叫之後被別人改：來源不明，不升格也不阻稿
+  ---
+  duration_ms: 56.435872
+  type: 'test'
+  ...
+# Subtest: EP59 canonical 已存在：不覆寫、寫稿 prompt 標已存在，不阻稿
+ok 202 - EP59 canonical 已存在：不覆寫、寫稿 prompt 標已存在，不阻稿
+  ---
+  duration_ms: 61.226644
+  type: 'test'
+  ...
+# Subtest: EP59 錄前互審已開始的修訂輪：寫稿 prompt 不邀補交，就算模型寫了也不升格、不動 delivery state
+ok 203 - EP59 錄前互審已開始的修訂輪：寫稿 prompt 不邀補交，就算模型寫了也不升格、不動 delivery state
+  ---
+  duration_ms: 49.281714
+  type: 'test'
+  ...
+# Subtest: EP58 不追溯：prompt 不提受眾 brief、不呼叫升格、output 不多欄位
+ok 204 - EP58 不追溯：prompt 不提受眾 brief、不呼叫升格、output 不多欄位
+  ---
+  duration_ms: 41.105809
+  type: 'test'
+  ...
+# Subtest: tools 修復：兩次額度用完的 legacy 收據先建基準，再改 checker 即同入口續接
+ok 205 - tools 修復：兩次額度用完的 legacy 收據先建基準，再改 checker 即同入口續接
+  ---
+  duration_ms: 54.697399
+  type: 'test'
+  ...
+# Subtest: 回到已嘗試 digest 不重撞；log／review／tests 改動不算修復
+ok 206 - 回到已嘗試 digest 不重撞；log／review／tests 改動不算修復
+  ---
+  duration_ms: 47.417181
+  type: 'test'
+  ...
+# Subtest: prepare 自己產生部分 canonical 後失敗不算外部修復
+ok 207 - prepare 自己產生部分 canonical 後失敗不算外部修復
+  ---
+  duration_ms: 29.407981
+  type: 'test'
+  ...
+# Subtest: prepare digest 追蹤 declared missing input 與 frozen snapshot；拒絕 symlink
+ok 208 - prepare digest 追蹤 declared missing input 與 frozen snapshot；拒絕 symlink
+  ---
+  duration_ms: 11.126146
+  type: 'test'
+  ...
+# Subtest: digest 綁 source freeze／可消費 optional／禁止寫入路徑，方法 root 更新不冒充凍結輸入修復
+ok 209 - digest 綁 source freeze／可消費 optional／禁止寫入路徑，方法 root 更新不冒充凍結輸入修復
+  ---
+  duration_ms: 16.780338
+  type: 'test'
+  ...
+# Subtest: R059 author 寫稿提示：EP62+ 週三選 brief 投影及分層法人日期，Friday／EP61 不套用
+ok 210 - R059 author 寫稿提示：EP62+ 週三選 brief 投影及分層法人日期，Friday／EP61 不套用
+  ---
+  duration_ms: 0.500984
+  type: 'test'
+  ...
+# Subtest: C08 共用 source-freeze 抽出後：主筆收據欄位／step 順序不變，C05 public context 原碼 byte-identical
+ok 211 - C08 共用 source-freeze 抽出後：主筆收據欄位／step 順序不變，C05 public context 原碼 byte-identical
+  ---
+  duration_ms: 36.193022
+  type: 'test'
+  ...
+1..211
+# tests 211
+# suites 0
+# pass 211
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143965.919181
+exit=0

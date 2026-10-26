@@ -266,12 +266,14 @@ export function inspectWebNormalSource({ podcastDir, now = new Date(), mode = 'n
   if (lexists(path.join(root, episode, AUTHOR_TRANSACTION_RELATIVE))) {
     return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED', errors: [`${episode}/${AUTHOR_TRANSACTION_RELATIVE} 存在`] }
   }
-  const inspectNow = mode === 'future-prepare' ? new Date(`${entry.air_date}T12:00:00+08:00`) : now
   const actualToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date())
   if (mode === 'future-prepare' && (entry.air_date <= actualToday || !['wed', 'fri'].includes(entry.slot_type))) {
     return { ...base, status: 'WAITING_SOURCE', errors: ['future-prepare 只接受下一個未來 Wed/Fri active slot'] }
   }
-  const observed = inspect({ podcastDir: root, episodeArg: episode, now: inspectNow, briefChecker, stagedChecker })
+  // observed_at is an observation, never the future air date.  Future phase
+  // preparation has its own producer path; the normal inspector must continue
+  // to enforce the real wall clock and must not be opened with a virtual date.
+  const observed = inspect({ podcastDir: root, episodeArg: episode, now, briefChecker, stagedChecker })
   if (PROTECTED_STATES.has(observed.state)) return { ...base, status: observed.state, errors: observed.errors ?? [], next_action: observed.next_action }
   if (observed.state === 'INPUT_BLOCKED') return { ...base, status: 'WAITING_SOURCE', errors: observed.errors ?? [] }
   if (RESEARCH_WAIT_STATES.has(observed.state)) return { ...base, status: 'WAITING_RESEARCH', handoff_state: observed.state, errors: observed.errors ?? [] }

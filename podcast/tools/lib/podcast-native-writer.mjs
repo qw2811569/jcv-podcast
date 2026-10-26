@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import { spawn } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 
 import { loadEpisodeContract } from './episode-contract.mjs'
 import {
@@ -174,10 +174,38 @@ function packetRoot(ref, episode) {
 }
 function validatePacket(record, ref) {
   const root = packetRoot(ref, `ep${record.request.episode}`)
+  const raw = readJson(ref.manifest_ref.path, root)
+  if (raw?.schema === 'podcast-native-phase-packet/v1') {
+    if (raw.owner_ref?.owner_id !== record.writer_ref.owner_id || raw.owner_ref?.request_sha256 !== record.request_sha256 ||
+        raw.core?.episode !== `ep${record.request.episode}` || raw.core?.air_date !== record.request.air_date ||
+        raw.core?.slot_type !== record.request.slot_type || sha(stableBytes(raw)) !== ref.packet_id) {
+      fail('NATIVE_WRITER_PACKET_MISMATCH')
+    }
+    return raw
+  }
   const manifest = readWebNormalPacket({ stagingRoot: root, episode: `ep${record.request.episode}`, packetId: ref.packet_id })
   if (manifest.core.air_date !== record.request.air_date || manifest.core.slot_type !== record.request.slot_type ||
       JSON.stringify(ref) !== JSON.stringify(record.packet_ref ?? ref)) fail('NATIVE_WRITER_PACKET_MISMATCH')
   return manifest
+}
+
+export async function bindNativeWritingPhase({ podcastDir, writerRef, phaseRef, researchReceiptRef }) {
+  return withNativeWriterMutex({ podcastDir }, async () => {
+    const ctx = authority(podcastDir); let record = recordFor(ctx, writerRef)
+    if (record.state !== 'STARTED') fail('NATIVE_WRITER_STATE_INVALID', record.state)
+    if (phaseRef?.schema !== 'podcast-native-phase-ref/v1' || phaseRef.phase !== 'writing' ||
+        phaseRef.owner_id !== record.writer_ref.owner_id || phaseRef.request_sha256 !== record.request_sha256 ||
+        JSON.stringify(phaseRef.parent_phase_receipt_ref) !== JSON.stringify(researchReceiptRef)) fail('NATIVE_WRITER_PHASE_INVALID')
+    validatePacket(record, phaseRef.packet_ref); validateFileRef(researchReceiptRef)
+    if (record.phase_refs?.writing) {
+      if (JSON.stringify(record.phase_refs.writing) !== JSON.stringify(phaseRef)) fail('NATIVE_WRITER_PHASE_CONFLICT')
+      return { status: 'WRITING_PACKET_REUSED', writer_ref: record.writer_ref, phase_ref: record.phase_refs.writing }
+    }
+    record = appendEvent(ctx, record, 'STARTED', { phase_refs: { ...(record.phase_refs ?? {}), writing: phaseRef },
+      grant_packet_ref: record.grant_packet_ref ?? record.packet_ref, research_receipt_ref: researchReceiptRef, packet_ref: phaseRef.packet_ref })
+    saveRecord(ctx, record)
+    return { status: 'WRITING_PACKET_BOUND', writer_ref: record.writer_ref, phase_ref: phaseRef, observed_at: record.observed_at }
+  })
 }
 function recordFor(ctx, writerRef) {
   const active = loadActive(ctx)
@@ -196,26 +224,17 @@ export async function withNativeWriterMutex({ podcastDir }, action) {
   fs.mkdirSync(path.dirname(lock), { recursive: true })
   const fd = fs.openSync(lock, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW, 0o600)
   if (!fs.fstatSync(fd).isFile()) { fs.closeSync(fd); fail('NATIVE_WRITER_MUTEX_INVALID') }
-  const child = spawn('/usr/bin/flock', ['-n', '-E', '75', '3', '/bin/sh', '-c', 'printf LOCKED\\n; cat >/dev/null'],
-    { stdio: ['pipe', 'pipe', 'pipe', fd] })
-  const chunks = []
-  const errors = []
-  child.stdout.on('data', b => chunks.push(b))
-  child.stderr.on('data', b => errors.push(b))
-  const exit = new Promise(resolve => child.once('close', code => resolve(code)))
+  // `fd` and flock's descriptor 3 refer to the same open-file-description.
+  // The lock therefore remains owned by this process after the short helper
+  // exits; using flock's file+command form would open a second inode handle and
+  // fail to contend with the production trigger's inherited fd 9.
+  const child = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'],
+    { stdio: ['ignore', 'ignore', 'pipe', fd], encoding: 'utf8', timeout: 5000 })
   try {
-    for (let i = 0; i < 100 && !Buffer.concat(chunks).toString().includes('LOCKED') && child.exitCode === null; i++) {
-      await new Promise(resolve => setTimeout(resolve, 2))
-    }
-    if (!Buffer.concat(chunks).toString().includes('LOCKED')) {
-      const code = await exit
-      if (code === 75) return { status: 'AUTHOR_WORKER_BUSY' }
-      fail('NATIVE_WRITER_MUTEX_FAILED', Buffer.concat(errors).toString())
-    }
+    if (child.status === 75) return { status: 'AUTHOR_WORKER_BUSY' }
+    if (child.error || child.status !== 0) fail('NATIVE_WRITER_MUTEX_FAILED', child.stderr || child.error?.message)
     return await action()
   } finally {
-    child.stdin.end()
-    await exit
     fs.closeSync(fd)
   }
 }
@@ -271,6 +290,26 @@ export async function prepareNativeAuthorSource({ podcastDir, writerRef, outputR
     saveRecord(ctx, record)
     return { status: 'SOURCE_PREPARED', writer_ref: record.writer_ref, packet_ref: packetRef, mode: record.request.mode,
       observed_at: record.observed_at, air_date: record.request.air_date }
+  })
+}
+
+export async function freezeNativeResearchPacket({ podcastDir, writerRef, phaseRef }) {
+  return withNativeWriterMutex({ podcastDir }, async () => {
+    const ctx = authority(podcastDir); let record = recordFor(ctx, writerRef)
+    if (phaseRef?.schema !== 'podcast-native-phase-ref/v1' || phaseRef.phase !== 'research' ||
+        phaseRef.owner_id !== record.writer_ref.owner_id || phaseRef.request_sha256 !== record.request_sha256 ||
+        phaseRef.parent_phase_receipt_ref !== null) fail('NATIVE_WRITER_PHASE_INVALID')
+    validatePacket(record, phaseRef.packet_ref)
+    if (record.state === 'SOURCE_FROZEN') {
+      if (JSON.stringify(record.packet_ref) !== JSON.stringify(phaseRef.packet_ref)) fail('NATIVE_WRITER_PACKET_MISMATCH')
+      return { status: 'NATIVE_RESEARCH_PACKET_READY', writer_ref: record.writer_ref, phase_ref: record.phase_refs.research }
+    }
+    if (record.state !== 'PREPARING') fail('NATIVE_WRITER_STATE_INVALID', record.state)
+    record = appendEvent(ctx, record, 'SOURCE_FROZEN', { packet_ref: phaseRef.packet_ref,
+      grant_packet_ref: phaseRef.packet_ref, phase_refs: { research: phaseRef } })
+    saveRecord(ctx, record)
+    return { status: 'NATIVE_RESEARCH_PACKET_READY', writer_ref: record.writer_ref, phase_ref, observed_at: record.observed_at,
+      air_date: record.request.air_date }
   })
 }
 

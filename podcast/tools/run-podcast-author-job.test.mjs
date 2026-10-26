@@ -923,7 +923,8 @@ printf '%s\\n' "$reply"
     return env
   }
   // 獨立 repo 後 launcher 住在外部主 workspace；不再用相對深度猜。
-  const workspaceRoot = resolveWorkspaceRoot(path.resolve(import.meta.dirname, '..'))
+  const fixtureWorkspace = path.resolve(import.meta.dirname, 'fixtures/launcher-snapshot')
+  const workspaceRoot = resolveWorkspaceRoot(path.resolve(import.meta.dirname, '..'), { env: { PODCAST_WORKSPACE_ROOT: fixtureWorkspace } })
   const launched = spawnSync('/bin/bash', [path.join(workspaceRoot, 'scripts/launch-claude.sh'), '--local', path.join(f.root, 'brief.md')], {
     cwd: workspaceRoot, encoding: 'utf8', timeout: 10_000,
     env: plainLauncherEnv({ CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' }),
