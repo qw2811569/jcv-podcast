@@ -1,0 +1,1 @@
+python3 -I -B scripts/ci/podcast-desktop-preflight.test.py SupervisorContracts.test_finalizer_real_normal_and_monitor_fault SupervisorContracts.test_parent_edge_identity_pin

@@ -1,0 +1,7 @@
+test_finalizer_real_normal_and_monitor_fault (__main__.SupervisorContracts.test_finalizer_real_normal_and_monitor_fault) ... ok
+test_parent_edge_identity_pin (__main__.SupervisorContracts.test_parent_edge_identity_pin) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 14.391s
+
+OK

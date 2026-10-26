@@ -93,6 +93,87 @@ class TempCase(unittest.TestCase):
 
 
 class SupervisorContracts(TempCase):
+    def test_finalizer_real_normal_and_monitor_fault(self) -> None:
+        for mode in ("setpgrp", "setsid"):
+            for monitor_fault in (False, True):
+                with self.subTest(mode=mode, monitor_fault=monitor_fault):
+                    fixture = self.temp / f"fixture-{mode}-{monitor_fault}"
+                    fixture.mkdir()
+                    release = fixture / "release"
+                    child_code = f'''import os,pathlib,sys,time
+p=pathlib.Path(sys.argv[1]); p.joinpath('grandchild').write_text(str(os.getpid()))
+while not p.joinpath('release').exists(): time.sleep(.005)
+os.{mode}(); time.sleep(30)
+'''
+                    parent_code = r'''import pathlib,subprocess,sys,time
+p=pathlib.Path(sys.argv[1]); code=sys.argv[2]
+subprocess.Popen([sys.executable,'-I','-B','-c',code,str(p)])
+p.joinpath('parent').write_text(str(__import__('os').getpid()))
+while not p.joinpath('release').exists(): time.sleep(.005)
+'''
+                    barrier_code = r'''import pathlib,sys,time
+p=pathlib.Path(sys.argv[1]); name=sys.argv[2]; p.joinpath(name).write_text(str(__import__('os').getpid()))
+while not p.joinpath('release').exists(): time.sleep(.005)
+'''
+                    specs = [{"name": "tree", "argv": py(parent_code) + [str(fixture), child_code]}]
+                    specs += [{"name": name, "argv": py(barrier_code) + [str(fixture), name]} for name in ("peer1", "peer2")]
+                    foreign = subprocess.Popen(py("import time;time.sleep(30)"), start_new_session=True)
+                    released = injected = False
+
+                    def fault(point):
+                        nonlocal released, injected
+                        if point == "after_discover" and (fixture / "grandchild").exists() and not released:
+                            release.write_text("go")
+                            released = True
+                            if monitor_fault:
+                                injected = True
+                                raise OSError("narrow monitor fault after provenance handshake")
+                        elif point == "monitor" and monitor_fault and released and not injected:
+                            injected = True
+                            raise OSError("narrow monitor fault after provenance handshake")
+                    try:
+                        status, receipt, log = self.run_sup(specs, require_overlap=True,
+                                                            term_grace_seconds=.05, fault=fault)
+                        self.assertTrue(released, receipt)
+                        self.assertTrue(any(g["provenance"] for g in receipt["groups"]), receipt)
+                        provenance = next(g["provenance"] for g in receipt["groups"] if g["provenance"])
+                        self.assertTrue(all(edge["parent"]["start_ticks"] > 0 for edge in provenance), provenance)
+                        self.assertTrue(receipt["finalizer"]["complete"], receipt)
+                        self.assertEqual(receipt["finalizer"]["residual"], [], receipt)
+                        self.assertEqual(receipt["finalizer"]["unknown_adopted"], [], receipt)
+                        self.assertTrue(all(item["waited"] for item in receipt["finalizer"]["direct_results"]), receipt)
+                        self.assertTrue(receipt["finalizer"]["adopted_reaps"], receipt)
+                        self.assertIsNone(foreign.poll(), receipt)
+                        self.assertEqual(json.loads(parse_frames(log)[("receipt", "supervisor")]), receipt)
+                        if monitor_fault:
+                            self.assertNotEqual(status, 0, receipt)
+                            self.assertEqual(receipt["primary_failure"]["kind"], "exception", receipt)
+                        else:
+                            self.assertEqual(status, 0, receipt)
+                    finally:
+                        if foreign.poll() is None:
+                            os.killpg(foreign.pid, signal.SIGKILL)
+                        foreign.wait()
+
+    def test_parent_edge_identity_pin(self) -> None:
+        parent = {"pid": 41001, "ppid": 1, "pgrp": 41001, "session": 41001,
+                  "state": "S", "start_ticks": 111, "argv": "parent"}
+        child = {"pid": 41002, "ppid": 41001, "pgrp": 41001, "session": 41001,
+                 "state": "S", "start_ticks": 222, "argv": "child"}
+        run = {"owned": {parent["pid"]: dict(parent)}, "provenance": []}
+        original = SUP.process_table
+        try:
+            SUP.process_table = lambda: {41001: {**parent, "start_ticks": 999}, 41002: child}
+            SUP.discover_owned([run])
+            self.assertNotIn(41002, run["owned"])
+            self.assertEqual(run["provenance"], [])
+            SUP.process_table = lambda: {41001: parent, 41002: child}
+            SUP.discover_owned([run])
+            self.assertEqual(run["owned"][41002]["start_ticks"], 222)
+            self.assertEqual(run["provenance"][0]["parent"]["start_ticks"], 111)
+        finally:
+            SUP.process_table = original
+
     def test_three_child_barrier_overlap_isolation_and_binary_roundtrip(self) -> None:
         barrier = self.temp / "barrier"
         barrier.mkdir()
@@ -153,6 +234,15 @@ sys.stderr.buffer.write(b'' if n == 'two' else b'err\x00'+n.encode())
         self.assertEqual(receipt["primary_failure"], {"kind": "group", "name": "bad", "exit": 7})
         self.assertEqual({g["name"]: g["exit"] for g in receipt["groups"]}, {"bad": 7, "ok1": 0, "ok2": 0})
         self.assertTrue(all("sha256" in g[s] for g in receipt["groups"] for s in ("stdout", "stderr")))
+        faults = {"raw:ok1", "receipt_write"}
+        def fault(point):
+            if point in faults:
+                faults.remove(point)
+                raise OSError("later " + point)
+        status, receipt, _ = self.run_sup(specs, fault=fault)
+        self.assertEqual(status, 7, receipt)
+        self.assertEqual(receipt["primary_failure"], {"kind": "group", "name": "bad", "exit": 7})
+        self.assertEqual({item.get("phase") for item in receipt["secondary_failures"]}, {"raw", "receipt_write"})
 
     def test_early_spawn_failure_cleans_started_group(self) -> None:
         specs = [

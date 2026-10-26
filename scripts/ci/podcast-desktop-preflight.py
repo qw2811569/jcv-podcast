@@ -107,9 +107,14 @@ def discover_owned(runs: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
         changed = False
         for run in runs:
             for item in table.values():
-                if item["pid"] not in run["owned"] and item["ppid"] in run["owned"]:
+                parent = table.get(item["ppid"])
+                saved_parent = run["owned"].get(item["ppid"])
+                if (item["pid"] not in run["owned"] and parent and saved_parent
+                        and parent["start_ticks"] == saved_parent["start_ticks"]):
                     run["owned"][item["pid"]] = dict(item)
-                    run["provenance"].append({"parent": item["ppid"], "child": dict(item), "at": utc_now()})
+                    run["provenance"].append({
+                        "parent": dict(parent), "child": dict(item), "at": utc_now(),
+                    })
                     changed = True
     return table
 
@@ -225,50 +230,175 @@ def _safe_signal(run: dict[str, Any], sig: int, fault: Any = None) -> dict[str, 
     return result
 
 
+def finalize_owned(
+    runs: list[dict[str, Any]], baseline_foreign: dict[int, dict[str, Any]], *,
+    deadline_monotonic: float, term_grace_seconds: float, fault: Any = None,
+) -> dict[str, Any]:
+    """Boundedly terminate and reap only children whose identity chain is proven."""
+    fault = fault or (lambda _point: None)
+    result: dict[str, Any] = {
+        "direct_results": [], "adopted_reaps": [], "residual": [],
+        "unknown_adopted": [], "actions": [], "failures": [], "complete": False,
+    }
+
+    def note_failure(kind: str, **detail: Any) -> None:
+        result["failures"].append({"kind": kind, **detail})
+
+    try:
+        discover_owned(runs)
+    except BaseException as error:
+        note_failure("discover", error=repr(error))
+
+    # All still-live proven identities, including descendants that changed group/session,
+    # converge here on the same bounded TERM/KILL path.
+    for sig, phase in ((signal.SIGTERM, "term"), (signal.SIGKILL, "kill")):
+        for run in runs:
+            try:
+                action = {"name": run["name"], "phase": phase, "detail": _safe_signal(run, sig, fault)}
+                if phase == "term" and run["process"].poll() is not None and action["detail"]["members_before"]:
+                    action["reason"] = "post_direct_wait"
+                result["actions"].append(action)
+                if action["detail"].get("errors"):
+                    note_failure("cleanup_signal_error", name=run["name"], phase=phase,
+                                 errors=action["detail"]["errors"])
+            except BaseException as error:
+                note_failure("signal", name=run["name"], phase=phase, error=repr(error))
+        until = min(deadline_monotonic, time.monotonic() + term_grace_seconds)
+        while time.monotonic() < until:
+            table = process_table()
+            if not any(identity_live(identity, table) for run in runs for identity in run["owned"].values()):
+                break
+            time.sleep(.01)
+
+    for run in runs:
+        try:
+            remaining = max(0.0, deadline_monotonic - time.monotonic())
+            run["exit"] = run["process"].wait(timeout=remaining)
+        except subprocess.TimeoutExpired:
+            run["exit"] = None
+            note_failure("direct_wait_timeout", name=run["name"], pid=run["pid"])
+        except BaseException as error:
+            run["exit"] = None
+            note_failure("direct_wait", name=run["name"], pid=run["pid"], error=repr(error))
+        run["wait_observed_utc"] = utc_now()
+        run["wait_observed_monotonic"] = time.monotonic()
+        result["direct_results"].append({
+            "name": run["name"], "identity": run["identity"], "exit": run["exit"],
+            "waited": run["exit"] is not None,
+        })
+        for key in ("stdout_handle", "stderr_handle"):
+            try:
+                run[key].close()
+            except BaseException as error:
+                note_failure("close", name=run["name"], stream=key, error=repr(error))
+
+    direct_pids = {run["pid"] for run in runs}
+    reaped: set[int] = set()
+    while time.monotonic() <= deadline_monotonic:
+        try:
+            table = discover_owned(runs)
+        except BaseException as error:
+            note_failure("discover", error=repr(error))
+            table = process_table()
+        owned = {pid: identity for run in runs for pid, identity in run["owned"].items() if pid not in direct_pids}
+        progress = False
+        for pid, identity in owned.items():
+            if pid in reaped:
+                continue
+            current = table.get(pid)
+            if current and current["start_ticks"] != identity["start_ticks"]:
+                note_failure("adopted_identity_changed", identity=identity, current=current)
+                reaped.add(pid)
+                continue
+            try:
+                waited, status = os.waitpid(pid, os.WNOHANG)
+            except ChildProcessError:
+                # Absence is acceptable only when the identity is also absent from census.
+                if current is None:
+                    result["adopted_reaps"].append({"identity": identity, "already_reaped": True})
+                    reaped.add(pid); progress = True
+                else:
+                    note_failure("adopted_not_child", identity=identity)
+                    reaped.add(pid)
+            except BaseException as error:
+                note_failure("adopted_wait", identity=identity, error=repr(error)); reaped.add(pid)
+            else:
+                if waited == pid:
+                    result["adopted_reaps"].append({"identity": identity, "waited": waited, "status": status})
+                    reaped.add(pid); progress = True
+        table = process_table()
+        live = [table[pid] for run in runs for pid, identity in run["owned"].items()
+                if identity_live(identity, table)]
+        if not live and all(pid in reaped for pid in owned):
+            break
+        if time.monotonic() >= deadline_monotonic:
+            break
+        if not progress:
+            time.sleep(.01)
+
+    table = process_table()
+    result["residual"] = [table[pid] for run in runs for pid, identity in run["owned"].items()
+                          if identity_live(identity, table)]
+    owned_pids = {pid for run in runs for pid in run["owned"]}
+    for pid, item in table.items():
+        if item["ppid"] != os.getpid() or pid in owned_pids:
+            continue
+        baseline = baseline_foreign.get(pid)
+        if baseline and baseline["start_ticks"] == item["start_ticks"]:
+            continue
+        result["unknown_adopted"].append(item)
+    if result["residual"]:
+        note_failure("residual_processes", residual=result["residual"])
+    if result["unknown_adopted"]:
+        note_failure("unknown_adopted_children", children=result["unknown_adopted"])
+    if any(not item["waited"] for item in result["direct_results"]):
+        note_failure("direct_not_reaped")
+    result["complete"] = not result["failures"]
+    return result
+
+
 def run_supervisor(
-    repo: Path,
-    output: Path,
-    deadline_seconds: float,
-    specs: list[dict[str, Any]] | None = None,
-    *,
-    term_grace_seconds: float = TERM_GRACE_SECONDS,
-    require_overlap: bool = True,
+    repo: Path, output: Path, deadline_seconds: float,
+    specs: list[dict[str, Any]] | None = None, *,
+    term_grace_seconds: float = TERM_GRACE_SECONDS, require_overlap: bool = True,
     fault: Any = None,
 ) -> tuple[int, dict[str, Any]]:
     fault = fault or (lambda _point: None)
-    repo = repo.resolve(strict=True)
-    output = output.resolve()
+    repo = repo.resolve(strict=True); output = output.resolve()
     if output.exists():
         raise ValueError(f"output already exists: {output}")
-    output.mkdir(mode=0o700, parents=True)
-    os.chmod(output, 0o700)
+    output.mkdir(mode=0o700, parents=True); os.chmod(output, 0o700)
     specs = product_specs(repo) if specs is None else specs
     if not specs or len({spec["name"] for spec in specs}) != len(specs):
         raise ValueError("spec names must be non-empty and unique")
-
-    pins_before = repository_pins(repo)
-    census_before = repository_census(repo)
+    pins_before = repository_pins(repo); census_before = repository_census(repo)
+    started = time.monotonic()
+    # Cleanup receives its own bounded reserve after the monitor deadline.
+    final_deadline = started + deadline_seconds + max(1.0, term_grace_seconds * 3)
     receipt: dict[str, Any] = {
-        "schema": "podcast-desktop-preflight-supervisor/v1",
-        "repo": str(repo),
-        "output": str(output),
-        "started_utc": utc_now(),
-        "started_monotonic": time.monotonic(),
-        "deadline_seconds": deadline_seconds,
-        "subreaper": set_subreaper(),
-        "groups": [],
-        "snapshots": [],
-        "cleanup": [],
-        "repository_pins_before": pins_before,
+        "schema": "podcast-desktop-preflight-supervisor/v1", "repo": str(repo),
+        "output": str(output), "started_utc": utc_now(), "started_monotonic": started,
+        "deadline_seconds": deadline_seconds, "subreaper": set_subreaper(), "groups": [],
+        "snapshots": [], "cleanup": [], "repository_pins_before": pins_before,
         "repository_census_before": census_before,
     }
     runs: list[dict[str, Any]] = []
-    baseline_children = {
-        pid: item for pid, item in process_table().items() if item["ppid"] == os.getpid()
-    }
-    receipt["baseline_foreign_children"] = list(baseline_children.values())
-    spawn_failure: dict[str, Any] | None = None
+    baseline = {pid: item for pid, item in process_table().items() if item["ppid"] == os.getpid()}
+    receipt["baseline_foreign_children"] = list(baseline.values())
+    primary: dict[str, Any] | None = None
+    secondary: list[dict[str, Any]] = []
     requested_signal: int | None = None
+    overlap = timed_out = False
+
+    def fail(kind: str, error: BaseException | None = None, **detail: Any) -> None:
+        nonlocal primary
+        item = {"kind": kind, **detail}
+        if error is not None:
+            item.update({"type": type(error).__name__, "error": str(error), "at": utc_now()})
+        if primary is None:
+            primary = item
+        else:
+            secondary.append(item)
 
     def notice(sig: int, _frame: Any) -> None:
         nonlocal requested_signal
@@ -276,263 +406,117 @@ def run_supervisor(
             requested_signal = sig
 
     old_handlers = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)}
-    for sig in old_handlers:
-        signal.signal(sig, notice)
-    started = time.monotonic()
+    for sig in old_handlers: signal.signal(sig, notice)
     try:
-        for spec in specs:
-            group_dir = output / spec["name"]
-            work = group_dir / "work"
-            tmp = group_dir / "tmp"
-            runtime = group_dir / "output"
-            for directory in (group_dir, work, tmp, runtime):
-                fault(f"mkdir:{spec['name']}:{directory.name}")
-                directory.mkdir(mode=0o700)
-                os.chmod(directory, 0o700)
-            stdout_path, stderr_path = group_dir / "stdout.bin", group_dir / "stderr.bin"
-            env = os.environ.copy()
-            env.update({"TMPDIR": str(tmp), "TMP": str(tmp), "TEMP": str(tmp), "JCV_PREFLIGHT_OUTPUT": str(runtime)})
-            fault(f"open:{spec['name']}")
-            out_handle, err_handle = stdout_path.open("xb"), stderr_path.open("xb")
-            launched_utc, launched_mono = utc_now(), time.monotonic()
-            try:
-                child = subprocess.Popen(
-                    list(spec["argv"]), cwd=spec.get("cwd", str(work)), env=env,
-                    stdin=subprocess.DEVNULL, stdout=out_handle, stderr=err_handle,
-                    start_new_session=True, shell=False,
-                )
-            except BaseException as error:
-                out_handle.close(); err_handle.close()
-                spawn_failure = {"name": spec["name"], "type": type(error).__name__, "error": str(error), "at": utc_now()}
-                break
-            identity = proc_identity(child.pid)
-            if not identity or identity["pgrp"] != child.pid or identity["session"] != child.pid:
-                spawn_failure = {"name": spec["name"], "type": "IdentityError", "error": "new session identity unavailable", "at": utc_now()}
-            run = {
-                "name": spec["name"], "argv": list(spec["argv"]), "cwd": spec.get("cwd", str(work)),
-                "work": str(work), "tmp": str(tmp), "runtime_output": str(runtime),
-                "process": child, "pid": child.pid, "pgid": child.pid, "sid": child.pid,
-                "identity": identity or {}, "started_utc": launched_utc, "started_monotonic": launched_mono,
-                "owned": {child.pid: dict(identity)} if identity else {}, "provenance": [],
-                "stdout_path": stdout_path, "stderr_path": stderr_path,
-                "stdout_handle": out_handle, "stderr_handle": err_handle, "exit": None,
-            }
-            runs.append(run)
-            if spawn_failure:
-                break
-
-        overlap = False
-        timed_out = False
-        while runs and any(run["process"].poll() is None for run in runs):
-            fault("monitor")
-            now = time.monotonic()
-            discover_owned(runs)
-            snapshot = []
-            for run in runs:
-                item = proc_identity(run["pid"])
-                if item:
-                    item["name"] = run["name"]
-                    item["start_matches"] = item["start_ticks"] == run["identity"].get("start_ticks")
-                    snapshot.append(item)
-            live = [item for item in snapshot if item["state"] != "Z" and item["start_matches"]]
-            receipt["snapshots"].append({"utc": utc_now(), "monotonic": now, "processes": snapshot})
-            if len(live) >= 2:
-                overlap = True
-            if requested_signal is not None or spawn_failure is not None:
-                break
-            if now - started >= deadline_seconds:
-                timed_out = True
-                break
-            time.sleep(0.02)
-
-        cleanup_needed = timed_out or requested_signal is not None or spawn_failure is not None
-        if cleanup_needed:
-            discover_owned(runs)
-            for run in runs:
-                receipt["cleanup"].append({"name": run["name"], "term": _safe_signal(run, signal.SIGTERM, fault)})
-            grace_end = time.monotonic() + term_grace_seconds
-            while time.monotonic() < grace_end and any(
-                identity_live(identity, process_table()) for run in runs for identity in run["owned"].values()
-            ):
-                time.sleep(0.02)
-            for index, run in enumerate(runs):
-                if any(identity_live(identity, process_table()) for identity in run["owned"].values()):
-                    receipt["cleanup"][index]["kill"] = _safe_signal(run, signal.SIGKILL, fault)
-
-        for run in runs:
-            try:
-                run["exit"] = run["process"].wait(timeout=max(2.0, term_grace_seconds + 1.0))
-            except subprocess.TimeoutExpired:
-                run["exit"] = None
-            run["wait_observed_utc"] = utc_now()
-            run["wait_observed_monotonic"] = time.monotonic()
-            run["stdout_handle"].close(); run["stderr_handle"].close()
-
-        # A direct test process can exit after daemonizing a descendant. The
-        # descendant is still ours by unique session, and must not escape even
-        # when every direct child reported zero.
-        post_wait_cleanup = []
-        discover_owned(runs)
-        for run in runs:
-            if any(identity_live(identity, process_table()) for identity in run["owned"].values()):
-                post_wait_cleanup.append({"name": run["name"], "reason": "post_direct_wait", "term": _safe_signal(run, signal.SIGTERM, fault)})
-        if post_wait_cleanup:
-            grace_end = time.monotonic() + term_grace_seconds
-            while time.monotonic() < grace_end and any(
-                identity_live(identity, process_table()) for run in runs for identity in run["owned"].values()
-            ):
-                time.sleep(0.02)
-            for item in post_wait_cleanup:
-                run = next(candidate for candidate in runs if candidate["name"] == item["name"])
-                if any(identity_live(identity, process_table()) for identity in run["owned"].values()):
-                    item["kill"] = _safe_signal(run, signal.SIGKILL, fault)
-            receipt["cleanup"].extend(post_wait_cleanup)
-            reap_end = time.monotonic() + term_grace_seconds
-            while time.monotonic() < reap_end and any(
-                identity_live(identity, process_table()) for run in runs for identity in run["owned"].values()
-            ):
-                time.sleep(0.02)
-
-        # Reap only children adopted by this subreaper that still belong to one of our
-        # unique sessions. WNOHANG avoids consuming unrelated children.
-        owned_identities = {pid: identity for run in runs for pid, identity in run["owned"].items()}
-        adopted = []
-        unknown_adopted = []
-        for entry in Path("/proc").iterdir():
-            if not entry.name.isdigit():
-                continue
-            item = proc_identity(int(entry.name))
-            if item and item["ppid"] == os.getpid() and item["pid"] in owned_identities and identity_live(owned_identities[item["pid"]], {item["pid"]: item}):
+        try:
+            for spec in specs:
+                group_dir = output / spec["name"]; work = group_dir / "work"
+                tmp = group_dir / "tmp"; runtime = group_dir / "output"
+                for directory in (group_dir, work, tmp, runtime):
+                    fault(f"mkdir:{spec['name']}:{directory.name}"); directory.mkdir(mode=0o700); os.chmod(directory, 0o700)
+                stdout_path, stderr_path = group_dir / "stdout.bin", group_dir / "stderr.bin"
+                env = os.environ.copy(); env.update({"TMPDIR": str(tmp), "TMP": str(tmp), "TEMP": str(tmp), "JCV_PREFLIGHT_OUTPUT": str(runtime)})
+                fault(f"open:{spec['name']}"); out_handle, err_handle = stdout_path.open("xb"), stderr_path.open("xb")
+                launched_utc, launched_mono = utc_now(), time.monotonic()
                 try:
-                    waited, status = os.waitpid(item["pid"], os.WNOHANG)
-                    adopted.append({"identity": item, "waited": waited, "status": status if waited else None})
-                except ChildProcessError:
-                    adopted.append({"identity": item, "already_reaped": True})
-            elif item and item["ppid"] == os.getpid() and item["pid"] not in baseline_children:
-                unknown_adopted.append(item)
-        receipt["adopted_reaps"] = adopted
-        receipt["unknown_adopted"] = unknown_adopted
-        receipt["overlap_proven"] = overlap
-        receipt["timed_out"] = timed_out
-        receipt["requested_signal"] = signal.Signals(requested_signal).name if requested_signal else None
-        receipt["spawn_failure"] = spawn_failure
+                    child = subprocess.Popen(list(spec["argv"]), cwd=spec.get("cwd", str(work)), env=env,
+                                             stdin=subprocess.DEVNULL, stdout=out_handle, stderr=err_handle,
+                                             start_new_session=True, shell=False)
+                except BaseException as error:
+                    out_handle.close(); err_handle.close(); fail("spawn", error, name=spec["name"]); break
+                identity = proc_identity(child.pid)
+                run = {"name": spec["name"], "argv": list(spec["argv"]), "cwd": spec.get("cwd", str(work)),
+                       "work": str(work), "tmp": str(tmp), "runtime_output": str(runtime), "process": child,
+                       "pid": child.pid, "pgid": child.pid, "sid": child.pid, "identity": identity or {},
+                       "started_utc": launched_utc, "started_monotonic": launched_mono,
+                       "owned": {child.pid: dict(identity)} if identity else {}, "provenance": [],
+                       "stdout_path": stdout_path, "stderr_path": stderr_path,
+                       "stdout_handle": out_handle, "stderr_handle": err_handle, "exit": None}
+                runs.append(run)
+                if not identity or identity["pgrp"] != child.pid or identity["session"] != child.pid:
+                    fail("spawn", None, name=spec["name"], type="IdentityError", error="new session identity unavailable", at=utc_now()); break
+            while runs and any(run["process"].poll() is None for run in runs):
+                fault("monitor"); now = time.monotonic(); discover_owned(runs)
+                fault("after_discover")
+                snapshot = []
+                for run in runs:
+                    item = proc_identity(run["pid"])
+                    if item:
+                        item["name"] = run["name"]; item["start_matches"] = item["start_ticks"] == run["identity"].get("start_ticks"); snapshot.append(item)
+                live = [item for item in snapshot if item["state"] != "Z" and item["start_matches"]]
+                receipt["snapshots"].append({"utc": utc_now(), "monotonic": now, "processes": snapshot})
+                overlap = overlap or len(live) >= 2
+                if requested_signal is not None:
+                    fail("signal", None, signal=signal.Signals(requested_signal).name, exit=128 + requested_signal); break
+                if primary is not None: break
+                if now - started >= deadline_seconds:
+                    timed_out = True; fail("timeout", None, exit=124); break
+                time.sleep(.02)
+        except BaseException as error:
+            fail("exception", error)
+        finally:
+            final = finalize_owned(runs, baseline, deadline_monotonic=final_deadline,
+                                   term_grace_seconds=term_grace_seconds, fault=fault)
+            receipt["finalizer"] = final; receipt["cleanup"] = final["actions"]
+            receipt["adopted_reaps"] = final["adopted_reaps"]
+            receipt["unknown_adopted"] = final["unknown_adopted"]
 
-        primary = None
-        if spawn_failure:
-            primary = {"kind": "spawn", **spawn_failure}
-        elif requested_signal is not None:
-            primary = {"kind": "signal", "signal": signal.Signals(requested_signal).name, "exit": 128 + requested_signal}
-        elif timed_out:
-            primary = {"kind": "timeout", "exit": 124}
+        # Result and evidence collection is per group and never abandoned by one stream failure.
         for run in runs:
-            fault(f"raw:{run['name']}")
-            stdout = raw_record(run["stdout_path"])
-            stderr = raw_record(run["stderr_path"])
-            emit_raw(run["name"], "stdout", stdout)
-            emit_raw(run["name"], "stderr", stderr)
-            result = {key: value for key, value in run.items() if key not in {"process", "stdout_handle", "stderr_handle", "stdout_path", "stderr_path", "owned"}}
-            result.update({"stdout": stdout, "stderr": stderr, "signal": -run["exit"] if isinstance(run["exit"], int) and run["exit"] < 0 else None})
+            if run["exit"] != 0:
+                fail("group", None, name=run["name"], exit=run["exit"])
+        for run in runs:
+            result = {key: value for key, value in run.items()
+                      if key not in {"process", "stdout_handle", "stderr_handle", "stdout_path", "stderr_path", "owned"}}
+            result["signal"] = -run["exit"] if isinstance(run["exit"], int) and run["exit"] < 0 else None
+            for stream in ("stdout", "stderr"):
+                try:
+                    fault(f"raw:{run['name']}")
+                    raw = raw_record(run[f"{stream}_path"]); result[stream] = raw
+                    emit_raw(run["name"], stream, raw)
+                except BaseException as error:
+                    result[stream] = {"missing": True, "error": repr(error)}
+                    fail("exception", error, phase="raw", name=run["name"], stream=stream)
             receipt["groups"].append(result)
-            if primary is None and run["exit"] != 0:
-                primary = {"kind": "group", "name": run["name"], "exit": run["exit"]}
-
-        residuals = []
-        for cleanup in receipt["cleanup"]:
-            for phase in ("term", "kill"):
-                if cleanup.get(phase, {}).get("errors"):
-                    residuals.append({"kind": "cleanup_signal_error", "name": cleanup["name"], "phase": phase,
-                                      "errors": cleanup[phase]["errors"]})
-        if receipt.get("unknown_adopted"):
-            residuals.append({"kind": "unknown_adopted_children", "children": receipt["unknown_adopted"]})
-        for reap in receipt.get("adopted_reaps", []):
-            if reap.get("waited") == 0:
-                residuals.append({"kind": "owned_not_reaped", "identity": reap["identity"]})
-        for run in runs:
-            table = process_table()
-            residual = [table[pid] for pid, identity in run["owned"].items() if identity_live(identity, table)]
-            if residual:
-                residuals.append({"kind": "residual_processes", "name": run["name"], "residual": residual})
-        cleanup_failures = integrity_failures(receipt["groups"], len(specs), overlap, residuals, require_overlap=require_overlap)
-        fault("pins_after")
-        pins_after = repository_pins(repo)
-        census_after = repository_census(repo)
-        receipt["repository_pins_after"] = pins_after
-        receipt["repository_pins_unchanged"] = pins_after == pins_before
-        if pins_after != pins_before:
-            cleanup_failures.append({"kind": "repository_pin_drift", "before": pins_before, "after": pins_after})
-        receipt["repository_census_after"] = census_after
-        receipt["repository_census_unchanged"] = census_after == census_before
-        if census_after != census_before:
-            cleanup_failures.append({"kind": "shared_checkout_write", "before": census_before, "after": census_after})
-        receipt["primary_failure"] = primary
-        receipt["cleanup_failures"] = cleanup_failures
-        if requested_signal is not None:
-            exit_code = 128 + requested_signal
-        elif timed_out:
-            exit_code = 124
-        elif primary and primary.get("kind") == "group" and isinstance(primary.get("exit"), int):
-            exit_code = primary["exit"] or 1
-        elif primary or cleanup_failures:
-            exit_code = 1
-        else:
-            exit_code = 0
-        receipt["exit"] = exit_code
-        receipt["finished_utc"] = utc_now()
-        receipt["finished_monotonic"] = time.monotonic()
-        receipt_path = output / "receipt.json"
-        receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode()
-        fault("receipt_write")
-        receipt_path.write_bytes(receipt_bytes)
-        emit_record("receipt", "supervisor", bytes_record(receipt_bytes))
-        return exit_code, receipt
-    except BaseException as error:
-        # Any failure after the first Popen still converges on cleanup.  Keep the
-        # first exception primary and record cleanup failures separately.
-        receipt["primary_failure"] = {
-            "kind": "exception", "type": type(error).__name__, "error": str(error), "at": utc_now(),
-        }
-        cleanup_failures = []
         try:
-            discover_owned(runs)
-        except BaseException as cleanup_error:
-            cleanup_failures.append({"kind": "discover", "error": repr(cleanup_error)})
-        for sig in (signal.SIGTERM, signal.SIGKILL):
-            for run in runs:
-                try:
-                    result = _safe_signal(run, sig)
-                    receipt["cleanup"].append({"name": run["name"], signal.Signals(sig).name.lower(): result})
-                    if result.get("errors"):
-                        cleanup_failures.append({"kind": "signal", "name": run["name"], "detail": result})
-                except BaseException as cleanup_error:
-                    cleanup_failures.append({"kind": "signal", "name": run["name"], "error": repr(cleanup_error)})
-            time.sleep(min(term_grace_seconds, .1))
-        for run in runs:
-            try:
-                run["exit"] = run["process"].wait(timeout=max(1.0, term_grace_seconds))
-            except BaseException as cleanup_error:
-                cleanup_failures.append({"kind": "wait", "name": run["name"], "error": repr(cleanup_error)})
-            for key in ("stdout_handle", "stderr_handle"):
-                try:
-                    run[key].close()
-                except BaseException as cleanup_error:
-                    cleanup_failures.append({"kind": "close", "name": run["name"], "error": repr(cleanup_error)})
-        receipt["cleanup_failures"] = cleanup_failures
-        receipt["exit"] = 1
-        receipt["finished_utc"] = utc_now()
-        receipt["finished_monotonic"] = time.monotonic()
-        receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True, default=str) + "\n").encode()
-        try:
-            output.mkdir(mode=0o700, parents=True, exist_ok=True)
-            (output / "receipt.json").write_bytes(receipt_bytes)
-        except BaseException as output_error:
-            receipt["cleanup_failures"].append({"kind": "receipt_write", "error": repr(output_error)})
-            receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True, default=str) + "\n").encode()
-        emit_record("receipt", "supervisor", bytes_record(receipt_bytes))
-        return 1, receipt
+            fault("pins_after"); pins_after = repository_pins(repo); census_after = repository_census(repo)
+            receipt["repository_pins_after"] = pins_after; receipt["repository_pins_unchanged"] = pins_after == pins_before
+            receipt["repository_census_after"] = census_after; receipt["repository_census_unchanged"] = census_after == census_before
+            if pins_after != pins_before: fail("repository_pin_drift", None, before=pins_before, after=pins_after)
+            if census_after != census_before: fail("shared_checkout_write", None, before=census_before, after=census_after)
+        except BaseException as error:
+            fail("exception", error, phase="pins_after")
     finally:
-        for sig, handler in old_handlers.items():
-            signal.signal(sig, handler)
+        for sig, handler in old_handlers.items(): signal.signal(sig, handler)
 
+    receipt["overlap_proven"] = overlap; receipt["timed_out"] = timed_out
+    receipt["requested_signal"] = signal.Signals(requested_signal).name if requested_signal else None
+    receipt["spawn_failure"] = primary if primary and primary["kind"] == "spawn" else None
+    cleanup_failures = list(receipt["finalizer"]["failures"])
+    cleanup_failures += integrity_failures(receipt["groups"], len(specs), overlap, [], require_overlap=require_overlap)
+    if cleanup_failures and primary is None: secondary.append({"kind": "incomplete_evidence"})
+    receipt["primary_failure"] = primary; receipt["secondary_failures"] = secondary
+    receipt["cleanup_failures"] = cleanup_failures
+    if primary and primary.get("kind") in {"signal", "timeout", "group"} and isinstance(primary.get("exit"), int):
+        exit_code = primary["exit"] or 1
+    elif primary or secondary or cleanup_failures: exit_code = 1
+    else: exit_code = 0
+    receipt["exit"] = exit_code; receipt["finished_utc"] = utc_now(); receipt["finished_monotonic"] = time.monotonic()
+    receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True, default=str) + "\n").encode()
+    try:
+        fault("receipt_write"); (output / "receipt.json").write_bytes(receipt_bytes)
+    except BaseException as error:
+        fail("exception", error, phase="receipt_write")
+        if exit_code == 0:
+            exit_code = 1
+        receipt["primary_failure"] = primary; receipt["secondary_failures"] = secondary; receipt["exit"] = exit_code
+        receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True, default=str) + "\n").encode()
+    try:
+        emit_record("receipt", "supervisor", bytes_record(receipt_bytes))
+    except BaseException:
+        # A broken stdout is itself incomplete; there is no alternate truthful log channel.
+        return 1, receipt
+    return exit_code, receipt
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
