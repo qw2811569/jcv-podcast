@@ -1,0 +1,128 @@
+{
+  "schema": "podcast-raw-old-five-coverage-map/v1",
+  "source": {
+    "path": "sources/before-reference/podcast-apps-transport.test.py.reference.txt",
+    "bytes": 9948,
+    "sha256": "2a00021883bac71cb39874c27aa0a6b52678c0c8c3736198c8c980fb3e83e6cf",
+    "original_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-apps-raw/native/podcast/tools/podcast-apps-transport.test.py"
+  },
+  "old_final": "5PASS narrow synthetic fact preserved; source rejected",
+  "mapping": [
+    {
+      "old_test": "test_01_schema_and_inspect_no_provider",
+      "old_lines": [
+        81,
+        84
+      ],
+      "io": [
+        "io.auth.nested_tokens",
+        "io.context.home_and_route",
+        "io.inventory.descriptor_fileparams"
+      ],
+      "later": [
+        "durable.inspect_no_auth_spawn_http",
+        "durable.closed_inputs_and_cli"
+      ],
+      "superseded": [
+        "wrong auth shape and weak count-based provider inference"
+      ],
+      "preserved": [
+        "input validation; inspect performs no provider work"
+      ]
+    },
+    {
+      "old_test": "test_02_full_raw_chain_large_noops_and_cross_host",
+      "old_lines": [
+        85,
+        91
+      ],
+      "io": [
+        "golden.wire273.json-metadata",
+        "golden.wire273.octet-metadata",
+        "io.metadata.fileId_and_url",
+        "io.finalize.retry_success",
+        "io.remote.actual_mime",
+        "io.fetch.bytes273_preview_empty"
+      ],
+      "later": [
+        "durable.large_multi_raw_1752560_14813560",
+        "durable.send_receive_noop",
+        "durable.cross_context_receive",
+        "durable.reconcile_known_ids"
+      ],
+      "superseded": [
+        "invented root auth/file_id/no-status finalize fake"
+      ],
+      "preserved": [
+        "actual PUT/store byte chain",
+        "UTF8/binary/subdirs",
+        "two original large sizes",
+        "same journal noops",
+        "independent receiver paths"
+      ]
+    },
+    {
+      "old_test": "test_03_mapping_mime_and_sender_paths_are_data",
+      "old_lines": [
+        92,
+        99
+      ],
+      "io": [
+        "io.remote.actual_mime"
+      ],
+      "later": [
+        "durable.closed_mapping_sender_paths",
+        "durable.mime_docs_shortcut_rejection"
+      ],
+      "superseded": [
+        "index0 always JSON MIME assumption"
+      ],
+      "preserved": [
+        "pure sender shape without receiver filesystem access",
+        "closed raw MIME"
+      ]
+    },
+    {
+      "old_test": "test_04_unknown_first_and_root_guards",
+      "old_lines": [
+        100,
+        103
+      ],
+      "io": [],
+      "later": [
+        "durable.global_intents_and_no_resend",
+        "durable.all_write_roots",
+        "durable.partial_readonly_reconcile"
+      ],
+      "superseded": [
+        "single preplanted file as full crash proof"
+      ],
+      "preserved": [
+        "unknown-first no mutation",
+        "protected roots all positions"
+      ]
+    },
+    {
+      "old_test": "test_05_frame_overflow_is_typed",
+      "old_lines": [
+        104,
+        105
+      ],
+      "io": [],
+      "later": [
+        "durable.true_frame_overflow",
+        "durable.32mib_double_base64_escaped_preview",
+        "durable.measured_memory_cleanup"
+      ],
+      "superseded": [
+        "constant equality as tested overflow"
+      ],
+      "preserved": [
+        "legal max member succeeds",
+        "actual overflow typed",
+        "memory not equated with frame cap"
+      ]
+    }
+  ],
+  "phase_one_not_full_runtime_acceptance": true
+}

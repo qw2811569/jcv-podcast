@@ -1,0 +1,21 @@
+{
+  "schema": "podcast-raw-contract-golden/v1",
+  "expected": {
+    "method": "POST",
+    "endpoint": "<base>/files",
+    "request": {
+      "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+      "file_size": 273,
+      "use_case": "codex"
+    },
+    "http_status": 200,
+    "response": {
+      "status": "success",
+      "upload_url": "https://blob.fixture.invalid/upload/file_00000000adac8206981310fcc3e017c1",
+      "file_id": "file_00000000adac8206981310fcc3e017c1"
+    }
+  },
+  "notes": [
+    "upload_url is a synthetic HTTPS slot replacing RAM_ONLY; it is not an observed public or signed URL."
+  ]
+}

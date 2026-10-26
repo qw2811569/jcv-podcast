@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Native, local-synthetic acceptance driver for podcast-apps-transport.py."""
+from __future__ import annotations
+import base64, hashlib, http.client, importlib.util, json, multiprocessing, os
+from pathlib import Path
+import socketserver, sys, tempfile, threading, unittest
+from http.server import BaseHTTPRequestHandler
+
+HERE=Path(__file__).resolve().parent; PRODUCT=HERE/"podcast-apps-transport.py"
+spec=importlib.util.spec_from_file_location("transport",PRODUCT); t=importlib.util.module_from_spec(spec);spec.loader.exec_module(t)
+def sha(b):return hashlib.sha256(b).hexdigest()
+def write(p,b):p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version="HTTP/1.1"
+    def log_message(self,*a):pass
+    def body(self):return self.rfile.read(int(self.headers.get("Content-Length","0")))
+    def answer(self,status,body=b""):
+        self.send_response(status);self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
+    def do_POST(self):
+        body=self.body(); root=Path(self.server.store)
+        if self.path=="/backend-api/files":
+            n=len(list(root.glob("create-*")));fid=f"native-file-{n:04d}";write(root/f"create-{fid}.json",body)
+            self.answer(200,json.dumps({"file_id":fid,"upload_url":f"http://fixture/upload/{fid}"}).encode())
+        elif self.path.startswith("/backend-api/files/")and self.path.endswith("/uploaded"):
+            fid=self.path.split("/")[-2];write(root/f"finalize-{fid}.json",body)
+            self.answer(200,json.dumps({"file_id":fid,"download_url":f"http://fixture/download/{fid}"}).encode())
+        else:self.answer(404,b'{"code":"missing"}')
+    def do_PUT(self):
+        fid=self.path.rsplit("/",1)[-1];write(Path(self.server.store)/f"raw-{fid}.bin",self.body());self.answer(201)
+class Server(socketserver.ThreadingTCPServer):allow_reuse_address=True
+def serve(store,pipe):
+    s=Server(("127.0.0.1",0),Handler);s.store=store;pipe.send(s.server_address[1]);pipe.close();s.serve_forever()
+
+FAKE=r'''#!/usr/bin/env python3
+import base64,json,pathlib,sys
+STORE=pathlib.Path(%r)
+if len(sys.argv)>1 and sys.argv[1]=='--version':print('codex-cli 0.161.0');raise SystemExit
+for line in sys.stdin.buffer:
+ try:
+  q=json.loads(line); ident=q.get('id'); method=q.get('method');p=q.get('params',{})
+  if ident is None:continue
+  if method=='initialize':out={}
+  elif method=='thread/start':out={'thread':{'id':'thread-local','ephemeral':True}}
+  elif method=='mcpServerStatus/list':out={'servers':[{'name':'codex_apps','tools':['google_drive.upload_file','google_drive.get_file_metadata','google_drive.fetch']}], 'nextCursor':None}
+  elif method=='mcpServer/tool/call':
+   tool=p['tool'];a=p['arguments']
+   if tool=='google_drive.upload_file':
+    fid=a['file_uri']['file_id'];rid='drive-'+fid;raw=(STORE/('raw-'+fid+'.bin')).read_bytes();(STORE/('drive-'+rid+'.bin')).write_bytes(raw);(STORE/('name-'+rid)).write_text(a['file_name']);out={'structuredContent':{'id':rid,'preload_file_id':'preload-'+fid}}
+   elif tool=='google_drive.get_file_metadata':
+    rid=a['file_id'];raw=(STORE/('drive-'+rid+'.bin')).read_bytes();name=(STORE/('name-'+rid)).read_text();mime='application/json' if '-0000-' in name else 'application/octet-stream';out={'structuredContent':{'id':rid,'title':name,'mime_type':mime,'size':len(raw),'parent_ids':['1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2'],'url':'https://drive.local/'+rid,'trashed':False}}
+   elif tool=='google_drive.fetch':
+    rid=a['url'].rsplit('/',1)[-1];raw=(STORE/('drive-'+rid+'.bin')).read_bytes();b=base64.b64encode(raw).decode();out={'structuredContent':{'b64_string':b,'file_size_bytes':len(raw),'content':''},'b64_string':b}
+   else:raise ValueError('tool')
+  else:raise ValueError('method')
+  print(json.dumps({'jsonrpc':'2.0','id':ident,'result':out},separators=(',',':')),flush=True)
+ except Exception as e:print(json.dumps({'jsonrpc':'2.0','id':q.get('id'),'error':{'code':-1,'message':type(e).__name__}}),flush=True)
+'''
+
+class Acceptance(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp=tempfile.TemporaryDirectory(prefix="apps-raw-local-synthetic-");cls.root=Path(cls.tmp.name)
+        parent,child=multiprocessing.Pipe();cls.server=multiprocessing.Process(target=serve,args=(str(cls.root/"store"),child));(cls.root/"store").mkdir();cls.server.start();cls.port=parent.recv()
+        cls.home=cls.root/"home";cls.home.mkdir();write(cls.home/"auth.json",json.dumps({"access_token":"LOCAL_SYNTHETIC_TOKEN","account_id":"LOCAL_SYNTHETIC_ACCOUNT"}).encode());write(cls.home/"config.toml",b"# LOCAL_SYNTHETIC\n")
+        cls.binary=cls.root/"codex";write(cls.binary,(FAKE%str(cls.root/"store")).encode());cls.binary.chmod(0o700)
+        for x in("journal-a","journal-b","snap-a","snap-b","source","output-a","output-b","allowed","protected"):(cls.root/x).mkdir()
+        cls.old_home=t._effective_context_home;cls.old_conn=t._http_connection;t._effective_context_home=lambda:cls.home
+        t._http_connection=lambda url:http.client.HTTPConnection("127.0.0.1",cls.port,timeout=90)
+    @classmethod
+    def tearDownClass(cls):
+        t._effective_context_home=cls.old_home;t._http_connection=cls.old_conn;cls.server.terminate();cls.server.join();cls.tmp.cleanup()
+    def cfg(self,journal="journal-a",snap="snap-a"):
+        return{"schema":t.CONFIG_SCHEMA,"codex_binary":str(self.binary),"codex_home":str(self.home),"chatgpt_base_url":t.BASE,"exchange_id":t.EXCHANGE,"journal_root":str(self.root/journal),"snapshot_root":str(self.root/snap),"allowed_output_roots":[str(self.root)],"protected_roots":[str(self.root/"protected")]}
+    def fixture(self,large=False):
+        files={"utf8/名字.txt":"韭菜之聲\n".encode(),"binary/a.bin":b"\xef\xbb\xbf\0\xff\n"}
+        if large:files|={"large/1752560.bin":(b"A"*1752560),"large/14813560.bin":(b"\0B"*7406780)}
+        for p,b in files.items():write(self.root/"source"/p,b)
+        m={"schema":t.MANIFEST_SCHEMA,"kind":"raw3","context":{"packet_id":"LOCAL_SYNTHETIC_PACKET","writer_ref":None},"files":[{"path":p,"bytes":len(b),"sha256":sha(b)}for p,b in files.items()]}
+        return files,json.dumps(m,ensure_ascii=False,indent=2).encode()
+    def test_01_schema_and_inspect_no_provider(self):
+        _,m=self.fixture();before=len(list((self.root/"store").iterdir()));out=t.inspect_transport(self.cfg(),m,str(self.root/"source"));self.assertEqual(out["status"],"INPUTS_VALID");self.assertEqual(before,len(list((self.root/"store").iterdir())));self.assertEqual(t.MAX_RPC_FRAME,536870912)
+        bad=self.cfg();bad["unknown"]=1
+        with self.assertRaisesRegex(t.TransportError,"CONFIG_SCHEMA_INVALID"):t.inspect_transport(bad,m)
+    def test_02_full_raw_chain_large_noops_and_cross_host(self):
+        files,m=self.fixture(True);a=t.send_files(self.cfg(),m,str(self.root/"source"),str(self.root/"journal-a"));self.assertEqual(a["status"],"FILES_VERIFIED")
+        mapping=t.canonical(a["mapping"]);count=len(list((self.root/"store").iterdir()));again=t.send_files(self.cfg(),m,str(self.root/"source"),str(self.root/"journal-a"));self.assertEqual(again["status"],"FILES_VERIFIED_NOOP");self.assertEqual(count,len(list((self.root/"store").iterdir())))
+        cfg2=self.cfg("journal-b","snap-b");recv=t.receive_files(cfg2,mapping,str(self.root/"output-b"),str(self.root/"journal-b"));self.assertEqual(recv["status"],"FILES_RECEIVED")
+        for p,b in files.items():self.assertEqual((self.root/"output-b"/p).read_bytes(),b)
+        self.assertEqual(t.receive_files(cfg2,mapping,str(self.root/"output-b"),str(self.root/"journal-b"))["status"],"FILES_RECEIVED_NOOP")
+        self.assertEqual(t.reconcile_send(self.cfg(),m,str(self.root/"journal-a"))["status"],"RECONCILED")
+    def test_03_mapping_mime_and_sender_paths_are_data(self):
+        # Receiver validation never opens the sender's binary/home/root paths.
+        _,m=self.fixture();mid=sha(m);pub=self.cfg();pub["codex_binary"]="/sender/other-os/codex";pub["codex_home"]="/sender/home";pub["journal_root"]="/sender/journal";pub["snapshot_root"]="/sender/snap";pub["allowed_output_roots"]=["/sender/out"];pub["protected_roots"]=["/sender/protected"]
+        def rr(i,d,n,mime):return{"index":i,"remote_name":t.remote_name(mid,i,d),"file_id":f"drive-id-{i}","preload_file_id":f"preload-id-{i}","encoding":"raw-bytes/v1","bytes":n,"sha256":d,"raw_ref":{"bytes":n,"sha256":d},"mime_type":mime}
+        obj=json.loads(m);mapping={"schema":t.MAPPING_SCHEMA,"encoding":"raw-bytes/v1","manifest_id":mid,"manifest_json":m.decode(),"manifest_ref":{"bytes":len(m),"sha256":mid},"config_ref":{"config_id":sha(t.canonical(pub)),"raw_ref":{"bytes":2,"sha256":sha(b"{}")},"public":pub},"manifest_remote":rr(0,mid,len(m),"application/json"),"files":[{**row,"remote":rr(i,row["sha256"],row["bytes"],"application/octet-stream")}for i,row in enumerate(obj["files"],1)],"verified_at":"2026-10-27T00:00:00+00:00"}
+        self.assertEqual(t.validate_mapping(t.canonical(mapping),self.cfg())["manifest_id"],mid)
+        mapping["files"][0]["remote"]["mime_type"]="application/vnd.google-apps.document"
+        with self.assertRaisesRegex(t.TransportError,"MAPPING_REMOTE_INVALID"):t.validate_mapping(t.canonical(mapping),self.cfg())
+    def test_04_unknown_first_and_root_guards(self):
+        _,m=self.fixture();mid=sha(m);write(self.root/"journal-b"/f"{mid}.0000.create.intent.json",b"{}")
+        with self.assertRaisesRegex(t.TransportError,"TRANSPORT_OUTCOME_UNKNOWN"):t.send_files(self.cfg("journal-b","snap-b"),m,str(self.root/"source"),str(self.root/"journal-b"))
+        with self.assertRaisesRegex(t.TransportError,"PROTECTED_ROOT"):t.check_root(self.cfg(),self.root/"protected","output")
+    def test_05_frame_overflow_is_typed(self):
+        self.assertEqual(t.MAX_RPC_ESTIMATE,493180248);self.assertLess(t.MAX_RPC_ESTIMATE,t.MAX_RPC_FRAME)
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)

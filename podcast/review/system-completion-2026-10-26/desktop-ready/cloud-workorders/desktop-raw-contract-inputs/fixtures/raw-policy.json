@@ -1,0 +1,29 @@
+{
+  "schema": "podcast-raw-contract-golden/v1",
+  "expected": {
+    "payload": {
+      "path": "fixtures/payload273.snapshot.json",
+      "bytes": 273,
+      "sha256": "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff"
+    },
+    "bytes": 273,
+    "sha256": "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff",
+    "trailing_byte_hex": "0a",
+    "raw_authority": "complete strict base64 decode + file_size_bytes + original payload",
+    "preview_is_authority": false,
+    "upload_mime_type": "application/octet-stream",
+    "allowed_metadata_mime_types": [
+      "application/octet-stream",
+      "application/json"
+    ],
+    "remote_mime_from": "actual metadata",
+    "case_index_schema": "podcast-conformance-case-index/v1",
+    "case_index_statuses": [
+      "PASS",
+      "EXPECTED_RED",
+      "NOT_REACHED",
+      "HARNESS_ERROR"
+    ]
+  },
+  "notes": []
+}

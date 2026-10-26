@@ -1,0 +1,17 @@
+{
+  "schema": "podcast-raw-contract-golden/v1",
+  "expected": {
+    "auth_mode": "chatgpt",
+    "OPENAI_API_KEY": null,
+    "tokens": {
+      "id_token": "LOCAL_SYNTHETIC_ID_NOT_A_CREDENTIAL",
+      "access_token": "LOCAL_SYNTHETIC_ACCESS_NOT_A_CREDENTIAL",
+      "refresh_token": "LOCAL_SYNTHETIC_REFRESH_NOT_A_CREDENTIAL",
+      "account_id": "LOCAL_SYNTHETIC_ACCOUNT_NOT_AN_ID"
+    },
+    "last_refresh": "2000-01-01T00:00:00Z"
+  },
+  "notes": [
+    "All literal values are synthetic. Hashing this fixture is not hashing original auth or credentials."
+  ]
+}

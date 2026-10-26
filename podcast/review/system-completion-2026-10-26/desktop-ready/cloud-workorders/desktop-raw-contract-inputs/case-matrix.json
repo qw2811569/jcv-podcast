@@ -1,0 +1,108 @@
+{
+  "schema": "podcast-raw-io-required-cases/v1",
+  "golden_ids": [
+    "golden.wire273.json-metadata",
+    "golden.wire273.octet-metadata"
+  ],
+  "required_ids": [
+    "io.auth.nested_tokens",
+    "io.auth.reject_root_tokens",
+    "io.context.home_and_route",
+    "io.inventory.descriptor_fileparams",
+    "io.metadata.fileId_and_url",
+    "io.finalize.retry_success",
+    "io.finalize.pdf",
+    "io.finalize.reject_unknown",
+    "io.remote.actual_mime",
+    "io.fetch.bytes273_preview_empty",
+    "io.constructor.initialize_failure_cleanup",
+    "io.constructor.inventory_failure_cleanup"
+  ],
+  "cases": [
+    {
+      "case_id": "io.auth.nested_tokens",
+      "adapter": "_auth",
+      "intent": "Valid nested synthetic auth accepted; root tokens never supplied."
+    },
+    {
+      "case_id": "io.auth.reject_root_tokens",
+      "adapter": "_auth",
+      "intent": "Root-only fake auth is rejected; no compatibility fallback."
+    },
+    {
+      "case_id": "io.context.home_and_route",
+      "adapter": "load_config/_auth",
+      "intent": "Own home/store/profile/base/proxy subcases; actual breakpoints, no validator patch."
+    },
+    {
+      "case_id": "io.inventory.descriptor_fileparams",
+      "adapter": "AppServer",
+      "intent": "Exact data/server/tool/descriptor/fileParams; noise string and missing-tool negatives."
+    },
+    {
+      "case_id": "io.metadata.fileId_and_url",
+      "adapter": "meta",
+      "intent": "Strict fixture rejects file_id; use fileId and actual URL."
+    },
+    {
+      "case_id": "io.finalize.retry_success",
+      "adapter": "files_upload",
+      "intent": "Known retry then success; auth failure leaves finalizer NOT_REACHED."
+    },
+    {
+      "case_id": "io.finalize.pdf",
+      "adapter": "files_upload",
+      "intent": "PDF flag supplies original create body; source-derived branch."
+    },
+    {
+      "case_id": "io.finalize.reject_unknown",
+      "adapter": "files_upload",
+      "intent": "Missing/pending/processing/unknown status cannot become success via URL."
+    },
+    {
+      "case_id": "io.remote.actual_mime",
+      "adapter": "make_remote",
+      "intent": "Octet request; JSON and octet metadata variants; remote stores actual result."
+    },
+    {
+      "case_id": "io.fetch.bytes273_preview_empty",
+      "adapter": "fetch/verify_remote",
+      "intent": "Raw bytes from actual PUT->provided GET->remote store, preview empty."
+    },
+    {
+      "case_id": "io.constructor.initialize_failure_cleanup",
+      "adapter": "AppServer",
+      "intent": "Post-Popen init error requires bounded own child/pipes cleanup."
+    },
+    {
+      "case_id": "io.constructor.inventory_failure_cleanup",
+      "adapter": "AppServer",
+      "intent": "Inventory failure requires bounded cleanup; no provider mutation."
+    }
+  ],
+  "per_stage": {
+    "harness_dev": "same complete case set targeting test reference shim; golden controls must PASS",
+    "baseline_final": "same frozen case set plus golden controls; SUT fixed before; failures EXPECTED_RED, gated stages NOT_REACHED; harness faults HARNESS_ERROR"
+  },
+  "statuses": [
+    "PASS",
+    "EXPECTED_RED",
+    "NOT_REACHED",
+    "HARNESS_ERROR"
+  ],
+  "required_case_evidence": [
+    "target and adapter",
+    "source/golden SHA+locator",
+    "actual first breakpoint/counters",
+    "nonempty safe payload/protocol/OS evidence before teardown"
+  ],
+  "no_auth_bypass_to_force_later_coverage": true,
+  "checkpoint_two_required_before_runtime": [
+    "large and framing",
+    "durable UNKNOWN/single-winner/crash",
+    "reconcile known IDs",
+    "send/receive/NOOP snapshots",
+    "protected roots",
+    "complete public API/CLI integration"
+  ]
+}

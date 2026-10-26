@@ -1,0 +1,24 @@
+{
+  "schema": "root-auth-shape-only/v1",
+  "at_utc": "2026-10-26T19:31:16.460093+00:00",
+  "path": "/home/chenkuichen/.codex/auth.json",
+  "uid": 1001,
+  "mode": "0o600",
+  "root_field_types": {
+    "auth_mode": "str",
+    "OPENAI_API_KEY": "NoneType",
+    "tokens": "dict",
+    "last_refresh": "str"
+  },
+  "tokens_field_types": {
+    "id_token": "str",
+    "access_token": "str",
+    "refresh_token": "str",
+    "account_id": "str"
+  },
+  "auth_mode_is_chatgpt": true,
+  "required_tokens_present": true,
+  "original_auth_content_read_in_ram": true,
+  "credential_values_saved": false,
+  "hashes_of_auth_file_or_secret_values_saved": false
+}

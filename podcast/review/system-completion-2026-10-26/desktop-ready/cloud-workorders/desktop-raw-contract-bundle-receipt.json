@@ -1,0 +1,60 @@
+{
+  "schema": "podcast-raw-contract-bundle-receipt/v1",
+  "status": "FROZEN_HANDOFF_ROOT_SEED_ONLY",
+  "workorder": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-tests.md",
+    "bytes": 7637,
+    "sha256": "3a8571a75a2ce1960a86fb0fcb6051af5a84b8c6b59bcdf65b1309d8339f0a57"
+  },
+  "bundle_readme": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-input-bundle.md",
+    "bytes": 7293,
+    "sha256": "df07bc546cc45183e8576d903375de48e58dc25dc974174e7dd90b4072f52719"
+  },
+  "manifest": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-input-manifest.json",
+    "bytes": 32787,
+    "sha256": "fd773a9823e05b4aaf0b87c508e009805adfb011acb3df3d013073c5588c7201"
+  },
+  "archive": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs.tar.gz",
+    "bytes": 91391,
+    "sha256": "30fd1bff09095fd7ffff5c5eeefad2d3e42035f552e388b5cb82abbace1f3b47"
+  },
+  "input_file_count": 45,
+  "uncompressed_input_bytes": 472540,
+  "archive_all_members_byte_exact": true,
+  "expected_leaf_source_locators_verified": 288,
+  "golden_ids": [
+    "golden.wire273.json-metadata",
+    "golden.wire273.octet-metadata"
+  ],
+  "required_cases": [
+    "golden.wire273.json-metadata",
+    "golden.wire273.octet-metadata",
+    "io.auth.nested_tokens",
+    "io.auth.reject_root_tokens",
+    "io.context.home_and_route",
+    "io.inventory.descriptor_fileparams",
+    "io.metadata.fileId_and_url",
+    "io.finalize.retry_success",
+    "io.finalize.pdf",
+    "io.finalize.reject_unknown",
+    "io.remote.actual_mime",
+    "io.fetch.bytes273_preview_empty",
+    "io.constructor.initialize_failure_cleanup",
+    "io.constructor.inventory_failure_cleanup"
+  ],
+  "source_owner_paths": [
+    "podcast/tools/podcast-apps-transport.contract.test.py",
+    "podcast/tools/testlib/podcast-apps-raw-contract-reference.py",
+    "podcast/tools/testlib/podcast-apps-raw-contract-fixture.py"
+  ],
+  "nonowner_paths_count": 52,
+  "product_or_test_execution": 0,
+  "provider": 0,
+  "models": 0,
+  "cloud": 0,
+  "git_ref_changes": 0,
+  "test_code_created": 0
+}

@@ -1,0 +1,35 @@
+{
+  "method": "mcpServer/tool/call",
+  "native_response": {
+    "id": 4,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "id": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+        "title": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+        "mime_type": "application/json",
+        "size": "273",
+        "url": "<RAM_ONLY_URL>",
+        "display_url": "<RAM_ONLY_URL>",
+        "file_or_folder": "file",
+        "created_time": null,
+        "modified_time": null,
+        "parent_ids": [
+          "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+        ],
+        "drive_id": null,
+        "current_user_can_share": null,
+        "has_augmented_permissions": null,
+        "shared": null,
+        "permissions": null,
+        "source_visibility_status": "access_not_verified"
+      },
+      "isError": false
+    }
+  }
+}

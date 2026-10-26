@@ -1,0 +1,46 @@
+{
+  "schema": "podcast-raw-contract-golden/v1",
+  "expected": {
+    "known_statuses": [
+      "retry",
+      "success"
+    ],
+    "retry_then_success": [
+      {
+        "status": "retry"
+      },
+      {
+        "status": "success",
+        "download_url": "https://files.fixture.invalid/download/file_00000000adac8206981310fcc3e017c1",
+        "metadata": {
+          "use_case": "codex",
+          "upload_source": "user"
+        },
+        "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+        "creation_time": null,
+        "no_auth_user_upload": false,
+        "mime_type": "application/json",
+        "file_size_bytes": 273
+      }
+    ],
+    "pdf_create_flag": "pdf_c2pa_reservation",
+    "pdf_true_request": {
+      "pdf_c2pa_create_request": {
+        "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+        "file_size": 273,
+        "use_case": "codex"
+      }
+    },
+    "pdf_false_request": {},
+    "reject_statuses": [
+      "pending",
+      "processing",
+      "error"
+    ],
+    "reject_missing_status_even_with_download_url": true,
+    "no_status_get": true
+  },
+  "notes": [
+    "All retry/PDF/error variants are official-source-derived; they were not live-executed in the 273B canary. no_status_get means no invented Files status GET, not provider downloading a provided file."
+  ]
+}

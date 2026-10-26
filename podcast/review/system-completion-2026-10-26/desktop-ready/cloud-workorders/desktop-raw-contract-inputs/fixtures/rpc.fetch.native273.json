@@ -1,0 +1,65 @@
+{
+  "schema": "podcast-raw-contract-golden/v1",
+  "expected": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "content": "",
+      "title": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+      "url": "https://drive.google.com/file/d/1ImGNdXYTq8dzosnDYpujuCQepL4qTESm/view",
+      "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+      "mime_type": "application/json",
+      "file_ext": "json",
+      "b64_string": "eyJzY2hlbWEiOiJqY3YtcmF3LXByZWxvYWQtY2FuYXJ5L3YxIiwicHVycG9zZSI6IlByZXBhcmVkIHplcm8tTExNIHJhdy1maWxlIHRyYW5zcG9ydCBkaWFnbm9zdGljOyBleGVjdXRpb24gaXMgbm90IGF1dGhvcml6ZWQgeWV0LiIsInByZXBhcmVkX2F0X3V0YyI6IjIwMjYtMTAtMjZUMTc6NDk6NTguNDI5NDUyKzAwOjAwIiwidXRmOF9zYW1wbGUiOiLnuYHpq5TkuK3mlofvvI/ljp/lp4sgYnl0ZXPvvI/lsL7mj5vooYwiLCJwb2RjYXN0X2RlbGl2ZXJ5X2NsYWltIjpmYWxzZX0K",
+      "id": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+      "parent_ids": [
+        "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+      ],
+      "drive_id": null,
+      "created_time": "2026-10-26T18:10:49.304Z",
+      "modified_time": "2026-10-26T18:10:49.304Z",
+      "is_empty": false,
+      "file_uri": {
+        "download_url": "https://files.fixture.invalid/download/file_00000000adac8206981310fcc3e017c1",
+        "file_id": "file_0000000062a482068b67ab0b8f5ca8cf",
+        "mime_type": "application/json",
+        "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json"
+      },
+      "file_size_bytes": 273,
+      "display_url": "https://drive.google.com/file/d/1ImGNdXYTq8dzosnDYpujuCQepL4qTESm/view",
+      "display_title": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+      "structuredContent": {
+        "title": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+        "content": "",
+        "id": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+        "parent_ids": [
+          "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+        ],
+        "drive_id": null,
+        "created_time": "2026-10-26T18:10:49.304Z",
+        "modified_time": "2026-10-26T18:10:49.304Z",
+        "is_empty": false,
+        "mime_type": "application/json",
+        "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+        "file_size_bytes": 273,
+        "url": "https://drive.google.com/file/d/1ImGNdXYTq8dzosnDYpujuCQepL4qTESm/view",
+        "file_uri": {
+          "download_url": "https://files.fixture.invalid/download/file_00000000adac8206981310fcc3e017c1",
+          "file_id": "file_0000000062a482068b67ab0b8f5ca8cf",
+          "mime_type": "application/json",
+          "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json"
+        },
+        "download_url": "https://files.fixture.invalid/download/file_00000000adac8206981310fcc3e017c1",
+        "file_id": "file_0000000062a482068b67ab0b8f5ca8cf"
+      }
+    },
+    "isError": false
+  },
+  "notes": [
+    "Only redacted URL slots are substituted. Complete b64 is unchanged. content is empty and not compared against bytes. Preserve native nested shape; no invented byte copy is required."
+  ]
+}

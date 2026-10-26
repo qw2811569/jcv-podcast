@@ -1,0 +1,138 @@
+{
+  "schema": "jcv-raw-upload-public-tool-metadata/v1",
+  "model_turns": 0,
+  "provider_tool_calls": 0,
+  "config_changes": 0,
+  "tools": [
+    {
+      "server": "codex_apps",
+      "name": "google_drive.import_document",
+      "descriptor_public_keys": [
+        "_meta",
+        "annotations",
+        "description",
+        "inputSchema",
+        "name",
+        "title"
+      ],
+      "meta_public_keys": [
+        "_codex_apps",
+        "connector_description",
+        "connector_id",
+        "connector_name",
+        "link_id",
+        "openai/fileParams"
+      ],
+      "declared_openai_file_param_names": [
+        "source_file"
+      ],
+      "file_uri_declared_in_openai_fileParams": false,
+      "source_file_declared_in_openai_fileParams": true,
+      "file_uri_schema_type": null,
+      "source_file_schema_type": "string",
+      "input_schema_keys": [
+        "properties",
+        "required",
+        "title",
+        "type"
+      ],
+      "annotations_public_keys": [
+        "destructiveHint",
+        "openWorldHint",
+        "readOnlyHint"
+      ],
+      "descriptor_sha256": "cc66cc3b68a1c7d007c11b5cd4f87a96cf6d07f37b6c389d99f89450f5ab8037"
+    },
+    {
+      "server": "codex_apps",
+      "name": "google_drive.upload_file",
+      "descriptor_public_keys": [
+        "_meta",
+        "annotations",
+        "description",
+        "inputSchema",
+        "name",
+        "title"
+      ],
+      "meta_public_keys": [
+        "_codex_apps",
+        "connector_description",
+        "connector_id",
+        "connector_name",
+        "link_id",
+        "openai/fileParams"
+      ],
+      "declared_openai_file_param_names": [
+        "file_uri"
+      ],
+      "file_uri_declared_in_openai_fileParams": true,
+      "source_file_declared_in_openai_fileParams": false,
+      "file_uri_schema_type": "string",
+      "source_file_schema_type": null,
+      "input_schema_keys": [
+        "properties",
+        "required",
+        "title",
+        "type"
+      ],
+      "annotations_public_keys": [
+        "destructiveHint",
+        "openWorldHint",
+        "readOnlyHint"
+      ],
+      "descriptor_sha256": "52a598101528db8a36a43d3418269aab882ed72950968a4ca7886734f8d5b509"
+    },
+    {
+      "server": "codex_apps",
+      "name": "google_drive.update_file",
+      "descriptor_public_keys": [
+        "_meta",
+        "annotations",
+        "description",
+        "inputSchema",
+        "name",
+        "title"
+      ],
+      "meta_public_keys": [
+        "_codex_apps",
+        "connector_description",
+        "connector_id",
+        "connector_name",
+        "link_id",
+        "openai/fileParams"
+      ],
+      "declared_openai_file_param_names": [
+        "file_uri"
+      ],
+      "file_uri_declared_in_openai_fileParams": true,
+      "source_file_declared_in_openai_fileParams": false,
+      "file_uri_schema_type": "string",
+      "source_file_schema_type": null,
+      "input_schema_keys": [
+        "properties",
+        "required",
+        "title",
+        "type"
+      ],
+      "annotations_public_keys": [
+        "destructiveHint",
+        "openWorldHint",
+        "readOnlyHint"
+      ],
+      "descriptor_sha256": "2f2bf43fdc75fd95f217650e25a1753be74b1228811a6eb8c85d11d7f6786726"
+    }
+  ],
+  "status": "PASS_METADATA_INVENTORY_ONLY",
+  "child": {
+    "pid": 4043518,
+    "exit": 0,
+    "shutdown": "EOF_NATURAL_EXIT",
+    "reaped": true
+  },
+  "declined_server_requests": [],
+  "rpc_methods": [
+    "initialize",
+    "thread/start",
+    "mcpServerStatus/list"
+  ]
+}

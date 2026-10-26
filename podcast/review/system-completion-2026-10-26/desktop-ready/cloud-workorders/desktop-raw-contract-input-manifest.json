@@ -1,0 +1,424 @@
+{
+  "schema": "podcast-raw-contract-input-manifest/v1",
+  "status": "FROZEN_INPUTS_READY_ROOT_SEED_NOT_DISPATCHED",
+  "at_utc": "2026-10-26T20:15:14.420350+00:00",
+  "before": {
+    "commit": "203fd6f74ff3894500785d1b7e55c1ee066a2a30",
+    "tree": "c0f4fcc377ac50af46890f0ed47a0c2efd504c38",
+    "sdk_sha256": "d722e6edc592cbc4f0f4d1ad8c641bfbb60a527f5910e851bb18cc91e8badb4d",
+    "readme_sha256": "318ae49feacf5174a34357d89e09877e16aa631af4a245121faea5c0ddf9d78c",
+    "source_accepted": false,
+    "old_self_fake_test_in_execution_tree": false
+  },
+  "capture_manifest_fields_for_root": {
+    "unit": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-raw-contract-tests",
+    "engine": "python-script",
+    "max_dev": 1,
+    "source_paths": [
+      "podcast/tools/podcast-apps-transport.contract.test.py",
+      "podcast/tools/testlib/podcast-apps-raw-contract-reference.py",
+      "podcast/tools/testlib/podcast-apps-raw-contract-fixture.py",
+      "podcast/tools/podcast-apps-transport.py",
+      "podcast/tools/podcast-apps-transport.README.md",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.py",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.README.md",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/bootstrap-conformance-capture.py",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-tests.md",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-input-bundle.md",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/adapter-contract.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/case-matrix.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/expected-catalog.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/auth-context-policy.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/auth.synthetic.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/http.create.native.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/http.finalize.native-success.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/http.finalize.source-derived.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/http.put.native.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/inventory.public-projection.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/payload273.snapshot.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/raw-policy.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.arguments.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.fetch.native273.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.folder.native-safe.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.metadata.derived-octet.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.metadata.native-json.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.upload.native-safe.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/old-five-coverage-map.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/before-reference/podcast-apps-transport.README.md.reference.txt",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/before-reference/podcast-apps-transport.py.reference.txt",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/before-reference/podcast-apps-transport.test.py.reference.txt",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/client/raw-preload-probe.py.reference.txt",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/drive-tool-schema-summary.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/installed-schema-subset.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-auth-shape-only.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/01-create_post-01.safe-response.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/02-blob_put-01.safe-response.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/03-finalize_post-01.safe-response.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/04-folder_metadata-01.safe-response.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/05-drive_upload_file-01.safe-response.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/readback-recovery-01/01-file_metadata-01.safe-response.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/readback-recovery-01/02-raw_fetch-01.safe-response.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/root-byte-readback.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-upload-tool-public-metadata.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/formal-apps-raw-readonly.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/official/files-rust-v0.161.0.rs.reference.txt",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/before-selection.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/bootstrap-conformance-capture.py.reference.txt",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/desktop-apps-raw-root-release.md",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/desktop-raw-contract-tests.md",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/node-source-capture-v2.README.md",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/node-source-capture-v2.py.reference.txt",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/triad/fifth-conformance/observation-001.json",
+      "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/triad/k-raw-conformance-source-review/report.md"
+    ],
+    "source_owner_paths": [
+      "podcast/tools/podcast-apps-transport.contract.test.py",
+      "podcast/tools/testlib/podcast-apps-raw-contract-reference.py",
+      "podcast/tools/testlib/podcast-apps-raw-contract-fixture.py"
+    ],
+    "snapshot_paths": [
+      "podcast/tools/podcast-apps-transport.contract.test.py",
+      "podcast/tools/testlib/podcast-apps-raw-contract-reference.py",
+      "podcast/tools/testlib/podcast-apps-raw-contract-fixture.py"
+    ],
+    "dependency_ref": "ROOT_TO_SEAL_LATER_INPUT_COMMIT_INCLUDING_ALL_GOLDEN_METADATA_NOT_BEFORE_ALONE",
+    "dev_tests": [
+      "podcast/tools/podcast-apps-transport.contract.test.py"
+    ],
+    "final_tests": [
+      "podcast/tools/podcast-apps-transport.contract.test.py"
+    ],
+    "required_cases": [
+      "golden.wire273.json-metadata",
+      "golden.wire273.octet-metadata",
+      "io.auth.nested_tokens",
+      "io.auth.reject_root_tokens",
+      "io.context.home_and_route",
+      "io.inventory.descriptor_fileparams",
+      "io.metadata.fileId_and_url",
+      "io.finalize.retry_success",
+      "io.finalize.pdf",
+      "io.finalize.reject_unknown",
+      "io.remote.actual_mime",
+      "io.fetch.bytes273_preview_empty",
+      "io.constructor.initialize_failure_cleanup",
+      "io.constructor.inventory_failure_cleanup"
+    ],
+    "golden_case_ids": [
+      "golden.wire273.json-metadata",
+      "golden.wire273.octet-metadata"
+    ],
+    "require_all_cases_pass": false,
+    "outbound_limit_bytes": 4000000
+  },
+  "nonowner_input_paths": [
+    "podcast/tools/podcast-apps-transport.py",
+    "podcast/tools/podcast-apps-transport.README.md",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.py",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.README.md",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/bootstrap-conformance-capture.py",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-tests.md",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-input-bundle.md",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/adapter-contract.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/case-matrix.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/expected-catalog.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/auth-context-policy.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/auth.synthetic.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/http.create.native.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/http.finalize.native-success.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/http.finalize.source-derived.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/http.put.native.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/inventory.public-projection.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/payload273.snapshot.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/raw-policy.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.arguments.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.fetch.native273.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.folder.native-safe.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.metadata.derived-octet.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.metadata.native-json.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.upload.native-safe.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/old-five-coverage-map.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/before-reference/podcast-apps-transport.README.md.reference.txt",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/before-reference/podcast-apps-transport.py.reference.txt",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/before-reference/podcast-apps-transport.test.py.reference.txt",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/client/raw-preload-probe.py.reference.txt",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/drive-tool-schema-summary.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/installed-schema-subset.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-auth-shape-only.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/01-create_post-01.safe-response.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/02-blob_put-01.safe-response.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/03-finalize_post-01.safe-response.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/04-folder_metadata-01.safe-response.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/05-drive_upload_file-01.safe-response.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/readback-recovery-01/01-file_metadata-01.safe-response.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/readback-recovery-01/02-raw_fetch-01.safe-response.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/root-byte-readback.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-upload-tool-public-metadata.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/formal-apps-raw-readonly.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/official/files-rust-v0.161.0.rs.reference.txt",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/before-selection.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/bootstrap-conformance-capture.py.reference.txt",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/desktop-apps-raw-root-release.md",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/desktop-raw-contract-tests.md",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/node-source-capture-v2.README.md",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/node-source-capture-v2.py.reference.txt",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/triad/fifth-conformance/observation-001.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/triad/k-raw-conformance-source-review/report.md"
+  ],
+  "input_entries": [
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/adapter-contract.json",
+      "bytes": 2173,
+      "sha256": "143a42f017a3818e59f49e83c32d8a0e519f20f63e6a080d2057f45294173f25"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/case-matrix.json",
+      "bytes": 3658,
+      "sha256": "65a8ef0660642f6ab703d0ff1d57c3279d105236f7e56f83eadf2bac45138cb1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/expected-catalog.json",
+      "bytes": 246733,
+      "sha256": "01a5fc4aa4def073964591b6178b5532855aac634e98dca654f12cfe4789b991"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/auth-context-policy.json",
+      "bytes": 682,
+      "sha256": "78702552ab6eb81783a54c8b7ce3d055dfec1fee406d7011aaefb3dbeca7bf60"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/auth.synthetic.json",
+      "bytes": 561,
+      "sha256": "f77375b42b97eba78ba6fe285747437f0aede6ebb07ff23b1a0470699265c204"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/http.create.native.json",
+      "bytes": 626,
+      "sha256": "b6366a946ef309f02ba25ba0d348af3dcf6468ff3e090bfaa447916ea5ac3ba7"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/http.finalize.native-success.json",
+      "bytes": 789,
+      "sha256": "92b0e615ee225547e1eb4f2c84a787343ebbd1caada2b44814fa12021f3d7ae3"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/http.finalize.source-derived.json",
+      "bytes": 1345,
+      "sha256": "8c3950489d413dc83b8bf0aa4e997cbd5f10a929fdc81a0a3ab25074f205892d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/http.put.native.json",
+      "bytes": 685,
+      "sha256": "42a2559c8e601233f0c5a2366c101b2966967bcbb1738c4a80ba6d6052413c18"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/inventory.public-projection.json",
+      "bytes": 5958,
+      "sha256": "18a928e6a022e6f6a6c8141b0e5bc702295c34a9776a2075c8ee66d727cfbab6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/payload273.snapshot.json",
+      "bytes": 273,
+      "sha256": "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/raw-policy.json",
+      "bytes": 894,
+      "sha256": "4f227af8af4292c22d3d69520f08dc360f4be0d1b16e42b0b7a0c974eb9e68d1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.arguments.json",
+      "bytes": 1686,
+      "sha256": "f5eaab1234f1fffd17ce0290bb681561eef4ba362185f682ad769cadf478df5c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.fetch.native273.json",
+      "bytes": 3066,
+      "sha256": "3b1eb22aaf736a102e4cadbf58165bcf8c43591084fe53f7b265bfb2855d90a1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.folder.native-safe.json",
+      "bytes": 979,
+      "sha256": "7a7af6a1c03fbe25353428369b2b887440b72d8d32c8ddd0637e8fc3aab8ae01"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.metadata.derived-octet.json",
+      "bytes": 1121,
+      "sha256": "5d90d49ef5d264648ac291ca966bd344128ac24f8b882b7d554a81de94902299"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.metadata.native-json.json",
+      "bytes": 1120,
+      "sha256": "3ae37632278fcc65dd98e178285ddb0de5c0295c7945ef205fedd1303ae36f6e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/fixtures/rpc.upload.native-safe.json",
+      "bytes": 1308,
+      "sha256": "f06aab8fa752f7f9ca3424197d5a54615168042835a6b3f2b5b26a16bc556a37"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/old-five-coverage-map.json",
+      "bytes": 3517,
+      "sha256": "00deaf2960ff6ce5a176c96b5d56ff3a83acfbafd0951e533d80df50a8e86689"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/before-reference/podcast-apps-transport.README.md.reference.txt",
+      "bytes": 3773,
+      "sha256": "318ae49feacf5174a34357d89e09877e16aa631af4a245121faea5c0ddf9d78c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/before-reference/podcast-apps-transport.py.reference.txt",
+      "bytes": 32573,
+      "sha256": "d722e6edc592cbc4f0f4d1ad8c641bfbb60a527f5910e851bb18cc91e8badb4d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/before-reference/podcast-apps-transport.test.py.reference.txt",
+      "bytes": 9948,
+      "sha256": "2a00021883bac71cb39874c27aa0a6b52678c0c8c3736198c8c980fb3e83e6cf"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/client/raw-preload-probe.py.reference.txt",
+      "bytes": 31535,
+      "sha256": "16d69121a45bdeeb83d06532032e50c5312c1fbec1712569d75d4b9e24979f6f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/drive-tool-schema-summary.json",
+      "bytes": 8030,
+      "sha256": "3403d2951c467926ddd136415643c403679de9db832e5ecbda72c5555ae88b59"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/installed-schema-subset.json",
+      "bytes": 5483,
+      "sha256": "b21c720bafd08090ff6f69cb354aa8d4958eeba58be61dbb906e6a6009e2a57c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-auth-shape-only.json",
+      "bytes": 643,
+      "sha256": "93866a6e7f924eb99c864ea4832033db3d7a2798645e144b48bc37a3a528e4c9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/01-create_post-01.safe-response.json",
+      "bytes": 376,
+      "sha256": "5066c033bf76c3831a4b4f71fcef9837cdc201becbecbd2daee7069427456848"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/02-blob_put-01.safe-response.json",
+      "bytes": 259,
+      "sha256": "b94d13b3883d479935d6d44c8079083a48c803eb19b06d312c4a3cc2cb45dbdd"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/03-finalize_post-01.safe-response.json",
+      "bytes": 602,
+      "sha256": "7464c2b4e7d7fbf2b13b4b9c361ebb6ee159895fb324d0adf9af3589f3ae14b8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/04-folder_metadata-01.safe-response.json",
+      "bytes": 877,
+      "sha256": "ab47e1e4d4b109d4d8853a52829aadfd50e1f6542780cfd81c60b7ac1a51bd4f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/live/05-drive_upload_file-01.safe-response.json",
+      "bytes": 1118,
+      "sha256": "ef66c27b7ad3b87d5d123114e4002c5d3d293c5fcb8abeebd34136b760ade3ff"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/readback-recovery-01/01-file_metadata-01.safe-response.json",
+      "bytes": 931,
+      "sha256": "b626ee3103724e3189a4aa9581f8c0b50406b6d32ed065ffb190cf684ff3a2ee"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/readback-recovery-01/02-raw_fetch-01.safe-response.json",
+      "bytes": 2639,
+      "sha256": "80d241169c45d0c7588a6a07065bcd2db0b53e23776b6001a6205820cebdd746"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-preload-canary/root-byte-readback.json",
+      "bytes": 2606,
+      "sha256": "42bcf1db72876c6f21ae41f126ec93ca45c0009fb605e393886f7f88169a2b1b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/codex-apps-readback/raw-upload-tool-public-metadata.json",
+      "bytes": 3499,
+      "sha256": "4d004b4cd5a5dae0271df5bc58a58f6ca0b9a459648eb9b5cd73a39252be85af"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/formal-apps-raw-readonly.json",
+      "bytes": 4399,
+      "sha256": "e2ade7c922a12279cfa32714e775bf9100aace55a49ec60c6c943c09ce8d01db"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/official/files-rust-v0.161.0.rs.reference.txt",
+      "bytes": 33624,
+      "sha256": "bd83df9da77924e417c605b9bc5ba8b92f0798e4c4fcd841bc0a0407d4bd1b48"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/before-selection.json",
+      "bytes": 1010,
+      "sha256": "2bdb27e98072b6fbdfc7d1a84b523d9476a78431128754465d3cebdcf82b0a59"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/bootstrap-conformance-capture.py.reference.txt",
+      "bytes": 1926,
+      "sha256": "bea4cf55326ae07ccd9d0221293c0b9f592e6067af7ade2f5c098aa31aa92963"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/desktop-apps-raw-root-release.md",
+      "bytes": 5974,
+      "sha256": "afe2b3d1a2d0605209c31220b7853c055ee763ea2efa09c7e3a3c6fcfafca1bd"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/desktop-raw-contract-tests.md",
+      "bytes": 7637,
+      "sha256": "3a8571a75a2ce1960a86fb0fcb6051af5a84b8c6b59bcdf65b1309d8339f0a57"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/node-source-capture-v2.README.md",
+      "bytes": 5766,
+      "sha256": "6861745e082831c9bc245776dc5dbf8d254a0741c83352c8bfc95a2a709517c9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/root/node-source-capture-v2.py.reference.txt",
+      "bytes": 21301,
+      "sha256": "73c6155703cb592c1be8ffb2ba8ffe983f1857b36a4cf6652cc7d4ece623125a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/triad/fifth-conformance/observation-001.json",
+      "bytes": 3499,
+      "sha256": "ced731a6156eaee4ad81f68acbcf3555ca0eb8be73f6c7938808c57864456aba"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs/sources/triad/k-raw-conformance-source-review/report.md",
+      "bytes": 5338,
+      "sha256": "2d4345f465aebe89a9d81d0e9a370e7b7352d4d39f3cc19339d92260f56a450e"
+    }
+  ],
+  "document_refs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-tests.md",
+      "bytes": 7637,
+      "sha256": "3a8571a75a2ce1960a86fb0fcb6051af5a84b8c6b59bcdf65b1309d8339f0a57"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-input-bundle.md",
+      "bytes": 7293,
+      "sha256": "df07bc546cc45183e8576d903375de48e58dc25dc974174e7dd90b4072f52719"
+    }
+  ],
+  "golden_expected_leaf_count": 288,
+  "golden_fixture_count": 14,
+  "all_leaf_source_pins_and_locators_checked": true,
+  "auth_metadata_only_no_original_credential_value_or_hash": true,
+  "provided_object_exception_exact_tool_and_fileparams_only": true,
+  "source_derived_inventory_shell_not_original_live_full_raw": true,
+  "first_checkpoint_only": "273B IO and constructor/protocol/auth/error; large/full durable matrix deferred to same-IO second checkpoint",
+  "this_preparation": {
+    "product_edits": 0,
+    "test_code_created": 0,
+    "fixture_or_product_execution": 0,
+    "provider_calls": 0,
+    "models": 0,
+    "cloud": 0,
+    "git_ref_changes": 0
+  },
+  "preseal_data_check_correction": "One metadata line locator end56 exceeded copied workorder53 lines; corrected to45-53 locally before any manifest/archive seal. No source/harness run occurred."
+}

@@ -1,0 +1,35 @@
+{
+  "method": "mcpServer/tool/call",
+  "native_response": {
+    "id": 5,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "accepted_input": "file_uri",
+        "success": true,
+        "id": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+        "title": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+        "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+        "mime_type": "application/json",
+        "url": "<RAM_ONLY_URL>",
+        "parent_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+        "structuredContent": {
+          "accepted_input": "file_uri",
+          "success": true,
+          "id": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+          "title": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+          "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+          "mime_type": "application/json",
+          "url": "<RAM_ONLY_URL>",
+          "parent_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+        }
+      },
+      "isError": false
+    }
+  }
+}

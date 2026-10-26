@@ -1,0 +1,64 @@
+{
+  "schema": "podcast-raw-io-adapter-contract/v1",
+  "read_only_sut": {
+    "path": "sources/before-reference/podcast-apps-transport.py.reference.txt",
+    "bytes": 32573,
+    "sha256": "d722e6edc592cbc4f0f4d1ad8c641bfbb60a527f5910e851bb18cc91e8badb4d",
+    "original_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-apps-raw/native/podcast/tools/podcast-apps-transport.py"
+  },
+  "public_api_unchanged": [
+    "inspect_transport",
+    "send_files",
+    "receive_files",
+    "reconcile_send"
+  ],
+  "adapters": [
+    {
+      "name": "load_config",
+      "signature": "(source) -> (cfg, raw_bytes, public)"
+    },
+    {
+      "name": "_auth",
+      "signature": "(cfg) -> (token, account)"
+    },
+    {
+      "name": "AppServer",
+      "signature": "(binary); .tool(name,args); .close()"
+    },
+    {
+      "name": "files_upload",
+      "signature": "(cfg,name,raw,step,jroot) -> (file_id,download_url)"
+    },
+    {
+      "name": "meta",
+      "signature": "(app,file_id) -> metadata"
+    },
+    {
+      "name": "fetch",
+      "signature": "(app,url) -> (raw_bytes,proof)"
+    },
+    {
+      "name": "make_remote",
+      "signature": "(app,cfg,jroot,prefix,index,raw,digest,app_mime) -> remote"
+    },
+    {
+      "name": "verify_remote",
+      "signature": "(app,remote,want) -> raw_bytes"
+    }
+  ],
+  "seams_only": [
+    "_effective_context_home",
+    "_http_connection"
+  ],
+  "expected_import_from_candidate_forbidden": true,
+  "old_test_not_in_execution_tree": {
+    "path": "sources/before-reference/podcast-apps-transport.test.py.reference.txt",
+    "bytes": 9948,
+    "sha256": "2a00021883bac71cb39874c27aa0a6b52678c0c8c3736198c8c980fb3e83e6cf",
+    "original_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-apps-raw/native/podcast/tools/podcast-apps-transport.test.py"
+  },
+  "sut_path": "podcast/tools/podcast-apps-transport.py",
+  "root_before_commit": "203fd6f74ff3894500785d1b7e55c1ee066a2a30",
+  "root_before_tree": "c0f4fcc377ac50af46890f0ed47a0c2efd504c38",
+  "dependency_ref_policy": "Root seals later input commit including every golden metadata file; do not use before alone."
+}

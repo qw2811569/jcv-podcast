@@ -1,0 +1,23 @@
+{
+  "schema": "podcast-raw-contract-golden/v1",
+  "expected": {
+    "method": "PUT",
+    "url_from": "create.response.upload_url",
+    "header_contract": {
+      "x-ms-blob-type": "BlockBlob",
+      "x-ms-client-request-id": "UUIDv4",
+      "Content-Length": 273,
+      "forward_authorization": false
+    },
+    "body_ref": {
+      "path": "fixtures/payload273.snapshot.json",
+      "bytes": 273,
+      "sha256": "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff"
+    },
+    "http_status": 201,
+    "response_body": ""
+  },
+  "notes": [
+    "The raw body must be read from actual received PUT bytes and durable store, not replayed from the expectation constant."
+  ]
+}
