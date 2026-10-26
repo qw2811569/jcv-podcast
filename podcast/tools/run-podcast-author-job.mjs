@@ -25,7 +25,8 @@ import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { acquireGuard, releaseGuard } from './cowork-session-guard.mjs'
-import { podcastAuthorRole, AUTHOR_TRANSACTION_RELATIVE } from './lib/podcast-author-policy.mjs'
+import { podcastAuthorRole, podcastAuthorRoute, AUTHOR_TRANSACTION_RELATIVE } from './lib/podcast-author-policy.mjs'
+import { withNativeWriterMutex } from './lib/podcast-native-writer.mjs'
 import { reportAutomaticReconcile } from './lib/cowork-handoff-receipt.mjs'
 import { FRIDAY_EVENT_FILES } from './promote-friday-events.mjs'
 import { resolvePreviousFridaySource } from './check-friday-events.mjs'
@@ -162,24 +163,7 @@ function authorChildAlive(child) {
   return false
 }
 
-async function withAuthorWorkerLock(root, fn) {
-  // Match the Linux trigger's flock on the SAME persistent inode. The child
-  // locks our inherited open-file description; the parent fd retains that
-  // lock until after guard-release reconciliation. Never unlink worker.lock.
-  if (process.platform !== 'linux') throw new AuthorJobError('AUTHOR_RESUME_WORKER_LOCK_UNSUPPORTED_PLATFORM')
-  const file = safeFile(root, 'data/author-jobs/worker.lock')
-  fs.mkdirSync(path.dirname(file), { recursive: true })
-  const fd = fs.openSync(file, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW, 0o600)
-  try {
-    if (!fs.fstatSync(fd).isFile()) throw new AuthorJobError('AUTHOR_WORKER_LOCK_INVALID')
-    const locked = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'], {
-      stdio: ['ignore', 'ignore', 'pipe', fd], encoding: 'utf8', timeout: 5000,
-    })
-    if (locked.status === 75) return { status: 'AUTHOR_WORKER_BUSY', lock: file }
-    if (locked.status !== 0) throw new AuthorJobError(`AUTHOR_WORKER_LOCK_FAILED ${locked.error?.code ?? locked.status}`)
-    return await fn()
-  } finally { fs.closeSync(fd) }
-}
+async function withAuthorWorkerLock(root, fn) { return withNativeWriterMutex({ podcastDir: root }, fn) }
 
 export function runAuthorChild(file, args, {
   cwd, log, env = process.env, timeoutMs = DEFAULT_TIMEOUT_MS,
@@ -449,6 +433,9 @@ async function runAuthorJobUnlocked({
   const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'auto' })
   const ep = contract.episodeArg
   const entry = contract.registry
+  if (podcastAuthorRoute(entry) === 'native' && !resumeAuthorityFile) {
+    return { status: 'NATIVE_AUTHOR_SELECTED', episode: ep, air_date: entry.air_date, model_calls: 0 }
+  }
   const clock = taipeiClock(now)
   let window = resolveAuthorWindow(now)
   const role = authorRole(entry)

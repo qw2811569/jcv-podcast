@@ -9,9 +9,24 @@ export const LOCAL_AUTHOR_CUTOFFS = Object.freeze({
   wed: '2026-09-23',
 })
 
+export const NATIVE_AUTHOR_CUTOFFS = Object.freeze({
+  wed: '2026-10-28',
+  fri: '2026-10-30',
+})
+
 export function podcastAuthorRole(entry) {
   const cutoff = LOCAL_AUTHOR_CUTOFFS[entry?.slot_type]
   return cutoff && /^\d{4}-\d{2}-\d{2}$/u.test(entry?.air_date ?? '') && entry.air_date >= cutoff
     ? 'claude-code'
     : 'cowork'
+}
+
+// Keep podcastAuthorRole's historical enum useful to older consumers while
+// exposing the route decision independently.  The date is registry data, not a
+// caller clock or actor override.
+export function podcastAuthorRoute(entry) {
+  const cutoff = NATIVE_AUTHOR_CUTOFFS[entry?.slot_type]
+  return cutoff && /^\d{4}-\d{2}-\d{2}$/u.test(entry?.air_date ?? '') && entry.air_date >= cutoff
+    ? 'native'
+    : 'legacy'
 }

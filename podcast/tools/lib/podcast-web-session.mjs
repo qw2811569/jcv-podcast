@@ -213,7 +213,7 @@ function routeGate({ episode, mode, actor, replay }) {
   if (actor !== undefined) return { status: 'ACTOR_OVERRIDE_REFUSED', errors: ['staging 不收 actor；不得用 code／cowork／trusted actor 改變現行 role guard'] }
   if (replay !== undefined && replay !== false) return { status: 'REPLAY_REFUSED', errors: ['staging 不走 replay root 模式'] }
   if (episode === 'ep65') return { status: 'GAP_EP65_ORIGINAL_COMPARISON_ROUTE_ONLY', errors: ['EP65 只走原兩臂比較／本人採用入口；staging 不初始化、修復或採用'] }
-  if (mode !== 'normal') return { status: 'GAP_COMPARISON_UNSUPPORTED', errors: [`mode=${String(mode)}；非 EP65 comparison 沒有已核契約`] }
+  if (!['normal', 'future-prepare'].includes(mode)) return { status: 'GAP_COMPARISON_UNSUPPORTED', errors: [`mode=${String(mode)}；沒有已核契約`] }
   return null
 }
 
@@ -266,7 +266,12 @@ export function inspectWebNormalSource({ podcastDir, now = new Date(), mode = 'n
   if (lexists(path.join(root, episode, AUTHOR_TRANSACTION_RELATIVE))) {
     return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED', errors: [`${episode}/${AUTHOR_TRANSACTION_RELATIVE} 存在`] }
   }
-  const observed = inspect({ podcastDir: root, episodeArg: episode, now, briefChecker, stagedChecker })
+  const inspectNow = mode === 'future-prepare' ? new Date(`${entry.air_date}T12:00:00+08:00`) : now
+  const actualToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date())
+  if (mode === 'future-prepare' && (entry.air_date <= actualToday || !['wed', 'fri'].includes(entry.slot_type))) {
+    return { ...base, status: 'WAITING_SOURCE', errors: ['future-prepare 只接受下一個未來 Wed/Fri active slot'] }
+  }
+  const observed = inspect({ podcastDir: root, episodeArg: episode, now: inspectNow, briefChecker, stagedChecker })
   if (PROTECTED_STATES.has(observed.state)) return { ...base, status: observed.state, errors: observed.errors ?? [], next_action: observed.next_action }
   if (observed.state === 'INPUT_BLOCKED') return { ...base, status: 'WAITING_SOURCE', errors: observed.errors ?? [] }
   if (RESEARCH_WAIT_STATES.has(observed.state)) return { ...base, status: 'WAITING_RESEARCH', handoff_state: observed.state, errors: observed.errors ?? [] }
@@ -316,6 +321,7 @@ export function inspectWebNormalSource({ podcastDir, now = new Date(), mode = 'n
     ...base, status: 'SOURCE_READY', handoff_state: observed.state,
     core: {
       episode, air_date: entry.air_date, slot_type: entry.slot_type,
+      ...(mode === 'future-prepare' ? { mode, observed_at: new Date().toISOString() } : {}),
       research_brief: freeze.research_brief, writing_brief: writingBrief.receipt,
       source_freeze: freeze.freeze, method_manifest: freeze.method_manifest,
       research_stage: researchStage, sources, ...(fridayEvents ? { friday_events: fridayEvents } : {}),
@@ -523,6 +529,7 @@ export function exportWebNormalPacket({ enabled = WEB_NORMAL_ENABLED_BY_DEFAULT,
   const manifest = {
     schema: WEB_NORMAL_PACKET_SCHEMA, packet_id: packetId, staging_only: true,
     provenance: 'program readback of existing producer artifacts under podcast root; not native web transport',
+    ...(source.core.mode === 'future-prepare' ? { mode: source.core.mode, observed_at: source.core.observed_at, air_date: source.air_date } : {}),
     core, files, native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS },
   }
   writeOnce(path.join(dir, 'manifest.json'), jsonBytes(manifest))

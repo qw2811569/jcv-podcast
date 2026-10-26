@@ -24,7 +24,7 @@ const researchBriefRelative = episode => `${episode}/cowork/brief.research.json`
 // 失敗前 rollback 也由 caller 對同一路徑負責；這裡不重解析，避免改變原檢查時點。
 export function freezeResearchSources({
   root, episode: ep, entry, windowId, attempt, expectedSha = null,
-  sourceFreezeFile, safeFile, fingerprint, record, fail = message => new Error(message),
+  sourceFreezeFile, safeFile, fingerprint, record, fail = message => new Error(message), nativeWriter = null,
 }) {
   let existing = null
   try { existing = JSON.parse(fs.readFileSync(sourceFreezeFile, 'utf8')) } catch (error) {
@@ -51,11 +51,18 @@ export function freezeResearchSources({
     }
     return false
   }
+  if (nativeWriter !== null && (nativeWriter?.schema !== 'podcast-native-writer-freeze/v1' ||
+      typeof nativeWriter.request_id !== 'string' || !['normal', 'future-prepare'].includes(nativeWriter.mode) ||
+      typeof nativeWriter.observed_at !== 'string' || !Number.isFinite(Date.parse(nativeWriter.observed_at)))) {
+    throw fail('AUTHOR_NATIVE_FREEZE_PROVENANCE_INVALID')
+  }
   const receipt = {
     schema_version: SOURCE_FREEZE_SCHEMA, episode: ep, air_date: entry.air_date,
     ...(imapRefs ? { input_refs: imapRefs } : {}),
     brief_research_sha256: briefSha, created_at: new Date().toISOString(),
-    created_by: 'claude-code-author', window: windowId, attempt,
+    created_by: nativeWriter ? 'podcast-native-writer' : 'claude-code-author', window: windowId, attempt,
+    ...(nativeWriter ? { native_writer: { request_id: nativeWriter.request_id, mode: nativeWriter.mode,
+      observed_at: nativeWriter.observed_at, air_date: entry.air_date } } : {}),
     note: '主筆開始消費研究 brief 後，盤後 producer 不得自動重抓或覆寫本集研究原料。',
   }
   atomic(sourceFreezeFile, receipt)
