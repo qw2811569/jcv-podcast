@@ -1,0 +1,4885 @@
+{
+  "schema": "podcast-desktop-writer-kernel-input-manifest/v1",
+  "generated_at_utc": "2026-10-26T18:47:38.702045+00:00",
+  "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "source_basis": "accepted84 Git blobs only; no dirty main product source",
+  "scope": "K four public operations only; P/phase/grant/start not executable inputs",
+  "static_closure": {
+    "status": "STATIC_DRAFT_NOT_RUNTIME_IO_ATTESTATION",
+    "roots": [
+      "podcast/tools/lib/author-resume-authority.test.mjs",
+      "podcast/tools/cowork-session-guard.test.mjs",
+      "podcast/tools/lib/podcast-web-session.test.mjs",
+      "podcast/tools/lib/podcast-web-session.mjs",
+      "podcast/tools/lib/episode-contract.mjs",
+      "podcast/tools/prepare-cowork-materials.mjs"
+    ],
+    "scanner": "metadata-only lexical literal static import/export-from/dynamic-import/require scan; templates/comments not executed",
+    "accepted_file_count": 113,
+    "accepted_bytes": 2450130,
+    "edges": [
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "./lib/disclosure-ledger.mjs",
+        "form": "static-import",
+        "line": 7,
+        "to": "podcast/tools/lib/disclosure-ledger.mjs"
+      },
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "./check-replay-isolation.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/check-replay-isolation.mjs"
+      },
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "./check-industry-map-curriculum.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/check-industry-map-curriculum.mjs"
+      },
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "./lib/event-runtime-scope.mjs",
+        "form": "static-import",
+        "line": 10,
+        "to": "podcast/tools/lib/event-runtime-scope.mjs"
+      },
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "./collect-candidate-financials.mjs",
+        "form": "literal-dynamic-import",
+        "line": 298,
+        "to": "podcast/tools/collect-candidate-financials.mjs"
+      },
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "./lib/market-closure.mjs",
+        "form": "literal-dynamic-import",
+        "line": 299,
+        "to": "podcast/tools/lib/market-closure.mjs"
+      },
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "./build-research-market-history.mjs",
+        "form": "literal-dynamic-import",
+        "line": 318,
+        "to": "podcast/tools/build-research-market-history.mjs"
+      },
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "./collect-research-documents.mjs",
+        "form": "literal-dynamic-import",
+        "line": 324,
+        "to": "podcast/tools/collect-research-documents.mjs"
+      },
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "./collect-research-news.mjs",
+        "form": "literal-dynamic-import",
+        "line": 332,
+        "to": "podcast/tools/collect-research-news.mjs"
+      },
+      {
+        "from": "podcast/tools/collect-research-news.mjs",
+        "specifier": "./lib/research-news-sources.mjs",
+        "form": "static-import",
+        "line": 13,
+        "to": "podcast/tools/lib/research-news-sources.mjs"
+      },
+      {
+        "from": "podcast/tools/build-research-market-history.mjs",
+        "specifier": "./lib/market-fetch.mjs",
+        "form": "static-import",
+        "line": 5,
+        "to": "podcast/tools/lib/market-fetch.mjs"
+      },
+      {
+        "from": "podcast/tools/build-research-market-history.mjs",
+        "specifier": "./collect-candidate-financials.mjs",
+        "form": "static-import",
+        "line": 6,
+        "to": "podcast/tools/collect-candidate-financials.mjs"
+      },
+      {
+        "from": "podcast/tools/build-research-market-history.mjs",
+        "specifier": "./collect-reveal-scan.mjs",
+        "form": "static-import",
+        "line": 7,
+        "to": "podcast/tools/collect-reveal-scan.mjs"
+      },
+      {
+        "from": "podcast/tools/build-research-market-history.mjs",
+        "specifier": "./lib/disclosure-ledger.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/disclosure-ledger.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/disclosure-ledger.mjs",
+        "specifier": "./episode-artifacts.mjs",
+        "form": "static-import",
+        "line": 11,
+        "to": "podcast/tools/lib/episode-artifacts.mjs"
+      },
+      {
+        "from": "podcast/tools/collect-reveal-scan.mjs",
+        "specifier": "./lib/friday-copy-amendment.mjs",
+        "form": "static-import",
+        "line": 2,
+        "to": "podcast/tools/lib/friday-copy-amendment.mjs"
+      },
+      {
+        "from": "podcast/tools/collect-reveal-scan.mjs",
+        "specifier": "./lib/market-fetch.mjs",
+        "form": "static-import",
+        "line": 19,
+        "to": "podcast/tools/lib/market-fetch.mjs"
+      },
+      {
+        "from": "podcast/tools/collect-reveal-scan.mjs",
+        "specifier": "./lib/strict-number.mjs",
+        "form": "static-import",
+        "line": 27,
+        "to": "podcast/tools/lib/strict-number.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/market-fetch.mjs",
+        "specifier": "./official-vm-transport.mjs",
+        "form": "static-import",
+        "line": 18,
+        "to": "podcast/tools/lib/official-vm-transport.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-amendment.mjs",
+        "specifier": "./card-writer-lease.mjs",
+        "form": "static-import",
+        "line": 1,
+        "to": "podcast/tools/lib/card-writer-lease.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-amendment.mjs",
+        "specifier": "./research-card-lane.mjs",
+        "form": "static-import",
+        "line": 2,
+        "to": "podcast/tools/lib/research-card-lane.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-amendment.mjs",
+        "specifier": "./ep62-promotion-state.mjs",
+        "form": "static-import",
+        "line": 3,
+        "to": "podcast/tools/lib/ep62-promotion-state.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-amendment.mjs",
+        "specifier": "./ep62-reselection.mjs",
+        "form": "static-import",
+        "line": 4,
+        "to": "podcast/tools/lib/ep62-reselection.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-amendment.mjs",
+        "specifier": "./friday-release-markers.mjs",
+        "form": "static-import",
+        "line": 13,
+        "to": "podcast/tools/lib/friday-release-markers.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-release-markers.mjs",
+        "specifier": "./research-card-lane.mjs",
+        "form": "export-from",
+        "line": 9,
+        "to": "podcast/tools/lib/research-card-lane.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "./card-output-applicability.mjs",
+        "form": "static-import",
+        "line": 7,
+        "to": "podcast/tools/lib/card-output-applicability.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "./friday-card-generation.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/friday-card-generation.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "./research-card-completion.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/lib/research-card-completion.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "./episode-contract.mjs",
+        "form": "static-import",
+        "line": 11,
+        "to": "podcast/tools/lib/episode-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "./weekly-taiwan-watch.mjs",
+        "form": "literal-require",
+        "line": 129,
+        "to": "podcast/tools/lib/weekly-taiwan-watch.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "./weekly-taiwan-watch-render.mjs",
+        "form": "literal-require",
+        "line": 130,
+        "to": "podcast/tools/lib/weekly-taiwan-watch-render.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "./weekly-taiwan-watch-visual-lock.mjs",
+        "form": "literal-require",
+        "line": 131,
+        "to": "podcast/tools/lib/weekly-taiwan-watch-visual-lock.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "./friday-companion-promotion.mjs",
+        "form": "literal-require",
+        "line": 160,
+        "to": "podcast/tools/lib/friday-companion-promotion.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "./previous-friday.mjs",
+        "form": "literal-require",
+        "line": 167,
+        "to": "podcast/tools/lib/previous-friday.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "./weekly-taiwan-watch-gate.mjs",
+        "form": "literal-require",
+        "line": 168,
+        "to": "podcast/tools/lib/weekly-taiwan-watch-gate.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch-gate.mjs",
+        "specifier": "./weekly-taiwan-watch.mjs",
+        "form": "static-import",
+        "line": 6,
+        "to": "podcast/tools/lib/weekly-taiwan-watch.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch-gate.mjs",
+        "specifier": "./previous-friday.mjs",
+        "form": "static-import",
+        "line": 22,
+        "to": "podcast/tools/lib/previous-friday.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch-gate.mjs",
+        "specifier": "./weekly-taiwan-watch-render.mjs",
+        "form": "static-import",
+        "line": 23,
+        "to": "podcast/tools/lib/weekly-taiwan-watch-render.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch-gate.mjs",
+        "specifier": "./weekly-taiwan-watch-visual-lock.mjs",
+        "form": "static-import",
+        "line": 24,
+        "to": "podcast/tools/lib/weekly-taiwan-watch-visual-lock.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch-render.mjs",
+        "specifier": "./card-source-preview.mjs",
+        "form": "static-import",
+        "line": 1,
+        "to": "podcast/tools/lib/card-source-preview.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch-render.mjs",
+        "specifier": "./card-font-paths.mjs",
+        "form": "static-import",
+        "line": 2,
+        "to": "podcast/tools/lib/card-font-paths.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch-render.mjs",
+        "specifier": "./episode-artifacts.mjs",
+        "form": "static-import",
+        "line": 3,
+        "to": "podcast/tools/lib/episode-artifacts.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch-render.mjs",
+        "specifier": "./weekly-taiwan-watch.mjs",
+        "form": "static-import",
+        "line": 4,
+        "to": "podcast/tools/lib/weekly-taiwan-watch.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch.mjs",
+        "specifier": "./episode-artifacts.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/lib/episode-artifacts.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-promotion.mjs",
+        "specifier": "./friday-card-generation.mjs",
+        "form": "static-import",
+        "line": 6,
+        "to": "podcast/tools/lib/friday-card-generation.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-promotion.mjs",
+        "specifier": "./friday-source-bindings.mjs",
+        "form": "static-import",
+        "line": 11,
+        "to": "podcast/tools/lib/friday-source-bindings.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-promotion.mjs",
+        "specifier": "./episode-contract.mjs",
+        "form": "static-import",
+        "line": 12,
+        "to": "podcast/tools/lib/episode-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-promotion.mjs",
+        "specifier": "./research-card-completion.mjs",
+        "form": "static-import",
+        "line": 13,
+        "to": "podcast/tools/lib/research-card-completion.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-promotion.mjs",
+        "specifier": "./friday-companion-candidate.mjs",
+        "form": "static-import",
+        "line": 14,
+        "to": "podcast/tools/lib/friday-companion-candidate.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-promotion.mjs",
+        "specifier": "./weekly-taiwan-watch.mjs",
+        "form": "static-import",
+        "line": 15,
+        "to": "podcast/tools/lib/weekly-taiwan-watch.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-promotion.mjs",
+        "specifier": "./weekly-taiwan-watch-render.mjs",
+        "form": "static-import",
+        "line": 16,
+        "to": "podcast/tools/lib/weekly-taiwan-watch-render.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-candidate.mjs",
+        "specifier": "./friday-card-generation.mjs",
+        "form": "static-import",
+        "line": 3,
+        "to": "podcast/tools/lib/friday-card-generation.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-candidate.mjs",
+        "specifier": "./weekly-taiwan-watch.mjs",
+        "form": "static-import",
+        "line": 5,
+        "to": "podcast/tools/lib/weekly-taiwan-watch.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-candidate.mjs",
+        "specifier": "./weekly-taiwan-watch-render.mjs",
+        "form": "static-import",
+        "line": 6,
+        "to": "podcast/tools/lib/weekly-taiwan-watch-render.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-card-generation.mjs",
+        "specifier": "./friday-archive-write-once.mjs",
+        "form": "static-import",
+        "line": 7,
+        "to": "podcast/tools/lib/friday-archive-write-once.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-card-generation.mjs",
+        "specifier": "./research-mainline-lineage.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/research-mainline-lineage.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-card-generation.mjs",
+        "specifier": "./friday-source-bindings.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/lib/friday-source-bindings.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-card-generation.mjs",
+        "specifier": "./friday-repair-transaction.mjs",
+        "form": "static-import",
+        "line": 10,
+        "to": "podcast/tools/lib/friday-repair-transaction.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-card-generation.mjs",
+        "specifier": "./friday-review-pair-journal.mjs",
+        "form": "static-import",
+        "line": 11,
+        "to": "podcast/tools/lib/friday-review-pair-journal.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-review-pair-journal.mjs",
+        "specifier": "./friday-source-bindings.mjs",
+        "form": "static-import",
+        "line": 7,
+        "to": "podcast/tools/lib/friday-source-bindings.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-review-pair-journal.mjs",
+        "specifier": "./friday-card-generation.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/friday-card-generation.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-review-pair-journal.mjs",
+        "specifier": "./friday-archive-write-once.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/lib/friday-archive-write-once.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-review-pair-journal.mjs",
+        "specifier": "./model-usage.mjs",
+        "form": "static-import",
+        "line": 10,
+        "to": "podcast/tools/lib/model-usage.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-source-bindings.mjs",
+        "specifier": "./friday-copy-amendment.mjs",
+        "form": "static-import",
+        "line": 5,
+        "to": "podcast/tools/lib/friday-copy-amendment.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-source-bindings.mjs",
+        "specifier": "./research-card-lane.mjs",
+        "form": "static-import",
+        "line": 6,
+        "to": "podcast/tools/lib/research-card-lane.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-source-bindings.mjs",
+        "specifier": "./research-mainline-lineage.mjs",
+        "form": "static-import",
+        "line": 7,
+        "to": "podcast/tools/lib/research-mainline-lineage.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-source-bindings.mjs",
+        "specifier": "./card-registry-source.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/card-registry-source.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-lineage.mjs",
+        "specifier": "./research-mainline-strategy.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/research-mainline-strategy.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-repair-transaction.mjs",
+        "specifier": "./friday-card-generation.mjs",
+        "form": "static-import",
+        "line": 7,
+        "to": "podcast/tools/lib/friday-card-generation.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-repair-transaction.mjs",
+        "specifier": "./friday-review-pair-journal.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/friday-review-pair-journal.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-repair-transaction.mjs",
+        "specifier": "./friday-typed-repair-findings.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/lib/friday-typed-repair-findings.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-repair-transaction.mjs",
+        "specifier": "./friday-archive-write-once.mjs",
+        "form": "static-import",
+        "line": 10,
+        "to": "podcast/tools/lib/friday-archive-write-once.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-repair-transaction.mjs",
+        "specifier": "./friday-cards-policy.mjs",
+        "form": "static-import",
+        "line": 11,
+        "to": "podcast/tools/lib/friday-cards-policy.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-cards-policy.mjs",
+        "specifier": "./research-mainline-statuses.mjs",
+        "form": "static-import",
+        "line": 3,
+        "to": "podcast/tools/lib/research-mainline-statuses.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-typed-repair-findings.mjs",
+        "specifier": "./friday-review-pair-journal.mjs",
+        "form": "static-import",
+        "line": 6,
+        "to": "podcast/tools/lib/friday-review-pair-journal.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-card-completion.mjs",
+        "specifier": "../check-cowork-staged.mjs",
+        "form": "literal-dynamic-import",
+        "line": 29,
+        "to": "podcast/tools/check-cowork-staged.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-card-completion.mjs",
+        "specifier": "../check-cowork-staged.mjs",
+        "form": "literal-dynamic-import",
+        "line": 100,
+        "to": "podcast/tools/check-cowork-staged.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "./build-cowork-brief.mjs",
+        "form": "static-import",
+        "line": 10,
+        "to": "podcast/tools/build-cowork-brief.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "./lib/industry-map-binding.mjs",
+        "form": "static-import",
+        "line": 16,
+        "to": "podcast/tools/lib/industry-map-binding.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "./check-cowork-brief.mjs",
+        "form": "static-import",
+        "line": 17,
+        "to": "podcast/tools/check-cowork-brief.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "./check-friday-events.mjs",
+        "form": "static-import",
+        "line": 18,
+        "to": "podcast/tools/check-friday-events.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "./lib/episode-contract.mjs",
+        "form": "static-import",
+        "line": 19,
+        "to": "podcast/tools/lib/episode-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "./lib/wednesday-sector-board.mjs",
+        "form": "static-import",
+        "line": 20,
+        "to": "podcast/tools/lib/wednesday-sector-board.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "./lib/friday-fixed-units.mjs",
+        "form": "static-import",
+        "line": 21,
+        "to": "podcast/tools/lib/friday-fixed-units.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "./lib/cowork-editorial-review.mjs",
+        "form": "static-import",
+        "line": 22,
+        "to": "podcast/tools/lib/cowork-editorial-review.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "./lib/cowork-style.mjs",
+        "form": "static-import",
+        "line": 23,
+        "to": "podcast/tools/lib/cowork-style.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "./lib/script-repetition.mjs",
+        "form": "static-import",
+        "line": 24,
+        "to": "podcast/tools/lib/script-repetition.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/script-repetition.mjs",
+        "specifier": "./script-focus.mjs",
+        "form": "static-import",
+        "line": 3,
+        "to": "podcast/tools/lib/script-focus.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/script-repetition.mjs",
+        "specifier": "./recording-draft-parser.mjs",
+        "form": "static-import",
+        "line": 4,
+        "to": "podcast/tools/lib/recording-draft-parser.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/cowork-style.mjs",
+        "specifier": "./public-style-rules.mjs",
+        "form": "static-import",
+        "line": 2,
+        "to": "podcast/tools/lib/public-style-rules.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-fixed-units.mjs",
+        "specifier": "./biaotai-preview-complete.mjs",
+        "form": "static-import",
+        "line": 11,
+        "to": "podcast/tools/lib/biaotai-preview-complete.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-fixed-units.mjs",
+        "specifier": "./previous-friday.mjs",
+        "form": "static-import",
+        "line": 12,
+        "to": "podcast/tools/lib/previous-friday.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-fixed-units.mjs",
+        "specifier": "../prepare-prior-debt.mjs",
+        "form": "static-import",
+        "line": 13,
+        "to": "podcast/tools/prepare-prior-debt.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-fixed-units.mjs",
+        "specifier": "./public-style-rules.mjs",
+        "form": "static-import",
+        "line": 15,
+        "to": "podcast/tools/lib/public-style-rules.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/friday-fixed-units.mjs",
+        "specifier": "./wednesday-sector-board.mjs",
+        "form": "static-import",
+        "line": 16,
+        "to": "podcast/tools/lib/wednesday-sector-board.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-sector-board.mjs",
+        "specifier": "./public-style-rules.mjs",
+        "form": "static-import",
+        "line": 19,
+        "to": "podcast/tools/lib/public-style-rules.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-sector-board.mjs",
+        "specifier": "./wednesday-market-projection.mjs",
+        "form": "static-import",
+        "line": 20,
+        "to": "podcast/tools/lib/wednesday-market-projection.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-market-projection.mjs",
+        "specifier": "./market-closure.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/market-closure.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-market-projection.mjs",
+        "specifier": "./market-fetch.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/lib/market-fetch.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-market-projection.mjs",
+        "specifier": "./audience-tone-contract.mjs",
+        "form": "static-import",
+        "line": 10,
+        "to": "podcast/tools/lib/audience-tone-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-market-projection.mjs",
+        "specifier": "./recording-checker-boundaries.mjs",
+        "form": "static-import",
+        "line": 11,
+        "to": "podcast/tools/lib/recording-checker-boundaries.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/audience-tone-contract.mjs",
+        "specifier": "./card-artifact-classification.mjs",
+        "form": "static-import",
+        "line": 1,
+        "to": "podcast/tools/lib/card-artifact-classification.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/audience-tone-contract.mjs",
+        "specifier": "./bound-method-snapshots.mjs",
+        "form": "static-import",
+        "line": 5,
+        "to": "podcast/tools/lib/bound-method-snapshots.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/audience-tone-contract.mjs",
+        "specifier": "./voice-05-contract.mjs",
+        "form": "static-import",
+        "line": 7,
+        "to": "podcast/tools/lib/voice-05-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/audience-tone-contract.mjs",
+        "specifier": "./recording-adaptation-chain.mjs",
+        "form": "static-import",
+        "line": 12,
+        "to": "podcast/tools/lib/recording-adaptation-chain.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/audience-tone-contract.mjs",
+        "specifier": "./recording-text-correction-chain.mjs",
+        "form": "static-import",
+        "line": 24,
+        "to": "podcast/tools/lib/recording-text-correction-chain.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/audience-tone-contract.mjs",
+        "specifier": "./forward-valuation-contract.mjs",
+        "form": "static-import",
+        "line": 34,
+        "to": "podcast/tools/lib/forward-valuation-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/recording-text-correction-chain.mjs",
+        "specifier": "./recording-adaptation-chain.mjs",
+        "form": "static-import",
+        "line": 3,
+        "to": "podcast/tools/lib/recording-adaptation-chain.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/voice-05-contract.mjs",
+        "specifier": "./card-artifact-classification.mjs",
+        "form": "static-import",
+        "line": 1,
+        "to": "podcast/tools/lib/card-artifact-classification.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/bound-method-snapshots.mjs",
+        "specifier": "./bound-method-roles.mjs",
+        "form": "static-import",
+        "line": 4,
+        "to": "podcast/tools/lib/bound-method-roles.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/bound-method-snapshots.mjs",
+        "specifier": "./bound-method-snapshots-read.mjs",
+        "form": "static-import",
+        "line": 5,
+        "to": "podcast/tools/lib/bound-method-snapshots-read.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/bound-method-snapshots.mjs",
+        "specifier": "./bound-method-snapshots-read.mjs",
+        "form": "export-from",
+        "line": 6,
+        "to": "podcast/tools/lib/bound-method-snapshots-read.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/bound-method-snapshots-read.mjs",
+        "specifier": "./bound-method-roles.mjs",
+        "form": "static-import",
+        "line": 6,
+        "to": "podcast/tools/lib/bound-method-roles.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/market-closure.mjs",
+        "specifier": "./closure-witness.mjs",
+        "form": "static-import",
+        "line": 1,
+        "to": "podcast/tools/lib/closure-witness.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/closure-witness.mjs",
+        "specifier": "./research-mainline-strategy.mjs",
+        "form": "static-import",
+        "line": 4,
+        "to": "podcast/tools/lib/research-mainline-strategy.mjs"
+      },
+      {
+        "from": "podcast/tools/prepare-prior-debt.mjs",
+        "specifier": "./lib/previous-friday.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/previous-friday.mjs"
+      },
+      {
+        "from": "podcast/tools/check-friday-events.mjs",
+        "specifier": "./lib/trading-checkpoint.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/trading-checkpoint.mjs"
+      },
+      {
+        "from": "podcast/tools/check-friday-events.mjs",
+        "specifier": "./lib/episode-contract.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/lib/episode-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/check-friday-events.mjs",
+        "specifier": "./lib/previous-friday.mjs",
+        "form": "static-import",
+        "line": 10,
+        "to": "podcast/tools/lib/previous-friday.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/trading-checkpoint.mjs",
+        "specifier": "./research-mainline-strategy.mjs",
+        "form": "static-import",
+        "line": 5,
+        "to": "podcast/tools/lib/research-mainline-strategy.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-brief.mjs",
+        "specifier": "./vendor/cowork-brief-validator.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/vendor/cowork-brief-validator.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-brief.mjs",
+        "specifier": "./build-cowork-brief.mjs",
+        "form": "static-import",
+        "line": 11,
+        "to": "podcast/tools/build-cowork-brief.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-brief.mjs",
+        "specifier": "./lib/bound-method-snapshots.mjs",
+        "form": "static-import",
+        "line": 19,
+        "to": "podcast/tools/lib/bound-method-snapshots.mjs"
+      },
+      {
+        "from": "podcast/tools/check-cowork-brief.mjs",
+        "specifier": "./lib/card-registry-source.mjs",
+        "form": "static-import",
+        "line": 20,
+        "to": "podcast/tools/lib/card-registry-source.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/wednesday-market-projection.mjs",
+        "form": "static-import",
+        "line": 3,
+        "to": "podcast/tools/lib/wednesday-market-projection.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/industry-map-binding.mjs",
+        "form": "static-import",
+        "line": 11,
+        "to": "podcast/tools/lib/industry-map-binding.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/episode-contract.mjs",
+        "form": "static-import",
+        "line": 12,
+        "to": "podcast/tools/lib/episode-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/shared-research.mjs",
+        "form": "static-import",
+        "line": 13,
+        "to": "podcast/tools/lib/shared-research.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./check-industry-map-curriculum.mjs",
+        "form": "static-import",
+        "line": 14,
+        "to": "podcast/tools/check-industry-map-curriculum.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./check-post-close-witness.mjs",
+        "form": "static-import",
+        "line": 15,
+        "to": "podcast/tools/check-post-close-witness.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./check-editorial-intake.mjs",
+        "form": "static-import",
+        "line": 19,
+        "to": "podcast/tools/check-editorial-intake.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./prepare-cowork-materials.mjs",
+        "form": "static-import",
+        "line": 20,
+        "to": "podcast/tools/prepare-cowork-materials.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./collect-research-news.mjs",
+        "form": "static-import",
+        "line": 21,
+        "to": "podcast/tools/collect-research-news.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/research-news-sources.mjs",
+        "form": "static-import",
+        "line": 22,
+        "to": "podcast/tools/lib/research-news-sources.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./check-production-receipt.mjs",
+        "form": "static-import",
+        "line": 23,
+        "to": "podcast/tools/check-production-receipt.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./check-replay-isolation.mjs",
+        "form": "static-import",
+        "line": 24,
+        "to": "podcast/tools/check-replay-isolation.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./sync-tracking-universe.mjs",
+        "form": "static-import",
+        "line": 25,
+        "to": "podcast/tools/sync-tracking-universe.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/bound-method-roles.mjs",
+        "form": "static-import",
+        "line": 30,
+        "to": "podcast/tools/lib/bound-method-roles.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/bound-method-snapshots.mjs",
+        "form": "static-import",
+        "line": 34,
+        "to": "podcast/tools/lib/bound-method-snapshots.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/transcript-authority.mjs",
+        "form": "static-import",
+        "line": 35,
+        "to": "podcast/tools/lib/transcript-authority.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/biaotai-preview-complete.mjs",
+        "form": "static-import",
+        "line": 36,
+        "to": "podcast/tools/lib/biaotai-preview-complete.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/previous-friday.mjs",
+        "form": "static-import",
+        "line": 37,
+        "to": "podcast/tools/lib/previous-friday.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/transcript-tiers.mjs",
+        "form": "static-import",
+        "line": 38,
+        "to": "podcast/tools/lib/transcript-tiers.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/forward-valuation-contract.mjs",
+        "form": "static-import",
+        "line": 39,
+        "to": "podcast/tools/lib/forward-valuation-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./check-research-mainline-strategy.mjs",
+        "form": "static-import",
+        "line": 40,
+        "to": "podcast/tools/check-research-mainline-strategy.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./prepare-prior-debt.mjs",
+        "form": "static-import",
+        "line": 41,
+        "to": "podcast/tools/prepare-prior-debt.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/event-runtime-scope.mjs",
+        "form": "static-import",
+        "line": 42,
+        "to": "podcast/tools/lib/event-runtime-scope.mjs"
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "./lib/trading-checkpoint.mjs",
+        "form": "static-import",
+        "line": 44,
+        "to": "podcast/tools/lib/trading-checkpoint.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/event-runtime-scope.mjs",
+        "specifier": "./previous-friday.mjs",
+        "form": "static-import",
+        "line": 4,
+        "to": "podcast/tools/lib/previous-friday.mjs"
+      },
+      {
+        "from": "podcast/tools/check-research-mainline-strategy.mjs",
+        "specifier": "./lib/research-mainline-strategy.mjs",
+        "form": "static-import",
+        "line": 16,
+        "to": "podcast/tools/lib/research-mainline-strategy.mjs"
+      },
+      {
+        "from": "podcast/tools/check-research-mainline-strategy.mjs",
+        "specifier": "./lib/research-mainline-price-evidence.mjs",
+        "form": "static-import",
+        "line": 31,
+        "to": "podcast/tools/lib/research-mainline-price-evidence.mjs"
+      },
+      {
+        "from": "podcast/tools/check-research-mainline-strategy.mjs",
+        "specifier": "./lib/research-mainline-lineage.mjs",
+        "form": "static-import",
+        "line": 32,
+        "to": "podcast/tools/lib/research-mainline-lineage.mjs"
+      },
+      {
+        "from": "podcast/tools/check-research-mainline-strategy.mjs",
+        "specifier": "./lib/research-mainline-raw-manifest.mjs",
+        "form": "static-import",
+        "line": 37,
+        "to": "podcast/tools/lib/research-mainline-raw-manifest.mjs"
+      },
+      {
+        "from": "podcast/tools/check-research-mainline-strategy.mjs",
+        "specifier": "./lib/market-closure.mjs",
+        "form": "static-import",
+        "line": 38,
+        "to": "podcast/tools/lib/market-closure.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-raw-manifest.mjs",
+        "specifier": "./research-mainline-strategy.mjs",
+        "form": "static-import",
+        "line": 6,
+        "to": "podcast/tools/lib/research-mainline-strategy.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-price-evidence.mjs",
+        "specifier": "./reveal-daily-contract.mjs",
+        "form": "static-import",
+        "line": 14,
+        "to": "podcast/tools/lib/reveal-daily-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-price-evidence.mjs",
+        "specifier": "./strict-number.mjs",
+        "form": "static-import",
+        "line": 15,
+        "to": "podcast/tools/lib/strict-number.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/reveal-daily-contract.mjs",
+        "specifier": "./market-fetch.mjs",
+        "form": "static-import",
+        "line": 5,
+        "to": "podcast/tools/lib/market-fetch.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/reveal-daily-contract.mjs",
+        "specifier": "./strict-number.mjs",
+        "form": "static-import",
+        "line": 6,
+        "to": "podcast/tools/lib/strict-number.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/reveal-daily-contract.mjs",
+        "specifier": "../collect-reveal-scan.mjs",
+        "form": "static-import",
+        "line": 7,
+        "to": "podcast/tools/collect-reveal-scan.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/transcript-authority.mjs",
+        "specifier": "./transcript-tiers.mjs",
+        "form": "static-import",
+        "line": 12,
+        "to": "podcast/tools/lib/transcript-tiers.mjs"
+      },
+      {
+        "from": "podcast/tools/sync-tracking-universe.mjs",
+        "specifier": "./lib/workspace-roots.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/workspace-roots.mjs"
+      },
+      {
+        "from": "podcast/tools/check-production-receipt.mjs",
+        "specifier": "./lib/episode-contract.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/episode-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/check-production-receipt.mjs",
+        "specifier": "./lib/production-receipt.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/lib/production-receipt.mjs"
+      },
+      {
+        "from": "podcast/tools/check-editorial-intake.mjs",
+        "specifier": "./lib/episode-contract.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/episode-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/check-editorial-intake.mjs",
+        "specifier": "./lib/market-closure.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/lib/market-closure.mjs"
+      },
+      {
+        "from": "podcast/tools/check-editorial-intake.mjs",
+        "specifier": "./lib/editorial-intake.mjs",
+        "form": "static-import",
+        "line": 10,
+        "to": "podcast/tools/lib/editorial-intake.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/editorial-intake.mjs",
+        "specifier": "./market-closure.mjs",
+        "form": "static-import",
+        "line": 2,
+        "to": "podcast/tools/lib/market-closure.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/shared-research.mjs",
+        "specifier": "./workspace-roots.mjs",
+        "form": "static-import",
+        "line": 1,
+        "to": "podcast/tools/lib/workspace-roots.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/industry-map-binding.mjs",
+        "specifier": "../prepare-industry-map.mjs",
+        "form": "literal-require",
+        "line": 8,
+        "to": "podcast/tools/prepare-industry-map.mjs"
+      },
+      {
+        "from": "podcast/tools/prepare-industry-map.mjs",
+        "specifier": "./lib/industry-map-import-plan.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/lib/industry-map-import-plan.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/card-output-applicability.mjs",
+        "specifier": "./card-artifact-classification.mjs",
+        "form": "static-import",
+        "line": 1,
+        "to": "podcast/tools/lib/card-artifact-classification.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/ep62-reselection.mjs",
+        "specifier": "./ep62-copy-cleanup.mjs",
+        "form": "static-import",
+        "line": 1,
+        "to": "podcast/tools/lib/ep62-copy-cleanup.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/ep62-reselection.mjs",
+        "specifier": "./disclosure-stock-name.mjs",
+        "form": "static-import",
+        "line": 2,
+        "to": "podcast/tools/lib/disclosure-stock-name.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/ep62-reselection.mjs",
+        "specifier": "./ep62-promotion-state.mjs",
+        "form": "static-import",
+        "line": 3,
+        "to": "podcast/tools/lib/ep62-promotion-state.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/ep62-reselection.mjs",
+        "specifier": "./biaotai-seat-policy.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/lib/biaotai-seat-policy.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/ep62-reselection.mjs",
+        "specifier": "../preflight-new-call.mjs",
+        "form": "static-import",
+        "line": 10,
+        "to": "podcast/tools/preflight-new-call.mjs"
+      },
+      {
+        "from": "podcast/tools/preflight-new-call.mjs",
+        "specifier": "./lib/biaotai-seat-policy.mjs",
+        "form": "static-import",
+        "line": 2,
+        "to": "podcast/tools/lib/biaotai-seat-policy.mjs"
+      },
+      {
+        "from": "podcast/tools/preflight-new-call.mjs",
+        "specifier": "./lib/workspace-roots.mjs",
+        "form": "static-import",
+        "line": 3,
+        "to": "podcast/tools/lib/workspace-roots.mjs"
+      },
+      {
+        "from": "podcast/tools/preflight-new-call.mjs",
+        "specifier": "./lib/q1-sector-confirmation.mjs",
+        "form": "static-import",
+        "line": 17,
+        "to": "podcast/tools/lib/q1-sector-confirmation.mjs"
+      },
+      {
+        "from": "podcast/tools/preflight-new-call.mjs",
+        "specifier": "./lib/strategy-governance.mjs",
+        "form": "static-import",
+        "line": 18,
+        "to": "podcast/tools/lib/strategy-governance.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/biaotai-seat-policy.mjs",
+        "specifier": "./friday-copy-amendment.mjs",
+        "form": "static-import",
+        "line": 1,
+        "to": "podcast/tools/lib/friday-copy-amendment.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/ep62-promotion-state.mjs",
+        "specifier": "./ep62-copy-cleanup.mjs",
+        "form": "static-import",
+        "line": 1,
+        "to": "podcast/tools/lib/ep62-copy-cleanup.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/ep62-copy-cleanup.mjs",
+        "specifier": "./friday-copy-cleanup-text.mjs",
+        "form": "static-import",
+        "line": 6,
+        "to": "podcast/tools/lib/friday-copy-cleanup-text.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/card-writer-lease.mjs",
+        "specifier": "./research-card-lane.mjs",
+        "form": "static-import",
+        "line": 1,
+        "to": "podcast/tools/lib/research-card-lane.mjs"
+      },
+      {
+        "from": "podcast/tools/collect-candidate-financials.mjs",
+        "specifier": "./lib/market-fetch.mjs",
+        "form": "static-import",
+        "line": 48,
+        "to": "podcast/tools/lib/market-fetch.mjs"
+      },
+      {
+        "from": "podcast/tools/collect-candidate-financials.mjs",
+        "specifier": "./lib/official-vm-transport.mjs",
+        "form": "static-import",
+        "line": 49,
+        "to": "podcast/tools/lib/official-vm-transport.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "./episode-contract.mjs",
+        "form": "static-import",
+        "line": 42,
+        "to": "podcast/tools/lib/episode-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "./podcast-author-policy.mjs",
+        "form": "static-import",
+        "line": 43,
+        "to": "podcast/tools/lib/podcast-author-policy.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "./cowork-editorial-review.mjs",
+        "form": "static-import",
+        "line": 44,
+        "to": "podcast/tools/lib/cowork-editorial-review.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "./podcast-source-freeze.mjs",
+        "form": "static-import",
+        "line": 45,
+        "to": "podcast/tools/lib/podcast-source-freeze.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "../run-cowork-handoff.mjs",
+        "form": "static-import",
+        "line": 46,
+        "to": "podcast/tools/run-cowork-handoff.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "../check-cowork-brief.mjs",
+        "form": "static-import",
+        "line": 47,
+        "to": "podcast/tools/check-cowork-brief.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "../check-cowork-staged.mjs",
+        "form": "static-import",
+        "line": 48,
+        "to": "podcast/tools/check-cowork-staged.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "../run-podcast-inbox-job.mjs",
+        "form": "static-import",
+        "line": 49,
+        "to": "podcast/tools/run-podcast-inbox-job.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "../promote-friday-events.mjs",
+        "form": "static-import",
+        "line": 50,
+        "to": "podcast/tools/promote-friday-events.mjs"
+      },
+      {
+        "from": "podcast/tools/promote-friday-events.mjs",
+        "specifier": "./check-friday-events.mjs",
+        "form": "static-import",
+        "line": 22,
+        "to": "podcast/tools/check-friday-events.mjs"
+      },
+      {
+        "from": "podcast/tools/promote-friday-events.mjs",
+        "specifier": "./lib/trading-checkpoint.mjs",
+        "form": "static-import",
+        "line": 23,
+        "to": "podcast/tools/lib/trading-checkpoint.mjs"
+      },
+      {
+        "from": "podcast/tools/promote-friday-events.mjs",
+        "specifier": "./lib/episode-contract.mjs",
+        "form": "static-import",
+        "line": 24,
+        "to": "podcast/tools/lib/episode-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "./lib/episode-contract.mjs",
+        "form": "static-import",
+        "line": 18,
+        "to": "podcast/tools/lib/episode-contract.mjs"
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "./run-cowork-handoff.mjs",
+        "form": "static-import",
+        "line": 19,
+        "to": "podcast/tools/run-cowork-handoff.mjs"
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "./cowork-session-guard.mjs",
+        "form": "static-import",
+        "line": 20,
+        "to": "podcast/tools/cowork-session-guard.mjs"
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "./check-cowork-staged.mjs",
+        "form": "static-import",
+        "line": 21,
+        "to": "podcast/tools/check-cowork-staged.mjs"
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "./check-friday-events.mjs",
+        "form": "static-import",
+        "line": 25,
+        "to": "podcast/tools/check-friday-events.mjs"
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "./promote-friday-events.mjs",
+        "form": "static-import",
+        "line": 26,
+        "to": "podcast/tools/promote-friday-events.mjs"
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "./lib/cowork-editorial-review.mjs",
+        "form": "static-import",
+        "line": 27,
+        "to": "podcast/tools/lib/cowork-editorial-review.mjs"
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "./lib/cowork-handoff-receipt.mjs",
+        "form": "static-import",
+        "line": 28,
+        "to": "podcast/tools/lib/cowork-handoff-receipt.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/cowork-handoff-receipt.mjs",
+        "specifier": "../check-cowork-staged.mjs",
+        "form": "static-import",
+        "line": 24,
+        "to": "podcast/tools/check-cowork-staged.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/cowork-handoff-receipt.mjs",
+        "specifier": "../check-replay-isolation.mjs",
+        "form": "static-import",
+        "line": 25,
+        "to": "podcast/tools/check-replay-isolation.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/cowork-handoff-receipt.mjs",
+        "specifier": "./cowork-editorial-review.mjs",
+        "form": "static-import",
+        "line": 26,
+        "to": "podcast/tools/lib/cowork-editorial-review.mjs"
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.mjs",
+        "specifier": "./check-replay-isolation.mjs",
+        "form": "static-import",
+        "line": 17,
+        "to": "podcast/tools/check-replay-isolation.mjs"
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.mjs",
+        "specifier": "./lib/cowork-handoff-receipt.mjs",
+        "form": "static-import",
+        "line": 18,
+        "to": "podcast/tools/lib/cowork-handoff-receipt.mjs"
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.mjs",
+        "specifier": "./lib/podcast-author-policy.mjs",
+        "form": "static-import",
+        "line": 19,
+        "to": "podcast/tools/lib/podcast-author-policy.mjs"
+      },
+      {
+        "from": "podcast/tools/run-cowork-handoff.mjs",
+        "specifier": "./lib/industry-map-binding.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/lib/industry-map-binding.mjs"
+      },
+      {
+        "from": "podcast/tools/run-cowork-handoff.mjs",
+        "specifier": "./check-replay-isolation.mjs",
+        "form": "static-import",
+        "line": 9,
+        "to": "podcast/tools/check-replay-isolation.mjs"
+      },
+      {
+        "from": "podcast/tools/run-cowork-handoff.mjs",
+        "specifier": "./check-cowork-brief.mjs",
+        "form": "static-import",
+        "line": 10,
+        "to": "podcast/tools/check-cowork-brief.mjs"
+      },
+      {
+        "from": "podcast/tools/run-cowork-handoff.mjs",
+        "specifier": "./check-cowork-staged.mjs",
+        "form": "static-import",
+        "line": 11,
+        "to": "podcast/tools/check-cowork-staged.mjs"
+      },
+      {
+        "from": "podcast/tools/run-cowork-handoff.mjs",
+        "specifier": "./lib/cowork-handoff-receipt.mjs",
+        "form": "static-import",
+        "line": 12,
+        "to": "podcast/tools/lib/cowork-handoff-receipt.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-source-freeze.mjs",
+        "specifier": "./industry-map-binding.mjs",
+        "form": "static-import",
+        "line": 12,
+        "to": "podcast/tools/lib/industry-map-binding.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-source-freeze.mjs",
+        "specifier": "./bound-method-snapshots.mjs",
+        "form": "static-import",
+        "line": 13,
+        "to": "podcast/tools/lib/bound-method-snapshots.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-source-freeze.mjs",
+        "specifier": "./bound-method-snapshots-read.mjs",
+        "form": "static-import",
+        "line": 14,
+        "to": "podcast/tools/lib/bound-method-snapshots-read.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "../testlib/industry-season-fixture.mjs",
+        "form": "static-import",
+        "line": 28,
+        "to": "podcast/tools/testlib/industry-season-fixture.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "../build-cowork-brief.mjs",
+        "form": "static-import",
+        "line": 29,
+        "to": "podcast/tools/build-cowork-brief.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "../check-cowork-brief.mjs",
+        "form": "static-import",
+        "line": 30,
+        "to": "podcast/tools/check-cowork-brief.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "../check-editorial-intake.mjs",
+        "form": "static-import",
+        "line": 31,
+        "to": "podcast/tools/check-editorial-intake.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "../check-cowork-staged.mjs",
+        "form": "static-import",
+        "line": 32,
+        "to": "podcast/tools/check-cowork-staged.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "./industry-map-binding.mjs",
+        "form": "static-import",
+        "line": 33,
+        "to": "podcast/tools/lib/industry-map-binding.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "./cowork-editorial-review.mjs",
+        "form": "static-import",
+        "line": 34,
+        "to": "podcast/tools/lib/cowork-editorial-review.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "../promote-friday-events.mjs",
+        "form": "static-import",
+        "line": 35,
+        "to": "podcast/tools/promote-friday-events.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "./podcast-source-freeze.mjs",
+        "form": "static-import",
+        "line": 36,
+        "to": "podcast/tools/lib/podcast-source-freeze.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "./podcast-web-session.mjs",
+        "form": "static-import",
+        "line": 37,
+        "to": "podcast/tools/lib/podcast-web-session.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "../run-cowork-handoff.mjs",
+        "form": "static-import",
+        "line": 42,
+        "to": "podcast/tools/run-cowork-handoff.mjs"
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.test.mjs",
+        "specifier": "./cowork-session-guard.mjs",
+        "form": "static-import",
+        "line": 8,
+        "to": "podcast/tools/cowork-session-guard.mjs"
+      },
+      {
+        "from": "podcast/tools/lib/author-resume-authority.test.mjs",
+        "specifier": "./author-resume-authority.mjs",
+        "form": "static-import",
+        "line": 7,
+        "to": "podcast/tools/lib/author-resume-authority.mjs"
+      }
+    ],
+    "external_specifiers": [
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/prepare-cowork-materials.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/collect-research-news.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 9
+      },
+      {
+        "from": "podcast/tools/collect-research-news.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 10
+      },
+      {
+        "from": "podcast/tools/collect-research-news.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 11
+      },
+      {
+        "from": "podcast/tools/collect-research-news.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 12
+      },
+      {
+        "from": "podcast/tools/lib/research-news-sources.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/research-news-sources.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/research-news-sources.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/research-news-sources.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/collect-research-documents.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/collect-research-documents.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/collect-research-documents.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/collect-research-documents.mjs",
+        "specifier": "node:child_process",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/collect-research-documents.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/build-research-market-history.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/build-research-market-history.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/build-research-market-history.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/disclosure-ledger.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 9
+      },
+      {
+        "from": "podcast/tools/lib/episode-artifacts.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/episode-artifacts.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/episode-artifacts.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/episode-artifacts.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/collect-reveal-scan.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 14
+      },
+      {
+        "from": "podcast/tools/collect-reveal-scan.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 15
+      },
+      {
+        "from": "podcast/tools/collect-reveal-scan.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 16
+      },
+      {
+        "from": "podcast/tools/collect-reveal-scan.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 17
+      },
+      {
+        "from": "podcast/tools/lib/market-fetch.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 15
+      },
+      {
+        "from": "podcast/tools/lib/market-fetch.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 16
+      },
+      {
+        "from": "podcast/tools/lib/market-fetch.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 17
+      },
+      {
+        "from": "podcast/tools/lib/official-vm-transport.mjs",
+        "specifier": "node:child_process",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/official-vm-transport.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/official-vm-transport.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-amendment.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-amendment.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 8
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-amendment.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 9
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-amendment.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 10
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-amendment.mjs",
+        "specifier": "node:module",
+        "form": "static-import",
+        "line": 11
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-amendment.mjs",
+        "specifier": "parse5",
+        "form": "literal-require",
+        "line": 59
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/research-card-lane.mjs",
+        "specifier": "node:module",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch-gate.mjs",
+        "specifier": "node:assert/strict",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch-gate.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch-gate.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch-gate.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch.mjs",
+        "specifier": "node:assert/strict",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/weekly-taiwan-watch.mjs",
+        "specifier": "ajv",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/lib/card-font-paths.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/card-font-paths.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/card-font-paths.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/card-font-paths.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/card-source-preview.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-promotion.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-promotion.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-promotion.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 8
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-promotion.mjs",
+        "specifier": "node:child_process",
+        "form": "static-import",
+        "line": 9
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-promotion.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 10
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-candidate.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/friday-companion-candidate.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/friday-card-generation.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/friday-card-generation.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/friday-card-generation.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/friday-card-generation.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/friday-review-pair-journal.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/friday-review-pair-journal.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/friday-review-pair-journal.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/friday-review-pair-journal.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/model-usage.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/friday-archive-write-once.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/friday-archive-write-once.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/friday-archive-write-once.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/friday-source-bindings.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/friday-source-bindings.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/friday-source-bindings.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/card-registry-source.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/card-registry-source.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-lineage.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-lineage.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-lineage.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-lineage.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-strategy.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-strategy.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/friday-repair-transaction.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/friday-repair-transaction.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/friday-repair-transaction.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/friday-repair-transaction.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/friday-typed-repair-findings.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/friday-typed-repair-findings.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/friday-typed-repair-findings.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/friday-typed-repair-findings.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/research-card-completion.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/research-card-completion.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/research-card-completion.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/research-card-completion.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "node:child_process",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/check-cowork-staged.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 8
+      },
+      {
+        "from": "podcast/tools/lib/script-repetition.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/script-repetition.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/script-focus.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/script-focus.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/script-focus.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/cowork-editorial-review.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/friday-fixed-units.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 9
+      },
+      {
+        "from": "podcast/tools/lib/friday-fixed-units.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 10
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-sector-board.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 15
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-sector-board.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 16
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-sector-board.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 17
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-sector-board.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 18
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-market-projection.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-market-projection.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-market-projection.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-market-projection.mjs",
+        "specifier": "node:child_process",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/wednesday-market-projection.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/lib/recording-checker-boundaries.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/audience-tone-contract.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/audience-tone-contract.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/audience-tone-contract.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/recording-text-correction-chain.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/recording-adaptation-chain.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/voice-05-contract.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/voice-05-contract.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/voice-05-contract.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/card-artifact-classification.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/bound-method-snapshots.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/bound-method-snapshots.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/bound-method-snapshots-read.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/bound-method-snapshots-read.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/bound-method-snapshots-read.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/closure-witness.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/closure-witness.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/closure-witness.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/prepare-prior-debt.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/prepare-prior-debt.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/prepare-prior-debt.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/prepare-prior-debt.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/biaotai-preview-complete.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 8
+      },
+      {
+        "from": "podcast/tools/lib/biaotai-preview-complete.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 9
+      },
+      {
+        "from": "podcast/tools/lib/biaotai-preview-complete.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 10
+      },
+      {
+        "from": "podcast/tools/lib/episode-contract.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/episode-contract.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/episode-contract.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/episode-contract.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/check-friday-events.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/check-friday-events.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/check-friday-events.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/check-friday-events.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/trading-checkpoint.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/trading-checkpoint.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/trading-checkpoint.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/trading-checkpoint.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/check-cowork-brief.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/check-cowork-brief.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/check-cowork-brief.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/check-cowork-brief.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/check-cowork-brief.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "node:child_process",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "node:module",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 8
+      },
+      {
+        "from": "podcast/tools/build-cowork-brief.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 9
+      },
+      {
+        "from": "podcast/tools/lib/event-runtime-scope.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/event-runtime-scope.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/event-runtime-scope.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/check-research-mainline-strategy.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/check-research-mainline-strategy.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 9
+      },
+      {
+        "from": "podcast/tools/check-research-mainline-strategy.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 14
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-raw-manifest.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-raw-manifest.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-raw-manifest.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-raw-manifest.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-price-evidence.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-price-evidence.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/research-mainline-price-evidence.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 8
+      },
+      {
+        "from": "podcast/tools/lib/reveal-daily-contract.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/reveal-daily-contract.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/reveal-daily-contract.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/transcript-tiers.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/transcript-tiers.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/transcript-authority.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 8
+      },
+      {
+        "from": "podcast/tools/lib/transcript-authority.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 9
+      },
+      {
+        "from": "podcast/tools/lib/transcript-authority.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 10
+      },
+      {
+        "from": "podcast/tools/sync-tracking-universe.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/sync-tracking-universe.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/sync-tracking-universe.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/sync-tracking-universe.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/sync-tracking-universe.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/lib/workspace-roots.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/workspace-roots.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/check-replay-isolation.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/check-replay-isolation.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/check-replay-isolation.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/check-replay-isolation.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/check-production-receipt.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/check-production-receipt.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/check-production-receipt.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/check-production-receipt.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/production-receipt.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/production-receipt.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/production-receipt.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/check-editorial-intake.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/check-editorial-intake.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/check-editorial-intake.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/check-editorial-intake.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/editorial-intake.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/check-post-close-witness.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/check-post-close-witness.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/check-post-close-witness.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/check-industry-map-curriculum.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/check-industry-map-curriculum.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/check-industry-map-curriculum.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 8
+      },
+      {
+        "from": "podcast/tools/lib/shared-research.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/shared-research.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/shared-research.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/industry-map-binding.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/industry-map-binding.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/industry-map-binding.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/industry-map-binding.mjs",
+        "specifier": "node:module",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/prepare-industry-map.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/prepare-industry-map.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/prepare-industry-map.mjs",
+        "specifier": "node:os",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/prepare-industry-map.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/prepare-industry-map.mjs",
+        "specifier": "node:child_process",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/prepare-industry-map.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/prepare-industry-map.mjs",
+        "specifier": "ajv/dist/2020.js",
+        "form": "static-import",
+        "line": 8
+      },
+      {
+        "from": "podcast/tools/lib/card-output-applicability.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/card-output-applicability.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/ep62-reselection.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/ep62-reselection.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/ep62-reselection.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/lib/ep62-reselection.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 8
+      },
+      {
+        "from": "podcast/tools/preflight-new-call.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 10
+      },
+      {
+        "from": "podcast/tools/preflight-new-call.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 11
+      },
+      {
+        "from": "podcast/tools/preflight-new-call.mjs",
+        "specifier": "node:fs/promises",
+        "form": "static-import",
+        "line": 12
+      },
+      {
+        "from": "podcast/tools/preflight-new-call.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 13
+      },
+      {
+        "from": "podcast/tools/preflight-new-call.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 14
+      },
+      {
+        "from": "podcast/tools/preflight-new-call.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 15
+      },
+      {
+        "from": "podcast/tools/lib/strategy-governance.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/q1-sector-confirmation.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/q1-sector-confirmation.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/q1-sector-confirmation.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/biaotai-seat-policy.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/biaotai-seat-policy.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/biaotai-seat-policy.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/biaotai-seat-policy.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/ep62-promotion-state.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/ep62-promotion-state.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/ep62-promotion-state.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/ep62-promotion-state.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/ep62-copy-cleanup.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/ep62-copy-cleanup.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/ep62-copy-cleanup.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/ep62-copy-cleanup.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-cleanup-text.mjs",
+        "specifier": "node:module",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-cleanup-text.mjs",
+        "specifier": "node:util",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-cleanup-text.mjs",
+        "specifier": "parse5",
+        "form": "literal-require",
+        "line": 8
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-cleanup-text.mjs",
+        "specifier": "parse5",
+        "form": "literal-require",
+        "line": 50
+      },
+      {
+        "from": "podcast/tools/lib/friday-copy-cleanup-text.mjs",
+        "specifier": "parse5",
+        "form": "literal-require",
+        "line": 89
+      },
+      {
+        "from": "podcast/tools/lib/card-writer-lease.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/card-writer-lease.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/card-writer-lease.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/collect-candidate-financials.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 43
+      },
+      {
+        "from": "podcast/tools/collect-candidate-financials.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 44
+      },
+      {
+        "from": "podcast/tools/collect-candidate-financials.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 45
+      },
+      {
+        "from": "podcast/tools/collect-candidate-financials.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 46
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 37
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 38
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 39
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.mjs",
+        "specifier": "node:child_process",
+        "form": "static-import",
+        "line": 40
+      },
+      {
+        "from": "podcast/tools/promote-friday-events.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 17
+      },
+      {
+        "from": "podcast/tools/promote-friday-events.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 18
+      },
+      {
+        "from": "podcast/tools/promote-friday-events.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 19
+      },
+      {
+        "from": "podcast/tools/promote-friday-events.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 20
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 12
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 13
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 14
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "node:child_process",
+        "form": "static-import",
+        "line": 15
+      },
+      {
+        "from": "podcast/tools/run-podcast-inbox-job.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 16
+      },
+      {
+        "from": "podcast/tools/lib/cowork-handoff-receipt.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 20
+      },
+      {
+        "from": "podcast/tools/lib/cowork-handoff-receipt.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 21
+      },
+      {
+        "from": "podcast/tools/lib/cowork-handoff-receipt.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 22
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 13
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 14
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 15
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 16
+      },
+      {
+        "from": "podcast/tools/run-cowork-handoff.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/run-cowork-handoff.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/run-cowork-handoff.mjs",
+        "specifier": "node:child_process",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/run-cowork-handoff.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/podcast-source-freeze.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 9
+      },
+      {
+        "from": "podcast/tools/lib/podcast-source-freeze.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 10
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "node:assert/strict",
+        "form": "static-import",
+        "line": 19
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 20
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 21
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "node:os",
+        "form": "static-import",
+        "line": 22
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 23
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "node:child_process",
+        "form": "static-import",
+        "line": 24
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "node:url",
+        "form": "static-import",
+        "line": 25
+      },
+      {
+        "from": "podcast/tools/lib/podcast-web-session.test.mjs",
+        "specifier": "node:test",
+        "form": "static-import",
+        "line": 26
+      },
+      {
+        "from": "podcast/tools/testlib/industry-season-fixture.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/testlib/industry-season-fixture.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.test.mjs",
+        "specifier": "node:assert/strict",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.test.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.test.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.test.mjs",
+        "specifier": "node:os",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.test.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.test.mjs",
+        "specifier": "node:child_process",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/cowork-session-guard.test.mjs",
+        "specifier": "node:test",
+        "form": "static-import",
+        "line": 7
+      },
+      {
+        "from": "podcast/tools/lib/author-resume-authority.test.mjs",
+        "specifier": "node:test",
+        "form": "static-import",
+        "line": 1
+      },
+      {
+        "from": "podcast/tools/lib/author-resume-authority.test.mjs",
+        "specifier": "node:assert/strict",
+        "form": "static-import",
+        "line": 2
+      },
+      {
+        "from": "podcast/tools/lib/author-resume-authority.test.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/author-resume-authority.test.mjs",
+        "specifier": "node:os",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/author-resume-authority.test.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 5
+      },
+      {
+        "from": "podcast/tools/lib/author-resume-authority.test.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 6
+      },
+      {
+        "from": "podcast/tools/lib/author-resume-authority.mjs",
+        "specifier": "node:fs",
+        "form": "static-import",
+        "line": 3
+      },
+      {
+        "from": "podcast/tools/lib/author-resume-authority.mjs",
+        "specifier": "node:path",
+        "form": "static-import",
+        "line": 4
+      },
+      {
+        "from": "podcast/tools/lib/author-resume-authority.mjs",
+        "specifier": "node:crypto",
+        "form": "static-import",
+        "line": 5
+      }
+    ],
+    "nonliteral_dynamic_import_sites": [
+      {
+        "path": "podcast/tools/lib/research-news-sources.mjs",
+        "line": 116,
+        "kind": "nonliteral import; runtime closure not attested"
+      }
+    ],
+    "missing_literal_paths": [],
+    "not_covered": [
+      "runtime fs reads/config/assets/episode state",
+      "computed import/require/template-generated subprocess imports",
+      "node_modules transitive implementation",
+      "Cloud Node/external environment"
+    ],
+    "cloud_rule": "Use only sealed original imports and six new owned files. New dependency/import or mutation of accepted baseline requires Root metadata reconciliation before validation; no new user authorization implied."
+  },
+  "planned_new_source_files": [
+    {
+      "path": "podcast/tools/lib/podcast-native-writer.mjs",
+      "base_present": false,
+      "git_blob_oid": null,
+      "sha256": null,
+      "pin_rule": "must exist before first validation; controller captures actual before/executed/after bytes"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-native-json.mjs",
+      "base_present": false,
+      "git_blob_oid": null,
+      "sha256": null,
+      "pin_rule": "must exist before first validation; controller captures actual before/executed/after bytes"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-native-writer-kernel.test.mjs",
+      "base_present": false,
+      "git_blob_oid": null,
+      "sha256": null,
+      "pin_rule": "must exist before first validation; controller captures actual before/executed/after bytes"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-native-json.test.mjs",
+      "base_present": false,
+      "git_blob_oid": null,
+      "sha256": null,
+      "pin_rule": "must exist before first validation; controller captures actual before/executed/after bytes"
+    },
+    {
+      "path": "podcast/tools/testlib/native-writer-kernel-fixture.mjs",
+      "base_present": false,
+      "git_blob_oid": null,
+      "sha256": null,
+      "pin_rule": "must exist before first validation; controller captures actual before/executed/after bytes"
+    },
+    {
+      "path": "podcast/tools/testlib/native-writer-kernel-worker.mjs",
+      "base_present": false,
+      "git_blob_oid": null,
+      "sha256": null,
+      "pin_rule": "must exist before first validation; controller captures actual before/executed/after bytes"
+    }
+  ],
+  "accepted_source_pins": [
+    {
+      "path": "package-lock.json",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "2a6e73c363499d1cde4a85e7df848385d8b3cd0f",
+      "git_mode": "100644",
+      "bytes": 4729,
+      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "package.json",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "b5b24f6285e64766d08b46b518624702ff26d3ae",
+      "git_mode": "100644",
+      "bytes": 12991,
+      "sha256": "9f7ff5a03fd453c083835fb7004fa00652a4ad12d214bccf106730f8ad1c787f",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "19ff9cc83eb5150925b20e6fa4fcdd9865b1f360",
+      "git_mode": "100644",
+      "bytes": 158930,
+      "sha256": "fb348ab8b0ccb860f0caf9c9fede3622e969d0d9d8cb0f2997bafef3f4405207",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/build-research-market-history.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "debcba4a0974c8cd3f9f067157c8c38cc734f1bd",
+      "git_mode": "100644",
+      "bytes": 16757,
+      "sha256": "6e87118744ba230e2ab5fdd068a2836227cfcf615350e5c8313d61bf22986583",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "bdb6279989acd527b501488a6a06bdbe53d2565f",
+      "git_mode": "100644",
+      "bytes": 13694,
+      "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/check-cowork-staged.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "ddc1a059f19ecda9553c71169ef46867d153a857",
+      "git_mode": "100644",
+      "bytes": 23535,
+      "sha256": "ebab97ebc8a740e21b1dea50de695294ee9f917e1d1350959418ba66aa2b82f6",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/check-editorial-intake.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "31dedeb8b3e2ce30a64fc928273846b60a5cea12",
+      "git_mode": "100644",
+      "bytes": 48501,
+      "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/check-friday-events.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "f1289801d9c22d2f6585f1bf8512c4199743ec27",
+      "git_mode": "100644",
+      "bytes": 38284,
+      "sha256": "7b2c2cb82ac2f1519d0b96494683055e663d7a8365d4bb155205d723139a786e",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/check-industry-map-curriculum.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "0b8ede309ab6076ade1d47fded543f413d1e57cb",
+      "git_mode": "100644",
+      "bytes": 20814,
+      "sha256": "cb5baa473d904188cab003d12efcebf602f8a80fec27db4aa524af47bc92cbf6",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/check-post-close-witness.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "ae2a609e6f71a84f2a24c0211727179bbb6208df",
+      "git_mode": "100644",
+      "bytes": 8460,
+      "sha256": "cfa443f633358741d87f6f8eaf6ac321929da9d83a6bdb67a890be1d995574a5",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/check-production-receipt.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "7bf6df407d9989e9ffaeb4d648cd28918c279148",
+      "git_mode": "100644",
+      "bytes": 13920,
+      "sha256": "a7f2755ba604a4963db417db6f04332966c823509afb28fd5dc8843ea5ee72b0",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/check-replay-isolation.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "cfc88ba031a85162185851b0ec11b45074e8643d",
+      "git_mode": "100644",
+      "bytes": 5016,
+      "sha256": "51c02294760f7c8049943e079e3bcedf08c4e864dc93ede42929e09df4bae55e",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/check-research-mainline-strategy.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "0a8012b6d64c3b9d8b813c1f5da2f7a80f9b344f",
+      "git_mode": "100644",
+      "bytes": 24506,
+      "sha256": "3acaaeda25cd1efebac9dd388249159ab656d3feb0034e948766011d89d06d32",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/collect-candidate-financials.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "62280c577c3ca2e42d8499ce0cac6454b24537ab",
+      "git_mode": "100644",
+      "bytes": 61373,
+      "sha256": "7f5be18c51ea5868ec4f22ee20d660696edf2b65aa7fe956f363c60f6cf806e2",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/collect-research-documents.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "f8ef1d0507b22bfc901d6360449066c774b3d7d2",
+      "git_mode": "100644",
+      "bytes": 11367,
+      "sha256": "0d16060021f003b3925b4751ac745b0bd8eac8ca6b26461d850ad62a91d7485e",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "3a57113ced0b4dedbc86e4e825f95e2508a748aa",
+      "git_mode": "100644",
+      "bytes": 28537,
+      "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/collect-reveal-scan.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "3ca19b5ba7c3debb028aaa6aebf668419e00d0b6",
+      "git_mode": "100644",
+      "bytes": 86017,
+      "sha256": "85c3be1ba0d373395b33c4af20f3f7c346daf5b01e0b840a3360f8c3d0753e72",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/cowork-session-guard.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "754f14a83cd7ee271f8f925176764b9fa47b1063",
+      "git_mode": "100644",
+      "bytes": 15104,
+      "sha256": "394c7ddf3a09975923e34695edec151c0c81a4e6bc49f1703552ae2a7b30ec1e",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/cowork-session-guard.test.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "d4ad7415fc4cde436109d0d908582e3035d4f970",
+      "git_mode": "100644",
+      "bytes": 25820,
+      "sha256": "a3159bd4d92fc93c37699d229895878147324b0eb216da1811e375a6b5a789ed",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/audience-tone-contract.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "b3dc67752a6d7f7a099bcaaee6351400664d4009",
+      "git_mode": "100644",
+      "bytes": 93530,
+      "sha256": "cb8622c9c442984b7d9b81e82545189c9a0c7e61bab2386216867db549f134b4",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/author-resume-authority.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "cd9b63d3f62e68211fac507f5e9ee8f1003a7640",
+      "git_mode": "100644",
+      "bytes": 6097,
+      "sha256": "854721145ad483bcee2e7a505fcd65686a5fb77dbe3be05c0b4e0b5c83738050",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/author-resume-authority.test.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "d362ccefa512b69ec6f685972eb32b45c107ce29",
+      "git_mode": "100644",
+      "bytes": 3402,
+      "sha256": "64d3c6674b6423d5754487ca7cb3fcc2c72fc6633969c88e565d96b9c5aa7883",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/biaotai-preview-complete.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "6194be7b59cc7b4d7bbf151494a315670adef3e7",
+      "git_mode": "100644",
+      "bytes": 6950,
+      "sha256": "85914a11333c2ca05cb18db867fd094cb1cf9f8643a36cadc3f8a736e6f79839",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/biaotai-seat-policy.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "183d08ac4b1057fa552de76f013d963b93886066",
+      "git_mode": "100644",
+      "bytes": 5925,
+      "sha256": "a626153d0ae7f313ded0c854b2eb135ab2e97d2b70e67ac084abfeda271ed490",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/bound-method-roles.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "9560f983797ddb0d1c88fa74129e3ca166ca7e7e",
+      "git_mode": "100644",
+      "bytes": 2097,
+      "sha256": "5bb2d89db3fb8cae2a5341ea5bd1eec49174b12b74ddf553619d5b0e958c5c30",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/bound-method-snapshots-read.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "8ff89381daeea689dc64b303005c2a5aed2508e2",
+      "git_mode": "100644",
+      "bytes": 5048,
+      "sha256": "b89ff1e4a76454e975e1f80a1edc0b19c679a7156cb965b6b5e595a35ea2b8a2",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/bound-method-snapshots.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "d175ea5bf0afdb9eb096afde2d1a7eecf7097a1a",
+      "git_mode": "100644",
+      "bytes": 4050,
+      "sha256": "ba3fefcc5daed72d60964d984c84fd1757bf55f6eeff6a8dd70a779b04e54f67",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/card-artifact-classification.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "ecfc9195ebfa5e37daff56733eeef1916f97f4e4",
+      "git_mode": "100644",
+      "bytes": 2028,
+      "sha256": "1cb32d07ee1e8b48fc592593070dd19409bb6b0240272607222bd5433132899c",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/card-font-paths.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "293d5ac56867ae6d5102aed96cc2cc15d31abf00",
+      "git_mode": "100644",
+      "bytes": 1218,
+      "sha256": "7b95ab67ec81d69a08b4cae46fd96109948f581951c66319235ba4e248df7e65",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/card-output-applicability.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "d0a7cc3f3cc4c0624b8d44ebdb06639580735b23",
+      "git_mode": "100644",
+      "bytes": 4224,
+      "sha256": "b7381e118b9308bce42c72c78ccb7c0fd8f081cf58c9b19d5582e3b44f453a73",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/card-registry-source.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "cc79b5d8dc3c9c5c63ae5de0ce3ff4c251ccaecd",
+      "git_mode": "100644",
+      "bytes": 3682,
+      "sha256": "3c57f33cdd9fd4ea0a0922575de9ae85db6f27504fe700130520ba0e9babdcdd",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/card-source-preview.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "d059b303788fb44467d74bf63355acd0927afbe0",
+      "git_mode": "100644",
+      "bytes": 2634,
+      "sha256": "93da1371cd7fb6d392241a8484d496c6c65f5049d75e25d4e25651232ee88a9f",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/card-writer-lease.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "10c91ea3830f3ba7b2c7ed9f34ef7c8e5929246d",
+      "git_mode": "100644",
+      "bytes": 2087,
+      "sha256": "3fe26472a522e03cccf22981c213ed414f8e77348d59c4a11c2c68d235cce1b4",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "d573452378357467d984011f3a6f91aa2942e1c8",
+      "git_mode": "100644",
+      "bytes": 13541,
+      "sha256": "9f4972b7597125865ee191416c2ce1fce1db42d14fff4804f5408c35ea11bf01",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-editorial-review.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "75f049e48bed7e306635a699a495e28c4966dcf3",
+      "git_mode": "100644",
+      "bytes": 6870,
+      "sha256": "6aef1564df45952156e2544abdd28ff3628af6cf19911fcb18d362b4d87bff0e",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-handoff-receipt.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "1e74fb32ce742d6116c5e6de03c7ef5ebbce50f4",
+      "git_mode": "100644",
+      "bytes": 26109,
+      "sha256": "eca7843c1677198f20574c6882c6437b52373ebf29a229ca86b3e0fce8c35793",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-style.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "7ff0d0892f2c6c36df86d5143fc1ea435af0447f",
+      "git_mode": "100644",
+      "bytes": 7638,
+      "sha256": "d71ded61d99d97f600a55fc8a0839b348b9e1f0e624aebf3a03a489e45037f5d",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/disclosure-ledger.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "d05469edbbaf62db0ad6bdb98a5820b47e3dd40a",
+      "git_mode": "100644",
+      "bytes": 13035,
+      "sha256": "148061244556095f8e29ede4af464004cc0cfe71a9f82a6671d76a3fed877424",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/disclosure-stock-name.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "cd029279a8270ceabb30099c0d1eac3f1d6405ca",
+      "git_mode": "100644",
+      "bytes": 527,
+      "sha256": "2c1b315c7b15d83b2f50032e62f41aa87b9fb4ccddccb18df068b5de2db57db9",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/editorial-intake.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "7e0af8c6696b3d9c01766154755ce7f8e8ac89cf",
+      "git_mode": "100644",
+      "bytes": 34162,
+      "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/ep62-copy-cleanup.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "0471b323d5408163f21d5331df62b04646c69307",
+      "git_mode": "100644",
+      "bytes": 17436,
+      "sha256": "5a0bb90cf9b670bca1b8b75693b29eec457e36e22319474e8efcb9b6ef74be7b",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/ep62-promotion-state.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "c2e0c0527369b23a7454aad1fe931112aad5114f",
+      "git_mode": "100644",
+      "bytes": 3786,
+      "sha256": "7365892117f7310d48061d82d28b56ba81fbce226bc206e43fe6c489e9b84547",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/ep62-reselection.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "049eb57360e1c6d7fd881d0fc7adbfcb59db8706",
+      "git_mode": "100644",
+      "bytes": 28041,
+      "sha256": "cc037c678baf6320f7f6d3283a12117336854ae6ef1e02a3b641f162bba64719",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/episode-artifacts.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "9bd57596608ebc286868c21044ff0a9e6caac3c3",
+      "git_mode": "100644",
+      "bytes": 6491,
+      "sha256": "04e45807fbce090c8136e26885a5c6f80176e4ab6e94f04ccbe8be1768680b4c",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/episode-contract.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "391f8407605ac26fa67811a1c69198f7b0478892",
+      "git_mode": "100644",
+      "bytes": 20287,
+      "sha256": "e7c38dc10affa9485b7163544db7d498a29b68e83fd1251e3bf3dea64f782e55",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/event-runtime-scope.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "77477ba10d186f145f2256f53183910ddc42ab79",
+      "git_mode": "100644",
+      "bytes": 23322,
+      "sha256": "f18a53747479a23d96e37c65ef4280a4f7a9bff0995855ce8f3d10e02750bc1c",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/forward-valuation-contract.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "58cbc301f6d6779db6ed935ac6c59fdd64b3a278",
+      "git_mode": "100644",
+      "bytes": 43487,
+      "sha256": "0cd3f1b248163f1a90573a23ec506c1ac209df1b9b5c743ad391d2468f74079e",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-archive-write-once.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "d733e4638c9708d2fefff93a06acaf7e06e7c0d9",
+      "git_mode": "100644",
+      "bytes": 3909,
+      "sha256": "cb8ad4a7af10ae787e92c1ea2d3b67c6502be288a79d667fa63a3c14b78e0c2f",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-card-generation.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "510b05ee96ec02f70e596d3835e2fff5e0055fc7",
+      "git_mode": "100644",
+      "bytes": 17514,
+      "sha256": "86315ff62fbafb826119254e608fb96b0d34aa6c1c9f76e431cddecff245bde5",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-cards-policy.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "cc6df0c13d1db17a3a35315b811c64bf31c13e3e",
+      "git_mode": "100644",
+      "bytes": 5129,
+      "sha256": "b97c80b0f96fc4afbd63e197a076894f01aeec056fbdfe92648ebe4a8a8895b5",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-companion-candidate.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "d08da7a9974a965fee5231f7d881d60a76d7d012",
+      "git_mode": "100644",
+      "bytes": 3359,
+      "sha256": "f7693a266a4ad9ead614b4abe4242cff4fb3d98640f085294aeb2e55b18fc681",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-companion-promotion.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "c7dd3464d508e39e4082b4abc99893c8960560f2",
+      "git_mode": "100644",
+      "bytes": 22772,
+      "sha256": "e0a5d6dabe70593e495b58318143b14865379503e096078bc26b0487be642049",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-copy-amendment.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "f3868913ba38c53aa67537d891689d20c2d608b4",
+      "git_mode": "100644",
+      "bytes": 30201,
+      "sha256": "4c2db0585ac5c2740e9c57c513c4d703da7be40cfe75092eaf3effdcb3e9208f",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-copy-cleanup-text.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "54e968246a28ed6d45508491af566be63ec95280",
+      "git_mode": "100644",
+      "bytes": 8887,
+      "sha256": "06441e9bb3937131da4b44ab70e008acd47eea0b18bfe22ae5fb696ebfef468c",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-fixed-units.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "c75ee3f314398a0182d50912a96cd300067bca52",
+      "git_mode": "100644",
+      "bytes": 15854,
+      "sha256": "629f08bb17ebf149fbb4249b9a094cd6436d76cc57750a46e7db31c57224c1f3",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-release-markers.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "d1063ddf8a2d39dcf4261e4e5c6585f7d1975098",
+      "git_mode": "100644",
+      "bytes": 667,
+      "sha256": "c95b22cac3c4db6ec799174ef1d3b675d725d55815193afda860f45891b39910",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-repair-transaction.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "202dd53e85bae482a879a6642e190219c785e0e8",
+      "git_mode": "100644",
+      "bytes": 12295,
+      "sha256": "f8dbafcb875b05a2874e2bedab829d4bfde69a836a5f5867b9ad1ecca1178492",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-review-pair-journal.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "12262d526ba593ed547d8b97e10aa405aedec72a",
+      "git_mode": "100644",
+      "bytes": 17333,
+      "sha256": "7cf149179ab0506caae85b92cdd52ed8856a7d6f49c7d7ad73385b7e840d6fbd",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-source-bindings.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "a487286926111e36cb814645cbe813d26acf11a2",
+      "git_mode": "100644",
+      "bytes": 6737,
+      "sha256": "b8d06244aa0cf060451c535355c469df9beca1311b00583e864128ea67384c0c",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/friday-typed-repair-findings.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "118bf45536d42efa4092f243859f9b5334d5a0fb",
+      "git_mode": "100644",
+      "bytes": 11000,
+      "sha256": "90959907278feb4b6923de3b8bde315f89fa33ff1d3c8f81672cb3952020ec9b",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/industry-map-binding.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "d9c96fffce5b504e8c0b587f58e5399b3d437177",
+      "git_mode": "100644",
+      "bytes": 7436,
+      "sha256": "75d4f93e4837b6145dd9c36f2908184e4310e8d7901e5088ca00eb5a618347c4",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/industry-map-import-plan.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "90210a431855a38a4ccbfb4ef75130d8c18ed6a7",
+      "git_mode": "100644",
+      "bytes": 6646,
+      "sha256": "b361a7b31a2b82ad307e6cd2391b30853987fc140aa261d4e452c61aca3e0abc",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/market-closure.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "2072ff255a3b61c9587831cfc279e9518786df77",
+      "git_mode": "100644",
+      "bytes": 2509,
+      "sha256": "42a2cbf48e365a53856bf2aedc87d22f4df24d9f80f84e29ab97c3839c91b363",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/market-fetch.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "e59efa89d54f5aec125d65052e85e1f8714c0201",
+      "git_mode": "100644",
+      "bytes": 27296,
+      "sha256": "1fe348008183cdb5a146768480bc5809e88524974690e8c87f12ee4caed697ae",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/model-usage.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "247b097865091fd20c53fd3b8a5d5115ae61871f",
+      "git_mode": "100644",
+      "bytes": 2732,
+      "sha256": "0f9d2a18dfe52f90325148bf4726186a3d61c1b0c18c4de84fb2c1e741d04a0d",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/official-vm-transport.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "3068e8d1072bdb52ad096a7bd6ebf944c2ff8502",
+      "git_mode": "100644",
+      "bytes": 2373,
+      "sha256": "b9ae53315a10e6b4161c616a31b7c04fd1c380eac6908531f6510236531a1f2a",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-policy.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "fcfe20d9d395c969eebeecbcebc2a215c465d8f8",
+      "git_mode": "100644",
+      "bytes": 693,
+      "sha256": "a0c23cff57a34001cc6f152c01748dc5300389604c757a3862209432dbac84ba",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "25316484ddb319f3f484829528f76bf04c855132",
+      "git_mode": "100644",
+      "bytes": 7886,
+      "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "0e0e9351746daf5c0d3c5a502b15d0c46f13a4c3",
+      "git_mode": "100644",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "62c496cd64bfc1a510dd77c586dd831e9082df33",
+      "git_mode": "100644",
+      "bytes": 141052,
+      "sha256": "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/previous-friday.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "5c88811127e103f4dd602c93f042dc3b60a3641c",
+      "git_mode": "100644",
+      "bytes": 2111,
+      "sha256": "0016aaf5fb76861c232ee27e5c26066b4a7efc66198c71de5b256d9308e69158",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/production-receipt.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "9cfd173f8f0927a1bebfd3fb3153e24833dc9b4d",
+      "git_mode": "100644",
+      "bytes": 6574,
+      "sha256": "5a49f5a3346f6978da90decd4046a308241bf242917421d7a264b6508817812c",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/public-style-rules.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "c1db93d1c5592b59304bf43273c4c641f766d075",
+      "git_mode": "100644",
+      "bytes": 2300,
+      "sha256": "720f04b055fd07460ae612555043b9acba3f249db8a75e67f9fbd2dc9dbfaba0",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/q1-sector-confirmation.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "69488a1904912c9797d1c42ecfccc9f4536b0ce7",
+      "git_mode": "100644",
+      "bytes": 36024,
+      "sha256": "4f6cd25be8499b27a8e2346f2dd45596363b65faef9f452eb08d1f71ee0ac614",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/recording-adaptation-chain.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "4c54cb4af5a9f95652cfdcf79ad370c8e61ceb42",
+      "git_mode": "100644",
+      "bytes": 6762,
+      "sha256": "474282f2827de3d4fec2de1c3be8086e11b50e79ad38c219acb8e14ccb4457d2",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/recording-checker-boundaries.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "9e26d0bef5b53b136fccd69f48463c78d33313e0",
+      "git_mode": "100644",
+      "bytes": 5500,
+      "sha256": "5471550b708c3bd6be1b05b82564da7affebc04e3ce8919466b450f1018d29c0",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/recording-draft-parser.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "9521eda0b3e6cb9a6e872a02af5a55a085f856b6",
+      "git_mode": "100644",
+      "bytes": 1400,
+      "sha256": "3da67161e1bb1bf84f361cb15e0efeeefa4cfaf0d1d571641c9f54b800295325",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/recording-text-correction-chain.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "37260e8f1ba6e1915a55d323a8a140e5bc13a30c",
+      "git_mode": "100644",
+      "bytes": 5118,
+      "sha256": "c10648fc4b3e13a473b91af6a3781bf1ad126e3d0fa1d17d4faf414ef95d9f6a",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/research-card-completion.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "04636d50fdf32f207e81f315ef0e8fad28b9086b",
+      "git_mode": "100644",
+      "bytes": 9687,
+      "sha256": "918153ee0fc71617746eae82a87c1b754bc211ee8c7542462fdb48f13bac1c1d",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/research-card-lane.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "9c8c02f7bc776c801fc13cc2b56e26cac3d41325",
+      "git_mode": "100644",
+      "bytes": 16865,
+      "sha256": "146c702fc2ac8c476bd5487cc2ca4ea2cbfdb1eea6ad39b50457beea3bb4fe2e",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-lineage.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "bf271a6d5843ec8427892cc0618f7508db09d6e8",
+      "git_mode": "100644",
+      "bytes": 6550,
+      "sha256": "e7b2f72259b3f90ae501f689b712665ebdb33120bd689277731fd9e7c9817637",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-price-evidence.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "0675dd6a2e7bac4f33d5d50a0b331274f69e5825",
+      "git_mode": "100644",
+      "bytes": 4145,
+      "sha256": "cb227a3e1adb359d0ce39a572090fd82ca8b64120ce209c0a168531817a984e6",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-raw-manifest.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "3d0d634a9e3ac12a5300ecf73926485bab06379d",
+      "git_mode": "100644",
+      "bytes": 5545,
+      "sha256": "50de8090aaa4ac355f0bf66dfc262f0b6bce708e5414fd428da241e02460581a",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-statuses.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "8f43c25d5261ecc5bcda4c038102b3768202d08c",
+      "git_mode": "100644",
+      "bytes": 195,
+      "sha256": "c1adf24de9eb41b07d5e7a5545789e9eb839f58d3df98c5cc5f2be0acc5c0bed",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/research-mainline-strategy.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "8afb06afa0358a1fb0c242c585b271dce11a299a",
+      "git_mode": "100644",
+      "bytes": 84746,
+      "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "1fd618d22f769e100e19a732c4e1dbfef7bfcef6",
+      "git_mode": "100644",
+      "bytes": 16361,
+      "sha256": "8a5ca116595054a8be3d76fc34dfdc3cef729b59fd4b8878e9768d11355a1d2d",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/reveal-daily-contract.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "dd9ea3db82876d3e3896d2b9ffede9f003bc2e1f",
+      "git_mode": "100644",
+      "bytes": 6915,
+      "sha256": "eb6490e81f2fb236ef2a8cc0b87a11aad15a64ac5fc7a320188b29bc7b549175",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/script-focus.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "4868dbbebf3722e8acb7d84dcbd9da24867fa7e8",
+      "git_mode": "100644",
+      "bytes": 19548,
+      "sha256": "adc463d61768ff0a511a3ac2e4fb09f8a80db4f44c1ecde08ae5fa324883ed6a",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/script-repetition.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "615c12beaf734979ab113ce91b7c52266c9e184c",
+      "git_mode": "100644",
+      "bytes": 7929,
+      "sha256": "b9083537a50f09100be5f60de2e66b036c7c2db03a388e6afb0e0fa6b810263b",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/shared-research.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "be082b2d1039072834cc4abf935ff2818fab96fc",
+      "git_mode": "100644",
+      "bytes": 17326,
+      "sha256": "5bf9b96fa445598959ceb4944c52264333b7e86599db6bc6cb42166f3ecdb23c",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/strategy-governance.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "e10fb69b78ac64cc92b7c31af4c4aaf897292857",
+      "git_mode": "100644",
+      "bytes": 20297,
+      "sha256": "b2ad4f5e6db20728396b477ff0f41aa6cb5b3e06a025a8a6af0f4bf33f304683",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/strict-number.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "db8a5b5e86e83df6be651ba97035c897a292cd6e",
+      "git_mode": "100644",
+      "bytes": 2013,
+      "sha256": "0162bccd3cff984104f373f977301706968d0d0a03c1a1c4317f6a6799002235",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "a604296fe83582475e506b8bbf951da607e8f523",
+      "git_mode": "100644",
+      "bytes": 20890,
+      "sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/transcript-authority.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "62df3fe8c22e0e8de6dae2cfefe8dc494685f360",
+      "git_mode": "100644",
+      "bytes": 17029,
+      "sha256": "a10a7d9da0f0ec20e36f8afdebe89447ce3ac94040c77bf7259f2badf365f62c",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/transcript-tiers.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "c46e69e8bb8e264730d78e64899487bc34b9ce06",
+      "git_mode": "100644",
+      "bytes": 1965,
+      "sha256": "6a501e2fa6d0ee31fc66225f31d0fd95434a1adfa26d88cb465502a3b116675c",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/voice-05-contract.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "c70373cde6bd95a3928579de2fb83ff59ed6711f",
+      "git_mode": "100644",
+      "bytes": 55558,
+      "sha256": "f393866a9b0bcff2c01361e137d4327884270bc92b7ba98e7be9add4600462a7",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/wednesday-market-projection.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "ba3064ab0410f1034d41639d0cb5f183c61a706f",
+      "git_mode": "100644",
+      "bytes": 28583,
+      "sha256": "78cceb91ec6a058fe8c5eb7f44135e0df17113b5be8ba2cbae674a4ec229bfc9",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/wednesday-sector-board.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "7336a925058ea74326c73b2911f32e604c1367a2",
+      "git_mode": "100644",
+      "bytes": 11700,
+      "sha256": "5efc1577db99b041b8ee86a18376076d84fb8ad4e8b45403f54498c9c6ede616",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/weekly-taiwan-watch-gate.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "f274d2a9be9ab9680ca32bf9139816c5d66f87bf",
+      "git_mode": "100644",
+      "bytes": 14971,
+      "sha256": "fc61c5ecafcf99666b416e91b70a5717ff6d27a950b4587e412594e033472c37",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/weekly-taiwan-watch-render.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "3c117eb1bbd809a67851080febae3757c019be84",
+      "git_mode": "100644",
+      "bytes": 23303,
+      "sha256": "5732de980bf788b57e46122524ff3b1da134104ce3bc608f3d9b19366bc936a8",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/weekly-taiwan-watch-visual-lock.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "809977a6205cc5a338a5b86f9660e0fc7aad06a1",
+      "git_mode": "100644",
+      "bytes": 8756,
+      "sha256": "b80d3c1ef3d04873a26a1f4e6b304f8e1fd637a88d4e66ca9ca29a8a32aa2325",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/weekly-taiwan-watch.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "d58f47a0b3b0bcdcd2d24bf2c24c34297c3cf149",
+      "git_mode": "100644",
+      "bytes": 51127,
+      "sha256": "28136432af8489506553059dc892de963a8f54c7890cb2da45d347ab54809617",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/lib/workspace-roots.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "0aa6aa52e48af74589466dc5258f4e001fbc38f6",
+      "git_mode": "100644",
+      "bytes": 1330,
+      "sha256": "062fb9f000c67f6f232a9e83576dd5b7366653efc92aca20396cbffe1b17fc35",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/preflight-new-call.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "6730e15500b27c8d0f972113ee7b5194610c147a",
+      "git_mode": "100644",
+      "bytes": 81654,
+      "sha256": "cba51392e2f3d479fd1478c7cdbd5135cc31f37c684248fb0a6f3d5676d821ba",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "4f416be46236eb6144b9dbc5427ea46ed771d0e6",
+      "git_mode": "100644",
+      "bytes": 25928,
+      "sha256": "a9a5381d1f2b66dabf924f5bcbb9d6ad5e1ee06b11e354a99cc87983ac59c543",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/prepare-industry-map.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "70f8323ac33c4bd11435661a97badc2486613ef2",
+      "git_mode": "100644",
+      "bytes": 19869,
+      "sha256": "2dfe3c5ea71378f4402f28d9da9255d6fbf7ec32be61fd2220ac636cff25754c",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/prepare-prior-debt.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "b430c6d081e9b0028be3d62885bfe718273eec9d",
+      "git_mode": "100644",
+      "bytes": 18757,
+      "sha256": "47b6779bc97176fc6bfc6c5df4f12d55757e23850de5101778e46b6d3b6e8bf6",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/promote-friday-events.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "4655a5c92ee210f8da9d55934a61ae417855798b",
+      "git_mode": "100644",
+      "bytes": 12111,
+      "sha256": "ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "42f498a1fb2d14949ade30b50bcef6d17153550a",
+      "git_mode": "100644",
+      "bytes": 23694,
+      "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/run-podcast-inbox-job.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "8675ee550c3d44bd424f2bc7440865b5d68391bb",
+      "git_mode": "100644",
+      "bytes": 41141,
+      "sha256": "d354bf865d0f476f0afd2c7cd7727a9395584d7159ba9fbf0cc8e03313358698",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/sync-tracking-universe.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "2fbb2f3eea9904066562f88c5463be1162658c2c",
+      "git_mode": "100644",
+      "bytes": 11226,
+      "sha256": "40bcc16dca1d0b772e33a9ecfe1e62da1d732efde700719ac7969f8974713682",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/testlib/industry-season-fixture.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "66146ecc7c59542f0ba72bf70e6795794fef75a4",
+      "git_mode": "100644",
+      "bytes": 4203,
+      "sha256": "b48f9ea480b926a333e5cde720e17235cd262853576f12e711ea1efc36c0c59c",
+      "read_method": "git cat-file --batch; no main product read"
+    },
+    {
+      "path": "podcast/tools/vendor/cowork-brief-validator.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "46cba6df75129ca9ba1dcf116c9b2f52a8a10bbd",
+      "git_mode": "100644",
+      "bytes": 254670,
+      "sha256": "ccb8c23702a93e2ed2c377073e81bd3b4c93e6eebec4775246b7ec13104ee95b",
+      "read_method": "git cat-file --batch; no main product read"
+    }
+  ],
+  "reference_only_parser_provenance": {
+    "path": "podcast/tools/lib/friday-typed-repair-findings.mjs",
+    "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+    "git_blob_oid": "118bf45536d42efa4092f243859f9b5334d5a0fb",
+    "git_mode": "100644",
+    "bytes": 11000,
+    "sha256": "90959907278feb4b6923de3b8bde315f89fa33ff1d3c8f81672cb3952020ec9b",
+    "read_method": "git cat-file --batch; no main product read"
+  },
+  "controller": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture.py",
+    "sha256": "5d21e60b614e0396d514d2f1fde98f4ca8182f1154d2de976a5cc3d8a7e02dc8",
+    "git_blob_oid_computed": "b2fb11452a71c19869288fcd3167d20d277114f7",
+    "engine": "node-test",
+    "no_execution_in_this_preparation": true
+  },
+  "capture_config": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-writer-kernel.capture.json",
+    "bytes": 6485,
+    "sha256": "96cced133dd93d841b27773f6b0e11050c2b14909776bb2576b718e2449f4205"
+  },
+  "node_version_metadata": {
+    "scope": "Root controller host metadata ONLY; not Cloud runtime proof",
+    "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+    "cwd": "/home/chenkuichen/app/jcv-podcast",
+    "argv": [
+      "node",
+      "--version"
+    ],
+    "node_executable": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "started_utc": "2026-10-26T18:47:38.694802+00:00",
+    "finished_utc": "2026-10-26T18:47:38.702045+00:00",
+    "exit": 0,
+    "stdout": "v24.13.1\n",
+    "stderr": "",
+    "stdout_bytes": 9,
+    "stdout_sha256": "adc2fc6c2cfc7713e5d938152d45594a33c82a28857fb99667a5a5388c399e1a",
+    "suite_invocations": 0,
+    "cloud_requirement": "Cloud must record its own exact node --version stdout; not a test suite, not node --check"
+  },
+  "reference_and_evidence_pins": [
+    {
+      "role": "UNACCEPTED_REFERENCE_ONLY",
+      "path": "podcast/tools/lib/podcast-native-writer.mjs",
+      "bytes": 27103,
+      "sha256": "29487576730fed3714bc69dc76acb4c6a5fd9fe481a13a69ed6e8369fa71a1bf",
+      "git_blob_oid": "89365ac29c3fe7945a70f3c54a9e161f679a0205",
+      "git_object_present_before_root_seed": true,
+      "origin": {
+        "git_tree": "90304b38036aa552fcc3252b88d3d63adbe401d9",
+        "git_blob_oid": "89365ac29c3fe7945a70f3c54a9e161f679a0205",
+        "read_method": "git cat-file --batch"
+      },
+      "encoding": "gzip+base64; gzip mtime=0",
+      "gzip_bytes": 6731,
+      "gzip_sha256": "1786692922eac07f2c9201f7c877f4680115ffc01c3c4d01d47880aad0d7debe"
+    },
+    {
+      "role": "UNACCEPTED_REFERENCE_ONLY",
+      "path": "podcast/tools/lib/podcast-native-phases.mjs",
+      "bytes": 19461,
+      "sha256": "31f55683a4ad392485e2739f3c24c9247407e08698b3f3a70f0172072ced1fe1",
+      "git_blob_oid": "e9226b04608a9ca41665dc52d82333b0ef40ab70",
+      "git_object_present_before_root_seed": true,
+      "origin": {
+        "git_tree": "90304b38036aa552fcc3252b88d3d63adbe401d9",
+        "git_blob_oid": "e9226b04608a9ca41665dc52d82333b0ef40ab70",
+        "read_method": "git cat-file --batch"
+      },
+      "encoding": "gzip+base64; gzip mtime=0",
+      "gzip_bytes": 4791,
+      "gzip_sha256": "bf619e4024181a0d0274c0153bb351e6a4766ee5b2eb5eb20b7702027e098868"
+    },
+    {
+      "role": "UNACCEPTED_REFERENCE_ONLY",
+      "path": "podcast/tools/lib/podcast-native-json.mjs",
+      "bytes": 1662,
+      "sha256": "0355ec95a8854a0272fec3ff2885f682285afc10e9e809255e3cc5d4da4239f0",
+      "git_blob_oid": "77f37b58bcd7e27b4a7b9c0602949be10bb4b8c3",
+      "git_object_present_before_root_seed": true,
+      "origin": {
+        "git_tree": "90304b38036aa552fcc3252b88d3d63adbe401d9",
+        "git_blob_oid": "77f37b58bcd7e27b4a7b9c0602949be10bb4b8c3",
+        "read_method": "git cat-file --batch"
+      },
+      "encoding": "gzip+base64; gzip mtime=0",
+      "gzip_bytes": 820,
+      "gzip_sha256": "e3230378842d9d2d0069adb7e81a1736a3f0f98c8978bc639f26e9facf6d2edd"
+    },
+    {
+      "role": "Pi source review",
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/foundation-kernel-source-review/report.md",
+      "bytes": 5470,
+      "sha256": "c3dd09aeaa449a43305a91e0c8d8be37bf913b0f24e27f2c06f38089424b74dc",
+      "git_blob_oid": "380c0055efd4a17b70f073af8df0c2a925db3111",
+      "git_object_present_before_root_seed": false,
+      "origin": {
+        "type": "Root-designated non-product evidence original",
+        "read_method": "exact evidence file, stable fd; no dirty product read",
+        "root_seed_will_materialize_blob": true
+      },
+      "encoding": "gzip+base64; gzip mtime=0",
+      "gzip_bytes": 3295,
+      "gzip_sha256": "79ddb658b692a8f8b8f5e010ffe122e103f7c0c851c86695e5da73dbf5f10405"
+    },
+    {
+      "role": "Root source audit",
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/foundation-source-audit.md",
+      "bytes": 6989,
+      "sha256": "2e2188f9209deb30bc8dc3e577b2fd66e9a7bf1d03206cfd06fd6a68487915f9",
+      "git_blob_oid": "61fc6bbc8187b8ca0677b6e80b2f07f6e865225e",
+      "git_object_present_before_root_seed": false,
+      "origin": {
+        "type": "Root-designated non-product evidence original",
+        "read_method": "exact evidence file, stable fd; no dirty product read",
+        "root_seed_will_materialize_blob": true
+      },
+      "encoding": "gzip+base64; gzip mtime=0",
+      "gzip_bytes": 4402,
+      "gzip_sha256": "4a85c2b1b620347ca05798cecedf5cb3c8aa09a39a7d1629e14c2d2e6f6fac49"
+    },
+    {
+      "role": "All twenty public command ledger",
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-native-foundation/native-event-recovery/public-validation-ledger-v2.json",
+      "bytes": 30392,
+      "sha256": "2b25e95cf74a326b11b7ab61d8012f8d4691360bd1fd3c6ef3968776a9044412",
+      "git_blob_oid": "c53a49626de24e96ec4acc19fcdfcd5ffb3d0846",
+      "git_object_present_before_root_seed": false,
+      "origin": {
+        "type": "Root-designated non-product evidence original",
+        "read_method": "exact evidence file, stable fd; no dirty product read",
+        "root_seed_will_materialize_blob": true
+      },
+      "encoding": "gzip+base64; gzip mtime=0",
+      "gzip_bytes": 7099,
+      "gzip_sha256": "03188cf10475503d5ec4ddca4e0f5a36b15d66746127df7ba7c8c7e3892aa9c9"
+    },
+    {
+      "role": "Native final public aggregate",
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-native-foundation/native-event-recovery/public-command-17.aggregate.txt",
+      "bytes": 23295,
+      "sha256": "f78dde89e830bfbe822b44cee3b962e35786e3a59d083c20d2899734decd8146",
+      "git_blob_oid": "4307521de852f19bc248fa5ace313b513d5c1c06",
+      "git_object_present_before_root_seed": false,
+      "origin": {
+        "type": "Root-designated non-product evidence original",
+        "read_method": "exact evidence file, stable fd; no dirty product read",
+        "root_seed_will_materialize_blob": true
+      },
+      "encoding": "gzip+base64; gzip mtime=0",
+      "gzip_bytes": 6768,
+      "gzip_sha256": "e64d0a2ef9c127453736c03ca3486a43e3fb6f8814bbecc8a22d0d68e7efff36"
+    }
+  ],
+  "authoritative_intent_contract": {
+    "owner": "Root",
+    "source": "Root separately sealed workorder/intent seven-field operation distinction",
+    "not_redefined_in_bundle": true
+  },
+  "bundle": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-writer-kernel-input-bundle.md",
+    "encoding": "complete per-artifact gzip+base64 with SHA/bytes",
+    "bundle_sha_pinned_by": "Root final seed, avoiding manifest/bundle circular hash"
+  }
+}
