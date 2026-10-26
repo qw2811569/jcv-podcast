@@ -1,0 +1,27 @@
+test_fixed_groups_and_cli_are_closed (__main__.StaticContracts.test_fixed_groups_and_cli_are_closed) ... ok
+test_product_diff_allowlist (__main__.StaticContracts.test_product_diff_allowlist) ... FAIL
+test_python_compiles_without_pyc (__main__.StaticContracts.test_python_compiles_without_pyc) ... ok
+test_retired_hosted_and_protected_pins (__main__.StaticContracts.test_retired_hosted_and_protected_pins) ... ok
+test_workflow_single_native_job_and_exact_commands (__main__.StaticContracts.test_workflow_single_native_job_and_exact_commands) ... ok
+test_early_spawn_failure_cleans_started_group (__main__.SupervisorContracts.test_early_spawn_failure_cleans_started_group) ... ok
+test_incomplete_evidence_and_cleanup_never_raise_green (__main__.SupervisorContracts.test_incomplete_evidence_and_cleanup_never_raise_green) ... ok
+test_primary_exit_seven_preserved_and_all_raw_collected (__main__.SupervisorContracts.test_primary_exit_seven_preserved_and_all_raw_collected) ... ok
+test_term_and_int_preserve_signal_exit_and_reap (__main__.SupervisorContracts.test_term_and_int_preserve_signal_exit_and_reap) ... ok
+test_three_child_barrier_overlap_isolation_and_binary_roundtrip (__main__.SupervisorContracts.test_three_child_barrier_overlap_isolation_and_binary_roundtrip) ... ok
+test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group (__main__.SupervisorContracts.test_timeout_kills_ignoring_child_and_grandchild_but_not_foreign_group) ... ok
+
+======================================================================
+FAIL: test_product_diff_allowlist (__main__.StaticContracts.test_product_diff_allowlist)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/jcv-podcast/scripts/ci/podcast-desktop-preflight.test.py", line 216, in test_product_diff_allowlist
+    self.assertEqual(set(changed), allowed, changed)
+AssertionError: Items in the second set but not the first:
+'.github/workflows/podcast-desktop-preflight-native.yml'
+'scripts/ci/podcast-desktop-preflight.py'
+'scripts/ci/podcast-desktop-preflight.test.py' : ['.github/workflows/podcast-desktop-preflight.yml', 'podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/ci-native-parallel.md']
+
+----------------------------------------------------------------------
+Ran 11 tests in 3.299s
+
+FAILED (failures=1)

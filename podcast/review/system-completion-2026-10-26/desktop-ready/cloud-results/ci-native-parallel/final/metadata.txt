@@ -1,0 +1,22 @@
+argv=python3 -I -B scripts/ci/podcast-desktop-preflight.test.py
+started_utc=2026-10-26T15:00:53.658721475Z
+started_monotonic=2134.72
+pid=6791
+Python 3.11.15
+v22.22.2
+0fe603f6ad64abadc865b4747ce1a92f6a04c13b8443168200cfaa81ca72e6e3  .github/workflows/podcast-desktop-preflight-native.yml
+7924ac3fcb666b275bceeef3d39bbc963d165063e5f17f6fb3cfa452b1be72f7  .github/workflows/podcast-desktop-preflight.yml
+331149e6527d02c4421775ea3314108090b965532d71efd4617df33b206edebc  scripts/ci/podcast-desktop-preflight.py
+99c7cb5bd74223e54a3eb102dda7ac08db372f046b911d1aa86a5ad138485cc0  scripts/ci/podcast-desktop-preflight.test.py
+fec9b0be246b8808be94f8a9ba7f917e09f3fa2f1a9735a205027bf41aa9cda5  .github/workflows/podcast-ci.yml
+311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94  .github/workflows/friday-operator-ci.yml
+a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101  scripts/ci/p3-wake.py
+6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb  scripts/ci/p3-guest.py
+f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e  scripts/ci/jcv-p3-ci-runner.service
+ce88ce65fec74cffc2364ae0cc4590bc1b9a7184cc958b3303acb859ee153679  scripts/ci/p3-runner-readback.py
+471df5f447347c482c9593e09490d22e754065640e0cae63bff360b84a274c65  podcast/tools/friday-ci-contract.test.mjs
+exit=0
+finished_utc=2026-10-26T15:00:59.167093395Z
+finished_monotonic=2140.23
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-parallel/final/stdout.txt
+b10d626abd4dfe792d27da065ec8f6a69c1ac276216f0e6df0be6f15cca28921  podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/ci-native-parallel/final/stderr.txt

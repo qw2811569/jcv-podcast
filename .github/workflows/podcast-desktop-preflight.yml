@@ -1,21 +1,6 @@
 name: podcast-desktop-preflight
 
 'on':
-  push:
-    branches: ['p3/desktop-*', 'review/desktop-*']
-    paths:
-      - 'podcast/tools/**'
-      - 'podcast/tests/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/podcast-desktop-preflight.yml'
-  pull_request:
-    paths:
-      - 'podcast/tools/**'
-      - 'podcast/tests/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/podcast-desktop-preflight.yml'
   workflow_dispatch:
 
 concurrency:
