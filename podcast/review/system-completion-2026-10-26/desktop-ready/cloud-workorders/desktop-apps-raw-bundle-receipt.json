@@ -1,0 +1,49 @@
+{
+  "schema": "podcast-apps-raw-bundle-receipt/v1",
+  "status": "DRAFT_PREPARED_ROOT_PI_REVIEW_REQUIRED_NOT_DISPATCHED",
+  "created_at_utc": "2026-10-26T18:27:56.943351+00:00",
+  "workorder": {
+    "path": "desktop-apps-raw.md",
+    "bytes": 7987,
+    "sha256": "46d99335efdca894ee91801e0cfe5f783595d5125d2ee795c66249221a2f72e1"
+  },
+  "contract": {
+    "path": "desktop-apps-raw-input-bundle.md",
+    "bytes": 12295,
+    "sha256": "5b8f84b5773416263dcb6dfa6bc153be293bf0b7a0f45d477ed68e219c625bad"
+  },
+  "inventory": {
+    "path": "desktop-apps-raw-inputs/manifest.json",
+    "bytes": 23871,
+    "sha256": "d211d7f861623f8f203ce1c33e42583f2175ea73352bb6dc70a0999339cce29b",
+    "entries": 57,
+    "source_bytes": 276241
+  },
+  "archive": {
+    "path": "desktop-apps-raw-inputs.tar.gz",
+    "bytes": 104150,
+    "sha256": "ac0b4084207a11cf94224fbab1f28da2b8b97c34b91c3a1ac480044e5ab86682",
+    "roundtrip_all_entries": true
+  },
+  "canary_raw": {
+    "file_id": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+    "bytes": 273,
+    "sha256": "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff",
+    "complete_native_b64_exact": true,
+    "old_unknown_receipts_unchanged": true
+  },
+  "model_calls": 0,
+  "network_calls": 0,
+  "formal_execution": 0,
+  "product_edits": 0,
+  "cloud_dispatches": 0,
+  "old_dev_used": "UNKNOWN",
+  "old_dev_remaining": "UNKNOWN",
+  "old_final": "RED_USED_1_REMAINING_0",
+  "new_scope_proposed": {
+    "dev_cap": 4,
+    "final_cap": 1,
+    "root_pi_cap": 1,
+    "not_execution_authorization": true
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "schema": "podcast-apps-raw-input-bundle/v1",
+  "status": "DRAFT_READY_FOR_ROOT_PI_REVIEW_NOT_DISPATCHED",
+  "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "source_adoption": 0,
+  "new_model_calls": 0,
+  "network_calls_for_preparation": 0,
+  "workorder_ref": {
+    "path": "desktop-apps-raw.md",
+    "bytes": 7987,
+    "sha256": "46d99335efdca894ee91801e0cfe5f783595d5125d2ee795c66249221a2f72e1"
+  },
+  "contract_ref": {
+    "path": "desktop-apps-raw-input-bundle.md",
+    "bytes": 12295,
+    "sha256": "5b8f84b5773416263dcb6dfa6bc153be293bf0b7a0f45d477ed68e219c625bad"
+  },
+  "entries": [
+    {
+      "path": "reference-only/command-ledger.json",
+      "bytes": 17211,
+      "sha256": "bdc1484dc00f7e640df233f79c30c6bb7be58427c9d4d8d313a6456e76fd87ed",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-apps-transport/recovery/command-ledger.json",
+      "role": "old_final_red_and_unknown_cap_preserved"
+    },
+    {
+      "path": "reference-only/final-provenance.json",
+      "bytes": 1612,
+      "sha256": "f6f8abcb138e2f0d4a7a1cf55373785dc33ea5496f31cd54ed7c3228e504bca6",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-apps-transport/recovery/final-provenance.json",
+      "role": "old_final_red_and_unknown_cap_preserved"
+    },
+    {
+      "path": "reference-only/podcast-apps-transport.README.md.reference.txt",
+      "bytes": 5732,
+      "sha256": "fdc19d6fbed8489ce88924f3f7e949122c461c9767b49e6b9830dac2600a9ba3",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-apps-transport/recovery/native/podcast/tools/podcast-apps-transport.README.md",
+      "role": "recovered_unaccepted_native_source_adoption_zero"
+    },
+    {
+      "path": "reference-only/podcast-apps-transport.py.reference.txt",
+      "bytes": 34351,
+      "sha256": "94a6c653a442d4dfab8ae9415d0ea25ce1bebea6f74fb87088a49388d216365d",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-apps-transport/recovery/native/podcast/tools/podcast-apps-transport.py",
+      "role": "recovered_unaccepted_native_source_adoption_zero"
+    },
+    {
+      "path": "reference-only/podcast-apps-transport.test.py.reference.txt",
+      "bytes": 9064,
+      "sha256": "aa09cae40143408b0a94d9eac7a9a24c62e1644dab94e4ad295eaa1e7cb04f86",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-apps-transport/recovery/native/podcast/tools/podcast-apps-transport.test.py",
+      "role": "recovered_unaccepted_native_source_adoption_zero"
+    },
+    {
+      "path": "reference-only/proof-visible-inventory.json",
+      "bytes": 4260,
+      "sha256": "029c2a985f03de6ef377138b939e9d49bdc06b6567bf0ff41e6d3db2639b895d",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-apps-transport/recovery/proof-visible-inventory.json",
+      "role": "old_final_red_and_unknown_cap_preserved"
+    },
+    {
+      "path": "reference-only/public-final.txt",
+      "bytes": 2734,
+      "sha256": "da8774d2ffe678145cc610f46a7c1420391ab090602743c7c2dbe5b8bdd0bdf0",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-apps-transport/recovery/public-final.txt",
+      "role": "old_final_red_and_unknown_cap_preserved"
+    },
+    {
+      "path": "reference-only/recovery-receipt.json",
+      "bytes": 6693,
+      "sha256": "ff2b44df7379550cbf8f36022b74a0accb47f554b7c349b3204027867c4f84c5",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-apps-transport/recovery/recovery-receipt.json",
+      "role": "old_final_red_and_unknown_cap_preserved"
+    },
+    {
+      "path": "source/apps-cloud-error-audit.md",
+      "bytes": 11265,
+      "sha256": "fa89fda46d72d259ede26510c67ef23b5be4ec24de2a365265f4a3ea8e6b070a",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/apps-cloud-error-audit.md",
+      "role": "read_only_reference"
+    },
+    {
+      "path": "source/apps-raw-upload-route.md",
+      "bytes": 4907,
+      "sha256": "0e4532d5c0412d63830ee23904b0f328a1477d42be243728612ae253450e604d",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/apps-raw-upload-route.md",
+      "role": "read_only_reference"
+    },
+    {
+      "path": "source/cloud-workorders/desktop-apps-transport.md",
+      "bytes": 14411,
+      "sha256": "3fd461a1af9cde29e4f5f773ef8acf6101f47b6f8140bbc1741d2f2bd14b4455",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-apps-transport.md",
+      "role": "read_only_reference"
+    },
+    {
+      "path": "source/cloud-workorders/desktop-transport-corrective.md",
+      "bytes": 10936,
+      "sha256": "ff5ade5a51fdc820ffebe56a4845b0062d19a5a65a77e0f5a0725cc499d73fa3",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-transport-corrective.md",
+      "role": "read_only_reference"
+    },
+    {
+      "path": "source/cloud-workorders/shared-desktop-contract.md",
+      "bytes": 9232,
+      "sha256": "86858d9fc7056946af818543169d5c4584d187082f70379a629501c8756efde9",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/shared-desktop-contract.md",
+      "role": "read_only_reference"
+    },
+    {
+      "path": "source/codex-apps-readback/dev-canary/receipt.json",
+      "bytes": 2326,
+      "sha256": "5cb7c108814d3590c0282a0be1ad74f66bd58c12a07416dc7738e0c310b5de78",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/dev-canary/receipt.json",
+      "role": "read_only_reference"
+    },
+    {
+      "path": "source/codex-apps-readback/dev-document-canary/final-readback.json",
+      "bytes": 2851,
+      "sha256": "f820035e0a48c1fca91a41f61b3b0a0d78d5ea43e813b5e6fa61802d76e56081",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/dev-document-canary/final-readback.json",
+      "role": "read_only_reference"
+    },
+    {
+      "path": "source/codex-apps-readback/drive-tool-schema-summary.json",
+      "bytes": 8030,
+      "sha256": "3403d2951c467926ddd136415643c403679de9db832e5ecbda72c5555ae88b59",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/drive-tool-schema-summary.json",
+      "role": "read_only_reference"
+    },
+    {
+      "path": "source/codex-apps-readback/installed-schema-subset.json",
+      "bytes": 5483,
+      "sha256": "b21c720bafd08090ff6f69cb354aa8d4958eeba58be61dbb906e6a6009e2a57c",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/installed-schema-subset.json",
+      "role": "read_only_reference"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/fixture-final/summary.json",
+      "bytes": 3094,
+      "sha256": "a385c3537ac74122e23258fcf3921b9d05ba8654e094c152c0cc7b195af4e31c",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/fixture-final/summary.json",
+      "role": "offline_diagnostic_fixture_only"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/formal-readonly-preparation.json",
+      "bytes": 896,
+      "sha256": "4b1fcb84e4105e6b2e789ab1e7ff6b965b2c3303ae308cd6fd71db37e5b11634",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/formal-readonly-preparation.json",
+      "role": "technical_receipt_not_product"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/00-run.intent.json",
+      "bytes": 776,
+      "sha256": "058b9ec58e2c8dcb5e6a0a3edad5098a068ba4efd3a49c0d711db18bc99cbed5",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/00-run.intent.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/01-create_post-01.intent.json",
+      "bytes": 430,
+      "sha256": "1f6fa0ddba459b09196ef910d49b64622db81f1707eee838da5fe1ee4debf291",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/01-create_post-01.intent.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/01-create_post-01.safe-response.json",
+      "bytes": 376,
+      "sha256": "5066c033bf76c3831a4b4f71fcef9837cdc201becbecbd2daee7069427456848",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/01-create_post-01.safe-response.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/02-blob_put-01.intent.json",
+      "bytes": 631,
+      "sha256": "678aef998a3252bce4afc003c6e5bfc9fbcd4f8d87db04393c4ec7882e5f5655",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/02-blob_put-01.intent.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/02-blob_put-01.safe-response.json",
+      "bytes": 259,
+      "sha256": "b94d13b3883d479935d6d44c8079083a48c803eb19b06d312c4a3cc2cb45dbdd",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/02-blob_put-01.safe-response.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/03-finalize_post-01.intent.json",
+      "bytes": 432,
+      "sha256": "66a8f1f54f9dbea7f7c763be6096a4efbca25efb55fa80b6a9292f1c2bdae7df",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/03-finalize_post-01.intent.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/03-finalize_post-01.safe-response.json",
+      "bytes": 602,
+      "sha256": "7464c2b4e7d7fbf2b13b4b9c361ebb6ee159895fb324d0adf9af3589f3ae14b8",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/03-finalize_post-01.safe-response.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/04-folder_metadata-01.intent.json",
+      "bytes": 307,
+      "sha256": "38bb5d6a4d020953184fe369826f34bab2ca8849659ec2876b1586d2ea8f749f",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/04-folder_metadata-01.intent.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/04-folder_metadata-01.safe-response.json",
+      "bytes": 877,
+      "sha256": "ab47e1e4d4b109d4d8853a52829aadfd50e1f6542780cfd81c60b7ac1a51bd4f",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/04-folder_metadata-01.safe-response.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/05-drive_upload_file-01.intent.json",
+      "bytes": 659,
+      "sha256": "722baa044954c3842023caface75302acf3a9d206927e7bb326fd345e2b8dc21",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/05-drive_upload_file-01.intent.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/05-drive_upload_file-01.safe-response.json",
+      "bytes": 1118,
+      "sha256": "ef66c27b7ad3b87d5d123114e4002c5d3d293c5fcb8abeebd34136b760ade3ff",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/05-drive_upload_file-01.safe-response.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/06-file_metadata-01.intent.json",
+      "bytes": 305,
+      "sha256": "65dd90938a65ad3e58bf1948f6e572eec3ed0559a5094d7db31772bc7e59d52e",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/06-file_metadata-01.intent.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/06-file_metadata-01.safe-response.json",
+      "bytes": 878,
+      "sha256": "239e4e4cef3ade63d324d265ecaa6fdf8e09f7675f02a2095da168c579d0924a",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/06-file_metadata-01.safe-response.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/07-raw_fetch-01.intent.json",
+      "bytes": 336,
+      "sha256": "32bb22bc1268c94f81d77515a8633197c8b78f1406ed9035bdcaa952b00ab9d3",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/07-raw_fetch-01.intent.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/07-raw_fetch-01.safe-response.json",
+      "bytes": 618,
+      "sha256": "cc6c1ef31d8dcff4b9b941d774d533ca6c0d91b628bde688d24236bddb5ea99f",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/07-raw_fetch-01.safe-response.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/99-result.safe.json",
+      "bytes": 729,
+      "sha256": "9d31c78bafbf6101a941a0d1be371b3e974fb56b11c2551af871588b32eb6822",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/99-result.safe.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/drive-created.safe.json",
+      "bytes": 150,
+      "sha256": "ada026e35c46b2e97a9b4de227262b542e2388ec4ed9a4f145122313c4f9e67a",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/drive-created.safe.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/live/preload-ready.safe.json",
+      "bytes": 263,
+      "sha256": "bf8685799cb0829974b935706f0064e4384f777352e978f5da02bf6c93f2a58e",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/live/preload-ready.safe.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/official-files-rust-v0.161.0.rs",
+      "bytes": 33624,
+      "sha256": "bd83df9da77924e417c605b9bc5ba8b92f0798e4c4fcd841bc0a0407d4bd1b48",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/official-files-rust-v0.161.0.rs",
+      "role": "technical_receipt_not_product"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/payload.snapshot.json",
+      "bytes": 273,
+      "sha256": "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/payload.snapshot.json",
+      "role": "technical_receipt_not_product"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/preparation-completion.json",
+      "bytes": 1480,
+      "sha256": "e1930c6cbf225ec1856b867ec89536e79d456f9e5ef124781b4e7ea50a702424",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/preparation-completion.json",
+      "role": "technical_receipt_not_product"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/preparation-pins.json",
+      "bytes": 811,
+      "sha256": "15a6f255ab370cd07bc52d29222fc92d9828ddbc360ec1a011ba6bb12ba56f7b",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/preparation-pins.json",
+      "role": "technical_receipt_not_product"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/protocol-matrix.md",
+      "bytes": 7104,
+      "sha256": "e8df579fc0dcd59e286dd7f5cf55c554ef9b6b6e91a569e9bb331cdbcce1cc16",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/protocol-matrix.md",
+      "role": "technical_receipt_not_product"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/raw-preload-probe.py",
+      "bytes": 31535,
+      "sha256": "16d69121a45bdeeb83d06532032e50c5312c1fbec1712569d75d4b9e24979f6f",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/raw-preload-probe.py",
+      "role": "technical_receipt_not_product"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/raw-readback-recovery-01.py",
+      "bytes": 4388,
+      "sha256": "2276192faac32fa7e0023295d39c9650798244dbec7560afa9a68cfd467fc55f",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/raw-readback-recovery-01.py",
+      "role": "technical_receipt_not_product"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/readback-recovery-01/00-intent.json",
+      "bytes": 793,
+      "sha256": "adc01a8dd009681e80c503baacf5d89ca43e1a1c059d42de124b0ccd307f88e1",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/readback-recovery-01/00-intent.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/readback-recovery-01/01-file_metadata-01.intent.json",
+      "bytes": 369,
+      "sha256": "625bf13711ff75b9cea5a350ad25ada74e07b05be797ef9c4be04b55a4e10ae2",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/readback-recovery-01/01-file_metadata-01.intent.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/readback-recovery-01/01-file_metadata-01.safe-response.json",
+      "bytes": 931,
+      "sha256": "b626ee3103724e3189a4aa9581f8c0b50406b6d32ed065ffb190cf684ff3a2ee",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/readback-recovery-01/01-file_metadata-01.safe-response.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/readback-recovery-01/02-raw_fetch-01.intent.json",
+      "bytes": 398,
+      "sha256": "739a03e57e8b821aea2241e016cb2663787d164f95832f575c0100cb5401310d",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/readback-recovery-01/02-raw_fetch-01.intent.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/readback-recovery-01/02-raw_fetch-01.safe-response.json",
+      "bytes": 2639,
+      "sha256": "80d241169c45d0c7588a6a07065bcd2db0b53e23776b6001a6205820cebdd746",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/readback-recovery-01/02-raw_fetch-01.safe-response.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/readback-recovery-01/99-readback.safe.json",
+      "bytes": 941,
+      "sha256": "10c7f4bcbd32eb2a55f40e8b1a7b007272dfda9f2bb7390028996c985fee907f",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/readback-recovery-01/99-readback.safe.json",
+      "role": "immutable_native_safe_response_or_intent"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/root-byte-readback.json",
+      "bytes": 2606,
+      "sha256": "42bcf1db72876c6f21ae41f126ec93ca45c0009fb605e393886f7f88169a2b1b",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/root-byte-readback.json",
+      "role": "technical_receipt_not_product"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/root-grant-RAW_PRELOAD_CANARY_20261027_1812Z.json",
+      "bytes": 1529,
+      "sha256": "523c6a8302dacc15f60ae52dbfa79bd62da90a6dd82255895ac306ae4386507c",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/root-grant-RAW_PRELOAD_CANARY_20261027_1812Z.json",
+      "role": "technical_receipt_not_product"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-preload-canary/root-grant.example.json",
+      "bytes": 1067,
+      "sha256": "0cd5013b6d0fcb37cd6a0508269d83105e4f8d6d8c22ee65d7c3c7e52d2258d9",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-preload-canary/root-grant.example.json",
+      "role": "technical_receipt_not_product"
+    },
+    {
+      "path": "source/codex-apps-readback/raw-upload-tool-public-metadata.json",
+      "bytes": 3499,
+      "sha256": "4d004b4cd5a5dae0271df5bc58a58f6ca0b9a459648eb9b5cd73a39252be85af",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/codex-apps-readback/raw-upload-tool-public-metadata.json",
+      "role": "read_only_reference"
+    },
+    {
+      "path": "source/formal-apps-document-readonly.json",
+      "bytes": 1719,
+      "sha256": "f1a251a71a3ea4484e06f03acecb6d472803291cfdb8911b185eaee20d2aa4e7",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/formal-apps-document-readonly.json",
+      "role": "read_only_reference"
+    },
+    {
+      "path": "source/transport-root-audit.md",
+      "bytes": 11189,
+      "sha256": "06fbee586a1a14c5724d1ff05ebd173ff882ed7efec33ca01d3b42ac4682f64a",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/transport-root-audit.md",
+      "role": "read_only_reference"
+    },
+    {
+      "path": "source/triad/transport-source-review/report.md",
+      "bytes": 4512,
+      "sha256": "915a4015f6ad436388f91c193f2d88d545c19141af8cf125a8bd0b2efc256686",
+      "source_repo_path": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/transport-source-review/report.md",
+      "role": "read_only_reference"
+    }
+  ]
+}

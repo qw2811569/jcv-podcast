@@ -1,0 +1,15 @@
+{
+  "unit": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-apps-raw",
+  "source_paths": [
+    "podcast/tools/podcast-apps-transport.py",
+    "podcast/tools/podcast-apps-transport.test.py",
+    "podcast/tools/podcast-apps-transport.README.md"
+  ],
+  "dev_tests": [
+    "podcast/tools/podcast-apps-transport.test.py"
+  ],
+  "final_tests": [
+    "podcast/tools/podcast-apps-transport.test.py"
+  ],
+  "engine": "python-script"
+}

@@ -1,0 +1,135 @@
+{
+  "schema": "podcast-apps-raw-addendum-input-manifest/v1",
+  "status": "READY_FOR_ROOT_SEED_SEAL_NOT_DISPATCHED",
+  "created_at_utc": "2026-10-26T18:50:31.538849+00:00",
+  "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "precedence": [
+    "desktop-apps-raw-root-release.md + desktop-apps-raw.capture.json",
+    "triad/apps-raw-protocol-review/report.md",
+    "desktop-apps-raw.md + immutable 57-entry input bundle"
+  ],
+  "entries": [
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-apps-raw.md",
+      "bytes": 7987,
+      "sha256": "46d99335efdca894ee91801e0cfe5f783595d5125d2ee795c66249221a2f72e1",
+      "role": "original_main_workorder_immutable"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-apps-raw-input-bundle.md",
+      "bytes": 12295,
+      "sha256": "5b8f84b5773416263dcb6dfa6bc153be293bf0b7a0f45d477ed68e219c625bad",
+      "role": "original_contract_immutable"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-apps-raw-inputs.tar.gz",
+      "bytes": 104150,
+      "sha256": "ac0b4084207a11cf94224fbab1f28da2b8b97c34b91c3a1ac480044e5ab86682",
+      "role": "original_lossless_57_entry_bundle_immutable"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-apps-raw-inputs/manifest.json",
+      "bytes": 23871,
+      "sha256": "d211d7f861623f8f203ce1c33e42583f2175ea73352bb6dc70a0999339cce29b",
+      "role": "original_57_entry_inventory_immutable"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-apps-raw-bundle-receipt.json",
+      "bytes": 1537,
+      "sha256": "4974731bc26b5daf515a842144645e44aa627b44ba7ddda7d0bd0453f079d154",
+      "role": "original_bundle_readback_receipt"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/apps-raw-protocol-review/report.md",
+      "bytes": 4741,
+      "sha256": "bdae6cdb2570041d632402c6ebcad3b6ba78b02e2541cb555fbb41bcef3fd79c",
+      "role": "original_pi_adopt_with_modifications"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/formal-apps-raw-readonly.json",
+      "bytes": 4399,
+      "sha256": "e2ade7c922a12279cfa32714e775bf9100aace55a49ec60c6c943c09ce8d01db",
+      "role": "latest_root_formal_own_login_raw_readonly_pass"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture.py",
+      "bytes": 10700,
+      "sha256": "5d21e60b614e0396d514d2f1fde98f4ca8182f1154d2de976a5cc3d8a7e02dc8",
+      "role": "root_owned_capture_controller_must_not_modify"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-apps-raw.capture.json",
+      "bytes": 459,
+      "sha256": "f2031a453dc9e09c7c7d7765ce1389c30f9e5313570056021f6e880cc6fd812e",
+      "role": "exact_closed_python_script_capture"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-apps-raw-root-release.md",
+      "bytes": 5974,
+      "sha256": "afe2b3d1a2d0605209c31220b7853c055ee763ea2efa09c7e3a3c6fcfafca1bd",
+      "role": "root_dispatch_addendum_supersedes_listed_conflicts"
+    }
+  ],
+  "original_bundle": {
+    "entries": 57,
+    "source_bytes": 276241,
+    "copied_or_repacked_this_turn": false,
+    "all_57_current_bytes_rechecked": true,
+    "main_workorder_and_contract_unchanged": true
+  },
+  "capture": {
+    "controller_sha256": "5d21e60b614e0396d514d2f1fde98f4ca8182f1154d2de976a5cc3d8a7e02dc8",
+    "manifest_sha256": "f2031a453dc9e09c7c7d7765ce1389c30f9e5313570056021f6e880cc6fd812e",
+    "engine": "python-script",
+    "unit": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-apps-raw",
+    "source_paths": [
+      "podcast/tools/podcast-apps-transport.py",
+      "podcast/tools/podcast-apps-transport.test.py",
+      "podcast/tools/podcast-apps-transport.README.md"
+    ],
+    "dev_cap": 4,
+    "final_cap": 1,
+    "root_pi_cap": 1,
+    "timeout_seconds": 900,
+    "dev_and_final_same_single_test": true,
+    "direct_test_compile_probe_filter_bypass_forbidden": true
+  },
+  "formal_raw": {
+    "source": "podcast/review/system-completion-2026-10-26/desktop-ready/formal-apps-raw-readonly.json",
+    "status": "PASS_FORMAL_OWN_LOGIN_RAW_BYTES_EXACT",
+    "file_id": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+    "bytes": 273,
+    "sha256": "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff",
+    "preview_is_not_raw_authority": true,
+    "models": 0,
+    "formal_writes": 0,
+    "not_desktop_or_source_acceptance": true
+  },
+  "memory_wire_bound": {
+    "max_member_bytes": 33554432,
+    "max_rpc_frame_bytes": 536870912,
+    "two_b64_two_6n_preview_plus_1mib_bytes": 493180248,
+    "headroom_bytes": 43690664,
+    "frame_cap_is_not_rss_cap": true
+  },
+  "prior_source": {
+    "source_adoption": 0,
+    "platform_status": "ERROR_DIFF_TOO_LARGE",
+    "final_status": "RED",
+    "final_used": 1,
+    "final_remaining": 0,
+    "dev_used": "UNKNOWN",
+    "dev_remaining": "UNKNOWN"
+  },
+  "this_docs_turn": {
+    "product_edits": 0,
+    "old_bundle_edits": 0,
+    "controller_edits": 0,
+    "models": 0,
+    "network_calls": 0,
+    "cloud_dispatches": 0,
+    "git_ref_changes": 0,
+    "source_test_runs": 0
+  },
+  "root_next": "Root verifies these pins, makes references available in the clean84 seed, seals exact commit/tree and dispatches. No execution is authorized by this input inventory itself."
+}
