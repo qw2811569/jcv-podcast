@@ -34,6 +34,11 @@ const writeJson = (file, value) => fs.writeFileSync(file, jsonBytes(value))
 const requestId = () => utc().replace(/[-:]/gu, '').slice(0, 15) + 'Z-' + crypto.randomBytes(8).toString('hex')
 const cancelValue = reason => ({ schema: 'podcast-native-writer-cancel/v1', reason })
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
+function boundedWait(promise, timeout) {
+  let timer
+  return Promise.race([promise, new Promise(resolve => { timer = setTimeout(() => resolve(null), timeout) })])
+    .finally(() => clearTimeout(timer))
+}
 class HarnessError extends Error {}
 class ProductViolation extends Error {}
 const errorValue = error => ({ name: error?.name, code: error?.code, message: String(error?.message ?? error),
@@ -128,7 +133,7 @@ class Worker {
     return null
   }
   async finish(timeout = this.finishBudget) {
-    const closed = await Promise.race([this.closePromise, delay(timeout).then(() => null)])
+    const closed = await boundedWait(this.closePromise, timeout)
     const harness = this.events.find(row => row.event === 'HARNESS_ERROR')
     if (harness || this.spawnError) throw new HarnessError('actual worker harness failure: ' + JSON.stringify(harness ?? this.spawnError))
     if (!closed) {
@@ -149,7 +154,7 @@ class Worker {
           current.argv.length !== this.argv.length || current.argv.some((value, at) => value !== this.argv[at])) throw new HarnessError('refuse kill of unverified pid/argv')
       this.killAttempts.push({ at: utc(), signal, identity: current, sent: this.child.kill(signal) })
     }
-    if (!await Promise.race([this.closePromise, delay(2000).then(() => null)])) throw new HarnessError('own worker not reaped')
+    if (!await boundedWait(this.closePromise, 2000)) throw new HarnessError('own worker not reaped')
   }
   async cleanup() {
     try {

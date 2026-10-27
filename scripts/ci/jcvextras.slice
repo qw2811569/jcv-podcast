@@ -1,0 +1,10 @@
+[Unit]
+Description=Combined P2/P3/P4 CI resource ceiling; P1 retains CPUs 0-5 / 24G
+[Slice]
+CPUAccounting=yes
+CPUQuota=200%
+AllowedCPUs=6-7
+CPUWeight=10
+MemoryAccounting=yes
+MemoryHigh=5G
+MemoryMax=6G
