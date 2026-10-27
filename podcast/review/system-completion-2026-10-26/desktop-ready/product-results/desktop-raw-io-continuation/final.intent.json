@@ -1,0 +1,14 @@
+{
+  "stage": "final",
+  "manifest_sha256": "67586c796863da1203cc9cd7f9b5389c1f28e8a1d7d291b11692d7a4813e5c12",
+  "controller_sha256": "949b2ded0a9678cd9cf6b5de0b4cb57b02ff41d1f8f4bc88a9cefd9fed1d669f",
+  "cwd": "/workspace/jcv-podcast",
+  "argv": [
+    "/root/.pyenv/versions/3.11.15/bin/python3.11",
+    "-I",
+    "-B",
+    "/workspace/jcv-podcast/podcast/tools/podcast-apps-transport.contract.test.py"
+  ],
+  "started_utc": "2026-10-27T07:12:32.303782+00:00",
+  "started_monotonic": 39343.33896526
+}

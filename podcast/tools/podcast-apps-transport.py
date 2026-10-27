@@ -186,11 +186,19 @@ def remote(index,digest):return f"p3r-{digest if index==0 else ''}" # replaced b
 def remote_name(mid,index,digest):return f"p3r-{mid}-{index:04d}-{digest}"
 
 def _auth(cfg):
-    home=pathlib.Path(cfg["codex_home"]); auth=decode(regular(home/"auth.json",1024*1024),"AUTH_INVALID",1024*1024)
+    home=pathlib.Path(cfg["codex_home"])
+    if home!=_effective_context_home():fail("CONFIG_HOME_MISMATCH")
+    auth=decode(regular(home/"auth.json",1024*1024),"AUTH_INVALID",1024*1024)
     try:tc=tomllib.loads(regular(home/"config.toml",1024*1024).decode())
     except Exception:fail("AUTH_CONFIG_INVALID")
-    if any(k in tc for k in("model_provider","store","profile","profiles","http_proxy","https_proxy","proxy")):fail("AUTH_CONFIG_UNSUPPORTED")
-    token=auth.get("access_token");account=auth.get("account_id")
+    if tc.get("cli_auth_credentials_store","file")!="file" or tc.get("profile"):fail("AUTH_CONFIG_UNSUPPORTED")
+    if tc.get("chatgpt_base_url",BASE).rstrip("/")!=BASE:fail("AUTH_CONFIG_UNSUPPORTED")
+    for name in("HTTPS_PROXY","HTTP_PROXY","ALL_PROXY","https_proxy","http_proxy","all_proxy"):
+        if os.environ.get(name):fail("AUTH_PROXY_UNSUPPORTED")
+    if os.environ.get("CODEX_CLOUD_TASKS_BASE_URL")not in(None,"",BASE):fail("AUTH_BASE_UNSUPPORTED")
+    tokens=auth.get("tokens")
+    if auth.get("auth_mode")!="chatgpt" or type(tokens)is not dict:fail("AUTH_INVALID")
+    token=tokens.get("access_token");account=tokens.get("account_id")
     if type(token)is not str or not token or type(account)is not str or not account:fail("AUTH_INVALID")
     return token,account
 def _http_connection(url):
@@ -222,45 +230,51 @@ def files_upload(cfg,name,raw,step,jroot):
     status,_=http_request("PUT",url,ph,raw,{"http","https"})
     if not 200<=status<300:fail("FILES_PUT_UNKNOWN",remote_write_may_have_occurred=True)
     exclusive(jroot,step+".put.outcome.json",canonical({"file_id":fid}))
-    request={}
+    request={"pdf_c2pa_create_request":json.loads(create)}if obj.get("pdf_c2pa_reservation")is True else{}
     retries=0
     while True:
         exclusive(jroot,f"{step}.finalize.{retries}.intent.json",canonical({"file_id":fid,"attempt":retries+1}))
         status,body=http_request("POST",BASE+"/files/"+urllib.parse.quote(fid,safe="")+"/uploaded",headers,canonical(request),{"https"})
         if 200<=status<300:
             out=decode(body,"FILES_FINALIZE_INVALID",MAX_RPC_FRAME)
-            if out.get("status")in("pending","processing"):
+            if out.get("status")=="retry":
                 retries+=1
                 if retries>=8:fail("FILES_FINALIZE_PENDING",remote_write_may_have_occurred=True)
                 time.sleep(.25);continue
-            provided=out.get("download_url")or out.get("url");pid=out.get("file_id",fid)
-            if type(provided)is not str or pid!=fid:fail("FILES_FINALIZE_INVALID",remote_write_may_have_occurred=True)
+            if out.get("status")!="success":fail("FILES_FINALIZE_INVALID",remote_write_may_have_occurred=True)
+            provided=out.get("download_url")
+            if type(provided)is not str or type(out.get("file_size_bytes",len(raw)))is not int or out.get("file_size_bytes",len(raw))!=len(raw):fail("FILES_FINALIZE_INVALID",remote_write_may_have_occurred=True)
             exclusive(jroot,step+".finalize.outcome.json",canonical({"file_id":fid,"attempts":retries+1}))
             return fid,provided
         fail("FILES_FINALIZE_UNKNOWN",remote_write_may_have_occurred=True,message=body.decode(errors="replace")[:4096])
 
 class AppServer:
     def __init__(self,binary):
+        self.p=None;self.seq=0;self.pending=bytearray();self.stderr=bytearray();self.thread=None;self.tools={}
         try:
             version=subprocess.run([binary,"--version"],capture_output=True,timeout=10,check=False)
             if version.returncode or version.stdout.decode(errors="replace").strip()!="codex-cli 0.161.0":fail("CONFIG_BINARY_VERSION_INVALID")
             self.p=subprocess.Popen([binary,"app-server","--stdio"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True,env={k:v for k,v in os.environ.items()if k in{"PATH","HOME","USER","LANG","LC_ALL","TMPDIR"}})
-        except TransportError:raise
-        except Exception:fail("APP_SERVER_START_FAILED")
-        self.seq=0;self.pending=bytearray();self.stderr=bytearray();self.thread=None;self.tools=set()
-        init=self.rpc("initialize",{"clientInfo":{"name":"podcast-apps-transport","version":"2"},"capabilities":{"experimentalApi":True,"explicitGatewayOauth":True,"requestAttestation":False}});self.notify("initialized",{})
-        start=self.rpc("thread/start",{"ephemeral":True,"approvalPolicy":"never","sandbox":"read-only"});self.thread=(start.get("thread")or{}).get("id")or start.get("threadId")
-        if type(self.thread)is not str or (type(start.get("thread"))is dict and start["thread"].get("ephemeral")is False):fail("APP_PROTOCOL_INVALID")
-        cursor=None;pages=0
-        while True:
-            inv=self.rpc("mcpServerStatus/list",{"threadId":self.thread,"limit":100,**({"cursor":cursor}if cursor else{})});pages+=1
-            if pages>100:fail("APP_INVENTORY_INVALID")
-            blob=canonical(inv).decode(errors="replace")
-            for x in("google_drive.upload_file","google_drive.get_file_metadata","google_drive.fetch"):
-                if x in blob:self.tools.add(x)
-            cursor=inv.get("nextCursor")or inv.get("next_cursor")
-            if not cursor:break
-        if self.tools!={"google_drive.upload_file","google_drive.get_file_metadata","google_drive.fetch"}:fail("APP_INVENTORY_DRIFT")
+            self.rpc("initialize",{"clientInfo":{"name":"podcast-apps-transport","version":"2"},"capabilities":{"experimentalApi":True,"explicitGatewayOauth":True,"requestAttestation":False}});self.notify("initialized",{})
+            start=self.rpc("thread/start",{"ephemeral":True,"approvalPolicy":"never","sandbox":"read-only"});self.thread=(start.get("thread")or{}).get("id")
+            if type(self.thread)is not str or start.get("thread",{}).get("ephemeral")is not True:fail("APP_PROTOCOL_INVALID")
+            inv=self.rpc("mcpServerStatus/list",{"threadId":self.thread,"limit":50,"detail":"toolsAndAuthOnly"})
+            servers=inv.get("data")
+            if type(servers)is not list or inv.get("nextCursor"):fail("APP_INVENTORY_INVALID")
+            selected=[x for x in servers if type(x)is dict and x.get("name")=="codex_apps"]
+            if len(selected)!=1 or type(selected[0].get("tools"))is not dict:fail("APP_INVENTORY_INVALID")
+            self.tools=selected[0]["tools"]
+            required={"google_drive.upload_file":"file_uri","google_drive.get_file_metadata":"fileId","google_drive.fetch":"url"}
+            for name,param in required.items():
+                item=self.tools.get(name);schema=item.get("inputSchema")if type(item)is dict else None
+                if type(item)is not dict or item.get("name")!=name or type(schema)is not dict or param not in schema.get("required",[])or param not in schema.get("properties",{}):fail("APP_INVENTORY_DRIFT")
+            if"file_uri"not in self.tools["google_drive.upload_file"].get("_meta",{}).get("openai/fileParams",[]):fail("APP_INVENTORY_DRIFT")
+        except BaseException as primary:
+            if self.p is not None:
+                try:self.close()
+                except BaseException as secondary:setattr(primary,"cleanup_secondary",type(secondary).__name__)
+            if isinstance(primary,TransportError):raise
+            fail("APP_SERVER_START_FAILED")
     def send(self,v):
         try:self.p.stdin.write(canonical(v)+b"\n");self.p.stdin.flush()
         except Exception:fail("APP_PROTOCOL_EOF")
@@ -295,6 +309,7 @@ class AppServer:
         if type(out)is not dict:fail("APP_TOOL_RESULT_INVALID")
         return out
     def close(self):
+        if self.p is None:return"NOT_STARTED"
         cleanup="REAPED"
         try:
             if self.p.stdin:self.p.stdin.close()
@@ -308,9 +323,10 @@ class AppServer:
                 try:os.set_blocking(s.fileno(),False);s.read(MAX_RPC_FRAME-len(self.stderr))
                 except Exception:pass
                 s.close()
+        if self.p.stdin and not self.p.stdin.closed:self.p.stdin.close()
         return cleanup
 def meta(app,fid):
-    out=app.tool("google_drive.get_file_metadata",{"file_id":fid,"fields":"id,name,mimeType,size,webViewLink,parents,trashed"});return out.get("file",out)
+    return app.tool("google_drive.get_file_metadata",{"fileId":fid,"fields":"id,name,mimeType,size,webViewLink,parents,trashed"})
 def metafields(v):return(v.get("id",v.get("file_id")),v.get("title",v.get("name")),v.get("mime_type",v.get("mimeType")),v.get("size",v.get("file_size_bytes")),v.get("parent_ids",v.get("parents")),v.get("url",v.get("webViewLink")),v.get("trashed",False))
 def fetch(app,url):
     out=app.tool("google_drive.fetch",{"url":url,"download_raw_file":True,"include_base64":True});b64=out.get("b64_string")or(out.get("structuredContent")or{}).get("b64_string")
@@ -330,13 +346,17 @@ def verify_remote(app,r,want):
     return raw
 def make_remote(app,cfg,jroot,prefix,index,raw,digest,app_mime):
     name=remote_name(prefix,index,digest);step=f"{identity(prefix)}.{index:04d}"
+    folder=meta(app,EXCHANGE)
+    if folder.get("id")!=EXCHANGE or folder.get("mime_type")!="application/vnd.google-apps.folder":fail("APP_METADATA_MISMATCH")
     fid,url=files_upload(cfg,name,raw,step,jroot)
     if not exclusive(jroot,step+".upload.intent.json",canonical({"file_id":fid,"remote_name":name})):fail("TRANSPORT_OUTCOME_UNKNOWN",remote_write_may_have_occurred=True)
     out=app.tool("google_drive.upload_file",{"file_uri":{"download_url":url,"file_id":fid},"parent_folder_id":EXCHANGE,"file_name":name,"mime_type":"application/octet-stream"})
     rid=out.get("id",out.get("file_id"));pre=out.get("preload_file_id",fid)
     if type(rid)is not str or not SAFE_ID.fullmatch(rid)or type(pre)is not str or not SAFE_ID.fullmatch(pre):fail("APP_FILE_ID_INVALID",remote_write_may_have_occurred=True)
     exclusive(jroot,step+".upload.outcome.json",canonical({"file_id":rid,"preload_file_id":pre}))
-    r={"index":index,"remote_name":name,"file_id":rid,"preload_file_id":pre,"encoding":"raw-bytes/v1","bytes":len(raw),"sha256":digest,"raw_ref":{"bytes":len(raw),"sha256":digest},"mime_type":app_mime}
+    observed=meta(app,rid);actual_mime=observed.get("mime_type",observed.get("mimeType"))
+    if actual_mime not in MIMES:fail("APP_METADATA_MISMATCH",remote_write_may_have_occurred=True)
+    r={"index":index,"remote_name":name,"file_id":rid,"preload_file_id":pre,"encoding":"raw-bytes/v1","bytes":len(raw),"sha256":digest,"raw_ref":{"bytes":len(raw),"sha256":digest},"mime_type":actual_mime}
     verify_remote(app,r,{"bytes":len(raw),"sha256":digest});exclusive(jroot,step+".verified.json",canonical({"file_id":rid,"sha256":digest}));return r
 
 def inspect_transport(config,manifest_bytes,source_root=None):

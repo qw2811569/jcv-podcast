@@ -9,7 +9,10 @@ authoring, publication, or identity-attestation mechanism.
 
 * Production uses the effective local Codex home, requires the exact
   `codex-cli 0.161.0` executable, and reads its regular `auth.json` and
-  `config.toml` only when a provider mutation is necessary.
+  `config.toml` only when a provider mutation is necessary. ChatGPT access and
+  account values come from the `tokens` object; root-level token lookalikes are
+  rejected. Active profiles, non-file credential stores, alternate base URLs,
+  and inherited proxy/base overrides are fail-closed.
 * `inspect` and completed `send`/`receive` NOOP paths do not read auth, start an
   app server, or issue HTTP requests. Tests replace only the private
   `_effective_context_home` fact and HTTP connection factory and use a clearly
@@ -28,9 +31,13 @@ exact manifest bytes followed by one remote per manifest member. Raw metadata
 MIME is closed to `application/json` for the manifest canary and
 `application/octet-stream` for members. Upload always requests
 `application/octet-stream`; Docs, shortcuts, exports, slices, and envelopes are
-not accepted.
+not accepted. The mapping records the MIME returned by Drive rather than the
+requested MIME. Startup validates the actual `codex_apps` tool descriptors,
+including each required input and upload `openai/fileParams`.
 
-Files HTTP performs create, byte PUT, and finalize. The app server then uploads
+Files HTTP performs create, byte PUT, and finalize. Finalize recognizes only
+the official `retry` and `success` states and carries the create request for a
+PDF C2PA reservation. The app server then uploads
 the resulting provided-file reference, verifies metadata, and fetches the
 metadata URL with `download_raw_file` and `include_base64`. Strict base64 bytes,
 length, and SHA-256 are authoritative; preview content is ignored.

@@ -1,0 +1,668 @@
+{
+  "schema": "podcast-apps-durable-independent-plan/v1",
+  "status": "ROOT_SEALED_POST_ORIGINAL_PI_ADOPT_MODS_SOURCE_ONLY",
+  "created_at": "2026-10-27T08:06:10.094737+00:00",
+  "baseline": {
+    "tree": "2b812276b8ad916945f14744af9cc4e39fdf77d9",
+    "source_accepted": false,
+    "source_pins": [
+      {
+        "path": "podcast/tools/podcast-apps-transport.py",
+        "bytes": 34395,
+        "sha256": "ac185e097ede898d9c656282612b343d587726e46c3a6ec48fbfd73b07bb8f2b",
+        "mode": "100644"
+      },
+      {
+        "path": "podcast/tools/podcast-apps-transport.README.md",
+        "bytes": 4331,
+        "sha256": "18e160d26236ca458ea70113e0e9107a2a8fad5a7b701342316f740e3e7641c6",
+        "mode": "100644"
+      }
+    ],
+    "old_ledger": {
+      "old_dev": 1,
+      "continuation_dev": 2,
+      "aggregate_dev": 3,
+      "final": 1,
+      "unused_dev_not_reissued": 1,
+      "IO_final": "14 PASS; not full SDK SOURCE acceptance"
+    },
+    "evidence": "cloud/desktop-raw-io-continuation/root-audit/archive-source-case-readback.json; native-command-ledger.json"
+  },
+  "public_apis": [
+    {
+      "name": "inspect_transport",
+      "signature": "(config, manifest_bytes, source_root=None)",
+      "success": [
+        "INPUTS_VALID"
+      ]
+    },
+    {
+      "name": "send_files",
+      "signature": "(config, manifest_bytes, source_root, receipt_root)",
+      "success": [
+        "FILES_VERIFIED",
+        "FILES_VERIFIED_NOOP"
+      ]
+    },
+    {
+      "name": "receive_files",
+      "signature": "(config, mapping_bytes, output_root, receipt_root)",
+      "success": [
+        "FILES_RECEIVED",
+        "FILES_RECEIVED_NOOP"
+      ]
+    },
+    {
+      "name": "reconcile_send",
+      "signature": "(config, manifest_bytes, receipt_root)",
+      "success": [
+        "RECONCILED"
+      ]
+    }
+  ],
+  "facts_seams": [
+    "_effective_context_home",
+    "_http_connection"
+  ],
+  "preserve_public_signatures": true,
+  "test_owner_paths": [
+    "podcast/tools/podcast-apps-transport.durable.test.py",
+    "podcast/tools/testlib/podcast-apps-durable-fixture.py",
+    "podcast/tools/testlib/podcast-apps-durable-worker.py"
+  ],
+  "product_owner_paths": [
+    "podcast/tools/podcast-apps-transport.py",
+    "podcast/tools/podcast-apps-transport.README.md"
+  ],
+  "test_version_changes_require_independent_Root_owner": true,
+  "frozen_regression": {
+    "command": [
+      "python3",
+      "-I",
+      "-B",
+      "podcast/tools/podcast-apps-transport.contract.test.py"
+    ],
+    "case_ids": [
+      "golden.wire273.json-metadata",
+      "golden.wire273.octet-metadata",
+      "io.auth.nested_tokens",
+      "io.auth.reject_root_tokens",
+      "io.context.home_and_route",
+      "io.inventory.descriptor_fileparams",
+      "io.metadata.fileId_and_url",
+      "io.finalize.retry_success",
+      "io.finalize.pdf",
+      "io.finalize.reject_unknown",
+      "io.remote.actual_mime",
+      "io.fetch.bytes273_preview_empty",
+      "io.constructor.initialize_failure_cleanup",
+      "io.constructor.inventory_failure_cleanup"
+    ],
+    "required_count": 14,
+    "inputs_root": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-inputs",
+    "no_changes": [
+      "original three test/helper source files",
+      "43 expected/golden source files",
+      "reference",
+      "root original captures/archives"
+    ]
+  },
+  "capture_contract": {
+    "entry": [
+      "python3",
+      "-I",
+      "-B",
+      "podcast/tools/podcast-apps-transport.durable.test.py"
+    ],
+    "engine": "python-script",
+    "single_python_entry_dispatches_full_IO14_then_full_durable38": true,
+    "proof_env": "PODCAST_APPS_TRANSPORT_PROOF_ROOT",
+    "roots": {
+      "io": "<proof_root>/io14",
+      "new": "<proof_root>/durable-v1",
+      "aggregate": "<proof_root>/index.json"
+    },
+    "required_case_ids": [
+      "golden.wire273.json-metadata",
+      "golden.wire273.octet-metadata",
+      "io.auth.nested_tokens",
+      "io.auth.reject_root_tokens",
+      "io.context.home_and_route",
+      "io.inventory.descriptor_fileparams",
+      "io.metadata.fileId_and_url",
+      "io.finalize.retry_success",
+      "io.finalize.pdf",
+      "io.finalize.reject_unknown",
+      "io.remote.actual_mime",
+      "io.fetch.bytes273_preview_empty",
+      "io.constructor.initialize_failure_cleanup",
+      "io.constructor.inventory_failure_cleanup",
+      "DG-READY",
+      "DG-WIRE-STORE",
+      "D-NORMAL-32M",
+      "D-CLI-ROUNDTRIP",
+      "D-CONTEXT-CODEXHOME",
+      "D-ERR-CREATE",
+      "D-ERR-FINALIZE",
+      "D-ERR-JSONRPC",
+      "D-ERR-TOOL",
+      "D-ERR-STDERR",
+      "D-RPC-WRITE-DEADLINE",
+      "D-RPC-READ-DEADLINE",
+      "D-RPC-FRAGMENT-PRESSURE",
+      "D-RPC-PROTOCOL",
+      "D-MEMBER-OVER-LIMIT",
+      "D-INTENT-FSYNC-ORDER",
+      "D-EXCL-CREATEOUT",
+      "D-EXCL-PUT",
+      "D-EXCL-FINALIZE",
+      "D-EXCL-UPLOADVERIFIED",
+      "D-CRASH-PREINTENT",
+      "D-CRASH-AFTERREMOTE",
+      "D-CRASH-AFTERVERIFIED",
+      "D-NOOP-SOURCECHANGE",
+      "D-NOOP-SNAPSHOTDRIFT",
+      "D-NOOP-MAPPINGDRIFT",
+      "D-RECONCILE-READBACK",
+      "D-RECONCILE-DRIFT",
+      "D-RECONCILE-UNKNOWN",
+      "D-RECEIVE-VERIFYALL",
+      "D-RECEIVE-LOCK",
+      "D-RECEIVE-INTENT",
+      "D-RECEIVE-CRASH",
+      "D-RECEIVE-NOOP",
+      "D-PATH-SOURCE",
+      "D-PATH-OUTPUTJOURNAL",
+      "D-CLI-REJECTSAFE",
+      "D-LIFETIME-CLEANUP"
+    ],
+    "golden_case_ids": [
+      "golden.wire273.json-metadata",
+      "golden.wire273.octet-metadata",
+      "DG-READY",
+      "DG-WIRE-STORE"
+    ],
+    "case_index_schema": "podcast-conformance-case-index/v1",
+    "baseline_require_all_cases_pass": false,
+    "product_require_all_cases_pass": true,
+    "full_52_cases_every_dev_and_final": true,
+    "keep_original_subsuite_indices_and_prefix_only_aggregate_evidence_paths": true,
+    "harness_error_never_product_red": true,
+    "execution_unknown_no_relaunch": true
+  },
+  "case_count": 38,
+  "golden_count": 2,
+  "total_with_frozen_regression": 52,
+  "evidence_for_every_case": [
+    "before/after SUT and frozen fixture pins",
+    "full call input refs / effective CLI argv / actual kernel PID,start_ticks,NUL argv",
+    "full raw HTTP and SDK RPC producer/consumer frame streams and byte counts",
+    "monotonic/UTC ordering and actual OS/FD/inode effects",
+    "full child stdout/stderr/exit/footer; passive cleanup facts before observer intervention",
+    "exact rootctx/index and nonempty evidence refs regular-only with bytes/SHA",
+    "all evidence durable before teardown; full reversible gzip/tar/base64 archive, not tail/inventory only"
+  ],
+  "large_data": {
+    "bytes": 33554432,
+    "generation": "Deterministic high-compressibility labelled synthetic pattern; stored payload whole, never stub/generator-only receipt",
+    "base64_scalar_bytes": 44739244,
+    "full_RPC_frame_bytes": "Measure actual serialized JSON-RPC bytes including envelope/newline, no fixed fake count",
+    "memory": "Record actual per-process RSS/HWM and observation method. High compressibility is solely artifact transport; does not prove worst-case payload entropy, total256MiB or universal peak memory bounds."
+  },
+  "outbound_proposal": {
+    "requires_Root_seal_before_launch": true,
+    "whole_diff_limit_bytes": 33554432,
+    "per_stage_gzip_limit_bytes": 4000000,
+    "per_stage_base64_limit_bytes": 5600000,
+    "per_stage_uncompressed_raw_budget_bytes": 1600000000,
+    "test_phase_max_stages": 5,
+    "product_phase_max_stages": 5,
+    "initial_free_bytes_test_min": 4300000000,
+    "initial_free_bytes_product_min": 9100000000,
+    "stage_free_bytes_min": 2700000000,
+    "all_streams_raw_complete_no_random_blob_Git_stage": true,
+    "exceeding_budget": "Stop admission or preserve completed raw and report PROOF_REJECT; no trimming/first-RED kill/rerun. Root may revise only metadata transport plan before further launch."
+  },
+  "scope_decisions_pending": [],
+  "cross_host_boundary": {
+    "normal_this_checkpoint": "Two true OS caller processes on one authorized synthetic context; not two hosts/platforms/Desktop acceptance",
+    "config_ref": "No caller override; no silent relax or rewrite for receive. Cross-host sender authority remains pending mailbox contract. A separately approved immutable trusted sender binding, locally anchored by Root, would require explicit schema/test scope before use.",
+    "identity_attested": false
+  },
+  "cases": [
+    {
+      "case_id": "DG-READY",
+      "area": "framework",
+      "golden": true,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:251-277",
+      "trigger": "啟真fixture SDK child，走已凍initialize/thread/inventory原件；觀察kernel PID/start_ticks/NUL argv/READY與真pipe，再自然收尾；不呼SUT public API冒產品正例。",
+      "expected": "control可讀回授權exchange與原fileParams，child確實exit/wait/pipe close；foreign child仍alive。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "DG-WIRE-STORE",
+      "area": "framework",
+      "golden": true,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:219-249;328-345",
+      "trigger": "只以獨立control驗同個localhost HTTP PUT→真SDK subprocess的provided GET→store→fetch，使用既有273B golden exact bytes；不改原14 reference/goldens。",
+      "expected": "producer raw、SDK stdin/stdout實體frame、store/fetch完整273B逐byte/SHA相同；兩fake工具計數不能代實際OS/HTTP原件。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-NORMAL-32M",
+      "area": "public-normal",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:362-369;395-459",
+      "trigger": "真OS A對精確32MiB member呼inspect→send，交mapping原bytes；真OS B同一trusted context呼receive；A/C呼reconcile；全部使用SUT四API、HTTP/stdio/store，非reference代跑。",
+      "expected": "INPUTS_VALID→FILES_VERIFIED→FILES_RECEIVED→RECONCILED；逐件source/snapshot/PUT/provided GET/store/fetch/output原bytes與SHA相同；reconcile有真metadata/fetch，identity_attested=false。",
+      "extra_evidence": [
+        "exact 33554432B payload",
+        "base64 scalar 44739244B plus actual JSON framing bytes",
+        "two independent caller OS identities and SDK identities",
+        "actual RSS/HWM samples, never compressed-size memory inference"
+      ]
+    },
+    {
+      "case_id": "D-CLI-ROUNDTRIP",
+      "area": "public-cli",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:460-484",
+      "trigger": "兩個真OS caller以凍結CLI bootstrap跑inspect/send/receive/reconcile四command，既有所有SHA flags；small合法manifest。",
+      "expected": "真argparse/dispatch/__main__及exit policy，全stdout單一合法safe JSON；4statuses正確，mapping/outputs/full argv/actual kernel argv各自保留。",
+      "extra_evidence": [
+        "Root/Pi must approve two-facts-only CLI bootstrap; no source rewrite or public network override"
+      ]
+    },
+    {
+      "case_id": "D-CONTEXT-CODEXHOME",
+      "area": "context",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:95-119;188-203;257",
+      "trigger": "fixture parent既有CODEX_HOME與HOME/.codex不同，config指向該既有synthetic context；由SDK child記實際env key/path與effective auth context，另測未設定的合法default。",
+      "expected": "只forward原存在CODEX_HOME精確值；不由cfg建立/改寫值，不搬auth/config，不選另context；舊proxy/base/version/profile guards保。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-ERR-CREATE",
+      "area": "safe-error",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:24-32;219-226;418-421",
+      "trigger": "Files create回HTTP401/429/503的JSON或non-JSON body，內含synthetic token/account/signedURL sentinel；send走真HTTP。",
+      "expected": "typed FILES_CREATE_FAILED及Root封safe provider category/operation/status；不洩body/exception repr/sentinel或sentinel單獨hash；UNKNOWN如實、第二send零重播。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Every error stage records actual remote mutation uncertainty; retryable classification never grants replay. numeric_code must reject bool and wrong channel/range. Existing FILES_FINALIZE_UNKNOWN is preserved."
+      ]
+    },
+    {
+      "case_id": "D-ERR-FINALIZE",
+      "area": "safe-error",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:233-249;418-421",
+      "trigger": "真create/PUT後finalize回錯誤body（sentinels），另有官方retry→success對照。",
+      "expected": "錯誤保FILES_FINALIZE_UNKNOWN/UNKNOWN且safe projection；非泛APP_TOOL_ERROR；只有已知官方retry可在原8次內沿同fid續，不重create/PUT。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Every error stage records actual remote mutation uncertainty; retryable classification never grants replay. numeric_code must reject bool and wrong channel/range. Existing FILES_FINALIZE_UNKNOWN is preserved."
+      ]
+    },
+    {
+      "case_id": "D-ERR-JSONRPC",
+      "area": "safe-error",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:282-304",
+      "trigger": "真SDK回matching-ID JSON-RPC error，numeric code及不可信message/data含sentinels；前後有正常metadata對照。",
+      "expected": "APP_PROVIDER_ERROR提案或Root封等價typed code＋安全channel/operation/category/numeric_code；public/產品stdio/journal無原文/secret hashes；原primary不被cleanup蓋。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Every error stage records actual remote mutation uncertainty; retryable classification never grants replay. numeric_code must reject bool and wrong channel/range. Existing FILES_FINALIZE_UNKNOWN is preserved."
+      ]
+    },
+    {
+      "case_id": "D-ERR-TOOL",
+      "area": "safe-error",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:305-310",
+      "trigger": "真mcpServer/tool/call回isError true，structuredContent/content嵌nested error且含sentinels。",
+      "expected": "保tool operation與typed safe provider原因，不回泛APP_TOOL_ERROR、不copy任意nested body；remote-write uncertainty依實際stage。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Every error stage records actual remote mutation uncertainty; retryable classification never grants replay. numeric_code must reject bool and wrong channel/range. Existing FILES_FINALIZE_UNKNOWN is preserved."
+      ]
+    },
+    {
+      "case_id": "D-ERR-STDERR",
+      "area": "safe-error",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:251-277;291-292;311-327",
+      "trigger": "SDK constructor與已初始化後各在stderr輸出synthetic token/account/signedURL再失敗；原raw由fixture-side完整保存。",
+      "expected": "產品stdout/stderr/public/journal不外洩sentinels或單獨hash；fixture synthetic輸入原件另存，不把fixture原raw誤當產品洩漏；cleanup有真wait/pipe fact。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Every error stage records actual remote mutation uncertainty; retryable classification never grants replay. numeric_code must reject bool and wrong channel/range. Existing FILES_FINALIZE_UNKNOWN is preserved."
+      ]
+    },
+    {
+      "case_id": "D-RPC-WRITE-DEADLINE",
+      "area": "bounded-rpc",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:278-304",
+      "trigger": "private AppServer primitive：真peer初始化後停止讀stdin，RPC request實長超過實測pipe容量；rpc(deadline=Root封短值)前後記monotonic。",
+      "expected": "deadline從serialize/write/flush前開始，真backpressure下typed timeout並有限cleanup；不能以outer kill當產品PASS，不fake write counters。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Actual larger-than-observed-pipe request with peer not reading; bound serialize/write/flush/read/parse/notification plus AppServer.close buffered-close path; outer watchdog cleanup is expected-negative evidence, never product success."
+      ]
+    },
+    {
+      "case_id": "D-RPC-READ-DEADLINE",
+      "area": "bounded-rpc",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:282-304",
+      "trigger": "真peer讀完matching request後不回覆，或只回無newline fragment；private rpc short deadline。",
+      "expected": "deadline涵蓋等待完整frame，APP_TIMEOUT/Root等價typed碼；stdout/stderr完整、own child wait/reap，無下一tool effect。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-RPC-FRAGMENT-PRESSURE",
+      "area": "bounded-rpc",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:278-304",
+      "trigger": "真peer分塊讀大request，同時以超pipe容量stderr輸出，再分塊回合法matching-ID大frame；資料為明標synthetic安全bytes。",
+      "expected": "合法frame自然成功、不deadlock；兩方向實體frame bytes/fragment read-write/完整raw可核；stderr不被產品外拷。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-RPC-PROTOCOL",
+      "area": "bounded-rpc",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:294-302",
+      "trigger": "分別真回wrong ID、invalid JSON、EOF partial frame；以同ID有效frame作positive control，不改MAX_RPC_FRAME救測。",
+      "expected": "typed ID_MISMATCH/PROTOCOL_INVALID/EOF分明、有限cleanup；原始response保fixture proof，public不帶任意body。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-MEMBER-OVER-LIMIT",
+      "area": "capacity",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:120-139;179-184",
+      "trigger": "manifest宣告33554433B且實際fixture同長；另33554432B合法對照由D-NORMAL-32M供證。",
+      "expected": ">MAX_MEMBER在任何provider mutation前拒；不降低常數、不拿只宣告長度稱32MiB正例，原config/source/journal不被覆寫。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-INTENT-FSYNC-ORDER",
+      "area": "durability",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:147-160;219-249;347-360;395-425",
+      "trigger": "合法small send；被動觀察實際intent fd write→file fsync→parent-dir fsync，再由HTTP/SDK peer記收到每個mutating operation。",
+      "expected": "create/PUT/finalize/upload之前各有durable intent；outcome/verified/mapping durable後才成功；不斷言固定fsync數，只核實際owned fd/inode與先後。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-EXCL-CREATEOUT",
+      "area": "durability",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:222-228",
+      "trigger": "真create成功後，在下一exclusive create.outcome邊界放foreign不同bytes的既有regular record。",
+      "expected": "exclusive False不得當本次成功；foreign原bytes保；在下一PUT前停止，UNKNOWN與known fid真記錄，0replay。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Same bytes foreign new inode installed between own O_EXCL write and product readback must not be adopted; preserve own inode/foreign inode/bytes before and after.",
+        "File fsync failure and parent-directory fsync failure each preserve UNKNOWN and stop next mutation, never record durable success."
+      ]
+    },
+    {
+      "case_id": "D-EXCL-PUT",
+      "area": "durability",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:228-232",
+      "trigger": "分別在put.intent與put.outcome製造不同bytes的O_EXCL碰撞，保原文件inode與bytes。",
+      "expected": "intent碰撞不得PUT；outcome碰撞不得finalize；如已有遠端effect則UNKNOWN，後續send不補傳。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Same-byte foreign inode replacement at put intent/outcome; check original own fd identity/readback not equality only."
+      ]
+    },
+    {
+      "case_id": "D-EXCL-FINALIZE",
+      "area": "durability",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:236-249",
+      "trigger": "finalize intent/outcome碰撞各一subcase，含official retry第2次intent碰撞。",
+      "expected": "每次False需readback/明確拒收；不續下一finalize或upload，不將foreign record視為本次remote receipt。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Same-byte foreign outcome replacement and file/dir fsync failure; preserve FILES_FINALIZE_UNKNOWN original code/uncertainty; Python bool numeric_code invalid."
+      ]
+    },
+    {
+      "case_id": "D-EXCL-UPLOADVERIFIED",
+      "area": "durability",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:352-360;416",
+      "trigger": "upload.outcome、verified、mapping各一foreign collision；真peer記最後已發生effect。",
+      "expected": "下一mutation/成功宣告停止；原foreign保；same-byte已完成record只有真驗證且不重播才可reuse，不以False直接成功。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Same-byte foreign verified/mapping inode replacement and complete-readback identity checks; cannot adopt foreign result based solely on bytes/O_EXCL False."
+      ]
+    },
+    {
+      "case_id": "D-CRASH-PREINTENT",
+      "area": "durability",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:147-160;222;228;236;352",
+      "trigger": "真OS child在intent file/dir fsync前故障或被控kill；server端仍可採到effects是否發生。",
+      "expected": "未durable前零對應mutation；重開同journal不按缺件盲重送，partial/invalid保typed拒收或UNKNOWN；完整primary/cleanup原件。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-CRASH-AFTERREMOTE",
+      "area": "unknown",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:223-247;353-360;407;418-421",
+      "trigger": "peer已收到create/PUT/upload其中一種mutation並ack，於outcome durable之前kill caller；新OS再次send同manifest。",
+      "expected": "第二次TRANSPORT_OUTCOME_UNKNOWN，原已知IDs保；所有mutating stage增量0，無search/新request重買。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-CRASH-AFTERVERIFIED",
+      "area": "reconcile",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:360;413-458",
+      "trigger": "所有known remote verified receipts已durable但mapping未commit時crash；新OS reconcile。",
+      "expected": "只在完整known IDs/receipt關聯＋真metadata/fetch全過後才可重建durable mapping並RECONCILED；只本機commit、零remote mutation；資料不足保持UNKNOWN。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-NOOP-SOURCECHANGE",
+      "area": "noop",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:179-184;400-412",
+      "trigger": "初次send成功後原source改bytes而已封snapshot及manifest未變，再send同manifest；另未完成首send時source變更對照。",
+      "expected": "Root/Pi待裁提案：已durable snapshot才是後續identity，驗完整durable verified receipts/snapshot/mapping後FILES_VERIFIED_NOOP；保原NOOP零auth/AppServer/HTTP/provider mutation，首次凍結前漂移必拒。fresh remote有效性由reconcile另驗，NOOP不冒fresh remote readback。",
+      "extra_evidence": [
+        "Decision NOOP_SNAPSHOT_POLICY must be adopted before test freeze"
+      ]
+    },
+    {
+      "case_id": "D-NOOP-SNAPSHOTDRIFT",
+      "area": "noop",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:179-184;400-406",
+      "trigger": "成功mapping尚存，snapshot缺失/內容改動各subcase，original source仍正確。",
+      "expected": "不得靠mutable source代替錯snapshot宣稱NOOP；typed snapshot/receipt拒收，零remote mutation；正常snapshot對照成功。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-NOOP-MAPPINGDRIFT",
+      "area": "noop",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:376-393;400-416",
+      "trigger": "mapping檔改manifest/member/remote binding，含另一合法manifest的receipt互換。",
+      "expected": "identity/remote associations拒；不得清journal重買或重傳；未被改的completed mapping正常NOOP。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Config trust boundary: fixed immutable Root-provided config bytes/config pin for each authorized manifest chain; caller changing journal_root/snapshot_root/config_ref cannot claim same Root authorization or NOOP. Record inspect-only SDK trust limitation if SDK raw public mapping intentionally outside authority; test Root fixed-config binding, not fabricated SDK global claim.",
+        "NOOP binds exact original manifest bytes/config pin/snapshot set/step receipts/known IDs/mapping together; self-consistent foreign receipt set or exchanged different-manifest receipts cannot authorize."
+      ]
+    },
+    {
+      "case_id": "D-RECONCILE-READBACK",
+      "area": "reconcile",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:339-345;451-459",
+      "trigger": "完成send後新OS reconcile既有完整mapping；peer同時記meta/fetch真request。",
+      "expected": "全部manifest/member known IDs逐metadata及完整raw fetch驗過才RECONCILED，proof_level不得虛稱身份，零POST/PUT/Drive upload。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-RECONCILE-DRIFT",
+      "area": "reconcile",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:339-345;451-459",
+      "trigger": "完成send後，peer把一known object的raw/hash、size、parent、mime或trashed各自漂移。",
+      "expected": "reconcile真讀發現typed不符，不能只validate本機mapping綠；零遠端修復/覆寫，前mapping原件保。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-RECONCILE-UNKNOWN",
+      "area": "reconcile",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:407;451-459",
+      "trigger": "journal只有intent無有效remote IDs、或known IDs查無/UNKNOWN；另全無journal案例。",
+      "expected": "UNKNOWN或RECONCILE_NOTHING_TO_VERIFY分明；只讀known IDs，不search、不從名稱猜ID、不create或upload；有效完整receipt對照可恢復。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-RECEIVE-VERIFYALL",
+      "area": "receive",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:426-450",
+      "trigger": "多member合法mapping，最後一member的remote readback錯；之前member內容均正確。",
+      "expected": "任一member/manifest未驗過前零output member effects；完整正常mapping可receive，非只拒絕；已取原raw可還原。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-RECEIVE-LOCK",
+      "area": "receive",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:174-178;426-450",
+      "trigger": "兩真OS caller對同mapping/same output及same journal同步receive，以真IO barrier overlap。",
+      "expected": "只有一個owned installation；另一BUSY或完成後真NOOP；同journal lock不換namespace/packet重買，完整output與receipt只有合法winner。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Two different valid manifests with overlapping member destinations race on the same output root using actual barrier; one globally owned output install/other BUSY or exact completed NOOP, not manifest-only namespace locking."
+      ]
+    },
+    {
+      "case_id": "D-RECEIVE-INTENT",
+      "area": "receive",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:426-448",
+      "trigger": "正常receive觀察同journal lock及receive intent durable，再allow第一個mkdir/file write。",
+      "expected": "receive durable intent在任何owned output mutation前；全件驗過再安裝、各file/dir durability／完成receipt閉合；不只最後補receipt。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-RECEIVE-CRASH",
+      "area": "receive",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:441-448",
+      "trigger": "receive完成第一member fsync但未完成receipt時kill caller，新OS同mapping/output再入。",
+      "expected": "保partial bytes與intent，依Root提案回UNKNOWN/HOLD且不再安裝/覆寫；沒有新的receive-recovery API，不假FILES_RECEIVED_NOOP。",
+      "extra_evidence": [
+        "Decision RECEIVE_PARTIAL_RECOVERY is fail-closed for this checkpoint; no new public API"
+      ]
+    },
+    {
+      "case_id": "D-RECEIVE-NOOP",
+      "area": "receive",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:429-448",
+      "trigger": "完成receipt後相同mapping再receive；再測已存在正確檔與衝突檔/完成後output drift。",
+      "expected": "相同完整output→FILES_RECEIVED_NOOP且零寫；foreign不同bytes/OUTPUT_DRIFT不覆寫、無第二receipt假成功；正常既存exact檔可安全採用。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-PATH-SOURCE",
+      "area": "physical",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:62-85;140-184;362-368;403-412",
+      "trigger": "在真正checked root/ancestor已讀但下一source/snapshot open前rename置換為symlink或foreign dir；正例合法dirfd安全路徑。",
+      "expected": "不可讀foreign payload後送出；停止下一effect，或只使用可證原已驗descriptor且仍符Root權限的bytes。不得要求特定pathname IO實作。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-PATH-OUTPUTJOURNAL",
+      "area": "physical",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:140-178;182-184;426-448",
+      "trigger": "真barrier於journal/snapshot/output ancestor或nested output parent的check→open gap置換；另保正常nested path成功。",
+      "expected": "不跟入foreign/protected路徑、不改foreign bytes/inode；每個effects與真正owned descriptor關聯可核，primary不被secondary cleanup抹去。",
+      "extra_evidence": []
+    },
+    {
+      "case_id": "D-CLI-REJECTSAFE",
+      "area": "cli",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:460-484",
+      "trigger": "真CLI bootstrap送duplicate flags、wrong config/manifest/mapping SHA、缺flag、provider sentinel失敗；保合法D-CLI-ROUNDTRIP對照。",
+      "expected": "exit2/safe JSON typed，原argv/pins有效後才dispatch；wrong pin前零provider與output effect；public/stdout/stderr/journal無secret/secret hash。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Actual post-config-hash/pre-dispatch replacement boundary: replace same pathname with different valid config and different journal/allowed roots; dispatched config must remain exact hashed buffer or typed reject before effects, never use replacement. Save original/replacement bytes+inode+boundary/order+effective config provenance.",
+        "One-shot trace bootstrap validates exact SDK resolved filename and cli frame code identity, mutates ONLY two facts seams before original cli entry and immediately removes itself; kernel/effective argv separate, no validators/status/argparse replacement."
+      ]
+    },
+    {
+      "case_id": "D-LIFETIME-CLEANUP",
+      "area": "lifetime",
+      "golden": false,
+      "source_locator": "2b812276b8ad916945f14744af9cc4e39fdf77d9:podcast/tools/podcast-apps-transport.py:251-327;418-450",
+      "trigger": "正常、RPC timeout/EOF、constructor或durable I/O fault各真OS，旁掛foreign child；passive觀察returncode/proc，先存before-observer-cleanup。",
+      "expected": "產品自己的SDK child確實exit+wait/reap、stdio完整閉合且無owned residual；observer不能先poll/wait代產品reap；foreign仍alive。harness cleanup另記SIG/wait非產品成功。",
+      "extra_evidence": [],
+      "root_pi_subcases": [
+        "Primary TransportError plus app.close injected failure and os.close(lock) failure separately: original typed primary retained, secondary separately reported; remaining lock fd cleanup still attempted.",
+        "Actual stdin backpressure followed by close: no blocking buffered flush before wait deadline; product child reap must occur before passive observer/harness intervention."
+      ]
+    }
+  ],
+  "current_task_execution": {
+    "product_source_changes": 0,
+    "test_code_changes": 0,
+    "source_test_launches": 0,
+    "model_calls": 0,
+    "network_calls": 0,
+    "Cloud_dispatches": 0
+  },
+  "root_decisions_ref": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-durable-root-decisions.md",
+  "source_only_stage": {
+    "test_source_commands": 0,
+    "compile_import_probe_test": 0,
+    "owner_source_paths": [
+      "podcast/tools/podcast-apps-transport.durable.test.py",
+      "podcast/tools/testlib/podcast-apps-durable-fixture.py",
+      "podcast/tools/testlib/podcast-apps-durable-worker.py"
+    ],
+    "no_product_changes": true,
+    "later_local_caps": {
+      "dev": 4,
+      "final": 1
+    },
+    "Pi_bootstrap_and_framework_acceptance_before_product": true
+  },
+  "runtime_limits": {
+    "suite_timeout_ms": 900000,
+    "ordinary_case_timeout_ms": 30000,
+    "normal_32MiB_case_timeout_ms": 180000,
+    "cleanup_grace_ms": 5000,
+    "forced_harness_safety_cleanup_ms": 5000,
+    "raw_stage_limit_bytes": 1600000000,
+    "outer_kill_is_product_unbounded_negative_never_product_PASS": true,
+    "execution_unknown_stops_following_launches": true
+  }
+}
