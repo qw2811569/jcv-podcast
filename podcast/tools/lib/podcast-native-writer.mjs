@@ -59,6 +59,17 @@ function closeFd(fd, primary) {
   try { fs.closeSync(fd) }
   catch (error) { if (!primary) throw critical(error, 'NATIVE_WRITER_CLOSE_FAILED') }
 }
+function readHeldFile(fd, size) {
+  const raw = Buffer.alloc(size)
+  let offset = 0
+  while (offset < size) {
+    const count = fs.readSync(fd, raw, offset, size - offset, offset)
+    if (count === 0) unknown('write readback incomplete')
+    offset += count
+  }
+  if (fs.readSync(fd, Buffer.alloc(1), 0, 1, size) !== 0) unknown('write readback size')
+  return raw
+}
 
 // Use data properties only: getters, symbols and hidden own keys cannot disappear
 // during cloning and thereby turn an invalid wire object into a valid one.
@@ -326,20 +337,25 @@ function writeOnce(ctx, dir, name, value) {
   let fd, primary
   try {
     ctx.guard()
-    fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o600)
+    fd = fs.openSync(file, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o600)
     const created = fs.fstatSync(fd)
     if (!regular(created) || fs.readlinkSync(fdPath(fd)) !== path.join(dir.path, name)) unknown('new file identity')
     ctx.guard(); fs.writeFileSync(fd, body)
     ctx.guard(); fs.fsyncSync(fd)
-    const written = fs.fstatSync(fd), named = fs.lstatSync(file)
-    if (!regular(written) || !sameIdentity(written, named) || written.dev !== created.dev || written.ino !== created.ino || written.size !== body.length) unknown('write drift')
+    ctx.guard(); fs.fsyncSync(dir.fd)
+    const written = fs.fstatSync(fd)
+    if (!regular(written) || written.dev !== created.dev || written.ino !== created.ino ||
+        written.mode !== created.mode || written.size !== body.length) unknown('write drift')
+    ctx.guard()
+    const raw = readHeldFile(fd, written.size)
+    const after = fs.fstatSync(fd), named = fs.lstatSync(file)
+    if (!raw.equals(body) || !regular(after) || !regular(named) ||
+        !sameIdentity(written, after) || !sameIdentity(after, named)) unknown('write readback')
+    ctx.guard()
+    return { dir, name, stat: after, raw,
+      ref: freeze({ path: path.join(dir.path, name), bytes: raw.length, sha256: sha(raw) }) }
   } catch (error) { primary = critical(error, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN'); throw primary }
   finally { if (fd !== undefined) closeFd(fd, primary) }
-  ctx.guard(); fs.fsyncSync(dir.fd)
-  const snapshot = ctx.scope.read(dir, name)
-  if (!snapshot.raw.equals(body)) unknown('write readback')
-  ctx.guard()
-  return snapshot
 }
 function syncExisting(ctx, snapshot) {
   let current, primary

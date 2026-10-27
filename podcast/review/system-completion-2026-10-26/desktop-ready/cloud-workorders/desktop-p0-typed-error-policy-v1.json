@@ -1,0 +1,26 @@
+{
+  "schema": "podcast-native-p0-typed-error-policy/v1",
+  "at_utc": "2026-10-27T10:24:34.866074+00:00",
+  "same_scope": true,
+  "typed_violations": {
+    "classes": [
+      "NativeWriterError",
+      "NativePhaseError"
+    ],
+    "identity": "real instanceof in worker before serialization, not name/code only",
+    "critical": true,
+    "applies": [
+      "schema",
+      "authority",
+      "integrity",
+      "ownership",
+      "permit",
+      "phase binding"
+    ],
+    "cause": "preserve actual original primary object and cause; OS cause code retained; cleanup secondary never replaces primary"
+  },
+  "ordinary_content_or_checker_rejections": "Original business status remains business rejection. No blanket critical conversion. Before any mutation where original check requires no writes.",
+  "old_metadata_preserved": true,
+  "product_source_go": false,
+  "source_execution": 0
+}

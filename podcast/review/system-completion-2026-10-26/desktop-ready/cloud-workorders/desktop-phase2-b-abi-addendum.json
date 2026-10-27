@@ -1,0 +1,1501 @@
+{
+  "schema": "podcast-phase2-b-exact-abi/v2",
+  "status": "ROOT_ADOPTED_PI_MODIFICATIONS_EXACT_ABI_PREPARED_NO_SOURCE_GO",
+  "utc": "2026-10-27T09:57:17.724308+00:00",
+  "preconditions": [
+    "K W source actually accepted and old owner stopped",
+    "Phase I product plus independent frozen tests actually accepted and owner stopped",
+    "Root/Pi adopts this exact ABI/disk schema and separately pins test allowlists before Source dispatch"
+  ],
+  "source_baseline": "253d09f412787dada6f40c2c589a89b42096596b",
+  "owner_scope": {
+    "source_owner": "one serial Phase II+B owner after Root handoff",
+    "new_private_modules": [
+      "podcast/tools/lib/podcast-native-lineage-validation.mjs",
+      "podcast/tools/lib/podcast-research-transaction.mjs"
+    ],
+    "P": "thin coordinator",
+    "Q": "unchanged pure research packet validator; no IO/clock/authority/W/P imports",
+    "product_changes_this_preparation": 0,
+    "source_test_model_provider_executions": 0
+  },
+  "supersedes_in_prior_plan": [
+    "Native raw3 enters W.stageNativeWritingRaw3 rather than adding a writerRef authority override to legacy stageWebNormalRaw3 options",
+    "Research body is shared in podcast-research-transaction.mjs, not a second Inbox or W copy",
+    "v3/v4 schemas are read-only; receipts/state progress first appear in newly appended v5 records",
+    "Replace previous Web stageWebNormalRaw3FromNativeDomain proposal with one checked runWebNativeDomain internal export dispatching only held prepare-writing or stage-writing-raw3. Legacy public exports/options unchanged.",
+    "Replace loose rollback/commit/release mechanics with fixed ordered methods and private W acceptance/finalization states."
+  ],
+  "allowlists": {
+    "Root_future_W_allowlist_path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-phase2-writer-api-allowlist.json",
+    "W_exact_exports": [
+      "NativeWriterError",
+      "withNativeWriterMutex",
+      "requestNativeWriter",
+      "readNativeWriter",
+      "cancelNativeWriter",
+      "beginNativeResearchPreparation",
+      "materializeNativeResearchPreparation",
+      "freezeNativeResearchPacket",
+      "grantNativeWriter",
+      "startNativeWriter",
+      "adoptNativeResearchReturn",
+      "prepareNativeWritingPacket",
+      "stageNativeWritingRaw3",
+      "completeNativeWriter",
+      "openNativeDomainMechanics"
+    ],
+    "W_export_count": 15,
+    "P_exact_exports": [
+      "NativePhaseError",
+      "prepareNativePhasePacket",
+      "readNativePhasePacket",
+      "stageNativeResearchReturn",
+      "readNativePhaseState"
+    ],
+    "P_export_count": 5,
+    "Web_new_checked_internal_export": [
+      "runWebNativeDomain"
+    ],
+    "Web_internal_options": [
+      "domainHandle"
+    ],
+    "original_Web_public_signatures_unchanged": true,
+    "test_evolution": "Root owns a new separately frozen allowlist/version and the one exports assertion hunk. Product owner cannot edit tests/expected. Do not also run legacy closed10 to permanently forbid v5."
+  },
+  "W_domain_abi": {
+    "adoptNativeResearchReturn": {
+      "module": "podcast/tools/lib/podcast-native-writer.mjs",
+      "async": true,
+      "exact_input_keys": [
+        "podcastDir",
+        "writerRef",
+        "researchReturn",
+        "outputRoot"
+      ],
+      "exact_success_keys": [
+        "status",
+        "writer_ref",
+        "phase_ref",
+        "research_receipt_ref",
+        "observed_at"
+      ],
+      "statuses": [
+        "NATIVE_RESEARCH_ACCEPTED",
+        "NATIVE_RESEARCH_NOOP"
+      ],
+      "prestate": "v4 STARTED/P0/same provider; no research receipt yet, or exact own historical NOOP",
+      "operation": "adopt-research",
+      "caller_permit_or_callbacks": false
+    },
+    "prepareNativeWritingPacket": {
+      "module": "podcast/tools/lib/podcast-native-writer.mjs",
+      "async": true,
+      "exact_input_keys": [
+        "podcastDir",
+        "writerRef",
+        "outputRoot"
+      ],
+      "exact_success_keys": [
+        "status",
+        "writer_ref",
+        "phase_ref",
+        "packet_ref",
+        "observed_at",
+        "air_date"
+      ],
+      "statuses": [
+        "NATIVE_WRITING_PACKET_READY",
+        "NATIVE_WRITING_PACKET_NOOP"
+      ],
+      "prestate": "v5 STARTED/P0 + exact accepted research, or exact already bound P1",
+      "operation": "prepare-writing",
+      "caller_permit_or_callbacks": false
+    },
+    "stageNativeWritingRaw3": {
+      "module": "podcast/tools/lib/podcast-native-writer.mjs",
+      "async": true,
+      "exact_input_keys": [
+        "podcastDir",
+        "writerRef",
+        "packetRef",
+        "raw3",
+        "parentDigest",
+        "requestId",
+        "outputRoot"
+      ],
+      "exact_success_keys": [
+        "status",
+        "writer_ref",
+        "packet_ref",
+        "revision",
+        "raw3_digest",
+        "context_digest",
+        "lineage_receipt_ref",
+        "observed_at"
+      ],
+      "statuses": [
+        "NATIVE_WRITING_RAW3_STAGED",
+        "NATIVE_WRITING_RAW3_NOOP"
+      ],
+      "prestate": "STARTED/P1; completed NOOP is ONLY completion-pinned exact revision+parent+reserving_request_id+raw bytes+root tuple, not any older history",
+      "operation": "stage-writing-raw3",
+      "caller_permit_or_callbacks": false
+    },
+    "completeNativeWriter": {
+      "module": "podcast/tools/lib/podcast-native-writer.mjs",
+      "async": true,
+      "exact_input_keys": [
+        "podcastDir",
+        "writerRef",
+        "completion"
+      ],
+      "exact_success_keys": [
+        "status",
+        "writer_ref",
+        "completion_receipt_ref",
+        "observed_at"
+      ],
+      "statuses": [
+        "WRITER_COMPLETED",
+        "WRITER_REUSED"
+      ],
+      "prestate": "v5 STARTED/P1 + exact full current lineage receipt; exact completed history NOOP remains legal",
+      "operation": "complete-writing",
+      "caller_permit_or_callbacks": false
+    },
+    "openNativeDomainMechanics": {
+      "module": "podcast/tools/lib/podcast-native-writer.mjs",
+      "async": false,
+      "visibility": "checked internal export only; never public P/mailbox input or output",
+      "exact_input_keys": [
+        "domainHandle"
+      ],
+      "return": "frozen closed method object selected solely by private WeakMap operation",
+      "handle_origin": "W-only private mint after mutex permit and durable global v5 intent; same PID/root/permit/generation/operation/input snapshots",
+      "invalid_error": "NATIVE_WRITER_DOMAIN_HANDLE_INVALID",
+      "caller_mechanics_callbacks_targets_allowed": false,
+      "methods_by_operation": {
+        "adopt-research": [
+          "preflightResearch",
+          "captureResearchInput",
+          "acquireResearchGuard",
+          "copyResearchBefore",
+          "writeResearchMarker",
+          "adoptResearchMember",
+          "checkResearchAfter",
+          "sealResearchTransaction",
+          "restoreOwnResearchBefore",
+          "finalizeAcceptedResearch"
+        ],
+        "prepare-writing": [
+          "checkAcceptedResearch",
+          "prepareWritingSources",
+          "readWritingSource",
+          "ensureWritingPacketDirectory",
+          "copyWritingPacketMember",
+          "writeWritingPacketManifest",
+          "readWritingPacket"
+        ],
+        "stage-writing-raw3": [
+          "readRawPacket",
+          "readRawLineage",
+          "captureRawContext",
+          "reserveRawRevision",
+          "writeRawRevisionMember",
+          "appendRawJournal",
+          "readCompletedRawRevision"
+        ],
+        "complete-writing": [
+          "readCompletionLineage",
+          "writeCompletionReceipt",
+          "readCompletionTerminal"
+        ]
+      },
+      "member_inputs": "Only next fixed researchStageFiles name, original export directory/member index, or original completeRevision artifact role. No arbitrary path/bytes/fd/callback/now/approved/revision; target0/1 is privately derived.",
+      "effect_rules": "See fixed_mechanics_contract: exact cursor/in_flight checks, prescribed role/index, same private primitive per true leaf, after-await freshness, no callbacks/targets/approved; live WeakMap identity alone is insufficient."
+    }
+  },
+  "P_abi": {
+    "prepareNativePhasePacket": {
+      "exact_input_keys": [
+        "podcastDir",
+        "writerRef",
+        "phase",
+        "outputRoot"
+      ],
+      "phase_values": [
+        "research",
+        "writing"
+      ],
+      "research": "exact accepted Phase I implementation; unchanged",
+      "writing": "one call to W.prepareNativeWritingPacket; no outer P mutex, direct journal/producer or public W nested callback",
+      "exact_success_keys": [
+        "status",
+        "writer_ref",
+        "phase_ref",
+        "packet_ref",
+        "observed_at",
+        "air_date"
+      ]
+    },
+    "readNativePhasePacket": {
+      "exact_input_keys": [
+        "podcastDir",
+        "writerRef",
+        "phaseRef",
+        "stagingRoot"
+      ],
+      "exact_output_keys": [
+        "status",
+        "writer_ref",
+        "phase_ref",
+        "packet_ref",
+        "manifest"
+      ],
+      "status": "NATIVE_PHASE_PACKET_READ",
+      "research": "unchanged Q full-byte validator",
+      "writing": "private W history snapshot read plus original readWebNormalPacket and pure L checks; no W mutation/domain call"
+    },
+    "stageNativeResearchReturn": {
+      "exact_input_keys": [
+        "podcastDir",
+        "writerRef",
+        "researchReturn",
+        "outputRoot"
+      ],
+      "delegate": "W.adoptNativeResearchReturn",
+      "exact_output_keys": [
+        "status",
+        "writer_ref",
+        "phase_ref",
+        "research_receipt_ref",
+        "observed_at"
+      ]
+    },
+    "readNativePhaseState": {
+      "exact_input_keys": [
+        "podcastDir",
+        "writerRef"
+      ],
+      "exact_output_keys": [
+        "status",
+        "writer_ref",
+        "state",
+        "phase",
+        "phase_ref",
+        "packet_ref",
+        "grant_packet_ref",
+        "provider_ref",
+        "research_receipt_ref",
+        "lineage_receipt_ref",
+        "completion_receipt_ref",
+        "observed_at"
+      ],
+      "status": "NATIVE_PHASE_STATE_READ",
+      "mutation": false,
+      "missing_ref_projection": {
+        "v3": "phase,phase_ref,packet_ref,grant_packet_ref,provider_ref,research_receipt_ref,lineage_receipt_ref,completion_receipt_ref all explicit null",
+        "v4": "phase from actual phase_ref.phase; original phase/packet/grant/provider fields preserved (including original nulls); all three v5 receipt refs explicit null",
+        "v5": "from exact validated v5 refs; phase from phase_ref.phase; partial/foreign unknown refuses rather than synthesizing progress",
+        "W_frames": "Do not add any field to original W v3 9 or v4 14 read; only this new P12 projection fills null."
+      }
+    }
+  },
+  "busy_shape": {
+    "exact_keys": [
+      "status"
+    ],
+    "status": "AUTHOR_WORKER_BUSY",
+    "effect": "zero action; no global intent or source mutation"
+  },
+  "prepare_waiting_shape": {
+    "exact_keys": [
+      "status",
+      "writer_ref",
+      "state",
+      "phase",
+      "observed_at",
+      "air_date",
+      "issues"
+    ],
+    "status": "WAITING_SOURCE",
+    "allowed_only": "read-only preflight before new global intent, never after partial effects"
+  },
+  "error_contract": {
+    "class": "NativeWriterError",
+    "fields": [
+      "name",
+      "code",
+      "critical",
+      "cause"
+    ],
+    "critical": true,
+    "existing_primary_critical_identity": "preserve directly; cleanup secondary never replaces cause",
+    "new_codes": [
+      "NATIVE_WRITER_DOMAIN_INPUT_INVALID",
+      "NATIVE_WRITER_DOMAIN_HANDLE_INVALID",
+      "NATIVE_WRITER_RESEARCH_RETURN_INVALID",
+      "NATIVE_WRITER_RESEARCH_CONFLICT",
+      "NATIVE_WRITER_PHASE_CONFLICT",
+      "NATIVE_WRITER_PROVIDER_CONFLICT",
+      "NATIVE_WRITER_COMPLETION_INVALID",
+      "NATIVE_WRITER_DOMAIN_STEP_INVALID",
+      "NATIVE_WRITER_ROOT_CONFLICT",
+      "NATIVE_WRITER_REQUEST_CONFLICT"
+    ],
+    "existing_UNKNOWN": "NATIVE_WRITER_OWNERSHIP_UNKNOWN",
+    "after_intent_failure": "preserve own intent/partial artifacts; throw original critical or UNKNOWN, no auto retry or absence rollback",
+    "critical_scope": "Only typed schema/authority/integrity/ownership/handle violations; ordinary content check errors use business_rejections, not a blanket critical error."
+  },
+  "closed_nested_refs": {
+    "file_ref": {
+      "exact_keys": [
+        "path",
+        "bytes",
+        "sha256"
+      ],
+      "path": "derived physical absolute for authority/receipt/manifest refs; inner P0/P1 core member paths remain original P3-relative",
+      "bytes": "positive safe integer",
+      "sha256": "64 lowercase hex; actual full bytes, not claimed size"
+    },
+    "writer_ref": "existing v1 exact six keys unchanged",
+    "packet_ref": {
+      "exact_keys": [
+        "packet_id",
+        "manifest_ref"
+      ]
+    },
+    "phase_ref": {
+      "schema": "podcast-native-phase-ref/v1",
+      "exact_keys": [
+        "schema",
+        "owner_id",
+        "request_sha256",
+        "phase",
+        "packet_ref",
+        "parent_phase_receipt_ref"
+      ],
+      "research_parent": null,
+      "writing_parent": "actual accepted research receipt file_ref"
+    },
+    "provider_ref": {
+      "exact_keys": [
+        "kind",
+        "run_id"
+      ],
+      "kind": "claude-native",
+      "run_id": "same opaque application correlation; actual platform native run ID remains null and CSE session evidence is separate"
+    }
+  },
+  "packet_identity": {
+    "P0": "exact Phase I canonical full research manifest ID and actual manifest_ref; permanently grant_packet_ref",
+    "P1": "exact original exportWebNormalPacket returned packet_id and actual original web manifest bytes/ref; readWebNormalPacket full readback. No writing wrapper ID or manifest rewrite.",
+    "parent_location": "writing phase_ref plus v5 history/native lineage binding; never silently added to legacy web core",
+    "transport_manifest_id": "SHA of actual transport manifest bytes; separate from P0/P1 packet IDs and mailbox event IDs"
+  },
+  "v3_v4_immutable": {
+    "v3_read_exact_keys": [
+      "status",
+      "writer_ref",
+      "request",
+      "state",
+      "sequence",
+      "request_ref",
+      "event_ref",
+      "record_ref",
+      "observed_at"
+    ],
+    "v4_record_exact_keys": [
+      "schema",
+      "request_ref",
+      "writer_ref",
+      "state",
+      "sequence",
+      "event_ref",
+      "cancel",
+      "observed_at",
+      "previous_record_ref",
+      "phase_ref",
+      "packet_ref",
+      "grant_packet_ref",
+      "provider_ref"
+    ],
+    "v4_read_exact_keys": [
+      "status",
+      "writer_ref",
+      "request",
+      "state",
+      "sequence",
+      "request_ref",
+      "event_ref",
+      "record_ref",
+      "observed_at",
+      "schema",
+      "phase_ref",
+      "packet_ref",
+      "grant_packet_ref",
+      "provider_ref"
+    ],
+    "v4_record_count": 13,
+    "v4_read_count": 14,
+    "rewrite_or_null_extension": false,
+    "active": "original active/v3 pointer to first PREPARING record remains byte exact until existing valid terminal unlink; no replacement active pointer, new authority or request",
+    "append_location": "same per-request events/records increasing original sequence and previous refs; sequence never resets at v5",
+    "prestart_cancel": "unchanged v3/v4; STARTED/v5 never cancel"
+  },
+  "v5_disk": {
+    "record": {
+      "schema": "podcast-native-writer-record/v5",
+      "exact_keys": [
+        "schema",
+        "request_ref",
+        "writer_ref",
+        "state",
+        "sequence",
+        "event_ref",
+        "cancel",
+        "observed_at",
+        "previous_record_ref",
+        "phase_ref",
+        "packet_ref",
+        "grant_packet_ref",
+        "provider_ref",
+        "research_receipt_ref",
+        "lineage_receipt_ref",
+        "completion_receipt_ref"
+      ],
+      "key_count": 16,
+      "states": [
+        "STARTED",
+        "COMPLETED"
+      ],
+      "new_ref_fields": [
+        "research_receipt_ref",
+        "lineage_receipt_ref",
+        "completion_receipt_ref"
+      ],
+      "cancel": null
+    },
+    "event": {
+      "schema": "podcast-native-writer-event/v5",
+      "exact_keys": [
+        "schema",
+        "owner_id",
+        "request_sha256",
+        "sequence",
+        "previous_ref",
+        "state",
+        "observed_at",
+        "transition"
+      ],
+      "key_count": 8,
+      "transition_exact_keys": [
+        "operation",
+        "previous_record_ref",
+        "phase_ref",
+        "packet_ref",
+        "grant_packet_ref",
+        "provider_ref",
+        "research_receipt_ref",
+        "lineage_receipt_ref",
+        "completion_receipt_ref",
+        "cancel"
+      ],
+      "transition_key_count": 10,
+      "previous_ref": "actual previous event file_ref",
+      "previous_record_ref": "actual previous record file_ref"
+    },
+    "intent": {
+      "schema": "podcast-native-writer-intent/v5",
+      "exact_keys": [
+        "schema",
+        "operation",
+        "writer_ref",
+        "request",
+        "observed_at",
+        "previous_record_ref",
+        "phase_ref",
+        "packet_ref",
+        "grant_packet_ref",
+        "provider_ref",
+        "research_receipt_ref",
+        "lineage_receipt_ref",
+        "completion_receipt_ref",
+        "output_root",
+        "material"
+      ],
+      "key_count": 15,
+      "path": "same native-writer/intent.json",
+      "operations": [
+        "adopt-research",
+        "prepare-writing",
+        "stage-writing-raw3",
+        "complete-writing"
+      ],
+      "input_ref_fields": "snapshots of the pre-operation held record; completion_receipt_ref normally null until complete. Material contains digests/desired member descriptors, never a fictitious existing file_ref.",
+      "observed_at": "one real UTC value captured before O_EXCL; reused for original operation and exact recovery/NOOP",
+      "output_root": "derived validated fixed isolation root for adopt/prepare/raw3; null for complete",
+      "material_by_operation": {
+        "adopt-research": {
+          "exact_keys": [
+            "research_return_sha256",
+            "files"
+          ],
+          "files_item_keys": [
+            "name",
+            "bytes",
+            "sha256"
+          ],
+          "file_set": "exact researchStageFiles order; no paths/caller target authority"
+        },
+        "prepare-writing": {
+          "exact_keys": [
+            "research_receipt_ref"
+          ]
+        },
+        "stage-writing-raw3": {
+          "exact_keys": [
+            "request_id",
+            "parent_digest",
+            "raw3_digest",
+            "files"
+          ],
+          "files_item_keys": [
+            "name",
+            "bytes",
+            "sha256"
+          ],
+          "file_set": [
+            "broadcast-script.md",
+            "title-and-description.md",
+            "candidate-review.md"
+          ]
+        },
+        "complete-writing": {
+          "exact_keys": [
+            "completion"
+          ],
+          "completion": "existing shared completion/v1 exact seven keys"
+        }
+      },
+      "retirement": "only complete exact own v5 event+record+all referenced receipts/bytes read back; no replay if missing/partial/foreign"
+    },
+    "read": {
+      "schema": "podcast-native-writer-read/v5",
+      "exact_keys": [
+        "status",
+        "writer_ref",
+        "request",
+        "state",
+        "sequence",
+        "request_ref",
+        "event_ref",
+        "record_ref",
+        "observed_at",
+        "schema",
+        "phase_ref",
+        "packet_ref",
+        "grant_packet_ref",
+        "provider_ref",
+        "research_receipt_ref",
+        "lineage_receipt_ref",
+        "completion_receipt_ref"
+      ],
+      "key_count": 17,
+      "status": "WRITER_READ",
+      "record_version_dispatch": "latest v3 returns original9; v4 original14; v5 exact17. Read may not migrate or synthesize null fields into older results."
+    },
+    "state_ref_rows": [
+      {
+        "transition": "RESEARCH_ACCEPTED",
+        "operation": "adopt-research",
+        "state": "STARTED",
+        "phase_ref": "original P0",
+        "packet_ref": "P0",
+        "grant_packet_ref": "P0",
+        "provider_ref": "original same correlation",
+        "research_receipt_ref": "new accepted/v2 receipt",
+        "lineage_receipt_ref": null,
+        "completion_receipt_ref": null,
+        "cancel": null
+      },
+      {
+        "transition": "WRITING_PACKET_BOUND",
+        "operation": "prepare-writing",
+        "state": "STARTED",
+        "phase_ref": "P1 with parent=accepted research receipt",
+        "packet_ref": "original web P1",
+        "grant_packet_ref": "P0",
+        "provider_ref": "unchanged",
+        "research_receipt_ref": "same",
+        "lineage_receipt_ref": null,
+        "completion_receipt_ref": null,
+        "cancel": null
+      },
+      {
+        "transition": "WRITING_RAW3_STAGED",
+        "operation": "stage-writing-raw3",
+        "state": "STARTED",
+        "phase_ref": "same P1",
+        "packet_ref": "same P1",
+        "grant_packet_ref": "P0",
+        "provider_ref": "unchanged",
+        "research_receipt_ref": "same",
+        "lineage_receipt_ref": "actual latest completed r0/r1 receipt",
+        "completion_receipt_ref": null,
+        "cancel": null
+      },
+      {
+        "transition": "WRITER_COMPLETED",
+        "operation": "complete-writing",
+        "state": "COMPLETED",
+        "phase_ref": "same P1",
+        "packet_ref": "same P1",
+        "grant_packet_ref": "P0",
+        "provider_ref": "unchanged",
+        "research_receipt_ref": "same",
+        "lineage_receipt_ref": "same latest verified receipt",
+        "completion_receipt_ref": "new completed/v1 receipt",
+        "cancel": null
+      }
+    ],
+    "receipt_inventory": {
+      "new_directory": "requests/<original request_id>/receipts",
+      "allowed_names": [
+        "<target sequence,8 digits>.research.json",
+        "<target sequence,8 digits>.completion.json"
+      ],
+      "policy": "Only refs derived by exact v5 history or matching held v5 intent are allowed; no blanket wildcard/hidden extra leaves. v3/v4-only histories do not suddenly accept arbitrary receipts directories. Pending partials remain UNKNOWN, no directory deletion."
+    },
+    "required_null_by_operation": {
+      "adopt-research": {
+        "intent_nonnull": [
+          "writer_ref",
+          "request",
+          "previous_record_ref",
+          "phase_ref=P0",
+          "packet_ref=P0",
+          "grant_packet_ref=P0",
+          "provider_ref",
+          "output_root",
+          "material"
+        ],
+        "intent_null": [
+          "research_receipt_ref",
+          "lineage_receipt_ref",
+          "completion_receipt_ref"
+        ],
+        "record_nonnull": [
+          "phase_ref=P0",
+          "packet_ref=P0",
+          "grant_packet_ref=P0",
+          "provider_ref",
+          "research_receipt_ref"
+        ],
+        "record_null": [
+          "lineage_receipt_ref",
+          "completion_receipt_ref",
+          "cancel"
+        ],
+        "previous": "exact original STARTED v4 record/event"
+      },
+      "prepare-writing": {
+        "intent_nonnull": [
+          "phase_ref=P0",
+          "packet_ref=P0",
+          "grant_packet_ref=P0",
+          "provider_ref",
+          "research_receipt_ref",
+          "output_root",
+          "material"
+        ],
+        "intent_null": [
+          "lineage_receipt_ref",
+          "completion_receipt_ref"
+        ],
+        "record_nonnull": [
+          "phase_ref=P1(parent=research_receipt_ref)",
+          "packet_ref=P1",
+          "grant_packet_ref=P0",
+          "provider_ref",
+          "research_receipt_ref"
+        ],
+        "record_null": [
+          "lineage_receipt_ref",
+          "completion_receipt_ref",
+          "cancel"
+        ],
+        "previous": "exact own v5 accepted research record/event"
+      },
+      "stage-writing-raw3": {
+        "intent_nonnull": [
+          "phase_ref=P1",
+          "packet_ref=P1",
+          "grant_packet_ref=P0",
+          "provider_ref",
+          "research_receipt_ref",
+          "output_root",
+          "material"
+        ],
+        "intent_lineage": "null for first r0; exact r0 lineage ref for first r1",
+        "intent_null": [
+          "completion_receipt_ref"
+        ],
+        "record_nonnull": [
+          "phase_ref=P1",
+          "packet_ref=P1",
+          "grant_packet_ref=P0",
+          "provider_ref",
+          "research_receipt_ref",
+          "lineage_receipt_ref=latest actual r0/r1"
+        ],
+        "record_null": [
+          "completion_receipt_ref",
+          "cancel"
+        ],
+        "previous": "P1 bound record for r0; own r0 staged record for r1. Target revision derived from actual original A lineage, not sequence or caller."
+      },
+      "complete-writing": {
+        "intent_nonnull": [
+          "phase_ref=P1",
+          "packet_ref=P1",
+          "grant_packet_ref=P0",
+          "provider_ref",
+          "research_receipt_ref",
+          "lineage_receipt_ref",
+          "material"
+        ],
+        "intent_null": [
+          "completion_receipt_ref",
+          "output_root"
+        ],
+        "record_nonnull": [
+          "phase_ref=P1",
+          "packet_ref=P1",
+          "grant_packet_ref=P0",
+          "provider_ref",
+          "research_receipt_ref",
+          "lineage_receipt_ref",
+          "completion_receipt_ref"
+        ],
+        "record_null": [
+          "cancel"
+        ],
+        "previous": "exact latest writing raw3 record/event; completion exactly binds that revision"
+      }
+    },
+    "previous_chain_rules": "Every v5 record/event has same original request_ref/writer_ref; sequence=previous.sequence+1. Event.previous_ref=actual prior event ref; transition.previous_record_ref=record.previous_record_ref=actual prior record ref. Transition after refs exactly equal record after refs; intent refs exactly equal that held pre-record; only required transition changes permitted. No append from loose state enum/sequence alone.",
+    "common_required_nonnull": {
+      "intent": [
+        "schema",
+        "operation",
+        "writer_ref",
+        "request",
+        "observed_at",
+        "previous_record_ref",
+        "phase_ref",
+        "packet_ref",
+        "grant_packet_ref",
+        "provider_ref",
+        "material"
+      ],
+      "record": [
+        "schema",
+        "request_ref",
+        "writer_ref",
+        "state",
+        "sequence",
+        "event_ref",
+        "observed_at",
+        "previous_record_ref",
+        "phase_ref",
+        "packet_ref",
+        "grant_packet_ref",
+        "provider_ref"
+      ],
+      "event": [
+        "schema",
+        "owner_id",
+        "request_sha256",
+        "sequence",
+        "previous_ref",
+        "state",
+        "observed_at",
+        "transition"
+      ],
+      "transition": [
+        "operation",
+        "previous_record_ref",
+        "phase_ref",
+        "packet_ref",
+        "grant_packet_ref",
+        "provider_ref"
+      ],
+      "override": "Only explicitly listed per-operation null refs/output_root may be null. cancel always null for these v5 operations."
+    }
+  },
+  "receipts": {
+    "research": {
+      "schema": "podcast-native-research-accepted/v2",
+      "exact_keys": [
+        "schema",
+        "writer_ref",
+        "phase_ref",
+        "provider_ref",
+        "files",
+        "checker_ref",
+        "transaction_ref",
+        "observed_at"
+      ],
+      "files": "exact original filename object -> actual staged file_refs; same SHA as immutable transaction after copies",
+      "checker_ref": "actual podcast-native-research-postcheck/v1 wrapper; its result is the full original checkCoworkStaged research postcheck output; no caller checker result",
+      "transaction_ref": "actual shared native transaction complete result, full targets and before/after/pre/postcheck refs",
+      "v1_policy": "old shared contract was proposal; Phase II uses explicit v2, never relabels an existing v1 receipt"
+    },
+    "research_transaction": {
+      "schema": "podcast-native-research-transaction-complete/v1",
+      "exact_keys": [
+        "schema",
+        "status",
+        "episode",
+        "request_id",
+        "brief_ref",
+        "received_ref",
+        "targets",
+        "preflight_ref",
+        "postcheck_ref",
+        "observed_at"
+      ],
+      "status": "RESEARCH_TRANSACTION_COMPLETE",
+      "target_exact_keys": [
+        "name",
+        "target_path",
+        "before_ref",
+        "after_ref"
+      ],
+      "target_path": "fixed original staged P3-relative path",
+      "before_ref": "immutable before copy or null for actual absence",
+      "after_ref": "immutable exact after copy; actual staged bytes must match",
+      "path": "original ep/cowork/inbox-receipts/<derived native request_id>/native-result.json",
+      "meaning": "Real target/postcheck completion only; explicitly NOT W accepted, marker cleared, guard released or intent retired. Those require the v5 accepted record plus final checks and cleanup."
+    },
+    "completion_input": {
+      "schema": "podcast-native-writer-completion/v1",
+      "exact_keys": [
+        "schema",
+        "provider_ref",
+        "packet_ref",
+        "revision",
+        "raw3_digest",
+        "context_digest",
+        "lineage_receipt_ref"
+      ],
+      "revision": [
+        0,
+        1
+      ]
+    },
+    "completion_receipt": {
+      "schema": "podcast-native-writer-completed/v1",
+      "exact_keys": [
+        "schema",
+        "writer_ref",
+        "phase_ref",
+        "grant_packet_ref",
+        "completion",
+        "observed_at"
+      ],
+      "validation": "complete actual current lineage via single L; receipt input provider/P1/revision/digests/lineage must equal v5 current history, never a raw3 hash-only claim"
+    },
+    "native_postcheck": {
+      "schema": "podcast-native-research-postcheck/v1",
+      "exact_keys": [
+        "schema",
+        "checker",
+        "result",
+        "guard_snapshot_ref",
+        "marker_snapshot_ref",
+        "observed_at"
+      ],
+      "checker": "checkCoworkStaged:research",
+      "result": "actual original full checker output; ok must true",
+      "guard_snapshot_ref": "immutable same-fd copy of actual own guard owner bytes under original transaction receipt directory, not a ref to an ephemeral path that vanishes on release",
+      "marker_snapshot_ref": "immutable copy of actual own original marker bytes; observed identities retained in private checked operation",
+      "purpose": "Recovery can verify actual held guard or its exact released archive against immutable snapshots, without caller token/claim. Research checker_ref and transaction postcheck_ref point to this wrapper. Top research8/transaction10 shapes stay unchanged."
+    }
+  },
+  "shared_research_extraction": {
+    "module": "podcast/tools/lib/podcast-research-transaction.mjs",
+    "original_blob": "8675ee550c3d44bd424f2bc7440865b5d68391bb",
+    "original_source": "podcast/tools/run-podcast-inbox-job.mjs",
+    "extract_ranges": [
+      "369-405 research preflight/target derivation",
+      "429-503 guard/before/marker/adopt/rollback/postcheck core",
+      "504-509 legacy-only heldGuard writing-prepare handoff"
+    ],
+    "shared_body": "one actual research adoption body invoked by both original legacy research branch and W native domain; writing Inbox branch remains its original behavior",
+    "native_entry": {
+      "name": "adoptNativeResearchTransaction",
+      "exact_input_keys": [
+        "domainHandle"
+      ],
+      "mechanics_origin": "module itself calls W.openNativeDomainMechanics; caller cannot provide mechanics/callbacks/targets/checker/approved"
+    },
+    "legacy_adapter": "existing runInboxJob admission and original legacy DI remain in its legacy adapter closure; shared body receives a private fixed-role adapter, not new public native options. Legacy injected test dependencies never become native mechanics or a W handle. No weakening of existing public legacy regression to make extraction fit.",
+    "normal_order": [
+      "same original complete preflight/raw-after snapshots",
+      "real per-E guard acquired and retained",
+      "original before copies",
+      "O_EXCL original inbox marker",
+      "exact controlled target adoption",
+      "true same original postcheck plus full bytes and immutable guard/marker snapshots",
+      "transaction result status RESEARCH_TRANSACTION_COMPLETE only; marker and guard still held",
+      "W writes accepted research receipt then event then record",
+      "W final full history/source/target/guard/marker check while all held",
+      "only then controlled own marker clear, guard release and global intent retirement; no new source effects afterwards"
+    ],
+    "legacy_finish": "retain the same heldGuard through original runWritingPrepare; existing max3 pending retry/status/result/next-tick behavior unchanged, then original release/reconcile",
+    "native_finish": "T returns transaction-complete refs with own heldGuard AND marker still held. W appends accepted receipt/event/record and performs final full same-snapshot verification before finalizeAcceptedResearch may clear own marker, archive own guard, retire original intent. Never releases guard merely because T postcheck passed.",
+    "rollback": "Only restoreOwnResearchBefore in private R_OWN_ROLLBACK_ELIGIBLE after classified non-Source failure and complete own before/after proof. No SourceCritical rollback/status/release. Native restored result retains guard/marker/global intent as HOLD.",
+    "new_native_preflight": "W first performs true read-only brief/source/complete research preflight before any new v5 intent. A rejected input can be corrected in the same original run; transport isolated raw/Root negative receipt preserve original bytes. Shared transaction repeats real checks after snapshots. Any new failure after durable intent is UNKNOWN, not silently retired."
+  },
+  "lineage_and_import_boundary": {
+    "pure_module": "podcast/tools/lib/podcast-native-lineage-validation.mjs",
+    "pure_exports": [
+      "validateNormalLineageSnapshot",
+      "deriveNormalRevision",
+      "mergeReviewMarkdown"
+    ],
+    "forbidden_imports": [
+      "W",
+      "P",
+      "Inbox",
+      "filesystem",
+      "clock"
+    ],
+    "W_complete": "private fixed-A snapshot loader -> L pure verifier; never readNormalLineage -> W public reader -> L recursion",
+    "Web_and_Inbox_merge": "consume/re-export same pure helper from L, no W->Web->Inbox->W import",
+    "W_research": "W -> shared research module -> checked private W mechanics only; mechanics use held private snapshots, no public reader/domain recursion",
+    "W_writing": "W fixed prepare coordinator -> Web.runWebNativeDomain checked prepare-writing adapter -> original shared export/read body with native fixed leaf mechanics; no outer-check-only claim.",
+    "W_raw3": "W.stageNativeWritingRaw3 -> Web.runWebNativeDomain checked raw3 adapter -> same original raw3 core/L; methods never call domains/public readers/T/Web entries.",
+    "module_init": "No import-time calls into W/public readers, no mutable registration factory or callback install. Any finite W<->private-mechanics binding is function-only and must be reviewed/tested for initialization safety."
+  },
+  "normal_flow_invariants": [
+    "P no direct journal/producer/adoption/raw3 effects; only W domain calls",
+    "Q unchanged and IO-free",
+    "single original global owner/worker.lock/intent/A/subject/r0r1",
+    "P0 grant ref permanent; P1 original export/read ID; provider correlation immutable",
+    "RAW3 r0/r1 both staged while STARTED before final completion. COMPLETED permits exact existing NOOP only and no new revision/provider. Do not mark completion merely to acknowledge transport before any required author correction.",
+    "future may receive/stage research and isolated raw3 only; canonical/inbox writing adoption/Notion/notifications/final remain normal-day original gates",
+    "UUID upload+RootGET+0query ingress narrow facts separate; native read_file231 denied232. Original allowed attachment Bash hash once in original CSE14398 pending Root readback, no permission/login/new writer changes. Full large-byte path remains NATIVE_PACKET_IO_UNBOUND until exact actual proof."
+  ],
+  "freeze_gate": [
+    "Root adopted original Pi7mods; these exact step/state/options/returns and v5 tables are now prepared for Root final pin/readback, not a source launch authorization",
+    "K/P0 actually accepted and owners stopped before product handoff",
+    "Root independently freezes W15/P5/new Web runWebNativeDomain allowlists and tests; no product author changes expected",
+    "Every dev/final same full old+new closure; old caps/negative evidence retained; no new execution in this metadata change"
+  ],
+  "previous_proposal_sha256": "88a3411fb27565cf48cff3fdd1e0f36fc0b0cdacd0709301de10ec147e78f39f",
+  "Pi_applied": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/phase2-b-abi-plan-review/report.md",
+    "bytes": 5291,
+    "sha256": "11e14fb5a058d071852aabb915732ddbf9445b75a0f99fa39f44f23079ca688f",
+    "mods": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "Root_adopted": true
+  },
+  "fixed_mechanics_contract": {
+    "scope": "Internal exact ABI, not new public exports",
+    "method_tables": {
+      "adopt-research": [
+        {
+          "name": "preflightResearch",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "status"
+          ],
+          "allowed_before": "R_INTENT_HELD",
+          "after_success": "R_PREFLIGHT_VALID",
+          "effect": "True original checker on held immutable input and fresh original brief. Content failure should already have returned business rejection preintent; any new drift is critical.",
+          "repeat_or_skip": "REJECT",
+          "return_constraints": {
+            "status": "RESEARCH_PREFLIGHT_VALID"
+          }
+        },
+        {
+          "name": "captureResearchInput",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "received_ref",
+            "files"
+          ],
+          "allowed_before": "R_PREFLIGHT_VALID",
+          "after_success": "R_CAPTURED",
+          "effect": "O_EXCL exact received/after copies from held original bytes; files exact original researchStageFiles order.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "acquireResearchGuard",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "status"
+          ],
+          "allowed_before": "R_CAPTURED",
+          "after_success": "R_GUARD_HELD",
+          "effect": "Actual original per-E guard; retain private token/owner snapshot. No caller token/path.",
+          "repeat_or_skip": "REJECT",
+          "return_constraints": {
+            "status": "RESEARCH_GUARD_HELD"
+          }
+        },
+        {
+          "name": "copyResearchBefore",
+          "async": false,
+          "exact_input_keys": [
+            "name"
+          ],
+          "exact_return_keys": [
+            "name",
+            "before_ref"
+          ],
+          "allowed_before": "R_GUARD_HELD or next fixed member cursor",
+          "after_success": "R_BEFORE_COMPLETE after all members",
+          "effect": "Only next original researchStageFiles name. Original absence yields null; present before copied via same physical snapshot. No arbitrary name/path/bytes.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "writeResearchMarker",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "marker_ref"
+          ],
+          "allowed_before": "R_BEFORE_COMPLETE",
+          "after_success": "R_MARKER_HELD",
+          "effect": "O_EXCL original inbox marker with own token and exact before/after refs; full same-fd/leaf identity readback.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "adoptResearchMember",
+          "async": false,
+          "exact_input_keys": [
+            "name"
+          ],
+          "exact_return_keys": [
+            "name",
+            "after_ref"
+          ],
+          "allowed_before": "R_MARKER_HELD or next fixed member cursor",
+          "after_success": "R_TARGETS_COMPLETE after all members",
+          "effect": "Only next fixed member. Fresh before match and controlled actual original target install; each underlying leaf fresh/consume in one primitive.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "checkResearchAfter",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "checker_ref"
+          ],
+          "allowed_before": "R_TARGETS_COMPLETE",
+          "after_success": "R_POSTCHECK_VALID",
+          "effect": "True checkCoworkStaged research with only own marker bypass. Persist checker wrapper and immutable guard/marker snapshot copies for recovery, then full target bytes readback.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "sealResearchTransaction",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "transaction_ref",
+            "checker_ref",
+            "files"
+          ],
+          "allowed_before": "R_POSTCHECK_VALID",
+          "after_success": "R_TRANSACTION_COMPLETE",
+          "effect": "Write/read transaction receipt with status RESEARCH_TRANSACTION_COMPLETE. Own marker AND guard remain held. This is not W accepted/cleanup COMMITTED.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "restoreOwnResearchBefore",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "status"
+          ],
+          "allowed_before": "R_OWN_ROLLBACK_ELIGIBLE only",
+          "after_success": "R_ROLLED_BACK_HOLD",
+          "effect": "Entered only by private classified non-Source failure with every actual target freshly proven own before/after. Restore original conditional before bytes; no caller reason/approved. Leave marker/guard/global intent held. On any critical/foreign identity, stop before every further effect.",
+          "repeat_or_skip": "REJECT",
+          "return_constraints": {
+            "status": "RESEARCH_ROLLED_BACK_HOLD"
+          }
+        },
+        {
+          "name": "finalizeAcceptedResearch",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "status"
+          ],
+          "allowed_before": "R_W_ACCEPTED_VERIFIED only",
+          "after_success": "R_FINISHED",
+          "effect": "Only W private accept path can establish this state after research receipt/event/record and final full check while guard+marker held. In exact order: verify/remove own marker -> archive/release own guard -> verify/retire own global intent. Each cleanup leaf separately fresh same-fd. If interrupted, exact complete after-state alone permits cleanup-only recovery; never re-adopt/reappend/reproduce.",
+          "repeat_or_skip": "REJECT",
+          "return_constraints": {
+            "status": "RESEARCH_ACCEPTED_FINALIZED"
+          }
+        }
+      ],
+      "prepare-writing": [
+        {
+          "name": "checkAcceptedResearch",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "research_receipt_ref"
+          ],
+          "allowed_before": "W_INTENT_HELD",
+          "after_success": "W_RESEARCH_VALID",
+          "effect": "True accepted receipt/P0/provider/source/full research bytes check.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "prepareWritingSources",
+          "async": true,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "writing_brief_ref"
+          ],
+          "allowed_before": "W_RESEARCH_VALID",
+          "after_success": "W_SOURCES_PREPARED",
+          "effect": "Original fixed writing prepare/build/check/freeze operations only; fixed producer adapters on every actual leaf. Existing exact artifacts reuse; no timestamp replacement.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "readWritingSource",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "core",
+            "packet_id",
+            "members"
+          ],
+          "allowed_before": "W_SOURCES_PREPARED",
+          "after_success": "W_EXPORT_SOURCE_HELD",
+          "effect": "Original inspector source body with held fresh immutable snapshots; derive original webNormalPacketId, full original ordered packetFiles; no new wrapper ID.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "ensureWritingPacketDirectory",
+          "async": false,
+          "exact_input_keys": [
+            "directory_index"
+          ],
+          "exact_return_keys": [
+            "directory_index"
+          ],
+          "allowed_before": "W_EXPORT_SOURCE_HELD or next original directory plan cursor",
+          "after_success": "same export plan cursor advanced",
+          "effect": "Only exact next directory in the original exporter dynamic leaf plan. Path/parent fd come from held original body. No arbitrary mkdir; may recur only at distinct prescribed cursor.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "copyWritingPacketMember",
+          "async": false,
+          "exact_input_keys": [
+            "member_index"
+          ],
+          "exact_return_keys": [
+            "member_index",
+            "file_ref",
+            "packet_path"
+          ],
+          "allowed_before": "next original export member after required dirs",
+          "after_success": "same export plan cursor advanced",
+          "effect": "Only exact next original packetFiles member. Source read, receipt comparison, exact copy/file fsync and copied bytes readback use same primitive snapshots; all low-level leaves fresh. No caller buffer/path.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "writeWritingPacketManifest",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "packet_ref"
+          ],
+          "allowed_before": "all original member copies verified",
+          "after_success": "W_MANIFEST_VERIFIED",
+          "effect": "Original legacy web manifest bytes/serialization and ID unchanged; O_EXCL/readback via native fixed leaf adapter.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "readWritingPacket",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "packet_ref"
+          ],
+          "allowed_before": "W_MANIFEST_VERIFIED",
+          "after_success": "W_PACKET_VERIFIED",
+          "effect": "Full original reader body through checked read adapter, every member/parent/ref verified. W private append WRITING_PACKET_BOUND follows; no public domain/reader callback from mechanics.",
+          "repeat_or_skip": "REJECT"
+        }
+      ],
+      "stage-writing-raw3": [
+        {
+          "name": "readRawPacket",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "packet_ref"
+          ],
+          "allowed_before": "B_INTENT_HELD",
+          "after_success": "B_PACKET_VALID",
+          "effect": "Held P1 exact original packet/core/full member bytes and provider correlation only; no source-attestation claim.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "readRawLineage",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "revision",
+            "parent_digest",
+            "request_id"
+          ],
+          "allowed_before": "B_PACKET_VALID",
+          "after_success": "B_LINEAGE_VALID",
+          "effect": "Original fixed A/subject snapshot via L; derive target0/1 and already pinned request/root. No caller revision/namespace.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "captureRawContext",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "context_digest"
+          ],
+          "allowed_before": "B_LINEAGE_VALID",
+          "after_success": "B_CONTEXT_READY",
+          "effect": "Original deterministic context and immutable blobs, native binding included; every context/blob leaf prescribed.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "reserveRawRevision",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "revision",
+            "reservation_ref"
+          ],
+          "allowed_before": "B_CONTEXT_READY",
+          "after_success": "B_RESERVED",
+          "effect": "Exactly one original O_EXCL reservation winner; derives from held lineage/input. Duplicate or concurrent invocation cannot reserve again.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "writeRawRevisionMember",
+          "async": false,
+          "exact_input_keys": [
+            "member_role"
+          ],
+          "exact_return_keys": [
+            "member_role",
+            "file_ref"
+          ],
+          "allowed_before": "B_RESERVED or next fixed revision artifact cursor",
+          "after_success": "B_REVISION_FILES_COMPLETE after final artifact",
+          "effect": "Exact original completeRevision role sequence: raw three in original order, deterministic review/envelope/receipt; role plan private. Files and bytes derived solely from L/held snapshots.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "appendRawJournal",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "journal_ref"
+          ],
+          "allowed_before": "B_REVISION_FILES_COMPLETE",
+          "after_success": "B_JOURNAL_APPENDED",
+          "effect": "One original success journal append for held revision; no supplied event/status/text/revision.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "readCompletedRawRevision",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "revision",
+            "raw3_digest",
+            "context_digest",
+            "lineage_receipt_ref"
+          ],
+          "allowed_before": "B_JOURNAL_APPENDED",
+          "after_success": "B_REVISION_VERIFIED",
+          "effect": "Complete original L verification/actual readback; W private append WRITING_RAW3_STAGED then cleanup. No re-reserve or replay.",
+          "repeat_or_skip": "REJECT"
+        }
+      ],
+      "complete-writing": [
+        {
+          "name": "readCompletionLineage",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "revision",
+            "lineage_receipt_ref"
+          ],
+          "allowed_before": "C_INTENT_HELD",
+          "after_success": "C_LINEAGE_VALID",
+          "effect": "Full current lineage and exact completion tuple; no public reader recursion.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "writeCompletionReceipt",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "completion_receipt_ref"
+          ],
+          "allowed_before": "C_LINEAGE_VALID",
+          "after_success": "C_RECEIPT_VERIFIED",
+          "effect": "W derives exact six-key completed receipt from held completion+phase/grant refs, same-fd O_EXCL/readback. Caller cannot set refs or observedAt.",
+          "repeat_or_skip": "REJECT"
+        },
+        {
+          "name": "readCompletionTerminal",
+          "async": false,
+          "exact_input_keys": [],
+          "exact_return_keys": [
+            "record_ref"
+          ],
+          "allowed_before": "C_W_RECORD_APPENDED only",
+          "after_success": "C_TERMINAL_VERIFIED",
+          "effect": "W private append event/record occurs once before this method. Verify full terminal chain/receipts; only then own active-pointer unlink and original intent retirement. No preappend invocation.",
+          "repeat_or_skip": "REJECT"
+        }
+      ]
+    },
+    "shared_entry_checks": [
+      "same WeakMap key/PID/physical roots/writerRef/operation/live permit/generation",
+      "exact reflected options keys and types; no inherited/getter/unknown values; fixed names/indexes from held dynamic plans only",
+      "private cursor equals allowed-before; in_flight must be false; effect ordinal unused",
+      "original intent snapshot and current expected own history/source physical identities are fresh",
+      "validation and each true filesystem/process effect run within the same private consume primitive; no public caller-supplied callback",
+      "after every await, reacquire no lock but revalidate all held facts before next leaf; returned readonly metadata never self-authorizes a later effect"
+    ],
+    "reentry": "Set in_flight before any await; overlap/reentry rejects with NATIVE_WRITER_DOMAIN_STEP_INVALID. On success advance exact cursor once. Same completed step/repeated method/wrong member order rejects0effects. This is distinct from an entire public exact NOOP, which creates no mechanics or intent.",
+    "saved_methods": "Each saved/bound function re-enters W private validation; invalidation/callback return/permit generation change invalidates it. Saving a function never preserves authority.",
+    "open_semantics": "Pure repeated lookup for same valid domainHandle may return the same frozen object identity without advancing cursor; all method invocations remain cursor checked. Never mutable registration or caller mechanics.",
+    "failure": "SourceCritical/UNKNOWN poison all source-effect methods immediately; only memory/fd/own child cleanup remains. Classified ordinary failure may enter only its named rollback-eligible state after a fresh actual before/after proof. Native rollback does not retire global intent or release guard.",
+    "coordinator_only_states": [
+      "R_W_ACCEPTED_VERIFIED",
+      "C_W_RECORD_APPENDED"
+    ],
+    "coordinator_rule": "Only W private fixed append path can transition these states from real verified records. No method, argument, boolean, returned result or T/Web caller can set them.",
+    "value_constraints": {
+      "directory_index": "safe integer >=0, equals next private original export plan cursor; bool rejected",
+      "member_index": "safe integer >=0, equals next private original packetFiles cursor; bool rejected",
+      "name": "exact next original researchStageFiles member string",
+      "member_role": "exact next original completeRevision role string, privately derived and ordered",
+      "empty_options": "exact empty plain object; unknown keys/type reject before effect",
+      "file_refs": "closed actual path/bytes/SHA refs, never an uncreated promised file; null only prescribed actual before absence"
+    },
+    "phase_finish": "Successful writing/raw private coordinator appends its one exact event/record and full-ref readback before global intent retirement and method expiry. Complete coordinator appends terminal event/record between writeCompletionReceipt and readCompletionTerminal; then removes exact own original active pointer and retires intent. No client-callable generic commit/release exists."
+  },
+  "business_rejections": {
+    "research": {
+      "status": "NATIVE_RESEARCH_REJECTED",
+      "exact_keys": [
+        "status",
+        "writer_ref",
+        "phase_ref",
+        "observed_at",
+        "issues"
+      ],
+      "issues": "nonempty array of original content-check error strings",
+      "when": "True readonly content preflight before intent; 0source writes/guard/intent/record. Same provider run may correct input. No critical:true field or ownership-error conversion."
+    },
+    "raw3": {
+      "status": "NATIVE_WRITING_RAW3_REJECTED",
+      "exact_keys": [
+        "status",
+        "writer_ref",
+        "packet_ref",
+        "observed_at",
+        "issues"
+      ],
+      "when": "True original readonly raw3/self-review content preflight before intent; no reservation/journal/record. No source authority granted."
+    },
+    "after_intent": "No blanket conversion into business rejection. Any incomplete/unknown outcome holds original intent; known noncritical rollback may restore own before state but remains HOLD."
+  },
+  "critical_catch_contract": {
+    "classification": "Use actual SourceCritical/NativeWriterError identity and existing structured critical/UNKNOWN contract; never message substring. Preserve original object/cause.",
+    "must_precede": [
+      "any rollback attempt",
+      "stage/status/marker update",
+      "guard release/archive",
+      "writing prepare exit127 conversion",
+      "any journal/receipt success append"
+    ],
+    "locations": [
+      "original Inbox adopt488-491",
+      "rollback471-475",
+      "writing-prepare532-533"
+    ],
+    "native": "At every corresponding shared/native catch, immediately poison handle and throw original before those effects. No finally guard release on this path. Fd/own-process cleanup is allowed; cleanup errors kept secondary.",
+    "legacy": "Preserve its existing flow/test DI; any existing true SourceCritical/UNKNOWN still propagates rather than being weakened by extraction."
+  },
+  "research_recovery_contract": {
+    "requires": "exact original intent+material/previous refs + complete own v5 RESEARCH_ACCEPTED event/record + research8/transaction10/postcheck wrapper/all full bytes; guard/marker or their exact released/absent after states must match original snapshots",
+    "allowed": "cleanup-only handle in derived state; remaining own marker/guard/intent cleanup only, no re-stage, producer, new receipt/event/record/reservation",
+    "not_enough": [
+      "COMMITTED string",
+      "T postcheck alone",
+      "receipt without complete v5 record",
+      "file absence",
+      "PID age"
+    ],
+    "foreign_or_partial": "UNKNOWN,0next effects, preserve all artifacts"
+  },
+  "pinning_and_noop": {
+    "research_output_root": "First adopted research root is recoverably derived from immutable received_ref path using fixed owner/input-digest/received.json layout; an accepted or pending operation changing outputRoot conflicts, never a new intent namespace.",
+    "writing_output_root": "First P1 manifest_ref fixes root via original <root>/<ep>/packets/<packet_id>/manifest.json layout; subsequent writing prepare must match and reuse original manifest/observedAt.",
+    "raw_output_root": "Must equal validated P1 root from first binding for r0/r1; cannot change with request ID/session/raw body.",
+    "raw_request_id": "Bind per actual revision at its first original reservation.reserving_request_id. A legitimate first r1 requires same writer/P1, exact r0 parent and remaining cap, and a distinct valid delivery requestId to avoid r0 inbox receipt collision. Thereafter each revision requestId immutable; changing r0 ID never creates r1.",
+    "completed_raw_NOOP": "Require completion.revision==matched revision, exact reservation.parent_digest/reserving_request_id, full raw three bytes/digest, context/receipt/packet/provider/root identity. An exact old r0 is refused when completion pins r1; no catch-all historical NOOP.",
+    "public_exact_NOOP": "Return original refs/observed_at/revision. 0producer/global-intent/journal/event/record/model; no mechanics created. Missing/drift identity is UNKNOWN/conflict, never rebuild.",
+    "request_identity_distinction": "writer_ref.request_id is the original immutable authority identity for all phases. raw3 requestId is the original legacy delivery/reservation ID pinned once per actual revision; it neither replaces writer identity nor opens a new intent/authority namespace."
+  },
+  "P1_checked_export_adapter": {
+    "Web_export": "runWebNativeDomain({domainHandle}) is the only new checked internal export; operation selected only by W private handle, no caller operation/mechanics/bytes/path",
+    "public_legacy": "exportWebNormalPacket/readWebNormalPacket/stageWebNormalRaw3 public options/defaults/ID/manifest bytes remain exact; unknown authority options rejected",
+    "shared_body": "Extract original export code into one unexported exportWebNormalPacketBody; original public entry constructs lexical legacy IO adapter, native internal entry constructs lexical checked IO adapter from W mechanics. No duplicate native exporter or arbitrary public io callback.",
+    "leaf_map": {
+      "stagingDir/mkdir": "ensureWritingPacketDirectory exact next directory_index",
+      "source read/receipt comparison/copy/writeOnce/copy-readback": "copyWritingPacketMember exact next member_index; each underlying filesystem primitive performs same held check-effect",
+      "manifest writeOnce/readback": "writeWritingPacketManifest",
+      "full reader member/manifest reads": "readWritingPacket"
+    },
+    "plan_order": "Adapter derives the actual next dynamic directory/member plan from the same original packetFiles/core and original body order. A directory/method/copy out of that exact plan is STEP_INVALID. Original core->ID and actual manifest serialization unchanged.",
+    "await_boundary": "Any async prepare/spawn/IO return revalidates permit/history/intent/source identity before next leaf. Wrapper entry check or preverified file list alone does not authorize subsequent leaves."
+  },
+  "provider_origin_contract": {
+    "domain_claim": "W binds original stored provider correlation only. stageNativeWritingRaw3 has no provider argument and cannot attest actual origin.",
+    "actual_mailbox_required": "Trusted local Root mailbox binding must correlate exact original CSE cse_018F8YnQM393vnvF5npzqFeN, writer_ref, P0/P1/parent, same registered return IDs/sequence and received original bytes/SHA before invoking research/raw domains. No self-declared run_id/Doc actor/human approval substitute.",
+    "fixtures": "Independent fixture provider proof explicitly synthetic; never promoted to native attestation.",
+    "native_current": "UUID upload+RootGET+0query ingress narrow facts separate; native read_file231 denied232. Original allowed attachment Bash hash once in original CSE14398 pending Root readback, no permission/login/new writer changes. Full large-byte path remains NATIVE_PACKET_IO_UNBOUND until exact actual proof."
+  },
+  "revision_scope": "Only this md/json; no changes to products, tests, pinned datasets, refs or any original cap."
+}

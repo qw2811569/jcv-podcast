@@ -1,0 +1,34 @@
+{
+  "study_id": "official-industry-relay-baseline-v1",
+  "declared_on": "2026-09-09(Wed)",
+  "status": "locked-before-baseline-outcome-computation-retrospective-descriptive",
+  "user_target": "六條細產業接棒在相似環境下，未來60交易日全市場前三強",
+  "baseline_scope": "官方上市大類、上櫃大類各自評分，另列市場乘產業的雙市場桶；非全市場唯一子產業分類",
+  "user_target_validated": false,
+  "start_date": "2021-11-01",
+  "end_date": "2026-09-08",
+  "evaluation_start": "2023-01-03",
+  "checkpoint_step_sessions": 20,
+  "signal_sessions": 60,
+  "primary_horizon_sessions": 60,
+  "diagnostic_horizon_sessions": 20,
+  "entry_rule": "訊號日後下一共同交易日收盤，從該收盤再向後H交易日；不是同日可成交策略",
+  "primary_rank_rule": "entry到H日期末的總報酬降序，完全同值按穩定ID排序；不以期間曾進前三代替",
+  "eligibility": "當時官方發布且已具完整61個連續共同日指數值；不看未來完整性篩母體",
+  "missing_outcomes": "當時pool任一產業缺entry或endpoint則該窗ranking unresolved；時間未到pending；缺路徑僅停path metrics；20與60日分別處理",
+  "strategies": {
+    "leader": "當期60日總報酬最高產業，作純動能對照",
+    "sticky": "原主線仍居當期前三且60日總報酬大於0則延續，否則轉正報酬榜首，全部非正則空手"
+  },
+  "regime": {
+    "trend": "當期TAIEX報酬指數>=截至當期120筆收盤均值",
+    "volatility": "當期20日log-return樣本標準差>先前252筆20日波動的中位數；基準不含當期",
+    "inference": "單軸趨勢與兩軸四格皆描述性；逐格n，無IID信賴區間、因果或顯著性主張"
+  },
+  "views": ["全部更新", "新主線與接棒事件", "每第三筆checkpoint的非重疊60日評分窗"],
+  "temporal_slices": ["all", "validation_2025_on"],
+  "return_definition": "各交易所官方類股報酬指數，含其編製規則之股息再投資；不是等權個股組合",
+  "pooled_definition": "上市半導體與上櫃半導體是不同桶，不把指數點位相加；桶彼此成分經濟風險仍相關",
+  "ranking_metrics": ["單主線前三命中", "前三名單覆蓋比例", "候補任一命中另列", "絕對報酬", "對TAIEX報酬差", "期間最差起點報酬", "最高到其後最低回撤"],
+  "prohibitions": ["不可用今日分類填成歷史可知名單", "不可稱基準就是六鏈策略", "不可稱下一個月必有換棒", "不可把60日評分窗當實際持有期", "不可把描述命中率當獲利勝率", "不可因結果不佳調參後沿用版本"]
+}

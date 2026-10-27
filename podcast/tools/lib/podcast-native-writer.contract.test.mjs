@@ -139,7 +139,22 @@ const handlers = {
   'K-WIRE-EXPORTS': async (context, t) => {
     const f = await context.fixture(t)
     const value = requireSuccess(await context.call({ operation: 'wire', podcastDir: f.root, request: f.request }))
-    assert.deepEqual(value.writerExports, [...EXPECTED.api.writer_exports].sort())
+    { // ROOT_P0_API_ALLOWLIST_BEGIN: the only changed original assertion statement.
+      let allowlist
+      try {
+        const bytes = fs.readFileSync(new URL('../../review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-p0-writer-api-allowlist.json', import.meta.url))
+        assert.equal(bytes.length, 376)
+        assert.equal(sha(bytes), 'fcceebd879a368cff6d9c9a45a5f204d899414fbf542b1a269718ca6a2de7df6')
+        allowlist = JSON.parse(bytes)
+        assert.deepEqual(Object.keys(allowlist).sort(), ['schema', 'writer_exports'])
+        assert.equal(allowlist.schema, 'podcast-p0-writer-api-allowlist/v1')
+        assert.ok(Array.isArray(allowlist.writer_exports))
+        assert.equal(allowlist.writer_exports.length, 10)
+        assert.equal(new Set(allowlist.writer_exports).size, 10)
+        assert.ok(allowlist.writer_exports.every(name => typeof name === 'string' && name.length > 0))
+      } catch (cause) { throw new HarnessError('Root P0 API allowlist missing/invalid/drift', { cause }) }
+      assert.deepEqual(value.writerExports, [...allowlist.writer_exports].sort())
+    } // ROOT_P0_API_ALLOWLIST_END
     assert.deepEqual(value.jsonExports, [...EXPECTED.api.json_exports].sort())
     requireSuccess(value.legal, 'WRITER_RESERVED')
     requireSuccess(value.read, 'WRITER_READ')

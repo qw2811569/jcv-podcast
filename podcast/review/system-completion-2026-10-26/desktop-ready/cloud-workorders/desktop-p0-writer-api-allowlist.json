@@ -1,0 +1,15 @@
+{
+  "schema": "podcast-p0-writer-api-allowlist/v1",
+  "writer_exports": [
+    "NativeWriterError",
+    "withNativeWriterMutex",
+    "requestNativeWriter",
+    "readNativeWriter",
+    "cancelNativeWriter",
+    "beginNativeResearchPreparation",
+    "materializeNativeResearchPreparation",
+    "freezeNativeResearchPacket",
+    "grantNativeWriter",
+    "startNativeWriter"
+  ]
+}

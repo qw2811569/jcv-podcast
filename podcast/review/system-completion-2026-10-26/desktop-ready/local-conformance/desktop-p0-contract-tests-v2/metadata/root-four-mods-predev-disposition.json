@@ -1,0 +1,49 @@
+{
+  "status": "ROOT_ACCEPT_FOUR_SPECIFIC_PI_SOURCE_MODIFICATIONS_PREDEV_STILL_GATED",
+  "utc": "2026-10-27T10:51:45.028272+00:00",
+  "prior_Pi": "triad/p0-independent-v2-fixed-source-predev/report.md ADOPT_MODS; prior7notreopened",
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/podcast-native-p0.contract.test.mjs",
+      "bytes": 61230,
+      "sha256": "576c34230cfc1a61e02090486dfc77ec7ed363aeffb2f155a32329d5aa5b80a2"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-native-writer.contract.test.mjs",
+      "bytes": 34999,
+      "sha256": "1f206d5af4fce4f59d4a3889918e1bf5e83b739562f5e18056f569c186c94c75"
+    },
+    {
+      "path": "podcast/tools/testlib/native-p0-contract-fixture.mjs",
+      "bytes": 39697,
+      "sha256": "88821f9616e36de38a17ac1ecc81991c24c7ca8b7d9a103aa2a0867f5bc6d992"
+    },
+    {
+      "path": "podcast/tools/testlib/native-p0-contract-worker.mjs",
+      "bytes": 53024,
+      "sha256": "8218046dbcc4091f05239561b11a9f03c867234b589b5ca930e37af43117bf16"
+    },
+    {
+      "path": "podcast/tools/testlib/native-p0-provider.mjs",
+      "bytes": 4892,
+      "sha256": "0ce0d135ecf183d472cf639565c523760b88d115417ed5c72c6a4ce42a6d8b55"
+    }
+  ],
+  "delta_bytes": 17033,
+  "delta_sha256": "4ba7696ebcbbc11c0e83ae886952400d775cb5281a14dcdd970e4cf88bfc95f1",
+  "Root_delta_read": "All17033B read; normalowner/phase/time fromactualv4intent observerbytes independentofSUTread; beforeopenO_RDWRexistingnoeffect; realfsyncdistinctfromdatasync; sourceinode/FIFOretentionoutsidewholeworkspace/noothertargetentrydrift",
+  "remaining_gates": [
+    "acceptedK exactfrozenW",
+    "fullimmutableSource/runtime/Gitcomputedclosure",
+    "sourceauthorstopped",
+    "namedcapture/limit/Node24 GO"
+  ],
+  "caps": {
+    "max_dev": 4,
+    "unique_baseline_final": 1,
+    "used_dev": 0,
+    "used_final": 0
+  },
+  "Source_launch_authorized": false,
+  "no_extraSource_review_loop_required_without_new_finding": true
+}
