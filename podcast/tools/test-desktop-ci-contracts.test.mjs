@@ -86,11 +86,13 @@ function sourceObjects(repo, source) {
 }
 function identity(pid, includeArgv = true) {
   try {
-    const readStat = () => { const raw = fs.readFileSync('/proc/' + pid + '/stat', 'utf8'); return raw.slice(raw.lastIndexOf(')') + 2).split(' ') }
-    const first = readStat(); const raw = includeArgv ? fs.readFileSync('/proc/' + pid + '/cmdline') : Buffer.alloc(0)
-    const last = readStat()
+    const readStat = () => fs.readFileSync('/proc/' + pid + '/stat', 'utf8')
+    const firstRaw = readStat(), first = firstRaw.slice(firstRaw.lastIndexOf(')') + 2).split(' ')
+    const raw = includeArgv ? fs.readFileSync('/proc/' + pid + '/cmdline') : Buffer.alloc(0)
+    const lastRaw = readStat(), last = lastRaw.slice(lastRaw.lastIndexOf(')') + 2).split(' ')
     if (first[19] !== last[19]) throw new HarnessError('process generation changed during identity read')
-    return { pid, ppid: Number(first[1]), pgid: Number(first[2]), sid: Number(first[3]), state: first[0], start_ticks: first[19],
+    return { pid, ppid: Number(last[1]), pgid: Number(last[2]), sid: Number(last[3]), state: last[0], start_ticks: last[19],
+      stat_before: firstRaw, stat_after: lastRaw, state_before: first[0], state_after: last[0],
       argv: raw.toString().split('\0').filter(Boolean), raw_cmdline_base64: raw.toString('base64') }
   } catch (error) {
     if (['ENOENT', 'ESRCH'].includes(error.code)) return null
@@ -140,7 +142,7 @@ const PIPE_PARENT = `import os,sys,json,subprocess,time
 leaf,observer,witness=sys.argv[1:]
 parent=os.getppid(); adapter=None
 for _ in range(12):
- argv=open('/proc/%d/cmdline'%parent,'rb').read().split(b'\\0')
+ argv=open('/proc/%d/cmdline'%parent,'rb').read().split(bytes([0]))
  if any(item.endswith(b'desktop-ci-capture-adapter.py') for item in argv): adapter=parent; break
  raw=open('/proc/%d/stat'%parent).read(); parent=int(raw[raw.rfind(')')+2:].split()[1])
  if parent<=1: break
@@ -148,7 +150,8 @@ if adapter is None: raise RuntimeError('own adapter ancestor not found')
 # This is an actual inherited pipe, not a fake receipt flag. The leaf receives
 # this already-open own ancestor stdout pipe at spawn and holds it through setsid.
 fd=os.open('/proc/%d/fd/1'%adapter,os.O_WRONLY|os.O_NONBLOCK)
-child=subprocess.Popen([sys.executable,'-I','-c',leaf,observer,witness],stdout=fd,stderr=subprocess.DEVNULL)
+with open(os.path.join(os.path.dirname(witness),'leaf.stderr.bin'),'xb',buffering=0) as leaf_errors:
+ child=subprocess.Popen([sys.executable,'-I','-c',leaf,observer,witness],stdout=fd,stderr=leaf_errors)
 os.close(fd)
 until=time.monotonic()+10
 while not os.path.exists(witness) and time.monotonic()<until: time.sleep(.01)
@@ -170,8 +173,11 @@ if(mode==='swap'){fs.mkdirSync(path.join(root,'fixture-golden/race-dir'));fs.wri
 if(mode==='unsafe'){fs.symlinkSync('witness.bin',path.join(root,'fixture-golden/unsafe-link'));spawnSync('/usr/bin/mkfifo',[path.join(root,'fixture-golden/unsafe-fifo')]);fs.linkSync(path.join(root,witness),path.join(root,'fixture-golden/unsafe-hardlink'));}
 if(mode==='grandchild'||mode==='timeout'){
  const observer=path.join(process.env.JCV_PREFLIGHT_OUTPUT,'owned-observer.json');const escaped=path.join(root,'fixture-golden/escaped.json');
- const c=spawn('/usr/bin/python3',['-I','-c',${JSON.stringify(PIPE_PARENT)},${JSON.stringify(LEAF)},observer,escaped],{stdio:'ignore'});c.unref();
+ const parentErrors=fs.openSync(path.join(root,'fixture-golden/pipe-parent.stderr.bin'),'wx',0o600);
+ try { const c=spawn('/usr/bin/python3',['-I','-c',${JSON.stringify(PIPE_PARENT)},${JSON.stringify(LEAF)},observer,escaped],{stdio:['ignore','ignore',parentErrors]});c.unref(); } finally { fs.closeSync(parentErrors); }
  const until=Date.now()+12000;while(!fs.existsSync(escaped)&&Date.now()<until)await new Promise(r=>setTimeout(r,10));
+ for(const name of ['pipe-parent.stderr.bin','leaf.stderr.bin']){const relative='fixture-golden/'+name;const file=path.join(root,relative);if(fs.existsSync(file)){const bytes=fs.readFileSync(file);refs.push({path:relative,bytes:bytes.length,sha256:sha(bytes)});}}
+ fs.writeFileSync(path.join(root,'index.json'),JSON.stringify({schema:'podcast-conformance-case-index/v1',cases:[{case_id:'fixture-golden',status:'PASS',evidence:refs}]}));
  if(!fs.existsSync(escaped))throw new Error('actual child provenance/escape not reached');
  if(mode==='timeout')await new Promise(r=>setTimeout(r,30000));
 }
@@ -324,6 +330,60 @@ function actualCatalog(f) {
   } catch (error) { throw setupFailure(error, 'ACTUAL_T_CATALOG_SETUP') }
 }
 
+const channelMono = () => Number(process.hrtime.bigint()) / 1e6
+function fifoChannel(context) {
+  const root = fs.mkdtempSync('/tmp/ci-wrapper-channel-'); context.extraRoots.add(root)
+  const channel = { root, file: path.join(root, 'stdout.fifo'), read: null, write: null,
+    proof: { kind: 'OWN_POSIX_FIFO', root, created_utc: utc(), eof: false, bytes: 0, descriptors: [], observed_fd1: [] } }
+  ;(context.channelResources ??= []).push(channel.proof)
+  try {
+    fs.chmodSync(root, 0o700)
+    const argv = ['/usr/bin/mkfifo', '--mode=600', '--', channel.file]
+    const made = spawnSync(argv[0], argv.slice(1), { timeout: 5000, killSignal: 'SIGKILL', maxBuffer: 65536,
+      env: { PATH: '/usr/bin:/bin', HOME: '/nonexistent' } })
+    channel.proof.mkfifo = { argv, exit: made.status, signal: made.signal, stdout: made.stdout?.toString('base64'), stderr: made.stderr?.toString('base64') }
+    if (made.error || made.status !== 0 || made.signal) throw new HarnessError('own mkfifo failed', { cause: made.error })
+    const named = fs.lstatSync(channel.file)
+    if (!named.isFIFO() || named.uid !== process.getuid() || (named.mode & 0o777) !== 0o600) throw new HarnessError('own FIFO identity')
+    channel.proof.identity = { dev: named.dev, ino: named.ino, mode: named.mode, isFIFO: named.isFIFO() }
+    channel.read = fs.openSync(channel.file, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | fs.constants.O_NOFOLLOW)
+    channel.proof.descriptors.push({ role: 'read', fd: channel.read, opened_utc: utc() })
+    channel.write = fs.openSync(channel.file, fs.constants.O_WRONLY | fs.constants.O_NONBLOCK | fs.constants.O_NOFOLLOW)
+    channel.proof.descriptors.push({ role: 'write', fd: channel.write, opened_utc: utc() })
+    for (const fd of [channel.read, channel.write]) { const held = fs.fstatSync(fd); if (!held.isFIFO() || held.dev !== named.dev || held.ino !== named.ino) throw new HarnessError('FIFO descriptor identity drift') }
+    return channel
+  } catch (error) {
+    for (const role of ['write', 'read']) if (channel[role] !== null) {
+      try { fs.closeSync(channel[role]); channel[role] = null } catch (secondary) { context.frameworkError('FIFO_SETUP_CLOSE:' + role, secondary) }
+    }
+    context.setupIncomplete = true; context.retainRoots = true
+    throw setupFailure(error, 'FIFO_SETUP')
+  }
+}
+async function drainFifo(context, channel, chunks, deadline) {
+  const buffer = Buffer.alloc(65536)
+  try {
+    while (channelMono() < deadline) {
+      let count
+      try { count = fs.readSync(channel.read, buffer, 0, buffer.length, null) }
+      catch (error) { if (['EAGAIN', 'EWOULDBLOCK'].includes(error.code)) { await delay(2); continue }; throw error }
+      if (count === 0) { channel.proof.eof = true; channel.proof.eof_utc = utc(); return true }
+      channel.proof.bytes += count
+      if (channel.proof.bytes > 134217728) throw new HarnessError('FIFO raw byte bound exceeded')
+      chunks.push(Buffer.from(buffer.subarray(0, count)))
+    }
+    throw new HarnessError('FIFO drain deadline without actual EOF')
+  } catch (error) {
+    channel.proof.error = errorRecord(error); context.unreaped = true
+    context.frameworkError('FIFO_DRAIN_UNKNOWN', error); return false
+  } finally {
+    if (channel.read !== null) {
+      try { fs.closeSync(channel.read); channel.proof.read_closed_utc = utc(); channel.read = null }
+      catch (error) { context.unreaped = true; context.frameworkError('FIFO_READ_CLOSE_UNKNOWN', error) }
+    }
+  }
+}
+
 async function run(context, f) {
   if (launchStopped) throw new HarnessError('global launch stopped: ' + launchStopped)
   let expected
@@ -332,15 +392,34 @@ async function run(context, f) {
   context.tryProof('ACTUAL_T_CATALOG_SAVE', () => context.save('run-' + context.runs + '.catalog.json', expected.raw))
   if (context.proofIncomplete) throw new HarnessError('actual T catalog proof incomplete', { cause: context.firstFrameworkError })
   const argv = [process.execPath, path.join(f.root, WRAPPER)]
-  const child = spawn(argv[0], argv.slice(1), { cwd: f.root, env: { PATH: path.dirname(process.execPath) + ':/usr/bin:/bin', HOME: '/nonexistent', LANG: 'C.UTF-8' }, stdio: ['ignore', 'pipe', 'pipe'] })
-  const resource = { pid: child.pid, argv, root: f.root, started_utc: utc() }
+  const channel = ['grandchild', 'timeout-two'].includes(f.mode) ? fifoChannel(context) : null
+  let child
+  try { child = spawn(argv[0], argv.slice(1), { cwd: f.root, env: { PATH: path.dirname(process.execPath) + ':/usr/bin:/bin', HOME: '/nonexistent', LANG: 'C.UTF-8' }, stdio: ['ignore', channel ? channel.write : 'pipe', 'pipe'] }) }
+  catch (error) {
+    if (channel) for (const role of ['write', 'read']) if (channel[role] !== null) {
+      const fd = channel[role]; channel[role] = null
+      try { fs.closeSync(fd); channel.proof[role + '_closed_on_spawn_error'] = utc() }
+      catch (secondary) { context.unreaped = true; context.frameworkError('FIFO_SPAWN_CLOSE_UNKNOWN:' + role, secondary) }
+    }
+    context.setupIncomplete = true; context.retainRoots = true; throw setupFailure(error, 'FIFO_WRAPPER_SPAWN')
+  }
+  const resource = { pid: child.pid, argv, root: f.root, started_utc: utc(), stdout_channel: channel?.proof ?? { kind: 'ORIGINAL_NODE_CHANNEL' } }
   context.processes.push(resource) // Before every later fallible observation.
   const chunks = [], errors = [], phases = [], actions = [], owned = new Map()
+  let processProof
   let exit, close, spawnError, own, observerError, watching = true, timedOut = false, swapped = null
   const exitPromise = new Promise(resolve => child.once('exit', (code, signal) => { exit = { code, signal }; resolve(exit) }))
   const closePromise = new Promise(resolve => child.once('close', (code, signal) => { close = { code, signal }; resolve(close) }))
   const spawnPromise = new Promise(resolve => child.once('error', error => { spawnError = errorRecord(error); resolve({ spawnError }) }))
-  child.stdout.on('data', raw => chunks.push(Buffer.from(raw))); child.stderr.on('data', raw => errors.push(Buffer.from(raw)))
+  if (channel) {
+    const fd = channel.write; channel.write = null // One close attempt; never retry a possibly reused fd.
+    try { fs.closeSync(fd); channel.proof.parent_write_closed_utc = utc() }
+    catch (error) { context.unreaped = true; context.frameworkError('FIFO_PARENT_WRITE_CLOSE_UNKNOWN', error) }
+  } else child.stdout.on('data', raw => chunks.push(Buffer.from(raw)))
+  child.stderr.on('data', raw => errors.push(Buffer.from(raw)))
+  const fifoDone = channel ? drainFifo(context, channel, chunks, channelMono() + 220000) : Promise.resolve(true)
+  const completed = Promise.all([closePromise, fifoDone])
+
   const signalOwn = (pid, tick, signalName) => {
     const row = identity(pid)
     if (!row) { actions.push({ pid, signal: signalName, absence: true, utc: utc() }); return false }
@@ -353,7 +432,9 @@ async function run(context, f) {
         const row = identity(child.pid)
         if (row) {
           const phase = row.argv.join('\0') === argv.join('\0') ? 'node' :
-            row.argv.length === 5 && row.argv[1] === '-I' && row.argv[2] === '-B' && row.argv[3].endsWith('/' + ADAPTER_PATH) ? 'python' : 'other'
+            row.argv.length === 5 && row.argv[1] === '-I' && row.argv[2] === '-B' && row.argv[3].endsWith('/' + ADAPTER_PATH) ? 'python' :
+              channel && row.argv.length === 0 ? 'terminal_pending' : 'other'
+          if (channel && (phase === 'other' || (phase === 'node' && phases.some(item => item.phase === 'python')))) throw new HarnessError('unexpected live root phase')
           if (phase === 'node' && !own) { own = row; owned.set(row.pid, row) }
           if (own && row.start_ticks !== own.start_ticks) throw new HarnessError('exec changed PID generation')
           if (!phases.length || phases.at(-1).phase !== phase || phases.at(-1).identity.argv.join('\0') !== row.argv.join('\0')) phases.push({ phase, identity: row, utc: utc() })
@@ -392,6 +473,54 @@ async function run(context, f) {
             }
           }
           if (owned.size) observeOwned(owned)
+          const liveFifo = () => ['node', 'python'].map(expectedPhase => channel.proof.observed_fd1.find(item =>
+            item.pid === row.pid && item.start_ticks === row.start_ticks && item.phase === expectedPhase &&
+            item.isFIFO && item.dev === channel.proof.identity.dev && item.ino === channel.proof.identity.ino))
+          const pendingFd = (kind, processRow, error, beforeIdentity, afterIdentity, afterError = null) => {
+            channel.proof.pending_fd1 ??= []
+            const prior = liveFifo()
+            const terminalAfter = afterIdentity === null || (afterIdentity &&
+              (['Z', 'X'].includes(afterIdentity.state) || afterIdentity.argv.length === 0))
+            const eligible = processRow.pid === child.pid && own && processRow.start_ticks === own.start_ticks &&
+              prior.every(Boolean) && !afterError && terminalAfter
+            const entry = { kind, pid: processRow.pid, start_ticks: processRow.start_ticks, phase,
+              error: error ? errorRecord(error) : null, identity_before: beforeIdentity, identity_after: afterIdentity,
+              identity_after_error: afterError ? errorRecord(afterError) : null, prior_live_fd1: prior,
+              eligible_terminal: Boolean(eligible), status: 'PENDING', utc: utc() }
+            channel.proof.pending_fd1.push(entry)
+            if (!eligible || afterError) throw new HarnessError('fd observation unknown before both live FIFO phases', { cause: error ?? afterError })
+          }
+          // Empty cmdline is neither a new live phase nor proof of absence.
+          // Keep it pending until actual wait, FIFO EOF and full H1 reap close.
+          const pendingRoot = channel && (phase === 'terminal_pending' || ['Z', 'X'].includes(row.state))
+          if (pendingRoot && !channel.proof.pending_fd1?.some(item => item.kind === 'EMPTY_OR_TERMINAL_ROOT')) {
+            let afterIdentity, afterError
+            try { afterIdentity = identity(child.pid) } catch (error) { afterError = error }
+            pendingFd('EMPTY_OR_TERMINAL_ROOT', row, null, row, afterIdentity, afterError)
+          }
+          if (channel) for (const processRow of owned.values()) {
+            if (pendingRoot && processRow.pid === row.pid && processRow.start_ticks === row.start_ticks) continue
+            const fdPhase = processRow.pid === child.pid ? phase : 'observed_descendant'
+            if (channel.proof.observed_fd1.some(item => item.pid === processRow.pid && item.phase === fdPhase && item.start_ticks === processRow.start_ticks)) continue
+            let beforeIdentity
+            try {
+              beforeIdentity = identity(processRow.pid)
+              if (!beforeIdentity || beforeIdentity.start_ticks !== processRow.start_ticks) throw new HarnessError('fd observation identity changed or unavailable')
+              const link = fs.readlinkSync('/proc/' + processRow.pid + '/fd/1'), info = fs.statSync('/proc/' + processRow.pid + '/fd/1')
+              const afterIdentity = identity(processRow.pid)
+              if (!afterIdentity || afterIdentity.start_ticks !== processRow.start_ticks) throw new HarnessError('fd observation generation not stable')
+              if (processRow.pid === child.pid && [beforeIdentity, afterIdentity].some(item =>
+                item.argv.join('\0') !== row.argv.join('\0') || ['Z', 'X'].includes(item.state))) throw new HarnessError('actual live fd phase was not stable')
+              channel.proof.observed_fd1.push({ pid: processRow.pid, start_ticks: processRow.start_ticks,
+                phase: fdPhase, link, identity_before: beforeIdentity, identity_after: afterIdentity,
+                dev: info.dev, ino: info.ino, mode: info.mode, isFIFO: info.isFIFO(), isSocket: info.isSocket(), utc: utc() })
+              if (processRow.pid === child.pid && (!info.isFIFO() || info.dev !== channel.proof.identity.dev || info.ino !== channel.proof.identity.ino)) throw new HarnessError('actual wrapper/adapter fd1 is not the own FIFO')
+            } catch (error) {
+              let afterIdentity, afterError
+              try { afterIdentity = identity(processRow.pid) } catch (secondary) { afterError = secondary }
+              pendingFd('FD_READ_UNKNOWN', processRow, error, beforeIdentity ?? processRow, afterIdentity, afterError)
+            }
+          }
         }
       } catch (error) { observerError = error; break }
       await delay(2)
@@ -400,34 +529,50 @@ async function run(context, f) {
   const observer = observe()
   let runPrimary
   try {
-    const settled = await bounded(Promise.race([closePromise, spawnPromise]), 180000)
+    const settled = await bounded(Promise.race([completed, spawnPromise]), 180000)
     if (!settled) {
       timedOut = true; launchStopped = 'PARENT_WATCHDOG_UNKNOWN'; context.unreaped = true
       if (own) signalOwn(child.pid, own.start_ticks, 'SIGTERM')
-      if (!await bounded(closePromise, 20000)) {
+      if (!await bounded(completed, 20000)) {
         // Descendants first; let the actual Python reaper finish its waitpid.
         for (const row of [...owned.values()].reverse()) if (row.pid !== child.pid) signalOwn(row.pid, row.start_ticks, 'SIGTERM')
         await delay(2000)
         for (const row of [...owned.values()].reverse()) if (row.pid !== child.pid) signalOwn(row.pid, row.start_ticks, 'SIGKILL')
-        if (!await bounded(closePromise, 10000) && own) signalOwn(child.pid, own.start_ticks, 'SIGKILL')
-        await bounded(closePromise, 5000)
+        if (!await bounded(completed, 10000) && own) signalOwn(child.pid, own.start_ticks, 'SIGKILL')
+        await bounded(completed, 5000)
       }
     }
     await bounded(exitPromise, 1000)
   } catch (error) { runPrimary = error; throw error }
   finally {
+    if (channel) {
+      const settled = await bounded(fifoDone, 220000)
+      if (settled !== true || !channel.proof.eof) { context.unreaped = true; context.frameworkError('FIFO_EOF_UNPROVEN', new HarnessError('no true FIFO EOF')) }
+      if (channel.write !== null) {
+        try { fs.closeSync(channel.write); channel.write = null; channel.proof.parent_write_closed_utc = utc() }
+        catch (error) { context.unreaped = true; context.frameworkError('FIFO_WRITE_CLOSE_UNKNOWN', error) }
+      }
+    }
     watching = false
     try { await observer } catch (error) { context.frameworkError('OBSERVER_SETTLE', error) }
     const residual = []
     for (const row of owned.values()) {
-      try { const current = identity(row.pid); if (current?.start_ticks === row.start_ticks) residual.push(current) }
+      try {
+        const current = identity(row.pid)
+        if (channel && row.pid === child.pid) {
+          channel.proof.terminal_after = { identity: current, exit, close, eof: channel.proof.eof, utc: utc() }
+        }
+        if (current?.start_ticks === row.start_ticks) residual.push(current)
+      }
       catch (error) { residual.push({ pid: row.pid, unknown: String(error) }) }
     }
     resource.exit = exit; resource.close = close; resource.ended_utc = utc(); resource.residual = residual
     if (observerError) context.frameworkError('OBSERVER', observerError)
-    context.tryProof('PROCESS_SAVE', () => context.object('run-' + context.runs + '.process.json', { ...resource, own, phases, owned: [...owned.values()], actions,
+    processProof = { ...resource, own, phases, owned: [...owned.values()], actions,
       spawnError, timedOut, observerError: observerError ? errorRecord(observerError) : null, primary: runPrimary ? errorRecord(runPrimary) : null,
-      C: f.C, T: expected.T, catalog_bytes: expected.raw.length, catalog_sha256: sha(expected.raw), root: f.root }))
+      C: f.C, T: expected.T, catalog_bytes: expected.raw.length, catalog_sha256: sha(expected.raw), root: f.root }
+    context.tryProof('PROCESS_SAVE', () => context.object('run-' + context.runs + '.process.json', processProof))
+    if (channel?.proof.pending_fd1?.length) context.tryProof('PENDING_FD_SAVE', () => context.object('run-' + context.runs + '.fd1-pending.json', channel.proof))
     context.tryProof('STDOUT_SAVE', () => context.save('run-' + context.runs + '.stdout.bin', Buffer.concat(chunks)))
     context.tryProof('STDERR_SAVE', () => context.save('run-' + context.runs + '.stderr.bin', Buffer.concat(errors)))
     context.runs++
@@ -461,6 +606,7 @@ async function run(context, f) {
       if (fs.existsSync(path.join(capsule, name))) context.tryProof('TERMINAL_SAVE:' + name, () => context.save('local-terminal/' + context.runs + '/' + name, safeLocalFile(path.join(capsule, name))))
     }
   }
+  const innerReaps = []
   for (const group of decoded.footer.groups) {
     context.tryProof('INNER_REAP_PROOF:' + group.group_id, () => {
       try {
@@ -470,10 +616,50 @@ async function run(context, f) {
         const final = detail.supervisor?.finalizer
         if (!final?.complete || final.residual?.length || final.unknown_adopted?.length || final.direct_results?.length !== 1 ||
             !final.direct_results.every(row => row.waited === true && Number.isInteger(row.exit))) throw new HarnessError('inner reap proof incomplete')
+        innerReaps.push({ group_id: group.group_id, supervisor: detail.supervisor })
       } catch (error) { context.unreaped = true; throw error }
     })
   }
   for (const [key, data] of decoded.payloads) context.tryProof('INNER_SAVE:' + key, () => context.save('inner/' + context.runs + '/' + key.replace(':', '/') + '.bin', data))
+  if (channel?.proof.pending_fd1?.length) context.tryProof('PENDING_FD_RECONCILE', () => {
+    try {
+      const prior = ['node', 'python'].map(phase => channel.proof.observed_fd1.find(item =>
+        item.pid === own.pid && item.start_ticks === own.start_ticks && item.phase === phase && item.isFIFO &&
+        item.dev === channel.proof.identity.dev && item.ino === channel.proof.identity.ino))
+      const after = channel.proof.terminal_after
+      if (!handed || prior.some(item => !item) || !exit || !close || exit.code !== close.code || exit.signal !== close.signal ||
+          !channel.proof.eof || !after || after.identity !== null || resource.residual.length || !innerReaps.length) throw new HarnessError('terminal fd closure incomplete')
+      for (const pending of channel.proof.pending_fd1) {
+        if (!pending.eligible_terminal || pending.identity_after_error ||
+            (pending.identity_after && pending.identity_after.start_ticks !== own.start_ticks)) throw new HarnessError('pending fd identity not exact own generation')
+        const terminalAfter = pending.identity_after === null || (pending.identity_after &&
+          (['Z', 'X'].includes(pending.identity_after.state) || pending.identity_after.argv.length === 0))
+        if (!terminalAfter) throw new HarnessError('pending fd uncertainty occurred in an actual live phase')
+      }
+      for (const { supervisor } of innerReaps) {
+        const final = supervisor.finalizer
+        if (supervisor.subreaper !== true || supervisor.repository_census_unchanged !== true || supervisor.repository_pins_unchanged !== true ||
+            supervisor.unknown_adopted?.length || !final.complete || final.residual.length || final.unknown_adopted.length) throw new HarnessError('terminal H1 census incomplete')
+        const provenance = supervisor.groups.flatMap(group => group.provenance ?? [])
+        for (const result of [...final.direct_results, ...final.adopted_reaps]) {
+          const target = result.identity
+          if (!target || !owned.has(target.pid) || owned.get(target.pid).start_ticks !== String(target.start_ticks) ||
+              identity(target.pid) !== null || (result.waited !== true && result.waited !== target.pid && result.already_reaped !== true)) throw new HarnessError('terminal H1 wait/provenance identity incomplete')
+          if (!final.direct_results.includes(result) && !provenance.some(edge => edge.child.pid === target.pid && String(edge.child.start_ticks) === String(target.start_ticks))) throw new HarnessError('terminal adopted process lacks real provenance')
+        }
+      }
+      channel.proof.terminal_resolution = { status: 'CLOSED_TERMINAL_OBSERVATION', prior_live_fd1: prior,
+        after, h1_reap_groups: innerReaps.map(item => item.group_id), utc: utc() }
+      for (const pending of channel.proof.pending_fd1) pending.status = 'CLOSED_TERMINAL_OBSERVATION'
+    } catch (error) {
+      channel.proof.terminal_resolution = { status: 'UNRESOLVED', error: errorRecord(error), utc: utc() }
+      context.unreaped = true; throw error
+    } finally {
+      context.tryProof('FD_RESOLUTION_SAVE', () => context.object('run-' + (context.runs - 1) + '.fd1-resolution.json', {
+        immutable_process: 'run-' + (context.runs - 1) + '.process.json', channel: channel.proof,
+        exit, close, residual: resource.residual }))
+    }
+  })
   if (context.proofIncomplete) throw new HarnessError('proof IO incomplete; originals retained', { cause: context.firstFrameworkError })
   return { raw, stderr, exit, ...decoded, catalog: expected.catalog, phases, swapped, process: resource, owned: [...owned.values()] }
 }
@@ -741,7 +927,7 @@ for (const id of IDS) test(id, { concurrency: false }, async () => {
       case_id: id, status, phase: 'BEFORE_CLEANUP', pid: process.pid, argv: process.argv, utc: utc(),
       cleanup_plan: roots.map(root => ({ root, retained: context.retainRoots, reason: context.retainRoots ? 'PROOF_SETUP_OR_REAP_INCOMPLETE' : 'REMOVE_ONLY_AFTER_PROOF_SEAL' })),
       primary: primary ? errorRecord(primary) : null, secondary: context.proofErrors,
-      global_launch_stop: launchStopped, processes: context.processes,
+      global_launch_stop: launchStopped, processes: context.processes, channel_resources: context.channelResources ?? [],
       source_ref: { path: SELF, sha256: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
         locator: "handlers['" + id + "']", evidence_kind: 'mechanism fixture, not production suite acceptance' } }))
     if (context.proofErrors.length) context.tryProof('IO_FAILURES_SAVE', () => context.object('proof-errors.json', {

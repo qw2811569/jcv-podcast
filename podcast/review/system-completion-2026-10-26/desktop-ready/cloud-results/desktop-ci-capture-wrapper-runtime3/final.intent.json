@@ -1,0 +1,14 @@
+{
+  "stage": "final",
+  "manifest_sha256": "7984ffc591e2ab49a7263d0aeab5ca872b365f26c9a3d5cc98364ccf128e1e91",
+  "controller_sha256": "949b2ded0a9678cd9cf6b5de0b4cb57b02ff41d1f8f4bc88a9cefd9fed1d669f",
+  "cwd": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-ci-capture-wrapper/source",
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "--test",
+    "--test-concurrency=1",
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-ci-capture-wrapper/source/podcast/tools/test-desktop-ci-contracts.test.mjs"
+  ],
+  "started_utc": "2026-10-27T14:07:32.008982+00:00",
+  "started_monotonic": 1327801.8548943
+}

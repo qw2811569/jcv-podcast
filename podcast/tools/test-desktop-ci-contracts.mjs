@@ -19,6 +19,7 @@ const TOTAL_MS = 1800000
 const CLEANUP_MS = 15000
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 let artifactRootForFailure = null
+let setupDeadlineForFailure = null
 const setupState = { source_commit: null, tree_commit: null, private_input: null }
 const setupSecondary = []
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
@@ -362,7 +363,7 @@ function procIdentity(pid) {
   } catch { return null }
 }
 
-function setupFailure(error) {
+async function setupFailure(error, deadline) {
   const failures = [{ code: error.code ?? 'CI_WRAPPER_SETUP_REFUSED',
     detail: { name: error.name, message: error.message, stack: error.stack } }, ...setupSecondary]
   const footer = { type: 'FOOTER', schema: FRAME_SCHEMA, complete: false, execution_unknown: false,
@@ -399,21 +400,54 @@ function setupFailure(error) {
       output = make() // Preserve original primary; include every later IO failure.
     }
   }
+  // All local originals above are sealed before touching the outward channel.
+  // Use only the already-started whole budget; setup failure gets no new clock.
+  let sent = 0
+  const channel = { deadline_monotonic: Number.isFinite(deadline) ? deadline / 1000 : null,
+    complete: false, bytes_planned: output.length, bytes_sent: 0 }
   try {
-    for (let at = 0; at < output.length;) {
-      const written = fs.writeSync(1, output, at, output.length - at)
-      if (!written) throw new Error('SETUP_CHANNEL_SHORT')
-      at += written
+    if (!Number.isFinite(deadline)) fail('SETUP_CHANNEL_DEADLINE_UNAVAILABLE')
+    before(deadline)
+    const info = fs.fstatSync(1), handle = process.stdout._handle
+    if ((!info.isFIFO() && !info.isSocket()) || typeof handle?.setBlocking !== 'function') fail('SETUP_CHANNEL_NONBLOCK_UNSUPPORTED')
+    const changed = handle.setBlocking(false)
+    if (typeof changed === 'number' && changed !== 0) fail('SETUP_CHANNEL_NONBLOCK_FAILED')
+    const fdinfo = fs.readFileSync('/proc/self/fdinfo/1', 'utf8')
+    const flags = /^flags:\s+([0-7]+)$/mu.exec(fdinfo)
+    if (!flags || !(parseInt(flags[1], 8) & fs.constants.O_NONBLOCK)) fail('SETUP_CHANNEL_NONBLOCK_UNVERIFIED')
+    channel.fdinfo = fdinfo; channel.identity = { dev: info.dev, ino: info.ino, mode: info.mode }
+    while (sent < output.length) {
+      before(deadline)
+      try {
+        const written = fs.writeSync(1, output, sent, Math.min(65536, output.length - sent))
+        if (!written) fail('SETUP_CHANNEL_SHORT')
+        sent += written; channel.bytes_sent = sent
+      } catch (secondary) {
+        if (!['EAGAIN', 'EWOULDBLOCK'].includes(secondary.code)) throw secondary
+        before(deadline)
+        await new Promise(resolve => setTimeout(resolve, Math.max(1, Math.min(5, Math.floor(deadline - mono())))))
+      }
     }
+    channel.complete = true
   } catch (secondary) {
-    process.stderr.write(JSON.stringify({ code: 'SETUP_CHANNEL_INCOMPLETE', message: secondary.message,
-      primary: failures[0], secondary: failures.slice(1), artifact_root: artifactRootForFailure }) + '\n')
+    channel.error = { code: secondary.code, name: secondary.name, message: secondary.message, stack: secondary.stack }
+    failures.push({ code: 'SETUP_CHANNEL_INCOMPLETE', detail: { ...channel, primary: failures[0], artifact_root: artifactRootForFailure } })
+  }
+  // Never fall back to a potentially blocking stderr write. Retain immutable
+  // local completion/INCOMPLETE facts and the original primary on every exit.
+  if (artifactRootForFailure) {
+    try { writeVerified(path.join(artifactRootForFailure, 'node-failure.channel.json'), json(channel), 0o600) }
+    catch (secondary) { failures.push({ code: 'SETUP_CHANNEL_PROOF_SAVE', detail: { message: secondary.message } }) }
+    try { writeVerified(path.join(artifactRootForFailure, 'node-failure.final.json'), json({ complete: false, export_incomplete: true,
+      primary: failures[0], secondary: failures.slice(1), channel }), 0o600) }
+    catch (secondary) { setupSecondary.push({ code: 'SETUP_FINAL_PROOF_SAVE', detail: { message: secondary.message } }) }
   }
   return 1
 }
 
 export async function main() {
   const started = mono(); const deadline = started + TOTAL_MS
+  setupDeadlineForFailure = deadline
   const notices = [], handlers = new Map()
   for (const name of ['SIGTERM', 'SIGINT', 'SIGHUP']) { const handler = () => notices.push(name); handlers.set(name, handler); process.on(name, handler) }
   try {
@@ -492,5 +526,5 @@ export async function main() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch(error => { process.exitCode = setupFailure(error) })
+  main().catch(async error => { process.exitCode = await setupFailure(error, setupDeadlineForFailure) })
 }
