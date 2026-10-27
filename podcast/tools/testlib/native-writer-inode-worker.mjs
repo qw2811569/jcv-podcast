@@ -25,19 +25,24 @@ const serialize = error => ({ name: error?.name, code: error?.code, critical: er
 const identity = stat => ({ dev: stat.dev, ino: stat.ino, mode: stat.mode, nlink: stat.nlink,
   uid: stat.uid, gid: stat.gid, size: stat.size, mtimeMs: stat.mtimeMs, ctimeMs: stat.ctimeMs,
   regular: stat.isFile(), directory: stat.isDirectory() })
+const generationKeys = ['dev', 'ino', 'mode', 'nlink', 'uid', 'gid', 'size', 'mtimeMs', 'ctimeMs', 'regular']
+const sameGeneration = (a, b) => a && b && generationKeys.every(key => a[key] === b[key])
 
 function controlByte() {
   const buffer = Buffer.alloc(1)
-  const deadline = RealDate.now() + 30000
-  while (RealDate.now() < deadline) {
+  // This pipe may block. There is deliberately NO claimed worker deadline:
+  // the parent arms a real phase watchdog before S, verifies /proc identity,
+  // and performs bounded TERM/KILL + close/reap. Any intervention is HARNESS /
+  // UNKNOWN, never product timeout evidence or EXPECTED_RED.
+  emit({ event: 'CONTROL_WAIT_ENTER', supervision: 'parent-watchdog-only' })
+  for (;;) {
     try {
       const count = original.readSync(0, buffer, 0, 1, null)
-      if (count === 1) return buffer.toString()
+      if (count === 1) { emit({ event: 'CONTROL_WAIT_EXIT', byte: buffer.toString() }); return buffer.toString() }
       if (count === 0) throw new Error('parent control pipe closed')
     } catch (error) { if (!['EAGAIN', 'EWOULDBLOCK', 'EINTR'].includes(error.code)) throw error }
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5)
   }
-  throw new Error('test control byte deadline')
 }
 
 function installObserver(input) {
@@ -83,7 +88,7 @@ function installObserver(input) {
       : typeof flags === 'string' && flags.includes('x')
     const item = { fd, path: name, suppliedPath: String(file), role: roleOf(name), openId: ++openSequence,
       created: exclusive && stat.isFile(), opened: identity(stat), reads: [], wrote: false,
-      synced: false, completeRead: false, lastWriteSha: null }
+      synced: false, completeRead: false, readGeneration: null, lastWriteSha: null, lastWriteIdentity: null }
     descriptors.set(fd, item)
     if (item.role) emit({ event: 'IO_OPEN', ...publicItem(item), flags, via })
     return item
@@ -107,22 +112,30 @@ function installObserver(input) {
     faultUsed = true
     emit({ event: 'SWAP_WINDOW', ...publicItem(item), point, synced: item.synced,
       complete_product_read_before_window: item.completeRead })
-    controlByte()
+    if (controlByte() !== 'R') throw new Error('invalid parent swap resume byte')
     emit({ event: 'SWAP_RESUMED', ...publicItem(item), point })
   }
-  function beforeRead(item) { window(item, 'BEFORE_PRODUCT_SAME_FD_READ') }
+  function beforeRead(item, via) {
+    window(item, 'BEFORE_PRODUCT_SAME_FD_READ')
+    if (!item?.role || !item.opened.regular) return null
+    const before = identity(original.fstatSync(item.fd))
+    emit({ event: 'IO_READ_BEGIN', ...publicItem(item), via, identity: before,
+      evidence_kind: 'observer-fstat-before-real-product-read' })
+    return before
+  }
   function coldWrite(item, via) {
     if (!item?.role || !item.wrote || !item.opened.regular) return
     try {
       const before = original.fstatSync(item.fd)
       const raw = original.readFileSync('/proc/self/fd/' + item.fd)
       const after = original.fstatSync(item.fd)
-      if (before.dev !== item.opened.dev || before.ino !== item.opened.ino || before.dev !== after.dev ||
-          before.ino !== after.ino || before.size !== after.size || raw.length !== after.size) {
+      if (before.dev !== item.opened.dev || before.ino !== item.opened.ino ||
+          !sameGeneration(identity(before), identity(after)) || raw.length !== after.size) {
         gap('cold-write-snapshot-drift', publicItem(item)); return
       }
-      if (sha(raw) !== item.lastWriteSha) {
+      if (sha(raw) !== item.lastWriteSha || !sameGeneration(item.lastWriteIdentity, identity(after))) {
         item.lastWriteSha = sha(raw)
+        item.lastWriteIdentity = identity(after)
         emit({ event: 'IO_WRITE', ...publicItem(item), via, identity: identity(after), bytes: raw.length,
           sha256: sha(raw), rawBase64: raw.toString('base64'), evidence_kind: 'observer-cold-after-real-product-write' })
       }
@@ -132,6 +145,7 @@ function installObserver(input) {
     const item = itemFor(fd)
     if (!item?.role) return
     item.wrote ||= count > 0
+    if (count > 0) { item.reads = []; item.readGeneration = null; item.completeRead = false; item.synced = false }
     emit({ event: 'IO_WRITE_CHUNK', ...publicItem(item), via, bytesWritten: count })
     if (complete) coldWrite(item, via)
   }
@@ -141,12 +155,22 @@ function installObserver(input) {
     if (typeof value === 'string') return Buffer.from(value, typeof encoding === 'string' ? encoding : encoding?.encoding ?? 'utf8')
     return null
   }
-  function readReturned(item, raw, position, via) {
+  function readReturned(item, raw, position, via, before) {
     if (!item?.role || !item.opened.regular) return
     if (!raw || !Number.isSafeInteger(position) || position < 0) { gap('read-buffer-or-position', publicItem(item)); return }
     const stat = original.fstatSync(item.fd)
+    const after = identity(stat)
     emit({ event: 'IO_READ_CHUNK', ...publicItem(item), via, position, bytes: raw.length, sha256: sha(raw),
-      identity: identity(stat), evidence_kind: 'product-returned-bytes' })
+      identity: after, identityBefore: before, evidence_kind: 'product-returned-bytes' })
+    if (!sameGeneration(before, after)) {
+      emit({ event: 'IO_READ_GENERATION_DRIFT', ...publicItem(item), via, before, after })
+      item.reads = []; item.readGeneration = null; item.completeRead = false; return
+    }
+    if (item.readGeneration && !sameGeneration(item.readGeneration, before)) {
+      emit({ event: 'IO_READ_GENERATION_RESET', ...publicItem(item), via, previous: item.readGeneration, current: before })
+      item.reads = []; item.completeRead = false
+    }
+    item.readGeneration = before
     item.reads.push({ position, raw: Buffer.from(raw) })
     let end = 0
     const parts = []
@@ -158,7 +182,8 @@ function installObserver(input) {
     if (stat.isFile() && stat.dev === item.opened.dev && stat.ino === item.opened.ino && stat.size > 0 && end === stat.size) {
       const full = Buffer.concat(parts)
       item.completeRead = true
-      emit({ event: 'IO_READ', ...publicItem(item), via, identity: identity(stat), bytes: full.length,
+      emit({ event: 'IO_READ', ...publicItem(item), via, identity: after, generation: before,
+        identity_observation: 'observer snapshots; product comparison requires separate source review', bytes: full.length,
         sha256: sha(full), rawBase64: full.toString('base64'), evidence_kind: 'product-returned-complete-bytes' })
       item.reads = []
     }
@@ -209,11 +234,11 @@ function installObserver(input) {
   }
   fs.readSync = function(fd, ...args) {
     if (depth) return original.readSync(fd, ...args)
-    const item = itemFor(fd); beforeRead(item)
+    const item = itemFor(fd); const before = beforeRead(item, 'readSync')
     const spec = readSpec(args); const position = readPosition(fd, spec.position)
     const count = original.readSync(fd, ...args)
     const raw = bytesOf(spec.buffer)
-    if (raw) readReturned(item, raw.subarray(spec.offset, spec.offset + count), position, 'readSync')
+    if (raw) readReturned(item, raw.subarray(spec.offset, spec.offset + count), position, 'readSync', before)
     else if (item?.role) gap('readSync-overload', publicItem(item))
     return count
   }
@@ -223,10 +248,10 @@ function installObserver(input) {
     const value = operation(); const raw = bytesOf(value, encoding)
     if (role) {
       const after = original.lstatSync(file)
-      if (!raw || !before.isFile() || !after.isFile() || before.dev !== after.dev || before.ino !== after.ino ||
-          before.size !== after.size || raw.length !== after.size) gap('pathname-read-identity', { path: name, role })
+      if (!raw || !before.isFile() || !after.isFile() || !sameGeneration(identity(before), identity(after)) ||
+          raw.length !== after.size) gap('pathname-read-identity', { path: name, role })
       else emit({ event: 'IO_READ', path: name, suppliedPath: String(file), role, fd: null, open_id: null,
-        created: false, descriptor_kind: 'pathname-return-before-after', via: 'readFile-path', identity: identity(after),
+        created: false, descriptor_kind: 'pathname-return-before-after', via: 'readFile-path', identity: identity(after), generation: identity(before),
         bytes: raw.length, sha256: sha(raw), rawBase64: raw.toString('base64'), evidence_kind: 'product-returned-complete-bytes' })
     }
     return value
@@ -234,9 +259,9 @@ function installObserver(input) {
   fs.readFileSync = function(file, ...args) {
     if (depth) return original.readFileSync(file, ...args)
     if (typeof file !== 'number') return pathnameRead(file, () => original.readFileSync(file, ...args), args[0])
-    const item = itemFor(file); beforeRead(item)
+    const item = itemFor(file); const before = beforeRead(item, 'readFileSync')
     const position = readPosition(file, null); const value = original.readFileSync(file, ...args)
-    readReturned(item, bytesOf(value, args[0]), position, 'readFileSync'); return value
+    readReturned(item, bytesOf(value, args[0]), position, 'readFileSync', before); return value
   }
   for (const name of ['fsyncSync', 'fdatasyncSync']) fs[name] = function(fd) {
     if (depth) return original[name](fd)
@@ -267,15 +292,15 @@ function installObserver(input) {
     handle.write = async (...values) => { const result = await operations.write(...values); wrote(fd, result.bytesWritten, 'FileHandle.write'); return result }
     handle.writeFile = async (...values) => { const result = await operations.writeFile(...values); wrote(fd, bytesOf(values[0], values[1])?.length ?? 0, 'FileHandle.writeFile', true); return result }
     handle.read = async (...values) => {
-      beforeRead(item); const spec = readSpec(values); const position = readPosition(fd, spec.position)
+      const before = beforeRead(item, 'FileHandle.read'); const spec = readSpec(values); const position = readPosition(fd, spec.position)
       const result = await operations.read(...values); const raw = bytesOf(result.buffer)
-      if (raw) readReturned(item, raw.subarray(spec.offset, spec.offset + result.bytesRead), position, 'FileHandle.read')
+      if (raw) readReturned(item, raw.subarray(spec.offset, spec.offset + result.bytesRead), position, 'FileHandle.read', before)
       else gap('FileHandle.read-buffer', publicItem(item))
       return result
     }
     handle.readFile = async (...values) => {
-      beforeRead(item); const position = readPosition(fd, null); const value = await operations.readFile(...values)
-      readReturned(item, bytesOf(value, values[0]), position, 'FileHandle.readFile'); return value
+      const before = beforeRead(item, 'FileHandle.readFile'); const position = readPosition(fd, null); const value = await operations.readFile(...values)
+      readReturned(item, bytesOf(value, values[0]), position, 'FileHandle.readFile', before); return value
     }
     for (const [name, via] of [['sync', 'FileHandle.sync'], ['datasync', 'FileHandle.datasync']]) handle[name] = async () => {
       const result = await operations[name](); afterSync(fd, via); return result
@@ -292,9 +317,9 @@ function installObserver(input) {
     const value = await asyncNative.readFile(file, ...args), raw = bytesOf(value, args[0])
     if (role) {
       const after = original.lstatSync(file)
-      if (!raw || !before.isFile() || !after.isFile() || before.dev !== after.dev || before.ino !== after.ino || raw.length !== after.size) gap('promises.readFile-path', { path: name, role })
+      if (!raw || !before.isFile() || !after.isFile() || !sameGeneration(identity(before), identity(after)) || raw.length !== after.size) gap('promises.readFile-path', { path: name, role })
       else emit({ event: 'IO_READ', path: name, role, fd: null, open_id: null, created: false,
-        descriptor_kind: 'pathname-return-before-after', identity: identity(after), bytes: raw.length, sha256: sha(raw),
+        descriptor_kind: 'pathname-return-before-after', identity: identity(after), generation: identity(before), bytes: raw.length, sha256: sha(raw),
         rawBase64: raw.toString('base64'), evidence_kind: 'product-returned-complete-bytes' })
     }
     return value
@@ -335,7 +360,8 @@ async function main() {
   const stat = original.readFileSync('/proc/self/stat', 'utf8')
   const startTicks = stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19]
   emit({ event: 'WORKER_READY', argv: process.argv, ppid: process.ppid, startTicks, observer: 'native-writer-inode-io/v1' })
-  controlByte(); installObserver(input)
+  if (controlByte() !== 'S') throw new Error('invalid parent start byte')
+  installObserver(input)
   const api = await import('../lib/podcast-native-writer.mjs')
   const args = { ...input.args, podcastDir: input.podcastDir }
   emit({ event: 'API_ENTER', method: input.method, args })

@@ -1,6 +1,6 @@
 {
   "schema": "podcast-k-writer-inode-test-plan/v1",
-  "stage": "SOURCE_ONLY_NOT_EXECUTED",
+  "stage": "SOURCE_ONLY_REVISED_AFTER_PI_PREDEV_REJECT_NOT_EXECUTED",
   "owner_paths": [
     "podcast/tools/lib/podcast-native-writer-inode.acceptance.test.mjs",
     "podcast/tools/testlib/native-writer-inode-worker.mjs"
@@ -10,19 +10,46 @@
   "expected_owner": "Root; tests consume cases/source_refs/contract_sources/limits without changing the original 59 or 9 datasets",
   "proof_schema": "podcast-conformance-case-index/v1",
   "cases": [
-    { "case_id": "KINO-GOLDEN-PUBLIC", "golden": true, "assertion": "Original genuineEpisode/provision, A reserves and exits, B reads/reuses/cancels, C reserves, A cancelled history NOOP preserves C bytes/inodes." },
-    { "case_id": "KINO-INTENT-SWAP", "golden": false, "role": "INTENT", "assertion": "Same-bytes regular nlink1 replacement of the new global intent is refused; foreign snapshot is never adopted." },
-    { "case_id": "KINO-REQUEST-SWAP", "golden": false, "role": "REQUEST", "assertion": "Independent fresh fixture: same-bytes new request.json inode is refused." },
-    { "case_id": "KINO-RECORD-SWAP", "golden": false, "role": "RECORD", "assertion": "Independent fresh fixture: same-bytes first PREPARING record inode is refused." },
-    { "case_id": "KINO-INTENT-SAMEFD", "golden": false, "assertion": "No fault: public reserve/read/cancel/history works, and the complete intent readback is returned by product IO on its original O_EXCL descriptor before close, with actual identity checks." },
-    { "case_id": "KINO-REQUEST-RECORD-SAMEFD", "golden": false, "assertion": "No fault: public reserve/read/cancel/history works; request and first record each retain their own O_EXCL descriptor through complete readback and identity checks." }
+    {
+      "case_id": "KINO-GOLDEN-PUBLIC",
+      "golden": true,
+      "assertion": "Original genuineEpisode/provision, A reserves and exits, B reads/reuses/cancels, C reserves, A cancelled history NOOP preserves C bytes/inodes."
+    },
+    {
+      "case_id": "KINO-INTENT-SWAP",
+      "golden": false,
+      "role": "INTENT",
+      "assertion": "Same-bytes regular nlink1 replacement of the new global intent is refused; foreign snapshot is never adopted."
+    },
+    {
+      "case_id": "KINO-REQUEST-SWAP",
+      "golden": false,
+      "role": "REQUEST",
+      "assertion": "Independent fresh fixture: same-bytes new request.json inode is refused."
+    },
+    {
+      "case_id": "KINO-RECORD-SWAP",
+      "golden": false,
+      "role": "RECORD",
+      "assertion": "Independent fresh fixture: same-bytes first PREPARING record inode is refused."
+    },
+    {
+      "case_id": "KINO-INTENT-SAMEFD",
+      "golden": false,
+      "assertion": "No fault: public reserve/read/cancel/history works, and the complete intent readback is returned by product IO on its original O_EXCL descriptor before close, with actual identity checks."
+    },
+    {
+      "case_id": "KINO-REQUEST-RECORD-SAMEFD",
+      "golden": false,
+      "assertion": "No fault: public reserve/read/cancel/history works; request and first record each retain their own O_EXCL descriptor through complete readback and identity checks."
+    }
   ],
   "fault_schedule": {
     "before_gap": "After actual created-fd close succeeds, if product has not completed same-fd readback, pause before the next product IO; parent replaces that exact leaf before readback reopen.",
     "same_fd_implementation": "If product instead retains the created descriptor, pause immediately before its actual first read; replace the named leaf, resume the real read, and require identity-based refusal.",
     "selection": "Observed actual IO determines the window; no stage, expected outcome, source regex, product version, caller success flag, or frozen baseline hash determines behavior.",
-    "replacement": "Parent preserves original bytes and inode under a unique same-directory name; creates/fsyncs a distinct regular inode with identical bytes and nlink1; atomically renames it over the target; records both identities and SHA. No observer read is counted as a product read.",
-    "successful_rejection": "Exact typed NATIVE_WRITER_OWNERSHIP_UNKNOWN, foreign inode/bytes preserved, and a new request fails closed without a new owner. A before WRITER_RESERVED plus actual foreign-inode read is captured as EXPECTED_RED, never as PASS."
+    "replacement": "Pre-create private retention directory outside the entire native-writer journal on the same fixture filesystem. Preserve original inode there, create/fsync foreign there, rename original out then foreign in, fsync both parent directories after each rename. Before resume, target directory names and every other entry are exact; containing directory own timestamps are explicitly logged as rename effects.",
+    "successful_rejection": "Typed NATIVE_WRITER_OWNERSHIP_UNKNOWN plus actual post-swap identity/generation drift observations, foreign inode/bytes preserved, and another request fails closed with no journal effects. Product comparison still needs separate W source review. WRITER_RESERVED plus complete actual foreign IO_READ is mandatory to label this P1 adoption; different success/error or missing causal observations is NOT_REACHED, not P1 PASS/RED."
   },
   "fixture_closure": {
     "read_only_base": "Root-selected existing 785-path full runtime; no whole worktree/history copy",
@@ -32,10 +59,30 @@
       "podcast/tools/lib/episode-contract.mjs",
       "podcast/tools/lib/podcast-native-writer.mjs (worker SUT only)"
     ],
-    "runtime": ["Original accepted raw Wednesday fixture and registry resources", "Real own local Git init + existing canonical origin string; no network", "Linux /proc identity readback and real Node child process"],
+    "runtime": [
+      "Original accepted raw Wednesday fixture and registry resources",
+      "Real own local Git init + existing canonical origin string; no network",
+      "Linux /proc identity readback and real Node child process"
+    ],
     "regression": "Root capture keeps all original 101 tests / 68 IDs / FULL33 plus these six IDs; no existing selector is filtered or changed."
   },
-  "limits_requested": { "worker_ready_ms": 7000, "worker_finish_ms": 30000, "boundary_wait_ms": 30000 },
+  "limits_requested": {
+    "worker_ready_ms": 7000,
+    "worker_finish_ms": 30000,
+    "boundary_wait_ms": 30000
+  },
   "budget": "Separate named test-only ticket: at most 2 dev + 1 baseline final, only after Root manifest/GO. All prior caps and frozen final receipts unchanged.",
-  "nonclaims": ["No launch/syntax/import/probe yet", "No product fix or product adoption", "No Cloud, provider, Desktop, production or P0 evidence"]
+  "nonclaims": [
+    "No launch/syntax/import/probe yet",
+    "No product fix or product adoption",
+    "No Cloud, provider, Desktop, production or P0 evidence"
+  ],
+  "source_revision": {
+    "reason": "Original Pi k-inode-test-source-predev PREDEV_REJECT; source-only repair of the same six cases, no execution/cap reset",
+    "control_supervision": "Worker controlByte explicitly blocking/parent-supervised, with no claimed local deadline. Parent real READY7s/public30s watchdog verifies pid/startticks/argv, TERM then KILL each bounded close/reap2s; intervention, incomplete stdio or unreaped state are HARNESS INCOMPLETE/UNKNOWN, never EXPECTED_RED. Existing Root limit keys only.",
+    "same_fd_order": "Actual write -> actual file fsync -> complete product same-fd readback; actual directory fsync after file fsync and before close; final product fd and named-leaf stat observations after both readback and directory fsync -> close. Readback and directory fsync may occur in either order.",
+    "same_generation": "Each actual product read is surrounded by suppressed observer fstat snapshots. dev/ino/mode/nlink/uid/gid/size/mtimeMs/ctimeMs/regular must remain exact; changed generation resets all accumulated chunks and never contributes to stitched complete bytes. Positive generation also matches written/file-fsynced/final-stat identity. Observer stat observations do not prove product comparison logic.",
+    "expected_metadata": "Root-owned metadata-runtime1/expected-cases.json remains untouched. Root must refresh test_plan ref to this revised plan before sealing new fork.",
+    "original_suites": "Original FULL33 remain existing selectors, dynamic import of genuineEpisode is not counted as new independent regression coverage."
+  }
 }

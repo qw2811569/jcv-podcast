@@ -88,7 +88,7 @@ class Worker {
       this.child.once('error', error => { this.spawnError = errorValue(error); resolve({ error: this.spawnError }) })
     })
     this.closePromise = new Promise(resolve => this.child.once('close', (code, signal) => {
-      this.closed = { code, signal, at: utc() }; resolve(this.closed)
+      this.closed = { code, signal, at: utc() }; this.disarmWatchdog(); resolve(this.closed)
     }))
     this.child.stdin.on('error', error => { this.stdinError = errorValue(error) })
     const decoder = new StringDecoder('utf8'); let pending = ''
@@ -100,9 +100,40 @@ class Worker {
       }
     }
     this.child.stdout.on('data', bytes => { this.stdout.push(Buffer.from(bytes)); lines(decoder.write(bytes)) })
-    this.child.stdout.on('end', () => { lines(decoder.end()); if (pending) this.events.push({ event: 'NON_JSON_TAIL', line: pending }) })
+    this.child.stdout.on('end', () => { this.stdoutEnded = true; lines(decoder.end()); if (pending) this.events.push({ event: 'NON_JSON_TAIL', line: pending }) })
     this.child.stderr.on('data', bytes => this.stderr.push(Buffer.from(bytes)))
+    this.child.stderr.on('end', () => { this.stderrEnded = true })
     this.initialIdentity = this.pid ? processIdentity(this.pid) : null
+    this.supervision = []
+    this.armWatchdog('READY', limit('worker_ready_ms'))
+  }
+  disarmWatchdog() { clearTimeout(this.watchdogTimer); this.watchdogTimer = null }
+  armWatchdog(phase, milliseconds) {
+    this.disarmWatchdog()
+    if (this.closed || this.spawnError || this.supervisionExpired) return
+    const admission = { phase, milliseconds, armedUtc: utc(), deadlineUtc: new RealDate(RealDate.now() + milliseconds).toISOString() }
+    this.supervision.push(admission)
+    this.watchdogTimer = setTimeout(() => { this.expireWatchdog(phase, admission).catch(error => {
+      this.watchdogFailure = errorValue(error)
+    }) }, milliseconds)
+  }
+  async expireWatchdog(phase, admission = {}) {
+    if (this.watchdogAction) return this.watchdogAction
+    this.disarmWatchdog()
+    this.supervisionExpired = { phase, ...admission, expiredUtc: utc(), outcome: 'INCOMPLETE', state: 'UNKNOWN',
+      evidence_kind: 'parent-supervisor-intervention; never product timeout evidence' }
+    this.watchdogAction = (async () => {
+      try { await this.stop('SIGTERM') }
+      catch (primary) {
+        this.supervisionExpired.termFailure = errorValue(primary)
+        try { await this.stop('SIGKILL') }
+        catch (secondary) { this.supervisionExpired.killReapFailure = errorValue(secondary) }
+      }
+      this.supervisionExpired.directReaped = Boolean(this.exit)
+      this.supervisionExpired.stdioComplete = Boolean(this.closed && this.stdoutEnded && this.stderrEnded)
+      // Intervention remains UNKNOWN/HARNESS even if cleanup eventually reaps.
+    })()
+    return this.watchdogAction
   }
   async start() {
     const deadline = RealDate.now() + limit('worker_ready_ms')
@@ -114,6 +145,8 @@ class Worker {
     if (!this.initialIdentity?.startTicks || this.initialIdentity.startTicks !== this.startTicks ||
         this.passiveIdentity.argv.length !== this.argv.length || this.passiveIdentity.argv.some((value, at) => value !== this.argv[at]) ||
         this.ready.pid !== this.pid || String(this.ready.startTicks) !== this.startTicks) throw new HarnessError('worker OS cmdline/startTicks mismatch')
+    if (this.supervisionExpired) throw new HarnessError('READY watchdog intervened: INCOMPLETE/UNKNOWN')
+    this.armWatchdog('PUBLIC_OR_CONTROL', this.finishBudget)
     this.child.stdin.write('S'); return this
   }
   async waitEvent(predicate, timeout) {
@@ -124,16 +157,16 @@ class Worker {
       if (this.closed || this.spawnError) return null
       await delay(10)
     }
-    return null
+    await this.expireWatchdog('BOUNDARY_WAIT', { milliseconds: timeout })
+    throw new HarnessError('named boundary wait exceeded: supervisor INCOMPLETE/UNKNOWN')
   }
   async finish(timeout = this.finishBudget) {
     const closed = await boundedWait(this.closePromise, timeout)
     const harness = this.events.find(row => row.event === 'HARNESS_ERROR')
     if (harness || this.spawnError) throw new HarnessError('actual worker harness failure: ' + JSON.stringify(harness ?? this.spawnError))
-    if (!closed) {
-      if (!this.events.some(row => row.event === 'API_ENTER' || typeof row.event === 'string' && row.event.endsWith('_ATTEMPT'))) throw new HarnessError('worker timed out before a true attempt')
-      throw new ProductViolation('actual public attempt did not return before bounded wait')
-    }
+    if (!closed) await this.expireWatchdog('FINISH_WAIT', { milliseconds: timeout })
+    if (!closed || this.supervisionExpired || this.watchdogFailure) throw new HarnessError('parent supervision intervened: INCOMPLETE/UNKNOWN; not a product RED')
+    if (!this.stdoutEnded || !this.stderrEnded) throw new HarnessError('stdio incomplete after child close: INCOMPLETE/UNKNOWN')
     if (closed.code !== 0 || closed.signal) throw new HarnessError('worker exited without successful protocol footer: ' + JSON.stringify(closed))
     const result = this.events.findLast(row => row.event === 'RESULT')
     if (!result) throw new HarnessError('actual RESULT missing')
@@ -151,17 +184,22 @@ class Worker {
     if (!await boundedWait(this.closePromise, 2000)) throw new HarnessError('own worker not reaped')
   }
   async cleanup() {
+    this.disarmWatchdog()
     try {
+      if (this.watchdogAction) await this.watchdogAction
       if (!this.closed && !this.spawnError) {
         try { await this.stop('SIGTERM') } catch (error) { this.cleanupPrimary = errorValue(error); await this.stop('SIGKILL') }
       }
+      if (!this.spawnError && (!this.closed || !this.exit || !this.stdoutEnded || !this.stderrEnded)) throw new HarnessError('cleanup has unreaped child or incomplete stdio: INCOMPLETE/UNKNOWN')
     } finally {
       this.context.bytes(this.prefix + '.stdout.bin', Buffer.concat(this.stdout))
       this.context.bytes(this.prefix + '.stderr.bin', Buffer.concat(this.stderr))
       this.context.artifact(this.prefix + '.json', { pid: this.pid, argv: this.argv, startedUtc: this.startedUtc,
         initialIdentity: this.initialIdentity, passiveIdentity: this.passiveIdentity, ready: this.ready, exit: this.exit,
         closed: this.closed, spawnError: this.spawnError, stdinError: this.stdinError, cleanupPrimary: this.cleanupPrimary,
-        killAttempts: this.killAttempts, events: this.events })
+        killAttempts: this.killAttempts, supervision: this.supervision, supervisionExpired: this.supervisionExpired,
+        watchdogFailure: this.watchdogFailure, directReaped: Boolean(this.exit),
+        stdioComplete: Boolean(this.closed && this.stdoutEnded && this.stderrEnded), events: this.events })
     }
   }
 }
@@ -231,11 +269,18 @@ class Context {
       const authority = resolveLineageAuthority({ podcastDir: f.root })
       if (f.provision.status !== 'AUTHORITY_PROVISIONED' || authority.status !== 'AUTHORITY_BOUND') throw new HarnessError('original authority provision/read did not succeed')
       f.authority = authority.root; f.bindingId = authority.binding_id; f.base = path.join(authority.root, 'native-writer')
+      // Pre-create retention outside the complete journal namespace, on the same
+      // fixture filesystem. No backup or temporary name enters strict inventory.
+      f.retentionDir = path.join(f.workspace, 'inode-test-retention-' + crypto.randomBytes(8).toString('hex'))
+      fs.mkdirSync(f.retentionDir, { mode: 0o700 })
+      if (f.retentionDir === f.base || f.retentionDir.startsWith(f.base + path.sep) ||
+          fs.lstatSync(f.retentionDir).dev !== fs.lstatSync(f.authority).dev) throw new HarnessError('private inode retention is not outside the journal on the same filesystem')
       f.contract = loadEpisodeContract({ podcastDir: f.root, episodeArg: 'auto' })
       f.request = { schema: 'podcast-native-writer-request/v1', request_id: requestId(), episode: f.number, air_date: airDate, slot_type: 'wed', mode }
       f.subjectId = sha(Buffer.from(`normal-author:${f.ep}:${airDate}:wed`, 'utf8'))
       this.artifact('fixture-' + this.fixtures.length + '.json', { root: f.root, workspace: f.workspace, git, provision: f.provision,
-        authority, request: f.request, originalFactory: 'genuineEpisode(t, wed, {stopAt: raw, episodeNumber: 58})',
+        authority, request: f.request, retentionDir: f.retentionDir,
+        originalFactory: 'genuineEpisode(t, wed, {stopAt: raw, episodeNumber: 58})',
         contract: { episode: f.contract.episode, registry: f.contract.registry }, initialInventory: inventory(f.workspace) })
       return f
     } catch (cause) { throw new HarnessError('genuine/provision fixture failed: ' + cause.message, { cause }) }
@@ -261,7 +306,7 @@ class Context {
         for (const row of rows) {
           if (row.type !== 'file') continue
           const absolute = path.join(f.workspace, row.path)
-          if (!(f.authority && absolute.startsWith(f.authority + path.sep)) && absolute !== f.registryFile &&
+          if (!(f.authority && absolute.startsWith(f.authority + path.sep)) && !(f.retentionDir && absolute.startsWith(f.retentionDir + path.sep)) && absolute !== f.registryFile &&
               !absolute.endsWith('/.podcast-local.json') && !absolute.endsWith('/.git/config') && !absolute.endsWith('/worker.lock')) continue
           const name = 'fixture-bytes/' + at + '/' + row.path.split('/').map(part => part === '.git' ? 'git-metadata' : part).join('/')
           const raw = fs.readFileSync(absolute); this.bytes(name, raw)
@@ -342,6 +387,8 @@ function statIdentity(stat) {
     uid: stat.uid, gid: stat.gid, mtimeMs: stat.mtimeMs, ctimeMs: stat.ctimeMs, regular: stat.isFile() }
 }
 function sameInode(a, b) { return a.dev === b.dev && a.ino === b.ino }
+const generationKeys = ['dev', 'ino', 'mode', 'nlink', 'uid', 'gid', 'size', 'mtimeMs', 'ctimeMs', 'regular']
+const sameGeneration = (a, b) => a && b && generationKeys.every(key => a[key] === b[key])
 
 async function observed(context, f, method, args, extra = {}) {
   const worker = new Worker(context, { operation: 'inode-call', method, podcastDir: f.root, args, ...extra })
@@ -412,8 +459,24 @@ function replaceSameBytes(context, f, worker, window) {
   const write = worker.events.findLast(row => row.event === 'IO_WRITE' && row.open_id === window.open_id)
   requireHarness(write && write.bytes === raw.length && write.sha256 === sha(raw), 'source bytes differ from observed actual product write')
   const name = path.basename(file), parent = path.dirname(file), nonce = crypto.randomBytes(8).toString('hex')
-  const originalFile = path.join(parent, '.inode-original-' + nonce + '-' + name)
-  const pendingFile = path.join(parent, '.inode-foreign-' + nonce + '-' + name)
+  const retention = f.retentionDir
+  requireHarness(retention && !retention.startsWith(f.base + path.sep) && retention !== f.base &&
+    fs.lstatSync(retention).isDirectory() && fs.lstatSync(retention).dev === before.dev,
+  'retention must pre-exist outside journal on the same filesystem')
+  const otherEntries = () => inventory(parent).filter(row => row.path !== '.' && row.path !== name)
+  const namesBefore = fs.readdirSync(parent).sort(), othersBefore = otherEntries()
+  const originalFile = path.join(retention, 'original-' + nonce + '-' + name)
+  const pendingFile = path.join(retention, 'foreign-' + nonce + '-' + name)
+  const directorySyncs = []
+  const syncDirectory = (directory, phase) => {
+    let directoryFd
+    try {
+      directoryFd = fs.openSync(directory, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW)
+      fs.fsyncSync(directoryFd)
+      directorySyncs.push({ directory, phase, at: utc(), identity: statIdentity(fs.fstatSync(directoryFd)),
+        syscall: 'parent-test fsync; not product durability evidence' })
+    } finally { if (directoryFd !== undefined) fs.closeSync(directoryFd) }
+  }
   let fd
   try {
     fd = fs.openSync(pendingFile, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600)
@@ -421,17 +484,22 @@ function replaceSameBytes(context, f, worker, window) {
   } finally { if (fd !== undefined) fs.closeSync(fd) }
   const proposed = fs.lstatSync(pendingFile)
   requireHarness(proposed.isFile() && proposed.nlink === 1 && !sameInode(proposed, before), 'replacement must be a distinct regular inode')
-  fs.renameSync(file, originalFile); fs.renameSync(pendingFile, file)
-  let parentFd
-  try { parentFd = fs.openSync(parent, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY); fs.fsyncSync(parentFd) }
-  finally { if (parentFd !== undefined) fs.closeSync(parentFd) }
+  fs.renameSync(file, originalFile)
+  syncDirectory(parent, 'original-to-retention'); syncDirectory(retention, 'original-to-retention')
+  fs.renameSync(pendingFile, file)
+  syncDirectory(parent, 'foreign-to-target'); syncDirectory(retention, 'foreign-to-target')
   const after = fs.lstatSync(file), originalAfter = fs.lstatSync(originalFile), foreignRaw = fs.readFileSync(file)
   requireHarness(after.isFile() && after.nlink === 1 && sameInode(after, proposed) && !sameInode(after, before) &&
     sameInode(originalAfter, before) && raw.equals(foreignRaw), 'same-byte replacement did not install exactly')
+  const namesAfter = fs.readdirSync(parent).sort(), othersAfter = otherEntries()
+  requireHarness(JSON.stringify(namesBefore) === JSON.stringify(namesAfter) &&
+    JSON.stringify(othersBefore) === JSON.stringify(othersAfter), 'test replacement polluted SUT inventory outside target leaf')
   context.bytes('fault/original.bin', raw); context.bytes('fault/foreign.bin', foreignRaw)
   const fault = { window, write, target: file, originalFile, before: statIdentity(before), after: statIdentity(after),
     originalAfter: statIdentity(originalAfter), source_sha256: sha(raw), foreign_sha256: sha(foreignRaw), bytes: raw.length,
-    installedUtc: utc(), parentPid: process.pid, parentArgv: process.argv }
+    installedUtc: utc(), parentPid: process.pid, parentArgv: process.argv, retention,
+    directorySyncs, namesBefore, namesAfter, othersBefore, othersAfter,
+    inventory_exclusion: 'Only target leaf and containing directory own metadata; parent ctime/mtime necessarily change on rename' }
   context.artifact('fault/replacement.json', fault)
   return fault
 }
@@ -456,10 +524,27 @@ async function swapped(context, t, role) {
     const result = await worker.finish()
     const foreignRead = worker.events.filter(row => row.event === 'IO_READ' && row.path === fault.target &&
       row.identity && sameInode(row.identity, fault.after) && row.sha256 === fault.foreign_sha256)
-    context.artifact('fault/actual-result.json', { result, foreignRead, acceptedForeign: result.ok === true,
+    const adoption = result.ok === true && result.value?.status === 'WRITER_RESERVED' && foreignRead.length > 0
+    context.artifact('fault/actual-result.json', { result, foreignRead, acceptedForeign: adoption,
       exactCreatedIdentity: fault.before, exactForeignIdentity: fault.after })
-    // Both outcomes are kept. In the unfixed implementation this assertion is
-    // genuinely RED only after its real public request accepted the replacement.
+    if (result.ok) {
+      if (!adoption) throw new NotReached('request returned success without the exact WRITER_RESERVED + foreign-inode read required to reproduce this P1')
+      response(result, 'WRITER_RESERVED')
+      throw new ProductViolation('P1 reproduced: real WRITER_RESERVED adopted a same-bytes foreign inode; see actual foreign IO_READ')
+    }
+    // A different error is not evidence that the inode-continuity check worked.
+    if (!result.nativeError || result.error?.critical !== true || result.error?.code !== 'NATIVE_WRITER_OWNERSHIP_UNKNOWN') {
+      throw new NotReached('different failure after actual replacement; no inode rejection/adoption conclusion: ' + JSON.stringify(result.error))
+    }
+    const observations = worker.events.filter(row => row.sequence > window.sequence &&
+      (row.role === role || row.event === 'SWAP_RESUMED'))
+    const identityDriftObserved = observations.some(row => row.identity && row.path === fault.target &&
+      !sameInode(row.identity, window.opened)) ||
+      observations.some(row => row.identity && row.open_id === window.open_id && !sameGeneration(row.identity, fault.write.identity))
+    context.artifact('fault/rejection-causality.json', { identityDriftObserved, observations,
+      journal_inventory_unchanged_outside_target: true,
+      limit: 'Observed identity drift is not proof product compared it; exact W source remains a separate review gate' })
+    if (!identityDriftObserved) throw new NotReached('typed UNKNOWN lacks an observed post-swap inode/generation drift boundary; no P1-specific PASS')
     typed(result, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN')
     const remaining = fs.lstatSync(fault.target)
     assert.ok(remaining.isFile() && remaining.nlink === 1 && sameInode(remaining, fault.after), 'foreign target inode must remain untouched')
@@ -485,19 +570,29 @@ function sameFdWitness(context, worker, role) {
   assert.ok(written && written.bytes > 0, role + ' actual successful product write observed')
   const read = rows.find(row => row.event === 'IO_READ' && row.open_id === opened.open_id &&
     row.evidence_kind === 'product-returned-complete-bytes' && row.sequence > written.sequence &&
-    sameInode(row.identity, opened.opened) && row.bytes === written.bytes && row.sha256 === written.sha256)
+    sameInode(row.identity, opened.opened) && sameGeneration(row.generation, written.identity) &&
+    sameGeneration(row.identity, row.generation) && row.bytes === written.bytes && row.sha256 === written.sha256)
   assert.ok(read, role + ' complete product readback on its ORIGINAL created descriptor before close')
   const close = rows.find(row => row.event === 'IO_CLOSE' && row.open_id === opened.open_id)
   assert.ok(close && close.sequence > read.sequence, role + ' original descriptor kept through complete readback')
+  const fileSync = rows.find(row => row.event === 'IO_FILE_FSYNC' && row.open_id === opened.open_id &&
+    row.sequence > written.sequence && row.sequence < read.sequence && sameGeneration(row.identity, read.generation))
+  assert.ok(fileSync, role + ' actual file fsync after complete write and before same-generation readback')
+  const dirSync = rows.find(row => row.event === 'IO_DIR_FSYNC' && row.path === path.dirname(opened.path) &&
+    row.sequence > fileSync.sequence && row.sequence < close.sequence)
+  assert.ok(dirSync, role + ' actual parent directory fsync after file fsync and while created fd remains open')
+  const finalChecksAfter = Math.max(read.sequence, dirSync.sequence)
   const heldCheck = rows.find(row => row.event === 'IO_FSTAT' && row.open_id === opened.open_id &&
-    row.sequence > read.sequence && row.sequence < close.sequence && row.identity.regular && row.identity.nlink === 1 &&
-    sameInode(row.identity, opened.opened) && row.identity.size === written.bytes)
+    row.sequence > finalChecksAfter && row.sequence < close.sequence && sameGeneration(row.identity, read.generation))
   const namedCheck = rows.find(row => row.event === 'IO_NAMED_STAT' && row.path === opened.path &&
-    row.sequence > read.sequence && row.sequence < close.sequence && row.identity.regular && row.identity.nlink === 1 &&
-    sameInode(row.identity, opened.opened) && row.identity.size === written.bytes)
-  assert.ok(heldCheck && namedCheck, role + ' readback followed by actual same inode fd and named-leaf identity observations')
-  context.artifact('same-fd/' + role.toLowerCase() + '.json', { opened, written, read, heldCheck, namedCheck, close,
-    cold_read_is_not_product_read: true, worker: worker.prefix })
+    row.sequence > finalChecksAfter && row.sequence < close.sequence && sameGeneration(row.identity, read.generation))
+  assert.ok(heldCheck && namedCheck, role + ' final fd/leaf identity, mtime and ctime stable after both readback and directory fsync')
+  const unstable = rows.filter(row => row.open_id === opened.open_id &&
+    ['IO_READ_GENERATION_DRIFT', 'IO_READ_GENERATION_RESET'].includes(row.event) && row.sequence < close.sequence)
+  assert.deepEqual(unstable, [], role + ' chunks may not be stitched across distinct generations')
+  context.artifact('same-fd/' + role.toLowerCase() + '.json', { opened, written, fileSync, read, dirSync, heldCheck, namedCheck, close,
+    cold_read_is_not_product_read: true, worker: worker.prefix,
+    source_review_required: 'Observed product stat calls and stable values do not establish that product compared them; W comparison logic needs separate source review' })
 }
 
 async function normalSameFd(context, t, roles) {

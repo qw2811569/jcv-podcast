@@ -74,8 +74,8 @@
     },
     "test_plan": {
       "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-k-writer-inode/metadata/plan.json",
-      "bytes": 4310,
-      "sha256": "5d64073befb17c34d2f5bebf77b08a9721cc99df2c5487a5ab3f947a3e13e941",
+      "bytes": 6466,
+      "sha256": "8dd860e9a91b55965d09ead624930c8a90fc77dbb17fa1f6d3f2882f2edf452f",
       "locator": "/cases and /fault_schedule and /limits_requested"
     },
     "original_contract": {
