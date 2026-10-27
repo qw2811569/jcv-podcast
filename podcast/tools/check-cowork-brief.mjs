@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import fs from 'node:fs'
+import fs from './lib/podcast-native-read-fs.mjs'
 import crypto from 'node:crypto'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -18,6 +18,12 @@ import {
 } from './build-cowork-brief.mjs'
 import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs'
 import { compatibleFridayBriefRegistrySha } from './lib/card-registry-source.mjs'
+import {
+  assertNativeReadContext,
+  enterNativeReadContext,
+  isNativeReadContextError,
+  leaveNativeReadContext,
+} from './lib/podcast-native-read-context.mjs'
 
 const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
 const SCHEMA_PATH = path.join(import.meta.dirname, 'cowork-brief.schema.json')
@@ -37,6 +43,7 @@ function readActualBrief(podcastDir, episodeArg, phase) {
   try {
     stats = fs.lstatSync(target)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     throw new CoworkBriefError(`brief 缺檔：${target}（${error.message}）`)
   }
   if (stats.isSymbolicLink() || !stats.isFile()) {
@@ -50,6 +57,7 @@ function readActualBrief(podcastDir, episodeArg, phase) {
   try {
     value = JSON.parse(fs.readFileSync(targetReal, 'utf8'))
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     throw new CoworkBriefError(`brief JSON 解析失敗：${error.message}`)
   }
   return {
@@ -64,6 +72,7 @@ function schemaValidator() {
   try {
     bytes = fs.readFileSync(SCHEMA_PATH)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     throw new CoworkBriefError(`cowork brief schema 無法讀取：${error.message}`)
   }
   if (crypto.createHash('sha256').update(bytes).digest('hex') !== SCHEMA_SHA256) {
@@ -211,6 +220,7 @@ export function checkCoworkBrief({
   try {
     actualRecord = readActualBrief(podcastDir, episodeArg, phase)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     return {
       ok: false,
       errors: [error.message],
@@ -222,6 +232,7 @@ export function checkCoworkBrief({
   try {
     errors.push(...schemaErrors(actualRecord.value))
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     errors.push(error.message)
   }
   if (errors.length) {
@@ -253,6 +264,7 @@ export function checkCoworkBrief({
       eventRuntimeScopeReceipt: actualRecord.value.required_inputs.find(input => input.role === 'event_runtime_scope') ?? null,
     })
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     errors.push(error.message)
   }
   if (!expected) {
@@ -299,6 +311,28 @@ export function checkCoworkBrief({
   }
 }
 
+export function checkNativeCoworkBrief({ context, podcastDir, episodeArg, phase = 'research' }) {
+  const token = enterNativeReadContext(context, { podcastDir, episodeArg, phase })
+  let primary = false
+  try {
+    const result = checkCoworkBrief({ podcastDir, episodeArg, phase })
+    if (result && typeof result.then === 'function') {
+      throw new CoworkBriefError('native checker 必須同步完成，不得回傳 thenable')
+    }
+    assertNativeReadContext(context)
+    return result
+  } catch (error) {
+    primary = true
+    throw error
+  } finally {
+    try {
+      leaveNativeReadContext(token)
+    } catch (error) {
+      if (!primary) throw error
+    }
+  }
+}
+
 function parseCli(argv) {
   const options = {
     podcastDir: DEFAULT_PODCAST_DIR,
@@ -341,6 +375,7 @@ function main() {
   try {
     options = parseCli(process.argv.slice(2))
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     console.error(`COWORK_BRIEF_BLOCKED ${error.message}`)
     process.exit(2)
   }

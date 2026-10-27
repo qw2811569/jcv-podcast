@@ -18,32 +18,48 @@
 // 用法：
 //   node tools/check-market-pack.mjs ep42
 //   node tools/check-market-pack.mjs --pack <path>
-import fs from 'node:fs'
+import fs from './lib/podcast-native-read-fs.mjs'
 import { strictPositive, describeValue } from './lib/strict-number.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { createRequire } from 'node:module'
 import { colIndex, num, rocToIso } from './lib/market-fetch.mjs'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
-const packIdx = process.argv.indexOf('--pack')
-const profileIdx = process.argv.indexOf('--profile')
-const profile = profileIdx !== -1 ? process.argv[profileIdx + 1] : null
+import { fileURLToPath } from 'node:url'
+import { isNativeReadContextError } from './lib/podcast-native-read-context.mjs'
+
+const DEFAULT_PODCAST_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+
+function runMarketPackCore({ podcastDir = DEFAULT_PODCAST_DIR, packPath, profile }, cli = false) {
+  const output = []
+  const out = text => {
+    output.push({ stream: 'stdout', text: `${text}\n` })
+    if (cli) console.log(text)
+  }
+  const err = text => {
+    output.push({ stream: 'stderr', text: `${text}\n` })
+    if (cli) console.error(text)
+  }
+  const finish = status => ({
+    status,
+    stdout: output.filter(item => item.stream === 'stdout').map(item => item.text).join(''),
+    stderr: output.filter(item => item.stream === 'stderr').map(item => item.text).join(''),
+    output,
+  })
+
 if (profile !== null && profile !== 'recording') {
-  console.error(`不支援的 --profile「${profile}」；目前只接受 recording`)
-  process.exit(2)
+  err(`不支援的 --profile「${profile}」；目前只接受 recording`)
+  return finish(2)
 }
 const recordingProfile = profile === 'recording'
-const epArg = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null
-const packPath = packIdx !== -1 ? process.argv[packIdx + 1] : (epArg ? path.join(podcastDir, epArg, 'market-pack.json') : null)
 if (!packPath) {
-  console.error('用法：node tools/check-market-pack.mjs ep42｜--pack <path> [--profile recording]')
-  process.exit(2)
+  err('用法：node tools/check-market-pack.mjs ep42｜--pack <path> [--profile recording]')
+  return finish(2)
 }
 if (!fs.existsSync(packPath)) {
-  console.error(`找不到 ${packPath}`)
-  console.error('  大盤數字必須先由 collect-market-pack.mjs 落盤成結構化 pack，人工抄進 markdown 表格是 P0-1 的根因。')
-  process.exit(2)
+  err(`找不到 ${packPath}`)
+  err('  大盤數字必須先由 collect-market-pack.mjs 落盤成結構化 pack，人工抄進 markdown 表格是 P0-1 的根因。')
+  return finish(2)
 }
 const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'))
 
@@ -67,6 +83,7 @@ try {
     }
   }
 } catch (e) {
+  if (isNativeReadContextError(e)) throw e
   errors.push(`schema 驗證跑不起來：${String(e.message).slice(0, 120)} — 不得因為驗不了就當通過`)
 }
 // 衝突分兩級（Codex R31 §E2 抓到：原本 adjudicated 是單一布林，
@@ -258,7 +275,7 @@ const loadRaw = (ev) => {
     if (actual !== sha) {
       errors.push(`source_evidence ${ev.source_id ?? ev.role}：raw 內容與檔名雜湊不符（${actual.slice(0, 12)}…）`)
     } else {
-      try { out = JSON.parse(buf.toString('utf8')) } catch { errors.push(`source_evidence ${ev.source_id ?? ev.role}：raw 不是合法 JSON`) }
+      try { out = JSON.parse(buf.toString('utf8')) } catch (error) { if (isNativeReadContextError(error)) throw error; errors.push(`source_evidence ${ev.source_id ?? ev.role}：raw 不是合法 JSON`) }
     }
   }
   rawCache.set(sha, out)
@@ -614,58 +631,78 @@ for (const [i, r] of rows.entries()) {
 }
 
 // ---- 輸出 ------------------------------------------------------------------
-console.log(`=== 大盤 pack gate（${path.relative(podcastDir, packPath)}${recordingProfile ? '｜profile=recording' : ''}）===\n`)
-console.log(`EP${pack.episode}｜${pack.session_dates?.length ?? 0} 個交易日｜${rows.length} 列｜as_of ${pack.as_of}`)
+out(`=== 大盤 pack gate（${path.relative(podcastDir, packPath)}${recordingProfile ? '｜profile=recording' : ''}）===\n`)
+out(`EP${pack.episode}｜${pack.session_dates?.length ?? 0} 個交易日｜${rows.length} 列｜as_of ${pack.as_of}`)
 if (hasCal) {
   const fl = Object.entries(cal.per_actor_leg).map(([k, v]) => `${k.split('.')[0].slice(0, 12)}.${k.split('.')[1]} ${(v.floor / 1e8).toFixed(1)}億`)
-  console.log(`容忍校準：${cal.sample_days} 個交易日（${cal.window.from}~${cal.window.to}）· 每 actor×leg 各自 floor`)
-  console.log(`  ${fl.join('｜')}\n`)
+  out(`容忍校準：${cal.sample_days} 個交易日（${cal.window.from}~${cal.window.to}）· 每 actor×leg 各自 floor`)
+  out(`  ${fl.join('｜')}\n`)
 } else {
-  console.log('容忍校準：尚未校準（gross-leg 交叉驗會跳過）\n')
+  out('容忍校準：尚未校準（gross-leg 交叉驗會跳過）\n')
 }
-for (const n of notes) console.log(`  ℹ ${n}`)
+for (const n of notes) out(`  ℹ ${n}`)
 
 const adjudicated = pack.validation?.overall === 'ADJUDICATED' && pack.validation?.adjudication?.by
 const conflicts = [...hardConflicts, ...softConflicts]
 
 if (errors.length) {
-  console.error(`❌ 契約／算術錯誤 ${errors.length} 項（不可 override）：`)
-  for (const e of errors) console.error(`   ${e}`)
+  err(`❌ 契約／算術錯誤 ${errors.length} 項（不可 override）：`)
+  for (const e of errors) err(`   ${e}`)
 }
 if (hardConflicts.length) {
-  console.error(`\n❌ 硬衝突 ${hardConflicts.length} 項（不可 override）：`)
-  for (const c of hardConflicts) console.error(`   ${c}`)
+  err(`\n❌ 硬衝突 ${hardConflicts.length} 項（不可 override）：`)
+  for (const c of hardConflicts) err(`   ${c}`)
 }
 if (softConflicts.length) {
-  console.error(`\n⚠ 可裁決衝突 ${softConflicts.length} 項：`)
-  for (const c of softConflicts) console.error(`   ${c}`)
+  err(`\n⚠ 可裁決衝突 ${softConflicts.length} 項：`)
+  for (const c of softConflicts) err(`   ${c}`)
   if (adjudicated) {
-    console.error(`\n   已人工裁決：${pack.validation.adjudication.by} @ ${pack.validation.adjudication.at}`)
-    console.error(`   理由：${pack.validation.adjudication.reason}`)
+    err(`\n   已人工裁決：${pack.validation.adjudication.by} @ ${pack.validation.adjudication.at}`)
+    err(`   理由：${pack.validation.adjudication.reason}`)
   }
 }
 
 if (errors.length) {
-  console.error('\nFAIL: 契約或算術不成立 — 這類不可 override，修正後重跑')
-  process.exit(1)
+  err('\nFAIL: 契約或算術不成立 — 這類不可 override，修正後重跑')
+  return finish(1)
 }
 if (hardConflicts.length) {
-  console.error('\nDATA_CONFLICT（硬）：兩源同為官方自己的表，結構性差異應為零。')
-  console.error('  **不可 override** — 修正日期／row／cache 後重跑。自動選一個只會重演年份事故。')
-  process.exit(2)
+  err('\nDATA_CONFLICT（硬）：兩源同為官方自己的表，結構性差異應為零。')
+  err('  **不可 override** — 修正日期／row／cache 後重跑。自動選一個只會重演年份事故。')
+  return finish(2)
 }
 if (softConflicts.length && !adjudicated) {
-  console.error('\nDATA_CONFLICT: 兩源對不上，預設阻擋。')
-  console.error('  指數衝突不可 override（修正日期／row／cache 後重跑）。')
-  console.error('  gross-leg 超限可人工裁決：填 validation.adjudication{by,at,reason,scope} 並把 overall 改 ADJUDICATED。')
-  console.error('  不能讓主持人在已知兩源對不上的狀態錄音。')
-  process.exit(2)
+  err('\nDATA_CONFLICT: 兩源對不上，預設阻擋。')
+  err('  指數衝突不可 override（修正日期／row／cache 後重跑）。')
+  err('  gross-leg 超限可人工裁決：填 validation.adjudication{by,at,reason,scope} 並把 overall 改 ADJUDICATED。')
+  err('  不能讓主持人在已知兩源對不上的狀態錄音。')
+  return finish(2)
 }
-console.log(conflicts.length
+out(conflicts.length
   ? '\nPASS（已裁決）：契約與算術成立，衝突項有 audit trail'
   : notes.some((note) => note.includes('TPEx flow 第二源'))
     ? '\nPASS（有限交叉驗）：契約、日期、廣度、法人 identity、指數雙源與 TWSE flow 成立；TPEx flow 金額容忍待專用校準'
     : '\nPASS: 契約、日期覆蓋、廣度對帳、法人 identity、交叉驗全部成立')
 if (recordingProfile && recordingFreshness?.is_fallback === true) {
-  console.log(`REVIEW_REQUIRED recording_freshness price_as_of=${recordingFreshness.price_as_of} institutional_as_of=${recordingFreshness.institutional_as_of}；稿內法人累計只能算到 institutional_as_of`)
+  out(`REVIEW_REQUIRED recording_freshness price_as_of=${recordingFreshness.price_as_of} institutional_as_of=${recordingFreshness.institutional_as_of}；稿內法人累計只能算到 institutional_as_of`)
 }
+return finish(0)
+}
+
+export function checkMarketPackCore({ podcastDir = DEFAULT_PODCAST_DIR, packPath, profile = null }) {
+  return runMarketPackCore({ podcastDir, packPath, profile })
+}
+
+function main() {
+  const podcastDir = DEFAULT_PODCAST_DIR
+  const packIdx = process.argv.indexOf('--pack')
+  const profileIdx = process.argv.indexOf('--profile')
+  const profile = profileIdx !== -1 ? process.argv[profileIdx + 1] : null
+  const epArg = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null
+  const packPath = packIdx !== -1 ? process.argv[packIdx + 1] : (epArg ? path.join(podcastDir, epArg, 'market-pack.json') : null)
+  const result = runMarketPackCore({ podcastDir, packPath, profile }, true)
+  if (result.status !== 0) process.exit(result.status)
+}
+
+const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
+if (isMain) main()

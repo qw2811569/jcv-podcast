@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 import crypto from 'node:crypto'
-import fs from 'node:fs'
+import fs from './lib/podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './lib/podcast-native-read-context.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseDisclosureLedger, resolveMarkers } from './lib/disclosure-ledger.mjs'
@@ -29,6 +30,7 @@ export function assertResearchSourcesWritable({ podcastRoot = DEFAULT_ROOT, epis
   if (!fs.existsSync(target)) return { frozen: false, path: relative }
   let receipt
   try { receipt = JSON.parse(fs.readFileSync(target, 'utf8')) } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     throw new Error(`SOURCE_FREEZE_BLOCKED ${relative} 無法解析：${error.message}`)
   }
   if (receipt?.schema_version !== 'podcast-source-freeze/v1' || receipt.episode !== episodeArg) {
@@ -387,7 +389,7 @@ export function loadSupplementalNewsConfig(podcastRoot, relativePath, expectedSh
   const bytes = fs.readFileSync(current)
   if (crypto.createHash('sha256').update(bytes).digest('hex') !== expectedSha256) throw Error('SUPPLEMENTAL_CONFIG_SHA_MISMATCH')
   let config
-  try { config = JSON.parse(bytes) } catch { throw Error('SUPPLEMENTAL_CONFIG_INVALID') }
+  try { config = JSON.parse(bytes) } catch (error) { if (isNativeReadContextError(error)) throw error; throw Error('SUPPLEMENTAL_CONFIG_INVALID') }
   const keys = Object.keys(config ?? {}).sort()
   if (!config || typeof config !== 'object' || JSON.stringify(keys) !== JSON.stringify(['mode', 'requestBudget', 'sourceRefs', 'windowDays']) ||
       !['pin-only', 'governed'].includes(config.mode) || !Array.isArray(config.sourceRefs) ||

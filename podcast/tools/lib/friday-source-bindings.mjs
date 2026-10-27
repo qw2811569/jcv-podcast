@@ -1,5 +1,6 @@
 // Shared raw-to-logical identity used by the card runner and signed archives.
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fridayArtifactFileForPath } from './friday-copy-amendment.mjs'
@@ -18,7 +19,7 @@ export function effectiveCardPolicyRef(root, index, episode) {
       || receipt.last_verified_source_digest || receipt.previously_verified)) {
       throw new Error(`已驗收 ${episode} 的 effective_policy_ref 遺失；不可改用現行政策重算舊卡`)
     }
-  } catch (error) { if (error.code !== 'ENOENT') throw error }
+  } catch (error) { if (isNativeReadContextError(error)) throw error; if (error.code !== 'ENOENT') throw error }
   const lineage = loadResearchMainlinePolicyLineage({ podcastDir: root, activeRef: pinned ?? index.active_policy_ref })
   return expectedResearchMainlinePolicyEntry(lineage, {
     episode, selection_date: target.selection_date,

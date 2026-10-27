@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -76,7 +77,7 @@ async function captureClone(response) {
 
 function decodeCapturedRows(bytes) {
   let payload
-  try { payload = JSON.parse(new TextDecoder('utf-8').decode(bytes)) } catch { throw Error('CAPTURE_JSON_INVALID') }
+  try { payload = JSON.parse(new TextDecoder('utf-8').decode(bytes)) } catch (error) { if (isNativeReadContextError(error)) throw error; throw Error('CAPTURE_JSON_INVALID') }
   const rows = payload?.data == null ? [] : payload.data
   if (!Array.isArray(rows)) throw Error('CAPTURE_SCHEMA_INVALID')
   return rows
@@ -106,7 +107,7 @@ export async function collectSupplementalSources({ podcastRoot, workspaceRoot, s
     if (['Wed', 'Fri'].includes(weekday)) throw Error('RESEARCH_FINMIND_BLOCKED')
     const registryPath = path.join(podcastRoot, 'episode-registry.json')
     let registry
-    try { registry = JSON.parse(fs.readFileSync(registryPath, 'utf8')) } catch { throw Error('RESEARCH_FINMIND_BAD_REGISTRY') }
+    try { registry = JSON.parse(fs.readFileSync(registryPath, 'utf8')) } catch (error) { if (isNativeReadContextError(error)) throw error; throw Error('RESEARCH_FINMIND_BAD_REGISTRY') }
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
     const episodes = registry?.episodes
     if (!episodes || typeof episodes !== 'object') throw Error('RESEARCH_FINMIND_BAD_REGISTRY')
@@ -143,19 +144,20 @@ export async function collectSupplementalSources({ podcastRoot, workspaceRoot, s
         base_fetch_invocations++
         return Promise.resolve(baseFetch(...args)).then(response => {
           try { capture = Promise.resolve(captureClone(response)).then(bytes => ({ ok: true, bytes }), error => ({ ok: false, error })) }
-          catch (error) { capture = Promise.resolve({ ok: false, error }) }
+          catch (error) { if (isNativeReadContextError(error)) throw error; capture = Promise.resolve({ ok: false, error }) }
           return response
         })
       }
       let queriedRows
       try { queriedRows = await query('news', { code, startDate, endDate: asOfDate, fetchImpl: scopedFetch }) } catch (error) {
+        if (isNativeReadContextError(error)) throw error
         if (capture) await capture
         gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: `GOVERNOR_${error?.status ?? error?.message ?? 'ERROR'}`, required: true }); continue
       }
       const captured = capture ? await capture : { ok: false, error: Error('CAPTURE_NOT_STARTED') }
       if (!captured.ok) { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: `RAW_CAPTURE_${captured.error?.message ?? 'ERROR'}`, required: true }); continue }
       let capturedRows
-      try { capturedRows = decodeCapturedRows(captured.bytes) } catch (error) { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: `RAW_CAPTURE_${error.message}`, required: true }); continue }
+      try { capturedRows = decodeCapturedRows(captured.bytes) } catch (error) { if (isNativeReadContextError(error)) throw error; gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: `RAW_CAPTURE_${error.message}`, required: true }); continue }
       if (JSON.stringify(capturedRows) !== JSON.stringify(queriedRows)) { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: 'RAW_CAPTURE_QUERY_MISMATCH', required: true }); continue }
       if (typeof writeRawEvidence !== 'function') { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: 'RAW_EVIDENCE_WRITER_MISSING', required: true }); continue }
       retrievedAt = now.toISOString(); rows = queriedRows
@@ -167,7 +169,7 @@ export async function collectSupplementalSources({ podcastRoot, workspaceRoot, s
         const descriptorRef = await writeRawEvidence({ kind: 'finmind-descriptor', bytes: descriptorBytes })
         rawRef = descriptorRef
         transportBinding = 'finmind-governed-response/v1'
-      } catch (error) { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: `RAW_EVIDENCE_${error?.message ?? 'WRITE_ERROR'}`, required: true }); continue }
+      } catch (error) { if (isNativeReadContextError(error)) throw error; gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: `RAW_EVIDENCE_${error?.message ?? 'WRITE_ERROR'}`, required: true }); continue }
     }
     const normalized = rowsToCandidates(rows, { code, startDate, endDate: asOfDate, retrievedAt, rawRef })
     event_candidates.push(...normalized.filter(x => !x.quarantine_reason)); quarantine.push(...normalized.filter(x => x.quarantine_reason))
@@ -185,7 +187,7 @@ export function validateSupplementalSources(root, manifest) {
     for (const ref of source.raw_refs_sha256_bytes) {
       const bytes = readRef(root, ref)
       let payload
-      try { payload = JSON.parse(bytes) } catch { throw Error('SUPPLEMENTAL_RAW_SCHEMA_ERROR') }
+      try { payload = JSON.parse(bytes) } catch (error) { if (isNativeReadContextError(error)) throw error; throw Error('SUPPLEMENTAL_RAW_SCHEMA_ERROR') }
       const descriptor = source.credential_free_request_descriptor
       if (payload.dataset !== 'TaiwanStockNews' || descriptor?.dataset !== 'TaiwanStockNews' ||
           String(payload.code) !== String(descriptor.code) || payload.start_date !== descriptor.start_date ||

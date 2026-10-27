@@ -1,6 +1,6 @@
 // R059（2026-10-07 本人裁示）：週三 EP62 起公開市場回顧與候選事前性分開。
 // 唯讀：不抓行情、不改 intake、不產收據；選定的來源指紋由既有 brief 綁定。
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
@@ -9,6 +9,9 @@ import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { colIndex, num, rocToIso } from './market-fetch.mjs'
 import { validateRecordingBinding } from './audience-tone-contract.mjs'
 import { createWednesdayCheckerBoundary } from './recording-checker-boundaries.mjs'
+import { hasNativeReadContext, isNativeReadContextError } from './podcast-native-read-context.mjs'
+import { checkMarketPackCore } from '../check-market-pack.mjs'
+import { checkSectorBoardCore } from '../check-sector-board.mjs'
 
 export const WEDNESDAY_MARKET_PROJECTION_FIRST_EPISODE = 62
 const POLICY = 'wednesday-market-projection/v1'
@@ -65,6 +68,33 @@ export function wednesdayProjectionCommands({ podcastDir, projection }) {
 }
 
 function check(root, name, args) {
+  if (hasNativeReadContext()) {
+    regularFile(root, `tools/${name}`)
+    let result
+    if (name === 'check-market-pack.mjs') {
+      const packIndex = args.indexOf('--pack')
+      const profileIndex = args.indexOf('--profile')
+      result = checkMarketPackCore({
+        podcastDir: root,
+        packPath: packIndex === -1 ? null : args[packIndex + 1],
+        profile: profileIndex === -1 ? null : args[profileIndex + 1],
+      })
+    } else if (name === 'check-sector-board.mjs') {
+      const scanIndex = args.indexOf('--scan')
+      const packIndex = args.indexOf('--market-pack')
+      result = checkSectorBoardCore({
+        podcastDir: root,
+        scanPath: scanIndex === -1 ? null : args[scanIndex + 1],
+        packPath: packIndex === -1 ? null : args[packIndex + 1],
+      })
+    } else {
+      fail(`native 未支援 checker：${name}`)
+    }
+    if (result.status !== 0) {
+      fail(`${name} 未通過（${result.status}）：${String(result.stderr || result.stdout).trim().slice(-1500)}`)
+    }
+    return
+  }
   return createWednesdayCheckerBoundary({ regularFile, spawnSync, process, fail }).check(root, name, args)
 }
 
@@ -110,7 +140,7 @@ function boundFromBriefs(root, contract) {
   for (const phase of ['research', 'writing']) {
     const relative = `${contract.episodeArg}/cowork/brief.${phase}.json`
     try { fs.lstatSync(path.join(root, relative)) }
-    catch (error) { if (error.code === 'ENOENT') continue; throw error }
+    catch (error) { if (isNativeReadContextError(error)) throw error; if (error.code === 'ENOENT') continue; throw error }
     const brief = readSource(root, relative, 'brief').value
     if (brief?.episode !== contract.episodeArg || brief.air_date !== contract.registry.air_date) fail(`已綁投影 brief 身分錯誤：${relative}`)
     if (brief.wednesday_market_projection == null) fail(`既有 brief 缺 wednesday_market_projection 投影：${relative}`)
@@ -128,7 +158,7 @@ export function resolveWednesdayMarketProjection({ contract, podcastDir, boundPr
     let recorded = false
     for (const relative of [`${contract.episodeArg}/cowork/recording-completed.json`, `${contract.episodeArg}/recording-binding.json`]) {
       try { fs.lstatSync(path.join(root, relative)) }
-      catch (error) { if (error.code === 'ENOENT') continue; throw error }
+      catch (error) { if (isNativeReadContextError(error)) throw error; if (error.code === 'ENOENT') continue; throw error }
       const marker = readSource(root, relative, 'recording_marker').value
       if (relative.endsWith('recording-completed.json') && (marker.schema_version !== 'host-recording-completed/v1'
         || marker.episode !== contract.episodeArg || marker.air_date !== contract.registry.air_date
@@ -194,6 +224,7 @@ export function resolveWednesdayMarketProjection({ contract, podcastDir, boundPr
     for (const prior of bound) if (!isDeepStrictEqual(prior, projection)) fail('已綁第一段市場投影漂移；須受控修訂 brief、稿件與當版互審，不得無聲刷新')
     return { ...projection, issues: [] }
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     return { status: 'BLOCKED', issues: [String(error.message).startsWith('R059') ? error.message : `R059 第一段來源驗證失敗：${error.message}`] }
   }
 }
@@ -396,5 +427,5 @@ function inspectMarketSpeech({ speech, projection, podcastDir }) {
 
 export function inspectWednesdayMarketSpeech(options) {
   try { return inspectMarketSpeech(options) }
-  catch (error) { return [`R059 第一段來源漂移或無法驗證：${error.message}`] }
+  catch (error) { if (isNativeReadContextError(error)) throw error; return [`R059 第一段來源漂移或無法驗證：${error.message}`] }
 }

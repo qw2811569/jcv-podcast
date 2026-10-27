@@ -1,8 +1,14 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { NativePhaseError } from './podcast-native-errors.mjs'
+export { NativePhaseError } from './podcast-native-errors.mjs'
 import * as writer from './podcast-native-writer.mjs'
-import { buildCoworkBrief, CoworkBriefError } from '../build-cowork-brief.mjs'
+import { buildNativeCoworkBrief, CoworkBriefError } from '../build-cowork-brief.mjs'
+import {
+  createNativeReadContext, assertNativeReadContext, releaseNativeReadContext,
+  nativeReadSourceSnapshot, isNativeReadContextError,
+} from './podcast-native-read-context.mjs'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { AUTHORITY_BINDING_FILE, AUTHORITY_ANCHOR_FILE, resolveFixedAuthorityRoot, resolveStagingRoot } from './podcast-web-session.mjs'
 import { parseNativeJson } from './podcast-native-json.mjs'
@@ -12,11 +18,6 @@ const SHA = /^[a-f0-9]{64}$/u
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const fail = (code, detail = '', cause) => { throw new NativePhaseError(code, detail, cause) }
 
-export class NativePhaseError extends Error {
-  constructor(code, detail = '', cause) {
-    super(detail ? `${code} ${detail}` : code, { cause }); this.name = 'NativePhaseError'; this.code = code; this.critical = true
-  }
-}
 function fields(value, required, code) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(code)
   const keys = Reflect.ownKeys(value)
@@ -167,7 +168,7 @@ function packetSnapshot(args, state, scope) {
   const memberSnapshots = [], filesRoot = path.join(packetDir, 'files')
   const visit = (directory, relative = '') => {
     const dir = scope.directory(directory); scope.verify()
-    for (const name of fs.readdirSync(`/proc/self/fd/${dir.fd}`).sort()) {
+    for (const name of scope.list(dir.path)) {
       safeRelative(name); const relativePath = relative ? relative + '/' + name : name
       const target = path.join(directory, name), stat = fs.lstatSync(`/proc/self/fd/${dir.fd}/${name}`)
       if (stat.isDirectory() && !stat.isSymbolicLink()) visit(target, relativePath)
@@ -175,7 +176,7 @@ function packetSnapshot(args, state, scope) {
     }
   }
   const packetDirectory = scope.directory(packetDir)
-  if (!equal(fs.readdirSync(`/proc/self/fd/${packetDirectory.fd}`).sort(), ['files', 'manifest.json'])) fail('NATIVE_PHASE_PACKET_INVALID', 'packet inventory')
+  if (!equal(scope.list(packetDirectory.path), ['files', 'manifest.json'])) fail('NATIVE_PHASE_PACKET_INVALID', 'packet inventory')
   visit(filesRoot); scope.verify(); return { manifestBytes, memberSnapshots }
 }
 
@@ -192,6 +193,7 @@ export function readNativePhasePacket(input) {
     const result = cloneFrozen({ status: 'NATIVE_PHASE_PACKET_READ', writer_ref: args.writerRef, phase_ref: args.phaseRef, packet_ref: args.phaseRef.packet_ref, manifest: checked.manifest })
     scope.verify(); return result
   } catch (error) {
+    if (isNativeReadContextError(error)) { primary = error; throw error }
     primary = error instanceof NativePhaseError || error instanceof writer.NativeWriterError ? error : new NativePhaseError('NATIVE_PHASE_PACKET_INVALID', 'packet read failed', error)
     throw primary
   } finally { scope.close(primary) }
@@ -215,21 +217,37 @@ export async function prepareNativePhasePacket(input) {
         if (state.state !== 'SOURCE_FROZEN' || pending.operation !== 'prepare-research') throw new writer.NativeWriterError('NATIVE_WRITER_OWNERSHIP_UNKNOWN', 'partial phase transition')
       } else {
         if (pending) throw new writer.NativeWriterError('NATIVE_WRITER_OWNERSHIP_UNKNOWN', 'pending preparation')
+        const diagnosticScope = new ReadScope(); let context, diagnosticPrimary
         try {
-          const brief = buildCoworkBrief({ podcastDir: args.podcastDir, episodeArg: `ep${state.request.episode}`, phase: 'research' })
-          if (!Array.isArray(brief.required_inputs) || !brief.required_inputs.length) fail('NATIVE_PHASE_SOURCE_INVALID')
-        } catch (error) {
-          if (error instanceof NativePhaseError || error instanceof writer.NativeWriterError) throw error
-          // Only an original typed producer error AND an independently observed
-          // missing physical input is a legal pre-intent WAITING_SOURCE.
-          const marker = ' 缺檔或無法讀取：', at = error instanceof CoworkBriefError ? error.message.indexOf(marker) : -1
-          if (at >= 0) {
-            const relative = error.message.slice(at + marker.length).split('（')[0]
-            safeRelative(relative); const probe = new ReadScope(); let missing = false, cause
-            try { probe.read(path.join(args.podcastDir, relative)) } catch (observed) { cause = observed; missing = observed.code === 'ENOENT' } finally { probe.close(cause) }
-            if (missing) return cloneFrozen({ status: 'WAITING_SOURCE', writer_ref: args.writerRef, state: state.state, phase: 'research', observed_at: state.observed_at, air_date: state.request.air_date, issues: [error.message] })
+          const observedState = heldWriterState(args, diagnosticScope)
+          if (!equal(state, observedState)) fail('NATIVE_PHASE_PACKET_INVALID', 'diagnostic writer changed under mutex')
+          context = createNativeReadContext({ podcastDir: args.podcastDir, episodeArg: `ep${state.request.episode}`,
+            assertFresh: () => diagnosticScope.verify(), ownedFiles: new Map(), ownedDirectories: new Map(), namespaces: new Map() })
+          try {
+            const brief = buildNativeCoworkBrief({ context, podcastDir: args.podcastDir, episodeArg: `ep${state.request.episode}`, phase: 'research' })
+            if (!Array.isArray(brief.required_inputs) || !brief.required_inputs.length) fail('NATIVE_PHASE_SOURCE_INVALID')
+            assertNativeReadContext(context)
+          } catch (error) {
+            if (isNativeReadContextError(error) || error instanceof NativePhaseError || error instanceof writer.NativeWriterError) throw error
+            // Only the original business missing-input error and the same
+            // context's retained initial absence may become WAITING_SOURCE.
+            const marker = ' 缺檔或無法讀取：', at = error instanceof CoworkBriefError ? error.message.indexOf(marker) : -1
+            if (at >= 0) {
+              const relative = error.message.slice(at + marker.length).split('（')[0]
+              safeRelative(relative); let missing = false
+              try { nativeReadSourceSnapshot(context, relative) }
+              catch (observed) { if (isNativeReadContextError(observed) || observed.code !== 'ENOENT') throw observed; missing = true }
+              assertNativeReadContext(context)
+              if (missing) return cloneFrozen({ status: 'WAITING_SOURCE', writer_ref: args.writerRef, state: state.state, phase: 'research', observed_at: state.observed_at, air_date: state.request.air_date, issues: [error.message] })
+            }
+            throw error
           }
-          throw error
+        } catch (error) { diagnosticPrimary = error; throw error }
+        finally {
+          let cleanup
+          try { diagnosticScope.close(diagnosticPrimary) } catch (error) { cleanup = error }
+          if (context) { try { releaseNativeReadContext(context) } catch (error) { cleanup ??= error } }
+          if (!diagnosticPrimary && cleanup) throw cleanup
         }
       }
       const begun = requireWriter('beginNativeResearchPreparation')({ podcastDir: args.podcastDir, writerRef: args.writerRef, outputRoot: args.outputRoot, permit })
@@ -239,7 +257,7 @@ export async function prepareNativePhasePacket(input) {
       return cloneFrozen({ status: 'NATIVE_RESEARCH_PACKET_READY', writer_ref: args.writerRef, phase_ref: frozen.phase_ref, packet_ref: frozen.packet_ref, observed_at: frozen.observed_at, air_date: state.request.air_date })
     })
   } catch (error) {
-    if (error instanceof NativePhaseError || error instanceof writer.NativeWriterError) throw error
+    if (isNativeReadContextError(error) || error instanceof NativePhaseError || error instanceof writer.NativeWriterError) throw error
     fail('NATIVE_PHASE_PREPARATION_FAILED', 'research preparation failed', error)
   }
 }

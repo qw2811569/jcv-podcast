@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 
 import { colIndex, num } from './market-fetch.mjs'
@@ -30,7 +31,8 @@ function readRaw(podcastDir, hash, label) {
   if (actual !== hash) fail(`${label} raw SHA 與內容不一致`)
   try {
     return JSON.parse(raw.toString('utf8'))
-  } catch {
+  } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} raw 不是 JSON`)
   }
 }

@@ -4,7 +4,8 @@ import { readPromotionState, promotionOriginalFile } from './ep62-promotion-stat
 import { resolveR066Reselection } from './ep62-reselection.mjs'
 // R064: append-only copy amendments. Selection snapshots remain immutable;
 // every consumer resolves the same verified chain before reading current bytes.
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
@@ -210,7 +211,7 @@ function amendFridayCopyUnlocked({podcastDir,episodeArg,acceptedPath,onWrite=()=
   demand(acceptedPath?.startsWith(`${resolveFridayCardLifecycle(root,ep).directory}/`),'--accepted 須本集 card-jobs 路徑')
   const job=path.join(root,resolveFridayCardLifecycle(root,ep).directory);lock=path.join(job,'.copy-amendment-writer')
   fs.mkdirSync(lock); // Own exclusive writer directory; never remove another writer's lock.
- }catch(error){return {status:'BLOCKED',error:error.message}}
+ }catch(error){ if (isNativeReadContextError(error)) throw error;return {status:'BLOCKED',error:error.message}}
  try {
   const b=resolveFridayCopy({podcastDir:root,episodeArg:ep,verifyCurrent:false}),a=read(root,acceptedPath)
   verifyAcceptance(root,a)
@@ -275,7 +276,7 @@ function amendFridayCopyUnlocked({podcastDir,episodeArg,acceptedPath,onWrite=()=
   for(const rel of targets){atomicReplace(root,rel,after_files[rel]);onWrite(rel)}
   resolveFridayCopy({podcastDir:root,episodeArg:ep})
   return {status:'AMENDED',receipt:b.chain_path,subject:a.subject,sha256:entry.sha256,outputs:a.outputs}
- }catch(error){if(error.message==='crash')throw error;return {status:'BLOCKED',error:error.message}}
+ }catch(error){ if (isNativeReadContextError(error)) throw error;if(error.message==='crash')throw error;return {status:'BLOCKED',error:error.message}}
  finally{fs.rmdirSync(lock)}
 }
 // Gate overlays are generated from a signed closed copy subject. Original

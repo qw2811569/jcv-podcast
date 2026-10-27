@@ -6,7 +6,8 @@
 //   human_reviewed 必須另附綁同一 SHA 的審閱證據。mtime、副檔名、檔名都不是證據。
 // 換一份（rebind，第三步）尚未實作：指標已存在時一律拒絕，不覆寫。
 import crypto from 'node:crypto'
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 
 import { episodeFileNames, transcriptCandidateTiers } from './transcript-tiers.mjs'
@@ -34,6 +35,7 @@ function regularFile(root, relative) {
     target = path.join(target, part)
     let stat
     try { stat = fs.lstatSync(target) } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       if (error.code === 'ENOENT') return null
       throw error
     }

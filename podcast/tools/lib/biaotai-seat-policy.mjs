@@ -1,6 +1,7 @@
 import { resolveFridayCopy } from './friday-copy-amendment.mjs'
 // R065 affects public seats only. Q1 strategy and all eligibility contracts keep their identities.
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import crypto from 'node:crypto'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -75,5 +76,5 @@ export function auditPublicSeatPolicy(scan, {podcastDir = ROOT} = {}) {
     }
     if (!isDeepStrictEqual(scan.legacy_seat_rankings,legacy)) errors.push('R065 legacy rankings drift')
     return {legacy_rankings:legacy,errors}
-  } catch (error) { errors.push(`R065 audit: ${error.message}`);return {legacy_rankings:null,errors} }
+  } catch (error) { if (isNativeReadContextError(error)) throw error; errors.push(`R065 audit: ${error.message}`);return {legacy_rankings:null,errors} }
 }

@@ -1,6 +1,6 @@
 import { readCleanupState } from './ep62-copy-cleanup.mjs'
 // R3 journal lives outside the immutable R066 version. A pending transaction fails closed.
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'

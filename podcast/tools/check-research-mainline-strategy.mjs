@@ -1,11 +1,7 @@
 #!/usr/bin/env node
 
-import {
-  existsSync,
-  readFileSync,
-  realpathSync,
-  statSync,
-} from 'node:fs'
+import fs from './lib/podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './lib/podcast-native-read-context.mjs'
 import {
   isAbsolute,
   relative,
@@ -54,8 +50,9 @@ function fail(message) {
 function readJson(path, label) {
   let raw
   try {
-    raw = readFileSync(path)
+    raw = fs.readFileSync(path)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} 無法讀取：${error.message}`)
   }
   try {
@@ -65,15 +62,17 @@ function readJson(path, label) {
       value: JSON.parse(raw.toString('utf8')),
     }
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} 不是合法 JSON：${error.message}`)
   }
 }
 
 function readBytes(path, label) {
   try {
-    const raw = readFileSync(path)
+    const raw = fs.readFileSync(path)
     return { raw, sha256: researchMainlineSha256Bytes(raw) }
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} 無法讀取：${error.message}`)
   }
 }
@@ -88,14 +87,15 @@ function containedFile(podcastDir, rel, label) {
   if (lexical === '..' || lexical.startsWith('../') || isAbsolute(lexical)) {
     fail(`${label} 逃出 podcast root：${rel}`)
   }
-  if (!existsSync(target)) fail(`${label} 找不到檔案：${rel}`)
-  if (!statSync(target).isFile()) fail(`${label} 不是一般檔案：${rel}`)
+  if (!fs.existsSync(target)) fail(`${label} 找不到檔案：${rel}`)
+  if (!fs.statSync(target).isFile()) fail(`${label} 不是一般檔案：${rel}`)
   let realRoot
   let realTarget
   try {
-    realRoot = realpathSync(root)
-    realTarget = realpathSync(target)
+    realRoot = fs.realpathSync(root)
+    realTarget = fs.realpathSync(target)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} 無法 realpath：${error.message}`)
   }
   const physical = relative(realRoot, realTarget)
@@ -164,7 +164,7 @@ export function checkAllResearchMainlineStrategyState(podcastDir) {
     .filter(([episode, state]) => {
       const normalized = normalizeResearchMainlineEpisode(episode, 'episode-registry episode key')
       const number = Number(normalized.slice(2))
-      if (normalized === 'ep50') return existsSync(pilotPath)
+      if (normalized === 'ep50') return fs.existsSync(pilotPath)
       return number >= 52 && state?.slot_type === 'fri'
     })
     .map(([episode]) => normalizeResearchMainlineEpisode(episode))
@@ -270,6 +270,7 @@ export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
             artifactRef: loaded.value.price_evidence_ref,
           })
         } catch (error) {
+          if (isNativeReadContextError(error)) throw error
           fail(`${entry.episode} settlement 官方價格證據未通過回讀：${error.message}`)
         }
       }
@@ -350,7 +351,7 @@ export function checkResearchMainlineStrategyState(podcastDir, episodeInput) {
 
   const targetEntry = index.entries.find((entry) => entry.episode === episode) ?? null
   const targetIssuanceRel = `${episode}/${RESEARCH_MAINLINE_ISSUANCE_BASENAME}`
-  const targetIssuanceExists = existsSync(resolve(podcastDir, targetIssuanceRel))
+  const targetIssuanceExists = fs.existsSync(resolve(podcastDir, targetIssuanceRel))
   const targetSettlement = targetEntry?.settlement_ref
     ? settlementsByPath.get(targetEntry.settlement_ref.path) ?? null
     : null
@@ -471,7 +472,7 @@ export function main(argv = process.argv.slice(2), {
   if (argv.length === 1 && argv[0] === '--all') {
     try {
       try { checkResearchMainlineRawManifest(podcastDir) }
-      catch (error) { fail(error.message) }
+      catch (error) { if (isNativeReadContextError(error)) throw error; fail(error.message) }
       const result = checkAllResearchMainlineStrategyState(podcastDir)
       stdout.write(
         `PASS research-mainline strategy mode=all `
@@ -481,6 +482,7 @@ export function main(argv = process.argv.slice(2), {
       )
       return 0
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       if (error instanceof ResearchMainlineStrategyError) {
         stderr.write(`FAIL: ${error.message}\n`)
         return 1
@@ -494,6 +496,7 @@ export function main(argv = process.argv.slice(2), {
       stdout.write(`PASS research-mainline reveal=${result.reveal_episode} source=${result.episode} settlement=${result.settlement_status} entries=${result.entries} reviews=${result.reviews}\n`)
       return 0
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       if (error instanceof ResearchMainlineStrategyError) {
         stderr.write(`FAIL: ${error.message}\n`)
         return 1
@@ -514,6 +517,7 @@ export function main(argv = process.argv.slice(2), {
     )
     return 0
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     if (error instanceof ResearchMainlineStrategyError) {
       stderr.write(`FAIL: ${error.message}\n`)
       return 1

@@ -1,9 +1,10 @@
 // Snapshot readers are separate from freeze/write capability. Existing path,
 // epoch and non-atomic limitations remain; this is not an OS sandbox.
 import crypto from 'node:crypto'
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
 import path from 'node:path'
 import { boundMethodRolesFor } from './bound-method-roles.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 
 export const METHOD_SNAPSHOT_SCHEMA = 'podcast-bound-method-snapshots/v1'
 
@@ -84,10 +85,12 @@ export function hasBoundSourceFreeze({ podcastDir, episode }) {
     regularWithin(root, `${episode}/cowork/source-freeze.json`)
     return true
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     if (error.code === 'ENOENT') {
       try {
         regularWithin(root, `${episode}/cowork/method-snapshots/manifest.json`)
       } catch (manifestError) {
+        if (isNativeReadContextError(manifestError)) throw manifestError
         if (manifestError.code === 'ENOENT') return false
         throw manifestError
       }

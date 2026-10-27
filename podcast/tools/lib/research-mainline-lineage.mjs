@@ -1,7 +1,8 @@
 // 研究主線 policy 版本鏈與 v2 交易日曆的唯一讀檔入口。
 // active policy 可以換版，但鏈尾必須回到原 v1 BASE bytes；每一集只能用「當時生效」的那一版。
 import { createHash } from 'node:crypto'
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 
@@ -49,6 +50,7 @@ function readPinned(podcastDir, ref, label) {
   try {
     return { raw, value: JSON.parse(raw.toString('utf8')) }
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} 不是合法 JSON：${error.message}`)
   }
 }

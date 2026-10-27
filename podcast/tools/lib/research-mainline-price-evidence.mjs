@@ -1,10 +1,6 @@
 import { createHash } from 'node:crypto'
-import {
-  existsSync,
-  readFileSync,
-  realpathSync,
-  statSync,
-} from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import {
   isAbsolute,
   relative,
@@ -33,9 +29,9 @@ function exactKeys(value, expected, label) {
 }
 
 function containedFile(root, path, label) {
-  if (!existsSync(path) || !statSync(path).isFile()) fail(`${label} 不存在或不是一般檔案`)
-  const realRoot = realpathSync(root)
-  const realFile = realpathSync(path)
+  if (!fs.existsSync(path) || !fs.statSync(path).isFile()) fail(`${label} 不存在或不是一般檔案`)
+  const realRoot = fs.realpathSync(root)
+  const realFile = fs.realpathSync(path)
   const physical = relative(realRoot, realFile)
   if (physical === '..' || physical.startsWith('../') || isAbsolute(physical)) {
     fail(`${label} symlink 逃出 podcastDir`)
@@ -45,10 +41,11 @@ function containedFile(root, path, label) {
 
 function readJsonFile(root, path, label) {
   const file = containedFile(root, path, label)
-  const raw = readFileSync(file)
+  const raw = fs.readFileSync(file)
   try {
     return { raw, value: JSON.parse(raw.toString('utf8')) }
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} 不是合法 JSON：${error.message}`)
   }
 }
@@ -60,7 +57,7 @@ function digest(raw) {
 export function loadResearchMainlinePriceEvidenceResolver({ podcastDir, artifactRef }) {
   if (typeof podcastDir !== 'string' || !podcastDir.trim()) fail('podcastDir 必須是非空 path')
   const root = resolve(podcastDir)
-  if (!existsSync(root) || !statSync(root).isDirectory()) fail('podcastDir 不存在或不是目錄')
+  if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) fail('podcastDir 不存在或不是目錄')
 
   exactKeys(artifactRef, ['path', 'sha256'], 'artifactRef')
   const matched = ARTIFACT_PATH.exec(artifactRef.path)

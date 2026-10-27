@@ -3,10 +3,16 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { isDeepStrictEqual as equal } from 'node:util'
+import { NativeWriterError } from './podcast-native-errors.mjs'
+export { NativeWriterError } from './podcast-native-errors.mjs'
 import { hasExactKeys, parseNativeJson } from './podcast-native-json.mjs'
 import { loadEpisodeContract } from './episode-contract.mjs'
-import { buildCoworkBrief, writeCoworkBrief } from '../build-cowork-brief.mjs'
-import { checkCoworkBrief } from '../check-cowork-brief.mjs'
+import { buildNativeCoworkBrief, writeCoworkBrief } from '../build-cowork-brief.mjs'
+import { checkNativeCoworkBrief } from '../check-cowork-brief.mjs'
+import {
+  createNativeReadContext, assertNativeReadContext, releaseNativeReadContext,
+  nativeReadSourceSnapshot, isNativeReadContextError,
+} from './podcast-native-read-context.mjs'
 import { freezeResearchSources } from './podcast-source-freeze.mjs'
 import { boundMethodRolesFor } from './bound-method-roles.mjs'
 import {
@@ -37,17 +43,9 @@ const PERMITS = new WeakMap()
 const PREPARATIONS = new WeakMap()
 let generation = 0
 
-export class NativeWriterError extends Error {
-  constructor(code, detail = '', cause) {
-    super(detail ? `${code} ${detail}` : code, { cause })
-    this.name = 'NativeWriterError'
-    this.code = code
-    this.critical = true
-  }
-}
 const fail = (code, detail = '', cause) => { throw new NativeWriterError(code, detail, cause) }
 const unknown = (detail = '', cause) => fail('NATIVE_WRITER_OWNERSHIP_UNKNOWN', detail, cause)
-const critical = (error, code) => error instanceof NativeWriterError
+const critical = (error, code) => error instanceof NativeWriterError || isNativeReadContextError(error)
   ? error : new NativeWriterError(code, error?.message ?? String(error), error)
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
@@ -182,11 +180,12 @@ class FileScope {
     catch (error) {
       if (error.code !== 'ENOENT' || !create) throw error
       guard(); this.verify()
+      if (this.preparation) trackPreparationNamespace(this.preparation, parent)
       // Never adopt an EEXIST race while creating a journal ancestor.
       fs.mkdirSync(file, { mode: 0o700 })
       const own = fs.lstatSync(file)
       if (!own.isDirectory() || own.isSymbolicLink()) unknown('created directory identity')
-      this.createdDirs.set(absolute, { dev: own.dev, ino: own.ino })
+      this.createdDirs.set(absolute, { dev: own.dev, ino: own.ino, mode: own.mode, uid: own.uid, gid: own.gid })
       if (this.preparation) advancePreparationNamespace(this.preparation, parent, name, true, own)
       created = true
       guard(); this.verify()
@@ -352,6 +351,7 @@ function inContext(root, permit, action) {
       if (permit !== undefined) checkPermit(root, permit)
       scope.unchanged(binding); scope.unchanged(anchor)
       for (const check of ctx.checks) check()
+      if (ctx.readContext) assertNativeReadContext(ctx.readContext)
     }
     ctx.guard()
     return action(ctx)
@@ -362,11 +362,17 @@ function inContext(root, permit, action) {
 function closePreparationContext(ctx, primary) {
   let cleanup
   const entry = ctx.preparationEntry ?? ctx.scope.preparation, capture = entry?.industryMapCapture
+  const readContext = entry?.readContext ?? ctx.readContext
   if (capture?.active) {
     capture.active = false
     try { releaseNativeIndustryMapSnapshot({ snapshotHandle: capture.snapshot_handle }) } catch (error) { cleanup = error }
   }
   try { ctx.scope.close(primary || cleanup) } catch (error) { cleanup ??= error }
+  if (readContext) {
+    if (entry) entry.readContext = null
+    ctx.readContext = null
+    try { releaseNativeReadContext(readContext) } catch (error) { cleanup ??= error }
+  }
   if (!primary && cleanup) throw critical(cleanup, 'NATIVE_WRITER_CLOSE_FAILED')
 }
 
@@ -885,6 +891,7 @@ function safeRelative(relative) {
 }
 function heldSource(ctx, relative) {
   safeRelative(relative)
+  if (ctx.readContext) return nativeReadSourceSnapshot(ctx.readContext, relative)
   const dir = ctx.scope.dir(path.dirname(path.join(ctx.root, relative)))
   return ctx.scope.read(dir, path.basename(relative), { keep: true })
 }
@@ -903,15 +910,27 @@ function packetRootFor(phaseRef) {
 function packetSnapshot(ctx, history, phaseRef, expectedTime = null) {
   validatePhaseRef(phaseRef, history.writerRef)
   const outputRoot = packetRootFor(phaseRef); outputDirectory(ctx, outputRoot)
-  const directory = ctx.scope.dir(path.join(outputRoot, phaseRef.packet_ref.packet_id))
-  exactNames(ctx.scope.list(directory), ['files', 'manifest.json'])
+  const directory = ctx.scope.dir(path.join(outputRoot, phaseRef.packet_ref.packet_id)), inventories = []
+  const observe = dir => {
+    const generation = fullIdentity(fs.fstatSync(dir.fd, { bigint: true })), names = ctx.scope.list(dir)
+    if (generation !== fullIdentity(fs.fstatSync(dir.fd, { bigint: true }))) unknown('packet inventory changed during enumeration')
+    inventories.push({ dir, generation, names }); return names
+  }
+  const verifyInventories = () => {
+    for (const item of inventories) {
+      if (fullIdentity(fs.fstatSync(item.dir.fd, { bigint: true })) !== item.generation ||
+          !equal(ctx.scope.list(item.dir), item.names) ||
+          fullIdentity(fs.fstatSync(item.dir.fd, { bigint: true })) !== item.generation) unknown('packet inventory drift')
+    }
+  }
+  exactNames(observe(directory), ['files', 'manifest.json'])
   const manifest = ctx.scope.read(directory, 'manifest.json', { keep: true })
   refMatches(phaseRef.packet_ref.manifest_ref, manifest)
   const parsed = parse(manifest)
   if (expectedTime !== null && parsed.core?.observed_at !== expectedTime) unknown('original preparation time')
   const files = ctx.scope.dir(path.join(directory.path, 'files')), members = [], snapshots = [manifest]
   const visit = (dir, relative = '') => {
-    for (const name of ctx.scope.list(dir)) {
+    for (const name of observe(dir)) {
       safeRelative(name)
       const file = childPath(dir, name), stat = fs.lstatSync(file)
       const relativePath = relative ? relative + '/' + name : name
@@ -922,11 +941,12 @@ function packetSnapshot(ctx, history, phaseRef, expectedTime = null) {
       }
     }
   }
-  visit(files)
+  visit(files); verifyInventories()
   let checked
   try { checked = validateNativeResearchPacket({ request: history.request, writerRef: history.writerRef,
     phaseRef, manifestBytes: manifest.raw, memberSnapshots: members }) }
   catch (error) { throw new NativeWriterError('NATIVE_WRITER_PACKET_INVALID', 'complete research packet', error) }
+  verifyInventories()
   for (const snapshot of snapshots) ctx.scope.unchanged(snapshot)
   const byPath = new Map(members.map(item => [item.path, item.bytes]))
   for (const item of checked.members) {
@@ -934,9 +954,14 @@ function packetSnapshot(ctx, history, phaseRef, expectedTime = null) {
     if (!source.raw.equals(byPath.get(item.path))) unknown('packet source drift')
     snapshots.push(source)
   }
-  return { checked, outputRoot, snapshots, phaseRef, packetRef: phaseRef.packet_ref }
+  verifyInventories()
+  return { checked, outputRoot, snapshots, phaseRef, packetRef: phaseRef.packet_ref, verifyInventories }
 }
-function checkPacketSnapshot(ctx, packet) { for (const snapshot of packet.snapshots) ctx.scope.unchanged(snapshot) }
+function checkPacketSnapshot(ctx, packet) {
+  packet.verifyInventories()
+  for (const snapshot of packet.snapshots) ctx.scope.unchanged(snapshot)
+  packet.verifyInventories()
+}
 function finishPhase(ctx, baseDir, history, intent, preparationEntry = null) {
   const record = history.record, previous = history.records.at(-2)
   if (!previous || intent.value.schema !== 'podcast-native-writer-intent/v4' ||
@@ -1011,6 +1036,7 @@ function acquirePreparationGuard(entry) {
   ctx.guard()
   if (ctx.scope.exists(cowork, '.session-lock')) fail('NATIVE_WRITER_ADMISSION_BLOCKED', 'episode writer guard occupied')
   ctx.guard(); fs.mkdirSync(childPath(cowork, '.session-lock'), { mode: 0o700 })
+  ctx.scope.createdDirs.set(path.join(cowork.path, '.session-lock'), fs.lstatSync(childPath(cowork, '.session-lock')))
   advancePreparationNamespace(entry, cowork, '.session-lock', true, fs.lstatSync(childPath(cowork, '.session-lock')))
   ctx.guard()
   fs.fsyncSync(cowork.fd)
@@ -1114,15 +1140,57 @@ function releasePreparationGuard(entry) {
   exactNames(ctx.scope.list(guard.directory), ['owner'])
   const released = ctx.scope.dir(path.join(guard.cowork.path, '.session-lock-released'), { create: true, guard: ctx.guard })
   trackPreparationNamespace(entry, released)
+  trackPreparationNamespace(entry, guard.directory)
   if (ctx.scope.exists(released, guard.token)) unknown('guard archive occupied')
   ctx.guard()
+  const oldPath = guard.directory.path, newPath = path.join(released.path, guard.token)
+  const oldOwnerPath = path.join(oldPath, 'owner'), newOwnerPath = path.join(newPath, 'owner')
+  const previous = entry.namespaces.get(oldPath), before = preparationNamespaceSnapshot(entry, guard.directory)
+  const beforeStat = fs.fstatSync(guard.directory.fd, { bigint: true })
+  const sourceParent = entry.namespaces.get(guard.cowork.path), targetParent = entry.namespaces.get(released.path)
+  const directoryOwn = ctx.scope.createdDirs.get(oldPath), ownerOwn = entry.creatingFiles?.get(oldOwnerPath)
+  const ownerRef = guard.owner.ref
+  if (oldPath !== path.join(guard.cowork.path, '.session-lock') || guard.directory.parent !== guard.cowork ||
+      !previous || !sourceParent || !targetParent || entry.namespaces.has(newPath) || ctx.scope.dirs.has(newPath) ||
+      previous.generation !== before.generation || !equal(previous.names, before.names) || !equal(before.names, ['owner']) ||
+      fullIdentity(beforeStat) !== before.generation ||
+      fullIdentity(fs.lstatSync(childPath(guard.cowork, '.session-lock'), { bigint: true })) !== before.generation ||
+      guard.owner.dir !== guard.directory || guard.owner.name !== 'owner' || ownerRef.path !== oldOwnerPath ||
+      directoryOwn && ['dev', 'ino', 'mode', 'uid', 'gid'].some(key => String(directoryOwn[key]) !== String(beforeStat[key])) ||
+      ownerOwn && (ownerOwn.fd !== guard.owner.fd || ownerOwn.snapshot !== guard.owner) ||
+      ctx.scope.createdDirs.has(newPath) || entry.creatingFiles?.has(newOwnerPath)) unknown('guard rename prestate')
   fs.renameSync(childPath(guard.cowork, '.session-lock'), childPath(released, guard.token))
-  const oldPath = guard.directory.path
   ctx.scope.dirs.delete(oldPath)
-  Object.assign(guard.directory, { path: path.join(released.path, guard.token), parent: released, name: guard.token })
-  ctx.scope.dirs.set(guard.directory.path, guard.directory); guard.released = true
+  Object.assign(guard.directory, { path: newPath, parent: released, name: guard.token })
+  ctx.scope.dirs.set(newPath, guard.directory)
+  // No full guard runs against the old generation after this own rename.
+  // The owner file is unchanged; only the moved directory's ctime may differ.
+  const afterStat = fs.fstatSync(guard.directory.fd, { bigint: true })
+  if (!afterStat.isDirectory() ||
+      ['dev', 'ino', 'mode', 'uid', 'gid', 'size', 'mtimeNs', 'nlink'].some(key => afterStat[key] !== beforeStat[key]) ||
+      fullIdentity(fs.lstatSync(childPath(released, guard.token), { bigint: true })) !== fullIdentity(afterStat) ||
+      fs.readlinkSync(fdPath(guard.directory.fd)) !== newPath || ctx.scope.exists(guard.cowork, '.session-lock')) unknown('guard rename directory afterstate')
+  ctx.scope.unchanged(guard.owner)
+  if (fs.readlinkSync(fdPath(guard.owner.fd)) !== newOwnerPath ||
+      !readHeldFile(guard.owner.fd, guard.owner.raw.length).equals(guard.owner.raw) ||
+      fullIdentity(fs.fstatSync(guard.owner.fd, { bigint: true })) !== guard.owner.ns ||
+      fullIdentity(fs.lstatSync(childPath(guard.directory, 'owner'), { bigint: true })) !== guard.owner.ns) unknown('guard rename owner afterstate')
+  const next = preparationNamespaceSnapshot(entry, guard.directory)
+  if (next.generation !== fullIdentity(afterStat) || !equal(next.names, before.names)) unknown('guard rename namespace afterstate')
   advancePreparationNamespace(entry, guard.cowork, '.session-lock', false)
   advancePreparationNamespace(entry, released, guard.token, true, fs.fstatSync(guard.directory.fd))
+  const sourceAfter = entry.namespaces.get(guard.cowork.path), targetAfter = entry.namespaces.get(released.path)
+  if (sourceAfter.previous !== sourceParent || targetAfter.previous !== targetParent) unknown('guard rename parent chain')
+  guard.owner.ref = freeze({ ...ownerRef, path: newOwnerPath })
+  if (directoryOwn) { ctx.scope.createdDirs.delete(oldPath); ctx.scope.createdDirs.set(newPath, directoryOwn) }
+  if (ownerOwn) { entry.creatingFiles.delete(oldOwnerPath); entry.creatingFiles.set(newOwnerPath, ownerOwn) }
+  next.previous = previous
+  next.operation = { kind: 'preparation-guard-rename', from: oldPath, to: newPath, before: beforeStat, after: afterStat,
+    directoryOwn, owner: { from: oldOwnerPath, to: newOwnerPath, fd: guard.owner.fd, ns: guard.owner.ns, raw: guard.owner.raw,
+      ref: ownerRef, snapshot: guard.owner, own: ownerOwn },
+    sourceParent: { before: sourceParent, after: sourceAfter }, targetParent: { before: targetParent, after: targetAfter } }
+  entry.namespaces.delete(oldPath); entry.namespaces.set(newPath, next)
+  guard.released = true
   ctx.guard(); fs.fsyncSync(guard.cowork.fd)
   ctx.guard(); fs.fsyncSync(released.fd)
   ctx.scope.unchanged(guard.owner); ctx.guard()
@@ -1172,6 +1240,8 @@ function advancePreparationNamespace(entry, dir, name, added, ownStat = null) {
   }
   const next = preparationNamespaceSnapshot(entry, dir)
   if (!equal(next.names, [...expected].sort())) unknown('foreign namespace mutation during own effect')
+  next.previous = old
+  next.operation = { name, added, own: added ? guardIdentity(ownStat) : null }
   entry.namespaces.set(dir.path, next)
 }
 function checkPreparationInputFacts(entry) {
@@ -1186,7 +1256,7 @@ function checkPreparationInputFacts(entry) {
 function capturePreparationIndustryMap(entry) {
   const episode = `ep${entry.history.request.episode}`, ctx = entry.ctx
   const cowork = ctx.scope.dir(path.join(ctx.root, episode, 'cowork'))
-  entry.creatingFiles = new Map(); entry.readPaths = new Set([
+  entry.creatingFiles ??= new Map(); entry.readPaths = new Set([
     `${episode}/cowork/industry-map-consumed.json`, `${episode}/cowork/brief.research.json`, `${episode}/cowork/source-freeze.json`])
   entry.readPins = new Map()
   for (const relative of entry.readPaths) entry.readPins.set(relative, pinPreparationReadPath(entry, relative))
@@ -1300,6 +1370,7 @@ function writePreparationResearchBrief(entry, bytes) {
   ctx.guard()
   if (ctx.scope.exists(directory, '.import-lock')) fail('NATIVE_WRITER_ADMISSION_BLOCKED', 'industry map importer occupied')
   ctx.guard(); fs.mkdirSync(childPath(directory, '.import-lock'), { mode: 0o700 })
+  ctx.scope.createdDirs.set(path.join(directory.path, '.import-lock'), fs.lstatSync(childPath(directory, '.import-lock')))
   advancePreparationNamespace(entry, directory, '.import-lock', true, fs.lstatSync(childPath(directory, '.import-lock')))
   const lock = ctx.scope.dir(path.join(directory.path, '.import-lock'))
   ctx.guard(); fs.fsyncSync(directory.fd)
@@ -1337,6 +1408,7 @@ function writePreparationBytes(entry, absolute, bytes, guardOwner = null) {
   let body = guardOwner ? null : Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes)
   freshPreparation(entry)
   const dir = ctx.scope.dir(path.dirname(absolute), { create: true, guard: ctx.guard }), name = path.basename(absolute)
+  trackPreparationNamespace(entry, dir)
   const existing = ctx.scope.read(dir, name, { optional: true, keep: true })
   if (existing) {
     if (guardOwner) unknown('native guard owner already exists')
@@ -1410,6 +1482,7 @@ export function beginNativeResearchPreparation(input) {
       const handle = Object.freeze({}), entry = { active: true, handle, root, writerRef: copy(writerRef), outputRoot: output.path,
         ctx, baseDir, history, permit: args.permit, generation: held.generation, pid: process.pid,
         observedAt: pending?.value.observed_at ?? timestamp(), intent: pending, sources: new Map(), outputs: [],
+        creatingFiles: new Map(), namespaces: new Map(), readContext: null,
         materialized: recovered ? { phase_ref: copy(history.record.phase_ref), packet_ref: copy(history.record.packet_ref) } : null,
         recovery: Boolean(recovered), appending: false }
       ctx.checks.push(() => {
@@ -1418,7 +1491,10 @@ export function beginNativeResearchPreparation(input) {
       })
       capturePreparationIndustryMap(entry)
       if (!recovered) {
-        const brief = buildCoworkBrief({ podcastDir: root, episodeArg: `ep${history.request.episode}`, phase: 'research' })
+        entry.readContext = createNativeReadContext({ podcastDir: root, episodeArg: `ep${history.request.episode}`,
+          assertFresh: ctx.guard, ownedFiles: entry.creatingFiles, ownedDirectories: ctx.scope.createdDirs, namespaces: entry.namespaces })
+        ctx.readContext = entry.readContext
+        const brief = buildNativeCoworkBrief({ context: entry.readContext, podcastDir: root, episodeArg: `ep${history.request.episode}`, phase: 'research' })
         ctx.guard()
         if (!equal(brief.industry_map ?? null, entry.industryMapBinding)) unknown('builder differs from original held industry map capture')
         entry.brief = brief; entry.briefBytes = jsonBytes(brief)
@@ -1485,11 +1561,11 @@ export async function materializeNativeResearchPreparation(input) {
         const relative = `${episode}/cowork/source-freeze.json`, made = writePreparationBytes(entry, path.join(ctx.root, relative), raw); entry.sources.set(relative, made.snapshot)
       },
     })
-    ctx.guard(); const built = buildCoworkBrief({ podcastDir: ctx.root, episodeArg: episode, phase: 'research' }); ctx.guard()
+    ctx.guard(); const built = buildNativeCoworkBrief({ context: entry.readContext, podcastDir: ctx.root, episodeArg: episode, phase: 'research' }); ctx.guard()
     if (!jsonBytes(built).equals(entry.briefBytes)) unknown('producer changed after begin')
     for (const item of built.required_inputs) methodRoles.set(item.role, captureSource(entry, item.path, item))
     writeCoworkBrief({ podcastDir: ctx.root, brief: built }, mechanics); ctx.guard()
-    const checked = checkCoworkBrief({ podcastDir: ctx.root, episodeArg: episode, phase: 'research' }); ctx.guard()
+    const checked = checkNativeCoworkBrief({ context: entry.readContext, podcastDir: ctx.root, episodeArg: episode, phase: 'research' }); ctx.guard()
     if (!checked.ok) unknown('original research checker rejected')
     const registry = parse(ctx.scope.read(ctx.rootDir, 'episode-registry.json', { keep: true }))
     const safeFile = (base, relative) => {
@@ -1550,6 +1626,7 @@ export async function freezeNativeResearchPacket(input) {
     // unlink calibrates the held intent's nlink/ctime for guard release.
     finishPhase(ctx, entry.baseDir, after, entry.intent, entry)
     releasePreparationGuard(entry)
+    ctx.guard()
     const result = freeze({ status: 'NATIVE_RESEARCH_SOURCE_FROZEN', writer_ref: copy(entry.writerRef), phase_ref: copy(after.record.phase_ref), packet_ref: copy(after.record.packet_ref), observed_at: after.record.observed_at })
     invalidatePreparation(handle); return result
   } catch (error) { const primary = critical(error, 'NATIVE_WRITER_PREPARATION_INVALID'); if (entry) invalidatePreparation(handle, primary); throw primary }

@@ -3,7 +3,8 @@
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import fs from 'node:fs'
+import fs from './lib/podcast-native-read-fs.mjs'
+import { enterNativeReadContext, hasNativeReadContext, isNativeReadContextError, leaveNativeReadContext } from './lib/podcast-native-read-context.mjs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -122,6 +123,7 @@ function loadSelectionValidationVerifier() {
     // expected），不能為了載入驗證器改成 async。
     module = createRequire(import.meta.url)('./selection-validation.mjs')
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`selection-validation.mjs 無法載入：${error.message}`)
   }
   if (typeof module.verifySelectionValidationReport !== 'function') {
@@ -166,6 +168,7 @@ function resolveSelectionValidation(podcastDir, contract, verifier) {
   try {
     result = verify({ podcastDir: path.resolve(podcastDir), episodeArg })
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`selection validation 重播驗證失敗：${error.message}`)
   }
   if (!result || typeof result !== 'object' || Array.isArray(result)) {
@@ -242,6 +245,7 @@ function resolveRegularInput(podcastDir, requestedPath, label, missingHint = '')
   try {
     rootReal = fs.realpathSync(root)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`podcast root 無法解析：${error.message}`)
   }
 
@@ -256,6 +260,7 @@ function resolveRegularInput(podcastDir, requestedPath, label, missingHint = '')
     try {
       if (fs.lstatSync(cursor).isSymbolicLink()) fail(`${label} 不接受 symlink：${requestedPath}`)
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       if (error instanceof CoworkBriefError) throw error
       fail(`${label} 缺檔或無法讀取：${requestedPath}（${error.message}）${missingHint}`)
     }
@@ -265,6 +270,7 @@ function resolveRegularInput(podcastDir, requestedPath, label, missingHint = '')
   try {
     stats = fs.lstatSync(lexical)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} 缺檔或無法讀取：${requestedPath}（${error.message}）${missingHint}`)
   }
   if (stats.isSymbolicLink()) fail(`${label} 不接受 symlink：${requestedPath}`)
@@ -274,6 +280,7 @@ function resolveRegularInput(podcastDir, requestedPath, label, missingHint = '')
   try {
     real = fs.realpathSync(lexical)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} realpath 失敗：${requestedPath}（${error.message}）`)
   }
   if (!isWithin(rootReal, real)) fail(`${label} realpath 越出 podcast root：${requestedPath}`)
@@ -378,6 +385,7 @@ function receiptFor(podcastDir, role, requestedPath, producer, witnessSummary) {
   try {
     bytes = fs.readFileSync(resolved.absolute)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${role} 無法讀取：${resolved.relative}（${error.message}）`)
   }
   if (bytes.length === 0) fail(`${role} 不得為空檔：${resolved.relative}`)
@@ -425,6 +433,7 @@ export function readJsonInput(podcastDir, requestedPath, label, missingHint = ''
   try {
     value = JSON.parse(fs.readFileSync(resolved.absolute, 'utf8'))
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} JSON 解析失敗：${resolved.relative}（${error.message}）`)
   }
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -446,6 +455,7 @@ function resolveWeeklyScorecard(podcastDir, episodeArg) {
   try {
     names = fs.readdirSync(directory)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`weekly_scorecard 無法掃描 ${episodeArg}：${error.message}`)
   }
   const matches = names
@@ -550,6 +560,7 @@ export function resolveIndustryInputs(podcastDir, episodeArg, airDate, makeRecei
   try {
     season = loadCurriculum({ podcastDir })
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`industry_map_curriculum 無法讀取：${error.message}`)
   }
   const week = findCurriculumWeek(season, airDate)
@@ -715,6 +726,7 @@ export function resolvePriorActualTranscript(podcastDir, contract) {
   try {
     registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'))
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`episode-registry.json 無法讀取 prior actual transcript：${error.message}`)
   }
   const priorEntry = registry.episodes?.[priorEpisode]
@@ -770,6 +782,7 @@ function episodeActualTranscript(podcastDir, episode, { byAuthority, label = 'pr
       authority = readTranscriptAuthority(podcastDir, episode)
       groups = authority ? null : listTranscriptCandidates(podcastDir, episode)
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       fail(`${label} ${episode} 權威鏈驗不過，不退回檔名解析：${error.message}`)
     }
     if (authority) return authority.path
@@ -784,6 +797,7 @@ function episodeActualTranscript(podcastDir, episode, { byAuthority, label = 'pr
   try {
     names = episodeFileNames(podcastDir, episode)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} 無法掃描 ${episode}：${error.message}`)
   }
   const selected = firstUniqueTier(
@@ -887,6 +901,7 @@ function resolveEditorialIntake(podcastDir, contract) {
       fs.lstatSync(path.join(path.resolve(podcastDir), candidate.path))
       return true
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       if (error.code === 'ENOENT') return false
       fail(`editorial_intake 無法檢查 ${candidate.path}：${error.message}`)
     }
@@ -904,6 +919,7 @@ function resolveEditorialIntake(podcastDir, contract) {
       fs.lstatSync(deltaPath)
       fail('late-start 與 postclose delta 不得並存')
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       if (error.code !== 'ENOENT') throw error
     }
   }
@@ -976,7 +992,7 @@ function currentResearchReceipts(root, contract, receipts, makeReceipt) {
     if (!Array.isArray(issuance.source_refs) || issuance.source_refs.length === 0) fail('current research issuance 必須有 source_refs')
     if (/^research-mainline-shadow-issuance-v[23]$/u.test(issuance.contract_version ?? '')) {
       try { checkResearchMainlineStrategyState(root, contract.episodeArg) }
-      catch (error) { fail(`current research strategy authority BLOCK：${error.message}`) }
+      catch (error) { if (isNativeReadContextError(error)) throw error; fail(`current research strategy authority BLOCK：${error.message}`) }
     }
     extra.push(receipt)
     const seen = new Set()
@@ -1042,7 +1058,7 @@ export function researchBriefBinds(root, episodeArg, relative, sha256) {
   try {
     const brief = JSON.parse(fs.readFileSync(path.join(root, episodeArg, 'cowork/brief.research.json'), 'utf8'))
     return brief.required_inputs?.some((input) => input.path === relative && input.sha256 === sha256) === true
-  } catch { return false }
+  } catch (error) { if (isNativeReadContextError(error)) throw error; return false }
 }
 
 function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false, boundResearchRoles = null) {
@@ -1173,7 +1189,7 @@ function researchNewsReceipts(root, contract, receipts, makeReceipt) {
     const ref = news.source_receipts.find((source) => source.path === article.raw_ref?.path)
     if (!ref || ref.sha256 !== article.raw_ref.sha256 || ref.bytes !== article.raw_ref.bytes) fail('research_news article 缺對應 raw receipt')
     let link
-    try { link = new URL(article.link) } catch { fail('research_news article link 不合法') }
+    try { link = new URL(article.link) } catch (error) { if (isNativeReadContextError(error)) throw error; fail('research_news article link 不合法') }
     if (!['https:', 'http:'].includes(link.protocol) || link.username || link.password) fail('research_news article link 不合法')
     const item = rawItems.get(ref.path).find((row) => row.title === article.title && row.link === article.link &&
       row.pubDate === article.publication_date_raw && row.description === article.description)
@@ -1245,6 +1261,7 @@ function dailyAnalysisDisposition(podcastDir, requestedPath, airDate, producerOf
   try {
     fs.lstatSync(lexical)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     if (error.code !== 'ENOENT') fail(`daily_analysis 無法檢查：${expectedPath}（${error.message}）`)
     return {
       role: 'daily_analysis',
@@ -1290,6 +1307,7 @@ function assertActiveEpisode(contract) {
   try {
     registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'))
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`episode-registry.json 無法讀取 active episode：${error.message}`)
   }
   if (registry.active_episode !== contract.episodeArg) {
@@ -1305,6 +1323,7 @@ function resolveTrackingUniverseSnapshot(podcastDir, trackingUniverseAuthority) 
     if (trackingUniverseAuthority === 'canonical') readCurrentTrackingUniverseSnapshot(podcastDir)
     else readBoundTrackingUniverseSnapshot(podcastDir)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(error.message)
   }
   return TRACKING_SNAPSHOT_PATH
@@ -1497,6 +1516,7 @@ export function parentFridayTranscriptDisposition(podcastDir, contract, producer
   try {
     registry = JSON.parse(fs.readFileSync(contract.sources.episodeRegistry.path, 'utf8'))
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`episode-registry.json 無法讀取 parent friday transcript：${error.message}`)
   }
   const { prior, ambiguous } = resolvePriorFriday(registry.episodes,
@@ -2092,6 +2112,10 @@ export function buildCoworkBrief({
   // undefined follows the producer flow; null preserves a legacy/unbound brief.
   eventRuntimeScopeReceipt = undefined,
 }) {
+  if (hasNativeReadContext() && (phase !== 'research' || trackingUniverseAuthority !== 'bound'
+    || replay !== false || resumeRecording !== false)) {
+    fail('native brief 僅允許 research／bound／replay=false／resumeRecording=false')
+  }
   assertEpisodeArg(episodeArg)
   assertPhase(phase)
   if (!TRACKING_UNIVERSE_AUTHORITIES.includes(trackingUniverseAuthority)) {
@@ -2107,6 +2131,7 @@ export function buildCoworkBrief({
       boundResearchRoles = new Set(boundResearch.required_inputs.map(input => input.role))
     }
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     if (error.code !== 'ENOENT') fail(`research brief source population 無法讀取：${error.message}`)
   }
   if (eventRuntimeScopeReceipt === undefined) {
@@ -2115,6 +2140,7 @@ export function buildCoworkBrief({
         const research = JSON.parse(fs.readFileSync(path.join(root, episodeArg, 'cowork/brief.research.json'), 'utf8'))
         eventRuntimeScopeReceipt = research.required_inputs?.find(input => input.role === EVENT_RUNTIME_SCOPE_ROLE) ?? null
       } catch (error) {
+        if (isNativeReadContextError(error)) throw error
         if (error.code !== 'ENOENT') fail(`research brief event runtime ref 無法讀取：${error.message}`)
         eventRuntimeScopeReceipt = null
       }
@@ -2131,6 +2157,7 @@ export function buildCoworkBrief({
     try {
       verified = readEventRuntimeScope({ podcastRoot: root, episodeArg, receipt: eventRuntimeScopeReceipt })
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       fail(`event runtime scope 驗證失敗：${error.message}`)
     }
     const receipt = receiptFor(root, EVENT_RUNTIME_SCOPE_ROLE, verified.receipt.path, { lane: 'none' }, null)
@@ -2142,6 +2169,7 @@ export function buildCoworkBrief({
       const research = JSON.parse(fs.readFileSync(path.join(root, episodeArg, 'cowork/brief.research.json'), 'utf8'))
       priorDebtRef = research.required_inputs?.find(input => input.role === 'previous_review_context_generated')?.path ?? null
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       if (error.code !== 'ENOENT') fail(`research brief prior debt ref 無法讀取：${error.message}`)
     }
   }
@@ -2167,6 +2195,7 @@ export function buildCoworkBrief({
         release_lane_exit_code: witness.release_lane_exit_code,
       }
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       fail(error.message)
     }
   }
@@ -2323,6 +2352,27 @@ export function buildCoworkBrief({
   return payload
 }
 
+export function buildNativeCoworkBrief({ context, podcastDir, episodeArg, phase = 'research' }) {
+  const token = enterNativeReadContext(context, { podcastDir, episodeArg, phase })
+  let failed = false
+  try {
+    const brief = buildCoworkBrief({
+      podcastDir, episodeArg, phase: 'research',
+      trackingUniverseAuthority: 'bound', replay: false, resumeRecording: false,
+    })
+    if (brief && typeof brief.then === 'function') fail('native brief builder 必須同步完成')
+    return brief
+  } catch (error) {
+    failed = true
+    throw error
+  } finally {
+    try { leaveNativeReadContext(token) } catch (error) {
+      // Ambient cleanup must not replace the original business/native failure.
+      if (!failed) throw error
+    }
+  }
+}
+
 // Fixed-role native data lookup; W owns the descriptors and freshness checks.
 function nativeBriefFile(view, relative, optional = false) {
   const matches = view.files.filter(file => file.path === relative)
@@ -2403,10 +2453,11 @@ function writeAtomicJson(podcastDir, target, value, nativeMechanics = null) {
     fs.renameSync(temporary, target)
     if (fs.readFileSync(target, 'utf8') !== source) fail(`brief atomic write readback 不一致：${target}`)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     if (descriptor !== undefined) {
-      try { fs.closeSync(descriptor) } catch {}
+      try { fs.closeSync(descriptor) } catch (error) { if (isNativeReadContextError(error)) throw error; }
     }
-    try { fs.unlinkSync(temporary) } catch {}
+    try { fs.unlinkSync(temporary) } catch (error) { if (isNativeReadContextError(error)) throw error; }
     if (error instanceof CoworkBriefError) throw error
     fail(`brief atomic write 失敗：${error.message}`)
   }
@@ -2555,6 +2606,7 @@ function main() {
       `${brief.episode} phase=${brief.phase} inputs=${brief.required_inputs.length} path=${relative}`,
     )
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     console.error(`COWORK_BRIEF_BLOCKED ${error.message}`)
     process.exit(error instanceof CoworkBriefError ? 1 : 2)
   }

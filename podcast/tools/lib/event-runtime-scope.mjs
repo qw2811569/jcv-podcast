@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 import { resolvePriorFriday } from './previous-friday.mjs'
 
@@ -39,7 +40,7 @@ function readBytes(root, relative, role) {
   for (const part of relative.split('/')) {
     current = path.join(current, part)
     let stat
-    try { stat = fs.lstatSync(current) } catch { throw Error(`EVENT_SCOPE_SOURCE_MISSING ${relative}`) }
+    try { stat = fs.lstatSync(current) } catch (error) { if (isNativeReadContextError(error)) throw error; throw Error(`EVENT_SCOPE_SOURCE_MISSING ${relative}`) }
     if (stat.isSymbolicLink()) throw Error(`EVENT_SCOPE_SOURCE_SYMLINK ${relative}`)
   }
   if (!fs.statSync(current).isFile()) throw Error(`EVENT_SCOPE_SOURCE_NOT_REGULAR ${relative}`)
@@ -63,7 +64,7 @@ function assertRealDirectoryChain(directory, label) {
 function readRegular(root, relative, role) {
   const result = readBytes(root, relative, role)
   let value
-  try { value = JSON.parse(result.bytes) } catch { throw Error(`EVENT_SCOPE_SOURCE_INVALID_JSON ${relative}`) }
+  try { value = JSON.parse(result.bytes) } catch (error) { if (isNativeReadContextError(error)) throw error; throw Error(`EVENT_SCOPE_SOURCE_INVALID_JSON ${relative}`) }
   return { value, receipt: result.receipt }
 }
 
@@ -124,7 +125,7 @@ function validateReview(doc, episode, airDate, register) {
         if (!domain || domains.has(domain)) return false
         urls.add(parsed.href); domains.add(domain)
         return true
-      } catch { return false }
+      } catch (error) { if (isNativeReadContextError(error)) throw error; return false }
     }
     if (row.source.length < 2 || !row.source.every(validIdentity) ||
         !row.source.some(source => source.kind === 'official') ||

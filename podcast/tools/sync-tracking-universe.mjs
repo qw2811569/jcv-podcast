@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 import crypto from 'node:crypto'
-import fs from 'node:fs'
+import fs from './lib/podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './lib/podcast-native-read-context.mjs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
@@ -43,6 +44,7 @@ function regularFile(file, label) {
   try {
     stats = fs.lstatSync(file)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} 缺檔：${file}（${error.message}）`)
   }
   if (stats.isSymbolicLink() || !stats.isFile()) fail(`${label} 必須是 regular file 且不得為 symlink：${file}`)
@@ -61,6 +63,7 @@ export function resolveTrackingUniverseSource(podcastDir = DEFAULT_PODCAST_DIR) 
   try {
     return path.join(resolveWorkspaceRoot(podcastDir), 'docs/podcast/tracking-universe.md')
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(error.message)
   }
 }
@@ -98,6 +101,7 @@ export function readCurrentTrackingUniverseSnapshot(podcastDir = DEFAULT_PODCAST
   try {
     actual = JSON.parse(fs.readFileSync(target, 'utf8'))
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`tracking universe snapshot JSON 解析失敗：${error.message}`)
   }
   const comparable = actual?.source?.path === TRACKING_SOURCE_PATH
@@ -125,6 +129,7 @@ export function readBoundTrackingUniverseSnapshot(podcastDir = DEFAULT_PODCAST_D
     rootReal = fs.realpathSync(root)
     targetReal = fs.realpathSync(target)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`tracking universe snapshot realpath 失敗：${error.message}`)
   }
   if (!isWithin(rootReal, targetReal)) fail(`tracking universe snapshot realpath 越出 podcast root：${target}`)
@@ -133,6 +138,7 @@ export function readBoundTrackingUniverseSnapshot(podcastDir = DEFAULT_PODCAST_D
   try {
     actual = JSON.parse(raw.toString('utf8'))
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`tracking universe snapshot JSON 解析失敗：${error.message}`)
   }
   if (!actual || typeof actual !== 'object' || Array.isArray(actual)) fail('tracking universe snapshot 必須是 JSON object')
@@ -175,7 +181,8 @@ function writeAtomic(target, value) {
     fs.writeFileSync(temporary, source, { encoding: 'utf8', flag: 'wx', mode: 0o600 })
     fs.renameSync(temporary, target)
   } catch (error) {
-    try { fs.unlinkSync(temporary) } catch {}
+    if (isNativeReadContextError(error)) throw error
+    try { fs.unlinkSync(temporary) } catch (error) { if (isNativeReadContextError(error)) throw error; }
     fail(`snapshot atomic write 失敗：${error.message}`)
   }
   if (fs.readFileSync(target, 'utf8') !== source) fail('snapshot write readback 不一致')
@@ -215,7 +222,7 @@ function main() {
         const current = readCurrentTrackingUniverseSnapshot(options.podcastDir)
         console.log(`TRACKING_UNIVERSE_SNAPSHOT_CURRENT version=${current.universe_version} stocks_source_bytes=${current.source.bytes} path=${TRACKING_SNAPSHOT_PATH}`)
         return
-      } catch {}
+      } catch (error) { if (isNativeReadContextError(error)) throw error; }
       const changed = writeAtomic(target, snapshot)
       console.log(
         `TRACKING_UNIVERSE_SNAPSHOT_${changed ? 'WRITTEN' : 'CURRENT'} ` +
@@ -239,6 +246,7 @@ function main() {
       `source_sha256=${snapshot.source.sha256} path=${TRACKING_SNAPSHOT_PATH}`,
     )
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     console.error(error.message)
     process.exit(1)
   }

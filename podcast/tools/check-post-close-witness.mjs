@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
-import fs from 'node:fs'
+import fs from './lib/podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './lib/podcast-native-read-context.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -47,6 +48,7 @@ function readJsonObject(file, label) {
   try {
     value = JSON.parse(fs.readFileSync(file, 'utf8'))
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} 無法讀取或解析：${error.message}`)
   }
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -66,6 +68,7 @@ function resolveRegularFile(podcastDir, relativePath, label) {
   try {
     stats = fs.lstatSync(target)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} 缺檔或無法讀取：${relativePath}（${error.message}）`)
   }
   if (stats.isSymbolicLink() || !stats.isFile()) {
@@ -223,6 +226,7 @@ function main() {
       `path=${result.path}`,
     )
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     console.error(`POST_CLOSE_WITNESS_BLOCKED ${error.message}`)
     process.exit(error instanceof PostCloseWitnessError ? 1 : 2)
   }

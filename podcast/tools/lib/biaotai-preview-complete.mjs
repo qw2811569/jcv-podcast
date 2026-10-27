@@ -6,7 +6,8 @@
 // （記 generation 與兩檔 SHA／bytes）。讀取端只照標記指的那一組讀，所以任何時刻看到的兩檔都出自同一次成功；
 // 失敗只丟掉自己的 generation，不碰標記，上一份完整版照舊可讀。
 import crypto from 'node:crypto'
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 
 export const PREVIEW_COMPLETE_SCHEMA = 'biaotai-preview-complete/v2'
@@ -22,7 +23,7 @@ const STALE_GENERATION_MS = 2 * 60 * 60_000
 function writerGone(id) {
   const pid = Number(GENERATION_ID.exec(id)?.[1])
   if (!Number.isSafeInteger(pid) || pid <= 0) return false
-  try { process.kill(pid, 0); return false } catch (error) { return error.code === 'ESRCH' }
+  try { process.kill(pid, 0); return false } catch (error) { if (isNativeReadContextError(error)) throw error; return error.code === 'ESRCH' }
 }
 
 const rootOf = (podcastDir, episodeArg) => path.join(podcastDir, episodeArg, 'biaotai-preview')
@@ -54,7 +55,7 @@ export function discardPreviewGeneration(podcastDir, episodeArg, id) {
 }
 
 function markerGeneration(podcastDir, episodeArg) {
-  try { return JSON.parse(fs.readFileSync(path.join(rootOf(podcastDir, episodeArg), PREVIEW_COMPLETE_FILE), 'utf8'))?.generation ?? null } catch { return null }
+  try { return JSON.parse(fs.readFileSync(path.join(rootOf(podcastDir, episodeArg), PREVIEW_COMPLETE_FILE), 'utf8'))?.generation ?? null } catch (error) { if (isNativeReadContextError(error)) throw error; return null }
 }
 
 // 只在子程序成功後呼叫。兩檔缺一或空檔就不發布、回 false；發布＝一次 rename 換上新標記。
@@ -74,6 +75,7 @@ export function publishPreviewGeneration(podcastDir, episodeArg, id) {
   fs.writeFileSync(temporary, `${JSON.stringify(marker, null, 2)}\n`)
   fs.renameSync(temporary, path.join(root, PREVIEW_COMPLETE_FILE))
   try { collectStaleGenerations(podcastDir, episodeArg) } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     console.error(`PREVIEW_GC_SKIPPED ${episodeArg}: ${error.message}`)
   }
   return true
@@ -87,6 +89,7 @@ function collectStaleGenerations(podcastDir, episodeArg) {
     if (name === current || !GENERATION_ID.test(name)) continue
     let stat
     try { stat = fs.lstatSync(path.join(dir, name)) } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       if (error.code === 'ENOENT') continue
       throw error
     }
@@ -102,7 +105,7 @@ function collectStaleGenerations(podcastDir, episodeArg) {
 export function readCompletePreview(podcastDir, episodeArg) {
   const root = rootOf(podcastDir, episodeArg)
   let marker
-  try { marker = JSON.parse(fs.readFileSync(path.join(root, PREVIEW_COMPLETE_FILE), 'utf8')) } catch { return null }
+  try { marker = JSON.parse(fs.readFileSync(path.join(root, PREVIEW_COMPLETE_FILE), 'utf8')) } catch (error) { if (isNativeReadContextError(error)) throw error; return null }
   if (marker?.schema !== PREVIEW_COMPLETE_SCHEMA || marker.episode !== episodeArg
     || typeof marker.generation !== 'string' || !GENERATION_ID.test(marker.generation)) return null
   const rels = {}
@@ -114,7 +117,8 @@ export function readCompletePreview(podcastDir, episodeArg) {
       if (now.sha256 !== marker[key].sha256 || now.bytes !== marker[key].bytes) return null
     }
     return { scan: JSON.parse(fs.readFileSync(path.join(podcastDir, rels.json), 'utf8')), marker, jsonRel: rels.json, mdRel: rels.md }
-  } catch {
+  } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     return null
   }
 }

@@ -1,5 +1,6 @@
 // R067/R068 append-only revision chain; independent of R064/R066 resolvers to avoid recursive verification.
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
@@ -204,7 +205,7 @@ export function applyCleanup({podcastDir,acceptedPath,check=false,onWrite=()=>{}
   for(const [r,h] of Object.entries(a.outputs))demand(cleanupHash(root,r)===h,`final live drift ${r}`)
   append(root,a,acceptedPath,'COMPLETED',prepared.sha256,now);readCleanupState(root)
   return {status:'APPLIED',subject:a.subject,receipt:CLEANUP_LOG,outputs:a.outputs}
- }catch(error){return {status:'BLOCKED',error:error.message}}
+ }catch(error){ if (isNativeReadContextError(error)) throw error;return {status:'BLOCKED',error:error.message}}
  finally{if(owns)fs.rmdirSync(lock)}
 }
 export { cleanupFridayCopy }

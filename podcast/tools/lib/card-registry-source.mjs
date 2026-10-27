@@ -1,4 +1,4 @@
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
 import crypto from 'node:crypto'
 
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')

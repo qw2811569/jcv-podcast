@@ -1,6 +1,7 @@
 import { resolveWorkspaceRoot } from './workspace-roots.mjs'
 import crypto from 'node:crypto'
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 
 export const SHARED_RESEARCH_SCHEMA = 'shared-research/v1'
@@ -84,6 +85,7 @@ export function compileSharedResearch({ podcastDir, asOf, collectedOn = todayTai
       const staged = { as_of: asOf, sources, records, gaps }
       validatePacket({ schema_version: SHARED_RESEARCH_SCHEMA, ...staged, source_sha: packetHash(staged) })
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       sources.length = counts[0]
       records.length = counts[1]
       gaps.push(`${lane} 未納入：${error.code || error.message.split(' ')[0]}；須修復原件後重建。`)

@@ -3,7 +3,8 @@
 // 兩邊都可以被人手改，這支工具負責讓「改到不一致」立刻變紅：它不生成 Markdown、也不從 Markdown 抽取，
 // 只逐格比對。生成會讓那張表永遠相符（等於廢掉這道檢查），抽取會把標題排版變成程式契約。
 
-import fs from 'node:fs'
+import fs from './lib/podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './lib/podcast-native-read-context.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -42,6 +43,7 @@ function readJson(file, label) {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'))
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     throw new Error(`${label} 無法讀取：${error.message}`)
   }
 }
@@ -159,6 +161,7 @@ function validateWeeks(doc, context, issues) {
     try {
       exactKeys(week, label, WEEK_KEYS)
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       issues.push(error.message)
       continue
     }
@@ -239,6 +242,7 @@ function validateWeeks(doc, context, issues) {
     try {
       resolveCurriculumValuationScopes(doc, week)
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       issues.push(`${label} ${error.message}`)
       continue
     }
@@ -319,6 +323,7 @@ function validateRoadmapEcho(podcastDir, doc, issues) {
   try {
     text = fs.readFileSync(file, 'utf8')
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     issues.push(`${ROADMAP_REL} 無法讀取：${error.message}`)
     return
   }
@@ -409,6 +414,7 @@ export function checkIndustryMapCurriculum({ podcastDir = DEFAULT_PODCAST_DIR } 
       throw new Error(`${CURRICULUM_REL}.weeks 必須是 ${SEASON_WEEKS} 週，收到 ${doc.weeks.length}`)
     }
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     return { status: 'BLOCKED', exitCode: 1, issues: [error.message] }
   }
 
@@ -420,6 +426,7 @@ export function checkIndustryMapCurriculum({ podcastDir = DEFAULT_PODCAST_DIR } 
       registry: wednesdayEpisodes(root),
     }
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     return { status: 'BLOCKED', exitCode: 1, issues: [error.message] }
   }
 

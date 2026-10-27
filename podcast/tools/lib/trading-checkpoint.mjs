@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import {
@@ -31,7 +32,7 @@ function readRegular(root, relative) {
     if (!part || part === '.' || part === '..') throw Error('checkpoint calendar path invalid')
     cursor = path.join(cursor, part)
     let stat
-    try { stat = fs.lstatSync(cursor) } catch (error) { if (error.code === 'ENOENT') return null; throw error }
+    try { stat = fs.lstatSync(cursor) } catch (error) { if (isNativeReadContextError(error)) throw error; if (error.code === 'ENOENT') return null; throw error }
     if (stat.isSymbolicLink()) throw Error(`checkpoint calendar 不接受 symlink：${relative}`)
   }
   if (!fs.statSync(cursor).isFile()) throw Error(`checkpoint calendar 必須是一般檔案：${relative}`)
@@ -276,5 +277,5 @@ export function inspectCheckpointDocument(document, options) {
     const expected = normalizeCheckpointDocument(original, { ...options, kind: 'events' })
     if (!isDeepStrictEqual(expected.document, document)) throw Error('checkpoint calendar／original provenance drift')
     return []
-  } catch (error) { return [error.message] }
+  } catch (error) { if (isNativeReadContextError(error)) throw error; return [error.message] }
 }

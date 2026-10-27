@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 
@@ -20,12 +21,14 @@ function readJson(file, label) {
   try {
     source = fs.readFileSync(file, 'utf8')
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} 無法讀取：${error.message}`)
   }
   let value
   try {
     value = JSON.parse(source)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     fail(`${label} JSON 解析失敗：${error.message}`)
   }
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -94,7 +97,8 @@ export function staticManifestDescriptorMatches(actual, expected) {
   try {
     actualWeekday(match[1])
     return true
-  } catch {
+  } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     return false
   }
 }

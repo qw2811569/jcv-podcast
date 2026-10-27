@@ -2,7 +2,8 @@
 // A small, offline warning-selection experiment. Never writes a public call or verdict.
 import { resolveEP62ResearchSources } from './lib/friday-copy-amendment.mjs'
 import { auditPublicSeatPolicy } from './lib/biaotai-seat-policy.mjs'
-import fs from 'node:fs'
+import fs from './lib/podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './lib/podcast-native-read-context.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
@@ -536,6 +537,6 @@ export function main(argv = process.argv.slice(2)) {
     const result = opts.mode === '--freeze' ? freezeSelectionValidation(opts) : opts.mode === '--check' ? verifySelectionValidationReport(opts).report : writeSelectionValidationReport(opts)
     console.log(`SELECTION_VALIDATION_PASS ${opts.episodeArg} ${result.status ?? result.decision.status}`)
     return 0
-  } catch (error) { console.error(`SELECTION_VALIDATION_BLOCKED ${error.message}`); return 1 }
+  } catch (error) { if (isNativeReadContextError(error)) throw error; console.error(`SELECTION_VALIDATION_BLOCKED ${error.message}`); return 1 }
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === SELF) process.exitCode = main()

@@ -1,5 +1,6 @@
 // Trusted ports only. No ambient filesystem, child runner or fallback.
 import path from 'node:path'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 
 export function createRecordingCheckerBoundary({ fs, spawnSync, process }) {
 function conciseDiagnostic(result) {
@@ -58,7 +59,7 @@ function verifyDynamicInputs(podcastDir, contract, entry, issues) {
   const parseRole = (role) => {
     const ref = refs.get(role)
     if (!ref) return null
-    try { return readJson(path.join(podcastDir, ref.path), ref.path) } catch (error) { issues.push(error.message); return null }
+    try { return readJson(path.join(podcastDir, ref.path), ref.path) } catch (error) { if (isNativeReadContextError(error)) throw error; issues.push(error.message); return null }
   }
   const recordingPack = parseRole('recording_market_pack')
   const marketPack = parseRole('market_pack')

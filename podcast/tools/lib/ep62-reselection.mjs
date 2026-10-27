@@ -2,7 +2,8 @@ import { overlayCleanup } from './ep62-copy-cleanup.mjs'
 import { disclosureStockName } from './disclosure-stock-name.mjs'
 import { readPromotionState, promotionOriginalFile } from './ep62-promotion-state.mjs'
 // R066 seals original EP62 bytes; R3 may promote only the eleven sealed outputs.
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
@@ -199,7 +200,7 @@ export function freezeR066Reselection({podcastDir,episodeArg,acceptedPath,base,n
   requireThat(now.valueOf()<Date.parse(R066_DEADLINE),'window already opened; do not register')
   requireThat(acceptedPath?.startsWith(`${R066_ROOT}/r066-candidates/`),'acceptance path outside candidate namespace')
   lock=path.join(podcastDir,R066_ROOT,'.r066-writer');fs.mkdirSync(lock)
- }catch(error){return {status:'BLOCKED',error:error.message}}
+ }catch(error){ if (isNativeReadContextError(error)) throw error;return {status:'BLOCKED',error:error.message}}
  try {
   const a=readR066Json(podcastDir,acceptedPath),values=validateCandidate(podcastDir,a,base)
   const chain=`${R066_ROOT}/${R066_RECEIPT}`,version=`${R066_ROOT}/reselection-versions/${a.subject}`
@@ -221,7 +222,7 @@ export function freezeR066Reselection({podcastDir,episodeArg,acceptedPath,base,n
   fs.appendFileSync(path.join(podcastDir,chain),JSON.stringify(entry)+'\n',{flag:'ax'})
   resolveR066Reselection({podcastDir,episodeArg,base})
   return {status:'FROZEN',receipt:chain,sha256:entry.sha256,subject:entry.subject,codes:values.pub.calls.map(c=>c.code)}
- }catch(error){return {status:'BLOCKED',error:error.message}}
+ }catch(error){ if (isNativeReadContextError(error)) throw error;return {status:'BLOCKED',error:error.message}}
  finally{fs.rmdirSync(lock)}
 }
 export function resolveR066Reselection({podcastDir,episodeArg,base,promotionRecovery=false,copyCleanupRecovery=false}={}) {

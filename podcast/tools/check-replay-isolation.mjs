@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import fs from 'node:fs'
+import fs from './lib/podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './lib/podcast-native-read-context.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -72,5 +73,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     }
     const result = assertIsolatedReplayRoot(options)
     console.log(`REPLAY_ISOLATION_PASS ${result.sourceEpisode} as_of=${result.airDate} actual=${result.replayBuiltAt}`)
-  } catch (error) { console.error(`REPLAY_ISOLATION_BLOCKED ${error.message}`); process.exitCode = 1 }
+  } catch (error) { if (isNativeReadContextError(error)) throw error; console.error(`REPLAY_ISOLATION_BLOCKED ${error.message}`); process.exitCode = 1 }
 }

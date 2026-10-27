@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 import crypto from 'node:crypto'
-import fs from 'node:fs'
+import fs from './lib/podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './lib/podcast-native-read-context.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -165,6 +166,7 @@ function containedRegularFile(root, relativePath, label, errors) {
     try {
       stat = fs.lstatSync(cursor)
     } catch (error) {
+      if (isNativeReadContextError(error)) throw error
       errors.push(`${label}.path 無法讀取：${relativePath}（${error.code ?? error.message}）`)
       return null
     }
@@ -189,6 +191,7 @@ function containedRegularFile(root, relativePath, label, errors) {
     realRoot = fs.realpathSync(rootAbsolute)
     realTarget = fs.realpathSync(target)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     errors.push(`${label}.path realpath 失敗：${relativePath}（${error.message}）`)
     return null
   }
@@ -553,6 +556,7 @@ function validatePostclose(postclose, preclose, contract, podcastDir, preclosePa
           errors.push('休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session')
         }
       } catch (error) {
+        if (isNativeReadContextError(error)) throw error
         errors.push(`休市日 current market pack 無法解析：${error.message}`)
       }
     }
@@ -720,6 +724,7 @@ function crossCheckLateStartMarketPack(lateStart, airDate, podcastDir, errors) {
   try {
     pack = JSON.parse(fs.readFileSync(file, 'utf8'))
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     errors.push(`${label} JSON 解析失敗：${error.message}`)
     return null
   }
@@ -960,6 +965,7 @@ function readArtifact(podcastDir, relativePath, label, errors) {
     }
     return { file, value }
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     errors.push(`${label} JSON 解析失敗：${error.message}`)
     return { file, value: null }
   }
@@ -972,6 +978,7 @@ export function checkEditorialIntake({ podcastDir = DEFAULT_PODCAST_DIR, episode
   try {
     contract = loadEpisodeContract({ podcastDir: root, episodeArg })
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     return { status: 'BLOCKED', errors: [`episode contract：${error.message}`], episodeArg, phase }
   }
   if (contract.episode < 50) {
@@ -1045,6 +1052,7 @@ export function main(argv = process.argv.slice(2)) {
   try {
     options = parseArgs(argv)
   } catch (error) {
+    if (isNativeReadContextError(error)) throw error
     console.error(error.message)
     return 2
   }

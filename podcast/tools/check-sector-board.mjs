@@ -20,29 +20,42 @@
 // 用法：
 //   node tools/check-sector-board.mjs ep42
 //   node tools/check-sector-board.mjs --scan <path> [--market-pack <path>]
-import fs from 'node:fs'
+import fs from './lib/podcast-native-read-fs.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { adjustedTotalReturnPct } from './lib/market-fetch.mjs'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
-const argOf = (n) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : null }
-const epArg = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null
-const positionalScan = epArg?.endsWith('.json') ? path.resolve(podcastDir, epArg) : null
-const scanPath = argOf('--scan') ?? positionalScan ?? (epArg ? path.join(podcastDir, epArg, 'sector-board.json') : null)
-const packPath = argOf('--market-pack')
-  ?? (positionalScan ? path.join(path.dirname(positionalScan), 'market-pack.json') : (epArg ? path.join(podcastDir, epArg, 'market-pack.json') : null))
+import { fileURLToPath } from 'node:url'
+
+const DEFAULT_PODCAST_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+
+function runSectorBoardCore({ podcastDir = DEFAULT_PODCAST_DIR, scanPath, packPath = null }, cli = false) {
+  const output = []
+  const out = text => {
+    output.push({ stream: 'stdout', text: `${text}\n` })
+    if (cli) console.log(text)
+  }
+  const err = text => {
+    output.push({ stream: 'stderr', text: `${text}\n` })
+    if (cli) console.error(text)
+  }
+  const finish = status => ({
+    status,
+    stdout: output.filter(item => item.stream === 'stdout').map(item => item.text).join(''),
+    stderr: output.filter(item => item.stream === 'stderr').map(item => item.text).join(''),
+    output,
+  })
 
 if (!scanPath) {
-  console.error('用法：node tools/check-sector-board.mjs ep42｜<scan.json>｜--scan <path> [--market-pack <path>]')
-  process.exit(2)
+  err('用法：node tools/check-sector-board.mjs ep42｜<scan.json>｜--scan <path> [--market-pack <path>]')
+  return finish(2)
 }
 if (!fs.existsSync(scanPath)) {
-  console.error(`找不到 ${scanPath}`)
-  console.error('  族群榜的數字必須先落盤成 sector-board.json。')
-  console.error('  現況是掃描腳本在 .tmp/（ephemeral，已消失）→ 人工抄進 research.md → 再人工抄進')
-  console.error('  gen-sector-card.mjs 的字面陣列。三段兩次人工抄，抄錯不會有人知道。')
-  process.exit(2)
+  err(`找不到 ${scanPath}`)
+  err('  族群榜的數字必須先落盤成 sector-board.json。')
+  err('  現況是掃描腳本在 .tmp/（ephemeral，已消失）→ 人工抄進 research.md → 再人工抄進')
+  err('  gen-sector-card.mjs 的字面陣列。三段兩次人工抄，抄錯不會有人知道。')
+  return finish(2)
 }
 const scan = JSON.parse(fs.readFileSync(scanPath, 'utf8'))
 const pack = packPath && fs.existsSync(packPath) ? JSON.parse(fs.readFileSync(packPath, 'utf8')) : null
@@ -430,17 +443,38 @@ for (const claim of board.claims ?? []) {
 }
 
 // ---- 輸出 ------------------------------------------------------------------
-console.log(`=== 族群榜 gate（${path.relative(podcastDir, scanPath)}）===\n`)
-console.log(`EP${scan.episode}｜窗 ${scan.window?.session_dates?.join('~') ?? '?'}（${windowKind}）`)
-console.log(`候選源 ${src ?? 'missing'}｜rows ${rows.length} 檔｜族群 ${byGroup.size} 個｜領軍 ${leaderIds.length} 個`)
-console.log(`market-pack 錨：${pack ? '已接上' : '未接上（退化為結構性不等式，只擋數量荒謬）'}\n`)
+out(`=== 族群榜 gate（${path.relative(podcastDir, scanPath)}）===\n`)
+out(`EP${scan.episode}｜窗 ${scan.window?.session_dates?.join('~') ?? '?'}（${windowKind}）`)
+out(`候選源 ${src ?? 'missing'}｜rows ${rows.length} 檔｜族群 ${byGroup.size} 個｜領軍 ${leaderIds.length} 個`)
+out(`market-pack 錨：${pack ? '已接上' : '未接上（退化為結構性不等式，只擋數量荒謬）'}\n`)
 
 if (errors.length) {
-  console.error(`❌ ${errors.length} 項不合格：`)
-  for (const e of errors) console.error(`   ${e}`)
-  console.error('\nFAIL: 族群榜不得定案')
-  console.error('  注意：這些錯不是「數字算錯」。EP39 那 10 檔漲幅完全正確，錯的是 scope——')
-  console.error('  池內 10 檔被講成全市場領軍。數字對不代表可以發。')
-  process.exit(1)
+  err(`❌ ${errors.length} 項不合格：`)
+  for (const e of errors) err(`   ${e}`)
+  err('\nFAIL: 族群榜不得定案')
+  err('  注意：這些錯不是「數字算錯」。EP39 那 10 檔漲幅完全正確，錯的是 scope——')
+  err('  池內 10 檔被講成全市場領軍。數字對不代表可以發。')
+  return finish(1)
 }
-console.log('PASS: 候選源官方、母體雙層錨定、領軍證據充分、斷言與重算一致')
+out('PASS: 候選源官方、母體雙層錨定、領軍證據充分、斷言與重算一致')
+return finish(0)
+}
+
+export function checkSectorBoardCore({ podcastDir = DEFAULT_PODCAST_DIR, scanPath, packPath = null }) {
+  return runSectorBoardCore({ podcastDir, scanPath, packPath })
+}
+
+function main() {
+  const podcastDir = DEFAULT_PODCAST_DIR
+  const argOf = (n) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : null }
+  const epArg = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : null
+  const positionalScan = epArg?.endsWith('.json') ? path.resolve(podcastDir, epArg) : null
+  const scanPath = argOf('--scan') ?? positionalScan ?? (epArg ? path.join(podcastDir, epArg, 'sector-board.json') : null)
+  const packPath = argOf('--market-pack')
+    ?? (positionalScan ? path.join(path.dirname(positionalScan), 'market-pack.json') : (epArg ? path.join(podcastDir, epArg, 'market-pack.json') : null))
+  const result = runSectorBoardCore({ podcastDir, scanPath, packPath }, true)
+  if (result.status !== 0) process.exit(result.status)
+}
+
+const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
+if (isMain) main()

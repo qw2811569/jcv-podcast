@@ -1,5 +1,6 @@
 // Fixed Friday role ownership. Readers never accept a caller-selected receipt path.
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import crypto from 'node:crypto'
@@ -11,7 +12,7 @@ const require = createRequire(import.meta.url)
 import { buildManifest, loadEpisodeContract, staticManifestDescriptorMatches } from './episode-contract.mjs'
 export const RESEARCH_CARD_ROLE = 'friday_carousel'
 export const RESEARCH_CARD_SCHEMA = 'research-card-lane/v1'
-const exists = p => { try { fs.lstatSync(p); return true } catch(e) { if(e.code==='ENOENT')return false; throw e } }
+const exists = p => { try { fs.lstatSync(p); return true } catch(e) { if (isNativeReadContextError(e)) throw e; if(e.code==='ENOENT')return false; throw e } }
 const checked = (root, rel) => {
  let p=path.resolve(root)
  for(const part of rel.split('/')) { p=path.join(p,part); if(exists(p) && fs.lstatSync(p).isSymbolicLink())throw Error(`CARD_OWNER_SYMLINK ${rel}`) }
@@ -49,7 +50,7 @@ export function bindResearchCardOwner(root, episode) {
  fs.mkdirSync(dir,{recursive:true})
  const owner=path.join(dir,'owner.json')
  try {fs.writeFileSync(owner,`${JSON.stringify(ownerValue(episode),null,2)}\n`,{flag:'wx'})}
- catch(e){if(e.code!=='EEXIST')throw e}
+ catch(e){ if (isNativeReadContextError(e)) throw e;if(e.code!=='EEXIST')throw e}
  return resolveFridayCardLifecycle(root,episode)
 }
 const strings = v => typeof v==='string'?[v]:v && typeof v==='object'?Object.values(v).flatMap(strings):[]
@@ -105,7 +106,7 @@ function companionLifecycle(root, episode, role, { bind=false, allowMissing=fals
   const directoryPath=checked(root,directory)
   if(exists(directoryPath) && fs.readdirSync(directoryPath).length)throw Error('CARD_OWNER_MISSING')
   fs.mkdirSync(checked(root,directory),{recursive:true})
-  try {fs.writeFileSync(file,`${JSON.stringify(expected,null,2)}\n`,{flag:'wx'})}catch(e){if(e.code!=='EEXIST')throw e}
+  try {fs.writeFileSync(file,`${JSON.stringify(expected,null,2)}\n`,{flag:'wx'})}catch(e){ if (isNativeReadContextError(e)) throw e;if(e.code!=='EEXIST')throw e}
  }
  if(!exists(file) && !allowMissing)throw Error('CARD_OWNER_REQUIRED')
  if(exists(file) && !isDeepStrictEqual(json(root,owner),expected))throw Error('CARD_OWNER_INVALID')

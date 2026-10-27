@@ -1,6 +1,7 @@
 // Generation selects evidence only. Owner, accounting and the shared writer
 // lease remain fixed; neither this pointer nor a serialized result buys a call.
-import fs from 'node:fs'
+import fs from './podcast-native-read-fs.mjs'
+import { isNativeReadContextError } from './podcast-native-read-context.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { isDeepStrictEqual as equal } from 'node:util'
@@ -14,8 +15,8 @@ const hash=b=>crypto.createHash('sha256').update(b).digest('hex')
 const encode=v=>Buffer.from(JSON.stringify(v,null,2)+'\n')
 const insist=(ok,code)=>{if(!ok)throw Error(`FRIDAY_GENERATION_${code}`)}
 function relative(rel){insist(typeof rel==='string'&&rel&&!path.isAbsolute(rel)&&!rel.includes('\\')&&!rel.includes('\0')&&rel.split('/').every(x=>x&&x!=='.'&&x!=='..'),'PATH');return rel}
-function target(root,rel){relative(rel);let cursor=path.resolve(root);insist(fs.realpathSync(cursor)===cursor,'ROOT_ALIAS');for(const part of rel.split('/')){cursor=path.join(cursor,part);try{insist(!fs.lstatSync(cursor).isSymbolicLink(),'PATH_ALIAS')}catch(e){if(e.code!=='ENOENT')throw e}}return cursor}
-function exists(root,rel){try{fs.lstatSync(target(root,rel));return true}catch(e){if(e.code==='ENOENT')return false;throw e}}
+function target(root,rel){relative(rel);let cursor=path.resolve(root);insist(fs.realpathSync(cursor)===cursor,'ROOT_ALIAS');for(const part of rel.split('/')){cursor=path.join(cursor,part);try{insist(!fs.lstatSync(cursor).isSymbolicLink(),'PATH_ALIAS')}catch(e){ if (isNativeReadContextError(e)) throw e;if(e.code!=='ENOENT')throw e}}return cursor}
+function exists(root,rel){try{fs.lstatSync(target(root,rel));return true}catch(e){ if (isNativeReadContextError(e)) throw e;if(e.code==='ENOENT')return false;throw e}}
 function raw(root,rel){const file=target(root,rel),fd=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);try{const a=fs.fstatSync(fd);insist(a.isFile()&&a.nlink===1,'FILE_ALIAS');const b=fs.readFileSync(fd),s=fs.fstatSync(fd),n=fs.lstatSync(target(root,rel));insist(['dev','ino','nlink','size','mtimeMs','ctimeMs'].every(k=>a[k]===s[k]&&s[k]===n[k]),'READ_DRIFT');return b}finally{fs.closeSync(fd)}}
 function parse(b){const text=b.toString('utf8');insist(Buffer.from(text).equals(b),'UTF8');const value=JSON.parse(text),stack=[];for(const match of text.matchAll(/"(?:\\[\s\S]|[^"\\])*"|[{}\[\],:]/gu)){const token=match[0],frame=stack.at(-1);if(token==='{')stack.push({keys:new Set(),key:true});else if(token==='[')stack.push({keys:null});else if(token==='}'||token===']')stack.pop();else if(frame?.keys){if(token===',')frame.key=true;else if(token===':')frame.key=false;else if(token.startsWith('"')&&frame.key){const key=JSON.parse(token);insist(!frame.keys.has(key),'DUPLICATE_KEY');frame.keys.add(key)}}}return value}
 const ref=(rel,b)=>({path:relative(rel),sha256:hash(b),bytes:b.length})
