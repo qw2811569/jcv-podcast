@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { researchFetchFor, ResearchFinMindBlockedError } from '../../../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -143,7 +145,7 @@ async function fetchFinMind(query) {
   let lastError = null
   for (let attempt = 1; attempt <= 5; attempt += 1) {
     try {
-      const response = await fetch(url, { headers, signal: AbortSignal.timeout(30000) })
+      const response = await researchFetch(url, { headers, signal: AbortSignal.timeout(30000) })
       const payload = await response.json()
       if (!response.ok || Number(payload?.status) !== 200 || String(payload?.msg || '') !== 'success') {
         const error = new Error(`FinMind ${query.dataset} failed: HTTP ${response.status}; payload status ${payload?.status ?? 'missing'}; msg ${String(payload?.msg || '').slice(0, 120)}`)
@@ -164,6 +166,7 @@ async function fetchFinMind(query) {
       return { ...record, cache_hit: false, cache_path: cachePath }
     } catch (error) {
       lastError = error
+      if (error instanceof ResearchFinMindBlockedError) throw error
       if (!error?.retryable || attempt === 5) break
       await sleep(500 * attempt)
     }
