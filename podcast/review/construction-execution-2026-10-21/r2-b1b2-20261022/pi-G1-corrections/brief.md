@@ -1,4 +1,0 @@
-窄複審 G1 原B1/B2修正，exact855d1f2..c3122b6只兩檔trust/tests；完整工作源在root3f65d179。給G1_SOURCE_ACCEPT或REVISE，僅write review.md、不shell/VM/CI/改碼。F6已Root/Pi/Claude窄接受不重開；F5仍另有C1-C3修正/設計，不把其舊問題當G1問題。
-Root真重現兩原consumer錯收before，after同點拒CI_WITNESS_INCOMPLETE與FULL_TREE_MISMATCH。現_ci_checkout_witness對實際指定step唯一header/完整六欄rows/seal/canonical順序hash、entries/total/bounds/typedIDs、API check_run_url對映/所有context/projections/source fullrow一致都檢查；checkrun與jobID不同有正例。GHprefix與實際歷史APIlog的timestamp/BOM/Run group/postcleanup方言皆支援，保留真正PRmerge與direct關係，不改checkout/原M1全部prefix/timeout/tests。
-請追真正producer→rawlog→nativeconsumer，核查跨step/job/attempt/拼接/缺重複截斷/row或seal相互不符/只有projections聲稱native/數字bool與ID對映是否仍誤收，資料界線closed且已觀測drift拒；不要要求新driver或泛化API。
-Root50testsPASS0skip與新獨立raw/六source前後SHA在包內。中途49log曾被重用已明列不可當接受證據，原收據保留；只以final-root與獨立raw核。新source差分必經本輪審，不沿用Claude舊G1接受；獨立Claude同步複審。source-only不授operator-release/native/CI/VM/部署。

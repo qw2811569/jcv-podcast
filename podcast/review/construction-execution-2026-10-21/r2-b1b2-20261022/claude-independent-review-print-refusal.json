@@ -1,6 +1,0 @@
-{
-  "at": "2026-10-22T03:57:57.756888+00:00",
-  "stage": "CLI option validation before any session created",
-  "created": false,
-  "reason": "--cloud creation cannot combine with --print; use previously verified official PTY creation route"
-}

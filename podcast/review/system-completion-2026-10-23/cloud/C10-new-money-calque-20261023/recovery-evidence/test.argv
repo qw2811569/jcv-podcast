@@ -1,1 +1,0 @@
-node --test podcast/tools/cowork-style.test.mjs podcast/tools/lint-deliverable.test.mjs

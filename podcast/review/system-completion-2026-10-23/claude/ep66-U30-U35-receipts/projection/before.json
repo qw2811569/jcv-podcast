@@ -1,1 +1,0 @@
-{"side":"before","argv":["node","<scratch>/formatter.mjs","<git show HEAD:broadcast-script.md>"],"cwd":"/home/user/jcv-podcast","exit":0,"stderr_bytes":0,"projection_sha256":"c094f27be3dd4d8db6bef2abdd312db28bf2bde3179fc2f4aadfcca789da7202","projection_bytes":10608,"byte_identical_to_txt":true}

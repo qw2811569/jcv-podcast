@@ -1,4 +1,0 @@
-argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_typed_restore_canonical.py
-cwd: /tmp
-start: 2026-10-22T09:11:54.267957109Z
-testSha256: b17bf0a8466b71d9ddbc7328dcce56f0afec24bac34ba0c92d5d49e0859e80a4

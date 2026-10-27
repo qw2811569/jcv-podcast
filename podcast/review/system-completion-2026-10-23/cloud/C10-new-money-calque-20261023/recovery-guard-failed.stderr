@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/recover-native.py", line 28, in <module>
-    assert p in OWNED or p.startswith(PREFIX),'out-of-scope native path '+p
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: out-of-scope native path implementation/report.md

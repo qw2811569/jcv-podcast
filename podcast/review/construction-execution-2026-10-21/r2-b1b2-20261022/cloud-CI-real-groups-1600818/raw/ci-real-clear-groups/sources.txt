@@ -1,5 +1,0 @@
-systemd.service.xml  https://raw.githubusercontent.com/systemd/systemd/v255/man/systemd.service.xml   (ExecStart prefix table, lines 1393-1414)
-exec-invoke.c        https://raw.githubusercontent.com/systemd/systemd/v255/src/core/exec-invoke.c     (needs_setuid 4539, get_supplementary_groups/initgroups 935-958 + call 4190, enforce_groups only if needs_setuid 4697-4718, bset 4824-4885, NNP 5028)
-setpriv.c            https://raw.githubusercontent.com/util-linux/util-linux/v2.39.3/sys-utils/setpriv.c (main: NNP, KEEPCAPS, setresuid, setresgid, setgroups, bounding, inh, ambient, execvp)
-setpriv.1.adoc       https://raw.githubusercontent.com/util-linux/util-linux/v2.39.3/sys-utils/setpriv.1.adoc
-capabilities.7       https://raw.githubusercontent.com/mkerrisk/man-pages/master/man7/capabilities.7   (execve transform 1185-1200, SECBIT_KEEP_CAPS 1578-1592)

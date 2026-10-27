@@ -1,7 +1,0 @@
-argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_systemd.py
-cwd: /tmp
-start: 2026-10-22T09:11:54.220706583Z
-testSha256: 509c890c4812f3452438a55f64b4edde845c43942fa28e22cf3cdad409bd6a56
-end: 2026-10-22T09:11:57.388330152Z
-exit: 0
-logSha256: fb362f8f5cadf3e9370f9b735faaa41f99c946d1631508bacf0997c2df666875

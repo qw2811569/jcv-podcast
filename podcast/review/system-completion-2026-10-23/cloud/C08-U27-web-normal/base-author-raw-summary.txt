@@ -1,8 +1,0 @@
-# Raw (unrouted) run of the existing author suite on base sources: worktree HEAD=4007ccae with the C08 author-job edit stashed (the then-untracked new helper file existed but is not imported by base code).
-# command: node --test podcast/tools/run-podcast-author-job.test.mjs ; exit=1
-not ok 45 - 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變
-# tests 122
-# pass 121
-# fail 1
-  error: 'PODCAST_WORKSPACE_ROOT_UNSET'
-    resolveWorkspaceRoot (file:///home/user/jcv-podcast/podcast/tools/lib/workspace-roots.mjs:23:21)

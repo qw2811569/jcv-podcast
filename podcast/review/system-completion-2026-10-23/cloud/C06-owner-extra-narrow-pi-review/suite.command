@@ -1,1 +1,0 @@
-NODE_OPTIONS="--import <OUT>/dependencies.mjs" node --test podcast/tools/prepare-prior-debt.test.mjs podcast/tools/lib/prior-debt-context.test.mjs podcast/tools/run-cowork-handoff.test.mjs podcast/tools/build-cowork-brief.test.mjs podcast/tools/lib/friday-fixed-units.test.mjs podcast/tools/run-podcast-delivery-job.test.mjs podcast/tools/check-cowork-brief.test.mjs

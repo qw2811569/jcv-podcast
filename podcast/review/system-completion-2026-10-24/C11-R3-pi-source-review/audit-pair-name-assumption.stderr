@@ -1,5 +1,0 @@
-Traceback (most recent call last):
-  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-R3-pi-source-review/audit.py", line 120, in <module>
-    assert oracle_count==(8 if family=='supported' else 2)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

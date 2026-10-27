@@ -1,7 +1,0 @@
-{
-  "source_audio": "/Users/chenkuichen/app/test/docs/self-media/podcast/ep58/ep58.mp3",
-  "source_sha256": "dc5f1b2eb34b5c1377da221b932d700f557ca9b8dce8eac9d9aaf1057a18c19e",
-  "model": "mlx-community/whisper-large-v3-turbo",
-  "provenance": "offline machine ASR; quotes require audio verification",
-  "segments": 576
-}

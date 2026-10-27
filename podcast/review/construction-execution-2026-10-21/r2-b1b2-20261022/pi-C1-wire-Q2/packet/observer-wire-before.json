@@ -1,6 +1,0 @@
-{
-  "at": "2026-10-22T03:42:32.446659+00:00",
-  "exit": 0,
-  "stdout": "{\"tier\": \"actual root-owner sealed observer dispatch; read-only native bus; no full-native acceptance\", \"sourceSha256\": \"fe93e74f15d07ae7467bf533c22153542a1a96095ab4a5ee10904e749d1cb3bd\", \"names\": [], \"noManagerMutationRequested\": true, \"proofReturned\": false, \"refusal\": \"BAD_INPUT\", \"sourceStable\": true, \"wireReachedObserver\": false}\n",
-  "stderr": ""
-}

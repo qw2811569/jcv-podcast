@@ -1,8 +1,0 @@
-{
-  "head": "0e8df7ecbda3d96897ae75f151b519395d62d570",
-  "mainStatusSha256": "3eaa8c3c2122d034257669432c7dd81f769cbfa7fe26e9b3591483da18065d39",
-  "mainTrackedDiffSha256": "35825f776ccdd173305a91548353c7a858ab97b289d856d67b1dcb554e7c5b8e",
-  "mainStatusEntries": 63,
-  "diskBefore": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/root       242G  216G   27G  90% /\n",
-  "observedAt": "2026-10-09T10:12:13.906241+00:00"
-}

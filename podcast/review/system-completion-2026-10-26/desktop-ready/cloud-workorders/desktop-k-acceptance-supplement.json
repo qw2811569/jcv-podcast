@@ -1,0 +1,334 @@
+{
+  "schema": "podcast-k-acceptance-supplement/v1",
+  "authority": "Root-owned independent test-only supplement; public API unchanged",
+  "baseline_ref": "253d09f412787dada6f40c2c589a89b42096596b",
+  "baseline_status": "UNACCEPTED_W_JSON_WITH_ACCEPTED84_WEB_READER; no product adoption",
+  "original_59": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-k-contract-tests-expected-cases.json",
+    "bytes": 115343,
+    "sha256": "32bf8af910c9191877f82e0d7e3f495e0defe9445f99e96286d442ef2fcfcb0c",
+    "required_case_ids": [
+      "G-FIXTURE-LEGAL",
+      "G-FS-BARRIER",
+      "K-NORMAL-OS-CHAIN",
+      "K-WIRE-EXPORTS",
+      "K-MUTEX-BUSY",
+      "K-PERMIT-NESTED",
+      "K-PERMIT-FORGED",
+      "K-PERMIT-EXPIRED",
+      "K-PERMIT-CROSSROOT",
+      "K-REQUEST-CLOSED",
+      "K-REQUEST-ID",
+      "K-REQUEST-CONFLICT",
+      "K-REQUEST-ORDER",
+      "K-ADMISSION-REGISTRY",
+      "K-ADMISSION-DATE",
+      "K-ADMISSION-RECORDING",
+      "K-ADMISSION-DANGLING-INBOX",
+      "K-HISTORY-DRIFT",
+      "K-INTENT-ORDER",
+      "K-OLD-PARTIAL-HOLD",
+      "K-TERMINAL-RETRY",
+      "K-TERMINAL-CORRUPT-INTENT",
+      "K-TERMINAL-FOREIGN",
+      "K-HISTORY-CHAIN",
+      "K-PHYSICAL-ALIAS",
+      "K-LOCK-INODE-SWAP",
+      "K-PHYSICAL-FIFO",
+      "K-CRASH-BOOTSTRAP",
+      "K-CRASH-R-INTENT-FILE-FSYNC",
+      "K-CRASH-R-INTENT-DIR-FSYNC",
+      "K-CRASH-R-REQUEST-FILE-FSYNC",
+      "K-CRASH-R-REQUEST-DIR-FSYNC",
+      "K-CRASH-R-EVENT-FILE-FSYNC",
+      "K-CRASH-R-EVENT-DIR-FSYNC",
+      "K-CRASH-R-RECORD-FILE-FSYNC",
+      "K-CRASH-R-RECORD-DIR-FSYNC",
+      "K-CRASH-R-ACTIVE-FILE-FSYNC",
+      "K-CRASH-R-ACTIVE-DIR-FSYNC",
+      "K-CRASH-C-INTENT-FILE-FSYNC",
+      "K-CRASH-C-INTENT-DIR-FSYNC",
+      "K-CRASH-C-EVENT-FILE-FSYNC",
+      "K-CRASH-C-EVENT-DIR-FSYNC",
+      "K-CRASH-C-RECORD-FILE-FSYNC",
+      "K-CRASH-C-RECORD-DIR-FSYNC",
+      "K-CRASH-C-ACTIVE-AFTER-UNLINK",
+      "K-CRASH-C-ACTIVE-UNLINK-DIR-FSYNC",
+      "K-CRASH-C-INTENT-AFTER-UNLINK",
+      "K-CRASH-C-INTENT-UNLINK-DIR-FSYNC",
+      "J-LEGAL-UTF8",
+      "J-LEGAL-ESCAPES",
+      "J-EXACT-KEYS",
+      "J-BOM",
+      "J-UTF8-INVALID",
+      "J-DUPLICATE",
+      "J-DUPLICATE-ESCAPED",
+      "J-DUPLICATE-NESTED",
+      "J-UNICODE-WHITESPACE",
+      "J-PROTO-OWN",
+      "J-NONFINITE"
+    ]
+  },
+  "limits": {
+    "helper_return_ms": 30000,
+    "git_return_ms": 7000,
+    "boundary_wait_ms": 30000,
+    "git_max_buffer_bytes": 65536,
+    "worker_ready_ms": 7000,
+    "worker_finish_ms": 30000,
+    "owned_finish_ms": 120000,
+    "frames_finish_ms": 210000
+  },
+  "deadline_layers": {
+    "single_git_child_ms": 5000,
+    "public_helper_git_queries": 2,
+    "native_inContext_git_queries": 4,
+    "flock_child_ms": 5000,
+    "single_public_static_max_ms": 25000,
+    "single_public_supervisor_ms": 30000,
+    "owned_public_calls": 4,
+    "frames_public_calls": 7,
+    "controller_ms": 900000,
+    "READY": "before any public operation or Git query; independent 7000ms bootstrap bound",
+    "frozen_59": "original fixed 7000ms remains diagnostic only; legitimate multi-Git observer/timeout obstruction is HARNESS for Root review, never proof of unsafe product",
+    "flock_before": "baseline old flock SIGKILL/TERM-resistance not proven by the separate Git case",
+    "authority": "Root explicit deadline revision plus pi-predev section one item1; semantic batch counts are fixed in test source"
+  },
+  "root_sealed_product_git_policy": {
+    "timeout_ms": 5000,
+    "killSignal": "SIGKILL",
+    "maxBuffer": 65536,
+    "scope": "own interruptible fake-Git child proof; not all uninterruptible kernel states"
+  },
+  "contract_sources": {
+    "k-api": {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-k-contract-tests-expected-cases.json",
+      "bytes": 115343,
+      "sha256": "32bf8af910c9191877f82e0d7e3f495e0defe9445f99e96286d442ef2fcfcb0c",
+      "blob": "d3ac25661866e9c3574d2f732c74b6eb54d15908",
+      "origin_ref": "253d09f412787dada6f40c2c589a89b42096596b",
+      "locator": "/api; request/cancel/read frames; writer_busy required2/allowed5; errors/explicit"
+    },
+    "k-workorder": {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-writer-kernel.md",
+      "bytes": 9092,
+      "sha256": "8610b46b5699ca21bdc4aa314e8993500053c24fc7d1534ff79751d92e4251ea",
+      "blob": "102e50fb6e5c8c1b9ff35cea2cc5a1aed4a33fe2",
+      "origin_ref": "8a49a0df85e5bbc9b8071158771826e22046f798",
+      "locator": "L17-42 four APIs/owned snapshots/frozen outputs/typed errors/fresh admission/durable same journal"
+    },
+    "pi-v2": {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/conformance-v2-final-source-review/report.md",
+      "bytes": 3440,
+      "sha256": "af6c058c7aa8f302d84fa2cda36f223aa9fc6495a475583b07abd574bec6ebb1",
+      "blob": "b59b730731cf1ef23ec220f15c3052038644f1ff",
+      "origin_ref": "253d09f412787dada6f40c2c589a89b42096596b",
+      "locator": "L18-29 observer/outer-tamper/exact frames/owned input/today/slot deficiencies; L42-48 frozen diagnostics boundary"
+    },
+    "pi-authority": {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/k-authority-read-boundary-plan/report.md",
+      "bytes": 2295,
+      "sha256": "c08063b0edd42611fefc352463ed63599bf2357a0b8d4312092bead4ff2f2198",
+      "origin_ref": "Root-designated exact original; Git pin sealed below",
+      "locator": "L13-23 same-buffer binding/anchor ancestor+leaf/timeout+kill+output/all callers; L27-35 complete gate and 0launch"
+    },
+    "pi-predev": {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/k-source-predev-and-route-review/report.md",
+      "bytes": 3538,
+      "sha256": "5b38b02f253050bbabdf32e04999baabea7b49504cb4aa3f495a12dde4ed529b",
+      "origin_ref": "Root-designated exact predev original; Git pin sealed below",
+      "locator": "Section one items 1/2: two Git queries per resolve; inContext invokes twice; layer deadlines, flock limitation, baseline before and complete closure"
+    },
+    "authority84": {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "0e0e9351746daf5c0d3c5a502b15d0c46f13a4c3",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd",
+      "locator": "L350-430 fixed A/resolve/provision; L614-617 subject",
+      "read_method": "immutable Git blob"
+    },
+    "fixture84": {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "base_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "git_blob_oid": "62c496cd64bfc1a510dd77c586dd831e9082df33",
+      "bytes": 141052,
+      "sha256": "237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2",
+      "locator": "L48-51 IS_ENTRY; L86-92 cleanup; L641-669 genuineEpisode raw",
+      "read_method": "immutable Git blob"
+    }
+  },
+  "required_case_ids": [
+    "KA-GOLDEN-FIXTURE",
+    "KA-OWNED-INPUT",
+    "KA-EXACT-FROZEN-FRAMES",
+    "KA-NORMAL-TODAY",
+    "KA-SLOT-DRIFT",
+    "KA-VALID-OUTER-TAMPER",
+    "KA-TYPED-IDENTITY",
+    "KA-AUTHORITY-FS-GUARD",
+    "KA-GIT-BOUND"
+  ],
+  "golden_case_ids": [
+    "KA-GOLDEN-FIXTURE"
+  ],
+  "cases": [
+    {
+      "case_id": "KA-GOLDEN-FIXTURE",
+      "required": true,
+      "golden": true,
+      "source_refs": [
+        "k-workorder",
+        "fixture84",
+        "authority84",
+        "pi-v2"
+      ],
+      "expected": "Original genuineEpisode(raw)/isolated original Git/provision/authority mechanism succeeds; no K or P0 completion claim.",
+      "required_evidence": [
+        "nonempty inventory.json",
+        "real attempted public/helper IO trace",
+        "raw per-process PID/OS cmdline/startTicks/UTC/exit/cleanup before fixture teardown",
+        "operation expected-file SHA/JSON locator/resolved source refs"
+      ]
+    },
+    {
+      "case_id": "KA-OWNED-INPUT",
+      "required": true,
+      "golden": false,
+      "source_refs": [
+        "k-api",
+        "k-workorder",
+        "pi-v2"
+      ],
+      "expected": "After calling request/cancel immediately mutate caller objects; caller stays mutable, durable request/cancel use owned original values, typed deep-frozen outputs.",
+      "required_evidence": [
+        "nonempty inventory.json",
+        "real attempted public/helper IO trace",
+        "raw per-process PID/OS cmdline/startTicks/UTC/exit/cleanup before fixture teardown",
+        "operation expected-file SHA/JSON locator/resolved source refs"
+      ]
+    },
+    {
+      "case_id": "KA-EXACT-FROZEN-FRAMES",
+      "required": true,
+      "golden": false,
+      "source_refs": [
+        "k-api",
+        "k-workorder",
+        "pi-v2"
+      ],
+      "expected": "Reserve/reuse/cancel exact4, read exact9 and exact refs/deep freeze; busy required status/model_counter and only optional writer_ref/state/observed_at.",
+      "required_evidence": [
+        "nonempty inventory.json",
+        "real attempted public/helper IO trace",
+        "raw per-process PID/OS cmdline/startTicks/UTC/exit/cleanup before fixture teardown",
+        "operation expected-file SHA/JSON locator/resolved source refs"
+      ]
+    },
+    {
+      "case_id": "KA-NORMAL-TODAY",
+      "required": true,
+      "golden": false,
+      "source_refs": [
+        "k-api",
+        "k-workorder",
+        "pi-v2"
+      ],
+      "expected": "Normal mode succeeds at both UTC-date sides of true synthetic Taipei Wednesday; child synthetic Date and true UTC separate, no product clock argument.",
+      "required_evidence": [
+        "nonempty inventory.json",
+        "real attempted public/helper IO trace",
+        "raw per-process PID/OS cmdline/startTicks/UTC/exit/cleanup before fixture teardown",
+        "operation expected-file SHA/JSON locator/resolved source refs"
+      ]
+    },
+    {
+      "case_id": "KA-SLOT-DRIFT",
+      "required": true,
+      "golden": false,
+      "source_refs": [
+        "k-api",
+        "k-workorder",
+        "pi-v2"
+      ],
+      "expected": "Change only registry slot before new admission: typed critical refusal/zero journal; completed exact history read/request/cancel does not re-admit. No new branch-specific code invented.",
+      "required_evidence": [
+        "nonempty inventory.json",
+        "real attempted public/helper IO trace",
+        "raw per-process PID/OS cmdline/startTicks/UTC/exit/cleanup before fixture teardown",
+        "operation expected-file SHA/JSON locator/resolved source refs"
+      ]
+    },
+    {
+      "case_id": "KA-VALID-OUTER-TAMPER",
+      "required": true,
+      "golden": false,
+      "source_refs": [
+        "k-api",
+        "k-workorder",
+        "pi-v2",
+        "authority84"
+      ],
+      "expected": "Subject or authority altered with matching supplied writerRef plus recomputed record/active metadata; read/request/cancel must derive original identity and refuse without writes.",
+      "required_evidence": [
+        "nonempty inventory.json",
+        "real attempted public/helper IO trace",
+        "raw per-process PID/OS cmdline/startTicks/UTC/exit/cleanup before fixture teardown",
+        "operation expected-file SHA/JSON locator/resolved source refs"
+      ]
+    },
+    {
+      "case_id": "KA-TYPED-IDENTITY",
+      "required": true,
+      "golden": false,
+      "source_refs": [
+        "k-api",
+        "k-workorder",
+        "pi-v2"
+      ],
+      "expected": "Existing explicit request/ref/cancel/conflict/permit/unknown codes; withMutex original critical sentinel identity/cause survive actual close then test-side secondary throw; no fd leak.",
+      "required_evidence": [
+        "nonempty inventory.json",
+        "real attempted public/helper IO trace",
+        "raw per-process PID/OS cmdline/startTicks/UTC/exit/cleanup before fixture teardown",
+        "operation expected-file SHA/JSON locator/resolved source refs"
+      ]
+    },
+    {
+      "case_id": "KA-AUTHORITY-FS-GUARD",
+      "required": true,
+      "golden": false,
+      "source_refs": [
+        "authority84",
+        "pi-authority",
+        "pi-v2",
+        "pi-predev"
+      ],
+      "expected": "Direct original resolveLineageAuthority positive; binding and anchor each reach true helper syscall boundary for FIFO substitution, regular read drift, ancestor substitution; bounded supervisor, zero repair, fd closure.",
+      "required_evidence": [
+        "nonempty inventory.json",
+        "real attempted public/helper IO trace",
+        "raw per-process PID/OS cmdline/startTicks/UTC/exit/cleanup before fixture teardown",
+        "operation expected-file SHA/JSON locator/resolved source refs"
+      ]
+    },
+    {
+      "case_id": "KA-GIT-BOUND",
+      "required": true,
+      "golden": false,
+      "source_refs": [
+        "authority84",
+        "pi-authority",
+        "pi-predev"
+      ],
+      "expected": "Real Git positive before/after; own fake Git ignores TERM; actual OS child PID/cmdline/ticks, spawn timeout/SIGKILL/output bound/elapsed/reap; supervisor rescue never substitutes product timeout.",
+      "required_evidence": [
+        "nonempty inventory.json",
+        "real attempted public/helper IO trace",
+        "raw per-process PID/OS cmdline/startTicks/UTC/exit/cleanup before fixture teardown",
+        "operation expected-file SHA/JSON locator/resolved source refs"
+      ]
+    }
+  ],
+  "acceptance_boundary": "68 indexed obligations plus whole web-session/source-freeze suites and Root/Pi source review; no P0/grant/STARTED/Desktop/formal claim"
+}

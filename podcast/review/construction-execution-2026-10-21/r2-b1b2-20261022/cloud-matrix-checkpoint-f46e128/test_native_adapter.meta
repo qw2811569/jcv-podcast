@@ -1,7 +1,0 @@
-argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_adapter.py
-cwd: /tmp
-start: 2026-10-22T09:11:54.200989759Z
-testSha256: 590dc1aace7962aa8f6161c829134fad4e005b77f3cf5b91b4a1208c937abe92
-end: 2026-10-22T09:12:00.720915145Z
-exit: 0
-logSha256: a2814d2e2da28016f14b8f319f6ce7424f1dbf2ce41e30905a69d62f8b58e2b9

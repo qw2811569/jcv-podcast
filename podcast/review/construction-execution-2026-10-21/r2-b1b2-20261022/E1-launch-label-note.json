@@ -1,8 +1,0 @@
-{
-  "firstLabel": "E1",
-  "firstExit": 1,
-  "reason": "root evidence harness accepts lowercase labels only; refused before loading fixture or product call",
-  "correctedLabel": "e1",
-  "productSourceChanged": false,
-  "counterexampleReproductionRetry": false
-}

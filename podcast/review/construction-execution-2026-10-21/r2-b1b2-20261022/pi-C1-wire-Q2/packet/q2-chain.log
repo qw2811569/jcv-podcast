@@ -1,7 +1,0 @@
-test_r3_resume_wrong_unit_refused_before_start (t.ObserverChainTypedTests.test_r3_resume_wrong_unit_refused_before_start) ... ok
-
-----------------------------------------------------------------------
-Ran 1 test in 16.490s
-
-OK
-exit=0

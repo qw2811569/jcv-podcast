@@ -1,1 +1,0 @@
-uid 1001 euid 1001 gid 1002 groups [1002] pw_dir /srv/obs/home1001 real /srv/obs/home1001 home_uid 1001

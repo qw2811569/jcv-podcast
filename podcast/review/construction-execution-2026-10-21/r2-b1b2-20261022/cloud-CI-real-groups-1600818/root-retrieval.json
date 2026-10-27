@@ -1,9 +1,0 @@
-{
-  "at": "2026-10-22T11:37:11.376604+00:00",
-  "commit": "16008189b6997ac708b0a38f5fa3f229e28bc625",
-  "filesRecovered": 11,
-  "rawHashesChecked": 9,
-  "candidateUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e",
-  "fullDiffSha256": "21af291e7f95a7fff0143877a7efa46629303c53dafb711acdde86b09437e35a",
-  "scope": "report/privateunitproposal only, Rootfrozen19d unchanged"
-}

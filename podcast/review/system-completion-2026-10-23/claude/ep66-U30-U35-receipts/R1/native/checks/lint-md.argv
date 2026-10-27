@@ -1,2 +1,0 @@
-cwd=/home/user/jcv-podcast/podcast
-node tools/lint-deliverable.mjs review/ep66-recording-2026-10-23/ep66/broadcast-script.md

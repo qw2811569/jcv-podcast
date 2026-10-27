@@ -1,1 +1,0 @@
-setpriv --reuid=1001 --regid=1002 --clear-groups --reset-env /usr/bin/env HOME=/srv/obs/home1001 PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py

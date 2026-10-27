@@ -1,1 +1,0 @@
-node --test --test-concurrency=1 podcast/tools/lib/research-news-sources.test.mjs podcast/tools/collect-research-news.test.mjs

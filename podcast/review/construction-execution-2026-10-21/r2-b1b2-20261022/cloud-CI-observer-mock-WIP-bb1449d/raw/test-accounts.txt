@@ -1,2 +1,0 @@
-ciu:x:1001:1002::/srv/obs/home1001:/bin/sh
-ci995:x:995:986::/srv/obs/home995:/bin/sh

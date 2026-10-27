@@ -1,9 +1,0 @@
-{
-  "at": "2026-10-22T12:37:11.528613+00:00",
-  "head": "9f6e42292c291f3f91809ff5d25d97ff22c2af26",
-  "parent": "c2bd2935abf1a2e40db8ab6b2f8f00d151348a03",
-  "docSha256": "b52f5597066b8fe35c91b5e63656a10d626b5c67aec4cbd38911520ceb3cac70",
-  "fullDiffSha256": "9fbc8189dbac1c9422025a05d9720ccdd028e94da218507c51a5fe9daf5a9ebc",
-  "scope": "operations preparation only; no operator-release approval or runtime change",
-  "fullRead": true
-}

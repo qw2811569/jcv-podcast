@@ -1,8 +1,0 @@
-{
-  "at": "2026-10-22T10:52:18.232271+00:00",
-  "commit": "7c4eee5264acb2778d7ae8f640d529019b128660",
-  "allFilesRecovered": 11,
-  "hashesChecked": 10,
-  "fullDiffSha256": "f51d42f15945d4a83d6639588f5b0d337afab7606578043f5359182b7f83c847",
-  "scope": "independent existing before/after raw; no rerun or source change"
-}

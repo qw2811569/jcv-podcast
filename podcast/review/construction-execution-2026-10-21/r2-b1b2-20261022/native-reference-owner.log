@@ -1,6 +1,0 @@
-test_reference_survives_start_stop_and_releases_only_owned_connection (__main__.NativePrivateTests.test_reference_survives_start_stop_and_releases_only_owned_connection) ... ok
-
-----------------------------------------------------------------------
-Ran 1 test in 1.665s
-
-OK

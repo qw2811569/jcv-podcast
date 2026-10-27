@@ -1,1 +1,0 @@
-三項source修正已明確收斂，Root與Pi/獨立兩審都已留原件，不增加scope。請先交目前新source/tests小checkpoint及三個同點 after 收據，即使全量mutation仍在跑也明確WIP先push，Root可同步原consumer驗證和兩審窄delta；你繼續完成其餘回歸，不等Root回覆。長matrix仍由Root在freeze後唯一一次安排。現有73a0c10測試補件與12mutants Root已全文讀並合，source536已確認的三缺口不能以該測試綠替代。無需處理其他N1–N5或重開已接受設計。

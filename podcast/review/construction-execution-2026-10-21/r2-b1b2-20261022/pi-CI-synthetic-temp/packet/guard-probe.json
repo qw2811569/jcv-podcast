@@ -1,9 +1,0 @@
-DECLARED_SYNTHETIC_OWNER chenkuichen/1001; ACTUAL_OS_UID 1001
-{
- "ok /tmp": "GUARD_PASSED_THEN TypeError:RootOwnerRunner.__init__() missing 2 required keyword-only a",
- "outside /tmp": "SYNTHETIC_OWNER_SCOPE",
- "mode 0755": "SYNTHETIC_OWNER_SCOPE",
- "no SYNTHETIC- prefix": "SYNTHETIC_OWNER_SCOPE",
- "wrong marker": "SYNTHETIC_OWNER_SCOPE",
- "symlink marker": "SYNTHETIC_OWNER_SCOPE"
-}

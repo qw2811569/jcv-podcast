@@ -1,8 +1,0 @@
-{
-  "ticket": "C04-C05-event-runtime-scope",
-  "task_id": "task_e_6adb4594a5388323bc25f78c77b14348",
-  "at": "20261023T113340Z",
-  "exit": 1,
-  "stdout_sha256": "b4d1e3d4c39f712ccf2189b76be237ec49b0f992ad31a51b5d49109f6d81ba80",
-  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-}

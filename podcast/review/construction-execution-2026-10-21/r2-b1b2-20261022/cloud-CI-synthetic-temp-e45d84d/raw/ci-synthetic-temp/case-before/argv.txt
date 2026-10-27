@@ -1,2 +1,0 @@
-setpriv --reuid=1001 --regid=1002 --clear-groups --reset-env /usr/bin/env HOME=/tmp/rc/home PATH=/usr/bin:/bin TMPDIR=/srv/rc-job/tmp TMP=/srv/rc-job/tmp TEMP=/srv/rc-job/tmp /usr/bin/python3 -I -B scripts/friday-operator/run-checks.py
-cwd=/tmp/rc/before

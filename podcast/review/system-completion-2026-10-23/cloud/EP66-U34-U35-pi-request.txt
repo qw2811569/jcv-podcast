@@ -1,7 +1,0 @@
-承接本次真正thread 83872484-a56a-44b3-85e0-bdb1ca3cb253（root已由native structuredContent核到，不是你猜的）。只在你原cwd的 cloud/EP66-U32-GTC-pi-research/ 追加一份≤16KiB U34-U35-addendum.md及manifest，不改原report/receipts、不碰稿件/程式/Git、不再fetch/模型/ASR，沿你剛核原件與root交接即可。
-owner新U34：「我聽到別的頻道說 緯創在這次被黃仁勳稱讚，只為他服務，專心做機櫃，不像廣達跟鴻海。這樣的公司很純粹，加上現在出貨從過往的四個月壓縮到兩週，而且一次出七台機櫃。
-你看這就是深度，這就是有技巧的敘述方式」
-U35：「講解一個數字或者公司厲害時，要比較同業比較過往，講解突破時要講解過去跟現在的瓶頸，這種技術突破會帶來怎樣的改變，如何撼動產業或者改善人的生活」
-root獨立primary worker最後核讀：官方Berlin真fullvideo v-NGxyPjcrE/DSX段R3x_MFzpUTQ由官方實連，但實際字幕URL200/0bytes、get_transcript400 FAILED_PRECONDITION；通用transcript.md其實3/16不是柏林10/21。沒有可驗Wistron praise exactquote/只為NVIDIA/七台/4months→2weeks；DSX新聞稿已驗六個月→最快14days且preparedsite/early2027delivery。不要直接否定owner聽到，精確分開『另一段原話未取到』與『已驗官方機制』。
-請直接給真Claude可採用的本集結構建議：一個有深度的比較(同層同期間、無資料時不排名)、過去瓶頸→現在改法→仍存瓶頸、對整合廠/電源/冷卻分工成本與議價影響(推論標語氣)、最靠近人的生活/客戶影響(不要牽強許諾醫療/房價/立刻降費)、如何在既有三件法說問題收尾、不把source缺口內部流程唸進公眾稿。
-給可驗的『達標/不達標』例子及必要反證，限定此集編輯研究不做U33稿後原因調查、不新增工程gate或數字，不重寫整集、不升交易優先。回覆短交付pin即可。

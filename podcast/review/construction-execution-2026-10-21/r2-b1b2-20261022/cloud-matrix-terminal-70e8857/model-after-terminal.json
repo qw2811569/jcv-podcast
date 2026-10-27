@@ -1,9 +1,0 @@
-{
-  "at": "2026-10-22T09:48:09.545792+00:00",
-  "sessionId": "session_014ssXXWA8Muu1wDgc3uyMPS",
-  "workerStatus": "idle",
-  "environmentKind": "anthropic_cloud",
-  "lastServedModel": "claude-opus-5-5",
-  "noLocalInference": true,
-  "reportCommit": "70e88577e384cee21450d95a752c59c4ef4adc65"
-}

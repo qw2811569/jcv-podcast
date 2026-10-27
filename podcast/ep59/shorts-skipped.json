@@ -1,8 +1,0 @@
-{
-  "episode": "ep59",
-  "decided_by": "Codex",
-  "decided_at": "2026-10-02T11:41:15.222816+00:00",
-  "reason": "本輪是未經人耳校稿的機器逐字稿；候選內含未解專有名詞、數字與替換字元，沒有安全的已核短影音字幕。零支，依 short-video-tagging.md 寧缺勿濫；候選保留待後製，不冒充正式選段。",
-  "transcript_timing_sha256": "004b78950d76d435bf74f51a7e212b3f203dea6e1246551e50091b8a55b7b564",
-  "status": "no_safe_confirmed_candidate_this_pass"
-}

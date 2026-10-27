@@ -1,8 +1,0 @@
-{
-  "argv": [
-    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
-    "/tmp/c10-u29-pi-cz1pyxiz/probe.mjs",
-    "/tmp/c10-u29-pi-cz1pyxiz/cases.json"
-  ],
-  "cwd": "/tmp/c10-u29-pi-cz1pyxiz"
-}

@@ -1,7 +1,0 @@
-{
-  "at": "2026-10-21T17:21:43.610970+00:00",
-  "remoteHead": "0836a17a5b20cb32dbcb2854761250a9cbadf4e8\trefs/heads/p3/b3-r2-completion-20261022",
-  "prs": [],
-  "commitUrl": "https://github.com/qw2811569/jcv-podcast/commit/0836a17a5b20cb32dbcb2854761250a9cbadf4e8",
-  "draftPending": "pull_request triggers full CI even for draft; no early dispatch while native source/manifest/design still unaccepted"
-}

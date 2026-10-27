@@ -1,1 +1,0 @@
-原e35 matrix仍沿原batch，請回收原typed72的終局，或先交原PID存活/elapsed/當前最後case的真小收據；不重跑。Root第一輪專用CI兩個fail已保存：fast runtime600s exit124（另Cloud在做診斷），operator workflow Root查錯ControlGroup interface已靜態+真Devbus定位。Native6及20tests尚無變動，原矩陣仍要完成且照實記sourcee35。請先完成原矩陣report/seal-after/raw commit/push，後面Root會給很窄CI差分請你獨立審，不要現在重開任何suite或改Native6/sourcepins。

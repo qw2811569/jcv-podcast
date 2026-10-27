@@ -1,1 +1,0 @@
-{"tier": "actual root-owner sealed observer dispatch; read-only native bus; no full-native acceptance", "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5", "names": [], "noManagerMutationRequested": true, "proofReturned": false, "refusal": "UNIT_NOT_LOADED", "sourceStable": true, "wireReachedObserver": true}

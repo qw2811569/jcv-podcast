@@ -1,7 +1,0 @@
-argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_transaction.py
-cwd: /tmp
-start: 2026-10-22T09:11:54.238765692Z
-testSha256: 409bf8e7435b23691e6552d35d7376c69120fc3631f1c92fcd30d9b8c82c61b1
-end: 2026-10-22T09:12:04.152558148Z
-exit: 0
-logSha256: 73d8be5037904ee3712d2f2444f71117b66478c9b5dd63be144cb33a4bcf8b7d

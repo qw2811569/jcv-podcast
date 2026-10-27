@@ -1,7 +1,0 @@
-argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_retire_activation.py
-cwd: /tmp
-start: 2026-10-22T09:11:54.228017671Z
-testSha256: c7eae2a55f7e5fbfb1c0736d2452a7d2baac5c62b51feb2e35a432cda93ace99
-end: 2026-10-22T09:11:57.020223299Z
-exit: 1
-logSha256: 90890393b986bf9b24bb42cf7f1edb3013820da7a3ca3fe382049d79709dca7d

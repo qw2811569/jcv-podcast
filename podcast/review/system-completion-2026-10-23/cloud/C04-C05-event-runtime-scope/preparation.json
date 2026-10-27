@@ -1,8 +1,0 @@
-{
-  "ticket": "C04-C05-event-runtime-scope",
-  "head": "88941b309ff3161d41cd8e31b8104f0bc083a9fa",
-  "branch": "p3/system-completion-20261023",
-  "prompt_sha256": "cc864af1441c28675d96fbcc89438788b273484edd2234b21322db6ac5743c83",
-  "mutable_directory": "podcast/review/system-completion-2026-10-23/cloud/C04-C05-event-runtime-scope",
-  "source_mutations_allowed": false
-}

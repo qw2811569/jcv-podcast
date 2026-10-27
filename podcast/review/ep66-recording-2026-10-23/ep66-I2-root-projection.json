@@ -1,8 +1,0 @@
-{
-  "command": "root actual visibleLines projection against final I2",
-  "exit": 0,
-  "md_sha256": "4831f963d979dedd0262b0f1fae8b1b7fc59d3c4f1c3fd5e1500745f905722e5",
-  "txt_sha256": "2a10bc9adaf27e1888e7fe8989b0bcad5a661a3634db8c040498d525609104e1",
-  "projection_bytes": 10205,
-  "byte_identical": true
-}

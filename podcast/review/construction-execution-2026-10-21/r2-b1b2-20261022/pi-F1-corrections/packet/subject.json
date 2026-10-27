@@ -1,9 +1,0 @@
-{
-  "base": "446acef646f6ae94df8fc1aeb5a2bbcbf64fc684",
-  "head": "9c7621d96a6ffa2263df0410c59fa2b55c937bd2",
-  "rootWorktreeHead": "34444029d477580843cfa071e5cd8bac0644bd35",
-  "unchangedSystemd": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
-  "unchangedTransaction": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
-  "pins": "intentionally stale pending root acceptedfinalsource repin",
-  "graph": "missingnative, exactsource fallback"
-}

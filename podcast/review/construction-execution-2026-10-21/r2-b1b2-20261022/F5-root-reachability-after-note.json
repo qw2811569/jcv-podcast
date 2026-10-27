@@ -1,8 +1,0 @@
-{
-  "receipt": "F5-root-reachability-after.json",
-  "originalSubjectLabel": "5e0b93f6ca98b266c6a1c33b759ca1b85131a89e",
-  "correction": "subject denotes original counterexample checkpoint, not current implementation. Use exact sourceBefore/sourceAfter hashes for tested code. This is synthetic authority/component only.",
-  "actualTestedHelperSha256": "63cab7184111ac6ed0749de96b22e9e94360a6fdbe4f7274c48dc209c2368ce2",
-  "manifestDirectPathRefusal": "Actual development path mode0664 fails custody. Size-only correction isolated using same bytes at mode0644 in F5-manifest-bound-controlled.json; original path permissions untouched.",
-  "nativeAccepted": false
-}

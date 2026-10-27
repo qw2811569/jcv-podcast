@@ -1,9 +1,0 @@
-{
-  "at": "2026-10-22T04:45:24.618884+00:00",
-  "status": "ACCEPT_NARROW_B4_AND_FIXTURE",
-  "rootReadFullPiReview": true,
-  "rootReadFullIndependentCloudReview": true,
-  "independentReviewCommit": "b2ccec12a4633ceef752dd7a46f8c03596bc6446",
-  "sourceTransaction": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
-  "wholeNativeAccepted": false
-}

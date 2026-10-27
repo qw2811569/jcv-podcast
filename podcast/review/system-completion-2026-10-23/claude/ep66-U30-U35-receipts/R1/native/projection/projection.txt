@@ -1,7 +1,0 @@
-formatter=podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/projection/formatter.mjs sha256=0e4dcab08045b88885df628042d28541bcca898e6d410972783db64161970a9a
-parser=podcast/tools/lib/recording-draft-parser.mjs sha256=3da67161e1bb1bf84f361cb15e0efeeefa4cfaf0d1d571641c9f54b800295325 (8cc blob: 3da67161e1bb1bf84f361cb15e0efeeefa4cfaf0d1d571641c9f54b800295325)
-[before] cwd=/home/user/jcv-podcast argv=node podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/projection/formatter.mjs <scratch>/base.md (git show 8cc62bc4:podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md)
-  exit=0 stderr_bytes=0 out_bytes=13176 out_sha=356557344c97d2d17de2d062a9ef2078711641e26dd8a5da891a2b027e99f314 cmp_vs_8cc_TXT=IDENTICAL
-[after] cwd=/home/user/jcv-podcast argv=node podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/projection/formatter.mjs podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
-  exit=0 stderr_bytes=0 out_bytes=13302 out_sha=f6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67 cmp_vs_committed_TXT=IDENTICAL
-note: committed TXT was written by the first after-run (stdout redirect to scratch, then cp); this second run is the verification.

@@ -1,1 +1,0 @@
-請執行本輪新授權C08 R2 work order，source作者只你這個真Codex Cloud task。先讀 podcast/review/system-completion-2026-10-24/C08/work-order.md 與 reference-pins.json，逐條完成並留原件。你不是唯一工作者，不回退別人，不開子代理/模型/Claude/Pi。舊退件與0 further是歷史，本輪新授權可修，不能改簽舊REJECT。production限六allowlist、新evidence限C08目錄；保current accepted C06 author delta，只port C08功能並修H1 explicit historical receipt順序。

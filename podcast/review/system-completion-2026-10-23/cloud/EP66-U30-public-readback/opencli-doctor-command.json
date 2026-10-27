@@ -1,9 +1,0 @@
-{
-  "argv": [
-    "opencli",
-    "doctor"
-  ],
-  "exit": 0,
-  "stdout_sha256": "0e6008d6509f5f1b58e6aeb50a57ef683e8bc06bd7290862f25a4dcc8220cbe9",
-  "stderr_sha256": "e4dca652c8dfec4e324edbcefc19bba47a4663f6bc0cc632e1bd551300f26a44"
-}

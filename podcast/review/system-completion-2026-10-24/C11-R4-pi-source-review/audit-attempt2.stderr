@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-R4-pi-source-review/audit.py", line 207, in <module>
-    elif mode=='audit':write('audit.json',audit());print('PASS: read-only evidence audit; no product executions')
-                                          ^^^^^^^
-  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/C11-R4-pi-source-review/audit.py", line 125, in audit
-    assert sha(old[:a])==seal['outsidePrefixSha256'] and sha(old[b:])==seal['outsideSuffixSha256']
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError

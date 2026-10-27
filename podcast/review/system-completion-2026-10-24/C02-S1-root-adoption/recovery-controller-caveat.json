@@ -1,9 +1,0 @@
-{
-  "stage": "post-native-apply metadata source-pins enumeration",
-  "controller_error": "FileNotFoundError: optional allowed podcast/tools/lib/market-closure.test.mjs does not exist",
-  "native_apply_count": 1,
-  "product_failure": false,
-  "reason": "Cloud author legitimately put 5 named S1 tests in existing closure-witness.test.mjs, leaving optional new test nonexistent, as author report explicitly states.",
-  "correction": "Record nonexistence in pins; finish metadata on existing unchanged candidate after rechecking all native old/new blobs. No patch reapply, source change, or assertion change.",
-  "focused_adjustment": "Use two existing direct test files; do not create fake new test or count missing file as product failure."
-}

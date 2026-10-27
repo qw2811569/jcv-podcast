@@ -1,8 +1,0 @@
-test_c1_file_only_after_boundary_passes_on_real_observer_before_single_ref (__main__.ObserverChainTypedTests.test_c1_file_only_after_boundary_passes_on_real_observer_before_single_ref) ... ok
-test_c1_missing_nosuchunit_witness_refuses (__main__.ObserverChainTypedTests.test_c1_missing_nosuchunit_witness_refuses) ... ok
-test_c1_unexpected_known_fragment_still_refuses (__main__.ObserverChainTypedTests.test_c1_unexpected_known_fragment_still_refuses) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 89.234s
-
-OK

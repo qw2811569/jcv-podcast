@@ -1,9 +1,0 @@
-{
-  "podcast/tools/prepare-industry-map.mjs": "79415f36a038b39b1638d42389c30f56c662e8c5d17e62f7bd314fc41570b2f0",
-  "podcast/tools/run-cowork-handoff.mjs": "82ef64620ace7a21e99e0f118a6e6592e52a6a6377bd0358d1c001c930e79960",
-  "podcast/tools/check-recording-ready.mjs": "731fe5b93c5b4bb78bee329d3348d803a0b39106e3ff3649c5956d24f984a476",
-  "package.json": "816fc589b8a8e17a195d4e007c1ad13aaa53a8613faca391b39356f32218ef4b",
-  "podcast/tools/send-imap-alert.mjs": "dab1f150651070134550ea1fc727e77b6b7b5bbf40e9f0fda1cc0c4ba018d7e7",
-  "podcast/tools/serve-imap-alert.mjs": "934c30c590de040775a8780a190d59883674cffe8adc9def142ce915691ce042",
-  "podcast/tools/lib/imap-alert-client.mjs": "fada6aec7a55dfd47447b29d33c182e45100bcd3982d61a2da0995318a975f4e"
-}

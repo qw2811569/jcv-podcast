@@ -1,7 +1,0 @@
-argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_git_ff.py
-cwd: /tmp
-start: 2026-10-22T09:11:54.233393450Z
-testSha256: b22cae443cc64e8c710fb171bd1f52017265c735920964c7a421d68afdfc3446
-end: 2026-10-22T09:12:03.132614241Z
-exit: 0
-logSha256: 4abf0d542a0219d9796a4647f9235dc308fad30f2e8992977f2179e2123e31de

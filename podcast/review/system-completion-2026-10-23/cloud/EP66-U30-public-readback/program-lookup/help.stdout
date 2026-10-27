@@ -1,7 +1,0 @@
-usage: public-release-context.py [-h] [--podcast-dir PODCAST_DIR] --episode
-                                 EPISODE
-
-options:
-  -h, --help            show this help message and exit
-  --podcast-dir PODCAST_DIR
-  --episode EPISODE

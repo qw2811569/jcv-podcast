@@ -1,9 +1,0 @@
-<anonymous_script>:103
-function makeWedFixture(t, { slotMismatch = false } = {}) {
-^^^^^^^^
-
-SyntaxError: Unexpected token 'function'
-    at new Function (<anonymous>)
-    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1-pi-review/G1.mjs:68:15
-
-Node.js v24.13.1

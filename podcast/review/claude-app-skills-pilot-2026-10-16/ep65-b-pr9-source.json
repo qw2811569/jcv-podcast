@@ -1,8 +1,0 @@
-{
-  "url": "https://github.com/qw2811569/jcv-podcast/pull/9",
-  "head_sha": "dde2e82ab632fe915d984c9cb7cde2637649dc28",
-  "editorial_file_sha256": "1b38dcd3ac97a71ef1ca9771f520670159512693b13b0206663dd39b1e50fc38",
-  "repetition_section_sha256": "7db05e1578e2f18bfd848045701683f6afc62ccf2573f16896598a5022bccd3b",
-  "retrieved_at": "2026-10-17T17:24:36.653308+00:00",
-  "source": "gh pr diff 9 plus gh api contents at exact head"
-}

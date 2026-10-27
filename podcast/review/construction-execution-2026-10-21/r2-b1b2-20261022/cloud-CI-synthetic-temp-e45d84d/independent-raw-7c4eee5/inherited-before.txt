@@ -1,4 +1,0 @@
-total 12
-drwx------ 2 p3owner p3owner 4096 1792665798 .
-drwxr-xr-x 3 p3owner p3owner 4096 1792665798 ..
--rw-r--r-- 1 p3owner p3owner    9 1792665798 sentinel

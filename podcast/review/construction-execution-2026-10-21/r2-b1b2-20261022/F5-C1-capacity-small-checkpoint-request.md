@@ -1,1 +1,0 @@
-Root看metadata capacitytests已green、正做70版RED→mutants。請先commit/push目前新source/tests+同點before/after的小checkpoint，不等全量mutants跑完；你繼續跑mutation並另交raw，Root/Pi/獨立審可平行先看capacity delta。Root不會未接受就pin/freeze，無長matrix/CI/VM。Rootfixture-only1ed519efc6ed96d22eb50cd198f32a6a11e6797a已push，32+/7- hunks請保留；Root182全PASS/FD4→4，不改任何productionbytes，下一整合時會合你的新capacitytest方法。

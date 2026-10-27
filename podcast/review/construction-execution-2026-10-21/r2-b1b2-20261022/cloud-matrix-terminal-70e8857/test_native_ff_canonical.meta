@@ -1,7 +1,0 @@
-argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_ff_canonical.py
-cwd: /tmp
-start: 2026-10-22T09:11:54.221299762Z
-testSha256: bb1ee401e6eab6d88c30baa810a1f768435fb30709898a47ba0eea21e41ae630
-end: 2026-10-22T09:12:01.768704082Z
-exit: 0
-logSha256: 89d87e11b99ce776b2388bff4d89205aac15c086e14ae8d08ff17212a9778097

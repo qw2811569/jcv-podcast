@@ -1,9 +1,0 @@
-{
-  "id": "7096446957219234790",
-  "name": "operation-1792670985569-65e6cbd4b4379-3eb8cbe3-7e416192",
-  "status": "DONE",
-  "operationType": "setMetadata",
-  "targetLink": "https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/zones/asia-east1-b/instances/jcv-ci-1",
-  "startTime": "2026-10-22T05:09:45.872-07:00",
-  "endTime": "2026-10-22T05:09:46.102-07:00"
-}

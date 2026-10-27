@@ -1,7 +1,0 @@
-argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_trust.py
-cwd: /tmp
-start: 2026-10-22T09:11:54.317703670Z
-testSha256: f33f5bd33e3210079286116ce05dab5ab5fdfa3be260f649c36f5b9f2b17ec8e
-end: 2026-10-22T09:11:59.818728587Z
-exit: 0
-logSha256: f9817109c6630660642aac4437dbd5c4701c9d895bee9989fb86a9784d107997

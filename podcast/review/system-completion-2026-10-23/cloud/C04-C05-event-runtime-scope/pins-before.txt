@@ -1,3 +1,0 @@
-base=88941b309ff3161d41cd8e31b8104f0bc083a9fa
-branch=codex/c04-c05-event-runtime-scope
-head_before=88941b309ff3161d41cd8e31b8104f0bc083a9fa

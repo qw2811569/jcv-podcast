@@ -1,8 +1,0 @@
-test_predictor_cannot_adopt_foreign_dirty_state (__main__.CanonicalFF.test_predictor_cannot_adopt_foreign_dirty_state) ... ok
-test_same_bytes_foreign_index_inode_refuses_before_sealing (__main__.CanonicalFF.test_same_bytes_foreign_index_inode_refuses_before_sealing) ... ok
-test_sealed_ff_replay_matches_independent_complete_canonical_private_capture (__main__.CanonicalFF.test_sealed_ff_replay_matches_independent_complete_canonical_private_capture) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 4.100s
-
-OK

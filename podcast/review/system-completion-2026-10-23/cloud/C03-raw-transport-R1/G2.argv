@@ -1,1 +1,0 @@
-["/root/.nvm/versions/node/v22.22.2/bin/node", "--permission", "--allow-fs-read=/workspace/jcv-podcast", "--allow-fs-read=/tmp/c03-r1-sujluo39", "--allow-fs-write=/tmp/c03-r1-sujluo39", "/workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1/probe.mjs", "G2", "/workspace/jcv-podcast", "/tmp/c03-r1-sujluo39"]

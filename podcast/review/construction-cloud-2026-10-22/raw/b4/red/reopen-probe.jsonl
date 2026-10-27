@@ -1,2 +1,0 @@
-{"adopted": true, "kernelLockWithReplacementFd": {"access": "WRITE", "end": "EOF", "inodeKey": "fe:00:722450", "pid": 729, "scope": "ADVISORY", "start": "0", "type": "FLOCK"}, "source": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e"}
-{"adopted": false, "refused": "LEASE_KERNEL_LOCK_IDENTITY", "source": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e"}

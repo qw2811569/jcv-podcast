@@ -1,8 +1,0 @@
-13775 d3ab6503929234193c50a59be87dedbb021ad4164adf5bd9131267045fe98387 podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
-13302 f6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67 podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt
-56084 38d259e364995eca49de3fafb2e0d5d19ef46d92b5779998688ade0ead4e9b61 podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md
-5884 fccb54a30497af8f93ceb1db228e8e2528e198f399a6fe3b8d1764472638d9cc podcast/review/ep66-recording-2026-10-23/ep66/title-and-description.md
-5683 5e4c6cc512a9c093357b8af045f780f0a148a21ad19463aea2d641d3b36ecff6 podcast/review/ep66-recording-2026-10-23/ep66/recording-guide.md
-24428 e11db2bf41dd9bc95108c301704aeb20a660c30e6bdaf8148cd1bbd528f98d6c podcast/review/ep66-recording-2026-10-23/ep66/sources.json
-5317 346a1a59dfa14119c8d9751b198afe3b95876b4e590be4dbb2cc1856c6d1fdcb podcast/review/ep66-recording-2026-10-23/ep66/U30-prior-calls-internal-draft.md
-candidate-review prefix49221 sha=97207bd983463f0b5b525ed23a43c6365f4898ac530347027628e4d4fb08b63e
