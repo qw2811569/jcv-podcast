@@ -1,0 +1,51 @@
+{
+  "schema": "ci-wrapper-selftest-narrow-source-revision/v3",
+  "status": "SOURCE_ONLY_PENDING_ROOT_REVIEW_NO_GO",
+  "recorded_utc": "2026-10-27T12:41:23.537098+00:00",
+  "scope": "CI_CAPTURE_WRAPPER_V1",
+  "changed_owner_paths": [
+    "podcast/tools/test-desktop-ci-contracts.test.mjs"
+  ],
+  "new_test_pin": {
+    "path": "podcast/tools/test-desktop-ci-contracts.test.mjs",
+    "bytes": 54848,
+    "sha256": "73e988865e6269c957436e984efe3b0d8b1d129231859bb07d9c16999775dcca"
+  },
+  "old_test_pin": {
+    "bytes": 47578,
+    "sha256": "835308ef2bcc02755ab8d1973edb726b6c2378eb18cb176304d4a8a586f86db1"
+  },
+  "mods": [
+    {
+      "id": "P1_SETUP",
+      "delta": "Fixture mkdtemp/chmod/mkdir/read/write/Git setup wraps original errors as HarnessError with cause and sets global stop. Context registers roots before later setup, marks setupIncomplete/retain; native IO anywhere in setup/proof cannot become EXPECTED_RED."
+    },
+    {
+      "id": "P1_ACTUAL_T_CATALOG",
+      "delta": "Every run seals catalog raw bytes from git show actualHEAD:fixedCATALOG_PATH before spawn. Decoder receives this deep-frozen actualT catalog, process proof binds T/bytes/SHA; original C policy and strict wrapper decoder are unchanged, so selector/expected tamper reaches real MANIFEST_POLICY_DRIFT."
+    },
+    {
+      "id": "P1_PROOF_AND_RETENTION",
+      "delta": "Per-item process/stdout/stderr and available local/payload proof attempts preserve first error and every secondary; index/operation/inventory/readback occur before cleanup. Any setup/proof/reap uncertainty is HARNESS/retain/globalstop. Inner real H1 direct/adopted finalization is checked before capsule eligibility; cap case may use already-saved actual local receipt. Failure status index cannot remain PASS after a reported IO error."
+    }
+  ],
+  "frozen_other_owners": {
+    "podcast/tools/test-desktop-ci-contracts.mjs": {
+      "bytes": 34948,
+      "sha256": "dcdb57ab0337d92b5ec652cc00ea3252cf4e315dcfa655ab4c4cb0e138d38bb4"
+    },
+    "scripts/ci/desktop-ci-capture-adapter.py": {
+      "bytes": 45026,
+      "sha256": "732d21f942d9c6219319ef273c9ec9b7bac9fafdc929b068ee02ddeaf76de7d6"
+    }
+  },
+  "unchanged_case_ids": 12,
+  "unchanged_goldens": 2,
+  "original_cap": {
+    "max_dev": 4,
+    "dev_used": 0,
+    "unique_final": 1,
+    "final_used": 0
+  },
+  "all_source_controller_Node_AST_compile_import_probe_test_CI_models_API": 0
+}

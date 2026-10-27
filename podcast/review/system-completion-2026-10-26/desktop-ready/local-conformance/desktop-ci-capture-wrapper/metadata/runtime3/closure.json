@@ -8383,8 +8383,12 @@
   "scope_limit": "Only helper 12 IDs/2 mechanism goldens. Readonly H1 native12 selectors/dependencies are not run; final production12/124/8 catalog remains Root pending.",
   "no_external_workspace": true,
   "node_runtime_not_executed": true,
-  "runtime_revision": 2,
+  "runtime_revision": 3,
   "inherited_exact_nonowners": 415,
-  "source_only_revision_file": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-ci-capture-wrapper/metadata/runtime2/source-revision.json",
-  "new_non_builtin_imports": []
+  "source_only_revision_file": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-ci-capture-wrapper/metadata/runtime3/source-revision.json",
+  "new_non_builtin_imports": [],
+  "unchanged_runtime2_paths": 417,
+  "changed_owner_paths": [
+    "podcast/tools/test-desktop-ci-contracts.test.mjs"
+  ]
 }

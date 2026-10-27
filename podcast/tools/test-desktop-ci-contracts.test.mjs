@@ -27,6 +27,17 @@ function bounded(promise, milliseconds) {
     .finally(() => clearTimeout(timer))
 }
 class HarnessError extends Error {}
+const nativeIO = new Set(['ENOSPC', 'EACCES', 'EPERM', 'EROFS', 'EIO', 'ENOENT', 'ENOTDIR', 'EISDIR', 'EMFILE', 'ENFILE', 'ENOMEM', 'EFBIG', 'EDQUOT', 'EEXIST', 'EBUSY', 'ENOTEMPTY', 'EPIPE', 'ENXIO', 'ENODEV', 'ETIMEDOUT', 'ESRCH'])
+function errorRecord(error) {
+  return { name: error?.name, code: error?.code, message: error?.message ?? String(error), stack: error?.stack,
+    cause: error?.cause ? { name: error.cause.name, code: error.cause.code, message: error.cause.message, stack: error.cause.stack } : null,
+    secondary: error?.secondary ?? [] }
+}
+function setupFailure(error, phase) {
+  launchStopped ??= phase + ': ' + (error.message ?? String(error))
+  if (error instanceof HarnessError) return error
+  return new HarnessError(phase + ': ' + error.message, { cause: error })
+}
 const FIXED_READS = [
   '.github/workflows/podcast-ci.yml', '.github/workflows/friday-operator-ci.yml',
   'scripts/ci/p3-wake.py', 'scripts/ci/p3-guest.py', 'scripts/ci/jcv-p3-ci-runner.service',
@@ -178,6 +189,7 @@ print('real direct Python exit7 before unsafe export');sys.exit(7)
 }
 
 function fixture(mode = 'normal', register) {
+  try {
   const root = fs.mkdtempSync('/tmp/ci-wrapper-fixture-')
   register(root) // Register the real resource before every later fallible setup.
   fs.chmodSync(root, 0o700)
@@ -218,6 +230,7 @@ function fixture(mode = 'normal', register) {
   }
   write(root, CATALOG_PATH, json(catalog)); git(root, ['add', '--all']); git(root, ['commit', '-q', '-m', 'Root metadata T only'])
   return { root, mode, producer, C, T: git(root, ['rev-parse', 'HEAD']), catalog, policy, manifestPath }
+  } catch (error) { throw setupFailure(error, 'FIXTURE_SETUP') }
 }
 
 function tarMembers(gzip) {
@@ -299,8 +312,25 @@ function safeLocalFile(file, maximum = 134217728) {
   }
 }
 
+function actualCatalog(f) {
+  try {
+    const T = git(f.root, ['rev-parse', 'HEAD'])
+    const raw = git(f.root, ['show', T + ':' + CATALOG_PATH], undefined, true)
+    const value = JSON.parse(raw)
+    const freeze = item => { if (item && typeof item === 'object') { Object.values(item).forEach(freeze); Object.freeze(item) }; return item }
+    // This is the actual immutable T metadata, not an inherited fixture pin.
+    // The original C policy remains unchanged and the SUT must reject drift.
+    return { T, raw, catalog: freeze(value) }
+  } catch (error) { throw setupFailure(error, 'ACTUAL_T_CATALOG_SETUP') }
+}
+
 async function run(context, f) {
   if (launchStopped) throw new HarnessError('global launch stopped: ' + launchStopped)
+  let expected
+  try { expected = actualCatalog(f) }
+  catch (error) { context.setupIncomplete = true; context.retainRoots = true; throw error }
+  context.tryProof('ACTUAL_T_CATALOG_SAVE', () => context.save('run-' + context.runs + '.catalog.json', expected.raw))
+  if (context.proofIncomplete) throw new HarnessError('actual T catalog proof incomplete', { cause: context.firstFrameworkError })
   const argv = [process.execPath, path.join(f.root, WRAPPER)]
   const child = spawn(argv[0], argv.slice(1), { cwd: f.root, env: { PATH: path.dirname(process.execPath) + ':/usr/bin:/bin', HOME: '/nonexistent', LANG: 'C.UTF-8' }, stdio: ['ignore', 'pipe', 'pipe'] })
   const resource = { pid: child.pid, argv, root: f.root, started_utc: utc() }
@@ -309,7 +339,7 @@ async function run(context, f) {
   let exit, close, spawnError, own, observerError, watching = true, timedOut = false, swapped = null
   const exitPromise = new Promise(resolve => child.once('exit', (code, signal) => { exit = { code, signal }; resolve(exit) }))
   const closePromise = new Promise(resolve => child.once('close', (code, signal) => { close = { code, signal }; resolve(close) }))
-  const spawnPromise = new Promise(resolve => child.once('error', error => { spawnError = String(error); resolve({ spawnError }) }))
+  const spawnPromise = new Promise(resolve => child.once('error', error => { spawnError = errorRecord(error); resolve({ spawnError }) }))
   child.stdout.on('data', raw => chunks.push(Buffer.from(raw))); child.stderr.on('data', raw => errors.push(Buffer.from(raw)))
   const signalOwn = (pid, tick, signalName) => {
     const row = identity(pid)
@@ -368,6 +398,7 @@ async function run(context, f) {
     }
   }
   const observer = observe()
+  let runPrimary
   try {
     const settled = await bounded(Promise.race([closePromise, spawnPromise]), 180000)
     if (!settled) {
@@ -383,18 +414,22 @@ async function run(context, f) {
       }
     }
     await bounded(exitPromise, 1000)
-  } finally {
-    watching = false; await observer
+  } catch (error) { runPrimary = error; throw error }
+  finally {
+    watching = false
+    try { await observer } catch (error) { context.frameworkError('OBSERVER_SETTLE', error) }
     const residual = []
     for (const row of owned.values()) {
       try { const current = identity(row.pid); if (current?.start_ticks === row.start_ticks) residual.push(current) }
       catch (error) { residual.push({ pid: row.pid, unknown: String(error) }) }
     }
     resource.exit = exit; resource.close = close; resource.ended_utc = utc(); resource.residual = residual
-    context.object('run-' + context.runs + '.process.json', { ...resource, own, phases, owned: [...owned.values()], actions,
-      spawnError, timedOut, observerError: observerError?.message ?? null, C: f.C, T: f.T, root: f.root })
-    context.save('run-' + context.runs + '.stdout.bin', Buffer.concat(chunks))
-    context.save('run-' + context.runs + '.stderr.bin', Buffer.concat(errors))
+    if (observerError) context.frameworkError('OBSERVER', observerError)
+    context.tryProof('PROCESS_SAVE', () => context.object('run-' + context.runs + '.process.json', { ...resource, own, phases, owned: [...owned.values()], actions,
+      spawnError, timedOut, observerError: observerError ? errorRecord(observerError) : null, primary: runPrimary ? errorRecord(runPrimary) : null,
+      C: f.C, T: expected.T, catalog_bytes: expected.raw.length, catalog_sha256: sha(expected.raw), root: f.root }))
+    context.tryProof('STDOUT_SAVE', () => context.save('run-' + context.runs + '.stdout.bin', Buffer.concat(chunks)))
+    context.tryProof('STDERR_SAVE', () => context.save('run-' + context.runs + '.stderr.bin', Buffer.concat(errors)))
     context.runs++
     if (!exit || !close || residual.length || timedOut || observerError) {
       context.unreaped = true; launchStopped = 'OWNERSHIP_OR_OBSERVER_UNKNOWN'
@@ -402,10 +437,11 @@ async function run(context, f) {
       // stop all later launches; a direct leader wait is not descendant reap.
     }
   }
+  if (context.proofIncomplete) throw new HarnessError('proof IO incomplete; originals retained', { cause: context.firstFrameworkError })
   if (!own || !exit || !close || timedOut || observerError || spawnError || context.unreaped) throw new HarnessError('real wrapper identity/wait/census incomplete; UNKNOWN')
   const raw = Buffer.concat(chunks), stderr = Buffer.concat(errors)
   let decoded
-  try { decoded = decodeFrames(raw, f.catalog) }
+  try { decoded = decodeFrames(raw, expected.catalog) }
   catch (error) { throw new HarnessError('actual wrapper frames invalid: ' + error.message) }
   const handed = decoded.payloads.has('wrapper:handoff')
   if (handed) {
@@ -420,13 +456,26 @@ async function run(context, f) {
   if (capsule) {
     context.capsules.add(capsule)
     const exports = path.join(capsule, 'exports')
-    if (fs.existsSync(exports)) for (const name of fs.readdirSync(exports)) { context.save('local-exports/' + context.runs + '/' + name, safeLocalFile(path.join(exports, name))); context.savedLocalExports++ }
+    if (fs.existsSync(exports)) for (const name of fs.readdirSync(exports)) { if (context.tryProof('LOCAL_EXPORT_SAVE:' + name, () => context.save('local-exports/' + context.runs + '/' + name, safeLocalFile(path.join(exports, name))))) context.savedLocalExports++ }
     for (const name of ['context.json', 'adapter.frames-prefix.jsonl', 'failure-ledger.json', 'terminal-footer.json', 'node-setup-failure.json', 'node-failure.frames.jsonl']) {
-      if (fs.existsSync(path.join(capsule, name))) context.save('local-terminal/' + context.runs + '/' + name, safeLocalFile(path.join(capsule, name)))
+      if (fs.existsSync(path.join(capsule, name))) context.tryProof('TERMINAL_SAVE:' + name, () => context.save('local-terminal/' + context.runs + '/' + name, safeLocalFile(path.join(capsule, name))))
     }
   }
-  for (const [key, data] of decoded.payloads) context.save('inner/' + context.runs + '/' + key.replace(':', '/') + '.bin', data)
-  return { raw, stderr, exit, ...decoded, catalog: f.catalog, phases, swapped, process: resource, owned: [...owned.values()] }
+  for (const group of decoded.footer.groups) {
+    context.tryProof('INNER_REAP_PROOF:' + group.group_id, () => {
+      try {
+        const framed = decoded.payloads.get(group.group_id + ':group-receipt')
+        const detail = JSON.parse(framed ?? safeLocalFile(path.join(capsule, 'exports', group.group_id + '.receipt.json')))
+        if (group.supervisor_status === null && !group.execution_unknown) return // Explicitly never launched.
+        const final = detail.supervisor?.finalizer
+        if (!final?.complete || final.residual?.length || final.unknown_adopted?.length || final.direct_results?.length !== 1 ||
+            !final.direct_results.every(row => row.waited === true && Number.isInteger(row.exit))) throw new HarnessError('inner reap proof incomplete')
+      } catch (error) { context.unreaped = true; throw error }
+    })
+  }
+  for (const [key, data] of decoded.payloads) context.tryProof('INNER_SAVE:' + key, () => context.save('inner/' + context.runs + '/' + key.replace(':', '/') + '.bin', data))
+  if (context.proofIncomplete) throw new HarnessError('proof IO incomplete; originals retained', { cause: context.firstFrameworkError })
+  return { raw, stderr, exit, ...decoded, catalog: expected.catalog, phases, swapped, process: resource, owned: [...owned.values()] }
 }
 
 function receipt(result) { return JSON.parse(result.payloads.get('flow:group-receipt').toString()) }
@@ -466,8 +515,10 @@ function footerFailure(result, code) {
   assert.ok(ledger(result).some(row => row.code === code || row.detail?.message === code || row.detail?.code === code), code)
 }
 function commitMetadata(f, mutate) {
-  mutate()
-  git(f.root, ['add', '--all']); git(f.root, ['commit', '-q', '-m', 'own adversarial T metadata subcase'])
+  try {
+    mutate()
+    git(f.root, ['add', '--all']); git(f.root, ['commit', '-q', '-m', 'own adversarial T metadata subcase'])
+  } catch (error) { throw setupFailure(error, 'T_METADATA_SETUP') }
 }
 function changedManifest(f, mutate) {
   commitMetadata(f, () => {
@@ -631,53 +682,112 @@ const handlers = {
   },
 }
 
+function publishCaseIndex(file, value, caseId) {
+  const raw = json(value), pending = file + '.' + caseId + '.pending'
+  const fd = fs.openSync(pending, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600)
+  let primary
+  try { fs.writeFileSync(fd, raw); fs.fsyncSync(fd) }
+  catch (error) { primary = error; throw error }
+  finally { try { fs.closeSync(fd) } catch (error) { if (primary) (primary.secondary ??= []).push(String(error)); else throw error } }
+  fs.renameSync(pending, file)
+  const parent = fs.openSync(path.dirname(file), fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW)
+  let parentPrimary
+  try { fs.fsyncSync(parent) } catch (error) { parentPrimary = error; throw error }
+  finally { try { fs.closeSync(parent) } catch (error) { if (parentPrimary) (parentPrimary.secondary ??= []).push(String(error)); else throw error } }
+  if (!safeLocalFile(file, 33554432).equals(raw)) throw new HarnessError('case index readback drift')
+}
+
 for (const id of IDS) test(id, { concurrency: false }, async () => {
   const proof = process.env.PODCAST_NATIVE_PROOF_ROOT
   if (!proof || !path.isAbsolute(proof)) throw new HarnessError('Root absolute proof root required')
-  const directory = path.join(proof, id); fs.mkdirSync(directory, { mode: 0o700 })
+  const directory = path.join(proof, id)
+  try { fs.mkdirSync(directory, { mode: 0o700 }) }
+  catch (error) { throw setupFailure(error, 'CASE_PROOF_DIRECTORY_SETUP') }
   const artifacts = new Set()
   const context = { runs: 0, capsules: new Set(), extraRoots: new Set(), processes: [], savedLocalExports: 0,
-    fixture(mode) { return fixture(mode, root => this.extraRoots.add(root)) },
+    proofErrors: [], retainRoots: false, proofIncomplete: false, setupIncomplete: false,
+    fixture(mode) {
+      try { return fixture(mode, root => this.extraRoots.add(root)) }
+      catch (error) { this.setupIncomplete = true; this.retainRoots = true; throw error }
+    },
     save(relative, bytes) { write(directory, relative, bytes, 0o600); artifacts.add(relative) },
-    object(relative, value) { this.save(relative, json(value)) } }
-  let primary; let status = 'PASS'; const cleanup = [], secondary = []
+    object(relative, value) { this.save(relative, json(value)) },
+    frameworkError(phase, error) {
+      this.proofErrors.push({ phase, error: errorRecord(error) }); this.firstFrameworkError ??= error
+      this.proofIncomplete = true; this.retainRoots = true
+      launchStopped ??= phase + ': ' + (error.message ?? String(error))
+    },
+    tryProof(phase, action) {
+      try { action(); return true } catch (error) { this.frameworkError(phase, error); return false }
+    } }
+  let primary; let status = 'PASS'
+  const cleanup = [], secondary = []
   try {
     if (launchStopped) throw new HarnessError('GLOBAL_LAUNCH_STOP: ' + launchStopped)
     await handlers[id](context)
   } catch (error) {
     primary = error
-    status = error instanceof HarnessError || IDS.slice(0, 2).includes(id) ? 'HARNESS_ERROR' : 'EXPECTED_RED'
-    if (status === 'HARNESS_ERROR') launchStopped ??= error.message
+    status = error instanceof HarnessError || nativeIO.has(error.code) || context.proofIncomplete || context.setupIncomplete || IDS.slice(0, 2).includes(id) ? 'HARNESS_ERROR' : 'EXPECTED_RED'
+    if (status === 'HARNESS_ERROR') { context.retainRoots = true; launchStopped ??= error.message }
   } finally {
-    // Full streams/frames/local exports are already proof originals. Every
-    // fixture was registered at mkdtemp/spawn, before its fallible setup.
     for (const resource of context.processes) if (!resource.close) context.unreaped = true
-    if (context.unreaped) { status = 'HARNESS_ERROR'; launchStopped ??= 'UNKNOWN_UNREAPED' }
-    const roots = [...new Set([...context.extraRoots, ...context.capsules])]
-    for (const root of roots) {
-      if (context.unreaped) { cleanup.push({ root, retained: 'UNKNOWN_UNREAPED_NO_CLEANUP' }); continue }
-      try { fs.rmSync(root, { recursive: true }); cleanup.push({ root, removed: true }) }
-      catch (error) { status = 'HARNESS_ERROR'; cleanup.push({ root, error: String(error) }); secondary.push(String(error)) }
+    if (context.unreaped || context.proofIncomplete || context.setupIncomplete) {
+      status = 'HARNESS_ERROR'; context.retainRoots = true; launchStopped ??= 'PROOF_SETUP_OR_REAP_INCOMPLETE'
     }
-    try {
-      context.object('operation.json', { case_id: id, status, pid: process.pid, argv: process.argv, utc: utc(), cleanup,
-        primary: primary ? { name: primary.name, message: primary.message, stack: primary.stack, secondary: primary.secondary ?? [] } : null,
-        secondary, global_launch_stop: launchStopped, processes: context.processes,
-        source_ref: { path: SELF, sha256: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
-          locator: "handlers['" + id + "']", evidence_kind: 'mechanism fixture, not production suite acceptance' } })
-      context.object('inventory.json', { files: [...artifacts].sort() })
-    } catch (error) { status = 'HARNESS_ERROR'; secondary.push(String(error)); launchStopped ??= 'PROOF_SAVE_FAILED' }
+    const roots = [...new Set([...context.extraRoots, ...context.capsules])]
+    // Cold proof and the pre-cleanup operation are sealed BEFORE any root can
+    // be removed. A process save error cannot skip either original stream.
+    context.tryProof('OPERATION_SAVE', () => context.object('operation.json', {
+      case_id: id, status, phase: 'BEFORE_CLEANUP', pid: process.pid, argv: process.argv, utc: utc(),
+      cleanup_plan: roots.map(root => ({ root, retained: context.retainRoots, reason: context.retainRoots ? 'PROOF_SETUP_OR_REAP_INCOMPLETE' : 'REMOVE_ONLY_AFTER_PROOF_SEAL' })),
+      primary: primary ? errorRecord(primary) : null, secondary: context.proofErrors,
+      global_launch_stop: launchStopped, processes: context.processes,
+      source_ref: { path: SELF, sha256: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
+        locator: "handlers['" + id + "']", evidence_kind: 'mechanism fixture, not production suite acceptance' } }))
+    if (context.proofErrors.length) context.tryProof('IO_FAILURES_SAVE', () => context.object('proof-errors.json', {
+      primary: primary ? errorRecord(primary) : null, secondary: context.proofErrors }))
+    context.tryProof('INVENTORY_SAVE', () => context.object('inventory.json', { files: [...artifacts].sort() }))
     const evidence = []
     for (const name of [...artifacts].sort()) {
-      try { const raw = safeLocalFile(path.join(directory, name)); evidence.push({ path: id + '/' + name, bytes: raw.length, sha256: sha(raw) }) }
-      catch (error) { status = 'HARNESS_ERROR'; secondary.push(String(error)); launchStopped ??= 'PROOF_READBACK_FAILED' }
+      context.tryProof('PROOF_READBACK:' + name, () => {
+        const raw = safeLocalFile(path.join(directory, name))
+        evidence.push({ path: id + '/' + name, bytes: raw.length, sha256: sha(raw) })
+      })
     }
+    if (context.proofIncomplete) { status = 'HARNESS_ERROR'; context.retainRoots = true }
     const indexFile = path.join(proof, 'index.json')
-    const index = fs.existsSync(indexFile) ? JSON.parse(safeLocalFile(indexFile, 33554432)) : { schema: 'podcast-conformance-case-index/v1', cases: [] }
-    if (index.schema !== 'podcast-conformance-case-index/v1' || index.cases.some(row => row.case_id === id)) throw new HarnessError('index schema or duplicate')
-    index.cases.push({ case_id: id, status, evidence }); fs.writeFileSync(indexFile, json(index))
-    if (status === 'HARNESS_ERROR') launchStopped ??= 'HARNESS_OR_CLEANUP_FAILED'
+    let index, indexSealed = false
+    context.tryProof('INDEX_SEAL', () => {
+      index = fs.existsSync(indexFile) ? JSON.parse(safeLocalFile(indexFile, 33554432)) : { schema: 'podcast-conformance-case-index/v1', cases: [] }
+      if (index.schema !== 'podcast-conformance-case-index/v1' || index.cases.some(row => row.case_id === id)) throw new HarnessError('index schema or duplicate')
+      index.cases.push({ case_id: id, status, evidence }); publishCaseIndex(indexFile, index, id)
+      indexSealed = true
+    })
+    if (context.proofIncomplete || !indexSealed) { status = 'HARNESS_ERROR'; context.retainRoots = true }
+    for (const root of roots) {
+      if (context.retainRoots || context.unreaped) { cleanup.push({ root, retained: 'PROOF_SETUP_OR_REAP_INCOMPLETE' }); continue }
+      try { fs.rmSync(root, { recursive: true }); cleanup.push({ root, removed: true }) }
+      catch (error) {
+        status = 'HARNESS_ERROR'; context.retainRoots = true; context.frameworkError('FIXTURE_CLEANUP', error)
+        cleanup.push({ root, retained: true, error: errorRecord(error) })
+      }
+    }
+    // After a cleanup failure all remaining scenes are retained. The already
+    // sealed raw copies stay available; updating only the case status cannot
+    // disguise cleanup failure as a PASS.
+    if (index?.cases.some(row => row.case_id === id) && status !== index.cases.find(row => row.case_id === id).status) {
+      context.tryProof('INDEX_FAILURE_STATUS', () => {
+        index.cases.find(row => row.case_id === id).status = status
+        publishCaseIndex(indexFile, index, id + '-failure')
+      })
+    }
+    if (status === 'HARNESS_ERROR' || context.proofIncomplete) {
+      status = 'HARNESS_ERROR'; launchStopped ??= 'HARNESS_OR_CLEANUP_FAILED'
+      process.stderr.write(JSON.stringify({ schema: 'ci-wrapper-harness-failure/v1', case_id: id,
+        primary: primary ? errorRecord(primary) : null, secondary: context.proofErrors, cleanup,
+        retained_roots: roots.filter(root => cleanup.some(row => row.root === root && row.retained)) }) + '\n')
+    }
   }
   if (primary) throw primary
-  if (status !== 'PASS') throw new HarnessError('cleanup/inventory incomplete')
+  if (status !== 'PASS') throw new HarnessError('proof/setup/cleanup incomplete', { cause: context.firstFrameworkError })
 })

@@ -1,5 +1,5 @@
 {
-  "unit": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-ci-capture-wrapper-runtime2",
+  "unit": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-results/desktop-ci-capture-wrapper-runtime3",
   "engine": "node-test",
   "source_paths": [
     ".github/workflows/friday-operator-ci.yml",
@@ -431,7 +431,7 @@
     "podcast/tools/test-desktop-ci-contracts.test.mjs",
     "scripts/ci/desktop-ci-capture-adapter.py"
   ],
-  "dependency_ref": "8c95fc53be9ee70238c41e014957d830bdaabf02",
+  "dependency_ref": "fbc3e21612a4c0d6baebbac83a033ea315a932a7",
   "dev_tests": [
     "podcast/tools/test-desktop-ci-contracts.test.mjs"
   ],

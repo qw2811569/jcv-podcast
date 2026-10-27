@@ -3118,11 +3118,11 @@
     "origin": "Root-owned draft six-mod Source-only revision; no execution"
   },
   "podcast/tools/test-desktop-ci-contracts.test.mjs": {
-    "bytes": 47578,
-    "sha256": "835308ef2bcc02755ab8d1973edb726b6c2378eb18cb176304d4a8a586f86db1",
-    "git_blob": "51f6c76d8cbba7cfcc195ae5ef540d7adfbb6542",
+    "bytes": 54848,
+    "sha256": "73e988865e6269c957436e984efe3b0d8b1d129231859bb07d9c16999775dcca",
+    "git_blob": "e0e1f22d7eaa49f73df77f6f35ce33595da198b2",
     "git_mode": "100644",
-    "origin": "Root-owned draft six-mod Source-only revision; no execution"
+    "origin": "Root-authorized selftest three-P1 narrow Source-only delta; no execution"
   },
   "podcast/tools/test-isolated-runtime.mjs": {
     "bytes": 13271,
