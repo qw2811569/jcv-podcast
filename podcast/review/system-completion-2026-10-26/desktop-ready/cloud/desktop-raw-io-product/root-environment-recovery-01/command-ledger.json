@@ -1,0 +1,201 @@
+{
+  "schema": "podcast-root-verified-command-ledger/v1",
+  "source": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-raw-io-product/native-event-recovery/task-detail-01-ledger-candidates.json",
+    "bytes": 2381949,
+    "sha256": "f63244d21c1be79e20d4f977eb4de7608ab4ded8ad2a5e22da837d0d359d8af9"
+  },
+  "records": 26,
+  "unique_native_command_ids": 13,
+  "deduplication": "identical typed public event/native id across current_assistant_turn and current_diff_task_turn",
+  "full_dev_invocations": [
+    "exec-1430c867-2c37-4b3d-974f-5f30b1cee10a"
+  ],
+  "full_final_invocations": [],
+  "other_product_source_load_commands": [],
+  "commands": [
+    {
+      "id": "exec-3931214c-6723-4a99-86b5-a8636731b7f4",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/13/params/item",
+        "$/current_diff_task_turn/thread_events/events/13/params/item"
+      ],
+      "kind": "PUBLIC_READBACK_OR_GIT_EVIDENCE",
+      "status": "completed",
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"pwd; printf '\\\\n-- realpath/host --\\\\n'; realpath .; hostname; printf '\\\\n-- status --\\\\n'; git status --short --branch; printf '\\\\n-- AGENTS --\\\\n'; find .. -name AGENTS.md -print; find /workspace -maxdepth 2 -name AGENTS.md -print 2>/dev/null; find /root -name AGENTS.md -print 2>/dev/null | head -50\"",
+      "command_sha256": "41bd457b4f5e3133d38487daa1e36a37a1d3da090d8987d9233862e0568eaa60",
+      "public_output_bytes": 174,
+      "public_output_sha256": "2218dac695cf4a729c6f060ae8b9839a5b5896a9c55f7445b810bcc9d13648c3"
+    },
+    {
+      "id": "exec-de4ba665-aadb-4e56-9d05-071270e2c857",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/19/params/item",
+        "$/current_diff_task_turn/thread_events/events/19/params/item"
+      ],
+      "kind": "PUBLIC_READBACK_OR_GIT_EVIDENCE",
+      "status": "completed",
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"cat AGENTS.md; printf '\\\\n-- refs --\\\\n'; git rev-parse HEAD HEAD\"'^{tree}; git branch --show-current; git show-ref --heads | sed -n '\"'1,80p'; printf '\\\\n-- sealed hashes --\\\\n'; sha256sum podcast/review/system-completion-2026-10-26/desktop-ready/owner-directive.md podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-io-product-root-release.md podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-input-bundle.md; wc -c podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-input-bundle.md; printf '\\\\n-- corrective --\\\\n'; cat podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-io-product-corrective.md; printf '\\\\n-- Pi report --\\\\n'; cat podcast/review/system-completion-2026-10-26/desktop-ready/triad/conformance-v2-final-source-review/report.md; printf '\\\\n-- input bundle --\\\\n'; cat podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-input-bundle.md\"",
+      "command_sha256": "bf95a52f57048e05889baaee9b717f4ab1a32dd9fb9165adb0956f03db33a9a9",
+      "public_output_bytes": 20644,
+      "public_output_sha256": "c5d149c67b4449f3c97292ae58665e7cac6eaa68a4ffcd973b41715774be2f3e"
+    },
+    {
+      "id": "exec-0e0d9351-4013-42fe-a056-87325703d50c",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/25/params/item",
+        "$/current_diff_task_turn/thread_events/events/25/params/item"
+      ],
+      "kind": "PUBLIC_READBACK_OR_GIT_EVIDENCE",
+      "status": "completed",
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'set -euo pipefail\ntest \"$(git rev-parse HEAD)\" = e4a1514f6a089b681a25f6229ae9405755fc8457\ntest \"$(git rev-parse HEAD''^{tree})\" = 81fa8cac0627fd658906c67b68bf003cbcbcb44b\ntest \"$(git rev-parse HEAD''^)\" = 93e3d3813448649236c7d09280705e82e29498e7\ngit checkout -b review/p3-raw-io-product-20261027\nprintf '\"'\\\\n-- required repo docs --\\\\n'\ncat INDEX.md podcast/INDEX.md podcast/cowork-workflow.md podcast/editorial-method.md podcast/EPISODE-PLAYBOOK.md >/tmp/p3-required-docs.txt\nwc -l -c /tmp/p3-required-docs.txt\nprintf '\\\\n-- manifest --\\\\n'\ncat podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-io-product.capture.json\nprintf '\\\\n-- dependency ref --\\\\n'\ngit cat-file -t 256e33dca40235f82182ebd50407f500b5e6013f\ngit show -s --format='%H %T %P' 256e33dca40235f82182ebd50407f500b5e6013f\nprintf '\\\\n-- capture pins --\\\\n'\nsha256sum podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-io-product.capture.json podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.py\n\"",
+      "command_sha256": "ec7dc5a01cd46bdca2a3116a0a13778dc9e32e4e0f00837419db24623d3e73c3",
+      "public_output_bytes": 10098,
+      "public_output_sha256": "bea85309055aed491e493afd1c36b4b40c1a6d8b919fb4c83a1a1b848e42c648"
+    },
+    {
+      "id": "exec-fb994f35-1f37-414c-a2a4-f2be3a7f876b",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/31/params/item",
+        "$/current_diff_task_turn/thread_events/events/31/params/item"
+      ],
+      "kind": "ROOT_METADATA_BOOTSTRAP_NO_PRODUCT_LOAD",
+      "status": "completed",
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'python3 -I -B podcast/review/system-completion-2026-10-26/desktop-ready/bootstrap-conformance-capture.py --manifest podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-io-product.capture.json --manifest-sha256 e1872ac2de9e4351bee5630cef0b09c831f212bae3b5bd8d093874c4b8bbd806'",
+      "command_sha256": "6191d58e55d84f070f061c43dd2f627d9cb769d5d80157c955403c8fead2fdf6",
+      "public_output_bytes": 712,
+      "public_output_sha256": "1ce3c210fb9578620a2320bd5a64569b7f24f9da0ea5e77c54d3e79136b5150d"
+    },
+    {
+      "id": "exec-44954f4d-8b1c-4e29-bf0e-297e3b705eff",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/37/params/item",
+        "$/current_diff_task_turn/thread_events/events/37/params/item"
+      ],
+      "kind": "PUBLIC_READBACK_OR_GIT_EVIDENCE",
+      "status": "completed",
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"printf '%s\\\\n' '-- product --'; sed -n '1,260p' podcast/tools/podcast-apps-transport.py; sed -n '261,620p' podcast/tools/podcast-apps-transport.py; printf '%s\\\\n' '-- readme --'; cat podcast/tools/podcast-apps-transport.README.md; printf '%s\\\\n' '-- contract test symbols/assertions --'; rg -n '\"'^class |''^def |assert|CASE|case_id|adapter|_effective_context_home|_http_connection'\"' podcast/tools/podcast-apps-transport.contract.test.py | sed -n '1,260p'; printf '%s\\\\n' '-- reference API --'; rg -n '\"'^class |''^def '\"' podcast/tools/testlib/podcast-apps-raw-contract-reference.py podcast/tools/testlib/podcast-apps-raw-contract-fixture.py\"",
+      "command_sha256": "c7edf48a90976515deb109fb4627e83ad3af15fce06538ca18cbfb3487017f65",
+      "public_output_bytes": 42363,
+      "public_output_sha256": "da097b877765c50ce3f2516abc237c707202b8f5a3daacdbac5106e47b42b79f"
+    },
+    {
+      "id": "exec-1430c867-2c37-4b3d-974f-5f30b1cee10a",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/49/params/item",
+        "$/current_diff_task_turn/thread_events/events/49/params/item"
+      ],
+      "kind": "FULL_DEV_SUITE",
+      "status": "failed",
+      "exit_code": 1,
+      "command": "/bin/bash -lc 'python3 -I -B podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.py --manifest podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-io-product.capture.json --manifest-sha256 e1872ac2de9e4351bee5630cef0b09c831f212bae3b5bd8d093874c4b8bbd806 --mode capture --stage dev'",
+      "command_sha256": "a78c3d8e9ea3da859939930c1f292c2479f3dff73d7b6918d372d344269ab6c9",
+      "public_output_bytes": 176,
+      "public_output_sha256": "69b892f4670577653599dbdd13ab833c678562289673312a4b4ea7187a7a38ce"
+    },
+    {
+      "id": "exec-2656527a-1bef-4267-97fd-7f49ab264d1e",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/54/params/item",
+        "$/current_diff_task_turn/thread_events/events/54/params/item"
+      ],
+      "kind": "PUBLIC_READBACK_OR_GIT_EVIDENCE",
+      "status": "completed",
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'unit=podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product\nfind \"$unit\" -maxdepth 3 -type f -printf '\"'%P %s\\\\n' | sort\nprintf '\\\\n-- dev outcome --\\\\n'; cat \\\"\"'$unit/dev-1.outcome.json\"\nprintf '\"'\\\\n-- index status --\\\\n'; python3 - <<'PY'\nimport json, pathlib\nu=pathlib.Path('podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product')\nfor p in u.rglob('index.json'):\n print(p)\n d=json.loads(p.read_text())\n for x in d if isinstance(d,list) else d.get('cases',[]): print(x.get('case_id'), x.get('status'))\nPY\nprintf '\\\\n-- test stdout/stderr relevant --\\\\n'; find \\\"\"'$unit\" -type f '\"\\\\( -name '*stdout*' -o -name '*stderr*' -o -name '*footer*' \\\\) -print -exec sh -c 'echo ===\"'$1; tail -200 \"$1\"'\"' _ {} \\\\;\"",
+      "command_sha256": "5f76e41401e9bb693d96087f32302a5de035114ac586a6bae4563e027a21c6c4",
+      "public_output_bytes": 318257,
+      "public_output_sha256": "c957d0866c3f12f65082d65e0aef498bdf4dc077c77e5ddc5b2e027551c5b17e"
+    },
+    {
+      "id": "exec-3fbb4710-e325-4eca-99ea-e62c59f2cfc9",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/60/params/item",
+        "$/current_diff_task_turn/thread_events/events/60/params/item"
+      ],
+      "kind": "PUBLIC_READBACK_OR_GIT_EVIDENCE",
+      "status": "completed",
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"sed -n '60,125p' podcast/tools/testlib/podcast-apps-raw-contract-reference.py; sed -n '111,230p' podcast/tools/podcast-apps-transport.contract.test.py; printf '\\\\n-- environment proxy names only --\\\\n'; env | cut -d= -f1 | rg -i 'proxy|codex|home' | sort; printf '\\\\n-- git status --\\\\n'; git status --short --branch; printf '\\\\n-- concise framework errors from case records --\\\\n'; python3 - <<'PY'\nimport json, pathlib\nroot=pathlib.Path('podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product/raw/dev-1/cases')\nfor p in sorted(root.glob('*/case.json')):\n d=json.loads(p.read_text())\n if d.get('framework_error'):\n  print(d['case_id'],json.dumps(d['framework_error'],sort_keys=True))\nPY\"",
+      "command_sha256": "4be468355eb1da8c52348ad145ac797109048bfbc2d26340f05a356efe5b25f0",
+      "public_output_bytes": 11619,
+      "public_output_sha256": "2be4698010981b2f7ec3017bd712e316a38885a3db91d8fba09082aee2c0ec68"
+    },
+    {
+      "id": "exec-e52ca984-75ba-4172-adcf-2513e97fe452",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/66/params/item",
+        "$/current_diff_task_turn/thread_events/events/66/params/item"
+      ],
+      "kind": "PUBLIC_READBACK_OR_GIT_EVIDENCE",
+      "status": "completed",
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nimport json\np='podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product/manifest.sealed.json'\nd=json.load(open(p))\nprint(json.dumps(d,indent=2))\nPY\"",
+      "command_sha256": "6d1aadd2769e464bda468764f84b08f77a0e01bf93d9df115aa63ccf6339eab1",
+      "public_output_bytes": 9456,
+      "public_output_sha256": "e1872ac2de9e4351bee5630cef0b09c831f212bae3b5bd8d093874c4b8bbd806"
+    },
+    {
+      "id": "exec-bdd313de-21f5-452a-a160-60be43c9b22c",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/72/params/item",
+        "$/current_diff_task_turn/thread_events/events/72/params/item"
+      ],
+      "kind": "METADATA_ADMISSION_FINAL_LABEL_NOT_SUITE",
+      "status": "completed",
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'set -euo pipefail\nu=podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product\ngit add -- \"$u/manifest.sealed.json\" \"$u/dev-1.intent.json\" \"$u/dev-1.outcome.json\" \"$u/archive/dev-1.manifest.json\" \"$u/archive/dev-1.tar.gz.base64\"\nprintf '\"'%s\\\\n' '-- cached --'; git diff --cached --name-only\nprintf '%s\\\\n' '-- cached size --'; git diff --cached --numstat\npython3 -I -B podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.py --manifest podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-io-product.capture.json --manifest-sha256 e1872ac2de9e4351bee5630cef0b09c831f212bae3b5bd8d093874c4b8bbd806 --mode admission --stage final > \\\"\"'$u/admission-full.json\" || true\npython3 - <<'\"'PY'\nimport json\np='podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product/admission-full.json'\nd=json.load(open(p))\nprint({k:d.get(k) for k in ('status','stage','reason','admission_status','capture_status')})\nPY\nprintf '%s\\\\n' '-- final status --'; git status --short\"",
+      "command_sha256": "5dabde4929f4b58e32f907756ffef90ab076e8cc99fcfdea00305ee630b9efe3",
+      "public_output_bytes": 2251,
+      "public_output_sha256": "00f41c086e103df8fc26e770ef1a4472f2ca26aaa79b076db1fc40077e881feb"
+    },
+    {
+      "id": "exec-d6d5767c-9a13-4db6-a01f-427b5dd865d1",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/78/params/item",
+        "$/current_diff_task_turn/thread_events/events/78/params/item"
+      ],
+      "kind": "PUBLIC_READBACK_OR_GIT_EVIDENCE",
+      "status": "completed",
+      "exit_code": 0,
+      "command": "/bin/bash -lc 'set -euo pipefail\n# Verify only the sealed failed-run evidence is cached and owner source remains exact seed.\ntest \"$(git hash-object podcast/tools/podcast-apps-transport.py)\" = \"$(git rev-parse e4a1514f6a089b681a25f6229ae9405755fc8457:podcast/tools/podcast-apps-transport.py)\"\ntest \"$(git hash-object podcast/tools/podcast-apps-transport.README.md)\" = \"$(git rev-parse e4a1514f6a089b681a25f6229ae9405755fc8457:podcast/tools/podcast-apps-transport.README.md)\"\npython3 - <<'\"'PY'\nimport subprocess\nu='podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product/'\nallowed={u+x for x in ['manifest.sealed.json','dev-1.intent.json','dev-1.outcome.json','archive/dev-1.manifest.json','archive/dev-1.tar.gz.base64']}\ngot=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())\nassert got==allowed,(got,allowed)\nPY\ngit diff --cached --check\ngit commit -m \\\"chore: preserve blocked raw IO conformance evidence\\\"\nprintf '\\\\n-- commit --\\\\n'; git show --stat --oneline --decorate HEAD\nprintf '\\\\n-- status --\\\\n'; git status --short --branch\"",
+      "command_sha256": "6ca3399c2d69688be750235d6e40bb35eeada77ed376773bb333595293fed9e8",
+      "public_output_bytes": 1613,
+      "public_output_sha256": "d53f1e0f07a704b53d64c875b754342c419a6db957983ca7fffb34f04871a538"
+    },
+    {
+      "id": "exec-58942835-b1c9-4787-b0d8-22ab4a6e77c5",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/95/params/item",
+        "$/current_diff_task_turn/thread_events/events/95/params/item"
+      ],
+      "kind": "PUBLIC_READBACK_OR_GIT_EVIDENCE",
+      "status": "completed",
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"u=podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product\nprintf '%s\\\\n' '-- outcome key lines --'; rg -n '\\\"stage\\\"|\\\"capture_status\\\"|\\\"exit\\\"|\\\"case_gate\\\"|AUTH_PROXY_UNSUPPORTED|\\\"execution_unknown\\\"|\\\"suite_invocations\\\"' \\\"\"'$u/dev-1.outcome.json\" | head -40\nprintf '\"'%s\\\\n' '-- intent lines --'; nl -ba \\\"\"'$u/dev-1.intent.json\"\nprintf '\"'%s\\\\n' '-- manifest key lines --'; rg -n 'dependency_ref|max_dev|require_all_cases_pass|source_owner_paths|podcast-apps-transport.py|podcast-apps-transport.README.md' \\\"\"'$u/manifest.sealed.json\"\nprintf '\"'%s\\\\n' '-- archive manifest header --'; nl -ba \\\"\"'$u/archive/dev-1.manifest.json\" | sed -n '\"'1,35p'\nprintf '%s\\\\n' '-- commit/status --'; git log -1 --oneline; git status --short --branch\"",
+      "command_sha256": "676602ac81c0c5d39e3abb8208387fd3d0ee53ada986d6bb957d26608cb7b2f1",
+      "public_output_bytes": 3707,
+      "public_output_sha256": "f67edf725f77650bc3fa754f13d10bcf822c3113fd6a3c09d0442f04737d3362"
+    },
+    {
+      "id": "exec-31c07c33-860e-4ee8-94a5-d8973aa54945",
+      "aliases": [
+        "$/current_assistant_turn/thread_events/events/101/params/item",
+        "$/current_diff_task_turn/thread_events/events/101/params/item"
+      ],
+      "kind": "PUBLIC_READBACK_OR_GIT_EVIDENCE",
+      "status": "completed",
+      "exit_code": 0,
+      "command": "/bin/bash -lc \"rg -n 'AUTH_PROXY|HARNESS_ERROR|golden\\\\.wire273' podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product/dev-1.outcome.json | head -30\"",
+      "command_sha256": "460684a2264b7f83185da8ea92192a7a9af32806b50beba167d82d99e787c536",
+      "public_output_bytes": 1942,
+      "public_output_sha256": "4495552900aa3148587dfcda26bbb182907c8726d341201e29c00c7257ac09c6"
+    }
+  ],
+  "coverage": "received target-only typed public command chain; not assistant self-report or invisible execution"
+}

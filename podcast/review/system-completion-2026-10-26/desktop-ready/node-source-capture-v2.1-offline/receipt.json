@@ -1,0 +1,70 @@
+{
+  "schema": "node-source-capture-v2.1-offline-cli/v1",
+  "status": "PASS",
+  "scope": "SYNTHETIC_METADATA_FAKE_NODE_ONLY",
+  "utc": "2026-10-27T06:54:02.036977+00:00",
+  "controller": {
+    "bytes": 21305,
+    "sha256": "949b2ded0a9678cd9cf6b5de0b4cb57b02ff41d1f8f4bc88a9cefd9fed1d669f"
+  },
+  "bootstrap_sha256": "8908e0593b13596a71b4a83e318399d3635f22850f789bd6de6cb6488cfa533c",
+  "old_controller_unchanged": true,
+  "metadata_cli_invocations": 15,
+  "fake_node_invocations": 4,
+  "real_node_product_network_model_invocations": 0,
+  "nonfixture_refs_mutated": 0,
+  "home_codex_home_parent_proxy_unchanged": true,
+  "max_dev": 3,
+  "exact_successful_dev_stages": [
+    "dev-1",
+    "dev-2",
+    "dev-3"
+  ],
+  "fourth_dev": "DEV_CAP_NO_CHILD",
+  "final_once": true,
+  "post_final_dev_and_final": "FINAL_USED_NO_CHILD",
+  "prior_unknown": [
+    {
+      "kind": "missing-outcome",
+      "dev_and_final_refused": true,
+      "fake_child_invocations": 0
+    },
+    {
+      "kind": "persisted-unknown",
+      "dev_and_final_refused": true,
+      "fake_child_invocations": 0
+    }
+  ],
+  "old_v2_max3": "CAP_OR_CASE_POLICY_NO_CHILD",
+  "archives": [
+    {
+      "stage": "dev-1",
+      "files": 9,
+      "base64_sha256": "f7e80da5793ff4c28bd36d1be679ca98edbbf2aa244f6a605f9b75f4c54ac7aa",
+      "gzip_sha256": "80fd40ba477dc7014e78169abf16edb7cd1278a51c21b32a3c6a7365348032fd",
+      "regular_only_restore_readback_equal": true
+    },
+    {
+      "stage": "dev-2",
+      "files": 9,
+      "base64_sha256": "d24c4a38fb3cbbb65b50bf80f789cf92795463a9289ad678c402efea7fb64e54",
+      "gzip_sha256": "6e23118b00ee0554c6a228cdb40ceb361262bd684cb6e6892c7606c9e2576a49",
+      "regular_only_restore_readback_equal": true
+    },
+    {
+      "stage": "dev-3",
+      "files": 9,
+      "base64_sha256": "fc2f9efed3f7eef6dd72274c0c1d12c3727db749ecc87a5cbdea0846c9587494",
+      "gzip_sha256": "3ae58c098b3ae7321da451730eba1d3cada36df67810ecb4d04e928d6680c464",
+      "regular_only_restore_readback_equal": true
+    },
+    {
+      "stage": "final",
+      "files": 9,
+      "base64_sha256": "6bd68e8bba64ebae213185189e4403da4849d7e0c5be00ca4c67506114b85583",
+      "gzip_sha256": "6b588eda23242b7707474bbcb9fc3fa6984296656c21d5cc03e755bdd318c2ad",
+      "regular_only_restore_readback_equal": true
+    }
+  ],
+  "work_directory": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.1-offline/run-1793084039282949391"
+}

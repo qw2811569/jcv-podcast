@@ -1,0 +1,21 @@
+{
+  "schema": "root-raw-io-continuation-literal-commands/v1",
+  "original_task_id": "task_e_6adfcab02c448323b6888c24085907b6",
+  "capture_sha256": "67586c796863da1203cc9cd7f9b5389c1f28e8a1d7d291b11692d7a4813e5c12",
+  "scope": "future Root-dispatched Cloud product task only; not executed here",
+  "commands": {
+    "bootstrap": "env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy -u CODEX_CLOUD_TASKS_BASE_URL python3 -I -B podcast/review/system-completion-2026-10-26/desktop-ready/bootstrap-conformance-capture-v2.1.py --manifest podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-io-continuation.capture.json --manifest-sha256 67586c796863da1203cc9cd7f9b5389c1f28e8a1d7d291b11692d7a4813e5c12",
+    "dev": "env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy -u CODEX_CLOUD_TASKS_BASE_URL python3 -I -B podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.1.py --manifest podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-io-continuation.capture.json --manifest-sha256 67586c796863da1203cc9cd7f9b5389c1f28e8a1d7d291b11692d7a4813e5c12 --mode capture --stage dev",
+    "final": "env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy -u CODEX_CLOUD_TASKS_BASE_URL python3 -I -B podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.1.py --manifest podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-io-continuation.capture.json --manifest-sha256 67586c796863da1203cc9cd7f9b5389c1f28e8a1d7d291b11692d7a4813e5c12 --mode capture --stage final",
+    "admission": "env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy -u CODEX_CLOUD_TASKS_BASE_URL python3 -I -B podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.1.py --manifest podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-io-continuation.capture.json --manifest-sha256 67586c796863da1203cc9cd7f9b5389c1f28e8a1d7d291b11692d7a4813e5c12 --mode admission --stage final"
+  },
+  "inherited_environment_removed_only_for_subprocess": [
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "ALL_PROXY",
+    "http_proxy",
+    "https_proxy",
+    "all_proxy",
+    "CODEX_CLOUD_TASKS_BASE_URL"
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "schema": "podcast-root-environment-recovery/v1",
+  "status": "OFFLINE_RECOVERY_COMPLETE",
+  "task_id": "task_e_6adfcab02c448323b6888c24085907b6",
+  "original_seed": "e4a1514f6a089b681a25f6229ae9405755fc8457",
+  "retained_ready_tree": "d795aa0d84b3313941bf27add0cdab0c29475101",
+  "native_changed_paths": [
+    "podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product/archive/dev-1.manifest.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product/archive/dev-1.tar.gz.base64",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product/dev-1.intent.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product/dev-1.outcome.json",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-raw-io-product/manifest.sealed.json"
+  ],
+  "native_proof_files": 5,
+  "public_records": 26,
+  "unique_commands": 13,
+  "old_dev_used": 1,
+  "old_final_used": 0,
+  "other_source_loads": 0,
+  "original_cap": {
+    "dev": 4,
+    "final": 1
+  },
+  "remaining_cap": {
+    "dev": 3,
+    "final": 1
+  },
+  "old_unknown_and_red_budgets_unchanged": true,
+  "old_capture_status": "CAPTURE_COMPLETE_PROOF_REJECT",
+  "old_suite_exit": 1,
+  "old_case_counts": {
+    "HARNESS_ERROR": 10,
+    "EXPECTED_RED": 4
+  },
+  "harness_breakpoints": [
+    {
+      "case_id": "golden.wire273.json-metadata",
+      "framework_error": {
+        "type": "ReferenceError",
+        "code": "AUTH_PROXY_UNSUPPORTED",
+        "message": "AUTH_PROXY_UNSUPPORTED",
+        "cleanup_secondary": null
+      }
+    },
+    {
+      "case_id": "golden.wire273.octet-metadata",
+      "framework_error": {
+        "type": "ReferenceError",
+        "code": "AUTH_PROXY_UNSUPPORTED",
+        "message": "AUTH_PROXY_UNSUPPORTED",
+        "cleanup_secondary": null
+      }
+    },
+    {
+      "case_id": "io.auth.nested_tokens",
+      "framework_error": {
+        "type": "ReferenceError",
+        "code": "AUTH_PROXY_UNSUPPORTED",
+        "message": "AUTH_PROXY_UNSUPPORTED",
+        "cleanup_secondary": null
+      }
+    },
+    {
+      "case_id": "io.context.home_and_route",
+      "framework_error": {
+        "type": "ContractFailure",
+        "code": null,
+        "message": "legal auth/config positives rejected: [{\"variant\": \"clean\", \"actual\": {\"type\": \"ReferenceError\", \"code\": \"AUTH_PROXY_UNSUPPORTED\", \"message\": \"AUTH_PROXY_UNSUPPORTED\", \"cleanup_secondary\": null}}, {\"variant\": \"inactive-profile\", \"actual\": {\"type\": \"ReferenceError\", \"code\": \"AUTH_PROXY_UNSUPPORTED\", \"message\": \"AUTH_PROXY_UNSUPPORTED\", \"cleanup_secondary\": null}}]",
+        "cleanup_secondary": null
+      }
+    },
+    {
+      "case_id": "io.metadata.fileId_and_url",
+      "framework_error": {
+        "type": "ReferenceError",
+        "code": "AUTH_PROXY_UNSUPPORTED",
+        "message": "AUTH_PROXY_UNSUPPORTED",
+        "cleanup_secondary": null
+      }
+    },
+    {
+      "case_id": "io.finalize.retry_success",
+      "framework_error": {
+        "type": "NotReached",
+        "code": null,
+        "message": "finalize was not reached after files_upload attempt: AUTH_PROXY_UNSUPPORTED",
+        "cleanup_secondary": null
+      }
+    },
+    {
+      "case_id": "io.finalize.pdf",
+      "framework_error": {
+        "type": "NotReached",
+        "code": null,
+        "message": "finalize was not reached after files_upload attempt: AUTH_PROXY_UNSUPPORTED",
+        "cleanup_secondary": null
+      }
+    },
+    {
+      "case_id": "io.finalize.reject_unknown",
+      "framework_error": {
+        "type": "NotReached",
+        "code": null,
+        "message": "actual files_upload attempts stopped before finalization: [{\"status\": \"pending\", \"error\": {\"type\": \"ReferenceError\", \"code\": \"AUTH_PROXY_UNSUPPORTED\", \"message\": \"AUTH_PROXY_UNSUPPORTED\", \"cleanup_secondary\": null}}, {\"status\": \"processing\", \"error\": {\"type\": \"ReferenceError\", \"code\": \"AUTH_PROXY_UNSUPPORTED\", \"message\": \"AUTH_PROXY_UNSUPPORTED\", \"cleanup_secondary\": null}}, {\"status\": \"missing\", \"error\": {\"type\": \"ReferenceError\", \"code\": \"AUTH_PROXY_UNSUPPORTED\", \"message\": \"AUTH_PROXY_UNSUPPORTED\", \"cleanup_secondary\": null}}]",
+        "cleanup_secondary": null
+      }
+    },
+    {
+      "case_id": "io.remote.actual_mime",
+      "framework_error": {
+        "type": "NotReached",
+        "code": null,
+        "message": "actual MIME not reached after make_remote attempt: AUTH_PROXY_UNSUPPORTED; actual MIME not reached after make_remote attempt: AUTH_PROXY_UNSUPPORTED",
+        "cleanup_secondary": null
+      }
+    },
+    {
+      "case_id": "io.fetch.bytes273_preview_empty",
+      "framework_error": {
+        "type": "ReferenceError",
+        "code": "AUTH_PROXY_UNSUPPORTED",
+        "message": "AUTH_PROXY_UNSUPPORTED",
+        "cleanup_secondary": null
+      }
+    }
+  ],
+  "footer": [
+    " : {\"case_id\": \"io.constructor.inventory_failure_cleanup\", \"status\": \"EXPECTED_RED\", \"actual_breakpoint\": null, \"actual_violation\": {\"type\": \"ContractFailure\", \"code\": null, \"message\": \"actual constructor cleanup violations: [{\\\"strong\\\": false, \\\"actual\\\": {\\\"type\\\": \\\"ContractFailure\\\", \\\"code\\\": null, \\\"message\\\": \\\"product left child unreaped\\\", \\\"cleanup_secondary\\\": null}}, {\\\"strong\\\": true, \\\"actual\\\": {\\\"type\\\": \\\"ContractFailure\\\", \\\"code\\\": null, \\\"message\\\": \\\"product left child unreaped\\\", \\\"cleanup_secondary\\\": null}}]\", \"cleanup_secondary\": null}, \"framework_error\": null}",
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 14 tests in 38.235s",
+    "",
+    "FAILED (failures=14)"
+  ],
+  "archive_members": 470,
+  "gzip_bytes": 167296,
+  "gzip_sha256": "1c8b474cecdcc409a6c8ac9307f9a0999f563ec098ddff92a8786f9d4f4c9170",
+  "base64_bytes": 226000,
+  "base64_sha256": "f2eceb8e8857bc1632fcd20efdd1b0d2b9e454b92af7ae2b6eb1b544eed02e3a",
+  "archive_restore_readback_exact": true,
+  "products_unchanged": true,
+  "source_closure_pins": 55,
+  "new_product_executions": 0,
+  "network_calls": 0,
+  "models": 0,
+  "notes": "admission --stage final is metadata only; the sole complete dev remains charged despite harness failure"
+}

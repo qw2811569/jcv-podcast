@@ -1,0 +1,14 @@
+{
+  "schema": "root-raw-io-controller-exact-diff/v1",
+  "old_sha256": "73c6155703cb592c1be8ffb2ba8ffe983f1857b36a4cf6652cc7d4ece623125a",
+  "new_sha256": "949b2ded0a9678cd9cf6b5de0b4cb57b02ff41d1f8f4bc88a9cefd9fed1d669f",
+  "unified_diff": "--- node-source-capture-v2.py\n+++ node-source-capture-v2.1.py\n@@ -68,7 +68,7 @@\n  for k in ('required_cases','golden_case_ids'):\n   if type(c[k])is not list or not c[k] or len(set(c[k]))!=len(c[k]) or any(type(s)is not str or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,95}',s) for s in c[k]):raise ValueError('CASE_IDS')\n  if not set(c['golden_case_ids'])<=set(c['required_cases']):raise ValueError('GOLDEN_SCOPE')\n- if type(c['max_dev'])is not int or c['max_dev']not in (1,4) or type(c['require_all_cases_pass'])is not bool:raise ValueError('CAP_OR_CASE_POLICY')\n+ if type(c['max_dev'])is not int or c['max_dev']not in (1,2,3,4) or type(c['require_all_cases_pass'])is not bool:raise ValueError('CAP_OR_CASE_POLICY')\n  if type(c['outbound_limit_bytes'])is not int or c['outbound_limit_bytes']<=0:raise ValueError('OUTBOUND_LIMIT')\n  if type(c['dependency_ref'])is not str or not re.fullmatch('[0-9a-f]{40}',c['dependency_ref']):raise ValueError('DEPENDENCY_REF')\n  engine=c.get('engine','node-test')\n",
+  "old_immutable": true,
+  "new_bootstrap_only_changes": [
+    "controller filename v2 -> v2.1",
+    "exact controller SHA"
+  ],
+  "old_proxy_blocker": "inherited environment rejected by frozen reference before true wire",
+  "environment_fix": "seven-name env -u prefix on test subprocess only",
+  "offline_proof": "podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.1-offline/receipt.json"
+}
