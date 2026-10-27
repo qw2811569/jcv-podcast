@@ -20,17 +20,36 @@ export const IMAP_FREEZE_ROLES = Object.freeze(['industry_map_packet', 'industry
 export const sourceFreezeRelative = episode => `${episode}/cowork/source-freeze.json`
 const researchBriefRelative = episode => `${episode}/cowork/brief.research.json`
 
+// The native branch consumes W's fixed held-source view, never pathname bytes.
+function nativeFile(view, relative, optional = false) {
+  const matches = view.files.filter(file => file.path === relative)
+  if (matches.length !== 1 || (matches[0].bytes !== null && !Buffer.isBuffer(matches[0].bytes))) {
+    throw Error(`AUTHOR_SOURCE_FREEZE_NATIVE_SOURCE ${relative}`)
+  }
+  if (matches[0].bytes === null && !optional) throw Error(`AUTHOR_SOURCE_FREEZE_NATIVE_MISSING ${relative}`)
+  return matches[0].bytes
+}
+
 // sourceFreezeFile 由 caller 在原位置（取 guard 後、任何 model 呼叫前）以自己的 safeFile 解析一次，
 // 失敗前 rollback 也由 caller 對同一路徑負責；這裡不重解析，避免改變原檢查時點。
 export function freezeResearchSources({
   root, episode: ep, entry, windowId, attempt, expectedSha = null,
   sourceFreezeFile, safeFile, fingerprint, record, fail = message => new Error(message),
-}) {
+}, nativeMechanics = null) {
+  const initialView = nativeMechanics?.assertFresh()
+  const existingBytes = nativeMechanics ? nativeFile(initialView, sourceFreezeRelative(ep), true) : null
   let existing = null
-  try { existing = JSON.parse(fs.readFileSync(sourceFreezeFile, 'utf8')) } catch (error) {
+  try {
+    existing = nativeMechanics
+      ? (existingBytes === null ? null : JSON.parse(existingBytes))
+      : JSON.parse(fs.readFileSync(sourceFreezeFile, 'utf8'))
+  } catch (error) {
     if (error.code !== 'ENOENT') throw fail(`AUTHOR_SOURCE_FREEZE_INVALID ${error.message}`)
   }
-  const briefSha = fingerprint(root, researchBriefRelative(ep))
+  const briefView = nativeMechanics?.assertFresh()
+  const briefSha = nativeMechanics
+    ? hash(nativeFile(briefView, researchBriefRelative(ep)))
+    : fingerprint(root, researchBriefRelative(ep))
   if (!briefSha) throw fail('AUTHOR_SOURCE_FREEZE_MISSING_RESEARCH_BRIEF')
   if (expectedSha && briefSha !== expectedSha) throw fail('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
   // EP58+ preserves the exact method/ruling bytes before a model reads the
@@ -38,17 +57,24 @@ export function freezeResearchSources({
   // that shaped this one must remain recoverable even if it was uncommitted.
   if (Number(ep.slice(2)) >= METHOD_SNAPSHOT_FIRST_EPISODE) {
     let methodSnapshot
-    try { methodSnapshot = freezeBoundMethods({ podcastDir: root, episode: ep, briefSha256: briefSha }) }
+    if (nativeMechanics) {
+      methodSnapshot = freezeBoundMethods({ podcastDir: root, episode: ep, briefSha256: briefSha }, nativeMechanics)
+    } else try { methodSnapshot = freezeBoundMethods({ podcastDir: root, episode: ep, briefSha256: briefSha }) }
     catch (error) { throw fail(`AUTHOR_METHOD_SNAPSHOT_BLOCKED ${error.message}`) }
     if (methodSnapshot.changed) record('method-snapshots', methodSnapshot)
   }
-  const industryMap = resolveIndustryMapBinding({ podcastDir: root, contract: { episode: ep.slice(2), episodeArg: ep, slotType: entry.slot_type, registry: entry } })
-  const imapRefs = industryMap ? JSON.parse(fs.readFileSync(safeFile(root, researchBriefRelative(ep)))).required_inputs.filter(input => IMAP_FREEZE_ROLES.includes(input.role)) : null
+  const imapView = nativeMechanics?.assertFresh()
+  const industryMap = nativeMechanics ? imapView.industry_map
+    : resolveIndustryMapBinding({ podcastDir: root, contract: { episode: ep.slice(2), episodeArg: ep, slotType: entry.slot_type, registry: entry } })
+  const imapRefs = industryMap ? JSON.parse(nativeMechanics
+    ? nativeFile(imapView, researchBriefRelative(ep))
+    : fs.readFileSync(safeFile(root, researchBriefRelative(ep)))).required_inputs.filter(input => IMAP_FREEZE_ROLES.includes(input.role)) : null
   if (existing) {
     if (imapRefs && JSON.stringify(existing.input_refs) !== JSON.stringify(imapRefs)) throw fail('AUTHOR_IMAP_SOURCE_FREEZE_DRIFT')
     if (existing.schema_version !== SOURCE_FREEZE_SCHEMA || existing.episode !== ep || existing.brief_research_sha256 !== briefSha) {
       throw fail('AUTHOR_SOURCE_FREEZE_DRIFT')
     }
+    nativeMechanics?.assertFresh()
     return false
   }
   const receipt = {
@@ -58,23 +84,35 @@ export function freezeResearchSources({
     created_by: 'claude-code-author', window: windowId, attempt,
     note: '主筆開始消費研究 brief 後，盤後 producer 不得自動重抓或覆寫本集研究原料。',
   }
-  atomic(sourceFreezeFile, receipt)
+  atomic(sourceFreezeFile, receipt, nativeMechanics)
   try {
-    if (fingerprint(root, researchBriefRelative(ep)) !== briefSha) {
+    const finalView = nativeMechanics?.assertFresh()
+    const currentBriefSha = nativeMechanics
+      ? hash(nativeFile(finalView, researchBriefRelative(ep)))
+      : fingerprint(root, researchBriefRelative(ep))
+    if (currentBriefSha !== briefSha) {
       throw fail('AUTHOR_CONTEXT_PRESPAWN_DRIFT')
     }
+    nativeMechanics?.assertFresh()
     record('source-freeze', { path: sourceFreezeRelative(ep), brief_research_sha256: briefSha })
   } catch (error) {
-    fs.unlinkSync(sourceFreezeFile)
+    if (!nativeMechanics) fs.unlinkSync(sourceFreezeFile)
     throw error
   }
   return true
 }
 
 // 與 author job 的 atomic() 同一寫法：同目錄 temp + rename，0600。
-function atomic(file, value) {
+function atomic(file, value, nativeMechanics = null) {
+  const bytes = typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`
+  if (nativeMechanics) {
+    nativeMechanics.assertFresh()
+    nativeMechanics.writeSourceFreeze(bytes)
+    nativeMechanics.assertFresh()
+    return
+  }
   const temp = `${file}.${process.pid}.tmp`
-  fs.writeFileSync(temp, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 })
+  fs.writeFileSync(temp, bytes, { mode: 0o600 })
   fs.renameSync(temp, file)
 }
 

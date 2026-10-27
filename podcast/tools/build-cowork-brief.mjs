@@ -32,6 +32,7 @@ import {
   PRIOR_TRANSCRIPT_BINDING_FIRST_EPISODE,
 } from './lib/bound-method-roles.mjs'
 import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs'
+import { validateBoundMethodManifest, SHA as METHOD_SHA } from './lib/bound-method-snapshots-read.mjs'
 import { formatTranscriptCandidates, listTranscriptCandidates, readTranscriptAuthority } from './lib/transcript-authority.mjs'
 import { PREVIEW_COMPLETE_FILE, readCompletePreview } from './lib/biaotai-preview-complete.mjs'
 import { resolvePriorFriday } from './lib/previous-friday.mjs'
@@ -2322,15 +2323,59 @@ export function buildCoworkBrief({
   return payload
 }
 
-function writeAtomicJson(podcastDir, target, value) {
+// Fixed-role native data lookup; W owns the descriptors and freshness checks.
+function nativeBriefFile(view, relative, optional = false) {
+  const matches = view.files.filter(file => file.path === relative)
+  if (matches.length !== 1 || (matches[0].bytes !== null && !Buffer.isBuffer(matches[0].bytes))) {
+    throw Error(`METHOD_SNAPSHOT_NATIVE_SOURCE ${relative}`)
+  }
+  if (matches[0].bytes === null && !optional) throw Error(`METHOD_SNAPSHOT_NATIVE_MISSING ${relative}`)
+  return matches[0].bytes
+}
+
+function nativeHasSourceFreeze(view, episode) {
+  const freeze = nativeBriefFile(view, `${episode}/cowork/source-freeze.json`, true)
+  if (freeze !== null) return true
+  if (nativeBriefFile(view, `${episode}/cowork/method-snapshots/manifest.json`, true) !== null) {
+    throw Error('METHOD_SNAPSHOT_SOURCE_FREEZE_MISSING')
+  }
+  return false
+}
+
+function validateNativeActiveMethods(view, episode) {
+  const freeze = JSON.parse(nativeBriefFile(view, `${episode}/cowork/source-freeze.json`))
+  if (freeze.schema_version !== 'podcast-source-freeze/v1' || freeze.episode !== episode
+    || !METHOD_SHA.test(freeze.brief_research_sha256)) throw Error('METHOD_SNAPSHOT_SOURCE_FREEZE_INVALID')
+  const briefBytes = nativeBriefFile(view, `${episode}/cowork/brief.research.json`)
+  const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+  if (digest(briefBytes) !== freeze.brief_research_sha256) throw Error('METHOD_SNAPSHOT_BRIEF_DRIFT')
+  const manifest = JSON.parse(nativeBriefFile(view, `${episode}/cowork/method-snapshots/manifest.json`))
+  validateBoundMethodManifest({ manifest, brief: JSON.parse(briefBytes), briefSha256: freeze.brief_research_sha256, episode })
+  for (const input of manifest.inputs) {
+    const bytes = nativeBriefFile(view, input.snapshot_path)
+    if (bytes.length !== input.bytes || digest(bytes) !== input.sha256) {
+      throw Error(`METHOD_SNAPSHOT_CORRUPT role=${input.role}`)
+    }
+  }
+}
+
+function writeAtomicJson(podcastDir, target, value, nativeMechanics = null) {
   const root = path.resolve(podcastDir)
   const parent = path.dirname(target)
   if (!isWithin(root, path.resolve(target))) fail(`brief output 越出 podcast root：${target}`)
   const episodeDirectory = path.dirname(parent)
+  if (nativeMechanics) {
+    const source = `${JSON.stringify(value, null, 2)}\n`
+    nativeMechanics.assertFresh()
+    const changed = nativeMechanics.writeResearchBrief(source)
+    nativeMechanics.assertFresh()
+    return changed
+  }
   const episodeStats = fs.lstatSync(episodeDirectory)
   if (episodeStats.isSymbolicLink() || !episodeStats.isDirectory()) {
     fail(`brief episode parent 必須是實體目錄：${episodeDirectory}`)
   }
+  const source = `${JSON.stringify(value, null, 2)}\n`
   fs.mkdirSync(parent, { recursive: true })
 
   const parentStats = fs.lstatSync(parent)
@@ -2345,7 +2390,6 @@ function writeAtomicJson(podcastDir, target, value) {
     if (stats.isSymbolicLink() || !stats.isFile()) fail(`brief output 不得是 symlink／非檔案：${target}`)
   }
 
-  const source = `${JSON.stringify(value, null, 2)}\n`
   if (fs.existsSync(target) && fs.readFileSync(target, 'utf8') === source) return false
 
   const temporary = path.join(parent, `.brief-${process.pid}-${Date.now()}.tmp`)
@@ -2369,13 +2413,23 @@ function writeAtomicJson(podcastDir, target, value) {
   return true
 }
 
-export function writeCoworkBrief({ podcastDir = DEFAULT_PODCAST_DIR, brief }) {
+export function writeCoworkBrief({ podcastDir = DEFAULT_PODCAST_DIR, brief }, nativeMechanics = null) {
+  const nativeView = nativeMechanics?.assertFresh()
   const target = resolveCoworkBriefPath(podcastDir, brief.episode, brief.phase)
-  if (industryMapEnabled({ episode: brief.episode_number, slotType: brief.slot_type, registry: { air_date: brief.air_date } })) {
-    const binding = resolveIndustryMapBinding({ podcastDir, contract: { episode: brief.episode_number, episodeArg: brief.episode, slotType: brief.slot_type, registry: { air_date: brief.air_date } }, consume: true })
+  if (nativeMechanics && brief.phase !== 'research') fail('native mechanics 僅可製作 research brief')
+  const imapEnabled = nativeMechanics ? nativeView.industry_map !== null
+    : industryMapEnabled({ episode: brief.episode_number, slotType: brief.slot_type, registry: { air_date: brief.air_date } })
+  if (imapEnabled) {
+    const binding = nativeMechanics ? nativeView.industry_map
+      : resolveIndustryMapBinding({ podcastDir, contract: { episode: brief.episode_number, episodeArg: brief.episode, slotType: brief.slot_type, registry: { air_date: brief.air_date } }, consume: true })
     if (JSON.stringify(binding) !== JSON.stringify(brief.industry_map)) fail('IMAP_BINDING_PROPOSED_BRIEF_DRIFT')
     for (const [role, file] of [['industry_map_freeze_receipt', binding.receiptPath], ...(binding.state === 'ready' ? [['industry_map_packet', binding.packetPath]] : [])]) {
-      const actual = receiptFor(podcastDir, role, file, { lane: 'none' }, null)
+      let actual
+      if (nativeMechanics) {
+        const bytes = nativeBriefFile(nativeView, file)
+        if (bytes.length === 0) fail(`${role} 不得為空檔：${file}`)
+        actual = { path: file, sha256: crypto.createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length }
+      } else actual = receiptFor(podcastDir, role, file, { lane: 'none' }, null)
       const proposed = brief.required_inputs.find(input => input.role === role)
       if (!proposed || proposed.path !== file || proposed.sha256 !== actual.sha256 || proposed.bytes !== actual.bytes) fail('IMAP_BINDING_PROPOSED_RECEIPT_DRIFT')
     }
@@ -2398,15 +2452,22 @@ export function writeCoworkBrief({ podcastDir = DEFAULT_PODCAST_DIR, brief }) {
   // part of the episode's source freeze. A later producer run may verify the
   // same payload, but must not silently rebind it to newer root methods.
   if (brief.phase === 'research' && Number(brief.episode.slice(2)) >= 58
-    && hasBoundSourceFreeze({ podcastDir, episode: brief.episode })) {
-    readActiveBoundMethodSnapshots({ podcastDir, episode: brief.episode })
+    && (nativeMechanics ? nativeHasSourceFreeze(nativeView, brief.episode)
+      : hasBoundSourceFreeze({ podcastDir, episode: brief.episode }))) {
+    if (nativeMechanics) validateNativeActiveMethods(nativeView, brief.episode)
+    else readActiveBoundMethodSnapshots({ podcastDir, episode: brief.episode })
     const proposed = `${JSON.stringify(brief, null, 2)}\n`
-    if (fs.readFileSync(target, 'utf8') !== proposed) {
+    const current = nativeMechanics
+      ? nativeBriefFile(nativeView, `${brief.episode}/cowork/brief.research.json`).toString('utf8')
+      : fs.readFileSync(target, 'utf8')
+    if (current !== proposed) {
       fail(`已消費 research brief 不得重綁：${brief.episode}；保留當集方法快照，變更交下一集或明確重開研究`)
     }
+    nativeMechanics?.assertFresh()
     return { target, changed: false }
   }
-  return { target, changed: writeAtomicJson(podcastDir, target, brief) }
+  nativeMechanics?.assertFresh()
+  return { target, changed: writeAtomicJson(podcastDir, target, brief, nativeMechanics) }
 }
 
 function parseCli(argv) {
