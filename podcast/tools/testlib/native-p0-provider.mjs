@@ -14,8 +14,9 @@ const exact = (value, keys) => {
     JSON.stringify(Reflect.ownKeys(value).sort()) !== JSON.stringify([...keys].sort())) throw Error('closed provider input')
 }
 const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
-exact(input, ['canary', 'packetRoot', 'manifestPath', 'manifestRef', 'members', 'returnDir'])
+exact(input, ['canary', 'packetRoot', 'manifestPath', 'manifestRef', 'members', 'returnDir', 'returnGeneration'])
 if (![input.canary, input.packetRoot, input.manifestPath, input.returnDir].every(path.isAbsolute)) throw Error('absolute provider paths required')
+if (typeof input.returnGeneration !== 'string' || !/^[a-f0-9]{64}$/u.test(input.returnGeneration)) throw Error('parent return generation required')
 
 let terminalStatus
 try {
@@ -36,7 +37,9 @@ try {
   if (manifest.schema !== 'podcast-native-phase-packet/v1' || manifest.phase !== 'research' || manifest.parent_phase_receipt_ref !== null) throw Error('permission fixture packet schema')
   fs.mkdirSync(path.join(returnDir, 'members'), { mode: 0o700 })
   const manifestOutput = fs.openSync(path.join(returnDir, 'provider-manifest.bin'), 'wx', 0o600)
-  try { fs.writeFileSync(manifestOutput, manifestBytes); fs.fsyncSync(manifestOutput) } finally { fs.closeSync(manifestOutput) }
+  // Permission Model disables fsync itself. After this child's real exit0, the
+  // existing parent seals these exact return bytes with file/dir fsync/readback.
+  try { fs.writeFileSync(manifestOutput, manifestBytes) } finally { fs.closeSync(manifestOutput) }
   const members = []
   const seen = new Set()
   for (const [index, member] of input.members.entries()) {
@@ -50,14 +53,14 @@ try {
     if (bytes.length !== member.bytes || sha256 !== member.sha256) throw Error('packet copy bytes/hash mismatch')
     const target = path.join(returnDir, 'members', String(index).padStart(4, '0') + '.bin')
     const fd = fs.openSync(target, 'wx', 0o600)
-    try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
+    try { fs.writeFileSync(fd, bytes) } finally { fs.closeSync(fd) }
     members.push({ relative_path: member.relative_path, bytes: bytes.length, sha256 })
     emit({ event: 'MEMBER_READ', index, relative_path: member.relative_path, bytes: bytes.length, sha256 })
   }
-  const report = { schema: 'podcast-native-provider-return/v1', claim: 'LOCAL_SYNTHETIC_PERMISSION_ONLY', denial,
+  const report = { schema: 'podcast-native-provider-return/v1', claim: 'LOCAL_SYNTHETIC_PERMISSION_ONLY', denial, return_generation: input.returnGeneration,
     manifest: { bytes: manifestBytes.length, sha256: digest(manifestBytes) }, members }
   const fd = fs.openSync(path.join(returnDir, 'provider-return.json'), 'wx', 0o600)
-  try { fs.writeFileSync(fd, JSON.stringify(report, null, 2) + '\n'); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
+  try { fs.writeFileSync(fd, JSON.stringify(report, null, 2) + '\n') } finally { fs.closeSync(fd) }
   emit({ event: 'RESULT', value: { status: 'PROVIDER_PACKET_READ', member_count: members.length }, pid: process.pid, utc: new Date().toISOString() })
   terminalStatus = 'API_RETURNED'
 } catch (error) {

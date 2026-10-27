@@ -311,19 +311,54 @@ function installObserver() {
     return { ...infoFor(fd, file, 0), observerOnly: true }
   }
   function pathnameBefore(file) {
-    if (!roleOf(normalized(file))) return null
-    try { const stat = original.lstatSync(file); return { name: normalized(file), dev: stat.dev, ino: stat.ino, size: stat.size, regular: stat.isFile() } }
-    catch { return null }
+    const name = normalized(file)
+    if (!roleOf(name)) return null
+    const suppliedPath = file instanceof URL ? fileURLToPath(file) : Buffer.isBuffer(file) ? file.toString() : String(file)
+    const alias = /^\/proc\/(self|[0-9]+)\/fd\/([0-9]+)$/u.exec(suppliedPath)
+    const selfAlias = alias && (alias[1] === 'self' || alias[1] === String(process.pid))
+    const facts = stat => ({ dev: Number(stat.dev), ino: Number(stat.ino), mode: Number(stat.mode),
+      uid: Number(stat.uid), gid: Number(stat.gid), size: Number(stat.size), nlink: Number(stat.nlink),
+      mtimeNs: String(stat.mtimeNs), ctimeNs: String(stat.ctimeNs), regular: stat.isFile(),
+      directory: stat.isDirectory(), symlink: stat.isSymbolicLink(),
+      signature: ['dev', 'ino', 'mode', 'uid', 'gid', 'size', 'nlink', 'mtimeNs', 'ctimeNs'].map(key => String(stat[key])).join(':') })
+    try {
+      if (!selfAlias) return { name, suppliedPath, identity_kind: 'pathname', ...facts(original.lstatSync(file, { bigint: true })) }
+      const fd = Number(alias[2]), item = fdInfo.get(fd)
+      // This is a pathname read through a known held product fd, not a product
+      // read on that fd's current offset. No observer cold-read supplies bytes.
+      if (!item || item.observerOnly) throw Error('self fd alias has no observed live product open')
+      const held = facts(original.fstatSync(fd, { bigint: true }))
+      const value = { name, suppliedPath, identity_kind: 'self-fd-alias', alias_fd: fd, ...held,
+        proc_link: facts(original.lstatSync(file, { bigint: true })), link_target: original.readlinkSync(file),
+        named: facts(original.lstatSync(name, { bigint: true })),
+        binding: { fd: item.fd, path: item.path, dev: item.dev, ino: item.ino,
+          read_generation: item.readGeneration, write_generation: item.writeGeneration } }
+      Object.defineProperty(value, 'sourceItem', { value: item })
+      return value
+    } catch (error) {
+      return { name, suppliedPath, identity_kind: selfAlias ? 'self-fd-alias' : 'pathname', regular: false,
+        error: { name: error.name, code: error.code, message: error.message } }
+    }
   }
   function pathnameRead(before, file, bytes, via) {
-    if (!before || !bytes) return
-    const after = original.lstatSync(file)
-    if (!before.regular || !after.isFile() || before.dev !== after.dev || before.ino !== after.ino ||
-        before.size !== after.size || bytes.length !== after.size) {
-      gap('pathname-read-identity-or-completeness', { path: before.name, via }); return
+    if (!before) return
+    const after = pathnameBefore(file)
+    const aliasValid = value => value.identity_kind !== 'self-fd-alias' || value.proc_link?.symlink === true &&
+      value.named?.regular === true && value.signature === value.named.signature && value.link_target === value.name &&
+      value.binding?.fd === value.alias_fd && value.binding.path === value.name &&
+      value.binding.dev === value.dev && value.binding.ino === value.ino
+    if (!bytes || !after || !before.regular || !after.regular || before.name !== after.name ||
+        before.identity_kind !== after.identity_kind || before.signature !== after.signature ||
+        !Number.isSafeInteger(after.size) || bytes.length !== after.size || !aliasValid(before) || !aliasValid(after) ||
+        before.identity_kind === 'self-fd-alias' && (before.sourceItem !== after.sourceItem ||
+          before.alias_fd !== after.alias_fd || before.link_target !== after.link_target ||
+          before.binding.read_generation !== after.binding.read_generation || before.binding.write_generation !== after.binding.write_generation)) {
+      gap('pathname-read-identity-or-completeness', { path: before.name, suppliedPath: before.suppliedPath, via,
+        returned_bytes: bytes?.length ?? null, before, after }); return
     }
-    emit({ event: 'IO_READ', path: before.name, suppliedPath: String(file), role: roleOf(before.name),
+    emit({ event: 'IO_READ', path: before.name, suppliedPath: before.suppliedPath, role: roleOf(before.name),
       fd: null, product_fd: null, fd_kind: 'pathname-return-before-after', dev: before.dev, ino: before.ino, via,
+      pathname_identity_kind: before.identity_kind, before, after,
       evidence_kind: 'product-returned-complete-bytes', bytes: bytes.length, sha256: sha(bytes), rawBase64: bytes.toString('base64') })
   }
   fs.openSync = function(file, flags, ...rest) {

@@ -131,6 +131,99 @@ function physicalDirectory(file) {
   }
   return fs.statSync(file)
 }
+// Parent-only sealing of the permission child's own return proof. No SUT state
+// or permission policy is supplied by this helper, and no child fsync is assumed.
+function providerReturnScope(root, expected) {
+  const descriptors = [], directories = [], files = new Map()
+  const same = (a, b) => ['dev', 'ino', 'mode', 'uid', 'gid', 'size', 'mtimeMs', 'ctimeMs', 'nlink'].every(key => a[key] === b[key])
+  const regular = s => s.isFile() && s.nlink === 1
+  const verify = () => {
+    for (const d of directories) {
+      const held = fs.fstatSync(d.fd), named = fs.lstatSync(d.named)
+      if (!held.isDirectory() || !named.isDirectory() || held.nlink < 1 ||
+          ['dev', 'ino', 'mode', 'uid', 'gid'].some(key => held[key] !== d[key] || named[key] !== d[key]) ||
+          fs.readlinkSync('/proc/self/fd/' + d.fd) !== d.path) throw new HarnessError('provider return ancestor/named generation drift')
+    }
+  }
+  const openDir = (named, absolute) => {
+    verify(); const before = fs.lstatSync(named)
+    if (!before.isDirectory() || before.isSymbolicLink()) throw new HarnessError('provider return directory alias')
+    const fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+    descriptors.push(fd)
+    const held = fs.fstatSync(fd), after = fs.lstatSync(named)
+    if (!held.isDirectory() || held.dev !== before.dev || held.ino !== before.ino ||
+        !after.isDirectory() || held.dev !== after.dev || held.ino !== after.ino ||
+        fs.readlinkSync('/proc/self/fd/' + fd) !== absolute) throw new HarnessError('provider return directory changed during open')
+    const d = { fd, named, path: absolute, dev: held.dev, ino: held.ino, mode: held.mode, uid: held.uid, gid: held.gid }
+    directories.push(d); return d
+  }
+  const close = primary => {
+    let secondary
+    for (const fd of descriptors.reverse()) { try { fs.closeSync(fd) } catch (error) { secondary ??= error } }
+    descriptors.length = 0
+    if (!primary && secondary) throw secondary
+  }
+  const whole = (fd, size) => {
+    if (!Number.isSafeInteger(size) || size < 0) throw new HarnessError('provider return invalid file size')
+    const chunks = []; let offset = 0
+    while (offset < size) {
+      const chunk = Buffer.alloc(Math.min(65536, size - offset)), count = fs.readSync(fd, chunk, 0, chunk.length, offset)
+      if (count === 0) throw new HarnessError('provider return premature EOF')
+      chunks.push(Buffer.from(chunk.subarray(0, count))); offset += count
+    }
+    if (fs.readSync(fd, Buffer.alloc(1), 0, 1, offset) !== 0) throw new HarnessError('provider return bytes after declared complete size')
+    return { raw: Buffer.concat(chunks, offset), eof: true }
+  }
+  try {
+    if (process.platform !== 'linux' || !path.isAbsolute(root) || path.resolve(root) !== root) throw new HarnessError('provider return sealing requires physical Linux root')
+    let dir = openDir('/', '/'), absolute = '/'
+    for (const part of root.slice(1).split('/')) {
+      if (!part || part === '.' || part === '..') throw new HarnessError('provider return root path invalid')
+      absolute = path.join(absolute, part); dir = openDir('/proc/self/fd/' + dir.fd + '/' + part, absolute)
+    }
+    if (dir.dev !== expected.dev || dir.ino !== expected.ino) throw new HarnessError('provider return root generation mismatch')
+    const parent = directories.at(-2)
+    const seal = (memberNames, child) => {
+      if (child.closed?.code !== 0 || child.closed.signal !== null || !child.stdoutEnded || !child.stderrEnded) throw new HarnessError('return proof sealing requires real child exit0 and complete stdio')
+      verify()
+      const memberDir = openDir('/proc/self/fd/' + dir.fd + '/members', path.join(root, 'members'))
+      assert.deepEqual(fs.readdirSync('/proc/self/fd/' + dir.fd).sort(), ['members', 'provider-manifest.bin', 'provider-return.json'])
+      assert.deepEqual(fs.readdirSync('/proc/self/fd/' + memberDir.fd).sort(), [...memberNames].sort())
+      const wanted = [['provider-return.json', dir], ['provider-manifest.bin', dir], ...memberNames.map(name => ['members/' + name, memberDir])]
+      for (const [relative, owner] of wanted) {
+        verify(); const named = '/proc/self/fd/' + owner.fd + '/' + path.basename(relative), before = fs.lstatSync(named)
+        if (!regular(before)) throw new HarnessError('provider return non-regular/hardlinked file')
+        const fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+        descriptors.push(fd)
+        const held = fs.fstatSync(fd)
+        if (!regular(held) || !same(before, held) || fs.readlinkSync('/proc/self/fd/' + fd) !== path.join(root, relative)) throw new HarnessError('provider return leaf generation changed')
+        const read = whole(fd, held.size), after = fs.fstatSync(fd), current = fs.lstatSync(named)
+        if (!regular(after) || !regular(current) || !same(held, after) || !same(after, current) || read.raw.length !== after.size) throw new HarnessError('provider return incomplete bytes or read drift')
+        if (relative === 'provider-return.json' && JSON.parse(read.raw).return_generation !== expected.generation) throw new HarnessError('provider return report generation mismatch before sealing')
+        files.set(relative, { fd, named, stat: after, raw: read.raw, eof: read.eof })
+        fs.fsyncSync(fd); verify()
+      }
+      fs.fsyncSync(memberDir.fd); fs.fsyncSync(dir.fd); fs.fsyncSync(parent.fd)
+      const buffers = new Map(), refs = []
+      for (const [relative, file] of files) {
+        verify(); const before = fs.fstatSync(file.fd), named = fs.lstatSync(file.named)
+        if (!regular(before) || !regular(named) || !same(file.stat, before) || !same(before, named)) throw new HarnessError('provider return changed before durable readback')
+        const readback = whole(file.fd, before.size), after = fs.fstatSync(file.fd), current = fs.lstatSync(file.named)
+        if (!readback.eof || !readback.raw.equals(file.raw) || !same(before, after) || !same(after, current) || !regular(current)) throw new HarnessError('provider return durable readback drift')
+        buffers.set(relative, readback.raw)
+        refs.push({ path: relative, bytes: readback.raw.length, sha256: sha(readback.raw), complete_eof: true, same_fd_readback: true })
+      }
+      verify()
+      const report = JSON.parse(buffers.get('provider-return.json'))
+      if (report.return_generation !== expected.generation) throw new HarnessError('provider return report generation mismatch')
+      return { buffers, proof: { claim: 'LOCAL_SYNTHETIC_PERMISSION_RETURN_PROOF_ONLY', return_generation: expected.generation,
+        return_root: { path: root, dev: dir.dev, ino: dir.ino }, child_pid: child.pid, child_start_ticks: child.identity.start_ticks,
+        actual_exit: child.closed, stdio_eof: { stdout: child.stdoutEnded, stderr: child.stderrEnded },
+        file_fsync: true, member_dir_fsync: true, return_dir_fsync: true, parent_dir_fsync: true, files: refs, sealed_utc: utc() } }
+    }
+    return { seal, close }
+  } catch (primary) { close(primary); throw primary }
+}
 function executableSourcePins() {
   return [...EXECUTION_CLOSURE.own_paths, ...EXECUTION_CLOSURE.original_entries, ...EXECUTION_CLOSURE.future_SUT].map(relative => {
     const file = path.join(PROJECT_ROOT, relative)
@@ -369,7 +462,7 @@ export class CaseContext {
   createReturnDir(f, label = 'return') {
     const parent = path.dirname(f.outputRoot); const root = fs.mkdtempSync(path.join(parent, 'podcast-p0-' + label + '-'))
     f.returnDirs ??= []; f.returnDirs.push(root)
-    const s = physicalDirectory(root); this.returnRoots.set(root, { dev: s.dev, ino: s.ino, root: f.outputRoot })
+    const s = physicalDirectory(root); this.returnRoots.set(root, { dev: s.dev, ino: s.ino, root: f.outputRoot, generation: crypto.randomBytes(32).toString('hex') })
     return root
   }
   async provider(f, packet, returnDir) {
@@ -381,20 +474,30 @@ export class CaseContext {
     if (!fs.lstatSync(canary).isFile()) throw new HarnessError('real P3 canary missing')
     const flags = input => ['--permission', '--allow-fs-read=' + PROVIDER, '--allow-fs-read=' + packet.directory,
       '--allow-fs-read=' + input, '--allow-fs-write=' + returnDir]
-    const child = new Child(this, PROVIDER, { canary, packetRoot: packet.directory, manifestPath: packet.manifest_path,
-      manifestRef: fileRef(packet.manifest_path), members, returnDir }, flags)
+    const scope = providerReturnScope(returnDir, expected)
+    let child, primary
     try {
+      child = new Child(this, PROVIDER, { canary, packetRoot: packet.directory, manifestPath: packet.manifest_path,
+        manifestRef: fileRef(packet.manifest_path), members, returnDir, returnGeneration: expected.generation }, flags)
       await child.start(); const result = await child.finish()
       assert.equal(child.closed.code, 0); assert.equal(child.closed.signal, null)
       assert.equal(result.value?.status, 'PROVIDER_PACKET_READ')
-      const report = JSON.parse(fs.readFileSync(path.join(returnDir, 'provider-return.json'), 'utf8'))
-      assert.deepEqual(fs.readFileSync(path.join(returnDir, 'provider-manifest.bin')), fs.readFileSync(packet.manifest_path))
+      const sealed = scope.seal(packet.members.map((_row, index) => String(index).padStart(4, '0') + '.bin'), child)
+      const report = JSON.parse(sealed.buffers.get('provider-return.json'))
+      assert.deepEqual(sealed.buffers.get('provider-manifest.bin'), fs.readFileSync(packet.manifest_path))
       assert.equal(report.denial.code, 'ERR_ACCESS_DENIED'); assert.equal(report.denial.permission, 'FileSystemRead')
       assert.deepEqual(report.members.map(({ relative_path, bytes, sha256 }) => ({ path: relative_path, bytes, sha256 })),
         packet.members.map(({ path, bytes, sha256 }) => ({ path, bytes, sha256 })))
-      for (const [index, row] of packet.members.entries()) assert.deepEqual(fs.readFileSync(path.join(returnDir, 'members', String(index).padStart(4, '0') + '.bin')), fs.readFileSync(row.copy_path))
+      for (const [index, row] of packet.members.entries()) assert.deepEqual(sealed.buffers.get('members/' + String(index).padStart(4, '0') + '.bin'), fs.readFileSync(row.copy_path))
+      this.artifact('provider-' + child.number + '.durability.json', sealed.proof)
       this.artifact('provider-' + child.number + '.json', { report, returnDir, return_identity: expected }); return child
-    } finally { await child.cleanup() }
+    } catch (error) { primary = error; throw error }
+    finally {
+      let secondary
+      try { if (child) await child.cleanup() } catch (error) { secondary = error }
+      try { scope.close(primary || secondary) } catch (error) { secondary ??= error }
+      if (!primary && secondary) throw secondary
+    }
   }
   snapshot(label, root) { const result = inventory(root); this.artifact('snapshots/' + label + '.json', result); return result }
   async persist(primary, status) {

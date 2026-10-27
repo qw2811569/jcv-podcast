@@ -124,7 +124,7 @@ async function barrier(ctx, f, operation, args, point, extra = {}) {
 function nextMutation(events, after) {
   return events.slice(after).filter(row => row.event === 'IO_WRITE_CALL' || row.event === 'IO_WRITE_CHUNK' || row.event === 'IO_WRITE' || row.event === 'IO_MKDIR' ||
     row.event === 'IO_COPY' || row.event === 'IO_BOUNDARY' && (['BEFORE-WRITE', 'BEFORE-COPY', 'BEFORE-RENAME', 'AFTER-UNLINK'].includes(row.point) ||
-      row.point === 'BEFORE-OPEN' && row.open_material_effect !== 'none')))
+      row.point === 'BEFORE-OPEN' && row.open_material_effect !== 'none'))
 }
 async function goldenPacket(ctx, t) {
   const f = await ctx.fixture(t)
