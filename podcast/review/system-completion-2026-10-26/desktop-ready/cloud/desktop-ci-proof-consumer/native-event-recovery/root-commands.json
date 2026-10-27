@@ -1,0 +1,172 @@
+{
+  "unique_commands": [
+    {
+      "id": "exec-80f8e8f3-f851-4272-a2f0-a83f0d411bb3",
+      "command": "/bin/bash -lc 'pwd && git status --short --branch && git rev-parse HEAD && git rev-parse HEAD''^{tree} && wc -c podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-ci-proof-consumer/complete-provider-brief.md && sha256sum podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-ci-proof-consumer/complete-provider-brief.md && find .. -name AGENTS.md -print'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-dd1e7c8f-a539-4d5e-b750-b82551983088",
+      "command": "/bin/bash -lc \"cat AGENTS.md && printf '\\\\n--- brief lines ---\\\\n' && wc -l podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-ci-proof-consumer/complete-provider-brief.md\"",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-ba0c6a19-7158-41dd-84a5-974cfc7248ac",
+      "command": "/bin/bash -lc 'd=$(mktemp -d /tmp/briefchunks.XXXXXX) && split -b 12000 -d -a 2 podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-ci-proof-consumer/complete-provider-brief.md \"$d/chunk-\" && printf '\"'%s\\\\n' \\\"\"'$d\" && wc -c \"$d\"/* && cat \"$d/chunk-00\"'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-47eb44f0-e147-4850-b157-8b757b77ff49",
+      "command": "/bin/bash -lc 'cat /tmp/briefchunks.naAChI/chunk-01'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-cdcababf-5ffd-4ffa-ace4-845803c28252",
+      "command": "/bin/bash -lc 'cat /tmp/briefchunks.naAChI/chunk-02'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-d42004f9-1a47-4d38-82bb-01d1d09e3b51",
+      "command": "/bin/bash -lc 'cat /tmp/briefchunks.naAChI/chunk-03'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-af62503b-a4ae-458f-9846-e0f0492527b2",
+      "command": "/bin/bash -lc 'cat /tmp/briefchunks.naAChI/chunk-04'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-9e2edd05-201a-4e8a-9ca8-75bb6aa1e2d6",
+      "command": "/bin/bash -lc 'cat /tmp/briefchunks.naAChI/chunk-05'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-9ad6ab81-f205-47fc-af1f-5f189c04664b",
+      "command": "/bin/bash -lc 'cat /tmp/briefchunks.naAChI/chunk-06'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-0899efe1-e63a-4104-8d76-05ff15041bc9",
+      "command": "/bin/bash -lc 'cat /tmp/briefchunks.naAChI/chunk-07'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-ac3372f4-202f-480d-8109-2f8c93e9bcb5",
+      "command": "/bin/bash -lc 'cat /tmp/briefchunks.naAChI/chunk-08'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-1ab07945-363e-46ad-9019-82295a056930",
+      "command": "/bin/bash -lc 'cat /tmp/briefchunks.naAChI/chunk-09'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-2053d7c2-be47-48b1-9288-28875757664a",
+      "command": "/bin/bash -lc \"printf '%s\\\\n' '--- indexes/workflow ---'; cat INDEX.md; cat podcast/INDEX.md; cat podcast/cowork-workflow.md; cat podcast/editorial-method.md; cat podcast/EPISODE-PLAYBOOK.md; printf '%s\\\\n' '--- named files ---'; find podcast/review/system-completion-2026-10-26/desktop-ready -type f | rg 'final-integration-plan-current|triad/k-conformance-v3-and-p0-ci-plan-review/report|desktop-ci-proof-consumer.capture|bootstrap-v1-source-capture|node-source-capture|owner-directive|desktop-ci-proof-consumer-root-release|desktop-ci-contract-catalog'\"",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-3b19f75c-7aac-4bce-801e-c4d5ef9e11b3",
+      "command": "/bin/bash -lc 'sha256sum podcast/review/system-completion-2026-10-26/desktop-ready/owner-directive.md podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-ci-proof-consumer-root-release.md podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-ci-contract-catalog.json podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-ci-proof-consumer.capture.json podcast/review/system-completion-2026-10-26/desktop-ready/bootstrap-v1-source-capture.py podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture.py podcast/review/system-completion-2026-10-26/desktop-ready/final-integration-plan-current.md podcast/review/system-completion-2026-10-26/desktop-ready/triad/k-conformance-v3-and-p0-ci-plan-review/report.md; wc -c podcast/review/system-completion-2026-10-26/desktop-ready/{owner-directive.md,final-integration-plan-current.md,bootstrap-v1-source-capture.py,node-source-capture.py} podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/{desktop-ci-proof-consumer-root-release.md,desktop-ci-contract-catalog.json,desktop-ci-proof-consumer.capture.json} podcast/review/system-completion-2026-10-26/desktop-ready/triad/k-conformance-v3-and-p0-ci-plan-review/report.md'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-13509487-1fa9-4479-82a5-d61c79297f85",
+      "command": "/bin/bash -lc 'cat podcast/review/system-completion-2026-10-26/desktop-ready/owner-directive.md; cat podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-ci-proof-consumer-root-release.md; cat podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-ci-proof-consumer.capture.json; cat podcast/review/system-completion-2026-10-26/desktop-ready/triad/k-conformance-v3-and-p0-ci-plan-review/report.md'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-53a01420-e220-4a5b-b03f-2dfa5b588fe6",
+      "command": "/bin/bash -lc 'cat podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-ci-contract-catalog.json'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-8be84cf0-f068-4bc9-8053-60f12ea3d543",
+      "command": "/bin/bash -lc \"sed -n '1,220p' podcast/review/system-completion-2026-10-26/desktop-ready/final-integration-plan-current.md; cat podcast/review/system-completion-2026-10-26/desktop-ready/bootstrap-v1-source-capture.py; cat podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture.py\"",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-5c925fcc-310f-49f6-9f50-d9e462fb8557",
+      "command": "/bin/bash -lc \"python3 - <<'PY'\nimport json,hashlib,pathlib,sys\np=pathlib.Path('podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-ci-contract-catalog.json')\nd=json.loads(p.read_bytes())\nfor g in d['groups']:\n for x in g['input_pins']:\n  q=pathlib.Path(x['path']); b=q.read_bytes(); ok=(len(b)==x['bytes'] and hashlib.sha256(b).hexdigest()==x['sha256'])\n  print(('PASS' if ok else 'FAIL'),len(b),hashlib.sha256(b).hexdigest(),q)\n  if not ok: sys.exit(1)\nPY\nprintf '\\\\n--- git ---\\\\n'; git branch --show-current; git remote -v; git status --short; printf '\\\\n--- owned/source fixture ---\\\\n'; for f in podcast/tools/test-desktop-ci-contracts.mjs podcast/tools/test-desktop-ci-contracts.test.mjs podcast/tools/test-isolated-runtime.mjs; do if test -e \\\"\"'$f\"; then wc -c \"$f\"; sha256sum \"$f\"; else echo MISSING \"$f\"; fi; done'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-527fe6c3-cebd-4a9c-bd09-f4489bc83e5d",
+      "command": "/bin/bash -lc \"sed -n '1,240p' podcast/tools/test-isolated-runtime.mjs; git checkout -b review/p3-ci-proof-consumer-20261027\"",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-8cb25eab-5fe2-41bf-b769-b3c7c943d7d3",
+      "command": "/bin/bash -lc 'python3 -I -B podcast/review/system-completion-2026-10-26/desktop-ready/bootstrap-v1-source-capture.py --manifest podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-ci-proof-consumer.capture.json --manifest-sha256 a54ceedc9e2fb8c732e6e10913ac851879708ec2c35ccdb0eaaf9aea519a27c0'",
+      "exitCode": 2,
+      "status": "failed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-772cb6cf-954f-464b-8985-3a5cd013c8ce",
+      "command": "/bin/bash -lc \"rg -n 'podcast-conformance-case-index/v1' podcast/tools podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders | head -30\"",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-779152d3-6d9d-4590-a528-2432300e18c5",
+      "command": "/bin/bash -lc 'test -f podcast/tools/test-desktop-ci-contracts.mjs && wc -l podcast/tools/test-desktop-ci-contracts.mjs && git status --short'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-e91e38af-38be-45bd-8462-5e8aa032cb20",
+      "command": "/bin/bash -lc 'git status --short && git diff --stat && git add -- podcast/tools/test-desktop-ci-contracts.mjs podcast/tools/test-desktop-ci-contracts.test.mjs && git diff --cached --name-only && git commit -m \"Add desktop CI contract proof consumer\"'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-83824c6a-3b0e-40cf-b5e1-228b5f3b9698",
+      "command": "/bin/bash -lc \"git status --short --branch && git rev-parse HEAD && nl -ba podcast/tools/test-desktop-ci-contracts.mjs | sed -n '1,80p;105,190p;210,295p' && nl -ba podcast/tools/test-desktop-ci-contracts.test.mjs | sed -n '1,80p;100,180p'\"",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    }
+  ]
+}
