@@ -1510,6 +1510,7 @@ export function beginNativeResearchPreparation(input) {
         if (!equal(entry.intent.value, value)) unknown('durable preparation readback')
       } else {
         entry.packet = recovered; for (const snapshot of recovered.snapshots) entry.outputs.push(snapshot)
+        ctx.checks.push(() => checkPacketSnapshot(ctx, recovered))
         recoverPreparationGuard(entry)
       }
       PREPARATIONS.set(handle, entry); held.handles.add(handle)
@@ -1614,6 +1615,7 @@ export async function freezeNativeResearchPacket(input) {
     if (!entry.materialized || !equal(entry.writerRef, args.writerRef) || !equal(entry.materialized.phase_ref, args.phaseRef)) fail('NATIVE_WRITER_PREPARATION_INVALID')
     const ctx = entry.ctx; ctx.guard()
     const packet = packetSnapshot(ctx, entry.history, args.phaseRef, entry.observedAt); checkPacketSnapshot(ctx, packet)
+    ctx.checks.push(() => checkPacketSnapshot(ctx, packet))
     let after = entry.history
     if (!entry.recovery) {
       entry.appending = true

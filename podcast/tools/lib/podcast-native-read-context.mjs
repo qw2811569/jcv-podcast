@@ -167,7 +167,10 @@ function applyPreparationGuardRenames(state) {
     for (const [absolute] of state.dirs) if (absolute.startsWith(from + path.sep)) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'unexpected guard descendant directory')
     for (const [absolute, snapshot] of files) {
       if (absolute !== owner.from || snapshot.dir !== dir || snapshot.fd !== owner.fd || snapshot.ns !== owner.ns ||
-          snapshot.ref.path !== absolute || !snapshot.raw.equals(owner.raw) || state.files.has(owner.to)) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'own guard rename observed owner')
+          snapshot.ref.path !== absolute || snapshot.ownSnapshot !== owner.snapshot ||
+          snapshot.raw !== null && (!Buffer.isBuffer(snapshot.raw) || !snapshot.raw.equals(owner.raw)) ||
+          snapshot.raw === null && Reflect.ownKeys(snapshot.ref).some(key => key !== 'path') ||
+          state.files.has(owner.to)) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'own guard rename observed owner')
     }
     for (const [absolute, item] of observations) {
       const suffix = absolute.slice(from.length), relocated = destination + suffix
@@ -257,42 +260,72 @@ function wholeBytes(state, fd, stat) {
   if (fs.readSync(fd, Buffer.alloc(1), 0, 1, raw.length) !== 0) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'whole EOF')
   return raw
 }
-function countFile(state, stat, size) {
+function countFile(state, stat) {
   const key = `${stat.dev}:${stat.ino}`
   if (state.physical.has(key)) return
-  if (state.physical.size >= CAPS.files || state.bytes + size > CAPS.bytes) fail(state, 'NATIVE_READ_CAPACITY', '1024 regular files/256MiB total')
-  state.physical.add(key); state.bytes += size
+  if (state.physical.size >= CAPS.files) fail(state, 'NATIVE_READ_CAPACITY', '1024 regular files')
+  state.physical.add(key)
+}
+function contentCharge(state, stat) {
+  const key = `${stat.dev}:${stat.ino}`
+  if (state.content.has(key)) return null
+  const size = Number(stat.size)
+  if (!Number.isSafeInteger(size) || size < 0 || state.bytes + size > CAPS.bytes) fail(state, 'NATIVE_READ_CAPACITY', '256MiB total')
+  return { key, size }
 }
 function verifyFile(state, snapshot) {
   const held = fs.fstatSync(snapshot.fd, { bigint: true }), named = fs.lstatSync(childPath(snapshot.dir, snapshot.name), { bigint: true })
   if (!regular(held) || !regular(named) || generation(held) !== snapshot.ns || generation(named) !== snapshot.ns || fs.readlinkSync(fdPath(snapshot.fd)) !== snapshot.ref.path) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'regular file generation/path')
-  if (!wholeBytes(state, snapshot.fd, held).equals(snapshot.raw) || generation(fs.fstatSync(snapshot.fd, { bigint: true })) !== snapshot.ns || generation(fs.lstatSync(childPath(snapshot.dir, snapshot.name), { bigint: true })) !== snapshot.ns) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'held whole bytes')
+  if (snapshot.raw !== null && !Buffer.isBuffer(snapshot.raw)) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'snapshot content state')
+  if (snapshot.raw !== null && (!wholeBytes(state, snapshot.fd, held).equals(snapshot.raw) || generation(fs.fstatSync(snapshot.fd, { bigint: true })) !== snapshot.ns || generation(fs.lstatSync(childPath(snapshot.dir, snapshot.name), { bigint: true })) !== snapshot.ns)) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'held whole bytes')
+}
+function ensureContent(state, snapshot) {
+  verifyFile(state, snapshot)
+  if (snapshot.raw !== null) return snapshot
+  const before = fs.fstatSync(snapshot.fd, { bigint: true })
+  const charge = contentCharge(state, before)
+  if (snapshot.borrowed &&
+      (state.ownedFiles.get(snapshot.ref.path) !== snapshot.own || snapshot.own?.fd !== snapshot.fd || snapshot.own?.snapshot !== snapshot.ownSnapshot ||
+        snapshot.ownSnapshot?.fd !== snapshot.fd || snapshot.ownSnapshot?.ref?.path !== snapshot.ref.path ||
+        snapshot.ownSnapshot?.ns !== snapshot.ns || !Buffer.isBuffer(snapshot.ownSnapshot?.raw))) {
+    fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'own content custody')
+  }
+  const raw = wholeBytes(state, snapshot.fd, before)
+  const held = fs.fstatSync(snapshot.fd, { bigint: true }), named = fs.lstatSync(childPath(snapshot.dir, snapshot.name), { bigint: true })
+  if (!regular(held) || !regular(named) || generation(before) !== snapshot.ns || generation(held) !== snapshot.ns || generation(named) !== snapshot.ns ||
+      fs.readlinkSync(fdPath(snapshot.fd)) !== snapshot.ref.path || snapshot.borrowed &&
+        (snapshot.ownSnapshot?.fd !== snapshot.fd || snapshot.ownSnapshot?.ref?.path !== snapshot.ref.path ||
+          snapshot.ownSnapshot?.ns !== snapshot.ns || !Buffer.isBuffer(snapshot.ownSnapshot?.raw) || !snapshot.ownSnapshot.raw.equals(raw))) {
+    fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'content promotion')
+  }
+  if (charge) { state.content.add(charge.key); state.bytes += charge.size }
+  snapshot.raw = raw
+  snapshot.ref = Object.freeze({ path: snapshot.ref.path, bytes: raw.length, sha256: sha(raw) })
+  return snapshot
 }
 function snapshotFile(state, absolute, dir, name, named) {
   if (!regular(named)) fail(state, 'NATIVE_READ_SOURCE_UNSAFE', 'regular nlink1 source required')
   const own = state.ownedFiles.get(absolute)
-  let fd, raw, stat, ns, borrowed = false
+  let fd, stat, ns, ownSnapshot = null, borrowed = false
   if (own) {
     const current = checkOwnFile(state, absolute, own, dir)
     if (!own.snapshot) fail(state, 'NATIVE_READ_OWN_WRITE_PENDING', absolute)
     const original = own.snapshot
     if (original.fd !== own.fd || original.ref?.path !== absolute || original.ns !== generation(current) || !Buffer.isBuffer(original.raw)) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'own verified snapshot')
-    fd = original.fd; raw = original.raw; stat = original.stat; ns = original.ns; borrowed = true
-    countFile(state, current, raw.length)
-    if (!wholeBytes(state, fd, current).equals(raw)) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'own held bytes')
+    fd = original.fd; stat = original.stat; ns = original.ns; ownSnapshot = original; borrowed = true
+    countFile(state, current)
   } else {
     fd = fs.openSync(childPath(dir, name), fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
     state.fds.push(fd)
     const before = fs.fstatSync(fd, { bigint: true })
     if (!regular(before) || generation(before) !== generation(named) || fs.readlinkSync(fdPath(fd)) !== absolute) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'first descriptor identity')
-    if (before.size < 0n || before.size > BigInt(CAPS.file)) fail(state, 'NATIVE_READ_CAPACITY', 'file32MiB')
-    countFile(state, before, Number(before.size))
-    raw = wholeBytes(state, fd, before); ns = generation(before); stat = fs.fstatSync(fd)
+    countFile(state, before)
+    ns = generation(before); stat = fs.fstatSync(fd)
   }
   const current = fs.fstatSync(fd, { bigint: true }), after = fs.lstatSync(childPath(dir, name), { bigint: true })
-  if (!regular(current) || !regular(after) || generation(current) !== ns || generation(after) !== ns || raw.length !== Number(current.size)) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'first snapshot readback')
-  countFile(state, current, raw.length)
-  const snapshot = { fd, raw, stat, ns, dir, parent: dir, name, borrowed, ref: Object.freeze({ path: absolute, bytes: raw.length, sha256: sha(raw) }) }
+  if (!regular(current) || !regular(after) || generation(current) !== ns || generation(after) !== ns) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'first snapshot readback')
+  countFile(state, current)
+  const snapshot = { fd, raw: null, stat, ns, dir, parent: dir, name, borrowed, own, ownSnapshot, ref: Object.freeze({ path: absolute }) }
   state.files.set(absolute, snapshot); verifyFile(state, snapshot)
   return snapshot
 }
@@ -388,7 +421,7 @@ export function createNativeReadContext({ podcastDir, episodeArg, assertFresh, o
   if (ambient !== null || process.platform !== 'linux' || ['O_NOFOLLOW', 'O_NONBLOCK', 'O_DIRECTORY'].some(key => typeof fs.constants[key] !== 'number')) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'platform/ambient mint')
   if (!Number.isSafeInteger(nextGeneration + 1)) fail(null, 'NATIVE_READ_CAPACITY', 'context generation exhausted')
   const handle = Object.freeze(Object.create(null)), state = { handle, root: podcastDir, episode: episodeArg, roots: [...new Set([podcastDir, CODE_ROOT])], pid: process.pid, generation: ++nextGeneration,
-    active: true, assertFresh, ownedFiles, ownedDirectories, namespaces, dirs: new Map(), files: new Map(), observations: new Map(), fds: [], physical: new Set(), bytes: 0, leases: new Set(), checking: false, currentEntryGeneration: 0, poison: null }
+    active: true, assertFresh, ownedFiles, ownedDirectories, namespaces, dirs: new Map(), files: new Map(), observations: new Map(), fds: [], physical: new Set(), content: new Set(), bytes: 0, leases: new Set(), checking: false, currentEntryGeneration: 0, poison: null }
   CONTEXTS.set(handle, state)
   try {
     guarded(state, () => {
@@ -445,7 +478,7 @@ export function nativeReadSourceSnapshot(handle, relative) {
     const absolute = path.join(state.root, relative), item = lookup(state, absolute)
     if (item.kind === 'absent') { verify(state); throw missing(state, absolute, 'open') }
     if (item.kind !== 'file') fail(state, 'NATIVE_READ_SOURCE_UNSAFE', 'source file required')
-    verify(state); return item.snapshot
+    ensureContent(state, item.snapshot); verify(state); return item.snapshot
   })
 }
 
@@ -517,7 +550,7 @@ function readLease(state, args) {
   const buffer = Buffer.from(target.buffer, target.byteOffset, target.byteLength), offset = value.offset ?? 0, length = value.length ?? buffer.length - offset
   if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(length) || length < 0 || offset + length > buffer.length) fail(state, 'NATIVE_READ_OPTIONS_UNSUPPORTED', 'buffer bounds')
   const position = positionValue(state, value.position), start = position ?? held.offset
-  verifyFile(state, held.snapshot)
+  ensureContent(state, held.snapshot)
   const count = Math.min(length, Math.max(0, held.snapshot.raw.length - start))
   if (count) held.snapshot.raw.copy(buffer, offset, start, start + count)
   if (position === null) held.offset = start + count
@@ -583,12 +616,14 @@ function dispatch(state, method, args) {
     const value = typeof args[1] === 'string' ? { encoding: args[1] } : options(state, args[1], ['encoding', 'flag'])
     const format = encoding(state, value.encoding); readFlags(state, value.flag)
     if (typeof args[0] === 'number') {
-      const held = lease(state, args[0]), bytes = held.snapshot.raw.subarray(held.offset)
+      const held = lease(state, args[0]); ensureContent(state, held.snapshot)
+      const bytes = held.snapshot.raw.subarray(held.offset)
       held.offset = held.snapshot.raw.length; return encoded(bytes, format)
     }
     const absolute = absolutePath(state, args[0]), item = lookup(state, absolute)
     if (item.kind === 'absent') throw missing(state, absolute, 'open')
     if (item.kind !== 'file') fail(state, 'NATIVE_READ_SOURCE_UNSAFE', 'readFile regular source')
+    ensureContent(state, item.snapshot)
     return encoded(item.snapshot.raw, format)
   }
   if (method === 'openSync') {

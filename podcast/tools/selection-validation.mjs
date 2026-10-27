@@ -147,8 +147,8 @@ export function outcomeBaselineFromSelectionScan(scan, n) {
   // week_end 仍是星期五的選股槽位；遇到週五休市，實際價格基準是該週最後交易日。
   return validateScanTradingSessions(scan, n).at(-1)
 }
-function validateScan(scan, n) {
-  const audit = auditPublicSeatPolicy(scan)
+function validateScan(scan, n, podcastDir) {
+  const audit = auditPublicSeatPolicy(scan, { podcastDir })
   if (audit.errors.length) fail(audit.errors.join(';'))
   validateScanTradingSessions(scan, n)
   return uniqueMap(scan.evidence, 'stock_id', `ep${n} evidence`)
@@ -186,10 +186,10 @@ export function verdictValue(verdict) {
   if (verdict === '平手') return 0
   return null
 }
-function callsProjection(calls, contracts, scan) {
+function callsProjection(calls, contracts, scan, podcastDir) {
   const n = episodeNumber(String(calls.episode).toLowerCase())
   if (String(contracts.episode).toLowerCase() !== `ep${n}`) fail('contracts episode mismatch')
-  const byId = validateScan(scan, n)
+  const byId = validateScan(scan, n, podcastDir)
   const callMap = uniqueMap(calls.calls, 'call_id', 'calls')
   const contractMap = uniqueMap(contracts.contracts, 'call_id', 'contracts')
   const window = { start: dateLabel(calls.window?.start), end: dateLabel(calls.window?.end) }
@@ -284,12 +284,12 @@ function resolveWarningIssuance(root, n, issuance, policyRef, projection, read) 
   const originalRel = original('ep62/selection-validation-issuance.json')
   const oldIssuance = read(originalRel)
   if (issuance.original_issuance_sha256 !== sha(fs.readFileSync(localPath(root, originalRel)))) fail('R066 original issuance SHA drift')
-  const oldProjection = callsProjection(read(original('ep62/published-calls.json')), read(original('ep62/forecast-contracts.json')), read(original('ep62/biaotai-scan.json')))
+  const oldProjection = callsProjection(read(original('ep62/published-calls.json')), read(original('ep62/forecast-contracts.json')), read(original('ep62/biaotai-scan.json')), root)
   validateIssuance(oldIssuance, { n, policyRef, projection: oldProjection })
   if (!isDeepStrictEqual(issuance.calls, view.snapshot.calls)
     || issuance.policy_sha256 !== entry.authority.policy_sha256
     || issuance.preflight_sha256 !== entry.outputs['ep62/r066-preflight.json']
-    || !isDeepStrictEqual(projection, callsProjection(view.snapshot, view.forecast, read('ep62/biaotai-scan.json')))) fail('R066 validation issuance/projection binding drift')
+    || !isDeepStrictEqual(projection, callsProjection(view.snapshot, view.forecast, read('ep62/biaotai-scan.json'), root))) fail('R066 validation issuance/projection binding drift')
   // CANDIDATE is immutable producer bytes. Registration supplies the effective
   // FROZEN timestamp; this normalized view is never written to the issuance file.
   return { ...oldIssuance, status: 'FROZEN', frozen_at: entry.frozen_at, projection,
@@ -310,7 +310,7 @@ export function freezeSelectionValidation({ podcastDir = ROOT, episodeArg, now =
   if (n % 2 !== 0) fail('warning issuance requires a Friday episode, not a midweek episode')
   const relative = `${episodeArg}/selection-validation-issuance.json`
   const scan = read(`${episodeArg}/biaotai-scan.json`)
-  const projection = callsProjection(previewCalls ?? read(`${episodeArg}/published-calls.json`), read(`${episodeArg}/forecast-contracts.json`), scan)
+  const projection = callsProjection(previewCalls ?? read(`${episodeArg}/published-calls.json`), read(`${episodeArg}/forecast-contracts.json`), scan, podcastDir)
   const policyRef = refs.get(POLICY_PATH), decisionHash = sha(jsonBytes(projection))
   const stamp = now instanceof Date ? now : new Date(now)
   if (!Number.isFinite(stamp.getTime())) fail('invalid freeze clock')
@@ -348,12 +348,12 @@ export function buildSelectionValidationReport({ podcastDir = ROOT, episodeArg, 
   for (const n of sourceEpisodes) {
     const ep = `ep${n}`, out = `ep${n + 2}`
     const scan = read(`${ep}/biaotai-scan.json`)
-    const preMap = validateScan(scan, n)
+    const preMap = validateScan(scan, n, podcastDir)
     const historical = policy.historical_source_episodes.includes(n)
     const post = historical ? read(`${out}/biaotai-scan.json`) : null
-    const postMap = post ? validateScan(post, n + 2) : new Map()
+    const postMap = post ? validateScan(post, n + 2, podcastDir) : new Map()
     const callSource = read(`${ep}/published-calls.json`), contracts = read(`${ep}/forecast-contracts.json`)
-    const projection = callsProjection(callSource, contracts, scan)
+    const projection = callsProjection(callSource, contracts, scan, podcastDir)
     const outcomeWindow = post ? { start: post.metadata.week_start, end: post.metadata.week_end, baseline: post.metadata.price_start }
       : (() => { const r = read(`${out}/reveal-scan-contract.json`).meta; return { ...r.observation_window, baseline: r.price_window.start } })()
     if (dateKey(outcomeWindow.baseline) !== outcomeBaselineFromSelectionScan(scan, n) || dateKey(outcomeWindow.end) > cutoff) fail(`window chain/cutoff ${ep}`)
@@ -414,7 +414,7 @@ export function buildSelectionValidationReport({ podcastDir = ROOT, episodeArg, 
       continue
     }
     const storedIssuance = read(relative)
-    const fresh = callsProjection(read(`ep${n}/published-calls.json`), read(`ep${n}/forecast-contracts.json`), read(`ep${n}/biaotai-scan.json`))
+    const fresh = callsProjection(read(`ep${n}/published-calls.json`), read(`ep${n}/forecast-contracts.json`), read(`ep${n}/biaotai-scan.json`), podcastDir)
     const issuance = resolveWarningIssuance(podcastDir, n, storedIssuance, refs.get(POLICY_PATH), fresh, read)
     const closed = dateKey(issuance.projection.window.end) <= cutoff
     const outcomeCalls = allCalls.filter(x => x.source_episode === `ep${n}`)

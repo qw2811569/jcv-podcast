@@ -82,7 +82,7 @@ class ReadScope {
     if (signature(fs.fstatSync(dir.fd, { bigint: true })) !== generation) fail('NATIVE_PHASE_PACKET_INVALID', 'directory enumeration drift')
     this.inventories.push({ dir, generation, names }); this.verify(); return names
   }
-  close(primary) { let secondary; for (const fd of this.fds.reverse()) { try { fs.closeSync(fd) } catch (error) { secondary ??= error } } this.fds=[]; if (!primary && secondary) throw secondary }
+  close(primary) { let secondary; for (const fd of this.fds.reverse()) { try { fs.closeSync(fd) } catch (error) { secondary ??= error } } this.fds=[]; if (!primary && secondary) throw new NativePhaseError('NATIVE_PHASE_PACKET_INVALID', 'packet close failed', secondary) }
 }
 function intentFile(state) { return path.join(path.dirname(path.dirname(path.dirname(state.request_ref.path))), 'intent.json') }
 function pendingIntent(scope, state) {
