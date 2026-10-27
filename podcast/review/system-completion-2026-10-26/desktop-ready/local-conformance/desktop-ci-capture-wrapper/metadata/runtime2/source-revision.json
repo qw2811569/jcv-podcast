@@ -1,0 +1,65 @@
+{
+  "schema": "ci-wrapper-source-revision/v2",
+  "status": "SOURCE_ONLY_PENDING_ROOT_PI_REVIEW_NO_EXECUTION",
+  "recorded_utc": "2026-10-27T12:23:27.717806+00:00",
+  "scope": "CI_CAPTURE_WRAPPER_V1",
+  "owner_pins": {
+    "podcast/tools/test-desktop-ci-contracts.mjs": {
+      "bytes": 34948,
+      "sha256": "dcdb57ab0337d92b5ec652cc00ea3252cf4e315dcfa655ab4c4cb0e138d38bb4",
+      "old_bytes": 21826,
+      "old_sha256": "399ecc29d40e843a277db21c5672fe2db03f7af000eeac0e65b9b5b4a9f93364"
+    },
+    "podcast/tools/test-desktop-ci-contracts.test.mjs": {
+      "bytes": 47578,
+      "sha256": "835308ef2bcc02755ab8d1973edb726b6c2378eb18cb176304d4a8a586f86db1",
+      "old_bytes": 29547,
+      "old_sha256": "45cf03a7b20a59b906d97e29cac811002a3c2c5cdfefd57b1689a276d386eebc"
+    },
+    "scripts/ci/desktop-ci-capture-adapter.py": {
+      "bytes": 45026,
+      "sha256": "732d21f942d9c6219319ef273c9ec9b7bac9fafdc929b068ee02ddeaf76de7d6",
+      "old_bytes": 28180,
+      "old_sha256": "2a6366e1ef738d4ebda7b7c6af307c5934da91b6c8d468a49282843df44fb7bf"
+    }
+  },
+  "mods": [
+    {
+      "id": "B1",
+      "delta": "UNKNOWN/ownership timeout/channel failure stops subsequent group launch; existing CW-OWN-GRANDCHILD-TERM-PIPE now runs timeout plus a real second group and checks no second intent."
+    },
+    {
+      "id": "B2",
+      "delta": "Node fixed ISR/setup then process.execve same PID into Python; outer spawn/leader kill/pipe destroy removed. Python inherits original monotonic deadline and solely runs original H1. Parent selftest passively records Node/Python argv phases, startticks, descendants, waits and residual; watchdog is HARNESS/global-stop/retention, never cleanup success."
+    },
+    {
+      "id": "B3",
+      "delta": "decodeFrames(bytes,fixedCatalog) validates closed ordered groups, required payload sets, declared omissions only for incomplete exports, primary/secondary ledger binding, receipt and both archive hashes/content, inner manifest/streams. Existing frame ID tests 10 concrete corruptions including empty-green, duplicate, reorder, missing footer/group and changed bytes/receipt."
+    },
+    {
+      "id": "B4",
+      "delta": "Root-to-parent fd chain held and named identity verified through whole read; same fd/leaf full generation and full directory enumeration barriers. Drift purges sampled subtree. CW-UNSAFE-RAW adds passive real held-FD STOP/same-bytes ancestor replacement/CONT; missing real boundary is HARNESS."
+    },
+    {
+      "id": "B5",
+      "delta": "Node setup failure emits failure frames and preserves original primary/secondary. Python salvages safe originals independently, emits/retains prefix, failure ledger, terminal footer and local full exports, uses nonblocking bounded outward writes, and records IO secondaries instead of hiding primary. Group frame batching reserves failure/footer space on cap refusal."
+    },
+    {
+      "id": "B6",
+      "delta": "Actual checkout before AND after pins/generation/HEAD checks; goldens/control and observer/timeout/setup faults are HARNESS and global stop. mkdtemp/spawn resources registered before fallible setup; unreaped retains roots. Existing metadata ID adds actual unlisted metadata, selector and expected mutation plus genuine depth1 capsule positive."
+    }
+  ],
+  "source_execution": 0,
+  "Node_AST_compile_import_probe_suite": 0,
+  "controller": 0,
+  "model_API_CI": 0,
+  "same_cap": {
+    "max_dev": 4,
+    "dev_used": 0,
+    "unique_final": 1,
+    "final_used": 0
+  },
+  "old_runtime1_preserved": true,
+  "ISR_override": "1257b53a4a3f6acf531cf90f067e87733454286647514ae22845bd5c2e573452 /13271B; old draft plan and Pi packet immutable",
+  "production_catalog": "NOT_SEALED; helper selftest12IDs/2goldens only"
+}

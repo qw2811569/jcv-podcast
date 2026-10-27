@@ -3111,20 +3111,18 @@
     "reason": "transitive literal import from podcast/tools/build-cowork-brief.mjs"
   },
   "podcast/tools/test-desktop-ci-contracts.mjs": {
-    "bytes": 21826,
-    "sha256": "399ecc29d40e843a277db21c5672fe2db03f7af000eeac0e65b9b5b4a9f93364",
-    "git_blob": "68a9d73c17b6c9b4d477f65f003fe1914a0b7b31",
+    "bytes": 34948,
+    "sha256": "dcdb57ab0337d92b5ec652cc00ea3252cf4e315dcfa655ab4c4cb0e138d38bb4",
+    "git_blob": "9452dc5b5d41c672d5bd74e21cd09ffc1ff4fc34",
     "git_mode": "100644",
-    "origin": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-ci-capture-wrapper/draft/podcast/tools/test-desktop-ci-contracts.mjs",
-    "reason": "ONLY source owner; frozen Source-only draft"
+    "origin": "Root-owned draft six-mod Source-only revision; no execution"
   },
   "podcast/tools/test-desktop-ci-contracts.test.mjs": {
-    "bytes": 29547,
-    "sha256": "45cf03a7b20a59b906d97e29cac811002a3c2c5cdfefd57b1689a276d386eebc",
-    "git_blob": "f73e289876d0faf2ce0e31309559dbe3d9bde3c9",
+    "bytes": 47578,
+    "sha256": "835308ef2bcc02755ab8d1973edb726b6c2378eb18cb176304d4a8a586f86db1",
+    "git_blob": "51f6c76d8cbba7cfcc195ae5ef540d7adfbb6542",
     "git_mode": "100644",
-    "origin": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-ci-capture-wrapper/draft/podcast/tools/test-desktop-ci-contracts.test.mjs",
-    "reason": "ONLY source owner; frozen Source-only draft"
+    "origin": "Root-owned draft six-mod Source-only revision; no execution"
   },
   "podcast/tools/test-isolated-runtime.mjs": {
     "bytes": 13271,
@@ -3206,12 +3204,11 @@
     "reason": "committed literal source/resource from podcast/tools/test-isolated-runtime.test.mjs"
   },
   "scripts/ci/desktop-ci-capture-adapter.py": {
-    "bytes": 28180,
-    "sha256": "2a6366e1ef738d4ebda7b7c6af307c5934da91b6c8d468a49282843df44fb7bf",
-    "git_blob": "1dec946d10fda110a658e52e7010dfd56af51d87",
+    "bytes": 45026,
+    "sha256": "732d21f942d9c6219319ef273c9ec9b7bac9fafdc929b068ee02ddeaf76de7d6",
+    "git_blob": "789c052768fd1dc7be2b434dd03344b978bafc48",
     "git_mode": "100644",
-    "origin": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-ci-capture-wrapper/draft/scripts/ci/desktop-ci-capture-adapter.py",
-    "reason": "ONLY source owner; frozen Source-only draft"
+    "origin": "Root-owned draft six-mod Source-only revision; no execution"
   },
   "scripts/ci/jcv-p3-ci-control.service": {
     "bytes": 341,

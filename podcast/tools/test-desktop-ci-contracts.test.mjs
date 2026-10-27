@@ -20,6 +20,7 @@ const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 const json = value => Buffer.from(JSON.stringify(value, null, 2) + '\n')
 const utc = () => new Date().toISOString()
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
+let launchStopped = null
 function bounded(promise, milliseconds) {
   let timer
   return Promise.race([promise, new Promise(resolve => { timer = setTimeout(() => resolve(null), milliseconds) })])
@@ -72,12 +73,39 @@ function sourceObjects(repo, source) {
     total_bytes: items.reduce((sum, item) => sum + item.bytes, 0), object_count: items.length,
     max_depth: Math.max(0, ...treeRows.map(line => line.split('\t')[1].split('/').length)), objects: items })
 }
-function identity(pid) {
+function identity(pid, includeArgv = true) {
   try {
-    const readTicks = () => { const raw = fs.readFileSync('/proc/' + pid + '/stat', 'utf8'); return raw.slice(raw.lastIndexOf(')') + 2).split(' ')[19] }
-    const first = readTicks(); const raw = fs.readFileSync('/proc/' + pid + '/cmdline')
-    return first === readTicks() ? { pid, start_ticks: first, argv: raw.toString().split('\0').filter(Boolean), raw_cmdline_base64: raw.toString('base64') } : null
-  } catch { return null }
+    const readStat = () => { const raw = fs.readFileSync('/proc/' + pid + '/stat', 'utf8'); return raw.slice(raw.lastIndexOf(')') + 2).split(' ') }
+    const first = readStat(); const raw = includeArgv ? fs.readFileSync('/proc/' + pid + '/cmdline') : Buffer.alloc(0)
+    const last = readStat()
+    if (first[19] !== last[19]) throw new HarnessError('process generation changed during identity read')
+    return { pid, ppid: Number(first[1]), pgid: Number(first[2]), sid: Number(first[3]), state: first[0], start_ticks: first[19],
+      argv: raw.toString().split('\0').filter(Boolean), raw_cmdline_base64: raw.toString('base64') }
+  } catch (error) {
+    if (['ENOENT', 'ESRCH'].includes(error.code)) return null
+    throw new HarnessError('proc identity UNKNOWN: ' + error.message)
+  }
+}
+function processTable() {
+  const table = new Map()
+  for (const name of fs.readdirSync('/proc')) if (/^[1-9][0-9]*$/u.test(name)) {
+    const row = identity(Number(name), false); if (row) table.set(row.pid, row)
+  }
+  return table
+}
+function observeOwned(owned) {
+  const table = processTable(); let added
+  do {
+    added = false
+    for (const row of table.values()) {
+      const parent = table.get(row.ppid), proven = owned.get(row.ppid)
+      if (!owned.has(row.pid) && parent && proven && parent.start_ticks === proven.start_ticks) {
+        const full = identity(row.pid)
+        if (full && full.start_ticks === row.start_ticks) { owned.set(row.pid, full); added = true }
+      }
+    }
+  } while (added)
+  return table
 }
 
 const LEAF = `import os,sys,time,json,signal
@@ -116,9 +144,9 @@ while not os.path.exists(witness) and time.monotonic()<until: time.sleep(.01)
 if not os.path.exists(witness): raise RuntimeError('leaf never reached true observed escape')
 `
 
-function nodeProgram(mode) {
+function nodeProgram(mode, actualRoot) {
   return Buffer.from(`import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {spawn,spawnSync} from 'node:child_process';
-const mode=${JSON.stringify(mode)};const root=process.env.PODCAST_NATIVE_PROOF_ROOT;
+const mode=${JSON.stringify(mode)};const root=process.env.PODCAST_NATIVE_PROOF_ROOT;const actualRoot=${JSON.stringify(actualRoot)};
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 fs.mkdirSync(path.join(root,'fixture-golden'),{recursive:true});
 const raw=mode==='cap'?crypto.randomBytes(131072):Buffer.from(JSON.stringify({pid:process.pid,argv:process.argv,at:new Date().toISOString(),mechanism:'real capture fixture'})+'\\n');
@@ -126,6 +154,8 @@ const witness='fixture-golden/witness.bin';fs.writeFileSync(path.join(root,witne
 const refs=[{path:witness,bytes:raw.length,sha256:mode==='hash'?'0'.repeat(64):sha(raw)},{path:'fixture-golden/empty-stderr.bin',bytes:0,sha256:sha(Buffer.alloc(0))}];
 fs.writeFileSync(path.join(root,'index.json'),JSON.stringify({schema:'podcast-conformance-case-index/v1',cases:[{case_id:'fixture-golden',status:'PASS',evidence:refs}]}));
 if(mode==='drift')fs.appendFileSync(import.meta.filename,'\\n// actual post-launch source drift\\n');
+if(mode==='aftercheckout')fs.appendFileSync(path.join(actualRoot,'podcast/tools/fixtures/ci-capture-mechanism.test.mjs'),'\\n// actual checkout drift after private copy\\n');
+if(mode==='swap'){fs.mkdirSync(path.join(root,'fixture-golden/race-dir'));fs.writeFileSync(path.join(root,'fixture-golden/race-dir/large.bin'),Buffer.alloc(16777216,83));}
 if(mode==='unsafe'){fs.symlinkSync('witness.bin',path.join(root,'fixture-golden/unsafe-link'));spawnSync('/usr/bin/mkfifo',[path.join(root,'fixture-golden/unsafe-fifo')]);fs.linkSync(path.join(root,witness),path.join(root,'fixture-golden/unsafe-hardlink'));}
 if(mode==='grandchild'||mode==='timeout'){
  const observer=path.join(process.env.JCV_PREFLIGHT_OUTPUT,'owned-observer.json');const escaped=path.join(root,'fixture-golden/escaped.json');
@@ -147,8 +177,10 @@ print('real direct Python exit7 before unsafe export');sys.exit(7)
 `)
 }
 
-function fixture(mode = 'normal') {
-  const root = fs.mkdtempSync('/tmp/ci-wrapper-fixture-'); fs.chmodSync(root, 0o700)
+function fixture(mode = 'normal', register) {
+  const root = fs.mkdtempSync('/tmp/ci-wrapper-fixture-')
+  register(root) // Register the real resource before every later fallible setup.
+  fs.chmodSync(root, 0o700)
   const template = path.join(root, 'empty-template'); fs.mkdirSync(template)
   for (const relative of DEPENDENCIES) {
     const source = path.join(ROOT, relative)
@@ -157,7 +189,7 @@ function fixture(mode = 'normal') {
     write(root, relative, raw, fs.statSync(source).mode & 0o111 ? 0o755 : 0o644)
   }
   const producer = mode === 'primary' ? 'podcast/tools/fixtures/ci-capture-mechanism.test.py' : 'podcast/tools/fixtures/ci-capture-mechanism.test.mjs'
-  write(root, producer, mode === 'primary' ? pythonFailure() : nodeProgram(mode))
+  write(root, producer, mode === 'primary' ? pythonFailure() : nodeProgram(mode === 'timeout-two' ? 'timeout' : mode, root))
   const sourcePaths = [...new Set([...DEPENDENCIES, producer, POLICY_PATH])].sort()
   const snapshots = [WRAPPER, ADAPTER_PATH, CAPTURE, H1, producer]
   const capture = { unit: 'podcast/review/ci-mechanism/flow', engine: mode === 'primary' ? 'python-script' : 'node-test',
@@ -165,9 +197,12 @@ function fixture(mode = 'normal') {
     dev_tests: [producer], final_tests: [producer], required_cases: ['fixture-golden'], golden_case_ids: ['fixture-golden'],
     require_all_cases_pass: true, outbound_limit_bytes: 32000000 }
   const manifestPath = 'podcast/ci/capture/flow.json'
+  const groups = [{ group_id: 'flow', manifest_path: manifestPath, manifest_template: capture,
+    with_workspace: false, capture_timeout_seconds: mode.startsWith('timeout') ? 2 : 30 }]
+  if (mode === 'timeout-two') groups.push({ group_id: 'flow-next', manifest_path: 'podcast/ci/capture/flow-next.json',
+    manifest_template: { ...capture, unit: 'podcast/review/ci-mechanism/flow-next' }, with_workspace: false, capture_timeout_seconds: 30 })
   const policy = { schema: 'podcast-ci-capture-policy/v1', source_paths: sourcePaths,
-    metadata_paths: [CATALOG_PATH, SOURCE_OBJECTS_PATH, manifestPath], groups: [{ group_id: 'flow', manifest_path: manifestPath,
-      manifest_template: capture, with_workspace: false, capture_timeout_seconds: mode === 'timeout' ? 2 : 30 }],
+    metadata_paths: [CATALOG_PATH, SOURCE_OBJECTS_PATH, ...groups.map(group => group.manifest_path)], groups,
     limits: { max_file_bytes: 33554432, max_raw_bytes: 134217728, max_members: 20000,
       max_encoded_bytes: mode === 'cap' ? 16384 : 134217728 } }
   write(root, POLICY_PATH, json(policy))
@@ -175,12 +210,14 @@ function fixture(mode = 'normal') {
   git(root, ['commit', '-q', '-m', 'mechanism Source C; no production acceptance'])
   const C = git(root, ['rev-parse', 'HEAD'])
   write(root, SOURCE_OBJECTS_PATH, sourceObjects(root, C))
-  const manifest = json({ ...capture, dependency_ref: C })
-  write(root, manifestPath, manifest)
-  const catalog = { schema: 'podcast-ci-capture-catalog/v2', source_commit: C,
-    groups: [{ group_id: 'flow', manifest_path: manifestPath, bytes: manifest.length, sha256: sha(manifest) }] }
+  const catalog = { schema: 'podcast-ci-capture-catalog/v2', source_commit: C, groups: [] }
+  for (const group of groups) {
+    const raw = json({ ...group.manifest_template, dependency_ref: C })
+    write(root, group.manifest_path, raw)
+    catalog.groups.push({ group_id: group.group_id, manifest_path: group.manifest_path, bytes: raw.length, sha256: sha(raw) })
+  }
   write(root, CATALOG_PATH, json(catalog)); git(root, ['add', '--all']); git(root, ['commit', '-q', '-m', 'Root metadata T only'])
-  return { root, C, T: git(root, ['rev-parse', 'HEAD']), policy, producer, manifestPath, catalog }
+  return { root, mode, producer, C, T: git(root, ['rev-parse', 'HEAD']), catalog, policy, manifestPath }
 }
 
 function tarMembers(gzip) {
@@ -218,67 +255,193 @@ function tarMembers(gzip) {
   return result
 }
 
+function safeLocalFile(file, maximum = 134217728) {
+  const parts = path.resolve(file).split('/').filter(Boolean), rows = []
+  let leaf, primary, closeFailure
+  const dirId = item => [item.dev, item.ino, item.mode, item.uid, item.gid]
+  const same = (a, b, keys) => keys.every(key => a[key] === b[key])
+  try {
+    rows.push({ fd: fs.openSync('/', fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW), parent: null })
+    rows[0].identity = dirId(fs.fstatSync(rows[0].fd, { bigint: true }))
+    for (const name of parts.slice(0, -1)) {
+      const parent = rows.at(-1).fd
+      const fd = fs.openSync('/proc/self/fd/' + parent + '/' + name, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW)
+      rows.push({ fd, parent, name, identity: dirId(fs.fstatSync(fd, { bigint: true })) })
+    }
+    const verify = () => {
+      for (const row of rows) {
+        assert.deepEqual(dirId(fs.fstatSync(row.fd, { bigint: true })), row.identity)
+        if (row.parent !== null) assert.deepEqual(dirId(fs.lstatSync('/proc/self/fd/' + row.parent + '/' + row.name, { bigint: true })), row.identity)
+      }
+    }
+    verify()
+    const named = '/proc/self/fd/' + rows.at(-1).fd + '/' + parts.at(-1)
+    leaf = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+    const first = fs.fstatSync(leaf, { bigint: true })
+    const keys = ['dev', 'ino', 'mode', 'nlink', 'uid', 'gid', 'size', 'mtimeNs', 'ctimeNs']
+    if (!first.isFile() || first.nlink !== 1n || first.size > BigInt(maximum) || !same(first, fs.lstatSync(named, { bigint: true }), keys)) throw new HarnessError('unsafe local original')
+    const chunks = []; let total = 0
+    while (true) {
+      const chunk = Buffer.alloc(Math.min(65536, maximum + 1 - total)), count = fs.readSync(leaf, chunk)
+      if (!count) break
+      total += count; if (total > maximum) throw new HarnessError('local original cap')
+      chunks.push(chunk.subarray(0, count))
+    }
+    verify()
+    if (!same(first, fs.fstatSync(leaf, { bigint: true }), keys) || !same(first, fs.lstatSync(named, { bigint: true }), keys) || BigInt(total) !== first.size) throw new HarnessError('local original generation drift')
+    return Buffer.concat(chunks)
+  } catch (error) { primary = error; throw error }
+  finally {
+    for (const fd of [leaf, ...rows.map(row => row.fd).reverse()].filter(value => value !== undefined)) {
+      try { fs.closeSync(fd) } catch (secondary) { if (primary) (primary.secondary ??= []).push(String(secondary)); else closeFailure ??= secondary }
+    }
+    if (closeFailure) throw closeFailure
+  }
+}
+
 async function run(context, f) {
+  if (launchStopped) throw new HarnessError('global launch stopped: ' + launchStopped)
   const argv = [process.execPath, path.join(f.root, WRAPPER)]
   const child = spawn(argv[0], argv.slice(1), { cwd: f.root, env: { PATH: path.dirname(process.execPath) + ':/usr/bin:/bin', HOME: '/nonexistent', LANG: 'C.UTF-8' }, stdio: ['ignore', 'pipe', 'pipe'] })
-  const chunks = [], errors = []; let exit; let close; let timedOut = false
+  const resource = { pid: child.pid, argv, root: f.root, started_utc: utc() }
+  context.processes.push(resource) // Before every later fallible observation.
+  const chunks = [], errors = [], phases = [], actions = [], owned = new Map()
+  let exit, close, spawnError, own, observerError, watching = true, timedOut = false, swapped = null
   const exitPromise = new Promise(resolve => child.once('exit', (code, signal) => { exit = { code, signal }; resolve(exit) }))
   const closePromise = new Promise(resolve => child.once('close', (code, signal) => { close = { code, signal }; resolve(close) }))
-  const spawnPromise = new Promise(resolve => child.once('error', error => { errors.push(String(error)); resolve(null) }))
+  const spawnPromise = new Promise(resolve => child.once('error', error => { spawnError = String(error); resolve({ spawnError }) }))
   child.stdout.on('data', raw => chunks.push(Buffer.from(raw))); child.stderr.on('data', raw => errors.push(Buffer.from(raw)))
-  let own = null
-  for (let at = 0; at < 100 && !own && !exit; at++) { const current = identity(child.pid); if (current?.argv.join('\0') === argv.join('\0')) own = current; else await delay(5) }
-  const timer = setTimeout(() => {
-    timedOut = true
-    const current = identity(child.pid)
-    if (own && current?.start_ticks === own.start_ticks && current.argv.join('\0') === argv.join('\0')) child.kill('SIGTERM')
-  }, 80000)
-  const killer = setTimeout(() => {
-    const current = identity(child.pid)
-    if (own && current?.start_ticks === own.start_ticks && current.argv.join('\0') === argv.join('\0')) child.kill('SIGKILL')
-  }, 85000)
+  const signalOwn = (pid, tick, signalName) => {
+    const row = identity(pid)
+    if (!row) { actions.push({ pid, signal: signalName, absence: true, utc: utc() }); return false }
+    if (row.start_ticks !== tick) throw new HarnessError('refuse signal: changed PID generation')
+    process.kill(pid, signalName); actions.push({ pid, signal: signalName, identity: row, utc: utc() }); return true
+  }
+  const observe = async () => {
+    while (watching) {
+      try {
+        const row = identity(child.pid)
+        if (row) {
+          const phase = row.argv.join('\0') === argv.join('\0') ? 'node' :
+            row.argv.length === 5 && row.argv[1] === '-I' && row.argv[2] === '-B' && row.argv[3].endsWith('/' + ADAPTER_PATH) ? 'python' : 'other'
+          if (phase === 'node' && !own) { own = row; owned.set(row.pid, row) }
+          if (own && row.start_ticks !== own.start_ticks) throw new HarnessError('exec changed PID generation')
+          if (!phases.length || phases.at(-1).phase !== phase || phases.at(-1).identity.argv.join('\0') !== row.argv.join('\0')) phases.push({ phase, identity: row, utc: utc() })
+          if (phase === 'python') {
+            const capsule = path.dirname(row.argv[4])
+            if (!/^\/tmp\/jcv-ci-capture-[A-Za-z0-9_-]+$/u.test(capsule) || fs.realpathSync(capsule) !== capsule || fs.lstatSync(capsule).uid !== process.getuid()) throw new HarnessError('passive exec capsule identity')
+            context.capsules.add(capsule); resource.capsule = capsule
+            if (f.mode === 'swap' && !swapped) {
+              const target = path.join(capsule, 'work', f.policy.groups[0].manifest_template.unit, 'raw/final/cases/fixture-golden/race-dir')
+              const links = []
+              for (const name of fs.readdirSync('/proc/' + child.pid + '/fd')) {
+                try { links.push({ fd: Number(name), path: fs.readlinkSync('/proc/' + child.pid + '/fd/' + name) }) }
+                catch (error) { if (!['ENOENT', 'ESRCH'].includes(error.code)) throw error }
+              }
+              if (links.some(link => link.path === target) && links.some(link => link.path === path.join(capsule, 'work'))) {
+                if (!own) throw new HarnessError('swap reached without original Node identity')
+                signalOwn(child.pid, own.start_ticks, 'SIGSTOP')
+                try {
+                  const until = Date.now() + 2000
+                  while (identity(child.pid)?.state !== 'T' && Date.now() < until) await delay(1)
+                  if (identity(child.pid)?.state !== 'T') throw new HarnessError('actual adapter STOP not observed')
+                  const entry = links.find(link => link.path === target)
+                  const held = fs.statSync('/proc/' + child.pid + '/fd/' + entry.fd)
+                  const before = fs.lstatSync(target)
+                  if (held.ino !== before.ino || held.dev !== before.dev) throw new HarnessError('target did not hold original directory')
+                  const retention = path.join(capsule, 'test-retention'); fs.mkdirSync(retention, { mode: 0o700 })
+                  const original = path.join(retention, 'race-original')
+                  fs.renameSync(target, original); fs.mkdirSync(target, { mode: before.mode & 0o777 })
+                  fs.copyFileSync(path.join(original, 'large.bin'), path.join(target, 'large.bin'))
+                  swapped = { target, original, passive_fds: links, held: { dev: held.dev, ino: held.ino },
+                    replacement: { dev: fs.lstatSync(target).dev, ino: fs.lstatSync(target).ino },
+                    original_sha256: sha(safeLocalFile(path.join(original, 'large.bin'))), utc: utc() }
+                  context.object('ancestor-swap.json', swapped)
+                } finally { signalOwn(child.pid, own.start_ticks, 'SIGCONT') }
+              }
+            }
+          }
+          if (owned.size) observeOwned(owned)
+        }
+      } catch (error) { observerError = error; break }
+      await delay(2)
+    }
+  }
+  const observer = observe()
   try {
-    await bounded(Promise.race([closePromise, spawnPromise]), 90000)
+    const settled = await bounded(Promise.race([closePromise, spawnPromise]), 180000)
+    if (!settled) {
+      timedOut = true; launchStopped = 'PARENT_WATCHDOG_UNKNOWN'; context.unreaped = true
+      if (own) signalOwn(child.pid, own.start_ticks, 'SIGTERM')
+      if (!await bounded(closePromise, 20000)) {
+        // Descendants first; let the actual Python reaper finish its waitpid.
+        for (const row of [...owned.values()].reverse()) if (row.pid !== child.pid) signalOwn(row.pid, row.start_ticks, 'SIGTERM')
+        await delay(2000)
+        for (const row of [...owned.values()].reverse()) if (row.pid !== child.pid) signalOwn(row.pid, row.start_ticks, 'SIGKILL')
+        if (!await bounded(closePromise, 10000) && own) signalOwn(child.pid, own.start_ticks, 'SIGKILL')
+        await bounded(closePromise, 5000)
+      }
+    }
     await bounded(exitPromise, 1000)
   } finally {
-    clearTimeout(timer); clearTimeout(killer)
+    watching = false; await observer
+    const residual = []
+    for (const row of owned.values()) {
+      try { const current = identity(row.pid); if (current?.start_ticks === row.start_ticks) residual.push(current) }
+      catch (error) { residual.push({ pid: row.pid, unknown: String(error) }) }
+    }
+    resource.exit = exit; resource.close = close; resource.ended_utc = utc(); resource.residual = residual
+    context.object('run-' + context.runs + '.process.json', { ...resource, own, phases, owned: [...owned.values()], actions,
+      spawnError, timedOut, observerError: observerError?.message ?? null, C: f.C, T: f.T, root: f.root })
     context.save('run-' + context.runs + '.stdout.bin', Buffer.concat(chunks))
-    context.save('run-' + context.runs + '.stderr.bin', Buffer.concat(errors.map(value => Buffer.isBuffer(value) ? value : Buffer.from(value))))
-    context.object('run-' + context.runs + '.process.json', { pid: child.pid, argv, own, exit, close, timedOut, C: f.C, T: f.T, root: f.root, utc: utc() })
+    context.save('run-' + context.runs + '.stderr.bin', Buffer.concat(errors))
     context.runs++
+    if (!exit || !close || residual.length || timedOut || observerError) {
+      context.unreaped = true; launchStopped = 'OWNERSHIP_OR_OBSERVER_UNKNOWN'
+      // Never destroy/unref a pipe and claim cleanup. Retain every fixture and
+      // stop all later launches; a direct leader wait is not descendant reap.
+    }
   }
-  if (!own || !exit || !close || timedOut || errors.some(value => !Buffer.isBuffer(value))) {
-    context.unreaped = !exit || !close
-    throw new HarnessError('true wrapper child identity/footer/reap incomplete; UNKNOWN')
+  if (!own || !exit || !close || timedOut || observerError || spawnError || context.unreaped) throw new HarnessError('real wrapper identity/wait/census incomplete; UNKNOWN')
+  const raw = Buffer.concat(chunks), stderr = Buffer.concat(errors)
+  let decoded
+  try { decoded = decodeFrames(raw, f.catalog) }
+  catch (error) { throw new HarnessError('actual wrapper frames invalid: ' + error.message) }
+  const handed = decoded.payloads.has('wrapper:handoff')
+  if (handed) {
+    const phase = phases.find(row => row.phase === 'python')
+    if (!phase || phase.identity.pid !== own.pid || phase.identity.start_ticks !== own.start_ticks) throw new HarnessError('true same-PID exec phase not observed')
+    const transfer = JSON.parse(decoded.payloads.get('wrapper:handoff'))
+    assert.equal(transfer.node.pid, own.pid); assert.equal(transfer.python.pid, own.pid)
+    assert.equal(transfer.node.start_ticks, own.start_ticks); assert.equal(transfer.python.start_ticks, own.start_ticks)
   }
-  const raw = Buffer.concat(chunks), stderr = Buffer.concat(errors.filter(Buffer.isBuffer))
-  if (!raw.length) {
-    const refusal = JSON.parse(stderr.toString().trim())
-    if (refusal.artifact_root?.startsWith('/tmp/jcv-ci-capture-') && fs.realpathSync(refusal.artifact_root) === refusal.artifact_root) context.capsules.add(refusal.artifact_root)
-    return { raw, stderr, exit, refusal }
-  }
-  const decoded = decodeFrames(raw)
+  if (f.mode === 'swap' && !swapped) throw new HarnessError('real held-ancestor swap boundary NOT_REACHED')
   const capsule = decoded.footer.artifact_root
   if (capsule) {
-    if (!capsule.startsWith('/tmp/jcv-ci-capture-') || fs.realpathSync(capsule) !== capsule || fs.lstatSync(capsule).uid !== process.getuid()) throw new HarnessError('unexpected owned capsule identity')
     context.capsules.add(capsule)
     const exports = path.join(capsule, 'exports')
-    if (fs.existsSync(exports)) for (const name of fs.readdirSync(exports)) {
-      const file = path.join(exports, name); const stat = fs.lstatSync(file)
-      if (!stat.isFile() || stat.nlink !== 1) throw new HarnessError('export local original is unsafe')
-      context.save('local-exports/' + context.runs + '/' + name, fs.readFileSync(file))
+    if (fs.existsSync(exports)) for (const name of fs.readdirSync(exports)) { context.save('local-exports/' + context.runs + '/' + name, safeLocalFile(path.join(exports, name))); context.savedLocalExports++ }
+    for (const name of ['context.json', 'adapter.frames-prefix.jsonl', 'failure-ledger.json', 'terminal-footer.json', 'node-setup-failure.json', 'node-failure.frames.jsonl']) {
+      if (fs.existsSync(path.join(capsule, name))) context.save('local-terminal/' + context.runs + '/' + name, safeLocalFile(path.join(capsule, name)))
     }
   }
   for (const [key, data] of decoded.payloads) context.save('inner/' + context.runs + '/' + key.replace(':', '/') + '.bin', data)
-  return { raw, stderr, exit, ...decoded }
+  return { raw, stderr, exit, ...decoded, catalog: f.catalog, phases, swapped, process: resource, owned: [...owned.values()] }
 }
 
 function receipt(result) { return JSON.parse(result.payloads.get('flow:group-receipt').toString()) }
 function ledger(result) { return JSON.parse(result.payloads.get('wrapper:failure-ledger').toString()) }
 function normal(result) {
+  try {
   assert.equal(result.exit.code, 0); assert.equal(result.footer.complete, true)
   const detail = receipt(result); assert.equal(detail.supervisor.finalizer.complete, true)
   assert.deepEqual(detail.supervisor.finalizer.residual, []); assert.deepEqual(detail.supervisor.finalizer.unknown_adopted, [])
+  assert.equal(detail.supervisor.finalizer.direct_results.length, 1)
+  for (const direct of detail.supervisor.finalizer.direct_results) {
+    assert.equal(direct.waited, true); assert.equal(direct.exit, 0)
+    assert.ok(result.owned.some(row => row.pid === direct.identity.pid && row.start_ticks === String(direct.identity.start_ticks)), 'passive true capture PID/generation matches actual H1 waited child')
+    assert.equal(identity(direct.identity.pid), null)
+  }
   const members = tarMembers(result.payloads.get('flow:safe-subset-gzip'))
   const expected = JSON.parse(result.payloads.get('flow:safe-subset-manifest').toString())
   assert.equal(members.size, expected.length)
@@ -295,21 +458,61 @@ function normal(result) {
   }
   assert.equal(detail.inner_outcome.case_gate, true); assert.equal(detail.inner_outcome.pins_unchanged, true)
   return { detail, members }
+  } catch (error) { throw new HarnessError('normal mechanism control failed: ' + error.message) }
+}
+
+function footerFailure(result, code) {
+  assert.equal(result.exit.code, 1); assert.equal(result.footer.complete, false)
+  assert.ok(ledger(result).some(row => row.code === code || row.detail?.message === code || row.detail?.code === code), code)
+}
+function commitMetadata(f, mutate) {
+  mutate()
+  git(f.root, ['add', '--all']); git(f.root, ['commit', '-q', '-m', 'own adversarial T metadata subcase'])
+}
+function changedManifest(f, mutate) {
+  commitMetadata(f, () => {
+    const name = path.join(f.root, f.manifestPath), manifest = JSON.parse(fs.readFileSync(name))
+    mutate(manifest)
+    const raw = json(manifest); fs.writeFileSync(name, raw)
+    const catalogName = path.join(f.root, CATALOG_PATH), catalog = JSON.parse(fs.readFileSync(catalogName))
+    catalog.groups[0].bytes = raw.length; catalog.groups[0].sha256 = sha(raw)
+    fs.writeFileSync(catalogName, json(catalog))
+  })
+}
+function encodedBlob(group, kind, raw) {
+  const common = { schema: 'podcast-ci-capture-frames/v1', group, kind, bytes: raw.length, sha256: sha(raw) }
+  const frames = [{ type: 'BEGIN', ...common }]
+  for (let offset = 0; offset < raw.length; offset += 24576) { const part = raw.subarray(offset, offset + 24576)
+    frames.push({ type: 'CHUNK', schema: common.schema, group, kind, offset, bytes: part.length, sha256: sha(part), base64: part.toString('base64') }) }
+  frames.push({ type: 'END', ...common }); return frames
 }
 
 const handlers = {
-  'CW-GOLDEN-REAL-CAPTURE': async c => { const f = c.fixture(); const out = normal(await run(c, f)); assert.equal(out.detail.inner_outcome.streams['stderr.bin'].bytes, 0) },
+  'CW-GOLDEN-REAL-CAPTURE': async c => {
+    const f = c.fixture(); const result = await run(c, f); const out = normal(result)
+    assert.equal(out.detail.inner_outcome.streams['stderr.bin'].bytes, 0)
+    const phases = result.phases.filter(row => ['node', 'python'].includes(row.phase))
+    assert.deepEqual(phases.map(row => row.phase), ['node', 'python'])
+    assert.equal(phases[0].identity.pid, phases[1].identity.pid)
+    assert.equal(phases[0].identity.start_ticks, phases[1].identity.start_ticks)
+  },
   'CW-ZERO-STREAM': async c => { const { members } = normal(await run(c, c.fixture())); assert.ok([...members].some(([name, raw]) => name.endsWith('/empty-stderr.bin') && raw.length === 0)) },
   'CW-CHECKOUT-PIN-DRIFT': async c => {
     const f = c.fixture(); fs.appendFileSync(path.join(f.root, f.producer), '\n// real before drift\n')
     const result = await run(c, f); assert.equal(result.exit.code, 1); assert.equal(result.footer.complete, false)
     assert.ok(ledger(result).some(row => row.detail?.message?.startsWith('ACTUAL_CHECKOUT_PIN_DRIFT:')))
     assert.deepEqual(result.footer.groups, [])
+    assert.ok(result.payloads.has('wrapper:failure-ledger'))
   },
   'CW-AFTER-PIN-DRIFT': async c => {
     const result = await run(c, c.fixture('drift')); assert.equal(result.footer.complete, false)
     assert.equal(result.footer.primary.code, 'SOURCE_PIN_DRIFT'); const detail = receipt(result)
     assert.equal(detail.inner_outcome.pins_unchanged, false); assert.ok(result.payloads.get('flow:safe-subset-gzip').length)
+    const actual = await run(c, c.fixture('aftercheckout'))
+    footerFailure(actual, 'ACTUAL_CHECKOUT_AFTER')
+    assert.equal(receipt(actual).inner_outcome.pins_unchanged, true, 'private source unchanged; actual checkout after check must catch it')
+    const proof = JSON.parse(actual.payloads.get('wrapper:actual-checkout'))
+    assert.equal(proof.unchanged, false); assert.ok(proof.errors.length)
   },
   'CW-UNSAFE-RAW': async c => {
     const result = await run(c, c.fixture('unsafe')); assert.equal(result.footer.complete, false); assert.equal(result.footer.export_incomplete, true)
@@ -317,12 +520,20 @@ const handlers = {
     assert.ok(detail.refused.some(row => row.path.endsWith('unsafe-fifo'))); assert.ok(detail.refused.some(row => row.path.endsWith('unsafe-hardlink')))
     const members = tarMembers(result.payloads.get('flow:safe-subset-gzip')); assert.ok([...members.keys()].some(name => name.endsWith('/stdout.bin')))
     assert.ok(![...members.keys()].some(name => /unsafe-(link|fifo|hardlink)$/u.test(name)))
+    const raced = await run(c, c.fixture('swap'))
+    assert.ok(raced.swapped, 'passive held-FD boundary, STOP/swap/CONT actually reached')
+    assert.notEqual(raced.swapped.held.ino, raced.swapped.replacement.ino)
+    assert.equal(raced.footer.complete, false); assert.equal(raced.footer.export_incomplete, true)
+    assert.ok(receipt(raced).refused.some(row => /ANCESTOR_|GENERATION_DRIFT/u.test(JSON.stringify(row))))
+    const safe = tarMembers(raced.payloads.get('flow:safe-subset-gzip'))
+    assert.ok(![...safe.keys()].some(name => name.endsWith('/race-dir/large.bin')), 'no sampled member through substituted ancestor escapes')
   },
   'CW-PRIMARY-SECONDARY': async c => {
     const result = await run(c, c.fixture('primary')); assert.equal(result.footer.primary.code, 'SUITE_EXIT')
     const failures = ledger(result); assert.equal(failures[0].detail.exit, 7)
     assert.ok(failures.some(row => row.code === 'CANONICAL_EXPORT')); assert.equal(result.footer.complete, false)
     assert.equal(receipt(result).inner_outcome.returncode, 7)
+    assert.ok(result.payloads.get('flow:safe-subset-gzip').length, 'safe raw survives original exit7 and export secondary')
   },
   'CW-OWN-GRANDCHILD-TERM-PIPE': async c => {
     const { detail, members } = normal(await run(c, c.fixture('grandchild')))
@@ -331,33 +542,54 @@ const handlers = {
     assert.ok(detail.supervisor.finalizer.actions.some(row => row.phase === 'kill' && row.detail.sent.length))
     const escaped = [...members].find(([name]) => name.endsWith('/escaped.json')); assert.ok(escaped)
     const witness = JSON.parse(escaped[1]); assert.equal(witness.pipe_inherited, true); assert.equal(witness.ignoreTERM, true)
-    assert.equal(identity(witness.pid), null, 'actual escaped leaf gone, not merely a boolean receipt')
-    const timeout = await run(c, c.fixture('timeout')); assert.equal(timeout.footer.complete, false)
+    assert.equal(identity(witness.pid), null, 'actual escaped leaf gone, not a boolean receipt')
+    const timeout = await run(c, c.fixture('timeout-two')); assert.equal(timeout.footer.complete, false)
     assert.equal(receipt(timeout).supervisor.finalizer.complete, true); assert.equal(timeout.footer.execution_unknown, true)
+    assert.deepEqual(timeout.footer.groups.map(row => row.group_id), ['flow'])
+    assert.ok(!fs.existsSync(path.join(timeout.footer.artifact_root, 'work/podcast/review/ci-mechanism/flow-next/final.intent.json')))
+    assert.ok(!timeout.process.residual.length)
   },
   'CW-FOREIGN-PRESERVED': async c => {
     const child = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' })
-    const closed = new Promise(resolve => child.once('close', resolve)); let own
-    for (let at = 0; at < 100 && !own; at++) { own = identity(child.pid); if (!own) await delay(5) }
-    try { normal(await run(c, c.fixture())); assert.ok(own); assert.equal(identity(child.pid)?.start_ticks, own.start_ticks) }
-    finally { const now = identity(child.pid); if (now && own?.start_ticks === now.start_ticks) child.kill('SIGKILL'); await closed; c.object('foreign.json', { own, after: identity(child.pid), fixture_only_cleanup: true }) }
+    const resource = { pid: child.pid, argv: [process.execPath, '-e', 'setInterval(()=>{},1000)'], foreign: true, started_utc: utc() }
+    c.processes.push(resource)
+    child.once('error', error => { resource.error = String(error) })
+    const closed = new Promise(resolve => child.once('close', (code, signal) => { resource.close = { code, signal }; resolve(resource.close) })); let own
+    try {
+      for (let at = 0; at < 100 && !own; at++) { own = identity(child.pid); if (!own) await delay(5) }
+      normal(await run(c, c.fixture())); assert.ok(own); assert.equal(identity(child.pid)?.start_ticks, own.start_ticks)
+    } finally {
+      const now = identity(child.pid)
+      if (now && own?.start_ticks === now.start_ticks) child.kill('SIGKILL')
+      if (!await bounded(closed, 7000)) { c.unreaped = true; launchStopped = 'FOREIGN_FIXTURE_REAP_UNKNOWN' }
+      c.object('foreign.json', { own, after: identity(child.pid), fixture_only_cleanup: true, resource })
+    }
   },
   'CW-T-METADATA-ONLY': async c => {
     const deep = c.fixture(); normal(await run(c, deep))
-    const parent = fs.mkdtempSync('/tmp/ci-wrapper-shallow-'), shallowRoot = path.join(parent, 'checkout')
+    const parent = fs.mkdtempSync('/tmp/ci-wrapper-shallow-'); c.extraRoots.add(parent)
+    const shallowRoot = path.join(parent, 'checkout')
     git(parent, ['clone', '-q', '--depth=1', '--no-local', 'file://' + deep.root, shallowRoot])
     const shallow = { ...deep, root: shallowRoot }
-    c.extraRoots.add(parent)
     assert.equal(git(shallowRoot, ['rev-parse', '--is-shallow-repository']), 'true')
     assert.equal(git(shallowRoot, ['rev-list', '--count', '--all']), '1')
     const missingBefore = spawnSync('/usr/bin/git', ['-C', shallowRoot, 'cat-file', '-e', deep.C], { timeout: 5000 })
-    assert.notEqual(missingBefore.status, 0, 'genuine depth1 checkout lacks C before wrapper')
+    assert.notEqual(missingBefore.status, 0)
     normal(await run(c, shallow))
     const missingAfter = spawnSync('/usr/bin/git', ['-C', shallowRoot, 'cat-file', '-e', deep.C], { timeout: 5000 })
-    assert.notEqual(missingAfter.status, 0, 'C objects only entered private ODB, not actual T checkout')
-    const f = c.fixture()
-    fs.appendFileSync(path.join(f.root, f.producer), '\n// disallowed T source\n'); git(f.root, ['add', '--all']); git(f.root, ['commit', '-q', '-m', 'illegal Source delta in T'])
-    const result = await run(c, f); assert.equal(result.refusal.code, 'CI_WRAPPER_T_SOURCE_DELTA'); assert.equal(result.raw.length, 0)
+    assert.notEqual(missingAfter.status, 0, 'source capsule only imports into private ODB')
+    const source = c.fixture()
+    commitMetadata(source, () => fs.appendFileSync(path.join(source.root, source.producer), '\n// disallowed T source\n'))
+    footerFailure(await run(c, source), 'CI_WRAPPER_T_SOURCE_DELTA')
+    const unlisted = c.fixture()
+    commitMetadata(unlisted, () => write(unlisted.root, 'podcast/ci/unlisted.json', json({ not_approved: true })))
+    footerFailure(await run(c, unlisted), 'CI_WRAPPER_T_SOURCE_DELTA')
+    const selector = c.fixture()
+    changedManifest(selector, manifest => { manifest.dev_tests = [SELF]; manifest.final_tests = [SELF] })
+    footerFailure(await run(c, selector), 'MANIFEST_POLICY_DRIFT')
+    const expected = c.fixture()
+    changedManifest(expected, manifest => { manifest.required_cases = ['forged-expected']; manifest.golden_case_ids = ['forged-expected'] })
+    footerFailure(await run(c, expected), 'MANIFEST_POLICY_DRIFT')
   },
   'CW-HASH-MISMATCH': async c => {
     const result = await run(c, c.fixture('hash')); const detail = receipt(result)
@@ -366,16 +598,36 @@ const handlers = {
   },
   'CW-FRAME-TRUNCATION': async c => {
     const result = await run(c, c.fixture()); normal(result)
-    assert.throws(() => decodeFrames(result.raw.subarray(0, -1)), error => error.code === 'CI_WRAPPER_FRAME_TRUNCATED')
-    const lines = result.raw.toString().trimEnd().split('\n'); const at = lines.findIndex(line => JSON.parse(line).type === 'CHUNK')
-    const changed = JSON.parse(lines[at]); changed.offset++
-    assert.throws(() => decodeFrames(Buffer.from([...lines.slice(0, at), JSON.stringify(changed), ...lines.slice(at + 1)].join('\n') + '\n')),
-      error => error.code === 'CI_WRAPPER_FRAME_OFFSET')
+    const lines = result.raw.toString().trimEnd().split('\n').map(line => JSON.parse(line))
+    const encode = rows => Buffer.from(rows.map(row => JSON.stringify(row)).join('\n') + '\n')
+    const rejects = (raw, code) => assert.throws(() => decodeFrames(raw, result.catalog), error => error.code === code)
+    rejects(result.raw.subarray(0, -1), 'CI_WRAPPER_FRAME_TRUNCATED')
+    rejects(encode(lines.slice(0, -1)), 'CI_WRAPPER_FRAME_TRUNCATED')
+    rejects(encode([lines.at(-1)]), 'CI_WRAPPER_REQUIRED_FRAME')
+    const at = lines.findIndex(row => row.type === 'CHUNK')
+    const offset = structuredClone(lines); offset[at].offset++
+    rejects(encode(offset), 'CI_WRAPPER_FRAME_OFFSET')
+    const changed = structuredClone(lines), bytes = Buffer.from(changed[at].base64, 'base64'); bytes[0] ^= 1; changed[at].base64 = bytes.toString('base64')
+    rejects(encode(changed), 'CI_WRAPPER_FRAME_CHUNK_HASH')
+    const blocks = []; let begin = 0
+    for (let index = 0; index < lines.length; index++) if (lines[index].type === 'END') { blocks.push(lines.slice(begin, index + 1)); begin = index + 1 }
+    rejects(encode([...blocks[0], ...blocks[0], ...blocks.slice(1).flat(), lines.at(-1)]), 'CI_WRAPPER_FRAME_DUPLICATE')
+    rejects(encode([...blocks[1], ...blocks[0], ...blocks.slice(2).flat(), lines.at(-1)]), 'CI_WRAPPER_FRAME_ORDER')
+    const missing = blocks.filter(block => block[0].group !== 'flow')
+    rejects(encode([...missing.flat(), lines.at(-1)]), 'CI_WRAPPER_GROUP_FRAME_HASH')
+    const forged = structuredClone(lines); forged.at(-1).groups[0].group_id = 'forged-group'
+    rejects(encode(forged), 'CI_WRAPPER_GROUP_SET')
+    const receiptBlock = blocks.findIndex(block => block[0].group === 'flow' && block[0].kind === 'group-receipt')
+    const changedReceipt = JSON.parse(result.payloads.get('flow:group-receipt')); changedReceipt.supervisor_status = 99
+    const tampered = [...blocks.slice(0, receiptBlock).flat(), ...encodedBlob('flow', 'group-receipt', json(changedReceipt)), ...blocks.slice(receiptBlock + 1).flat(), lines.at(-1)]
+    rejects(encode(tampered), 'CI_WRAPPER_GROUP_FRAME_HASH')
+    c.object('decoder-corruptions.json', { variants: ['truncatedLF', 'missingFooter', 'emptyGreenFooter', 'offset', 'changedBytes', 'duplicate', 'reorder', 'missingGroupPayload', 'forgedGroup', 'changedReceipt'], all_actual_positive_first: true })
   },
   'CW-EXPORT-BOUND': async c => {
     const result = await run(c, c.fixture('cap')); assert.equal(result.footer.complete, false); assert.equal(result.footer.export_incomplete, true)
     assert.ok(ledger(result).some(row => row.detail?.message === 'ENCODED_EXPORT_CAP'))
     assert.ok(result.raw.length <= 16384)
+    assert.ok(c.savedLocalExports > 0, 'full available local archive remains when outward frames exceed bound')
   },
 }
 
@@ -383,31 +635,48 @@ for (const id of IDS) test(id, { concurrency: false }, async () => {
   const proof = process.env.PODCAST_NATIVE_PROOF_ROOT
   if (!proof || !path.isAbsolute(proof)) throw new HarnessError('Root absolute proof root required')
   const directory = path.join(proof, id); fs.mkdirSync(directory, { mode: 0o700 })
-  const artifacts = new Set(), fixtures = []
-  const context = { runs: 0, capsules: new Set(), extraRoots: new Set(), fixture(mode) { const f = fixture(mode); fixtures.push(f); return f },
+  const artifacts = new Set()
+  const context = { runs: 0, capsules: new Set(), extraRoots: new Set(), processes: [], savedLocalExports: 0,
+    fixture(mode) { return fixture(mode, root => this.extraRoots.add(root)) },
     save(relative, bytes) { write(directory, relative, bytes, 0o600); artifacts.add(relative) },
     object(relative, value) { this.save(relative, json(value)) } }
-  let primary; let status = 'PASS'; const cleanup = []
-  try { await handlers[id](context) }
-  catch (error) { primary = error; status = error instanceof HarnessError ? 'HARNESS_ERROR' : 'EXPECTED_RED' }
-  finally {
-    // Before removing any fixture, all returned full raw/frames/archive payloads
-    // and real PID/argv/startticks/exit are already immutable case artifacts.
-    for (const root of [...fixtures.map(f => f.root), ...context.extraRoots, ...context.capsules]) {
-      if (context.unreaped) { status = 'HARNESS_ERROR'; cleanup.push({ root, retained: 'UNKNOWN_UNREAPED_NO_CLEANUP' }); continue }
+  let primary; let status = 'PASS'; const cleanup = [], secondary = []
+  try {
+    if (launchStopped) throw new HarnessError('GLOBAL_LAUNCH_STOP: ' + launchStopped)
+    await handlers[id](context)
+  } catch (error) {
+    primary = error
+    status = error instanceof HarnessError || IDS.slice(0, 2).includes(id) ? 'HARNESS_ERROR' : 'EXPECTED_RED'
+    if (status === 'HARNESS_ERROR') launchStopped ??= error.message
+  } finally {
+    // Full streams/frames/local exports are already proof originals. Every
+    // fixture was registered at mkdtemp/spawn, before its fallible setup.
+    for (const resource of context.processes) if (!resource.close) context.unreaped = true
+    if (context.unreaped) { status = 'HARNESS_ERROR'; launchStopped ??= 'UNKNOWN_UNREAPED' }
+    const roots = [...new Set([...context.extraRoots, ...context.capsules])]
+    for (const root of roots) {
+      if (context.unreaped) { cleanup.push({ root, retained: 'UNKNOWN_UNREAPED_NO_CLEANUP' }); continue }
       try { fs.rmSync(root, { recursive: true }); cleanup.push({ root, removed: true }) }
-      catch (error) { status = 'HARNESS_ERROR'; cleanup.push({ root, error: String(error) }) }
+      catch (error) { status = 'HARNESS_ERROR'; cleanup.push({ root, error: String(error) }); secondary.push(String(error)) }
     }
-    context.object('operation.json', { case_id: id, status, pid: process.pid, argv: process.argv, utc: utc(), cleanup,
-      primary: primary ? { name: primary.name, message: primary.message, stack: primary.stack } : null,
-      source_ref: { path: SELF, sha256: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
-        locator: "handlers['" + id + "']", evidence_kind: 'mechanism fixture, not production suite acceptance' } })
-    context.object('inventory.json', { files: [...artifacts].sort() })
-    const evidence = [...artifacts].sort().map(name => { const raw = fs.readFileSync(path.join(directory, name)); return { path: id + '/' + name, bytes: raw.length, sha256: sha(raw) } })
+    try {
+      context.object('operation.json', { case_id: id, status, pid: process.pid, argv: process.argv, utc: utc(), cleanup,
+        primary: primary ? { name: primary.name, message: primary.message, stack: primary.stack, secondary: primary.secondary ?? [] } : null,
+        secondary, global_launch_stop: launchStopped, processes: context.processes,
+        source_ref: { path: SELF, sha256: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
+          locator: "handlers['" + id + "']", evidence_kind: 'mechanism fixture, not production suite acceptance' } })
+      context.object('inventory.json', { files: [...artifacts].sort() })
+    } catch (error) { status = 'HARNESS_ERROR'; secondary.push(String(error)); launchStopped ??= 'PROOF_SAVE_FAILED' }
+    const evidence = []
+    for (const name of [...artifacts].sort()) {
+      try { const raw = safeLocalFile(path.join(directory, name)); evidence.push({ path: id + '/' + name, bytes: raw.length, sha256: sha(raw) }) }
+      catch (error) { status = 'HARNESS_ERROR'; secondary.push(String(error)); launchStopped ??= 'PROOF_READBACK_FAILED' }
+    }
     const indexFile = path.join(proof, 'index.json')
-    const index = fs.existsSync(indexFile) ? JSON.parse(fs.readFileSync(indexFile, 'utf8')) : { schema: 'podcast-conformance-case-index/v1', cases: [] }
+    const index = fs.existsSync(indexFile) ? JSON.parse(safeLocalFile(indexFile, 33554432)) : { schema: 'podcast-conformance-case-index/v1', cases: [] }
     if (index.schema !== 'podcast-conformance-case-index/v1' || index.cases.some(row => row.case_id === id)) throw new HarnessError('index schema or duplicate')
     index.cases.push({ case_id: id, status, evidence }); fs.writeFileSync(indexFile, json(index))
+    if (status === 'HARNESS_ERROR') launchStopped ??= 'HARNESS_OR_CLEANUP_FAILED'
   }
   if (primary) throw primary
   if (status !== 'PASS') throw new HarnessError('cleanup/inventory incomplete')
