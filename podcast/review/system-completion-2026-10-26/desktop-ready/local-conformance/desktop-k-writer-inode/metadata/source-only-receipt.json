@@ -1,0 +1,61 @@
+{
+  "schema": "podcast-k-inode-source-only-receipt/v1",
+  "stage": "SOURCE_ONLY_AWAIT_ROOT_MANIFEST_GO",
+  "source_launches": 0,
+  "source_refs": [
+    {
+      "path": "podcast/tools/lib/podcast-native-writer-inode.acceptance.test.mjs",
+      "draft_path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-k-writer-inode/draft/podcast/tools/lib/podcast-native-writer-inode.acceptance.test.mjs",
+      "bytes": 36169,
+      "sha256": "76581f303eacbed7854dcb4e9928ff894251d01a3bc36e6f2c4994002609d5f3"
+    },
+    {
+      "path": "podcast/tools/testlib/native-writer-inode-worker.mjs",
+      "draft_path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-k-writer-inode/draft/podcast/tools/testlib/native-writer-inode-worker.mjs",
+      "bytes": 19688,
+      "sha256": "f695b62e88f66cf993d0910d3f8fc57feb17d8461a35b796553d73d260f7527b"
+    }
+  ],
+  "frozen_previous_tests": [
+    {
+      "path": "podcast/tools/lib/podcast-native-writer.acceptance.test.mjs",
+      "bytes": 49630,
+      "sha256": "55953f5bee65b437877a562104af0a2eab277a29b555e6bc879b13ae08f95d69",
+      "frozen_sha256": "55953f5bee65b437877a562104af0a2eab277a29b555e6bc879b13ae08f95d69",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/tools/testlib/native-writer-acceptance-worker.mjs",
+      "bytes": 16266,
+      "sha256": "a7426649e491d58295024c7de936010b13358495ada6a34ecc87d0c325a33506",
+      "frozen_sha256": "a7426649e491d58295024c7de936010b13358495ada6a34ecc87d0c325a33506",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/tools/testlib/native-writer-contract-worker.mjs",
+      "bytes": 26205,
+      "sha256": "4e206558bb83cc5e49c1f041f3e83f0d7dcb0248ddce820c7693c0095bd53de0",
+      "frozen_sha256": "4e206558bb83cc5e49c1f041f3e83f0d7dcb0248ddce820c7693c0095bd53de0",
+      "unchanged": true
+    }
+  ],
+  "pi_finding": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/triad/k-product-final-source-review/report.md",
+    "bytes": 2974,
+    "sha256": "5b07ccdb0c19101dc0a43f665289780871ce57f8eb2e325958d4a7fcc7a2bd6b",
+    "locator": "P1 writeOnce original fd close then scope.read"
+  },
+  "literal_owned_closure": [
+    "podcast/tools/lib/podcast-native-writer-inode.acceptance.test.mjs",
+    "podcast/tools/testlib/native-writer-inode-worker.mjs"
+  ],
+  "read_only_existing_imports": [
+    "podcast/tools/lib/podcast-web-session.test.mjs",
+    "podcast/tools/lib/podcast-web-session.mjs",
+    "podcast/tools/lib/episode-contract.mjs",
+    "podcast/tools/lib/podcast-native-writer.mjs"
+  ],
+  "root_metadata_dependency": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-k-writer-inode-expected-cases.json",
+  "executions": "0 Node / import / compile / syntax-check / probe / suite; only authoring and byte metadata",
+  "ownership": "Only new 2 drafts plus this unit metadata; no main products, refs, frozen tests, old dataset or controller edits"
+}

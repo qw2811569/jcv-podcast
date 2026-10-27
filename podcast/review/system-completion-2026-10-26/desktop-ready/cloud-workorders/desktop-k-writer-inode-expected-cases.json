@@ -1,0 +1,93 @@
+{
+  "schema": "podcast-k-writer-inode-acceptance/v1",
+  "cases": [
+    {
+      "case_id": "KINO-GOLDEN-PUBLIC",
+      "golden": true,
+      "assertion": "Original genuineEpisode/provision, A reserves and exits, B reads/reuses/cancels, C reserves, A cancelled history NOOP preserves C bytes/inodes.",
+      "source_refs": [
+        "pi_p1",
+        "test_plan",
+        "original_contract"
+      ]
+    },
+    {
+      "case_id": "KINO-INTENT-SWAP",
+      "golden": false,
+      "role": "INTENT",
+      "assertion": "Same-bytes regular nlink1 replacement of the new global intent is refused; foreign snapshot is never adopted.",
+      "source_refs": [
+        "pi_p1",
+        "test_plan",
+        "original_contract"
+      ]
+    },
+    {
+      "case_id": "KINO-REQUEST-SWAP",
+      "golden": false,
+      "role": "REQUEST",
+      "assertion": "Independent fresh fixture: same-bytes new request.json inode is refused.",
+      "source_refs": [
+        "pi_p1",
+        "test_plan",
+        "original_contract"
+      ]
+    },
+    {
+      "case_id": "KINO-RECORD-SWAP",
+      "golden": false,
+      "role": "RECORD",
+      "assertion": "Independent fresh fixture: same-bytes first PREPARING record inode is refused.",
+      "source_refs": [
+        "pi_p1",
+        "test_plan",
+        "original_contract"
+      ]
+    },
+    {
+      "case_id": "KINO-INTENT-SAMEFD",
+      "golden": false,
+      "assertion": "No fault: public reserve/read/cancel/history works, and the complete intent readback is returned by product IO on its original O_EXCL descriptor before close, with actual identity checks.",
+      "source_refs": [
+        "pi_p1",
+        "test_plan",
+        "original_contract"
+      ]
+    },
+    {
+      "case_id": "KINO-REQUEST-RECORD-SAMEFD",
+      "golden": false,
+      "assertion": "No fault: public reserve/read/cancel/history works; request and first record each retain their own O_EXCL descriptor through complete readback and identity checks.",
+      "source_refs": [
+        "pi_p1",
+        "test_plan",
+        "original_contract"
+      ]
+    }
+  ],
+  "contract_sources": {
+    "pi_p1": {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/k-product-final-source-review/report.md",
+      "bytes": 2974,
+      "sha256": "5b07ccdb0c19101dc0a43f665289780871ce57f8eb2e325958d4a7fcc7a2bd6b",
+      "locator": "P1 writeOnce original created descriptor closes before scope.read"
+    },
+    "test_plan": {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-k-writer-inode/metadata/plan.json",
+      "bytes": 4310,
+      "sha256": "5d64073befb17c34d2f5bebf77b08a9721cc99df2c5487a5ab3f947a3e13e941",
+      "locator": "/cases and /fault_schedule and /limits_requested"
+    },
+    "original_contract": {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-k-contract-tests-expected-cases.json",
+      "bytes": 115343,
+      "sha256": "32bf8af910c9191877f82e0d7e3f495e0defe9445f99e96286d442ef2fcfcb0c",
+      "locator": "original frozen K59 public ABI and own history expectations; unchanged"
+    }
+  },
+  "limits": {
+    "worker_ready_ms": 7000,
+    "worker_finish_ms": 30000,
+    "boundary_wait_ms": 30000
+  }
+}
