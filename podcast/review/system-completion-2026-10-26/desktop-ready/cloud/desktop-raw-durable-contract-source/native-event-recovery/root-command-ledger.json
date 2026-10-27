@@ -1,0 +1,90 @@
+{
+  "unique_commands": [
+    {
+      "id": "exec-ade29969-41f1-4724-8132-a8b10493cb3d",
+      "command": "/bin/bash -lc 'pwd; find .. -name AGENTS.md -print; find / -maxdepth 2 -name AGENTS.md -print 2>/dev/null; sha256sum podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-raw-durable-contract-source/complete-provider-brief.md; wc -c -l podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-raw-durable-contract-source/complete-provider-brief.md; git status --short --branch; git rev-parse HEAD''^{tree}; git rev-parse HEAD; git branch --show-current'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-8b848956-5fca-42ea-9fbd-b0eb7f0db9ad",
+      "command": "/bin/bash -lc \"cat AGENTS.md; python - <<'PY'\nfrom pathlib import Path\np=Path('podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-raw-durable-contract-source/complete-provider-brief.md')\nb=p.read_bytes()\nfor i in range(0,len(b),12000):\n print(f'\\\\n===== BYTES {i}-{min(i+12000,len(b))-1} =====')\n print(b[i:i+12000].decode())\nPY\"",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-0d34824d-116f-456d-a00b-dd43ff0816df",
+      "command": "/bin/bash -lc 'for f in INDEX.md podcast/INDEX.md podcast/cowork-workflow.md podcast/editorial-method.md podcast/EPISODE-PLAYBOOK.md; do echo ==== $f; cat \"$f\"; done\npython - <<'\"'PY'\nfrom pathlib import Path\nb=Path('podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-raw-durable-contract-source/complete-provider-brief.md').read_bytes()\nfor a in range(72000,len(b),6000):\n print(f'===== {a}:{min(a+6000,len(b))} =====')\n print(b[a:a+6000].decode())\nPY\"",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-fb100ddd-11cc-402c-98ce-48cba1181d4f",
+      "command": "/bin/bash -lc \"find podcast/review/system-completion-2026-10-26/desktop-ready -type f | sort | rg 'raw-durable|raw-io|input-manifest|transport.*(test|fixture|reference|driver)|sdk' | head -200\nfind podcast/tools -maxdepth 3 -type f | sort | rg 'podcast-apps|transport|io14' | head -200\ngit branch --list 'review/p3-raw-durable-contract-source-20261027'\"",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-4c515c48-4532-43a0-9c5b-af06e9963164",
+      "command": "/bin/bash -lc 'sha256sum podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-durable-independent-plan.md podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-durable-root-decisions.md podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-durable-cases.json podcast/review/system-completion-2026-10-26/desktop-ready/triad/raw-io-source-and-durable-plan-review/report.md podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-input-manifest.json\nwc -c -l podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-durable-independent-plan.md podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-durable-root-decisions.md podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-durable-cases.json podcast/review/system-completion-2026-10-26/desktop-ready/triad/raw-io-source-and-durable-plan-review/report.md podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-input-manifest.json\ncat podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-input-manifest.json'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-bf8d39e0-07f3-4844-ae35-878865600fe5",
+      "command": "/bin/bash -lc 'cat podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-durable-independent-plan.md; cat podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-durable-root-decisions.md; cat podcast/review/system-completion-2026-10-26/desktop-ready/triad/raw-io-source-and-durable-plan-review/report.md'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-9f6c0dce-cc47-4717-87db-384df5f73628",
+      "command": "/bin/bash -lc 'cat podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-durable-cases.json'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-aa1ac8ca-6b41-42a2-8963-e9129ee6e698",
+      "command": "/bin/bash -lc \"git log --all --oneline -- podcast/tools/podcast-apps-transport.durable.test.py podcast/tools/testlib/podcast-apps-durable-fixture.py podcast/tools/testlib/podcast-apps-durable-worker.py | head -30\npython - <<'PY'\nimport json,hashlib,pathlib,sys\nm=pathlib.Path('podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-raw-contract-input-manifest.json')\ndata=json.loads(m.read_text())\nfor ent in data['input_entries']:\n p=pathlib.Path(ent['path']); b=p.read_bytes()\n assert len(b)==ent['bytes'], (p,len(b),ent['bytes'])\n assert hashlib.sha256(b).hexdigest()==ent['sha256'], p\nfor ent in data['document_refs']:\n p=pathlib.Path(ent['path']); b=p.read_bytes(); assert len(b)==ent['bytes']; assert hashlib.sha256(b).hexdigest()==ent['sha256']\nprint('verified and read',len(data['input_entries']),'input entries plus',len(data['document_refs']),'docs')\nPY\ncat podcast/tools/podcast-apps-transport.py podcast/tools/podcast-apps-transport.contract.test.py podcast/tools/testlib/podcast-apps-raw-contract-fixture.py podcast/tools/testlib/podcast-apps-raw-contract-reference.py >/dev/null\nwc -c podcast/tools/podcast-apps-transport.py podcast/tools/podcast-apps-transport.contract.test.py podcast/tools/testlib/podcast-apps-raw-contract-fixture.py podcast/tools/testlib/podcast-apps-raw-contract-reference.py\"",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-baaf5ac0-7fc0-42d7-89f4-1511bf5eec82",
+      "command": "/bin/bash -lc \"sed -n '1,240p' podcast/tools/podcast-apps-transport.contract.test.py; sed -n '1,260p' podcast/tools/podcast-apps-transport.py; sed -n '1,220p' podcast/tools/testlib/podcast-apps-raw-contract-fixture.py\"",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-d084f49a-8194-49bc-8605-a8b3601f0fc8",
+      "command": "/bin/bash -lc 'git switch -c review/p3-raw-durable-contract-source-20261027\ngit diff --check -- podcast/tools/podcast-apps-transport.durable.test.py podcast/tools/testlib/podcast-apps-durable-fixture.py podcast/tools/testlib/podcast-apps-durable-worker.py\nsha256sum podcast/tools/podcast-apps-transport.durable.test.py podcast/tools/testlib/podcast-apps-durable-fixture.py podcast/tools/testlib/podcast-apps-durable-worker.py\nwc -c podcast/tools/podcast-apps-transport.durable.test.py podcast/tools/testlib/podcast-apps-durable-fixture.py podcast/tools/testlib/podcast-apps-durable-worker.py\ngit status --short'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-01ca19fb-cd57-4f7f-b6d6-94690784f938",
+      "command": "/bin/bash -lc 'git add -- podcast/tools/podcast-apps-transport.durable.test.py podcast/tools/testlib/podcast-apps-durable-fixture.py podcast/tools/testlib/podcast-apps-durable-worker.py && git diff --cached --check && git diff --cached --stat && git commit -m \"test: add durable transport contract source\"'",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    },
+    {
+      "id": "exec-fd1e3ad8-0837-4086-85ed-352b55d40df2",
+      "command": "/bin/bash -lc \"git status --short --branch; git rev-parse HEAD; git show --stat --oneline --summary HEAD; nl -ba podcast/tools/podcast-apps-transport.durable.test.py | sed -n '1,80p;200,233p'; nl -ba podcast/tools/testlib/podcast-apps-durable-fixture.py | sed -n '1,80p;120,175p'; nl -ba podcast/tools/testlib/podcast-apps-durable-worker.py | sed -n '1,90p;120,136p'\"",
+      "exitCode": 0,
+      "status": "completed",
+      "cwd": "/workspace/jcv-podcast"
+    }
+  ],
+  "source_execution_count_after_Root_read": 0,
+  "source_only": true
+}

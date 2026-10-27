@@ -1,0 +1,17 @@
+{
+  "verdict": "REJECT_SOURCE_BEFORE_EXECUTION",
+  "candidate_tree": "5c71cbc075c5120a85d3b3d2d1042ddb054ae38b",
+  "source_import_compile_probe_test": 0,
+  "unused_execution_scope": "same4dev+final1 entirely unconsumed",
+  "findings": [
+    "~30of36 product cases merely c.event()+raise ContractRed; future valid SDK can never PASS",
+    "D-NORMAL32M creates raw then inspect_transport({},emptyManifest) not send/receive/reconcile; no actual positive full wire/store/remote bytes chain",
+    "RPC tests call synthetic peer directly and never SUT AppServer rpc; echo yields PASS without product",
+    "Source pinned to baseline SDK SHA in test prevents any independent product repair",
+    "Wrong closed case index schema outcomes instead of cases/status/evidence; aggregate expects old schema not actual v1",
+    "Golden WIRE uses undefined BASE and hardcoded wrong ContentLength; no PUT/fetch/store assertion",
+    "No real CLI/framecode/bootstrap trigger, races/crash/fsync/inode/cleanup subcases are text labels only",
+    "Helper route in separate imported module not shared child process server; receive output or SDK mutation not actually triggered"
+  ],
+  "next": "same unconsumed test execution scope will be Root-sealed for full actual framework construction+baseline, three test files only. Preserve this source-only negative, never launch it as-is."
+}
