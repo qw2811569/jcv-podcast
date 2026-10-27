@@ -1,0 +1,80 @@
+name: podcast-desktop-preflight-native
+
+'on':
+  push:
+    branches: ['p3/desktop-*', 'review/desktop-*']
+    paths:
+      - 'podcast/tools/**'
+      - 'podcast/tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/podcast-desktop-preflight.yml'
+      - '.github/workflows/podcast-desktop-preflight-native.yml'
+      - 'scripts/ci/podcast-desktop-preflight.py'
+      - 'scripts/ci/podcast-desktop-preflight.test.py'
+  pull_request:
+    paths:
+      - 'podcast/tools/**'
+      - 'podcast/tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/podcast-desktop-preflight.yml'
+      - '.github/workflows/podcast-desktop-preflight-native.yml'
+      - 'scripts/ci/podcast-desktop-preflight.py'
+      - 'scripts/ci/podcast-desktop-preflight.test.py'
+  workflow_dispatch:
+
+concurrency:
+  group: podcast-desktop-preflight-native-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  native-supplemental:
+    name: native supplemental groups
+    runs-on: [self-hosted, jcv-ci-1, jcv-podcast]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.1'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Identify native checkout and runner
+        env:
+          PREFLIGHT_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          P3_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          printf 'scope=SUPPLEMENTAL_NATIVE_PREFLIGHT_ONLY\nsource_head=%s\nrun=%s attempt=%s job=%s\n' \
+            "$PREFLIGHT_SOURCE_HEAD" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_JOB"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD HEAD^{tree}
+          node --version
+          python3 --version
+          python3 -I -B scripts/ci/p3-runner-readback.py
+          systemctl show jcv-p3-ci-runner.service -p MainPID -p ControlGroup -p AllowedCPUs -p MemoryHigh -p MemoryMax
+          cat /proc/self/cgroup
+          cat /proc/meminfo
+          df -B1 "$RUNNER_TEMP"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify focused supervisor contracts
+        run: python3 -I -B scripts/ci/podcast-desktop-preflight.test.py
+      - name: Run complete named supplemental groups
+        run: |
+          set -o pipefail
+          output="$RUNNER_TEMP/podcast-desktop-preflight-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 -I -B scripts/ci/podcast-desktop-preflight.py \
+            --repo "$GITHUB_WORKSPACE" --output "$output" --deadline-seconds 900
