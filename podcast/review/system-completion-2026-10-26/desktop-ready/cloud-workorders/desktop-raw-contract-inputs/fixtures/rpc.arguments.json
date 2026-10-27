@@ -1,0 +1,50 @@
+{
+  "schema": "podcast-raw-contract-golden/v1",
+  "expected": {
+    "server": "codex_apps",
+    "initialize_capabilities": {
+      "experimentalApi": true,
+      "explicitGatewayOauth": true,
+      "requestAttestation": false
+    },
+    "thread": {
+      "ephemeral": true,
+      "approvalPolicy": "never",
+      "sandbox": "read-only"
+    },
+    "inventory_detail": "toolsAndAuthOnly",
+    "upload": {
+      "file_uri": {
+        "download_url": "https://files.fixture.invalid/download/file_00000000adac8206981310fcc3e017c1",
+        "file_id": "file_00000000adac8206981310fcc3e017c1"
+      },
+      "parent_folder_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+      "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+      "mime_type": "application/octet-stream"
+    },
+    "metadata": {
+      "fileId": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+      "fields": "id,name,mimeType,size,webViewLink,parents,trashed"
+    },
+    "fetch": {
+      "url": "https://drive.google.com/file/d/1ImGNdXYTq8dzosnDYpujuCQepL4qTESm/view",
+      "download_raw_file": true,
+      "include_base64": true
+    },
+    "outer_caller_meta": "OMIT",
+    "provided_object_exception": {
+      "tool": "google_drive.upload_file",
+      "parameter": "file_uri",
+      "descriptor_meta_key": "openai/fileParams",
+      "must_contain": "file_uri",
+      "closed_object_keys": [
+        "download_url",
+        "file_id"
+      ],
+      "arbitrary_object_exception_allowed": false
+    }
+  },
+  "notes": [
+    "Object exception applies only to this declared file parameter. Preserve the advertised string schema; do not rewrite it into a fabricated generic object schema. Outer call _meta stays absent."
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "jcv-dev-raw-root-byte-readback/v1",
+  "verified_at_utc": "2026-10-26T18:18:57.856905+00:00",
+  "status": "RAW_BYTES_EXACT_TECHNICAL_CANARY",
+  "file_id": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+  "exchange_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+  "title": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+  "mime_type": "application/json",
+  "source_bytes": 273,
+  "decoded_raw_bytes": 273,
+  "provider_file_size_bytes": 273,
+  "sha256": "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff",
+  "source_sha256": "1401755e988a56fb5c11f03f49af3e9561eecb3fd497af5cb2b2b3dc00dddcff",
+  "byte_for_byte_exact": true,
+  "trailing_byte_hex": "0a",
+  "authoritative_byte_evidence": "complete native structuredContent.b64_string, strict base64 decode, provider file_size_bytes, original snapshot",
+  "preview_content_bytes": 0,
+  "preview_content_is_not_authoritative": true,
+  "original_controller_outcomes_preserved": [
+    {
+      "path": "live/99-result.safe.json",
+      "status": "UNKNOWN",
+      "error_code": "APP_TOOL_IS_ERROR_UNKNOWN"
+    },
+    {
+      "path": "readback-recovery-01/99-readback.safe.json",
+      "status": "UNKNOWN",
+      "error_code": "RAW_TEXT_AND_BASE64_DISAGREE"
+    }
+  ],
+  "controller_correction": "Offline reparse of the already saved complete raw b64 only; no assertion edits, network, upload, or retry. Empty preview did not change raw bytes.",
+  "safe_fetch_response_ref": "readback-recovery-01/02-raw_fetch-01.safe-response.json",
+  "safe_fetch_response_sha256": "80d241169c45d0c7588a6a07065bcd2db0b53e23776b6001a6205820cebdd746",
+  "original_live_counts": {
+    "create_post": 1,
+    "blob_put": 1,
+    "finalize_post": 1,
+    "drive_upload_file": 1,
+    "folder_metadata": 1,
+    "file_metadata": 1,
+    "raw_fetch": 1,
+    "readonly_status_get": 0,
+    "model_turn": 0,
+    "oauth": 0
+  },
+  "readonly_recovery_counts": {
+    "create_post": 0,
+    "blob_put": 0,
+    "finalize_post": 0,
+    "drive_upload_file": 0,
+    "folder_metadata": 0,
+    "file_metadata": 1,
+    "raw_fetch": 1,
+    "readonly_status_get": 0,
+    "model_turn": 0,
+    "oauth": 0
+  },
+  "own_children_reaped": [
+    {
+      "pid": 75060,
+      "exit": 0,
+      "reaped": true,
+      "shutdown": "EOF_NATURAL_EXIT",
+      "stderr_bytes_not_saved": 1445
+    },
+    {
+      "pid": 82701,
+      "exit": 0,
+      "reaped": true,
+      "shutdown": "EOF_NATURAL_EXIT",
+      "stderr_bytes_not_saved": 1445
+    }
+  ],
+  "new_network_calls_for_this_readback": 0,
+  "new_model_calls": 0,
+  "formal_operations": 0,
+  "not_desktop_or_source_or_normal_podcast_acceptance": true
+}

@@ -1,0 +1,494 @@
+#!/usr/bin/env python3
+"""Prepared diagnostic only: default plan/fixture are offline; live needs a new Root grant.
+
+No product imports/tests, model turn, OAuth, installation, HOME/CODEX_HOME rewrite,
+redirect, blind retry, or signed-URL/auth value in receipts. Finalization POSTs
+are separately intended mutations, continued only after a complete known retry.
+"""
+import argparse
+import base64
+import datetime
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import selectors
+import signal
+import ssl
+import stat
+import subprocess
+import sys
+import time
+import tomllib
+import urllib.parse
+import uuid
+
+HERE = Path(__file__).resolve().parent
+EXCHANGE = '1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2'
+CAPS = {'create_post': 1, 'blob_put': 1, 'finalize_post': 8,
+        'drive_upload_file': 1, 'folder_metadata': 1, 'file_metadata': 1, 'raw_fetch': 1,
+        'readonly_status_get': 0, 'model_turn': 0, 'oauth': 0}
+HTTP_TIMEOUT = 30
+RPC_TIMEOUT = 30
+MAX_HTTP_RESPONSE = 128 * 1024
+MAX_RPC_RESPONSE = 2 * 1024 * 1024
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+def utc():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+def json_bytes(value):
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()
+
+class Stop(Exception):
+    def __init__(self, code):
+        self.code = code
+        super().__init__(code)
+
+class Journal:
+    def __init__(self, root, authorization, secrets=()):
+        self.root = Path(root)
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.authorization = authorization
+        self.secrets = list(secrets)
+        self.used = {key: 0 for key in CAPS}
+        self.serial = 0
+    def safe(self, value, key=''):
+        if key.lower() in ['upload_url', 'download_url', 'authorization', 'access_token', 'refresh_token', 'id_token', 'account_id', 'cookie', 'headers']:
+            return '<RAM_ONLY>'
+        if isinstance(value, dict):
+            return {k: self.safe(v, k) for k, v in value.items()}
+        if isinstance(value, list):
+            return [self.safe(v, key) for v in value]
+        if isinstance(value, str):
+            for secret in self.secrets:
+                if isinstance(secret, str) and len(secret) > 8:
+                    value = value.replace(secret, '<RAM_ONLY_CREDENTIAL>')
+            value = re.sub(r'https?://[^\s<>"\x27]+', '<RAM_ONLY_URL>', value)
+            value = re.sub(r'(?i)Bearer\s+[A-Za-z0-9._~+/=-]+', 'Bearer <RAM_ONLY>', value)
+            value = re.sub(r'\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', '<RAM_ONLY_JWT>', value)
+        return value
+    def put(self, name, value):
+        path = self.root / name
+        raw = (json.dumps(self.safe(value), ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode()
+        with path.open('xb') as stream:
+            stream.write(raw); stream.flush(); os.fsync(stream.fileno())
+        fd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    def intent(self, kind, details):
+        if kind not in CAPS or self.used[kind] >= CAPS[kind]:
+            raise Stop('CALL_BUDGET_EXHAUSTED_' + kind.upper())
+        self.used[kind] += 1
+        self.serial += 1
+        label = str(self.serial).zfill(2) + '-' + kind + '-' + str(self.used[kind]).zfill(2)
+        self.put(label + '.intent.json', {'root_authorization': self.authorization, 'stage': kind,
+                 'stage_call_index': self.used[kind], 'at_utc': utc(), 'details': details,
+                 'no_blind_retry': True, 'mutation': kind in ['create_post', 'blob_put', 'finalize_post', 'drive_upload_file']})
+        return label
+
+def snapshot():
+    pins = json.loads((HERE / 'preparation-pins.json').read_text())['snapshot']
+    path = HERE / pins['path']
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd, 'rb') as stream:
+        st = os.fstat(stream.fileno())
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_mode & 0o222:
+            raise Stop('SNAPSHOT_NOT_OWN_READONLY_REGULAR')
+        data = stream.read(1025)
+        after = os.fstat(stream.fileno())
+    if not 0 < len(data) <= 1024 or len(data) != pins['bytes'] or sha(data) != pins['sha256']:
+        raise Stop('SNAPSHOT_PIN_MISMATCH')
+    if (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns) != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns):
+        raise Stop('SNAPSHOT_CHANGED_DURING_SAME_FD_READ')
+    return data, pins
+
+def valid_https(url):
+    p = urllib.parse.urlsplit(url)
+    if p.scheme != 'https' or not p.hostname or p.username or p.password or p.fragment or p.port not in [None, 443]:
+        raise Stop('NATIVE_URL_NOT_ALLOWED_HTTPS')
+    return p
+
+class RealHTTP:
+    def request(self, method, url, body, headers):
+        p = valid_https(url)
+        conn = http.client.HTTPSConnection(p.hostname, p.port or 443, timeout=HTTP_TIMEOUT, context=ssl.create_default_context())
+        try:
+            target = (p.path or '/') + ('?' + p.query if p.query else '')
+            conn.request(method, target, body=body, headers=headers)
+            response = conn.getresponse()
+            raw = response.read(MAX_HTTP_RESPONSE + 1)
+            return response.status, raw
+        finally:
+            conn.close()
+
+def http_stage(journal, transport, kind, method, url, body, headers, details):
+    label = journal.intent(kind, details)
+    try:
+        status, raw = transport.request(method, url, body, headers)
+    except BaseException as error:
+        partial = getattr(error, 'partial', b'')
+        if not isinstance(partial, bytes):
+            partial = b''
+        journal.put(label + '.safe-response.json', {'at_utc': utc(), 'transport_error_type': type(error).__name__,
+            'safe_message': 'Request may have been sent; no automatic retry.', 'partial_text': partial[:MAX_HTTP_RESPONSE].decode('utf-8', errors='replace'),
+            'partial_bytes': len(partial), 'remote_write_may_have_occurred': True})
+        raise Stop('HTTP_TRANSPORT_UNKNOWN') from None
+    try:
+        obj = json.loads(raw)
+    except (ValueError, UnicodeDecodeError):
+        obj = None
+    # Safe full error/body is durable before status, bounds, or schema decisions.
+    journal.put(label + '.safe-response.json', {'at_utc': utc(), 'http_status': status,
+        'body_bytes': len(raw), 'body_sha256': sha(raw), 'safe_json': obj,
+        'safe_text': raw[:MAX_HTTP_RESPONSE].decode('utf-8', errors='replace') if obj is None else None,
+        'remote_write_may_have_occurred': True})
+    if len(raw) > MAX_HTTP_RESPONSE:
+        raise Stop('HTTP_RESPONSE_BOUND_UNKNOWN')
+    if not 200 <= status < 300:
+        raise Stop('HTTP_NON_SUCCESS_UNKNOWN')
+    return obj
+
+def preload(journal, transport, base, auth_headers, data, file_name, sleep=time.sleep):
+    valid_https(base)
+    create_body = {'file_name': file_name, 'file_size': len(data), 'use_case': 'codex'}
+    headers = dict(auth_headers, **{'Content-Type': 'application/json'})
+    create = http_stage(journal, transport, 'create_post', 'POST', base.rstrip('/') + '/files',
+        json_bytes(create_body), headers, {'endpoint': '<base>/files', 'method': 'POST', 'payload': create_body})
+    if not isinstance(create, dict) or not isinstance(create.get('file_id'), str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,200}', create['file_id']) or not isinstance(create.get('upload_url'), str) or ('pdf_c2pa_reservation' in create and type(create['pdf_c2pa_reservation']) is not bool):
+        raise Stop('CREATE_NATIVE_SCHEMA_UNKNOWN')
+    file_id, upload_url = create['file_id'], create['upload_url']
+    valid_https(upload_url)
+    blob_headers = {'x-ms-blob-type': 'BlockBlob', 'x-ms-client-request-id': str(uuid.uuid4()), 'Content-Length': str(len(data))}
+    http_stage(journal, transport, 'blob_put', 'PUT', upload_url, data, blob_headers,
+        {'endpoint': 'create.upload_url:RAM_ONLY', 'method': 'PUT', 'file_id': file_id, 'bytes': len(data), 'sha256': sha(data),
+         'header_names': sorted(blob_headers), 'blob_type': 'BlockBlob', 'authorization_header_forwarded': False})
+    finalize_body = {'pdf_c2pa_create_request': create_body} if create.get('pdf_c2pa_reservation') is True else {}
+    for index in range(1, CAPS['finalize_post'] + 1):
+        final = http_stage(journal, transport, 'finalize_post', 'POST', base.rstrip('/') + '/files/' + file_id + '/uploaded',
+            json_bytes(finalize_body), headers, {'endpoint': '<base>/files/<same-native-file_id>/uploaded', 'method': 'POST',
+             'file_id': file_id, 'sequence': index, 'payload': finalize_body, 'readonly': False})
+        if not isinstance(final, dict):
+            raise Stop('FINALIZE_NATIVE_SCHEMA_UNKNOWN')
+        if final.get('status') == 'success':
+            if not isinstance(final.get('download_url'), str):
+                raise Stop('FINALIZE_DOWNLOAD_URL_MISSING')
+            valid_https(final['download_url'])
+            if final.get('file_size_bytes') is not None and (type(final['file_size_bytes']) is not int or final['file_size_bytes'] != len(data)):
+                raise Stop('FINALIZE_SIZE_MISMATCH')
+            journal.put('preload-ready.safe.json', {'status': 'PRELOAD_READY_DRIVE_NOT_YET_WRITTEN', 'file_id': file_id,
+                         'bytes': len(data), 'sha256': sha(data), 'finalize_posts': index, 'download_url_in_ram_only': True})
+            # Exact mandatory provided-file payload from core/mcp_openai_file.rs:251-273.
+            return {'download_url': final['download_url'], 'file_id': file_id}
+        if final.get('status') != 'retry':
+            raise Stop('FINALIZE_NATIVE_ERROR_UNKNOWN')
+        if index < CAPS['finalize_post']:
+            sleep(0.25)
+    journal.put('preload-pending.safe.json', {'status': 'PENDING', 'file_id': file_id, 'finalize_posts': 8,
+                'drive_uploads': 0, 'not_unsupported': True, 'not_verified_success': True})
+    return None
+
+class AppRPC:
+    def __init__(self, binary, cwd, journal):
+        self.journal = journal; self.pending = {}; self.buffer = b''; self.counter = 0; self.stderr_bytes = 0; self.closed = None
+        self.process = subprocess.Popen([binary, 'app-server', '--stdio'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                        stderr=subprocess.PIPE, start_new_session=True)
+        self.selector = selectors.DefaultSelector()
+        self.selector.register(self.process.stdout, selectors.EVENT_READ, 'stdout')
+        self.selector.register(self.process.stderr, selectors.EVENT_READ, 'stderr')
+        self.thread_id = None
+        try:
+            self.rpc('initialize', {'clientInfo': {'name': 'jcv_raw_preload_diagnostic', 'version': '1'},
+                'capabilities': {'experimentalApi': True, 'explicitGatewayOauth': True, 'requestAttestation': False}})
+            self.send({'method': 'initialized', 'params': {}})
+            result = self.rpc('thread/start', {'ephemeral': True, 'cwd': cwd, 'approvalPolicy': 'never', 'sandbox': 'read-only',
+                'experimentalRawEvents': False, 'serviceName': 'jcv-raw-preload-diagnostic'})
+            if result.get('thread', {}).get('ephemeral') is not True or not result.get('thread', {}).get('id'):
+                raise Stop('EPHEMERAL_THREAD_NOT_CONFIRMED')
+            self.thread_id = result['thread']['id']
+            names, upload_declared, cursor = set(), False, None
+            for page in range(3):
+                args = {'threadId': self.thread_id, 'detail': 'toolsAndAuthOnly', 'limit': 50}
+                if cursor: args['cursor'] = cursor
+                result = self.rpc('mcpServerStatus/list', args)
+                for server in result.get('data', []):
+                    if server.get('name') != 'codex_apps': continue
+                    tools = server.get('tools', {}); tools = tools.values() if isinstance(tools, dict) else tools
+                    for tool in tools:
+                        if not isinstance(tool, dict): continue
+                        names.add(tool.get('name'))
+                        if tool.get('name') == 'google_drive.upload_file':
+                            upload_declared = 'file_uri' in (tool.get('_meta', {}).get('openai/fileParams') or [])
+                cursor = result.get('nextCursor')
+                if not cursor: break
+            if cursor or not upload_declared or not {'google_drive.upload_file', 'google_drive.get_file_metadata', 'google_drive.fetch'}.issubset(names):
+                raise Stop('REQUIRED_NATIVE_TOOL_SCHEMA_NOT_CONFIRMED')
+        except BaseException as primary:
+            failure = {'primary_type': type(primary).__name__, 'primary_code': primary.code if isinstance(primary, Stop) else 'APP_INITIALIZATION_UNKNOWN'}
+            try: failure['child_cleanup'] = self.close()
+            except BaseException as cleanup: failure['cleanup_error_type'] = type(cleanup).__name__
+            try: self.journal.put('app-initialization-failure.safe.json', failure)
+            except OSError: pass
+            raise
+    def send(self, value):
+        self.process.stdin.write(json_bytes(value) + b'\n'); self.process.stdin.flush()
+    def protocol_stop(self, method, label, code, partial=b''):
+        name = (label or ('rpc-' + str(self.counter))) + '.safe-response.json'
+        if not (self.journal.root/name).exists():
+            data = {'method': method, 'controller_error_code': code, 'partial_bytes': len(partial),
+                    'partial_sha256': sha(partial), 'complete_native_response_received': False}
+            if method == 'mcpServer/tool/call':
+                data['safe_partial_text'] = partial.decode('utf-8', errors='replace')
+            self.journal.put(name, data)
+        raise Stop(code)
+    def rpc(self, method, params, label=None):
+        self.counter += 1; ident = self.counter
+        try: self.send({'id': ident, 'method': method, 'params': params})
+        except (OSError, ValueError): self.protocol_stop(method, label, 'APP_SEND_FAILED_UNKNOWN')
+        deadline = time.monotonic() + RPC_TIMEOUT
+        while time.monotonic() < deadline:
+            if ident in self.pending:
+                row = self.pending.pop(ident)
+                if label or 'error' in row:
+                    self.journal.put((label or ('rpc-' + str(ident))) + '.safe-response.json', {'method': method, 'native_response': row})
+                if 'error' in row: raise Stop('APP_RPC_ERROR_NO_RETRY')
+                return row.get('result', {})
+            for key, _ in self.selector.select(min(0.25, max(0, deadline-time.monotonic()))):
+                raw = os.read(key.fileobj.fileno(), 65536)
+                if not raw:
+                    self.selector.unregister(key.fileobj)
+                    if key.data == 'stdout': self.protocol_stop(method, label, 'APP_PROTOCOL_EOF_UNKNOWN', self.buffer)
+                    continue
+                if key.data == 'stderr': self.stderr_bytes += len(raw); continue
+                self.buffer += raw
+                if len(self.buffer) > MAX_RPC_RESPONSE: self.protocol_stop(method, label, 'APP_RESPONSE_BOUND_UNKNOWN', self.buffer[:MAX_RPC_RESPONSE])
+                while b'\n' in self.buffer:
+                    line, self.buffer = self.buffer.split(b'\n', 1)
+                    try: row = json.loads(line)
+                    except (ValueError, UnicodeDecodeError): self.protocol_stop(method, label, 'APP_INVALID_JSON_UNKNOWN', line)
+                    if not isinstance(row, dict): self.protocol_stop(method, label, 'APP_NONOBJECT_RESPONSE_UNKNOWN', line)
+                    if 'id' in row and ('result' in row or 'error' in row): self.pending[row['id']] = row
+                    elif 'id' in row:
+                        self.send({'id': row['id'], 'error': {'code': -32601, 'message': 'Diagnostic does not authorize server-initiated requests'}})
+        self.protocol_stop(method, label, 'APP_RPC_TIMEOUT_UNKNOWN', self.buffer)
+    def tool(self, name, arguments, label):
+        result = self.rpc('mcpServer/tool/call', {'threadId': self.thread_id, 'server': 'codex_apps', 'tool': name, 'arguments': arguments}, label)
+        if isinstance(result.get('result'), dict) and 'content' not in result:
+            result = result['result']
+        if result.get('isError') is True: raise Stop('APP_TOOL_IS_ERROR_UNKNOWN')
+        return result
+    def close(self):
+        if self.closed is not None: return self.closed
+        try: self.process.stdin.close()
+        except OSError: pass
+        action = 'EOF_NATURAL_EXIT'
+        try: self.process.wait(timeout=4)
+        except subprocess.TimeoutExpired:
+            action = 'OWN_GROUP_TERMINATE'
+            try: os.killpg(self.process.pid, signal.SIGTERM)
+            except ProcessLookupError: pass
+            try: self.process.wait(timeout=4)
+            except subprocess.TimeoutExpired:
+                action = 'OWN_GROUP_KILL'
+                try: os.killpg(self.process.pid, signal.SIGKILL)
+                except ProcessLookupError: pass
+                self.process.wait(timeout=4)
+        for stream in [self.process.stdout, self.process.stderr]:
+            try: stream.close()
+            except OSError: pass
+        self.selector.close()
+        self.closed = {'pid': self.process.pid, 'exit': self.process.returncode, 'reaped': True,
+                       'shutdown': action, 'stderr_bytes_not_saved': self.stderr_bytes}
+        return self.closed
+
+def view(result):
+    if isinstance(result.get('structuredContent'), dict): return result['structuredContent']
+    candidates = []
+    for part in result.get('content', []):
+        if isinstance(part, dict) and part.get('type') == 'text' and isinstance(part.get('text'), str):
+            try: value = json.loads(part['text'])
+            except ValueError: continue
+            if isinstance(value, dict): candidates.append(value)
+    if len(candidates) == 1: return candidates[0]
+    raise Stop('NATIVE_OBJECT_VIEW_UNCONFIRMED')
+
+def drive_roundtrip(journal, app, provided, data, file_name):
+    def call(kind, name, args, details):
+        label = journal.intent(kind, details)
+        return view(app.tool(name, args, label))
+    fields = 'id,name,mimeType,size,parents,trashed'
+    folder = call('folder_metadata', 'google_drive.get_file_metadata', {'fileId': EXCHANGE, 'fields': fields}, {'file_id': EXCHANGE, 'readonly': True})
+    if folder.get('id') != EXCHANGE or folder.get('mime_type') != 'application/vnd.google-apps.folder' or folder.get('trashed') is True:
+        raise Stop('EXCHANGE_METADATA_NOT_CONFIRMED')
+    uploaded = call('drive_upload_file', 'google_drive.upload_file', {'file_uri': provided, 'parent_folder_id': EXCHANGE,
+                    'file_name': file_name, 'mime_type': 'application/json'},
+                    {'exchange_id': EXCHANGE, 'file_name': file_name, 'source_bytes': len(data), 'source_sha256': sha(data),
+                     'preloaded_file_id': provided['file_id'], 'provided_file_keys': sorted(provided), 'provided_download_url_ram_only': True})
+    ids = {uploaded[k] for k in ['id', 'file_id', 'fileId'] if isinstance(uploaded.get(k), str)}
+    if len(ids) != 1: raise Stop('UPLOAD_NATIVE_ID_SHAPE_UNKNOWN_NO_RESEND')
+    drive_id = ids.pop()
+    if not re.fullmatch(r'[A-Za-z0-9_-]{10,200}', drive_id): raise Stop('UPLOAD_NATIVE_ID_INVALID')
+    journal.put('drive-created.safe.json', {'file_id': drive_id, 'preloaded_file_id': provided['file_id'], 'not_yet_byte_verified': True})
+    meta = call('file_metadata', 'google_drive.get_file_metadata', {'fileId': drive_id, 'fields': fields}, {'file_id': drive_id, 'readonly': True})
+    if meta.get('id') != drive_id or meta.get('parent_ids') != [EXCHANGE] or meta.get('title') != file_name or meta.get('trashed') is True:
+        raise Stop('UPLOADED_METADATA_BINDING_MISMATCH')
+    if meta.get('size') is not None and str(meta['size']) != str(len(data)):
+        raise Stop('UPLOADED_METADATA_SIZE_MISMATCH')
+    fetched = call('raw_fetch', 'google_drive.fetch', {'url': drive_id, 'download_raw_file': True, 'include_base64': True}, {'file_id': drive_id, 'readonly': True, 'complete_raw_required': True})
+    if not isinstance(fetched.get('b64_string'), str): raise Stop('COMPLETE_RAW_BASE64_MISSING')
+    try: raw = base64.b64decode(fetched['b64_string'], validate=True)
+    except ValueError: raise Stop('COMPLETE_RAW_BASE64_INVALID') from None
+    if len(raw) != fetched.get('file_size_bytes') or raw != data or sha(raw) != sha(data): raise Stop('RAW_BYTES_OR_SHA_MISMATCH')
+    if isinstance(fetched.get('content'), str) and fetched['content'].encode() != raw: raise Stop('RAW_CONTENT_AND_BASE64_DISAGREE')
+    journal.put('raw-roundtrip.safe.json', {'status': 'RAW_BYTES_EXACT_TECHNICAL_CANARY_ONLY', 'file_id': drive_id,
+                'bytes': len(raw), 'sha256': sha(raw), 'trailing_byte_hex': raw[-1:].hex(), 'cloud_file_retained': True,
+                'not_desktop_or_podcast_delivery': True})
+    return drive_id
+
+def live_auth(grant):
+    if grant.get('authorized') is not True or not isinstance(grant.get('authorization'), str) or not grant['authorization']:
+        raise Stop('ROOT_EXECUTION_NOT_AUTHORIZED')
+    if grant.get('script_sha256') != sha(Path(__file__).read_bytes()) or grant.get('caps') != CAPS:
+        raise Stop('ROOT_GRANT_SCRIPT_OR_CAP_MISMATCH')
+    if grant.get('expected_uid') != os.getuid() or grant.get('expected_host') != platform.node(): raise Stop('ROOT_GRANT_HOST_UID_MISMATCH')
+    if any(os.environ.get(k) for k in ['HTTPS_PROXY', 'HTTP_PROXY', 'ALL_PROXY', 'https_proxy', 'http_proxy', 'all_proxy']):
+        raise Stop('EXISTING_PROXY_ROUTE_NOT_IMPLEMENTED_NO_NETWORK')
+    home = Path(os.environ.get('CODEX_HOME', str(Path.home()/'.codex')))
+    if str(home.resolve()) != grant.get('auth_home'): raise Stop('ORIGINAL_AUTH_HOME_MISMATCH')
+    base = grant.get('base_url')
+    if base != 'https://chatgpt.com/backend-api' or os.environ.get('CODEX_CLOUD_TASKS_BASE_URL') not in [None, base]:
+        raise Stop('ROOT_BASE_OR_OVERRIDE_NOT_CONFIRMED')
+    cwd = Path(grant['cwd'])
+    if not cwd.is_absolute() or str(cwd.resolve()) != str(cwd) or not cwd.is_dir(): raise Stop('ORIGINAL_CWD_NOT_PHYSICAL_ABSOLUTE')
+    for p in [Path('/etc/codex/config.toml'), home/'config.toml', cwd.parent/'.codex/config.toml', cwd/'.codex/config.toml']:
+        if p.is_file():
+            cfg = tomllib.loads(p.read_text())
+            if cfg.get('cli_auth_credentials_store', 'file') != 'file' or cfg.get('profile') or cfg.get('chatgpt_base_url', base).rstrip('/') != base:
+                raise Stop('ORIGINAL_AUTH_CONFIG_NOT_CONFIRMED')
+    fd = os.open(home/'auth.json', os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd) as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode): raise Stop('AUTH_NOT_REGULAR')
+        auth = json.load(stream)
+    tokens = auth.get('tokens', {})
+    if auth.get('auth_mode') not in [None, 'chatgpt'] or not tokens.get('access_token') or not tokens.get('account_id'):
+        raise Stop('EXISTING_CHATGPT_FILE_AUTH_MISSING')
+    return base, {'Authorization': 'Bearer '+tokens['access_token'], 'ChatGPT-Account-Id': tokens['account_id'], 'User-Agent': 'codex_cli_rs/0.161.0'}, list(tokens.values())
+
+def live(grant_path):
+    grant_raw = Path(grant_path).read_bytes(); grant = json.loads(grant_raw)
+    data, pins = snapshot()
+    if grant.get('snapshot_sha256') != pins['sha256']: raise Stop('ROOT_GRANT_SNAPSHOT_MISMATCH')
+    # Reject before credential access if execution has not been granted.
+    if grant.get('authorized') is not True: raise Stop('ROOT_EXECUTION_NOT_AUTHORIZED')
+    root = HERE/'live'
+    if (root/'00-run.intent.json').exists(): raise Stop('PRIOR_LIVE_INTENT_UNKNOWN_NO_RESEND')
+    base, auth_headers, secrets = live_auth(grant)
+    journal = Journal(root, grant['authorization'], secrets)
+    journal.put('00-run.intent.json', {'root_authorization': grant['authorization'], 'at_utc': utc(), 'grant_sha256': sha(grant_raw),
+                'script_sha256': sha(Path(__file__).read_bytes()), 'snapshot': pins, 'caps': CAPS, 'model_turns': 0, 'no_resend': True})
+    started = time.monotonic(); app = None
+    result = {'status': 'UNKNOWN', 'source_bytes': len(data), 'source_sha256': sha(data), 'original_evidence_preserved': True}
+    try:
+        provided = preload(journal, RealHTTP(), base, auth_headers, data, grant['file_name'])
+        if provided is None:
+            result['status'] = 'PENDING_DRIVE_NOT_WRITTEN'
+        else:
+            version = subprocess.run([grant['codex_binary'], '--version'], capture_output=True, timeout=10)
+            if version.returncode or version.stdout.strip() != b'codex-cli 0.161.0': raise Stop('INSTALLED_CLI_VERSION_DRIFT')
+            app = AppRPC(grant['codex_binary'], grant['cwd'], journal)
+            result['file_id'] = drive_roundtrip(journal, app, provided, data, grant['file_name'])
+            result['status'] = 'RAW_BYTES_EXACT_TECHNICAL_CANARY_ONLY'
+    except BaseException as error:
+        result['error_code'] = error.code if isinstance(error, Stop) else 'CONTROLLER_EXCEPTION_UNKNOWN'
+        result['error_type'] = type(error).__name__
+    finally:
+        if app is not None:
+            try: result['child_cleanup'] = app.close()
+            except BaseException as error: result['cleanup_error_type'] = type(error).__name__
+        result['used'] = journal.used; result['at_utc'] = utc(); result['elapsed_seconds'] = time.monotonic()-started
+        journal.put('99-result.safe.json', result)
+        print(json.dumps(journal.safe(result), ensure_ascii=False))
+
+class FixtureHTTP:
+    def __init__(self, retries=0, failure=None): self.retries = retries; self.failure = failure; self.calls = []; self.final = 0
+    def request(self, method, url, body, headers):
+        self.calls.append((method, url))
+        if method == 'POST' and url.endswith('/files'):
+            if self.failure == 'http_error': return 403, json_bytes({'error': {'code': 'fixture_denied', 'message': 'complete safe diagnostic body'}, 'upload_url': 'https://fixture.invalid/private?token=fixture'})
+            return 200, json_bytes({'file_id': 'file_fixture_001', 'upload_url': 'https://fixture.invalid/blob?token=RAM_ONLY', 'pdf_c2pa_reservation': False})
+        if method == 'PUT':
+            assert 'Authorization' not in headers and headers['x-ms-blob-type'] == 'BlockBlob' and int(headers['Content-Length']) == len(body)
+            if self.failure == 'disconnect': raise OSError('fixture disconnect')
+            return 200, b''
+        self.final += 1
+        if self.final <= self.retries: return 200, json_bytes({'status': 'retry'})
+        return 200, json_bytes({'status': 'success', 'download_url': 'https://fixture.invalid/download?token=RAM_ONLY'})
+
+class FixtureApp:
+    def __init__(self, journal, data, file_name): self.journal = journal; self.data = data; self.file_name = file_name
+    def tool(self, name, args, label):
+        if name == 'google_drive.upload_file':
+            assert isinstance(args['file_uri'], dict) and set(args['file_uri']) == {'download_url','file_id'}
+            payload = {'id': 'fixture_drive_file_001'}
+        elif name == 'google_drive.get_file_metadata' and args['fileId'] == EXCHANGE:
+            payload = {'id': EXCHANGE, 'mime_type': 'application/vnd.google-apps.folder'}
+        elif name == 'google_drive.get_file_metadata':
+            payload = {'id': 'fixture_drive_file_001', 'parent_ids': [EXCHANGE], 'title': self.file_name}
+        else:
+            payload = {'b64_string': base64.b64encode(self.data).decode(), 'file_size_bytes': len(self.data), 'content': self.data.decode()}
+        result = {'structuredContent': payload, 'isError': False}
+        self.journal.put(label+'.safe-response.json', {'native_response': {'result': result}})
+        return result
+
+def fixtures():
+    data, pins = snapshot(); cases = []
+    for name, retries, failure in [('success',0,None),('retry_then_success',1,None),('eight_retry_pending',8,None),('safe_error_body',0,'http_error'),('disconnect_no_retry',0,'disconnect')]:
+        journal = Journal(HERE/'fixture-final'/name, 'OFFLINE_PROTOCOL_FIXTURE_NOT_A_LIVE_GRANT', ['FIXTURE_ACCESS_SECRET'])
+        transport = FixtureHTTP(retries, failure); waits = []; status = 'STOPPED'
+        try:
+            provided = preload(journal, transport, 'https://fixture.invalid/backend-api', {'Authorization':'Bearer FIXTURE_ACCESS_SECRET'}, data, 'fixture.json', sleep=waits.append)
+            if provided is None: status = 'PENDING'
+            else:
+                drive_roundtrip(journal, FixtureApp(journal,data,'fixture.json'), provided, data, 'fixture.json')
+                status = 'FIXTURE_RAW_BYTES_EXACT'
+        except Stop as error: status = error.code
+        assert journal.used['create_post'] == 1 and journal.used['blob_put'] <= 1 and journal.used['finalize_post'] <= 8 and journal.used['drive_upload_file'] <= 1
+        if name == 'eight_retry_pending': assert status == 'PENDING' and journal.used['drive_upload_file'] == 0 and len(waits) == 7
+        if name == 'disconnect_no_retry': assert len(transport.calls) == 2 and journal.used['finalize_post'] == 0
+        if name == 'safe_error_body':
+            saved = json.loads(next(journal.root.glob('*.safe-response.json')).read_text())
+            assert saved['safe_json']['error']['message'] == 'complete safe diagnostic body'
+        for file in journal.root.glob('*.json'):
+            text=file.read_text(); assert 'https://fixture.invalid' not in text and 'FIXTURE_ACCESS_SECRET' not in text and 'token=RAM_ONLY' not in text
+        case = {'case':name,'status':status,'used':journal.used,'sleep_seconds':sum(waits),'real_network_calls':0,'real_provider_tool_calls':0,'real_credentials_read':0}
+        journal.put('99-fixture-result.json',case);cases.append(case)
+    summary={'schema':'jcv-raw-preload-offline-fixtures/v1','scope':'CONTROLLER_PROTOCOL_FIXTURE_ONLY_NOT_PRODUCT_DEV_OR_LIVE_PROOF','cases':cases,'snapshot':pins,'script_sha256':sha(Path(__file__).read_bytes()),'network_calls':0,'model_calls':0,'author_test_invocations':0,'live_execution_authorized':False}
+    Journal(HERE/'fixture-final','OFFLINE').put('summary.json',summary)
+    print(json.dumps(summary,ensure_ascii=False))
+
+def plan():
+    data,pins=snapshot()
+    print(json.dumps({'mode':'PREPARED_ONLY_NO_NETWORK','snapshot':pins,'caps':CAPS,'http_timeout_seconds':HTTP_TIMEOUT,
+        'rpc_timeout_seconds':RPC_TIMEOUT,'source_final_status_method':'POST_NOT_READONLY',
+        'maximum_finalize_sleep_seconds':1.75,'default_execution_authorized':False,'required_next_step':'Root reviews script and writes a separately named authorized grant.'},ensure_ascii=False))
+
+if __name__ == '__main__':
+    parser=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument('--plan',action='store_true');group.add_argument('--fixture',action='store_true');group.add_argument('--live',metavar='ROOT_GRANT_JSON')
+    args=parser.parse_args()
+    try:
+        if args.live: live(args.live)
+        elif args.fixture: fixtures()
+        else: plan()
+    except Stop as error:
+        print(json.dumps({'status':'STOPPED_NO_EXECUTION','safe_code':error.code}));raise SystemExit(2)
+    except BaseException as error:
+        print(json.dumps({'status':'CONTROLLER_STOPPED_CHECK_DURABLE_INTENTS','error_type':type(error).__name__,'no_automatic_retry':True}));raise SystemExit(2)

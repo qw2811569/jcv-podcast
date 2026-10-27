@@ -1,0 +1,44 @@
+{
+  "at_utc": "2026-10-26T19:27:49.548881+00:00",
+  "http": 200,
+  "session": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "from_cursor": 1057,
+  "last_sequence": 1075,
+  "next_cursor": null,
+  "returned_rows": 18,
+  "prompt_sequence": 1058,
+  "public_events": [
+    {
+      "sequence": 1058,
+      "kind": "user",
+      "exact_prompt_sha256": "f22df8541e381d26deea67c1a87fa5f876f7d3cb466351f653cd46c8c7a07df4"
+    },
+    {
+      "sequence": 1070,
+      "kind": "assistant",
+      "public_text": "",
+      "tool_use_names": []
+    },
+    {
+      "sequence": 1071,
+      "kind": "assistant",
+      "public_text": "**裁定：ADOPT_WITH_MODIFICATIONS（採納，須調整）**\n\n**最少必改**\n1. **契約測試的期望值要有真實來源：** 期望值一律取自已真跑過的原件，包括 DEV 那次 273B 往返的 RPC 與 HTTP 紀錄，以及真 auth 檔的 tokens 巢狀與 fileId 結構，每一項都要附來源 sha。測試框架要先有一條「真 golden 能通過」的正例，Root/Pi 審過框架之後，才把它對候選跑出的 baseline RED 算數。\n2. **raw snapshots 不得入庫：** 用 exclude 擋掉，diff 要設大小上限。\n3. **產品票有輪數上限：** 每張最多兩輪；兩輪仍 RED 就拆小範圍，不無界迭代。\n\n**完成線**\n- 測試 bytes 凍結並記 sha。\n- 產品在 4dev 加 final 用同一份凍結測試全綠。\n- K：BOM、global intent 先於任何 effect、跨 process crash 後全鏈可恢復。\n- Raw：先過真 wire 正常鏈，再過同一 journal 的 UNKNOWN、noop、receive。\n\n**更快、但不洗驗收的做法**\n- K 與 Raw 的契約測試兩票照計畫平行。\n- Raw 切兩段：週三必需的「真 wire 正常鏈」先凍結先修；UNKNOWN 那段作為第二個 checkpoint，接著補上。\n- 兩段都要在 Desktop 正式使用前完成。",
+      "tool_use_names": []
+    },
+    {
+      "sequence": 1075,
+      "kind": "result",
+      "subtype": "success",
+      "is_error": false,
+      "num_turns": 1,
+      "duration_ms": 18592,
+      "public_result": "**裁定：ADOPT_WITH_MODIFICATIONS（採納，須調整）**\n\n**最少必改**\n1. **契約測試的期望值要有真實來源：** 期望值一律取自已真跑過的原件，包括 DEV 那次 273B 往返的 RPC 與 HTTP 紀錄，以及真 auth 檔的 tokens 巢狀與 fileId 結構，每一項都要附來源 sha。測試框架要先有一條「真 golden 能通過」的正例，Root/Pi 審過框架之後，才把它對候選跑出的 baseline RED 算數。\n2. **raw snapshots 不得入庫：** 用 exclude 擋掉，diff 要設大小上限。\n3. **產品票有輪數上限：** 每張最多兩輪；兩輪仍 RED 就拆小範圍，不無界迭代。\n\n**完成線**\n- 測試 bytes 凍結並記 sha。\n- 產品在 4dev 加 final 用同一份凍結測試全綠。\n- K：BOM、global intent 先於任何 effect、跨 process crash 後全鏈可恢復。\n- Raw：先過真 wire 正常鏈，再過同一 journal 的 UNKNOWN、noop、receive。\n\n**更快、但不洗驗收的做法**\n- K 與 Raw 的契約測試兩票照計畫平行。\n- Raw 切兩段：週三必需的「真 wire 正常鏈」先凍結先修；UNKNOWN 那段作為第二個 checkpoint，接著補上。\n- 兩段都要在 Desktop 正式使用前完成。"
+    }
+  ],
+  "raw_metadata": {
+    "bytes": 32891,
+    "sha256": "c0d300ddca6b003a357edbbe94f6a22ba6113dffecebfa0b81a73fddccf70f18"
+  },
+  "new_sessions": 0,
+  "raw_thinking_or_credentials_saved": false
+}

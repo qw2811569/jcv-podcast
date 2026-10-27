@@ -1,0 +1,21 @@
+{
+  "at_utc": "2026-10-26T18:10:40.907399+00:00",
+  "http_status": 200,
+  "body_bytes": 666,
+  "body_sha256": "2c75131f4533d2bb8194ba2ed72fa41b20975f38ba91475877161360d261a2da",
+  "safe_json": {
+    "status": "success",
+    "download_url": "<RAM_ONLY>",
+    "metadata": {
+      "use_case": "codex",
+      "upload_source": "user"
+    },
+    "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+    "creation_time": null,
+    "no_auth_user_upload": false,
+    "mime_type": "application/json",
+    "file_size_bytes": 273
+  },
+  "safe_text": null,
+  "remote_write_may_have_occurred": true
+}

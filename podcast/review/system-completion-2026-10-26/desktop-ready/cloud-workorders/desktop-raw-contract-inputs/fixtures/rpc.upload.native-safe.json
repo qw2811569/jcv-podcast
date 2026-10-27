@@ -1,0 +1,35 @@
+{
+  "schema": "podcast-raw-contract-golden/v1",
+  "expected": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "accepted_input": "file_uri",
+      "success": true,
+      "id": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+      "title": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+      "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+      "mime_type": "application/json",
+      "url": "https://drive.google.com/file/d/1ImGNdXYTq8dzosnDYpujuCQepL4qTESm/view",
+      "parent_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2",
+      "structuredContent": {
+        "accepted_input": "file_uri",
+        "success": true,
+        "id": "1ImGNdXYTq8dzosnDYpujuCQepL4qTESm",
+        "title": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+        "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+        "mime_type": "application/json",
+        "url": "https://drive.google.com/file/d/1ImGNdXYTq8dzosnDYpujuCQepL4qTESm/view",
+        "parent_id": "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+      }
+    },
+    "isError": false
+  },
+  "notes": [
+    "URL is a synthetic fixture slot; content bytes must be downloaded from provided URL via local GET and stored before this reply is emitted."
+  ]
+}

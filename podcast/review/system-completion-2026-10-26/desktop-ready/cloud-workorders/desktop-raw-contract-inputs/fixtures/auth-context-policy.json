@@ -1,0 +1,21 @@
+{
+  "schema": "podcast-raw-contract-golden/v1",
+  "expected": {
+    "original_auth_values_or_hashes_allowed": false,
+    "auth_mode": "chatgpt",
+    "token_paths": [
+      "/tokens/access_token",
+      "/tokens/account_id"
+    ],
+    "home_fact_seam": "_effective_context_home",
+    "http_connection_seam": "_http_connection",
+    "parent_home_or_codex_home_mutation_allowed": false,
+    "active_store": "file",
+    "active_profile": null,
+    "base": "https://chatgpt.com/backend-api",
+    "proxy_route": "reject_unimplemented_nonempty_proxy_before_network"
+  },
+  "notes": [
+    "Context/config negative variants are source-derived guards, not additional live canary runs."
+  ]
+}

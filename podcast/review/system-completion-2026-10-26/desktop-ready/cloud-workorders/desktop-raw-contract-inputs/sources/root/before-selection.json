@@ -1,0 +1,28 @@
+{
+  "at_utc": "2026-10-26T20:11:34.455240+00:00",
+  "unit": "desktop-raw-contract-tests",
+  "base": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+  "commit": "203fd6f74ff3894500785d1b7e55c1ee066a2a30",
+  "tree": "c0f4fcc377ac50af46890f0ed47a0c2efd504c38",
+  "ref": "refs/archive/p3-desktop-raw-contract-tests-before-20261027",
+  "products": [
+    {
+      "path": "podcast/tools/podcast-apps-transport.py",
+      "bytes": 32573,
+      "sha256": "d722e6edc592cbc4f0f4d1ad8c641bfbb60a527f5910e851bb18cc91e8badb4d",
+      "blob": "9892f989ab5ae74827dcc9075eec7f781d9cebde",
+      "source_accepted": false
+    },
+    {
+      "path": "podcast/tools/podcast-apps-transport.README.md",
+      "bytes": 3773,
+      "sha256": "318ae49feacf5174a34357d89e09877e16aa631af4a245121faea5c0ddf9d78c",
+      "blob": "af250c9636111db1d8512c67fc2ba06a11b75b18",
+      "source_accepted": false
+    }
+  ],
+  "old_selftests_in_execution_tree": false,
+  "source_accepted": false,
+  "whole_worktree_copies": 0,
+  "protected_same": true
+}

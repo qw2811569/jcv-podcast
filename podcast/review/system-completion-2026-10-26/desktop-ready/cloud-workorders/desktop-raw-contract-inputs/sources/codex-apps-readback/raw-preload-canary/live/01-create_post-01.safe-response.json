@@ -1,0 +1,13 @@
+{
+  "at_utc": "2026-10-26T18:10:40.287910+00:00",
+  "http_status": 200,
+  "body_bytes": 489,
+  "body_sha256": "2a1ef1c9d88491500ccab3dec3c44a09e6096ef649017511f5d8791a750c5cd3",
+  "safe_json": {
+    "status": "success",
+    "upload_url": "<RAM_ONLY>",
+    "file_id": "file_00000000adac8206981310fcc3e017c1"
+  },
+  "safe_text": null,
+  "remote_write_may_have_occurred": true
+}

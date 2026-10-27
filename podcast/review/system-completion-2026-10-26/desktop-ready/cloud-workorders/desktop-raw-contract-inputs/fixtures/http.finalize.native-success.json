@@ -1,0 +1,25 @@
+{
+  "schema": "podcast-raw-contract-golden/v1",
+  "expected": {
+    "method": "POST",
+    "endpoint": "<base>/files/<same_file_id>/uploaded",
+    "request": {},
+    "http_status": 200,
+    "response": {
+      "status": "success",
+      "download_url": "https://files.fixture.invalid/download/file_00000000adac8206981310fcc3e017c1",
+      "metadata": {
+        "use_case": "codex",
+        "upload_source": "user"
+      },
+      "file_name": "jcv-headless-raw-preload-20261027-1401755e988a.json",
+      "creation_time": null,
+      "no_auth_user_upload": false,
+      "mime_type": "application/json",
+      "file_size_bytes": 273
+    }
+  },
+  "notes": [
+    "download_url is a synthetic HTTPS slot. The actual native success has no file_id field; provided file_id comes from create."
+  ]
+}
