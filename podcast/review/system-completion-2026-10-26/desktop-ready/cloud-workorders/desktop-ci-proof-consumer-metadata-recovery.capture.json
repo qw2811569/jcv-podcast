@@ -1,0 +1,26 @@
+{
+  "unit": "podcast/review/system-completion-2026-10-26/desktop-ready/product-results/desktop-ci-proof-consumer-recovery",
+  "engine": "node-test",
+  "source_paths": [
+    "podcast/review/system-completion-2026-10-26/desktop-ready/bootstrap-desktop-ci-v1-capture.py",
+    "podcast/review/system-completion-2026-10-26/desktop-ready/node-source-capture-v2.py",
+    "podcast/tools/fixtures/launcher-snapshot/scripts/ai-git-identity.sh",
+    "podcast/tools/fixtures/launcher-snapshot/scripts/launch-claude.sh",
+    "podcast/tools/fixtures/launcher-snapshot/scripts/launch-preflight.sh",
+    "podcast/tools/fixtures/launcher-snapshot/scripts/lib/agent-data-integrity-preamble.md",
+    "podcast/tools/fixtures/launcher-snapshot/scripts/lib/compose-agent-brief.sh",
+    "podcast/tools/fixtures/launcher-snapshot/scripts/lib/model-handoff-identity.sh",
+    "podcast/tools/fixtures/launcher-snapshot/scripts/redact-secrets-stream.sh",
+    "podcast/tools/fixtures/launcher-snapshot/source-pins.json",
+    "podcast/tools/lib/podcast-native-json.mjs",
+    "podcast/tools/test-desktop-ci-contracts.mjs",
+    "podcast/tools/test-desktop-ci-contracts.test.mjs",
+    "podcast/tools/test-isolated-runtime.mjs"
+  ],
+  "dev_tests": [
+    "podcast/tools/test-desktop-ci-contracts.test.mjs"
+  ],
+  "final_tests": [
+    "podcast/tools/test-desktop-ci-contracts.test.mjs"
+  ]
+}
