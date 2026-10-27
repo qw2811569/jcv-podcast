@@ -158,9 +158,69 @@ function stagingDir(stagingRoot, relativeParts) {
 }
 
 function readRegularIn(root, file) {
-  const stat = fs.lstatSync(file)
-  if (stat.isSymbolicLink() || !stat.isFile() || !within(root, fs.realpathSync(file))) fail('STAGING_UNSAFE_PATH', file)
-  return fs.readFileSync(file)
+  if (process.platform !== 'linux' || ['O_DIRECTORY', 'O_NOFOLLOW', 'O_NONBLOCK'].some(key =>
+    typeof fs.constants[key] !== 'number')) fail('STAGING_READ_UNSUPPORTED', process.platform)
+  if (typeof root !== 'string' || typeof file !== 'string' || !path.isAbsolute(root) || !path.isAbsolute(file) ||
+      root.includes('\0') || file.includes('\0') || path.resolve(root) !== root || path.resolve(file) !== file ||
+      !within(root, file) || root === file) fail('STAGING_UNSAFE_PATH', String(file))
+  const descriptors = [], directories = []
+  const directoryFlags = fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK
+  const sameFile = (left, right) => ['dev', 'ino', 'mode', 'uid', 'gid', 'size', 'mtimeMs', 'ctimeMs', 'nlink']
+    .every(key => left[key] === right[key])
+  const regular = stat => stat.isFile() && stat.nlink === 1
+  const verifyDirectories = () => {
+    for (const directory of directories) {
+      const held = fs.fstatSync(directory.fd)
+      const named = fs.lstatSync(directory.named)
+      if (!held.isDirectory() || !named.isDirectory() || held.nlink < 1 ||
+          ['dev', 'ino', 'mode', 'uid', 'gid'].some(key => held[key] !== directory.stat[key] || named[key] !== directory.stat[key]) ||
+          fs.readlinkSync(`/proc/self/fd/${directory.fd}`) !== directory.path) fail('STAGING_UNSAFE_PATH', file)
+    }
+  }
+  let primary
+  try {
+    // Walk from / so a symlink above root cannot redirect the descriptor walk.
+    // Linux's descriptor namespace anchors each child lookup to its held parent.
+    let currentPath = '/', parent = null
+    for (const part of ['', ...path.dirname(file).slice(1).split('/').filter(Boolean)]) {
+      const named = parent === null ? '/' : `/proc/self/fd/${parent}/${part}`
+      if (parent !== null) currentPath = path.join(currentPath, part)
+      verifyDirectories()
+      const before = fs.lstatSync(named)
+      if (!before.isDirectory() || before.isSymbolicLink()) fail('STAGING_UNSAFE_PATH', file)
+      const fd = fs.openSync(named, directoryFlags)
+      descriptors.push(fd)
+      const held = fs.fstatSync(fd), after = fs.lstatSync(named)
+      if (!held.isDirectory() || held.nlink < 1 || !after.isDirectory() ||
+          ['dev', 'ino', 'mode', 'uid', 'gid'].some(key => held[key] !== before[key] || after[key] !== held[key]) ||
+          fs.readlinkSync(`/proc/self/fd/${fd}`) !== currentPath) fail('STAGING_UNSAFE_PATH', file)
+      directories.push({ fd, named, path: currentPath, stat: held })
+      parent = fd
+    }
+    verifyDirectories()
+    const named = `/proc/self/fd/${parent}/${path.basename(file)}`
+    const before = fs.lstatSync(named)
+    if (!regular(before)) fail('STAGING_UNSAFE_PATH', file)
+    const fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+    descriptors.push(fd)
+    // A swapped FIFO must be rejected before any read, rather than waiting for a writer.
+    const held = fs.fstatSync(fd)
+    if (!regular(held) || !sameFile(before, held) || fs.readlinkSync(`/proc/self/fd/${fd}`) !== file) fail('STAGING_UNSAFE_PATH', file)
+    verifyDirectories()
+    const bytes = fs.readFileSync(fd)
+    const after = fs.fstatSync(fd), current = fs.lstatSync(named)
+    if (!regular(after) || !regular(current) || !sameFile(held, after) || !sameFile(after, current) ||
+        bytes.length !== after.size) fail('STAGING_UNSAFE_PATH', file)
+    verifyDirectories()
+    return bytes
+  } catch (error) { primary = error; throw error }
+  finally {
+    let cleanup
+    for (const fd of descriptors.reverse()) {
+      try { fs.closeSync(fd) } catch (error) { cleanup ??= error }
+    }
+    if (!primary && cleanup) throw cleanup
+  }
 }
 
 // 不可變寫入：O_EXCL 建檔＋fsync；已存在時 bytes 必須逐位元相同，否則保留現場 fail closed。
@@ -344,8 +404,14 @@ export function normalizeOriginIdentity(url) {
 // git 只讀查詢：清掉 GIT_* 環境，避免 GIT_DIR／GIT_WORK_TREE 改變選址。失敗回 null。
 function gitRead(repoRoot, args) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
-  const child = spawnSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] })
-  return child.status === 0 ? child.stdout.replace(/\r?\n$/u, '') : null
+  const timeoutMs = 5000, maxOutputBytes = 64 * 1024
+  let child
+  try {
+    child = spawnSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: timeoutMs, killSignal: 'SIGKILL', maxBuffer: maxOutputBytes })
+  } catch { return null }
+  return !child.error && child.status === 0 && child.signal === null && typeof child.stdout === 'string'
+    ? child.stdout.replace(/\r?\n$/u, '') : null
 }
 
 // B1 固定選址：只由 P 推出 R 與 A；不向上另找 repo、不用 MODULE_REPO_ROOT、不收 stateBase／authority override。
@@ -396,15 +462,16 @@ export function resolveLineageAuthority({ podcastDir, stagingRoot = null, protec
     return authorityResult(AUTHORITY_BINDING_WAITING, `${AUTHORITY_BINDING_FILE} 不存在；未經 controller provision 前不寫 packet、不保留額度`)
   }
   if (stat.isSymbolicLink() || !stat.isFile()) return authorityResult('AUTHORITY_BINDING_INVALID', `${AUTHORITY_BINDING_FILE} 必須是 regular file`)
-  let binding
-  try { binding = JSON.parse(fs.readFileSync(file, 'utf8')) } catch (error) { return authorityResult('AUTHORITY_BINDING_INVALID', error.message) }
+  let binding, bindingBytes
+  try { bindingBytes = readRegularIn(podcastRoot, file); binding = JSON.parse(bindingBytes) }
+  catch (error) { return authorityResult('AUTHORITY_BINDING_INVALID', error.message) }
   if (binding?.schema === LEGACY_AUTHORITY_BINDING_SCHEMA) return authorityResult(AUTHORITY_MIGRATION_REQUIRED, 'v1 binding 指向舊 authority；搬遷不在本票，舊原件不動')
   if (binding?.authority_root !== fixedRoot) {
     return authorityResult(AUTHORITY_MIGRATION_REQUIRED, `binding authority_root=${binding?.authority_root} ≠ 固定 ${fixedRoot}；不跟隨舊指標`)
   }
   const expected = bindingDocument(location, binding.approved_by, binding.approved_at)
   if (!exactKeys(binding, AUTHORITY_BINDING_KEYS) || typeof binding.approved_by !== 'string' || !binding.approved_by.trim() ||
-      !Number.isFinite(Date.parse(binding.approved_at)) || !fs.readFileSync(file).equals(jsonBytes(expected.binding))) {
+      !Number.isFinite(Date.parse(binding.approved_at)) || !bindingBytes.equals(jsonBytes(expected.binding))) {
     return authorityResult('AUTHORITY_BINDING_INVALID', 'binding schema／root／repo／binding_id／scope／canonical_consumer_enabled 不符')
   }
   let authorityRoot

@@ -3,68 +3,46 @@ import { TextDecoder } from 'node:util'
 const decoder = new TextDecoder('utf-8', { fatal: true })
 
 export function hasExactKeys(value, keys) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) &&
-    JSON.stringify(Object.keys(value).sort()) === JSON.stringify([...keys].sort())
+  if (value === null || typeof value !== 'object' || Array.isArray(value) || !Array.isArray(keys)) return false
+  const actual = Reflect.ownKeys(value)
+  return new Set(keys).size === keys.length && actual.length === keys.length &&
+    actual.every(key => typeof key === 'string' && keys.includes(key))
 }
 
 export function parseNativeJson(bytes, { code = 'NATIVE_JSON_INVALID' } = {}) {
-  let source
-  try { source = decoder.decode(Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes)) }
-  catch (cause) { throw Object.assign(new Error(code, { cause }), { code }) }
-  const bad = (detail = '') => { throw Object.assign(new Error(`${code}${detail ? ` ${detail}` : ''}`), { code }) }
-  if (source.startsWith('\uFEFF')) bad('BOM')
-  let at = 0
-  const ws = () => { while (/\s/u.test(source[at] ?? '')) at++ }
-  const value = () => {
-    ws(); const c = source[at]
-    if (c === '{') return object()
-    if (c === '[') return array()
-    if (c === '"') return string()
-    for (const [word, result] of [['true', true], ['false', false], ['null', null]]) {
-      if (source.startsWith(word, at)) { at += word.length; return result }
-    }
-    const match = source.slice(at).match(/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/u)
-    if (!match) bad(`token@${at}`)
-    at += match[0].length
-    const result = Number(match[0])
-    if (!Number.isFinite(result)) bad('nonfinite')
-    return result
+  const bad = (detail, cause) => {
+    throw Object.assign(new Error(`${code}${detail ? ` ${detail}` : ''}`, { cause }), { code })
   }
-  const string = () => {
-    const start = at++
-    while (at < source.length) {
-      const c = source[at++]
-      if (c === '"') {
-        const literal = source.slice(start, at)
-        if (/\\u(?:[dD][89aAbB][0-9a-fA-F]{2})(?!\\u[dD][c-fC-F][0-9a-fA-F]{2})/u.test(literal)) bad('surrogate')
-        try { return JSON.parse(literal) } catch { bad('string') }
+  let source, result
+  try {
+    const raw = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes)
+    // TextDecoder consumes a leading UTF-8 BOM by default; inspect the bytes first.
+    if (raw.length >= 3 && raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf) bad('BOM')
+    source = decoder.decode(raw)
+    // JSON.parse supplies the grammar, including precisely SP, HT, CR and LF.
+    // It preserves __proto__ as an own data property, without invoking a setter.
+    result = JSON.parse(source)
+  } catch (cause) {
+    if (cause?.code === code) throw cause
+    bad('syntax or UTF-8', cause)
+  }
+
+  // Inspect the same grammar-checked text with one decoded key set per object.
+  const stack = []
+  for (const match of source.matchAll(/"(?:\\[\s\S]|[^"\\])*"|[{}\[\],:]|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/gu)) {
+    const token = match[0], frame = stack.at(-1)
+    if (token === '{') stack.push({ keys: new Set(), expectingKey: true })
+    else if (token === '[') stack.push({ keys: null })
+    else if (token === '}' || token === ']') stack.pop()
+    else if (frame?.keys && token === ',') frame.expectingKey = true
+    else if (frame?.keys && token === ':') frame.expectingKey = false
+    else if (token.startsWith('"')) {
+      if (frame?.keys && frame.expectingKey) {
+        const key = JSON.parse(token)
+        if (frame.keys.has(key)) bad('duplicate key')
+        frame.keys.add(key)
       }
-      if (c === '\\') at++
-      else if (c.charCodeAt(0) < 0x20) bad('control')
-    }
-    bad('string-eof')
+    } else if (/^[\d-]/u.test(token) && !Number.isFinite(Number(token))) bad('nonfinite number')
   }
-  const object = () => {
-    at++; ws(); const out = {}; const seen = new Set()
-    if (source[at] === '}') { at++; return out }
-    while (true) {
-      ws(); if (source[at] !== '"') bad('object-key')
-      const key = string(); if (seen.has(key)) bad(`duplicate:${key}`); seen.add(key)
-      ws(); if (source[at++] !== ':') bad('colon')
-      out[key] = value(); ws()
-      if (source[at] === '}') { at++; return out }
-      if (source[at++] !== ',') bad('comma')
-    }
-  }
-  const array = () => {
-    at++; ws(); const out = []
-    if (source[at] === ']') { at++; return out }
-    while (true) {
-      out.push(value()); ws()
-      if (source[at] === ']') { at++; return out }
-      if (source[at++] !== ',') bad('comma')
-    }
-  }
-  const result = value(); ws(); if (at !== source.length) bad(`trailing@${at}`)
   return result
 }
