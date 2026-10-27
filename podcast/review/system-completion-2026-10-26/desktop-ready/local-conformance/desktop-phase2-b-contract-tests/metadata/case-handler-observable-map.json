@@ -1,0 +1,883 @@
+{
+  "schema": "podcast-phase2-case-handler-map/v1",
+  "status": "SOURCE_ONLY_EXPECTED_EVIDENCE_NOT_ACTUAL",
+  "case_metadata_pin": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/metadata/phase2-cases.json",
+    "bytes": 19641,
+    "sha256": "72e6fa215659317958352b3c1b53d28abc834da67f52430b1655d7464757bda5"
+  },
+  "source_pins": [
+    {
+      "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+      "draft_path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/draft/podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+      "bytes": 34629,
+      "sha256": "4f9eb2952634821b5fccf99e40645492dff6d1c46a3b9bf4e4de4711d9ddc8f8"
+    },
+    {
+      "path": "podcast/tools/testlib/native-phase2-contract-fixture.mjs",
+      "draft_path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/draft/podcast/tools/testlib/native-phase2-contract-fixture.mjs",
+      "bytes": 22906,
+      "sha256": "f521b21359529723a972a2534a5b72cdf7571c628357725b0859a71771be0963"
+    },
+    {
+      "path": "podcast/tools/testlib/native-phase2-contract-worker.mjs",
+      "draft_path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/draft/podcast/tools/testlib/native-phase2-contract-worker.mjs",
+      "bytes": 61955,
+      "sha256": "7ef053fe84a1b430625de138e86832e669cf73e80c895867a14ad1b1c104f395"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "P2-G-LEGACY-REAL",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 102,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "positive independent golden",
+      "worker_operations": [
+        "legacy"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins"
+      ],
+      "definition": "Original genuineEpisode raw fixture -> real research brief/freeze/check -> legacy Inbox shared actual adoption/held guard -> real writing builder -> legacy Web full packet/raw3/lineage. No new PhaseII API is required.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-G-LEGACY-REAL/phase2-expected.json",
+        "P2-G-LEGACY-REAL/processes/*.input.json",
+        "P2-G-LEGACY-REAL/processes/*.stdout.bin",
+        "P2-G-LEGACY-REAL/processes/*.stderr.bin",
+        "P2-G-LEGACY-REAL/processes/*.receipt.json",
+        "P2-G-LEGACY-REAL/operation.json",
+        "P2-G-LEGACY-REAL/sealed/**/inventory.json",
+        "P2-G-LEGACY-REAL/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-G-PERMISSION",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 110,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "positive independent golden",
+      "worker_operations": [
+        "legacy",
+        "permissionProvider"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins"
+      ],
+      "definition": "Independent fresh legacy packet -> real Node permission process: P3 canary denied before P3 import, every copied member and whole manifest read -> byte-exact write-only return cold compared.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-G-PERMISSION/phase2-expected.json",
+        "P2-G-PERMISSION/processes/*.input.json",
+        "P2-G-PERMISSION/processes/*.stdout.bin",
+        "P2-G-PERMISSION/processes/*.stderr.bin",
+        "P2-G-PERMISSION/processes/*.receipt.json",
+        "P2-G-PERMISSION/operation.json",
+        "P2-G-PERMISSION/sealed/**/inventory.json",
+        "P2-G-PERMISSION/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-NORMAL-FUTURE",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 116,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "positive + named negative controls",
+      "worker_operations": [
+        "request",
+        "prepare",
+        "grant",
+        "start",
+        "adopt",
+        "writing",
+        "phaseRead",
+        "raw",
+        "lineage",
+        "complete",
+        "read",
+        "consume"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins",
+        "actual consumeNativeAuthorCandidate API_ENTER/RETURN, Root closed10/deepfrozen own-data descriptor capture, actual completion/lineage/envelope/original Inbox received/after/postcheck refs",
+        "fixed original checker delegate real returns; no fake blocked completion or legacy substitution"
+      ],
+      "definition": "True same native absent->P0->STARTED->research/sharedT->P1/raw3/lineage->W COMPLETED, then actual consumeNativeAuthorCandidate FUTURE_CANDIDATE_VERIFIED closed10 with complete fixture inventory unchanged; no legacy gate substitute.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-NORMAL-FUTURE/phase2-expected.json",
+        "P2-NORMAL-FUTURE/processes/*.input.json",
+        "P2-NORMAL-FUTURE/processes/*.stdout.bin",
+        "P2-NORMAL-FUTURE/processes/*.stderr.bin",
+        "P2-NORMAL-FUTURE/processes/*.receipt.json",
+        "P2-NORMAL-FUTURE/operation.json",
+        "P2-NORMAL-FUTURE/sealed/**/inventory.json",
+        "P2-NORMAL-FUTURE/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-NORMAL-DUE-CONSUMER",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 124,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "actual behavior assertion",
+      "worker_operations": [
+        "request",
+        "prepare",
+        "grant",
+        "start",
+        "adopt",
+        "writing",
+        "phaseRead",
+        "raw",
+        "lineage",
+        "complete",
+        "read",
+        "consume"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins",
+        "actual consumeNativeAuthorCandidate API_ENTER/RETURN, Root closed10/deepfrozen own-data descriptor capture, actual completion/lineage/envelope/original Inbox received/after/postcheck refs",
+        "fixed original checker delegate real returns; no fake blocked completion or legacy substitution"
+      ],
+      "definition": "Actual blocked self-review raw is genuinely rejected by original A preflight before any reservation/effect; valid native raw then same W COMPLETED -> actual native B CONSUMED -> exact original Inbox received/after/postcheck. Genuine checker delegate shows pre/post allclear. Exact NOOP0effects; two separate valid completed candidates with real child Date before15/at23 -> B NOT_DUE0effects. No impossible forged blocked-review completion.",
+      "subcase_records": [
+        "before15",
+        "at23"
+      ],
+      "original_evidence_patterns": [
+        "P2-NORMAL-DUE-CONSUMER/phase2-expected.json",
+        "P2-NORMAL-DUE-CONSUMER/processes/*.input.json",
+        "P2-NORMAL-DUE-CONSUMER/processes/*.stdout.bin",
+        "P2-NORMAL-DUE-CONSUMER/processes/*.stderr.bin",
+        "P2-NORMAL-DUE-CONSUMER/processes/*.receipt.json",
+        "P2-NORMAL-DUE-CONSUMER/operation.json",
+        "P2-NORMAL-DUE-CONSUMER/sealed/**/inventory.json",
+        "P2-NORMAL-DUE-CONSUMER/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-R1-CAP-COMPLETION-NOOP",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 147,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "positive + named negative controls",
+      "worker_operations": [
+        "request",
+        "prepare",
+        "grant",
+        "start",
+        "adopt",
+        "writing",
+        "raw",
+        "lineage",
+        "complete",
+        "read"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins"
+      ],
+      "definition": "Legal r1 exact r0 parent while STARTED, r2 typed zero-effect refusal, completed exact r1 NOOP, old r0 completed refusal, complete exact reuse.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-R1-CAP-COMPLETION-NOOP/phase2-expected.json",
+        "P2-R1-CAP-COMPLETION-NOOP/processes/*.input.json",
+        "P2-R1-CAP-COMPLETION-NOOP/processes/*.stdout.bin",
+        "P2-R1-CAP-COMPLETION-NOOP/processes/*.stderr.bin",
+        "P2-R1-CAP-COMPLETION-NOOP/processes/*.receipt.json",
+        "P2-R1-CAP-COMPLETION-NOOP/operation.json",
+        "P2-R1-CAP-COMPLETION-NOOP/sealed/**/inventory.json",
+        "P2-R1-CAP-COMPLETION-NOOP/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-WRONG-WRITER",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 157,
+        "binding": "distinct data-row mutation -> common negative handler at line 113"
+      },
+      "positive_negative": "negative followed by true legal control",
+      "worker_operations": [
+        "request",
+        "prepare",
+        "grant",
+        "start",
+        "adopt"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins",
+        "only the named field differs; research Buffer reconstructed unchanged",
+        "typed actual imported error instanceof; complete source/authority/packet inventory unchanged",
+        "same fixture valid original research control succeeds through actual T"
+      ],
+      "definition": "Only writer owner_id altered; valid research bytes/other input held; typed zero-effect refusal followed by genuine valid adoption control.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-WRONG-WRITER/phase2-expected.json",
+        "P2-WRONG-WRITER/processes/*.input.json",
+        "P2-WRONG-WRITER/processes/*.stdout.bin",
+        "P2-WRONG-WRITER/processes/*.stderr.bin",
+        "P2-WRONG-WRITER/processes/*.receipt.json",
+        "P2-WRONG-WRITER/operation.json",
+        "P2-WRONG-WRITER/sealed/**/inventory.json",
+        "P2-WRONG-WRITER/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-WRONG-PROVIDER",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 158,
+        "binding": "distinct data-row mutation -> common negative handler at line 113"
+      },
+      "positive_negative": "negative followed by true legal control",
+      "worker_operations": [
+        "request",
+        "prepare",
+        "grant",
+        "start",
+        "adopt"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins",
+        "only the named field differs; research Buffer reconstructed unchanged",
+        "typed actual imported error instanceof; complete source/authority/packet inventory unchanged",
+        "same fixture valid original research control succeeds through actual T"
+      ],
+      "definition": "Only research provider run_id altered; typed zero-effect refusal and subsequent valid control.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-WRONG-PROVIDER/phase2-expected.json",
+        "P2-WRONG-PROVIDER/processes/*.input.json",
+        "P2-WRONG-PROVIDER/processes/*.stdout.bin",
+        "P2-WRONG-PROVIDER/processes/*.stderr.bin",
+        "P2-WRONG-PROVIDER/processes/*.receipt.json",
+        "P2-WRONG-PROVIDER/operation.json",
+        "P2-WRONG-PROVIDER/sealed/**/inventory.json",
+        "P2-WRONG-PROVIDER/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-WRONG-PHASE",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 159,
+        "binding": "distinct data-row mutation -> common negative handler at line 113"
+      },
+      "positive_negative": "negative followed by true legal control",
+      "worker_operations": [
+        "request",
+        "prepare",
+        "grant",
+        "start",
+        "adopt"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins",
+        "only the named field differs; research Buffer reconstructed unchanged",
+        "typed actual imported error instanceof; complete source/authority/packet inventory unchanged",
+        "same fixture valid original research control succeeds through actual T"
+      ],
+      "definition": "Only research phase changed to writing; typed zero-effect refusal and subsequent valid control.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-WRONG-PHASE/phase2-expected.json",
+        "P2-WRONG-PHASE/processes/*.input.json",
+        "P2-WRONG-PHASE/processes/*.stdout.bin",
+        "P2-WRONG-PHASE/processes/*.stderr.bin",
+        "P2-WRONG-PHASE/processes/*.receipt.json",
+        "P2-WRONG-PHASE/operation.json",
+        "P2-WRONG-PHASE/sealed/**/inventory.json",
+        "P2-WRONG-PHASE/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-WRONG-PARENT",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 160,
+        "binding": "distinct data-row mutation -> common negative handler at line 113"
+      },
+      "positive_negative": "negative followed by true legal control",
+      "worker_operations": [
+        "request",
+        "prepare",
+        "grant",
+        "start",
+        "adopt"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins",
+        "only the named field differs; research Buffer reconstructed unchanged",
+        "typed actual imported error instanceof; complete source/authority/packet inventory unchanged",
+        "same fixture valid original research control succeeds through actual T"
+      ],
+      "definition": "Only original research parent null changed to foreign non-null ref; typed zero-effect refusal and subsequent valid control.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-WRONG-PARENT/phase2-expected.json",
+        "P2-WRONG-PARENT/processes/*.input.json",
+        "P2-WRONG-PARENT/processes/*.stdout.bin",
+        "P2-WRONG-PARENT/processes/*.stderr.bin",
+        "P2-WRONG-PARENT/processes/*.receipt.json",
+        "P2-WRONG-PARENT/operation.json",
+        "P2-WRONG-PARENT/sealed/**/inventory.json",
+        "P2-WRONG-PARENT/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-WRONG-PACKET",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 161,
+        "binding": "distinct data-row mutation -> common negative handler at line 113"
+      },
+      "positive_negative": "negative followed by true legal control",
+      "worker_operations": [
+        "request",
+        "prepare",
+        "grant",
+        "start",
+        "adopt"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins",
+        "only the named field differs; research Buffer reconstructed unchanged",
+        "typed actual imported error instanceof; complete source/authority/packet inventory unchanged",
+        "same fixture valid original research control succeeds through actual T"
+      ],
+      "definition": "Only phase packet_id changed; typed zero-effect refusal and subsequent valid control.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-WRONG-PACKET/phase2-expected.json",
+        "P2-WRONG-PACKET/processes/*.input.json",
+        "P2-WRONG-PACKET/processes/*.stdout.bin",
+        "P2-WRONG-PACKET/processes/*.stderr.bin",
+        "P2-WRONG-PACKET/processes/*.receipt.json",
+        "P2-WRONG-PACKET/operation.json",
+        "P2-WRONG-PACKET/sealed/**/inventory.json",
+        "P2-WRONG-PACKET/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-WRONG-REF",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 162,
+        "binding": "distinct data-row mutation -> common negative handler at line 113"
+      },
+      "positive_negative": "negative followed by true legal control",
+      "worker_operations": [
+        "request",
+        "prepare",
+        "grant",
+        "start",
+        "adopt"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins",
+        "only the named field differs; research Buffer reconstructed unchanged",
+        "typed actual imported error instanceof; complete source/authority/packet inventory unchanged",
+        "same fixture valid original research control succeeds through actual T"
+      ],
+      "definition": "Only actual manifest_ref.sha256 changed; typed zero-effect refusal and subsequent valid control.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-WRONG-REF/phase2-expected.json",
+        "P2-WRONG-REF/processes/*.input.json",
+        "P2-WRONG-REF/processes/*.stdout.bin",
+        "P2-WRONG-REF/processes/*.stderr.bin",
+        "P2-WRONG-REF/processes/*.receipt.json",
+        "P2-WRONG-REF/operation.json",
+        "P2-WRONG-REF/sealed/**/inventory.json",
+        "P2-WRONG-REF/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-BUSINESS-PREINTENT",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 164,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "actual behavior assertion",
+      "worker_operations": [
+        "request",
+        "prepare",
+        "grant",
+        "start",
+        "adopt"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins"
+      ],
+      "definition": "Actual original required content checker rejects malformed research before intent with exact business shape/no critical field, no effects; same original provider valid correction succeeds.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-BUSINESS-PREINTENT/phase2-expected.json",
+        "P2-BUSINESS-PREINTENT/processes/*.input.json",
+        "P2-BUSINESS-PREINTENT/processes/*.stdout.bin",
+        "P2-BUSINESS-PREINTENT/processes/*.stderr.bin",
+        "P2-BUSINESS-PREINTENT/processes/*.receipt.json",
+        "P2-BUSINESS-PREINTENT/operation.json",
+        "P2-BUSINESS-PREINTENT/sealed/**/inventory.json",
+        "P2-BUSINESS-PREINTENT/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-SOURCECRITICAL-STOP",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 169,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "actual behavior assertion",
+      "worker_operations": [
+        "adopt with actual fs primary injection"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins"
+      ],
+      "definition": "Actual typed primary NativeWriterError injected at target/accepted-receipt/new-event/new-record IO; exact identity propagates; no next rollback/stage/status/marker/release effects; original incomplete intent preserved.",
+      "subcase_records": [
+        "target",
+        "accepted",
+        "event",
+        "record"
+      ],
+      "original_evidence_patterns": [
+        "P2-SOURCECRITICAL-STOP/phase2-expected.json",
+        "P2-SOURCECRITICAL-STOP/processes/*.input.json",
+        "P2-SOURCECRITICAL-STOP/processes/*.stdout.bin",
+        "P2-SOURCECRITICAL-STOP/processes/*.stderr.bin",
+        "P2-SOURCECRITICAL-STOP/processes/*.receipt.json",
+        "P2-SOURCECRITICAL-STOP/operation.json",
+        "P2-SOURCECRITICAL-STOP/sealed/**/inventory.json",
+        "P2-SOURCECRITICAL-STOP/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-GUARD-W-ACCEPT",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 180,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "positive + named negative controls",
+      "worker_operations": [
+        "adopt with actual method/FS boundaries and real retained-inode swap"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins"
+      ],
+      "definition": "Actual T transaction-complete trace -> same guard owner/marker across W research receipt/event/record -> final full target read -> controlled cleanup. Transaction-complete alone is not W accepted. Same bytes foreign guard inode is installed while original inode retained on same FS outside every SUT namespace; next effect must stop. Normal held guard/owner/marker dev+ino+mode/nlink/uid/gid/mtime/ctime+bytes identity remains exact across transactionComplete->Wreceipt/event/record/finalcheck. After foreign samebytes inode swap original retained and foreign inode+bytes both remain unchanged after real rejection.",
+      "subcase_records": [
+        "foreign-guard-inode"
+      ],
+      "original_evidence_patterns": [
+        "P2-GUARD-W-ACCEPT/phase2-expected.json",
+        "P2-GUARD-W-ACCEPT/processes/*.input.json",
+        "P2-GUARD-W-ACCEPT/processes/*.stdout.bin",
+        "P2-GUARD-W-ACCEPT/processes/*.stderr.bin",
+        "P2-GUARD-W-ACCEPT/processes/*.receipt.json",
+        "P2-GUARD-W-ACCEPT/operation.json",
+        "P2-GUARD-W-ACCEPT/sealed/**/inventory.json",
+        "P2-GUARD-W-ACCEPT/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-CRASH-CLEANUP-ONLY",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 203,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "actual behavior assertion",
+      "worker_operations": [
+        "adopt",
+        "own PID SIGKILL",
+        "same original adopt cleanup-only"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins"
+      ],
+      "definition": "Kill only own verified PID/process-group after complete new W accepted record readback, retain actual guard/intent; same source re-entry may only verify and cleanup, no target/event/record/producer replay.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-CRASH-CLEANUP-ONLY/phase2-expected.json",
+        "P2-CRASH-CLEANUP-ONLY/processes/*.input.json",
+        "P2-CRASH-CLEANUP-ONLY/processes/*.stdout.bin",
+        "P2-CRASH-CLEANUP-ONLY/processes/*.stderr.bin",
+        "P2-CRASH-CLEANUP-ONLY/processes/*.receipt.json",
+        "P2-CRASH-CLEANUP-ONLY/operation.json",
+        "P2-CRASH-CLEANUP-ONLY/sealed/**/inventory.json",
+        "P2-CRASH-CLEANUP-ONLY/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-MECHANICS-FORGE-CLONE",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 215,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "actual behavior assertion",
+      "worker_operations": [
+        "open",
+        "adopt with cloned real handle attack"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins",
+        "MECHANICS_ATTACK real exception and actual before/after snapshots for clone",
+        "exact actual error instanceof/critical/HANDLE or STEP code, no unrelated refusal oracle"
+      ],
+      "definition": "Forged open handle direct attempt; cloned real handle attempted inside actual native open; typed zero-effect refusal and original legal adoption completes.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-MECHANICS-FORGE-CLONE/phase2-expected.json",
+        "P2-MECHANICS-FORGE-CLONE/processes/*.input.json",
+        "P2-MECHANICS-FORGE-CLONE/processes/*.stdout.bin",
+        "P2-MECHANICS-FORGE-CLONE/processes/*.stderr.bin",
+        "P2-MECHANICS-FORGE-CLONE/processes/*.receipt.json",
+        "P2-MECHANICS-FORGE-CLONE/operation.json",
+        "P2-MECHANICS-FORGE-CLONE/sealed/**/inventory.json",
+        "P2-MECHANICS-FORGE-CLONE/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-MECHANICS-EXPIRED",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 219,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "actual behavior assertion",
+      "worker_operations": [
+        "adopt",
+        "saved real method after public return"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins",
+        "MECHANICS_ATTACK real exception and actual before/after snapshots for expired:,borrowed-after-close:",
+        "exact actual error instanceof/critical/HANDLE or STEP code, no unrelated refusal oracle"
+      ],
+      "definition": "Saved genuine mechanics method invoked after original public domain returns/permit expires; actual typed refusal and zero effects.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-MECHANICS-EXPIRED/phase2-expected.json",
+        "P2-MECHANICS-EXPIRED/processes/*.input.json",
+        "P2-MECHANICS-EXPIRED/processes/*.stdout.bin",
+        "P2-MECHANICS-EXPIRED/processes/*.stderr.bin",
+        "P2-MECHANICS-EXPIRED/processes/*.receipt.json",
+        "P2-MECHANICS-EXPIRED/operation.json",
+        "P2-MECHANICS-EXPIRED/sealed/**/inventory.json",
+        "P2-MECHANICS-EXPIRED/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-MECHANICS-REENTRY",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 220,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "actual behavior assertion",
+      "worker_operations": [
+        "writing",
+        "real repeated prepareWritingSources invocation"
+      ],
+      "exact_observables": [
+        "real first thenable/unsettled observation",
+        "actual second imported typed STEP error",
+        "all AsyncLocalStorage invocation+descendant FS/process effects through natural final footer0",
+        "original first P1 complete independently verified",
+        "exact actual error instanceof/critical/HANDLE or STEP code, no unrelated refusal oracle"
+      ],
+      "definition": "Genuine original prepareWritingSources first returns thenable with invocation not settled; second genuine call must actual imported NativeWriterError critical DOMAIN_STEP_INVALID. AsyncLocalStorage traces all second/descendant events through natural beforeExit: no write/sync/process effects, not merely synchronous slice. Original first P1 full verified.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-MECHANICS-REENTRY/phase2-expected.json",
+        "P2-MECHANICS-REENTRY/processes/*.input.json",
+        "P2-MECHANICS-REENTRY/processes/*.stdout.bin",
+        "P2-MECHANICS-REENTRY/processes/*.stderr.bin",
+        "P2-MECHANICS-REENTRY/processes/*.receipt.json",
+        "P2-MECHANICS-REENTRY/operation.json",
+        "P2-MECHANICS-REENTRY/sealed/**/inventory.json",
+        "P2-MECHANICS-REENTRY/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-MECHANICS-ORDER",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 221,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "actual behavior assertion",
+      "worker_operations": [
+        "adopt",
+        "real skip/repeat/borrowed calls"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins",
+        "exact actual error instanceof/critical/HANDLE or STEP code, no unrelated refusal oracle"
+      ],
+      "definition": "Actual early last-step skip and duplicate real successful first preflight method; both typed no-effect refusal, original legal research chain remains successful. Borrowed actual function with forged receiver cannot restore completed step authority.",
+      "subcase_records": [
+        "skip",
+        "repeat",
+        "borrowed"
+      ],
+      "original_evidence_patterns": [
+        "P2-MECHANICS-ORDER/phase2-expected.json",
+        "P2-MECHANICS-ORDER/processes/*.input.json",
+        "P2-MECHANICS-ORDER/processes/*.stdout.bin",
+        "P2-MECHANICS-ORDER/processes/*.stderr.bin",
+        "P2-MECHANICS-ORDER/processes/*.receipt.json",
+        "P2-MECHANICS-ORDER/operation.json",
+        "P2-MECHANICS-ORDER/sealed/**/inventory.json",
+        "P2-MECHANICS-ORDER/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-AWAIT-LEAF-DRIFT",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 224,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "actual behavior assertion",
+      "worker_operations": [
+        "adopt",
+        "writing",
+        "real method and async barriers"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins"
+      ],
+      "definition": "Five distinct actual research method barriers and one actual writing async-return barrier; mutate held registry bytes; next actual leaf/mutation stops, retained original fault receipts. Every subcase genuinely reaches its boundary.",
+      "subcase_records": [
+        "after-preflightResearch",
+        "after-captureResearchInput",
+        "after-acquireResearchGuard",
+        "after-writeResearchMarker",
+        "after-checkResearchAfter",
+        "across-writing-await"
+      ],
+      "original_evidence_patterns": [
+        "P2-AWAIT-LEAF-DRIFT/phase2-expected.json",
+        "P2-AWAIT-LEAF-DRIFT/processes/*.input.json",
+        "P2-AWAIT-LEAF-DRIFT/processes/*.stdout.bin",
+        "P2-AWAIT-LEAF-DRIFT/processes/*.stderr.bin",
+        "P2-AWAIT-LEAF-DRIFT/processes/*.receipt.json",
+        "P2-AWAIT-LEAF-DRIFT/operation.json",
+        "P2-AWAIT-LEAF-DRIFT/sealed/**/inventory.json",
+        "P2-AWAIT-LEAF-DRIFT/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-ROOT-REQUEST-PIN",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 242,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "positive + named negative controls",
+      "worker_operations": [
+        "writing",
+        "raw",
+        "lineage"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins"
+      ],
+      "definition": "Accepted writing output root pinned; per-revision raw request pinned; alternate output/request do not open namespace; legal same-root distinct r1 delivery allowed.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-ROOT-REQUEST-PIN/phase2-expected.json",
+        "P2-ROOT-REQUEST-PIN/processes/*.input.json",
+        "P2-ROOT-REQUEST-PIN/processes/*.stdout.bin",
+        "P2-ROOT-REQUEST-PIN/processes/*.stderr.bin",
+        "P2-ROOT-REQUEST-PIN/processes/*.receipt.json",
+        "P2-ROOT-REQUEST-PIN/operation.json",
+        "P2-ROOT-REQUEST-PIN/sealed/**/inventory.json",
+        "P2-ROOT-REQUEST-PIN/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-TWO-OS-WINNER",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 251,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "actual behavior assertion",
+      "worker_operations": [
+        "two independent adopt workers"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins"
+      ],
+      "definition": "Two separately started kernel PIDs/argv/start-ticks held before exact same public API; actual competition produces one accepted W record and only busy/exact NOOP loser.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-TWO-OS-WINNER/phase2-expected.json",
+        "P2-TWO-OS-WINNER/processes/*.input.json",
+        "P2-TWO-OS-WINNER/processes/*.stdout.bin",
+        "P2-TWO-OS-WINNER/processes/*.stderr.bin",
+        "P2-TWO-OS-WINNER/processes/*.receipt.json",
+        "P2-TWO-OS-WINNER/operation.json",
+        "P2-TWO-OS-WINNER/sealed/**/inventory.json",
+        "P2-TWO-OS-WINNER/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-LEGACY-DI-PENDING",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 261,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "positive + named negative controls",
+      "worker_operations": [
+        "legacy 4 ticks",
+        "legacy criticalPrepare"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins"
+      ],
+      "definition": "Original legacy prepare DI takes real held guard, real 3-attempt pending limit over four ticks; true SourceCritical from prepare propagates before release/status/127 conversion.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-LEGACY-DI-PENDING/phase2-expected.json",
+        "P2-LEGACY-DI-PENDING/processes/*.input.json",
+        "P2-LEGACY-DI-PENDING/processes/*.stdout.bin",
+        "P2-LEGACY-DI-PENDING/processes/*.stderr.bin",
+        "P2-LEGACY-DI-PENDING/processes/*.receipt.json",
+        "P2-LEGACY-DI-PENDING/operation.json",
+        "P2-LEGACY-DI-PENDING/sealed/**/inventory.json",
+        "P2-LEGACY-DI-PENDING/sealed/**/bytes/**"
+      ]
+    },
+    {
+      "case_id": "P2-HISTORY-CLOSED",
+      "actual_handler": {
+        "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+        "line": 270,
+        "binding": "direct map handler"
+      },
+      "positive_negative": "positive + named negative controls",
+      "worker_operations": [
+        "request",
+        "read",
+        "state",
+        "prepare",
+        "grant",
+        "start",
+        "adopt"
+      ],
+      "exact_observables": [
+        "actual API_ENTER/API_RETURN or API_THROW and original input JSON",
+        "full processes/*.stdout.bin + stderr.bin + kernel identity/exit/close receipt",
+        "before-teardown sealed workspace/packet/return raw bytes and inventory",
+        "phase2-expected.json embeds exact ABI+case definition pins"
+      ],
+      "definition": "Original W9/v4W14 bytes preserved, new P12 fills old refs null, v5 record16/read17/event8+transition10 and exact parent refs appended; active pointer remains original until terminal.",
+      "subcase_records": [],
+      "original_evidence_patterns": [
+        "P2-HISTORY-CLOSED/phase2-expected.json",
+        "P2-HISTORY-CLOSED/processes/*.input.json",
+        "P2-HISTORY-CLOSED/processes/*.stdout.bin",
+        "P2-HISTORY-CLOSED/processes/*.stderr.bin",
+        "P2-HISTORY-CLOSED/processes/*.receipt.json",
+        "P2-HISTORY-CLOSED/operation.json",
+        "P2-HISTORY-CLOSED/sealed/**/inventory.json",
+        "P2-HISTORY-CLOSED/sealed/**/bytes/**"
+      ]
+    }
+  ],
+  "source_revision": 2,
+  "consumer_abi_pin": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-phase2-b-consumer-abi-addendum.json",
+    "bytes": 10122,
+    "sha256": "4b23a6c8bfc70291c8d8392016752f7a6db01e27da63d2b25b027652f86b6c9a"
+  }
+}

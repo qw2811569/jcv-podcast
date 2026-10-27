@@ -1,0 +1,107 @@
+{
+  "schema": "podcast-phase2-source-revision/v3",
+  "status": "SOURCE_ONLY_TWO_ORACLE_FIXES_NOT_EXECUTED",
+  "utc": "2026-10-27T12:07:01.155390+00:00",
+  "parent_source_pins": [
+    {
+      "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+      "sha256": "4f9eb2952634821b5fccf99e40645492dff6d1c46a3b9bf4e4de4711d9ddc8f8"
+    },
+    {
+      "path": "podcast/tools/testlib/native-phase2-contract-fixture.mjs",
+      "sha256": "f521b21359529723a972a2534a5b72cdf7571c628357725b0859a71771be0963"
+    },
+    {
+      "path": "podcast/tools/testlib/native-phase2-contract-worker.mjs",
+      "sha256": "7ef053fe84a1b430625de138e86832e669cf73e80c895867a14ad1b1c104f395"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/draft/podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+      "bytes": 36472,
+      "sha256": "d0aebb6cfb67bc321cf0a7c53ce4d37940847998016985fbbaf5d18fd153aa72"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/draft/podcast/tools/testlib/native-phase2-contract-fixture.mjs",
+      "bytes": 22906,
+      "sha256": "f521b21359529723a972a2534a5b72cdf7571c628357725b0859a71771be0963"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/draft/podcast/tools/testlib/native-phase2-contract-worker.mjs",
+      "bytes": 61955,
+      "sha256": "7ef053fe84a1b430625de138e86832e669cf73e80c895867a14ad1b1c104f395"
+    }
+  ],
+  "unchanged_helpers": true,
+  "fixed_case_ids": [
+    "P2-NORMAL-FUTURE",
+    "P2-NORMAL-DUE-CONSUMER",
+    "P2-GUARD-W-ACCEPT"
+  ],
+  "case_ids_added": [],
+  "golden_ids_unchanged": true,
+  "changes": [
+    {
+      "finding": "B self-referential envelope oracle",
+      "oracle": "pre-consume original f.latest.lineage_receipt_ref raw bytes plus actual derived/envelope.json whole bytes, digest pinned original Web receiptDocument envelope_sha256; B returned envelope and received.json each compare to original; same consume helper normal/future/NOOP"
+    },
+    {
+      "finding": "absent marker undefined continuity falsePASS",
+      "oracle": "actual T-complete guard directory/owner file/marker file; decimal bigint devino/mode/nlink/uid/gid/size/mtime/ctime and mode type valid; files actual bytes/size/full SHA valid; existing continuity and foreigninode bytes assertions unchanged"
+    }
+  ],
+  "original_Web_source": {
+    "git_blob": "e393604c27f28803d410658c07ff2c7bd0fd305c",
+    "path": "podcast/tools/lib/podcast-web-session.mjs",
+    "source_lines": [
+      723,
+      729,
+      908,
+      913,
+      968,
+      973
+    ]
+  },
+  "execution": {
+    "node": 0,
+    "syntax": 0,
+    "AST": 0,
+    "compile": 0,
+    "import": 0,
+    "probe": 0,
+    "suite": 0,
+    "model": 0,
+    "network": 0
+  },
+  "caps": {
+    "framework_dev_proposed": 4,
+    "framework_final_proposed": 1,
+    "used": 0,
+    "original_unknown_and_rejects_preserved": true
+  },
+  "revision2_preserved": [
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/metadata/revision-2/six-modifications.diff",
+      "bytes": 73063,
+      "sha256": "31ae61a592631edbb0499bd6e30dfc691efedc1aee7e424cb43d59ae5f907b45"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/metadata/revision-2/six-modifications-readback.json",
+      "bytes": 5294,
+      "sha256": "59f8ecfc573815a751d9c526172fbca08ef8af9aee51e4f4af0188ac9a064fad"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/metadata/revision-3/before.test.mjs.reference.txt",
+      "bytes": 34629,
+      "sha256": "4f9eb2952634821b5fccf99e40645492dff6d1c46a3b9bf4e4de4711d9ddc8f8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/metadata/revision-3/two-oracle-fixes.diff",
+      "bytes": 6466,
+      "sha256": "2385c39cc69f5ccb934eb459550c12d44b1e263bd0cdfdfffeb119febb0cfb9a"
+    }
+  ]
+}

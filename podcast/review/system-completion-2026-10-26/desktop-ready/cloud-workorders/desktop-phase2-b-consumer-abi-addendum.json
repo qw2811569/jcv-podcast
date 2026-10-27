@@ -1,0 +1,138 @@
+{
+  "schema": "podcast-native-consumer-root-abi/v1",
+  "status": "ROOT_ADOPTED_WITH_EXPLICIT_MODIFICATIONS_SOURCE_ONLY",
+  "utc": "2026-10-27T11:02:01.516319+00:00",
+  "name": "consumeNativeAuthorCandidate",
+  "module": "podcast/tools/run-podcast-inbox-job.mjs",
+  "async": true,
+  "options_exact_keys": [
+    "podcastDir",
+    "writerRef",
+    "packetRef",
+    "stagingRoot"
+  ],
+  "options": "closed plain own-data object; genuine frozen W writer_ref/P1 packet_ref; physical isolated stagingRoot validated at every ancestor; no now/checker/callback/actor/approved/targets/permit/root override",
+  "base_ref": {
+    "path": "cloud-workorders/desktop-phase2-b-mailbox-current-plan.md",
+    "bytes": 27848,
+    "sha256": "6193dfb34384b5c587bf165db3ec00f358361922fcc013c3f17e29d9cbed57c8",
+    "locator": "line64 current plan; original run-podcast-inbox-job.mjs lines214-229 admission, 280-367 one-envelope validation, 369-503 original preflight/guard/transaction, writing branch/self-review"
+  },
+  "return": {
+    "schema_value": "podcast-native-candidate-consumption/v1",
+    "exact_keys": [
+      "schema",
+      "status",
+      "writer_ref",
+      "packet_ref",
+      "completion_receipt_ref",
+      "lineage_receipt_ref",
+      "envelope_ref",
+      "inbox_result_ref",
+      "observed_at",
+      "issues"
+    ],
+    "key_count": 10,
+    "busy_union": {
+      "exact_keys": [
+        "status"
+      ],
+      "status": "AUTHOR_WORKER_BUSY",
+      "when": "original W worker mutex returns actual busy before authoritative reads/effects; preserve existing ABI, no synthesized refs"
+    },
+    "common_nonnull": [
+      "writer_ref",
+      "packet_ref",
+      "completion_receipt_ref",
+      "lineage_receipt_ref",
+      "envelope_ref",
+      "observed_at",
+      "issues"
+    ],
+    "observed_at": "actual one invocation UTC; receipt event timestamps remain original; never re-date source history",
+    "refs": "actual immutable completed W/completion/latest original A-lineage/derived-envelope bytes; envelope_ref is original derived/envelope.json full bytes, not reparsed/reserialized substitute",
+    "rows": [
+      {
+        "status": "FUTURE_CANDIDATE_VERIFIED",
+        "inbox_result_ref": null,
+        "issues": [],
+        "effects": "0 canonical/staged/review/inbox/status/Notion/notification/authority writes; true full candidate/lineage/self-review proof only; no public legacy tick instead"
+      },
+      {
+        "status": "NATIVE_CANDIDATE_NOT_DUE",
+        "inbox_result_ref": null,
+        "issues": "nonempty original current-date/15-23/status/recorded protection reason(s)",
+        "effects": "0 writes; before normal effects revalidate original active/day/window/recording protections"
+      },
+      {
+        "status": "WAITING_NATIVE_CANDIDATE_ID",
+        "inbox_result_ref": null,
+        "issues": "nonempty original envelope/reservation request_id regex incompatibility",
+        "effects": "0 writes for old immutable history; no new ID/envelope or counter to repair history. New native r0/r1 IDs must be legal before first reservation."
+      },
+      {
+        "status": "NATIVE_CANDIDATE_REJECTED",
+        "inbox_result_ref": null,
+        "issues": "nonempty actual original writing preflight/content/self-review errors",
+        "effects": "business preintent rejection; no generic critical flag or guard/source/receipt/status writes"
+      },
+      {
+        "status": "NATIVE_CANDIDATE_CONSUMED",
+        "inbox_result_ref": "actual original Inbox result.json file_ref with verdict ACCEPTED, received/envelope SHA and all before/after targets verified",
+        "issues": [],
+        "effects": "only original normal-day writing adoption transaction for this one exact candidate; no delivery/Notion/notification automatically"
+      },
+      {
+        "status": "NATIVE_CANDIDATE_NOOP",
+        "inbox_result_ref": "same immutable original accepted Inbox result ref; actual current targets still exact after snapshots",
+        "issues": [],
+        "effects": "0 writes incl inbox-status/journal/event; verify existing complete receipt/current target bytes before returning; do not call public runInboxJob idle/status tick"
+      }
+    ]
+  },
+  "state_order": [
+    "Own original W worker mutex with checked permit; read W COMPLETED and exact completion/P1/provider/latest revision/raw/context/receipt/history with original pure L and original Web reader. STARTED cannot consume.",
+    "Derive original immutable derived envelope full bytes and exact request_id/brief/prior/self-review; verify envelope against current completed lineage; no caller envelope/filename chosen.",
+    "Future branch after full verification returns FUTURE_CANDIDATE_VERIFIED, all source/Inbox/canonical side effects0. Normal branch applies genuine current registry/date/15-23/recording gates, then original actual preflight/self-review and before/prior/source checks.",
+    "Only exact own normal candidate invokes one shared unexported original Inbox writing-adoption body; never drop into generic Inbox then scan unrelated requests. Keep original legacy public options/DI unchanged within legacy adapter closure; native uses actual fixed checkers/guard only.",
+    "Native success uses actual original Inbox received/before/after/marker/guard/postcheck/result body and exact candidate envelope bytes. SourceCritical/structured UNKNOWN propagate same object before rollback/status/stage/release; retain own partial transaction for UNKNOWN.",
+    "After true ACCEPTED receipt+targets full readback return CONSUMED. Reentry with exact complete receipt verifies full current after-state before NOOP; no duplicate/ad-hoc delivery effects. Wrong/foreign/partial receipts refuse UNKNOWN, no absence repair."
+  ],
+  "minimal_shared_body": "In existing run-podcast-inbox-job.mjs extract one unexported checked writing-envelope adoption body from original loop, used by both legacy writing branch and new native consumer. Shared fixed-target mechanics/checkers are lexical internal adapters; preserve legacy DI only in legacy closure. Research body remains the already proposed shared T. No duplicate native writing transaction, no new public generic envelope/checker/target API, no extra private module, no W->Inbox->W public domain cycle.",
+  "errors": {
+    "class": "actual imported W.NativeWriterError",
+    "critical": true,
+    "codes": {
+      "invalid_options": "NATIVE_WRITER_CONSUMER_INPUT_INVALID",
+      "not_completed": "NATIVE_WRITER_CONSUMER_NOT_COMPLETED",
+      "wrong_writer_packet_parent_provider_or_completed_tuple": "NATIVE_WRITER_CONSUMER_REF_CONFLICT",
+      "foreign_or_missing_complete_history_receipt_source": "existing NATIVE_WRITER_OWNERSHIP_UNKNOWN, preserve exact original object"
+    },
+    "business": "ordinary time/self-review/content/old ID rejection returns rows above preintent, not throw blanket critical:true"
+  },
+  "test_integration_same_24": [
+    "P2-NORMAL-FUTURE: after genuine same native W completion, call consumeNativeAuthorCandidate and require FUTURE... plus exact whole fixture inventory unchanged.",
+    "P2-NORMAL-DUE-CONSUMER: replace legacy-only proof with genuine same request/P0/STARTED/research/P1/raw3/lineage/complete; consume normal at actual due clock; verify original received envelope exact + real accepted Inbox after copies/checker/current staged/review; call exact NOOP and assert0effects.",
+    "Same existing due-consumer ID includes true before15 and at23 gate subcases (new worker synthetic clock only, not public now option), complete-candidate self-review/content gate from a genuine locally synthetic mechanically valid candidate or a precise actual original checker input, no forged receipt/rewritten frozen lineage to fabricate legality. If no valid blocking candidate can exist under A, first report actual source relationship, do not force fixture green/RED."
+  ],
+  "no_changes_yet": {
+    "Root_ABI_files": 0,
+    "products": 0,
+    "test_Source_calls_to_this_unfrozen_return": 0,
+    "executions": 0
+  },
+  "Root_decision_needed": "Adopt/modify exact row statuses/shape and original writing shared-body seam, then seal an independent addendum and give its pin. Test Source will use that pin; product owner never guesses.",
+  "root_decided_utc": "2026-10-27T11:04:14.490613+00:00",
+  "root_proposal_ref": {
+    "bytes": 8227,
+    "sha256": "2218e0caba22c5b5863a0d93cc76bb80d3f7b1a204fa2d355c21f9426916f324"
+  },
+  "root_modifications": {
+    "mutex": "One original outer worker mutex. Native consumer obtains checked W permit; pass that permit to readonly W read. Shared private original Inbox writing-adoption body must not reacquire same mutex or call public generic Inbox job. Existing public legacy job still owns its original mutex. No W->Inbox->W public-domain recursion.",
+    "fresh_boundary": "Complete readonly native owner/P1/receipt/raw/derived exact snapshot before business branch. Fresh source/registry/recording/guard/marker checks before each original material effect and across awaits. SourceCritical object propagates before any rollback/status/stage/release.",
+    "permission": "options closed OWN DATA policy matches current W; inherited irrelevant properties do not create authority, no blanket plain-prototype rejection. No allowlist drift.",
+    "business_fixture_causality": "Cannot forge/rewrite frozen lineage to create a supposedly legal completion with blocked self-review. If A completion itself requires allclear, B must recheck exact immutable evidence and original current business gates; test with genuinely reachable domain inputs or mark specific normal-coverage gap pending Root.",
+    "return_bound": "Alltenfields always own data/deepfrozen. Refs rawbytes retained. Canonical/staged/review/Inbox write effects belong only actual original transaction; no model/Notion/notification/Delivery from this entry. New eligible ID before first reservation only; no historical re-ID.",
+    "full_story": "Consuming normal native COMPLETED -> original Inbox accepted result is a distinct required positive; prior legacy success cannot substitute. No runtime/model/CI launch by this metadata."
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "schema": "phase2-b-full-reference-contract-bundle/v1",
+  "status": "PREPARED_NOT_DISPATCHED_UNADOPTED_READY_UNTESTED",
+  "input_commit": "bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+  "input_tree": "9cfe396fb966bc5838fcdb1154266c363470ac63",
+  "full_references": [
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-phase2-b-mailbox-current-plan.md",
+      "role": "MANDATORY_FULL_ROOT_CONTRACT",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 27848,
+      "sha256": "6193dfb34384b5c587bf165db3ec00f358361922fcc013c3f17e29d9cbed57c8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-phase2-b-abi-addendum.md",
+      "role": "MANDATORY_FULL_ROOT_CONTRACT",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 15286,
+      "sha256": "d71e8b2718c295abf941dc16c94969f118567f51c6ee2217daa3fa37d6a2f124"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-phase2-b-abi-addendum.json",
+      "role": "MANDATORY_FULL_ROOT_CONTRACT",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 62777,
+      "sha256": "951229629d631786b0778df2a76e537b7a0e6c0deea50ea53f5ee2edde1307ce"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-phase2-b-consumer-abi-addendum.json",
+      "role": "MANDATORY_FULL_ROOT_CONTRACT",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 10122,
+      "sha256": "4b23a6c8bfc70291c8d8392016752f7a6db01e27da63d2b25b027652f86b6c9a"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-phase2-b-product-source-only-cloud.md",
+      "role": "MANDATORY_FULL_ROOT_CONTRACT",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 12590,
+      "sha256": "e412e980391066ae4ed99f86df6ab25faafc97eb92cbd873b1b13a74bf4503b9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/phase2-b-abi-plan-review/report.md",
+      "role": "MANDATORY_FULL_PI_SOURCE_OR_SCHEDULING_REFERENCE",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 5291,
+      "sha256": "11e14fb5a058d071852aabb915732ddbf9445b75a0f99fa39f44f23079ca688f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/phase2-b-independent-source-predev/report.md",
+      "role": "MANDATORY_FULL_PI_SOURCE_OR_SCHEDULING_REFERENCE",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 4246,
+      "sha256": "b93e0fcdfbe6fcb0a5c878f66e3bf374e88624429b8d723207d97149e3b36deb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/triad/parallel-source-preparation-order/report.md",
+      "role": "MANDATORY_FULL_PI_SOURCE_OR_SCHEDULING_REFERENCE",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 1654,
+      "sha256": "5597399d8cd9e6b5a58d1458cf63e97ebe5d3ca437009032beaaff7aa17b09eb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/metadata/phase2-cases.json",
+      "role": "MANDATORY_T3_EXPECTED_SOURCE_ONLY_NOT_EXECUTION_ACCEPTANCE",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 19641,
+      "sha256": "72e6fa215659317958352b3c1b53d28abc834da67f52430b1655d7464757bda5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/metadata/case-handler-observable-map.json",
+      "role": "MANDATORY_T3_EXPECTED_SOURCE_ONLY_NOT_EXECUTION_ACCEPTANCE",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 40979,
+      "sha256": "100b4d47526faf9a460d3fabb5c38fd1aad3795f2563f7757e4966d763728e53"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/metadata/revision-3/two-oracle-fixes-readback.json",
+      "role": "MANDATORY_T3_EXPECTED_SOURCE_ONLY_NOT_EXECUTION_ACCEPTANCE",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 4307,
+      "sha256": "3f52a9ad15618a7551a57d976ed03b0f39eb67e2fcf58f61ac891352b3686583"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/metadata/revision-3/root-two-oracle-disposition.json",
+      "role": "MANDATORY_T3_EXPECTED_SOURCE_ONLY_NOT_EXECUTION_ACCEPTANCE",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 1507,
+      "sha256": "e6c33ac096702dd2e8c7342f4bde952ca11f485a8fba67c10cea5e04781a4579"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/metadata/revision-3/two-oracle-fixes.diff",
+      "role": "MANDATORY_T3_EXPECTED_SOURCE_ONLY_NOT_EXECUTION_ACCEPTANCE",
+      "provenance": "exact named local metadata bytes",
+      "bytes": 6466,
+      "sha256": "2385c39cc69f5ccb934eb459550c12d44b1e263bd0cdfdfffeb119febb0cfb9a"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+      "role": "MANDATORY_FULL_T3_READONLY_SOURCE",
+      "original_named_path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/draft/podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+      "provenance": "Root independent T revision3, canonical path materialization only",
+      "bytes": 36472,
+      "sha256": "d0aebb6cfb67bc321cf0a7c53ce4d37940847998016985fbbaf5d18fd153aa72"
+    },
+    {
+      "path": "podcast/tools/testlib/native-phase2-contract-fixture.mjs",
+      "role": "MANDATORY_FULL_T3_READONLY_SOURCE",
+      "original_named_path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/draft/podcast/tools/testlib/native-phase2-contract-fixture.mjs",
+      "provenance": "Root independent T revision3, canonical path materialization only",
+      "bytes": 22906,
+      "sha256": "f521b21359529723a972a2534a5b72cdf7571c628357725b0859a71771be0963"
+    },
+    {
+      "path": "podcast/tools/testlib/native-phase2-contract-worker.mjs",
+      "role": "MANDATORY_FULL_T3_READONLY_SOURCE",
+      "original_named_path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/draft/podcast/tools/testlib/native-phase2-contract-worker.mjs",
+      "provenance": "Root independent T revision3, canonical path materialization only",
+      "bytes": 61955,
+      "sha256": "7ef053fe84a1b430625de138e86832e669cf73e80c895867a14ad1b1c104f395"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-phase2-b-product-source-only-preparation/reference-contract/original-source/podcast/tools/lib/podcast-web-session.mjs.reference.txt",
+      "original_path": "podcast/tools/lib/podcast-web-session.mjs",
+      "original_commit": "253d09f412787dada6f40c2c589a89b42096596b",
+      "original_blob": "0e0e9351746daf5c0d3c5a502b15d0c46f13a4c3",
+      "role": "MANDATORY_FULL_ORIGINAL_BODY_REFERENCE_READONLY",
+      "bytes": 77415,
+      "sha256": "733001239409213c3a71f19beeb1ea69182d23f357df404c6ca4fa7c3fd814fd"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-phase2-b-product-source-only-preparation/reference-contract/original-source/podcast/tools/run-cowork-handoff.mjs.reference.txt",
+      "original_path": "podcast/tools/run-cowork-handoff.mjs",
+      "original_commit": "253d09f412787dada6f40c2c589a89b42096596b",
+      "original_blob": "42f498a1fb2d14949ade30b50bcef6d17153550a",
+      "role": "MANDATORY_FULL_ORIGINAL_BODY_REFERENCE_READONLY",
+      "bytes": 23694,
+      "sha256": "c45cbc147a894869a51916690117ff66db148e1c6b82c21ee95556872bea8e7e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-phase2-b-product-source-only-preparation/reference-contract/original-source/podcast/tools/run-podcast-author-job.mjs.reference.txt",
+      "original_path": "podcast/tools/run-podcast-author-job.mjs",
+      "original_commit": "253d09f412787dada6f40c2c589a89b42096596b",
+      "original_blob": "943c354a89da3e0d6a14d070c26bd8fa45219927",
+      "role": "MANDATORY_FULL_ORIGINAL_BODY_REFERENCE_READONLY",
+      "bytes": 85115,
+      "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-phase2-b-product-source-only-preparation/reference-contract/original-source/podcast/tools/check-cowork-staged.mjs.reference.txt",
+      "original_path": "podcast/tools/check-cowork-staged.mjs",
+      "original_commit": "253d09f412787dada6f40c2c589a89b42096596b",
+      "original_blob": "ddc1a059f19ecda9553c71169ef46867d153a857",
+      "role": "MANDATORY_FULL_ORIGINAL_BODY_REFERENCE_READONLY",
+      "bytes": 23535,
+      "sha256": "ebab97ebc8a740e21b1dea50de695294ee9f917e1d1350959418ba66aa2b82f6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-phase2-b-product-source-only-preparation/reference-contract/original-source/podcast/tools/run-podcast-inbox-job.mjs.reference.txt",
+      "original_path": "podcast/tools/run-podcast-inbox-job.mjs",
+      "original_commit": "253d09f412787dada6f40c2c589a89b42096596b",
+      "original_blob": "8675ee550c3d44bd424f2bc7440865b5d68391bb",
+      "role": "MANDATORY_FULL_ORIGINAL_BODY_REFERENCE_READONLY",
+      "bytes": 41141,
+      "sha256": "d354bf865d0f476f0afd2c7cd7727a9395584d7159ba9fbf0cc8e03313358698"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-phase2-b-product-source-only-preparation/reference-contract/original-source/podcast/tools/run-podcast-delivery-job.mjs.reference.txt",
+      "original_path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "original_commit": "253d09f412787dada6f40c2c589a89b42096596b",
+      "original_blob": "a63c443bac9f3d5a39de87b2968ad66a3bf3a14c",
+      "role": "MANDATORY_FULL_ORIGINAL_BODY_REFERENCE_READONLY",
+      "bytes": 84755,
+      "sha256": "d5ea234aaa6e6c797fbd7761c9eb9dd3be5c12b61eb6fed6c02d3551f117ec47"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-phase2-b-product-source-only-preparation/reference-contract/original-source/podcast/tools/lib/delivery-proposal-files.mjs.reference.txt",
+      "original_path": "podcast/tools/lib/delivery-proposal-files.mjs",
+      "original_commit": "253d09f412787dada6f40c2c589a89b42096596b",
+      "original_blob": "4310845df45b69f5e8680043a5338ed0c04269c8",
+      "role": "MANDATORY_FULL_ORIGINAL_BODY_REFERENCE_READONLY",
+      "bytes": 557,
+      "sha256": "d47f873f491b60b60ceffdb5749e46d3ee018dc98ec21b1496adbe41988809ad"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-phase2-b-product-source-only-preparation/reference-contract/original-source/podcast/tools/run-podcast-production-tick.mjs.reference.txt",
+      "original_path": "podcast/tools/run-podcast-production-tick.mjs",
+      "original_commit": "253d09f412787dada6f40c2c589a89b42096596b",
+      "original_blob": "e6ad7731d93523068e36897e2f0faf86e5d29e01",
+      "role": "MANDATORY_FULL_ORIGINAL_BODY_REFERENCE_READONLY",
+      "bytes": 10073,
+      "sha256": "26d3811b522e94f4ff57e866c9f3c1cd9dc3a1a4d8fa796c3f014372c842a730"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-p0-normal-flow-cases.json",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 249189,
+      "sha256": "5f6b4252523cf95951a322e635386dddf2723e1835fc92015c39fc2dd818b8cb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-p0-independent-plan.md",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 26176,
+      "sha256": "9230a7bbf5975f8f851bed068ac608cea5dea73f8bb6fa5a7c84ffa75525a8e6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-p0-writer-api-allowlist.json",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 376,
+      "sha256": "fcceebd879a368cff6d9c9a45a5f204d899414fbf542b1a269718ca6a2de7df6"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-p0-full-selectors-v2.json",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 3745,
+      "sha256": "85ed88a2b0f67fad6ae4e825036a3c5b3b54c499a2684dc6c03904ba55fa45c0"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-p0-typed-error-policy-v1.json",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 889,
+      "sha256": "d8fdae290fb2ed28dbf05ae2bac6cbe53c7ae8e0af1955b8a17077fb49a2b053"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-p0-plan-v2-selector-addendum.md",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 964,
+      "sha256": "107ee0932c66096822091b897aa8250fa14b97343a7c151f108ccbf36d3eae9e"
+    },
+    {
+      "path": "podcast/tools/testlib/native-p0-contract-fixture.mjs",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 47438,
+      "sha256": "3efdfbcc70ad6c769559005e9577410389350e2146ca1aebb96d390ddbe82c5b"
+    },
+    {
+      "path": "podcast/tools/testlib/native-p0-contract-worker.mjs",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 55953,
+      "sha256": "59f212b98282611268df11203c1953fd01354350987fc5fed7656e15ee3de0c7"
+    },
+    {
+      "path": "podcast/tools/testlib/native-p0-provider.mjs",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 5199,
+      "sha256": "9a371224d0850a942206ab3b1abe005a7cfcb9644bb86097ec022d474d647aad"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 168053,
+      "sha256": "493c4c9dc5a454b5d7c08ef76b6a34874497d632bc7ebd0d0647685e7c3fd0d4"
+    },
+    {
+      "path": "podcast/tools/check-cowork-staged.mjs",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 23535,
+      "sha256": "ebab97ebc8a740e21b1dea50de695294ee9f917e1d1350959418ba66aa2b82f6"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 13694,
+      "sha256": "3fc1976e79b8bdd2b1ad955d82e617341f7305e9c0dc3395e09be8d625744306"
+    },
+    {
+      "path": "podcast/tools/lib/delivery-proposal-files.mjs",
+      "role": "MANDATORY_FULL_INHERITED_READONLY_REFERENCE",
+      "provenance": "exact P0 input bd3406f9da2e8836993f8f8c7dcbc2597b2a4664",
+      "bytes": 557,
+      "sha256": "d47f873f491b60b60ceffdb5749e46d3ee018dc98ec21b1496adbe41988809ad"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud/desktop-phase2-b-product-source-only-preparation/reference-contract/expected-inputs.json",
+      "role": "MANDATORY_EXPECTED_INPUTS",
+      "bytes": 28747,
+      "sha256": "cc8daf5518eec68d2bad3d50d12e41b7aada8e861e8b24b1f3de7abf20d5e0c8"
+    }
+  ],
+  "resolution": "read path inside seed; all inherited references retained; original snapshots are reference text, not Source rollback",
+  "no_Source_exec": true,
+  "no_Cloud_submit": true,
+  "no_acceptance_or_GO": true
+}

@@ -1,0 +1,38 @@
+{
+  "utc": "2026-10-27T12:18:51.553935+00:00",
+  "status": "ROOT_ACCEPT_TWO_ORACLE_MODS_SOURCE_ONLY_UPSTREAM_AND_EXECUTION_HELD",
+  "Root_full_delta_read": true,
+  "independent_audit": "phase2_mods_audit source-only6mods readback; 4closed/2P1 nowfixed",
+  "source_pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/draft/podcast/tools/lib/podcast-native-phase2.contract.test.mjs",
+      "bytes": 36472,
+      "sha256": "d0aebb6cfb67bc321cf0a7c53ce4d37940847998016985fbbaf5d18fd153aa72"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/draft/podcast/tools/testlib/native-phase2-contract-fixture.mjs",
+      "bytes": 22906,
+      "sha256": "f521b21359529723a972a2534a5b72cdf7571c628357725b0859a71771be0963"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/desktop-phase2-b-contract-tests/draft/podcast/tools/testlib/native-phase2-contract-worker.mjs",
+      "bytes": 61955,
+      "sha256": "7ef053fe84a1b430625de138e86832e669cf73e80c895867a14ad1b1c104f395"
+    }
+  ],
+  "old_revision2_preserved": true,
+  "24_ids_2goldens_unchanged": true,
+  "source_executions": 0,
+  "caps_used": {
+    "dev": 0,
+    "final": 0
+  },
+  "go_for_source_execution": false,
+  "remaining": [
+    "acceptedK",
+    "acceptedP0",
+    "fullprivateclosure",
+    "authorstop/freeze",
+    "RootnamedGO"
+  ]
+}

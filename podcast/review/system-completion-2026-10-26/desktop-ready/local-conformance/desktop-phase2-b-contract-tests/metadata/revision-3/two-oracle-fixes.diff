@@ -1,0 +1,43 @@
+--- revision-2/podcast-native-phase2.contract.test.mjs
++++ revision-3/podcast-native-phase2.contract.test.mjs
+@@ -58,16 +58,22 @@
+ async function complete(ctx,f){const c=lineageResult(f.latest);const r=await call(ctx,f,'complete',{podcastDir:f.root,writerRef:f.writerRef,completion:c});const v=requireSuccess(r,'WRITER_COMPLETED');exact(v,ABI.W_domain_abi.completeNativeWriter.exact_success_keys);const receipt=JSON.parse(verifyRef(v.completion_receipt_ref));exact(receipt,ABI.receipts.completion_receipt.exact_keys);assert.deepEqual(receipt.completion,c);const read=requireSuccess(await call(ctx,f,'read',{podcastDir:f.root,writerRef:f.writerRef}),'WRITER_READ');assert.equal(read.state,'COMPLETED');assert.deepEqual(read.completion_receipt_ref,v.completion_receipt_ref);f.completion={value:v,input:c};return r}
+ const consumeArgs=f=>({podcastDir:f.root,writerRef:f.writerRef,packetRef:f.writing.packet_ref,stagingRoot:f.outputRoot})
+ async function consume(ctx,f,status,extra={}){
++ // Freeze the original Web lineage before B can return or alter any reference.
++ const originalReceiptRef={...f.latest.lineage_receipt_ref};const originalReceiptRaw=verifyRef(originalReceiptRef);const originalReceipt=JSON.parse(originalReceiptRaw)
++ assert.match(originalReceipt.envelope_sha256,/^[a-f0-9]{64}$/u)
++ const originalEnvelopeRef=fileRef(path.join(path.dirname(originalReceiptRef.path),'derived/envelope.json'));const originalEnvelopeRaw=verifyRef(originalEnvelopeRef)
++ assert.equal(sha(originalEnvelopeRaw),originalReceipt.envelope_sha256,'original Web receipt pins the complete original derived envelope bytes')
++ ctx.artifact('native-consumer-original-'+sha(originalReceiptRaw)+'.json',{lineage_receipt_ref:originalReceiptRef,lineage_receipt_base64:originalReceiptRaw.toString('base64'),envelope_ref:originalEnvelopeRef,envelope_base64:originalEnvelopeRaw.toString('base64')})
+  const event=await call(ctx,f,'consume',consumeArgs(f),extra);const value=requireSuccess(event,status)
+  exact(value,CONSUMER_ABI.return.exact_keys);assert.deepEqual([...event.shape.keys].sort(),[...CONSUMER_ABI.return.exact_keys].sort());deepFrozenOwnData(event.shape)
+  assert.equal(value.schema,CONSUMER_ABI.return.schema_value);assert.deepEqual(value.writer_ref,f.writerRef);assert.deepEqual(value.packet_ref,f.writing.packet_ref)
+  assert.deepEqual(value.completion_receipt_ref,f.completion.value.completion_receipt_ref);assert.deepEqual(value.lineage_receipt_ref,f.latest.lineage_receipt_ref)
+- const raw=verifyRef(value.envelope_ref);const env=JSON.parse(raw);assert.equal(env.request_id,f.rawRequestId);assert.equal(env.phase,'writing')
++ const raw=verifyRef(value.envelope_ref);assert.deepEqual(raw,originalEnvelopeRaw,'B must return the original Web envelope bytes, not a reserialized replacement');assert.equal(sha(raw),originalReceipt.envelope_sha256);const env=JSON.parse(raw);assert.equal(env.request_id,f.rawRequestId);assert.equal(env.phase,'writing')
+  assert.equal(env.files['broadcast-script.md'],f.raw3['broadcast-script.md']);assert.equal(env.files['title-and-description.md'],f.raw3['title-and-description.md'])
+  if(value.inbox_result_ref===null)assert.notEqual(status,'NATIVE_CANDIDATE_CONSUMED')
+  else{
+-  const receipt=JSON.parse(verifyRef(value.inbox_result_ref));assert.equal(receipt.verdict,'ACCEPTED');assert.equal(receipt.raw_sha256,sha(raw))
+-  const dir=path.dirname(value.inbox_result_ref.path);assert.deepEqual(fs.readFileSync(path.join(dir,'received.json')),raw,'original derived envelope bytes received without reserialization')
++  const receipt=JSON.parse(verifyRef(value.inbox_result_ref));assert.equal(receipt.verdict,'ACCEPTED');assert.equal(receipt.raw_sha256,originalReceipt.envelope_sha256)
++  const dir=path.dirname(value.inbox_result_ref.path);assert.deepEqual(fs.readFileSync(path.join(dir,'received.json')),originalEnvelopeRaw,'received bytes must equal the pre-consume original Web envelope without reserialization')
+   for(const target of receipt.targets){const actual=fs.readFileSync(path.join(f.root,target.path));const copy=fs.readFileSync(path.join(f.root,target.copy));assert.equal(sha(actual),target.after_sha256);assert.deepEqual(actual,copy)}
+   const postcheck=JSON.parse(fs.readFileSync(path.join(dir,'postcheck.json')));assert.equal(postcheck.ok,true);assert.deepEqual(postcheck.errors,[])
+   ctx.artifact('native-consumer-'+event.process.number+'.json',{result:value,original_receipt:receipt,envelope_ref:value.envelope_ref,postcheck})
+@@ -180,7 +186,13 @@
+ handlers.set('P2-GUARD-W-ACCEPT',async(ctx,t)=>{
+  const f=await started(ctx,t);const r=await research(ctx,f);const es=r.process.events
+  const tx=es.findIndex(e=>e.event==='METHOD_RETURN'&&e.name==='sealResearchTransaction');assert.ok(tx>=0)
+- const held=es[tx].held;const own=held.owner;assert.equal(es[tx].held.guard.type,'directory');assert.ok(own.sha256)
++ const held=es[tx].held
++ for(const [role,type]of [['guard','directory'],['owner','file'],['marker','file']]){
++  const value=held[role];assert.ok(value&&typeof value==='object','actual T-complete '+role+' baseline must exist');assert.equal(value.type,type)
++  for(const field of ['dev','ino','mode','nlink','uid','gid','size','mtime_ns','ctime_ns']){assert.equal(typeof value[field],'string',role+'.'+field+' must be an actual bigint fact');assert.match(value[field],/^[0-9]+$/u,role+'.'+field+' must be valid')}
++  assert.ok(BigInt(value.ino)>0n);assert.ok(BigInt(value.nlink)>0n);assert.equal(BigInt(value.mode)&0o170000n,type==='file'?0o100000n:0o040000n)
++  if(type==='file'){assert.ok(Number.isSafeInteger(value.bytes)&&value.bytes>=0);assert.equal(String(value.bytes),value.size);assert.match(value.sha256,/^[a-f0-9]{64}$/u)}
++ }
+  const finalize=es.findIndex(e=>e.event==='METHOD_ENTER'&&e.name==='finalizeAcceptedResearch');assert.ok(finalize>tx)
+  const phases=['RESEARCH_ACCEPTED','EVENT','RECORD']
+  for(const role of phases){const found=es.slice(tx,finalize).filter(e=>e.event==='IO_BOUNDARY'&&e.role===role);assert.ok(found.length,'actual '+role+' IO required');for(const e of found){assert.equal(e.held.guard.type,'directory');for(const role of ['guard','owner','marker']){assert.equal(e.held[role].dev,held[role].dev);assert.equal(e.held[role].ino,held[role].ino);assert.equal(e.held[role].sha256,held[role].sha256);assert.equal(e.held[role].type,held[role].type);for(const field of ['mode','nlink','uid','gid','mtime_ns','ctime_ns'])assert.equal(e.held[role][field],held[role][field])}}}

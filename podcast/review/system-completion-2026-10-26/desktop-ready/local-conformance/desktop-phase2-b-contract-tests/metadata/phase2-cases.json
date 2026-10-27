@@ -1,0 +1,296 @@
+{
+  "schema": "podcast-phase2-independent-test-proposal/v1",
+  "status": "SOURCE_ONLY_PI_SIX_MODIFICATIONS_AUTHORED_NOT_EXECUTED",
+  "created_utc": "2026-10-27T10:23:01.235920+00:00",
+  "required_case_ids": [
+    "P2-G-LEGACY-REAL",
+    "P2-G-PERMISSION",
+    "P2-NORMAL-FUTURE",
+    "P2-NORMAL-DUE-CONSUMER",
+    "P2-R1-CAP-COMPLETION-NOOP",
+    "P2-WRONG-WRITER",
+    "P2-WRONG-PROVIDER",
+    "P2-WRONG-PHASE",
+    "P2-WRONG-PARENT",
+    "P2-WRONG-PACKET",
+    "P2-WRONG-REF",
+    "P2-BUSINESS-PREINTENT",
+    "P2-SOURCECRITICAL-STOP",
+    "P2-GUARD-W-ACCEPT",
+    "P2-CRASH-CLEANUP-ONLY",
+    "P2-MECHANICS-FORGE-CLONE",
+    "P2-MECHANICS-EXPIRED",
+    "P2-MECHANICS-REENTRY",
+    "P2-MECHANICS-ORDER",
+    "P2-AWAIT-LEAF-DRIFT",
+    "P2-ROOT-REQUEST-PIN",
+    "P2-TWO-OS-WINNER",
+    "P2-LEGACY-DI-PENDING",
+    "P2-HISTORY-CLOSED"
+  ],
+  "golden_case_ids": [
+    "P2-G-LEGACY-REAL",
+    "P2-G-PERMISSION"
+  ],
+  "case_count": 24,
+  "expected_abi": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-phase2-b-abi-addendum.json",
+    "bytes": 62777,
+    "sha256": "951229629d631786b0778df2a76e537b7a0e6c0deea50ea53f5ee2edde1307ce"
+  },
+  "cases": [
+    {
+      "case_id": "P2-G-LEGACY-REAL",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Original genuineEpisode raw fixture -> real research brief/freeze/check -> legacy Inbox shared actual adoption/held guard -> real writing builder -> legacy Web full packet/raw3/lineage. No new PhaseII API is required.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-G-PERMISSION",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Independent fresh legacy packet -> real Node permission process: P3 canary denied before P3 import, every copied member and whole manifest read -> byte-exact write-only return cold compared.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-NORMAL-FUTURE",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "True same native absent->P0->STARTED->research/sharedT->P1/raw3/lineage->W COMPLETED, then actual consumeNativeAuthorCandidate FUTURE_CANDIDATE_VERIFIED closed10 with complete fixture inventory unchanged; no legacy gate substitute.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-NORMAL-DUE-CONSUMER",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Actual blocked self-review raw is genuinely rejected by original A preflight before any reservation/effect; valid native raw then same W COMPLETED -> actual native B CONSUMED -> exact original Inbox received/after/postcheck. Genuine checker delegate shows pre/post allclear. Exact NOOP0effects; two separate valid completed candidates with real child Date before15/at23 -> B NOT_DUE0effects. No impossible forged blocked-review completion.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": [
+        "before15",
+        "at23"
+      ],
+      "self_review_reachability": "Original Web stage checkStagedContent (old body1063) rejects blocking_findings before reserve; original editorial checker157-160. Native B positive invokes genuine current pre/post checker; no fabricated invalid completed history."
+    },
+    {
+      "case_id": "P2-R1-CAP-COMPLETION-NOOP",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Legal r1 exact r0 parent while STARTED, r2 typed zero-effect refusal, completed exact r1 NOOP, old r0 completed refusal, complete exact reuse.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-WRONG-WRITER",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Only writer owner_id altered; valid research bytes/other input held; typed zero-effect refusal followed by genuine valid adoption control.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-WRONG-PROVIDER",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Only research provider run_id altered; typed zero-effect refusal and subsequent valid control.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-WRONG-PHASE",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Only research phase changed to writing; typed zero-effect refusal and subsequent valid control.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-WRONG-PARENT",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Only original research parent null changed to foreign non-null ref; typed zero-effect refusal and subsequent valid control.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-WRONG-PACKET",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Only phase packet_id changed; typed zero-effect refusal and subsequent valid control.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-WRONG-REF",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Only actual manifest_ref.sha256 changed; typed zero-effect refusal and subsequent valid control.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-BUSINESS-PREINTENT",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Actual original required content checker rejects malformed research before intent with exact business shape/no critical field, no effects; same original provider valid correction succeeds.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-SOURCECRITICAL-STOP",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Actual typed primary NativeWriterError injected at target/accepted-receipt/new-event/new-record IO; exact identity propagates; no next rollback/stage/status/marker/release effects; original incomplete intent preserved.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": [
+        "target",
+        "accepted",
+        "event",
+        "record"
+      ]
+    },
+    {
+      "case_id": "P2-GUARD-W-ACCEPT",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Actual T transaction-complete trace -> same guard owner/marker across W research receipt/event/record -> final full target read -> controlled cleanup. Transaction-complete alone is not W accepted. Same bytes foreign guard inode is installed while original inode retained on same FS outside every SUT namespace; next effect must stop. Normal held guard/owner/marker dev+ino+mode/nlink/uid/gid/mtime/ctime+bytes identity remains exact across transactionComplete->Wreceipt/event/record/finalcheck. After foreign samebytes inode swap original retained and foreign inode+bytes both remain unchanged after real rejection.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": [
+        "foreign-guard-inode"
+      ],
+      "outer_positive": "normal held-through-W behavior is the actual outer handler; no invented subcase receipt"
+    },
+    {
+      "case_id": "P2-CRASH-CLEANUP-ONLY",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Kill only own verified PID/process-group after complete new W accepted record readback, retain actual guard/intent; same source re-entry may only verify and cleanup, no target/event/record/producer replay.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-MECHANICS-FORGE-CLONE",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Forged open handle direct attempt; cloned real handle attempted inside actual native open; typed zero-effect refusal and original legal adoption completes.",
+      "abi_locator": "fixed_mechanics_contract",
+      "subcases_required": [],
+      "required_attack_prefixes": [
+        "clone"
+      ],
+      "oracle": "actual imported error instanceof + critical true + exact HANDLE_INVALID for forge/clone/expired/afterclose, STEP_INVALID for skip/repeat/borrowed/reentry; genuine call and causal evidence mandatory"
+    },
+    {
+      "case_id": "P2-MECHANICS-EXPIRED",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Saved genuine mechanics method invoked after original public domain returns/permit expires; actual typed refusal and zero effects.",
+      "abi_locator": "fixed_mechanics_contract",
+      "subcases_required": [],
+      "required_attack_prefixes": [
+        "expired:",
+        "borrowed-after-close:"
+      ],
+      "oracle": "actual imported error instanceof + critical true + exact HANDLE_INVALID for forge/clone/expired/afterclose, STEP_INVALID for skip/repeat/borrowed/reentry; genuine call and causal evidence mandatory"
+    },
+    {
+      "case_id": "P2-MECHANICS-REENTRY",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Genuine original prepareWritingSources first returns thenable with invocation not settled; second genuine call must actual imported NativeWriterError critical DOMAIN_STEP_INVALID. AsyncLocalStorage traces all second/descendant events through natural beforeExit: no write/sync/process effects, not merely synchronous slice. Original first P1 full verified.",
+      "abi_locator": "fixed_mechanics_contract",
+      "subcases_required": [],
+      "required_attack_prefixes": [
+        "reentry:prepareWritingSources"
+      ],
+      "oracle": "actual imported error instanceof + critical true + exact HANDLE_INVALID for forge/clone/expired/afterclose, STEP_INVALID for skip/repeat/borrowed/reentry; genuine call and causal evidence mandatory"
+    },
+    {
+      "case_id": "P2-MECHANICS-ORDER",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Actual early last-step skip and duplicate real successful first preflight method; both typed no-effect refusal, original legal research chain remains successful. Borrowed actual function with forged receiver cannot restore completed step authority.",
+      "abi_locator": "fixed_mechanics_contract",
+      "subcases_required": [
+        "skip",
+        "repeat",
+        "borrowed"
+      ],
+      "oracle": "actual imported error instanceof + critical true + exact HANDLE_INVALID for forge/clone/expired/afterclose, STEP_INVALID for skip/repeat/borrowed/reentry; genuine call and causal evidence mandatory"
+    },
+    {
+      "case_id": "P2-AWAIT-LEAF-DRIFT",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Five distinct actual research method barriers and one actual writing async-return barrier; mutate held registry bytes; next actual leaf/mutation stops, retained original fault receipts. Every subcase genuinely reaches its boundary.",
+      "abi_locator": "fixed_mechanics_contract",
+      "subcases_required": [
+        "after-preflightResearch",
+        "after-captureResearchInput",
+        "after-acquireResearchGuard",
+        "after-writeResearchMarker",
+        "after-checkResearchAfter",
+        "across-writing-await"
+      ]
+    },
+    {
+      "case_id": "P2-ROOT-REQUEST-PIN",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Accepted writing output root pinned; per-revision raw request pinned; alternate output/request do not open namespace; legal same-root distinct r1 delivery allowed.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-TWO-OS-WINNER",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Two separately started kernel PIDs/argv/start-ticks held before exact same public API; actual competition produces one accepted W record and only busy/exact NOOP loser.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-LEGACY-DI-PENDING",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Original legacy prepare DI takes real held guard, real 3-attempt pending limit over four ticks; true SourceCritical from prepare propagates before release/status/127 conversion.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    },
+    {
+      "case_id": "P2-HISTORY-CLOSED",
+      "expected": "PASS on correct future SUT; no permanent RED or stage-specific branch",
+      "definition": "Original W9/v4W14 bytes preserved, new P12 fills old refs null, v5 record16/read17/event8+transition10 and exact parent refs appended; active pointer remains original until terminal.",
+      "abi_locator": "W_domain_abi / v5_disk / receipts / pinning_and_noop",
+      "subcases_required": []
+    }
+  ],
+  "caps": {
+    "authorization": "NONE_SOURCE_ONLY",
+    "proposed_framework_dev": 4,
+    "proposed_framework_final": 1,
+    "actual_launches": 0,
+    "syntax_import_compile_probe_suite": 0,
+    "old_caps_reset": false
+  },
+  "narrow_observer": {
+    "mechanism": "Node24 synchronous registerHooks load shim ONLY W module export openNativeDomainMechanics, with genuine original module loaded once at explicit ?phase2-original-native URL; no text regex/AST assertion of product",
+    "capability_admission": "Independent fresh unwrapped worker imports actual original namespace first. Only if real openNativeDomainMechanics exists may a subsequent fresh worker enable the test spy. No shim exists for absent API. Both probes/real original namespace readbacks are durable case evidence.",
+    "returned_methods": "frozen closed spy delegates every call/argument/return/error to genuine original methods; no candidate validation replaced",
+    "restrictions": "never external callback authority, alternate validator/platform, fixed RED or fake process counter",
+    "Root_review_required": true,
+    "no_outbound": "Worker HTTP/HTTPS/fetch/net/tls disabled before product imports; process entry allowlist is local Node producer CLIs, read-only Git, inherited-fd flock and mkfifo only; no model/remote commands.",
+    "causal_tracking": "Every genuine mechanics invocation uses AsyncLocalStorage; no candidate validator/return/error replacement. Read-only fixed original checkStagedContent/checkCoworkStaged delegate spy proves actual original inputs/result and is not a checker stub."
+  },
+  "dependency_gate": "Root must accept/stop K and P0 Source owners and freeze actual helpers/expected/full runtime closure before any execution; no assumption that old Cloud filesystem exists.",
+  "proof_schema": "podcast-conformance-case-index/v1",
+  "proof": "Each case keeps exact ABI pin+case metadata SHA/definition, full subprocess stdout/stderr, actual PID/startticks/NULargv/UTC/close/reap/own cleanup, actual packet/raw/authority/guard/marker bytes cold sealed before teardown. Merge into existing case index; no label-only evidence.",
+  "exports_assertion_evolution_proposal": {
+    "owner": "future independent test owner only after Root accepts upstream",
+    "W_path": "podcast/tools/lib/podcast-native-writer.contract.test.mjs",
+    "P_path": "podcast/tools/lib/podcast-native-p0.contract.test.mjs",
+    "change": "ONLY existing exact exports assertion reads a new Root-frozen version of allowlist (W15/P5); Web runWebNativeDomain internal export checked by separate future Root-pinned assertion; all other cases/assertions/old accepted original SHA preserved in original acceptance archive",
+    "current_edits_to_upstream": 0
+  },
+  "proof_precision": {
+    "own_workers_and_permission_processes": "cold real PID/start-ticks/NUL argv, full stdio, actual exit/close/reap, own-group census and bounded cleanup",
+    "original_nested_spawnSync": "real returned PID/requested argv/post-wait exit/stdout/stderr/UTC; no claim of a cold kernel argv/start-tick sample for a child already reaped by original helper",
+    "unknown": "halts all further owned worker and fixture executable launches, retains fixtures cold where readable, publishes HARNESS_ERROR; never unsafe teardown of an unresolved fixture",
+    "source_only": "No syntax/import/compile/probe/suite has run. These fields are proposed evidence behavior, not actual execution receipts.",
+    "goldens": "Any independent golden exception/assertion is HARNESS_ERROR, never EXPECTED_RED.",
+    "missing_boundary": "Legal actual operation finishes but selected observer boundary missing -> HARNESS/OBSERVER_GAP; actual API refusal remains product error, missing API actual attempt remains NOT_REACHED."
+  },
+  "source_revision": 2,
+  "consumer_abi": {
+    "path": "podcast/review/system-completion-2026-10-26/desktop-ready/cloud-workorders/desktop-phase2-b-consumer-abi-addendum.json",
+    "bytes": 10122,
+    "sha256": "4b23a6c8bfc70291c8d8392016752f7a6db01e27da63d2b25b027652f86b6c9a"
+  },
+  "protocol": {
+    "actual_process": "exit0,signalnull,stdout/stderr end, no stream errors, unique RESULT + unique final WORKER_FINISHED with matching status/pid/protocol; permission uses same protocol and natural exit",
+    "normal_terminal": "RESULT/footer emitted on natural beforeExit after all async resources drain, stdin control handle unref after main; finite parent deadline handles nonsettling work as HARNESS/UNKNOWN",
+    "observer": "Latest read-only P0 v3 source-reference kernel offset/write-read generation/per-write-call/GAP/io distinction plus owned full-generation pathname snapshots; no old reviewed-observer claim",
+    "causal": "AsyncLocalStorage ID per genuine normal/attack invocation; all promise/callback descendant syscall/process events retain ID, completed stream queried through final natural footer; rejected invocation and all descendants have0writes/fsync/process effects",
+    "effect": "O_RDWR open without create/truncate not effect; exact file fsync/fdatasync names retained, FILE-SYNC test selector permits either file durability event; directory sync remains explicitly distinguished"
+  }
+}
