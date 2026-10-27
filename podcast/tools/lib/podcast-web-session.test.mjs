@@ -1295,44 +1295,414 @@ it('R1-B1 有效 binding：A root 用完 r0＋r1 後，B root／新 ID／新 ses
 })
 
 it('R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation', async t => {
-  const f = genuineEpisode(t, 'wed')
-  const authority = provisionAuthority(t, f)
-  const roots = [stagingRoot(t), stagingRoot(t)]
+  const scene = { retain: false, cleanupConfirmed: false, rootLaunchHalt: false, wrappedAfterHooks: 0, paths: [] }
+  // Only this case delegates helper teardown; no other case/helper is changed.
+  const scopedT = new Proxy(t, { get(target, key) {
+    if (key === 'after') return (callback, options) => {
+      const hook = ++scene.wrappedAfterHooks
+      return target.after(async (...args) => {
+        if (scene.retain) { console.error(`C08_R1_RETAINED_AFTER_HOOK ${JSON.stringify({ hook, ...scene })}`); return }
+        return callback(...args)
+      }, options)
+    }
+    const value = Reflect.get(target, key, target)
+    return typeof value === 'function' ? value.bind(target) : value
+  } })
+  const f = genuineEpisode(scopedT, 'wed')
+  const authority = provisionAuthority(scopedT, f)
+  const roots = [stagingRoot(scopedT), stagingRoot(scopedT)]
   const id = stage(f, roots[0]).exportPacket().packet_id
   assert.equal(stage(f, roots[1]).exportPacket().packet_id, id)
-  const scratch = stagingRoot(t, 'c08-r1-race-')
+  const scratch = stagingRoot(scopedT, 'c08-r1-race-')
   const driver = path.join(scratch, 'driver.mjs')
-  fs.writeFileSync(driver, `import fs from 'node:fs'
-import { stageWebNormalRaw3 } from ${JSON.stringify(path.join(import.meta.dirname, 'podcast-web-session.mjs'))}
-const args = JSON.parse(process.argv[2])
-const result = stageWebNormalRaw3({ ...args, enabled: true, now: new Date(args.now), faults: at => {
-  if (at !== 'before-reserve') return
-  fs.writeFileSync(args.ready, '')
-  while (!fs.existsSync(args.go)) {}
-} })
-process.stdout.write(JSON.stringify({ status: result.status, revision: result.revision ?? null }))
-`)
-  const go = path.join(scratch, 'go')
-  const children = roots.map((outputRoot, index) => {
-    const ready = path.join(scratch, `ready-${index}`)
-    const argv = [driver, JSON.stringify({ podcastDir: f.root, outputRoot, packetId: id, raw3: authorRaw3(f, { scriptSuffix: `\n跨 root ${index}。` }), now: f.now.toISOString(), ready, go })]
-    const child = spawn(process.execPath, argv, { stdio: ['ignore', 'pipe', 'pipe'] })
-    let stdout = '', stderr = ''
-    child.stdout.on('data', chunk => { stdout += chunk }); child.stderr.on('data', chunk => { stderr += chunk })
-    return { ready, done: new Promise(resolve => child.on('close', (code, signal) => resolve({ code, signal, stdout, stderr }))) }
+  const proofParent = process.env.PODCAST_NATIVE_PROOF_ROOT || os.tmpdir()
+  fs.mkdirSync(proofParent, { recursive: true })
+  const proofRoot = fs.mkdtempSync(path.join(proofParent, 'web-cross-root-race-'))
+  scene.paths = [path.resolve(f.root, '../../..'), f.root, authority, ...roots, scratch, proofRoot]
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+  const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+  const sourcePins = () => [fileURLToPath(import.meta.url), path.join(import.meta.dirname, 'podcast-web-session.mjs')].map(file => {
+    const bytes = fs.readFileSync(file)
+    return { path: file, bytes: bytes.length, sha256: sha(bytes) }
   })
-  const deadline = Date.now() + 120_000
-  while (!children.every(child => fs.existsSync(child.ready))) {
-    assert.ok(Date.now() < deadline, 'race children never reached reservation')
-    await new Promise(resolve => setTimeout(resolve, 20))
+  const beforePins = sourcePins()
+  const detail = error => ({ name: error?.name ?? typeof error, code: error?.code ?? null, message: String(error?.message ?? error), stack: error?.stack ?? null, cause: error?.cause ? detail(error.cause) : null })
+  const harness = (code, message) => Object.assign(new Error(message), { code, harness: true })
+  // Passive /proc reads never poll()/waitpid() or reap on behalf of the subject.
+  const procRead = (file, deadline) => {
+    const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+    try {
+      const chunks = []; let size = 0
+      if (!fs.fstatSync(fd).isFile()) throw harness('HARNESS_PROC_KIND', file)
+      while (true) {
+        if (performance.now() >= deadline) throw harness('HARNESS_PROC_DEADLINE', file)
+        const chunk = Buffer.alloc(4096), n = fs.readSync(fd, chunk, 0, chunk.length, null)
+        if (performance.now() >= deadline) throw harness('HARNESS_PROC_DEADLINE', file)
+        if (!n) break
+        size += n; if (size > 65_536) throw harness('HARNESS_PROC_LIMIT', file)
+        chunks.push(chunk.subarray(0, n))
+      }
+      return Buffer.concat(chunks)
+    } finally { fs.closeSync(fd) }
   }
-  fs.writeFileSync(go, '')
-  const results = await Promise.all(children.map(child => child.done))
-  for (const result of results) assert.equal(result.code, 0, result.stderr)
-  const statuses = results.map(result => JSON.parse(result.stdout).status).sort()
-  assert.deepEqual(statuses, ['CANDIDATE_STAGED_FOR_REVIEW', 'RACE_LOST_PRESERVED'])
-  assert.deepEqual(reservationFiles(authority, f), ['r0.json'])
-  console.log(`C08_R1_CROSS_ROOT_RACE_PASS ${JSON.stringify({ results, reservations: reservationFiles(authority, f) })}`)
+  const identity = (pid, deadline = performance.now() + 1_000) => {
+    try {
+      const readStat = () => {
+        const raw = procRead(`/proc/${pid}/stat`, deadline).toString('utf8')
+        const fields = raw.slice(raw.lastIndexOf(')') + 2).trim().split(/\s+/)
+        if (Number(raw.slice(0, raw.indexOf(' '))) !== pid || !/^\d+$/.test(fields[19] ?? '')) throw harness('HARNESS_PROC_SHAPE', raw)
+        return { pid, stat: raw, state: fields[0], ppid: Number(fields[1]), pgid: Number(fields[2]), sid: Number(fields[3]), start_ticks: fields[19] }
+      }
+      const first = readStat(), cmdline = procRead(`/proc/${pid}/cmdline`, deadline), last = readStat()
+      if (first.start_ticks !== last.start_ticks) return { pid, presence: 'UNKNOWN', unknown: 'identity changed while reading', first, last }
+      const argv = cmdline.toString('utf8').split('\0'); if (argv.at(-1) === '') argv.pop()
+      return { ...last, presence: 'PRESENT', argv, cmdline_base64: cmdline.toString('base64') }
+    } catch (error) {
+      const absent = error.code === 'ENOENT' || error.code === 'ESRCH'
+      return { pid, presence: absent ? 'ABSENT' : 'UNKNOWN', missing: absent, error: detail(error) }
+    }
+  }
+  function raceDriver() {
+    const args = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
+    const emit = record => process.stdout.write(`WEB_RACE_CHILD ${JSON.stringify({ ...record, pid: process.pid, utc: new Date().toISOString() })}\n`)
+    const errorData = (error, seen = new Set()) => {
+      if (error === null || typeof error !== 'object') return typeof error === 'function' ? String(error) : error
+      if (seen.has(error)) return { circular: true }
+      seen.add(error)
+      return Object.fromEntries(Object.getOwnPropertyNames(error).map(key => [key, errorData(error[key], seen)]))
+    }
+    const stat = fs.readFileSync(`/proc/${process.pid}/stat`, 'utf8')
+    const start_ticks = stat.slice(stat.lastIndexOf(')') + 2).trim().split(/\s+/)[19]
+    let ok = false
+    emit({ event: 'CHILD_STARTED', start_ticks, argv: process.argv })
+    try {
+      const result = stageWebNormalRaw3({ ...args.input, enabled: true, now: new Date(args.input.now), faults: at => {
+        if (at !== 'before-reserve') return
+        const ready = { event: 'BARRIER_READY', stage: at, pid: process.pid, start_ticks, argv: process.argv, utc: new Date().toISOString() }
+        fs.writeFileSync(`${args.ready}.writing`, JSON.stringify(ready), { flag: 'wx' })
+        fs.renameSync(`${args.ready}.writing`, args.ready)
+        emit(ready)
+        const until = performance.now() + 125_000, sleeper = new Int32Array(new SharedArrayBuffer(4))
+        while (true) {
+          if (fs.existsSync(args.abort)) throw Object.assign(new Error('parent aborted race barrier'), { code: 'HARNESS_BARRIER_ABORT' })
+          if (fs.existsSync(args.go)) break
+          if (performance.now() >= until) throw Object.assign(new Error('race barrier control deadline'), { code: 'HARNESS_BARRIER_DEADLINE' })
+          Atomics.wait(sleeper, 0, 0, 10)
+        }
+        emit({ event: 'BARRIER_RELEASED', start_ticks })
+      } })
+      emit({ event: 'CHILD_RESULT', result })
+      ok = true
+    } catch (error) {
+      process.exitCode = 1
+      process.stderr.write(`${String(error?.stack ?? error)}\n`)
+      emit({ event: 'CHILD_ERROR', webSessionError: error instanceof WebSessionError, error: errorData(error) })
+    } finally { emit({ event: 'CHILD_FINISHED', ok, exitCode: process.exitCode ?? 0, start_ticks }) }
+  }
+  fs.writeFileSync(driver, `import fs from 'node:fs'\nimport { stageWebNormalRaw3, WebSessionError } from ${JSON.stringify(path.join(import.meta.dirname, 'podcast-web-session.mjs'))}\n(${raceDriver.toString()})()\n`)
+  const go = path.join(scratch, 'go')
+  const abort = path.join(scratch, 'abort'), children = [], secondary = []
+  let primary = null, release = null, results = null
+  const records = row => Buffer.concat(row.stdout).toString('utf8').trimEnd().split('\n').filter(line => line.startsWith('WEB_RACE_CHILD ')).map(line => JSON.parse(line.slice('WEB_RACE_CHILD '.length)))
+  const untilClosed = async ms => {
+    const deadline = performance.now() + ms
+    while (children.some(row => row.child && !row.close) && performance.now() < deadline) await sleep(20)
+    return children.every(row => !row.child || row.close)
+  }
+  const matches = (row, current) => current.presence === 'PRESENT' && current.start_ticks === row.initial?.start_ticks && current.ppid === process.pid && current.pgid === row.pid && current.sid === row.pid && JSON.stringify(current.argv) === JSON.stringify(row.argv)
+  const groupCensus = (row, deadline = performance.now() + 1_000) => {
+    const members = [], unknown = [], absent = []
+    if (!row.pid) return { status: 'NOT_LAUNCHED', members }
+    let directory
+    try { directory = fs.opendirSync('/proc', { bufferSize: 32 }) } catch (error) { return { status: 'UNKNOWN', members, unknown: [{ scope: '/proc', error: detail(error) }], absent } }
+    let checked = 0
+    try { while (true) {
+      if (performance.now() >= deadline) { unknown.push({ scope: '/proc', reason: 'census deadline reached' }); break }
+      let entry
+      try { entry = directory.readSync() } catch (error) { unknown.push({ scope: '/proc', error: detail(error) }); break }
+      if (!entry) break
+      const name = entry.name
+      if (!/^\d+$/.test(name)) continue
+      if (++checked > 8192 || performance.now() >= deadline) { unknown.push({ scope: '/proc', reason: 'census bound reached' }); break }
+      let raw
+      try { raw = procRead(`/proc/${name}/stat`, deadline).toString('utf8') } catch (error) {
+        if (error.code === 'ENOENT' || error.code === 'ESRCH') absent.push({ pid: Number(name), code: error.code })
+        else unknown.push({ pid: Number(name), error: detail(error) })
+        continue
+      }
+      const fields = raw.slice(raw.lastIndexOf(')') + 2).trim().split(/\s+/)
+      if (Number(raw.slice(0, raw.indexOf(' '))) !== Number(name) || !/^\d+$/.test(fields[19] ?? '')) { unknown.push({ pid: Number(name), reason: 'malformed stat', raw }); continue }
+      if (Number(fields[2]) === row.pid && Number(fields[3]) === row.pid) {
+        const current = identity(Number(name), deadline)
+        if (current.presence === 'PRESENT') members.push(current)
+        else if (current.presence === 'ABSENT') absent.push(current)
+        else unknown.push(current)
+      }
+    } } finally { try { directory.closeSync() } catch (error) { unknown.push({ scope: '/proc', error: detail(error) }) } }
+    return { status: unknown.length ? 'UNKNOWN' : 'OBSERVED', utc: new Date().toISOString(), checked, members, unknown, absent }
+  }
+  const saveProof = phase => {
+    const target = path.join(proofRoot, phase), inventory = [], evidenceErrors = [], exclusions = []
+    const limits = { memberBytes: 8_388_608, totalBytes: 24_000_000, members: 2048, depth: 24, dataMs: 2000, footerMs: 500 }
+    const started = performance.now(), deadline = started + limits.dataMs, footerDeadline = deadline + limits.footerMs
+    const budget = { bytes: 0, members: 0 }
+    const checkDeadline = (until = deadline) => { if (performance.now() >= until) throw harness('HARNESS_EVIDENCE_DEADLINE', phase) }
+    fs.mkdirSync(target, { mode: 0o700 })
+    const attempt = fn => { try { return fn() } catch (error) { evidenceErrors.push(detail(error)); return null } }
+    const save = (relative, bytes, footer = false) => {
+      const until = footer ? footerDeadline : deadline
+      checkDeadline(until)
+      const file = path.join(target, relative); fs.mkdirSync(path.dirname(file), { recursive: true })
+      const fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o600)
+      try {
+        const st = fs.fstatSync(fd); if (!st.isFile() || st.nlink !== 1) throw harness('HARNESS_EVIDENCE_OUTPUT_KIND', relative)
+        let position = 0
+        while (position < bytes.length) {
+          checkDeadline(until)
+          const n = fs.writeSync(fd, bytes, position, Math.min(65_536, bytes.length - position))
+          if (!n) throw harness('HARNESS_EVIDENCE_SHORT_WRITE', relative)
+          position += n
+        }
+        checkDeadline(until)
+      } finally { fs.closeSync(fd) }
+      inventory.push({ path: relative, bytes: bytes.length, sha256: sha(bytes) })
+    }
+    const coldTree = (root, relative) => {
+      const chain = [], directoryFlags = fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK
+      const generation = st => Object.fromEntries(['dev', 'ino', 'mode', 'nlink', 'size', 'mtimeNs', 'ctimeNs'].map(key => [key, String(st[key])]))
+      const same = (a, b) => JSON.stringify(generation(a)) === JSON.stringify(generation(b))
+      const via = (fd, name) => `/proc/self/fd/${fd}/${name}`
+      const exclude = (member, error, st = null) => {
+        exclusions.push({ path: member, status: 'INCOMPLETE_NOT_READ', generation: st ? generation(st) : null, error: detail(error) })
+        evidenceErrors.push(detail(error))
+      }
+      const verifyChain = () => {
+        checkDeadline()
+        for (const [index, entry] of chain.entries()) {
+          const held = fs.fstatSync(entry.fd, { bigint: true })
+          const named = fs.lstatSync(index ? via(chain[index - 1].fd, entry.name) : '/', { bigint: true })
+          if (!held.isDirectory() || !named.isDirectory() || !same(entry.opened, held) || !same(held, named)) throw harness('HARNESS_EVIDENCE_ANCESTOR_DRIFT', entry.name)
+        }
+      }
+      const openDirectory = name => {
+        verifyChain()
+        if (chain.length >= 128) throw harness('HARNESS_EVIDENCE_ANCESTOR_LIMIT', name)
+        const file = chain.length ? via(chain.at(-1).fd, name) : '/'
+        const named = fs.lstatSync(file, { bigint: true })
+        if (!named.isDirectory()) throw harness('HARNESS_EVIDENCE_DIRECTORY_KIND', file)
+        const fd = fs.openSync(file, directoryFlags)
+        try {
+          const opened = fs.fstatSync(fd, { bigint: true }), after = fs.lstatSync(file, { bigint: true })
+          if (!opened.isDirectory() || !same(named, opened) || !same(opened, after)) throw harness('HARNESS_EVIDENCE_DIRECTORY_DRIFT', file)
+          chain.push({ fd, name, opened })
+        } catch (error) { fs.closeSync(fd); throw error }
+      }
+      const walk = (dest, depth) => {
+        verifyChain()
+        if (depth > limits.depth) throw harness('HARNESS_EVIDENCE_DEPTH_LIMIT', dest)
+        const parent = chain.at(-1), directory = fs.opendirSync(`/proc/self/fd/${parent.fd}`, { bufferSize: 32 })
+        // Stream bounded entries; do not materialize/sort an unbounded directory.
+        try { while (true) {
+          checkDeadline()
+          verifyChain()
+          const entry = directory.readSync(); if (!entry) break
+          const name = entry.name
+          if (++budget.members > limits.members) throw harness('HARNESS_EVIDENCE_MEMBER_LIMIT', dest)
+          const member = `${dest}/${name}`
+          if (depth + 1 > limits.depth) throw harness('HARNESS_EVIDENCE_DEPTH_LIMIT', member)
+          if (!name || name === '.' || name === '..' || /[\\/\x00-\x1f\x7f]/.test(name)) { exclude(member, harness('HARNESS_EVIDENCE_NAME', member)); continue }
+          const file = via(parent.fd, name)
+          let named
+          try {
+            verifyChain(); named = fs.lstatSync(file, { bigint: true })
+            if (named.isDirectory()) {
+              openDirectory(name)
+              try { walk(member, depth + 1) } finally { try { fs.closeSync(chain.pop().fd) } catch (error) { exclude(member, error) } }
+              verifyChain()
+              continue
+            }
+            if (!named.isFile() || named.nlink !== 1n) throw harness('HARNESS_EVIDENCE_UNSAFE_KIND_OR_ALIAS', member)
+            if (named.size > BigInt(limits.memberBytes) || budget.bytes + Number(named.size) > limits.totalBytes) throw harness('HARNESS_EVIDENCE_BYTE_LIMIT', member)
+            const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+            let bytes, before, after
+            try {
+              before = fs.fstatSync(fd, { bigint: true })
+              if (!before.isFile() || before.nlink !== 1n || !same(named, before) || !same(before, fs.lstatSync(file, { bigint: true }))) throw harness('HARNESS_EVIDENCE_FILE_GENERATION', member)
+              const chunks = []; let position = 0
+              while (position < Number(before.size)) {
+                checkDeadline()
+                const chunk = Buffer.alloc(Math.min(65_536, Number(before.size) - position))
+                const n = fs.readSync(fd, chunk, 0, chunk.length, position)
+                if (!n) throw harness('HARNESS_EVIDENCE_SHORT_READ', member)
+                position += n; budget.bytes += n; chunks.push(chunk.subarray(0, n))
+                if (budget.bytes > limits.totalBytes) throw harness('HARNESS_EVIDENCE_BYTE_LIMIT', member)
+              }
+              checkDeadline()
+              bytes = Buffer.concat(chunks); after = fs.fstatSync(fd, { bigint: true })
+              if (!same(before, after) || !same(after, fs.lstatSync(file, { bigint: true }))) throw harness('HARNESS_EVIDENCE_FILE_DRIFT', member)
+              verifyChain()
+              save(member, bytes)
+              if (!same(after, fs.fstatSync(fd, { bigint: true })) || !same(after, fs.lstatSync(file, { bigint: true }))) throw harness('HARNESS_EVIDENCE_FILE_DRIFT', member)
+              verifyChain()
+              inventory.at(-1).source_generation = generation(after)
+            } finally { try { fs.closeSync(fd) } catch (error) { exclude(member, error) } }
+          } catch (error) {
+            exclude(member, error, named)
+            if (performance.now() >= deadline || budget.members >= limits.members || budget.bytes >= limits.totalBytes) throw error
+          }
+        } } finally { try { directory.closeSync() } catch (error) { exclude(dest, error) } }
+        verifyChain()
+      }
+      try {
+        openDirectory('')
+        for (const name of path.resolve(root).split('/').filter(Boolean)) openDirectory(name)
+        walk(relative, 0)
+      } catch (error) { exclude(relative, error); throw error } finally {
+        while (chain.length) { try { fs.closeSync(chain.pop().fd) } catch (error) { exclude(relative, error) } }
+      }
+    }
+    // Attempt every complete stream before any fallible proc/tree metadata read.
+    for (const row of children) for (const name of ['stdout', 'stderr']) attempt(() => save(`child-${row.index}/${name}.bin`, Buffer.concat(row[name])))
+    const rows = children.map(row => {
+      const current = row.pid ? identity(row.pid, deadline) : null, census = attempt(() => groupCensus(row, deadline))
+      if (current?.presence === 'UNKNOWN' || census?.status === 'UNKNOWN') evidenceErrors.push(detail(harness('HARNESS_PROC_UNKNOWN', String(row.pid))))
+      return { index: row.index, pid: row.pid, argv: row.argv, outputRoot: row.outputRoot, raw3_sha256: row.raw3_sha256, initial: row.initial, current, groupCensus: census, ready: row.readyValue ?? null, readyObserved: row.readyObserved ?? null, exit: row.exit ?? null, close: row.close ?? null, streamEnd: row.streamEnd, errors: row.errors, signals: row.signals, cleanup: row.cleanup ?? null }
+    })
+    attempt(() => coldTree(scratch, 'scratch')); attempt(() => coldTree(authority, 'authority'))
+    const receipt = { schema: 'web-cross-root-race-recovery/v1', phase, utc: new Date().toISOString(), proofRoot, status: evidenceErrors.length ? 'INCOMPLETE' : 'CAPTURED', limits, budget, elapsedMs: performance.now() - started, scene, primary: primary ? detail(primary) : null, secondary, evidenceErrors, exclusions, beforePins, afterPins: attempt(() => { checkDeadline(); return sourcePins() }), roots, packetId: id, release, children: rows, reservations: attempt(() => { checkDeadline(); return reservationFiles(authority, f) }) }
+    receipt.status = evidenceErrors.length ? 'INCOMPLETE' : 'CAPTURED'
+    attempt(() => save('receipt.json', Buffer.from(`${JSON.stringify(receipt, null, 2)}\n`), true))
+    attempt(() => save('inventory.json', Buffer.from(`${JSON.stringify({ status: evidenceErrors.length ? 'INCOMPLETE' : 'CAPTURED', files: inventory, exclusions, evidenceErrors }, null, 2)}\n`), true))
+    console.log(`C08_R1_CROSS_ROOT_RACE_PROOF ${JSON.stringify({ phase, proofRoot, files: inventory.length })}`)
+    if (evidenceErrors.length) throw harness('HARNESS_EVIDENCE_INCOMPLETE', JSON.stringify(evidenceErrors))
+  }
+  const note = error => {
+    if (!primary) primary = error; else secondary.push(detail(error))
+    console.error(`C08_R1_CROSS_ROOT_RACE_CLEANUP_OR_EVIDENCE_ERROR ${JSON.stringify(detail(error))}`)
+  }
+  try {
+    for (const [index, outputRoot] of roots.entries()) {
+      const ready = path.join(scratch, `ready-${index}.json`), inputPath = path.join(scratch, `input-${index}.json`)
+      const input = { podcastDir: f.root, outputRoot, packetId: id, raw3: authorRaw3(f, { scriptSuffix: `\n跨 root ${index}。` }), now: f.now.toISOString() }
+      fs.writeFileSync(inputPath, JSON.stringify({ input, ready, go, abort }), { flag: 'wx' })
+      const row = { index, ready, outputRoot, raw3_sha256: sha(Buffer.from(JSON.stringify(input.raw3))), argv: [process.execPath, driver, inputPath], stdout: [], stderr: [], streamEnd: {}, errors: [], signals: [] }
+      children.push(row) // Track before any subsequent fallible observation/setup.
+      scene.retain = true // Registered helper after-hooks must not erase unresolved children or evidence.
+      const child = row.child = spawn(process.execPath, row.argv.slice(1), { detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
+      row.pid = child.pid ?? null
+      for (const name of ['stdout', 'stderr']) {
+        child[name].on('data', chunk => row[name].push(Buffer.from(chunk)))
+        child[name].on('end', () => { row.streamEnd[name] = true })
+        child[name].on('error', error => row.errors.push({ stream: name, ...detail(error) }))
+      }
+      child.once('error', error => row.errors.push({ stream: 'process', ...detail(error) }))
+      child.once('exit', (code, signal) => { row.exit = { code, signal, utc: new Date().toISOString() } })
+      child.once('close', (code, signal) => { row.close = { code, signal, utc: new Date().toISOString() } })
+      row.initial = row.pid ? identity(row.pid) : null
+    }
+    assert.notEqual(roots[0], roots[1]); assert.notEqual(children[0].raw3_sha256, children[1].raw3_sha256)
+    const deadline = performance.now() + 120_000
+    while (true) {
+      if (children.some(row => row.exit || row.close || row.errors.length)) {
+        await untilClosed(2_000)
+        throw harness('HARNESS_EARLY_CHILD_EXIT', `child exited before both true before-reserve barriers; full result at ${proofRoot}`)
+      }
+      for (const row of children) if (!row.readyValue && fs.existsSync(row.ready)) {
+        row.readyValue = JSON.parse(fs.readFileSync(row.ready, 'utf8')); row.readyObserved = identity(row.pid)
+        assert.equal(row.readyValue.stage, 'before-reserve'); assert.equal(row.readyValue.pid, row.pid)
+        assert.equal(row.readyValue.start_ticks, row.readyObserved.start_ticks)
+        assert.deepEqual(row.readyValue.argv, row.argv)
+        assert.ok(matches(row, row.readyObserved), 'READY must match the actual launched OS identity')
+      }
+      if (children.every(row => row.readyValue)) break
+      if (performance.now() >= deadline) throw harness('HARNESS_READY_DEADLINE', `race children never reached reservation; full result at ${proofRoot}`)
+      await sleep(20)
+    }
+    release = { utc: new Date().toISOString(), identities: children.map(row => identity(row.pid)), reservations: reservationFiles(authority, f) }
+    assert.deepEqual(release.reservations, [], 'both actual before-reserve barriers precede any reservation')
+    assert.notEqual(children[0].pid, children[1].pid)
+    for (const [index, row] of children.entries()) {
+      assert.ok(matches(row, release.identities[index]), 'both true barrier processes must still be alive before one common release')
+      assert.notEqual(release.identities[index].state, 'Z')
+    }
+    fs.writeFileSync(go, '', { flag: 'wx' })
+    if (!await untilClosed(60_000)) throw harness('HARNESS_RESULT_DEADLINE', `race child did not close both stdio pipes; full result at ${proofRoot}`)
+    results = children.map(row => {
+      assert.equal(row.exit?.code, 0, Buffer.concat(row.stderr).toString('utf8')); assert.equal(row.exit?.signal, null)
+      assert.equal(row.close.code, 0); assert.equal(row.close.signal, null)
+      assert.deepEqual(row.streamEnd, { stdout: true, stderr: true }); assert.deepEqual(row.errors, [])
+      const actual = records(row), result = actual.filter(record => record.event === 'CHILD_RESULT')
+      const started = actual.filter(record => record.event === 'CHILD_STARTED')
+      assert.equal(started.length, 1); assert.equal(started[0].pid, row.pid); assert.equal(started[0].start_ticks, row.initial.start_ticks); assert.deepEqual(started[0].argv, row.argv)
+      assert.equal(result.length, 1); assert.equal(actual.filter(record => record.event === 'BARRIER_READY').length, 1)
+      assert.equal(actual.filter(record => record.event === 'BARRIER_RELEASED').length, 1)
+      const lastLine = Buffer.concat(row.stdout).toString('utf8').trimEnd().split('\n').at(-1)
+      assert.equal(lastLine, `WEB_RACE_CHILD ${JSON.stringify(actual.at(-1))}`)
+      assert.equal(actual.at(-1).event, 'CHILD_FINISHED'); assert.equal(actual.at(-1).ok, true); assert.equal(actual.at(-1).exitCode, 0)
+      assert.equal(actual.at(-1).pid, row.pid); assert.equal(actual.at(-1).start_ticks, row.initial.start_ticks)
+      return result[0].result
+    })
+    assert.deepEqual(results.map(result => result.status).sort(), ['CANDIDATE_STAGED_FOR_REVIEW', 'RACE_LOST_PRESERVED'])
+    assert.deepEqual(reservationFiles(authority, f), ['r0.json'])
+    assert.deepEqual(sourcePins(), beforePins)
+  } catch (error) { primary = error } finally {
+    // Preserve the first error and full pre-cleanup state before releasing/killing anything.
+    try { saveProof('before-cleanup') } catch (error) { if (!primary) primary = error; else note(error) }
+    try {
+      try { fs.writeFileSync(abort, '', { flag: 'wx' }) } catch (error) { note(error) }
+      await untilClosed(1_000)
+      for (const signal of ['SIGTERM', 'SIGKILL']) {
+        for (const row of children) if (row.child && !row.close) {
+          const current = identity(row.pid)
+          if (!matches(row, current)) { note(harness('HARNESS_CLEANUP_IDENTITY_UNKNOWN', JSON.stringify(current))); continue }
+          const action = { signal, utc: new Date().toISOString(), identity: current }; row.signals.push(action)
+          try { process.kill(-row.pid, signal); action.sent = true } catch (error) { action.error = detail(error); if (error.code !== 'ESRCH') note(error) }
+        }
+        if (await untilClosed(2_000)) break
+      }
+      for (const row of children) {
+        if (!row.child) { row.cleanup = { confirmed: true, status: 'NOT_LAUNCHED' }; continue }
+        const current = row.pid ? identity(row.pid) : null
+        let census
+        try { census = groupCensus(row) } catch (error) { note(error) }
+        const directReaped = !row.pid ? Boolean(row.close) : Boolean(row.exit && row.close)
+        const absent = !row.pid || current?.presence === 'ABSENT'
+        const censusKnownEmpty = !row.pid || (census?.status === 'OBSERVED' && census.members.length === 0 && census.unknown.length === 0)
+        const streamsClosed = row.streamEnd.stdout === true && row.streamEnd.stderr === true
+        row.cleanup = { confirmed: directReaped && absent && censusKnownEmpty && streamsClosed, directReaped, absent, censusKnownEmpty, streamsClosed, identity: current, census }
+        if (!row.cleanup.confirmed) {
+          note(harness('HARNESS_CLEANUP_INCOMPLETE', `unreaped/unclosed child ${row.pid}; no cleanup claim`))
+        }
+      }
+    } catch (error) { if (!primary) primary = error; else note(error) }
+    scene.cleanupConfirmed = children.every(row => row.cleanup?.confirmed === true)
+    scene.retain = Boolean(primary) || !scene.cleanupConfirmed
+    scene.rootLaunchHalt = scene.retain
+    try { saveProof('after-cleanup') } catch (error) { if (!primary) primary = error; else note(error) }
+    scene.retain = Boolean(primary) || !scene.cleanupConfirmed
+    scene.rootLaunchHalt = scene.retain
+    if (scene.rootLaunchHalt) {
+      const halt = { schema: 'web-race-root-launch-halt/v1', status: 'STOP_ROOT_SUBSEQUENT_LAUNCHES', utc: new Date().toISOString(), scene, proofRoot, primary: primary ? detail(primary) : null, secondary, children: children.map(row => ({ pid: row.pid, argv: row.argv, initial: row.initial, exit: row.exit ?? null, close: row.close ?? null, cleanup: row.cleanup ?? { confirmed: false, status: 'UNKNOWN' } })), rule: 'Retain all scene paths and wrapped after-hooks; Root must inspect real cause/ownership before any further launch. No destroy/unref completion substitute.' }
+      try {
+        const fd = fs.openSync(path.join(proofRoot, 'root-launch-halt.json'), fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o600)
+        try {
+          const st = fs.fstatSync(fd); if (!st.isFile() || st.nlink !== 1) throw harness('HARNESS_HALT_KIND', proofRoot)
+          const bytes = Buffer.from(`${JSON.stringify(halt, null, 2)}\n`), until = performance.now() + 500
+          let position = 0
+          while (position < bytes.length) {
+            if (performance.now() >= until) throw harness('HARNESS_HALT_DEADLINE', proofRoot)
+            const n = fs.writeSync(fd, bytes, position, Math.min(65_536, bytes.length - position))
+            if (!n) throw harness('HARNESS_HALT_SHORT_WRITE', proofRoot)
+            position += n
+          }
+        } finally { fs.closeSync(fd) }
+      } catch (error) { note(error) }
+      console.error(`C08_R1_ROOT_LAUNCH_HALT ${JSON.stringify(halt)}`)
+    }
+  }
+  if (primary) throw primary
+  assert.deepEqual(secondary, [], `cleanup/evidence incomplete; see ${proofRoot}`)
+  console.log(`C08_R1_CROSS_ROOT_RACE_PASS ${JSON.stringify({ results, reservations: reservationFiles(authority, f), proofRoot })}`)
 })
 
 it('R1-B2 同 bytes 重送仍核 exact parent：r0/null、r1/exact-parent 換 ID 才 NOOP；錯／null／舊 parent 拒絕且不改原件；r2 拒絕', t => {
