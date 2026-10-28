@@ -26,29 +26,29 @@ Private prerelease：[p3-archive-main-untracked-20261029](https://github.com/qw2
 | `podcast/review/production-reliability-2026-10-09` | RETIRED | `podcast__review__production-reliability-2026-10-09.inventory.json.zst`<br>`podcast__review__production-reliability-2026-10-09.tar.zst.part0000` |
 | `podcast/review/construction-plan-2026-10-20` | RETIRED | `podcast__review__construction-plan-2026-10-20.inventory.json.zst`<br>`podcast__review__construction-plan-2026-10-20.tar.zst.part0000` |
 | `podcast/review/disk-cleanup-2026-10-18` | RETIRED | `podcast__review__disk-cleanup-2026-10-18.inventory.json.zst`<br>`podcast__review__disk-cleanup-2026-10-18.tar.zst.part0000` |
-| `podcast/review/shared-market-data-proposal-2026-10-16` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 1 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__shared-market-data-proposal-2026-10-16.inventory.json.zst`<br>`podcast__review__shared-market-data-proposal-2026-10-16.tar.zst.part0000` |
+| `podcast/review/shared-market-data-proposal-2026-10-16` | RETIRED_UPLOADED_UNTRACKED_SUBSET；本輪退休 706 個 untracked；保留 0 檔，tracked 0 檔；秘密命中 1 檔在本機隔離區；詳 Codex-1d | `podcast__review__shared-market-data-proposal-2026-10-16.inventory.json.zst`<br>`podcast__review__shared-market-data-proposal-2026-10-16.tar.zst.part0000` |
 | `podcast/review/engineering-copies-20261013` | RETIRED | `podcast__review__engineering-copies-20261013.inventory.json.zst`<br>`podcast__review__engineering-copies-20261013.tar.zst.part0000` |
 | `podcast/ep64` | ARCHIVED_VERIFIED；data_episode_keep | `podcast__ep64.inventory.json.zst`<br>`podcast__ep64.tar.zst.part0000` |
 | `podcast/ep61` | ARCHIVED_VERIFIED；data_episode_keep | `podcast__ep61.inventory.json.zst`<br>`podcast__ep61.tar.zst.part0000` |
 | `podcast/ep65` | ARCHIVED_VERIFIED；data_episode_keep | `podcast__ep65.inventory.json.zst`<br>`podcast__ep65.tar.zst.part0000` |
-| `podcast/review/ep64-dev-cards-2026-10-18` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 2 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__ep64-dev-cards-2026-10-18.inventory.json.zst`<br>`podcast__review__ep64-dev-cards-2026-10-18.tar.zst.part0000` |
-| `podcast/review/system-completion-2026-10-23` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 6 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__system-completion-2026-10-23.inventory.json.zst`<br>`podcast__review__system-completion-2026-10-23.tar.zst.part0000` |
+| `podcast/review/ep64-dev-cards-2026-10-18` | RETIRED_UPLOADED_UNTRACKED_SUBSET；本輪退休 238 個 untracked；保留 2 檔，tracked 0 檔；秘密命中 0 檔在本機隔離區；詳 Codex-1d | `podcast__review__ep64-dev-cards-2026-10-18.inventory.json.zst`<br>`podcast__review__ep64-dev-cards-2026-10-18.tar.zst.part0000` |
+| `podcast/review/system-completion-2026-10-23` | RETIRED_UPLOADED_UNTRACKED_SUBSET；本輪退休 2745 個 untracked；保留 5 檔，tracked 0 檔；秘密命中 1 檔在本機隔離區；詳 Codex-1d | `podcast__review__system-completion-2026-10-23.inventory.json.zst`<br>`podcast__review__system-completion-2026-10-23.tar.zst.part0000` |
 | `podcast/ep63` | ARCHIVED_VERIFIED；data_episode_keep | `podcast__ep63.inventory.json.zst`<br>`podcast__ep63.tar.zst.part0000` |
 | `podcast/review/ep67-recording-2026-10-28` | EXCLUDED；mtime_at_or_after_cutoff |  |
 | `podcast/review/ep64-65-transcript-proofread-2026-10-23` | RETIRED | `podcast__review__ep64-65-transcript-proofread-2026-10-23.inventory.json.zst`<br>`podcast__review__ep64-65-transcript-proofread-2026-10-23.tar.zst.part0000` |
 | `podcast/review/construction-readiness-2026-10-10` | RETIRED | `podcast__review__construction-readiness-2026-10-10.inventory.json.zst`<br>`podcast__review__construction-readiness-2026-10-10.tar.zst.part0000` |
 | `podcast/review/ep65-66-transcripts-notion-2026-10-23` | RETIRED | `podcast__review__ep65-66-transcripts-notion-2026-10-23.inventory.json.zst`<br>`podcast__review__ep65-66-transcripts-notion-2026-10-23.tar.zst.part0000` |
-| `podcast/review/ep66-recording-2026-10-23` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 3 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__ep66-recording-2026-10-23.inventory.json.zst`<br>`podcast__review__ep66-recording-2026-10-23.tar.zst.part0000` |
+| `podcast/review/ep66-recording-2026-10-23` | RETIRED_UPLOADED_UNTRACKED_SUBSET；本輪退休 287 個 untracked；保留 3 檔，tracked 0 檔；秘密命中 0 檔在本機隔離區；詳 Codex-1d | `podcast__review__ep66-recording-2026-10-23.inventory.json.zst`<br>`podcast__review__ep66-recording-2026-10-23.tar.zst.part0000` |
 | `podcast/review/ep62-r066-reselection-2026-10-11` | RETIRED_UNTRACKED_SUBSET；退休 195 個 untracked 檔；保留 108 檔（詳下列名單） | `podcast__review__ep62-r066-reselection-2026-10-11.inventory.json.zst`<br>`podcast__review__ep62-r066-reselection-2026-10-11.tar.zst.part0000` |
 | `podcast/ep62` | ARCHIVED_VERIFIED；data_episode_keep | `podcast__ep62.inventory.json.zst`<br>`podcast__ep62.tar.zst.part0000` |
 | `podcast/review/ep65-recording-2026-10-21` | RETIRED | `podcast__review__ep65-recording-2026-10-21.inventory.json.zst`<br>`podcast__review__ep65-recording-2026-10-21.tar.zst.part0000` |
-| `podcast/review/ep66-card-delivery-2026-10-25` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 5 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__ep66-card-delivery-2026-10-25.inventory.json.zst`<br>`podcast__review__ep66-card-delivery-2026-10-25.tar.zst.part0000` |
+| `podcast/review/ep66-card-delivery-2026-10-25` | RETIRED_UPLOADED_UNTRACKED_SUBSET；本輪退休 1504 個 untracked；保留 5 檔，tracked 0 檔；秘密命中 0 檔在本機隔離區；詳 Codex-1d | `podcast__review__ep66-card-delivery-2026-10-25.inventory.json.zst`<br>`podcast__review__ep66-card-delivery-2026-10-25.tar.zst.part0000` |
 | `podcast/review/construction-execution-2026-10-10` | RETIRED | `podcast__review__construction-execution-2026-10-10.inventory.json.zst`<br>`podcast__review__construction-execution-2026-10-10.tar.zst.part0000` |
-| `podcast/review/construction-execution-2026-10-21` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 7 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__construction-execution-2026-10-21.inventory.json.zst`<br>`podcast__review__construction-execution-2026-10-21.tar.zst.part0000` |
+| `podcast/review/construction-execution-2026-10-21` | RETIRED_UPLOADED_UNTRACKED_SUBSET；本輪退休 4304 個 untracked；保留 6 檔，tracked 0 檔；秘密命中 1 檔在本機隔離區；詳 Codex-1d | `podcast__review__construction-execution-2026-10-21.inventory.json.zst`<br>`podcast__review__construction-execution-2026-10-21.tar.zst.part0000` |
 | `podcast/data` | ARCHIVED_VERIFIED_SECRET_HITS_EXCLUDED；Codex-1c重新封存untracked；本機保留 | `codex1c__podcast__data.inventory.json.zst`<br>`codex1c__podcast__data.tar.zst.part0000` |
 | `podcast/review/system-completion-2026-10-26` | EXCLUDED；owner_active_exclusion |  |
-| `podcast/review/claude-app-skills-pilot-2026-10-16` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 73 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__claude-app-skills-pilot-2026-10-16.inventory.json.zst`<br>`podcast__review__claude-app-skills-pilot-2026-10-16.tar.zst.part0000` |
-| `podcast/review/formal-cutover-2026-10-15` | RETAINED_RECEIPT_STATUS_GATE；本輪未退休，原件保留 | `podcast__review__formal-cutover-2026-10-15.inventory.json.zst`<br>`podcast__review__formal-cutover-2026-10-15.tar.zst.part0000` |
+| `podcast/review/claude-app-skills-pilot-2026-10-16` | RETIRED_UPLOADED_UNTRACKED_SUBSET；本輪退休 12946 個 untracked；保留 18 檔，tracked 0 檔；秘密命中 55 檔在本機隔離區；詳 Codex-1d | `podcast__review__claude-app-skills-pilot-2026-10-16.inventory.json.zst`<br>`podcast__review__claude-app-skills-pilot-2026-10-16.tar.zst.part0000` |
+| `podcast/review/formal-cutover-2026-10-15` | RETIRED_UPLOADED_UNTRACKED_SUBSET；本輪退休 131022 個 untracked；保留 1714 檔，tracked 1 檔；秘密命中 64 檔在本機隔離區；詳 Codex-1d | `podcast__review__formal-cutover-2026-10-15.inventory.json.zst`<br>`podcast__review__formal-cutover-2026-10-15.tar.zst.part0000` |
 
 ## 還原
 
@@ -473,3 +473,92 @@ cat codex1c__podcast__data.tar.zst.part* | zstd -d --long=31 | tar --no-same-own
 秘密檔另在本機私有 quarantine，候選 129 檔，結果 `{"QUARANTINED": 129}`；每個已搬檔核同inode、size／SHA256與mtime保留，檔600／目錄700，不刪除。Codex-1b另有21筆封包內命中，因 `.tmp/cold-archives/`／Root範圍禁動而維持原封包，不解包搬動。quarantine／manifest未上傳。
 
 原件：主工作樹 `.tmp/cleanup-20261029/codex1c/receipt.json`、`summary.md`；本機 `.tmp/secret-quarantine-20261029/manifest.json`。主工作樹 HEAD／index／tracked 原件不由本票修改，PR 未合併。
+
+## Codex-1d：部分封存目錄的已備份 untracked 退休（2026-10-29 Thu）
+
+本節接續 Codex-1／1b／1c，依本人本票明確授權，退休原 `PARTIAL_ARCHIVE_VERIFIED_RETAINED` 目錄內已上傳並驗回的 untracked 子集。Codex-1b 的原限制與 STOPPED 紀錄保留為歷史，不再代表本節後的目錄現況。
+
+8 份 inventory 均由 GitHub Release 重新下載、核 SHA256 並與本機原 inventory 完整相同；所有 tar 段 size／digest 重新讀回一致。tar 成員與 inventory 的完整對應沿用已有真下載稽核，缺稽核的 5 包本輪串流下載，逐成員核 size／SHA256／mode／symlink target，不解到工作樹。每檔刪前再核 inventory 的 size／mtime／SHA256／inode／mode，分批刷新程序 cwd／fd／maps 與 `git ls-files`；不跟隨 symlink，STOP-RETIRE 存在即停止。
+
+tracked、未上傳壓縮包、inventory 外或不符的檔案保留。Codex-1c 的隔離 manifest 與本輪 8 目錄合計 122 個秘密命中原件逐一驗 size／mtime／SHA256／inode，原路徑已搬空；隔離區保持原樣，不上傳、不刪除。podcast/data 與 system-completion-2026-10-26、既有工作副本和冷封包不在本輪刪除範圍。
+
+| 目錄 | 本輪刪除 | 本機保留 | tracked | 隔離秘密檔 |
+| --- | ---: | ---: | ---: | ---: |
+| `podcast/review/shared-market-data-proposal-2026-10-16` | 706 | 0 | 0 | 1 |
+| `podcast/review/ep64-dev-cards-2026-10-18` | 238 | 2 | 0 | 0 |
+| `podcast/review/system-completion-2026-10-23` | 2745 | 5 | 0 | 1 |
+| `podcast/review/ep66-recording-2026-10-23` | 287 | 3 | 0 | 0 |
+| `podcast/review/ep66-card-delivery-2026-10-25` | 1504 | 5 | 0 | 0 |
+| `podcast/review/construction-execution-2026-10-21` | 4304 | 6 | 0 | 1 |
+| `podcast/review/claude-app-skills-pilot-2026-10-16` | 12946 | 18 | 0 | 55 |
+| `podcast/review/formal-cutover-2026-10-15` | 131022 | 1714 | 1 | 64 |
+
+### `podcast/review/shared-market-data-proposal-2026-10-16`
+
+本目錄無 tracked 檔。
+
+Release inventory：`podcast__review__shared-market-data-proposal-2026-10-16.inventory.json.zst`；tar：`podcast__review__shared-market-data-proposal-2026-10-16.tar.zst.part0000`。還原沿本頁原指令至全新空目錄，不覆寫工作樹。
+
+### `podcast/review/ep64-dev-cards-2026-10-18`
+
+本目錄無 tracked 檔。
+
+本機保留原因：{"not_uploaded": 2}。逐檔清單見本票 receipt。
+
+Release inventory：`podcast__review__ep64-dev-cards-2026-10-18.inventory.json.zst`；tar：`podcast__review__ep64-dev-cards-2026-10-18.tar.zst.part0000`。還原沿本頁原指令至全新空目錄，不覆寫工作樹。
+
+### `podcast/review/system-completion-2026-10-23`
+
+本目錄無 tracked 檔。
+
+本機保留原因：{"not_uploaded": 5}。逐檔清單見本票 receipt。
+
+Release inventory：`podcast__review__system-completion-2026-10-23.inventory.json.zst`；tar：`podcast__review__system-completion-2026-10-23.tar.zst.part0000`。還原沿本頁原指令至全新空目錄，不覆寫工作樹。
+
+### `podcast/review/ep66-recording-2026-10-23`
+
+本目錄無 tracked 檔。
+
+本機保留原因：{"not_uploaded": 3}。逐檔清單見本票 receipt。
+
+Release inventory：`podcast__review__ep66-recording-2026-10-23.inventory.json.zst`；tar：`podcast__review__ep66-recording-2026-10-23.tar.zst.part0000`。還原沿本頁原指令至全新空目錄，不覆寫工作樹。
+
+### `podcast/review/ep66-card-delivery-2026-10-25`
+
+本目錄無 tracked 檔。
+
+本機保留原因：{"not_uploaded": 5}。逐檔清單見本票 receipt。
+
+Release inventory：`podcast__review__ep66-card-delivery-2026-10-25.inventory.json.zst`；tar：`podcast__review__ep66-card-delivery-2026-10-25.tar.zst.part0000`。還原沿本頁原指令至全新空目錄，不覆寫工作樹。
+
+### `podcast/review/construction-execution-2026-10-21`
+
+本目錄無 tracked 檔。
+
+本機保留原因：{"not_uploaded": 6}。逐檔清單見本票 receipt。
+
+Release inventory：`podcast__review__construction-execution-2026-10-21.inventory.json.zst`；tar：`podcast__review__construction-execution-2026-10-21.tar.zst.part0000`。還原沿本頁原指令至全新空目錄，不覆寫工作樹。
+
+初次因 root 擁有的歷史檔案權限停止；負件留於本票 initial-retirement-receipt.json。後續只對同一 inventory 已核相符的檔案逐檔提權 unlink，未 chmod／chown，原額度與來源不重置。
+
+### `podcast/review/claude-app-skills-pilot-2026-10-16`
+
+本目錄無 tracked 檔。
+
+本機保留原因：{"not_uploaded": 18}。逐檔清單見本票 receipt。
+
+Release inventory：`podcast__review__claude-app-skills-pilot-2026-10-16.inventory.json.zst`；tar：`podcast__review__claude-app-skills-pilot-2026-10-16.tar.zst.part0000`。還原沿本頁原指令至全新空目錄，不覆寫工作樹。
+
+### `podcast/review/formal-cutover-2026-10-15`
+
+保留的 tracked 原件：
+
+- `podcast/review/formal-cutover-2026-10-15/bugfix-operator-decision.md`
+
+本機保留原因：{"not_uploaded": 1713, "tracked": 1}。逐檔清單見本票 receipt。
+
+Release inventory：`podcast__review__formal-cutover-2026-10-15.inventory.json.zst`；tar：`podcast__review__formal-cutover-2026-10-15.tar.zst.part0000`。還原沿本頁原指令至全新空目錄，不覆寫工作樹。
+
+巢狀 `.git` 為獨立目錄型 repo，已核無主 repo worktree 登記；現存成員全在 inventory 且均上傳、原 bytes 相符後退休，秘密命中原件先已隔離。
+
+本輪詳細收據：主工作樹 `.tmp/cleanup-20261029/codex1d/receipt.json`、逐目錄 `*.deleted.jsonl`、`summary.md`。主工作樹 HEAD／index／tracked 檔未由本票修改；PR #37 僅更新本文件、未 merge。
