@@ -1,0 +1,100 @@
+{
+  "status": "PASS_LOCAL_R2_CANDIDATE_WAITING_CLAUDE",
+  "verifiedAtTaipei": "2026-10-13(Tue) 02:20:01 +0800",
+  "head": "a274255d85e6e7d5d4ee4488ae550cf34548108d",
+  "sharedContext": {
+    "status": "PASS",
+    "revision": 13,
+    "stateSha256": "d2bc5389029ef8ad98a593cdba14e6b7efc15bb46dbfd3cd2ba0d593e50ad3f7",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-09T04:02:27.104617+00:00"
+  },
+  "runtime": {
+    "tests": 1773,
+    "pass": 1773,
+    "fail": 0,
+    "skipped": 0,
+    "exit": 0,
+    "duration_ms": 843374.477586
+  },
+  "python": {
+    "tests": 214,
+    "pass": 214,
+    "exit": 0
+  },
+  "targeted": {
+    "tests": 199,
+    "pass": 199
+  },
+  "readerGate": {
+    "tests": 9,
+    "pass": 9
+  },
+  "runtimePinReadback": {
+    "podcast/tools/prepare-industry-map.mjs": true,
+    "podcast/tools/lib/industry-map-import-plan.mjs": true,
+    "podcast/tools/lib/industry-map-binding.mjs": true,
+    "podcast/tools/schema/packet-v1.schema.json": true,
+    "podcast/tools/lib/industry-map-policy.json": true,
+    "podcast/tools/lib/industry-map-recording.mjs": true,
+    "podcast/tools/send-imap-alert.mjs": true,
+    "podcast/tools/serve-imap-alert.mjs": true,
+    "podcast/tools/lib/imap-alert-client.mjs": true,
+    "package.json": true,
+    "podcast/tools/build-cowork-brief.mjs": true,
+    "podcast/tools/check-cowork-brief.mjs": true,
+    "podcast/tools/check-cowork-staged.mjs": true,
+    "podcast/tools/cowork-brief.schema.json": true,
+    "podcast/tools/vendor/cowork-brief-validator.mjs": true,
+    "podcast/tools/run-cowork-handoff.mjs": true,
+    "podcast/tools/run-podcast-author-job.mjs": true,
+    "podcast/tools/run-podcast-delivery-job.mjs": true,
+    "podcast/tools/check-recording-ready.mjs": true,
+    "podcast/tools/post-close-trigger.sh": true
+  },
+  "allToolsAndTestsSourceDrift": [],
+  "originalDirtyReadback": {
+    "AGENTS.md": true,
+    "CLAUDE.md": true,
+    "README.md": true,
+    "podcast/data/industry-map-series-state.json": true,
+    "podcast/data/shared-research/latest.json": true,
+    "podcast/data/shared-research/publish-receipt.json": true,
+    "podcast/每週對帳單.html": true,
+    "podcast/產業地圖/assets/industry-data.generated.js": true,
+    "podcast/產業地圖/sources/source-packet.generated.md": true
+  },
+  "senderSourceUnchanged": {
+    "podcast/tools/send-imap-alert.mjs": true,
+    "podcast/tools/serve-imap-alert.mjs": true,
+    "podcast/tools/lib/imap-alert-client.mjs": true
+  },
+  "indexEmpty": true,
+  "registryUnchanged": true,
+  "ep63Created": false,
+  "runtimeManifestUpdated": false,
+  "commitPushDeployOrTimerEnabled": false,
+  "legacyNegativeFixtures": {
+    "exit": 1,
+    "status": "FAILED_EXISTING_CARD_FIXTURE_BASELINES_AND_CANONICAL_PATH_CONTRACT",
+    "programChanged": false
+  },
+  "acceptanceLimits": [
+    "Claude current-candidate review pending",
+    "No real episode freeze/recording or Telegram delivery acceptance",
+    "Unobserved historical mismatch lookup after status rollover requires P4 contract"
+  ],
+  "evidenceSha256": {
+    "r2-runtime.log": "de8c0873543bfad60b5d59c3417bb552b9951346729d38b821a1ddefc01c2bc6",
+    "r2-runtime.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "r2-python.log": "878b1ec5a81a3a660f959e6cca1bc5d101be1fb6f222484f43ecbcb5a8bbfc54",
+    "r2-targeted-final.log": "b2a22d9486096d693eb9f65899708b5f7e9a019a5574de849977b8b5eae56cac",
+    "r2-reader-gate.log": "15f6dc6580ba907260e8900ada5bd0cb38044dfc7c956968f3af599fcf0ebd12",
+    "r2-callsites.log": "281ac101debd59eb4ef90aff23b25ac1286f8390c7b4559422f28bc4e26e0e59",
+    "r2-negative.log": "32bb293d384bdab62134f25a00be4aea4424741c6089fde82bf5e8a54edf78d2",
+    "r2-public-field-readback.json": "e9f1d4309297a7444f84298aebe75de3d316b3f0eb5868b730ea202777a97ca4",
+    "r2-host-readback.json": "cb17baa0ec221d6d970fbd1f529a110fcbef400b8234eda5233dd316b73f6c28",
+    "runtime-files-for-pin.json": "a441968dd6d2659d9874866a85d32632203e0fad25349890b6395158a8af207b",
+    "r2-change-manifest.json": "29d868fc806cc78213ac844244ee283e0c1ec00bd8684047c5e9a7c808502b70"
+  }
+}

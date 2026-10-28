@@ -1,0 +1,19 @@
+{
+  "provenance": "Legacy text read back 2026-09-07(Mon) from existing VM release industry-map-f808cdbbdc0260b52948c01360244c81cfb18e117dcb2083cf38b3c391b75457/assets/industry-data.generated.js: 39 identical occurrences. Other cases are adversarial fixtures, not historical copy.",
+  "approved_policy": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。",
+  "approved_surfaces": {
+    "#relayExitPolicy": "價格觸發事前退出線，即可獨立退出；核心論點實質失效，也可獨立退出。單次營收較慢或新資料尚未公布，先重驗證據。",
+    ".wave-action-rail article:nth-child(4) p": "收據未達標先重驗研究；價格風險或核心論點失效可獨立觸發退出。"
+  },
+  "cases": [
+    {"id": "legacy-live-and", "text": "若下一張收據未達升級條件，先降低證據權重；只有產品或訂單品質與相對強度或生命線同步轉弱，才降級研究與風控。"},
+    {"id": "append-and-claude-round5", "text": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。但兩者都必須等相對強度同步轉弱後才執行。"},
+    {"id": "append-unless", "text": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。除非營收轉壞，否則價格退出須待下一張財報。"},
+    {"id": "append-require-simultaneous", "text": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。須待相對強度同時轉弱才退出。"},
+    {"id": "missing-policy", "text": null}
+  ],
+  "rejected_surface_cases": [
+    {"selector": "#relayExitPolicy", "text": "本例價格觸及 94 後，須待相對強度與訂單同步轉弱才退出。"},
+    {"selector": ".wave-action-rail article:nth-child(4) p", "text": "收據轉壞再疊加價格生命線失守，才執行風險控制。"}
+  ]
+}

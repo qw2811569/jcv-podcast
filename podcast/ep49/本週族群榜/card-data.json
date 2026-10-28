@@ -1,0 +1,292 @@
+{
+  "schema_version": "sector-card-editorial/v1",
+  "episode": 49,
+  "headline": "五檔光收發同向，前七仍分散",
+  "subtitle": "光環、鼎元進前七，前鼎、眾達-KY、聯亞也漲；\n貿聯-KY、競國、嘉基跌逾一成。",
+  "next_checkpoint": "下一個交易日，光收發五檔至少三檔收紅",
+  "selection_scope": "沿全市場排名往後檢查，目前確認五檔；這不是完整排除所有同鏈公司的結果。",
+  "card_verdict_path": "ep49/本週族群榜/card-verdict.json",
+  "business_tags": [
+    {
+      "stock_id": "5314",
+      "business_tag": "生技／佣金／家品",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "6226",
+      "business_tag": "LED／IGBT／SiC",
+      "truth_guard": {
+        "required_phrases": ["LED", "IGBT", "SiC"],
+        "forbidden_phrases": ["布局", "營收主體"],
+        "stage_boundary": {
+          "public_stage": "公司官網列產品與量產里程碑",
+          "not_established": "當期營收占比未公開"
+        }
+      },
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "6949",
+      "business_tag": "CAR-T／細胞CDMO",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "3234",
+      "business_tag": "VCSEL／PD／AOC",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "2221",
+      "business_tag": "潔淨管件／廠務",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "6782",
+      "business_tag": "隱形眼鏡ODM",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "2426",
+      "business_tag": "100G PD／200G開發",
+      "truth_guard": {
+        "required_phrases": ["100G PD", "200G", "開發"],
+        "forbidden_phrases": ["量產", "營收"],
+        "stage_boundary": {
+          "public_stage": "100G PD 官網標 Developed；200G／Micro-PD 標開發",
+          "not_established": "量產、營收與客戶未公開"
+        }
+      },
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "3665",
+      "business_tag": "資料中心800G DAC",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "6108",
+      "business_tag": "高速連接器PCB",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "6715",
+      "business_tag": "AOC／DAC線材",
+      "source_keys": ["canonical_ranking", "product_research"]
+    }
+  ],
+  "strong_signal": {
+    "stock_ids": ["3234", "2426", "4908", "4977", "3081"],
+    "members": [
+      {
+        "stock_id": "3234",
+        "rank": 4,
+        "return_pct": 25.82
+      },
+      {
+        "stock_id": "2426",
+        "rank": 7,
+        "return_pct": 21.41
+      },
+      {
+        "stock_id": "4908",
+        "rank": 21,
+        "return_pct": 16.34
+      },
+      {
+        "stock_id": "4977",
+        "rank": 31,
+        "return_pct": 13.29
+      },
+      {
+        "stock_id": "3081",
+        "rank": 42,
+        "return_pct": 11.47
+      }
+    ],
+    "role_groups": [
+      {
+        "label": "磊晶",
+        "stock_ids": ["3081"]
+      },
+      {
+        "label": "主動元件",
+        "stock_ids": ["3234", "2426"]
+      },
+      {
+        "label": "光收發模組",
+        "stock_ids": ["4908", "4977"]
+      }
+    ],
+    "source_keys": ["canonical_ranking", "product_research"]
+  },
+  "pressure_signal": {
+    "stock_ids": ["3665", "6108", "6715"],
+    "product_scope": "高速線材、連接方案與相關板件",
+    "source_keys": ["canonical_ranking", "product_research"]
+  },
+  "boundary": "產品交集與價格同向；客戶／訂單未公開",
+  "sources": {
+    "canonical_ranking": {
+      "kind": "local",
+      "path": "ep49/sector-board.json",
+      "sha256": "b6cfc366e596047df21060c61fd4addb2ca8b4ef00e702cd20e524a954b47511",
+      "line_ranges": ["2-45", "7079-7281", "7292-7304"]
+    },
+    "product_research": {
+      "kind": "local",
+      "path": "ep49/research.md",
+      "sha256": "663f27309f134825073dfb6e9c3a80a97bf81d964fcea25cffe48881e8ff178a",
+      "line_ranges": ["319-366"]
+    }
+  },
+  "official_sources": [
+    {
+      "source_id": "company-5314",
+      "stock_ids": ["5314"],
+      "source_tier": "company",
+      "publisher": "世紀民生科技",
+      "publisher_domain": "myson.com.tw",
+      "supports_public_labels": ["生技／佣金／家品"],
+      "urls": [
+        "https://www.myson.com.tw/public/uploads/pdf/20260408_142001_yqHso.pdf",
+        "https://myson.com.tw/company_info"
+      ]
+    },
+    {
+      "source_id": "company-6226",
+      "stock_ids": ["6226"],
+      "source_tier": "company",
+      "publisher": "光鼎電子",
+      "publisher_domain": "para.com.tw",
+      "supports_public_labels": ["LED／IGBT／SiC"],
+      "urls": [
+        "https://www.para.com.tw/wp-content/uploads/114%E5%B9%B4%E5%A0%B1.pdf",
+        "https://www.para.com.tw/%E9%97%9C%E6%96%BC%E5%85%89%E9%BC%8E/info/"
+      ]
+    },
+    {
+      "source_id": "company-6949",
+      "stock_ids": ["6949"],
+      "source_tier": "company",
+      "publisher": "沛爾生醫",
+      "publisher_domain": "pellbmt.com",
+      "supports_public_labels": ["CAR-T／細胞CDMO"],
+      "urls": [
+        "https://www.pellbmt.com/service_info.asp?id=1079",
+        "https://www.pellbmt.com/service_info.asp?id=1085"
+      ]
+    },
+    {
+      "source_id": "company-3234",
+      "stock_ids": ["3234"],
+      "source_tier": "company",
+      "publisher": "光環科技",
+      "publisher_domain": "truelight.com.tw",
+      "supports_public_labels": ["VCSEL／PD／AOC", "主動元件"],
+      "urls": ["https://www.truelight.com.tw/about/About_TrueLight/"]
+    },
+    {
+      "source_id": "company-2221",
+      "stock_ids": ["2221"],
+      "source_tier": "company",
+      "publisher": "大甲永和機械",
+      "publisher_domain": "yhmco.com.tw",
+      "supports_public_labels": ["潔淨管件／廠務"],
+      "urls": [
+        "https://www.yhmco.com.tw/investor/annual-reports/114-annual-report.pdf",
+        "https://www.yhmco.com.tw/daja/daja.php"
+      ]
+    },
+    {
+      "source_id": "company-6782",
+      "stock_ids": ["6782"],
+      "source_tier": "company",
+      "publisher": "視陽光學",
+      "publisher_domain": "viscovision.com.tw",
+      "supports_public_labels": ["隱形眼鏡ODM"],
+      "urls": [
+        "https://www.viscovision.com.tw/tw/products_list.html",
+        "https://www.viscovision.com.tw/tw/business_overview.html"
+      ]
+    },
+    {
+      "source_id": "company-2426",
+      "stock_ids": ["2426"],
+      "source_tier": "company",
+      "publisher": "鼎元光電",
+      "publisher_domain": "tyntek.com.tw",
+      "supports_public_labels": ["100G PD／200G開發", "主動元件"],
+      "urls": [
+        "https://www.tyntek.com.tw/about_01.php",
+        "https://www.tyntek.com.tw/en/about_01.php",
+        "https://www.tyntek.com.tw/products04.php?cs=4"
+      ]
+    },
+    {
+      "source_id": "company-4908",
+      "stock_ids": ["4908"],
+      "source_tier": "company",
+      "publisher": "前鼎光電",
+      "publisher_domain": "apacoe.com.tw",
+      "supports_public_labels": ["光收發模組"],
+      "urls": [
+        "https://www.apacoe.com.tw/en/product-713772/Optical-Transceiver-800G-OSFP.html",
+        "https://www.apacoe.com.tw/en/product-733451/ELSFP-External-Laser-Source-Module.html"
+      ]
+    },
+    {
+      "source_id": "official-4977",
+      "stock_ids": ["4977"],
+      "source_tier": "official_exchange",
+      "publisher": "MOPS／TWSE",
+      "supports_public_labels": ["光收發模組"],
+      "urls": [
+        "https://doc.twse.com.tw/server-java/t57sb01?co_id=4977&colorchg=1&filename=2025_4977_20260608F04.pdf&kind=F&step=9",
+        "https://www.twse.com.tw/staticFiles/product/publication/0001002620.pdf"
+      ]
+    },
+    {
+      "source_id": "company-3081",
+      "stock_ids": ["3081"],
+      "source_tier": "company",
+      "publisher": "聯亞光電",
+      "publisher_domain": "lmoc.com.tw",
+      "supports_public_labels": ["磊晶"],
+      "urls": ["https://www.lmoc.com.tw/index.php?id=16&index=2&lang=cht&option=module&task=pageinfo"]
+    },
+    {
+      "source_id": "company-3665",
+      "stock_ids": ["3665"],
+      "source_tier": "company",
+      "publisher": "BizLink 貿聯-KY",
+      "publisher_domain": "bizlinktech.com",
+      "supports_public_labels": ["資料中心800G DAC"],
+      "urls": [
+        "https://telecom-networking.bizlinktech.com/products-services/data-center/dacs-accs/",
+        "https://www.bizlinktech.com/product-categories/server-cables"
+      ]
+    },
+    {
+      "source_id": "official-6108",
+      "stock_ids": ["6108"],
+      "source_tier": "official_exchange",
+      "publisher": "MOPS",
+      "supports_public_labels": ["高速連接器PCB"],
+      "urls": [
+        "https://mopsov.twse.com.tw/server-java/FileDownLoad?step=9&filePath=%2Fhome%2Fhtml%2Fnas%2FSTR%2F&fileName=610820260825M001.pdf&functionName=t100sb02_1"
+      ]
+    },
+    {
+      "source_id": "company-6715",
+      "stock_ids": ["6715"],
+      "source_tier": "company",
+      "publisher": "嘉基科技",
+      "publisher_domain": "lintestech.com",
+      "supports_public_labels": ["AOC／DAC線材"],
+      "urls": [
+        "https://www.lintestech.com/products/communication/",
+        "https://www.lintestech.com/2018/11/29/%E5%98%89%E5%9F%BA%E7%A7%91%E6%8A%80-6715-%E8%88%88%E6%AB%83%E6%96%B0%E8%81%9E%E7%A8%BF/"
+      ]
+    }
+  ]
+}

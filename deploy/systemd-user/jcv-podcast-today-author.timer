@@ -1,0 +1,16 @@
+[Unit]
+Description=Podcast temporary VM author schedule
+
+[Timer]
+Unit=jcv-podcast-today@author.service
+AccuracySec=1s
+Persistent=false
+OnActiveSec=600s
+OnUnitActiveSec=600s
+OnCalendar=Wed *-*-* 16:30:00 Asia/Taipei
+OnCalendar=Wed *-*-* 18:30:00 Asia/Taipei
+OnCalendar=Fri *-*-* 16:30:00 Asia/Taipei
+OnCalendar=Fri *-*-* 18:30:00 Asia/Taipei
+
+[Install]
+WantedBy=timers.target

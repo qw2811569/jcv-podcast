@@ -1,0 +1,80 @@
+{
+  "schema_version": "podcast-transcript-receipt/v1",
+  "episode": "ep59",
+  "review_status": "asr_draft",
+  "asr_model": "mlx-whisper-large-v3-turbo",
+  "source_srt": {
+    "path": "ep59/ep59.mlx-turbo.srt",
+    "sha256": "09d1f8064fc61cc26e79d1adce1fdd40e4196bfd8d8657859ead91d9e76fc0a5",
+    "bytes": 34961
+  },
+  "source_audio": {
+    "binding": "cli_audio",
+    "path": "ep59/ep59.mp3",
+    "sha256": "25ed8460410b1636b5727a05664fa63cfb9e8b698469fa12f5909c135180fba7",
+    "bytes": 49845120
+  },
+  "asr_fixes": {
+    "path": "tools/asr-fixes.json",
+    "sha256": "cfa0844203f980f97ad2db733dcb682bb813aaeb579fe345a6f12a895fcbba33",
+    "bytes": 71075
+  },
+  "producer": [
+    {
+      "path": "tools/build-transcript.mjs",
+      "sha256": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931",
+      "bytes": 26782
+    },
+    {
+      "path": "tools/lib/shorts-candidates.mjs",
+      "sha256": "d98f47e1be473506ba994b3edc49f2cd6a377982001e1932493fb11f8cd77814",
+      "bytes": 5528
+    }
+  ],
+  "episode_inputs": [
+    {
+      "role": "keep_repeats",
+      "path": "ep59/keep-repeats.json",
+      "sha256": "f60437b152707d68fa79612f31f3da13efe3382553cc7cd76257a0668ea3212f",
+      "bytes": 357
+    },
+    {
+      "role": "gap_recovery",
+      "path": "ep59/transcript-gap-recovery.json",
+      "sha256": "58804ead97f1ccd9a09aa60988148bd044d499d09037dd8bb5db76f8ab8580fa",
+      "bytes": 6990
+    },
+    {
+      "role": "recording_corrections",
+      "path": "ep59/recording-corrections.md",
+      "sha256": "ae0da6e4366ab9bdebd3a1e282193b7631c969fd2982fc9eb16eaa4f408aff47",
+      "bytes": 8506
+    }
+  ],
+  "outputs": [
+    {
+      "role": "transcript_markdown",
+      "path": "ep59/ep59-逐字稿.md",
+      "sha256": "9793b7bef04ebe34bd415ac52ab5902325d715d6594bf5fbbcd801d61825dc98",
+      "bytes": 22666
+    },
+    {
+      "role": "transcript_timing",
+      "path": "ep59/transcript-timing.json",
+      "sha256": "c093385f3a9ea3840f411007a3dca9636c42d9530eef45719492b0e40ac61287",
+      "bytes": 80278
+    },
+    {
+      "role": "collapsed_cues",
+      "path": "ep59/collapsed-cues.json",
+      "sha256": "4e598277edc6d49b32455476080902c83bbf75a30f2caff74724cea0bb1257bc",
+      "bytes": 525
+    },
+    {
+      "role": "shorts_candidates",
+      "path": "ep59/shorts-candidates.json",
+      "sha256": "7df20e091953edfce0a23897431be741444a02f819d6e67af1883cf337cf9140",
+      "bytes": 4322
+    }
+  ]
+}

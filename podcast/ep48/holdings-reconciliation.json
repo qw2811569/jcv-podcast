@@ -1,0 +1,78 @@
+{
+  "schema_version": "holdings-reconciliation/v1",
+  "episode": "EP48",
+  "reviewed_at": "2026-08-23 09:20:00",
+  "reviewed_by": "Claude（逐 claim 對照播出音檔逐字稿）",
+  "owner_confirmed_by": "奎叔（本人於 2026-08-21 播出音檔中的口述；本檔由 Claude 逐字轉錄定位，非事後對話確認，亦未取得券商對帳單）",
+  "contract_sha256": "3deafb9d6c63f47b20e2ec1346c654a24215d82ef227409a59a1bceb970d1b0f",
+  "draft_section_sha256": "967dbce288badb9104d1435643c401a34fb0cd53d9b57e7090f0f1ed5c4721b0",
+  "transcript_rel": "ep48.逐字稿.txt",
+  "transcript_sha256": "8c5801f3c65e1f0cee9bbee7facf4804824a52fe14f84559901db01d5bc76228",
+  "recording_audio_sha256": "65906f8c11d9d198587202a4fcc999bfd352aa1909faa657490fd6d4b37b99b7",
+  "reviews": [
+    {
+      "claim_id": "EP48-H01",
+      "relation": "same",
+      "transcript_quote": "而且群聯我還",
+      "audio_anchor": "逐字稿 L504-506（群聯段）",
+      "resolution": "音檔自述仍持有群聯，與 contract 的 state=holding 一致。⚠ 音檔未說明是權證，kind=warrant 承自 EP46 已簽核收據，非本集音檔背書；此點已寫在 contract.source_refs 與 signoff note。"
+    },
+    {
+      "claim_id": "EP48-H02",
+      "relation": "omitted",
+      "transcript_quote": null,
+      "audio_anchor": "逐字稿全文（日月光投控 0 次命中）",
+      "resolution": "本集音檔完全未提日月光投控。state=exited 沿用 EP46 已簽核收據，不由本集音檔背書。"
+    },
+    {
+      "claim_id": "EP48-H03",
+      "relation": "omitted",
+      "transcript_quote": null,
+      "audio_anchor": "逐字稿全文（宏捷科 0 次命中）",
+      "resolution": "本集音檔完全未提宏捷科。state=exited 沿用 EP46 已簽核收據。"
+    },
+    {
+      "claim_id": "EP48-H04",
+      "relation": "omitted",
+      "transcript_quote": null,
+      "audio_anchor": "逐字稿全文（英業達 0 次命中）",
+      "resolution": "本集音檔完全未提英業達。state=holding 沿用 EP46 已簽核收據，不得外推為本集新建倉。"
+    },
+    {
+      "claim_id": "EP48-H05",
+      "relation": "same",
+      "transcript_quote": "貨力超過",
+      "audio_anchor": "逐字稿 L565-572（持倉段開頭，ASR 將「獲利」誤轉為「貨力」、「出場」誤轉為「出廠」）",
+      "resolution": "音檔說獲利超過一倍所以出場，與 contract 的 state=exited 一致。屬獲利了結非預測下跌，稿內已對外聲明與卡④判定無因果關係。"
+    },
+    {
+      "claim_id": "EP48-H06",
+      "relation": "changed",
+      "transcript_quote": "我沒有把它全部賣掉",
+      "audio_anchor": "逐字稿 L576-579（華通段，ASR 將「做減」誤轉為「做剪」）",
+      "resolution": "draft 寫「華通那天也賣掉」讀起來是全出，音檔明說沒有全部賣掉。以播出音檔為準，contract 登記 state=partial_exit。draft 未回頭改（播出後不改稿），差異在 contract.source_refs 逐字留存。"
+    },
+    {
+      "claim_id": "EP48-H07",
+      "relation": "changed",
+      "transcript_quote": "我還會把它買回來",
+      "audio_anchor": "逐字稿 L580-590（長廣段，ASR 將「建倉」誤轉為「建廠」）",
+      "resolution": "draft 寫「加碼買回來，張數比原本多一倍」；音檔只說會買回、結果小賠，沒有講張數加倍也沒說買回已完成。以音檔為準登記 state=holding，張數與買回完成與否不在公開紀錄內。"
+    },
+    {
+      "claim_id": "EP48-H08",
+      "relation": "omitted",
+      "transcript_quote": null,
+      "audio_anchor": "逐字稿全文（TPK 0 次命中）",
+      "resolution": "本集音檔未重述 TPK-KY。state=exited 沿用 EP47 口播，本集僅在稿內帶過。"
+    },
+    {
+      "claim_id": "EP48-H09",
+      "relation": "omitted",
+      "transcript_quote": null,
+      "audio_anchor": "逐字稿全文（前鼎 0 次命中）",
+      "resolution": "本集音檔未重述前鼎。state=exited 沿用 EP47 口播，本集僅在稿內帶過。"
+    }
+  ],
+  "open_findings": []
+}

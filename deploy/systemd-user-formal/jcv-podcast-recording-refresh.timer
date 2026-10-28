@@ -1,0 +1,12 @@
+[Unit]
+Description=Podcast production VM recording-refresh schedule
+
+[Timer]
+Unit=jcv-podcast@recording-refresh.service
+AccuracySec=1s
+Persistent=false
+OnCalendar=Wed *-*-* 17:15:00 Asia/Taipei
+OnCalendar=Fri *-*-* 17:15:00 Asia/Taipei
+
+[Install]
+WantedBy=timers.target

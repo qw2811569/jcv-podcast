@@ -1,0 +1,116 @@
+{
+  "schema_version": "weekly-taiwan-watch-editorial/v3",
+  "scope_id": "weekly_taiwan_watch",
+  "episode": "EP52",
+  "window": {
+    "start": "2026-09-07",
+    "end": "2026-09-11",
+    "timezone": "Asia/Taipei"
+  },
+  "calendar_sha256": "4e92c21b218fd0989c94e47e981223a0accd7cdeafbe4148b81f53efaa47a9aa",
+  "authored_from": "ep52/event-forward-register.json（2026-09-04(Fri) 原三件與原 checkpoint）；2026-09-06(Sun) 重驗來源；audience-brief.json scope=每週台股大小事。僅轉寫公開條件，未新增選股或交易。",
+  "cover": {
+    "kicker": "被動元件、台積電、美國物價",
+    "headline": "每週台股大小事",
+    "question": "EP50 點名高力動能，2026-09-04(Fri) 收盤漲停。本週沿著營收、股價與利率，繼續追蹤下一段行情。",
+    "scope": "先回收上週觀點，再看本週三個事件",
+    "date_range": "2026-09-07(Mon) 至 2026-09-11(Fri)",
+    "box_label": "前週成果・本週追蹤",
+    "footer_left": "台灣事件 × 2",
+    "footer_right": "全球事件 × 1｜資料截至 2026-09-06(Sun)"
+  },
+  "slots": [
+    {
+      "role": "preview-1",
+      "event_id": "mlcc-august-revenue-checkpoint",
+      "evidence_claim_ids": [
+        "august-monthly-revenue-deadline"
+      ],
+      "section": "preview",
+      "box_label": "重點看什麼",
+      "date_label": "2026-09-10(Thu)",
+      "time_label": "八月營收申報截止｜各公司陸續公布",
+      "tone": "light",
+      "headline": "三家營收，能否一起回升？",
+      "watch": "國巨、華新科與禾伸堂若同步成長，且股價一起轉強，這條產業線才有接棒的依據。",
+      "details": [
+        {
+          "label": "同層比較",
+          "text": "三家公司各比年增與月增，再追高階電容占比；總營收只作第一步。"
+        },
+        {
+          "label": "延續條件",
+          "text": "營收強、股價也強，才把需求改善和資金接棒連起來。"
+        },
+        {
+          "label": "降溫訊號",
+          "text": "若營收成長分歧，或利多公布後股價走弱，族群判斷維持觀察。"
+        }
+      ],
+      "footer_note": "九月十日是申報期限，各家公司可提前公告"
+    },
+    {
+      "role": "preview-2",
+      "event_id": "tsmc-august-sales",
+      "evidence_claim_ids": [
+        "tsmc-august-sales-date"
+      ],
+      "section": "preview",
+      "box_label": "重點看什麼",
+      "date_label": "2026-09-10(Thu)",
+      "time_label": "台積電八月合併營收",
+      "tone": "light",
+      "headline": "台積電營收，會傳到哪一層？",
+      "watch": "八月營收先對照七月與第三季財測，再看設備、材料公司的營運能否跟上，供應鏈擴散才站得住腳。",
+      "details": [
+        {
+          "label": "上週驗證",
+          "text": "博通 AI 營收年增 221%，需求延續；ABF 股價同週落後組裝。"
+        },
+        {
+          "label": "本週檢查",
+          "text": "八月營收先比七月與第三季財測，再看設備與材料的營運。"
+        },
+        {
+          "label": "接棒證據",
+          "text": "設備與材料各看自己的訂單、營收與獲利，個股判斷逐家成立。"
+        }
+      ],
+      "footer_note": "營收驗需求，獲利驗證仍要回到各家公司"
+    },
+    {
+      "role": "preview-3",
+      "event_id": "us-august-cpi",
+      "evidence_claim_ids": [
+        "us-august-cpi-release-time"
+      ],
+      "section": "preview",
+      "box_label": "重點看什麼",
+      "date_label": "2026-09-11(Fri)",
+      "time_label": "台灣時間 20:30｜台股收盤後",
+      "tone": "dark",
+      "headline": "通膨與長債，左右成長股估值",
+      "watch": "物價若重新加速、十年期美債殖利率又上升，高估值電子股承受的壓力就會增加。",
+      "details": [
+        {
+          "label": "降溫條件",
+          "text": "通膨放緩且殖利率回落，成長股的估值環境才比較有利。"
+        },
+        {
+          "label": "價格反應",
+          "text": "物價數字公布後，先看長債反應，再看高估值電子股是否承接。"
+        },
+        {
+          "label": "台股接續",
+          "text": "2026-09-14(Mon) 開盤後再驗台股反應；星期五白天行情屬公布前。"
+        }
+      ],
+      "footer_note": "CPI 是消費者物價指數；數字公布後才驗反應"
+    }
+  ],
+  "review": {
+    "status": "approved",
+    "reviewers": ["Codex", "Claude Sonnet"],
+    "approved_at": "2026-09-06T14:40:22Z"
+  }
+}

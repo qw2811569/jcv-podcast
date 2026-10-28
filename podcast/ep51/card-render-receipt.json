@@ -1,0 +1,96 @@
+{
+  "_purpose": "卡圖 ↔ 資料源的綁定。只 hash PNG／JPEG 檔案的話，用錯資料 render 的圖只要沒人動它就永遠通過。",
+  "_decoded_note": "output hash 用解碼後的像素，不是檔案 bytes——PNG 重壓縮或 JPEG metadata 改寫會換 bytes但畫面可能不變，用檔案 hash 會製造假警報。",
+  "schema_version": 2,
+  "card_roles": {
+    "本週族群榜/EP51-本週族群榜-2026-09-02.jpg": "sector_board",
+    "每週對帳單/EP51-每週對帳單-2026-09-01.jpg": "weekly_scorecard"
+  },
+  "render_fingerprint": {
+    "shared": [
+      "tools/render-card.mjs:absent",
+      "tools/lib/card-render.mjs:absent",
+      "tools/lib/episode-artifacts.mjs:8574b605a053fbab",
+      "tools/gen-weekly-scorecard.mjs:947efb911d2a2e42",
+      "tools/lib/scorecard-render.mjs:90fb86915a8eb812",
+      "tools/lib/scorecard-sources.mjs:b02083792df6d43c",
+      "tools/lib/correction-display-decisions.mjs:94df0f65b30583b0",
+      "tools/gen-sector-card.mjs:f14dc691059ec0d1",
+      "tools/lib/sector-card-window.mjs:864f401ec0c08894"
+    ],
+    "episode_local": [],
+    "font_files": [
+      {
+        "url": "file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/Gloock-Regular.ttf",
+        "path": "/Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/Gloock-Regular.ttf",
+        "sha256": "e86b4ce66dbd3f1f83eee8db99ec96e0da1128c3f53df0e9b3b7472025dfe960",
+        "declared_in": [
+          "本週族群榜/EP51-本週族群榜-2026-09-02.html"
+        ]
+      },
+      {
+        "url": "file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Bold.ttf",
+        "path": "/Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Bold.ttf",
+        "sha256": "dbd2a2fb024579438d6400a84e57579bfd2dbe67c306c8fd9fde92a61e4f2eea",
+        "declared_in": [
+          "本週族群榜/EP51-本週族群榜-2026-09-02.html"
+        ]
+      },
+      {
+        "url": "file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Regular.ttf",
+        "path": "/Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Regular.ttf",
+        "sha256": "ab08018ccd276b79fb2c636bb95b9c543598f9d50505fe92506fcb4dae7810cd",
+        "declared_in": [
+          "本週族群榜/EP51-本週族群榜-2026-09-02.html"
+        ]
+      },
+      {
+        "url": "file:///Users/chenkuichen/Library/Fonts/NotoSansTC-VariableFont_wght.ttf",
+        "path": "/Users/chenkuichen/Library/Fonts/NotoSansTC-VariableFont_wght.ttf",
+        "sha256": "6ce0f80c4d3e5b8ff32174239fc4c7efc1fdc3251b21f45702e206b59ee45ac6",
+        "declared_in": [
+          "本週族群榜/EP51-本週族群榜-2026-09-02.html",
+          "每週對帳單/EP51-每週對帳單-2026-09-01.html"
+        ]
+      }
+    ],
+    "shared_dependency_paths": [
+      "tools/gen-sector-card.mjs",
+      "tools/gen-weekly-scorecard.mjs",
+      "tools/lib/card-render.mjs",
+      "tools/lib/correction-display-decisions.mjs",
+      "tools/lib/episode-artifacts.mjs",
+      "tools/lib/scorecard-render.mjs",
+      "tools/lib/scorecard-sources.mjs",
+      "tools/lib/sector-card-window.mjs",
+      "tools/render-card.mjs"
+    ]
+  },
+  "episode": "EP51",
+  "recorded_at": "2026-09-02 21:15:20",
+  "source_hashes": {
+    "deliverables.json": "3329edba6c2d032a0f79ca4bff21627dcc09558bf0a77a9ca54d45a942bffc4a",
+    "sector-board.json": "74495e8488ddea613b0a447aea53b9487e1635a624b15de55e2108d7149c9fae",
+    "market-pack.json": "507a03b2ea1228fe2a83efe0a45da6db32393fc1c3325299603f1a14af9c3123",
+    "weekly-scorecard-2026-09-01-data.json": "77230c728f9f1f9b9b660c906600254db45d829d680922aa679e784cb2850310"
+  },
+  "template_hashes": {
+    "本週族群榜/EP51-本週族群榜-2026-09-02.html": "77a0a6c302c9daf08b98a12acd3067f8b1d89a277bb335c3dcd8d4dab413279d",
+    "每週對帳單/EP51-每週對帳單-2026-09-01.html": "8379ea42a95452ba96b027b9d39c9921f159fd9ec48f836ba1395df90c1d143c"
+  },
+  "cards": [
+    {
+      "rel": "本週族群榜/EP51-本週族群榜-2026-09-02.jpg",
+      "hash": "392e1af470ecf52cd1ce4d200ca71f49b2baf356c6bbcbe791879fd4f7deb515",
+      "size": "2160x2160",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "每週對帳單/EP51-每週對帳單-2026-09-01.jpg",
+      "hash": "a0ad060943e7e56f03fc4a3e4d65804f19f5e73fa7a4fc51819d546d3018a070",
+      "size": "1080x1920",
+      "method": "ffmpeg_rgba_pixels"
+    }
+  ],
+  "audit_history": []
+}

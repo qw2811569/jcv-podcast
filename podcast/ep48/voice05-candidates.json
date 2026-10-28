@@ -1,0 +1,130 @@
+{
+  "schema_version": "voice05-candidates/v1",
+  "scanner_version": "voice05-scanner/v1",
+  "episode": "EP48",
+  "artifact_manifest_sha256": "3f45e2923c31ab8a9dbcd95f942ff29b701b047920695b8f6a2b7b44240696b7",
+  "candidate_set_sha256": "aee43aa30a9a91bddf144b16f57ce3d6d525df35faa3075b99dc81befc311f0d",
+  "artifacts": [
+    {
+      "rel": "draft.md",
+      "kind": "draft",
+      "sha256": "c78f00144aaefd03d4ed347432774f7f74a495a902e0fd1974e123d9fd29ee12",
+      "bytes": 22780,
+      "visible_sha256": "127bb03b756d98112f0507b3b5e1c2dcd2b522fcec567df0c10d33beee902b3d"
+    },
+    {
+      "rel": "ep48-逐字稿-標註版.md",
+      "kind": "transcript_derived",
+      "sha256": "af038f5021b0a15978fd176744d1d2c3660173611133b83883e5828f098f9d1e",
+      "bytes": 30332,
+      "visible_sha256": "f0c9d0650d300765733ae92e4dd5490d5f989deb17d96ab3e1ed5933cf26c8c4"
+    },
+    {
+      "rel": "ep48-逐字稿.md",
+      "kind": "transcript",
+      "sha256": "d672d64d158790d1c9a198bcfff12fa6ccf29c2b711a9373a1d1f27c14a0d8fe",
+      "bytes": 26869,
+      "visible_sha256": "3ea24ec1b0efac17f1699b0836b30f200b7ca5a120d535cc0ed3a6c0105b9300"
+    },
+    {
+      "rel": "ep48.srt",
+      "kind": "srt",
+      "sha256": "fc229b884285f194ed46865591b6adb18a34353bd882ff712e0cffcff63a5039",
+      "bytes": 43595,
+      "visible_sha256": "c1e188de8fc5b8a377af903ac067d69227baa265b385df5ac967df2f078e622c"
+    },
+    {
+      "rel": "ep48.逐字稿.txt",
+      "kind": "transcript_derived",
+      "sha256": "8c5801f3c65e1f0cee9bbee7facf4804824a52fe14f84559901db01d5bc76228",
+      "bytes": 21234,
+      "visible_sha256": "e5049e35c5553fe26bf4e7ff6f6fe8e578f3c0c6941d7e73a87982ea5fd57a7b"
+    },
+    {
+      "rel": "shorts.json",
+      "kind": "shorts",
+      "sha256": "6f76338e7a6a0109cb36ce8e678ec9e676cef0b9def19a060e134d941a272947",
+      "bytes": 3740,
+      "visible_sha256": "054a54e3d3885aad23850ad34c36b38ecf3e797a6d9d3de42bbb3c08ded24762"
+    },
+    {
+      "rel": "title-and-description.md",
+      "kind": "title",
+      "sha256": "261e4f45849821e80c54b93b62e93a26e38675980a0348f730cb4441126c2e16",
+      "bytes": 2334,
+      "visible_sha256": "79b10aff8f9305f4cefaa6be201652bc3a1339c409652ded1563c8591cbe73e3"
+    },
+    {
+      "rel": "上週大小事開獎/EP48-上週大小事開獎.html",
+      "kind": "html",
+      "sha256": "d0a98a2bb46737cce05bc6da1732a416e0c46dc0d05adc66fb6b6915ea53fddc",
+      "bytes": 18225,
+      "visible_sha256": "2f165e96b30dc4dd97cf7c3777925bb0d6410aee64f68caf617544c6b0473b4e"
+    },
+    {
+      "rel": "下週族群風向/EP48-下週族群風向.html",
+      "kind": "html",
+      "sha256": "bfb6dd13ff654eee9cd291958de005c3e42bbce32743c43649b0201427b360e4",
+      "bytes": 22368,
+      "visible_sha256": "4ab913fe3e17c3c46b7cf7c6d5ba94696829a17dd69c452246a0a51f112187df"
+    },
+    {
+      "rel": "每週台股大小事/EP48-每週台股大小事.html",
+      "kind": "html",
+      "sha256": "3883cf2c22ca645ade49a63202a15f6c4d94133a3fd29ce84510ef29dadeacaa",
+      "bytes": 15569,
+      "visible_sha256": "89d0d8a9f30da99e67cfe3494a430b2ea3908f596ad66429d5a76a6dde1729bc"
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "VOICE05-ef67b4516ec28d8cff0e7247",
+      "family": "no_directive_b",
+      "pattern_ids": [
+        "NO-DIRECTIVE-B",
+        "NO-DIRECTIVE-C-NOT"
+      ],
+      "match_text": "你不要進場",
+      "quote": "我叫你不要進場，那它之後不噴，就是這句話有用。",
+      "source_anchors": [
+        {
+          "rel": "draft.md",
+          "kind": "draft",
+          "unit_id": "p62",
+          "quote": "我叫你不要進場，那它之後不噴，就是這句話有用。",
+          "occurrence": 1,
+          "line_start": 150,
+          "line_end": 150,
+          "cue_start": null,
+          "cue_end": null,
+          "start_ms": null,
+          "end_ms": null
+        }
+      ]
+    },
+    {
+      "candidate_id": "VOICE05-8a4f830f091e20f710f2f97e",
+      "family": "no_directive_b",
+      "pattern_ids": [
+        "NO-DIRECTIVE-B"
+      ],
+      "match_text": "你別追",
+      "quote": "錄音前 .tmp 草稿的候選標題是 「上禮拜叫你別追的那檔跌了一成，叫你埋伏的那檔沒動」，未採用。",
+      "source_anchors": [
+        {
+          "rel": "title-and-description.md",
+          "kind": "title",
+          "unit_id": "p17",
+          "quote": "錄音前 .tmp 草稿的候選標題是 「上禮拜叫你別追的那檔跌了一成，叫你埋伏的那檔沒動」，未採用。",
+          "occurrence": 1,
+          "line_start": 43,
+          "line_end": 47,
+          "cue_start": null,
+          "cue_end": null,
+          "start_ms": null,
+          "end_ms": null
+        }
+      ]
+    }
+  ]
+}

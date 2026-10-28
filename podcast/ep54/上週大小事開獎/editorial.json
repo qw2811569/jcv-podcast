@@ -1,0 +1,138 @@
+{
+  "schema_version": "weekly-taiwan-watch-editorial/v3",
+  "scope_id": "weekly_event_review",
+  "episode": "EP54",
+  "window": {
+    "start": "2026-09-07",
+    "end": "2026-09-11",
+    "timezone": "Asia/Taipei"
+  },
+  "calendar_sha256": "62f448bcc3856a53af2561cbd7dde4e2a0136d05b8d13698c2bdd13551c1bf60",
+  "authored_from": "EP54原裁決與EP52條件；五源web工具輸出逐源存sources/<source_id>.source.txt，CNA用research-news封存。raw_sha256綁上述取證檔bytes，不冒稱HTTP原始網頁。判斷截至台股收盤。",
+  "cover": {
+    "kicker": "台積電、禾伸堂營收，與收盤時的CPI觀察",
+    "headline": "台積電營收創高，禾伸堂沒達標",
+    "headline_subject": {
+      "event_id": "tsmc-august-sales",
+      "stock_name": "台積電",
+      "stock_code": "2330",
+      "evidence_claim_ids": [
+        "tsmc-august-sales-revenue"
+      ]
+    },
+    "question": "台積電營收超過觀察條件，禾伸堂增速仍差一步。成長各有快慢，下一步看毛利與股價能否跟上。",
+    "scope": "兩件營收驗證＋一件收盤時待公布｜2026-09-11(Fri)",
+    "date_range": "2026-09-07(Mon) 至 2026-09-11(Fri)",
+    "box_label": "主要衝突",
+    "footer_left": "台灣事件 × 2",
+    "footer_right": "全球事件 × 1｜截至台股收盤"
+  },
+  "slots": [
+    {
+      "role": "review-1",
+      "event_id": "tsmc-august-sales",
+      "evidence_claim_ids": [
+        "tsmc-august-sales-revenue"
+      ],
+      "section": "review",
+      "box_label": "消息之後",
+      "date_label": "2026-09-10(Thu)",
+      "time_label": null,
+      "tone": "light",
+      "headline": "台積電營收達標，供應商呢？",
+      "watch": "台積電營收超過觀察條件，先進製程需求有收入支持。設備、材料能分到多少，還要看各家訂單。",
+      "details": [
+        {
+          "label": "八月營收",
+          "text": "5,148.06億元，月增10.1%。"
+        },
+        {
+          "label": "上集條件",
+          "text": "4,798億元，這次超過。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "提高先進製程關注順位，供應商須另看訂單與獲利。"
+        },
+        {
+          "label": "下一個檢查點",
+          "text": "供應商法說：需求是否帶來更多訂單與獲利？"
+        }
+      ],
+      "footer_note": "營收達標後，仍要核對供應商的獲利與股價。"
+    },
+    {
+      "role": "review-2",
+      "event_id": "mlcc-august-revenue-checkpoint",
+      "evidence_claim_ids": [
+        "mlcc-holystone-august-revenue"
+      ],
+      "section": "review",
+      "box_label": "消息之後",
+      "date_label": "2026-09-07(Mon)",
+      "time_label": null,
+      "tone": "light",
+      "headline": "禾伸堂仍成長，增速差一步",
+      "watch": "禾伸堂八月營收年增33.22%，低於原先37%的要求。高階被動元件維持觀察，先等成長再加速。",
+      "details": [
+        {
+          "label": "八月營收",
+          "text": "14.4億元，年增33.22%。"
+        },
+        {
+          "label": "上集條件",
+          "text": "年增至少37%，並看三家公司同步成長。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "禾伸堂未達增速條件，高階MLCC維持觀察。"
+        },
+        {
+          "label": "下一個檢查點",
+          "text": "產品漲價能否留下毛利？後續營收能否加速？"
+        }
+      ],
+      "footer_note": "禾伸堂這一項條件落空，維持觀察。"
+    },
+    {
+      "role": "review-3-close",
+      "event_id": "us-august-cpi",
+      "evidence_claim_ids": [
+        "us-cpi-schedule"
+      ],
+      "section": "preview",
+      "box_label": "待驗收",
+      "date_label": "2026-09-11(Fri)",
+      "time_label": "官方排程：台灣時間20:30",
+      "tone": "dark",
+      "watch": "2026-09-11(Fri)台股收盤時，CPI尚未公布。公布後要把通膨與十年債殖利率一起看。",
+      "details": [
+        {
+          "label": "收盤截點",
+          "text": "當時尚未公布，這次先保留待驗證。"
+        },
+        {
+          "label": "壓力增加",
+          "text": "通膨加速、殖利率上行，高估值電子壓力增加。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "通膨降溫、殖利率回落，再看電子股買盤。"
+        },
+        {
+          "label": "下一個檢查點",
+          "text": "2026-09-14(Mon) 台股開盤後的反應。"
+        }
+      ],
+      "footer_note": "本張保留2026-09-11(Fri)台股收盤時觀點。"
+    }
+  ],
+  "review": {
+    "status": "approved",
+    "reviewers": [
+      "Codex",
+      "Claude Sonnet"
+    ],
+    "approved_at": "2026-09-11T13:56:14Z"
+  }
+}

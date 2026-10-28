@@ -1,0 +1,146 @@
+{
+  "_comment": "EP51 週三兩張單卡分角色驗收：每週對帳單只公開追蹤報酬與持倉揭露；本週族群榜以代表股承載輪動。",
+  "schema_version": 2,
+  "scopes": {
+    "weekly_scorecard": {
+      "allowed_canvas": [
+        [1080, 1920]
+      ],
+      "required_full_names": [
+        "欣興",
+        "日月光投控",
+        "南電",
+        "景碩",
+        "緯創",
+        "緯穎",
+        "英業達",
+        "技嘉",
+        "宏捷科"
+      ],
+      "forbidden_words": [
+        "平均報酬",
+        "主攻",
+        "Watch",
+        "Radar",
+        "觀察中",
+        "候補區",
+        "主力追蹤中",
+        "分級直讀權威池",
+        "本週報酬已含息",
+        "單次殖利率",
+        "pp",
+        "建議買",
+        "可以買",
+        "跟著我",
+        "進場訊號",
+        "目標價"
+      ],
+      "required_phrases": [
+        "每週對帳單",
+        "持倉",
+        "進出與停損紀律見本集 Podcast",
+        "過去績效不代表未來",
+        "非投資建議"
+      ],
+      "font_integrity": {
+        "declarations": "f8d915028b955c48f531629cdfe6d9ae712f5fa430d76ffb253afb8a4c688abd",
+        "localFonts": "2549ce0896cab465f69a97fa917f70a5978e68f74fe902151db07e4f76f3face",
+        "platformFonts": "124d2afefcd2bdcc0d1705acda30346bb5461a75471d382e774b2bc2febcf5f0",
+        "remoteResources": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "systemFontFiles": []
+      },
+      "check_balance": false
+    },
+    "sector_board": {
+      "allowed_canvas": [
+        [1080, 1080]
+      ],
+      "required_full_names": [
+        "晶宏",
+        "精測",
+        "AMAX-KY",
+        "雙鴻",
+        "永擎",
+        "全新",
+        "倉和",
+        "欣興",
+        "竑騰",
+        "藥華藥"
+      ],
+      "forbidden_words": [
+        "官方分類",
+        "Top40",
+        "Top 40",
+        "Top50",
+        "Top 50",
+        "前四十",
+        "前五十",
+        "只有",
+        "pp",
+        "池子",
+        "名單外",
+        "建議買",
+        "可以買",
+        "跟著我",
+        "進場訊號",
+        "目標價",
+        "這三天還站著的是誰",
+        "其他電子",
+        "電腦及週邊設備",
+        "通信網路",
+        "電子零組件",
+        "生技醫療"
+      ],
+      "required_phrases": [
+        "本週族群榜",
+        "三日強勢分散，多點輪動",
+        "價格前段",
+        "壓力端",
+        "十檔產品分屬不同子鏈；價格同向不等於同一主線。",
+        "2026-09-03(Thu) 收盤再看價格前段能否續強，以及欣興是否脫離壓力列。",
+        "條長＝同一尺度的絕對漲跌幅",
+        "全市場普通股",
+        "非投資建議"
+      ],
+      "font_integrity": {
+        "declarations": "1b61a6a813f49562afe7f9060518d8cba826555b86017de12e861faa26438664",
+        "localFonts": "27f3d16553b160c0d5d3d4b6d16ce8715e0082f445cf5be95b22898ad1386402",
+        "platformFonts": "5df5ebac8015eb3bfcb170305f95b4a8740c6b8f4759ca966086c3c13421a33b",
+        "remoteResources": "6a454be7a5d36a22b0f7f03b29f8deb829bc23d623cf2a2ff20fbd14a2ae430a",
+        "systemFontFiles": [
+          {
+            "postScriptNames": [
+              "PingFangTC-Regular"
+            ],
+            "path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+            "sha256": "9ff3ce9439fe285cdabb46f9ceb46b1ac58f1ca07e6f4a764e8286db621a0af9"
+          }
+        ]
+      },
+      "check_balance": false,
+      "font_size": {
+        "body_min_px": 18,
+        "annotation_min_px": 14,
+        "annotation_selectors": [
+          ".meta",
+          ".foot",
+          ".boundary",
+          ".r .no",
+          ".r .tg",
+          ".r .tg b"
+        ],
+        "ignore_selectors": [
+          ".wm",
+          ".watermark",
+          "[data-decor]"
+        ],
+        "locked_exemptions": []
+      }
+    }
+  },
+  "rhythm_groups": [],
+  "standalone_html": [
+    "每週對帳單/EP51-每週對帳單-2026-09-01.html",
+    "本週族群榜/EP51-本週族群榜-2026-09-02.html"
+  ]
+}

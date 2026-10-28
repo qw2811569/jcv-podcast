@@ -1,0 +1,35 @@
+✔ R067 check waits only for Claude; no log/archive index/live writes (2379.315032ms)
+✔ R067 append-only overlay routes R064/R066/direct readers to new card; calls/contracts unchanged (3268.427958ms)
+✔ R067 every candidate, before archive, protected original, live and seal mutation BLOCKs (4716.002297ms)
+✔ R067 pending mixed old/new bytes BLOCK normal resolver; recovery resumes, third bytes do not (2709.038094ms)
+✔ R067 deleted/truncated journal and self-rehashed seal cannot fall back (2000.846854ms)
+✖ R067 wrong review subject, ruling line, published metadata or changed stock data BLOCK before write (3906.544235ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19955.92322
+
+✖ failing tests:
+
+test at podcast/tools/ep62-reselection.test.mjs:655:1
+✖ R067 wrong review subject, ruling line, published metadata or changed stock data BLOCK before write (3906.544235ms)
+  AssertionError [ERR_ASSERTION]: ruling
+  + actual - expected
+  
+  + 'APPLIED'
+  - 'BLOCKED'
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/ep62-reselection.test.mjs:662:10)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'APPLIED',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

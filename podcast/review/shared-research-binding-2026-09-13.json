@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "fixture_only": true,
+  "receipts": [
+    {
+      "slot": "wed",
+      "phase": "research",
+      "role": "shared_research",
+      "path": "ep55/cowork/shared-research.json",
+      "sha256": "2d212d5a7f553042a94a0927414c1706fd5174ab0e2051a7049ee8c40ec89eef",
+      "bytes": 248,
+      "producer_lane": "none",
+      "checker_ok": true,
+      "drift_blocked": true
+    },
+    {
+      "slot": "wed",
+      "phase": "writing",
+      "role": "shared_research",
+      "path": "ep55/cowork/shared-research.json",
+      "sha256": "2d212d5a7f553042a94a0927414c1706fd5174ab0e2051a7049ee8c40ec89eef",
+      "bytes": 248,
+      "producer_lane": "none",
+      "checker_ok": true,
+      "drift_blocked": true
+    },
+    {
+      "slot": "fri",
+      "phase": "research",
+      "role": "shared_research",
+      "path": "ep55/cowork/shared-research.json",
+      "sha256": "757c3891f1effab3abba1f3a52defc272b506613a637bc4764bcc3aee00711e3",
+      "bytes": 248,
+      "producer_lane": "none",
+      "checker_ok": true,
+      "drift_blocked": true
+    },
+    {
+      "slot": "fri",
+      "phase": "writing",
+      "role": "shared_research",
+      "path": "ep55/cowork/shared-research.json",
+      "sha256": "757c3891f1effab3abba1f3a52defc272b506613a637bc4764bcc3aee00711e3",
+      "bytes": 248,
+      "producer_lane": "none",
+      "checker_ok": true,
+      "drift_blocked": true
+    }
+  ]
+}

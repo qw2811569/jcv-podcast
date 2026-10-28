@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "path": "data/strategy-evaluation/q3-confirmation-shadow-live-amendments.jsonl",
+  "rows": 1,
+  "sha256": "5698d034ac50f4264350551865aa41cfa8082aeb27b15f90f1fffcb33d0f847c",
+  "readback": {
+    "status": "ANNOTATED",
+    "live_comparison": {
+      "schema_version": "q3-confirmation-shadow-live-amendment/v1",
+      "experiment_id": "q3-confirmation-refill-shadow-v1",
+      "episode": "ep62",
+      "ruling": "R066",
+      "registered_at": "2026-10-11T05:25:31.499Z",
+      "entry_sha256": "72a992f8996e14839e95a60b49d45385e8ee0103531f061cd88c0f682ce202d3",
+      "promotion_sha256": "3d6a1631d5b1a31865907d20bdfe213b3b13dbd3f11ab0e638fc399cf2cfa263",
+      "experiment_live_codes": [
+        "4979",
+        "2449"
+      ],
+      "current_public_live_codes": [
+        "4979",
+        "6488"
+      ],
+      "paired_comparator": "original_frozen_experiment_live",
+      "explanation": "arms.live and paired_utility_delta replay the original frozen experiment (4979/2449); current public Q3 (4979/6488) is disclosed separately, never substituted.",
+      "original_issuance_ref": {
+        "path": "data/card-jobs/ep62/reselection-versions/dbd42785cf4a9a8aaf3b33b18b6f69d0369dcd22182dc8c94282ccda8440cc0b/originals/ep62/q3-confirmation-shadow-issuance.json",
+        "sha256": "7a12d6fd57caf753a0b9b72917d689189df67b75f5eab84794bd60b50620861e"
+      },
+      "original_population_ref": {
+        "path": "data/card-jobs/ep62/reselection-versions/dbd42785cf4a9a8aaf3b33b18b6f69d0369dcd22182dc8c94282ccda8440cc0b/originals/ep62/q3-confirmation-shadow-population.json",
+        "sha256": "ae476cf527543d28603ebbac61139555075d1d11aacebb67b4b8946bda47945b"
+      }
+    }
+  }
+}

@@ -1,0 +1,1391 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "action": "cache-only",
+        "freeze": null,
+        "reason": "prefetched",
+        "report": "preview-only",
+        "updateLatest": true,
+        "writeVersion": true
+      },
+      "id": "tue-prefetch-ok",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-13"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "prefetch"
+      }
+    },
+    {
+      "expected": {
+        "action": "cache-only",
+        "freeze": null,
+        "reason": "prefetched",
+        "report": "preview-only",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "tue-prefetch-cached-not-newer",
+      "input": {
+        "candidate": {
+          "cached": true,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-13"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa"
+        },
+        "mode": "prefetch"
+      }
+    },
+    {
+      "expected": {
+        "action": "keep-previous",
+        "freeze": null,
+        "reason": "fetch-timeout",
+        "report": "delayed",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "tue-prefetch-timeout",
+      "input": {
+        "candidate": null,
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-13"
+        },
+        "fetchError": "timeout",
+        "latest": null,
+        "mode": "prefetch"
+      }
+    },
+    {
+      "expected": {
+        "action": "keep-previous",
+        "freeze": null,
+        "reason": "fetch-login-html",
+        "report": "delayed",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "tue-prefetch-login-html",
+      "input": {
+        "candidate": null,
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-13"
+        },
+        "fetchError": "login-html",
+        "latest": null,
+        "mode": "prefetch"
+      }
+    },
+    {
+      "expected": {
+        "action": "freeze-new",
+        "freeze": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "reason": "frozen",
+        "report": "ready",
+        "updateLatest": true,
+        "writeVersion": true
+      },
+      "id": "wed-freeze-new",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa"
+        },
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reuse-frozen",
+        "freeze": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "reason": "already-frozen",
+        "report": "ready",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-same-as-frozen",
+      "input": {
+        "candidate": {
+          "cached": true,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": {
+            "marketTradeDate": "2026-10-14",
+            "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "releaseId": "20261014-1830-bbbbbbbb"
+          },
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "freeze-new",
+        "freeze": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "releaseId": "20261014-2000-cccccccc"
+        },
+        "reason": "frozen",
+        "report": "ready",
+        "updateLatest": true,
+        "writeVersion": true
+      },
+      "id": "wed-freeze-replaces-unconsumed",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "releaseId": "20261014-2000-cccccccc",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": {
+            "marketTradeDate": "2026-10-14",
+            "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "releaseId": "20261014-1830-bbbbbbbb"
+          },
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reject",
+        "freeze": null,
+        "reason": "stale-trade-date",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-stale-tuesday-packet",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa"
+        },
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reject",
+        "freeze": null,
+        "reason": "future-trade-date",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-future-date",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-13"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reject",
+        "freeze": null,
+        "reason": "status-stale",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-status-stale",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "stale"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reject",
+        "freeze": null,
+        "reason": "status-unknown",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-status-unknown",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "unknown"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reject",
+        "freeze": null,
+        "reason": "sha-mismatch",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-sha-mismatch",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": false
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reject",
+        "freeze": null,
+        "reason": "schema-invalid",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-schema-invalid",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": false,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reject",
+        "freeze": null,
+        "reason": "judgment-mismatch",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-judgment-mismatch",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "freeze-new",
+        "freeze": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "reason": "frozen",
+        "report": "ready",
+        "updateLatest": true,
+        "writeVersion": true
+      },
+      "id": "wed-freeze-judgment-match",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reject",
+        "freeze": null,
+        "reason": "coverage-incomplete",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-coverage-incomplete",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": false,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reject",
+        "freeze": null,
+        "reason": "scenarios-missing",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-scenarios-missing",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": false,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reject",
+        "freeze": null,
+        "reason": "sha-mismatch",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-first-failure-wins",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": false,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": false
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "keep-previous",
+        "freeze": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "reason": "fetch-network",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-fetch-error-keeps-frozen",
+      "input": {
+        "candidate": null,
+        "episode": {
+          "consumed": false,
+          "frozen": {
+            "marketTradeDate": "2026-10-14",
+            "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "releaseId": "20261014-1830-bbbbbbbb"
+          },
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": "network",
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reuse-frozen",
+        "freeze": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "reason": "no-candidate",
+        "report": "ready",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-no-candidate-with-frozen",
+      "input": {
+        "candidate": null,
+        "episode": {
+          "consumed": false,
+          "frozen": {
+            "marketTradeDate": "2026-10-14",
+            "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "releaseId": "20261014-1830-bbbbbbbb"
+          },
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "keep-previous",
+        "freeze": null,
+        "reason": "no-candidate",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "wed-freeze-no-candidate-without-frozen",
+      "input": {
+        "candidate": null,
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reuse-frozen",
+        "freeze": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "reason": "consumed",
+        "report": "ready",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "consumed-ignores-newer",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "releaseId": "20261014-2000-cccccccc",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": true,
+          "frozen": {
+            "marketTradeDate": "2026-10-14",
+            "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "releaseId": "20261014-1830-bbbbbbbb"
+          },
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reuse-frozen",
+        "freeze": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "reason": "repair-frozen-version",
+        "report": "ready",
+        "updateLatest": false,
+        "writeVersion": true
+      },
+      "id": "consumed-repairs-missing-version",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": true,
+          "frozen": {
+            "marketTradeDate": "2026-10-14",
+            "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "releaseId": "20261014-1830-bbbbbbbb"
+          },
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reject",
+        "freeze": null,
+        "reason": "consumed-without-frozen",
+        "report": "blocked",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "consumed-without-frozen",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": true,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": null,
+        "mode": "freeze"
+      }
+    },
+    {
+      "expected": {
+        "action": "reuse-frozen",
+        "freeze": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "reason": "consumed",
+        "report": "ready",
+        "updateLatest": false,
+        "writeVersion": false
+      },
+      "id": "consumed-prefetch-fetch-error",
+      "input": {
+        "candidate": null,
+        "episode": {
+          "consumed": true,
+          "frozen": {
+            "marketTradeDate": "2026-10-14",
+            "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "releaseId": "20261014-1830-bbbbbbbb"
+          },
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": "forbidden",
+        "latest": null,
+        "mode": "prefetch"
+      }
+    },
+    {
+      "expected": {
+        "action": "cache-only",
+        "freeze": null,
+        "reason": "prefetched",
+        "report": "preview-only",
+        "updateLatest": true,
+        "writeVersion": true
+      },
+      "id": "same-day-later-release-is-newer",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "releaseId": "20261014-2000-cccccccc",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "mode": "prefetch"
+      }
+    },
+    {
+      "expected": {
+        "action": "cache-only",
+        "freeze": null,
+        "reason": "prefetched",
+        "report": "preview-only",
+        "updateLatest": false,
+        "writeVersion": true
+      },
+      "id": "same-time-different-commit-not-newer",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "releaseId": "20261014-1830-dddddddd",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb"
+        },
+        "mode": "prefetch"
+      }
+    }
+  ],
+  "generator": "industry-map/test/oracle/import_plan_oracle.py",
+  "invalid": [
+    {
+      "id": "bad-mode",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa"
+        },
+        "mode": "record"
+      }
+    },
+    {
+      "id": "bad-expected-date",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026/10/14"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa"
+        },
+        "mode": "freeze"
+      }
+    },
+    {
+      "id": "bad-release-id",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "2026-10-14",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa"
+        },
+        "mode": "freeze"
+      }
+    },
+    {
+      "id": "bad-sha",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "ABC",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa"
+        },
+        "mode": "freeze"
+      }
+    },
+    {
+      "id": "unknown-status",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "green"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": null,
+        "latest": {
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa"
+        },
+        "mode": "freeze"
+      }
+    },
+    {
+      "id": "candidate-and-error",
+      "input": {
+        "candidate": {
+          "cached": false,
+          "checks": {
+            "coverageComplete": true,
+            "requiredScenariosPresent": true,
+            "schemaValid": true,
+            "shaMatch": true
+          },
+          "judgmentSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "marketTradeDate": "2026-10-14",
+          "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "releaseId": "20261014-1830-bbbbbbbb",
+          "status": "ok"
+        },
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": "timeout",
+        "latest": {
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa"
+        },
+        "mode": "freeze"
+      }
+    },
+    {
+      "id": "unknown-fetch-error",
+      "input": {
+        "candidate": null,
+        "episode": {
+          "consumed": false,
+          "frozen": null,
+          "id": "ep63"
+        },
+        "expected": {
+          "judgmentSha256": null,
+          "marketTradeDate": "2026-10-14"
+        },
+        "fetchError": "dns",
+        "latest": {
+          "marketTradeDate": "2026-10-13",
+          "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "releaseId": "20261013-1830-aaaaaaaa"
+        },
+        "mode": "freeze"
+      }
+    }
+  ],
+  "isNewer": [
+    [
+      {
+        "marketTradeDate": "2026-10-14",
+        "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "releaseId": "20261014-1830-bbbbbbbb"
+      },
+      {
+        "marketTradeDate": "2026-10-13",
+        "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "releaseId": "20261013-1830-aaaaaaaa"
+      },
+      true
+    ],
+    [
+      {
+        "marketTradeDate": "2026-10-13",
+        "packetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "releaseId": "20261013-1830-aaaaaaaa"
+      },
+      {
+        "marketTradeDate": "2026-10-14",
+        "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "releaseId": "20261014-1830-bbbbbbbb"
+      },
+      false
+    ],
+    [
+      {
+        "marketTradeDate": "2026-10-14",
+        "packetSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "releaseId": "20261014-2000-cccccccc"
+      },
+      {
+        "marketTradeDate": "2026-10-14",
+        "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "releaseId": "20261014-1830-bbbbbbbb"
+      },
+      true
+    ],
+    [
+      {
+        "marketTradeDate": "2026-10-14",
+        "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "releaseId": "20261014-1830-bbbbbbbb"
+      },
+      {
+        "marketTradeDate": "2026-10-14",
+        "packetSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "releaseId": "20261014-2000-cccccccc"
+      },
+      false
+    ],
+    [
+      {
+        "marketTradeDate": "2026-10-14",
+        "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "releaseId": "20261014-1830-bbbbbbbb"
+      },
+      {
+        "marketTradeDate": "2026-10-14",
+        "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "releaseId": "20261014-1830-bbbbbbbb"
+      },
+      false
+    ],
+    [
+      {
+        "marketTradeDate": "2026-10-14",
+        "packetSha256": "9999999999999999999999999999999999999999999999999999999999999999",
+        "releaseId": "20261014-1830-dddddddd"
+      },
+      {
+        "marketTradeDate": "2026-10-14",
+        "packetSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "releaseId": "20261014-1830-bbbbbbbb"
+      },
+      false
+    ]
+  ],
+  "schema": "imap.import-plan-cases/v1"
+}

@@ -1,0 +1,5605 @@
+{
+  "schema": "voice-lexicon-candidates/1",
+  "episode": "ep57",
+  "status": "GAP",
+  "auto_promote": false,
+  "gate_changes": false,
+  "policy": {
+    "refusal": "script_distinct_episodes >= 3 AND transcript_total == 0",
+    "own_word": "script_total == 0 AND spontaneous_distinct_episodes >= 3",
+    "scope": "既有工具監測詞＋明示額外詞；不是自由新詞探勘。「從沒寫／錄音零次」只指截至本集的 eligible 成對語料，不是全頻道歷史斷言",
+    "approval": "依 R036 由 Cowork 核可並維護詞庫，遵守本人既有裁決；Code 只維護測試與接線，不得自動新增 error 禁詞"
+  },
+  "corpus": {
+    "through_episode": 57,
+    "eligible_episodes": [
+      "ep33",
+      "ep35",
+      "ep36",
+      "ep39",
+      "ep42",
+      "ep44",
+      "ep45",
+      "ep46",
+      "ep47",
+      "ep48",
+      "ep49",
+      "ep50",
+      "ep51",
+      "ep54",
+      "ep56"
+    ],
+    "excluded": [
+      {
+        "episode": "ep28",
+        "reason": "無 draft.md（staged 需 --include-staged）"
+      },
+      {
+        "episode": "ep29",
+        "reason": "無 draft.md（staged 需 --include-staged）"
+      },
+      {
+        "episode": "ep30",
+        "reason": "無逐字稿"
+      },
+      {
+        "episode": "ep32",
+        "reason": "無逐字稿"
+      },
+      {
+        "episode": "ep34",
+        "reason": "無逐字稿"
+      },
+      {
+        "episode": "ep37",
+        "reason": "無逐字稿"
+      },
+      {
+        "episode": "ep38",
+        "reason": "無 draft.md（staged 需 --include-staged）"
+      },
+      {
+        "episode": "ep40",
+        "reason": "無逐字稿"
+      },
+      {
+        "episode": "ep41",
+        "reason": "無逐字稿"
+      },
+      {
+        "episode": "ep43",
+        "reason": "無 draft.md（staged 需 --include-staged）"
+      },
+      {
+        "episode": "ep53",
+        "reason": "無 draft.md（staged 需 --include-staged）"
+      },
+      {
+        "episode": "ep55",
+        "reason": "無 draft.md（staged 需 --include-staged）"
+      },
+      {
+        "episode": "ep57",
+        "reason": "無 draft.md（staged 需 --include-staged）"
+      },
+      {
+        "episode": "ep31",
+        "reason": "訪談講者未分離，不作奎叔詞彙歸屬"
+      },
+      {
+        "episode": "ep52",
+        "reason": "上架音檔可能含廣告，未分離前不進歸屬"
+      }
+    ],
+    "sources": [
+      {
+        "episode": "ep31",
+        "script": {
+          "path": "ep31/draft.md",
+          "bytes": 7098,
+          "sha256": "ddf68516404ac56c40e354aa82678f8f24455669c015bc28667079f5eb23dbb5"
+        },
+        "transcript": {
+          "path": "ep31/ep31-逐字稿.md",
+          "bytes": 25883,
+          "sha256": "04926ed9fac5d13c1b9c8035bdad88443c16b82aa8220d6428ef665b8b9d900a"
+        },
+        "baseline": "current_draft_unverified_at_recording",
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 4.0068,
+        "eligible": false,
+        "exclusion_reasons": [
+          "訪談講者未分離，不作奎叔詞彙歸屬"
+        ]
+      },
+      {
+        "episode": "ep33",
+        "script": {
+          "path": "ep33/draft.md",
+          "bytes": 20767,
+          "sha256": "e2f9459780f0e64e2e837e1c649a40cbfb7bdee5183c2bf33ace89019741f068"
+        },
+        "transcript": {
+          "path": "ep33/ep33-逐字稿.md",
+          "bytes": 27265,
+          "sha256": "1328d27a86cef4a45dfdbd7efe4028e936a8505aaa1a3d3d1a7f335390121b36"
+        },
+        "baseline": "current_draft_unverified_at_recording",
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.3362,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep35",
+        "script": {
+          "path": "ep35/draft.md",
+          "bytes": 11292,
+          "sha256": "25b472abde4f353b3a357b876a1eac43c3cc78bf225e1c0eedbb20764ad85059"
+        },
+        "transcript": {
+          "path": "ep35/ep35-逐字稿.md",
+          "bytes": 19187,
+          "sha256": "4daf674c331b9e7bb9bdebedf5f56057df434010a427eebaf70bf77088fcaa04"
+        },
+        "baseline": "current_draft_unverified_at_recording",
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.7638,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep36",
+        "script": {
+          "path": "ep36/draft.md",
+          "bytes": 15295,
+          "sha256": "e2a35f5f363e2f7cc98ae0c6d1339b7f8a4a002a45a116f6364df4369fc617ab"
+        },
+        "transcript": {
+          "path": "ep36/ep36-逐字稿.md",
+          "bytes": 21110,
+          "sha256": "b33f023bc16b893a98f3fd0ffb4998b3608e4fd6d0281b9870a0617617463b81"
+        },
+        "baseline": "current_draft_unverified_at_recording",
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.2886,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep39",
+        "script": {
+          "path": "ep39/draft.md",
+          "bytes": 16275,
+          "sha256": "586ca25a73b62554db2a71c9d439ce042678da98bae8964c7e126c11f10081c0"
+        },
+        "transcript": {
+          "path": "ep39/ep39-逐字稿.md",
+          "bytes": 27881,
+          "sha256": "6f3d09cb64ea3d36311c7d1b116028818c15b01068ddeac43f7cd8bcc719081e"
+        },
+        "baseline": "matches_recording_binding_draft",
+        "recording-binding.json": {
+          "path": "ep39/recording-binding.json",
+          "bytes": 2194,
+          "sha256": "dae286b3c13f6d900eef6f47b565d312017a59aa910b25aaaf7cc17d8c4af4e3"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.7342,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep42",
+        "script": {
+          "path": "ep42/draft.md",
+          "bytes": 22502,
+          "sha256": "726c98fd0eeeae444f666ac7cff6f54fe3c16278d13259308204a44ece93d992"
+        },
+        "transcript": {
+          "path": "ep42/ep42-逐字稿.md",
+          "bytes": 27833,
+          "sha256": "7c250e1ece723cd7b32ac3b2c346a5eed817b1d50eecc458939ddb3fdca0fc71"
+        },
+        "baseline": "matches_recording_binding_draft",
+        "recording-binding.json": {
+          "path": "ep42/recording-binding.json",
+          "bytes": 2541,
+          "sha256": "9028c91836560f0acc83d6f658146f67dcea423c956fcba15891dabc33c871ee"
+        },
+        "recording-corrections.md": {
+          "path": "ep42/recording-corrections.md",
+          "bytes": 5840,
+          "sha256": "aefeb4891f2b831d4892c80b65e0f640fb35de1c9867d2feb34b979105e8c12d"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.0657,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep44",
+        "script": {
+          "path": "ep44/draft.md",
+          "bytes": 13259,
+          "sha256": "a307a9ff61a9adcc0db52b334d5e4fd978fff935da92b4338f1786dae1bdc47d"
+        },
+        "transcript": {
+          "path": "ep44/ep44-逐字稿.md",
+          "bytes": 22801,
+          "sha256": "4ebe2a6cd0132b41897b8fffd526c851abbc14bd5245976f9b25f0d8ff4ef8f6"
+        },
+        "baseline": "matches_recording_binding_draft",
+        "recording-binding.json": {
+          "path": "ep44/recording-binding.json",
+          "bytes": 2318,
+          "sha256": "9bb1682f0a389b1a9e730d7b313d6eb27c956446d295b3491358acec90b2c71e"
+        },
+        "recording-corrections.md": {
+          "path": "ep44/recording-corrections.md",
+          "bytes": 3849,
+          "sha256": "ee7afa959217c80b1ee31d116e94ca285cecec208ae75ea6c4bf26d375d70be9"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.2157,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep45",
+        "script": {
+          "path": "ep45/draft.md",
+          "bytes": 19997,
+          "sha256": "3eb8b7187cbe0f2e8c331e1c17fbef6a578a0f1d6ee3b66b9d630d00bca1c2f1"
+        },
+        "transcript": {
+          "path": "ep45/ep45-逐字稿.md",
+          "bytes": 28842,
+          "sha256": "405781580faa7005e887e99bfc769ed8650cbdc6fd4e7ba0be22a141865d91c2"
+        },
+        "baseline": "matches_recording_binding_draft",
+        "recording-binding.json": {
+          "path": "ep45/recording-binding.json",
+          "bytes": 1419,
+          "sha256": "c5c9ddcc0ec89742efd42c809b57b0247856365f856852379d5490d637bc4dbc"
+        },
+        "recording-corrections.md": {
+          "path": "ep45/recording-corrections.md",
+          "bytes": 3091,
+          "sha256": "7adf29b5bfaf87f65f123eb127545ef997c83e53f107d736a3d2e04b524b7fd7"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.205,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep46",
+        "script": {
+          "path": "ep46/draft.md",
+          "bytes": 18067,
+          "sha256": "095b098ccb470fe54ac624e5454000fda1419e540777195aa443f6a69095ed85"
+        },
+        "transcript": {
+          "path": "ep46/ep46-逐字稿.md",
+          "bytes": 32672,
+          "sha256": "0e5ed257f8e7b73744dd5753dc904ab3383daa2656c28de7eb46eb378ea12170"
+        },
+        "baseline": "matches_recording_binding_draft",
+        "recording-binding.json": {
+          "path": "ep46/recording-binding.json",
+          "bytes": 6353,
+          "sha256": "32fbaf8866ad0e9142c4639e1cc7f0387ca468c25ca92a624e93c1e49e0165f4"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.4849,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep47",
+        "script": {
+          "path": "ep47/draft.md",
+          "bytes": 14913,
+          "sha256": "e10b24354d4d0fc6eae3f942da9da3621f43fdb39d01b3beaf32e20d8af5c5d5"
+        },
+        "transcript": {
+          "path": "ep47/ep47-逐字稿.md",
+          "bytes": 21763,
+          "sha256": "49afdcbdf4da3fb4598220563850935f070442319f49e5d9a86cfe22897c5ae7"
+        },
+        "baseline": "matches_recording_binding_draft",
+        "recording-binding.json": {
+          "path": "ep47/recording-binding.json",
+          "bytes": 2036,
+          "sha256": "283cb2b2f7aedb999f42d8bac4afb14d9874bfcee42600072be7a3db0b620ed9"
+        },
+        "recording-corrections.md": {
+          "path": "ep47/recording-corrections.md",
+          "bytes": 639,
+          "sha256": "f15d553ba1a8987373bfeb9b978abcd96e887786856bfec06687c06fc125060a"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.2628,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep48",
+        "script": {
+          "path": "ep48/draft.md",
+          "bytes": 22780,
+          "sha256": "c78f00144aaefd03d4ed347432774f7f74a495a902e0fd1974e123d9fd29ee12"
+        },
+        "transcript": {
+          "path": "ep48/ep48-逐字稿.md",
+          "bytes": 26869,
+          "sha256": "d672d64d158790d1c9a198bcfff12fa6ccf29c2b711a9373a1d1f27c14a0d8fe"
+        },
+        "baseline": "matches_recording_binding_draft",
+        "recording-binding.json": {
+          "path": "ep48/recording-binding.json",
+          "bytes": 50950,
+          "sha256": "ae05c370280502ee8c02ab213c06bd8114050652790445c6a82b33ab57c51ec7"
+        },
+        "recording-corrections.md": {
+          "path": "ep48/recording-corrections.md",
+          "bytes": 2530,
+          "sha256": "c56efcfa11c3d28f5dadd90270bf405b0c4f14ea039bcf278cdc4b78c8834af5"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.0536,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep49",
+        "script": {
+          "path": "ep49/draft.md",
+          "bytes": 13745,
+          "sha256": "5654e8b155a8f49cf70cde2110625d43a401a459b94556c58cfad455a8c5c70b"
+        },
+        "transcript": {
+          "path": "ep49/ep49-逐字稿.md",
+          "bytes": 27585,
+          "sha256": "d2dbd7906077086cfc163021ddf97f3e212f93ba271b6f2f20116e5282fdaab2"
+        },
+        "baseline": "matches_recording_binding_draft",
+        "recording-binding.json": {
+          "path": "ep49/recording-binding.json",
+          "bytes": 2231,
+          "sha256": "f3aa50cef3802495b2ad2bcb6fccc23a20aba11828ce153addd6a9a5197be033"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.7854,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep50",
+        "script": {
+          "path": "ep50/draft.md",
+          "bytes": 12754,
+          "sha256": "46464d8a57f4e1cd098f072153e2592ba34a8a3ddb7b08902a6e44e44cd59026"
+        },
+        "transcript": {
+          "path": "ep50/ep50-逐字稿.md",
+          "bytes": 26955,
+          "sha256": "4360923473269b91cac5faef5a6601a77641f93bf07dd1d1db439f9054f6ba93"
+        },
+        "baseline": "matches_recording_binding_draft",
+        "recording-binding.json": {
+          "path": "ep50/recording-binding.json",
+          "bytes": 24718,
+          "sha256": "662c0ee79f5e4c1d0fb2a8dbb58c91f3b6c61be31a42a3495d9da98c1a0e9f7f"
+        },
+        "recording-corrections.md": {
+          "path": "ep50/recording-corrections.md",
+          "bytes": 5180,
+          "sha256": "1b7a9166b17b5dafbe4ac4b79286828b38f19b2f2baf4813f6c52ab053013cb5"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.9683,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep51",
+        "script": {
+          "path": "ep51/draft.md",
+          "bytes": 8381,
+          "sha256": "c3db3ab3ac942770f68f6c6d4b2b75801c80ee57aad33d86a857b9defc052158"
+        },
+        "transcript": {
+          "path": "ep51/ep51-逐字稿.md",
+          "bytes": 31579,
+          "sha256": "d1a65cc10b0250a81513380c84b18979ee629ccdf5ddc90469e6990c30b981ff"
+        },
+        "baseline": "matches_recording_binding_draft",
+        "recording-binding.json": {
+          "path": "ep51/recording-binding.json",
+          "bytes": 3429,
+          "sha256": "024f996a9f662f8dd0dadd98a7f4d37c51e191d27db6dfa3e00cfb838ef00c3d"
+        },
+        "recording-corrections.md": {
+          "path": "ep51/recording-corrections.md",
+          "bytes": 763,
+          "sha256": "87486e0446d797e696168d75697848654fa330b5bb76d446a3eb90ed1aaf3176"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 2.9157,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep52",
+        "script": {
+          "path": "ep52/draft.md",
+          "bytes": 9078,
+          "sha256": "3d757eb94b831f224f32a4deb8ddbfb0cbfe62f7d392292b147d0d0ddc19421b"
+        },
+        "transcript": {
+          "path": "ep52/ep52-逐字稿.md",
+          "bytes": 29933,
+          "sha256": "689533e94c67032a8f87a5d7ebc28636f360f4c063dab6b2ec86d204a173ec12"
+        },
+        "baseline": "current_draft_unverified_at_recording",
+        "published-audio-source.json": {
+          "path": "ep52/published-audio-source.json",
+          "bytes": 1296,
+          "sha256": "c177cab3b9789aba163f5e93000f723c63de40d37e97bb925876b1b0eb60ce12"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 2.4907,
+        "eligible": false,
+        "exclusion_reasons": [
+          "上架音檔可能含廣告，未分離前不進歸屬"
+        ]
+      },
+      {
+        "episode": "ep54",
+        "script": {
+          "path": "ep54/draft.md",
+          "bytes": 20947,
+          "sha256": "e0660264a9bfdf42635b3d16805ff46e9a5f39edf8a75f50074ffabb4755629b"
+        },
+        "transcript": {
+          "path": "ep54/ep54-逐字稿.md",
+          "bytes": 27901,
+          "sha256": "edd91da7d25cbabc0430809c5c57c0496e246f643a03c6368937e07fafb03627"
+        },
+        "baseline": "matches_recording_binding_draft",
+        "recording-binding.json": {
+          "path": "ep54/recording-binding.json",
+          "bytes": 5890,
+          "sha256": "912820ec2796990bce1da063a42e09f3af01fea3cb06005755b011eb6c930ea8"
+        },
+        "recording-corrections.md": {
+          "path": "ep54/recording-corrections.md",
+          "bytes": 11806,
+          "sha256": "cca7d4772c060941870bbe653062c48e04fe7342ee51efb50598b3cf6a247528"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.1486,
+        "eligible": true,
+        "exclusion_reasons": []
+      },
+      {
+        "episode": "ep56",
+        "script": {
+          "path": "ep56/draft.md",
+          "bytes": 31025,
+          "sha256": "109716a6120a7bf8ab20e0e4e0c6ab9e22bfe9d745421ad409afbeff9f2d6465"
+        },
+        "transcript": {
+          "path": "ep56/ep56-逐字稿.md",
+          "bytes": 22256,
+          "sha256": "ba75e0deb2e1078576682de620ceda5427ab24f40e64a132787f701070253323"
+        },
+        "baseline": "matches_recording_binding_draft",
+        "recording-binding.json": {
+          "path": "ep56/recording-binding.json",
+          "bytes": 5906,
+          "sha256": "fa10a83c79cd603b9a5d3728ff7ea552afe4c062375ce9e0623060306af50ba1"
+        },
+        "recording-corrections.md": {
+          "path": "ep56/recording-corrections.md",
+          "bytes": 2600,
+          "sha256": "e9891be8ba75f1f0490c2bafc5ca993abba5abb276151885a697ca860eedf12d"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 0.5924,
+        "eligible": true,
+        "exclusion_reasons": []
+      }
+    ]
+  },
+  "methods": [
+    {
+      "path": "tools/voice-lexicon-attribution.py",
+      "bytes": 9135,
+      "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+    },
+    {
+      "path": "tools/script-vs-delivery.py",
+      "bytes": 18155,
+      "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+    },
+    {
+      "path": "tools/voice-lexicon-candidates.py",
+      "bytes": 11873,
+      "sha256": "04185f2617acd757bdd09c9b2db9a84e2d73db4a5a1fb5248e0ad789ff198971"
+    }
+  ],
+  "monitored_terms": [
+    "我覺得",
+    "其實",
+    "基本上",
+    "真的",
+    "沒辦法",
+    "我相信",
+    "講一下",
+    "看一下",
+    "老實說",
+    "坦白講",
+    "說真的",
+    "齁",
+    "有趣",
+    "漂亮",
+    "開心",
+    "嚇到",
+    "慘",
+    "猛",
+    "扯",
+    "誇張",
+    "痛苦",
+    "舒服",
+    "難看",
+    "分點",
+    "主力",
+    "出貨",
+    "表態",
+    "發動",
+    "下車",
+    "埋伏",
+    "惜售",
+    "偷偷收貨",
+    "量縮反彈",
+    "枯竭",
+    "人道走廊",
+    "隔日沖",
+    "對做",
+    "箱形整理",
+    "毛利率",
+    "本益比",
+    "業外",
+    "歸母淨利",
+    "基期",
+    "除息",
+    "法說",
+    "財報",
+    "各位好",
+    "大家好",
+    "非投資建議",
+    "不報明牌",
+    "觀念分享",
+    "用散戶視角",
+    "與大戶座談",
+    "韭菜之力",
+    "買進就漲停",
+    "我手上"
+  ],
+  "candidates": [
+    {
+      "word": "我相信",
+      "kind": "own_word_candidate",
+      "script_episodes": [],
+      "spontaneous_episodes": [
+        "ep33",
+        "ep35",
+        "ep36",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep54"
+      ],
+      "script_total": 0,
+      "transcript_total": 18,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：那為什麼今年會漲得特別兇？其實我覺得是兩條線裝在一起。就是我剛剛講的，我把它總結一次。第一個，它不再只是被當成老塑化，而是新題材。市場以前看南亞，很容易想成塑膠、聚酯、傳產，這些聽起來無聊、大家都知道；但是它其實還有電子材料、銅箔基板、樹脂、玻纖布這些東西。我相信大家最近都在聽到，南電那邊的 ABF 載板也被重新算，市場就會回頭去看上游材料。以前大家覺得無聊的東西，突然跟 AI 基建開始搭上線，那股價當然就會被重新換一套演算法。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：所以那時候我才會想，大家可能可以在 6 到 9 月開始換股。但我知道換股會讓獲利變得非常難看，因為我現在也是這樣，獲利比較不好看。你只能在短線裡搶幾支你覺得還不錯的，搶短之後，再換到你覺得明年會起來的產業，這樣操作起來會比較好；或者你覺得它是你的核心長期持股，那就把它放到核心長期持股裡面。像我現在就開始把權證慢慢地收，放到我覺得下半年比較有成長性的股票裡面，然後就不要去看那個獲利。那個獲利，我相信最近大家都不好過。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：當然也有比較沒禮貌的伸手牌，會直接問「這些股票哪裡好」。但我相信我大部分粉絲都蠻有 sense，會去問我在關注的個股、問我為什麼關注，問一些我真的要做很多功課才能回答的問題。那些比較沒禮貌的，問一些我根本沒關注、或講一支超冷門的，一聽就知道是從別的老師那邊聽來的，我就很有禮貌地說：那你要去看那個老師的看法有沒有變化。有些人會挑釁，我就不理，直接封鎖。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "但是我相信大家不是這樣"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "至少我相信大家的持股。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "我相信大家都是處於觀望的態度,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "那我相信大家的判斷力"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "我相信整個市場就會發生變化"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "我相信大家就是說,"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "因為我相信有些人的部分持股,"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "我相信就是長期聽節目的朋友應該都是,誒,績效還不錯。"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "所以,我相信大家的傷害是真的不小,但是如果,"
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    },
+    {
+      "word": "看一下",
+      "kind": "own_word_candidate",
+      "script_episodes": [],
+      "spontaneous_episodes": [
+        "ep33",
+        "ep35",
+        "ep36",
+        "ep39",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51",
+        "ep54",
+        "ep56"
+      ],
+      "script_total": 0,
+      "transcript_total": 46,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：所以大家有點耐心，不要看到指數大盤在漲、然後自己的個股沒有跟上，就急著脫手。我覺得大家稍微有點耐心，然後看一下各個類股指數的表現如何。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：那我們來看一下本週的族群榜。本週的族群榜就更簡單了，生技、金融跟貿易百貨。這週不是前幾週那種大家一起接棒、產業輪動、缺貨、換手，而是資金從攻擊型的那種電子撤出了，比較躲到防守型的地方。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：第二點，匯率不會波動那麼快，所以不能說它一跳、台股就跟著大跳。但匯率在一個區間內，你就可以大概想像台股短期的區間大概在哪。我那時候在表格上畫了一條數線，你可以把它當成一張速限表：31.5 以下是順風，31.5 到 32.5 是拉鋸，32.5 以上是警戒。大家會問今天站在哪？7 月 3 號大約 31.95，到 7 月 9 號大約 32.19，一週貶了 0.24，所以站在拉鋸帶、往警戒靠。32.5 就是拉鋸的邊緣，如果往上就很慘，現在離警戒大概只差 0.3。你每天開台灣銀行看一下牌告匯率，對照這條速限，大概就能知道這週台股的趨勢在哪一格。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：好,那對帳單昨天有發了,那大家可以去看一下,聽眾記得可以領一下,錫金遠的報告這樣。如果真的需要日月光的話,"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 6,
+          "script_excerpt": null,
+          "transcript_excerpt": "你看一下群創"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 4,
+          "script_excerpt": null,
+          "transcript_excerpt": "那我們來看一下。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 0,
+          "transcript_count": 7,
+          "script_excerpt": null,
+          "transcript_excerpt": "那大家去看一下這其中好像兩道門,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 7,
+          "script_excerpt": null,
+          "transcript_excerpt": "那我們來看一下說"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "我們來看一下我們的內部好了"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "那我們來看一下第四件事情,"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "下午的時候呢,還有去看一下說我9月20號要開高雄場的課程嘛,"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "那我們來看一下其實最近AI的硬體線裡面啊。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 4,
+          "script_excerpt": null,
+          "transcript_excerpt": "然後我們來看一下"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "給大家看一下,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "就是我們來看一下"
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    },
+    {
+      "word": "說真的",
+      "kind": "own_word_candidate",
+      "script_episodes": [],
+      "spontaneous_episodes": [
+        "ep39",
+        "ep45",
+        "ep50"
+      ],
+      "script_total": 0,
+      "transcript_total": 3,
+      "evidence": [
+        {
+          "episode": "ep39",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：你看很多資料,但是你很難說下個月賭他,不是這個月賭他法說會不會起來。所以我們就只能說從市場裡面挑龍頭,或饒鵝去做落後部長,或是直接不斷的創新高嘛。但是我去年的時候還沒有了解這些的時候,我說真的我就是賭。我知道低軌會興臺一定會紅,我知道善河一定會紅。那我幹嘛?我就是選我喜歡的名字。然後我知道店員絕對是未來的趨勢。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "因為說真的就是,"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "說真的。"
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    },
+    {
+      "word": "齁",
+      "kind": "own_word_candidate",
+      "script_episodes": [],
+      "spontaneous_episodes": [
+        "ep35",
+        "ep42",
+        "ep44",
+        "ep48",
+        "ep51"
+      ],
+      "script_total": 0,
+      "transcript_total": 19,
+      "evidence": [
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：然後他就趕快跟我叔叔說，誒，奎叔有在玩股票。因為我叔叔是在金融業工作嘛，所以他在那邊開始講了很多個股，然後我才知道，喔，我哥是買南亞科，我叔叔是買鴻海、力成，跟我還蠻像的齁。第三支我忘了什麼，反正他是長期持股。我姑姑是買群創。誒，大家都是各過各的喔，立成也不錯，鴻海也不錯。然後我叔叔還貼一堆連結給我。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "結果沒有齁,還是一樣用到10點。"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 6,
+          "script_excerpt": null,
+          "transcript_excerpt": "齁。"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 10,
+          "script_excerpt": null,
+          "transcript_excerpt": "就大概命中率只有六成而已齁。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "收紅的齁,"
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    },
+    {
+      "word": "扯",
+      "kind": "own_word_candidate",
+      "script_episodes": [],
+      "spontaneous_episodes": [
+        "ep33",
+        "ep35",
+        "ep42"
+      ],
+      "script_total": 0,
+      "transcript_total": 3,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔: 那先講塑膠。這周的資金其實根本就是硬擠進來，為什麼？因為塑膠類的指數，從上禮拜五到今天，總共三天漲了15%，那今天當日又漲了6.15%。三天噴15%耶，這整個就是很扯。像我自己抱的南亞，南亞在上禮拜五收在140，它今天收在183，三天漲了23.6%，那今天漲停。而且南亞今天的外資買超是1萬張，投信買超4千張，三大法人合計買超1.3萬張。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：現在 ABF 整個族群是分裂的，法人的看法也不齊。有些股票前面漲很多，所以帳面還是紅的，像景碩這樣。可是如果我們只看本週，或是六月底之後，其實它是正在退，尤其是景碩跟欣興。欣興最明顯嘛，那個負 15% 真的有夠扯，資金撤退的腳印都還留在那邊。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "我覺得有點扯遠"
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    },
+    {
+      "word": "各位好",
+      "kind": "refusal_candidate",
+      "script_episodes": [
+        "ep33",
+        "ep36",
+        "ep39",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep49",
+        "ep50",
+        "ep51"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 11,
+      "transcript_total": 0,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "各位好，歡迎收聽韭菜之聲，我是奎叔。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep36",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "各位好，歡迎收聽韭菜之聲，我是奎叔。今天禮拜五，台股休市，我們以七月三號收盤為基準，用七月六到九號這四個交易日的完整收盤數據來回顧這一週。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep39",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "各位好，歡迎收聽韭菜之聲，我是奎叔。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep42",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "各位好，歡迎收聽韭菜之聲，我是奎叔。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep44",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "各位好，歡迎收聽韭菜之聲，我是奎叔。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "各位好，歡迎收聽韭菜之聲，我是奎叔。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "各位好，歡迎收聽韭菜之聲，我是奎叔。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep47",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "各位好，歡迎收聽韭菜之聲，我是奎叔。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep49",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "各位好，歡迎收聽韭菜之聲，我是奎叔。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep50",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "各位好，歡迎收聽韭菜之聲，我是奎叔。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep51",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "各位好，歡迎收聽韭菜之聲，我是奎叔。",
+          "transcript_excerpt": null
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    },
+    {
+      "word": "非投資建議",
+      "kind": "refusal_candidate",
+      "script_episodes": [
+        "ep36",
+        "ep39",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51",
+        "ep54"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 12,
+      "transcript_total": 0,
+      "evidence": [
+        {
+          "episode": "ep36",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "觀念分享、非投資建議、不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep39",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "節目裡講的所有數字跟方法，都是研究分享，非投資建議，買賣決定請自己負責。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep42",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上是觀念分享，非投資建議，我也不報明牌。你自己判斷，自己負責。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep44",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep47",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep48",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep49",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep50",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep51",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep54",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上是我的觀察與判斷，非投資建議。",
+          "transcript_excerpt": null
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    },
+    {
+      "word": "不報明牌",
+      "kind": "refusal_candidate",
+      "script_episodes": [
+        "ep36",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 10,
+      "transcript_total": 0,
+      "evidence": [
+        {
+          "episode": "ep36",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "觀念分享、非投資建議、不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep42",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上是觀念分享，非投資建議，我也不報明牌。你自己判斷，自己負責。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep44",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep47",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep48",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep49",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep50",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep51",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    },
+    {
+      "word": "觀念分享",
+      "kind": "refusal_candidate",
+      "script_episodes": [
+        "ep36",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 10,
+      "transcript_total": 0,
+      "evidence": [
+        {
+          "episode": "ep36",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "觀念分享、非投資建議、不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep42",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上是觀念分享，非投資建議，我也不報明牌。你自己判斷，自己負責。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep44",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep47",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep48",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep49",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep50",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep51",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "以上都是觀念分享、非投資建議，我不報明牌。",
+          "transcript_excerpt": null
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    },
+    {
+      "word": "用散戶視角",
+      "kind": "refusal_candidate",
+      "script_episodes": [
+        "ep36",
+        "ep44",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 7,
+      "transcript_total": 0,
+      "evidence": [
+        {
+          "episode": "ep36",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep44",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep47",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep48",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep49",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep50",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    },
+    {
+      "word": "與大戶座談",
+      "kind": "refusal_candidate",
+      "script_episodes": [
+        "ep36",
+        "ep44",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 7,
+      "transcript_total": 0,
+      "evidence": [
+        {
+          "episode": "ep36",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep44",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep47",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep48",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep49",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep50",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    },
+    {
+      "word": "韭菜之力",
+      "kind": "refusal_candidate",
+      "script_episodes": [
+        "ep36",
+        "ep44",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 7,
+      "transcript_total": 0,
+      "evidence": [
+        {
+          "episode": "ep36",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep44",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep47",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep48",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我能賺錢，相信你們也能，一起發揮韭菜之力。用散戶視角，與大戶座談。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep49",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "一起發揮韭菜之力。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep50",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "一起發揮韭菜之力。",
+          "transcript_excerpt": null
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    },
+    {
+      "word": "我手上",
+      "kind": "refusal_candidate",
+      "script_episodes": [
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 10,
+      "transcript_total": 0,
+      "evidence": [
+        {
+          "episode": "ep42",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "我手上還有日月光投控的售權證，沒賣。這件事要跟前面那張訊號對帳的卡分開講，因為那是兩本帳。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep44",
+          "script_count": 2,
+          "transcript_count": 0,
+          "script_excerpt": "我想講的是另一件事。這禮拜漲最凶的是記憶體那一群，華邦電漲兩成五、旺宏漲兩成，而我手上一張記憶體都沒有。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "因為這張權證今天全天零成交。一點零三是收盤買一，不是成交價；買一只有二十五張，我手上有四十八張。真的要全部賣，不可能先假設四十八張都照一點零三成交。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep46",
+          "script_count": 3,
+          "transcript_count": 0,
+          "script_excerpt": "我手上只有第三個結果，就沒有辦法倒推前面每一個人的心裡在想什麼。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep47",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "這裡我要誠實講一件事。我手上這張截圖，右邊那一欄被切掉了，所以我現在只有五筆加起來的損益，沒有每一筆各自賺多少。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep48",
+          "script_count": 2,
+          "transcript_count": 0,
+          "script_excerpt": "同一時間，我手上有群聯的認購權證，上一集我還說我加碼了。",
+          "transcript_excerpt": null
+        }
+      ],
+      "approval": "pending",
+      "auto_promote": false
+    }
+  ],
+  "filtered": [
+    {
+      "word": "我覺得",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep46",
+        "ep48",
+        "ep49",
+        "ep54"
+      ],
+      "spontaneous_episodes": [
+        "ep35",
+        "ep36",
+        "ep39",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep47",
+        "ep50",
+        "ep51",
+        "ep56"
+      ],
+      "script_total": 10,
+      "transcript_total": 282,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 1,
+          "transcript_count": 16,
+          "script_excerpt": "我覺得是三條線剛好撞在一起。",
+          "transcript_excerpt": "奎叔：因為一開始，我記得我第一期、第二期就有講，甚至在零期的時候就有講，我是從兩萬開始做嘛。那時候到十二月底，就已經到十萬，就是大概四到五倍。然後到最近，應該是二十三萬，大概是十一倍。但是我覺得是有退步啦，因為我翻倍的速度，其實去年翻倍的速度比較快。但就像我剛剛講的，蠻有持股太多了，那這就是我接下來必須要去做功課、要去鎖定少一點的個股這樣。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 12,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：昨天其實應該要放本週對帳單嘛。因為我覺得創意那個功力好像應該換到 4 跟 5，就是日月光或者是其他的個股。但是想一想，在大盤持續走弱的狀況下，所有族群都沒有比較特別突出的表現，現在去做更換好像有一點冒進。有人就想說要不要把整個創意拿掉換其他的，當然就想說，再看看吧，尤其是像塑化那些化學類的，我還在做觀察。如果有比較新的進展，也是會在 IG 上面跟大家講。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 11,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：大家好，歡迎收聽韭菜之聲，我是奎叔。今天星期五，颱風八號，台北股市休市了，所以今天算是錄得比較早。雖然錄得早，但我覺得可以多講一些平常比較沒機會講的東西。因為我把禮拜三定成本週族群的考察、禮拜五是下週族群開獎，要講的東西一多，就發現好像忘了一開始節目、前二十集分享的那些看法跟我覺得還不錯的觀念。今天會特別講一下匯率跟台股的印證，還有我在找背離時的一些標的股，讓大家對選股比較有方向。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 0,
+          "transcript_count": 30,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：那當然你說矽晶圓它有沒有就是進場的價值,其實我覺得其他只有像那個中美晶,中美晶我只有進場。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 24,
+          "script_excerpt": null,
+          "transcript_excerpt": "這當然我有想過,因為我覺得我有點陷入知識的詛咒吧,我覺得這個東西對我來講很透明,就是,欸,你看到應該就是會馬上說,哦,你怎麼判斷這個現在的股票。"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 10,
+          "script_excerpt": null,
+          "transcript_excerpt": "因為如果第一場人太多,我真的是會,我覺得我自己會崩潰掉。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 0,
+          "transcript_count": 15,
+          "script_excerpt": null,
+          "transcript_excerpt": "所以現在,雖然說從十檔變九檔,但是我覺得,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 20,
+          "script_excerpt": "研究還有一個我覺得更實用的結果：對同一家公司、同一個產業有過往經驗的券商研究團隊，準確度比較高。",
+          "transcript_excerpt": "但是我覺得我的聽眾"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 0,
+          "transcript_count": 15,
+          "script_excerpt": null,
+          "transcript_excerpt": "我覺得以臺股來講真的是跟今天的天氣很硬勤"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 4,
+          "transcript_count": 16,
+          "script_excerpt": "還有一個數字，我覺得比指數本身重要。",
+          "transcript_excerpt": "但是我覺得串這個沒什麼必要。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 1,
+          "transcript_count": 12,
+          "script_excerpt": "第二季最大的業外是金融資產公允價值利益，金額比整季淨利還大；七月營收年增六成三仍然稅前虧損。我覺得競國有戲，但答案要押在第三季本業與現金，不押在這一季 EPS。",
+          "transcript_excerpt": "所以這是大家比較,我覺得比較有趣的就是,"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 0,
+          "transcript_count": 35,
+          "script_excerpt": null,
+          "transcript_excerpt": "今天呢,我覺得盤其實收得還不錯吼,就是作為8月的一個快要月底的一個尾聲。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 23,
+          "script_excerpt": null,
+          "transcript_excerpt": "我覺得都蠻有梗的,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 3,
+          "transcript_count": 32,
+          "script_excerpt": "外資這邊我覺得更有意思。前三天，外資在上市買超一千兩百二十五億；後兩天，賣超一千兩百七十六億。整個禮拜加起來淨賣五十一億，等於是先進來、又全部倒出去，還多倒了一點。今天單日外資賣超八百九十三億，三大法人合計賣一千一百二十四億。",
+          "transcript_excerpt": "放太多了。其實我覺得這是不衝突的,因為我是說過嘛,就是我的判斷理由還是不變,就是九月是震盪還是很多。所以,大家要保留現金部位,但是我不會去看空臺股,尤其是科技型別的股票。整個市場雖然跟現在的產業是有所背離,但是我還是覺得,大家就是慢慢地等待機會,然後逢低逢低地慢慢佈局。我覺得就是,如果從明年來看,我覺得今年的九月應該是,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 0,
+          "transcript_count": 11,
+          "script_excerpt": null,
+          "transcript_excerpt": "好,那我們今天資料真的比較多,所以我今天盤線行為就比較少一點。然後加上今天,我覺得這禮拜的臺股表現還不錯,所以我就著重在內容上面。"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "其實",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep35",
+        "ep36",
+        "ep39",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep48",
+        "ep54",
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep42",
+        "ep47",
+        "ep49",
+        "ep50",
+        "ep51"
+      ],
+      "script_total": 33,
+      "transcript_total": 492,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 6,
+          "transcript_count": 52,
+          "script_excerpt": "表面大家在看外資回來，盤面其實在演資金換線。",
+          "transcript_excerpt": "奎叔：那因為最近我的持股太多。為什麼會這麼多呢，其實我一直都保留 17 檔左右，每個族群都是沾個一兩隻，不管是老大或是老二，然後盡量就是慢慢轉移到權證這一塊。可是因為工作的關係，我就是見了許多主力，因為我們公司是做 IPO 的，他們的方法我就參考一點，那很多都是沒有在專訪裡面的一些主力。這久而久之就變成，欸，真的有點太過龐大了，每個都有一些不錯的獲利，可是你太過分散，資金分散的時候就變成，它就稀釋掉你的報酬嘛。你的核心原本應該要重倉在幾隻好的個股，那這也是我之前在講的，就是追漲停的股其實不會很難。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 1,
+          "transcript_count": 20,
+          "script_excerpt": "但你如果只看本週或 6 月底之後，它其實是在退。",
+          "transcript_excerpt": "奎叔：昨天其實應該要放本週對帳單嘛。因為我覺得創意那個功力好像應該換到 4 跟 5，就是日月光或者是其他的個股。但是想一想，在大盤持續走弱的狀況下，所有族群都沒有比較特別突出的表現，現在去做更換好像有一點冒進。有人就想說要不要把整個創意拿掉換其他的，當然就想說，再看看吧，尤其是像塑化那些化學類的，我還在做觀察。如果有比較新的進展，也是會在 IG 上面跟大家講。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 4,
+          "transcript_count": 5,
+          "script_excerpt": "表面看是指數跌了三趴，盤面其實在演兩件事：外資退場、投信接手。這一週外資合計賣超一千六百五十四億，投信硬頂了四百九十四億回來。指數能守在三趴，是投信加內資在下面撐住。",
+          "transcript_excerpt": "奎叔：講得太興奮，一整個小時都在講話，就講到沙啞，其實十分鐘我聲音就沒了。因為我是很內向的人，遇到很多人看著我的時候，反而會不自主地話很多，而且講出來都是沒經過打稿的。就像大家去聽第四集，我在做申哥、生哥那個專訪的時候，其實那時候我很緊張，完全沒看稿、完全脫稿，想到什麼講什麼，錄完之後腦袋一片空白。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 1,
+          "transcript_count": 41,
+          "script_excerpt": "先講載板跟組裝，用週漲幅講，不是今天一天。緯穎漲百分之十九，今天收漲停五千五。緯創漲百分之十八，今天也收漲停。景碩漲百分之十四點九。欣興漲百分之十四點二，收漲停九百零七。南電漲百分之十三點五，一千三百零五，這個價位其實也是漲停價。這五檔是載板跟組裝的最強代表，四檔同一天收漲停。",
+          "transcript_excerpt": "奎叔：那當然你說矽晶圓它有沒有就是進場的價值,其實我覺得其他只有像那個中美晶,中美晶我只有進場。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 16,
+          "script_excerpt": null,
+          "transcript_excerpt": "可是前十集其實是在建構我,分享我在選股判斷邏輯的方向。"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 1,
+          "transcript_count": 15,
+          "script_excerpt": "長榮 2603，第二個禮拜出現訊號。外資買五千七百九十五張、投信買五百五十六張，這禮拜漲百分之一點七二，其實輸大盤零點八五個百分點，所以還在埋伏格。",
+          "transcript_excerpt": "跟大家閒聊一下就是,其實我在籌劃到舉辦大概花了一個多月。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 27,
+          "script_excerpt": "這一筆最真實的地方也在這裡。五月成本一點七二，七月成本一點二八，這兩批單獨看，現在其實都還套著。真正把整體部位拉過水面的，是八月四號加的那三十八張。",
+          "transcript_excerpt": "其實獲利是蠻可觀的,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 40,
+          "script_excerpt": "如果我只看「增持」，我又會漏掉獲利估計跟目標價其實已經往下修。",
+          "transcript_excerpt": "其實我還在想"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 0,
+          "transcript_count": 31,
+          "script_excerpt": null,
+          "transcript_excerpt": "因為其實上週五我就說"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 1,
+          "transcript_count": 45,
+          "script_excerpt": "這個謹慎是有用的。八月十九號那天，奇鋐從三千零三十五收到三千零九十五，帳面上漲了 1.98%。但那天它除息二十點八八，除息參考價是三千零一十四。把息加回去算，那天它其實漲了 2.66%。",
+          "transcript_excerpt": "其實在禮拜三錄製的時候,我錄製現場環境有人在吹薩克斯風,其實我那時候很擔心說會不會收音收到。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 58,
+          "script_excerpt": null,
+          "transcript_excerpt": "他其實流量蠻好的,他的YouTube有三萬多個訂閱這樣,大家可以去看。"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 0,
+          "transcript_count": 59,
+          "script_excerpt": null,
+          "transcript_excerpt": "今天呢,我覺得盤其實收得還不錯吼,就是作為8月的一個快要月底的一個尾聲。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 36,
+          "script_excerpt": null,
+          "transcript_excerpt": "可是他招生的時候其實蠻挫敗,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 16,
+          "transcript_count": 37,
+          "script_excerpt": "這禮拜真正讓我在意的其實是，指數跌不到百分之一，可是多數交易日都是跌的股票比較多。你手上如果是中小型股，感受到的壓力基本上會比指數大。",
+          "transcript_excerpt": "放太多了。其實我覺得這是不衝突的,因為我是說過嘛,就是我的判斷理由還是不變,就是九月是震盪還是很多。所以,大家要保留現金部位,但是我不會去看空臺股,尤其是科技型別的股票。整個市場雖然跟現在的產業是有所背離,但是我還是覺得,大家就是慢慢地等待機會,然後逢低逢低地慢慢佈局。我覺得就是,如果從明年來看,我覺得今年的九月應該是,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 1,
+          "transcript_count": 10,
+          "script_excerpt": "八月營收的年增在這條鏈上已經全面拉到高檔，所以它這禮拜完全沒有分辨力。這禮拜漲最多的雙鴻，八月營收其實是月減一成七。這禮拜跌最慘的緯穎，跌了七趴多，可是它八月營收年增五成。我固定追蹤的那九檔，這禮拜報酬從五趴不到到七趴多的跌幅，跟各自的營收年增完全沒有一致的方向。",
+          "transcript_excerpt": "但是這禮拜其實,從禮拜到禮拜四啊,外資還是在上市這邊賣掉1050億。"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "基本上",
+      "kind": null,
+      "script_episodes": [
+        "ep54"
+      ],
+      "spontaneous_episodes": [
+        "ep33",
+        "ep35",
+        "ep36",
+        "ep39",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51"
+      ],
+      "script_total": 3,
+      "transcript_total": 55,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔: 這很正常，連我自己都是。我昨天在台積仙那邊也講，我的權證最可惜的就是被「時間」這個問題給吃掉，還有隱波拉得太高。其實雖然獲利都很好，我挑的權證基本上，昨天的個股表現都不錯，但是套在權證上面，那個獲利就變得有點乏力、力不從心。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：然後我就想說我哥在台塑工作。但因為我跟我哥沒有很熟，我們不是同一個媽媽生的嘛，我就問他，最近台塑的表現怎樣？我哥是一個不太會說話、但也是有情商的人，我們家就是這樣，陌陌生生的，但是都蠻有情商的。他說我有在玩股票，他們都知道我在股市相關的公司工作，然後他就在那邊教我怎麼判斷，跟我說就是判斷這週到下週，還說他們的薪水有沒有漲薪。如果有漲薪的話，基本上就是他們看好，所以才調薪。所以如果你身邊有朋友在塑化集團工作，你們可以問、可以追蹤這件事情，我也會去追蹤，因為我哥就一定會跟我講。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：大家會說，你怎麼沒提到聯華、合庫金、中鋼、國產、豐興？這些在大盤跌的時候比較抗跌，可是你要去看：股市反彈的時候它們有沒有彈上來？基本上沒有。所以我們去找背離股，不能只看「抗跌」兩個字，很容易選錯邊——因為真正的背離股有兩個條件：先抗跌，再領漲，缺一不可。防禦股抗跌，是因為它本來就無聊，反彈一定跑輸。你要去看它是不是本身就是題材熱門股、是不是匯率貶值的受益方，不然股市一彈起來，它就是容易跑輸。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 0,
+          "transcript_count": 12,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：快中午的時候起來,然後開始工作。所以基本上我就是開盤的半個小時我就在看盤,然後最後就不會看了這樣。然後我其實很好在看我全政的那個報酬率嘛,因為我覺得欸,反正這個月表現都一定會不好。然後我就看它負9次,欸我直接嚇死。全政負9次。哇塞,我想說哇,那個稀釋到有點透乾了你知道嗎。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 6,
+          "script_excerpt": null,
+          "transcript_excerpt": "那基本上都中"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 6,
+          "script_excerpt": null,
+          "transcript_excerpt": "很謝謝大家,因為這是一個完全免費,也不是說免費,就是有請大家出場地費,但是基本上我是虧錢的。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "當然你以長期來看就是說從我公佈到現在基本上都是漲的,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "那上市上櫃基本上都漲3%"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "那真的是大家怎麼買基本上都是"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 4,
+          "script_excerpt": null,
+          "transcript_excerpt": "然後除了錄Podcast以外啦,其實我基本上我可以一整天都不講話。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "然後其實基本上我是不會幫別人看個股。"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "包含那個《蛤蟆先生》那一本就是,一直長期在誠品的霸榜名單嘛,就是基本上在前三。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "臺股基本上都還是在,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 3,
+          "transcript_count": 12,
+          "script_excerpt": "這禮拜真正讓我在意的其實是，指數跌不到百分之一，可是多數交易日都是跌的股票比較多。你手上如果是中小型股，感受到的壓力基本上會比指數大。",
+          "transcript_excerpt": "相對蠻甜蜜的一個低點。但最近的近期低點,我是覺得在七月底那一波嘛。我發現基本上,大家如果持股比較多的話,你會發現基本上,持股的那個線圖,是七月底,然後在八月之後,直接一個反彈。"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "真的",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep35",
+        "ep39",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51",
+        "ep54",
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep36"
+      ],
+      "script_total": 50,
+      "transcript_total": 232,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 2,
+          "transcript_count": 13,
+          "script_excerpt": "細節我放 research 裡，真的想對表的人可以自己去翻。",
+          "transcript_excerpt": "奎叔：大家好，歡迎收聽韭菜之聲，我是奎叔。今天真的很抱歉，就是上班很多事情延誤，所以今天錄製的時間跟寫稿的時間就拖得蠻晚的，就盤前先聊一下。謝謝大家，就是知道我可能不太會看那個留言，所以大家都有到 IG 私訊鼓勵我，說優質的節目會繼續支持我、或是很挺我之類的，雖然都很間斷，但我也很開心這樣。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 4,
+          "transcript_count": 8,
+          "script_excerpt": "但我最在意的不是指數紅不紅，是裡面有多少股票真的有紅。",
+          "transcript_excerpt": "奎叔：但是因為上次我不是採訪過 Tesla 嗎，Tesla 是說，如果你的價值投資不是用年在算的，那基本上就是投機。所以我對我叔叔那一句話也遲疑。他是家人嘛，所以就不要去反駁他，我就說，對啊，我對港股都不太熟，那可不可以告訴我你怎麼判斷的。我覺得在家族裡面就是不要去爭，可能因為我是次男吧，所以就覺得不要去爭奪那個，避其鋒芒吧。我們家都是一群很低調、很內向的人，真的。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 11,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：當然也有比較沒禮貌的伸手牌，會直接問「這些股票哪裡好」。但我相信我大部分粉絲都蠻有 sense，會去問我在關注的個股、問我為什麼關注，問一些我真的要做很多功課才能回答的問題。那些比較沒禮貌的，問一些我根本沒關注、或講一支超冷門的，一聽就知道是從別的老師那邊聽來的，我就很有禮貌地說：那你要去看那個老師的看法有沒有變化。有些人會挑釁，我就不理，直接封鎖。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 1,
+          "transcript_count": 24,
+          "script_excerpt": "一句話版本：當沖率告訴你今天有多短，量比告訴你場子有多擠。這兩個只能把風險圈起來，隔天賣壓真的出現，才算確認。",
+          "transcript_excerpt": "奎叔：大家好,歡迎收聽韭菜之聲,我是奎叔。那今天兩天我有做那個矽晶圓的報告,所以聽眾朋友可以去IG領取。雖然大家都知道那個合晶它漲了3000多倍的本益比,真的嚇到我,因為我第一次看到那個APP就是有可以到四位數,我真是嚇死了。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 1,
+          "transcript_count": 14,
+          "script_excerpt": "以前市場問 AI 的需求是不是真的。這禮拜問的是這筆需求誰付錢。外電傳一家美國晶片公司整包交易超過七千五百億美元，其中兩千五百億是替客戶擔保的上限，客戶再拿這筆錢回來買它的貨。市場把這種結構叫循環融資。這些數字是外電轉述，公司沒有確認，我照實講。",
+          "transcript_excerpt": "畢竟已經做了六七個月了,真的好累。"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 3,
+          "transcript_count": 17,
+          "script_excerpt": "這一格上禮拜我放了三檔，只有東和鋼鐵一檔真的說錯。但那一檔錯得很難看，所以這次把話講清楚。",
+          "transcript_excerpt": "真的非常大。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 10,
+          "transcript_count": 18,
+          "script_excerpt": "第一道是期貨。外資大台淨空，上個禮拜五是八萬七千九百一十一口，今天是八萬六千六百三十三口。三天只收一千兩百七十八口，禮拜一中間還一度擴到八萬九千兩百零一口。現貨在買，期貨的防守沒有真的拆掉。",
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲,我是奎叔,那一樣,我們稍微閒聊一下,就是最近啦,相信大家應該覺得股市還不錯,因為這三天的漲幅就是真的還蠻開心的,然後我也是工作蠻忙碌的,就是我自己的分享會的會後的一些資料到昨天上午吧,才整理好,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 6,
+          "script_excerpt": "另一份研究看了一萬多份外資報告，結果一年內真的碰到目標價的不到一半；而且評等越正面，目標通常越樂觀，達標率反而比較低。",
+          "transcript_excerpt": "它真的很像一個外星"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 2,
+          "transcript_count": 14,
+          "script_excerpt": "四比一。這不是幾檔權值股拖累指數，是大部分股票自己在跌。而且量沒有縮，禮拜二成交一萬多億，比禮拜一還大。有量的下跌，代表有人真的在換手。",
+          "transcript_excerpt": "我覺得以臺股來講真的是跟今天的天氣很硬勤"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 3,
+          "transcript_count": 16,
+          "script_excerpt": "量縮反彈這四個字被講爛了，我換一個說法。這禮拜賣的人賣得差不多了，但買的人還沒有真的進場。今天指數是被少數人推上來的，不是被搶上來的。",
+          "transcript_excerpt": "我那時候真的很擔心說,因為我在現場在試聽的時候,我還是聽到那個人還在吹薩克斯風。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 2,
+          "transcript_count": 21,
+          "script_excerpt": "光環這一檔才真的接到光通訊，做發光、收光的主動元件，也做到光引擎跟主動式光纜。",
+          "transcript_excerpt": "我真的很擔心他真的來,因為簡大是一個很謎的人,"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 2,
+          "transcript_count": 21,
+          "script_excerpt": "萬海跟大聯大證明籌碼警告有用，強茂則證明雙賣本身還不夠。以後看到雙賣，我會先看價格有沒有真的轉弱，再看產業催化有沒有退；兩件都對上，才判弱。",
+          "transcript_excerpt": "我真的很謝謝你們,就是有跑來安慰我說你節目已經做得很棒了。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 3,
+          "transcript_count": 19,
+          "script_excerpt": "接下來開始這個新系列。我要把台灣產業鏈一路拆開：晶片會經過記憶體、封裝、載板、主機板、伺服器、散熱跟電源，最後接進機房與電網。後面每一集專心走一條路，讓大家真的看懂產品跟錢怎麼流。",
+          "transcript_excerpt": "那真的是很折騰很好,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 6,
+          "transcript_count": 13,
+          "script_excerpt": "還有一個數字要講。櫃買指數這禮拜跌百分之一點七三，是加權那個百分之零點七九的兩倍多。中小型股真的跌得比大型股重。",
+          "transcript_excerpt": "先進來,又全部倒出去,它真的很沒意思,而且還多到了一點。"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 10,
+          "transcript_count": 17,
+          "script_excerpt": "所以這禮拜到目前為止有兩件都是真的事情，方向卻是反的。指數站回四萬七、站上所有均線、成交值破兆，這是真的。外資到禮拜四為止是淨賣的，這也是真的。撐盤的是投信，光是禮拜三跟禮拜四就各買超過一百億，四天合計兩百四十億，剩下的是內資。",
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲，我是奎叔，今天真的是比較晚錄音,真的對剪輯比較抱歉,因為真的蠻多法說會的資料要看,然後從這幾天一直在看,然後又要準備備課資料,所以真的有點...唉,多大,因為課程的資料我已經大概改了快20個版本,想說盡量讓它有趣一點,"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "沒辦法",
+      "kind": null,
+      "script_episodes": [
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep35",
+        "ep42",
+        "ep44",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51"
+      ],
+      "script_total": 1,
+      "transcript_total": 17,
+      "evidence": [
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "散戶變多的股票，為什麼我不會去買？就像我說的群創，你看我那時候賣在 69，大家說你賣早了。那不會啊，現在我看群創還是跌回來，因為散戶多。大家賣出股票的理由是參差不齊的，沒有人知道你隔壁那個朋友什麼時候賣股票，你連你媽媽要不要賣股票都沒辦法管，對不對。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "大家都沒辦法確定說他這一季的營收或下一季的營收會不會賺錢"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "原本這集是要在禮拜五播出,可是因為我在親戚節有預告跟大家說我可能禮拜五沒辦法完成錄製,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "這也沒辦法"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "就是他沒辦法去共情你的"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "但是我真的沒辦法理解,為什麼股票會有那種很噁心的騷擾。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 5,
+          "script_excerpt": null,
+          "transcript_excerpt": "那這是沒辦法,因為他不知道你的偏好是什麼。"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "所以那時候想要讀心理學的人很多,因為大家覺得,誒,為什麼他沒辦法去同理或是共情別人。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "那沒辦法,你得端出一點真材實料,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "但我在意的是另一件事。這禮拜到禮拜四為止，外資在上市賣掉一千零五十億。今天（週五）的官方三大法人數字，在我準備稿子的時候還沒公布，所以這整禮拜外資到底是淨買還是淨賣，我現在還沒辦法拍板，等官方數字補齊我再回頭校正。",
+          "transcript_excerpt": "沒辦法因為現在缺貨的問題很嚴重"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "講一下",
+      "kind": null,
+      "script_episodes": [
+        "ep54"
+      ],
+      "spontaneous_episodes": [
+        "ep33",
+        "ep35",
+        "ep36",
+        "ep39",
+        "ep42",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51"
+      ],
+      "script_total": 1,
+      "transcript_total": 30,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：那半天閒聊講完，先大概講一下：我上禮拜五的時候有留一個問題，就是外資那一隻手到底停了沒？今天的答案出來，就是有停，而且還翻倍買。但我先講，就是如果今天大家打開持股，其實會不會覺得，自己好像才剛過年而已……為什麼……"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：那第二段，我稍微講一下這個追蹤清單。先講清楚，有人在問說，你這個怎麼會寫「每週對帳單」？我先講清楚，我沒有每檔都買嘛。如果大家要仔細看那個表，每個禮拜二、三我會放在限動，或放在限動精選裡面，我也不會把它拿出來算平均報酬，因為我不是全部都會有。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：大家好，歡迎收聽韭菜之聲，我是奎叔。今天星期五，颱風八號，台北股市休市了，所以今天算是錄得比較早。雖然錄得早，但我覺得可以多講一些平常比較沒機會講的東西。因為我把禮拜三定成本週族群的考察、禮拜五是下週族群開獎，要講的東西一多，就發現好像忘了一開始節目、前二十集分享的那些看法跟我覺得還不錯的觀念。今天會特別講一下匯率跟台股的印證，還有我在找背離時的一些標的股，讓大家對選股比較有方向。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：好,NO級圈股。就是那個日文的那個片夾名有沒有?Nani no re no no no。把那些都往上,然後那個兩點鐘方向。好,那今天又完了。我們來講一下大盤週報。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 4,
+          "script_excerpt": null,
+          "transcript_excerpt": "那講一下最近的境況跟下禮拜三要做什麼事情。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 0,
+          "transcript_count": 7,
+          "script_excerpt": null,
+          "transcript_excerpt": "那今天會稍微特別講一下說,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "然後講一下我的想法"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "剛剛稍微講一下全球的關係的話"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 4,
+          "script_excerpt": null,
+          "transcript_excerpt": "然後,啊稍微講一下,就是我IG上面其實,其實一直都不太想去講這件事情。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "所以有去拜訪他,然後問一下,主要是要跟他講一下說我們最近產品開發這樣。"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "其實就是我們講一下喔。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "去講一下,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "營收沒有增加，獲利率卻還在往上爬。這個我覺得真的要講一下。它不是靠多賣了幾台在賺錢，它賣的東西本身變貴了、或者變好賺了。",
+          "transcript_excerpt": "稍微講一下,"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "老實說",
+      "kind": null,
+      "script_episodes": [
+        "ep39"
+      ],
+      "spontaneous_episodes": [
+        "ep42"
+      ],
+      "script_total": 1,
+      "transcript_total": 1,
+      "evidence": [
+        {
+          "episode": "ep39",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "順帶回答一題：惜售是不是主力鎖籌碼？不一定。白話說，漲停鎖住不代表有人準備出貨，也可能只是沒人想賣。惜售是結果，原因有三種可能。分辨的方法是三個足跡，我一個一個翻成白話。第一個，千張大戶比例，就是手上超過一千張的人合計抱了幾成，這個數字每週五公布，有升，才像有人在收。第二個，集保戶數，就是這檔股票總共幾個人持有，人數變少，籌碼才是往少數人手上集中。第三個，融資，散戶借錢買的量，融資暴增代表擠進來的是槓桿散戶，不是收籌碼的人。三個足跡都查得到，查不到證據，就老實說賣方缺席、原因不明。足跡騙不了人，嘴巴才會。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "但是我想一想,就是,可能有很多都是新觀眾,因為畢竟,老實說,我前十集真的錄得跟屎一樣,呵呵呵呵呵呵呵呵。"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "坦白講",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [
+        "ep36"
+      ],
+      "script_total": 0,
+      "transcript_total": 1,
+      "evidence": [
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：這裡有個措辭要講清楚。上禮拜五那兩天外資賣了 1668 億，一天就 831 億，我上禮拜有講過。這禮拜比較慶幸，一天大概賣超 413 億，只賣了一半。所以我們不能說「外資賣得更兇」，雖然外資依舊在賣，但你看到它有一點收手的意味了。我覺得下禮拜會稍微好轉一點，但坦白講，六到九月真的很難買股票。"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "有趣",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep45",
+        "ep54"
+      ],
+      "spontaneous_episodes": [
+        "ep36",
+        "ep39",
+        "ep42",
+        "ep44",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51",
+        "ep56"
+      ],
+      "script_total": 3,
+      "transcript_total": 28,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "而且很有趣，5 月 29 日對帳的時候，南電其實是那一批裡面表現最差的，所以它不是一路順風。",
+          "transcript_excerpt": "奎叔: 而且有趣的是，5 月 29 對帳的時候呢，南電那時候還是表現裡面最差的，所以他們是一路順風。所以那時候我的處理方式，就是先把它放到觀察名單，不是把它就是丟掉，因為我看好這條線，但是我覺得它需要一段時間整理。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：順便講一個有趣的：大家去 IG 密我的時候，都會說「韭菜」，好像這是個暗號，代表「我有聽你的節目」，因為我在 IG 上不會講自己是韭菜。一開始看到我還嚇一跳，想說他怎麼知道，是從我別的帳號過來的嗎？後來才會意過來，喔，那是聽我 Podcast 的粉絲千里迢迢轉過來的，就很開心。昨天也是跟粉絲一些私訊、後台的有趣互動，我蠻珍惜這樣的時光，因為現在粉絲的量沒有像脆那麼多，大家都蠻有禮貌的。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：我覺得蠻有趣的,就看它有沒有,被格子聰掉,當然也是希望說,持有的人,放寬心,"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "而且今天還有一個有趣的就是在這反應"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "我覺得這個重買非常有趣。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "很有趣的是，兩家公司都卡在業外，只是方向相反。",
+          "transcript_excerpt": "然後很有趣的是這兩家都卡在業外,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "它有一個很有趣的結果就是"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "那反而這邊就變得很有趣"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "還蠻有趣的,就是我很擔心說會不會就是,其實大家都一直在聽到。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 4,
+          "script_excerpt": null,
+          "transcript_excerpt": "所以這是大家比較,我覺得比較有趣的就是,"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "所以我就努力去反思說,我今天有發生什麼有趣的事情,我不想要成為一個無趣的大人,"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "我就是想說讓大家覺得有趣的方式去理解股市的漲跌,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 1,
+          "transcript_count": 4,
+          "script_excerpt": "第二件事就有趣了，需求的證據反而在變強。中央社今天引用彭博和路透的報導，說微軟打算在二○三二年前，把資料中心的容量從現在的十二 GW 擴到大概三十八 GW，差不多三倍。同一天經濟日報也報，黑石加碼算力投資，預估提高 Google 的 TPU 採購量。",
+          "transcript_excerpt": "那這兩件事情我覺得滿有趣,就是方向相反嘛,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲，我是奎叔，今天真的是比較晚錄音,真的對剪輯比較抱歉,因為真的蠻多法說會的資料要看,然後從這幾天一直在看,然後又要準備備課資料,所以真的有點...唉,多大,因為課程的資料我已經大概改了快20個版本,想說盡量讓它有趣一點,"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "漂亮",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep35",
+        "ep42",
+        "ep45",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep54",
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep36",
+        "ep39",
+        "ep44",
+        "ep46",
+        "ep47",
+        "ep51"
+      ],
+      "script_total": 11,
+      "transcript_total": 48,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 1,
+          "transcript_count": 2,
+          "script_excerpt": "今天指數大漲八百多點，可是股票上漲四百一十七檔，下跌五百六十檔。你沒聽錯，指數紅得很漂亮，普通股票反而是跌的比較多。",
+          "transcript_excerpt": "奎叔：那當然就是我在做這個產品，因為我自己這個人就是很龜毛，老闆好幾次就說你好了啦、你可以公開了，但我自己過不去。只要這個東西沒有達到我想要的效果，或者是它這個估值、或者是我今天需要的新東西，它到底可不可以在這個系統裡面跑，我很看重這個，還有美感。因為我希望大家在收盤之後去看這些東西不是有焦慮，而是覺得這個好漂亮，這個讓我有種安定的感覺——哦，原來我當初買這個股票是這個原因，那它現在是在哪個產業、然後是老大還是老二。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 1,
+          "transcript_count": 4,
+          "script_excerpt": "生技醫療這週漲 5.70%，數字很漂亮。",
+          "transcript_excerpt": "奎叔：像金融就非常有承接的味道。其中金融保險這週漲了 3.85%，凱基金漲了 7.91%，聯邦銀漲了 7.86%，元大金漲了 6.40%，永豐金漲了 5.54%，華南金漲了 5.44%。這些金融攤開來看每一個都非常漂亮，所以它不是一檔金控一個人的武力，它是整排都在動。所以金融我會把它講得比較滿一點，它是這禮拜比較有人在接量的族群。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：第三條，記憶體止不止跌。我說再下殺 5% 就是需求下修，因為下殺 5% 真的很恐怖。結果華邦電的走勢非常漂亮，從 184.5 跌到 176.5，跌了 4.34%，沒破 5%，算是止跌，代表主力還在場、共識還在，就看下禮拜表現。記憶體我還在觀望，因為我在記憶體裡賺了蠻多錢，但不保證下次一樣賺。南亞科反而逆勢漲，從 409.5 漲到 435.5，漲了 6.35%。所以這兩檔都沒有下殺，止跌我覺得算成立。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：就是再補三檔,把載板去掉,因為當時是沒有,雖然當時我覺得日月光的動能,表現非常的漂亮,但日後也證明瞭,"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 1,
+          "transcript_count": 2,
+          "script_excerpt": "遠東銀。這禮拜外資買了兩萬六千八百二十二張，是整個榜第二大的買超。數字很漂亮。但這一檔的年化波動只有百分之十四點八，一年下來股價只動了百分之三點四。它的股性就是不太動。買它的人買的不是發動，是股息加填息。",
+          "transcript_excerpt": "那數字非常漂亮"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "但是他們長得都還蠻漂亮的。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 2,
+          "transcript_count": 5,
+          "script_excerpt": "所以這次就算每股盈餘看起來漂亮，我還是會往上看。毛利率有沒有跟著營收上去，營業利益增加多少，最後又有多少是業外幫忙。",
+          "transcript_excerpt": "那真的是很漂亮的一字鎖,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "我在節目上說漂亮話"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "是非常漂亮"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 2,
+          "transcript_count": 3,
+          "script_excerpt": "這兩個數字很大，大到我要提醒一件事：年增六成的基期是去年七月。基期低的時候，年增率會漂亮。這不是說數字假的，是說你不能拿六成一去線性外推明年。",
+          "transcript_excerpt": "那我覺得權值股現在這個時候已經算是非常漂亮的表現。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 1,
+          "transcript_count": 4,
+          "script_excerpt": "我上集說，台達電禮拜一會開始做加碼。實際結果是，這個視窗我沒有買進，也沒有賣出。計畫沒有執行，就是沒有執行；我沒有新的理由資料，就不替自己事後補一個漂亮說法。",
+          "transcript_excerpt": "擴充得非常漂亮。"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "週末才聽到這集，直接看演說後的美國十年期公債殖利率。講稿再漂亮，殖利率沒有往下，本益比高的電子股就還沒拿到順風。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 6,
+          "script_excerpt": null,
+          "transcript_excerpt": "一個動能還蠻漂亮的一個成交量,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 1,
+          "transcript_count": 4,
+          "script_excerpt": "年增很漂亮，可是年增不是我要講的重點。我要講的是它跟上一季比。",
+          "transcript_excerpt": "這禮拜有沒有長比較漂亮的股票,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 1,
+          "transcript_count": 8,
+          "script_excerpt": "這兩件事接起來看會發現一個很尷尬的事情：低毛利的代理業務長得越快，合併營收的年增看起來越漂亮，可是高階那塊真正的聲音反而被蓋掉了。",
+          "transcript_excerpt": "就是表現得這麼漂亮?"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "開心",
+      "kind": null,
+      "script_episodes": [
+        "ep45"
+      ],
+      "spontaneous_episodes": [
+        "ep33",
+        "ep35",
+        "ep36",
+        "ep44",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep51"
+      ],
+      "script_total": 1,
+      "transcript_total": 22,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：大家好，歡迎收聽韭菜之聲，我是奎叔。今天真的很抱歉，就是上班很多事情延誤，所以今天錄製的時間跟寫稿的時間就拖得蠻晚的，就盤前先聊一下。謝謝大家，就是知道我可能不太會看那個留言，所以大家都有到 IG 私訊鼓勵我，說優質的節目會繼續支持我、或是很挺我之類的，雖然都很間斷，但我也很開心這樣。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：也有在想說做一些新的圖卡，尤其是那個估值的進階的尺。也有收到粉絲的回饋說，他在脆上面、還有我之前在 podcast 有去講過這個估值怎麼算、還有投信的買盤，他對他來講很受用。因為他長期吃苦，會擔心什麼時候該上下車，但是利用這個演算法，他就比較抱得住。這樣的反饋我還蠻開心的，很謝謝他回到 IG 鼓勵我、幫我加油打氣。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：順便講一個有趣的：大家去 IG 密我的時候，都會說「韭菜」，好像這是個暗號，代表「我有聽你的節目」，因為我在 IG 上不會講自己是韭菜。一開始看到我還嚇一跳，想說他怎麼知道，是從我別的帳號過來的嗎？後來才會意過來，喔，那是聽我 Podcast 的粉絲千里迢迢轉過來的，就很開心。昨天也是跟粉絲一些私訊、後台的有趣互動，我蠻珍惜這樣的時光，因為現在粉絲的量沒有像脆那麼多，大家都蠻有禮貌的。"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "但還蠻開心的。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "所以現在是帳面翻紅，我可以開心，但不能先算勝利。真的有賣出，我再拿實際成交回來對。",
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲,我是奎叔,那一樣,我們稍微閒聊一下,就是最近啦,相信大家應該覺得股市還不錯,因為這三天的漲幅就是真的還蠻開心的,然後我也是工作蠻忙碌的,就是我自己的分享會的會後的一些資料到昨天上午吧,才整理好,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 4,
+          "script_excerpt": null,
+          "transcript_excerpt": "我也會很開心"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "很開心"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "一下讓你開心,"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "就是為了避免你不開心。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "就是大家出去玩開開心心,為什麼要去講最近臺股發生這樣,"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "嚇到",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [
+        "ep39",
+        "ep48"
+      ],
+      "script_total": 0,
+      "transcript_total": 3,
+      "evidence": [
+        {
+          "episode": "ep39",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：大家好,歡迎收聽韭菜之聲,我是奎叔。那今天兩天我有做那個矽晶圓的報告,所以聽眾朋友可以去IG領取。雖然大家都知道那個合晶它漲了3000多倍的本益比,真的嚇到我,因為我第一次看到那個APP就是有可以到四位數,我真是嚇死了。"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "我真的是嚇到。"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "慘",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep35",
+        "ep36",
+        "ep45",
+        "ep47",
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep39",
+        "ep42",
+        "ep46",
+        "ep49",
+        "ep51"
+      ],
+      "script_total": 7,
+      "transcript_total": 21,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "上禮拜五大盤殺很慘，ABF 這條線其實已經先表態。南電那週漲很多，外資也有逆勢買。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep35",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "櫃買更慘，445 跌到 421，一週跌 5.39%。",
+          "transcript_excerpt": "奎叔：好，那我們來到第一段的大盤週報。今天禮拜三，我們來對一下這禮拜的盤。加權指數從上週五 7 月 3 號的 46780 點，截到今天的 45734 點，哇，一週跌了 2.24% 喔。那櫃買更慘，從 445 點到 421，一週跌了 5.39%，櫃買的跌幅是加權的兩倍多。那種高波動的電子、那些上櫃很高波動、前陣子漲很兇的股票，這週真的是被打得很重。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 1,
+          "transcript_count": 2,
+          "script_excerpt": "加權從七月三號收盤的四萬六千七百八十，跌到七月九號收盤的四萬五千三百五十四，一個禮拜跌掉三點零五趴。中間最慘的是七月七號那天，單日崩了一千零七十七點。櫃買跌更深，四點五八趴，小型股殺得比大盤兇。",
+          "transcript_excerpt": "奎叔：好，來到第一段。本週還是老話一句：外資縮手、內資接盤。加權從 7 月 3 號收盤的 46780，跌到昨天收盤約 45354，一個禮拜掉了 3.05%。中間最慘是 7 月 7 號那天，當天直接崩了 1077 點。櫃買跌更深，4.58%，小型股殺得比大盤還兇，因為小型股上個月漲得比較多。表面看指數跌 3%、盤面照舊，但外資依舊在退場，投信在下面接手。這一週外資合計賣超約 1654 億，投信硬頂 494 億回來，所以指數能鎖在 3% 跌幅以內，是投信加內資在下面撐住。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：然後我就覺得我那個A級選股啊,就是大家知道我那個前三個禮拜下半年標股,雖然說下半年有6個月的時間啊,然後我就覺得好慘喔,就是還剛過一個月。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "那個禮拜真的有在慘"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 2,
+          "transcript_count": 2,
+          "script_excerpt": "財報公布隔天，宏捷科跌了百分之九點七二。下一個交易日又反彈百分之五點八三。它很接近市場在反應財報的案例，但完整走勢是先跌、再彈，不能只剪最慘的那一天。",
+          "transcript_excerpt": "那比較慘的就是那個宏捷科,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "這通常會很慘"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 1,
+          "transcript_count": 3,
+          "script_excerpt": "台股在這三個裡面反而是跌最少的。這一點我不確定能撐多久，但至少今天不是台股最慘。",
+          "transcript_excerpt": "然後我再跟他比慘"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "的確第一天我收盤之後,我就看,哇,那個盤面真的是有點慘烈喔。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "疊得比較慘了,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 1,
+          "transcript_count": 4,
+          "script_excerpt": "八月營收的年增在這條鏈上已經全面拉到高檔，所以它這禮拜完全沒有分辨力。這禮拜漲最多的雙鴻，八月營收其實是月減一成七。這禮拜跌最慘的緯穎，跌了七趴多，可是它八月營收年增五成。我固定追蹤的那九檔，這禮拜報酬從五趴不到到七趴多的跌幅，跟各自的營收年增完全沒有一致的方向。",
+          "transcript_excerpt": "那他也是跌的蠻慘的"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "猛",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep39",
+        "ep48",
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep35",
+        "ep36",
+        "ep44",
+        "ep51",
+        "ep54"
+      ],
+      "script_total": 5,
+      "transcript_total": 10,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "半導體三天漲快七趴。台積電從上禮拜五二三四零，回到今天二五零五；聯發科從三八八零回到四三三五；緯穎也彈得很猛。",
+          "transcript_excerpt": "奎叔：那第三個，就是半導體跟AI的修復。半導體這三天漲了快7%，台積電是我們最重要的嘛，上禮拜五它收在2340，但今天終於到了2505；那我們的發哥聯發科呢，從3880終於回到4335，緯穎也是彈得很猛。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：因為我在限動說，連續買進之後，那個下殺的時間不會來得那麼急、那麼兇，尤其是投信。外資不一樣，外資我跟大家講過，殺得又快又猛，因為他就是一個 buff 而已，你可以加藍 buff，對方也可以加藍 buff，因為他可以幫你 debuff。所以我特別貼那個限動的時候，有人問說：他這樣連續買進，你為什麼判斷他不會一次就賣掉？其實我沒有講清楚。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：微星 2377 一樣，外資買了一萬一千多張、投信買了五千三百多張，可是價格才漲 1.4%，也還沒發動，是投信跟外資偷偷佈局的 AI 伺服器整機拉貨埋伏型，要驗證 AI Server 出貨有沒有上來、板卡動能、量有沒有突破。再來兩個金融股，我這半年一直在名單裡看到金融股，但一直沒理它，後來發現真的不得了。兆豐金 2886，金控輪動的代表，投信連四天買了兩萬三千多張、外資也買了九千多張，價才漲 2.6%、還沒噴。要看美元利差對官股 EPS、有沒有自結獲利。兆豐金真的蠻猛，從五月底以來，台股大盤越跌它越漲。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "先講數字。上禮拜五收完，加權指數四萬兩千六百七十一點，台積電法說開完市場用腳投票，從四萬五一路怕下來。這個禮拜三個交易日，指數拉回百分之五，收四萬四千八百二十五。櫃買更猛，這禮拜漲百分之四點四，今天一天就漲百分之三點五。",
+          "transcript_excerpt": "奎叔：所以它就一路趴下來了。那到今天這禮拜的三個交易日啊,那指數終於拉回5%。最後加幣指數收在那個44,825。那櫃買比較猛。櫃買本週漲了4.4。"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "真的是很猛。"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "四塊裡面最猛的是資料中心，年增超過一倍。工業也強。ADI 自己給的下一季財測是四十三億美金上下一億，市場原本估四十億七千萬。",
+          "transcript_excerpt": "這四塊裡面最猛的是什麼?"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "哇,這個真的超猛,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "巨有真的很猛,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 2,
+          "transcript_count": 2,
+          "script_excerpt": "上週我的原判斷是：美國九月十一日公布八月消費者物價指數；年增若重新加速且十年債殖利率同步上行，先壓低高估值電子股權重，通膨降溫且殖利率回落，才提高門檻層成長股的勝率。實際結果是：八月消費者物價指數年增百分之三點四零，七月是百分之三點三七，只加速零點零三個百分點；核心年增反而從百分之二點四八降到百分之二點四五。十年期公債殖利率九月十一日百分之四點九六，九月十六日升到百分之五點零一，聯準會同一天升息一碼到百分之三點七五至四之後，九月十七日回落到百分之四點九四。這件事對台股的影響是：通膨沒有真的重新加速，殖利率在升息當天見高就回頭，壓在高評價電子頭上的利率風險本週先解除；台股這一週加權漲百分之二點一六、櫃買漲百分之四點三四，漲得最猛的正是估值最高的那一群。這條規則我寫成兩個條件同時成立才動作，實際上兩邊都只動了零點零幾個百分點，等於整週沒有給任何訊號，而真正推動價格的是升息決議本身。我改成單看十年期殖利率的方向，並把聯準會決議日當成觸發點，九月二十五日收盤先驗一次殖利率有沒有繼續回落。",
+          "transcript_excerpt": "禮拜一跟禮拜二它是殺的,然後禮拜三開始反彈,而且一天比一天還要猛。"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "誇張",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep36",
+        "ep45"
+      ],
+      "spontaneous_episodes": [
+        "ep42",
+        "ep49"
+      ],
+      "script_total": 3,
+      "transcript_total": 5,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "但今年很誇張。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep36",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "真正型態站得住的是欣興，3037，ABF 載板那條線。第一段壓力窗大盤跌六點四趴，它只跌兩趴出頭，抗跌四趴多。等反彈那段大盤漲九點六趴，它直接噴三十七點五趴，領先大盤快二十八趴。第二段更誇張，大盤還在跌八趴的壓力窗，它逆勢漲七點八趴，反彈窗一口氣噴九十二趴，領先大盤五十趴。大盤跌它扛得住，大盤彈它跑最快，這就是背離型態該長的樣子。",
+          "transcript_excerpt": "奎叔：真正型態上站得住腳的，撇除剛剛那個營收因素，第一個是欣興，就是 ABF 載板那一塊。第一段壓力窗大盤跌 6.4%，它只跌 2% 多，相對抗跌 4% 多；反彈的時候大盤漲 9.6%，它直接噴 37.5%，領先大盤快 28%。第二段更誇張，大盤跌 8% 的壓力窗，它逆勢漲 7.8%，反彈時一次噴 92%，直接領先大盤 50%。大盤跌它扛得住、大盤彈它跑最快，這就是背離型態該有的樣子。第二個是金像電，型態最純，它是唯一在這兩個壓力窗都逆勢收紅的——第一段大盤跌它漲 18%，第二段大盤跌 8% 它還漲 9 趴多，隱形強勢的訊號最直接。但最近一個月它退燒了，尤其六月大盤在彈的時候它反而落後兩成，型態已經走鈍。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "我甚至覺得超過40只都有一點誇張"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "另外兩個估值數字也不能各講各的。從 P/S 看，三集瑞-KY大概在自己的短歷史中間附近，沒有貴到最誇張，但也看不出特別便宜。P/B 看起來比較低，有一部分是可轉債拿進來的現金把淨值墊高，不是它真的比較便宜。",
+          "transcript_excerpt": "它其實沒有貴到很誇張,"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "當然它的漲幅真的非常誇張,"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "痛苦",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [
+        "ep48",
+        "ep49"
+      ],
+      "script_total": 0,
+      "transcript_total": 2,
+      "evidence": [
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "有點痛苦,"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "那保加利亞蹲很痛苦嘛。"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "舒服",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep50"
+      ],
+      "spontaneous_episodes": [
+        "ep45",
+        "ep51"
+      ],
+      "script_total": 2,
+      "transcript_total": 3,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "塑膠三天漲十五趴，這種速度不是給你舒服上車的。後面我只看兩根線：塑膠類指數能不能守住今天這根大紅的一半，南亞爆量後明天不能開低殺。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep45",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "所以散戶在裡面會過得很舒服,"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "最讓我不舒服的是強茂。外資在賣，投信也在賣，我看到兩邊一起倒貨，就判它會弱。結果它大幅跑贏，我完全站錯邊。",
+          "transcript_excerpt": "但最讓我不舒服的是強茂。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "其實最近大家會比較舒服的原因是因為,"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "難看",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep44",
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep35",
+        "ep42",
+        "ep54"
+      ],
+      "script_total": 3,
+      "transcript_total": 4,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "上禮拜我們看到投信買華邦電、南亞科，買得很有存在感。可是今天盤後法人明細出來，答案很難看。",
+          "transcript_excerpt": "奎叔：然後再來就是講，其實上禮拜五我有講到記憶體、金融跟航空。那目前發生什麼事情？就是記憶體雖然上禮拜投信有在買，他買了華邦電、南亞科，買得非常有存在感，可是今天盤後明細出來，非常難看，因為全部一起被倒。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：所以那時候我才會想，大家可能可以在 6 到 9 月開始換股。但我知道換股會讓獲利變得非常難看，因為我現在也是這樣，獲利比較不好看。你只能在短線裡搶幾支你覺得還不錯的，搶短之後，再換到你覺得明年會起來的產業，這樣操作起來會比較好；或者你覺得它是你的核心長期持股，那就把它放到核心長期持股裡面。像我現在就開始把權證慢慢地收，放到我覺得下半年比較有成長性的股票裡面，然後就不要去看那個獲利。那個獲利，我相信最近大家都不好過。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "那這是最難看的組合了"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "這一格上禮拜我放了三檔，只有東和鋼鐵一檔真的說錯。但那一檔錯得很難看，所以這次把話講清楚。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep54",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "但是最近的充滿很難看,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "不過我今天要講的，是比這個更前面、也更難看的一層。",
+          "transcript_excerpt": null
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "分點",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep39",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep54",
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep35"
+      ],
+      "script_total": 85,
+      "transcript_total": 57,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 4,
+          "transcript_count": 4,
+          "script_excerpt": "五月底，我觀察到富邦新店這個分點在大量買南亞。",
+          "transcript_excerpt": "奎叔: 那當初為什麼我敢做南亞？除了基本面和族群，我看的是一個籌碼的線索。我那時候有跟大家講，5 月底的時候，我觀察到富邦新店這個分點呢，有大量買進南亞。那這個分點呢，其實我在之前的節目中也有聊過，生哥也有提過，我自己也會看。但分點也不是聖旨嘛，因為上次在專訪 Tesla，是有提醒過，我們不能看到某一個分點買，我們就把它當作是買進的理由。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：我最後再補充一下，因為還有一點時間，我再講那個分點。我是不是有跟大家講過，如果連續買進，就可以判斷這支股票可以續抱。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 9,
+          "transcript_count": 4,
+          "script_excerpt": "那一集聊的是軟體會幫你標記哪些分點是隔日沖主力。今天講反過來的問題：沒有軟體、沒有分點資料，你自己怎麼判斷，今天這根漲停，明天會不會被倒？",
+          "transcript_excerpt": "奎叔：那那一集就聊到說,其實軟體會幫你標記,哪些分點是格子充足力,他就說XQ嘛,或者就是籌碼K,但是,"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 11,
+          "transcript_count": 7,
+          "script_excerpt": "櫃買指數這禮拜跌百分之七點八九。創新板跌百分之十七點三二。同一個禮拜，同一個市場，上市小跌、上櫃重挫、創新板腰斬式修正，最遠的兩端差十六個百分點。",
+          "transcript_excerpt": "所以他們總共差了16%個百分點"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 10,
+          "transcript_count": 7,
+          "script_excerpt": "- 富邦金 2881，我放「偷偷埋伏」。跌百分之二點三，輸報酬指數四點九一個百分點。**失準**。",
+          "transcript_excerpt": "一個百分點。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 2,
+          "transcript_count": 2,
+          "script_excerpt": "從上個禮拜五收盤算到今天，加權漲百分之二點九二，櫃買漲百分之四點六四。櫃買多贏一點七二個百分點，所以這次不只是幾檔權值股把指數撐起來，中小型股也有跟上。",
+          "transcript_excerpt": "所以櫃買多贏了1.72個百分點,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 5,
+          "script_excerpt": "我兩檔都叫大家追高別上，結果兩檔都跑贏大盤。奇鋐還多贏十二點五個百分點。",
+          "transcript_excerpt": "那贏了指數1.89個百分點"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 8,
+          "transcript_count": 6,
+          "script_excerpt": "一個跌零點二，一個跌快五個百分點。如果昨晚是全面性的恐慌，道瓊不可能只跌一百一十六點。",
+          "transcript_excerpt": "一個跌了快五個百分點"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 14,
+          "transcript_count": 10,
+          "script_excerpt": "兩邊差了兩點一三個百分點。",
+          "transcript_excerpt": "所以兩邊差的大概是2.13個百分點。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 3,
+          "transcript_count": 2,
+          "script_excerpt": "從上週五到今天，加權指數漲百分之一點三五，櫃買漲百分之二點一七，櫃買多漲大約零點八個百分點。",
+          "transcript_excerpt": "櫃買又多漲了0.8個百分點。"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 1,
+          "transcript_count": 2,
+          "script_excerpt": "最大的一筆命中是萬海。我當時把它放在追高風險格，這一週它相對大盤落後大約十三個百分點。大聯大也明顯落後，籌碼警告有用；楠梓電只小幅贏大盤，這筆雖然算中，但很薄。",
+          "transcript_excerpt": "的確它這一週其實相對大盤落後的是3個百分點。"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 5,
+          "transcript_count": 2,
+          "script_excerpt": "- 毛利率百分之三十二點五七，去年同期百分之二十四點四一，多了八點多個百分點。",
+          "transcript_excerpt": "多了8個百分點,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 17,
+          "transcript_count": 5,
+          "script_excerpt": "上週我的原判斷是：九月十日前看國巨、華新科與禾伸堂八月營收；禾伸堂年增至少守住百分之三十七，且三家公司同步成長，才把高階 MLCC 從觀察升成主線候選，任一條件落空就維持現金。實際結果是：禾伸堂八月合併營收十四億三千九百七十六萬元，年增百分之三十三點二二、月減百分之四點零八，比原先要求的百分之三十七低了三點七八個百分點；同一個月國巨年增百分之五十一點八零、華新科年增百分之四十五點五四，三家都在成長。這件事對台股的影響是：禾伸堂的合併營收裡混著毛利率只有百分之五到十的代理業務，被動元件本業毛利率是百分之三十五到四十，代理長得比較快就會把合併年增拉低，所以這個門檻量到的是營收組合而不是高階 MLCC 的溫度。我換一個標準：下一次不看合併營收年增，改看被動元件占營收的比重和毛利率走向，九月二十一日國巨在香港對美銀的場次是第一個查核點。高階 MLCC 這一段在那之前還是留現金。",
+          "transcript_excerpt": "這超額報酬,正12個百分點。"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "主力",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep36",
+        "ep39",
+        "ep44",
+        "ep48"
+      ],
+      "spontaneous_episodes": [
+        "ep35",
+        "ep45",
+        "ep46",
+        "ep49",
+        "ep50",
+        "ep51",
+        "ep54"
+      ],
+      "script_total": 12,
+      "transcript_total": 31,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 2,
+          "transcript_count": 3,
+          "script_excerpt": "凱基桃園那個主力到底還在不在，我要看籌碼 K 線，不能靠記憶講。",
+          "transcript_excerpt": "奎叔：那因為最近我的持股太多。為什麼會這麼多呢，其實我一直都保留 17 檔左右，每個族群都是沾個一兩隻，不管是老大或是老二，然後盡量就是慢慢轉移到權證這一塊。可是因為工作的關係，我就是見了許多主力，因為我們公司是做 IPO 的，他們的方法我就參考一點，那很多都是沒有在專訪裡面的一些主力。這久而久之就變成，欸，真的有點太過龐大了，每個都有一些不錯的獲利，可是你太過分散，資金分散的時候就變成，它就稀釋掉你的報酬嘛。你的核心原本應該要重倉在幾隻好的個股，那這也是我之前在講的，就是追漲停的股其實不會很難。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 4,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：所以在派籌階段的時候，它是一個橫盤整理。也就是說法人、或者是主力在出貨的時候，其實是一個非常明顯的訊號，尤其台股那麼透明，你每天都可以看這些籌碼的分佈。今天中石化就是一個非常好的例子，我就看它連續被小摩吃了好幾天，結果今天一根直接打下去。你就會看外資其實也沒在管，因為它前面獲利，前面的價差已經非常多了。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 1,
+          "transcript_count": 2,
+          "script_excerpt": "這裡我要大方講教訓。EP34 我問「投信錢轉去哪」，當時答案是材料鏈。這禮拜全市場掃一遍，真答案出來了：投信這禮拜真正的大手筆，其實是整批佈局金控。全市場雙手同向買超前六名裡面，有五檔是金控。材料鏈只南電被接、台燿被丟，金控才是主力。這也把金融的口徑矛盾解開了：EP34 我在 IG 季底作帳說「對砍別碰」，EP35 改口「接量」，這禮拜籌碼證實投信佈局金控。同一條線的演進，從季底出場到季底過後投信回頭接金融。",
+          "transcript_excerpt": "奎叔：所以同一條供應鏈，南電被接上去、台燿被丟掉。只要一個族群裡面籌碼不同步，我就覺得還蠻危險的。我當時認為投信會把錢轉到材料鏈，但這禮拜答案不算對——投信這一波真正的大手筆，反而是整批佈局金控，全市場雙手同向買超的前六名，有五檔是金控。材料鏈也就只有南電被接，金控才是主力，全部轉向防守方。我上禮拜五在 IG 記的是「對砍別碰」，上一集改口說接量，這禮拜籌碼證實：投信整批在金控，全部轉防守。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 6,
+          "transcript_count": 7,
+          "script_excerpt": "回到 EP31。那時候 Tesla 講過一句話，我一直記得：隔日沖主力不看籌碼，他就是籌碼。",
+          "transcript_excerpt": "奎叔：是哪個主力在做格子充的,這也是我的資產看板那個軟體,我想要做的事情就是,我想要軟體上面是可以標示出來的,就是有點類似籌碼K的那個功能這樣,能判斷就是說,"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "所以這一波的主力是內資。外資是禮拜三大買一天，禮拜五又走。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep45",
+          "script_count": 0,
+          "transcript_count": 5,
+          "script_excerpt": null,
+          "transcript_excerpt": "你幾乎就是看主力的臉色在吃飯,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "這個不是主力之間的"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 2,
+          "transcript_count": 0,
+          "script_excerpt": "投信這邊反而不是主力。投信禮拜一禮拜二先賣一千一百張，禮拜三之後轉買，殺盤那兩天投信是買超的。方向跟跌幅對不上。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 5,
+          "script_excerpt": null,
+          "transcript_excerpt": "因為盤中的換手,主力可能正在退。"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "這些主力已經先提前知道內部訊息了嘛。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "跟主力價位,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "主力的想法是什麼?"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "出貨",
+      "kind": null,
+      "script_episodes": [
+        "ep36",
+        "ep39",
+        "ep45",
+        "ep46",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51",
+        "ep54",
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep35",
+        "ep47"
+      ],
+      "script_total": 19,
+      "transcript_total": 19,
+      "evidence": [
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：所以在派籌階段的時候，它是一個橫盤整理。也就是說法人、或者是主力在出貨的時候，其實是一個非常明顯的訊號，尤其台股那麼透明，你每天都可以看這些籌碼的分佈。今天中石化就是一個非常好的例子，我就看它連續被小摩吃了好幾天，結果今天一根直接打下去。你就會看外資其實也沒在管，因為它前面獲利，前面的價差已經非常多了。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 3,
+          "transcript_count": 3,
+          "script_excerpt": "義隆 2458，最標準的埋伏。投信連四天買了三千五百多張，外資也買了一千六百多張，股價還跌了零點三趴，原地踏步。NB、AI PC 人機介面的題材，驗證點是 NB 出貨有沒有回溫、月營收跟價量什麼時候跟上。",
+          "transcript_excerpt": "奎叔：第二類，我們來看全市場，撈有沒有新的潛力股——外資跟投信同時都在買、而且價格還沒動的，就是籌碼先行、價格沒反應。已經噴的那種我們就不算，像南茂，或是鈺創、環球晶，那些漲那麼多，下禮拜先做獲利了結的機率蠻大的。義隆 2458，我覺得最標準的埋伏：投信買了四天、三千五百多張，外資也買了一千六百多張，但股價還跌了 0.38%，原地踏步。它有筆電、AI PC 人機介面的題材，要驗證的是筆電出貨有沒有回溫、月營收跟價量什麼時候跟上；如果有回溫、有跟上，我覺得是一檔不錯的小爆發股。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 2,
+          "transcript_count": 2,
+          "script_excerpt": "這四天講明白兩件事。第一，中美晶這一次，量縮鎖停那天看不到出貨的證據，風險當天沒有落地，是往後推。要看的是它哪天用大量打開。第二，同一檔股票，差不多的當沖率，一天續漲、一天重挫。第一階段永遠只是先驗，真正的確認在隔天早上。",
+          "transcript_excerpt": "奎叔：就是第一,中美晶第一次,中美晶真的,講起來真的像一個人的名字,量縮鎖停,那天是看不到任何出貨證據的,"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "送測不是認證，認證也不是訂單。三集瑞-KY對 Intel、AMD 伺服器 CPU 平台的 TLVR 已經量產；NVIDIA 下一代平台用的低高度 TLVR，現在還在送測。臺慶科有 TLVR 產品，但公開資料還沒把出貨跟營收單獨拆出來。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "這能證明衝突需要防範，不能反過來當成每一份報告都在配合出貨的證據。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep47",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "他出貨的營收應該要好看才對"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 1,
+          "transcript_count": 2,
+          "script_excerpt": "我不會再往下講「所以外資是獲利了結」或「主力在出貨」。誰賣的、為什麼賣，公開資料到這裡就停了。我能給你的是：翻手的時點、翻手的方向、以及同一個晚上全球同業一起被砍的事實。",
+          "transcript_excerpt": "但也是小量的出貨啦,沒有說很大量的出貨。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 3,
+          "transcript_count": 3,
+          "script_excerpt": "鼎元做光電二極體跟感測元件。公司官網把一百 G 每通道的光偵測器寫成已開發，二百 G 每通道跟短距 Micro-PD 則還在開發；這些都不能直接當成已經大量出貨。",
+          "transcript_excerpt": "所以還沒有到大量出貨裡面。"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "組裝要看整機出貨，銅箔基板要看板子的用量跟規格。ABF 更貼近高階晶片本身變大、變快之後，多出來的封裝難度。三檔平均漲一成二，只夠把問題送進來，還不是答案。",
+          "transcript_excerpt": "又要看說整機的出貨。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 1,
+          "transcript_count": 2,
+          "script_excerpt": "生意會變好，可能是賣得更多、價格提高、規格升級、拿到新客戶，也可能是良率變好、成本降下來，或者客戶開始大筆投資。缺貨只利多有辦法漲價，而且拿得到料、交得出貨的公司。卡在下游的人，反而要多付錢、晚交貨。",
+          "transcript_excerpt": "交得出貨的公司,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 2,
+          "transcript_count": 1,
+          "script_excerpt": "那看到什麼，我會把判斷改掉？下禮拜有一大堆公司要出來講話。如果同一條供應鏈有兩家以上公司明確下修第三季出貨，我就要把需求轉弱列為主要風險。毛利率變差的時候，還要分清楚是價格、產品組合，還是成本上升，這會影響我接下來關注哪一家公司。",
+          "transcript_excerpt": "這種大家都在下修第三季的出貨的話,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 4,
+          "transcript_count": 3,
+          "script_excerpt": "還有一家更直接。永擎九月十五號才掛上去的簡報，是我這輪拿到最新的一份。它上半年營收年增四成多，看起來完全就是 AI 需求很好這個說法的樣板。可是翻到產品組合那一頁：AI 佔它營收的比重，從去年上半年的大約八成，掉到今年上半年的大約六成，補上來的是通用型伺服器，從一成升到三成。公司自己還寫，AI 產品上半年因為料況，出貨時程遞延到下半年。一家 AI 伺服器公司，營收年增四成多，AI 佔比卻在下降。",
+          "transcript_excerpt": "所以出貨得延期到下半年"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "表態",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep36",
+        "ep45",
+        "ep51"
+      ],
+      "spontaneous_episodes": [
+        "ep35",
+        "ep42",
+        "ep44",
+        "ep48",
+        "ep50",
+        "ep54",
+        "ep56"
+      ],
+      "script_total": 5,
+      "transcript_total": 18,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 2,
+          "transcript_count": 2,
+          "script_excerpt": "電子零組件三天漲七點四趴，南電、景碩這種 ABF 載板股，上禮拜大盤殺的時候其實已經先表態。",
+          "transcript_excerpt": "奎叔: 再來的輪動是什麼？就是ABF跟電子材料。那這條其實跟塑膠有做聯動，但不是同一件事情。因為電子零組件這三天漲了7.4%，那南亞的南電跟景碩這種ABF的載板股，上禮拜大盤殺的時候其實已經先表態。原因很簡單，市場在重新看AI封裝——AI晶片越做越大，它封裝越做越複雜，那中間那塊高階載板，就不能用以前那種老週期股的算法來看。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：我們今天單日來看，其實加權跟櫃買都是收紅的喔。尤其加權漲了 255 點，漲了 0.56%；櫃買也漲了 1.92 點，漲了 0.46%。那今天上市股票，總共上漲有 469 家，下跌有 767 家。也就是說，雖然指數有紅，但其實下跌的家數還是比較多。很多人都說，欸它是不是已經止穩了、是不是有表態了，但其實沒有，台股你跟他講，他只是先喘口氣而已。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "我的看法是：下週不是齊漲齊跌的盤，是兩個節點各表態。禮拜二看外資臉色，禮拜三看台積自己講。",
+          "transcript_excerpt": "奎叔：而且下禮拜三個催化劑集中在禮拜二、禮拜三。7 月 14 號美國六月 CPI，美東早上八點半、也就是台灣禮拜二晚上出來，同一天美股第二季財報季起跑，禮拜二要看美國通膨數字跟財報季臉色。禮拜三 7 月 16 號台積電法說定調，看它講的需求、毛利、資本支出。我的看法是：下週不是齊漲齊跌的盤，會有兩個節點各自表態——禮拜二看外資臉色，禮拜三看台積電怎麼講。我還是蠻看好，但可能禮拜一到三外資跟投信有點不同步，禮拜三到禮拜五比較可能同步上揚，這是我的猜測，不一定。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "我們來對一下上禮拜我講的那個族群表態嘛"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "所以下週得先表態那個族群咖。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "中場先收到這裡。指數擴到櫃買，現貨買盤也有延續，題材不再只剩記憶體。可是期貨跟台幣沒有一起表態，廣度比禮拜一窄，量也沒有放大。我不在禮拜三替禮拜五結案。",
+          "transcript_excerpt": "可是期貨跟臺幣還沒有一起表態,"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "下週族群時間表態,"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "就是那個下週族群表態。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 1,
+          "transcript_count": 4,
+          "script_excerpt": "宏捷科是價量表態進場。2026 年 9 月 1 日禮拜二帶量拉升，隔天跌近 5%，二十個交易日仍落後 0050，現在只有第一根訊號。月線守穩、整理後再轉強，這筆交易就續抱；月線失守又反彈無力，我就認錯離場。",
+          "transcript_excerpt": "就是我有設定一些停止線停止線跟他有沒有去做動能上的表態,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "族群表態的開獎,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "上週的這個下週族群表態啊。"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "發動",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep35",
+        "ep36",
+        "ep42",
+        "ep44",
+        "ep48",
+        "ep51",
+        "ep54"
+      ],
+      "spontaneous_episodes": [
+        "ep46"
+      ],
+      "script_total": 20,
+      "transcript_total": 12,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "所以它今天收跌，不是乾淨發動。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep35",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "我現在會把它放在觀察，不會把它講成乾淨發動。",
+          "transcript_excerpt": "奎叔：那我們第三個來看日月光。日月光我本來想要把它放回核心，因為它這禮拜是正的 5.47，封測在這週相對抗跌。但是抗跌不代表我就要把它換掉，不能說看它沒跌那麼多，就把封測講成下一個主角。我應該把它放到觀察清單，不會把它講成乾淨發動。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 2,
+          "transcript_count": 1,
+          "script_excerpt": "第二類，全市場撈的新血。我用一把尺去篩：外資加投信同期都買，而且這禮拜價格還沒動的。籌碼先進、價還沒反映的，我叫它埋伏股。已經噴的不算，像南茂漲了十一趴多、鈺創漲了兩成、環球晶漲了七趴多，籌碼進去但價已經發動，跟偷買是兩回事。",
+          "transcript_excerpt": "奎叔：微星 2377 一樣，外資買了一萬一千多張、投信買了五千三百多張，可是價格才漲 1.4%，也還沒發動，是投信跟外資偷偷佈局的 AI 伺服器整機拉貨埋伏型，要驗證 AI Server 出貨有沒有上來、板卡動能、量有沒有突破。再來兩個金融股，我這半年一直在名單裡看到金融股，但一直沒理它，後來發現真的不得了。兆豐金 2886，金控輪動的代表，投信連四天買了兩萬三千多張、外資也買了九千多張，價才漲 2.6%、還沒噴。要看美元利差對官股 EPS、有沒有自結獲利。兆豐金真的蠻猛，從五月底以來，台股大盤越跌它越漲。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 6,
+          "transcript_count": 4,
+          "script_excerpt": "上禮拜緯穎在「已發動、追高別上」那一格。這禮拜它跌百分之五點九，輸大盤四點七七個百分點。照結果看，說別追是對的。",
+          "transcript_excerpt": "緯穎我那時候說他們已經發動別再追"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 2,
+          "transcript_count": 1,
+          "script_excerpt": "- 華航 2610，我放「已發動、追高別上」。漲百分之零點四五，輸報酬指數兩點一五個百分點。**準確**。",
+          "transcript_excerpt": "我把他說放在以發動。"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "以發動別最高這邊"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 5,
+          "transcript_count": 1,
+          "script_excerpt": "第二格「已發動、追高別上」，第三格「流出要避」，第四格「看戲別當佈局」，這三格在擋風險。我叫你不要進場，那它之後不噴，就是這句話有用。",
+          "transcript_excerpt": "就是已發動跟別追高。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "轉機是前面這些事情做完之後，營運真的改善。財報就是收據，直接檢查營收、獲利跟現金。股價的發動時間，還要看市場預期、價格位置跟資金流向。",
+          "transcript_excerpt": "股價發動的時間呢,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 2,
+          "transcript_count": 2,
+          "script_excerpt": "- 全新，二四五五，當時寫「已發動、追高別上」。這禮拜跌百分之二點四六。",
+          "transcript_excerpt": "所以好發動,"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "下車",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep35",
+        "ep42",
+        "ep45",
+        "ep47",
+        "ep51"
+      ],
+      "spontaneous_episodes": [
+        "ep36",
+        "ep44",
+        "ep46",
+        "ep48",
+        "ep49"
+      ],
+      "script_total": 12,
+      "transcript_total": 14,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 2,
+          "transcript_count": 2,
+          "script_excerpt": "比較像我站對月台，車剛好來，我先搭一段，到站就下車。",
+          "transcript_excerpt": "奎叔: 那後面有沒有力道？其實是有。那三天漲了15%。所以大家要去看，就是塑膠類的指數，能不能守在今天這根大紅的一半。那就看南亞爆量之後，明天會不會開低殺。所以給大家參考一下，因為我自己已經先下車了。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 4,
+          "transcript_count": 3,
+          "script_excerpt": "南電 8046，對帳單上還是正 17.80%，狀態是已下車。",
+          "transcript_excerpt": "奎叔：也有在想說做一些新的圖卡，尤其是那個估值的進階的尺。也有收到粉絲的回饋說，他在脆上面、還有我之前在 podcast 有去講過這個估值怎麼算、還有投信的買盤，他對他來講很受用。因為他長期吃苦，會擔心什麼時候該上下車，但是利用這個演算法，他就比較抱得住。這樣的反饋我還蠻開心的，很謝謝他回到 IG 鼓勵我、幫我加油打氣。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：這也是我一直講的，做波段的好處，就是在自己滿意的獲利時下車。就像我說的，六月漲多的股就是大回檔，而長期持股就要承受這種大回檔。所以大家可以趁這段時間——上禮拜、上上禮拜台股一直在回檔修正——再去選幾支好的股。或是看我的頻道、我的 IG，我都有把一些我覺得外資跟投信持續偷偷買的股票、還有我觀測的點，放在上面。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "最後對兩檔名單。日月光投控跟欣興，兩檔都在我的追蹤名單裡掛主攻，當初都寫死了下車訊號。這禮拜法說開完，逐條對。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "當初我有下車嘛。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 2,
+          "transcript_count": 0,
+          "script_excerpt": "南電我已經下車，現在是留在名單裡繼續追蹤，不是重新算成我的持有部位。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "去做過多的這種上下車的動作"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "宏捷科累積負百分之三十一點七五，是名單最差的一檔。這一檔我已經下車了。它還留在追蹤名單裡，報酬照算，但那不是我現在的部位。",
+          "transcript_excerpt": "那我就先暫時下車"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "減碼或者是下車齁。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 3,
+          "script_excerpt": null,
+          "transcript_excerpt": "然後就說,可不可以幫我看說什麼時候是下車點。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 2,
+          "transcript_count": 0,
+          "script_excerpt": "我原本把 1120 當成近期低點，也是我的下車線。但回看 2026 年 8 月 19 日禮拜三到 2026 年 9 月 2 日禮拜三，完整窗口最低是 2026 年 8 月 25 日禮拜二的 1070，所以 1120 只能當成我自己的風險線，低於就下車。今天縮量回到月線附近，我先觀察；ABF 相對表現在 2026 年 9 月 4 日禮拜五收盤結算。",
+          "transcript_excerpt": null
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "埋伏",
+      "kind": null,
+      "script_episodes": [
+        "ep36",
+        "ep39",
+        "ep42",
+        "ep44",
+        "ep46",
+        "ep48",
+        "ep54",
+        "ep56"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 23,
+      "transcript_total": 21,
+      "evidence": [
+        {
+          "episode": "ep36",
+          "script_count": 3,
+          "transcript_count": 2,
+          "script_excerpt": "第二類，全市場撈的新血。我用一把尺去篩：外資加投信同期都買，而且這禮拜價格還沒動的。籌碼先進、價還沒反映的，我叫它埋伏股。已經噴的不算，像南茂漲了十一趴多、鈺創漲了兩成、環球晶漲了七趴多，籌碼進去但價已經發動，跟偷買是兩回事。",
+          "transcript_excerpt": "奎叔：第二類，我們來看全市場，撈有沒有新的潛力股——外資跟投信同時都在買、而且價格還沒動的，就是籌碼先行、價格沒反應。已經噴的那種我們就不算，像南茂，或是鈺創、環球晶，那些漲那麼多，下禮拜先做獲利了結的機率蠻大的。義隆 2458，我覺得最標準的埋伏：投信買了四天、三千五百多張，外資也買了一千六百多張，但股價還跌了 0.38%，原地踏步。它有筆電、AI PC 人機介面的題材，要驗證的是筆電出貨有沒有回溫、月營收跟價量什麼時候跟上；如果有回溫、有跟上，我覺得是一檔不錯的小爆發股。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "上上禮拜點名的三檔埋伏股，今天只報最新數字：扣掉大盤的超額，微星正八個百分點、統一負零點九、義隆負三點七，今天外資在微星買超一萬張、在統一賣超一萬三千八百張，這只是中場數字、不判命中失準，分數留到 EP40 禮拜五正式開獎，含失準的一起算。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep42",
+          "script_count": 3,
+          "transcript_count": 3,
+          "script_excerpt": "這裡有一檔要特別講。彰銀，八月五號權息。彰銀是我在 EP38 口播點名過的埋伏標的，下禮拜要看它除完權息之後的走勢，我到時候用還原價講，不會拿除息後的裸價來嚇人。",
+          "transcript_excerpt": "因為我覺得沒有什麼埋伏股"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 3,
+          "transcript_count": 1,
+          "script_excerpt": "- 富邦金 2881，我放「偷偷埋伏」。跌百分之二點三，輸報酬指數四點九一個百分點。**失準**。",
+          "transcript_excerpt": "那時候我幫他偷偷埋伏。"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 2,
+          "transcript_count": 3,
+          "script_excerpt": "第一格，法人在買、價格還沒動，我叫它「偷偷埋伏」。",
+          "transcript_excerpt": "因為你看那個埋伏股啊"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 4,
+          "transcript_count": 8,
+          "script_excerpt": "第一格「偷偷埋伏」跟它想找的是機會，法人在買、價還沒動，我在賭它會被推出去。這格股價要跑贏大盤才算我講對。",
+          "transcript_excerpt": "就只有埋伏股以外,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 4,
+          "transcript_count": 3,
+          "script_excerpt": "規矩每個禮拜都一樣：埋伏股最多兩檔、可以空手。我其實只問一件事，哪一檔最有機會在下禮拜一到下禮拜五這五天，漲超過百分之十。我問的不是哪一檔公司最好，我問的是哪一檔最有機會在這個窗口動起來。",
+          "transcript_excerpt": "第一個就是那個埋伏股嘛,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 3,
+          "transcript_count": 1,
+          "script_excerpt": "奇鋐九月二十二日起在香港連講兩場，題目是第二季營運結果與未來展望。我要的是一個數字：第三季毛利率的方向，對照第二季的三成二五七。公司把第三季毛利率講到三成以下，或明確下修伺服器產品占營收比重，我就撤回奇鋐這條埋伏理由；公司沒有新增展望就維持待確認，不把沉默讀成變差。第二季那四項獲利指標同向改善是我當初的理由，理由沒被公司自己推翻之前，我不因為一週股價輸給大盤就換題。",
+          "transcript_excerpt": "我覺得值得埋伏。"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "惜售",
+      "kind": null,
+      "script_episodes": [
+        "ep39"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 3,
+      "transcript_total": 4,
+      "evidence": [
+        {
+          "episode": "ep39",
+          "script_count": 3,
+          "transcript_count": 4,
+          "script_excerpt": "七月十三號禮拜一，漲停，但量只有平常的一半，當沖率兩成一。三個問題只中第一個。低量鎖死的漲停是什麼？是惜售，賣方缺席。隔天，再漲百分之九點三。",
+          "transcript_excerpt": "奎叔：就是真正要確認,其實還就是隔天早上,那我順帶回來,就是剛我講就是說,惜售,就是我剛不是問說,"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "偷偷收貨",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [
+        "ep48"
+      ],
+      "script_total": 0,
+      "transcript_total": 2,
+      "evidence": [
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "其實是有人在偷偷收貨的,"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "量縮反彈",
+      "kind": null,
+      "script_episodes": [
+        "ep48"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 1,
+      "transcript_total": 1,
+      "evidence": [
+        {
+          "episode": "ep48",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "量縮反彈這四個字被講爛了，我換一個說法。這禮拜賣的人賣得差不多了，但買的人還沒有真的進場。今天指數是被少數人推上來的，不是被搶上來的。",
+          "transcript_excerpt": "那就是量縮反彈。"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "枯竭",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [
+        "ep48"
+      ],
+      "script_total": 0,
+      "transcript_total": 1,
+      "evidence": [
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "這禮拜其實是賣方已經賣到枯竭了。"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "人道走廊",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [
+        "ep48"
+      ],
+      "script_total": 0,
+      "transcript_total": 2,
+      "evidence": [
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "是開啟一個很大的人道走廊,"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "隔日沖",
+      "kind": null,
+      "script_episodes": [
+        "ep39"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 5,
+      "transcript_total": 9,
+      "evidence": [
+        {
+          "episode": "ep39",
+          "script_count": 5,
+          "transcript_count": 9,
+          "script_excerpt": "回到 EP31。那時候 Tesla 講過一句話，我一直記得：隔日沖主力不看籌碼，他就是籌碼。",
+          "transcript_excerpt": "奎叔：然後緯創很好,緯創漲停。但是我就很謝謝大家說說,就是因為大家真的有在看那個美洲隊長的那個視檔。我想說大家是不是就是看看,沒有想到大家都有記得。我謝謝大家就是來報喜。但是,我之後就把它賣掉了,我今天就把它賣掉了。不是,不是我幫不住喔,因為我判斷它有隔日沖的風險。"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "對做",
+      "kind": null,
+      "script_episodes": [
+        "ep42",
+        "ep48"
+      ],
+      "spontaneous_episodes": [
+        "ep51"
+      ],
+      "script_total": 6,
+      "transcript_total": 8,
+      "evidence": [
+        {
+          "episode": "ep42",
+          "script_count": 3,
+          "transcript_count": 2,
+          "script_excerpt": "上禮拜這兩檔在「外資投信對做、看戲別當佈局」那一格。我的說法是外資在賣、投信在買，兩邊打架，不要當成佈局訊號下場。",
+          "transcript_excerpt": "因為那時候我就說上禮拜這兩檔是外資跟投信在對做"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 3,
+          "transcript_count": 5,
+          "script_excerpt": "這格是外資投信對做，我上禮拜的說法是這種對做看看就好，不要當成佈局訊號。這禮拜兩檔都沒有明顯跑贏大盤，這句話保護到人。",
+          "transcript_excerpt": "那一樣又是投信對做。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "我覺得土壤對做的,"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "箱形整理",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [
+        "ep48"
+      ],
+      "script_total": 0,
+      "transcript_total": 1,
+      "evidence": [
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "就一個箱形整理,"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "毛利率",
+      "kind": null,
+      "script_episodes": [
+        "ep42",
+        "ep45",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep54",
+        "ep56"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 62,
+      "transcript_total": 55,
+      "evidence": [
+        {
+          "episode": "ep42",
+          "script_count": 2,
+          "transcript_count": 1,
+          "script_excerpt": "力成，毛利率百分之二十一點八，十六個季度最高，母公司淨利年增大約百分之一百三十一，上半年每股賺五塊五。這段窗它跌百分之二十一點五，輸大盤十三點零九個百分點。",
+          "transcript_excerpt": "他毛利率總共是百分之二十一點八"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 7,
+          "transcript_count": 8,
+          "script_excerpt": "緯穎第二季每股賺八十點四三元，毛利率百分之九點三，這份財報不能叫差。",
+          "transcript_excerpt": "毛利率是在9.3%,"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 4,
+          "transcript_count": 5,
+          "script_excerpt": "它累積負百分之三點零四，是這份名單唯二的負報酬之一。七月營收年增超過六成五，可是毛利率從百分之五點零八掉到百分之四點二三。",
+          "transcript_excerpt": "雖然毛利率他有下跌"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 2,
+          "transcript_count": 1,
+          "script_excerpt": "我不會在財報出來之前預測數字。我要看的是它給下一季的 guidance，還有毛利率有沒有守住。",
+          "transcript_excerpt": "還有它的毛利率有沒有守住。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 4,
+          "transcript_count": 1,
+          "script_excerpt": "第二季營收大約十四點零八億，季增百分之四十；毛利率從第一季負百分之五點八拉到正百分之十點二。營業損失也從一點八八億收斂到只剩六百萬。",
+          "transcript_excerpt": "毛利率終於從負,"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 2,
+          "transcript_count": 2,
+          "script_excerpt": "第一件，輝達財報。上週我看兩個問題：下一季營收指引有沒有續增，毛利率能不能守住。",
+          "transcript_excerpt": "毛利率能不能守住。"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 13,
+          "transcript_count": 10,
+          "script_excerpt": "那看到什麼，我會把判斷改掉？下禮拜有一大堆公司要出來講話。如果同一條供應鏈有兩家以上公司明確下修第三季出貨，我就要把需求轉弱列為主要風險。毛利率變差的時候，還要分清楚是價格、產品組合，還是成本上升，這會影響我接下來關注哪一家公司。",
+          "transcript_excerpt": "或是毛利率變差的時候,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 28,
+          "transcript_count": 27,
+          "script_excerpt": "上週我的原判斷是：九月十日前看國巨、華新科與禾伸堂八月營收；禾伸堂年增至少守住百分之三十七，且三家公司同步成長，才把高階 MLCC 從觀察升成主線候選，任一條件落空就維持現金。實際結果是：禾伸堂八月合併營收十四億三千九百七十六萬元，年增百分之三十三點二二、月減百分之四點零八，比原先要求的百分之三十七低了三點七八個百分點；同一個月國巨年增百分之五十一點八零、華新科年增百分之四十五點五四，三家都在成長。這件事對台股的影響是：禾伸堂的合併營收裡混著毛利率只有百分之五到十的代理業務，被動元件本業毛利率是百分之三十五到四十，代理長得比較快就會把合併年增拉低，所以這個門檻量到的是營收組合而不是高階 MLCC 的溫度。我換一個標準：下一次不看合併營收年增，改看被動元件占營收的比重和毛利率走向，九月二十一日國巨在香港對美銀的場次是第一個查核點。高階 MLCC 這一段在那之前還是留現金。",
+          "transcript_excerpt": "所以毛利率呢也從1成8"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "本益比",
+      "kind": null,
+      "script_episodes": [
+        "ep45",
+        "ep47",
+        "ep50",
+        "ep54",
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep33",
+        "ep39",
+        "ep49"
+      ],
+      "script_total": 21,
+      "transcript_total": 23,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：然後我自己的方法再給精緻一點，不要什麼方法都去看。你一直去觀測個股的全面，其實你會發現，其實投信或法人，他們看的不是那麼的全面。他們要把股票給炒作起來，有時候就是一個題材的問題，或者是訊息面的問題，這些等等，或者是本益比，或者是我之前說過的估值三八尺這樣。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：大家好,歡迎收聽韭菜之聲,我是奎叔。那今天兩天我有做那個矽晶圓的報告,所以聽眾朋友可以去IG領取。雖然大家都知道那個合晶它漲了3000多倍的本益比,真的嚇到我,因為我第一次看到那個APP就是有可以到四位數,我真是嚇死了。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 8,
+          "transcript_count": 8,
+          "script_excerpt": "力積電我用估值三把尺快量一次。只把第二季單季獲利簡單年化，現在大約二十六倍本益比；股價淨值比大約二點六七倍，都不是便宜的位置。這個價錢買的是後面漲價能不能真的變成獲利。",
+          "transcript_excerpt": "是26倍的本益比,"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 4,
+          "transcript_count": 5,
+          "script_excerpt": "所以道瓊那種老經濟、本益比低、現金流就在眼前的，昨晚只跌零點二。費城半導體那種本益比高、獲利在未來的，被砍快五個百分點。",
+          "transcript_excerpt": "我為什麼要投一個本益比"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "它可能忽略了就是同業的本益比,你可能跟AI講同業本益比,"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 3,
+          "transcript_count": 3,
+          "script_excerpt": "本益比高的電子股還得靠獲利消化估值，不能只等降息把本益比往上抬。",
+          "transcript_excerpt": "所以本益比高的電子股啊還是要靠獲利去消化這個估值。"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 4,
+          "transcript_count": 0,
+          "script_excerpt": "第一件事，價格在殺。今天下跌的直接原因，媒體的說法是美國八月消費者物價指數公布前，大家不敢留單，加上全球長天期公債殖利率在走高。殖利率走高這件事其實就是，把錢放在最安全的地方就能拿到不錯的利息，那大家對高本益比的股票自然就沒那麼有耐心。所以我會這樣看：櫃買跌得比加權深、高評價的電子先被殺，形狀基本上是對得上的。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep56",
+          "script_count": 2,
+          "transcript_count": 3,
+          "script_excerpt": "奇鋐今天收三千四百三十元，本益比四十五點七二倍。反推回去，這個價格等於市場要求它近四季每股賺到大概七十五塊。公司上半年累計的每股盈餘是四十四塊五毛四。",
+          "transcript_excerpt": "本益比大概是45.72倍"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "業外",
+      "kind": null,
+      "script_episodes": [
+        "ep45",
+        "ep49"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 10,
+      "transcript_total": 10,
+      "evidence": [
+        {
+          "episode": "ep45",
+          "script_count": 9,
+          "transcript_count": 9,
+          "script_excerpt": "它去年第二季有一筆很大的業外損失，幾乎把那一季的營業利益吃光。這個壞季度放進最近四季之後，本益比的分母被壓得很低，畫面上自然會特別貴。",
+          "transcript_excerpt": "很大的業外損失,"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "第二季最大的業外是金融資產公允價值利益，金額比整季淨利還大；七月營收年增六成三仍然稅前虧損。我覺得競國有戲，但答案要押在第三季本業與現金，不押在這一季 EPS。",
+          "transcript_excerpt": "而且第二季最大的業外,"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "歸母淨利",
+      "kind": null,
+      "script_episodes": [
+        "ep45"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 5,
+      "transcript_total": 4,
+      "evidence": [
+        {
+          "episode": "ep45",
+          "script_count": 5,
+          "transcript_count": 4,
+          "script_excerpt": "以一百四十八元來算，第二季歸母淨利大約要有零點九五億元，本益比才會回到十八點五倍。換成每股盈餘，大約是一點九元。",
+          "transcript_excerpt": "那第二季歸母淨利大概是要在,"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "基期",
+      "kind": null,
+      "script_episodes": [
+        "ep48"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 2,
+      "transcript_total": 2,
+      "evidence": [
+        {
+          "episode": "ep48",
+          "script_count": 2,
+          "transcript_count": 2,
+          "script_excerpt": "這兩個數字很大，大到我要提醒一件事：年增六成的基期是去年七月。基期低的時候，年增率會漂亮。這不是說數字假的，是說你不能拿六成一去線性外推明年。",
+          "transcript_excerpt": "就是年增六成的基期,"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "除息",
+      "kind": null,
+      "script_episodes": [
+        "ep36",
+        "ep42",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep50",
+        "ep51"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 38,
+      "transcript_total": 10,
+      "evidence": [
+        {
+          "episode": "ep36",
+          "script_count": 10,
+          "transcript_count": 5,
+          "script_excerpt": "最大的一件：七月十六號禮拜三，廣達二三八二除息十五點六元。廣達是 AI 大權值，除息直接蒸發加權指數點數。下週判台積有沒有翻紅、大盤有沒有站回來，我們要先扣掉除息蒸發的點數，不要把技術性下修看成賣壓。同一天，台積電第二季法說下午兩點登場。七月十七號研華二三九五除息十一點一六元，七月十四號陽明二六零九除息兩塊。",
+          "transcript_excerpt": "奎叔：下週大家要注意一件事，7 月 13 到 17 是除權息高峰，尤其禮拜三集中。最大一件是 7 月 16 號廣達除息 15.6 元，廣達是 AI 大權值，除息會直接蒸發加權指數的點數。所以下禮拜判斷台積電有沒有翻紅、大盤有沒有站回來，要先扣掉這個蒸發的點數，別把技術性下修看成賣壓。同一天下午兩點，台積電第二季法說登場；隔天 7 月 17 號研華除息 11.16 元。下禮拜都是除息旺季，大家小心一點。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "這裡有一檔要特別講。彰銀，八月五號權息。彰銀是我在 EP38 口播點名過的埋伏標的，下禮拜要看它除完權息之後的走勢，我到時候用還原價講，不會拿除息後的裸價來嚇人。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep46",
+          "script_count": 2,
+          "transcript_count": 0,
+          "script_excerpt": "第一件，2026 年 8 月 19 號，禮拜三，是台指期結算，奇鋐同一天除息。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep47",
+          "script_count": 4,
+          "transcript_count": 0,
+          "script_excerpt": "累積是從加入名單的隔一個交易日開盤算到現在收盤，而且除權息還原。欣興七月六號除息每股兩塊，那兩塊有加回去，不是它股價漲了那麼多。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep48",
+          "script_count": 16,
+          "transcript_count": 5,
+          "script_excerpt": "**第一件，八月十九號禮拜三，台指期結算，奇鋐同一天除息。**",
+          "transcript_excerpt": "那奇鋐同一天除息。"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 4,
+          "transcript_count": 0,
+          "script_excerpt": "第四件，除息扣點。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep51",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "宏捷科在 2026 年 9 月 1 日禮拜二除息 1.68 元，這個窗口含息總報酬大約是正 8%，可是加入追蹤後累計仍是負 26%。一週的動能跟前面欠的帳，可以同時存在。",
+          "transcript_excerpt": null
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "法說",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep36",
+        "ep39",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep50",
+        "ep54",
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep49",
+        "ep51"
+      ],
+      "script_total": 45,
+      "transcript_total": 33,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "我的問題是：如果創意法說、AMD 利多、ASIC 這條線真的被市場拿出來交易，利多會先打到哪幾段？",
+          "transcript_excerpt": "奎叔: 所以我的問題就是說，如果創意的法說、AMD 利多，那 ASIC 這條線真的會被市場拿出來交易，那利多會先達到哪幾段？那當初呢，說的第一段其實就是 ASIC 設計，創意、世芯、智原；那第二段其實就是晶圓代工台積電；那第三段就是 ABF 載板，欣興、南電、景碩。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 2,
+          "transcript_count": 2,
+          "script_excerpt": "最大的一件：七月十六號禮拜三，廣達二三八二除息十五點六元。廣達是 AI 大權值，除息直接蒸發加權指數點數。下週判台積有沒有翻紅、大盤有沒有站回來，我們要先扣掉除息蒸發的點數，不要把技術性下修看成賣壓。同一天，台積電第二季法說下午兩點登場。七月十七號研華二三九五除息十一點一六元，七月十四號陽明二六零九除息兩塊。",
+          "transcript_excerpt": "奎叔：下週大家要注意一件事，7 月 13 到 17 是除權息高峰，尤其禮拜三集中。最大一件是 7 月 16 號廣達除息 15.6 元，廣達是 AI 大權值，除息會直接蒸發加權指數的點數。所以下禮拜判斷台積電有沒有翻紅、大盤有沒有站回來，要先扣掉這個蒸發的點數，別把技術性下修看成賣壓。同一天下午兩點，台積電第二季法說登場；隔天 7 月 17 號研華除息 11.16 元。下禮拜都是除息旺季，大家小心一點。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 6,
+          "transcript_count": 6,
+          "script_excerpt": "先講數字。上禮拜五收完，加權指數四萬兩千六百七十一點，台積電法說開完市場用腳投票，從四萬五一路怕下來。這個禮拜三個交易日，指數拉回百分之五，收四萬四千八百二十五。櫃買更猛，這禮拜漲百分之四點四，今天一天就漲百分之三點五。",
+          "transcript_excerpt": "奎叔：那你說同一個族群,我講坦白啦,同一個族群大家都說,你像細菁園他有四檔。那你說你要挑哪一檔呢?大家都說,你當然會去細分,或是你去看他有沒有產業報告,看他法說,然後再去看他的公司的現金負債表。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 9,
+          "transcript_count": 3,
+          "script_excerpt": "法說會的部分。這次我用官方的三個介面去查下禮拜的法說行程，三個都沒有回資料。我不會憑印象編日期給你們，所以這一段今天空著。下禮拜三那集我把它補上。",
+          "transcript_excerpt": "這禮拜有四家我覺得蠻重要的公司開法說"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 3,
+          "transcript_count": 1,
+          "script_excerpt": "- 八月十二號禮拜三下午，奇鋐兩點半、聯亞兩點，兩家法說同一天下午。這兩檔待會第二段會出現。",
+          "transcript_excerpt": "他們兩家法說會議是。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "我上次答應過，法說開完要回頭看它在名單裡的位置。現在原本盯的那顆燈亮了，外資真的連賣五天。另一個條件是封測產能利用率，公開資料還不夠。所以位置先不動，但這一檔不能再講成什麼事都沒有。",
+          "transcript_excerpt": "那法說又回頭看,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 2,
+          "transcript_count": 2,
+          "script_excerpt": "時間也會讓報告變舊。公司剛開完法說、匯率大變、原料價格跳掉，原本的獲利假設就可能失效。三個月前的目標價跟昨天的新報告，不能只因為數字一樣就給同樣重量。",
+          "transcript_excerpt": "所以同一場的法說"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 2,
+          "transcript_count": 0,
+          "script_excerpt": "名單上我給它寫的警戒條件是，毛利率百分之五點一、營益率百分之一點八是死穴，法說確認才追。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep48",
+          "script_count": 3,
+          "transcript_count": 2,
+          "script_excerpt": "**第二件，同一天晚上，Analog Devices 財報跟法說。**",
+          "transcript_excerpt": "ADI的財報跟法說,"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "AI在做的就是,我今天有法說會的資料,我今天有財報的資料,"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 2,
+          "transcript_count": 3,
+          "script_excerpt": "上週公開卡還留了一題：法說後看健策跟高力，哪一檔價格先對上。從法說前一天收盤到今天，也就是二○二六年八月二十八號禮拜五收盤，高力大約漲六趴，健策大約漲一趴，價格先選高力。",
+          "transcript_excerpt": "然後上週我還有留一題就是法說之後大家可以去看一下健策跟高力。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "就是看不順眼邊的想法說,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 8,
+          "transcript_count": 8,
+          "script_excerpt": "公司端可以對照奇鋐八月十二號公布的第二季法說簡報。伺服器產品營收年增百分之一百一十六，佔比從去年同期的百分之五十一拉到百分之六十六。這是已公布的第二季營運數字，我看到的是需求曾經真的轉成收入。接下來要確認的就是，第三季能不能延續。",
+          "transcript_excerpt": "它公佈的第二季法說簡報裡面,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 6,
+          "transcript_count": 1,
+          "script_excerpt": "上週我的原判斷是：台積電九月十日公布八月營收；單月若達四千七百九十八億元，代表第三季財測下緣需要的月均速度先達標，若低於七月四千六百七十五點八億元，先降低先進製程向設備與材料擴散的預期。實際結果是：台積電八月合併營收五千一百四十八億零五百萬元，比七月的四千六百七十五億八千萬元多百分之十點一，年增百分之五十三點三二，比原先四千七百九十八億元的門檻多出三百五十億元。這件事對台股的影響是：七月加八月合計九千八百二十三億八千六百萬元，第三季財測下緣用一美元兌三十二元換算大約一萬四千二百七十二億元，九月只要再四千四百四十八億元就到得了，比八月實際少七百億元，所以下緣這一關幾乎不是變數了。我把先進製程的關注順位往上提一格，但不把台積電的營收速度直接當成設備和材料同業的訂單，要各家自己的月營收和法說對上才算數；下一個查核點是十月九日前後的九月營收。",
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲，我是奎叔，今天真的是比較晚錄音,真的對剪輯比較抱歉,因為真的蠻多法說會的資料要看,然後從這幾天一直在看,然後又要準備備課資料,所以真的有點...唉,多大,因為課程的資料我已經大概改了快20個版本,想說盡量讓它有趣一點,"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "財報",
+      "kind": null,
+      "script_episodes": [
+        "ep36",
+        "ep42",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51",
+        "ep54",
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep44"
+      ],
+      "script_total": 40,
+      "transcript_total": 41,
+      "evidence": [
+        {
+          "episode": "ep36",
+          "script_count": 2,
+          "transcript_count": 2,
+          "script_excerpt": "下週有三個催化劑擠在禮拜二禮拜三。禮拜二七月十四號，美國六月 CPI 美東時間早上八點半、也就是台灣禮拜二晚上出來，同一天美股第二季財報季由摩根大通領軍起跑。禮拜二先看美國通膨數字跟財報季的臉色。禮拜三七月十六號，台積電法說定調，AI 需求、毛利、資本支出怎麼講，同時廣達除息技術性扣加權點數。",
+          "transcript_excerpt": "奎叔：而且下禮拜三個催化劑集中在禮拜二、禮拜三。7 月 14 號美國六月 CPI，美東早上八點半、也就是台灣禮拜二晚上出來，同一天美股第二季財報季起跑，禮拜二要看美國通膨數字跟財報季臉色。禮拜三 7 月 16 號台積電法說定調，看它講的需求、毛利、資本支出。我的看法是：下週不是齊漲齊跌的盤，會有兩個節點各自表態——禮拜二看外資臉色，禮拜三看台積電怎麼講。我還是蠻看好，但可能禮拜一到三外資跟投信有點不同步，禮拜三到禮拜五比較可能同步上揚，這是我的猜測，不一定。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 3,
+          "transcript_count": 4,
+          "script_excerpt": "這禮拜有四家公司開法說，力成禮拜二、欣興禮拜三、日月光投控跟台達電禮拜四。四份財報都有亮點，但股價在那三個交易日照樣重摔。",
+          "transcript_excerpt": "那這四個財報都有亮點"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "因為財報要接近了。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 12,
+          "transcript_count": 10,
+          "script_excerpt": "景碩第二季財報在這個窗口以前就公布了。這禮拜新的資料是七月營收年增百分之三十五點八五，所以我只會說它跟同一排一起動，不拿舊財報回來解釋新的漲幅。",
+          "transcript_excerpt": "然後今天等一下還要寄信給大家,然後要準備臺中跟高雄場的,我那個社團的分享會這樣,然後我的持倉看板啊,我又把它進化,就是我還是覺得每一次個股的財報日啊,就是它都可以通知,然後我用估值的方式可以就是說算出說,欸,它財報開出怎樣的數字還對得起啊,現在的股價,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 3,
+          "transcript_count": 5,
+          "script_excerpt": "報告日期、目標期限，以及後面有沒有新的財報或公司公告，會決定原本的數字還剩多少參考價值。",
+          "transcript_excerpt": "財報出來以後"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 2,
+          "transcript_count": 0,
+          "script_excerpt": "還沒跟上以前，我對它的說法就是等財報證明，不是便宜可以買。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep48",
+          "script_count": 3,
+          "transcript_count": 3,
+          "script_excerpt": "**第二件，同一天晚上，Analog Devices 財報跟法說。**",
+          "transcript_excerpt": "ADI的財報跟法說,"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 1,
+          "transcript_count": 2,
+          "script_excerpt": "接著才看 EPS。第二季稅後賺二點一七億，EPS 一點四元。官方財報已經拆出，最大一項是二點七二億的金融資產公允價值利益，金額比整季淨利還大。",
+          "transcript_excerpt": "AI在做的就是,我今天有法說會的資料,我今天有財報的資料,"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 5,
+          "transcript_count": 6,
+          "script_excerpt": "第一件，輝達財報。上週我看兩個問題：下一季營收指引有沒有續增，毛利率能不能守住。",
+          "transcript_excerpt": "為什麼?因為大家開始在看它的財報嘛,半年的財報。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 3,
+          "transcript_count": 6,
+          "script_excerpt": "很多人抓股票上漲，會想到漲價、缺貨、轉機、財報。方向有抓到，可是這幾個東西放在一起，會混掉。",
+          "transcript_excerpt": "轉機跟財報,"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 4,
+          "transcript_count": 2,
+          "script_excerpt": "所以這禮拜跟下禮拜的關係，我是這樣看的。這禮拜市場先把價格砍下來，下禮拜這些公司要一家一家進去面試。面試官就是法人，履歷就是第二季財報，面試完能不能加薪，看的是第三季的口徑。",
+          "transcript_excerpt": "那第二季財報呢,"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 2,
+          "transcript_count": 0,
+          "script_excerpt": "所以下次怎麼驗，我換一條更便宜的。原本我寫的是往回撈第四象限所有失準的個股，看有幾檔在發那張警示前一季營益率由負轉正；那個要等一整季財報，而且只驗一個假設。新的規則下禮拜就能執行：發那張警示之前，先查被我點名的公司在這個觀察窗裡有沒有排定法說；如果有，而且簡報檔名已經掛出來了，就先把那份簡報讀完，再決定這張警示要不要發。",
+          "transcript_excerpt": null
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "大家好",
+      "kind": null,
+      "script_episodes": [
+        "ep54",
+        "ep56"
+      ],
+      "spontaneous_episodes": [
+        "ep33",
+        "ep35",
+        "ep36",
+        "ep39",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51"
+      ],
+      "script_total": 2,
+      "transcript_total": 16,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：大家好，歡迎收聽韭菜之聲，我是奎叔。今天真的很抱歉，就是上班很多事情延誤，所以今天錄製的時間跟寫稿的時間就拖得蠻晚的，就盤前先聊一下。謝謝大家，就是知道我可能不太會看那個留言，所以大家都有到 IG 私訊鼓勵我，說優質的節目會繼續支持我、或是很挺我之類的，雖然都很間斷，但我也很開心這樣。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：大家好，歡迎收聽韭菜之聲，我是奎叔。那一樣，我們來做個簡單的閒聊。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：大家好，歡迎收聽韭菜之聲，我是奎叔。今天星期五，颱風八號，台北股市休市了，所以今天算是錄得比較早。雖然錄得早，但我覺得可以多講一些平常比較沒機會講的東西。因為我把禮拜三定成本週族群的考察、禮拜五是下週族群開獎，要講的東西一多，就發現好像忘了一開始節目、前二十集分享的那些看法跟我覺得還不錯的觀念。今天會特別講一下匯率跟台股的印證，還有我在找背離時的一些標的股，讓大家對選股比較有方向。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "奎叔：大家好,歡迎收聽韭菜之聲,我是奎叔。那今天兩天我有做那個矽晶圓的報告,所以聽眾朋友可以去IG領取。雖然大家都知道那個合晶它漲了3000多倍的本益比,真的嚇到我,因為我第一次看到那個APP就是有可以到四位數,我真是嚇死了。"
+        },
+        {
+          "episode": "ep42",
+          "script_count": 0,
+          "transcript_count": 2,
+          "script_excerpt": null,
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲,我是奎叔。"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲,我是奎叔。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲,我是奎叔,那一樣,我們稍微閒聊一下,就是最近啦,相信大家應該覺得股市還不錯,因為這三天的漲幅就是真的還蠻開心的,然後我也是工作蠻忙碌的,就是我自己的分享會的會後的一些資料到昨天上午吧,才整理好,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲,我是奎叔。"
+        },
+        {
+          "episode": "ep47",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "大家好歡迎收聽韭菜之聲，我是奎叔"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲,我是奎叔。"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲,我是奎叔。"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲,我是奎叔。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 0,
+          "transcript_count": 1,
+          "script_excerpt": null,
+          "transcript_excerpt": "大家好,歡迎收聽《韭菜之聲》,我是奎叔。"
+        },
+        {
+          "episode": "ep54",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "大家好，我是奎叔，歡迎回到韭菜之聲。",
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲，我是奎叔，最近天氣不知道大家有沒有感受到,反正南部這邊我是覺得終於可以穿上薄外套,然後不用怕曬黑的日子了。但是就是,換季就會過敏嘛。不知道是不是年紀到了這樣。然後有觀眾視訊我說,上一集我說,我現在是看多嘛。可是為什麼?就是叫大家要保守,就是資金部位不要。"
+        },
+        {
+          "episode": "ep56",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "大家好，歡迎收聽韭菜之聲，我是奎叔。",
+          "transcript_excerpt": "大家好,歡迎收聽韭菜之聲，我是奎叔，今天真的是比較晚錄音,真的對剪輯比較抱歉,因為真的蠻多法說會的資料要看,然後從這幾天一直在看,然後又要準備備課資料,所以真的有點...唉,多大,因為課程的資料我已經大概改了快20個版本,想說盡量讓它有趣一點,"
+        }
+      ],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "買進就漲停",
+      "kind": null,
+      "script_episodes": [
+        "ep33",
+        "ep35",
+        "ep36",
+        "ep39",
+        "ep42",
+        "ep44",
+        "ep45",
+        "ep46",
+        "ep47",
+        "ep48",
+        "ep49",
+        "ep50",
+        "ep51",
+        "ep54",
+        "ep56"
+      ],
+      "spontaneous_episodes": [],
+      "script_total": 15,
+      "transcript_total": 11,
+      "evidence": [
+        {
+          "episode": "ep33",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期五見。",
+          "transcript_excerpt": "奎叔：那我這一季剩下兩天到禮拜五，我應該會再賣掉十檔看看，至少先變成二十檔，然後再慢慢縮減到十檔。那，謝謝大家收聽。那韭菜之聲呢，祝大家買進就漲停、賣出就跌停，我是奎叔。"
+        },
+        {
+          "episode": "ep35",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期五見。",
+          "transcript_excerpt": "奎叔：那今天就分享到這裡。我是韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，禮拜五見。"
+        },
+        {
+          "episode": "ep36",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，禮拜五見。",
+          "transcript_excerpt": "奎叔：好，今天節目到這裡，謝謝大家收聽。我是韭菜之聲，祝大家買進就漲停、賣出就跌停，我是奎叔，下禮拜三見。"
+        },
+        {
+          "episode": "ep39",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期五見。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep42",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期三見。",
+          "transcript_excerpt": "我祝大家買進就漲停"
+        },
+        {
+          "episode": "ep44",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，下星期三見。",
+          "transcript_excerpt": "買進就漲停。"
+        },
+        {
+          "episode": "ep45",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期五見。",
+          "transcript_excerpt": "祝大家買進就漲停,"
+        },
+        {
+          "episode": "ep46",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期三見。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep47",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期五見。",
+          "transcript_excerpt": "祝大家買進就漲停"
+        },
+        {
+          "episode": "ep48",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期三見。",
+          "transcript_excerpt": "祝大家買進就漲停,"
+        },
+        {
+          "episode": "ep49",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期五見。",
+          "transcript_excerpt": "祝大家買進就漲停,賣出就跌停。"
+        },
+        {
+          "episode": "ep50",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期三見。",
+          "transcript_excerpt": "祝大家買進就漲停。"
+        },
+        {
+          "episode": "ep51",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期五見。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep54",
+          "script_count": 1,
+          "transcript_count": 0,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，下禮拜三見。",
+          "transcript_excerpt": null
+        },
+        {
+          "episode": "ep56",
+          "script_count": 1,
+          "transcript_count": 1,
+          "script_excerpt": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，下禮拜三見。",
+          "transcript_excerpt": "祝大家買進就漲停"
+        }
+      ],
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "episode": "ep31",
+      "status": "EXCLUDED",
+      "reasons": [
+        "訪談講者未分離，不作奎叔詞彙歸屬"
+      ]
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep33",
+      "script_han_chars": 5825,
+      "transcript_han_chars": 7470,
+      "script_segments": 185,
+      "transcript_segments": 206,
+      "skipped_candidates": 61,
+      "added_candidates": 84,
+      "fixed_cover_lt_035": {
+        "skipped": 149,
+        "added": 179,
+        "skipped_per_1000_script_han": 25.579,
+        "added_per_1000_transcript_han": 23.963
+      },
+      "mean_script_cover": 0.19114,
+      "mean_transcript_cover": 0.13572,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep33",
+        "script_han_chars": 5618,
+        "transcript_han_chars": 7470,
+        "script_segments": 185,
+        "transcript_segments": 206,
+        "skipped_candidates": 61,
+        "added_candidates": 84,
+        "fixed_cover_lt_035": {
+          "skipped": 149,
+          "added": 180,
+          "skipped_per_1000_script_han": 26.522,
+          "added_per_1000_transcript_han": 24.096
+        },
+        "mean_script_cover": 0.19114,
+        "mean_transcript_cover": 0.13329
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep35",
+      "script_han_chars": 2942,
+      "transcript_han_chars": 5050,
+      "script_segments": 85,
+      "transcript_segments": 157,
+      "skipped_candidates": 22,
+      "added_candidates": 81,
+      "fixed_cover_lt_035": {
+        "skipped": 62,
+        "added": 133,
+        "skipped_per_1000_script_han": 21.074,
+        "added_per_1000_transcript_han": 26.337
+      },
+      "mean_script_cover": 0.2181,
+      "mean_transcript_cover": 0.12874,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep35",
+        "script_han_chars": 2853,
+        "transcript_han_chars": 4953,
+        "script_segments": 85,
+        "transcript_segments": 157,
+        "skipped_candidates": 22,
+        "added_candidates": 82,
+        "fixed_cover_lt_035": {
+          "skipped": 62,
+          "added": 133,
+          "skipped_per_1000_script_han": 21.732,
+          "added_per_1000_transcript_han": 26.852
+        },
+        "mean_script_cover": 0.21869,
+        "mean_transcript_cover": 0.12768
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep36",
+      "script_han_chars": 4396,
+      "transcript_han_chars": 5662,
+      "script_segments": 136,
+      "transcript_segments": 156,
+      "skipped_candidates": 35,
+      "added_candidates": 64,
+      "fixed_cover_lt_035": {
+        "skipped": 89,
+        "added": 112,
+        "skipped_per_1000_script_han": 20.246,
+        "added_per_1000_transcript_han": 19.781
+      },
+      "mean_script_cover": 0.27417,
+      "mean_transcript_cover": 0.21252,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep36",
+        "script_han_chars": 4359,
+        "transcript_han_chars": 5558,
+        "script_segments": 136,
+        "transcript_segments": 156,
+        "skipped_candidates": 35,
+        "added_candidates": 64,
+        "fixed_cover_lt_035": {
+          "skipped": 89,
+          "added": 112,
+          "skipped_per_1000_script_han": 20.418,
+          "added_per_1000_transcript_han": 20.151
+        },
+        "mean_script_cover": 0.27417,
+        "mean_transcript_cover": 0.21252
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep39",
+      "script_han_chars": 4592,
+      "transcript_han_chars": 7672,
+      "script_segments": 137,
+      "transcript_segments": 206,
+      "skipped_candidates": 52,
+      "added_candidates": 121,
+      "fixed_cover_lt_035": {
+        "skipped": 125,
+        "added": 197,
+        "skipped_per_1000_script_han": 27.221,
+        "added_per_1000_transcript_han": 25.678
+      },
+      "mean_script_cover": 0.12284,
+      "mean_transcript_cover": 0.06731,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep39",
+        "script_han_chars": 4424,
+        "transcript_han_chars": 7672,
+        "script_segments": 137,
+        "transcript_segments": 206,
+        "skipped_candidates": 52,
+        "added_candidates": 122,
+        "fixed_cover_lt_035": {
+          "skipped": 125,
+          "added": 197,
+          "skipped_per_1000_script_han": 28.255,
+          "added_per_1000_transcript_han": 25.678
+        },
+        "mean_script_cover": 0.12284,
+        "mean_transcript_cover": 0.06397
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep42",
+      "script_han_chars": 6383,
+      "transcript_han_chars": 6711,
+      "script_segments": 192,
+      "transcript_segments": 177,
+      "skipped_candidates": 87,
+      "added_candidates": 81,
+      "fixed_cover_lt_035": {
+        "skipped": 171,
+        "added": 165,
+        "skipped_per_1000_script_han": 26.79,
+        "added_per_1000_transcript_han": 24.586
+      },
+      "mean_script_cover": 0.11698,
+      "mean_transcript_cover": 0.10579,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep42",
+        "script_han_chars": 6297,
+        "transcript_han_chars": 6711,
+        "script_segments": 192,
+        "transcript_segments": 177,
+        "skipped_candidates": 87,
+        "added_candidates": 81,
+        "fixed_cover_lt_035": {
+          "skipped": 171,
+          "added": 165,
+          "skipped_per_1000_script_han": 27.156,
+          "added_per_1000_transcript_han": 24.586
+        },
+        "mean_script_cover": 0.11698,
+        "mean_transcript_cover": 0.10552
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep44",
+      "script_han_chars": 3755,
+      "transcript_han_chars": 4498,
+      "script_segments": 109,
+      "transcript_segments": 121,
+      "skipped_candidates": 48,
+      "added_candidates": 63,
+      "fixed_cover_lt_035": {
+        "skipped": 102,
+        "added": 119,
+        "skipped_per_1000_script_han": 27.164,
+        "added_per_1000_transcript_han": 26.456
+      },
+      "mean_script_cover": 0.10087,
+      "mean_transcript_cover": 0.06839,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep44",
+        "script_han_chars": 3700,
+        "transcript_han_chars": 4498,
+        "script_segments": 109,
+        "transcript_segments": 121,
+        "skipped_candidates": 48,
+        "added_candidates": 64,
+        "fixed_cover_lt_035": {
+          "skipped": 102,
+          "added": 119,
+          "skipped_per_1000_script_han": 27.568,
+          "added_per_1000_transcript_han": 26.456
+        },
+        "mean_script_cover": 0.10087,
+        "mean_transcript_cover": 0.06717
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep45",
+      "script_han_chars": 5674,
+      "transcript_han_chars": 6789,
+      "script_segments": 201,
+      "transcript_segments": 189,
+      "skipped_candidates": 53,
+      "added_candidates": 56,
+      "fixed_cover_lt_035": {
+        "skipped": 142,
+        "added": 154,
+        "skipped_per_1000_script_han": 25.026,
+        "added_per_1000_transcript_han": 22.684
+      },
+      "mean_script_cover": 0.23854,
+      "mean_transcript_cover": 0.17632,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep45",
+        "script_han_chars": 5634,
+        "transcript_han_chars": 6789,
+        "script_segments": 201,
+        "transcript_segments": 189,
+        "skipped_candidates": 53,
+        "added_candidates": 56,
+        "fixed_cover_lt_035": {
+          "skipped": 142,
+          "added": 154,
+          "skipped_per_1000_script_han": 25.204,
+          "added_per_1000_transcript_han": 22.684
+        },
+        "mean_script_cover": 0.23854,
+        "mean_transcript_cover": 0.17604
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep46",
+      "script_han_chars": 5077,
+      "transcript_han_chars": 7475,
+      "script_segments": 177,
+      "transcript_segments": 191,
+      "skipped_candidates": 52,
+      "added_candidates": 69,
+      "fixed_cover_lt_035": {
+        "skipped": 139,
+        "added": 175,
+        "skipped_per_1000_script_han": 27.378,
+        "added_per_1000_transcript_han": 23.411
+      },
+      "mean_script_cover": 0.18846,
+      "mean_transcript_cover": 0.12155,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep46",
+        "script_han_chars": 5034,
+        "transcript_han_chars": 7475,
+        "script_segments": 177,
+        "transcript_segments": 191,
+        "skipped_candidates": 52,
+        "added_candidates": 70,
+        "fixed_cover_lt_035": {
+          "skipped": 139,
+          "added": 175,
+          "skipped_per_1000_script_han": 27.612,
+          "added_per_1000_transcript_han": 23.411
+        },
+        "mean_script_cover": 0.18846,
+        "mean_transcript_cover": 0.12127
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep47",
+      "script_han_chars": 4130,
+      "transcript_han_chars": 5166,
+      "script_segments": 138,
+      "transcript_segments": 133,
+      "skipped_candidates": 70,
+      "added_candidates": 72,
+      "fixed_cover_lt_035": {
+        "skipped": 127,
+        "added": 128,
+        "skipped_per_1000_script_han": 30.751,
+        "added_per_1000_transcript_han": 24.777
+      },
+      "mean_script_cover": 0.10905,
+      "mean_transcript_cover": 0.07131,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep47",
+        "script_han_chars": 4091,
+        "transcript_han_chars": 5166,
+        "script_segments": 138,
+        "transcript_segments": 133,
+        "skipped_candidates": 70,
+        "added_candidates": 73,
+        "fixed_cover_lt_035": {
+          "skipped": 127,
+          "added": 128,
+          "skipped_per_1000_script_han": 31.044,
+          "added_per_1000_transcript_han": 24.777
+        },
+        "mean_script_cover": 0.10905,
+        "mean_transcript_cover": 0.07093
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep48",
+      "script_han_chars": 6096,
+      "transcript_han_chars": 6272,
+      "script_segments": 182,
+      "transcript_segments": 188,
+      "skipped_candidates": 79,
+      "added_candidates": 89,
+      "fixed_cover_lt_035": {
+        "skipped": 154,
+        "added": 167,
+        "skipped_per_1000_script_han": 25.262,
+        "added_per_1000_transcript_han": 26.626
+      },
+      "mean_script_cover": 0.13876,
+      "mean_transcript_cover": 0.11397,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep48",
+        "script_han_chars": 5953,
+        "transcript_han_chars": 6272,
+        "script_segments": 182,
+        "transcript_segments": 188,
+        "skipped_candidates": 79,
+        "added_candidates": 89,
+        "fixed_cover_lt_035": {
+          "skipped": 154,
+          "added": 169,
+          "skipped_per_1000_script_han": 25.869,
+          "added_per_1000_transcript_han": 26.945
+        },
+        "mean_script_cover": 0.13876,
+        "mean_transcript_cover": 0.11288
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep49",
+      "script_han_chars": 3708,
+      "transcript_han_chars": 6524,
+      "script_segments": 116,
+      "transcript_segments": 208,
+      "skipped_candidates": 54,
+      "added_candidates": 150,
+      "fixed_cover_lt_035": {
+        "skipped": 104,
+        "added": 199,
+        "skipped_per_1000_script_han": 28.047,
+        "added_per_1000_transcript_han": 30.503
+      },
+      "mean_script_cover": 0.12337,
+      "mean_transcript_cover": 0.05504,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep49",
+        "script_han_chars": 3654,
+        "transcript_han_chars": 6524,
+        "script_segments": 116,
+        "transcript_segments": 208,
+        "skipped_candidates": 54,
+        "added_candidates": 150,
+        "fixed_cover_lt_035": {
+          "skipped": 104,
+          "added": 199,
+          "skipped_per_1000_script_han": 28.462,
+          "added_per_1000_transcript_han": 30.503
+        },
+        "mean_script_cover": 0.12337,
+        "mean_transcript_cover": 0.05504
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep50",
+      "script_han_chars": 3382,
+      "transcript_han_chars": 6529,
+      "script_segments": 114,
+      "transcript_segments": 206,
+      "skipped_candidates": 30,
+      "added_candidates": 107,
+      "fixed_cover_lt_035": {
+        "skipped": 84,
+        "added": 183,
+        "skipped_per_1000_script_han": 24.837,
+        "added_per_1000_transcript_han": 28.029
+      },
+      "mean_script_cover": 0.22445,
+      "mean_transcript_cover": 0.11261,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep50",
+        "script_han_chars": 3317,
+        "transcript_han_chars": 6529,
+        "script_segments": 114,
+        "transcript_segments": 206,
+        "skipped_candidates": 30,
+        "added_candidates": 109,
+        "fixed_cover_lt_035": {
+          "skipped": 84,
+          "added": 183,
+          "skipped_per_1000_script_han": 25.324,
+          "added_per_1000_transcript_han": 28.029
+        },
+        "mean_script_cover": 0.22445,
+        "mean_transcript_cover": 0.11075
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep51",
+      "script_han_chars": 2284,
+      "transcript_han_chars": 6575,
+      "script_segments": 78,
+      "transcript_segments": 174,
+      "skipped_candidates": 27,
+      "added_candidates": 123,
+      "fixed_cover_lt_035": {
+        "skipped": 52,
+        "added": 161,
+        "skipped_per_1000_script_han": 22.767,
+        "added_per_1000_transcript_han": 24.487
+      },
+      "mean_script_cover": 0.2362,
+      "mean_transcript_cover": 0.07073,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep51",
+        "script_han_chars": 2255,
+        "transcript_han_chars": 6575,
+        "script_segments": 78,
+        "transcript_segments": 174,
+        "skipped_candidates": 27,
+        "added_candidates": 124,
+        "fixed_cover_lt_035": {
+          "skipped": 52,
+          "added": 161,
+          "skipped_per_1000_script_han": 23.06,
+          "added_per_1000_transcript_han": 24.487
+        },
+        "mean_script_cover": 0.2362,
+        "mean_transcript_cover": 0.07047
+      }
+    },
+    {
+      "episode": "ep52",
+      "status": "EXCLUDED",
+      "reasons": [
+        "上架音檔可能含廣告，未分離前不進歸屬"
+      ]
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep54",
+      "script_han_chars": 5997,
+      "transcript_han_chars": 6671,
+      "script_segments": 179,
+      "transcript_segments": 193,
+      "skipped_candidates": 72,
+      "added_candidates": 88,
+      "fixed_cover_lt_035": {
+        "skipped": 161,
+        "added": 179,
+        "skipped_per_1000_script_han": 26.847,
+        "added_per_1000_transcript_han": 26.833
+      },
+      "mean_script_cover": 0.12282,
+      "mean_transcript_cover": 0.10203,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep54",
+        "script_han_chars": 5808,
+        "transcript_han_chars": 6671,
+        "script_segments": 179,
+        "transcript_segments": 193,
+        "skipped_candidates": 72,
+        "added_candidates": 89,
+        "fixed_cover_lt_035": {
+          "skipped": 161,
+          "added": 179,
+          "skipped_per_1000_script_han": 27.72,
+          "added_per_1000_transcript_han": 26.833
+        },
+        "mean_script_cover": 0.12282,
+        "mean_transcript_cover": 0.101
+      }
+    },
+    {
+      "status": "CANDIDATE_ONLY",
+      "episode": "ep56",
+      "script_han_chars": 9179,
+      "transcript_han_chars": 5310,
+      "script_segments": 273,
+      "transcript_segments": 156,
+      "skipped_candidates": 110,
+      "added_candidates": 40,
+      "fixed_cover_lt_035": {
+        "skipped": 241,
+        "added": 119,
+        "skipped_per_1000_script_han": 26.256,
+        "added_per_1000_transcript_han": 22.411
+      },
+      "mean_script_cover": 0.12449,
+      "mean_transcript_cover": 0.21073,
+      "comparison_basis": "cleaned_metrics; raw fields retained for legacy CLI reproduction",
+      "cleaned_metrics": {
+        "episode": "ep56",
+        "script_han_chars": 8964,
+        "transcript_han_chars": 5310,
+        "script_segments": 273,
+        "transcript_segments": 156,
+        "skipped_candidates": 110,
+        "added_candidates": 40,
+        "fixed_cover_lt_035": {
+          "skipped": 241,
+          "added": 119,
+          "skipped_per_1000_script_han": 26.885,
+          "added_per_1000_transcript_han": 22.411
+        },
+        "mean_script_cover": 0.12449,
+        "mean_transcript_cover": 0.20685
+      }
+    }
+  ],
+  "trend_note": "adaptive 候選依當集下四分位，不作跨集改善 KPI；另列固定 cover<0.35 與字數分母。段以既有工具句讀切分，非語意段；題材、ASR、cue 切分與臨場发挥影響數值，不證明因果。"
+}

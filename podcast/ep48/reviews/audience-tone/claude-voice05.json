@@ -1,0 +1,43 @@
+{
+  "schema_version": "voice05-review/v1",
+  "reviewer": { "name": "Claude", "model": "claude-sonnet-4-6" },
+  "review_subject_sha256": "0aa3aeabe8b4f62c9e479c50a3597c8f45591167188d469778bb525337d34194",
+  "candidate_set_sha256": "aee43aa30a9a91bddf144b16f57ce3d6d525df35faa3075b99dc81befc311f0d",
+  "peer_initial_reviews": [],
+  "judgments": [
+    {
+      "candidate_id": "VOICE05-ef67b4516ec28d8cff0e7247",
+      "quote": "我叫你不要進場，那它之後不噴，就是這句話有用。",
+      "disposition": "quoted_label_or_recap",
+      "decision": "retain",
+      "function": "recap",
+      "reason": "此句緊接第二至四格「擋風險」格名之後，是回顧上週卡片對這三格判準的口語轉述，不是對本集聽眾下達的即時買賣指令。",
+      "contrast": null,
+      "structural_anchors": [
+        {
+          "role": "recap_source",
+          "rel": "draft.md",
+          "quote": "「已發動、追高別上」這句話本質上是一個機率判斷，不是一個保證。它這禮拜在奇鋐身上省了一成，在創意身上錯過三個多百分點。你要的是這種賠率，還是不要，這是你自己的決定，我只負責把兩邊都攤出來。",
+          "occurrence": 1
+        }
+      ]
+    },
+    {
+      "candidate_id": "VOICE05-8a4f830f091e20f710f2f97e",
+      "quote": "錄音前 .tmp 草稿的候選標題是 「上禮拜叫你別追的那檔跌了一成，叫你埋伏的那檔沒動」，未採用。",
+      "disposition": "quoted_label_or_recap",
+      "decision": "retain",
+      "function": "recap",
+      "reason": "此候選標題出現在（內部）附錄，記錄的是主持人已否決的舊稿，緊鄰段落明講已改為現版並上架，屬存檔用途不是對外指令。",
+      "contrast": null,
+      "structural_anchors": [
+        {
+          "role": "recap_source",
+          "rel": "title-and-description.md",
+          "quote": "主持人 2026-08-21(Fri) 對候選標題與描述的原話是「標題跟敘述很鳥」，",
+          "occurrence": 1
+        }
+      ]
+    }
+  ]
+}

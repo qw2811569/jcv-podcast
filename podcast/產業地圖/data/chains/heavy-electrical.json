@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "id": "heavy-electrical",
+  "series_order": 5,
+  "title": "重電／電網：AI 最後要插上電",
+  "short_title": "重電／電網",
+  "kicker": "從機房要用多少電，一路追到變壓器與併網",
+  "as_of": "2026-09-01",
+  "status": "reviewed",
+  "theme": { "accent": "#B46240", "code": "GRID" },
+  "visual": {
+    "kind": "route-map",
+    "asset": "assets/visuals/heavy-electrical.svg",
+    "render_asset": "assets/visuals/heavy-electrical.webp",
+    "alt": "電力由發電與電網經超高壓輸電、變壓器與 GIS、switchgear、UPS 與 PDU 單向送到資料中心，備援電池另由下方接入 UPS",
+    "title": "AI 會用電，但電網不是 AI 的附屬產業",
+    "caption": "主路由左向右送電；備援電池只在場內 UPS／PDU 接入，不會反向畫回發電端。沿途每一段的採購者、工期和認列方式都不同。",
+    "layers": [
+      { "id": "generation", "label": "發電／電網", "microcopy": "先有可調度電源，才有可送入骨幹電網的電。", "node_ids": ["generation-storage"], "hotspot": { "x": 13, "y": 53 } },
+      { "id": "transmission", "label": "超高壓輸電", "microcopy": "骨幹電網把大量電力跨區域搬運。", "node_ids": ["transmission"], "hotspot": { "x": 28, "y": 45 } },
+      { "id": "substation", "label": "變壓器＋GIS", "microcopy": "大型變壓器調整電壓，GIS 負責高壓切換與保護。", "node_ids": ["substation"], "hotspot": { "x": 45, "y": 50 } },
+      { "id": "distribution", "label": "開關設備／配電", "microcopy": "開關設備隔離故障，再把電安全送進場內電力鏈。", "node_ids": ["distribution"], "hotspot": { "x": 62, "y": 50 } },
+      { "id": "power-conditioning", "label": "UPS／PDU／備援", "microcopy": "UPS 穩壓並短時備援，PDU 再分電到機櫃；備援電池由下方接入。", "node_ids": ["ups-pdu"], "hotspot": { "x": 79, "y": 57 } },
+      { "id": "load", "label": "資料中心／大型負載", "microcopy": "電力通過保護、備援與分配後，才把 MW 變成可運轉算力。", "node_ids": ["data-center-load"], "hotspot": { "x": 89, "y": 39 } }
+    ]
+  },
+  "overview": {
+    "plain": "把電送到資料中心，要經過輸電、變電與配電。變壓器調整電壓，開關設備切換電路、隔離故障；場內的不斷電系統（UPS）維持供電品質，電力分配單元（PDU）再把電分到設備。重電公司賣設備與工程，電力公司、開發商或大型工廠付錢；大型用戶也可能自設變電站。",
+    "why_it_matters": "大型設備與工程常跨年度。依合約，營收可能隨履約進度或交貨驗收認列；現金則可能先收預付款，也可能分期或驗收後收。訂單、營收、收款三個時間分開看，才能理解資金卡在哪裡。",
+    "heat_label": "資料中心與電網更新形成長週期訂單"
+  },
+  "current_claims": [
+    {
+      "id": "grid-iea-demand",
+      "kind": "fact",
+      "text": "IEA 表示 2025 年資料中心用電增加 17%，預估到 2030 年整體資料中心用電翻倍、AI 型資料中心用電約增至三倍。",
+      "as_of": "2026-04-16",
+      "status": "verified",
+      "source_ids": ["iea-ai-energy-2026"]
+    },
+    {
+      "id": "grid-taipower-resilience",
+      "kind": "fact",
+      "text": "台電於 2022-09-15 公布十年 5,645 億元強化電網韌性建設計畫，以「力求分散、持續強固、加強防衛」為三大主軸；計畫總額不等於任何單一公司的已得標金額。",
+      "as_of": "2022-09-15",
+      "status": "verified",
+      "source_ids": ["taipower-resilience-launch"]
+    },
+    {
+      "id": "grid-backlog-quality",
+      "kind": "inference",
+      "text": "重電波段應先看訂單、在手訂單與訂單出貨比，再追轉營收、毛利與現金；只拿多年總預算乘市占會忽略原料、工期與認列風險。",
+      "as_of": "2026-09-01",
+      "status": "bounded-inference",
+      "source_ids": ["taipower-resilience-launch", "taipower-resilience", "gevernova-q2-2026"]
+    }
+  ],
+  "competition": {
+    "mode": "role-map",
+    "display_order": "seat",
+    "title": "重電三個角色：變壓器、GIS、綜合平台各追自己的收據",
+    "comparison_scope": "華城偏變壓器，中興電偏 GIS，士電是變壓器、配電盤與開關的綜合平台；收入結構與揭露口徑不同。",
+    "ranking_rule": "A–C 是跨品類角色席位，不是重電總市占第一、第二、第三，也不是報酬排名。",
+    "members": [
+      {
+        "order": 1,
+        "name": "華城",
+        "ticker": "1519",
+        "position": "500kV 變壓器能力錨點",
+        "role": "超高壓變壓器、出口與完整發輸配產品線",
+        "competitive_edge": "公司簡報自述具國內唯一 500kV 級變壓器能力，外銷與新廠擴產同時推進；這是變壓器品類樣本，不是重電全品類第一。",
+        "node_ids": ["transmission", "substation"],
+        "receipt_subject": "變壓器品類出口與新產能＋公司級營收、毛利與現金。",
+        "receipt_basis": "company-revenue",
+        "receipt_stage": "shipments-revenue",
+        "why_this_stage": "證據已從接單走到新產能、出口交付與毛利；列入候選的理由是收據已靠後，但仍要驗證交付品質與現金。",
+        "next_receipt": "2026Q3 出口／變壓器收入與毛利、新廠產出、在手訂單與取消狀況。",
+        "next_checkpoint_month": "2026-11",
+        "next_checkpoint_label": "2026Q3 財報法規窗口",
+        "why_this_window": "要驗證的是 2026Q3 出口、變壓器收入、毛利與新廠產出；前三季財報依法於季末後 45 日內申報，因此掛十一月法規窗，實際日期以公開資訊觀測站為準。",
+        "invalidation": "投產延後、外銷占比或毛利轉弱，或新增產能沒有訂單支撐。",
+        "source_ids": ["fortune-2025-presentation", "fortune-q2-2026"]
+      },
+      {
+        "order": 2,
+        "name": "中興電",
+        "ticker": "1513",
+        "position": "GIS 高市占自述樣本",
+        "role": "台灣 GIS 設備、工程與長週期在手訂單",
+        "competitive_edge": "公司 2026 法說自述 GIS 在台電與非台電體系具高市占，並揭露在手訂單；本頁保留「公司自述」標籤，不改寫成外部排名。",
+        "node_ids": ["substation"],
+        "receipt_subject": "GIS 子品類公司自述市占與在手訂單＋電機能源部門財務。",
+        "receipt_basis": "orders-capacity",
+        "receipt_stage": "orders-capacity",
+        "why_this_stage": "訂單收據已存在，列入候選的理由是在手訂單可追蹤；下一步要驗證轉營收、安裝進度與部門獲利率。",
+        "next_receipt": "季度在手訂單、電機能源部門營收／營利率、產能提升與工程進度。",
+        "next_checkpoint_month": "2026-11",
+        "next_checkpoint_label": "2026Q3 財報法規窗口",
+        "why_this_window": "GIS 的在手訂單要由季度營收、部門營利率與工程進度對帳；下一個共同法規節點是十一月前三季財報，實際發布日仍以公開資訊觀測站為準。",
+        "invalidation": "在手訂單下降或長期不轉收入、工程延遲，或產能改善未反映在毛利。",
+        "source_ids": ["chem-2026-presentation"]
+      },
+      {
+        "order": 3,
+        "name": "士電",
+        "ticker": "1503",
+        "position": "綜合重電觀察",
+        "role": "變壓器、配電盤、開關與自動化綜合平台",
+        "competitive_edge": "具超高壓變壓器實績與多品類整合能力，年報也揭露北美訂單比重；但同口徑在手訂單可讀性弱於前兩者。",
+        "node_ids": ["transmission", "substation", "distribution"],
+        "receipt_subject": "綜合重電公司級營收與北美訂單比重；同口徑品類在手訂單未完整拆分。",
+        "receipt_basis": "company-revenue",
+        "receipt_stage": "shipments-revenue",
+        "why_this_stage": "海外擴散要由正式訂單、分部收入與利潤率驗證；列入候選是因產品與北美訂單已有線索，但參展或能力不能代替財務收據。",
+        "next_receipt": "2026Q3 重電分部營收／毛利、北美占比、正式大單與產能投資。",
+        "next_checkpoint_month": "2026-11",
+        "next_checkpoint_label": "2026Q3 財報法規窗口",
+        "why_this_window": "要看 2026Q3 重電分部收入、毛利與北美占比，前三季財報依法落在十一月申報窗口；正式大單仍須另以公司公告核對。",
+        "invalidation": "北美拓展或重電利潤率低於原假設，正式訂單取消或交付延後。缺分部揭露時保留待驗，另找訂單與交付資料。",
+        "source_ids": ["shihlin-annual-2025", "shihlin-heavy-products"]
+      }
+    ]
+  },
+  "flow": {
+    "nodes": [
+      { "id": "generation-storage", "label": "發電／電網", "plain": "提供可用電力並送入骨幹電網", "paid_by": "電力公司／開發商", "kpis": ["新增容量", "利用率", "專案進度"] },
+      { "id": "transmission", "label": "超高壓輸電", "plain": "把大量電力跨區域搬運", "paid_by": "電力公司", "kpis": ["線路工程", "HVDC／GIS 訂單", "工期"] },
+      { "id": "substation", "label": "變電所", "plain": "變壓器調整電壓，開關負責切換與隔離故障", "paid_by": "電力公司／大型用戶", "kpis": ["變壓器訂單", "交期", "在手訂單"] },
+      { "id": "distribution", "label": "開關設備／配電", "plain": "隔離故障並把電安全送到園區入口", "paid_by": "電力公司／資料中心", "kpis": ["饋線工程", "開關設備", "損耗"] },
+      { "id": "ups-pdu", "label": "UPS／PDU／場內備援", "plain": "UPS 提供電力品質與短時備援，PDU 將電分配到設備；備援電池在此接入", "paid_by": "資料中心／雲端商", "kpis": ["MW 容量", "備援時間", "轉換效率"] },
+      { "id": "data-center-load", "label": "資料中心負載", "plain": "通過保護、備援與分配後，把 MW 轉成可運轉的算力", "paid_by": "雲端商／營運商", "kpis": ["併網 MW", "上線時程", "PUE"] }
+    ],
+    "edges": [
+      { "from": "generation-storage", "to": "transmission", "edge_kind": "physical", "label": "送入骨幹電網" },
+      { "from": "transmission", "to": "substation", "edge_kind": "physical", "label": "變換電壓" },
+      { "from": "substation", "to": "distribution", "edge_kind": "physical", "label": "分送至區域" },
+      { "from": "substation", "to": "data-center-load", "edge_kind": "physical", "label": "專用高壓／變電站直供園區入口；場內仍需保護與備援" },
+      { "from": "distribution", "to": "ups-pdu", "edge_kind": "physical", "label": "開關設備後送入場內電力品質與備援系統" },
+      { "from": "ups-pdu", "to": "data-center-load", "edge_kind": "physical", "label": "UPS／PDU 分電到機櫃與設備" }
+    ]
+  },
+  "teaching": {
+    "learning_objectives": [
+      "能用三十秒說清楚電從電廠到機櫃要經過哪幾關，每一關賣的是什麼設備。",
+      "能分辨政策預算、招標、得標、在手訂單、交貨與營收入帳這幾個階段，它們不是同一件事。",
+      "能用訂單出貨比、在手訂單轉成營收的速度、毛利與現金流，判斷長週期訂單的品質。"
+    ],
+    "analogy": {
+      "image": "像城市供水：電廠是水源，高壓輸電是幹管，變電所是減壓站，資料中心是突然搬進來的大型用水戶。",
+      "limit": "大型資料中心可能直接接高壓，或自己蓋一座變電站，不一定走完整條一般配電路線。"
+    },
+    "economics": {
+      "buyer": "電力公司、政府與公用事業、資料中心開發商，還有大型工業用戶",
+      "end_demand": "用戶要的是穩定的電：電網汰舊、再生能源併網、工業電氣化與資料中心新增負載，都會變成新的需求",
+      "value_unit": "設備台數與容量、工程里程碑、可以併網的容量（百萬瓦，MW），以及完成驗收的專案",
+      "scarce_asset": "做得出來的大型變壓器與開關設備、工程人力、交期很長的材料，還有併網名額",
+      "pricing_power_test": "長約裡有沒有原料與匯率的調整條款；得標價夠不夠覆蓋工期、保固與違約風險。",
+      "margin_bridge": "訂單金額照製造、交貨與工程進度轉成營收，再扣掉銅、矽鋼片、人工、匯率與延誤成本。",
+      "working_capital": "製程長，原料與在製品要先墊錢。預收款、合約資產、存貨與應收帳款決定帳上的獲利什麼時候才變成現金。"
+    },
+    "recognition_clock": [
+      { "stage": "計畫", "signal": "公布電網韌性、汰舊計畫，或資料中心新增容量", "watch": "總預算是整個計畫的規模，不是哪一家公司的訂單。" },
+      { "stage": "招標", "signal": "規格、標案與投標資格公開", "watch": "有投標資格不代表會得標。" },
+      { "stage": "訂單", "signal": "得標、訂單出貨比與在手訂單增加", "watch": "先看價格與交期條件，再看金額。" },
+      { "stage": "交付", "signal": "設備製造、工程里程碑與客戶驗收", "watch": "延誤與原料漲價會改變毛利。" },
+      { "stage": "收現", "signal": "在手訂單轉成營收，合約資產轉成現金", "watch": "營收入帳不等於同時收到錢。" }
+    ],
+    "glossary": [
+      { "term": "Backlog（在手訂單）", "plain": "已經拿到、但還沒認列成營收的訂單。", "dont_confuse": "不代表一定賺錢，也不代表全部都能如期交出去。" },
+      { "term": "訂單出貨比（Book-to-bill）", "plain": "同一段期間內，新接訂單金額除以認列營收金額。", "dont_confuse": "大於一表示本期新接訂單金額大於本期營收；這是金額比較，毛利另算。" },
+      { "term": "GIS（氣體絕緣開關設備）", "plain": "用絕緣氣體把高壓開關密封起來的設備，體積小，用在變電所。", "dont_confuse": "不是地理資訊系統。" },
+      { "term": "UPS／PDU（不斷電系統／電力分配單元）", "plain": "UPS 在斷電那幾秒維持供電與電力品質，PDU 再把電分到每個機櫃。", "dont_confuse": "場內 UPS 不是發電來源，也撐不了長時間停電。" },
+      { "term": "PUE（電力使用效率）", "plain": "資料中心總用電除以 IT 設備用電，越接近 1 越有效率。", "dont_confuse": "PUE 下降不代表總用電一定下降。" }
+    ],
+    "class_exercise": {
+      "scenario": "某公司把一筆 5,000 億元的多年公共計畫乘上自己的市占，直接寫成未來營收；但它目前只有投標資格，還沒有得標公告。",
+      "question": "這個算法跳過了哪幾份還沒拿到的證據？",
+      "clues": ["依序列出招標、得標、在手訂單、交付、驗收與收款", "長約還要測原料、匯率與工期會不會吃掉毛利"],
+      "answer": "至少跳過得標、訂單、交貨、驗收、收款五層。現在只能列成候選需求池，不能列成公司營收。",
+      "why": "重電週期長，最容易把政策的總金額誤當成企業真的留得住的收入與獲利。"
+    },
+    "source_ids": ["iea-ai-energy-2026", "taipower-resilience-launch", "taipower-resilience", "gevernova-q2-2026"]
+  },
+  "wave": {
+    "subject": "變壓器、GIS 與綜合重電各自追在手訂單、交付、品類毛利與現金，不做跨品類排名。",
+    "trigger": "電網汰舊、再生能源併網、工業電氣化與資料中心新增負載",
+    "bottleneck": "大型變壓器、開關設備、電纜、工程人力與併網審批",
+    "next_receipt": "新接訂單、在手訂單、訂單出貨比、交期、毛利與營運現金流",
+    "priced_in_question": "市場買的是已得標在手訂單，還是把政策總預算全算成公司收入？",
+    "invalidation": "標案延後、原料／匯率吃掉毛利、在手訂單不轉營收或現金流惡化"
+  },
+  "misconceptions": [
+    "政府或台電的總預算不是單一公司的訂單，更不是當年的營收。",
+    "在手訂單很大不等於毛利高；原料、匯率、工期與違約成本都會改變訂單品質。",
+    "重電需求也來自汰舊、再生能源與工業電氣化，不能全部算在 AI 頭上。"
+  ],
+  "examples": [
+    { "name": "台灣電力公司", "role": "台灣電網建設與採購需求端", "evidence_state": "verified-role", "caveat": "計畫預算必須再對照實際發包與得標", "source_ids": ["taipower-resilience-launch", "taipower-resilience"] },
+    { "name": "GE Vernova", "ticker": "GEV", "role": "全球電力設備與在手訂單財報例", "evidence_state": "verified-role", "caveat": "全球訂單不能直接映射台灣個股", "source_ids": ["gevernova-q2-2026"] }
+  ],
+  "episode_angle": {
+    "question": "AI 用電故事裡，誰已拿到可轉營收的訂單，而不是只站在電網旁邊？",
+    "comparison": "同層重電公司的在手訂單品質、交期、毛利與現金",
+    "boundary": "不得把多年公共預算直接乘成單一公司未來營收"
+  },
+  "sources": [
+    { "id": "iea-ai-energy-2026", "organization": "IEA", "title": "Key questions on energy and AI", "url": "https://www.iea.org/news/data-centre-electricity-use-surged-in-2025-even-with-tightening-bottlenecks-driving-a-scramble-for-solutions", "published_on": "2026-04-16", "accessed_on": "2026-09-01", "tier": "authority" },
+    { "id": "taipower-resilience-launch", "organization": "台灣電力公司", "title": "台電公布強化電網韌性建設計畫", "url": "https://hc1.taipower.com.tw/2289/2323/2324/7932/", "published_on": "2022-09-15", "accessed_on": "2026-09-01", "tier": "primary" },
+    { "id": "taipower-resilience", "organization": "台灣電力公司", "title": "建構韌性電力", "url": "https://service.taipower.com.tw/csr/esg/sustainable/68a7db629ef5f", "published_on": null, "accessed_on": "2026-09-01", "tier": "authority" },
+    { "id": "gevernova-q2-2026", "organization": "GE Vernova", "title": "Second Quarter 2026 Financial Results", "url": "https://www.gevernova.com/news/press-releases/ge-vernova-reports-second-quarter-2026-financial-results-raises-2026-financial", "published_on": "2026-07-22", "accessed_on": "2026-09-01", "tier": "primary" },
+    { "id": "fortune-2025-presentation", "organization": "Fortune Electric", "title": "2025 Investor Conference Presentation", "url": "https://www.fortune.com.tw/tw/attached/investor/114%E5%B9%B4FE%E6%B3%95%E8%AA%AA%E6%9C%83%E7%B0%A1%E5%A0%B1-%E4%B8%AD.pdf", "published_on": "2025-12-12", "accessed_on": "2026-09-01", "tier": "primary" },
+    { "id": "fortune-q2-2026", "organization": "Fortune Electric", "title": "2026 Q2 Financial Report Announcement", "url": "https://www.fortune.com.tw/tw/Investor_news.aspx", "published_on": "2026-08-10", "accessed_on": "2026-09-01", "tier": "primary" },
+    { "id": "chem-2026-presentation", "organization": "Chung-Hsin Electric and Machinery", "title": "2026 Investor Conference Presentation", "url": "https://www.chem.com.tw/Upload/file_202604230059471.pdf", "published_on": "2026-04-23", "accessed_on": "2026-09-01", "tier": "primary" },
+    { "id": "shihlin-annual-2025", "organization": "Shihlin Electric", "title": "2025 Annual Report", "url": "https://cht.seec.com.tw/WebTools/FilesDownload.ashx?Siteid=10&Mmmid=707071121267606321&fd=Downloads_NFiles&RD=2&pname=%e5%a3%ab%e9%9b%bb114%e5%b9%b4%e5%a0%b1-%e4%b8%ad%e6%96%87%e7%89%88-%e4%b8%8a%e5%82%b3%e5%ae%9a%e6%a1%88%e7%89%88.pdf", "published_on": null, "accessed_on": "2026-09-01", "tier": "primary" },
+    { "id": "shihlin-heavy-products", "organization": "Shihlin Electric", "title": "Heavy Electrical Products and Track Record", "url": "https://www.seec.com.tw/Content/Messagess/contents.aspx?MSID=655607561252543643&MmmID=655355404315571636&SiteID=10", "published_on": null, "accessed_on": "2026-09-01", "tier": "primary" }
+  ]
+}

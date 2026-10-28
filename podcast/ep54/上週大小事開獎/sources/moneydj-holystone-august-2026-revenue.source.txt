@@ -1,0 +1,27 @@
+Parsed web tool output; retrieved 2026-09-11T13:50:18Z. Not raw HTTP HTML.
+禾伸堂8月營收年增33%，今/明年營運可期 - MoneyDJ理財網 (https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=18349e1c-38fe-41bf-affd-964e6a47da22)
+citeturn623view3 [wordlim: 200] Crawled: today; Content type: text/html; Source: find({"ref_id":"turn622view3","pattern":"33"}); Total lines: 123
+L0: cite0†iframe†www.googletagmanager.com L1: 
+L2: cite1†Image L3: 
+L4: [Input]
+L5: 
+L6: [Input] [Input] [Input] [Input] [Input] [Input]
+L7: 
+L8:   * cite2†首頁 L9:   * cite3†新聞 L10:   * cite4†MoneyDJ社論 L11:   * cite5†研究報告 L12:   * cite6†財經百科 L13:   * [Input] [Select] [Input] [Input]
+L14: cite7†iframe L15: 
+L16:   * cite8†MoneyDJ理財網 L17:   * cite3†新聞首頁 L18:   * cite9†最新頭條新聞 L19:   * 新聞內文
+L20: 字級設定： 小 中 大 特
+L21: # 禾伸堂8月營收年增33%，今/明年營運可期
+L22: 人氣(0) 2026/09/08 10:40 MoneyDJ新聞 2026-09-08 10:40:32 劉瓊雯 發佈cite10†Image 禾伸堂(3026)公告8月營收14.4億元，月減4.08%、年增33.22%；前8月營收106.56億元、年增20.41%。法人表示，在市場規模放大，且在公司議價能力提升，預估禾伸堂今、明年營收、獲利可期。 禾伸堂表示，受其他代理業務銷售成長，致被動元件營收占比從Q1的47%，降至Q2的45%，若就絕對金額來看，被動元件營收仍為成長趨勢。法人表示，由於代理業務毛利率僅5-10%，被動元件業務毛利率可達35-40%以上，即便代理業務出現下降，仍有助公司產品組合優化，帶動毛利率提升。 法人指出，禾伸堂聚焦AI伺服器電源供應用之大尺寸、低容值NP0 MLCC，市佔率達80%以上，為因應客戶需求，公司在今、明年積極擴產因應，但短期仍難以滿足需求，預期客戶將加速導入日韓廠商因應，不過日韓廠在相同規格的NP0產品ASP(平均單價)更高，有助禾伸堂保持領先地位，亦有利公司議價能力。 (圖為禾伸堂董事長唐錦榮；圖片來源：資料庫) [Input] 推薦新聞
+L23:   * cite11†轉單/漲價趨勢延續，德微下半年營運增幅加速 L24:   * cite12†耀勝8月營收雙減；加速轉型優化營運體質 L25:   * cite13†信昌電今年產品平均漲價30%，效應逐步發酵 L26:   * cite14†《DJ在線》村田停產部分MLCC料號，台廠迎利多 L27: 分類主題：cite15†被動元件 ‧cite16†禾伸堂 L28: cite17†Image: close L29: 新聞搜尋 [Input] 呈現筆數： [Select] 筆 日期區間： [Input] ~ [Input] [Input]
+L30: 
+L31: [Input]
+L32: 
+L33: [Input]
+L34: 
+L35: [Input]
+L36: cite8†MoneyDJ理財網 | cite18†財經知識庫 | cite19†基金頻道 | cite20†iQuote | cite21†ETF頻道 | cite22†美股頻道 L37: 資訊cite23†新聞 L38: cite24†台股 L39: cite22†美股 L40: cite25†港股 L41: cite19†基金 L42: cite26†未上市 L43: cite27†美債 L44: cite28†金融 L45: cite29†專題報導　 L46: cite30†個人理財 L47: cite21†ETF L48: cite20†iQuote L49: cite31†潛力產品 cite32†多空訊號　 L50: cite33†財經台　†tv.moneydj.com L51:  | 學習cite34†技術學院 L52: cite35†經濟學院 L53: cite36†選股學院 L54: 會員中心cite37†加入會員 L55: cite38†查詢密碼 cite39†個人存摺 購物cite40†理財商品 L56: cite41†手機版†m.moneydj.com L57: cite42†+粉絲團 L58:  | 分類cite43†研究報告 L59: cite23†新聞 L60: cite44†財經百科 L61: 股票市場cite45†市場動態 L62: cite46†個股情報 L63: cite47†產業分析 L64: cite48†國家動態 L65: cite49†熱門產業 L66: cite50†總體經濟 L67:  | 財經cite51†基金新聞　 L68: cite52†研究報告 L69: cite53†國際金融　 L70: 資訊cite54†境內基金　 L71: cite55†境外基金　 L72: 搜尋 cite56†境內 |cite57†境外 L73: cite58†進階搜尋 L74: cite59†區域搜尋 L75: cite60†商品搜尋　 L76: cite61†境內外基金搜尋　 L77:  | 排名 cite62†公會排名 L78: cite63†週轉率排名 L79: cite64†基金報酬排行 L80: cite65†基金評等 L81: cite66†基金龍虎榜　 L82: cite67†四四三三 L83: cite68†趨勢軌跡 L84: 工具cite69†投資藏寶圖 L85:  | cite70†走勢分析 L86: cite71†多空瞭望 L87: cite72†銀行匯率 L88: cite73†市場動態 L89: cite74†基金總覽 L90: cite75†市場觀點 L91:  | ETF介紹cite76†ETF發行公司 L92: cite77†ETF基本資料 L93: cite78†ETF資金流向 L94: cite79†ETF投資策略 L95: cite80†ETF相關分析 L96: ETF搜尋cite81†區域 |cite82†類型 L97: cite83†進階 |cite84†指數 L98: ETF排名cite85†漲幅 |cite86†跌幅 L99: cite87†規模 |cite88†成交量 L100: cite89†點閱人氣排行 L101: ETF工具cite90†ETF大車拼 L102: cite91†ETF成本評比 L103: cite92†ETF主題投資 L104:  | 個股資料cite93†基本資料 L105: cite94†行情報價 L106: cite95†基本分析 L107: 排行cite96†漲幅排行 L108: cite97†跌幅排行 L109: cite98†超買排行 L110: cite99†超賣排行 L111: cite100†成交量排行 L112: cite101†點擊排行 L113: cite102†查詢次數排行 L114: 工具cite103†ADR套利 L115: cite104†選股工具 L116: cite105†行事曆 L117: cite106†各類股績效表現 L118: cite107†關於MoneyDJ | cite108†網站地圖 | cite109†使用條款 | cite110†隱私權保護說明 | cite111†刊登廣告 | cite112†新手上路 | cite113†常見問題 | cite114†會員中心 | 聯絡我們 (service@moneydj.com) | cite115†徵才 | Back To Top
+L119: 
+L120: 版權所有嘉實資訊股份有限公司，未經合法授權請勿翻載。與本網站有關一切糾紛與法律問題，均依中華民國相關法令解釋及適用之。
+L121: 嘉實資訊客服電話：0800-006-098。 嘉實資訊客服信箱：econsult@moneydj.com 。 最佳瀏覽模式：解析度1024*768以上。
+L122: 本站內容僅供參考，本公司不負任何法律責任，投資人若依此以為買賣依據，須自負盈虧之責。

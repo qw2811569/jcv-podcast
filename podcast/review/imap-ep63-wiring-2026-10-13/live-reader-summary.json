@@ -1,0 +1,47 @@
+{
+  "observedAt": "2026-10-12T17:11:16.108Z",
+  "expectedDateLabel": "2026-10-13(Tue)",
+  "latest": {
+    "releaseId": "20261012-2240-0dfecb78",
+    "packetSha256": "33ea5eaf9b6fa12c659e4b563deaa2c60e91987be6677501e1cc20c323b30324",
+    "marketTradeDate": "2026-10-12",
+    "status": "normal",
+    "statusReleaseId": "20261012-2240-0dfecb78"
+  },
+  "latestMarketDateLabel": "2026-10-12(Mon)",
+  "publisherStatus": {
+    "schema": "imap.status/v1",
+    "status": "normal",
+    "reasonCode": "OK",
+    "scope": "full",
+    "activeReleaseId": "20261012-2240-0dfecb78",
+    "consecutiveFailures": 0,
+    "earlyConfirmed": true,
+    "earlyMismatch": false
+  },
+  "earlyArchivedRelease": {
+    "releaseId": "20261012-1540-bb3a2a8f",
+    "marketTradeDate": "2026-10-12",
+    "scope": "critical-early",
+    "coverage": {
+      "directions": 20,
+      "notRepriced": [],
+      "repriced": 20
+    },
+    "fullMarketTradeDate": "2026-10-08"
+  },
+  "prefetchExitCode": 2,
+  "plan": {
+    "action": "reject",
+    "freeze": null,
+    "writeVersion": false,
+    "updateLatest": false,
+    "report": "delayed",
+    "reason": "stale-trade-date"
+  },
+  "prefetchReceiptPath": "data/industry-map/receipts/ep00-imap-dryrun-prefetch-efc0f698-6f1d-4007-9408-b25a88f20c3e.json",
+  "earlyStatusAtPublishVerified": false,
+  "statusGateUnchanged": true,
+  "prefetchConsumerSha256": "ab5266b0747a800f49498d3e4ade3e0b6356908ac5f3ab0ef49a4e2efed0d785",
+  "prefetchSchemaSha256": "d15c36781bd3e0e18808134844599945e1342690779e371753ae7db127f8eaac"
+}

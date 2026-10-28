@@ -1,0 +1,19 @@
+{
+  "episode": "ep52",
+  "kind": "official_published_audio_not_recording_master",
+  "feed_url": "https://feed.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4",
+  "guid": "cmtn4cv7f031z01usesf67af2",
+  "title": "EP.52｜博通 AI 需求過關，組裝漲 7%、ABF 跌近 9%｜錢為什麼先到組裝？",
+  "published_at": "2026-09-04T15:40:33Z",
+  "published_date_taipei": "2026-09-04(Fri)",
+  "verified_date_taipei": "2026-09-07(Mon)",
+  "secondary_source": "https://itunes.apple.com/lookup?id=1884511201&entity=podcastEpisode&limit=20",
+  "apple_episode_id": "1000787880581",
+  "enclosure_url": "https://m.cdn.firstory.me/track/cmmlxzdca1gpj01y9fau407u4/cmtn4cv7f031z01usesf67af2/https%3A%2F%2Ffile.cdn.firstory.me%2FRecord%2Fcmmlxzdca1gpj01y9fau407u4%2Fcmtn4cv7f032001usdfsn1l1b.mp3?v=1788620023595",
+  "path": "ep52/20260904-EP52-published.mp3",
+  "bytes": 21861653,
+  "sha256": "4bf4692847b11e9ad37aeb069794ce92c58b86e060264c923fd78156dabc5026",
+  "duration_seconds": 1365.458813,
+  "full_decode": "ffmpeg -v error -xerror: exit 0",
+  "transcript_policy": "ASR 初稿保留未聽校標記；上架檔含前置廣告，約 01:05 才開始主持人節目。只作跨集實錄脈絡，關鍵股名、數字與成交須回聽或查本人確認來源。不得把此檔重綁成錄音母帶。"
+}

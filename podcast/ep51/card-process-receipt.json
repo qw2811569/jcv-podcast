@@ -1,0 +1,176 @@
+{
+  "episode": "EP51",
+  "reviews": [
+    {
+      "scope": "本週族群榜",
+      "reviewed_at": "2026-09-02 21:13:00",
+      "reviewers": [
+        "Codex（post-fix current 1080px／240px visual、copy 與 data 對帳）",
+        "Claude CLI（post-fix current-byte hostile review，PASS）"
+      ],
+      "audited": [
+        "audience-and-tone.md",
+        "voice-profile-奎叔.md",
+        "card-format-system.md",
+        "ep51/audience-brief.json",
+        "ep51/card-qa.config.json",
+        "ep51/sector-board.json",
+        "tools/gen-sector-card.mjs",
+        "ep51/本週族群榜/EP51-本週族群榜-2026-09-02.html",
+        "ep51/本週族群榜/EP51-本週族群榜-2026-09-02.jpg",
+        "ep49/本週族群榜/EP49-本週族群榜-2026-08-26.html",
+        "ep49/本週族群榜/EP49-本週族群榜-2026-08-26.jpg",
+        "ep51/reviews/claude-card-review-final-2026-09-02.md",
+        "ep51/reviews/claude-card-rereview-final-2026-09-02.md"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "none。主標直接交付三日盤面結論，副標具名價格前段與壓力端；十列只呈現代表股、產品角色與報酬，沒有疊格言、工整對仗或自我表態。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "none。卡面沒有 renderer、receipt、agent、round、QA、分類製程或跨卡指路；尺度與流動性文字只交代讀者理解數字所需的公開口徑。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "n/a。整張為 deterministic HTML/CSS 加瀏覽器截圖，AI 生圖 0 輪。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "動手前實讀 audience／voice／card canonical、EP51 audience brief、sector-board、current HTML／JPG 與 card QA；另對照 EP49 同系列 HTML／JPG 的結論式主標、產品層 tag、boundary、checkpoint 與 1080px／240px 可讀性。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Codex 與 Claude CLI 都實看 post-fix current 1080px／240px，逐檔核對十列、正負號、共用 bar 尺度、產品層 tag、boundary、主標與 2026-09-03(Thu) checkpoint；Claude current-byte 複審判定 PASS。"
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：三日強勢分散，多點輪動\n具體錨點：2026-08-28(Fri) 至 2026-09-02(Wed) 三日窗；價格前段晶宏、精測領漲，壓力端是欣興、竑騰、藥華藥\n觀眾問題：這波已形成同一條主線，還是散熱、伺服器、光通訊等不同子鏈的多點輪動\n淘汰平淡候選：本週個股強弱榜／這三天還站著的是誰；前者只是分類名稱，後者只有問句，兩者都沒有交付本週結論"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "primary entry state=newcomer。主標先交付三日盤面結論，副標具名價格前段與壓力端；十列以產品層 tag 區分顯示驅動 IC、測試介面、AI／HPC 伺服器、散熱、光通訊、ABF、封裝設備與新藥。判讀欄明說十檔分屬不同子鏈，下一關是 2026-09-03(Thu) 收盤看前段能否續強及欣興能否脫離壓力列。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "本週族群榜/EP51-本週族群榜-2026-09-02.html",
+          "sha256": "77a0a6c302c9daf08b98a12acd3067f8b1d89a277bb335c3dcd8d4dab413279d"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "06c4cdca3c725d692a10002d96b290915b95b6428995bdcaabb8bfcf89cec272",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "本週族群榜",
+        "audience_binding": "override",
+        "named_subject": "2026-08-28(Fri) 至 2026-09-02(Wed) 的晶宏、精測、AMAX-KY、雙鴻、永擎、全新、倉和，以及壓力側欣興、竑騰、藥華藥。",
+        "current_conflict": "價格前段分散在半導體、電腦週邊、散熱、通信與零組件，壓力側又有 ABF；盤面仍是少數個股帶頭的多點輪動。",
+        "stock_or_financial_payoff": "讀者先從十檔代表股看見強弱，再往上辨認產品與族群，避免只看大類名稱就把零散漲停湊成同一條主線。",
+        "next_public_checkpoint": "2026-09-03(Thu) 收盤再看價格前段能否續強，以及欣興是否脫離壓力列。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "57228af78decec2c3fed687abca1a4389a0aa96c63ecfb824c83a9f63771946d"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "84b7bc04f08bdd28615a5672c03d6e4a306a4fcc7aa76e1054671804af0b4e8a"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "f1a91c537018c4aa8242c6b3295465fa2b7c4d6096e643ecb7a57e653c623a3c"
+          }
+        ]
+      }
+    },
+    {
+      "scope": "每週對帳單",
+      "reviewed_at": "2026-09-02 21:13:00",
+      "reviewers": [
+        "Codex（post-fix current 1080px／240px visual、copy 與 data 對帳）",
+        "Claude CLI（post-fix current-byte hostile review，PASS）"
+      ],
+      "audited": [
+        "audience-and-tone.md",
+        "voice-profile-奎叔.md",
+        "card-format-system.md",
+        "ep51/audience-brief.json",
+        "ep51/card-qa.config.json",
+        "ep51/weekly-scorecard-2026-09-01-data.json",
+        "holdings-disclosure-ledger.json",
+        "tools/gen-weekly-scorecard.mjs",
+        "tools/verify-weekly-scorecard.mjs",
+        "ep51/每週對帳單/EP51-每週對帳單-2026-09-01.html",
+        "ep51/每週對帳單/EP51-每週對帳單-2026-09-01.jpg",
+        "ep49/EP49-每週對帳單-2026-08-25.html",
+        "ep49/EP49-每週對帳單-2026-08-25.jpg",
+        "ep51/reviews/claude-card-review-final-2026-09-02.md",
+        "ep51/reviews/claude-card-rereview-final-2026-09-02.md"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "none。摘要用累計 6 紅 3 綠與本週 8 紅 1 綠分開兩種期間；九列只交付股名、累計、本週與持倉揭露，沒有疊格言、工整對仗或自我表功。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "none。卡面沒有 renderer、receipt、agent、round、QA、分工、資料管線或跨卡指路。宏捷科列下方已無小字；抬頭「除權息還原」只交代公開報酬口徑。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "n/a。整張為 deterministic HTML/CSS 加瀏覽器截圖，AI 生圖 0 輪。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "動手前實讀 audience／voice／card canonical、EP51 audience brief、當期 data／HTML／JPG、持倉揭露 ledger 與 card QA；另對照 EP49 同系列 HTML／JPG，確認 1080×1920、安全邊界、分組、起算口徑與 footer 角色。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Codex 實看 current 1080px 與 240px，核對九檔、五個持倉 badge、報酬與公開禁語；使用者明確要求移除宏捷科列下整行小字，Claude CLI 再對修後 current bytes 做 hostile review並判定 PASS。"
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：每週對帳單\n具體錨點：2026-08-25(Tue) 至 2026-09-01(Tue)、累計 6 紅 3 綠、本週 8 紅 1 綠、最強緯穎 +41.86%、最弱宏捷科 −26.01%，並標示五檔持倉\n觀眾問題：單週反彈、累計報酬與本人持倉是不是同一本帳\n淘汰平淡候選：公開 Watch／Radar／觀察中／候補區分級；它是內部 status，會讓追蹤清單被誤讀成推薦層級，因此已移除"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "primary entry state=newcomer。抬頭先交代隔日開盤起算、除權息還原與完整日期窗；摘要交付九檔的累計 6 紅 3 綠、本週 8 紅 1 綠，九列並排累計與本週報酬，南電、宏捷科、緯創、技嘉、英業達以持倉 badge 做利益揭露。footer 明說追蹤清單非等權投組與進出停損紀律見 Podcast；下一次公開檢查點是 2026-09-08(Tue) 收盤後。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "每週對帳單/EP51-每週對帳單-2026-09-01.html",
+          "sha256": "8379ea42a95452ba96b027b9d39c9921f159fd9ec48f836ba1395df90c1d143c"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "06c4cdca3c725d692a10002d96b290915b95b6428995bdcaabb8bfcf89cec272",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "每週對帳單",
+        "audience_binding": "override",
+        "named_subject": "2026-08-25(Tue) 至 2026-09-01(Tue) 的九檔追蹤清單，以及已標示持倉的南電、宏捷科、緯創、技嘉與英業達。",
+        "current_conflict": "本週八紅一綠，但累計最強緯穎為 +41.86%，最弱宏捷科仍為 -26.01%；單週反彈、累計成績與本人持倉是三本不同的帳。",
+        "stock_or_financial_payoff": "讀者能同時看到九檔的本週與累計報酬，並用持倉 badge 辨認利益揭露，不會把整張追蹤名單誤讀成實際投組。",
+        "next_public_checkpoint": "下一次每週對帳以 2026-09-08(Tue) 收盤為截止點，續看南電與宏捷科的持倉狀態及九檔含息報酬。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "57228af78decec2c3fed687abca1a4389a0aa96c63ecfb824c83a9f63771946d"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "84b7bc04f08bdd28615a5672c03d6e4a306a4fcc7aa76e1054671804af0b4e8a"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "f1a91c537018c4aa8242c6b3295465fa2b7c4d6096e643ecb7a57e653c623a3c"
+          }
+        ]
+      }
+    }
+  ],
+  "_purpose": "§Z 矩陣「只能靠人」那幾條的收據。綁卡面 source 的 SHA-256，綁定檔一改就失效。"
+}

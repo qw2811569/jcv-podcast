@@ -1,0 +1,58 @@
+{
+  "schema_version": "friday-event-forward/v1",
+  "episode": "ep58",
+  "air_date": "2026-09-25",
+  "status": "recording_ready",
+  "events": [
+    {
+      "broadcast": true,
+      "checkpoint": "2026-09-29",
+      "date": "2026-09-28",
+      "event_id": "us-10y-taiwan-foreign-flow-20260928",
+      "linked_call_id": null,
+      "source": [
+        {
+          "kind": "official",
+          "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+          "title": "美國財政部 Daily Treasury Par Yield Curve Rates 2026：10 年期 2026-09-17 4.94%、09-22 4.96%、09-23 5.11%、09-24 5.18%（2026-09-25 13:17 取得 CSV，sha256 334eed60…）",
+          "as_of": "2026-09-24"
+        },
+        {
+          "kind": "official",
+          "url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?dayDate=20260924&type=day&response=json",
+          "title": "TWSE 三大法人買賣金額統計表 2026-09-24：外資及陸資 −338.0 億、投信 −114.1 億",
+          "as_of": "2026-09-24"
+        },
+        {
+          "kind": "secondary",
+          "url": "https://m.stockq.org/bond/treasury.php",
+          "title": "StockQ 美國公債殖利率日表：2026-09-24 十年期 5.18%，與美國財政部官方值交叉核對",
+          "as_of": "2026-09-24"
+        }
+      ],
+      "stance": "九月二十八日是台股連假後第一個交易日，先看美國九月二十五日收盤後的十年期公債殖利率，再看外資怎麼回應。十年期若還在百分之五點一以上，外資又在九月二十八、二十九日連兩天在上市賣超，我就把載板、液冷、AI電源三條線一起先降一級；外資買回來，我把九月二十四日的賣壓看成連假前落袋，三條線維持原來的排序。"
+    },
+    {
+      "broadcast": true,
+      "checkpoint": "2026-10-12",
+      "date": "2026-10-10",
+      "event_id": "september-revenue-abf-episil-20261010",
+      "linked_call_id": null,
+      "source": [
+        {
+          "kind": "official",
+          "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "title": "TWSE 開放資料 t187ap05_L 上市公司每月營業收入彙總表（資料年月 11508）：欣興、南電、景碩、嘉晶 2026-08 營收，作為 9 月營收對照基準（2026-09-25 13:22 取得）",
+          "as_of": "2026-09-24"
+        },
+        {
+          "kind": "news",
+          "url": "https://technews.tw/2026/09/22/jasic-revenue-growth-35-ai-share-30-this-year-40-next-year/",
+          "title": "科技新報 2026-09-22 嘉晶法說：今年營收成長逾 35%，8 月營收 5.07 億元；公司指引仍以 MOPS 簡報原件為準",
+          "as_of": "2026-09-22"
+        }
+      ],
+      "stance": "十月十日以前公布的九月營收，欣興要守一百七十億、南電五十四億、景碩四十七億，也就是各自七、八月的平均；嘉晶要在五億左右，那是公司下半年指引換算成每個月的下緣。載板低於這條線、外資又連續賣超，我轉保守；嘉晶低於四億九千萬，公司的指引我先打折。"
+    }
+  ]
+}

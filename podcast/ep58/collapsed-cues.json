@@ -1,0 +1,14 @@
+{
+  "episode": "ep58",
+  "_why": "被當成 ASR 重複吐句刪掉的行。刪錯了就把該筆抄進 keep-repeats.json。",
+  "collapsed": [],
+  "kept_by_keep_repeats": [],
+  "dropped_by_drop_cues": [
+    {
+      "at": "06:17",
+      "dur": 0.26,
+      "text": "以後才會有這個數字嘛",
+      "why": "large-v3 在 0.26 秒 cue 吐出 10 字，物理上不合理；MLX 同窗沒有此句，前後『以後』『這個數字』重疊，判作 ASR 拼接幻覺。原 SRT 保留。"
+    }
+  ]
+}

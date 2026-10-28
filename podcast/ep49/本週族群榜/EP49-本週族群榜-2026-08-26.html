@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="sector-board-sha256" content="b6cfc366e596047df21060c61fd4addb2ca8b4ef00e702cd20e524a954b47511"><meta name="sector-card-editorial-sha256" content="98c2b53d8c2ea0908aeff668d8798fe736e0b487d9d3b326334bb462bbf3d650"><style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap');
+@font-face{font-family:'Noto Sans TC Local';src:url('file:///Users/chenkuichen/Library/Fonts/NotoSansTC-VariableFont_wght.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:block}
+@font-face{font-family:'Gloock';src:url('file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/Gloock-Regular.ttf');}
+@font-face{font-family:'PlexMono';src:url('file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Regular.ttf');}
+@font-face{font-family:'PlexMonoB';src:url('file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Bold.ttf');}
+:root{--cream:#F4EEE1;--ink:#23201B;--o:#F0501C;--micro:#A99A86;--line:#D8CDBA;--gloss:#6F665B;--gray:#C9BEAA;--track:#E4DACA;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#cfc8ba;font-family:"Noto Sans TC Local",sans-serif;padding:40px}
+.card{width:1080px;height:1080px;background:var(--cream);color:var(--ink);position:relative;overflow:hidden;padding:52px 64px;display:flex;flex-direction:column}
+.wm{position:absolute;left:0;right:0;top:46%;text-align:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:122px;letter-spacing:16px;text-indent:16px;color:rgba(35,32,27,.045);z-index:0}
+.meta{display:flex;justify-content:space-between;align-items:baseline;font-family:'PlexMono',monospace;font-size:18px;color:var(--micro);letter-spacing:.5px;z-index:3}
+.meta b{font-family:"Noto Sans TC Local";font-weight:900;color:var(--ink);letter-spacing:1px}
+.chap{font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;font-size:52px;letter-spacing:3px;margin-top:20px;z-index:3;display:flex;align-items:baseline;gap:16px;white-space:nowrap}
+.chap .ix{color:var(--o);font-family:'PlexMono';font-size:31px;font-weight:400;letter-spacing:0}
+.sub{font-family:"Noto Serif TC",serif;font-weight:700;font-size:23px;letter-spacing:.5px;color:var(--gloss);margin-top:10px;line-height:1.45;z-index:3}
+.rank{margin-top:15px;z-index:3;display:flex;flex-direction:column;gap:1px}
+.r{display:flex;align-items:center;height:47px}
+.r .no{font-family:'PlexMono';font-size:18px;color:var(--micro);width:42px;flex:none;letter-spacing:.5px}
+.r .nm{font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;font-size:31px;letter-spacing:1px;width:210px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .tg{font-family:'PlexMono';font-size:16px;color:var(--micro);width:116px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .tg b{font-family:"Noto Sans TC Local";font-size:14px;color:var(--o);margin-right:4px}
+.r .bar{flex:1;height:12px;background:var(--track);border-radius:7px;position:relative;margin:0 18px}
+.r .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--o)}
+.r.dn .bar i{background:var(--gloss)}
+.r .pct{font-family:'Gloock',serif;font-size:42px;color:var(--o);width:118px;flex:none;text-align:right;white-space:nowrap}
+.r .pct s{font-size:23px;text-decoration:none;vertical-align:2px}
+.r.dn .nm{color:var(--gloss)}.r.dn .pct{color:var(--gloss)}
+.quote{margin-top:auto;display:flex;align-items:flex-start;gap:20px;z-index:3;padding-top:10px}
+.quote .big{font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;font-size:96px;line-height:.82;color:var(--o);flex:none}
+.quote .qx .h{font-family:"Noto Serif TC",serif;font-weight:700;font-size:27px;letter-spacing:1px}
+.quote .qx .p{font-family:'PlexMono';font-size:16px;color:var(--gloss);line-height:1.45;margin-top:6px;letter-spacing:.1px}
+.card.editorial{--track:#E4DACA;--gloss:#6F665B;--micro:#A99A86;--line:#D8CDBA;padding:58px 70px;background:var(--cream);color:var(--ink)}
+.card.editorial .wm{color:rgba(35,32,27,.045)}
+.card.editorial .meta{font-size:20px;letter-spacing:1px}
+.card.editorial .meta b{letter-spacing:2px;color:var(--ink)}
+.card.editorial .meta b[style]{color:var(--ink)!important}
+.card.editorial .chap{font-size:58px;letter-spacing:6px;margin-top:26px;gap:18px}
+.card.editorial .chap .ix{font-size:34px}
+.card.editorial .sub{font-size:27px;letter-spacing:1px;margin-top:14px;line-height:1.45;white-space:pre-line}
+.card.editorial .rank{margin-top:16px}
+.card.editorial .r{height:49px}
+.card.editorial .r .no{font-size:20px;width:46px;letter-spacing:1px}
+.card.editorial .r .nm{font-size:36px;letter-spacing:2px;width:206px}
+.card.editorial .r .tg{font-family:'PlexMono',"Noto Sans TC Local",sans-serif;font-size:18px;font-weight:400;letter-spacing:0;width:180px;margin-left:10px;color:var(--micro);white-space:nowrap;overflow:visible;text-overflow:clip}
+.card.editorial .r .tg b{font-family:"Noto Sans TC Local";font-size:16px;margin-right:4px}
+.card.editorial .r .bar{height:13px;margin:0 18px}
+.card.editorial .r .pct{font-size:46px;width:128px}
+.card.editorial .r .pct s{font-size:26px}
+.card.editorial .boundary{margin-top:14px;font-family:'PlexMono',"Noto Sans TC Local",sans-serif;font-size:16px;line-height:1.35;color:var(--micro);letter-spacing:.3px;white-space:nowrap}
+.card.editorial .quote{gap:24px;padding-top:10px;align-items:center}
+.card.editorial .quote .big{font-size:108px}
+.card.editorial .quote .qx{min-width:0;flex:1}
+.card.editorial .quote .qx .p{font-family:'PlexMono',"Noto Sans TC Local",sans-serif;font-size:19px;font-weight:400;line-height:1.45;margin-top:0}
+.checkpoint{display:block;white-space:nowrap;color:var(--gloss)}
+.checkpoint b{font-family:'PlexMonoB',"Noto Sans TC Local",sans-serif;color:var(--o)}
+.foot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;font-family:'PlexMono';font-size:13px;color:var(--micro);letter-spacing:.1px;z-index:3;column-gap:16px;row-gap:5px}
+.foot span{white-space:nowrap}.foot .legend{grid-column:1;grid-row:1}.foot .scope{grid-column:2;grid-row:1}.foot .disclaimer{grid-column:1;grid-row:2}.foot .source{grid-column:2;grid-row:2}.foot b{font-family:'PlexMonoB';color:var(--gloss)}
+.card.editorial .foot{margin-top:10px;padding-top:9px;font-size:15px;letter-spacing:.2px;column-gap:16px;row-gap:5px}
+</style></head><body>
+<div class="card editorial" id="card" data-episode="EP49" data-source-sha256="b6cfc366e596047df21060c61fd4addb2ca8b4ef00e702cd20e524a954b47511" data-editorial-sha256="98c2b53d8c2ea0908aeff668d8798fe736e0b487d9d3b326334bb462bbf3d650"><div class="wm">韭菜之聲</div>
+  <div class="meta"><span><b>韭菜之聲</b> EP49</span><span>本週族群榜 · 截至 <b style="font-family:'PlexMonoB';color:var(--ink)">2026-08-26(Wed)</b></span></div>
+  <div class="chap" data-trading-days="3"><span class="ix">①</span> 五檔光收發同向，前七仍分散</div>
+  <div class="sub" data-claim="五檔光收發同向，前七仍分散">光環、鼎元進前七，前鼎、眾達-KY、聯亞也漲；
+貿聯-KY、競國、嘉基跌逾一成。</div>
+  <div class="rank">
+    <div class="r" data-kind="strong" data-stock-id="5314" data-return="32.9" data-topic-id="industry:20" data-business-tag="生技／佣金／家品"><span class="no">01</span><span class="nm">世紀*</span><span class="tg"><b>櫃</b>生技／佣金／家品</span><span class="bar"><i style="width:100.0%"></i></span><span class="pct"><s>+</s>32.9</span></div>
+    <div class="r" data-kind="strong" data-stock-id="6226" data-return="32.8" data-topic-id="industry:26" data-business-tag="LED／IGBT／SiC"><span class="no">02</span><span class="nm">光鼎</span><span class="tg">LED／IGBT／SiC</span><span class="bar"><i style="width:99.7%"></i></span><span class="pct"><s>+</s>32.8</span></div>
+    <div class="r" data-kind="strong" data-stock-id="6949" data-return="29.0" data-topic-id="industry:22" data-business-tag="CAR-T／細胞CDMO"><span class="no">03</span><span class="nm">沛爾生醫-創</span><span class="tg">CAR-T／細胞CDMO</span><span class="bar"><i style="width:88.2%"></i></span><span class="pct"><s>+</s>29.0</span></div>
+    <div class="r" data-kind="strong" data-stock-id="3234" data-return="25.8" data-topic-id="industry:27" data-business-tag="VCSEL／PD／AOC"><span class="no">04</span><span class="nm">光環</span><span class="tg"><b>櫃</b>VCSEL／PD／AOC</span><span class="bar"><i style="width:78.5%"></i></span><span class="pct"><s>+</s>25.8</span></div>
+    <div class="r" data-kind="strong" data-stock-id="2221" data-return="24.0" data-topic-id="industry:20" data-business-tag="潔淨管件／廠務"><span class="no">05</span><span class="nm">大甲</span><span class="tg"><b>櫃</b>潔淨管件／廠務</span><span class="bar"><i style="width:72.9%"></i></span><span class="pct"><s>+</s>24.0</span></div>
+    <div class="r" data-kind="strong" data-stock-id="6782" data-return="21.8" data-topic-id="industry:22" data-business-tag="隱形眼鏡ODM"><span class="no">06</span><span class="nm">視陽</span><span class="tg">隱形眼鏡ODM</span><span class="bar"><i style="width:66.2%"></i></span><span class="pct"><s>+</s>21.8</span></div>
+    <div class="r" data-kind="strong" data-stock-id="2426" data-return="21.4" data-topic-id="industry:26" data-business-tag="100G PD／200G開發"><span class="no">07</span><span class="nm">鼎元</span><span class="tg">100G PD／200G開發</span><span class="bar"><i style="width:65.1%"></i></span><span class="pct"><s>+</s>21.4</span></div>
+    <div class="r dn" data-kind="weak" data-stock-id="3665" data-return="-11.9" data-topic-id="industry:31" data-business-tag="資料中心800G DAC"><span class="no">W1</span><span class="nm">貿聯-KY</span><span class="tg">資料中心800G DAC</span><span class="bar"><i style="width:62.6%"></i></span><span class="pct"><s>−</s>11.9</span></div>
+    <div class="r dn" data-kind="weak" data-stock-id="6108" data-return="-12.3" data-topic-id="industry:28" data-business-tag="高速連接器PCB"><span class="no">W2</span><span class="nm">競國</span><span class="tg">高速連接器PCB</span><span class="bar"><i style="width:65.0%"></i></span><span class="pct"><s>−</s>12.3</span></div>
+    <div class="r dn" data-kind="weak" data-stock-id="6715" data-return="-19.0" data-topic-id="industry:28" data-business-tag="AOC／DAC線材"><span class="no">W3</span><span class="nm">嘉基</span><span class="tg">AOC／DAC線材</span><span class="bar"><i style="width:100.0%"></i></span><span class="pct"><s>−</s>19.0</span></div>
+  </div>
+  <div class="boundary">產品交集與價格同向；客戶／訂單未公開</div>
+  <div class="quote"><div class="big">擴</div><div class="qx"><div class="p"><span class="checkpoint"><b>續航看｜</b>下一個交易日，光收發五檔至少三檔收紅</span></div></div></div>
+  <div class="foot"><span class="legend">橘＝強勢列 · 灰＝壓力列 ·「櫃」＝上櫃</span><span class="scope">全市場普通股 · 流動性門檻後排名</span><span class="disclaimer">觀念分享 · 非投資建議</span><span class="source">2026-08-21(Fri)→2026-08-26(Wed) · <b>TWSE / TPEx</b></span></div>
+</div>
+</body></html>

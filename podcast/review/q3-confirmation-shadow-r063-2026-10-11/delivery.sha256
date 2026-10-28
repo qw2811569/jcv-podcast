@@ -1,0 +1,11 @@
+e2215fa4dc756df276d49715e8cba42c8559d8b8b9222732084fb5adec0a5d0a  data/strategy-evaluation/q3-confirmation-shadow-policy-v1.json
+622e15d6b1cf94a1747456c08cf797e128a26cd750ac4482a72425d7b830c830  data/strategy-evaluation/q3-confirmation-shadow-v1.md
+d56e719ecfe79ac228420d7b2297d58932d49b92cd214f08d2b264b9885bd915  tools/q3-confirmation-shadow.mjs
+faba13271cfed1e3466acf47747aa5dbe8a7a03b763994d857ba329719871cc2  tools/q3-confirmation-shadow.test.mjs
+7a12d6fd57caf753a0b9b72917d689189df67b75f5eab84794bd60b50620861e  ep62/q3-confirmation-shadow-issuance.json
+ae476cf527543d28603ebbac61139555075d1d11aacebb67b4b8946bda47945b  ep62/q3-confirmation-shadow-population.json
+e8e55e11de98d15040519a4296be953f9070e9c3e800bccda282bea3867c86be  data/strategy-evaluation/q3-confirmation-shadow-index.jsonl
+95566f17879bbfb16ca261c74317e31880234713be3feb5e81458fe80283f619  review/q3-confirmation-shadow-r063-2026-10-11/claude-review.stdout.md
+d6ca040fbb6e1f7f088d5079c3374d2f4fc369a85f8343ecf480dcd893a577cd  review/q3-confirmation-shadow-r063-2026-10-11/claude-review-r2.stdout.md
+2f82b810ab5c20d5dd51115be022d8ec4dd3edaf684bc14f9e3df856d7cffe8b  review/q3-confirmation-shadow-r063-2026-10-11/native-receipt.json
+ac91b57d763c27b2c260fdf62618325dd1ef7ae41665afe58bfc875411fa4490  review/q3-confirmation-shadow-r063-2026-10-11/handoff.md

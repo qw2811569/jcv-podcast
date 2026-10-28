@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "_comment": "2026-10-09 依本人授權補登記 EP60 已發出的下週族群風向（補發）卡。font_integrity 為開發 VM 以 Playwright 實際渲染該已發出 HTML 量得（lib/card-font-integrity.mjs），作為已發卡的字型基準；systemFontFiles 未在本平台量測，凍結時不驗平台字型。",
+  "scopes": {
+    "friday_carousel": {
+      "allowed_canvas": [
+        [
+          1080,
+          1080
+        ]
+      ],
+      "font_integrity": {
+        "declarations": "8574df781fd2ce73d0965e37035fe6334a02c3d4ea343eb57c37a871d2340e8b",
+        "localFonts": "c9bd54ecb5ee7562fc76bf90b72c6868458d32236119ea415eb29daef5c94b35",
+        "platformFonts": "ef76d99fcbd540903e0679b004c1339b1f0584065b7f2315ae5ea033e6fce226",
+        "remoteResources": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "systemFontFiles": []
+      }
+    }
+  }
+}

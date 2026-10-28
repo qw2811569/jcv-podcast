@@ -1,0 +1,188 @@
+{
+  "schema_version": "audience-tone-signoff/v2",
+  "episode": "EP48",
+  "brief_sha256": "79229691a96a1ffbf41ff7b61a1fa32186555257909933df33a6256db076ac09",
+  "review_subject_sha256": "f031c356a32046746653c4994a25228557c96dd6e8a06a70e9a37aebc8b6cae1",
+  "artifacts": [
+    {
+      "rel": "draft.md",
+      "sha256": "c78f00144aaefd03d4ed347432774f7f74a495a902e0fd1974e123d9fd29ee12"
+    },
+    {
+      "rel": "ep48-逐字稿.md",
+      "sha256": "d672d64d158790d1c9a198bcfff12fa6ccf29c2b711a9373a1d1f27c14a0d8fe"
+    },
+    {
+      "rel": "ep48.srt",
+      "sha256": "fc229b884285f194ed46865591b6adb18a34353bd882ff712e0cffcff63a5039"
+    },
+    {
+      "rel": "ep48.逐字稿.txt",
+      "sha256": "8c5801f3c65e1f0cee9bbee7facf4804824a52fe14f84559901db01d5bc76228"
+    },
+    {
+      "rel": "recording-binding.json",
+      "sha256": "ae05c370280502ee8c02ab213c06bd8114050652790445c6a82b33ab57c51ec7"
+    },
+    {
+      "rel": "shorts.json",
+      "sha256": "6f76338e7a6a0109cb36ce8e678ec9e676cef0b9def19a060e134d941a272947"
+    },
+    {
+      "rel": "title-and-description.md",
+      "sha256": "261e4f45849821e80c54b93b62e93a26e38675980a0348f730cb4441126c2e16"
+    },
+    {
+      "rel": "voice05-candidates.json",
+      "sha256": "7273466c8b3e5d5b683dcc5198755e4aaf259ce303d57ac5c54d4afc4f255ec6"
+    },
+    {
+      "rel": "上週大小事開獎/EP48-上週大小事開獎.html",
+      "sha256": "d0a98a2bb46737cce05bc6da1732a416e0c46dc0d05adc66fb6b6915ea53fddc"
+    },
+    {
+      "rel": "下週族群風向/EP48-下週族群風向.html",
+      "sha256": "bfb6dd13ff654eee9cd291958de005c3e42bbce32743c43649b0201427b360e4"
+    },
+    {
+      "rel": "每週台股大小事/EP48-每週台股大小事.html",
+      "sha256": "3883cf2c22ca645ade49a63202a15f6c4d94133a3fd29ce84510ef29dadeacaa"
+    }
+  ],
+  "reviewers": [],
+  "checks": [
+    {
+      "id": "AUD-01",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "AUD-02",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "AUD-03",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "AUD-04",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "JOB-01",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "JOB-02",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "VOICE-01",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "VOICE-02",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "VOICE-03",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "VOICE-04",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "VOICE-05",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "CHAN-01",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "MEAS-01",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "READ-01",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "VIS-01",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "VIS-02",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "PERF-01",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "PERF-02",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "VAL-01",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "VAL-02",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    },
+    {
+      "id": "VAL-03",
+      "decision": "pending",
+      "finding": "__FILL__",
+      "anchors": []
+    }
+  ],
+  "voice_05": {
+    "candidate_manifest": {
+      "rel": "voice05-candidates.json",
+      "sha256": "7273466c8b3e5d5b683dcc5198755e4aaf259ce303d57ac5c54d4afc4f255ec6"
+    },
+    "reviewer_receipts": []
+  }
+}

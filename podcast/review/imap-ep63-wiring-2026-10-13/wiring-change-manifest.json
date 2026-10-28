@@ -1,0 +1,82 @@
+[
+  {
+    "path": "podcast/tools/prepare-industry-map.mjs",
+    "base": "f75af97",
+    "sha256": "79415f36a038b39b1638d42389c30f56c662e8c5d17e62f7bd314fc41570b2f0"
+  },
+  {
+    "path": "podcast/tools/lib/industry-map-binding.mjs",
+    "base": "new",
+    "sha256": "75d4f93e4837b6145dd9c36f2908184e4310e8d7901e5088ca00eb5a618347c4"
+  },
+  {
+    "path": "package.json",
+    "base": "HEAD",
+    "sha256": "816fc589b8a8e17a195d4e007c1ad13aaa53a8613faca391b39356f32218ef4b"
+  },
+  {
+    "path": "podcast/tools/build-cowork-brief.mjs",
+    "base": "HEAD",
+    "sha256": "5b22d7e27e182c29ef76154dad0dd8fee21d811591d3586a50057aa9a239d3f2"
+  },
+  {
+    "path": "podcast/tools/check-cowork-brief.mjs",
+    "base": "HEAD",
+    "sha256": "67f579443a0559131ca9b548b6ade0722654882d6aafc2e19cdc3b4ca923ef28"
+  },
+  {
+    "path": "podcast/tools/check-cowork-staged.mjs",
+    "base": "HEAD",
+    "sha256": "feb788d2974c666009c52c0eb639c257196c9ff2d99d1cb040f89d93af5d468d"
+  },
+  {
+    "path": "podcast/tools/cowork-brief.schema.json",
+    "base": "HEAD",
+    "sha256": "dfedfd8c13534115b338cc5b3a9a76e2758d492873af53a889a670ecb2c301e9"
+  },
+  {
+    "path": "podcast/tools/vendor/cowork-brief-validator.mjs",
+    "base": "HEAD",
+    "sha256": "ccb8c23702a93e2ed2c377073e81bd3b4c93e6eebec4775246b7ec13104ee95b"
+  },
+  {
+    "path": "podcast/tools/run-cowork-handoff.mjs",
+    "base": "HEAD",
+    "sha256": "82ef64620ace7a21e99e0f118a6e6592e52a6a6377bd0358d1c001c930e79960"
+  },
+  {
+    "path": "podcast/tools/run-podcast-author-job.mjs",
+    "base": "HEAD",
+    "sha256": "4f6a21f80c9600389c0db5d187bd4e4aa9557e4cc248dc7a8532d3238ed616e6"
+  },
+  {
+    "path": "podcast/tools/run-podcast-delivery-job.mjs",
+    "base": "HEAD",
+    "sha256": "ad477c7a915a3d4dc5cac90117d73155ebc9e26f026b40594ccf66db8fdf53d3"
+  },
+  {
+    "path": "podcast/tools/build-cowork-brief.test.mjs",
+    "base": "HEAD",
+    "sha256": "251dc7c0a920864d35f6f3290bc785b148fce57ff94605c537e8a181f53d1c38"
+  },
+  {
+    "path": "podcast/tools/run-cowork-handoff.test.mjs",
+    "base": "HEAD",
+    "sha256": "c92ad78b9036ab0396a1e2b59f09f070b2fc6a0f0fcddf90980877fc4d1404bf"
+  },
+  {
+    "path": "podcast/tools/lib/industry-map-binding.test.mjs",
+    "base": "new",
+    "sha256": "9479ff4c6d3b27110a07dbefc8267c5014b5f2648d8e05162787da908eee9e7b"
+  },
+  {
+    "path": "podcast/tools/testlib/industry-map-packet-fixture.mjs",
+    "base": "new",
+    "sha256": "210ef6e7ae29a75f0680e317237dba9aa13d4432852991b285e2881682a60509"
+  },
+  {
+    "path": "docs/imap/README.md",
+    "base": "f75af97",
+    "sha256": "e37b28da14ff21e53fb19fa3ea9a0e22b28ed53b1b29c9eeaef4162da8ff3b8b"
+  }
+]

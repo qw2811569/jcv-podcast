@@ -1,0 +1,864 @@
+{
+  "version": "research-news/v1",
+  "episode": "ep57",
+  "as_of_date": "2026-09-23",
+  "as_of_date_label": "2026-09-23(Wed)",
+  "retrieved_at": "2026-09-23T08:53:22.218Z",
+  "retrieved_at_label": "2026-09-23(Wed)",
+  "retro_collected": false,
+  "request_fingerprint": "b02576d590a7ad0c33299367f41f5c797fd8c09e64de5d973597fa1f2237a4ba",
+  "selection_context": {
+    "coverage": "本集機械課綱的同層席位與本週估值範圍、持倉揭露與追蹤池的聯集；這是研究原料，教學順序與持倉身分都不當作買進訊號，也不改寫正式選股池。",
+    "external_peers": [],
+    "source_refs": [
+      {
+        "path": "episode-registry.json",
+        "sha256": "e3373352a42230a3d883d10b1cf802ab5f5e4e767939336f566f5e798c005c62",
+        "bytes": 6054
+      },
+      {
+        "path": "ep57/editorial-intake.preclose.json",
+        "sha256": "a8b941252bb6d0a45fdcb5bcb23bebd11a87fee654354632e60913478348547c",
+        "bytes": 96153
+      },
+      {
+        "path": "data/industry-map-series-state.json",
+        "sha256": "b9b5c0ff5f2e3ed90e06266296382a3637f64f44b9e0819fa056532e2d1aaae7",
+        "bytes": 7852
+      },
+      {
+        "path": "data/industry-map-curriculum.json",
+        "sha256": "b392428c85e7e8c810403b588c282552c1a167d4e2cf993856761b62ab231023",
+        "bytes": 20552
+      },
+      {
+        "path": "產業地圖/data/valuation.json",
+        "sha256": "d60bfae54b6bfc7c2abdc15a63a371bdf75c674c45bad43efa5eb5b7b05263ab",
+        "bytes": 54950
+      },
+      {
+        "path": "holdings-disclosure-ledger.json",
+        "sha256": "dcfccdcb84482cb3358ef7087b1159d2180f9ea4341f86b3ba257e0cbe61022d",
+        "bytes": 7911
+      },
+      {
+        "path": "ep57/editorial-intake.postclose-delta.json",
+        "sha256": "81b325178e4b90d198062ce2911efe0a006e4e89c2628f91658a64294cd9d3ef",
+        "bytes": 17373
+      }
+    ]
+  },
+  "stock_ids": [
+    {
+      "code": "2356",
+      "name": ""
+    },
+    {
+      "code": "2376",
+      "name": ""
+    },
+    {
+      "code": "3037",
+      "name": ""
+    },
+    {
+      "code": "3189",
+      "name": ""
+    },
+    {
+      "code": "3231",
+      "name": ""
+    },
+    {
+      "code": "3711",
+      "name": ""
+    },
+    {
+      "code": "6669",
+      "name": ""
+    },
+    {
+      "code": "8046",
+      "name": ""
+    },
+    {
+      "code": "8086",
+      "name": ""
+    }
+  ],
+  "coverage": [
+    {
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "publisher": "中央社",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 20,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 0,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    },
+    {
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "publisher": "經濟日報",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 20,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 0,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    }
+  ],
+  "articles": [
+    {
+      "source": "中央社",
+      "title": "AI需求暢旺 8月工業生產指數創新高、年增23.47%",
+      "description": "（中央社記者曾筠庭台北23日電）受惠AI、高效能運算及雲端資料服務等應用需求暢旺，經濟部今天公布8月工業生產指數為145.97，年增23.47%，其中製造業生產指數182.42，年增24.61%，指數皆為歷年單月新高，連續30個月正成長。",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:14:36 +0800",
+      "publication_date_iso": "2026-09-23T08:14:36.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230221.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "聯合再生能源攜手中美晶赴美設廠 拚明年第3季量產",
+      "description": "（中央社記者謝怡璇台北23日電）聯合再生能源今天表示，明年公司海外發展重心將聚焦美國，與中美晶合資成立的太陽能模組廠投資案，目前正在選址中，預計明年第3季量產。該廠將以生產地面型光電為主，搶攻美國每年約35GW的非紅供應鏈商機。",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:09:28 +0800",
+      "publication_date_iso": "2026-09-23T08:09:28.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230217.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "新台幣貶0.8分 收31.716元",
+      "description": "（中央社台北23日電）台北外匯市場新台幣兌美元今天收盤收31.716元，貶0.8分，成交金額14.79億美元。",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:05:25 +0800",
+      "publication_date_iso": "2026-09-23T08:05:25.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230216.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "鈊象：下半年營運優於上半年 美國列短期發展重心",
+      "description": "（中央社記者何秀玲台北23日電）遊戲股王鈊象董事長李柯柱表示，今年營運將優於去年，下半年表現也會優於上半年；海外市場方面，美國有很大發展機會，即使市場競爭激烈，但依然是短期發展重心，東南亞維持穩定成長，長期將持續分散市場布局。",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:01:23 +0800",
+      "publication_date_iso": "2026-09-23T08:01:23.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230215.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "星宇航空攜手美國航空聯營 延伸北美內陸航點",
+      "description": "（中央社記者江明晏台北23日電）星宇航空今天宣布，與美國航空聯營航班今天起開賣，以共掛航班方式營運星宇航空跨洋航線及美國航空北美內陸航線，今年初開闢台北-鳳凰城航線後，美西布局大致完成，未來將逐步拓展航點至美國中部及東部。",
+      "publication_date_raw": "Wed, 23 Sep 2026 15:50:08 +0800",
+      "publication_date_iso": "2026-09-23T07:50:08.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230208.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "台北紡織展10/6登場 聚焦永續、機能與智慧製造",
+      "description": "（中央社記者曾仁凱台北28日電）台北紡織展（TITAS）今年邁入第30屆，將於10月6日至8日在南港展覽館舉行，今年聚焦永續環保、機能應用與智慧製造等3大主題。",
+      "publication_date_raw": "Wed, 23 Sep 2026 15:43:02 +0800",
+      "publication_date_iso": "2026-09-23T07:43:02.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230205.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "三大法人買超台股389.21億元",
+      "description": "（中央社台北23日電）台股今天漲357.12點，收在48157.29點，成交值新台幣8559.53億元。三大法人外資及陸資、自營商買超，投信賣超，合計買超389.21億元。",
+      "publication_date_raw": "Wed, 23 Sep 2026 15:11:28 +0800",
+      "publication_date_iso": "2026-09-23T07:11:28.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230189.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "財部：第4季新發行乙類公債 200億元助台鐵舉新還舊",
+      "description": "（中央社記者呂晏慈台北23日電）財政部今天公告115年度第4季公債及國庫券發行明細，預定發行公債共4期、總金額新台幣850億元，其中包括10月新發行「115乙4期」公債200億元，將用於協助台鐵償債基金籌資。",
+      "publication_date_raw": "Wed, 23 Sep 2026 14:55:14 +0800",
+      "publication_date_iso": "2026-09-23T06:55:14.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230183.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "台股量縮震盪上漲357點 創48157點收盤新高",
+      "description": "（中央社記者張建中台北23日電）台股今天開高震盪重登48000點關卡，水泥和電子股走勢相對強勢，終場上漲357.12點，收在48157.29點，再創台股收盤歷史新高，成交值新台幣8559.53億元。",
+      "publication_date_raw": "Wed, 23 Sep 2026 14:13:44 +0800",
+      "publication_date_iso": "2026-09-23T06:13:44.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230169.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "10月電子期漲 金融期跌",
+      "description": "（中央社台北23日電）台北股市今天上漲357.12點，收48157.29點。10月電子期收3080.60點，上漲14.80點，正價差13.83點；10月金融期收3612.20點，下跌26.60點，正價差18.51點。",
+      "publication_date_raw": "Wed, 23 Sep 2026 14:11:38 +0800",
+      "publication_date_iso": "2026-09-23T06:11:38.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230166.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "10月台指期111點",
+      "description": "（中央社台北23日電）台北股市今天終場漲357.12點，收48157.29點。10月台指期以48336點作收，上漲111點，與現貨相較，正價差178.71點。",
+      "publication_date_raw": "Wed, 23 Sep 2026 14:03:33 +0800",
+      "publication_date_iso": "2026-09-23T06:03:33.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230164.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "券商公會成立推廣信任金融工作小組 落實金融回饋",
+      "description": "（中央社記者曾仁凱台北23日電）中華民國證券商業同業公會今天宣布，由元大、永豐金、凱基、富邦、群益金鼎及玉山等6家證券業者擔任領航證券商，組成「證券業推廣信任金融工作小組」，協助與統籌證券業信任金融相關推動工作，希望透過分享與交流落實金融回饋行動。",
+      "publication_date_raw": "Wed, 23 Sep 2026 13:57:29 +0800",
+      "publication_date_iso": "2026-09-23T05:57:29.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230162.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "台股開高走高 漲357.12點",
+      "description": "（中央社台北23日電）台北股市今天開高走高，收盤漲357.12點，為48157.29點，漲幅0.75%，成交金額新台幣8559.53億元。",
+      "publication_date_raw": "Wed, 23 Sep 2026 13:50:20 +0800",
+      "publication_date_iso": "2026-09-23T05:50:20.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230158.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "台股上漲357點 收48157點再創歷史新高",
+      "description": "（中央社記者張建中台北23日電）台股今天上下震盪446.79點，最低為47894.77點，最高達48341.56點，終場上漲357.12點，收在48157.29點，再創台股收盤新高，成交值新台幣8559.53億元。",
+      "publication_date_raw": "Wed, 23 Sep 2026 13:41:12 +0800",
+      "publication_date_iso": "2026-09-23T05:41:12.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230154.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "遠傳衛星布局擴大 攜手亞馬遜後再攻高軌衛星",
+      "description": "（中央社記者江明晏台北23日電）電信業布局6G時代衛星通訊，遠傳電信除與亞馬遜（Amazon）旗下低軌衛星網路服務Amazon Leo合作，今天也透露布局高軌衛星，規劃推出低軌、高軌「雙軌」衛星服務，擴大衛星布局。",
+      "publication_date_raw": "Wed, 23 Sep 2026 13:29:55 +0800",
+      "publication_date_iso": "2026-09-23T05:29:55.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230146.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "AI動能擴及供應鏈 8月產業用電創新高電力燈號續亮紅燈",
+      "description": "（中央社記者潘姿羽台北23日電）全球AI投資熱度延燒，台灣位居全球硬體製造核心，生產及出口持續暢旺。台綜院指出，8月不只電力景氣燈號續呈熱絡紅燈，隨著AI動能擴及供應鏈，產業用電首度突破160億度，創歷史新高。",
+      "publication_date_raw": "Wed, 23 Sep 2026 12:43:22 +0800",
+      "publication_date_iso": "2026-09-23T04:43:22.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230132.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "滙豐銀：美國通膨高經濟走強 估聯準會12月再升1碼",
+      "description": "（中央社記者呂晏慈台北23日電）滙豐銀行今天表示，考量美國通膨仍高、經濟成長預測上調等因素，預期美國聯準會（Fed）仍有升息壓力，12月將再升息1碼（0.25個百分點）；台灣則受惠於AI商機帶動出口成長，經濟成長動能仍強。",
+      "publication_date_raw": "Wed, 23 Sep 2026 12:33:13 +0800",
+      "publication_date_iso": "2026-09-23T04:33:13.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230128.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "龔明鑫：2030年國內無人機產值估逾500億 自製率拚9成",
+      "description": "（中央社記者曾筠庭台北23日電）經濟部長龔明鑫表示，台灣無人機產業近年快速成長，原訂2030年產值達新台幣400億元目標可望提前達成，且「應該會超過500億以上」；此外，目前小、中、大型無人機自製率約7成、6成、3成，政府希望到2030年國內無人機自製能力皆可推進至9成，強化國家安全及產業韌性。",
+      "publication_date_raw": "Wed, 23 Sep 2026 12:30:11 +0800",
+      "publication_date_iso": "2026-09-23T04:30:11.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230127.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "搶攻基建與能源商機 北富銀雪梨分行開幕深化亞太布局",
+      "description": "（中央社記者蘇思云台北23日電）國銀近年看好澳洲市場積極布局，台北富邦銀行於22日舉行澳洲雪梨分行開幕典禮。北富銀表示，雪梨分行將以企業金融及機構金融業務為發展重心，未來將積極參與當地基礎建設、再生能源與重要產業發展計畫。",
+      "publication_date_raw": "Wed, 23 Sep 2026 12:19:58 +0800",
+      "publication_date_iso": "2026-09-23T04:19:58.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230121.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "新台幣午盤升1.8分 暫收31.69元",
+      "description": "（中央社台北23日電）台北外匯市場新台幣兌美元今天中午暫收31.69元，升1.8分，成交金額億美元。",
+      "publication_date_raw": "Wed, 23 Sep 2026 12:03:43 +0800",
+      "publication_date_iso": "2026-09-23T04:03:43.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609230114.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+        "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+        "bytes": 12931
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "星宇航空擴大北美航網 宣布與美國航空啟動聯營航班 延伸北美內陸航點",
+      "description": "星宇航空（2646）與美國航空聯營航班23日正式開賣，以共掛航班方式營運星宇航空跨洋航線及美國航空北美內陸航線。透過本次合作，星宇航空旅客自台北飛抵北美後，可無縫轉接美國航空共掛航班延伸至內陸多達20個主要城市。同時，美國航空旅客亦能透過星宇航空便捷的跨太平洋航網，經由台北轉機前往亞洲各大熱門目的地。",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:40:23 +0800",
+      "publication_date_iso": "2026-09-23T08:40:23.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773412",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "貿聯完成收購 Interplex 集團資料通訊業務",
+      "description": "貿聯-KY（3665）23日公告已與子公司BizLink Speedy Pte. Ltd.共同完成Interplex集團資料通訊業務(Datacom Business)收購案，Datacom Business將自9月23日起納入本公司合併報表。",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:38:44 +0800",
+      "publication_date_iso": "2026-09-23T08:38:44.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773409",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "渣打女力創業獎 老人送餐平台「銀色大門」獲第1",
+      "description": "渣打女力創業獎今天頒獎，由老人送餐平台團隊「銀色大門」公司獲第1名。渣打銀行財務長蘇淑靜指出，女性創業不只是成就一個事業...",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:37:19 +0800",
+      "publication_date_iso": "2026-09-23T08:37:19.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773403",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "聯合再生強攻美國市場 明年海外營運看旺",
+      "description": "全球能源供應鏈持續重組，在地製造、供應鏈透明與穩定供貨能力成為市場競爭關鍵。聯合再生（3576）以逾20年的太陽能產業經驗為基礎，結合URECO國際太陽能模組品牌與Total Solution全方位能源服務，持續提升國內模組市占，並以美國在地製造推進國際布局。",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:31:56 +0800",
+      "publication_date_iso": "2026-09-23T08:31:56.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773395",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "AI需求暢旺 8月工業生產指數創新高、年增23.47%",
+      "description": "受惠AI、高效能運算及雲端資料服務等應用需求暢旺，經濟部今天公布8月工業生產指數為145.97，年增23.47%，其中製...",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:22:45 +0800",
+      "publication_date_iso": "2026-09-23T08:22:45.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773376",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "聯合再生能源攜手中美晶赴美設廠 拚明年第3季量產",
+      "description": "聯合再生能源今天表示，明年公司海外發展重心將聚焦美國，與中美晶合資成立的太陽能模組廠投資案，目前正在選址中，預計明年第3...",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:21:35 +0800",
+      "publication_date_iso": "2026-09-23T08:21:35.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773371",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "無敵搶入 AI 商機 獲利表現有望提升",
+      "description": "無敵（8201）總經理李圍正23日指出，公司成功搶入AI商機，拿下高階AI伺服器經銷代理業務，主要客戶在台灣及東南亞等地，今年剛完成一項政府大型專案，目前仍有在手訂單，下半年將視原廠缺料情況，盡力滿足客戶需求。",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:17:31 +0800",
+      "publication_date_iso": "2026-09-23T08:17:31.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773357",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "鈊象：下半年營運優於上半年 美國列短期發展重心",
+      "description": "遊戲股王鈊象董事長李柯柱表示，今年營運將優於去年，下半年表現也會優於上半年；海外市場方面，美國有很大發展機會，即使市場競...",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:12:59 +0800",
+      "publication_date_iso": "2026-09-23T08:12:59.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773350",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "星宇航空攜手美國航空聯營 延伸北美內陸航點",
+      "description": "星宇航空今天宣布，與美國航空聯營航班今天起開賣，以共掛航班方式營運星宇航空跨洋航線及美國航空北美內陸航線，今年初開闢台北...",
+      "publication_date_raw": "Wed, 23 Sep 2026 16:03:08 +0800",
+      "publication_date_iso": "2026-09-23T08:03:08.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773322",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "台北紡織展10/6登場 聚焦永續、機能與智慧製造",
+      "description": "台北紡織展（TITAS）今年邁入第30屆，將於10月6日至8日在南港展覽館舉行，今年聚焦永續環保、機能應用與智慧製造等3...",
+      "publication_date_raw": "Wed, 23 Sep 2026 15:54:40 +0800",
+      "publication_date_iso": "2026-09-23T07:54:40.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773287",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "和碩童子賢誇小金孫東擎考200分 上市如放風箏只是起點",
+      "description": "和碩（4938）集團孫公司東擎科技（7710）23日舉辦上市前業績發表會，除大家長童子賢出席致賀，現場供應鏈嘉賓雲集，童子賢致詞誇東擎團隊具匠人精神，期勉上市只是起點，未來前景將需如「放風箏」戰戰兢兢，他也誇獎東擎今年業績200分，順便開了自己跟同仁姓名玩笑，集團喜事顯然讓他心情很愉快。",
+      "publication_date_raw": "Wed, 23 Sep 2026 15:44:32 +0800",
+      "publication_date_iso": "2026-09-23T07:44:32.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773248",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "台灣首間 PlayStation 概念店 進駐 CITYLINK 南港店",
+      "description": "宏碁遊戲-創（6908）23 日宣布，台灣首間 PlayStation 概念店正式進駐 CITYLINK 南港店！全新概念店以 PlayStation 品牌與遊戲體驗為核心，集結 PlayStation5 主機、熱門遊戲作品、DualSense 無線控制器專區、PC 情境體驗區和多元授權周邊商品，透過完整商品陳列與實機體驗，打造玩家能夠親自探索、試玩與選購的一站式遊戲空間。",
+      "publication_date_raw": "Wed, 23 Sep 2026 15:35:32 +0800",
+      "publication_date_iso": "2026-09-23T07:35:32.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773230",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "無敵法說會／業外獲利貢獻 上半年虧損收斂",
+      "description": "英業達（2356）子公司無敵（8201）23日舉辦法說會，今年上半年營收約2.36億元，較去年同期微幅成長。上半年虧損約600萬，與去年同期虧損2,100萬相比，虧損金額顯著減少，接近損平。除業外收益貢獻外，第2季也成功轉虧為盈。",
+      "publication_date_raw": "Wed, 23 Sep 2026 15:33:37 +0800",
+      "publication_date_iso": "2026-09-23T07:33:37.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773229",
+      "link_kind": "original_article",
+      "related_stock_ids": [
+        "2356"
+      ],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "研華北美市場下半年爆發性增長 全年業績目標10億美金",
+      "description": "工業電腦龍頭研華（2395）今年北美市場成長強勁，北美區總經理牛文中23日預估，下半年應該有個爆發性的成長，預計會比上半年多至少五成的業績，全年應該有機會做到10億美金，2026年應該是蠻好的成長。",
+      "publication_date_raw": "Wed, 23 Sep 2026 14:51:13 +0800",
+      "publication_date_iso": "2026-09-23T06:51:13.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773143",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "昕力資訊連兩年獲友善育兒事業獎 打造安心育兒職場",
+      "description": "昕力資訊（7781）在推動 AI 創新與友善職場雙雙告捷。連續兩年榮獲「臺北市友善育兒事業獎」績優事業組肯定，透過彈性工作安排、育兒支持與子女教育補助，協助員工兼顧職涯與家庭，2025 年更推出「昕守爸媽」親職支持平台，結合線上教育講座與育兒物資交流，將家庭支持延伸至員工日常，持續打造安心工作、安心育兒的職場環境。另外，在首屆「2026 臺灣 AI 卓越獎」中，昕力憑藉「AISO AI 一體機解決方案」榮獲「AI 產業應用創新」優品，展現前瞻技術與垂直整合能力。",
+      "publication_date_raw": "Wed, 23 Sep 2026 14:39:14 +0800",
+      "publication_date_iso": "2026-09-23T06:39:14.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773130",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "星宇攜手美國航空啟動 聯營航班延伸北美內陸航點",
+      "description": "星宇航空（2646）與美國航空聯營航班23日正式開賣，以共掛航班方式營運星宇航空跨洋航線及美國航空北美內陸航線。",
+      "publication_date_raw": "Wed, 23 Sep 2026 14:38:00 +0800",
+      "publication_date_iso": "2026-09-23T06:38:00.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773129",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "鰻魚價觸底反彈 全聯鰻魚便當5天賣3萬個 台鐵再推中秋限定雙鰻便當",
+      "description": "鰻魚產量增加、外銷減少，導致價格跌到谷底。為了搶救鰻農，漁業署今年持續擴大內需市場，六天前才攜手連鎖賣場推出鰻魚季，短短五天鰻魚便當已賣出3萬多份。搶搭中秋連假返鄉人潮，屏東縣再度攜手台鐵公司，推出期間限定雙鰻便當，北中南每天各限量200份，再度刺激國內鰻魚市場。",
+      "publication_date_raw": "Wed, 23 Sep 2026 14:35:24 +0800",
+      "publication_date_iso": "2026-09-23T06:35:24.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773084",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "迎戰6G 遠傳衛星布局從低軌延伸到高軌 可望打造「雙軌」服務",
+      "description": "遠傳電信（4904）近年積極布局衛星服務，為迎接6G時代預作準備，繼與全球電商與雲端運算巨擘亞馬遜（Amazon）旗下低軌衛星網路服務「Amazon Leo」簽訂合作協議後，更布局高軌衛星，未來整合「低軌」及「高軌」的「雙軌」衛星服務，搭配遠傳SD-WAN（軟體定義區域網）為智慧中樞，提供企業及關鍵產業網路解決方案。",
+      "publication_date_raw": "Wed, 23 Sep 2026 14:31:56 +0800",
+      "publication_date_iso": "2026-09-23T06:31:56.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773117",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "EG 市況轉佳 南亞、東聯營運添助力",
+      "description": "業者指出，因荷莫茲海峽通行受阻，中東地區乙二醇（EG）產能難以大規模運往亞洲，最大市場中國大陸的EG需求持續看升，EG市況轉佳，主要業者南亞（1303）、東聯（1710）營運進補。",
+      "publication_date_raw": "Wed, 23 Sep 2026 14:12:12 +0800",
+      "publication_date_iso": "2026-09-23T06:12:12.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773058",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "電競盛會 WirForce 2026將登場 中華電信光纖應援玩家熱血連線對戰",
+      "description": "亞洲規模最大、玩家總設備價值突破億元的電競盛會WirForce 2026，將於9月24日至27日首度移師台北世貿一館舉行，展演空間與活動規模全面升級。中華電信（2412）續為WirForce唯一指定網路合作夥伴，持續以HiNet光世代，為全場打造穩定的網路環境",
+      "publication_date_raw": "Wed, 23 Sep 2026 14:10:57 +0800",
+      "publication_date_iso": "2026-09-23T06:10:57.000Z",
+      "publication_date_label": "2026-09-23(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9773057",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+        "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+        "bytes": 13944
+      }
+    }
+  ],
+  "quarantine": [],
+  "source_receipts": [
+    {
+      "path": "data/raw/4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc.txt",
+      "sha256": "4cdc364fa20dcd5786a617e3b1d004441cc19e47a7048835fd92fd792dadf2dc",
+      "bytes": 12931,
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "fetched_at": "2026-09-23T08:53:22.218Z"
+    },
+    {
+      "path": "data/raw/88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8.txt",
+      "sha256": "88e938694fa10f1de824f87e4b0a884c4f2916d8cc21290a9dbe8c51e7abfaf8",
+      "bytes": 13944,
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "fetched_at": "2026-09-23T08:53:22.218Z"
+    }
+  ],
+  "gaps": [],
+  "complete": true,
+  "usable_article_count": 40,
+  "has_data_quality_gap": false
+}

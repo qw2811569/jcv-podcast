@@ -1,0 +1,41 @@
+✖ R4 warning reader accepts registered R066, binds original issuance and never rewrites it (4378.355596ms)
+✔ R4 EP64 warning report uses only new public five, with registered R066 provenance (6838.372709ms)
+✔ R4 Q3 old experiment replays originals, appends explicit live note and retains old paired comparator (11447.586749ms)
+✔ R4 future disclosure recognizes interior star KY; registered EP62 legacy null still verifies (780.124324ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25600.690044
+
+✖ failing tests:
+
+test at podcast/tools/ep62-reselection.test.mjs:471:1
+✖ R4 warning reader accepts registered R066, binds original issuance and never rewrites it (4378.355596ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /archive|original|drift/. Input:
+  
+  'Error: COPY_AMENDMENT BLOCK: 保護原件 ep62/selection-validation-issuance.json 改變'
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/ep62-reselection.test.mjs:478:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: COPY_AMENDMENT BLOCK: 保護原件 ep62/selection-validation-issuance.json 改變
+        at demand (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/friday-copy-amendment.mjs:24:50)
+        at baseState (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/friday-copy-amendment.mjs:141:10)
+        at resolveFridayCopyBase (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/friday-copy-amendment.mjs:160:10)
+        at resolveFridayCopy (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/friday-copy-amendment.mjs:316:13)
+        at resolveEP62ResearchSources (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/friday-copy-amendment.mjs:342:13)
+        at resolveWarningIssuance (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/selection-validation.mjs:279:16)
+        at freezeSelectionValidation (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/selection-validation.mjs:317:22)
+        at file:///home/chenkuichen/app/jcv-podcast/podcast/tools/ep62-reselection.test.mjs:478:20
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24),
+    expected: /archive|original|drift/,
+    operator: 'throws',
+    diff: 'simple'
+  }

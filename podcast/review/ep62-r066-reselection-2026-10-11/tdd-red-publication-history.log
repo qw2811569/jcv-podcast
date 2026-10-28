@@ -1,0 +1,26 @@
+✖ publication receipts append without rewriting either frozen version; cannot erase history or score old seats (3613.071168ms)
+✔ R066 formal HARD_BLOCK continues in same ranking; UNKNOWN successor still blocks rather than taking old seat (33.187887ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5275.533387
+
+✖ failing tests:
+
+test at tools/ep62-reselection.test.mjs:173:1
+✖ publication receipts append without rewriting either frozen version; cannot erase history or score old seats (3613.071168ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/ep62-reselection.test.mjs:190:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /history/,
+    operator: 'throws',
+    diff: 'simple'
+  }

@@ -1,0 +1,25 @@
+{
+  "schema_version": "podcast-transcript-selection/v1",
+  "episode": "ep60",
+  "generation": 1,
+  "selected": {
+    "path": "ep60/ep60-逐字稿.md",
+    "sha256": "e69d99af4a5314d59bb6772154aeadb943c277a1f9551c9cf0d8afacffcaf1b5",
+    "bytes": 21207
+  },
+  "review_status": "unknown",
+  "review_evidence": null,
+  "provenance": null,
+  "reason": "Codex 以非產出方身分重跑候選清單並讀完整 exact bytes：確認為 2026-10-02(Fri) EP60，550 句從 [00:00] 開場至 [17:52] 我們下週三見（末 cue 17:54.4），既有 11 句空窗補段及 2 句替換已納入，最大 cue 空窗 0.56 秒；Firstory RSS 的 EP60 GUID、標題及發布時間吻合，重新下載 enclosure 的 SHA/bytes 與 published-audio 原音檔一致，ASR sidecar 與補段 manifest 也綁同一音檔/SRT。於 HEAD 8e20657 的隔離 detached worktree 使用 live 原樣工具、ASR 修正表、SRT、上架音檔及補段 manifest 重建，md/timing/collapsed/shorts-candidates 四檔均 byte-identical（證據 .tmp/podcast-5h-rootcause/ep60-select/）。live 沒有 transcript-receipt，維持 unknown、provenance=null；本次未全篇人工聽校，選定僅供後集實錄回看/搜尋，股名、數字、口誤及辨識不清處仍須回聽，不代表可直接公開引用或 human_reviewed。",
+  "selected_by": "codex",
+  "candidates_at_selection": [
+    {
+      "sha256": "e69d99af4a5314d59bb6772154aeadb943c277a1f9551c9cf0d8afacffcaf1b5",
+      "bytes": 21207,
+      "paths": [
+        "ep60/ep60-逐字稿.md"
+      ],
+      "review_status": "unknown"
+    }
+  ]
+}

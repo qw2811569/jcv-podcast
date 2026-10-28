@@ -1,0 +1,27 @@
+{
+  "fixture_only": true,
+  "greeting": "大家好",
+  "structure_greeting_lines": [
+    "  ✓ draft 固定開場詞"
+  ],
+  "style_exit": 0,
+  "style_findings": []
+}
+{
+  "fixture_only": true,
+  "greeting": "各位好",
+  "structure_greeting_lines": [
+    "  ✗ draft 缺固定開場詞（須為「大家好，歡迎收聽韭菜之聲，我是奎叔。」）"
+  ],
+  "style_exit": 1,
+  "style_findings": [
+    {
+      "rule": "owner-rejected-phrase",
+      "severity": "error",
+      "file": "/var/folders/9d/1xymrv252bnchrf443f8fbj80000gn/T/greeting-gate-probe-rIN44d/ep55/draft.md",
+      "line": 3,
+      "excerpt": "各位好，歡迎收聽韭菜之聲，我是奎叔。",
+      "detail": "2026-09-12 本人裁示禁用「各位好」；依根目錄詞庫與當句語意修訂。"
+    }
+  ]
+}

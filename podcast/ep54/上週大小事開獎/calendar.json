@@ -1,0 +1,180 @@
+{
+  "schema_version": "weekly-taiwan-watch-calendar/v2",
+  "episode": "EP54",
+  "series": "每週台股大小事",
+  "window": {
+    "start": "2026-09-07",
+    "end": "2026-09-11",
+    "timezone": "Asia/Taipei"
+  },
+  "generation": {
+    "adapter_id": "weekly-taiwan-watch-feed",
+    "adapter_version": 1,
+    "input_file": "calendar-feed.json",
+    "input_sha256": "c3b5ab8db7ce0226370792334c23c95c7e754ce1666198d5cc31c2c922e7d674",
+    "generated_at": "2026-09-11T13:56:14Z",
+    "coverage": "configured",
+    "candidate_count": 3,
+    "emitted_count": 3
+  },
+  "sources": [
+    {
+      "source_id": "holystone-august-2026-revenue",
+      "kind": "official",
+      "authority_id": "holystone",
+      "publisher": "禾伸堂企業股份有限公司",
+      "citation_label": "禾伸堂",
+      "title": "禾伸堂 2026-08 營收公告",
+      "url": "https://www.holystone.com.tw/news_detail.php?NewsId=QD48PyomJTI4MEAoKyMlXis%3D&mlevel1=12",
+      "published_or_updated_at": "2026-09-07",
+      "retrieved_at": "2026-09-11T13:50:18Z",
+      "raw_sha256": "657cca2c823d981f4d35bcc9be88699ca659f568c6d16351aed1c0ad00cdff94",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "moneydj-holystone-august-2026-revenue",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "MoneyDJ理財網",
+      "citation_label": "MoneyDJ",
+      "title": "MoneyDJ 禾伸堂8月營收年增33.22%",
+      "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=18349e1c-38fe-41bf-affd-964e6a47da22",
+      "published_or_updated_at": "2026-09-08",
+      "retrieved_at": "2026-09-11T13:50:18Z",
+      "raw_sha256": "aafba68acc027ed8ef7f7cd41ce797f54016e18cba37ca80ea006150a6734687",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "tsmc-august-2026-revenue",
+      "kind": "official",
+      "authority_id": "tsmc",
+      "publisher": "Taiwan Semiconductor Manufacturing Company Limited",
+      "citation_label": "TSMC",
+      "title": "TSMC August 2026 Revenue Report",
+      "url": "https://pr.tsmc.com/english/news/3340",
+      "published_or_updated_at": "2026-09-10",
+      "retrieved_at": "2026-09-11T13:50:18Z",
+      "raw_sha256": "ce67150bdd0b75670f2daf0cd26750b3e9001e63407ffff519bf88904e4a4f57",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "cna-tsmc-august-2026-revenue",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "中央社",
+      "citation_label": "CNA",
+      "title": "CNA TSMC posts record monthly revenue in August on AI demand",
+      "url": "https://focustaiwan.tw/business/202609100014",
+      "published_or_updated_at": "2026-09-10",
+      "retrieved_at": "2026-09-11T13:50:18Z",
+      "raw_sha256": "589f375997de243abbec24d75a638b3f6ac0134d0b1d182aa2b6559c2297b5f1",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "bls-cpi-august-2026-schedule",
+      "kind": "official",
+      "authority_id": "bls",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "citation_label": "BLS",
+      "title": "BLS CPI August 2026 release schedule",
+      "url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+      "published_or_updated_at": null,
+      "retrieved_at": "2026-09-11T13:50:18Z",
+      "raw_sha256": "49dd28fc21bfbd421e41046fc15997607543292bdc51ee44111f81b76ba958df",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    },
+    {
+      "source_id": "cna-closing-20260911-cpi-watch",
+      "kind": "news",
+      "authority_id": null,
+      "publisher": "中央社",
+      "citation_label": "中央社",
+      "title": "中央社 2026-09-11 收盤：美公布CPI前市場觀望",
+      "url": "https://www.cna.com.tw/news/afe/202609110151.aspx",
+      "published_or_updated_at": "2026-09-11",
+      "retrieved_at": "2026-09-11T09:46:17Z",
+      "raw_sha256": "18d8a06f039d571165c83f47b056a15d040fe634c8cfb849c04088fb3b8690b2",
+      "retrieval_status": "fetched",
+      "retrieval_note": null
+    }
+  ],
+  "events": [
+    {
+      "event_id": "tsmc-august-sales",
+      "event_type": "single",
+      "market": "taiwan",
+      "category": "earnings",
+      "local_date": "2026-09-10",
+      "time_precision": "date_only",
+      "milestones": [],
+      "title": "台積電八月營收創新高",
+      "fact": "台積電（2330）八月營收5,148.06億元，月增10.1%，高於原先4,798億元的觀察條件。",
+      "entity_names": [
+        "台積電"
+      ],
+      "uncertainty": null,
+      "evidence_groups": [
+        {
+          "claim_id": "tsmc-august-sales-revenue",
+          "source_ids": [
+            "tsmc-august-2026-revenue",
+            "cna-tsmc-august-2026-revenue"
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "mlcc-august-revenue-checkpoint",
+      "event_type": "single",
+      "market": "taiwan",
+      "category": "earnings",
+      "local_date": "2026-09-07",
+      "time_precision": "date_only",
+      "milestones": [],
+      "title": "禾伸堂八月營收未達標",
+      "fact": "禾伸堂2026-09-07(Mon)公布八月營收14.4億元，年增33.22%，低於上集設定的37%。",
+      "entity_names": [
+        "禾伸堂"
+      ],
+      "uncertainty": null,
+      "evidence_groups": [
+        {
+          "claim_id": "mlcc-holystone-august-revenue",
+          "source_ids": [
+            "holystone-august-2026-revenue",
+            "moneydj-holystone-august-2026-revenue"
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "us-august-cpi",
+      "event_type": "single",
+      "market": "global",
+      "category": "official_data",
+      "local_date": "2026-09-11",
+      "time_precision": "unannounced",
+      "milestones": [],
+      "title": "台股收盤時，美國CPI尚未公布",
+      "fact": "2026-09-11(Fri)台股收盤時，八月美國CPI尚未公布；官方排程為同日台灣時間20:30。",
+      "entity_names": [
+        "美國CPI"
+      ],
+      "uncertainty": "本張保留台股收盤時的判斷；2026-09-14(Mon)追蹤公布後反應。",
+      "evidence_groups": [
+        {
+          "claim_id": "us-cpi-schedule",
+          "source_ids": [
+            "bls-cpi-august-2026-schedule",
+            "cna-closing-20260911-cpi-watch"
+          ]
+        }
+      ]
+    }
+  ]
+}

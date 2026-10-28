@@ -1,0 +1,103 @@
+{
+  "schema_version": "production-run-receipt/v2",
+  "episode": "ep52",
+  "slot_type": "fri",
+  "started_at": "2026-09-04T10:56:11.077Z",
+  "completed_at": "2026-09-04T10:56:11.846Z",
+  "node": {
+    "exec_path": "/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node",
+    "version": "v24.13.1"
+  },
+  "runner": {
+    "path": "tools/run-slot.mjs",
+    "sha256": "5a6ebe2966a20b402c9c791d29aad2f9af8d38fda4ed60ac1ba7c0ffa5fd454a"
+  },
+  "contract": {
+    "episode_types_sha256": "8d42b5550d949e6dd4e6b5e8425c715457d129d1cf0c95872c6da3844dee28bc",
+    "episode_registry_sha256": "aecc508efc9b684c30d84c9edbe5545280d18c3c3284013d1ed7b79d97431316"
+  },
+  "disposition": "REVIEW_REQUIRED",
+  "requested_lane": "recording",
+  "recording_data_status": "READY",
+  "release_data_status": "INCOMPLETE",
+  "ran": [
+    "check-reveal-scan",
+    "check-reveal-daily",
+    "compute-verdicts",
+    "check-scoring-population"
+  ],
+  "failures": [],
+  "artifacts": [
+    {
+      "id": "recordingMarketPack",
+      "lane": "release",
+      "state": "absent",
+      "patterns": [
+        "recording-market-pack.json"
+      ],
+      "files": []
+    },
+    {
+      "id": "revealScan",
+      "lane": "recording",
+      "state": "canonical",
+      "patterns": [
+        "reveal-scan-contract.json"
+      ],
+      "files": [
+        {
+          "path": "ep52/reveal-scan-contract.json",
+          "sha256": "58be45589b2d815d08267af84f020cd73203c4dda592a0ecf75acbeb5298ac1e"
+        }
+      ]
+    },
+    {
+      "id": "revealDaily",
+      "lane": "recording",
+      "state": "canonical",
+      "patterns": [
+        "reveal-daily.json"
+      ],
+      "files": [
+        {
+          "path": "ep52/reveal-daily.json",
+          "sha256": "e1a1730b0d4534ff7ea601521098e9ab8a9ada9e760a978c395615da40dc5788"
+        }
+      ]
+    },
+    {
+      "id": "verdicts",
+      "lane": "recording",
+      "state": "canonical",
+      "patterns": [
+        "verdicts.computed.json"
+      ],
+      "files": [
+        {
+          "path": "ep52/verdicts.computed.json",
+          "sha256": "9bfa94b480eb59964b5cc4871349f0edc62d1664fafb8317f870190e3f6ae704"
+        }
+      ]
+    },
+    {
+      "id": "marketPack",
+      "lane": "release",
+      "state": "absent",
+      "patterns": [
+        "market-pack.json"
+      ],
+      "files": []
+    },
+    {
+      "id": "biaotaiScan",
+      "lane": "release",
+      "state": "absent",
+      "patterns": [
+        "biaotai-scan.json",
+        "selection-preflight.json",
+        "selection-finalization.json"
+      ],
+      "files": []
+    }
+  ]
+}

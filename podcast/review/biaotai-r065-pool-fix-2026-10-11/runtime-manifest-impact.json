@@ -1,0 +1,28 @@
+{
+  "changed_existing_manifest_entries": [
+    "podcast/tools/preflight-new-call.mjs",
+    "podcast/tools/scan_biaotai.py"
+  ],
+  "changed_runtime_dependencies_not_in_manifest": [
+    "podcast/tools/biaotai-legacy-comparison.mjs",
+    "podcast/tools/demo-biaotai-r065.py"
+  ],
+  "changed_test_files": [
+    "podcast/tests/test_biaotai_r065.py",
+    "podcast/tools/biaotai-legacy-comparison.test.mjs",
+    "podcast/tools/lib/friday-carousel-presentation.test.mjs",
+    "podcast/tools/preflight-new-call.test.mjs"
+  ],
+  "changed_handoff_documents": [
+    "podcast/review/biaotai-r065-2026-10-11/delivery.md",
+    "podcast/review/biaotai-r065-2026-10-11/handoff.md"
+  ],
+  "manifest_modified": false,
+  "prior_r065_remaining_impact": "../biaotai-r065-2026-10-11/runtime-manifest-impact.json",
+  "changed_runtime_data_not_in_manifest": [
+    "podcast/decisions/owner-rulings.jsonl"
+  ],
+  "added_review_evidence": [
+    "podcast/review/biaotai-r065-pool-fix-2026-10-11/owner-correction-brief.md"
+  ]
+}

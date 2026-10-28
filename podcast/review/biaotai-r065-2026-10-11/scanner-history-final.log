@@ -1,0 +1,73 @@
+✔ formal lane exact bind ledger、policy、finalization 與逐格 card ranking (8.925409ms)
+✔ mutation: ranking 偷塞 outsider stock 必須 BLOCK (3.69626ms)
+✔ mutation: finalized 空榜被 renderer 補股必須 BLOCK (3.2145ms)
+✔ mutation: ledger policy version/hash mismatch 必須 BLOCK (3.05738ms)
+✔ mutation: scan/finalization 存在但同 episode 無 ledger 必須 BLOCK (2.79614ms)
+✔ mutation: policy/version 不變但 scanner code drift 必須 BLOCK (2.43556ms)
+✔ formal ranking carrier 不得因 public issuance artifact／projection 存在而跳過 provenance (2.96471ms)
+✔ formal ranking carrier 不得與人工 editorial override 並存 (2.32176ms)
+✔ formal lane 的人讀 biaotai-scan.md 不得殘留 A2／神達 Q1 (2.95795ms)
+✔ mutation: EP50 formal 刪除 biaotai-scan.md 必須 BLOCK (3.862329ms)
+✔ mutation: 非 EP50 formal 刪除 biaotai-scan.md 也必須 BLOCK (2.01493ms)
+✔ thesis_led_editorial-only carrier 明確跳過 formal provenance，不冒充 model PASS (2.22337ms)
+✔ EP50 legacy ledger 缺 producer hash 時，exact non-selection transition 可 grandfather (58.686576ms)
+✔ mutation: selection change authorization false→true 即使雙 witness 同步也必須 BLOCK (47.757416ms)
+✔ mutation: roster change authorization false→true 即使雙 witness 同步也必須 BLOCK (48.234507ms)
+✔ mutation: publication authorization false→true 即使雙 witness 同步也必須 BLOCK (49.423636ms)
+✔ mutation: transition selection policy version drift 即使雙 witness 同步也必須 BLOCK (44.527497ms)
+✔ mutation: transition selection policy SHA drift 即使雙 witness 同步也必須 BLOCK (47.245557ms)
+✔ mutation: transition 偷換 A2 version＋valid non-A3 SHA 即使雙 witness 同步也必須 BLOCK (47.533626ms)
+✔ mutation: grandfather replay 缺 frozen source manifest 必須 BLOCK (52.119816ms)
+✔ mutation: grandfather historical producer hash 與 git blob 不符必須 BLOCK (52.931066ms)
+✔ mutation: grandfather 後 current scanner code drift 必須 BLOCK (50.755576ms)
+✔ mutation: grandfather attestation roster 偷換 outsider 必須 BLOCK (51.502376ms)
+✔ mutation: replay selection snapshot 任填合法 SHA 也必須被 canonical oracle BLOCK (54.440066ms)
+✔ mutation: historical sector context 宣告未綁 snapshot components 必須 BLOCK (53.363506ms)
+✔ mutation: snapshot relation 擴張成多 component diff 必須 BLOCK (55.001036ms)
+✔ mutation: snapshot difference component 偷換 taxonomy 必須 BLOCK (51.265636ms)
+✔ mutation: snapshot difference reason 改成模糊人工說法 必須 BLOCK (51.080076ms)
+✔ mutation: grandfather 綁定後 ledger 原行任意漂移必須 BLOCK (51.976906ms)
+✔ mutation: append-only transition 最新 revision 撤銷後必須 BLOCK (44.035057ms)
+✔ mutation: append-only transition previous hash 斷鏈必須 BLOCK (45.180117ms)
+✔ mutation: 雙模型 review source bytes 漂移必須 BLOCK (50.397637ms)
+✔ mutation: Claude review 缺 structured witness block 必須 BLOCK (45.138957ms)
+✔ mutation: Claude review 有兩個 structured witness blocks 必須 BLOCK (47.355946ms)
+✔ mutation: Codex structured witness 與 transition identity 不同必須 BLOCK (48.802687ms)
+✔ mutation: review source symlink 逃出 episodeDir 必須 BLOCK (53.739057ms)
+✔ mutation: EP50 transition 不得套用其他 episode (44.420437ms)
+✔ consumer CLI 對 thesis_led_editorial 不套 formal Q4 歷史揭露 (62.636635ms)
+✔ scan producer 會把自己的 source SHA 寫進 input_hashes (2.40829ms)
+✔ check-biaotai-card-disclosure 會實際執行 formal provenance gate (135.13419ms)
+✔ R065 frozen R6 continues exact archived source SHA, arbitrary ledger hash still rejected (7.4428ms)
+✔ R065 historical source archive cannot authorize EP64 or new-policy scans (5.14804ms)
+✖ EP62 original formal card source gate continues to validate frozen bytes after R065 scanner revision (643.491144ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 42
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1614.405654
+
+✖ failing tests:
+
+test at tools/lib/biaotai-scanner-history.test.mjs:9:1
+✖ EP62 original formal card source gate continues to validate frozen bytes after R065 scanner revision (643.491144ms)
+  AssertionError [ERR_ASSERTION]: FAIL: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD：(空值)
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-scanner-history.test.mjs:13:9)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

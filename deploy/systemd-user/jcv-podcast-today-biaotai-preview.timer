@@ -1,0 +1,16 @@
+[Unit]
+Description=Podcast temporary VM biaotai-preview schedule
+
+[Timer]
+Unit=jcv-podcast-today@biaotai-preview.service
+AccuracySec=1s
+Persistent=false
+OnCalendar=Fri *-*-* 16:10:00 Asia/Taipei
+OnCalendar=Fri *-*-* 16:40:00 Asia/Taipei
+OnCalendar=Fri *-*-* 17:10:00 Asia/Taipei
+OnCalendar=Fri *-*-* 17:40:00 Asia/Taipei
+OnCalendar=Fri *-*-* 18:10:00 Asia/Taipei
+OnCalendar=Fri *-*-* 18:25:00 Asia/Taipei
+
+[Install]
+WantedBy=timers.target

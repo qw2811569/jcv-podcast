@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="N2 gate-all-around nanosheet transistor cutaway with design, EUV, fab utilities, wafer and package context">
+  <defs>
+    <pattern id="n2-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#6A6C72" stroke-width="2" opacity="0.25"/>
+    </pattern>
+    <marker id="n2-arrow" viewBox="0 0 16 16" refX="13" refY="8" markerWidth="16" markerHeight="16" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L15 8L1 15Z" fill="#B46240"/>
+    </marker>
+    <marker id="n2-beam-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L9 5L1 9Z" fill="#B46240"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="800" rx="34" fill="#17161C"/>
+  <rect x="24" y="24" width="752" height="752" rx="24" fill="url(#n2-grid)" stroke="#6A6C72" stroke-width="5"/>
+  <g id="design-mask" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect x="42" y="32" width="178" height="104" rx="8" fill="#17161C"/>
+    <rect data-concept="design" x="120" y="112" width="64" height="64" rx="6" fill="#5C3B2B" stroke="#6A6C72"/>
+    <rect x="132" y="52" width="68" height="72" fill="#5C3B2B"/>
+    <path d="M140 64H160V82H190M140 96H156V114H190M176 64V92" fill="none" stroke="#B46240"/>
+  </g>
+
+  <g id="euv-tool" data-symbol="euv-reflective-optics" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-feature="equipment-frame" x="286" y="24" width="472" height="116" rx="8" fill="#17161C"/>
+    <rect data-concept="equipment" x="504" y="168" width="64" height="64" rx="6" fill="#5C3B2B" stroke="#6A6C72"/>
+    <path data-feature="euv-source" d="M386 56L400 42L414 56L400 70Z" fill="#B46240" stroke="#17161C" stroke-width="3"/>
+    <path data-feature="euv-source-waves" d="M410 47Q420 56 410 65M418 42Q434 56 418 70" fill="none" stroke="#D2B39D" stroke-width="3" stroke-linecap="round"/>
+    <path data-feature="euv-reflected-ray" data-flow="optical" data-from="euv-source" data-to="euv-wafer-target" d="M414 56H630L570 128" fill="none" stroke="#B46240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path data-feature="euv-direction-arrows" data-flow="optical-direction" data-from="euv-source" data-to="euv-wafer-target" d="M444 56H540M620 68L588 106" fill="none" stroke="#B46240" stroke-width="4" stroke-linecap="round" marker-end="url(#n2-beam-arrow)"/>
+    <path data-feature="primary-mirror" d="M630 56Q646 34 674 42Q694 50 692 70Q690 92 668 104Q650 112 638 98Q630 82 630 56Z" fill="#D2B39D" stroke="#17161C" stroke-width="3" stroke-linecap="round"/>
+    <path data-feature="euv-wafer-target" d="M530 128C530 121 548 118 570 118C592 118 610 121 610 128C610 135 595 138 576 138L570 133L564 138C545 138 530 135 530 128Z" fill="#D2B39D" stroke="#17161C" stroke-width="3"/>
+    <path data-feature="euv-wafer-dies" d="M544 123H556V131H544ZM564 123H576V131H564ZM584 123H596V131H584Z" fill="#6A6C72" stroke="#17161C" stroke-width="1"/>
+  </g>
+
+  <path d="M228 92C260 92 226 178 250 202" fill="none" stroke="#B46240" stroke-width="8" stroke-dasharray="14 10" marker-end="url(#n2-arrow)" data-flow="specification" data-from="design" data-to="gaa"/>
+  <path d="M540 142C540 162 526 184 550 202" fill="none" stroke="#B46240" stroke-width="8" stroke-dasharray="14 10" marker-end="url(#n2-arrow)" data-flow="enables" data-from="equipment" data-to="gaa"/>
+
+  <g id="gaa-cutaway" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect x="140" y="150" width="520" height="386" rx="12" fill="#5C3B2B"/>
+    <rect x="166" y="178" width="468" height="330" rx="8" fill="#17161C"/>
+    <rect data-concept="gaa" x="464" y="338" width="64" height="60" rx="6" fill="#5C3B2B" stroke="#6A6C72"/>
+    <rect id="source-region" data-part="source" x="180" y="238" width="70" height="214" rx="10" fill="#6A6C72"/>
+    <rect id="drain-region" data-part="drain" x="550" y="238" width="70" height="214" rx="10" fill="#6A6C72"/>
+    <path d="M190 270H242M190 345H242M190 420H242M558 270H610M558 345H610M558 420H610" fill="none" stroke="#B46240"/>
+
+    <g id="nanosheet-channels" data-part="nanosheet">
+      <rect x="220" y="255" width="360" height="30" rx="15" fill="#D2B39D" stroke="#17161C"/>
+      <rect x="220" y="330" width="360" height="30" rx="15" fill="#D2B39D" stroke="#17161C"/>
+      <rect x="220" y="405" width="360" height="30" rx="15" fill="#D2B39D" stroke="#17161C"/>
+    </g>
+    <g id="gate-wrap" data-part="gate">
+      <rect x="278" y="234" width="244" height="72" rx="34" fill="none" stroke="#B46240" stroke-width="14"/>
+      <rect x="278" y="309" width="244" height="72" rx="34" fill="none" stroke="#B46240" stroke-width="14"/>
+      <rect x="278" y="384" width="244" height="72" rx="34" fill="none" stroke="#B46240" stroke-width="14"/>
+    </g>
+    <path id="gate-spacers" data-part="spacer" d="M264 246V444M536 246V444" fill="none" stroke="#6A6C72" stroke-width="4" stroke-dasharray="10 10"/>
+    <path d="M456 202H568M326 482H474" fill="none" stroke="#6A6C72"/>
+  </g>
+
+  <g id="fab-utilities" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-concept="facility" x="52" y="540" width="64" height="60" rx="6" fill="#5C3B2B" stroke="#6A6C72"/>
+    <rect x="42" y="606" width="138" height="132" rx="8" fill="#17161C"/>
+    <path d="M62 704V640H90V704M104 704V628H132V704M146 704V654H164V704" fill="#6A6C72"/>
+    <path d="M56 718H166M76 640V614M118 628V614M155 654V614" fill="none" stroke="#B46240"/>
+  </g>
+  <path d="M184 638C230 610 238 548 274 518" fill="none" stroke="#B46240" stroke-width="8" stroke-dasharray="14 10" marker-end="url(#n2-arrow)" data-flow="enables" data-from="facility" data-to="gaa"/>
+
+  <path d="M400 544V596" fill="none" stroke="#B46240" stroke-width="9" marker-end="url(#n2-arrow)" data-flow="manufacturing" data-from="gaa" data-to="wafer"/>
+  <g id="n2-wafer" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-concept="wafer" x="352" y="626" width="64" height="60" rx="6" fill="#5C3B2B" stroke="#6A6C72"/>
+    <rect x="264" y="606" width="144" height="132" rx="8" fill="#17161C"/>
+    <path id="notched-wafer" data-symbol="notched-wafer" d="M336 622C364 622 386 644 386 672C386 695 370 715 348 721H342L336 711L330 721H324C302 715 286 695 286 672C286 644 308 622 336 622Z" fill="#6A6C72"/>
+    <g id="wafer-die-grid" data-feature="3x3-die-grid" fill="#D2B39D" stroke="#17161C" stroke-width="2">
+      <rect x="306" y="642" width="18" height="16"/><rect x="329" y="642" width="18" height="16"/><rect x="352" y="642" width="18" height="16"/>
+      <rect x="306" y="664" width="18" height="16"/><rect x="329" y="664" width="18" height="16"/><rect x="352" y="664" width="18" height="16"/>
+      <rect x="306" y="686" width="18" height="16"/><rect x="329" y="686" width="18" height="16"/><rect x="352" y="686" width="18" height="16"/>
+    </g>
+  </g>
+
+  <path d="M416 672H604" fill="none" stroke="#B46240" stroke-width="9" marker-end="url(#n2-arrow)" data-flow="physical" data-from="wafer" data-to="package"/>
+  <g id="package-test" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-concept="package" x="682" y="540" width="64" height="60" rx="6" fill="#5C3B2B" stroke="#6A6C72"/>
+    <rect x="616" y="606" width="142" height="132" rx="8" fill="#17161C"/>
+    <path d="M638 654H736V706H638Z" fill="#5C3B2B"/>
+    <rect x="662" y="666" width="50" height="28" rx="3" fill="#D2B39D"/>
+    <path d="M648 640V620M666 640V620M684 640V620M702 640V620M720 640V620" fill="none" stroke="#B46240"/>
+    <path d="M648 706V724M666 706V724M684 706V724M702 706V724M720 706V724" fill="none"/>
+  </g>
+</svg>

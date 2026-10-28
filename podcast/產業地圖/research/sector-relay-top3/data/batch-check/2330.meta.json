@@ -1,0 +1,11 @@
+{
+  "query": {
+    "dataset": "TaiwanStockPriceAdj",
+    "data_id": "2330",
+    "start_date": "2022-10-07",
+    "end_date": "2026-08-28"
+  },
+  "source_url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPriceAdj&data_id=2330&start_date=2022-10-07&end_date=2026-08-28",
+  "fetched_at": "2026-09-09T05:05:06.098Z",
+  "sha256_raw": "c2efdc1f362874db04c87d0761da16a5b88b24324a37ec1c2b8efaf65ecdb33c"
+}

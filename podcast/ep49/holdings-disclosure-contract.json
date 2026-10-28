@@ -1,0 +1,89 @@
+{
+  "schema_version": "holdings-disclosure/v1",
+  "episode": "EP49",
+  "scope": "episode_disclosures",
+  "declared_by": "奎叔既有 actual／舊 owner 簽核＋2026-08-26 current-window 零交易直接確認；由 Codex 逐筆組裝，非完整券商帳戶清單",
+  "declared_at": "2026-08-26",
+  "claims": [
+    {
+      "claim_id": "EP49-H01",
+      "issuer_code": "2308",
+      "issuer_name": "台達電",
+      "instrument_code": null,
+      "kind": "equity",
+      "state": "holding",
+      "source_refs": [
+        "ep48/ep48-逐字稿.md:186-190",
+        "ep49/holdings-source.md:5-17"
+      ],
+      "surface_quote": "台達電的現股還在，這個禮拜沒有加碼。"
+    },
+    {
+      "claim_id": "EP49-H02",
+      "issuer_code": "2356",
+      "issuer_name": "英業達",
+      "instrument_code": null,
+      "kind": "equity",
+      "state": "holding",
+      "source_refs": [
+        "ep46/holdings-signoff.json:37-42",
+        "ep49/holdings-source.md:5-17"
+      ],
+      "surface_quote": "英業達的現股還在，這個禮拜沒有交易。"
+    },
+    {
+      "claim_id": "EP49-H03",
+      "issuer_code": "8299",
+      "issuer_name": "群聯",
+      "instrument_code": null,
+      "kind": "warrant",
+      "state": "holding",
+      "source_refs": [
+        "ep48/ep48-逐字稿.md:510-512",
+        "ep46/holdings-signoff.json:17-21",
+        "ep49/holdings-source.md:5-17"
+      ],
+      "surface_quote": "群聯的認購權證還在，這個禮拜沒有交易。"
+    },
+    {
+      "claim_id": "EP49-H04",
+      "issuer_code": "8155",
+      "issuer_name": "博智",
+      "instrument_code": null,
+      "kind": "equity",
+      "state": "holding",
+      "source_refs": [
+        "ep48/ep48-逐字稿.md:630-640",
+        "ep49/holdings-source.md:5-17"
+      ],
+      "surface_quote": "博智的現股還在，這個禮拜沒有交易。"
+    },
+    {
+      "claim_id": "EP49-H05",
+      "issuer_code": "8155",
+      "issuer_name": "博智",
+      "instrument_code": null,
+      "kind": "warrant",
+      "state": "holding",
+      "source_refs": [
+        "ep48/ep48-逐字稿.md:630-640",
+        "ep49/holdings-source.md:5-17"
+      ],
+      "surface_quote": "博智的認購權證還在，這個禮拜沒有交易。"
+    },
+    {
+      "claim_id": "EP49-H06",
+      "issuer_code": "2313",
+      "issuer_name": "華通",
+      "instrument_code": null,
+      "kind": "equity",
+      "state": "partial_exit",
+      "source_refs": [
+        "ep48/ep48-逐字稿.md:581-584",
+        "ep49/holdings-source.md:5-17"
+      ],
+      "surface_quote": "華通上次只減碼，剩下的現股還在，這個禮拜沒有再動。"
+    }
+  ],
+  "no_disclosures": null
+}

@@ -1,0 +1,254 @@
+{
+  "episode": "EP56",
+  "reviews": [
+    {
+      "scope": "上週大小事開獎",
+      "reviewed_at": "2026-09-25 05:44:15",
+      "reviewers": [
+        "Codex",
+        "Claude"
+      ],
+      "audited": [
+        "audience-and-tone.md",
+        "voice-profile-奎叔.md",
+        "card-format-system.md",
+        "ep56/audience-brief.json",
+        "ep56/event-review-verdicts.json",
+        "ep56/reviews/codex-review-3.md",
+        "ep56/reviews/tsmc-supply-chain-wave-20260925.md",
+        "ep56/上週大小事開獎/build-inputs.mjs",
+        "ep56/上週大小事開獎/calendar.json",
+        "ep56/上週大小事開獎/editorial.json",
+        "ep56/上週大小事開獎/card-data.json",
+        "ep56/上週大小事開獎/EP56-上週大小事開獎.html",
+        "ep56/上週大小事開獎/EP56-上週大小事開獎-01-cover.png",
+        "ep56/上週大小事開獎/EP56-上週大小事開獎-02-review-1.png",
+        "ep56/上週大小事開獎/EP56-上週大小事開獎-03-review-2.png",
+        "ep56/上週大小事開獎/EP56-上週大小事開獎-04-review-3.png"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "四張回收卡具事實、判斷、下一檢查點。第03頁撤下台積電短期股價，改讀七月法說的台灣建廠線索、漢唐全公司工程餘額、9/11 至 9/24 股價與近四季本益比；沒有把漢唐餘額冒稱台積電訂單。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "公開文字沒有製作流程、模型或互審旁白；第03頁 footer 只列事件公告、台積電逐字稿、漢唐簡報、證交所與 FinMind 等實際引用來源，已撤下未用的帆宣官網。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "deterministic HTML/CSS 資訊卡，沒有生成式插畫。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "依 EP54 三個 event_id、EP56 event-review-verdicts、台積電 Q2 法說逐字稿、漢唐 MOPS 簡報、FinMind 財報及證交所 9/11、9/24 收盤和近四季本益比重建；漢唐 1005→1285 元為 +27.86%，15.16→19.38 倍。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Claude 前輪抓出舊事件重複等錯；本輪第二讀反駁第03頁假因果、1939 億歧義、沒有股價基準、未用來源與舊估值模型。Codex 接受並重出四張；Claude 最後實看 1080 與 240 圖，接受第03頁今日發布。交鋒與限制見 ep56/reviews/tsmc-supply-chain-wave-20260925.md。"
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：奇鋐論壇後也漲，與雙鴻差距卻擴大\n具體錨點：9/18 漲幅差 7.04 個百分點，9/24 擴大至 20.25 個百分點；奇鋐降為觀察。\n觀眾問題：兩檔同漲為何距離越拉越開？\n淘汰平淡候選：不再沿用 EP52 八月營收事件，也不把這張卡寫成 EP54 的台積電營收複製品。"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "newcomer：封面先講同漲卻拉開差距；第03頁區分台積電建廠計畫、漢唐全公司未拆客戶的工程餘額與已走出的股價，不把三者寫成因果或買點；FOMC 區分 CPI 和決議。9/25、9/28 休市。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "上週大小事開獎/EP56-上週大小事開獎.html",
+          "sha256": "076ba51194853196839ac9c1dd1e47c2cc3873adf93a3517f04e72ff2b972200"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "a1866ab22f693798b3838fcb5d642d13d225dffebd6bde1feb35eb9df111dcc7",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "上週大小事開獎",
+        "audience_binding": "override",
+        "named_subject": "本週已發生市場與產業事件回收",
+        "current_conflict": "已發生的營運與價格結果要分開，不能把漲跌直接當成原先判斷命中。",
+        "stock_or_financial_payoff": "讓新手對照前次公開條件與本週實際結果。",
+        "next_public_checkpoint": "下一集依事件登記的日期回收，不在本卡提前推論。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "a2004667c8990fa0972d3e649119da4cd30d560266092f6b4343d203c173ffb4"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "e5a78391b31339acf74b3adac1e1aa58a050f92aeb149405d8725ff36feab272"
+          }
+        ]
+      }
+    },
+    {
+      "scope": "下週族群風向",
+      "reviewed_at": "2026-09-19T09:53:32.912Z",
+      "reviewers": [
+        "Codex",
+        "Claude Code"
+      ],
+      "audited": [
+        "audience-and-tone.md",
+        "voice-profile-奎叔.md",
+        "card-format-system.md",
+        "ep56/audience-brief.json",
+        "ep56/下週族群風向/card-data.json",
+        "ep56/下週族群風向/EP56-下週族群風向.html",
+        "ep56/下週族群風向/EP56-下週族群風向-01-封面.png",
+        "ep56/下週族群風向/EP56-下週族群風向-02-上週開獎.png",
+        "ep56/下週族群風向/EP56-下週族群風向-03-籌碼矩陣.png",
+        "ep56/下週族群風向/EP56-下週族群風向-04-排行.png"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "四張逐張檢查，沒有自我指涉或工整對仗；四象限用位置與條件描述。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "沒有製作流程、模型、自審或互審旁白，只保留讀者需要的資料。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "deterministic HTML/CSS 表格與四象限，沒有生成式插畫。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "核對 biaotai-scan、market-pack、selection-preflight、selection-finalization、card-format-system 與 EP56 audience brief。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Codex 逐張檢查；Claude 已獨立看四張1080及240並確認名單與五檔開獎，原文 final-content-claude.md；本人確認EP56未發布後修正正式六檔，不沿用舊八檔結論。 接受Claude發現的出卡日fallback與Q4歷史揭露漏項，補真實data-issued-at及18筆歷史結果；重render、重freeze、disclosure與card QA均PASS。"
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：下週誰先表態？\n具體錨點：週五兩市67%上漲、下週6檔而埋伏0檔。\n觀眾問題：上漲擴散後哪些已發動、哪些有法人風險？\n淘汰平淡候選：下週族群榜；避免只列漲幅、不交代位置。"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "newcomer：六檔按法人方向與價格位置分類，不等於買进排序；Q1空格不補塞舊scanner股；上週五檔完整開獎，時間窗分清；下一檢查2026-09-21(Mon)至2026-09-24(Thu)，9/25休市。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "下週族群風向/EP56-下週族群風向.html",
+          "sha256": "79a75487a848751c9ca25f6d0cfa490d426d827adfce962e0f3bdb42b9211484"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "a1866ab22f693798b3838fcb5d642d13d225dffebd6bde1feb35eb9df111dcc7",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "下週族群風向",
+        "audience_binding": "override",
+        "named_subject": "下週四象限六檔觀察股：頎邦、漢達、原相、嘉澤、立隆電、台燿",
+        "current_conflict": "兩市多數上漲後，法人買超不等於價格尚未反映；四象限要把位置、法人方向與產業條件拆開。",
+        "stock_or_financial_payoff": "讓聽眾看懂六檔各自處在觀察位置，不把四格誤讀成買進排序。",
+        "next_public_checkpoint": "2026-09-21(星期一)至2026-09-24(星期四)逐檔回收價格與法人條件。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "a2004667c8990fa0972d3e649119da4cd30d560266092f6b4343d203c173ffb4"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "e5a78391b31339acf74b3adac1e1aa58a050f92aeb149405d8725ff36feab272"
+          }
+        ]
+      }
+    },
+    {
+      "scope": "每週台股大小事",
+      "reviewed_at": "2026-09-24T09:01:00Z",
+      "reviewers": [
+        "Codex",
+        "Claude Sonnet（既有核准）"
+      ],
+      "audited": [
+        "audience-and-tone.md",
+        "voice-profile-奎叔.md",
+        "card-format-system.md",
+        "ep56/audience-brief.json",
+        "ep56/每週台股大小事/EP56-每週台股大小事.html",
+        "ep56/每週台股大小事/EP56-每週台股大小事-01-封面.png",
+        "ep56/每週台股大小事/EP56-每週台股大小事-02-preview-1.png",
+        "ep56/每週台股大小事/EP56-每週台股大小事-03-preview-2.png",
+        "ep56/每週台股大小事/EP56-每週台股大小事-04-preview-3.png"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "既有四張卡逐張核對，沒有工整對仗或自我指涉旁白。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "只保留事件、日期與可驗證的下一步，沒有製作流程旁白。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "deterministic HTML/CSS 資訊卡，沒有生成式插畫。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "核對本集 audience brief、既有 weekly taiwan watch renderer 與 card-format-system.md。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "本輪只改國巨預告卡：原文一成六沒有來源，改回公司簡報的一成九與約兩成七，主標與細節孤字亦修；Codex 及 Claude 實看 1080。此預告在 9/24 已過時，不作今天發布卡。"
+        },
+        "CARD-COVER-02": {
+          "status": "n_a",
+          "note": "固定主標每週台股大小事，依 CARD-WEEKLY-H1-01 驗收。"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "newcomer：以事件事實、資料截點與後續 checkpoint 組織，未把尚未發生的結果當成已知。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "每週台股大小事/EP56-每週台股大小事.html",
+          "sha256": "d3f5db562716c5ed4fd6b84cdbbf8636e5d1ab52dee9c62f16da4784b76d4d8d"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "a1866ab22f693798b3838fcb5d642d13d225dffebd6bde1feb35eb9df111dcc7",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "每週台股大小事",
+        "audience_binding": "override",
+        "named_subject": "本週台股大小事與下週可驗證事件",
+        "current_conflict": "市場事件、公司營運與股價反應不一定同向，需保留可驗證的下一個檢查點。",
+        "stock_or_financial_payoff": "讓讀者知道哪些是已知事實、哪些仍待後續資料確認。",
+        "next_public_checkpoint": "依事件登記的下一公開日期逐項回收。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "a2004667c8990fa0972d3e649119da4cd30d560266092f6b4343d203c173ffb4"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "e5a78391b31339acf74b3adac1e1aa58a050f92aeb149405d8725ff36feab272"
+          }
+        ]
+      }
+    }
+  ],
+  "_purpose": "§Z 矩陣「只能靠人」那幾條的收據。綁卡面 source 的 SHA-256，綁定檔一改就失效。"
+}

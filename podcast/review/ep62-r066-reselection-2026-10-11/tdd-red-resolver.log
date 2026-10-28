@@ -1,0 +1,40 @@
+✔ R066 same frozen pool ranks r7 Q2/Q3/Q4 without market retrieval (4.10021ms)
+✔ formal historical replay: missing new-seat source is UNKNOWN and cannot be skipped (15.206059ms)
+✔ R066 authority validates exact LF-inclusive owner line, scan and both policy bytes (23.079208ms)
+✔ R066 cannot authorize ep60 (1.05566ms)
+✔ R066 cannot authorize ep63 (0.31338ms)
+✔ R066 cannot authorize ep64 (0.17141ms)
+✔ invalid registration time 2026-10-12T01:00:00Z (0.26436ms)
+✔ invalid registration time 2026-10-12T01:00:01Z (0.14142ms)
+✔ invalid registration time 2026-10-10T00:00:00Z (0.18545ms)
+✔ invalid registration time invalid (0.28919ms)
+✖ R066 resolver and artifact routing exports exist before integration (1.4774ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 267.62367
+
+✖ failing tests:
+
+test at podcast/tools/ep62-reselection.test.mjs:37:1
+✖ R066 resolver and artifact routing exports exist before integration (1.4774ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/ep62-reselection.test.mjs:39:9)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

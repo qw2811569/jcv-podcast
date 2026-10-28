@@ -1,0 +1,423 @@
+{
+  "schema_version": 1,
+  "title": "熱門產業不是六座孤島",
+  "as_of": "2026-09-02",
+  "scope": "需求、供需與資本支出熱度；不是近一週股價排名",
+  "chain_files": [
+    "ai-server.json",
+    "advanced-packaging.json",
+    "hbm.json",
+    "pcb-ccl.json",
+    "heavy-electrical.json",
+    "two-nanometer.json"
+  ],
+  "edge_legend": {
+    "physical": "實物／交付往下游走",
+    "purchase": "直接採購／付款關係",
+    "specification": "下游平台往上游定規格",
+    "demand": "終端投資創造新增需求"
+  },
+  "global_edges": [
+    { "from": "two-nanometer", "to": "advanced-packaging", "edge_kind": "physical", "label": "合格運算 die 進入封裝整合" },
+    { "from": "hbm", "to": "advanced-packaging", "edge_kind": "physical", "label": "HBM 與 GPU／ASIC 共同進入封裝" },
+    { "from": "advanced-packaging", "to": "ai-server", "edge_kind": "physical", "label": "完成封裝的加速器交給系統整合" },
+    { "from": "pcb-ccl", "to": "advanced-packaging", "edge_kind": "physical", "label": "IC 載板進入封裝；與系統板是不同分支，同一層只記一次" },
+    { "from": "pcb-ccl", "to": "ai-server", "edge_kind": "physical", "label": "高速主板與交換器板支撐整機；不含已在封裝層計入的 IC 載板" },
+    { "from": "ai-server", "to": "heavy-electrical", "edge_kind": "demand", "label": "機櫃部署增加機房與電網負載" },
+    { "from": "ai-server", "to": "hbm", "edge_kind": "specification", "label": "平台世代反向決定 HBM 規格與用量" },
+    { "from": "ai-server", "to": "pcb-ccl", "edge_kind": "specification", "label": "交換器速率與 rack 架構反向決定板材 grade" }
+  ],
+  "market_breadth": {
+    "as_of": "2026-09-02",
+    "title": "下一個波段，不會只從晶片裡長出來",
+    "scope": "這六堂是 AI 算力與電力基礎設施的第一學期，不是台股全市場清單。產業熱只代表有人準備花錢；要升格成波段候選，還要同步驗證訂單、交付、獲利、現金與價量籌碼。",
+    "market_signal": "截至 2026-09-01(Tue)，證交所類股盤勢仍可看到機電、金融、航運等非半導體資金活動；這只證明市場不是單線，不能據此預言哪個族群必然成為下一個波段。",
+    "market_signal_source_ids": ["twse-industry-20260901", "twse-index-series"],
+    "filter_steps": [
+      { "label": "需求／預算", "question": "誰真的要花錢？" },
+      { "label": "訂單／資格", "question": "哪家公司拿到可執行的資格或合約？" },
+      { "label": "交付／驗收", "question": "產品與工程是否如期落地？" },
+      { "label": "毛利／現金", "question": "收入有沒有留下利益並收回現金？" },
+      { "label": "價量／籌碼", "question": "市場是否形成廣度與相對強勢？" }
+    ],
+    "rivers": [
+      {
+        "id": "grid",
+        "icon": "grid",
+        "label": "電網／重電",
+        "dependency": "低晶片依賴",
+        "stage": "長訂單型",
+        "payer": "台電、公用事業、資料中心與大型工業用戶",
+        "trigger": "電網汰舊、再生能源併網、工業電氣化與新增用電負載",
+        "receipt": "招決標 → backlog → 交付驗收 → 毛利與現金",
+        "risk": "多年計畫總額不是單一公司訂單；原料、工期與應收可能吃掉表面成長。",
+        "source_ids": ["taipower-grid-resilience-20220915"]
+      },
+      {
+        "id": "chemicals",
+        "icon": "chemical",
+        "label": "塑化／化工",
+        "dependency": "低晶片依賴",
+        "stage": "價差循環型",
+        "payer": "下游製造商、品牌商與終端消費市場",
+        "trigger": "產品報價、原料成本、庫存循環、停產與產能退出共同改變利差",
+        "receipt": "產品－原料價差 → 稼動率 → 毛利率 → 營運現金",
+        "risk": "產品漲價不等於利差擴大；短缺若只來自事件，供給恢復後可能快速反轉。",
+        "source_ids": ["fpc-q2-2026-financials"]
+      },
+      {
+        "id": "defense",
+        "icon": "drone",
+        "label": "國防／無人載具",
+        "dependency": "混合鏈",
+        "stage": "採購驗收型",
+        "payer": "國防與公務採購、海外客戶",
+        "trigger": "國防自主、非紅供應鏈與無人載具規模化採購",
+        "receipt": "年度預算 → 規格／決標 → 量產交付 → 驗收與維保",
+        "risk": "政策額度不是廠商營收；原型、認證、國產實質占比與量產良率仍要逐關驗證。",
+        "source_ids": ["ndc-defense-unmanned-20260618"]
+      },
+      {
+        "id": "robotics",
+        "icon": "robot",
+        "label": "機器人／自動化",
+        "dependency": "混合鏈",
+        "stage": "場域複購型",
+        "payer": "缺工企業、工廠、醫療與公共服務場域",
+        "trigger": "缺工、Physical AI、危險作業替代與智慧製造升級",
+        "receipt": "場域驗證 → 付費 pilot → 複購出貨 → 維保／軟體收入",
+        "risk": "展覽、補助與 PoC 都不是規模營收；可靠度、ROI 與系統整合才決定能否複製。",
+        "source_ids": ["moea-robotics-20260819"]
+      },
+      {
+        "id": "shipping",
+        "icon": "ship",
+        "label": "航運／物流",
+        "dependency": "低晶片依賴",
+        "stage": "運價循環型",
+        "payer": "貨主、物流商與供應鏈客戶",
+        "trigger": "貨量、航線中斷、港口壅塞、旺季與船舶供給共同決定運價",
+        "receipt": "即期／長約運價 → 裝載率 → 營收 → 燃油成本與現金",
+        "risk": "事件型高運價可能很短；新船供給、需求轉弱與繞航結束都會壓回獲利。",
+        "source_ids": ["yangming-h1-2026"]
+      },
+      {
+        "id": "biomed",
+        "icon": "bio",
+        "label": "生技／醫療",
+        "dependency": "低晶片依賴",
+        "stage": "里程碑型",
+        "payer": "授權夥伴、醫院、病患與健保體系",
+        "trigger": "臨床里程碑、法規核准、授權與藥品／醫材韌性投資",
+        "receipt": "臨床數據 → 法規 → 授權／核價 → 產品營收",
+        "risk": "資金挹注不是營收；臨床、核價、上市時程與現金跑道具有高二元風險。",
+        "source_ids": ["mohw-biomed-fund-20260831"]
+      }
+    ],
+    "sources": [
+      {
+        "id": "twse-industry-20260901",
+        "organization": "臺灣證券交易所",
+        "title": "2026-09-01 產業類股價格指數",
+        "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260901&response=html&type=IND",
+        "published_on": "2026-09-01",
+        "accessed_on": "2026-09-01",
+        "tier": "authority"
+      },
+      {
+        "id": "twse-index-series",
+        "organization": "臺灣證券交易所",
+        "title": "指數系列與產業類股分類",
+        "url": "https://www.twse.com.tw/zh/indices/indices/series.html",
+        "published_on": null,
+        "accessed_on": "2026-09-01",
+        "tier": "authority"
+      },
+      {
+        "id": "taipower-grid-resilience-20220915",
+        "organization": "台灣電力公司",
+        "title": "台電公布強化電網韌性建設計畫",
+        "url": "https://hc1.taipower.com.tw/2289/2323/2324/7932/",
+        "published_on": "2022-09-15",
+        "accessed_on": "2026-09-01",
+        "tier": "authority"
+      },
+      {
+        "id": "fpc-q2-2026-financials",
+        "organization": "台灣塑膠工業股份有限公司",
+        "title": "2026 年第 2 季合併財務季報告",
+        "url": "https://www.fpc.com.tw/fpcw/index.php?c=22&id=13&op=res",
+        "published_on": "2026-08-12",
+        "accessed_on": "2026-09-01",
+        "tier": "primary"
+      },
+      {
+        "id": "ndc-defense-unmanned-20260618",
+        "organization": "行政院國家永續發展委員會",
+        "title": "政院通過國防自主無人載具採購特別條例草案",
+        "url": "https://ncsd.ndc.gov.tw/Fore/News_detail/6b079c35-e8a8-4aaf-af06-67c59d6bf5e6",
+        "published_on": "2026-06-18",
+        "accessed_on": "2026-09-01",
+        "tier": "authority"
+      },
+      {
+        "id": "moea-robotics-20260819",
+        "organization": "經濟部產業技術司",
+        "title": "2026 智慧機器人展：AI 仿生、服務與工業型應用",
+        "url": "https://www.moea.gov.tw/Mns/doit/news/News.aspx?kind=1&menu_id=13419&news_id=123672",
+        "published_on": "2026-08-19",
+        "accessed_on": "2026-09-01",
+        "tier": "authority"
+      },
+      {
+        "id": "yangming-h1-2026",
+        "organization": "陽明海運",
+        "title": "Yang Ming Reports H1 2026 Financial Results",
+        "url": "https://e-solution.yangming.com/News/press_release/PressContent.aspx?BulletinType=PressRelease&localSiteD=&uid=16068",
+        "published_on": "2026-08-12",
+        "accessed_on": "2026-09-01",
+        "tier": "primary"
+      },
+      {
+        "id": "mohw-biomed-fund-20260831",
+        "organization": "衛生福利部",
+        "title": "國發基金挹注生醫產業策略投資方案",
+        "url": "https://dep.mohw.gov.tw/pro/fp-2731-87722-120.html",
+        "published_on": "2026-08-31",
+        "accessed_on": "2026-09-01",
+        "tier": "authority"
+      }
+    ]
+  },
+  "price_framework": {
+    "headline": "股價不是看到好消息就自動上漲",
+    "formula": "基本面引擎形成獲利假設 → 財報與現金流負責驗收 → 預期差、估值與籌碼決定股價反應",
+    "fundamental_drivers": [
+      { "id": "volume", "label": "量", "question": "訂單、出貨或滲透率是不是比市場原先想的快？" },
+      { "id": "price", "label": "價", "question": "平均售價提高後，扣掉原料等成本，留下的毛利有增加嗎？" },
+      { "id": "mix", "label": "組合", "question": "高毛利規格占比是否提升，而非只看總出貨？" },
+      { "id": "share", "label": "市占", "question": "是否通過新客戶／新平台認證，拿到原本沒有的份額？" },
+      { "id": "utilization", "label": "稼動／良率／成本", "question": "固定成本是否被攤薄、良率是否改善，最後真的放大營業利益？" },
+      { "id": "policy-capex", "label": "政策／資本支出", "question": "建廠、買設備或平台換代是否創造新增需求，而且已追到合約、訂單或具體支出？" }
+    ],
+    "receipt_bridge": "財報＝前述假設的收據，不是第七個上漲理由",
+    "price_layer": [
+      { "id": "expectation-gap", "label": "預期差", "question": "結果比市場原先估的更好，還是只有絕對數字漂亮？" },
+      { "id": "valuation", "label": "估值", "question": "好消息是否早已反映，下一張收據還能超預期嗎？" },
+      { "id": "positioning", "label": "籌碼", "question": "誰在買、供給是否變少，能否決定發動時點與幅度？" }
+    ]
+  },
+  "receipt_calendar": {
+    "as_of": "2026-09-02",
+    "title": "月份不是買點，是收據的截止表",
+    "scope": "2026-08 至 2027-02 的研究排程。每條鏈每個月只展示一張代表性 checkpoint，並非完整事件清單；同月仍須持續追蹤各公司的月營收、重大訊息、法說與 IR 公告。留白只代表本頁未排入共同或已確認的代表性 checkpoint，不代表沒有任何公司資料或事件。月份只回答何時重驗預期，不等於進場訊號；展覽與產品發表屬題材或規格訊號，只有可對帳的訂單、出貨、獲利與現金才能沿驗證階梯升級。",
+    "horizon": { "start": "2026-08", "end": "2027-02" },
+    "activation_gate": {
+      "status": "not-evaluated",
+      "label": "尚未計算，不能判定是否發動",
+      "rule": "個股收盤高於 20 日均線、近 20 個交易日相對 0050 報酬大於 0、近 5 日成交值中位數高於此前 20 日中位數；同一產業層至少 2 檔且超過半數同時過價量門檻，並至少有一項可取得的外資或投信近 5 日淨買超為正。",
+      "unavailable_policy": "任一必要價格、同層廣度或籌碼資料缺漏，就維持尚未啟動；不得用展覽日期、單一新聞或公司總營收補位。",
+      "method_note": "這是台股同層候選的事前研究篩選條件，尚未經本次歷史壓力測試完整驗證；歷史研究只檢查月末相對 TAIEX 動能與月營收加速，不替 MA20、量能、廣度或法人條件背書。跨市場 HBM 與跨角色集合不套用此 gate。未提供發布時間的事件，一律從事件後第一個完整交易日才可評估。"
+    },
+    "source_ids": [
+      "tsmc-financial-calendar-20260902",
+      "broadcom-q3fy26-date",
+      "micron-q4fy26-date",
+      "skhynix-q3-2023-window",
+      "skhynix-q3-2024-window",
+      "skhynix-q3-2025-window",
+      "skhynix-q4-2023-window",
+      "skhynix-q4-2024-window",
+      "skhynix-q4-2025-window",
+      "samsung-ir-events-20260902",
+      "samsung-earnings-20260902",
+      "ocp-apac-2026",
+      "semicon-taiwan-2026",
+      "ocp-global-2026",
+      "sc26-program",
+      "ces-2027-dates",
+      "ocp-diw-2027",
+      "dgpa-2027-calendar",
+      "fsc-reporting-rule",
+      "nvidia-q2fy27-release"
+    ],
+    "months": [
+      {
+        "month": "2026-08",
+        "label": "08｜部分結清",
+        "role": "partially-settled",
+        "market_is_pricing": "Rubin 進入量產、AI 基礎設施支出延續，以及九月半導體展前的規格與產能敘事。",
+        "why_now": "八月事件多已發生，只能作為九月以後逐張對帳的基準，不能把事後已知資訊包裝成當時可執行訊號。",
+        "entries": [
+          { "chain_id": "ai-server", "title": "NVIDIA FY2027 Q2 與 Rubin 量產聲明", "why_this_month": "排在 2026 年 8 月，因 NVIDIA 於 8 月 26 日公布 FY2027 Q2 並更新 Rubin 量產狀態，可建立 AI 平台需求的事後基準；它仍不能代替台灣 ODM 的 rack 出貨與毛利資料。", "certainty": "confirmed-event", "cadence": "quarterly", "ladder_stage": 2, "due_on": "2026-08-26", "due_rule": null, "receipt": "讀 Data Center 財務、Rubin full production 與供應鏈交付語句；NVIDIA 公司數字不能代替台灣 ODM 的 rack 出貨與毛利。", "upgrade_if": "僅用於升級研究：後續 ODM 披露可辨認的 rack 出貨、產品組合與正常化毛利，才可把平台需求往台灣系統交付升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "這是平台端產品與財務收據，不是台灣 ODM 的產品級出貨收據。", "source_ids": ["nvidia-q2fy27-release"], "no_receipt_reason": null },
+          { "chain_id": "advanced-packaging", "title": "SEMICON Taiwan 論壇週起跑", "why_this_month": "排在 2026 年 8 月，因 SEMICON Taiwan 論壇週於 8 月 31 日起跑，適合收集先進封裝規格、產能與良率問題；論壇訊號仍須等待公司 IR 與產品級財務收據。", "certainty": "confirmed-event", "cadence": "annual-event", "ladder_stage": 0, "due_on": "2026-08-31", "due_rule": null, "receipt": "只記錄具名的封裝規格、產能、良率或量產時程；展覽熱度本身仍停在題材層。", "upgrade_if": "僅用於升級研究：公司後續用產能、利用率、良率或可歸因經濟效益對帳，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "產業論壇不是先進封裝營收、良率或現金收據。", "source_ids": ["semicon-taiwan-2026"], "no_receipt_reason": null },
+          { "chain_id": "hbm", "title": "OCP APAC 平台與記憶體規格訊號", "why_this_month": "排在 2026 年 8 月，因 OCP APAC 於 8 月 11 日提供平台與記憶體規格線索，可先界定 HBM 容量、速度與功耗需求；它不是供應商量產營收或毛利驗證。", "certainty": "confirmed-event", "cadence": "annual-event", "ladder_stage": 0, "due_on": "2026-08-11", "due_rule": null, "receipt": "觀察平台規格是否改變 HBM 容量、速度與功耗要求；活動內容不等於供應商已取得量產營收。", "upgrade_if": "僅用於升級研究：供應商後續揭露客戶資格、量產出貨、產品營收與毛利，才可沿階梯升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "OCP 是規格與生態系事件，不是 HBM 供應商財務收據。", "source_ids": ["ocp-apac-2026"], "no_receipt_reason": null },
+          { "chain_id": "pcb-ccl", "title": "OCP APAC 高速互連規格訊號", "why_this_month": "排在 2026 年 8 月，因 OCP APAC 於 8 月 11 日討論 rack、交換器與高速互連，可建立 PCB／CCL 材料 grade 的追蹤題目；仍需後續認證、月營收與毛利對帳。", "certainty": "confirmed-event", "cadence": "annual-event", "ladder_stage": 0, "due_on": "2026-08-11", "due_rule": null, "receipt": "觀察 rack、交換器與高速互連規格對板材 grade 的要求；不可把會議議程直接換算成 CCL 訂單。", "upgrade_if": "僅用於升級研究：供應商後續揭露新 grade 認證、產品 mix、ASP 與毛利，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "規格事件早於 PCB／CCL 的認證、營收與毛利收據。", "source_ids": ["ocp-apac-2026"], "no_receipt_reason": null },
+          { "chain_id": "heavy-electrical", "title": "台灣重電公司 7 月營運狀況（事後基準）", "why_this_month": "排在 2026 年 8 月，因法規窗口已揭露重電公司 7 月營運狀況，可作九月以後追蹤交付入帳的事後基準；單月總營收仍須接 backlog、專案驗收、分部毛利與收現。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "依證券交易法規範，上市櫃公司應於每月前十日公告前一月營運狀況；各公司實際發布日以 MOPS 為準。", "receipt": "七月總營收只建立交付入帳基準；不把它直接視為新增訂單、專案驗收或現金收據。", "upgrade_if": "僅用於升級研究：後續 backlog、驗收、分部毛利與營運現金能對上七月收入方向，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule"], "no_receipt_reason": null },
+          { "chain_id": "two-nanometer", "title": "SEMICON Taiwan 先進製程論壇訊號", "why_this_month": "排在 2026 年 8 月，因 SEMICON Taiwan 論壇週於 8 月 31 日起跑，可蒐集 N2 設備、材料與量產時程線索；論壇不能驗證 N2 晶圓收入占比、良率或毛利。", "certainty": "confirmed-event", "cadence": "annual-event", "ladder_stage": 0, "due_on": "2026-08-31", "due_rule": null, "receipt": "只記具名製程節點、設備或材料進度；論壇內容不是 N2 晶圓營收占比、良率或客戶量產收據。", "upgrade_if": "僅用於升級研究：foundry 後續揭露 N2 營收占比、量產節奏、良率或毛利影響，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "論壇訊號不能代替 foundry 節點級財務收據。", "source_ids": ["semicon-taiwan-2026"], "no_receipt_reason": null }
+        ]
+      },
+      {
+        "month": "2026-09",
+        "label": "09｜現在",
+        "role": "live-checkpoint",
+        "market_is_pricing": "八月平台量產敘事能否在 ASIC、HBM、台灣月營收與先進製程供應鏈找到第一輪可對帳證據。",
+        "why_now": "本月同時有已公告的全球平台財報、HBM 供應商財報與台灣月營收節點，適合把題材、公司總營收與產品級收據分開。",
+        "entries": [
+          { "chain_id": "ai-server", "title": "Broadcom FY2026 Q3（美股盤後公告）", "why_this_month": "排在 2026 年 9 月，因 Broadcom 官方排定 2026-09-02(Wed) 美股收盤後公布 FY2026 Q3，電話會議為 17:00 ET／台灣 2026-09-03(Thu) 05:00；它是台股下一交易日開盤前的跨市場代理觀察點，不是 2026-09-02(Wed) 台股盤中可讀訊號。", "certainty": "confirmed-event", "cadence": "quarterly", "ladder_stage": 3, "due_on": "2026-09-02", "due_rule": null, "receipt": "結果公布後才讀 AI semiconductor 收入、客製晶片需求與下一季展望；這是平台需求收據，不是台灣 ODM rack 出貨明細。", "upgrade_if": "僅用於升級研究：平台需求向上且台灣 ODM 後續交付、毛利與營運現金同步改善，才可提高系統鏈證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "Broadcom 財報可驗平台需求，但美股盤後才公布，且不能單獨驗證台灣 AI 伺服器系統交付。", "source_ids": ["broadcom-q3fy26-date"], "no_receipt_reason": null },
+          { "chain_id": "advanced-packaging", "title": "台積電 2026 年 8 月營收", "why_this_month": "排在 2026 年 9 月，因台積電於 9 月 10 日公布 8 月公司營收，可作 foundry 需求方向檢查；月營收未拆先進封裝，仍須等待產能、利用率、良率與經濟效益揭露。", "certainty": "confirmed-event", "cadence": "monthly", "ladder_stage": 2, "due_on": "2026-09-10", "due_rule": null, "receipt": "只當作 foundry 公司總營收檢查點；台積電未在月營收中拆出先進封裝收入、利用率或良率。", "upgrade_if": "僅用於升級研究：後續法說另行披露先進封裝產能、利用率、良率與經濟效益，才可升級封裝命題。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "公司總營收低於先進封裝所需的產品級與獲利收據。", "source_ids": ["tsmc-financial-calendar-20260902"], "no_receipt_reason": null },
+          { "chain_id": "hbm", "title": "Micron FY2026 Q4 財報", "why_this_month": "排在 2026 年 9 月，因 Micron 已確認於 9 月 30 日公布 FY2026 Q4，是本月可直接檢查 HBM 產品營收、量產節奏、客戶資格與毛利的供應商節點。", "certainty": "confirmed-event", "cadence": "quarterly", "ladder_stage": 3, "due_on": "2026-09-30", "due_rule": null, "receipt": "讀 HBM 產品營收、量產節奏、客戶資格、DRAM 組合與毛利；公司總體記憶體價格仍不能取代 HBM4 產品收據。", "upgrade_if": "僅用於升級研究：HBM 量產收入、產品組合與毛利同向改善，且後續客戶資格延續，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["micron-q4fy26-date"], "no_receipt_reason": null },
+          { "chain_id": "pcb-ccl", "title": "台灣 PCB／CCL 公司 8 月營運狀況", "why_this_month": "排在 2026 年 9 月，因台灣上市櫃公司依法於月初申報 8 月營運狀況，可先檢查 PCB／CCL 收入方向；仍不能取代高階產品 mix、ASP、稼動率與毛利驗證。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "依證券交易法規範，上市櫃公司應於每月前十日公告前一月營運狀況；各公司實際發布日以 MOPS 為準。", "receipt": "先看公司月營收方向，再等季度產品 mix、ASP、稼動率與毛利驗證；公司總營收不等於高階 CCL 營收。", "upgrade_if": "僅用於升級研究：月營收、後續高階產品占比與毛利同向，才可把認證敘事推進到營收或獲利層。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule"], "no_receipt_reason": null },
+          { "chain_id": "heavy-electrical", "title": "台灣重電公司 8 月營運狀況", "why_this_month": "排在 2026 年 9 月，因法規窗口會揭露重電公司 8 月營運狀況，可觀察專案交付是否開始入帳；仍須以 backlog、驗收、分部毛利與收現確認品質。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "依證券交易法規範，上市櫃公司應於每月前十日公告前一月營運狀況；各公司實際發布日以 MOPS 為準。", "receipt": "月營收只確認交付是否開始入帳；仍要等 backlog、分部毛利、驗收、應收與現金對帳。", "upgrade_if": "僅用於升級研究：營收入帳能和在手訂單消化、毛利及現金流互相對上，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule"], "no_receipt_reason": null },
+          { "chain_id": "two-nanometer", "title": "台積電 2026 年 8 月營收", "why_this_month": "排在 2026 年 9 月，因台積電於 9 月 10 日公布 8 月公司營收，可先看 foundry 整體需求；該口徑未拆 N2，節點收入占比、良率與毛利仍待官方 IR。", "certainty": "confirmed-event", "cadence": "monthly", "ladder_stage": 2, "due_on": "2026-09-10", "due_rule": null, "receipt": "只當作 foundry 公司總營收檢查點；月營收沒有拆出 N2 晶圓營收占比、良率或毛利影響。", "upgrade_if": "僅用於升級研究：後續法說披露 N2 營收占比、量產節奏與毛利影響，才可升級節點命題。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "公司總營收低於 N2 所需的節點級營收與獲利收據。", "source_ids": ["tsmc-financial-calendar-20260902"], "no_receipt_reason": null }
+        ]
+      },
+      {
+        "month": "2026-10",
+        "label": "10｜規格轉單",
+        "role": "future-window",
+        "market_is_pricing": "OCP 平台規格能否轉成設計資格、材料升級與下一輪系統訂單，而不只是活動新聞。",
+        "why_now": "十月的重點是把規格事件與九月營收分開：前者回答方向，後者只能回答公司層收入，兩者都還要等待產品與獲利收據。",
+        "entries": [
+          { "chain_id": "ai-server", "title": "OCP Global Summit 平台規格窗口", "why_this_month": "排在 2026 年 10 月，因 OCP Global Summit 於 10 月 12 日開幕，可更新 rack architecture、power、cooling 與互連規格；它只設定後續 ODM 資格與交付問題。", "certainty": "confirmed-event", "cadence": "annual-event", "ladder_stage": 0, "due_on": "2026-10-12", "due_rule": null, "receipt": "觀察 rack architecture、power、cooling 與互連規格；活動公告不等於 ODM 已出貨或已認列毛利。", "upgrade_if": "僅用於升級研究：具名平台規格後續轉成 ODM 設計資格、量產交付與可辨認獲利，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "OCP 是規格窗口，不是系統廠出貨、毛利與現金收據。", "source_ids": ["ocp-global-2026"], "no_receipt_reason": null },
+          { "chain_id": "advanced-packaging", "title": "台積電 2026 年 9 月營收", "why_this_month": "排在 2026 年 10 月，因台積電於 10 月 8 日公布 9 月公司營收，可接續檢查需求方向；先進封裝收入、利用率與良率仍須另由季度 IR 對帳。", "certainty": "confirmed-event", "cadence": "monthly", "ladder_stage": 2, "due_on": "2026-10-08", "due_rule": null, "receipt": "公司總營收可檢查需求方向，但未拆先進封裝收入、利用率與良率。", "upgrade_if": "僅用於升級研究：後續封裝專屬產能、利用率、良率與經濟效益同向，才可升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "月營收不是先進封裝產品級收據。", "source_ids": ["tsmc-financial-calendar-20260902"], "no_receipt_reason": null },
+          { "chain_id": "hbm", "title": "SK hynix／Samsung 3Q26 公司慣例財報窗", "why_this_month": "排在 2026 年 10 月，因 SK hynix 與 Samsung 的 2023 至 2025 年官方 3Q 發布都落在十月，可先建立公司慣例窗口；截至 2026 年 9 月 2 日確切日期仍未公告，官網更新後必須覆寫本規則窗。", "certainty": "rule-window", "cadence": "quarterly", "ladder_stage": 3, "due_on": null, "due_rule": "公司慣例窗口，不是法定期限或官方已公告日期：SK hynix 與 Samsung 最近三年 3Q 官方發布皆落在十月；2026 年確切日期待各公司 IR。", "receipt": "財報發布後讀 HBM 產品收入、客戶資格、量產、良率、產品組合與毛利；發布前的慣例月份只管理追蹤期限，不算已收到收據。", "upgrade_if": "僅用於升級研究：HBM 量產收入、產品組合與毛利同向改善，且客戶資格或下一代產品進度延續，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["skhynix-q3-2023-window", "skhynix-q3-2024-window", "skhynix-q3-2025-window", "samsung-ir-events-20260902", "samsung-earnings-20260902"], "no_receipt_reason": null },
+          { "chain_id": "pcb-ccl", "title": "OCP Global Summit 高速板材規格窗口", "why_this_month": "排在 2026 年 10 月，因 OCP Global Summit 於 10 月 12 日提供高速互連與交換器規格，可更新高階板材認證清單；仍須等待 grade 認證、量產 mix、ASP 與毛利。", "certainty": "confirmed-event", "cadence": "annual-event", "ladder_stage": 0, "due_on": "2026-10-12", "due_rule": null, "receipt": "讀高速互連、交換器與 rack 規格，建立下一步認證清單；不把議程換算成高階 CCL 訂單。", "upgrade_if": "僅用於升級研究：規格轉成新 grade 認證、量產 mix、ASP 與毛利改善，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "規格活動早於 PCB／CCL 的認證與獲利收據。", "source_ids": ["ocp-global-2026"], "no_receipt_reason": null },
+          { "chain_id": "heavy-electrical", "title": "台灣重電公司 9 月營運狀況", "why_this_month": "排在 2026 年 10 月，因法規窗口會揭露重電公司 9 月營運狀況，可檢查第三季末交付入帳；它仍不是新增訂單、backlog、驗收或收現的完整證據。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "依證券交易法規範，上市櫃公司應於每月前十日公告前一月營運狀況；各公司實際發布日以 MOPS 為準。", "receipt": "檢查專案交付是否入帳，但不把月營收當成新訂單、backlog 或收現。", "upgrade_if": "僅用於升級研究：後續 backlog 消化、分部毛利、驗收與現金同步改善，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule"], "no_receipt_reason": null },
+          { "chain_id": "two-nanometer", "title": "台積電 2026 年 9 月營收", "why_this_month": "排在 2026 年 10 月，因台積電於 10 月 8 日公布 9 月公司營收，可觀察 foundry 需求是否延續；總營收仍無法辨認 N2 量產、節點收入占比與毛利。", "certainty": "confirmed-event", "cadence": "monthly", "ladder_stage": 2, "due_on": "2026-10-08", "due_rule": null, "receipt": "公司總營收只供方向檢查，未拆 N2 晶圓營收占比、良率與毛利稀釋。", "upgrade_if": "僅用於升級研究：後續 N2 節點級營收占比、量產與毛利收據同向，才可升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "公司月營收與 N2 節點級收據口徑不同。", "source_ids": ["tsmc-financial-calendar-20260902"], "no_receipt_reason": null }
+        ]
+      },
+      {
+        "month": "2026-11",
+        "label": "11｜Q3 驗收",
+        "role": "future-window",
+        "market_is_pricing": "第三季收入能否留下毛利與現金，以及 SC26 展示的新平台方向是否只停在題材層。",
+        "why_now": "台灣前三季財報依法有季度申報節奏，適合把月營收升級成獲利與現金驗證；SC26 則只提供下一輪規格問題。",
+        "entries": [
+          { "chain_id": "ai-server", "title": "台灣 AI 系統廠 Q3 財報窗口／SC26 題材日", "why_this_month": "排在 2026 年 11 月，因台灣第三季財報依法於季末後 45 日內申報，可對帳 AI 系統廠的產品 mix、rack 交付、獲利與現金；11 月 15 日起的 SC26 只另提供規格題目。", "certainty": "rule-window", "cadence": "quarterly", "ladder_stage": 3, "due_on": null, "due_rule": "依證券交易法規範，第一至第三季財務報告應於各季結束後 45 日內公告申報；個別公司實際發布日以 MOPS 為準。SC26 於 2026-11-15(Sun) 開始，只另作下一輪技術題目。", "receipt": "對帳鴻海、廣達、緯穎等系統廠的 server／AI mix、rack 交付、正常化毛利、存貨、應收與營運現金；SC26 展品不算入財務收據。", "upgrade_if": "僅用於升級研究：三家中的個別公司必須把平台資格推進到可辨認的 rack 交付、正常化獲利與現金，才可升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule", "sc26-program"], "no_receipt_reason": null },
+          { "chain_id": "advanced-packaging", "title": "台積電 2026 年 10 月營收", "why_this_month": "排在 2026 年 11 月，因台積電於 11 月 10 日公布 10 月公司營收，可延續需求方向檢查；總營收未拆先進封裝，仍須等待季度產能、利用率、良率與效益。", "certainty": "confirmed-event", "cadence": "monthly", "ladder_stage": 2, "due_on": "2026-11-10", "due_rule": null, "receipt": "公司總營收不拆先進封裝，僅作需求方向檢查。", "upgrade_if": "僅用於升級研究：季度揭露若補上封裝產能、利用率、良率與經濟效益，才可升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "月營收口徑不足以驗證先進封裝。", "source_ids": ["tsmc-financial-calendar-20260902"], "no_receipt_reason": null },
+          { "chain_id": "hbm", "title": "本月不另排第二張 HBM 代表性收據", "why_this_month": "2026 年 11 月不另排 HBM checkpoint，因本頁已把 SK hynix／Samsung 3Q26 放在十月公司慣例窗；若官方日期實際落在十一月，就撤銷十月規則窗並把同一張收據移到十一月，不得在兩個月重複計算。", "certainty": "undetermined", "cadence": "quarterly", "ladder_stage": null, "due_on": null, "due_rule": null, "receipt": null, "upgrade_if": null, "withdraw_if": null, "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": [], "no_receipt_reason": "十一月仍逐家追蹤 HBM IR、產品進度與產業價格；留白只避免重複計入同一季財報，不代表沒有公司資料。" },
+          { "chain_id": "pcb-ccl", "title": "台灣 PCB／CCL 第三季財務報告", "why_this_month": "排在 2026 年 11 月，因台灣第三季財報依法於季末後 45 日內申報，可把 PCB／CCL 月營收往產品 mix、ASP、毛利、存貨、應收與現金升級驗證。", "certainty": "rule-window", "cadence": "quarterly", "ladder_stage": 3, "due_on": null, "due_rule": "依證券交易法規範，第一至第三季財務報告應於各季結束後 45 日內公告申報；個別公司實際發布日以 MOPS 為準。", "receipt": "對帳高階產品占比、ASP、稼動率、毛利、存貨、應收與營運現金，不只看季度營收。", "upgrade_if": "僅用於升級研究：產品 mix、毛利與現金流和營收同向，才可從營收層提高到獲利或現金層。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule"], "no_receipt_reason": null },
+          { "chain_id": "heavy-electrical", "title": "台灣重電第三季財務報告", "why_this_month": "排在 2026 年 11 月，因台灣第三季財報依法於季末後 45 日內申報，可對帳重電 backlog 消化、分部毛利、應收、存貨與營運現金。", "certainty": "rule-window", "cadence": "quarterly", "ladder_stage": 3, "due_on": null, "due_rule": "依證券交易法規範，第一至第三季財務報告應於各季結束後 45 日內公告申報；個別公司實際發布日以 MOPS 為準。", "receipt": "對帳 backlog 消化、分部營收與毛利、應收、存貨及營運現金；多年計畫總額不列入公司收據。", "upgrade_if": "僅用於升級研究：交付、毛利與現金同向且沒有以應收堆高營收，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule"], "no_receipt_reason": null },
+          { "chain_id": "two-nanometer", "title": "台積電 2026 年 10 月營收", "why_this_month": "排在 2026 年 11 月，因台積電於 11 月 10 日公布 10 月公司營收，可檢查 foundry 需求方向；總營收不能辨認 N2 收入占比、量產節奏與毛利。", "certainty": "confirmed-event", "cadence": "monthly", "ladder_stage": 2, "due_on": "2026-11-10", "due_rule": null, "receipt": "公司總營收不能拆出 N2 占比；只作 foundry 需求方向檢查。", "upgrade_if": "僅用於升級研究：後續 N2 占晶圓營收、量產節奏與毛利影響同向，才可升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "總營收低於 N2 節點級收據。", "source_ids": ["tsmc-financial-calendar-20260902"], "no_receipt_reason": null }
+        ]
+      },
+      {
+        "month": "2026-12",
+        "label": "12｜能見度",
+        "role": "future-window",
+        "market_is_pricing": "2027 需求能見度、客戶預算與供應鏈產能是否已有可執行訂單，而非只靠年度敘事。",
+        "why_now": "十二月沒有一個能代表六條鏈的共同大事件，應回到各鏈自己的月營收、訂單與產品級揭露，不製造一個虛假的統一時鐘。",
+        "entries": [
+          { "chain_id": "ai-server", "title": "台灣 AI 系統公司 11 月營運狀況", "why_this_month": "排在 2026 年 12 月，因法規窗口會揭露台灣 AI 系統公司 11 月營運狀況，可檢查年底整體入帳；AI rack、代採購、NRE、正常化毛利與現金仍須另行拆解。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "依證券交易法規範，上市櫃公司應於每月前十日公告前一月營運狀況；各公司實際發布日以 MOPS 為準。", "receipt": "公司月營收只確認整體入帳，未拆 AI rack、代採購與 NRE，需等待產品 mix、毛利與現金。", "upgrade_if": "僅用於升級研究：後續可辨認的 AI rack 交付、正常化毛利與營運現金同向，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "公司月營收未拆 AI 系統產品與經濟效益。", "source_ids": ["fsc-reporting-rule"], "no_receipt_reason": null },
+          { "chain_id": "advanced-packaging", "title": "台積電 2026 年 11 月營收", "why_this_month": "排在 2026 年 12 月，因台積電於 12 月 10 日公布 11 月公司營收，可檢查年底 foundry 需求；先進封裝收入、產能利用率、良率與效益仍待 IR。", "certainty": "confirmed-event", "cadence": "monthly", "ladder_stage": 2, "due_on": "2026-12-10", "due_rule": null, "receipt": "只作 foundry 公司需求方向檢查，不把公司總營收視為先進封裝收入。", "upgrade_if": "僅用於升級研究：封裝專屬產能、利用率、良率與經濟效益後續同向，才可升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "月營收沒有拆先進封裝。", "source_ids": ["tsmc-financial-calendar-20260902"], "no_receipt_reason": null },
+          { "chain_id": "hbm", "title": "本月位於 3Q 與年度財報窗口之間", "why_this_month": "2026 年 12 月不另排 HBM checkpoint，因十月 3Q 公司慣例窗之後，下一個可由歷史官方節奏支持的共同觀察窗在 2027 年 1 月年度財報；十二月仍逐家追蹤 IR、產品資格與產業價格。", "certainty": "undetermined", "cadence": "quarterly", "ladder_stage": null, "due_on": null, "due_rule": null, "receipt": null, "upgrade_if": null, "withdraw_if": null, "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": [], "no_receipt_reason": "十二月留白代表本頁未排入另一張共同財報窗口，不代表 HBM 公司沒有公告或產品進度。" },
+          { "chain_id": "pcb-ccl", "title": "台灣 PCB／CCL 公司 11 月營運狀況", "why_this_month": "排在 2026 年 12 月，因法規窗口會揭露 PCB／CCL 公司 11 月營運狀況，可檢查收入方向；高階 grade mix、ASP、稼動率與毛利仍待後續財報。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "依證券交易法規範，上市櫃公司應於每月前十日公告前一月營運狀況；各公司實際發布日以 MOPS 為準。", "receipt": "檢查收入方向，後續仍需高階 grade mix、ASP、稼動率與毛利對帳。", "upgrade_if": "僅用於升級研究：月營收與產品 mix、毛利後續同向，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule"], "no_receipt_reason": null },
+          { "chain_id": "heavy-electrical", "title": "台灣重電公司 11 月營運狀況", "why_this_month": "排在 2026 年 12 月，因法規窗口會揭露重電公司 11 月營運狀況，可觀察年底專案交付入帳；2027 能見度仍須以 backlog、驗收、毛利與收現判斷。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "依證券交易法規範，上市櫃公司應於每月前十日公告前一月營運狀況；各公司實際發布日以 MOPS 為準。", "receipt": "檢查交付入帳，仍需在手訂單、驗收、毛利與收現判斷 2027 能見度。", "upgrade_if": "僅用於升級研究：交付能與 backlog、毛利及現金互相對上，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule"], "no_receipt_reason": null },
+          { "chain_id": "two-nanometer", "title": "台積電 2026 年 11 月營收", "why_this_month": "排在 2026 年 12 月，因台積電於 12 月 10 日公布 11 月公司營收，可檢查 foundry 需求方向；N2 節點收入、良率與毛利仍須後續官方揭露。", "certainty": "confirmed-event", "cadence": "monthly", "ladder_stage": 2, "due_on": "2026-12-10", "due_rule": null, "receipt": "只檢查公司需求方向；N2 占比、良率與毛利仍待節點級揭露。", "upgrade_if": "僅用於升級研究：N2 節點級營收、量產與毛利收據同向，才可升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "公司總營收未拆 N2。", "source_ids": ["tsmc-financial-calendar-20260902"], "no_receipt_reason": null }
+        ]
+      },
+      {
+        "month": "2027-01",
+        "label": "01｜年度重設",
+        "role": "future-window",
+        "market_is_pricing": "CES 新平台敘事與 2026 年末收入能否重新設定 2027 出貨、產品組合與資本支出預期。",
+        "why_now": "一月同時有產品窗口與十二月月營收，但年度財報確切日期尚未公告；已知日期與待公告節點必須分開。",
+        "entries": [
+          { "chain_id": "ai-server", "title": "CES 2027 平台與系統窗口", "why_this_month": "排在 2027 年 1 月，因 CES 於 1 月 6 日開幕，可更新 AI 平台、合作夥伴與量產路線；產品發表仍須接 ODM 設計資格、交付、毛利與現金。", "certainty": "confirmed-event", "cadence": "annual-event", "ladder_stage": 0, "due_on": "2027-01-06", "due_rule": null, "receipt": "記錄具名平台、合作夥伴與量產路線；發表會不等於 ODM 已出貨或已改善毛利。", "upgrade_if": "僅用於升級研究：產品路線後續轉成設計資格、量產交付、正常化毛利與現金，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "CES 是產品題材窗口，不是台灣系統廠財務收據。", "source_ids": ["ces-2027-dates"], "no_receipt_reason": null },
+          { "chain_id": "advanced-packaging", "title": "台積電 2026 年 12 月營收", "why_this_month": "排在 2027 年 1 月，因台積電於 1 月 8 日公布 2026 年 12 月公司營收，可建立年末需求基準；先進封裝收入與良率仍待官方 IR。", "certainty": "confirmed-event", "cadence": "monthly", "ladder_stage": 2, "due_on": "2027-01-08", "due_rule": null, "receipt": "公司總營收可作年末需求檢查，仍未拆先進封裝收入與良率。", "upgrade_if": "僅用於升級研究：後續官方 IR 補上封裝產能、利用率、良率與經濟效益，才可升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "公司月營收口徑不足以驗證先進封裝。", "source_ids": ["tsmc-financial-calendar-20260902"], "no_receipt_reason": null },
+          { "chain_id": "hbm", "title": "SK hynix／Samsung 4Q26／FY26 公司慣例財報窗", "why_this_month": "排在 2027 年 1 月，因 SK hynix 最近三次官方 4Q／FY 發布與 Samsung 最近三次官方 4Q earnings call 都落在一月，可建立公司慣例窗口；截至 2026 年 9 月 2 日確切日期仍未公告。", "certainty": "rule-window", "cadence": "quarterly", "ladder_stage": 3, "due_on": null, "due_rule": "公司慣例窗口，不是法定期限或官方已公告日期：SK hynix 與 Samsung 最近三次 4Q／FY 官方發布皆落在隔年一月；2027 年確切日期待各公司 IR。", "receipt": "財報發布後讀全年 HBM 產品收入、下一代客戶資格、量產、良率、產品組合與毛利；發布前只能管理追蹤窗口。", "upgrade_if": "僅用於升級研究：全年 HBM 產品收入、毛利與下一代量產／資格進度同向，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["skhynix-q4-2023-window", "skhynix-q4-2024-window", "skhynix-q4-2025-window", "samsung-ir-events-20260902", "samsung-earnings-20260902"], "no_receipt_reason": null },
+          { "chain_id": "pcb-ccl", "title": "台灣 PCB／CCL 公司 12 月營運狀況", "why_this_month": "排在 2027 年 1 月，因法規窗口會揭露 PCB／CCL 公司 2026 年 12 月營運狀況，可建立年末收入基準；高階產品 mix、毛利與現金仍待年度財報。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "依證券交易法規範，上市櫃公司應於每月前十日公告前一月營運狀況；各公司實際發布日以 MOPS 為準。", "receipt": "十二月營收提供年末收入基準；高階 mix、毛利與現金仍待後續財報。", "upgrade_if": "僅用於升級研究：收入與高階產品 mix、ASP、毛利及現金後續同向，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule"], "no_receipt_reason": null },
+          { "chain_id": "heavy-electrical", "title": "台灣重電公司 12 月營運狀況", "why_this_month": "排在 2027 年 1 月，因法規窗口會揭露重電公司 2026 年 12 月營運狀況，可建立年度交付基準；新增訂單、backlog、分部毛利與收現仍須另行對帳。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "依證券交易法規範，上市櫃公司應於每月前十日公告前一月營運狀況；各公司實際發布日以 MOPS 為準。", "receipt": "建立年度交付基準；不把年度營收直接視為新增訂單、backlog 或現金。", "upgrade_if": "僅用於升級研究：後續年度財報與法說能對上 backlog、分部毛利及收現，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule"], "no_receipt_reason": null },
+          { "chain_id": "two-nanometer", "title": "台積電 2026 年 12 月營收", "why_this_month": "排在 2027 年 1 月，因台積電於 1 月 8 日公布 2026 年 12 月公司營收，可建立年末 foundry 基準；N2 收入占比、量產、良率與毛利仍待官方 IR。", "certainty": "confirmed-event", "cadence": "monthly", "ladder_stage": 2, "due_on": "2027-01-08", "due_rule": null, "receipt": "公司總營收只作年末 foundry 需求基準；N2 節點級收入、良率與毛利仍待官方 IR。", "upgrade_if": "僅用於升級研究：官方 IR 後續披露 N2 收入占比、量產節奏與毛利影響，才可升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "公司總營收未拆 N2 節點。", "source_ids": ["tsmc-financial-calendar-20260902"], "no_receipt_reason": null }
+        ]
+      },
+      {
+        "month": "2027-02",
+        "label": "02｜雜訊月",
+        "role": "future-window",
+        "market_is_pricing": "春節工作天數造成的月營收雜訊，以及資料中心基礎設施議題能否轉成跨季訂單、驗收與現金。",
+        "why_now": "2027 年政府辦公日曆確認 2 月上旬有連續假期；二月只標記工作天數雜訊，不對單月年增下結論。必須等 2027 年 3 月前十日公布二月營收後，才能把一至二月合併重驗；年度財報也不能預設二月一定公布。",
+        "entries": [
+          { "chain_id": "ai-server", "title": "OCP Digital Infrastructure World", "why_this_month": "排在 2027 年 2 月，因 OCP Digital Infrastructure World 於 2 月 3 日舉行，可更新 data center power、cooling、rack 與 deployment 規格；活動仍不是 ODM 交付或獲利收據。", "certainty": "confirmed-event", "cadence": "annual-event", "ladder_stage": 0, "due_on": "2027-02-03", "due_rule": null, "receipt": "觀察 data center power、cooling、rack 與 deployment 規格；活動不等於台灣 ODM 已交付。", "upgrade_if": "僅用於升級研究：規格後續轉成具名資格、量產 rack、毛利與現金，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "活動屬規格題材，低於系統廠產品與財務收據。", "source_ids": ["ocp-diw-2027"], "no_receipt_reason": null },
+          { "chain_id": "advanced-packaging", "title": "台灣半導體公司 1 月營運狀況與春節雜訊", "why_this_month": "排在 2027 年 2 月，因月初法規窗口會揭露 1 月營運狀況，且 2 月 4 至 10 日春節連假造成工作天數干擾；須等 3 月公布 2 月營收後合併一至二月，再接封裝級 IR。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "上市櫃公司原則上於每月前十日公告前一月營運狀況；2027-02-04 至 2027-02-10 為政府行政機關春節連假，個別公司實際發布日仍以 MOPS 為準。", "receipt": "二月只檢查一月收入並標記工作天數雜訊；待 2027 年 3 月前十日二月營收公布後，才能合併一至二月重驗。", "upgrade_if": "僅用於升級研究：三月後可觀察的合併月份方向與封裝產能、利用率、良率及獲利同向，才可升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "二月只看得到一月公司營收，且受工作天數干擾；在三月前不能宣稱已驗證一至二月合併趨勢或先進封裝需求。", "source_ids": ["fsc-reporting-rule", "dgpa-2027-calendar"], "no_receipt_reason": null },
+          { "chain_id": "hbm", "title": "本月不另排年度財報後的第二張共同收據", "why_this_month": "2027 年 2 月不另排 HBM checkpoint，因本頁已把 SK hynix／Samsung 4Q26／FY26 放在一月公司慣例窗；若官方日期實際落在二月，就撤銷一月規則窗並把同一張收據移到二月。HBM 不套用台灣春節月營收時鐘。", "certainty": "undetermined", "cadence": "quarterly", "ladder_stage": null, "due_on": null, "due_rule": null, "receipt": null, "upgrade_if": null, "withdraw_if": null, "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": [], "no_receipt_reason": "二月留白只避免重複計入一月年度財報窗口；HBM 使用跨市場公司 IR 節奏，不以台灣春節月份推定共同收據。" },
+          { "chain_id": "pcb-ccl", "title": "台灣 PCB／CCL 公司 1 月營運狀況與春節雜訊", "why_this_month": "排在 2027 年 2 月，因月初法規窗口會揭露 PCB／CCL 公司 1 月營運狀況，且春節工作天數干擾單月比較；須等 3 月合併一至二月後再驗產品 mix、ASP 與毛利。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "上市櫃公司原則上於每月前十日公告前一月營運狀況；2027-02-04 至 2027-02-10 為政府行政機關春節連假，個別公司實際發布日仍以 MOPS 為準。", "receipt": "二月只檢查一月收入並標記工作天數雜訊；待 2027 年 3 月前十日二月營收公布後，再合併重驗高階產品 mix、ASP、稼動率與毛利。", "upgrade_if": "僅用於升級研究：三月後可觀察的合併月份、產品 mix 與毛利同向，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule", "dgpa-2027-calendar"], "no_receipt_reason": null },
+          { "chain_id": "heavy-electrical", "title": "台灣重電公司 1 月營運狀況與春節雜訊", "why_this_month": "排在 2027 年 2 月，因月初法規窗口會揭露重電公司 1 月營運狀況，且 2 月 4 至 10 日春節連假使工作天數失真；須等 3 月合併一至二月後，再接 backlog、驗收、分部毛利與收現。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "上市櫃公司原則上於每月前十日公告前一月營運狀況；2027-02-04 至 2027-02-10 為政府行政機關春節連假，個別公司實際發布日仍以 MOPS 為準。", "receipt": "二月只檢查一月收入並標記工作天數雜訊；待 2027 年 3 月前十日二月營收公布後，再合併重驗專案交付與收入方向。", "upgrade_if": "僅用於升級研究：三月後可觀察的合併月份與 backlog、驗收、分部毛利及營運現金同向，才可提高證據層級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": true, "divergence_reason": null, "source_ids": ["fsc-reporting-rule", "dgpa-2027-calendar"], "no_receipt_reason": null },
+          { "chain_id": "two-nanometer", "title": "台灣半導體公司 1 月營運狀況與春節雜訊", "why_this_month": "排在 2027 年 2 月，因月初法規窗口會揭露台灣半導體公司 1 月營運狀況，且春節工作天數干擾單月判讀；須等 3 月合併一至二月後再接 N2 節點級 IR。", "certainty": "rule-window", "cadence": "monthly", "ladder_stage": 2, "due_on": null, "due_rule": "上市櫃公司原則上於每月前十日公告前一月營運狀況；2027-02-04 至 2027-02-10 為政府行政機關春節連假，個別公司實際發布日仍以 MOPS 為準。", "receipt": "二月只檢查一月 foundry 公司收入並標記工作天數雜訊；待 2027 年 3 月前十日二月營收公布後，才可合併重驗。", "upgrade_if": "僅用於升級研究：三月後可觀察的合併月份與後續 N2 節點級收入、量產及毛利同向，才可升級。", "withdraw_if": "若下一張收據未達升級條件，先降低證據權重並重驗研究；價格風險依事前退出線獨立觸發，核心論點實質失效也可獨立退出，兩者均不必等待另一項轉壞。", "consistent_with_chain_wave": false, "divergence_reason": "二月只看得到一月公司營收，且受工作天數干擾；在三月前不能宣稱已驗證一至二月合併趨勢或 N2。", "source_ids": ["fsc-reporting-rule", "dgpa-2027-calendar"], "no_receipt_reason": null }
+        ]
+      }
+    ],
+    "sources": [
+      { "id": "tsmc-financial-calendar-20260902", "organization": "Taiwan Semiconductor Manufacturing Company", "title": "Financial Calendar", "url": "https://investor.tsmc.com/english/financial-calendar", "published_on": null, "accessed_on": "2026-09-02", "tier": "primary" },
+      { "id": "broadcom-q3fy26-date", "organization": "Broadcom Inc.", "title": "Broadcom Inc. to Announce Third Quarter Fiscal Year 2026 Financial Results on Wednesday, September 2, 2026", "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announce-third-quarter-fiscal-year-2026-financial", "published_on": "2026-08-03", "accessed_on": "2026-09-02", "tier": "primary" },
+      { "id": "micron-q4fy26-date", "organization": "Micron Technology", "title": "Micron Technology to Report Fiscal Fourth Quarter Results on September 30, 2026", "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-to-Report-Fiscal-Fourth-Quarter-Results-on-September-30-2026/default.aspx", "published_on": "2026-08-26", "accessed_on": "2026-09-02", "tier": "primary" },
+      { "id": "skhynix-q3-2023-window", "organization": "SK hynix", "title": "Q3 2023 Earnings Conference Call Invitation", "url": "https://news.skhynix.com/en/q3-2023-earnings-conference-call-invitation/", "published_on": null, "accessed_on": "2026-09-02", "tier": "primary" },
+      { "id": "skhynix-q3-2024-window", "organization": "SK hynix", "title": "Q3 2024 Earnings Conference Call Invitation", "url": "https://news.skhynix.com/en/q3-2024-earnings-conference-call-invitation/", "published_on": null, "accessed_on": "2026-09-02", "tier": "primary" },
+      { "id": "skhynix-q3-2025-window", "organization": "SK hynix", "title": "Q3 2025 Earnings Conference Call Invitation", "url": "https://news.skhynix.com/en/q3-2025-earnings-conference-call-invitation/", "published_on": null, "accessed_on": "2026-09-02", "tier": "primary" },
+      { "id": "skhynix-q4-2023-window", "organization": "SK hynix", "title": "Q4 2023 Earnings Conference Call Invitation", "url": "https://news.skhynix.com/en/q4-2023-earnings-conference-call-invitation/", "published_on": null, "accessed_on": "2026-09-02", "tier": "primary" },
+      { "id": "skhynix-q4-2024-window", "organization": "SK hynix", "title": "Q4 2024 Earnings Conference Call Invitation", "url": "https://news.skhynix.com/en/q4-2024-earnings-conference-call-invitation/", "published_on": null, "accessed_on": "2026-09-02", "tier": "primary" },
+      { "id": "skhynix-q4-2025-window", "organization": "SK hynix", "title": "Q4 2025 Earnings Conference Call Invitation", "url": "https://news.skhynix.com/en/q4-2025-earnings-conference-call-invitation/", "published_on": null, "accessed_on": "2026-09-02", "tier": "primary" },
+      { "id": "samsung-ir-events-20260902", "organization": "Samsung Electronics", "title": "IR Events & Presentations: Historical Earnings Calls", "url": "https://www.samsung.com/global/ir/ir-events-presentations/events/", "published_on": null, "accessed_on": "2026-09-02", "tier": "primary" },
+      { "id": "samsung-earnings-20260902", "organization": "Samsung Electronics", "title": "2026 Earnings Release Index", "url": "https://www.samsung.com/global/ir/financial-information/earnings-release/", "published_on": null, "accessed_on": "2026-09-02", "tier": "primary" },
+      { "id": "ocp-apac-2026", "organization": "Open Compute Project Foundation", "title": "2026 OCP APAC Summit Schedule Overview", "url": "https://www.opencompute.org/summit/2026-ocp-apac-summit/schedule-overview", "published_on": null, "accessed_on": "2026-09-02", "tier": "authority" },
+      { "id": "semicon-taiwan-2026", "organization": "SEMI", "title": "SEMICON Taiwan 2026 Overview", "url": "https://www.semicontaiwan.org/en/about/overview", "published_on": null, "accessed_on": "2026-09-02", "tier": "authority" },
+      { "id": "ocp-global-2026", "organization": "Open Compute Project Foundation", "title": "2026 OCP Global Summit", "url": "https://www.opencompute.org/summit/global-summit", "published_on": null, "accessed_on": "2026-09-02", "tier": "authority" },
+      { "id": "sc26-program", "organization": "SC Conference Series", "title": "SC26 Program", "url": "https://sc26.supercomputing.org/program/", "published_on": null, "accessed_on": "2026-09-02", "tier": "authority" },
+      { "id": "ces-2027-dates", "organization": "Consumer Technology Association", "title": "CES 2026 Audit Summary with CES 2027 Show Dates", "url": "https://www.ces.tech/media/kghbnaej/ces2026_auditsummary.pdf", "published_on": null, "accessed_on": "2026-09-02", "tier": "authority" },
+      { "id": "ocp-diw-2027", "organization": "Open Compute Project Foundation", "title": "Upcoming Events: Digital Infrastructure World 2027", "url": "https://www.opencompute.org/events/upcoming-events", "published_on": null, "accessed_on": "2026-09-02", "tier": "authority" },
+      { "id": "dgpa-2027-calendar", "organization": "行政院人事行政總處", "title": "行政院核定 116 年政府行政機關辦公日曆表", "url": "https://www.dgpa.gov.tw/information?pid=12983&uid=82", "published_on": "2026-05-21", "accessed_on": "2026-09-02", "tier": "authority" },
+      { "id": "fsc-reporting-rule", "organization": "Financial Supervisory Commission", "title": "Securities and Exchange Act Article 36 Reporting Deadlines", "url": "https://law.fsc.gov.tw/EngLawContent.aspx?id=2217&lan=E", "published_on": null, "accessed_on": "2026-09-02", "tier": "authority" },
+      { "id": "nvidia-q2fy27-release", "organization": "NVIDIA", "title": "NVIDIA Announces Financial Results for Second Quarter Fiscal 2027", "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Second-Quarter-Fiscal-2027/default.aspx", "published_on": "2026-08-26", "accessed_on": "2026-09-02", "tier": "primary" }
+    ]
+  },
+  "research_status": {
+    "status": "descriptive-only",
+    "title": "全市場歷史壓力測試：可描述，不能當策略",
+    "public_conclusion": "這份全市場研究只檢查台股公司層月營收 checkpoint；不驗證產業歸因、展會或季報 timing，也不替跨市場 HBM 或 2026-08 至 2027-02 的先後序背書。在 2025+ holdout（checkpoint year >= 2025）中，月結前已有相對動能的樣本，於月營收轉強時呈現小幅方向差；但正動能加正收據的 20 日整組表現仍未優於同月全體中位數。因此月營收只是 checkpoint，不能單獨授權進場或加碼；後面還要接產品組合、毛利、訂單／出貨與同層廣度。",
+    "study": {
+      "study_id": "tw-full-market-monthly-revenue-wave-stress-test-v2",
+      "as_of": "2026-09-01",
+      "method_status": "GO-DESCRIPTIVE-ONLY",
+      "thesis_status": "NOT-EVALUATED-AS-BINARY-TRADING-THESIS",
+      "universe": "當期全市場四碼代號母體；未使用 2026 年熱門族群名單",
+      "benchmark": "TaiwanStockTotalReturnIndex / TAIEX",
+      "sample_window": "樣本營收期自 2023-01 起；5／20／60 sessions 的完整路徑最晚分別到 2026-07／2026-06／2026-04。2026-08 至 2027-02 是前瞻重驗排程，不是歷史命中月份。",
+      "method": "月結前 20 sessions 相對動能 × 1M／3M YoY 營收加速；次月 10 日後第一個 TAIEX session 收盤為 checkpoint，5／20／60 sessions 各自做 complete-case eligibility。公開的 paired difference、positive-date rate 與 paired dates 效果數字只來自 2025+ holdout（checkpoint year >= 2025）；n_obs 與 unique_stocks 則是全期 eligibility 描述。",
+      "spec_sha256": "ec87afa43948be437e6f229d40c6887263b8745a96285a1fc63b2758a549ad6b",
+      "summary_sha256": "58267f43161fe9a85199d25608ee825e87147fbf98e0fc19d349d468354e9ff6",
+      "manifest_sha256": "c82d16ebcf861dc7f83051400849b85b288398a5473c79f1971d85cb4659917c",
+      "artifact_href": "research/monthly-revenue-cohort/README.md"
+    },
+    "horizons": [
+      { "sessions": 5, "n_dates": 43, "n_obs": 85178, "holdout_n_obs": 13438, "unique_stocks": 2174, "one_month": { "paired_difference_pp": 0.4894, "positive_date_rate_pct": 70.0, "paired_dates": 20 }, "three_month": { "paired_difference_pp": 0.3062, "positive_date_rate_pct": 65.0, "paired_dates": 20 } },
+      { "sessions": 20, "n_dates": 42, "n_obs": 82937, "holdout_n_obs": 12377, "unique_stocks": 2170, "one_month": { "paired_difference_pp": 0.4687, "positive_date_rate_pct": 63.2, "paired_dates": 19 }, "three_month": { "paired_difference_pp": 0.4842, "positive_date_rate_pct": 78.9, "paired_dates": 19 } },
+      { "sessions": 60, "n_dates": 40, "n_obs": 78413, "holdout_n_obs": 11208, "unique_stocks": 2154, "one_month": { "paired_difference_pp": 1.3863, "positive_date_rate_pct": 64.7, "paired_dates": 17 }, "three_month": { "paired_difference_pp": 0.9669, "positive_date_rate_pct": 76.5, "paired_dates": 17 } }
+    ],
+    "counter_evidence": [
+      "20 sessions 的正動能＋1M 正收據 cell 相對同 checkpoint 全體中位數為 -0.1764%，差為正的日期占 47.4%。",
+      "20 sessions 的正動能＋3M 正收據 cell 相對同 checkpoint 全體中位數為 -0.0419%，差為正的日期占 47.4%。",
+      "v1 因先要求 60-session 路徑完整才納入短窗，被獨立審查否決；v2 已依每個 horizon 分別納入，v1 只保留為方法失敗證據。"
+    ],
+    "limits": [
+      "FinMind 歷史 period records 可能含後續修正，不是 release-vintage database；沒有逐公司真實公告時點。",
+      "未計交易成本、流動性、重疊持倉、產業與市值控制；20／60 sessions 相鄰月份路徑亦會重疊。",
+      "n_obs 是全期 complete-case eligibility 的重複 stock-month 觀測，holdout_n_obs 才是 checkpoint year >= 2025 效果估計所用的 stock-month 分母；兩者口徑與分母不同，且都不是獨立交易次數。公開數字只做歷史描述。"
+    ],
+    "data_sources": [
+      { "dataset": "TaiwanStockMonthRevenue", "url": "https://finmind.github.io/tutor/TaiwanMarket/Fundamental/" },
+      { "dataset": "TaiwanStockPriceAdj", "url": "https://finmind.github.io/tutor/TaiwanMarket/Technical/" },
+      { "dataset": "TaiwanStockTotalReturnIndex / TAIEX", "url": "https://api.finmindtrade.com/docs" }
+    ],
+    "reviewed_by": ["Codex", "Claude"],
+    "reviewed_on": "2026-09-02"
+  },
+  "validation_ladder": [
+    { "stage": 0, "label": "題材", "receipt": "新聞、政策、產品發表", "risk": "只有故事，尚未證明誰收錢" },
+    { "stage": 1, "label": "認證與訂單", "receipt": "先核對通過客戶測試，再另查正式訂單；兩件事分開記錄", "risk": "認證只表示符合要求；訂單還要等生產、交貨與客戶驗收" },
+    { "stage": 2, "label": "營收", "receipt": "量、價、產品組合開始反映", "risk": "高營收可能只是料件高單價過手" },
+    { "stage": 3, "label": "獲利", "receipt": "毛利、營益、稼動率同步改善", "risk": "折舊、良率與原料會吃掉漲價" },
+    { "stage": 4, "label": "現金", "receipt": "營運現金流、應收與存貨健康", "risk": "紙上獲利未必真的收得到錢" },
+    { "stage": 5, "label": "反轉", "receipt": "供給開出、交期縮短、訂單降溫", "risk": "最好的財報常落在股價高點之後" }
+  ]
+}

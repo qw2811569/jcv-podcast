@@ -1,0 +1,34 @@
+{
+  "scope": "R065 development implementation, no publication/deployment/commit",
+  "verified_at": "2026-10-11T03:07:20.171269+00:00",
+  "candidate_manifest_sha256": "f2070509b59e1810bee70c56595845d5dbdbecb8afb97d4d7c8c1931f7d9e76f",
+  "candidate_files": 22,
+  "candidate_drift": [],
+  "protected_files": 280,
+  "protected_drift": [],
+  "runtime": {
+    "log": "runtime-r4.log",
+    "tests": 1493,
+    "pass": 1493,
+    "fail": 0
+  },
+  "python": {
+    "log": "python-r4.log",
+    "tests": 212,
+    "pass": 212
+  },
+  "ep62_capability": "PASS",
+  "ep62_formal_card": "PREEXISTING_BLOCK: ep60/published-calls.json issued_at missing; pre-R065 validator result matches",
+  "review_status": "ACCEPT",
+  "review_r2": "REJECT; rounding parity and background blocking fixed; capacity follows latest explicit user contract",
+  "review": {
+    "provider": "Claude Code via existing launch-claude.sh --local",
+    "output": "claude-review-r3.stdout.md",
+    "output_sha256": "178b68a5a2fffdf119eef8c66b131fc6ac631398388217527f11b2d4cf4c50e6",
+    "candidate_manifest_sha256": "f2070509b59e1810bee70c56595845d5dbdbecb8afb97d4d7c8c1931f7d9e76f",
+    "independent_node_tests": 54,
+    "independent_additional_r065_tests": 4,
+    "independent_python_tests": 212
+  },
+  "handoff_boundary": "Development implementation accepted; manifest repin, EP64 native issuance readback and production delivery remain with Claude; no publish/deploy/commit."
+}

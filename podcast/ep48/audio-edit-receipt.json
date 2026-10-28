@@ -1,0 +1,85 @@
+{
+  "schema_version": "audio-edit-receipt/v2",
+  "episode": "ep48",
+  "_purpose": "把母帶 SRT 時間軸 deterministic 映射到正式 MP3；shorts 不得再拿母帶時間碼假裝是正式音檔時間碼。",
+  "source_timeline": {
+    "rel": "ep48/transcript-timing.json",
+    "sha256": "86d96ea37ebb1cbc5d3363ddc571842af764038b1342b158808bc237b82ddb88",
+    "bytes": 102832
+  },
+  "source_srt": {
+    "rel": "ep48/ep48.srt",
+    "sha256": "fc229b884285f194ed46865591b6adb18a34353bd882ff712e0cffcff63a5039",
+    "bytes": 43595
+  },
+  "source": {
+    "rel": "ep48/ep48.wav",
+    "sha256": "c20509263f2571f8747e2442297d0170b2cbfc3db4a9bf2b1929b2f525895b9b",
+    "bytes": 594580038,
+    "duration_seconds": 1548.384
+  },
+  "output": {
+    "rel": "ep48/EP48-MP3.mp3",
+    "sha256": "65906f8c11d9d198587202a4fcc999bfd352aa1909faa657490fd6d4b37b99b7",
+    "bytes": 36201036,
+    "duration_seconds": 1508.303016,
+    "container_start_seconds": 0.025057
+  },
+  "filter_script": {
+    "rel": "ep48/audio-edit-filter.txt",
+    "sha256": "bba100a9ea0f14314d768f03ad57b1bbe20856fe1f6154fd05931c7a0e83378e",
+    "bytes": 1961
+  },
+  "keep_segments": [
+    [4.3, 151.524],
+    [152.623, 313.394],
+    [314.199, 393.896],
+    [394.924, 397.852],
+    [399.098, 502.124],
+    [502.422, 502.78],
+    [504.142, 504.631],
+    [505.459, 509.852],
+    [510.681, 834.003],
+    [834.489, 834.843],
+    [835.776, 857.056],
+    [858.367, 863.211],
+    [863.857, 864.232],
+    [865.265, 933.241],
+    [933.512, 933.879],
+    [934.964, 1013.606],
+    [1014.587, 1028.949],
+    [1029.164, 1029.555],
+    [1030.978, 1058.816],
+    [1060.384, 1097.847],
+    [1098.822, 1099.233],
+    [1101.66, 1143.34],
+    [1148.178, 1161.372],
+    [1162.37, 1193.544],
+    [1193.871, 1194.255],
+    [1196.357, 1200.694],
+    [1202.113, 1309.504],
+    [1310.856, 1447.541],
+    [1449.057, 1546.004]
+  ],
+  "kept_duration_seconds": 1508.303,
+  "filter_chain": "highpass=f=75,equalizer=f=110:t=q:w=0.9:g=2.5,equalizer=f=350:t=q:w=1.1:g=-1.5,equalizer=f=4000:t=q:w=1.0:g=2,equalizer=f=10000:t=q:w=0.8:g=1,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=180:makeup=2,loudnorm=I=-16:TP=-1.5:LRA=7",
+  "encoder": {
+    "codec": "libmp3lame",
+    "bitrate": "192k",
+    "sample_rate_hz": 44100,
+    "ffmpeg_version": "8.1.1"
+  },
+  "provenance": {
+    "keep_map_sha256": "a0f12d0cd446547e4dd7a25e9feecafc3837f9953321c5576a6fba85edbe3ed1",
+    "filter_script_sha256": "0d12d2c60519dfa8964647c3be443a3906c400629d8c9b213e0ee67cab14d841",
+    "canonical_filter_script": "ep48/audio-edit-filter.txt",
+    "recovered_from": [
+      "/tmp/keep.json",
+      "/tmp/filter.txt",
+      "Claude session eb604ee6-c471-41dd-bfa4-c7da4b21a02d 的正式渲染 command"
+    ],
+    "verified_at": "2026-08-23 19:49:00 Asia/Taipei",
+    "duration_delta_seconds": 0.000016,
+    "note": "v2 以實際 FFmpeg filter script 的 29 個 atrim 為權威，加總 1508.303 秒；正式 MP3 ffprobe 1508.303016 秒，差 0.000016 秒。canonical copy 多一個 POSIX 行尾，原始 /tmp/filter.txt SHA 保留於 filter_script_sha256。"
+  }
+}

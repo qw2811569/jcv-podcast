@@ -1,0 +1,131 @@
+{
+  "episode": "ep47",
+  "contract_version": "shorts-selection/v2",
+  "transcript_timing_sha256": "19f81a2c5f0c6881acf311bf654c26413289a50cc35724d0f1c793ad9a413630",
+  "_source": "ep47/transcript-timing.json（592 cues）· 2026-08-23 依 shorts-policy v2 重切，並依 Claude 盲點審查修正 ASR 與刪除符號矛盾句。",
+  "_note": "EP47 原本由主持人 2026-08-19 決定不出短影音；2026-08-23 主持人推翻該決定要求標段。決策變更保留在 ep47/shorts-decision-history.json。",
+  "clips": [
+    {
+      "n": 1,
+      "title": "台股為何像崩盤？先看費半",
+      "type": "白話教學",
+      "from_cue": 103,
+      "to_cue": 153,
+      "subject_cue": 103,
+      "answer_cue": 104,
+      "closing_cue": 153,
+      "cuts": [
+        { "cue": 136, "whole": true },
+        { "cue": 137, "whole": true },
+        { "cue": 138, "whole": true },
+        { "cue": 139, "whole": true },
+        { "cue": 140, "whole": true },
+        { "cue": 141, "whole": true },
+        { "cue": 142, "whole": true }
+      ],
+      "evidence": [
+        {
+          "kind": "price",
+          "cue": 153,
+          "quote": "所以就被砍了快5個百分點"
+        },
+        {
+          "kind": "macro",
+          "cue": 124,
+          "quote": "那30年的公債殖利率又收在5.309"
+        },
+        {
+          "kind": "mechanism",
+          "cue": 132,
+          "quote": "折現率他往上一跳"
+        }
+      ],
+      "final_seconds": 81.68
+    },
+    {
+      "n": 2,
+      "title": "為什麼記憶體跌最兇",
+      "type": "白話教學",
+      "from_cue": 163,
+      "to_cue": 200,
+      "subject_cue": 164,
+      "answer_cue": 165,
+      "closing_cue": 200,
+      "cuts": [
+        {
+          "cue": 174,
+          "whole": true
+        },
+        {
+          "cue": 186,
+          "whole": true
+        },
+        {
+          "cue": 190,
+          "whole": true
+        },
+        {
+          "cue": 191,
+          "whole": true
+        },
+        {
+          "cue": 192,
+          "whole": true
+        },
+        {
+          "cue": 193,
+          "whole": true
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "price",
+          "cue": 168,
+          "quote": "大概是-8.27"
+        },
+        {
+          "kind": "mechanism",
+          "cue": 177,
+          "quote": "獲利就算得最遠"
+        },
+        {
+          "kind": "macro",
+          "cue": 178,
+          "quote": "美國公債殖利率這樣一出來"
+        }
+      ],
+      "final_seconds": 60.32
+    },
+    {
+      "n": 3,
+      "title": "本週最強不是南電，欣興漲15%",
+      "type": "操作紀律",
+      "from_cue": 359,
+      "to_cue": 405,
+      "subject_cue": 359,
+      "answer_cue": 360,
+      "closing_cue": 405,
+      "cuts": [
+        { "cue": 373, "whole": true },
+        { "cue": 374, "whole": true },
+        { "cue": 375, "whole": true },
+        { "cue": 376, "whole": true },
+        { "cue": 377, "whole": true },
+        { "cue": 378, "whole": true }
+      ],
+      "evidence": [
+        {
+          "kind": "price",
+          "cue": 361,
+          "quote": "一個禮拜總共漲了正的15.42個百分點"
+        },
+        {
+          "kind": "actual_trade",
+          "cue": 388,
+          "quote": "帳面報酬來到了那個正的25%"
+        }
+      ],
+      "final_seconds": 70.24
+    }
+  ]
+}

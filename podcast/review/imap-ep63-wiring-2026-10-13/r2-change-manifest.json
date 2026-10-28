@@ -1,0 +1,66 @@
+{
+  "schema": "imap.r2-change-manifest/v1",
+  "status": "LOCAL_CANDIDATE_PENDING_CLAUDE",
+  "files": [
+    {
+      "path": "podcast/tools/prepare-industry-map.mjs",
+      "sha256": "2dfe3c5ea71378f4402f28d9da9255d6fbf7ec32be61fd2220ac636cff25754c",
+      "bytes": 19869
+    },
+    {
+      "path": "podcast/tools/lib/industry-map-policy.json",
+      "sha256": "d299d4c2285cc4f7bcc2dff3b2dbabadd6bdfe1d60c327dbc03cc9a89aef8f27",
+      "bytes": 262
+    },
+    {
+      "path": "podcast/tools/lib/industry-map-recording.mjs",
+      "sha256": "87cca18d44ea2d5b001e891142601ce476f80c7c0492fba73b37162bc485b660",
+      "bytes": 5091
+    },
+    {
+      "path": "podcast/tools/check-recording-ready.mjs",
+      "sha256": "83039d406983204ba9f37b124630513077fb4ef2513d2f1f910eda3337cdd15e",
+      "bytes": 37210
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.sh",
+      "sha256": "3177db0e84f55127e7f6e53efe5042e0b027e97d3f5f8f56a2f431d6929a212b",
+      "bytes": 50525
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "sha256": "6d3f233a3f1f3ab22b1d284b00423b588cd1cdc19ae5b094aed3bad57ad7f449",
+      "bytes": 23150
+    },
+    {
+      "path": "package.json",
+      "sha256": "17e5d674b82276357edf9cadb2c4c436a74f25b359a1714fe9d0d5c95458b770",
+      "bytes": 5290
+    },
+    {
+      "path": "podcast/tools/prepare-industry-map.test.mjs",
+      "sha256": "3e70961630f49205a5cfadb2b582322df62b019e584abf683ba3b4d0b5505ffc",
+      "bytes": 15598
+    },
+    {
+      "path": "podcast/tools/lib/industry-map-recording.test.mjs",
+      "sha256": "a5b472bbcc3a0c4e0c6a7fe1c8a07b24ae384c5137d5a3359976819ceab48d29",
+      "bytes": 6247
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.test.mjs",
+      "sha256": "71c1c3601c25a3f7a3630b0cb2a4ecbd6d5777368396fea63f3408fe915a52a2",
+      "bytes": 39471
+    },
+    {
+      "path": "podcast/tools/post-close-trigger.test.mjs",
+      "sha256": "dc0f3d2e9218422ea0d13f79f501bd72acb2befd728a586cdac34f503e7d710c",
+      "bytes": 104899
+    },
+    {
+      "path": "docs/imap/README.md",
+      "sha256": "1cffd7d487e2d5e1c6fd89634aba29eafd44e30eeae313e9a64a458562b7b74d",
+      "bytes": 12206
+    }
+  ]
+}

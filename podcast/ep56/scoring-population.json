@@ -1,0 +1,200 @@
+{
+  "episode": "EP56",
+  "call_episode": "EP54",
+  "reveal_date": "2026-09-18",
+  "forecast_role_policy": "quadrants-v2",
+  "_forecast_role_note": "卡④四象限為計分角色；卡③籌碼具名不計分。",
+  "scoring_basis": "total_return_adjusted vs TAIEX 發行量加權股價報酬指數（TWSE MI_INDEX type=IND）",
+  "verification_status": "computed",
+  "publication_proof_level": "absent",
+  "publication_proof_note": "EP54 published-calls.json 沒有發布版本；母體與卡 bytes 可驗，但不得宣稱已公開。",
+  "note": "本檔由 tools/compute-verdicts.mjs --write 從 frozen published-calls、reveal scan、source issuance contract 與 reveal adjudication 建立；不得手改派生欄。",
+  "expected_strip": {
+    "大中": 0,
+    "中": 1,
+    "失準": 1,
+    "平手": 3
+  },
+  "hit_rate_pct": 50,
+  "hit_rate_basis": "（大中＋中）÷（大中＋中＋失準）；平手不進分母",
+  "items": [
+    {
+      "id": "卡④-EP54-3017",
+      "stock": "3017 奇鋐",
+      "verdict": "平手",
+      "excess_pp": -0.5038,
+      "layer": "card",
+      "spoken_in_broadcast": false,
+      "card_evidence": "ep54/下週族群風向/EP54-下週族群風向.html",
+      "case_status": "closed",
+      "quadrant": "q1",
+      "slot": "值得埋伏",
+      "raw_return_pct": 5.376344086,
+      "published_return_pct": 5.3763,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": -0.5038,
+        "individual_total_return_adjusted_pct": 1.780415,
+        "monday_open_to_friday_close_return_pct": 5.376344086
+      },
+      "contract_profile": "research-mainline-shadow-v1.ambush@1",
+      "verdict_trace": [
+        "excess = -0.5038 pp（total_return_adjusted）",
+        "issuance contract: ep54/forecast-contracts.json#EP54-3017 → research-mainline-shadow-v1.ambush@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: monday_open_to_friday_close_return_pct=5.376344% → 平手",
+        "baseline large_hit_upgrade: profile.large_hit_policy=none，不套用超額報酬大中升級"
+      ],
+      "effective_profile": "research-mainline-shadow-v1.ambush@1",
+      "baseline_verdict": "平手",
+      "post_result_ruling": null,
+      "effect_on_host": null
+    },
+    {
+      "id": "卡④-EP54-3211",
+      "stock": "3211 順達",
+      "verdict": "平手",
+      "excess_pp": -0.6267,
+      "layer": "card",
+      "spoken_in_broadcast": false,
+      "card_evidence": "ep54/下週族群風向/EP54-下週族群風向.html",
+      "case_status": "closed",
+      "quadrant": "q3",
+      "slot": "雙賣，流出要避",
+      "raw_return_pct": 1.657459,
+      "published_return_pct": 1.6575,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": -0.6267,
+        "individual_total_return_adjusted_pct": 1.657459,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "contract_profile": "quadrants-v2.q3-flow-out@1",
+      "verdict_trace": [
+        "excess = -0.6267 pp（total_return_adjusted）",
+        "issuance contract: ep54/forecast-contracts.json#EP54-3211 → quadrants-v2.q3-flow-out@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: threshold（underperform）→ 平手"
+      ],
+      "effective_profile": "quadrants-v2.q3-flow-out@1",
+      "baseline_verdict": "平手",
+      "post_result_ruling": null,
+      "effect_on_host": null
+    },
+    {
+      "id": "卡④-EP54-3227",
+      "stock": "3227 原相",
+      "verdict": "平手",
+      "excess_pp": 0.1951,
+      "layer": "card",
+      "spoken_in_broadcast": false,
+      "card_evidence": "ep54/下週族群風向/EP54-下週族群風向.html",
+      "case_status": "closed",
+      "quadrant": "q3",
+      "slot": "雙賣，流出要避",
+      "raw_return_pct": 2.479339,
+      "published_return_pct": 2.4793,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 0.1951,
+        "individual_total_return_adjusted_pct": 2.479339,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "contract_profile": "quadrants-v2.q3-flow-out@1",
+      "verdict_trace": [
+        "excess = 0.1951 pp（total_return_adjusted）",
+        "issuance contract: ep54/forecast-contracts.json#EP54-3227 → quadrants-v2.q3-flow-out@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: threshold（underperform）→ 平手"
+      ],
+      "effective_profile": "quadrants-v2.q3-flow-out@1",
+      "baseline_verdict": "平手",
+      "post_result_ruling": null,
+      "effect_on_host": null
+    },
+    {
+      "id": "卡④-EP54-3406",
+      "stock": "3406 玉晶光",
+      "verdict": "中",
+      "excess_pp": -10.5861,
+      "layer": "card",
+      "spoken_in_broadcast": false,
+      "card_evidence": "ep54/下週族群風向/EP54-下週族群風向.html",
+      "case_status": "closed",
+      "quadrant": "q4",
+      "slot": "看戲別當佈局",
+      "raw_return_pct": -8.301887,
+      "published_return_pct": -8.3019,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": -10.5861,
+        "individual_total_return_adjusted_pct": -8.301887,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "contract_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "verdict_trace": [
+        "excess = -10.5861 pp（total_return_adjusted）",
+        "issuance contract: ep54/forecast-contracts.json#EP54-3406 → quadrants-v2.q4-divergence-avoid@3",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: individual_total_return_adjusted_pct=-8.301887% → 中",
+        "baseline large_hit_upgrade: profile.large_hit_policy=none，不套用超額報酬大中升級"
+      ],
+      "effective_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "baseline_verdict": "中",
+      "post_result_ruling": null,
+      "effect_on_host": null
+    },
+    {
+      "id": "卡④-EP54-3105",
+      "stock": "3105 穩懋",
+      "verdict": "失準",
+      "excess_pp": 12.0015,
+      "layer": "card",
+      "spoken_in_broadcast": false,
+      "card_evidence": "ep54/下週族群風向/EP54-下週族群風向.html",
+      "case_status": "closed",
+      "quadrant": "q4",
+      "slot": "看戲別當佈局",
+      "raw_return_pct": 14.285714,
+      "published_return_pct": 14.2857,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 12.0015,
+        "individual_total_return_adjusted_pct": 14.285714,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "contract_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "verdict_trace": [
+        "excess = 12.0015 pp（total_return_adjusted）",
+        "issuance contract: ep54/forecast-contracts.json#EP54-3105 → quadrants-v2.q4-divergence-avoid@3",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: individual_total_return_adjusted_pct=14.285714% → 失準",
+        "baseline large_hit_upgrade: profile.large_hit_policy=none，不套用超額報酬大中升級"
+      ],
+      "effective_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "baseline_verdict": "失準",
+      "post_result_ruling": null,
+      "effect_on_host": null
+    }
+  ],
+  "withdrawn": [],
+  "broadcast_disclosure": [],
+  "legacy_closure": [],
+  "observation_only": [],
+  "_verdict_vocab": [
+    "大中",
+    "中",
+    "失準",
+    "平手"
+  ],
+  "_ruleset": {
+    "benchmark": "TWSE MI_INDEX（type=IND）表內「發行量加權股價報酬指數」：2026-09-11(Fri) 106654.71 → 2026-09-18(Fri) 109090.87 ＝ 2.284156%。",
+    "evaluation_order": [
+      "data_pending",
+      "invalidation",
+      "threshold",
+      "large_hit_upgrade"
+    ]
+  },
+  "verdict_provenance": {
+    "source_contracts": "ep54/forecast-contracts.json",
+    "reveal_adjudication": "ep56/reveal-adjudication.json",
+    "reveal_adjudication_mode": "separate",
+    "post_result_adjudication": null
+  }
+}

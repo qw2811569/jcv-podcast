@@ -1,0 +1,130 @@
+✖ global frozen policy 用 prior published scope 與 baseline verdict 驗證，且不改寫 policy (135.239883ms)
+✔ frozen scope 遇到事後裁定卻缺 baseline_verdict 時 fail closed (10.779804ms)
+✖ 第一手發布帳推導出 ④ 的 10 發布／8 開獎／2 pending 與四集 opened pairs (20.283733ms)
+✖ 舊 4/1/3/1/2 + 致茂／健策 payload 會被 CLI gate 擋下 (261.114979ms)
+✔ 卡面即使與 stale scan 一致，consumer gate 仍須對第一手發布帳 fail closed (748.925093ms)
+✔ 觀察窗已過但 published call 無 verdict 會明確 ABORT 並印完整日期 (8.009538ms)
+✔ 尚未到期可維持 pending；有明確 matrix exclusion 的 legacy 行不算缺獎 (15.309111ms)
+✔ asOf 納入 cutoff 當日 ledger，排除 cutoff 後 ledger 與尚不可見 verdict provenance (17.051957ms)
+✔ beforeEpisode 排除本集與未來 issuance，但保留本集替前集開出的 verdict (16.791434ms)
+✔ canonical card-data 可承接 current ruling，但必須唯一並 pin current scan (1919.07962ms)
+✖ ④ 有入席但卡面缺 disclosure 會紅，放入同一句才綠 (17.631146ms)
+✔ 卡面 consumer CLI 對缺句 RED、補句 GREEN (633.771803ms)
+✖ R068 history remains required in JSON but no face disclosure is required (19.430542ms)
+✔ EP998 合成資料：固定 core4 頁序、草稿 marker、集數與日期只來自 card-data (373.836668ms)
+✔ 封面 footer 與當版 v3 卡面規範相同，不退回籌碼提名文案 (66.74325ms)
+✔ Q2 零檔／一檔沿用空格與原文案，四頁卡照常渲染 (46.628289ms)
+✔ 七、八檔卡②③使用密集列距，但不縮字級、不改四頁角色 (97.792555ms)
+✔ 週五休市：封面「下週＝」交給 prepare-friday-release 以官方日曆獨立重算，模板不自己判休市 (40.253128ms)
+✔ 週一休市與正常週：同一份模板、不同週次，producer 重算全數通過 (36.63742ms)
+✔ 空 Q1：CASH 寫「埋伏 0 檔」、漏發寫「未發行」，都通過 hybrid 文案 gate 且不能互換 (48.485546ms)
+✔ 卡②③逐列與 check-card-qa 原始期望式逐字相同（格式函式、時計標籤、位置名稱皆回讀 gate 原檔） (34.302131ms)
+✔ forecast role 只剩名單內四碼、公開面不含策略資產詞，freeze 的解析式讀回同序名單 (48.279658ms)
+✔ R063 Q1 漏發填研究結論；Q4 無股不塞歷史揭露 (14.707781ms)
+✔ 結構矛盾 fail closed：未知時計／判定詞、重複代號、象限倒序、週次錯位、已升格、開獎窗尾端不是截止日 (10.048962ms)
+✔ 模板原始碼不寫死任何集數或日期 (2.380351ms)
+✔ R067 missed Q1 fills Q1 cell once with research conclusion; issued CASH is unchanged (48.716527ms)
+✔ R067 template emits one conclusion and no internal/repeated surface copy (15.492963ms)
+✖ R068 template never emits explanatory copy; JSON facts remain intact (12.662025ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 22
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4256.379598
+
+✖ failing tests:
+
+test at podcast/tools/lib/biaotai-disclosure.test.mjs:21:1
+✖ global frozen policy 用 prior published scope 與 baseline verdict 驗證，且不改寫 policy (135.239883ms)
+  Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：
+      at disclosureIssueDate (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.mjs:44:75)
+      at deriveQ4Disclosure (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.mjs:158:5)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.test.mjs:26:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at podcast/tools/lib/biaotai-disclosure.test.mjs:93:1
+✖ 第一手發布帳推導出 ④ 的 10 發布／8 開獎／2 pending 與四集 opened pairs (20.283733ms)
+  Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：
+      at disclosureIssueDate (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.mjs:44:75)
+      at deriveQ4Disclosure (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.mjs:158:5)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.test.mjs:94:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)
+
+test at podcast/tools/lib/biaotai-disclosure.test.mjs:138:1
+✖ 舊 4/1/3/1/2 + 致茂／健策 payload 會被 CLI gate 擋下 (261.114979ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /第一手發布帳不一致/. Input:
+  
+  'FAIL: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：\n'
+  
+      at Object.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.test.mjs:169:16)
+      at expectedException (node:assert:578:17)
+      at expectsError (node:assert:703:21)
+      at strict.throws (node:assert:759:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.test.mjs:160:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'FAIL: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：\n',
+    expected: /第一手發布帳不一致/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at podcast/tools/lib/biaotai-disclosure.test.mjs:544:1
+✖ ④ 有入席但卡面缺 disclosure 會紅，放入同一句才綠 (17.631146ms)
+  Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：
+      at disclosureIssueDate (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.mjs:44:75)
+      at deriveQ4Disclosure (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.mjs:158:5)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.test.mjs:545:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)
+
+test at podcast/tools/lib/biaotai-disclosure.test.mjs:598:1
+✖ R068 history remains required in JSON but no face disclosure is required (19.430542ms)
+  Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：
+      at disclosureIssueDate (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.mjs:44:75)
+      at deriveQ4Disclosure (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.mjs:158:5)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/biaotai-disclosure.test.mjs:599:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)
+
+test at podcast/tools/lib/friday-carousel-presentation.test.mjs:407:1
+✖ R068 template never emits explanatory copy; JSON facts remain intact (12.662025ms)
+  AssertionError [ERR_ASSERTION]: 上漲之後
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/friday-carousel-presentation.test.mjs:409:97)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

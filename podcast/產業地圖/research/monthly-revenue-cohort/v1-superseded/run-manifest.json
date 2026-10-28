@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "study_id": "tw-full-market-monthly-revenue-wave-stress-test-v1",
+  "spec_sha256": "c8076c8bf18bcf4a6b813203a96d9fa71dcff278e3a72a5aaf57544abdd14be5",
+  "created_on": "2026-09-02",
+  "created_on_label": "2026-09-02(Wed)",
+  "artifacts": [
+    {
+      "file": "spec.json",
+      "sha256": "c8076c8bf18bcf4a6b813203a96d9fa71dcff278e3a72a5aaf57544abdd14be5",
+      "bytes": 7954
+    },
+    {
+      "file": "run.mjs",
+      "sha256": "11c1262245178ac62b205d9e7f294b8f297b04832dead4dec6a60fad539e3327",
+      "bytes": 40498
+    },
+    {
+      "file": "verify.mjs",
+      "sha256": "50de770123f22213c1e6fc0c6b85ef13c84afbecd0e54f98182dd298ec7d3d49",
+      "bytes": 10087
+    },
+    {
+      "file": "README.md",
+      "sha256": "46b55212b70a2f512b7d1672e40fc2729c52daf03dcdd28ecccaa2e51128a023",
+      "bytes": 3528
+    },
+    {
+      "file": "input-ledger.jsonl",
+      "sha256": "c6171542eac21743d06837e39b2d4ba076a61a3a651881d9754c1977b6494527",
+      "bytes": 364097
+    },
+    {
+      "file": "eligible-events.jsonl.gz",
+      "sha256": "f260a39e5193eca8dc1ee1b268a806d4de10893fa7eef6dc6999f7f3ae24caac",
+      "bytes": 12541499
+    },
+    {
+      "file": "exclusions.jsonl.gz",
+      "sha256": "4a0eca0f5e76193a2987ff766b613e16df8043bb02095eccf4c48fb95ed5fc42",
+      "bytes": 61596
+    },
+    {
+      "file": "summary.json",
+      "sha256": "c3ec3c37cb541850e1cdce77a5217468718cab0569f29484842840e91363e347",
+      "bytes": 304593
+    },
+    {
+      "file": "public-conclusions.md",
+      "sha256": "1deb80fb8539545aabfbf45fe6050856f6444611a928d3d1ec107ce1ec0441ad",
+      "bytes": 1814
+    }
+  ]
+}

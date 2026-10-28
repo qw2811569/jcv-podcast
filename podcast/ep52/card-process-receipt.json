@@ -1,0 +1,251 @@
+{
+  "episode": "EP52",
+  "reviews": [
+    {
+      "scope": "上週大小事開獎",
+      "reviewed_at": "2026-09-06 22:41:46",
+      "reviewers": [
+        "Codex",
+        "Claude Sonnet"
+      ],
+      "audited": [
+        "audience-and-tone.md",
+        "voice-profile-奎叔.md",
+        "card-format-system.md",
+        "ep52/audience-brief.json",
+        "ep52/reviews/codex-three-card-content-decision-2026-09-06.md",
+        "ep52/event-forward-register.json",
+        "ep52/event-review-verdicts.json",
+        "/Users/chenkuichen/app/test/.tmp/ep52-three-card-completion/codex-final-content-review.md",
+        "/Users/chenkuichen/app/test/.tmp/ep52-three-card-completion/claude-final-content-review.md"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "逐張讀完：沒有不是…而是或自我辯護；已刪掉股價推營收的越界句，高力以先點名後價格驗證呈現，不冒認預告漲停。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "none。卡上沒有製作分工、缺資料自保、候選池或內部門檻；原始名單、計算窗口與免責是必要公開說明，不是製作路標。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "既有HTML/CSS資訊卡，AI插畫生成0輪，沒有重生或插畫風格替換。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "先讀EP50同系列、品牌版型與當前事件原檔，再按原四張角色製作；維持三淺一深與既有字型。Root與Claude各有逐張1080及240目視，release重畫後PNG與所審版本相同。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Root Codex與actual Claude Sonnet實讀同版來源並看八張1080/240；Claude原文無內容P1，流程保留B1/B2由Root在具名裁定檔區分回收窗/價格窗及既有內部路徑後結案。兩組editorial由Root依實质互審批准；不冒認Claude已簽整體流程。最後source-transition另需兩provider各自subject證據。"
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：AI需求創高，南電同日跌停。\n具體錨點：博通第三季AI營收167億美元，南電2026-09-03(Thu)收跌停1080元。\n觀眾問題：終端需求旺，台灣哪一層股價真正接上？\n淘汰平淡候選：原封面三件已發生會重複計算比較窗，改成兩件消息加一次台股檢查，保留具名衝突。"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "entry=newcomer。①具名南電與需求/價格衝突；②MSCI換股後南電欣興續跌、景碩反彈，區分事件量與族群承接；③博通需求條件成立，台灣仍逐層驗營運；④原ABF三檔與具名組裝三檔保留同窗，单日與全週分開，9/10回看營收與報價。回收窗口到9/6，價格截止9/4可見。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "上週大小事開獎/EP52-上週大小事開獎.html",
+          "sha256": "34181601e3a9f59a3e2852ec4f73d22d42313bd5c2a3816a8cb83fc32eee56d5"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "e6d451bc09115202e8874ac0aa365356be6994aaca01e3125e44d43aed4bf5ae",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "上週大小事開獎",
+        "audience_binding": "override",
+        "named_subject": "南電、欣興、景碩：MSCI 換股後的價格分歧，以及博通財報與 ABF 全週表現的落差。",
+        "current_conflict": "換股買盤與 AI 需求都有消息，ABF 三家公司仍未同步轉強；需求成長與台股資金選擇要分開看。",
+        "stock_or_financial_payoff": "讀者能區分指數換股、終端需求與供應鏈股價反應；ABF 整週比較保留原名單和時間窗，避免把全週跌幅當成單一財報事件的因果。",
+        "next_public_checkpoint": "2026-09-07(Mon) 觀察南電、欣興、景碩能否同步轉強；2026-09-10(Thu) 接著核對八月營收與產品組合的證據。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "57228af78decec2c3fed687abca1a4389a0aa96c63ecfb824c83a9f63771946d"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "84b7bc04f08bdd28615a5672c03d6e4a306a4fcc7aa76e1054671804af0b4e8a"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "f1a91c537018c4aa8242c6b3295465fa2b7c4d6096e643ecb7a57e653c623a3c"
+          }
+        ]
+      }
+    },
+    {
+      "scope": "下週族群風向",
+      "reviewed_at": "2026-09-06 22:36:59",
+      "reviewers": [
+        "Codex",
+        "Claude Sonnet"
+      ],
+      "audited": [
+        "audience-and-tone.md",
+        "voice-profile-奎叔.md",
+        "card-format-system.md",
+        "ep52/audience-brief.json",
+        "ep52/reviews/codex-three-card-content-decision-2026-09-06.md",
+        "ep52/verdicts.computed.json",
+        "ep52/scoring-population.json",
+        "ep52/definition-lock.json",
+        "ep52/biaotai-scan.json",
+        "ep52/selection-preflight.json",
+        "ep52/selection-finalization.json",
+        "ep52/research-mainline-shadow-issuance.json",
+        "/Users/chenkuichen/app/test/.tmp/ep52-three-card-completion/stock-card-codex-review.md",
+        "/Users/chenkuichen/app/test/.tmp/ep52-three-card-completion/claude-three-card-approval.md"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "逐張讀完：沒有不是…而是、自我指涉或空泛反轉；封面先交下週五檔，第二張完整保留原七筆，第三張攤價量籌碼，第四張交格位與風險。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "none。卡上沒有製作分工、缺資料自保、候選池或內部門檻；原始名單、計算窗口與免責是必要公開說明，不是製作路標。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "既有HTML/CSS資訊卡，AI插畫生成0輪，沒有重生或插畫風格替換。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "先讀原EP50固定四卡、EP52原七筆與CASH及既有A3來源；按core4先做兩張confirmed preview，再用finalized來源完成四張；不重製舊集，不改原評分。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Codex stock author、Root Codex與actual Claude Sonnet均讀current來源並看四張1080/240。Claude原文明示CLAUDE CONTENT APPROVED；Root獨立QA與41項文字/clock負例PASS。實際first/final scan與immutable identity同值，本地freeze五檔未發布。"
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：下週誰先表態？\n具體錨點：兩市65%上漲，下週5檔、埋伏0檔，觀察週2026-09-07(Mon)至2026-09-11(Fri)。\n觀眾問題：哪些已發動，哪些偏空風險應避開？\n淘汰平淡候選：confirmed preview只列前次7檔、1中6失準；正式版副標改交下週五檔與埋伏數，完整對帳移到第二張。"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "entry=newcomer。①下週五檔與埋伏零檔先交範圍；②原七筆全列，旺矽週一開盤與其餘前週五收盤分開，沒有把六筆避開當六筆虧損；③外資投信五日量與已發生報酬，兩張新榜同名單；④Q1空白，Q2全新、Q3順達/和桐、Q4昇達科/邁科依原方向追蹤。2026-09-07(Mon)至2026-09-11(Fri)觀察，EP54全數結帳。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "下週族群風向/EP52-下週族群風向.html",
+          "sha256": "b8b8d95aad110daa78ff2aba9efd47ed4d8e02851650a8ade09a97045186200e"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "e6d451bc09115202e8874ac0aa365356be6994aaca01e3125e44d43aed4bf5ae",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "下週族群風向",
+        "audience_binding": "override",
+        "named_subject": "上週七筆四象限預測的完整對帳，以及截至 2026-09-04(Fri) 資料所產生的下週四象限名單。",
+        "current_conflict": "上週一筆偏多與六筆避開觀察的方向要分開結帳；下週仍保留四象限，區分埋伏、過熱、避開與偏空風險，不能只留回顧。",
+        "stock_or_financial_payoff": "讀者看得到每一筆原判斷、實際結果與修正理由，再取得下週具名名單及觀察条件。埋伏格按已凍結研究主線決策呈現，沒有合格股票就留空，不為湊數改選股規則；其他三格按同一批正式掃描。",
+        "next_public_checkpoint": "2026-09-07(Mon) 至 2026-09-11(Fri) 依每筆原合約追蹤價量與相對大盤表現；下個週五至週六完整復盤本次四象限，同時更新下一週預測。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "57228af78decec2c3fed687abca1a4389a0aa96c63ecfb824c83a9f63771946d"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "84b7bc04f08bdd28615a5672c03d6e4a306a4fcc7aa76e1054671804af0b4e8a"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "f1a91c537018c4aa8242c6b3295465fa2b7c4d6096e643ecb7a57e653c623a3c"
+          }
+        ]
+      }
+    },
+    {
+      "scope": "每週台股大小事",
+      "reviewed_at": "2026-09-06 22:41:46",
+      "reviewers": [
+        "Codex",
+        "Claude Sonnet"
+      ],
+      "audited": [
+        "audience-and-tone.md",
+        "voice-profile-奎叔.md",
+        "card-format-system.md",
+        "ep52/audience-brief.json",
+        "ep52/reviews/codex-three-card-content-decision-2026-09-06.md",
+        "ep52/event-forward-register.json",
+        "ep52/event-review-verdicts.json",
+        "/Users/chenkuichen/app/test/.tmp/ep52-three-card-completion/codex-final-content-review.md",
+        "/Users/chenkuichen/app/test/.tmp/ep52-three-card-completion/claude-final-content-review.md"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "逐張讀完：沒有不是…而是或自我辯護；已刪掉股價推營收的越界句，高力以先點名後價格驗證呈現，不冒認預告漲停。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "none。卡上沒有製作分工、缺資料自保、候選池或內部門檻；原始名單、計算窗口與免責是必要公開說明，不是製作路標。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "既有HTML/CSS資訊卡，AI插畫生成0輪，沒有重生或插畫風格替換。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "先讀EP50同系列、品牌版型與當前事件原檔，再按原四張角色製作；維持三淺一深與既有字型。Root與Claude各有逐張1080及240目視，release重畫後PNG與所審版本相同。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Root Codex與actual Claude Sonnet實讀同版來源並看八張1080/240；Claude原文無內容P1，流程保留B1/B2由Root在具名裁定檔區分回收窗/價格窗及既有內部路徑後結案。兩組editorial由Root依實质互審批准；不冒認Claude已簽整體流程。最後source-transition另需兩provider各自subject證據。"
+        },
+        "CARD-COVER-02": {
+          "status": "n_a",
+          "note": "固定系列h1逐字每週台股大小事，依CARD-WEEKLY-H1-01驗，不另造動態封面命題。"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "entry=newcomer。①EP50先點名高力後9/4漲停，caption區分單日與整週；②國巨/華新科/禾伸堂營收與股價同步才延續；③上週博通需求強與ABF股價落後，引到台積電及設備材料逐家營運；④9/11台灣20:30 CPI後看長債，9/14再驗台股。事件成果不增四象限勝率。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "每週台股大小事/EP52-每週台股大小事.html",
+          "sha256": "0781117787deb12f17a07180599fda2c61a59b5fb87d1b9b53a8445ca7dd4060"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "e6d451bc09115202e8874ac0aa365356be6994aaca01e3125e44d43aed4bf5ae",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "每週台股大小事",
+        "audience_binding": "override",
+        "named_subject": "EP50 點名的高力於 2026-09-04(Fri) 收盤漲停；本週 2026-09-10(Thu) 看國巨、華新科、禾伸堂與台積電八月營收，2026-09-11(Fri) 看美國八月消費者物價指數。",
+        "current_conflict": "高力的動能觀察已有後續價格表態；AI 需求成立而 ABF 股價仍落後，接下來各產業要用營收、股價與利率繼續驗證。",
+        "stock_or_financial_payoff": "週一先回收上週具名觀點及實際表現，再交本週三個檢查點。高力漲停是前次動能追蹤的亮點，單日漲幅與整週報酬分開；事件成果不計入七筆四象限的命中率，也不冒認主持人交易。",
+        "next_public_checkpoint": "高力繼續追蹤營運與價格承接；2026-09-10(Thu) 核對三家被動元件及台積電營收，2026-09-11(Fri) 物價公布後看長債，2026-09-14(Mon) 再驗台股反應。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "57228af78decec2c3fed687abca1a4389a0aa96c63ecfb824c83a9f63771946d"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "84b7bc04f08bdd28615a5672c03d6e4a306a4fcc7aa76e1054671804af0b4e8a"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "f1a91c537018c4aa8242c6b3295465fa2b7c4d6096e643ecb7a57e653c623a3c"
+          }
+        ]
+      }
+    }
+  ],
+  "_purpose": "§Z 矩陣「只能靠人」那幾條的收據。綁卡面 source 的 SHA-256，綁定檔一改就失效。"
+}

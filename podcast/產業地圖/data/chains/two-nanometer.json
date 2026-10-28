@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "id": "two-nanometer",
+  "series_order": 6,
+  "title": "2 奈米：從建廠到晶片量產",
+  "short_title": "2 奈米／廠務",
+  "kicker": "先分清楚製程、建廠與營收時鐘",
+  "as_of": "2026-09-01",
+  "status": "reviewed",
+  "theme": { "accent": "#B46240", "code": "N2" },
+  "visual": {
+    "kind": "process-line",
+    "asset": "assets/visuals/two-nanometer.svg",
+    "render_asset": "assets/visuals/two-nanometer.webp",
+    "alt": "N2 GAA 剖面以三層 nanosheet channel、中央環繞 gate、兩側 source 與 drain 及其間 spacer 為主，周圍連接設計光罩、EUV 鏡面光路、廠務、晶圓與封裝測試",
+    "title": "2nm 是節點名，關鍵結構是 GAA Nanosheet",
+    "caption": "2nm 是製程節點名稱，不是某個零件真的寬 2 奈米；三層 nanosheet channel 在 source 與 drain 之間導通，gate 環繞 channel，兩端以 spacer 隔開。",
+    "layers": [
+      { "id": "design", "label": "設計／EDA／光罩", "microcopy": "把功能轉成可製造版圖，再準備投片。", "node_ids": ["design-mask"], "hotspot": { "x": 19, "y": 18 } },
+      { "id": "equipment", "label": "EUV／製程設備", "microcopy": "實機以多面鏡組讓 EUV 光在真空中反射成像；圖中放大一個鏡面接點，並與沉積、蝕刻、量測共同放回製程。", "node_ids": ["fab-equipment"], "hotspot": { "x": 67, "y": 25 } },
+      { "id": "gaa", "label": "Gate／Nanosheet／Source-Drain", "microcopy": "三層 channel 被 gate 環繞；兩端接 source／drain，並以 spacer 隔開 gate。", "node_ids": ["wafer-production"], "hotspot": { "x": 62, "y": 46 } },
+      { "id": "facility", "label": "潔淨室／水電氣化", "microcopy": "廠務是晶圓廠的底座，不等於已取得特定 N2 訂單。", "node_ids": ["fab-facility"], "hotspot": { "x": 10.5, "y": 71.25 } },
+      { "id": "wafer", "label": "N2 晶圓爬坡", "microcopy": "良率、wafer volume 與折舊一起決定量產經濟。", "node_ids": ["wafer-production"], "hotspot": { "x": 48, "y": 82 } },
+      { "id": "package", "label": "封裝／測試", "microcopy": "合格 die 往後段整合並驗證，不能與前段重複計算。", "node_ids": ["package-test"], "hotspot": { "x": 89.25, "y": 71.25 } }
+    ]
+  },
+  "overview": {
+    "plain": "台積電把自己的 2 奈米製程世代稱為 N2。量產需要設計、光罩、極紫外光微影（EUV）設備，也需要先就位的潔淨室、氣體、化學品、水電與管路。晶片設計公司付晶圓代工費，晶圓廠則採購設備、材料與廠務工程——同一座廠裡，各層接的是不同訂單。",
+    "why_it_matters": "每一層拿到訂單、認列營收的時間都不一樣。晶圓開始爬坡，不代表建廠的供應商在同一季也跟著入帳。",
+    "heat_label": "N2 已量產並進入陡峭爬坡"
+  },
+  "current_claims": [
+    {
+      "id": "n2-revenue-ramp",
+      "kind": "fact",
+      "text": "台積電 2026Q2 資料顯示 N2 已占晶圓營收 3%，公司預期 2026Q3 進入陡峭爬坡。",
+      "as_of": "2026-07-16",
+      "status": "verified",
+      "source_ids": ["tsmc-q2-2026"]
+    },
+    {
+      "id": "n2-euv-capacity",
+      "kind": "fact",
+      "text": "ASML 因為先進邏輯（logic）與記憶體（memory）客戶承諾增加，規劃 2027 年把 low-NA EUV 產能在 2026 年約 65 台的基礎上提高 30%。",
+      "as_of": "2026-07-15",
+      "status": "verified",
+      "source_ids": ["asml-q2-2026"]
+    },
+    {
+      "id": "n2-facility-timing",
+      "kind": "inference",
+      "text": "廠務、設備、材料、晶圓代工與封裝的訂單時鐘不同；研究要辨認誰在建廠期收錢、誰在量產期隨晶圓產出量重複收錢。",
+      "as_of": "2026-09-01",
+      "status": "bounded-inference",
+      "source_ids": ["tsmc-q2-2026", "asml-q2-2026"]
+    },
+    {
+      "id": "n2-daja-boundary",
+      "kind": "fact",
+      "text": "大甲 114 年度年報自述「本公司為台積電合格供應商」，另稱潔淨級產品已「成功打入台積電廠務系統供應鏈」；年報未揭露具名 2nm 廠區、訂單或節點營收。",
+      "as_of": "2026-06-16",
+      "status": "verified",
+      "source_ids": ["daja-annual-2025"]
+    },
+    {
+      "id": "n2-daja-mapping",
+      "kind": "inference",
+      "text": "上述年報原文只足以把大甲映射到台積電廣義廠務供應鏈與潔淨級管件／產品角色；未有具名 N2 專案收據前，不能列為 2 奈米直接受惠，維持 mapping-pending。",
+      "as_of": "2026-09-01",
+      "status": "bounded-inference",
+      "source_ids": ["daja-annual-2025"]
+    }
+  ],
+  "competition": {
+    "mode": "peer-set",
+    "display_order": "seat",
+    "title": "先進製程三平台：外部晶圓代工收據走到哪？",
+    "comparison_scope": "比較 TSMC N2、Samsung 2nm、Intel 18A 的外部晶圓代工商業化收據；製程命名與奈米數字不能直接換算。",
+    "ranking_rule": "A–C 是研究席位，不是 PPA、技術優劣、市占或報酬排名；Intel 18A 也不是字面 2nm。",
+    "members": [
+      {
+        "order": 1,
+        "name": "台積電",
+        "ticker": "2330",
+        "position": "N2 營收可讀錨點",
+        "role": "N2 高量產、節點營收與後續 N2P／A16 路線",
+        "competitive_edge": "三者中唯一已有明確節點營收占比的直接收據；N2 已量產且 2026Q2 占晶圓營收 3%。",
+        "node_ids": ["wafer-production"],
+        "receipt_subject": "晶圓代工節點級：N2 量產與 2026Q2 晶圓營收占比 3%，但客戶與單節點獲利未拆。",
+        "receipt_basis": "topic-revenue",
+        "receipt_stage": "shipments-revenue",
+        "why_this_stage": "列入候選的理由是 N2 已有節點營收收據；下一步要驗證產品組合、良率、折舊與 N2P／A16 量產節奏，不只看建廠新聞。",
+        "next_receipt": "2026Q3／Q4 N2 營收占比、毛利稀釋、良率、產能與 N2P／A16 量產節奏。",
+        "next_checkpoint_month": null,
+        "next_checkpoint_label": "2026Q3／Q4 法說期間窗",
+        "why_this_window": "要驗的是 N2 節點營收占比、良率與毛利，不是公司月營收；官方尚未鎖定可直接對應單一月格的產品級日期，因此保留季度期間窗。",
+        "invalidation": "N2 占比停止提升、良率／成本惡化，或 N2P／A16 排程延後。",
+        "source_ids": ["tsmc-q2-2026"]
+      },
+      {
+        "order": 2,
+        "name": "Samsung Electronics",
+        "ticker": "005930.KS",
+        "position": "2nm 量產規畫／設計合作案席位",
+        "role": "第二代 2nm 行動產品量產，以及高效能運算的設計合作案",
+        "competitive_edge": "2026Q2 官方揭露已有 2nm 高效能運算設計合作案，並規劃 2026H2 擴大第二代 2nm 行動產品量產。",
+        "node_ids": ["wafer-production"],
+        "receipt_subject": "晶圓代工專案級：2nm 高效能運算設計合作案與 2026H2 量產規畫；不是訂單、出貨或節點營收。",
+        "receipt_basis": "qualification",
+        "receipt_stage": "qualification",
+        "why_this_stage": "設計合作案與量產規畫只支持資格階段；列入候選是因已有專案線索，但仍要跨到實際出貨、節點營收、良率與晶圓代工損益。",
+        "next_receipt": "2nm 實際出貨／營收、良率、重大客戶產品量產與晶圓代工損益。",
+        "next_checkpoint_month": null,
+        "next_checkpoint_label": "2026H2 量產期間窗",
+        "why_this_window": "公司只給 2026H2 擴大量產規畫，沒有足以硬綁月份的官方節點；應在期間內等待實際出貨、節點營收、良率與晶圓代工損益。",
+        "invalidation": "2026H2 產能爬坡延遲、設計案取消，或良率與獲利低於原假設。節點財務未揭露時保留待驗。",
+        "source_ids": ["samsung-q2-2026"]
+      },
+      {
+        "order": 3,
+        "name": "Intel",
+        "ticker": "INTC",
+        "position": "18A 外部晶圓代工驗證席位",
+        "role": "18A／18A-P 與美國先進製程平台",
+        "competitive_edge": "Intel 18A 已進生產、18A-P 進風險試產；自有產品量產證明製程可用，但不能等同外部晶圓代工商業成功。",
+        "node_ids": ["wafer-production"],
+        "receipt_subject": "自有產品級 18A 生產＋18A-P 風險試產；外部晶圓代工客戶、營收與獲利仍待驗。",
+        "receipt_basis": "qualification",
+        "receipt_stage": "qualification",
+        "why_this_stage": "真正的驗證點是外部客戶定案投片、量產與代工營收，而不是 Intel 自家 CPU 出貨。",
+        "next_receipt": "18A-P 外部客戶、量產定案投片、外部晶圓代工營收／毛利與良率。",
+        "next_checkpoint_month": null,
+        "next_checkpoint_label": "日期待官方 IR（投資人關係公告）",
+        "why_this_window": "自有產品量產不能替代外部晶圓代工收據；截至資料截點尚無官方投資人關係公告日期同時驗證外部客戶、定案投片、營收與良率。",
+        "invalidation": "外部採用持續缺席、18A-P 延誤，或資本投入只有內部產品、無法轉成晶圓代工收入。",
+        "source_ids": ["intel-q2-2026", "intel-18a-vlsi-2026"]
+      }
+    ]
+  },
+  "flow": {
+    "nodes": [
+      { "id": "design-mask", "label": "設計／EDA／光罩", "plain": "把晶片功能變成可製造版圖", "paid_by": "晶片設計商", "kpis": ["定案投片", "IP 授權", "光罩層數"] },
+      { "id": "fab-equipment", "label": "EUV／製程設備", "plain": "曝光、沉積、蝕刻、量測晶圓", "paid_by": "晶圓代工廠", "kpis": ["訂單", "出貨／裝機", "服務收入"] },
+      { "id": "fab-facility", "label": "潔淨室／廠務", "plain": "供應超純水、特氣、化學品、電力與潔淨管路", "paid_by": "晶圓代工廠／工程統包", "kpis": ["在手工程", "驗收認列", "應收存貨"] },
+      { "id": "wafer-production", "label": "N2 晶圓量產", "plain": "良率與晶圓產出量開始爬坡", "paid_by": "晶片設計商", "kpis": ["N2 營收占比", "良率", "產能利用率"] },
+      { "id": "package-test", "label": "封裝／測試", "plain": "把合格晶粒整合並驗證", "paid_by": "晶片設計商", "kpis": ["先進封裝產能", "測試時間", "良率"] }
+    ],
+    "edges": [
+      { "from": "design-mask", "to": "wafer-production", "edge_kind": "specification", "label": "設計投片" },
+      { "from": "fab-equipment", "to": "wafer-production", "edge_kind": "physical", "label": "提供製程能力" },
+      { "from": "fab-facility", "to": "wafer-production", "edge_kind": "physical", "label": "維持製造環境" },
+      { "from": "wafer-production", "to": "package-test", "edge_kind": "physical", "label": "合格晶粒往後段" }
+    ]
+  },
+  "teaching": {
+    "learning_objectives": [
+      "能用三十秒說清楚 2 奈米在做什麼、錢怎麼流：晶片公司買晶圓，晶圓廠再買設備、材料與廠務工程。",
+      "能指出 GAA 的三層奈米薄片（nanosheet）、四面環繞的閘極、兩側的源極與汲極，以及中間的間隔層，並分清楚製程世代、建廠與量產是三件事。",
+      "能辨認設備、廠務、材料與晶圓代工各自在什麼時間點接單、什麼時間點才入帳，並用公司年報查證供應角色，不把廠務供應商直接貼成 2 奈米受惠股。"
+    ],
+    "analogy": {
+      "image": "想像一座新工廠：土建、水電、設備各有自己的工程款或貨款；開始生產後，再向客戶收產品費。誰先收到錢，要看各自的合約。",
+      "limit": "不同設備、耗材與廠務合約的下單提前期和驗收條件差很多，不能用同一個時鐘套整條鏈。"
+    },
+    "economics": {
+      "buyer": "晶片設計公司買晶圓代工服務；晶圓廠再向設備商與工程統包商下單",
+      "end_demand": "需要更高效能與能效的終端晶片。無晶圓廠的設計公司買的是晶圓服務，晶圓代工廠再另外向設備與廠務層下單",
+      "value_unit": "設備台數、工程驗收、耗材用量，或合格的 N2 晶圓；依角色分開算，不能混在一起",
+      "scarce_asset": "EUV 與關鍵設備的產能、製程良率、潔淨環境、客戶認證與裝機能力",
+      "pricing_power_test": "先確認這家公司賣的是設備、工程、耗材還是晶圓，再看報價、重複性收入與新增折舊能不能留下毛利。",
+      "margin_bridge": "建廠型的看訂單與完工進度；量產型的看晶圓產出量、平均售價、良率與稼動率。兩種不能直接相乘。",
+      "working_capital": "工程商常常先備料、後驗收。設備或廠務一延工，存貨、合約資產與應收帳款會先漲上去。"
+    },
+    "recognition_clock": [
+      { "stage": "設計", "signal": "IP 與 EDA 設計工具、定案投片與光罩準備", "watch": "投片不等於量產。" },
+      { "stage": "建廠", "signal": "廠務、設備與材料下單", "watch": "先確認是哪一座廠、哪一段工程。" },
+      { "stage": "裝機", "signal": "設備交付、工程里程碑與驗收", "watch": "從訂單到營收可能跨季，甚至跨年。" },
+      { "stage": "爬坡", "signal": "風險生產、良率與晶圓產出量提升", "watch": "初期折舊會先壓住毛利。" },
+      { "stage": "量產", "signal": "N2 營收占比、耗材與服務收入都反映出來", "watch": "廠務工程這時候未必再收一次錢。" },
+      { "stage": "後段", "signal": "封裝與測試出貨", "watch": "不要跟前段的 N2 晶圓營收重複計算。" }
+    ],
+    "glossary": [
+      { "term": "N2", "plain": "台積電 2 奈米製程世代的名稱。", "dont_confuse": "廠務文件裡的 N2 也可能是氮氣，一定要看上下文。" },
+      { "term": "GAA／Nanosheet（環繞式閘極／奈米薄片）", "plain": "幾層薄片當電流通道連接源極與汲極，閘極從四面把通道包住；間隔層負責把閘極和兩端隔開。", "dont_confuse": "三層薄片不是三顆獨立電晶體，也不是字面上寬 2nm。" },
+      { "term": "Tape-out（定案投片）", "plain": "設計完成、把製造需要的資料交出去的里程碑。", "dont_confuse": "不是量產、出貨，也不是營收。" },
+      { "term": "EUV（極紫外光微影）", "plain": "用波長極短的紫外光完成關鍵曝光步驟的設備與技術。", "dont_confuse": "EUV 需求不能外推到所有半導體設備商。" },
+      { "term": "廠務（Facility）", "plain": "維持晶圓廠的水、電、氣體、化學品與潔淨環境的系統。", "dont_confuse": "成為廠務供應商，不等於揭露了特定製程的訂單。" }
+    ],
+    "class_exercise": {
+      "scenario": "大甲年報一處自述「本公司為台積電合格供應商」，另一處自述潔淨級產品「成功打入台積電廠務系統供應鏈」；同一份年報裡的 N2 出現在 CDA、惰性氣體與製程氣體管路的段落。",
+      "question": "可以下「大甲是 2 奈米直接受惠股」的結論嗎？現在最多能講到哪裡？",
+      "clues": ["先判斷那一頁的 N2 指的是製程還是氮氣", "再找特定製程、訂單、客戶與營收占比的揭露"],
+      "answer": "不可以；目前只能分別重述「台積電合格供應商」與「潔淨級產品進入台積電廠務系統供應鏈」兩項年報原文。把它們再外推成特定 N2 訂單仍是 mapping-pending。",
+      "why": "公司角色的證據，和特定節點的曝險證據，是兩份不同的資料；把氮氣的縮寫誤讀成製程，還會造出一條假的連結。"
+    },
+    "source_ids": ["tsmc-q2-2026", "asml-q2-2026", "daja-annual-2025"]
+  },
+  "wave": {
+    "subject": "競爭板只比晶圓代工平台；台灣個股候選另追設備／廠務的可歸因訂單與驗收，兩個主詞不得串成排名。",
+    "trigger": "N2 新廠、多期擴產與客戶產品進入量產",
+    "bottleneck": "EUV、裝機、良率、潔淨工程驗收與特定材料資格",
+    "next_receipt": "在手訂單→驗收營收→毛利→應收與現金流；晶圓代工另看 N2 營收占比",
+    "priced_in_question": "市場買的是已取得、可認列的 N2 訂單，還是把所有廠務都貼成 2 奈米？",
+    "invalidation": "認證延後或失敗、工程延期、已排定交付落空或應收存貨持續惡化；未揭露特定客戶與節點時保留待驗"
+  },
+  "misconceptions": [
+    "2 奈米是製程世代的名字，不代表元件每一處真的量到 2 奈米。",
+    "定案投片、風險試產、認證、量產與營收入帳，是不同階段。",
+    "晶圓廠這一季在爬坡，不代表設備、材料與廠務也在同一季認列。"
+  ],
+  "examples": [
+    { "name": "台積電", "ticker": "2330", "role": "N2 晶圓製造與量產爬坡", "evidence_state": "verified-role", "caveat": "初期折舊與良率仍會影響毛利", "source_ids": ["tsmc-q2-2026"] },
+    { "name": "ASML", "ticker": "ASML", "role": "EUV 微影設備", "evidence_state": "verified-role", "caveat": "全球設備需求不能直接外推所有台灣設備股", "source_ids": ["asml-q2-2026"] },
+    { "name": "大甲", "ticker": "2221", "role": "台積電合格供應商／廠務系統供應鏈（年報分別自述）；潔淨級管件角色成立，N2 節點映射待驗", "evidence_state": "mapping-pending", "caveat": "年報未證明特定 N2 訂單，也未揭露具名 N2 廠區或節點營收", "source_ids": ["daja-annual-2025"] }
+  ],
+  "episode_angle": {
+    "question": "2 奈米擴產時，先收錢的是設備、潔淨管件、工程，還是市場把所有廠務股一起貼標籤？",
+    "comparison": "建廠型收入與量產耗材型收入的認列時鐘",
+    "boundary": "大甲只能當待驗映射，不能先宣告為 N2 直接受惠股"
+  },
+  "sources": [
+    { "id": "tsmc-q2-2026", "organization": "TSMC", "title": "Q2 2026 Quarterly Results", "url": "https://investor.tsmc.com/english/quarterly-results/2026/q2", "published_on": "2026-07-16", "accessed_on": "2026-09-01", "tier": "primary" },
+    { "id": "asml-q2-2026", "organization": "ASML", "title": "Q2 2026 Financial Results", "url": "https://www.asml.com/en/news/press-releases/2026/q2-2026-financial-results", "published_on": "2026-07-15", "accessed_on": "2026-09-01", "tier": "primary" },
+    { "id": "daja-annual-2025", "organization": "大甲永和", "title": "114 年年報", "url": "https://www.yhmco.com.tw/investor/shareholder/115/114-annual-report.pdf", "published_on": "2026-06-16", "accessed_on": "2026-09-01", "tier": "primary" },
+    { "id": "samsung-q2-2026", "organization": "Samsung Electronics", "title": "Samsung Electronics Announces Second Quarter 2026 Results", "url": "https://news.samsung.com/global/samsung-electronics-announces-second-quarter-2026-results", "published_on": "2026-07-30", "accessed_on": "2026-09-01", "tier": "primary" },
+    { "id": "intel-q2-2026", "organization": "Intel", "title": "Second Quarter 2026 Earnings Release", "url": "https://www.intc.com/filings-reports/all-sec-filings/content/0000050863-26-000155/q226earningsrelease.htm", "published_on": "2026-07-23", "accessed_on": "2026-09-01", "tier": "primary" },
+    { "id": "intel-18a-vlsi-2026", "organization": "Intel Foundry", "title": "Intel Foundry Details Process Milestones at VLSI Symposium", "url": "https://www.intel.com/content/www/us/en/newsroom/news/corporate/intel-foundry-details-process-milestones-future-innovation-at-vlsi-symposium.html", "published_on": "2026-06-16", "accessed_on": "2026-09-01", "tier": "primary" }
+  ]
+}

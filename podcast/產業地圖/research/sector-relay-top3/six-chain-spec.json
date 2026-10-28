@@ -1,0 +1,211 @@
+{
+  "study_id": "six-chain-teaching-basket-exploratory-v1",
+  "declared_on": "2026-09-09(Wed)",
+  "status": "locked-before-any-six-chain-outcome-computation",
+  "authority": "six-chain-review.md Round 3 (Codex) + Round 4 A-D (third-party) + Root sign-off + Round 5 (Claude) concessions",
+  "conclusion_class": "EXPLORATORY_RESTATED_CLASSIFICATION",
+  "user_target": "六條細產業接棒在相似環境下，未來60交易日全市場前三強",
+  "user_target_validated": false,
+  "pit_claimed": false,
+
+  "calendar": {
+    "source": "data/manifest.json calendar_dates (TAIEX total-return trading sessions)",
+    "start_date": "2021-11-01",
+    "end_date": "2026-09-08",
+    "evaluation_start": "2023-01-03",
+    "checkpoint_step_sessions": 20,
+    "expected_checkpoints": 45,
+    "expected_last_decision_date": "2026-08-27",
+    "cutoff": "2026-09-08",
+    "cutoff_rule": "資料截點 2026-09-08 只是快照日；它不是 checkpoint，不建立新決策，不得重設 sticky 狀態。"
+  },
+
+  "windows": {
+    "signal_sessions": 60,
+    "primary_horizon_sessions": 60,
+    "diagnostic_horizon_sessions": 20,
+    "entry_rule": "訊號日 t 之後的下一個共同交易日 t+1 收盤買進；t 到 t+1 的報酬永不計入任何 outcome",
+    "exit_rule": "t+1+H 收盤；訊號窗 [t-60, t] 與結果窗 [t+1, t+1+H] 不共享任何報酬區間",
+    "horizon_independence": "60 日端點缺失不得使同一 checkpoint 的 20 日列失效，反之亦然",
+    "nonoverlap_anchor_rule": "checkpoint ordinal % ceil(H/20) === 0；H=60 為 0,3,6...；H=20 每個 checkpoint 皆已非重疊",
+    "nonoverlap_disclaimer": "非重疊不等於統計獨立；共同市場因子仍相關"
+  },
+
+  "price_source": {
+    "dataset": "TaiwanStockPriceAdj",
+    "snapshot_dates": 93,
+    "snapshot_manifest": "data/stock-snapshots-manifest.json",
+    "vintage": "vintage-dependent；還原序列在抓取當下往回重算，日後除權息會改變歷史還原值",
+    "vintage_id": null,
+    "mixed_retrieval_times": true,
+    "cross_vintage_rule": "entry 與 endpoint 必須來自同一研究批次；跨批次混算拒收",
+    "sampled_endpoint_check": "data/batch-check/receipt.json：2330／2383／1519 各 93 端點、合計 279 與稀疏封包一致；抽樣一致不證明全體證券、不證明 provider vintage、不證明 PIT",
+    "return_definition": "還原收盤價比值報酬；近似除息再投入，不自稱精確稅後股息再投資，與官方類股報酬指數編製規則不同"
+  },
+
+  "universe": {
+    "source": "data/classification-probe/query-2.json.gz (TaiwanStockInfo 全量 dump)",
+    "resolution_rule": "每個 stock_id 取 ISO 格式 date 之最大值那一列；date 為 'None' 或非 ISO 者不得參與 max 比較",
+    "unknown_identity_rule": "若某 stock_id 沒有任何 ISO date 列，身分記 unknown、排除、單獨列數，不得猜測",
+    "same_day_multi_row_rule": "同一 stock_id 同一日多列（階層父子節點）取葉節點；不得當成分類異動",
+    "id_pattern": "^\\d{4}$",
+    "allowed_types": ["twse", "tpex"],
+    "excluded_types": ["emerging"],
+    "excluded_industry_categories": ["ETF", "存託憑證", "ETN", "受益證券", "債券", "創新板股票", "創新版股票"],
+    "excluded_named_examples": ["9103 美德醫療-DR", "9105 泰金寶-DR", "9110 越南控-DR", "9136 巨騰-DR", "9106 新焦點-DR", "9157 陽光能源-DR", "9188 精熙-DR"],
+    "honesty": "這是抓取日的存活／重述母體，不是 PIT 母體。下市股不在其中；本研究不宣稱歷史母體完整。"
+  },
+
+  "comparator_taxonomy": {
+    "source": "data/classification-probe/query-0.json.gz (TaiwanStockIndustryChain)",
+    "observed_dates": "51 個日期，全部 >= 2025-03-30",
+    "pit": false,
+    "bucket_key": "industry|sub_industry",
+    "declared_bucket_count": 512,
+    "membership_overlap": "同一 stock_id 可屬多個 bucket（實測 2357 檔中 1100 檔跨桶）；bucket 不互斥、粒度不同層",
+    "min_eligible_members": 5,
+    "premise_disclosure": "512 桶是『這批來源分類的完整分類法』，不是全市場 PIT 分類。min-5 與母體排除會讓可用桶數少於 512；實際數字須逐 checkpoint 揭露，不得靜默丟棄。",
+    "naming_rule": "結果只稱『相對這批來源分類籃的表現位置』，不得稱全市場真實前三、不得稱同粒度比較"
+  },
+
+  "teaching_baskets": {
+    "source": "podcast/產業地圖/data/chains/*.json 的 competition.members[].ticker",
+    "extraction_rule": "只讀 competition.members[].ticker，不得對整檔 regex 抓四碼",
+    "as_of": "2026-09-01",
+    "pit": false,
+    "included": [
+      {"basket_id": "ai-server", "members": ["2317", "2382", "6669"]},
+      {"basket_id": "advanced-packaging", "members": ["2330", "3711"]},
+      {"basket_id": "pcb-ccl", "members": ["2383", "6274", "6213"]},
+      {"basket_id": "heavy-electrical", "members": ["1519", "1513", "1503"]}
+    ],
+    "excluded": [
+      {"basket_id": "hbm", "reason": "0 檔台股（成員全為 000660.KS／MU／005930.KS）", "role": "proxy-only"},
+      {"basket_id": "two-nanometer", "reason": "僅 1 檔台股 2330", "role": "proxy-only"}
+    ],
+    "excluded_effect": "proxy-only 兩鏈不排名、不進接棒選項、不計入任何比率的分子或分母",
+    "naming": "四組只叫『教材台股樣本』，不叫完整六鏈；封裝取 2330／3711 仍跨角色（晶圓製造 + 封測），這是已知不純",
+    "size_bias": "教材籃 2-3 檔 vs comparator 至少 5 檔；規模／粒度差異必須在主表旁揭露，不得當同口徑勝負",
+    "member_freeze": "成員在 decision 前固定；訊號端任一成員不合格則整籃 ineligible，不得改用剩餘贏家"
+  },
+
+  "weighting": {
+    "primary": "equal_weight",
+    "cap_rule": null,
+    "rejected": "20% 單一成分上限——3 檔籃每檔 20% 最多合計 60%，數學上不可行；且無已封存歷史自由流通市值，市值加權敏感度本輪不做"
+  },
+
+  "eligibility": {
+    "at": "訊號日 t（只用過去資料）",
+    "conditions": [
+      "stock_id 在 universe 內",
+      "訊號窗起點 t-60 有有限正的還原收盤價",
+      "訊號日 t 有有限正的還原收盤價",
+      "訊號日 t 有正的 Trading_Volume"
+    ],
+    "future_rule": "未來端點缺失永不影響 eligibility，也不縮小任何分母",
+    "coverage_limit": "本研究只封存 93 個日期的價格，故只驗證 t-60 與 t 兩點，不驗證中間 59 個交易日的連續性；這比 baseline 的 61 點完整窗寬鬆，必須揭露"
+  },
+
+  "dedup": {
+    "rule": "每個 checkpoint 完成 eligibility 篩選後，將實際凍結成員排序後作 key；等權下相同集合視為同一籃，保留所有原 bucket 名稱為 aliases",
+    "wrong_way": "不得只在 2026 原始分類先去重一次",
+    "self_exclusion": "教材籃若與某 comparator 的當期凍結集合完全相同，只排除該重複 comparator，不排除僅部分重疊者",
+    "no_shrink": "組內漏任一未來價不得靠縮集合再去重"
+  },
+
+  "ranking": {
+    "name": "conservative rank bounds（保守排名界，不是精確可達區間）",
+    "lower": "1 + 已知報酬嚴格大於目標的 comparator 數",
+    "upper": "lower + 未知報酬的 comparator 數",
+    "tie_rule": "等值不算超越；等值多人占同一競賽名次",
+    "tightness_caveat": "此界未必最緊：某 comparator 已知 4 檔各 +100%、剩 1 檔缺價，即使該股 -100% 整籃仍至少 +60%，但本輪仍當任意 unknown。本輪不做最緊界最佳化。",
+    "target_unresolved_rule": "目標自身缺 entry 或 end 時 rank_lower／rank_upper 填 null",
+    "comparator_population": "只有來源分類桶（去重後）進 comparator 母體；四個教材籃彼此不互相當 comparator，避免小籃互相灌名次"
+  },
+
+  "status_values": {
+    "ineligible": "訊號端不足（成員不在母體／缺正價／零成交量）",
+    "pending": "結果窗尚未成熟（end index 超出日曆）",
+    "unresolved": "已凍結成員中任一檔缺 entry 或 end 價",
+    "confirmed_hit": "rank_upper <= 3（僅限本重述比較，不是全市場證據）",
+    "confirmed_miss": "rank_lower > 3（僅限本重述比較）",
+    "ambiguous": "rank_lower <= 3 < rank_upper",
+    "accounting": "每籃每 checkpoint 每 horizon 保留一列；未決樣本不得靜默剔除",
+    "prohibition": "分類模型的比較結果不得稱為市場成功；不得把 confirmed_hit 說成獲利勝率"
+  },
+
+  "selection_rules": {
+    "leader": "四組中 60 日訊號報酬最高且為正者；全部非正則 cash（cash_reason=no_positive_momentum）",
+    "sticky": "原主線仍居四組前二且其 60 日訊號報酬 > 0 則續抱，否則轉為正報酬榜首；全部非正則 cash",
+    "cash_reason_split": "資料不足導致無可選籃記 insufficient_eligible_baskets，不得記成 no_positive_momentum",
+    "cash_return": "cash 列報酬記 null，不記 0，不計入勝率分子或分母的命中側",
+    "switch_claim": "不得宣稱每期必有換棒；換棒次數照實列",
+    "status_note": "這是本輪事前固定的回溯研究對照，不是過去節目已執行的策略"
+  },
+
+  "technical_regime": {
+    "source": "engine.mjs（baseline，不修改）的 trend / volatility 兩軸",
+    "trend": "TAIEX 報酬指數 t 收盤 >= 截至 t 的 120 筆收盤均值",
+    "volatility": "t 的 20 日 log-return 樣本標準差 > 先前 252 筆 20 日波動的中位數（基準不含當期）",
+    "match_limit": "只匹配技術兩軸；供需／庫存／估值／預期未匹配"
+  },
+
+  "fundamental_context": {
+    "owner": "Root (fundamental-context.mjs)；本檔只凍結定義，計算與結果由 Root 交付",
+    "raw_data": "data/fundamentals/（11 檔 × TaiwanStockMonthRevenue／TaiwanStockFinancialStatements／TaiwanStockBalanceSheet／TaiwanStockPER，raw only）",
+    "availability_assumption_not_publication_proof": true,
+    "monthly_lag_days": 45,
+    "quarterly_lag_days": 120,
+    "lag_basis": "月營收：所屬月月底 + 45 個日曆日；季報：季末 + 120 個日曆日。這是保守可得性假設，不是公告證明，也不消除後續重編。",
+    "demand": {
+      "formula": "3M_YoY = sum(最近 3 個已可用月份營收) / sum(上年同 3 個月份營收) - 1；加速值 = 3M_YoY - 前 3 個月同口徑 3M_YoY",
+      "not": "不是把 3 個單月 YoY 平均",
+      "unknown_when": "任一月份缺漏，或同比基期總額非正",
+      "boundary": "加速值 = 0 屬未加速"
+    },
+    "inventory": {
+      "formula": "密度 = 該季末存貨 / 該單季營收；改善 = 密度 - 上年同季密度 < 0",
+      "not": "季累計營收不得直接當單季分母；這是資產／流量比，不得改稱庫存天數",
+      "unknown_when": "分母非正，或來源無法分清單季／累計，或欄位未過 120 日 lag",
+      "boundary": "密度差 = 0 屬未改善"
+    },
+    "valuation": {
+      "definition": "PB = 股價 / 每股淨值（R2 曾寫反，已更正）",
+      "source": "提供者該歷史日期的正 PB 欄位（TaiwanStockPER），不得拿還原價除以未同步調整的每股淨值重造 PB",
+      "percentile": "歷史值嚴格小於當期值的個數 / 歷史有效個數；比較對象為當期之前的 252 個有效觀察，至少 120 個才成立，當期不進分母",
+      "buckets": "percentile <= 1/3 低位；(1/3, 2/3] 中位；> 2/3 高位",
+      "unknown_when": "零／負 PB 當期未知（不沿用更早正 PB）；該交易日欠缺 PB 資料則 unknown"
+    },
+    "expectations": "沒有帶日期的共識來源就記 UNKNOWN；不得找代理變數填，不得稱預期差已驗證",
+    "aggregation": "四組取個股中位數，且僅在該組全成員資料齊時產出；月／季資料不同更新點必印各自最後可用 period",
+    "matching": "匹配截點固定 2026-09-08(Tue)；需求加速正／非正、庫存密度改善／未改善、估值三等份，三軸全部已知才匹配；揭露 matched n，不為湊 n 放寬",
+    "not_substitute": "供給瓶頸與市場原先預期仍須歷史文字證據，本模組不能代替"
+  },
+
+  "reporting": {
+    "must_report": [
+      "mean 與 median 報酬",
+      "完整 status 計數（ineligible／pending／unresolved／confirmed_hit／confirmed_miss／ambiguous）",
+      "保守命中率區間：分子下界 = confirmed_hit，上界 = confirmed_hit + ambiguous + unresolved；分母 = 全部成熟且 eligible 的列",
+      "resolved-case 分母須明標，不得把未決樣本默默排除後稱完整成功率",
+      "教材籃 vs comparator 的規模／粒度差",
+      "每 checkpoint 的 comparator 桶數（原始／min-5 後／去重後）"
+    ],
+    "prohibited_claims": [
+      "不得稱 PIT",
+      "不得稱全市場真實前三",
+      "不得稱六鏈策略已被驗證或已被否證",
+      "不得做顯著性或信賴區間主張",
+      "不得把描述命中率當獲利勝率",
+      "不得宣稱含交易成本的 NAV 或績效",
+      "不得因結果不佳調參後沿用版本",
+      "不得把 exploratory 正面結果寫成 INADMISSIBLE_POSITIVE 或單側否證（R2 立場已撤回）"
+    ]
+  },
+
+  "determinism": {
+    "rule": "同輸入重跑必須逐位元相同，時間戳除外",
+    "receipt_sources": ["query-0", "query-2", "93 個 PriceAdj 封包（逐檔 sha256）", "baseline calendar manifest", "six-chain-spec.json", "六鏈程式碼檔"]
+  }
+}

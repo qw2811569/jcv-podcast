@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "_purpose": "EP49 對帳單與族群榜各自綁定不同報酬窗與來源，不把兩個視窗揉成同一套口徑。",
+  "checks": [
+    {
+      "role": "weekly_scorecard",
+      "scan": "ep49/weekly-scorecard-2026-08-25-weekly-scan.json",
+      "footer": "FinMind TaiwanStockPrice 整理以官方為準,FinMind TaiwanStockDividendResult 整理以官方為準,TWSE t187ap45_L 股利金額官方抽核,TWSE MI_INDEX 官方抽核,TPEX dailyQuotes 官方抽核",
+      "_window_note": "對帳窗為 2026-08-18(Tue) 收盤至 2026-08-25(Tue) 收盤；完整七日窗，九檔全數納入，有公司行動時採還原總報酬。"
+    },
+    {
+      "role": "sector_board",
+      "scan": "ep49/sector-board.json",
+      "footer": "TWSE / TPEx",
+      "candidate_source": "official_full_market",
+      "_window_note": "全市場族群榜為 2026-08-21(Fri) 收盤至 2026-08-26(Wed) 收盤；交易日為 2026-08-24(Mon)、2026-08-25(Tue)、2026-08-26(Wed)。"
+    }
+  ]
+}

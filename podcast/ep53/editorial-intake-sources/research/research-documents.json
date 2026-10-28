@@ -1,0 +1,254 @@
+{
+  "version": "research-documents/v1",
+  "episode": "ep53",
+  "as_of_date": "2026-09-09",
+  "retrieved_at": "2026-09-09T08:59:51.373Z",
+  "retro_collected": false,
+  "request_fingerprint": "d3fabdc6450ddaac80b97d6b50f8d2a0e9a0689c533d8992d2d3da935cbfb3af",
+  "selection_context": {
+    "coverage": "本期已綁定 MOPS 名冊中研究對象的所有已登錄中文簡報（無中文時用英文）；保留同公司不同場次，供增量比對，並非完整歷年法說。",
+    "source_refs": [
+      {
+        "path": "episode-registry.json",
+        "sha256": "d299f63b49dbe10be6d259b1f10bd165c7dfba38b5dc425c53ef0df80e3cc600",
+        "bytes": 5162
+      },
+      {
+        "path": "ep53/editorial-intake.preclose.json",
+        "sha256": "b0911a4894e999e38df8c52f8cf2070b8bd0ad25505f3b927142f154002f6623",
+        "bytes": 81468
+      },
+      {
+        "path": "data/industry-map-series-state.json",
+        "sha256": "8bbafebeb26c3e801ba7237a7fbbbcaabd311a12737f9821dc0f630e2abebd70",
+        "bytes": 5320
+      },
+      {
+        "path": "data/industry-map-curriculum.json",
+        "sha256": "c4f38e76ee9dd34d78ac1ff1ba0f6e532d4f7dd175b7fa7ae93ee1809b9f161a",
+        "bytes": 16325
+      },
+      {
+        "path": "產業地圖/data/chains/advanced-packaging.json",
+        "sha256": "9c2abfde72e2c40bb4647895cb2ea3a81f594790c6b111ee710717e16a46ecbb",
+        "bytes": 19725
+      },
+      {
+        "path": "產業地圖/data/valuation.json",
+        "sha256": "230276faa20912d21b98dd7ec22280dbf83588f34aebcc1b446b88b54314781f",
+        "bytes": 45603
+      },
+      {
+        "path": "holdings-disclosure-ledger.json",
+        "sha256": "dcfccdcb84482cb3358ef7087b1159d2180f9ea4341f86b3ba257e0cbe61022d",
+        "bytes": 7911
+      },
+      {
+        "path": "ep53/editorial-intake.postclose-delta.json",
+        "sha256": "3c60ac91d5dbd6a7008e668e709231e26a0ae092b551ccb30b46fb22ba8895b6",
+        "bytes": 18254
+      }
+    ]
+  },
+  "documents": [
+    {
+      "stock_id": "2330",
+      "title": "台積電 MOPS 法說簡報 233020260716M001.pdf",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "233020260716M001.pdf",
+      "source_date_label": null,
+      "publication_time_verified": false,
+      "pdf_path": "data/raw/4604c0aeab26acb12cc8454ea63fca67cdcc8961ea8b639f24d0dddedb71d522.pdf",
+      "extracted_path": "data/raw/cc47bf1ba2b8cbbd1fd19d9a993e1d5d8127428817fad16d89497ea380b4ae98.json",
+      "page_count": 12,
+      "warning": "原 PDF 是來源；native_text 可能漏圖表，OCR 數字與排序未核驗。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+    },
+    {
+      "stock_id": "2356",
+      "title": "英業達 MOPS 法說簡報 235620260819M006.pdf",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "235620260819M006.pdf",
+      "source_date_label": null,
+      "publication_time_verified": false,
+      "pdf_path": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "extracted_path": "data/raw/14b8abeda8c13d4c4b71b7c9a193831bec1d7637ab496ebffeffabc544e57d80.json",
+      "page_count": 8,
+      "warning": "原 PDF 是來源；native_text 可能漏圖表，OCR 數字與排序未核驗。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+    },
+    {
+      "stock_id": "2356",
+      "title": "英業達 MOPS 法說簡報 235620260819M007.pdf",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "235620260819M007.pdf",
+      "source_date_label": null,
+      "publication_time_verified": false,
+      "pdf_path": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "extracted_path": "data/raw/14b8abeda8c13d4c4b71b7c9a193831bec1d7637ab496ebffeffabc544e57d80.json",
+      "page_count": 8,
+      "warning": "原 PDF 是來源；native_text 可能漏圖表，OCR 數字與排序未核驗。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+    },
+    {
+      "stock_id": "2356",
+      "title": "英業達 MOPS 法說簡報 235620260819M008.pdf",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "235620260819M008.pdf",
+      "source_date_label": null,
+      "publication_time_verified": false,
+      "pdf_path": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "extracted_path": "data/raw/14b8abeda8c13d4c4b71b7c9a193831bec1d7637ab496ebffeffabc544e57d80.json",
+      "page_count": 8,
+      "warning": "原 PDF 是來源；native_text 可能漏圖表，OCR 數字與排序未核驗。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+    },
+    {
+      "stock_id": "3037",
+      "title": "欣興 MOPS 法說簡報 303720260730M001.pdf",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "303720260730M001.pdf",
+      "source_date_label": null,
+      "publication_time_verified": false,
+      "pdf_path": "data/raw/40f687bb762d92d66a867d504f968d769d3521b533cea291f7113e5ba1ec4bc4.pdf",
+      "extracted_path": "data/raw/4290dc8769c7580cf8b05257ce059e722f76df1a174ca887af256746f0cb1d1c.json",
+      "page_count": 9,
+      "warning": "原 PDF 是來源；native_text 可能漏圖表，OCR 數字與排序未核驗。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+    },
+    {
+      "stock_id": "6669",
+      "title": "緯穎 MOPS 法說簡報 666920260903M001.pdf",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "666920260903M001.pdf",
+      "source_date_label": null,
+      "publication_time_verified": false,
+      "pdf_path": "data/raw/945fc84c95959ba0e80dc5b657901b45e9dad2861bd57ab7698d35b08b3fdcfd.pdf",
+      "extracted_path": "data/raw/33aa220eb299e302cec4260f9f173a7702dc7afa6b17fae5f1677c22ffb1727d.json",
+      "page_count": 6,
+      "warning": "原 PDF 是來源；native_text 可能漏圖表，OCR 數字與排序未核驗。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+    },
+    {
+      "stock_id": "8086",
+      "title": "宏捷科 MOPS 法說簡報 808620260907M001.pdf",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "808620260907M001.pdf",
+      "source_date_label": null,
+      "publication_time_verified": false,
+      "pdf_path": "data/raw/65cde18c796610936a07b9b9d4bcbc9d4604319f895ab7165bc7e28ea6b425bc.pdf",
+      "extracted_path": "data/raw/d498e61a8d8e68bdb43dbe8fba7868f4e4b7ce2df0b0808c5a54e2bc0835455b.json",
+      "page_count": 12,
+      "warning": "原 PDF 是來源；native_text 可能漏圖表，OCR 數字與排序未核驗。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+    }
+  ],
+  "source_receipts": [
+    {
+      "path": "data/raw/4604c0aeab26acb12cc8454ea63fca67cdcc8961ea8b639f24d0dddedb71d522.pdf",
+      "sha256": "4604c0aeab26acb12cc8454ea63fca67cdcc8961ea8b639f24d0dddedb71d522",
+      "bytes": 721591,
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/cc47bf1ba2b8cbbd1fd19d9a993e1d5d8127428817fad16d89497ea380b4ae98.json",
+      "sha256": "cc47bf1ba2b8cbbd1fd19d9a993e1d5d8127428817fad16d89497ea380b4ae98",
+      "bytes": 114222,
+      "derived_from": "data/raw/4604c0aeab26acb12cc8454ea63fca67cdcc8961ea8b639f24d0dddedb71d522.pdf",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "sha256": "bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f",
+      "bytes": 186911,
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/14b8abeda8c13d4c4b71b7c9a193831bec1d7637ab496ebffeffabc544e57d80.json",
+      "sha256": "14b8abeda8c13d4c4b71b7c9a193831bec1d7637ab496ebffeffabc544e57d80",
+      "bytes": 93526,
+      "derived_from": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "sha256": "bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f",
+      "bytes": 186911,
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/14b8abeda8c13d4c4b71b7c9a193831bec1d7637ab496ebffeffabc544e57d80.json",
+      "sha256": "14b8abeda8c13d4c4b71b7c9a193831bec1d7637ab496ebffeffabc544e57d80",
+      "bytes": 93526,
+      "derived_from": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "sha256": "bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f",
+      "bytes": 186911,
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/14b8abeda8c13d4c4b71b7c9a193831bec1d7637ab496ebffeffabc544e57d80.json",
+      "sha256": "14b8abeda8c13d4c4b71b7c9a193831bec1d7637ab496ebffeffabc544e57d80",
+      "bytes": 93526,
+      "derived_from": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/40f687bb762d92d66a867d504f968d769d3521b533cea291f7113e5ba1ec4bc4.pdf",
+      "sha256": "40f687bb762d92d66a867d504f968d769d3521b533cea291f7113e5ba1ec4bc4",
+      "bytes": 473300,
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/4290dc8769c7580cf8b05257ce059e722f76df1a174ca887af256746f0cb1d1c.json",
+      "sha256": "4290dc8769c7580cf8b05257ce059e722f76df1a174ca887af256746f0cb1d1c",
+      "bytes": 140284,
+      "derived_from": "data/raw/40f687bb762d92d66a867d504f968d769d3521b533cea291f7113e5ba1ec4bc4.pdf",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/945fc84c95959ba0e80dc5b657901b45e9dad2861bd57ab7698d35b08b3fdcfd.pdf",
+      "sha256": "945fc84c95959ba0e80dc5b657901b45e9dad2861bd57ab7698d35b08b3fdcfd",
+      "bytes": 455117,
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/33aa220eb299e302cec4260f9f173a7702dc7afa6b17fae5f1677c22ffb1727d.json",
+      "sha256": "33aa220eb299e302cec4260f9f173a7702dc7afa6b17fae5f1677c22ffb1727d",
+      "bytes": 95211,
+      "derived_from": "data/raw/945fc84c95959ba0e80dc5b657901b45e9dad2861bd57ab7698d35b08b3fdcfd.pdf",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/65cde18c796610936a07b9b9d4bcbc9d4604319f895ab7165bc7e28ea6b425bc.pdf",
+      "sha256": "65cde18c796610936a07b9b9d4bcbc9d4604319f895ab7165bc7e28ea6b425bc",
+      "bytes": 988878,
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    },
+    {
+      "path": "data/raw/d498e61a8d8e68bdb43dbe8fba7868f4e4b7ce2df0b0808c5a54e2bc0835455b.json",
+      "sha256": "d498e61a8d8e68bdb43dbe8fba7868f4e4b7ce2df0b0808c5a54e2bc0835455b",
+      "bytes": 89939,
+      "derived_from": "data/raw/65cde18c796610936a07b9b9d4bcbc9d4604319f895ab7165bc7e28ea6b425bc.pdf",
+      "fetched_at": "2026-09-09T08:59:51.373Z"
+    }
+  ],
+  "gaps": [
+    {
+      "stock_id": "3189",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "318920260903M001.pdf",
+      "reason": "The operation was aborted due to timeout"
+    },
+    {
+      "stock_id": "3189",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "318920260903M002.pdf",
+      "reason": "The operation was aborted due to timeout"
+    }
+  ],
+  "complete": false
+}

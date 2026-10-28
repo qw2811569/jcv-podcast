@@ -1,0 +1,126 @@
+{
+  "schema_version": "weekly-scorecard-delivery/v1",
+  "status": "CARD_READY",
+  "episode": "ep55",
+  "window": {
+    "week_start": "2026-09-08",
+    "end": "2026-09-15",
+    "label": "2026-09-08(Tue) → 2026-09-15(Tue)"
+  },
+  "generated_at": "2026-09-15T10:31:00.357Z",
+  "published": false,
+  "input_binding_scope": "delivery_checked_sources_not_historical_capture",
+  "unbound_render_inputs": [
+    "local_font_bytes",
+    "browser_runtime"
+  ],
+  "inputs": [
+    {
+      "path": "../../podcast/tracking-universe.md",
+      "sha256": "e6f37c02c996d436d236916cf5bc324984cb37114cb7075a9d95645d0c90cc7b"
+    },
+    {
+      "path": "holdings-disclosure-ledger.json",
+      "sha256": "dcfccdcb84482cb3358ef7087b1159d2180f9ea4341f86b3ba257e0cbe61022d"
+    },
+    {
+      "path": "ep53/weekly-scorecard-2026-09-08-data.json",
+      "sha256": "f469b1f93e0165dcdb8a7bdc4484096c80ea88be467944d89a889777b4ad2415"
+    },
+    {
+      "path": "tools/run-weekly-scorecard.mjs",
+      "sha256": "bd409f5ea81409e87e33a259c689db70e4361b9721f70f3452757c997a10a5e5"
+    },
+    {
+      "path": "tools/collect-weekly-scorecard.mjs",
+      "sha256": "712d36a2d06236656f563a63ef2ce6d293c6a61526f85581afe0d6775c8b0528"
+    },
+    {
+      "path": "tools/verify-weekly-scorecard.mjs",
+      "sha256": "4de764f9d3fb209e7f96f571c4a36db7a5d9cfd7fd1fa6f89063045c23d1c292"
+    },
+    {
+      "path": "tools/gen-weekly-scorecard.mjs",
+      "sha256": "2e26032616cbac73da98815a5166b7c216714af3f4d069c03cbb083fb11df3fb"
+    },
+    {
+      "path": "tools/episode-types.json",
+      "sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150"
+    },
+    {
+      "path": "tools/lib/episode-contract.mjs",
+      "sha256": "cf2f9b7b6696e7045b58a6d44b9b961347f1eb8c8dda93f43d97faa66e03092a"
+    },
+    {
+      "path": "tools/lib/scorecard-render.mjs",
+      "sha256": "90fb86915a8eb812306e040ceb7f9de8e4769a47eabd52bcc43dd4cedbdc0cf3"
+    },
+    {
+      "path": "tools/lib/correction-display-decisions.mjs",
+      "sha256": "94df0f65b30583b0ce9e5e801463bda2be6384fc19d9aa34f96a30f248442550"
+    },
+    {
+      "path": "tools/lib/episode-artifacts.mjs",
+      "sha256": "8574b605a053fbab3fb400c76256474a0ad2355fd52b7cadee0d96ebdd4feb2d"
+    },
+    {
+      "path": "tools/lib/disclosure-ledger.mjs",
+      "sha256": "148061244556095f8e29ede4af464004cc0cfe71a9f82a6671d76a3fed877424"
+    },
+    {
+      "path": "tools/lib/scorecard-sources.mjs",
+      "sha256": "b02083792df6d43c56601fdcbcda09a4d003c726bbdc3e1c7eb1751765d289aa"
+    },
+    {
+      "path": "tools/lib/weekly-scorecard-dividend.mjs",
+      "sha256": "430ffbe00ea89327836e61a586d0323b8f8a15341a36c029d1411a874cbb42f6"
+    },
+    {
+      "path": "tools/lib/official-capital-events.mjs",
+      "sha256": "52a43ab23ca4fa4b875824ae953b86c3d16fd678a621840ecdffa3c8bf1201b8"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "ep55/weekly-scorecard-2026-09-15-data.csv",
+      "sha256": "3aa03d90a7d18127a99d9c7a385f59f66118efdf9ead54be699b3af4c0b10ff3"
+    },
+    {
+      "path": "ep55/weekly-scorecard-2026-09-15-cumulative-scan.json",
+      "sha256": "977c8ad7bd9f5b7ce855466f52f017668c69299df04cd4929b3e464709169098"
+    },
+    {
+      "path": "ep55/weekly-scorecard-2026-09-15-weekly-scan.json",
+      "sha256": "2192f17f89506c5211ecd866b83b52a4b421441fbb85d1ef72f5d5d7f35cafb1"
+    },
+    {
+      "path": "ep55/weekly-scorecard-2026-09-15-cumulative-events.json",
+      "sha256": "93fa5cc2dd45c784ed2aa29cc92f70cabd375cc9517806a1da0a343422a6786f"
+    },
+    {
+      "path": "ep55/weekly-scorecard-2026-09-15-weekly-events.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "ep55/weekly-scorecard-2026-09-15-capital-events.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "ep55/weekly-scorecard-2026-09-15-data.json",
+      "sha256": "2ef5cc405271e4644ca9f7a4d0ea21610b6ea7bd42169c06cde2cdba0c31bf21"
+    },
+    {
+      "path": "ep55/每週對帳單/EP55-每週對帳單-2026-09-15.html",
+      "sha256": "db48293aa0e3a2e22daaf67f3ec01bd1412e857fc555311421233e41b4d0cca8"
+    },
+    {
+      "path": "ep55/每週對帳單/EP55-每週對帳單-2026-09-15.jpg",
+      "sha256": "4c231c52e0d8197d8c450a577c6bbcd1fff321a9e397b80670ed50965450e1a6"
+    }
+  ],
+  "image": {
+    "width": 1080,
+    "height": 1920
+  },
+  "review": "資料、HTML 與 JPG 已機械驗證；社群公開前仍依圖卡人審流程。"
+}

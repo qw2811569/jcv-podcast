@@ -1,0 +1,126 @@
+{
+  "subject": "2292594520fb94eddee06828ea526e8e42a4f2c0c3b08e7c7d4c15044dc18a98",
+  "status": "PASS",
+  "errors": [],
+  "qa": {
+    "cardCount": 4,
+    "sizes": [
+      {
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "width": 1080,
+        "height": 1080
+      }
+    ],
+    "overflow": [],
+    "clipping": [],
+    "scrollNoCut": [],
+    "safeAreaErrors": [],
+    "weekdayErrors": [],
+    "weekdayMatches": [
+      "2026-10-08(Thu)",
+      "2026-10-12(Mon)",
+      "2026-10-16(Fri)",
+      "2026-10-08(Thu)",
+      "2026-10-05(Mon)",
+      "2026-10-08(Thu)",
+      "2026-10-02(Fri)",
+      "2026-10-08(Thu)",
+      "2026-10-08(Thu)",
+      "2026-10-05(Mon)",
+      "2026-10-08(Thu)",
+      "2026-10-02(Fri)",
+      "2026-10-08(Thu)",
+      "2026-10-08(Thu)",
+      "2026-10-12(Mon)",
+      "2026-10-16(Fri)"
+    ],
+    "unpairedDates": [],
+    "colors": [
+      "rgb(244, 238, 225)",
+      "rgb(244, 238, 225)",
+      "rgb(244, 238, 225)",
+      "rgb(35, 32, 27)"
+    ],
+    "cornerColors": [
+      [
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)"
+      ],
+      [
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)"
+      ],
+      [
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)"
+      ],
+      [
+        "rgb(35, 32, 27)",
+        "rgb(35, 32, 27)",
+        "rgb(35, 32, 27)",
+        "rgb(35, 32, 27)"
+      ]
+    ],
+    "emDash": 0,
+    "fonts": {
+      "Noto Sans TC": true,
+      "Noto Serif TC": true,
+      "Gloock": true,
+      "PlexMono": true,
+      "PlexMonoB": true
+    },
+    "dupFootnotes": [],
+    "balance": [
+      {
+        "card": 1,
+        "firstTop": 64,
+        "maxGap": 443,
+        "gapAt": 94
+      },
+      {
+        "card": 2,
+        "firstTop": 64,
+        "maxGap": 48,
+        "gapAt": 511
+      },
+      {
+        "card": 3,
+        "firstTop": 64,
+        "maxGap": 94,
+        "gapAt": 175
+      },
+      {
+        "card": 4,
+        "firstTop": 64,
+        "maxGap": 213,
+        "gapAt": 363
+      }
+    ]
+  },
+  "output_sha256": {
+    "ep62/\u4e0b\u9031\u65cf\u7fa4\u98a8\u5411/EP62-\u4e0b\u9031\u65cf\u7fa4\u98a8\u5411.html": "0e94f814409177df2b4a260d8d4c1780325a112bef6bc2f35a942b6951be259f",
+    "ep62/\u4e0b\u9031\u65cf\u7fa4\u98a8\u5411/EP62-\u4e0b\u9031\u65cf\u7fa4\u98a8\u5411-01-\u5c01\u9762.png": "9f46734e8a770bfcfa4b478fa3568c1babe5447aba6983a4c2a496e854944006",
+    "ep62/\u4e0b\u9031\u65cf\u7fa4\u98a8\u5411/EP62-\u4e0b\u9031\u65cf\u7fa4\u98a8\u5411-02-\u4e0a\u9031\u958b\u734e.png": "45c25d4e0958a4fa5944c66c79bb4fbe7b6a36c88701337a5e00ce639f191edf",
+    "ep62/\u4e0b\u9031\u65cf\u7fa4\u98a8\u5411/EP62-\u4e0b\u9031\u65cf\u7fa4\u98a8\u5411-03-\u7c4c\u78bc\u77e9\u9663.png": "1acc4073ef3db3e68372e0562381ba1d44fe949d694cef817d5bb14b7c42cd36",
+    "ep62/\u4e0b\u9031\u65cf\u7fa4\u98a8\u5411/EP62-\u4e0b\u9031\u65cf\u7fa4\u98a8\u5411-04-\u6392\u884c.png": "191929fd035380f4449219d7b2c63441c6526e9cb82d3944da54712e063f73b1",
+    "ep62/published-calls.json": "f4778140c83959c2d701b28253a228a9e85903ee15175f4b6f8b836dbf6478fd"
+  },
+  "evidence": "same image bytes as eight view_image inspections; final candidate output equality verified"
+}

@@ -1,0 +1,35 @@
+✔ R066 same frozen pool ranks r7 Q2/Q3/Q4 without market retrieval (5.218439ms)
+✔ formal historical replay: missing new-seat source is UNKNOWN and cannot be skipped (16.113009ms)
+✔ R066 authority validates exact LF-inclusive owner line, scan and both policy bytes (24.443868ms)
+✔ R066 cannot authorize ep60 (1.00692ms)
+✔ R066 cannot authorize ep63 (0.37923ms)
+✔ R066 cannot authorize ep64 (0.20645ms)
+✔ invalid registration time 2026-10-12T01:00:00Z (0.30426ms)
+✔ invalid registration time 2026-10-12T01:00:01Z (0.18488ms)
+✔ invalid registration time 2026-10-10T00:00:00Z (0.32615ms)
+✔ invalid registration time invalid (0.35893ms)
+✔ R066 resolver and artifact routing exports exist before integration (0.80257ms)
+✔ candidate producer exports append-only preparation and HTML reselection (0.39453ms)
+✔ append-only freeze routes new seats; originals and R064 unchanged; readers work after open (1756.306724ms)
+✔ pending Claude ACCEPT and UNKNOWN each block official registration (1020.271426ms)
+✔ writer refuses registration at window open, even with earlier reviewed candidate (538.189051ms)
+✔ any original, new candidate or archive mutation blocks resolver, never rolls back seats (15422.769262ms)
+✔ r7 episode exception requires actual sealed R066 receipt; every other episode remains blocked (2424.803535ms)
+✔ real CLI snapshot and EP64 reveal/compute consume five new seats, reject old lock and damaged R066 (15506.152777ms)
+✔ publication receipts append without rewriting either frozen version; cannot erase history or score old seats (1950.706589ms)
+✔ R066 formal HARD_BLOCK continues in same ranking; UNKNOWN successor still blocks rather than taking old seat (15.010629ms)
+✔ all thirteen R064 consumers explicitly resolve R066; publication writers use append-only snapshots (2.76625ms)
+✔ real read-only card/release consumers BLOCK damaged R066 instead of reading original seats (4133.237393ms)
+✔ F1 sealed resolver permits live method/signoff changes but verifies archived originals and frozen selection (3437.307033ms)
+✔ F1 registration rejects live method drift before freeze (468.408747ms)
+✔ F2 disclosure exactly follows new matrix and excludes background seats (422.99599ms)
+✔ F3 attribution derives q2 entry fields from each selected evidence row, never a same-quadrant template (82.011344ms)
+✔ F4 cover footer remains original; update appears once on ranking page with actual Taipei date (11.944979ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48098.327345

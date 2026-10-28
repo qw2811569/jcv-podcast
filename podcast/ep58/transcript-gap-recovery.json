@@ -1,0 +1,33 @@
+{
+  "schema": "podcast-transcript-gap-recovery/v1",
+  "source_srt": "ep58/ep58.srt",
+  "source_sha256": "257e81d9613bb0d2b597fe66585d2d8dee0204e5bc6e065c6f2e024da6a70995",
+  "source_audio": "ep58/ep58.mp3",
+  "source_audio_sha256": "dc5f1b2eb34b5c1377da221b932d700f557ca9b8dce8eac9d9aaf1057a18c19e",
+  "_note": "large-v3 在 01:11.28–01:29.00 漏掉有聲內容，13:44–13:47 也漏掉句內連接詞；用獨立 ASR 局部重轉補證，保留 raw SRT 不覆寫。仍屬 ASR，非逐字聽校。",
+  "inserts": [
+    {
+      "start": 73,
+      "end": 84,
+      "text": "這幾天的大家的臺股表現應該都是蠻舒服的,因為我是看市場,是想說好像已經轉樂觀,",
+      "evidence": "原音檔 01:13–01:24；局部 MLX turbo 與 faster-whisper small 兩版同段對照"
+    },
+    {
+      "start": 84,
+      "end": 88,
+      "text": "但是因為我禮拜一的時候就覺得表現還蠻好的。",
+      "evidence": "原音檔 01:24–01:28；局部 MLX turbo 與 faster-whisper small 兩版同段對照；「一」由 MLX 辨識，待人工聽音確認"
+    }
+  ],
+  "replace_cues": [
+    {
+      "start": 824.84,
+      "end": 825.34,
+      "text": "他的",
+      "replacement_end": 827.4,
+      "end_source": "next-source-cue-start, not word-level alignment",
+      "replacement_text": "當然這跟他的",
+      "evidence": "原音檔 13:43–13:48；全篇 MLX turbo：『那當然這跟他的總裁有關嘛』；局部 faster-whisper small：『當然這跟他的總裁有關』。只採兩者共同的『當然這跟他的』；827.40 是下一個原 SRT cue 的起點，非逐字對齊的詞尾。原 SRT 不改。"
+    }
+  ]
+}

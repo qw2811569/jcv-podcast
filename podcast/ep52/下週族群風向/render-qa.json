@@ -1,0 +1,259 @@
+{
+  "status": "RENDERED_PENDING_MUTUAL_REVIEW",
+  "release_ready": false,
+  "generated_at": "2026-09-06T14:31:47.551Z",
+  "source_hashes": {
+    "market-pack.json": "2af78bdcb3be0865b45f4092e9f6d37c4bd6c5156bdb88fe0611ffa7cef682f9",
+    "verdicts.computed.json": "9bfa94b480eb59964b5cc4871349f0edc62d1664fafb8317f870190e3f6ae704",
+    "scoring-population.json": "3764d11deb551a2182f19f1e49a7b5f9c4444823146977ae5fbbbfa853e66289",
+    "biaotai-scan.json": "addd7282277d93e5a8ef7f1f4a52a322c625df6edf027bceaaf473d61941eeab",
+    "selection-first-pass.json": "7005be9d56789d00b61fdfdd81d45c9edfa6fe6aa2945ea021416663090d20f8",
+    "selection-preflight.json": "dba8463dae5f4a9ae85df27c73622e01dd99a17b4e4d69b8c7f6b2e45cec3e51",
+    "selection-finalization.json": "1a68774d19a311e3207b51b42b85562fb23105c5b242c185802023bcb4b34993",
+    "research-mainline-shadow-issuance.json": "d3568fca55a34fa3234a5714bd5908d1d402c3c46f5cb4914d0a5c0bd536f329",
+    "research-mainline-shadow-policy-v1.json": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+    "frozen-calls.json": "bcbca0a78cff4642f09a8d9fa15f3d29654e9d435e7bb06f25b91020d1691463",
+    "forecast-contracts.json": "2cd6b8d43bde636e37f5373a824e2486d8317f19e6afd0cd9922c64169d0d971"
+  },
+  "source_publication_proof": "absent",
+  "market_as_of": "2026-09-04",
+  "market_advancing_share_pct": 64.7,
+  "counts": {
+    "大中": 0,
+    "中": 1,
+    "失準": 6,
+    "平手": 0
+  },
+  "hit_rate_pct": 14.3,
+  "rows": [
+    {
+      "code": "6223",
+      "name": "旺矽",
+      "slot": "值得埋伏",
+      "verdict": "失準",
+      "return_pct": 4.5638945233,
+      "excess_pct_points": 1.9986,
+      "return_basis": "monday_open_to_friday_close_total_return"
+    },
+    {
+      "code": "3374",
+      "name": "精材",
+      "slot": "已發動 · 追高別上",
+      "verdict": "失準",
+      "return_pct": 11.398964,
+      "excess_pct_points": 10.9125,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    },
+    {
+      "code": "3406",
+      "name": "玉晶光",
+      "slot": "已發動 · 追高別上",
+      "verdict": "失準",
+      "return_pct": 15.049073,
+      "excess_pct_points": 14.5626,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    },
+    {
+      "code": "6435",
+      "name": "大中",
+      "slot": "雙賣，流出要避",
+      "verdict": "中",
+      "return_pct": -5.384615,
+      "excess_pct_points": -5.8711,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    },
+    {
+      "code": "6291",
+      "name": "沛亨",
+      "slot": "雙賣，流出要避",
+      "verdict": "失準",
+      "return_pct": 13.982522,
+      "excess_pct_points": 13.496,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    },
+    {
+      "code": "6515",
+      "name": "穎崴",
+      "slot": "看戲別當佈局",
+      "verdict": "失準",
+      "return_pct": 13.2,
+      "excess_pct_points": 12.7135,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    },
+    {
+      "code": "5274",
+      "name": "信驊",
+      "slot": "看戲別當佈局",
+      "verdict": "失準",
+      "return_pct": 11.772233,
+      "excess_pct_points": 11.2857,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    }
+  ],
+  "generic": {
+    "cardCount": 4,
+    "sizes": [
+      {
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "width": 1080,
+        "height": 1080
+      }
+    ],
+    "overflow": [],
+    "clipping": [],
+    "scrollNoCut": [],
+    "safeAreaErrors": [],
+    "weekdayErrors": [],
+    "weekdayMatches": [
+      "2026-09-04(Fri)",
+      "2026-09-07(Mon)",
+      "2026-09-11(Fri)",
+      "2026-09-04(Fri)",
+      "2026-08-31(Mon)",
+      "2026-09-04(Fri)",
+      "2026-08-28(Fri)",
+      "2026-09-04(Fri)",
+      "2026-09-04(Fri)",
+      "2026-09-07(Mon)",
+      "2026-09-11(Fri)",
+      "2026-09-04(Fri)",
+      "2026-09-07(Mon)",
+      "2026-09-11(Fri)"
+    ],
+    "unpairedDates": [],
+    "colors": [
+      "rgb(244, 238, 225)",
+      "rgb(244, 238, 225)",
+      "rgb(244, 238, 225)",
+      "rgb(35, 32, 27)"
+    ],
+    "cornerColors": [
+      [
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)"
+      ],
+      [
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)"
+      ],
+      [
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)"
+      ],
+      [
+        "rgb(35, 32, 27)",
+        "rgb(35, 32, 27)",
+        "rgb(35, 32, 27)",
+        "rgb(35, 32, 27)"
+      ]
+    ],
+    "emDash": 0,
+    "fonts": {
+      "Noto Sans TC": true,
+      "Noto Serif TC": true,
+      "Gloock": true,
+      "PlexMono": true,
+      "PlexMonoB": true
+    },
+    "dupFootnotes": [],
+    "balance": [
+      {
+        "card": 1,
+        "firstTop": 64,
+        "maxGap": 357,
+        "gapAt": 251
+      },
+      {
+        "card": 2,
+        "firstTop": 64,
+        "maxGap": 59,
+        "gapAt": 534
+      },
+      {
+        "card": 3,
+        "firstTop": 64,
+        "maxGap": 26,
+        "gapAt": 213
+      },
+      {
+        "card": 4,
+        "firstTop": 64,
+        "maxGap": 221,
+        "gapAt": 356
+      }
+    ]
+  },
+  "actual": {
+    "roles": [
+      "cover",
+      "opening",
+      "matrix",
+      "quadrants"
+    ],
+    "scores": {
+      "大中": 0,
+      "中": 1,
+      "失準": 6,
+      "平手": 0
+    },
+    "rows": [
+      {
+        "code": "6223",
+        "count": 1,
+        "verdict": "miss"
+      },
+      {
+        "code": "3374",
+        "count": 1,
+        "verdict": "miss"
+      },
+      {
+        "code": "3406",
+        "count": 1,
+        "verdict": "miss"
+      },
+      {
+        "code": "6435",
+        "count": 1,
+        "verdict": "hit"
+      },
+      {
+        "code": "6291",
+        "count": 1,
+        "verdict": "miss"
+      },
+      {
+        "code": "6515",
+        "count": 1,
+        "verdict": "miss"
+      },
+      {
+        "code": "5274",
+        "count": 1,
+        "verdict": "miss"
+      }
+    ],
+    "q1Detail": "週一開盤至週五收盤",
+    "coverTitle": "下週誰先表態？",
+    "bodyText": "韭菜之聲 EP.52 · 下週族群表態\n截至 2026-09-04(Fri) · 1/4\n兩市 65% 上漲之後\n下週\n誰先表態？\n下週＝2026-09-07(Mon)–2026-09-11(Fri)\n\n下週 5 檔，埋伏 0 檔；\n其餘 5 檔看發動與風險。\n\n表態\n觀念分享 · 非投資建議\n四象限看位置，不是買進排序\n韭菜之聲 EP.52 · 下週族群表態\n截至 2026-09-04(Fri) · 2/4\nEP50 四象限卡 · 7檔開獎\n0\n大中\n1\n中\n6\n失準\n0\n平手\n1 中／7 檔\n前次觀點\t本週實際\t判定\n旺矽 6223\n值得埋伏\n\t漲 4.6%\n週一開盤至週五收盤\n\t失準\n精材 3374\n已發動 · 追高別上\n\t漲 11.4%\n領先大盤 10.9 個百分點\n\t失準\n玉晶光 3406\n已發動 · 追高別上\n\t漲 15.0%\n領先大盤 14.6 個百分點\n\t失準\n大中 6435\n雙賣，流出要避\n\t跌 5.4%\n落後大盤 5.9 個百分點\n\t中\n沛亨 6291\n雙賣，流出要避\n\t漲 14.0%\n領先大盤 13.5 個百分點\n\t失準\n穎崴 6515\n看戲別當佈局\n\t漲 13.2%\n領先大盤 12.7 個百分點\n\t失準\n信驊 5274\n看戲別當佈局\n\t漲 11.8%\n領先大盤 11.3 個百分點\n\t失準\n旺矽：2026-08-31(Mon) 開盤 → 2026-09-04(Fri) 收盤\n其餘六檔：2026-08-28(Fri) 收盤 → 2026-09-04(Fri) 收盤\n開獎\n漲跌幅已納入除權息\n七檔逐一核對 · 14.3% 命中\n韭菜之聲 EP.52 · 下週族群表態\n截至 2026-09-04(Fri) · 3/4\n下週 5 檔籌碼\n\n① 0 檔・② 1 檔・③ 2 檔・④ 2 檔｜觀察週 2026-09-07(Mon)–2026-09-11(Fri)\n\n代表股\t外資\t投信\t週報酬\t位置\n全新 2455\n通信網路・上市\n\t+8,340\t+4,073\t+21.7%\t② 已發動\n順達 3211\n電腦及週邊設備・上櫃\n\t−1,246\t−2,150\t−3.5%\t③ 雙賣風險\n和桐 1714\n化學・上市\n\t−13,483\t−1,809\t−0.3%\t③ 雙賣風險\n昇達科 3491\n通信網路・上櫃\n\t−918\t+610\t−0.3%\t④ 法人分歧\n邁科 6831\n電腦及週邊設備・上市\n\t+362\t−563\t−2.4%\t④ 法人分歧\n籌碼\n上市／上櫃普通股 · 單位：張\n① 0 · ② 1 · ③ 2 · ④ 2\n韭菜之聲 EP.52 · 下週族群表態\n截至 2026-09-04(Fri) · 4/4\n埋伏格 0 檔\n\n觀察週 2026-09-07(Mon)–2026-09-11(Fri)｜EP54 逐檔開獎。\n\n① 埋伏股\n值得埋伏\n② 法人買＋價已噴\n已發動 · 追高別上\n全新 2455新訊號\n+21.7%\n③ 外資投信雙賣＋股價貼近大盤\n雙賣，流出要避\n順達 3211流出要避\n−3.5%\n和桐 1714流出要避\n−0.3%\n④ 外資投信對做／背離\n看戲別當佈局\n昇達科 3491看戲別當佈局\n−0.3%\n邁科 6831看戲別當佈局\n−2.4%\n④ 歷史 14 筆：8 中、1 平手、5 失準。\n表態\n下週 5 檔 · 四象限觀察\n觀念分享 · 非投資建議"
+  },
+  "errors": [],
+  "blockers": []
+}

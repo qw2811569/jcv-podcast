@@ -1,0 +1,193 @@
+{
+  "contract_version": "shorts-selection/v3",
+  "episode": "ep56",
+  "transcript_timing_sha256": "f30f55aadab49a40766f69bf76972fe23755fbb6eb81694cf21069d381177e0a",
+  "audio_edit_receipt": {
+    "rel": "ep56/audio-edit-receipt.json",
+    "sha256": "24fbf932d5f9f79f52f424801fcad51c164bd49bc01ac166cf166c077f52e823"
+  },
+  "review": {
+    "integrator": "Claude",
+    "independent_reviewer": "Codex",
+    "review_document": "ep56/reviews/shorts-2026-09-23/（claude-selection-r1／codex-selection-r1／codex-r2／claude-r2／claude-r3／codex-r3）",
+    "scope": "文字選段雙模型互審＋faster-whisper large-v3 對原 MP3 局部第二模型轉寫與字級時間戳；未人工聽校、未產 9:16 成片。",
+    "external_claude_review": "2026-09-23 Claude與Codex各自獨立初選（R1），互讀原文逐條concede／refute三輪（R2–R3），四支exact窗與cuts雙方明文SIGN-OFF（codex-r3.md末行、claude-r3.md末段）；未宣稱人工聽校或流量保證",
+    "recording_corrections": "ep56/recording-corrections.md（cue 59 ⚠ 口誤排除）"
+  },
+  "clips": [
+    {
+      "n": 1,
+      "title": "指數大漲，外資其實在賣",
+      "opening_card": "指數大漲，外資其實在賣？",
+      "type": "判準反差",
+      "from_cue": 11,
+      "to_cue": 57,
+      "subject_cue": 11,
+      "answer_cue": 11,
+      "closing_cue": 57,
+      "cuts": [
+        {
+          "cue": 19,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 20,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 21,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 22,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 23,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 24,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 25,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 26,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 27,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 28,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 29,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 30,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 31,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 32,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 33,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 34,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 35,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 36,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 37,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 38,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 39,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        },
+        {
+          "cue": 40,
+          "whole": true,
+          "reason": "刪利率／聯準會／美債段，保留外資賣、投信撐與判準本身。"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "fund_flow",
+          "cue": 11,
+          "quote": "外資還是在上市這邊賣掉1050億"
+        },
+        {
+          "kind": "price",
+          "cue": 12,
+          "quote": "站上所有均線嘛,然後成交值破兆。"
+        }
+      ],
+      "closing_card": "看外資和漲停家數，分辨投機盤還是真換手。",
+      "final_seconds": 69
+    },
+    {
+      "n": 2,
+      "title": "營收變好看，本業卻在縮",
+      "opening_card": "營收很漂亮，本業真的變好了嗎？",
+      "type": "判準反差",
+      "from_cue": 431,
+      "to_cue": 464,
+      "subject_cue": 432,
+      "answer_cue": 437,
+      "closing_cue": 464,
+      "cuts": [
+        {
+          "cue": 433,
+          "whole": true,
+          "reason": "刪同業漲跌比較，讓答案落在前 8 秒內。"
+        },
+        {
+          "cue": 434,
+          "whole": true,
+          "reason": "同上。"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "financial",
+          "cue": 438,
+          "quote": "從第一季的47%降到"
+        },
+        {
+          "kind": "price",
+          "cue": 432,
+          "quote": "股價漲了7%多"
+        }
+      ],
+      "closing_card": "少看合併營收，看本業佔比和毛利率。",
+      "final_seconds": 60.76
+    }
+  ]
+}

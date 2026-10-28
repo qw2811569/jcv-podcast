@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "policy_version": "q2-ma20-r2-2026-10-11",
+  "owner_ruling": "R065",
+  "effective_episode": 64,
+  "effective_selection_slot_date": "2026-10-16",
+  "capacity": 2,
+  "ranking": [
+    "abs_close_distance_ma20_pct_asc",
+    "original_order_asc",
+    "stock_id_asc"
+  ],
+  "missing_values": "last",
+  "turnover_floor": null,
+  "entry_policy_version": "q2-entry-r1-2026-08-14"
+}

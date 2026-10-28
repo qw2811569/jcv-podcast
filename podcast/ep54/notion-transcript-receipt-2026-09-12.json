@@ -1,0 +1,46 @@
+{
+  "verified_at": "2026-09-12T09:44:22.151Z",
+  "page_id": "3d841c31-5276-8128-a82e-c022e7a47506",
+  "url": "https://www.notion.so/3d841c3152768128a82ec022e7a47506",
+  "original_blocks": 139,
+  "root_blocks": 148,
+  "original_blocks_unchanged": true,
+  "transcript_blocks": 641,
+  "transcript_exact": true,
+  "corrections_exact": true,
+  "copy_exact": true,
+  "start_markers": 2,
+  "end_markers": 2,
+  "anchors": [
+    {
+      "n": 1,
+      "start_marker": "🎬 短影片 #1｜標題「指數跌不到1%，個股卻很痛」｜正式音檔 01:48.58–02:54.20｜約 66 秒｜",
+      "first_cue": "[01:48.58] 因為這禮拜,我覺得真正值得大家在意的就是,雖然跌不到1%,但多數的交易日都是,跌的股票比較多。  ⟵ 主角／前 8 秒答案",
+      "last_cue": "[02:41.54] 那後面兩天啊,又落下去,所以我把它看成就是一次的反彈,它沒有站穩,不能把它看成說,最近指數慢慢的翻紅,就是又可以提高這個資金部位,所以我還是不建議。  ⟵ 收尾",
+      "end_marker": "這裡結束"
+    },
+    {
+      "n": 2,
+      "start_marker": "🎬 短影片 #2｜標題「股價跌了，生意也變差了？」｜正式音檔 09:26.84–10:41.84｜約 70 秒｜",
+      "first_cue": "[09:26.84] 評價在收縮,  ⟵ 主角",
+      "last_cue": "[10:39.30] 其實不難找出毛利率變好的股票。  ⟵ 收尾",
+      "end_marker": "這裡結束"
+    }
+  ],
+  "managed_top_blocks": [
+    "3d941c31-5276-817c-8e4c-e4303d7e4b1d",
+    "3d941c31-5276-8179-b88f-cb6fb83a3b28",
+    "3d941c31-5276-81f1-88e2-c159704aa03d",
+    "3d941c31-5276-8190-8b93-f442917836aa",
+    "3d941c31-5276-8140-8d56-fabea7fbfc92",
+    "3d941c31-5276-8174-b8ec-e8934c1e3a3f",
+    "3d941c31-5276-8120-8c1d-f27f97d0dd49",
+    "3d941c31-5276-81c9-9d90-de1f6bb14efd",
+    "3d941c31-5276-8141-9b0d-e1bc8c4fc017"
+  ],
+  "typo_correction": {
+    "oldId": "3d941c31-5276-814b-99fd-fb6662f969f7",
+    "newId": "3d941c31-5276-81a9-a9cc-d91246c2fb82",
+    "archived": true
+  }
+}

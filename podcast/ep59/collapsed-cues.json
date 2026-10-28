@@ -1,0 +1,18 @@
+{
+  "episode": "ep59",
+  "_why": "被當成 ASR 重複吐句刪掉的行。刪錯了就把該筆抄進 keep-repeats.json。",
+  "collapsed": [],
+  "kept_by_keep_repeats": [
+    {
+      "at": "17:52",
+      "text": "然後",
+      "why": "未經人耳校稿，保留 SRT 原有重複，不把工具假設當作已驗幻覺。"
+    },
+    {
+      "at": "19:36",
+      "text": "雙",
+      "why": "未經人耳校稿，保留 SRT 原有重複，不把工具假設當作已驗幻覺。"
+    }
+  ],
+  "dropped_by_drop_cues": []
+}

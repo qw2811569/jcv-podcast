@@ -1,0 +1,115 @@
+{
+  "schema_version": "audience-brief/v1",
+  "episode": "EP52",
+  "audience_version": "1.6",
+  "canonical_refs": [
+    {
+      "rel": "audience-and-tone.md",
+      "sha256": "57228af78decec2c3fed687abca1a4389a0aa96c63ecfb824c83a9f63771946d"
+    },
+    {
+      "rel": "voice-profile-奎叔.md",
+      "sha256": "84b7bc04f08bdd28615a5672c03d6e4a306a4fcc7aa76e1054671804af0b4e8a"
+    },
+    {
+      "rel": "card-format-system.md",
+      "sha256": "f1a91c537018c4aa8242c6b3295465fa2b7c4d6096e643ecb7a57e653c623a3c"
+    }
+  ],
+  "primary_entry_state": "newcomer",
+  "secondary_entry_state": "loyal",
+  "planned_outputs": [
+    "podcast",
+    "carousel"
+  ],
+  "carousel_scopes": [
+    {
+      "scope": "每週台股大小事",
+      "audience_binding": "override",
+      "named_subject": "EP50 點名的高力於 2026-09-04(Fri) 收盤漲停；本週 2026-09-10(Thu) 看國巨、華新科、禾伸堂與台積電八月營收，2026-09-11(Fri) 看美國八月消費者物價指數。",
+      "current_conflict": "高力的動能觀察已有後續價格表態；AI 需求成立而 ABF 股價仍落後，接下來各產業要用營收、股價與利率繼續驗證。",
+      "stock_or_financial_payoff": "週一先回收上週具名觀點及實際表現，再交本週三個檢查點。高力漲停是前次動能追蹤的亮點，單日漲幅與整週報酬分開；事件成果不計入七筆四象限的命中率，也不冒認主持人交易。",
+      "next_public_checkpoint": "高力繼續追蹤營運與價格承接；2026-09-10(Thu) 核對三家被動元件及台積電營收，2026-09-11(Fri) 物價公布後看長債，2026-09-14(Mon) 再驗台股反應。"
+    },
+    {
+      "scope": "上週大小事開獎",
+      "audience_binding": "override",
+      "named_subject": "南電、欣興、景碩：MSCI 換股後的價格分歧，以及博通財報與 ABF 全週表現的落差。",
+      "current_conflict": "換股買盤與 AI 需求都有消息，ABF 三家公司仍未同步轉強；需求成長與台股資金選擇要分開看。",
+      "stock_or_financial_payoff": "讀者能區分指數換股、終端需求與供應鏈股價反應；ABF 整週比較保留原名單和時間窗，避免把全週跌幅當成單一財報事件的因果。",
+      "next_public_checkpoint": "2026-09-07(Mon) 觀察南電、欣興、景碩能否同步轉強；2026-09-10(Thu) 接著核對八月營收與產品組合的證據。"
+    },
+    {
+      "scope": "下週族群風向",
+      "audience_binding": "override",
+      "named_subject": "上週七筆四象限預測的完整對帳，以及截至 2026-09-04(Fri) 資料所產生的下週四象限名單。",
+      "current_conflict": "上週一筆偏多與六筆避開觀察的方向要分開結帳；下週仍保留四象限，區分埋伏、過熱、避開與偏空風險，不能只留回顧。",
+      "stock_or_financial_payoff": "讀者看得到每一筆原判斷、實際結果與修正理由，再取得下週具名名單及觀察条件。埋伏格按已凍結研究主線決策呈現，沒有合格股票就留空，不為湊數改選股規則；其他三格按同一批正式掃描。",
+      "next_public_checkpoint": "2026-09-07(Mon) 至 2026-09-11(Fri) 依每筆原合約追蹤價量與相對大盤表現；下個週五至週六完整復盤本次四象限，同時更新下一週預測。"
+    }
+  ],
+  "content_job_primary": "公開對帳",
+  "content_job_secondary": [
+    "壓縮衝突",
+    "留下下一步"
+  ],
+  "named_subject": "EP50 七筆凍結 call、Broadcom AI 需求與台灣 ABF 傳導，以及下週高階 MLCC 候選",
+  "current_conflict": "Broadcom 已證明 AI 加速器與高速網路需求強勁，但 ABF 在原驗收窗同時落後組裝與加權指數；產業有需求，這一層的股票仍可能接不到錢。",
+  "one_sentence_answer": "需求關 PASS、ABF 傳導 FAIL；下週候選缺少一週內可驗、足以支持超過 10% 報酬的量化催化，研究主線正式留現金。",
+  "minimum_context_for_newcomer": "上集用 Broadcom 財報與 2026-09-04(Fri) 收盤設了兩道門：先驗 AI 需求，再比 ABF 三檔是否跑贏組裝三檔與大盤；本集已按原規則結帳。",
+  "evidence": [
+    {
+      "claim": "Broadcom 2026Q3 AI 半導體營收 167 億美元、年增 221%，2026Q4 指引 217 億美元、年增 236%，需求關已過。",
+      "source": "ep52/research.md#broadcom-兩道門"
+    },
+    {
+      "claim": "ABF 與組裝的正式比較固定採 2026-08-31(Mon) 開盤到 2026-09-04(Fri) 收盤，母體不得在看到答案後更換。",
+      "source": "ep52/research.md#abf-傳導驗收"
+    },
+    {
+      "claim": "ABF 等權報酬 -8.732128%，組裝等權報酬 +7.177254%，同期加權指數 +0.706203%，台股傳導判定 FAIL。",
+      "source": "ep52/research.md#abf-傳導驗收"
+    },
+    {
+      "claim": "EP50 七筆 call 結果為 0 大中、1 中、6 失準、0 平手，命中率 14.3%。",
+      "source": "ep52/verdicts.computed.json"
+    }
+  ],
+  "stock_or_financial_payoff": "聽眾學會把好消息拆成需求、傳導與財報收據；本週撤回 ABF 傳導，下週用八月營收、同層股價與禾伸堂的獲利收據判斷高階 MLCC 能否升成波段候選。",
+  "next_public_checkpoint": "2026-09-10(Thu) 先驗國巨*、華新科與禾伸堂八月營收及同層價格；三家公司營收和股價至少要出現同步轉強，禾伸堂另須看到被動元件營收與毛利續升，或公司首次量化訂單、產能或價格，才重新評估進場。",
+  "conditional_topics": {
+    "performance": {
+      "applies": true,
+      "not_applicable_reason": null,
+      "denominator": "EP50 凍結的七筆 call 全數開獎；ABF 額外依原合約比較南電、欣興、景碩與英業達、廣達、緯創等權組合。",
+      "basis": "個股 call 依各自 frozen contract；ABF 傳導固定從 2026-08-31(Mon) 可成交開盤到 2026-09-04(Fri) 收盤，使用除權息還原報酬並對照加權指數。",
+      "tracking_vs_holdings_boundary": "凍結 call 與產業籃子是研究績效；南電、宏捷科的真實交易只採 owner 已確認動作，沒有成本與張數就不算持倉損益。"
+    },
+    "valuation": {
+      "applies": true,
+      "not_applicable_reason": null,
+      "as_of": "2026-09-04(週五)",
+      "method_by_subject": "禾伸堂與國巨*、華新科同層比較本益比、營收增速與產品組合；高估值只降低信念，不能單獨證明股價會跌。",
+      "financial_quality_check": "高階 MLCC 必須把規格升級轉成營收、毛利率、營業利益與現金；只有題材或單月營收不足以升級。",
+      "post_snapshot_evidence": "2026-09-04(Fri) 收盤已完成 ABF 原尺驗收；禾伸堂新簡報只新增 2026Q2 AI 應用占比與被動元件營收，國巨* 公開 deck 無新版且現場口頭內容與 Q&A 尚未驗證。這些資料只用於最後裁決，不回填改寫兩份獨立 memo 的事前發現。"
+    }
+  },
+  "audience_evidence": {
+    "observed_facts": [
+      "使用者要求週五節目保留公開開獎與下週主線；週三節目另有本週族群榜與每週對帳單。產業地圖要具名龍頭與第二、第三名的競爭力，並把波段時間點和原因直接掛勾。"
+    ],
+    "inferences": [
+      "新觀眾需要先聽懂需求成長與供應鏈獲利是兩件事；熟客在意 EP50 原條件是否照尺開獎。"
+    ],
+    "unknowns": [
+      "聽眾持倉、成本、風險承受度與對 ABF、MLCC 的熟悉程度未知；owner 的南電與宏捷科最新交易動作也待本人確認。"
+    ],
+    "forbidden_inferences": [
+      "不得把 Broadcom 的成本變化推成 ABF 被砍價，不得把三種 call 混用一種勝負尺，也不得用沉默推定 owner 已賣出或續抱。"
+    ]
+  },
+  "measurement": {
+    "hypothesis": "先用兩道門開獎，再用同一筆 AI 預算落在哪一層解釋差異，比逐檔念漲跌更能讓聽眾理解波段。",
+    "primary_metric": "Podcast 第二段完成率"
+  }
+}

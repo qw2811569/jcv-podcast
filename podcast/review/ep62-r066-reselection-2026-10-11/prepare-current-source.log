@@ -1,0 +1,113 @@
+{
+  "status": "PREFLIGHT_BLOCKED",
+  "acceptance_path": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/acceptance.json",
+  "subject": "b0059bf545d2cde4021e552a42531c4c255a81339960198f3894369995dfda1d",
+  "preflight": {
+    "gate": "FAIL",
+    "quadrants": {
+      "q2": {
+        "capacity": 2,
+        "gate": "PASS",
+        "resolved_prefix": [
+          {
+            "stock_id": "6672",
+            "status": "PASS"
+          }
+        ],
+        "selected_stock_ids": [
+          "6672"
+        ]
+      },
+      "q3": {
+        "capacity": 2,
+        "gate": "FAIL",
+        "resolved_prefix": [
+          {
+            "stock_id": "4979",
+            "status": "PASS"
+          },
+          {
+            "stock_id": "6488",
+            "status": "UNKNOWN"
+          }
+        ],
+        "selected_stock_ids": [
+          "4979"
+        ],
+        "unknown_stock_id": "6488"
+      },
+      "q4": {
+        "capacity": 2,
+        "gate": "FAIL",
+        "resolved_prefix": [
+          {
+            "stock_id": "4763",
+            "status": "UNKNOWN"
+          }
+        ],
+        "selected_stock_ids": [],
+        "unknown_stock_id": "4763"
+      }
+    },
+    "evaluations": {
+      "4763": {
+        "stock_id": "4763",
+        "status": "UNKNOWN",
+        "reason_code": "unexpected_error"
+      },
+      "4979": {
+        "stock_id": "4979",
+        "name": "",
+        "status": "PASS",
+        "reason_code": "hard_gate_pass",
+        "metrics": {
+          "annualized_volatility_pct": 84.1,
+          "volatility_hard_floor_pct": 20,
+          "beta": 1.196,
+          "low_beta_review": false,
+          "one_year_return_pct": 165.9,
+          "close": 565,
+          "observation_count": 242,
+          "beta_common_observation_count": 242,
+          "last_observation_date": "2026-10-08"
+        }
+      },
+      "6488": {
+        "stock_id": "6488",
+        "status": "UNKNOWN",
+        "reason_code": "unexpected_error"
+      },
+      "6672": {
+        "stock_id": "6672",
+        "name": "",
+        "status": "PASS",
+        "reason_code": "hard_gate_pass",
+        "metrics": {
+          "annualized_volatility_pct": 67.1,
+          "volatility_hard_floor_pct": 20,
+          "beta": 0.887,
+          "low_beta_review": false,
+          "one_year_return_pct": 495.5,
+          "close": 555,
+          "observation_count": 242,
+          "beta_common_observation_count": 242,
+          "last_observation_date": "2026-10-08"
+        }
+      }
+    }
+  },
+  "files": {
+    "ep62/r066-preflight.json": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/ep62/r066-preflight.json",
+    "ep62/frozen-calls.json": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/ep62/frozen-calls.json",
+    "ep62/forecast-contracts.json": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/ep62/forecast-contracts.json",
+    "ep62/下週族群風向/card-data.json": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/ep62/下週族群風向/card-data.json",
+    "ep62/下週族群風向/EP62-下週族群風向.html": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/ep62/下週族群風向/EP62-下週族群風向.html",
+    "ep62/下週族群風向/EP62-下週族群風向-01-封面.png": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/ep62/下週族群風向/EP62-下週族群風向-01-封面.png",
+    "ep62/下週族群風向/EP62-下週族群風向-02-上週開獎.png": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/ep62/下週族群風向/EP62-下週族群風向-02-上週開獎.png",
+    "ep62/下週族群風向/EP62-下週族群風向-03-籌碼矩陣.png": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/ep62/下週族群風向/EP62-下週族群風向-03-籌碼矩陣.png",
+    "ep62/下週族群風向/EP62-下週族群風向-04-排行.png": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/ep62/下週族群風向/EP62-下週族群風向-04-排行.png",
+    "ep62/published-calls.json": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/ep62/published-calls.json",
+    "ep62/selection-validation-issuance.json": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/ep62/selection-validation-issuance.json"
+  },
+  "thumbnails": "data/card-jobs/ep62/r066-candidates/2026-10-11T04-47-12-436Z/thumbnails"
+}

@@ -1,0 +1,888 @@
+{
+  "version": "research-news/v1",
+  "episode": "ep53",
+  "as_of_date": "2026-09-09",
+  "as_of_date_label": "2026-09-09(Wed)",
+  "retrieved_at": "2026-09-09T08:59:33.176Z",
+  "retrieved_at_label": "2026-09-09(Wed)",
+  "retro_collected": false,
+  "request_fingerprint": "16db96ef124d47f6ff86c019f5d65c4d76322764f4cadd488f001fd13daf10aa",
+  "selection_context": {
+    "coverage": "本集機械課綱的同層席位與本週估值範圍、持倉揭露與追蹤池的聯集；這是研究原料，教學順序與持倉身分都不當作買進訊號，也不改寫正式選股池。本週同層含海外角色 AMKR：保留在 external_peers，附官方研究來源與缺口，不進台股財務 collector，也不當台股。",
+    "external_peers": [
+      {
+        "ticker": "AMKR",
+        "name": "Amkor",
+        "membership": [
+          "industry_peer",
+          "valuation_scope"
+        ],
+        "research_refs": [
+          {
+            "id": "amkor-q2-2026",
+            "organization": "Amkor",
+            "title": "Amkor Reports Financial Results for the Second Quarter 2026",
+            "url": "https://ir.amkor.com/news-releases/news-release-details/amkor-technology-reports-financial-results-second-quarter-2026",
+            "published_on": "2026-07-27",
+            "accessed_on": "2026-09-01",
+            "tier": "primary"
+          },
+          {
+            "id": "amkor-nvidia-2026",
+            "organization": "Amkor",
+            "title": "Amkor Announces Strategic Partnership with NVIDIA",
+            "url": "https://ir.amkor.com/news-releases/news-release-details/amkor-technology-announces-strategic-partnership-nvidia-expand",
+            "published_on": "2026-07-23",
+            "accessed_on": "2026-09-01",
+            "tier": "primary"
+          }
+        ],
+        "gaps": [
+          "台股財務 collector 只收四碼上市櫃代號：本檔的財務／行情不從 TaiwanStock API 取，也不從持倉推導；要用數字請讀 official IR 原件，或依專案 fetch-us-market.py 的 expect／date gate 另抓。",
+          "產業地圖/data/valuation.json status=overseas：這家公司在海外掛牌，須另核股數、幣別與財報口徑。保留研究角色，這版台股估值資料未涵蓋；空白不代表貴或便宜。"
+        ]
+      }
+    ],
+    "source_refs": [
+      {
+        "path": "episode-registry.json",
+        "sha256": "d299f63b49dbe10be6d259b1f10bd165c7dfba38b5dc425c53ef0df80e3cc600",
+        "bytes": 5162
+      },
+      {
+        "path": "ep53/editorial-intake.preclose.json",
+        "sha256": "b0911a4894e999e38df8c52f8cf2070b8bd0ad25505f3b927142f154002f6623",
+        "bytes": 81468
+      },
+      {
+        "path": "data/industry-map-series-state.json",
+        "sha256": "8bbafebeb26c3e801ba7237a7fbbbcaabd311a12737f9821dc0f630e2abebd70",
+        "bytes": 5320
+      },
+      {
+        "path": "data/industry-map-curriculum.json",
+        "sha256": "c4f38e76ee9dd34d78ac1ff1ba0f6e532d4f7dd175b7fa7ae93ee1809b9f161a",
+        "bytes": 16325
+      },
+      {
+        "path": "產業地圖/data/chains/advanced-packaging.json",
+        "sha256": "9c2abfde72e2c40bb4647895cb2ea3a81f594790c6b111ee710717e16a46ecbb",
+        "bytes": 19725
+      },
+      {
+        "path": "產業地圖/data/valuation.json",
+        "sha256": "230276faa20912d21b98dd7ec22280dbf83588f34aebcc1b446b88b54314781f",
+        "bytes": 45603
+      },
+      {
+        "path": "holdings-disclosure-ledger.json",
+        "sha256": "dcfccdcb84482cb3358ef7087b1159d2180f9ea4341f86b3ba257e0cbe61022d",
+        "bytes": 7911
+      },
+      {
+        "path": "ep53/editorial-intake.postclose-delta.json",
+        "sha256": "3c60ac91d5dbd6a7008e668e709231e26a0ae092b551ccb30b46fb22ba8895b6",
+        "bytes": 18254
+      }
+    ]
+  },
+  "stock_ids": [
+    {
+      "code": "2330",
+      "name": ""
+    },
+    {
+      "code": "2356",
+      "name": ""
+    },
+    {
+      "code": "2376",
+      "name": ""
+    },
+    {
+      "code": "3037",
+      "name": ""
+    },
+    {
+      "code": "3189",
+      "name": ""
+    },
+    {
+      "code": "3231",
+      "name": ""
+    },
+    {
+      "code": "3711",
+      "name": ""
+    },
+    {
+      "code": "6669",
+      "name": ""
+    },
+    {
+      "code": "8046",
+      "name": ""
+    },
+    {
+      "code": "8086",
+      "name": ""
+    }
+  ],
+  "coverage": [
+    {
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "publisher": "中央社",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 20,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 0,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    },
+    {
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "publisher": "經濟日報",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 19,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 1,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    }
+  ],
+  "articles": [
+    {
+      "source": "中央社",
+      "title": "台股漲77.58點",
+      "description": "（中央社台北9日電）台北股市今天震盪收漲，收盤漲77.58點，為47183.36點，漲幅0.16%，成交金額新台幣7735.06億元。",
+      "publication_date_raw": "Wed, 09 Sep 2026 13:48:02 +0800",
+      "publication_date_iso": "2026-09-09T05:48:02.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090139.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "OpenAI瞄準產業AI市場 低價策略迎戰開源模型",
+      "description": "（中央社舊金山8日綜合外電報導）聊天機器人ChatGPT開發商OpenAI財務長佛萊爾（Sarah Friar）表示，OpenAI正在將人工智慧（AI）技術推向專業領域，並以價格優勢與開源模型競爭。",
+      "publication_date_raw": "Wed, 09 Sep 2026 13:37:55 +0800",
+      "publication_date_iso": "2026-09-09T05:37:55.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/aopl/202609090136.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "韓國核電輸美背後戰略盤算 築經貿保護傘兼解AI電荒",
+      "description": "（中央社首爾9日綜合外電報導）韓國擬斥千億美元在美建8座核電廠，看似換取關稅減讓的經貿保護傘，實則為美韓迎戰AI電荒與中俄擴張的戰略結盟，美方藉韓工程力補本土斷層，首爾則擴大戰略話語權。",
+      "publication_date_raw": "Wed, 09 Sep 2026 13:28:49 +0800",
+      "publication_date_iso": "2026-09-09T05:28:49.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090133.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "意騰：明年營收估增2位數 成本升與客戶討論漲價",
+      "description": "（中央社記者張建中台北9日電）人工智慧（AI）聲學方案商意騰-KY今天表示，儘管市場具有變數，不過，明年遊戲機、手機、筆記型電腦和企業平台業績可望同步較今年成長，明年整體營收有機會成長2位數。因應成本升高，將與客戶討論價格調整。",
+      "publication_date_raw": "Wed, 09 Sep 2026 13:07:40 +0800",
+      "publication_date_iso": "2026-09-09T05:07:40.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090129.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "強化淨水藥劑管理 台水推NSF國際認證把關飲水安全",
+      "description": "（中央社記者謝怡璇台北9日電）台水今天表示，為強化飲用水水質處理藥劑源頭管理，導入美國國家衛生基金會（NSF International）國際認證機制。截至今年，已有3家廠商取得NSF認證，台水規劃明年將該認證列為氯化鐵藥劑必要投標資格，落實飲用水安全管理。",
+      "publication_date_raw": "Wed, 09 Sep 2026 12:56:27 +0800",
+      "publication_date_iso": "2026-09-09T04:56:27.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090123.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "日月光投控擴大使用再生能源 拚2035年占比57%",
+      "description": "（中央社記者鍾榮峰台北9日電）半導體封測大廠日月光投控積極推動2050年淨零排放目標，2025年再生能源或憑證使用量占總用電量比重23%，規劃2030年相關比重提升至42%，2035年占比升至57%。",
+      "publication_date_raw": "Wed, 09 Sep 2026 12:15:55 +0800",
+      "publication_date_iso": "2026-09-09T04:15:55.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090109.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "30瓩以下充電樁納強制檢驗 經部：117年擴大至750瓩",
+      "description": "（中央社記者曾筠庭台北9日電）隨著電動車發展，充電樁安全及計量準確性備受關注。經濟部標準檢驗局今天表示，今年7月1日起優先將30瓩（kW）以下小型家用充電樁納入強制商品檢驗，117年將進一步擴大至750瓩以下。目前累計核發31張強制性產品驗證（RPC）證書及93張自願性產品驗證（VPC）證書。",
+      "publication_date_raw": "Wed, 09 Sep 2026 12:10:46 +0800",
+      "publication_date_iso": "2026-09-09T04:10:46.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090105.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "新台幣午盤升4分 暫收31.495元",
+      "description": "（中央社台北9日電）台北外匯市場新台幣兌美元今天中午暫收31.495元，升4分，成交金額8.73億美元。",
+      "publication_date_raw": "Wed, 09 Sep 2026 12:06:40 +0800",
+      "publication_date_iso": "2026-09-09T04:06:40.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090102.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "全台待售新成屋突破11.2萬宅4年增逾6成 重劃區壓力升",
+      "description": "（中央社記者潘姿羽台北9日電）房市降溫，市場賣壓持續累積。中信房屋引用內政部統計指出，全台待售新成屋宅數從2021年第4季的6萬9721宅，一路攀升至2025年第4季的11萬2501宅，4年增加4萬2780宅，增幅高達61.4%，去化壓力明顯升高。",
+      "publication_date_raw": "Wed, 09 Sep 2026 11:12:23 +0800",
+      "publication_date_iso": "2026-09-09T03:12:23.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090066.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "台股盤中漲逾400點 PCB、CPO族群走強",
+      "description": "（中央社記者何秀玲台北9日電）台股今天開高走高，盤中一度上漲442點，最高來到47548.26點，權王台積電盤中最高2490元，上漲20元；印刷電路板（PCB）、共同封裝光學（CPO）等族群表現較強，金融類股則走弱。",
+      "publication_date_raw": "Wed, 09 Sep 2026 11:07:14 +0800",
+      "publication_date_iso": "2026-09-09T03:07:14.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090062.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "台股量能攀高 集保成交資料處理容量提升逾30%",
+      "description": "（中央社記者潘智義台北9日電）台灣集中保管結算所今天表示，股市日均成交值站穩兆元關卡，近月台股出現單日最大成交筆數1152萬餘筆，已達歷史天量，雖距系統處理量能仍有不小差距，但已預先透過優化運算程式與資料庫維護架構，將系統成交資料的最大處理容量提升30%以上。",
+      "publication_date_raw": "Wed, 09 Sep 2026 10:41:59 +0800",
+      "publication_date_iso": "2026-09-09T02:41:59.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090055.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "LIV聯賽聲請破產保護 沙國PIF撤資後尋求重整",
+      "description": "（中央社洛杉磯8日綜合外電報導）職業高爾夫巡迴賽LIV聯賽今天宣布，已在美國聲請第11章破產保護，並計劃利用沙烏地阿拉伯公共投資基金（PIF）提供的4960萬美元貸款進行業務重組。",
+      "publication_date_raw": "Wed, 09 Sep 2026 10:17:37 +0800",
+      "publication_date_iso": "2026-09-09T02:17:37.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/aopl/202609090045.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "威瑞森通訊砸數十億美元擴展光纖 攜康寧布局AI網路",
+      "description": "（中央社紐約8日綜合外電報導）美國電信業者威瑞森通訊今天指出，已與特殊玻璃製造商康寧簽署高密度光纖供應協議。隨著威瑞森加速擴展寬頻網路，並強化網路基礎設施以支援人工智慧（AI）運算需求，雙方進一步深化合作。",
+      "publication_date_raw": "Wed, 09 Sep 2026 09:45:26 +0800",
+      "publication_date_iso": "2026-09-09T01:45:26.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/ait/202609090040.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "中國插頭新規激勵 建通8月營收年增75%創歷史次高",
+      "description": "（中央社記者曾仁凱台北9日電）端子廠建通精密受惠中國新型國標半絕緣插頭強制新規轉換倒數，市場拉貨與詢問度急升，公布8月營收新台幣4.38億元，月增1.32%，較去年同期大幅成長75.65%，創單月營收歷史次高。",
+      "publication_date_raw": "Wed, 09 Sep 2026 09:25:19 +0800",
+      "publication_date_iso": "2026-09-09T01:25:19.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090037.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "台股早盤漲逾300點 站上47400點",
+      "description": "（中央社記者何秀玲台北9日電）台股今天回神，開高走高，加權指數一度上漲逾300點，早盤最高為47408.03點，站上47400點。權王台積電上漲15元，最高來到2485元。",
+      "publication_date_raw": "Wed, 09 Sep 2026 09:17:15 +0800",
+      "publication_date_iso": "2026-09-09T01:17:15.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090035.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "新台幣開盤升2.5分 為31.51元",
+      "description": "（中央社台北9日電）台北外匯市場新台幣兌美元匯率今天以31.51元開盤，升2.5分。",
+      "publication_date_raw": "Wed, 09 Sep 2026 09:05:11 +0800",
+      "publication_date_iso": "2026-09-09T01:05:11.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090033.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "台股開盤漲36.96點",
+      "description": "（中央社台北9日電）台北股市今天開盤漲36.96點，加權股價指數為47142.74點，成交金額新台幣85.25億元。1150909",
+      "publication_date_raw": "Wed, 09 Sep 2026 09:04:08 +0800",
+      "publication_date_iso": "2026-09-09T01:04:08.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090032.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "福斯220億美元收購Roku 美司法部擴大調查",
+      "description": "（中央社華盛頓8日綜合外電報導）美國新聞網站Semafor今天引述知情人士報導，美國司法部正在擴大對福斯（Fox）以220億美元收購串流平台Roku交易案的反壟斷調查。",
+      "publication_date_raw": "Wed, 09 Sep 2026 09:00:06 +0800",
+      "publication_date_iso": "2026-09-09T01:00:06.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/aopl/202609090031.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "加拿大報復性關稅生效 美加貿易戰再升溫",
+      "description": "（中央社渥太華8日綜合外電報導）加拿大對美國商品祭出的報復性關稅8日正式生效，讓這場持續18個月的貿易戰持續升溫，也促使加拿大總理卡尼（Mark Carney）呼籲進一步降低對最大貿易夥伴美國的依賴。",
+      "publication_date_raw": "Wed, 09 Sep 2026 08:37:53 +0800",
+      "publication_date_iso": "2026-09-09T00:37:53.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/aopl/202609090025.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "美股多收黑費半獨強 投顧：台股47000點攻防成焦點",
+      "description": "（中央社記者何秀玲台北9日電）中東局勢緊張壓抑投資人情緒，美股多收低，費城半導體指數獨強，台積電ADR上漲2.3%，輝達下跌2.1%。投顧指出，台股目前面臨歷史高檔區壓力，市場並聚焦本週將公布的美國8月消費者物價指數（CPI）；今天盤勢觀察47000點關卡能否守穩，以及權值股表現。",
+      "publication_date_raw": "Wed, 09 Sep 2026 08:27:49 +0800",
+      "publication_date_iso": "2026-09-09T00:27:49.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202609090023.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+        "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+        "bytes": 12917
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "儒億擬10月上旬上櫃 轉投資印尼合資廠出貨助獲利",
+      "description": "汽車零組件供應商儒億預計10月上旬掛牌上櫃，董事長吳國禎表示，轉投資印尼合資公司AJI車燈出貨佳有助獲利表現，預估儒億訂...",
+      "publication_date_raw": "Wed, 09 Sep 2026 16:55:17 +0800",
+      "publication_date_iso": "2026-09-09T08:55:17.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744362",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "工研院攜手SMF 深化台灣與新加坡產業合作",
+      "description": "工研院今天表示，集結15家台灣廠商前往新加坡，參加醫療器材與醫療科技展MFA，並與新加坡製造商總會（SMF）簽署合作備忘...",
+      "publication_date_raw": "Wed, 09 Sep 2026 16:54:32 +0800",
+      "publication_date_iso": "2026-09-09T08:54:32.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744359",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "車用照明大廠儒億瞄準汽車智能商機 預計10月上櫃掛牌",
+      "description": "Tier1汽車零組件供應商儒億（6604）於9月10日舉辦上櫃前業績發表會，預計在10月上櫃掛牌。",
+      "publication_date_raw": "Wed, 09 Sep 2026 16:48:58 +0800",
+      "publication_date_iso": "2026-09-09T08:48:58.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744346",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "台達電8月營收創歷史第3高 光寶科登逾8年新高",
+      "description": "AI資料中心大量建置推升高功率電源需求，電源雙雄台達電、光寶科今天公布8月營收，分別創下歷史第3高與逾8年新高",
+      "publication_date_raw": "Wed, 09 Sep 2026 16:31:40 +0800",
+      "publication_date_iso": "2026-09-09T08:31:40.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744291",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "佳和實業參與環境部產品數位護照試行 提前因應歐盟 DPP 趨勢",
+      "description": "佳和實業（1449）參與環境部資源循環署推動的產品數位護照（Digital Product Passport, DPP）試行，9月7日「產品數位護照成果發表會暨產業論壇」獲頒試行業者感謝狀。隨著歐盟持續推動數位產品護照制度，佳和也藉由此次試行，提前累積紡織產品資訊管理與供應鏈追溯經驗。",
+      "publication_date_raw": "Wed, 09 Sep 2026 16:23:35 +0800",
+      "publication_date_iso": "2026-09-09T08:23:35.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744268",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "Google：AI 加速經驗累積 人才需具備學習敏捷度與韌性",
+      "description": "生成式人工智慧（AI）浪潮席捲全球，外界關注AI是否將全面取代人力。Google台灣總經理林雅芳今天表示，AI並非單純取...",
+      "publication_date_raw": "Wed, 09 Sep 2026 16:12:42 +0800",
+      "publication_date_iso": "2026-09-09T08:12:42.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744237",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "酷澎強調在台設立獨立法人 對保障消費者個資與法遵負責",
+      "description": "消基會9日針對Coupang酷澎2025年個資外洩事件，呼籲政府嚴格監管。Coupang酷澎指出，對2025年資料事件的處理，以及「資料在地化」與「消費者保護」之間的關係做出澄清。Coupang酷澎指出，保障消費者權益的關鍵，在於企業是否能在台灣承擔明確的法律責任，而非資料物理上的儲存地點。",
+      "publication_date_raw": "Wed, 09 Sep 2026 16:11:42 +0800",
+      "publication_date_iso": "2026-09-09T08:11:42.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744235",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "信評：AI 驅動台灣企業成長 未來投資降低風險仍可控",
+      "description": "中華信評指出，AI帶來的獲利成為台灣企業主要成長動能，供應鏈領先地位、供應鏈韌性、強健財務指標為3大信用支持因素；科技業...",
+      "publication_date_raw": "Wed, 09 Sep 2026 16:03:26 +0800",
+      "publication_date_iso": "2026-09-09T08:03:26.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744217",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "9月外送平台優惠 foodpanda「甜蜜蜜」獨家上線 Uber Eats最高折140元",
+      "description": "迎接9月開學與中秋檔期，兩大外送平台祭出多元折扣搶客。foodpanda主打韓流名廚料理與生鮮雜貨折抵，Uber Eats則強打指定餐點買1送1及會員專屬優惠，全面搶攻民眾秋季聚會商機。",
+      "publication_date_raw": "Wed, 09 Sep 2026 16:02:30 +0800",
+      "publication_date_iso": "2026-09-09T08:02:30.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744187",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "集邦：今年晶圓代工 Q2營收逼近534.9億美元續創新高",
+      "description": "集邦科技今日發布最新晶圓代工產業研究，2026年第2季全球前十大晶圓代工廠合計產值季增11.5%，接近534.9億美元，再創新高。成長動能主因AI人工智慧及高效能運算（ HPC）等晶片等先進製程持續供不應求，電源管理晶片（PMIC）/功率分散式元（Power discrete）等AI周邊IC需求同步增長，加上電視、PC/筆電等消費性供應鏈提前備貨效應延續，帶動部分成熟製程產能轉趨吃緊。",
+      "publication_date_raw": "Wed, 09 Sep 2026 15:59:38 +0800",
+      "publication_date_iso": "2026-09-09T07:59:38.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744195",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "OTOP20週年展售會登場 經部估創造逾2000萬商機",
+      "description": "經濟部今天舉辦OTOP（One Town One Product） 20週年展售會，集結全台百家城鄉業者，透過實體、授權...",
+      "publication_date_raw": "Wed, 09 Sep 2026 15:54:56 +0800",
+      "publication_date_iso": "2026-09-09T07:54:56.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744181",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "消基會籲個資在地化 酷澎：保障消費者權益不是看資料儲存地",
+      "description": "韓國電商酷澎2025年發生個資外洩事件，逾20萬名台灣用戶個資受影響。消費者文教基金會呼籲，跨國電商應將台灣客戶重要資料...",
+      "publication_date_raw": "Wed, 09 Sep 2026 15:54:31 +0800",
+      "publication_date_iso": "2026-09-09T07:54:31.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744178",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "研調：台積電第2季晶圓代工市占72.5%創新高穩居龍頭 擴大和三星差距",
+      "description": "研究機構最新數據顯示，台積電（2330）今年第2季全球晶圓代工市占率衝上72.5%，創下新高，穩居龍頭寶座同時進一步擴大和三星（Samsung）晶圓代工差距。",
+      "publication_date_raw": "Wed, 09 Sep 2026 15:49:47 +0800",
+      "publication_date_iso": "2026-09-09T07:49:47.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744156",
+      "link_kind": "original_article",
+      "related_stock_ids": [
+        "2330"
+      ],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "京鼎Q2營收創單季新高 AI浪潮延續下半年成長動能",
+      "description": "京鼎精密（3413）今（9）日受邀參加元大證券舉辦的「2026年第3季投資論壇」，說明公司近期營運概況及未來展望。2026年第2季合併營收達63億元，季增13.3%、年增21.1%，創單季歷史新高；上半年累計營收達118.61億元，較去年同期成長17.8%，同創歷年同期新高，單季及上半年營收均維持雙位數成長。展望下半年，隨著泰國春武里廠自7月起逐步放量，以及產品組合調整，下半年整體營運表現可望優於上半年。",
+      "publication_date_raw": "Wed, 09 Sep 2026 15:47:00 +0800",
+      "publication_date_iso": "2026-09-09T07:47:00.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744153",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "工研院院士：從四面向打造台灣成為全球可信賴的 AI 無人載具輸出國",
+      "description": "工研院院士們於院士會議中建言，台灣在無人載具領域已具備堅實的硬體優勢，儘早研議AI無人載具產業的基礎設施支持機制與政策布局，凝聚產業發展的優先政策方向，讓台灣成為全球可信賴的AI無人載具輸出國。",
+      "publication_date_raw": "Wed, 09 Sep 2026 15:42:32 +0800",
+      "publication_date_iso": "2026-09-09T07:42:32.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744138",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "中科5AI指標公司秀應用 局長許茂新：AI是招商投資主軸",
+      "description": "中科管理局今邀請是方電訊、超數科技、豪力輝工業、梃富公司及興友科技等5家指標性廠商，發表涵蓋「數位算力」、「智慧製造」以及「健康促進」三大範疇的最新技術與解決方案，展現積極輔導與引進AI技術、促進產業高值轉型的具體成果。",
+      "publication_date_raw": "Wed, 09 Sep 2026 15:41:52 +0800",
+      "publication_date_iso": "2026-09-09T07:41:52.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744135",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "風睿能源與星星電力再簽購售電協議 2028年轉供海廣風電綠電",
+      "description": "風睿能源（SRE）今天宣布與星星電力簽署企業購售電協議（CPPA），將旗下3-2期海廣風電（Formosa 6）部分綠電...",
+      "publication_date_raw": "Wed, 09 Sep 2026 15:37:44 +0800",
+      "publication_date_iso": "2026-09-09T07:37:44.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744127",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "工研院：台從人才等4面向 成可信賴無人載具輸出國",
+      "description": "工研院今天表示，院士認為台灣在無人載具領域已具備堅實的硬體優勢，應從人才、市場、法規、技術4大面向推進產業發展，讓台灣成...",
+      "publication_date_raw": "Wed, 09 Sep 2026 15:37:32 +0800",
+      "publication_date_iso": "2026-09-09T07:37:32.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744122",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "嘉里大榮法說會／聚焦高科技物流、醫藥物流挹注成長動能",
+      "description": "嘉里大榮物流（2608）9日舉行法人說明會，公布2026年上半年營運及財務表現。上半年營業收入62.12億元，較去年同期減少1.69%；營業毛利11.26億元，較去年同期減少1.19%；每股盈餘（EPS）0.96元，較去年同期1.01元減少4.95%。受到國際經貿環境變化導致貨量遞減，因此營收及獲利相較去年同期減少。為此，本公司啟動重整營運體系、建構完整物流服務鏈，於2026年8月3日取得嘉里國際物流100%股權，進一步串聯國內運輸、倉儲與國際物流服務，打造「國內物流＋國際物流」完整服務體系。",
+      "publication_date_raw": "Wed, 09 Sep 2026 15:37:31 +0800",
+      "publication_date_iso": "2026-09-09T07:37:31.000Z",
+      "publication_date_label": "2026-09-09(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9744120",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+        "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+        "bytes": 13371
+      }
+    }
+  ],
+  "quarantine": [],
+  "source_receipts": [
+    {
+      "path": "data/raw/278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c.txt",
+      "sha256": "278d6b5380e16b0c6b2a3991663222877508668b230409535c031762eca0a72c",
+      "bytes": 12917,
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "fetched_at": "2026-09-09T08:59:33.176Z"
+    },
+    {
+      "path": "data/raw/7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5.txt",
+      "sha256": "7839c8a7701146dc8a4b25973a95be4e2ce72fa90ca05ebd1d69f1ce43b443b5",
+      "bytes": 13371,
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "fetched_at": "2026-09-09T08:59:33.176Z"
+    }
+  ],
+  "gaps": [],
+  "complete": true,
+  "usable_article_count": 39,
+  "has_data_quality_gap": false
+}

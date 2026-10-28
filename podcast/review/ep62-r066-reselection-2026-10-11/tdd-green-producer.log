@@ -1,0 +1,20 @@
+✔ R066 same frozen pool ranks r7 Q2/Q3/Q4 without market retrieval (4.642059ms)
+✔ formal historical replay: missing new-seat source is UNKNOWN and cannot be skipped (20.834059ms)
+✔ R066 authority validates exact LF-inclusive owner line, scan and both policy bytes (24.760458ms)
+✔ R066 cannot authorize ep60 (0.9432ms)
+✔ R066 cannot authorize ep63 (0.5162ms)
+✔ R066 cannot authorize ep64 (0.531649ms)
+✔ invalid registration time 2026-10-12T01:00:00Z (0.41892ms)
+✔ invalid registration time 2026-10-12T01:00:01Z (0.180809ms)
+✔ invalid registration time 2026-10-10T00:00:00Z (0.721811ms)
+✔ invalid registration time invalid (0.74638ms)
+✔ R066 resolver and artifact routing exports exist before integration (5.708859ms)
+✔ candidate producer exports append-only preparation and HTML reselection (563.311669ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 861.885278

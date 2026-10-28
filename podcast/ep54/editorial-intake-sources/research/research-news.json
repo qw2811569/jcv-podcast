@@ -1,0 +1,1411 @@
+{
+  "version": "research-news/v1",
+  "episode": "ep54",
+  "as_of_date": "2026-09-11",
+  "as_of_date_label": "2026-09-11(Fri)",
+  "retrieved_at": "2026-09-11T09:46:17.695Z",
+  "retrieved_at_label": "2026-09-11(Fri)",
+  "retro_collected": false,
+  "request_fingerprint": "82eadd82354b5bcf983dc1491c253533014cfab2278b3b08ff09758610ac547d",
+  "selection_context": {
+    "coverage": "尚無本期研究池：準備完整 intake 候選聯集（含法說事件、强弱樣本與追蹤池）的財務；這份研究原料不是四象限預測，也不是全市場窮盡。",
+    "external_peers": [],
+    "source_refs": [
+      {
+        "path": "episode-registry.json",
+        "sha256": "f46a31bbbfb6989ab446ac2f799ce8ebe8fc88fbea91e12e1c12e021e6a7b903",
+        "bytes": 5383
+      },
+      {
+        "path": "ep54/editorial-intake.preclose.json",
+        "sha256": "fb1731dabc66dd3c177e186e1eee246ee83578b523f87569c6fb291d7926d767",
+        "bytes": 124168
+      },
+      {
+        "path": "ep54/editorial-intake.postclose-delta.json",
+        "sha256": "c3a8b539d9f3f9454a812d1f87a6b52256e92d8192e9bc8a415b9726e063b3db",
+        "bytes": 17685
+      }
+    ]
+  },
+  "stock_ids": [
+    {
+      "code": "1217",
+      "name": ""
+    },
+    {
+      "code": "1232",
+      "name": ""
+    },
+    {
+      "code": "1268",
+      "name": ""
+    },
+    {
+      "code": "1303",
+      "name": ""
+    },
+    {
+      "code": "1314",
+      "name": ""
+    },
+    {
+      "code": "1455",
+      "name": ""
+    },
+    {
+      "code": "1477",
+      "name": ""
+    },
+    {
+      "code": "1503",
+      "name": ""
+    },
+    {
+      "code": "1560",
+      "name": ""
+    },
+    {
+      "code": "1563",
+      "name": ""
+    },
+    {
+      "code": "1590",
+      "name": ""
+    },
+    {
+      "code": "1598",
+      "name": ""
+    },
+    {
+      "code": "1809",
+      "name": ""
+    },
+    {
+      "code": "2072",
+      "name": ""
+    },
+    {
+      "code": "2108",
+      "name": ""
+    },
+    {
+      "code": "2236",
+      "name": ""
+    },
+    {
+      "code": "2301",
+      "name": ""
+    },
+    {
+      "code": "2303",
+      "name": ""
+    },
+    {
+      "code": "2305",
+      "name": ""
+    },
+    {
+      "code": "2313",
+      "name": ""
+    },
+    {
+      "code": "2317",
+      "name": ""
+    },
+    {
+      "code": "2327",
+      "name": ""
+    },
+    {
+      "code": "2330",
+      "name": ""
+    },
+    {
+      "code": "2338",
+      "name": ""
+    },
+    {
+      "code": "2351",
+      "name": ""
+    },
+    {
+      "code": "2356",
+      "name": ""
+    },
+    {
+      "code": "2360",
+      "name": ""
+    },
+    {
+      "code": "2368",
+      "name": ""
+    },
+    {
+      "code": "2376",
+      "name": ""
+    },
+    {
+      "code": "2379",
+      "name": ""
+    },
+    {
+      "code": "2382",
+      "name": ""
+    },
+    {
+      "code": "2395",
+      "name": ""
+    },
+    {
+      "code": "2409",
+      "name": ""
+    },
+    {
+      "code": "2450",
+      "name": ""
+    },
+    {
+      "code": "2454",
+      "name": ""
+    },
+    {
+      "code": "2481",
+      "name": ""
+    },
+    {
+      "code": "2608",
+      "name": ""
+    },
+    {
+      "code": "2637",
+      "name": ""
+    },
+    {
+      "code": "2640",
+      "name": ""
+    },
+    {
+      "code": "2762",
+      "name": ""
+    },
+    {
+      "code": "2887",
+      "name": ""
+    },
+    {
+      "code": "2890",
+      "name": ""
+    },
+    {
+      "code": "2891",
+      "name": ""
+    },
+    {
+      "code": "2905",
+      "name": ""
+    },
+    {
+      "code": "3014",
+      "name": ""
+    },
+    {
+      "code": "3017",
+      "name": ""
+    },
+    {
+      "code": "3022",
+      "name": ""
+    },
+    {
+      "code": "3026",
+      "name": ""
+    },
+    {
+      "code": "3037",
+      "name": ""
+    },
+    {
+      "code": "3042",
+      "name": ""
+    },
+    {
+      "code": "3047",
+      "name": ""
+    },
+    {
+      "code": "3055",
+      "name": ""
+    },
+    {
+      "code": "3081",
+      "name": ""
+    },
+    {
+      "code": "3094",
+      "name": ""
+    },
+    {
+      "code": "3141",
+      "name": ""
+    },
+    {
+      "code": "3189",
+      "name": ""
+    },
+    {
+      "code": "3229",
+      "name": ""
+    },
+    {
+      "code": "3231",
+      "name": ""
+    },
+    {
+      "code": "3236",
+      "name": ""
+    },
+    {
+      "code": "3354",
+      "name": ""
+    },
+    {
+      "code": "3362",
+      "name": ""
+    },
+    {
+      "code": "3363",
+      "name": ""
+    },
+    {
+      "code": "3376",
+      "name": ""
+    },
+    {
+      "code": "3413",
+      "name": ""
+    },
+    {
+      "code": "3443",
+      "name": ""
+    },
+    {
+      "code": "3447",
+      "name": ""
+    },
+    {
+      "code": "3450",
+      "name": ""
+    },
+    {
+      "code": "3490",
+      "name": ""
+    },
+    {
+      "code": "3491",
+      "name": ""
+    },
+    {
+      "code": "3529",
+      "name": ""
+    },
+    {
+      "code": "3533",
+      "name": ""
+    },
+    {
+      "code": "3548",
+      "name": ""
+    },
+    {
+      "code": "3581",
+      "name": ""
+    },
+    {
+      "code": "3587",
+      "name": ""
+    },
+    {
+      "code": "3624",
+      "name": ""
+    },
+    {
+      "code": "3665",
+      "name": ""
+    },
+    {
+      "code": "3711",
+      "name": ""
+    },
+    {
+      "code": "3715",
+      "name": ""
+    },
+    {
+      "code": "3718",
+      "name": ""
+    },
+    {
+      "code": "4441",
+      "name": ""
+    },
+    {
+      "code": "4556",
+      "name": ""
+    },
+    {
+      "code": "4585",
+      "name": ""
+    },
+    {
+      "code": "4707",
+      "name": ""
+    },
+    {
+      "code": "4739",
+      "name": ""
+    },
+    {
+      "code": "4770",
+      "name": ""
+    },
+    {
+      "code": "4772",
+      "name": ""
+    },
+    {
+      "code": "4912",
+      "name": ""
+    },
+    {
+      "code": "4958",
+      "name": ""
+    },
+    {
+      "code": "4966",
+      "name": ""
+    },
+    {
+      "code": "4991",
+      "name": ""
+    },
+    {
+      "code": "5274",
+      "name": ""
+    },
+    {
+      "code": "5284",
+      "name": ""
+    },
+    {
+      "code": "5306",
+      "name": ""
+    },
+    {
+      "code": "5314",
+      "name": ""
+    },
+    {
+      "code": "5353",
+      "name": ""
+    },
+    {
+      "code": "5386",
+      "name": ""
+    },
+    {
+      "code": "5464",
+      "name": ""
+    },
+    {
+      "code": "5471",
+      "name": ""
+    },
+    {
+      "code": "5536",
+      "name": ""
+    },
+    {
+      "code": "5871",
+      "name": ""
+    },
+    {
+      "code": "6005",
+      "name": ""
+    },
+    {
+      "code": "6136",
+      "name": ""
+    },
+    {
+      "code": "6147",
+      "name": ""
+    },
+    {
+      "code": "6173",
+      "name": ""
+    },
+    {
+      "code": "6179",
+      "name": ""
+    },
+    {
+      "code": "6223",
+      "name": ""
+    },
+    {
+      "code": "6415",
+      "name": ""
+    },
+    {
+      "code": "6426",
+      "name": ""
+    },
+    {
+      "code": "6441",
+      "name": ""
+    },
+    {
+      "code": "6442",
+      "name": ""
+    },
+    {
+      "code": "6446",
+      "name": ""
+    },
+    {
+      "code": "6510",
+      "name": ""
+    },
+    {
+      "code": "6526",
+      "name": ""
+    },
+    {
+      "code": "6584",
+      "name": ""
+    },
+    {
+      "code": "6613",
+      "name": ""
+    },
+    {
+      "code": "6620",
+      "name": ""
+    },
+    {
+      "code": "6655",
+      "name": ""
+    },
+    {
+      "code": "6669",
+      "name": ""
+    },
+    {
+      "code": "6721",
+      "name": ""
+    },
+    {
+      "code": "6739",
+      "name": ""
+    },
+    {
+      "code": "6861",
+      "name": ""
+    },
+    {
+      "code": "6872",
+      "name": ""
+    },
+    {
+      "code": "6890",
+      "name": ""
+    },
+    {
+      "code": "6902",
+      "name": ""
+    },
+    {
+      "code": "6907",
+      "name": ""
+    },
+    {
+      "code": "6937",
+      "name": ""
+    },
+    {
+      "code": "6965",
+      "name": ""
+    },
+    {
+      "code": "7703",
+      "name": ""
+    },
+    {
+      "code": "7740",
+      "name": ""
+    },
+    {
+      "code": "7750",
+      "name": ""
+    },
+    {
+      "code": "7768",
+      "name": ""
+    },
+    {
+      "code": "7786",
+      "name": ""
+    },
+    {
+      "code": "7788",
+      "name": ""
+    },
+    {
+      "code": "7799",
+      "name": ""
+    },
+    {
+      "code": "7828",
+      "name": ""
+    },
+    {
+      "code": "8028",
+      "name": ""
+    },
+    {
+      "code": "8046",
+      "name": ""
+    },
+    {
+      "code": "8086",
+      "name": ""
+    },
+    {
+      "code": "8089",
+      "name": ""
+    },
+    {
+      "code": "8096",
+      "name": ""
+    },
+    {
+      "code": "8103",
+      "name": ""
+    },
+    {
+      "code": "8227",
+      "name": ""
+    },
+    {
+      "code": "8299",
+      "name": ""
+    },
+    {
+      "code": "8431",
+      "name": ""
+    },
+    {
+      "code": "8916",
+      "name": ""
+    },
+    {
+      "code": "9910",
+      "name": ""
+    },
+    {
+      "code": "9917",
+      "name": ""
+    },
+    {
+      "code": "9921",
+      "name": ""
+    }
+  ],
+  "coverage": [
+    {
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "publisher": "中央社",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 20,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 0,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    },
+    {
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "publisher": "經濟日報",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 20,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 0,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    }
+  ],
+  "articles": [
+    {
+      "source": "中央社",
+      "title": "守金庫憲兵遭爆簽賭 央行：有多重安控黃金安全無虞",
+      "description": "（中央社記者潘姿羽台北11日電）媒體報導，駐守在新北烏來中央銀行文園金庫憲兵連爆集體簽賭，文園庫黃金安全堪憂。央行今天發布2點說明，強調已經掌握相關訊息，文園庫區設有層層安全監控機制，現有庫儲黃金安全無虞。",
+      "publication_date_raw": "Fri, 11 Sep 2026 17:19:04 +0800",
+      "publication_date_iso": "2026-09-11T09:19:04.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110233.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "關稅淡化及經濟成長帶動 業者樂觀看待車市",
+      "description": "（中央社記者鍾榮峰台北11日電）台灣賓士總裁賴恩凱（Mark Raine）今天表示，9月預期銷售表現佳，第4季成長可期，今年銷售可較2025年成長，關稅影響漸淡化。展望2027年，他預期台灣經濟持續成長和車市穩健等因素帶動，樂觀看待明年車市表現。",
+      "publication_date_raw": "Fri, 11 Sep 2026 17:01:30 +0800",
+      "publication_date_iso": "2026-09-11T09:01:30.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110218.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "華碩布局次世代智慧醫療資訊平台 拚3年導入20家醫院",
+      "description": "（中央社記者吳家豪台北11日電）電腦品牌廠華碩近年積極拓展智慧醫療版圖，鎖定醫護缺工痛點，開發次世代智慧醫療資訊平台xHIS與智慧指揮中樞平台Maestro，目標3年內將xHIS服務導入20家醫院；海外布局配合政府新南向政策，已與泰國、菲律賓等東南亞市場展開洽談。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:48:21 +0800",
+      "publication_date_iso": "2026-09-11T08:48:21.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110214.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "美加貿易戰升級 加拿大民眾忍高物價堅定抗美",
+      "description": "（中央社記者程愛芬溫哥華10日專電）美國和加拿大的貿易戰升級，雙方關稅不斷疊加，商品價格水漲船高，但加拿大人普遍表示堅定支持總理卡尼的政策，願意咬牙抵抗美國，相信會苦盡甘來。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:36:00 +0800",
+      "publication_date_iso": "2026-09-11T08:36:00.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/aopl/202609110204.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "財部放寬勞工福利及文教設施促參重大範圍 民間投資估逾11億",
+      "description": "（中央社記者呂晏慈台北11日電）財政部今天發布修正規定，增加「勞工福利設施」及「文教設施」重大公共建設範圍，預計全台將有5案可適用，民間投資金額逾新台幣11億元，可享相關租稅優惠。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:23:56 +0800",
+      "publication_date_iso": "2026-09-11T08:23:56.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110202.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "政院副署無人機條例 經部：攜手國防部共推產業發展",
+      "description": "（中央社記者曾筠庭台北11日電）針對行政院已副署立法院三讀通過的「強化國防自主暨無人載具產業發展條例」，經總統公布。經濟部今天表示，未來將與國防部攜手，積極推動無人載具產業發展，同時也希望未來相關預算編列能獲得各界支持。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:20:49 +0800",
+      "publication_date_iso": "2026-09-11T08:20:49.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110199.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "8月總稅收1982億年增28.9% 證交稅540億連13紅",
+      "description": "（中央社記者呂晏慈台北11日電）財政部今天公布8月全國賦稅收入新台幣1982億元，年增28.9%；代表股市交易動能的證券交易稅8月實徵540億元、年增94.5%，已是連續13個月正成長。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:10:39 +0800",
+      "publication_date_iso": "2026-09-11T08:10:39.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110194.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "新台幣貶9分 收31.638元",
+      "description": "（中央社台北11日電）台北外匯市場新台幣兌美元今天收盤收31.638元，貶9分，成交金額29.38億美元。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:05:30 +0800",
+      "publication_date_iso": "2026-09-11T08:05:30.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110190.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "日月光向牧德購買AOI和AVI機器設備 因應產能擴充",
+      "description": "（中央社記者鍾榮峰台北11日電）半導體封測大廠日月光投控財務長董宏思透過重大訊息說明會表示，子公司日月光半導體董事會決議通過，向關聯企業牧德科技購入自動光學檢測（AOI）及自動外觀檢測（AVI）等機器設備，因應日月光半導體產能擴充需求。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:02:24 +0800",
+      "publication_date_iso": "2026-09-11T08:02:24.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110187.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "產險業推AI應用 導入汽車險承保勘車作業",
+      "description": "（中央社記者呂晏慈台北11日電）AI在產險業的應用逐漸增加，新安東京海上產險今天表示，已於汽車險承保勘車作業運用AI技術輔助進行車輛辨識、異常案件辨識及風險分析，提升整體核保品質及效率；同時也以AI賦能擴展至企業風險管理服務，助力客戶從「事後補償」走向「事前預防」。",
+      "publication_date_raw": "Fri, 11 Sep 2026 15:59:18 +0800",
+      "publication_date_iso": "2026-09-11T07:59:18.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110184.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "全台首例 幣託攜手王道銀啟動企業穩定幣跨境收款服務",
+      "description": "（中央社記者呂晏慈台北11日電）幣託集團（BitoGroup）今天宣布啟動企業級穩定幣結算方案「Bito.ONE」先導計畫，王道銀行選定幣託建置機構級穩定幣結算服務，為全台首家把穩定幣跨境收款整合至企網銀平台的銀行，期能協助解決企業在跨境貿易過程中的穩定幣收款需求。",
+      "publication_date_raw": "Fri, 11 Sep 2026 15:45:05 +0800",
+      "publication_date_iso": "2026-09-11T07:45:05.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110178.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "馬來西亞工業4.0智慧製造 台灣科技業擴大布局",
+      "description": "（中央社記者黃自強吉隆坡11日專電）從依照指令重複作業，到結合人工智慧（AI）、感測器、視覺與控制系統，馬來西亞工廠裡的機械手臂正逐步超越傳統自動化角色；工業4.0帶動設備、數據與生產流程加速整合，機械手臂成為智慧製造重要一環。台灣科技業者因應這波轉型需求，擴大當地布局。",
+      "publication_date_raw": "Fri, 11 Sep 2026 15:28:43 +0800",
+      "publication_date_iso": "2026-09-11T07:28:43.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110168.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "三大法人賣超台股1123.72億元",
+      "description": "（中央社台北11日電）台股今天跌755.64點，收在46184.85點，成交值新台幣7219.08億元。三大法人外資及陸資賣超、投信買超、自營商賣超，合計賣超1123.72億元。",
+      "publication_date_raw": "Fri, 11 Sep 2026 15:11:26 +0800",
+      "publication_date_iso": "2026-09-11T07:11:26.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110160.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "油價與公債殖利率攀升 科技股領跌日股收黑",
+      "description": "（中央社東京11日綜合外電報導）華爾街股巿下跌，人工智慧（AI）及晶片類股面臨賣壓，拖累大盤。油價上漲、全球公債殖利率飆升，加重市場不安情緒，日本股市今天走跌。",
+      "publication_date_raw": "Fri, 11 Sep 2026 15:10:24 +0800",
+      "publication_date_iso": "2026-09-11T07:10:24.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110159.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "微軟擬擴充資料中心容量 2032年前增至3倍達38GW",
+      "description": "（中央社華盛頓州雷孟10日綜合外電報導）路透社今天引述彭博報導指出，知情人士透露，微軟（Microsoft）計劃在2032年前將資料中心容量擴大至約38GW（gigawatt，百萬瓩），規模為目前的3倍以上。",
+      "publication_date_raw": "Fri, 11 Sep 2026 15:03:13 +0800",
+      "publication_date_iso": "2026-09-11T07:03:13.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110154.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "台電公開海域生態數據 逾30年資料明年上架TBIA平台",
+      "description": "（中央社記者曾筠庭台北11日電）台電表示，今天與台灣生物多樣性資訊聯盟委員會（TBIA）簽署合作意向（MOA），將陸續公開累積逾30年的海域生態監測數據，預計明年起上架TBIA整合平台，供各界查詢及應用，盼讓長期累積的生態調查成果擴大資訊共享，促進海洋生態保育及永續研究。",
+      "publication_date_raw": "Fri, 11 Sep 2026 14:51:09 +0800",
+      "publication_date_iso": "2026-09-11T06:51:09.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110152.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "美公布CPI前市場陷觀望 台股跌755點力守月線",
+      "description": "（中央社記者潘智義台北11日電）油價攀高引發通膨疑慮，美股齊跌，市場憂心今晚美國公布消費者物價指數（CPI）加深通膨預期，美國聯準會（Fed）下週召開利率會議前，市場明顯呈現觀望氣氛，台股今天盤中跌近千點，收盤跌755.64點，力守月線46025點之上。",
+      "publication_date_raw": "Fri, 11 Sep 2026 14:48:07 +0800",
+      "publication_date_iso": "2026-09-11T06:48:07.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110151.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "全球長債殖利率高 新加坡憑避風港優勢吸國際資金",
+      "description": "（中央社記者吳昇鴻新加坡11日專電）全球長債殖利率走高，投資人要求更高報酬率。對金融市場成熟的新加坡而言，新幣具備「穩定」與「安全避風港」優勢；憑藉政經環境的韌性，新加坡持續鞏固其吸引並留住國際資金的核心配置價值。",
+      "publication_date_raw": "Fri, 11 Sep 2026 14:26:49 +0800",
+      "publication_date_iso": "2026-09-11T06:26:49.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/aopl/202609110143.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "9月電子期跌 金融期漲",
+      "description": "（中央社台北11日電）台北股市今天下跌755.64點，收46184.85點。9月電子期收2910.25點，下跌47.45點，逆價差4.41點；9月金融期收3555.60點，上漲36.40點，逆價差0.1點。",
+      "publication_date_raw": "Fri, 11 Sep 2026 14:01:27 +0800",
+      "publication_date_iso": "2026-09-11T06:01:27.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110133.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "9月台股期指跌651點",
+      "description": "（中央社台北11日電）台北股市今天終場跌755.64點，收46184.85點。9月台指期以46218點作收，下跌651點，與現貨相較，正價差33.15點。",
+      "publication_date_raw": "Fri, 11 Sep 2026 13:58:25 +0800",
+      "publication_date_iso": "2026-09-11T05:58:25.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202609110132.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+        "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+        "bytes": 13552
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "黑石再加碼投資算力 預估提高 Google TPU 採購量",
+      "description": "據外媒報導，黑石預計即將採購的Google張量處理單元（TPU）數量，將遠高於今年5月宣布與Google成立合資公司時披露的規模。法人看好，隨著TPU需求量持續擴大，鴻海（2317）、廣達（2382）、英業達（2356）、光聖（6442）等台廠供應鏈將有望受惠。",
+      "publication_date_raw": "Fri, 11 Sep 2026 17:25:23 +0800",
+      "publication_date_iso": "2026-09-11T09:25:23.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9749098",
+      "link_kind": "original_article",
+      "related_stock_ids": [
+        "2317",
+        "2356",
+        "2382",
+        "6442"
+      ],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "關稅淡化及經濟成長帶動 業者樂觀看待車市",
+      "description": "台灣賓士總裁賴恩凱（Mark Raine）今天表示，9月預期銷售表現佳，第4季成長可期，今年銷售可較2025年成長，關稅...",
+      "publication_date_raw": "Fri, 11 Sep 2026 17:12:46 +0800",
+      "publication_date_iso": "2026-09-11T09:12:46.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9749069",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "華碩布局次世代智慧醫療資訊平台 拚3年導入20家醫院",
+      "description": "電腦品牌廠華碩近年積極拓展智慧醫療版圖，鎖定醫護缺工痛點，開發次世代智慧醫療資訊平台xHIS與智慧指揮中樞平台Maest...",
+      "publication_date_raw": "Fri, 11 Sep 2026 17:01:04 +0800",
+      "publication_date_iso": "2026-09-11T09:01:04.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9749048",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "彩晶高層異動 總座陳盛中辭職、董座焦佑麒暫代",
+      "description": "面板廠彩晶（6116）11日公告高層人事異動，總經理陳盛中辭職，職缺由董事長焦佑麒暫代，新任總經理待董事會通過任命後另行公告。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:33:27 +0800",
+      "publication_date_iso": "2026-09-11T08:33:27.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748978",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "ICAA 會員大會登場 呂谷清：AI 產業落地已變成未來重要商業模式",
+      "description": "智慧產業電腦物聯網協會（ICAA）11日舉行今年第3季會員聯誼大會，ICAA理事長暨工業電腦廠融程電（3416）董事長呂谷清指出，AI產業的落地，已變成我們未來一個很重要的商業模式，能夠產生比較多的商業模式跟價值。此外，雖然現在記憶體價格不便宜，導致大家未來挑戰很大，但這是危機也是契機。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:31:41 +0800",
+      "publication_date_iso": "2026-09-11T08:31:41.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748972",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "iPhone 18 Pro 頭香 現身中華電信東區門市 開賣還要等一周",
+      "description": "蘋果iPhone 18 Pro系列新機將於9月18日（下周五）開賣，距離開賣倒數一周，已經有果粉開始排隊，據了解，首位頭香姊10日已經現身中華電信（2412）東區門市，預估得排上超過七天七夜，才能買到最新iPhone。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:19:14 +0800",
+      "publication_date_iso": "2026-09-11T08:19:14.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748942",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "日月光向牧德購買 AOI 和 AVI 機器設備 因應產能擴充",
+      "description": "半導體封測大廠日月光投控財務長董宏思透過重大訊息說明會表示，子公司日月光半導體董事會決議通過，向關聯企業牧德科技購入自動...",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:13:12 +0800",
+      "publication_date_iso": "2026-09-11T08:13:12.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748931",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "賓士 S-Class 旗艦大改款來台499萬元起 拚高階車市",
+      "description": "台灣賓士旗艦房車S-Class大改款正式在台上市，售價499萬元起，最高達855萬元，共推出四款車型，鎖定高階豪華房車市場。全新S-Class此次迎來單一世代史上最全面升級，約2,700個零件更新，超過全車零件50%，從外觀、數位科技、安全到乘坐舒適性全面進化，台灣賓士看好高階車市場需求，持續以旗艦車款穩住豪華品牌市場地位。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:11:04 +0800",
+      "publication_date_iso": "2026-09-11T08:11:04.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748923",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "台灣大攜智寶打造《電鋸甜心》系列新作 將登東京電玩展",
+      "description": "台灣大哥大（3045）11日宣布，與智寶（7824）戰略合作推進至新里程碑，共同製作開發的《電鋸甜心》系列全新作品，將於9月17日登上2026東京電玩展。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:10:14 +0800",
+      "publication_date_iso": "2026-09-11T08:10:14.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748920",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "系微總部遷址內湖 深化研發與客戶協作",
+      "description": "系微（6231）11日宣布，總部自2026年9月16日起遷至台北市內湖區新明路323號12樓「金矽谷25」。新址整合為產品、營運與部分研發團隊；原建國北路辦公室則轉型為研發據點形成北市雙據點布局。",
+      "publication_date_raw": "Fri, 11 Sep 2026 16:02:33 +0800",
+      "publication_date_iso": "2026-09-11T08:02:33.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748904",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "日月光擴充產能 斥資3.34億元向牧德採購檢測設備",
+      "description": "封測龍頭日月光投控（3711）11日宣布，子公司日月光半導體董事會決議向關聯企業牧德（3563）購入自動光學檢測（AOI）、自動外觀檢測（AVI）等機器設備，以因應業務成長及產能擴充需求，累計過去一年及未來交易金額為新台幣3.34億元，交易金額均未含稅。",
+      "publication_date_raw": "Fri, 11 Sep 2026 15:58:48 +0800",
+      "publication_date_iso": "2026-09-11T07:58:48.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748887",
+      "link_kind": "original_article",
+      "related_stock_ids": [
+        "3711"
+      ],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "日本人氣雜貨「3COINS」登台 momo 成全台獨家官方線上通路",
+      "description": "台灣人對日本的消費熱度持續升高，根據日本觀光廳統計，2026年上半年台灣旅客赴日消費總額約1,504億元，高居全球各國及地區之冠，日本商品也早已從旅行採買，走進台灣消費者的日常生活。看準日系生活與時尚需求，富邦媒（8454）旗下momo購物網9月12日起成為日本人氣生活雜貨品牌「3COINS」全台獨家官方線上通路；日本潮流品牌「BEAMS」亦於9月進駐開設官方旗艦館，從生活雜貨、服飾潮流到更多日本選品，持續擴大日系商品供給，讓消費者不用飛日本，也能更方便選購人氣日本好物。",
+      "publication_date_raw": "Fri, 11 Sep 2026 15:57:23 +0800",
+      "publication_date_iso": "2026-09-11T07:57:23.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748885",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "SCFI 運價指數連7漲、周漲幅2% 北美線續旺",
+      "description": "中東戰火再起、再加上巴拿馬繼續缺水、中國大陸十一長假，三大利多有望繼續推升北美運價走強，最新一期上海集裝箱出口(SCFI)運價指數於11日出爐連7漲，指數上漲72.13點至3,662.18點，周漲幅2%；北美航線續旺，東南亞航線也上漲13.1%。",
+      "publication_date_raw": "Fri, 11 Sep 2026 15:53:28 +0800",
+      "publication_date_iso": "2026-09-11T07:53:28.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748875",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "日月光半導體向牧德購入機器設備",
+      "description": "全球封測龍頭日月光投控（3711）11日召開重大訊息說明記者會，財務長董宏思說明董事會決議，旗下日月光半導體製造將向關聯企業牧德（3563）科技採購自動光學檢測（AOI）、自動外觀檢測（AVI）等機器設備，交易金額合計達新台幣3億3,429萬7,000元，主要因應產能擴充需求。",
+      "publication_date_raw": "Fri, 11 Sep 2026 15:49:37 +0800",
+      "publication_date_iso": "2026-09-11T07:49:37.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748863",
+      "link_kind": "original_article",
+      "related_stock_ids": [
+        "3711"
+      ],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "雄獅拿下國內第一！首家上市旅行社通過 BSI 最新版資安驗證",
+      "description": "雄獅（2731）旅行社11日宣布已於今年獲全球具公信力的國際標準驗證機構「英國標準協會BSI」審核通過，成為國內第一家取得BSI「ISO／IEC 27001：2022」最新版資訊安全管理系統驗證的上市旅行社，並於11日舉行授證儀式。",
+      "publication_date_raw": "Fri, 11 Sep 2026 15:33:10 +0800",
+      "publication_date_iso": "2026-09-11T07:33:10.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748837",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "禾榮科股價衝破400元 明年營運可能跳躍式成長 「BNCT」在紅什麼？",
+      "description": "漢民集團投資成立禾榮科（7799）近日召開法說會，總經理沈孝廉對外說明營運展望。禾榮科發展的加速器型硼中子捕獲治療（AB-BNCT）設備繼多項機台已推廣至台北榮總、南京明基等六家醫學中心，除了北榮明年第2季開始營運，搭配的治療性藥物BPA也鎖定今年底取得藥證為目標。",
+      "publication_date_raw": "Fri, 11 Sep 2026 14:44:53 +0800",
+      "publication_date_iso": "2026-09-11T06:44:53.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748711",
+      "link_kind": "original_article",
+      "related_stock_ids": [
+        "7799"
+      ],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "iPhone 18 Pro 將開賣！ 中華電信砸逾170萬祭首賣優惠",
+      "description": "中華電信（2412）11日宣布「iPhone 18 Pro系列新機首賣會」將於9月18日（五）假台北東區服務中心舉辦，今年新機首賣活動，邀請全台果粉線上登記享優惠，將抽出最新iPhone 18 Pro Max。",
+      "publication_date_raw": "Fri, 11 Sep 2026 14:18:23 +0800",
+      "publication_date_iso": "2026-09-11T06:18:23.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748665",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "從會用 AI 到會教 AI 鴻海教育基金會攜手台師大推動高中 AI 課程落地",
+      "description": "生成式 AI席捲社會，AI 教育也需要加快腳步。鴻海（2317）旗下鴻海教育基金會攜手國立台灣師範大學電機工程學系分別在台北、台中舉辦「高中開設人工智慧課程暑期教師培訓工作坊」，其中台中場並與台中市政府教育局共同辦理，協助高中職教師將 AI 從科技概念轉化為真正能帶進課堂的學習內容。",
+      "publication_date_raw": "Fri, 11 Sep 2026 14:12:07 +0800",
+      "publication_date_iso": "2026-09-11T06:12:07.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748649",
+      "link_kind": "original_article",
+      "related_stock_ids": [
+        "2317"
+      ],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "伊雲谷布局企業級 AI 新版圖 3大支柱搶攻商機",
+      "description": "看準企業人工智慧（AI）應用進入新階段，伊雲谷數位科技今天表示，整合旗下多元技術、產品與服務量能，布局企業級AI新版圖，...",
+      "publication_date_raw": "Fri, 11 Sep 2026 14:08:45 +0800",
+      "publication_date_iso": "2026-09-11T06:08:45.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748638",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "IG推搜尋提醒 青少年重複查自我傷害字詞將通知家長",
+      "description": "隨著新學期展開，青少年面對課業與人際壓力難免出現情緒起伏。社群平台Meta宣布在台灣推出全新「家長搜尋提醒」功能，當青少...",
+      "publication_date_raw": "Fri, 11 Sep 2026 13:30:46 +0800",
+      "publication_date_iso": "2026-09-11T05:30:46.000Z",
+      "publication_date_label": "2026-09-11(Fri)",
+      "link": "https://money.udn.com/money/story/5612/9748547",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+        "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+        "bytes": 13935
+      }
+    }
+  ],
+  "quarantine": [],
+  "source_receipts": [
+    {
+      "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+      "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+      "bytes": 13552,
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "fetched_at": "2026-09-11T09:46:17.695Z"
+    },
+    {
+      "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+      "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+      "bytes": 13935,
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "fetched_at": "2026-09-11T09:46:17.695Z"
+    }
+  ],
+  "gaps": [],
+  "complete": true,
+  "usable_article_count": 40,
+  "has_data_quality_gap": false
+}

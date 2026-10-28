@@ -1,0 +1,17 @@
+{
+  "check": {
+    "status": "PASS",
+    "revision": 13,
+    "stateSha256": "d2bc5389029ef8ad98a593cdba14e6b7efc15bb46dbfd3cd2ba0d593e50ad3f7",
+    "root": "/home/chenkuichen/.config/jcv-development",
+    "verifiedAt": "2026-10-09T04:02:27.104617+00:00"
+  },
+  "cwd": "/home/chenkuichen/app/jcv-podcast",
+  "repo": "/home/chenkuichen/app/jcv-podcast",
+  "HEAD": "a7471f0775acc0d5bda64bf7e543c339afece032",
+  "hostname": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "native_metadata": {
+    "instance": "jcv-code-dev",
+    "project": "serious-courage-498515-g0"
+  }
+}

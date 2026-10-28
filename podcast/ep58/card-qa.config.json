@@ -1,0 +1,91 @@
+{
+  "schema_version": 2,
+  "_comment": "本集三組圖卡各綁對應 scope；下週族群風向草稿仍須先有正式 Q1 issuance／process settlement 與 frozen calls 才能過 release QA。原始網站存為 raw，不當成公開卡面。",
+  "scopes": {
+    "friday_carousel": {
+      "allowed_canvas": [[1080, 1080]],
+      "required_full_names": ["頎邦", "漢達", "原相", "嘉澤", "立隆電", "台燿", "欣興", "臻鼎-KY", "緯穎", "新應材"],
+      "forbidden_words": ["建議買", "可以買", "跟著我", "進場訊號", "目標價", "明牌", "原公開名單待核對", "非正式試算"],
+      "required_phrases": ["下週", "誰先表態", "非投資建議", "2026-09-24(Thu)", "2026-09-29(Tue)", "下週 5 檔"],
+      "font_integrity": {
+        "declarations": "40ed1b10be4b5552f51c7783d51e63226c0420f2657c4eb0b570ef9c7e1deccd",
+        "localFonts": "44966d4104894ea8749888d3ba84b9f1270d1a9fb5e571fc3f348414ce60244e",
+        "platformFonts": "8d8060417e816afa96c9f2733ee7017940d394a6939b20f8159f1edbb91faba3",
+        "remoteResources": "08d46901d133c0161323ffe37db2d0a3e803fd0c04958563937bb2e445e40bb0",
+        "systemFontFiles": [
+          {"postScriptNames": ["PingFangTC-Regular", "PingFangTC-Semibold"], "path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc", "sha256": "9ff3ce9439fe285cdabb46f9ceb46b1ac58f1ca07e6f4a764e8286db621a0af9"}
+        ]
+      }
+    },
+    "weekly_taiwan_watch": {
+      "allowed_canvas": [[1080, 1080]],
+      "required_full_names": ["欣興", "南電", "景碩"],
+      "forbidden_words": ["下週", "我們", "開獎", "命中", "失準", "勝率", "2026-09-28(Mon)恢復", "9/28開市"],
+      "required_phrases": ["每週台股大小事", "非投資建議", "2026-09-24(Thu)", "2026-09-29(Tue)", "5.18%", "5.1%"],
+      "font_integrity": {
+        "declarations": "ca9f42c0240abdd853a213e1c1d7de8458f455fad83e749e8503e6fd2adba1ce",
+        "localFonts": "27f3d16553b160c0d5d3d4b6d16ce8715e0082f445cf5be95b22898ad1386402",
+        "platformFonts": "cb7da0ada5bf819369bba0b8f446379f503202dd27e23a98467e27463f8c697d",
+        "remoteResources": "6f3a0ce739087ee05205686446cf6c62f522da0a7afd10c6676deccd478d170f",
+        "systemFontFiles": [
+          {"postScriptNames": ["PingFangTC-Regular", "PingFangTC-Semibold"], "path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc", "sha256": "9ff3ce9439fe285cdabb46f9ceb46b1ac58f1ca07e6f4a764e8286db621a0af9"},
+          {"postScriptNames": ["STSongti-TC-Regular"], "path": "/System/Library/Fonts/Supplemental/Songti.ttc", "sha256": "6873ac2ccab5c2e74d87d6b690f3773098dd6a6238805363a3b3567f2caf6f47"}
+        ]
+      }
+    },
+    "weekly_event_review": {
+      "allowed_canvas": [
+        [
+          1080,
+          1080
+        ]
+      ],
+      "required_full_names": [
+        "國巨",
+        "奇鋐",
+        "雙鴻"
+      ],
+      "forbidden_words": [
+        "開獎",
+        "命中",
+        "失準",
+        "勝率",
+        "公司面沒有新的壞消息",
+        "第三季卻沒講"
+      ],
+      "required_phrases": [
+        "大小事後來呢",
+        "非投資建議",
+        "2026-09-24(Thu)",
+        "國巨漲5.45%",
+        "奇鋐降回觀察",
+        "雙鴻也不追",
+        "九月二十九日"
+      ],
+      "font_integrity": {
+        "declarations": "ca9f42c0240abdd853a213e1c1d7de8458f455fad83e749e8503e6fd2adba1ce",
+        "localFonts": "27f3d16553b160c0d5d3d4b6d16ce8715e0082f445cf5be95b22898ad1386402",
+        "platformFonts": "8713b7432ffe981a91155acd4a36d2503c2fc3e019ba20563e007725c6ebd937",
+        "remoteResources": "0732fbc4c49ddd15d402ef57c28237490b7c27e9abbd4f6b74f0a68aee9a9c53",
+        "systemFontFiles": [
+          {
+            "postScriptNames": [
+              "PingFangTC-Regular",
+              "PingFangTC-Semibold"
+            ],
+            "path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+            "sha256": "9ff3ce9439fe285cdabb46f9ceb46b1ac58f1ca07e6f4a764e8286db621a0af9"
+          },
+          {
+            "postScriptNames": [
+              "STSongti-TC-Regular"
+            ],
+            "path": "/System/Library/Fonts/Supplemental/Songti.ttc",
+            "sha256": "6873ac2ccab5c2e74d87d6b690f3773098dd6a6238805363a3b3567f2caf6f47"
+          }
+        ]
+      }
+    }
+  },
+  "rhythm_groups": []
+}

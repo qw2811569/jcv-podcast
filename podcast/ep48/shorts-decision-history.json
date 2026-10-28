@@ -1,0 +1,83 @@
+{
+  "schema_version": "shorts-decision-history/v1",
+  "episode": "ep48",
+  "decisions": [
+    {
+      "disposition": "propose",
+      "decided_by": "Codex",
+      "decided_at": "2026-08-21",
+      "reason": "依當時逐字稿提出 4 支草案，原紀錄明確標為 draft／PARTIAL，不代表主持人核准。",
+      "transcript_timing_sha256": "86d96ea37ebb1cbc5d3363ddc571842af764038b1342b158808bc237b82ddb88",
+      "status": "superseded",
+      "source": {
+        "workspace_rel": ".tmp/podcast-pipeline-audit-2026-08-21/ep48-shorts.md",
+        "sha256": "82f483c1752508d4ec17578a1c2016142c26cc875d0970d88725e6b32215fab6"
+      },
+      "candidates": [
+        { "n": 1, "title": "指數收紅錢卻少三分之一" },
+        { "n": 2, "title": "九比三反對票要的是升息" },
+        { "n": 3, "title": "訂單創新高股價卻下跌" },
+        { "n": 4, "title": "扣掉平手命中六成我卻有點痛苦" }
+      ]
+    },
+    {
+      "disposition": "produce",
+      "decided_by": "Codex editorial implementation",
+      "decided_at": "2026-08-24",
+      "reason": "依 current v3 正式音檔時間軸維持 2 支；不為湊數恢復另兩支。Current #2 從 cue409 開始，保留 cue410–413 完整四格；Claude R4 指出的 cue423 ASR 破句因無法確認原話而整句剪掉，只恢復 cue415–417，讓『扣掉平手』到 3 中／2 失準／60% 的原口播接完整，成品 63 秒。片段收在 cue453，避開未納入 3443 disclosure 的持倉句；片尾字卡完整列出四格結果與非投資建議。",
+      "transcript_timing_sha256": "86d96ea37ebb1cbc5d3363ddc571842af764038b1342b158808bc237b82ddb88",
+      "status": "current",
+      "artifact": "ep48/shorts.json",
+      "review_evidence": {
+        "rel": "ep48/reviews/claude-codex-current-carrier-audience-r3-2026-08-24.md",
+        "sha256": "af3af75de64743b5c9950323ef2ed992ff2861e0fb2faa33b3dd1a6075b7b5c6"
+      },
+      "prior_followup_review_evidence": {
+        "rel": "ep48/reviews/claude-codex-current-carrier-shorts-r4-2026-08-24.md",
+        "sha256": "9a24b5f1d46d2eb5f929a73660167bf278b19db960cf461552c7dee0c44cf4bb",
+        "scope": "ASR 破句與 60 秒下限的非阻擋發現；其 subject 已由後續修正取代"
+      },
+      "followup_review_evidence": {
+        "rel": "ep48/reviews/claude-codex-current-gates-shorts-r5-2026-08-24.md",
+        "shorts_subject_sha256": "6f76338e7a6a0109cb36ce8e678ec9e676cef0b9def19a060e134d941a272947",
+        "scope": "current NFKC event gate 與 shorts ASR／63 秒修正的 reviewer decision 以 referenced file 為準"
+      },
+      "candidate_mapping": [
+        {
+          "previous_n": 1,
+          "previous_title": "指數收紅錢卻少三分之一",
+          "status": "retained_and_recut",
+          "current_clip_n": 1,
+          "current_title": "權值股被買回，中小型股沒跟上"
+        },
+        {
+          "previous_n": 2,
+          "previous_title": "九比三反對票要的是升息",
+          "status": "not_selected",
+          "current_clip_n": null,
+          "reason": "未進入 current 2 支；這是 agent 編輯取捨，沒有主持人否決收據。"
+        },
+        {
+          "previous_n": 3,
+          "previous_title": "訂單創新高股價卻下跌",
+          "status": "not_selected",
+          "current_clip_n": null,
+          "reason": "未進入 current 2 支；這是 agent 編輯取捨，沒有主持人否決收據。"
+        },
+        {
+          "previous_n": 4,
+          "previous_title": "扣掉平手命中六成我卻有點痛苦",
+          "status": "retained_and_recut",
+          "current_clip_n": 2,
+          "current_title": "八檔裡，跌的那檔才叫說對"
+        }
+      ],
+      "host_decision": {
+        "status": "pending",
+        "decided_by": null,
+        "decided_at": null,
+        "reason": "目前找不到主持人對 EP48 從 4 支收成 2 支，或對 current 兩支成品的明文簽核；不得把 agent 編輯裁定寫成主持人決定。"
+      }
+    }
+  ]
+}

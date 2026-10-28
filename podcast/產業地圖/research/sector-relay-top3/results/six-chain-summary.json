@@ -1,0 +1,4868 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "study_id": "six-chain-teaching-basket-exploratory-v1",
+    "conclusion_class": "EXPLORATORY_RESTATED_CLASSIFICATION",
+    "pit_claimed": false,
+    "user_target_validated": false,
+    "signal_sessions": 60,
+    "checkpoint_stride_sessions": 20,
+    "horizons": [
+      20,
+      60
+    ],
+    "top_k": 3,
+    "min_bucket_members": 5,
+    "weighting": "equal_weight",
+    "checkpoints": 45,
+    "first_decision_label": "2023-01-03(Tue)",
+    "last_decision_label": "2026-08-27(Thu)",
+    "cutoff_label": "2026-09-08(Tue)",
+    "cutoff_is_checkpoint": false,
+    "universe_stock_count": 2108,
+    "universe_fetch_day": "2026-09-09",
+    "universe_fetch_day_label": "2026-09-09(Wed)",
+    "universe_stale_observation_count": 168,
+    "taxonomy_bucket_count": 512,
+    "teaching_basket_count": 4,
+    "teaching_baskets_excluded": [
+      {
+        "basket_id": "hbm",
+        "reason": "0 檔台股（成員全為 000660.KS／MU／005930.KS）"
+      },
+      {
+        "basket_id": "two-nanometer",
+        "reason": "僅 1 檔台股 2330"
+      }
+    ],
+    "basket_rows": 360,
+    "expected_basket_rows": 360,
+    "rules": {
+      "universe_exclusion": "排除清單比對 latest same-day 的每一個 industry_category；任一命中就排除，不用字串長度挑一個代表",
+      "universe_display_category": "最長字串只是 display label，不是已解析的階層葉節點（1707 的最長字串是上層「化學生技醫療」）；沒有任何計算讀它",
+      "universe_identity": "無有效日曆 ISO 日期列、或 latest same-day 的 type 互相衝突 → 身分 unknown、排除、單獨列數",
+      "universe_observation": "latest ISO 列是「最新有效觀察」；它不證明存續、不證明下市日、不證明下市覆蓋完整",
+      "eligibility": "訊號日 t 與 t-60 皆有正還原收盤價、t 有正成交量；未來端點缺失不影響 eligibility",
+      "eligibility_limit": "只驗 t-60 與 t 兩點，未驗中間 59 個交易日連續性（只封存 93 個日期）",
+      "dedup": "eligibility 之後的凍結成員集合排序後作 key；相同集合視為同一籃，保留 aliases",
+      "self_exclusion": "只排除凍結集合完全相同的 comparator，部分重疊者保留",
+      "rank_bounds": "lower = 1 + 已知嚴格勝出數；upper = lower + 未知數；等值不算超越；此為保守界非最緊界",
+      "unresolved": "凍結成員任一缺 entry 或 end 價 → 整籃 unresolved，不縮集合",
+      "cash": "cash 報酬記 null 不記 0",
+      "statistics": "重疊窗、跨桶重複成員、非 PIT 分類；不產生任何信賴區間或 p 值",
+      "out_of_scope": "本模組不驗證母體本身的歷史完整性，也不驗證分類的 point-in-time 正確性"
+    }
+  },
+  "summary": {
+    "baskets": [
+      {
+        "basket_id": "advanced-packaging",
+        "horizon_sessions": 20,
+        "view": "all",
+        "n": 45,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 1,
+          "confirmed_miss": 43,
+          "ambiguous": 0
+        },
+        "return_n": 44,
+        "mean_return_pct": 4.971371,
+        "median_return_pct": 3.810569,
+        "mature_eligible_denominator": 44,
+        "mature_including_ineligible_denominator": 44,
+        "confirmed_hit": 1,
+        "confirmed_miss": 43,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "hit_rate_low": 0.022727,
+        "hit_rate_high": 0.022727,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "advanced-packaging",
+        "horizon_sessions": 20,
+        "view": "nonoverlap_anchors",
+        "n": 45,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 1,
+          "confirmed_miss": 43,
+          "ambiguous": 0
+        },
+        "return_n": 44,
+        "mean_return_pct": 4.971371,
+        "median_return_pct": 3.810569,
+        "mature_eligible_denominator": 44,
+        "mature_including_ineligible_denominator": 44,
+        "confirmed_hit": 1,
+        "confirmed_miss": 43,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "hit_rate_low": 0.022727,
+        "hit_rate_high": 0.022727,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "advanced-packaging",
+        "horizon_sessions": 60,
+        "view": "all",
+        "n": 45,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 3,
+          "unresolved": 0,
+          "confirmed_hit": 0,
+          "confirmed_miss": 42,
+          "ambiguous": 0
+        },
+        "return_n": 42,
+        "mean_return_pct": 15.512391,
+        "median_return_pct": 12.88844,
+        "mature_eligible_denominator": 42,
+        "mature_including_ineligible_denominator": 42,
+        "confirmed_hit": 0,
+        "confirmed_miss": 42,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "hit_rate_low": 0,
+        "hit_rate_high": 0,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "advanced-packaging",
+        "horizon_sessions": 60,
+        "view": "nonoverlap_anchors",
+        "n": 15,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 0,
+          "confirmed_miss": 14,
+          "ambiguous": 0
+        },
+        "return_n": 14,
+        "mean_return_pct": 17.308943,
+        "median_return_pct": 16.160646,
+        "mature_eligible_denominator": 14,
+        "mature_including_ineligible_denominator": 14,
+        "confirmed_hit": 0,
+        "confirmed_miss": 14,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "hit_rate_low": 0,
+        "hit_rate_high": 0,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "ai-server",
+        "horizon_sessions": 20,
+        "view": "all",
+        "n": 45,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 1,
+          "confirmed_miss": 43,
+          "ambiguous": 0
+        },
+        "return_n": 44,
+        "mean_return_pct": 4.989133,
+        "median_return_pct": 4.27969,
+        "mature_eligible_denominator": 44,
+        "mature_including_ineligible_denominator": 44,
+        "confirmed_hit": 1,
+        "confirmed_miss": 43,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "hit_rate_low": 0.022727,
+        "hit_rate_high": 0.022727,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "ai-server",
+        "horizon_sessions": 20,
+        "view": "nonoverlap_anchors",
+        "n": 45,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 1,
+          "confirmed_miss": 43,
+          "ambiguous": 0
+        },
+        "return_n": 44,
+        "mean_return_pct": 4.989133,
+        "median_return_pct": 4.27969,
+        "mature_eligible_denominator": 44,
+        "mature_including_ineligible_denominator": 44,
+        "confirmed_hit": 1,
+        "confirmed_miss": 43,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "hit_rate_low": 0.022727,
+        "hit_rate_high": 0.022727,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "ai-server",
+        "horizon_sessions": 60,
+        "view": "all",
+        "n": 45,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 3,
+          "unresolved": 0,
+          "confirmed_hit": 2,
+          "confirmed_miss": 38,
+          "ambiguous": 2
+        },
+        "return_n": 42,
+        "mean_return_pct": 15.19558,
+        "median_return_pct": 17.373715,
+        "mature_eligible_denominator": 42,
+        "mature_including_ineligible_denominator": 42,
+        "confirmed_hit": 2,
+        "confirmed_miss": 38,
+        "ambiguous": 2,
+        "unresolved": 0,
+        "hit_rate_low": 0.047619,
+        "hit_rate_high": 0.095238,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "ai-server",
+        "horizon_sessions": 60,
+        "view": "nonoverlap_anchors",
+        "n": 15,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 1,
+          "confirmed_miss": 12,
+          "ambiguous": 1
+        },
+        "return_n": 14,
+        "mean_return_pct": 16.512566,
+        "median_return_pct": 20.037669,
+        "mature_eligible_denominator": 14,
+        "mature_including_ineligible_denominator": 14,
+        "confirmed_hit": 1,
+        "confirmed_miss": 12,
+        "ambiguous": 1,
+        "unresolved": 0,
+        "hit_rate_low": 0.071429,
+        "hit_rate_high": 0.142857,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "heavy-electrical",
+        "horizon_sessions": 20,
+        "view": "all",
+        "n": 45,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 4,
+          "confirmed_miss": 36,
+          "ambiguous": 4
+        },
+        "return_n": 44,
+        "mean_return_pct": 5.330143,
+        "median_return_pct": 4.543791,
+        "mature_eligible_denominator": 44,
+        "mature_including_ineligible_denominator": 44,
+        "confirmed_hit": 4,
+        "confirmed_miss": 36,
+        "ambiguous": 4,
+        "unresolved": 0,
+        "hit_rate_low": 0.090909,
+        "hit_rate_high": 0.181818,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "heavy-electrical",
+        "horizon_sessions": 20,
+        "view": "nonoverlap_anchors",
+        "n": 45,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 4,
+          "confirmed_miss": 36,
+          "ambiguous": 4
+        },
+        "return_n": 44,
+        "mean_return_pct": 5.330143,
+        "median_return_pct": 4.543791,
+        "mature_eligible_denominator": 44,
+        "mature_including_ineligible_denominator": 44,
+        "confirmed_hit": 4,
+        "confirmed_miss": 36,
+        "ambiguous": 4,
+        "unresolved": 0,
+        "hit_rate_low": 0.090909,
+        "hit_rate_high": 0.181818,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "heavy-electrical",
+        "horizon_sessions": 60,
+        "view": "all",
+        "n": 45,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 3,
+          "unresolved": 0,
+          "confirmed_hit": 4,
+          "confirmed_miss": 31,
+          "ambiguous": 7
+        },
+        "return_n": 42,
+        "mean_return_pct": 16.775797,
+        "median_return_pct": 8.269227,
+        "mature_eligible_denominator": 42,
+        "mature_including_ineligible_denominator": 42,
+        "confirmed_hit": 4,
+        "confirmed_miss": 31,
+        "ambiguous": 7,
+        "unresolved": 0,
+        "hit_rate_low": 0.095238,
+        "hit_rate_high": 0.261905,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "heavy-electrical",
+        "horizon_sessions": 60,
+        "view": "nonoverlap_anchors",
+        "n": 15,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 2,
+          "confirmed_miss": 10,
+          "ambiguous": 2
+        },
+        "return_n": 14,
+        "mean_return_pct": 19.553903,
+        "median_return_pct": 8.269227,
+        "mature_eligible_denominator": 14,
+        "mature_including_ineligible_denominator": 14,
+        "confirmed_hit": 2,
+        "confirmed_miss": 10,
+        "ambiguous": 2,
+        "unresolved": 0,
+        "hit_rate_low": 0.142857,
+        "hit_rate_high": 0.285714,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "pcb-ccl",
+        "horizon_sessions": 20,
+        "view": "all",
+        "n": 45,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 5,
+          "confirmed_miss": 33,
+          "ambiguous": 6
+        },
+        "return_n": 44,
+        "mean_return_pct": 8.901056,
+        "median_return_pct": 6.949564,
+        "mature_eligible_denominator": 44,
+        "mature_including_ineligible_denominator": 44,
+        "confirmed_hit": 5,
+        "confirmed_miss": 33,
+        "ambiguous": 6,
+        "unresolved": 0,
+        "hit_rate_low": 0.113636,
+        "hit_rate_high": 0.25,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "pcb-ccl",
+        "horizon_sessions": 20,
+        "view": "nonoverlap_anchors",
+        "n": 45,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 5,
+          "confirmed_miss": 33,
+          "ambiguous": 6
+        },
+        "return_n": 44,
+        "mean_return_pct": 8.901056,
+        "median_return_pct": 6.949564,
+        "mature_eligible_denominator": 44,
+        "mature_including_ineligible_denominator": 44,
+        "confirmed_hit": 5,
+        "confirmed_miss": 33,
+        "ambiguous": 6,
+        "unresolved": 0,
+        "hit_rate_low": 0.113636,
+        "hit_rate_high": 0.25,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "pcb-ccl",
+        "horizon_sessions": 60,
+        "view": "all",
+        "n": 45,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 3,
+          "unresolved": 0,
+          "confirmed_hit": 3,
+          "confirmed_miss": 31,
+          "ambiguous": 8
+        },
+        "return_n": 42,
+        "mean_return_pct": 28.559622,
+        "median_return_pct": 17.452803,
+        "mature_eligible_denominator": 42,
+        "mature_including_ineligible_denominator": 42,
+        "confirmed_hit": 3,
+        "confirmed_miss": 31,
+        "ambiguous": 8,
+        "unresolved": 0,
+        "hit_rate_low": 0.071429,
+        "hit_rate_high": 0.261905,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      },
+      {
+        "basket_id": "pcb-ccl",
+        "horizon_sessions": 60,
+        "view": "nonoverlap_anchors",
+        "n": 15,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 2,
+          "confirmed_miss": 11,
+          "ambiguous": 1
+        },
+        "return_n": 14,
+        "mean_return_pct": 29.104935,
+        "median_return_pct": 31.280239,
+        "mature_eligible_denominator": 14,
+        "mature_including_ineligible_denominator": 14,
+        "confirmed_hit": 2,
+        "confirmed_miss": 11,
+        "ambiguous": 1,
+        "unresolved": 0,
+        "hit_rate_low": 0.142857,
+        "hit_rate_high": 0.214286,
+        "interval_note": "lower bound counts only confirmed_hit; upper bound also counts ambiguous and unresolved. No significance claim."
+      }
+    ],
+    "selection": [
+      {
+        "strategy": "leader",
+        "horizon_sessions": 20,
+        "n": 45,
+        "cash": 4,
+        "cash_reasons": {
+          "no_positive_momentum": 4,
+          "insufficient_eligible_baskets": 0
+        },
+        "switches": 15,
+        "starts": 4,
+        "continues": 22,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 4,
+          "confirmed_miss": 31,
+          "ambiguous": 5,
+          "cash": 4
+        },
+        "return_n": 40,
+        "mean_return_pct": 7.805282,
+        "median_return_pct": 6.479237
+      },
+      {
+        "strategy": "leader",
+        "horizon_sessions": 60,
+        "n": 45,
+        "cash": 4,
+        "cash_reasons": {
+          "no_positive_momentum": 4,
+          "insufficient_eligible_baskets": 0
+        },
+        "switches": 15,
+        "starts": 4,
+        "continues": 22,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 2,
+          "unresolved": 0,
+          "confirmed_hit": 3,
+          "confirmed_miss": 28,
+          "ambiguous": 8,
+          "cash": 4
+        },
+        "return_n": 39,
+        "mean_return_pct": 23.295926,
+        "median_return_pct": 21.450303
+      },
+      {
+        "strategy": "sticky",
+        "horizon_sessions": 20,
+        "n": 45,
+        "cash": 4,
+        "cash_reasons": {
+          "no_positive_momentum": 4,
+          "insufficient_eligible_baskets": 0
+        },
+        "switches": 7,
+        "starts": 4,
+        "continues": 30,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 1,
+          "unresolved": 0,
+          "confirmed_hit": 4,
+          "confirmed_miss": 31,
+          "ambiguous": 5,
+          "cash": 4
+        },
+        "return_n": 40,
+        "mean_return_pct": 8.028593,
+        "median_return_pct": 8.433629
+      },
+      {
+        "strategy": "sticky",
+        "horizon_sessions": 60,
+        "n": 45,
+        "cash": 4,
+        "cash_reasons": {
+          "no_positive_momentum": 4,
+          "insufficient_eligible_baskets": 0
+        },
+        "switches": 7,
+        "starts": 4,
+        "continues": 30,
+        "status_counts": {
+          "ineligible": 0,
+          "pending": 2,
+          "unresolved": 0,
+          "confirmed_hit": 4,
+          "confirmed_miss": 29,
+          "ambiguous": 6,
+          "cash": 4
+        },
+        "return_n": 39,
+        "mean_return_pct": 24.967019,
+        "median_return_pct": 21.450303
+      }
+    ],
+    "selection_views": [
+      {
+        "strategy": "leader",
+        "horizon_sessions": 20,
+        "view": "all",
+        "n": 45,
+        "confirmed_hit": 4,
+        "confirmed_miss": 31,
+        "ambiguous": 5,
+        "unresolved": 0,
+        "pending": 1,
+        "ineligible": 0,
+        "cash": 4,
+        "cash_reasons": {
+          "no_positive_momentum": 4,
+          "insufficient_eligible_baskets": 0
+        },
+        "eligible_denominator": 40,
+        "hit_rate_low": 0.1,
+        "hit_rate_high": 0.225,
+        "return_n": 40,
+        "mean_return_pct": 7.805282,
+        "median_return_pct": 6.479237,
+        "switches": 15,
+        "starts": 4,
+        "continues": 22,
+        "slice_note": "view is a filter over the single sticky run; the state machine is never re-run per view"
+      },
+      {
+        "strategy": "leader",
+        "horizon_sessions": 20,
+        "view": "new_or_switch",
+        "n": 19,
+        "confirmed_hit": 2,
+        "confirmed_miss": 13,
+        "ambiguous": 3,
+        "unresolved": 0,
+        "pending": 1,
+        "ineligible": 0,
+        "cash": 0,
+        "cash_reasons": {
+          "no_positive_momentum": 0,
+          "insufficient_eligible_baskets": 0
+        },
+        "eligible_denominator": 18,
+        "hit_rate_low": 0.111111,
+        "hit_rate_high": 0.277778,
+        "return_n": 18,
+        "mean_return_pct": 9.720583,
+        "median_return_pct": 5.342052,
+        "switches": 15,
+        "starts": 4,
+        "continues": 0,
+        "slice_note": "view is a filter over the single sticky run; the state machine is never re-run per view"
+      },
+      {
+        "strategy": "leader",
+        "horizon_sessions": 20,
+        "view": "nonoverlap_anchors",
+        "n": 45,
+        "confirmed_hit": 4,
+        "confirmed_miss": 31,
+        "ambiguous": 5,
+        "unresolved": 0,
+        "pending": 1,
+        "ineligible": 0,
+        "cash": 4,
+        "cash_reasons": {
+          "no_positive_momentum": 4,
+          "insufficient_eligible_baskets": 0
+        },
+        "eligible_denominator": 40,
+        "hit_rate_low": 0.1,
+        "hit_rate_high": 0.225,
+        "return_n": 40,
+        "mean_return_pct": 7.805282,
+        "median_return_pct": 6.479237,
+        "switches": 15,
+        "starts": 4,
+        "continues": 22,
+        "slice_note": "view is a filter over the single sticky run; the state machine is never re-run per view"
+      },
+      {
+        "strategy": "leader",
+        "horizon_sessions": 60,
+        "view": "all",
+        "n": 45,
+        "confirmed_hit": 3,
+        "confirmed_miss": 28,
+        "ambiguous": 8,
+        "unresolved": 0,
+        "pending": 2,
+        "ineligible": 0,
+        "cash": 4,
+        "cash_reasons": {
+          "no_positive_momentum": 4,
+          "insufficient_eligible_baskets": 0
+        },
+        "eligible_denominator": 39,
+        "hit_rate_low": 0.076923,
+        "hit_rate_high": 0.282051,
+        "return_n": 39,
+        "mean_return_pct": 23.295926,
+        "median_return_pct": 21.450303,
+        "switches": 15,
+        "starts": 4,
+        "continues": 22,
+        "slice_note": "view is a filter over the single sticky run; the state machine is never re-run per view"
+      },
+      {
+        "strategy": "leader",
+        "horizon_sessions": 60,
+        "view": "new_or_switch",
+        "n": 19,
+        "confirmed_hit": 2,
+        "confirmed_miss": 13,
+        "ambiguous": 3,
+        "unresolved": 0,
+        "pending": 1,
+        "ineligible": 0,
+        "cash": 0,
+        "cash_reasons": {
+          "no_positive_momentum": 0,
+          "insufficient_eligible_baskets": 0
+        },
+        "eligible_denominator": 18,
+        "hit_rate_low": 0.111111,
+        "hit_rate_high": 0.277778,
+        "return_n": 18,
+        "mean_return_pct": 29.438325,
+        "median_return_pct": 17.408016,
+        "switches": 15,
+        "starts": 4,
+        "continues": 0,
+        "slice_note": "view is a filter over the single sticky run; the state machine is never re-run per view"
+      },
+      {
+        "strategy": "leader",
+        "horizon_sessions": 60,
+        "view": "nonoverlap_anchors",
+        "n": 15,
+        "confirmed_hit": 1,
+        "confirmed_miss": 10,
+        "ambiguous": 1,
+        "unresolved": 0,
+        "pending": 1,
+        "ineligible": 0,
+        "cash": 2,
+        "cash_reasons": {
+          "no_positive_momentum": 2,
+          "insufficient_eligible_baskets": 0
+        },
+        "eligible_denominator": 12,
+        "hit_rate_low": 0.083333,
+        "hit_rate_high": 0.166667,
+        "return_n": 12,
+        "mean_return_pct": 23.443984,
+        "median_return_pct": 23.343535,
+        "switches": 4,
+        "starts": 1,
+        "continues": 8,
+        "slice_note": "view is a filter over the single sticky run; the state machine is never re-run per view"
+      },
+      {
+        "strategy": "sticky",
+        "horizon_sessions": 20,
+        "view": "all",
+        "n": 45,
+        "confirmed_hit": 4,
+        "confirmed_miss": 31,
+        "ambiguous": 5,
+        "unresolved": 0,
+        "pending": 1,
+        "ineligible": 0,
+        "cash": 4,
+        "cash_reasons": {
+          "no_positive_momentum": 4,
+          "insufficient_eligible_baskets": 0
+        },
+        "eligible_denominator": 40,
+        "hit_rate_low": 0.1,
+        "hit_rate_high": 0.225,
+        "return_n": 40,
+        "mean_return_pct": 8.028593,
+        "median_return_pct": 8.433629,
+        "switches": 7,
+        "starts": 4,
+        "continues": 30,
+        "slice_note": "view is a filter over the single sticky run; the state machine is never re-run per view"
+      },
+      {
+        "strategy": "sticky",
+        "horizon_sessions": 20,
+        "view": "new_or_switch",
+        "n": 11,
+        "confirmed_hit": 1,
+        "confirmed_miss": 7,
+        "ambiguous": 2,
+        "unresolved": 0,
+        "pending": 1,
+        "ineligible": 0,
+        "cash": 0,
+        "cash_reasons": {
+          "no_positive_momentum": 0,
+          "insufficient_eligible_baskets": 0
+        },
+        "eligible_denominator": 10,
+        "hit_rate_low": 0.1,
+        "hit_rate_high": 0.3,
+        "return_n": 10,
+        "mean_return_pct": 1.818208,
+        "median_return_pct": -1.864847,
+        "switches": 7,
+        "starts": 4,
+        "continues": 0,
+        "slice_note": "view is a filter over the single sticky run; the state machine is never re-run per view"
+      },
+      {
+        "strategy": "sticky",
+        "horizon_sessions": 20,
+        "view": "nonoverlap_anchors",
+        "n": 45,
+        "confirmed_hit": 4,
+        "confirmed_miss": 31,
+        "ambiguous": 5,
+        "unresolved": 0,
+        "pending": 1,
+        "ineligible": 0,
+        "cash": 4,
+        "cash_reasons": {
+          "no_positive_momentum": 4,
+          "insufficient_eligible_baskets": 0
+        },
+        "eligible_denominator": 40,
+        "hit_rate_low": 0.1,
+        "hit_rate_high": 0.225,
+        "return_n": 40,
+        "mean_return_pct": 8.028593,
+        "median_return_pct": 8.433629,
+        "switches": 7,
+        "starts": 4,
+        "continues": 30,
+        "slice_note": "view is a filter over the single sticky run; the state machine is never re-run per view"
+      },
+      {
+        "strategy": "sticky",
+        "horizon_sessions": 60,
+        "view": "all",
+        "n": 45,
+        "confirmed_hit": 4,
+        "confirmed_miss": 29,
+        "ambiguous": 6,
+        "unresolved": 0,
+        "pending": 2,
+        "ineligible": 0,
+        "cash": 4,
+        "cash_reasons": {
+          "no_positive_momentum": 4,
+          "insufficient_eligible_baskets": 0
+        },
+        "eligible_denominator": 39,
+        "hit_rate_low": 0.102564,
+        "hit_rate_high": 0.25641,
+        "return_n": 39,
+        "mean_return_pct": 24.967019,
+        "median_return_pct": 21.450303,
+        "switches": 7,
+        "starts": 4,
+        "continues": 30,
+        "slice_note": "view is a filter over the single sticky run; the state machine is never re-run per view"
+      },
+      {
+        "strategy": "sticky",
+        "horizon_sessions": 60,
+        "view": "new_or_switch",
+        "n": 11,
+        "confirmed_hit": 1,
+        "confirmed_miss": 7,
+        "ambiguous": 2,
+        "unresolved": 0,
+        "pending": 1,
+        "ineligible": 0,
+        "cash": 0,
+        "cash_reasons": {
+          "no_positive_momentum": 0,
+          "insufficient_eligible_baskets": 0
+        },
+        "eligible_denominator": 10,
+        "hit_rate_low": 0.1,
+        "hit_rate_high": 0.3,
+        "return_n": 10,
+        "mean_return_pct": 18.458762,
+        "median_return_pct": 11.584076,
+        "switches": 7,
+        "starts": 4,
+        "continues": 0,
+        "slice_note": "view is a filter over the single sticky run; the state machine is never re-run per view"
+      },
+      {
+        "strategy": "sticky",
+        "horizon_sessions": 60,
+        "view": "nonoverlap_anchors",
+        "n": 15,
+        "confirmed_hit": 2,
+        "confirmed_miss": 10,
+        "ambiguous": 0,
+        "unresolved": 0,
+        "pending": 1,
+        "ineligible": 0,
+        "cash": 2,
+        "cash_reasons": {
+          "no_positive_momentum": 2,
+          "insufficient_eligible_baskets": 0
+        },
+        "eligible_denominator": 12,
+        "hit_rate_low": 0.166667,
+        "hit_rate_high": 0.166667,
+        "return_n": 12,
+        "mean_return_pct": 25.766733,
+        "median_return_pct": 22.085519,
+        "switches": 1,
+        "starts": 1,
+        "continues": 11,
+        "slice_note": "view is a filter over the single sticky run; the state machine is never re-run per view"
+      }
+    ]
+  },
+  "selection_rows": [
+    {
+      "checkpoint": 0,
+      "strategy": "leader",
+      "signal_date": "2023-01-03",
+      "signal_date_label": "2023-01-03(Tue)",
+      "entry_date": "2023-01-04",
+      "entry_date_label": "2023-01-04(Wed)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": null,
+      "action": "start",
+      "cash_reason": null,
+      "selected_signal_return_pct": 20.738652,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 4.531495,
+          "rank_lower": 177,
+          "rank_upper": 181
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 13.068885,
+          "rank_lower": 215,
+          "rank_upper": 224
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 0,
+      "strategy": "sticky",
+      "signal_date": "2023-01-03",
+      "signal_date_label": "2023-01-03(Tue)",
+      "entry_date": "2023-01-04",
+      "entry_date_label": "2023-01-04(Wed)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": null,
+      "action": "start",
+      "cash_reason": null,
+      "selected_signal_return_pct": 20.738652,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 4.531495,
+          "rank_lower": 177,
+          "rank_upper": 181
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 13.068885,
+          "rank_lower": 215,
+          "rank_upper": 224
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 1,
+      "strategy": "leader",
+      "signal_date": "2023-02-10",
+      "signal_date_label": "2023-02-10(Fri)",
+      "entry_date": "2023-02-13",
+      "entry_date_label": "2023-02-13(Mon)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "pcb-ccl",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 36.910017,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "ambiguous",
+          "mean_return_pct": 20.728204,
+          "rank_lower": 1,
+          "rank_upper": 4
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 67.445745,
+          "rank_lower": 1,
+          "rank_upper": 7
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 1,
+      "strategy": "sticky",
+      "signal_date": "2023-02-10",
+      "signal_date_label": "2023-02-10(Fri)",
+      "entry_date": "2023-02-13",
+      "entry_date_label": "2023-02-13(Mon)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "pcb-ccl",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 36.910017,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "ambiguous",
+          "mean_return_pct": 20.728204,
+          "rank_lower": 1,
+          "rank_upper": 4
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 67.445745,
+          "rank_lower": 1,
+          "rank_upper": 7
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 2,
+      "strategy": "leader",
+      "signal_date": "2023-03-14",
+      "signal_date_label": "2023-03-14(Tue)",
+      "entry_date": "2023-03-15",
+      "entry_date_label": "2023-03-15(Wed)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 43.421793,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "ambiguous",
+          "mean_return_pct": 25.746415,
+          "rank_lower": 1,
+          "rank_upper": 6
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 71.7277,
+          "rank_lower": 2,
+          "rank_upper": 5
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 2,
+      "strategy": "sticky",
+      "signal_date": "2023-03-14",
+      "signal_date_label": "2023-03-14(Tue)",
+      "entry_date": "2023-03-15",
+      "entry_date_label": "2023-03-15(Wed)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 43.421793,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "ambiguous",
+          "mean_return_pct": 25.746415,
+          "rank_lower": 1,
+          "rank_upper": 6
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 71.7277,
+          "rank_lower": 2,
+          "rank_upper": 5
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 3,
+      "strategy": "leader",
+      "signal_date": "2023-04-14",
+      "signal_date_label": "2023-04-14(Fri)",
+      "entry_date": "2023-04-17",
+      "entry_date_label": "2023-04-17(Mon)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 59.890897,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 9.219105,
+          "rank_lower": 4,
+          "rank_upper": 4
+        },
+        "60": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 55.862636,
+          "rank_lower": 1,
+          "rank_upper": 1
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 3,
+      "strategy": "sticky",
+      "signal_date": "2023-04-14",
+      "signal_date_label": "2023-04-14(Fri)",
+      "entry_date": "2023-04-17",
+      "entry_date_label": "2023-04-17(Mon)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 59.890897,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 9.219105,
+          "rank_lower": 4,
+          "rank_upper": 4
+        },
+        "60": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 55.862636,
+          "rank_lower": 1,
+          "rank_upper": 1
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 4,
+      "strategy": "leader",
+      "signal_date": "2023-05-15",
+      "signal_date_label": "2023-05-15(Mon)",
+      "entry_date": "2023-05-16",
+      "entry_date_label": "2023-05-16(Tue)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 65.033934,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 22.933435,
+          "rank_lower": 4,
+          "rank_upper": 4
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 39.252837,
+          "rank_lower": 2,
+          "rank_upper": 4
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 4,
+      "strategy": "sticky",
+      "signal_date": "2023-05-15",
+      "signal_date_label": "2023-05-15(Mon)",
+      "entry_date": "2023-05-16",
+      "entry_date_label": "2023-05-16(Tue)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 65.033934,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 22.933435,
+          "rank_lower": 4,
+          "rank_upper": 4
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 39.252837,
+          "rank_lower": 2,
+          "rank_upper": 4
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 5,
+      "strategy": "leader",
+      "signal_date": "2023-06-12",
+      "signal_date_label": "2023-06-12(Mon)",
+      "entry_date": "2023-06-13",
+      "entry_date_label": "2023-06-13(Tue)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 74.592698,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 15.637239,
+          "rank_lower": 2,
+          "rank_upper": 2
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 27.354755,
+          "rank_lower": 1,
+          "rank_upper": 7
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 5,
+      "strategy": "sticky",
+      "signal_date": "2023-06-12",
+      "signal_date_label": "2023-06-12(Mon)",
+      "entry_date": "2023-06-13",
+      "entry_date_label": "2023-06-13(Tue)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 74.592698,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 15.637239,
+          "rank_lower": 2,
+          "rank_upper": 2
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 27.354755,
+          "rank_lower": 1,
+          "rank_upper": 7
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 6,
+      "strategy": "leader",
+      "signal_date": "2023-07-12",
+      "signal_date_label": "2023-07-12(Wed)",
+      "entry_date": "2023-07-13",
+      "entry_date_label": "2023-07-13(Thu)",
+      "selected_basket_id": "ai-server",
+      "previous_basket_id": "heavy-electrical",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 63.552128,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 0.080617,
+          "rank_lower": 54,
+          "rank_upper": 56
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 2.671699,
+          "rank_lower": 60,
+          "rank_upper": 62
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 6,
+      "strategy": "sticky",
+      "signal_date": "2023-07-12",
+      "signal_date_label": "2023-07-12(Wed)",
+      "entry_date": "2023-07-13",
+      "entry_date_label": "2023-07-13(Thu)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 62.585022,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -3.823182,
+          "rank_lower": 204,
+          "rank_upper": 206
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 5.592984,
+          "rank_lower": 35,
+          "rank_upper": 37
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 7,
+      "strategy": "leader",
+      "signal_date": "2023-08-10",
+      "signal_date_label": "2023-08-10(Thu)",
+      "entry_date": "2023-08-11",
+      "entry_date_label": "2023-08-11(Fri)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "ai-server",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 85.196989,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "ambiguous",
+          "mean_return_pct": 14.781016,
+          "rank_lower": 2,
+          "rank_upper": 6
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 4.161693,
+          "rank_lower": 76,
+          "rank_upper": 76
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 7,
+      "strategy": "sticky",
+      "signal_date": "2023-08-10",
+      "signal_date_label": "2023-08-10(Thu)",
+      "entry_date": "2023-08-11",
+      "entry_date_label": "2023-08-11(Fri)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "heavy-electrical",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 85.196989,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "ambiguous",
+          "mean_return_pct": 14.781016,
+          "rank_lower": 2,
+          "rank_upper": 6
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 4.161693,
+          "rank_lower": 76,
+          "rank_upper": 76
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 8,
+      "strategy": "leader",
+      "signal_date": "2023-09-07",
+      "signal_date_label": "2023-09-07(Thu)",
+      "entry_date": "2023-09-08",
+      "entry_date_label": "2023-09-08(Fri)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 65.737862,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 2.695719,
+          "rank_lower": 20,
+          "rank_upper": 20
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -8.547767,
+          "rank_lower": 297,
+          "rank_upper": 306
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 8,
+      "strategy": "sticky",
+      "signal_date": "2023-09-07",
+      "signal_date_label": "2023-09-07(Thu)",
+      "entry_date": "2023-09-08",
+      "entry_date_label": "2023-09-08(Fri)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 65.737862,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 2.695719,
+          "rank_lower": 20,
+          "rank_upper": 20
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -8.547767,
+          "rank_lower": 297,
+          "rank_upper": 306
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 9,
+      "strategy": "leader",
+      "signal_date": "2023-10-06",
+      "signal_date_label": "2023-10-06(Fri)",
+      "entry_date": "2023-10-11",
+      "entry_date_label": "2023-10-11(Wed)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 50.462548,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -11.493442,
+          "rank_lower": 304,
+          "rank_upper": 304
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -11.731539,
+          "rank_lower": 300,
+          "rank_upper": 304
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 9,
+      "strategy": "sticky",
+      "signal_date": "2023-10-06",
+      "signal_date_label": "2023-10-06(Fri)",
+      "entry_date": "2023-10-11",
+      "entry_date_label": "2023-10-11(Wed)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 50.462548,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -11.493442,
+          "rank_lower": 304,
+          "rank_upper": 304
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -11.731539,
+          "rank_lower": 300,
+          "rank_upper": 304
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 10,
+      "strategy": "leader",
+      "signal_date": "2023-11-07",
+      "signal_date_label": "2023-11-07(Tue)",
+      "entry_date": "2023-11-08",
+      "entry_date_label": "2023-11-08(Wed)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "pcb-ccl",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 3.571739,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 6.15261,
+          "rank_lower": 116,
+          "rank_upper": 125
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 13.365729,
+          "rank_lower": 52,
+          "rank_upper": 59
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 10,
+      "strategy": "sticky",
+      "signal_date": "2023-11-07",
+      "signal_date_label": "2023-11-07(Tue)",
+      "entry_date": "2023-11-08",
+      "entry_date_label": "2023-11-08(Wed)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 2.621216,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 0.844755,
+          "rank_lower": 283,
+          "rank_upper": 292
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 10.32435,
+          "rank_lower": 87,
+          "rank_upper": 94
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 11,
+      "strategy": "leader",
+      "signal_date": "2023-12-05",
+      "signal_date_label": "2023-12-05(Tue)",
+      "entry_date": "2023-12-06",
+      "entry_date_label": "2023-12-06(Wed)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "advanced-packaging",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 12.828826,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -7.116088,
+          "rank_lower": 303,
+          "rank_upper": 303
+        },
+        "60": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 41.880575,
+          "rank_lower": 2,
+          "rank_upper": 3
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 11,
+      "strategy": "sticky",
+      "signal_date": "2023-12-05",
+      "signal_date_label": "2023-12-05(Tue)",
+      "entry_date": "2023-12-06",
+      "entry_date_label": "2023-12-06(Wed)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "pcb-ccl",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 12.828826,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -7.116088,
+          "rank_lower": 303,
+          "rank_upper": 303
+        },
+        "60": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 41.880575,
+          "rank_lower": 2,
+          "rank_upper": 3
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 12,
+      "strategy": "leader",
+      "signal_date": "2024-01-03",
+      "signal_date_label": "2024-01-03(Wed)",
+      "entry_date": "2024-01-04",
+      "entry_date_label": "2024-01-04(Thu)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "heavy-electrical",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 11.847047,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 6.500136,
+          "rank_lower": 24,
+          "rank_upper": 27
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 33.618185,
+          "rank_lower": 6,
+          "rank_upper": 7
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 12,
+      "strategy": "sticky",
+      "signal_date": "2024-01-03",
+      "signal_date_label": "2024-01-03(Wed)",
+      "entry_date": "2024-01-04",
+      "entry_date_label": "2024-01-04(Thu)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 9.424838,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "ambiguous",
+          "mean_return_pct": 22.156601,
+          "rank_lower": 2,
+          "rank_upper": 5
+        },
+        "60": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 128.121671,
+          "rank_lower": 1,
+          "rank_upper": 2
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 13,
+      "strategy": "leader",
+      "signal_date": "2024-01-31",
+      "signal_date_label": "2024-01-31(Wed)",
+      "entry_date": "2024-02-01",
+      "entry_date_label": "2024-02-01(Thu)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "advanced-packaging",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 41.17735,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 27.017407,
+          "rank_lower": 1,
+          "rank_upper": 2
+        },
+        "60": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 73.735548,
+          "rank_lower": 1,
+          "rank_upper": 2
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 13,
+      "strategy": "sticky",
+      "signal_date": "2024-01-31",
+      "signal_date_label": "2024-01-31(Wed)",
+      "entry_date": "2024-02-01",
+      "entry_date_label": "2024-02-01(Thu)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 41.17735,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 27.017407,
+          "rank_lower": 1,
+          "rank_upper": 2
+        },
+        "60": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 73.735548,
+          "rank_lower": 1,
+          "rank_upper": 2
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 14,
+      "strategy": "leader",
+      "signal_date": "2024-03-11",
+      "signal_date_label": "2024-03-11(Mon)",
+      "entry_date": "2024-03-12",
+      "entry_date_label": "2024-03-12(Tue)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 38.636138,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 48.277349,
+          "rank_lower": 1,
+          "rank_upper": 2
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 27.425485,
+          "rank_lower": 7,
+          "rank_upper": 8
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 14,
+      "strategy": "sticky",
+      "signal_date": "2024-03-11",
+      "signal_date_label": "2024-03-11(Mon)",
+      "entry_date": "2024-03-12",
+      "entry_date_label": "2024-03-12(Tue)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 38.636138,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 48.277349,
+          "rank_lower": 1,
+          "rank_upper": 2
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 27.425485,
+          "rank_lower": 7,
+          "rank_upper": 8
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 15,
+      "strategy": "leader",
+      "signal_date": "2024-04-10",
+      "signal_date_label": "2024-04-10(Wed)",
+      "entry_date": "2024-04-11",
+      "entry_date_label": "2024-04-11(Thu)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 124.622071,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -7.241581,
+          "rank_lower": 302,
+          "rank_upper": 302
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 2.53265,
+          "rank_lower": 271,
+          "rank_upper": 271
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 15,
+      "strategy": "sticky",
+      "signal_date": "2024-04-10",
+      "signal_date_label": "2024-04-10(Wed)",
+      "entry_date": "2024-04-11",
+      "entry_date_label": "2024-04-11(Thu)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 124.622071,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -7.241581,
+          "rank_lower": 302,
+          "rank_upper": 302
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 2.53265,
+          "rank_lower": 271,
+          "rank_upper": 271
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 16,
+      "strategy": "leader",
+      "signal_date": "2024-05-09",
+      "signal_date_label": "2024-05-09(Thu)",
+      "entry_date": "2024-05-10",
+      "entry_date_label": "2024-05-10(Fri)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 93.14151,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -6.352022,
+          "rank_lower": 308,
+          "rank_upper": 308
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -13.266203,
+          "rank_lower": 303,
+          "rank_upper": 303
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 16,
+      "strategy": "sticky",
+      "signal_date": "2024-05-09",
+      "signal_date_label": "2024-05-09(Thu)",
+      "entry_date": "2024-05-10",
+      "entry_date_label": "2024-05-10(Fri)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 93.14151,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -6.352022,
+          "rank_lower": 308,
+          "rank_upper": 308
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -13.266203,
+          "rank_lower": 303,
+          "rank_upper": 303
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 17,
+      "strategy": "leader",
+      "signal_date": "2024-06-06",
+      "signal_date_label": "2024-06-06(Thu)",
+      "entry_date": "2024-06-07",
+      "entry_date_label": "2024-06-07(Fri)",
+      "selected_basket_id": "ai-server",
+      "previous_basket_id": "heavy-electrical",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 28.534341,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 18.314333,
+          "rank_lower": 14,
+          "rank_upper": 14
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -13.327787,
+          "rank_lower": 291,
+          "rank_upper": 297
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 17,
+      "strategy": "sticky",
+      "signal_date": "2024-06-06",
+      "signal_date_label": "2024-06-06(Thu)",
+      "entry_date": "2024-06-07",
+      "entry_date_label": "2024-06-07(Fri)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "heavy-electrical",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 25.015211,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 18.248378,
+          "rank_lower": 14,
+          "rank_upper": 14
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -11.500117,
+          "rank_lower": 281,
+          "rank_upper": 287
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 18,
+      "strategy": "leader",
+      "signal_date": "2024-07-05",
+      "signal_date_label": "2024-07-05(Fri)",
+      "entry_date": "2024-07-08",
+      "entry_date_label": "2024-07-08(Mon)",
+      "selected_basket_id": "ai-server",
+      "previous_basket_id": "ai-server",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 24.745513,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -25.359896,
+          "rank_lower": 308,
+          "rank_upper": 308
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -22.508872,
+          "rank_lower": 304,
+          "rank_upper": 307
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 18,
+      "strategy": "sticky",
+      "signal_date": "2024-07-05",
+      "signal_date_label": "2024-07-05(Fri)",
+      "entry_date": "2024-07-08",
+      "entry_date_label": "2024-07-08(Mon)",
+      "selected_basket_id": "ai-server",
+      "previous_basket_id": "heavy-electrical",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 24.745513,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -25.359896,
+          "rank_lower": 308,
+          "rank_upper": 308
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -22.508872,
+          "rank_lower": 304,
+          "rank_upper": 307
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 19,
+      "strategy": "leader",
+      "signal_date": "2024-08-06",
+      "signal_date_label": "2024-08-06(Tue)",
+      "entry_date": "2024-08-07",
+      "entry_date_label": "2024-08-07(Wed)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "ai-server",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 3.421947,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 1,
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -2.372068,
+          "rank_lower": 275,
+          "rank_upper": 281
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 10.099267,
+          "rank_lower": 101,
+          "rank_upper": 110
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 19,
+      "strategy": "sticky",
+      "signal_date": "2024-08-06",
+      "signal_date_label": "2024-08-06(Tue)",
+      "entry_date": "2024-08-07",
+      "entry_date_label": "2024-08-07(Wed)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "ai-server",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 3.421947,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 1,
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -2.372068,
+          "rank_lower": 275,
+          "rank_upper": 281
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 10.099267,
+          "rank_lower": 101,
+          "rank_upper": 110
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 20,
+      "strategy": "leader",
+      "signal_date": "2024-09-03",
+      "signal_date_label": "2024-09-03(Tue)",
+      "entry_date": "2024-09-04",
+      "entry_date_label": "2024-09-04(Wed)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "advanced-packaging",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 1.627243,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 1,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 10.783212,
+          "rank_lower": 23,
+          "rank_upper": 23
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 15.500604,
+          "rank_lower": 17,
+          "rank_upper": 22
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 20,
+      "strategy": "sticky",
+      "signal_date": "2024-09-03",
+      "signal_date_label": "2024-09-03(Tue)",
+      "entry_date": "2024-09-04",
+      "entry_date_label": "2024-09-04(Wed)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "advanced-packaging",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 1.627243,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 1,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 10.783212,
+          "rank_lower": 23,
+          "rank_upper": 23
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 15.500604,
+          "rank_lower": 17,
+          "rank_upper": 22
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 21,
+      "strategy": "leader",
+      "signal_date": "2024-10-04",
+      "signal_date_label": "2024-10-04(Fri)",
+      "entry_date": "2024-10-07",
+      "entry_date_label": "2024-10-07(Mon)",
+      "selected_basket_id": null,
+      "previous_basket_id": "advanced-packaging",
+      "action": "cash",
+      "cash_reason": "no_positive_momentum",
+      "selected_signal_return_pct": null,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 0,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        },
+        "60": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 21,
+      "strategy": "sticky",
+      "signal_date": "2024-10-04",
+      "signal_date_label": "2024-10-04(Fri)",
+      "entry_date": "2024-10-07",
+      "entry_date_label": "2024-10-07(Mon)",
+      "selected_basket_id": null,
+      "previous_basket_id": "advanced-packaging",
+      "action": "cash",
+      "cash_reason": "no_positive_momentum",
+      "selected_signal_return_pct": null,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 0,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        },
+        "60": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 22,
+      "strategy": "leader",
+      "signal_date": "2024-11-05",
+      "signal_date_label": "2024-11-05(Tue)",
+      "entry_date": "2024-11-06",
+      "entry_date_label": "2024-11-06(Wed)",
+      "selected_basket_id": "ai-server",
+      "previous_basket_id": null,
+      "action": "start",
+      "cash_reason": null,
+      "selected_signal_return_pct": 21.746176,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -1.357627,
+          "rank_lower": 171,
+          "rank_upper": 174
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -10.192514,
+          "rank_lower": 287,
+          "rank_upper": 290
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 22,
+      "strategy": "sticky",
+      "signal_date": "2024-11-05",
+      "signal_date_label": "2024-11-05(Tue)",
+      "entry_date": "2024-11-06",
+      "entry_date_label": "2024-11-06(Wed)",
+      "selected_basket_id": "ai-server",
+      "previous_basket_id": null,
+      "action": "start",
+      "cash_reason": null,
+      "selected_signal_return_pct": 21.746176,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -1.357627,
+          "rank_lower": 171,
+          "rank_upper": 174
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -10.192514,
+          "rank_lower": 287,
+          "rank_upper": 290
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 23,
+      "strategy": "leader",
+      "signal_date": "2024-12-03",
+      "signal_date_label": "2024-12-03(Tue)",
+      "entry_date": "2024-12-04",
+      "entry_date_label": "2024-12-04(Wed)",
+      "selected_basket_id": "ai-server",
+      "previous_basket_id": "ai-server",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 7.906471,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 0.824157,
+          "rank_lower": 52,
+          "rank_upper": 54
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -13.368937,
+          "rank_lower": 309,
+          "rank_upper": 310
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 23,
+      "strategy": "sticky",
+      "signal_date": "2024-12-03",
+      "signal_date_label": "2024-12-03(Tue)",
+      "entry_date": "2024-12-04",
+      "entry_date_label": "2024-12-04(Wed)",
+      "selected_basket_id": "ai-server",
+      "previous_basket_id": "ai-server",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 7.906471,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 0.824157,
+          "rank_lower": 52,
+          "rank_upper": 54
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -13.368937,
+          "rank_lower": 309,
+          "rank_upper": 310
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 24,
+      "strategy": "leader",
+      "signal_date": "2024-12-31",
+      "signal_date_label": "2024-12-31(Tue)",
+      "entry_date": "2025-01-02",
+      "entry_date_label": "2025-01-02(Thu)",
+      "selected_basket_id": "ai-server",
+      "previous_basket_id": "ai-server",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 18.610811,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -9.787806,
+          "rank_lower": 310,
+          "rank_upper": 312
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -31.037694,
+          "rank_lower": 308,
+          "rank_upper": 312
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 24,
+      "strategy": "sticky",
+      "signal_date": "2024-12-31",
+      "signal_date_label": "2024-12-31(Tue)",
+      "entry_date": "2025-01-02",
+      "entry_date_label": "2025-01-02(Thu)",
+      "selected_basket_id": "ai-server",
+      "previous_basket_id": "ai-server",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 18.610811,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -9.787806,
+          "rank_lower": 310,
+          "rank_upper": 312
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -31.037694,
+          "rank_lower": 308,
+          "rank_upper": 312
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 25,
+      "strategy": "leader",
+      "signal_date": "2025-02-07",
+      "signal_date_label": "2025-02-07(Fri)",
+      "entry_date": "2025-02-10",
+      "entry_date_label": "2025-02-10(Mon)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "ai-server",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 13.055328,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -4.036826,
+          "rank_lower": 247,
+          "rank_upper": 247
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 3.91957,
+          "rank_lower": 18,
+          "rank_upper": 21
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 25,
+      "strategy": "sticky",
+      "signal_date": "2025-02-07",
+      "signal_date_label": "2025-02-07(Fri)",
+      "entry_date": "2025-02-10",
+      "entry_date_label": "2025-02-10(Mon)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "ai-server",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 13.055328,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -4.036826,
+          "rank_lower": 247,
+          "rank_upper": 247
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 3.91957,
+          "rank_lower": 18,
+          "rank_upper": 21
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 26,
+      "strategy": "leader",
+      "signal_date": "2025-03-10",
+      "signal_date_label": "2025-03-10(Mon)",
+      "entry_date": "2025-03-11",
+      "entry_date_label": "2025-03-11(Tue)",
+      "selected_basket_id": null,
+      "previous_basket_id": "pcb-ccl",
+      "action": "cash",
+      "cash_reason": "no_positive_momentum",
+      "selected_signal_return_pct": null,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 0,
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        },
+        "60": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 26,
+      "strategy": "sticky",
+      "signal_date": "2025-03-10",
+      "signal_date_label": "2025-03-10(Mon)",
+      "entry_date": "2025-03-11",
+      "entry_date_label": "2025-03-11(Tue)",
+      "selected_basket_id": null,
+      "previous_basket_id": "pcb-ccl",
+      "action": "cash",
+      "cash_reason": "no_positive_momentum",
+      "selected_signal_return_pct": null,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 0,
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        },
+        "60": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 27,
+      "strategy": "leader",
+      "signal_date": "2025-04-09",
+      "signal_date_label": "2025-04-09(Wed)",
+      "entry_date": "2025-04-10",
+      "entry_date_label": "2025-04-10(Thu)",
+      "selected_basket_id": null,
+      "previous_basket_id": null,
+      "action": "cash",
+      "cash_reason": "no_positive_momentum",
+      "selected_signal_return_pct": null,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 0,
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        },
+        "60": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 27,
+      "strategy": "sticky",
+      "signal_date": "2025-04-09",
+      "signal_date_label": "2025-04-09(Wed)",
+      "entry_date": "2025-04-10",
+      "entry_date_label": "2025-04-10(Thu)",
+      "selected_basket_id": null,
+      "previous_basket_id": null,
+      "action": "cash",
+      "cash_reason": "no_positive_momentum",
+      "selected_signal_return_pct": null,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 0,
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        },
+        "60": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 28,
+      "strategy": "leader",
+      "signal_date": "2025-05-08",
+      "signal_date_label": "2025-05-08(Thu)",
+      "entry_date": "2025-05-09",
+      "entry_date_label": "2025-05-09(Fri)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": null,
+      "action": "start",
+      "cash_reason": null,
+      "selected_signal_return_pct": 1.346998,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 1,
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 24.020236,
+          "rank_lower": 1,
+          "rank_upper": 1
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 55.26297,
+          "rank_lower": 2,
+          "rank_upper": 5
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 28,
+      "strategy": "sticky",
+      "signal_date": "2025-05-08",
+      "signal_date_label": "2025-05-08(Thu)",
+      "entry_date": "2025-05-09",
+      "entry_date_label": "2025-05-09(Fri)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": null,
+      "action": "start",
+      "cash_reason": null,
+      "selected_signal_return_pct": 1.346998,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 1,
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_hit",
+          "mean_return_pct": 24.020236,
+          "rank_lower": 1,
+          "rank_upper": 1
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 55.26297,
+          "rank_lower": 2,
+          "rank_upper": 5
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 29,
+      "strategy": "leader",
+      "signal_date": "2025-06-06",
+      "signal_date_label": "2025-06-06(Fri)",
+      "entry_date": "2025-06-09",
+      "entry_date_label": "2025-06-09(Mon)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 26.097403,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 6.458338,
+          "rank_lower": 17,
+          "rank_upper": 19
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 52.623871,
+          "rank_lower": 1,
+          "rank_upper": 6
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 29,
+      "strategy": "sticky",
+      "signal_date": "2025-06-06",
+      "signal_date_label": "2025-06-06(Fri)",
+      "entry_date": "2025-06-09",
+      "entry_date_label": "2025-06-09(Mon)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 26.097403,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 2,
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 6.458338,
+          "rank_lower": 17,
+          "rank_upper": 19
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 52.623871,
+          "rank_lower": 1,
+          "rank_upper": 6
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 30,
+      "strategy": "leader",
+      "signal_date": "2025-07-04",
+      "signal_date_label": "2025-07-04(Fri)",
+      "entry_date": "2025-07-07",
+      "entry_date_label": "2025-07-07(Mon)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 105.971654,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "ambiguous",
+          "mean_return_pct": 17.501893,
+          "rank_lower": 3,
+          "rank_upper": 5
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 33.857219,
+          "rank_lower": 14,
+          "rank_upper": 81
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 30,
+      "strategy": "sticky",
+      "signal_date": "2025-07-04",
+      "signal_date_label": "2025-07-04(Fri)",
+      "entry_date": "2025-07-07",
+      "entry_date_label": "2025-07-07(Mon)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 105.971654,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "ambiguous",
+          "mean_return_pct": 17.501893,
+          "rank_lower": 3,
+          "rank_upper": 5
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 33.857219,
+          "rank_lower": 14,
+          "rank_upper": 81
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 31,
+      "strategy": "leader",
+      "signal_date": "2025-08-01",
+      "signal_date_label": "2025-08-01(Fri)",
+      "entry_date": "2025-08-04",
+      "entry_date_label": "2025-08-04(Mon)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 63.095187,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 22.666192,
+          "rank_lower": 5,
+          "rank_upper": 7
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 31.018412,
+          "rank_lower": 16,
+          "rank_upper": 21
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 31,
+      "strategy": "sticky",
+      "signal_date": "2025-08-01",
+      "signal_date_label": "2025-08-01(Fri)",
+      "entry_date": "2025-08-04",
+      "entry_date_label": "2025-08-04(Mon)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 63.095187,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 22.666192,
+          "rank_lower": 5,
+          "rank_upper": 7
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 31.018412,
+          "rank_lower": 16,
+          "rank_upper": 21
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 32,
+      "strategy": "leader",
+      "signal_date": "2025-08-29",
+      "signal_date_label": "2025-08-29(Fri)",
+      "entry_date": "2025-09-01",
+      "entry_date_label": "2025-09-01(Mon)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 71.973028,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -6.191133,
+          "rank_lower": 249,
+          "rank_upper": 313
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 16.041905,
+          "rank_lower": 15,
+          "rank_upper": 22
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 32,
+      "strategy": "sticky",
+      "signal_date": "2025-08-29",
+      "signal_date_label": "2025-08-29(Fri)",
+      "entry_date": "2025-09-01",
+      "entry_date_label": "2025-09-01(Mon)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 71.973028,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -6.191133,
+          "rank_lower": 249,
+          "rank_upper": 313
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 16.041905,
+          "rank_lower": 15,
+          "rank_upper": 22
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 33,
+      "strategy": "leader",
+      "signal_date": "2025-09-26",
+      "signal_date_label": "2025-09-26(Fri)",
+      "entry_date": "2025-09-30",
+      "entry_date_label": "2025-09-30(Tue)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 27.243383,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 14.657761,
+          "rank_lower": 8,
+          "rank_upper": 9
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 34.633435,
+          "rank_lower": 5,
+          "rank_upper": 7
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 33,
+      "strategy": "sticky",
+      "signal_date": "2025-09-26",
+      "signal_date_label": "2025-09-26(Fri)",
+      "entry_date": "2025-09-30",
+      "entry_date_label": "2025-09-30(Tue)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 27.243383,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 14.657761,
+          "rank_lower": 8,
+          "rank_upper": 9
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 34.633435,
+          "rank_lower": 5,
+          "rank_upper": 7
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 34,
+      "strategy": "leader",
+      "signal_date": "2025-10-30",
+      "signal_date_label": "2025-10-30(Thu)",
+      "entry_date": "2025-10-31",
+      "entry_date_label": "2025-10-31(Fri)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "pcb-ccl",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 40.043299,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -5.636364,
+          "rank_lower": 279,
+          "rank_upper": 283
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 21.450303,
+          "rank_lower": 28,
+          "rank_upper": 31
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 34,
+      "strategy": "sticky",
+      "signal_date": "2025-10-30",
+      "signal_date_label": "2025-10-30(Thu)",
+      "entry_date": "2025-10-31",
+      "entry_date_label": "2025-10-31(Fri)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "pcb-ccl",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 40.043299,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -5.636364,
+          "rank_lower": 279,
+          "rank_upper": 283
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 21.450303,
+          "rank_lower": 28,
+          "rank_upper": 31
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 35,
+      "strategy": "leader",
+      "signal_date": "2025-11-27",
+      "signal_date_label": "2025-11-27(Thu)",
+      "entry_date": "2025-11-28",
+      "entry_date_label": "2025-11-28(Fri)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "advanced-packaging",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 38.425365,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 7.986179,
+          "rank_lower": 37,
+          "rank_upper": 37
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 40.353554,
+          "rank_lower": 13,
+          "rank_upper": 14
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 35,
+      "strategy": "sticky",
+      "signal_date": "2025-11-27",
+      "signal_date_label": "2025-11-27(Thu)",
+      "entry_date": "2025-11-28",
+      "entry_date_label": "2025-11-28(Fri)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "advanced-packaging",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 38.425365,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 7.986179,
+          "rank_lower": 37,
+          "rank_upper": 37
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 40.353554,
+          "rank_lower": 13,
+          "rank_upper": 14
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 36,
+      "strategy": "leader",
+      "signal_date": "2025-12-26",
+      "signal_date_label": "2025-12-26(Fri)",
+      "entry_date": "2025-12-29",
+      "entry_date_label": "2025-12-29(Mon)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "advanced-packaging",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 37.891524,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 6.791586,
+          "rank_lower": 108,
+          "rank_upper": 109
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 57.443224,
+          "rank_lower": 2,
+          "rank_upper": 14
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 36,
+      "strategy": "sticky",
+      "signal_date": "2025-12-26",
+      "signal_date_label": "2025-12-26(Fri)",
+      "entry_date": "2025-12-29",
+      "entry_date_label": "2025-12-29(Mon)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "advanced-packaging",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 30.929123,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 19.225711,
+          "rank_lower": 10,
+          "rank_upper": 11
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 31.102153,
+          "rank_lower": 14,
+          "rank_upper": 26
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 37,
+      "strategy": "leader",
+      "signal_date": "2026-01-26",
+      "signal_date_label": "2026-01-26(Mon)",
+      "entry_date": "2026-01-27",
+      "entry_date_label": "2026-01-27(Tue)",
+      "selected_basket_id": "heavy-electrical",
+      "previous_basket_id": "pcb-ccl",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 34.13682,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -6.942783,
+          "rank_lower": 269,
+          "rank_upper": 271
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -12.344839,
+          "rank_lower": 297,
+          "rank_upper": 304
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 37,
+      "strategy": "sticky",
+      "signal_date": "2026-01-26",
+      "signal_date_label": "2026-01-26(Mon)",
+      "entry_date": "2026-01-27",
+      "entry_date_label": "2026-01-27(Tue)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "advanced-packaging",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 27.833333,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 8.881078,
+          "rank_lower": 15,
+          "rank_upper": 17
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 48.889693,
+          "rank_lower": 18,
+          "rank_upper": 25
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 38,
+      "strategy": "leader",
+      "signal_date": "2026-03-05",
+      "signal_date_label": "2026-03-05(Thu)",
+      "entry_date": "2026-03-06",
+      "entry_date_label": "2026-03-06(Fri)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "heavy-electrical",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 43.103892,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 0.82888,
+          "rank_lower": 84,
+          "rank_upper": 96
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 54.713626,
+          "rank_lower": 34,
+          "rank_upper": 45
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 38,
+      "strategy": "sticky",
+      "signal_date": "2026-03-05",
+      "signal_date_label": "2026-03-05(Thu)",
+      "entry_date": "2026-03-06",
+      "entry_date_label": "2026-03-06(Fri)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "advanced-packaging",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 43.103892,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 0.82888,
+          "rank_lower": 84,
+          "rank_upper": 96
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 54.713626,
+          "rank_lower": 34,
+          "rank_upper": 45
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 39,
+      "strategy": "leader",
+      "signal_date": "2026-04-02",
+      "signal_date_label": "2026-04-02(Thu)",
+      "entry_date": "2026-04-07",
+      "entry_date_label": "2026-04-07(Tue)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "advanced-packaging",
+      "action": "switch",
+      "cash_reason": null,
+      "selected_signal_return_pct": 47.234005,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "ambiguous",
+          "mean_return_pct": 72.685724,
+          "rank_lower": 2,
+          "rank_upper": 7
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 112.917979,
+          "rank_lower": 5,
+          "rank_upper": 23
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 39,
+      "strategy": "sticky",
+      "signal_date": "2026-04-02",
+      "signal_date_label": "2026-04-02(Thu)",
+      "entry_date": "2026-04-07",
+      "entry_date_label": "2026-04-07(Tue)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "advanced-packaging",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 35.181292,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 34.915689,
+          "rank_lower": 18,
+          "rank_upper": 23
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 69.707267,
+          "rank_lower": 12,
+          "rank_upper": 30
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 40,
+      "strategy": "leader",
+      "signal_date": "2026-05-05",
+      "signal_date_label": "2026-05-05(Tue)",
+      "entry_date": "2026-05-06",
+      "entry_date_label": "2026-05-06(Wed)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 151.243079,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 7.069979,
+          "rank_lower": 153,
+          "rank_upper": 158
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -8.891533,
+          "rank_lower": 228,
+          "rank_upper": 242
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 40,
+      "strategy": "sticky",
+      "signal_date": "2026-05-05",
+      "signal_date_label": "2026-05-05(Tue)",
+      "entry_date": "2026-05-06",
+      "entry_date_label": "2026-05-06(Wed)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "advanced-packaging",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 47.645041,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 3,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 12.858355,
+          "rank_lower": 72,
+          "rank_upper": 77
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 7.474367,
+          "rank_lower": 27,
+          "rank_upper": 41
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 41,
+      "strategy": "leader",
+      "signal_date": "2026-06-02",
+      "signal_date_label": "2026-06-02(Tue)",
+      "entry_date": "2026-06-03",
+      "entry_date_label": "2026-06-03(Wed)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 145.173953,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 16.893106,
+          "rank_lower": 8,
+          "rank_upper": 18
+        },
+        "60": {
+          "status": "ambiguous",
+          "mean_return_pct": 39.818721,
+          "rank_lower": 2,
+          "rank_upper": 16
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 41,
+      "strategy": "sticky",
+      "signal_date": "2026-06-02",
+      "signal_date_label": "2026-06-02(Tue)",
+      "entry_date": "2026-06-03",
+      "entry_date_label": "2026-06-03(Wed)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "advanced-packaging",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 46.287126,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 9.779105,
+          "rank_lower": 19,
+          "rank_upper": 29
+        },
+        "60": {
+          "status": "confirmed_miss",
+          "mean_return_pct": 0.731638,
+          "rank_lower": 62,
+          "rank_upper": 76
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 42,
+      "strategy": "leader",
+      "signal_date": "2026-07-01",
+      "signal_date_label": "2026-07-01(Wed)",
+      "entry_date": "2026-07-02",
+      "entry_date_label": "2026-07-02(Thu)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": "pcb-ccl",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 128.275806,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -25.683418,
+          "rank_lower": 296,
+          "rank_upper": 300
+        },
+        "60": {
+          "status": "pending",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 42,
+      "strategy": "sticky",
+      "signal_date": "2026-07-01",
+      "signal_date_label": "2026-07-01(Wed)",
+      "entry_date": "2026-07-02",
+      "entry_date_label": "2026-07-02(Thu)",
+      "selected_basket_id": "advanced-packaging",
+      "previous_basket_id": "advanced-packaging",
+      "action": "continue",
+      "cash_reason": null,
+      "selected_signal_return_pct": 66.751929,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "confirmed_miss",
+          "mean_return_pct": -12.292162,
+          "rank_lower": 205,
+          "rank_upper": 209
+        },
+        "60": {
+          "status": "pending",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": true
+      }
+    },
+    {
+      "checkpoint": 43,
+      "strategy": "leader",
+      "signal_date": "2026-07-30",
+      "signal_date_label": "2026-07-30(Thu)",
+      "entry_date": "2026-07-31",
+      "entry_date_label": "2026-07-31(Fri)",
+      "selected_basket_id": null,
+      "previous_basket_id": "pcb-ccl",
+      "action": "cash",
+      "cash_reason": "no_positive_momentum",
+      "selected_signal_return_pct": null,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 0,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        },
+        "60": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 43,
+      "strategy": "sticky",
+      "signal_date": "2026-07-30",
+      "signal_date_label": "2026-07-30(Thu)",
+      "entry_date": "2026-07-31",
+      "entry_date_label": "2026-07-31(Fri)",
+      "selected_basket_id": null,
+      "previous_basket_id": "advanced-packaging",
+      "action": "cash",
+      "cash_reason": "no_positive_momentum",
+      "selected_signal_return_pct": null,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 0,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        },
+        "60": {
+          "status": "cash",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 44,
+      "strategy": "leader",
+      "signal_date": "2026-08-27",
+      "signal_date_label": "2026-08-27(Thu)",
+      "entry_date": "2026-08-28",
+      "entry_date_label": "2026-08-28(Fri)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": null,
+      "action": "start",
+      "cash_reason": null,
+      "selected_signal_return_pct": 37.336445,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "pending",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        },
+        "60": {
+          "status": "pending",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    },
+    {
+      "checkpoint": 44,
+      "strategy": "sticky",
+      "signal_date": "2026-08-27",
+      "signal_date_label": "2026-08-27(Thu)",
+      "entry_date": "2026-08-28",
+      "entry_date_label": "2026-08-28(Fri)",
+      "selected_basket_id": "pcb-ccl",
+      "previous_basket_id": null,
+      "action": "start",
+      "cash_reason": null,
+      "selected_signal_return_pct": 37.336445,
+      "eligible_basket_count": 4,
+      "positive_basket_count": 4,
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "outcomes": {
+        "20": {
+          "status": "pending",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        },
+        "60": {
+          "status": "pending",
+          "mean_return_pct": null,
+          "rank_lower": null,
+          "rank_upper": null
+        }
+      },
+      "nonoverlap_anchor": {
+        "20": true,
+        "60": false
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "checkpoint": 0,
+      "signal_date_label": "2023-01-03(Tue)",
+      "entry_date_label": "2023-01-04(Wed)",
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 306,
+      "deduped_bucket_count": 300,
+      "eligible_stock_count": 1775,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 1,
+      "signal_date_label": "2023-02-10(Fri)",
+      "entry_date_label": "2023-02-13(Mon)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 307,
+      "deduped_bucket_count": 303,
+      "eligible_stock_count": 1789,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 2,
+      "signal_date_label": "2023-03-14(Tue)",
+      "entry_date_label": "2023-03-15(Wed)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 309,
+      "deduped_bucket_count": 304,
+      "eligible_stock_count": 1798,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 3,
+      "signal_date_label": "2023-04-14(Fri)",
+      "entry_date_label": "2023-04-17(Mon)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 309,
+      "deduped_bucket_count": 305,
+      "eligible_stock_count": 1802,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 4,
+      "signal_date_label": "2023-05-15(Mon)",
+      "entry_date_label": "2023-05-16(Tue)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 307,
+      "deduped_bucket_count": 303,
+      "eligible_stock_count": 1802,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 5,
+      "signal_date_label": "2023-06-12(Mon)",
+      "entry_date_label": "2023-06-13(Tue)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 308,
+      "deduped_bucket_count": 304,
+      "eligible_stock_count": 1808,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 6,
+      "signal_date_label": "2023-07-12(Wed)",
+      "entry_date_label": "2023-07-13(Thu)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 306,
+      "deduped_bucket_count": 302,
+      "eligible_stock_count": 1806,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 7,
+      "signal_date_label": "2023-08-10(Thu)",
+      "entry_date_label": "2023-08-11(Fri)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 308,
+      "deduped_bucket_count": 304,
+      "eligible_stock_count": 1813,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 8,
+      "signal_date_label": "2023-09-07(Thu)",
+      "entry_date_label": "2023-09-08(Fri)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 308,
+      "deduped_bucket_count": 305,
+      "eligible_stock_count": 1816,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 9,
+      "signal_date_label": "2023-10-06(Fri)",
+      "entry_date_label": "2023-10-11(Wed)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 306,
+      "deduped_bucket_count": 303,
+      "eligible_stock_count": 1821,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 10,
+      "signal_date_label": "2023-11-07(Tue)",
+      "entry_date_label": "2023-11-08(Wed)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 308,
+      "deduped_bucket_count": 305,
+      "eligible_stock_count": 1823,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 11,
+      "signal_date_label": "2023-12-05(Tue)",
+      "entry_date_label": "2023-12-06(Wed)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 307,
+      "deduped_bucket_count": 304,
+      "eligible_stock_count": 1820,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 12,
+      "signal_date_label": "2024-01-03(Wed)",
+      "entry_date_label": "2024-01-04(Thu)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 303,
+      "deduped_bucket_count": 300,
+      "eligible_stock_count": 1819,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 13,
+      "signal_date_label": "2024-01-31(Wed)",
+      "entry_date_label": "2024-02-01(Thu)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 308,
+      "deduped_bucket_count": 306,
+      "eligible_stock_count": 1832,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 14,
+      "signal_date_label": "2024-03-11(Mon)",
+      "entry_date_label": "2024-03-12(Tue)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 308,
+      "deduped_bucket_count": 306,
+      "eligible_stock_count": 1837,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 15,
+      "signal_date_label": "2024-04-10(Wed)",
+      "entry_date_label": "2024-04-11(Thu)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 305,
+      "deduped_bucket_count": 303,
+      "eligible_stock_count": 1850,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 16,
+      "signal_date_label": "2024-05-09(Thu)",
+      "entry_date_label": "2024-05-10(Fri)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 309,
+      "deduped_bucket_count": 307,
+      "eligible_stock_count": 1854,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 17,
+      "signal_date_label": "2024-06-06(Thu)",
+      "entry_date_label": "2024-06-07(Fri)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 309,
+      "deduped_bucket_count": 307,
+      "eligible_stock_count": 1854,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 18,
+      "signal_date_label": "2024-07-05(Fri)",
+      "entry_date_label": "2024-07-08(Mon)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 309,
+      "deduped_bucket_count": 307,
+      "eligible_stock_count": 1862,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 19,
+      "signal_date_label": "2024-08-06(Tue)",
+      "entry_date_label": "2024-08-07(Wed)",
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 309,
+      "deduped_bucket_count": 307,
+      "eligible_stock_count": 1864,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 20,
+      "signal_date_label": "2024-09-03(Tue)",
+      "entry_date_label": "2024-09-04(Wed)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 309,
+      "deduped_bucket_count": 307,
+      "eligible_stock_count": 1859,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 21,
+      "signal_date_label": "2024-10-04(Fri)",
+      "entry_date_label": "2024-10-07(Mon)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 309,
+      "deduped_bucket_count": 307,
+      "eligible_stock_count": 1865,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 22,
+      "signal_date_label": "2024-11-05(Tue)",
+      "entry_date_label": "2024-11-06(Wed)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 309,
+      "deduped_bucket_count": 307,
+      "eligible_stock_count": 1860,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 23,
+      "signal_date_label": "2024-12-03(Tue)",
+      "entry_date_label": "2024-12-04(Wed)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 311,
+      "deduped_bucket_count": 309,
+      "eligible_stock_count": 1862,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 24,
+      "signal_date_label": "2024-12-31(Tue)",
+      "entry_date_label": "2025-01-02(Thu)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 313,
+      "deduped_bucket_count": 311,
+      "eligible_stock_count": 1870,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 25,
+      "signal_date_label": "2025-02-07(Fri)",
+      "entry_date_label": "2025-02-10(Mon)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 315,
+      "deduped_bucket_count": 313,
+      "eligible_stock_count": 1879,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 26,
+      "signal_date_label": "2025-03-10(Mon)",
+      "entry_date_label": "2025-03-11(Tue)",
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 315,
+      "deduped_bucket_count": 313,
+      "eligible_stock_count": 1884,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 27,
+      "signal_date_label": "2025-04-09(Wed)",
+      "entry_date_label": "2025-04-10(Thu)",
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 315,
+      "deduped_bucket_count": 313,
+      "eligible_stock_count": 1889,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 28,
+      "signal_date_label": "2025-05-08(Thu)",
+      "entry_date_label": "2025-05-09(Fri)",
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 315,
+      "deduped_bucket_count": 313,
+      "eligible_stock_count": 1887,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 29,
+      "signal_date_label": "2025-06-06(Fri)",
+      "entry_date_label": "2025-06-09(Mon)",
+      "technical_regime": {
+        "trend": "down",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 315,
+      "deduped_bucket_count": 313,
+      "eligible_stock_count": 1892,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 30,
+      "signal_date_label": "2025-07-04(Fri)",
+      "entry_date_label": "2025-07-07(Mon)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 314,
+      "deduped_bucket_count": 312,
+      "eligible_stock_count": 1886,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 31,
+      "signal_date_label": "2025-08-01(Fri)",
+      "entry_date_label": "2025-08-04(Mon)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 314,
+      "deduped_bucket_count": 312,
+      "eligible_stock_count": 1888,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 32,
+      "signal_date_label": "2025-08-29(Fri)",
+      "entry_date_label": "2025-09-01(Mon)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 315,
+      "deduped_bucket_count": 313,
+      "eligible_stock_count": 1895,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 33,
+      "signal_date_label": "2025-09-26(Fri)",
+      "entry_date_label": "2025-09-30(Tue)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 314,
+      "deduped_bucket_count": 312,
+      "eligible_stock_count": 1882,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 34,
+      "signal_date_label": "2025-10-30(Thu)",
+      "entry_date_label": "2025-10-31(Fri)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 314,
+      "deduped_bucket_count": 312,
+      "eligible_stock_count": 1888,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 35,
+      "signal_date_label": "2025-11-27(Thu)",
+      "entry_date_label": "2025-11-28(Fri)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 315,
+      "deduped_bucket_count": 313,
+      "eligible_stock_count": 1886,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 36,
+      "signal_date_label": "2025-12-26(Fri)",
+      "entry_date_label": "2025-12-29(Mon)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 314,
+      "deduped_bucket_count": 312,
+      "eligible_stock_count": 1881,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 37,
+      "signal_date_label": "2026-01-26(Mon)",
+      "entry_date_label": "2026-01-27(Tue)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "low"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 315,
+      "deduped_bucket_count": 313,
+      "eligible_stock_count": 1900,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 38,
+      "signal_date_label": "2026-03-05(Thu)",
+      "entry_date_label": "2026-03-06(Fri)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 315,
+      "deduped_bucket_count": 313,
+      "eligible_stock_count": 1894,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 39,
+      "signal_date_label": "2026-04-02(Thu)",
+      "entry_date_label": "2026-04-07(Tue)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 314,
+      "deduped_bucket_count": 312,
+      "eligible_stock_count": 1888,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 40,
+      "signal_date_label": "2026-05-05(Tue)",
+      "entry_date_label": "2026-05-06(Wed)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 315,
+      "deduped_bucket_count": 312,
+      "eligible_stock_count": 1895,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 41,
+      "signal_date_label": "2026-06-02(Tue)",
+      "entry_date_label": "2026-06-03(Wed)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 314,
+      "deduped_bucket_count": 311,
+      "eligible_stock_count": 1896,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 42,
+      "signal_date_label": "2026-07-01(Wed)",
+      "entry_date_label": "2026-07-02(Thu)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 313,
+      "deduped_bucket_count": 310,
+      "eligible_stock_count": 1891,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 43,
+      "signal_date_label": "2026-07-30(Thu)",
+      "entry_date_label": "2026-07-31(Fri)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 311,
+      "deduped_bucket_count": 308,
+      "eligible_stock_count": 1884,
+      "universe_stock_count": 2108
+    },
+    {
+      "checkpoint": 44,
+      "signal_date_label": "2026-08-27(Thu)",
+      "entry_date_label": "2026-08-28(Fri)",
+      "technical_regime": {
+        "trend": "up",
+        "volatility": "high"
+      },
+      "raw_bucket_count": 512,
+      "min_members_bucket_count": 313,
+      "deduped_bucket_count": 310,
+      "eligible_stock_count": 1889,
+      "universe_stock_count": 2108
+    }
+  ]
+}

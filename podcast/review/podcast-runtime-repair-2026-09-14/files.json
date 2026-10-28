@@ -1,0 +1,106 @@
+{
+  "checked_on": "2026-09-14(Mon)",
+  "scope": "Current bytes of this repair; not a git commit or deployment receipt",
+  "files": [
+    {
+      "path": "cowork-workflow.md",
+      "bytes": 53577,
+      "sha256": "cb2002c06d89a5b583d6ff96d0c8f017bad34fa6b17fd56240ff09fc0e03ce18"
+    },
+    {
+      "path": "episode-workflow.md",
+      "bytes": 19840,
+      "sha256": "02e3d6d78362b0b8823e0a75f24a5df5fcae661bf242e3cc72601c43979cfb29"
+    },
+    {
+      "path": "tools/build-cowork-brief.mjs",
+      "bytes": 106377,
+      "sha256": "47f4bc2974a2aa628a66b16a1a94bba26ccaa25a0a7a3a5614eee3731afa670c"
+    },
+    {
+      "path": "tools/build-cowork-brief.test.mjs",
+      "bytes": 183489,
+      "sha256": "f420e02f15bd1b381b0d9ae90255fc01d401ed421e0ba01df3940d8c9d2fb014"
+    },
+    {
+      "path": "tools/check-ep-deliverables.mjs",
+      "bytes": 26613,
+      "sha256": "e6b0f907a807bdc8a8a5493f42dafc12b6a26b27aec3f84c51752a2aa9da5efb"
+    },
+    {
+      "path": "tools/check-ep-deliverables.test.mjs",
+      "bytes": 22348,
+      "sha256": "725920d52724146d4890fe4a3709aec536dab76fab6f2c99139f8a66920bea56"
+    },
+    {
+      "path": "tools/ep-deliverables.wed.template.json",
+      "bytes": 1003,
+      "sha256": "c0b929da00771f9acb28b79e397329d945495f0d14c830894caa58a728eb3e03"
+    },
+    {
+      "path": "tools/ep-deliverables.fri.template.json",
+      "bytes": 1298,
+      "sha256": "db5d7de4ab2b1944869df0989bfcdb620be6850b1b46548c5644b9ccd3bae134"
+    },
+    {
+      "path": "tools/run-podcast-card-job.mjs",
+      "bytes": 17479,
+      "sha256": "99db0bac4bcc46fad2927a7a0364d0882ab24d1695a092779579a12ec230a3f8"
+    },
+    {
+      "path": "tools/run-podcast-card-job.test.mjs",
+      "bytes": 14151,
+      "sha256": "ad636c8dcb6ad031f5f9dd8add0b5014f9bb26526380acfafe7bd36d23ec521a"
+    },
+    {
+      "path": "tools/run-podcast-delivery-job.mjs",
+      "bytes": 22558,
+      "sha256": "3c2a7536ac1f34c7176a7b12b402869ea4b306265e667e8f4697269d6024bf02"
+    },
+    {
+      "path": "tools/run-podcast-delivery-job.test.mjs",
+      "bytes": 12248,
+      "sha256": "e3892aaaa2682e2a001e0ea7e06429c9e3e785e92cb3abae68dfb291dc72278c"
+    },
+    {
+      "path": "tools/check-recording-ready.mjs",
+      "bytes": 32691,
+      "sha256": "208cbf24808ae7be2fd4e48cea817fe238941924e61a86968d46d8fbc9fef9fa"
+    },
+    {
+      "path": "tools/lib/notion-stdio-client.mjs",
+      "bytes": 3068,
+      "sha256": "5176f95826d4058dd06386310fbf3b2be7ea7643e056d59122bd044ad1b19b0a"
+    },
+    {
+      "path": "tools/lib/notion-recording-delivery.mjs",
+      "bytes": 7011,
+      "sha256": "827711fd95eb89b73b0161e50ff1d4778ecdaacc82fbee203221f8072864a6c1"
+    },
+    {
+      "path": "tools/notion-recording-delivery.test.mjs",
+      "bytes": 4638,
+      "sha256": "d1f4ec46c4dd1525e96b21e9019dc5b3e6208d490e2a704d415ed2edff0aefe1"
+    },
+    {
+      "path": "tools/notion-stdio-client.test.mjs",
+      "bytes": 2566,
+      "sha256": "e147d8644abd8491d206f560bdf9d7c5e711eea061ed3cf0538a53859e19eb04"
+    },
+    {
+      "path": "tools/run-podcast-production-tick.mjs",
+      "bytes": 1834,
+      "sha256": "66da43590105d656c872789def62cc32d062ba35213009f1ed443cdf884fcf7e"
+    },
+    {
+      "path": "tools/run-podcast-production-tick.test.mjs",
+      "bytes": 1271,
+      "sha256": "5cb9b873c9b0e850660b1909a0f4c08c5fd0850cfc40fac480725827223e61cc"
+    },
+    {
+      "path": "tools/podcast-card-trigger.sh",
+      "bytes": 1061,
+      "sha256": "26de016f976da7a207e99807fd99c5b830d3009347c885633cd6b0068132c27b"
+    }
+  ]
+}

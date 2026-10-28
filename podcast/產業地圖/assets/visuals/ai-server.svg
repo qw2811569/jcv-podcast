@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="AI rack with compute sleds, network switch, power shelf and liquid cooling manifold">
+  <defs>
+    <pattern id="rack-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#6A6C72" stroke-width="2" opacity="0.25"/>
+    </pattern>
+    <marker id="rack-arrow" viewBox="0 0 16 16" refX="13" refY="8" markerWidth="16" markerHeight="16" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L15 8L1 15Z" fill="#B46240"/>
+    </marker>
+    <marker id="cooling-arrow" viewBox="0 0 16 16" refX="13" refY="8" markerWidth="22" markerHeight="22" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L15 8L1 15Z" fill="#B46240"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="800" rx="34" fill="#17161C"/>
+  <rect x="24" y="24" width="752" height="752" rx="24" fill="url(#rack-grid)" stroke="#6A6C72" stroke-width="5"/>
+  <path d="M60 76H188M612 724H740" fill="none" stroke="#B46240" stroke-width="8" stroke-linecap="round"/>
+
+  <g id="accelerator-module" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-concept="accelerator" x="64" y="92" width="178" height="120" rx="8" fill="#5C3B2B"/>
+    <rect x="85" y="115" width="76" height="70" rx="5" fill="#B46240" stroke="#17161C"/>
+    <g fill="#6A6C72" stroke="#17161C" stroke-width="3">
+      <rect x="172" y="113" width="18" height="74"/><rect x="197" y="113" width="18" height="74"/>
+    </g>
+    <path d="M99 132H147M99 150H147M99 168H134" fill="none" stroke="#D2B39D" stroke-width="4"/>
+  </g>
+  <path d="M248 152H292" fill="none" stroke="#B46240" stroke-width="9" marker-end="url(#rack-arrow)" data-flow="assembly" data-from="accelerator" data-to="server-tray"/>
+
+  <g id="network-board" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-concept="system-board" x="64" y="409" width="178" height="110" rx="8" fill="#6A6C72"/>
+    <rect x="84" y="294" width="138" height="42" rx="4" fill="#17161C"/>
+    <g fill="#D2B39D" stroke="none">
+      <rect x="94" y="307" width="16" height="12"/><rect x="117" y="307" width="16" height="12"/>
+      <rect x="140" y="307" width="16" height="12"/><rect x="163" y="307" width="16" height="12"/>
+      <rect x="186" y="307" width="16" height="12"/>
+    </g>
+    <path d="M89 354H130V365H174V350H216" fill="none" stroke="#B46240" stroke-width="5"/>
+  </g>
+  <path d="M248 327H292" fill="none" stroke="#B46240" stroke-width="9" marker-end="url(#rack-arrow)" data-flow="assembly" data-from="system-board" data-to="rack"/>
+
+  <g id="rack-frame" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-concept="rack" x="282" y="72" width="376" height="574" rx="7" fill="#17161C"/>
+    <path d="M310 104V618M594 104V618" fill="none"/>
+    <rect x="594" y="104" width="64" height="514" fill="#5C3B2B"/>
+    <path d="M614 124V596M638 124V596" fill="none" stroke="#6A6C72"/>
+    <path d="M574 157H614M574 261H614M574 365H614" fill="none" stroke="#B46240" stroke-width="7"/>
+    <path d="M298 630V666M642 630V666" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <g id="compute-sleds" stroke="#D2B39D" stroke-width="5" stroke-linejoin="round">
+    <rect data-concept="server-tray" x="228" y="259" width="248" height="90" rx="5" fill="#6A6C72"/>
+    <rect x="326" y="216" width="248" height="90" rx="5" fill="#6A6C72"/>
+    <rect x="326" y="320" width="248" height="90" rx="5" fill="#6A6C72"/>
+    <g fill="#B46240" stroke="#17161C" stroke-width="3">
+      <rect x="344" y="132" width="42" height="48"/><rect x="398" y="132" width="42" height="48"/><rect x="452" y="132" width="42" height="48"/><rect x="506" y="132" width="42" height="48"/>
+      <rect x="344" y="236" width="42" height="48"/><rect x="398" y="236" width="42" height="48"/><rect x="452" y="236" width="42" height="48"/><rect x="506" y="236" width="42" height="48"/>
+      <rect x="344" y="340" width="42" height="48"/><rect x="398" y="340" width="42" height="48"/><rect x="452" y="340" width="42" height="48"/><rect x="506" y="340" width="42" height="48"/>
+    </g>
+    <path d="M558 130V184M558 234V288M558 338V392" fill="none" stroke="#17161C" stroke-width="7"/>
+  </g>
+
+  <g id="switch-and-power" stroke="#D2B39D" stroke-width="5" stroke-linejoin="round">
+    <rect x="326" y="432" width="248" height="58" rx="4" fill="#17161C"/>
+    <g fill="#D2B39D" stroke="none">
+      <rect x="342" y="452" width="18" height="12"/><rect x="368" y="452" width="18" height="12"/>
+      <rect x="394" y="452" width="18" height="12"/><rect x="420" y="452" width="18" height="12"/>
+      <rect x="446" y="452" width="18" height="12"/><rect x="472" y="452" width="18" height="12"/>
+    </g>
+    <rect x="326" y="510" width="248" height="82" rx="4" fill="#5C3B2B"/>
+    <rect x="342" y="530" width="78" height="42" fill="#B46240"/>
+    <rect x="430" y="530" width="78" height="42" fill="#6A6C72"/>
+    <path d="M530 526V578" fill="none" stroke="#B46240" stroke-width="10"/>
+  </g>
+
+  <g id="facility-inputs" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-concept="facility" x="64" y="662" width="672" height="100" rx="8" fill="#17161C"/>
+
+    <g id="power-pdu">
+      <rect x="82" y="680" width="118" height="62" rx="5" fill="#6A6C72"/>
+      <path d="M128 688L108 716H130L114 736L166 704H142L158 688Z" fill="#B46240" stroke="#17161C" stroke-width="4"/>
+    </g>
+    <path d="M141 674C196 638 300 634 353 598" fill="none" stroke="#B46240" stroke-width="10" marker-end="url(#rack-arrow)" data-flow="power" data-from="power-pdu" data-to="power-shelf"/>
+
+    <g id="network-entry">
+      <rect x="270" y="680" width="184" height="62" rx="5" fill="#5C3B2B"/>
+      <g fill="#D2B39D" stroke="none">
+        <rect x="288" y="699" width="18" height="15"/><rect x="314" y="699" width="18" height="15"/>
+        <rect x="340" y="699" width="18" height="15"/><rect x="366" y="699" width="18" height="15"/>
+        <rect x="392" y="699" width="18" height="15"/><rect x="418" y="699" width="18" height="15"/>
+      </g>
+      <path d="M288 726H436" fill="none" stroke="#6A6C72"/>
+    </g>
+    <path d="M362 674C424 640 504 560 504 496" fill="none" stroke="#B46240" stroke-width="10" marker-end="url(#rack-arrow)" data-flow="network" data-from="network-entry" data-to="switch-tray"/>
+
+    <g id="cooling-cdu" data-feature="dual-pump-cdu" data-symbol="liquid-cooling-pump">
+      <rect x="526" y="680" width="184" height="62" rx="5" fill="#5C3B2B"/>
+      <g id="cooling-pump-pair" fill="#6A6C72" stroke="#17161C" stroke-width="4">
+        <rect x="542" y="694" width="52" height="34" rx="12"/>
+        <rect x="604" y="694" width="52" height="34" rx="12"/>
+      </g>
+      <path d="M552 711H584M594 711H604M614 711H646M656 711H662" fill="none" stroke="#B46240" stroke-width="6" stroke-linecap="round"/>
+      <g id="cooling-radiator-fins" fill="none" stroke="#B46240" stroke-width="5">
+        <path d="M666 692V730M674 692V730M682 692V730"/>
+      </g>
+    </g>
+    <path d="M700 711V650H680V382H661" fill="none" stroke="#B46240" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#cooling-arrow)" data-feature="external-cooling-route" data-route-length="368" data-flow="cooling" data-from="facility-cdu" data-to="rack-manifold"/>
+  </g>
+</svg>

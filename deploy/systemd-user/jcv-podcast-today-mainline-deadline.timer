@@ -1,0 +1,14 @@
+[Unit]
+Description=Podcast temporary VM mainline-deadline schedule
+
+[Timer]
+Unit=jcv-podcast-today@mainline-deadline.service
+AccuracySec=1s
+Persistent=false
+OnCalendar=Sat *-*-* 00:05:00 Asia/Taipei
+OnCalendar=Sat *-*-* 00:35:00 Asia/Taipei
+OnCalendar=Sat *-*-* 01:05:00 Asia/Taipei
+OnCalendar=Sat *-*-* 01:35:00 Asia/Taipei
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,22 @@
+{
+  "status": "LIVE_SHARED_VERSION_PASS",
+  "date": "2026-09-13(Sun)",
+  "pr": "https://github.com/qw2811569/portfolio-dashboard/pull/1144",
+  "tested_head": "834cb97711ba16700b34a932093f7944bef41471",
+  "merge_sha": "2b091aabe9bfdac776774b1afa5253b7c8299cb8",
+  "merged_at": "2026-09-13T08:25:11Z",
+  "ci": {"run_id":34746269935,"conclusion":"success","verify_local":"success","pr_scope":"success","visual_daily_waiting":"success","verify_local_duration":"29m45s"},
+  "source_sha": "434fa55cf7b7df34b1a5b3b4b9e74cb84d982e2cb7c6cb0c7e8aba71933f8f6a",
+  "records": 97,
+  "sources": 11,
+  "publication": "PUBLISHED_REMOTE",
+  "vm_identity_verified": true,
+  "vm_company_and_original_outcome_reachable": true,
+  "course_same_research_version": true,
+  "course_original_teaching_preserved": true,
+  "natural_scheduled_run_verified": false,
+  "real_model_request_executed": false,
+  "authenticated_browser_render_verified": false,
+  "investment_accuracy_improvement_claimed": false,
+  "evidence": ["shared-research-release-files-2026-09-13.json","shared-research-vm-replay-2026-09-13.json","shared-research-vm-live-2026-09-13.json","shared-research-course-live-2026-09-13.json","../data/shared-research/publish-receipt.json"]
+}

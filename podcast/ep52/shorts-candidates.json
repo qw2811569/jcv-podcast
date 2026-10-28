@@ -1,0 +1,44 @@
+{
+  "schema_version": "shorts-candidates/v1",
+  "rule_version": "short-video-tagging@2026-08-23",
+  "_purpose": "短影音候選窗（機械掃描產物）。不是定案，不等於本機標註版或 Notion 已同步。",
+  "_rules": "窗 60-90s、鉤子落在前 8s、證據 >= 2 句、排除 recording-corrections 標 ⚠ 的 cue",
+  "episode": "ep52",
+  "transcript_timing_sha256": "9d4982f93fbec8d906bd9186ae73a7bb549d2da40332bed4e692d9e610509db5",
+  "recording_corrections_sha256": null,
+  "transcript_cue_count": 1124,
+  "excluded_bad_number_cues": [],
+  "qualified_window_count": 178,
+  "candidates": [
+    {
+      "rank": 1,
+      "from_cue": 897,
+      "to_cue": 964,
+      "hook_cue": 897,
+      "raw": 79,
+      "evidence": 5,
+      "bad": 0,
+      "words": 386,
+      "evidence_per_min": 3.8,
+      "chars_per_sec": 4.89,
+      "score": 12.49,
+      "hook_text": "其實他們三家走的路不同",
+      "preview": "其實他們三家走的路不同國際它要知道就是臺股裡面被動營業的龍頭那客戶它遍佈AI車用跟工業市場那第二季它的AI佔整個集團的營收大概是16%那MLCC跟電主的成長又快過整個集團所以7月的"
+    },
+    {
+      "rank": 2,
+      "from_cue": 22,
+      "to_cue": 59,
+      "hook_cue": 24,
+      "raw": 76,
+      "evidence": 2,
+      "bad": 0,
+      "words": 345,
+      "evidence_per_min": 1.58,
+      "chars_per_sec": 4.54,
+      "score": 7.7,
+      "hook_text": "其實上次在講SFCR就是",
+      "preview": "所以可能10點才能開始剪今天就可以稍微做多一點資料其實上次在講SFCR就是講的有點快齁有點籠統那其實這個專題的話大概會做到明年3月其實我後續會去講說紅海的競爭地在哪裡然後廣達維穎像"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+# P3 fast CI: dedicated VM by default after hosted minutes are exhausted.
+# Set repo variable CI_HOSTED_AVAILABLE=true to use hosted minutes again.
+# Full runtime tests remain the existing local gate.
+name: podcast-ci
+
+on:
+  push:
+    branches: [main, migration/podcast-standalone-20261007]
+    paths:
+      - 'podcast/tools/**'
+      - 'podcast/tests/**'
+      - 'scripts/ci/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/podcast-ci.yml'
+  pull_request:
+    paths:
+      - 'podcast/tools/**'
+      - 'podcast/tests/**'
+      - 'scripts/ci/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/podcast-ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: podcast-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  fast:
+    runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.1'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium for the real browser regressions
+        run: npx --no-install playwright install chromium
+      - run: npm run -s test:ci
+      - run: >-
+          python3 -m unittest
+          test_backtest_biaotai_q34 test_biaotai_issued_shares_mutation
+          test_biaotai_official_fetcher_transport test_biaotai_flow_cache test_biaotai_policy_ledger
+          test_fetch_us_market test_pre_spike_chip_study
+          test_public_release_context test_q2_provenance_parity
+          test_scan_biaotai_quadrants test_scan_biaotai_returns
+        working-directory: podcast/tests
+      - name: P3 CI admission guards
+        run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'

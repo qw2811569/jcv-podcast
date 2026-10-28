@@ -1,0 +1,98 @@
+{
+  "contract_version": "shorts-selection/v3",
+  "episode": "ep54",
+  "transcript_timing_sha256": "d1067d845e159d9e4fbba8837a3f2391fdfbf0b38f1ab9c849b46546a089a0a1",
+  "audio_edit_receipt": {
+    "rel": "ep54/audio-edit-receipt.json",
+    "sha256": "7307e922894a211235f2d21bbca6050c2dd663302290ee8477c8d6c326f22748"
+  },
+  "review": {
+    "integrator": "Codex",
+    "independent_reviewer": "native agent /root/ep54_clip_review",
+    "external_claude_review": "2026-09-13 Claude獨立初審、雙向反駁與最後窄幅驗收已完成；Codex與Claude同意current兩支選段，未宣稱10/10或流量保證",
+    "review_document": "ep54/shorts-review-2026-09-13.md",
+    "scope": "current選段文字雙模型互審；源錄音先前局部二次ASR，不冒稱新窗口已人工聽校或9:16成片。",
+    "recording_corrections_sha256": "cca7d4772c060941870bbe653062c48e04fe7342ee51efb50598b3cf6a247528"
+  },
+  "clips": [
+    {
+      "n": 1,
+      "title": "指數跌不到1%，個股卻很痛",
+      "opening_card": "指數跌不到1%，為什麼股票更難熬？",
+      "type": "判準反差",
+      "from_cue": 5,
+      "to_cue": 12,
+      "subject_cue": 5,
+      "answer_cue": 5,
+      "closing_cue": 12,
+      "final_seconds": 65.62,
+      "cuts": [],
+      "evidence": [
+        {
+          "kind": "price",
+          "cue": 5,
+          "quote": "雖然跌不到1%"
+        },
+        {
+          "kind": "market_breadth",
+          "cue": 7,
+          "quote": "而且很明顯的矛盾就是,這週連指數大漲了一天啊,其實上漲的股票,其實不到四成喔。"
+        }
+      ],
+      "closing_card": "指數翻紅，也要看有多少股票跟上。"
+    },
+    {
+      "n": 2,
+      "title": "AI股跌了，需求也壞了嗎？",
+      "opening_card": "AI股跌了，就是需求變差嗎？",
+      "type": "白話教學",
+      "from_cue": 133,
+      "to_cue": 172,
+      "subject_cue": 133,
+      "answer_cue": 138,
+      "closing_cue": 172,
+      "final_seconds": 61,
+      "cuts": [
+        {"cue": 134, "whole": true, "reason": "移除轉入訂單句的引導，避免缺少窗外新聞限制。"},
+        {"cue": 135, "whole": true, "reason": "原錄08:30–08:42明說擴建新聞不能當作已確認訂單，獨立剪出此句會失去限制。"},
+        {"cue": 137, "whole": true, "reason": "刪宣布答案的前導，讓實質判斷提前。"},
+        {
+          "cue": 141,
+          "whole": true,
+          "reason": "刪除依據在窗外的公司營運與泡沫判斷，連同三項計數，保留完整兩項原因。"
+        },
+        {
+          "cue": 150,
+          "whole": true,
+          "reason": "刪除依據在窗外的公司營運與泡沫判斷，連同三項計數，保留完整兩項原因。"
+        },
+        {
+          "cue": 151,
+          "whole": true,
+          "reason": "刪除依據在窗外的公司營運與泡沫判斷，連同三項計數，保留完整兩項原因。"
+        },
+        {
+          "cue": 152,
+          "whole": true,
+          "reason": "刪除依據在窗外的公司營運與泡沫判斷，連同三項計數，保留完整兩項原因。"
+        },
+        {"cue": 154, "whole": true, "reason": "Claude指出加給／區驗有ASR疑點；尚未人工聽校，整句不入短影音，不猜字補字幕。後段仍完整講法說驗出貨。"},
+        {"cue": 156, "whole": true, "reason": "刪已過10號營收日期，避免與下禮拜法說混讀。"},
+        {"cue": 157, "whole": true, "reason": "與前句日期一起移除，保留下禮拜法說的完整脈絡。"}
+      ],
+      "evidence": [
+        {
+          "kind": "macro",
+          "cue": 144,
+          "quote": "利率跟通膨的資料,"
+        },
+        {
+          "kind": "price",
+          "cue": 148,
+          "quote": "櫃買跌的比加權還深,"
+        }
+      ],
+      "closing_card": "同一條供應鏈接連下修出貨，需求轉弱的證據更明確。"
+    }
+  ]
+}

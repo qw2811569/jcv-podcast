@@ -1,0 +1,11 @@
+{
+  "observedAt": "2026-10-09T10:47:11.789530+00:00",
+  "unchanged": true,
+  "hashes": {
+    "/opt/jcv-imap/bin/imap-deploy-gate": "bf8332bac43cab8dd5cd6592cdd9ece3606aff4f2d25661a09fd7a53c2c423c7",
+    "/opt/jcv-imap/bin/imap-admin": "0e6de078e2b4a06ebdc16d4e970f7eba922b6af947d240517591f343ec89c577",
+    "/home/jcv-imap-deploy/.ssh/authorized_keys": "e1953cabacdea69e9f6f84a581f7cdc8660cf644f921be54e293a3a215da308d",
+    "/etc/sudoers.d/jcv-imap-deploy": "be55a015ea98f0834c60359cf84513cf05e8941217dc279ca1f42134ae902700",
+    "/etc/ssh/sshd_config.d/90-jcv-imap-deploy.conf": "db0d1a7274267e491a15a4232c1033dd6991470c11c17294159a922aa61331d6"
+  }
+}

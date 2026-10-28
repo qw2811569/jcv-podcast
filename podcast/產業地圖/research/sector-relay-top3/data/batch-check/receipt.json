@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "status": "CONSISTENT_SAMPLED_ENDPOINTS",
+  "snapshot_manifest_sha256": "8ae1dfcdd404e839894384ccfaf72faaaa6ca9d6a69f4cdf33db63a0f7ffea25",
+  "snapshots": 93,
+  "retrieval_first": "2026-09-08T23:42:19.232Z",
+  "retrieval_last": "2026-09-09T04:57:32.667Z",
+  "provider_vintage_id": null,
+  "limitation": "Three sampled stocks agree across sparse and range endpoints. Retrieval times differ; this does not certify the provider vintage, all securities, historical classification or publication-time values.",
+  "results": [
+    {
+      "stock_id": "2330",
+      "checked_endpoints": 93,
+      "discrepancies": 0,
+      "source_sha256": "c2efdc1f362874db04c87d0761da16a5b88b24324a37ec1c2b8efaf65ecdb33c",
+      "fetched_at": "2026-09-09T05:05:06.098Z"
+    },
+    {
+      "stock_id": "2383",
+      "checked_endpoints": 93,
+      "discrepancies": 0,
+      "source_sha256": "0d60960569ca8287cd59c78a5a8c6f39a4f7e073cc461d4741f7e0a540307095",
+      "fetched_at": "2026-09-09T05:05:06.730Z"
+    },
+    {
+      "stock_id": "1519",
+      "checked_endpoints": 93,
+      "discrepancies": 0,
+      "source_sha256": "4e1a87f18383825ca5f9d9bd03fd1312c8e8c68e159c32f6828a4ab673e0288c",
+      "fetched_at": "2026-09-09T05:05:07.685Z"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+✔ R067 check waits only for Claude; no log/archive index/live writes (2584.133415ms)
+✔ R067 append-only overlay routes R064/R066/direct readers to new card; calls/contracts unchanged (3484.97006ms)
+✔ R067 every candidate, before archive, protected original, live and seal mutation BLOCKs (5060.605129ms)
+✔ R067 pending mixed old/new bytes BLOCK normal resolver; recovery resumes, third bytes do not (3010.87178ms)
+✔ R067 deleted/truncated journal and self-rehashed seal cannot fall back (2284.24632ms)
+✔ R067 wrong review subject, ruling line, published metadata or changed stock data BLOCK before write (8350.298885ms)
+✔ R067 future publication metadata preserves clean HTML/PNG fingerprints through append-only R066 reader (3328.923263ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28954.919381

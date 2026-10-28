@@ -1,0 +1,19 @@
+{
+  "schema": "podcast-notion-transcript-readback/v1",
+  "episode": "ep58",
+  "checked_at": "2026-09-30T08:57:59Z",
+  "page_id": "3e641c31-5276-81ad-930e-e9d73643ea3f",
+  "page_url": "https://app.notion.com/p/EP-58-5-18-3e641c31527681ad930ee9d73643ea3f",
+  "source_path": "ep58/ep58-逐字稿.md",
+  "source_sha256": "ef1032631df540677fe99479694cd0e2c9ad4dc410b0f059601c11b728f3cc72",
+  "source_bytes": 18780,
+  "status": "ASR_PROVISIONAL_LISTENING_GAPS_OPEN",
+  "preserved_description_blocks": 8,
+  "archived_oral_script_blocks": 61,
+  "live_page_blocks_after": 15,
+  "transcript_paragraph_blocks": 6,
+  "transcript_timecoded_lines": 390,
+  "live_readback_exact_text_match": true,
+  "old_page_backup": "../../../../.tmp/ep58-notion-sync-20260930/live-before.json",
+  "note": "Notion 只保留原節目描述、EP58 逐字稿標題與帶時間碼的錄音轉寫；已移除辨識狀態與校字稽核文字。少數辨識疑點未經人耳核對，這項限制只記在本機收據，不冒稱逐字稿定稿。"
+}

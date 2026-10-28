@@ -1,0 +1,37 @@
+{
+  "_purpose": "人眼看過的憑證。綁在當時那幾張 PNG 的 sha256 上——重 render 後這份自動失效，不是靠人記得重看。",
+  "_scope_rule": "一次簽一個系列。沒被任何 scope 涵蓋的卡圖＝沒人看過，一律 FAIL；不得用「簽了整集」代替「看了那個系列」。",
+  "_what_human_checks": [
+    "bar 寬度比例看起來對不對（機械只驗數值，驗不了視覺平衡）",
+    "kicker 文案像不像韭菜之聲會講的話",
+    "同系列卡滑過去敘事連不連貫",
+    "品牌感：#F4EEE1/#F0501C、數字是主角"
+  ],
+  "episode": "EP51",
+  "reviews": [
+    {
+      "scope": "本週族群榜",
+      "reviewed_by": "Codex",
+      "reviewed_at": "2026-09-02 21:15:51",
+      "note": null,
+      "pngs": [
+        {
+          "rel": "本週族群榜/EP51-本週族群榜-2026-09-02.jpg",
+          "sha256": "b8aac87510e661a6fe7874428d912036167f0baa4bf48688818d5e2dfe7c40b3"
+        }
+      ]
+    },
+    {
+      "scope": "每週對帳單",
+      "reviewed_by": "Codex",
+      "reviewed_at": "2026-09-02 21:15:51",
+      "note": null,
+      "pngs": [
+        {
+          "rel": "每週對帳單/EP51-每週對帳單-2026-09-01.jpg",
+          "sha256": "b997dec9a33afc200dab93760ea6e03e8abc76aaa7326a7a8c9161423d9998e6"
+        }
+      ]
+    }
+  ]
+}

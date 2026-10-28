@@ -1,0 +1,97 @@
+{
+  "_purpose": "錄音 × 稿 × 卡 的三方指紋綁定。錄完立刻跑，之後任一邊改動 --verify 會指出是哪一邊漂了。",
+  "episode": "EP51",
+  "bound_at": "2026-09-02 22:20:41",
+  "audio": {
+    "rel": "ep51/20260902-EP51-MP3.mp3",
+    "sha256": "a6df98a66a9a4a7d0c0c8286edfc626b624ce86696b8387258abd42e446826d3",
+    "bytes": 20153068,
+    "duration_seconds": 1411,
+    "duration_source": "ffprobe"
+  },
+  "targets": [
+    {
+      "kind": "text",
+      "rel": "draft.md",
+      "sha256": "c3db3ab3ac942770f68f6c6d4b2b75801c80ee57aad33d86a857b9defc052158",
+      "bytes": 8381
+    },
+    {
+      "kind": "text",
+      "rel": "title-and-description.md",
+      "sha256": "ba50a3fa84f1447386c11ea5f814fcab3a78c377080bd7fa4d06b48a6fa1b097",
+      "bytes": 1611
+    },
+    {
+      "kind": "text",
+      "rel": "rundown.md",
+      "sha256": "daa097680db111f8c5242b1c67297dacd73f872fbfb1cd9a3795287a3c750aa2",
+      "bytes": 5388
+    },
+    {
+      "kind": "text",
+      "rel": "research.md",
+      "sha256": "6aeb368d4916a828e5ef8f3a8c9ca0201535a108eead509401a25b1581bb8ada",
+      "bytes": 9720
+    },
+    {
+      "kind": "card_html",
+      "rel": "editorial-intake-sources/late-start/mops-conferences-otc-202608.html",
+      "sha256": "91fa99be625a4e3ccd1448956be2b05eb03ebf52138949b61c3805fb1d633a0f",
+      "bytes": 259902
+    },
+    {
+      "kind": "card_html",
+      "rel": "editorial-intake-sources/late-start/mops-conferences-otc-202609.html",
+      "sha256": "63e7cc3405a93a4e4cd0912cd44ba2bb3aac97e1d0fb3cc5acbbdc83e0da15ce",
+      "bytes": 63845
+    },
+    {
+      "kind": "card_html",
+      "rel": "editorial-intake-sources/late-start/mops-conferences-sii-202608.html",
+      "sha256": "c9cd369e0a79bbfa85d5dce96aba6ee5dcc9ee885ab31c8c5d203bfa774402fa",
+      "bytes": 535108
+    },
+    {
+      "kind": "card_html",
+      "rel": "editorial-intake-sources/late-start/mops-conferences-sii-202609.html",
+      "sha256": "19b5514b914ebe84262abf60ea6de5a31bcb248c1ea45697f08a21c8a6491eaf",
+      "bytes": 154165
+    },
+    {
+      "kind": "card_html",
+      "rel": "本週族群榜/EP51-本週族群榜-2026-09-02.html",
+      "sha256": "77a0a6c302c9daf08b98a12acd3067f8b1d89a277bb335c3dcd8d4dab413279d",
+      "bytes": 12093
+    },
+    {
+      "kind": "card_image",
+      "rel": "本週族群榜/EP51-本週族群榜-2026-09-02.jpg",
+      "sha256": "b8aac87510e661a6fe7874428d912036167f0baa4bf48688818d5e2dfe7c40b3",
+      "bytes": 530679
+    },
+    {
+      "kind": "card_html",
+      "rel": "每週對帳單/EP51-每週對帳單-2026-09-01.html",
+      "sha256": "8379ea42a95452ba96b027b9d39c9921f159fd9ec48f836ba1395df90c1d143c",
+      "bytes": 10932
+    },
+    {
+      "kind": "card_image",
+      "rel": "每週對帳單/EP51-每週對帳單-2026-09-01.jpg",
+      "sha256": "b997dec9a33afc200dab93760ea6e03e8abc76aaa7326a7a8c9161423d9998e6",
+      "bytes": 273539
+    }
+  ],
+  "out_of_scope": null,
+  "post_record_adaptations": [],
+  "post_record_adaptation_chain_schema": "recording-card-adaptation-chain/v1",
+  "post_record_adaptation_chain_roots": [],
+  "post_record_adaptation_chain_heads": [],
+  "post_record_text_corrections": [],
+  "post_record_text_correction_chain_schema": "recording-text-correction-chain/v1",
+  "post_record_text_correction_chain_roots": [],
+  "post_record_text_correction_chain_heads": [],
+  "signed_off_by": "奎叔",
+  "signed_off_note": "主持人已聽過成品"
+}

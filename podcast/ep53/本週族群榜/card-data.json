@@ -1,0 +1,316 @@
+{
+  "schema_version": "sector-card-editorial/v1",
+  "episode": 53,
+  "headline": "晟鈦、律勝同強，漲勢分散",
+  "subtitle": "電路板與軟板材料一起走強；\n晶片設計、新藥各自表現。",
+  "next_checkpoint": "2026-09-10(Thu)｜晟鈦、律勝續強與八月營收",
+  "selection_scope": "沿全市場排名往後檢查，先確認晟鈦與律勝的產品關係；不是完整排除所有同鏈公司的結果。",
+  "card_verdict_path": "ep53/本週族群榜/card-verdict.json",
+  "business_tags": [
+    {
+      "stock_id": "5314",
+      "business_tag": "保健食品／零售",
+      "source_keys": [
+        "canonical_ranking",
+        "product_research"
+      ]
+    },
+    {
+      "stock_id": "8227",
+      "business_tag": "客製化晶片設計",
+      "source_keys": [
+        "canonical_ranking",
+        "product_research"
+      ]
+    },
+    {
+      "stock_id": "6179",
+      "business_tag": "海洋／能源工程",
+      "source_keys": [
+        "canonical_ranking",
+        "product_research"
+      ]
+    },
+    {
+      "stock_id": "6620",
+      "business_tag": "新藥／學名藥",
+      "source_keys": [
+        "canonical_ranking",
+        "product_research"
+      ]
+    },
+    {
+      "stock_id": "3229",
+      "business_tag": "印刷電路板",
+      "source_keys": [
+        "canonical_ranking",
+        "product_research"
+      ]
+    },
+    {
+      "stock_id": "8064",
+      "business_tag": "雷射／製程設備",
+      "source_keys": [
+        "canonical_ranking",
+        "product_research"
+      ]
+    },
+    {
+      "stock_id": "3354",
+      "business_tag": "軟板材料",
+      "source_keys": [
+        "canonical_ranking",
+        "product_research"
+      ]
+    },
+    {
+      "stock_id": "6226",
+      "business_tag": "LED／功率半導體",
+      "source_keys": [
+        "canonical_ranking",
+        "product_research"
+      ]
+    },
+    {
+      "stock_id": "3094",
+      "business_tag": "網通／電子紙晶片",
+      "source_keys": [
+        "canonical_ranking",
+        "product_research"
+      ]
+    },
+    {
+      "stock_id": "2061",
+      "business_tag": "漆包線／絕緣線",
+      "source_keys": [
+        "canonical_ranking",
+        "product_research"
+      ]
+    }
+  ],
+  "strong_signal": {
+    "stock_ids": [
+      "3229",
+      "3354"
+    ],
+    "members": [
+      {
+        "stock_id": "3229",
+        "rank": 5,
+        "return_pct": 21.89
+      },
+      {
+        "stock_id": "3354",
+        "rank": 7,
+        "return_pct": 19.58
+      }
+    ],
+    "role_groups": [
+      {
+        "label": "印刷電路板",
+        "stock_ids": [
+          "3229"
+        ]
+      },
+      {
+        "label": "軟板材料",
+        "stock_ids": [
+          "3354"
+        ]
+      }
+    ],
+    "source_keys": [
+      "canonical_ranking",
+      "product_research"
+    ]
+  },
+  "pressure_signal": {
+    "stock_ids": [
+      "6226",
+      "3094",
+      "2061"
+    ],
+    "product_scope": "LED與功率半導體、網通與電子紙晶片、漆包線與絕緣線各別承壓",
+    "source_keys": [
+      "canonical_ranking",
+      "product_research"
+    ]
+  },
+  "boundary": "兩檔同漲，其他強股分布在不同產業",
+  "sources": {
+    "canonical_ranking": {
+      "kind": "local",
+      "path": "ep53/sector-board.json",
+      "sha256": "a704dba7ff3e18a450a208c372fbe2bf4e0a16310a4e7c9386450a959e734245"
+    },
+    "product_research": {
+      "kind": "local",
+      "path": "ep53/本週族群榜/product-research.md",
+      "sha256": "597eb77f4cea39e7244c1c48eb6966c8cdf781d7fd7463f2e9c7d92cf5bbddfd"
+    }
+  },
+  "official_sources": [
+    {
+      "source_id": "company-5314",
+      "stock_ids": [
+        "5314"
+      ],
+      "source_tier": "company",
+      "publisher": "世紀民生科技",
+      "publisher_domain": "myson.com.tw",
+      "supports_public_labels": [
+        "保健食品／零售"
+      ],
+      "urls": [
+        "https://myson.com.tw/company_info"
+      ],
+      "checked_on": "2026-09-09(Wed)"
+    },
+    {
+      "source_id": "company-8227",
+      "stock_ids": [
+        "8227"
+      ],
+      "source_tier": "company",
+      "publisher": "巨有科技",
+      "publisher_domain": "pgc.com.tw",
+      "supports_public_labels": [
+        "客製化晶片設計"
+      ],
+      "urls": [
+        "https://www.pgc.com.tw/about/"
+      ],
+      "checked_on": "2026-09-09(Wed)"
+    },
+    {
+      "source_id": "company-6179",
+      "stock_ids": [
+        "6179"
+      ],
+      "source_tier": "company",
+      "publisher": "亞通",
+      "publisher_domain": "ateenergy.com.tw",
+      "supports_public_labels": [
+        "海洋／能源工程"
+      ],
+      "urls": [
+        "https://www.ateenergy.com.tw/"
+      ],
+      "checked_on": "2026-09-09(Wed)"
+    },
+    {
+      "source_id": "company-6620",
+      "stock_ids": [
+        "6620"
+      ],
+      "source_tier": "company",
+      "publisher": "漢達生技",
+      "publisher_domain": "handapharma.com.tw",
+      "supports_public_labels": [
+        "新藥／學名藥"
+      ],
+      "urls": [
+        "https://handapharma.com.tw/zh/"
+      ],
+      "checked_on": "2026-09-09(Wed)"
+    },
+    {
+      "source_id": "company-3229",
+      "stock_ids": [
+        "3229"
+      ],
+      "source_tier": "official_exchange",
+      "publisher": "TWSE",
+      "publisher_domain": "twse.com.tw",
+      "supports_public_labels": [
+        "印刷電路板"
+      ],
+      "urls": [
+        "https://www.twse.com.tw/pdf/ch/3229_ch.pdf"
+      ],
+      "checked_on": "2026-09-09(Wed)"
+    },
+    {
+      "source_id": "company-8064",
+      "stock_ids": [
+        "8064"
+      ],
+      "source_tier": "company",
+      "publisher": "東捷科技",
+      "publisher_domain": "contrel.com.tw",
+      "supports_public_labels": [
+        "雷射／製程設備"
+      ],
+      "urls": [
+        "https://www.contrel.com.tw/"
+      ],
+      "checked_on": "2026-09-09(Wed)"
+    },
+    {
+      "source_id": "company-3354",
+      "stock_ids": [
+        "3354"
+      ],
+      "source_tier": "company",
+      "publisher": "律勝科技",
+      "publisher_domain": "microcosm.com.cn",
+      "supports_public_labels": [
+        "軟板材料"
+      ],
+      "urls": [
+        "https://microcosm.com.cn/about/"
+      ],
+      "checked_on": "2026-09-09(Wed)"
+    },
+    {
+      "source_id": "company-6226",
+      "stock_ids": [
+        "6226"
+      ],
+      "source_tier": "company",
+      "publisher": "光鼎電子",
+      "publisher_domain": "para.com.tw",
+      "supports_public_labels": [
+        "LED／功率半導體"
+      ],
+      "urls": [
+        "https://www.para.com.tw/關於光鼎/info/"
+      ],
+      "checked_on": "2026-09-09(Wed)"
+    },
+    {
+      "source_id": "company-3094",
+      "stock_ids": [
+        "3094"
+      ],
+      "source_tier": "company",
+      "publisher": "聯傑國際",
+      "publisher_domain": "davicom.com.tw",
+      "supports_public_labels": [
+        "網通／電子紙晶片"
+      ],
+      "urls": [
+        "https://www.davicom.com.tw/investor-finance01.php?lang_id=en"
+      ],
+      "checked_on": "2026-09-09(Wed)"
+    },
+    {
+      "source_id": "company-2061",
+      "stock_ids": [
+        "2061"
+      ],
+      "source_tier": "company",
+      "publisher": "風青實業",
+      "publisher_domain": "fcm.com.tw",
+      "supports_public_labels": [
+        "漆包線／絕緣線"
+      ],
+      "urls": [
+        "https://www.fcm.com.tw/"
+      ],
+      "checked_on": "2026-09-09(Wed)"
+    }
+  ],
+  "_review_status": "cross_model_visual_review_pass_audience_pending",
+  "_claims_boundary": "產品身分及同窗價格；尚未推定共同訂單、客戶或上漲催化。"
+}

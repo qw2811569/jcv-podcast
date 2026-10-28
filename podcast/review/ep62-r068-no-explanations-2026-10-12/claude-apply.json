@@ -1,0 +1,13 @@
+{
+  "status": "APPLIED",
+  "subject": "2292594520fb94eddee06828ea526e8e42a4f2c0c3b08e7c7d4c15044dc18a98",
+  "receipt": "data/card-jobs/ep62/friday-copy-cleanups.jsonl",
+  "outputs": {
+    "ep62/下週族群風向/EP62-下週族群風向.html": "0e94f814409177df2b4a260d8d4c1780325a112bef6bc2f35a942b6951be259f",
+    "ep62/下週族群風向/EP62-下週族群風向-01-封面.png": "9f46734e8a770bfcfa4b478fa3568c1babe5447aba6983a4c2a496e854944006",
+    "ep62/下週族群風向/EP62-下週族群風向-02-上週開獎.png": "45c25d4e0958a4fa5944c66c79bb4fbe7b6a36c88701337a5e00ce639f191edf",
+    "ep62/下週族群風向/EP62-下週族群風向-03-籌碼矩陣.png": "1acc4073ef3db3e68372e0562381ba1d44fe949d694cef817d5bb14b7c42cd36",
+    "ep62/下週族群風向/EP62-下週族群風向-04-排行.png": "191929fd035380f4449219d7b2c63441c6526e9cb82d3944da54712e063f73b1",
+    "ep62/published-calls.json": "f4778140c83959c2d701b28253a228a9e85903ee15175f4b6f8b836dbf6478fd"
+  }
+}

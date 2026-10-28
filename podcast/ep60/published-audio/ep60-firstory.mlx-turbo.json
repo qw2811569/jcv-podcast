@@ -1,0 +1,7 @@
+{
+  "source_audio": "/Users/chenkuichen/app/test/docs/self-media/podcast/ep60/published-audio/ep60-firstory.mp3",
+  "source_sha256": "e4de090c95e0f8810fd68967a498ecf3ae859a17c97b10d17f5d611fac77422c",
+  "model": "mlx-community/whisper-large-v3-turbo",
+  "provenance": "offline machine ASR; quotes require audio verification",
+  "segments": 539
+}

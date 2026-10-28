@@ -1,0 +1,46 @@
+✔ MA20 sort uses primitive close/MA20, signed distance absolute, stable tie and null last (2.20165ms)
+✔ new policies route by episode and old frozen EP62 needs no extra binding (320.629927ms)
+✔ R065 policy before EP64 and old policy after EP64 fail closed (264.556041ms)
+✔ A/B/C keep qualifying live seats, refill in original rank, exclude already filtered pool; missing values fail (4.56758ms)
+✔ only one qualifying candidate: fill highest ranked failed candidate, never duplicate (0.43693ms)
+✔ formal Q3 total-return excess, exact ±2pp ties, large-hit utility +1 (1.91012ms)
+✔ score agrees with actual live Q3 mechanical verdicts, without changing the original cohort (2.84095ms)
+✔ EP62 prospective registration: all three shadow arms Hua Xing + GlobalWafers; Friday holiday baseline stays Thursday (1509.590662ms)
+✔ deadline is actual clock: first issue at Monday 09:00 blocked; invalid clock/date/episode fail (750.947496ms)
+✔ scan/policy/finalization/previous-week drift fail before writes; no live release changes (2470.030743ms)
+✔ publication-only metadata can advance, roster changes cannot; orphan index recovers original issuance (1779.027892ms)
+✔ live observation window uses first/last official trading session, including Monday closure (14.201749ms)
+✔ report exposes missed Friday, issuance without index, and settlement without ledger; no selective hidden denominator (1799.485491ms)
+✔ NOT_DUE makes zero requests/writes; complete paired settlement is append-only and report has no auto-promotion (2129.171348ms)
+✔ incomplete/wrong-year/nonfinite outcomes and failed collector return errors without ledger append (3656.482888ms)
+✔ production verifier requires actual pinned raw, not just internally consistent contract/hash strings (840.87638ms)
+✔ settlement orphan recovers, outcome and ledger tampering cannot be hidden by report (2072.980682ms)
+✔ empty report is pending, symlink output rejected, CLI fails clearly (121.369521ms)
+✔ abstaining from a correct warning can LOWER hit rate and utility, including zero silence cost (1.7471ms)
+✔ abstention cost is a sensitivity, ties remain in original denominator (0.26073ms)
+✔ unknown is distinct from abstain; empty means null hit-rate, not zero return or a win (0.27656ms)
+✔ B and C have a genuine incremental contrast and Q2 is unchanged (0.58853ms)
+✔ dividend-aware returns and invalid dates fail honestly (1.02864ms)
+✔ selection validation accepts pinned Monday/Friday closure, never silently drops a real trading session (5.52961ms)
+✔ Friday closure chains the next reveal to the last actual session, not the closed Friday slot (785.735673ms)
+✔ six-week source replay exposes missing population rows, profile mismatch and later rulings (12.200619ms)
+✔ report validates exact source replay, not just a declared SHA or status (46.149097ms)
+✔ future-window corruption, wrong parent and duplicate populations cannot pass (9.844529ms)
+✔ freeze is create-only, wall-clock bounded, permits only publication metadata updates (8.4334ms)
+✔ late initial freeze records MISSED; policy drift blocks an existing cohort (6.970999ms)
+✔ real freeze preview requires contracts and has no writes; filling the dependency permits an immutable freeze (7.93735ms)
+✔ future settlement works without the current full-market scan; pilot never counts as formal (14.034389ms)
+✔ exact historical oracle agrees with an independently computed six-week ledger (690.96837ms)
+✔ real CLI writes, checks and fails on artifact tampering in an isolated root (328.923197ms)
+✔ pending cohort drift and forged settled envelopes are rejected before the result window (28.000529ms)
+✔ Markdown claims cannot drift from the JSON result (22.688659ms)
+✔ future outcomes cannot be admitted by just changing a target cutoff (4.817679ms)
+✔ formal cohorts settle separately from historical and pilot totals; unknown features cannot inflate cadence (31.251068ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17379.935875

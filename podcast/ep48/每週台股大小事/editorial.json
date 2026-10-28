@@ -1,0 +1,78 @@
+{
+  "schema_version": "weekly-taiwan-watch-editorial/v3",
+  "scope_id": "weekly_taiwan_watch",
+  "episode": "EP48",
+  "calendar_sha256": "0880963c31000b423b728abbc1a272557d1b7ef08c3129474c005f5d2cb58e51",
+  "authored_from": "ep47-逐字稿.md（已稽核，沒有入選的下週事件）；ep48-逐字稿.md [17:26]–[19:51]；ep48/research.md；ep48/recording-corrections.md；audience-brief.json scope=每週台股大小事",
+  "cover": {
+    "kicker": "PCE、輝達、央行年會",
+    "headline": "每週台股大小事",
+    "question": "本週只看三件大事：PCE、輝達財報、央行年會。通膨、AI 需求與利率條件，哪一項先改變市場判讀？",
+    "scope": "本週三件大事",
+    "box_label": "本週盯什麼",
+    "footer_left": "台灣事件 × 0",
+    "footer_right": "全球事件 × 3｜資料截至 2026-08-24(Mon)"
+  },
+  "slots": [
+    {
+      "role": "preview-1",
+      "event_id": "us-july-pce-q2-gdp-preview",
+      "evidence_claim_ids": ["pce-and-gdp-release"],
+      "section": "preview",
+      "box_label": "重點看什麼",
+      "date_label": "2026-08-26(Wed)",
+      "time_label": "台灣時間 20:30｜PCE 與 GDP 二估",
+      "tone": "light",
+      "headline": "PCE 與 GDP 同晚公布",
+      "watch": "核心 PCE 沒降，利率轉鬆維持中性；GDP 二估若下修，市場還得重算成長。",
+      "details": [
+        {"label": "事前立場", "text": "中性等數字。聯準會紀要留下的是通膨條件。"},
+        {"label": "物價方向", "text": "核心 PCE 月增與年增，先看服務價格黏不黏。"},
+        {"label": "成長方向", "text": "GDP 二估修正幅度，會改變下半年成長估計。"}
+      ],
+      "footer_note": "公布後回看利率預期"
+    },
+    {
+      "role": "preview-2",
+      "event_id": "nvidia-fy27q2-preview",
+      "section": "preview",
+      "box_label": "重點看什麼",
+      "date_label": "2026-08-27(Thu)",
+      "time_label": "台灣時間約 04:20 財報｜05:00 法說",
+      "tone": "light",
+      "headline": "輝達法說，先聽下一季怎麼說",
+      "watch": "AI 需求目前偏多，財報數字先不猜；下一季營收指引和毛利率能不能一起守住，才是後續重點。",
+      "details": [
+        {"label": "事前立場", "text": "需求偏多，財報數字不先猜。"},
+        {"label": "營收指引", "text": "下一季成長斜率，決定資料中心需求能往前看多遠。"},
+        {"label": "台股回看", "text": "法說後再看健策與高力，哪一檔的價格先跟數字對上。"}
+      ],
+      "footer_note": "ADI 是需求的第一個訊號，輝達是第二個"
+    },
+    {
+      "role": "preview-3",
+      "event_id": "jackson-hole-2026-preview",
+      "section": "preview",
+      "box_label": "重點看什麼",
+      "date_label": "2026-08-27(Thu) 至 2026-08-29(Sat)",
+      "time_label": "個別講者時間表尚未公開",
+      "headline": "央行年會先等發言原文",
+      "watch": "目前中性。等原文出來，再看有沒有改變利率條件。",
+      "details": [
+        {"label": "今年主題", "text": "金融創新對支付與政策的影響。"},
+        {"label": "利率檢查", "text": "發言若仍把通膨放前面，利率轉鬆就還不能算成立。"},
+        {"label": "價格回看", "text": "先看美債殖利率，再看高估值科技股有沒有跟著轉向。"}
+      ],
+      "footer_note": "時間未定，新聞標題不能替代發言原文",
+      "tone": "dark"
+    }
+  ],
+  "review": {
+    "status": "approved",
+    "reviewers": [
+      "Claude CLI 2.1.241（R7 current 4 cards／Monday-publish／1080／240px review）",
+      "Codex（R7 current 4 cards／Monday-publish／source／1080／240px review）"
+    ],
+    "approved_at": "2026-08-24T15:58:00+08:00"
+  }
+}
