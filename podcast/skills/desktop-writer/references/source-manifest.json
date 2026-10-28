@@ -1,0 +1,109 @@
+{
+  "schema": "jcv-desktop-skill-references/1",
+  "skill_id": "jcv-podcast-desktop-writer",
+  "skill_version": "0.4.2",
+  "episode_binding": "PROGRAM_PROVIDED_SESSION_PACKET",
+  "note": "Pins are the exact base bytes these references were reviewed against. A changed canonical file refuses the build until this manifest is re-pinned in a reviewed commit; the builder never falls back to latest.",
+  "base_commit": "c630c956ff369dcff509ecea93256e81d685d5bb",
+  "authored": [
+    {
+      "path": "references/delivery-contract.md",
+      "bytes": 5386,
+      "sha256": "99c2d3b4f7a644ae69b19ccfe71b1c54ecae3c3c31c77bfbba9891d417c900f6"
+    }
+  ],
+  "canonical": [
+    {
+      "reference_path": "references/canonical/cowork-workflow.md",
+      "source_repo_path": "podcast/cowork-workflow.md",
+      "bytes": 78534,
+      "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04"
+    },
+    {
+      "reference_path": "references/canonical/editorial-method.md",
+      "source_repo_path": "podcast/editorial-method.md",
+      "bytes": 37646,
+      "sha256": "0e90bf26251e06ddf20cba61a37a1d21e926a187c320268c54f45f26004c60ea"
+    },
+    {
+      "reference_path": "references/canonical/EPISODE-PLAYBOOK.md",
+      "source_repo_path": "podcast/EPISODE-PLAYBOOK.md",
+      "bytes": 77768,
+      "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5"
+    },
+    {
+      "reference_path": "references/canonical/audience-and-tone.md",
+      "source_repo_path": "podcast/audience-and-tone.md",
+      "bytes": 34030,
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+    },
+    {
+      "reference_path": "references/canonical/production-guideline.md",
+      "source_repo_path": "podcast/production-guideline.md",
+      "bytes": 31787,
+      "sha256": "f67df8dab2de03d557b1f325c769ca3e986d919c17da7c99a2de09d1c92e001f"
+    },
+    {
+      "reference_path": "references/canonical/pre-write-transcript-review.md",
+      "source_repo_path": "podcast/pre-write-transcript-review.md",
+      "bytes": 6861,
+      "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+    },
+    {
+      "reference_path": "references/canonical/voice-profile-奎叔.md",
+      "source_repo_path": "podcast/voice-profile-奎叔.md",
+      "bytes": 31332,
+      "sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232"
+    },
+    {
+      "reference_path": "references/canonical/voice-lexicon-奎叔.md",
+      "source_repo_path": "podcast/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    }
+  ],
+  "extracts": [
+    {
+      "reference_path": "references/canonical/owner-rulings-excerpt.jsonl",
+      "source_repo_path": "podcast/decisions/owner-rulings.jsonl",
+      "ids": [
+        "R043",
+        "R044",
+        "R045",
+        "R049",
+        "R069",
+        "R070",
+        "R071",
+        "R072",
+        "R073"
+      ],
+      "line_sha256": {
+        "R043": "65fe4f4ea2c56b9fb9ef7ebc89159f65f34e15fdeef9640fca541a6da79cf3d2",
+        "R044": "fda64d3b6b34469f5a5c2efefd87499feb607f833b12647f14d7d2a5796202d2",
+        "R045": "842dea5049cd552f12c85ca5feec88494aceb1d24dc6b21416c17de5832b9ee7",
+        "R049": "ab137bdde8c17fa23f9bc06aa8bde261623aef9bae01a2df57777a4487f5044b",
+        "R069": "4cd08558fa13b623749542f68494e38de27a69d5572fbef563038929feaf98c2",
+        "R070": "b5f2f5410e8dfe5ab1e7a65262ff258d9f2bcf482ac740a21c1932865f9ba10d",
+        "R071": "05c33389ac23ba80cc586612c07d943f20edc5769ad5a8052b2365807f5884c3",
+        "R072": "68d685bfd4bf399704a8310d9925e220dada668ab285f62500e60e0bdf334274",
+        "R073": "761a6e305e61b2b8f8558df5c743f718b28b2a6411f02bc7774d485f6919c2cc"
+      },
+      "bytes": 12088,
+      "sha256": "c6b65c5477e4d0f954f0e64d1312a88eed5ab7469155906902e82ee15b8b7830"
+    }
+  ],
+  "provenance": [
+    {
+      "source_repo_path": "podcast/review/system-completion-2026-10-23/desktop/desktop-contract.md",
+      "role": "design contract summarized by references/delivery-contract.md; not packaged",
+      "bytes": 25058,
+      "sha256": "cd3e73beaf3fbaefa59c4080da74f04007fa0b04da531ef48986050f8343c990"
+    },
+    {
+      "source_repo_path": "podcast/review/system-completion-2026-10-23/web-primary-entry.md",
+      "role": "Claude web primary-entry requirement (U27) summarized by SKILL.md and references/delivery-contract.md; not packaged",
+      "bytes": 3775,
+      "sha256": "f27f64fb9f1d28c02137d869cf6911e6730c6234e0b7019f9e878cbf1f1f92ba"
+    }
+  ]
+}
