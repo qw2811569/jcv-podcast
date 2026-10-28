@@ -107,6 +107,8 @@ PYVERIFY
 - podcast/data 在初盤後於 2026-10-29(Thu) 03:25 出現檔案更新，本次 snapshot assets 已撤下，改列排除且不 ignore；podcast/ep* 原件不刪。含 tracked 檔或現用 symlink 依賴的目錄只封存；秘密命中與 opaque 壓縮檔保留；只封存類的 ignore 提案涵蓋部分封存，並不表示排除檔已備份或可刪。
 - 主工作樹 HEAD／branch 與 tracked 檔不由本票更改；index 原始 SHA 在多人施工期間變動，mode/object 仍 exact、cached diff 空。.gitignore 僅在 cleanup 分支提出，未 merge，主樹 status 是實際退休後數字。
 - 原驗回 404／decoder memory、mtime 政策修正、秘密來源補掃與暫存名稱碰撞紀錄保留於本機 receipt；恢復只處理控制器，不重置 source／review 額度。
-- 未操作正式、staging、Notion、worktrees 退休或既有 ref；這份封存不代工程或節目發布驗收。
+- 正式、staging、Notion 未操作；沒有執行 worktree prune、ref 刪除或 Git GC 命令。首次 commit 出現 Git 背景 auto-packing 提示，實際 GC/prune 影響無法補證，故不宣稱完整通過無 GC 限制；這份封存不代工程或節目發布驗收。
 
 本機完整回執：`.tmp/cleanup-20261029/codex1/receipt.json`；盤點：同目錄 `preflight.json`。
+
+首次 commit `4dc6d781` 未停用 Git 自動維護而出現 auto-packing 提示；讀回時無 active gc/repack/prune 程序及 gc.pid，原 `61be6aef` 與 cleanup commit 仍存在。未有事前 objects/prune inventory，所以實際影響為 UNKNOWN，保留負件。後續 Git 命令使用 `-c gc.auto=0 -c maintenance.auto=false`，未改共用 Git 設定。原件與 refs 的保全不因此擴張成全 repo 無副作用證明。
