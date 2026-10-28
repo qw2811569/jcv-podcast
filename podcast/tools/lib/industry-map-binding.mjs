@@ -3,6 +3,8 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { createRequire } from 'node:module'
+import { createNativeResourceLedger, releaseNativeResourceLedger, reserveNativeResource,
+  commitNativeResource, cancelNativeResource, chargeNativeResourceContent } from './podcast-native-read-context.mjs'
 // Keep historical/Friday portable consumers independent of IMAP schema/Ajv.
 // Node 24 require(esm) preserves the synchronous checker API; load only on use.
 const require = createRequire(import.meta.url)
@@ -25,7 +27,9 @@ const directoryIdentity = stat => [stat.dev, stat.ino, stat.mode, stat.uid, stat
 // Private to the fixed IMAP resolver. Descriptors and namespace observations
 // remain held until the complete business result has been verified.
 class BindingReadScope {
-  constructor() {
+  constructor(resourceLedger) {
+    this.ownsResourceLedger = resourceLedger === undefined
+    this.resourceLedger = resourceLedger ?? createNativeResourceLedger(Object.freeze({ kind: 'industry-map' }))
     this.descriptors = []; this.directories = new Map(); this.files = new Map()
     this.absent = []; this.listings = []
     this.transferredFiles = new Set(); this.transferredNamespaces = new Set()
@@ -39,11 +43,15 @@ class BindingReadScope {
       const named = parent ? `${descriptorPath(parent.fd)}/${name}` : '/'
       const before = fs.lstatSync(named, { bigint: true })
       if (!before.isDirectory() || before.isSymbolicLink()) fail('READ_SCOPE_PARENT')
-      const fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+      const reservation = reserveNativeResource(this.resourceLedger, 'directory')
+      let fd
+      try { fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK) }
+      catch (error) { cancelNativeResource(this.resourceLedger, reservation); throw error }
       this.descriptors.push(fd)
       const held = fs.fstatSync(fd, { bigint: true }), after = fs.lstatSync(named, { bigint: true })
       if (!held.isDirectory() || generation(before) !== generation(held) || generation(held) !== generation(after)
         || fs.readlinkSync(descriptorPath(fd)) !== absolute) fail('READ_SCOPE_PARENT_DRIFT')
+      commitNativeResource(this.resourceLedger, reservation, held)
       parent = { fd, path: absolute, named, stat: held }
       this.directories.set(absolute, parent)
     }
@@ -74,11 +82,15 @@ class BindingReadScope {
       if (!before) return null
       if (!before.isDirectory() || before.isSymbolicLink()) fail('READ_SCOPE_PARENT')
       const named = this.named(dir, name)
-      const fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+      const reservation = reserveNativeResource(this.resourceLedger, 'directory')
+      let fd
+      try { fd = fs.openSync(named, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK) }
+      catch (error) { cancelNativeResource(this.resourceLedger, reservation); throw error }
       this.descriptors.push(fd)
       const held = fs.fstatSync(fd, { bigint: true }), after = fs.lstatSync(named, { bigint: true })
       if (!held.isDirectory() || generation(before) !== generation(held) || generation(held) !== generation(after)
         || fs.readlinkSync(descriptorPath(fd)) !== absolute) fail('READ_SCOPE_PARENT_DRIFT')
+      commitNativeResource(this.resourceLedger, reservation, held)
       dir = { fd, path: absolute, named, stat: held }; this.directories.set(absolute, dir)
     }
     return dir
@@ -96,6 +108,7 @@ class BindingReadScope {
   present(relative) { return Boolean(this.leaf(relative)) }
   whole(fd, size) {
     if (size < 0n || size > BigInt(Number.MAX_SAFE_INTEGER)) fail('READ_SCOPE_SIZE')
+    const stat = fs.fstatSync(fd, { bigint: true }); chargeNativeResourceContent(this.resourceLedger, stat)
     const bytes = Buffer.alloc(Number(size))
     let offset = 0
     while (offset < bytes.length) {
@@ -111,9 +124,12 @@ class BindingReadScope {
     if (!file) return null
     if (file.fd === null) {
       this.checkFile(file)
-      file.fd = fs.openSync(this.named(file.dir, file.name), fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+      const reservation = reserveNativeResource(this.resourceLedger, 'file')
+      try { file.fd = fs.openSync(this.named(file.dir, file.name), fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK) }
+      catch (error) { cancelNativeResource(this.resourceLedger, reservation); throw error }
       this.descriptors.push(file.fd)
       this.checkFile(file)
+      commitNativeResource(this.resourceLedger, reservation, fs.fstatSync(file.fd, { bigint: true }))
       file.raw = this.whole(file.fd, file.stat.size)
     }
     this.checkFile(file)
@@ -172,6 +188,7 @@ class BindingReadScope {
   close(hasPrimary) {
     let secondary
     for (const descriptor of this.descriptors.reverse()) try { fs.closeSync(descriptor) } catch (error) { secondary ??= error }
+    if (this.ownsResourceLedger) try { releaseNativeResourceLedger(this.resourceLedger) } catch (error) { secondary ??= error }
     if (!hasPrimary && secondary) throw secondary
   }
 }
@@ -221,13 +238,14 @@ function ownedBinding(binding) {
 // This capability retains the exact read transaction across the native builder.
 // Public/legacy resolve calls still close their independent read transaction.
 export function captureNativeIndustryMapBinding(input) {
-  const { podcastDir, contract: suppliedContract } = nativeFields(input, ['podcastDir', 'contract'])
+  const keys = input && Object.hasOwn(input, 'resourceLedger') ? ['podcastDir', 'contract', 'resourceLedger'] : ['podcastDir', 'contract']
+  const { podcastDir, contract: suppliedContract, resourceLedger } = nativeFields(input, keys)
   const contract = ownedBinding(minimalContract(suppliedContract))
   const root = path.resolve(podcastDir), key = nativeKey(root, contract.episodeArg)
   if (ACTIVE_NATIVE_BINDINGS.has(key)) fail('NATIVE_SNAPSHOT_ALREADY_ACTIVE')
   if (!industryMapEnabled(contract)) return Object.freeze({ binding: null, snapshot_handle: null })
   if (typeof contract.episodeArg !== 'string' || !/^ep[1-9][0-9]*$/u.test(contract.episodeArg)) fail('NATIVE_SNAPSHOT_EPISODE')
-  const scope = new BindingReadScope()
+  const scope = new BindingReadScope(resourceLedger)
   let retained = false, hasPrimary = false
   try {
     scope.open(podcastDir)

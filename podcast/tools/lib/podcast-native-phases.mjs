@@ -8,6 +8,8 @@ import { buildNativeCoworkBrief, CoworkBriefError } from '../build-cowork-brief.
 import {
   createNativeReadContext, assertNativeReadContext, releaseNativeReadContext,
   nativeReadSourceSnapshot, isNativeReadContextError,
+  createNativeResourceLedger, releaseNativeResourceLedger, reserveNativeResource,
+  commitNativeResource, cancelNativeResource, chargeNativeResourceContent,
 } from './podcast-native-read-context.mjs'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { AUTHORITY_BINDING_FILE, AUTHORITY_ANCHOR_FILE, resolveFixedAuthorityRoot, resolveStagingRoot } from './podcast-web-session.mjs'
@@ -35,7 +37,7 @@ function safeRelative(value) {
 }
 const signature = stat => ['dev', 'ino', 'mode', 'uid', 'gid', 'size', 'mtimeNs', 'ctimeNs', 'nlink'].map(key => String(stat[key])).join(':')
 class ReadScope {
-  constructor() { this.dirs = new Map(); this.files = []; this.fds = []; this.byPath = new Map(); this.inventories = [] }
+  constructor(resourceLedger) { this.ownsResourceLedger = resourceLedger === undefined; this.resourceLedger = resourceLedger ?? createNativeResourceLedger(Object.freeze({ kind: 'phase-read' })); this.dirs = new Map(); this.files = []; this.fds = []; this.byPath = new Map(); this.inventories = [] }
   verify() {
     for (const dir of this.dirs.values()) {
       const held = fs.fstatSync(dir.fd), named = fs.lstatSync(dir.parent ? `/proc/self/fd/${dir.parent.fd}/${dir.name}` : '/')
@@ -57,9 +59,13 @@ class ReadScope {
     const namedPath = parent ? `/proc/self/fd/${parent.fd}/${name}` : '/'
     const before = fs.lstatSync(namedPath)
     if (!before.isDirectory() || before.isSymbolicLink()) fail('NATIVE_PHASE_PACKET_INVALID', 'directory')
-    const fd = fs.openSync(namedPath, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK); this.fds.push(fd)
+    const reservation = reserveNativeResource(this.resourceLedger, 'directory'); let fd
+    try { fd = fs.openSync(namedPath, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK) }
+    catch (error) { cancelNativeResource(this.resourceLedger, reservation); throw error }
+    this.fds.push(fd)
     const after = fs.fstatSync(fd), named = fs.lstatSync(namedPath)
     if (after.dev !== before.dev || after.ino !== before.ino || named.dev !== after.dev || named.ino !== after.ino || fs.readlinkSync(`/proc/self/fd/${fd}`) !== absolute) fail('NATIVE_PHASE_PACKET_INVALID', 'directory swap')
+    commitNativeResource(this.resourceLedger, reservation, after)
     const dir = { path: absolute, parent, name, fd, dev: after.dev, ino: after.ino }; this.dirs.set(absolute, dir); this.verify(); return dir
   }
   read(absolute) {
@@ -67,9 +73,13 @@ class ReadScope {
     const dir = this.directory(path.dirname(absolute)), name = path.basename(absolute), file = `/proc/self/fd/${dir.fd}/${name}`
     this.verify(); const named = fs.lstatSync(file, { bigint: true })
     if (!named.isFile() || named.nlink !== 1n) fail('NATIVE_PHASE_PACKET_INVALID', 'regular file required')
-    const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK); this.fds.push(fd)
+    const reservation = reserveNativeResource(this.resourceLedger, 'file'); let fd
+    try { fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK) }
+    catch (error) { cancelNativeResource(this.resourceLedger, reservation); throw error }
+    this.fds.push(fd)
     const before = fs.fstatSync(fd, { bigint: true }), generation = signature(before)
     if (generation !== signature(named) || fs.readlinkSync(`/proc/self/fd/${fd}`) !== absolute || before.size > BigInt(Number.MAX_SAFE_INTEGER)) fail('NATIVE_PHASE_PACKET_INVALID', 'file identity')
+    commitNativeResource(this.resourceLedger, reservation, before); chargeNativeResourceContent(this.resourceLedger, before)
     const size = Number(before.size), raw = Buffer.alloc(size); let offset = 0
     while (offset < size) { const count = fs.readSync(fd, raw, offset, size - offset, offset); if (!count) fail('NATIVE_PHASE_PACKET_INVALID', 'incomplete bytes'); offset += count }
     if (fs.readSync(fd, Buffer.alloc(1), 0, 1, size) !== 0 || signature(fs.fstatSync(fd, { bigint: true })) !== generation || signature(fs.lstatSync(file, { bigint: true })) !== generation) fail('NATIVE_PHASE_PACKET_INVALID', 'readback drift')
@@ -82,7 +92,7 @@ class ReadScope {
     if (signature(fs.fstatSync(dir.fd, { bigint: true })) !== generation) fail('NATIVE_PHASE_PACKET_INVALID', 'directory enumeration drift')
     this.inventories.push({ dir, generation, names }); this.verify(); return names
   }
-  close(primary) { let secondary; for (const fd of this.fds.reverse()) { try { fs.closeSync(fd) } catch (error) { secondary ??= error } } this.fds=[]; if (!primary && secondary) throw new NativePhaseError('NATIVE_PHASE_PACKET_INVALID', 'packet close failed', secondary) }
+  close(primary) { let secondary; for (const fd of this.fds.reverse()) { try { fs.closeSync(fd) } catch (error) { secondary ??= error } } this.fds=[]; if (this.ownsResourceLedger) try { releaseNativeResourceLedger(this.resourceLedger) } catch (error) { secondary ??= error }; if (!primary && secondary) throw new NativePhaseError('NATIVE_PHASE_PACKET_INVALID', 'packet close failed', secondary) }
 }
 function intentFile(state) { return path.join(path.dirname(path.dirname(path.dirname(state.request_ref.path))), 'intent.json') }
 function pendingIntent(scope, state) {
@@ -96,7 +106,7 @@ function requireWriter(name) {
   if (typeof writer[name] !== 'function') fail('NATIVE_PHASE_WRITER_API_UNAVAILABLE', name)
   return writer[name]
 }
-function heldWriterState(args, scope) {
+function heldWriterState(args, scope, permit) {
   const ref = fields(args.writerRef, ['schema', 'owner_id', 'request_id', 'request_sha256', 'authority_binding_id', 'subject_id'], 'NATIVE_PHASE_PACKET_INVALID')
   if (typeof ref.request_id !== 'string' || !/^\d{8}T\d{6}Z-[a-z0-9]{6,32}$/u.test(ref.request_id)) fail('NATIVE_PHASE_PACKET_INVALID', 'writer request path')
   scope.directory(args.podcastDir)
@@ -121,7 +131,7 @@ function heldWriterState(args, scope) {
     try { scope.read(path.join(base, 'intent.json')) } catch (error) { if (error.code !== 'ENOENT') throw error }
   }
   scope.verify()
-  const state = writer.readNativeWriter({ podcastDir: args.podcastDir, writerRef: ref })
+  const state = writer.readNativeWriter({ podcastDir: args.podcastDir, writerRef: ref, ...(permit === undefined ? {} : { permit }) })
   scope.verify()
   const matches = (value, absolute) => {
     fields(value, ['path', 'bytes', 'sha256'], 'NATIVE_PHASE_PACKET_INVALID')
@@ -205,8 +215,9 @@ export async function prepareNativePhasePacket(input) {
     root(args.podcastDir); if (args.phase !== 'research') fail('NATIVE_PHASE_NOT_AUTHORIZED')
     resolveStagingRoot({ outputRoot: args.outputRoot, podcastDir: args.podcastDir, protectedRoots: [path.dirname(args.podcastDir)] })
     return await writer.withNativeWriterMutex({ podcastDir: args.podcastDir }, async permit => {
+      const resourceLedger = writer.nativeWriterResourceLedger(permit)
       const state = writer.readNativeWriter({ podcastDir: args.podcastDir, writerRef: args.writerRef, permit })
-      const scope = new ReadScope(); let pending, primary
+      const scope = new ReadScope(resourceLedger); let pending, primary
       try { pending = pendingIntent(scope, state) } catch (error) { primary = error; throw error } finally { scope.close(primary) }
       if (state.state !== 'PREPARING') {
         if (!['SOURCE_FROZEN', 'GRANTED', 'STARTED'].includes(state.state) || !state.phase_ref || packetRoot(state.phase_ref) !== args.outputRoot) fail('NATIVE_PHASE_PACKET_INVALID', 'phase output conflict')
@@ -217,12 +228,12 @@ export async function prepareNativePhasePacket(input) {
         if (state.state !== 'SOURCE_FROZEN' || pending.operation !== 'prepare-research') throw new writer.NativeWriterError('NATIVE_WRITER_OWNERSHIP_UNKNOWN', 'partial phase transition')
       } else {
         if (pending) throw new writer.NativeWriterError('NATIVE_WRITER_OWNERSHIP_UNKNOWN', 'pending preparation')
-        const diagnosticScope = new ReadScope(); let context, diagnosticPrimary
+        const diagnosticScope = new ReadScope(resourceLedger); let context, diagnosticPrimary
         try {
-          const observedState = heldWriterState(args, diagnosticScope)
+          const observedState = heldWriterState(args, diagnosticScope, permit)
           if (!equal(state, observedState)) fail('NATIVE_PHASE_PACKET_INVALID', 'diagnostic writer changed under mutex')
           context = createNativeReadContext({ podcastDir: args.podcastDir, episodeArg: `ep${state.request.episode}`,
-            assertFresh: () => diagnosticScope.verify(), ownedFiles: new Map(), ownedDirectories: new Map(), namespaces: new Map() })
+            assertFresh: () => diagnosticScope.verify(), ownedFiles: new Map(), ownedDirectories: new Map(), namespaces: new Map(), resourceLedger })
           try {
             const brief = buildNativeCoworkBrief({ context, podcastDir: args.podcastDir, episodeArg: `ep${state.request.episode}`, phase: 'research' })
             if (!Array.isArray(brief.required_inputs) || !brief.required_inputs.length) fail('NATIVE_PHASE_SOURCE_INVALID')

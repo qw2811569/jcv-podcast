@@ -6,6 +6,7 @@ import crypto from 'node:crypto'
 import { NativeWriterError, NativePhaseError } from './podcast-native-errors.mjs'
 
 const CONTEXTS = new WeakMap(), TOKENS = new WeakMap(), ERRORS = new WeakSet(), MISSING = new WeakSet()
+const RESOURCE_LEDGERS = new WeakMap(), RESOURCE_RESERVATIONS = new WeakMap()
 const LEASES = new Map(), STACK = []
 const CODE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const CAPS = Object.freeze({ file: 32 * 1024 * 1024, bytes: 256 * 1024 * 1024, files: 1024, directories: 256, depth: 32 })
@@ -17,6 +18,57 @@ const generation = stat => KEYS.map(key => String(stat[key])).join(':')
 const identity = (a, b) => a.dev === b.dev && a.ino === b.ino && a.mode === b.mode && a.uid === b.uid && a.gid === b.gid
 const regular = stat => stat.isFile() && stat.nlink === 1n
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+
+// Private, process-local resource accounting shared by every native reader in
+// one writer operation.  It deliberately carries no paths or authority.
+export function createNativeResourceLedger(operation) {
+  if (operation === null || typeof operation !== 'object') fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'resource operation')
+  const handle = Object.freeze(Object.create(null))
+  RESOURCE_LEDGERS.set(handle, { operation, pid: process.pid, generation: Symbol('native-resource-ledger'), active: true,
+    files: new Map(), directories: new Set(), bytes: 0, reservations: new Set(), poison: null })
+  return handle
+}
+function resourceState(handle) {
+  const state = handle && typeof handle === 'object' ? RESOURCE_LEDGERS.get(handle) : null
+  if (!state || !state.active || state.pid !== process.pid) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'resource ledger lifetime')
+  if (state.poison) throw state.poison
+  return state
+}
+export function reserveNativeResource(handle, kind) {
+  const state = resourceState(handle)
+  if (!['file', 'directory'].includes(kind)) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'resource kind')
+  const used = kind === 'file' ? state.files.size : state.directories.size
+  const pending = [...state.reservations].filter(item => item.kind === kind).length
+  const cap = kind === 'file' ? CAPS.files : CAPS.directories
+  if (used + pending >= cap) fail(null, 'NATIVE_READ_CAPACITY', kind === 'file' ? '1024 regular files' : '256 held directories including ancestors')
+  const reservation = Object.freeze(Object.create(null)), record = { state, kind, active: true }
+  state.reservations.add(record); RESOURCE_RESERVATIONS.set(reservation, record); return reservation
+}
+export function commitNativeResource(handle, reservation, stat) {
+  const state = resourceState(handle), record = RESOURCE_RESERVATIONS.get(reservation)
+  if (!record || !record.active || record.state !== state) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'resource reservation')
+  record.active = false; state.reservations.delete(record); RESOURCE_RESERVATIONS.delete(reservation)
+  const key = `${stat.dev}:${stat.ino}`
+  if (record.kind === 'file') state.files.set(key, Math.max(state.files.get(key) ?? 0, 0))
+  else state.directories.add(key)
+}
+export function cancelNativeResource(handle, reservation) {
+  const state = resourceState(handle), record = RESOURCE_RESERVATIONS.get(reservation)
+  if (!record || !record.active || record.state !== state) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'resource reservation')
+  record.active = false; state.reservations.delete(record); RESOURCE_RESERVATIONS.delete(reservation)
+}
+export function chargeNativeResourceContent(handle, stat) {
+  const state = resourceState(handle)
+  if (!stat?.isFile?.() || stat.nlink !== 1n && stat.nlink !== 1 || stat.size < 0 || BigInt(stat.size) > BigInt(CAPS.file)) fail(null, 'NATIVE_READ_CAPACITY', 'regular file <=32MiB')
+  const key = `${stat.dev}:${stat.ino}`, size = Number(stat.size), prior = state.files.get(key) ?? 0, delta = Math.max(0, size - prior)
+  if (!Number.isSafeInteger(size) || state.bytes + delta > CAPS.bytes) fail(null, 'NATIVE_READ_CAPACITY', '256MiB total')
+  state.files.set(key, Math.max(prior, size)); state.bytes += delta
+}
+export function releaseNativeResourceLedger(handle) {
+  const state = resourceState(handle)
+  if (state.reservations.size) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'outstanding resource reservation')
+  state.active = false; RESOURCE_LEDGERS.delete(handle)
+}
 
 function poison(state, error) {
   if (!(error instanceof NativeWriterError) && !(error instanceof NativePhaseError)) {
@@ -227,11 +279,15 @@ function directory(state, absolute) {
   if (parent) verifyDirectory(state, parent)
   const named = fs.lstatSync(file, { bigint: true })
   if (!named.isDirectory() || named.isSymbolicLink() || named.nlink < 1n) fail(state, 'NATIVE_READ_SOURCE_UNSAFE', 'directory required')
-  const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+  const reservation = reserveNativeResource(state.resourceLedger, 'directory')
+  let fd
+  try { fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK) }
+  catch (error) { cancelNativeResource(state.resourceLedger, reservation); throw error }
   state.fds.push(fd)
   const held = fs.fstatSync(fd, { bigint: true }), after = fs.lstatSync(file, { bigint: true })
   if (!held.isDirectory() || !after.isDirectory() || !identity(named, held) || !identity(held, after) || held.nlink < 1n || held.nlink !== after.nlink ||
       !locator && (generation(named) !== generation(held) || generation(held) !== generation(after)) || fs.readlinkSync(fdPath(fd)) !== absolute) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'ancestor open')
+  commitNativeResource(state.resourceLedger, reservation, held)
   const dir = { fd, path: absolute, name, parent, big: held, stat: fs.fstatSync(fd), generation: generation(held), names: null, locator, direct: false, dev: Number(held.dev), ino: Number(held.ino) }
   state.dirs.set(absolute, dir)
   if (parent) verifyDirectory(state, parent)
@@ -251,6 +307,7 @@ function observedDirectory(state, absolute) {
 }
 function wholeBytes(state, fd, stat) {
   if (!regular(stat) || stat.size < 0n || stat.size > BigInt(CAPS.file) || stat.size > BigInt(Number.MAX_SAFE_INTEGER)) fail(state, 'NATIVE_READ_CAPACITY', 'regular file <=32MiB')
+  chargeNativeResourceContent(state.resourceLedger, stat)
   const raw = Buffer.alloc(Number(stat.size)); let offset = 0
   while (offset < raw.length) {
     const count = fs.readSync(fd, raw, offset, raw.length - offset, offset)
@@ -263,8 +320,8 @@ function wholeBytes(state, fd, stat) {
 function countFile(state, stat) {
   const key = `${stat.dev}:${stat.ino}`
   if (state.physical.has(key)) return
-  if (state.physical.size >= CAPS.files) fail(state, 'NATIVE_READ_CAPACITY', '1024 regular files')
-  state.physical.add(key)
+  const reservation = reserveNativeResource(state.resourceLedger, 'file')
+  commitNativeResource(state.resourceLedger, reservation, stat); state.physical.add(key)
 }
 function contentCharge(state, stat) {
   const key = `${stat.dev}:${stat.ino}`
@@ -315,10 +372,12 @@ function snapshotFile(state, absolute, dir, name, named) {
     fd = original.fd; stat = original.stat; ns = original.ns; ownSnapshot = original; borrowed = true
     countFile(state, current)
   } else {
+    const reservation = reserveNativeResource(state.resourceLedger, 'file')
     fd = fs.openSync(childPath(dir, name), fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
     state.fds.push(fd)
     const before = fs.fstatSync(fd, { bigint: true })
     if (!regular(before) || generation(before) !== generation(named) || fs.readlinkSync(fdPath(fd)) !== absolute) fail(state, 'NATIVE_READ_SOURCE_DRIFT', 'first descriptor identity')
+    commitNativeResource(state.resourceLedger, reservation, before)
     countFile(state, before)
     ns = generation(before); stat = fs.fstatSync(fd)
   }
@@ -415,13 +474,17 @@ function verify(state) {
   } catch (error) { throw poison(state, error) }
   finally { state.checking = false }
 }
-export function createNativeReadContext({ podcastDir, episodeArg, assertFresh, ownedFiles, ownedDirectories, namespaces }) {
+export function createNativeReadContext({ podcastDir, episodeArg, assertFresh, ownedFiles, ownedDirectories, namespaces, resourceLedger }) {
   if (!canonicalRoot(podcastDir) || typeof episodeArg !== 'string' || !/^ep[1-9]\d*$/u.test(episodeArg) || typeof assertFresh !== 'function' ||
       !(ownedFiles instanceof Map) || !(ownedDirectories instanceof Map) || !(namespaces instanceof Map)) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'internal mint arguments')
   if (ambient !== null || process.platform !== 'linux' || ['O_NOFOLLOW', 'O_NONBLOCK', 'O_DIRECTORY'].some(key => typeof fs.constants[key] !== 'number')) fail(null, 'NATIVE_READ_CONTEXT_INVALID', 'platform/ambient mint')
   if (!Number.isSafeInteger(nextGeneration + 1)) fail(null, 'NATIVE_READ_CAPACITY', 'context generation exhausted')
+  const ownsResourceLedger = resourceLedger === undefined
+  if (ownsResourceLedger) resourceLedger = createNativeResourceLedger(Object.freeze({ kind: 'read-context' }))
+  else resourceState(resourceLedger)
   const handle = Object.freeze(Object.create(null)), state = { handle, root: podcastDir, episode: episodeArg, roots: [...new Set([podcastDir, CODE_ROOT])], pid: process.pid, generation: ++nextGeneration,
     active: true, assertFresh, ownedFiles, ownedDirectories, namespaces, dirs: new Map(), files: new Map(), observations: new Map(), fds: [], physical: new Set(), content: new Set(), bytes: 0, leases: new Set(), checking: false, currentEntryGeneration: 0, poison: null }
+  state.resourceLedger = resourceLedger; state.ownsResourceLedger = ownsResourceLedger
   CONTEXTS.set(handle, state)
   try {
     guarded(state, () => {
@@ -468,6 +531,7 @@ export function releaseNativeReadContext(handle) {
   let cleanup
   for (const fd of state.fds.reverse()) { try { fs.closeSync(fd) } catch (error) { cleanup ??= error } }
   state.fds.length = 0; state.files.clear(); state.dirs.clear(); state.observations.clear()
+  if (state.ownsResourceLedger) { try { releaseNativeResourceLedger(state.resourceLedger) } catch (error) { cleanup ??= error } }
   if (cleanup) throw poison(state, cleanup)
 }
 export function nativeReadSourceSnapshot(handle, relative) {

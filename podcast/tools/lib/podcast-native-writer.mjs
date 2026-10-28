@@ -12,6 +12,8 @@ import { checkNativeCoworkBrief } from '../check-cowork-brief.mjs'
 import {
   createNativeReadContext, assertNativeReadContext, releaseNativeReadContext,
   nativeReadSourceSnapshot, isNativeReadContextError,
+  createNativeResourceLedger, releaseNativeResourceLedger, reserveNativeResource,
+  commitNativeResource, cancelNativeResource, chargeNativeResourceContent,
 } from './podcast-native-read-context.mjs'
 import { freezeResearchSources } from './podcast-source-freeze.mjs'
 import { boundMethodRolesFor } from './bound-method-roles.mjs'
@@ -70,7 +72,8 @@ function closeFd(fd, primary) {
   try { fs.closeSync(fd) }
   catch (error) { if (!primary) throw critical(error, 'NATIVE_WRITER_CLOSE_FAILED') }
 }
-function readHeldFile(fd, size) {
+function readHeldFile(fd, size, resourceLedger) {
+  if (resourceLedger) chargeNativeResourceContent(resourceLedger, fs.fstatSync(fd, { bigint: true }))
   const raw = Buffer.alloc(size)
   let offset = 0
   while (offset < size) {
@@ -157,7 +160,7 @@ function platform() {
 // anchored parent lookup; every application ancestor remains open and verified.
 // Absolute names are used only in refs and readback identity checks.
 class FileScope {
-  constructor() { platform(); this.dirs = new Map(); this.resources = []; this.createdDirs = new Map() }
+  constructor(resourceLedger) { platform(); this.resourceLedger = resourceLedger; this.dirs = new Map(); this.resources = []; this.createdDirs = new Map() }
   verifyDir(dir) {
     const held = fs.fstatSync(dir.fd)
     const named = fs.lstatSync(dir.parent ? childPath(dir.parent, dir.name) : '/')
@@ -193,7 +196,7 @@ class FileScope {
       named = fs.lstatSync(file)
     }
     if (named.isSymbolicLink() || !named.isDirectory() || named.nlink < 1) unknown('directory alias')
-    let fd, primary
+    let fd, primary, reservation = reserveNativeResource(this.resourceLedger, 'directory')
     try {
       fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
       const stat = fs.fstatSync(fd), after = fs.lstatSync(file)
@@ -201,11 +204,12 @@ class FileScope {
           after.dev !== stat.dev || after.ino !== stat.ino || !after.isDirectory() ||
           fs.readlinkSync(fdPath(fd)) !== absolute) unknown('directory drift')
       const dir = { fd, path: absolute, name, parent, dev: stat.dev, ino: stat.ino }
+      commitNativeResource(this.resourceLedger, reservation, stat); reservation = null
       this.resources.push(fd); this.dirs.set(absolute, dir); fd = undefined
       if (created) { guard(); this.verify(); fs.fsyncSync(dir.fd); this.verifyDir(dir) }
       return dir
     } catch (error) { primary = error; throw error }
-    finally { if (fd !== undefined) closeFd(fd, primary) }
+    finally { if (reservation) cancelNativeResource(this.resourceLedger, reservation); if (fd !== undefined) closeFd(fd, primary) }
   }
   optionalDir(absolute) {
     try { return this.dir(absolute) }
@@ -229,13 +233,15 @@ class FileScope {
     try { named = fs.lstatSync(file) }
     catch (error) { if (optional && error.code === 'ENOENT') return null; throw error }
     if (!regular(named)) unknown('non-regular or aliased file')
-    let fd, primary
+    let fd, primary, reservation = reserveNativeResource(this.resourceLedger, 'file')
     try {
       // A FIFO substitution between lstat and open cannot block the process.
       fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
       const before = fs.fstatSync(fd)
       if (!regular(before) || !sameIdentity(named, before) || fs.readlinkSync(fdPath(fd)) !== absolute) unknown('file identity')
-      const raw = fs.readFileSync(fd), after = fs.fstatSync(fd), current = fs.lstatSync(file)
+      commitNativeResource(this.resourceLedger, reservation, before); reservation = null
+      chargeNativeResourceContent(this.resourceLedger, before)
+      const raw = readHeldFile(fd, before.size, this.resourceLedger), after = fs.fstatSync(fd), current = fs.lstatSync(file)
       if (!regular(after) || !regular(current) || !sameIdentity(before, after) ||
           !sameIdentity(after, current) || raw.length !== after.size || raw.length === 0) unknown('file drift')
       this.verify()
@@ -243,7 +249,7 @@ class FileScope {
       if (keep) { snapshot.fd = fd; this.resources.push(fd); fd = undefined }
       return snapshot
     } catch (error) { primary = error; throw error }
-    finally { if (fd !== undefined) closeFd(fd, primary) }
+    finally { if (reservation) cancelNativeResource(this.resourceLedger, reservation); if (fd !== undefined) closeFd(fd, primary) }
   }
   unchanged(snapshot) {
     this.verify()
@@ -276,12 +282,13 @@ function checkPermit(root, permit) {
 }
 
 export async function withNativeWriterMutex(input, action) {
-  let scope, fd, primary, held, permit
+  let scope, fd, primary, held, permit, resourceLedger
   try {
     const { podcastDir } = options(input, ['podcastDir'], ['podcastDir'], 'NATIVE_WRITER_PODCAST_ROOT_INVALID')
     const root = assertRoot(podcastDir)
     if (typeof action !== 'function') fail('NATIVE_WRITER_MUTEX_ACTION_INVALID')
-    scope = new FileScope(); scope.dir(root)
+    resourceLedger = createNativeResourceLedger(Object.freeze({ kind: 'writer-mutex' }))
+    scope = new FileScope(resourceLedger); scope.dir(root)
     const dir = scope.dir(path.join(root, 'data', 'author-jobs'), { create: true })
     const lock = path.join(dir.path, 'worker.lock'), namedPath = childPath(dir, 'worker.lock')
     let before
@@ -289,10 +296,13 @@ export async function withNativeWriterMutex(input, action) {
     catch (error) { if (error.code !== 'ENOENT') throw error }
     if (before && !regular(before)) fail('NATIVE_WRITER_MUTEX_INVALID')
     scope.verify()
-    fd = fs.openSync(namedPath, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o600)
+    const lockReservation = reserveNativeResource(resourceLedger, 'file')
+    try { fd = fs.openSync(namedPath, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o600) }
+    catch (error) { cancelNativeResource(resourceLedger, lockReservation); throw error }
     const stat = fs.fstatSync(fd), named = fs.lstatSync(namedPath)
     if (!regular(stat) || !regular(named) || stat.dev !== named.dev || stat.ino !== named.ino ||
         before && (before.dev !== stat.dev || before.ino !== stat.ino) || fs.readlinkSync(fdPath(fd)) !== lock) fail('NATIVE_WRITER_MUTEX_INVALID')
+    commitNativeResource(resourceLedger, lockReservation, stat)
     const child = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'], {
       stdio: ['ignore', 'ignore', 'pipe', fd], encoding: 'utf8', timeout: 5000,
       killSignal: 'SIGKILL', maxBuffer: 65536,
@@ -302,7 +312,7 @@ export async function withNativeWriterMutex(input, action) {
     if (child.status !== 0) fail('NATIVE_WRITER_MUTEX_FAILED', child.stderr || String(child.status))
     if (!Number.isSafeInteger(generation + 1)) fail('NATIVE_WRITER_MUTEX_FAILED', 'generation exhausted')
     permit = Object.freeze({})
-    held = { root, fd, dir, lock, scope, dev: stat.dev, ino: stat.ino, pid: process.pid, generation: ++generation, active: true, handles: new Set() }
+    held = { root, fd, dir, lock, scope, resourceLedger, dev: stat.dev, ino: stat.ino, pid: process.pid, generation: ++generation, active: true, handles: new Set() }
     PERMITS.set(permit, held)
     checkPermit(root, permit)
     return await action(permit)
@@ -320,6 +330,7 @@ export async function withNativeWriterMutex(input, action) {
     let cleanup = preparationCleanup
     if (fd !== undefined) { try { fs.closeSync(fd) } catch (error) { cleanup = error } }
     try { scope?.close(primary || cleanup) } catch (error) { cleanup ??= error }
+    if (resourceLedger) { try { releaseNativeResourceLedger(resourceLedger) } catch (error) { cleanup ??= error } }
     if (!primary && cleanup) throw critical(cleanup, 'NATIVE_WRITER_CLOSE_FAILED')
   }
 }
@@ -331,7 +342,10 @@ function withPermit(root, permit, action) {
 }
 
 function inContext(root, permit, action) {
-  const scope = new FileScope(); let retained = false
+  const heldPermit = permit === undefined ? null : checkPermit(root, permit)
+  const resourceLedger = heldPermit?.resourceLedger ?? createNativeResourceLedger(Object.freeze({ kind: 'writer-read' }))
+  const ownsResourceLedger = heldPermit === null
+  const scope = new FileScope(resourceLedger); let retained = false
   let primary
   try {
     const rootDir = scope.dir(root)
@@ -356,8 +370,10 @@ function inContext(root, permit, action) {
     ctx.guard()
     return action(ctx)
   } catch (error) { primary = critical(error, 'NATIVE_WRITER_OWNERSHIP_UNKNOWN'); throw primary }
-  finally { if (!retained) closePreparationContext({ scope, preparationEntry: scope.preparation }, primary) }
+  finally { if (!retained) { closePreparationContext({ scope, preparationEntry: scope.preparation }, primary); if (ownsResourceLedger) releaseNativeResourceLedger(resourceLedger) } }
 }
+
+export function nativeWriterResourceLedger(permit) { return checkPermit(PERMITS.get(permit)?.root, permit).resourceLedger }
 
 function closePreparationContext(ctx, primary) {
   let cleanup
@@ -392,7 +408,7 @@ function writeOnce(ctx, dir, name, value, { keep = false } = {}) {
         written.mode !== created.mode || written.size !== body.length) unknown('write drift')
     const generation = keep ? fullIdentity(fs.fstatSync(fd, { bigint: true })) : null
     ctx.guard()
-    const raw = readHeldFile(fd, written.size)
+    const raw = readHeldFile(fd, written.size, ctx.scope.resourceLedger)
     const after = fs.fstatSync(fd), named = fs.lstatSync(file)
     if (!raw.equals(body) || !regular(after) || !regular(named) ||
         !sameIdentity(written, after) || !sameIdentity(after, named)) unknown('write readback')
@@ -1064,7 +1080,7 @@ function preparationGuardReceipt(entry) {
       !Number.isSafeInteger(receipt.intent_identity.dev) || receipt.intent_identity.dev < 0 ||
       !Number.isSafeInteger(receipt.intent_identity.ino) || receipt.intent_identity.ino <= 0) unknown('native guard historical intent identity')
   ctx.scope.unchanged(guard.owner)
-  if (!readHeldFile(guard.owner.fd, guard.owner.raw.length).equals(guard.owner.raw)) unknown('native guard held bytes')
+  if (!readHeldFile(guard.owner.fd, guard.owner.raw.length, ctx.scope.resourceLedger).equals(guard.owner.raw)) unknown('native guard held bytes')
   exactNames(ctx.scope.list(guard.directory), ['owner'])
   return receipt
 }
@@ -1172,7 +1188,7 @@ function releasePreparationGuard(entry) {
       fs.readlinkSync(fdPath(guard.directory.fd)) !== newPath || ctx.scope.exists(guard.cowork, '.session-lock')) unknown('guard rename directory afterstate')
   ctx.scope.unchanged(guard.owner)
   if (fs.readlinkSync(fdPath(guard.owner.fd)) !== newOwnerPath ||
-      !readHeldFile(guard.owner.fd, guard.owner.raw.length).equals(guard.owner.raw) ||
+      !readHeldFile(guard.owner.fd, guard.owner.raw.length, ctx.scope.resourceLedger).equals(guard.owner.raw) ||
       fullIdentity(fs.fstatSync(guard.owner.fd, { bigint: true })) !== guard.owner.ns ||
       fullIdentity(fs.lstatSync(childPath(guard.directory, 'owner'), { bigint: true })) !== guard.owner.ns) unknown('guard rename owner afterstate')
   const next = preparationNamespaceSnapshot(entry, guard.directory)
@@ -1205,7 +1221,7 @@ function freshPreparation(entry) {
     if (ctx.scope.exists(entry.baseDir, 'intent.json') ||
         entry.intentRetired.ns !== fullIdentity(fs.fstatSync(entry.intent.snapshot.fd, { bigint: true }))) unknown('retired preparation intent drift')
   } else ctx.scope.unchanged(entry.intent.snapshot)
-  if (!readHeldFile(entry.intent.snapshot.fd, entry.intent.snapshot.stat.size).equals(entry.intent.snapshot.raw)) unknown('held intent bytes')
+  if (!readHeldFile(entry.intent.snapshot.fd, entry.intent.snapshot.stat.size, ctx.scope.resourceLedger).equals(entry.intent.snapshot.raw)) unknown('held intent bytes')
   if (entry.appending) stableFiles(ctx, entry.history); else stableHistory(ctx, entry.history)
   pointerMatches(readPointer(ctx, entry.baseDir), entry.history)
   for (const snapshot of entry.sources.values()) ctx.scope.unchanged(snapshot)
@@ -1267,7 +1283,7 @@ function capturePreparationIndustryMap(entry) {
   ctx.checks.push(() => checkPreparationInputFacts(entry))
   const contract = { episode: entry.history.request.episode, episodeArg: episode,
     slotType: entry.history.request.slot_type, registry: { air_date: entry.history.request.air_date } }
-  const captured = captureNativeIndustryMapBinding({ podcastDir: ctx.root, contract })
+  const captured = captureNativeIndustryMapBinding({ podcastDir: ctx.root, contract, resourceLedger: ctx.scope.resourceLedger })
   if (!hasExactKeys(captured, ['binding', 'snapshot_handle'])) unknown('industry map capture shape')
   entry.industryMapCapture = { snapshot_handle: captured.snapshot_handle, active: captured.snapshot_handle !== null }
   entry.industryMapBinding = captured.binding === null ? null : copy(captured.binding)
@@ -1392,7 +1408,7 @@ function preparationReadView(entry) {
     refreshPreparationReadPin(entry, pin)
     if (pin.pending) unknown('preparation read while own leaf incomplete')
     const snapshot = pin.snapshot
-    if (snapshot && !readHeldFile(snapshot.fd, snapshot.raw.length).equals(snapshot.raw)) unknown('preparation view held bytes')
+    if (snapshot && !readHeldFile(snapshot.fd, snapshot.raw.length, entry.ctx.scope.resourceLedger).equals(snapshot.raw)) unknown('preparation view held bytes')
     files.push(Object.freeze({ path: pin.path, bytes: snapshot ? Buffer.from(snapshot.raw) : null }))
   }
   return Object.freeze({ files: Object.freeze(files), industry_map: entry.industryMapBinding === null ? null : copy(entry.industryMapBinding) })
@@ -1436,7 +1452,7 @@ function writePreparationBytes(entry, absolute, bytes, guardOwner = null) {
     ctx.guard(); fs.fsyncSync(dir.fd)
     const written = fs.fstatSync(fd), generation = fullIdentity(fs.fstatSync(fd, { bigint: true }))
     if (!regular(written) || written.dev !== created.dev || written.ino !== created.ino || written.size !== body.length) unknown('preparation write identity')
-    ctx.guard(); const raw = readHeldFile(fd, written.size)
+    ctx.guard(); const raw = readHeldFile(fd, written.size, ctx.scope.resourceLedger)
     const after = fs.fstatSync(fd), named = fs.lstatSync(childPath(dir, name))
     if (!regular(after) || !regular(named) || !sameIdentity(written, after) || !sameIdentity(after, named) ||
         generation !== fullIdentity(fs.fstatSync(fd, { bigint: true })) || generation !== fullIdentity(fs.lstatSync(childPath(dir, name), { bigint: true })) || !raw.equals(body)) unknown('preparation same-fd readback')
@@ -1492,7 +1508,9 @@ export function beginNativeResearchPreparation(input) {
       capturePreparationIndustryMap(entry)
       if (!recovered) {
         entry.readContext = createNativeReadContext({ podcastDir: root, episodeArg: `ep${history.request.episode}`,
-          assertFresh: ctx.guard, ownedFiles: entry.creatingFiles, ownedDirectories: ctx.scope.createdDirs, namespaces: entry.namespaces })
+          assertFresh: ctx.guard, ownedFiles: entry.creatingFiles, ownedDirectories: ctx.scope.createdDirs, namespaces: entry.namespaces,
+          resourceLedger: ctx.scope.resourceLedger })
+        // The context is a child of the writer transaction and shares its non-refundable ledger.
         ctx.readContext = entry.readContext
         const brief = buildNativeCoworkBrief({ context: entry.readContext, podcastDir: root, episodeArg: `ep${history.request.episode}`, phase: 'research' })
         ctx.guard()
