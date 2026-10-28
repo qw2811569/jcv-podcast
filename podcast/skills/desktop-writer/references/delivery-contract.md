@@ -19,8 +19,9 @@ Drive 裡另有一個同名資料夾 `inbox`（`1VU0wOKFfaPaPNpw1IZ3250recfAehno
     session-packet.json          五欄，見下
     START-HERE-<episode>.md 等   當集說明與原件（來源包、對帳單、前集實錄…）
   method/
-    editorial-method.md、voice-profile-奎叔.md、voice-lexicon-奎叔.md …
-                                 現行方法，每集讀最新版
+    editorial-method.md、voice-profile-奎叔.md、voice-lexicon-奎叔.md、
+    audience-and-tone.md、pre-write-transcript-review.md …
+                                 現行方法，每集讀最新版（必讀清單見 SKILL.md）
   outbox/
     <episode>/
       r0/  r1/ …                 寫稿入口交件，一輪一個資料夾

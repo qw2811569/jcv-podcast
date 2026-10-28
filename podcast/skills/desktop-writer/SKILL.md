@@ -42,7 +42,21 @@ description: 韭菜之聲寫稿入口（Claude 網頁版為主，桌面版可攜
 
 ## 編輯方法（讀 method/，不另訂規則）
 
-開工先讀 `method/editorial-method.md`、`method/voice-profile-奎叔.md`、`method/voice-lexicon-奎叔.md`；`method/` 裡的其他 .md 也是現行規則，有就讀。集型、段落名稱與固定單元以 method 與當集原件為準，本檔不抄段名。
+**開工必讀**：
+- `method/`：`editorial-method.md`、`voice-profile-奎叔.md`、`voice-lexicon-奎叔.md`、`audience-and-tone.md`、`pre-write-transcript-review.md`。
+- `inbox/`：最近 1–2 集已發布實錄或逐字稿，供人設校準與 pre-write-transcript-review 的回看。
+
+必讀任一份讀不到，照樣寫稿，但要在 `candidate-review.md` 與交件回報列「未讀到：哪一份」，並說明哪些判斷因此受限；不自行補規則，也不默默略過。`method/` 裡其他 .md（例如 production-guideline、EPISODE-PLAYBOOK）也是現行規則，有就讀。集型、段落名稱與固定單元以 method 與當集原件為準，本檔不抄段名。
+
+### 和 method 衝突時聽誰的
+
+研究、論證、反證、數字、段落取捨、固定單元與口吻，全部照 method。只有下面三類「執行方式」，在本 Drive 候選稿路徑讓位給本檔：
+
+1. **誰執行**：method 寫的本機 Claude Code CLI 主筆、Cowork 雲端只讀回報等分工，是 VM 的正式主筆路徑。你在這裡交的是候選稿，不切換主筆。
+2. **在哪讀寫**：method 提到的 VM 路徑與檔案（例如 `cowork/` 目錄、`research-news.json`、brief、`error_ledger`），在這裡改讀 inbox 裡對應的原件；inbox 沒有就列缺件，不停工。
+3. **交件格式**：method 要求的 `cowork/review.md` 唯一 fenced JSON 與 research／script／title 的 SHA，在這裡改成 `candidate-review.md` 自審原文、不寫 SHA；雜湊由程式收到真 bytes 後記錄。method 要自審回答的題目照答。
+
+除這三類之外，method 與本檔衝突時以 method 為準。不為了消除衝突去改 canonical，也不要求程式新增 packet 欄位。
 
 - 每個核心主張交代技術或產品變化、公司與客戶、目前在送樣→認證→量產→訂單→出貨哪一階段、對營收與獲利的傳導、下一個可驗日期；送樣不等於接單，客戶資本支出不直接等於台廠營收。
 - 講一個數字或一家公司厲害，要比同業、比過往；講技術突破，要說清過去卡在哪、現在怎麼解、還剩什麼限制，以及改變落到誰身上（R073，細節在 editorial-method）。
