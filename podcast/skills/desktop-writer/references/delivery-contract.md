@@ -1,74 +1,69 @@
-# 寫稿入口交換區與三原件交付契約
+# 寫稿入口交換區與三原件交付契約（0.5.0）
 
-狀態：`PROPOSED_PRODUCER_NOT_IMPLEMENTED`。網頁版 adapter：`PENDING`。本檔描述寫稿入口期待程式提供的輸入與交件格式；寫 session packet、搬運交換區、網頁版私人交換區接線與收件 adapter 的程式（施工單 DT1／DT3 及網頁版接線）尚未實作、未驗收。缺哪一項就照下方回報「待接線」，不由本人手動補檔。
+狀態：Drive 原檔往返已實測兩個方向——2026-10-28 VM 上傳、雲端 Claude 讀回 SHA 相同；2026-10-29 雲端 Claude 上傳、VM 讀回 SHA 相同。VM 自動備料（DT1）與自動收件（DT3）的程式尚未實作；在那之前由主控手動備料與收件，交換區與交件方式不變。
 
-上游設計契約與網頁版主要入口說明的路徑與 SHA 釘在 source-manifest 的 `provenance`（不打包，只綁版本）。本檔只是寫稿入口需要知道的部分，不取代該契約或 canonical。
+## 交換區（一律用資料夾 ID）
 
-## 主要環境與相容環境
-
-| 環境 | 交換區由誰提供 | 寫稿入口能看到的範圍 |
+| 位置 | 資料夾 ID | 誰寫 |
 |---|---|---|
-| Claude 網頁版（主要） | 程式經本人一次授權的私人交換區；讀寫權限由實際啟用的 connector 與其授權範圍決定 | 只有本集 inbox 與 outbox；看不到正式 canonical、憑證或 writer 目錄 |
-| Claude 桌面版（未來相容） | 本人一次授權、專供寫稿入口的本機資料夾，由程式維護 | 同上 |
+| 根「韭菜之聲-Claude製稿交換」 | `1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2` | — |
+| `inbox/` | `1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ` | 程式寫，寫稿入口唯讀 |
+| `method/` | `1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW` | 程式寫，寫稿入口唯讀 |
+| `outbox/` | `1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM` | 寫稿入口寫 |
 
-- 網頁版要先在本人帳號安裝本 Skill，並啟用程式執行與檔案建立；連接器在組織層「已設定」、在某一對話「已啟用」，與本人自己的網頁對話實際能讀寫哪個資料夾，是三件不同的事，各自要讀回，不能互相代證。
-- 對話附件、Project 知識檔、GitHub 同步的方法與研究檔可以拿來讀方法，但不是本集交換區，也不是投稿；不能拿來冒充 session packet 或正式來源。
-- 平台把檔案轉成 Google Docs 或其他線上文件格式後的正文，不等於原 UTF-8 bytes。交件必須是原 `.md` 檔；只拿得到轉換後版本時回報「待接線」。
-
-## 交換區
+Drive 裡另有一個同名資料夾 `inbox`（`1VU0wOKFfaPaPNpw1IZ3250recfAehnoV`），是原檔測試區，**不能用**。不用名稱搜尋交換區。
 
 ```
-<exchange>/
-  inbox/                         程式寫、寫稿入口唯讀
-    session-packet.json
-    source-manifest.json
-    sources/...                  source-manifest 列出的原件
+韭菜之聲-Claude製稿交換/
+  inbox/
+    session-packet.json          五欄，見下
+    START-HERE-<episode>.md 等   當集說明與原件（來源包、對帳單、前集實錄…）
+  method/
+    editorial-method.md、voice-profile-奎叔.md、voice-lexicon-奎叔.md …
+                                 現行方法，每集讀最新版
   outbox/
-    r<revision>/                 寫稿入口只寫這三個檔
-      broadcast-script.md
-      title-and-description.md
-      candidate-review.md
+    <episode>/
+      r0/  r1/ …                 寫稿入口交件，一輪一個資料夾
+        broadcast-script.md
+        title-and-description.md
+        candidate-review.md
 ```
 
-- 寫稿入口所在的雲端或本機環境與程式主機不是同一顆磁碟；兩邊之間的搬運由程式以 transport 收據證明。未驗證前狀態一律是「待接線」。
-- `outbox/r<revision>/` 已有任何檔案時不覆寫、不補寫；回報已存在的檔名，交程式判斷是重送還是衝突。
-- 寫稿入口不寫 `submission.json`、manifest、收據或任何雜湊檔；這些由程式以收到的原 bytes 產生。
+- `outbox/<episode>/` 或要用的 `r<N>/` 不存在就建立。`r<N>` 取該集下還沒用過的最小號碼；已有檔的 `r` 資料夾不覆寫、不補寫。
+- 寫稿入口不寫 manifest、收據或任何雜湊檔；這些由程式以收到的原 bytes 產生。
+- 對話附件、Project 知識檔、GitHub 同步檔可以拿來讀，但不是本集交換區，也不能冒充 packet 或當集原件。
 
-## session-packet.json（程式提供）
-
-至少要有下列欄位；任一缺少或為空即回報缺件，不自行推定。
+## session-packet.json（程式提供，五欄）
 
 | 欄位 | 意義 |
 |---|---|
-| `schema` | 契約版本字串 |
-| `episode`、`air_date`、`slot` | 程式從正式 registry 讀出的當集身份 |
-| `phase` | 例如可寫稿、待收件、已錄保護、已發布；已錄或已發布只准唯讀 |
-| `readiness` | 程式真實狀態原值；不可把它改寫成「可錄」 |
+| `episode` | 集數，例如 `ep67` |
+| `air_date` | 播出日 |
+| `slot` | 星期別，例如 `wed`、`fri` |
 | `data_as_of` | 資料截至日 |
-| `package_sha256` | 同版研究包身份，須與 inbox/source-manifest.json 相同 |
-| `method_refs` | 本集綁定的方法檔 path 與 SHA |
-| `revision`、`parent_subject_sha256`、`revisions_remaining` | 本稿目前輪次；初稿 parent 為 null |
-| `outbox_path` | 本次可寫的 `outbox/r<revision>/` |
+| `phase` | 例如 `writing`；已錄或已發布只准唯讀 |
 
-`method_refs` 與本 Skill `references/source-manifest.json` 的 `canonical` 任一同 path 而 SHA 不同時，表示 Skill 與本集方法不同版：停止並回報兩邊 SHA，等程式或 root 換成同版 Skill，不用較寬鬆的一版。
+任一欄缺少或為空，回報「待接線」，不自行推定。packet 若多出其他欄位，照原值引用，不當作停工條件。
 
 ## 三原件
 
-三檔都是 UTF-8 Markdown 原檔，不只貼對話預覽。
+三檔都是 UTF-8 Markdown 原檔。上傳時 MIME 用 `text/markdown`，不轉成 Google 文件，也不只貼對話預覽；只拿得到轉換後版本時回報「待接線」。
 
-- `broadcast-script.md`：口播全文。段落標題依 canonical 與 session packet 的集型；可驗事實附來源標記，文末列來源對照。
-- `title-and-description.md`：推薦標題與節目描述，依 canonical。
-- `candidate-review.md`：自審原文（見 SKILL.md〈自審與修訂〉），加上 episode、revision、parent subject 的原值、主命題、未雙證項與缺件。不填任何 SHA、bytes 或 PASS；可見模型名稱看不到就寫 unknown。
+- `broadcast-script.md`：口播全文。可驗事實附來源標記，文末列來源對照；不念出來的備查明確標示。
+- `title-and-description.md`：推薦標題與節目描述。
+- `candidate-review.md`：自審原文（見 SKILL.md〈自審與修訂〉），加上 episode、`r<N>`、資料截至日、主命題、未雙證項與缺件。不填任何 SHA、bytes 或 PASS；可見模型名稱看不到就寫 unknown。
 
-程式收件後才產生收據；收件前、收件後與過 gate 是不同狀態，回報時分開說。
+## 交件回報與收件
 
-## 收件路線
+- 交件後回報三個檔名、各自的 Drive 檔案 ID 與 `outbox/<episode>/r<N>/` 位置。
+- 程式依回報的檔案 ID 下載原 bytes，收到後才記雜湊、保存原檔、產生警告；另對該 `r<N>/` 列一次清單做對照，不一致只出警告。
+- 缺件不擋已收到、可以單獨交付的稿；沒交的檔不能記成已交。機械檢查只出警告，錄不錄由本人讀稿決定。
 
-- **一般集**：沿既有 generic Cowork inbox（`cowork-inbox/1`，`run-podcast-inbox-job.mjs`）與受信任交付收件，由程式端 adapter 把三原件轉成既有收件格式；不另造第二套收件平台。adapter 尚未實作。
-- **有比較意圖的集**：session packet 標明時才走兩臂流程；兩臂、當版 gate、每稿 revision 0→1、本人 nonce、採用與已錄保護全由程式把關。網頁版入口不能當成繞過它們的旁路，也不為了換入口回寫 canonical 的主筆權威。
+## 目前凍結（不使用、不檢查）
+
+A/B 兩臂比較、本人 nonce、每稿修訂上限、開工前 package／method／Skill 的 SHA 比對。要恢復須本人另行裁示。
 
 ## 與既有收件程式的落差（如實記錄）
 
-- 既有 `ep65-app-intake.py` 綁定舊版單集 app Skill 的名稱與版本，不接受本 Skill；新集收件須等 DT1 泛化。
-- 既有舊版 app 自審契約要求 JSON 內附三原件 SHA；本 Skill 改由程式算，接線時由程式端 adapter 處理，不要求寫稿入口填。
+- 既有 `ep65-app-intake.py` 綁舊版 app Skill 的名稱與版本，不接受本 Skill。Drive 收件程式（DT3）尚未實作，目前由主控手動收件，例如 `podcast/review/drive-writing/ep67/20261028T130300Z/`。
 - 平台來源仍標 `CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED`；對話網址或可見模型自述不是獨立執行證明。
