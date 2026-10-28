@@ -1,15 +1,10 @@
 {
-  "source_sha": "ba9da69558948dd575cffd0ec07d1827ca6ec6e50ce5c54bffffe0a58e514dd8",
-  "snapshot": "ep60/cowork/shared-research.json",
-  "observed_at": "2026-10-02T11:04:03.762Z",
-  "status": "PUBLISHED_REMOTE",
-  "exit_code": 0,
+  "source_sha": "84c6d7961db3edace548eb81b74d76e01f156a361bbaef167b5baf9440800ce8",
+  "snapshot": "ep63/cowork/shared-research.json",
+  "observed_at": "2026-10-14T08:39:19.093Z",
+  "status": "PUBLISH_PENDING",
+  "exit_code": 1,
   "error_code": null,
-  "storage_readback": {
-    "status": "PUBLISHED_REMOTE",
-    "immutableBackend": "remote",
-    "latestBackend": "remote",
-    "latestPointsHere": true
-  },
+  "storage_readback": null,
   "vm_consumer_verified": false
 }

@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
+import { inspectEp65ComparisonIntent } from './ep65-candidate-consumer.mjs'
 // Code's recording delivery consumer. It never rewrites Cowork's manuscript.
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
@@ -17,23 +19,18 @@ import { runAndNotify, episodeHintFromRegistry, notifyLaneResult } from './lib/p
 import { inspectWednesdayFixedUnits } from './lib/wednesday-sector-board.mjs'
 import { lineDiff, renderHunks, factTokens, headings, renderRevisionDiff, REVISION_DIFF_FILES } from './lib/revision-diff.mjs'
 import { parseModelUsage, readModelLogSlice } from './lib/model-usage.mjs'
+import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs'
 import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
 import { recordAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
 import { SUPPORT, COPIES } from './lib/delivery-proposal-files.mjs'
 import { signedDeliveryReview as signed, verifiedFacts } from './lib/delivery-review-signature.mjs'
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
 import { baselineWitnessIssue, reviewEchoInstruction } from './lib/revision-baseline.mjs'
-import { sha, digest, json, safeFile, fingerprint, boundMethods, consumedSource, deliveryInputs, scriptSnapshotPath, deliveryEvidencePorts } from './lib/delivery-evidence-read.mjs'
-import { evaluateDeliveryEvidence } from './lib/delivery-evidence-core.mjs'
-export { deliveryInputs } from './lib/delivery-evidence-read.mjs'
-
-// Preserve the producer's lazy ABI, including its original projection default.
-export function inspectDeliveryEvidence(root, ep, { marketProjection = resolveWednesdayMarketProjection } = {}) {
-  return evaluateDeliveryEvidence(root, ep, deliveryEvidencePorts(marketProjection))
-}
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const CLAUDE_MODEL_ENV = { CLAUDE_MODEL: 'claude-opus-5-5', CLAUDE_CODE_EFFORT_LEVEL: 'medium' }
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+const digest = value => sha(JSON.stringify(value))
 const HEX64 = /^[a-f0-9]{64}$/u
 // A delivery state is resumable only if it is this episode's own, well-formed
 // record (EP61 review R1). Anything else is evidence to keep, not to reuse.
@@ -47,6 +44,7 @@ function deliveryStateValid(state, ep) {
     && (!state.accepted || (hex(state.accepted_sha256) && digest(state.accepted) === state.accepted_sha256))
 }
 const INVALID_STATE_ACTION = 'Code 檢查 data/delivery-jobs 的 latest.json：集數、schema、SHA 或結構不合法；原件保留不覆寫，不叫模型。'
+const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 const REVIEW_ISSUES_CONTRACT = '機械回執的 issues 必須是字串陣列。ACCEPT 用 []；REJECT 至少一個非空字串，每個字串寫出位置、問題、證據和 required action。不得把 object 放進 issues；issue_details 只可輔助 REJECT，程式不讀；ACCEPT 不得帶 issue_details 或任何未解問題。'
 const REVIEW_BUDGET_ACTION = '本集兩輪付費互審額度已用完，交 Code 檢查；Cowork 不需反覆重交或等待自動第三輪，不自行重置額度。'
 // A reviewer process/output failure is not an editorial rejection of the
@@ -79,10 +77,38 @@ export function reviewModelUsage(text, label) {
   return parseModelUsage(text, label === 'codex-review' ? 'codex'
     : ['claude-review', 'claude-final-review'].includes(label) ? 'claude' : '')
 }
+function safeFile(root, relative) {
+  if (typeof relative !== 'string' || path.isAbsolute(relative) || relative.split(/[\\/]/u).includes('..')) throw Error('DELIVERY_UNSAFE_PATH')
+  let target = root
+  for (const part of relative.split(path.sep)) {
+    target = path.join(target, part)
+    if (fs.existsSync(target) && fs.lstatSync(target).isSymbolicLink()) throw Error('DELIVERY_SYMLINK')
+  }
+  return target
+}
+function fingerprint(root, relative) {
+  const file = safeFile(root, relative)
+  if (!fs.existsSync(file)) return null
+  if (!fs.lstatSync(file).isFile()) throw Error('DELIVERY_EXPECTED_FILE')
+  return sha(fs.readFileSync(file))
+}
 function atomic(file, value) {
   const temp = `${file}.${process.pid}.tmp`
   fs.writeFileSync(temp, typeof value === 'string' ? value : JSON.stringify(value, null, 2) + '\n', { mode: 0o600 })
   fs.renameSync(temp, file)
+}
+function boundMethods(root, ep) {
+  if (Number(ep.slice(2)) < 58 || !hasBoundSourceFreeze({ podcastDir: root, episode: ep })) return null
+  const manifest = readActiveBoundMethodSnapshots({ podcastDir: root, episode: ep })
+  return new Map(manifest.inputs.map(input => [input.role, input]))
+}
+function consumedSource(input, methods) {
+  const bound = methods?.get(input.role)
+  if (!bound) return input.path
+  if (input.path !== bound.source_path || input.sha256 !== bound.sha256 || input.bytes !== bound.bytes) {
+    throw Error(`DELIVERY_METHOD_BRIEF_DRIFT ${input.role}`)
+  }
+  return bound.snapshot_path
 }
 function reviewPromptWithBoundMethods(root, ep, prompt) {
   const methods = boundMethods(root, ep)
@@ -100,6 +126,31 @@ function reviewPromptWithBoundMethods(root, ep, prompt) {
   if (result === prompt || result.includes('先讀cowork-workflow.md、editorial-method.md')) {
     throw Error('DELIVERY_METHOD_PROMPT_NOT_REWRITTEN')
   }
+  return result
+}
+export function deliveryInputs(root, ep) {
+  const methods = boundMethods(root, ep)
+  const files = new Set(['episode-registry.json', `${ep}/recording-binding.json`, `${ep}/cowork/recording-completed.json`])
+  if (methods) {
+    files.add(`${ep}/cowork/source-freeze.json`)
+    files.add(`${ep}/cowork/method-snapshots/manifest.json`)
+  }
+  for (const phase of ['research', 'writing']) {
+    const p = `${ep}/cowork/brief.${phase}.json`
+    files.add(p)
+    const brief = json(safeFile(root, p))
+    if (brief.industry_map) files.add(`${ep}/cowork/industry-map-consumed.json`)
+    for (const item of [...brief.required_inputs, ...(brief.optional_inputs ?? []).filter(x => x.consumable === true)]) {
+      files.add(consumedSource(item, methods))
+    }
+  }
+  for (const p of Object.values(COPIES)) files.add(`${ep}/cowork/staged/${p}`)
+  // self-review belongs to the input version too; changes invalidate acceptance.
+  files.add(`${ep}/cowork/review.md`)
+  const result = Object.fromEntries([...files].sort().map(p => [p, fingerprint(root, p)]))
+  const review = fs.readFileSync(safeFile(root, `${ep}/cowork/review.md`), 'utf8')
+  const blocks = [...review.matchAll(/^```cowork-self-review[^\S\r\n]*\r?\n([\s\S]*?)^```[^\S\r\n]*$/gmu)].map(m => m[1])
+  result.$cowork_self_review = digest(blocks)
   return result
 }
 // The two verified briefs repeat a long machine-only SHA/bytes inventory.
@@ -131,6 +182,9 @@ export function reviewerContext(root, ep, inputs) {
       required_inputs_sha256: digest(requiredInputs), contract }
   })
   return { schema_version: 'podcast-review-context/v1', episode: ep, briefs, source_index: [...sourceIndex.values()] }
+}
+function scriptSnapshotPath(snapshot) {
+  return Object.keys(snapshot ?? {}).find(file => file.endsWith('/snapshot/broadcast-script.md'))
 }
 function ownerQuestion(review) {
   const question = review?.owner_question
@@ -228,6 +282,56 @@ export function planReviewScope(root, ep, rounds, inputs, roundDir) {
   if (baseline.screen_reject) return { mode: 'full', claude_mode: 'diff', ...base, reason: screenReason, ...diff }
   return { mode: 'diff', ...base, reason: '只有口播稿／標題與描述改動，其他輸入與段落結構同基準', ...diff }
 }
+// Read-only consumer used by recording-ready. This proves current-version Code
+// acceptance AFTER the local Claude Code authoring lane; it never claims these reviews preceded writing.
+export function inspectDeliveryEvidence(root, ep, { marketProjection = resolveWednesdayMarketProjection } = {}) {
+  const file = safeFile(root, `data/delivery-jobs/${ep}/latest.json`)
+  if (!fs.existsSync(file) || Number(ep.slice(2)) < 55) return null
+  try {
+    const state = json(file)
+    if (state.schema_version !== 'podcast-delivery/v1' || state.episode !== ep || !state.accepted) throw Error('缺當版採用收據')
+    const inputs = deliveryInputs(root, ep); delete inputs[`${ep}/cowork/review.md`]
+    const accepted = state.accepted
+    if (state.accepted_sha256 !== digest(accepted)) throw Error('採用收據內容改動，包含模型執行紀錄')
+    if (digest(inputs) !== state.input_sha256 || digest({ inputs, proposal: accepted.proposal }) !== accepted.subject) throw Error('來源或提案與雙簽版本不同')
+    const scriptPath = scriptSnapshotPath(accepted.snapshot)
+    const needsVoiceLedger = Number(ep.slice(2)) >= 59
+    const candidateReceipt = accepted.voice_candidates && { file: safeFile(root, accepted.voice_candidates.path), sha256: accepted.voice_candidates.sha256 }
+    if (accepted.review_mode !== 'post-writing-mutual-review' || accepted.reviews?.length !== 2 ||
+      (needsVoiceLedger && (!scriptPath || !candidateReceipt)) ||
+      !accepted.reviews.every(p => signed(safeFile(root,p), accepted.subject, ep, scriptPath && safeFile(root, scriptPath), candidateReceipt, accepted.review_scope))) throw Error('缺同版雙方接受原文')
+    const entry = loadEpisodeContract({ podcastDir: root, episodeArg: ep }).registry
+    if (podcastAuthorRole(entry) === 'claude-code' &&
+      (accepted.review_roles?.author !== 'claude-code' || accepted.review_roles?.claude !== 'same-model-second-read' || accepted.review_roles?.codex !== 'cross-model-independent-review')) {
+      throw Error('週五主筆／第二讀／跨模型反證角色紀錄不符')
+    }
+    const steps = accepted.model_steps
+    if (steps?.length !== 3 || JSON.stringify(steps.map(s => s.label)) !== JSON.stringify(['claude-review','codex-review','claude-final-review'])) throw Error('缺三階段實際執行紀錄')
+    let previous = -Infinity
+    for (const step of steps) {
+      const start = Date.parse(step.started_at), end = Date.parse(step.finished_at)
+      if (step.code !== 0 || !Number.isFinite(start) || !Number.isFinite(end) || start < previous || end < start) throw Error('互審執行時序或退出碼不符')
+      previous = end
+    }
+    const expected = [...SUPPORT, ...Object.keys(COPIES)].sort()
+    if (JSON.stringify(Object.keys(accepted.proposal).sort()) !== JSON.stringify(expected)) throw Error('採用檔案集合漂移')
+    for (const [name,item] of Object.entries(accepted.proposal)) {
+      if (fingerprint(root, `${ep}/${name}`) !== item.after || fingerprint(root,item.source) !== item.after) throw Error(`成品或採用原件改動：${name}`)
+    }
+    if (accepted.review_scope?.diff && fingerprint(root, accepted.review_scope.diff) !== accepted.review_scope.diff_sha256) throw Error('修訂差異審查依據被改動')
+    if (Number(ep.slice(2)) >= 58 && !accepted.reviewer_context) throw Error('缺互審讀入契約')
+    if (accepted.reviewer_context && fingerprint(root, accepted.reviewer_context.path) !== accepted.reviewer_context.sha256) throw Error('互審讀入契約被改動')
+    if (Number(ep.slice(2)) >= 58 && !accepted.snapshot) throw Error('缺當輪互審快照')
+    if (accepted.snapshot && (Object.keys(accepted.snapshot).length !== Object.keys(COPIES).length ||
+      Object.entries(accepted.snapshot).some(([file, hash]) => fingerprint(root, file) !== hash))) throw Error('當輪互審快照被改動')
+    if (accepted.proposal['research-claude.md'].before === null && fingerprint(root,accepted.claude_memo) !== accepted.proposal['research-claude.md'].after) throw Error('Claude原文被代寫')
+    // true = research-claude.md 是寫稿後 Claude 審查原文的 exact 採用，不是寫稿前研究 memo。
+    // R059: delivered evidence for a Wednesday EP62+ version also needs a READY market projection.
+    const projection = marketProjection({ contract: loadEpisodeContract({ podcastDir: root, episodeArg: ep }), podcastDir: root })
+    if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) throw Error(`第一段市場投影 ${projection.status}：${projection.issues.join('；')}`)
+    return { ok: true, mode: accepted.review_mode, subject_sha256: accepted.subject, review_memo_adopted: accepted.proposal['research-claude.md'].before === null }
+  } catch (error) { return { ok: false, issues: [`Code錄前互審證據：${error.message}`] } }
+}
 export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolveWorkspaceRoot(podcastDir), now = new Date(), check = false, repair = false,
   runner = runChild, groupAlive = processGroupAlive, inspect = inspectCoworkHandoff, acquire = acquireGuard, release = releaseGuard, notionClient = openNotionClient, reconcile = reportAutomaticReconcile,
   notifyRecordable = null, unauthorizedSingleReviewRecordableExperiment = false, clock = () => new Date(),
@@ -284,6 +388,8 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     }
     if (historyInvalid) return { ...base, status: 'REPAIR_REQUIRED', read_only: true, error: 'DELIVERY_STATE_INVALID',
       history_status: null, next_action: INVALID_STATE_ACTION }
+    const comparison = inspectEp65ComparisonIntent({ podcastDir: root, episode: ep })
+    if (comparison) return { ...base, ...comparison }
     if (history?.status === 'DELIVERED') {
       const projection = marketProjection({ contract, podcastDir: root })
       if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) return { ...base, status: 'REPAIR_REQUIRED', read_only: true,
@@ -309,6 +415,19 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
   }
   if (authorTransactionPending()) return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
   const observed = inspect({ podcastDir: root, episodeArg: ep, now })
+  if (['RECORDED_PROTECTED', 'RECORDING_STATE_BLOCKED'].includes(observed.state)) return { ...base, status: observed.state, errors: observed.errors, next_action: observed.next_action }
+  const comparison = inspectEp65ComparisonIntent({ podcastDir: root, episode: ep })
+  if (comparison) {
+    if (comparison.status === 'WAITING_EP65_COMPARISON' && observed.state === 'SELF_REVIEWED_DRAFT' && fs.existsSync(path.join(root, 'data/ep65-flow/config.json'))) {
+      // Capture the actual author output only. Never initialize a fake package or dispatch another author.
+      try {
+        const flow = await import('./ep65-flow.mjs')
+        const capture = await flow.main(['capture-author', '--root', root, '--revision', '0'])
+        return { ...base, ...comparison, author_capture: capture }
+      } catch (error) { return { ...base, ...comparison, status: 'EP65_COMPARISON_CAPTURE_BLOCKED', error: error.message } }
+    }
+    return { ...base, ...comparison }
+  }
   if (observed.state !== 'SELF_REVIEWED_DRAFT') return { ...base, status: observed.state, errors: observed.errors, next_action: observed.next_action }
   let guard
   try { guard = acquire({ podcastDirArg: root, episodeArg: ep }) }

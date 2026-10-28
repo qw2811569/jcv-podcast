@@ -190,6 +190,69 @@
           "quote": "我的確是9/1成交的"
         }
       ]
+    },
+    {
+      "event_id": "2356-owner-state-confirmed-2026-10-21",
+      "code": "2356",
+      "name": "英業達",
+      "state": "已下車",
+      "effective_date": "2026-10-21",
+      "effective_date_basis": "fact_effective_date",
+      "disclosed_at": "2026-10-21",
+      "recorded_at": "2026-10-21",
+      "trade_date": null,
+      "episode": "EP65",
+      "source": "主持人 2026-10-21 於 EP65 製作對話直接確認目前交易後狀態；原話見 evidence。",
+      "note": "本筆是 10/21 確認當下現況，自確認日起採用；實際成交日未知，不代表 10/21 成交。未提供成交價、張數、成本、比重或損益，不補猜。持倉揭露不改變固定追蹤池成員及績效。",
+      "evidence": [
+        {
+          "type": "host_statement",
+          "observed_at": "2026-10-21",
+          "quote": "賣掉奇鋐、英業達，買了南亞"
+        }
+      ]
+    },
+    {
+      "event_id": "3017-owner-state-confirmed-2026-10-21",
+      "code": "3017",
+      "name": "奇鋐",
+      "state": "已下車",
+      "effective_date": "2026-10-21",
+      "effective_date_basis": "fact_effective_date",
+      "disclosed_at": "2026-10-21",
+      "recorded_at": "2026-10-21",
+      "trade_date": null,
+      "episode": "EP65",
+      "source": "主持人 2026-10-21 於 EP65 製作對話直接確認目前交易後狀態；原話見 evidence。",
+      "note": "本筆是 10/21 確認當下現況，自確認日起採用；實際成交日未知，不代表 10/21 成交。未提供成交價、張數、成本、比重或損益，不補猜。持倉揭露不改變固定追蹤池成員及績效。",
+      "evidence": [
+        {
+          "type": "host_statement",
+          "observed_at": "2026-10-21",
+          "quote": "賣掉奇鋐、英業達，買了南亞"
+        }
+      ]
+    },
+    {
+      "event_id": "1303-owner-state-confirmed-2026-10-21",
+      "code": "1303",
+      "name": "南亞",
+      "state": "持倉",
+      "effective_date": "2026-10-21",
+      "effective_date_basis": "fact_effective_date",
+      "disclosed_at": "2026-10-21",
+      "recorded_at": "2026-10-21",
+      "trade_date": null,
+      "episode": "EP65",
+      "source": "主持人 2026-10-21 於 EP65 製作對話直接確認目前交易後狀態；原話見 evidence。",
+      "note": "本筆是 10/21 確認當下現況，自確認日起採用；實際成交日未知，不代表 10/21 成交。未提供成交價、張數、成本、比重或損益，不補猜。持倉揭露不改變固定追蹤池成員及績效。",
+      "evidence": [
+        {
+          "type": "host_statement",
+          "observed_at": "2026-10-21",
+          "quote": "賣掉奇鋐、英業達，買了南亞"
+        }
+      ]
     }
   ]
 }

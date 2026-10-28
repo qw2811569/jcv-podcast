@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "active_episode": "ep62",
+  "active_episode": "ep64",
   "episodes": {
     "ep39": {
       "episode": 39,
@@ -236,6 +236,24 @@
       "weekday": "fri",
       "slot_type": "fri",
       "previous_published_episode": "ep61",
+      "status": "published",
+      "exception": null
+    },
+    "ep63": {
+      "episode": 63,
+      "air_date": "2026-10-14",
+      "weekday": "wed",
+      "slot_type": "wed",
+      "previous_published_episode": "ep62",
+      "status": "published",
+      "exception": null
+    },
+    "ep64": {
+      "episode": 64,
+      "air_date": "2026-10-16",
+      "weekday": "fri",
+      "slot_type": "fri",
+      "previous_published_episode": "ep63",
       "status": "in_production",
       "exception": null
     }

@@ -268,6 +268,125 @@
         "rss_sha256": "73802e25c66f43294122a743fde45cefb1d342c17586ebe425b0af4ef49a36b8",
         "checked_at": "2026-10-01T07:44:05.820Z"
       }
+    },
+    {
+      "episode": "ep61",
+      "air_date": "2026-10-07",
+      "chain_id": null,
+      "purpose": "cross_chain",
+      "stage": "covered",
+      "chain_ref": null,
+      "input_refs": [
+        {
+          "role": "recording_market_pack",
+          "path": "ep61/recording-market-pack.json",
+          "sha256": "de2fe362778ba77b5b5d7014da311b7c933c64bb89495d063b5066575d303e30"
+        },
+        {
+          "role": "market_pack",
+          "path": "ep61/market-pack.json",
+          "sha256": "f5c9662b1ad081c5007f1c20ee16ede938ebc841b138378a6beca3c774040f6f"
+        },
+        {
+          "role": "sector_board",
+          "path": "ep61/sector-board.json",
+          "sha256": "69123f54182317abe65e47ef33548046ca8ab64c4253fd6ac4a8fcb7297dc14a"
+        },
+        {
+          "role": "research_codex",
+          "path": "ep61/research-codex.md",
+          "sha256": "8590d371c73689daeae104c9d144237c7a72cee725f3988121a1e4f7ded4e09a"
+        },
+        {
+          "role": "research_claude",
+          "path": "ep61/research-claude.md",
+          "sha256": "833da218cbc0763e7ab22efa002e68f4bebde8e4c136caaa6d0ef21cce0caab7"
+        },
+        {
+          "role": "editorial_debate",
+          "path": "ep61/editorial-debate.md",
+          "sha256": "c97b5d7d796b27f778a103754b6dbaa5e07fc996e056152b8ed1e70ce9fe8c0b"
+        },
+        {
+          "role": "editorial_thesis",
+          "path": "ep61/editorial-thesis.md",
+          "sha256": "a59748964733a08dfb01bc1c290774f34d5210369229468d6b7ae0d0d83a176d"
+        },
+        {
+          "role": "rundown",
+          "path": "ep61/rundown.md",
+          "sha256": "e96b709dd09d8a9fd69d0f69d1e0380225331fb5eaa9dd99a91870480ee1a4ea"
+        },
+        {
+          "role": "draft",
+          "path": "ep61/draft.md",
+          "sha256": "909e758e3bcc59342a82858e173139f004713d5b83e5b4d3e2fe73d01d7f8955"
+        }
+      ],
+      "market_link": "第一段市場／族群使用截至 2026-10-06(Tue) 的凍結兩日快照，不含播出日；第二段另以 2026-10-07(Wed) 已綁個股價格回收原研究順位，追問 CCL 同層盈利改善是否對得起現價要求。",
+      "momentum": {
+        "as_of": "2026-10-07",
+        "assessment": "extended",
+        "summary": "本週 CCL 三家公司最新價格上漲，台光電利潤率最高、聯茂季增改善最快；聯茂及光聖價格負擔相對上週再提高，生意方向與新錢順位分開判断。",
+        "strongest_counterevidence": "Q2 低基期、產品組合與新增產能可能讓盈利加速，共同 25 倍假設不能證明高估；台燿外資賣超亦提醒同層上漲不代表資金全面一致。"
+      },
+      "view_update": {
+        "decision": "maintain",
+        "previous_episode": "ep59",
+        "summary": "維持 W04 緯創研究第一、聯茂第二、光聖第三、載板第四；聯茂與光聖再漲後相同假設的價格要求提高。CCL 生意升級，價格降級，三家現股新錢先不進。",
+        "checkpoint": "2026-10-12(Mon) 前九月營收對月均台光電約197億、台燿59億、聯茂49億；2026年11月中以前再對Q3毛利率及投信是否轉賣。",
+        "invalidation": "九月營收跌破各自七八月均值、Q3毛利率低於Q2約34%／30%／22%，或營收前投信轉賣，研究位置降級；若盈利加速且所需盈利負擔下降則重新比較新錢順位。",
+        "draft_anchor": "CCL這條線，生意升級，價格降級。值得講，可是這三家現股，新的一筆錢，我現在先不進。"
+      },
+      "transcript_ref": {
+        "role": "transcript",
+        "path": "ep61/ep61-逐字稿.md",
+        "sha256": "cf622a2b1bfb5d7ca24c0744dde0a7650c8c59e83c26877061a7a05ec566dccf"
+      },
+      "spoken_anchor": "其實就是CZO這條線他的生意他有升級",
+      "defer_reason": null
+    },
+    {
+      "episode": "ep63",
+      "air_date": "2026-10-14",
+      "chain_id": null,
+      "purpose": "cross_chain",
+      "stage": "covered",
+      "chain_ref": null,
+      "input_refs": [
+        {
+          "role": "market_pack",
+          "path": "ep63/market-pack.json",
+          "sha256": "8116e8ea92261f7df624b65f210f8811e6ba422aeec46aafde7767a2ab52e610"
+        },
+        {
+          "role": "sector_board",
+          "path": "ep63/sector-board.json",
+          "sha256": "09923a75daf9ac42b4603540c03d48f18d61856c82fa76ab060cc0e939325da9"
+        }
+      ],
+      "market_link": "",
+      "momentum": {
+        "as_of": null,
+        "assessment": "pending",
+        "summary": "",
+        "strongest_counterevidence": ""
+      },
+      "view_update": {
+        "decision": "pending",
+        "previous_episode": null,
+        "summary": "",
+        "checkpoint": "",
+        "invalidation": "",
+        "draft_anchor": ""
+      },
+      "transcript_ref": {
+        "role": "transcript",
+        "path": "ep63/ep63-逐字稿.md",
+        "sha256": "c275a639bb94bf5362ba84ab63d87e08a17345334a3cb62054679ab1295484a9"
+      },
+      "spoken_anchor": "所以這週的研究就是跟上禮拜三我覺得方向沒有變",
+      "defer_reason": null
     }
   ]
 }
