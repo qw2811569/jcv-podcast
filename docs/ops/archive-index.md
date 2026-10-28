@@ -45,7 +45,7 @@ Private prerelease：[p3-archive-main-untracked-20261029](https://github.com/qw2
 | `podcast/review/ep66-card-delivery-2026-10-25` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 5 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__ep66-card-delivery-2026-10-25.inventory.json.zst`<br>`podcast__review__ep66-card-delivery-2026-10-25.tar.zst.part0000` |
 | `podcast/review/construction-execution-2026-10-10` | RETIRED | `podcast__review__construction-execution-2026-10-10.inventory.json.zst`<br>`podcast__review__construction-execution-2026-10-10.tar.zst.part0000` |
 | `podcast/review/construction-execution-2026-10-21` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 7 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__construction-execution-2026-10-21.inventory.json.zst`<br>`podcast__review__construction-execution-2026-10-21.tar.zst.part0000` |
-| `podcast/data` | EXCLUDED_LATE_MTIME_SNAPSHOT_WITHDRAWN；排除命中 7 檔，原件保留；data_episode_keep, secret_or_opaque_hits_retained, files_changed_after_initial_preflight_at_2026-10-29_03:25; own Release snapshot withdrawn; source untouched |  |
+| `podcast/data` | ARCHIVED_VERIFIED_SECRET_HITS_EXCLUDED；Codex-1c重新封存untracked；本機保留 | `codex1c__podcast__data.inventory.json.zst`<br>`codex1c__podcast__data.tar.zst.part0000` |
 | `podcast/review/system-completion-2026-10-26` | EXCLUDED；owner_active_exclusion |  |
 | `podcast/review/claude-app-skills-pilot-2026-10-16` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 73 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__claude-app-skills-pilot-2026-10-16.inventory.json.zst`<br>`podcast__review__claude-app-skills-pilot-2026-10-16.tar.zst.part0000` |
 | `podcast/review/formal-cutover-2026-10-15` | RETAINED_RECEIPT_STATUS_GATE；本輪未退休，原件保留 | `podcast__review__formal-cutover-2026-10-15.inventory.json.zst`<br>`podcast__review__formal-cutover-2026-10-15.tar.zst.part0000` |
@@ -104,7 +104,7 @@ PYVERIFY
 
 - `formal-cutover-2026-10-15` 的最新實際檔案為 2026-10-22(Thu)，原目錄 mtime 誤判已更正；含 1 個 tracked 檔，所以保留原件並提出只封存類 ignore。
 - `system-completion-2026-10-26`、`drive-writing`、`ep67-recording-2026-10-28` 與 desktop-writer 保留。
-- podcast/data 在初盤後於 2026-10-29(Thu) 03:25 出現檔案更新，本次 snapshot assets 已撤下，改列排除且不 ignore；podcast/ep* 原件不刪。含 tracked 檔或現用 symlink 依賴的目錄只封存；秘密命中與 opaque 壓縮檔保留；只封存類的 ignore 提案涵蓋部分封存，並不表示排除檔已備份或可刪。
+- Codex-1歷史（本輪重新封存見下節）：podcast/data 在初盤後於 2026-10-29(Thu) 03:25 出現檔案更新，本次 snapshot assets 已撤下，改列排除且不 ignore；podcast/ep* 原件不刪。含 tracked 檔或現用 symlink 依賴的目錄只封存；秘密命中與 opaque 壓縮檔保留；只封存類的 ignore 提案涵蓋部分封存，並不表示排除檔已備份或可刪。
 - 主工作樹 HEAD／branch 與 tracked 檔不由本票更改；index 原始 SHA 在多人施工期間變動，mode/object 仍 exact、cached diff 空。.gitignore 僅在 cleanup 分支提出，未 merge，主樹 status 是實際退休後數字。
 - 原驗回 404／decoder memory、mtime 政策修正、秘密來源補掃與暫存名稱碰撞紀錄保留於本機 receipt；恢復只處理控制器，不重置 source／review 額度。
 - 正式、staging、Notion 未操作；沒有執行 worktree prune、ref 刪除或 Git GC 命令。首次 commit 出現 Git 背景 auto-packing 提示，實際 GC/prune 影響無法補證，故不宣稱完整通過無 GC 限制；這份封存不代工程或節目發布驗收。
@@ -446,3 +446,30 @@ PYVERIFY
 | `.tmp/cold-archives/retired-card-r7-closed-replays-20261026.tar.gz` | STOPPED_SECRET_GATE；未視為已備份 | 未上傳或未完成，詳本機 receipt | `bfc3945144ebd0c43f7aa2a83a90ee5dedc964cda1278b453b31a0a96d87ced4` |
 
 本輪詳細原件：主工作樹 `.tmp/cleanup-20261029/codex1b/receipt.json`、逐目錄 `*.deleted.jsonl`。
+
+## Codex-1c：podcast/data 重新封存與秘密檔隔離（2026-10-29 Thu）
+
+封存前再次確認最近30分鐘無寫入、無程序開啟；只封存不在主工作樹 `git ls-files` 的 9021 個檔案，排除 67 個 tracked 檔。原秘密 gate 命中 7 檔未上傳；其餘以原決定性 tar／zstd／分段上傳流程完成，所有 asset size／digest 讀回一致。本機 data 原件不刪。舊版撤回事實仍保留，本輪新名稱以前綴 `codex1c__` 區分。
+
+| Asset | Size (bytes) | SHA256 |
+| --- | ---: | --- |
+| `codex1c__podcast__data.inventory.json.zst` | 308785 | `5b4c997645d53265053c99fca933d28df9c4da55c907292ae4b244a4498a7b60` |
+| `codex1c__podcast__data.tar.zst.part0000` | 599655613 | `dc563c16926f6aae4ffe4f1c9c8384e8cce382e3a18b0135d9f1176454323bae` |
+| `SHA256SUMS.codex1c` | 214 | `19e76fc04a88c88355c05e788c7df6d84d027243829a5fbd34e2b21037cc2fee` |
+
+新 inventory 只列本輪 untracked 及其必要父目錄；`upload:false` 的秘密 gate 命中檔不在 tar 內。`SHA256SUMS.codex1c` 補列本輪 asset，原有 checksum assets 不覆寫。此節取代舊表中 podcast/data 撤回版本的恢復位置。
+
+還原到全新的空目錄（保留原 inventory 的 mode／symlink，勿覆蓋工作樹）：
+
+```bash
+mkdir -p /tmp/p3-data-restore-new
+gh release download p3-archive-main-untracked-20261029 --repo qw2811569/jcv-podcast --dir /tmp/p3-data-restore-new --pattern 'codex1c__podcast__data.inventory.json.zst' --pattern 'codex1c__podcast__data.tar.zst.part0000' --pattern 'SHA256SUMS.codex1c'
+cd /tmp/p3-data-restore-new
+sha256sum -c SHA256SUMS.codex1c
+zstd -d --long=31 -c codex1c__podcast__data.inventory.json.zst > inventory.json
+cat codex1c__podcast__data.tar.zst.part* | zstd -d --long=31 | tar --no-same-owner --same-permissions -xf -
+```
+
+秘密檔另在本機私有 quarantine，候選 129 檔，結果 `{"QUARANTINED": 129}`；每個已搬檔核同inode、size／SHA256與mtime保留，檔600／目錄700，不刪除。Codex-1b另有21筆封包內命中，因 `.tmp/cold-archives/`／Root範圍禁動而維持原封包，不解包搬動。quarantine／manifest未上傳。
+
+原件：主工作樹 `.tmp/cleanup-20261029/codex1c/receipt.json`、`summary.md`；本機 `.tmp/secret-quarantine-20261029/manifest.json`。主工作樹 HEAD／index／tracked 原件不由本票修改，PR 未合併。
