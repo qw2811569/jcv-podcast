@@ -18,11 +18,11 @@ Private prerelease：[p3-archive-main-untracked-20261029](https://github.com/qw2
 | `podcast/review/construction-worklist-2026-10-10` | RETIRED | `podcast__review__construction-worklist-2026-10-10.inventory.json.zst`<br>`podcast__review__construction-worklist-2026-10-10.tar.zst.part0000` |
 | `podcast/review/ep64-event-copy-2026-10-23` | RETIRED | `podcast__review__ep64-event-copy-2026-10-23.inventory.json.zst`<br>`podcast__review__ep64-event-copy-2026-10-23.tar.zst.part0000` |
 | `podcast/review/product-walkthrough-2026-10-23` | RETIRED | `podcast__review__product-walkthrough-2026-10-23.inventory.json.zst`<br>`podcast__review__product-walkthrough-2026-10-23.tar.zst.part0000` |
-| `podcast/review/imap-alert-sender-2026-10-13` | ARCHIVED_VERIFIED；tracked_files_keep | `podcast__review__imap-alert-sender-2026-10-13.inventory.json.zst`<br>`podcast__review__imap-alert-sender-2026-10-13.tar.zst.part0000` |
+| `podcast/review/imap-alert-sender-2026-10-13` | RETIRED_UNTRACKED_SUBSET；退休 1 個 untracked 檔；保留 8 檔（詳下列名單） | `podcast__review__imap-alert-sender-2026-10-13.inventory.json.zst`<br>`podcast__review__imap-alert-sender-2026-10-13.tar.zst.part0000` |
 | `podcast/review/production-interface-preview-2026-10-09` | RETIRED | `podcast__review__production-interface-preview-2026-10-09.inventory.json.zst`<br>`podcast__review__production-interface-preview-2026-10-09.tar.zst.part0000` |
-| `podcast/review/ep62-r068-no-explanations-2026-10-12` | ARCHIVED_VERIFIED；tracked_files_keep | `podcast__review__ep62-r068-no-explanations-2026-10-12.inventory.json.zst`<br>`podcast__review__ep62-r068-no-explanations-2026-10-12.tar.zst.part0000` |
-| `podcast/review/ep62-r067-copy-cleanup-2026-10-11` | ARCHIVED_VERIFIED；tracked_files_keep | `podcast__review__ep62-r067-copy-cleanup-2026-10-11.inventory.json.zst`<br>`podcast__review__ep62-r067-copy-cleanup-2026-10-11.tar.zst.part0000` |
-| `podcast/review/imap-ep63-wiring-2026-10-13` | ARCHIVED_VERIFIED；tracked_files_keep | `podcast__review__imap-ep63-wiring-2026-10-13.inventory.json.zst`<br>`podcast__review__imap-ep63-wiring-2026-10-13.tar.zst.part0000` |
+| `podcast/review/ep62-r068-no-explanations-2026-10-12` | RETIRED_UNTRACKED_SUBSET；退休 1 個 untracked 檔；保留 45 檔（詳下列名單） | `podcast__review__ep62-r068-no-explanations-2026-10-12.inventory.json.zst`<br>`podcast__review__ep62-r068-no-explanations-2026-10-12.tar.zst.part0000` |
+| `podcast/review/ep62-r067-copy-cleanup-2026-10-11` | RETIRED_UNTRACKED_SUBSET；退休 1 個 untracked 檔；保留 39 檔（詳下列名單） | `podcast__review__ep62-r067-copy-cleanup-2026-10-11.inventory.json.zst`<br>`podcast__review__ep62-r067-copy-cleanup-2026-10-11.tar.zst.part0000` |
+| `podcast/review/imap-ep63-wiring-2026-10-13` | RETIRED_UNTRACKED_SUBSET；退休 4 個 untracked 檔；保留 58 檔（詳下列名單） | `podcast__review__imap-ep63-wiring-2026-10-13.inventory.json.zst`<br>`podcast__review__imap-ep63-wiring-2026-10-13.tar.zst.part0000` |
 | `podcast/review/production-reliability-2026-10-09` | RETIRED | `podcast__review__production-reliability-2026-10-09.inventory.json.zst`<br>`podcast__review__production-reliability-2026-10-09.tar.zst.part0000` |
 | `podcast/review/construction-plan-2026-10-20` | RETIRED | `podcast__review__construction-plan-2026-10-20.inventory.json.zst`<br>`podcast__review__construction-plan-2026-10-20.tar.zst.part0000` |
 | `podcast/review/disk-cleanup-2026-10-18` | RETIRED | `podcast__review__disk-cleanup-2026-10-18.inventory.json.zst`<br>`podcast__review__disk-cleanup-2026-10-18.tar.zst.part0000` |
@@ -39,7 +39,7 @@ Private prerelease：[p3-archive-main-untracked-20261029](https://github.com/qw2
 | `podcast/review/construction-readiness-2026-10-10` | RETIRED | `podcast__review__construction-readiness-2026-10-10.inventory.json.zst`<br>`podcast__review__construction-readiness-2026-10-10.tar.zst.part0000` |
 | `podcast/review/ep65-66-transcripts-notion-2026-10-23` | RETIRED | `podcast__review__ep65-66-transcripts-notion-2026-10-23.inventory.json.zst`<br>`podcast__review__ep65-66-transcripts-notion-2026-10-23.tar.zst.part0000` |
 | `podcast/review/ep66-recording-2026-10-23` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 3 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__ep66-recording-2026-10-23.inventory.json.zst`<br>`podcast__review__ep66-recording-2026-10-23.tar.zst.part0000` |
-| `podcast/review/ep62-r066-reselection-2026-10-11` | ARCHIVED_VERIFIED；tracked_files_keep | `podcast__review__ep62-r066-reselection-2026-10-11.inventory.json.zst`<br>`podcast__review__ep62-r066-reselection-2026-10-11.tar.zst.part0000` |
+| `podcast/review/ep62-r066-reselection-2026-10-11` | RETIRED_UNTRACKED_SUBSET；退休 195 個 untracked 檔；保留 108 檔（詳下列名單） | `podcast__review__ep62-r066-reselection-2026-10-11.inventory.json.zst`<br>`podcast__review__ep62-r066-reselection-2026-10-11.tar.zst.part0000` |
 | `podcast/ep62` | ARCHIVED_VERIFIED；data_episode_keep | `podcast__ep62.inventory.json.zst`<br>`podcast__ep62.tar.zst.part0000` |
 | `podcast/review/ep65-recording-2026-10-21` | RETIRED | `podcast__review__ep65-recording-2026-10-21.inventory.json.zst`<br>`podcast__review__ep65-recording-2026-10-21.tar.zst.part0000` |
 | `podcast/review/ep66-card-delivery-2026-10-25` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 5 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__ep66-card-delivery-2026-10-25.inventory.json.zst`<br>`podcast__review__ep66-card-delivery-2026-10-25.tar.zst.part0000` |
@@ -48,7 +48,7 @@ Private prerelease：[p3-archive-main-untracked-20261029](https://github.com/qw2
 | `podcast/data` | EXCLUDED_LATE_MTIME_SNAPSHOT_WITHDRAWN；排除命中 7 檔，原件保留；data_episode_keep, secret_or_opaque_hits_retained, files_changed_after_initial_preflight_at_2026-10-29_03:25; own Release snapshot withdrawn; source untouched |  |
 | `podcast/review/system-completion-2026-10-26` | EXCLUDED；owner_active_exclusion |  |
 | `podcast/review/claude-app-skills-pilot-2026-10-16` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 73 檔，原件保留；secret_or_opaque_hits_retained | `podcast__review__claude-app-skills-pilot-2026-10-16.inventory.json.zst`<br>`podcast__review__claude-app-skills-pilot-2026-10-16.tar.zst.part0000` |
-| `podcast/review/formal-cutover-2026-10-15` | PARTIAL_ARCHIVE_VERIFIED_RETAINED；排除命中 1777 檔，原件保留；tracked_files_keep, directory_mtime_was_not_file_mtime; latest regular file 2026-10-22(Thu), secret_or_opaque_hits_retained | `podcast__review__formal-cutover-2026-10-15.inventory.json.zst`<br>`podcast__review__formal-cutover-2026-10-15.tar.zst.part0000` |
+| `podcast/review/formal-cutover-2026-10-15` | RETAINED_RECEIPT_STATUS_GATE；本輪未退休，原件保留 | `podcast__review__formal-cutover-2026-10-15.inventory.json.zst`<br>`podcast__review__formal-cutover-2026-10-15.tar.zst.part0000` |
 
 ## 還原
 
@@ -112,3 +112,337 @@ PYVERIFY
 本機完整回執：`.tmp/cleanup-20261029/codex1/receipt.json`；盤點：同目錄 `preflight.json`。
 
 首次 commit `4dc6d781` 未停用 Git 自動維護而出現 auto-packing 提示；讀回時無 active gc/repack/prune 程序及 gc.pid，原 `61be6aef` 與 cleanup commit 仍存在。未有事前 objects/prune inventory，所以實際影響為 UNKNOWN，保留負件。後續 Git 命令使用 `-c gc.auto=0 -c maintenance.auto=false`，未改共用 Git 設定。原件與 refs 的保全不因此擴張成全 repo 無副作用證明。
+
+## Codex-1b 逐檔退休（2026-10-29 Thu）
+
+沿用 Codex-1 inventory、Release 原件與秘密 gate；待刪清單以 `git ls-files` 排除 tracked，不使用 ignore 規則判斷。刪前核 size、mtime、SHA256、inode、mode 與程序 cwd／fd／maps；STOP-RETIRE 存在即保留。原封存包未重建，tracked 檔與未上傳的排除檔均保留。本輪主工作樹 `.gitignore`、HEAD 與 index 未由本票寫入。
+
+### `podcast/review/ep62-r067-copy-cleanup-2026-10-11`
+
+狀態 `RETIRED_UNTRACKED_SUBSET`；刪除 1 檔，保留 39 檔。
+
+保留的 tracked 檔：
+
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/candidate-final.json`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/candidate-generic-qa.json`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/candidate.json`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/check-final.json`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/claude-apply.json`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/codex-brief.md`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/codex-last-message.md`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/codex-review-final-original.md`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/codex-review-original.md`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/copy-template-final.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/copy-template-green.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/delivery.md`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/dependency-green.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/disclaimer-red.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/environment-receipt.json`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/handoff.md`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/integration-attempt.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/invariants-before.json`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/invariants-readback.json`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/named-template-red.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/negative-fixture-final.exit`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/negative-fixture-final.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/publication-red.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/python-final.exit`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/python-final.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/render-regression-final.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/runtime-attempt-1.exit`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/runtime-attempt-1.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/runtime-files-for-pin.json`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/runtime-final.exit`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/runtime-final.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/runtime-pre-named-template.exit`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/runtime-pre-named-template.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/tdd-red.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/template-attempt.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/template-red.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/visual-copy-red.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/writer-green.log`
+- `podcast/review/ep62-r067-copy-cleanup-2026-10-11/writer-red.log`
+
+保留原因計數：{"tracked": 39}。
+
+### `podcast/review/ep62-r068-no-explanations-2026-10-12`
+
+狀態 `RETIRED_UNTRACKED_SUBSET`；刪除 1 檔，保留 45 檔。
+
+保留的 tracked 檔：
+
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/candidate-final.json`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/candidate-generic-qa-final.json`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/candidate-generic-qa.json`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/candidate.json`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/chain-final.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/chain-green.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/chain-single.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/check-final-status.json`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/check-final.exit`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/check-final.json`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/claude-apply.json`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/claude-review-brief.md`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/clock-red.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/codex-brief.md`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/codex-last-message.md`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/codex-review-original.md`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/copy-template-final.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/copy-template-green.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/copy-template-render-final.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/delivery.md`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/disclosure-green.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/environment-receipt.json`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/full-regression-fixes.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/handoff.md`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/invariants-before.json`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/invariants-readback.json`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/negative-final.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/python-final.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/python-verified.exit`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/python-verified.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/runtime-all-green.exit`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/runtime-all-green.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/runtime-attempt.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/runtime-files-for-pin.json`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/runtime-final.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/runtime-verified.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/tdd-attempt.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/tdd-green-attempt.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/tdd-red.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/template-attempt.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/template-final-words-red.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/template-gate-red.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/template-green.log`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/verification-receipt.json`
+- `podcast/review/ep62-r068-no-explanations-2026-10-12/visual-readback.json`
+
+保留原因計數：{"tracked": 45}。
+
+### `podcast/review/imap-alert-sender-2026-10-13`
+
+狀態 `RETIRED_UNTRACKED_SUBSET`；刪除 1 檔，保留 8 檔。
+
+保留的 tracked 檔：
+
+- `podcast/review/imap-alert-sender-2026-10-13/codex-brief.md`
+- `podcast/review/imap-alert-sender-2026-10-13/codex-last-message.md`
+- `podcast/review/imap-alert-sender-2026-10-13/config-check.json`
+- `podcast/review/imap-alert-sender-2026-10-13/delivery.md`
+- `podcast/review/imap-alert-sender-2026-10-13/green-tests.log`
+- `podcast/review/imap-alert-sender-2026-10-13/red-broker-test.log`
+- `podcast/review/imap-alert-sender-2026-10-13/red-test.log`
+- `podcast/review/imap-alert-sender-2026-10-13/runtime-pins.json`
+
+保留原因計數：{"tracked": 8}。
+
+### `podcast/review/imap-ep63-wiring-2026-10-13`
+
+狀態 `RETIRED_UNTRACKED_SUBSET`；刪除 4 檔，保留 58 檔。
+
+保留的 tracked 檔：
+
+- `podcast/review/imap-ep63-wiring-2026-10-13/baseline-dirty-hashes.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/baseline-status.bin`
+- `podcast/review/imap-ep63-wiring-2026-10-13/codex-brief-r2.md`
+- `podcast/review/imap-ep63-wiring-2026-10-13/codex-brief.md`
+- `podcast/review/imap-ep63-wiring-2026-10-13/codex-last-message-r2.md`
+- `podcast/review/imap-ep63-wiring-2026-10-13/codex-last-message.md`
+- `podcast/review/imap-ep63-wiring-2026-10-13/consumer-binding.tap`
+- `podcast/review/imap-ep63-wiring-2026-10-13/delivery.md`
+- `podcast/review/imap-ep63-wiring-2026-10-13/dirty-preservation.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/green-binding.tap`
+- `podcast/review/imap-ep63-wiring-2026-10-13/green-handoff.tap`
+- `podcast/review/imap-ep63-wiring-2026-10-13/host-metadata.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/imported-files.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/live-early-release.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/live-prefetch.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/live-prefetch.stderr`
+- `podcast/review/imap-ep63-wiring-2026-10-13/live-reader-metadata.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/live-reader-summary.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/p4-answers-20261013.md`
+- `podcast/review/imap-ep63-wiring-2026-10-13/portable-consumer-tests.tap`
+- `podcast/review/imap-ep63-wiring-2026-10-13/portable-r066-test.tap`
+- `podcast/review/imap-ep63-wiring-2026-10-13/python-tests.exit`
+- `podcast/review/imap-ep63-wiring-2026-10-13/python-tests.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-baseline.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-callsites.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-change-manifest.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-host-readback.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-negative.exit`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-negative.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-public-field-readback.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-python.exit`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-python.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-reader-gate.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-recording.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-runtime-source-pins.sha256`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-runtime.exit`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-runtime.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-shared-context-check.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-source-pins.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-targeted-final.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-targeted.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/r2-verification-receipt.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/reader-gate-tests.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/red-binding.tap`
+- `podcast/review/imap-ep63-wiring-2026-10-13/red-handoff.tap`
+- `podcast/review/imap-ep63-wiring-2026-10-13/runtime-attempt2.exit`
+- `podcast/review/imap-ep63-wiring-2026-10-13/runtime-attempt2.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/runtime-files-for-pin.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/runtime-final.exit`
+- `podcast/review/imap-ep63-wiring-2026-10-13/runtime-final.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/runtime-source-pins.sha256`
+- `podcast/review/imap-ep63-wiring-2026-10-13/runtime-tests.exit`
+- `podcast/review/imap-ep63-wiring-2026-10-13/runtime-tests.log`
+- `podcast/review/imap-ep63-wiring-2026-10-13/shared-context-check.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/verification-receipt.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/wiring-change-manifest.json`
+- `podcast/review/imap-ep63-wiring-2026-10-13/wiring-tests.tap`
+- `podcast/review/imap-ep63-wiring-2026-10-13/wiring.patch`
+
+保留原因計數：{"tracked": 58}。
+
+### `podcast/review/formal-cutover-2026-10-15`
+
+狀態 `RETAINED_RECEIPT_STATUS_GATE`；刪除 0 檔，保留 132800 檔。
+
+原 receipt 狀態為 `PARTIAL_ARCHIVE_VERIFIED_RETAINED`；本票僅授權 `ARCHIVED_VERIFIED` 目錄，未取得額外授權前保留全部。
+
+保留的 tracked 檔：
+
+- `podcast/review/formal-cutover-2026-10-15/bugfix-operator-decision.md`
+
+### `podcast/review/ep62-r066-reselection-2026-10-11`
+
+狀態 `RETIRED_UNTRACKED_SUBSET`；刪除 195 檔，保留 108 檔。
+
+保留的 tracked 檔：
+
+- `podcast/review/ep62-r066-reselection-2026-10-11/actual-preflight-block.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/claude-freeze.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/claude-promotion.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/claude-review-checklist.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/codex-brief-r2.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/codex-brief-r3.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/codex-brief-r4.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/codex-brief.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/codex-last-message-r2.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/codex-last-message-r3.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/codex-last-message-r4.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/codex-last-message.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/codex-review.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/consumer-read-map.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/delivery-readback.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/delivery.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/green-consumer-closure.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/green-fixture-compatibility.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/log-labels.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/originals-readback.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/originals/manifest.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/originals/q2-preservation-addendum.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/prepare-current-source.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/prepare-reviewable.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/python-final.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/python-tests.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r2-candidate-integrity.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r2-fixes-green.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r2-freeze-check.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r2-history-rows.csv`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r2-originals-readback.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r2-prepare.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r2-python-final.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r2-runtime-final.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r2-source-audit.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r2-targeted-green.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r2-tdd-red.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-consumers-green.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-consumers-red.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-environment-readback.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-first-green.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-fixture-compatibility.exit`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-fixture-compatibility.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-formal-checker-green.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-formal-checker-red.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-negative-fixtures.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-originals-readback.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-promotion-check.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-python-final.exit`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-python-final.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-r064-regression.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-runtime-accepted.exit`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-runtime-accepted.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-runtime-final.exit`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-runtime-final.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-runtime-verified.exit`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-runtime-verified.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-targeted-final.exit`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-targeted-final.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-targeted-green.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r3-tdd-red.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-annotation-idempotence.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-background-not-due.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-environment-readback.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-handoff.md`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-invariants-before.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-invariants-readback.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-live-annotation-readback.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-python-final.exit`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-python-final.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-python.exit`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-python.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-reader-regression-attempt.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-reader-regression-final.exit`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-reader-regression-final.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-readers-green-attempt.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-runtime-attempt.exit`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-runtime-attempt.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-runtime-files-for-pin.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-runtime-final.exit`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-runtime-final.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-shadow-report-readback.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-targeted-attempt.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-targeted-attempt2.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-targeted-final.exit`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-targeted-final.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-tdd-red.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/r4-warning-readback.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/runtime-files-for-pin.json`
+- `podcast/review/ep62-r066-reselection-2026-10-11/runtime-final.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/runtime-initial.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/targeted-compatibility.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-green-forecast-publication-final.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-green-forecast-publication.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-green-preflight.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-green-producer.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-green-publication-history.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-green-r7-exception.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-green-real-consumers.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-green-resolver-api.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-red-forecast-consumer.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-red-freeze-integration.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-red-producer.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-red-publication-history.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-red-r7-exception.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-red-real-consumers.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-red-resolver.log`
+- `podcast/review/ep62-r066-reselection-2026-10-11/tdd-red.log`
+
+保留原因計數：{"tracked": 108}。
+
+## Root 本機冷封檔補送
+
+本機三個 tar.gz 與原 inventory／receipt 路徑保持原樣；以下為秘密 gate 與 GitHub Release digest 驗回結果。所有 assets 均以原 bytes 上傳，metadata asset 名用路徑前綴避免同名覆蓋。原本 `SHA256SUMS` 不改，新增項目列於 `SHA256SUMS.codex1b`。
+
+| 本機原檔 | 狀態 | Asset | SHA256 |
+| --- | --- | --- | --- |
+| `.tmp/cold-archives/ep66-core4-retired-candidate-corrected-20261025.tar.gz` | UPLOADED_VERIFIED | `ep66-core4-retired-candidate-corrected-20261025.tar.gz` | `081e2a74689cc1f31d704ce4af5c7c5e1a38d60adba6c808829c0deec8608245` |
+| `podcast/review/system-completion-2026-10-26/storage-cleanup/snapshot-inventory.json` | UPLOADED_VERIFIED | `storage-cleanup__snapshot-inventory.json` | `c09550184bbd4994f455840385222de5e2421e76e6bc32b9b93566353ec465c2` |
+| `podcast/review/system-completion-2026-10-26/storage-cleanup/snapshot-retirement-receipt.json` | UPLOADED_VERIFIED | `storage-cleanup__snapshot-retirement-receipt.json` | `75d8b254b108fedb74da711ec321cac055aac2da3c6643e7fff2b2d32b054194` |
+| `podcast/review/system-completion-2026-10-26/storage-cleanup/replay-snapshots/snapshot-inventory.json` | UPLOADED_VERIFIED | `replay-snapshots__snapshot-inventory.json` | `4817fb40fecfa66cf6e943ca2d624e17ffedb8d458f83d2dcf76c2c2f1706468` |
+| `podcast/review/system-completion-2026-10-26/storage-cleanup/replay-snapshots/snapshot-retirement-receipt.json` | UPLOADED_VERIFIED | `replay-snapshots__snapshot-retirement-receipt.json` | `f97e37bd470333851bf581323cdd9524991a16fa9573c0f605dba419e5a9334a` |
+| `.tmp/cleanup-20261029/codex1b/SHA256SUMS.codex1b` | UPLOADED_VERIFIED | `SHA256SUMS.codex1b` | `5ef185d50360a5f0dfac4d4ef1bf52b6d929f64253c346d2df2a78692c65a201` |
+| `.tmp/cold-archives/retired-r42-r43-source-snapshots-20261026.tar.gz` | STOPPED_SECRET_GATE；未視為已備份 | 未上傳或未完成，詳本機 receipt | `740e62e1616b38489727096ea889855a9eb4146185492e36175803de19310d80` |
+| `.tmp/cold-archives/retired-card-r7-closed-replays-20261026.tar.gz` | STOPPED_SECRET_GATE；未視為已備份 | 未上傳或未完成，詳本機 receipt | `bfc3945144ebd0c43f7aa2a83a90ee5dedc964cda1278b453b31a0a96d87ced4` |
+
+本輪詳細原件：主工作樹 `.tmp/cleanup-20261029/codex1b/receipt.json`、逐目錄 `*.deleted.jsonl`。
