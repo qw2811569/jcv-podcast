@@ -1,6 +1,0 @@
-{
-  "schema": "imap.podcast-policy/v1",
-  "deferAfterTaipei": "16:45",
-  "expectedJudgmentSha256": "52f78cfe2105177691e7e1c4b1fed60dd1893e2ed7bcca95fd253ca0ef6c4c9c",
-  "expectedRubricSha256": "a8dedafa389b69bcbd1ef42ac447cb53c6d47ad6c929b8d7f28a77dddd78e633"
-}

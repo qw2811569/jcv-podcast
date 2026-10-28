@@ -1,7 +1,0 @@
-=== negative fixture 套件（gate 擋不擋得住已知錯輸入）===
-
-✅ #7 freeze 後改卡 HTML（只加一個空白）
-   gate=verify-published-calls.mjs｜注入：加一個空白
-   擋住=是 (exit 1)｜有點名=是｜還原後回綠=是
-
-=== 1 通過｜0 失敗｜0 待建 gate ===

@@ -1,7 +1,0 @@
-{
-  "source_audio": "/Users/chenkuichen/app/test/docs/self-media/podcast/ep57/published-audio/ep57-firstory.mp3",
-  "source_sha256": "5249e56635f4c04804dd52498be4b3f9ccb768b26f4ff525eb1b5c38797d7be9",
-  "model": "mlx-community/whisper-large-v3-turbo",
-  "provenance": "offline machine ASR; quotes require audio verification",
-  "segments": 566
-}

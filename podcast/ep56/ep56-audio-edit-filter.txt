@@ -1,1 +1,0 @@
-[0:a]atrim=0:1226.28,asetpts=PTS-STARTPTS[a0];[a0]concat=n=1:v=0:a=1[cat];[cat]anull[out]

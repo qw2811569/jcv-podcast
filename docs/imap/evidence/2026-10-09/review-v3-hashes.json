@@ -1,7 +1,0 @@
-{
-  "docs/imap/ops/imap-reader-gate.py": "0167d9db8d9c2af95c0b136d5ff3aa38f66ccb534ac7af0de75dde7ed6d55c54",
-  "docs/imap/ops/install-reader.py": "115baee4b36a7e7e9d7046516d21e6cfd9b55d772c09a1028e2b662574fbc66d",
-  "docs/imap/ops/test_reader_gate.py": "0667c807b3b4ce3a29d8769484ceafad8391819f966586e68bcea803f2c40390",
-  "podcast/tools/prepare-industry-map.mjs": "ab5266b0747a800f49498d3e4ade3e0b6356908ac5f3ab0ef49a4e2efed0d785",
-  "podcast/tools/prepare-industry-map.test.mjs": "421596e81a1d8be6edbcdfa7326e874d749e6ae8f5c1462a0bd214ecab5c7d27"
-}
