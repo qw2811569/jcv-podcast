@@ -33,7 +33,7 @@ systemctl --user disable --now jcv-podcast-today-postclose.timer jcv-podcast-tod
 
 本 repo 的 `systemd --user` 路徑限制在此主機實測沒有作用；source manifest 是偵測原件變動的證據，不是 OS 權限隔離。正式 VM 的狀態、唯一 writer 與認證對接另行驗收。
 
-2026-10-08 舊資料校正仍驗原 self-media 的 Git 提交；這台開發 VM 已將原 39 個分支的歷史納入本 repo 的本機 `refs/migration/source-history/` 並內化 Git objects，原 84e7 baseline 與 `git fsck --full` 通過，已解除 alternates。完整舊工作樹、未提交資料與 P5 原件保全在 `/home/chenkuichen/app/.retired/20261008/self-media`，不再從舊 app/test 製作。此本機歷史 namespace 尚未發布至 GitHub；正式 VM 對接時仍須提供可信歷史或可攜原件證據，不能略過校正 gate。
+2026-10-08 舊資料校正仍驗原 self-media 的 Git 提交；這台開發 VM 已將原 39 個分支的歷史納入本 repo 的本機 `refs/migration/source-history/` 並內化 Git objects，原 84e7 baseline 與 `git fsck --full` 通過，已解除 alternates。完整舊工作樹、未提交資料與 P5 原件保全在 `/home/chenkuichen/app/.retired/20261008/self-media`，不再從舊 app/test 製作。此本機歷史已於 2026-10-15 打包上傳到 GitHub Release `p3-backup-history-20261015`（bundle＋refs＋SHA256SUMS）；正式 VM 對接時仍須提供可信歷史或可攜原件證據，不能略過校正 gate。
 
 語音引擎保留原 CLI，可用 `.venv/bin/python podcast/tools/transcribe.py <音檔> [model]`；沒有收到錄音前不虛構逐字稿。首次 Whisper 模型取得及真实錄音品質另留收據。
 
