@@ -1,0 +1,8 @@
+{
+  "at_utc": "2026-10-28T05:20:18.083038+00:00",
+  "reader_sha256": "52f700b2d491e490bce01737c4054992b8098ff55836cd6a0cebb76a0cb5316c",
+  "packet_sha256": "035c8606df6d3550da4c3324a2a2aeb518011cf7e3c0254571a04f48eb49bf00",
+  "local_proof_sha256": "50497560e73c99b12120d8195c1b866b14247e96135f0e73d98954d019bba319",
+  "all50_native_local_stdout_expected_frames_still_exact": true,
+  "cloud_proof": false
+}

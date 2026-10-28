@@ -1,0 +1,27 @@
+{
+  "schema": "podcast-owner-authorized-ascii-inline-source-extension/v1",
+  "recorded_at_utc": "2026-10-28T10:00:50.558685+00:00",
+  "source": "current conversation request_user_input_async reply",
+  "question_item_id": "[\"request_user_input_async\",\"call_03f522090d3b4f09a1c9d484ab1ec1f4\",0]",
+  "exact_answer": "授權ASCII方案與追加80命令",
+  "new_combined_shell_plus_visible_external_child_cap": 80,
+  "planned_combined_upper_bound": 71,
+  "author_product_exec_cap": 0,
+  "new_author_tasks_cap": 1,
+  "seven_owners": [
+    "podcast/tools/lib/podcast-native-writer.mjs",
+    "podcast/tools/lib/podcast-native-phases.mjs",
+    "podcast/tools/lib/industry-map-binding.mjs",
+    "podcast/tools/lib/podcast-native-read-context.mjs",
+    "podcast/tools/lib/podcast-web-session.mjs",
+    "podcast/tools/lib/episode-contract.mjs",
+    "podcast/tools/prepare-industry-map.mjs"
+  ],
+  "old98_gt80_and34_gt32_stops_preserved": true,
+  "original_pi_source_reviews_used": 0,
+  "original_pi_source_review_cap": 1,
+  "p0_dev_used": 0,
+  "p0_final_used": 0,
+  "source_accepted": false,
+  "formal_authorized": false
+}
