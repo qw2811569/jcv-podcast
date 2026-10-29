@@ -136,10 +136,10 @@ def register(token, slot):
     busy = sum(row['active'] for row in status['slots'].values())
     used = max(memory, busy * SLOT_PEAK_BYTES)
     if memory < 0 or used + SLOT_PEAK_BYTES + RESERVE_BYTES > SLICE_MAX_BYTES:
-        raise RuntimeError('P3 slice memory headroom absent')
+        return 'headroom'
     if status['active'] and any(status['resources'][unit]['ActiveState'] not in ('inactive', 'failed')
                                 for unit in ('jcv-p2-ci-runner.service', 'jcv-p4-ci-runner.service')):
-        raise RuntimeError('P3 second slot deferred for peer')
+        return 'peer'
     # stdin -> config environment, never argv, file, log, or response.
     result = call(['/bin/bash', str(BASE / 'p3-register.sh'), slot], cwd=RUNNER, input=token + '\n', timeout=120)
     if result.returncode:
@@ -314,17 +314,21 @@ def main():
                     continue
                 op = request.get('op')
                 checks = None
+                deferred = None
                 if op in ('register', 'audit') and SLOT_ERRORS:
                     raise RuntimeError('P3 slots require owner recovery')
                 if op == 'register':
                     slot = request.get('slot')
-                    register(request.get('token'), slot)
-                    was_active[slot] = True
+                    deferred = register(request.get('token'), slot)
+                    if deferred is None:
+                        was_active[slot] = True
                 elif op == 'audit':
                     checks = audit(request.get('slot'))
                 elif op != 'status':
                     raise RuntimeError('unsupported operation')
                 response = {'ok': True, **snapshot(), 'echoOff': echo_off}
+                if deferred is not None:
+                    response['deferred'] = deferred
                 if checks is not None:
                     response['checks'] = checks
             except Exception as error:

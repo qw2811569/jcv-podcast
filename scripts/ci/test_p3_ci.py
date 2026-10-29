@@ -61,7 +61,7 @@ class Offline(unittest.TestCase):
 
 
 class Admission(Offline):
-    def exercise(self, snapshot=None, rows=(), jobs=None):
+    def exercise(self, snapshot=None, rows=(), jobs=None, ticks=1, deferred=None):
         calls, logs, warm = [], [], []
         def run(args):
             calls.append(args)
@@ -72,12 +72,15 @@ class Admission(Offline):
         with tempfile.TemporaryDirectory() as root, patch.object(lane, 'BASE', pathlib.Path(root)):
             current = copy.deepcopy(snapshot or state())
             def serial(wake, op, token=None, slot=None):
+                if op == 'register' and deferred:
+                    return {**copy.deepcopy(current), 'ok': True, 'deferred': deferred}
                 if op == 'register':
                     current['slots'][slot]['active'] = True
                     current['active'] = True
                 return copy.deepcopy(current)
             with patch.object(lane, 'serial', side_effect=serial) as native:
-                lane.admit(wake, jobs if jobs is not None else [{'jobId': 8}, {'jobId': 9}], 201)
+                for _ in range(ticks):
+                    lane.admit(wake, jobs if jobs is not None else [{'jobId': 8}, {'jobId': 9}], 201)
                 held = (pathlib.Path(root) / 'p3-hold.json').exists()
                 self.assertFalse((pathlib.Path(root) / 'wake-stop.json').exists())
                 return calls, logs, warm, native.call_args_list, held
@@ -100,8 +103,12 @@ class Admission(Offline):
         self.assertTrue(any('status=pending' in arg for arg in seen))
         self.assertTrue(any('status=in_progress' in arg for arg in seen))
 
-    def test_fills_two_slots_and_never_logs_token(self):
+    def test_two_queued_jobs_fill_one_slot_per_tick_and_never_log_token(self):
         calls, logs, warm, serials, held = self.exercise()
+        self.assertEqual([c.kwargs['slot'] for c in serials if c.args[1] == 'register'], ['1'])
+        self.assertEqual(warm, ['witness-warm'])
+        self.assertFalse(held)
+        calls, logs, warm, serials, held = self.exercise(ticks=2)
         self.assertEqual([c.kwargs['slot'] for c in serials if c.args[1] == 'register'], ['1', '2'])
         self.assertEqual(warm, ['witness-warm', 'witness-warm'])
         self.assertFalse(held)
@@ -136,15 +143,51 @@ class Admission(Offline):
         self.assertEqual(deleted, [f'repos/{lane.REPO}/actions/runners/11'])
         self.assertFalse(held)
 
-    def test_online_or_busy_residue_holds_only_p3(self):
+    def test_online_or_busy_residue_defers_without_hold_and_recovers_next_tick(self):
         for status, busy in [('online', False), ('offline', True)]:
-            row = {'id': 11, 'name': lane.NAME + '-1', 'status': status, 'busy': busy}
-            calls, _, warm, _, held = self.exercise(rows=[row])
-            self.assertTrue(held)
-            self.assertEqual(warm, [])
-            self.assertFalse(any('DELETE' in c or 'POST' in c for c in calls))
+            with self.subTest(status=status, busy=busy):
+                row = {'id': 11, 'name': lane.NAME + '-1', 'status': status, 'busy': busy}
+                with tempfile.TemporaryDirectory() as root, patch.object(lane, 'BASE', pathlib.Path(root)):
+                    calls, logs, warm = [], [], []
+                    rows = [row]
+                    def run(args):
+                        calls.append(args)
+                        return {'token': 'FIXTURESECRET123456'} if args[-1].endswith('registration-token') else {'runners': rows}
+                    wake = types.SimpleNamespace(run=run, log=logs.append, serial=warm.append)
+                    def serial(wake, op, token=None, slot=None):
+                        return state(('1', '2')) if op == 'register' else state(('2',))
+                    with patch.object(lane, 'serial', side_effect=serial) as native:
+                        lane.admit(wake, [{'jobId': 8}, {'jobId': 9}], 201)
+                        self.assertFalse((pathlib.Path(root) / 'p3-hold.json').exists())
+                        self.assertFalse(any('DELETE' in c or 'POST' in c for c in calls))
+                        self.assertEqual(warm, [])
+                        self.assertEqual(logs, [{'event': 'p3-slot-deferred', 'slot': '1', 'reason': 'runner-online-or-busy'}])
+                        row.update(status='offline', busy=False)
+                        lane.admit(wake, [{'jobId': 8}, {'jobId': 9}], 201)
+                    self.assertFalse((pathlib.Path(root) / 'p3-hold.json').exists())
+                    self.assertEqual([c.kwargs['slot'] for c in native.call_args_list if c.args[1] == 'register'], ['1'])
+                    self.assertEqual(len([c for c in calls if 'POST' in c]), 1)
 
-    def test_headroom_reservation_and_peer_gate(self):
+    def test_residue_skips_only_its_slot(self):
+        row = {'id': 11, 'name': lane.NAME + '-1', 'status': 'online', 'busy': True}
+        calls, logs, warm, serials, held = self.exercise(rows=[row])
+        self.assertFalse(held)
+        self.assertFalse(any('DELETE' in c for c in calls))
+        self.assertEqual([c.kwargs['slot'] for c in serials if c.args[1] == 'register'], ['2'])
+        self.assertEqual(len(warm), 1)
+        self.assertEqual(logs[0]['event'], 'p3-slot-deferred')
+
+    def test_guest_deferred_stops_tick_without_hold_or_registered_event(self):
+        for reason in ('headroom', 'peer'):
+            with self.subTest(reason=reason):
+                calls, logs, warm, serials, held = self.exercise(deferred=reason)
+                self.assertFalse(held)
+                self.assertEqual([c.kwargs['slot'] for c in serials if c.args[1] == 'register'], ['1'])
+                self.assertEqual(len(warm), 1)
+                self.assertEqual(len([c for c in calls if 'POST' in c]), 1)
+                self.assertEqual(logs, [{'event': 'p3-slot-deferred', 'slot': '1', 'reason': reason}])
+
+    def test_headroom_and_peer_gate(self):
         for snapshot, expected in [(state(memory=4 * 1024**3), 0),
                                    (state(peer='active'), 1),
                                    (state(memory=2 * 1024**3), 1)]:
@@ -228,6 +271,17 @@ class Serial(Offline):
         with self.assertRaisesRegex(RuntimeError, 'selected slot'):
             self.exchange(pins(), final=pins())
 
+    def test_guest_deferred_response_does_not_require_started_slot(self):
+        for reason in ('headroom', 'peer'):
+            with self.subTest(reason=reason):
+                sent, result = self.exchange(pins(), final={**pins(), 'deferred': reason})
+                self.assertEqual(result['deferred'], reason)
+                self.assertFalse(result['slots']['2']['active'])
+
+    def test_unrecognized_deferred_response_still_requires_started_slot(self):
+        with self.assertRaisesRegex(RuntimeError, 'selected slot'):
+            self.exchange(pins(), final={**pins(), 'deferred': 'unknown'})
+
     def test_invalid_slot_does_not_open_serial(self):
         for slot in [None, '3', '../2', 1]:
             with self.assertRaisesRegex(RuntimeError, 'invalid P3 slot'):
@@ -273,12 +327,34 @@ class Lifecycle(Offline):
                     self.assertEqual(receipt.call_args.args, ('2', 'registered'))
                     self.assertNotIn('FIXTURESECRET123456', str(receipt.call_args))
 
-    def test_guest_headroom_rechecked_before_config(self):
-        for snapshot in [state(memory=5 * 1024**3), state(('2',), peer='active')]:
-            with patch.object(guest, 'active', return_value=False), patch.object(guest, 'clean'), patch.object(guest, 'snapshot', return_value=snapshot), patch.object(guest, 'call') as config:
-                with self.assertRaises(RuntimeError):
-                    guest.register('FIXTURESECRET123456', '1')
+    def test_guest_headroom_and_peer_defer_before_config(self):
+        for snapshot, reason in [(state(memory=5 * 1024**3), 'headroom'),
+                                 (state(('2',), peer='active'), 'peer')]:
+            with self.subTest(reason=reason), patch.object(guest, 'active', return_value=False), patch.object(guest, 'clean'), patch.object(guest, 'snapshot', return_value=snapshot), patch.object(guest, 'call') as config:
+                self.assertEqual(guest.register('FIXTURESECRET123456', '1'), reason)
                 config.assert_not_called()
+
+    def test_guest_serial_loop_emits_successful_deferred_response(self):
+        for snapshot, reason in [(state(memory=5 * 1024**3), 'headroom'),
+                                 (state(('2',), peer='active'), 'peer')]:
+            sent = []
+            request = json.dumps({'op': 'register', 'slot': '1', 'token': 'FIXTURESECRET123456'}).encode() + b'\n'
+            def call(args, **kwargs):
+                if args[-1] in ('--version', '--commit'):
+                    output = guest.VERSION if args[-1] == '--version' else guest.COMMIT
+                else:
+                    self.assertEqual(args[0], 'systemctl')
+                    output = 'inactive'
+                return types.SimpleNamespace(returncode=0, stdout=output)
+            with self.subTest(reason=reason), patch.object(guest.os, 'open', return_value=99), patch.object(guest.termios, 'tcgetattr', return_value=[0] * 7), patch.object(guest.termios, 'tcsetattr'), patch.object(pathlib.Path, 'exists', return_value=False), patch.object(guest, 'clean'), patch.object(guest, 'call', side_effect=call), patch.object(guest, 'active', return_value=False), patch.object(guest, 'snapshot', return_value=snapshot), patch.object(guest, 'poll_slots') as poll, patch.object(guest.select, 'select', side_effect=[([99], [], []), KeyboardInterrupt]), patch.object(guest.os, 'read', return_value=request), patch.object(guest.os, 'write', side_effect=lambda fd, data: sent.append(data)):
+                with self.assertRaises(KeyboardInterrupt):
+                    guest.main()
+                self.assertEqual(poll.call_args.args[0], {'1': False, '2': False})
+            self.assertEqual(len(sent), 1)
+            response = json.loads(sent[0].split(b'JCV_P3_RESPONSE=')[1])
+            self.assertTrue(response['ok'], response)
+            self.assertEqual(response['deferred'], reason)
+            self.assertNotIn('FIXTURESECRET123456', str(sent))
 
     def test_unknown_or_transitional_unit_is_not_cleaned_as_idle(self):
         for value, rc in [('', 0), ('inactive', 1), ('activating', 0), ('deactivating', 0)]:
