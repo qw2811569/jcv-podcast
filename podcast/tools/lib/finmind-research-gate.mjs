@@ -9,6 +9,8 @@ import { spawn } from 'node:child_process'
 import { assertResearchFinMindAllowed, ResearchFinMindBlockedError } from './finmind-research-calendar.mjs'
 
 export const APPROVAL = 'consensus.md:R13:B_trial'
+// Each owner ruling extends the trial once; a later extension needs a new reviewed ruling here.
+export const RENEW_APPROVALS = new Set(['consensus.md:R18'])
 const HOUR = 3600000
 const SEVEN_DAYS = 7 * 24 * HOUR
 const DATASETS = new Set(['TaiwanStockPrice', 'TaiwanStockPriceAdj', 'TaiwanStockPER', 'TaiwanStockMonthRevenue',
@@ -80,7 +82,7 @@ function readLedger(c, p) {
   requireThat(raw.length > 0 && raw.endsWith('\n'), 'LEDGER_MISSING_OR_PARTIAL')
   const rows = raw.slice(0, -1).split('\n').map(line => JSON.parse(line))
   let previous = '', last = -1
-  const state = { active: null, paused: false, attempts: new Map(), boot: null, last: null, anchors: new Map() }
+  const state = { active: null, paused: false, attempts: new Map(), boot: null, last: null, anchors: new Map(), renewals: new Set() }
   for (let i = 0; i < rows.length; i++) {
     const { sha256, ...r } = rows[i]
     requireThat(r.seq === i && r.previous === previous && sha256 === digest(r) && Number.isSafeInteger(r.at) && r.at >= last &&
@@ -89,6 +91,11 @@ function readLedger(c, p) {
     else if (r.type === 'activate') {
       requireThat(!state.active && r.approval === APPROVAL && r.expiry > r.at && r.expiry <= r.at + SEVEN_DAYS, 'ACTIVATION_CORRUPT')
       state.active = { at: r.at, expiry: r.expiry, boot: r.boot, monotonic: r.monotonic }; state.boot = r.boot
+    } else if (r.type === 'renew') {
+      const a = state.active
+      requireThat(renewable(state, r.boot, r.at) && RENEW_APPROVALS.has(r.approval) && !state.renewals.has(r.approval) &&
+        r.previousExpiry === a.expiry && extends7(a.expiry, r.expiry) && r.configDigest === digest(c), 'RENEWAL_CORRUPT')
+      state.renewals.add(r.approval); a.expiry = r.expiry
     } else if (r.type === 'debit') {
       requireThat(/^[a-f0-9]{64}$/.test(r.attempt) && !state.attempts.has(r.attempt) &&
         c.entries.some(e => e.entry === r.entry && e.sourceSha256 === r.sourceSha256), 'DEBIT_CORRUPT')
@@ -106,6 +113,9 @@ function readLedger(c, p) {
   }
   return { rows, state }
 }
+// Renew only an ACTIVE trial: activated, not expired, not paused, not awaiting reboot review.
+const renewable = (state, currentBoot, at) => Boolean(state.active) && at < state.active.expiry && !state.paused && state.boot === currentBoot
+const extends7 = (current, next) => Number.isSafeInteger(next) && next > current && next <= current + SEVEN_DAYS
 function nowChecked(state, { allowBoot = false } = {}) {
   const at = Date.now(), monotonic = mono(), currentBoot = boot(), last = state.last
   const anchor = state.anchors?.get(currentBoot)
@@ -173,6 +183,12 @@ export async function gateCommand(command, input = {}, options = {}) {
       const operator = operatorEvent(input, 'R13_ACTIVATION_APPROVAL'), expiry = Date.parse(input.expiry)
       requireThat(!log.state.active && input.approval === APPROVAL && Number.isSafeInteger(expiry) && expiry > time.at && expiry <= time.at + SEVEN_DAYS, 'ACTIVATION_INVALID')
       append(p, log, { type: 'activate', approval: APPROVAL, expiry, ...operator }, time)
+    } else if (command === 'renew') {
+      // Only the expiry moves; cap, pool, entries and config bytes stay as initialized.
+      const operator = operatorEvent(input, 'RENEWAL_APPROVAL'), expiry = Date.parse(input.expiry), a = log.state.active
+      requireThat(renewable(log.state, time.boot, time.at) && RENEW_APPROVALS.has(input.approval) && !log.state.renewals.has(input.approval) &&
+        extends7(a.expiry, expiry), 'RENEWAL_INVALID')
+      append(p, log, { type: 'renew', approval: input.approval, previousExpiry: a.expiry, expiry, configDigest: digest(c), ...operator }, time)
     } else if (command === 'pause' || command === 'resume') {
       const operator = operatorEvent(input, command === 'pause' ? 'MANUAL_PAUSE' : 'MANUAL_REVIEW_RESUME')
       if (command === 'resume') requireThat(log.state.active && time.at < log.state.active.expiry, 'ACTIVATION_EXPIRED_OR_MISSING')
