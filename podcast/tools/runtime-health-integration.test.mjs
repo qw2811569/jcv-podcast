@@ -127,8 +127,15 @@ function recordingFixture(t) {
   f.write('ep64/draft.md','離線合成 fixture，非實際節目稿。\n')
   const wav=Buffer.alloc(46);wav.write('RIFF');wav.writeUInt32LE(38,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(2,40)
   fs.writeFileSync(path.join(f.root,'ep64/fixture.wav'),wav)
+  // Recording facts happen before the 23:40 watcher; a wall-clock bind after 23:40 would be a future fact.
+  f.recordedAt=`${f.today}T21:00:00+08:00`
+  const clock=path.join(f.repo,'fixed-clock.mjs')
+  fs.writeFileSync(clock,`const Real=Date,fixed=Real.parse(${JSON.stringify(f.recordedAt)})
+globalThis.Date=class extends Real{constructor(...a){super(...(a.length?a:[fixed]))}static now(){return fixed}}
+`)
+  const env={...process.env,NODE_OPTIONS:`${process.env.NODE_OPTIONS||''} --import=${clock}`.trim()}
   f.bind=()=>{for(const args of [['--audio','fixture.wav'],['--verify']]){
-    const r=spawnSync(process.execPath,[path.join(f.root,'tools/bind-recording.mjs'),'ep64',...args],{cwd:f.root,encoding:'utf8'})
+    const r=spawnSync(process.execPath,[path.join(f.root,'tools/bind-recording.mjs'),'ep64',...args],{cwd:f.root,encoding:'utf8',env})
     assert.equal(r.status,0,r.stdout+r.stderr)
   }}
   f.deadline=()=>watchLaneHealth({podcastDir:f.root,now:new Date(`${f.today}T23:40:00+08:00`),maxAlerts:20,notify:async e=>{f.calls.push(e);return {outcome:'sent'}}})
@@ -142,7 +149,7 @@ test('integration: verified real binding suppresses all pre-recording deadlines 
 })
 test('integration: existing completed authority stops pre-recording deadlines without audio binding',async t=>{
   const f=recordingFixture(t)
-  f.write('ep64/cowork/recording-completed.json',{schema_version:'host-recording-completed/v1',episode:'ep64',air_date:f.today,source:'direct-user-message',owner_words:'合成測試：錄完了',observed_at:new Date().toISOString()})
+  f.write('ep64/cowork/recording-completed.json',{schema_version:'host-recording-completed/v1',episode:'ep64',air_date:f.today,source:'direct-user-message',owner_words:'合成測試：錄完了',observed_at:new Date(f.recordedAt).toISOString()})
   await f.deadline();assert.equal(f.calls.length,0)
 })
 for(const marker of ['recording-binding.json','cowork/recording-completed.json'])test(`integration: invalid ${marker} yields one explicit unknown-recording incident, never READY or pre-recording nag`,async t=>{
