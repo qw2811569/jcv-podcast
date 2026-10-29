@@ -242,3 +242,53 @@ test('custom state cannot select a public upstream',async()=>{
   assert.notEqual((await cli(dir,'init',{pool:'synthetic',entries:[entry],testReceiver:'https://api.finmindtrade.com'})).code,0)
   await blocked(dir);assert.equal(count(dir),0)
 })
+
+const oldExpiry = Date.parse('2026-10-26T04:00:00Z'), newExpiry = '2026-11-02T04:00:00Z'
+const renewal = (extra = {}) => ({ operator: 'synthetic', reason: 'SYNTHETIC_RENEW_REASON', approval: 'consensus.md:R18', expiry: newExpiry, ...extra })
+const renewRows = dir => readRows(dir).filter(r => r.type === 'renew')
+test('renew: ACTIVE trial moves expiry once by at most 7 days; config, cap and entries unchanged', async () => {
+  const dir = await setup(), config = fs.readFileSync(path.join(dir, 'config.json'))
+  const r = await cli(dir, 'renew', renewal()); assert.equal(r.code, 0, r.stdout + r.stderr)
+  assert.equal(r.json.state, 'ACTIVE'); assert.equal(r.json.expiry, Date.parse(newExpiry)); assert.equal(r.json.cap, 2)
+  assert.deepEqual(fs.readFileSync(path.join(dir, 'config.json')), config)
+  const [row] = renewRows(dir)
+  assert.equal(row.previousExpiry, oldExpiry); assert.equal(row.approval, 'consensus.md:R18'); assert.equal(row.configDigest, sha(config.toString().trim()))
+  assert(!fs.readFileSync(path.join(dir, 'ledger.jsonl'), 'utf8').includes('SYNTHETIC_RENEW_REASON'))
+  write(dir + '.clock', '2026-10-27T04:00:00Z'); assert.equal((await cli(dir, 'send', request('after-old-expiry'))).code, 0)
+  write(dir + '.clock', newExpiry); await blocked(dir, request('after-new-expiry'))
+  assert.equal(count(dir), 1)
+})
+for (const [name, input, prepare] of [
+  ['missing approval', renewal({ approval: undefined })],
+  ['activation approval reused', renewal({ approval: 'consensus.md:R13:B_trial' })],
+  ['unknown approval', renewal({ approval: 'consensus.md:R19' })],
+  ['missing operator', renewal({ operator: undefined })],
+  ['same expiry', renewal({ expiry: '2026-10-26T04:00:00Z' })],
+  ['shrink', renewal({ expiry: '2026-10-25T04:00:00Z' })],
+  ['over 7 days', renewal({ expiry: '2026-11-02T04:00:00.001Z' })],
+  ['bad expiry', renewal({ expiry: 'not-a-date' })],
+  ['expired', renewal(), dir => write(dir + '.clock', '2026-10-26T04:00:00Z')],
+  ['unactivated', renewal(), null],
+  ['paused', renewal(), dir => cli(dir, 'pause', { operator: 'synthetic', reason: 'test' })],
+  ['reboot review', renewal(), () => ({ FAKE_BOOT: 'synthetic-new-boot' })],
+  ['second renew under same ruling', renewal({ expiry: '2026-11-03T04:00:00Z' }), dir => cli(dir, 'renew', renewal())],
+]) test(`renew refused: ${name}`, async () => {
+  const dir = await setup({ active: prepare !== null })
+  const env = (await prepare?.(dir))?.FAKE_BOOT ? { FAKE_BOOT: 'synthetic-new-boot' } : {}
+  const before = renewRows(dir).length, r = await cli(dir, 'renew', input, env)
+  assert.equal(r.code, 42, r.stdout + r.stderr); assert.equal(r.json.ok, false)
+  assert.equal(renewRows(dir).length, before)
+})
+for (const [name, forged] of [
+  ['beyond 7 days', config => ({ expiry: oldExpiry + 8 * 24 * 3600000, configDigest: sha(config) })],
+  ['other config digest', () => ({ expiry: Date.parse(newExpiry), configDigest: sha('other-config') })],
+  ['stale previous expiry', config => ({ previousExpiry: oldExpiry - 1, expiry: Date.parse(newExpiry), configDigest: sha(config) })],
+]) test(`forged renew row (${name}) fails closed despite a valid hash chain`, async () => {
+  const dir = await setup(), rows = readRows(dir), last = rows.at(-1)
+  const config = fs.readFileSync(path.join(dir, 'config.json'), 'utf8').trim()
+  const r = { seq: rows.length, previous: last.sha256, at: last.at, monotonic: last.monotonic, boot: last.boot, time: last.time,
+    type: 'renew', approval: 'consensus.md:R18', previousExpiry: oldExpiry, operatorDigest: sha('forger'), reasonDigest: sha('forged'),
+    reasonClass: 'RENEWAL_APPROVAL', ...forged(config) }
+  fs.appendFileSync(path.join(dir, 'ledger.jsonl'), `${JSON.stringify({ ...r, sha256: sha(JSON.stringify(r)) })}\n`)
+  await blocked(dir); assert.equal(count(dir), 0)
+})
