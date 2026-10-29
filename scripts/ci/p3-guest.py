@@ -14,10 +14,13 @@ import termios
 import time
 
 BASE = pathlib.Path('/opt/jcv-p3-ci')
-JOB = pathlib.Path('/srv/jcv-p3-ci/job')
-RUNNER = BASE / 'runner'
 STATE = pathlib.Path('/var/lib/jcv-p3-ci')
-SERVICE = 'jcv-p3-ci-runner.service'
+SLOTS = ('1', '2')
+SLOT_ERRORS = {}
+SLOT_PEAK_BYTES = 2148188160
+SLICE_MAX_BYTES = 6 * 1024**3
+RESERVE_BYTES = 512 * 1024**2
+SCRATCH = pathlib.Path('/srv/jcv-p3-ci/slots')
 ACCOUNT = pwd.getpwnam('jcvp3ci')
 CONTROL_SHA = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
 VERSION = '2.338.0'
@@ -28,15 +31,25 @@ def call(args, **kwargs):
     return subprocess.run(args, capture_output=True, text=True, timeout=kwargs.pop('timeout', 20), **kwargs)
 
 
-def active():
-    # Include transitions: never clean a service that still owns processes.
-    state = call(['systemctl', 'show', SERVICE, '-p', 'ActiveState', '--value']).stdout.strip()
+def slot_paths(slot):
+    if slot not in SLOTS:
+        raise RuntimeError('invalid P3 slot')
+    return (SCRATCH / slot / 'job', BASE / 'slots' / slot / 'runner',
+            STATE / 'slots' / slot, f'jcv-p3-ci-runner@{slot}.service')
+
+
+def active(slot):
+    service = slot_paths(slot)[3]
+    result = call(['systemctl', 'show', service, '-p', 'ActiveState', '--value'])
+    state = result.stdout.strip()
+    if result.returncode or state not in ('active', 'activating', 'deactivating', 'reloading', 'inactive', 'failed'):
+        raise RuntimeError('P3 unit state unavailable')
     return state not in ('inactive', 'failed')
 
 
-
 def resources():
-    units = ['jcv-ci-runner.service', 'jcv-p2-ci-runner.service', 'jcv-p3-ci-runner.service', 'jcv-p4-ci-runner.service', 'jcvextras.slice']
+    units = ['jcv-ci-runner.service', 'jcv-p2-ci-runner.service', 'jcv-p4-ci-runner.service', 'jcvextras.slice']
+    units += [slot_paths(slot)[3] for slot in SLOTS]
     fields = ['ActiveState', 'MainPID', 'ControlGroup', 'CPUUsageNSec', 'MemoryCurrent', 'MemoryPeak', 'MemoryMax', 'AllowedCPUs', 'EffectiveCPUs', 'CPUWeight', 'CPUQuotaPerSecUSec']
     result = {}
     for unit in units:
@@ -47,31 +60,55 @@ def resources():
     return result
 
 
+def slot_snapshot(slot):
+    job, runner, state, service = slot_paths(slot)
+    if slot in SLOT_ERRORS:
+        return {'slot': slot, 'active': True, 'error': SLOT_ERRORS[slot], 'recentReceipts': []}
+    recent = state / 'receipts.jsonl'
+    rows = recent.read_text().splitlines()[-8:] if recent.exists() else []
+    return {'slot': slot, 'active': active(slot),
+            'recentReceipts': [json.loads(row) for row in rows]}
+
+
 def snapshot():
     fs = os.statvfs(STATE)
-    recent = STATE / 'receipts.jsonl'
-    rows = recent.read_text().splitlines()[-8:] if recent.exists() else []
-    return {'at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d(%a) %H:%M:%S UTC'), 'active': active(), 'freeBytes': fs.f_bavail * fs.f_frsize,
-            'controlSha256': CONTROL_SHA, 'runnerVersion': VERSION, 'runnerCommit': COMMIT,
+    slots = {slot: slot_snapshot(slot) for slot in SLOTS}
+    return {'at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d(%a) %H:%M:%S UTC'),
+            'active': any(row['active'] for row in slots.values()), 'slots': slots, 'slotIds': list(SLOTS),
+            'slotErrors': SLOT_ERRORS.copy(),
+            'freeBytes': fs.f_bavail * fs.f_frsize, 'controlSha256': CONTROL_SHA,
+            'runnerVersion': VERSION, 'runnerCommit': COMMIT,
             'registerWrapperSha256': hashlib.sha256((BASE / 'p3-register.sh').read_bytes()).hexdigest(),
-            'resources': resources(), 'recentReceipts': [json.loads(row) for row in rows]}
+            'unitSha256': hashlib.sha256((BASE / 'jcv-p3-ci-runner@.service').read_bytes()).hexdigest(),
+            'resources': resources()}
 
 
-def receipt(event, **fields):
-    with (STATE / 'receipts.jsonl').open('a') as stream:
+def receipt(slot, event, **fields):
+    state = slot_paths(slot)[2]
+    with (state / 'receipts.jsonl').open('a') as stream:
         stream.write(json.dumps({'at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d(%a) %H:%M:%S UTC'),
-                                 'event': event, **fields}) + '\n')
+                                 'slot': slot, 'event': event, **fields}) + '\n')
 
 
-def clean():
-    result = call(['systemctl', 'stop', SERVICE], timeout=40)
-    pid = call(['systemctl', 'show', SERVICE, '-p', 'MainPID', '--value']).stdout.strip()
-    cg = call(['systemctl', 'show', SERVICE, '-p', 'ControlGroup', '--value']).stdout.strip()
-    cgfile = pathlib.Path('/sys/fs/cgroup' + cg) / 'cgroup.procs' if cg else None
-    if result.returncode or active() or pid != '0' or (cgfile and cgfile.exists() and cgfile.read_text().strip()):
-        raise RuntimeError('cleanup lease absent')
+def validate_slot_ownership(slot):
+    JOB, RUNNER, state, SERVICE = slot_paths(slot)
+    for parent in (JOB.parent, RUNNER.parent, state):
+        if parent.is_symlink() or parent.stat().st_uid != 0:
+            raise RuntimeError('slot ownership differs')
     if JOB.is_symlink() or (JOB.exists() and JOB.stat().st_uid != 0):
         raise RuntimeError('scratch ownership differs')
+
+
+def clean(slot):
+    JOB, RUNNER, state, SERVICE = slot_paths(slot)
+    validate_slot_ownership(slot)
+    result = call(['systemctl', 'stop', SERVICE], timeout=40)
+    pid = call(['systemctl', 'show', SERVICE, '-p', 'MainPID', '--value']).stdout.strip()
+    group = call(['systemctl', 'show', SERVICE, '-p', 'ControlGroup', '--value'])
+    cg = group.stdout.strip()
+    cgfile = pathlib.Path('/sys/fs/cgroup' + cg) / 'cgroup.procs' if cg else None
+    if result.returncode or group.returncode or active(slot) or pid != '0' or (cgfile and (not cgfile.exists() or cgfile.read_text().strip())):
+        raise RuntimeError('cleanup lease absent')
     if JOB.exists():
         shutil.rmtree(JOB)
     JOB.mkdir(mode=0o750)
@@ -82,19 +119,29 @@ def clean():
         os.chown(part, ACCOUNT.pw_uid, ACCOUNT.pw_gid)
     for name in ('.runner', '.credentials', '.credentials_rsaparams', '.env', '.path'):
         (RUNNER / name).unlink(missing_ok=True)
-    receipt('cleanup-after', mainPid=pid, credentialsRemoved=all(not (RUNNER / name).exists() for name in ('.runner', '.credentials', '.credentials_rsaparams', '.env', '.path')), scratchEmpty=all(not any((JOB / x).iterdir()) for x in ('work', 'home', 'diag', 'tmp', 'toolcache', 'browsers')))
+    receipt(slot, 'cleanup-after', mainPid=pid, credentialsRemoved=all(not (RUNNER / name).exists() for name in ('.runner', '.credentials', '.credentials_rsaparams', '.env', '.path')), scratchEmpty=all(not any((JOB / x).iterdir()) for x in ('work', 'home', 'diag', 'tmp', 'toolcache', 'browsers')))
 
 
-def register(token):
-    if active():
+def register(token, slot):
+    JOB, RUNNER, state, SERVICE = slot_paths(slot)
+    if active(slot):
         raise RuntimeError('P3 runner already active')
     if not isinstance(token, str) or not 10 < len(token) < 256 or not token.isalnum():
         raise RuntimeError('invalid registration input')
-    clean()
-    if snapshot()['freeBytes'] < 30 * 1024**3:
+    clean(slot)
+    status = snapshot()
+    if status['freeBytes'] < 30 * 1024**3:
         raise RuntimeError('low-water; 30GiB required')
+    memory = int(status['resources']['jcvextras.slice']['MemoryCurrent'])
+    busy = sum(row['active'] for row in status['slots'].values())
+    used = max(memory, busy * SLOT_PEAK_BYTES)
+    if memory < 0 or used + SLOT_PEAK_BYTES + RESERVE_BYTES > SLICE_MAX_BYTES:
+        raise RuntimeError('P3 slice memory headroom absent')
+    if status['active'] and any(status['resources'][unit]['ActiveState'] not in ('inactive', 'failed')
+                                for unit in ('jcv-p2-ci-runner.service', 'jcv-p4-ci-runner.service')):
+        raise RuntimeError('P3 second slot deferred for peer')
     # stdin -> config environment, never argv, file, log, or response.
-    result = call(['/bin/bash', str(BASE / 'p3-register.sh')], cwd=RUNNER, input=token + '\n', timeout=120)
+    result = call(['/bin/bash', str(BASE / 'p3-register.sh'), slot], cwd=RUNNER, input=token + '\n', timeout=120)
     if result.returncode:
         raise RuntimeError('P3 registration failed rc=' + str(result.returncode))
     for path in (JOB / 'diag').iterdir():
@@ -105,13 +152,14 @@ def register(token):
         if path.exists():
             os.chown(path, 0, ACCOUNT.pw_gid)
             path.chmod(0o640)
-    if call(['systemctl', 'start', SERVICE]).returncode or not active():
+    if call(['systemctl', 'start', SERVICE]).returncode or not active(slot):
         raise RuntimeError('P3 service start failed')
-    receipt('registered', name='jcv-ci-1-p3', labels=['self-hosted', 'jcv-ci-1', 'jcv-podcast'])
+    receipt(slot, 'registered', name='jcv-ci-1-p3-' + slot, labels=['self-hosted', 'jcv-ci-1', 'jcv-podcast'])
 
 
-def audit():
-    if active():
+def audit(slot):
+    JOB, RUNNER, state, SERVICE = slot_paths(slot)
+    if active(slot):
         raise RuntimeError('audit requires inactive P3 lease')
     # Use the actual service sandbox, including mount/proc isolation.
     probe = '''
@@ -132,13 +180,17 @@ checks['noP1CacheEnvironment']='GIT_ALTERNATE_OBJECT_DIRECTORIES' not in os.envi
 checks['noSecretsEnvironment']=not any(x in os.environ for x in ['GH_TOKEN','GITHUB_TOKEN','GOOGLE_APPLICATION_CREDENTIALS'])
 print(json.dumps(checks));raise SystemExit(0 if all(checks.values()) else 2)
 '''
+    probe = probe.replace('/srv/jcv-p3-ci/job', str(JOB))
+    siblings = [str(path) for other in SLOTS if other != slot for path in slot_paths(other)[:2]]
+    probe = probe.replace("'/home',", ','.join(repr(path) for path in siblings) + ",'/home',")
     # Read the runner's actual sandbox properties; audit must not drift from the unit.
-    properties = {'User', 'Group', 'NoNewPrivileges', 'ProtectSystem', 'ProtectHome', 'PrivateTmp',
+    properties = {'User', 'Group', 'WorkingDirectory', 'NoNewPrivileges', 'ProtectSystem', 'ProtectHome', 'PrivateTmp',
                   'PrivateDevices', 'PrivateIPC', 'TemporaryFileSystem', 'ProtectProc', 'ProcSubset',
                   'RestrictAddressFamilies', 'InaccessiblePaths', 'ReadWritePaths', 'UMask',
-                  'MemoryHigh', 'MemoryMax', 'AllowedCPUs', 'TasksMax', 'UnsetEnvironment', 'Slice', 'CPUQuota', 'CPUWeight'}
-    args = ['systemd-run', '--quiet', '--wait', '--collect', '--pipe', '--unit=jcv-p3-ci-audit']
-    for line in (BASE / 'jcv-p3-ci-runner.service').read_text().splitlines():
+                  'ProtectKernelTunables', 'SystemCallFilter', 'BindPaths', 'BindReadOnlyPaths', 'MemoryHigh', 'MemoryMax', 'AllowedCPUs', 'TasksMax', 'UnsetEnvironment', 'Slice', 'CPUQuota', 'CPUWeight'}
+    args = ['systemd-run', '--quiet', '--wait', '--collect', '--pipe', '--unit=jcv-p3-ci-audit-' + slot]
+    for line in (BASE / 'jcv-p3-ci-runner@.service').read_text().splitlines():
+        line = line.replace('%i', slot)
         key, separator, value = line.partition('=')
         if separator and key in properties:
             args.append('--property=' + line)
@@ -151,14 +203,35 @@ print(json.dumps(checks));raise SystemExit(0 if all(checks.values()) else 2)
     checks = json.loads(result.stdout)
     checks['shmDidNotEscapeToHost'] = not pathlib.Path('/dev/shm/p3-job-isolation-probe').exists()
     second = args.copy()
-    second[second.index('--unit=jcv-p3-ci-audit')] = '--unit=jcv-p3-ci-audit-next'
+    second[second.index('--unit=jcv-p3-ci-audit-' + slot)] = '--unit=jcv-p3-ci-audit-next-' + slot
     second[-1] = "import pathlib;raise SystemExit(2 if pathlib.Path('/dev/shm/p3-job-isolation-probe').exists() else 0)"
     checks['nextJobCannotSeePreviousShm'] = call(second, timeout=30).returncode == 0
     if not all(checks.values()):
         raise RuntimeError('P3 shared-memory audit failed')
-    clean()
-    receipt('sandbox-audit', checks=checks)
+    clean(slot)
+    receipt(slot, 'sandbox-audit', checks=checks)
     return checks
+
+
+def poll_slots(was_active):
+    for slot in SLOTS:
+        if slot in SLOT_ERRORS:
+            continue
+        try:
+            now_active = active(slot)
+            if was_active[slot] and not now_active:
+                receipt(slot, 'runner-ended')
+                clean(slot)
+            fs = os.statvfs(STATE)
+            if now_active and fs.f_bavail * fs.f_frsize < 15 * 1024**3:
+                receipt(slot, 'low-water-stop')
+                clean(slot)
+                now_active = False
+            was_active[slot] = now_active
+        except Exception as error:
+            # Keep the shared P2 transport alive. P3 status makes its controller
+            # set the existing P3-only HOLD; recovery requires owner action.
+            SLOT_ERRORS[slot] = type(error).__name__
 
 
 def main():
@@ -166,6 +239,9 @@ def main():
     attrs = termios.tcgetattr(fd)
     attrs[3] &= ~(termios.ECHO | termios.ECHONL)
     termios.tcsetattr(fd, termios.TCSANOW, attrs)
+    echo_off = not (termios.tcgetattr(fd)[3] & (termios.ECHO | termios.ECHONL))
+    if not echo_off:
+        raise RuntimeError('serial echo remains enabled')
     p2 = None
     if pathlib.Path('/opt/jcv-p2-ci/p2-guest.py').exists():
         spec = importlib.util.spec_from_file_location('fixed_p2_guest', '/opt/jcv-p2-ci/p2-guest.py')
@@ -177,14 +253,22 @@ def main():
         if p2.call([str(p2.RUNNER / 'bin/Runner.Listener'), '--commit']).stdout.strip() != COMMIT:
             raise RuntimeError('P2 runner commit differs')
     p2_was_active = False
-    clean()
-    # Validate binary before any low-privilege listener shares diagnostic files.
-    if call([str(RUNNER / 'bin/Runner.Listener'), '--version']).stdout.strip() != VERSION:
-        raise RuntimeError('P3 runner version differs')
-    if call([str(RUNNER / 'bin/Runner.Listener'), '--commit']).stdout.strip() != COMMIT:
-        raise RuntimeError('P3 runner commit differs')
+    # Installer requires a quiet legacy unit before changing the layout.
+    legacy = call(['systemctl', 'show', 'jcv-p3-ci-runner.service', '-p', 'ActiveState', '--value'])
+    if legacy.returncode or legacy.stdout.strip() not in ('inactive', 'failed'):
+        raise RuntimeError('legacy P3 runner not quiet')
+    for slot in SLOTS:
+        try:
+            clean(slot)
+            runner = slot_paths(slot)[1]
+            if call([str(runner / 'bin/Runner.Listener'), '--version']).stdout.strip() != VERSION:
+                raise RuntimeError('P3 runner version differs')
+            if call([str(runner / 'bin/Runner.Listener'), '--commit']).stdout.strip() != COMMIT:
+                raise RuntimeError('P3 runner commit differs')
+        except Exception as error:
+            SLOT_ERRORS[slot] = type(error).__name__
     buffer = b''
-    was_active = False
+    was_active = {slot: False for slot in SLOTS}
     while True:
         if p2 is not None:
             p2_active = p2.active()
@@ -196,15 +280,7 @@ def main():
                 p2.clean()
                 p2_active = False
             p2_was_active = p2_active
-        now_active = active()
-        if was_active and not now_active:
-            receipt('runner-ended')
-            clean()
-        if now_active and snapshot()['freeBytes'] < 15 * 1024**3:
-            receipt('low-water-stop')
-            clean()
-            now_active = False
-        was_active = now_active
+        poll_slots(was_active)
         # P1's existing supervisor owns VM idle30 poweroff and observes all Workers.
         if not select.select([fd], [], [], 5)[0]:
             continue
@@ -238,14 +314,17 @@ def main():
                     continue
                 op = request.get('op')
                 checks = None
+                if op in ('register', 'audit') and SLOT_ERRORS:
+                    raise RuntimeError('P3 slots require owner recovery')
                 if op == 'register':
-                    register(request.get('token'))
-                    was_active = True
+                    slot = request.get('slot')
+                    register(request.get('token'), slot)
+                    was_active[slot] = True
                 elif op == 'audit':
-                    checks = audit()
+                    checks = audit(request.get('slot'))
                 elif op != 'status':
                     raise RuntimeError('unsupported operation')
-                response = {'ok': True, **snapshot()}
+                response = {'ok': True, **snapshot(), 'echoOff': echo_off}
                 if checks is not None:
                     response['checks'] = checks
             except Exception as error:

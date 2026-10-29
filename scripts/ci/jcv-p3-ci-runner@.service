@@ -1,0 +1,49 @@
+[Unit]
+Description=P3 slot %i one-job ephemeral runner (jcv-podcast only)
+After=network-online.target jcv-ci-network.service jcv-p3-ci-network.service
+Requires=jcv-ci-network.service jcv-p3-ci-network.service
+[Service]
+User=jcvp3ci
+Group=jcvp3ci
+WorkingDirectory=/opt/jcv-p3-ci/slots/%i/runner
+ExecStart=/opt/jcv-p3-ci/slots/%i/runner/bin/Runner.Listener run --once
+Environment=HOME=/srv/jcv-p3-ci/slots/%i/job/home
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=RUNNER_TOOL_CACHE=/srv/jcv-p3-ci/slots/%i/job/toolcache
+Environment=AGENT_TOOLSDIRECTORY=/srv/jcv-p3-ci/slots/%i/job/toolcache
+Environment=TMPDIR=/srv/jcv-p3-ci/slots/%i/job/tmp
+Environment=TMP=/srv/jcv-p3-ci/slots/%i/job/tmp
+Environment=TEMP=/srv/jcv-p3-ci/slots/%i/job/tmp
+Environment=PLAYWRIGHT_BROWSERS_PATH=/srv/jcv-p3-ci/slots/%i/job/browsers
+Environment=CI=true
+Environment=TZ=Asia/Taipei
+UnsetEnvironment=GIT_ALTERNATE_OBJECT_DIRECTORIES GITHUB_TOKEN GH_TOKEN GOOGLE_APPLICATION_CREDENTIALS
+KillMode=control-group
+TimeoutStopSec=30
+RuntimeMaxSec=50min
+SendSIGKILL=yes
+MemoryAccounting=yes
+MemoryHigh=2G
+MemoryMax=3G
+AllowedCPUs=6-7
+Slice=jcvextras.slice
+CPUWeight=10
+TasksMax=4096
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+TemporaryFileSystem=/dev/shm:rw,nosuid,nodev,noexec,size=256M,mode=1777
+ProtectProc=invisible
+ProcSubset=all
+ProtectKernelTunables=yes
+SystemCallFilter=~@debug
+RestrictAddressFamilies=AF_UNIX AF_INET
+InaccessiblePaths=-/srv/jcv-ci -/var/lib/jcv-ci -/opt/jcv-ci -/srv/jcv-p2-ci -/var/lib/jcv-p2-ci -/opt/jcv-p2-ci -/srv/jcv-p4-ci -/var/lib/jcv-p4-ci -/opt/jcv-p4-ci /run/user /dev/mqueue
+ReadWritePaths=/srv/jcv-p3-ci/slots/%i/job
+UMask=0077
+TemporaryFileSystem=/srv/jcv-p3-ci/slots:ro /opt/jcv-p3-ci/slots:ro
+BindPaths=/srv/jcv-p3-ci/slots/%i/job
+BindReadOnlyPaths=/opt/jcv-p3-ci/slots/%i/runner
