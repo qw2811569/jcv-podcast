@@ -1,0 +1,82 @@
+"""Read-only Apps adapter. A full bounded page is never proof of completeness."""
+import sys
+sys.dont_write_bytecode = True
+import base64, importlib.util, re
+from pathlib import Path
+
+ALLOWED = {'google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch'}
+FLAGS = ('has_more', 'hasMore', 'incomplete', 'incompleteSearch', 'next_page_token',
+         'nextPageToken', 'next_cursor', 'nextCursor')
+
+
+def app_server():
+    source = Path(__file__).parent / 'drive-session/readonly-apps-client.py'
+    spec = importlib.util.spec_from_file_location('readonly_apps_client', source)
+    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+    return module.AppServer()
+
+
+class NativeDrive:
+    def __init__(self, client=None):
+        self.client = client if client is not None else app_server()
+        try:
+            self.client.open()
+            self.tools = {}
+            for server in self.client.inventory():
+                if server.get('name') != 'codex_apps': continue
+                values = server.get('tools', {})
+                for tool in values.values() if isinstance(values, dict) else values:
+                    if isinstance(tool, dict) and tool.get('name') in ALLOWED:
+                        self.tools[tool['name']] = tool
+            if set(self.tools) != ALLOWED: raise ValueError('READONLY_TOOLS_UNAVAILABLE')
+            schema = self.tools['google_drive.list_folder'].get('inputSchema', self.tools['google_drive.list_folder'].get('input_schema', {}))
+            props = schema.get('properties', {})
+            top = props.get('top_k', {})
+            # 07c proved this exact schema. A changed/unknown contract needs review.
+            if (set(props) != {'url', 'top_k'} or top.get('type') != 'integer'
+                or type(top.get('default')) is not int or top['default'] != 100
+                or 'Maximum number of items to scan' not in top.get('description', '')):
+                raise ValueError('LIST_SCHEMA_UNVERIFIED')
+            self.page_limit = top['default']
+        except BaseException:
+            self.client.close(); raise
+
+    def tool(self, name, arguments):
+        if name not in ALLOWED: raise ValueError('READONLY_TOOL_ALLOWLIST')
+        result = self.client.rpc('mcpServer/tool/call', {'threadId': self.client.thread_id,
+            'server': 'codex_apps', 'tool': name, 'arguments': arguments}, timeout=60)
+        if result.get('isError'): raise ValueError('DRIVE_TOOL_ERROR')
+        value = result.get('structuredContent')
+        if not isinstance(value, dict): raise ValueError('DRIVE_RESPONSE_NOT_STRUCTURED')
+        return value
+
+    def listing(self, ident, page_token=None):
+        if page_token is not None: raise ValueError('CURSOR_UNSUPPORTED')
+        if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident): raise ValueError('INVALID_FOLDER_ID')
+        value = self.tool('google_drive.list_folder', {'url': 'https://drive.google.com/drive/folders/' + ident,
+                                                     'top_k': self.page_limit})
+        if not isinstance(value.get('files'), list): raise ValueError('LIST_INVALID_ROWS')
+        if len(value['files']) >= self.page_limit: raise ValueError('LIST_LIMIT_REACHED')
+        if any(value.get(flag) for flag in FLAGS): raise ValueError('LIST_INCOMPLETE')
+        if any(not isinstance(row, dict) for row in value['files']): raise ValueError('LIST_INVALID_ROWS')
+        return {**value, 'next_page_token': None}
+
+    def metadata(self, ident):
+        return self.tool('google_drive.get_file_metadata', {'fileId': ident})
+
+    def raw(self, meta):
+        if meta.get('mime_type', '').startswith('application/vnd.google-apps.'):
+            raise ValueError('NATIVE_DOCUMENT_IS_NOT_ORIGINAL')
+        ident = meta.get('id')
+        if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident): raise ValueError('INVALID_FILE_ID')
+        # Build canonical URLs from validated IDs, never follow retrieved URLs.
+        value = self.tool('google_drive.fetch', {'url': 'https://drive.google.com/file/d/' + ident + '/view',
+                                                'download_raw_file': True, 'include_base64': True})
+        encoded = value.get('b64_string')
+        if not isinstance(encoded, str) or len(encoded) > 6*1024*1024: raise ValueError('RAW_BYTES_MISSING_OR_LIMIT')
+        raw = base64.b64decode(encoded, validate=True)
+        if len(raw) > 4*1024*1024 or type(value.get('file_size_bytes')) is not int or len(raw) != value['file_size_bytes']:
+            raise ValueError('RAW_SIZE_MISMATCH_OR_LIMIT')
+        return raw
+
+    def close(self): return self.client.close()

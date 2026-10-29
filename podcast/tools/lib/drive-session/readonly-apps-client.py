@@ -1,0 +1,90 @@
+import sys
+sys.dont_write_bytecode=True
+#!/usr/bin/env python3
+"""Existing EP67 read-only app-server transport, promoted without an auth-file reader."""
+from pathlib import Path
+import argparse, datetime, hashlib, json, os, selectors, subprocess, time
+
+class AppServer:
+    def __init__(self):
+        self.argv = ['/home/chenkuichen/.local/bin/codex', 'app-server', '--stdio']
+        self.process = subprocess.Popen(self.argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.selector = selectors.DefaultSelector()
+        self.selector.register(self.process.stdout, selectors.EVENT_READ, 'stdout')
+        self.selector.register(self.process.stderr, selectors.EVENT_READ, 'stderr')
+        self.buffer, self.pending, self.sequence = b'', {}, 0
+        self.stderr_bytes, self.server_requests_declined, self.requests = 0, [], []
+        self.closed = None
+    def rpc(self, method, params, timeout=25):
+        self.sequence += 1
+        ident = self.sequence
+        self.process.stdin.write((json.dumps({'id': ident, 'method': method, 'params': params}) + '\n').encode())
+        self.process.stdin.flush()
+        self.requests.append({'id': ident, 'method': method})
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if ident in self.pending:
+                message = self.pending.pop(ident)
+                if 'error' in message:
+                    raise RuntimeError('RPC_ERROR_CODE_' + str(message['error'].get('code')))
+                return message['result']
+            for key, _ in self.selector.select(min(.5, max(0, deadline-time.monotonic()))):
+                data = os.read(key.fileobj.fileno(), 65536)
+                if not data:
+                    self.selector.unregister(key.fileobj)
+                    continue
+                if key.data == 'stderr':
+                    self.stderr_bytes += len(data)
+                    continue
+                self.buffer += data
+                if len(self.buffer) > 20*1024*1024:
+                    raise RuntimeError('BOUNDED_METADATA_BUFFER_EXCEEDED')
+                while b'\n' in self.buffer:
+                    line, self.buffer = self.buffer.split(b'\n', 1)
+                    try: row = json.loads(line)
+                    except ValueError: continue
+                    if 'id' in row and ('result' in row or 'error' in row):
+                        self.pending[row['id']] = row
+                    elif 'id' in row:
+                        handler = getattr(self, 'server_request_handler', None)
+                        answer = handler(row) if callable(handler) else None
+                        if answer is None:
+                            self.server_requests_declined.append(row.get('method'))
+                            answer = {'error': {'code': -32601, 'message': 'Read-only client declines authorization requests'}}
+                        self.process.stdin.write((json.dumps({'id': row['id'], **answer}) + '\n').encode())
+                        self.process.stdin.flush()
+        raise RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')
+    def open(self):
+        self.rpc('initialize', {'clientInfo': {'name': 'jcv_p3_drive_schema_inventory', 'title': 'JCV read-only connector schema inventory', 'version': '1'}, 'capabilities': {'experimentalApi': True, 'explicitGatewayOauth': True, 'requestAttestation': False}})
+        self.process.stdin.write(b'{"method":"initialized","params":{}}\n')
+        self.process.stdin.flush()
+        result = self.rpc('thread/start', {'ephemeral': True, 'cwd': str(Path.cwd()), 'approvalPolicy': 'never', 'sandbox': 'read-only', 'experimentalRawEvents': False, 'serviceName': 'jcv-p3-drive-schema-readonly'})
+        thread = result.get('thread', {})
+        if thread.get('ephemeral') is not True or not thread.get('id'):
+            raise RuntimeError('EPHEMERAL_THREAD_NOT_CONFIRMED')
+        self.thread_id = thread['id']
+        return self
+    def inventory(self):
+        rows, cursor = [], None
+        for _ in range(3):
+            args = {'threadId': self.thread_id, 'detail': 'toolsAndAuthOnly', 'limit': 50}
+            if cursor: args['cursor'] = cursor
+            result = self.rpc('mcpServerStatus/list', args, timeout=30)
+            rows.extend(result.get('data', []))
+            cursor = result.get('nextCursor')
+            if not cursor: return rows
+        raise RuntimeError('INVENTORY_PAGINATION_INCOMPLETE')
+    def close(self):
+        if self.closed is not None: return self.closed
+        try: self.process.stdin.close()
+        except OSError: pass
+        shutdown = 'EOF_NATURAL_EXIT'
+        try: self.process.wait(timeout=4)
+        except subprocess.TimeoutExpired:
+            self.process.terminate()
+            self.process.wait(timeout=4)
+            shutdown = 'OWN_CHILD_TERMINATED_AFTER_EOF_WAIT'
+        self.selector.close()
+        self.closed = {'pid': self.process.pid, 'exit': self.process.returncode, 'shutdown': shutdown, 'reaped': True}
+        return self.closed
+

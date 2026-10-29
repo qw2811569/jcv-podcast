@@ -3,9 +3,9 @@
 
 Adapter: metadata(id), raw(metadata), listing(folder_id, page_token=None).
 Listing returns files and next_page_token. Tests replay exact EP67 originals;
-synthetic declarations are NOT a native Claude producer witness. The current
-Apps list_folder has no cursor parameter: CLI native wiring remains STOPPED
-until the release owner provides an adapter that proves complete enumeration.
+synthetic declarations are NOT a native Claude producer witness. The native
+Apps adapter accepts only a schema-verified, strictly under-limit listing
+without incomplete flags; saturated/unknown listings STOP.
 No writer is invoked here. ready_receipts reports newly selected receipts;
 consumer acknowledgement / delivery recovery belongs to ticket 07.
 """
@@ -180,13 +180,19 @@ def main(argv=None, drive=None):
     parser.add_argument('--output-root',required=True,type=Path)
     parser.add_argument('--state-root',required=True,type=Path)
     args = parser.parse_args(argv)
+    owned = drive is None
     try:
-        if drive is None: raise RuntimeError('NATIVE_PAGINATION_ADAPTER_UNAVAILABLE: OFFLINE_ONLY')
+        if owned:
+            adapter_spec = importlib.util.spec_from_file_location('drive_native_adapter', Path(__file__).parent/'lib/drive-native-adapter.py')
+            adapter = importlib.util.module_from_spec(adapter_spec); adapter_spec.loader.exec_module(adapter)
+            drive = adapter.NativeDrive()
         print(json.dumps(discover(args.episode,args.output_root,args.state_root,drive),ensure_ascii=False))
         return 0
     except Exception as error:
         print(json.dumps({'status':'STOPPED','error':str(error),'kind':type(error).__name__}))
         return 2
+    finally:
+        if owned and drive is not None: drive.close()
 
 
 if __name__ == '__main__': sys.exit(main())
