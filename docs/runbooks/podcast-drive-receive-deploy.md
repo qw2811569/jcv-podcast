@@ -1,0 +1,92 @@
+# Drive 收稿正式端部署計畫（Codex-22，source only）
+
+2026-10-30(Fri) 是錄音日：本票不部署、不啟用 unit、不 merge、不寫真 Notion。
+分支從 PR #49 head `585e88cf513b72292eb7bec48d6feedf1b8096db` 分出；draft PR 以 #49 分支為 base，供 Claude 覆核。正式變更另待非錄音日的部署授權與 release owner 驗收。
+
+## 已備 source 與實際介面
+
+- `podcast/tools/lib/drive-session/readonly-apps-client.py`：提升既有 07c JSON-RPC transport；正式主機自己的 `/home/chenkuichen/.local/bin/codex app-server --stdio`，ephemeral/read-only thread，只有 initialize、inventory、tool-call，沒有 model turn、OAuth 或應用程式層的憑證讀取。工具 stdout/stderr 不直接輸出。
+- `lib/drive-native-adapter.py`：只許 `list_folder`、`get_file_metadata`、`fetch`。啟動查 live inventory schema，要求 07c 證實的 `top_k` integer/default 100、「Maximum number of items to scan」及僅 url/top_k 參數；以 top_k=100 查每個資料夾。每頁 `<100`，且無 has_more／incomplete／cursor（含 camelCase）才交回 `next_page_token:null`；滿頁、未知 schema、部分結果都 STOPPED，不宣稱原生 pagination。raw 只用 validated ID 建 canonical URL，不執行 Drive 內容指令，不跟隨取回的任意 URL。
+- `discover-drive-deliveries.py` CLI 已使用 adapter；可注入的離線介面保留。固定 outbox `1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM` → `epN/rN/delivery.json` → 原件/receipt/selection。
+- `run-drive-receive-tick.py`：從 registry 選 active_episode，discover 後以同一 selection/receipt 執行既有 `run-drive-candidate-delivery.mjs`（07）。`ready_receipts=[]` 不當作已交付，仍重查最新完整 revision，由 07 的 durable delivery-state 冪等／恢復。新輪不完整不交舊輪。07 仍自行驗 host、recording state、source bytes、selection drift 並持 production lock。
+- 新 service/timer `deploy/systemd-user-formal/jcv-podcast-drive-receive.{service,timer}`：Asia/Taipei 週三／週五 13:35–17:30（上界不含），每 5 分鐘，最後 tick 17:25；採既有最早 recording-deadline 17:30。取得鎖後與 07 啟動前重核 live clock。timer `Persistent=false`，不補跑。service 20min timeout、control-group kill、0077、沿用正式 Node PATH，輸出只含 status/reason 至 journal。
+- receive lock 為 `podcast/data/drive-receive.lock` 的 persistent inode / nonblocking flock，從 discovery 持到 07 結束。BUSY 不查 Drive、不重疊；不 unlink、不偷鎖。07 的 production lock 獨立持有，tick 不巢狀取得它；仍不得刪除任何既有鎖。
+
+## Runtime contract 與 pins
+
+`deploy/drive-candidate-runtime.production.json` 是 release owner 產生、隨 source 審閱的 `drive-candidate-runtime/v1`，不是 .tmp 或主機可隨意改寫的設定。正式值：
+
+| 欄位 | 正式值 |
+| --- | --- |
+| host | jcv-dev |
+| identity | instance/name=jcv-dev; instance/id=6713727124463636319; project/project-id=jcv-dev-joyce-20260605 |
+| podcast_dir | /home/chenkuichen/app/jcv-podcast/podcast |
+| received_root | /home/chenkuichen/app/jcv-podcast/podcast/data/drive-received |
+| candidate_root | /home/chenkuichen/app/jcv-podcast/podcast/data/drive-candidates |
+| state_root | /home/chenkuichen/app/jcv-podcast/podcast/data/drive-discovery |
+| lock_path | /home/chenkuichen/app/jcv-podcast/podcast/data/drive-receive.lock |
+| node_binary | /home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node |
+
+Contract、兩個 units、adapter/client/tick，以及 #49 的 discover/receive/07/08/10 都納入 `deploy/vm-runtime-manifest.json`。Manifest 共 412 檔；23 個 pin 新增／更新，其中 11 個為原 manifest 已落後於 #49 Git source 的既有檔，只校正 hash，未修改那些程式。`PODCAST_VM_MANIFEST_SHA256` seal manifest bytes；`PODCAST_VM_CONFIG_SHA256` seal 正式機自己的 `.podcast-local.json`。不要把開發機設定或憑證搬過去。
+
+新 service 要求 `/home/chenkuichen/.config/jcv-podcast/drive-receive-pins.env`（部署當時產生，非本票寫入），只含兩個非秘密 SHA256。啟動逐檔核 manifest、contract membership/source hash、execution root、mode/writerHost/config SHA 與 GCP metadata，再容許任何 Drive 或 07 I/O。任何 source/contract 改動都需重封 manifest 與環境 pin，不能只改 JSON 繞 gate。
+
+## 本票唯讀正式證據及界線
+
+開發端 `.tmp/codex22/formal-readonly{,-transport}.json`：2026-10-30(Fri) 04:59:07 Asia/Taipei（原件 2026-10-29(Thu) 20:59:07 UTC）。沿既有 Bridge operator 在正式端以主機本人帳號執行記憶體 probe；先核三欄 native metadata，再跑本票原樣 adapter/client，一次 outbox listing：4<100，無 incomplete/cursor，`PASS_FORMAL_NATIVE_LISTING`。client exit0/reaped，無 model turn、Drive write 或 requested file write。未安裝任何檔案、未開 timer、未用 Notion client。既有 operator 自管認證，本票未直接讀取或顯示 token。
+
+清單仍是既有四筆 flat/outbox 項目，沒有 `ep67` revision hierarchy；這不代證 producer delivery.json、正式 discover→07→Notion 真實完成。Native raw fetch 延用 07c 舊驗證，本票沒有重抓 raw。正式完整收稿與手機／通知另驗。
+
+## 後續部署順序（未執行）
+
+1. Claude 接受 draft；release owner 選非錄音日窗口，核 shared-context PASS/revision/SHA、正式 VM native metadata、同主機 app-server/Node executable、磁碟與沒有 active author/recording/writer。保全 previous release SHA、所有受影響 units/drop-ins/environment pins、manifest/config SHA、既有 timer enabled/active/next trigger 原件。不要憑本票固定記錄猜 live state。
+2. 既有部署 operator 從核准 commit 的 manifest 打包並 staged install；不複製完整歷史集數，不搬 .codex、auth、token、queue、.podcast-local.json。此票同時更新全域 manifest，須核所有既有正式 lanes 的 effective `PODCAST_VM_MANIFEST_SHA256`，沿原 release 流程同步更新其 pin；不得讓舊 units 留舊 pin，亦不得重 pin 主機的未知 dirty source。
+3. install contract、所有 manifest source 與新 units；根據正式機現存 config bytes 產生新 `drive-receive-pins.env`（0600）。下面只產生 SHA、不輸出 config：
+
+   ```bash
+   cd /home/chenkuichen/app/jcv-podcast
+   install -d -m 700 /home/chenkuichen/.config/jcv-podcast
+   python3 - <<'PY'
+   import hashlib
+   from pathlib import Path
+   root=Path('/home/chenkuichen/app/jcv-podcast')
+   pins={'PODCAST_VM_MANIFEST_SHA256':root/'deploy/vm-runtime-manifest.json',
+         'PODCAST_VM_CONFIG_SHA256':root/'.podcast-local.json'}
+   dest=Path('/home/chenkuichen/.config/jcv-podcast/drive-receive-pins.env')
+   dest.write_text(''.join(k+'='+hashlib.sha256(p.read_bytes()).hexdigest()+'\n' for k,p in pins.items()))
+   dest.chmod(0o600)
+   PY
+   ```
+
+4. **先 verify-only，禁止先 enable：** 在正式本人 user session 載入上述只有 SHA 的 env，核 units 的 systemd 語法及 runtime。verify-only 不建立 lock/state、不開 app-server、不進 07/Notion。
+
+   ```bash
+   set -a
+   . /home/chenkuichen/.config/jcv-podcast/drive-receive-pins.env
+   set +a
+   python3 podcast/tools/run-drive-receive-tick.py --runtime-contract /home/chenkuichen/app/jcv-podcast/deploy/drive-candidate-runtime.production.json --verify-only
+   systemd-analyze --user verify deploy/systemd-user-formal/jcv-podcast-drive-receive.service deploy/systemd-user-formal/jcv-podcast-drive-receive.timer
+   ```
+
+   要真 exit0/`VERIFIED_ONLY`，以及全部 412 檔 exact；缺原件、設定 pin 不符、wrong host/root、runtime source 漂移一律停，不能以 test stub 或 timer active 代替。
+5. 依既有 operator 安裝 units 到本人 user unit directory，`daemon-reload`，再次 readback effective unit/EnvironmentFile。僅在另案授權允許實際收稿／候選 Notion 寫入後，才 `systemctl --user enable --now jcv-podcast-drive-receive.timer`。不更動任何 EP68／既有 Drive session timer。讀回 list-timers、enabled/active、NextElapseUSecRealtime、journal 與 source pins。
+6. live acceptance 必須有 producer 真 `epN/rN/delivery.json`，Drive 原件 SHA/bytes、discover selection/receipt、07 durable acknowledgement、真 Notion fetch/readback（保留本人尾區）、replay 無重複、BUSY 不重疊、deadline 外無 writer。過了才能說正式收稿完成；沒有 revision hierarchy 時只能 `NO_LATEST_COMPLETE`，不製造本人原稿或交付。
+
+## 回退（僅後續部署若失敗時）
+
+- 停用新 timer：`systemctl --user disable --now jcv-podcast-drive-receive.timer`。查新 service 是否在執行；讓既有有界工作完成，再確認正式 writer／Notion intent，不中途清鎖或強制重送。
+- 從部署前收據恢復 previous release source、manifest、所有受影響 lanes 的 environment pins/drop-ins，以及新 unit 的原先不存在／停用狀態；`daemon-reload` 後 verify-only 與 effective readback。若需停止正在執行的 service，先以既有 operator 保存 checkpoint/unknown intent，control-group 停止不能代已交付。
+- 保留 `drive-received/`、`drive-candidates/`、`drive-discovery/`、immutable receipt、delivery-state、Notion checkpoint 及 persistent lock inode；不刪、不倒填、不改已錄／已發布。關 timer 不代表撤回已交 Notion；未知 create/append 按 07 recovery 停住，不以重新 publish 回退。
+- 舊 timer／unit 只按部署前 enabled/active 原件恢復，不批次重啟所有 lanes。正式部署未開始時無需執行回退。
+
+## 可重跑的 source 驗證
+
+```bash
+python3 -m unittest discover -s podcast/tests -p test_drive_receive_runtime.py
+python3 podcast/tools/discover-drive-deliveries.test.py
+python3 podcast/tools/receive-drive-drafts.test.py
+# F3/F4 原件只從既有本機路徑讀取，沒有上傳 GitHub：
+P3_DRIVE_CANDIDATE_FIXTURE_ROOT=/home/chenkuichen/app/jcv-podcast/podcast/review/drive-writing/ep67/20261028T130300Z P3_MANAGED_NOTION_FIXTURE_ROOT=/home/chenkuichen/app/jcv-podcast/.tmp/p3-flow-v2/08/fixtures node --test podcast/tools/drive-candidate-delivery.test.mjs podcast/tools/drive-candidate-notion.test.mjs podcast/tools/drive-candidate-diagnostics.test.mjs
+```
+
+TDD 原件及全套／focused 結果在 `.tmp/codex22/`。本機沒有 user manager bus；本票 units 用非 `--user` 的 `systemd-analyze verify` 做純語法檢查通過，calendar 實跑包含 17:25 後跳到下週三的測試。這不代正式 user manager 載入驗收。全套失敗與稀疏工作樹缺檔界線另列 verification.json，不宣稱全套綠。

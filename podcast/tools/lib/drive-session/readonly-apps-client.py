@@ -87,4 +87,3 @@ class AppServer:
         self.selector.close()
         self.closed = {'pid': self.process.pid, 'exit': self.process.returncode, 'shutdown': shutdown, 'reaped': True}
         return self.closed
-
