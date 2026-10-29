@@ -198,8 +198,9 @@ class Admission(Offline):
     def test_unknown_resource_fails_closed(self):
         snapshot = state()
         snapshot['resources']['jcvextras.slice']['MemoryCurrent'] = '[not set]'
-        calls, _, warm, _, held = self.exercise(snapshot)
-        self.assertTrue(held)
+        calls, logs, warm, _, held = self.exercise(snapshot)
+        self.assertFalse(held)
+        self.assertIn('p3-capacity-deferred', [r['event'] for r in logs])
         self.assertEqual(warm, [])
         self.assertFalse(any('POST' in c for c in calls))
 

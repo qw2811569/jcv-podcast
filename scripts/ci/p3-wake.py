@@ -141,9 +141,26 @@ def runners(wake):
         page += 1
 
 
+def slice_memory_current(resources):
+    """Unknown counters defer admission; only an inactive, unset slice is zero.
+
+    Kept identical in guest and wake: they execute on separate hosts without
+    importing each other's privileged module or adding a deployment dependency.
+    """
+    row = resources.get('jcvextras.slice', {})
+    value = row.get('MemoryCurrent')
+    if row.get('ActiveState') == 'inactive' and value == '[not set]':
+        return 0
+    if isinstance(value, str) and value.isascii() and value.isdecimal():
+        return int(value)
+    return None
+
+
 def capacity(state):
     resources = state['resources']
-    memory = int(resources['jcvextras.slice']['MemoryCurrent'])
+    memory = slice_memory_current(resources)
+    if memory is None:
+        return False
     busy = sum(row['active'] for row in state['slots'].values())
     used = max(memory, busy * SLOT_PEAK_BYTES)
     if memory < 0 or used + SLOT_PEAK_BYTES + RESERVE_BYTES > SLICE_MAX_BYTES:

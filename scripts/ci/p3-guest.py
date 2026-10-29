@@ -122,6 +122,21 @@ def clean(slot):
     receipt(slot, 'cleanup-after', mainPid=pid, credentialsRemoved=all(not (RUNNER / name).exists() for name in ('.runner', '.credentials', '.credentials_rsaparams', '.env', '.path')), scratchEmpty=all(not any((JOB / x).iterdir()) for x in ('work', 'home', 'diag', 'tmp', 'toolcache', 'browsers')))
 
 
+def slice_memory_current(resources):
+    """Unknown counters defer admission; only an inactive, unset slice is zero.
+
+    Kept identical in guest and wake: they execute on separate hosts without
+    importing each other's privileged module or adding a deployment dependency.
+    """
+    row = resources.get('jcvextras.slice', {})
+    value = row.get('MemoryCurrent')
+    if row.get('ActiveState') == 'inactive' and value == '[not set]':
+        return 0
+    if isinstance(value, str) and value.isascii() and value.isdecimal():
+        return int(value)
+    return None
+
+
 def register(token, slot):
     JOB, RUNNER, state, SERVICE = slot_paths(slot)
     if active(slot):
@@ -132,7 +147,9 @@ def register(token, slot):
     status = snapshot()
     if status['freeBytes'] < 30 * 1024**3:
         raise RuntimeError('low-water; 30GiB required')
-    memory = int(status['resources']['jcvextras.slice']['MemoryCurrent'])
+    memory = slice_memory_current(status['resources'])
+    if memory is None:
+        return 'headroom'
     busy = sum(row['active'] for row in status['slots'].values())
     used = max(memory, busy * SLOT_PEAK_BYTES)
     if memory < 0 or used + SLOT_PEAK_BYTES + RESERVE_BYTES > SLICE_MAX_BYTES:

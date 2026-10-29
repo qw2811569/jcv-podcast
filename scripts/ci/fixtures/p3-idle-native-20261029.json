@@ -1,0 +1,141 @@
+{
+  "ok": true,
+  "at": "2026-10-29(Thu) 09:21:39 UTC",
+  "active": false,
+  "slots": {
+    "1": {
+      "slot": "1",
+      "active": false,
+      "recentReceipts": [
+        {
+          "at": "2026-10-29(Thu) 09:19:17 UTC",
+          "slot": "1",
+          "event": "cleanup-after",
+          "mainPid": "0",
+          "credentialsRemoved": true,
+          "scratchEmpty": true
+        },
+        {
+          "at": "2026-10-29(Thu) 09:19:18 UTC",
+          "slot": "1",
+          "event": "cleanup-after",
+          "mainPid": "0",
+          "credentialsRemoved": true,
+          "scratchEmpty": true
+        }
+      ]
+    },
+    "2": {
+      "slot": "2",
+      "active": false,
+      "recentReceipts": [
+        {
+          "at": "2026-10-29(Thu) 09:19:19 UTC",
+          "slot": "2",
+          "event": "cleanup-after",
+          "mainPid": "0",
+          "credentialsRemoved": true,
+          "scratchEmpty": true
+        }
+      ]
+    }
+  },
+  "slotIds": [
+    "1",
+    "2"
+  ],
+  "slotErrors": {},
+  "freeBytes": 91833995264,
+  "controlSha256": "67ae9b3bfbe7770ebccac9309f01ca54ae2fbc93cdd782637d7d573f65358a2f",
+  "runnerVersion": "2.338.0",
+  "runnerCommit": "197ca027b90de199464dee3bb9ff198a1db60967",
+  "registerWrapperSha256": "1065ea89e174ebe5bb9a2ddacc46671a8f0918f9f904af2a1cffdfbe7961947e",
+  "unitSha256": "c0a3bca4fc347598dcfa58a76ebdaef0a227d247e14ad2c488f8ecd51b6a74ad",
+  "resources": {
+    "jcv-ci-runner.service": {
+      "MainPID": "0",
+      "ControlGroup": "",
+      "MemoryCurrent": "[not set]",
+      "MemoryPeak": "135356416",
+      "CPUUsageNSec": "4353867000",
+      "EffectiveCPUs": "",
+      "CPUWeight": "[not set]",
+      "CPUQuotaPerSecUSec": "infinity",
+      "AllowedCPUs": "0-5",
+      "MemoryMax": "25769803776",
+      "ActiveState": "failed"
+    },
+    "jcv-p2-ci-runner.service": {
+      "MainPID": "0",
+      "ControlGroup": "",
+      "MemoryCurrent": "[not set]",
+      "MemoryPeak": "[not set]",
+      "CPUUsageNSec": "[not set]",
+      "EffectiveCPUs": "",
+      "CPUWeight": "10",
+      "CPUQuotaPerSecUSec": "infinity",
+      "AllowedCPUs": "6-7",
+      "MemoryMax": "4294967296",
+      "ActiveState": "inactive"
+    },
+    "jcv-p4-ci-runner.service": {
+      "MainPID": "0",
+      "ControlGroup": "",
+      "MemoryCurrent": "[not set]",
+      "MemoryPeak": "[not set]",
+      "CPUUsageNSec": "[not set]",
+      "EffectiveCPUs": "",
+      "CPUWeight": "10",
+      "CPUQuotaPerSecUSec": "infinity",
+      "AllowedCPUs": "6-7",
+      "MemoryMax": "4294967296",
+      "ActiveState": "inactive"
+    },
+    "jcvextras.slice": {
+      "ControlGroup": "",
+      "MemoryCurrent": "[not set]",
+      "MemoryPeak": "[not set]",
+      "CPUUsageNSec": "[not set]",
+      "EffectiveCPUs": "",
+      "CPUWeight": "10",
+      "CPUQuotaPerSecUSec": "2s",
+      "AllowedCPUs": "6-7",
+      "MemoryMax": "6442450944",
+      "ActiveState": "inactive"
+    },
+    "jcv-p3-ci-runner@1.service": {
+      "MainPID": "0",
+      "ControlGroup": "",
+      "MemoryCurrent": "[not set]",
+      "MemoryPeak": "[not set]",
+      "CPUUsageNSec": "[not set]",
+      "EffectiveCPUs": "",
+      "CPUWeight": "10",
+      "CPUQuotaPerSecUSec": "infinity",
+      "AllowedCPUs": "6-7",
+      "MemoryMax": "3221225472",
+      "ActiveState": "inactive"
+    },
+    "jcv-p3-ci-runner@2.service": {
+      "MainPID": "0",
+      "ControlGroup": "",
+      "MemoryCurrent": "[not set]",
+      "MemoryPeak": "[not set]",
+      "CPUUsageNSec": "[not set]",
+      "EffectiveCPUs": "",
+      "CPUWeight": "10",
+      "CPUQuotaPerSecUSec": "infinity",
+      "AllowedCPUs": "6-7",
+      "MemoryMax": "3221225472",
+      "ActiveState": "inactive"
+    },
+    "meminfo": {
+      "MemTotal": "32858356 kB",
+      "MemAvailable": "32060640 kB",
+      "SwapTotal": "0 kB",
+      "SwapFree": "0 kB"
+    },
+    "cpuTicks": "cpu  2466 0 1402 133175 1986 0 38 0 0 0"
+  },
+  "echoOff": true
+}
