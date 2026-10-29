@@ -11,4 +11,4 @@
 
 本輪具名執行、原件與還原入口：[storage-cleanup](../../podcast/review/system-completion-2026-10-26/storage-cleanup/)。工作樹移除由Git重建；冷封快照由其中 `restore-cold-snapshots.py ARCHIVE 新目錄` 還原，禁止覆寫既有目錄。
 
-2026-10-29輪：[round-20261029](../../podcast/review/system-completion-2026-10-26/storage-cleanup/round-20261029/README.md)；`retire-round.py preflight` 先列阻點，`apply LABELS.json` 依點名執行並自動重試被依賴擋住的副本。殭屍程序（狀態Z）不持有cwd／fd，不當作使用中；其他讀不到的程序照樣停。
+2026-10-29輪：[round-20261029](../../podcast/review/system-completion-2026-10-26/storage-cleanup/round-20261029/README.md)；`retire-round.py preflight` 先列阻點，`apply LABELS.json` 依點名執行並自動重試被依賴擋住的副本。殭屍程序（狀態Z）不持有cwd／fd，不當作使用中；其他讀不到的程序照樣停。FinMind研究共用閘的 `~/.local/state/jcv-finmind-research/config.json` 以純路徑釘批准source（如 `jcv-podcast.worktrees/research-gate-pinned-61be6aef`），沒有symlink或unit可查，退休前一併當依賴掃描；試行期間不得退休。
