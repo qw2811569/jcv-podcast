@@ -232,3 +232,22 @@ test('CLI keeps self-review optional and returns the durable result without anot
   assert.deepEqual(await runDriveCandidateCli({ ...args, openClient: async () => assert.fail('duplicate client opened') }), result)
   assert.equal(f.mutations.length, writes)
 })
+
+test('T33/T36 candidate delivery persists real warning-only diagnostics of the exact Notion reading version', async t => {
+  const { diagnoseDriveCandidate } = await import('./lib/drive-candidate-diagnostics.mjs')
+  const f = setup(t)
+  const result = await deliverDriveCandidate({ ...f.args, diagnose: diagnoseDriveCandidate })
+  assert.equal(result.status, 'DELIVERED')
+  assert.ok(result.diagnostics, '07 must invoke its diagnose seam and persist the result; candidate delivery alone is not diagnostics delivery')
+  assert.deepEqual(result.diagnostics.source_version, {
+    episode: 'ep67', revision: 2,
+    script_sha256: result.notion.source_version.script_sha256,
+    title_sha256: result.notion.source_version.title_sha256,
+  })
+  assert.equal(result.diagnostics.checks.find(c => c.name === 'receipt-source-version').status, 'PASS')
+  assert.equal(result.diagnostics.checks.find(c => c.name === 'writing-structure').status, 'NOT_RUN')
+  const before = f.mutations.length
+  const replay = await deliverDriveCandidate({ ...f.args, diagnose: diagnoseDriveCandidate })
+  assert.deepEqual(replay.diagnostics, result.diagnostics)
+  assert.equal(f.mutations.length, before)
+})
