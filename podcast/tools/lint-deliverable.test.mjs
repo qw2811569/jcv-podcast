@@ -128,6 +128,42 @@ test('EP58+ 比喻禁用表讀當集 voice 快照；root 增詞不回溯判紅�
   assert.match(blocked.output, /METHOD_SNAPSHOT_CORRUPT/u)
 })
 
+test('EP58+ 錢變貴／新錢規則跟當集 voice 快照走；舊快照不回溯判紅，綁了 R069／R072 才擋', () => {
+  const sha = (file) => crypto.createHash('sha256').update(readFileSync(file)).digest('hex')
+  const frozenDraft = (name, voiceText) => {
+    const podcastDir = path.join(workDir, name)
+    const episodeDir = path.join(podcastDir, 'ep58')
+    mkdirSync(path.join(episodeDir, 'cowork'), { recursive: true })
+    const profile = path.join(podcastDir, 'voice-profile-奎叔.md')
+    writeFileSync(profile, voiceText)
+    const researchBrief = path.join(episodeDir, 'cowork/brief.research.json')
+    writeFileSync(researchBrief, JSON.stringify({ episode: 'ep58', phase: 'research', required_inputs: [{
+      role: 'voice_profile', path: 'voice-profile-奎叔.md', sha256: sha(profile),
+      bytes: statSync(profile).size, producer_lane: 'none',
+    }] }))
+    const briefSha = sha(researchBrief)
+    freezeBoundMethods({ podcastDir, episode: 'ep58', briefSha256: briefSha })
+    writeFileSync(path.join(episodeDir, 'cowork/source-freeze.json'), JSON.stringify({
+      schema_version: 'podcast-source-freeze/v1', episode: 'ep58', brief_research_sha256: briefSha,
+    }))
+    // 根目錄日後補上新規則，不能影響已綁的這一集。
+    writeFileSync(profile, `${voiceText}3. 錢變貴（R069）\n4. 新錢（R072）\n`)
+    return path.join(episodeDir, 'draft.md')
+  }
+  const run = (draft) => {
+    writeFileSync(draft, '新錢先留現金。\n錢變貴了。\n')
+    const result = spawnSync(process.execPath, [linter, draft, '--profile', 'podcast'], { encoding: 'utf8' })
+    return { status: result.status, output: `${result.stdout}${result.stderr}` }
+  }
+  const base = '# Voice\n已用過禁用表: 舊鐘聲(EP20 用)\n'
+  const old = run(frozenDraft('frozen-calque-old', base))
+  assert.equal(old.status, 0, old.output)
+  const bound = run(frozenDraft('frozen-calque-bound', `${base}3. 錢變貴（R069）\n4. 新錢（R072）\n`))
+  assert.equal(bound.status, 1, bound.output)
+  assert.match(bound.output, /\[新錢直譯\].*新錢/u)
+  assert.match(bound.output, /\[英文直譯\].*錢變貴/u)
+})
+
 test('EP55+ 最終交付 linter 同步口吻裁示，不把 Cowork 已放行的自然用詞重新擋下', () => {
   for (const phrase of ['老實說', '坦白講']) {
     const current = lint(`ep55-${phrase}.md`, `${phrase}，訂單增加。\n`, 'podcast')

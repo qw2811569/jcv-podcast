@@ -3,6 +3,14 @@ export function hasForbiddenDash(text) {
   return String(text).includes('——')
 }
 
+// R069／R072 是 2026-10-23 才寫進 voice §8.5 的；當集綁的快照沒有這兩條就不檢查，
+// 免得已凍結的舊集重驗時被新規則回溯判紅。null＝沒有凍結，用現行版（兩條都查）。
+export function calqueRulesFor(voiceProfileText = null) {
+  if (voiceProfileText === null) return { moneyCost: true, newMoney: true }
+  const text = String(voiceProfileText)
+  return { moneyCost: text.includes('R069'), newMoney: text.includes('R072') }
+}
+
 // voice-profile §8.5：只攔本人點名的英文直譯，不把「貴」一概禁用。
 export function findMoneyCostCalque(text) {
   return String(text).replace(/<[^>]*>/gu, '').match(/(?:錢|資金)(?:變得?|更|比較|越來越|愈來愈)貴/u)

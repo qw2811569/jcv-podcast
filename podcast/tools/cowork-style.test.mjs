@@ -4,8 +4,11 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
+import crypto from 'node:crypto'
 import { analyzeCoworkStyle, checkWritingStyle } from './lib/cowork-style.mjs'
-import { publicStyleText } from './lib/public-style-rules.mjs'
+import { calqueRulesFor, publicStyleText } from './lib/public-style-rules.mjs'
+import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
+import { checkStagedContent } from './check-cowork-staged.mjs'
 
 test('口播與標題擋錢變貴類直譯，保留具體利率與估值說法', () => {
   for (const profile of ['script', 'metadata']) {
@@ -215,4 +218,87 @@ test('真 CLI 區分口播與描述免責，EP54 舊稿不追套', t => {
   const old = path.join(root, 'ep54-draft.md')
   fs.writeFileSync(old, '觀念分享，非投資建議。')
   assert.equal(run(old, title).status, 0)
+})
+
+// 已凍結的 ep58：快照是 voiceText，根目錄之後補上 R069／R072。
+function frozenEpisode(t, voiceText) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-frozen-voice-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+  const profile = path.join(root, 'voice-profile-奎叔.md')
+  fs.writeFileSync(profile, voiceText)
+  const researchBrief = path.join(root, 'ep58/cowork/brief.research.json')
+  fs.mkdirSync(path.join(root, 'ep58/cowork/staged'), { recursive: true })
+  fs.writeFileSync(researchBrief, JSON.stringify({ episode: 'ep58', phase: 'research', required_inputs: [{
+    role: 'voice_profile', path: 'voice-profile-奎叔.md', sha256: sha(profile),
+    bytes: fs.statSync(profile).size, producer_lane: 'none',
+  }] }))
+  const briefSha = sha(researchBrief)
+  freezeBoundMethods({ podcastDir: root, episode: 'ep58', briefSha256: briefSha })
+  fs.writeFileSync(path.join(root, 'ep58/cowork/source-freeze.json'), JSON.stringify({
+    schema_version: 'podcast-source-freeze/v1', episode: 'ep58', brief_research_sha256: briefSha,
+  }))
+  fs.writeFileSync(profile, `${voiceText}3. 錢變貴（R069）\n4. 新錢（R072）\n`)
+  return root
+}
+
+const CALQUE_SCRIPT = '新錢先留現金。\n錢變貴了。\n'
+const calqueRules = findings => findings.filter(item => /calque/u.test(item.rule)).map(item => item.rule).sort()
+
+test('錢變貴／新錢檢查跟當集 voice 快照走；現行根目錄 voice 兩條都開', () => {
+  const current = fs.readFileSync(path.join(import.meta.dirname, '..', 'voice-profile-奎叔.md'), 'utf8')
+  assert.deepEqual(calqueRulesFor(current), { moneyCost: true, newMoney: true })
+  assert.deepEqual(calqueRulesFor(), { moneyCost: true, newMoney: true })
+  assert.deepEqual(calqueRulesFor('# 舊版 voice\n'), { moneyCost: false, newMoney: false })
+  assert.deepEqual(calqueRulesFor('§8.5 3. R069'), { moneyCost: true, newMoney: false })
+  assert.equal(analyzeCoworkStyle(CALQUE_SCRIPT, { calques: calqueRulesFor('# 舊版 voice\n') }).ok, true)
+  assert.deepEqual(calqueRules(analyzeCoworkStyle(CALQUE_SCRIPT).findings), ['money-cost-calque', 'new-money-calque'])
+  const style = checkWritingStyle({ episodeNumber: 58, script: CALQUE_SCRIPT, calques: calqueRulesFor('# 舊版 voice\n') })
+  assert.equal(style.errors.some(line => /calque/u.test(line)), false)
+})
+
+test('真 CLI：已凍結舊快照不回溯判紅，綁了 R069／R072 才擋，快照壞了 BLOCKED', t => {
+  const run = (root) => {
+    const file = path.join(root, 'ep58/cowork/staged/broadcast-script.md')
+    fs.writeFileSync(file, CALQUE_SCRIPT)
+    return spawnSync(process.execPath, [path.join(import.meta.dirname, 'check-cowork-style.mjs'), file], { encoding: 'utf8' })
+  }
+  const old = run(frozenEpisode(t, '# Voice\n'))
+  assert.equal(old.status, 0, `${old.stdout}${old.stderr}`)
+  const boundRoot = frozenEpisode(t, '# Voice\n3. 錢變貴（R069）\n4. 新錢（R072）\n')
+  const bound = run(boundRoot)
+  assert.equal(bound.status, 1)
+  assert.deepEqual(calqueRules(JSON.parse(bound.stdout).audits[0].findings), ['money-cost-calque', 'new-money-calque'])
+  const manifest = JSON.parse(fs.readFileSync(path.join(boundRoot, 'ep58/cowork/method-snapshots/manifest.json'), 'utf8'))
+  fs.writeFileSync(path.join(boundRoot, manifest.inputs[0].snapshot_path), '# corrupted\n')
+  const corrupt = run(boundRoot)
+  assert.equal(corrupt.status, 2)
+  assert.match(corrupt.stderr, /COWORK_STYLE_BLOCKED.*METHOD_SNAPSHOT_CORRUPT/u)
+})
+
+test('staged writing 檢查同樣讀當集 voice 快照；快照壞了判紅，不退回現行版', t => {
+  const brief = {
+    episode: 'ep58', episode_number: 58,
+    output_contract: { staged_path: 'ep58/cowork/staged/broadcast-script.md', title_and_description_path: null },
+  }
+  // 其他結構檢查照常報錯；這裡只比對用語規則與快照錯誤。
+  const styleErrors = root => {
+    fs.mkdirSync(path.join(root, 'tools'), { recursive: true })
+    fs.copyFileSync(path.join(import.meta.dirname, 'episode-types.json'), path.join(root, 'tools/episode-types.json'))
+    fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify({ schema_version: 1, active_episode: 'ep58', episodes: {
+      ep57: { episode: 57, air_date: '2026-09-25', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep56', status: 'published', exception: null },
+      ep58: { episode: 58, air_date: '2026-09-30', weekday: 'wed', slot_type: 'wed', previous_published_episode: 'ep57', status: 'in_production', exception: null },
+    } }))
+    return checkStagedContent({ root, brief, phase: 'writing', script: CALQUE_SCRIPT })
+      .errors.filter(line => /calque|style voice-profile/u.test(line))
+  }
+  assert.deepEqual(styleErrors(frozenEpisode(t, '# Voice\n')), [])
+  const boundRoot = frozenEpisode(t, '# Voice\n3. 錢變貴（R069）\n4. 新錢（R072）\n')
+  const bound = styleErrors(boundRoot)
+  assert.equal(bound.length, 2, bound.join('\n'))
+  assert.match(bound[0], /:1 \[new-money-calque\]/u)
+  assert.match(bound[1], /:2 \[money-cost-calque\]/u)
+  const manifest = JSON.parse(fs.readFileSync(path.join(boundRoot, 'ep58/cowork/method-snapshots/manifest.json'), 'utf8'))
+  fs.writeFileSync(path.join(boundRoot, manifest.inputs[0].snapshot_path), '# corrupted\n')
+  assert.match(styleErrors(boundRoot).join('\n'), /style voice-profile 方法快照：METHOD_SNAPSHOT_CORRUPT/u)
 })

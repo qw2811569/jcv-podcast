@@ -21,6 +21,8 @@ import { inspectWednesdayFixedUnits } from './lib/wednesday-sector-board.mjs'
 import { inspectFridayFixedUnits } from './lib/friday-fixed-units.mjs'
 import { COWORK_SELF_REVIEW_FIRST_EPISODE, validateCoworkSelfReview } from './lib/cowork-editorial-review.mjs'
 import { checkWritingStyle } from './lib/cowork-style.mjs'
+import { boundVoiceProfileForEpisode } from './lib/bound-voice-profile.mjs'
+import { calqueRulesFor } from './lib/public-style-rules.mjs'
 import { inspectScriptRepetition } from './lib/script-repetition.mjs'
 
 const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
@@ -351,10 +353,19 @@ export function checkStagedContent({
       root, brief, script, title, research, reviewText, sourceErrors, now, voiceRunner, currentScriptRelative,
     }))
   }
+  // 用語規則跟當集綁的 voice 快照走；快照壞了判紅，不退回現行版。
+  let calques = calqueRulesFor()
+  try {
+    const snapshot = boundVoiceProfileForEpisode({ podcastDir: root, episode: brief.episode })
+    if (snapshot !== null) calques = calqueRulesFor(fs.readFileSync(snapshot, 'utf8'))
+  } catch (error) {
+    errors.push(`style voice-profile 方法快照：${error.message}`)
+  }
   const style = checkWritingStyle({
     episodeNumber: brief.episode_number, script, title,
     scriptPath: brief.output_contract.staged_path,
     titlePath: brief.output_contract.title_and_description_path,
+    calques,
   })
   styleAudit = style.audits
   errors.push(...style.errors)
