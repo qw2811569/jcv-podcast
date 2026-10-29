@@ -108,7 +108,10 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
       diagnostics = { source_version: sourceVersion, warnings: [], checks: [{ name: 'candidate-diagnostics', status: 'ERROR',
         reason: error.message, error: { name: error.name, code: error.code ?? null, message: error.message } }] }
     }
-    if (!isDeepStrictEqual(diagnostics?.source_version, sourceVersion)) fail('DIAGNOSTICS_VERSION_MISMATCH')
+    if (!isDeepStrictEqual(diagnostics?.source_version, sourceVersion)) {
+      diagnostics = { source_version: sourceVersion, warnings: [], checks: [{ name: 'candidate-diagnostics', status: 'ERROR',
+        reason: 'DIAGNOSTICS_VERSION_MISMATCH', reported_source_version: diagnostics?.source_version ?? null }] }
+    }
     const warnings = [...(receipt.warnings ?? [])]
     if (!originals.has(names[2])) warnings.push('MISSING_CANDIDATE_REVIEW')
     await check(true)

@@ -280,10 +280,14 @@ test('integration unexpected checker error is explicit ERROR and does not preven
   assert.equal(result.diagnostics.source_version.script_sha256, result.notion.source_version.script_sha256)
 })
 
-test('integration diagnostic source mismatch stops before external writer', async t => {
+test('integration diagnostic source mismatch records ERROR without blocking valid delivery', async t => {
   const f = setup(t)
-  await assert.rejects(deliverDriveCandidate({ ...f.args, diagnose: () => ({ source_version: { episode: 'ep69' }, checks: [], warnings: [] }) }), /CANDIDATE_DIAGNOSTICS_VERSION_MISMATCH/)
-  assert.equal(f.opens(), 0)
+  const result = await deliverDriveCandidate({ ...f.args, diagnose: () => ({ source_version: { episode: 'ep69' }, checks: [], warnings: [] }) })
+  assert.equal(result.status, 'DELIVERED')
+  assert.equal(result.diagnostics.checks[0].status, 'ERROR')
+  assert.equal(result.diagnostics.checks[0].reason, 'DIAGNOSTICS_VERSION_MISMATCH')
+  assert.deepEqual(result.diagnostics.checks[0].reported_source_version, { episode: 'ep69' })
+  assert.equal(result.diagnostics.source_version.script_sha256, result.notion.source_version.script_sha256)
 })
 
 function nextRevision(f, script = '新版口播正文。') {
