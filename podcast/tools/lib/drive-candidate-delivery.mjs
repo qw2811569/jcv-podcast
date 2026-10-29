@@ -4,7 +4,8 @@ import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { withProductionLock } from './production-lock.mjs'
 import { classifyRecordingState } from './recording-state.mjs'
-import { recordingProjection, syncRecordingNotion } from './notion-recording-delivery.mjs'
+import { syncDriveCandidateNotion } from './drive-candidate-notion.mjs'
+import { diagnoseDriveCandidate } from './drive-candidate-diagnostics.mjs'
 
 const names = ['broadcast-script.md', 'title-and-description.md', 'candidate-review.md']
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
@@ -36,7 +37,7 @@ function durable(file, value) {
 // The caller pins the host/execution root. This module never authenticates or
 // transfers between hosts; tests inject only external identity and Notion I/O.
 export async function deliverDriveCandidate({ receipt, receiptPath, selection, episode, revision,
-  podcastDir, candidateRoot, readIdentity, openClient, save = async () => {}, diagnose }) {
+  podcastDir, candidateRoot, readIdentity, openClient, save = async () => {}, diagnose = diagnoseDriveCandidate }) {
   if (!/^ep[1-9]\d*$/u.test(episode ?? '') || !Number.isSafeInteger(revision) || revision < 0) fail('IDENTITY_INVALID')
   if (receipt?.episode !== episode || receipt.revision !== revision || !Array.isArray(receipt.files)) fail('RECEIPT_IDENTITY')
   if (selection?.episode !== episode || selection.selection_reason !== 'LATEST_COMPLETE'
@@ -89,13 +90,25 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
     const statePath = safe(path.join(target, 'delivery-state.json'))
     const prior = fs.existsSync(statePath) ? JSON.parse(bytes(statePath)) : null
     if (prior && (prior.signature !== signature || prior.episode !== episode || prior.revision !== revision)) fail('ACK_SOURCE_MISMATCH')
+    // Keep one durable page checkpoint across immutable received revisions.
+    const notionPath = safe(path.join(candidateRoot, episode, 'notion-delivery-state.json'))
+    const notionPrior = fs.existsSync(notionPath) ? JSON.parse(bytes(notionPath)) : prior?.notion ?? null
+    if (notionPrior && (notionPrior.episode !== episode
+      || (notionPrior.revision_intent?.revision ?? notionPrior.revision) > revision)) fail('STALE_REVISION')
     await check(true)
     if (prior?.status === 'DELIVERED') return prior
     let state = prior ?? { status: 'PENDING', episode, revision, signature }
     const persist = async next => { await check(true); durable(statePath, next); state = next; await save(next) }
-    const projection = recordingProjection(new TextDecoder('utf-8', { fatal: true }).decode(originals.get(names[0])),
-      new TextDecoder('utf-8', { fatal: true }).decode(originals.get(names[1])))
-    if (projection.episode !== episode) fail('PROJECTION_EPISODE_MISMATCH')
+    const script = new TextDecoder('utf-8', { fatal: true }).decode(originals.get(names[0]))
+    const titleText = new TextDecoder('utf-8', { fatal: true }).decode(originals.get(names[1]))
+    const sourceVersion = { episode, revision, script_sha256: sources[names[0]].sha256, title_sha256: sources[names[1]].sha256 }
+    let diagnostics
+    try { diagnostics = await diagnose({ receipt, script, titleText, podcastDir: root }) }
+    catch (error) {
+      diagnostics = { source_version: sourceVersion, warnings: [], checks: [{ name: 'candidate-diagnostics', status: 'ERROR',
+        reason: error.message, error: { name: error.name, code: error.code ?? null, message: error.message } }] }
+    }
+    if (!isDeepStrictEqual(diagnostics?.source_version, sourceVersion)) fail('DIAGNOSTICS_VERSION_MISMATCH')
     const warnings = [...(receipt.warnings ?? [])]
     if (!originals.has(names[2])) warnings.push('MISSING_CANDIDATE_REVIEW')
     await check(true)
@@ -104,10 +117,13 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
     // Underlying sync persists intent before create and reads back after append.
     const guarded = { call: async (name, args) => { await check(true); return client.call(name, args) } }
     try {
-      const notion = await syncRecordingNotion({ client: guarded, episode, projection, prior: state.notion ?? null,
-        save: async notion => persist({ ...state, notion }),
-        sourceVersion: { script_sha256: sources[names[0]].sha256, title_sha256: sources[names[1]].sha256 } })
-      const result = { status: 'DELIVERED', episode, revision, signature, candidate_path: target, sources, notion,
+      const notion = await syncDriveCandidateNotion({ client: guarded, episode, revision, script, titleText, prior: notionPrior,
+        save: async notion => {
+          await check(true)
+          durable(notionPath, notion)
+          await persist({ ...state, notion })
+        } })
+      const result = { status: 'DELIVERED', episode, revision, signature, candidate_path: target, sources, notion, diagnostics,
         complete: originals.size === 3 && receipt.complete === true, warnings }
       await persist(result)
       return result

@@ -6,7 +6,6 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { deliverDriveCandidate } from './lib/drive-candidate-delivery.mjs'
-import { recordingProjection } from './lib/notion-recording-delivery.mjs'
 const sha = b => crypto.createHash('sha256').update(b).digest('hex')
 // F3 real originals, external identity/Notion adapters only; no self-module mocks.
 const fixture = process.env.P3_DRIVE_CANDIDATE_FIXTURE_ROOT
@@ -33,10 +32,17 @@ function setup(t) {
     async call(name, args) {
       if (name === 'API_post_search') return { results: page ? [page] : [], has_more: false }
       if (name === 'API_retrieve_a_database') return { properties: { Name: { type: 'title' } } }
-      if (name === 'API_post_page') { mutations.push(name); page = { id: 'page-67', url: 'https://notion.so/page-67', properties: Object.fromEntries(Object.entries(args.properties).map(([k,v]) => [k,{ ...v, type: 'title' }])), parent: args.parent }; return page }
+      if (name === 'API_post_page') { mutations.push(name); page = { id: 'page-67', url: 'https://notion.so/page-67', properties: Object.fromEntries(Object.entries(args.properties).map(([k,v]) => [k,{ ...v, type: 'title', title: v.title.map(r => ({ type: 'text', ...r })) }])), parent: args.parent }; return page }
       if (name === 'API_retrieve_a_page') return page
       if (name === 'API_get_block_children') return { results: structuredClone(blocks), has_more: false }
-      if (name === 'API_patch_block_children') { mutations.push(name); blocks.push(...args.children.map((b,i) => ({ ...b, id: 'block-'+(blocks.length+i), has_children: false }))); return {} }
+      if (name === 'API_patch_block_children') {
+        mutations.push(name)
+        const at = args.after ? blocks.findIndex(b => b.id === args.after) + 1 : blocks.length
+        blocks.splice(at, 0, ...args.children.map(b => ({ ...b, id: crypto.randomUUID(), has_children: false })))
+        return {}
+      }
+      if (name === 'API_delete_a_block') { mutations.push(name); blocks.splice(blocks.findIndex(b => b.id === args.block_id), 1); return {} }
+      if (name === 'API_patch_page') { mutations.push(name); Object.assign(page.properties, Object.fromEntries(Object.entries(args.properties).map(([k,v]) => [k,{ ...v, type: 'title', title: v.title.map(r => ({ type: 'text', ...r })) }]))); return {} }
       throw Error('UNEXPECTED_EXTERNAL_API '+name)
     },
   }
@@ -45,7 +51,7 @@ function setup(t) {
   return { root, input, receipt, receiptPath, selection, identity, args, client, mutations, blocks, states, opens: () => opens }
 }
 
-test('T23 F3 originals reach candidate unchanged and existing Notion sync reads back the projection', async t => {
+test('T23 F3 originals reach candidate unchanged and managed Notion reads back the historical spoken projection', async t => {
   const f = setup(t)
   const result = await deliverDriveCandidate(f.args)
   assert.equal(result.status, 'DELIVERED')
@@ -53,7 +59,7 @@ test('T23 F3 originals reach candidate unchanged and existing Notion sync reads 
     assert.deepEqual(fs.readFileSync(path.join(result.candidate_path, row.name)), fs.readFileSync(row.path))
     assert.equal(result.sources[row.name].sha256, row.sha256)
   }
-  const projection = recordingProjection(fs.readFileSync(f.receipt.files[0].path,'utf8'), fs.readFileSync(f.receipt.files[1].path,'utf8'))
+  const projection = JSON.parse(fs.readFileSync(path.join(fixture, 'notion-delivery-state.json')))
   assert.deepEqual(f.blocks.map(b => b.type === 'divider' ? null : b[b.type].rich_text.map(x => x.text.content).join('')), projection.paragraphs)
   assert.equal(result.notion.status, 'DELIVERED')
   assert.equal(f.opens(), 1)
@@ -250,4 +256,115 @@ test('T33/T36 candidate delivery persists real warning-only diagnostics of the e
   const replay = await deliverDriveCandidate({ ...f.args, diagnose: diagnoseDriveCandidate })
   assert.deepEqual(replay.diagnostics, result.diagnostics)
   assert.equal(f.mutations.length, before)
+})
+
+// Missing default wiring would silently deliver a receipt without diagnostics.
+test('integration default consumer and CLI attach same-version warning diagnostics durably', async t => {
+  const { runDriveCandidateCli } = await import('./run-drive-candidate-delivery.mjs')
+  const f = await cliFixture(t)
+  const result = await runDriveCandidateCli({ argv: f.argv, readHostIdentity: async () => f.identity, openClient: async () => f.client })
+  assert.equal(result.diagnostics?.checks.find(c => c.name === 'receipt-source-version').status, 'PASS')
+  assert.equal(result.diagnostics.source_version.revision, 2)
+  assert.equal(result.diagnostics.source_version.script_sha256, result.sources['broadcast-script.md'].sha256)
+  assert.equal(result.notion.revision, 2)
+  assert.ok(result.diagnostics.warnings.length > 0, 'mechanical warnings do not prevent delivery')
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(result.candidate_path, 'delivery-state.json'))), result)
+})
+
+test('integration unexpected checker error is explicit ERROR and does not prevent delivery', async t => {
+  const f = setup(t)
+  const result = await deliverDriveCandidate({ ...f.args, diagnose: () => { throw Error('checker unavailable') } })
+  assert.equal(result.status, 'DELIVERED')
+  assert.equal(result.diagnostics.checks[0].status, 'ERROR')
+  assert.equal(result.diagnostics.checks[0].reason, 'checker unavailable')
+  assert.equal(result.diagnostics.source_version.script_sha256, result.notion.source_version.script_sha256)
+})
+
+test('integration diagnostic source mismatch stops before external writer', async t => {
+  const f = setup(t)
+  await assert.rejects(deliverDriveCandidate({ ...f.args, diagnose: () => ({ source_version: { episode: 'ep69' }, checks: [], warnings: [] }) }), /CANDIDATE_DIAGNOSTICS_VERSION_MISMATCH/)
+  assert.equal(f.opens(), 0)
+})
+
+function nextRevision(f, script = '新版口播正文。') {
+  const input = path.join(f.root, 'received-r3'); fs.mkdirSync(input)
+  const receipt = structuredClone(f.receipt); receipt.revision = 3
+  for (const row of receipt.files) {
+    const raw = row.name === 'broadcast-script.md' ? Buffer.from(script)
+      : row.name === 'title-and-description.md' ? Buffer.from('## 推薦標題\nEP.67｜新版標題\n## 節目描述\n新版描述。') : fs.readFileSync(row.path)
+    row.path = path.join(input, row.name); fs.writeFileSync(row.path, raw)
+    row.bytes = raw.length; row.sha256 = sha(raw)
+  }
+  const receiptPath = path.join(input, 'receipt.json'); fs.writeFileSync(receiptPath, JSON.stringify(receipt))
+  return { ...f.args, revision: 3, receipt, receiptPath,
+    selection: { episode: 'ep67', selection_reason: 'LATEST_COMPLETE', selected_revision: 3,
+      latest_seen_revision: 3, latest_complete_revision: 3, revisions: [{ revision: 3, receipt: receiptPath, complete: true }] } }
+}
+
+// Per-revision state alone loses the page/managed IDs at the next received r.
+test('integration successive received revisions update one managed page and preserve opaque tail', async t => {
+  const f = setup(t), first = await deliverDriveCandidate(f.args)
+  const tail = [{ id: 'owner-tail', type: 'paragraph', has_children: false,
+    paragraph: { rich_text: [{ type: 'text', text: { content: '本人補充。' } }] } },
+    { id: 'card', type: 'image', has_children: false, image: { type: 'external', external: { url: 'https://example.test/card.png' } } }]
+  f.blocks.push(...structuredClone(tail))
+  const args = nextRevision(f, '新版口播正文。\n<!-- 以下為來源對照，不念 -->\n私人來源備查。')
+  const second = await deliverDriveCandidate(args)
+  assert.equal(second.notion.page_id, first.notion.page_id)
+  assert.equal(second.notion.revision, 3)
+  assert.equal(f.mutations.filter(n => n === 'API_post_page').length, 1)
+  assert.deepEqual(f.blocks.slice(0, -2).map(b => b.type === 'divider' ? null : b[b.type].rich_text[0].text.content), ['新版描述。', null, '新版口播正文。'])
+  assert.deepEqual(f.blocks.slice(-2), tail)
+  assert.equal(second.diagnostics.source_version.script_sha256, second.notion.source_version.script_sha256)
+  const writes = f.mutations.length
+  assert.deepEqual(await deliverDriveCandidate(args), second)
+  assert.equal(f.mutations.length, writes)
+  await assert.rejects(deliverDriveCandidate(f.args), /CANDIDATE_STALE_REVISION/)
+  assert.equal(f.mutations.length, writes)
+})
+
+test('integration revision owner drift conflicts without overwriting the page', async t => {
+  const f = setup(t); await deliverDriveCandidate(f.args)
+  f.blocks[0].paragraph.rich_text[0].text.content = '本人改稿。'
+  const writes = f.mutations.length
+  await assert.rejects(deliverDriveCandidate(nextRevision(f)), /CONFLICT_OWNER_EDIT/)
+  assert.equal(f.mutations.length, writes)
+  assert.equal(f.blocks[0].paragraph.rich_text[0].text.content, '本人改稿。')
+})
+
+test('integration lost revision append resumes durable shared intent without replay', async t => {
+  const f = setup(t); await deliverDriveCandidate(f.args)
+  const args = nextRevision(f), call = f.client.call.bind(f.client)
+  let lost = false
+  f.client.call = async (name, a) => { const result = await call(name, a); if (name === 'API_patch_block_children' && !lost) { lost = true; throw Error('LOST_REVISION_APPEND') }; return result }
+  await assert.rejects(deliverDriveCandidate(args), /LOST_REVISION_APPEND/)
+  const appends = f.mutations.filter(n => n === 'API_patch_block_children').length
+  assert.equal((await deliverDriveCandidate(args)).status, 'DELIVERED')
+  assert.equal(f.mutations.filter(n => n === 'API_patch_block_children').length, appends)
+})
+
+// Exercise the Python producer's actual receipt schema at the Node boundary.
+test('integration real discover and receive feed managed delivery and same-version diagnostics', async t => {
+  const { spawnSync } = await import('node:child_process')
+  const f = setup(t)
+  const discovered = spawnSync('python3', ['-c', `
+import importlib.util, json, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location('discover_test_helpers', sys.argv[1])
+helpers = importlib.util.module_from_spec(spec); spec.loader.exec_module(helpers)
+drive = helpers.FakeDrive(); drive.revision(2)
+root = Path(sys.argv[2])
+print(json.dumps(helpers.m.discover('ep67', root/'discovered', root/'discovery-state', drive)))
+`, fileURLToPath(new URL('./discover-drive-deliveries.test.py', import.meta.url)), f.root],
+    { encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } })
+  assert.equal(discovered.status, 0, discovered.stderr)
+  const selection = JSON.parse(discovered.stdout)
+  assert.equal(selection.selection_reason, 'LATEST_COMPLETE')
+  const receiptPath = selection.ready_receipts[0], receipt = JSON.parse(fs.readFileSync(receiptPath))
+  const result = await deliverDriveCandidate({ ...f.args, receiptPath, receipt, selection })
+  assert.equal(result.status, 'DELIVERED')
+  assert.equal(result.notion.revision, 2)
+  assert.equal(result.diagnostics.checks.find(c => c.name === 'receipt-source-version').status, 'PASS')
+  assert.equal(result.diagnostics.source_version.script_sha256, result.notion.source_version.script_sha256)
+  for (const row of receipt.files) assert.deepEqual(fs.readFileSync(path.join(result.candidate_path, row.name)), fs.readFileSync(path.join(fixture, row.name)))
 })
