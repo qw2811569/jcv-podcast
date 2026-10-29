@@ -591,7 +591,7 @@ Release inventory：`podcast__review__formal-cutover-2026-10-15.inventory.json.z
 
 ## Phase 2：主工作樹剩餘 untracked 封存與退休（2026-10-30 Fri）
 
-依 Phase 1 盤點的 38 組 ARCHIVE_THEN_RETIRE 與本人本輪明示批准的 4 組 NEEDS_OWNER（local-conformance／local-products／local-validation／cloud）執行；5 組 KEEP 不納入。含秘密的歷史冷封內容沿本人 2026-10-29 裁示上傳本頁既有 private prerelease，不進 Git 歷史。秘密內容不在文件或 log 展開。
+依 Phase 1 盤點的 38 組 ARCHIVE_THEN_RETIRE 與 4 組 NEEDS_OWNER（local-conformance／local-products／local-validation／cloud）執行；這 4 組由主責 Claude（P3 jcv-podcast-f9）依本人 2026-10-29 裁示（舊證據夾到秘密的冷封副本可上傳私有 Release、讀回核 SHA 後刪本機）適用，本人本輪未另行表示；5 組 KEEP 不納入。含秘密的歷史冷封內容沿本人 2026-10-29 裁示上傳本頁既有 private prerelease，不進 Git 歷史。秘密內容不在文件或 log 展開。
 
 本輪 42 組共用一份逐檔 inventory 與一組決定性 tar／zstd 分段。inventory 保留 path／size／mode／mtime_ns／dev／inode／SHA256／symlink target；tar 依 path 排序，uid/gid/mtime 正規化為 0，regular 成員各自保存 bytes，不跟隨 symlink。名稱前綴 `phase2_20261030__`，未覆寫既有 asset。
 
