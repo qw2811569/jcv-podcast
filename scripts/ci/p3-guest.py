@@ -34,7 +34,7 @@ def call(args, **kwargs):
 def slot_paths(slot):
     if slot not in SLOTS:
         raise RuntimeError('invalid P3 slot')
-    return (SCRATCH / slot / 'job', BASE / 'slots' / slot / 'runner',
+    return (SCRATCH / slot / 'job', SCRATCH / slot / 'job' / 'runner',
             STATE / 'slots' / slot, f'jcv-p3-ci-runner@{slot}.service')
 
 
@@ -92,7 +92,7 @@ def receipt(slot, event, **fields):
 
 def validate_slot_ownership(slot):
     JOB, RUNNER, state, SERVICE = slot_paths(slot)
-    for parent in (JOB.parent, RUNNER.parent, state):
+    for parent in (JOB.parent, BASE / 'slots' / slot, state):
         if parent.is_symlink() or parent.stat().st_uid != 0:
             raise RuntimeError('slot ownership differs')
     if JOB.is_symlink() or (JOB.exists() and JOB.stat().st_uid != 0):
@@ -117,9 +117,34 @@ def clean(slot):
         part = JOB / name
         part.mkdir(mode=0o700)
         os.chown(part, ACCOUNT.pw_uid, ACCOUNT.pw_gid)
-    for name in ('.runner', '.credentials', '.credentials_rsaparams', '.env', '.path'):
-        (RUNNER / name).unlink(missing_ok=True)
-    receipt(slot, 'cleanup-after', mainPid=pid, credentialsRemoved=all(not (RUNNER / name).exists() for name in ('.runner', '.credentials', '.credentials_rsaparams', '.env', '.path')), scratchEmpty=all(not any((JOB / x).iterdir()) for x in ('work', 'home', 'diag', 'tmp', 'toolcache', 'browsers')))
+    # Retire state from the earlier slot layout too; never read its contents.
+    package = BASE / 'slots' / slot / 'runner'
+    names = ('.runner', '.credentials', '.credentials_rsaparams', '.env', '.path')
+    for name in names:
+        (package / name).unlink(missing_ok=True)
+    receipt(slot, 'cleanup-after', mainPid=pid, credentialsRemoved=not RUNNER.exists() and all(not (package / name).exists() for name in names), scratchEmpty=all(not any((JOB / x).iterdir()) for x in ('work', 'home', 'diag', 'tmp', 'toolcache', 'browsers')))
+
+
+def prepare_runner(slot):
+    """Fresh config root, immutable package inodes; called only after clean().
+
+    Symlinking credentials out of /opt cannot fix unlink of the read-only link.
+    Runner derives its config root from its executable, not its working directory.
+    Hardlinks avoid copying binaries each job; EXDEV fails before registration.
+    No root process reuses job-owned files on the next registration.
+    """
+    JOB, RUNNER, state, SERVICE = slot_paths(slot)
+    package = BASE / 'slots' / slot / 'runner'
+    def copy_file(source, target):
+        # Configure may regenerate top-level scripts, e.g. svc.sh. Never share
+        # those inodes with the immutable package, even while running as root.
+        if pathlib.Path(source).relative_to(package).parts[0] in ('bin', 'externals'):
+            return os.link(source, target)
+        return shutil.copy2(source, target)
+    shutil.copytree(package, RUNNER, copy_function=copy_file, symlinks=True,
+                    ignore=shutil.ignore_patterns('.runner*', '.credentials*', '.env', '.path'))
+    RUNNER.chmod(0o700)
+    os.chown(RUNNER, ACCOUNT.pw_uid, ACCOUNT.pw_gid)
 
 
 def slice_memory_current(resources):
@@ -157,6 +182,7 @@ def register(token, slot):
     if status['active'] and any(status['resources'][unit]['ActiveState'] not in ('inactive', 'failed')
                                 for unit in ('jcv-p2-ci-runner.service', 'jcv-p4-ci-runner.service')):
         return 'peer'
+    prepare_runner(slot)
     # stdin -> config environment, never argv, file, log, or response.
     result = call(['/bin/bash', str(BASE / 'p3-register.sh'), slot], cwd=RUNNER, input=token + '\n', timeout=120)
     if result.returncode:
@@ -277,7 +303,7 @@ def main():
     for slot in SLOTS:
         try:
             clean(slot)
-            runner = slot_paths(slot)[1]
+            runner = BASE / 'slots' / slot / 'runner'
             if call([str(runner / 'bin/Runner.Listener'), '--version']).stdout.strip() != VERSION:
                 raise RuntimeError('P3 runner version differs')
             if call([str(runner / 'bin/Runner.Listener'), '--commit']).stdout.strip() != COMMIT:

@@ -5,8 +5,8 @@ Requires=jcv-ci-network.service jcv-p3-ci-network.service
 [Service]
 User=jcvp3ci
 Group=jcvp3ci
-WorkingDirectory=/opt/jcv-p3-ci/slots/%i/runner
-ExecStart=/opt/jcv-p3-ci/slots/%i/runner/bin/Runner.Listener run --once
+WorkingDirectory=/srv/jcv-p3-ci/slots/%i/job
+ExecStart=/srv/jcv-p3-ci/slots/%i/job/runner/bin/Runner.Listener run --once
 Environment=HOME=/srv/jcv-p3-ci/slots/%i/job/home
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 Environment=RUNNER_TOOL_CACHE=/srv/jcv-p3-ci/slots/%i/job/toolcache
@@ -47,3 +47,5 @@ UMask=0077
 TemporaryFileSystem=/srv/jcv-p3-ci/slots:ro /opt/jcv-p3-ci/slots:ro
 BindPaths=/srv/jcv-p3-ci/slots/%i/job
 BindReadOnlyPaths=/opt/jcv-p3-ci/slots/%i/runner
+# The config root is writable; binaries stay read-only. Absent only in audit.
+BindReadOnlyPaths=-/srv/jcv-p3-ci/slots/%i/job/runner/bin -/srv/jcv-p3-ci/slots/%i/job/runner/externals

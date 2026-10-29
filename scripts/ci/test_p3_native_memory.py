@@ -40,7 +40,7 @@ class NativeMemory(unittest.TestCase):
             runner=root/'runner';runner.mkdir()
             def fake_call(args, **kwargs):
                 return types.SimpleNamespace(returncode=0, stdout='')
-            with patch.object(guest, 'active', side_effect=[False, True]), patch.object(guest, 'clean'), patch.object(guest, 'snapshot', return_value=copy.deepcopy(status)), patch.object(guest, 'slot_paths', return_value=(job, runner, root, 'fake.service')), patch.object(guest, 'call', side_effect=fake_call) as call, patch.object(guest, 'receipt') as receipt:
+            with patch.object(guest, 'active', side_effect=[False, True]), patch.object(guest, 'prepare_runner'), patch.object(guest, 'clean'), patch.object(guest, 'snapshot', return_value=copy.deepcopy(status)), patch.object(guest, 'slot_paths', return_value=(job, runner, root, 'fake.service')), patch.object(guest, 'call', side_effect=fake_call) as call, patch.object(guest, 'receipt') as receipt:
                 result=guest.register('FIXTURETOKEN12345', '1')
                 return result, call.call_args_list, receipt.call_args_list
 

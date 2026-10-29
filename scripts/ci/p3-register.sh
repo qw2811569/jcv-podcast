@@ -7,7 +7,7 @@ IFS= read -r registration_token
 [[ "$registration_token" =~ ^[[:alnum:]]{11,255}$ ]] || exit 2
 slot=${1:-}
 [[ "$slot" =~ ^[12]$ ]] || exit 2
-cd "/opt/jcv-p3-ci/slots/$slot/runner"
+cd "/srv/jcv-p3-ci/slots/$slot/job/runner"
 ACTIONS_RUNNER_INPUT_TOKEN="$registration_token" RUNNER_ALLOW_RUNASROOT=1 ./config.sh \
   --unattended --url https://github.com/qw2811569/jcv-podcast \
   --name "jcv-ci-1-p3-$slot" --labels self-hosted,jcv-ci-1,jcv-podcast \

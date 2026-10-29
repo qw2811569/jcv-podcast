@@ -290,6 +290,60 @@ class Serial(Offline):
 
 
 class Lifecycle(Offline):
+    def test_readonly_package_unlink_fails_but_fresh_runtime_cleanup_succeeds(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = pathlib.Path(root)
+            with patch.object(guest, 'BASE', root / 'opt'), patch.object(guest, 'SCRATCH', root / 'srv'):
+                for slot in guest.SLOTS:
+                    package = guest.BASE / 'slots' / slot / 'runner'
+                    (package / 'bin').mkdir(parents=True)
+                    (package / 'externals').mkdir()
+                    (package / 'bin' / 'Runner.Listener').write_text('immutable fixture')
+                    (package / '.credentials').touch()
+                    (package / '.runner').symlink_to(root / 'fixture-config')
+                    (package / 'svc.sh').write_text('package script')
+                    (package / '_diag').symlink_to(guest.slot_paths(slot)[0] / 'diag')
+                    package.chmod(0o555)
+                    try:
+                        with self.assertRaises(PermissionError):
+                            (package / '.credentials').unlink()
+                        # Same unlink rule applies to a credentials symlink.
+                        with self.assertRaises(PermissionError):
+                            (package / '.runner').unlink()
+                        with patch.object(guest.os, 'chown'):
+                            guest.prepare_runner(slot)
+                        runtime = guest.slot_paths(slot)[1]
+                        self.assertFalse((runtime / '.credentials').exists())
+                        for name in ('.credentials', '.credentials_rsaparams', '.runner'):
+                            (runtime / name).touch()
+                            (runtime / name).unlink()
+                            self.assertFalse((runtime / name).exists())
+                        self.assertEqual((package / 'bin' / 'Runner.Listener').stat().st_ino,
+                                         (runtime / 'bin' / 'Runner.Listener').stat().st_ino)
+                        self.assertEqual((package / 'bin' / 'Runner.Listener').read_text(), 'immutable fixture')
+                        (runtime / 'svc.sh').write_text('regenerated script')
+                        self.assertEqual((package / 'svc.sh').read_text(), 'package script')
+                        self.assertEqual((runtime / '_diag').readlink(), guest.slot_paths(slot)[0] / 'diag')
+                        with self.assertRaises(FileExistsError):
+                            guest.prepare_runner(slot)
+                    finally:
+                        package.chmod(0o755)
+
+    def test_template_register_and_audit_share_runtime_config_root(self):
+        unit = (BASE / 'jcv-p3-ci-runner@.service').read_text()
+        wrapper = (BASE / 'p3-register.sh').read_text()
+        for slot in guest.SLOTS:
+            runtime = str(guest.slot_paths(slot)[1])
+            expanded = unit.replace('%i', slot)
+            self.assertIn('ExecStart=' + runtime + '/bin/Runner.Listener run --once', expanded)
+            self.assertIn('cd "' + runtime + '"', wrapper.replace('$slot', slot))
+            self.assertIn('BindReadOnlyPaths=-' + runtime + '/bin -' + runtime + '/externals', expanded)
+        # Audit forwards both repeated bind directives rather than silently dropping one.
+        with patch.object(guest, 'BASE', BASE), patch.object(guest, 'active', return_value=False), patch.object(guest, 'clean'), patch.object(guest, 'receipt'), patch.object(guest, 'call', return_value=types.SimpleNamespace(returncode=0, stdout='{}')) as run:
+            guest.audit('1')
+        binds = [arg for arg in run.call_args_list[0].args[0] if arg.startswith('--property=BindReadOnlyPaths=')]
+        self.assertEqual(len(binds), 2)
+
     def test_rejects_active_invalid_input_and_low_water_before_config(self):
         with patch.object(guest, 'active', return_value=True), patch.object(guest, 'clean') as clean:
             with self.assertRaisesRegex(RuntimeError, 'already active'):
@@ -318,9 +372,10 @@ class Lifecycle(Offline):
                 def call(args, **kwargs):
                     calls.append((args, kwargs))
                     return types.SimpleNamespace(returncode=0, stdout='')
-                with patch.object(guest, 'active', side_effect=[False, True]), patch.object(guest, 'clean') as clean, patch.object(guest, 'snapshot', return_value=state()), patch.object(guest, 'call', side_effect=call), patch.object(guest, 'receipt') as receipt:
+                with patch.object(guest, 'active', side_effect=[False, True]), patch.object(guest, 'clean') as clean, patch.object(guest, 'prepare_runner') as prepare, patch.object(guest, 'snapshot', return_value=state()), patch.object(guest, 'call', side_effect=call), patch.object(guest, 'receipt') as receipt:
                     guest.register('FIXTURESECRET123456', '2')
                     clean.assert_called_once_with('2')
+                    prepare.assert_called_once_with('2')
                     self.assertEqual(calls[0][0], ['/bin/bash', str(guest.BASE / 'p3-register.sh'), '2'])
                     self.assertEqual(calls[0][1]['cwd'], runner)
                     self.assertEqual(calls[0][1]['input'], 'FIXTURESECRET123456\n')
@@ -442,20 +497,20 @@ class ShellSource(Offline):
         with tempfile.TemporaryDirectory() as root:
             root = pathlib.Path(root)
             for slot in lane.SLOTS:
-                runner = root / 'slots' / slot / 'runner'
+                runner = root / 'slots' / slot / 'job' / 'runner'
                 runner.mkdir(parents=True)
                 config = runner / 'config.sh'
                 config.write_text("#!/usr/bin/python3\nimport os,json,sys\nprint(json.dumps({'cwd':os.getcwd(),'args':sys.argv[1:],'tokenOk':os.environ.get('ACTIONS_RUNNER_INPUT_TOKEN')=='FIXTURESECRET123456'}))\n")
                 config.chmod(0o700)
-            script = (BASE / 'p3-register.sh').read_text().replace('/opt/jcv-p3-ci', str(root))
+            script = (BASE / 'p3-register.sh').read_text().replace('/srv/jcv-p3-ci', str(root))
             for slot in lane.SLOTS:
                 result = self.run_shell(['/bin/bash', '-c', script, 'fixture', slot], input='FIXTURESECRET123456\n', capture_output=True, text=True, env={'PATH': '/usr/bin:/bin'}, timeout=5)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 row = json.loads(result.stdout)
-                self.assertEqual(row['cwd'], str(root / 'slots' / slot / 'runner'))
+                self.assertEqual(row['cwd'], str(root / 'slots' / slot / 'job' / 'runner'))
                 self.assertTrue(row['tokenOk'])
                 self.assertIn('jcv-ci-1-p3-' + slot, row['args'])
-                self.assertIn('/srv/jcv-p3-ci/slots/' + slot + '/job/work', row['args'])
+                self.assertIn(str(root / 'slots' / slot / 'job' / 'work'), row['args'])
                 self.assertIn('--ephemeral', row['args'])
                 self.assertNotIn('FIXTURESECRET123456', result.stdout + result.stderr + str(row['args']))
             for slot, token in [('3', 'FIXTURESECRET123456'), ('1', 'bad-token')]:
