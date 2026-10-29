@@ -574,10 +574,16 @@ Release inventory：`podcast__review__formal-cutover-2026-10-15.inventory.json.z
 
 內容是整個 `.tmp/secret-quarantine-20261029/`（129 個隔離檔＋`manifest.json`），tar `--sort=name --format=pax` 保留原 mode／mtime，zstd -10。讀回：Release 下載 bytes 與本機封包相同；解開後 129 檔 size／SHA256 與 manifest 全符、成員集合 130 檔一致、manifest bytes 相同。之後刪除本機隔離區及暫存封包、解開副本。Codex-1b 封包內 21 筆命中（`.tmp/cold-archives/`）不在本次範圍。
 
-需要時才還原，解到新的不存在目錄，不解進主工作樹；原路徑對照見 manifest 的 `original_path`：
+需要時才還原：在獨立子程序裡解到 `mktemp` 新建的空目錄，任一步失敗就停，不解進主工作樹、不覆寫既有檔；原路徑對照見 manifest 的 `original_path`：
 
 ```bash
-gh release download p3-archive-main-untracked-20261029 --repo qw2811569/jcv-podcast --dir <新目錄> --pattern 'secret-quarantine-20261029.*'
-cd <新目錄> && sha256sum -c secret-quarantine-20261029.SHA256SUMS
-zstd -dc secret-quarantine-20261029.tar.zst | tar --no-same-owner -xf -
+(
+  set -euo pipefail
+  restore_dir="$(mktemp -d /tmp/p3-secret-restore.XXXXXXXX)"
+  gh release download p3-archive-main-untracked-20261029 --repo qw2811569/jcv-podcast --dir "$restore_dir" --pattern 'secret-quarantine-20261029.*'
+  cd "$restore_dir"
+  sha256sum -c secret-quarantine-20261029.SHA256SUMS
+  zstd -dc secret-quarantine-20261029.tar.zst | tar --no-same-owner --keep-old-files -C "$restore_dir" -xf -
+  echo "restored to $restore_dir"
+)
 ```
