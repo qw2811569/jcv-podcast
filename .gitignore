@@ -24,3 +24,26 @@ podcast/data/vm-runtime/
 podcast/data/recording-preflight/
 podcast/.cache/
 podcast/data/raw/
+
+# 2026-10-29 verified Release archives; originals retained locally
+/podcast/ep61/
+/podcast/ep62/
+/podcast/ep63/
+/podcast/ep64/
+/podcast/ep65/
+/podcast/review/claude-app-skills-pilot-2026-10-16/
+/podcast/review/construction-execution-2026-10-21/
+/podcast/review/ep62-r066-reselection-2026-10-11/
+/podcast/review/ep62-r067-copy-cleanup-2026-10-11/
+/podcast/review/ep62-r068-no-explanations-2026-10-12/
+/podcast/review/ep64-dev-cards-2026-10-18/
+/podcast/review/ep66-card-delivery-2026-10-25/
+/podcast/review/ep66-recording-2026-10-23/
+/podcast/review/formal-cutover-2026-10-15/
+/podcast/review/imap-alert-sender-2026-10-13/
+/podcast/review/imap-ep63-wiring-2026-10-13/
+/podcast/review/shared-market-data-proposal-2026-10-16/
+/podcast/review/system-completion-2026-10-23/
+
+# Codex-1c: untracked data archived; tracked files remain tracked.
+/podcast/data/
