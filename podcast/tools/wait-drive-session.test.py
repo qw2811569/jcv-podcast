@@ -1,20 +1,110 @@
 import sys
 sys.dont_write_bytecode = True
-import importlib.util, unittest
+import base64, contextlib, datetime, hashlib, importlib.util, io, json, subprocess, tempfile, unittest
 from pathlib import Path
 spec = importlib.util.spec_from_file_location('wait_drive', Path(__file__).with_name('wait-drive-session.py'))
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
+
 class WaitTest(unittest.TestCase):
-    def test_two_hour_bound_with_five_minute_retries(self):
+    def test_absolute_cutoff_with_five_minute_retries_including_1630(self):
         clock = [0]; calls = []
-        def attempt(n, remaining): calls.append((n, remaining)); return None
-        result = m.wait_until_ready(attempt, now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t))
-        self.assertIsNone(result); self.assertEqual(clock[0], 7200); self.assertEqual(len(calls), 24)
+        def attempt(n, final): calls.append((n, final)); return None
+        result = m.wait_until_ready(attempt, start=0, deadline=3300, now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t))
+        self.assertIsNone(result); self.assertEqual(clock[0], 3300); self.assertEqual(len(calls), 12)
+        self.assertEqual(calls[-1], (12, True)); self.assertTrue(all(not final for _, final in calls[:-1]))
+
     def test_ready_stops_without_another_attempt(self):
         clock = [0]; calls = []
-        def attempt(n, remaining): calls.append(n); return 'ready' if n == 3 else None
-        result = m.wait_until_ready(attempt, now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t))
+        def attempt(n, final): calls.append(n); return 'ready' if n == 3 else None
+        result = m.wait_until_ready(attempt, start=0, deadline=3300, now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t))
         self.assertEqual(result, 'ready'); self.assertEqual(calls, [1, 2, 3]); self.assertEqual(clock[0], 600)
+
+    def test_late_start_keeps_original_cutoff_and_early_start_waits(self):
+        for initial, expected in [(-60, [0, 300, 600]), (590, [590, 600]), (900, [900])]:
+            clock = [initial]; calls = []
+            def attempt(n, final): calls.append(clock[0]); return None
+            m.wait_until_ready(attempt, start=0, deadline=600, now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t))
+            self.assertEqual(calls, expected)
+
+    def test_inflight_collection_crossing_cutoff_does_not_start_another_attempt(self):
+        clock = [3299]; calls = []
+        def attempt(n, final):
+            calls.append(n); clock[0] = 3301; return None
+        self.assertIsNone(m.wait_until_ready(attempt, start=0, deadline=3300, now=lambda: clock[0], sleep=lambda _: None))
+        self.assertEqual(calls, [1])
+
+    def exercise(self, *, research=True, supplements=False, missing_bound=False, hour=15, minute=35, transport_error=False):
+        """Real local builder behind a fake readonly collector; never contacts Bridge or Drive."""
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(directory); methods = root / 'methods'; methods.mkdir()
+            for name in ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']:
+                (methods / name).write_text('method fixture\n')
+            entry = {'air_date': '2026-10-30', 'slot_type': 'fri', 'status': 'in_production'}
+            registry = {'active_episode': 'ep68', 'episodes': {'ep68': entry, 'ep66': {'air_date': '2026-10-23', 'slot_type': 'fri', 'status': 'published'}}}
+            values = {'episode-registry.json': registry}
+            if research: values['ep68/editorial-intake-sources/research/research-news.json'] = {'episode': 'ep68', 'as_of_date': '2026-10-30'}
+            if missing_bound:
+                values['ep68/cowork/brief.research.json'] = {'episode': 'ep68', 'air_date': '2026-10-30', 'slot_type': 'fri', 'phase': 'research', 'required_inputs': [
+                    {'role': 'research_news', 'path': 'ep68/editorial-intake-sources/research/research-news.json', 'bytes': len(json.dumps(values.get('ep68/editorial-intake-sources/research/research-news.json', {})).encode()), 'sha256': hashlib.sha256(json.dumps(values.get('ep68/editorial-intake-sources/research/research-news.json', {})).encode()).hexdigest()},
+                    {'role': 'research_news_source_2', 'path': 'data/raw/missing.txt', 'bytes': 1, 'sha256': '0' * 64}]}
+            if supplements:
+                values['ep68/weekly-scorecard-delivery.json'] = {'episode': 'ep68', 'window': {'end': '2026-10-30'}}
+                values['ep68/weekly-scorecard-2026-10-30-data.csv'] = 'code,day\n2330,2026-10-30(Fri)\n'
+                for name in ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json']: values['ep68/' + name] = {'episode': 'ep68'}
+                for name in ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']: values['ep66/' + name] = {'episode': 'ep66'}
+            rows = []
+            for relative, value in values.items():
+                raw = (value if isinstance(value, str) else json.dumps(value)).encode()
+                rows.append({'path': relative, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(), 'base64': base64.b64encode(raw).decode()})
+            snapshot = {'episode': 'ep68', 'active_episode': 'ep68', 'registry_entry': entry, 'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'}, 'files': rows, 'gaps': []}
+            clock = [0]; reads = []
+            def runner(command, **kwargs):
+                if command[1].endswith('read-drive-formal-inputs.mjs'):
+                    reads.append(clock[0])
+                    if transport_error: return subprocess.CompletedProcess(command, 2, b'', b'fixture transport failure')
+                    Path(command[command.index('--out') + 1]).write_text(json.dumps(snapshot))
+                    return subprocess.CompletedProcess(command, 0, b'fixture read only', b'')
+                return subprocess.run(command, **kwargs)
+            args = ['--bridge-exec', str(root / 'unused-bridge'), '--root', str(root / 'runs'), '--method-root', str(methods), '--episode', 'ep68', '--air-date', '2026-10-30', '--slot', 'fri']
+            rc = m.main(args, wall_now=datetime.datetime(2026, 10, 30, hour, minute, tzinfo=m.TAIPEI), now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
+            run = next((root / 'runs').iterdir())
+            pointer = json.loads((run / ('ready.json' if rc == 0 else 'stopped.json')).read_text())
+            manifests = list(run.glob('*-packet/upload-manifest.json'))
+            if rc == 0:
+                manifest = json.loads(Path(pointer['manifest']).read_text())
+                self.assertEqual(manifest['files'][-1]['publish_last'], True)
+                self.assertEqual(json.loads(Path(manifest['files'][-1]['local_path']).read_text()), {'episode': 'ep68', 'air_date': '2026-10-30', 'slot': 'fri', 'data_as_of': '2026-10-30', 'phase': 'writing'})
+                pointer['note'] = Path(manifest['files'][-2]['local_path']).read_text()
+            return rc, pointer, reads, len(manifests)
+
+    def test_core_ready_other_missing_returns_partial_uploadable_packet_immediately(self):
+        rc, pointer, reads, manifests = self.exercise()
+        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 1, 1))
+        self.assertIn('ep66/event-forward-register.json', pointer['note'])
+
+    def test_1630_no_research_stops_without_packet(self):
+        rc, pointer, reads, manifests = self.exercise(research=False)
+        self.assertEqual((rc, pointer['status'], len(reads), manifests), (3, 'STOPPED', 12, 0))
+        self.assertEqual(reads[-1], 3300); self.assertTrue(pointer['core_gaps'])
+
+    def test_all_present_returns_ready(self):
+        rc, pointer, reads, manifests = self.exercise(supplements=True)
+        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY', 1, 1))
+
+    def test_partial_research_waits_until_cutoff_then_warns_and_emits_packet(self):
+        rc, pointer, reads, manifests = self.exercise(missing_bound=True)
+        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 12, 1))
+        self.assertFalse(pointer['core_ready']); self.assertIn('警告：核心研究缺件', pointer['note'])
+        self.assertIn('data/raw/missing.txt', pointer['note'])
+
+    def test_start_after_1630_does_not_extend_wait(self):
+        rc, pointer, reads, manifests = self.exercise(research=False, hour=16, minute=45)
+        self.assertEqual((rc, pointer['status'], reads, manifests), (3, 'STOPPED', [0], 0))
+
+    def test_transport_error_stops_without_retry(self):
+        with self.assertRaisesRegex(SystemExit, 'READINESS_ERROR_STOP'):
+            self.exercise(transport_error=True)
+
 
 if __name__ == '__main__': unittest.main()

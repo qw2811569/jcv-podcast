@@ -43,14 +43,26 @@ test('Friday normal input emits byte-exact raw files and updates single pinned p
     for (const f of m.files) assert.equal(sha(fs.readFileSync(f.local_path)), f.sha256)
   } })
 })
-test('stale period or missing Friday event/calls prevents publishing any packet', () => {
-  const s = snapshot(); s.files = s.files.filter(r => !r.path.endsWith('event-forward-register.json'))
-  run(s, { inspect(result, out) {
-    assert.equal(result.status, 'NOT_READY'); assert.equal(result.manifest, null)
+test('core ready with missing supplements is READY_PARTIAL and emits an uploadable packet with named gaps', () => {
+  const s = snapshot(); s.files = s.files.filter(r => !r.path.endsWith('event-forward-register.json') && !r.path.endsWith('sector-board.json'))
+  run(s, { inspect(result) {
+    assert.equal(result.status, 'READY_PARTIAL')
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    assert.equal(manifest.ready, true); assert.equal(manifest.core_ready, true)
+    assert.ok(result.gaps.includes('ep66/event-forward-register.json: missing'))
+    assert.ok(!result.gaps.some(gap => gap.includes('sector-board')))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.match(note, /未讀到：ep66\/event-forward-register.json/)
+    assert.deepEqual(JSON.parse(fs.readFileSync(manifest.files.at(-1).local_path)), packet)
+  } })
+})
+test('16:30 without any research originals STOPPED and never emits a packet', () => {
+  const s = snapshot(); s.files = s.files.filter(r => !r.path.includes('/research/'))
+  run(s, { deadlineReached: true, inspect(result, out) {
+    assert.equal(result.status, 'STOPPED'); assert.equal(result.manifest, null)
     assert.deepEqual(fs.readdirSync(out), ['readiness.json'])
   } })
-  const stale = snapshot(); stale.files = stale.files.filter(r => !r.path.endsWith('sector-board.json'))
-  assert.equal(run(stale).status, 'NOT_READY')
+  assert.equal(run(s).status, 'NOT_READY')
 })
 test('raw tampering, path traversal, wrong active episode and published episode stop', () => {
   const corrupt = snapshot(); corrupt.files[1].sha256 = '0'.repeat(64); assert.throws(() => run(corrupt))
@@ -59,22 +71,19 @@ test('raw tampering, path traversal, wrong active episode and published episode 
   const published = snapshot(); published.registry_entry.status = 'published'; assert.throws(() => run(published))
 })
 test('historical incomplete replay stays in explicit dryrun folder; test inbox is never a target', () => {
-  const s = snapshot(); s.files = s.files.filter(r => !r.path.endsWith('sector-board.json'))
+  const s = snapshot(); s.files = s.files.filter(r => !r.path.endsWith('event-forward-register.json'))
   run(s, { dryrun: true, inspect(result) {
     assert.equal(result.status, 'DRYRUN_INCOMPLETE')
     const m = JSON.parse(fs.readFileSync(result.manifest))
     assert.ok(m.files.every(f => f.folder_id === DRYRUN && f.folder_id !== '1VU0wOKFfaPaPNpw1IZ3250recfAehnoV' && !f.file_id))
   } })
 })
-test('stale weekly data filename and source window prevent a current packet', () => {
+test('stale optional weekly source warns while Friday sector-board is not required', () => {
   const s = snapshot()
   s.files.find(r => r.path.endsWith('-data.csv')).path = 'ep68/weekly-scorecard-2025-10-30-data.csv'
-  assert.equal(run(s).status, 'NOT_READY')
-  const stale = snapshot()
-  const row = stale.files.find(r => r.path.endsWith('sector-board.json'))
-  const value = JSON.parse(Buffer.from(row.base64, 'base64')); value.window.as_of = '2025-10-30'
-  const raw = Buffer.from(JSON.stringify(value)); Object.assign(row, { bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
-  assert.equal(run(stale).status, 'NOT_READY')
+  assert.equal(run(s).status, 'READY_PARTIAL')
+  const noBoard = snapshot(); noBoard.files = noBoard.files.filter(r => !r.path.endsWith('sector-board.json'))
+  assert.equal(run(noBoard).status, 'READY')
 })
 test('method plan only proposes same-ID conditional updates in the method folder', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'drive-method-'))
@@ -92,4 +101,51 @@ test('method plan only proposes same-ID conditional updates in the method folder
       assert.equal(manifest.files.at(-2).operation, 'update_or_create_unique')
     } })
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+function addJson(s, relative, value) {
+  const raw = Buffer.from(JSON.stringify(value))
+  s.files.push({ path: relative, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+}
+function withBrief() {
+  const s = snapshot(), original = s.files.find(r => r.path.includes('/research/'))
+  addJson(s, 'ep68/cowork/brief.research.json', { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [
+    { role: 'research_news', path: original.path, bytes: original.bytes, sha256: original.sha256 },
+    { role: 'research_news_source_2', path: 'data/raw/missing.txt', bytes: 4, sha256: sha('news') },
+    { role: 'parent_published_calls', path: 'ep66/published-calls.json', bytes: 999, sha256: '0'.repeat(64) },
+  ] })
+  return s
+}
+test('brief required research inputs control readiness; partial core is handed off only at cutoff', () => {
+  assert.equal(run(withBrief()).status, 'NOT_READY')
+  run(withBrief(), { deadlineReached: true, inspect(result) {
+    assert.equal(result.status, 'READY_PARTIAL'); assert.equal(result.core_ready, false)
+    assert.match(result.core_basis, /brief.research.json:required_inputs/)
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    assert.equal(manifest.ready, true); assert.equal(manifest.deadline_reached, true)
+    assert.match(fs.readFileSync(manifest.files.at(-2).local_path, 'utf8'), /警告：核心研究缺件[\s\S]*data\/raw\/missing.txt/)
+  } })
+  const complete = withBrief(); addJson(complete, 'data/raw/missing.txt', 'news')
+  // required refs are raw bytes, not reserialized text.
+  const row = complete.files.at(-1), raw = Buffer.from('news')
+  Object.assign(row, { bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+  assert.equal(run(complete).status, 'READY')
+})
+test('brief identity or bound bytes mismatch is an error even at cutoff', () => {
+  const stale = withBrief()
+  const row = stale.files.find(r => r.path.endsWith('brief.research.json'))
+  const value = JSON.parse(Buffer.from(row.base64, 'base64')); value.episode = 'ep67'
+  const raw = Buffer.from(JSON.stringify(value)); Object.assign(row, { bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+  assert.throws(() => run(stale, { deadlineReached: true }), /RESEARCH_BRIEF_IDENTITY/)
+  const changed = withBrief(), original = changed.files.find(r => r.path.includes('/research/'))
+  const revised = Buffer.from('changed'); Object.assign(original, { bytes: revised.length, sha256: sha(revised), base64: revised.toString('base64') })
+  assert.throws(() => run(changed, { deadlineReached: true }), /REQUIRED_RESEARCH_RAW_BINDING/)
+})
+
+test('an existing brief with no required research never bypasses core checks but available research can ship at cutoff', () => {
+  const s = snapshot()
+  addJson(s, 'ep68/cowork/brief.research.json', { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [] })
+  assert.equal(run(s).status, 'NOT_READY')
+  const result = run(s, { deadlineReached: true })
+  assert.equal(result.status, 'READY_PARTIAL'); assert.equal(result.has_research, true); assert.equal(result.core_ready, false)
 })

@@ -60,7 +60,8 @@ def collect(request):
     if entry['air_date'] != request['air_date'] or entry['slot_type'] != request['slot']:
         raise ValueError('REGISTRY_DATE_OR_SLOT_MISMATCH')
     # Episode inputs only; omit audio, rendered products, scripts and old candidate drafts.
-    required = ['cowork/brief.research.json', 'sector-board.json', 'weekly-scorecard-delivery.json']
+    required = ['cowork/brief.research.json', 'weekly-scorecard-delivery.json']
+    if entry['slot_type'] == 'wed': required.append('sector-board.json')
     for relative in required:
         add(f'{episode}/{relative}')
     for pattern in ['editorial-intake*.json', 'recording-market-pack.json', 'market-pack.json',
@@ -83,6 +84,7 @@ def collect(request):
             def follow(value):
                 if isinstance(value, dict):
                     relative = value.get('path')
+                    if entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json': relative = None
                     if isinstance(relative, str) and not Path(relative).is_absolute() and '..' not in Path(relative).parts:
                         if Path(relative).suffix in EXTENSIONS and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')):
                             add(relative)

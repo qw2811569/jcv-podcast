@@ -27,7 +27,7 @@ function safeRelative(relative) {
   if (typeof relative !== 'string' || relative.includes('\\') || path.posix.isAbsolute(relative) || relative.split('/').some(x => !x || x === '.' || x === '..')) throw Error('UNSAFE_SOURCE_PATH')
   return relative
 }
-export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPacket, extras = [], methodRoot }) {
+export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPacket, extras = [], methodRoot, deadlineReached = false }) {
   const entry = snapshot.registry_entry
   const episode = snapshot.episode
   if (!entry || !/^ep[1-9]\d*$/.test(episode)) throw Error('SNAPSHOT_IDENTITY_INVALID')
@@ -53,33 +53,68 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   if (!dryrun && (packet.data_as_of !== entry.air_date || packet.phase !== 'writing')) throw Error('CURRENT_CLOSE_REQUIRED')
   const warnings = []
   if (!namesOfTranscripts(files)) warnings.push('recent published actual transcripts absent; do not substitute delivered scripts')
-  const gaps = []
+  const coreGaps = [], otherGaps = []
   const names = [...files.keys()]
-  if (!names.some(p => p.startsWith(episode + '/editorial-intake-sources/research/') || p === `${episode}/cowork/staged/research-pack.md` || p.startsWith('archive/EP'))) gaps.push('research originals missing')
-  const board = readJson(`${episode}/sector-board.json`)
-  if (!board || board.episode !== episode || board.window?.as_of !== packet.data_as_of) gaps.push('same-period sector-board missing/mismatch')
+  const researchPath = relative => relative.startsWith(`${episode}/editorial-intake-sources/research/`)
+    || relative === `${episode}/cowork/staged/research-pack.md` || relative === `${episode}/research.md`
+  const supplemental = relative => /(?:^|\/)(?:sector-board\.json|weekly-scorecard[^/]*|reveal-[^/]*|verdicts\.computed\.json|event-[^/]*|published-calls\.json|frozen-calls\.json|forecast-contracts\.json)$/.test(relative)
+  const brief = readJson(`${episode}/cowork/brief.research.json`)
+  let researchRefs = []
+  if (files.has(`${episode}/cowork/brief.research.json`)) {
+    if (!brief || brief.episode !== episode || brief.air_date !== packet.air_date || brief.slot_type !== packet.slot || brief.phase !== 'research' || (brief.data_as_of && brief.data_as_of !== packet.data_as_of) || !Array.isArray(brief.required_inputs)) throw Error('RESEARCH_BRIEF_IDENTITY_OR_INPUTS_MISMATCH')
+    // required_inputs also binds methods, prior episodes and Friday supplements.
+    // Only the current research inputs are core for this warning-only Drive handoff.
+    researchRefs = brief.required_inputs.filter(ref => typeof ref.path === 'string' && !supplemental(ref.path)
+      && (researchPath(ref.path) || ref.path.startsWith('data/raw/')
+        || (/^(?:research_|current_research_|candidate_financial|editorial_intake)/.test(ref.role ?? '') && ref.path.startsWith(episode + '/'))))
+    if (!researchRefs.length) coreGaps.push(`${episode}/cowork/brief.research.json: no required research inputs`)
+    for (const ref of researchRefs) {
+      safeRelative(ref.path)
+      const raw = files.get(ref.path)
+      if (!raw?.length) coreGaps.push(`${ref.path}: missing/empty required research original`)
+      else if (sha(raw) !== ref.sha256 || raw.length !== ref.bytes) throw Error('REQUIRED_RESEARCH_RAW_BINDING_MISMATCH: ' + ref.path)
+    }
+  }
+  const researchNames = [...new Set([...researchRefs.map(ref => ref.path), ...names.filter(researchPath)])]
+  const hasResearch = researchNames.some(relative => files.get(relative)?.length > 0)
+  if (!hasResearch) coreGaps.push(`${episode}/editorial-intake-sources/research/ or ${episode}/cowork/staged/research-pack.md: research originals missing`)
+  if (packet.slot === 'wed') {
+    const board = readJson(`${episode}/sector-board.json`)
+    if (!board || board.episode !== episode || board.window?.as_of !== packet.data_as_of) otherGaps.push(`${episode}/sector-board.json: missing/same-period mismatch`)
+  }
   const weekly = readJson(`${episode}/weekly-scorecard-delivery.json`)
-  if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of || !names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) gaps.push('same-period weekly-scorecard originals missing/mismatch')
-  if (board && weekly && board.window?.baseline_date && weekly.window?.week_start && board.window.baseline_date !== weekly.window.week_start) gaps.push('sector-board/weekly-scorecard baseline mismatch')
+  if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
+  if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
   if (packet.slot === 'fri') {
     for (const name of ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json']) {
       const value = readJson(`${episode}/${name}`)
-      if (!value || (value.episode && value.episode !== episode)) gaps.push('Friday source missing/mismatch: ' + name)
+      if (!value || (value.episode && value.episode !== episode)) otherGaps.push(`${episode}/${name}: missing/episode mismatch`)
     }
     const prior = Object.entries(registry.episodes).filter(([, e]) => e.slot_type === 'fri' && e.air_date < entry.air_date && e.status !== 'cancelled').sort((a, b) => b[1].air_date.localeCompare(a[1].air_date))[0]
-    if (!prior || prior[1].status !== 'published') gaps.push('previous Friday publication not established')
-    else for (const name of ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']) {
-      if (!files.has(`${prior[0]}/${name}`)) gaps.push('Friday prior source missing: ' + prior[0] + '/' + name)
+    if (!prior || prior[1].status !== 'published') otherGaps.push('previous Friday publication not established')
+    if (prior) for (const name of ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']) {
+      if (!files.has(`${prior[0]}/${name}`)) otherGaps.push(`${prior[0]}/${name}: missing`)
     }
   }
-  const ready = gaps.length === 0
+  // Preserve exact collector omissions, including capacity limits and unbound context.
+  for (const gap of snapshot.gaps ?? []) {
+    if (packet.slot === 'fri' && gap.startsWith(`${episode}/sector-board.json:`)) continue
+    if (!coreGaps.includes(gap) && !otherGaps.includes(gap)) otherGaps.push(gap)
+  }
+  const gaps = [...coreGaps, ...otherGaps]
+  const coreReady = coreGaps.length === 0
+  const ready = hasResearch && (coreReady || deadlineReached)
   if (fs.existsSync(out)) throw Error('OUTPUT_EXISTS_USE_NEW_ATTEMPT')
   fs.mkdirSync(out, { recursive: true })
-  const status = ready ? (dryrun ? 'DRYRUN_READY' : 'READY') : (dryrun ? 'DRYRUN_INCOMPLETE' : 'NOT_READY')
-  fs.writeFileSync(path.join(out, 'readiness.json'), JSON.stringify({ status, episode, gaps, warnings, snapshot_at_utc: snapshot.at_utc }, null, 2) + '\n')
-  if (!ready && !dryrun) return { status, episode, gaps, manifest: null }
+  const status = dryrun ? (gaps.length ? 'DRYRUN_INCOMPLETE' : 'DRYRUN_READY')
+    : ready ? (gaps.length ? 'READY_PARTIAL' : 'READY') : deadlineReached ? 'STOPPED' : 'NOT_READY'
+  const readiness = { status, episode, core_ready: coreReady, has_research: hasResearch, deadline_reached: deadlineReached,
+    core_basis: brief ? `${episode}/cowork/brief.research.json:required_inputs` : 'fallback research originals',
+    core_gaps: coreGaps, other_gaps: otherGaps, gaps, warnings, snapshot_at_utc: snapshot.at_utc }
+  fs.writeFileSync(path.join(out, 'readiness.json'), JSON.stringify(readiness, null, 2) + '\n')
+  if (!ready && !dryrun) return { ...readiness, manifest: null }
   const parent = dryrun ? DRYRUN : INBOX
-  const manifest = { schema: 'drive-agent-upload/v1', episode, dryrun, ready, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
+  const manifest = { schema: 'drive-agent-upload/v1', episode, dryrun, ready, status, core_ready: coreReady, deadline_reached: deadlineReached, gaps, core_gaps: coreGaps, other_gaps: otherGaps, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
   function emit(relative, raw, mime, source, packetFile = false) {
     const target = path.join(out, relative)
     fs.mkdirSync(path.dirname(target), { recursive: true })
@@ -94,7 +129,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     index.push(`- ${relative} → ${name}`)
   }
-  const note = `# ${episode.toUpperCase()} 原料\n\n播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}。\n${dryrun ? 'DRYRUN ONLY：不能用來開新集或發布。\n' : ''}\n只讀以下本集原件；保留日期／來源口徑，舊稿不是實錄。方法讀固定 method ID 下現行五檔。週五固定單元：下週族群表態、每週台股大小事、大小事後來呢；盤後晚間正式選股尚未生成不當作已有。缺來源在自審列出，不補造交易／數字。\n\n缺件：${[...gaps, ...warnings].join('; ') || '核心原料已備；數字雙證仍由內容研究核對'}\n\n${index.join('\n')}\n\n三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。\n`
+  const note = `# ${episode.toUpperCase()} 原料\n\n播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}。\n${dryrun ? 'DRYRUN ONLY：不能用來開新集或發布。\n' : ''}\n只讀以下本集原件；保留日期／來源口徑，舊稿不是實錄。方法讀固定 method ID 下現行五檔。週五固定單元：下週族群表態、每週台股大小事、大小事後來呢；盤後晚間正式選股尚未生成不當作已有。缺來源在自審列出，不補造交易／數字。\n\n## 本次缺件（gaps）\n\n${coreGaps.length ? '**警告：核心研究缺件；16:30 到期僅交現有原件，以下未讀到，禁止補造。**\n' : '核心研究原件已齊；其他缺件不擋本次交料。\n'}${gaps.length ? gaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無'}\n\n${warnings.join('; ')}\n\n${index.join('\n')}\n\n三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。\n`
   emit(`inbox/START-HERE-${episode.toUpperCase()}.md`, Buffer.from(note), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)
   manifest.method_candidates = []
@@ -109,17 +144,17 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
       mime_type: 'text/markdown', bytes: raw.length, sha256: sha(raw), operation: 'update_existing_id_only_if_raw_sha_differs' })
   }
   fs.writeFileSync(path.join(out, 'upload-manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
-  return { status, episode, gaps, manifest: path.resolve(out, 'upload-manifest.json') }
+  return { ...readiness, manifest: path.resolve(out, 'upload-manifest.json') }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const { values } = parseArgs({ options: { snapshot: { type: 'string' }, out: { type: 'string' }, 'data-as-of': { type: 'string' }, dryrun: { type: 'boolean' }, 'replay-packet': { type: 'string' }, 'extra-dir': { type: 'string' }, 'method-root': { type: 'string' } } })
+  const { values } = parseArgs({ options: { snapshot: { type: 'string' }, out: { type: 'string' }, 'data-as-of': { type: 'string' }, dryrun: { type: 'boolean' }, 'replay-packet': { type: 'string' }, 'extra-dir': { type: 'string' }, 'method-root': { type: 'string' }, 'deadline-reached': { type: 'boolean' } } })
   if (!values.snapshot || !values.out) throw Error('Require --snapshot --out --data-as-of YYYY-MM-DD [--dryrun]')
   const extras = values['extra-dir'] ? fs.readdirSync(values['extra-dir']).map(name => {
     const p = path.join(values['extra-dir'], name)
     if (!fs.lstatSync(p).isFile() || fs.lstatSync(p).isSymbolicLink()) throw Error('EXTRA_MUST_BE_REGULAR_FILE')
     return { path: 'archive/' + name, raw: fs.readFileSync(p) }
   }).filter(x => !x.path.endsWith('session-packet.json')) : []
-  const result = buildSession({ snapshot: JSON.parse(fs.readFileSync(values.snapshot)), out: path.resolve(values.out), dataAsOf: values['data-as-of'], dryrun: !!values.dryrun, replayPacket: values['replay-packet'] ? JSON.parse(fs.readFileSync(values['replay-packet'])) : undefined, extras, methodRoot: values['method-root'] })
+  const result = buildSession({ snapshot: JSON.parse(fs.readFileSync(values.snapshot)), out: path.resolve(values.out), dataAsOf: values['data-as-of'], dryrun: !!values.dryrun, replayPacket: values['replay-packet'] ? JSON.parse(fs.readFileSync(values['replay-packet'])) : undefined, extras, methodRoot: values['method-root'], deadlineReached: !!values['deadline-reached'] })
   console.log(JSON.stringify(result))
-  if (result.status === 'NOT_READY') process.exitCode = 3
+  if (['NOT_READY', 'STOPPED'].includes(result.status)) process.exitCode = 3
 }
