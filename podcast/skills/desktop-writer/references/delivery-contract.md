@@ -1,4 +1,4 @@
-# 寫稿入口交換區與三原件交付契約（0.5.0）
+# 寫稿入口交換區與三原件交付契約（0.6.0）
 
 狀態：Drive 原檔往返已實測兩個方向——2026-10-28 VM 上傳、雲端 Claude 讀回 SHA 相同；2026-10-29 雲端 Claude 上傳、VM 讀回 SHA 相同。VM 自動備料（DT1）與自動收件（DT3）的程式尚未實作；在那之前由主控手動備料與收件，交換區與交件方式不變。
 
@@ -28,10 +28,11 @@ Drive 裡另有一個同名資料夾 `inbox`（`1VU0wOKFfaPaPNpw1IZ3250recfAehno
         broadcast-script.md
         title-and-description.md
         candidate-review.md
+        delivery.json             三稿交完後最後新增的機器 ID 清單
 ```
 
 - `outbox/<episode>/` 或要用的 `r<N>/` 不存在就建立。`r<N>` 取該集下還沒用過的最小號碼；已有檔的 `r` 資料夾不覆寫、不補寫。
-- 寫稿入口不寫 manifest、收據或任何雜湊檔；這些由程式以收到的原 bytes 產生。
+- 寫稿入口只額外交下述 `delivery.json`，不寫收據或任何雜湊檔；收據與雜湊由程式以收到的原 bytes 產生。
 - 對話附件、Project 知識檔、GitHub 同步檔可以拿來讀，但不是本集交換區，也不能冒充 packet 或當集原件。
 
 ## session-packet.json（程式提供，五欄）
@@ -53,6 +54,18 @@ Drive 裡另有一個同名資料夾 `inbox`（`1VU0wOKFfaPaPNpw1IZ3250recfAehno
 - `broadcast-script.md`：口播全文。可驗事實附來源標記，文末列來源對照；不念出來的備查明確標示。
 - `title-and-description.md`：推薦標題與節目描述。
 - `candidate-review.md`：自審原文（見 SKILL.md〈自審與修訂〉），加上 episode、`r<N>`、資料截至日、主命題、未雙證項與缺件。不填任何 SHA、bytes 或 PASS；可見模型名稱看不到就寫 unknown。
+
+## 機器 ID 清單（最後交）
+
+三份原 .md 交完後，最後新增 UTF-8 JSON 原檔 `outbox/<episode>/r<N>/delivery.json`，不轉 Google 文件。僅四個頂層欄位，`files` 只有三角色的 Drive 檔案 ID；`r` 是非負整數，等於資料夾 N。episode 與 data_as_of 沿當集 packet 原值，不增加五欄 packet。
+
+```json
+{"episode":"ep69","r":0,"files":{"broadcast-script.md":"DRIVE_FILE_ID","title-and-description.md":"DRIVE_FILE_ID","candidate-review.md":"DRIVE_FILE_ID"},"data_as_of":"2026-11-04"}
+```
+
+不加入 SHA、bytes、PASS、nonce 或其他欄位，不自行計算雜湊。每輪不覆寫、不補寫、不混輪；下次修改另開下一個未用 r，保留舊輪。
+
+清單寫入失敗時，照 0.5.0 在對話回報三個檔名與三個 Drive 檔案 ID、r 路徑、資料截至日及缺件，寫明「清單失敗，待程式收件」。已交三稿仍可由既有三 ID 路徑收回，不冒自動發現成功，不回封版 r 補檔。未交齊三稿就不寫完整清單，照實回報缺件。
 
 ## 交件回報與收件
 
