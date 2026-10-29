@@ -6,8 +6,8 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { hasForbiddenDash, publicStyleText } from './lib/public-style-rules.mjs';
-import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs';
+import { calqueRulesFor, findMoneyCostCalque, findNewMoneyCalque, hasForbiddenDash, publicStyleText } from './lib/public-style-rules.mjs';
+import { boundVoiceProfileForFile } from './lib/bound-voice-profile.mjs';
 
 const toolsDir = path.dirname(fileURLToPath(import.meta.url));
 const voiceProfilePath = path.join(toolsDir, '..', 'voice-profile-奎叔.md');
@@ -36,25 +36,7 @@ if (!files.length) {
 // 修法：記住每個詞是哪一集首用，lint 該集自己的檔時跳過自己的詞。
 // 對「下一集不准重用」的效力零影響，那才是這張表的目的。
 function voiceProfileFor(file) {
-  let directory = path.dirname(path.resolve(file));
-  while (directory !== path.dirname(directory)) {
-    const match = path.basename(directory).match(/^ep([1-9]\d*)$/i);
-    if (match) {
-      const episode = `ep${match[1]}`;
-      const podcastDir = path.dirname(directory);
-      if (Number(match[1]) >= 58 && hasBoundSourceFreeze({ podcastDir, episode })) {
-        const manifest = readActiveBoundMethodSnapshots({ podcastDir, episode });
-        const input = manifest.inputs.find((entry) => entry.role === 'voice_profile');
-        if (!input || input.source_path !== 'voice-profile-奎叔.md') {
-          throw new Error('當集 voice-profile 方法快照缺失');
-        }
-        return path.join(podcastDir, input.snapshot_path);
-      }
-      break;
-    }
-    directory = path.dirname(directory);
-  }
-  return voiceProfilePath;
+  return boundVoiceProfileForFile(file) ?? voiceProfilePath;
 }
 
 function loadBannedMetaphors(profilePath) {
@@ -159,12 +141,17 @@ let disclaimerTotal = 0;
 let bannedCount = 0;
 
 for (const file of files) {
-  const banned = loadBannedMetaphors(voiceProfileFor(file)).filter((entry) => !allow.has(entry.term));
+  const profilePath = voiceProfileFor(file);
+  const banned = loadBannedMetaphors(profilePath).filter((entry) => !allow.has(entry.term));
+  const calques = calqueRulesFor(profilePath === voiceProfilePath ? null : readFileSync(profilePath, 'utf8'));
   bannedCount += banned.length;
   // 從路徑推集號（ep39/draft.md → 39）。推不出來就當最新集，所有規則都跑。
   const epMatch = file.match(/\bep(\d+)\b/i);
   const episodeNo = epMatch ? Number(epMatch[1]) : null;
-  const visible = publicStyleText(readFileSync(file, 'utf8'), { htmlComments: profile !== 'card' });
+  const source = readFileSync(file, 'utf8');
+  const visible = publicStyleText(source, { htmlComments: profile !== 'card' });
+  // 新增的自然用語規則一律排除 HTML 註解；保留 card 其他既有規則的掃描範圍。
+  const naturalLanguageLines = publicStyleText(source).text.split('\n');
   const lines = visible.text.split('\n');
   if (profile === 'podcast') {
     const count = (visible.text.match(/非投資建議|不是投資建議|不構成投資建議/g) || []).length;
@@ -205,6 +192,10 @@ for (const file of files) {
 
     // 4. 破折號（奎叔 voice 禁 ——）
     if (hasForbiddenDash(line)) at('破折號', '——');
+    const moneyCalque = calques.moneyCost && findMoneyCostCalque(scanLine);
+    if (moneyCalque) at('英文直譯', `「${moneyCalque[0]}」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息`);
+    const newMoneyCalque = calques.newMoney && findNewMoneyCalque(naturalLanguageLines[idx]);
+    if (newMoneyCalque) at('新錢直譯', `「${newMoneyCalque[0]}」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源`);
 
     // 5. 個股全名（台積→台積電；代號同列除外）
     const tsmc = line.match(/台積(?![電體])/);

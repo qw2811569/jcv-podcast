@@ -1,5 +1,5 @@
 // 可量測的口播風格檢查；只攔明文禁用項，密度提供定位而非冒充敘事評分。
-import { hasForbiddenDash, publicStyleText } from './public-style-rules.mjs'
+import { calqueRulesFor, findMoneyCostCalque, findNewMoneyCalque, hasForbiddenDash, publicStyleText } from './public-style-rules.mjs'
 export const COWORK_STYLE_FIRST_EPISODE = 55
 
 const PHRASES = [
@@ -14,7 +14,7 @@ const SELF_PROTECTIVE_NARRATION = /我(?:不知道|查不到|只能按查得到�
 // 與 voice-edit-verify.py 同口徑；跨語言測試守住計數，不把密度當自然度門檻。
 const VOICE = ['我覺得', '其實', '基本上', '說真的', '老實說', '有趣', '開心', '嚇到', '漂亮', '齁', '真的']
 
-export function analyzeCoworkStyle(source, { label = 'broadcast-script.md', profile = 'script', forbidSpokenDisclaimer = false } = {}) {
+export function analyzeCoworkStyle(source, { label = 'broadcast-script.md', profile = 'script', forbidSpokenDisclaimer = false, calques = calqueRulesFor() } = {}) {
   if (!['script', 'metadata'].includes(profile)) throw new Error(`未知口吻 profile：${profile}`)
   const findings = []
   let characters = 0
@@ -39,6 +39,14 @@ export function analyzeCoworkStyle(source, { label = 'broadcast-script.md', prof
     dashCount += dashes.length
     if (hasForbiddenDash(line)) add('em-dash', 'error', index, line, '公開稿禁用「——」；請依語意改用逗號、句號或冒號。')
     else if (dashes.length) add('em-dash', 'review', index, line, '單個 em dash 列入用量檢視；沿用既有 linter 的雙破折號硬門檻，不改寫引述原文。')
+    if (calques.moneyCost && findMoneyCostCalque(line)) {
+      add('money-cost-calque', 'error', index, line,
+        '依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。')
+    }
+    if (calques.newMoney && findNewMoneyCalque(line)) {
+      add('new-money-calque', 'error', index, line,
+        '依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。')
+    }
     if (line.includes('那我就要問了')) {
       add('stage-announcement', 'error', index, line, '刪去上台報告式宣告，直接接問題。')
     }
@@ -97,11 +105,11 @@ export function analyzeCoworkStyle(source, { label = 'broadcast-script.md', prof
   }
 }
 
-export function checkWritingStyle({ episodeNumber, script, title = '', scriptPath, titlePath }) {
+export function checkWritingStyle({ episodeNumber, script, title = '', scriptPath, titlePath, calques = calqueRulesFor() }) {
   if (Number(episodeNumber) < COWORK_STYLE_FIRST_EPISODE) return { audits: [], errors: [] }
   const audits = [
-    analyzeCoworkStyle(script, { label: scriptPath ?? 'broadcast-script.md', forbidSpokenDisclaimer: true }),
-    analyzeCoworkStyle(title ?? '', { label: titlePath ?? 'title-and-description.md', profile: 'metadata' }),
+    analyzeCoworkStyle(script, { label: scriptPath ?? 'broadcast-script.md', forbidSpokenDisclaimer: true, calques }),
+    analyzeCoworkStyle(title ?? '', { label: titlePath ?? 'title-and-description.md', profile: 'metadata', calques }),
   ]
   return {
     audits,

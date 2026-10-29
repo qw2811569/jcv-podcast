@@ -29,6 +29,57 @@ function lint(name, body, profile = 'card') {
 const dateErrors = (out) =>
   out.split('\n').filter((l) => l.includes('[日期]')).map((l) => l.replace(/^.*\[日期\] /, ''))
 
+test('各種公開交付物都攔錢變貴直譯，圖卡換色標籤不能漏檢', () => {
+  for (const profile of ['podcast', 'card', 'report']) {
+    for (const body of ['錢變貴了。', '資金變貴。', '<h2>錢<span class="o">變貴了</span></h2>']) {
+      const result = lint(`money-${profile}.md`, body, profile)
+      assert.equal(result.status, 1, result.out)
+      assert.match(result.out, /\[英文直譯\].*(?:錢|資金)變貴/u)
+    }
+    const good = lint(`rates-${profile}.md`, '公債殖利率上升。借款利息增加。公司融資成本提高。股票變貴了。', profile)
+    assert.equal(good.status, 0, good.out)
+    const internal = lint(`internal-money-${profile}.md`, '<!-- lint-ignore-start -->錢變貴了<!-- lint-ignore-end -->公債殖利率上升。', profile)
+    assert.equal(internal.status, 0, internal.out)
+  }
+})
+
+test('podcast、card、report 攔金融「新錢」直譯並保留日常用法與遮罩', () => {
+  const positives = [
+    '先對上禮拜。新錢這邊，上禮拜的方向是先保留現金。',
+    '手上有一筆新錢，現在要買哪一檔股票？',
+    '如果你有一筆新的錢，要投入股票還是先留現金？',
+    '新錢先別急著進場。',
+    '<h2>有一筆新<span class="o">錢</span>，要買哪檔股票？</h2>',
+    '<p>一筆新的<span>錢</span>，先留現金。</p>',
+  ]
+  const negatives = [
+    '這一筆新錢是過年換鈔包紅包用的。', '這一筆新的錢是過年換鈔包紅包用的。',
+    '換好新錢之後買哪個禮盒？', '新錢拿來買哪個便當？',
+    '過年換新錢發紅包。', '我買了新錢包。', '這是新錢幣的圖案。',
+    '買了新錢包，再看股票。', '過年換新錢，剩下的拿去投資股票。',
+    '有可投入的資金，先比較股票與現金。', '目前還沒投入的資金先留著。',
+  ]
+  for (const profile of ['podcast', 'card', 'report']) {
+    for (const [index, body] of positives.entries()) {
+      const result = lint(`new-money-${profile}-${index}.md`, `前言。\n${body}`, profile)
+      assert.equal(result.status, 1, result.out)
+      assert.match(result.out, /:2: \[新錢直譯\].*(?:一筆新錢|一筆新的錢|新錢)/u)
+    }
+    for (const [index, body] of negatives.entries()) {
+      const result = lint(`daily-money-${profile}-${index}.md`, body, profile)
+      assert.doesNotMatch(result.out, /\[新錢直譯\]/u, result.out)
+      if (body.includes('便當')) assert.match(result.out, /\[舊比喻\] 便當/u)
+      else assert.equal(result.status, 0, result.out)
+    }
+    assert.equal(lint(`comment-${profile}.md`, '<!-- 一筆新錢要買股票 -->可投入的資金先留著。', profile).status, 0)
+    assert.equal(lint(`ignore-${profile}.md`, '<!-- lint-ignore-start -->一筆新的錢要投入股票<!-- lint-ignore-end -->可投入的資金先留著。', profile).status, 0)
+    const outside = lint(`outside-${profile}.md`, '<!-- 一筆新錢要買股票 -->一筆新的錢先留現金。', profile)
+    assert.equal(outside.status, 1, outside.out)
+    assert.match(outside.out, /\[新錢直譯\]/u)
+  }
+  assert.match(lint('unclosed-new-money.md', '<!-- lint-ignore-start -->一筆新錢要買股票', 'report').out, /\[內部邊界\]/u)
+})
+
 test('EP55+ 口播零免責通過，加免責被擋；圖卡要求與歷史稿保持', () => {
   assert.equal(lint('ep55-no-disclaimer.md', '今天聊訂單。', 'podcast').status, 0)
   assert.equal(lint('ep56-no-disclaimer.md', '今天聊訂單。', 'podcast').status, 0)
@@ -75,6 +126,42 @@ test('EP58+ 比喻禁用表讀當集 voice 快照；root 增詞不回溯判紅�
   const blocked = run('今天的新鐘聲值得留意。\n')
   assert.notEqual(blocked.status, 0)
   assert.match(blocked.output, /METHOD_SNAPSHOT_CORRUPT/u)
+})
+
+test('EP58+ 錢變貴／新錢規則跟當集 voice 快照走；舊快照不回溯判紅，綁了 R069／R072 才擋', () => {
+  const sha = (file) => crypto.createHash('sha256').update(readFileSync(file)).digest('hex')
+  const frozenDraft = (name, voiceText) => {
+    const podcastDir = path.join(workDir, name)
+    const episodeDir = path.join(podcastDir, 'ep58')
+    mkdirSync(path.join(episodeDir, 'cowork'), { recursive: true })
+    const profile = path.join(podcastDir, 'voice-profile-奎叔.md')
+    writeFileSync(profile, voiceText)
+    const researchBrief = path.join(episodeDir, 'cowork/brief.research.json')
+    writeFileSync(researchBrief, JSON.stringify({ episode: 'ep58', phase: 'research', required_inputs: [{
+      role: 'voice_profile', path: 'voice-profile-奎叔.md', sha256: sha(profile),
+      bytes: statSync(profile).size, producer_lane: 'none',
+    }] }))
+    const briefSha = sha(researchBrief)
+    freezeBoundMethods({ podcastDir, episode: 'ep58', briefSha256: briefSha })
+    writeFileSync(path.join(episodeDir, 'cowork/source-freeze.json'), JSON.stringify({
+      schema_version: 'podcast-source-freeze/v1', episode: 'ep58', brief_research_sha256: briefSha,
+    }))
+    // 根目錄日後補上新規則，不能影響已綁的這一集。
+    writeFileSync(profile, `${voiceText}3. 錢變貴（R069）\n4. 新錢（R072）\n`)
+    return path.join(episodeDir, 'draft.md')
+  }
+  const run = (draft) => {
+    writeFileSync(draft, '新錢先留現金。\n錢變貴了。\n')
+    const result = spawnSync(process.execPath, [linter, draft, '--profile', 'podcast'], { encoding: 'utf8' })
+    return { status: result.status, output: `${result.stdout}${result.stderr}` }
+  }
+  const base = '# Voice\n已用過禁用表: 舊鐘聲(EP20 用)\n'
+  const old = run(frozenDraft('frozen-calque-old', base))
+  assert.equal(old.status, 0, old.output)
+  const bound = run(frozenDraft('frozen-calque-bound', `${base}3. 錢變貴（R069）\n4. 新錢（R072）\n`))
+  assert.equal(bound.status, 1, bound.output)
+  assert.match(bound.output, /\[新錢直譯\].*新錢/u)
+  assert.match(bound.output, /\[英文直譯\].*錢變貴/u)
 })
 
 test('EP55+ 最終交付 linter 同步口吻裁示，不把 Cowork 已放行的自然用詞重新擋下', () => {

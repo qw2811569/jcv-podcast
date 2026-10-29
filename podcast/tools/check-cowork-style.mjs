@@ -3,6 +3,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { analyzeCoworkStyle } from './lib/cowork-style.mjs'
+import { boundVoiceProfileForFile } from './lib/bound-voice-profile.mjs'
+import { calqueRulesFor } from './lib/public-style-rules.mjs'
 
 const files = process.argv.slice(2)
 if (!files.length || files.length > 2 || files.some(file => file.startsWith('--'))) {
@@ -14,9 +16,11 @@ try {
     if (!fs.lstatSync(file).isFile() || fs.lstatSync(file).isSymbolicLink()) throw new Error(`不是 regular file：${file}`)
     // 保留既有 <口播稿> [標題敘述] CLI 契約，第一檔永遠是口播，不能靠檔名繞過。
     const episode = /\bep(\d+)\b/iu.exec(file)
+    const snapshot = boundVoiceProfileForFile(file)
     return analyzeCoworkStyle(fs.readFileSync(file, 'utf8'), {
       label: path.normalize(file), profile: index === 0 ? 'script' : 'metadata',
       forbidSpokenDisclaimer: !episode || Number(episode[1]) >= 55,
+      calques: calqueRulesFor(snapshot === null ? null : fs.readFileSync(snapshot, 'utf8')),
     })
   })
   console.log(JSON.stringify({ ok: audits.every(audit => audit.ok), audits }, null, 2))
