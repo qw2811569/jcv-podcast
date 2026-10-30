@@ -1,5 +1,11 @@
 # Cowork 固定交接入口
 
+## 2026-10-30 Drive 候選稿的現行 writer（R074）
+
+本人選 Claude app 直接寫同一 Notion 節目頁；VM 程式只依 outbox 收件存原 bytes、做錄前檢查，不能對這條流程呼叫 Notion client。Claude app 以編號最大且三稿完整的輪次更新受管理正文；較新 partial 要明列缺件，不把不同輪混成完整稿。每輪先讀回頁名與正文範圍，只替換受管理正文，頁尾圖卡區及本人新增內容保留；寫入結果未知先讀回，owner 改動衝突停寫，不重建整頁。來源對照中標「不念」的文字及 `〈〉` 不進朗讀正文。Notion 完成須有同輪真頁面讀回與連結，程式收件或機械檢查不代證。
+
+下方 2026-09 舊 Code delivery job／sync 工具的 Notion 操作段落是歷史流程說明；對 Drive 候選稿不再授權為 writer。正式機是否已停舊 writer、Claude app 是否已安裝新 Skill，須各憑 runtime／UI 原件核對，不能由文件變更推定。
+
 ## 週三／週五改由本機 Claude Code 主筆（2026-09-17～2026-09-18 架構修復）
 
 自 2026-09-18(Fri) 起週五、2026-09-23(Wed) 起下一個正常週三，研究、整稿、標題敘述與內容自審由 **本機 Claude Code CLI** 主筆。Cowork 的雲端排程保留為唯讀回報，**不取 guard、不寫 staged／review／inbox、不呼叫主筆流程**；VM 即使恢復也不改變這項分工。週三原生 Artifact 仍保留同一份 private Artifact 與讀回契約，但改成獨立後置 lane；Artifact 暫時不可用時只記 `pending native artifact`，不阻擋研究、腳本、圖卡或錄音。
@@ -10,7 +16,7 @@
 - 原料只讀已驗 brief 的 path／SHA／bytes；consumable:false 不開啟，不重抓行情、不跑 research prepare。研究階段同交週五兩份事件檔，由既有 writing prepare 成對驗收及升格；不等整稿完成才發現缺件。
 - **自審由實際主筆 Claude 填寫**，Code 不代簽。所有 style、writing、Friday event、recording-ready 檢查保留；變更稿件就重簽真實當版 SHA。SELF_REVIEWED_DRAFT 不等於可錄、Notion 或圖卡完成。
 - 本人已確認互審安排：**Codex 做跨模型獨立反證；另一個 Claude session 做第二讀**。同模型的新 session 有第二讀價值，但不標成模型獨立反證。現有互讀、修訂、驗收及輪次限制保留。
-- 稿件交付後仍由既有 Code consumer 處理正式可錄與 Notion 讀回；週五三組圖卡另線製作，不靠 Cowork VM，也不阻擋主筆交稿。缺來源或需追加查證時列明缺口，不因換工具而編造資料。
+- 本段描述舊本機主筆 lane：Code consumer 的既有收據照實保留；Drive 候選稿改按 R074 由 Claude app 寫 Notion、VM 收件及錄前檢查。週五三組圖卡另線製作，不阻擋主筆交稿。缺來源或需追加查證時列明缺口，不因換工具而編造資料。
 - `tools/lib/podcast-author-policy.mjs` 是程式端主筆路由；guard CLI 的 Cowork actor 在生效週三／週五會被明確擋下。這是同一工作帳號下的協作責任檢查，不冒稱 OS 權限隔離，不能只靠 VM 故障防雙寫。
 
 先前免 VM inbox 方案**未驗收、未啟用**；不要使用 `cowork-inbox-handoff.md` 的草案交正式稿。原生雲端排程不改，已錄 EP55 不追改。本機 Claude CLI、來源、排程是否真的於下一輪完成，依實際回執各自回報。
@@ -42,6 +48,8 @@ EP53 起採以下分工。EP52 pilot 原交付與驗收保留在 `ep52/cowork/re
 EP55 起，口吻檢查接在 writing staged 驗收內，稿件與標題敘述都檢查。明文禁用的雙破折號、「那我就要問了」、框架開場與本人拒用的「各位好／我手上」會列出檔名、行號並擋下；**公開口播稿粗體是error**，標題敘述的粗體只列排版review。每千字粗體／慣用句密度、每萬中文字口吻詞次數與重複句式會自動印出供主筆自審；密度維持review，不設定「湊幾次就自然」的門檻。已標記的內部備查與 HTML 註解不算公開文字。程式不禁止全部否定句，也不要求 MUST-SAY 標籤。現在由本機 Claude Code 在自審前先跑 `node tools/check-cowork-style.mjs ep<N>/cowork/staged/broadcast-script.md ep<N>/cowork/staged/title-and-description.md`，再通讀全稿；正式 writing check 會再驗一次。EP54 以前的已交稿不追溯改寫。
 
 **2026-09-10(Thu) 使用者再裁決：** Codex＋Claude Code 先完成課程、月份安排、每週三主題及研究資料，再交 Cowork 寫稿、自審與回報。月份課表依產業波段機會研究排定，節目照表講深；課表有問題由 Code 修正，不能請 Cowork 代排或由稿件繞過。完整研究標準依 `editorial-method.md`〈週三產業接棒研究〉。25 週現有安排尚待逐月核對催化、相對候補、價格及進退依據，不因有月份表就視為完成布局研究。需調整時由 Code 在新一輪原料凍結前更新未播課綱及供料、驗證一致性；Cowork 回報發現的缺口，不負責重審或重排課表。**本輪更正分工，沒有宣稱逐月課表重審或自動改課表已完成。**
+
+以下圖是 2026-09 本機主筆流程的歷史接線；Drive 候選稿的現行接線見開頭 R074，不能照此圖啟動程式寫頁。
 
 ```text
 Codex＋Claude Code：產業機會研究 → 月份課程與週三安排 → 研究交接
@@ -148,7 +156,7 @@ writing prepare 不抓市場原料，只驗研究與來源再綁 writing brief�
 
 **週五正式埋伏格另有研究主線。** `tools/podcast-mainline-preflight-trigger.sh` 先準備官方交易日曆，再以 registry 當日 exact 集號呼叫 `run-research-mainline-job.mjs --scheduled`；兩份獨立研究 memo → 候選池與提案 → Claude／Codex 依同一提案 SHA 互審簽字 → checker 發行 STOCK 或主動 CASH。這條 lane 不拿四象限排行榜提名，與節目主筆及圖卡各自回報完成狀態。`CARDS_VERIFIED` 只證明卡片交付；若正式研究主線是 `MISSED_ISSUANCE`，埋伏格須如實寫未發行，不得把它稱為 CASH 或整套選股已完成。四週回顧、官方日曆或本人未裁決的規則擋住時，停止發行並回報確切缺口，不為趕卡片補造決策。
 
-## Notion 是每集交付入口
+## Notion 是每集交付入口（以下為 2026-09 舊本機流程，Drive 候選稿以 R074 為準）
 
 2026-09-09(Wed) 使用者明示：**稿件、標題與敘述都要放 Notion**。EP53 起每週三／週五均適用，取代舊文件「主持人臨時要求才同步錄前稿」的安排；錄後仍依真實音檔校正同集頁面。當輪已綁的 `episode-workflow.md` 等原料保留，不為這項交付規則重綁整包。
 
@@ -163,7 +171,7 @@ writing prepare 不抓市場原料，只驗研究與來源再綁 writing brief�
   - 三者都有 page ID 加上來源或投影 hash；明確的讀回時間只有兩支錄音頁程式有，逐字稿工具目前沒有，它的收據只能寫「已讀回、時間未記錄」（補 `readback_at` 列入改進項）。同集 `cowork/review.md` 只引用或摘要這些回執。Cowork 要收到符合 decision §5 的回執（有 page／block ID 與讀回時間）才回報「Notion 已同步」；逐字稿在補上 `readback_at` 之前，只能回報「逐字稿已寫入並讀回，讀回時間未記錄（收據未完成）」，不說「已同步」；來源改版即需再次同步。同一頁保留既有修訂，不重建新頁。
 - **可見與可錄分開。** 使用者要求先看時可同步已審 staged 工作稿，Notion 狀態標「草稿」及尚待的錄前驗收；`recording-ready` 通過才可標可錄。Notion 同步本身不更動 canonical、已凍結 raw、registry、持倉或已錄進度，不等於公開發布。下方〈2026-09-30 單審先交可錄頁〉是未授權實驗、預設關閉，不改變這條：同版完整 `recording-ready` 通過才可標可錄；程式仍不寫 Notion 狀態欄。
 
-### EP55 起的 Code 錄前交付 consumer
+### EP55 起的 Code 錄前交付 consumer（歷史流程，非 Drive 候選稿 writer）
 
 `tools/run-podcast-delivery-job.mjs` 接在上述既有十分鐘觸發器。本機 author runner 必須已驗當版為 `SELF_REVIEWED_DRAFT`，Code 才短暫取得同一個 writer guard 核對版本；BUSY 等下一次，不搶鎖。模型只讀互審期間釋鎖，只寫 Code 工作目錄；不再等待 Cowork 18:30 修稿。採用／回填 review／Notion 前再取鎖並重驗當版。Claude Code 第二讀、Codex 跨模型反證與 Codex 互讀整合只處理當版；需改內容時由本機主筆整合並重簽，不在後面偷偷拼稿。Cowork 只讀回報，不是修稿者。
 
