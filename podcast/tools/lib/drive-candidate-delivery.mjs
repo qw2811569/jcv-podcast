@@ -52,7 +52,7 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
   }
   safe(receiptPath); safe(podcastDir); safe(candidateRoot)
   const selected = selection.revisions?.filter(r => r.revision === revision)
-  if (selected?.length !== 1 || selected[0].receipt !== receiptPath) fail('SELECTION_RECEIPT_MISMATCH')
+  if (selected?.length !== 1 || selected[0].receipt !== receiptPath || selected[0].complete !== true) fail('SELECTION_RECEIPT_MISMATCH')
   if (!isDeepStrictEqual(JSON.parse(bytes(receiptPath)), receipt)) fail('RECEIPT_DRIFT')
   const receiptRaw = bytes(receiptPath)
   const root = fs.realpathSync(podcastDir), target = safe(path.join(candidateRoot, episode, 'r'+revision))

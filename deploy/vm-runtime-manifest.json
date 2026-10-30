@@ -667,7 +667,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-candidate-delivery.mjs",
-      "sha256": "60870b27d0d3678242a19dfdadaa9567653821893115bb35115dcc8e7f9cf2a2"
+      "sha256": "c8645ef63ea4f77577d350624648e849164b47cf9a613d3005f896ae3c649513"
     },
     {
       "path": "podcast/tools/lib/drive-candidate-diagnostics.mjs",

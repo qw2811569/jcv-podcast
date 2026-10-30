@@ -104,6 +104,7 @@ test('largest complete r2 is readable while later r3 remains partial', async t =
 test('selection, episode, recorded state, and immutable originals reject foreign delivery', async t => {
   const faults = [
     ['forged-newer-complete', f => { f.selection.selection_reason = 'OLDER_COMPLETE_NEWER_INCOMPLETE'; f.selection.latest_seen_revision = 3; f.selection.revisions.push({ revision: 3, complete: true }) }],
+    ['selected-marked-partial', f => { f.selection.revisions[0].complete = false }],
     ['wrong-episode', f => { f.receipt.episode = 'ep69' }],
     ['recorded', f => { f.identity.entry.status = 'recorded' }],
     ['published', f => { f.identity.entry.status = 'published' }],
