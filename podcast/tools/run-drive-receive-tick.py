@@ -52,7 +52,7 @@ def verify_release(contract_path, env=None):
         'podcast/tools/discover-drive-deliveries.py', 'podcast/tools/receive-drive-drafts.py',
         'podcast/tools/run-drive-receive-tick.py', 'podcast/tools/run-drive-candidate-delivery.mjs',
         'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
-        'podcast/tools/lib/drive-candidate-delivery.mjs', 'podcast/tools/lib/drive-candidate-notion.mjs',
+        'podcast/tools/lib/drive-candidate-delivery.mjs',
         'podcast/tools/lib/drive-candidate-diagnostics.mjs',
     }
     if not required.issubset(pins): raise ValueError('RUNTIME_REQUIRED_PIN_MISSING')

@@ -5,7 +5,6 @@ import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { deliverDriveCandidate } from './lib/drive-candidate-delivery.mjs'
-import { openNotionClient } from './lib/notion-stdio-client.mjs'
 
 const formalIdentity = { 'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319',
   'project/project-id': 'jcv-dev-joyce-20260605' }
@@ -35,9 +34,9 @@ async function hostIdentity() {
 }
 
 // Release supplies exact roots in a local contract; there is no default writer
-// root and no cross-host transport. Only external host/Notion I/O is injectable.
+// root and no cross-host transport. Only host identity is injectable.
 export async function runDriveCandidateCli({ argv = process.argv.slice(2), readHostIdentity = hostIdentity,
-  openClient = openNotionClient } = {}) {
+} = {}) {
   const { values } = parseArgs({ args: argv, strict: true, allowPositionals: false,
     options: Object.fromEntries(['receipt', 'candidate-root', 'episode', 'revision', 'selection', 'runtime-contract']
       .map(name => [name, { type: 'string' }])) })
@@ -74,7 +73,7 @@ export async function runDriveCandidateCli({ argv = process.argv.slice(2), readH
       binding: marker('recording-binding.json'), completed: marker('cowork/recording-completed.json') }
   }
   return deliverDriveCandidate({ receipt, receiptPath, selection, episode: values.episode,
-    revision: Number(values.revision), podcastDir, candidateRoot, readIdentity, openClient })
+    revision: Number(values.revision), podcastDir, candidateRoot, readIdentity })
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -84,7 +83,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (result.status !== 'DELIVERED') process.exitCode = 2
   } catch (error) {
     // Paths, raw content and transport errors may contain private information.
-    const reason = /^(?:CANDIDATE_|FORMAL_|NOTION_)[A-Z_]+$/u.test(error.message) ? error.message : 'CANDIDATE_INPUT_OR_DELIVERY_ERROR'
+    const reason = /^(?:CANDIDATE_|FORMAL_)[A-Z_]+$/u.test(error.message) ? error.message : 'CANDIDATE_INPUT_OR_DELIVERY_ERROR'
     console.log(JSON.stringify({ status: 'STOPPED', reason }))
     process.exitCode = 2
   }

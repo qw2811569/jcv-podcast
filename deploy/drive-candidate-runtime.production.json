@@ -12,7 +12,7 @@
   "state_root": "/home/chenkuichen/app/jcv-podcast/podcast/data/drive-discovery",
   "lock_path": "/home/chenkuichen/app/jcv-podcast/podcast/data/drive-receive.lock",
   "node_binary": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
-  "window": {"timezone": "Asia/Taipei", "weekdays": [2, 4], "start": "13:35", "end": "17:30"},
+  "window": {"timezone": "Asia/Taipei", "weekdays": [2, 4], "start": "13:35", "end": "21:00"},
   "interval_minutes": 5,
   "generated_by": "P3 release owner; reviewed source contract, pinned by deploy/vm-runtime-manifest.json"
 }

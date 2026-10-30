@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "deploy/drive-candidate-runtime.production.json",
-      "sha256": "2f1a234dc20f7dbde6b16f0e8182b76dbd557b082916be089075456d81c434ad"
+      "sha256": "cc042aad23971dcafce5770b492b79e60a887c84aa3e71c149917802fd9191ce"
     },
     {
       "path": "deploy/systemd-user-formal/jcv-podcast-author.timer",
@@ -23,7 +23,7 @@
     },
     {
       "path": "deploy/systemd-user-formal/jcv-podcast-drive-receive.timer",
-      "sha256": "acc642613e9787950d98548299eacd5633aa2da4e935390f9d5a440c532885b9"
+      "sha256": "637f6506eff769b2dfeccefcaf14ce948dcf2d4f09da205b41256d753e888b62"
     },
     {
       "path": "deploy/systemd-user-formal/jcv-podcast-lane-health.service",
@@ -667,15 +667,11 @@
     },
     {
       "path": "podcast/tools/lib/drive-candidate-delivery.mjs",
-      "sha256": "8f84d245d35a7c5c99dac1e12572569c371694d64ff76d4287f619f3805aa3a1"
+      "sha256": "d024e7aae24da52d6001d23a735f70bf3557c7d50cca26609099b3dded769ae0"
     },
     {
       "path": "podcast/tools/lib/drive-candidate-diagnostics.mjs",
       "sha256": "f8ebe0ae46c9e4e2ab96ecd2342d9c8b582029372b3cea78d0780d75105b0aba"
-    },
-    {
-      "path": "podcast/tools/lib/drive-candidate-notion.mjs",
-      "sha256": "367499aac9f2d5aa21559573463eadd3c8350b1de9c763739d6ea3a106110db7"
     },
     {
       "path": "podcast/tools/lib/drive-native-adapter.py",
@@ -1415,11 +1411,11 @@
     },
     {
       "path": "podcast/tools/run-drive-candidate-delivery.mjs",
-      "sha256": "13dd9d3cb853b5a562598d49e2ed9aab0806b55afabcf98b93d944a2542bd3d6"
+      "sha256": "35ac4f1dcf65e6fe5f55bae89ceaf2c5a45db1e5807fbf9806c2107d98dddd7c"
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "a13fc6a8b7f32113631fff64e69ca70afb609f2ef2e63ec679aa8c602665e029"
+      "sha256": "4908f71195226465ea6cb373e4aeb87668d577f9007c53674db17aa7fc1ebd10"
     },
     {
       "path": "podcast/tools/run-negative-fixtures.mjs",

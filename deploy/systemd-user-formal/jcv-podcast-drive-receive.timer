@@ -6,8 +6,7 @@ Unit=jcv-podcast-drive-receive.service
 AccuracySec=1s
 Persistent=false
 OnCalendar=Wed,Fri *-*-* 13:35/5:00 Asia/Taipei
-OnCalendar=Wed,Fri *-*-* 14..16:00/5:00 Asia/Taipei
-OnCalendar=Wed,Fri *-*-* 17:00..25/5:00 Asia/Taipei
+OnCalendar=Wed,Fri *-*-* 14..20:00/5:00 Asia/Taipei
 
 [Install]
 WantedBy=timers.target

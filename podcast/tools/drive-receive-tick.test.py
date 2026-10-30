@@ -13,10 +13,12 @@ def load():
 class TickTests(unittest.TestCase):
     def test_window_boundaries_taipei(self):
         m = load()
-        window = {'timezone': 'Asia/Taipei', 'weekdays': [2, 4], 'start': '13:35', 'end': '17:30'}
+        window = {'timezone': 'Asia/Taipei', 'weekdays': [2, 4], 'start': '13:35', 'end': '21:00'}
+        contract = json.loads((Path(__file__).parents[2]/'deploy/drive-candidate-runtime.production.json').read_text())
+        self.assertEqual(contract['window'], window)
         for iso, expected in [('2026-10-28T05:34:59+00:00', False), ('2026-10-28T05:35:00+00:00', True),
-                              ('2026-10-30T09:29:59+00:00', True), ('2026-10-30T09:30:00+00:00', False),
-                              ('2026-10-29T06:00:00+00:00', False), ('2026-10-30T18:00:00+08:00', False)]:
+                              ('2026-10-30T12:59:59+00:00', True), ('2026-10-30T13:00:00+00:00', False),
+                              ('2026-10-29T06:00:00+00:00', False), ('2026-10-30T20:59:00+08:00', True)]:
             with self.subTest(iso=iso): self.assertEqual(m.in_window(dt.datetime.fromisoformat(iso), window), expected)
     def fixture(self, root):
         m = load(); contract = json.loads((Path(__file__).parents[2]/'deploy/drive-candidate-runtime.production.json').read_text())
@@ -42,6 +44,24 @@ class TickTests(unittest.TestCase):
             result = m.run_tick(c, root/'contract.json', now=dt.datetime.fromisoformat('2026-10-30T06:00:00+00:00'),
                                 drive_factory=Drive, discover=discover, deliver=deliver)
             self.assertEqual(result['status'], 'DELIVERED'); self.assertEqual(calls, ['discover','07'])
+    def test_late_complete_r3_is_received_at_2059_and_not_after_2100(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); m,c,selection=self.fixture(root)
+            selection['selected_revision']=selection['latest_seen_revision']=selection['latest_complete_revision']=3
+            selection['revisions']=[{'revision':3,'receipt':str(root/'received/ep67/r3/receipt.json'),'complete':True}]
+            calls=[]
+            class Drive:
+                def close(self): pass
+            def discover(*args):
+                (root/'state/ep67.json').write_text(json.dumps(selection)); return selection
+            def deliver(argv):
+                calls.append(argv); return {'status':'DELIVERED'}
+            before=dt.datetime.fromisoformat('2026-10-30T20:59:00+08:00')
+            self.assertEqual(m.run_tick(c,root/'contract.json',now=before,drive_factory=Drive,discover=discover,deliver=deliver)['status'],'DELIVERED')
+            self.assertEqual(calls[0][-1],str(root/'state/ep67.json'))
+            self.assertIn(str(root/'received/ep67/r3/receipt.json'),calls[0])
+            after=dt.datetime.fromisoformat('2026-10-30T21:00:00+08:00')
+            self.assertEqual(m.run_tick(c,root/'contract.json',now=after,drive_factory=lambda:self.fail('Drive opened after deadline'))['status'],'OUTSIDE_WINDOW')
     def test_outside_window_and_busy_do_no_io(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); m, c, selection = self.fixture(root)
@@ -76,7 +96,7 @@ class TickTests(unittest.TestCase):
                 'podcast/tools/discover-drive-deliveries.py','podcast/tools/receive-drive-drafts.py',
                 'podcast/tools/run-drive-receive-tick.py','podcast/tools/run-drive-candidate-delivery.mjs',
                 'podcast/tools/lib/drive-native-adapter.py','podcast/tools/lib/drive-session/readonly-apps-client.py',
-                'podcast/tools/lib/drive-candidate-delivery.mjs','podcast/tools/lib/drive-candidate-notion.mjs',
+                'podcast/tools/lib/drive-candidate-delivery.mjs',
                 'podcast/tools/lib/drive-candidate-diagnostics.mjs']
             rows=[]
             for rel in required:
@@ -106,7 +126,7 @@ class TickTests(unittest.TestCase):
             class Drive:
                 def close(self): pass
             class Clock(dt.datetime):
-                values=iter([dt.datetime.fromisoformat('2026-10-30T09:29:59+00:00'),dt.datetime.fromisoformat('2026-10-30T09:29:59+00:00'),dt.datetime.fromisoformat('2026-10-30T09:30:01+00:00')])
+                values=iter([dt.datetime.fromisoformat('2026-10-30T12:59:59+00:00'),dt.datetime.fromisoformat('2026-10-30T12:59:59+00:00'),dt.datetime.fromisoformat('2026-10-30T13:00:01+00:00')])
                 @classmethod
                 def now(cls, tz): return next(cls.values)
             with patch.object(m.datetime,'datetime',Clock):
@@ -117,7 +137,7 @@ class TickTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); m,c,s=self.fixture(root)
             class Clock(dt.datetime):
-                values=iter([dt.datetime.fromisoformat('2026-10-30T09:29:59+00:00'),dt.datetime.fromisoformat('2026-10-30T09:30:01+00:00')])
+                values=iter([dt.datetime.fromisoformat('2026-10-30T12:59:59+00:00'),dt.datetime.fromisoformat('2026-10-30T13:00:01+00:00')])
                 @classmethod
                 def now(cls,tz):return next(cls.values)
             with patch.object(m.datetime,'datetime',Clock):
@@ -129,8 +149,12 @@ class TickTests(unittest.TestCase):
         calendars=re.findall(r'^OnCalendar=(.+)$',timer,re.M)
         self.assertTrue(calendars)
         for calendar in calendars:
-            result=subprocess.run(['systemd-analyze','calendar','--base-time=2026-10-30 09:25:01 UTC',calendar],capture_output=True,text=True,check=True)
+            result=subprocess.run(['systemd-analyze','calendar','--base-time=2026-10-30 13:00:01 UTC',calendar],capture_output=True,text=True,check=True)
             self.assertIn('Wed 2026-11-04',result.stdout)
+        evening=subprocess.run(['systemd-analyze','calendar','--base-time=2026-10-30 12:50:01 UTC',calendars[-1]],capture_output=True,text=True,check=True)
+        self.assertIn('Fri 2026-10-30 20:55:00 CST',evening.stdout)
+        after=subprocess.run(['systemd-analyze','calendar','--base-time=2026-10-30 12:55:01 UTC',calendars[-1]],capture_output=True,text=True,check=True)
+        self.assertIn('Wed 2026-11-04',after.stdout)
 
     def test_failure_releases_lock_and_retry_reaches_writer(self):
         with tempfile.TemporaryDirectory() as tmp:
