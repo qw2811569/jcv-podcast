@@ -7,6 +7,8 @@
 - 收據：`{{RECEIPT}}`
 - inbox folder：`1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ`；method folder：`1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW`；唯一 packet ID：`1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt`。
 
+禁寫測試 inbox `1VU0wOKFfaPaPNpw1IZ3250recfAehnoV`、dryrun、outbox、root；market-narrative 僅唯讀。
+
 1. 核 source manifest 的 episode、ready=true、dryrun=false、每個 local file 的 bytes/SHA、唯一 packet publish_last，並核 packet 五欄與正式 registry snapshot 相符。任何檔缺、SHA 漂移或目的 folder 不在上述集合即 STOP。保存原 source manifest bytes。
 2. 讀 Drive `market-narrative` folder `14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz` 的當週最新週評，記原檔名與一句主命題；找不到、讀不全或週次不符就明列 gap，不猜。只可對 **generated START-HERE** 追加 `當週最新週評檔名：<原檔名>\n一句主命題：<原句>`，或 `週評缺件：<原因>`；新 note 另存為 source manifest 同目錄的 `START-HERE-final.md`，複製 source manifest 為同目錄 `final-upload-manifest.json` 並只更新該 note 的 local_path／bytes／sha256。原料及 packet 的 bytes/SHA 不改。新 note 和 final manifest 各自核 SHA，source manifest 仍原樣保留。18:10 後官方補數只是給 Claude app 的提示，不將未驗數字寫進 packet。
 3. 列完整 inbox（含分頁）查同名。原件同名 0 檔才 upload，唯一且 raw bytes/SHA 相同才 reuse；唯一不同或重名即 STOP。method 只在既有唯一同名 ID 的 raw SHA 不同時更新，先保存 before raw，後核 metadata 與 raw SHA；找不到既有 method 檔就 STOP。每檔 mutation 上限一次；回覆未知先 readback，不能盲重送。
