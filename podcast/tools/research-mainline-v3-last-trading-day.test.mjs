@@ -89,6 +89,32 @@ test('2026-10-23 雙市場颱風休市，基期回到 2026-10-22', () => {
   assert.match(requiredClosureRecheck('2026-10-23'), /2026-10-22/u)
 })
 
+test('臨時休市必有公告與審閱來源；未知日期不能由缺行情推定休市', () => {
+  assert.deepEqual(confirmedDualMarketClosure('2026-10-23'), {
+    last_complete_session: '2026-10-22',
+    reason: '薔琵颱風',
+    announcement_url: 'https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf',
+    acquired_at: '2026-10-30T20:28:26+08:00',
+    reviewed_by: 'Claude',
+    review_receipt: '/home/chenkuichen/app/test/.tmp/session-coordination.md:3893',
+  })
+  assert.equal(confirmedDualMarketClosure('2026-10-30'), null)
+})
+
+test('公告補入後 2026-10-16(Fri) 選定的次週只可在 2026-10-22(Thu) 收盤', () => {
+  const rows = JSON.parse(calendarRaw)
+  rows.push({ Name: '颱風休市', Date: '1151023', Weekday: '五', Description: '官方公告全日休市。' })
+  const revised = parseResearchMainlineTradingCalendar(JSON.stringify(rows))
+  assert.deepEqual(resolveResearchMainlineExecutionWindow({
+    selectionDate: '2026-10-16', entryTiming: 'FIRST_TRADING_DAY_OPEN',
+    exitRule: 'LAST_TWSE_TRADING_DAY_OF_WEEK_CLOSE', calendar: revised,
+  }), { entry_date: '2026-10-19', exit_date: '2026-10-22', skipped_closed_dates: ['2026-10-23'] })
+  assert.throws(() => parseResearchMainlineTradingCalendar(JSON.stringify([...rows, rows.at(-1)])), /重複/u)
+  assert.throws(() => parseResearchMainlineTradingCalendar(JSON.stringify([
+    ...rows, { Name: '開始交易', Date: '1151023', Weekday: '五', Description: '' },
+  ])), /同時被標成交易與休市/u)
+})
+
 test('日曆邊界：僅週五開市用當日開收盤；整週休市歸規則缺口，不誤報日曆證據壞掉', () => {
   const rows = JSON.parse(calendarRaw)
   for (const [date, weekday] of [['1151005', '一'], ['1151006', '二'], ['1151007', '三'], ['1151008', '四']]) {
