@@ -14,4 +14,4 @@ Claude 2026-10-30(Fri) 裁定採正式結構化名單。現有 `prepare-friday-r
 
 2026-10-25(Sun) 的 EP66 審稿 ZIP `EP66-圖卡審稿包-v3.zip` SHA256 `eb01ac253a8256945fc49cdb36b03c4f96e8cf7b22786a29bacf098c813b68ea`，含 19 原 PNG、19 縮圖、總覽及 `card-delivery-manifest.json`；該 manifest 狀態 `REVIEW19_V3_CONTENT_AND_VISUAL_ACCEPTED_NOT_PUBLISHED`。ZIP 沒有三份 canonical JSON，不能由畫面 OCR 補成正式預測。EP66→EP68 已由 Claude app 對獎及錄音，不在本票追溯重算。
 
-EP68 新卡的「下禮拜排序」由當前製卡 owner 在原工作流凍結同 schema 名單後，才可用本 exporter 打包供 EP70；本票沒有觸碰 EP68 路線或正在出卡的目錄。若卡片、canonical 或正式交接缺件，維持 `BLOCKED_SCORECARD_SOURCE`，不輸出勝率。此版沒有正式機寫入、Drive 上傳、部署、merge 或發布。
+EP68 的 2026-10-30(Fri) 審稿卡已有卡④三檔 Q3/Q4 候選名單，另有〈下禮拜的排序〉五群組；兩者各自保留，不把五群組當成三檔股票。`node podcast/tools/export-ep68-review-scorecard.mjs <含 review 原件的 repo root> <ep68 review 目錄> <真卡片 ZIP> <新 output dir>` 先驗原 review JSON、卡 HTML、scan、口播稿與 SHA，再在隔離暫存目錄轉出 `ep68/` producer 所需輸入，呼叫上面的原 producer。輸出的 `published-calls.json` 保留 `UNPUBLISHED_REVIEW_CANDIDATE`、`published_at: null`，manifest 則是 `UNPROVEN`；衍生輸入保留原件 SHA。這是審稿候選封包，`--verify` PASS 只證明封包完整與開發機目標無衝突。selected-prefix preflight 仍為 PENDING，尚須本人公開確認、正式受控安裝及 EP70 consumer 原生讀回，不能據此報開獎完成或勝率。
