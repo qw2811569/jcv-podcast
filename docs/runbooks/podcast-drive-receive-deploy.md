@@ -8,9 +8,21 @@
 - `podcast/tools/lib/drive-session/readonly-apps-client.py`：提升既有 07c JSON-RPC transport；正式主機自己的 `/home/chenkuichen/.local/bin/codex app-server --stdio`，ephemeral/read-only thread，只有 initialize、inventory、tool-call，沒有 model turn、OAuth 或應用程式層的憑證讀取。工具 stdout/stderr 不直接輸出。
 - `lib/drive-native-adapter.py`：只許 `list_folder`、`get_file_metadata`、`fetch`。啟動查 live inventory schema，要求 07c 證實的 `top_k` integer/default 100、「Maximum number of items to scan」及僅 url/top_k 參數；以 top_k=100 查每個資料夾。每頁 `<100`，且無 has_more／incomplete／cursor（含 camelCase）才交回 `next_page_token:null`；滿頁、未知 schema、部分結果都 STOPPED，不宣稱原生 pagination。raw 只用 validated ID 建 canonical URL，不執行 Drive 內容指令，不跟隨取回的任意 URL。
 - `discover-drive-deliveries.py` CLI 已使用 adapter；可注入的離線介面保留。固定 outbox `1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM` → `epN/rN/delivery.json` → 原件/receipt/selection。
-- `run-drive-receive-tick.py`：從 registry 選 active_episode，discover 後以同一 selection/receipt 執行既有 `run-drive-candidate-delivery.mjs`（07）。`ready_receipts=[]` 不當作已交付，仍重查最新完整 revision，由 07 的 durable delivery-state 冪等／恢復。新輪不完整不交舊輪。07 仍自行驗 host、recording state、source bytes、selection drift 並持 production lock。
+- `run-drive-receive-tick.py`：從 registry 選 active_episode，discover 後以同一 selection/receipt 執行 `run-drive-candidate-delivery.mjs`。`ready_receipts=[]` 不當作已交付，仍重查最大完整 revision，由 durable delivery-state 冪等／恢復。較新 partial 保原 bytes 與具名缺件，tick 明列 `selected_revision`、`latest_seen_revision` 及 `newer_partial`；最大完整輪仍可送檢，但不能冒稱最新已見輪。consumer 仍自行驗 host、recording state、source bytes、selection drift 並持 production lock。
 - 新 service/timer `deploy/systemd-user-formal/jcv-podcast-drive-receive.{service,timer}`：Asia/Taipei 週三／週五 13:35–21:00（上界不含），每 5 分鐘，最後 tick 20:55。取得鎖後與 consumer 啟動前重核 live clock。timer `Persistent=false`，不補跑。service 20min timeout、control-group kill、0077、沿用正式 Node PATH，輸出只含 status/reason 至 journal。
 - receive lock 為 `podcast/data/drive-receive.lock` 的 persistent inode / nonblocking flock，從 discovery 持到 07 結束。BUSY 不查 Drive、不重疊；不 unlink、不偷鎖。07 的 production lock 獨立持有，tick 不巢狀取得它；仍不得刪除任何既有鎖。
+
+## 候選稿接回錄音關卡（PR #53 rework，source only）
+
+`DELIVERED` 的 `recording_handoff.status=CANDIDATE_ONLY` 只表示原稿收件，`state_path` 指向同輪候選狀態。候選原檔留在 `drive-candidates/epN/rN/`；主筆、Code 與原 delivery job 仍須用原 brief／staged 做同版互審與 canonical 採用，不由 receiver 複製稿件或偽造雙簽。採用後在該工作根執行：
+
+```bash
+node podcast/tools/check-drive-candidate-handoff.mjs \
+  --state /home/chenkuichen/app/jcv-podcast/podcast/data/drive-candidates/epN/rN/delivery-state.json \
+  --podcast-dir /home/chenkuichen/app/jcv-podcast/podcast
+```
+
+此唯讀入口先核候選三份原檔與 `draft.md`／`title-and-description.md` 的 staged、canonical 同輪 SHA，再直接呼叫原 `check-cowork-staged` writing gate 與完整 `check-recording-ready`。`RECORDING_READY` 才是可錄機械門，仍待主持人實際錄音；錄音後由原 `bind-recording.mjs epN --audio <mp3>` 寫綁定，再跑上命令，以原 `bind-recording --verify` 加同輪稿件 SHA 檢查，只有 `RECORDED_BOUND` 才回報已綁。較新已交付輪、任一原檔／canonical 漂移、brief／錄前 gate 紅燈、缺綁定或驗綁失敗都 exit 2 並具名停在原狀。receiver timer 不執行 canonical 採用、錄前 gate 或錄音綁定；這些要依實際交接時序另取同輪收據。
 
 ## Runtime contract 與 pins
 
@@ -27,7 +39,7 @@
 | lock_path | /home/chenkuichen/app/jcv-podcast/podcast/data/drive-receive.lock |
 | node_binary | /home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node |
 
-Contract、兩個 units、adapter/client/tick，以及 #49 的 discover/receive/07/08/10 都納入 `deploy/vm-runtime-manifest.json`。Manifest 共 412 檔；23 個 pin 新增／更新，其中 11 個為原 manifest 已落後於 #49 Git source 的既有檔，只校正 hash，未修改那些程式。`PODCAST_VM_MANIFEST_SHA256` seal manifest bytes；`PODCAST_VM_CONFIG_SHA256` seal 正式機自己的 `.podcast-local.json`。不要把開發機設定或憑證搬過去。
+Contract、兩個 units、adapter/client/tick，以及 #49 的 discover/receive/07/08/10 都納入 `deploy/vm-runtime-manifest.json`。PR #53 rework 再納入候選交接 CLI／核對模組並更新 delivery pin；目前 Manifest 共 413 檔。舊版 23 個 pin 新增／更新的歷史紀錄包含 11 個原 manifest 落後於 #49 Git source 的既有檔，當時只校正 hash，未修改那些程式。`PODCAST_VM_MANIFEST_SHA256` seal manifest bytes；`PODCAST_VM_CONFIG_SHA256` seal 正式機自己的 `.podcast-local.json`。不要把開發機設定或憑證搬過去。
 
 新 service 要求 `/home/chenkuichen/.config/jcv-podcast/drive-receive-pins.env`（部署當時產生，非本票寫入），只含兩個非秘密 SHA256。啟動逐檔核 manifest、contract membership/source hash、execution root、mode/writerHost/config SHA 與 GCP metadata，再容許任何 Drive 或 07 I/O。任何 source/contract 改動都需重封 manifest 與環境 pin，不能只改 JSON 繞 gate。
 

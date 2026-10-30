@@ -72,14 +72,21 @@ class TickTests(unittest.TestCase):
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 self.assertEqual(m.run_tick(c, root/'c.json', now=dt.datetime.fromisoformat('2026-10-30T06:00:00+00:00'), drive_factory=forbidden)['status'], 'BUSY')
             self.assertTrue((root/'receive.lock').exists())
-    def test_newer_incomplete_does_not_deliver_old_revision(self):
+    def test_newer_partial_is_preserved_while_largest_complete_revision_is_delivered(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); m,c,s=self.fixture(root); s['selection_reason']='OLDER_COMPLETE_NEWER_INCOMPLETE'
+            s['latest_seen_revision']=3
+            s['revisions'].append({'revision':3,'receipt':str(root/'received/ep67/r3/receipt.json'),
+                                   'complete':False,'missing':['candidate-review.md'],'warnings':['missing review']})
             class Drive:
                 def close(self): pass
+            calls=[]
             result=m.run_tick(c, root/'c.json', now=dt.datetime.fromisoformat('2026-10-30T06:00:00+00:00'),
-                              drive_factory=Drive, discover=lambda *a:s, deliver=lambda a:self.fail('must not deliver'))
-            self.assertEqual(result['status'],'NO_LATEST_COMPLETE')
+                              drive_factory=Drive, discover=lambda *a:s,
+                              deliver=lambda a:(calls.append(a) or {'status':'DELIVERED'}))
+            self.assertEqual(result['status'],'DELIVERED')
+            self.assertIn(str(root/'received/ep67/r2/receipt.json'),calls[0])
+            self.assertEqual(result['newer_partial'][0]['missing'],['candidate-review.md'])
 
     def test_release_gate_checks_pins_and_formal_identity_without_opening_apps(self):
         from io import BytesIO
