@@ -53,9 +53,6 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   const warnings = []
   const coreGaps = [], otherGaps = []
   const names = [...files.keys()]
-  const researchPath = relative => relative.startsWith(`${episode}/editorial-intake-sources/research/`)
-    || relative === `${episode}/cowork/staged/research-pack.md` || relative === `${episode}/research.md`
-  const supplemental = relative => /(?:^|\/)(?:sector-board\.json|weekly-scorecard[^/]*|reveal-[^/]*|verdicts\.computed\.json|event-[^/]*|published-calls\.json|frozen-calls\.json|forecast-contracts\.json)$/.test(relative)
   const brief = readJson(`${episode}/cowork/brief.research.json`)
   if (!dryrun && packet.data_as_of < entry.air_date && brief?.data_as_of !== packet.data_as_of) {
     throw Error('PRECLOSE_DATA_DATE_REQUIRES_BOUND_RESEARCH_BRIEF')
@@ -91,25 +88,28 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     if (/^ep\d+\/(?:draft|broadcast-script|transcript|actual-transcript|published-transcript)\.(?:md|txt)$/u.test(relative)
       && !relative.startsWith(`${episode}/`) && !selectedTranscriptPaths.has(relative)) files.delete(relative)
   }
-  let researchRefs = []
+  let boundCount = 0
   if (files.has(`${episode}/cowork/brief.research.json`)) {
     if (!brief || brief.episode !== episode || brief.air_date !== packet.air_date || brief.slot_type !== packet.slot || brief.phase !== 'research' || (brief.data_as_of && brief.data_as_of !== packet.data_as_of) || !Array.isArray(brief.required_inputs)) throw Error('RESEARCH_BRIEF_IDENTITY_OR_INPUTS_MISMATCH')
-    // required_inputs also binds methods, prior episodes and Friday supplements.
-    // Only the current research inputs are core for this warning-only Drive handoff.
-    researchRefs = brief.required_inputs.filter(ref => typeof ref.path === 'string' && !supplemental(ref.path)
-      && (researchPath(ref.path) || ref.path.startsWith('data/raw/')
-        || (/^(?:research_|current_research_|candidate_financial|editorial_intake)/.test(ref.role ?? '') && ref.path.startsWith(episode + '/'))))
-    if (!researchRefs.length) coreGaps.push(`${episode}/cowork/brief.research.json: no required research inputs`)
-    for (const ref of researchRefs) {
+    if (!brief.required_inputs.length) coreGaps.push(`${episode}/cowork/brief.research.json: no required inputs`)
+    const seen = new Set()
+    let transportCount = 0
+    for (const ref of brief.required_inputs) {
       safeRelative(ref.path)
+      if (seen.has(ref.path) || !Number.isSafeInteger(ref.bytes) || ref.bytes < 1 || !/^[a-f0-9]{64}$/.test(ref.sha256)) throw Error('RESEARCH_BRIEF_INPUT_INVALID')
+      seen.add(ref.path)
+      // The formal reader routes these by a separate method/code boundary, not through the raw packet.
+      if (METHOD_FILES.includes(ref.path) || ref.path.startsWith('tools/')
+        || ref.path.startsWith('vendor/') || ref.path.startsWith('.')
+        || (packet.slot === 'fri' && ref.path === `${episode}/sector-board.json`)) continue
+      transportCount += 1
       const raw = files.get(ref.path)
-      if (!raw?.length) coreGaps.push(`${ref.path}: missing/empty required research original`)
+      if (!raw?.length) coreGaps.push(`${ref.path}: missing/empty required original`)
       else if (sha(raw) !== ref.sha256 || raw.length !== ref.bytes) throw Error('REQUIRED_RESEARCH_RAW_BINDING_MISMATCH: ' + ref.path)
+      else boundCount += 1
     }
-  }
-  const researchNames = [...new Set([...researchRefs.map(ref => ref.path), ...names.filter(researchPath)])]
-  const hasResearch = researchNames.some(relative => files.get(relative)?.length > 0)
-  if (!hasResearch) coreGaps.push(`${episode}/editorial-intake-sources/research/ or ${episode}/cowork/staged/research-pack.md: research originals missing`)
+    if (!transportCount && brief.required_inputs.length) coreGaps.push(`${episode}/cowork/brief.research.json: no transportable required inputs`)
+  } else coreGaps.push(`${episode}/cowork/brief.research.json: missing producer brief`)
   if (packet.slot === 'wed') {
     const board = readJson(`${episode}/sector-board.json`)
     if (!board || board.episode !== episode || board.window?.as_of !== packet.data_as_of) otherGaps.push(`${episode}/sector-board.json: missing/same-period mismatch`)
@@ -135,13 +135,13 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   }
   const gaps = [...coreGaps, ...otherGaps]
   const coreReady = coreGaps.length === 0
-  const ready = hasResearch && (coreReady || deadlineReached)
+  const ready = boundCount > 0 && (coreReady || deadlineReached)
   if (fs.existsSync(out)) throw Error('OUTPUT_EXISTS_USE_NEW_ATTEMPT')
   fs.mkdirSync(out, { recursive: true })
   const status = dryrun ? (gaps.length ? 'DRYRUN_INCOMPLETE' : 'DRYRUN_READY')
     : ready ? (gaps.length ? 'READY_PARTIAL' : 'READY') : deadlineReached ? 'STOPPED' : 'NOT_READY'
-  const readiness = { status, episode, core_ready: coreReady, has_research: hasResearch, deadline_reached: deadlineReached,
-    core_basis: brief ? `${episode}/cowork/brief.research.json:required_inputs` : 'fallback research originals',
+  const readiness = { status, episode, core_ready: coreReady, bound_input_count: boundCount, deadline_reached: deadlineReached,
+    core_basis: `${episode}/cowork/brief.research.json:required_inputs`,
     core_gaps: coreGaps, other_gaps: otherGaps, gaps, warnings, snapshot_at_utc: snapshot.at_utc }
   fs.writeFileSync(path.join(out, 'readiness.json'), JSON.stringify(readiness, null, 2) + '\n')
   if (!ready && !dryrun) return { ...readiness, manifest: null }

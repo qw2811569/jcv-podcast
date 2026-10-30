@@ -44,10 +44,15 @@ class WaitTest(unittest.TestCase):
             registry = {'active_episode': 'ep68', 'episodes': {'ep68': entry, 'ep66': {'air_date': '2026-10-23', 'slot_type': 'fri', 'status': 'published'}}}
             values = {'episode-registry.json': registry}
             if research: values['ep68/editorial-intake-sources/research/research-news.json'] = {'episode': 'ep68', 'as_of_date': '2026-10-30'}
-            if missing_bound:
-                values['ep68/cowork/brief.research.json'] = {'episode': 'ep68', 'air_date': '2026-10-30', 'slot_type': 'fri', 'phase': 'research', 'required_inputs': [
-                    {'role': 'research_news', 'path': 'ep68/editorial-intake-sources/research/research-news.json', 'bytes': len(json.dumps(values.get('ep68/editorial-intake-sources/research/research-news.json', {})).encode()), 'sha256': hashlib.sha256(json.dumps(values.get('ep68/editorial-intake-sources/research/research-news.json', {})).encode()).hexdigest()},
-                    {'role': 'research_news_source_2', 'path': 'data/raw/missing.txt', 'bytes': 1, 'sha256': '0' * 64}]}
+            if research:
+                original = json.dumps(values['ep68/editorial-intake-sources/research/research-news.json']).encode()
+                refs = [{'role': 'research_news', 'path': 'ep68/editorial-intake-sources/research/research-news.json',
+                         'bytes': len(original), 'sha256': hashlib.sha256(original).hexdigest()}]
+                if missing_bound:
+                    refs.append({'role': 'research_news_source_2', 'path': 'data/raw/missing.txt',
+                                 'bytes': 1, 'sha256': '0' * 64})
+                values['ep68/cowork/brief.research.json'] = {'episode': 'ep68', 'air_date': '2026-10-30',
+                    'slot_type': 'fri', 'phase': 'research', 'required_inputs': refs}
             if supplements:
                 values['ep68/weekly-scorecard-delivery.json'] = {'episode': 'ep68', 'window': {'end': '2026-10-30'}}
                 values['ep68/weekly-scorecard-2026-10-30-data.csv'] = 'code,day\n2330,2026-10-30(Fri)\n'

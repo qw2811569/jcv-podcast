@@ -17,10 +17,15 @@ function snapshot() {
   }
   for (const p of ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json']) originals['ep68/' + p] = { episode: 'ep68' }
   for (const p of ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']) originals['ep66/' + p] = { episode: 'ep66' }
-  return { episode: 'ep68', active_episode: 'ep68', registry_entry: entry, at_utc: '2026-10-30T08:30:00Z', identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' }, files: Object.entries(originals).map(([p, value]) => {
+  const s = { episode: 'ep68', active_episode: 'ep68', registry_entry: entry, at_utc: '2026-10-30T08:30:00Z', identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' }, files: Object.entries(originals).map(([p, value]) => {
     const raw = Buffer.from(typeof value === 'string' ? value : JSON.stringify(value))
     return { path: p, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') }
   }) }
+  const original = s.files.find(r => r.path.includes('/research/'))
+  addJson(s, 'ep68/cowork/brief.research.json', { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [
+    { role: 'research_news', path: original.path, bytes: original.bytes, sha256: original.sha256 },
+  ] })
+  return s
 }
 function run(s, options = {}) {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'drive-session-'))
@@ -34,8 +39,7 @@ test('five-field contract rejects extra, empty, impossible dates and wrong weekd
 })
 test('15:35 preclose packet uses the source-bound earlier data date without claiming today closed', () => {
   const s = snapshot()
-  const brief = { episode: 'ep68', air_date: '2026-10-30', slot_type: 'fri', phase: 'research', data_as_of: '2026-10-29', required_inputs: [] }
-  addJson(s, 'ep68/cowork/brief.research.json', brief)
+  setBrief(s, { ...readBrief(s), data_as_of: '2026-10-29' })
   run(s, { dataAsOf: '2026-10-29', deadlineReached: true, inspect(result) {
     assert.equal(result.status, 'READY_PARTIAL')
     const m = JSON.parse(fs.readFileSync(result.manifest))
@@ -108,6 +112,21 @@ test('16:30 without any research originals STOPPED and never emits a packet', ()
   } })
   assert.equal(run(s).status, 'NOT_READY')
 })
+test('unbound research files cannot make a formal packet ready without the producer brief', () => {
+  const s = snapshot()
+  s.files = s.files.filter(row => !row.path.endsWith('brief.research.json'))
+  assert.equal(run(s).status, 'NOT_READY')
+  assert.equal(run(s, { deadlineReached: true }).status, 'STOPPED')
+})
+test('brief method and code inputs handled outside the formal raw reader do not delay a bound packet', () => {
+  const s = snapshot()
+  setBrief(s, { ...readBrief(s), required_inputs: [
+    ...readBrief(s).required_inputs,
+    { role: 'editorial_method', path: 'editorial-method.md', bytes: 10, sha256: 'a'.repeat(64) },
+    { role: 'episode_types', path: 'tools/episode-types.json', bytes: 10, sha256: 'b'.repeat(64) },
+  ] })
+  assert.equal(run(s).status, 'READY')
+})
 test('raw tampering, path traversal, wrong active episode and published episode stop', () => {
   const corrupt = snapshot(); corrupt.files[1].sha256 = '0'.repeat(64); assert.throws(() => run(corrupt))
   const escape = snapshot(); escape.files[1].path = '../private'; assert.throws(() => run(escape))
@@ -151,12 +170,17 @@ function addJson(s, relative, value) {
   const raw = Buffer.from(JSON.stringify(value))
   s.files.push({ path: relative, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
 }
+function readBrief(s) { return JSON.parse(Buffer.from(s.files.find(row => row.path.endsWith('brief.research.json')).base64, 'base64')) }
+function setBrief(s, value) {
+  const row = s.files.find(row => row.path.endsWith('brief.research.json'))
+  const raw = Buffer.from(JSON.stringify(value))
+  Object.assign(row, { bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+}
 function withBrief() {
   const s = snapshot(), original = s.files.find(r => r.path.includes('/research/'))
-  addJson(s, 'ep68/cowork/brief.research.json', { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [
+  setBrief(s, { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [
     { role: 'research_news', path: original.path, bytes: original.bytes, sha256: original.sha256 },
     { role: 'research_news_source_2', path: 'data/raw/missing.txt', bytes: 4, sha256: sha('news') },
-    { role: 'parent_published_calls', path: 'ep66/published-calls.json', bytes: 999, sha256: '0'.repeat(64) },
   ] })
   return s
 }
@@ -186,10 +210,10 @@ test('brief identity or bound bytes mismatch is an error even at cutoff', () => 
   assert.throws(() => run(changed, { deadlineReached: true }), /REQUIRED_RESEARCH_RAW_BINDING/)
 })
 
-test('an existing brief with no required research never bypasses core checks but available research can ship at cutoff', () => {
+test('an existing brief with no required inputs cannot ship unbound research at cutoff', () => {
   const s = snapshot()
-  addJson(s, 'ep68/cowork/brief.research.json', { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [] })
+  setBrief(s, { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [] })
   assert.equal(run(s).status, 'NOT_READY')
   const result = run(s, { deadlineReached: true })
-  assert.equal(result.status, 'READY_PARTIAL'); assert.equal(result.has_research, true); assert.equal(result.core_ready, false)
+  assert.equal(result.status, 'STOPPED'); assert.equal(result.bound_input_count, 0); assert.equal(result.core_ready, false)
 })

@@ -8,7 +8,7 @@
 
 既有 Bridge operator 會在執行時讀 P1 `.env.local` 的 `AGENT_BRIDGE_REMOTE_*`、`AGENT_BRIDGE_DASHBOARD_PIN`，以原 token/PIN 換取 operator 連線；這是 EP67 與 Codex-14 已使用的認證通道。新工具不直接讀該設定、不複製認證，也不輸出值。這與禁止的 `live_auth`／讀 `auth.json` 路線不同；後者完全未使用。Bridge helper 為既有在地依賴，此 PR 不變更它。
 
-正式原料分兩類：核心為當集研究原件；其餘 weekly-scorecard、週五 reveal、上一週五事件前瞻／published-calls／frozen-calls／forecast-contracts 有就傳，缺件列 gaps，不阻擋。sector-board 只在週三收取。PDF 隨 source map 取回，超過單檔4MiB／總量24MiB／800檔會列缺件，不靜默稱齊。只有 registry 的本集 `in_production` 且核心原件日期一致時產生可上傳 packet。最近實錄可得就帶；缺實錄保留警告，不拿交付稿冒充。
+正式原料以既有 research brief 的 `required_inputs` 為必要清單；其他 weekly-scorecard、週五 reveal、上一週五事件前瞻等來源照原 snapshot 搬運，缺件列 gaps。sector-board 只在週三收取。PDF 隨 source map 取回，超過單檔4MiB／總量24MiB／800檔會列缺件，不靜默稱齊。只有 registry 的本集 `in_production` 且 brief 與資料日期相符時產生可上傳 packet。最近實錄可得就帶；缺實錄保留警告，不拿交付稿冒充。
 
 ## 本機操作
 
@@ -19,7 +19,7 @@ node "$TOOLS/read-drive-formal-inputs.mjs" --bridge-exec "$BRIDGE" --out "$SNAPS
 node "$TOOLS/prepare-drive-session.mjs" --snapshot "$SNAPSHOT" --out "$PACKET_DIR" --data-as-of 2026-10-30 --method-root /home/chenkuichen/app/jcv-podcast/podcast
 ```
 
-核心研究清單優先讀正式 `<episode>/cowork/brief.research.json` 的 `required_inputs`。此清單也含方法與前集，並非全部都是當集研究；本工具取當集 `editorial-intake-sources/research/`、`cowork/staged/research-pack.md`、`research.md`、當集 `research_*`／`current_research_*`／`candidate_financial*`／`editorial_intake*` role 及所綁 `data/raw/`，逐檔驗 path／SHA／bytes；週報、reveal、events／calls 為補充。brief 存在但沒有 required research inputs 會列核心缺口，不靜默改走 fallback。brief 不存在時才用上述當集 research tree／staged research-pack／research.md 非空原件判準，不用 archive 舊稿代證。
+正式 `<episode>/cowork/brief.research.json` 必須由既有 Cowork prepare／brief 流程產出。Drive builder 不重建 brief，也不自訂 research 路徑或 role 充分性；它逐筆核正式 reader 會搬運的 `required_inputs` path／SHA／bytes。固定 method 檔、`tools/`、`vendor/`、`.tmp` 與週五 N/A 的 sector-board 依正式 reader 原界線另處理，不算搬運缺件。brief 缺失或清單空白，即使 snapshot 有未綁定研究檔也不放行。16:30 若至少一份必要原件已驗證而其他必要原件仍缺，可交部分原件並列出具名缺件；完全沒有已綁定原件則 STOPPED。
 
 五欄 `episode/air_date/slot/data_as_of/phase` 必須與正式 registry 與本次 writing 交料相符；research brief 的 episode/air_date/slot_type/phase=research 及若有 data_as_of 也須對上。錯集、傳輸失敗、原 bytes hash 或 brief 綁定 bytes 不符是 ERROR，立即停止，不當成 not-ready 重試。
 
@@ -28,8 +28,8 @@ node "$TOOLS/prepare-drive-session.mjs" --snapshot "$SNAPSHOT" --out "$PACKET_DI
 | 核心研究全齊，其他也齊 | READY，exit0 | 立即可交 |
 | 核心研究全齊，其他缺 | READY_PARTIAL，exit0 | 立即交，START-HERE 列 gaps |
 | 核心仍缺，尚未16:30 | NOT_READY，exit3 | 無 packet，wait 繼續 |
-| 16:30 已有部分研究、核心尚缺 | READY_PARTIAL，exit0，core_ready=false | 交現有原件／packet，START-HERE 醒目列核心缺件 |
-| 16:30 完全無研究原件 | STOPPED，exit3 | 無 packet／manifest，不更新 Drive；協調檔列 STOPPED／缺件 |
+| 16:30 已驗至少一份 brief 必要原件、其他仍缺 | READY_PARTIAL，exit0，core_ready=false | 交現有原件／packet，START-HERE 醒目列必要缺件 |
+| 16:30 缺 brief、清單空白或無任何已驗必要原件 | STOPPED，exit3 | 無 packet／manifest，不更新 Drive；協調檔列 STOPPED／缺件 |
 
 `ready=true` 表示這輪可交料；資料完整性另看 `status/core_ready/core_gaps/other_gaps`。`START-HERE-EP68.md` 必須列本輪所有 gaps 的具名原件，要求 Claude app 如實列未讀到、不補造。
 
