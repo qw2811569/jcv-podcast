@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
+import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { exportScorecardSource } from './export-scorecard-source.mjs'
 
@@ -56,6 +57,25 @@ export function exportEp68ReviewScorecard({ repoRoot, reviewDir, zipPath, out })
   const html = path.join(repo, 'podcast', htmlRel)
   insist(fs.existsSync(html) && fs.lstatSync(html).isFile() && !fs.lstatSync(html).isSymbolicLink()
     && sha(fs.readFileSync(html)) === published.value.card_html_sha256, 'REVIEW_CARD_SHA_MISMATCH')
+  const zip = path.resolve(zipPath)
+  insist(fs.existsSync(zip) && fs.lstatSync(zip).isFile() && !fs.lstatSync(zip).isSymbolicLink(), 'REVIEW_ZIP_INVALID')
+  const zipEntry = (relative, expectedSha) => {
+    insist(typeof relative === 'string' && relative.startsWith('下週族群風向/')
+      && !relative.split('/').some(part => !part || part === '.' || part === '..'), 'REVIEW_ZIP_ENTRY_INVALID')
+    const extracted = spawnSync('unzip', ['-p', zip, relative], { timeout: 30000, maxBuffer: 32 * 1024 * 1024 })
+    insist(extracted.status === 0 && sha(extracted.stdout) === expectedSha, 'REVIEW_ZIP_CARD_MISMATCH')
+  }
+  zipEntry('下週族群風向/EP68-下週族群風向.html', published.value.card_html_sha256)
+  insist(Array.isArray(card.value.files) && card.value.files.length > 0, 'REVIEW_CARD_ASSETS_MISSING')
+  for (const asset of card.value.files) {
+    insist(Number.isSafeInteger(asset.bytes) && asset.bytes > 0 && /^[a-f0-9]{64}$/u.test(asset.sha256), 'REVIEW_CARD_ASSET_INVALID')
+    const assetPath = path.resolve(review, asset.path)
+    insist(assetPath.startsWith(review + path.sep) && fs.existsSync(assetPath)
+      && fs.lstatSync(assetPath).isFile() && !fs.lstatSync(assetPath).isSymbolicLink(), 'REVIEW_CARD_ASSET_INVALID')
+    const raw = fs.readFileSync(assetPath)
+    insist(raw.length === asset.bytes && sha(raw) === asset.sha256, 'REVIEW_CARD_ASSET_SHA_MISMATCH')
+    zipEntry(asset.path, asset.sha256)
+  }
   const calls = published.value.calls
   insist(Array.isArray(calls) && calls.length > 0 && calls.every(row => row.scored === true)
     && same(calls.map(row => row.call_id), frozen.value.calls?.map(row => row.call_id))
