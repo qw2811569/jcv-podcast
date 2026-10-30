@@ -64,5 +64,6 @@ jobs:
           node --test podcast/tools/drive-session.test.mjs
           python3 podcast/tools/wait-drive-session.test.py
           python3 podcast/tools/receive-drive-drafts.test.py
+          python3 podcast/tools/drive-cycle.test.py
       - name: P3 CI admission guards
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'

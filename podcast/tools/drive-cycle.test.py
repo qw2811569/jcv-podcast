@@ -1,6 +1,7 @@
 import sys
 sys.dont_write_bytecode = True
-import datetime, hashlib, importlib.util, json, tempfile, unittest
+import configparser
+import datetime, hashlib, importlib.util, json, subprocess, tempfile, unittest
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location('drive_cycle', Path(__file__).with_name('drive-cycle.py'))
@@ -15,10 +16,41 @@ class CycleTest(unittest.TestCase):
         self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 5, 15, 35, tzinfo=m.TAIPEI)))
         self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 15, 35, tzinfo=m.TAIPEI)), ('2026-11-06', 'fri'))
 
+    def test_confirmed_market_closure_is_a_durable_noop_without_preparation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            now = datetime.datetime(2026, 10, 23, 15, 35, tzinfo=m.TAIPEI)
+            def forbidden(*_):
+                self.fail('closure must not collect or upload')
+            result = m.execute_slot(now, Path(tmp), forbidden, forbidden)
+            self.assertEqual(result['status'], 'MARKET_CLOSED')
+            self.assertEqual(result['date_label'], '2026-10-23(Fri)')
+            receipt = json.loads((Path(tmp) / 'noops/2026-10-23.json').read_text())
+            self.assertEqual(receipt['status'], 'MARKET_CLOSED')
+
     def test_taipei_clock_controls_date_and_pre_slot_never_starts(self):
         self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 4, 15, 34, tzinfo=m.TAIPEI)))
         self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 4, 7, 35, tzinfo=datetime.timezone.utc)), ('2026-11-04', 'wed'))
         self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 4, 23, 59, tzinfo=datetime.timezone.utc)))
+
+    def test_verify_only_selects_ep69_by_registry_date_without_creating_runtime_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry = root / 'episode-registry.json'
+            registry.write_text(json.dumps({'active_episode': 'ep69', 'episodes': {
+                'ep69': {'air_date': '2026-11-04', 'slot_type': 'wed', 'status': 'in_production'}}}))
+            command = [sys.executable, str(Path(m.__file__)), '--verify-only', '--air-date', '2026-11-04',
+                       '--registry', str(registry), '--expected-episode', 'ep69', '--source-root', str(root),
+                       '--state-root', str(root / 'state'), '--run-root', str(root / 'runs')]
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            receipt = json.loads(result.stdout)
+            self.assertEqual(receipt['selected_episode'], 'ep69')
+            self.assertEqual(receipt['date_label'], '2026-11-04(Wed)')
+            self.assertIn('ep69/cowork/brief.research.json', receipt['missing_inputs'])
+            self.assertEqual(receipt['external_mutations'], 0)
+            self.assertFalse((root / 'state').exists())
+            self.assertFalse((root / 'runs').exists())
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ['episode-registry.json'])
 
     def test_one_successful_slot_does_not_reprepare_or_reupload_on_second_tick(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -54,6 +86,39 @@ class CycleTest(unittest.TestCase):
         self.assertEqual(m.attempt_models(ready, lambda model, packet: calls.append(model) or {'status': 'CAPACITY', 'pre_execution': True, 'external_mutations': 0})['status'], 'STOPPED')
         self.assertEqual(calls, ['gpt-6.1-sol', 'gpt-6-sol', 'gpt-5.6-sol'])
 
+    def test_uploader_destination_policy_rejects_test_inbox_before_model(self):
+        manifest = {'files': [{'folder_id': '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'}],
+                    'method_candidates': [{'folder_id': '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'}]}
+        m.validate_destinations(manifest)
+        for bad in ('1VU0wOKFfaPaPNpw1IZ3250recfAehnoV', '14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz',
+                    '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF', 'unknown'):
+            with self.subTest(folder=bad):
+                manifest['files'][0]['folder_id'] = bad
+                with self.assertRaisesRegex(ValueError, 'DRIVE_FOLDER_OUTSIDE_SCOPE'):
+                    m.validate_destinations(manifest)
+        manifest['files'][0]['folder_id'] = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
+        manifest['method_candidates'][0]['folder_id'] = '1VU0wOKFfaPaPNpw1IZ3250recfAehnoV'
+        with self.assertRaisesRegex(ValueError, 'DRIVE_FOLDER_OUTSIDE_SCOPE'):
+            m.validate_destinations(manifest)
+
+    def test_development_units_schedule_and_bound_the_existing_feed_cli(self):
+        units = Path(m.__file__).resolve().parents[2] / 'deploy/systemd-user'
+        service, timer = configparser.ConfigParser(interpolation=None), configparser.ConfigParser()
+        service.read(units / 'jcv-podcast-drive-feed.service')
+        timer.read(units / 'jcv-podcast-drive-feed.timer')
+        self.assertEqual(timer['Timer']['OnCalendar'], 'Wed,Fri *-*-* 15:35:00 Asia/Taipei')
+        self.assertEqual(timer['Timer']['Persistent'], 'false')
+        self.assertEqual(timer['Timer']['Unit'], 'jcv-podcast-drive-feed.service')
+        command = service['Service']['ExecStart']
+        self.assertIn('/usr/bin/env -i', command)
+        self.assertIn('/podcast/tools/drive-cycle.py', command)
+        self.assertIn('--state-root /home/chenkuichen/app/jcv-podcast/podcast/data/drive-feed/state', command)
+        self.assertIn('--run-root /home/chenkuichen/app/jcv-podcast/podcast/data/drive-feed/runs', command)
+        self.assertEqual(service['Service']['TimeoutStartSec'], '22500s')
+        self.assertEqual(service['Service']['MemoryMax'], '4G')
+        self.assertEqual(service['Service']['CPUQuota'], '100%')
+        self.assertEqual(service['Service']['TasksMax'], '256')
+
     def test_unknown_write_response_never_triggers_fallback(self):
         calls = []
         result = m.attempt_models({'episode': 'ep69'}, lambda model, packet: calls.append(model) or {'status': 'CAPACITY', 'pre_execution': False, 'external_mutations': None})
@@ -68,6 +133,23 @@ class CycleTest(unittest.TestCase):
         self.assertFalse(m.pre_execution_capacity(raw.replace('turn.failed', 'item.completed')))
         self.assertFalse(m.pre_execution_capacity('{"type":"item.started","item":{"type":"command_execution"}}\n' + raw))
         self.assertFalse(m.pre_execution_capacity('Error: model is at capacity'))
+
+    def test_structured_capacity_diagnostic_allows_the_same_packet_fallback(self):
+        events = ('{"type":"thread.started","thread_id":"t"}\n'
+                  '{"type":"turn.started"}\n'
+                  '{"type":"error","message":"Selected model is at capacity"}\n'
+                  '{"type":"turn.failed","error":{"message":"Selected model is at capacity"}}\n')
+        self.assertTrue(m.pre_execution_capacity(events))
+        self.assertFalse(m.pre_execution_capacity(events.replace('"type":"error"', '"type":"item.started"')))
+        self.assertFalse(m.pre_execution_capacity(events.replace('"message":"Selected model is at capacity"}', '"message":"connection unknown"}', 1)))
+
+    def test_non_feed_day_emits_noop_receipt_without_calling_preparation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def forbidden(*_): self.fail('non-feed day cannot collect or upload')
+            result = m.execute_slot(datetime.datetime(2026, 11, 5, 15, 35, tzinfo=m.TAIPEI), tmp, forbidden, forbidden)
+            self.assertEqual(result['status'], 'NO_SLOT')
+            self.assertEqual(json.loads(Path(result['receipt']).read_text())['date_label'], '2026-11-05(Thu)')
+            self.assertFalse(list(Path(tmp).glob('*.lock')))
 
     def test_done_requires_final_note_and_each_raw_drive_readback(self):
         with tempfile.TemporaryDirectory() as tmp:

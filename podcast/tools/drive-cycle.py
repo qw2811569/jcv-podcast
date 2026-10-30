@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """One Taipei Wednesday/Friday feed slot; no formal write or Notion access."""
+import sys
+sys.dont_write_bytecode = True
 import argparse
 import datetime
 import fcntl
@@ -7,8 +9,12 @@ import hashlib
 import json
 import os
 import subprocess
+import re
+import urllib.request
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[2]
+NODE = 'node'
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 
 
@@ -21,6 +27,26 @@ def slot_for(now, completed_slots=()):
         return None
     date = local.date().isoformat()
     return None if f'{date}:{slot}' in completed_slots else (date, slot)
+
+
+def market_closure(date):
+    module = (ROOT / 'podcast/tools/lib/market-closure.mjs').as_uri()
+    result = subprocess.run([NODE, '--input-type=module', '-e',
+        'import {confirmedDualMarketClosure} from ' + json.dumps(module) + ';'
+        'console.log(JSON.stringify(confirmedDualMarketClosure(process.argv[1])))', date],
+        capture_output=True, text=True, timeout=10, check=True)
+    return json.loads(result.stdout)
+
+
+def no_slot_receipt(now):
+    local = now.astimezone(TAIPEI)
+    date = local.date().isoformat()
+    reason = 'NON_FEED_DAY' if local.weekday() not in (2, 4) else 'BEFORE_FEED_TIME'
+    closure = market_closure(date) if local.weekday() in (2, 4) else None
+    if slot_for(now) is not None and closure is None:
+        return None
+    return {'status': 'MARKET_CLOSED' if closure else 'NO_SLOT', 'reason': closure or reason,
+            'date': date, 'date_label': local.strftime('%Y-%m-%d(%a)'), 'external_mutations': 0}
 
 
 def attempt_models(ready, attempt):
@@ -44,10 +70,22 @@ def pre_execution_capacity(raw):
         events = [json.loads(line) for line in raw.splitlines() if line.strip()]
     except json.JSONDecodeError:
         return False
-    if not events or any(event.get('type') not in {'thread.started', 'turn.started', 'turn.failed'} for event in events):
+    if not events or any(not isinstance(event, dict) or event.get('type') not in {'thread.started', 'turn.started', 'turn.failed', 'error'} for event in events):
+        return False
+    if any('at capacity' not in str(event.get('message', '')).lower()
+           for event in events if event.get('type') == 'error'):
         return False
     failed = [event for event in events if event.get('type') == 'turn.failed']
     return len(failed) == 1 and 'at capacity' in str(failed[0].get('error', {}).get('message', '')).lower()
+
+
+def validate_destinations(manifest):
+    # market-narrative (the third brief folder) is read-only, never a destination.
+    for group, folder in (('files', '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'),
+                          ('method_candidates', '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW')):
+        for row in manifest.get(group, []):
+            if row.get('folder_id') != folder:
+                raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE')
 
 
 def verify_upload_receipt(ready, delivered):
@@ -58,6 +96,7 @@ def verify_upload_receipt(ready, delivered):
     if hashlib.sha256(Path(ready['manifest']).read_bytes()).hexdigest() != ready['manifest_sha256']:
         raise ValueError('SOURCE_MANIFEST_CHANGED')
     original = json.loads(Path(ready['manifest']).read_text())
+    validate_destinations(original)
     final_path = Path(delivered['final_manifest_path']).resolve()
     if final_path.name != 'final-upload-manifest.json' or final_path.parent != Path(ready['manifest']).resolve().parent:
         raise ValueError('FINAL_MANIFEST_OUTSIDE_ATTEMPT')
@@ -120,9 +159,18 @@ def verify_upload_receipt(ready, delivered):
 
 def execute_slot(now, state_root, prepare, upload):
     """Persist the slot intent before any uploader can mutate Drive."""
+    skipped = no_slot_receipt(now)
+    if skipped is not None:
+        receipt = Path(state_root) / 'noops' / (skipped['date'] + '.json')
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        # Immutable daily receipt; never replace a previous slot outcome or lock.
+        try:
+            with receipt.open('x') as output:
+                output.write(json.dumps(skipped, ensure_ascii=False, indent=2) + '\n')
+        except FileExistsError:
+            pass
+        return {**skipped, 'receipt': str(receipt)}
     slot = slot_for(now)
-    if slot is None:
-        return {'status': 'NO_SLOT'}
     date, kind = slot
     root = Path(state_root)
     root.mkdir(parents=True, exist_ok=True)
@@ -161,12 +209,90 @@ def execute_slot(now, state_root, prepare, upload):
                          'reason': f'{type(error).__name__}: {error}'})
 
 
+def verify_only(date, registry_path, source_root, expected_episode=None):
+    """Offline path inventory only. Never invokes Bridge, Drive, a model, or a lane."""
+    day = datetime.date.fromisoformat(date)
+    now = datetime.datetime.combine(day, datetime.time(15, 35), TAIPEI)
+    registry = json.loads(registry_path.read_text()) if registry_path.is_file() else {}
+    matches = [(key, entry) for key, entry in registry.get('episodes', {}).items()
+               if entry.get('air_date') == date and entry.get('status') != 'cancelled']
+    if len(matches) > 1:
+        raise ValueError('REGISTRY_DATE_AMBIGUOUS')
+    selected, entry = matches[0] if matches else (None, {})
+    episode = selected or expected_episode
+    if episode is not None and not re.fullmatch(r'ep[1-9][0-9]*', episode):
+        raise ValueError('INVALID_EPISODE')
+    if selected and expected_episode and selected != expected_episode:
+        raise ValueError('EXPECTED_EPISODE_MISMATCH')
+    slot = {2: 'wed', 4: 'fri'}.get(day.weekday())
+    blockers = []
+    if not selected:
+        blockers.append('REGISTRY_TARGET_MISSING')
+    elif registry.get('active_episode') != selected or entry.get('status') != 'in_production' or entry.get('slot_type') != slot:
+        blockers.append('REGISTRY_NOT_CURRENT_WRITABLE_SLOT')
+    paths = [f'{episode}/cowork/brief.research.json', f'{episode}/weekly-scorecard-delivery.json'] if episode else []
+    if slot == 'wed' and episode:
+        paths.append(f'{episode}/sector-board.json')
+    brief = source_root / f'{episode}/cowork/brief.research.json' if episode else None
+    if brief and brief.is_file():
+        paths += [row['path'] for row in json.loads(brief.read_text()).get('required_inputs', [])]
+    inventory = []
+    for relative in dict.fromkeys(paths):
+        path = Path(relative)
+        if path.is_absolute() or '..' in path.parts:
+            raise ValueError('SOURCE_PATH_ESCAPE')
+        local = source_root / relative
+        inventory.append({'path': relative,
+                          'formal_path': '/home/chenkuichen/app/jcv-podcast/podcast/' + relative,
+                          'local_mirror_path': str(local), 'available_in_local_mirror': local.is_file()})
+    skipped = no_slot_receipt(now)
+    return {'status': 'VERIFIED_ONLY', 'mode': 'OFFLINE_PATH_INVENTORY', 'date': date,
+            'date_label': day.strftime('%Y-%m-%d(%a)'), 'slot': slot,
+            'selected_episode': selected, 'expected_episode': expected_episode,
+            'registry_path': str(registry_path), 'registry_sha256': hashlib.sha256(registry_path.read_bytes()).hexdigest() if registry_path.is_file() else None,
+            'blockers': blockers, 'slot_result': skipped or {'status': 'FEED_SLOT'},
+            'inputs': inventory, 'missing_inputs': [row['path'] for row in inventory if not row['available_in_local_mirror']],
+            'formal_readback': False, 'external_mutations': 0, 'models': 0}
+
+
+def require_development_host():
+    expected = {'instance/name': 'jcv-code-dev', 'project/project-id': 'serious-courage-498515-g0'}
+    for key, value in expected.items():
+        request = urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/' + key,
+                                         headers={'Metadata-Flavor': 'Google'})
+        with urllib.request.urlopen(request, timeout=5) as response:
+            if response.read().decode() != value:
+                raise ValueError('DEVELOPMENT_HOST_REQUIRED')
+
+
 def main(argv=None):
     repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--state-root', type=Path, required=True)
-    parser.add_argument('--run-root', type=Path, required=True)
+    parser.add_argument('--state-root', type=Path)
+    parser.add_argument('--run-root', type=Path)
+    parser.add_argument('--verify-only', '--dry-run', action='store_true')
+    parser.add_argument('--air-date')
+    parser.add_argument('--registry', type=Path)
+    parser.add_argument('--source-root', type=Path)
+    parser.add_argument('--expected-episode')
     args = parser.parse_args(argv)
+    if args.verify_only:
+        if not args.air_date:
+            parser.error('--verify-only requires --air-date YYYY-MM-DD')
+        result = verify_only(args.air_date, args.registry or repo / 'podcast/episode-registry.json',
+                             args.source_root or repo / 'podcast', args.expected_episode)
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
+    if args.air_date or args.registry or args.source_root or args.expected_episode:
+        parser.error('date/registry/source overrides are verify-only')
+    if args.state_root is None or args.run_root is None:
+        parser.error('--state-root and --run-root are required for execution')
+    require_development_host()
+    now = datetime.datetime.now(datetime.timezone.utc)
+    if no_slot_receipt(now) is not None:
+        result = execute_slot(now, args.state_root, None, None)
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
     bridge = repo / 'podcast/tools/lib/drive-session/bridge-exec.mjs'
     template = repo / 'deploy/briefs/podcast-drive-feed.md'
     launcher = Path('/home/chenkuichen/app/test/scripts/launch-codex.sh')
@@ -199,6 +325,7 @@ def main(argv=None):
         manifest = Path(ready['manifest'])
         if hashlib.sha256(manifest.read_bytes()).hexdigest() != ready['manifest_sha256']:
             raise ValueError('MANIFEST_CHANGED_BEFORE_MODEL')
+        validate_destinations(json.loads(manifest.read_text()))
         source = template.read_text()
 
         def attempt(model, packet):
@@ -246,7 +373,7 @@ def main(argv=None):
 
     result = execute_slot(datetime.datetime.now(datetime.timezone.utc), args.state_root, prepare, upload)
     print(json.dumps(result, ensure_ascii=False))
-    return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT'} else 3
+    return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'MARKET_CLOSED'} else 3
 
 
 if __name__ == '__main__':
