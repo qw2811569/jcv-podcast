@@ -3,10 +3,18 @@
 // TWSE: https://www.twse.com.tw/holidaySchedule/holidaySchedule?response=html
 // TPEx: https://www.tpex.org.tw/storage/eb_data/11509/11503027221.html
 // 2026-10-09 TPEx: https://www.tpex.org.tw/storage/eb_data/11411/114007545811-1.pdf
+// 2026-10-23 TWSE（公告含櫃買市場全日休市）: https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf
 const CLOSED_AIR_DATES = Object.freeze({
   '2026-09-25': Object.freeze({ last_complete_session: '2026-09-24', reason: '中秋節' }),
   '2026-09-28': Object.freeze({ last_complete_session: '2026-09-24', reason: '教師節' }),
   '2026-10-09': Object.freeze({ last_complete_session: '2026-10-08', reason: '國慶日補假' }),
+  '2026-10-23': Object.freeze({
+    last_complete_session: '2026-10-22', reason: '薔琵颱風',
+    announcement_url: 'https://www.twse.com.tw/staticFiles/news/news/tsecnews/8a8216d6a0fa351b01a1638507940202.pdf',
+    acquired_at: '2026-10-30T20:28:26+08:00',
+    reviewed_by: 'Claude',
+    review_receipt: '/home/chenkuichen/app/test/.tmp/session-coordination.md:3893',
+  }),
 })
 
 export function confirmedDualMarketClosure(airDate) {
