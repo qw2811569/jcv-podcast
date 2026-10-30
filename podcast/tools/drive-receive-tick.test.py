@@ -23,7 +23,8 @@ class TickTests(unittest.TestCase):
     def fixture(self, root):
         m = load(); contract = json.loads((Path(__file__).parents[2]/'deploy/drive-candidate-runtime.production.json').read_text())
         contract.update(podcast_dir=str(root/'podcast'), candidate_root=str(root/'candidates'),
-                        received_root=str(root/'received'), state_root=str(root/'state'), lock_path=str(root/'receive.lock'))
+                        received_root=str(root/'received'), state_root=str(root/'state'), lock_path=str(root/'receive.lock'),
+                        node_binary=str(root/'node'))
         (root/'podcast').mkdir(); (root/'podcast/episode-registry.json').write_text(json.dumps({'active_episode':'ep67'}))
         (root/'state').mkdir()
         selection = {'episode': 'ep67', 'selection_reason':'LATEST_COMPLETE', 'selected_revision':2,
