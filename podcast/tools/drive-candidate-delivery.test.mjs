@@ -88,9 +88,22 @@ test('two readable originals are saved with an explicit incomplete warning', asy
   assert.equal(f.opens(), 0)
 })
 
+test('largest complete r2 is readable while later r3 remains partial', async t => {
+  const f = setup(t)
+  f.selection.selection_reason = 'OLDER_COMPLETE_NEWER_INCOMPLETE'
+  f.selection.latest_seen_revision = 3
+  f.selection.revisions.push({ revision: 3, receipt: path.join(f.root, 'received-r3', 'receipt.json'),
+    complete: false, missing: ['candidate-review.md'] })
+  const result = await deliverDriveCandidate(f.args)
+  assert.equal(result.status, 'DELIVERED')
+  assert.equal(result.revision, 2)
+  assert.equal(result.complete, true)
+  assert.equal(f.opens(), 0)
+})
+
 test('selection, episode, recorded state, and immutable originals reject foreign delivery', async t => {
   const faults = [
-    ['newer-partial', f => { f.selection.selection_reason = 'OLDER_COMPLETE_NEWER_INCOMPLETE'; f.selection.latest_seen_revision = 3 }],
+    ['forged-newer-complete', f => { f.selection.selection_reason = 'OLDER_COMPLETE_NEWER_INCOMPLETE'; f.selection.latest_seen_revision = 3; f.selection.revisions.push({ revision: 3, complete: true }) }],
     ['wrong-episode', f => { f.receipt.episode = 'ep69' }],
     ['recorded', f => { f.identity.entry.status = 'recorded' }],
     ['published', f => { f.identity.entry.status = 'published' }],

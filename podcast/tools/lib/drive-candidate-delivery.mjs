@@ -39,9 +39,17 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
   podcastDir, candidateRoot, readIdentity, save = async () => {}, diagnose = diagnoseDriveCandidate }) {
   if (!/^ep[1-9]\d*$/u.test(episode ?? '') || !Number.isSafeInteger(revision) || revision < 0) fail('IDENTITY_INVALID')
   if (receipt?.episode !== episode || receipt.revision !== revision || !Array.isArray(receipt.files)) fail('RECEIPT_IDENTITY')
-  if (selection?.episode !== episode || selection.selection_reason !== 'LATEST_COMPLETE'
-    || selection.selected_revision !== revision || selection.latest_seen_revision !== revision
-    || selection.latest_complete_revision !== revision) fail('LATEST_COMPLETE_REQUIRED')
+  const reason = selection?.selection_reason
+  const newer = selection?.revisions?.filter(row => row.revision > revision)
+  if (selection?.episode !== episode || !['LATEST_COMPLETE', 'OLDER_COMPLETE_NEWER_INCOMPLETE'].includes(reason)
+    || selection.selected_revision !== revision || selection.latest_complete_revision !== revision
+    || !Number.isSafeInteger(selection.latest_seen_revision) || selection.latest_seen_revision < revision
+    || !Array.isArray(newer) || newer.some(row => row.complete)
+    || (reason === 'LATEST_COMPLETE' && (selection.latest_seen_revision !== revision || newer.length))
+    || (reason === 'OLDER_COMPLETE_NEWER_INCOMPLETE'
+      && (selection.latest_seen_revision <= revision || !newer.some(row => row.revision === selection.latest_seen_revision)))) {
+    fail('LATEST_COMPLETE_REQUIRED')
+  }
   safe(receiptPath); safe(podcastDir); safe(candidateRoot)
   const selected = selection.revisions?.filter(r => r.revision === revision)
   if (selected?.length !== 1 || selected[0].receipt !== receiptPath) fail('SELECTION_RECEIPT_MISMATCH')

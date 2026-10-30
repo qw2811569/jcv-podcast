@@ -112,17 +112,25 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
         finally: drive.close()
         # ready_receipts is a discovery emission dedupe, NOT a consumer acknowledgement.
         # Always revisit latest-complete; 07 owns durable delivery-state/idempotency.
-        if selection.get('selection_reason') != 'LATEST_COMPLETE': return {'status': 'NO_LATEST_COMPLETE'}
+        if selection.get('selection_reason') not in ('LATEST_COMPLETE', 'OLDER_COMPLETE_NEWER_INCOMPLETE'):
+            return {'status': 'NO_LATEST_COMPLETE'}
         revision = selection['selected_revision']
         selected = [r for r in selection['revisions'] if r['revision'] == revision]
-        if len(selected) != 1: raise ValueError('RUNTIME_SELECTION_INVALID')
+        newer = [r for r in selection['revisions'] if r['revision'] > revision]
+        if (len(selected) != 1 or not selected[0]['complete'] or selection['latest_complete_revision'] != revision
+            or selection['latest_seen_revision'] < revision or any(r['complete'] for r in newer)
+            or (selection['selection_reason'] == 'LATEST_COMPLETE' and newer)
+            or (selection['selection_reason'] == 'OLDER_COMPLETE_NEWER_INCOMPLETE' and not newer)):
+            raise ValueError('RUNTIME_SELECTION_INVALID')
         # Recheck clock at the writer boundary after potentially slow Drive reads.
         current = datetime.datetime.now(datetime.timezone.utc) if live_clock else now
         if not in_window(current, contract['window']): return {'status': 'OUTSIDE_WINDOW'}
-        return deliver([contract['node_binary'], str(ROOT/'podcast/tools/run-drive-candidate-delivery.mjs'),
+        result = deliver([contract['node_binary'], str(ROOT/'podcast/tools/run-drive-candidate-delivery.mjs'),
             '--runtime-contract', str(contract_path), '--receipt', selected[0]['receipt'],
             '--candidate-root', contract['candidate_root'], '--episode', episode, '--revision', str(revision),
             '--selection', str(safe(contract['state_root'])/(episode+'.json'))])
+        return {**result, 'selected_revision': revision, 'latest_seen_revision': selection['latest_seen_revision'],
+                'newer_partial': [{'revision': r['revision'], 'missing': r.get('missing', [])} for r in newer]}
 
 
 def main(argv=None):

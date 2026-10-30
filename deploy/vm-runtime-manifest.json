@@ -667,7 +667,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-candidate-delivery.mjs",
-      "sha256": "d024e7aae24da52d6001d23a735f70bf3557c7d50cca26609099b3dded769ae0"
+      "sha256": "60870b27d0d3678242a19dfdadaa9567653821893115bb35115dcc8e7f9cf2a2"
     },
     {
       "path": "podcast/tools/lib/drive-candidate-diagnostics.mjs",
@@ -1415,7 +1415,7 @@
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "4908f71195226465ea6cb373e4aeb87668d577f9007c53674db17aa7fc1ebd10"
+      "sha256": "917026915f6eb9fcc4cb30a9f7a8224ce966109447595242fa26310a304bb83d"
     },
     {
       "path": "podcast/tools/run-negative-fixtures.mjs",
