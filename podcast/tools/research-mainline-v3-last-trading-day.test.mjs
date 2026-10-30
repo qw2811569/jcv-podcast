@@ -84,6 +84,11 @@ test('週五休市不阻止選股：官方日曆推 10/5 開盤至 10/8 收盤�
   }), /週五休市的結算規則/u)
 })
 
+test('2026-10-23 雙市場颱風休市，基期回到 2026-10-22', () => {
+  assert.equal(confirmedDualMarketClosure('2026-10-23')?.last_complete_session, '2026-10-22')
+  assert.match(requiredClosureRecheck('2026-10-23'), /2026-10-22/u)
+})
+
 test('日曆邊界：僅週五開市用當日開收盤；整週休市歸規則缺口，不誤報日曆證據壞掉', () => {
   const rows = JSON.parse(calendarRaw)
   for (const [date, weekday] of [['1151005', '一'], ['1151006', '二'], ['1151007', '三'], ['1151008', '四']]) {
