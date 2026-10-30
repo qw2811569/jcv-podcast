@@ -787,7 +787,7 @@
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",
-      "sha256": "0338eea86935469f488197e469959842a459b2bb997b631236761ab24d3974eb"
+      "sha256": "d7f5883bf4b0495af6bceefab50ebe08c1a247fd0893dacde480ca0437f7dc12"
     },
     {
       "path": "podcast/tools/lib/market-fetch.mjs",
@@ -1051,7 +1051,7 @@
     },
     {
       "path": "podcast/tools/lib/research-mainline-strategy.mjs",
-      "sha256": "2f91d01ea58dbdb77db9765c15570ba8c7b42dde5c8ddea4e1082611a169e2c6"
+      "sha256": "04695dbecf6c8cdfdf28e38a8532d832c6c1e8f37487498912c95236f7c77f38"
     },
     {
       "path": "podcast/tools/lib/reveal-daily-contract.mjs",
