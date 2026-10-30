@@ -69,13 +69,11 @@ export function exportScorecardSource({ podcastDir, episodeArg, zipPath, out, no
     if (markets.has(row.stock_id)) fail('DUPLICATE_MARKET_EVIDENCE')
     markets.set(row.stock_id, row.market)
   }
-  const calls = scored.map((call, index) => {
+  scored.forEach((call, index) => {
     if (!/^[1-9]\d{3}$/u.test(call.code) || call.call_id !== `${ep}-${call.code}`
       || frozen.calls[index].code !== call.code || !['上市', '上櫃'].includes(markets.get(call.code))
       || typeof call.slot !== 'string' || !call.slot.trim()
       || typeof call.source_status !== 'string' || !call.source_status.trim()) fail(`CALL_SOURCE_INCOMPLETE: ${call.call_id}`)
-    return { call_id: call.call_id, market: markets.get(call.code), symbol: call.code,
-      original_prediction: call.slot, status: call.source_status, scored: true }
   })
   const cardPath = safePath(published.card_source, episodeArg)
   const cardRaw = read(cardPath)
@@ -88,7 +86,7 @@ export function exportScorecardSource({ podcastDir, episodeArg, zipPath, out, no
   const baseline = confirmedDualMarketClosure(air)?.last_complete_session ?? air
   const sources = [
     { path: 'episode-registry.json', raw: registryRaw, install: false },
-    ...originals.map(row => ({ ...row, install: !row.path.endsWith('biaotai-scan.json') })),
+    ...originals.map(row => ({ ...row, install: true })),
     { path: cardPath, raw: cardRaw, install: true },
     { path: `${episodeArg}/card-package.zip`, raw: zipRaw, install: false },
   ]
@@ -100,7 +98,7 @@ export function exportScorecardSource({ podcastDir, episodeArg, zipPath, out, no
     rest_day_baseline: baseline, rest_day_baseline_label: labelled(baseline),
     publication_state: published.published_at ? 'DECLARED_UNVERIFIED' : 'UNPROVEN',
     captured_at: now.toISOString(),
-    source_zip: { filename: path.basename(zip), sha256: sha(zipRaw), bytes: zipRaw.length }, calls, files,
+    source_zip: { filename: path.basename(zip), sha256: sha(zipRaw), bytes: zipRaw.length }, files,
   }
   const staging = `${target}.tmp-${process.pid}-${randomBytes(4).toString('hex')}`
   try {
@@ -114,7 +112,7 @@ export function exportScorecardSource({ podcastDir, episodeArg, zipPath, out, no
   } finally {
     if (fs.existsSync(staging)) fs.rmSync(staging, { recursive: true })
   }
-  return { status: 'EXPORTED', episode: ep, manifest: path.join(target, 'scorecard-source.json'), calls: calls.length }
+  return { status: 'EXPORTED', episode: ep, manifest: path.join(target, 'scorecard-source.json'), calls: scored.length }
 }
 
 export function verifyScorecardSource({ packageDir, formalPodcastDir }) {
@@ -124,7 +122,7 @@ export function verifyScorecardSource({ packageDir, formalPodcastDir }) {
   if (fs.lstatSync(manifestPath).isSymbolicLink()) fail('PACKAGE_MANIFEST_INVALID')
   const manifest = JSON.parse(fs.readFileSync(manifestPath))
   if (manifest.schema !== 'podcast-scorecard-source/v1' || !/^EP[1-9]\d*$/u.test(manifest.episode)
-    || !Array.isArray(manifest.files) || !Array.isArray(manifest.calls)) fail('PACKAGE_MANIFEST_INVALID')
+    || !Array.isArray(manifest.files) || Object.hasOwn(manifest, 'calls')) fail('PACKAGE_MANIFEST_INVALID')
   const ep = manifest.episode.toLowerCase()
   const expected = new Set(['episode-registry.json', `${ep}/published-calls.json`, `${ep}/frozen-calls.json`,
     `${ep}/forecast-contracts.json`, `${ep}/biaotai-scan.json`, `${ep}/card-package.zip`])
@@ -167,7 +165,7 @@ export function verifyScorecardSource({ packageDir, formalPodcastDir }) {
   expected.add(published.card_source)
   if (rows.size !== expected.size || [...expected].some(relative => !rows.has(relative))) fail('PACKAGE_FILE_SET_MISMATCH')
   const installable = new Set([`${ep}/published-calls.json`, `${ep}/frozen-calls.json`,
-    `${ep}/forecast-contracts.json`, published.card_source])
+    `${ep}/forecast-contracts.json`, `${ep}/biaotai-scan.json`, published.card_source])
   if (manifest.files.some(row => row.install !== installable.has(row.source_path))) fail('PACKAGE_INSTALL_SCOPE_MISMATCH')
   if (manifest.air_date_label !== labelled(manifest.air_date)
     || manifest.forecast_window_labels?.start !== labelled(manifest.forecast_window.start)
@@ -181,14 +179,14 @@ export function verifyScorecardSource({ packageDir, formalPodcastDir }) {
   const forecast = JSON.parse(rows.get(`${ep}/forecast-contracts.json`).raw)
   const scan = JSON.parse(rows.get(`${ep}/biaotai-scan.json`).raw)
   const markets = new Map(scan.evidence?.map(row => [row.stock_id, row.market]))
-  if (!Array.isArray(scored) || scored.length !== manifest.calls.length || markets.size !== scan.evidence?.length
+  if (!Array.isArray(scored) || !scored.length || markets.size !== scan.evidence?.length
     || [...markets.values()].some(market => !['上市', '上櫃'].includes(market))
     || JSON.stringify(frozen.calls?.map(row => row.call_id)) !== JSON.stringify(scored.map(row => row.call_id))
     || JSON.stringify(forecast.contracts?.map(row => row.call_id)) !== JSON.stringify(scored.map(row => row.call_id))
-    || scored.some((call, index) => call.call_id !== manifest.calls[index].call_id
-      || call.code !== manifest.calls[index].symbol || call.slot !== manifest.calls[index].original_prediction
-      || call.source_status !== manifest.calls[index].status || markets.get(call.code) !== manifest.calls[index].market
-      || manifest.calls[index].scored !== true)) fail('PACKAGE_ROSTER_MISMATCH')
+    || scored.some((call, index) => call.call_id !== `${manifest.episode}-${call.code}`
+      || frozen.calls[index].code !== call.code || !['上市', '上櫃'].includes(markets.get(call.code))
+      || typeof call.slot !== 'string' || !call.slot.trim()
+      || typeof call.source_status !== 'string' || !call.source_status.trim())) fail('PACKAGE_ROSTER_MISMATCH')
   const zip = rows.get(`${ep}/card-package.zip`)
   if (zip.row.sha256 !== manifest.source_zip?.sha256 || zip.row.bytes !== manifest.source_zip?.bytes
     || !manifest.source_zip?.filename?.endsWith('.zip')) fail('PACKAGE_ZIP_MISMATCH')

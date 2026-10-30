@@ -4,7 +4,7 @@
   "title": "Friday frozen scorecard source transfer",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "episode", "air_date", "air_date_label", "forecast_window", "forecast_window_labels", "rest_day_baseline", "rest_day_baseline_label", "publication_state", "captured_at", "source_zip", "calls", "files"],
+  "required": ["schema", "episode", "air_date", "air_date_label", "forecast_window", "forecast_window_labels", "rest_day_baseline", "rest_day_baseline_label", "publication_state", "captured_at", "source_zip", "files"],
   "properties": {
     "schema": { "const": "podcast-scorecard-source/v1" },
     "episode": { "type": "string", "pattern": "^EP[1-9][0-9]*$" },
@@ -17,7 +17,6 @@
     "publication_state": { "enum": ["UNPROVEN", "DECLARED_UNVERIFIED"] },
     "captured_at": { "type": "string", "format": "date-time" },
     "source_zip": { "type": "object", "additionalProperties": false, "required": ["filename", "sha256", "bytes"], "properties": { "filename": { "type": "string", "pattern": "\\.zip$" }, "sha256": { "$ref": "#/$defs/sha" }, "bytes": { "type": "integer", "minimum": 22 } } },
-    "calls": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["call_id", "market", "symbol", "original_prediction", "status", "scored"], "properties": { "call_id": { "type": "string" }, "market": { "enum": ["上市", "上櫃"] }, "symbol": { "type": "string", "pattern": "^[1-9][0-9]{3}$" }, "original_prediction": { "type": "string", "minLength": 1 }, "status": { "type": "string", "minLength": 1 }, "scored": { "const": true } } } },
     "files": { "type": "array", "minItems": 7, "items": { "type": "object", "additionalProperties": false, "required": ["source_path", "package_path", "bytes", "sha256", "install"], "properties": { "source_path": { "type": "string" }, "package_path": { "type": "string" }, "bytes": { "type": "integer", "minimum": 1 }, "sha256": { "$ref": "#/$defs/sha" }, "install": { "type": "boolean" } } } }
   },
   "$defs": {

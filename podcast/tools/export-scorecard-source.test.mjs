@@ -44,7 +44,8 @@ test('frozen roster becomes a source package with exact symbols, markets, window
   const manifest = JSON.parse(fs.readFileSync(path.join(f.out, 'scorecard-source.json')))
   assert.equal(manifest.episode, 'EP70')
   assert.deepEqual(manifest.forecast_window, { start: '2026-11-09', end: '2026-11-13' })
-  assert.deepEqual(manifest.calls.map(c => [c.market, c.symbol, c.status]), [['上市', '2330', '新訊號'], ['上櫃', '5347', '續用']])
+  assert.equal(Object.hasOwn(manifest, 'calls'), false)
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.out, 'sources/ep70/published-calls.json'))).calls.map(c => c.code), ['2330', '5347'])
   assert.equal(manifest.source_zip.sha256, sha(fs.readFileSync(f.zip)))
   assert.equal(manifest.publication_state, 'UNPROVEN')
   assert.equal(manifest.rest_day_baseline, '2026-11-06')
@@ -68,7 +69,7 @@ test('formal consumer sees exact install list and refuses a tampered or conflict
   fs.mkdirSync(formal)
   const first = verifyScorecardSource({ packageDir: f.out, formalPodcastDir: formal })
   assert.equal(first.status, 'VERIFIED_FOR_CONTROLLED_INSTALL')
-  assert.deepEqual(first.to_install.sort(), ['ep70/frozen-calls.json', 'ep70/forecast-contracts.json', 'ep70/published-calls.json', 'ep70/下週族群風向/card.html'].sort())
+  assert.deepEqual(first.to_install.sort(), ['ep70/biaotai-scan.json', 'ep70/frozen-calls.json', 'ep70/forecast-contracts.json', 'ep70/published-calls.json', 'ep70/下週族群風向/card.html'].sort())
   const target = path.join(formal, 'ep70/published-calls.json')
   fs.mkdirSync(path.dirname(target), { recursive: true })
   fs.writeFileSync(target, 'conflict')
@@ -78,7 +79,7 @@ test('formal consumer sees exact install list and refuses a tampered or conflict
   assert.throws(() => verifyScorecardSource({ packageDir: f.out, formalPodcastDir: formal }), /PACKAGE_SHA_DRIFT/u)
 })
 
-test('formal consumer rejects altered market, install scope and rest-day baseline declarations', t => {
+test('formal consumer rejects a shadow roster, altered install scope and rest-day baseline declarations', t => {
   const f = fixture(t)
   exportScorecardSource({ podcastDir: f.podcastDir, episodeArg: 'ep70', zipPath: f.zip, out: f.out })
   const formal = path.join(f.root, 'formal-podcast')
@@ -86,7 +87,8 @@ test('formal consumer rejects altered market, install scope and rest-day baselin
   const manifestPath = path.join(f.out, 'scorecard-source.json')
   const original = JSON.parse(fs.readFileSync(manifestPath))
   for (const change of [
-    m => { m.calls[0].market = '上櫃' },
+    m => { m.calls = [{ call_id: 'FORGED' }] },
+    m => { m.files.find(row => row.source_path.endsWith('biaotai-scan.json')).install = false },
     m => { m.files.find(row => row.source_path.endsWith('card-package.zip')).install = true },
     m => { m.rest_day_baseline = '2026-10-23' },
   ]) {
