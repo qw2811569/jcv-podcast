@@ -587,3 +587,39 @@ Release inventory：`podcast__review__formal-cutover-2026-10-15.inventory.json.z
   echo "restored to $restore_dir"
 )
 ```
+
+
+## Phase 2：主工作樹剩餘 untracked 封存與退休（2026-10-30 Fri）
+
+依 Phase 1 盤點的 38 組 ARCHIVE_THEN_RETIRE 與 4 組 NEEDS_OWNER（local-conformance／local-products／local-validation／cloud）執行；這 4 組由主責 Claude（P3 jcv-podcast-f9）依本人 2026-10-29 裁示（舊證據夾到秘密的冷封副本可上傳私有 Release、讀回核 SHA 後刪本機）適用，本人本輪未另行表示；5 組 KEEP 不納入。含秘密的歷史冷封內容沿本人 2026-10-29 裁示上傳本頁既有 private prerelease，不進 Git 歷史。秘密內容不在文件或 log 展開。
+
+本輪 42 組共用一份逐檔 inventory 與一組決定性 tar／zstd 分段。inventory 保留 path／size／mode／mtime_ns／dev／inode／SHA256／symlink target；tar 依 path 排序，uid/gid/mtime 正規化為 0，regular 成員各自保存 bytes，不跟隨 symlink。名稱前綴 `phase2_20261030__`，未覆寫既有 asset。
+
+| Asset | bytes | SHA256 |
+| --- | ---: | --- |
+| `phase2_20261030__main_untracked.inventory.json.zst` | 3466412 | `6341fac33fdb54aee39fc71f04fa650209f96b0875f9cb1d4b5df5129a0e475a` |
+| `phase2_20261030__main_untracked.tar.zst.part0000` | 354433985 | `81cc5cc875bc6fa753129dd93aa3965d213a78cba7503bc2bce81399e565d233` |
+| `SHA256SUMS.phase2_20261030` | 232 | `09aa0b6ca3b55041af9a302827c9fb7350b36d9381846561afd9e57f9691c682` |
+
+所有 asset REST size／digest 與本機 SHA256 相同；本輪另從 Release 真下載 inventory、checksum 與全部 tar 段，逐成員核 size／SHA256／mode／symlink target 和完整集合，98575 成員全部相符。刪前以 Phase 1 size／mtime_ns／SHA256／dev／inode／mode 重核，逐批查程序 cwd／fd／maps，保留漂移、新增、tracked 與現用引用；以 O_NOFOLLOW 逐層開啟父目錄並按 dirfd unlink，不遞迴刪除。
+
+退休 98575 檔、logical 2411391924 B、檔案配置量合計 2675933184 B；後者不是 filesystem 可用量變化的單因歸屬。空目錄留在原處。主工作樹 HEAD／index／tracked 原 bytes 與 mode 保持相同；不 restore／fast-forward／merge 主工作樹，也不碰正式機、staging、Notion、Telegram 或 EP68 timer。
+
+需要時只還原到全新空目錄；各 part 按名稱排序串接，checksum 必須全過。mtime 在 tar 內已正規化，原 mtime_ns 以 inventory 為準。以下獨立子程序有 pipefail 及 keep-old-files，任一步失敗即停：
+
+```bash
+(
+  set -euo pipefail
+  assets_dir="$(mktemp -d /tmp/p3-phase2-assets.XXXXXXXX)"
+  restore_dir="$(mktemp -d /tmp/p3-phase2-restore.XXXXXXXX)"
+  gh release download p3-archive-main-untracked-20261029 --repo qw2811569/jcv-podcast --dir "$assets_dir" --pattern 'phase2_20261030__main_untracked.*' --pattern 'SHA256SUMS.phase2_20261030'
+  cd "$assets_dir"
+  printf '%s  %s\n' '09aa0b6ca3b55041af9a302827c9fb7350b36d9381846561afd9e57f9691c682' 'SHA256SUMS.phase2_20261030' | sha256sum -c -
+  sha256sum -c SHA256SUMS.phase2_20261030
+  zstd -d --long=31 -c phase2_20261030__main_untracked.inventory.json.zst > "$assets_dir/inventory.json"
+  cat phase2_20261030__main_untracked.tar.zst.part* | zstd -d --long=31 -c | tar --no-same-owner --same-permissions --keep-old-files -C "$restore_dir" -xf -
+  echo "restored to $restore_dir"
+)
+```
+
+逐檔刪除清單及刪前 metadata：主工作樹 `.tmp/cleanup-20261030/phase2/deleted.jsonl`；保留／新增清單與逐組對照：同目錄 `receipt.json`；fresh full tar 讀回：`phase2_20261030__main_untracked.tar-readback.json`；總報告 `.tmp/cleanup-20261030/phase2-report.md`。遠端 inventory 可從上表獨立取得，還原不依賴本機收據。此節只記封存／退休，不代工程或內容驗收。
