@@ -49,6 +49,12 @@ def collect(request):
         files.append({'path': relative, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
                       'base64': base64.b64encode(raw).decode()})
 
+    def collected_raw(relative):
+        row = next((row for row in files if row['path'] == relative), None)
+        if row is None:
+            raise ValueError('TRANSCRIPT_ORIGINAL_NOT_COLLECTED: ' + relative)
+        return base64.b64decode(row['base64'])
+
     add('episode-registry.json')
     registry = json.loads(base64.b64decode(files[0]['base64']))
     episode = registry['active_episode'] if request.get('episode', 'auto') == 'auto' else request['episode']
@@ -99,13 +105,37 @@ def collect(request):
         if prior:
             for name in ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']:
                 add(prior[0][0] + '/' + name)
-    # Last published actual transcripts are optional inputs, never replaced with delivered scripts.
+    # Only the selected actual transcript may stand for a previous episode.
     previous = entry.get('previous_published_episode')
     for _ in range(2):
         if not previous or previous not in registry['episodes']: break
-        for name in ['transcript.md', 'transcript.txt', 'actual-transcript.md', 'published-transcript.md']:
-            path = root / previous / name
-            if path.is_file(): add(str(path.relative_to(root)))
+        if registry['episodes'][previous].get('status') != 'published':
+            raise ValueError('PRIOR_TRANSCRIPT_EPISODE_NOT_PUBLISHED')
+        pointer_rel = f'{previous}/transcript-authority.json'
+        add(pointer_rel)
+        if any(row['path'] == pointer_rel for row in files):
+            pointer = json.loads(collected_raw(pointer_rel))
+            generation = pointer.get('generation')
+            if pointer.get('episode') != previous or not isinstance(generation, int) or generation < 1:
+                raise ValueError('TRANSCRIPT_POINTER_INVALID')
+            selection_rel = f'{previous}/transcript-selection.g{generation}.json'
+            if pointer.get('selection', {}).get('path') != selection_rel:
+                raise ValueError('TRANSCRIPT_SELECTION_PATH_INVALID')
+            add(selection_rel)
+            selection_raw = collected_raw(selection_rel)
+            if hashlib.sha256(selection_raw).hexdigest() != pointer['selection'].get('sha256'):
+                raise ValueError('TRANSCRIPT_SELECTION_DRIFT')
+            selection = json.loads(selection_raw)
+            selected = selection.get('selected', {})
+            selected_rel = selected.get('path')
+            if selection.get('episode') != previous or selection.get('review_status') not in {'human_reviewed', 'asr_draft', 'unknown'} \
+                    or not isinstance(selected_rel, str) or not selected_rel.startswith(previous + '/') \
+                    or '..' in Path(selected_rel).parts:
+                raise ValueError('TRANSCRIPT_SELECTED_INVALID')
+            add(selected_rel)
+            selected_raw = collected_raw(selected_rel)
+            if hashlib.sha256(selected_raw).hexdigest() != selected.get('sha256') or len(selected_raw) != selected.get('bytes'):
+                raise ValueError('TRANSCRIPT_SELECTED_DRIFT')
         previous = registry['episodes'][previous].get('previous_published_episode')
     # Reject a collection whose registry changed while reading; no mixed episode snapshot.
     registry_row = files[0]

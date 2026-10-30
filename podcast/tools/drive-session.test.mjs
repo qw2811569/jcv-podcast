@@ -32,6 +32,50 @@ test('five-field contract rejects extra, empty, impossible dates and wrong weekd
   assert.deepEqual(validatePacket(packet), packet)
   for (const bad of [{ ...packet, nonce: 'x' }, { ...packet, phase: '' }, { ...packet, air_date: '2026-02-30' }, { ...packet, slot: 'wed' }]) assert.throws(() => validatePacket(bad))
 })
+test('15:35 preclose packet uses the source-bound earlier data date without claiming today closed', () => {
+  const s = snapshot()
+  const brief = { episode: 'ep68', air_date: '2026-10-30', slot_type: 'fri', phase: 'research', data_as_of: '2026-10-29', required_inputs: [] }
+  addJson(s, 'ep68/cowork/brief.research.json', brief)
+  run(s, { dataAsOf: '2026-10-29', deadlineReached: true, inspect(result) {
+    assert.equal(result.status, 'READY_PARTIAL')
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    assert.equal(JSON.parse(fs.readFileSync(m.files.at(-1).local_path)).data_as_of, '2026-10-29')
+  } })
+})
+test('START-HERE names only selected prior actual transcripts with bound SHA and review status', () => {
+  const s = snapshot()
+  s.registry_entry.previous_published_episode = 'ep67'
+  const registry = JSON.parse(Buffer.from(s.files[0].base64, 'base64'))
+  registry.episodes.ep68.previous_published_episode = 'ep67'
+  registry.episodes.ep67 = { air_date: '2026-10-28', slot_type: 'wed', status: 'published', previous_published_episode: 'ep66' }
+  s.files.shift()
+  s.files.unshift({ path: 'episode-registry.json', bytes: Buffer.byteLength(JSON.stringify(registry)), sha256: sha(JSON.stringify(registry)), base64: Buffer.from(JSON.stringify(registry)).toString('base64') })
+  addJson(s, 'ep67/transcript-authority.json', { episode: 'ep67', generation: 1, selection: { path: 'ep67/transcript-selection.g1.json', sha256: sha('selection') } })
+  addJson(s, 'ep67/transcript-selection.g1.json', { episode: 'ep67', review_status: 'human_reviewed', selected: { path: 'ep67/actual-transcript.md', sha256: sha('actual transcript'), bytes: 17 } })
+  const selected = s.files.at(-1), selectionRaw = Buffer.from(selected.base64, 'base64')
+  const pointer = s.files.at(-2), pointerValue = JSON.parse(Buffer.from(pointer.base64, 'base64'))
+  pointerValue.selection.sha256 = sha(selectionRaw)
+  const pointerRaw = Buffer.from(JSON.stringify(pointerValue)); pointer.base64 = pointerRaw.toString('base64'); pointer.bytes = pointerRaw.length; pointer.sha256 = sha(pointerRaw)
+  const actual = Buffer.from('actual transcript')
+  s.files.push({ path: 'ep67/actual-transcript.md', bytes: actual.length, sha256: sha(actual), base64: actual.toString('base64') })
+  addJson(s, 'ep67/draft.md', 'old unselected script')
+  run(s, { inspect(result) {
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.match(note, /ep67\/actual-transcript.md.*sha256=.*review_status=human_reviewed/u)
+    assert.doesNotMatch(note, /ep67\/draft.md/u)
+    assert.match(note, /ep66.*缺.*實錄/u)
+  } })
+})
+test('START-HERE points to the fixed market narrative source and after-close supplement', () => {
+  run(snapshot(), { inspect(result) {
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.match(note, /14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz/u)
+    assert.match(note, /最新週評.*檔名.*一句主命題/u)
+    assert.match(note, /18:10.*官方/u)
+  } })
+})
 test('Friday normal input emits byte-exact raw files and updates single pinned packet LAST', () => {
   run(snapshot(), { inspect(result, out) {
     assert.equal(result.status, 'READY')

@@ -22,7 +22,6 @@ export function validatePacket(packet) {
   if (packet.data_as_of > packet.air_date || new Date(packet.air_date + 'T00:00:00Z').getUTCDay() !== ({ wed: 3, fri: 5 })[packet.slot]) throw Error('PACKET_DATE_OR_WEEKDAY_MISMATCH')
   return packet
 }
-function namesOfTranscripts(files) { return [...files.keys()].some(p => /(?:published-transcript|actual-transcript|\/transcript)\.(md|txt)$/.test(p)) }
 function safeRelative(relative) {
   if (typeof relative !== 'string' || relative.includes('\\') || path.posix.isAbsolute(relative) || relative.split('/').some(x => !x || x === '.' || x === '..')) throw Error('UNSAFE_SOURCE_PATH')
   return relative
@@ -50,15 +49,48 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   const packet = validatePacket(replayPacket ?? { episode, air_date: entry.air_date, slot: entry.slot_type, data_as_of: dataAsOf, phase: 'writing' })
   if (replayPacket && !dryrun) throw Error('REPLAY_ONLY_IN_DRYRUN')
   if (packet.episode !== episode || packet.air_date !== entry.air_date || packet.slot !== entry.slot_type) throw Error('PACKET_REGISTRY_MISMATCH')
-  if (!dryrun && (packet.data_as_of !== entry.air_date || packet.phase !== 'writing')) throw Error('CURRENT_CLOSE_REQUIRED')
+  if (!dryrun && packet.phase !== 'writing') throw Error('CURRENT_WRITING_PHASE_REQUIRED')
   const warnings = []
-  if (!namesOfTranscripts(files)) warnings.push('recent published actual transcripts absent; do not substitute delivered scripts')
   const coreGaps = [], otherGaps = []
   const names = [...files.keys()]
   const researchPath = relative => relative.startsWith(`${episode}/editorial-intake-sources/research/`)
     || relative === `${episode}/cowork/staged/research-pack.md` || relative === `${episode}/research.md`
   const supplemental = relative => /(?:^|\/)(?:sector-board\.json|weekly-scorecard[^/]*|reveal-[^/]*|verdicts\.computed\.json|event-[^/]*|published-calls\.json|frozen-calls\.json|forecast-contracts\.json)$/.test(relative)
   const brief = readJson(`${episode}/cowork/brief.research.json`)
+  if (!dryrun && packet.data_as_of < entry.air_date && brief?.data_as_of !== packet.data_as_of) {
+    throw Error('PRECLOSE_DATA_DATE_REQUIRES_BOUND_RESEARCH_BRIEF')
+  }
+  const transcriptRows = []
+  let previous = entry.previous_published_episode
+  for (let count = 0; count < 2; count += 1) {
+    if (!previous || !registry.episodes[previous]) {
+      transcriptRows.push(`前第 ${count + 1} 集缺選定實錄：registry 未指向已發布集`)
+      continue
+    }
+    const prior = registry.episodes[previous]
+    if (prior.status !== 'published') throw Error(`PRIOR_TRANSCRIPT_EPISODE_NOT_PUBLISHED: ${previous}`)
+    const pointer = readJson(`${previous}/transcript-authority.json`)
+    if (!pointer) {
+      transcriptRows.push(`${previous} 缺選定實錄：transcript-authority.json 未讀到`)
+    } else {
+      if (pointer.episode !== previous || !Number.isSafeInteger(pointer.generation) || pointer.generation < 1) throw Error('TRANSCRIPT_POINTER_INVALID')
+      const selectionPath = `${previous}/transcript-selection.g${pointer.generation}.json`
+      if (pointer.selection?.path !== selectionPath || sha(files.get(selectionPath) ?? '') !== pointer.selection.sha256) throw Error('TRANSCRIPT_SELECTION_DRIFT')
+      const selection = readJson(selectionPath)
+      const selected = selection?.selected
+      if (selection.episode !== previous || !['human_reviewed', 'asr_draft', 'unknown'].includes(selection.review_status)
+        || !selected?.path?.startsWith(`${previous}/`) || !files.has(selected.path)
+        || sha(files.get(selected.path)) !== selected.sha256 || files.get(selected.path).length !== selected.bytes) throw Error('TRANSCRIPT_SELECTED_DRIFT')
+      transcriptRows.push(`${selected.path} sha256=${selected.sha256} review_status=${selection.review_status}`)
+    }
+    previous = prior.previous_published_episode
+  }
+  if (!transcriptRows.some(row => row.includes('review_status='))) warnings.push('recent published actual transcripts absent; do not substitute delivered scripts')
+  const selectedTranscriptPaths = new Set(transcriptRows.filter(row => row.includes('review_status=')).map(row => row.split(' ')[0]))
+  for (const relative of [...files.keys()]) {
+    if (/^ep\d+\/(?:draft|broadcast-script|transcript|actual-transcript|published-transcript)\.(?:md|txt)$/u.test(relative)
+      && !relative.startsWith(`${episode}/`) && !selectedTranscriptPaths.has(relative)) files.delete(relative)
+  }
   let researchRefs = []
   if (files.has(`${episode}/cowork/brief.research.json`)) {
     if (!brief || brief.episode !== episode || brief.air_date !== packet.air_date || brief.slot_type !== packet.slot || brief.phase !== 'research' || (brief.data_as_of && brief.data_as_of !== packet.data_as_of) || !Array.isArray(brief.required_inputs)) throw Error('RESEARCH_BRIEF_IDENTITY_OR_INPUTS_MISMATCH')
@@ -129,7 +161,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     index.push(`- ${relative} → ${name}`)
   }
-  const note = `# ${episode.toUpperCase()} 原料\n\n播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}。\n${dryrun ? 'DRYRUN ONLY：不能用來開新集或發布。\n' : ''}\n只讀以下本集原件；保留日期／來源口徑，舊稿不是實錄。方法讀固定 method ID 下現行五檔。週五固定單元：下週族群表態、每週台股大小事、大小事後來呢；盤後晚間正式選股尚未生成不當作已有。缺來源在自審列出，不補造交易／數字。\n\n## 本次缺件（gaps）\n\n${coreGaps.length ? '**警告：核心研究缺件；16:30 到期僅交現有原件，以下未讀到，禁止補造。**\n' : '核心研究原件已齊；其他缺件不擋本次交料。\n'}${gaps.length ? gaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無'}\n\n${warnings.join('; ')}\n\n${index.join('\n')}\n\n三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。\n`
+  const note = `# ${episode.toUpperCase()} 原料\n\n播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}。\n${dryrun ? 'DRYRUN ONLY：不能用來開新集或發布。\n' : ''}\n只讀以下本集原件；保留日期／來源口徑，舊稿不是實錄。方法讀固定 method ID 下現行五檔。週五固定單元：下週族群表態、每週台股大小事、大小事後來呢；盤後晚間正式選股尚未生成不當作已有。缺來源在自審列出，不補造交易／數字。\n\n## 最近兩集選定實錄\n${transcriptRows.map(row => '- ' + row).join('\n')}\n\n## 本次缺件（gaps）\n\n${coreGaps.length ? '**警告：核心研究缺件；16:30 到期僅交現有原件，以下未讀到，禁止補造。**\n' : '核心研究原件已齊；其他缺件不擋本次交料。\n'}${gaps.length ? gaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無'}\n\n${warnings.join('; ')}\n\n${index.join('\n')}\n\n盤後敘事資料夾 ID 14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz；上傳者須讀當週最新週評，填入原檔名及一句主命題，缺檔則列 gap，不猜內容。18:10 後由 Claude app 以當日官方資料補數並留下雙證。\n\n三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。\n`
   emit(`inbox/START-HERE-${episode.toUpperCase()}.md`, Buffer.from(note), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)
   manifest.method_candidates = []

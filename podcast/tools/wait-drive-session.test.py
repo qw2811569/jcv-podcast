@@ -34,7 +34,7 @@ class WaitTest(unittest.TestCase):
         self.assertIsNone(m.wait_until_ready(attempt, start=0, deadline=3300, now=lambda: clock[0], sleep=lambda _: None))
         self.assertEqual(calls, [1])
 
-    def exercise(self, *, research=True, supplements=False, missing_bound=False, hour=15, minute=35, transport_error=False):
+    def exercise(self, *, research=True, supplements=False, missing_bound=False, hour=15, minute=35, transport_error=False, episode='ep68', drift=False):
         """Real local builder behind a fake readonly collector; never contacts Bridge or Drive."""
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
             root = Path(directory); methods = root / 'methods'; methods.mkdir()
@@ -63,10 +63,13 @@ class WaitTest(unittest.TestCase):
                 if command[1].endswith('read-drive-formal-inputs.mjs'):
                     reads.append(clock[0])
                     if transport_error: return subprocess.CompletedProcess(command, 2, b'', b'fixture transport failure')
-                    Path(command[command.index('--out') + 1]).write_text(json.dumps(snapshot))
+                    current = json.loads(json.dumps(snapshot))
+                    if drift and len(reads) > 1:
+                        current['episode'] = 'ep70'; current['active_episode'] = 'ep70'
+                    Path(command[command.index('--out') + 1]).write_text(json.dumps(current))
                     return subprocess.CompletedProcess(command, 0, b'fixture read only', b'')
                 return subprocess.run(command, **kwargs)
-            args = ['--bridge-exec', str(root / 'unused-bridge'), '--root', str(root / 'runs'), '--method-root', str(methods), '--episode', 'ep68', '--air-date', '2026-10-30', '--slot', 'fri']
+            args = ['--bridge-exec', str(root / 'unused-bridge'), '--root', str(root / 'runs'), '--method-root', str(methods), '--episode', episode, '--air-date', '2026-10-30', '--slot', 'fri']
             rc = m.main(args, wall_now=datetime.datetime(2026, 10, 30, hour, minute, tzinfo=m.TAIPEI), now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
             run = next((root / 'runs').iterdir())
             pointer = json.loads((run / ('ready.json' if rc == 0 else 'stopped.json')).read_text())
@@ -105,6 +108,12 @@ class WaitTest(unittest.TestCase):
     def test_transport_error_stops_without_retry(self):
         with self.assertRaisesRegex(SystemExit, 'READINESS_ERROR_STOP'):
             self.exercise(transport_error=True)
+
+    def test_auto_episode_pins_formal_identity_and_rejects_changed_episode(self):
+        rc, pointer, reads, _ = self.exercise(episode='auto')
+        self.assertEqual((rc, pointer['episode'], len(reads)), (0, 'ep68', 1))
+        with self.assertRaisesRegex(SystemExit, 'PINNED_EPISODE_CHANGED'):
+            self.exercise(research=False, episode='auto', drift=True)
 
 
 if __name__ == '__main__': unittest.main()

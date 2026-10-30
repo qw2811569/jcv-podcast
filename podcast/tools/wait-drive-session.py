@@ -2,7 +2,7 @@
 """Poll local readiness from 15:35 through 16:30 Taipei; no Drive/model/lane writes."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, datetime, json, subprocess, time
+import argparse, base64, datetime, json, subprocess, time
 from pathlib import Path
 
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
@@ -47,17 +47,32 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     run = args.root.resolve() / datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     run.mkdir(parents=True, exist_ok=False)
     last = {}
+    pinned_episode = None
 
     def attempt(number, final):
+        nonlocal pinned_episode
         snapshot = run / f'{number:02d}-snapshot.json'
         output = run / f'{number:02d}-packet'
         commands = [
             ['node', str(tools / 'read-drive-formal-inputs.mjs'), '--bridge-exec', str(args.bridge_exec.resolve()),
-             '--out', str(snapshot), '--episode', args.episode, '--air-date', args.air_date, '--slot', args.slot],
+             '--out', str(snapshot), '--episode', pinned_episode or args.episode, '--air-date', args.air_date, '--slot', args.slot],
             ['node', str(tools / 'prepare-drive-session.mjs'), '--snapshot', str(snapshot), '--out', str(output),
              '--data-as-of', args.air_date, '--method-root', str(args.method_root.resolve())],
         ]
         for index, command in enumerate(commands):
+            if index == 1:
+                current = json.loads(snapshot.read_text())
+                if pinned_episode is None:
+                    pinned_episode = current['episode']
+                elif current['episode'] != pinned_episode:
+                    raise SystemExit('PINNED_EPISODE_CHANGED')
+                data_date = args.air_date
+                for row in current.get('files', []):
+                    if row.get('path') == f'{pinned_episode}/cowork/brief.research.json':
+                        brief = json.loads(base64.b64decode(row['base64']))
+                        data_date = brief.get('data_as_of') or data_date
+                        break
+                command[command.index('--data-as-of') + 1] = data_date
             # If collection crosses 16:30, release its available originals immediately.
             if index == 1 and (final or now() >= deadline):
                 command.append('--deadline-reached')
@@ -75,10 +90,10 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
         manifest = output / 'upload-manifest.json'
         value = json.loads(manifest.read_text())
-        if (value.get('episode') != args.episode or value.get('dryrun') or not value.get('ready')
+        if (value.get('episode') != pinned_episode or value.get('dryrun') or not value.get('ready')
                 or value.get('status') not in {'READY', 'READY_PARTIAL'}):
             raise SystemExit('MANIFEST_NOT_CURRENT_READY')
-        pointer = {'status': value['status'], 'episode': args.episode, 'manifest': str(manifest),
+        pointer = {'status': value['status'], 'episode': pinned_episode, 'manifest': str(manifest),
                    'core_ready': value['core_ready'], 'gaps': value['gaps'], 'core_gaps': value['core_gaps']}
         (run / 'ready.json').write_text(json.dumps(pointer, indent=2) + '\n')
         print(json.dumps(pointer), flush=True)
