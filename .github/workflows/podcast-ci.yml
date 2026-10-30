@@ -59,5 +59,10 @@ jobs:
           test_drive_receive_runtime
           test_scan_biaotai_quadrants test_scan_biaotai_returns
         working-directory: podcast/tests
+      - name: EP68 Drive packet readiness regressions
+        run: |
+          node --test podcast/tools/drive-session.test.mjs
+          python3 podcast/tools/wait-drive-session.test.py
+          python3 podcast/tools/receive-drive-drafts.test.py
       - name: P3 CI admission guards
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'
