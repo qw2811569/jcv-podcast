@@ -56,6 +56,9 @@ test('complete candidate preserves all three raw files, diagnostics, and zero No
   const result = await deliverDriveCandidate({ ...f.args, openClient: async () => assert.fail('Notion client opened') })
   assert.equal(result.status, 'DELIVERED')
   assert.equal(result.complete, true)
+  assert.deepEqual(result.recording_handoff, { status: 'CANDIDATE_ONLY',
+    state_path: path.join(result.candidate_path, 'delivery-state.json'),
+    next_gate: 'check-drive-candidate-handoff.mjs' })
   assert.equal(result.notion, undefined)
   assert.equal(result.diagnostics.source_version.revision, 2)
   assert.equal(result.diagnostics.checks.find(c => c.name === 'receipt-source-version').status, 'PASS')

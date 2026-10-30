@@ -12,6 +12,18 @@
 - 新 service/timer `deploy/systemd-user-formal/jcv-podcast-drive-receive.{service,timer}`：Asia/Taipei 週三／週五 13:35–21:00（上界不含），每 5 分鐘，最後 tick 20:55。取得鎖後與 consumer 啟動前重核 live clock。timer `Persistent=false`，不補跑。service 20min timeout、control-group kill、0077、沿用正式 Node PATH，輸出只含 status/reason 至 journal。
 - receive lock 為 `podcast/data/drive-receive.lock` 的 persistent inode / nonblocking flock，從 discovery 持到 07 結束。BUSY 不查 Drive、不重疊；不 unlink、不偷鎖。07 的 production lock 獨立持有，tick 不巢狀取得它；仍不得刪除任何既有鎖。
 
+## 候選稿接回錄音關卡（PR #53 rework，source only）
+
+`DELIVERED` 的 `recording_handoff.status=CANDIDATE_ONLY` 只表示原稿收件，`state_path` 指向同輪候選狀態。候選原檔留在 `drive-candidates/epN/rN/`；主筆、Code 與原 delivery job 仍須用原 brief／staged 做同版互審與 canonical 採用，不由 receiver 複製稿件或偽造雙簽。採用後在該工作根執行：
+
+```bash
+node podcast/tools/check-drive-candidate-handoff.mjs \
+  --state /home/chenkuichen/app/jcv-podcast/podcast/data/drive-candidates/epN/rN/delivery-state.json \
+  --podcast-dir /home/chenkuichen/app/jcv-podcast/podcast
+```
+
+此唯讀入口先核候選三份原檔與 `draft.md`／`title-and-description.md` 的 staged、canonical 同輪 SHA，再直接呼叫原 `check-cowork-staged` writing gate 與完整 `check-recording-ready`。`RECORDING_READY` 才是可錄機械門，仍待主持人實際錄音；錄音後由原 `bind-recording.mjs epN --audio <mp3>` 寫綁定，再跑上命令，以原 `bind-recording --verify` 加同輪稿件 SHA 檢查，只有 `RECORDED_BOUND` 才回報已綁。較新已交付輪、任一原檔／canonical 漂移、brief／錄前 gate 紅燈、缺綁定或驗綁失敗都 exit 2 並具名停在原狀。receiver timer 不執行 canonical 採用、錄前 gate 或錄音綁定；這些要依實際交接時序另取同輪收據。
+
 ## Runtime contract 與 pins
 
 `deploy/drive-candidate-runtime.production.json` 是 release owner 產生、隨 source 審閱的 `drive-candidate-runtime/v1`，不是 .tmp 或主機可隨意改寫的設定。正式值：
@@ -27,7 +39,7 @@
 | lock_path | /home/chenkuichen/app/jcv-podcast/podcast/data/drive-receive.lock |
 | node_binary | /home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node |
 
-Contract、兩個 units、adapter/client/tick，以及 #49 的 discover/receive/07/08/10 都納入 `deploy/vm-runtime-manifest.json`。Manifest 共 412 檔；23 個 pin 新增／更新，其中 11 個為原 manifest 已落後於 #49 Git source 的既有檔，只校正 hash，未修改那些程式。`PODCAST_VM_MANIFEST_SHA256` seal manifest bytes；`PODCAST_VM_CONFIG_SHA256` seal 正式機自己的 `.podcast-local.json`。不要把開發機設定或憑證搬過去。
+Contract、兩個 units、adapter/client/tick，以及 #49 的 discover/receive/07/08/10 都納入 `deploy/vm-runtime-manifest.json`。PR #53 rework 再納入候選交接 CLI／核對模組並更新 delivery pin；目前 Manifest 共 413 檔。舊版 23 個 pin 新增／更新的歷史紀錄包含 11 個原 manifest 落後於 #49 Git source 的既有檔，當時只校正 hash，未修改那些程式。`PODCAST_VM_MANIFEST_SHA256` seal manifest bytes；`PODCAST_VM_CONFIG_SHA256` seal 正式機自己的 `.podcast-local.json`。不要把開發機設定或憑證搬過去。
 
 新 service 要求 `/home/chenkuichen/.config/jcv-podcast/drive-receive-pins.env`（部署當時產生，非本票寫入），只含兩個非秘密 SHA256。啟動逐檔核 manifest、contract membership/source hash、execution root、mode/writerHost/config SHA 與 GCP metadata，再容許任何 Drive 或 07 I/O。任何 source/contract 改動都需重封 manifest 與環境 pin，不能只改 JSON 繞 gate。
 

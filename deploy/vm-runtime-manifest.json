@@ -262,6 +262,10 @@
       "sha256": "cf2cd13e6cee0e59c0e6572339e4be08cd479387776990b99d1ecbf506df6a04"
     },
     {
+      "path": "podcast/tools/check-drive-candidate-handoff.mjs",
+      "sha256": "4884a1d45ad9ef6fbaa5da26a4010e13298348602c883de4899a188776970ac6"
+    },
+    {
       "path": "podcast/tools/check-editorial-intake.mjs",
       "sha256": "3c63b1cf73cf28d7d76b74b00b82a4e9a80ce03e2db6ce06e9757751f978d180"
     },
@@ -667,11 +671,15 @@
     },
     {
       "path": "podcast/tools/lib/drive-candidate-delivery.mjs",
-      "sha256": "c8645ef63ea4f77577d350624648e849164b47cf9a613d3005f896ae3c649513"
+      "sha256": "3fdc6451fa59c2c6a6f3cf7d50c007593a8dd7d6c2c7ef404c765cb304ce8449"
     },
     {
       "path": "podcast/tools/lib/drive-candidate-diagnostics.mjs",
       "sha256": "f8ebe0ae46c9e4e2ab96ecd2342d9c8b582029372b3cea78d0780d75105b0aba"
+    },
+    {
+      "path": "podcast/tools/lib/drive-candidate-handoff.mjs",
+      "sha256": "8f842f6929fa9928a2a3f7958588ad243858f203a85dbe8cbe557742e50282f0"
     },
     {
       "path": "podcast/tools/lib/drive-native-adapter.py",

@@ -128,7 +128,9 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
     if (!originals.has(names[2])) warnings.push('MISSING_CANDIDATE_REVIEW')
     await check(true)
     const result = { status: 'DELIVERED', episode, revision, signature, candidate_path: target, sources, diagnostics,
-      complete: originals.size === 3 && receipt.complete === true, warnings }
+      complete: originals.size === 3 && receipt.complete === true, warnings,
+      recording_handoff: { status: 'CANDIDATE_ONLY', state_path: statePath,
+        next_gate: 'check-drive-candidate-handoff.mjs' } }
     await persist(result)
     return result
   })
