@@ -1,4 +1,4 @@
-# 寫稿入口交換區與三原件交付契約（0.7.0）
+# 寫稿入口交換區與三原件交付契約（0.7.1）
 
 狀態：Drive 原檔往返已實測兩個方向——2026-10-28 VM 上傳、雲端 Claude 讀回 SHA 相同；2026-10-29 雲端 Claude 上傳、VM 讀回 SHA 相同。VM 自動備料（DT1）與自動收件（DT3）的程式尚未實作；在那之前由主控手動備料與收件，交換區與交件方式不變。
 
@@ -71,3 +71,7 @@ A/B 兩臂比較、本人 nonce、每稿修訂上限、開工前 package／metho
 
 - 既有 `ep65-app-intake.py` 綁舊版 app Skill 的名稱與版本，不接受本 Skill。Drive 收件程式（DT3）尚未實作，目前由主控手動收件，例如 `podcast/review/drive-writing/ep67/20261028T130300Z/`。
 - 平台來源仍標 `CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED`；對話網址或可見模型自述不是獨立執行證明。
+
+## 圖卡交付（0.7.1）
+
+本人要求做圖時讀 `app-card-rules.md`；圖卡候選與三稿分開放 `outbox/<episode>/cards/r<N>/`，每輪保留不覆寫。每系列子資料夾收HTML／圖檔／縮圖，輪次根放總覽HTML與完整ZIP，回報實際位置／檔案ID及缺件。這不是三稿輪次，不因圖卡缺件把完整三稿改成partial，也不讓圖卡候選冒稱已發布。程式未實作圖卡自動收件的部分明列待接手，不假稱DT3已收圖。

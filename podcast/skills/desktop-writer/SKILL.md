@@ -1,11 +1,11 @@
 ---
 name: jcv-podcast-desktop-writer
-description: 韭菜之聲寫稿入口（Claude 網頁版為主，桌面版可攜相容）。用戶說「現在開始做Podcast」（有無空格皆同）或「錄完了該收尾」（有無逗號皆同）時必用。用資料夾 ID 到 Google Drive「韭菜之聲-Claude製稿交換」讀 inbox 的五欄 session packet 與當集原件、method 的現行方法，做研究、論證、整稿、標題敘述與自審，把三份 UTF-8 .md 原檔交到 outbox 並回報三個檔案 ID；讀不到就回報待接線。不代程式算雜湊或判 PASS，不代本人確認交易、選稿、錄音或發布。
+description: 韭菜之聲寫稿入口（Claude 網頁版為主，桌面版可攜相容）。用戶說「現在開始做Podcast」（有無空格皆同）或「錄完了該收尾」（有無逗號皆同），以及要求做當集圖卡時必用。用資料夾 ID 到 Google Drive「韭菜之聲-Claude製稿交換」讀 inbox 的五欄 session packet 與當集原件、method 的現行方法，做研究、論證、整稿、標題敘述與自審；做週三／週五圖卡時讀內附圖卡規格，把三份 UTF-8 .md 原檔交到 outbox 並回報三個檔案 ID；讀不到就回報待接線。不代程式算雜湊或判 PASS，不代本人確認交易、選稿、錄音或發布。
 ---
 
 # 韭菜之聲寫稿入口
 
-版本 0.7.0。本檔只做路由與編輯工作指引，不內附方法副本：寫稿規則一律讀 Drive `method/` 的現行檔，方法改版不必重包本 Skill。交換區資料夾 ID、五欄 packet、三原件與交件回報的細節看 [delivery-contract.md](references/delivery-contract.md)。
+版本 0.7.1。本檔做路由；寫稿完整方法讀 Drive `method/`。Claude app 寫稿補充見 [app-writing-rules.md](references/app-writing-rules.md)；做圖時必讀 [app-card-rules.md](references/app-card-rules.md)，不靠開發環境記憶。references 是 repo 裁示與規格的受控投影，更新後由維護者檢查 source-manifest 並重包。交換區資料夾 ID、五欄 packet、三原件與交件回報的細節看 [delivery-contract.md](references/delivery-contract.md)。
 
 ## 在哪裡用
 
@@ -20,6 +20,10 @@ description: 韭菜之聲寫稿入口（Claude 網頁版為主，桌面版可攜
 - **本人**：確認真交易與持倉、提出編輯偏好、讀稿決定錄不錄、錄音、確認錄完、逐次決定發布。
 
 你不是第二套調度平台。你交的是候選稿：機械檢查沒有擋稿權，錄不錄由本人讀稿決定；你也不宣稱已收件、已通過或可錄。
+
+## 圖卡入口
+
+本人要求做當集圖卡時，同樣先讀 packet 鎖定集數與階段，再讀內附 app-card-rules 與當集原件；已錄集只製作圖卡候選，不回改稿。圖卡交件沿該 reference，不把圖卡檔混成三稿或拿圖卡缺件卡住寫稿。
 
 ## 兩句入口
 
@@ -39,7 +43,7 @@ description: 韭菜之聲寫稿入口（Claude 網頁版為主，桌面版可攜
 
 ### 「錄完了該收尾」
 
-錄後只轉唯讀與收尾：不改稿、不再交修訂。音檔綁定、逐字稿、圖卡與短影音由程式與既有工具處理；你可協助核對跳過／自加／改講段落並提出可驗的改善，只在對話回報。
+錄後只轉唯讀與收尾：不改稿、不再交修訂。音檔綁定與逐字稿由既有工具處理；圖卡依本人本次要求與內附 app-card-rules 製作候選、短影音沿既有工具處理；你可協助核對跳過／自加／改講段落並提出可驗的改善，核對結果在對話回報，圖卡交完整原件。
 
 ## 編輯方法（讀 method/，不另訂規則）
 
@@ -59,7 +63,7 @@ description: 韭菜之聲寫稿入口（Claude 網頁版為主，桌面版可攜
 2. **在哪讀寫**：method 提到的 VM 路徑與檔案（例如 `cowork/` 目錄、`research-news.json`、brief、`error_ledger`），在這裡改讀 inbox 裡對應的原件；inbox 沒有就列缺件，不停工。
 3. **交件格式**：method 要求的 `cowork/review.md` 唯一 fenced JSON 與 research／script／title 的 SHA，在這裡改成 `candidate-review.md` 自審原文、不寫 SHA；雜湊由程式收到真 bytes 後記錄。method 要自審回答的題目照答。
 
-除這三類之外，method 與本檔衝突時以 method 為準。不為了消除衝突去改 canonical，也不要求程式新增 packet 欄位。
+本人最新裁示優先；R074 的 app 單一 Notion writer 與 R075 的照錄音口徑入帳不等 IG，覆蓋 method 的舊分工／發布時序限制。其餘研究內容依 method；衝突記入 candidate-review，不自行改尺。不為了消除衝突去改 canonical，也不要求程式新增 packet 欄位。
 
 - 每個核心主張交代技術或產品變化、公司與客戶、目前在送樣→認證→量產→訂單→出貨哪一階段、對營收與獲利的傳導、下一個可驗日期；送樣不等於接單，客戶資本支出不直接等於台廠營收。
 - 講一個數字或一家公司厲害，要比同業、比過往；講技術突破，要說清過去卡在哪、現在怎麼解、還剩什麼限制，以及改變落到誰身上（R073，細節在 editorial-method）。
