@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import crypto from 'node:crypto'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
 import { inspectRecordingPreflight, targetAirDate } from './podcast-recording-preflight.mjs'
+import { deliverDriveCandidate } from './lib/drive-candidate-delivery.mjs'
 import { classifyLaneResult } from './lib/production-notify.mjs'
 
 function fixture(t) {
@@ -79,3 +81,73 @@ test('上一個週五的事件預告檔壞掉要報 Code，不能靜默略過', 
   assert.equal(result.status, 'CODE_ACTION_REQUIRED')
   assert.match(result.code_issues.join('\n'), /event-forward-register\.json 讀不到/u)
 })
+
+function appMode(dir) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'preflight-app-'));
+  fs.writeFileSync(path.join(root, '.podcast-local.json'), JSON.stringify({recordingNotionWriter:'claude-app'}));
+  fs.renameSync(dir, path.join(root, 'podcast'));
+  return root;
+}
+test('app missing canonical inputs stays UNKNOWN with Code warning, never asks owner from absence', t => {
+  const root = appMode(fixture(t)); t.after(() => fs.rmSync(root,{recursive:true,force:true}));
+  const dir = path.join(root,'podcast');
+  fs.unlinkSync(path.join(dir,'ep58/event-forward-register.json'));
+  const result = inspectRecordingPreflight({podcastDir:dir,now:thursdayNight,freeBytes:big});
+  assert.equal(result.status,'CODE_ACTION_REQUIRED');
+  assert.deepEqual(result.owner_asks,[]);
+  assert.equal(result.app.owner_dependency,'UNKNOWN');
+  assert.ok(result.code_issues.some(x=>x.includes('UNKNOWN')));
+  assert.ok(!result.code_issues.some(x=>x.includes('下午事件開獎會卡住')));
+});
+test('app confirmed and missing owner dependencies require source binding and keep correct notification owner', t => {
+  const root = appMode(fixture(t)); t.after(() => fs.rmSync(root,{recursive:true,force:true}));
+  const dir = path.join(root,'podcast');
+  const evidence = path.join(dir,'app-owner.json');
+  const value = {schema:'recording-owner-dependency/v1',episode:'ep60',air_date:'2026-10-02',status:'MISSING',question:'請確認尚未回答的新交易日期'};
+  const source = path.join(dir,'owner-original.txt'); fs.writeFileSync(source,'Synthetic offline owner dependency original');
+  value.source={path:source,sha256:crypto.createHash('sha256').update(fs.readFileSync(source)).digest('hex')};
+  fs.writeFileSync(evidence,JSON.stringify(value));
+  fs.writeFileSync(path.join(root,'.podcast-local.json'),JSON.stringify({recordingNotionWriter:'claude-app',recordingPreflight:{ownerDependencyPath:evidence}}));
+  const missing = inspectRecordingPreflight({podcastDir:dir,now:thursdayNight,freeBytes:big});
+  assert.equal(missing.status,'OWNER_INPUT_REQUIRED');
+  assert.deepEqual(missing.owner_asks,[value.question]);
+  value.status='CONFIRMED'; delete value.question; fs.writeFileSync(evidence,JSON.stringify(value));
+  const confirmed=inspectRecordingPreflight({podcastDir:dir,now:thursdayNight,freeBytes:big});
+  assert.deepEqual(confirmed.owner_asks,[]);
+  assert.equal(confirmed.app.owner_dependency,'CONFIRMED');
+  value.episode='ep59'; fs.writeFileSync(evidence,JSON.stringify(value));
+  const wrong=inspectRecordingPreflight({podcastDir:dir,now:thursdayNight,freeBytes:big});
+  assert.equal(wrong.app.owner_dependency,'UNKNOWN');
+  assert.deepEqual(wrong.owner_asks,[]);
+});
+
+test('real candidate delivery remains candidate-only; drift, newer revision and source mismatch never become owner asks', async t => {
+  const root=appMode(fixture(t)); t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const dir=path.join(root,'podcast'), received=path.join(root,'received'), candidateRoot=path.join(root,'candidates');
+  fs.mkdirSync(received); fs.mkdirSync(candidateRoot);
+  const originals={'broadcast-script.md':'# Synthetic EP60 offline script\nNo market data.','title-and-description.md':'# Synthetic EP60 title\nOffline fixture.','candidate-review.md':'Synthetic self-review, not a real approval.'};
+  const files=Object.entries(originals).map(([name,text])=>{
+    const file=path.join(received,name); fs.writeFileSync(file,text);
+    return {name,path:file,bytes:Buffer.byteLength(text),sha256:crypto.createHash('sha256').update(text).digest('hex'),driveId:'synthetic_'+name.replaceAll('.','_')};
+  });
+  const receipt={episode:'ep60',revision:1,complete:true,files}, receiptPath=path.join(received,'receipt.json');
+  fs.writeFileSync(receiptPath,JSON.stringify(receipt));
+  await deliverDriveCandidate({receipt,receiptPath,selection:{episode:'ep60',selection_reason:'LATEST_COMPLETE',selected_revision:1,latest_complete_revision:1,latest_seen_revision:1,revisions:[{revision:1,complete:true,receipt:receiptPath}]},
+    episode:'ep60',revision:1,podcastDir:dir,candidateRoot,readIdentity:async()=>({episode:'ep60',entry:{status:'in_production',air_date:'2026-10-02'}})});
+  const statePath=path.join(candidateRoot,'ep60/r1/delivery-state.json');
+  const ownerSource=path.join(root,'owner.txt');fs.writeFileSync(ownerSource,'Synthetic confirmed no new trades.');
+  const ownerReceipt=path.join(root,'owner.json');fs.writeFileSync(ownerReceipt,JSON.stringify({schema:'recording-owner-dependency/v1',episode:'ep60',air_date:'2026-10-02',status:'CONFIRMED',source:{path:ownerSource,sha256:crypto.createHash('sha256').update(fs.readFileSync(ownerSource)).digest('hex')}}));
+  fs.writeFileSync(path.join(root,'.podcast-local.json'),JSON.stringify({recordingNotionWriter:'claude-app',recordingPreflight:{candidateStatePath:statePath,ownerDependencyPath:ownerReceipt}}));
+  const inspect=()=>inspectRecordingPreflight({podcastDir:dir,now:thursdayNight,freeBytes:big});
+  const result=inspect();
+  assert.equal(result.app.candidate,'CANDIDATE_ONLY');assert.equal(result.app.canonical,'NOT_ADOPTED');
+  assert.equal(result.app.canonical_gate,'NOT_RUN');assert.deepEqual(result.owner_asks,[]);assert.equal(result.status,'CODE_ACTION_REQUIRED');
+  const stateBytes=fs.readFileSync(statePath);
+  fs.writeFileSync(path.join(candidateRoot,'ep60/r1/broadcast-script.md'),'changed');
+  assert.equal(inspect().app.candidate,'UNKNOWN');assert.ok(fs.readFileSync(statePath).equals(stateBytes),'inspection never changes receipts');
+  fs.writeFileSync(path.join(candidateRoot,'ep60/r1/broadcast-script.md'),originals['broadcast-script.md']);
+  fs.mkdirSync(path.join(candidateRoot,'ep60/r2'));fs.writeFileSync(path.join(candidateRoot,'ep60/r2/delivery-state.json'),JSON.stringify({status:'DELIVERED'}));
+  assert.equal(inspect().app.candidate,'UNKNOWN','older candidate receipt cannot stand in for current revision');
+  fs.writeFileSync(ownerSource,'source drift');
+  assert.equal(inspect().app.owner_dependency,'UNKNOWN');assert.deepEqual(inspect().owner_asks,[]);
+});

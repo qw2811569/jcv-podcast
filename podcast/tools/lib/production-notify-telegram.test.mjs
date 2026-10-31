@@ -237,14 +237,15 @@ test('次要通道永不回來：最多等 secondaryDeadlineMs；逾時後才回
   const settled = await Promise.race([settleSecondaries().then(() => 'SETTLED'), new Promise(resolve => { guard = setTimeout(resolve, 2000, 'STILL_WAITING') })])
   clearTimeout(guard)
   assert.equal(settled, 'SETTLED', '背景送出最多佔用 secondaryDeadlineMs，不得等到 transport 自己回來')
-  assert.deepEqual([secondaryState(root)['cards:ep56#telegram'].outcome, secondaryState(root)['cards:ep56#telegram'].error], ['failed', 'SECONDARY_DEADLINE'])
+  assert.deepEqual([secondaryState(root)['cards:ep56#telegram'].outcome, secondaryState(root)['cards:ep56#telegram'].error], ['unknown', 'SECONDARY_DEADLINE'])
   late({ outcome: 'sent', channel: 'telegram' })
   await new Promise(resolve => setImmediate(resolve))
-  assert.equal(secondaryState(root)['cards:ep56#telegram'].outcome, 'failed', '逾時後回來的 sent 不可覆寫紀錄')
+  assert.equal(secondaryState(root)['cards:ep56#telegram'].outcome, 'unknown', '逾時後回來的 sent 不可覆寫紀錄')
   const second = await notify({ podcastDir: root, lane: 'cards', result: CARDS_DONE, transport: recorder().transport,
     secondaries: hanging, secondaryDeadlineMs: 30 })
   assert.equal(second.action, 'deduped', '同 key 下一則照常處理')
-  assert.equal(secondaryState(root)['cards:ep56#telegram'].failed_sends, 2)
+  assert.equal(secondaryState(root)['cards:ep56#telegram'].outcome, 'unknown')
+  assert.equal(secondaryState(root)['cards:ep56#telegram'].failed_sends, 0, '未知結果不盲目重試')
 })
 
 test('六次失敗後改每小時重送：59 分不送、61 分送，送成就停', async (t) => {
@@ -289,7 +290,7 @@ test('錯誤白名單：已知種類照存；outcome 不是 sent 一律記 faile
   assert.deepEqual(seen, [['failed', 'HTTP_502_OK_false'], ['failed', 'TRANSPORT_ERROR_UNLISTED']])
 })
 
-test('同 key 跨 process 重疊：較晚寫入的舊結果蓋掉 sent 時，只會再推一次就重新去重', async (t) => {
+test('舊版 failed NETWORK_ERROR 收據視為未知結果，不能盲目重推', async (t) => {
   const root = fixture(t)
   const tg = fakeSecondary(['sent'])
   const send = () => notify({ podcastDir: root, lane: 'cards', result: CARDS_DONE, transport: recorder().transport, secondaries: tg.secondaries })
@@ -298,7 +299,7 @@ test('同 key 跨 process 重疊：較晚寫入的舊結果蓋掉 sent 時，只
   const file = secondaryStateFile(root, 'cards:ep56#telegram')
   fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), outcome: 'failed', error: 'NETWORK_ERROR', failed_sends: 1 }))
   await send(); await send()
-  assert.equal(tg.calls.length, 2, '被蓋掉後只重推一次')
+  assert.equal(tg.calls.length, 1, '舊版不確定結果保留待核，不自動重推')
   assert.equal(state(root)['cards:ep56'].outcome, 'sent', '主通道紀錄不受影響')
 })
 
@@ -329,6 +330,7 @@ test('程序外見證：8 個 process 同時寫 40 個不同 key，紀錄一筆�
   assert.equal(sends.reduce((a, b) => a + b, 0), 40)
   const records = secondaryState(root)
   assert.equal(Object.keys(records).length, 40)
+  assert.equal(Object.keys(state(root)).length, 40, '主通道同 state.json 跨 process 更新也不得遺失')
   assert.ok(Object.values(records).every(record => record.outcome === 'sent'))
   const tg = fakeSecondary(['sent'])
   for (let n = 1; n <= 40; n++) {
@@ -345,11 +347,11 @@ test('程序外見證：呼叫端不等也不 settle，process 自然結束前�
   assert.ok(Object.values(records).every(record => record.outcome === 'sent'))
 })
 
-test('程序外見證：兩個 process 同時處理同一 key，最多各送一次，之後去重', async (t) => {
+test('程序外見證：兩個 process 同時處理同一 key，只送一次，之後去重', async (t) => {
   const root = fixture(t)
   const sends = await runChildren(root, [[90, 1, 200], [90, 1, 200]])
   const total = sends.reduce((a, b) => a + b, 0)
-  assert.ok(total >= 1 && total <= 2, `同 key 重疊最多重複一次，實際 ${total}`)
+  assert.equal(total, 1, '同 key 必須只送一次')
   const tg = fakeSecondary(['sent'])
   await notify({ podcastDir: root, lane: 'cards', result: { episode: 'ep90', status: 'CARDS_VERIFIED' }, transport: recorder().transport, secondaries: tg.secondaries })
   assert.equal(tg.calls.length, 0)

@@ -3,7 +3,7 @@
 // 沿用既有本機 macOS 通知中心（podcast-card-trigger.sh／post-close-trigger.sh 已用的 osascript
 // 與 PODCAST_DISABLE_DESKTOP_ALERT 開關）；不新增付費服務、不取任何 recipient。
 // 「sent」只代表本機 transport 接受了這則通知，不代表本人已讀；紀錄裡永遠這樣標。
-// 通知失敗只記錄、下個 tick 重送同一則；絕不回頭重跑任何內容模型，也不改變 lane 的結果。
+// 明確拒絕可重試，未知結果保留待核；不重跑內容模型，也不改變 lane 結果。
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -82,7 +82,9 @@ export function classifyLaneResult(lane, result = {}) {
   if (lane === 'preflight') {
     if (status === 'OWNER_INPUT_REQUIRED') {
       return { lane, episode, status, kind: 'blocked', owner: '本人（錄前確認）',
-        missing: list(result.owner_asks), next: '回覆 Claude 後由 Claude 建 holdings-source.md；不用等到下午盤後才被問。' }
+        missing: list([...list(result.owner_asks), ...list(result.code_issues)]), next: result.writer === 'claude-app'
+          ? '只回覆這份同集收據明列的待答項目；已確認事項沿既有 app 對話，不要求另建 canonical 持倉檔。'
+          : '回覆 Claude 後由 Claude 建 holdings-source.md；不用等到下午盤後才被問。' }
     }
     if (status === 'CODE_ACTION_REQUIRED') {
       return { lane, episode, status, kind: 'blocked', owner: 'Code（錄前預檢）',
@@ -322,6 +324,7 @@ export function macosTransport({ env = process.env, run = spawnSync } = {}) {
     if (disabled) return { outcome: 'disabled', channel: 'macos-notification-center' }
     const r = run('/usr/bin/osascript', ['-e', 'on run argv', '-e', 'display notification (item 2 of argv) with title (item 1 of argv)', '-e', 'end run', title, body.slice(0, 900)], { encoding: 'utf8', timeout: 10_000 })
     if (r.status === 0) return { outcome: 'sent', channel: 'macos-notification-center' }
+    if (r.error?.code === 'ETIMEDOUT') return { outcome: 'unknown', channel: 'macos-notification-center', error: 'TIMEOUT' }
     return { outcome: 'failed', channel: 'macos-notification-center', error: String(r.error?.message ?? r.stderr ?? `exit ${r.status}`).trim().slice(0, 300) }
   }
   // 讓去重知道「現在是否停用」：停用期間同狀態不反覆記錄；取消停用後同狀態要真的送一次。
@@ -337,10 +340,51 @@ function readState(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch (error) { if (error.code === 'ENOENT') return {}; throw error }
 }
 function writeState(file, value) {
-  const temp = `${file}.${process.pid}.tmp`
-  fs.writeFileSync(temp, JSON.stringify(value, null, 2) + '\n', { mode: 0o600 })
-  fs.renameSync(temp, file)
+  const temp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`
+  const fd = fs.openSync(temp, 'wx', 0o600)
+  try { fs.writeFileSync(fd, JSON.stringify(value, null, 2) + '\n'); fs.fsyncSync(fd) }
+  finally { fs.closeSync(fd) }
+  try { fs.renameSync(temp, file) } finally { if (fs.existsSync(temp)) fs.unlinkSync(temp) }
 }
+
+// All notification writers enter here, including the isolated worker and health alerts.
+// Never steal a lock by age/PID. A killed sender leaves its pending receipt and lock for owner review.
+const NOTIFY_LOCK_WAIT_MS = 15_000
+async function withNotifyLock(file, fn) {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const until = performance.now() + NOTIFY_LOCK_WAIT_MS
+  let fd
+  while (fd === undefined) {
+    try { fd = fs.openSync(file, 'wx', 0o600) }
+    catch (error) {
+      if (error.code !== 'EEXIST') throw error
+      if (performance.now() >= until) throw Error('NOTIFY_LOCK_BUSY')
+      await new Promise(resolve => setTimeout(resolve, 20))
+    }
+  }
+  try { fs.writeFileSync(fd, `${process.pid}\n`); return await fn() }
+  finally { fs.closeSync(fd); fs.unlinkSync(file) }
+}
+const keyLock = (p, key) => path.join(p.dir, 'locks', digest(key) + '.lock')
+async function savePrimary(p, key, record) {
+  // Global state.json merge is protected separately; unrelated lane transports can run in parallel.
+  return withNotifyLock(path.join(p.dir, 'state.lock'), () => {
+    const latest = readState(p.state)
+    latest[key] = record
+    writeState(p.state, latest)
+  })
+}
+const uncertain = record => ['pending', 'unknown'].includes(record?.outcome)
+  || (record?.outcome === 'failed' && /^(?:TIMEOUT|NETWORK_ERROR|TRANSPORT_THREW|SECONDARY_DEADLINE)$/u.test(record?.error ?? ''))
+function transportOutcome(sent, allowDisabled = false) {
+  if (sent?.outcome === 'sent') return 'sent'
+  if (allowDisabled && sent?.outcome === 'disabled') return 'disabled'
+  // These errors do not prove the receiver rejected the message. Do not blindly resend.
+  if (sent?.outcome === 'unknown' || /^(?:TIMEOUT|NETWORK_ERROR|TRANSPORT_THREW|SECONDARY_DEADLINE)$/u.test(sent?.error ?? '')) return 'unknown'
+  return 'failed'
+}
+const outcomeSemantics = outcome => outcome === 'sent' ? SEMANTICS
+  : outcome === 'pending' || outcome === 'unknown' ? 'transport_result_unknown_not_read' : 'transport_not_accepted_not_read'
 
 // R054 次要通道（Telegram）：三個條件都成立才啟用——旗標檔存在、enabled:true、env_file 是絕對路徑。
 // 憑證先讀 env，缺的才從 env_file 補。讀旗標失敗就當沒有次要通道，永不影響主通道。
@@ -370,8 +414,7 @@ const SECONDARY_SLOW_RETRY_MS = 60 * 60_000
 // 單則次要通道最多等這麼久（Telegram transport 自己 10 秒逾時，再留 2 秒）；不守 abort 的 transport 也只佔用這麼久。
 export const SECONDARY_DEADLINE_MS = 12_000
 
-// 次要通道紀錄：每個 key 一個檔，寫入用 temp＋rename。不同 key 不共用任何檔，跨 process 不會互相覆蓋；
-// 同一 key 若兩個 process 同時處理，可能各送一次（重複一次），之後照常去重。主通道的 state.json 完全不碰。
+// 次要通道每個 key 一個檔；同 key 的跨 process 發送與收據由同一鎖涵蓋。主通道 state.json 完全不碰。
 export function secondaryStateFile(podcastDir, secondaryKey) {
   const safe = secondaryKey.replace(/[^A-Za-z0-9_-]/gu, '_')
   const hash = crypto.createHash('sha256').update(secondaryKey).digest('hex').slice(0, 8)
@@ -381,13 +424,17 @@ function readRecord(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch (error) { if (error.code === 'ENOENT') return null; throw error }
 }
 
-async function notifySecondary({ p, podcastDir, key, lane, event, message, signature, now, channel, transport, deadlineMs }) {
+async function notifySecondary(args) {
+  const file = secondaryStateFile(args.podcastDir, `${args.key}#${args.channel}`)
+  return withNotifyLock(`${file}.lock`, () => sendSecondary(args))
+}
+async function sendSecondary({ p, podcastDir, key, lane, event, message, signature, now, channel, transport, deadlineMs }) {
   const secondaryKey = `${key}#${channel}`
   const file = secondaryStateFile(podcastDir, secondaryKey)
   const prior = readRecord(file)
   if (prior !== null && prior?.key !== secondaryKey) throw Error('SECONDARY_STATE_KEY_MISMATCH')
   const same = prior?.signature === signature
-  if (same && prior.outcome === 'sent') return
+  if (same && (prior.outcome === 'sent' || uncertain(prior))) return
   const failedBefore = same && prior.outcome === 'failed' ? prior.failed_sends ?? 0 : 0
   if (failedBefore >= SECONDARY_FAST_RETRIES) {
     const lastAt = Date.parse(prior.at)
@@ -399,14 +446,17 @@ async function notifySecondary({ p, podcastDir, key, lane, event, message, signa
     }
     if (Number.isFinite(lastAt) && now.getTime() - lastAt < SECONDARY_SLOW_RETRY_MS) return
   }
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  writeState(file, { key: secondaryKey, lane, episode: event.episode, signature, outcome: 'pending',
+    semantics: outcomeSemantics('pending'), at: now.toISOString() })
   let timer
   const deadline = new Promise(resolve => { timer = setTimeout(resolve, deadlineMs, { outcome: 'failed', error: 'SECONDARY_DEADLINE' }) })
   let sent
-  // 逾時後 transport 才回來的結果一律不看、不寫：這一則已記成 SECONDARY_DEADLINE，之後照重送規則再試。
+  // 逾時後晚回的結果不覆寫；未知結果保留原件，由 owner 核對後處理，不自動重送同 signature。
   try { sent = await Promise.race([Promise.resolve().then(() => transport(message)), deadline]) } catch { sent = { outcome: 'failed', error: 'TRANSPORT_THREW' } } finally { clearTimeout(timer) }
-  const outcome = sent?.outcome === 'sent' ? 'sent' : 'failed'
+  const outcome = transportOutcome(sent)
   const record = { key: secondaryKey, lane, episode: event.episode, status: event.status, signature, outcome, channel,
-    error: outcome === 'failed' ? secondaryError(sent?.error) : null, semantics: SEMANTICS,
+    error: ['failed', 'unknown'].includes(outcome) ? secondaryError(sent?.error) : null, semantics: outcomeSemantics(outcome),
     at: now.toISOString(), title: message.title, failed_sends: outcome === 'failed' ? failedBefore + 1 : 0 }
   fs.appendFileSync(p.log, JSON.stringify(record) + '\n')
   fs.mkdirSync(path.dirname(file), { recursive: true })
@@ -417,7 +467,7 @@ async function notifySecondary({ p, podcastDir, key, lane, event, message, signa
 function logSecondaryFault(p, key, channel, now) {
   try {
     fs.appendFileSync(p.log, JSON.stringify({ key: `${key}#${channel ?? 'unknown'}`, outcome: 'failed', channel: channel ?? null,
-      error: 'SECONDARY_FAULT', semantics: SEMANTICS, at: now.toISOString() }) + '\n')
+      error: 'SECONDARY_FAULT', semantics: outcomeSemantics('unknown'), at: now.toISOString() }) + '\n')
   } catch { /* 連 log 都寫不進去就放棄；主通道照常 */ }
 }
 
@@ -463,9 +513,8 @@ export async function settleSecondaries() {
   while (inflight.size) await Promise.allSettled([...inflight.values()])
 }
 
-// 同一 process 內依 key 序列化：同 key 並行呼叫排隊，後到者讀得到前者寫下的紀錄而去重；
-// 不同 key（稿件 vs 圖卡）互不等待。跨 process：production tick 與人工 delivery 共用 OS 鎖（production-lock）；
-// research-mainline 的 preflight／startup／calendar 入口沒取這把鎖，state.json 仍有跨 process lost update 的既有風險。
+// 同 process 先依 key 排隊，跨 process 由通知層自己的 key lock 序列化；
+// 不借用 production lock，避免 caller 已持鎖／isolated worker 等待造成互鎖。
 const queues = new Map()
 function serialized(key, fn) {
   const run = (queues.get(key) ?? Promise.resolve()).then(fn)
@@ -476,28 +525,32 @@ function serialized(key, fn) {
 }
 
 // 主通道：狀態改變才送；同一 signature 已送出就去重（停用中也去重，但取消停用後會補送一次）。
-async function sendPrimary({ p, key, lane, event, message, signature, now, transport }) {
+async function sendPrimary(args) {
+  return withNotifyLock(keyLock(args.p, `primary:${args.key}`), () => sendPrimaryLocked(args))
+}
+async function sendPrimaryLocked({ p, key, lane, event, message, signature, now, transport, onStart }) {
   const prior = readState(p.state)[key]
   const same = prior?.signature === signature
   const failedBefore = same && prior.outcome === 'failed' ? prior.failed_sends ?? 0 : 0
   const dedupe = same && (prior.outcome === 'sent' || (prior.outcome === 'disabled' && transport.disabled === true))
   if (dedupe) return { action: 'deduped', key, status: event.status, outcome: prior.outcome }
+  if (same && uncertain(prior)) return { action: 'send_unknown', key, status: event.status, outcome: 'unknown' }
+  await savePrimary(p, key, { key, lane, episode: event.episode, signature, outcome: 'pending',
+    semantics: outcomeSemantics('pending'), at: now.toISOString() })
   let sent
-  try { sent = await transport(message) } catch (error) { sent = { outcome: 'failed', error: error.message } }
-  const outcome = ['sent', 'disabled'].includes(sent?.outcome) ? sent.outcome : 'failed'
+  onStart()
+  try { sent = await transport(message) } catch { sent = { outcome: 'unknown', error: 'TRANSPORT_THREW' } }
+  const outcome = transportOutcome(sent, true)
   const record = { key, lane, episode: event.episode, episode_resolved: Boolean(event.episode), status: event.status, kind: event.kind, owner: event.owner, url: event.url ?? null,
-    signature, outcome, channel: sent?.channel ?? null, error: outcome === 'failed' ? String(sent?.error ?? 'unknown') : null,
-    semantics: SEMANTICS, at: now.toISOString(), title: message.title, body: message.body,
+    signature, outcome, channel: sent?.channel ?? null, error: ['failed', 'unknown'].includes(outcome) ? secondaryError(sent?.error) : null,
+    semantics: outcomeSemantics(outcome), at: now.toISOString(), title: message.title, body: message.body,
     failed_sends: outcome === 'failed' ? failedBefore + 1 : 0 }
   fs.appendFileSync(p.log, JSON.stringify(record) + '\n')
-  // transport 期間另一條 lane 可能已寫入 state：寫回前重讀最新再只改自己的 key（讀、改、寫之間沒有 await）。
-  const latest = readState(p.state)
-  latest[key] = record
-  writeState(p.state, latest)
-  return { action: outcome === 'failed' ? 'send_failed' : 'notified', ...record }
+  await savePrimary(p, key, record)
+  return { action: outcome === 'failed' ? 'send_failed' : outcome === 'unknown' ? 'send_unknown' : 'notified', ...record }
 }
 
-// 失敗會在下個 tick 重送；運輸故障不能把已完成稿卡永久消音。
+// 明確拒絕可於下個 tick 重試；未知結果保留待核，不能把 transport 接受當本人已讀。
 // episodeHint：lane 結果沒帶集號時（WORKER_ERROR、INBOX_TRANSACTION_BLOCKED），由正式入口傳入已驗 registry 的集號；
 // 仍無法判定就以「集數未能判定」送出，不 quiet ignore。
 // 永不 throw：通知壞掉不能吃掉稿件或圖卡的成功。
@@ -519,7 +572,10 @@ export async function notifyLaneResult({ podcastDir, lane, result, now = new Dat
       const signature = digest({ lane, episode: event.episode, status: event.status, owner: event.owner, missing: event.missing, next: event.next, url: event.url ?? null })
       const channels = secondaries === undefined ? secondaryTransports(podcastDir) : Array.isArray(secondaries) ? secondaries : []
       // 主通道先開始送（transport 同步被叫到）；次要通道在背景送，不影響主通道的判斷、回傳與耗時。
-      const primary = sendPrimary({ p, key, lane, event, message, signature, now, transport })
+      let onStart
+      const started = new Promise(resolve => { onStart = resolve })
+      const primary = sendPrimary({ p, key, lane, event, message, signature, now, transport, onStart })
+      await Promise.race([started, primary])
       for (const entry of channels) launchSecondary({ p, podcastDir, key, lane, event, message, signature, now, deadlineMs: secondaryDeadlineMs }, entry)
       return await primary
     })
@@ -534,7 +590,8 @@ export function episodeHintFromRegistry(podcastDir) {
 }
 
 // 「已回報」＝這次真的送出（或停用中如實記錄），或同狀態先前已送出；失敗、ignored、失敗達上限都不算。
-export const notifyReported = n => n?.action === 'notified' || (n?.action === 'deduped' && n.outcome !== 'failed')
+export const notifyReported = n => (n?.action === 'notified' && (n.outcome === undefined || ['sent', 'disabled'].includes(n.outcome)))
+  || (n?.action === 'deduped' && ['sent', 'disabled'].includes(n.outcome))
 
 // tick 出口碼：卡關 lane 全都已回報＝4（shell 不再發通用警示）；
 // 已完成卻沒送達或卡關沒回報＝3（shell 發通用警示）。
