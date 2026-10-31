@@ -1,6 +1,7 @@
 """The real release package must reject source and projection drift."""
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -175,6 +176,27 @@ class SkillSourcesTest(unittest.TestCase):
         for field, value in [('folder_id', 'other'), ('bytes', 0), ('created_at', 'yesterday'), ('sha256', 'bad')]:
             bad = json.loads(json.dumps(complete)); bad['files'][0][field] = value
             with self.subTest(field=field), self.assertRaises(ValueError): checker.verify_first_create_receipt(bad)
+
+    def test_ci_checkout_retains_exact_body_commit_for_provenance_check(self):
+        def git(*args):
+            return subprocess.check_output(['git', '-C', str(self.root), *args], stderr=subprocess.DEVNULL, text=True).strip()
+        git('init'); git('add', '.')
+        git('-c', 'user.name=fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'body')
+        body_commit = git('rev-parse', 'HEAD')
+        result = subprocess.run(['python3', str(ROOT / 'podcast/tools/stamp-desktop-writer-methods.py'),
+            '--root', str(self.root), '--write', '--version', '0.8.0', '--source-commit', body_commit], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        git('add', '.'); git('-c', 'user.name=fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'stamp')
+        workflow = (ROOT / '.github/workflows/podcast-ci.yml').read_text()
+        depth = int(re.search(r'fetch-depth: (\d+)', workflow)[1])
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = Path(tmp) / 'ci-checkout'
+            command = ['git', 'clone', '--quiet']
+            if depth: command += ['--depth', str(depth)]
+            command += [self.root.as_uri(), str(checkout)]
+            subprocess.run(command, check=True, capture_output=True)
+            result = subprocess.run(['python3', str(CHECK), '--root', str(checkout)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_real_sources_pass(self):
         result = self.check()
