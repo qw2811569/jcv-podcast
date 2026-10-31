@@ -4,6 +4,7 @@ import sys
 sys.dont_write_bytecode = True
 import argparse
 import base64
+from contextlib import contextmanager
 import datetime
 import fcntl
 import hashlib
@@ -17,6 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 NODE = 'node'
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
+INBOX_FOLDER = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
+METHOD_FOLDER = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
+DENIED_FOLDERS = {'1VU0wOKFfaPaPNpw1IZ3250recfAehnoV'}
 
 
 def slot_for(now, completed_slots=()):
@@ -82,9 +86,10 @@ def pre_execution_capacity(raw):
 
 def validate_destinations(manifest):
     # market-narrative (the third brief folder) is read-only, never a destination.
-    for group, folder in (('files', '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'),
-                          ('method_candidates', '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW')):
+    for group, folder in (('files', INBOX_FOLDER), ('method_candidates', METHOD_FOLDER)):
         for row in manifest.get(group, []):
+            if row.get('folder_id') in DENIED_FOLDERS:
+                raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE: DRIVE_FOLDER_DENIED')
             if row.get('folder_id') != folder:
                 raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE')
 
@@ -95,6 +100,7 @@ def verify_upload_events(ready, delivered, final):
     This validates recorded evidence, not its external authenticity. Native acceptance
     must retain the original launcher/tool transcript independently of this file.
     """
+    validate_destinations(final)
     path = Path(delivered.get('event_log_path', ''))
     if path.is_symlink() or path.resolve().parent != Path(ready['manifest']).resolve().parent or not path.is_file():
         raise ValueError('UPLOAD_EVENT_LOG_MISSING_OR_OUTSIDE_ATTEMPT')
@@ -157,7 +163,9 @@ def verify_upload_events(ready, delivered, final):
             else:
                 matches = [ident for ident, row in expected.items() if row['file_name'] == args.get('file_name')
                            and row['folder_id'] == args.get('parent_folder_id')]
-                ident = matches[0] if len(matches) == 1 else None
+                ident = value.get('id') if isinstance(value, dict) else None
+                if not ident or len(matches) != 1 or ident != matches[0]:
+                    raise ValueError('EVENT_UPLOAD_ID_MISMATCH')
                 if ident == packet_id or expected.get(ident, {}).get('folder_id') != '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ':
                     raise ValueError('EVENT_CREATE_OUTSIDE_SCOPE')
             if ident not in expected or ident in mutations:
@@ -165,6 +173,10 @@ def verify_upload_events(ready, delivered, final):
             if ident == packet_id and not dependencies <= verified:
                 raise ValueError('PACKET_PUBLISHED_BEFORE_RAW_READBACK')
             row = expected[ident]
+            if row['folder_id'] in DENIED_FOLDERS or args.get('parent_folder_id') in DENIED_FOLDERS:
+                raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE: DRIVE_FOLDER_DENIED')
+            if row['folder_id'] not in {INBOX_FOLDER, METHOD_FOLDER}:
+                raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE')
             same = [x for x in listings.get(row['folder_id'], []) if (x.get('name') or x.get('title')) == row['file_name']]
             if tool.endswith('upload_file'):
                 if row['folder_id'] not in listings or same:
@@ -174,7 +186,8 @@ def verify_upload_events(ready, delivered, final):
             elif ident != packet_id and row['folder_id'] != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' and row.get('source') != 'generated routing note':
                 raise ValueError('EVENT_IMMUTABLE_SOURCE_UPDATE')
             if args.get('file_uri') != row['local_path'] or args.get('mime_type') != row['mime_type'] \
-                    or any(args.get(key) for key in ('name', 'addParents', 'removeParents')):
+                    or any(args.get(key) for key in ('name', 'addParents', 'removeParents')) \
+                    or (tool.endswith('update_file') and args.get('parent_folder_id')):
                 raise ValueError('EVENT_MUTATION_BYTES_OR_SCOPE_MISMATCH')
             mutations.add(ident)
             verified.discard(ident)
@@ -303,15 +316,31 @@ def execute_slot(now, state_root, prepare, upload):
                         lambda: prepare(date, kind), upload)
 
 
+@contextmanager
+def writer_lock(root, key):
+    """All keys share one writer before taking their persistent per-key lock."""
+    with (root / 'drive-writer.lock').open('a+b') as global_lock:
+        try:
+            fcntl.flock(global_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
+        with (root / (key + '.lock')).open('a+b') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                yield False
+                return
+            yield True
+
+
 def execute_once(state_root, key, identity, prepare, upload):
     """One persistent intent per natural slot or approved replay, including unknown outcomes."""
     root = Path(state_root)
     root.mkdir(parents=True, exist_ok=True)
     state_file = root / (key + '.json')
-    with (root / (key + '.lock')).open('a+b') as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+    with writer_lock(root, key) as acquired:
+        if not acquired:
             return {'status': 'BUSY', **identity}
         if state_file.exists():
             previous = json.loads(state_file.read_text())
@@ -333,21 +362,23 @@ def execute_once(state_root, key, identity, prepare, upload):
             return value
 
         ready = None
+        stage = 'prepare'
         try:
             ready = prepare()
             if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
-                return save({'status': 'STOPPED', **identity,
+                return save({'status': 'STOPPED', **identity, 'stage': stage,
                              'reason': ready.get('reason', 'preparation did not return a ready packet'), 'preparation': ready})
-            save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'preparation': ready})
+            stage = 'upload'
+            save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})
             delivered = upload(ready)
             if delivered.get('status') != 'DONE' or delivered.get('episode') != ready.get('episode'):
-                return save({'status': 'STOPPED', **identity,
+                return save({'status': 'STOPPED', **identity, 'stage': stage,
                              'reason': 'upload did not prove same-episode DONE; inspect external readback', 'preparation': ready,
                              'upload': delivered})
             return save({'status': 'DONE', **identity,
                          'preparation': ready, 'upload': delivered})
         except Exception as error:
-            return save({'status': 'STOPPED', **identity,
+            return save({'status': 'STOPPED', **identity, 'stage': stage,
                          'reason': f'{type(error).__name__}: {error}', 'preparation': ready})
 
 
@@ -363,10 +394,8 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
     state_file = root / (key + '.json')
     if not state_file.is_file() or state_file.is_symlink():
         raise ValueError('RECOVERY_EXISTING_INTENT_REQUIRED')
-    with (root / (key + '.lock')).open('a+b') as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+    with writer_lock(root, key) as acquired:
+        if not acquired:
             return {'status': 'BUSY', 'key': key}
         original = state_file.read_bytes()
         previous = json.loads(original)
@@ -374,16 +403,33 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
             return {'status': 'ALREADY_DONE', 'previous': previous}
         if previous.get('status') not in {'STOPPED', 'UPLOAD_INTENT_UNKNOWN'} or not previous.get('preparation'):
             raise ValueError('RECOVERY_BOUND_PREPARATION_REQUIRED')
+        if previous['status'] == 'STOPPED':
+            upload = previous.get('upload')
+            candidates = ([upload, *upload.get('model_attempts', [])]
+                          if isinstance(upload, dict) else [])
+            has_receipt = any(isinstance(item, dict) and (item.get('receipt') or
+                              (item.get('final_manifest_path') and item.get('final_manifest_sha256')))
+                              for item in candidates)
+            if previous.get('stage') != 'upload' or not has_receipt:
+                raise ValueError('RECOVERY_UPLOAD_STAGE_REQUIRED')
         ready = previous['preparation']
+        if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
+            raise ValueError('RECOVERY_UPLOAD_STAGE_REQUIRED')
+        path = Path(receipt_path)
         result = {'status': 'STOPPED', 'key': key, 'mode': 'READBACK_ONLY',
                   'new_external_mutations': 0, 'models': 0,
-                  'original_state_sha256': hashlib.sha256(original).hexdigest()}
+                  'original_state_sha256': hashlib.sha256(original).hexdigest(),
+                  'readback_source': {'kind': 'OPERATOR_SHA_PINNED_LOCAL_RECEIPT',
+                                      'path': str(path.resolve()), 'expected_sha256': expected_sha,
+                                      'actual_sha256': None}}
         try:
-            path = Path(receipt_path)
             raw = path.read_bytes()
-            if path.is_symlink() or hashlib.sha256(raw).hexdigest() != expected_sha:
+            result['readback_source']['actual_sha256'] = hashlib.sha256(raw).hexdigest()
+            if path.is_symlink() or result['readback_source']['actual_sha256'] != expected_sha:
                 raise ValueError('RECOVERY_RECEIPT_PIN_MISMATCH')
             delivered = verify_upload_receipt(ready, json.loads(raw))
+            result['readback_source'].update(event_log_path=delivered['event_log_path'],
+                                              event_log_sha256=delivered['event_log_sha256'])
             if 'date' in previous:
                 manifest = json.loads(Path(delivered['final_manifest_path']).read_text())
                 packet = json.loads(Path(manifest['files'][-1]['local_path']).read_text())

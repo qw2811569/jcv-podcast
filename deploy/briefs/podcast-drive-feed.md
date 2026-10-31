@@ -11,7 +11,7 @@
 
 1. 核 source manifest 的 episode、ready=true、dryrun=false、每個 local file 的 bytes/SHA、唯一 packet publish_last，並核 packet 五欄與正式 registry snapshot 相符。任何檔缺、SHA 漂移或目的 folder 不在上述集合即 STOP。保存原 source manifest bytes。
 2. 讀 Drive `market-narrative` folder `14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz` 的當週最新週評，記原檔名與一句主命題；找不到、讀不全或週次不符就明列 gap，不猜。只可對 **generated START-HERE** 追加 `當週最新週評檔名：<原檔名>\n一句主命題：<原句>`，或 `週評缺件：<原因>`；新 note 另存為 source manifest 同目錄的 `START-HERE-final.md`，複製 source manifest 為同目錄 `final-upload-manifest.json` 並只更新該 note 的 local_path／bytes／sha256。原料及 packet 的 bytes/SHA 不改。新 note 和 final manifest 各自核 SHA，source manifest 仍原樣保留。18:10 後官方補數只是給 Claude app 的提示，不將未驗數字寫進 packet。
-3. 列完整 inbox（含分頁）查同名。此步只處理非 publish_last 的原件與 START-HERE，packet 留到第5步。原件同名 0 檔才 upload，唯一且 raw bytes/SHA 相同才 reuse；唯一不同或重名即 STOP。method 只在既有唯一同名 ID 的 raw SHA 不同時更新，先保存 before raw，後核 metadata 與 raw SHA；找不到既有 method 檔就 STOP。每檔 mutation 上限一次；回覆未知先 readback，不能盲重送。
+3. 列完整 inbox（含分頁）查同名。此步只處理非 publish_last 的原件與 START-HERE，packet 留到第5步。原件同名 0 檔才 upload，唯一且 raw bytes/SHA 相同才 reuse；唯一不同或重名即 STOP。create 後必須用 `upload_file` 回傳的 `structuredContent.id` 取得 metadata／raw，核 ID、name、parent、bytes／SHA；缺 ID 或任一不符即 STOP，不得只靠同名檔認定成功。method 只在既有唯一同名 ID 的 raw SHA 不同時更新，先保存 before raw，後核 metadata 與 raw SHA；找不到既有 method 檔就 STOP。每檔 mutation 上限一次；**任何重試前一定先 readback**，回覆未知也不能盲重送，且 readback 不增加本票 mutation 額度。
 4. 先完成所有原件、method 與 START-HERE 的 Drive raw readback。每項核 ID、name、parent、MIME、bytes、SHA。任何缺件或未知寫入回覆就保目前 intent/receipt 並 STOP。
 5. 最後處理已釘的唯一 `session-packet.json` ID，先保存 before raw；raw bytes/SHA 相同只 reuse（0 mutation），內容不同才更新一次，之後下載 raw 核五欄、bytes/SHA。不得 create 第二個 packet。成功或失敗都留下原 packet 身分與實際 mutation 紀錄。
 6. `{{RECEIPT}}` 寫 JSON：`status`（DONE/STOPPED）、`episode`、`source_manifest_sha256`、`final_manifest_path`、`final_manifest_sha256`、`packet_id`、`packet_raw_sha256`、`verified_files`（依 final manifest 順序逐筆 local_path、Drive ID、bytes、sha256、readback_sha256）、`verified_methods`（依 source manifest 順序逐筆 file_name、bytes、sha256、readback_sha256）、`external_mutations`、`gaps`。DONE 只在所有上傳項逐檔原 bytes readback PASS 且 packet 最後讀回（reuse 或更新）後才可寫。若無法證明，寫 STOPPED 並保原先成功項，不修改此 source manifest。
@@ -29,6 +29,7 @@
 - update 前保存既有唯一 ID 的 metadata/raw；原料同名不同 SHA 不更新。method 及 generated note 沿原 manifest operation；每 ID mutation 最多一次，未知仍算已嘗試。update 後重新取得 metadata 與 raw，不能沿用 before metadata。
 - 所有原料、note、method 的 final raw 完整後，才可更新唯一 packet。packet 也先保存 before raw，同 SHA 只 reuse；最後再 metadata/raw 讀回。packet final readback 後不得再有 mutation。
 - 本機 verifier 只核 frozen 事件與 bytes 的一致性，不能證明模型所寫事件真有發生；Root 必須交叉 launcher 原始 tool 區塊後才驗 native。無原 tool 原件保持未驗。
+- 「呼叫重試前已先 readback」的當下證明由 P1 launcher 擷取真 Apps 呼叫才可提供；本 repo 的 frozen verifier 無法自行證明。P1 待辦未完成前，不以離線通過宣稱此限制已有 native 強制保證；本 PR 不修改 launcher。
 
 ## 未知結果：只讀恢復入口
 
@@ -38,4 +39,4 @@
 python3 podcast/tools/drive-cycle.py --state-root <原state-root> --recover-key <原YYYY-MM-DD-wed或fri> --readback-receipt <既有收據.json> --readback-receipt-sha256 <exact-sha256>
 ```
 
-此命令僅讀本地封包，無 Drive adapter／launcher。完整驗明才接續 DONE；無法驗明保原 STOPPED／UNKNOWN bytes，另寫具名 readback audit。成功保留 `before-readback.json`。舊收據若丟失 preparation、事件缺漏或 Drive 尚無足夠 readback seam，保留安全 STOPPED，交 owner 補只讀原件，不能重送或重設 intent。不得與 `--run-root`、`--replay-manifest`、一般執行／verify-only 參數混用。
+此命令僅讀本地封包，無 Drive adapter／launcher。只接受帶 READY preparation 的 `UPLOAD_INTENT_UNKNOWN`，或 upload 階段且保有 delivered receipt 的 STOPPED；prepare／timeout STOP 不可恢復。完整驗明才接續 DONE；無法驗明保原 STOPPED／UNKNOWN bytes，另寫具名 readback audit，記 operator 信任之 SHA-pinned receipt 的來源路徑、expected／actual SHA 及驗過的 event log 來源／SHA。成功保留 `before-readback.json`。舊收據若丟失 preparation、事件缺漏或 Drive 尚無足夠 readback seam，保留安全 STOPPED，交 owner 補只讀原件，不能重送或重設 intent。不得與 `--run-root`、`--replay-manifest`、一般執行／verify-only 參數混用。

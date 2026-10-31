@@ -57,16 +57,30 @@ def collect_local(root, request):
         return reader.collect(request)
 
 
-def run_wait(root, episode='ep69', date='2026-11-04', slot='wed', timeout=False):
+def run_wait(root, episode='ep69', date='2026-11-04', slot='wed', timeout=False, upstream=False,
+             initialize_on_retry=False):
     clock = [0]; trace = []
     def runner(command, **kwargs):
         if command[1].endswith('read-drive-formal-inputs.mjs'):
             trace.append('collector')
+            if initialize_on_retry and len(trace) == 2:
+                source_tree(root, episode, date, slot)
             if timeout:
                 # Exercise a real OS child timeout at the external Bridge seam.
                 subprocess.run([sys.executable, '-c', 'import time; time.sleep(2)'],
                                capture_output=True, timeout=0.03)
-            snapshot = collect_local(root, {'episode': command[command.index('--episode') + 1], 'air_date': date, 'slot': slot})
+            try:
+                snapshot = collect_local(root, {'episode': command[command.index('--episode') + 1], 'air_date': date, 'slot': slot})
+            except ValueError as error:
+                if not upstream: raise
+                if upstream == 'transport':
+                    # Frozen shape produced by the existing Bridge + Node reader.
+                    snapshot = Path(command[command.index('--out') + 1])
+                    snapshot.write_text('Traceback (most recent call last):\nValueError: ' + str(error) + '\n')
+                    snapshot.with_name(snapshot.stem + '-transport.json').write_text(json.dumps(
+                        {'closedObserved': True, 'exitCode': 1}))
+                    return subprocess.CompletedProcess(command, 1, b'', b'FORMAL_READER_FAILED')
+                return subprocess.CompletedProcess(command, 3, b'', str(error).encode())
             Path(command[command.index('--out') + 1]).write_text(json.dumps(snapshot))
             return subprocess.CompletedProcess(command, 0, b'OFFLINE_BRIDGE_SEAM\n', b'')
         trace.append('builder')
@@ -76,7 +90,7 @@ def run_wait(root, episode='ep69', date='2026-11-04', slot='wed', timeout=False)
     with contextlib.redirect_stdout(io.StringIO()):
         rc = wait.main(args, wall_now=datetime.datetime.fromisoformat(date + 'T15:35:00').replace(tzinfo=wait.TAIPEI),
                        now=lambda: clock[0], sleep=lambda delay: clock.__setitem__(0, clock[0] + delay), runner=runner)
-    run = sorted((root / 'runs').iterdir())[-1]
+    run = sorted(p for p in (root / 'runs').iterdir() if p.is_dir())[-1]
     pointer = json.loads((run / ('ready.json' if rc == 0 else 'stopped.json')).read_text())
     return rc, pointer, trace
 
@@ -124,11 +138,41 @@ class NormalRoute(unittest.TestCase):
             source_tree(root, 'ep70', '2026-11-06', 'fri')
             with self.assertRaisesRegex(SystemExit, 'READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY'):
                 run_wait(root, 'ep70', '2026-11-06', 'fri', timeout=True)
-            latest = sorted((root / 'runs').iterdir())[-1]
+            latest = sorted(p for p in (root / 'runs').iterdir() if p.is_dir())[-1]
             receipt = json.loads((latest / 'stopped.json').read_text())
             self.assertEqual((receipt['status'], receipt['air_date'], receipt['slot']), ('STOPPED', '2026-11-06', 'fri'))
             self.assertFalse((latest / 'ready.json').exists())
             self.assertFalse(list(latest.glob('*-packet/upload-manifest.json')))
+
+    def test_timeout_second_run_stops_before_collection_for_same_date_and_slot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); source_tree(root)
+            with self.assertRaisesRegex(SystemExit, 'READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY'):
+                run_wait(root, timeout=True)
+            before = sorted(p.name for p in (root / 'runs').iterdir())
+            with self.assertRaisesRegex(SystemExit, 'READINESS_SLOT_ALREADY_STOPPED'):
+                run_wait(root)
+            self.assertEqual(sorted(p.name for p in (root / 'runs').iterdir()), before)
+            # A different date/slot remains eligible.
+            source_tree(root, 'ep70', '2026-11-06', 'fri')
+            self.assertEqual(run_wait(root, 'ep70', '2026-11-06', 'fri')[0], 0)
+
+    def test_wait_layer_missing_upstream_retries_rc3_until_absolute_cutoff(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); source_tree(root)
+            registry = (root / 'episode-registry.json').read_bytes()
+            rc, stopped, trace = run_wait(root, 'ep70', '2026-11-06', 'fri', upstream=True)
+            self.assertEqual((rc, stopped['status'], trace), (3, 'STOPPED', ['collector'] * 12))
+            self.assertIn('REGISTRY_TARGET_MISSING: 2026-11-06 fri', stopped['upstream_gap'])
+            self.assertEqual((root / 'episode-registry.json').read_bytes(), registry)
+            self.assertFalse(list((root / 'runs').glob('*/*-packet')))
+
+    def test_wait_layer_remote_missing_upstream_then_initialized_target_becomes_ready(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); source_tree(root)
+            rc, pointer, trace = run_wait(root, 'ep70', '2026-11-06', 'fri',
+                                          upstream='transport', initialize_on_retry=True)
+            self.assertEqual((rc, pointer['episode'], trace), (0, 'ep70', ['collector', 'collector', 'builder']))
 
 
 
@@ -196,6 +240,58 @@ def change_trace(receipt, trace):
 
 
 class ExternalEvents(unittest.TestCase):
+    def create_event(self, ready, receipt, trace):
+        final = json.loads(Path(receipt['final_manifest_path']).read_text())
+        row = final['files'][0]; ident = receipt['verified_files'][0]['drive_id']
+        listing = json.loads(json.dumps(trace['events'][0]))
+        trace['events'][0]['result']['structuredContent']['files'] = [
+            x for x in listing['result']['structuredContent']['files'] if x['id'] != ident]
+        upload = {'tool': 'google_drive.upload_file', 'arguments': {
+            'file_uri': row['local_path'], 'file_name': row['file_name'], 'parent_folder_id': row['folder_id'],
+            'mime_type': row['mime_type']}, 'result': {'structuredContent': {'id': ident}}}
+        trace['events'][2:2] = [upload, listing]
+        receipt['external_mutations'] = 2
+        return upload
+
+    def test_upload_returned_id_must_match_exact_readback_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ready, receipt, trace = external_replay(Path(tmp))
+            upload = self.create_event(ready, receipt, trace)
+            upload['result']['structuredContent']['id'] = 'foreign-upload-id'
+            change_trace(receipt, trace)
+            with self.assertRaisesRegex(ValueError, 'EVENT_UPLOAD_ID_MISMATCH'):
+                cycle.verify_upload_receipt(ready, receipt)
+
+    def test_created_id_requires_matching_name_parent_and_sha_readback(self):
+        for fault in ['name', 'parent', 'sha', 'missing_id']:
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as tmp:
+                ready, receipt, trace = external_replay(Path(tmp))
+                upload = self.create_event(ready, receipt, trace)
+                ident = upload['result']['structuredContent']['id']
+                meta = next(e['result']['structuredContent'] for e in trace['events']
+                            if e['tool'] == 'google_drive.get_file_metadata' and e['arguments']['fileId'] == ident)
+                if fault == 'name': meta['title'] = 'other-name'
+                if fault == 'parent': meta['parent_ids'] = ['foreign-folder']
+                if fault == 'sha':
+                    raw = next(e['result']['structuredContent'] for e in trace['events']
+                               if e['tool'] == 'google_drive.fetch' and ident in e['arguments']['url'])
+                    content = base64.b64decode(raw['b64_string'])
+                    raw['b64_string'] = base64.b64encode(b'X' * len(content)).decode()
+                if fault == 'missing_id': upload['result']['structuredContent'] = {}
+                change_trace(receipt, trace)
+                with self.assertRaises(ValueError): cycle.verify_upload_receipt(ready, receipt)
+
+    def test_event_verifier_denies_test_inbox_even_when_manifest_is_supplied_directly(self):
+        denied = '1VU0wOKFfaPaPNpw1IZ3250recfAehnoV'
+        with tempfile.TemporaryDirectory() as tmp:
+            ready, receipt, trace = external_replay(Path(tmp))
+            final = json.loads(Path(receipt['final_manifest_path']).read_text())
+            for row in final['files']: row['folder_id'] = denied
+            with self.assertRaisesRegex(ValueError, 'DRIVE_FOLDER_DENIED'):
+                cycle.verify_upload_events(ready, receipt, final)
+            with self.assertRaisesRegex(ValueError, 'DRIVE_FOLDER_DENIED'):
+                cycle.validate_destinations(final)
+
     def test_sdk_raw_replay_proves_dependencies_before_single_packet_and_lost_response(self):
         with tempfile.TemporaryDirectory() as tmp:
             ready, receipt, _ = external_replay(Path(tmp))
@@ -285,7 +381,7 @@ class RecoveryAndProcesses(unittest.TestCase):
     def test_explicit_readonly_recovery_unknown_then_confirmed_same_intent_and_packet(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready, receipt, trace, path = self.setup_replay(root)
-            def lost(_): raise TimeoutError('synthetic unknown update response')
+            def lost(_): return {'status': 'STOPPED', 'receipt': str(path)}
             cycle.execute_once(root / 'state', '2026-11-04-wed', {'date': '2026-11-04', 'slot': 'wed'}, lambda: ready, lost)
             state = root / 'state/2026-11-04-wed.json'; before = state.read_bytes()
             source_before = Path(ready['manifest']).read_bytes()
@@ -299,6 +395,64 @@ class RecoveryAndProcesses(unittest.TestCase):
             self.assertEqual(Path(ready['manifest']).read_bytes(), source_before)
             self.assertEqual(self.recover(root, path)['status'], 'ALREADY_DONE')
             self.assertEqual(len(list((root / 'state').glob('*.readback-*.json'))), 2)
+            audit = json.loads((root / 'state/2026-11-04-wed.readback-2.json').read_text())
+            self.assertEqual(audit['readback_source']['kind'], 'OPERATOR_SHA_PINNED_LOCAL_RECEIPT')
+            self.assertEqual(audit['readback_source']['path'], str(path.resolve()))
+            self.assertEqual(audit['readback_source']['actual_sha256'], sha(path.read_bytes()))
+            self.assertEqual(audit['readback_source']['expected_sha256'], sha(path.read_bytes()))
+
+    def test_prepare_stopped_cannot_be_recovered_even_with_valid_delivered_receipt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); ready, _, _, path = self.setup_replay(root)
+            cycle.execute_once(root / 'state', '2026-11-04-wed', {}, lambda: dict(ready, status='STOPPED'), None)
+            state = root / 'state/2026-11-04-wed.json'; before = state.read_bytes()
+            with self.assertRaisesRegex(ValueError, 'RECOVERY_UPLOAD_STAGE_REQUIRED'):
+                cycle.recover_readback(root / 'state', '2026-11-04-wed', path, sha(path.read_bytes()))
+            self.assertEqual(state.read_bytes(), before)
+
+    def test_timeout_stopped_cannot_be_recovered_even_with_ready_preparation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); ready, _, _, path = self.setup_replay(root)
+            def timeout(_): raise TimeoutError('timeout is terminal')
+            cycle.execute_once(root / 'state', '2026-11-04-wed', {}, lambda: ready, timeout)
+            state = root / 'state/2026-11-04-wed.json'; before = state.read_bytes()
+            with self.assertRaisesRegex(ValueError, 'RECOVERY_UPLOAD_STAGE_REQUIRED'):
+                cycle.recover_readback(root / 'state', '2026-11-04-wed', path, sha(path.read_bytes()))
+            self.assertEqual(state.read_bytes(), before)
+
+    def test_upload_stopped_without_delivered_receipt_cannot_be_recovered(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); ready, _, _, path = self.setup_replay(root)
+            cycle.execute_once(root / 'state', '2026-11-04-wed', {}, lambda: ready,
+                               lambda _: {'status': 'STOPPED', 'reason': 'no delivered receipt'})
+            state = root / 'state/2026-11-04-wed.json'; before = state.read_bytes()
+            with self.assertRaisesRegex(ValueError, 'RECOVERY_UPLOAD_STAGE_REQUIRED'):
+                cycle.recover_readback(root / 'state', '2026-11-04-wed', path, sha(path.read_bytes()))
+            self.assertEqual(state.read_bytes(), before)
+
+    def test_receipt_sha_pin_mismatch_preserves_unknown_intent_and_audits_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); ready, _, _, path = self.setup_replay(root)
+            (root / 'state').mkdir()
+            state = root / 'state/2026-11-04-wed.json'
+            state.write_text(json.dumps({'status': 'UPLOAD_INTENT_UNKNOWN', 'preparation': ready}))
+            before = state.read_bytes()
+            result = cycle.recover_readback(root / 'state', '2026-11-04-wed', path, '0' * 64)
+            self.assertEqual(result['status'], 'STOPPED')
+            self.assertIn('RECOVERY_RECEIPT_PIN_MISMATCH', result['reason'])
+            self.assertEqual(state.read_bytes(), before)
+            self.assertEqual(result['readback_source']['actual_sha256'], sha(path.read_bytes()))
+
+    def test_recovery_arguments_cannot_mix_with_execution_or_replay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = ['--state-root', str(root), '--recover-key', '2026-11-04-wed',
+                    '--readback-receipt', str(root / 'receipt.json'), '--readback-receipt-sha256', '0' * 64]
+            for extra in [['--run-root', str(root)], ['--verify-only'], ['--air-date', '2026-11-04'],
+                          ['--replay-manifest', str(root / 'manifest.json'), '--replay-manifest-sha256', '0' * 64]]:
+                with self.subTest(extra=extra), contextlib.redirect_stderr(io.StringIO()), patch.object(cycle, 'recover_readback') as recover:
+                    with self.assertRaises(SystemExit) as error: cycle.main(base + extra)
+                    self.assertEqual(error.exception.code, 2); recover.assert_not_called()
 
     def test_same_name_same_sha_and_packet_reuse_need_no_new_mutations(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -311,6 +465,34 @@ class RecoveryAndProcesses(unittest.TestCase):
     def worker(self, root):
         return subprocess.Popen([sys.executable, str(TOOLS.parent / 'tests/fixtures/codex55-lane2/process-worker.py'),
                                  str(TOOLS / 'drive-cycle.py'), str(root)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    def test_two_different_keys_share_global_writer_lock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); self.setup_replay(root)
+            first = self.worker(root)
+            try:
+                self.wait_entered(root, first)
+                code = ('import importlib.util,json,sys; from pathlib import Path; '
+                        's=importlib.util.spec_from_file_location("cycle",sys.argv[1]); '
+                        'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); '
+                        'print(json.dumps(m.execute_once(Path(sys.argv[2])/"state",'
+                        '"ep68-2026-10-30-replay",{},lambda: {"status":"STOPPED"},None)))')
+                second = subprocess.run([sys.executable, '-B', '-c', code, str(TOOLS / 'drive-cycle.py'), str(root)],
+                                        capture_output=True, text=True, timeout=10)
+                self.assertEqual(second.returncode, 0, second.stderr)
+                self.assertEqual(json.loads(second.stdout)['status'], 'BUSY')
+                self.assertFalse((root / 'state/ep68-2026-10-30-replay.json').exists())
+                sibling = root / 'state/ep68-2026-10-30-replay.json'
+                sibling.write_text(json.dumps({'status': 'UPLOAD_INTENT_UNKNOWN', 'preparation': {}}))
+                recovery = cycle.recover_readback(root / 'state', 'ep68-2026-10-30-replay',
+                                                  root / 'upload-receipt.json', '0' * 64)
+                self.assertEqual(recovery['status'], 'BUSY')
+                self.assertFalse(list((root / 'state').glob('*.readback-*.json')))
+                (root / 'release').touch(); output, errors = first.communicate(timeout=10)
+                self.assertEqual(first.returncode, 0, errors)
+                self.assertEqual(json.loads(output)['status'], 'DONE')
+            finally:
+                if first.poll() is None: first.kill(); first.communicate(timeout=10)
 
     def wait_entered(self, root, process):
         cutoff = time.monotonic() + 10
