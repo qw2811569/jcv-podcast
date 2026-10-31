@@ -34,16 +34,32 @@ const REPO_TEMPLATE_ENTRIES = {
   friday_carousel: 'tools/lib/friday-carousel-presentation.mjs',
 }
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
+function templateRaw(relative) {
+  const pin = path.join(repoRoot, 'source-manifest.json')
+  if (fs.existsSync(pin)) {
+    if (fs.lstatSync(pin).isSymbolicLink()) throw Error('REPO_TEMPLATE_PIN_SYMLINK')
+    const inventory = JSON.parse(fs.readFileSync(pin, 'utf8'))
+    if (inventory.schema !== 'jcv-podcast-drive-feed-source/v1') throw Error('REPO_TEMPLATE_PIN_INVALID')
+    const name = `repo-standard/${REPO_TEMPLATE_COMMIT}/${relative}`
+    const rows = inventory.files?.filter(row => row.path === name) ?? []
+    const target = path.join(repoRoot, name)
+    for (let p = target; p !== repoRoot; p = path.dirname(p)) if (fs.lstatSync(p).isSymbolicLink()) throw Error('REPO_TEMPLATE_PIN_SYMLINK')
+    const raw = fs.readFileSync(target)
+    if (rows.length !== 1 || raw.length !== rows[0].bytes || sha(raw) !== rows[0].sha256) throw Error('REPO_TEMPLATE_PIN_DRIFT')
+    return raw
+  }
+  return execFileSync('git', ['--no-replace-objects', 'show', `${REPO_TEMPLATE_COMMIT}:podcast/${relative}`], {
+    cwd: repoRoot, maxBuffer: 8 * 1024 * 1024,
+    env: { PATH: '/usr/bin:/bin', LANG: 'C', LC_ALL: 'C', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' },
+  })
+}
 function repoStandard(role) {
   const files = new Map(), external = new Set()
   const visit = relative => {
     safeRelative(relative)
     if (!relative.startsWith('tools/') || !/\.(mjs|json)$/u.test(relative)) throw Error('REPO_TEMPLATE_DEPENDENCY_OUTSIDE_TOOLS')
     if (files.has(relative)) return
-    const raw = execFileSync('git', ['--no-replace-objects', 'show', `${REPO_TEMPLATE_COMMIT}:podcast/${relative}`], {
-      cwd: repoRoot, maxBuffer: 8 * 1024 * 1024,
-      env: { PATH: '/usr/bin:/bin', LANG: 'C', LC_ALL: 'C', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' },
-    })
+    const raw = templateRaw(relative)
     const row = { path: `repo-standard/${REPO_TEMPLATE_COMMIT}/${relative}`, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64'), kind: 'template',
       template_source: 'repo-standard', git_commit: REPO_TEMPLATE_COMMIT, git_path: 'podcast/' + relative }
     files.set(relative, row)
@@ -109,18 +125,18 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
   const registry = json('episode-registry.json')
   if (!registry?.episodes) throw Error('CARD_REGISTRY_IDENTITY_INVALID')
   const current = registry.episodes[episode]
-  if (current && (current.episode !== Number(episode.slice(2)) || !SERIES[current.slot_type] || !validDate(current.air_date)
+  if (current && ((current.episode !== undefined && current.episode !== Number(episode.slice(2))) || !SERIES[current.slot_type] || !validDate(current.air_date)
     || new Date(current.air_date + 'T00:00:00Z').getUTCDay() !== ({ wed: 3, fri: 5 })[current.slot_type])) throw Error('CARD_REGISTRY_IDENTITY_INVALID')
   if (current && slot !== undefined && slot !== current.slot_type) throw Error('CARD_SLOT_MISMATCH')
   slot = current?.slot_type ?? slot
   if (!SERIES[slot]) throw Error('CARD_SLOT_REQUIRED_FOR_UNREGISTERED_TARGET')
   // Only Wednesday uses its own lookup. Friday always uses the single authoritative resolver.
   let previous
-  if (current && slot === 'fri') {
+  if (current?.episode !== undefined && slot === 'fri') {
     const result = resolvePriorFriday(registry.episodes, { airDate: current.air_date, episode: current.episode })
     if (result.ambiguous) throw Error('CARD_PREDECESSOR_AMBIGUOUS')
     previous = result.prior?.episodeArg
-  } else if (current) previous = previousWednesday(registry.episodes, current)
+  } else if (current?.episode !== undefined) previous = previousWednesday(registry.episodes, current)
   const gaps = [], selected = new Map(), requirements = [], resourceWarnings = [], referenceNotes = []
   const excludedPriorTemplates = new Set()
   const gap = message => { if (!gaps.includes(message)) gaps.push(message) }
@@ -135,6 +151,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
   }
   take('episode-registry.json', 'registry')
   if (!current) gap(`episode-registry.json: target ${episode} is not registered`)
+  if (current && current.episode === undefined) gap(`episode-registry.json: target ${episode} missing episode number; predecessor not resolved`)
   if (!previous && current) gap('PREVIOUS_SAME_TYPE_MISSING: ' + slot)
   else if (previous && registry.episodes[previous].status !== 'published') gap('PREDECESSOR_NOT_PUBLISHED: ' + previous)
   const series = SERIES[slot].map(item => ({ ...item }))
@@ -275,6 +292,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
     }
   }
   for (const item of snapshot.gaps ?? []) gap('snapshot: ' + item)
+  for (const item of snapshot.card_gaps ?? []) gap('snapshot: ' + item)
   return { schema: 'drive-card-materials/v1', episode, slot, air_date: current ? dated(current.air_date) : null, target_registered: Boolean(current),
     previous_same_type: previous ?? null, snapshot_at_utc: snapshot.at_utc, registry_sha256: originals.get('episode-registry.json').sha256,
     complete: gaps.length === 0, scope: 'material inventory only; not content, visual-lock, formal scoring or publication acceptance',

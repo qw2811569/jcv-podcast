@@ -1,12 +1,13 @@
 """Real git-object installation and the actual rendered systemd start gates."""
 import sys
 sys.dont_write_bytecode = True
-import hashlib, json, os, shlex, subprocess, tempfile, unittest
+import hashlib, json, os, shlex, shutil, subprocess, tempfile, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FILES = ['podcast/tools/drive-cycle.py', 'podcast/tools/wait-drive-session.py',
     'podcast/tools/read-drive-formal-inputs.mjs', 'podcast/tools/prepare-drive-session.mjs',
     'podcast/tools/lib/drive-session/bridge-exec.mjs', 'podcast/tools/lib/drive-session/formal-reader.py',
+    'podcast/tools/lib/drive-session/card-materials.mjs',
     'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
     'deploy/systemd-user/jcv-podcast-drive-feed.service', 'deploy/systemd-user/jcv-podcast-drive-feed.timer',
     *['podcast/'+n for n in ['editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md']]]
@@ -18,7 +19,10 @@ class InstallTest(unittest.TestCase):
             for rel in FILES:
                 p=repo/rel; p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes((ROOT/rel).read_bytes())
             def git(*args): return subprocess.check_output(['git','-C',str(repo),*args],stderr=subprocess.DEVNULL,text=True).strip()
-            git('init');git('add','.');git('-c','user.name=fixture','-c','user.email=fixture@example.test','commit','-qm','fixture')
+            git('init')
+            objects=subprocess.check_output(['git','-C',str(ROOT),'rev-parse','--path-format=absolute','--git-path','objects'],text=True).strip()
+            (repo/'.git/objects/info/alternates').write_text(objects+'\n')
+            git('add','.');git('-c','user.name=fixture','-c','user.email=fixture@example.test','commit','-qm','fixture')
             sha=git('rev-parse','HEAD')
             # Dirty checkout must not contaminate the installed release.
             (repo/'podcast/tools/drive-cycle.py').write_text('uncommitted drift')
@@ -30,7 +34,12 @@ class InstallTest(unittest.TestCase):
             self.assertEqual((pinned/'podcast/tools/drive-cycle.py').read_bytes(),(ROOT/'podcast/tools/drive-cycle.py').read_bytes())
             manifest=json.loads((pinned/'source-manifest.json').read_text())
             self.assertEqual(manifest['release_sha'],sha)
-            self.assertEqual({row['path'] for row in manifest['files']},set(FILES))
+            pinned_paths={row['path'] for row in manifest['files']}
+            self.assertTrue(set(FILES) < pinned_paths)
+            self.assertTrue(all(p.startswith('repo-standard/') for p in pinned_paths-set(FILES)))
+            for row in manifest['files']:
+                raw=(pinned/row['path']).read_bytes()
+                self.assertEqual((len(raw),hashlib.sha256(raw).hexdigest()),(row['bytes'],row['sha256']))
             unit=(base/'units/jcv-podcast-drive-feed.service').read_text()
             self.assertNotIn(str(repo),unit)
             self.assertNotIn('@SOURCE_',unit)
@@ -44,6 +53,24 @@ class InstallTest(unittest.TestCase):
                 return 0
             repo.rename(base/'retired-checkout')
             self.assertEqual(gate(),0)
+            # No Git/checkout is available to the isolated feed runtime.
+            code="""import {planCardMaterials} from './podcast/tools/lib/drive-session/card-materials.mjs';
+                import {createHash} from 'node:crypto';
+                const raw=Buffer.from(JSON.stringify({active_episode:'ep69',episodes:{ep69:{episode:69,air_date:'2026-11-04',slot_type:'wed',status:'in_production'}}}));
+                const s={episode:'ep69',identity:{'instance/name':'jcv-dev','project/project-id':'jcv-dev-joyce-20260605'},files:[{path:'episode-registry.json',bytes:raw.length,sha256:createHash('sha256').update(raw).digest('hex'),base64:raw.toString('base64')}]};
+                const plan=planCardMaterials({snapshot:s});
+                if(!plan.files.some(f=>f.template_source==='repo-standard'))throw Error('NO_PINNED_TEMPLATE');
+                console.log(JSON.stringify({templates:plan.files.filter(f=>f.template_source==='repo-standard').length}));"""
+            isolated=subprocess.run([shutil.which('node'),'--input-type=module','-e',code],cwd=pinned,
+                env={'PATH':'/no-git','HOME':str(base/'empty-home')},capture_output=True,text=True)
+            self.assertEqual(isolated.returncode,0,isolated.stderr)
+            registry=base/'registry.json';registry.write_text(json.dumps({'active_episode':'ep69','episodes':{
+                'ep69':{'episode':69,'air_date':'2026-11-04','slot_type':'wed','status':'in_production'}}}))
+            verify=subprocess.run([sys.executable,str(pinned/'podcast/tools/drive-cycle.py'),'--verify-only',
+                '--air-date','2026-11-04','--registry',str(registry),'--source-root',str(pinned/'podcast')],
+                capture_output=True,text=True)
+            self.assertEqual(verify.returncode,0,verify.stderr)
+            self.assertEqual(json.loads(verify.stdout)['status'],'VERIFIED_ONLY')
             target=pinned/'podcast/tools/drive-cycle.py'
             target.chmod(0o644);target.write_text('drift')
             self.assertNotEqual(gate(),0)

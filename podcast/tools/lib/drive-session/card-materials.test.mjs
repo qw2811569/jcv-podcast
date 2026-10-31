@@ -73,6 +73,20 @@ test('Wednesday requires exactly scorecard and sector board, never Friday contra
 test('registry weekday beats episode parity and requested wrong slot is rejected', () => {
   assert.throws(() => planCardMaterials({ snapshot: fixture(), slot: 'wed' }), /SLOT_MISMATCH/)
 })
+test('missing numeric registry field is an inventory gap without guessing a predecessor; contradictory identity still stops', () => {
+  const s = fixture()
+  const registry = JSON.parse(Buffer.from(s.files.find(r => r.path === 'episode-registry.json').base64, 'base64'))
+  delete registry.episodes.ep68.episode
+  add(s, 'episode-registry.json', registry)
+  const p = planCardMaterials({ snapshot: s })
+  assert.equal(p.complete, false)
+  assert.equal(p.previous_same_type, null)
+  assert.ok(p.gaps.some(gap => gap.includes('missing episode number')))
+  assert.ok(p.files.some(row => row.template_source === 'repo-standard'))
+  registry.episodes.ep68.episode = 70
+  add(s, 'episode-registry.json', registry)
+  assert.throws(() => planCardMaterials({ snapshot: s }), /CARD_REGISTRY_IDENTITY_INVALID/)
+})
 test('missing current data remains a gap; repo fallback never takes an older episode template', () => {
   const s = fixture(); s.files = s.files.filter(f => f.path !== 'ep66/每週台股大小事/EP66-每週台股大小事.html' && f.path !== 'ep68/frozen-calls.json')
   add(s, 'ep64/每週台股大小事/EP64-每週台股大小事.html', 'older')

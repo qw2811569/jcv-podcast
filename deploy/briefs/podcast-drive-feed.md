@@ -9,10 +9,10 @@
 
 禁寫測試 inbox `1VU0wOKFfaPaPNpw1IZ3250recfAehnoV`、dryrun、outbox、root；market-narrative 僅唯讀。
 
-1. 核 source manifest 的 episode、ready=true、dryrun=false、每個 local file 的 bytes/SHA、唯一 packet publish_last，並核 packet 五欄與正式 registry snapshot 相符。任何檔缺、SHA 漂移或目的 folder 不在上述集合即 STOP。保存原 source manifest bytes。
+1. 核 source manifest 的 episode、ready=true、dryrun=false、每個 local file 的 bytes/SHA、唯一 packet publish_last，並核 packet 五欄與正式 registry snapshot 相符。任何檔缺、SHA 漂移或目的 folder 不在上述集合及下方已驗卡料子樹即 STOP。保存原 source manifest bytes。
 2. 讀 Drive `market-narrative` folder `14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz` 的當週最新週評，記原檔名與一句主命題；找不到、讀不全或週次不符就明列 gap，不猜。只可對 **generated START-HERE** 追加 `當週最新週評檔名：<原檔名>\n一句主命題：<原句>`，或 `週評缺件：<原因>`；新 note 另存為 source manifest 同目錄的 `START-HERE-final.md`，複製 source manifest 為同目錄 `final-upload-manifest.json` 並只更新該 note 的 local_path／bytes／sha256。原料及 packet 的 bytes/SHA 不改。新 note 和 final manifest 各自核 SHA，source manifest 仍原樣保留。18:10 後官方補數只是給 Claude app 的提示，不將未驗數字寫進 packet。
 3. 列完整 inbox（含分頁）查同名。此步只處理非 publish_last 的原件與 START-HERE，packet 留到第5步。原件同名 0 檔才 upload，唯一且 raw bytes/SHA 相同才 reuse；唯一不同或重名即 STOP。create 後必須用 `upload_file` 回傳的 `structuredContent.id` 取得 metadata／raw，核 ID、name、parent、bytes／SHA；缺 ID 或任一不符即 STOP，不得只靠同名檔認定成功。method 只在既有唯一同名 ID 的 raw SHA 不同時更新，先保存 before raw，後核 metadata 與 raw SHA；找不到既有 method 檔就 STOP。每檔 mutation 上限一次；**任何重試前一定先 readback**，回覆未知也不能盲重送，且 readback 不增加本票 mutation 額度。
-4. 先完成所有原件、method 與 START-HERE 的 Drive raw readback。每項核 ID、name、parent、MIME、bytes、SHA。任何缺件或未知寫入回覆就保目前 intent/receipt 並 STOP。
+4. 先依下方〈圖卡材料〉逐層完成 folder 與材料 manifest／原件，再完成所有原件、method 與 START-HERE 的 Drive raw readback。每項核 ID、name、parent、MIME、bytes、SHA。任何缺件或未知寫入回覆就保目前 intent/receipt 並 STOP。
 5. 最後處理已釘的唯一 `session-packet.json` ID，先保存 before raw；raw bytes/SHA 相同只 reuse（0 mutation），內容不同才更新一次，之後下載 raw 核五欄、bytes/SHA。不得 create 第二個 packet。成功或失敗都留下原 packet 身分與實際 mutation 紀錄。
 6. `{{RECEIPT}}` 寫 JSON：`status`（DONE/STOPPED）、`episode`、`source_manifest_sha256`、`final_manifest_path`、`final_manifest_sha256`、`packet_id`、`packet_raw_sha256`、`verified_files`（依 final manifest 順序逐筆 local_path、Drive ID、bytes、sha256、readback_sha256）、`verified_methods`（依 source manifest 順序逐筆 file_name、bytes、sha256、readback_sha256）、`external_mutations`、`gaps`。DONE 只在所有上傳項逐檔原 bytes readback PASS 且 packet 最後讀回（reuse 或更新）後才可寫。若無法證明，寫 STOPPED 並保原先成功項，不修改此 source manifest。
 
@@ -22,7 +22,7 @@
 
 既有 launcher/tool 原文是外部呼叫的原件；保留它，不能由最後的 DONE 反推或補造呼叫。另在 source manifest 同目錄保存 `drive-events.json`，收據增加 `event_log_path`、`event_log_sha256`；`verified_methods` 每項也必填實際 `drive_id`。既有無事件收據不升格 DONE。
 
-事件檔頂層為 `schema: "drive-upload-events/v1"`、`episode`、`source_manifest_sha256`、`events`。`events` 按實際序列保存 `{tool, arguments, result}`：tool 是 `google_drive.list_folder/get_file_metadata/fetch/upload_file/update_file`；arguments 是實際呼叫參數；result 保留 Apps 原始 envelope（`structuredContent`／`isError`）。每次呼叫前先保存 request 位置，再補真 result；呼叫序列化，未知回覆在同位置保留 `error`，不可刪掉 request。讀週評的原文另保留於 launcher 原件，這份有界事件檔只含 manifest 目的地與項目，不混入敘事 folder 呼叫。
+事件檔頂層為 `schema: "drive-upload-events/v1"`、`episode`、`source_manifest_sha256`、`events`。`events` 按實際序列保存 `{tool, arguments, result}`：tool 是 `google_drive.list_folder/get_file_metadata/fetch/upload_file/update_file/create_folder`；arguments 是實際呼叫參數；result 保留 Apps 原始 envelope（`structuredContent`／`isError`）。每次呼叫前先保存 request 位置，再補真 result；呼叫序列化，未知回覆在同位置保留 `error`，不可刪掉 request。讀週評的原文另保留於 launcher 原件，這份有界事件檔只含 manifest 目的地與項目，不混入敘事 folder 呼叫。
 
 - `list_folder` 保留完整 `files` 與 completeness flags；滿 `top_k`、未知分頁或不完整時 STOP，不自稱列舉完成。新增檔案前須有同 folder／name 0 筆的完整列舉；新增後重列唯一 ID。
 - metadata 原樣保留 `id/title/parent_ids/mime_type/size`。`fetch` 必須使用 `download_raw_file=true, include_base64=true`，保留 `b64_string/file_size_bytes`。不得以文字預覽或自填 SHA 代替 raw。
@@ -41,7 +41,7 @@ python3 podcast/tools/drive-cycle.py --state-root <原state-root> --recover-key 
 
 此命令僅讀本地封包，無 Drive adapter／launcher。只接受帶 READY preparation 的 `UPLOAD_INTENT_UNKNOWN`，或 upload 階段且保有 delivered receipt 的 STOPPED；prepare／timeout STOP 不可恢復。完整驗明才接續 DONE；無法驗明保原 STOPPED／UNKNOWN bytes，另寫具名 readback audit，記 operator 信任之 SHA-pinned receipt 的來源路徑、expected／actual SHA 及驗過的 event log 來源／SHA。成功保留 `before-readback.json`。舊收據若丟失 preparation、事件缺漏或 Drive 尚無足夠 readback seam，保留安全 STOPPED，交 owner 補只讀原件，不能重送或重設 intent。不得與 `--run-root`、`--replay-manifest`、一般執行／verify-only 參數混用。
 
-## 圖卡材料（lane-7；接線須等 lane-2 合入後另票）
+## 圖卡材料（lane-7d3：已接入 packet builder／collector／receipt consumer）
 
 材料由 `podcast/tools/lib/drive-session/card-materials.mjs` 消費**正式唯讀快照**，不在 uploader 重找舊集或補數。`planCardMaterials({snapshot, episode, slot})` 只回傳原件清單；`buildCardMaterials({... , out})` 只寫全新的本地目錄及 `card-materials-manifest.json`，沒有網路／Drive mutation。snapshot.files 每列須帶 podcast-relative `path`、`bytes`、`sha256`、原 `base64`，identity 須為正式 jcv-dev／jcv-dev-joyce-20260605。CLI 不給 `--out` 只乾跑列清單（不印 base64）；缺件 exit 3，不補造。
 
@@ -54,9 +54,11 @@ python3 podcast/tools/drive-cycle.py --state-root <原state-root> --recover-key 
 
 本地／Drive 路徑對應：只准在既有 inbox **之下**使用 `card-materials/<episode>/originals/`；其下 `repo-standard/<git-commit>/tools/` 是 Git 釘版 renderer 樣板（原碼供 app 參考，不執行，不冒稱已 render；external_dependencies 另列），`ep<上一同型集>/<系列>/` 是可取得的歷史模板，`ep<當集>/<系列>/` 及當集根檔是資料，`vendor/fonts/` 是字型＋授權，`episode-registry.json` 是分流依據。原 podcast-relative 目錄完整保留，避免同名 card-data／授權碰撞，也保留可用的相對資源關係。不得寫 method／outbox／測試 inbox。材料 manifest 的 `folder_path` 是 inbox-relative 路徑，不是 Drive ID。
 
-未來接線時，Root 必須先讓正式唯讀 collector 在其 read allowlist 內供應上述 HTML／圖片／字型／資料；現有 formal-reader 會排除 binary，直接餵舊 snapshot 將如實列缺件。本 PR **不改 prepare-drive-session 或 collector**，也不聲稱排程已會送卡料。接線後 uploader 僅在主 manifest 明確列出材料 manifest 的 path／SHA 時處理它：
+`prepare-drive-session` 已在主 manifest 的 `card_materials` 綁定材料 manifest 的 local_path／bytes／SHA／episode／slot，另列 `card_materials_gaps`；START-HERE 同步列缺件與 resource_warnings。正式唯讀 collector 先讀研究，再在限定的本集／上一同型系列及字型白名單內收卡料（每檔32 MiB、卡料合計96 MiB、研究維持每檔4 MiB／合計24 MiB，全部最多800檔）；卡料缺件不改研究 ready。隔離 installer 同送固定 Git commit 的 renderer blobs 與 SHA 清單，runtime 不依賴 checkout／Git。本輪只離線驗收，尚未部署或啟用新排程。uploader 僅在上述主 manifest 綁定存在時處理卡料：
 
 1. 先核材料 manifest SHA、episode／slot 與主 packet 同集；逐檔核 bytes／SHA／MIME，保存完整 gaps／resource_warnings。`complete` 只表示材料齊備，不能代正式 gate，也不能取代主 packet 的 ready。缺件須寫入 generated START-HERE，交現有原件時明說尚缺哪些系列。
 2. 從釘定 inbox 起逐層列目錄（含分頁），同父同名唯一才 reuse，無才 create 一次；重名、非 folder 或未知回覆立即 STOP，不重送。每個新／復用子目錄必讀回 ID／name／parent／MIME，收據記 folder_path→ID；允許集合只增加這條已驗的 inbox 子樹。
 3. 檔案以材料 manifest 的 `folder_path`／`file_name` 定位；同父同名唯一且 raw bytes／SHA 相同才 reuse，無才 upload 一次，其他情況 STOP。原件不改名、不改 HTML／字型 bytes、不用文字 MIME 上傳圖片。所有材料檔 `publish_last=false`。
-4. 材料及其目錄全部 raw／metadata readback 完成後，才能回到上方第5步處理唯一 packet。收據另列 `card_materials_manifest_sha256`、`card_materials_gaps`、`card_material_folders`、`verified_card_materials`，每項保留 source path、local path、Drive ID、parent、MIME、bytes／SHA／readback SHA 及實際 mutation。未實際完成的項目不能填 DONE。
+4. 材料及其目錄全部 raw／metadata readback 完成後，才能回到上方第5步處理唯一 packet。收據另列 `card_materials_manifest_sha256`、`card_materials_gaps`、`card_material_folders`（folder_path、drive_id、parent_id、name、mime_type）、`verified_card_materials`（按材料 manifest 的 files 順序，最後再附材料 manifest 本身，source=`generated card materials inventory`），每項保留 source、local_path、drive_id、parent_id、mime_type、bytes／sha256／readback_sha256。folder 與 file 實際 mutation 均計入 external_mutations。未實際完成的項目不能填 DONE。
+
+`create_folder` 只用 `{name, parent_folder}`。父目錄須先有完整 list／metadata 並驗 inbox ancestry；新增前完整列舉同名0筆，新增後重新列唯一 ID／metadata。所有 folder_path 必須是材料檔路徑及其祖先，不接受額外 folder、method 或未知 ID。事件 verifier 驗所有卡料與 manifest raw 及 folder readback 後，才允許唯一 packet update／final raw。舊的研究專用 frozen manifest（無 card_materials binding）仍可驗原收據；新 builder 一律附卡料 binding。

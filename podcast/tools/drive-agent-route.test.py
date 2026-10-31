@@ -27,7 +27,7 @@ def source_tree(root, episode='ep69', date='2026-11-04', slot='wed'):
         raw = value if isinstance(value, bytes) else json.dumps(value, ensure_ascii=False).encode()
         target.write_bytes(raw)
         return {'path': relative, 'bytes': len(raw), 'sha256': sha(raw)}
-    entry = {'air_date': date, 'slot_type': slot, 'status': 'in_production'}
+    entry = {'episode': int(episode[2:]), 'air_date': date, 'slot_type': slot, 'status': 'in_production'}
     put('episode-registry.json', {'active_episode': episode, 'episodes': {
         episode: entry, 'ep68': {'episode': 68, 'air_date': '2026-10-30', 'slot_type': 'fri', 'status': 'published'}}})
     ref = put(f'{episode}/editorial-intake-sources/research/research-news.json',
@@ -182,26 +182,42 @@ INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 METHOD = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
 
 
-def external_replay(root):
+def external_replay(root, with_cards=False):
     """Real local builder bytes, SDK-shaped event envelopes; this is not an uploader."""
     source_tree(root)
     _, ready, _ = run_wait(root)
     source = Path(ready['manifest'])
     final = json.loads(source.read_text())
+    if not with_cards:
+        final.pop('card_materials'); final.pop('card_materials_gaps')
+        source.write_text(json.dumps(final))
     note = next(row for row in final['files'] if row['source'] == 'generated routing note')
     note_path = source.parent / 'START-HERE-final.md'
     note_path.write_bytes(Path(note['local_path']).read_bytes() + '週評缺件：offline synthetic replay\n'.encode())
     note.update(local_path=str(note_path), bytes=note_path.stat().st_size, sha256=sha(note_path.read_bytes()))
     final_path = source.parent / 'final-upload-manifest.json'; final_path.write_text(json.dumps(final))
     ready.update(manifest_sha256=sha(source.read_bytes()))
-    rows = final['files'][:-1] + final['method_candidates'] + final['files'][-1:]
+    card_rows, folder_paths, _ = cycle.card_material_rows(final)
+    folder_ids = {p: 'card-folder-' + str(i) for i, p in enumerate(folder_paths)}
+    folders = [dict(folder_path=p, drive_id=folder_ids[p], name=Path(p).name,
+                    parent_id=folder_ids[str(Path(p).parent)] if '/' in p else INBOX,
+                    mime_type=cycle.FOLDER_MIME) for p in folder_paths]
+    card_rows = [dict(r, folder_id=folder_ids[r['folder_path']]) for r in card_rows]
+    rows = final['files'][:-1] + final['method_candidates'] + card_rows + final['files'][-1:]
     ids = {row['local_path']: row.get('file_id') or f'fixture-{i}' for i, row in enumerate(rows)}
     events = []
     def event(tool, arguments, content):
         events.append({'tool': 'google_drive.' + tool, 'arguments': arguments, 'result': {'structuredContent': content}})
     for folder in [INBOX, METHOD]:
         event('list_folder', {'url': 'https://drive.google.com/drive/folders/' + folder, 'top_k': 100},
-              {'files': [{'id': ids[r['local_path']], 'name': r['file_name']} for r in rows if r['folder_id'] == folder]})
+              {'files': [{'id': ids[r['local_path']], 'name': r['file_name']} for r in rows if r['folder_id'] == folder]
+               + [{'id': f['drive_id'], 'name': f['name']} for f in folders if f['parent_id'] == folder]})
+    for folder in folders:
+        event('get_file_metadata', {'fileId': folder['drive_id']}, dict(id=folder['drive_id'],
+              name=folder['name'], parent_ids=[folder['parent_id']], mime_type=cycle.FOLDER_MIME))
+        event('list_folder', {'url': 'https://drive.google.com/drive/folders/' + folder['drive_id'], 'top_k': 100},
+              {'files': [{'id': ids[r['local_path']], 'name': r['file_name']} for r in card_rows if r['folder_id'] == folder['drive_id']]
+               + [{'id': f['drive_id'], 'name': f['name']} for f in folders if f['parent_id'] == folder['drive_id']]})
     for row in rows:
         ident = ids[row['local_path']]
         meta = {'id': ident, 'title': row['file_name'], 'parent_ids': [row['folder_id']],
@@ -232,6 +248,12 @@ def external_replay(root):
                'packet_id': PACKET, 'packet_raw_sha256': final['files'][-1]['sha256'],
                'verified_files': verified_files, 'verified_methods': verified_methods, 'external_mutations': 1,
                'event_log_path': str(trace_path), 'event_log_sha256': sha(trace_path.read_bytes())}
+    if with_cards:
+        receipt.update(card_materials_manifest_sha256=final['card_materials']['sha256'],
+                       card_materials_gaps=final['card_materials_gaps'], card_material_folders=folders,
+                       verified_card_materials=[dict(source=r['source'], local_path=r['local_path'],
+                           drive_id=ids[r['local_path']], parent_id=r['folder_id'], mime_type=r['mime_type'],
+                           bytes=r['bytes'], sha256=r['sha256'], readback_sha256=r['sha256']) for r in card_rows])
     return ready, receipt, trace
 
 
@@ -240,6 +262,93 @@ def change_trace(receipt, trace):
 
 
 class ExternalEvents(unittest.TestCase):
+    def test_card_tree_raw_readbacks_are_packet_dependencies_and_legacy_receipts_still_work(self):
+        for with_cards in (False, True):
+            with self.subTest(with_cards=with_cards), tempfile.TemporaryDirectory() as tmp:
+                ready, receipt, _ = external_replay(Path(tmp), with_cards=with_cards)
+                self.assertEqual(cycle.verify_upload_receipt(ready, receipt)['status'], 'DONE')
+                if with_cards:
+                    self.assertTrue(receipt['verified_card_materials'])
+                    self.assertTrue(receipt['card_material_folders'])
+                    self.assertTrue(receipt['card_materials_gaps'])
+
+    def test_card_create_folders_then_upload_files_with_metadata_and_raw_readback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ready, receipt, trace = external_replay(Path(tmp), with_cards=True)
+            folders = receipt['card_material_folders']
+            # A fresh tree: complete absence, one create, re-list, metadata.
+            for folder in reversed(folders):
+                at = next(i for i, e in enumerate(trace['events']) if e['tool'] == 'google_drive.get_file_metadata'
+                          and e['arguments']['fileId'] == folder['drive_id'])
+                listing = next(e for e in trace['events'][:at] if e['tool'] == 'google_drive.list_folder'
+                               and e['arguments']['url'].endswith('/' + folder['parent_id']))
+                after = json.loads(json.dumps(listing))
+                listing['result']['structuredContent']['files'] = [r for r in listing['result']['structuredContent']['files']
+                                                                  if r['id'] != folder['drive_id']]
+                trace['events'][at:at] = [{'tool': 'google_drive.create_folder', 'arguments': {
+                    'name': folder['name'], 'parent_folder': folder['parent_id']},
+                    'result': {'structuredContent': {'id': folder['drive_id']}}}, after]
+            # Upload one material into a validated subtree, preserving its raw bytes.
+            material = receipt['verified_card_materials'][0]
+            final = json.loads(Path(receipt['final_manifest_path']).read_text())
+            rows, _, _ = cycle.card_material_rows(final)
+            row = rows[0]
+            at = next(i for i, e in enumerate(trace['events']) if e['tool'] == 'google_drive.get_file_metadata'
+                      and e['arguments']['fileId'] == material['drive_id'])
+            listing = next(e for e in trace['events'][:at] if e['tool'] == 'google_drive.list_folder'
+                           and e['arguments']['url'].endswith('/' + material['parent_id']))
+            after = json.loads(json.dumps(listing))
+            listing['result']['structuredContent']['files'] = [r for r in listing['result']['structuredContent']['files']
+                                                              if r['id'] != material['drive_id']]
+            trace['events'][at:at] = [{'tool': 'google_drive.upload_file', 'arguments': {
+                'file_uri': row['local_path'], 'file_name': row['file_name'], 'parent_folder_id': material['parent_id'],
+                'mime_type': row['mime_type']}, 'result': {'structuredContent': {'id': material['drive_id']}}}, after]
+            receipt['external_mutations'] += len(folders) + 1
+            change_trace(receipt, trace)
+            self.assertEqual(cycle.verify_upload_receipt(ready, receipt)['status'], 'DONE')
+
+    def test_card_tree_rejects_ancestry_duplicates_partial_raw_early_packet_and_manifest_drift(self):
+        for fault in ('ancestry', 'duplicate', 'partial', 'early_packet', 'inventory_sha', 'mime', 'folder_unknown'):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as tmp:
+                ready, receipt, trace = external_replay(Path(tmp), with_cards=True)
+                folder = receipt['card_material_folders'][0]
+                if fault == 'ancestry': folder['parent_id'] = METHOD
+                elif fault == 'duplicate':
+                    listing = next(e for e in trace['events'] if e['tool'] == 'google_drive.list_folder')
+                    listing['result']['structuredContent']['files'].append({'id': 'foreign', 'name': folder['name']})
+                elif fault == 'partial':
+                    ident = receipt['verified_card_materials'][0]['drive_id']
+                    event = next(e for e in trace['events'] if e['tool'] == 'google_drive.fetch' and ident in e['arguments']['url'])
+                    event['result']['structuredContent']['b64_string'] = ''
+                elif fault == 'early_packet':
+                    event = next(e for e in trace['events'] if e['tool'] == 'google_drive.update_file')
+                    trace['events'].remove(event); trace['events'].insert(2, event)
+                elif fault == 'inventory_sha':
+                    manifest = json.loads(Path(ready['manifest']).read_text())
+                    Path(manifest['card_materials']['local_path']).write_text('{}')
+                elif fault == 'mime': receipt['verified_card_materials'][0]['mime_type'] = 'text/plain'
+                else:
+                    trace['events'] = [e for e in trace['events'] if not (e['tool'] == 'google_drive.get_file_metadata'
+                                      and e['arguments']['fileId'] == folder['drive_id'])]
+                change_trace(receipt, trace)
+                with self.assertRaises(ValueError): cycle.verify_upload_receipt(ready, receipt)
+
+    def test_card_readonly_recovery_uses_same_intent_and_packet_completion_stays_latched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);ready,receipt,trace=external_replay(root,with_cards=True)
+            path=root/'receipt.json';path.write_text(json.dumps(receipt))
+            cycle.execute_once(root/'state','2026-11-04-wed',{'date':'2026-11-04','slot':'wed'},
+                lambda:ready,lambda _:{'status':'STOPPED','receipt':str(path)})
+            recovered=cycle.recover_readback(root/'state','2026-11-04-wed',path,sha(path.read_bytes()))
+            self.assertEqual((recovered['status'],recovered['new_external_mutations'],recovered['models']),('DONE',0,0))
+            meta=next(e for e in trace['events'] if e['tool']=='google_drive.get_file_metadata' and e['arguments']['fileId']==PACKET)
+            trace['events'].append(meta)
+            trace['events'].append({'tool':'google_drive.update_file','arguments':{'fileId':receipt['verified_methods'][0]['drive_id']},
+                                    'result':{'structuredContent':{}}})
+            change_trace(receipt,trace)
+            with self.assertRaisesRegex(ValueError,'MUTATION_AFTER_PACKET_READBACK'):
+                cycle.verify_upload_receipt(ready,receipt)
+
     def create_event(self, ready, receipt, trace):
         final = json.loads(Path(receipt['final_manifest_path']).read_text())
         row = final['files'][0]; ident = receipt['verified_files'][0]['drive_id']

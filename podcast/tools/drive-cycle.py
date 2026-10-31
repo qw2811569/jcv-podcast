@@ -21,6 +21,115 @@ TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 INBOX_FOLDER = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 METHOD_FOLDER = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
 DENIED_FOLDERS = {'1VU0wOKFfaPaPNpw1IZ3250recfAehnoV'}
+FOLDER_MIME = 'application/vnd.google-apps.folder'
+MATERIAL_MIME = {'.mjs': 'text/javascript', '.html': 'text/html', '.png': 'image/png',
+                 '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.json': 'application/json',
+                 '.md': 'text/markdown', '.csv': 'text/csv', '.txt': 'text/plain',
+                 '.ttf': 'font/ttf', '.woff2': 'font/woff2'}
+
+
+def card_material_rows(manifest):
+    """Verify the bound inventory and every local original before any uploader runs."""
+    binding = manifest.get('card_materials')
+    if binding is None:
+        return [], [], None  # Existing frozen research-only receipts remain verifiable.
+    episode = manifest.get('episode')
+    prefix = 'card-materials/' + str(episode)
+    if not re.fullmatch(r'ep[1-9][0-9]*', str(episode)) or binding.get('episode') != episode \
+            or binding.get('slot') not in {'wed', 'fri'} or binding.get('folder_path') != prefix \
+            or binding.get('file_name') != 'card-materials-manifest.json' \
+            or binding.get('mime_type') != 'application/json' or binding.get('publish_last') is not False \
+            or binding.get('operation') != 'upload_or_reuse_exact' or 'folder_id' in binding:
+        raise ValueError('CARD_MANIFEST_BINDING_INVALID')
+    local = Path(binding['local_path'])
+    if local.is_symlink() or not local.is_file() or local.stat().st_size > 4 * 1024 * 1024:
+        raise ValueError('CARD_MANIFEST_LOCAL_INVALID')
+    raw = local.read_bytes()
+    if len(raw) != binding.get('bytes') or hashlib.sha256(raw).hexdigest() != binding.get('sha256'):
+        raise ValueError('CARD_MANIFEST_SHA_MISMATCH')
+    cards = json.loads(raw)
+    if cards.get('schema') != 'drive-card-materials/v1' or cards.get('episode') != episode \
+            or cards.get('slot') != binding['slot'] or not isinstance(cards.get('files'), list) \
+            or len(cards['files']) > 1000 or cards.get('gaps') != manifest.get('card_materials_gaps'):
+        raise ValueError('CARD_MANIFEST_IDENTITY_MISMATCH')
+    packet = json.loads(Path(manifest['files'][-1]['local_path']).read_bytes())
+    air = datetime.date.fromisoformat(packet['air_date'])
+    if packet['episode'] != episode or packet['slot'] != binding['slot'] \
+            or cards.get('air_date') != air.strftime('%Y-%m-%d(%a)'):
+        raise ValueError('CARD_PACKET_IDENTITY_MISMATCH')
+    rows, folders, sources, total = [], set(), set(), 0
+    def ancestors(folder):
+        while folder:
+            folders.add(folder)
+            folder = str(Path(folder).parent) if '/' in folder else ''
+    for row in cards['files']:
+        source = row.get('source')
+        if not isinstance(source, str) or '\\' in source or any(ord(c) < 32 for c in source) \
+                or source.startswith('/') or any(p in {'', '.', '..'} for p in source.split('/')) or source in sources:
+            raise ValueError('CARD_SOURCE_PATH_INVALID')
+        sources.add(source)
+        target = prefix + '/originals/' + source
+        extension = Path(source).suffix
+        if row.get('folder_path') != str(Path(target).parent) or row.get('file_name') != Path(target).name \
+                or extension not in MATERIAL_MIME or row.get('mime_type') != MATERIAL_MIME[extension] \
+                or row.get('operation') != 'upload_or_reuse_exact' or row.get('publish_last') is not False or 'folder_id' in row:
+            raise ValueError('CARD_DESTINATION_OR_MIME_INVALID')
+        expected = local.parent / target
+        if Path(row['local_path']) != expected:
+            raise ValueError('CARD_LOCAL_PATH_INVALID')
+        for part in (expected, *expected.parents):
+            if part.is_symlink(): raise ValueError('CARD_LOCAL_SYMLINK')
+        if not expected.is_file() or expected.stat().st_size > 32 * 1024 * 1024:
+            raise ValueError('CARD_FILE_CAPACITY_OR_MISSING')
+        content = expected.read_bytes(); total += len(content)
+        if len(content) != row.get('bytes') or hashlib.sha256(content).hexdigest() != row.get('sha256') \
+                or total > 128 * 1024 * 1024:
+            raise ValueError('CARD_LOCAL_BYTES_DRIFT_OR_CAPACITY')
+        rows.append(row); ancestors(row['folder_path'])
+    registries = [r for r in rows if r['source'] == 'episode-registry.json']
+    root_registry = [r for r in manifest['files'] if r.get('source') == 'episode-registry.json']
+    if len(registries) != 1 or len(root_registry) != 1 or registries[0]['sha256'] != cards.get('registry_sha256') \
+            or root_registry[0]['sha256'] != cards['registry_sha256']:
+        raise ValueError('CARD_REGISTRY_BINDING_MISMATCH')
+    rows.append({**binding, 'source': 'generated card materials inventory'})
+    ancestors(prefix)
+    return rows, sorted(folders, key=lambda p: (p.count('/'), p)), cards
+
+
+def resolve_card_destinations(manifest, delivered):
+    rows, paths, cards = card_material_rows(manifest)
+    if cards is None:
+        if delivered.get('verified_card_materials') or delivered.get('card_material_folders'):
+            raise ValueError('UNBOUND_CARD_RECEIPT')
+        return [], {}, []
+    if delivered.get('card_materials_manifest_sha256') != manifest['card_materials']['sha256'] \
+            or delivered.get('card_materials_gaps') != cards['gaps']:
+        raise ValueError('CARD_RECEIPT_BINDING_MISMATCH')
+    folders = delivered.get('card_material_folders')
+    if not isinstance(folders, list) or len(folders) != len(paths):
+        raise ValueError('CARD_FOLDER_READBACK_INCOMPLETE')
+    by_path, by_id = {}, {}
+    forbidden = {INBOX_FOLDER, METHOD_FOLDER, *DENIED_FOLDERS, delivered['packet_id']}
+    for path in paths:
+        matches = [row for row in folders if row.get('folder_path') == path]
+        if len(matches) != 1: raise ValueError('CARD_FOLDER_PATH_DUPLICATE_OR_MISSING')
+        row = matches[0]; ident = row.get('drive_id')
+        parent = INBOX_FOLDER if '/' not in path else by_path[str(Path(path).parent)]['drive_id']
+        if not isinstance(ident, str) or not re.fullmatch('[A-Za-z0-9_-]+', ident) or ident in by_id or ident in forbidden \
+                or row.get('parent_id') != parent or row.get('name') != Path(path).name or row.get('mime_type') != FOLDER_MIME:
+            raise ValueError('CARD_FOLDER_ANCESTRY_INVALID')
+        by_path[path] = row; by_id[ident] = row
+    witnesses = delivered.get('verified_card_materials')
+    if not isinstance(witnesses, list) or len(witnesses) != len(rows):
+        raise ValueError('CARD_READBACK_INCOMPLETE')
+    resolved = []
+    for row, witness in zip(rows, witnesses):
+        folder = by_path[row['folder_path']]['drive_id']
+        if any(witness.get(k) != row[k] for k in ('source', 'local_path', 'mime_type', 'bytes', 'sha256')) \
+                or witness.get('parent_id') != folder or witness.get('readback_sha256') != row['sha256']:
+            raise ValueError('CARD_READBACK_INCOMPLETE')
+        resolved.append({**row, 'folder_id': folder})
+    return resolved, by_id, witnesses
 
 
 def slot_for(now, completed_slots=()):
@@ -92,6 +201,7 @@ def validate_destinations(manifest):
                 raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE: DRIVE_FOLDER_DENIED')
             if row.get('folder_id') != folder:
                 raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE')
+    card_material_rows(manifest)
 
 
 def verify_upload_events(ready, delivered, final):
@@ -111,12 +221,14 @@ def verify_upload_events(ready, delivered, final):
     if not isinstance(trace, dict) or trace.get('schema') != 'drive-upload-events/v1' or trace.get('episode') != ready['episode'] \
             or trace.get('source_manifest_sha256') != ready['manifest_sha256']:
         raise ValueError('UPLOAD_EVENT_IDENTITY_MISMATCH')
-    rows = final['files'] + final.get('method_candidates', [])
-    witnesses = delivered['verified_files'] + delivered['verified_methods']
+    card_rows, card_folders, card_witnesses = resolve_card_destinations(final, delivered)
+    rows = final['files'] + final.get('method_candidates', []) + card_rows
+    witnesses = delivered['verified_files'] + delivered['verified_methods'] + card_witnesses
     expected = {}
     for row, witness in zip(rows, witnesses):
         ident = witness.get('drive_id')
-        if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident) or ident in expected:
+        if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident) or ident in expected \
+                or ident in card_folders or ident in {INBOX_FOLDER, METHOD_FOLDER, *DENIED_FOLDERS}:
             raise ValueError('EVENT_DRIVE_ID_MISSING_OR_REUSED')
         expected[ident] = row
     packet_id = delivered['packet_id']
@@ -132,6 +244,8 @@ def verify_upload_events(ready, delivered, final):
         raise ValueError('PACKET_DATE_OR_SLOT_MISMATCH')
     dependencies = set(expected) - {packet_id}
     verified, metadata, listings, mutations, before_raw = set(), {}, {}, set(), set()
+    verified_folders, created_folders = set(), set()
+    packet_complete = False
     events = trace.get('events')
     if not isinstance(events, list) or not events:
         raise ValueError('UPLOAD_EVENTS_EMPTY')
@@ -145,6 +259,8 @@ def verify_upload_events(ready, delivered, final):
             match = re.fullmatch(r'https://drive.google.com/drive/folders/([A-Za-z0-9_-]+)', args.get('url', ''))
             if not match or not isinstance(value, dict) or not isinstance(value.get('files'), list) or any(not isinstance(row, dict) for row in value['files']):
                 raise ValueError('EVENT_LIST_INCOMPLETE')
+            if match[1] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
+                raise ValueError('EVENT_FOLDER_NOT_VERIFIED')
             limit = args.get('top_k')
             if type(limit) is not int or limit <= 0 or len(value['files']) >= limit or any(value.get(k) for k in
                     ('has_more', 'hasMore', 'incomplete', 'incompleteSearch', 'next_page_token', 'nextPageToken', 'next_cursor', 'nextCursor')):
@@ -153,10 +269,34 @@ def verify_upload_events(ready, delivered, final):
         elif tool == 'google_drive.get_file_metadata':
             if not isinstance(value, dict) or value.get('id') != args.get('fileId'):
                 raise ValueError('EVENT_METADATA_ID_MISMATCH')
+            ident = args['fileId']
+            if ident in card_folders:
+                row = card_folders[ident]
+                same = [x for x in listings.get(row['parent_id'], []) if (x.get('name') or x.get('title')) == row['name']]
+                if row['parent_id'] not in {INBOX_FOLDER, *verified_folders} or len(same) != 1 or same[0].get('id') != ident \
+                        or (value.get('title') or value.get('name')) != row['name'] \
+                        or value.get('parent_ids') != [row['parent_id']] or value.get('mime_type') != FOLDER_MIME:
+                    raise ValueError('EVENT_CARD_FOLDER_METADATA_MISMATCH')
+                verified_folders.add(ident)
+            elif ident not in expected:
+                raise ValueError('EVENT_METADATA_OUTSIDE_SCOPE')
             metadata[args['fileId']] = value
             verified.discard(args['fileId'])
+        elif tool == 'google_drive.create_folder':
+            if packet_complete: raise ValueError('MUTATION_AFTER_PACKET_READBACK')
+            matches = [ident for ident, row in card_folders.items() if row['name'] == args.get('name')
+                       and row['parent_id'] == args.get('parent_folder')]
+            if len(matches) != 1: raise ValueError('EVENT_FOLDER_CREATE_OUTSIDE_SCOPE')
+            ident = matches[0]; row = card_folders[ident]
+            if set(args) != {'name', 'parent_folder'} or row['parent_id'] not in {INBOX_FOLDER, *verified_folders} \
+                    or row['parent_id'] not in listings or ident in created_folders \
+                    or any((x.get('name') or x.get('title')) == row['name'] for x in listings[row['parent_id']]) \
+                    or (value is not None and (not isinstance(value, dict) or value.get('id') != ident)):
+                raise ValueError('EVENT_FOLDER_CREATE_NOT_ABSENT_OR_REPEATED')
+            created_folders.add(ident)
+            verified_folders.discard(ident)
         elif tool in {'google_drive.update_file', 'google_drive.upload_file'}:
-            if packet_id in verified:
+            if packet_complete:
                 raise ValueError('MUTATION_AFTER_PACKET_READBACK')
             if tool.endswith('update_file'):
                 ident = args.get('fileId')
@@ -166,16 +306,16 @@ def verify_upload_events(ready, delivered, final):
                 ident = value.get('id') if isinstance(value, dict) else None
                 if not ident or len(matches) != 1 or ident != matches[0]:
                     raise ValueError('EVENT_UPLOAD_ID_MISMATCH')
-                if ident == packet_id or expected.get(ident, {}).get('folder_id') != '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ':
+                if ident == packet_id or expected.get(ident, {}).get('folder_id') not in {INBOX_FOLDER, *verified_folders}:
                     raise ValueError('EVENT_CREATE_OUTSIDE_SCOPE')
             if ident not in expected or ident in mutations:
                 raise ValueError('EVENT_MUTATION_OUTSIDE_SCOPE_OR_REPEATED')
-            if ident == packet_id and not dependencies <= verified:
+            if ident == packet_id and (not dependencies <= verified or verified_folders != set(card_folders)):
                 raise ValueError('PACKET_PUBLISHED_BEFORE_RAW_READBACK')
             row = expected[ident]
             if row['folder_id'] in DENIED_FOLDERS or args.get('parent_folder_id') in DENIED_FOLDERS:
                 raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE: DRIVE_FOLDER_DENIED')
-            if row['folder_id'] not in {INBOX_FOLDER, METHOD_FOLDER}:
+            if row['folder_id'] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
                 raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE')
             same = [x for x in listings.get(row['folder_id'], []) if (x.get('name') or x.get('title')) == row['file_name']]
             if tool.endswith('upload_file'):
@@ -199,6 +339,8 @@ def verify_upload_events(ready, delivered, final):
                     or not isinstance(value, dict):
                 raise ValueError('EVENT_RAW_READBACK_MISSING')
             row, meta = expected[ident], metadata.get(ident, {})
+            if row['folder_id'] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
+                raise ValueError('EVENT_FOLDER_NOT_VERIFIED')
             same = [x for x in listings.get(row['folder_id'], []) if (x.get('name') or x.get('title')) == row['file_name']]
             if len(same) != 1 or same[0].get('id') != ident:
                 raise ValueError('EVENT_MISSING_OR_DUPLICATE_NAME')
@@ -215,15 +357,21 @@ def verify_upload_events(ready, delivered, final):
                                                or row.get('source') == 'generated routing note'):
                     continue
                 raise ValueError('EVENT_RAW_BYTES_MISMATCH')
-            if ident != packet_id or dependencies <= verified:
+            if ident != packet_id or (dependencies <= verified and verified_folders == set(card_folders)):
                 verified.add(ident)
+                if ident == packet_id: packet_complete = True
         else:
             raise ValueError('EVENT_TOOL_OUTSIDE_SCOPE')
     for ident, row in expected.items():
         same = [x for x in listings.get(row['folder_id'], []) if (x.get('name') or x.get('title')) == row['file_name']]
         if len(same) != 1 or same[0].get('id') != ident:
             raise ValueError('EVENT_FINAL_MISSING_OR_DUPLICATE_NAME')
-    if verified != set(expected) or delivered['external_mutations'] != len(mutations):
+    for ident, row in card_folders.items():
+        same = [x for x in listings.get(row['parent_id'], []) if (x.get('name') or x.get('title')) == row['name']]
+        if len(same) != 1 or same[0].get('id') != ident:
+            raise ValueError('EVENT_FINAL_CARD_FOLDER_DUPLICATE_OR_MISSING')
+    if verified != set(expected) or verified_folders != set(card_folders) \
+            or delivered['external_mutations'] != len(mutations) + len(created_folders):
         raise ValueError('EVENT_READBACK_OR_MUTATION_COUNT_INCOMPLETE')
 
 
