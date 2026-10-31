@@ -3,14 +3,14 @@
   "version": "0.7.1",
   "sha256": {
     "SKILL.md": "20ea2c44e4eff51c31b89495cfcdc037e01e7d8e0606c03d6dc8f5746f520e25",
-    "references/app-card-rules.md": "04834eb55284fff4087055deafe0e1c978ea3c148a497414ea358120b6d88dac",
+    "references/app-card-rules.md": "e64f5fdae359f1caa465e7cb9011d68b2534faf5eac6cdbe4b20e2c15c890229",
     "references/app-writing-rules.md": "32057ef3e5fe2f59ad3dc87c6bee9d6dd17d1639a2be00604cd8b0ba9461719a",
     "references/delivery-contract.md": "083b823d58c5d25750511b2dd36416fef50c0c56d923700bec1fde478fe04558"
   },
   "sources": {
-    "podcast/decisions/owner-rulings.jsonl": "ca259bef46a6b35f60af4bce336d2dec03a5ccafa0f71b7220a5df7e08fc5c31",
-    "podcast/editorial-method.md": "558546b22e5ec67892509df3b29d6feaf28e4faeba9e013044d54a37252e59d1",
-    "podcast/card-format-system.md": "324eabbd14705a5720059e5b439c222455f232581d122928061d74e4c8952f87",
+    "podcast/decisions/owner-rulings.jsonl": "416a605940dc1e7491bf201479ac01fe3a84e64c05c0a1c956e03b00a20ae115",
+    "podcast/editorial-method.md": "7349c783ec633857cceb84f91ca8894bd106f2e7a2cc0a5087dde06224de2973",
+    "podcast/card-format-system.md": "b6a26e1624e04b1cd82843080213044224df217cf3343b058ab7125d104dccab",
     "podcast/ep-planning-checklist.md": "9c0508e3479a8e389154f281eeb331deb223219ed839f7e005379490c6a52001",
     "podcast/tools/episode-types.json": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
     "podcast/tools/lib/weekly-taiwan-watch.mjs": "1a77dcd083699001e94926f0abc2f963a8725c2926b80b29c92ddb2adb2a6046",
@@ -84,6 +84,12 @@
     },
     "R075": {
       "line_sha256": "bb7e527672f1807934d8f764c9476a3a62935674c8ce8ee99667f25e6f0b1f6a",
+      "references": [
+        "references/app-card-rules.md### 照錄音口徑開獎與入帳（R075）"
+      ]
+    },
+    "R076": {
+      "line_sha256": "7e98a1b9973f18e0e7892d334c3eb42540aa75bccc3c93ccde95c926895236d7",
       "references": [
         "references/app-card-rules.md### 照錄音口徑開獎與入帳（R075）"
       ]

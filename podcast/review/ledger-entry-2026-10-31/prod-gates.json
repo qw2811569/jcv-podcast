@@ -1,0 +1,137 @@
+{
+  "at": "2026-10-31T11:01:03.880356+00:00",
+  "instance": "jcv-dev",
+  "results": {
+    "freeze_ep66": {
+      "args": [
+        "node",
+        "podcast/tools/freeze-published-calls.mjs",
+        "ep66"
+      ],
+      "rc": 2,
+      "stdout": "",
+      "stderr": "ep66/ 底下找不到族群風向卡\n"
+    },
+    "ep66_finalization_gap_gate": {
+      "args": [
+        "node",
+        "--input-type=module",
+        "-e",
+        "import {finalizationGapIssue} from './podcast/tools/lib/finalization-gap.mjs'; console.log(finalizationGapIssue({epArg:'ep66'}))"
+      ],
+      "rc": 0,
+      "stdout": "ep66 沒有本人授權的定案缺口\n",
+      "stderr": ""
+    },
+    "calls_stats": {
+      "args": [
+        "node",
+        "podcast/tools/calls-stats.mjs",
+        "--month",
+        "2026-10"
+      ],
+      "rc": 0,
+      "stdout": "# 韭菜之聲 · 點名命中率\n\n> 分母＝已判定（大中＋中＋失準）。平手不進分母也不算命中，另列平手率。\n> 平手是終局判決，不掛續案、不逾期改記（2026-07-31 裁定）。失準不回頭改寫。\n> 統計基準日 as-of 2026-10-31（可用 --as-of YYYY-MM-DD 覆寫）\n> 口徑為 as-published：每一集的判定就是當集卡面印的那個，不因後續集數而改寫。\n\n## 月度\n\n| 月份 | 點名 | 大中 | 中 | 失準 | 平手 | 命中率 | 大中率 | 平手率 |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|\n| 2026-10 | 16 | 1 | 5 | 8 | 2 | **42.9%** | 7.1% | 12.5% |\n| **累計** | **16** | 1 | 5 | 8 | 2 | **42.9%** | 7.1% | 12.5% |\n\n## 逐集\n\n| 開獎集 | 開獎日 | 點名來源 | 母體 | 大中 | 中 | 失準 | 平手 | 命中率 |\n|---|---|---|---:|---:|---:|---:|---:|---:|\n| EP60 | 2026-10-02 | EP58 | 5 | 0 | 1 | 3 | 1 | 25.0% |\n| EP62 | 2026-10-08 | EP60 | 6 | 0 | 1 | 4 | 1 | 20.0% |\n| EP64 | 2026-10-16 | EP62 | 5 | 1 | 3 | 1 | 0 | 80.0% |\n\n## 失準清單（不回頭改寫）\n\n- **EP62**｜瑞昱 2379｜扣大盤 -2.3914 個百分點\n- **EP62**｜欣銓 3264｜扣大盤 2.7615 個百分點\n- **EP60**｜立隆電 2472｜扣大盤 3.8655 個百分點\n- **EP60**｜欣興 3037｜扣大盤 9.1866 個百分點\n- **EP64**｜騰輝電子-KY 6672｜扣大盤 10.9522 個百分點\n- **EP62**｜台表科 6278｜扣大盤 12.5574 個百分點\n- **EP62**｜光頡 3624｜扣大盤 16.1168 個百分點\n- **EP60**｜臻鼎-KY 4958｜扣大盤 17.0411 個百分點\n\n",
+      "stderr": "\n[基礎] 掃 3 集 · 16 檔 · 已判定 14 · 命中 6 · 平手 2 不進分母\n"
+    }
+  },
+  "sources": {
+    "podcast/tools/freeze-published-calls.mjs": {
+      "sha256": "fadffcec58f1e6a2e0de58b9f90090a53cb90b2e0d686231dbaa85e6178107f1",
+      "lines": [
+        {
+          "line": 280,
+          "text": "    console.error(`BLOCK: hybrid Q1/Q2–Q4 權威鏈無法驗證：${error.message}`)"
+        },
+        {
+          "line": 902,
+          "text": "    console.error(`BLOCK: EP${episodeNumber} 需要 selection validation freeze，但 tools/selection-validation.mjs 載入或來源預驗失敗：${error.message}`)"
+        },
+        {
+          "line": 903,
+          "text": "    console.error('  公開 snapshot 尚未寫入；先依最終名單建立 forecast-contracts.json 並備妥 scan，再重跑。不得手造 issuance 或回填時間。')"
+        }
+      ]
+    },
+    "podcast/tools/lib/finalization-gap.mjs": {
+      "sha256": "8f19962514daca60ff620cc8fa50db44970f69e595fa05c102378065e3a39ba7",
+      "lines": [
+        {
+          "line": 5,
+          "text": "export const RECORDED_FINALIZATION_GAPS = Object.freeze({"
+        },
+        {
+          "line": 23,
+          "text": "  const approved = RECORDED_FINALIZATION_GAPS[epArg]"
+        },
+        {
+          "line": 24,
+          "text": "  if (!approved) return `${epArg} 沒有本人授權的定案缺口`"
+        }
+      ]
+    },
+    "podcast/tools/selection-validation.mjs": {
+      "sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02"
+    },
+    "podcast/tools/scan_biaotai.py": {
+      "sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228",
+      "lines": [
+        {
+          "line": 5928,
+          "text": "    parser.add_argument(\"--no-history-write\", action=\"store_true\", help=\"驗證用：不更新 history\")"
+        },
+        {
+          "line": 6852,
+          "text": "    policy_week_record = {"
+        },
+        {
+          "line": 7143,
+          "text": "        week_record = {"
+        },
+        {
+          "line": 7202,
+          "text": "        history[\"weeks\"] = sorted(weeks, key=lambda week: (week.get(\"week_end\", \"\"), week.get(\"episode\", 0)))"
+        }
+      ]
+    }
+  },
+  "before": {
+    "podcast/tools/biaotai-history.json": "df5232c78020072c11d851692735a4171ff418cbae39c091fa694d9f2ca26e14",
+    "podcast/ep66/published-calls.json": null,
+    "podcast/ep66/frozen-calls.json": null,
+    "podcast/ep66/forecast-contracts.json": null,
+    "podcast/ep66/definition-lock.json": null,
+    "podcast/ep66/scoring-population.json": null,
+    "podcast/ep68/published-calls.json": null,
+    "podcast/ep68/frozen-calls.json": null,
+    "podcast/ep68/forecast-contracts.json": null,
+    "podcast/ep68/definition-lock.json": null,
+    "podcast/ep68/scoring-population.json": null,
+    "podcast/ep70/published-calls.json": null,
+    "podcast/ep70/frozen-calls.json": null,
+    "podcast/ep70/forecast-contracts.json": null,
+    "podcast/ep70/definition-lock.json": null,
+    "podcast/ep70/scoring-population.json": null
+  },
+  "after": {
+    "podcast/tools/biaotai-history.json": "df5232c78020072c11d851692735a4171ff418cbae39c091fa694d9f2ca26e14",
+    "podcast/ep66/published-calls.json": null,
+    "podcast/ep66/frozen-calls.json": null,
+    "podcast/ep66/forecast-contracts.json": null,
+    "podcast/ep66/definition-lock.json": null,
+    "podcast/ep66/scoring-population.json": null,
+    "podcast/ep68/published-calls.json": null,
+    "podcast/ep68/frozen-calls.json": null,
+    "podcast/ep68/forecast-contracts.json": null,
+    "podcast/ep68/definition-lock.json": null,
+    "podcast/ep68/scoring-population.json": null,
+    "podcast/ep70/published-calls.json": null,
+    "podcast/ep70/frozen-calls.json": null,
+    "podcast/ep70/forecast-contracts.json": null,
+    "podcast/ep70/definition-lock.json": null,
+    "podcast/ep70/scoring-population.json": null
+  },
+  "canonical_unchanged": true,
+  "writes": 0,
+  "authentication": "existing SSH key and pre-pinned Google compute host alias; no token files opened"
+}
