@@ -96,8 +96,10 @@ exit 99
 
 // 小 fixture：只鋪 job 真的會讀寫的路徑，不複製 repo。
 function fixture(t, { ep = 'ep56', slot = 'fri', date = FRI, priorFridayStatus = 'published' } = {}) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'author-job-')))
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const repo = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'author-job-')))
+  const root = path.join(repo, 'podcast')
+  fs.mkdirSync(root)
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }))
   const write = (p, value) => {
     fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true })
     fs.writeFileSync(path.join(root, p), typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`)
@@ -2376,4 +2378,34 @@ test('R059 author 寫稿提示：EP62+ 週三選 brief 投影及分層法人日�
   assert.match(prompt, /法人截至/u)
   assert.doesNotMatch(writingBriefText({ ...options, slotType: 'fri' }), /R059/u)
   assert.doesNotMatch(writingBriefText({ ...options, episode: 'ep61' }), /R059/u)
+})
+
+test('Claude app writer preserves producer inputs and skips all legacy author model rounds', async t => {
+  const f = fixture(t)
+  f.stage.raw()
+  fs.writeFileSync(path.join(f.root, '..', '.podcast-local.json'), JSON.stringify({ recordingNotionWriter: 'claude-app' }))
+  const brief = fs.readFileSync(path.join(f.root, f.ep, 'cowork/brief.research.json'))
+  f.write(`data/author-jobs/${f.ep}/latest.json`, { schema_version: AUTHOR_SCHEMA_VERSION, episode: f.ep, status: 'AUTHORING', model_calls: 2 })
+  const before = fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`))
+  const result = await runAuthorJob({ ...f.options, runner: async () => assert.fail('legacy author model disabled') })
+  assert.equal(result.status, 'SKIPPED')
+  assert.equal(result.reason, 'CLAUDE_APP_RECORDING_WRITER')
+  assert.deepEqual(fs.readFileSync(path.join(f.root, f.ep, 'cowork/brief.research.json')), brief)
+  assert.deepEqual(fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`)), before)
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/writer-guard.json`))), result)
+  assert.equal(f.has(`${f.ep}/cowork/.session-lock`), false)
+  assert.equal(f.activity.handoffs, 0)
+})
+
+test('Claude app writer check and resume never acquire old writer locks or replace history', async t => {
+  const f = fixture(t)
+  fs.writeFileSync(path.join(f.root, '..', '.podcast-local.json'), JSON.stringify({ recordingNotionWriter: 'claude-app' }))
+  const checked = await runAuthorJob({ ...f.options, check: true })
+  assert.equal(checked.status, 'SKIPPED')
+  assert.equal(f.has(`data/author-jobs/${f.ep}/writer-guard.json`), false)
+  const resumed = await runAuthorJob({ ...f.options, resumeAuthorityFile: '/unused', resumeAuthoritySha256: '0'.repeat(64),
+    acquire: () => assert.fail('app writer cannot acquire legacy writer guard') })
+  assert.equal(resumed.status, 'SKIPPED')
+  assert.equal(f.has('data/.production-tick.lock'), false)
+  assert.equal(f.has(`${f.ep}/cowork/author-transaction.json`), false)
 })

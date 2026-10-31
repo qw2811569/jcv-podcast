@@ -33,7 +33,7 @@ import { resolvePreviousFridaySource } from './check-friday-events.mjs'
 import { deliveryInputs } from './run-podcast-delivery-job.mjs'
 import { DEFAULT_MIN_FREE_BYTES, diskSpaceSnapshot as sharedDiskSpaceSnapshot } from './lib/podcast-disk-space.mjs'
 import { scratchTempDir } from './lib/platform-runtime.mjs'
-import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
+import { resolveWorkspaceRoot, recordingNotionWriter } from './lib/workspace-roots.mjs'
 import { authorContext } from './lib/podcast-author-context.mjs'
 import { parseModelUsage, readModelLogSlice } from './lib/model-usage.mjs'
 import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
@@ -407,6 +407,18 @@ export function writingBriefText({ root, episode, airDate, slotType, workspaceRo
 }
 
 export async function runAuthorJob(options = {}) {
+  const root = path.resolve(options.podcastDir ?? ROOT)
+  if (recordingNotionWriter(root) === 'claude-app') {
+    const { episodeArg: episode } = loadEpisodeContract({ podcastDir: root, episodeArg: 'auto' })
+    const receipt = { episode, status: 'SKIPPED', reason: 'CLAUDE_APP_RECORDING_WRITER',
+      writer: 'claude-app', lane: 'author', checked_at: (options.now ?? new Date()).toISOString(), read_only: options.check === true }
+    if (!options.check) {
+      const file = safeFile(root, `data/author-jobs/${episode}/writer-guard.json`)
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      atomic(file, receipt)
+    }
+    return receipt
+  }
   if (options.resumeAuthorityFile !== undefined || options.resumeAuthoritySha256 !== undefined) {
     if (options.check) throw new AuthorJobError('AUTHOR_RESUME_AUTHORITY_INVALID_CHECK_COMBINATION')
     safeFile(path.resolve(options.podcastDir ?? ROOT), 'data/.production-tick.lock')
