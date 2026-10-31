@@ -41,7 +41,7 @@ class WaitTest(unittest.TestCase):
             for name in ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']:
                 (methods / name).write_text('method fixture\n')
             entry = {'air_date': '2026-10-30', 'slot_type': 'fri', 'status': 'in_production'}
-            registry = {'active_episode': 'ep68', 'episodes': {'ep68': entry, 'ep66': {'air_date': '2026-10-23', 'slot_type': 'fri', 'status': 'published'}}}
+            registry = {'active_episode': 'ep68', 'episodes': {'ep68': entry, 'ep66': {'episode': 66, 'air_date': '2026-10-23', 'slot_type': 'fri', 'status': 'published'}}}
             values = {'episode-registry.json': registry}
             if research: values['ep68/editorial-intake-sources/research/research-news.json'] = {'episode': 'ep68', 'as_of_date': '2026-10-30'}
             if research:

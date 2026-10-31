@@ -9,7 +9,7 @@ import { deliverDriveCandidate } from './lib/drive-candidate-delivery.mjs'
 const sha = b => crypto.createHash('sha256').update(b).digest('hex')
 // F3 real originals, external identity/Notion adapters only; no self-module mocks.
 const fixture = process.env.P3_DRIVE_CANDIDATE_FIXTURE_ROOT
-  ?? fileURLToPath(new URL('../review/drive-writing/ep67/20261028T130300Z', import.meta.url))
+  ?? fileURLToPath(new URL('./fixtures/drive-candidate/ep67', import.meta.url))
 function setup(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'p3-07-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
