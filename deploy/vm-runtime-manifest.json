@@ -139,7 +139,7 @@
     },
     {
       "path": "podcast/card-format-system.md",
-      "sha256": "92e701a4256e5f14749374e4022e319d850b80562e776f995ea8469c56c750b9"
+      "sha256": "b6a26e1624e04b1cd82843080213044224df217cf3343b058ab7125d104dccab"
     },
     {
       "path": "podcast/course-transfer-current.md",
@@ -211,7 +211,7 @@
     },
     {
       "path": "podcast/editorial-method.md",
-      "sha256": "5710594a7a01de2bb98c36441093125169c8c664e417e73c720720929f8c8914"
+      "sha256": "7349c783ec633857cceb84f91ca8894bd106f2e7a2cc0a5087dde06224de2973"
     },
     {
       "path": "podcast/ep-planning-checklist.md",
@@ -295,7 +295,7 @@
     },
     {
       "path": "podcast/tools/bind-recording.mjs",
-      "sha256": "a5ff645cdc548911941fb9c2ac16f6be8674bfaba93d1cbe48192ce01476e982"
+      "sha256": "52afa330fcf1fa5156789658476940e6c122eaaac6076e6dc75d1e91107ce2da"
     },
     {
       "path": "podcast/tools/build-corporate-action-ledger.mjs",
@@ -387,7 +387,7 @@
     },
     {
       "path": "podcast/tools/check-drive-candidate-handoff.mjs",
-      "sha256": "4884a1d45ad9ef6fbaa5da26a4010e13298348602c883de4899a188776970ac6"
+      "sha256": "b6ecdc2ba3f2b4651afca36e915a905704ca9496d9fc5fff154d18cfa8a90734"
     },
     {
       "path": "podcast/tools/check-editorial-intake.mjs",
@@ -631,7 +631,7 @@
     },
     {
       "path": "podcast/tools/discover-drive-deliveries.py",
-      "sha256": "82463cfe22838e38fa93bc52832180e4b1926aa96329c914812fcee74ad0ce1f"
+      "sha256": "e2f6065fa341f3d9c28ce27d6eacb3e6138803d8a2bed861535429023ffdc653"
     },
     {
       "path": "podcast/tools/ensure-production-episode.mjs",
@@ -819,19 +819,19 @@
     },
     {
       "path": "podcast/tools/lib/drive-candidate-delivery.mjs",
-      "sha256": "3fdc6451fa59c2c6a6f3cf7d50c007593a8dd7d6c2c7ef404c765cb304ce8449"
+      "sha256": "1437962ce44872a18c49b1df80a27c38d5af8803078a210d085b6fcc2df8e539"
     },
     {
       "path": "podcast/tools/lib/drive-candidate-diagnostics.mjs",
-      "sha256": "f8ebe0ae46c9e4e2ab96ecd2342d9c8b582029372b3cea78d0780d75105b0aba"
+      "sha256": "d9dff71d8fd7394e2cc8282f6f49ba6b4ff0199248ea46219cdf75a5862d48bb"
     },
     {
       "path": "podcast/tools/lib/drive-candidate-handoff.mjs",
-      "sha256": "8f842f6929fa9928a2a3f7958588ad243858f203a85dbe8cbe557742e50282f0"
+      "sha256": "033198126cd21c2c35fc4f0f07247f1551690dde7d972802795d6326881ad854"
     },
     {
       "path": "podcast/tools/lib/drive-native-adapter.py",
-      "sha256": "4af1919bb2cad4e5d062d894cfd37a02d92b7ab2f458c97f741e97162ac6c5a2"
+      "sha256": "71c8a5fb0abcda05bddb95090745011cd969aa6e92a8d61859d394b5ffd5e20f"
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
@@ -1047,7 +1047,7 @@
     },
     {
       "path": "podcast/tools/lib/production-notify.mjs",
-      "sha256": "690c1822b62f0d395d0bfc6a3252145ca12c69fa56c86b6dbe6ababcc6f93ce8"
+      "sha256": "47436402f9e38d05d87a8fb74b2a45cb0c540ba484dc0652e0bf2a0b61575afc"
     },
     {
       "path": "podcast/tools/lib/production-receipt.mjs",
@@ -1463,7 +1463,7 @@
     },
     {
       "path": "podcast/tools/podcast-recording-preflight.mjs",
-      "sha256": "392bf09943df93780c84dc64cdaafc052e2446fb37b4e4e0253196499e44913a"
+      "sha256": "b01b8fef1c4a09e5b673842c31a8530f007deb3cf1c19c3cf87f5a92a9e2b0ac"
     },
     {
       "path": "podcast/tools/podcast-release-trigger.sh",
@@ -1619,7 +1619,7 @@
     },
     {
       "path": "podcast/tools/run-drive-receive-tick.py",
-      "sha256": "917026915f6eb9fcc4cb30a9f7a8224ce966109447595242fa26310a304bb83d"
+      "sha256": "8732b5be7611ec6f45108a3428efd201d86f393287669c5ecae722b20d325b93"
     },
     {
       "path": "podcast/tools/run-negative-fixtures.mjs",
