@@ -1,6 +1,6 @@
 # 寫稿入口交換區與三原件交付契約（0.7.1）
 
-狀態：Drive 原檔往返已實測兩個方向——2026-10-28 VM 上傳、雲端 Claude 讀回 SHA 相同；2026-10-29 雲端 Claude 上傳、VM 讀回 SHA 相同。VM 自動備料（DT1）與自動收件（DT3）的程式尚未實作；在那之前由主控手動備料與收件，交換區與交件方式不變。
+狀態：Drive 原檔往返已有雙向歷史收據。DT1 備料與 DT3 收件程式已存在；DT3 沿 NativeDrive → discover-drive-deliveries.py → run-drive-receive-tick.py → receive-only consumer，程式不寫 Notion。程式存在與本地測試不代表本集已備料／收件、Claude app 真四檔交件、頁面讀回或手機到達。當前 Apps list_folder 僅有 url／top_k，沒有 continuation；滿100列、缺明確 complete=true、partial 或未知 schema 會停，須由 adapter owner 取得上游可用介面後另驗真分頁。
 
 ## 交換區（一律用資料夾 ID）
 
@@ -29,10 +29,11 @@ Drive 裡另有一個同名資料夾 `inbox`（`1VU0wOKFfaPaPNpw1IZ3250recfAehno
         broadcast-script.md
         title-and-description.md
         candidate-review.md
+        delivery.json            三稿全上傳後最後交，機器清單，不是收據
 ```
 
-- `outbox/<episode>/` 或要用的 `r<N>/` 不存在就建立。`r<N>` 取該集下還沒用過的最小號碼；已有檔的 `r` 資料夾不覆寫、不補寫。
-- 寫稿入口不寫 manifest、收據或任何雜湊檔；這些由程式以收到的原 bytes 產生。
+- `outbox/<episode>/` 不存在就建立。完整讀取該集下所有 `r<N>/` 後，第一次用 `r0`；之後取既有數值最大 N 加一，包含 partial，不回填空號。例：已有 r2、r10，下輪用 r11；不按字串排序。列舉不完整或同名輪次歧義時先回報，不能猜下一號。已有檔的輪次不覆寫、不補寫。
+- 寫稿入口最後交 `delivery.json` 機器清單；bytes、SHA、收件收據與檢查結果由程式收到真 bytes 後產生，作者不能代填。上傳結果未知先讀回原輪次／ID，不重複建立或重送。
 - 對話附件、Project 知識檔、GitHub 同步檔可以拿來讀，但不是本集交換區，也不能冒充 packet 或當集原件。
 
 ## session-packet.json（程式提供，五欄）
@@ -55,13 +56,32 @@ Drive 裡另有一個同名資料夾 `inbox`（`1VU0wOKFfaPaPNpw1IZ3250recfAehno
 - `title-and-description.md`：推薦標題與節目描述。
 - `candidate-review.md`：自審原文（見 SKILL.md〈自審與修訂〉），加上 episode、`r<N>`、資料截至日、主命題、未雙證項與缺件。不填任何 SHA、bytes 或 PASS；可見模型名稱看不到就寫 unknown。
 
+## delivery.json（寫稿入口最後交）
+
+三稿原檔都上傳成功、取得各自 ID 後，最後在同一 `outbox/<episode>/r<N>/` 上傳 UTF-8 `delivery.json`（`application/json` 原檔，不轉 Google 文件）。唯一格式如下；範例 ID 是合成示意，實交必換成該輪三個真 ID，episode 與資料日照 packet，`r` 是資料夾的十進位數值，不是字串 `"r2"`。
+
+```json
+{
+  "episode": "ep67",
+  "r": 2,
+  "data_as_of": "2026-10-28",
+  "files": {
+    "broadcast-script.md": "r2-script",
+    "title-and-description.md": "r2-title",
+    "candidate-review.md": "r2-review"
+  }
+}
+```
+
+只用上述四個頂層欄位與三個精確檔名，三 ID 必互異；`data_as_of` 是有效 `YYYY-MM-DD` 日期。每輪只交一份清單，必須與 episode、數值輪次及同輪三原檔相符。不要加作者 SHA、bytes、PASS、nonce 或另一種 packet。缺任一稿就不造完整清單；已上傳稿保留並列缺件。清單失敗保留三 ID fallback，不能把 fallback 說成自動發現完成。
+
 ## 交件回報與收件
 
-- 交件後回報三個檔名、各自的 Drive 檔案 ID 與 `outbox/<episode>/r<N>/` 位置。
-- 程式依回報的檔案 ID 下載原 bytes，收到後才記雜湊、保存原檔、產生警告；另對該 `r<N>/` 列一次清單做對照，不一致只出警告。程式不寫 Notion 節目頁。
+- 交件後回報三個檔名、各自的 Drive 檔案 ID、`delivery.json` 的 ID 或具體失敗、`outbox/<episode>/r<N>/` 位置。本人不用手搬 JSON 或貼 ID。
+- 自動路徑完整列舉 outbox／episode／輪次，讀 `delivery.json` 指定 ID 下載原 bytes、記 SHA／bytes、保存原檔與收據；只有清單有效、三稿完整且同輪才 complete。缺清單或清單的集號／輪次／schema 無效時不下載任何稿件；已取得的宣告原 bytes 留作查核，既有已保存原檔不刪除。合法清單中個別檔案缺件或下載失敗，才保存已收原件並列為 partial。discovery 的 ready_receipts 去重不是交付確認；tick 會重訪最大完整輪次，由 consumer 的 delivery-state.json 保證相同來源不重複交付。程式不寫 Notion 節目頁。
 - 缺件不擋已收到、可以單獨交付的稿；沒交的檔不能記成已交。機械檢查只出警告，錄不錄由本人讀稿決定。
 - Claude app 以數值最大且三稿完整的輪次更新同一 Notion 頁受管理正文，保留頁尾圖卡與本人新增內容；更新與讀回結果須和三 ID 同輪。晚到完整 `r3` 要取代舊完整 `r0`，較新 partial 不能混輪或標完整。未知寫入先讀回；Notion 失敗照實回報，不把收件當頁面完成。
-- 清單或 `delivery.json` 交付失敗時，沿 0.5.0 三 ID 對話 fallback；三原檔可讀即可回報三個 ID，缺哪檔就明列缺件，不造完整清單。
+- 清單或 `delivery.json` 交付失敗時，沿 0.5.0 三 ID 對話 fallback，由主控依 ID 收件；這條路沒有自動選輪次證明，receipt 的 revision 仍 unknown，不能當自動完整輪次交給 tick。三原檔可讀即可回報三個 ID，缺哪檔就明列缺件，不造完整清單。
 
 ## 目前凍結（不使用、不檢查）
 
@@ -69,7 +89,7 @@ A/B 兩臂比較、本人 nonce、每稿修訂上限、開工前 package／metho
 
 ## 與既有收件程式的落差（如實記錄）
 
-- 既有 `ep65-app-intake.py` 綁舊版 app Skill 的名稱與版本，不接受本 Skill。Drive 收件程式（DT3）尚未實作，目前由主控手動收件，例如 `podcast/review/drive-writing/ep67/20261028T130300Z/`。
+- 既有 `ep65-app-intake.py` 綁舊版 app Skill 的名稱與版本，不接受本 Skill。新 Drive 路徑使用上述 delivery.json 契約；歷史 `podcast/review/drive-writing/ep67/20261028T130300Z/` 是手動三 ID 收件原件，不是新四檔 producer 的 native 證明。真 app 安裝與四檔交件仍由驗收 owner 沿原件驗收。
 - 平台來源仍標 `CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED`；對話網址或可見模型自述不是獨立執行證明。
 
 ## 圖卡交付（0.7.1）

@@ -1,0 +1,10 @@
+{
+  "episode": "ep67",
+  "r": 2,
+  "data_as_of": "2026-10-28",
+  "files": {
+    "broadcast-script.md": "r2-script",
+    "title-and-description.md": "r2-title",
+    "candidate-review.md": "r2-review"
+  }
+}
