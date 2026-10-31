@@ -1,0 +1,108 @@
+{
+  "at": "2026-10-31T11:02:14.943896+00:00",
+  "status": "STOPPED_SOURCE_ROSTER_MISMATCH",
+  "ep68": {
+    "script": {
+      "path": "podcast/review/drive-writing/ep68/20261030T121257644517Z/broadcast-script.md",
+      "sha256": "9c0d325e97014a245794bdee938ea96fcef40d650e926fc9c0cbbb67a6a59d5a",
+      "section": "下禮拜的排序",
+      "editorial_order": [
+        {
+          "rank": 1,
+          "group": "現金",
+          "codes": [],
+          "stance": "優先保留"
+        },
+        {
+          "rank": 2,
+          "group": "台光電",
+          "codes": [
+            "2383"
+          ],
+          "related_codes": [
+            "6274",
+            "6213"
+          ],
+          "stance": "CCL 研究最前；台燿在後；聯茂待毛利率"
+        },
+        {
+          "rank": 3,
+          "group": "組裝",
+          "codes": [
+            "3231",
+            "2317"
+          ],
+          "stance": "緯創、鴻海"
+        },
+        {
+          "rank": 4,
+          "group": "電源",
+          "codes": [
+            "2301",
+            "2308"
+          ],
+          "stance": "研究名單；光寶先看"
+        },
+        {
+          "rank": 5,
+          "group": "載板",
+          "codes": [
+            "3037",
+            "8046",
+            "3189"
+          ],
+          "stance": "最後"
+        }
+      ]
+    },
+    "published_calls_candidate": {
+      "path": "podcast/review/ep68-recording-2026-10-30/ep68/calls/published-calls.json",
+      "sha256": "b7f67bb929f9babd623767ae2cec920b061803cb6f21e92107bdd5c3e366b41f",
+      "codes": [
+        "4979",
+        "6805",
+        "2355"
+      ],
+      "names": [
+        "華星光",
+        "富世達",
+        "敬鵬"
+      ]
+    },
+    "card": {
+      "path": "podcast/review/ep68-recording-2026-10-30/ep68/下週族群風向/EP68-下週族群風向.html",
+      "sha256": "be5baef1133e8e585b49bc294406260865b54e746c45be024eb937d371d9dd4b"
+    },
+    "conclusion": "錄音稿排序與卡④三檔為不同母體；未擅自轉換或選一份升格。"
+  },
+  "ep66": {
+    "git_source_commit": "39a2f65aa3cf218d81b1e67bdba5c6662ec7abe5",
+    "card_html_sha256": "b5cfad2f0324945cdb6a78e9a499d30d67c920513c84a2dd8e333cac57810357",
+    "card_data_sha256": "e4ca436c72acad94b5b18d3c52c61bcd2dbfbe274744ee9a2b80773c546b6f34",
+    "card_matches_zip_manifest": true,
+    "png_verified_count": 38,
+    "original_roster": {
+      "q1": [],
+      "q2": [
+        "6902"
+      ],
+      "q3": [
+        "1714",
+        "6139"
+      ],
+      "q4": [
+        "2439",
+        "3227"
+      ]
+    },
+    "selection_finalization_required_sha256": "8c906752a27791bf8036f8eb59fed79b08c40251a87cc13b329e5b7e277c0838",
+    "evaluation_window_on_card": "2026-10-27(Tue)–2026-10-30(Fri)",
+    "owner_result_price_window": "2026-10-22(Thu)→2026-10-29(Thu)",
+    "issue": "正式缺 scan、frozen、forecast、published 及 card-data 所釘定案檔。現有逐卡缺口特例程式僅列 EP60；不把裁示 R075 當已修改程式 gate。"
+  },
+  "ep60": {
+    "history_missing": true,
+    "disposition": "SEPARATE_FOLLOWUP",
+    "reason": "既有 scanner 在完整成功掃描後 upsert history；沒有僅匯入舊 scan 週行的 CLI。本票不重算歷史選股或手改 history。"
+  }
+}
