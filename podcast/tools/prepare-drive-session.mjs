@@ -11,6 +11,8 @@ export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
 export const METHOD = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
 export const PACKET_ID = '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'
 const METHOD_FILES = ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']
+export const APP_METHOD_FILES = ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md']
+export const METHOD_SOURCES = [...METHOD_FILES, ...APP_METHOD_FILES.map(name => 'method/' + name)]
 const fullDate = value => `${value}(${new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))})`
 const FIELDS = ['episode', 'air_date', 'slot', 'data_as_of', 'phase']
 export const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
@@ -164,14 +166,23 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     index.push(`- ${relative} → ${name}`)
   }
-  const note = `# ${episode.toUpperCase()} 原料\n\n播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}。\n${dryrun ? 'DRYRUN ONLY：不能用來開新集或發布。\n' : ''}\n只讀以下本集原件；保留日期／來源口徑，舊稿不是實錄。方法讀固定 method ID 下現行五檔。週五固定單元：下週族群表態、每週台股大小事、大小事後來呢；盤後晚間正式選股尚未生成不當作已有。缺來源在自審列出，不補造交易／數字。\n\n## 最近兩集選定實錄\n${transcriptRows.map(row => '- ' + row).join('\n')}\n\n## 本次缺件（gaps）\n\n${coreGaps.length ? '**警告：核心研究缺件；16:30 到期僅交現有原件，以下未讀到，禁止補造。**\n' : '核心研究原件已齊；其他缺件不擋本次交料。\n'}${gaps.length ? gaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無'}\n\n${warnings.join('; ')}\n\n${index.join('\n')}\n\n盤後敘事資料夾 ID 14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz；上傳者須讀當週最新週評，填入原檔名及一句主命題，缺檔則列 gap，不猜內容。18:10 後由 Claude app 以當日官方資料補數並留下雙證。\n\n三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。\n`
+  const note = `# ${episode.toUpperCase()} 原料\n\n播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}。\n${dryrun ? 'DRYRUN ONLY：不能用來開新集或發布。\n' : ''}\n只讀以下本集原件；保留日期／來源口徑，舊稿不是實錄。方法讀固定 method ID 下現行方法，先讀有版本標頭的 app-card-rules.md、app-writing-rules.md、delivery-contract.md。週五固定單元：下週族群表態、每週台股大小事、大小事後來呢；盤後晚間正式選股尚未生成不當作已有。缺來源在自審列出，不補造交易／數字。\n\n## 最近兩集選定實錄\n${transcriptRows.map(row => '- ' + row).join('\n')}\n\n## 本次缺件（gaps）\n\n${coreGaps.length ? '**警告：核心研究缺件；16:30 到期僅交現有原件，以下未讀到，禁止補造。**\n' : '核心研究原件已齊；其他缺件不擋本次交料。\n'}${gaps.length ? gaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無'}\n\n${warnings.join('; ')}\n\n${index.join('\n')}\n\n盤後敘事資料夾 ID 14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz；上傳者須讀當週最新週評，填入原檔名及一句主命題，缺檔則列 gap，不猜內容。18:10 後由 Claude app 以當日官方資料補數並留下雙證。\n\n三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。\n`
   emit(`inbox/START-HERE-${episode.toUpperCase()}.md`, Buffer.from(note), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)
   manifest.method_candidates = []
-  if (methodRoot && !dryrun) for (const name of METHOD_FILES) {
-    const source = path.join(methodRoot, name)
+  if (methodRoot && !dryrun) for (const relative of METHOD_SOURCES) {
+    const name = path.basename(relative)
+    const source = path.join(methodRoot, relative)
     if (!fs.lstatSync(source).isFile() || fs.lstatSync(source).isSymbolicLink()) throw Error('METHOD_NOT_REGULAR_FILE')
     const raw = fs.readFileSync(source)
+    if (APP_METHOD_FILES.includes(name)) {
+      const [header] = raw.toString('utf8').split('\n')
+      if (!header.startsWith('<!-- jcv-method-version: ') || !header.endsWith(' -->')) throw Error('METHOD_VERSION_HEADER_MISSING: ' + name)
+      const meta = JSON.parse(header.slice('<!-- jcv-method-version: '.length, -4))
+      const body = raw.subarray(raw.indexOf(10) + 1)
+      if (!/^\d+\.\d+\.\d+$/.test(meta.version ?? '') || !/^[a-f0-9]{40}$/.test(meta.source_commit ?? '')
+        || meta.sha256_scope !== 'body_utf8_after_header_newline' || !body.length || meta.sha256 !== sha(body)) throw Error('METHOD_VERSION_HEADER_INVALID: ' + name)
+    }
     const target = path.join(out, 'method', name)
     fs.mkdirSync(path.dirname(target), { recursive: true })
     fs.writeFileSync(target, raw, { flag: 'wx', mode: 0o600 })

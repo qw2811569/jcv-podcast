@@ -1,3 +1,4 @@
+<!-- jcv-method-version: {"version":"0.8.0","source_commit":"e0317f41c25c674eb4bd7eb98617010e8c940978","sha256":"240a158e1b32c39580234634d083b08bd6054714f974af10a94fdce54c584c0e","sha256_scope":"body_utf8_after_header_newline"} -->
 # 寫稿入口交換區與三原件交付契約（Drive method 現行版）
 
 狀態：Drive 原檔往返已實測兩個方向——2026-10-28 VM 上傳、雲端 Claude 讀回 SHA 相同；2026-10-29 雲端 Claude 上傳、VM 讀回 SHA 相同。VM 週期放料沿 drive-cycle.py，程式收件沿既有 receive 路徑；自動化與自然排程是否已驗收須另查原件，交換區與交件方式不變。

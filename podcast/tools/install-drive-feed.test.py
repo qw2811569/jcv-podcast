@@ -9,7 +9,8 @@ FILES = ['podcast/tools/drive-cycle.py', 'podcast/tools/wait-drive-session.py',
     'podcast/tools/lib/drive-session/bridge-exec.mjs', 'podcast/tools/lib/drive-session/formal-reader.py',
     'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
     'deploy/systemd-user/jcv-podcast-drive-feed.service', 'deploy/systemd-user/jcv-podcast-drive-feed.timer',
-    *['podcast/'+n for n in ['editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md']]]
+    *['podcast/'+n for n in ['editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md']],
+    *['podcast/method/'+n for n in ['app-card-rules.md','app-writing-rules.md','delivery-contract.md']]]
 
 class InstallTest(unittest.TestCase):
     def test_pins_committed_bytes_survive_checkout_deletion_and_start_gate_rejects_drift(self):
@@ -44,6 +45,15 @@ class InstallTest(unittest.TestCase):
                 return 0
             repo.rename(base/'retired-checkout')
             self.assertEqual(gate(),0)
+            # Actual module load from the installed closure after source retirement.
+            result=subprocess.run(['node','--input-type=module','-e',
+                "const m=await import('./podcast/tools/prepare-drive-session.mjs');"
+                "if(m.METHOD_SOURCES.length!==8)process.exit(2);"],cwd=pinned,capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            for name in ['app-card-rules.md','app-writing-rules.md','delivery-contract.md']:
+                relative='podcast/method/'+name
+                self.assertEqual((pinned/relative).read_bytes(),(ROOT/relative).read_bytes())
+                self.assertTrue((pinned/relative).read_text().startswith('<!-- jcv-method-version: '))
             target=pinned/'podcast/tools/drive-cycle.py'
             target.chmod(0o644);target.write_text('drift')
             self.assertNotEqual(gate(),0)

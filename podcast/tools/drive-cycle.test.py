@@ -10,6 +10,51 @@ spec.loader.exec_module(m)
 
 
 class CycleTest(unittest.TestCase):
+    def test_method_preflight_reuses_same_raw_and_updates_same_id_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
+            candidates, files = [], []
+            for index, name in enumerate(('app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md')):
+                path = root / name
+                path.write_text('versioned rule ' + str(index))
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                candidates.append({'folder_id': folder, 'file_name': name, 'local_path': str(path),
+                                   'bytes': path.stat().st_size, 'sha256': digest, 'mime_type': 'text/markdown'})
+                files.append({'id': 'existing-' + str(index), 'name': name, 'parents': [folder],
+                              'mime_type': 'text/markdown', 'raw_sha256': digest if index == 0 else 'a' * 64})
+            manifest = {'method_candidates': candidates}
+            inventory = {'folder_id': folder, 'complete': True, 'files': files}
+            plan = m.plan_method_updates(manifest, inventory)
+            self.assertEqual([r['operation'] for r in plan['methods']], ['reuse', 'update', 'update'])
+            self.assertEqual([r['file_id'] for r in plan['methods']], [r['id'] for r in files])
+            self.assertEqual(plan['external_mutations'], 0)
+            for bad in [dict(inventory, complete=False), dict(inventory, files=files[:2]),
+                        dict(inventory, files=files + [files[0]])]:
+                with self.assertRaises(ValueError):
+                    m.plan_method_updates(manifest, bad)
+
+    def test_missing_remote_method_cli_stops_without_create(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = root / 'manifest.json'
+            folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
+            manifest.write_text(json.dumps({'method_candidates': [
+                {'folder_id': folder, 'file_name': 'app-card-rules.md'}]}))
+            inventory = root / 'inventory.json'
+            inventory.write_text(json.dumps({'folder_id': folder, 'complete': True, 'files': []}))
+            result = subprocess.run([sys.executable, str(Path(m.__file__)), '--method-update-manifest',
+                                     str(manifest), '--method-inventory', str(inventory)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+            receipt = json.loads(result.stdout)
+            self.assertEqual(receipt['status'], 'STOPPED')
+            self.assertEqual(receipt['external_mutations'], 0)
+            self.assertIn('METHOD_EXISTING_UNIQUE_REQUIRED', receipt['reason'])
+            self.assertEqual({p.name for p in root.iterdir()}, {'manifest.json', 'inventory.json'})
+            brief = (Path(m.ROOT) / 'deploy/briefs/podcast-drive-feed.md').read_text()
+            self.assertIn('--method-update-manifest {{MANIFEST}}', brief)
+            self.assertIn('非 exit0 即 STOP', brief)
+
     def test_replay_rejects_changed_bytes_before_upload_and_does_not_reset_intent(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

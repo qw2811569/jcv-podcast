@@ -10,6 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILL = Path('podcast/skills/desktop-writer')
+METHOD = Path('podcast/method')
 CHECK = ROOT / 'podcast/tools/check-desktop-writer-sources.py'
 PACK = ROOT / 'podcast/tools/package-desktop-writer.py'
 
@@ -20,7 +21,8 @@ class SkillSourcesTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         shutil.copytree(ROOT / SKILL, self.root / SKILL)
-        manifest = json.loads((self.root / SKILL / 'references/source-manifest.json').read_text())
+        shutil.copytree(ROOT / METHOD, self.root / METHOD)
+        manifest = json.loads((self.root / METHOD / 'source-manifest.json').read_text())
         for source in manifest.get('sources', {}):
             target = self.root / source
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -30,10 +32,91 @@ class SkillSourcesTest(unittest.TestCase):
         return subprocess.run(['python3', str(CHECK), '--root', str(self.root)], capture_output=True, text=True)
 
     def edit_manifest(self, edit):
-        p = self.root / SKILL / 'references/source-manifest.json'
+        p = self.root / METHOD / 'source-manifest.json'
         manifest = json.loads(p.read_text())
         edit(manifest)
         p.write_text(json.dumps(manifest, ensure_ascii=False))
+
+    def restamp(self, p):
+        header, body = p.read_bytes().split(b'\n', 1)
+        prefix = '<!-- jcv-method-version: '
+        meta = json.loads(header[len(prefix):-4])
+        meta['sha256'] = hashlib.sha256(body).hexdigest()
+        p.write_bytes((prefix + json.dumps(meta) + ' -->\n').encode() + body)
+
+    def test_shell_only_routes_and_fails_closed_without_remote_rules(self):
+        shell = (self.root / SKILL / 'SKILL.md').read_text()
+        self.assertLess(len(shell), 1600)
+        for name in ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md']:
+            self.assertIn(name, shell)
+        for required in ['規則未接線', '停止', 'source_commit', 'sha256', '每次開工重新讀 Drive', '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW']:
+            self.assertIn(required, shell)
+        for body in ['## 編輯方法', '## Notion 節目頁', '#F4EEE1', 'T86', '140px', '三方分工', 'R075']:
+            self.assertNotIn(body, shell)
+
+    def test_all_method_headers_have_machine_generated_metadata(self):
+        for name in ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md']:
+            raw = (self.root / METHOD / name).read_bytes()
+            header, body = raw.split(b'\n', 1)
+            meta = json.loads(header[len('<!-- jcv-method-version: '):-4])
+            self.assertEqual(meta['version'], '0.8.0')
+            self.assertRegex(meta['source_commit'], r'^[a-f0-9]{40}$')
+            self.assertEqual(meta['sha256'], hashlib.sha256(body).hexdigest())
+            self.assertEqual(meta['sha256_scope'], 'body_utf8_after_header_newline')
+
+    def test_missing_header_rejected_even_after_raw_hash_repin(self):
+        p = self.root / METHOD / 'app-card-rules.md'
+        p.write_bytes(p.read_bytes().split(b'\n', 1)[1])
+        self.edit_manifest(lambda m: m['method_sha256'].__setitem__(p.name, hashlib.sha256(p.read_bytes()).hexdigest()))
+        self.assertNotEqual(self.check().returncode, 0)
+
+    def test_rule_revision_does_not_change_shell_zip(self):
+        outputs = [self.root / 'before.zip', self.root / 'after.zip']
+        for index, output in enumerate(outputs):
+            if index:
+                p = self.root / METHOD / 'app-writing-rules.md'
+                p.write_text(p.read_text() + '\n規則更新測試。\n')
+                self.restamp(p)
+                self.edit_manifest(lambda m: m['method_sha256'].__setitem__(p.name, hashlib.sha256(p.read_bytes()).hexdigest()))
+            result = subprocess.run(['python3', str(PACK), '--root', str(self.root), '--output', str(output)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(outputs[0].read_bytes(), outputs[1].read_bytes())
+
+    def test_create_plan_is_offline_dry_run_only(self):
+        command = ['python3', str(ROOT / 'podcast/tools/plan-drive-method-create.py'), '--root', str(self.root)]
+        self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+        result = subprocess.run(command + ['--dry-run'], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        plan = json.loads(result.stdout)
+        self.assertEqual(plan['external_mutations'], 0)
+        self.assertEqual(len(plan['files']), 3)
+        for row in plan['files']:
+            raw = Path(row['local_path']).read_bytes()
+            self.assertEqual(row['bytes'], len(raw))
+            self.assertEqual(row['sha256'], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(row['folder_id'], '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW')
+
+    def test_stamp_requires_exact_committed_bodies_and_records_real_commit(self):
+        def git(*args):
+            return subprocess.check_output(['git', '-C', str(self.root), *args], stderr=subprocess.DEVNULL, text=True).strip()
+        git('init'); git('add', '.')
+        git('-c', 'user.name=fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'rules')
+        commit = git('rev-parse', 'HEAD')
+        command = ['python3', str(ROOT / 'podcast/tools/stamp-desktop-writer-methods.py'),
+                   '--root', str(self.root), '--write', '--version', '0.8.1']
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for name in ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md']:
+            meta = json.loads((self.root / METHOD / name).read_text().splitlines()[0][len('<!-- jcv-method-version: '):-4])
+            self.assertEqual(meta['source_commit'], commit)
+            self.assertEqual(meta['version'], '0.8.1')
+        changed = self.root / METHOD / 'delivery-contract.md'
+        changed.write_text(changed.read_text() + '\nUncommitted rule edit\n')
+        before = {p: p.read_bytes() for p in (self.root / METHOD).iterdir()}
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('RULE_BODY_NOT_COMMITTED', result.stdout)
+        self.assertEqual({p: p.read_bytes() for p in before}, before)
 
     def test_real_sources_pass(self):
         result = self.check()
@@ -54,28 +137,29 @@ class SkillSourcesTest(unittest.TestCase):
         self.assertNotEqual(self.check().returncode, 0)
 
     def test_changed_reference_rejected(self):
-        p = self.root / SKILL / 'references/app-card-rules.md'
+        p = self.root / METHOD / 'app-card-rules.md'
         p.write_text(p.read_text().replace('晚發照計分', '晚發不計分'))
         self.assertNotEqual(self.check().returncode, 0)
 
     def test_deleted_reference_binding_rejected_after_rehash(self):
-        rel = 'references/app-card-rules.md'
-        p = self.root / SKILL / rel
+        rel = 'app-card-rules.md'
+        p = self.root / METHOD / rel
         p.write_text(p.read_text().replace('## 照錄音口徑開獎與入帳（R075）', '## removed'))
-        self.edit_manifest(lambda m: m['sha256'].__setitem__(rel, hashlib.sha256(p.read_bytes()).hexdigest()))
+        self.restamp(p)
+        self.edit_manifest(lambda m: m['method_sha256'].__setitem__(rel, hashlib.sha256(p.read_bytes()).hexdigest()))
         self.assertNotEqual(self.check().returncode, 0)
 
     def test_unlisted_reference_rejected(self):
-        (self.root / SKILL / 'references/extra.md').write_text('unreviewed instructions')
+        (self.root / SKILL / 'extra.md').write_text('unreviewed instructions')
         self.assertNotEqual(self.check().returncode, 0)
 
     def test_version_mismatch_rejected_even_after_rehash(self):
         p = self.root / SKILL / 'SKILL.md'
-        p.write_text(p.read_text().replace('版本 0.7.1', '版本 0.7.2'))
+        p.write_text(p.read_text().replace('版本 0.8.0', '版本 0.8.1'))
         self.edit_manifest(lambda m: m['sha256'].__setitem__('SKILL.md', hashlib.sha256(p.read_bytes()).hexdigest()))
         self.assertNotEqual(self.check().returncode, 0)
 
-    def test_package_is_reproducible_and_root_has_only_skill_and_references(self):
+    def test_package_is_reproducible_and_contains_only_shell(self):
         outputs = [self.root / 'a.zip', self.root / 'b.zip']
         for output in outputs:
             result = subprocess.run(['python3', str(PACK), '--root', str(self.root), '--output', str(output)], capture_output=True, text=True)
@@ -83,11 +167,13 @@ class SkillSourcesTest(unittest.TestCase):
         self.assertEqual(outputs[0].read_bytes(), outputs[1].read_bytes())
         with zipfile.ZipFile(outputs[0]) as z:
             self.assertIn('SKILL.md', z.namelist())
-            self.assertTrue(all(n == 'SKILL.md' or n.startswith('references/') for n in z.namelist()))
+            self.assertEqual(z.namelist(), ['SKILL.md'])
+            checksum = outputs[0].with_suffix('.zip.sha256').read_text().split()[0]
+            self.assertEqual(checksum, hashlib.sha256(outputs[0].read_bytes()).hexdigest())
             self.assertEqual(z.read('SKILL.md'), (self.root / SKILL / 'SKILL.md').read_bytes())
 
     def test_drift_blocks_packaging(self):
-        p = self.root / SKILL / 'references/app-card-rules.md'
+        p = self.root / METHOD / 'app-card-rules.md'
         p.write_text('outdated rules')
         output = self.root / 'bad.zip'
         result = subprocess.run(['python3', str(PACK), '--root', str(self.root), '--output', str(output)], capture_output=True, text=True)

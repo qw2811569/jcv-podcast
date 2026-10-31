@@ -88,6 +88,38 @@ def validate_destinations(manifest):
                 raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE')
 
 
+def plan_method_updates(manifest, inventory):
+    """Plan existing-ID updates only from a complete, raw-readback inventory.
+
+    The uploader still performs the existing before/update/readback sequence.
+    This function has no transport and cannot create missing Drive files.
+    """
+    validate_destinations(manifest)
+    folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
+    if inventory.get('folder_id') != folder or inventory.get('complete') is not True \
+            or not isinstance(inventory.get('files'), list):
+        raise ValueError('METHOD_INVENTORY_INCOMPLETE')
+    plan = []
+    for expected in manifest.get('method_candidates', []):
+        name = expected['file_name']
+        found = [row for row in inventory['files'] if row.get('name') == name]
+        if len(found) != 1:
+            raise ValueError('METHOD_EXISTING_UNIQUE_REQUIRED: ' + name)
+        existing = found[0]
+        if not existing.get('id') or existing.get('parents') != [folder] \
+                or existing.get('mime_type') != expected['mime_type'] \
+                or not re.fullmatch(r'[a-f0-9]{64}', existing.get('raw_sha256', '')):
+            raise ValueError('METHOD_RAW_INVENTORY_INVALID: ' + name)
+        local = Path(expected['local_path'])
+        if local.is_symlink() or not local.is_file() or local.stat().st_size != expected['bytes'] \
+                or hashlib.sha256(local.read_bytes()).hexdigest() != expected['sha256']:
+            raise ValueError('METHOD_LOCAL_BYTES_DRIFT: ' + name)
+        plan.append({'file_name': name, 'file_id': existing['id'], 'folder_id': folder,
+                     'operation': 'reuse' if existing['raw_sha256'] == expected['sha256'] else 'update',
+                     'before_sha256': existing['raw_sha256'], 'sha256': expected['sha256']})
+    return {'status': 'PLANNED_EXISTING_IDS_ONLY', 'external_mutations': 0, 'methods': plan}
+
+
 def verify_upload_receipt(ready, delivered):
     if delivered.get('status') != 'DONE' or delivered.get('episode') != ready['episode'] \
             or delivered.get('source_manifest_sha256') != ready['manifest_sha256'] \
@@ -318,7 +350,22 @@ def main(argv=None):
     parser.add_argument('--expected-episode')
     parser.add_argument('--replay-manifest', type=Path)
     parser.add_argument('--replay-manifest-sha256')
+    parser.add_argument('--method-update-manifest', type=Path)
+    parser.add_argument('--method-inventory', type=Path)
     args = parser.parse_args(argv)
+    if args.method_update_manifest or args.method_inventory:
+        if not (args.method_update_manifest and args.method_inventory) or any((args.state_root, args.run_root,
+                args.verify_only, args.air_date, args.registry, args.source_root, args.expected_episode,
+                args.replay_manifest, args.replay_manifest_sha256)):
+            parser.error('method plan requires only --method-update-manifest and --method-inventory')
+        try:
+            result = plan_method_updates(json.loads(args.method_update_manifest.read_bytes()),
+                                         json.loads(args.method_inventory.read_bytes()))
+        except (ValueError, KeyError, OSError, TypeError) as error:
+            print(json.dumps({'status': 'STOPPED', 'reason': str(error), 'external_mutations': 0}))
+            return 3
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
     if bool(args.replay_manifest) != bool(args.replay_manifest_sha256):
         parser.error('replay requires manifest and exact SHA256 together')
     if args.verify_only and args.replay_manifest:
