@@ -6,6 +6,8 @@ ledger (including a new decision) requires human classification and re-pinning;
 hashes cannot establish that a paraphrase preserves the decision's meaning.
 """
 import argparse
+import datetime
+import subprocess
 import hashlib
 import json
 from pathlib import Path
@@ -46,8 +48,50 @@ def split_rule(raw):
     return metadata, body
 
 
+def verify_first_create_receipt(receipt):
+    if receipt.get('schema_version') != 'desktop-method-first-create/1' or not isinstance(receipt.get('files'), list):
+        raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
+    if receipt.get('status') == 'PENDING_CLAUDE_CREATION' and receipt['files'] == []:
+        return
+    if receipt.get('status') != 'CREATED' or len(receipt['files']) != len(RULE_FILES):
+        raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
+    names, ids = set(), set()
+    for row in receipt['files']:
+        if not isinstance(row, dict) or row.get('file_name') not in RULE_FILES \
+                or row['file_name'] in names or not re.fullmatch(r'[A-Za-z0-9_-]+', row.get('file_id', '')) \
+                or row['file_id'] in ids or row.get('folder_id') != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' \
+                or type(row.get('bytes')) is not int or row['bytes'] < 1 \
+                or not re.fullmatch(r'[a-f0-9]{64}', row.get('sha256', '')) \
+                or not isinstance(row.get('created_by'), str) or not row['created_by'].strip():
+            raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
+        try:
+            created = datetime.datetime.fromisoformat(row.get('created_at', ''))
+            if created.tzinfo is None or created.utcoffset() is None:
+                raise ValueError('timezone required')
+        except (ValueError, TypeError):
+            raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
+        names.add(row['file_name']); ids.add(row['file_id'])
+
+
+def verify_source_commit(root, name, metadata):
+    # Exported release trees have no Git database. In a checkout, an unverifiable
+    # object is a failure, never a reason to silently skip the provenance check.
+    git = subprocess.run(['git', '-C', str(root), 'rev-parse', '--show-toplevel'],
+                         capture_output=True, text=True)
+    if git.returncode:
+        return
+    relative = str(METHOD / name)
+    result = subprocess.run(['git', '-C', str(root), 'show', metadata['source_commit'] + ':' + relative],
+                            capture_output=True)
+    original = result.stdout
+    body = original.partition(b'\n')[2] if original.startswith(HEADER.encode()) else original
+    if result.returncode or digest(body) != metadata['sha256']:
+        raise ValueError('METHOD_SOURCE_COMMIT_BODY_MISMATCH: ' + relative)
+
+
 def verify(root):
     skill = root / SKILL
+    verify_first_create_receipt(json.loads(read_inside(root, str(METHOD / 'first-create-receipt.json'))))
     manifest = json.loads(read_inside(root, str(MANIFEST)))
     if manifest.get('schema_version') != 'desktop-writer-sources/2':
         raise ValueError('unsupported source-manifest schema')
@@ -68,6 +112,7 @@ def verify(root):
         raise ValueError('Skill version differs from source-manifest')
     for name in RULE_FILES:
         metadata, _ = split_rule(read_inside(root / METHOD, name))
+        verify_source_commit(root, name, metadata)
         if metadata['version'] != manifest['method_version']:
             raise ValueError('method version differs from source-manifest')
     if LEDGER not in manifest['sources']:

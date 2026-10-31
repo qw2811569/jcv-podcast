@@ -6,6 +6,7 @@ import argparse
 import datetime
 import fcntl
 import hashlib
+import importlib.util
 import json
 import os
 import subprocess
@@ -16,6 +17,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 NODE = 'node'
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
+METHOD_FOLDER = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
+OPTIONAL_NEW_METHODS = {'app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md'}
+
+
+def native_drive():
+    # Reuse the existing read-only Apps transport; never add a second Drive route.
+    spec = importlib.util.spec_from_file_location('drive_native_adapter',
+        Path(__file__).parent / 'lib/drive-native-adapter.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.NativeDrive()
+
 
 
 def slot_for(now, completed_slots=()):
@@ -99,10 +112,17 @@ def plan_method_updates(manifest, inventory):
     if inventory.get('folder_id') != folder or inventory.get('complete') is not True \
             or not isinstance(inventory.get('files'), list):
         raise ValueError('METHOD_INVENTORY_INCOMPLETE')
-    plan = []
+    plan, gaps = [], []
     for expected in manifest.get('method_candidates', []):
         name = expected['file_name']
+        local = Path(expected['local_path'])
+        if local.is_symlink() or not local.is_file() or local.stat().st_size != expected['bytes'] \
+                or hashlib.sha256(local.read_bytes()).hexdigest() != expected['sha256']:
+            raise ValueError('METHOD_LOCAL_BYTES_DRIFT: ' + name)
         found = [row for row in inventory['files'] if row.get('name') == name]
+        if not found and name in OPTIONAL_NEW_METHODS:
+            gaps.append({'file_name': name, 'reason': '規則未接線：Drive method 缺檔，等 Claude 首次建立'})
+            continue
         if len(found) != 1:
             raise ValueError('METHOD_EXISTING_UNIQUE_REQUIRED: ' + name)
         existing = found[0]
@@ -110,14 +130,83 @@ def plan_method_updates(manifest, inventory):
                 or existing.get('mime_type') != expected['mime_type'] \
                 or not re.fullmatch(r'[a-f0-9]{64}', existing.get('raw_sha256', '')):
             raise ValueError('METHOD_RAW_INVENTORY_INVALID: ' + name)
-        local = Path(expected['local_path'])
-        if local.is_symlink() or not local.is_file() or local.stat().st_size != expected['bytes'] \
-                or hashlib.sha256(local.read_bytes()).hexdigest() != expected['sha256']:
-            raise ValueError('METHOD_LOCAL_BYTES_DRIFT: ' + name)
         plan.append({'file_name': name, 'file_id': existing['id'], 'folder_id': folder,
                      'operation': 'reuse' if existing['raw_sha256'] == expected['sha256'] else 'update',
-                     'before_sha256': existing['raw_sha256'], 'sha256': expected['sha256']})
-    return {'status': 'PLANNED_EXISTING_IDS_ONLY', 'external_mutations': 0, 'methods': plan}
+                     'before_sha256': existing['raw_sha256'], 'sha256': expected['sha256'],
+                     'before_path': existing.get('before_path')})
+    return {'status': 'PLANNED_EXISTING_IDS_ONLY', 'external_mutations': 0,
+            'methods': plan, 'method_gaps': gaps}
+
+
+def check_methods(manifest, evidence_root):
+    """Read actual native metadata/raw bytes, then plan; no model-supplied hashes."""
+    validate_destinations(manifest)
+    candidates = manifest.get('method_candidates', [])
+    inventory = {'folder_id': METHOD_FOLDER, 'complete': True, 'files': []}
+    if candidates:
+        drive = native_drive()
+        try:
+            # NativeDrive rejects bounded/full/incomplete listings instead of guessing completeness.
+            listing = drive.listing(METHOD_FOLDER)
+            if listing.get('next_page_token') or not isinstance(listing.get('files'), list):
+                raise ValueError('METHOD_INVENTORY_INCOMPLETE')
+            names = {row['file_name'] for row in candidates}
+            for row in listing['files']:
+                name = row.get('name', row.get('title'))
+                if name not in names:
+                    continue
+                meta = drive.metadata(row['id'])
+                if meta.get('id') != row['id'] or meta.get('name', meta.get('title')) != name \
+                        or meta.get('parent_ids') != [METHOD_FOLDER] or meta.get('mime_type') != 'text/markdown':
+                    raise ValueError('METHOD_RAW_INVENTORY_INVALID: ' + name)
+                raw = drive.raw(meta)
+                digest = hashlib.sha256(raw).hexdigest()
+                # Address saved bytes by their digest, never a remote name/path.
+                before = Path(evidence_root) / 'method-before' / digest
+                before.parent.mkdir(parents=True, exist_ok=True)
+                before.write_bytes(raw)
+                inventory['files'].append({'id': meta['id'], 'name': name, 'parents': meta['parent_ids'],
+                    'mime_type': meta['mime_type'], 'raw_sha256': digest, 'before_path': str(before.resolve())})
+        finally:
+            drive.close()
+    root = Path(evidence_root)
+    root.mkdir(parents=True, exist_ok=True)
+    (root / 'method-inventory.json').write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + '\n')
+    plan = plan_method_updates(manifest, inventory)
+    (root / 'method-plan.json').write_text(json.dumps(plan, ensure_ascii=False, indent=2) + '\n')
+    return plan
+
+
+def preflight_upload(ready):
+    manifest_path = Path(ready['manifest'])
+    raw = manifest_path.read_bytes()
+    if manifest_path.is_symlink() or hashlib.sha256(raw).hexdigest() != ready['manifest_sha256']:
+        raise ValueError('MANIFEST_CHANGED_BEFORE_METHOD_CHECK')
+    manifest = json.loads(raw)
+    root = manifest_path.resolve().parent
+    plan = check_methods(manifest, root)
+    if plan['method_gaps']:
+        manifest['method_gaps'] = plan['method_gaps']
+        notes = [row for row in manifest['files'] if row.get('source') == 'generated routing note']
+        if len(notes) != 1:
+            raise ValueError('METHOD_GAPS_ROUTING_NOTE_REQUIRED')
+        note = notes[0]
+        source = Path(note['local_path'])
+        note_raw = source.read_bytes()
+        if source.is_symlink() or len(note_raw) != note['bytes'] or hashlib.sha256(note_raw).hexdigest() != note['sha256']:
+            raise ValueError('METHOD_GAPS_ROUTING_NOTE_DRIFT')
+        extra = '\n\n## method_gaps：規則未接線\n' + '\n'.join(
+            '- ' + gap['file_name'] + '：' + gap['reason'] for gap in plan['method_gaps']) + '\n研究原料與 packet 照常交付；app 需等規則接線才製作。\n'
+        updated = note_raw + extra.encode()
+        target = root / 'START-HERE-method-checked.md'
+        target.write_bytes(updated)
+        note.update(local_path=str(target), bytes=len(updated), sha256=hashlib.sha256(updated).hexdigest())
+        # Keep the preparation's original manifest and five-field packet bytes intact.
+        manifest_path = root / 'method-checked-upload-manifest.json'
+        raw = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
+        manifest_path.write_bytes(raw)
+    return {**ready, 'manifest': str(manifest_path), 'manifest_sha256': hashlib.sha256(raw).hexdigest(),
+            'method_plan': plan, 'method_plan_path': str(root / 'method-plan.json')}
 
 
 def verify_upload_receipt(ready, delivered):
@@ -158,6 +247,9 @@ def verify_upload_receipt(ready, delivered):
             note = local.read_text()
             if not (('當週最新週評檔名：' in note and '一句主命題：' in note) or '週評缺件：' in note):
                 raise ValueError('NARRATIVE_SOURCE_OR_GAP_MISSING')
+            if original.get('method_gaps') and ('規則未接線' not in note or any(
+                    gap['file_name'] not in note for gap in original['method_gaps'])):
+                raise ValueError('METHOD_GAPS_ROUTING_NOTE_MISSING')
         if not local.is_file() or hashlib.sha256(local.read_bytes()).hexdigest() != after['sha256'] \
                 or local.stat().st_size != after['bytes']:
             raise ValueError('LOCAL_FINAL_BYTES_DRIFT')
@@ -168,16 +260,25 @@ def verify_upload_receipt(ready, delivered):
                 or not witness.get('drive_id') or witness['drive_id'] in seen:
             raise ValueError('DRIVE_READBACK_INCOMPLETE')
         seen.add(witness['drive_id'])
+    plan = ready.get('method_plan', {'methods': [], 'method_gaps': []})
+    if original.get('method_candidates') and 'method_plan' not in ready:
+        raise ValueError('METHOD_PREFLIGHT_REQUIRED')
+    if delivered.get('method_gaps', []) != plan['method_gaps'] or original.get('method_gaps', []) != plan['method_gaps']:
+        raise ValueError('METHOD_GAPS_RECEIPT_MISMATCH')
+    selected = {row['file_name']: row for row in plan['methods']}
+    expected_methods = [row for row in original.get('method_candidates', []) if row['file_name'] in selected]
     methods = delivered.get('verified_methods')
-    if not isinstance(methods, list) or len(methods) != len(original.get('method_candidates', [])):
+    if not isinstance(methods, list) or len(methods) != len(expected_methods):
         raise ValueError('METHOD_READBACK_INCOMPLETE')
-    for expected, witness in zip(original.get('method_candidates', []), methods):
+    for expected, witness in zip(expected_methods, methods):
         method_path = Path(expected['local_path'])
         if method_path.is_symlink() or not method_path.is_file() \
                 or len(method_path.read_bytes()) != expected['bytes'] \
                 or hashlib.sha256(method_path.read_bytes()).hexdigest() != expected['sha256']:
             raise ValueError('METHOD_LOCAL_BYTES_DRIFT')
-        if witness.get('file_name') != expected['file_name'] or witness.get('bytes') != expected['bytes'] \
+        if witness.get('file_id') != selected[expected['file_name']]['file_id'] \
+                or witness.get('before_sha256') != selected[expected['file_name']]['before_sha256'] \
+                or witness.get('file_name') != expected['file_name'] or witness.get('bytes') != expected['bytes'] \
                 or witness.get('sha256') != expected['sha256'] or witness.get('readback_sha256') != expected['sha256']:
             raise ValueError('METHOD_READBACK_INCOMPLETE')
     packet = final['files'][-1]
@@ -234,6 +335,7 @@ def execute_once(state_root, key, identity, prepare, upload):
             if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
                 return save({'status': 'STOPPED', **identity,
                              'reason': ready.get('reason', 'preparation did not return a ready packet'), 'preparation': ready})
+            ready = preflight_upload(ready)
             save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'preparation': ready})
             delivered = upload(ready)
             if delivered.get('status') != 'DONE' or delivered.get('episode') != ready.get('episode'):
@@ -351,17 +453,16 @@ def main(argv=None):
     parser.add_argument('--replay-manifest', type=Path)
     parser.add_argument('--replay-manifest-sha256')
     parser.add_argument('--method-update-manifest', type=Path)
-    parser.add_argument('--method-inventory', type=Path)
     args = parser.parse_args(argv)
-    if args.method_update_manifest or args.method_inventory:
-        if not (args.method_update_manifest and args.method_inventory) or any((args.state_root, args.run_root,
+    if args.method_update_manifest:
+        if any((args.state_root, args.run_root,
                 args.verify_only, args.air_date, args.registry, args.source_root, args.expected_episode,
                 args.replay_manifest, args.replay_manifest_sha256)):
-            parser.error('method plan requires only --method-update-manifest and --method-inventory')
+            parser.error('method plan requires only --method-update-manifest')
         try:
-            result = plan_method_updates(json.loads(args.method_update_manifest.read_bytes()),
-                                         json.loads(args.method_inventory.read_bytes()))
-        except (ValueError, KeyError, OSError, TypeError) as error:
+            result = check_methods(json.loads(args.method_update_manifest.read_bytes()),
+                                   args.method_update_manifest.resolve().parent)
+        except (ValueError, KeyError, OSError, TypeError, RuntimeError) as error:
             print(json.dumps({'status': 'STOPPED', 'reason': str(error), 'external_mutations': 0}))
             return 3
         print(json.dumps(result, ensure_ascii=False))
@@ -435,7 +536,8 @@ def main(argv=None):
             receipt = attempt_dir / 'upload-receipt.json'
             brief = attempt_dir / 'brief.md'
             values = {'{{MANIFEST}}': str(manifest), '{{MANIFEST_SHA256}}': packet['manifest_sha256'],
-                      '{{EPISODE}}': packet['episode'], '{{RECEIPT}}': str(receipt)}
+                      '{{EPISODE}}': packet['episode'], '{{RECEIPT}}': str(receipt),
+                      '{{METHOD_PLAN}}': packet['method_plan_path']}
             body = source
             for marker, value in values.items():
                 if marker not in body:

@@ -6,8 +6,8 @@
   },
   "sources": {
     "podcast/decisions/owner-rulings.jsonl": "416a605940dc1e7491bf201479ac01fe3a84e64c05c0a1c956e03b00a20ae115",
-    "podcast/editorial-method.md": "7349c783ec633857cceb84f91ca8894bd106f2e7a2cc0a5087dde06224de2973",
-    "podcast/card-format-system.md": "b6a26e1624e04b1cd82843080213044224df217cf3343b058ab7125d104dccab",
+    "podcast/editorial-method.md": "d3862475aaf4578ae8ddc33cad4fd4b5a7192a4e2b249c25f456d983a4ac4af7",
+    "podcast/card-format-system.md": "cfc0b78bbd4024fafd88906736dc0ba4b7b73c029a800af50113db4f5171ad4d",
     "podcast/ep-planning-checklist.md": "9c0508e3479a8e389154f281eeb331deb223219ed839f7e005379490c6a52001",
     "podcast/tools/episode-types.json": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
     "podcast/tools/lib/weekly-taiwan-watch.mjs": "1a77dcd083699001e94926f0abc2f963a8725c2926b80b29c92ddb2adb2a6046",

@@ -103,7 +103,7 @@ class SkillSourcesTest(unittest.TestCase):
         git('-c', 'user.name=fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'rules')
         commit = git('rev-parse', 'HEAD')
         command = ['python3', str(ROOT / 'podcast/tools/stamp-desktop-writer-methods.py'),
-                   '--root', str(self.root), '--write', '--version', '0.8.1']
+                   '--root', str(self.root), '--write', '--version', '0.8.1', '--source-commit', commit]
         result = subprocess.run(command, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         for name in ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md']:
@@ -117,6 +117,64 @@ class SkillSourcesTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('RULE_BODY_NOT_COMMITTED', result.stdout)
         self.assertEqual({p: p.read_bytes() for p in before}, before)
+
+    def test_stamp_cli_requires_source_commit_and_is_idempotent_across_commits(self):
+        def git(*args):
+            return subprocess.check_output(['git', '-C', str(self.root), *args], stderr=subprocess.DEVNULL, text=True).strip()
+        git('init'); git('add', '.')
+        git('-c', 'user.name=fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'body')
+        commit = git('rev-parse', 'HEAD')
+        command = ['python3', str(ROOT / 'podcast/tools/stamp-desktop-writer-methods.py'),
+                   '--root', str(self.root), '--write', '--version', '0.8.0']
+        missing = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(missing.returncode, 0)
+        command += ['--source-commit', commit]
+        first = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        before = {p.name: p.read_bytes() for p in (self.root / METHOD).iterdir()}
+        git('add', '.'); git('-c', 'user.name=fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'stamp')
+        second = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertEqual(before, {p.name: p.read_bytes() for p in (self.root / METHOD).iterdir()})
+
+    def test_checker_rejects_false_source_commit_even_with_valid_local_hashes(self):
+        def git(*args):
+            return subprocess.check_output(['git', '-C', str(self.root), *args], stderr=subprocess.DEVNULL, text=True).strip()
+        p = self.root / METHOD / 'app-card-rules.md'
+        original = p.read_bytes()
+        p.write_bytes(b'different committed body\n')
+        git('init'); git('add', '.')
+        git('-c', 'user.name=fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'different body')
+        wrong_commit = git('rev-parse', 'HEAD')
+        header, body = original.split(b'\n', 1)
+        prefix = '<!-- jcv-method-version: '
+        meta = json.loads(header[len(prefix):-4]); meta['source_commit'] = wrong_commit
+        p.write_bytes((prefix + json.dumps(meta) + ' -->\n').encode() + body)
+        self.edit_manifest(lambda m: m['method_sha256'].__setitem__(p.name, hashlib.sha256(p.read_bytes()).hexdigest()))
+        result = self.check()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('METHOD_SOURCE_COMMIT', result.stdout)
+
+    def test_first_create_receipt_pending_shell_and_complete_schema_validation(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('checker', CHECK)
+        checker = importlib.util.module_from_spec(spec); spec.loader.exec_module(checker)
+        receipt = json.loads((self.root / METHOD / 'first-create-receipt.json').read_text())
+        self.assertEqual(receipt['status'], 'PENDING_CLAUDE_CREATION')
+        self.assertEqual(receipt['files'], [])
+        checker.verify_first_create_receipt(receipt)
+        folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
+        rows = [{'file_name': name, 'file_id': 'id-' + str(i), 'folder_id': folder, 'bytes': 11,
+                 'sha256': 'a' * 64, 'created_by': 'Claude / Drive connector', 'created_at': '2026-11-01T02:00:00+08:00'}
+                for i, name in enumerate(['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md'])]
+        complete = {'schema_version': receipt['schema_version'], 'status': 'CREATED', 'files': rows}
+        checker.verify_first_create_receipt(complete)
+        for key in rows[0]:
+            bad = json.loads(json.dumps(complete)); del bad['files'][0][key]
+            with self.subTest(key=key), self.assertRaises(ValueError): checker.verify_first_create_receipt(bad)
+        for field, value in [('folder_id', 'other'), ('bytes', 0), ('created_at', 'yesterday'), ('sha256', 'bad')]:
+            bad = json.loads(json.dumps(complete)); bad['files'][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError): checker.verify_first_create_receipt(bad)
 
     def test_real_sources_pass(self):
         result = self.check()

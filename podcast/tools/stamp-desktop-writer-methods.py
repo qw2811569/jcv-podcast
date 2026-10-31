@@ -26,6 +26,8 @@ def body_of(raw):
 def stamp(root, version, source_commit):
     if not re.fullmatch(r'\d+\.\d+\.\d+', version):
         raise ValueError('INVALID_METHOD_VERSION')
+    if not re.fullmatch(r'[a-f0-9]{40}', source_commit):
+        raise ValueError('EXACT_SOURCE_COMMIT_REQUIRED')
     commit = subprocess.check_output(['git', '-C', str(root), 'rev-parse', source_commit + '^{commit}'], text=True).strip()
     manifest = json.loads(checker.read_inside(root, str(checker.MANIFEST)))
     rendered = {}
@@ -56,7 +58,7 @@ def main():
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument('--write', action='store_true', required=True)
     parser.add_argument('--version', required=True)
-    parser.add_argument('--source-commit', default='HEAD')
+    parser.add_argument('--source-commit', required=True, help='Exact commit containing the reviewed rule bodies; never defaults to HEAD')
     args = parser.parse_args()
     try:
         print(json.dumps(stamp(args.root, args.version, args.source_commit), ensure_ascii=False))

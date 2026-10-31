@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FILES = ['podcast/tools/drive-cycle.py', 'podcast/tools/wait-drive-session.py',
     'podcast/tools/read-drive-formal-inputs.mjs', 'podcast/tools/prepare-drive-session.mjs',
     'podcast/tools/lib/drive-session/bridge-exec.mjs', 'podcast/tools/lib/drive-session/formal-reader.py',
+    'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
     'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
     'deploy/systemd-user/jcv-podcast-drive-feed.service', 'deploy/systemd-user/jcv-podcast-drive-feed.timer',
     *['podcast/'+n for n in ['editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md']],
@@ -49,6 +50,13 @@ class InstallTest(unittest.TestCase):
             result=subprocess.run(['node','--input-type=module','-e',
                 "const m=await import('./podcast/tools/prepare-drive-session.mjs');"
                 "if(m.METHOD_SOURCES.length!==8)process.exit(2);"],cwd=pinned,capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            # Load both read-only transport modules from the installed tree without
+            # constructing a client, contacting Drive or reading host credentials.
+            result=subprocess.run([sys.executable, '-c',
+                "import runpy; runpy.run_path('podcast/tools/lib/drive-native-adapter.py'); "
+                "runpy.run_path('podcast/tools/lib/drive-session/readonly-apps-client.py')"],
+                cwd=pinned,capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
             for name in ['app-card-rules.md','app-writing-rules.md','delivery-contract.md']:
                 relative='podcast/method/'+name
