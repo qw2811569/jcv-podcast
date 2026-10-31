@@ -63,26 +63,28 @@ function previousFriday(podcastDir, airDate, target) {
 
 const sha256 = raw => crypto.createHash('sha256').update(raw).digest('hex')
 // Explicit host-local paths only. These are receipts, never credentials or inferred runtime roots.
-function original(file) {
+function original(file, roots) {
   if (typeof file !== 'string' || !path.isAbsolute(file)) throw Error('PREFLIGHT_ABSOLUTE_PATH_REQUIRED')
-  for (let cursor = file; ; cursor = path.dirname(cursor)) {
-    if (fs.lstatSync(cursor, { throwIfNoEntry: false })?.isSymbolicLink()) throw Error('PREFLIGHT_SYMLINK_PATH')
-    if (cursor === path.dirname(cursor)) break
-  }
-  const stat = fs.statSync(file)
+  const resolved = fs.realpathSync(file)
+  if (!roots.some(root => {
+    const relative = path.relative(fs.realpathSync(root), resolved)
+    return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative)
+  })) throw Error('PREFLIGHT_OUTSIDE_APPROVED_ROOT')
+  const stat = fs.statSync(resolved)
   if (!stat.isFile() || stat.size > 1024 * 1024) throw Error('PREFLIGHT_REGULAR_SMALL_ORIGINAL_REQUIRED')
-  return fs.readFileSync(file)
+  return fs.readFileSync(resolved)
 }
 function appInputs(podcastDir, target, airDate, config, ownerAsks, codeIssues, notes) {
   const app = { candidate: 'UNKNOWN', canonical: 'UNVERIFIED', owner_dependency: 'UNKNOWN', canonical_gate: 'NOT_RUN' }
   // Missing canonical files cannot tell us whether the app conversation already confirmed a fact.
   try {
-    const raw = original(config.ownerDependencyPath), receipt = JSON.parse(raw)
+    const roots = [path.dirname(config.ownerDependencyPath)]
+    const raw = original(config.ownerDependencyPath, roots), receipt = JSON.parse(raw)
     if (receipt.schema !== 'recording-owner-dependency/v1' || receipt.episode !== target.episodeArg
       || receipt.air_date !== airDate || !['CONFIRMED', 'MISSING'].includes(receipt.status)
       || !/^[a-f0-9]{64}$/u.test(receipt.source?.sha256 ?? '')
-      || sha256(original(receipt.source?.path)) !== receipt.source.sha256
-      || (receipt.status === 'MISSING' && !receipt.question?.trim())) throw Error('PREFLIGHT_OWNER_RECEIPT_INVALID')
+      || sha256(original(receipt.source?.path, roots)) !== receipt.source.sha256
+      || (receipt.status === 'MISSING' && (typeof receipt.question !== 'string' || !receipt.question.trim()))) throw Error('PREFLIGHT_OWNER_RECEIPT_INVALID')
     app.owner_dependency = receipt.status
     app.owner_evidence = { path: config.ownerDependencyPath, sha256: sha256(raw), source: { path: receipt.source.path, sha256: receipt.source.sha256 } }
     if (receipt.status === 'MISSING') ownerAsks.push(receipt.question.trim())
@@ -90,7 +92,8 @@ function appInputs(podcastDir, target, airDate, config, ownerAsks, codeIssues, n
     codeIssues.push('Claude app 本人依賴 UNKNOWN：缺同集、同播出日且綁原件 SHA 的確認收據；由 Code／Claude 核既有對話，不因缺 holdings-source.md 重問本人。')
   }
   try {
-    const raw = original(config.candidateStatePath), state = JSON.parse(raw)
+    const roots = [path.resolve(config.candidateStatePath, '../../..')]
+    const raw = original(config.candidateStatePath, roots), state = JSON.parse(raw)
     if (state.status !== 'DELIVERED' || state.episode !== target.episodeArg || !Number.isSafeInteger(state.revision)
       || state.revision < 0 || path.basename(config.candidateStatePath) !== 'delivery-state.json'
       || state.candidate_path !== path.dirname(config.candidateStatePath)
@@ -101,17 +104,17 @@ function appInputs(podcastDir, target, airDate, config, ownerAsks, codeIssues, n
       const newer = /^r(0|[1-9]\d*)$/u.exec(name)
       if (newer && Number(newer[1]) > state.revision) {
         const file = path.join(parent, name, 'delivery-state.json')
-        if (fs.existsSync(file) && JSON.parse(original(file)).status === 'DELIVERED') throw Error('PREFLIGHT_STALE_CANDIDATE')
+        if (fs.existsSync(file) && JSON.parse(original(file, roots)).status === 'DELIVERED') throw Error('PREFLIGHT_STALE_CANDIDATE')
       }
     }
     let same = true
     for (const [name, canonical] of [['broadcast-script.md', 'draft.md'], ['title-and-description.md', 'title-and-description.md']]) {
-      const bytes = original(path.join(state.candidate_path, name)), row = state.sources?.[name]
+      const bytes = original(path.join(state.candidate_path, name), roots), row = state.sources?.[name]
       if (sha256(bytes) !== row?.sha256 || bytes.length !== row.bytes) throw Error('PREFLIGHT_CANDIDATE_DRIFT')
       const file = path.join(podcastDir, target.episodeArg, canonical)
-      if (!fs.existsSync(file) || !original(file).equals(bytes)) same = false
+      if (!fs.existsSync(file) || !original(file, [podcastDir]).equals(bytes)) same = false
     }
-    if (!original(config.candidateStatePath).equals(raw)) throw Error('PREFLIGHT_CANDIDATE_DRIFT')
+    if (!original(config.candidateStatePath, roots).equals(raw)) throw Error('PREFLIGHT_CANDIDATE_DRIFT')
     app.candidate = state.complete === true ? 'CANDIDATE_ONLY' : 'PARTIAL_CANDIDATE'
     app.revision = state.revision
     app.canonical = same ? 'PRESENT_UNVERIFIED' : 'NOT_ADOPTED'
@@ -132,8 +135,7 @@ export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, no
   const notes = []
   let writer, config
   try { writer = recordingNotionWriter(podcastDir); config = readLocalConfiguration(podcastDir) }
-  catch { return { status: 'CODE_ACTION_REQUIRED', episode: target.episodeArg, owner_asks: [],
-    code_issues: ['錄前 host-local writer 設定讀不到或無效，未推定本人缺件。'], notes, checked_at: now.toISOString() } }
+  catch { writer = 'legacy'; config = {} }
   const app = writer === 'claude-app' ? appInputs(podcastDir, target, airDate, config.recordingPreflight ?? {}, ownerAsks, codeIssues, notes) : null
 
   // 1. 本人要回答的：這段期間有沒有新交易（build-cowork-brief 的 holdings_source 必備輸入）。

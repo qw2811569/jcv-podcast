@@ -82,7 +82,7 @@ export function classifyLaneResult(lane, result = {}) {
   if (lane === 'preflight') {
     if (status === 'OWNER_INPUT_REQUIRED') {
       return { lane, episode, status, kind: 'blocked', owner: '本人（錄前確認）',
-        missing: list([...list(result.owner_asks), ...list(result.code_issues)]), next: result.writer === 'claude-app'
+        missing: list([...list(result.owner_asks), ...(result.writer === 'claude-app' ? list(result.code_issues) : [])]), next: result.writer === 'claude-app'
           ? '只回覆這份同集收據明列的待答項目；已確認事項沿既有 app 對話，不要求另建 canonical 持倉檔。'
           : '回覆 Claude 後由 Claude 建 holdings-source.md；不用等到下午盤後才被問。' }
     }
@@ -350,22 +350,37 @@ function writeState(file, value) {
 // All notification writers enter here, including the isolated worker and health alerts.
 // Never steal a lock by age/PID. A killed sender leaves its pending receipt and lock for owner review.
 const NOTIFY_LOCK_WAIT_MS = 15_000
-async function withNotifyLock(file, fn) {
+async function withNotifyLock(file, fn, until = performance.now() + NOTIFY_LOCK_WAIT_MS) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
-  const until = performance.now() + NOTIFY_LOCK_WAIT_MS
   let fd
   while (fd === undefined) {
     try { fd = fs.openSync(file, 'wx', 0o600) }
     catch (error) {
       if (error.code !== 'EEXIST') throw error
       if (performance.now() >= until) throw Error('NOTIFY_LOCK_BUSY')
-      await new Promise(resolve => setTimeout(resolve, 20))
+      await new Promise(resolve => setTimeout(resolve, Math.min(20, Math.max(1, until - performance.now()))))
+      if (performance.now() >= until) throw Error('NOTIFY_LOCK_BUSY')
     }
   }
   try { fs.writeFileSync(fd, `${process.pid}\n`); return await fn() }
   finally { fs.closeSync(fd); fs.unlinkSync(file) }
 }
 const keyLock = (p, key) => path.join(p.dir, 'locks', digest(key) + '.lock')
+const heldAlertFile = (p, key, signature) => path.join(p.dir, 'held-alerts', digest({ key, signature }) + '.json')
+function holdNotification(p, key, signature, now, error) {
+  const file = heldAlertFile(p, key, signature)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  let fd
+  try { fd = fs.openSync(file, 'wx', 0o600) }
+  catch (cause) { if (cause.code !== 'EEXIST') throw cause }
+  const alertRequired = fd !== undefined
+  if (alertRequired) {
+    try { fs.writeFileSync(fd, JSON.stringify({ key, signature, error, at: now.toISOString() }) + '\n'); fs.fsyncSync(fd) }
+    finally { fs.closeSync(fd) }
+  }
+  return { action: 'held', key, signature, outcome: 'unknown', error,
+    semantics: outcomeSemantics('unknown'), alert_required: alertRequired }
+}
 async function savePrimary(p, key, record) {
   // Global state.json merge is protected separately; unrelated lane transports can run in parallel.
   return withNotifyLock(path.join(p.dir, 'state.lock'), () => {
@@ -426,9 +441,14 @@ function readRecord(file) {
 
 async function notifySecondary(args) {
   const file = secondaryStateFile(args.podcastDir, `${args.key}#${args.channel}`)
-  return withNotifyLock(`${file}.lock`, () => sendSecondary(args))
+  const until = performance.now() + Math.min(SECONDARY_DEADLINE_MS, args.deadlineMs)
+  return withNotifyLock(`${file}.lock`, () => {
+    const remaining = until - performance.now()
+    if (remaining <= 0) throw Error('NOTIFY_LOCK_BUSY')
+    return sendSecondary({ ...args, until })
+  }, until)
 }
-async function sendSecondary({ p, podcastDir, key, lane, event, message, signature, now, channel, transport, deadlineMs }) {
+async function sendSecondary({ p, podcastDir, key, lane, event, message, signature, now, channel, transport, until }) {
   const secondaryKey = `${key}#${channel}`
   const file = secondaryStateFile(podcastDir, secondaryKey)
   const prior = readRecord(file)
@@ -450,10 +470,14 @@ async function sendSecondary({ p, podcastDir, key, lane, event, message, signatu
   writeState(file, { key: secondaryKey, lane, episode: event.episode, signature, outcome: 'pending',
     semantics: outcomeSemantics('pending'), at: now.toISOString() })
   let timer
-  const deadline = new Promise(resolve => { timer = setTimeout(resolve, deadlineMs, { outcome: 'failed', error: 'SECONDARY_DEADLINE' }) })
+  const remaining = until - performance.now()
+  const deadline = new Promise(resolve => { timer = setTimeout(resolve, Math.max(0, remaining), { outcome: 'failed', error: 'SECONDARY_DEADLINE' }) })
   let sent
   // 逾時後晚回的結果不覆寫；未知結果保留原件，由 owner 核對後處理，不自動重送同 signature。
-  try { sent = await Promise.race([Promise.resolve().then(() => transport(message)), deadline]) } catch { sent = { outcome: 'failed', error: 'TRANSPORT_THREW' } } finally { clearTimeout(timer) }
+  try {
+    sent = remaining <= 0 ? { outcome: 'unknown', error: 'SECONDARY_DEADLINE' }
+      : await Promise.race([Promise.resolve().then(() => transport(message)), deadline])
+  } catch { sent = { outcome: 'failed', error: 'TRANSPORT_THREW' } } finally { clearTimeout(timer) }
   const outcome = transportOutcome(sent)
   const record = { key: secondaryKey, lane, episode: event.episode, status: event.status, signature, outcome, channel,
     error: ['failed', 'unknown'].includes(outcome) ? secondaryError(sent?.error) : null, semantics: outcomeSemantics(outcome),
@@ -511,6 +535,77 @@ function launchSecondary(args, entry) {
 // 等目前所有背景送出結束（測試，或日後需要在結束前確定送完的呼叫端用）。
 export async function settleSecondaries() {
   while (inflight.size) await Promise.allSettled([...inflight.values()])
+}
+
+// Operator-only recovery; the timer/send path never calls these functions.
+function recoveryTarget({ podcastDir, key, scope = 'primary', channel }) {
+  if (typeof podcastDir !== 'string' || !path.isAbsolute(podcastDir)
+    || !/^[A-Za-z0-9:_-]{1,200}$/u.test(key ?? '') || !['primary', 'secondary', 'state'].includes(scope)
+    || (scope === 'secondary' && !/^[A-Za-z0-9_-]{1,80}$/u.test(channel ?? ''))) throw Error('RECOVERY_INVALID_TARGET')
+  const p = paths(podcastDir)
+  const file = scope === 'secondary' ? secondaryStateFile(podcastDir, `${key}#${channel}`) : p.state
+  const lock = scope === 'state' ? path.join(p.dir, 'state.lock')
+    : scope === 'secondary' ? `${file}.lock` : keyLock(p, `primary:${key}`)
+  return { p, file, lock, recordKey: scope === 'secondary' ? `${key}#${channel}` : key, scope }
+}
+function lockOwner(file) {
+  if (!fs.existsSync(file)) return null
+  if (!fs.lstatSync(file).isFile() || fs.statSync(file).size > 64) throw Error('RECOVERY_INVALID_LOCK')
+  const raw = fs.readFileSync(file, 'utf8'), pid = Number(raw.trim())
+  if (!Number.isSafeInteger(pid) || pid <= 0) throw Error('RECOVERY_INVALID_LOCK_PID')
+  let state = 'alive'
+  try { process.kill(pid, 0) } catch (error) { state = error.code === 'ESRCH' ? 'dead' : 'unknown' }
+  return { pid, state, raw }
+}
+const recoveryRecord = target => target.scope === 'secondary' ? readRecord(target.file) : readState(target.file)[target.recordKey] ?? null
+export function inspectNotificationRecovery(args) {
+  const target = recoveryTarget(args), record = recoveryRecord(target), owner = lockOwner(target.lock)
+  // Deliberately omit message text, environment and transport configuration.
+  return { key: target.recordKey, scope: target.scope, lock: target.lock,
+    owner: owner ? { pid: owner.pid, state: owner.state } : null,
+    record: record ? { signature: record.signature, outcome: record.outcome, error: record.error ?? null,
+      semantics: record.semantics, at: record.at } : null }
+}
+export async function recoverNotification(args) {
+  const target = recoveryTarget(args), { p, scope } = target, key = args.key
+  if (args.quiesced !== true) throw Error('RECOVERY_QUIESCED_REQUIRED')
+  if (!['release-lock', 'ack-unknown'].includes(args.action)) throw Error('RECOVERY_INVALID_ACTION')
+  if (!path.isAbsolute(args.evidence ?? '') || !fs.lstatSync(args.evidence).isFile()
+    || fs.statSync(args.evidence).size > 1024 * 1024) throw Error('RECOVERY_EVIDENCE_REQUIRED')
+  const evidence = { path: args.evidence, sha256: crypto.createHash('sha256').update(fs.readFileSync(args.evidence)).digest('hex') }
+  const id = crypto.randomUUID(), audit = path.join(p.dir, 'recovery', `${id}.json`)
+  const base = { schema: 'notification-recovery/v1', id, key: target.recordKey, scope,
+    action: args.action, evidence, at: new Date().toISOString(), operator_pid: process.pid }
+  fs.mkdirSync(path.dirname(audit), { recursive: true })
+  if (args.action === 'release-lock') {
+    const owner = lockOwner(target.lock)
+    if (!owner || owner.pid !== args.expectedPid || owner.state !== 'dead') throw Error('RECOVERY_LOCK_NOT_CONFIRMED_DEAD')
+    const stat = fs.lstatSync(target.lock), before = recoveryRecord(target)
+    writeState(audit, { ...base, phase: 'PREPARED', before, lock_pid: owner.pid })
+    const current = fs.lstatSync(target.lock)
+    if (stat.ino !== current.ino || stat.dev !== current.dev || fs.readFileSync(target.lock, 'utf8') !== owner.raw) throw Error('RECOVERY_LOCK_CHANGED')
+    fs.unlinkSync(target.lock)
+    writeState(audit, { ...base, phase: 'APPLIED', before, lock_pid: owner.pid })
+    return { action: 'lock_released', audit, key: target.recordKey }
+  }
+  if (scope === 'state' || !/^[a-f0-9]{64}$/u.test(args.signature ?? '')
+    || !['accepted', 'not-accepted'].includes(args.resolution)) throw Error('RECOVERY_INVALID_ACK')
+  const acknowledge = () => {
+    const before = recoveryRecord(target)
+    if (!before || before.signature !== args.signature || !uncertain(before)
+      || (scope === 'secondary' && before.key !== target.recordKey)) throw Error('RECOVERY_RECORD_MISMATCH')
+    const outcome = args.resolution === 'accepted' ? 'sent' : 'failed'
+    const after = { ...before, outcome, error: outcome === 'sent' ? null : 'OPERATOR_CONFIRMED_NOT_ACCEPTED',
+      semantics: outcomeSemantics(outcome), failed_sends: 0, at: base.at, recovery_id: id }
+    writeState(audit, { ...base, phase: 'PREPARED', before, after })
+    if (scope === 'secondary') writeState(target.file, after)
+    else { const state = readState(p.state); state[key] = after; writeState(p.state, state) }
+    writeState(audit, { ...base, phase: 'APPLIED', before, after })
+    return { action: 'unknown_acknowledged', key: target.recordKey, outcome, audit }
+  }
+  // No waiting and no stealing: a live/reused PID or any remaining lock blocks recovery.
+  return withNotifyLock(target.lock, () => scope === 'secondary' ? acknowledge()
+    : withNotifyLock(path.join(p.dir, 'state.lock'), acknowledge, performance.now()), performance.now())
 }
 
 // 同 process 先依 key 排隊，跨 process 由通知層自己的 key lock 序列化；
@@ -575,8 +670,15 @@ export async function notifyLaneResult({ podcastDir, lane, result, now = new Dat
       let onStart
       const started = new Promise(resolve => { onStart = resolve })
       const primary = sendPrimary({ p, key, lane, event, message, signature, now, transport, onStart })
-      await Promise.race([started, primary])
-      for (const entry of channels) launchSecondary({ p, podcastDir, key, lane, event, message, signature, now, deadlineMs: secondaryDeadlineMs }, entry)
+        .then(value => value.action === 'send_unknown' ? holdNotification(p, key, signature, now, 'SEND_UNKNOWN') : value)
+        .catch(error => {
+          if (error.message === 'NOTIFY_LOCK_BUSY') return holdNotification(p, key, signature, now, 'NOTIFY_LOCK_BUSY')
+          throw error
+        })
+      const start = await Promise.race([started, primary])
+      if (start?.error !== 'NOTIFY_LOCK_BUSY') {
+        for (const entry of channels) launchSecondary({ p, podcastDir, key, lane, event, message, signature, now, deadlineMs: secondaryDeadlineMs }, entry)
+      }
       return await primary
     })
   } catch (error) {
@@ -589,11 +691,13 @@ export function episodeHintFromRegistry(podcastDir) {
   try { return loadEpisodeContract({ podcastDir, episodeArg: 'auto' }).episodeArg } catch { return null }
 }
 
-// 「已回報」＝這次真的送出（或停用中如實記錄），或同狀態先前已送出；失敗、ignored、失敗達上限都不算。
+// tick 的告警責任已處理：接受／停用已回報，或 held 的首次通用告警已要求過。
+// held 仍是 unknown，不改成 sent，也不宣稱本人已讀。
 export const notifyReported = n => (n?.action === 'notified' && (n.outcome === undefined || ['sent', 'disabled'].includes(n.outcome)))
   || (n?.action === 'deduped' && ['sent', 'disabled'].includes(n.outcome))
+  || (n?.action === 'held' && n.outcome === 'unknown' && n.alert_required === false)
 
-// tick 出口碼：卡關 lane 全都已回報＝4（shell 不再發通用警示）；
+// tick 出口碼：卡關 lane 全都已回報／held 告警已要求過＝4（shell 不再發通用警示）；
 // 已完成卻沒送達或卡關沒回報＝3（shell 發通用警示）。
 export function tickExitCode(results, reported) {
   const stuck = Object.entries(results).filter(([lane, r]) => ['blocked', 'missed'].includes(classifyLaneResult(lane, r)?.kind)

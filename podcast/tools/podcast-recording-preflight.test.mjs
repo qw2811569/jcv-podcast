@@ -151,3 +151,54 @@ test('real candidate delivery remains candidate-only; drift, newer revision and 
   fs.writeFileSync(ownerSource,'source drift');
   assert.equal(inspect().app.owner_dependency,'UNKNOWN');assert.deepEqual(inspect().owner_asks,[]);
 });
+
+test('writer config read failure preserves the complete legacy preflight', t => {
+  const root = appMode(fixture(t)); t.after(() => fs.rmSync(root, {recursive:true,force:true}));
+  const dir = path.join(root, 'podcast');
+  fs.writeFileSync(path.join(root, '.podcast-local.json'), '{broken');
+  fs.unlinkSync(path.join(dir, 'ep58/event-forward-register.json'));
+  const result = inspectRecordingPreflight({podcastDir:dir,now:thursdayNight,freeBytes:1});
+  assert.equal(result.writer, 'legacy');
+  assert.equal(result.status, 'OWNER_INPUT_REQUIRED');
+  assert.equal(result.owner_asks.length, 1);
+  assert.ok(result.code_issues.some(x => x.includes('event-forward-register.json')));
+  assert.ok(result.code_issues.some(x => x.includes('低於 5 GiB')));
+});
+
+function ownerFixture(t) {
+  const root = appMode(fixture(t)); t.after(() => fs.rmSync(root,{recursive:true,force:true}));
+  const dir = path.join(root, 'podcast'), file = path.join(dir, 'owner.json'), source = path.join(dir, 'owner.txt');
+  fs.writeFileSync(source, 'Synthetic original, not an owner approval.');
+  const receipt = {schema:'recording-owner-dependency/v1',episode:'ep60',air_date:'2026-10-02',status:'MISSING',question:'Synthetic question',
+    source:{path:source,sha256:crypto.createHash('sha256').update(fs.readFileSync(source)).digest('hex')}};
+  const save = () => fs.writeFileSync(file, JSON.stringify(receipt)); save();
+  fs.writeFileSync(path.join(root, '.podcast-local.json'), JSON.stringify({recordingNotionWriter:'claude-app',recordingPreflight:{ownerDependencyPath:file}}));
+  return {root,dir,file,source,receipt,save,inspect:() => inspectRecordingPreflight({podcastDir:dir,now:thursdayNight,freeBytes:big})};
+}
+
+test('owner receipt symlink escaping the approved root is rejected', t => {
+  const f = ownerFixture(t), outside = path.join(f.root, 'outside.json');
+  fs.renameSync(f.file, outside); fs.symlinkSync(outside, f.file);
+  assert.equal(f.inspect().app.owner_dependency, 'UNKNOWN');
+  assert.deepEqual(f.inspect().owner_asks, []);
+});
+
+test('owner original larger than 1MiB is rejected even with matching SHA', t => {
+  const f = ownerFixture(t); fs.writeFileSync(f.source, Buffer.alloc(1024 * 1024 + 1, 'x'));
+  f.receipt.source.sha256 = crypto.createHash('sha256').update(fs.readFileSync(f.source)).digest('hex'); f.save();
+  assert.equal(f.inspect().app.owner_dependency, 'UNKNOWN');
+  assert.deepEqual(f.inspect().owner_asks, []);
+});
+
+test('MISSING with an empty question stays UNKNOWN and never asks owner', t => {
+  const f = ownerFixture(t); f.receipt.question = ' \n '; f.save();
+  assert.equal(f.inspect().app.owner_dependency, 'UNKNOWN');
+  assert.deepEqual(f.inspect().owner_asks, []);
+});
+
+test('symlink ancestor resolving within approved root is accepted', t => {
+  const f = ownerFixture(t), alias = path.join(f.root, 'podcast-alias'); fs.symlinkSync(f.dir, alias);
+  fs.writeFileSync(path.join(f.root, '.podcast-local.json'), JSON.stringify({recordingNotionWriter:'claude-app',recordingPreflight:{ownerDependencyPath:path.join(alias,'owner.json')}}));
+  assert.equal(f.inspect().app.owner_dependency, 'MISSING');
+  assert.deepEqual(f.inspect().owner_asks, ['Synthetic question']);
+});

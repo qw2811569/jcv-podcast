@@ -248,6 +248,33 @@ test('次要通道永不回來：最多等 secondaryDeadlineMs；逾時後才回
   assert.equal(secondaryState(root)['cards:ep56#telegram'].failed_sends, 0, '未知結果不盲目重試')
 })
 
+test('secondary deadline includes lock waiting and preserves the existing lock', async t => {
+  const root=fixture(t), file=secondaryStateFile(root,'cards:ep56#telegram');
+  fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(`${file}.lock`,`${process.pid}\n`);
+  let calls=0;
+  const start=performance.now();
+  await notifyLaneResult({podcastDir:root,lane:'cards',result:CARDS_DONE,transport:recorder().transport,
+    secondaries:[{channel:'telegram',transport:async()=>{calls++;return {outcome:'sent'}}}],secondaryDeadlineMs:60});
+  await settleSecondaries();
+  assert.ok(performance.now()-start<1000,'lock wait consumes the same deadline');
+  assert.equal(calls,0);assert.ok(fs.existsSync(`${file}.lock`));
+  assert.equal(fs.existsSync(file),false,'no pending receipt when transport never started');
+});
+
+test('secondary lock delay leaves only the remaining transport budget', async t => {
+  const root=fixture(t), file=secondaryStateFile(root,'cards:ep56#telegram');
+  fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(`${file}.lock`,`${process.pid}\n`);
+  const timer=setTimeout(()=>fs.unlinkSync(`${file}.lock`),150);t.after(()=>clearTimeout(timer));
+  let calls=0;
+  const start=performance.now();
+  await notifyLaneResult({podcastDir:root,lane:'cards',result:CARDS_DONE,transport:recorder().transport,
+    secondaries:[{channel:'telegram',transport:()=>{calls++;return new Promise(()=>{})}}],secondaryDeadlineMs:250});
+  await settleSecondaries();
+  assert.equal(calls,1);assert.ok(performance.now()-start<375,'lock wait and transport share one deadline');
+  assert.equal(JSON.parse(fs.readFileSync(file)).error,'SECONDARY_DEADLINE');
+  assert.equal(JSON.parse(fs.readFileSync(file)).outcome,'unknown');
+});
+
 test('六次失敗後改每小時重送：59 分不送、61 分送，送成就停', async (t) => {
   const root = fixture(t)
   const tg = fakeSecondary(['failed', 'failed', 'failed', 'failed', 'failed', 'failed', 'sent'])
