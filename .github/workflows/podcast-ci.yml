@@ -8,6 +8,11 @@ on:
     branches: [main, migration/podcast-standalone-20261007]
     paths:
       - 'deploy/**'
+      - 'podcast/skills/**'
+      - 'podcast/decisions/owner-rulings.jsonl'
+      - 'podcast/*-method.md'
+      - 'podcast/card-format-system.md'
+      - 'podcast/ep-planning-checklist.md'
       - 'podcast/tools/**'
       - 'podcast/tests/**'
       - 'scripts/ci/**'
@@ -17,6 +22,11 @@ on:
   pull_request:
     paths:
       - 'deploy/**'
+      - 'podcast/skills/**'
+      - 'podcast/decisions/owner-rulings.jsonl'
+      - 'podcast/*-method.md'
+      - 'podcast/card-format-system.md'
+      - 'podcast/ep-planning-checklist.md'
       - 'podcast/tools/**'
       - 'podcast/tests/**'
       - 'scripts/ci/**'
@@ -48,6 +58,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Claude app Skill authority drift and package regressions
+        run: |
+          python3 podcast/tools/check-desktop-writer-sources.py
+          python3 podcast/tools/check-desktop-writer-sources.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install Chromium for the real browser regressions
         run: npx --no-install playwright install chromium
