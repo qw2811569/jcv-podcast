@@ -79,3 +79,43 @@ test('T36 a one-byte candidate drift reports receipt version mismatch instead of
   assert.notEqual(result.source_version.script_sha256, expected)
   assert.equal(f.receipt.files[0].sha256, expected, 'received receipt is not rewritten')
 })
+
+test('root structure checks actually run when their dependencies exist', t => {
+  const f = candidate(t)
+  fs.mkdirSync(path.join(f.podcastDir, 'tools'))
+  fs.copyFileSync(new URL('./episode-types.json', import.meta.url), path.join(f.podcastDir, 'tools/episode-types.json'))
+  fs.writeFileSync(path.join(f.podcastDir, 'episode-registry.json'), JSON.stringify({ schema_version: 1,
+    active_episode: 'ep67', episodes: { ep67: { episode: 67, air_date: '2026-10-28', weekday: 'wed', slot_type: 'wed',
+      previous_published_episode: 'ep66', status: 'in_production', exception: null } } }))
+  f.script = 'synthetic malformed three-section structure'; bind(f)
+  const result = diagnoseDriveCandidate(f), check = result.checks.find(c => c.name === 'writing-structure')
+  assert.equal(check.status, 'WARN')
+  assert.ok(check.findings.some(finding => finding.includes('heading')))
+  fs.writeFileSync(path.join(f.podcastDir, 'episode-registry.json'), 'invalid json')
+  assert.equal(diagnoseDriveCandidate(f).checks.find(c => c.name === 'writing-structure').status, 'ERROR')
+})
+
+test('T36 Notion stays UNKNOWN without evidence and declarations never certify native same-version', t => {
+  const f = candidate(t), original = diagnoseDriveCandidate(f)
+  assert.equal(original.notion_version.status, 'UNKNOWN')
+  const declaration = { page_id: 'synthetic-page', declared_by: 'synthetic app',
+    declared_at: '2026-10-31T20:00:00+08:00', source_version: original.source_version }
+  const declared = diagnoseDriveCandidate({ ...f, notionEvidence: { kind: 'APP_DECLARATION', declaration } })
+  assert.equal(declared.notion_version.status, 'APP_DECLARED')
+  assert.equal(declared.notion_version.matches_candidate, true)
+  assert.equal(declared.notion_version.native_verified, false)
+  const mismatch = diagnoseDriveCandidate({ ...f, notionEvidence: { kind: 'APP_DECLARATION',
+    declaration: { ...declaration, source_version: { ...original.source_version, revision: 3 } } } })
+  assert.equal(mismatch.notion_version.matches_candidate, false)
+  assert.equal(mismatch.checks.find(c => c.name === 'notion-reading-version').status, 'ERROR')
+  const file = path.join(f.podcastDir, 'owner-readback.json'), raw = Buffer.from('{"synthetic":"owner readback; no native proof"}')
+  fs.writeFileSync(file, raw)
+  const notionEvidence = { kind: 'OWNER_READBACK', declaration, readback: { path: file, sha256: sha(raw), bytes: raw.length } }
+  assert.equal(diagnoseDriveCandidate({ ...f, notionEvidence }).notion_version.status, 'OWNER_READBACK_RECORDED')
+  fs.appendFileSync(file, '\n')
+  assert.equal(diagnoseDriveCandidate({ ...f, notionEvidence }).checks.find(c => c.name === 'notion-reading-version').status, 'ERROR')
+  fs.unlinkSync(file)
+  const missing = diagnoseDriveCandidate({ ...f, notionEvidence }).checks.find(c => c.name === 'notion-reading-version')
+  assert.equal(missing.status, 'NOT_RUN')
+  assert.deepEqual(missing.missing_dependency, [file])
+})

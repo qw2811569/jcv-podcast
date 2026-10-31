@@ -108,7 +108,7 @@ test('a newer delivered revision makes an older candidate stale', t => {
   const f = setup(t)
   const newer = path.join(f.root, 'candidates', 'ep67', 'r3')
   fs.mkdirSync(newer)
-  fs.writeFileSync(path.join(newer, 'delivery-state.json'), JSON.stringify({ status: 'DELIVERED' }))
+  fs.writeFileSync(path.join(newer, 'delivery-state.json'), JSON.stringify({ status: 'DELIVERED', complete: true }))
   assert.equal(inspectDriveCandidateHandoff({ statePath: f.statePath, podcastDir: f.podcastDir, ...f.gates }).status,
     'STALE_CANDIDATE')
   assert.deepEqual(f.calls, [])
@@ -138,4 +138,67 @@ test('matching binding still fails when original bind-recording verifier rejects
   const result = inspectDriveCandidateHandoff({ statePath: f.statePath, podcastDir: f.podcastDir,
     ...f.gates, verifyBinding: () => ({ ok: false, reason: 'BIND_RECORDING_VERIFY_FAILED' }) })
   assert.equal(result.status, 'BINDING_BLOCKED')
+})
+
+test('newer partial does not invalidate the older complete canonical handoff', t => {
+  const f = setup(t), newer = path.join(f.root, 'candidates', 'ep67', 'r3')
+  fs.mkdirSync(newer)
+  fs.writeFileSync(path.join(newer, 'delivery-state.json'), JSON.stringify({ status: 'DELIVERED', complete: false }))
+  assert.equal(inspectDriveCandidateHandoff({ ...f, ...f.gates }).status, 'RECORDING_READY')
+})
+
+test('partial candidate without an explicit recorded reading binding never enters canonical gates', t => {
+  const f = setup(t), state = JSON.parse(fs.readFileSync(f.statePath))
+  state.complete = false
+  delete state.sources['candidate-review.md']
+  fs.unlinkSync(path.join(f.candidateDir, 'candidate-review.md'))
+  fs.writeFileSync(f.statePath, JSON.stringify(state))
+  assert.equal(inspectDriveCandidateHandoff({ ...f, ...f.gates }).status, 'PARTIAL_CANDIDATE')
+  assert.deepEqual(f.calls, [])
+})
+
+test('T37 real binding verifies the explicitly declared reading version without certifying different canonical', async t => {
+  const f = setup(t), { spawnSync } = await import('node:child_process')
+  const tools = path.join(f.podcastDir, 'tools')
+  fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
+  for (const rel of ['bind-recording.mjs', 'lib/recording-adaptation-chain.mjs', 'lib/recording-text-correction-chain.mjs',
+    'lib/bound-method-snapshots.mjs', 'lib/bound-method-snapshots-read.mjs', 'lib/bound-method-roles.mjs']) {
+    fs.copyFileSync(path.join(import.meta.dirname, rel), path.join(tools, rel))
+  }
+  fs.writeFileSync(path.join(f.podcastDir, 'card-format-system.md'), 'synthetic canonical card format\n')
+  const epDir = path.join(f.podcastDir, 'ep67'), reading = path.join(epDir, 'reading', 'r2')
+  fs.mkdirSync(reading, { recursive: true })
+  const state = JSON.parse(fs.readFileSync(f.statePath)), artifacts = {}
+  for (const [role, name] of [['script', 'broadcast-script.md'], ['title', 'title-and-description.md']]) {
+    fs.copyFileSync(path.join(f.candidateDir, name), path.join(reading, name))
+    artifacts[role] = { rel: `reading/r2/${name}`, sha256: state.sources[name].sha256, bytes: state.sources[name].bytes }
+  }
+  fs.writeFileSync(path.join(reading, 'reading-receipt.json'), JSON.stringify({ schema: 'podcast-reading-receipt/v1',
+    episode: 'ep67', revision: 2, provenance: 'OWNER_READING_DECLARATION', read_by: 'synthetic owner',
+    read_at: '2026-10-31T20:00:00+08:00', artifacts }))
+  fs.writeFileSync(path.join(epDir, 'audio.mp3'), 'synthetic audio, not an actual recording')
+  fs.writeFileSync(path.join(epDir, 'draft.md'), 'different canonical')
+  const bound = spawnSync(process.execPath, [path.join(tools, 'bind-recording.mjs'), 'ep67', '--audio', 'audio.mp3',
+    '--reading-receipt', 'reading/r2/reading-receipt.json'], { encoding: 'utf8' })
+  assert.equal(bound.status, 0, bound.stderr)
+  const before = fs.readFileSync(path.join(epDir, 'recording-binding.json'))
+  const gates = { checkStaged: () => assert.fail('different canonical cannot be certified'),
+    checkReady: () => assert.fail('reading binding cannot certify recording-ready') }
+  const result = inspectDriveCandidateHandoff({ ...f, ...gates })
+  assert.equal(result.status, 'RECORDED_READING_BOUND')
+  assert.equal(result.canonical_recording_ready.status, 'NOT_RUN')
+  assert.equal(result.binding.status, 'VERIFIED')
+  const cli = path.join(import.meta.dirname, 'check-drive-candidate-handoff.mjs')
+  const argv = [cli, '--state', f.statePath, '--podcast-dir', f.podcastDir]
+  assert.equal(spawnSync(process.execPath, argv, { encoding: 'utf8' }).status, 2, 'mechanical reading evidence cannot pass the default canonical CLI')
+  assert.equal(spawnSync(process.execPath, [...argv, '--verify-reading'], { encoding: 'utf8' }).status, 0)
+  const newer = path.join(f.root, 'candidates', 'ep67', 'r3')
+  fs.cpSync(f.candidateDir, newer, { recursive: true })
+  fs.writeFileSync(path.join(newer, 'delivery-state.json'), JSON.stringify({ ...state, revision: 3, candidate_path: newer }))
+  assert.equal(inspectDriveCandidateHandoff({ ...f, ...gates }).status, 'RECORDED_READING_BOUND')
+  assert.equal(inspectDriveCandidateHandoff({ ...f, statePath: path.join(newer, 'delivery-state.json'), ...gates }).status,
+    'BINDING_VERSION_MISMATCH')
+  fs.appendFileSync(path.join(reading, 'broadcast-script.md'), 'drift')
+  assert.equal(inspectDriveCandidateHandoff({ ...f, ...gates }).status, 'BINDING_BLOCKED')
+  assert.deepEqual(fs.readFileSync(path.join(epDir, 'recording-binding.json')), before)
 })

@@ -39,20 +39,24 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
   podcastDir, candidateRoot, readIdentity, save = async () => {}, diagnose = diagnoseDriveCandidate }) {
   if (!/^ep[1-9]\d*$/u.test(episode ?? '') || !Number.isSafeInteger(revision) || revision < 0) fail('IDENTITY_INVALID')
   if (receipt?.episode !== episode || receipt.revision !== revision || !Array.isArray(receipt.files)) fail('RECEIPT_IDENTITY')
-  const reason = selection?.selection_reason
-  const newer = selection?.revisions?.filter(row => row.revision > revision)
-  if (selection?.episode !== episode || !['LATEST_COMPLETE', 'OLDER_COMPLETE_NEWER_INCOMPLETE'].includes(reason)
-    || selection.selected_revision !== revision || selection.latest_complete_revision !== revision
-    || !Number.isSafeInteger(selection.latest_seen_revision) || selection.latest_seen_revision < revision
-    || !Array.isArray(newer) || newer.some(row => row.complete)
-    || (reason === 'LATEST_COMPLETE' && (selection.latest_seen_revision !== revision || newer.length))
-    || (reason === 'OLDER_COMPLETE_NEWER_INCOMPLETE'
-      && (selection.latest_seen_revision <= revision || !newer.some(row => row.revision === selection.latest_seen_revision)))) {
-    fail('LATEST_COMPLETE_REQUIRED')
-  }
+  const selected = selection?.revisions?.filter(r => r.revision === revision)
+  if (selected?.length !== 1 || selected[0].receipt !== receiptPath) fail('SELECTION_RECEIPT_MISMATCH')
+  if (selection.revisions.some(row => !Number.isSafeInteger(row.revision) || row.revision < 0
+    || typeof row.complete !== 'boolean' || row.revision > selection.latest_seen_revision)
+    || new Set(selection.revisions.map(row => row.revision)).size !== selection.revisions.length
+    || !selection.revisions.some(row => row.revision === selection.latest_seen_revision)) fail('SELECTION_RECEIPT_MISMATCH')
+  const partial = selected[0].complete === false && receipt.complete === false
+  const complete = selection.revisions.filter(row => row.complete === true)
+  const maximum = complete.length ? Math.max(...complete.map(row => row.revision)) : null
+  const reason = selection.selection_reason
+  if (selection.episode !== episode || !Number.isSafeInteger(selection.latest_seen_revision)
+    || selection.latest_seen_revision < revision
+    || selection.latest_complete_revision !== maximum || selection.selected_revision !== maximum
+    || (selection.warnings ?? []).some(w => /AMBIGUOUS|WRONG_PARENT|NOT_ANCHORED/u.test(w))
+    || (maximum === null ? reason !== 'NO_UNAMBIGUOUS_COMPLETE_REVISION'
+      : reason !== (maximum === selection.latest_seen_revision ? 'LATEST_COMPLETE' : 'OLDER_COMPLETE_NEWER_INCOMPLETE'))
+    || (!partial && (selected[0].complete !== true || revision !== maximum))) fail('LATEST_COMPLETE_REQUIRED')
   safe(receiptPath); safe(podcastDir); safe(candidateRoot)
-  const selected = selection.revisions?.filter(r => r.revision === revision)
-  if (selected?.length !== 1 || selected[0].receipt !== receiptPath || selected[0].complete !== true) fail('SELECTION_RECEIPT_MISMATCH')
   if (!isDeepStrictEqual(JSON.parse(bytes(receiptPath)), receipt)) fail('RECEIPT_DRIFT')
   const receiptRaw = bytes(receiptPath)
   const root = fs.realpathSync(podcastDir), target = safe(path.join(candidateRoot, episode, 'r'+revision))
@@ -62,6 +66,8 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
   for (const row of receipt.files) {
     if (!names.includes(row.name) || originals.has(row.name) || !/^[a-f0-9]{64}$/u.test(row.sha256 ?? '')
       || !Number.isSafeInteger(row.bytes) || row.bytes < 0 || !/^[A-Za-z0-9_-]+$/u.test(row.driveId ?? '')) fail('RECEIPT_FILE_INVALID')
+    if (partial && (path.dirname(row.path) !== path.dirname(receiptPath)
+      || (receipt.warnings ?? []).some(w => /CROSS_REVISION|PARENT|AMBIGUOUS/u.test(w)))) fail('PARTIAL_REVISION_MISMATCH')
     const raw = bytes(row.path)
     if (raw.length !== row.bytes || sha(raw) !== row.sha256) fail('SOURCE_DRIFT')
     originals.set(row.name, raw)
@@ -96,19 +102,26 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
     }
     const statePath = safe(path.join(target, 'delivery-state.json'))
     const prior = fs.existsSync(statePath) ? JSON.parse(bytes(statePath)) : null
-    if (prior && (prior.signature !== signature || prior.episode !== episode || prior.revision !== revision)) fail('ACK_SOURCE_MISMATCH')
+    const upgrading = prior?.status === 'DELIVERED' && prior.complete === false
+      && originals.size === 3 && receipt.complete === true
+      && Object.entries(prior.sources ?? {}).every(([name, row]) => isDeepStrictEqual(row, sources[name]))
+    if (prior && ((!upgrading && prior.signature !== signature) || prior.episode !== episode || prior.revision !== revision)) fail('ACK_SOURCE_MISMATCH')
+    if (prior?.complete === true && receipt.complete !== true) fail('COMPLETE_REVISION_REGRESSED')
     const episodeRoot = safe(path.join(candidateRoot, episode))
     for (const entry of fs.readdirSync(episodeRoot, { withFileTypes: true })) {
       const match = /^r(0|[1-9]\d*)$/u.exec(entry.name)
       if (!match || Number(match[1]) <= revision) continue
       const newerStatePath = safe(path.join(episodeRoot, entry.name, 'delivery-state.json'))
-      if (fs.existsSync(newerStatePath) && JSON.parse(bytes(newerStatePath)).status === 'DELIVERED') fail('STALE_REVISION')
+      if (fs.existsSync(newerStatePath)) {
+        const newer = JSON.parse(bytes(newerStatePath))
+        if (newer.status === 'DELIVERED' && newer.complete === true) fail('STALE_REVISION')
+      }
     }
     // An old page-writing checkpoint cannot be treated as a receive-only acknowledgement.
     const legacyNotionPath = safe(path.join(candidateRoot, episode, 'notion-delivery-state.json'))
     if (prior?.notion || fs.existsSync(legacyNotionPath)) fail('LEGACY_NOTION_STATE_PRESENT')
     await check(true)
-    if (prior?.status === 'DELIVERED') return prior
+    if (prior?.status === 'DELIVERED' && !upgrading) return prior
     let state = prior ?? { status: 'PENDING', episode, revision, signature }
     const persist = async next => { await check(true); durable(statePath, next); state = next; await save(next) }
     const script = new TextDecoder('utf-8', { fatal: true }).decode(originals.get(names[0]))
@@ -117,18 +130,24 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
     let diagnostics
     try { diagnostics = await diagnose({ receipt, script, titleText, podcastDir: root }) }
     catch (error) {
-      diagnostics = { source_version: sourceVersion, warnings: [], checks: [{ name: 'candidate-diagnostics', status: 'ERROR',
+      diagnostics = { source_version: sourceVersion, notion_version: { status: 'UNKNOWN', native_verified: false }, warnings: [], checks: [{ name: 'candidate-diagnostics', status: 'ERROR',
         reason: error.message, error: { name: error.name, code: error.code ?? null, message: error.message } }] }
     }
     if (!isDeepStrictEqual(diagnostics?.source_version, sourceVersion)) {
-      diagnostics = { source_version: sourceVersion, warnings: [], checks: [{ name: 'candidate-diagnostics', status: 'ERROR',
+      diagnostics = { source_version: sourceVersion, notion_version: { status: 'UNKNOWN', native_verified: false }, warnings: [], checks: [{ name: 'candidate-diagnostics', status: 'ERROR',
         reason: 'DIAGNOSTICS_VERSION_MISMATCH', reported_source_version: diagnostics?.source_version ?? null }] }
     }
     const warnings = [...(receipt.warnings ?? [])]
     if (!originals.has(names[2])) warnings.push('MISSING_CANDIDATE_REVIEW')
     await check(true)
+    const receiptRel = `receipt-${sha(receiptRaw)}.json`
+    const preservedReceipt = path.join(target, receiptRel)
+    if (fs.existsSync(preservedReceipt)) {
+      if (!bytes(preservedReceipt).equals(receiptRaw)) fail('RECEIPT_DRIFT')
+    } else fs.writeFileSync(preservedReceipt, receiptRaw, { flag: 'wx', mode: 0o600 })
     const result = { status: 'DELIVERED', episode, revision, signature, candidate_path: target, sources, diagnostics,
-      complete: originals.size === 3 && receipt.complete === true, warnings,
+      complete: originals.size === 3 && receipt.complete === true, readable: true, warnings,
+      received_receipt: { rel: receiptRel, sha256: sha(receiptRaw), bytes: receiptRaw.length },
       recording_handoff: { status: 'CANDIDATE_ONLY', state_path: statePath,
         next_gate: 'check-drive-candidate-handoff.mjs' } }
     await persist(result)

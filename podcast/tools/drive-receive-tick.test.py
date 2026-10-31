@@ -11,6 +11,82 @@ def load():
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 
 class TickTests(unittest.TestCase):
+    def test_t26_real_discovery_partial_pair_reaches_real_candidate_consumer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); m,c,_=self.fixture(root)
+            helpers=m.module('discover_helpers',Path(__file__).with_name('discover-drive-deliveries.test.py'))
+            drive=helpers.FakeDrive(); drive.revision(2, missing=['candidate-review.md'])
+            drive.close=lambda:None
+            # Synthetic Drive seam; exact tracked EP67 originals, true discovery,
+            # tick and Node CLI consumer. No native/recording claim.
+            identity={'instance/name':'jcv-dev','instance/id':'6713727124463636319',
+                      'project/project-id':'jcv-dev-joyce-20260605'}
+            registry={'active_episode':'ep67','episodes':{'ep67':{'status':'in_production','air_date':'2026-10-28'}}}
+            (root/'podcast/episode-registry.json').write_text(json.dumps(registry))
+            c.update(schema='drive-candidate-runtime/v1',identity=identity,node_binary='node')
+            contract=root/'contract.json';contract.write_text(json.dumps(c))
+            calls=[]
+            def deliver(argv):
+                calls.append(argv)
+                source=Path(__file__).with_name('run-drive-candidate-delivery.mjs')
+                script='const argv=process.argv.slice(1);process.argv=[process.execPath];const {runDriveCandidateCli}=await import('+json.dumps(source.as_uri())+'); console.log(JSON.stringify(await runDriveCandidateCli({argv,readHostIdentity:async()=>('+json.dumps(identity)+')})))'
+                child=subprocess.run(['node','--input-type=module','-e',script,'--',*argv[2:]],text=True,capture_output=True)
+                self.assertEqual(child.returncode,0,child.stderr)
+                return json.loads(child.stdout)
+            at=dt.datetime.fromisoformat('2026-10-30T06:00:00+00:00')
+            result=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
+            self.assertEqual(result['status'],'DELIVERED')
+            self.assertIsNone(result['selected_revision'])
+            self.assertEqual(result['readable_revision'],2)
+            self.assertFalse(result['complete'])
+            self.assertIn('MISSING_CANDIDATE_REVIEW',result['warnings'])
+            self.assertEqual(result['recording_handoff']['status'],'CANDIDATE_ONLY')
+            candidate=Path(result['candidate_path'])
+            for row in json.loads((root/'received/ep67/r2/receipt.json').read_text())['files']:
+                self.assertEqual((candidate/row['name']).read_bytes(),Path(row['path']).read_bytes())
+            replay=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
+            self.assertEqual(replay['signature'],result['signature'])
+            self.assertEqual(len(calls),2)
+            drive.add(helpers.FIXTURE['candidate-review.md']['id']+'_2','candidate-review.md','rev-2',
+                      'text/markdown',helpers.RAW['candidate-review.md'])
+            completed=m.run_tick(c,contract,now=at,drive_factory=lambda:drive,discover=helpers.m.discover,deliver=deliver)
+            self.assertTrue(completed['complete'])
+            self.assertEqual(completed['selected_revision'],2)
+            self.assertEqual(completed['sources']['broadcast-script.md'],result['sources']['broadcast-script.md'])
+            self.assertTrue((candidate/'candidate-review.md').is_file())
+
+    def test_older_partial_does_not_block_a_newer_complete_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);m,c,s=self.fixture(root)
+            s['revisions'].insert(0,{'revision':1,'receipt':str(root/'received/ep67/r1/receipt.json'),
+                                    'complete':False,'missing':['candidate-review.md']})
+            class Drive:
+                def close(self):pass
+            calls=[]
+            result=m.run_tick(c,root/'contract.json',now=dt.datetime.fromisoformat('2026-10-30T06:00:00+00:00'),
+                drive_factory=Drive,discover=lambda *args:s,deliver=lambda argv:(calls.append(argv) or {'status':'DELIVERED'}))
+            self.assertEqual(len(calls),1)
+            self.assertEqual(result['selected_revision'],2)
+
+    def test_partial_with_wrong_identity_or_path_or_ambiguous_revision_never_delivers(self):
+        for fault in ('wrong-episode','wrong-path','ambiguous','missing-pair'):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);m,c,s=self.fixture(root)
+                s.update(selected_revision=None,latest_complete_revision=None,selection_reason='NO_UNAMBIGUOUS_COMPLETE_REVISION')
+                row=s['revisions'][0];row['complete']=False
+                receipt=Path(row['receipt']);receipt.parent.mkdir(parents=True)
+                receipt.write_text(json.dumps({'episode':'ep98' if fault=='wrong-episode' else 'ep67',
+                    'revision':2,'complete':False,'files':[{'name':'broadcast-script.md'}]}))
+                if fault=='wrong-path':row['receipt']=str(root/'foreign.json')
+                if fault=='ambiguous':s['warnings']=['REVISION_FOLDER_AMBIGUOUS_OR_WRONG_PARENT:r3']
+                class Drive:
+                    def close(self):pass
+                def run():return m.run_tick(c,root/'contract.json',now=dt.datetime.fromisoformat('2026-10-30T06:00:00+00:00'),
+                    drive_factory=Drive,discover=lambda *args:s,deliver=lambda argv:self.fail('invalid partial delivered'))
+                if fault in ('wrong-episode','wrong-path'):
+                    with self.assertRaisesRegex(ValueError,'RUNTIME_PARTIAL_RECEIPT'):run()
+                else:self.assertEqual(run()['status'],'NO_LATEST_COMPLETE')
+
     def test_window_boundaries_taipei(self):
         m = load()
         window = {'timezone': 'Asia/Taipei', 'weekdays': [2, 4], 'start': '13:35', 'end': '21:00'}
@@ -78,6 +154,9 @@ class TickTests(unittest.TestCase):
             s['latest_seen_revision']=3
             s['revisions'].append({'revision':3,'receipt':str(root/'received/ep67/r3/receipt.json'),
                                    'complete':False,'missing':['candidate-review.md'],'warnings':['missing review']})
+            partial=root/'received/ep67/r3/receipt.json'; partial.parent.mkdir(parents=True)
+            partial.write_text(json.dumps({'episode':'ep67','revision':3,'complete':False,
+                'files':[{'name':'broadcast-script.md'},{'name':'title-and-description.md'}]}))
             class Drive:
                 def close(self): pass
             calls=[]
@@ -87,6 +166,9 @@ class TickTests(unittest.TestCase):
             self.assertEqual(result['status'],'DELIVERED')
             self.assertIn(str(root/'received/ep67/r2/receipt.json'),calls[0])
             self.assertEqual(result['newer_partial'][0]['missing'],['candidate-review.md'])
+            self.assertEqual(result['selected_revision'],2)
+            self.assertEqual(result['readable_revision'],3)
+            self.assertEqual(len(calls),2)
 
     def test_release_gate_checks_pins_and_formal_identity_without_opening_apps(self):
         from io import BytesIO

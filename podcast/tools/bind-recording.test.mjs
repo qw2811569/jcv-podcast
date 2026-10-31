@@ -266,6 +266,104 @@ function makeFixture(t) {
   }
 }
 
+test('T38 normal --audio rerun verifies the existing binding without overwriting it', t => {
+  const f = makeFixture(t)
+  f.bind()
+  const before = fs.readFileSync(f.bindingPath)
+  const rerun = f.run('--audio', 'audio.mp3', '--by', 'must not replace sign-off')
+  assert.equal(rerun.status, 0, f.all(rerun))
+  assert.deepEqual(fs.readFileSync(f.bindingPath), before)
+  fs.appendFileSync(path.join(f.epDir, 'draft.md'), 'late r3 revision\n')
+  const drift = f.run('--audio', 'audio.mp3')
+  assert.equal(drift.status, 1, f.all(drift))
+  assert.deepEqual(fs.readFileSync(f.bindingPath), before)
+})
+
+test('T39 legacy binding without reading fields or signed_off_by verifies with warning', t => {
+  const f = makeFixture(t), binding = f.bind()
+  delete binding.signed_off_by
+  delete binding.signed_off_note
+  for (const key of Object.keys(binding)) if (key.startsWith('post_record_')) delete binding[key]
+  fs.writeFileSync(f.bindingPath, JSON.stringify(binding) + '\n')
+  const before = fs.readFileSync(f.bindingPath)
+  for (const argv of [['--verify'], ['--audio', 'audio.mp3']]) {
+    const result = f.run(...argv)
+    assert.equal(result.status, 0, f.all(result))
+    assert.match(f.all(result), /沒有主持人 sign-off/)
+    assert.deepEqual(fs.readFileSync(f.bindingPath), before)
+  }
+})
+
+function readingFixture(t) {
+  const f = makeFixture(t), dir = path.join(f.epDir, 'reading', 'r2')
+  fs.mkdirSync(dir, { recursive: true })
+  const artifacts = {}
+  for (const [role, name, canonical] of [['script', 'broadcast-script.md', 'draft.md'],
+    ['title', 'title-and-description.md', 'title-and-description.md']]) {
+    const raw = fs.readFileSync(path.join(f.epDir, canonical))
+    fs.writeFileSync(path.join(dir, name), raw)
+    artifacts[role] = { rel: `reading/r2/${name}`, sha256: crypto.createHash('sha256').update(raw).digest('hex'), bytes: raw.length }
+  }
+  // Explicit synthetic owner declaration and synthetic audio, never native proof.
+  const receipt = { schema: 'podcast-reading-receipt/v1', episode: 'ep99', revision: 2,
+    provenance: 'OWNER_READING_DECLARATION', read_by: 'fixture owner', read_at: '2026-10-31T20:00:00+08:00', artifacts }
+  const rel = 'reading/r2/reading-receipt.json', file = path.join(f.epDir, rel)
+  fs.writeFileSync(file, JSON.stringify(receipt))
+  return { ...f, receipt, receiptFile: file, receiptRel: rel, readingDir: dir }
+}
+
+test('T37 explicit reading receipt binds the preserved reading version when canonical differs', t => {
+  const f = readingFixture(t)
+  fs.writeFileSync(path.join(f.epDir, 'draft.md'), 'canonical is a different version\n')
+  const implicit = f.run('--audio', 'audio.mp3')
+  assert.equal(implicit.status, 1, 'a preserved reading receipt requires explicit version selection')
+  assert.equal(fs.existsSync(f.bindingPath), false)
+  const result = f.run('--audio', 'audio.mp3', '--reading-receipt', f.receiptRel)
+  assert.equal(result.status, 0, f.all(result))
+  const binding = JSON.parse(fs.readFileSync(f.bindingPath))
+  assert.equal(binding.reading_version.source_version.revision, 2)
+  assert.equal(binding.reading_version.claim_mode, 'declared_reading_version_not_canonical_acceptance')
+  assert.ok(binding.targets.some(row => row.rel === 'reading/r2/broadcast-script.md'))
+  assert.ok(!binding.targets.some(row => row.rel === 'draft.md'))
+  assert.equal(binding.reading_version.canonical_at_binding['draft.md'].sha256,
+    crypto.createHash('sha256').update('canonical is a different version\n').digest('hex'))
+  const before = fs.readFileSync(f.bindingPath)
+  assert.equal(f.run('--verify').status, 0)
+  fs.appendFileSync(path.join(f.epDir, 'draft.md'), 'later canonical revision\n')
+  assert.equal(f.run('--verify').status, 0, 'unread canonical is not represented as spoken text')
+  assert.equal(f.run('--audio', 'audio.mp3', '--reading-receipt', f.receiptRel).status, 0)
+  const other = path.join(f.readingDir, 'other-receipt.json')
+  fs.copyFileSync(f.receiptFile, other)
+  assert.equal(f.run('--audio', 'audio.mp3', '--reading-receipt', 'reading/r2/other-receipt.json').status, 1)
+  assert.deepEqual(fs.readFileSync(f.bindingPath), before)
+  fs.appendFileSync(path.join(f.readingDir, 'broadcast-script.md'), 'reading drift\n')
+  assert.equal(f.run('--audio', 'audio.mp3').status, 1)
+  assert.deepEqual(fs.readFileSync(f.bindingPath), before)
+})
+
+test('T37 reading receipt rejects wrong version, mixed revisions, missing declaration and later changes', async t => {
+  for (const fault of ['wrong-episode', 'wrong-hash', 'mixed-revisions', 'missing-reader', 'receipt-drift', 'audio-drift']) {
+    await t.test(fault, st => {
+      const f = readingFixture(st)
+      if (fault === 'wrong-episode') f.receipt.episode = 'ep98'
+      if (fault === 'wrong-hash') f.receipt.artifacts.script.sha256 = '0'.repeat(64)
+      if (fault === 'mixed-revisions') f.receipt.revision = 3
+      if (fault === 'missing-reader') delete f.receipt.read_by
+      fs.writeFileSync(f.receiptFile, JSON.stringify(f.receipt))
+      if (['receipt-drift', 'audio-drift'].includes(fault)) {
+        assert.equal(f.run('--audio', 'audio.mp3', '--reading-receipt', f.receiptRel).status, 0)
+        const before = fs.readFileSync(f.bindingPath)
+        fs.appendFileSync(fault === 'receipt-drift' ? f.receiptFile : path.join(f.epDir, 'audio.mp3'), '\n')
+        assert.equal(f.run('--verify').status, 1)
+        assert.deepEqual(fs.readFileSync(f.bindingPath), before)
+      } else {
+        assert.equal(f.run('--audio', 'audio.mp3', '--reading-receipt', f.receiptRel).status, 1)
+        assert.equal(fs.existsSync(f.bindingPath), false)
+      }
+    })
+  }
+})
+
 test('bare card drift 沒有錄後轉譯 receipt 時仍 fail closed', (t) => {
   const fixture = makeFixture(t)
   fixture.bind()
