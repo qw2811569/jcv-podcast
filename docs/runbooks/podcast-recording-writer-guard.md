@@ -38,3 +38,17 @@ systemctl --user show jcv-podcast-author.timer jcv-podcast-cards.timer --propert
 回退先停新 receive、確認 Claude app 不再寫同頁／無 in-flight，還原 B 已驗備份中的完整 config／source／manifest／pin，不能只改開關繞舊 pin。若只回退 writer 歸屬，精確設定命令同上將值改為 `legacy`，重算 pin 後驗回；原設定沒有此欄時恢復原 bytes。author/cards timer 原本未停，無需 enable。新 receive 的停止指令為 `systemctl --user disable --now jcv-podcast-drive-receive.timer`；只有 unit bytes 真有還原時才依既有 operator daemon-reload。A 未執行以上任何變更。
 
 直接人工 `sync-staged-recording-notion.mjs` 不屬舊 delivery timer，本票未改；B 單 writer 盤點仍須排除手動寫同頁與已在執行的舊 process。guard 不會撤回已啟動的寫入。
+
+## Codex-44：截止備援也服從 writer 開關
+
+`recordingNotionWriter=claude-app` 時，deadline 若正常錄前 gate 尚未通過，回 `SKIPPED`／`WAITING_CLAUDE_APP_CANDIDATE`，只寫 `podcast/data/recording-deadline/epN/writer-guard.json`，沿 `notifyLaneResult` 送「截止時仍未收到 Claude app 候選稿」並去重；不拿 fallback writer lock、不扣模型額度、不補產、不叫模型、不寫 Notion。通知失敗沿既有通知機制下次重送，transport accepted 不代表本人已讀；既有跨 process 通知 state 競態並未由本票改造。訊息是提醒接續候選路徑，不證明 Drive 完全沒有檔案。`--check` 只驗載入／writer與當日target，不寫收據或通知；它不驗內容可錄。未設定仍為 `legacy`，原 fallback 路徑不變。preflight 沒有修改，原持倉、事件與磁碟告警保留。
+
+### EP69 從收件到可錄：目前真實接線
+
+1. 2026-11-03(Tue)／2026-11-04(Wed) 上游產生本集真原料、brief與Drive packet；Claude app 讀原件，寫口播、標題敘述、自審三稿及交付manifest，Notion頁只由app寫。未來slot尚未實跑，不提前標成功。
+2. 正式 receive tick 讀最大完整revision，保原bytes／SHA，落在 `podcast/data/drive-candidates/ep69/rN/` 與 `delivery-state.json`，只到 `DELIVERED`／`CANDIDATE_ONLY`。diagnostics只警告，不採用、不改canonical、不寫Notion。
+3. **需要主筆／Code接手：** 主筆確認並完成當版自審，Code依既有brief／staged的同版內容審查與採用，讓 `cowork/staged/broadcast-script.md`／`title-and-description.md`、`ep69/draft.md`／`title-and-description.md` 與候選原檔exact。R074下不能藉舊delivery job繞回Notion；app writer guard會使該job SKIPPED。現行程式沒有「收件後自動採用」接線，也沒有新的一鍵採用CLI；不得為了讓checker綠直接複製或偽造簽名。這項是現行人工交接／缺口，不新增本人逐集批准。
+4. Code執行 `node podcast/tools/check-drive-candidate-handoff.mjs --state <ep69/rN/delivery-state.json絕對路徑> --podcast-dir <podcast絕對路徑>`。#53會核原檔／staged／canonical同版，再跑 `check-cowork-staged` writing gate與完整 `check-recording-ready`。只有 `RECORDING_READY` 才通過可錄機械門；`WAITING_CANONICAL`等狀態照實待辦，不由deadline代寫。
+5. **需要本人實際錄音。** 錄完用原 `bind-recording.mjs ep69 --audio <mp3>` 綁音檔，再跑handoff核同版，`RECORDED_BOUND`才代表錄音已綁；Notion手機可讀／本人採用／發布仍各自驗收。
+
+來源：`lib/drive-candidate-delivery.mjs`、`lib/drive-candidate-handoff.mjs`、`run-podcast-delivery-job.mjs`的writer guard與`docs/runbooks/podcast-drive-receive-deploy.md`。完整流程並未因本票source／CI通過而完成。

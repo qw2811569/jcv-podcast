@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
+import { resolveWorkspaceRoot, recordingNotionWriter } from './lib/workspace-roots.mjs'
 // 錄音截止備援：週三／週五 17:30 與 18:15 跑。
 //
 // 為什麼：自動 lane 一卡住，狀態就寫「負責：Code」，但沒有任何程式會接手；EP57–EP60 每集都是
@@ -182,13 +182,27 @@ export function fallbackInputDigest(podcastDir, target) {
   return crypto.createHash('sha256').update(JSON.stringify(entries)).digest('hex')
 }
 
-export async function runDeadline({ podcastDir = PODCAST_DIR, now = new Date(), deps = {} } = {}) {
+export async function runDeadline({ podcastDir = PODCAST_DIR, now = new Date(), check = false, deps = {} } = {}) {
   const target = todaysEpisode(podcastDir, now)
   if (!target) return { status: 'NOT_DUE' }
+  const writer = recordingNotionWriter(podcastDir)
+  if (check) return { status: 'CHECK_ONLY', writer, episode: target.episodeArg, read_only: true }
   // 開工釘住驗收契約；讀不了就留 null，之後每個 verdict 都會因身分不符被當檢查器問題，不會誤放行。
   try { target.contractIdentity = acceptanceIdentity(loadEpisodeContract({ podcastDir, episodeArg: target.episodeArg })) } catch { target.contractIdentity = null }
   const isReady = deps.recordingReady ?? recordingReady
   if (isReady(podcastDir, target.episodeArg)) return { status: 'NORMAL_LANE_READY', episode: target.episodeArg }
+  if (writer === 'claude-app') {
+    const result = { status: 'SKIPPED', waiting_status: 'WAITING_CLAUDE_APP_CANDIDATE',
+      reason: 'CLAUDE_APP_RECORDING_WRITER', writer, lane: 'deadline', episode: target.episodeArg,
+      checked_at: now.toISOString() }
+    const file = path.join(podcastDir, 'data/recording-deadline', target.episodeArg, 'writer-guard.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const temp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`
+    fs.writeFileSync(temp, `${JSON.stringify(result, null, 2)}\n`, { flag: 'wx', mode: 0o600 })
+    fs.renameSync(temp, file)
+    const notification = await (deps.notify ?? notifyLaneResult)({ podcastDir, lane: 'deadline', result, now })
+    return { ...result, notification }
+  }
   const dir = path.join(podcastDir, target.episodeArg, 'fallback')
   const draft = path.join(dir, 'fallback-draft.md')
   const receiptFile = path.join(dir, 'receipt.json')
@@ -301,7 +315,8 @@ export async function runDeadline({ podcastDir = PODCAST_DIR, now = new Date(), 
 }
 
 async function main() {
-  const result = await runDeadline()
+  if (process.argv.slice(2).some(arg => arg !== '--check')) throw Error('DEADLINE_UNKNOWN_ARGUMENT')
+  const result = await runDeadline({ check: process.argv.includes('--check') })
   console.log(JSON.stringify(result, null, 2))
   if (['FALLBACK_DRAFT_WRITTEN', 'FALLBACK_FAILED', 'FALLBACK_CHECK_FAILED', 'FALLBACK_CHECKER_ERROR', 'FALLBACK_INPUT_UNAVAILABLE', 'FALLBACK_GROUP_ALIVE', 'FALLBACK_ATTEMPTS_EXHAUSTED'].includes(result.status)) {
     const sent = await notifyLaneResult({ podcastDir: PODCAST_DIR, lane: 'deadline', result })
