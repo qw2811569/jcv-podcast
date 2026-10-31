@@ -2,10 +2,10 @@
   "schema_version": "desktop-writer-sources/1",
   "version": "0.7.1",
   "sha256": {
-    "SKILL.md": "b968700fd3835229f300ae9ac2dc6b6660c392fac4cfc9022de4fa4895c7c97b",
-    "references/app-card-rules.md": "28a17a396b7649d34bb763430b65171a0120623f77c37b356a122375e52a012a",
+    "SKILL.md": "20ea2c44e4eff51c31b89495cfcdc037e01e7d8e0606c03d6dc8f5746f520e25",
+    "references/app-card-rules.md": "04834eb55284fff4087055deafe0e1c978ea3c148a497414ea358120b6d88dac",
     "references/app-writing-rules.md": "32057ef3e5fe2f59ad3dc87c6bee9d6dd17d1639a2be00604cd8b0ba9461719a",
-    "references/delivery-contract.md": "16a55a173efbe5a5e774c1bd217f435dae012ef7a881be4b09e1a497aeac6c8a"
+    "references/delivery-contract.md": "083b823d58c5d25750511b2dd36416fef50c0c56d923700bec1fde478fe04558"
   },
   "sources": {
     "podcast/decisions/owner-rulings.jsonl": "ca259bef46a6b35f60af4bce336d2dec03a5ccafa0f71b7220a5df7e08fc5c31",
@@ -90,5 +90,5 @@
     }
   },
   "source_of_truth": "repo owner-rulings latest applicable decision; release/p3-drive-flow-v3 plus exact R075 from PR #64",
-  "note": "Manifest excludes its own hash. Repo/CI review check only; app startup SHA gate remains frozen. Any ledger append requires classification; hashes do not prove semantic equivalence."
+  "note": "Manifest excludes its own hash. Repo/CI review check only; app startup SHA gate remains frozen. Any ledger append requires classification; hashes do not prove semantic equivalence. Lane-1: delivery.json is an author declaration, not a byte receipt. R075 card④ roster/editorial distinction follows the explicit 2026-10-31 lane-1-extra instruction; source authorities are unchanged."
 }

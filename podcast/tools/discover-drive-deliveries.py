@@ -16,24 +16,28 @@ from pathlib import Path
 
 OUTBOX_ID = '1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM'
 FOLDER = 'application/vnd.google-apps.folder'
+MAX_LIST_PAGES = 100
 spec = importlib.util.spec_from_file_location('receive_drive_drafts', Path(__file__).with_name('receive-drive-drafts.py'))
 receiver = importlib.util.module_from_spec(spec); spec.loader.exec_module(receiver)
 
 
 def all_items(drive, folder):
     rows = []; token = None; seen = set()
-    while True:
+    for _ in range(MAX_LIST_PAGES):
         page = drive.listing(folder, page_token=token)
         if not isinstance(page, dict) or not isinstance(page.get('files'), list):
             raise ValueError('INVALID_LIST_PAGE')
+        if any(page.get(flag) for flag in ('incomplete', 'incompleteSearch', 'partial', 'truncated')):
+            raise ValueError('INCOMPLETE_LISTING')
         rows.extend(page['files'])
         token = page.get('next_page_token')
-        if not token:
-            if page.get('has_more') or page.get('incomplete') or page.get('nextPageToken'):
+        if token is None:
+            if any(page.get(flag) for flag in ('has_more', 'hasMore', 'nextPageToken', 'next_cursor', 'nextCursor')):
                 raise ValueError('INCOMPLETE_LISTING')
             return rows
-        if not isinstance(token, str) or token in seen: raise ValueError('INVALID_OR_REPEATED_PAGE_TOKEN')
+        if not isinstance(token, str) or not token or token in seen: raise ValueError('INVALID_OR_REPEATED_PAGE_TOKEN')
         seen.add(token)
+    raise ValueError('LIST_PAGE_LIMIT_REACHED')
 
 
 def safe_path(path):

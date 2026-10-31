@@ -51,6 +51,12 @@ class AdapterTests(unittest.TestCase):
                 m.NativeDrive(FakeServer({'files': [], flag: True})).listing('outbox')
         with self.assertRaisesRegex(ValueError, 'CURSOR_UNSUPPORTED'):
             m.NativeDrive(FakeServer()).listing('outbox', page_token='unexpected')
+    def test_explicit_partial_or_truncated_page_never_becomes_complete(self):
+        m = load()
+        for flag in ('partial', 'truncated'):
+            with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, 'LIST_INCOMPLETE'):
+                m.NativeDrive(FakeServer({'files': [], flag: True})).listing('outbox')
+
     def test_unknown_schema_stops_and_closes_child(self):
         m = load(); fake = FakeServer(schema={'properties': {'top_k': {'default': 50}}})
         with self.assertRaisesRegex(ValueError, 'LIST_SCHEMA_UNVERIFIED'): m.NativeDrive(fake)

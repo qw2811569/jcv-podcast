@@ -6,7 +6,7 @@ from pathlib import Path
 
 ALLOWED = {'google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch'}
 FLAGS = ('has_more', 'hasMore', 'incomplete', 'incompleteSearch', 'next_page_token',
-         'nextPageToken', 'next_cursor', 'nextCursor')
+         'nextPageToken', 'next_cursor', 'nextCursor', 'partial', 'truncated')
 
 
 def app_server():

@@ -141,6 +141,34 @@ class DiscoverTest(unittest.TestCase):
             conflicts=list((root/'out/ep67/r0').glob('delivery-conflict-*.json'))
             self.assertEqual(len(conflicts),1); self.assertEqual(conflicts[0].read_bytes(),changed)
 
+    def test_listing_stops_after_bounded_unique_pages(self):
+        class EndlessDrive:
+            count = 0
+            def listing(self, ident, page_token=None):
+                self.count += 1
+                if self.count > 100: raise AssertionError('unbounded page 101 was requested')
+                return {'files': [], 'next_page_token': str(self.count)}
+        drive = EndlessDrive()
+        with self.assertRaisesRegex(ValueError, 'LIST_PAGE_LIMIT_REACHED'):
+            m.all_items(drive, 'folder')
+        self.assertEqual(drive.count, 100)
+
+    def test_partial_page_with_continuation_is_not_treated_as_valid_page(self):
+        class PartialDrive:
+            def listing(self, ident, page_token=None):
+                if page_token: return {'files': [], 'next_page_token': None}
+                return {'files': [], 'next_page_token': 'next', 'incomplete': True}
+        with self.assertRaisesRegex(ValueError, 'INCOMPLETE_LISTING'):
+            m.all_items(PartialDrive(), 'folder')
+
+    def test_invalid_or_repeated_cursor_never_terminates_as_complete(self):
+        for cursor in (0, '', False, 'repeated'):
+            class CursorDrive:
+                def listing(self, ident, page_token=None):
+                    return {'files': [], 'next_page_token': cursor}
+            with self.subTest(cursor=cursor), self.assertRaisesRegex(ValueError, 'INVALID_OR_REPEATED_PAGE_TOKEN'):
+                m.all_items(CursorDrive(), 'folder')
+
     def test_partial_pagination_and_unsafe_roots_stop_without_selection(self):
         class PartialDrive(FakeDrive):
             def listing(self,ident,page_token=None): return {'files':[],'has_more':True}
