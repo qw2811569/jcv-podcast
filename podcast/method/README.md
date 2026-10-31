@@ -5,7 +5,7 @@
 
 ## 首次建立與收據
 
-由 **Claude 使用 Drive connector**，在 method 資料夾
+由 **Claude 審計畫、Codex 用既有 Drive 上傳路徑建立、Claude 覆核收據**，在 method 資料夾
 `1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW` 首次建立以下三份 raw Markdown 檔，
 檔名必須完全相同，不能轉為 Google Docs：
 
@@ -15,17 +15,26 @@
 
 先執行 `python3 podcast/tools/plan-drive-method-create.py --dry-run`，把 stdout 保存為
 `create-plan.json`，交 Claude 審閱檔名、bytes、完整 SHA256、目標資料夾。Claude 確認完整
-清單中同名 0 檔才建立；若已存在唯一同名檔，讀回核實後記錄原 ID，不再新建；重名即停。
+清單中同名 0 檔才由 Codex 沿既有 feed uploader 的 Drive app raw 上傳工具建立；
+若已存在唯一同名檔，讀回 SHA 相同才記錄原 ID，不再新建；SHA 不同或重名即停。
+每檔最多寫一次，回覆不明先讀回確認，不盲目重送。
 建立後逐檔核 metadata 與 raw bytes，確認與建立計畫完全一致。
-本工具沒有 Drive 存取或上傳模式，本票不執行建立。
+離線計畫工具沒有 Drive 存取或上傳模式；建立沿用現有工具，不另寫上傳程式。
 
-Claude 完成後填 `podcast/method/first-create-receipt.json`，狀態從
-`PENDING_CLAUDE_CREATION` 改成 `CREATED`，`files` 每列包含：
+Codex 讀回核實後填 `podcast/method/first-create-receipt.json`，狀態從
+`PENDING_CLAUDE_CREATION` 改成 `CREATED`，並記錄 `plan_commit`（40 hex 的完整 commit SHA）。
+先提交驗證器修正得到 commit P，確認三份 method raw bytes 與已審版本相同；
+用 P 的 checkout 產生 create-plan，`plan_commit` 固定填 P。`files` 每列包含：
 `file_name`、`file_id`、`folder_id`、`bytes`、`sha256`、`created_by`（建立者）、
 `created_at`（帶時區的 ISO 8601 真實建立時間）。三列檔名／ID 不重複，不能預填成功。
-目前收據是 `files: []` 的空殼；checker 會驗 pending／完整收據 schema。
+尚未建立時收據維持 `files: []` 的 pending 空殼，不能預填成功。
 `CREATED` 的檔名集合必須等於 create-plan 清單，folder_id 必須是上述 method 資料夾，
-bytes／sha256 必須等於 repo 對應檔含標頭的實際 raw bytes 長度與 digest。
+`bytes`／`sha256` 必須等於 `git show <plan_commit>:podcast/method/<file>` 含標頭的
+raw bytes 長度與 digest；沿 `build_file_plan(..., commit=plan_commit)` 的同一演算法
+重建計畫。commit 不存在、不是 commit 或檔案缺失皆 FAIL。後續正文更新與 restamp
+不改首次建立收據，也不拿 repo 最新 bytes 比歷史收據。`--release-export` 只驗收據
+schema（含檔名集合、folder、正整數 bytes、SHA 格式）與 `plan_commit` 格式，
+不查 Git 物件或比當前 bytes；其餘規則標頭與 manifest 檢查照舊。
 
 三份新檔缺件只記 `method_gaps`，在隨 packet 交付的 manifest 和 START-HERE 明列
 「規則未接線」，研究原料與五欄 packet 照常上傳，slot 可以 DONE。app 讀不到規則仍停下

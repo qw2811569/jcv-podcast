@@ -1,5 +1,6 @@
 """The real release package must reject source and projection drift."""
 import hashlib
+import importlib.util
 import json
 import re
 from pathlib import Path
@@ -14,6 +15,9 @@ SKILL = Path('podcast/skills/desktop-writer')
 METHOD = Path('podcast/method')
 CHECK = ROOT / 'podcast/tools/check-desktop-writer-sources.py'
 PACK = ROOT / 'podcast/tools/package-desktop-writer.py'
+spec = importlib.util.spec_from_file_location('checker', CHECK)
+checker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(checker)
 
 
 class SkillSourcesTest(unittest.TestCase):
@@ -23,6 +27,9 @@ class SkillSourcesTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
         shutil.copytree(ROOT / SKILL, self.root / SKILL)
         shutil.copytree(ROOT / METHOD, self.root / METHOD)
+        (self.root / METHOD / 'first-create-receipt.json').write_text(json.dumps({
+            'schema_version': 'desktop-method-first-create/1',
+            'status': 'PENDING_CLAUDE_CREATION', 'files': []}))
         manifest = json.loads((self.root / METHOD / 'source-manifest.json').read_text())
         for source in manifest.get('sources', {}):
             target = self.root / source
@@ -169,14 +176,15 @@ class SkillSourcesTest(unittest.TestCase):
         rows = [{'file_name': name, 'file_id': 'id-' + str(i), 'folder_id': folder, 'bytes': len((self.root / METHOD / name).read_bytes()),
                  'sha256': hashlib.sha256((self.root / METHOD / name).read_bytes()).hexdigest(), 'created_by': 'Claude / Drive connector', 'created_at': '2026-11-01T02:00:00+08:00'}
                 for i, name in enumerate(['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md'])]
-        complete = {'schema_version': receipt['schema_version'], 'status': 'CREATED', 'files': rows}
-        checker.verify_first_create_receipt(self.root, complete)
+        complete = {'schema_version': receipt['schema_version'], 'status': 'CREATED',
+                    'plan_commit': '0' * 40, 'files': rows}
+        checker.verify_first_create_receipt(self.root, complete, release_export=True)
         for key in rows[0]:
             bad = json.loads(json.dumps(complete)); del bad['files'][0][key]
-            with self.subTest(key=key), self.assertRaises(ValueError): checker.verify_first_create_receipt(self.root, bad)
+            with self.subTest(key=key), self.assertRaises(ValueError): checker.verify_first_create_receipt(self.root, bad, release_export=True)
         for field, value in [('folder_id', 'other'), ('bytes', 0), ('created_at', 'yesterday'), ('sha256', 'bad')]:
             bad = json.loads(json.dumps(complete)); bad['files'][0][field] = value
-            with self.subTest(field=field), self.assertRaises(ValueError): checker.verify_first_create_receipt(self.root, bad)
+            with self.subTest(field=field), self.assertRaises(ValueError): checker.verify_first_create_receipt(self.root, bad, release_export=True)
 
     def test_export_without_git_requires_explicit_flag(self):
         result = self.check(release_export=False)
@@ -198,34 +206,92 @@ class SkillSourcesTest(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0, result.stdout)
                 self.assertIn('METHOD_SOURCE_COMMIT_ROOT_MISMATCH', result.stdout)
 
-    def test_created_receipt_matches_plan_and_actual_raw_bytes(self):
-        import importlib.util
-        spec = importlib.util.spec_from_file_location('checker', CHECK)
-        checker = importlib.util.module_from_spec(spec); spec.loader.exec_module(checker)
-        command = ['python3', str(ROOT / 'podcast/tools/plan-drive-method-create.py'),
-                   '--root', str(self.root), '--release-export', '--dry-run']
-        result = subprocess.run(command, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        rows = json.loads(result.stdout)['files']
+    def git(self, *args):
+        return subprocess.check_output(['git', '-C', str(self.root), *args],
+                                       stderr=subprocess.DEVNULL, text=True).strip()
+
+    def commit(self, message):
+        self.git('add', '.')
+        self.git('-c', 'user.name=fixture', '-c', 'user.email=fixture@example.test',
+                 'commit', '-qm', message)
+        return self.git('rev-parse', 'HEAD')
+
+    def created_receipt(self):
+        self.git('init')
+        plan_commit = self.commit('first-create plan bytes')
+        rows = checker.create_plan.build_file_plan(self.root, checker.RULE_FILES, commit=plan_commit)
         for i, row in enumerate(rows):
-            row.update(file_id='id-' + str(i), created_by='Claude / Drive connector',
+            row.update(file_id='id-' + str(i), created_by='Codex / Drive uploader',
                        created_at='2026-11-01T02:00:00+08:00')
-        complete = {'schema_version': 'desktop-method-first-create/1', 'status': 'CREATED', 'files': rows}
-        checker.verify_first_create_receipt(self.root, complete)
-        (self.root / METHOD / 'first-create-receipt.json').write_text(json.dumps(complete))
-        self.assertEqual(self.check().returncode, 0)
+        receipt = {'schema_version': 'desktop-method-first-create/1', 'status': 'CREATED',
+                   'plan_commit': plan_commit, 'files': rows}
+        (self.root / METHOD / 'first-create-receipt.json').write_text(json.dumps(receipt))
+        return receipt
+
+    def test_created_receipt_matches_plan_commit_raw_bytes(self):
+        receipt = self.created_receipt()
+        checker.verify_first_create_receipt(self.root, receipt)
+        rows = receipt['files']
         for field, value in [('file_name', 'unexpected.md'), ('folder_id', 'other'),
                              ('bytes', rows[0]['bytes'] + 1), ('sha256', '0' * 64)]:
-            bad = json.loads(json.dumps(complete)); bad['files'][0][field] = value
+            bad = json.loads(json.dumps(receipt)); bad['files'][0][field] = value
             with self.subTest(field=field), self.assertRaises(ValueError):
                 checker.verify_first_create_receipt(self.root, bad)
         for label, replacement in [('missing', rows[:-1]), ('duplicate', [rows[0], rows[0], rows[2]])]:
             with self.subTest(label=label), self.assertRaises(ValueError):
-                checker.verify_first_create_receipt(self.root, {**complete, 'files': replacement})
-        changed = self.root / METHOD / rows[0]['file_name']
-        changed.write_bytes(changed.read_bytes() + b'\n')
+                checker.verify_first_create_receipt(self.root, {**receipt, 'files': replacement})
+
+    def test_created_receipt_survives_body_update_and_real_restamp(self):
+        receipt = self.created_receipt()
+        changed = self.root / METHOD / 'app-writing-rules.md'
+        changed.write_bytes(changed.read_bytes() + b'\nReviewed rule update.\n')
+        source_commit = self.commit('update rule body after first creation')
+        result = subprocess.run(['python3', str(ROOT / 'podcast/tools/stamp-desktop-writer-methods.py'),
+            '--root', str(self.root), '--write', '--version', '0.8.1', '--source-commit', source_commit],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotEqual(hashlib.sha256(changed.read_bytes()).hexdigest(), receipt['files'][1]['sha256'])
+        self.assertEqual(json.loads((self.root / METHOD / 'first-create-receipt.json').read_text()), receipt)
+        result = self.check(release_export=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_created_receipt_rejects_different_plan_commit_content(self):
+        receipt = self.created_receipt()
+        changed = self.root / METHOD / 'delivery-contract.md'
+        changed.write_bytes(changed.read_bytes() + b'\nDifferent plan content.\n')
+        receipt['plan_commit'] = self.commit('different planned content')
         with self.assertRaises(ValueError):
-            checker.verify_first_create_receipt(self.root, complete)
+            checker.verify_first_create_receipt(self.root, receipt)
+
+    def test_created_receipt_rejects_missing_or_noncommit_plan_object(self):
+        receipt = self.created_receipt()
+        for commit in ['0' * 40, self.git('rev-parse', 'HEAD^{tree}'),
+                       self.git('rev-parse', 'HEAD:podcast/method/app-card-rules.md')]:
+            with self.subTest(commit=commit), self.assertRaises(ValueError):
+                checker.verify_first_create_receipt(self.root, {**receipt, 'plan_commit': commit})
+
+    def test_created_receipt_release_export_checks_schema_without_git_or_raw_comparison(self):
+        receipt = self.created_receipt()
+        shutil.rmtree(self.root / '.git')
+        changed = self.root / METHOD / receipt['files'][0]['file_name']
+        changed.write_bytes(changed.read_bytes() + b'\nLater raw bytes.\n')
+        receipt['plan_commit'] = '0' * 40
+        checker.verify_first_create_receipt(self.root, receipt, release_export=True)
+        for field, value in [('bytes', 0), ('bytes', True), ('sha256', 'bad'),
+                             ('folder_id', 'other'), ('file_name', 'unexpected.md')]:
+            bad = json.loads(json.dumps(receipt)); bad['files'][0][field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                checker.verify_first_create_receipt(self.root, bad, release_export=True)
+
+    def test_created_receipt_requires_full_plan_commit_including_release_export(self):
+        receipt = self.created_receipt()
+        for commit in [None, '', 'HEAD', receipt['plan_commit'][:8], 'g' * 40]:
+            for export in [False, True]:
+                bad = {**receipt, 'plan_commit': commit}
+                if commit is None:
+                    del bad['plan_commit']
+                with self.subTest(commit=commit, export=export), self.assertRaises(ValueError):
+                    checker.verify_first_create_receipt(self.root, bad, release_export=export)
 
     def test_ci_checkout_retains_exact_body_commit_for_provenance_check(self):
         def git(*args):

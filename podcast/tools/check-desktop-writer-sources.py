@@ -53,22 +53,31 @@ def split_rule(raw):
     return metadata, body
 
 
-def verify_first_create_receipt(root, receipt):
+def verify_first_create_receipt(root, receipt, release_export=False):
     if receipt.get('schema_version') != 'desktop-method-first-create/1' or not isinstance(receipt.get('files'), list):
         raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
     if receipt.get('status') == 'PENDING_CLAUDE_CREATION' and receipt['files'] == []:
         return
-    expected = {row['file_name']: row for row in create_plan.build_file_plan(root, RULE_FILES)}
-    if receipt.get('status') != 'CREATED' or len(receipt['files']) != len(expected):
+    plan_commit = receipt.get('plan_commit')
+    if not isinstance(plan_commit, str) or not re.fullmatch(r'[a-f0-9]{40}', plan_commit):
+        raise ValueError('METHOD_FIRST_CREATE_PLAN_COMMIT_INVALID')
+    # Historical first-create bytes stay pinned while current rules keep evolving.
+    # Explicit exports validate schema only; Git provenance is unavailable there.
+    expected = None if release_export else {
+        row['file_name']: row for row in create_plan.build_file_plan(root, RULE_FILES, commit=plan_commit)}
+    if receipt.get('status') != 'CREATED' or len(receipt['files']) != len(RULE_FILES):
         raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
     names, ids = set(), set()
     for row in receipt['files']:
-        if not isinstance(row, dict) or row.get('file_name') not in expected \
+        if not isinstance(row, dict) or row.get('file_name') not in RULE_FILES \
                 or row['file_name'] in names or not re.fullmatch(r'[A-Za-z0-9_-]+', row.get('file_id', '')) \
-                or row['file_id'] in ids or row.get('folder_id') != expected[row['file_name']]['folder_id'] \
-                or type(row.get('bytes')) is not int or row['bytes'] != expected[row['file_name']]['bytes'] \
-                or row.get('sha256') != expected[row['file_name']]['sha256'] \
+                or row['file_id'] in ids or row.get('folder_id') != create_plan.METHOD_FOLDER_ID \
+                or type(row.get('bytes')) is not int or row['bytes'] <= 0 \
+                or not isinstance(row.get('sha256'), str) or not re.fullmatch(r'[a-f0-9]{64}', row['sha256']) \
                 or not isinstance(row.get('created_by'), str) or not row['created_by'].strip():
+            raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
+        if expected is not None and (row['bytes'] != expected[row['file_name']]['bytes']
+                                     or row['sha256'] != expected[row['file_name']]['sha256']):
             raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
         try:
             created = datetime.datetime.fromisoformat(row.get('created_at', ''))
@@ -77,7 +86,7 @@ def verify_first_create_receipt(root, receipt):
         except (ValueError, TypeError):
             raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
         names.add(row['file_name']); ids.add(row['file_id'])
-    if names != set(expected):
+    if names != set(RULE_FILES):
         raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
 
 
@@ -103,7 +112,8 @@ def verify_source_commit(root, name, metadata, release_export=False):
 
 def verify(root, release_export=False):
     skill = root / SKILL
-    verify_first_create_receipt(root, json.loads(read_inside(root, str(METHOD / 'first-create-receipt.json'))))
+    verify_first_create_receipt(root, json.loads(read_inside(root, str(METHOD / 'first-create-receipt.json'))),
+                                release_export=release_export)
     manifest = json.loads(read_inside(root, str(MANIFEST)))
     if manifest.get('schema_version') != 'desktop-writer-sources/2':
         raise ValueError('unsupported source-manifest schema')
