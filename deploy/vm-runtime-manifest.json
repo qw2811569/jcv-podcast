@@ -1435,7 +1435,7 @@
     },
     {
       "path": "podcast/tools/notify-research-mainline-startup.mjs",
-      "sha256": "4cdd02511ea0bf0f4634fcd222fc15f4fb9cd48cea388d0e983665932e2ca2e5"
+      "sha256": "e1c9eb42af428bf2eab0ab0406fa0dab7796475110723d58b1b6f65116b6e2e5"
     },
     {
       "path": "podcast/tools/open-loops.mjs",
@@ -1655,7 +1655,7 @@
     },
     {
       "path": "podcast/tools/run-research-mainline-preflight.mjs",
-      "sha256": "5dc5ee24db45a340b379ab0ad6ffd6705223aedf1c5242952588d15e2e6e0d6d"
+      "sha256": "e6935dbee9aa18e80029ee844a081c2474aa975674ea74ed17879b605370dfce"
     },
     {
       "path": "podcast/tools/run-slot.mjs",

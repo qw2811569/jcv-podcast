@@ -4,7 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { notifyLaneResult } from './lib/production-notify.mjs'
+import { notifyLaneResult, notifyReported } from './lib/production-notify.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export function startupNoticeDue({ registry, now = new Date() }) {
@@ -37,7 +37,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const result = await main()
     console.log(JSON.stringify(result))
-    if (['send_failed', 'notify_error'].includes(result.action)) process.exitCode = 3
+    if (!['not_due', 'ignored'].includes(result.action) && !notifyReported(result)) process.exitCode = 3
   } catch (error) {
     console.error(`MAINLINE_STARTUP_NOTIFY_ERROR ${error.message}`)
     process.exitCode = 3
