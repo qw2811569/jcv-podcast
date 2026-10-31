@@ -17,3 +17,25 @@
 6. `{{RECEIPT}}` 寫 JSON：`status`（DONE/STOPPED）、`episode`、`source_manifest_sha256`、`final_manifest_path`、`final_manifest_sha256`、`packet_id`、`packet_raw_sha256`、`verified_files`（依 final manifest 順序逐筆 local_path、Drive ID、bytes、sha256、readback_sha256）、`verified_methods`（依 source manifest 順序逐筆 file_name、bytes、sha256、readback_sha256）、`external_mutations`、`gaps`。DONE 只在所有上傳項逐檔原 bytes readback PASS 且 packet 最後讀回（reuse 或更新）後才可寫。若無法證明，寫 STOPPED 並保原先成功項，不修改此 source manifest。
 
 最終只回報狀態與收據路徑，不貼帳密、原文稿或行情數字。已錄／可錄／Notion／通知／圖卡／正式部署是不同驗收，這張票不代證。
+
+## 外部事件原件（drive-upload-events/v1）
+
+既有 launcher/tool 原文是外部呼叫的原件；保留它，不能由最後的 DONE 反推或補造呼叫。另在 source manifest 同目錄保存 `drive-events.json`，收據增加 `event_log_path`、`event_log_sha256`；`verified_methods` 每項也必填實際 `drive_id`。既有無事件收據不升格 DONE。
+
+事件檔頂層為 `schema: "drive-upload-events/v1"`、`episode`、`source_manifest_sha256`、`events`。`events` 按實際序列保存 `{tool, arguments, result}`：tool 是 `google_drive.list_folder/get_file_metadata/fetch/upload_file/update_file`；arguments 是實際呼叫參數；result 保留 Apps 原始 envelope（`structuredContent`／`isError`）。每次呼叫前先保存 request 位置，再補真 result；呼叫序列化，未知回覆在同位置保留 `error`，不可刪掉 request。讀週評的原文另保留於 launcher 原件，這份有界事件檔只含 manifest 目的地與項目，不混入敘事 folder 呼叫。
+
+- `list_folder` 保留完整 `files` 與 completeness flags；滿 `top_k`、未知分頁或不完整時 STOP，不自稱列舉完成。新增檔案前須有同 folder／name 0 筆的完整列舉；新增後重列唯一 ID。
+- metadata 原樣保留 `id/title/parent_ids/mime_type/size`。`fetch` 必須使用 `download_raw_file=true, include_base64=true`，保留 `b64_string/file_size_bytes`。不得以文字預覽或自填 SHA 代替 raw。
+- update 前保存既有唯一 ID 的 metadata/raw；原料同名不同 SHA 不更新。method 及 generated note 沿原 manifest operation；每 ID mutation 最多一次，未知仍算已嘗試。update 後重新取得 metadata 與 raw，不能沿用 before metadata。
+- 所有原料、note、method 的 final raw 完整後，才可更新唯一 packet。packet 也先保存 before raw，同 SHA 只 reuse；最後再 metadata/raw 讀回。packet final readback 後不得再有 mutation。
+- 本機 verifier 只核 frozen 事件與 bytes 的一致性，不能證明模型所寫事件真有發生；Root 必須交叉 launcher 原始 tool 區塊後才驗 native。無原 tool 原件保持未驗。
+
+## 未知結果：只讀恢復入口
+
+沿原 state root、原 key、原 preparation／packet、原額度。先由原 owner **只讀**取得既有結果的 raw／metadata 與 frozen receipt；不能用本命令重新 upload，也不開模型：
+
+```text
+python3 podcast/tools/drive-cycle.py --state-root <原state-root> --recover-key <原YYYY-MM-DD-wed或fri> --readback-receipt <既有收據.json> --readback-receipt-sha256 <exact-sha256>
+```
+
+此命令僅讀本地封包，無 Drive adapter／launcher。完整驗明才接續 DONE；無法驗明保原 STOPPED／UNKNOWN bytes，另寫具名 readback audit。成功保留 `before-readback.json`。舊收據若丟失 preparation、事件缺漏或 Drive 尚無足夠 readback seam，保留安全 STOPPED，交 owner 補只讀原件，不能重送或重設 intent。不得與 `--run-root`、`--replay-manifest`、一般執行／verify-only 參數混用。

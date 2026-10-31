@@ -57,7 +57,17 @@ def collect(request):
 
     add('episode-registry.json')
     registry = json.loads(base64.b64decode(files[0]['base64']))
-    episode = registry['active_episode'] if request.get('episode', 'auto') == 'auto' else request['episode']
+    if request.get('episode', 'auto') == 'auto':
+        matches = [key for key, value in registry['episodes'].items()
+                   if value.get('air_date') == request['air_date'] and value.get('status') != 'cancelled']
+        if not matches:
+            raise ValueError('REGISTRY_TARGET_MISSING: ' + request['air_date'] +
+                             ' ' + request['slot'] + '; waiting for upstream episode initialization')
+        if len(matches) != 1:
+            raise ValueError('REGISTRY_DATE_AMBIGUOUS')
+        episode = matches[0]
+    else:
+        episode = request['episode']
     if not __import__('re').fullmatch(r'ep[1-9][0-9]*', episode):
         raise ValueError('INVALID_EPISODE')
     entry = registry['episodes'][episode]

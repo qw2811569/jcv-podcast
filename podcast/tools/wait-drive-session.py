@@ -99,7 +99,15 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         print(json.dumps(pointer), flush=True)
         return pointer
 
-    result = wait_until_ready(attempt, start=start, deadline=deadline, now=now, sleep=sleep)
+    try:
+        result = wait_until_ready(attempt, start=start, deadline=deadline, now=now, sleep=sleep)
+    except (Exception, SystemExit) as error:
+        stopped = {**last, 'status': 'STOPPED', 'reason': str(error), 'run': str(run),
+                   'episode': pinned_episode, 'air_date': args.air_date, 'slot': args.slot,
+                   'date_label': start_at.strftime('%Y-%m-%d(%a)'), 'models': 0, 'external_mutations': 0}
+        (run / 'stopped.json').write_text(json.dumps(stopped, indent=2) + '\n')
+        print(json.dumps(stopped), flush=True)
+        raise
     if result is None:
         stopped = {**last, 'status': 'STOPPED', 'reason': '16:30 Taipei cutoff; no research originals', 'run': str(run)}
         (run / 'stopped.json').write_text(json.dumps(stopped, indent=2) + '\n')

@@ -3,6 +3,7 @@
 import sys
 sys.dont_write_bytecode = True
 import argparse
+import base64
 import datetime
 import fcntl
 import hashlib
@@ -88,6 +89,131 @@ def validate_destinations(manifest):
                 raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE')
 
 
+def verify_upload_events(ready, delivered, final):
+    """Replay frozen Apps call envelopes, never invoke an uploader or trust DONE alone.
+
+    This validates recorded evidence, not its external authenticity. Native acceptance
+    must retain the original launcher/tool transcript independently of this file.
+    """
+    path = Path(delivered.get('event_log_path', ''))
+    if path.is_symlink() or path.resolve().parent != Path(ready['manifest']).resolve().parent or not path.is_file():
+        raise ValueError('UPLOAD_EVENT_LOG_MISSING_OR_OUTSIDE_ATTEMPT')
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != delivered.get('event_log_sha256'):
+        raise ValueError('UPLOAD_EVENT_LOG_SHA_MISMATCH')
+    trace = json.loads(raw)
+    if not isinstance(trace, dict) or trace.get('schema') != 'drive-upload-events/v1' or trace.get('episode') != ready['episode'] \
+            or trace.get('source_manifest_sha256') != ready['manifest_sha256']:
+        raise ValueError('UPLOAD_EVENT_IDENTITY_MISMATCH')
+    rows = final['files'] + final.get('method_candidates', [])
+    witnesses = delivered['verified_files'] + delivered['verified_methods']
+    expected = {}
+    for row, witness in zip(rows, witnesses):
+        ident = witness.get('drive_id')
+        if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident) or ident in expected:
+            raise ValueError('EVENT_DRIVE_ID_MISSING_OR_REUSED')
+        expected[ident] = row
+    packet_id = delivered['packet_id']
+    if expected.get(packet_id) != final['files'][-1]:
+        raise ValueError('PACKET_WITNESS_ID_MISMATCH')
+    packet = json.loads(Path(final['files'][-1]['local_path']).read_bytes())
+    if set(packet) != {'episode', 'air_date', 'slot', 'data_as_of', 'phase'} or packet['episode'] != ready['episode'] \
+            or packet['phase'] != 'writing' or packet['slot'] not in {'wed', 'fri'}:
+        raise ValueError('PACKET_FIVE_FIELD_IDENTITY_MISMATCH')
+    air = datetime.date.fromisoformat(packet['air_date'])
+    data = datetime.date.fromisoformat(packet['data_as_of'])
+    if air.weekday() != {'wed': 2, 'fri': 4}[packet['slot']] or data > air:
+        raise ValueError('PACKET_DATE_OR_SLOT_MISMATCH')
+    dependencies = set(expected) - {packet_id}
+    verified, metadata, listings, mutations, before_raw = set(), {}, {}, set(), set()
+    events = trace.get('events')
+    if not isinstance(events, list) or not events:
+        raise ValueError('UPLOAD_EVENTS_EMPTY')
+    for event in events:
+        if not isinstance(event, dict) or not isinstance(event.get('arguments'), dict) or not isinstance(event.get('result', {}), dict):
+            raise ValueError('EVENT_ENVELOPE_INVALID')
+        tool, args = event.get('tool'), event['arguments']
+        result = event.get('result', {})
+        value = result.get('structuredContent') if not result.get('isError') else None
+        if tool == 'google_drive.list_folder':
+            match = re.fullmatch(r'https://drive.google.com/drive/folders/([A-Za-z0-9_-]+)', args.get('url', ''))
+            if not match or not isinstance(value, dict) or not isinstance(value.get('files'), list) or any(not isinstance(row, dict) for row in value['files']):
+                raise ValueError('EVENT_LIST_INCOMPLETE')
+            limit = args.get('top_k')
+            if type(limit) is not int or limit <= 0 or len(value['files']) >= limit or any(value.get(k) for k in
+                    ('has_more', 'hasMore', 'incomplete', 'incompleteSearch', 'next_page_token', 'nextPageToken', 'next_cursor', 'nextCursor')):
+                raise ValueError('EVENT_LIST_INCOMPLETE')
+            listings[match[1]] = value['files']
+        elif tool == 'google_drive.get_file_metadata':
+            if not isinstance(value, dict) or value.get('id') != args.get('fileId'):
+                raise ValueError('EVENT_METADATA_ID_MISMATCH')
+            metadata[args['fileId']] = value
+            verified.discard(args['fileId'])
+        elif tool in {'google_drive.update_file', 'google_drive.upload_file'}:
+            if packet_id in verified:
+                raise ValueError('MUTATION_AFTER_PACKET_READBACK')
+            if tool.endswith('update_file'):
+                ident = args.get('fileId')
+            else:
+                matches = [ident for ident, row in expected.items() if row['file_name'] == args.get('file_name')
+                           and row['folder_id'] == args.get('parent_folder_id')]
+                ident = matches[0] if len(matches) == 1 else None
+                if ident == packet_id or expected.get(ident, {}).get('folder_id') != '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ':
+                    raise ValueError('EVENT_CREATE_OUTSIDE_SCOPE')
+            if ident not in expected or ident in mutations:
+                raise ValueError('EVENT_MUTATION_OUTSIDE_SCOPE_OR_REPEATED')
+            if ident == packet_id and not dependencies <= verified:
+                raise ValueError('PACKET_PUBLISHED_BEFORE_RAW_READBACK')
+            row = expected[ident]
+            same = [x for x in listings.get(row['folder_id'], []) if (x.get('name') or x.get('title')) == row['file_name']]
+            if tool.endswith('upload_file'):
+                if row['folder_id'] not in listings or same:
+                    raise ValueError('EVENT_CREATE_REQUIRES_ABSENT_UNIQUE_NAME')
+            elif len(same) != 1 or same[0].get('id') != ident or ident not in before_raw:
+                raise ValueError('EVENT_UPDATE_REQUIRES_UNIQUE_BEFORE_RAW')
+            elif ident != packet_id and row['folder_id'] != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' and row.get('source') != 'generated routing note':
+                raise ValueError('EVENT_IMMUTABLE_SOURCE_UPDATE')
+            if args.get('file_uri') != row['local_path'] or args.get('mime_type') != row['mime_type'] \
+                    or any(args.get(key) for key in ('name', 'addParents', 'removeParents')):
+                raise ValueError('EVENT_MUTATION_BYTES_OR_SCOPE_MISMATCH')
+            mutations.add(ident)
+            verified.discard(ident)
+            metadata.pop(ident, None)
+        elif tool == 'google_drive.fetch':
+            match = re.fullmatch(r'https://drive.google.com/file/d/([A-Za-z0-9_-]+)/view', args.get('url', ''))
+            ident = match[1] if match else None
+            if ident not in expected or args.get('download_raw_file') is not True or args.get('include_base64') is not True \
+                    or not isinstance(value, dict):
+                raise ValueError('EVENT_RAW_READBACK_MISSING')
+            row, meta = expected[ident], metadata.get(ident, {})
+            same = [x for x in listings.get(row['folder_id'], []) if (x.get('name') or x.get('title')) == row['file_name']]
+            if len(same) != 1 or same[0].get('id') != ident:
+                raise ValueError('EVENT_MISSING_OR_DUPLICATE_NAME')
+            if (meta.get('title') or meta.get('name')) != row['file_name'] or meta.get('parent_ids') != [row['folder_id']] \
+                    or meta.get('mime_type') != row['mime_type']:
+                raise ValueError('EVENT_METADATA_SCOPE_MISMATCH')
+            content = base64.b64decode(value.get('b64_string', ''), validate=True)
+            if type(value.get('file_size_bytes')) is not int or value['file_size_bytes'] != len(content) or str(meta.get('size')) != str(len(content)):
+                raise ValueError('EVENT_RAW_SIZE_MISMATCH')
+            before_raw.add(ident)
+            if len(content) != row['bytes'] or hashlib.sha256(content).hexdigest() != row['sha256']:
+                # Before raw is preserved for an allowed update, never counted as final readback.
+                if ident not in mutations and (ident == packet_id or row['folder_id'] == '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
+                                               or row.get('source') == 'generated routing note'):
+                    continue
+                raise ValueError('EVENT_RAW_BYTES_MISMATCH')
+            if ident != packet_id or dependencies <= verified:
+                verified.add(ident)
+        else:
+            raise ValueError('EVENT_TOOL_OUTSIDE_SCOPE')
+    for ident, row in expected.items():
+        same = [x for x in listings.get(row['folder_id'], []) if (x.get('name') or x.get('title')) == row['file_name']]
+        if len(same) != 1 or same[0].get('id') != ident:
+            raise ValueError('EVENT_FINAL_MISSING_OR_DUPLICATE_NAME')
+    if verified != set(expected) or delivered['external_mutations'] != len(mutations):
+        raise ValueError('EVENT_READBACK_OR_MUTATION_COUNT_INCOMPLETE')
+
+
 def verify_upload_receipt(ready, delivered):
     if delivered.get('status') != 'DONE' or delivered.get('episode') != ready['episode'] \
             or delivered.get('source_manifest_sha256') != ready['manifest_sha256'] \
@@ -152,8 +278,9 @@ def verify_upload_receipt(ready, delivered):
     if not packet.get('publish_last') or packet.get('file_id') != delivered['packet_id'] \
             or delivered.get('packet_raw_sha256') != packet['sha256']:
         raise ValueError('PACKET_LAST_READBACK_MISMATCH')
-    if not isinstance(delivered.get('external_mutations'), int) or delivered['external_mutations'] < 0:
+    if type(delivered.get('external_mutations')) is not int or delivered['external_mutations'] < 0:
         raise ValueError('EXTERNAL_MUTATION_COUNT_MISSING')
+    verify_upload_events(ready, delivered, final)
     return delivered
 
 
@@ -193,10 +320,19 @@ def execute_once(state_root, key, identity, prepare, upload):
 
         def save(value):
             temporary = state_file.with_suffix('.json.tmp')
-            temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+            with temporary.open('w') as output:
+                output.write(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+                output.flush()
+                os.fsync(output.fileno())
             os.replace(temporary, state_file)
+            directory = os.open(root, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
             return value
 
+        ready = None
         try:
             ready = prepare()
             if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
@@ -212,7 +348,79 @@ def execute_once(state_root, key, identity, prepare, upload):
                          'preparation': ready, 'upload': delivered})
         except Exception as error:
             return save({'status': 'STOPPED', **identity,
-                         'reason': f'{type(error).__name__}: {error}'})
+                         'reason': f'{type(error).__name__}: {error}', 'preparation': ready})
+
+
+def recover_readback(state_root, key, receipt_path, expected_sha):
+    """Explicit offline verification of existing results; no prepare/upload/model seam.
+
+    The operator supplies a frozen external readback receipt, bound by SHA. This
+    never retries a mutation and cannot recover legacy intents without preparation.
+    """
+    if not re.fullmatch(r'(?:\d{4}-\d{2}-\d{2}-(?:wed|fri)|ep68-2026-10-30-replay)', key):
+        raise ValueError('RECOVERY_KEY_INVALID')
+    root = Path(state_root)
+    state_file = root / (key + '.json')
+    if not state_file.is_file() or state_file.is_symlink():
+        raise ValueError('RECOVERY_EXISTING_INTENT_REQUIRED')
+    with (root / (key + '.lock')).open('a+b') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return {'status': 'BUSY', 'key': key}
+        original = state_file.read_bytes()
+        previous = json.loads(original)
+        if previous.get('status') == 'DONE':
+            return {'status': 'ALREADY_DONE', 'previous': previous}
+        if previous.get('status') not in {'STOPPED', 'UPLOAD_INTENT_UNKNOWN'} or not previous.get('preparation'):
+            raise ValueError('RECOVERY_BOUND_PREPARATION_REQUIRED')
+        ready = previous['preparation']
+        result = {'status': 'STOPPED', 'key': key, 'mode': 'READBACK_ONLY',
+                  'new_external_mutations': 0, 'models': 0,
+                  'original_state_sha256': hashlib.sha256(original).hexdigest()}
+        try:
+            path = Path(receipt_path)
+            raw = path.read_bytes()
+            if path.is_symlink() or hashlib.sha256(raw).hexdigest() != expected_sha:
+                raise ValueError('RECOVERY_RECEIPT_PIN_MISMATCH')
+            delivered = verify_upload_receipt(ready, json.loads(raw))
+            if 'date' in previous:
+                manifest = json.loads(Path(delivered['final_manifest_path']).read_text())
+                packet = json.loads(Path(manifest['files'][-1]['local_path']).read_text())
+                if packet['air_date'] != previous['date'] or packet['slot'] != previous['slot']:
+                    raise ValueError('RECOVERY_SLOT_IDENTITY_MISMATCH')
+            result.update(status='DONE', receipt=str(path.resolve()), receipt_sha256=expected_sha)
+        except Exception as error:
+            result['reason'] = f'{type(error).__name__}: {error}'
+        # Retain each read-only attempt. Failure leaves the original intent byte-for-byte.
+        number = 1
+        while (root / f'{key}.readback-{number}.json').exists():
+            number += 1
+        audit = root / f'{key}.readback-{number}.json'
+        with audit.open('x') as output:
+            output.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+            output.flush(); os.fsync(output.fileno())
+        if result['status'] == 'DONE':
+            retained = root / (key + '.before-readback.json')
+            if retained.exists():
+                if retained.is_symlink() or retained.read_bytes() != original:
+                    raise ValueError('RECOVERY_ORIGINAL_STATE_CHANGED')
+            else:
+                with retained.open('xb') as output:
+                    output.write(original); output.flush(); os.fsync(output.fileno())
+            completed = {**previous, 'status': 'DONE', 'upload': delivered,
+                         'recovery': {**result, 'audit': str(audit), 'original_state': str(retained)}}
+            temporary = state_file.with_suffix('.json.tmp')
+            with temporary.open('w') as output:
+                output.write(json.dumps(completed, ensure_ascii=False, indent=2) + '\n')
+                output.flush(); os.fsync(output.fileno())
+            os.replace(temporary, state_file)
+        directory = os.open(root, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+        return result
 
 
 def replay_ready(manifest_path, expected_sha):
@@ -318,7 +526,19 @@ def main(argv=None):
     parser.add_argument('--expected-episode')
     parser.add_argument('--replay-manifest', type=Path)
     parser.add_argument('--replay-manifest-sha256')
+    parser.add_argument('--recover-key', help='Existing intent key; readback verification only, never upload')
+    parser.add_argument('--readback-receipt', type=Path)
+    parser.add_argument('--readback-receipt-sha256')
     args = parser.parse_args(argv)
+    recovery_args = (args.recover_key, args.readback_receipt, args.readback_receipt_sha256)
+    if any(recovery_args):
+        if not all(recovery_args) or args.state_root is None:
+            parser.error('recovery requires --state-root --recover-key --readback-receipt --readback-receipt-sha256')
+        if args.verify_only or args.replay_manifest or args.replay_manifest_sha256 or args.run_root or args.air_date or args.registry or args.source_root or args.expected_episode:
+            parser.error('readback recovery cannot prepare, replay, or upload')
+        result = recover_readback(args.state_root, args.recover_key, args.readback_receipt, args.readback_receipt_sha256)
+        print(json.dumps(result, ensure_ascii=False))
+        return 0 if result['status'] in {'DONE', 'ALREADY_DONE'} else 3
     if bool(args.replay_manifest) != bool(args.replay_manifest_sha256):
         parser.error('replay requires manifest and exact SHA256 together')
     if args.verify_only and args.replay_manifest:
