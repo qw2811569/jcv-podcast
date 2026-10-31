@@ -40,7 +40,10 @@ function repoStandard(role) {
     safeRelative(relative)
     if (!relative.startsWith('tools/') || !/\.(mjs|json)$/u.test(relative)) throw Error('REPO_TEMPLATE_DEPENDENCY_OUTSIDE_TOOLS')
     if (files.has(relative)) return
-    const raw = execFileSync('git', ['show', `${REPO_TEMPLATE_COMMIT}:podcast/${relative}`], { cwd: repoRoot, maxBuffer: 8 * 1024 * 1024 })
+    const raw = execFileSync('git', ['--no-replace-objects', 'show', `${REPO_TEMPLATE_COMMIT}:podcast/${relative}`], {
+      cwd: repoRoot, maxBuffer: 8 * 1024 * 1024,
+      env: { PATH: '/usr/bin:/bin', LANG: 'C', LC_ALL: 'C', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' },
+    })
     const row = { path: `repo-standard/${REPO_TEMPLATE_COMMIT}/${relative}`, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64'), kind: 'template',
       template_source: 'repo-standard', git_commit: REPO_TEMPLATE_COMMIT, git_path: 'podcast/' + relative }
     files.set(relative, row)
@@ -53,10 +56,14 @@ function repoStandard(role) {
   visit(REPO_TEMPLATE_ENTRIES[role])
   return { files: [...files.values()], external: [...external].sort(), entry: `repo-standard/${REPO_TEMPLATE_COMMIT}/${REPO_TEMPLATE_ENTRIES[role]}` }
 }
-const FRIDAY_ORIGINALS = ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json',
-  'selection-finalization.json', 'scoring-population.json', 'biaotai-scan.json',
-  'reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json',
-  'event-forward-register.json', 'event-review-verdicts.json']
+// Explicit slot authority inputs are required even when no presentation JSON references them.
+const SLOT_ORIGINALS = {
+  wed: ['weekly-scorecard-delivery.json', 'sector-board.json'],
+  fri: ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json',
+    'selection-finalization.json', 'scoring-population.json', 'biaotai-scan.json',
+    'reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json',
+    'event-forward-register.json', 'event-review-verdicts.json', 'research-mainline-shadow-settlement.json'],
+}
 const MIME = { '.mjs': 'text/javascript', '.html': 'text/html', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.txt': 'text/plain', '.ttf': 'font/ttf', '.woff2': 'font/woff2' }
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
@@ -115,9 +122,12 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
     previous = result.prior?.episodeArg
   } else if (current) previous = previousWednesday(registry.episodes, current)
   const gaps = [], selected = new Map(), requirements = [], resourceWarnings = [], referenceNotes = []
+  const excludedPriorTemplates = new Set()
   const gap = message => { if (!gaps.includes(message)) gaps.push(message) }
   const take = (relative, kind, required = true) => {
     safeRelative(relative)
+    if (excludedPriorTemplates.has(relative)) return false
+    if (previous && relative.startsWith(previous + '/') && kind !== 'template') kind = 'prior_episode_reference'
     const row = originals.get(relative)
     if (!row?.bytes) { if (required) gap(relative + ': missing/empty original'); return false }
     if (!selected.has(relative)) selected.set(relative, { path: relative, bytes: row.bytes, sha256: row.sha256, base64: row.base64, kind })
@@ -129,7 +139,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
   else if (previous && registry.episodes[previous].status !== 'published') gap('PREDECESSOR_NOT_PUBLISHED: ' + previous)
   const series = SERIES[slot].map(item => ({ ...item }))
   for (const ep of [previous, episode].filter(Boolean)) {
-    const kind = ep === previous ? 'template' : 'current'
+    const kind = ep === previous ? 'prior_episode_reference' : 'current'
     take(`${ep}/deliverables.json`, kind, ep === episode)
     const manifest = json(`${ep}/deliverables.json`)
     if (manifest && ((manifest.episode !== undefined && Number(String(manifest.episode).replace(/^ep/u, '')) !== Number(ep.slice(2)))
@@ -163,20 +173,19 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
         const images = names.filter(p => /\.(png|jpe?g)$/u.test(p) && path.posix.basename(p).startsWith(ep.toUpperCase() + '-') && !/(?:^|[-_])(?:240|thumb)(?:[-_.]|$)/u.test(path.posix.basename(p)))
         const available = [...html, ...images, ...declared.filter(p => p.startsWith(directory + '/')).map(p => `${ep}/${p}`)]
         const priorComplete = html.length === 1 && images.length >= item.images && available.every(p => originals.get(p)?.bytes)
-        if (html.length === 1) take(html[0], kind)
-        for (const p of images) take(p, kind)
-        if (priorComplete) for (const p of available) take(p, kind)
+        if (priorComplete) for (const p of available) take(p, 'template')
         if (priorComplete) requirements.push({ role: item.role, source_episode: ep, directory, html: html[0], images, template_source: 'previous-same-type' })
         else {
+          for (const p of [...names.filter(p => /\.(html|png|jpe?g)$/u.test(p)), ...available]) excludedPriorTemplates.add(p)
           const standard = repoStandard(item.role)
           for (const row of standard.files) selected.set(row.path, row)
-          requirements.push({ role: item.role, source_episode: ep, directory, html: html.length === 1 ? html[0] : null, images,
+          requirements.push({ role: item.role, source_episode: ep, directory, html: null, images: [],
             template_source: 'repo-standard', template_format: 'renderer-source', git_commit: REPO_TEMPLATE_COMMIT,
             renderer_entry: standard.entry, renderer_files: standard.files.map(({ path, bytes, sha256, git_path }) => ({ path, bytes, sha256, git_path })),
             external_dependencies: standard.external, reason: 'previous same-type HTML/images unavailable; source only, no invented rendered image' })
         }
       }
-      if (slot === 'fri') take(prefix + 'card-data.json', kind)
+      if (slot === 'fri') take(prefix + 'card-data.json', kind, ep === episode)
       // Preserve the series' producer originals, not just card-data's presentation fields.
       for (const p of names.filter(p => /\.(json|csv)$/u.test(p))) take(p, kind)
     }
@@ -190,15 +199,14 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
       external_dependencies: standard.external, reason: 'no registered predecessor available' })
   }
   // Current adopted/recorded wording is supplied as an original, never inferred from card text.
-  const wording = ['recording-binding.json', 'broadcast-script.md', 'draft.md'].filter(p => originals.has(`${episode}/${p}`))
-  if (!wording.length) gap(episode + '/recording-binding.json|broadcast-script.md|draft.md: missing wording original')
+  take(`${episode}/recording-binding.json`, 'current')
+  const wording = ['broadcast-script.md', 'draft.md'].filter(p => originals.has(`${episode}/${p}`))
   for (const name of wording) take(`${episode}/${name}`, 'current')
+  for (const name of SLOT_ORIGINALS[slot]) take(`${episode}/${name}`, 'current')
   if (slot === 'fri') {
-    for (const name of FRIDAY_ORIGINALS) take(`${episode}/${name}`, 'current')
-    if (previous) for (const name of ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json', 'event-forward-register.json']) take(`${previous}/${name}`, 'template')
+    if (previous) for (const name of ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json', 'event-forward-register.json']) take(`${previous}/${name}`, 'prior_episode_reference')
   } else {
-    take(`${episode}/weekly-scorecard-delivery.json`, 'current')
-    take(`${episode}/sector-board.json`, 'current')
+    take('holdings-disclosure-ledger.json', 'current')
     const end = json(`${episode}/weekly-scorecard-delivery.json`)?.window?.end
     if (!validDate(end)) gap(`${episode}/weekly-scorecard-delivery.json: missing valid window.end`)
     else if (!take(`${episode}/weekly-scorecard-${end}-data.json`, 'current', false)
@@ -232,14 +240,14 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
         try { relative = safeRelative(value.path) } catch {
           referenceNotes.push({ source: row.path, path: value.path, reason: 'external workspace reference; not read' }); return
         }
-        if (/^tools\//u.test(relative) || /\.(mjs|py|sh)$/u.test(relative)) {
-          referenceNotes.push({ source: row.path, path: relative, reason: 'runtime code reference; not needed for app rendering' }); return
-        }
-        if (!allowed(relative) || !/\.(json|jsonl|csv|md|txt|html|png|jpe?g)$/u.test(relative)) referenceNotes.push({ source: row.path, path: relative, reason: 'historical or policy reference outside selected card materials; not evidence of missing producer data' })
-        else {
+        if (excludedPriorTemplates.has(relative)) {
+          referenceNotes.push({ source: row.path, path: relative, reason: 'partial prior template omitted; repo-standard supplies this series' })
+        } else if (allowed(relative)) {
           const ref = originals.get(relative)
           if (ref && (ref.sha256 !== value.sha256 || (value.bytes !== undefined && ref.bytes !== value.bytes))) throw Error('CARD_REFERENCE_BINDING_MISMATCH: ' + relative)
           take(relative, row.kind)
+        } else {
+          referenceNotes.push({ source: row.path, path: relative, reason: 'historical, policy or runtime reference outside selected card materials; not read' })
         }
       }
       for (const v of Object.values(value)) if (v && typeof v === 'object') follow(v)
@@ -249,9 +257,17 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
   }
   for (const row of selected.values()) if (row.path.endsWith('.html')) {
     const html = originals.get(row.path).raw.toString('utf8')
-    for (const match of html.matchAll(/url\(\s*['"]?([^)'"\s]+)['"]?\s*\)/gu)) {
-      const url = match[1]
-      if (url.startsWith('data:')) continue
+    const resources = [
+      ...[...html.matchAll(/url\(\s*['"]?([^)'"\s]+)['"]?\s*\)/giu)].map(match => match[1]),
+      ...[...html.matchAll(/@import\s+['"]([^'"]+)['"]/giu)].map(match => match[1]),
+    ]
+    for (const tag of html.matchAll(/<(img|link)\b[^>]*>/giu)) {
+      const attribute = tag[1].toLowerCase() === 'img' ? 'src' : 'href'
+      const match = tag[0].match(new RegExp(`\\s${attribute}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'iu'))
+      if (match) resources.push(match[1] ?? match[2] ?? match[3])
+    }
+    for (const url of new Set(resources)) {
+      if (/^data:/iu.test(url)) continue
       if (/^(?:[a-z]+:|\/)/iu.test(url)) { resourceWarnings.push(`${row.path}: nonportable resource ${url.split('?')[0]}`); continue }
       const relative = path.posix.normalize(path.posix.join(path.posix.dirname(row.path), url))
       if (licensed.has(relative)) continue
