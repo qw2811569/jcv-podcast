@@ -105,6 +105,29 @@ class NormalRoute(unittest.TestCase):
         self.assertEqual((stopped['status'], stopped['packet_remains_episode'], stopped['drive_mutations']), ('STOPPED', 'ep67', 0))
 
 
+    def test_card_faults_keep_collector_wait_builder_research_ready(self):
+        for fault in ('identity', 'ambiguous', 'sha_mismatch', 'escape'):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);source_tree(root)
+                registry_path=root/'episode-registry.json';registry=json.loads(registry_path.read_bytes())
+                if fault=='identity': registry['episodes']['ep69']['episode']=999
+                elif fault=='ambiguous':
+                    for ep,n in [('ep65',65),('ep63',63)]:
+                        registry['episodes'][ep]={'episode':n,'slot_type':'wed','air_date':'2026-10-21','status':'published'}
+                else:
+                    (root/'ep69/named.json').write_bytes(b'{}')
+                    relative='ep69//named.json' if fault=='escape' else 'ep69/named.json'
+                    (root/'ep69/deliverables.json').write_text(json.dumps({'refs':[{'path':relative,'sha256':sha(b'wrong')}]}))
+                registry_path.write_text(json.dumps(registry))
+                rc,pointer,trace=run_wait(root)
+                self.assertEqual((rc,pointer['status'],trace),(0,'READY_PARTIAL',['collector','builder']))
+                final=json.loads(Path(pointer['manifest']).read_bytes())
+                self.assertTrue(final['core_ready'])
+                self.assertTrue(any(('CARD_PLAN_ERROR' if fault in ('identity','ambiguous') else ':'+fault) in gap
+                                    for gap in final['card_materials_gaps']))
+                if fault in ('identity','ambiguous'): self.assertNotIn('card_materials',final)
+                self.assertEqual(json.loads(Path(final['files'][-1]['local_path']).read_bytes())['episode'],'ep69')
+
     def test_real_collector_wait_builder_wednesday_then_new_friday(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -348,6 +371,31 @@ class ExternalEvents(unittest.TestCase):
             change_trace(receipt,trace)
             with self.assertRaisesRegex(ValueError,'MUTATION_AFTER_PACKET_READBACK'):
                 cycle.verify_upload_receipt(ready,receipt)
+
+    def test_card_inventory_destination_and_local_path_must_be_in_originals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ready, receipt, _ = external_replay(Path(tmp), with_cards=True)
+            final = json.loads(Path(ready['manifest']).read_text())
+            binding=final['card_materials']
+            self.assertEqual(binding['folder_path'], 'card-materials/ep69/originals')
+            self.assertEqual(Path(binding['local_path']).parts[-4:],
+                             ('card-materials','ep69','originals','card-materials-manifest.json'))
+            for key, value in [('folder_path','card-materials/ep69'),('file_name','other.json'),
+                               ('local_path',str(Path(binding['local_path']).parent.parent/'card-materials-manifest.json'))]:
+                changed=json.loads(json.dumps(final));changed['card_materials'][key]=value
+                with self.subTest(key=key), self.assertRaisesRegex(ValueError,'CARD_MANIFEST_'):
+                    cycle.card_material_rows(changed)
+
+    def test_packet_mutation_latches_before_raw_readback_for_all_mutation_tools(self):
+        for tool in ('update_file', 'upload_file', 'create_folder'):
+            with self.subTest(tool=tool), tempfile.TemporaryDirectory() as tmp:
+                ready, receipt, trace = external_replay(Path(tmp), with_cards=True)
+                at = next(i for i,e in enumerate(trace['events']) if e['tool']=='google_drive.update_file'
+                          and e['arguments']['fileId']==PACKET)
+                trace['events'].insert(at+1, {'tool':'google_drive.'+tool, 'arguments':{}, 'result':{}})
+                change_trace(receipt, trace)
+                with self.assertRaisesRegex(ValueError, 'MUTATION_AFTER_PACKET'):
+                    cycle.verify_upload_receipt(ready, receipt)
 
     def create_event(self, ready, receipt, trace):
         final = json.loads(Path(receipt['final_manifest_path']).read_text())

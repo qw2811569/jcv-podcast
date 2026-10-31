@@ -41,7 +41,7 @@ python3 podcast/tools/drive-cycle.py --state-root <原state-root> --recover-key 
 
 此命令僅讀本地封包，無 Drive adapter／launcher。只接受帶 READY preparation 的 `UPLOAD_INTENT_UNKNOWN`，或 upload 階段且保有 delivered receipt 的 STOPPED；prepare／timeout STOP 不可恢復。完整驗明才接續 DONE；無法驗明保原 STOPPED／UNKNOWN bytes，另寫具名 readback audit，記 operator 信任之 SHA-pinned receipt 的來源路徑、expected／actual SHA 及驗過的 event log 來源／SHA。成功保留 `before-readback.json`。舊收據若丟失 preparation、事件缺漏或 Drive 尚無足夠 readback seam，保留安全 STOPPED，交 owner 補只讀原件，不能重送或重設 intent。不得與 `--run-root`、`--replay-manifest`、一般執行／verify-only 參數混用。
 
-## 圖卡材料（lane-7d3：已接入 packet builder／collector／receipt consumer）
+## 圖卡材料（lane-7d4：已接入 packet builder／collector／receipt consumer）
 
 材料由 `podcast/tools/lib/drive-session/card-materials.mjs` 消費**正式唯讀快照**，不在 uploader 重找舊集或補數。`planCardMaterials({snapshot, episode, slot})` 只回傳原件清單；`buildCardMaterials({... , out})` 只寫全新的本地目錄及 `card-materials-manifest.json`，沒有網路／Drive mutation。snapshot.files 每列須帶 podcast-relative `path`、`bytes`、`sha256`、原 `base64`，identity 須為正式 jcv-dev／jcv-dev-joyce-20260605。CLI 不給 `--out` 只乾跑列清單（不印 base64）；缺件 exit 3，不補造。
 
@@ -61,4 +61,6 @@ python3 podcast/tools/drive-cycle.py --state-root <原state-root> --recover-key 
 3. 檔案以材料 manifest 的 `folder_path`／`file_name` 定位；同父同名唯一且 raw bytes／SHA 相同才 reuse，無才 upload 一次，其他情況 STOP。原件不改名、不改 HTML／字型 bytes、不用文字 MIME 上傳圖片。所有材料檔 `publish_last=false`。
 4. 材料及其目錄全部 raw／metadata readback 完成後，才能回到上方第5步處理唯一 packet。收據另列 `card_materials_manifest_sha256`、`card_materials_gaps`、`card_material_folders`（folder_path、drive_id、parent_id、name、mime_type）、`verified_card_materials`（按材料 manifest 的 files 順序，最後再附材料 manifest 本身，source=`generated card materials inventory`），每項保留 source、local_path、drive_id、parent_id、mime_type、bytes／sha256／readback_sha256。folder 與 file 實際 mutation 均計入 external_mutations。未實際完成的項目不能填 DONE。
 
-`create_folder` 只用 `{name, parent_folder}`。父目錄須先有完整 list／metadata 並驗 inbox ancestry；新增前完整列舉同名0筆，新增後重新列唯一 ID／metadata。所有 folder_path 必須是材料檔路徑及其祖先，不接受額外 folder、method 或未知 ID。事件 verifier 驗所有卡料與 manifest raw 及 folder readback 後，才允許唯一 packet update／final raw。舊的研究專用 frozen manifest（無 card_materials binding）仍可驗原收據；新 builder 一律附卡料 binding。
+`create_folder` 只用 `{name, parent_folder}`。父目錄須先有完整 list／metadata 並驗 inbox ancestry；新增前完整列舉同名0筆，新增後重新列唯一 ID／metadata。所有 folder_path 必須是材料檔路徑及其祖先，不接受額外 folder、method 或未知 ID。事件 verifier 驗所有卡料與 manifest raw 及 folder readback 後，才允許唯一 packet update／final raw。舊的研究專用 frozen manifest（無 card_materials binding）仍可驗原收據；新 builder 在材料規劃及建檔成功時附卡料 binding；例外以 CARD_PLAN_ERROR 列卡料 gap、無 binding，研究原料照常交。packet 一旦嘗試 mutation 即封鎖所有後續 mutation（即使尚未 raw readback 或結果未知），只准唯讀核對。
+
+卡料 manifest 本身亦存 `card-materials/<episode>/originals/card-materials-manifest.json`。collector 僅按固定 slot 原件、deliverables.artifacts 明列檔與具名引用計畫讀取，不掃卡料目錄；非正規路徑列 escape、引用 SHA 不合列 sha_mismatch、前集不明列 ambiguous，卡料錯誤不拋到研究。字型缺 SOURCE.json／唯一 SHA pin 時不收 binary 並列 gap。HTML、圖片、card-data 保留正式機唯讀原 bytes 的 host／project／path／SHA readback 來源；SHA 為原 bytes 完整性，沒有外部驗證的宣稱。

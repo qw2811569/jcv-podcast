@@ -1,7 +1,7 @@
 """Sent through the existing Bridge operator; reads files only, never runs a lane."""
 import sys
 sys.dont_write_bytecode = True
-import base64, datetime, hashlib, json, re, urllib.request
+import base64, datetime, hashlib, json, posixpath, re, urllib.request
 from pathlib import Path
 
 IDENTITY = {'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319',
@@ -40,7 +40,9 @@ def collect(request):
     files, gaps, card_gaps, visited = [], [], [], set()
     total = card_total = 0
 
-    def add(relative, card=False, expected=None):
+    card_only = set()
+
+    def add_raw(relative, card=False, expected=None):
         nonlocal total, card_total
         omissions = card_gaps if card else gaps
         if not isinstance(relative, str) or '\\' in relative or any(ord(c) < 32 for c in relative) \
@@ -78,8 +80,26 @@ def collect(request):
             raise ValueError('SOURCE_CHANGED_DURING_READ')
         if card: card_total += len(raw)
         else: total += len(raw)
+        if card: card_only.add(relative)
         files.append({'path': relative, 'bytes': len(raw), 'sha256': digest,
-                      'base64': base64.b64encode(raw).decode()})
+                      'base64': base64.b64encode(raw).decode(),
+                      'readback': {'host': identity['instance/name'], 'project': identity['project/project-id'],
+                                   'path': '/home/chenkuichen/app/jcv-podcast/podcast/' + relative,
+                                   'sha256': digest, 'validation': 'formal-readonly-original-bytes; no external verification'}})
+
+    def add(relative, card=False, expected=None):
+        if not card:
+            return add_raw(relative, expected=expected)
+        try:
+            return add_raw(relative, card=True, expected=expected)
+        except Exception as error:
+            reason = ('escape' if 'SOURCE_PATH_ESCAPE' in str(error) else
+                      'sha_mismatch' if 'SOURCE_REFERENCE_BINDING_MISMATCH' in str(error) else 'read_error')
+            card_gaps.append(str(relative) + ':' + reason)
+            # A later reference can invalidate a card-only raw read, never a research original.
+            if relative in card_only:
+                files[:] = [row for row in files if row['path'] != relative]
+                card_only.discard(relative)
 
     def collected_raw(relative):
         row = next((row for row in files if row['path'] == relative), None)
@@ -144,7 +164,9 @@ def collect(request):
         prior = sorted([(k, v) for k, v in registry['episodes'].items()
                         if v.get('slot_type') == 'fri' and v['air_date'] < entry['air_date']
                         and v.get('status') != 'cancelled'], key=lambda item: item[1]['air_date'], reverse=True)
-        if prior:
+        if prior and sum(v['air_date'] == prior[0][1]['air_date'] for _, v in prior) > 1:
+            gaps.append('previous Friday:ambiguous')
+        elif prior:
             for name in ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']:
                 add(prior[0][0] + '/' + name)
     # Only the selected actual transcript may stand for a previous episode.
@@ -179,69 +201,125 @@ def collect(request):
             if hashlib.sha256(selected_raw).hexdigest() != selected.get('sha256') or len(selected_raw) != selected.get('bytes'):
                 raise ValueError('TRANSCRIPT_SELECTED_DRIFT')
         previous = registry['episodes'][previous].get('previous_published_episode')
-    # Cards are a separate bounded read allowance, after research and transcripts.
-    # Only the immediately previous same-type episode supplies prior materials.
-    same_type = sorted([(key, value) for key, value in registry['episodes'].items()
-                        if value.get('slot_type') == entry['slot_type'] and value.get('status') != 'cancelled'
-                        and type(value.get('episode')) is int and value['episode'] < int(episode[2:])
-                        and value['air_date'] < entry['air_date']], key=lambda pair: pair[1]['air_date'])
-    if same_type and sum(v['air_date'] == same_type[-1][1]['air_date'] for _, v in same_type) != 1:
-        raise ValueError('CARD_PREDECESSOR_AMBIGUOUS')
-    card_episodes = [episode] + ([same_type[-1][0]] if same_type else [])
-    def allowed_card(relative):
-        parts = relative.split('/')
-        if len(parts) == 3 and parts[:2] == ['vendor', 'fonts']:
-            return parts[2] in CARD_FONTS
-        if len(parts) < 2 or parts[0] not in card_episodes:
-            return relative == 'holdings-disclosure-ledger.json'
-        if Path(relative).suffix in {'.json', '.csv', '.md', '.txt'}:
-            return not any(p.startswith('.') for p in parts)
-        return len(parts) == 3 and parts[1] in CARD_SERIES[entry['slot_type']] \
-            and parts[2].startswith(parts[0].upper() + '-') and Path(relative).suffix in {'.html', '.png', '.jpg', '.jpeg'} \
-            and not re.search(r'(?:^|[-_])(?:240|thumb)(?:[-_.]|$)', parts[2])
-    card_paths = set()
-    for ep in card_episodes:
-        for name in CARD_ROOTS:
-            if entry['slot_type'] == 'fri' and name == 'sector-board.json': continue
-            if entry['slot_type'] == 'wed' and name not in {'deliverables.json', 'recording-binding.json', 'draft.md',
-                    'broadcast-script.md', 'weekly-scorecard-delivery.json', 'sector-board.json'}: continue
-            if name in {'draft.md', 'broadcast-script.md'} and not (root/ep/name).is_file(): continue
-            card_paths.add(f'{ep}/{name}')
-        for pattern in ('weekly-scorecard-*-data.json', 'weekly-scorecard-*-data.csv'):
-            card_paths.update(str(p.relative_to(root)) for p in (root/ep).glob(pattern))
-        for directory in CARD_SERIES[entry['slot_type']]:
-            card_paths.update(str(p.relative_to(root)) for p in (root/ep/directory).glob('*') if p.is_file())
-    card_paths.update('vendor/fonts/' + name for name in CARD_FONTS)
-    card_paths.add('holdings-disclosure-ledger.json')
-    for relative in sorted(card_paths):
-        if allowed_card(relative): add(relative, card=True)
-    followed = set()
-    while True:
-        rows = [r for r in files if r['path'] not in followed and r['path'].endswith('.json')
-                and r['path'].split('/')[0] in card_episodes]
-        if not rows: break
-        for row in rows:
-            followed.add(row['path'])
-            def follow_card(value):
-                if isinstance(value, dict):
-                    relative = value.get('path')
-                    if isinstance(relative, str) and isinstance(value.get('sha256'), str) and allowed_card(relative):
-                        add(relative, card=True, expected=value)
-                    for child in value.values(): follow_card(child)
-                elif isinstance(value, list):
-                    for child in value: follow_card(child)
-            follow_card(json.loads(base64.b64decode(row['base64'])))
-    # Font catalog is the authority for binary hashes; planner verifies OFL too.
-    catalog = next((r for r in files if r['path'] == 'vendor/fonts/SOURCE.json'), None)
-    if catalog:
-        pins = json.loads(base64.b64decode(catalog['base64'])).get('files', [])
-        for pin in pins:
-            if pin.get('file') in CARD_FONTS:
-                add('vendor/fonts/' + pin['file'], card=True, expected=pin)
+    # Card inputs have an exact path plan; no directory enumeration or recursive suffix allowance.
+    # Errors in this optional material lane must never discard the research snapshot.
+    card_plan = set()
+    def card_json(relative):
+        row = next((r for r in files if r['path'] == relative), None)
+        if not row: return None
+        try:
+            return json.loads(base64.b64decode(row['base64']))
+        except Exception:
+            card_gaps.append(relative + ':invalid')
+            return None
+
+    def canonical_card(relative):
+        if not isinstance(relative, str): return None
+        normalized = posixpath.normpath(relative)
+        if normalized != relative or relative.startswith('/') or '\\' in relative \
+                or any(ord(c) < 32 for c in relative) or any(p in ('', '.', '..') for p in relative.split('/')):
+            card_gaps.append(relative + ':escape')
+            return None
+        return normalized
+
+    def collect_cards():
+        same_type = sorted([(key, value) for key, value in registry['episodes'].items()
+                            if value.get('slot_type') == entry['slot_type'] and value.get('status') != 'cancelled'
+                            and type(value.get('episode')) is int and value['episode'] < int(episode[2:])
+                            and value['air_date'] < entry['air_date']], key=lambda pair: pair[1]['air_date'])
+        ambiguous = same_type and sum(v['air_date'] == same_type[-1][1]['air_date'] for _, v in same_type) != 1
+        if ambiguous: card_gaps.append('CARD_PREDECESSOR:ambiguous')
+        card_episodes = [episode] + ([same_type[-1][0]] if same_type and not ambiguous else [])
+        series = CARD_SERIES[entry['slot_type']]
+
+        def named_path(relative):
+            relative = canonical_card(relative)
+            if relative is None: return None
+            parts = relative.split('/')
+            if relative == 'holdings-disclosure-ledger.json': return relative
+            if parts[0] not in card_episodes or any(p.startswith('.') for p in parts): return None
+            if len(parts) == 2 and Path(relative).suffix in {'.json', '.csv', '.md', '.txt'}:
+                return relative
+            if len(parts) != 3 or parts[1] not in series or any(p.startswith('.') for p in parts): return None
+            suffix = Path(relative).suffix
+            if suffix in {'.json', '.csv'}: return relative
+            if suffix in {'.html', '.png', '.jpg', '.jpeg'} and parts[2].startswith(parts[0].upper() + '-') \
+                    and not re.search(r'(?:^|[-_])(?:240|thumb)(?:[-_.]|$)', parts[2]):
+                return relative
+            return None
+
+        def plan(relative, expected=None):
+            relative = named_path(relative)
+            if relative is None: return
+            card_plan.add(relative)
+            add(relative, card=True, expected=expected)
+
+        def values(value):
+            if isinstance(value, str): yield value
+            elif isinstance(value, dict):
+                for child in value.values(): yield from values(child)
+            elif isinstance(value, list):
+                for child in value: yield from values(child)
+
+        for ep in card_episodes:
+            for name in CARD_ROOTS:
+                if entry['slot_type'] == 'fri' and name == 'sector-board.json': continue
+                if entry['slot_type'] == 'wed' and name not in {'deliverables.json', 'recording-binding.json', 'draft.md',
+                        'broadcast-script.md', 'weekly-scorecard-delivery.json', 'sector-board.json'}: continue
+                if name in {'draft.md', 'broadcast-script.md'} and not (root/ep/name).is_file(): continue
+                plan(f'{ep}/{name}')
+            weekly = card_json(f'{ep}/weekly-scorecard-delivery.json')
+            end = weekly.get('window', {}).get('end') if isinstance(weekly, dict) else None
+            if isinstance(end, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', end):
+                for suffix in ('json', 'csv'): plan(f'{ep}/weekly-scorecard-{end}-data.{suffix}')
+            for directory in series:
+                if entry['slot_type'] == 'fri': plan(f'{ep}/{directory}/card-data.json')
+            declared = card_json(f'{ep}/deliverables.json')
+            artifacts = declared.get('artifacts', {}) if isinstance(declared, dict) else {}
+            for relative in values(artifacts):
+                if '{window_end}' in relative and isinstance(end, str): relative = relative.replace('{window_end}', end)
+                if relative.endswith(('.html', '.png', '.jpg', '.jpeg')):
+                    plan(ep + '/' + relative)
+        plan('holdings-disclosure-ledger.json')
+        followed = set()
+        while True:
+            rows = [r for r in files if r['path'] in card_plan - followed and r['path'].endswith('.json')]
+            if not rows: break
+            for row in rows:
+                followed.add(row['path'])
+                def follow(value):
+                    if isinstance(value, dict):
+                        if isinstance(value.get('path'), str) and isinstance(value.get('sha256'), str):
+                            plan(value['path'], expected=value)
+                        for child in value.values(): follow(child)
+                    elif isinstance(value, list):
+                        for child in value: follow(child)
+                try: follow(card_json(row['path']))
+                except Exception: card_gaps.append(row['path'] + ':invalid')
+        # Font bytes are accepted only against the producer's SOURCE.json pins.
+        catalog_path = 'vendor/fonts/SOURCE.json'
+        card_plan.add(catalog_path); add(catalog_path, card=True)
+        catalog = card_json(catalog_path)
+        if not isinstance(catalog, dict) or not isinstance(catalog.get('files'), list):
+            card_gaps.append(catalog_path + ':missing_or_invalid_pin_catalog')
+            return
+        for name in CARD_FONTS:
+            if name == 'SOURCE.json': continue
+            relative = 'vendor/fonts/' + name
+            pins = [p for p in catalog['files'] if isinstance(p, dict) and p.get('file') == name]
+            if len(pins) != 1 or not isinstance(pins[0].get('sha256'), str) \
+                    or not re.fullmatch(r'[a-f0-9]{64}', pins[0]['sha256']):
+                card_gaps.append(relative + ':missing_or_invalid_pin')
+                continue
+            card_plan.add(relative); add(relative, card=True, expected=pins[0])
+
+    try: collect_cards()
+    except Exception as error:
+        card_gaps.append('CARD_PLAN_ERROR:' + type(error).__name__)
     # Reject a collection whose registry changed while reading; no mixed episode snapshot.
     registry_row = files[0]
     if hashlib.sha256((root / 'episode-registry.json').read_bytes()).hexdigest() != registry_row['sha256']:
         raise ValueError('REGISTRY_CHANGED_DURING_COLLECTION')
     return {'schema': 'drive-formal-snapshot/v1', 'at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
             'identity': identity, 'active_episode': registry['active_episode'], 'episode': episode,
-            'registry_entry': entry, 'files': files, 'gaps': gaps, 'card_gaps': card_gaps, 'writes': 0, 'models': 0}
+            'registry_entry': entry, 'files': files, 'gaps': gaps, 'card_gaps': card_gaps, 'card_plan_paths': sorted(card_plan), 'writes': 0, 'models': 0}

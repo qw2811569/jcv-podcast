@@ -130,10 +130,16 @@ test('bound JSON dependencies retain bytes and report missing references or drif
 test('build writes exact bytes, relative folders and MIME, never publishes packet or overwrites an attempt', () => {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'card-materials-')); const out = path.join(parent, 'out')
   try {
-    const result = buildCardMaterials({ snapshot: fixture(), out })
+    const source = fixture()
+    const rawImage = source.files.find(row => row.path.endsWith('.png'))
+    rawImage.readback = { host: 'jcv-dev', path: '/home/chenkuichen/app/jcv-podcast/podcast/' + rawImage.path,
+      sha256: rawImage.sha256, validation: 'formal-readonly-original-bytes; no external verification' }
+    const result = buildCardMaterials({ snapshot: source, out })
     const m = JSON.parse(fs.readFileSync(result.manifest))
     assert.equal(m.complete, true); assert.ok(m.files.every(f => f.publish_last === false && f.folder_path.startsWith('card-materials/ep68/')))
-    const image = m.files.find(f => f.mime_type === 'image/png'); assert.ok(image)
+    assert.equal(result.manifest, path.join(out, 'card-materials/ep68/originals/card-materials-manifest.json'))
+    const image = m.files.find(f => f.source === rawImage.path); assert.ok(image)
+    assert.deepEqual(image.readback, rawImage.readback)
     for (const row of m.files) assert.equal(sha(fs.readFileSync(row.local_path)), row.sha256)
     assert.equal(m.files.find(f => f.file_name.endsWith('.ttf')).mime_type, 'font/ttf')
     assert.ok(!m.files.some(f => f.file_name === 'session-packet.json'))

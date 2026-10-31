@@ -36,12 +36,14 @@ def card_material_rows(manifest):
     episode = manifest.get('episode')
     prefix = 'card-materials/' + str(episode)
     if not re.fullmatch(r'ep[1-9][0-9]*', str(episode)) or binding.get('episode') != episode \
-            or binding.get('slot') not in {'wed', 'fri'} or binding.get('folder_path') != prefix \
+            or binding.get('slot') not in {'wed', 'fri'} or binding.get('folder_path') != prefix + '/originals' \
             or binding.get('file_name') != 'card-materials-manifest.json' \
             or binding.get('mime_type') != 'application/json' or binding.get('publish_last') is not False \
             or binding.get('operation') != 'upload_or_reuse_exact' or 'folder_id' in binding:
         raise ValueError('CARD_MANIFEST_BINDING_INVALID')
     local = Path(binding['local_path'])
+    if local.parts[-4:] != ('card-materials', episode, 'originals', 'card-materials-manifest.json'):
+        raise ValueError('CARD_MANIFEST_LOCAL_INVALID')
     if local.is_symlink() or not local.is_file() or local.stat().st_size > 4 * 1024 * 1024:
         raise ValueError('CARD_MANIFEST_LOCAL_INVALID')
     raw = local.read_bytes()
@@ -74,7 +76,7 @@ def card_material_rows(manifest):
                 or extension not in MATERIAL_MIME or row.get('mime_type') != MATERIAL_MIME[extension] \
                 or row.get('operation') != 'upload_or_reuse_exact' or row.get('publish_last') is not False or 'folder_id' in row:
             raise ValueError('CARD_DESTINATION_OR_MIME_INVALID')
-        expected = local.parent / target
+        expected = local.parent / source
         if Path(row['local_path']) != expected:
             raise ValueError('CARD_LOCAL_PATH_INVALID')
         for part in (expected, *expected.parents):
@@ -92,7 +94,7 @@ def card_material_rows(manifest):
             or root_registry[0]['sha256'] != cards['registry_sha256']:
         raise ValueError('CARD_REGISTRY_BINDING_MISMATCH')
     rows.append({**binding, 'source': 'generated card materials inventory'})
-    ancestors(prefix)
+    ancestors(prefix + '/originals')
     return rows, sorted(folders, key=lambda p: (p.count('/'), p)), cards
 
 
@@ -329,6 +331,7 @@ def verify_upload_events(ready, delivered, final):
                     or any(args.get(key) for key in ('name', 'addParents', 'removeParents')) \
                     or (tool.endswith('update_file') and args.get('parent_folder_id')):
                 raise ValueError('EVENT_MUTATION_BYTES_OR_SCOPE_MISMATCH')
+            if ident == packet_id: packet_complete = True
             mutations.add(ident)
             verified.discard(ident)
             metadata.pop(ident, None)

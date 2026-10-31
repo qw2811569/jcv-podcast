@@ -146,7 +146,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
     if (previous && relative.startsWith(previous + '/') && kind !== 'template') kind = 'prior_episode_reference'
     const row = originals.get(relative)
     if (!row?.bytes) { if (required) gap(relative + ': missing/empty original'); return false }
-    if (!selected.has(relative)) selected.set(relative, { path: relative, bytes: row.bytes, sha256: row.sha256, base64: row.base64, kind })
+    if (!selected.has(relative)) selected.set(relative, { path: relative, bytes: row.bytes, sha256: row.sha256, base64: row.base64, kind, ...(row.readback ? { readback: row.readback } : {}) })
     return true
   }
   take('episode-registry.json', 'registry')
@@ -312,12 +312,12 @@ export function buildCardMaterials({ snapshot, episode, slot, out }) {
     fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 })
     fs.writeFileSync(target, Buffer.from(row.base64, 'base64'), { flag: 'wx', mode: 0o600 })
     files.push({ source: row.path, kind: row.kind, ...(row.template_source ? { template_source: row.template_source, git_commit: row.git_commit, git_path: row.git_path } : {}), local_path: target, folder_path: path.posix.dirname(relative),
-      file_name: path.posix.basename(relative), mime_type: MIME[path.extname(relative)] ?? 'application/octet-stream',
+      ...(row.readback ? { readback: row.readback } : {}), file_name: path.posix.basename(relative), mime_type: MIME[path.extname(relative)] ?? 'application/octet-stream',
       bytes: row.bytes, sha256: row.sha256, operation: 'upload_or_reuse_exact', publish_last: false })
   }
   const { files: rawFiles, ...inventory } = plan
   const manifest = { ...inventory, local_writes: files.length, files }
-  const manifestPath = path.resolve(out, 'card-materials-manifest.json')
+  const manifestPath = path.resolve(out, `card-materials/${plan.episode}/originals/card-materials-manifest.json`)
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
   return { manifest: manifestPath, complete: plan.complete, gaps: plan.gaps, files: files.length, external_writes: 0 }
 }

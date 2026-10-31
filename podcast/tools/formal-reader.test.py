@@ -26,6 +26,8 @@ class ReaderTest(unittest.TestCase):
             'ep68': {'episode': 68, 'air_date': '2026-10-30', 'slot_type': 'fri', 'status': 'in_production'},
             'ep66': {'episode': 66, 'air_date': '2026-10-23', 'slot_type': 'fri', 'status': 'published'},
             'ep64': {'episode': 64, 'air_date': '2026-10-16', 'slot_type': 'fri', 'status': 'published'}}}).encode())
+        put('ep66/deliverables.json', json.dumps({'artifacts':{'weekly_taiwan_watch':{
+            'html':'每週台股大小事/EP66-cards.html', 'images':['每週台股大小事/EP66-cards-01.png']}}}).encode())
         put('ep66/每週台股大小事/EP66-cards.html', b'<html>original</html>')
         put('ep66/每週台股大小事/EP66-cards-01.png', bytes([137,80,78,71,0,255]))
         put('ep68/下週族群風向/card-data.json', b'{"episode":"ep68"}')
@@ -62,8 +64,10 @@ class ReaderTest(unittest.TestCase):
             self.assertIn('episode-registry.json',[r['path'] for r in bounded['files']])
             self.assertTrue(any(':capacity' in gap for gap in bounded['card_gaps']))
             put('vendor/fonts/Gloock-Regular.ttf',b'wrong binary')
-            with self.assertRaisesRegex(ValueError,'SOURCE_REFERENCE_BINDING_MISMATCH'):
-                self.collect(root)
+            result=self.collect(root)
+            self.assertIn('vendor/fonts/Gloock-Regular.ttf:sha_mismatch',result['card_gaps'])
+            self.assertNotIn('vendor/fonts/Gloock-Regular.ttf',[r['path'] for r in result['files']])
+            self.assertIn('episode-registry.json',[r['path'] for r in result['files']])
 
     def test_card_symlink_and_reference_escape_do_not_expand_binary_allowlist(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -71,10 +75,74 @@ class ReaderTest(unittest.TestCase):
             put('ep68/下週族群風向/card-data.json',json.dumps({'refs':[
                 {'path':'ep68/private.bin','sha256':sha(b'EXCLUDED')},
                 {'path':'../../outside.png','sha256':sha(b'EXCLUDED')}]}).encode())
+            put('ep66/deliverables.json',json.dumps({'artifacts':{'weekly_taiwan_watch':{'images':['每週台股大小事/EP66-linked.png']}}}).encode())
             (root/'ep66/每週台股大小事/EP66-linked.png').symlink_to(root/'ep68/private.bin')
             result=self.collect(root)
             self.assertFalse(any(r['path'].endswith(('private.bin','linked.png')) for r in result['files']))
             self.assertTrue(any(':symlink' in gap for gap in result['card_gaps']))
+
+    def test_card_ambiguity_is_a_gap_and_never_drops_research(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);put=self.materials_tree(root)
+            registry=json.loads((root/'episode-registry.json').read_bytes())
+            registry['episodes']['ep64']['air_date']='2026-10-23'
+            put('episode-registry.json',json.dumps(registry).encode())
+            result=self.collect(root)
+            self.assertIn('CARD_PREDECESSOR:ambiguous',result['card_gaps'])
+            self.assertIn('episode-registry.json',[r['path'] for r in result['files']])
+            self.assertNotIn('ep66/每週台股大小事/EP66-cards.html',[r['path'] for r in result['files']])
+
+    def test_card_reference_errors_and_noncanonical_paths_are_gaps(self):
+        for path, expected in [('ep68/named.json','sha_mismatch'),('ep68//named.json','escape'),
+                               ('ep68/../ep68/named.json','escape'),('../../outside.json','escape')]:
+            with self.subTest(path=path), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);put=self.materials_tree(root)
+                put('ep68/named.json',b'{}')
+                put('ep68/下週族群風向/card-data.json',json.dumps({'refs':[{'path':path,'sha256':sha(b'wrong') }]}).encode())
+                result=self.collect(root)
+                self.assertIn(path+':'+expected,result['card_gaps'])
+                self.assertIn('episode-registry.json',[r['path'] for r in result['files']])
+                self.assertNotIn('ep68/named.json',[r['path'] for r in result['files']])
+
+    def test_card_reads_only_exact_plan_paths_and_keeps_readback_provenance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);put=self.materials_tree(root)
+            for rel in ['ep66/每週台股大小事/EP66-undeclared.png',
+                        'ep68/下週族群風向/secret.json', 'ep68/下週族群風向/deep/named.json']:
+                put(rel,b'UNPLANNED')
+            put('ep68/下週族群風向/card-data.json',json.dumps({'refs':[{
+                'path':'ep68/下週族群風向/deep/named.json','sha256':sha(b'UNPLANNED')}]}).encode())
+            result=self.collect(root)
+            self.assertFalse(any(base64.b64decode(r['base64'])==b'UNPLANNED' for r in result['files']))
+            for r in result['files']:
+                if r['path'].endswith(('.html','.png','card-data.json')):
+                    self.assertEqual(r['readback']['host'],'jcv-dev')
+                    self.assertEqual(r['readback']['path'],'/home/chenkuichen/app/jcv-podcast/podcast/'+r['path'])
+                    self.assertEqual(r['readback']['sha256'],r['sha256'])
+                    self.assertEqual(r['readback']['validation'],'formal-readonly-original-bytes; no external verification')
+
+    def test_font_missing_or_unpinned_catalog_is_gap_and_binary_is_omitted(self):
+        for fault in ('missing','invalid','unlisted','duplicate'):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);put=self.materials_tree(root)
+                catalog=root/'vendor/fonts/SOURCE.json'
+                if fault=='missing': catalog.unlink()
+                elif fault=='invalid': catalog.write_bytes(b'{broken')
+                elif fault=='unlisted': catalog.write_text('{"files":[]}')
+                else:
+                    obj=json.loads(catalog.read_bytes());obj['files']*=2;catalog.write_text(json.dumps(obj))
+                result=self.collect(root)
+                self.assertTrue(result['card_gaps'])
+                self.assertNotIn('vendor/fonts/Gloock-Regular.ttf',[r['path'] for r in result['files']])
+                self.assertIn('episode-registry.json',[r['path'] for r in result['files']])
+
+    def test_invalid_card_json_or_read_error_is_gap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);put=self.materials_tree(root)
+            put('ep68/下週族群風向/card-data.json',b'{broken')
+            result=self.collect(root)
+            self.assertIn('ep68/下週族群風向/card-data.json:invalid',result['card_gaps'])
+            self.assertIn('episode-registry.json',[r['path'] for r in result['files']])
 
     def test_only_authority_selected_prior_transcript_is_collected(self):
         with tempfile.TemporaryDirectory() as tmp:
