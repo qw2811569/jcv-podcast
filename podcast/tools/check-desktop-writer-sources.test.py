@@ -29,8 +29,9 @@ class SkillSourcesTest(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / source, target)
 
-    def check(self):
-        return subprocess.run(['python3', str(CHECK), '--root', str(self.root)], capture_output=True, text=True)
+    def check(self, release_export=True):
+        flags = ['--release-export'] if release_export else []
+        return subprocess.run(['python3', str(CHECK), '--root', str(self.root), *flags], capture_output=True, text=True)
 
     def edit_manifest(self, edit):
         p = self.root / METHOD / 'source-manifest.json'
@@ -79,12 +80,12 @@ class SkillSourcesTest(unittest.TestCase):
                 p.write_text(p.read_text() + '\n規則更新測試。\n')
                 self.restamp(p)
                 self.edit_manifest(lambda m: m['method_sha256'].__setitem__(p.name, hashlib.sha256(p.read_bytes()).hexdigest()))
-            result = subprocess.run(['python3', str(PACK), '--root', str(self.root), '--output', str(output)], capture_output=True, text=True)
+            result = subprocess.run(['python3', str(PACK), '--root', str(self.root), '--release-export', '--output', str(output)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(outputs[0].read_bytes(), outputs[1].read_bytes())
 
     def test_create_plan_is_offline_dry_run_only(self):
-        command = ['python3', str(ROOT / 'podcast/tools/plan-drive-method-create.py'), '--root', str(self.root)]
+        command = ['python3', str(ROOT / 'podcast/tools/plan-drive-method-create.py'), '--root', str(self.root), '--release-export']
         self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
         result = subprocess.run(command + ['--dry-run'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -163,19 +164,68 @@ class SkillSourcesTest(unittest.TestCase):
         receipt = json.loads((self.root / METHOD / 'first-create-receipt.json').read_text())
         self.assertEqual(receipt['status'], 'PENDING_CLAUDE_CREATION')
         self.assertEqual(receipt['files'], [])
-        checker.verify_first_create_receipt(receipt)
+        checker.verify_first_create_receipt(self.root, receipt)
         folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
-        rows = [{'file_name': name, 'file_id': 'id-' + str(i), 'folder_id': folder, 'bytes': 11,
-                 'sha256': 'a' * 64, 'created_by': 'Claude / Drive connector', 'created_at': '2026-11-01T02:00:00+08:00'}
+        rows = [{'file_name': name, 'file_id': 'id-' + str(i), 'folder_id': folder, 'bytes': len((self.root / METHOD / name).read_bytes()),
+                 'sha256': hashlib.sha256((self.root / METHOD / name).read_bytes()).hexdigest(), 'created_by': 'Claude / Drive connector', 'created_at': '2026-11-01T02:00:00+08:00'}
                 for i, name in enumerate(['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md'])]
         complete = {'schema_version': receipt['schema_version'], 'status': 'CREATED', 'files': rows}
-        checker.verify_first_create_receipt(complete)
+        checker.verify_first_create_receipt(self.root, complete)
         for key in rows[0]:
             bad = json.loads(json.dumps(complete)); del bad['files'][0][key]
-            with self.subTest(key=key), self.assertRaises(ValueError): checker.verify_first_create_receipt(bad)
+            with self.subTest(key=key), self.assertRaises(ValueError): checker.verify_first_create_receipt(self.root, bad)
         for field, value in [('folder_id', 'other'), ('bytes', 0), ('created_at', 'yesterday'), ('sha256', 'bad')]:
             bad = json.loads(json.dumps(complete)); bad['files'][0][field] = value
-            with self.subTest(field=field), self.assertRaises(ValueError): checker.verify_first_create_receipt(bad)
+            with self.subTest(field=field), self.assertRaises(ValueError): checker.verify_first_create_receipt(self.root, bad)
+
+    def test_export_without_git_requires_explicit_flag(self):
+        result = self.check(release_export=False)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn('METHOD_SOURCE_COMMIT_GIT_UNAVAILABLE', result.stdout)
+
+    def test_explicit_release_export_without_git_passes(self):
+        result = self.check(release_export=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_root_inside_outer_repository_is_rejected_even_with_export_flag(self):
+        subprocess.run(['git', 'init', '--quiet', str(self.root)], check=True)
+        nested = self.root / 'nested'
+        shutil.copytree(self.root / 'podcast', nested / 'podcast')
+        for flags in [[], ['--release-export']]:
+            with self.subTest(flags=flags):
+                result = subprocess.run(['python3', str(CHECK), '--root', str(nested), *flags],
+                                        capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertIn('METHOD_SOURCE_COMMIT_ROOT_MISMATCH', result.stdout)
+
+    def test_created_receipt_matches_plan_and_actual_raw_bytes(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('checker', CHECK)
+        checker = importlib.util.module_from_spec(spec); spec.loader.exec_module(checker)
+        command = ['python3', str(ROOT / 'podcast/tools/plan-drive-method-create.py'),
+                   '--root', str(self.root), '--release-export', '--dry-run']
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        rows = json.loads(result.stdout)['files']
+        for i, row in enumerate(rows):
+            row.update(file_id='id-' + str(i), created_by='Claude / Drive connector',
+                       created_at='2026-11-01T02:00:00+08:00')
+        complete = {'schema_version': 'desktop-method-first-create/1', 'status': 'CREATED', 'files': rows}
+        checker.verify_first_create_receipt(self.root, complete)
+        (self.root / METHOD / 'first-create-receipt.json').write_text(json.dumps(complete))
+        self.assertEqual(self.check().returncode, 0)
+        for field, value in [('file_name', 'unexpected.md'), ('folder_id', 'other'),
+                             ('bytes', rows[0]['bytes'] + 1), ('sha256', '0' * 64)]:
+            bad = json.loads(json.dumps(complete)); bad['files'][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                checker.verify_first_create_receipt(self.root, bad)
+        for label, replacement in [('missing', rows[:-1]), ('duplicate', [rows[0], rows[0], rows[2]])]:
+            with self.subTest(label=label), self.assertRaises(ValueError):
+                checker.verify_first_create_receipt(self.root, {**complete, 'files': replacement})
+        changed = self.root / METHOD / rows[0]['file_name']
+        changed.write_bytes(changed.read_bytes() + b'\n')
+        with self.assertRaises(ValueError):
+            checker.verify_first_create_receipt(self.root, complete)
 
     def test_ci_checkout_retains_exact_body_commit_for_provenance_check(self):
         def git(*args):
@@ -242,7 +292,7 @@ class SkillSourcesTest(unittest.TestCase):
     def test_package_is_reproducible_and_contains_only_shell(self):
         outputs = [self.root / 'a.zip', self.root / 'b.zip']
         for output in outputs:
-            result = subprocess.run(['python3', str(PACK), '--root', str(self.root), '--output', str(output)], capture_output=True, text=True)
+            result = subprocess.run(['python3', str(PACK), '--root', str(self.root), '--release-export', '--output', str(output)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(outputs[0].read_bytes(), outputs[1].read_bytes())
         with zipfile.ZipFile(outputs[0]) as z:
@@ -256,7 +306,7 @@ class SkillSourcesTest(unittest.TestCase):
         p = self.root / METHOD / 'app-card-rules.md'
         p.write_text('outdated rules')
         output = self.root / 'bad.zip'
-        result = subprocess.run(['python3', str(PACK), '--root', str(self.root), '--output', str(output)], capture_output=True, text=True)
+        result = subprocess.run(['python3', str(PACK), '--root', str(self.root), '--release-export', '--output', str(output)], capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(output.exists())
 

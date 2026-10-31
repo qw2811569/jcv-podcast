@@ -15,10 +15,11 @@ spec.loader.exec_module(checker)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument('--release-export', action='store_true', help='Allow a release export without Git provenance')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     try:
-        verified = checker.verify(args.root)
+        verified = checker.verify(args.root, release_export=args.release_export)
         skill = args.root / checker.SKILL
         files = [skill / 'SKILL.md']
         if args.output.resolve().is_relative_to(skill.resolve()):

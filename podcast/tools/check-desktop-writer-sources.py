@@ -9,6 +9,7 @@ import argparse
 import datetime
 import subprocess
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -19,6 +20,10 @@ MANIFEST = METHOD / 'source-manifest.json'
 RULE_FILES = ('app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md')
 HEADER = '<!-- jcv-method-version: '
 LEDGER = 'podcast/decisions/owner-rulings.jsonl'
+
+spec = importlib.util.spec_from_file_location('method_create_plan', Path(__file__).with_name('plan-drive-method-create.py'))
+create_plan = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(create_plan)
 
 
 def digest(data):
@@ -48,20 +53,21 @@ def split_rule(raw):
     return metadata, body
 
 
-def verify_first_create_receipt(receipt):
+def verify_first_create_receipt(root, receipt):
     if receipt.get('schema_version') != 'desktop-method-first-create/1' or not isinstance(receipt.get('files'), list):
         raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
     if receipt.get('status') == 'PENDING_CLAUDE_CREATION' and receipt['files'] == []:
         return
-    if receipt.get('status') != 'CREATED' or len(receipt['files']) != len(RULE_FILES):
+    expected = {row['file_name']: row for row in create_plan.build_file_plan(root, RULE_FILES)}
+    if receipt.get('status') != 'CREATED' or len(receipt['files']) != len(expected):
         raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
     names, ids = set(), set()
     for row in receipt['files']:
-        if not isinstance(row, dict) or row.get('file_name') not in RULE_FILES \
+        if not isinstance(row, dict) or row.get('file_name') not in expected \
                 or row['file_name'] in names or not re.fullmatch(r'[A-Za-z0-9_-]+', row.get('file_id', '')) \
-                or row['file_id'] in ids or row.get('folder_id') != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' \
-                or type(row.get('bytes')) is not int or row['bytes'] < 1 \
-                or not re.fullmatch(r'[a-f0-9]{64}', row.get('sha256', '')) \
+                or row['file_id'] in ids or row.get('folder_id') != expected[row['file_name']]['folder_id'] \
+                or type(row.get('bytes')) is not int or row['bytes'] != expected[row['file_name']]['bytes'] \
+                or row.get('sha256') != expected[row['file_name']]['sha256'] \
                 or not isinstance(row.get('created_by'), str) or not row['created_by'].strip():
             raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
         try:
@@ -71,15 +77,21 @@ def verify_first_create_receipt(receipt):
         except (ValueError, TypeError):
             raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
         names.add(row['file_name']); ids.add(row['file_id'])
+    if names != set(expected):
+        raise ValueError('METHOD_FIRST_CREATE_RECEIPT_INVALID')
 
 
-def verify_source_commit(root, name, metadata):
-    # Exported release trees have no Git database. In a checkout, an unverifiable
-    # object is a failure, never a reason to silently skip the provenance check.
+def verify_source_commit(root, name, metadata, release_export=False):
+    # Only explicit release exports may lack Git; a checkout must match root
+    # and retain the source object so provenance cannot be silently skipped.
     git = subprocess.run(['git', '-C', str(root), 'rev-parse', '--show-toplevel'],
                          capture_output=True, text=True)
     if git.returncode:
-        return
+        if release_export:
+            return
+        raise ValueError('METHOD_SOURCE_COMMIT_GIT_UNAVAILABLE')
+    if Path(git.stdout.strip()).resolve() != root.resolve():
+        raise ValueError('METHOD_SOURCE_COMMIT_ROOT_MISMATCH')
     relative = str(METHOD / name)
     result = subprocess.run(['git', '-C', str(root), 'show', metadata['source_commit'] + ':' + relative],
                             capture_output=True)
@@ -89,9 +101,9 @@ def verify_source_commit(root, name, metadata):
         raise ValueError('METHOD_SOURCE_COMMIT_BODY_MISMATCH: ' + relative)
 
 
-def verify(root):
+def verify(root, release_export=False):
     skill = root / SKILL
-    verify_first_create_receipt(json.loads(read_inside(root, str(METHOD / 'first-create-receipt.json'))))
+    verify_first_create_receipt(root, json.loads(read_inside(root, str(METHOD / 'first-create-receipt.json'))))
     manifest = json.loads(read_inside(root, str(MANIFEST)))
     if manifest.get('schema_version') != 'desktop-writer-sources/2':
         raise ValueError('unsupported source-manifest schema')
@@ -112,7 +124,7 @@ def verify(root):
         raise ValueError('Skill version differs from source-manifest')
     for name in RULE_FILES:
         metadata, _ = split_rule(read_inside(root / METHOD, name))
-        verify_source_commit(root, name, metadata)
+        verify_source_commit(root, name, metadata, release_export=release_export)
         if metadata['version'] != manifest['method_version']:
             raise ValueError('method version differs from source-manifest')
     if LEDGER not in manifest['sources']:
@@ -144,9 +156,10 @@ def verify(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument('--release-export', action='store_true', help='Allow a release export without Git provenance')
     args = parser.parse_args()
     try:
-        print(json.dumps(verify(args.root), ensure_ascii=False))
+        print(json.dumps(verify(args.root, release_export=args.release_export), ensure_ascii=False))
     except (ValueError, KeyError, OSError, TypeError) as error:
         print(json.dumps({'status': 'FAIL', 'error': str(error)}, ensure_ascii=False))
         return 1
