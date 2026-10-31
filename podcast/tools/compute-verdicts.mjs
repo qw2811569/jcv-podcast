@@ -1034,7 +1034,16 @@ const out = {
 }
 
 function buildCardFirstScoringPopulation() {
-  const cardEvidence = parent.card_source
+  let cardEvidence = parent.card_source
+  if (parent.source === 'owner-ruled-card' && cardEvidence?.endsWith('.png')) {
+    const evidence = `${String(srcEp).toLowerCase()}/owner-ruled-card/card-evidence.html`
+    const pin = parent.source_refs?.find(ref => ref.path === evidence)
+    if (!pin || sha256File(evidence) !== pin.sha256 || sha256File(cardEvidence) !== parent.card_sha256) {
+      console.error('❌ PNG／attestation HTML SHA 與凍結來源不符')
+      process.exit(1)
+    }
+    cardEvidence = evidence
+  }
   const cardPath = typeof cardEvidence === 'string' ? path.join(podcastDir, cardEvidence) : null
   if (!cardPath || !fs.existsSync(cardPath)) {
     console.error(`❌ ${parentRel} 缺可讀 card_source；不得憑空建立 scoring-population card_evidence`)

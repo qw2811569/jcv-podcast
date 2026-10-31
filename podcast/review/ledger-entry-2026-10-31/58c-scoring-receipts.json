@@ -1,0 +1,36 @@
+{
+  "scope": "DEVELOPMENT_REAL_OUTPUTS_ONLY",
+  "required_both_real_scoring_gates": "INCOMPLETE_EP68_REVEAL_EP70_NOT_YET_OBSERVED",
+  "receipts": [
+    {
+      "issuance_episode": "EP66",
+      "target": ".tmp/codex58/58c-replay-final/podcast/ep68/scoring-population.json",
+      "input_sha256": "02772ac9c61ac225eb70e01a9349173b64330165ba7773ec28988116cd4faa79",
+      "command": [
+        "node",
+        ".tmp/codex58/58c-replay-final/podcast/tools/check-scoring-population.mjs",
+        ".tmp/codex58/58c-replay-final/podcast/ep68/scoring-population.json"
+      ],
+      "exit": 0,
+      "stdout": "PASS: 5 items verified（0 大中／4 中／1 失準／0 平手）\n",
+      "stderr": "  ⚠ EP66 還沒蓋章（published_versions 空）— 開獎母體無發布紀錄\n",
+      "interpretation": "ACTUAL_RECORDED_VERDICTS"
+    },
+    {
+      "issuance_episode": "EP68",
+      "target": ".tmp/codex58/58c-replay-final/podcast/ep70/scoring-population.json",
+      "input_sha256": null,
+      "command": [
+        "node",
+        ".tmp/codex58/58c-replay-final/podcast/tools/check-scoring-population.mjs",
+        ".tmp/codex58/58c-replay-final/podcast/ep70/scoring-population.json"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "node:fs:439\n    return binding.readFileUtf8(path, stringToFlags(options.flag));\n                   ^\n\nError: ENOENT: no such file or directory, open '.tmp/codex58/58c-replay-final/podcast/ep70/scoring-population.json'\n    at Object.readFileSync (node:fs:439:20)\n    at file:///home/chenkuichen/app/jcv-podcast/.tmp/codex58/58c-replay-final/podcast/tools/check-scoring-population.mjs:24:27\n    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '.tmp/codex58/58c-replay-final/podcast/ep70/scoring-population.json'\n}\n\nNode.js v24.13.1\n",
+      "interpretation": "NOT_YET_OBSERVED_NO_FUTURE_RESULTS_CREATED"
+    }
+  ],
+  "ep68_contract_gate": "PASS in 58c-real-replay-final.json",
+  "synthetic_ep70_scoring": "PASS in 58c-04-green.log; not real market evidence"
+}

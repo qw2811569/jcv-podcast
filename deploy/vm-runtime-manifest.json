@@ -611,7 +611,7 @@
     },
     {
       "path": "podcast/tools/compute-verdicts.mjs",
-      "sha256": "28db1b2377dccebcadd12baa718459972533a3fe40f8c3f139d1e827e2bf192f"
+      "sha256": "e87d65f95656c3c2d33b31e9e78f1dbf6d0c427d668eef98da96263b6c7714e6"
     },
     {
       "path": "podcast/tools/cowork-brief.schema.json",
@@ -671,7 +671,7 @@
     },
     {
       "path": "podcast/tools/freeze-published-calls.mjs",
-      "sha256": "fadffcec58f1e6a2e0de58b9f90090a53cb90b2e0d686231dbaa85e6178107f1"
+      "sha256": "82978c8469269c33a098ce823651f881eee99d4e94518eb03582970d162c319f"
     },
     {
       "path": "podcast/tools/gen-sector-card.mjs",
@@ -1010,6 +1010,10 @@
       "sha256": "001254288c7fef95998945859bc2444a8c22ea98ad9e3705e89b2f0a1b2d0815"
     },
     {
+      "path": "podcast/tools/lib/owner-ruled-card.mjs",
+      "sha256": "c7ff3d673c13975a1668f304e53c9257d4140b50172370c2b577818068daf178"
+    },
+    {
       "path": "podcast/tools/lib/platform-runtime.mjs",
       "sha256": "9d22f0884512a7a261b040f5d939cf1451701cb50672ae11f88f9155fabe5fb6"
     },
@@ -1064,6 +1068,14 @@
     {
       "path": "podcast/tools/lib/q4-return-band.mjs",
       "sha256": "2a737f889ed0a410faa86e8ab8560216ac260bb16385ca76d12ee969f6494c6d"
+    },
+    {
+      "path": "podcast/tools/lib/quadrant-contract-profiles.json",
+      "sha256": "6481deae70d08c5a5dfda2a9ad2190b2126d9a47050938bee7de8a5778a782ec"
+    },
+    {
+      "path": "podcast/tools/lib/quadrant-contract-profiles.mjs",
+      "sha256": "d452746e20d3c20a6efb9e63211b9334e5ee69c5cd302c5874b4b1fe96048ad7"
     },
     {
       "path": "podcast/tools/lib/recording-adaptation-chain.mjs",
@@ -1499,7 +1511,7 @@
     },
     {
       "path": "podcast/tools/prepare-reveal-inputs.mjs",
-      "sha256": "c270f811ceffd32b83a09efbb412b8352abfd24a817dd53fc354d92d3abb5d3b"
+      "sha256": "f2d3f0fd570f8695d852c1baec406f549f811afdf43d1518ac52b73bdc361bd2"
     },
     {
       "path": "podcast/tools/prepare-shared-research.mjs",
@@ -1767,7 +1779,7 @@
     },
     {
       "path": "podcast/tools/verify-published-calls.mjs",
-      "sha256": "f314f5d12e076369a400ba0f4b157498b02610d373e5db88c902d7c73b39abb2"
+      "sha256": "91135ed141533e85c60a79b99202a44ed401acef777c48d8b942c0d511e149ee"
     },
     {
       "path": "podcast/tools/verify-shared-research.mjs",

@@ -33,6 +33,14 @@ import {
   waitForForecastRoleReady,
 } from './lib/forecast-role-rendered-text.mjs'
 
+if (process.argv.includes('--source')) {
+  try {
+    const { freezeOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
+    await freezeOwnerRuledCard(path.resolve(import.meta.dirname, '..'), process.argv.slice(2))
+    process.exit(0)
+  } catch (error) { console.error(`BLOCK: ${error.message}`); process.exit(2) }
+}
+
 const epArg = process.argv[2]
 const episodeNumber = Number(String(epArg ?? '').replace(/\D/g, '')) || 0
 const force = process.argv.includes('--force')

@@ -1,0 +1,109 @@
+{
+  "scope": "LOCAL_DEVELOPMENT_CANDIDATE_NOT_FORMAL",
+  "focused_owner_and_normal_prepare": {
+    "passed": 71,
+    "failed": 0
+  },
+  "deployed_freeze_verify_byte_parity": {
+    "passed": 2,
+    "failed": 0
+  },
+  "runtime_tests": {
+    "passed": 2,
+    "failed": 0
+  },
+  "runtime_closure": {
+    "status": "PASS",
+    "files": 471
+  },
+  "whole_npm_test": "NOT_RUN_RESERVED_LANE_6",
+  "ci": {
+    "attempts_used": 3,
+    "attempts_max": 3,
+    "new_attempts": 0,
+    "new_head_ci": "NOT_RUN_SKIP_CI",
+    "previous_run": "41198902004 queued"
+  },
+  "scoring_real_ep66": "PASS exit 0",
+  "scoring_real_ep68_to_ep70": "NOT_YET_OBSERVED exit 1 missing real scoring output",
+  "future_ep70_reproducibility": "SYNTHETIC_FIXTURE_PASS_NOT_REAL_MARKET_EVIDENCE",
+  "original_fixture_failure": {
+    "log": "58c-focused.log",
+    "tests": 129,
+    "passed": 119,
+    "failed": 10,
+    "cause": "sparse checkout absent EP46 fixture; exact named Git inputs restored for follow-up legacy suite",
+    "resolved": "exact Git input restoration; legacy suite 73/73"
+  },
+  "production_writes": 0,
+  "evidence": [
+    {
+      "path": ".tmp/codex58/58c-01-red.log",
+      "sha256": "5ca835cd6dc3d5c8b295ed30538673b30671d808d0ac40d164962de0a9cef35b"
+    },
+    {
+      "path": ".tmp/codex58/58c-01-green.log",
+      "sha256": "d8c28da7b7c8008bc0c079716fb55d7506c4aac3b8e159fa6e7daacfb4d8c749"
+    },
+    {
+      "path": ".tmp/codex58/58c-02-red.log",
+      "sha256": "375e7419ef089552da97d7cb560bd3d2b571debb88c69f87a74e1f4051b191ec"
+    },
+    {
+      "path": ".tmp/codex58/58c-02-green.log",
+      "sha256": "ef8c7200bb6b7b5f38fe2bb1ec063961d513e8c381ca68598d574927d0f8bc86"
+    },
+    {
+      "path": ".tmp/codex58/58c-03-red.log",
+      "sha256": "73989037d588500ae027f1c4a8cdd3b7a075a9ebce80f2c115aaeadf5a924b5f"
+    },
+    {
+      "path": ".tmp/codex58/58c-03-green.log",
+      "sha256": "434cffe54bc5ee354131a1412f0e1faa3dd092dff37edf025b9df1ec7bbe2a76"
+    },
+    {
+      "path": ".tmp/codex58/58c-04-red.log",
+      "sha256": "a8339225862dcf592e5b2872bb933e3e73196864390fa91615155f8ac691ae6f"
+    },
+    {
+      "path": ".tmp/codex58/58c-04-green.log",
+      "sha256": "7f4b5c349cc9bb4f7dfef45897e245bf80a116d8dfcd3d82712e2a5c9dd4a2fc"
+    },
+    {
+      "path": ".tmp/codex58/58c-focused-final.log",
+      "sha256": "3f736e0cf2c1430253ff4858d2af0040fe310e2fc77de46b14031c133af9fe24"
+    },
+    {
+      "path": ".tmp/codex58/58c-parity.log",
+      "sha256": "14a69f79b7110749b8670922ab457b09b57449aa30f0398afe7e6f773cc54f13"
+    },
+    {
+      "path": ".tmp/codex58/58c-runtime-final.log",
+      "sha256": "39a4072136351bd397d0f7df7a3b59ca695c0380d27f3d10926db80bb1a1147a"
+    },
+    {
+      "path": ".tmp/codex58/58c-real-replay-final.json",
+      "sha256": "411c5e45dd3e03e27b2e9fef7086d670b758f60c740e3c983c03f55b8bef9944"
+    },
+    {
+      "path": ".tmp/codex58/58c-closure-final.json",
+      "sha256": "851c2aedc1cc2dc3ed14f801c52660237484b4122249ab8529b877ff7588960b"
+    },
+    {
+      "path": ".tmp/codex58/58c-scoring-receipts.json",
+      "sha256": "19e14b79dac047b63fa41496afb88cce003062b00330fc5fcb8fa6f443bd8c40"
+    },
+    {
+      "path": ".tmp/codex58/58c-legacy-final.log",
+      "sha256": "dc58d08045b0279f0c3b77c1d11ddc4d72a738f955e323f5ff69a561b813a67b"
+    }
+  ],
+  "focused_legacy_freeze_verify": {
+    "passed": 73,
+    "failed": 0
+  },
+  "total_focused": {
+    "passed": 144,
+    "failed": 0
+  }
+}

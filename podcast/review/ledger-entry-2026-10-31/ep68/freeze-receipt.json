@@ -1,0 +1,21 @@
+{
+  "scope": "DEVELOPMENT_CANDIDATE_PREOPEN_CONTRACT_NO_PRODUCTION_WRITES",
+  "episode": "EP68",
+  "contract_path": "podcast/review/ledger-entry-2026-10-31/ep68/forecast-contracts.json",
+  "sha256": "ef50ac3c4f4c631b9f7c34f997ce8e44ca0a906a4fe41e8eeb9872a004abefd7",
+  "bytes": 2543,
+  "frozen_at": "2026-10-31T12:09:41.294Z",
+  "observation_window": {
+    "start": "2026-11-02",
+    "end": "2026-11-06"
+  },
+  "freeze_deadline": "2026-11-02T09:00:00+08:00",
+  "freeze_cli": "node tools/freeze-published-calls.mjs ep68 --source owner-ruled-card --owner-ruling R075 --card CARD --card-sha256 SHA --roster ROSTER --official-list FETCH_RECEIPTS --verdict-source contract --scan-roster SCAN",
+  "profile_source": {
+    "path": "tools/lib/quadrant-contract-profiles.json",
+    "sha256": "6481deae70d08c5a5dfda2a9ad2190b2126d9a47050938bee7de8a5778a782ec"
+  },
+  "formal_import": "--frozen-contracts FILE --frozen-contracts-sha256 ef50ac3c4f4c631b9f7c34f997ce8e44ca0a906a4fe41e8eeb9872a004abefd7",
+  "formal_regeneration_allowed": false,
+  "formal_deploy_authorization": "PENDING_CLAUDE_REVIEW_AND_OWNER_DEPLOY_APPROVAL"
+}

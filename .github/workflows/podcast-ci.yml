@@ -77,6 +77,10 @@ jobs:
         working-directory: podcast/tests
       - name: Runtime manifest closure and manifest-only lane verification
         run: python3 podcast/tools/runtime-manifest.test.py
+      - name: R075 owner ruled ledger and deployed legacy byte parity
+        run: |
+          node --test podcast/tools/owner-ruled-card.test.mjs
+          node --test --test-name-pattern='R075' podcast/tools/freeze-published-calls.test.mjs
       - name: Claude app deadline writer guard regression
         env:
           PODCAST_WORKSPACE_ROOT: ${{ runner.temp }}/p3-no-model-workspace
