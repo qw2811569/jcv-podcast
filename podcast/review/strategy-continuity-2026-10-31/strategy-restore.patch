@@ -1,0 +1,67 @@
+--- a/podcast/tools/lib/strategy-evaluation-loop.mjs
++++ b/podcast/tools/lib/strategy-evaluation-loop.mjs
+@@ -2122,6 +2122,12 @@
+   return { todayDate, latest: latest ?? null }
+ }
+
++function prospectiveSettlementGaps(cache, asOfDate) {
++  return cache.entries.filter((entry) => (
++    entry.evaluation_window?.end <= asOfDate && entry.settlement === null
++  )).map((entry) => entry.episode)
++}
++
+ export async function runAutomaticEvaluationLoop({
+   podcastDir,
+   asOfDate,
+@@ -2140,6 +2146,9 @@
+     })
+     return {
+       status: 'DRY_RUN',
++      settlement_scope: EXPERIMENT_ID,
++      prospective_settlement_supported: false,
++      prospective_due_unsettled: prospectiveSettlementGaps(initialCohorts, asOfDate),
+       discovered: initial.entries.length,
+       prospective_cohorts: initialCohorts.entries.length,
+       due: due.map((entry) => entry.selection_week_end),
+@@ -2177,6 +2186,9 @@
+     const checked = checkCanonicalEvaluationState(podcastDir, asOfDate)
+     return {
+       status: 'PASS',
++      settlement_scope: EXPERIMENT_ID,
++      prospective_settlement_supported: false,
++      prospective_due_unsettled: prospectiveSettlementGaps(refreshedCohorts, asOfDate),
+       discovered: refreshed.entries.length,
+       settled: checked.rows.length,
+       informative: checked.report.n_informative,
+--- a/podcast/tools/strategy-evaluation-loop.test.mjs
++++ b/podcast/tools/strategy-evaluation-loop.test.mjs
+@@ -2234,3 +2234,29 @@
+     /未命中已裁定 immutable SHA-256/,
+   )
+ })
++
++// Synthetic fixture: existing preflight producer, no external market fetch.
++test('lane5 scope: dry-run reports due A3/A2 as unsettled without ledger writes', async (t) => {
++  const fixture = await makeA3CohortFixture(t)
++  const paths = canonicalEvaluationPaths(fixture.podcastDir)
++  const result = await runAutomaticEvaluationLoop({ podcastDir: fixture.podcastDir,
++    asOfDate: '2026-09-04', todayDate: '2026-09-04', dryRun: true })
++  assert.equal(result.settlement_scope, 'q1-a2-live-vs-a1-shadow')
++  assert.equal(result.prospective_settlement_supported, false)
++  assert.deepEqual(result.prospective_due_unsettled, ['ep52'])
++  assert.equal(result.writes, 0)
++  assert.equal(existsSync(paths.ledger), false)
++  const again = await runAutomaticEvaluationLoop({ podcastDir: fixture.podcastDir,
++    asOfDate: '2026-09-04', todayDate: '2026-09-04', dryRun: true })
++  assert.deepEqual(again, result)
++})
++test('lane5 scope: legacy success identifies its experiment and cannot claim cohort settlement', async (t) => {
++  const fixture = makeLegacyFixture(t)
++  const result = await runAutomaticEvaluationLoop({ podcastDir: fixture.podcastDir,
++    asOfDate: '2026-08-16', todayDate: '2026-08-16' })
++  assert.equal(result.status, 'PASS')
++  assert.equal(result.settlement_scope, 'q1-a2-live-vs-a1-shadow')
++  assert.equal(result.prospective_settlement_supported, false)
++  assert.deepEqual(result.prospective_due_unsettled, [])
++  assert.equal(parseLedger(readFileSync(canonicalEvaluationPaths(fixture.podcastDir).ledger, 'utf8'))[0].disposition, 'week_void')
++})

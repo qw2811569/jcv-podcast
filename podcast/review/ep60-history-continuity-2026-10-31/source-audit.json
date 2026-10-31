@@ -1,0 +1,876 @@
+{
+  "schema": "lane5-ep60-history-source-audit/v1",
+  "status": "UNKNOWN_FULL_CAUSE_RESTORE_HELD",
+  "base": "2931452abbde90ee13b2c3ba5495e3eefca1402b",
+  "as_of_label": "2026-10-31(Sat)",
+  "inputs": [
+    {
+      "path": "podcast/ep60/biaotai-scan.json",
+      "sha256": "d257bf6922aeafea8711836c37c7afaf1aebe0a8156cc7c4aab437c48465ce43",
+      "bytes": 13943290
+    },
+    {
+      "path": "podcast/ep60/frozen-calls.json",
+      "sha256": "cdd844dc923a753962f3d5078906b19c08d410cfb65aef77349c6b1d557309c2",
+      "bytes": 6323
+    },
+    {
+      "path": "podcast/ep60/forecast-contracts.json",
+      "sha256": "6b1c2cc96f3d11fc685026a4966f75526fddc6bd85655e880c8b0a0ba9be7fb4",
+      "bytes": 5340
+    },
+    {
+      "path": "podcast/ep60/published-calls.json",
+      "sha256": "4dd904fc336672fb75251b885034941b04d9890d43edaba2b72e964cf86566f9",
+      "bytes": 9465
+    },
+    {
+      "path": "podcast/ep60/production-run-receipt.json",
+      "sha256": "a2dcb7e9d71e8c51e2239ab529b998dcddc43fe989e7008f84efe0ae5a5a68d1",
+      "bytes": 3272
+    },
+    {
+      "path": "podcast/ep60/selection-first-pass.json",
+      "sha256": "d257bf6922aeafea8711836c37c7afaf1aebe0a8156cc7c4aab437c48465ce43",
+      "bytes": 13943290
+    },
+    {
+      "path": "podcast/tools/scan_biaotai.py",
+      "sha256": "437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228",
+      "bytes": 318624
+    },
+    {
+      "path": "podcast/tools/biaotai-history.json",
+      "sha256": "3ff378821a6cbe7d1bd7b731989bc4b5493ebea0be6ab7f2058e5607352359e2",
+      "bytes": 286538
+    },
+    {
+      "path": "podcast/tools/biaotai-policy-ledger.jsonl",
+      "sha256": "d8f32c71163259210478ead3c7c6752b1a5d8974efdee2910f47f1919574c626",
+      "bytes": 10350750
+    }
+  ],
+  "native_receipts": [
+    {
+      "path": ".tmp/codex35/codex35-ledger-20261031.json",
+      "sha256": "4dfbdaea8ead9d71b8971e5f11fc14af75c2e693e9a406bcbe91ff1bba5692a4",
+      "history": {
+        "exists": true,
+        "bytes": 314717,
+        "sha256": "df5232c78020072c11d851692735a4171ff418cbae39c091fa694d9f2ca26e14",
+        "week_count": 14,
+        "last_weeks": [
+          {
+            "episode": 44,
+            "week_start": "2026-08-03",
+            "week_start_label": "2026-08-03(Mon)",
+            "week_end": "2026-08-07",
+            "week_end_label": "2026-08-07(Fri)",
+            "generated_at_asia_taipei": "2026-08-08T05:32:56+08:00",
+            "rule_version": "v2-2026-07-29",
+            "main_ranking": [
+              "2603",
+              "2610"
+            ],
+            "expressed_ranking": [
+              "3017",
+              "3081"
+            ],
+            "flow_out_ranking": null,
+            "divergence_ranking": null
+          },
+          {
+            "episode": 46,
+            "week_start": "2026-08-10",
+            "week_start_label": "2026-08-10(Mon)",
+            "week_end": "2026-08-14",
+            "week_end_label": "2026-08-14(Fri)",
+            "generated_at_asia_taipei": "2026-08-15T07:10:39+08:00",
+            "rule_version": "v5.1-a2-provisional-r1-2026-08-15",
+            "main_ranking": [
+              "2347",
+              "6409"
+            ],
+            "expressed_ranking": [
+              "3017",
+              "3443"
+            ],
+            "flow_out_ranking": [
+              "8299",
+              "2458"
+            ],
+            "divergence_ranking": [
+              "3583",
+              "6515"
+            ]
+          },
+          {
+            "episode": 48,
+            "week_start": "2026-08-17",
+            "week_start_label": "2026-08-17(Mon)",
+            "week_end": "2026-08-21",
+            "week_end_label": "2026-08-21(Fri)",
+            "generated_at_asia_taipei": "2026-08-23T19:00:57+08:00",
+            "rule_version": "v5.2-a3-sector-first-r1-2026-08-23",
+            "main_ranking": [
+              "9910"
+            ],
+            "expressed_ranking": [
+              "1815",
+              "2615"
+            ],
+            "flow_out_ranking": [
+              "3702",
+              "2481"
+            ],
+            "divergence_ranking": [
+              "2316",
+              "2428"
+            ]
+          },
+          {
+            "episode": 50,
+            "week_start": "2026-08-24",
+            "week_start_label": "2026-08-24(Mon)",
+            "week_end": "2026-08-28",
+            "week_end_label": "2026-08-28(Fri)",
+            "generated_at_asia_taipei": "2026-08-28T23:58:17+08:00",
+            "rule_version": "v5.2-a3-sector-first-r1-2026-08-23",
+            "main_ranking": [],
+            "expressed_ranking": [
+              "3374",
+              "3406"
+            ],
+            "flow_out_ranking": [
+              "6435",
+              "6291"
+            ],
+            "divergence_ranking": [
+              "6515",
+              "5274"
+            ]
+          },
+          {
+            "episode": 52,
+            "week_start": "2026-08-31",
+            "week_start_label": "2026-08-31(Mon)",
+            "week_end": "2026-09-04",
+            "week_end_label": "2026-09-04(Fri)",
+            "generated_at_asia_taipei": "2026-09-06T22:27:52+08:00",
+            "rule_version": "v5.2-a3-sector-first-r1-2026-08-23",
+            "main_ranking": [
+              "2618",
+              "1476"
+            ],
+            "expressed_ranking": [
+              "2455"
+            ],
+            "flow_out_ranking": [
+              "3211",
+              "1714"
+            ],
+            "divergence_ranking": [
+              "3491",
+              "6831"
+            ]
+          },
+          {
+            "episode": 54,
+            "week_start": "2026-09-07",
+            "week_start_label": "2026-09-07(Mon)",
+            "week_end": "2026-09-11",
+            "week_end_label": "2026-09-11(Fri)",
+            "generated_at_asia_taipei": "2026-09-11T20:43:20+08:00",
+            "rule_version": "v5.2-a3-sector-first-r1-2026-08-23",
+            "main_ranking": [],
+            "expressed_ranking": [],
+            "flow_out_ranking": [
+              "3211",
+              "3227"
+            ],
+            "divergence_ranking": [
+              "3406",
+              "3105"
+            ]
+          },
+          {
+            "episode": 56,
+            "week_start": "2026-09-14",
+            "week_start_label": "2026-09-14(Mon)",
+            "week_end": "2026-09-18",
+            "week_end_label": "2026-09-18(Fri)",
+            "generated_at_asia_taipei": "2026-09-18T20:47:25+08:00",
+            "rule_version": "v5.2-a3-sector-first-r1-2026-08-23",
+            "main_ranking": [
+              "3034",
+              "2027"
+            ],
+            "expressed_ranking": [
+              "6147",
+              "6620"
+            ],
+            "flow_out_ranking": [
+              "3227",
+              "3533"
+            ],
+            "divergence_ranking": [
+              "2472",
+              "6274"
+            ]
+          },
+          {
+            "episode": 58,
+            "week_start": "2026-09-21",
+            "week_start_label": "2026-09-21(Mon)",
+            "week_end": "2026-09-25",
+            "week_end_label": "2026-09-25(Fri)",
+            "generated_at_asia_taipei": "2026-09-25T21:30:07+08:00",
+            "rule_version": "v5.2-a3-sector-first-r1-2026-08-23",
+            "main_ranking": [],
+            "expressed_ranking": [
+              "3037"
+            ],
+            "flow_out_ranking": [
+              "2472",
+              "4958"
+            ],
+            "divergence_ranking": [
+              "6669",
+              "4749"
+            ]
+          },
+          {
+            "episode": 62,
+            "week_start": "2026-10-05",
+            "week_start_label": "2026-10-05(Mon)",
+            "week_end": "2026-10-09",
+            "week_end_label": "2026-10-09(Fri)",
+            "generated_at_asia_taipei": "2026-10-10T00:08:29+08:00",
+            "rule_version": "v5.2-a3-sector-first-r1-2026-08-23",
+            "main_ranking": [],
+            "expressed_ranking": [
+              "6672"
+            ],
+            "flow_out_ranking": [
+              "4979",
+              "2449"
+            ],
+            "divergence_ranking": [
+              "6805",
+              "8021"
+            ]
+          },
+          {
+            "episode": 64,
+            "week_start": "2026-10-12",
+            "week_start_label": "2026-10-12(Mon)",
+            "week_end": "2026-10-16",
+            "week_end_label": "2026-10-16(Fri)",
+            "generated_at_asia_taipei": "2026-10-16T20:06:21+08:00",
+            "rule_version": "v5.2-a3-sector-first-r1-2026-08-23",
+            "main_ranking": [
+              "2313",
+              "3167"
+            ],
+            "expressed_ranking": [
+              "6278"
+            ],
+            "flow_out_ranking": [
+              "8210",
+              "3131"
+            ],
+            "divergence_ranking": [
+              "6526",
+              "8112"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": ".tmp/codex35/codex35-proof2-20261031.json",
+      "sha256": "d32a93a41d32509bfa9c6d00b6f26610af5587699c16431588cdcd3cc4324505",
+      "four_files_exist": true
+    }
+  ],
+  "scan_metadata": {
+    "episode": 60,
+    "rule_version": "v5.2-a3-sector-first-r1-2026-08-23",
+    "rule_source": "docs/self-media/podcast/tools/scan_biaotai.py",
+    "generated_at_asia_taipei": "2026-10-03T00:11:12+08:00",
+    "week_start": "2026-09-28(Mon)",
+    "week_end": "2026-10-02(Fri)",
+    "selection_week_end": "2026-10-02",
+    "selection_slot_date": "2026-10-02",
+    "market_as_of_date": "2026-10-02",
+    "price_start": "2026-09-24(Thu)",
+    "week_start_zh": "2026-09-28（星期一）",
+    "week_end_zh": "2026-10-02（星期五）",
+    "market_as_of_date_label": "2026-10-02(Fri)",
+    "price_start_zh": "2026-09-24（星期四）",
+    "trading_days": [
+      "2026-09-29(Tue)",
+      "2026-09-30(Wed)",
+      "2026-10-01(Thu)",
+      "2026-10-02(Fri)"
+    ],
+    "excluded_non_ordinary_count": 4,
+    "excluded_non_ordinary": [
+      {
+        "stock_id": "9103",
+        "market": "上市",
+        "name": "美德醫療-DR",
+        "industry_code": "91",
+        "reason": "存託憑證"
+      },
+      {
+        "stock_id": "9105",
+        "market": "上市",
+        "name": "泰金寶-DR",
+        "industry_code": "91",
+        "reason": "存託憑證"
+      },
+      {
+        "stock_id": "9110",
+        "market": "上市",
+        "name": "越南控-DR",
+        "industry_code": "91",
+        "reason": "存託憑證"
+      },
+      {
+        "stock_id": "9136",
+        "market": "上市",
+        "name": "巨騰-DR",
+        "industry_code": "91",
+        "reason": "存託憑證"
+      }
+    ],
+    "max_lookback_days": 20,
+    "corporate_action_coverage": {
+      "requested_from": "2026-09-03",
+      "requested_to": "2026-10-02",
+      "twse_live_from": "2026-09-03",
+      "twse_live_to": "2026-10-02",
+      "tpex_live_from": "2026-09-23",
+      "tpex_live_to": "2026-11-05",
+      "tpex_ledger_from": "2026-06-30",
+      "tpex_ledger_to": "2026-11-05",
+      "effective_from": "2026-06-30",
+      "tpex_covers_window": true
+    },
+    "history_path": "/Users/chenkuichen/app/test/docs/self-media/podcast/tools/biaotai-history.json",
+    "history_previous_week_end": "2026-09-25",
+    "policy_path": "data/biaotai-policy-q34-r6-2026-08-09.json",
+    "policy_version": "q34-r6-2026-08-09",
+    "policy_sha256": "cceaa5a8588a8efcc8a2436f948cae22f3afbe0c46401b63b163f63400860d15",
+    "selection_policy_path": "data/biaotai-selection-policy-a3-sector-first-r1-2026-08-23.json",
+    "selection_policy_version": "a3-sector-first-r1-2026-08-23",
+    "selection_policy_sha256": "06d1f33bd761c854af6c5febac93d8a9b881f6bf9744ddbd05e2a39528f38e83",
+    "q2_entry_policy_version": "q2-entry-r1-2026-08-14",
+    "q2_entry_review_eligible": true,
+    "policy_ledger_path": "/Users/chenkuichen/app/test/docs/self-media/podcast/tools/biaotai-policy-ledger.jsonl"
+  },
+  "scan_validation": {
+    "official_date_gate": "PASS",
+    "company_profile_source_mode": "live_exact_as_of",
+    "company_profile_source_identity_sha256": "1a83ea8e714c48ad15c4e6573d0513611304747b86aab8e2ffe7d6a2d0ca2db5",
+    "target_year": 2026,
+    "dual_market_price": "PASS",
+    "dual_market_institutional": "PASS",
+    "ma20_sessions": 20,
+    "history_operation": "skipped",
+    "policy_ledger_operation": "skipped",
+    "policy_hash_gate": "PASS",
+    "selection_policy_hash_gate": "PASS",
+    "selected_prefix_preflight_gate": "PENDING",
+    "selection_experiment_gate_a2": null,
+    "selection_experiment_gate_a1": null,
+    "q2_entry_policy_gate": "PASS",
+    "q2_entry_baseline_hash_gate": "PASS",
+    "issued_common_shares_gate": "PASS",
+    "regression_fixture": null,
+    "regression_checks": []
+  },
+  "recorded_execution": {
+    "scan_history_operation": "skipped",
+    "scan_policy_ledger_operation": "skipped",
+    "production_run_disposition": "BLOCKED",
+    "production_run_completed_at": "2026-10-02T17:57:04.032Z",
+    "production_run_failures": [
+      {
+        "step": "scan-biaotai",
+        "lane": "release",
+        "gate": "scan-biaotai-final",
+        "command": "scan_biaotai.py",
+        "exitCode": 2,
+        "error": null
+      }
+    ],
+    "production_scan_sha": "d257bf6922aeafea8711836c37c7afaf1aebe0a8156cc7c4aab437c48465ce43",
+    "canonical_scan_sha": "d257bf6922aeafea8711836c37c7afaf1aebe0a8156cc7c4aab437c48465ce43",
+    "full_argv": "UNKNOWN",
+    "original_stdout": "UNKNOWN",
+    "history_upsert_receipt": "NOT_FOUND_IN_BOUNDED_INPUTS",
+    "original_history_input_sha": "UNKNOWN",
+    "same_execution_binding": "SAME_ARTIFACT_SHA; receipt records retained scan, not proof failed execution produced it or upserted history"
+  },
+  "raw_provenance": {
+    "count": 72,
+    "present_at_recorded_paths": 0,
+    "entries": [
+      {
+        "source": "TWSE FMTQIK",
+        "recorded_sha256": "b0f1dabc471824f1aa482190d822391d7e216c072174ab9ce673b5403611e6f1",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/fmtqik_202609_asof_20260924.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE FMTQIK",
+        "recorded_sha256": "d381016e72488a0ee72cf8656bed529a8dcaf16422f6d40c791f3c8ca74b9749",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/fmtqik_202610_asof_20261002.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "08aa8b5a73e668326bd3a9859806f067b4e24bb066c6adb1c904207a776698f7",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260903.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "14e75c1a1e8560c87bc8cb66ab0d071b4603f7c2fe056b196501a529c0bcd2e0",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260904.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "211ae1fae8b4057634728522b30af24859d0d9601bab538f55ae6ecd9abee2e3",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260907.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "6a0227bde06272d56c8ee6e66d82b5a67c325166b9e27fc5bdd76d2fa37bdf9c",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260908.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "71457e210427bea946cd336ee9653963f4f34af427f0f6d8b93c91826c454df1",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260909.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "779c0c8809824af980bfcd0632946ac876879032cb3a924f0e82493d4cffc5c0",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260910.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "7a2779a6cb30398ab05de0688229cd23e73bf2cbc53cdfed4b1aae4550aedc89",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260911.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "ee73877fabf337ab43600adee31f785f3ac0cec4bfae9681b12dcb0feeaa2ca7",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260914.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "ea2a6f2c6a05f4c6eb40c8adc3093e31b56038a4a9dcca65739af23db3b46552",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260915.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "7f267cd361e8c3d79b3dbe587e956480b659b2d5e13a17faffee6455c0b6a813",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260916.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "db9406a980f36a5f0e05a75568acb6b4cfe0e0eb692f636b1a53fe46cb7d5d61",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260917.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "93bb13522c074b06c2cfab05c7d80e48786b9b58cde782ac2e7737eb422b6a67",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260918.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "ccaea951c3c863c1c04f8c9e366fb1c70e18df51a84bd097cd4de82a2b556a28",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260921.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "9dca38a507def227666e0f92d86aaef3f5fdcce7d9157367c3a80adab5cb3e85",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260922.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "668a23fcdf56c0982af5de01091f884465c1d0c1c62079dca420d2d9f7465053",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260923.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "884db44ec9f4e01c1c3bdf40c32f0f4184afed8e6c70de72552dded8a6f2600b",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260924.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "7e07ee8fd4ed4529fbaa02fa2c7950455634d52ad887a586e5a34988a31231d6",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260925.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "7e07ee8fd4ed4529fbaa02fa2c7950455634d52ad887a586e5a34988a31231d6",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260928.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "e0890b87bfd0adbe08f7e5332fe9aa74bb0422ea7fe64ce57761458a6787498d",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260929.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "4e106bd49c1aa1765862413239a7e251a3901811ed259b2c8e26fff276e84883",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20260930.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "d888e4e2767927e76fc1e0b2c5bea354c714dcb3539c64b941f9e70108e94ee4",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20261001.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE MI_INDEX",
+        "recorded_sha256": "159181f2b85a240f94f28a99b84d0bd4f7437f0cdcc3ee0ec140995051db9603",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/mi_20261002.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE T86",
+        "recorded_sha256": "b0251e1bd3e69c7cb3ec6a6947ada077ceb1e3be45685d0b2b2ef88a4a757d91",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/t86_20260929.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE T86",
+        "recorded_sha256": "117c8f61bcc3633bb82c4bc7d6bf83465521689b333e1a441becb607220f48aa",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/t86_20260930.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE T86",
+        "recorded_sha256": "5e45b57ada54fdb42003cfa581b1d09052972250ffcb55c3d29d3978dd9ad268",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/t86_20261001.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE T86",
+        "recorded_sha256": "9d0f2cea9699287d8d0423d67a0865813ba88b0cc9b825f6d7f69ff243f648e6",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/t86_20261002.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx company profile",
+        "recorded_sha256": "4aec2f1e8aae4e587ba06ff5c8b86013099d6c25b08689c9efa72c263c7710df",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpex_ind.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx ex-right/ex-dividend",
+        "recorded_sha256": "b7b711489f3590f5e56ba31353caaedddd9e2e0874671c3745c77beff6303e64",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpex_prepost.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx tradingIndex",
+        "recorded_sha256": "e479d7ee84743ee39e0e95db53a7b3a500566263c0e082537389341837623315",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexindex_202609_asof_20260924.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx tradingIndex",
+        "recorded_sha256": "b6f2693c6a14c701cfe8d514969f28e2faba131cd3ce227d814d2f1fea8d9f6b",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexindex_202610_asof_20261002.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx insti/dailyTrade",
+        "recorded_sha256": "9bc2c3149b99c0b166990381b730cd2637e447ca369fd8bb77ad17846025f859",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexinsti_20260929.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx insti/dailyTrade",
+        "recorded_sha256": "807edc40d6974db36a538fce5f98c469642dcc0107b9ed6eceac51db0c60a729",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexinsti_20260930.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx insti/dailyTrade",
+        "recorded_sha256": "e73616bff334ec8acb6611f942e899cb31170d129e067540e0418cf92d90f7c3",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexinsti_20261001.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx insti/dailyTrade",
+        "recorded_sha256": "e29fa15f42638499146e188b247e05a0a6e038021395bfd89eba6af1077a8e59",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexinsti_20261002.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "328ccd954e6bb50c47008ce0c10b7f6e24210172cc0f07c6896d285e92d3f855",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260903.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "d5cca1845e8e42ae42252849d2f496a5a1d2eb81cda5bcc9586b8f4d4f778408",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260904.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "6e5025d90622114337c11e99eedded8d8c7564a36a7057ab72a9f38a0d14a505",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260907.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "f50dc45b63de886acd02e688063c89fba610bbf17c67f9eb126c9060a93a337e",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260908.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "23a2921c57c8ae4fb4c112a13695ad14679e6bb25d4699b23365fb26ed935d3c",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260909.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "086fba3ab2aae08a718f34bdb8dec4262efb7e7dcd70b513080fc12bfec8435a",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260910.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "0387ab2261ac8c136dc03b95d17c64022c0f2e1eae9568e819f380f1dd5b2e04",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260911.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "4689ba95e10842eaa0f2d09d6ecb3adc3a922cc4c01f8f589842596cfd97331a",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260914.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "e2b9a48e8a698444c4d354f0a5e0d2d8735efec8f79bf97c3389839deca78256",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260915.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "9d99cfe3f4810b8dcc72a312d70d9c3dd208754f5dcf32262d8e2df97005cfad",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260916.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "3c746b4c83bb646b5746b2ebbd8ed71f68046d89978496c7996945a2a391bf11",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260917.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "44fe4b064c124d75f2dc216daed754ebd2a38a657920349cbb8273e200efd8ff",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260918.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "b790eb727f7c6e5e65f1be77f01cfb9da7a7d44e99f0019d62aafe945fa4646a",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260921.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "a206fffcae7d0080259340f22841e38eae237c712ba9efa951cd3ecc129096ec",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260922.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "c893899da878198571b270dd2225f125c26245caf80a9d4a18fdeaa1a3918077",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260923.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "fb229642e93066c06bf9ba44995ec5861d3742470d1b644ce2dd9ca42e0cdb1c",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260924.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "60c80515f9389c4cbd32eca176a9087e5f8568aaf64da8545893a08a60adc58b",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260925.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "f455ffd0899de1ae145e3e1a9d4b7c8291e124d46e7f2dbae16451fb0e8879d0",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260928.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "dc3d247a346affd92809b671c3d1808cbe438d75f95e5f147770aee1371b1c27",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260929.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "b81e2b0c9773d4c853d9d046fe133478d9edf5b7df6ddac4daf5a9dbf8d54c5e",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20260930.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "31368a0a53964c9e5b70f0b40a887fd87c30060eef79d822924794afe895329c",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20261001.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TPEx dailyQuotes",
+        "recorded_sha256": "9afd07f04bc4c7f0ba61086db265e0d6657eea668f1874255f56d0ce7e4b2d9a",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/tpexq_20261002.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE historical ex-right/ex-dividend",
+        "recorded_sha256": "53078abec272e166be02d70a7e2f74eba09b7c5d858099f3041d94c1429c9ed9",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_exright_20260903_20261002.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE ex-right detail 1235",
+        "recorded_sha256": "411c0b52c1fdc714750aca517c5527476189b99fd753703ee071b38df436cbda",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_exright_detail_1235_20260924.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE ex-right detail 1438",
+        "recorded_sha256": "f1ec6f224ff30b58138d1acdc149d30a2dcae0b1134a3756b461d0af3a6e5b25",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_exright_detail_1438_20260909.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE ex-right detail 2442",
+        "recorded_sha256": "0bbf9bfd843364d1af9d4d7291d7088fd7fcea3bd4376bd8976054e8559d7177",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_exright_detail_2442_20260908.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE ex-right detail 3706",
+        "recorded_sha256": "932b588facf26b8a93f344e2b66576e8731555b2918dee8d283cf39505be3c88",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_exright_detail_3706_20260909.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE ex-right detail 5906",
+        "recorded_sha256": "0bc2bec3079218111e4f83c7d40e7f358d61399938e8d1d49718dbb65bae010d",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_exright_detail_5906_20260910.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE ex-right detail 6533",
+        "recorded_sha256": "4755d69f6e80afdbad8f5046ebd91e5c7848bded8b9576bcd61e61774abf7e30",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_exright_detail_6533_20260907.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE ex-right detail 6830",
+        "recorded_sha256": "a5dfc88a8354d659459dc8f768624516cc241acd9edef4cc7256513095e02a68",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_exright_detail_6830_20260916.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE ex-right detail 6834",
+        "recorded_sha256": "e3fa16b5658fddb949684b6404cc55c8abd8ac996c38c2a396dbdb9f97ed43b3",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_exright_detail_6834_20261002.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE ex-right detail 8473",
+        "recorded_sha256": "0397e01c7282523ebb60a1c5635b2704b878c4e3e4c82be205369a87f29916a8",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_exright_detail_8473_20260908.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE ex-right detail 9906",
+        "recorded_sha256": "82ef09b3918bc7ef1a739c60402cfd998c384294251a17bfc6bc8dac5c4ea362",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_exright_detail_9906_20260910.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE ex-right detail 9933",
+        "recorded_sha256": "b12510f673bdf8f9486e02349c550426c08a8105a24c09d6827afef411a62233",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_exright_detail_9933_20260908.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE company profile",
+        "recorded_sha256": "43efdf5d1cfb2c892bd01c5b32a444e10da0743cbe4c2ffe178377bf1b65c389",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_ind.json",
+        "present_at_recorded_path": false
+      },
+      {
+        "source": "TWSE recent listings",
+        "recorded_sha256": "15ce117c7f09793fceb385ee5cf9824f186f884d95998b9fa6d3361c420e7cf0",
+        "recorded_cache_path": "/Users/chenkuichen/app/test/.tmp/biaotai-cache/twse_newlisting.json",
+        "present_at_recorded_path": false
+      }
+    ]
+  },
+  "release_history": {
+    "ep60_rows": 0,
+    "week_count": 13,
+    "called_in_sha256": "59498cc9e66d271f13131b95f639b9245df0fad23526325cf0c202cea5ea96d8"
+  },
+  "recovery": {
+    "can_restore_original_bytes": false,
+    "patch_status": "WITHHELD_NO_DATA_HUNKS",
+    "required_owner_packet": [
+      "original EP60 history week_record bytes and SHA bound to scanner execution OR all original raw/history inputs plus pinned scanner for exact offline replay",
+      "full argv, stdout/stderr, exit and atomic upsert receipt",
+      "current formal history bytes/SHA including called_in; existing native receipt only has summary",
+      "EP60 four canonical exact bytes/SHA from formal owner for comparison"
+    ],
+    "preserve": [
+      "all other week objects",
+      "called_in",
+      "all public rosters and issue/publication times"
+    ],
+    "no_new_fetch": true
+  }
+}

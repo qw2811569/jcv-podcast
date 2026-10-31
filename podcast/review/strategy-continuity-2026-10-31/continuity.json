@@ -1,0 +1,2638 @@
+{
+  "schema": "lane5-readonly-continuity/v1",
+  "status": "REVIEW_MATERIAL_PARTIAL_RESTORATION_HELD",
+  "as_of_label": "2026-10-31(Sat)",
+  "base": "2931452abbde90ee13b2c3ba5495e3eefca1402b",
+  "market_fetches": 0,
+  "source_kind": "Git bytes plus existing native receipts; no live refresh",
+  "native_receipt": {
+    "path": ".tmp/codex35/codex35-ledger-20261031.json",
+    "sha256": "4dfbdaea8ead9d71b8971e5f11fc14af75c2e693e9a406bcbe91ff1bba5692a4",
+    "identity": {
+      "instance/name": "jcv-dev",
+      "instance/id": "6713727124463636319",
+      "project/project-id": "jcv-dev-joyce-20260605"
+    },
+    "writes": 0
+  },
+  "release_inputs": [
+    {
+      "path": "podcast/data/strategy-evaluation/issuance-cache.json",
+      "sha256": "0b525932eef8f033b2b0d9246e485c1a1648f23908b2edbeaf16c311e1098583",
+      "bytes": 1421
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/issuance-index.json",
+      "sha256": "6df9632022faf1c49adb596bf825d27b9764cfbd51dda325639fdd1d9cea946b",
+      "bytes": 440
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/a3-a2-issuance-cache.json",
+      "sha256": "11948b785efb3192e75c61817f8e1df48b54f5da8c4deaa675648ce97e7423a1",
+      "bytes": 10684
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/a3-a2-issuance-index.json",
+      "sha256": "38b5f1063a921058bd27e6714a9fa1b41097bd63430538a364b3c9828238f8a9",
+      "bytes": 8208
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/research-mainline-shadow-index.json",
+      "sha256": "5b47df16942cdb09683d3dc97173c9ac1f46dd18f525cab8e7c3a69fddc7878f",
+      "bytes": 3498
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/strategy-evaluation-ledger.jsonl",
+      "sha256": "a19c0370d20351757a1164470911410f531f6536a68dbac6db8482142ffc948e",
+      "bytes": 1200
+    },
+    {
+      "path": "podcast/data/strategy-evaluation/strategy-evaluation-report.json",
+      "sha256": "ace9942dfd4d6284bcfcda6e9f7c30f6b042e2b225b85fde7466bccc24674601",
+      "bytes": 1137
+    },
+    {
+      "path": "podcast/ep50/research-mainline-shadow-issuance.json",
+      "sha256": "dbc18e87ee8c3f70da9dfa75d04cb349ea81b8658a1f9f53ec3063917fba1db8",
+      "bytes": 7028
+    },
+    {
+      "path": "podcast/ep50/research-mainline-shadow-settlement.json",
+      "sha256": "22923f47cc1712f2bd63bbac7215a81c7e431daa55560965ce66e2f06c8f16e7",
+      "bytes": 1622
+    },
+    {
+      "path": "podcast/ep52/research-mainline-shadow-issuance.json",
+      "sha256": "d3568fca55a34fa3234a5714bd5908d1d402c3c46f5cb4914d0a5c0bd536f329",
+      "bytes": 2258
+    },
+    {
+      "path": "podcast/ep52/research-mainline-shadow-settlement.json",
+      "sha256": "f878c43c89d1677273a2e99cdd5ceca791db56c7bf6b2603d058530506239be0",
+      "bytes": 713
+    },
+    {
+      "path": "podcast/ep54/research-mainline-shadow-issuance.json",
+      "sha256": "90d324deca0f355cc0394e7c06ca7f4c2efe22dee267b592fcd8c0f1cee26333",
+      "bytes": 8080
+    },
+    {
+      "path": "podcast/ep54/research-mainline-shadow-settlement.json",
+      "sha256": "d143c9fdea379c10425bf933b4958e49b5b66cc2531147610b691ddc13e983d6",
+      "bytes": 1622
+    },
+    {
+      "path": "podcast/ep56/research-mainline-shadow-settlement.json",
+      "sha256": "b1d2b621355eb4939487d0c6d8585b0a0e780d62a18781e8ad8e62e693c2962e",
+      "bytes": 604
+    },
+    {
+      "path": "podcast/ep58/research-mainline-shadow-settlement.json",
+      "sha256": "7de18fa997ebda7f2c731d885b44792173ca188473ce2e6ac53da6a0c874930a",
+      "bytes": 483
+    },
+    {
+      "path": "podcast/ep60/research-mainline-shadow-settlement.json",
+      "sha256": "5b7c93b8c84394bc4d058f4d8404f601b16ccc3c92865da09b9bc54a6ba53ccc",
+      "bytes": 507
+    }
+  ],
+  "rows": [
+    {
+      "episode": "ep46",
+      "slot_type": "fri",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "PRESENT",
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-08-14(Fri)",
+          "issuance_refs": {
+            "scan": {
+              "path": "../../ep46/biaotai-scan.json",
+              "sha256": "42e0de0b7145276bbda8b9b577c329b916b0e3c5389429efbf389cea1ed6ff5a"
+            },
+            "receipt": {
+              "path": "../../ep46/selection-preflight.json",
+              "sha256": "b53f05c7bafa736af2cd4d78c35164d80e7b992b4bb729bf93273295ce0611aa"
+            },
+            "first_pass": null,
+            "finalization": {
+              "path": "../../ep46/selection-finalization.json",
+              "sha256": "d936a38636cd4de101a31086e92d6ad4e56971391330a13a5b23f37471f8c176"
+            }
+          },
+          "evaluation_window": null,
+          "due_at_as_of": null,
+          "due_end_label": null,
+          "settlement": null,
+          "paired_admissible": null,
+          "paired_inadmissible_reason": null,
+          "settlement_status": "EP46_WEEK_VOID_OWNER_EXCLUDED",
+          "gap": "legacy owner excluded; no informative outcome",
+          "native_entry": {
+            "canonical_authority_sha256": "d629a31e53b650a47a67c5fc46f6f927b0bb419c031f49194df643605ad7983b",
+            "outcome": null,
+            "receipt": {
+              "path": "../../ep46/selection-preflight.json",
+              "sha256": "b53f05c7bafa736af2cd4d78c35164d80e7b992b4bb729bf93273295ce0611aa"
+            },
+            "selection_week_end": "2026-08-14",
+            "selection_week_end_label": "2026-08-14(Fri)"
+          }
+        },
+        "a3_a2": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "research_mainline": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep46/published-calls.json",
+            "sha256": "38661ae8123c75beb17d4457c8b50a2d579d42ac6d64f6581d4d9137186f9a62",
+            "bytes": 10127
+          },
+          "published_at": null,
+          "state": "CANONICAL_EXISTS_PUBLICATION_NOT_INFERRED",
+          "history_week_count_at_base": 1,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": "2026-08-14",
+          "issuance_refs": [
+            {
+              "path": "podcast/ep46/biaotai-scan.json",
+              "sha256": "42e0de0b7145276bbda8b9b577c329b916b0e3c5389429efbf389cea1ed6ff5a",
+              "bytes": 11947090
+            },
+            {
+              "path": "podcast/ep46/frozen-calls.json",
+              "sha256": "31bf4e001374cce724296b1b5273ddf42a6ea6fd5fe0b945b74a2e2c370e03fd",
+              "bytes": 24298
+            },
+            {
+              "path": "podcast/ep46/forecast-contracts.json",
+              "sha256": "0b7d9c20ed83fc265b309e7c8e4421403efd6bfe83d508af5ab6d4db58c8821a",
+              "bytes": 18676
+            }
+          ],
+          "evaluation_window": {
+            "start": "2026-08-17",
+            "end": "2026-08-21",
+            "source": "卡④觀察週"
+          },
+          "due_end_label": "2026-08-21(Fri)",
+          "due_at_as_of": true,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": [
+        {
+          "path": "podcast/ep46/biaotai-scan.json",
+          "sha256": "42e0de0b7145276bbda8b9b577c329b916b0e3c5389429efbf389cea1ed6ff5a",
+          "bytes": 11947090,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep46/frozen-calls.json",
+          "sha256": "31bf4e001374cce724296b1b5273ddf42a6ea6fd5fe0b945b74a2e2c370e03fd",
+          "bytes": 24298,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep46/forecast-contracts.json",
+          "sha256": "0b7d9c20ed83fc265b309e7c8e4421403efd6bfe83d508af5ab6d4db58c8821a",
+          "bytes": 18676,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep46/published-calls.json",
+          "sha256": "ebf838a6a945fd52a44d9121e298f517a5e37cf2dde1bf5a4164ed649d3dbe65",
+          "bytes": 8265,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": false
+        }
+      ]
+    },
+    {
+      "episode": "ep47",
+      "slot_type": "wed",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "a3_a2": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "research_mainline": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep47/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "NOT_APPLICABLE_WED",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep47/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep47/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep47/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep48",
+      "slot_type": "fri",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "research_mainline": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep48/published-calls.json",
+            "sha256": "c5017bc19d9add48220bd9c6d93d7a253c4118056c7165fa24548f6b9300f72c",
+            "bytes": 9765
+          },
+          "published_at": null,
+          "state": "CANONICAL_EXISTS_PUBLICATION_NOT_INFERRED",
+          "history_week_count_at_base": 1,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": "2026-08-21",
+          "issuance_refs": [
+            {
+              "path": "podcast/ep48/biaotai-scan.json",
+              "sha256": "4d3cc0b50f0de9d32672d0a4a85d6929de959d4239ab82986d676bb31962449e",
+              "bytes": 14716604
+            },
+            {
+              "path": "podcast/ep48/frozen-calls.json",
+              "sha256": "8b1ed3eb911826bfeeffadac368028fb6814511c3e03f8e1aae83199702a7add",
+              "bytes": 23668
+            },
+            {
+              "path": "podcast/ep48/forecast-contracts.json",
+              "sha256": "fc20572e4c3e8f30c8db7bc5d89494632fa749a8d6c351f0f52da6de07998ccb",
+              "bytes": 16642
+            }
+          ],
+          "evaluation_window": {
+            "start": "2026-08-24",
+            "end": "2026-08-28",
+            "source": "卡④觀察週"
+          },
+          "due_end_label": "2026-08-28(Fri)",
+          "due_at_as_of": true,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": [
+        {
+          "path": "podcast/ep48/biaotai-scan.json",
+          "sha256": "4d3cc0b50f0de9d32672d0a4a85d6929de959d4239ab82986d676bb31962449e",
+          "bytes": 14716604,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep48/frozen-calls.json",
+          "sha256": "8b1ed3eb911826bfeeffadac368028fb6814511c3e03f8e1aae83199702a7add",
+          "bytes": 23668,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep48/forecast-contracts.json",
+          "sha256": "fc20572e4c3e8f30c8db7bc5d89494632fa749a8d6c351f0f52da6de07998ccb",
+          "bytes": 16642,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep48/published-calls.json",
+          "sha256": "c5017bc19d9add48220bd9c6d93d7a253c4118056c7165fa24548f6b9300f72c",
+          "bytes": 9765,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        }
+      ]
+    },
+    {
+      "episode": "ep49",
+      "slot_type": "wed",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "a3_a2": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "research_mainline": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep49/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "NOT_APPLICABLE_WED",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep49/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep49/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep49/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep50",
+      "slot_type": "fri",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "research_mainline": {
+          "issuance": {
+            "path": "ep50/research-mainline-shadow-issuance.json",
+            "sha256": "dbc18e87ee8c3f70da9dfa75d04cb349ea81b8658a1f9f53ec3063917fba1db8"
+          },
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-08-30(Sun)",
+          "settlement": {
+            "path": "ep50/research-mainline-shadow-settlement.json",
+            "sha256": "22923f47cc1712f2bd63bbac7215a81c7e431daa55560965ce66e2f06c8f16e7"
+          },
+          "issuance_bytes": {
+            "path": "podcast/ep50/research-mainline-shadow-issuance.json",
+            "sha256": "dbc18e87ee8c3f70da9dfa75d04cb349ea81b8658a1f9f53ec3063917fba1db8",
+            "bytes": 7028
+          },
+          "window_from_issuance": {
+            "entry_date": "2026-08-31",
+            "entry_timing": "MONDAY_OPEN",
+            "friday_close_entry_allowed": false
+          },
+          "settlement_status": "CLOSED_POSITIONS",
+          "settlement_bytes": {
+            "path": "podcast/ep50/research-mainline-shadow-settlement.json",
+            "sha256": "22923f47cc1712f2bd63bbac7215a81c7e431daa55560965ce66e2f06c8f16e7",
+            "bytes": 1622
+          },
+          "settlement_note": "Not recomputed",
+          "due_end_label": "2026-09-04(Fri)",
+          "due_at_as_of": true,
+          "due_basis": "recorded settlement window; no newly invented market calendar",
+          "native_entry": {
+            "episode": "ep50",
+            "cohort_kind": "PILOT",
+            "sequence": 0,
+            "selection_date": "2026-08-30",
+            "issuance_ref": {
+              "path": "ep50/research-mainline-shadow-issuance.json",
+              "sha256": "dbc18e87ee8c3f70da9dfa75d04cb349ea81b8658a1f9f53ec3063917fba1db8"
+            },
+            "settlement_ref": {
+              "path": "ep50/research-mainline-shadow-settlement.json",
+              "sha256": "22923f47cc1712f2bd63bbac7215a81c7e431daa55560965ce66e2f06c8f16e7"
+            }
+          }
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep50/published-calls.json",
+            "sha256": "2039acebc633a01165f6189b3b30abc06d7bac129e8d73aa16b2d5dcffacd960",
+            "bytes": 10391
+          },
+          "published_at": null,
+          "state": "CANONICAL_EXISTS_PUBLICATION_NOT_INFERRED",
+          "history_week_count_at_base": 1,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": "2026-08-28",
+          "issuance_refs": [
+            {
+              "path": "podcast/ep50/biaotai-scan.json",
+              "sha256": "29db988c7d87b39fdbfe941234c75761308cd56bbcee3962e80457cbe5626574",
+              "bytes": 14647758
+            },
+            {
+              "path": "podcast/ep50/frozen-calls.json",
+              "sha256": "be7a98389a3ac18c3057ceab03df3b72a54547e37ee808cf4010275880adf683",
+              "bytes": 26558
+            },
+            {
+              "path": "podcast/ep50/forecast-contracts.json",
+              "sha256": "26c27ce5996b199c4d6191c14459113c42ac26f930200c8d3fbbbe9f57b75385",
+              "bytes": 17681
+            }
+          ],
+          "evaluation_window": {
+            "start": "2026-08-31",
+            "end": "2026-09-04",
+            "source": "卡④觀察週"
+          },
+          "due_end_label": "2026-09-04(Fri)",
+          "due_at_as_of": true,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": [
+        {
+          "path": "podcast/ep50/biaotai-scan.json",
+          "sha256": "29db988c7d87b39fdbfe941234c75761308cd56bbcee3962e80457cbe5626574",
+          "bytes": 14647758,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep50/frozen-calls.json",
+          "sha256": "be7a98389a3ac18c3057ceab03df3b72a54547e37ee808cf4010275880adf683",
+          "bytes": 26558,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep50/forecast-contracts.json",
+          "sha256": "26c27ce5996b199c4d6191c14459113c42ac26f930200c8d3fbbbe9f57b75385",
+          "bytes": 17681,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep50/published-calls.json",
+          "sha256": "2039acebc633a01165f6189b3b30abc06d7bac129e8d73aa16b2d5dcffacd960",
+          "bytes": 10391,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep50/research-mainline-shadow-issuance.json",
+          "sha256": "dbc18e87ee8c3f70da9dfa75d04cb349ea81b8658a1f9f53ec3063917fba1db8",
+          "bytes": 7028,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep50/research-mainline-shadow-settlement.json",
+          "sha256": "22923f47cc1712f2bd63bbac7215a81c7e431daa55560965ce66e2f06c8f16e7",
+          "bytes": 1622,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true,
+          "recorded_status": "CLOSED_POSITIONS"
+        }
+      ]
+    },
+    {
+      "episode": "ep51",
+      "slot_type": "wed",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "a3_a2": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "research_mainline": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep51/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "NOT_APPLICABLE_WED",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep51/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep51/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep51/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep52",
+      "slot_type": "fri",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "PRESENT",
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-09-04(Fri)",
+          "issuance_refs": {
+            "scan": {
+              "path": "../../ep52/biaotai-scan.json",
+              "sha256": "addd7282277d93e5a8ef7f1f4a52a322c625df6edf027bceaaf473d61941eeab"
+            },
+            "receipt": {
+              "path": "../../ep52/selection-preflight.json",
+              "sha256": "dba8463dae5f4a9ae85df27c73622e01dd99a17b4e4d69b8c7f6b2e45cec3e51"
+            },
+            "first_pass": {
+              "path": "../../ep52/selection-first-pass.json",
+              "sha256": "7005be9d56789d00b61fdfdd81d45c9edfa6fe6aa2945ea021416663090d20f8"
+            },
+            "finalization": {
+              "path": "../../ep52/selection-finalization.json",
+              "sha256": "1a68774d19a311e3207b51b42b85562fb23105c5b242c185802023bcb4b34993"
+            }
+          },
+          "evaluation_window": {
+            "end": "2026-09-11",
+            "source": "selection_slot_date_plus_3_to_plus_7_calendar_days",
+            "start": "2026-09-07"
+          },
+          "due_at_as_of": true,
+          "due_end_label": "2026-09-11(Fri)",
+          "settlement": null,
+          "paired_admissible": true,
+          "paired_inadmissible_reason": null,
+          "settlement_status": "MISSING_CONSUMER_AND_OUTCOME",
+          "gap": "A3/A2 producer not connected to a settlement consumer",
+          "native_entry": {
+            "canonical_authority_sha256": "14652438ad07f5dc91010140531dae71cf7ede48199b1c8859a0c33135869cd3",
+            "cohort_snapshot_sha256": "e52f1c5779c24c0c3de53bdef416f10fa28f71b9995b9678fea0a88fcb5ba08c",
+            "issuance_contract_sha256": "99f6819146719e3891b19ed407527e583e2ea94aaed283092819601e2c3b348b",
+            "paired_admissible": true,
+            "paired_inadmissible_reason": null,
+            "policy_pins": {
+              "governance_freeze": {
+                "path": "data/strategy-evaluation/q1-live-strategy-freeze.json",
+                "sha256": "a1fbb11b07dc33afcef956244cd42017f1348ba3d17fb9a9a553ee539ef75a24",
+                "version": "q1-strategy-governance-freeze/v1"
+              },
+              "live_policy": {
+                "path": "data/biaotai-selection-policy-a3-sector-first-r1-2026-08-23.json",
+                "sha256": "06d1f33bd761c854af6c5febac93d8a9b881f6bf9744ddbd05e2a39528f38e83",
+                "version": "a3-sector-first-r1-2026-08-23"
+              },
+              "shadow_policy": {
+                "path": "data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+                "sha256": "3bfec947e182e656def68193ec906bcd58964d749677b552d6a77512c1d35b3d",
+                "version": "a2-provisional-r1-2026-08-15"
+              }
+            },
+            "receipt": {
+              "path": "../../ep52/selection-preflight.json",
+              "sha256": "dba8463dae5f4a9ae85df27c73622e01dd99a17b4e4d69b8c7f6b2e45cec3e51"
+            },
+            "rosters": {
+              "a2_shadow": {
+                "actual_selected_stock_ids": [
+                  "6426",
+                  "3090"
+                ],
+                "ranked_stock_ids": [
+                  "6426",
+                  "3090",
+                  "6278",
+                  "2618",
+                  "1476",
+                  "3532",
+                  "2610",
+                  "3045",
+                  "9910"
+                ],
+                "roster_sha256": "a14893566d0ef464cf3b54d0c549b7ff0ffae9694e3e6d2a91ac0ff5c58eadd7"
+              },
+              "a3_live": {
+                "actual_selected_stock_ids": [
+                  "2618",
+                  "1476"
+                ],
+                "ranked_stock_ids": [
+                  "2618",
+                  "1476",
+                  "2610"
+                ],
+                "roster_sha256": "8f047a11578598cb99059d4aee10df8b3d306f3671081578ddc4f7be69ac9821"
+              }
+            },
+            "selection_week_end": "2026-09-04",
+            "selection_week_end_label": "2026-09-04(Fri)",
+            "settlement": null
+          }
+        },
+        "research_mainline": {
+          "issuance": {
+            "path": "ep52/research-mainline-shadow-issuance.json",
+            "sha256": "d3568fca55a34fa3234a5714bd5908d1d402c3c46f5cb4914d0a5c0bd536f329"
+          },
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-09-04(Fri)",
+          "settlement": {
+            "path": "ep52/research-mainline-shadow-settlement.json",
+            "sha256": "f878c43c89d1677273a2e99cdd5ceca791db56c7bf6b2603d058530506239be0"
+          },
+          "issuance_bytes": {
+            "path": "podcast/ep52/research-mainline-shadow-issuance.json",
+            "sha256": "d3568fca55a34fa3234a5714bd5908d1d402c3c46f5cb4914d0a5c0bd536f329",
+            "bytes": 2258
+          },
+          "window_from_issuance": {
+            "entry_date": "2026-09-07",
+            "entry_timing": "MONDAY_OPEN",
+            "friday_close_entry_allowed": false
+          },
+          "settlement_status": "CLOSED_CASH",
+          "settlement_bytes": {
+            "path": "podcast/ep52/research-mainline-shadow-settlement.json",
+            "sha256": "f878c43c89d1677273a2e99cdd5ceca791db56c7bf6b2603d058530506239be0",
+            "bytes": 713
+          },
+          "settlement_note": "Not recomputed",
+          "due_end_label": "2026-09-11(Fri)",
+          "due_at_as_of": true,
+          "due_basis": "recorded settlement window; no newly invented market calendar",
+          "native_entry": {
+            "episode": "ep52",
+            "cohort_kind": "WEEKLY",
+            "sequence": 1,
+            "selection_date": "2026-09-04",
+            "issuance_ref": {
+              "path": "ep52/research-mainline-shadow-issuance.json",
+              "sha256": "d3568fca55a34fa3234a5714bd5908d1d402c3c46f5cb4914d0a5c0bd536f329"
+            },
+            "settlement_ref": {
+              "path": "ep52/research-mainline-shadow-settlement.json",
+              "sha256": "f878c43c89d1677273a2e99cdd5ceca791db56c7bf6b2603d058530506239be0"
+            }
+          }
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep52/published-calls.json",
+            "sha256": "c68aae7b3fd24408ff8f6ce9eaa977fb34d17584d2c219c02cabd0d8dd390cfc",
+            "bytes": 7809
+          },
+          "published_at": null,
+          "state": "CANONICAL_EXISTS_PUBLICATION_NOT_INFERRED",
+          "history_week_count_at_base": 1,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": "2026-09-06",
+          "issuance_refs": [
+            {
+              "path": "podcast/ep52/biaotai-scan.json",
+              "sha256": "addd7282277d93e5a8ef7f1f4a52a322c625df6edf027bceaaf473d61941eeab",
+              "bytes": 14930267
+            },
+            {
+              "path": "podcast/ep52/frozen-calls.json",
+              "sha256": "bcbca0a78cff4642f09a8d9fa15f3d29654e9d435e7bb06f25b91020d1691463",
+              "bytes": 16551
+            },
+            {
+              "path": "podcast/ep52/forecast-contracts.json",
+              "sha256": "2cd6b8d43bde636e37f5373a824e2486d8317f19e6afd0cd9922c64169d0d971",
+              "bytes": 15650
+            }
+          ],
+          "evaluation_window": {
+            "start": "2026-09-07",
+            "end": "2026-09-11",
+            "source": "卡④觀察週"
+          },
+          "due_end_label": "2026-09-11(Fri)",
+          "due_at_as_of": true,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": [
+        {
+          "path": "podcast/ep52/biaotai-scan.json",
+          "sha256": "addd7282277d93e5a8ef7f1f4a52a322c625df6edf027bceaaf473d61941eeab",
+          "bytes": 14930267,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep52/frozen-calls.json",
+          "sha256": "bcbca0a78cff4642f09a8d9fa15f3d29654e9d435e7bb06f25b91020d1691463",
+          "bytes": 16551,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep52/forecast-contracts.json",
+          "sha256": "2cd6b8d43bde636e37f5373a824e2486d8317f19e6afd0cd9922c64169d0d971",
+          "bytes": 15650,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep52/published-calls.json",
+          "sha256": "c68aae7b3fd24408ff8f6ce9eaa977fb34d17584d2c219c02cabd0d8dd390cfc",
+          "bytes": 7809,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep52/research-mainline-shadow-issuance.json",
+          "sha256": "d3568fca55a34fa3234a5714bd5908d1d402c3c46f5cb4914d0a5c0bd536f329",
+          "bytes": 2258,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep52/research-mainline-shadow-settlement.json",
+          "sha256": "f878c43c89d1677273a2e99cdd5ceca791db56c7bf6b2603d058530506239be0",
+          "bytes": 713,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true,
+          "recorded_status": "CLOSED_CASH"
+        }
+      ]
+    },
+    {
+      "episode": "ep53",
+      "slot_type": "wed",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "a3_a2": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "research_mainline": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep53/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "NOT_APPLICABLE_WED",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep53/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep53/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep53/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep54",
+      "slot_type": "fri",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "PRESENT",
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-09-11(Fri)",
+          "issuance_refs": {
+            "scan": {
+              "path": "../../ep54/biaotai-scan.json",
+              "sha256": "60c8b68f8794ec7362571fb9d4bd2b077d66235d670baa0dbe5c36adc3e9baa5"
+            },
+            "receipt": {
+              "path": "../../ep54/selection-preflight.json",
+              "sha256": "4936de899a6c64b925a779fbb4e204d006ff5aa6567cfdc957652c88c667c48e"
+            },
+            "first_pass": {
+              "path": "../../ep54/selection-first-pass.json",
+              "sha256": "236789fb700da79e9293c5f0500d11f3bd151a9ea3dc55ea6b6dbfcbf7b8431f"
+            },
+            "finalization": {
+              "path": "../../ep54/selection-finalization.json",
+              "sha256": "747e8256b09640eadcb51c3aa895a1bedf488ffd6d758afdbca5dac7c8b5786d"
+            }
+          },
+          "evaluation_window": {
+            "end": "2026-09-18",
+            "source": "selection_slot_date_plus_3_to_plus_7_calendar_days",
+            "start": "2026-09-14"
+          },
+          "due_at_as_of": true,
+          "due_end_label": "2026-09-18(Fri)",
+          "settlement": null,
+          "paired_admissible": false,
+          "paired_inadmissible_reason": "a3_no_position",
+          "settlement_status": "MISSING_CONSUMER_AND_OUTCOME",
+          "gap": "A3/A2 producer not connected to a settlement consumer",
+          "native_entry": {
+            "canonical_authority_sha256": "61d73579d2c39b87a0c12a9f29e4602b5b01617161bf18916958c48eb9f733f8",
+            "cohort_snapshot_sha256": "c9a844d5869fec2411284b8b6e53d568100d08985e7aad502d6cf9200206c028",
+            "issuance_contract_sha256": "4ba9bbae0b4c2631bb08e7395a06ec899b232e333a161b0b1f825249d2d8c943",
+            "paired_admissible": false,
+            "paired_inadmissible_reason": "a3_no_position",
+            "policy_pins": {
+              "governance_freeze": {
+                "path": "data/strategy-evaluation/q1-live-strategy-freeze.json",
+                "sha256": "a1fbb11b07dc33afcef956244cd42017f1348ba3d17fb9a9a553ee539ef75a24",
+                "version": "q1-strategy-governance-freeze/v1"
+              },
+              "live_policy": {
+                "path": "data/biaotai-selection-policy-a3-sector-first-r1-2026-08-23.json",
+                "sha256": "06d1f33bd761c854af6c5febac93d8a9b881f6bf9744ddbd05e2a39528f38e83",
+                "version": "a3-sector-first-r1-2026-08-23"
+              },
+              "shadow_policy": {
+                "path": "data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+                "sha256": "3bfec947e182e656def68193ec906bcd58964d749677b552d6a77512c1d35b3d",
+                "version": "a2-provisional-r1-2026-08-15"
+              }
+            },
+            "receipt": {
+              "path": "../../ep54/selection-preflight.json",
+              "sha256": "4936de899a6c64b925a779fbb4e204d006ff5aa6567cfdc957652c88c667c48e"
+            },
+            "rosters": {
+              "a2_shadow": {
+                "actual_selected_stock_ids": [
+                  "2637",
+                  "7828"
+                ],
+                "ranked_stock_ids": [
+                  "2637",
+                  "7828",
+                  "2603",
+                  "6257",
+                  "1102",
+                  "2618",
+                  "2610",
+                  "3045",
+                  "2609",
+                  "3005"
+                ],
+                "roster_sha256": "1f539473d68a83dd86199b07e5a9b4cb44eda7c1470edf1efa1351906af4db39"
+              },
+              "a3_live": {
+                "actual_selected_stock_ids": [],
+                "ranked_stock_ids": [],
+                "roster_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              }
+            },
+            "selection_week_end": "2026-09-11",
+            "selection_week_end_label": "2026-09-11(Fri)",
+            "settlement": null
+          }
+        },
+        "research_mainline": {
+          "issuance": {
+            "path": "ep54/research-mainline-shadow-issuance.json",
+            "sha256": "90d324deca0f355cc0394e7c06ca7f4c2efe22dee267b592fcd8c0f1cee26333"
+          },
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-09-11(Fri)",
+          "settlement": {
+            "path": "ep54/research-mainline-shadow-settlement.json",
+            "sha256": "d143c9fdea379c10425bf933b4958e49b5b66cc2531147610b691ddc13e983d6"
+          },
+          "issuance_bytes": {
+            "path": "podcast/ep54/research-mainline-shadow-issuance.json",
+            "sha256": "90d324deca0f355cc0394e7c06ca7f4c2efe22dee267b592fcd8c0f1cee26333",
+            "bytes": 8080
+          },
+          "window_from_issuance": {
+            "entry_date": "2026-09-14",
+            "entry_timing": "MONDAY_OPEN",
+            "friday_close_entry_allowed": false
+          },
+          "settlement_status": "CLOSED_POSITIONS",
+          "settlement_bytes": {
+            "path": "podcast/ep54/research-mainline-shadow-settlement.json",
+            "sha256": "d143c9fdea379c10425bf933b4958e49b5b66cc2531147610b691ddc13e983d6",
+            "bytes": 1622
+          },
+          "settlement_note": "Not recomputed",
+          "due_end_label": "2026-09-18(Fri)",
+          "due_at_as_of": true,
+          "due_basis": "recorded settlement window; no newly invented market calendar",
+          "native_entry": {
+            "episode": "ep54",
+            "cohort_kind": "WEEKLY",
+            "sequence": 2,
+            "selection_date": "2026-09-11",
+            "issuance_ref": {
+              "path": "ep54/research-mainline-shadow-issuance.json",
+              "sha256": "90d324deca0f355cc0394e7c06ca7f4c2efe22dee267b592fcd8c0f1cee26333"
+            },
+            "settlement_ref": {
+              "path": "ep54/research-mainline-shadow-settlement.json",
+              "sha256": "d143c9fdea379c10425bf933b4958e49b5b66cc2531147610b691ddc13e983d6"
+            }
+          }
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep54/published-calls.json",
+            "sha256": "1562173e3f26b7b94b97a18e8658c5cda393893c0d7d6293ccd8f6772bc4f65c",
+            "bytes": 7797
+          },
+          "published_at": null,
+          "state": "CANONICAL_EXISTS_PUBLICATION_NOT_INFERRED",
+          "history_week_count_at_base": 1,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": "2026-09-11",
+          "issuance_refs": [
+            {
+              "path": "podcast/ep54/biaotai-scan.json",
+              "sha256": "60c8b68f8794ec7362571fb9d4bd2b077d66235d670baa0dbe5c36adc3e9baa5",
+              "bytes": 14684876
+            },
+            {
+              "path": "podcast/ep54/frozen-calls.json",
+              "sha256": "22207fa5db6fe7c65c1055e17a4e7a3e032289e0903b691cfc45447a5167f812",
+              "bytes": 16558
+            },
+            {
+              "path": "podcast/ep54/forecast-contracts.json",
+              "sha256": "bf9aa11e7e3076400b146ba823044524f06d3c5b4dd775d23a69ab093e0a11e6",
+              "bytes": 16712
+            }
+          ],
+          "evaluation_window": {
+            "start": "2026-09-14",
+            "end": "2026-09-18",
+            "source": "卡④觀察週"
+          },
+          "due_end_label": "2026-09-18(Fri)",
+          "due_at_as_of": true,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": [
+        {
+          "path": "podcast/ep54/biaotai-scan.json",
+          "sha256": "60c8b68f8794ec7362571fb9d4bd2b077d66235d670baa0dbe5c36adc3e9baa5",
+          "bytes": 14684876,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep54/frozen-calls.json",
+          "sha256": "22207fa5db6fe7c65c1055e17a4e7a3e032289e0903b691cfc45447a5167f812",
+          "bytes": 16558,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep54/forecast-contracts.json",
+          "sha256": "bf9aa11e7e3076400b146ba823044524f06d3c5b4dd775d23a69ab093e0a11e6",
+          "bytes": 16712,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep54/published-calls.json",
+          "sha256": "1562173e3f26b7b94b97a18e8658c5cda393893c0d7d6293ccd8f6772bc4f65c",
+          "bytes": 7797,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep54/research-mainline-shadow-issuance.json",
+          "sha256": "90d324deca0f355cc0394e7c06ca7f4c2efe22dee267b592fcd8c0f1cee26333",
+          "bytes": 8080,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep54/research-mainline-shadow-settlement.json",
+          "sha256": "d143c9fdea379c10425bf933b4958e49b5b66cc2531147610b691ddc13e983d6",
+          "bytes": 1622,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true,
+          "recorded_status": "CLOSED_POSITIONS"
+        }
+      ]
+    },
+    {
+      "episode": "ep55",
+      "slot_type": "wed",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "a3_a2": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "research_mainline": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep55/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "NOT_APPLICABLE_WED",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep55/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep55/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep55/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep56",
+      "slot_type": "fri",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "PRESENT",
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-09-18(Fri)",
+          "issuance_refs": {
+            "scan": {
+              "path": "../../ep56/biaotai-scan.json",
+              "sha256": "b09b37d3d4632842ee77d837eee659a2629111b04bfe9c6b03c0ef75a7719ad1"
+            },
+            "receipt": {
+              "path": "../../ep56/selection-preflight.json",
+              "sha256": "e739e41b77c595a7af5f85abc9caba3fb2cc0f8f9972679c431a392d187facd9"
+            },
+            "first_pass": {
+              "path": "../../ep56/selection-first-pass.json",
+              "sha256": "6bd5875daee821921275982a4e260e4d91535453a52a30177a9653d2baea78b9"
+            },
+            "finalization": {
+              "path": "../../ep56/selection-finalization.json",
+              "sha256": "0f96229938ee714c01d25375e85df72ab2d387cd1b7827f351480a4b7c395ee0"
+            }
+          },
+          "evaluation_window": {
+            "end": "2026-09-25",
+            "source": "selection_slot_date_plus_3_to_plus_7_calendar_days",
+            "start": "2026-09-21"
+          },
+          "due_at_as_of": true,
+          "due_end_label": "2026-09-25(Fri)",
+          "settlement": null,
+          "paired_admissible": true,
+          "paired_inadmissible_reason": null,
+          "settlement_status": "MISSING_CONSUMER_AND_OUTCOME",
+          "gap": "A3/A2 producer not connected to a settlement consumer",
+          "native_entry": {
+            "canonical_authority_sha256": "5cbc9199b89fe5a921302b4bc5fbfbfed7b7e1cb1f1c7365fdd5619033ccc9d3",
+            "cohort_snapshot_sha256": "4f1c12c61b08cad993a65143fae0726917ffc088b68df534fcd9a26ea8b9f55f",
+            "issuance_contract_sha256": "ff23964cf27b063ab178d21f7c43220f5a2dc4be382f3bb407cc57f26861ace3",
+            "paired_admissible": true,
+            "paired_inadmissible_reason": null,
+            "policy_pins": {
+              "governance_freeze": {
+                "path": "data/strategy-evaluation/q1-live-strategy-freeze.json",
+                "sha256": "a1fbb11b07dc33afcef956244cd42017f1348ba3d17fb9a9a553ee539ef75a24",
+                "version": "q1-strategy-governance-freeze/v1"
+              },
+              "live_policy": {
+                "path": "data/biaotai-selection-policy-a3-sector-first-r1-2026-08-23.json",
+                "sha256": "06d1f33bd761c854af6c5febac93d8a9b881f6bf9744ddbd05e2a39528f38e83",
+                "version": "a3-sector-first-r1-2026-08-23"
+              },
+              "shadow_policy": {
+                "path": "data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+                "sha256": "3bfec947e182e656def68193ec906bcd58964d749677b552d6a77512c1d35b3d",
+                "version": "a2-provisional-r1-2026-08-15"
+              }
+            },
+            "receipt": {
+              "path": "../../ep56/selection-preflight.json",
+              "sha256": "e739e41b77c595a7af5f85abc9caba3fb2cc0f8f9972679c431a392d187facd9"
+            },
+            "rosters": {
+              "a2_shadow": {
+                "actual_selected_stock_ids": [
+                  "6640",
+                  "3005"
+                ],
+                "ranked_stock_ids": [
+                  "6640",
+                  "3005",
+                  "2892",
+                  "3034",
+                  "2353",
+                  "2027",
+                  "3045",
+                  "1513",
+                  "1102",
+                  "2347",
+                  "3617",
+                  "5876",
+                  "1519"
+                ],
+                "roster_sha256": "8354cc37f54b22bbaaed05796141a452dc41167e03b42ba00acaa9fdec8493a0"
+              },
+              "a3_live": {
+                "actual_selected_stock_ids": [
+                  "3034",
+                  "2027"
+                ],
+                "ranked_stock_ids": [
+                  "3034",
+                  "2027",
+                  "2347"
+                ],
+                "roster_sha256": "380b9a5d20dafbe3127beae9e5c8e3fc397b49ab9f835ae71bd4e5ae266bc76d"
+              }
+            },
+            "selection_week_end": "2026-09-18",
+            "selection_week_end_label": "2026-09-18(Fri)",
+            "settlement": null
+          }
+        },
+        "research_mainline": {
+          "issuance": null,
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-09-18(Fri)",
+          "settlement": {
+            "path": "ep56/research-mainline-shadow-settlement.json",
+            "sha256": "b1d2b621355eb4939487d0c6d8585b0a0e780d62a18781e8ad8e62e693c2962e"
+          },
+          "issuance_bytes": {
+            "status": "NO_ISSUANCE_REF",
+            "entry_status": null
+          },
+          "window_from_issuance": null,
+          "settlement_status": "MISSED_ISSUANCE",
+          "settlement_bytes": {
+            "path": "podcast/ep56/research-mainline-shadow-settlement.json",
+            "sha256": "b1d2b621355eb4939487d0c6d8585b0a0e780d62a18781e8ad8e62e693c2962e",
+            "bytes": 604
+          },
+          "settlement_note": "MISSED_ISSUANCE is terminal absence, not a performance observation",
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "due_basis": "recorded settlement window; no newly invented market calendar",
+          "native_entry": {
+            "episode": "ep56",
+            "cohort_kind": "WEEKLY",
+            "sequence": 3,
+            "selection_date": "2026-09-18",
+            "issuance_ref": null,
+            "settlement_ref": {
+              "path": "ep56/research-mainline-shadow-settlement.json",
+              "sha256": "b1d2b621355eb4939487d0c6d8585b0a0e780d62a18781e8ad8e62e693c2962e"
+            }
+          }
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep56/published-calls.json",
+            "sha256": "f8d8cf5a546ebbeb424f8d3634fec0f2311ec83d416d4b8d8818c21e6ca13c8d",
+            "bytes": 9058
+          },
+          "published_at": null,
+          "state": "CANONICAL_EXISTS_PUBLICATION_NOT_INFERRED",
+          "history_week_count_at_base": 1,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": "2026-09-19",
+          "issuance_refs": [
+            {
+              "path": "podcast/ep56/biaotai-scan.json",
+              "sha256": "b09b37d3d4632842ee77d837eee659a2629111b04bfe9c6b03c0ef75a7719ad1",
+              "bytes": 14930449
+            },
+            {
+              "path": "podcast/ep56/frozen-calls.json",
+              "sha256": "e8115451035e6cdc79bf1257ef6f38ad75438b9024ea80a0384b2600682764af",
+              "bytes": 19448
+            },
+            {
+              "path": "podcast/ep56/forecast-contracts.json",
+              "sha256": "3aefcc0e4d426ab9bfb8f7247a3b4ef3c5571beb727f96ebbfc09c27d8ba756a",
+              "bytes": 17167
+            }
+          ],
+          "evaluation_window": {
+            "start": "2026-09-21",
+            "end": "2026-09-24",
+            "source": "卡④觀察週"
+          },
+          "due_end_label": "2026-09-24(Thu)",
+          "due_at_as_of": true,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": [
+        {
+          "path": "podcast/ep56/biaotai-scan.json",
+          "sha256": "b09b37d3d4632842ee77d837eee659a2629111b04bfe9c6b03c0ef75a7719ad1",
+          "bytes": 14930449,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep56/frozen-calls.json",
+          "sha256": "e8115451035e6cdc79bf1257ef6f38ad75438b9024ea80a0384b2600682764af",
+          "bytes": 19448,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep56/forecast-contracts.json",
+          "sha256": "3aefcc0e4d426ab9bfb8f7247a3b4ef3c5571beb727f96ebbfc09c27d8ba756a",
+          "bytes": 17167,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep56/published-calls.json",
+          "sha256": "f8d8cf5a546ebbeb424f8d3634fec0f2311ec83d416d4b8d8818c21e6ca13c8d",
+          "bytes": 9058,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep56/research-mainline-shadow-settlement.json",
+          "sha256": "b1d2b621355eb4939487d0c6d8585b0a0e780d62a18781e8ad8e62e693c2962e",
+          "bytes": 604,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true,
+          "recorded_status": "MISSED_ISSUANCE"
+        }
+      ]
+    },
+    {
+      "episode": "ep57",
+      "slot_type": "wed",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "a3_a2": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "research_mainline": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep57/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "NOT_APPLICABLE_WED",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep57/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep57/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep57/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep58",
+      "slot_type": "fri",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "PRESENT",
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-09-25(Fri)",
+          "issuance_refs": {
+            "scan": {
+              "path": "../../ep58/biaotai-scan.json",
+              "sha256": "534d28e21e1112979c943614a1e6aeab2fa28020dbd7ecf54a48f52d5c10e5dc"
+            },
+            "receipt": {
+              "path": "../../ep58/selection-preflight.json",
+              "sha256": "1d1c29f356b58dd0af1beccfb0ba3add6c37e971463d60404c66fcfc2d56adf1"
+            },
+            "first_pass": {
+              "path": "../../ep58/selection-first-pass.json",
+              "sha256": "731655fa5ba75553bacc8cffc314f2eeeb4d258320e238fc53a2ddf3da825a52"
+            },
+            "finalization": {
+              "path": "../../ep58/selection-finalization.json",
+              "sha256": "768a025e0df38211d3ba6f84b75b4cbcf9cfc5029d2d36629853a0f246170c5f"
+            }
+          },
+          "evaluation_window": {
+            "end": "2026-10-02",
+            "source": "selection_slot_date_plus_3_to_plus_7_calendar_days",
+            "start": "2026-09-28"
+          },
+          "due_at_as_of": true,
+          "due_end_label": "2026-10-02(Fri)",
+          "settlement": null,
+          "paired_admissible": false,
+          "paired_inadmissible_reason": "a3_no_position",
+          "settlement_status": "MISSING_CONSUMER_AND_OUTCOME",
+          "gap": "A3/A2 producer not connected to a settlement consumer",
+          "native_entry": {
+            "canonical_authority_sha256": "1deb2e57c80ab0c99b55111db5b0c15bfb8833cbee31e59767072106382a875d",
+            "cohort_snapshot_sha256": "cdfe259ea721c647109db92e49603bab26b3a48a469ebd727dc89a02eb734c95",
+            "issuance_contract_sha256": "31e3ad2a598f7a1c2f2b794b1739dc04e1fb7130b0468ac4e0eeeb774b001db2",
+            "paired_admissible": false,
+            "paired_inadmissible_reason": "a3_no_position",
+            "policy_pins": {
+              "governance_freeze": {
+                "path": "data/strategy-evaluation/q1-live-strategy-freeze.json",
+                "sha256": "a1fbb11b07dc33afcef956244cd42017f1348ba3d17fb9a9a553ee539ef75a24",
+                "version": "q1-strategy-governance-freeze/v1"
+              },
+              "live_policy": {
+                "path": "data/biaotai-selection-policy-a3-sector-first-r1-2026-08-23.json",
+                "sha256": "06d1f33bd761c854af6c5febac93d8a9b881f6bf9744ddbd05e2a39528f38e83",
+                "version": "a3-sector-first-r1-2026-08-23"
+              },
+              "shadow_policy": {
+                "path": "data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+                "sha256": "3bfec947e182e656def68193ec906bcd58964d749677b552d6a77512c1d35b3d",
+                "version": "a2-provisional-r1-2026-08-15"
+              }
+            },
+            "receipt": {
+              "path": "../../ep58/selection-preflight.json",
+              "sha256": "1d1c29f356b58dd0af1beccfb0ba3add6c37e971463d60404c66fcfc2d56adf1"
+            },
+            "rosters": {
+              "a2_shadow": {
+                "actual_selected_stock_ids": [
+                  "6531",
+                  "1513"
+                ],
+                "ranked_stock_ids": [
+                  "6531",
+                  "1513",
+                  "2610",
+                  "2892",
+                  "6505",
+                  "9910"
+                ],
+                "roster_sha256": "57aba13dc3ba0af09af7cee537d171bfb789d8a77e31e1d498d29a93cc9d3eb9"
+              },
+              "a3_live": {
+                "actual_selected_stock_ids": [],
+                "ranked_stock_ids": [],
+                "roster_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              }
+            },
+            "selection_week_end": "2026-09-25",
+            "selection_week_end_label": "2026-09-25(Fri)",
+            "settlement": null
+          }
+        },
+        "research_mainline": {
+          "issuance": null,
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-09-25(Fri)",
+          "settlement": {
+            "path": "ep58/research-mainline-shadow-settlement.json",
+            "sha256": "7de18fa997ebda7f2c731d885b44792173ca188473ce2e6ac53da6a0c874930a"
+          },
+          "issuance_bytes": {
+            "status": "NO_ISSUANCE_REF",
+            "entry_status": null
+          },
+          "window_from_issuance": null,
+          "settlement_status": "MISSED_ISSUANCE",
+          "settlement_bytes": {
+            "path": "podcast/ep58/research-mainline-shadow-settlement.json",
+            "sha256": "7de18fa997ebda7f2c731d885b44792173ca188473ce2e6ac53da6a0c874930a",
+            "bytes": 483
+          },
+          "settlement_note": "MISSED_ISSUANCE is terminal absence, not a performance observation",
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "due_basis": "recorded settlement window; no newly invented market calendar",
+          "native_entry": {
+            "episode": "ep58",
+            "cohort_kind": "WEEKLY",
+            "sequence": 4,
+            "selection_date": "2026-09-25",
+            "issuance_ref": null,
+            "settlement_ref": {
+              "path": "ep58/research-mainline-shadow-settlement.json",
+              "sha256": "7de18fa997ebda7f2c731d885b44792173ca188473ce2e6ac53da6a0c874930a"
+            }
+          }
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep58/published-calls.json",
+            "sha256": "5c38d4ba8a71a287739e8588fe65d9c4b4f3e2afcb58e383ccbbcd617dd9c053",
+            "bytes": 7832
+          },
+          "published_at": null,
+          "state": "CANONICAL_EXISTS_PUBLICATION_NOT_INFERRED",
+          "history_week_count_at_base": 1,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": "2026-09-26",
+          "issuance_refs": [
+            {
+              "path": "podcast/ep58/biaotai-scan.json",
+              "sha256": "8cb1ecc50216cb3eadcd6eaa5da2d05e3b77667ab68c0af040abb4546f39f9df",
+              "bytes": 14248731
+            },
+            {
+              "path": "podcast/ep58/frozen-calls.json",
+              "sha256": "6d0c38c99597719f9e502ada640dc5c935db2ac6a97142007102c899af408788",
+              "bytes": 17710
+            },
+            {
+              "path": "podcast/ep58/forecast-contracts.json",
+              "sha256": "f0b7d8f2695900f3a3dff38cbec431b847e4ca66176faaaa5e51b6e1655f8870",
+              "bytes": 16711
+            }
+          ],
+          "evaluation_window": {
+            "start": "2026-09-29",
+            "end": "2026-10-02",
+            "source": "卡④觀察週"
+          },
+          "due_end_label": "2026-10-02(Fri)",
+          "due_at_as_of": true,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": [
+        {
+          "path": "podcast/ep58/biaotai-scan.json",
+          "sha256": "8cb1ecc50216cb3eadcd6eaa5da2d05e3b77667ab68c0af040abb4546f39f9df",
+          "bytes": 14248731,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep58/frozen-calls.json",
+          "sha256": "6d0c38c99597719f9e502ada640dc5c935db2ac6a97142007102c899af408788",
+          "bytes": 17710,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep58/forecast-contracts.json",
+          "sha256": "f0b7d8f2695900f3a3dff38cbec431b847e4ca66176faaaa5e51b6e1655f8870",
+          "bytes": 16711,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep58/published-calls.json",
+          "sha256": "5c38d4ba8a71a287739e8588fe65d9c4b4f3e2afcb58e383ccbbcd617dd9c053",
+          "bytes": 7832,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep58/research-mainline-shadow-settlement.json",
+          "sha256": "7de18fa997ebda7f2c731d885b44792173ca188473ce2e6ac53da6a0c874930a",
+          "bytes": 483,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true,
+          "recorded_status": "MISSED_ISSUANCE"
+        }
+      ]
+    },
+    {
+      "episode": "ep59",
+      "slot_type": "wed",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "a3_a2": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "research_mainline": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep59/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "NOT_APPLICABLE_WED",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep59/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep59/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep59/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep60",
+      "slot_type": "fri",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "research_mainline": {
+          "issuance": null,
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-10-02(Fri)",
+          "settlement": {
+            "path": "ep60/research-mainline-shadow-settlement.json",
+            "sha256": "5b7c93b8c84394bc4d058f4d8404f601b16ccc3c92865da09b9bc54a6ba53ccc"
+          },
+          "issuance_bytes": {
+            "status": "NO_ISSUANCE_REF",
+            "entry_status": null
+          },
+          "window_from_issuance": null,
+          "settlement_status": "MISSED_ISSUANCE",
+          "settlement_bytes": {
+            "path": "podcast/ep60/research-mainline-shadow-settlement.json",
+            "sha256": "5b7c93b8c84394bc4d058f4d8404f601b16ccc3c92865da09b9bc54a6ba53ccc",
+            "bytes": 507
+          },
+          "settlement_note": "MISSED_ISSUANCE is terminal absence, not a performance observation",
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "due_basis": "recorded settlement window; no newly invented market calendar",
+          "native_entry": {
+            "episode": "ep60",
+            "cohort_kind": "WEEKLY",
+            "sequence": 5,
+            "selection_date": "2026-10-02",
+            "issuance_ref": null,
+            "settlement_ref": {
+              "path": "ep60/research-mainline-shadow-settlement.json",
+              "sha256": "5b7c93b8c84394bc4d058f4d8404f601b16ccc3c92865da09b9bc54a6ba53ccc"
+            }
+          }
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep60/published-calls.json",
+            "sha256": "4dd904fc336672fb75251b885034941b04d9890d43edaba2b72e964cf86566f9",
+            "bytes": 9465
+          },
+          "published_at": null,
+          "state": "CANONICAL_EXISTS_PUBLICATION_NOT_INFERRED",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep60/biaotai-scan.json",
+              "sha256": "d257bf6922aeafea8711836c37c7afaf1aebe0a8156cc7c4aab437c48465ce43",
+              "bytes": 13943290
+            },
+            {
+              "path": "podcast/ep60/frozen-calls.json",
+              "sha256": "cdd844dc923a753962f3d5078906b19c08d410cfb65aef77349c6b1d557309c2",
+              "bytes": 6323
+            },
+            {
+              "path": "podcast/ep60/forecast-contracts.json",
+              "sha256": "6b1c2cc96f3d11fc685026a4966f75526fddc6bd85655e880c8b0a0ba9be7fb4",
+              "bytes": 5340
+            }
+          ],
+          "evaluation_window": {
+            "start": "2026-10-05",
+            "end": "2026-10-08",
+            "source": "卡④觀察週（文字日期）"
+          },
+          "due_end_label": "2026-10-08(Thu)",
+          "due_at_as_of": true,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": [
+        {
+          "path": "podcast/ep60/biaotai-scan.json",
+          "sha256": "d257bf6922aeafea8711836c37c7afaf1aebe0a8156cc7c4aab437c48465ce43",
+          "bytes": 13943290,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep60/frozen-calls.json",
+          "sha256": "cdd844dc923a753962f3d5078906b19c08d410cfb65aef77349c6b1d557309c2",
+          "bytes": 6323,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep60/forecast-contracts.json",
+          "sha256": "6b1c2cc96f3d11fc685026a4966f75526fddc6bd85655e880c8b0a0ba9be7fb4",
+          "bytes": 5340,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep60/published-calls.json",
+          "sha256": "4dd904fc336672fb75251b885034941b04d9890d43edaba2b72e964cf86566f9",
+          "bytes": 9465,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true
+        },
+        {
+          "path": "podcast/ep60/research-mainline-shadow-settlement.json",
+          "sha256": "5b7c93b8c84394bc4d058f4d8404f601b16ccc3c92865da09b9bc54a6ba53ccc",
+          "bytes": 507,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": true,
+          "recorded_status": "MISSED_ISSUANCE"
+        }
+      ]
+    },
+    {
+      "episode": "ep61",
+      "slot_type": "wed",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "a3_a2": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "research_mainline": {
+          "issuance": "NOT_APPLICABLE_WED",
+          "native_receipt_issuance": "NOT_APPLICABLE_WED"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep61/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "NOT_APPLICABLE_WED",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep61/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep61/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep61/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep62",
+      "slot_type": "fri",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "PRESENT",
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-10-09(Fri)",
+          "issuance_refs": {
+            "scan": {
+              "path": "../../ep62/biaotai-scan.json",
+              "sha256": "07792caf8655783aa76e4e4c7c747269cf1b4e18cbb94b16fb8305d8328c5379"
+            },
+            "receipt": {
+              "path": "../../ep62/selection-preflight.json",
+              "sha256": "62f701251fa27e9783cafa7e454ae872cb6f7d1d914b459f5326f14587659c29"
+            },
+            "first_pass": {
+              "path": "../../ep62/selection-first-pass.json",
+              "sha256": "b1c573dd87b0fb0ebd7046f29c33740bad16a75aa58085da5634286433961d2b"
+            },
+            "finalization": {
+              "path": "../../ep62/selection-finalization.json",
+              "sha256": "5ddc2b57384d63cbde168d0c45263c3bd4d6dd51fa39faa588e9271787be01cc"
+            }
+          },
+          "evaluation_window": {
+            "end": "2026-10-16",
+            "source": "selection_slot_date_plus_3_to_plus_7_calendar_days",
+            "start": "2026-10-12"
+          },
+          "due_at_as_of": true,
+          "due_end_label": "2026-10-16(Fri)",
+          "settlement": null,
+          "paired_admissible": false,
+          "paired_inadmissible_reason": "a3_no_position",
+          "settlement_status": "MISSING_CONSUMER_AND_OUTCOME",
+          "gap": "A3/A2 producer not connected to a settlement consumer",
+          "native_entry": {
+            "canonical_authority_sha256": "f45762e225c29be011584987616b35faba98bbea48623af2dd0d1f0f46517236",
+            "cohort_snapshot_sha256": "6892ea791d51cf7cfc5b53e129ee89c10e7ae96073860170ecaf660d7bae80a5",
+            "issuance_contract_sha256": "ca37da652ff14ac7941d67be64154ae01a3383c28fd2c8103bdd30eb9603c4ab",
+            "paired_admissible": false,
+            "paired_inadmissible_reason": "a3_no_position",
+            "policy_pins": {
+              "governance_freeze": {
+                "path": "data/strategy-evaluation/q1-live-strategy-freeze.json",
+                "sha256": "a1fbb11b07dc33afcef956244cd42017f1348ba3d17fb9a9a553ee539ef75a24",
+                "version": "q1-strategy-governance-freeze/v1"
+              },
+              "live_policy": {
+                "path": "data/biaotai-selection-policy-a3-sector-first-r1-2026-08-23.json",
+                "sha256": "06d1f33bd761c854af6c5febac93d8a9b881f6bf9744ddbd05e2a39528f38e83",
+                "version": "a3-sector-first-r1-2026-08-23"
+              },
+              "shadow_policy": {
+                "path": "data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+                "sha256": "3bfec947e182e656def68193ec906bcd58964d749677b552d6a77512c1d35b3d",
+                "version": "a2-provisional-r1-2026-08-15"
+              }
+            },
+            "receipt": {
+              "path": "../../ep62/selection-preflight.json",
+              "sha256": "62f701251fa27e9783cafa7e454ae872cb6f7d1d914b459f5326f14587659c29"
+            },
+            "rosters": {
+              "a2_shadow": {
+                "actual_selected_stock_ids": [
+                  "6147",
+                  "8046"
+                ],
+                "ranked_stock_ids": [
+                  "6147",
+                  "8046",
+                  "8081",
+                  "3189",
+                  "5483",
+                  "7856",
+                  "5269",
+                  "2404",
+                  "1605",
+                  "9945",
+                  "5904",
+                  "7751",
+                  "2027"
+                ],
+                "roster_sha256": "13db76707e59721de6b3889fa48c8948de54d9c8816fe3a651211f76357f1aa0"
+              },
+              "a3_live": {
+                "actual_selected_stock_ids": [],
+                "ranked_stock_ids": [],
+                "roster_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+              }
+            },
+            "selection_week_end": "2026-10-09",
+            "selection_week_end_label": "2026-10-09(Fri)",
+            "settlement": null
+          }
+        },
+        "research_mainline": {
+          "issuance": null,
+          "native_receipt_issuance": "PRESENT",
+          "selection_date_label": "2026-10-09(Fri)",
+          "settlement": {
+            "path": "ep62/research-mainline-shadow-settlement.json",
+            "sha256": "523851a29973cce1c2dd8bc25072d53bb85bd6d72f5b84e383bdb1c458202099"
+          },
+          "issuance_bytes": {
+            "status": "NO_ISSUANCE_REF",
+            "entry_status": null
+          },
+          "window_from_issuance": null,
+          "settlement_status": "REFERENCE_PRESENT_BYTES_UNAVAILABLE",
+          "settlement_bytes": {
+            "path": "podcast/ep62/research-mainline-shadow-settlement.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "settlement_note": "Not recomputed",
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "due_basis": "recorded settlement window; no newly invented market calendar",
+          "native_entry": {
+            "episode": "ep62",
+            "cohort_kind": "WEEKLY",
+            "sequence": 6,
+            "selection_date": "2026-10-09",
+            "issuance_ref": null,
+            "settlement_ref": {
+              "path": "ep62/research-mainline-shadow-settlement.json",
+              "sha256": "523851a29973cce1c2dd8bc25072d53bb85bd6d72f5b84e383bdb1c458202099"
+            }
+          }
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep62/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "MISSING_CANONICAL",
+          "history_week_count_at_base": 1,
+          "native_receipt_files": {
+            "biaotai-scan.json": {
+              "exists": true,
+              "bytes": 14389437,
+              "sha256": "07792caf8655783aa76e4e4c7c747269cf1b4e18cbb94b16fb8305d8328c5379"
+            },
+            "frozen-calls.json": {
+              "exists": true,
+              "bytes": 4905,
+              "sha256": "536a2dc6397de23c507f9a5648bc6eceaf1c8ffc11b891c049d330525a5e5bb7"
+            },
+            "forecast-contracts.json": {
+              "exists": true,
+              "bytes": 4870,
+              "sha256": "fbe369787bf7ba9e9cf7f8dfd45c6c6809152e1cde914137983c469bffc7dc4a"
+            },
+            "published-calls.json": {
+              "exists": true,
+              "bytes": 7871,
+              "sha256": "f4778140c83959c2d701b28253a228a9e85903ee15175f4b6f8b836dbf6478fd"
+            },
+            "scoring-population.json": {
+              "exists": true,
+              "bytes": 8935,
+              "sha256": "0c2dae13f9d351f94ccd5efb2d32d945f8a7a00d5c316053a2fb489c6d047475"
+            },
+            "verdicts.computed.json": {
+              "exists": true,
+              "bytes": 7048,
+              "sha256": "aca18a6f5e53600fa24f563afde5eda7706beca41dabec81a4d752cf37391d3d"
+            },
+            "selection-finalization.json": {
+              "exists": true,
+              "bytes": 566,
+              "sha256": "5ddc2b57384d63cbde168d0c45263c3bd4d6dd51fa39faa588e9271787be01cc"
+            },
+            "selection-validation-issuance.json": {
+              "exists": true,
+              "bytes": 5163,
+              "sha256": "59b8e8759a7cd0bedeacd72b51492d99bdcfc4c1a058ce5be1b2d8bc99c65cf1"
+            },
+            "research-mainline-shadow-issuance.json": {
+              "exists": false
+            }
+          },
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep62/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep62/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep62/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": [
+        {
+          "path": "podcast/ep62/biaotai-scan.json",
+          "sha256": "07792caf8655783aa76e4e4c7c747269cf1b4e18cbb94b16fb8305d8328c5379",
+          "bytes": 14389437,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": false
+        },
+        {
+          "path": "podcast/ep62/frozen-calls.json",
+          "sha256": "536a2dc6397de23c507f9a5648bc6eceaf1c8ffc11b891c049d330525a5e5bb7",
+          "bytes": 4905,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": false
+        },
+        {
+          "path": "podcast/ep62/forecast-contracts.json",
+          "sha256": "fbe369787bf7ba9e9cf7f8dfd45c6c6809152e1cde914137983c469bffc7dc4a",
+          "bytes": 4870,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": false
+        },
+        {
+          "path": "podcast/ep62/published-calls.json",
+          "sha256": "f4778140c83959c2d701b28253a228a9e85903ee15175f4b6f8b836dbf6478fd",
+          "bytes": 7871,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": false
+        },
+        {
+          "path": "podcast/ep62/research-mainline-shadow-settlement.json",
+          "sha256": "523851a29973cce1c2dd8bc25072d53bb85bd6d72f5b84e383bdb1c458202099",
+          "bytes": 507,
+          "source": "development main checkout; not formal and not release base",
+          "matches_development_HEAD": false,
+          "recorded_status": "MISSED_ISSUANCE"
+        }
+      ]
+    },
+    {
+      "episode": "ep63",
+      "slot_type": "UNKNOWN_AT_BASE_REGISTRY",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "research_mainline": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep63/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "MISSING_CANONICAL",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep63/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep63/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep63/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep64",
+      "slot_type": "UNKNOWN_AT_BASE_REGISTRY",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "PRESENT",
+          "native_entry": {
+            "canonical_authority_sha256": "cdf4d5780bf2671a5a7b2699607b889035010527961ed5d7459390f7f4da7a76",
+            "cohort_snapshot_sha256": "e36110d233561bbece206cd1dd1d2da52ea2bd64e1bbe6a2769a47ca82dd17f5",
+            "issuance_contract_sha256": "bfaa0a83abdc2112325fbc90e7d424493433bc1fb68098a2aea573594118b9c0",
+            "paired_admissible": true,
+            "paired_inadmissible_reason": null,
+            "policy_pins": {
+              "governance_freeze": {
+                "path": "data/strategy-evaluation/q1-live-strategy-freeze.json",
+                "sha256": "a1fbb11b07dc33afcef956244cd42017f1348ba3d17fb9a9a553ee539ef75a24",
+                "version": "q1-strategy-governance-freeze/v1"
+              },
+              "live_policy": {
+                "path": "data/biaotai-selection-policy-a3-sector-first-r1-2026-08-23.json",
+                "sha256": "06d1f33bd761c854af6c5febac93d8a9b881f6bf9744ddbd05e2a39528f38e83",
+                "version": "a3-sector-first-r1-2026-08-23"
+              },
+              "shadow_policy": {
+                "path": "data/biaotai-selection-policy-a2-r1-2026-08-15.json",
+                "sha256": "3bfec947e182e656def68193ec906bcd58964d749677b552d6a77512c1d35b3d",
+                "version": "a2-provisional-r1-2026-08-15"
+              }
+            },
+            "receipt": {
+              "path": "../../ep64/selection-preflight.json",
+              "sha256": "af952487eea6e32b8464c2090aee9737bb1e06d1f4dd893a51ad20b6810757f0"
+            },
+            "rosters": {
+              "a2_shadow": {
+                "actual_selected_stock_ids": [
+                  "2313",
+                  "3167"
+                ],
+                "ranked_stock_ids": [
+                  "2313",
+                  "3167",
+                  "3260",
+                  "6214",
+                  "6414",
+                  "2606",
+                  "1215",
+                  "9945",
+                  "4763"
+                ],
+                "roster_sha256": "bd9e7c00a71e61251bc7dd8de6c984b1f20d182798b12323ecb8425a7d94c4fd"
+              },
+              "a3_live": {
+                "actual_selected_stock_ids": [
+                  "2313",
+                  "3167"
+                ],
+                "ranked_stock_ids": [
+                  "2313",
+                  "3167",
+                  "6214",
+                  "4763"
+                ],
+                "roster_sha256": "bd9e7c00a71e61251bc7dd8de6c984b1f20d182798b12323ecb8425a7d94c4fd"
+              }
+            },
+            "selection_week_end": "2026-10-16",
+            "selection_week_end_label": "2026-10-16(Fri)",
+            "settlement": null
+          },
+          "gap": "present only in historical native receipt; release lacks exact issuance bytes; due UNKNOWN"
+        },
+        "research_mainline": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "PRESENT",
+          "native_entry": {
+            "episode": "ep64",
+            "cohort_kind": "WEEKLY",
+            "sequence": 7,
+            "selection_date": "2026-10-16",
+            "issuance_ref": {
+              "path": "ep64/research-mainline-shadow-issuance.json",
+              "sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"
+            },
+            "settlement_ref": null
+          },
+          "gap": "present only in historical native receipt; release lacks exact issuance bytes; due UNKNOWN"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep64/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "MISSING_CANONICAL",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": {
+            "biaotai-scan.json": {
+              "exists": true,
+              "bytes": 14813560,
+              "sha256": "e0a351c3a1b17c6bb9728709d20e317e0c730a7835d4c73ca9ba49cb5bdc07f9"
+            },
+            "frozen-calls.json": {
+              "exists": true,
+              "bytes": 4826,
+              "sha256": "b0c6a82aefd4f046bac2ed0bb302be99642ffd163845710fb4bda1f86c6314e4"
+            },
+            "forecast-contracts.json": {
+              "exists": true,
+              "bytes": 4781,
+              "sha256": "991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847"
+            },
+            "published-calls.json": {
+              "exists": true,
+              "bytes": 7827,
+              "sha256": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308"
+            },
+            "scoring-population.json": {
+              "exists": true,
+              "bytes": 7882,
+              "sha256": "d2e7c30faf2793d364e4a8b3da3c93fb54f946825aeb5182aced5e98d3992275"
+            },
+            "verdicts.computed.json": {
+              "exists": true,
+              "bytes": 6216,
+              "sha256": "b81ef04522e300c8050a2d4ccb816fbbb559b45248ce079a5cd94bd74fd1e1a9"
+            },
+            "selection-finalization.json": {
+              "exists": true,
+              "bytes": 566,
+              "sha256": "6a62c293cdd43160f2f8569b701a4847a84586e61c8d7e7d27cf1e6e78dc1cb0"
+            },
+            "selection-validation-issuance.json": {
+              "exists": true,
+              "bytes": 8624,
+              "sha256": "b8300658502c76395bff6c7f3e0deebd44971ac98ceaf0617ae24a2d0fc97f00"
+            },
+            "research-mainline-shadow-issuance.json": {
+              "exists": true,
+              "bytes": 9475,
+              "sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"
+            }
+          },
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep64/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep64/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep64/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep65",
+      "slot_type": "UNKNOWN_AT_BASE_REGISTRY",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "research_mainline": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep65/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "MISSING_CANONICAL",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep65/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep65/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep65/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep66",
+      "slot_type": "UNKNOWN_AT_BASE_REGISTRY",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "research_mainline": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "PRESENT",
+          "native_entry": {
+            "episode": "ep66",
+            "cohort_kind": "WEEKLY",
+            "sequence": 8,
+            "selection_date": "2026-10-23",
+            "issuance_ref": {
+              "path": "ep66/research-mainline-shadow-issuance.json",
+              "sha256": "0875eaff6362e4e4769a1c9392c302cfbdeac2027513db4e3b23dbee1573d718"
+            },
+            "settlement_ref": null
+          },
+          "gap": "present only in historical native receipt; release lacks exact issuance bytes; due UNKNOWN"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep66/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "MISSING_CANONICAL",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": {
+            "biaotai-scan.json": {
+              "exists": false
+            },
+            "frozen-calls.json": {
+              "exists": false
+            },
+            "forecast-contracts.json": {
+              "exists": false
+            },
+            "published-calls.json": {
+              "exists": false
+            },
+            "scoring-population.json": {
+              "exists": false
+            },
+            "verdicts.computed.json": {
+              "exists": false
+            },
+            "selection-finalization.json": {
+              "exists": false
+            },
+            "selection-validation-issuance.json": {
+              "exists": false
+            },
+            "research-mainline-shadow-issuance.json": {
+              "exists": true,
+              "bytes": 11010,
+              "sha256": "0875eaff6362e4e4769a1c9392c302cfbdeac2027513db4e3b23dbee1573d718"
+            }
+          },
+          "gap": "Codex-56 owner; no roster reconstruction",
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep66/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep66/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep66/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess",
+          "owner_publication": "CONFIRMED_BY_OWNER_PER_CODEX56_NOT_PLATFORM_VERIFIED"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep67",
+      "slot_type": "UNKNOWN_AT_BASE_REGISTRY",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "research_mainline": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep67/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "MISSING_CANONICAL",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": null,
+          "gap": null,
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep67/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep67/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep67/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess"
+        }
+      },
+      "supplementary_development_inputs": []
+    },
+    {
+      "episode": "ep68",
+      "slot_type": "UNKNOWN_AT_BASE_REGISTRY",
+      "scope": "release Git bytes; formal is a separate historical receipt",
+      "lanes": {
+        "legacy": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "a3_a2": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "research_mainline": {
+          "issuance": "NO_ENTRY_AT_BASE",
+          "native_receipt_issuance": "NO_ENTRY_IN_RECEIPT"
+        },
+        "public_calls": {
+          "canonical": {
+            "path": "podcast/ep68/published-calls.json",
+            "status": "MISSING_AT_BASE"
+          },
+          "published_at": null,
+          "state": "MISSING_CANONICAL",
+          "history_week_count_at_base": 0,
+          "native_receipt_files": {
+            "biaotai-scan.json": {
+              "exists": false
+            },
+            "frozen-calls.json": {
+              "exists": false
+            },
+            "forecast-contracts.json": {
+              "exists": false
+            },
+            "published-calls.json": {
+              "exists": false
+            },
+            "scoring-population.json": {
+              "exists": false
+            },
+            "verdicts.computed.json": {
+              "exists": false
+            },
+            "selection-finalization.json": {
+              "exists": false
+            },
+            "selection-validation-issuance.json": {
+              "exists": false
+            },
+            "research-mainline-shadow-issuance.json": {
+              "exists": false
+            }
+          },
+          "gap": "Codex-56 owner; no roster reconstruction",
+          "issued_at": null,
+          "issuance_refs": [
+            {
+              "path": "podcast/ep68/biaotai-scan.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep68/frozen-calls.json",
+              "status": "MISSING_AT_BASE"
+            },
+            {
+              "path": "podcast/ep68/forecast-contracts.json",
+              "status": "MISSING_AT_BASE"
+            }
+          ],
+          "evaluation_window": null,
+          "due_end_label": null,
+          "due_at_as_of": null,
+          "settlement_status": "NOT_RECOMPUTED; native scoring/verdict refs are retained per consumer episode, not attributed to this issuance by guess",
+          "candidate": "review candidate; editorial order is not scored roster; latest Codex56 clarification"
+        }
+      },
+      "supplementary_development_inputs": []
+    }
+  ],
+  "limits": [
+    "Native A3/A2 six entries vs release five; EP64 is native-only.",
+    "Native research nine entries vs release seven; EP64/66 native-only.",
+    "Unindexed tests read from exact baseline source.",
+    "No new official outcome or historic history row synthesized.",
+    "Publication, issue time and evidence availability are separate."
+  ]
+}

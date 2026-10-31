@@ -1,0 +1,6 @@
+# WITHHELD_NO_DATA_HUNKS
+# This is a negative receipt, not an applicable restoration patch.
+# Original EP60 week_record bytes, scanner execution binding and current formal
+# history bytes are unavailable. Do not fabricate a row from the current scan.
+# See source-audit.json and recovery-design.md for exact input SHA and dependencies.
+# git apply --check must fail: no valid patches in input. No history target authorized.
