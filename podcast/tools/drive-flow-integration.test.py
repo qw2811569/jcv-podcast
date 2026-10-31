@@ -64,7 +64,7 @@ class AppsReplay:
         if name.endswith('list_folder'):
             assert set(args) == {'url', 'top_k'} and args['top_k'] == 100
             ident = args['url'].rsplit('/', 1)[1]
-            value = self.list_overrides.get(ident, {'files': [self.meta[i] for i in self.pages.get(ident, [])]})
+            value = self.list_overrides.get(ident, {'files': [self.meta[i] for i in self.pages.get(ident, [])], 'complete': True})
         elif name.endswith('get_file_metadata'):
             value = self.meta[args['fileId']]
         else:
@@ -235,8 +235,8 @@ class FlowTests(unittest.TestCase):
                 ids = source.pages.get(ident, [])
                 if ident == 'episode-folder':
                     return {'files': [self.metadata(ids[1 if page_token else 0])],
-                            'next_page_token': None if page_token else 'page-two'}
-                return {'files': [self.metadata(i) for i in ids], 'next_page_token': None}
+                            'next_page_token': None if page_token else 'page-two', 'complete': bool(page_token)}
+                return {'files': [self.metadata(i) for i in ids], 'next_page_token': None, 'complete': True}
         selection = discovery.discover('ep67', self.root/'received', self.root/'state', GenericDrive())
         self.assertIn(('episode-folder', 'page-two'), calls)
         self.assertEqual(selection['selected_revision'], 10)

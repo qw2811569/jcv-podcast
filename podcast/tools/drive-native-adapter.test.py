@@ -5,7 +5,7 @@ from pathlib import Path
 
 class FakeServer:
     def __init__(self, page=None, schema=None):
-        self.page = page if page is not None else {'files': [{'id': 'one', 'title': 'ep67'}]}
+        self.page = page if page is not None else {'files': [{'id': 'one', 'title': 'ep67'}], 'complete': True}
         self.schema = schema or {'properties': {'url': {'type': 'string'}, 'top_k': {
             'type': 'integer', 'default': 100, 'description': 'Maximum number of items to scan in the folder. Parameter name is `top_k`.'}}}
         self.thread_id = 'ephemeral'; self.closed = False; self.calls = []
@@ -41,7 +41,7 @@ class AdapterTests(unittest.TestCase):
         drive.close(); self.assertTrue(fake.closed)
     def test_empty_is_complete_but_full_page_stops(self):
         m = load()
-        self.assertEqual(m.NativeDrive(FakeServer({'files': []})).listing('outbox')['files'], [])
+        self.assertEqual(m.NativeDrive(FakeServer({'files': [], 'complete': True})).listing('outbox')['files'], [])
         with self.assertRaisesRegex(ValueError, 'LIST_LIMIT_REACHED'):
             m.NativeDrive(FakeServer({'files': [{}] * 100})).listing('outbox')
     def test_partial_flags_and_cursor_stop(self):
@@ -56,6 +56,14 @@ class AdapterTests(unittest.TestCase):
         for flag in ('partial', 'truncated'):
             with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, 'LIST_INCOMPLETE'):
                 m.NativeDrive(FakeServer({'files': [], flag: True})).listing('outbox')
+
+    def test_missing_or_non_boolean_complete_is_blocked(self):
+        m = load()
+        for value in (None, False, 1, 'true'):
+            page = {'files': []}
+            if value is not None: page['complete'] = value
+            with self.subTest(complete=value), self.assertRaisesRegex(ValueError, 'LIST_INCOMPLETE'):
+                m.NativeDrive(FakeServer(page)).listing('outbox')
 
     def test_unknown_schema_stops_and_closes_child(self):
         m = load(); fake = FakeServer(schema={'properties': {'top_k': {'default': 50}}})
@@ -76,7 +84,7 @@ class AdapterTests(unittest.TestCase):
                 args=params['arguments'];name=params['tool']
                 if name.endswith('list_folder'):
                     ident=args['url'].rsplit('/',1)[1]
-                    value={'files':[source.metadata(i) for i in source.children.get(ident,[])]}
+                    value={'files':[source.metadata(i) for i in source.children.get(ident,[])], 'complete': True}
                 elif name.endswith('get_file_metadata'):value=source.metadata(args['fileId'])
                 else:
                     ident=args['url'].split('/d/')[1].split('/')[0];raw=source.blobs[ident]

@@ -1,6 +1,6 @@
 # 寫稿入口交換區與三原件交付契約（0.7.1）
 
-狀態：Drive 原檔往返已有雙向歷史收據。DT1 備料與 DT3 收件程式已存在；DT3 沿 NativeDrive → discover-drive-deliveries.py → run-drive-receive-tick.py → receive-only consumer，程式不寫 Notion。程式存在與本地測試不代表本集已備料／收件、Claude app 真四檔交件、頁面讀回或手機到達。當前 Apps list_folder 僅有 url／top_k，沒有 continuation；滿100列、partial 或未知 schema 會停，須由 adapter owner 取得上游可用介面後另驗真分頁。
+狀態：Drive 原檔往返已有雙向歷史收據。DT1 備料與 DT3 收件程式已存在；DT3 沿 NativeDrive → discover-drive-deliveries.py → run-drive-receive-tick.py → receive-only consumer，程式不寫 Notion。程式存在與本地測試不代表本集已備料／收件、Claude app 真四檔交件、頁面讀回或手機到達。當前 Apps list_folder 僅有 url／top_k，沒有 continuation；滿100列、缺明確 complete=true、partial 或未知 schema 會停，須由 adapter owner 取得上游可用介面後另驗真分頁。
 
 ## 交換區（一律用資料夾 ID）
 
@@ -78,7 +78,7 @@ Drive 裡另有一個同名資料夾 `inbox`（`1VU0wOKFfaPaPNpw1IZ3250recfAehno
 ## 交件回報與收件
 
 - 交件後回報三個檔名、各自的 Drive 檔案 ID、`delivery.json` 的 ID 或具體失敗、`outbox/<episode>/r<N>/` 位置。本人不用手搬 JSON 或貼 ID。
-- 自動路徑完整列舉 outbox／episode／輪次，讀 `delivery.json` 指定 ID 下載原 bytes、記 SHA／bytes、保存原檔與收據；只有清單有效、三稿完整且同輪才 complete。無清單的原件仍保留為 partial。discovery 的 ready_receipts 去重不是交付確認；tick 會重訪最大完整輪次，由 consumer 的 delivery-state.json 保證相同來源不重複交付。程式不寫 Notion 節目頁。
+- 自動路徑完整列舉 outbox／episode／輪次，讀 `delivery.json` 指定 ID 下載原 bytes、記 SHA／bytes、保存原檔與收據；只有清單有效、三稿完整且同輪才 complete。缺清單或清單的集號／輪次／schema 無效時不下載任何稿件；已取得的宣告原 bytes 留作查核，既有已保存原檔不刪除。合法清單中個別檔案缺件或下載失敗，才保存已收原件並列為 partial。discovery 的 ready_receipts 去重不是交付確認；tick 會重訪最大完整輪次，由 consumer 的 delivery-state.json 保證相同來源不重複交付。程式不寫 Notion 節目頁。
 - 缺件不擋已收到、可以單獨交付的稿；沒交的檔不能記成已交。機械檢查只出警告，錄不錄由本人讀稿決定。
 - Claude app 以數值最大且三稿完整的輪次更新同一 Notion 頁受管理正文，保留頁尾圖卡與本人新增內容；更新與讀回結果須和三 ID 同輪。晚到完整 `r3` 要取代舊完整 `r0`，較新 partial 不能混輪或標完整。未知寫入先讀回；Notion 失敗照實回報，不把收件當頁面完成。
 - 清單或 `delivery.json` 交付失敗時，沿 0.5.0 三 ID 對話 fallback，由主控依 ID 收件；這條路沒有自動選輪次證明，receipt 的 revision 仍 unknown，不能當自動完整輪次交給 tick。三原檔可讀即可回報三個 ID，缺哪檔就明列缺件，不造完整清單。
