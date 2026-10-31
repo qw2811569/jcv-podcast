@@ -15,6 +15,17 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
+if (process.argv.includes('--source') || (() => {
+  const file = path.resolve(import.meta.dirname, '..', process.argv[2] ?? '', 'published-calls.json')
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')).source === 'owner-ruled-card' } catch { return false }
+})()) {
+  try {
+    const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
+    verifyOwnerRuledCard(path.resolve(import.meta.dirname, '..'), process.argv.slice(2))
+    process.exit(0)
+  } catch (error) { console.error(`BLOCK: ${error.message}`); process.exit(2) }
+}
+
 const epArg = process.argv[2]
 if (!epArg) {
   console.error('用法：node tools/verify-published-calls.mjs ep40')
