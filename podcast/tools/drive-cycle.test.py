@@ -10,6 +10,47 @@ spec.loader.exec_module(m)
 
 
 class CycleTest(unittest.TestCase):
+    def test_replay_rejects_changed_bytes_before_upload_and_does_not_reset_intent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            packet = root / 'session-packet.json'
+            packet.write_text(json.dumps({'episode': 'ep68', 'air_date': '2026-10-30',
+                'slot': 'fri', 'data_as_of': '2026-10-30', 'phase': 'writing'}))
+            raw = packet.read_bytes()
+            manifest = root / 'upload-manifest.json'
+            manifest.write_text(json.dumps({'episode': 'ep68', 'ready': True, 'dryrun': False,
+                'status': 'READY', 'files': [{'local_path': str(packet), 'sha256': hashlib.sha256(raw).hexdigest(),
+                'bytes': len(raw), 'folder_id': '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ',
+                'file_id': '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt', 'publish_last': True}],
+                'method_candidates': []}))
+            digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+            ready = m.replay_ready(manifest, digest)
+            calls = []
+            upload = lambda ready: calls.append(ready['manifest_sha256']) or {'status': 'DONE', 'episode': 'ep68'}
+            now = datetime.datetime(2026, 11, 1, 10, 0, tzinfo=m.TAIPEI)
+            self.assertEqual(m.execute_replay(now, root / 'state', ready, upload)['status'], 'DONE')
+            self.assertEqual(m.execute_replay(now, root / 'state', ready, upload)['status'], 'ALREADY_DONE')
+            self.assertEqual(calls, [digest])
+            packet.write_text('changed')
+            with self.assertRaisesRegex(ValueError, 'REPLAY_LOCAL_BYTES_DRIFT'):
+                m.replay_ready(manifest, digest)
+            with self.assertRaisesRegex(ValueError, 'REPLAY_MANIFEST_PIN_MISMATCH'):
+                m.replay_ready(manifest, '0' * 64)
+
+    def test_replay_unknown_result_is_not_retried_and_other_episode_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            now = datetime.datetime(2026, 11, 1, 10, 0, tzinfo=m.TAIPEI)
+            ready = {'status': 'READY', 'episode': 'ep68', 'manifest_sha256': 'f' * 64, 'manifest': '/not-used'}
+            calls = []
+            def unknown(ready):
+                calls.append(1)
+                raise TimeoutError('unknown external result')
+            self.assertEqual(m.execute_replay(now, Path(tmp), ready, unknown)['status'], 'STOPPED')
+            self.assertEqual(m.execute_replay(now, Path(tmp), ready, unknown)['status'], 'ALREADY_STOPPED')
+            self.assertEqual(calls, [1])
+            with self.assertRaisesRegex(ValueError, 'REPLAY_EP68_READY_REQUIRED'):
+                m.execute_replay(now, Path(tmp), {**ready, 'episode': 'ep69'}, unknown)
+
     def test_wednesday_friday_slot_is_once_and_missed_day_is_not_replayed(self):
         self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI)), ('2026-11-04', 'wed'))
         self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI), {'2026-11-04:wed'}))
@@ -103,7 +144,7 @@ class CycleTest(unittest.TestCase):
 
     def test_development_units_schedule_and_bound_the_existing_feed_cli(self):
         units = Path(m.__file__).resolve().parents[2] / 'deploy/systemd-user'
-        service, timer = configparser.ConfigParser(interpolation=None), configparser.ConfigParser()
+        service, timer = configparser.ConfigParser(interpolation=None, strict=False), configparser.ConfigParser()
         service.read(units / 'jcv-podcast-drive-feed.service')
         timer.read(units / 'jcv-podcast-drive-feed.timer')
         self.assertEqual(timer['Timer']['OnCalendar'], 'Wed,Fri *-*-* 15:35:00 Asia/Taipei')
@@ -112,8 +153,8 @@ class CycleTest(unittest.TestCase):
         command = service['Service']['ExecStart']
         self.assertIn('/usr/bin/env -i', command)
         self.assertIn('/podcast/tools/drive-cycle.py', command)
-        self.assertIn('--state-root /home/chenkuichen/app/jcv-podcast/podcast/data/drive-feed/state', command)
-        self.assertIn('--run-root /home/chenkuichen/app/jcv-podcast/podcast/data/drive-feed/runs', command)
+        self.assertIn('--state-root %h/.local/state/jcv-podcast/drive-feed/state', command)
+        self.assertIn('--run-root %h/.local/state/jcv-podcast/drive-feed/runs', command)
         self.assertEqual(service['Service']['TimeoutStartSec'], '22500s')
         self.assertEqual(service['Service']['MemoryMax'], '4G')
         self.assertEqual(service['Service']['CPUQuota'], '100%')

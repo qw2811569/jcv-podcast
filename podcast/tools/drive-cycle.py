@@ -172,18 +172,24 @@ def execute_slot(now, state_root, prepare, upload):
         return {**skipped, 'receipt': str(receipt)}
     slot = slot_for(now)
     date, kind = slot
+    return execute_once(state_root, f'{date}-{kind}', {'date': date, 'slot': kind},
+                        lambda: prepare(date, kind), upload)
+
+
+def execute_once(state_root, key, identity, prepare, upload):
+    """One persistent intent per natural slot or approved replay, including unknown outcomes."""
     root = Path(state_root)
     root.mkdir(parents=True, exist_ok=True)
-    state_file = root / f'{date}-{kind}.json'
-    with (root / f'{date}-{kind}.lock').open('a+b') as lock:
+    state_file = root / (key + '.json')
+    with (root / (key + '.lock')).open('a+b') as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            return {'status': 'BUSY', 'date': date, 'slot': kind}
+            return {'status': 'BUSY', **identity}
         if state_file.exists():
             previous = json.loads(state_file.read_text())
             return {'status': 'ALREADY_DONE' if previous.get('status') == 'DONE' else 'ALREADY_STOPPED',
-                    'date': date, 'slot': kind, 'previous': previous}
+                    **identity, 'previous': previous}
 
         def save(value):
             temporary = state_file.with_suffix('.json.tmp')
@@ -192,21 +198,56 @@ def execute_slot(now, state_root, prepare, upload):
             return value
 
         try:
-            ready = prepare(date, kind)
+            ready = prepare()
             if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
-                return save({'status': 'STOPPED', 'date': date, 'slot': kind,
+                return save({'status': 'STOPPED', **identity,
                              'reason': ready.get('reason', 'preparation did not return a ready packet'), 'preparation': ready})
-            save({'status': 'UPLOAD_INTENT_UNKNOWN', 'date': date, 'slot': kind, 'preparation': ready})
+            save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'preparation': ready})
             delivered = upload(ready)
             if delivered.get('status') != 'DONE' or delivered.get('episode') != ready.get('episode'):
-                return save({'status': 'STOPPED', 'date': date, 'slot': kind,
+                return save({'status': 'STOPPED', **identity,
                              'reason': 'upload did not prove same-episode DONE; inspect external readback', 'preparation': ready,
                              'upload': delivered})
-            return save({'status': 'DONE', 'date': date, 'slot': kind,
+            return save({'status': 'DONE', **identity,
                          'preparation': ready, 'upload': delivered})
         except Exception as error:
-            return save({'status': 'STOPPED', 'date': date, 'slot': kind,
+            return save({'status': 'STOPPED', **identity,
                          'reason': f'{type(error).__name__}: {error}'})
+
+
+def replay_ready(manifest_path, expected_sha):
+    """Only the approved EP68 raw manifest; no new collection or changed source bytes."""
+    if manifest_path.is_symlink() or hashlib.sha256(manifest_path.read_bytes()).hexdigest() != expected_sha:
+        raise ValueError('REPLAY_MANIFEST_PIN_MISMATCH')
+    manifest = json.loads(manifest_path.read_bytes())
+    if manifest.get('episode') != 'ep68' or manifest.get('ready') is not True or manifest.get('dryrun') is not False \
+            or manifest.get('status') not in {'READY', 'READY_PARTIAL'}:
+        raise ValueError('REPLAY_EP68_READY_REQUIRED')
+    validate_destinations(manifest)
+    files = manifest.get('files', [])
+    if not files or not files[-1].get('publish_last') or files[-1].get('file_id') != '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt':
+        raise ValueError('REPLAY_PACKET_REQUIRED')
+    for row in files + manifest.get('method_candidates', []):
+        path = Path(row['local_path'])
+        if path.is_symlink() or not path.is_file() or path.stat().st_size != row['bytes'] \
+                or hashlib.sha256(path.read_bytes()).hexdigest() != row['sha256']:
+            raise ValueError('REPLAY_LOCAL_BYTES_DRIFT')
+    packet = json.loads(Path(files[-1]['local_path']).read_bytes())
+    if set(packet) != {'episode', 'air_date', 'slot', 'data_as_of', 'phase'} or packet['episode'] != 'ep68' \
+            or packet['air_date'] != '2026-10-30' or packet['slot'] != 'fri' or packet['phase'] != 'writing' \
+            or datetime.date.fromisoformat(packet['data_as_of']) > datetime.date(2026, 10, 30):
+        raise ValueError('REPLAY_PACKET_IDENTITY_MISMATCH')
+    return {'status': manifest['status'], 'episode': 'ep68', 'manifest': str(manifest_path.resolve()),
+            'manifest_sha256': expected_sha}
+
+
+def execute_replay(now, state_root, ready, upload):
+    if ready.get('episode') != 'ep68':
+        raise ValueError('REPLAY_EP68_READY_REQUIRED')
+    # The key excludes manifest SHA and invocation date: changing either cannot reset quota.
+    return execute_once(state_root, 'ep68-2026-10-30-replay',
+        {'episode': 'ep68', 'replay': True, 'invoked_at': now.astimezone(TAIPEI).strftime('%Y-%m-%d(%a) %H:%M:%S%z')},
+        lambda: ready, upload)
 
 
 def verify_only(date, registry_path, source_root, expected_episode=None):
@@ -275,7 +316,13 @@ def main(argv=None):
     parser.add_argument('--registry', type=Path)
     parser.add_argument('--source-root', type=Path)
     parser.add_argument('--expected-episode')
+    parser.add_argument('--replay-manifest', type=Path)
+    parser.add_argument('--replay-manifest-sha256')
     args = parser.parse_args(argv)
+    if bool(args.replay_manifest) != bool(args.replay_manifest_sha256):
+        parser.error('replay requires manifest and exact SHA256 together')
+    if args.verify_only and args.replay_manifest:
+        parser.error('verify-only and replay are mutually exclusive')
     if args.verify_only:
         if not args.air_date:
             parser.error('--verify-only requires --air-date YYYY-MM-DD')
@@ -289,7 +336,7 @@ def main(argv=None):
         parser.error('--state-root and --run-root are required for execution')
     require_development_host()
     now = datetime.datetime.now(datetime.timezone.utc)
-    if no_slot_receipt(now) is not None:
+    if not args.replay_manifest and no_slot_receipt(now) is not None:
         result = execute_slot(now, args.state_root, None, None)
         print(json.dumps(result, ensure_ascii=False))
         return 0
@@ -300,7 +347,13 @@ def main(argv=None):
     for required in (bridge, template, launcher, adapter):
         if not required.is_file():
             raise SystemExit(f'FIXED_DEPENDENCY_MISSING: {required}')
+    replay = replay_ready(args.replay_manifest, args.replay_manifest_sha256) if args.replay_manifest else None
     args.run_root.mkdir(parents=True, exist_ok=True)
+    if replay:
+        replay_run = args.run_root / 'ep68-2026-10-30-replay'
+        # Model attempt directories remain under this fixed root, never reset for new hashes.
+        replay_run.mkdir(exist_ok=True)
+        replay['run'] = str(replay_run)
 
     def prepare(date, slot):
         run = args.run_root / f'{date}-{slot}'
@@ -371,7 +424,8 @@ def main(argv=None):
 
         return attempt_models(ready, attempt)
 
-    result = execute_slot(datetime.datetime.now(datetime.timezone.utc), args.state_root, prepare, upload)
+    result = (execute_replay(now, args.state_root, replay, upload) if replay else
+              execute_slot(now, args.state_root, prepare, upload))
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'MARKET_CLOSED'} else 3
 

@@ -1,88 +1,56 @@
-# 開發端 Drive feed unit（安裝前審查用）
+# 開發端 Drive feed 安裝與受控 EP68 重放
 
-本票只交 source；未安裝、enable、啟動 timer，未寫 Drive／Notion、未接觸正式機。
-執行樹固定 `/mnt/data/worktrees/p3-v3-06-release`，不得指向缺少 #54 source 的舊主工作樹。
-部署前須核該樹 HEAD 等於核准的整合 SHA、git status 乾淨、同 SHA CI 通過。
+Codex-40 修 #57。A 段只交 source／本機測試／正式唯讀，B 段經 Claude 審過才安裝／切換；本人已授權同範圍部署與 2026-11-01(Sun) 一次試放，不重問。正式 writer 不安裝此 feed。
 
 ## 既有對應物
 
-- PR #41：`https://github.com/qw2811569/jcv-podcast/pull/41`；EP68 transient
-  `codex-p3-ep68-drive-upload-20261030` 沿 `.tmp/drive-session/timer-command.sh` 的
-  P1 `launch-codex.sh`、`env -i`、HOME、Node v24.13.1 PATH、last-message。
-  開發 user manager 原生讀回顯示 2026-10-30(Fri) 15:35 啟動，15:36:13 exit1；journal 為 at capacity。
-  原件在主工作樹 `.tmp/codex39/ep68-transient-{readback,journal}.log`。
-- `.tmp/drive-session/ep68/retry-upload.sh` 的模型順序可沿用，但不能依「沒有結果行」推定未寫入。
-  直接沿用 #54 `drive-cycle.py` 的同 packet、每模型最多一次、持久 slot state／flock；
-  只有全串結構化事件均無 item／tool、turn.failed 明示 at capacity，且無收據／last-message 才換模型。
-  未知回覆、已執行、其他錯誤皆停止；不再採舊腳本的五次循環。
-- `deploy/systemd-user/jcv-podcast-today@.service` 與 `today-postclose.timer`：沿用
-  user oneshot、TZ/PATH、UMask=0077、KillMode=control-group、資源限制、AccuracySec=1s、Persistent=false。
-  本 unit 使用 journal 收據及有限 TimeoutStartSec，沒有 infinity。
-- `lib/market-closure.mjs` 是唯一休市來源，Python 透過 Node 直接呼叫 `confirmedDualMarketClosure`。
-  只認既有已確認休市，不以 API 缺資料猜休市。新休市公告仍需沿既有程序更新。
-- codebase-memory `jcv-podcast-tools-release-v3` generation 2026-10-30T22:35:53Z：
-  main→execute_slot→slot_for；已核六個 evidence paths 的 coverage。deploy/ 不在索引，以檔案讀取補查。
+- #57 的 `drive-cycle.py` → `wait-drive-session.py` → `read-drive-formal-inputs.mjs`／`prepare-drive-session.mjs` → P1 `launch-codex.sh`。保留原 packet ID、模型順序與未知結果即停；不另造 uploader。
+- #41／EP68 `.tmp/codex15/source` 的 source pin 改為永久用途的 `~/.local/share/jcv-podcast/drive-feed/releases/<完整release SHA>/`。沿既有 manifest逐byte核對、runtime-pin錨點及storage-retirement規則，沒有第二個checkout／hardlink。
+- P1 `/home/chenkuichen/app/test/scripts/launch-codex.sh`、`scripts/lib/provider-identity-from-output.mjs` 與 `node_modules/ws/wrapper.mjs` 是顯式外部依賴；不修改、不搬憑證。只讀正式原件的Bridge沿既有operator入口。
 
-## 固定行為與依賴
+## 釘版與安裝（B 段命令；A 未執行安裝）
 
-Asia/Taipei 週三／五 15:35；不補跑停機前 slot。正式資料只經既有唯讀 Bridge reader，
-`wait-drive-session.py` 仍每五分鐘等待、16:30 絕對截止；完全沒研究原件便停止。
-上傳沿 P1 launcher 的既有 identity opt-in 與 redaction；模型依序
-`gpt-6.1-sol` → `gpt-6-sol` → `gpt-5.6-sol`，不另開製稿模型。
-
-state/lock 固定主工作樹 `podcast/data/drive-feed/state/<YYYY-MM-DD>-<wed|fri>.{json,lock}`；
-runs 固定 `podcast/data/drive-feed/runs`。休市／非週三五寫 `state/noops/<YYYY-MM-DD>.json`，不呼叫備料／uploader。
-lock inode 不刪；DONE、STOPPED、未知 intent 都不能靠重啟重送。總 timeout 22500s，
-涵蓋 preparation≤5700s + 3×uploader≤5400s；MemoryHigh=3G、MemoryMax=4G、CPUQuota=100%、TasksMax=256。
-
-寫入只允許 inbox `1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ`、method `1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW`。
-brief 第三 folder `14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz` 僅供週評唯讀。
-測試 inbox `1VU0wOKFfaPaPNpw1IZ3250recfAehnoV`、dryrun、outbox、root 皆禁寫；唯一 packet ID 沿原值最後更新。
-
-## 唯讀驗證（不安裝／不寫 Drive）
+先核 metadata、共用check、核准release完整SHA與同SHA CI。核原unit／drop-ins／enabled/active、重複transient與in-flight；將舊unit原bytes與狀態存入本輪收據。既有state若在`podcast/data/drive-feed`不可當空的：先唯讀核對、沿退休日誌封存驗回並將同一intent／lock inode保留到repo外；有執行中或未知結果便停，不重設額度。
 
 ```bash
-cd /mnt/data/worktrees/p3-v3-06-release
-python3 /home/chenkuichen/.config/jcv-development/shared-context.py check
-XDG_RUNTIME_DIR=/run/user/1001 systemd-analyze --user verify deploy/systemd-user/jcv-podcast-drive-feed.service deploy/systemd-user/jcv-podcast-drive-feed.timer
-TZ=Asia/Taipei systemd-analyze calendar 'Wed,Fri *-*-* 15:35:00 Asia/Taipei' --base-time='2026-11-04 00:00:00' --iterations=2
-python3 podcast/tools/drive-cycle.py --verify-only --air-date 2026-11-04 --expected-episode ep69 --registry /home/chenkuichen/app/jcv-podcast/.tmp/codex15/registry.json --source-root /home/chenkuichen/app/jcv-podcast/.tmp/codex27/prod
-```
-
-`--dry-run` 是 `--verify-only` 的別名，只盤點本機既存快照，不讀 Bridge／正式機／Drive、不啟動模型，
-不建 state／lock／run。日期只接受於此模式；實際 timer 一律使用真實台北時間及正式 active registry。
-測試 fixture 證明日期 2026-11-04(Wed) 的 active ep69 會選 ep69；現存真快照只有 EP68，
-故實測 `selected_episode=null`、`REGISTRY_TARGET_MISSING`，另列 EP69 brief、weekly-scorecard、sector-board 的缺件與正式原件路徑。
-`VERIFIED_ONLY` 只代表盤點成功，必須另看 blockers／missing_inputs，不能當 EP69 已就緒。
-
-## 待本人另案授權後才執行的安裝與啟用
-
-先核開發 metadata 與上述 SHA／CI、既有 unit/drop-ins/重複 transient、in-flight 工作；
-若目的 unit 已存在，先保存原 bytes／enabled/active 狀態並審差異，不能直接覆蓋。
-確認 EP69 正式 registry 與原件 readiness 的原生讀回後，才於開發機本人 user session 執行：
-
-```bash
+python3 deploy/install-drive-feed.py --repository /mnt/data/worktrees/p3-v3-06-release --release-sha <核准40位SHA> --unit-output <本輪全新絕對路徑>/units
+systemd-analyze --user verify <本輪全新絕對路徑>/units/jcv-podcast-drive-feed.service <本輪全新絕對路徑>/units/jcv-podcast-drive-feed.timer
 install -d -m 700 /home/chenkuichen/.config/systemd/user
-install -m 644 deploy/systemd-user/jcv-podcast-drive-feed.service deploy/systemd-user/jcv-podcast-drive-feed.timer /home/chenkuichen/.config/systemd/user/
+install -m 644 <本輪全新絕對路徑>/units/jcv-podcast-drive-feed.service <本輪全新絕對路徑>/units/jcv-podcast-drive-feed.timer /home/chenkuichen/.config/systemd/user/
 systemctl --user daemon-reload
-systemd-analyze --user verify /home/chenkuichen/.config/systemd/user/jcv-podcast-drive-feed.service /home/chenkuichen/.config/systemd/user/jcv-podcast-drive-feed.timer
 systemctl --user enable --now jcv-podcast-drive-feed.timer
 systemctl --user show jcv-podcast-drive-feed.timer --property=ActiveState,NextElapseUSecRealtime
-systemctl --user cat jcv-podcast-drive-feed.service jcv-podcast-drive-feed.timer
+systemctl --user cat jcv-podcast-drive-feed.service
 ```
 
-啟用後自然 slot 會寫外部 Drive，需另案明確授權 packet／每檔一次額度及收據；不能只授權安裝就視為已授權寫入。
+installer只讀Git object的15筆必要檔；來源worktree的dirty bytes不會被帶入。輸出`source-manifest.json`（release SHA、每筆bytes/SHA）與`SHA256SUMS`；檔案0444／目錄0555。unit固定SHA256SUMS的SHA，先核hash清單本身，再`sha256sum --strict --check`全部檔案；不符由systemd停止，尚未執行Drive／model／state。既有pin漂移不覆寫。unit輸出路徑也不覆寫。manifest／unit候選一併存B段收據及回退包。
 
-## 回退（本次沒有執行）
+state/lock=`~/.local/state/jcv-podcast/drive-feed/state`，runs=`~/.local/state/jcv-podcast/drive-feed/runs`。週三五15:35 Asia/Taipei、Persistent=false、22500秒上限／MemoryMax4G／CPU100%／Tasks256；confirmed休市及非slot留no-op。只保留現用與回退pin，保留規則見`docs/runbooks/podcast-storage-retirement.md`。
+
+## 週日一次 EP68 重放（B 段；A 禁止真上傳）
+
+自然slot不接受日期override。新增成對旗標`--replay-manifest`／`--replay-manifest-sha256`僅接受EP68、2026-10-30(Fri)、slot=fri、phase=writing、ready=true／dryrun=false的真原料manifest。每筆local bytes／SHA與目的folder先核；不重新收集、改日期或捏造新集。
+
+B段先讀回舊EP68結果／Drive已存在檔／唯一packet，核原先未完成嘗試與剩餘額度；無法判定舊mutation就停。選已驗原件所產生的`upload-manifest.json`並固定SHA（不是Codex-27的array格式手動清單，不接受dryrun）。若原manifest已缺或not-ready，先用唯讀正式snapshot及既有builder產生可驗manifest；核心研究全缺仍不得放料。先保原packet before raw；未新增授權，不改本次source bytes。
+
+```bash
+cd /home/chenkuichen/.local/share/jcv-podcast/drive-feed/releases/<核准SHA>
+# 先逐一執行effective unit的兩條ExecStartPre，不能跳過SHA gate。
+/usr/bin/env -i HOME=/home/chenkuichen TZ=Asia/Taipei PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/python3 podcast/tools/drive-cycle.py --state-root /home/chenkuichen/.local/state/jcv-podcast/drive-feed/state --run-root /home/chenkuichen/.local/state/jcv-podcast/drive-feed/runs --replay-manifest <已驗原manifest絕對路徑> --replay-manifest-sha256 <原bytes的SHA256>
+```
+
+固定state key=`ep68-2026-10-30-replay`，與invocation日期／manifest SHA無關；DONE、STOPPED及未知intent不重跑、不換root／刪lock。模型順序`gpt-6.1-sol`→`gpt-6-sol`→`gpt-5.6-sol`，只有明證pre-execution at capacity且0 mutation才可換下一個，每模型一次。
+
+只寫正式inbox `1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ`與method `1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW`；測試inbox `1VU0w…`拒絕。原件同名唯一且同SHA只reuse；不同或重名STOP。method唯一同名不同SHA才更新一次。唯一packet `1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt`最後處理，相同bytes只reuse，不同才更新一次；逐檔raw讀回後才DONE。不create第二packet，不寫Notion。真上傳／Notion／自然slot／正式切換各自驗收。
+
+## 回退
 
 ```bash
 systemctl --user disable --now jcv-podcast-drive-feed.timer
 systemctl --user stop jcv-podcast-drive-feed.service
-rm -- /home/chenkuichen/.config/systemd/user/jcv-podcast-drive-feed.service /home/chenkuichen/.config/systemd/user/jcv-podcast-drive-feed.timer
+# 按安裝前原bytes還原unit/drop-ins（若原不存在才移除新unit），不得直接刪現用pin。
 systemctl --user daemon-reload
 systemctl --user show jcv-podcast-drive-feed.timer --property=LoadState,ActiveState
 ```
 
-停止 service 只處理本 unit 的 control-group。保留全部 state、lock inode、intent、runs、Drive 原件，
-未知寫入先讀回、不重送。若替換過舊 unit，按安裝前收據還原原 bytes／drop-ins／原 enabled/active；
-不在回退時刪 Drive、不重設已錄／發布狀態。
+保留全部state、lock inode、intent、runs與Drive原件；未知外部結果先讀回，不能盲重送。restore只還原原enabled/active；清理依retirement runbook，P1共享依賴保留。
