@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { loadQuadrantContractProfiles } from '../../tools/lib/quadrant-contract-profiles.mjs'
 // EP58 fixed core4（封面 → 上週開獎 → 籌碼矩陣 → 四象限），自 EP56 renderer derive。
 // Q1 只認正式 issuance 或 index 已驗 process settlement；兩者皆無＝UNISSUED 草稿，release BLOCK，
 // 不冒充 CASH、不寫「0 檔」、不回填 scanner Q1。
@@ -230,12 +231,12 @@ ensure(Date.parse(draftedAt) < Date.parse(`${nextStart}T09:00:00+08:00`), '草�
 // ── 5. 契約與凍結（Q2–Q4 沿用 EP56 profile snapshot；Q1 只在 ISSUED 時建契約）──
 const profileRef = lock.scoring_population.source_contract_snapshot
 const populationRef = lock.scoring_population.source_published_snapshot
-const priorContracts = read(path.join(PODCAST_DIR, profileRef.path))
-const profiles = { 1: q1PolicyVersion === 'research-mainline-shadow-v2' ? 'research-mainline-shadow-v2.ambush@1' : 'research-mainline-shadow-v1.ambush@1', 2: 'quadrants-v2.q2-no-chase@2', 3: 'quadrants-v2.q3-flow-out@1', 4: 'quadrants-v2.q4-divergence-avoid@3' }
+const profileAuthority = loadQuadrantContractProfiles()
+const profiles = { 1: q1PolicyVersion === 'research-mainline-shadow-v2' ? 'research-mainline-shadow-v2.ambush@1' : 'research-mainline-shadow-v1.ambush@1', ...Object.fromEntries(profileAuthority.quadrants.map(({ quadrant, contract_profile }) => [quadrant, contract_profile])) }
 const snapshots = Object.fromEntries([2, 3, 4].map((quadrant) => {
   const id = profiles[quadrant]
-  ensure(priorContracts.profile_snapshots[id], `缺原 profile ${id}`)
-  return [id, structuredClone(priorContracts.profile_snapshots[id])]
+  ensure(profileAuthority.profile_snapshots[id], `缺原 profile ${id}`)
+  return [id, structuredClone(profileAuthority.profile_snapshots[id])]
 }))
 if (q1Calls.length) {
   const threshold = q1PolicyVersion === 'research-mainline-shadow-v2' ? RESEARCH_MAINLINE_SETTLEMENT_THRESHOLD_V2 : RESEARCH_MAINLINE_SETTLEMENT_THRESHOLD
@@ -270,8 +271,8 @@ const contracts = {
   reveal_profile_source: profileRef, reveal_population_source: populationRef,
   window, benchmark: `profile_specific: research Q1 ${q1EntryClock} absolute return band; Q2-Q3 excess return; Q4 absolute total-return band`,
   evaluation_order: ['data_pending', 'invalidation', 'threshold', 'large_hit_upgrade'],
-  large_hit_rule: 'hit 且 |excess| >= 10pp → 公開 verdict 由「中」升「大中」；profile none 不適用',
-  profile_snapshots: snapshots,
+  large_hit_rule: profileAuthority.large_hit_rule,
+  profile_snapshots: snapshots, profile_source: profileAuthority.profile_source,
   selection_policy: { lane: 'hybrid_research_q1_scanner_q234', q1_research_issuance: q1Research, hybrid_selection_authority: hybridAuthority, policy_snapshot: scan.selection_policy, selection_snapshot_sha256: scan.selection_snapshot_sha256, selected_prefix_preflight: { path: 'ep58/selection-preflight.json', sha256: sha(path.join(EP_DIR, 'selection-preflight.json')), gate: receipt.gate, as_of_date: receipt.as_of_date }, finalization: { path: 'ep58/selection-finalization.json', sha256: sha(path.join(EP_DIR, 'selection-finalization.json')) }, q2_entry_policy: scan.q2_entry_policy, q2_entry_baseline: scan.q2_entry_baseline, q2_entry_review_eligible: scan.metadata.q2_entry_review_eligible },
   post_result_adjudication: null,
   contracts: selected.map((row) => ({ call_id: `${EPISODE}-${row.stock_id}`, contract_profile: profiles[row.quadrant], stance: stance[row.quadrant], selection_snapshot: row.quadrant === 1 ? { nomination_source: 'research_mainline', price_lane: row.researchCall.price_lane, prior_week_return_pct: row.researchCall.prior_week_return_pct, chips_role: 'risk_only', chips_nomination_authority: false } : row.quadrant === 2 ? { entry_class: row.evidence.gates.quadrant_1_2.entry_class, rule_id: row.evidence.gates.quadrant_1_2.q2_entry_gate.rule_id, passed: true, raw_return_pct: row.evidence.metrics.raw_return_pct } : row.quadrant === 3 ? { ...scan.quadrant_semantics.q3, excess_pct_points_at_issue: row.evidence.metrics.excess_pct_points } : null })),

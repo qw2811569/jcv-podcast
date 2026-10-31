@@ -14,7 +14,7 @@ function fixture(t, episode = 'ep66') {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'tools'))
   fs.cpSync(path.join(tools, 'lib'), path.join(root, 'tools/lib'), { recursive: true })
-  for (const file of ['freeze-published-calls.mjs', 'verify-published-calls.mjs', 'preflight-new-call.mjs', 'check-scoring-population.mjs', 'check-forecast-contracts.mjs']) fs.copyFileSync(path.join(tools, file), path.join(root, 'tools', file))
+  for (const file of ['freeze-published-calls.mjs', 'verify-published-calls.mjs', 'preflight-new-call.mjs', 'check-scoring-population.mjs', 'check-forecast-contracts.mjs', 'compute-verdicts.mjs', 'collect-reveal-scan.mjs', 'prepare-reveal-inputs.mjs', 'init-reveal-adjudication.mjs', 'episode-types.json']) fs.copyFileSync(path.join(tools, file), path.join(root, 'tools', file))
   fs.symlinkSync(path.resolve(tools, '../../node_modules'), path.join(root, 'node_modules'))
   fs.mkdirSync(path.join(root, episode))
   const json = (name, value) => fs.writeFileSync(path.join(root, name), JSON.stringify(value))
@@ -369,7 +369,7 @@ function prospective(f) {
   args.splice(args.indexOf('--recorded-verdicts'), 2)
   f.json('scan-roster.json', { episode: 'EP68', expressed_ranking: [{ stock_id: '6902', name: 'GOGOLOOK' }], flow_out_ranking: [], divergence_ranking: [] })
   f.json('profiles.json', { profile_snapshots: { 'quadrants-v2.q2-no-chase@2': { direction: 'two_stage_no_chase', stage_b_threshold: { metric: 'excess_return_vs_taiex_total_return_pp', hit: 'excess <= 0', miss: 'excess > 0', partial: '無平手帶' } } }, large_hit_rule: 'hit 且 |excess| >= 10pp → 大中' })
-  args.push('--scan-roster', path.join(f.root, 'scan-roster.json'), '--contract-profiles', path.join(f.root, 'profiles.json'))
+  args.push('--scan-roster', path.join(f.root, 'scan-roster.json'))
   return args
 }
 
@@ -418,4 +418,208 @@ test('settle 必須先過真 scoring gate，不可寫出既有 consumer 無法�
   assert.notEqual(r.status, 0)
   assert.match(r.stderr, /scoring.*gate/u)
   assert.equal(fs.existsSync(path.join(f.root, 'ep68/scoring-population.json')), false)
+})
+
+// A live canonical registry/closure change must invalidate the old derived window.
+test('verify 回頭核 canonical registry，拒絕來源集／下集日期漂移', async t => {
+  for (const source of [true, false]) await t.test(source ? 'issuance' : 'reveal', st => {
+    const f = fixture(st)
+    assert.equal(f.run('freeze').status, 0)
+    const registry = read(path.join(f.root, 'episode-registry.json'))
+    registry.episodes[source ? 'ep66' : 'ep68'].air_date = source ? '2026-10-16' : '2026-11-06'
+    f.json('episode-registry.json', registry)
+    const r = f.run('verify', ['--source', 'owner-ruled-card'])
+    assert.notEqual(r.status, 0, r.stdout)
+    assert.match(r.stderr, /canonical|registry/u)
+  })
+})
+
+test('verify 用現行 market-closure 重驗封存窗', t => {
+  const f = fixture(t)
+  assert.equal(f.run('freeze').status, 0)
+  const file = path.join(f.root, 'tools/lib/market-closure.mjs')
+  fs.appendFileSync(file, '\nCLOSED_AIR_DATES["2026-10-30"] = { last_complete_session: "2026-10-29" }\n')
+  // Replace the immutable declaration as a synthetic new revision of canonical closure.
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('const CLOSED_AIR_DATES = Object.freeze({', 'const CLOSED_AIR_DATES = ({'))
+  const r = f.run('verify', ['--source', 'owner-ruled-card'])
+  assert.notEqual(r.status, 0)
+  assert.match(r.stderr, /registry|closure/u)
+})
+
+test('卡②只按代號欄 exact 找列，不把其他列價格或張數當代號', t => {
+  const f = fixture(t)
+  const file = path.join(f.root, 'recorded-card.html')
+  fs.writeFileSync(file, '<section data-role="reveal"><table><tr><td>GOGOLOOK 6902</td><td>100</td><td class="verdict">中</td></tr><tr><td>他股 4979</td><td>6902</td><td class="verdict">失準</td></tr></table></section>')
+  const packet = read(path.join(f.root, 'recorded.json')); packet.reveal_card.sha256 = sha(fs.readFileSync(file)); f.json('recorded.json', packet)
+  const r = f.run('freeze')
+  assert.equal(r.status, 0, r.stderr)
+})
+
+test('卡②拒絕代號只出現在價格欄或其他代號的 substring', async t => {
+  for (const cell of ['16902', '4979']) await t.test(cell, st => {
+    const f = fixture(st)
+    const file = path.join(f.root, 'recorded-card.html')
+    fs.writeFileSync(file, `<section data-role="reveal"><table><tr><td>GOGOLOOK ${cell}</td><td>6902</td><td class="verdict">中</td></tr></table></section>`)
+    const packet = read(path.join(f.root, 'recorded.json')); packet.reveal_card.sha256 = sha(fs.readFileSync(file)); f.json('recorded.json', packet)
+    const r = f.run('freeze'); assert.notEqual(r.status, 0); assert.match(r.stderr, /卡②/u)
+  })
+})
+
+test('契約 profile 只讀 repo 來源並綁 SHA，不接受 operator 自帶覆寫', t => {
+  const f = fixture(t, 'ep68')
+  const args = prospective(f)
+  args.push('--contract-profiles', path.join(f.root, 'profiles.json'))
+  const r = f.run('freeze', args)
+  assert.notEqual(r.status, 0, 'operator profile override must fail')
+  assert.match(r.stderr, /repo|contract-profiles/u)
+  args.splice(args.indexOf('--contract-profiles'), 2)
+  const frozen = f.run('freeze', args)
+  assert.equal(frozen.status, 0, frozen.stderr)
+  const pack = read(path.join(f.root, 'ep68/forecast-contracts.json'))
+  assert.match(pack.profile_source.path, /^tools\/lib\//u)
+  assert.equal(pack.profile_source.sha256, sha(fs.readFileSync(path.join(f.root, pack.profile_source.path))))
+  assert.equal(pack.profile_snapshots['quadrants-v2.q2-no-chase@2'].stage_b_threshold.hit, 'excess <= 0')
+})
+
+test('開盤後匯入事前凍結契約保留 exact bytes，不能重新產生或換 SHA', t => {
+  const original = fixture(t, 'ep68')
+  assert.equal(original.run('freeze', prospective(original)).status, 0)
+  const file = path.join(original.root, 'ep68/forecast-contracts.json')
+  const bytes = fs.readFileSync(file)
+  const imported = fixture(t, 'ep68')
+  fs.writeFileSync(path.join(imported.root, 'test-clock.mjs'), `const D=Date;globalThis.Date=class extends D{constructor(...a){super(...(a.length?a:['2026-11-03T10:00:00Z']))}static now(){return new D('2026-11-03T10:00:00Z').valueOf()}}`)
+  const args = [...prospective(imported), '--frozen-contracts', file, '--frozen-contracts-sha256', sha(bytes)]
+  const r = imported.run('freeze', args)
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(fs.readFileSync(path.join(imported.root, 'ep68/forecast-contracts.json')), bytes)
+  assert.equal(imported.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+  const wrong = fixture(t, 'ep68')
+  const rejected = wrong.run('freeze', [...prospective(wrong), '--frozen-contracts', file, '--frozen-contracts-sha256', '0'.repeat(64)])
+  assert.notEqual(rejected.status, 0)
+  assert.match(rejected.stderr, /SHA/u)
+})
+
+// Synthetic transport for the real official-data producer; no network or future market claims.
+async function prepareContractReveal(f) {
+  const { collectRevealScan } = await import('./collect-reveal-scan.mjs')
+  const snapshot = read(f.snapshot)
+  fs.mkdirSync(path.join(f.root, 'ep70'))
+  f.json('episode-registry.json', { schema_version: 1, active_episode: 'ep70', episodes: {
+    ep68: { episode: 68, slot_type: 'fri', weekday: 'fri', air_date: '2026-10-30', previous_published_episode: 'ep67', status: 'published', exception: null },
+    ep70: { episode: 70, slot_type: 'fri', weekday: 'fri', air_date: '2026-11-06', previous_published_episode: 'ep68', status: 'in_production', exception: null },
+  } })
+  for (const [tool, argv] of [
+    ['prepare-reveal-inputs.mjs', ['--episode', 'ep70', '--source', 'ep68', '--price-start', '2026-10-30', '--write']],
+    ['init-reveal-adjudication.mjs', ['ep70']],
+  ]) {
+    const prepared = spawnSync(process.execPath, [path.join(f.root, 'tools', tool), ...argv], { encoding: 'utf8' })
+    assert.equal(prepared.status, 0, `${tool}: ${prepared.stderr}`)
+  }
+  const rawDir = path.join(f.root, 'data/raw'); fs.mkdirSync(rawDir, { recursive: true })
+  const fetcher = async rawUrl => {
+    const u = new URL(rawUrl), date = u.searchParams.get('date')?.replaceAll('/', '')
+    let body
+    if (u.pathname.endsWith('/MI_INDEX')) body = { stat: 'OK', date, tables: u.searchParams.get('type') === 'IND' ? [{ title: '報酬指數(臺灣證券交易所)', fields: ['報酬指數', '收盤指數'], data: [['發行量加權股價報酬指數', date === '20261106' ? 1010 : 1000]] }] : [{ title: '每日收盤行情', fields: ['證券代號', '證券名稱', '收盤價'], data: snapshot.calls.filter(c => c.market === 'twse').map(c => [c.code, c.name, date === '20261106' ? (c.code === '6805' ? 106 : c.code === '2355' ? 111 : 96) : 100]).concat([['9998', 'fixture上市', 100]]) }] }
+    else if (u.pathname.endsWith('/dailyQuotes')) body = { stat: 'ok', date, tables: [{ title: '上櫃股票行情', fields: ['代號', '名稱', '收盤'], data: snapshot.calls.filter(c => c.market === 'tpex').map(c => [c.code, c.name, date === '20261106' ? 96 : 100]).concat([['9999', 'fixture上櫃', 100]]) }] }
+    else if (u.pathname.endsWith('/TWT49U')) body = { stat: '很抱歉，沒有符合條件的資料!', strDate: '20261030', endDate: '20261106', data: [] }
+    else if (u.pathname.endsWith('/tpex_exright_prepost')) body = [{ ExRrightsExDividendDate: '1150101', SecuritiesCompanyCode: '9999' }]
+    else if (u.pathname.endsWith('/tpex_spendi_history')) body = [{ SecuritiesCompanyCode: '9999', DateOfSuspendedTrading: '1150101', DateOfResumedTrading: '1150102' }]
+    else if (/\/(TWTAUU|TWTB8U)$/u.test(u.pathname)) body = { stat: 'OK', title: u.pathname.endsWith('TWTAUU') ? '減資' : '變更股票面額', strDate: u.searchParams.get('startDate'), endDate: u.searchParams.get('endDate'), params: { action: u.pathname.split('/').at(-1), ...Object.fromEntries(u.searchParams) }, fields: ['恢復買賣日期', '股票代號'], data: [] }
+    else throw new Error(`unexpected fixture request ${rawUrl}`)
+    const raw = JSON.stringify(body), hash = sha(raw)
+    fs.writeFileSync(path.join(rawDir, `${hash}.json`), raw)
+    return { json: body, raw_sha256: hash }
+  }
+  f.json('ep70/reveal-scan-contract.json', await collectRevealScan({ episodeArg: 'ep70', podcastDir: f.root, fetcher }))
+  fs.writeFileSync(path.join(f.root, 'test-clock.mjs'), `const D=Date;globalThis.Date=class extends D{constructor(...a){super(...(a.length?a:['2026-11-06T10:00:00Z']))}static now(){return new D('2026-11-06T10:00:00Z').valueOf()}}`)
+}
+
+test('EP70 從凍結契約與真 producer 的同組測試價格走 compute-verdicts，可逐 byte 重現', async t => {
+  const f = fixture(t, 'ep68')
+  assert.equal(f.run('freeze', prospective(f)).status, 0)
+  await prepareContractReveal(f)
+  const args = ['--source', 'owner-ruled-card', '--settle']
+  const r = f.run('freeze', args)
+  assert.equal(r.status, 0, r.stderr)
+  const scoring = read(path.join(f.root, 'ep70/scoring-population.json'))
+  assert.equal(scoring.items[0].verdict, '中')
+  assert.equal(scoring.items[0].contract_profile, 'quadrants-v2.q2-no-chase@2')
+  assert.equal(scoring.items[0].excess_pp, -5)
+  assert.equal(scoring.verdict_provenance.source_contracts, 'ep68/forecast-contracts.json')
+  assert.equal(read(path.join(f.root, 'ep70/verdicts.computed.json')).results[0].verdict, '中')
+  assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+  const before = fs.readFileSync(path.join(f.root, 'ep70/scoring-population.json'))
+  assert.equal(f.run('freeze', args).status, 0)
+  assert.deepEqual(fs.readFileSync(path.join(f.root, 'ep70/scoring-population.json')), before)
+  const compute = spawnSync(process.execPath, [path.join(f.root, 'tools/compute-verdicts.mjs'), 'ep70', '--write'], { encoding: 'utf8' })
+  assert.equal(compute.status, 0, compute.stderr)
+  assert.deepEqual(fs.readFileSync(path.join(f.root, 'ep70/scoring-population.json')), before)
+})
+
+test('EP70 拒絕解鎖來源契約、事後改尺及缺官方 raw，不改凍結 bytes', async t => {
+  const f = fixture(t, 'ep68')
+  assert.equal(f.run('freeze', prospective(f)).status, 0)
+  await prepareContractReveal(f)
+  const bytes = fs.readFileSync(path.join(f.root, 'ep68/forecast-contracts.json'))
+  const lock = read(path.join(f.root, 'ep70/definition-lock.json'))
+  lock.scoring_population.source_contract_snapshot.sha256 = '0'.repeat(64)
+  f.json('ep70/definition-lock.json', lock)
+  let r = f.run('freeze', ['--source', 'owner-ruled-card', '--settle'])
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /contract|契約|pin/u)
+  lock.scoring_population.source_contract_snapshot.sha256 = sha(bytes); f.json('ep70/definition-lock.json', lock)
+  const adjudication = read(path.join(f.root, 'ep70/reveal-adjudication.json'))
+  adjudication.post_result_adjudication = { source_episode: 'EP68' }; f.json('ep70/reveal-adjudication.json', adjudication)
+  r = f.run('freeze', ['--source', 'owner-ruled-card', '--settle'])
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /事後|adjudication/u)
+  adjudication.post_result_adjudication = null; f.json('ep70/reveal-adjudication.json', adjudication)
+  fs.rmSync(path.join(f.root, 'data/raw'), { recursive: true })
+  r = f.run('freeze', ['--source', 'owner-ruled-card', '--settle'])
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /raw/u)
+  assert.equal(fs.existsSync(path.join(f.root, 'ep70/scoring-population.json')), false)
+  assert.deepEqual(fs.readFileSync(path.join(f.root, 'ep68/forecast-contracts.json')), bytes)
+})
+
+
+test('EP68 三檔同樣契約與價格：Q3 中、Q4 平手／失準，兩次 compute 輸出 exact', async t => {
+  const f = fixture(t, 'ep68')
+  const calls = [{ code: '4979', name: '華星光', order: 1, quadrant: 3 }, { code: '6805', name: '富世達', order: 2, quadrant: 4 }, { code: '2355', name: '敬鵬', order: 3, quadrant: 4 }]
+  f.json('roster.json', { episode: 'EP68', calls })
+  const official = read(path.join(f.root, 'official.json'))
+  for (const source of official.sources) {
+    const rows = source.market === 'twse' ? calls.slice(1).map(c => ({ 公司代號: c.code, 公司簡稱: c.name })) : [{ SecuritiesCompanyCode: '4979', CompanyName: '華星光' }]
+    const bytes = JSON.stringify({ status: 200, final_url: source.url, body_base64: Buffer.from(JSON.stringify(rows)).toString('base64') })
+    source.fetch_receipt_base64 = Buffer.from(bytes).toString('base64'); source.fetch_receipt_sha256 = sha(bytes)
+  }
+  f.json('official.json', official)
+  const html = '<section data-role="quadrants">' + calls.map(c => `<article data-quadrant="${c.quadrant}"><div class="q-stock" data-stock-code="${c.code}">${c.name} ${c.code}</div></article>`).join('') + '</section>'
+  fs.writeFileSync(path.join(f.root, 'card.html'), html)
+  const args = prospective(f); args[args.indexOf('--card-sha256') + 1] = sha(html)
+  f.json('scan-roster.json', { episode: 'EP68', expressed_ranking: [], flow_out_ranking: [{ stock_id: '4979', name: '華星光' }], divergence_ranking: [{ stock_id: '6805', name: '富世達' }, { stock_id: '2355', name: '敬鵬' }] })
+  assert.equal(f.run('freeze', args).status, 0)
+  await prepareContractReveal(f)
+  const r = f.run('freeze', ['--source', 'owner-ruled-card', '--settle'])
+  assert.equal(r.status, 0, r.stderr)
+  const file = path.join(f.root, 'ep70/scoring-population.json')
+  const before = fs.readFileSync(file)
+  assert.deepEqual(JSON.parse(before).items.map(i => i.verdict), ['中', '平手', '失準'])
+  const result = spawnSync(process.execPath, [path.join(f.root, 'tools/compute-verdicts.mjs'), 'ep70', '--write'], { encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(fs.readFileSync(file), before)
+})
+
+test('PNG contract 開獎保留 SHA 綁定的 attestation HTML 作 scoring 卡證據', async t => {
+  const f = fixture(t, 'ep68')
+  const args = prospective(f)
+  const png = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000b49444154789c636000020000050001a5f645400000000049454e44ae426082', 'hex')
+  fs.writeFileSync(path.join(f.root, 'card.png'), png)
+  f.json('manifest.json', { episode: 'EP68', card_sha256: sha(png), calls: f.calls })
+  f.json('attestation.json', { episode: 'EP68', card_sha256: sha(png), reviewer: 'synthetic-test-reviewer', reviewed_at: '2026-10-30T01:00:00Z', statement: 'I inspected the PNG and transcribed every forecast-role stock code and name', forecast_role_html: fs.readFileSync(path.join(f.root, 'card.html'), 'utf8') })
+  args[args.indexOf('--card') + 1] = path.join(f.root, 'card.png'); args[args.indexOf('--card-sha256') + 1] = sha(png)
+  args.push('--manifest', path.join(f.root, 'manifest.json'), '--reviewer-attestation', path.join(f.root, 'attestation.json'))
+  const frozen = f.run('freeze', args); assert.equal(frozen.status, 0, frozen.stderr)
+  await prepareContractReveal(f)
+  const r = f.run('freeze', ['--source', 'owner-ruled-card', '--settle'])
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(read(path.join(f.root, 'ep70/scoring-population.json')).items[0].card_evidence, 'ep68/owner-ruled-card/card-evidence.html')
+  assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
 })

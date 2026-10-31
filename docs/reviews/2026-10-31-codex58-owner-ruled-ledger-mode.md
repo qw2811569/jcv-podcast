@@ -1,70 +1,62 @@
-# Codex-58b：R075 原卡入帳模式複審修正
+# Codex-58c：#68 第二輪修正與 EP68 事前契約
 
-狀態：準備交原 Claude 複審；同一 PR #68／`codex/58-owner-ruled-ledger`，base `release/p3-drive-flow-v3` (`2931452a`)。本輪沒有正式機、Drive、Notion 或 timer 寫入。原 c697d225 的 REVIEW_READY 已被 REQUEST CHANGES 取代，不能再用舊 101/101 或舊重放驗收新版。
+同一分支 `codex/58-owner-ruled-ledger`，base `release/p3-drive-flow-v3` (`2931452a`)。程式可交原 Claude 複審；整票第 6 項的兩份「真實 scoring exit 0」尚未齊備，維持 STOPPED，不用測試行情代證。正式機、Drive、Notion、timer 均零寫入；部署另等 Claude 審過及本人同意。
 
 ## 既有對應物
 
-本輪使用 codebase-memory `jcv-podcast-tools-release-v3`，generation `2026-10-30T22:35:53Z`，查到 `lib/forecast-role-stock-codes.mjs::extractForecastRoleStockCodes`；具名 freeze／verify／scoring／preflight coverage 為 `no_recorded_issue`，新增 helper 在此 index 未收錄，已直接讀 source。沒有依圖譜宣稱搜尋完整。
+本輪先查 codebase-memory `jcv-podcast-tools-release-v3`，generation `2026-10-30T22:35:53Z`。`compute-verdicts.mjs::evaluateProfile`、`buildCardFirstScoringPopulation`、`extractForecastRoleStockCodes`、`confirmedDualMarketClosure` 均有既有對應。具名 coverage 後直接讀本 PR source；`owner-ruled-card.mjs` 在 release index 的 freshness=missing，未用圖譜代本 PR 程式驗證。
 
-| 接縫 | 既有對應物／處置 |
+## 必修對照
+
+| 項目 | 實作與驗收 |
 |---|---|
-| freeze／verify | 沿既有 CLI 加明確 `--source owner-ruled-card`，verify 不再看可編輯 snapshot.source 自動選路；同時驗 `biaotai-history.json.owner_ruled_cards` 的 snapshot SHA pin。未帶旗標的舊路徑保持原樣，既有 2931452a bytes parity 測試保留。 |
-| 事前契約 | 沿 ep58 `下週族群風向/shot.mjs` 的 Q2–Q4 profile mapping／typed schema，從實際 scan-roster 與既有 versioned profile snapshots 建 `forecast-contracts.json`／`frozen-calls.json`；用既有 `check-forecast-contracts.mjs` 驗同序 exact 母體與 threshold grammar。開獎只交原 `compute-verdicts.mjs` 讀該凍結契約，不再在 helper 裡按 quadrant 猜尺。 |
-| 卡面文字 | parse5 讀 quadrants／ranking 區塊，保留相鄰 inline spans，實跑既有 `extractForecastRoleStockCodes`；每個代號須在 roster。q-stock 代號／象限／順序 exact；本模式沒有 comparison 名單，q-peer 必須為空。HTML 不能靠 manifest 補缺字。 |
-| 官方代號 | 同 TWSE t187ap03_L／TPEx mopsfin_t187ap03_O 兩端點；直接 HTTP fetch 保存回應，或消費附 SHA 的完整已存檔 fetch receipt。普通本機 `{url,rows}` 不再接受；原 body、HTTP status、final URL 與 SHA 都重驗。 |
-| 錄音判定 | EP66 沒有契約，採 EP68 r3 S12／已公開卡②逐檔 `中／失準／平手` 原樣封存；`verdict_source: recorded`、兩原件 SHA 均入 canonical。官方價格只補錄音窗數值，不重新決定 verdict。 |
-| 窗口與截止 | `episode-registry.json`＋`lib/market-closure.mjs`；特例是明確 `--recording-window-ruling` 輸入，驗同集／reveal episode／offset，程式不含 `ep === 'ep66'`。 |
-| 計分母體 | 沿既有 `check-scoring-population.mjs`，補 `forecast_role_policy: quadrants-v2`、`card_evidence`、四詞 `expected_strip`、`hit_rate_pct`；settle 寫入前及 verify 均跑真 gate。 |
-| 寫入恢復 | temp 目錄先寫完整 intent，以一次 rename 封存，再一次 rename 發布原件資料夾；各 canonical temp→rename，history 最後更新。持久化 journal 綁原命令／輸入 SHA，同命令可重跑恢復，已有相同 bytes 冪等，不覆寫外來 bytes。snapshot/history 未閉合時 verifier 拒絕。 |
+| 1 profile 來源 | renderer `ep58/下週族群風向/shot.mjs` 與 freeze 共用 `lib/quadrant-contract-profiles.mjs`。versioned mapping、profiles、large-hit rule 只讀 repo JSON，loader 驗固定 SHA；契約帶 `profile_source`。拒絕 operator `--contract-profiles`。資料逐值保留原 EP58 source profiles，沒有改尺。 |
+| 2 EP70 接線 | 真 `prepare-reveal-inputs` → `init-reveal-adjudication` → `collect-reveal-scan` → `compute-verdicts --write` → 原 scoring gate。新增 settle 分支只認原 published／contract SHA pins，禁止 reveal profile／post-result overrides；先重驗官方 raw、公司行動與報酬指數，沒有用價指數或 raw 報酬冒充 total return。正常 initializer 補 owner 模式的 card SHA 欄位相容。PNG scoring 讀 SHA 綁定的 attestation HTML。 |
+| 3 verify canonical | 同時讀封存及現行 canonical `episode-registry.json`，兩邊都用現行 `market-closure` 推導；窗口、身分或下一集日期不符即 FAIL。 |
+| 4 卡②找列 | 只取 identity／代號欄（第一欄）的完整代號 token 做 equality；其他列的價格／張數與長代號 substring 均不得匹配。保留真原卡的「姓名＋代號」欄格式。 |
+| 5 事前凍結 | 真 EP68 原卡／roster／scan／官方 fetch 收據重放產生契約，將 exact bytes 放入本 PR 指定路徑。匯入旗標 `--frozen-contracts` 加 `--frozen-contracts-sha256` 驗既有 bytes，不重新產生 frozen_at；逾開盤只可匯入事前契約。 |
+| 6 真實 scoring | EP66 calls → EP68/scoring-population.json 的真原卡／錄音判定 gate exit 0；EP68 calls → EP70/scoring-population.json 尚不存在，真 gate exit 1。EP68 真契約 gate exit 0。此缺項已詢問原主控，未將 fixture／契約 gate 冒稱第二份真實 scoring PASS。 |
 
-## 公開介面
+## EP68 凍結公開原件
+
+- [forecast-contracts.json](../../podcast/review/ledger-entry-2026-10-31/ep68/forecast-contracts.json)
+- SHA256 `ef50ac3c4f4c631b9f7c34f997ce8e44ca0a906a4fe41e8eeb9872a004abefd7`；2543 bytes。
+- `frozen_at=2026-10-31T12:09:41.294Z`，即 2026-10-31(Sat) 20:09:41.294 Asia/Taipei。
+- 觀察窗 2026-11-02(Mon)～2026-11-06(Fri)；凍結／push 硬期限 2026-11-02(Mon) 09:00 Asia/Taipei。
+- 4979 → `quadrants-v2.q3-flow-out@1`；6805、2355 → `quadrants-v2.q4-divergence-avoid@3`。
+- [freeze receipt](../../podcast/review/ledger-entry-2026-10-31/ep68/freeze-receipt.json)；push 完成時間另附 GitHub commit 與本機 push receipt，禁止倒填。
+
+## 新 CLI 與正常流程
 
 ```bash
-# EP66：只保存已播／已公開的判定
-node podcast/tools/freeze-published-calls.mjs ep66 \
-  --source owner-ruled-card --owner-ruling R075 \
-  --card /approved/ep66/card.html --card-sha256 <sha256> \
-  --roster /approved/ep66/roster.json --official-list /approved/official-fetches.json \
-  --verdict-source recorded --recorded-verdicts /approved/recorded-verdicts.json \
-  --recording-window-ruling /approved/cutoff.json
-node podcast/tools/verify-published-calls.mjs ep66 --source owner-ruled-card
-node podcast/tools/freeze-published-calls.mjs ep66 \
-  --source owner-ruled-card --settle --official-prices /approved/official-prices.json
-
-# EP68：首交易日 09:00 Asia/Taipei 前才能凍結；現在不開獎
+# 開盤前產生契約：profiles 沒有 operator 路徑旗標
 node podcast/tools/freeze-published-calls.mjs ep68 \
   --source owner-ruled-card --owner-ruling R075 \
-  --card /approved/ep68/card.html --card-sha256 <sha256> \
-  --roster /approved/ep68/roster.json --official-list /approved/official-fetches.json \
-  --verdict-source contract --scan-roster /approved/scan-roster.json \
-  --contract-profiles /approved/ep58/forecast-contracts.json
+  --card CARD --card-sha256 CARD_SHA --roster ROSTER \
+  --official-list OFFICIAL_FETCH_RECEIPTS \
+  --verdict-source contract --scan-roster SCAN_ROSTER
+
+# 經 Claude 審過及本人部署同意後，只匯入 PR 的 exact bytes；其餘原料旗標同上
+# --frozen-contracts PR_FORECAST_CONTRACTS_JSON \
+# --frozen-contracts-sha256 ef50ac3c4f4c631b9f7c34f997ce8e44ca0a906a4fe41e8eeb9872a004abefd7
+
+# EP70 正常 rollover、官方 producer 完成與觀察窗收盤後；本票未執行真 EP70 開獎
+node podcast/tools/prepare-reveal-inputs.mjs --episode ep70 --source ep68 --price-start 2026-10-30 --write
+node podcast/tools/init-reveal-adjudication.mjs ep70
+node podcast/tools/collect-reveal-scan.mjs ep70 --write
+node podcast/tools/freeze-published-calls.mjs ep68 --source owner-ruled-card --settle
 node podcast/tools/verify-published-calls.mjs ep68 --source owner-ruled-card
-node podcast/tools/check-forecast-contracts.mjs ep68
+node podcast/tools/check-scoring-population.mjs podcast/ep70/scoring-population.json
 ```
 
-`--recorded-verdicts` 格式：`{episode,reveal_episode,section,items:[{code,verdict}],recording:{file,sha256},reveal_card:{file,sha256}}`。兩原件另存 bytes；卡②須同序逐檔唯一點名且判定一致。`--recording-window-ruling`：`{ruling_id:"R075",episode:"EP66",reveal_episode:"EP68",cutoff_offset_days:-1,source:"EP68 r3 S12"}`；此 offset 是由 registry 下一週五往前一天，不寫死日期或集號。
+EP66 `--verdict-source recorded`／`--recorded-verdicts`／`--recording-window-ruling` 與官方 `--official-prices` 收據路徑不變，仍逐字保存原公開判定。R075 只有原四項 waiver。未帶新 source flag 的 freeze／verify 保留已部署版 bytes parity。
 
-`--official-list`：`{sources:[{market,url,fetch_receipt_base64,fetch_receipt_sha256}]}`，receipt 是完整 Moli JSON 或直接 fetch 保存的 `{status:200,final_url,body_base64,redirect_chain:[]}`；body_base64 是官方 JSON 原始 bytes。未給本旗標時實抓兩個官方端點，不用自填 rows。
+## TDD 與證據
 
-PNG 除同集／同 SHA manifest 外，另需 `--reviewer-attestation`：`{episode,card_sha256,reviewer,reviewed_at,statement,forecast_role_html}`。statement 必須為 `I inspected the PNG and transcribed every forecast-role stock code and name`；轉錄 HTML 須包含 forecast role 與 q-stock 象限／名單。它是明示 reviewer 證詞，不是假稱 OCR 或 manifest 證明；本輪真原件走 HTML 路徑，沒有替真 PNG 補造審閱人。
+本機 `.tmp/codex58/58c-01`～`58c-04` red／green logs 保存四輪實際失敗與修正。原 canonical registry 漂移、substring、operator profiles、未接 contract settle、PNG evidence、normal initializer SHA 欄位拒絕均曾實紅；closure 既有重驗原本會拒 drift，作回歸保留，不冒稱該既有行為是新修。
 
-四項 R075 waiver 仍只有 `card-qa.config`、`card_observation_week_marker`、`card_finalization_gap_marker`、`scan_week_window_validator`。沒有追加 forecast-role 或 parity 豁免。平台 `published_at` 仍 null；本人發布確認與平台獨立證明分列。
+`58c-focused-final.log`：owner＋prepare 71/71；`58c-legacy-final.log`：完整 freeze／verify focused suite 73/73，合計 144/144；`58c-parity.log`：原入口 bytes parity 2/2；`58c-runtime-final.log`：runtime 2/2；`58c-closure-final.json`：471 檔閉包 PASS。另有三檔 Q3／Q4 的同契約／同測試價格逐 bytes 重現、官方 raw 缺件拒絕、事後改尺拒絕、開盤後匯入 bytes 測試。這些 EP70 測試資料明示 synthetic，非未來行情。
 
-## 本輪實件與驗證原件
+最初較廣 focused run 的 10 個失敗是 sparse checkout 缺 EP46 fixture；保留 `58c-focused.log`，具名 Git 原件補齊後 legacy suite 73/73，原 10 個 missing-fixture 失敗已解除；舊負件完整保留。首次 closure 缺 sparse inputs，亦保留原負件；最終補具名 Git source 後閉包／runtime PASS。沒有跑全套 npm test，仍留 lane-6。
 
-位於開發機 `/home/chenkuichen/app/jcv-podcast/.tmp/codex58/`：
-
-- `58b-01` 至 `58b-10` 的 red／green logs：CLI seams 的 TDD；覆蓋 routing、卡面／PNG證詞、fetch receipts、forecast-role parity、recorded 判定、scoring gate、中斷恢復、registry ruling、typed contracts。沒有跑全套 npm test。
-- `58b-real-replay-final.json`：新版 source import closure、真 EP66／EP68 原卡、原 r3 稿、兩市場原 fetch receipts 與原 registry/history 的離線重放。原件封存在 `58b-replay-final/podcast/`；程式 pin 與最終測試另見 `58b-review-packet.json`。
-- EP66 HTML SHA `b5cfad2f0324945cdb6a78e9a499d30d67c920513c84a2dd8e333cac57810357`；名單 6902／1714／6139／2439／3227。卡②與 r3 原件逐檔判定保存為四中一失準，亞翔失準；沒有重算門檻。
-- r3 稿 SHA `9c0d325e97014a245794bdee938ea96fcef40d650e926fc9c0cbbb67a6a59d5a`；卡②取同份 EP68 原 HTML。錄音窗由 ruling＋registry 算得 `2026-10-22(Thu)→2026-10-29(Thu)`。
-- EP68 HTML SHA `be5baef1133e8e585b49bc294406260865b54e746c45be024eb937d371d9dd4b`；4979→q3-flow-out@1、6805／2355→q4-divergence-avoid@3。契約窗 `2026-11-02(Mon)–2026-11-06(Fri)`；`frozen_at` 為實際本輪時間，不倒填成發布時間。
-- `58b-focused.log`、`58b-runtime-tests.log`、`58b-closure.json` 為 focused／runtime 閉包收據；測試數以最終摘要為準，不能沿舊 101/101。
-
-EP66 的判定輸出為 EP68/scoring-population.json，已跑既有 card-first gate。EP68 是尚未發生的 EP70 開獎，現在只凍結契約、不造未來 scoring；實際 EP70 population gate 留待正常 rollover／觀察窗完成，future fixture 的 typed contract gate 另有測試。這不是 EP70 正式開獎完成。
-
-## 交審與正式邊界
-
-本輪只追加 #68 source commit／交原 Claude 對話複審，未自行另開 Claude。原 CI 41197511196 queued 為已用第 1/3 次，新 head 推送的 CI 另記原帳；不 cold-wake、不重送充次數，依 brief 等 2026-11-01(Sun)08:00 額度。
-
-正式安裝／入帳必須等 Claude 再審通過，沿 Codex49 timer-only、雙 manifest pin、硬失敗回退與真 native receipts。operator 必須帶本輪新 flag／fetch receipt／recorded packet／scan-roster／profile 原件；不能再照舊 c697d225 命令重算 EP66。本地凍結不是正式機凍結，deadline 前的正式寫入仍由原 owner 在複審通過後完成。
+[真實 scoring 收據](../../podcast/review/ledger-entry-2026-10-31/58c-scoring-receipts.json) 明載 EP66 exit 0、EP68→EP70 尚無真結果 exit 1。原 CI 已用 3/3（含取消），不重跑、不喚醒；本輪 commit 使用 `[skip ci]` 保持額度，未宣稱新 head CI 綠。原 Claude 沿原對話接續複審，不新開模型。
