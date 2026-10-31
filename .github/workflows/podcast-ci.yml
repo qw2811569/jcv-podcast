@@ -59,6 +59,11 @@ jobs:
           test_drive_receive_runtime
           test_scan_biaotai_quadrants test_scan_biaotai_returns
         working-directory: podcast/tests
+      - name: Claude app recording writer guard regressions
+        run: >-
+          node --test --test-name-pattern='Claude app writer|invalid recording writer'
+          podcast/tools/run-podcast-author-job.test.mjs
+          podcast/tools/run-podcast-delivery-job.test.mjs
       - name: EP68 Drive packet readiness regressions
         run: |
           node --test podcast/tools/drive-session.test.mjs

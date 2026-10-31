@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
+import { resolveWorkspaceRoot, recordingNotionWriter } from './lib/workspace-roots.mjs'
 // Code's recording delivery consumer. It never rewrites Cowork's manuscript.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -228,11 +228,23 @@ export function planReviewScope(root, ep, rounds, inputs, roundDir) {
   if (baseline.screen_reject) return { mode: 'full', claude_mode: 'diff', ...base, reason: screenReason, ...diff }
   return { mode: 'diff', ...base, reason: '只有口播稿／標題與描述改動，其他輸入與段落結構同基準', ...diff }
 }
-export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolveWorkspaceRoot(podcastDir), now = new Date(), check = false, repair = false,
+export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot, now = new Date(), check = false, repair = false,
   runner = runChild, groupAlive = processGroupAlive, inspect = inspectCoworkHandoff, acquire = acquireGuard, release = releaseGuard, notionClient = openNotionClient, reconcile = reportAutomaticReconcile,
   notifyRecordable = null, unauthorizedSingleReviewRecordableExperiment = false, clock = () => new Date(),
   marketProjection = resolveWednesdayMarketProjection } = {}) {
   const root = path.resolve(podcastDir)
+  if (recordingNotionWriter(root) === 'claude-app') {
+    const { episodeArg: episode } = loadEpisodeContract({ podcastDir: root, episodeArg: 'auto' })
+    const receipt = { episode, status: 'SKIPPED', reason: 'CLAUDE_APP_RECORDING_WRITER',
+      writer: 'claude-app', lane: 'delivery', checked_at: now.toISOString(), read_only: check }
+    if (!check) {
+      const file = safeFile(root, `data/delivery-jobs/${episode}/writer-guard.json`)
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      atomic(file, receipt)
+    }
+    return receipt
+  }
+  if (workspaceRoot === undefined) workspaceRoot = resolveWorkspaceRoot(root)
   // 只供未授權實驗分支：可錄稿一上 Notion 就通知，不等同一輪的 Codex／最後互讀跑完才由外層 runAndNotify 回報。
   const recordableNotice = notifyRecordable ?? (result => notifyLaneResult({ podcastDir: root, lane: 'delivery', result }))
   const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'auto' })
