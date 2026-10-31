@@ -69,18 +69,18 @@ test('Wednesday requires exactly scorecard and sector board, never Friday contra
 test('registry weekday beats episode parity and requested wrong slot is rejected', () => {
   assert.throws(() => planCardMaterials({ snapshot: fixture(), slot: 'wed' }), /SLOT_MISMATCH/)
 })
-test('missing originals remain gaps; never fallback to an older or local candidate template', () => {
+test('missing current data remains a gap; repo fallback never takes an older episode template', () => {
   const s = fixture(); s.files = s.files.filter(f => f.path !== 'ep66/每週台股大小事/EP66-每週台股大小事.html' && f.path !== 'ep68/frozen-calls.json')
   add(s, 'ep64/每週台股大小事/EP64-每週台股大小事.html', 'older')
   const p = planCardMaterials({ snapshot: s })
   assert.equal(p.complete, false); assert.ok(p.gaps.some(g => g.includes('ep68/frozen-calls.json')))
-  assert.ok(p.gaps.some(g => g.includes('ep66/每週台股大小事') && g.includes('html')))
+  assert.equal(p.requirements[0].template_source, 'repo-standard')
   assert.ok(!p.files.some(f => f.path.startsWith('ep64/')))
 })
-test('declared manifest image is required even when four other images exist', () => {
+test('missing declared historical image switches the whole series to repo standard', () => {
   const s = fixture(); add(s, 'ep66/deliverables.json', { artifacts: { friday_carousel: { evidence: '下週族群風向/EP66-evidence.png' } } })
-  const p = planCardMaterials({ snapshot: s }); assert.equal(p.complete, false)
-  assert.ok(p.gaps.some(g => g.includes('EP66-evidence.png')))
+  const p = planCardMaterials({ snapshot: s }); assert.equal(p.complete, true, JSON.stringify(p.gaps))
+  assert.equal(p.requirements.find(r => r.role === 'friday_carousel').template_source, 'repo-standard')
 })
 test('unlicensed or changed fonts are omitted and make the packet incomplete', () => {
   for (const name of ['vendor/fonts/Gloock-OFL.txt', 'vendor/fonts/Gloock-Regular.ttf']) {
@@ -120,5 +120,87 @@ test('build writes exact bytes, relative folders and MIME, never publishes packe
     assert.equal(m.files.find(f => f.file_name.endsWith('.ttf')).mime_type, 'font/ttf')
     assert.ok(!m.files.some(f => f.file_name === 'session-packet.json'))
     assert.throws(() => buildCardMaterials({ snapshot: fixture(), out }), /OUTPUT_EXISTS/)
+  } finally { fs.rmSync(parent, { recursive: true, force: true }) }
+})
+
+test('window_end expands from each episode delivery before selecting declared originals', () => {
+  const s = fixture('wed')
+  add(s, 'ep65/deliverables.json', { artifacts: { weekly_scorecard: '每週對帳單/EP65-每週對帳單-{window_end}.jpg' } })
+  const p = planCardMaterials({ snapshot: s })
+  assert.equal(p.complete, true, JSON.stringify(p.gaps))
+  assert.ok(!p.gaps.some(g => g.includes('{window_end}')))
+  assert.ok(p.files.some(f => f.path.endsWith('EP65-每週對帳單-2026-10-21.jpg')))
+})
+test('repo standard replaces absent prior HTML/images with pinned renderer bytes but retains missing data', () => {
+  for (const slot of ['wed', 'fri']) {
+    const s = fixture(slot), prior = slot === 'wed' ? 'ep65' : 'ep66'
+    s.files = s.files.filter(f => !(f.path.startsWith(prior + '/') && /\.(html|png|jpg)$/u.test(f.path)))
+    const p = planCardMaterials({ snapshot: s })
+    assert.equal(p.complete, true, JSON.stringify(p.gaps))
+    assert.ok(p.requirements.every(r => r.template_source === 'repo-standard' && r.git_commit.length === 40))
+    for (const r of p.requirements) for (const f of r.renderer_files) {
+      const row = p.files.find(row => row.path === f.path)
+      assert.ok(row); assert.equal(row.sha256, f.sha256)
+    }
+    if (slot === 'fri') {
+      s.files = s.files.filter(f => f.path !== 'ep68/forecast-contracts.json')
+      assert.ok(planCardMaterials({ snapshot: s }).gaps.some(g => g.includes('ep68/forecast-contracts.json')))
+    }
+  }
+})
+test('unregistered target yields explicit missing identity and data with no invented air date', () => {
+  const s = fixture('wed'); delete s.episode
+  const p = planCardMaterials({ snapshot: s, episode: 'ep69', slot: 'wed' })
+  assert.equal(p.complete, false); assert.equal(p.air_date, null); assert.equal(p.previous_same_type, null)
+  assert.ok(p.gaps.includes('episode-registry.json: target ep69 is not registered'))
+  assert.equal(p.requirements.length, 2)
+  assert.ok(p.requirements.every(r => r.template_source === 'repo-standard'))
+})
+test('card materials prior-Friday ambiguity is invariant under registry row order', () => {
+  const s = fixture(), r = JSON.parse(Buffer.from(s.files[0].base64, 'base64'))
+  r.episodes.ep64 = { ...r.episodes.ep66, episode: 64 }
+  for (const entries of [r.episodes, Object.fromEntries(Object.entries(r.episodes).reverse())]) {
+    add(s, 'episode-registry.json', { ...r, episodes: entries })
+    assert.throws(() => planCardMaterials({ snapshot: s }), /PREDECESSOR_AMBIGUOUS/)
+  }
+})
+
+
+test('Wednesday predecessor ambiguity rejects both registry orders and never silently skips unpublished data', () => {
+  const s = fixture('wed'), r = JSON.parse(Buffer.from(s.files[0].base64, 'base64'))
+  r.episodes.ep63 = { ...r.episodes.ep65, episode: 63 }
+  for (const entries of [r.episodes, Object.fromEntries(Object.entries(r.episodes).reverse())]) {
+    add(s, 'episode-registry.json', { ...r, episodes: entries })
+    assert.throws(() => planCardMaterials({ snapshot: s }), /PREDECESSOR_AMBIGUOUS/)
+  }
+  delete r.episodes.ep63; r.episodes.ep65.status = 'in_production'
+  add(s, 'episode-registry.json', r)
+  assert.ok(planCardMaterials({ snapshot: s }).gaps.includes('PREDECESSOR_NOT_PUBLISHED: ep65'))
+})
+test('missing window is reported at its authority, never as a literal placeholder file', () => {
+  const s = fixture('wed')
+  add(s, 'ep65/deliverables.json', { artifacts: { weekly_scorecard: '每週對帳單/EP65-每週對帳單-{window_end}.jpg' } })
+  add(s, 'ep65/weekly-scorecard-delivery.json', { episode: 'ep65' })
+  const p = planCardMaterials({ snapshot: s })
+  assert.equal(p.complete, false)
+  assert.ok(p.gaps.includes('ep65/weekly-scorecard-delivery.json: missing valid window.end for declared template'))
+  assert.ok(!p.gaps.some(g => g.includes('{window_end}')))
+})
+
+test('local build carries repo-standard renderer provenance, MIME and byte-exact source files', () => {
+  const s = fixture('wed')
+  s.files = s.files.filter(f => !(f.path.startsWith('ep65/') && /\.(html|jpg)$/u.test(f.path)))
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-standard-build-'))
+  try {
+    const result = buildCardMaterials({ snapshot: s, out: path.join(parent, 'out') })
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    assert.equal(result.external_writes, 0); assert.equal(manifest.complete, true)
+    const files = manifest.files.filter(f => f.template_source === 'repo-standard')
+    assert.ok(files.length > 1)
+    for (const row of files) {
+      assert.equal(row.mime_type, row.file_name.endsWith('.mjs') ? 'text/javascript' : 'application/json')
+      assert.equal(sha(fs.readFileSync(row.local_path)), row.sha256)
+      assert.match(row.git_commit, /^[a-f0-9]{40}$/u)
+    }
   } finally { fs.rmSync(parent, { recursive: true, force: true }) }
 })

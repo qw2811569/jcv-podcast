@@ -50,6 +50,10 @@
     "tools/prepare-drive-session.mjs": {
       "witness_test": "drive-session.test.mjs",
       "witness_title": "Friday packet rejects ambiguous prior Friday instead of choosing registry row order"
+    },
+    "tools/lib/drive-session/card-materials.mjs": {
+      "witness_test": "lib/drive-session/card-materials.test.mjs",
+      "witness_title": "card materials prior-Friday ambiguity is invariant under registry row order"
     }
   },
   "own_rule_lookups": {
@@ -113,6 +117,14 @@
         "rule": "掃集目錄、集號嚴格小於 before 由近到遠，第一個稿與逐字稿都有的集；不讀 registry，不是機械的 before−1",
         "witness_test": "voice-tools.test.mjs",
         "witness_title": "--latest-before 挑最近一集「稿與逐字稿都有」的"
+      }
+    ],
+    "tools/lib/drive-session/card-materials.mjs": [
+      {
+        "function": "previousWednesday",
+        "rule": "只選週三、未取消、集號與播出日都早於本集的最近週三；同日多集拒絕，不依 registry 列順序選；週五由唯一 resolver 處理。",
+        "witness_test": "lib/drive-session/card-materials.test.mjs",
+        "witness_title": "Wednesday predecessor ambiguity rejects both registry orders and never silently skips unpublished data"
       }
     ]
   },
