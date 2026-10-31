@@ -68,6 +68,16 @@ export function inspectDriveCandidateHandoff({ statePath, podcastDir,
     return true
   }
   if (!checkCandidate()) return result('CANDIDATE_SOURCE_DRIFT')
+  const parent = path.dirname(candidateDir)
+  for (const entry of fs.readdirSync(parent, { withFileTypes: true })) {
+    const match = /^r(0|[1-9]\d*)$/u.exec(entry.name)
+    if (!match || Number(match[1]) <= state.revision) continue
+    const newer = regular(path.join(parent, entry.name, 'delivery-state.json'))
+    if (newer) {
+      const value = JSON.parse(newer)
+      if (value.status === 'DELIVERED' && value.complete !== false) return result('STALE_CANDIDATE')
+    }
+  }
   // A recorded reading declaration is verified against its own preserved bytes
   // and the existing audio verifier. It never grants canonical recording-ready.
   const readingBindingPath = path.join(root, episode, 'recording-binding.json')
@@ -83,16 +93,6 @@ export function inspectDriveCandidateHandoff({ statePath, podcastDir,
     if (!checkCandidate() || !regular(readingBindingPath)?.equals(readingBindingRaw)) return result('CANDIDATE_SOURCE_DRIFT')
     return result('RECORDED_READING_BOUND', { binding: { status: 'VERIFIED' },
       canonical_recording_ready: { status: 'NOT_RUN', reason: 'Reading binding is mechanical evidence only; canonical gates remain independent.' } })
-  }
-  const parent = path.dirname(candidateDir)
-  for (const entry of fs.readdirSync(parent, { withFileTypes: true })) {
-    const match = /^r(0|[1-9]\d*)$/u.exec(entry.name)
-    if (!match || Number(match[1]) <= state.revision) continue
-    const newer = regular(path.join(parent, entry.name, 'delivery-state.json'))
-    if (newer) {
-      const value = JSON.parse(newer)
-      if (value.status === 'DELIVERED' && value.complete === true) return result('STALE_CANDIDATE')
-    }
   }
   if (!state.complete) return result('PARTIAL_CANDIDATE', { binding: { status: 'AWAITING_EXPLICIT_READING_RECEIPT' } })
   const canonical = {}

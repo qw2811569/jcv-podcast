@@ -108,7 +108,7 @@ test('a newer delivered revision makes an older candidate stale', t => {
   const f = setup(t)
   const newer = path.join(f.root, 'candidates', 'ep67', 'r3')
   fs.mkdirSync(newer)
-  fs.writeFileSync(path.join(newer, 'delivery-state.json'), JSON.stringify({ status: 'DELIVERED', complete: true }))
+  fs.writeFileSync(path.join(newer, 'delivery-state.json'), JSON.stringify({ status: 'DELIVERED' }))
   assert.equal(inspectDriveCandidateHandoff({ statePath: f.statePath, podcastDir: f.podcastDir, ...f.gates }).status,
     'STALE_CANDIDATE')
   assert.deepEqual(f.calls, [])
@@ -179,7 +179,7 @@ test('T37 real binding verifies the explicitly declared reading version without 
   fs.writeFileSync(path.join(epDir, 'audio.mp3'), 'synthetic audio, not an actual recording')
   fs.writeFileSync(path.join(epDir, 'draft.md'), 'different canonical')
   const bound = spawnSync(process.execPath, [path.join(tools, 'bind-recording.mjs'), 'ep67', '--audio', 'audio.mp3',
-    '--reading-receipt', 'reading/r2/reading-receipt.json'], { encoding: 'utf8' })
+    '--reading-receipt', 'reading/r2/reading-receipt.json', '--candidate-state', f.statePath], { encoding: 'utf8' })
   assert.equal(bound.status, 0, bound.stderr)
   const before = fs.readFileSync(path.join(epDir, 'recording-binding.json'))
   const gates = { checkStaged: () => assert.fail('different canonical cannot be certified'),
@@ -195,9 +195,14 @@ test('T37 real binding verifies the explicitly declared reading version without 
   const newer = path.join(f.root, 'candidates', 'ep67', 'r3')
   fs.cpSync(f.candidateDir, newer, { recursive: true })
   fs.writeFileSync(path.join(newer, 'delivery-state.json'), JSON.stringify({ ...state, revision: 3, candidate_path: newer }))
-  assert.equal(inspectDriveCandidateHandoff({ ...f, ...gates }).status, 'RECORDED_READING_BOUND')
+  assert.equal(inspectDriveCandidateHandoff({ ...f, ...gates }).status, 'STALE_CANDIDATE')
+  assert.equal(spawnSync(process.execPath, [...argv, '--verify-reading'], { encoding: 'utf8' }).status, 2)
   assert.equal(inspectDriveCandidateHandoff({ ...f, statePath: path.join(newer, 'delivery-state.json'), ...gates }).status,
     'BINDING_VERSION_MISMATCH')
+  delete state.complete
+  fs.writeFileSync(path.join(newer, 'delivery-state.json'), JSON.stringify({ ...state, revision: 3, candidate_path: newer }))
+  assert.equal(inspectDriveCandidateHandoff({ ...f, ...gates }).status, 'STALE_CANDIDATE')
+  fs.rmSync(newer, { recursive: true })
   fs.appendFileSync(path.join(reading, 'broadcast-script.md'), 'drift')
   assert.equal(inspectDriveCandidateHandoff({ ...f, ...gates }).status, 'BINDING_BLOCKED')
   assert.deepEqual(fs.readFileSync(path.join(epDir, 'recording-binding.json')), before)

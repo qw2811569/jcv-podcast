@@ -104,6 +104,7 @@ test('T36 Notion stays UNKNOWN without evidence and declarations never certify n
   assert.equal(declared.notion_version.status, 'APP_DECLARED')
   assert.equal(declared.notion_version.matches_candidate, true)
   assert.equal(declared.notion_version.native_verified, false)
+  assert.equal(declared.checks.find(c => c.name === 'notion-reading-version').status, 'DECLARED_UNVERIFIED')
   const mismatch = diagnoseDriveCandidate({ ...f, notionEvidence: { kind: 'APP_DECLARATION',
     declaration: { ...declaration, source_version: { ...original.source_version, revision: 3 } } } })
   assert.equal(mismatch.notion_version.matches_candidate, false)
@@ -111,11 +112,22 @@ test('T36 Notion stays UNKNOWN without evidence and declarations never certify n
   const file = path.join(f.podcastDir, 'owner-readback.json'), raw = Buffer.from('{"synthetic":"owner readback; no native proof"}')
   fs.writeFileSync(file, raw)
   const notionEvidence = { kind: 'OWNER_READBACK', declaration, readback: { path: file, sha256: sha(raw), bytes: raw.length } }
-  assert.equal(diagnoseDriveCandidate({ ...f, notionEvidence }).notion_version.status, 'OWNER_READBACK_RECORDED')
+  const readback = diagnoseDriveCandidate({ ...f, notionEvidence })
+  assert.equal(readback.notion_version.status, 'OWNER_READBACK_RECORDED')
+  assert.equal(readback.checks.find(c => c.name === 'notion-reading-version').status, 'PASS')
   fs.appendFileSync(file, '\n')
   assert.equal(diagnoseDriveCandidate({ ...f, notionEvidence }).checks.find(c => c.name === 'notion-reading-version').status, 'ERROR')
   fs.unlinkSync(file)
   const missing = diagnoseDriveCandidate({ ...f, notionEvidence }).checks.find(c => c.name === 'notion-reading-version')
   assert.equal(missing.status, 'NOT_RUN')
   assert.deepEqual(missing.missing_dependency, [file])
+})
+
+
+test('diagnostics never consult receipt-carried Notion evidence', t => {
+  const f = candidate(t)
+  Object.defineProperty(f.receipt, 'notion_version_evidence', { get() { assert.fail('untrusted receipt evidence accessed') } })
+  const result = diagnoseDriveCandidate(f)
+  assert.equal(result.notion_version.status, 'UNKNOWN')
+  assert.equal(result.checks.find(c => c.name === 'notion-reading-version').status, 'NOT_RUN')
 })

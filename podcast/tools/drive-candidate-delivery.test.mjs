@@ -285,3 +285,41 @@ test('T26 newer partial stays readable without replacing the older complete revi
     await assert.rejects(deliverDriveCandidate(bad.args), /CANDIDATE_/)
   })
 })
+
+
+test('old partial cannot be delivered directly when a larger complete revision exists', async t => {
+  const f = setup(t)
+  await deliverDriveCandidate(f.args)
+  f.receipt.revision = 1
+  f.receipt.complete = false
+  f.receipt.files.pop()
+  fs.writeFileSync(f.receiptPath, JSON.stringify(f.receipt))
+  f.selection.revisions.push({ revision: 1, receipt: f.receiptPath, complete: false })
+  await assert.rejects(deliverDriveCandidate({ ...f.args, revision: 1 }), /CANDIDATE_LATEST_COMPLETE_REQUIRED/)
+  assert.equal(fs.existsSync(path.join(f.args.candidateRoot, 'ep67', 'r1')), false)
+})
+
+test('newer delivered state without complete still blocks direct replay of an older revision', async t => {
+  const f = setup(t)
+  const old = await deliverDriveCandidate(f.args), newer = await deliverDriveCandidate(nextRevision(f))
+  const file = path.join(newer.candidate_path, 'delivery-state.json')
+  delete newer.complete
+  fs.writeFileSync(file, JSON.stringify(newer))
+  await assert.rejects(deliverDriveCandidate(f.args), /CANDIDATE_STALE_REVISION/)
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(old.candidate_path, 'delivery-state.json'))), old)
+})
+
+test('receipt-carried Notion evidence cannot read or enter delivery diagnostics', async t => {
+  const f = setup(t), raw = Buffer.from('synthetic private operator evidence')
+  const file = path.join(f.root, 'private-readback.json')
+  fs.writeFileSync(file, raw)
+  f.receipt.notion_version_evidence = { kind: 'OWNER_READBACK',
+    declaration: { page_id: 'synthetic-page', declared_by: 'untrusted receipt', declared_at: '2026-10-31T20:00:00+08:00',
+      source_version: { episode: 'ep67', revision: 2, script_sha256: f.receipt.files[0].sha256,
+        title_sha256: f.receipt.files[1].sha256 } }, readback: { path: file, sha256: sha(raw), bytes: raw.length } }
+  fs.writeFileSync(f.receiptPath, JSON.stringify(f.receipt))
+  const result = await deliverDriveCandidate(f.args)
+  assert.equal(result.diagnostics.notion_version.status, 'UNKNOWN')
+  assert.equal(result.diagnostics.checks.find(c => c.name === 'notion-reading-version').status, 'NOT_RUN')
+  assert.equal(JSON.stringify(result).includes(file), false)
+})

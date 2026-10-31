@@ -12,7 +12,7 @@
 // 用法：
 //   node tools/bind-recording.mjs ep40 --audio ep40/EP40.mp3 [--by 奎叔]
 //   node tools/bind-recording.mjs ep40 --verify
-//   node tools/bind-recording.mjs ep67 --audio audio.mp3 --reading-receipt reading/r2/reading-receipt.json
+//   node tools/bind-recording.mjs ep67 --audio audio.mp3 --reading-receipt reading/r2/reading-receipt.json --candidate-state /ABS/candidates/ep67/r2/delivery-state.json
 //     明確 OWNER_READING_DECLARATION＋同輪 script/title 的 rel/SHA/bytes；只綁閱讀版本，不授予 canonical 驗收。
 //   node tools/bind-recording.mjs ep42 --exclude 財報開獎 --exclude 循環融資 --reason "錄音沒講到這兩組"
 //   node tools/bind-recording.mjs ep48 --accept-card-adaptation 上週大小事 \
@@ -874,6 +874,28 @@ const readReadingVersion = (raw) => {
       script_sha256: artifacts.script.sha256, title_sha256: artifacts.title.sha256 },
     artifacts, declaration: { provenance: value.provenance, read_by: value.read_by, read_at: value.read_at } }
 }
+// Only the operator may select the received state; a reading declaration alone
+// cannot establish that its local bytes are the received candidate version.
+const validateReadingCandidate = (readingVersion, statePath) => {
+  if (typeof statePath !== 'string' || !path.isAbsolute(statePath)) throw new Error('reading candidate state 必須明確提供絕對路徑 --candidate-state')
+  const absolute = path.resolve(statePath), candidateDir = path.dirname(absolute)
+  assertNoSymlinkComponents(path.parse(absolute).root, absolute, 'candidate state')
+  const stat = fs.statSync(absolute)
+  if (!stat.isFile() || stat.nlink > 1) throw new Error('candidate state 必須是 regular file，且不得為 hardlink')
+  const state = JSON.parse(fs.readFileSync(absolute, 'utf8'))
+  if (path.basename(absolute) !== 'delivery-state.json' || state.status !== 'DELIVERED'
+    || state.episode !== epArg || state.revision !== readingVersion.source_version.revision
+    || ![true, false].includes(state.complete) || state.candidate_path !== candidateDir
+    || path.basename(candidateDir) !== `r${state.revision}` || path.basename(path.dirname(candidateDir)) !== epArg) {
+    throw new Error('reading candidate state 版本不符')
+  }
+  for (const [role, name] of [['script', 'broadcast-script.md'], ['title', 'title-and-description.md']]) {
+    const source = state.sources?.[name], artifact = readingVersion.artifacts[role]
+    if (!source || source.sha256 !== artifact.sha256 || source.bytes !== artifact.bytes) {
+      throw new Error(`reading candidate source ${role} SHA／bytes 不符`)
+    }
+  }
+}
 const validateReadingVersion = (binding) => {
   if (binding.reading_version === undefined) return null // Legacy remains valid.
   const stored = binding.reading_version
@@ -1429,6 +1451,7 @@ try {
   }
   if (process.argv.includes('--reading-receipt')) {
     readingVersion = readReadingVersion(arg('--reading-receipt'))
+    validateReadingCandidate(readingVersion, arg('--candidate-state'))
     if (Object.values(readingVersion.artifacts).some(row => !inScope(row.rel))) throw new Error('reading targets 不得排除')
     readingVersion.canonical_at_binding = Object.fromEntries(['draft.md', 'title-and-description.md'].map(rel => {
       const file = path.join(epDir, rel)
@@ -1466,7 +1489,10 @@ const binding = {
   signed_off_note: arg('--by') ? '主持人已聽過成品' : null,
 }
 if (readingVersion) {
-  try { validateReadingVersion(binding) }
+  try {
+    validateReadingVersion(binding)
+    validateReadingCandidate(readingVersion, arg('--candidate-state'))
+  }
   catch (error) { fail(`❌ ${error.message}`, 1) }
 }
 fs.writeFileSync(bindPath, `${JSON.stringify(binding, null, 2)}\n`, { flag: 'wx', mode: 0o600 })

@@ -32,7 +32,8 @@ function notionVersion(evidence, sourceVersion) {
       if (sha(raw) !== row.sha256 || raw.length !== row.bytes) throw Error('NOTION_READBACK_BYTES_MISMATCH')
       Object.assign(version, { status: 'OWNER_READBACK_RECORDED', readback: row })
     }
-    Object.assign(check, { status: version.matches_candidate ? 'PASS' : 'ERROR',
+    Object.assign(check, { status: version.matches_candidate
+      ? (version.status === 'OWNER_READBACK_RECORDED' ? 'PASS' : 'DECLARED_UNVERIFIED') : 'ERROR',
       reason: version.matches_candidate
         ? 'Supplied declaration matches candidate hashes; this is not independent native Notion verification.'
         : 'NOTION_READING_VERSION_MISMATCH' })
@@ -47,7 +48,7 @@ function notionVersion(evidence, sourceVersion) {
 
 // Candidate-only, read-only diagnostics. These warnings never certify the
 // canonical recording gate and never run the staged self-review/voice runner.
-export function diagnoseDriveCandidate({ receipt, script, titleText, podcastDir, notionEvidence = receipt.notion_version_evidence ?? null }) {
+export function diagnoseDriveCandidate({ receipt, script, titleText, podcastDir, notionEvidence = null }) {
   const episodeNumber = Number(receipt.episode.replace(/^ep/u, ''))
   const source_version = { episode: receipt.episode, revision: receipt.revision,
     script_sha256: sha(script), title_sha256: sha(titleText) }

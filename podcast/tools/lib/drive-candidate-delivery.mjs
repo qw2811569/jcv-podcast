@@ -55,6 +55,7 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
     || (selection.warnings ?? []).some(w => /AMBIGUOUS|WRONG_PARENT|NOT_ANCHORED/u.test(w))
     || (maximum === null ? reason !== 'NO_UNAMBIGUOUS_COMPLETE_REVISION'
       : reason !== (maximum === selection.latest_seen_revision ? 'LATEST_COMPLETE' : 'OLDER_COMPLETE_NEWER_INCOMPLETE'))
+    || (partial && maximum !== null && revision <= maximum)
     || (!partial && (selected[0].complete !== true || revision !== maximum))) fail('LATEST_COMPLETE_REQUIRED')
   safe(receiptPath); safe(podcastDir); safe(candidateRoot)
   if (!isDeepStrictEqual(JSON.parse(bytes(receiptPath)), receipt)) fail('RECEIPT_DRIFT')
@@ -114,7 +115,7 @@ export async function deliverDriveCandidate({ receipt, receiptPath, selection, e
       const newerStatePath = safe(path.join(episodeRoot, entry.name, 'delivery-state.json'))
       if (fs.existsSync(newerStatePath)) {
         const newer = JSON.parse(bytes(newerStatePath))
-        if (newer.status === 'DELIVERED' && newer.complete === true) fail('STALE_REVISION')
+        if (newer.status === 'DELIVERED' && newer.complete !== false) fail('STALE_REVISION')
       }
     }
     // An old page-writing checkpoint cannot be treated as a receive-only acknowledgement.
