@@ -1,0 +1,231 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { buildSession, validatePacket, sha, INBOX, DRYRUN, PACKET_ID } from './prepare-drive-session.mjs'
+const packet = { episode: 'ep68', air_date: '2026-10-30', slot: 'fri', data_as_of: '2026-10-30', phase: 'writing' }
+function snapshot() {
+  const entry = { air_date: packet.air_date, slot_type: 'fri', status: 'in_production' }
+  const registry = { active_episode: 'ep68', episodes: { ep68: entry, ep66: { episode: 66, air_date: '2026-10-23', slot_type: 'fri', status: 'published' } } }
+  const originals = {
+    'episode-registry.json': registry,
+    'ep68/editorial-intake-sources/research/research-news.json': { episode: 'ep68', as_of_date: '2026-10-30', articles: [] },
+    'ep68/sector-board.json': { episode: 'ep68', window: { baseline_date: '2026-10-23', as_of: '2026-10-30' } },
+    'ep68/weekly-scorecard-delivery.json': { episode: 'ep68', window: { week_start: '2026-10-23', end: '2026-10-30' } },
+    'ep68/weekly-scorecard-2026-10-30-data.csv': 'code,day\n2330,2026-10-30(Fri)\n',
+  }
+  for (const p of ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json']) originals['ep68/' + p] = { episode: 'ep68' }
+  for (const p of ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']) originals['ep66/' + p] = { episode: 'ep66' }
+  const s = { episode: 'ep68', active_episode: 'ep68', registry_entry: entry, at_utc: '2026-10-30T08:30:00Z', identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' }, files: Object.entries(originals).map(([p, value]) => {
+    const raw = Buffer.from(typeof value === 'string' ? value : JSON.stringify(value))
+    return { path: p, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') }
+  }) }
+  const original = s.files.find(r => r.path.includes('/research/'))
+  addJson(s, 'ep68/cowork/brief.research.json', { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [
+    { role: 'research_news', path: original.path, bytes: original.bytes, sha256: original.sha256 },
+  ] })
+  return s
+}
+function run(s, options = {}) {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'drive-session-'))
+  const out = path.join(parent, 'session')
+  try { return options.inspect ? options.inspect(buildSession({ snapshot: s, out, dataAsOf: packet.data_as_of, ...options }), out) : buildSession({ snapshot: s, out, dataAsOf: packet.data_as_of, ...options }) }
+  finally { fs.rmSync(parent, { recursive: true, force: true }) }
+}
+test('five-field contract rejects extra, empty, impossible dates and wrong weekdays', () => {
+  assert.deepEqual(validatePacket(packet), packet)
+  for (const bad of [{ ...packet, nonce: 'x' }, { ...packet, phase: '' }, { ...packet, air_date: '2026-02-30' }, { ...packet, slot: 'wed' }]) assert.throws(() => validatePacket(bad))
+})
+test('15:35 preclose packet uses the source-bound earlier data date without claiming today closed', () => {
+  const s = snapshot()
+  setBrief(s, { ...readBrief(s), data_as_of: '2026-10-29' })
+  run(s, { dataAsOf: '2026-10-29', deadlineReached: true, inspect(result) {
+    assert.equal(result.status, 'READY_PARTIAL')
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    assert.equal(JSON.parse(fs.readFileSync(m.files.at(-1).local_path)).data_as_of, '2026-10-29')
+  } })
+})
+test('START-HERE names only selected prior actual transcripts with bound SHA and review status', () => {
+  const s = snapshot()
+  s.registry_entry.previous_published_episode = 'ep67'
+  const registry = JSON.parse(Buffer.from(s.files[0].base64, 'base64'))
+  registry.episodes.ep68.previous_published_episode = 'ep67'
+  registry.episodes.ep67 = { air_date: '2026-10-28', slot_type: 'wed', status: 'published', previous_published_episode: 'ep66' }
+  s.files.shift()
+  s.files.unshift({ path: 'episode-registry.json', bytes: Buffer.byteLength(JSON.stringify(registry)), sha256: sha(JSON.stringify(registry)), base64: Buffer.from(JSON.stringify(registry)).toString('base64') })
+  addJson(s, 'ep67/transcript-authority.json', { episode: 'ep67', generation: 1, selection: { path: 'ep67/transcript-selection.g1.json', sha256: sha('selection') } })
+  addJson(s, 'ep67/transcript-selection.g1.json', { episode: 'ep67', review_status: 'human_reviewed', selected: { path: 'ep67/actual-transcript.md', sha256: sha('actual transcript'), bytes: 17 } })
+  const selected = s.files.at(-1), selectionRaw = Buffer.from(selected.base64, 'base64')
+  const pointer = s.files.at(-2), pointerValue = JSON.parse(Buffer.from(pointer.base64, 'base64'))
+  pointerValue.selection.sha256 = sha(selectionRaw)
+  const pointerRaw = Buffer.from(JSON.stringify(pointerValue)); pointer.base64 = pointerRaw.toString('base64'); pointer.bytes = pointerRaw.length; pointer.sha256 = sha(pointerRaw)
+  const actual = Buffer.from('actual transcript')
+  s.files.push({ path: 'ep67/actual-transcript.md', bytes: actual.length, sha256: sha(actual), base64: actual.toString('base64') })
+  addJson(s, 'ep67/draft.md', 'old unselected script')
+  run(s, { inspect(result) {
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.match(note, /ep67\/actual-transcript.md.*sha256=.*review_status=human_reviewed/u)
+    assert.doesNotMatch(note, /ep67\/draft.md/u)
+    assert.match(note, /ep66.*缺.*實錄/u)
+  } })
+})
+test('START-HERE points to the fixed market narrative source and after-close supplement', () => {
+  run(snapshot(), { inspect(result) {
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+    assert.match(note, /14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz/u)
+    assert.match(note, /最新週評.*檔名.*一句主命題/u)
+    assert.match(note, /18:10.*官方/u)
+  } })
+})
+test('Friday normal input emits byte-exact raw files and updates single pinned packet LAST', () => {
+  run(snapshot(), { inspect(result, out) {
+    assert.equal(result.status, 'READY')
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    assert.ok(m.files.every(f => f.folder_id === INBOX))
+    const last = m.files.at(-1)
+    assert.equal(last.file_id, PACKET_ID); assert.equal(last.operation, 'update'); assert.equal(last.publish_last, true)
+    assert.deepEqual(JSON.parse(fs.readFileSync(last.local_path)), packet)
+    for (const f of m.files) assert.equal(sha(fs.readFileSync(f.local_path)), f.sha256)
+  } })
+})
+test('core ready with missing supplements is READY_PARTIAL and emits an uploadable packet with named gaps', () => {
+  const s = snapshot(); s.files = s.files.filter(r => !r.path.endsWith('event-forward-register.json') && !r.path.endsWith('sector-board.json'))
+  run(s, { inspect(result) {
+    assert.equal(result.status, 'READY_PARTIAL')
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    assert.equal(manifest.ready, true); assert.equal(manifest.core_ready, true)
+    assert.ok(result.gaps.includes('ep66/event-forward-register.json: missing'))
+    assert.ok(!result.gaps.some(gap => gap.includes('sector-board')))
+    const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
+    assert.match(note, /未讀到：ep66\/event-forward-register.json/)
+    assert.deepEqual(JSON.parse(fs.readFileSync(manifest.files.at(-1).local_path)), packet)
+  } })
+})
+test('16:30 without any research originals STOPPED and never emits a packet', () => {
+  const s = snapshot(); s.files = s.files.filter(r => !r.path.includes('/research/'))
+  run(s, { deadlineReached: true, inspect(result, out) {
+    assert.equal(result.status, 'STOPPED'); assert.equal(result.manifest, null)
+    assert.deepEqual(fs.readdirSync(out), ['readiness.json'])
+  } })
+  assert.equal(run(s).status, 'NOT_READY')
+})
+test('unbound research files cannot make a formal packet ready without the producer brief', () => {
+  const s = snapshot()
+  s.files = s.files.filter(row => !row.path.endsWith('brief.research.json'))
+  assert.equal(run(s).status, 'NOT_READY')
+  assert.equal(run(s, { deadlineReached: true }).status, 'STOPPED')
+})
+test('brief method and code inputs handled outside the formal raw reader do not delay a bound packet', () => {
+  const s = snapshot()
+  setBrief(s, { ...readBrief(s), required_inputs: [
+    ...readBrief(s).required_inputs,
+    { role: 'editorial_method', path: 'editorial-method.md', bytes: 10, sha256: 'a'.repeat(64) },
+    { role: 'episode_types', path: 'tools/episode-types.json', bytes: 10, sha256: 'b'.repeat(64) },
+  ] })
+  assert.equal(run(s).status, 'READY')
+})
+test('raw tampering, path traversal, wrong active episode and published episode stop', () => {
+  const corrupt = snapshot(); corrupt.files[1].sha256 = '0'.repeat(64); assert.throws(() => run(corrupt))
+  const escape = snapshot(); escape.files[1].path = '../private'; assert.throws(() => run(escape))
+  const other = snapshot(); other.active_episode = 'ep69'; assert.throws(() => run(other))
+  const published = snapshot(); published.registry_entry.status = 'published'; assert.throws(() => run(published))
+})
+test('historical incomplete replay stays in explicit dryrun folder; test inbox is never a target', () => {
+  const s = snapshot(); s.files = s.files.filter(r => !r.path.endsWith('event-forward-register.json'))
+  run(s, { dryrun: true, inspect(result) {
+    assert.equal(result.status, 'DRYRUN_INCOMPLETE')
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    assert.ok(m.files.every(f => f.folder_id === DRYRUN && f.folder_id !== '1VU0wOKFfaPaPNpw1IZ3250recfAehnoV' && !f.file_id))
+  } })
+})
+test('stale optional weekly source warns while Friday sector-board is not required', () => {
+  const s = snapshot()
+  s.files.find(r => r.path.endsWith('-data.csv')).path = 'ep68/weekly-scorecard-2025-10-30-data.csv'
+  assert.equal(run(s).status, 'READY_PARTIAL')
+  const noBoard = snapshot(); noBoard.files = noBoard.files.filter(r => !r.path.endsWith('sector-board.json'))
+  assert.equal(run(noBoard).status, 'READY')
+})
+test('method plan only proposes same-ID conditional updates in the method folder', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'drive-method-'))
+  try {
+    for (const name of ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']) fs.writeFileSync(path.join(root, name), 'method original\n')
+    run(snapshot(), { methodRoot: root, inspect(result) {
+      const manifest = JSON.parse(fs.readFileSync(result.manifest))
+      assert.equal(manifest.method_candidates.length, 5)
+      for (const item of manifest.method_candidates) {
+        assert.equal(item.folder_id, '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW')
+        assert.equal(item.operation, 'update_existing_id_only_if_raw_sha_differs')
+        assert.equal(item.sha256, sha(fs.readFileSync(item.local_path)))
+      }
+      assert.equal(manifest.files.at(-2).file_name, 'START-HERE-EP68.md')
+      assert.equal(manifest.files.at(-2).operation, 'update_or_create_unique')
+    } })
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+function addJson(s, relative, value) {
+  const raw = Buffer.from(JSON.stringify(value))
+  s.files.push({ path: relative, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+}
+function readBrief(s) { return JSON.parse(Buffer.from(s.files.find(row => row.path.endsWith('brief.research.json')).base64, 'base64')) }
+function setBrief(s, value) {
+  const row = s.files.find(row => row.path.endsWith('brief.research.json'))
+  const raw = Buffer.from(JSON.stringify(value))
+  Object.assign(row, { bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+}
+function withBrief() {
+  const s = snapshot(), original = s.files.find(r => r.path.includes('/research/'))
+  setBrief(s, { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [
+    { role: 'research_news', path: original.path, bytes: original.bytes, sha256: original.sha256 },
+    { role: 'research_news_source_2', path: 'data/raw/missing.txt', bytes: 4, sha256: sha('news') },
+  ] })
+  return s
+}
+test('brief required research inputs control readiness; partial core is handed off only at cutoff', () => {
+  assert.equal(run(withBrief()).status, 'NOT_READY')
+  run(withBrief(), { deadlineReached: true, inspect(result) {
+    assert.equal(result.status, 'READY_PARTIAL'); assert.equal(result.core_ready, false)
+    assert.match(result.core_basis, /brief.research.json:required_inputs/)
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    assert.equal(manifest.ready, true); assert.equal(manifest.deadline_reached, true)
+    assert.match(fs.readFileSync(manifest.files.at(-2).local_path, 'utf8'), /警告：核心研究缺件[\s\S]*data\/raw\/missing.txt/)
+  } })
+  const complete = withBrief(); addJson(complete, 'data/raw/missing.txt', 'news')
+  // required refs are raw bytes, not reserialized text.
+  const row = complete.files.at(-1), raw = Buffer.from('news')
+  Object.assign(row, { bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+  assert.equal(run(complete).status, 'READY')
+})
+test('brief identity or bound bytes mismatch is an error even at cutoff', () => {
+  const stale = withBrief()
+  const row = stale.files.find(r => r.path.endsWith('brief.research.json'))
+  const value = JSON.parse(Buffer.from(row.base64, 'base64')); value.episode = 'ep67'
+  const raw = Buffer.from(JSON.stringify(value)); Object.assign(row, { bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+  assert.throws(() => run(stale, { deadlineReached: true }), /RESEARCH_BRIEF_IDENTITY/)
+  const changed = withBrief(), original = changed.files.find(r => r.path.includes('/research/'))
+  const revised = Buffer.from('changed'); Object.assign(original, { bytes: revised.length, sha256: sha(revised), base64: revised.toString('base64') })
+  assert.throws(() => run(changed, { deadlineReached: true }), /REQUIRED_RESEARCH_RAW_BINDING/)
+})
+
+test('an existing brief with no required inputs cannot ship unbound research at cutoff', () => {
+  const s = snapshot()
+  setBrief(s, { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [] })
+  assert.equal(run(s).status, 'NOT_READY')
+  const result = run(s, { deadlineReached: true })
+  assert.equal(result.status, 'STOPPED'); assert.equal(result.bound_input_count, 0); assert.equal(result.core_ready, false)
+})
+
+// The prior Friday is a registry identity, never a row-order tie breaker.
+test('Friday packet rejects ambiguous prior Friday instead of choosing registry row order', () => {
+  const s = snapshot()
+  const registryRow = s.files.find(row => row.path === 'episode-registry.json')
+  const registry = JSON.parse(Buffer.from(registryRow.base64, 'base64'))
+  registry.episodes.ep66.episode = 66
+  registry.episodes.ep65 = { ...registry.episodes.ep66, episode: 65 }
+  const raw = Buffer.from(JSON.stringify(registry))
+  Object.assign(registryRow, { base64: raw.toString('base64'), bytes: raw.length, sha256: sha(raw) })
+  assert.throws(() => run(s), /上一個週五.*同一天/)
+})

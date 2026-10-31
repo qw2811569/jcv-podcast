@@ -46,6 +46,10 @@
     "tools/build-cowork-brief.mjs": {
       "witness_test": "parent-friday-transcript.test.mjs",
       "witness_title": "同一天兩集週五"
+    },
+    "tools/prepare-drive-session.mjs": {
+      "witness_test": "drive-session.test.mjs",
+      "witness_title": "Friday packet rejects ambiguous prior Friday instead of choosing registry row order"
     }
   },
   "own_rule_lookups": {

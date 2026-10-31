@@ -24,7 +24,7 @@ EP51 起的週三「產業地圖」只看一份總表：[`data/industry-map-seri
 
 教什麼、何時加深：看 [`industry-map-roadmap.md`](./industry-map-roadmap.md)，涵蓋 2026-09-09(Wed)～2027-02-24(Wed) 的 25 週。總表記實際進度、課綱記未來安排；原生 Artifact 依 [`wednesday-artifact.md`](./wednesday-artifact.md) 保留整季並更新當週，教材換題不觸發換持倉。
 
-> ⚠️ **Notion 直連 LOCK（2026-07-15；2026-10-01 依本人裁示 R052 修訂）**：這台 Mac 是使用者遠端操作的主機，這是正常環境，不是 Notion 斷線證據。Notion 由 Claude Code、Codex、Cowork **共同維護**，各用自己的連線、不互抄憑證：Codex 用本機 token-backed stdio `notion` MCP，Claude Code 用 `claude.ai Notion` connector，Cowork 用 trigger 掛的 Notion connector。不得把本機 `draft.md` 或 Notion SQLite 快取當成即時頁面。修改前先 fetch 核對頁名，修改後再 fetch 驗證區塊順序與數量；同頁同時只一個 writer（程序規則，不是程式保證；目前只有 delivery job 持鎖）。集數頁只經 podcast 同步程式寫入（Claude 或 Codex 執行），不以 connector 直接寫。全文見主 repo [`docs/decisions/2026-10-01-notion-joint-maintenance.md`](../../decisions/2026-10-01-notion-joint-maintenance.md)；Codex 連線診斷見主 repo [`docs/runbooks/notion-mcp-remote-host.md`](../../runbooks/notion-mcp-remote-host.md)（兩個連結以本 repo 掛在主 repo `docs/self-media/` 下為前提；單獨 checkout 時到主 repo 同路徑查）。
+> ⚠️ **節目頁單一 writer（2026-10-30，本人裁示 R074）**：Drive 候選稿由 Claude app 在交出完整輪次後直接更新同一 Notion 節目頁的受管理正文；程式只收件存檔與錄前檢查，不寫頁。先讀回頁面，保留頁尾圖卡與本人新增內容；未知寫入或 owner 衝突停寫並讀回，不能重建整頁。舊版 R052「集數頁只經 podcast 同步程式寫入」與 delivery job 規則對此流程已被 R074 取代；歷史回執照實保留。其他既有正式流程的實際停用與切換，須另有同版 runtime 證據，不因本規範變更宣稱已完成。
 
 > ⚠️ **本週族群榜雙市場 BLOCK gate（2026-07-15）**：不論口播或圖卡，都必須先掃 TWSE 上市＋TPEx 上櫃四碼普通股，並在 research 留下兩邊候選檔數、指數／廣度與強弱代表股。TPEx `dailyQuotes` 的 10,000 多筆原始資料含 ETF／權證，不能因總筆數大就誤判無效。若櫃買與加權明顯分化、上櫃廣度偏單邊，或上櫃股進入全市場流動性 Top／Bottom 10，成品不得完全省略上櫃；詳見 [`production-guideline.md`](./production-guideline.md)「上市／上櫃雙市場 coverage LOCK」與 [`card-format-system.md`](./card-format-system.md)「全市場籌碼掃描鐵律」。
 

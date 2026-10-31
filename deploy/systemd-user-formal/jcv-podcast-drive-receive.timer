@@ -1,0 +1,12 @@
+[Unit]
+Description=Podcast Drive receive every five minutes in the production window
+
+[Timer]
+Unit=jcv-podcast-drive-receive.service
+AccuracySec=1s
+Persistent=false
+OnCalendar=Wed,Fri *-*-* 13:35/5:00 Asia/Taipei
+OnCalendar=Wed,Fri *-*-* 14..20:00/5:00 Asia/Taipei
+
+[Install]
+WantedBy=timers.target

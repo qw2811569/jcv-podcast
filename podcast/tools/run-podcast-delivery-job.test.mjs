@@ -11,14 +11,17 @@ import { checkRecordingReady } from './check-recording-ready.mjs'
 import { withProductionLock, productionLockPath } from './lib/production-lock.mjs'
 import { classifyLaneResult, renderNotification } from './lib/production-notify.mjs'
 import { verifyAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
+import { productionTick } from './run-podcast-production-tick.mjs'
 import { productionCost } from './report-podcast-production-cost.mjs'
 import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
 import { recordingProjection, syncRecordingNotion, readbackDigest } from './lib/notion-recording-delivery.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 
 function fixture(t, ep = 'ep55', slot = 'wed') {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'delivery-worker-'))
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'delivery-worker-'))
+  const root = path.join(repo, 'podcast')
+  fs.mkdirSync(root)
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }))
   const date = slot === 'wed' ? '2026-09-16' : '2026-09-18'
   const write = (p, value) => { fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true }); fs.writeFileSync(path.join(root, p), typeof value === 'string' ? value : JSON.stringify(value)) }
   write('tools/episode-types.json', fs.readFileSync(path.join(import.meta.dirname, 'episode-types.json'), 'utf8'))
@@ -1719,4 +1722,47 @@ test('EP62 起把差異重審改標成全稿、刪掉 diff 證據並重算收據
   const result = verifyAudienceBriefRevision(x.f.root, x.f.ep)
   assert.equal(result.ok, false)
   assert.match(result.issues.join('\n'), /簽名契約/u)
+})
+
+// The app owns recording delivery; existing historical state must stay intact.
+test('Claude app writer skips legacy delivery before reviews and Notion access', async t => {
+  const f = fixture(t)
+  fs.writeFileSync(path.join(f.root, '..', '.podcast-local.json'), JSON.stringify({ recordingNotionWriter: 'claude-app' }))
+  f.write(`${f.job}/latest.json`, { schema_version: 'historic-receipt', status: 'REVIEWING' })
+  const before = fs.readFileSync(path.join(f.root, f.job, 'latest.json'))
+  const result = await runDeliveryJob({ ...f.options, workspaceRoot: undefined,
+    runner: async () => assert.fail('app writer must not purchase legacy review'),
+    notionClient: async () => assert.fail('app writer must not open Notion'),
+  })
+  assert.equal(result.status, 'SKIPPED')
+  assert.equal(result.reason, 'CLAUDE_APP_RECORDING_WRITER')
+  assert.deepEqual(fs.readFileSync(path.join(f.root, f.job, 'latest.json')), before)
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'writer-guard.json'))), result)
+  assert.equal(f.activity.acquisitions, 0)
+})
+
+test('Claude app writer leaves cards runnable in the existing production tick and check is read-only', async t => {
+  const f = fixture(t)
+  fs.writeFileSync(path.join(f.root, '..', '.podcast-local.json'), JSON.stringify({ recordingNotionWriter: 'claude-app' }))
+  const checked = await runDeliveryJob({ ...f.options, check: true })
+  assert.equal(checked.status, 'SKIPPED')
+  assert.equal(fs.existsSync(path.join(f.root, f.job, 'writer-guard.json')), false)
+  let cardRuns = 0
+  const tick = await productionTick({
+    delivery: () => runDeliveryJob(f.options),
+    cards: async () => { cardRuns++; return { status: 'CARDS_VERIFIED' } },
+  })
+  assert.equal(tick.delivery.status, 'SKIPPED')
+  assert.equal(tick.cards.status, 'CARDS_VERIFIED')
+  assert.equal(cardRuns, 1)
+  assert.equal(f.activity.models, 0)
+  assert.equal(f.activity.remoteWrites, 0)
+})
+
+test('invalid recording writer config stops delivery before any model or external write', async t => {
+  const f = fixture(t)
+  fs.writeFileSync(path.join(f.root, '..', '.podcast-local.json'), JSON.stringify({ recordingNotionWriter: 'claude-ap' }))
+  await assert.rejects(() => runDeliveryJob(f.options), /PODCAST_INVALID_RECORDING_NOTION_WRITER/u)
+  assert.equal(f.activity.models, 0)
+  assert.equal(f.activity.remoteWrites, 0)
 })

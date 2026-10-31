@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/qw2811569/jcv-podcast/podcast/data/scorecard-source-v1.schema.json",
+  "title": "Friday frozen scorecard source transfer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "episode", "air_date", "air_date_label", "forecast_window", "forecast_window_labels", "rest_day_baseline", "rest_day_baseline_label", "publication_state", "captured_at", "source_zip", "files"],
+  "properties": {
+    "schema": { "const": "podcast-scorecard-source/v1" },
+    "episode": { "type": "string", "pattern": "^EP[1-9][0-9]*$" },
+    "air_date": { "$ref": "#/$defs/date" },
+    "air_date_label": { "$ref": "#/$defs/label" },
+    "forecast_window": { "$ref": "#/$defs/window" },
+    "forecast_window_labels": { "type": "object", "additionalProperties": false, "required": ["start", "end"], "properties": { "start": { "$ref": "#/$defs/label" }, "end": { "$ref": "#/$defs/label" } } },
+    "rest_day_baseline": { "$ref": "#/$defs/date" },
+    "rest_day_baseline_label": { "$ref": "#/$defs/label" },
+    "publication_state": { "enum": ["UNPROVEN", "DECLARED_UNVERIFIED"] },
+    "captured_at": { "type": "string", "format": "date-time" },
+    "source_zip": { "type": "object", "additionalProperties": false, "required": ["filename", "sha256", "bytes"], "properties": { "filename": { "type": "string", "pattern": "\\.zip$" }, "sha256": { "$ref": "#/$defs/sha" }, "bytes": { "type": "integer", "minimum": 22 } } },
+    "files": { "type": "array", "minItems": 7, "items": { "type": "object", "additionalProperties": false, "required": ["source_path", "package_path", "bytes", "sha256", "install"], "properties": { "source_path": { "type": "string" }, "package_path": { "type": "string" }, "bytes": { "type": "integer", "minimum": 1 }, "sha256": { "$ref": "#/$defs/sha" }, "install": { "type": "boolean" } } } }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "label": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}\\((Mon|Tue|Wed|Thu|Fri|Sat|Sun)\\)$" },
+    "sha": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "window": { "type": "object", "additionalProperties": false, "required": ["start", "end"], "properties": { "start": { "$ref": "#/$defs/date" }, "end": { "$ref": "#/$defs/date" } } }
+  }
+}

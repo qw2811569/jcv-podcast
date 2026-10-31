@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Discover immutable draft originals using a paginated read-only Drive adapter.
+
+Adapter: metadata(id), raw(metadata), listing(folder_id, page_token=None).
+Listing returns files and next_page_token. Tests replay exact EP67 originals;
+synthetic declarations are NOT a native Claude producer witness. The native
+Apps adapter accepts only a schema-verified, strictly under-limit listing
+without incomplete flags; saturated/unknown listings STOP.
+No writer is invoked here. ready_receipts reports newly selected receipts;
+consumer acknowledgement / delivery recovery belongs to ticket 07.
+"""
+import sys
+sys.dont_write_bytecode = True
+import argparse, datetime, fcntl, hashlib, importlib.util, json, re
+from pathlib import Path
+
+OUTBOX_ID = '1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM'
+FOLDER = 'application/vnd.google-apps.folder'
+spec = importlib.util.spec_from_file_location('receive_drive_drafts', Path(__file__).with_name('receive-drive-drafts.py'))
+receiver = importlib.util.module_from_spec(spec); spec.loader.exec_module(receiver)
+
+
+def all_items(drive, folder):
+    rows = []; token = None; seen = set()
+    while True:
+        page = drive.listing(folder, page_token=token)
+        if not isinstance(page, dict) or not isinstance(page.get('files'), list):
+            raise ValueError('INVALID_LIST_PAGE')
+        rows.extend(page['files'])
+        token = page.get('next_page_token')
+        if not token:
+            if page.get('has_more') or page.get('incomplete') or page.get('nextPageToken'):
+                raise ValueError('INCOMPLETE_LISTING')
+            return rows
+        if not isinstance(token, str) or token in seen: raise ValueError('INVALID_OR_REPEATED_PAGE_TOKEN')
+        seen.add(token)
+
+
+def safe_path(path):
+    path = Path(path)
+    if not path.is_absolute() or '..' in path.parts or path.is_symlink() or any(p.is_symlink() for p in path.parents):
+        raise ValueError('UNSAFE_ROOT_OR_PATH')
+    return path
+
+
+def folder_matches(drive, row, title, parent):
+    meta = drive.metadata(row['id'])
+    return (meta.get('id') == row['id'] and meta.get('title') == title
+            and meta.get('mime_type') == FOLDER and parent in (meta.get('parent_ids') or []))
+
+
+def preserve(path, raw):
+    safe_path(path)
+    if path.exists():
+        if path.read_bytes() == raw: return True
+        conflict = path.with_name(path.stem+'-conflict-'+hashlib.sha256(raw).hexdigest()+path.suffix)
+        if not conflict.exists(): conflict.write_bytes(raw)
+        return False
+    with path.open('xb') as stream: stream.write(raw)
+    return True
+
+
+def declaration_valid(value, episode, revision):
+    if not isinstance(value, dict) or set(value) != {'episode','r','files','data_as_of'}: return False
+    if value['episode'] != episode or type(value['r']) is not int or value['r'] != revision: return False
+    files = value['files']
+    if not isinstance(files, dict) or set(files) != set(receiver.NAMES): return False
+    if any(not isinstance(i, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', i) for i in files.values()): return False
+    if len(set(files.values())) != 3: return False
+    date = value['data_as_of']
+    if not isinstance(date, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',date): return False
+    try: datetime.date.fromisoformat(date)
+    except ValueError: return False
+    return True
+
+
+def collect_revision(episode, revision, folder, output_root, drive):
+    rows = all_items(drive, folder['id'])
+    target = safe_path(Path(output_root)/episode/('r'+str(revision)))
+    target.mkdir(parents=True, exist_ok=True)
+    manifests = [r for r in rows if r.get('title') == 'delivery.json']
+    warnings = []; declaration = None; committed = len(manifests) == 1
+    if not committed: warnings.append('MISSING_OR_DUPLICATE_DELIVERY_MANIFEST')
+    for index, row in enumerate(manifests):
+        try:
+            meta = drive.metadata(row['id'])
+            if meta.get('id') != row['id']: raise ValueError('MANIFEST_ID_MISMATCH')
+            raw = drive.raw(meta)
+            path = target/('delivery.json' if index == 0 else 'delivery-extra-'+str(index)+'.json')
+            if not preserve(path, raw):
+                committed = False; warnings.append('IMMUTABLE_MANIFEST_CHANGED')
+            if folder['id'] not in (meta.get('parent_ids') or []) or meta.get('mime_type','').startswith('application/vnd.google-apps.'):
+                committed = False; warnings.append('MANIFEST_PARENT_OR_MIME_MISMATCH')
+            if index == 0: declaration = json.loads(raw.decode('utf-8'))
+        except Exception as error:
+            committed = False; warnings.append('MANIFEST_READ_ERROR:'+type(error).__name__)
+    valid = committed and declaration_valid(declaration, episode, revision)
+    if not valid: warnings.append('MANIFEST_NOT_VALID_FOR_THIS_EPISODE_AND_REVISION')
+    declared_files = declaration.get('files', {}) if isinstance(declaration, dict) else {}
+    if not isinstance(declared_files, dict): declared_files = {}
+    ids = {name: ident for name,ident in declared_files.items() if name in receiver.NAMES
+           and isinstance(ident,str) and re.fullmatch(r'[A-Za-z0-9_-]+',ident)}
+    if not manifests:
+        # Preserve uncommitted originals without claiming a three-ID delivery.
+        for name in receiver.NAMES:
+            candidates = [r['id'] for r in rows if r.get('title') == name]
+            if len(candidates) == 1: ids[name] = candidates[0]
+    target, receipt = receiver.receive(episode, ids, output_root, drive, folder['id'], resume_target=target)
+    receipt.update(revision=revision, data_as_of=declaration.get('data_as_of') if isinstance(declaration,dict) else None,
+                   commit_present=committed, declaration_valid=valid)
+    receipt['revision_listing'] = {'folder_id':folder['id'], 'files':rows, 'fully_paginated':True}
+    parents_valid = all(folder['id'] in (row.get('parent_ids') or []) for row in receipt['files'])
+    receipt['complete'] = bool(receipt['complete'] and valid and parents_valid)
+    if not parents_valid: warnings.append('CROSS_REVISION_DRAFT_PARENT')
+    receipt['warnings'].extend(warnings)
+    receiver.save_json(target/'receipt.json',receipt)
+    (target/'warnings.md').write_text('# 收件警告（不擋已收候選稿）\n\n'+'\n'.join('- '+w for w in receipt['warnings'])+'\n')
+    return dict(revision=revision,complete=receipt['complete'],missing=receipt['missing'],
+                warnings=receipt['warnings'],receipt=str(target/'receipt.json'))
+
+
+def _discover(episode, output_root, state_root, drive):
+    state_path = safe_path(state_root/(episode+'.json'))
+    previous = json.loads(state_path.read_text()) if state_path.exists() else {}
+    if previous and previous.get('output_root') != str(output_root): raise ValueError('STATE_OUTPUT_ROOT_MISMATCH')
+    result = dict(episode=episode,output_root=str(output_root),revisions=[],warnings=[],latest_seen_revision=None,
+                  latest_complete_revision=None,selected_revision=None,selected_is_latest_seen=False,
+                  ready_receipts=[],notionWrites=0,canonicalWrites=0,registryWrites=0)
+    episodes = [r for r in all_items(drive,OUTBOX_ID) if r.get('title') == episode]
+    if len(episodes) != 1:
+        result['warnings'].append('EPISODE_FOLDER_MISSING_OR_AMBIGUOUS')
+    elif not folder_matches(drive,episodes[0],episode,OUTBOX_ID):
+        result['warnings'].append('EPISODE_FOLDER_NOT_ANCHORED_TO_FIXED_OUTBOX')
+    else:
+        revisions = {}
+        for row in all_items(drive,episodes[0]['id']):
+            match = re.fullmatch(r'r(0|[1-9]\d*)',row.get('title',''))
+            if match: revisions.setdefault(int(match[1]),[]).append(row)
+        if revisions: result['latest_seen_revision'] = max(revisions)
+        ambiguous = False
+        for revision, folders in sorted(revisions.items()):
+            if len(folders) != 1 or not folder_matches(drive,folders[0],'r'+str(revision),episodes[0]['id']):
+                ambiguous = True; result['warnings'].append('REVISION_FOLDER_AMBIGUOUS_OR_WRONG_PARENT:r'+str(revision)); continue
+            record = collect_revision(episode,revision,folders[0],output_root,drive)
+            result['revisions'].append(record)
+            if record['warnings']: result['warnings'].append('r'+str(revision)+': '+ '; '.join(record['warnings']))
+        complete = [r for r in result['revisions'] if r['complete']]
+        if complete:
+            latest = max(complete,key=lambda r:r['revision'])
+            result['latest_complete_revision'] = latest['revision']
+            if not ambiguous:
+                result['selected_revision'] = latest['revision']
+                result['ready_receipts'] = [latest['receipt']]
+    result['selected_is_latest_seen'] = result['selected_revision'] is not None and result['selected_revision'] == result['latest_seen_revision']
+    result['selection_reason'] = 'LATEST_COMPLETE' if result['selected_is_latest_seen'] else ('OLDER_COMPLETE_NEWER_INCOMPLETE' if result['selected_revision'] is not None else 'NO_UNAMBIGUOUS_COMPLETE_REVISION')
+    emitted = previous.get('emitted_signatures',[])
+    if result['ready_receipts']:
+        selected = json.loads(Path(result['ready_receipts'][0]).read_text())
+        signature = hashlib.sha256(json.dumps([result['selected_revision'], [(r['name'],r['driveId'],r['sha256']) for r in selected['files']]],sort_keys=True).encode()).hexdigest()
+        if signature in emitted: result['ready_receipts'] = []
+        else: emitted.append(signature)
+    result['emitted_signatures'] = emitted
+    receiver.save_json(state_path,result)
+    return result
+
+
+def discover(episode, output_root, state_root, drive):
+    if not re.fullmatch(r'ep[1-9]\d*',episode): raise ValueError('INVALID_EPISODE')
+    output_root = safe_path(output_root); state_root = safe_path(state_root)
+    state_root.mkdir(parents=True,exist_ok=True)
+    lock_path = safe_path(state_root/(episode+'.lock'))
+    with lock_path.open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        return _discover(episode,output_root,state_root,drive)
+
+
+def main(argv=None, drive=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--episode',required=True)
+    parser.add_argument('--output-root',required=True,type=Path)
+    parser.add_argument('--state-root',required=True,type=Path)
+    args = parser.parse_args(argv)
+    owned = drive is None
+    try:
+        if owned:
+            adapter_spec = importlib.util.spec_from_file_location('drive_native_adapter', Path(__file__).parent/'lib/drive-native-adapter.py')
+            adapter = importlib.util.module_from_spec(adapter_spec); adapter_spec.loader.exec_module(adapter)
+            drive = adapter.NativeDrive()
+        print(json.dumps(discover(args.episode,args.output_root,args.state_root,drive),ensure_ascii=False))
+        return 0
+    except Exception as error:
+        print(json.dumps({'status':'STOPPED','error':str(error),'kind':type(error).__name__}))
+        return 2
+    finally:
+        if owned and drive is not None: drive.close()
+
+
+if __name__ == '__main__': sys.exit(main())

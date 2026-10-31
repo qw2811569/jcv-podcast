@@ -28,3 +28,10 @@ export function resolveEnvFile(podcastDir, { env = process.env } = {}) {
   const config = readLocalConfiguration(podcastDir)
   return absolute(env.PODCAST_ENV_FILE || config.envFile || path.join(path.resolve(podcastDir, '..'), '.env.local'), 'ENV_FILE')
 }
+
+// Same host-local, production SHA-pinned config used by workspace/env routing.
+export function recordingNotionWriter(podcastDir) {
+  const value = readLocalConfiguration(podcastDir).recordingNotionWriter ?? 'legacy'
+  if (!['legacy', 'claude-app'].includes(value)) throw Error('PODCAST_INVALID_RECORDING_NOTION_WRITER')
+  return value
+}

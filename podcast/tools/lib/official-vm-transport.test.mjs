@@ -145,3 +145,30 @@ test('遠端收到非 2xx 或半截 JSON 時只回錯誤，不輸出可被誤收
     assert.equal(fakeProcess.exitCode, 1)
   }
 })
+
+test('正式機 TPEx 備援直接用本機 Node，不 SSH 回自己；保留官方 raw provenance', async () => {
+  for (const hostname of ['jcv-dev', 'jcv-dev.asia-east1-b.c.jcv-dev-joyce-20260605.internal']) {
+    const actual = await fetchViaOfficialRelay(officialUrl, { hostname, run: async (file, args, options) => {
+      assert.equal(file, process.execPath)
+      assert.equal(args[0], '-e')
+      assert.equal(args.length, 2)
+      assert.equal(options.timeout, 105000)
+      assert.equal(options.maxBuffer, 32 * 1024 * 1024)
+      let output = ''
+      await vm.runInNewContext(args[1], {
+        Buffer, Date,
+        AbortSignal: { timeout: ms => { assert.equal(ms, 90000); return 'bounded' } },
+        fetch: async (url, options) => {
+          assert.equal(url, officialUrl)
+          assert.equal(options.redirect, 'error')
+          return { ok: true, text: async () => body }
+        },
+        process: { stdout: { write: value => { output += value } }, stderr: { write: value => { throw Error(value) } } },
+      })
+      return { stdout: output }
+    } })
+    assert.deepEqual(actual.json, payload)
+    assert.equal(actual.provenance.transport, 'local:jcv-dev')
+    assert.equal(actual.provenance.response_sha256, crypto.createHash('sha256').update(body).digest('hex'))
+  }
+})

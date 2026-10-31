@@ -1,4 +1,4 @@
-# 寫稿入口交換區與三原件交付契約（0.5.0）
+# 寫稿入口交換區與三原件交付契約（0.7.0）
 
 狀態：Drive 原檔往返已實測兩個方向——2026-10-28 VM 上傳、雲端 Claude 讀回 SHA 相同；2026-10-29 雲端 Claude 上傳、VM 讀回 SHA 相同。VM 自動備料（DT1）與自動收件（DT3）的程式尚未實作；在那之前由主控手動備料與收件，交換區與交件方式不變。
 
@@ -18,6 +18,7 @@ Drive 裡另有一個同名資料夾 `inbox`（`1VU0wOKFfaPaPNpw1IZ3250recfAehno
   inbox/
     session-packet.json          五欄，見下
     START-HERE-<episode>.md 等   當集說明與原件（來源包、對帳單、前集實錄…）
+    market-narrative/            當週盤後分析與最新週評（非凍結行情）
   method/
     editorial-method.md、voice-profile-奎叔.md、voice-lexicon-奎叔.md、
     audience-and-tone.md、pre-write-transcript-review.md …
@@ -57,8 +58,10 @@ Drive 裡另有一個同名資料夾 `inbox`（`1VU0wOKFfaPaPNpw1IZ3250recfAehno
 ## 交件回報與收件
 
 - 交件後回報三個檔名、各自的 Drive 檔案 ID 與 `outbox/<episode>/r<N>/` 位置。
-- 程式依回報的檔案 ID 下載原 bytes，收到後才記雜湊、保存原檔、產生警告；另對該 `r<N>/` 列一次清單做對照，不一致只出警告。
+- 程式依回報的檔案 ID 下載原 bytes，收到後才記雜湊、保存原檔、產生警告；另對該 `r<N>/` 列一次清單做對照，不一致只出警告。程式不寫 Notion 節目頁。
 - 缺件不擋已收到、可以單獨交付的稿；沒交的檔不能記成已交。機械檢查只出警告，錄不錄由本人讀稿決定。
+- Claude app 以數值最大且三稿完整的輪次更新同一 Notion 頁受管理正文，保留頁尾圖卡與本人新增內容；更新與讀回結果須和三 ID 同輪。晚到完整 `r3` 要取代舊完整 `r0`，較新 partial 不能混輪或標完整。未知寫入先讀回；Notion 失敗照實回報，不把收件當頁面完成。
+- 清單或 `delivery.json` 交付失敗時，沿 0.5.0 三 ID 對話 fallback；三原檔可讀即可回報三個 ID，缺哪檔就明列缺件，不造完整清單。
 
 ## 目前凍結（不使用、不檢查）
 

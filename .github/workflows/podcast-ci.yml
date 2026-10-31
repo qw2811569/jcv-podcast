@@ -7,6 +7,7 @@ on:
   push:
     branches: [main, migration/podcast-standalone-20261007]
     paths:
+      - 'deploy/**'
       - 'podcast/tools/**'
       - 'podcast/tests/**'
       - 'scripts/ci/**'
@@ -15,6 +16,7 @@ on:
       - '.github/workflows/podcast-ci.yml'
   pull_request:
     paths:
+      - 'deploy/**'
       - 'podcast/tools/**'
       - 'podcast/tests/**'
       - 'scripts/ci/**'
@@ -56,7 +58,30 @@ jobs:
           test_biaotai_official_fetcher_transport test_biaotai_flow_cache test_biaotai_policy_ledger
           test_fetch_us_market test_pre_spike_chip_study
           test_public_release_context test_q2_provenance_parity
+          test_drive_receive_runtime
           test_scan_biaotai_quadrants test_scan_biaotai_returns
         working-directory: podcast/tests
+      - name: Runtime manifest closure and manifest-only lane verification
+        run: python3 podcast/tools/runtime-manifest.test.py
+      - name: Claude app deadline writer guard regression
+        env:
+          PODCAST_WORKSPACE_ROOT: ${{ runner.temp }}/p3-no-model-workspace
+        run: node --test --test-name-pattern='Claude app writer deadline' podcast/tools/podcast-recording-deadline.test.mjs
+      - name: Claude app recording writer guard regressions
+        run: >-
+          node --test --test-name-pattern='Claude app writer|invalid recording writer'
+          podcast/tools/run-podcast-author-job.test.mjs
+          podcast/tools/run-podcast-delivery-job.test.mjs
+      - name: Hermetic Drive candidate originals and prior Friday lookup
+        run: |
+          node --test podcast/tools/drive-candidate-delivery.test.mjs podcast/tools/drive-candidate-diagnostics.test.mjs podcast/tools/lib/official-vm-transport.test.mjs podcast/tools/official-transport-integration.test.mjs
+          node --test --test-name-pattern='tools/ 裡沒有別處自己用' podcast/tools/lib/previous-friday.test.mjs
+      - name: EP68 Drive packet readiness regressions
+        run: |
+          node --test podcast/tools/drive-session.test.mjs
+          python3 podcast/tools/wait-drive-session.test.py
+          python3 podcast/tools/receive-drive-drafts.test.py
+          python3 podcast/tools/drive-cycle.test.py
+          python3 podcast/tools/install-drive-feed.test.py
       - name: P3 CI admission guards
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'

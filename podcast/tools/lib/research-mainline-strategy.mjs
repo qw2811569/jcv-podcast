@@ -269,6 +269,7 @@ export function parseResearchMainlineTradingCalendar(raw) {
     else if (/放假|休市|無交易|補假/u.test(`${name} ${row.Description}`)) target = closed
     else fail(`${label} ${iso}「${name}」無法判定交易或休市；不得猜`)
     if ((target === trading ? closed : trading).has(iso)) fail(`trading calendar ${iso} 同時被標成交易與休市`)
+    if (target.has(iso)) fail(`trading calendar ${iso} 重複列示；須核官方公告版本`)
     target.add(iso)
     years.add(Number(iso.slice(0, 4)))
   }
