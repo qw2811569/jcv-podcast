@@ -1,0 +1,163 @@
+{
+  "zip_sha256": "eb01ac253a8256945fc49cdb36b03c4f96e8cf7b22786a29bacf098c813b68ea",
+  "manifest_sha256": "6c39008a7d66be8724dced3cf160981bd2054bffc8607e2275a97560b4b6ec29",
+  "verified_png_count": 39,
+  "checks": [
+    {
+      "path": "每週台股大小事/EP66-每週台股大小事-01.png",
+      "sha256": "adb42d993777e3c4e5aafe99039683dbfa4a23efd0d0500016ca157b2c3a11a9"
+    },
+    {
+      "path": "每週台股大小事/EP66-每週台股大小事-01-240.png",
+      "sha256": "211e022c37caca3c42a6cda52966be2861769feabad1aa3bfc13723fe919b440"
+    },
+    {
+      "path": "每週台股大小事/EP66-每週台股大小事-02.png",
+      "sha256": "19c941705e5ea9d7b937ad916d4da196ebeee1d70301a33940762d54751a23e0"
+    },
+    {
+      "path": "每週台股大小事/EP66-每週台股大小事-02-240.png",
+      "sha256": "8b0e619549a1cc677f1f5630a33c45a376e0d3d34ddf98e8cedf4236021d0315"
+    },
+    {
+      "path": "每週台股大小事/EP66-每週台股大小事-03.png",
+      "sha256": "282d780e97c963ede89ea3a796a67ab232b5f7706196afe1d6dd0d79d0d7ad1f"
+    },
+    {
+      "path": "每週台股大小事/EP66-每週台股大小事-03-240.png",
+      "sha256": "3fe3e9d0a85c6fd82484e898fd64a00d8fe0411dbd131bc0901258e72c772cce"
+    },
+    {
+      "path": "每週台股大小事/EP66-每週台股大小事-04.png",
+      "sha256": "4cdfe41317855707eca6e88b9acd529414c609051a0435b0e386bfd283002318"
+    },
+    {
+      "path": "每週台股大小事/EP66-每週台股大小事-04-240.png",
+      "sha256": "9355b6ec099516f234a476cbbcd326de1e718a74735acde59d3c2fdbdbac2d0f"
+    },
+    {
+      "path": "每週台股大小事/EP66-每週台股大小事-05.png",
+      "sha256": "2ebfc3688c564cf39f1e39fdbd959de9f41fd13903fb1c60274a7b09d0417bb9"
+    },
+    {
+      "path": "每週台股大小事/EP66-每週台股大小事-05-240.png",
+      "sha256": "efdac3096d6a6f7a72380048f90464c9bb90eb5859a42e6f6a8ad022009c652e"
+    },
+    {
+      "path": "每週台股大小事/EP66-每週台股大小事-06.png",
+      "sha256": "3c0981bb196782847dc6e07fdc63cd5d13d1c8fcf03b942515cf5f252a814bdc"
+    },
+    {
+      "path": "每週台股大小事/EP66-每週台股大小事-06-240.png",
+      "sha256": "70afe5ce59133eeeba46bdcd988420f7ac0269aa5545860f86fbb48770012d6c"
+    },
+    {
+      "path": "大小事後來呢/EP66-大小事後來呢-01.png",
+      "sha256": "5c6c411d764df38491f3cc6ad96c416bbac6126327c86b66d5724dc95e292e18"
+    },
+    {
+      "path": "大小事後來呢/EP66-大小事後來呢-01-240.png",
+      "sha256": "36199fe76820500b784fb3e557bf7b59ce580dcb6a87548e38ec00db8426d09c"
+    },
+    {
+      "path": "大小事後來呢/EP66-大小事後來呢-02.png",
+      "sha256": "c766be0a8041ae5d627808eff49ca83f2c250d4c61386cb510aeae0ffbad7b0d"
+    },
+    {
+      "path": "大小事後來呢/EP66-大小事後來呢-02-240.png",
+      "sha256": "3eacedcf9f19295f8a602cd17ef27569324c0733d0d0d09e087f4cb8909fd184"
+    },
+    {
+      "path": "大小事後來呢/EP66-大小事後來呢-03.png",
+      "sha256": "c783b01ee73153b80e2a859d9be493111de39225a0cadc7b7bab2f268f4ca2f8"
+    },
+    {
+      "path": "大小事後來呢/EP66-大小事後來呢-03-240.png",
+      "sha256": "120c7368cd0129f76463800cc6bacd759e83830e86c2944cc57d14dbb451efc8"
+    },
+    {
+      "path": "大小事後來呢/EP66-大小事後來呢-04.png",
+      "sha256": "fb55f68920089dc67d8d79c80c0575390666106671d8c57d3a01041f4f5547ba"
+    },
+    {
+      "path": "大小事後來呢/EP66-大小事後來呢-04-240.png",
+      "sha256": "54b9eefddfd2aaf9a415f25a78207628097996c932e293fdc5571f5ee0c34eac"
+    },
+    {
+      "path": "電源專題/EP66-電源專題-01.png",
+      "sha256": "c165b5a97a8113e20b5563f21f2bf3a6fc018062f3c7ca35500abc35844cd8df"
+    },
+    {
+      "path": "電源專題/EP66-電源專題-01-240.png",
+      "sha256": "13c681bb78028bb173dc411c94628e582a3bf65dd146b1d7ebd231cca3d33ae7"
+    },
+    {
+      "path": "電源專題/EP66-電源專題-02.png",
+      "sha256": "2852580dbed274ac1307cde7bdb219898f9cc470897ec6534b599a745a3dd864"
+    },
+    {
+      "path": "電源專題/EP66-電源專題-02-240.png",
+      "sha256": "e47133a9b3cd9c00e91591ff66679c47908a0a87f884246aef68485df76406db"
+    },
+    {
+      "path": "電源專題/EP66-電源專題-03.png",
+      "sha256": "8795b15e6803334736a33cbdced2d1b28177fc14ab7b3fb24390bb90c3f04187"
+    },
+    {
+      "path": "電源專題/EP66-電源專題-03-240.png",
+      "sha256": "1b47567d50bb4cdb031fda6d3a64267e3a87b8edcea701036f95b8da95f32b4e"
+    },
+    {
+      "path": "電源專題/EP66-電源專題-04.png",
+      "sha256": "1822d5bbf5b11f17db5af1d7ed2890c31d1b18cba32e956b01561a0af2ac547c"
+    },
+    {
+      "path": "電源專題/EP66-電源專題-04-240.png",
+      "sha256": "45656b467bfa077c2a021d35aab0a169aa87859ed0d849498f81332ca52df4e0"
+    },
+    {
+      "path": "電源專題/EP66-電源專題-05.png",
+      "sha256": "c73ff836bf4cf07f46d63b9a34a53c574c230339dbb4e67f800d97ec9a09382e"
+    },
+    {
+      "path": "電源專題/EP66-電源專題-05-240.png",
+      "sha256": "339a50bc4666455afa3b3ee6e43eb41da81bae14660eba8c3282e77592b34177"
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-01-封面.png",
+      "sha256": "31a8186131dcdcd3cc31242b71a94cb97ec674f24b5cba45e5c8eee4d1c1cac8"
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-01-封面-240.png",
+      "sha256": "167f5f6535e610bca94c9de41a5605bf44b6c20f0ff65ad132ae2a596c244dee"
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-02-上週開獎.png",
+      "sha256": "e80a71a2ff4f53205a1e274423ab28ca4ca16cdafcb3234118c741b80daa35d3"
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-02-上週開獎-240.png",
+      "sha256": "030e133fccca9e778f158584194d4b0bdf31e4e98e237431ef7d29d6c8764acc"
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-03-籌碼矩陣.png",
+      "sha256": "bedbeec23c8e9a4c2c724110431d0f2677674e6bb8b0bd0dcafadf69ba06761c"
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-03-籌碼矩陣-240.png",
+      "sha256": "3d913731d3cbf6e2324d787e6874c890f52ba95fca4e89573d3886985b5917b1"
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-04-排行.png",
+      "sha256": "2dd3edfc23647d1614d3939413ef4d9a06f7b9fdc4a4000c1eed423437f09d2c"
+    },
+    {
+      "path": "下週族群風向/EP66-下週族群風向-04-排行-240.png",
+      "sha256": "b2ebc2b881a372af23bf85ed984c899ffc25f75217c19f9d44457c7fcd693b10"
+    },
+    {
+      "path": "EP66-圖卡總覽.html",
+      "sha256": "748fd49deb0ec27c3b9bf9f2090e449a461ddf2f0c7aa31dc28cf0e6c0bd1536"
+    }
+  ]
+}
