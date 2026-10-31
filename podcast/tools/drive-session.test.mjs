@@ -7,7 +7,7 @@ import { buildSession, validatePacket, sha, INBOX, DRYRUN, PACKET_ID } from './p
 const packet = { episode: 'ep68', air_date: '2026-10-30', slot: 'fri', data_as_of: '2026-10-30', phase: 'writing' }
 function snapshot() {
   const entry = { air_date: packet.air_date, slot_type: 'fri', status: 'in_production' }
-  const registry = { active_episode: 'ep68', episodes: { ep68: entry, ep66: { air_date: '2026-10-23', slot_type: 'fri', status: 'published' } } }
+  const registry = { active_episode: 'ep68', episodes: { ep68: entry, ep66: { episode: 66, air_date: '2026-10-23', slot_type: 'fri', status: 'published' } } }
   const originals = {
     'episode-registry.json': registry,
     'ep68/editorial-intake-sources/research/research-news.json': { episode: 'ep68', as_of_date: '2026-10-30', articles: [] },
@@ -216,4 +216,16 @@ test('an existing brief with no required inputs cannot ship unbound research at 
   assert.equal(run(s).status, 'NOT_READY')
   const result = run(s, { deadlineReached: true })
   assert.equal(result.status, 'STOPPED'); assert.equal(result.bound_input_count, 0); assert.equal(result.core_ready, false)
+})
+
+// The prior Friday is a registry identity, never a row-order tie breaker.
+test('Friday packet rejects ambiguous prior Friday instead of choosing registry row order', () => {
+  const s = snapshot()
+  const registryRow = s.files.find(row => row.path === 'episode-registry.json')
+  const registry = JSON.parse(Buffer.from(registryRow.base64, 'base64'))
+  registry.episodes.ep66.episode = 66
+  registry.episodes.ep65 = { ...registry.episodes.ep66, episode: 65 }
+  const raw = Buffer.from(JSON.stringify(registry))
+  Object.assign(registryRow, { base64: raw.toString('base64'), bytes: raw.length, sha256: sha(raw) })
+  assert.throws(() => run(s), /上一個週五.*同一天/)
 })

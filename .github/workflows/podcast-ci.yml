@@ -64,6 +64,10 @@ jobs:
           node --test --test-name-pattern='Claude app writer|invalid recording writer'
           podcast/tools/run-podcast-author-job.test.mjs
           podcast/tools/run-podcast-delivery-job.test.mjs
+      - name: Hermetic Drive candidate originals and prior Friday lookup
+        run: |
+          node --test podcast/tools/drive-candidate-delivery.test.mjs podcast/tools/drive-candidate-diagnostics.test.mjs podcast/tools/lib/official-vm-transport.test.mjs podcast/tools/official-transport-integration.test.mjs
+          node --test --test-name-pattern='tools/ 裡沒有別處自己用' podcast/tools/lib/previous-friday.test.mjs
       - name: EP68 Drive packet readiness regressions
         run: |
           node --test podcast/tools/drive-session.test.mjs

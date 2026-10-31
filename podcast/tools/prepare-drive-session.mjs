@@ -4,6 +4,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
+import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
@@ -122,10 +123,12 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
       const value = readJson(`${episode}/${name}`)
       if (!value || (value.episode && value.episode !== episode)) otherGaps.push(`${episode}/${name}: missing/episode mismatch`)
     }
-    const prior = Object.entries(registry.episodes).filter(([, e]) => e.slot_type === 'fri' && e.air_date < entry.air_date && e.status !== 'cancelled').sort((a, b) => b[1].air_date.localeCompare(a[1].air_date))[0]
-    if (!prior || prior[1].status !== 'published') otherGaps.push('previous Friday publication not established')
+    const resolution = resolvePriorFriday(registry.episodes, { airDate: entry.air_date, episode: Number(episode.slice(2)) })
+    if (resolution.ambiguous) throw Error(ambiguousPriorFridayMessage(resolution.ambiguous))
+    const prior = resolution.prior
+    if (!prior || prior.entry.status !== 'published') otherGaps.push('previous Friday publication not established')
     if (prior) for (const name of ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']) {
-      if (!files.has(`${prior[0]}/${name}`)) otherGaps.push(`${prior[0]}/${name}: missing`)
+      if (!files.has(`${prior.episodeArg}/${name}`)) otherGaps.push(`${prior.episodeArg}/${name}: missing`)
     }
   }
   // Preserve exact collector omissions, including capacity limits and unbound context.

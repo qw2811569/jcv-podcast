@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { diagnoseDriveCandidate } from './lib/drive-candidate-diagnostics.mjs'
 
 const fixture = process.env.P3_DRIVE_CANDIDATE_FIXTURE_ROOT
-  ?? fileURLToPath(new URL('../review/drive-writing/ep67/20261028T130300Z', import.meta.url))
+  ?? fileURLToPath(new URL('./fixtures/drive-candidate/ep67', import.meta.url))
 const sha = value => crypto.createHash('sha256').update(value).digest('hex')
 function candidate(t) {
   const podcastDir = fs.mkdtempSync(path.join(os.tmpdir(), 'p3-10-'))

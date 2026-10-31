@@ -827,7 +827,7 @@
     },
     {
       "path": "podcast/tools/lib/official-vm-transport.mjs",
-      "sha256": "b9ae53315a10e6b4161c616a31b7c04fd1c380eac6908531f6510236531a1f2a"
+      "sha256": "aaf723307070b2eefa162e38e93a1143dfa7ce545b543f4be1df55c1d044c78b"
     },
     {
       "path": "podcast/tools/lib/ordinary-share.mjs",
