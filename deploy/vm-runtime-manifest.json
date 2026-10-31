@@ -1003,7 +1003,7 @@
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
-      "sha256": "c5d40debe864cd98d18a31be9f9f9b6d31f88ae3f18f4ff75a5bbfcc969f7351"
+      "sha256": "c39c9407bef65fb45d9bcd46b046509e8c44599abc39b29bffe2aa9fdc9238eb"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1763,7 +1763,7 @@
     },
     {
       "path": "podcast/tools/verify-published-calls.mjs",
-      "sha256": "40f45ae17bf5abf6eff26c3df639ef8e6ce577913308b412f26ea3905dcec6c3"
+      "sha256": "91135ed141533e85c60a79b99202a44ed401acef777c48d8b942c0d511e149ee"
     },
     {
       "path": "podcast/tools/verify-shared-research.mjs",

@@ -15,10 +15,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
-if (process.argv.includes('--source') || (() => {
-  const file = path.resolve(import.meta.dirname, '..', process.argv[2] ?? '', 'published-calls.json')
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')).source === 'owner-ruled-card' } catch { return false }
-})()) {
+if (process.argv.includes('--source')) {
   try {
     const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
     verifyOwnerRuledCard(path.resolve(import.meta.dirname, '..'), process.argv.slice(2))
