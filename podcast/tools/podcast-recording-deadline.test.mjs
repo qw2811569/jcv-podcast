@@ -629,3 +629,38 @@ test('H2：補產回失敗但已寫出半套 JSON：當作沒有早版，不叫�
   assert.equal(fs.existsSync(fallbackFile(fx.root, 'receipt.json')), false)
   assert.equal(fs.readFileSync(fallbackFile(fx.root, 'fallback-draft.md'), 'utf8'), 'older draft\n')
 })
+
+test('Claude app writer deadline waits and dedupes without fallback, guard or canonical mutation', async t => {
+  const dir = fixture(t)
+  // The fixture podcast directory needs its own repository, never the shared /tmp config.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deadline-app-repo-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const podcastDir = path.join(root, 'podcast')
+  fs.cpSync(dir, podcastDir, { recursive: true })
+  fs.writeFileSync(path.join(root, '.podcast-local.json'), JSON.stringify({ recordingNotionWriter: 'claude-app' }))
+  const { notifyLaneResult } = await import('./lib/production-notify.mjs')
+  const messages = []
+  const forbidden = () => { throw Error('app deadline must not enter fallback') }
+  const d = { recordingReady: () => false, runModel: forbidden, acquire: forbidden, biaotai: forbidden,
+    checkInputs: forbidden, checkDraft: forbidden,
+    notify: args => notifyLaneResult({ ...args, transport: message => { messages.push(message); return { outcome: 'sent' } }, secondaries: [] }) }
+  const checked = await runDeadline({ podcastDir, now: fridayEvening, check: true, deps: d })
+  assert.equal(checked.read_only, true)
+  assert.equal(messages.length, 0)
+  assert.equal(fs.existsSync(path.join(podcastDir, 'data')), false)
+  const first = await runDeadline({ podcastDir, now: fridayEvening, deps: d })
+  const second = await runDeadline({ podcastDir, now: new Date('2026-10-02T10:15:00Z'), deps: d })
+  assert.equal(first.status, 'SKIPPED')
+  assert.equal(first.waiting_status, 'WAITING_CLAUDE_APP_CANDIDATE')
+  assert.equal(second.notification.action, 'deduped')
+  assert.equal(messages.length, 1)
+  assert.match(JSON.stringify(messages[0]), /截止時仍未收到 Claude app 候選稿/u)
+  assert.equal(fs.existsSync(path.join(podcastDir, 'ep60/fallback')), false)
+  const receipt = JSON.parse(fs.readFileSync(path.join(podcastDir, 'data/recording-deadline/ep60/writer-guard.json')))
+  assert.equal(receipt.status, 'SKIPPED')
+  assert.equal(receipt.writer, 'claude-app')
+  assert.equal((await runDeadline({ podcastDir, now: fridayEvening, deps: { ...d, recordingReady: () => true } })).status, 'NORMAL_LANE_READY')
+  assert.equal(messages.length, 1)
+  fs.writeFileSync(path.join(root, '.podcast-local.json'), JSON.stringify({ recordingNotionWriter: 'typo' }))
+  await assert.rejects(runDeadline({ podcastDir, now: fridayEvening, deps: d }), /PODCAST_INVALID_RECORDING_NOTION_WRITER/)
+})

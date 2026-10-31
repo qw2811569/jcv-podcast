@@ -46,6 +46,11 @@ export function classifyLaneResult(lane, result = {}) {
   }
   // 錄音截止備援（podcast-recording-deadline.mjs）：正常 lane 截止點沒交稿，備援稿寫好或失敗都要讓本人知道。
   if (lane === 'deadline') {
+    if (status === 'SKIPPED' && result.waiting_status === 'WAITING_CLAUDE_APP_CANDIDATE') {
+      return { lane, episode, status: result.waiting_status, kind: 'blocked', owner: 'Claude app',
+        missing: ['截止時仍未收到 Claude app 候選稿'],
+        next: 'Claude app 完成候選稿並交回 Drive；沿既有收件、主筆採用與錄前檢查接續。' }
+    }
     if (status === 'FALLBACK_DRAFT_WRITTEN') {
       return { lane, episode, status, kind: 'blocked', owner: 'Code（未雙審備援稿）',
         missing: list([`正常 lane 未交可錄稿；備援稿：${result.draft}`, ...(result.missing_materials ?? []).map((rel) => `缺原料：${rel}`)]),

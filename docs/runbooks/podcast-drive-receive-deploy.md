@@ -14,7 +14,7 @@
 
 ## 候選稿接回錄音關卡（PR #53 rework，source only）
 
-`DELIVERED` 的 `recording_handoff.status=CANDIDATE_ONLY` 只表示原稿收件，`state_path` 指向同輪候選狀態。候選原檔留在 `drive-candidates/epN/rN/`；主筆、Code 與原 delivery job 仍須用原 brief／staged 做同版互審與 canonical 採用，不由 receiver 複製稿件或偽造雙簽。採用後在該工作根執行：
+`DELIVERED` 的 `recording_handoff.status=CANDIDATE_ONLY` 只表示原稿收件，`state_path` 指向同輪候選狀態。候選原檔留在 `drive-candidates/epN/rN/`；主筆、Code 仍須用原 brief／staged 做同版互審與 canonical 採用；claude-app 模式會跳過原 delivery job，現行沒有收件後自動採用接線（見 `podcast-recording-writer-guard.md` Codex-44段），不由 receiver 複製稿件或偽造雙簽。採用後在該工作根執行：
 
 ```bash
 node podcast/tools/check-drive-candidate-handoff.mjs \
@@ -39,7 +39,7 @@ node podcast/tools/check-drive-candidate-handoff.mjs \
 | lock_path | /home/chenkuichen/app/jcv-podcast/podcast/data/drive-receive.lock |
 | node_binary | /home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node |
 
-Contract、兩個 units、adapter/client/tick，以及 #49 的 discover/receive/07/08/10 都納入 `deploy/vm-runtime-manifest.json`。PR #53 rework 再納入候選交接 CLI／核對模組並更新 delivery pin；目前 Manifest 共 413 檔。舊版 23 個 pin 新增／更新的歷史紀錄包含 11 個原 manifest 落後於 #49 Git source 的既有檔，當時只校正 hash，未修改那些程式。`PODCAST_VM_MANIFEST_SHA256` seal manifest bytes；`PODCAST_VM_CONFIG_SHA256` seal 正式機自己的 `.podcast-local.json`。不要把開發機設定或憑證搬過去。
+Contract、兩個 units、adapter/client/tick，以及 #49 的 discover/receive/07/08/10 都納入 `deploy/vm-runtime-manifest.json`。PR #53 rework 再納入候選交接 CLI／核對模組並更新 delivery pin；當時 Manifest 共 413 檔；Codex-44 候選清單與閉包以 `podcast-runtime-closure.md` 為準。舊版 23 個 pin 新增／更新的歷史紀錄包含 11 個原 manifest 落後於 #49 Git source 的既有檔，當時只校正 hash，未修改那些程式。`PODCAST_VM_MANIFEST_SHA256` seal manifest bytes；`PODCAST_VM_CONFIG_SHA256` seal 正式機自己的 `.podcast-local.json`。不要把開發機設定或憑證搬過去。
 
 新 service 要求 `/home/chenkuichen/.config/jcv-podcast/drive-receive-pins.env`（部署當時產生，非本票寫入），只含兩個非秘密 SHA256。啟動逐檔核 manifest、contract membership/source hash、execution root、mode/writerHost/config SHA 與 GCP metadata，再容許任何 Drive 或 07 I/O。任何 source/contract 改動都需重封 manifest 與環境 pin，不能只改 JSON 繞 gate。
 
