@@ -49,7 +49,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          # Method headers reference ancestor body commits; verify their Git objects.
+          # Fetch while checkout owns authentication; keep credentials unpersisted.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
