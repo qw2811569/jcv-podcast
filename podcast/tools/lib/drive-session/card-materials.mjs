@@ -1,0 +1,232 @@
+// Pure formal-snapshot material planner plus a local-only packet writer. No network or model calls.
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { parseArgs } from 'node:util'
+import { pathToFileURL } from 'node:url'
+import { resolvePriorFriday } from '../previous-friday.mjs'
+
+export const FONT_FAMILIES = [
+  { name: 'Noto Serif TC', fonts: ['NotoSerifTC-VariableFont_wght.ttf'], license: 'NotoSerifTC-OFL.txt' },
+  { name: 'Noto Sans TC', fonts: ['NotoSansTC-VariableFont_wght.ttf'], license: 'NotoSansTC-OFL.txt' },
+  { name: 'Gloock', fonts: ['Gloock-Regular.ttf'], license: 'Gloock-OFL.txt' },
+  { name: 'PlexMono / PlexMonoB', fonts: ['IBMPlexMono-Regular.ttf', 'IBMPlexMono-Bold.ttf'], license: 'IBMPlexMono-OFL.txt' },
+]
+const SERIES = {
+  wed: [
+    { role: 'weekly_scorecard', directory: '每週對帳單', images: 1 },
+    { role: 'sector_board', directory: '本週族群榜', images: 1 },
+  ],
+  fri: [
+    { role: 'weekly_taiwan_watch', directory: '每週台股大小事', images: 4 },
+    { role: 'weekly_event_review', directory: '上週大小事開獎', images: 4 },
+    { role: 'friday_carousel', directory: '下週族群風向', images: 4 },
+  ],
+}
+const FRIDAY_ORIGINALS = ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json',
+  'selection-finalization.json', 'scoring-population.json', 'biaotai-scan.json',
+  'reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json',
+  'event-forward-register.json', 'event-review-verdicts.json']
+const MIME = { '.html': 'text/html', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+  '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.txt': 'text/plain', '.ttf': 'font/ttf', '.woff2': 'font/woff2' }
+const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
+function safeRelative(value) {
+  if (typeof value !== 'string' || !value || /[\\\x00-\x1f]/u.test(value)
+    || path.posix.isAbsolute(value) || value.split('/').some(part => !part || part === '.' || part === '..')) throw Error('UNSAFE_MATERIAL_PATH')
+  return value
+}
+function validDate(value) {
+  return /^\d{4}-\d{2}-\d{2}$/u.test(value ?? '') && Number.isFinite(Date.parse(value + 'T00:00:00Z'))
+    && new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value
+}
+const dated = value => `${value}(${new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))})`
+function strings(value) {
+  if (typeof value === 'string') return [value]
+  if (value && typeof value === 'object') return Object.values(value).flatMap(strings)
+  return []
+}
+
+export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot }) {
+  if (snapshot?.identity?.['instance/name'] !== 'jcv-dev' || snapshot?.identity?.['project/project-id'] !== 'jcv-dev-joyce-20260605') throw Error('FORMAL_CARD_SNAPSHOT_REQUIRED')
+  if (!/^ep[1-9]\d*$/u.test(episode ?? '') || (snapshot.episode && snapshot.episode !== episode)) throw Error('CARD_EPISODE_MISMATCH')
+  const originals = new Map()
+  for (const row of snapshot.files ?? []) {
+    safeRelative(row.path)
+    if (typeof row.base64 !== 'string') throw Error('MATERIAL_RAW_BINDING_MISMATCH')
+    const raw = Buffer.from(row.base64, 'base64')
+    if (originals.has(row.path) || raw.toString('base64') !== row.base64 || raw.length !== row.bytes || sha(raw) !== row.sha256) throw Error('MATERIAL_RAW_BINDING_MISMATCH')
+    originals.set(row.path, { ...row, raw })
+  }
+  const json = name => originals.has(name) ? JSON.parse(originals.get(name).raw) : null
+  const registry = json('episode-registry.json')
+  const current = registry?.episodes?.[episode]
+  if (!current || current.episode !== Number(episode.slice(2)) || !SERIES[current.slot_type] || !validDate(current.air_date)
+    || new Date(current.air_date + 'T00:00:00Z').getUTCDay() !== ({ wed: 3, fri: 5 })[current.slot_type]) throw Error('CARD_REGISTRY_IDENTITY_INVALID')
+  if (slot !== undefined && slot !== current.slot_type) throw Error('CARD_SLOT_MISMATCH')
+  slot = current.slot_type
+  const candidates = Object.entries(registry.episodes).filter(([key, entry]) => /^ep[1-9]\d*$/u.test(key)
+    && entry.slot_type === slot && entry.status !== 'cancelled' && entry.episode < current.episode
+    && validDate(entry.air_date) && entry.air_date < current.air_date).sort((a, b) => a[1].air_date.localeCompare(b[1].air_date))
+  const priorDate = candidates.at(-1)?.[1].air_date
+  if (candidates.filter(([, entry]) => entry.air_date === priorDate).length > 1) throw Error('CARD_PREDECESSOR_AMBIGUOUS')
+  // Keep Friday's existing resolver as the authority; Wednesday follows the same strict date rule.
+  const previous = slot === 'fri'
+    ? resolvePriorFriday(registry.episodes, { airDate: current.air_date, episode: current.episode }).prior?.episodeArg
+    : candidates.at(-1)?.[0]
+  const gaps = [], selected = new Map(), requirements = [], resourceWarnings = [], referenceNotes = []
+  const gap = message => { if (!gaps.includes(message)) gaps.push(message) }
+  const take = (relative, kind, required = true) => {
+    safeRelative(relative)
+    const row = originals.get(relative)
+    if (!row?.bytes) { if (required) gap(relative + ': missing/empty original'); return false }
+    if (!selected.has(relative)) selected.set(relative, { path: relative, bytes: row.bytes, sha256: row.sha256, base64: row.base64, kind })
+    return true
+  }
+  take('episode-registry.json', 'registry')
+  if (!previous) gap('PREVIOUS_SAME_TYPE_MISSING: ' + slot)
+  else if (registry.episodes[previous].status !== 'published') gap('PREDECESSOR_NOT_PUBLISHED: ' + previous)
+  const series = SERIES[slot].map(item => ({ ...item }))
+  for (const ep of [previous, episode].filter(Boolean)) {
+    const kind = ep === previous ? 'template' : 'current'
+    take(`${ep}/deliverables.json`, kind)
+    const manifest = json(`${ep}/deliverables.json`)
+    if (manifest && ((manifest.episode !== undefined && Number(String(manifest.episode).replace(/^ep/u, '')) !== Number(ep.slice(2)))
+      || (manifest.slot !== undefined && manifest.slot !== slot))) throw Error('CARD_DELIVERABLES_IDENTITY_MISMATCH')
+    for (const item of series) {
+      let directory = item.directory
+      const declared = strings(manifest?.artifacts?.[item.role]).filter(p => /\.(html|png|jpe?g)$/u.test(p))
+      for (const relative of declared) safeRelative(relative)
+      const aliases = item.role === 'weekly_event_review' ? [directory, '大小事後來呢'] : [directory]
+      const declaredDirs = [...new Set(declared.map(p => p.split('/')[0]).filter(p => aliases.includes(p)))]
+      if (declaredDirs.length > 1) throw Error('CARD_SERIES_DIRECTORY_AMBIGUOUS')
+      if (declaredDirs.length) directory = declaredDirs[0]
+      else if (!originals.has(`${ep}/${directory}/card-data.json`) && aliases.length > 1 && originals.has(`${ep}/${aliases[1]}/card-data.json`)) directory = aliases[1]
+      const prefix = `${ep}/${directory}/`
+      for (const relative of declared) {
+        // A root image in a legacy manifest is a gap, never copied from an unrelated series.
+        if (!relative.startsWith(directory + '/')) gap(`${ep}/${relative}: series path mismatch (${item.role})`)
+        else if (ep === previous) take(`${ep}/${relative}`, kind)
+      }
+      const names = [...originals.keys()].filter(p => p.startsWith(prefix) && !p.slice(prefix.length).includes('/'))
+      if (ep === previous) {
+        const html = names.filter(p => p.endsWith('.html') && path.posix.basename(p).startsWith(ep.toUpperCase() + '-'))
+        const images = names.filter(p => /\.(png|jpe?g)$/u.test(p) && path.posix.basename(p).startsWith(ep.toUpperCase() + '-') && !/(?:^|[-_])(?:240|thumb)(?:[-_.]|$)/u.test(path.posix.basename(p)))
+        if (html.length !== 1) gap(prefix + ': expected one standard html, found ' + html.length)
+        if (images.length < item.images) gap(prefix + ': expected full images >= ' + item.images + ', found ' + images.length)
+        if (html.length === 1) take(html[0], kind)
+        for (const p of images) take(p, kind)
+        requirements.push({ role: item.role, source_episode: ep, directory, html: html.length === 1 ? html[0] : null, images })
+      }
+      if (slot === 'fri') take(prefix + 'card-data.json', kind)
+      // Preserve the series' producer originals, not just card-data's presentation fields.
+      for (const p of names.filter(p => /\.(json|csv)$/u.test(p))) take(p, kind)
+    }
+  }
+  // Current adopted/recorded wording is supplied as an original, never inferred from card text.
+  const wording = ['recording-binding.json', 'broadcast-script.md', 'draft.md'].filter(p => originals.has(`${episode}/${p}`))
+  if (!wording.length) gap(episode + '/recording-binding.json|broadcast-script.md|draft.md: missing wording original')
+  for (const name of wording) take(`${episode}/${name}`, 'current')
+  if (slot === 'fri') {
+    for (const name of FRIDAY_ORIGINALS) take(`${episode}/${name}`, 'current')
+    if (previous) for (const name of ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json', 'event-forward-register.json']) take(`${previous}/${name}`, 'template')
+  } else {
+    take(`${episode}/weekly-scorecard-delivery.json`, 'current')
+    take(`${episode}/sector-board.json`, 'current')
+    const end = json(`${episode}/weekly-scorecard-delivery.json`)?.window?.end
+    if (!validDate(end)) gap(`${episode}/weekly-scorecard-delivery.json: missing valid window.end`)
+    else if (!take(`${episode}/weekly-scorecard-${end}-data.json`, 'current', false)
+      && !take(`${episode}/weekly-scorecard-${end}-data.csv`, 'current', false)) gap(`${episode}/weekly-scorecard-${end}-data.json|csv: missing original`)
+  }
+  const catalog = json('vendor/fonts/SOURCE.json')
+  const licensed = new Set()
+  for (const family of FONT_FAMILIES) {
+    const names = [...family.fonts, family.license]
+    const valid = names.map(name => {
+      const relative = 'vendor/fonts/' + name
+      const row = originals.get(relative), pins = catalog?.files?.filter(p => p.file === name) ?? []
+      if (!row?.bytes || pins.length !== 1 || pins[0].sha256 !== row.sha256) { gap(relative + ': missing or SOURCE.json SHA mismatch'); return false }
+      return true
+    }).every(Boolean)
+    const licenseText = originals.get('vendor/fonts/' + family.license)?.raw.toString('utf8') ?? ''
+    if (!valid || !/Copyright/iu.test(licenseText) || !/SIL OPEN FONT LICENSE\s+Version 1\.1/iu.test(licenseText)) {
+      gap(family.name + ': OFL copyright/license not verified; family omitted'); continue
+    }
+    for (const name of names) { const p = 'vendor/fonts/' + name; take(p, 'font'); licensed.add(p) }
+  }
+  take('vendor/fonts/SOURCE.json', 'font')
+  // Follow exact named P3 references only; never reach into another checkout or read a token.
+  const allowed = relative => [episode, previous].filter(Boolean).some(ep => relative.startsWith(ep + '/'))
+  for (const row of selected.values()) {
+    if (!row.path.endsWith('.json') || row.kind === 'registry' || row.kind === 'font') continue
+    const follow = value => {
+      if (!value || typeof value !== 'object') return
+      if (typeof value.path === 'string' && typeof value.sha256 === 'string') {
+        let relative
+        try { relative = safeRelative(value.path) } catch {
+          referenceNotes.push({ source: row.path, path: value.path, reason: 'external workspace reference; not read' }); return
+        }
+        if (/^tools\//u.test(relative) || /\.(mjs|py|sh)$/u.test(relative)) {
+          referenceNotes.push({ source: row.path, path: relative, reason: 'runtime code reference; not needed for app rendering' }); return
+        }
+        if (!allowed(relative) || !/\.(json|jsonl|csv|md|txt|html|png|jpe?g)$/u.test(relative)) gap(row.path + ': reference outside card scope: ' + relative)
+        else {
+          const ref = originals.get(relative)
+          if (ref && (ref.sha256 !== value.sha256 || (value.bytes !== undefined && ref.bytes !== value.bytes))) throw Error('CARD_REFERENCE_BINDING_MISMATCH: ' + relative)
+          take(relative, row.kind)
+        }
+      }
+      for (const v of Object.values(value)) if (v && typeof v === 'object') follow(v)
+    }
+    follow(json(row.path))
+    if (selected.size > 1000) throw Error('CARD_REFERENCE_CAPACITY')
+  }
+  for (const row of selected.values()) if (row.path.endsWith('.html')) {
+    const html = originals.get(row.path).raw.toString('utf8')
+    for (const match of html.matchAll(/url\(\s*['"]?([^)'"\s]+)['"]?\s*\)/gu)) {
+      const url = match[1]
+      if (url.startsWith('data:')) continue
+      if (/^(?:[a-z]+:|\/)/iu.test(url)) { resourceWarnings.push(`${row.path}: nonportable resource ${url.split('?')[0]}`); continue }
+      const relative = path.posix.normalize(path.posix.join(path.posix.dirname(row.path), url))
+      if (licensed.has(relative)) continue
+      gap(`${row.path}: unresolved template resource ${relative}`)
+    }
+  }
+  for (const item of snapshot.gaps ?? []) gap('snapshot: ' + item)
+  return { schema: 'drive-card-materials/v1', episode, slot, air_date: dated(current.air_date),
+    previous_same_type: previous ?? null, snapshot_at_utc: snapshot.at_utc, registry_sha256: originals.get('episode-registry.json').sha256,
+    complete: gaps.length === 0, scope: 'material inventory only; not content, visual-lock, formal scoring or publication acceptance',
+    series, requirements, files: [...selected.values()].sort((a, b) => a.path.localeCompare(b.path, 'en')),
+    gaps, resource_warnings: resourceWarnings, reference_notes: referenceNotes, writes: 0 }
+}
+
+export function buildCardMaterials({ snapshot, episode, slot, out }) {
+  const plan = planCardMaterials({ snapshot, episode, slot })
+  if (typeof out !== 'string' || !out) throw Error('CARD_OUTPUT_REQUIRED')
+  if (fs.existsSync(out)) throw Error('CARD_OUTPUT_EXISTS_USE_NEW_ATTEMPT')
+  fs.mkdirSync(out, { recursive: true, mode: 0o700 })
+  const files = []
+  for (const row of plan.files) {
+    const relative = `card-materials/${plan.episode}/originals/${row.path}`
+    const target = path.resolve(out, relative)
+    fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 })
+    fs.writeFileSync(target, Buffer.from(row.base64, 'base64'), { flag: 'wx', mode: 0o600 })
+    files.push({ source: row.path, kind: row.kind, local_path: target, folder_path: path.posix.dirname(relative),
+      file_name: path.posix.basename(relative), mime_type: MIME[path.extname(relative)] ?? 'application/octet-stream',
+      bytes: row.bytes, sha256: row.sha256, operation: 'upload_or_reuse_exact', publish_last: false })
+  }
+  const { files: rawFiles, ...inventory } = plan
+  const manifest = { ...inventory, local_writes: files.length, files }
+  const manifestPath = path.resolve(out, 'card-materials-manifest.json')
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
+  return { manifest: manifestPath, complete: plan.complete, gaps: plan.gaps, files: files.length, external_writes: 0 }
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  const { values } = parseArgs({ options: { snapshot: { type: 'string' }, episode: { type: 'string' }, slot: { type: 'string' }, out: { type: 'string' } } })
+  if (!values.snapshot) throw Error('Require --snapshot SNAPSHOT.json [--episode epN] [--slot wed|fri] [--out NEW_LOCAL_DIRECTORY]')
+  const snapshot = JSON.parse(fs.readFileSync(values.snapshot, 'utf8'))
+  const options = { snapshot, episode: values.episode, slot: values.slot }
+  const result = values.out ? buildCardMaterials({ ...options, out: values.out }) : planCardMaterials(options)
+  if (!values.out) result.files = result.files.map(({ base64, ...row }) => row)
+  console.log(JSON.stringify(result, null, 2))
+  if (!result.complete) process.exitCode = 3
+}

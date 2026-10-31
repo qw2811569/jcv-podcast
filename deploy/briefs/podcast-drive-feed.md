@@ -17,3 +17,21 @@
 6. `{{RECEIPT}}` 寫 JSON：`status`（DONE/STOPPED）、`episode`、`source_manifest_sha256`、`final_manifest_path`、`final_manifest_sha256`、`packet_id`、`packet_raw_sha256`、`verified_files`（依 final manifest 順序逐筆 local_path、Drive ID、bytes、sha256、readback_sha256）、`verified_methods`（依 source manifest 順序逐筆 file_name、bytes、sha256、readback_sha256）、`external_mutations`、`gaps`。DONE 只在所有上傳項逐檔原 bytes readback PASS 且 packet 最後讀回（reuse 或更新）後才可寫。若無法證明，寫 STOPPED 並保原先成功項，不修改此 source manifest。
 
 最終只回報狀態與收據路徑，不貼帳密、原文稿或行情數字。已錄／可錄／Notion／通知／圖卡／正式部署是不同驗收，這張票不代證。
+
+## 圖卡材料（lane-7；接線須等 lane-2 合入後另票）
+
+材料由 `podcast/tools/lib/drive-session/card-materials.mjs` 消費**正式唯讀快照**，不在 uploader 重找舊集或補數。`planCardMaterials({snapshot, episode, slot})` 只回傳原件清單；`buildCardMaterials({... , out})` 只寫全新的本地目錄及 `card-materials-manifest.json`，沒有網路／Drive mutation。snapshot.files 每列須帶 podcast-relative `path`、`bytes`、`sha256`、原 `base64`，identity 須為正式 jcv-dev／jcv-dev-joyce-20260605。CLI 不給 `--out` 只乾跑列清單（不印 base64）；缺件 exit 3，不補造。
+
+- 週三固定兩系列「每週對帳單」「本週族群榜」；週五固定「每週台股大小事」「大小事後來呢」（保留歷史 slug `上週大小事開獎`）、「下週族群表態」（`下週族群風向`）。集型只認 registry；EP64／EP66／EP68 在正式 registry 都是週五，不能當週三模板。
+- 模板只取 registry 指定時間順序的上一同型集，每系列附標準 HTML、完整原尺寸圖片及既有 card-data／manifest；當集附 card-data、可取得的錄音綁定／稿件、名單、契約、結算等原件。上一同型集缺圖時保持缺件，不跳到更舊一集冒充。週三原始 card-data 由 weekly-scorecard 與 sector-board 的現有 producer 檔供應，不另造 card-data.json。深讀輪播不是週三必備項；當集確有單檔深讀時須由 owner 明示對應系列與原件，未提供不宣稱已交。
+- 字型共五個 binary：Noto Serif TC、Noto Sans TC、Gloock、PlexMono Regular／Bold；每家族須與 `vendor/fonts/SOURCE.json` 的 SHA 相符，並同送其 OFL copyright／license。原 OFL 1.1 允許隨包提供，須保留著作權及授權，不單獨售字型、不改字型名稱或授權。官方條款：https://openfontlicense.org/open-font-license-official-text/ 。任一授權或 SHA 缺漏就不供應該家族並列 gap。
+- 保持原始 bytes，HTML 內的 VM 絕對字型 URI 另列 `resource_warnings`。app 做候選時改用包內相對字型；未完成對應時不能宣稱可攜版或 visual-lock PASS。`reference_notes` 保留程式及外部 workspace 依賴，不讓 uploader 讀取外部 checkout。
+
+本地／Drive 路徑對應：只准在既有 inbox **之下**使用 `card-materials/<episode>/originals/`；其下 `ep<上一同型集>/<系列>/` 是模板，`ep<當集>/<系列>/` 及當集根檔是資料，`vendor/fonts/` 是字型＋授權，`episode-registry.json` 是分流依據。原 podcast-relative 目錄完整保留，避免同名 card-data／授權碰撞，也保留可用的相對資源關係。不得寫 method／outbox／測試 inbox。材料 manifest 的 `folder_path` 是 inbox-relative 路徑，不是 Drive ID。
+
+未來接線時，Root 必須先讓正式唯讀 collector 在其 read allowlist 內供應上述 HTML／圖片／字型／資料；現有 formal-reader 會排除 binary，直接餵舊 snapshot 將如實列缺件。本 PR **不改 prepare-drive-session 或 collector**，也不聲稱排程已會送卡料。接線後 uploader 僅在主 manifest 明確列出材料 manifest 的 path／SHA 時處理它：
+
+1. 先核材料 manifest SHA、episode／slot 與主 packet 同集；逐檔核 bytes／SHA／MIME，保存完整 gaps／resource_warnings。`complete` 只表示材料齊備，不能代正式 gate，也不能取代主 packet 的 ready。缺件須寫入 generated START-HERE，交現有原件時明說尚缺哪些系列。
+2. 從釘定 inbox 起逐層列目錄（含分頁），同父同名唯一才 reuse，無才 create 一次；重名、非 folder 或未知回覆立即 STOP，不重送。每個新／復用子目錄必讀回 ID／name／parent／MIME，收據記 folder_path→ID；允許集合只增加這條已驗的 inbox 子樹。
+3. 檔案以材料 manifest 的 `folder_path`／`file_name` 定位；同父同名唯一且 raw bytes／SHA 相同才 reuse，無才 upload 一次，其他情況 STOP。原件不改名、不改 HTML／字型 bytes、不用文字 MIME 上傳圖片。所有材料檔 `publish_last=false`。
+4. 材料及其目錄全部 raw／metadata readback 完成後，才能回到上方第5步處理唯一 packet。收據另列 `card_materials_manifest_sha256`、`card_materials_gaps`、`card_material_folders`、`verified_card_materials`，每項保留 source path、local path、Drive ID、parent、MIME、bytes／SHA／readback SHA 及實際 mutation。未實際完成的項目不能填 DONE。
