@@ -834,6 +834,14 @@
       "sha256": "4af1919bb2cad4e5d062d894cfd37a02d92b7ab2f458c97f741e97162ac6c5a2"
     },
     {
+      "path": "podcast/tools/lib/drive-session/card-materials.mjs",
+      "sha256": "232374825022532fc714abe6ddb70b73dcb0c8818af843851b47a9634d9f7c02"
+    },
+    {
+      "path": "podcast/tools/lib/drive-session/formal-reader.py",
+      "sha256": "a829ecfef8db87948ee2b7a81f308e1e9a04fd58947cb9678dca11ab34d6aa5d"
+    },
+    {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
       "sha256": "59938870dd3c349a7edb7a048a86b558668d888eed087000465882b48583c9d1"
     },

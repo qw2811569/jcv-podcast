@@ -76,7 +76,7 @@ class WaitTest(unittest.TestCase):
                 return subprocess.run(command, **kwargs)
             args = ['--bridge-exec', str(root / 'unused-bridge'), '--root', str(root / 'runs'), '--method-root', str(methods), '--episode', episode, '--air-date', '2026-10-30', '--slot', 'fri']
             rc = m.main(args, wall_now=datetime.datetime(2026, 10, 30, hour, minute, tzinfo=m.TAIPEI), now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
-            run = next((root / 'runs').iterdir())
+            run = next(p for p in (root / 'runs').iterdir() if p.is_dir())
             pointer = json.loads((run / ('ready.json' if rc == 0 else 'stopped.json')).read_text())
             manifests = list(run.glob('*-packet/upload-manifest.json'))
             if rc == 0:

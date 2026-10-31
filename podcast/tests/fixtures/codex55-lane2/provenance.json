@@ -1,0 +1,29 @@
+{
+  "originals": [
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/.tmp/codex15/agent-readback/session-packet.json",
+      "fixture": "ep67-packet.raw.json",
+      "bytes": 121,
+      "sha256": "182e58c28bc2728d671ec009ff7ba013ee77226b3ef2f948b933c9a8018e7b68",
+      "kind": "EXACT_EXISTING_READBACK_NOT_NEW_NATIVE_PROOF"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/.tmp/drive-session/ep68/20261030T090435568943Z/upload-receipt.json",
+      "fixture": "ep68-stopped.original.json",
+      "bytes": 4555,
+      "sha256": "12ca824e2af18644215c770066d7660f0ef6d9c7b2098aee808999c40609365b",
+      "kind": "EXACT_EXISTING_READBACK_NOT_NEW_NATIVE_PROOF"
+    }
+  ],
+  "schema_sources": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/codex15/drive-tool-schemas.json",
+      "sha256": "ed91321e1da00139dc54b5845c0beb03f01d3896138d40e484c254c90d537c6e"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/codex43/trial-tool-schemas.json",
+      "sha256": "e4b524507a58cfb4e228102a59e060e8bd20b0f7635c2bcefdf03c7f4c506ea6"
+    }
+  ],
+  "synthetic": "source_tree and external_replay generate explicitly synthetic authority-shaped files and SDK envelopes; no successful live upload is asserted"
+}

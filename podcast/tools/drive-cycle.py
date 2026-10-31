@@ -3,6 +3,8 @@
 import sys
 sys.dont_write_bytecode = True
 import argparse
+import base64
+from contextlib import contextmanager
 import datetime
 import fcntl
 import hashlib
@@ -16,6 +18,120 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 NODE = 'node'
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
+INBOX_FOLDER = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
+METHOD_FOLDER = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
+DENIED_FOLDERS = {'1VU0wOKFfaPaPNpw1IZ3250recfAehnoV'}
+FOLDER_MIME = 'application/vnd.google-apps.folder'
+MATERIAL_MIME = {'.mjs': 'text/javascript', '.html': 'text/html', '.png': 'image/png',
+                 '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.json': 'application/json',
+                 '.md': 'text/markdown', '.csv': 'text/csv', '.txt': 'text/plain',
+                 '.ttf': 'font/ttf', '.woff2': 'font/woff2'}
+
+
+def card_material_rows(manifest):
+    """Verify the bound inventory and every local original before any uploader runs."""
+    binding = manifest.get('card_materials')
+    if binding is None:
+        return [], [], None  # Existing frozen research-only receipts remain verifiable.
+    episode = manifest.get('episode')
+    prefix = 'card-materials/' + str(episode)
+    if not re.fullmatch(r'ep[1-9][0-9]*', str(episode)) or binding.get('episode') != episode \
+            or binding.get('slot') not in {'wed', 'fri'} or binding.get('folder_path') != prefix + '/originals' \
+            or binding.get('file_name') != 'card-materials-manifest.json' \
+            or binding.get('mime_type') != 'application/json' or binding.get('publish_last') is not False \
+            or binding.get('operation') != 'upload_or_reuse_exact' or 'folder_id' in binding:
+        raise ValueError('CARD_MANIFEST_BINDING_INVALID')
+    local = Path(binding['local_path'])
+    if local.parts[-4:] != ('card-materials', episode, 'originals', 'card-materials-manifest.json'):
+        raise ValueError('CARD_MANIFEST_LOCAL_INVALID')
+    if local.is_symlink() or not local.is_file() or local.stat().st_size > 4 * 1024 * 1024:
+        raise ValueError('CARD_MANIFEST_LOCAL_INVALID')
+    raw = local.read_bytes()
+    if len(raw) != binding.get('bytes') or hashlib.sha256(raw).hexdigest() != binding.get('sha256'):
+        raise ValueError('CARD_MANIFEST_SHA_MISMATCH')
+    cards = json.loads(raw)
+    if cards.get('schema') != 'drive-card-materials/v1' or cards.get('episode') != episode \
+            or cards.get('slot') != binding['slot'] or not isinstance(cards.get('files'), list) \
+            or len(cards['files']) > 1000 or cards.get('gaps') != manifest.get('card_materials_gaps'):
+        raise ValueError('CARD_MANIFEST_IDENTITY_MISMATCH')
+    packet = json.loads(Path(manifest['files'][-1]['local_path']).read_bytes())
+    air = datetime.date.fromisoformat(packet['air_date'])
+    if packet['episode'] != episode or packet['slot'] != binding['slot'] \
+            or cards.get('air_date') != air.strftime('%Y-%m-%d(%a)'):
+        raise ValueError('CARD_PACKET_IDENTITY_MISMATCH')
+    rows, folders, sources, total = [], set(), set(), 0
+    def ancestors(folder):
+        while folder:
+            folders.add(folder)
+            folder = str(Path(folder).parent) if '/' in folder else ''
+    for row in cards['files']:
+        source = row.get('source')
+        if not isinstance(source, str) or '\\' in source or any(ord(c) < 32 for c in source) \
+                or source.startswith('/') or any(p in {'', '.', '..'} for p in source.split('/')) or source in sources:
+            raise ValueError('CARD_SOURCE_PATH_INVALID')
+        sources.add(source)
+        target = prefix + '/originals/' + source
+        extension = Path(source).suffix
+        if row.get('folder_path') != str(Path(target).parent) or row.get('file_name') != Path(target).name \
+                or extension not in MATERIAL_MIME or row.get('mime_type') != MATERIAL_MIME[extension] \
+                or row.get('operation') != 'upload_or_reuse_exact' or row.get('publish_last') is not False or 'folder_id' in row:
+            raise ValueError('CARD_DESTINATION_OR_MIME_INVALID')
+        expected = local.parent / source
+        if Path(row['local_path']) != expected:
+            raise ValueError('CARD_LOCAL_PATH_INVALID')
+        for part in (expected, *expected.parents):
+            if part.is_symlink(): raise ValueError('CARD_LOCAL_SYMLINK')
+        if not expected.is_file() or expected.stat().st_size > 32 * 1024 * 1024:
+            raise ValueError('CARD_FILE_CAPACITY_OR_MISSING')
+        content = expected.read_bytes(); total += len(content)
+        if len(content) != row.get('bytes') or hashlib.sha256(content).hexdigest() != row.get('sha256') \
+                or total > 128 * 1024 * 1024:
+            raise ValueError('CARD_LOCAL_BYTES_DRIFT_OR_CAPACITY')
+        rows.append(row); ancestors(row['folder_path'])
+    registries = [r for r in rows if r['source'] == 'episode-registry.json']
+    root_registry = [r for r in manifest['files'] if r.get('source') == 'episode-registry.json']
+    if len(registries) != 1 or len(root_registry) != 1 or registries[0]['sha256'] != cards.get('registry_sha256') \
+            or root_registry[0]['sha256'] != cards['registry_sha256']:
+        raise ValueError('CARD_REGISTRY_BINDING_MISMATCH')
+    rows.append({**binding, 'source': 'generated card materials inventory'})
+    ancestors(prefix + '/originals')
+    return rows, sorted(folders, key=lambda p: (p.count('/'), p)), cards
+
+
+def resolve_card_destinations(manifest, delivered):
+    rows, paths, cards = card_material_rows(manifest)
+    if cards is None:
+        if delivered.get('verified_card_materials') or delivered.get('card_material_folders'):
+            raise ValueError('UNBOUND_CARD_RECEIPT')
+        return [], {}, []
+    if delivered.get('card_materials_manifest_sha256') != manifest['card_materials']['sha256'] \
+            or delivered.get('card_materials_gaps') != cards['gaps']:
+        raise ValueError('CARD_RECEIPT_BINDING_MISMATCH')
+    folders = delivered.get('card_material_folders')
+    if not isinstance(folders, list) or len(folders) != len(paths):
+        raise ValueError('CARD_FOLDER_READBACK_INCOMPLETE')
+    by_path, by_id = {}, {}
+    forbidden = {INBOX_FOLDER, METHOD_FOLDER, *DENIED_FOLDERS, delivered['packet_id']}
+    for path in paths:
+        matches = [row for row in folders if row.get('folder_path') == path]
+        if len(matches) != 1: raise ValueError('CARD_FOLDER_PATH_DUPLICATE_OR_MISSING')
+        row = matches[0]; ident = row.get('drive_id')
+        parent = INBOX_FOLDER if '/' not in path else by_path[str(Path(path).parent)]['drive_id']
+        if not isinstance(ident, str) or not re.fullmatch('[A-Za-z0-9_-]+', ident) or ident in by_id or ident in forbidden \
+                or row.get('parent_id') != parent or row.get('name') != Path(path).name or row.get('mime_type') != FOLDER_MIME:
+            raise ValueError('CARD_FOLDER_ANCESTRY_INVALID')
+        by_path[path] = row; by_id[ident] = row
+    witnesses = delivered.get('verified_card_materials')
+    if not isinstance(witnesses, list) or len(witnesses) != len(rows):
+        raise ValueError('CARD_READBACK_INCOMPLETE')
+    resolved = []
+    for row, witness in zip(rows, witnesses):
+        folder = by_path[row['folder_path']]['drive_id']
+        if any(witness.get(k) != row[k] for k in ('source', 'local_path', 'mime_type', 'bytes', 'sha256')) \
+                or witness.get('parent_id') != folder or witness.get('readback_sha256') != row['sha256']:
+            raise ValueError('CARD_READBACK_INCOMPLETE')
+        resolved.append({**row, 'folder_id': folder})
+    return resolved, by_id, witnesses
 
 
 def slot_for(now, completed_slots=()):
@@ -81,11 +197,185 @@ def pre_execution_capacity(raw):
 
 def validate_destinations(manifest):
     # market-narrative (the third brief folder) is read-only, never a destination.
-    for group, folder in (('files', '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'),
-                          ('method_candidates', '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW')):
+    for group, folder in (('files', INBOX_FOLDER), ('method_candidates', METHOD_FOLDER)):
         for row in manifest.get(group, []):
+            if row.get('folder_id') in DENIED_FOLDERS:
+                raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE: DRIVE_FOLDER_DENIED')
             if row.get('folder_id') != folder:
                 raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE')
+    card_material_rows(manifest)
+
+
+def verify_upload_events(ready, delivered, final):
+    """Replay frozen Apps call envelopes, never invoke an uploader or trust DONE alone.
+
+    This validates recorded evidence, not its external authenticity. Native acceptance
+    must retain the original launcher/tool transcript independently of this file.
+    """
+    validate_destinations(final)
+    path = Path(delivered.get('event_log_path', ''))
+    if path.is_symlink() or path.resolve().parent != Path(ready['manifest']).resolve().parent or not path.is_file():
+        raise ValueError('UPLOAD_EVENT_LOG_MISSING_OR_OUTSIDE_ATTEMPT')
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != delivered.get('event_log_sha256'):
+        raise ValueError('UPLOAD_EVENT_LOG_SHA_MISMATCH')
+    trace = json.loads(raw)
+    if not isinstance(trace, dict) or trace.get('schema') != 'drive-upload-events/v1' or trace.get('episode') != ready['episode'] \
+            or trace.get('source_manifest_sha256') != ready['manifest_sha256']:
+        raise ValueError('UPLOAD_EVENT_IDENTITY_MISMATCH')
+    card_rows, card_folders, card_witnesses = resolve_card_destinations(final, delivered)
+    rows = final['files'] + final.get('method_candidates', []) + card_rows
+    witnesses = delivered['verified_files'] + delivered['verified_methods'] + card_witnesses
+    expected = {}
+    for row, witness in zip(rows, witnesses):
+        ident = witness.get('drive_id')
+        if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident) or ident in expected \
+                or ident in card_folders or ident in {INBOX_FOLDER, METHOD_FOLDER, *DENIED_FOLDERS}:
+            raise ValueError('EVENT_DRIVE_ID_MISSING_OR_REUSED')
+        expected[ident] = row
+    packet_id = delivered['packet_id']
+    if expected.get(packet_id) != final['files'][-1]:
+        raise ValueError('PACKET_WITNESS_ID_MISMATCH')
+    packet = json.loads(Path(final['files'][-1]['local_path']).read_bytes())
+    if set(packet) != {'episode', 'air_date', 'slot', 'data_as_of', 'phase'} or packet['episode'] != ready['episode'] \
+            or packet['phase'] != 'writing' or packet['slot'] not in {'wed', 'fri'}:
+        raise ValueError('PACKET_FIVE_FIELD_IDENTITY_MISMATCH')
+    air = datetime.date.fromisoformat(packet['air_date'])
+    data = datetime.date.fromisoformat(packet['data_as_of'])
+    if air.weekday() != {'wed': 2, 'fri': 4}[packet['slot']] or data > air:
+        raise ValueError('PACKET_DATE_OR_SLOT_MISMATCH')
+    dependencies = set(expected) - {packet_id}
+    verified, metadata, listings, mutations, before_raw = set(), {}, {}, set(), set()
+    verified_folders, created_folders = set(), set()
+    packet_complete = False
+    events = trace.get('events')
+    if not isinstance(events, list) or not events:
+        raise ValueError('UPLOAD_EVENTS_EMPTY')
+    for event in events:
+        if not isinstance(event, dict) or not isinstance(event.get('arguments'), dict) or not isinstance(event.get('result', {}), dict):
+            raise ValueError('EVENT_ENVELOPE_INVALID')
+        tool, args = event.get('tool'), event['arguments']
+        result = event.get('result', {})
+        value = result.get('structuredContent') if not result.get('isError') else None
+        if tool == 'google_drive.list_folder':
+            match = re.fullmatch(r'https://drive.google.com/drive/folders/([A-Za-z0-9_-]+)', args.get('url', ''))
+            if not match or not isinstance(value, dict) or not isinstance(value.get('files'), list) or any(not isinstance(row, dict) for row in value['files']):
+                raise ValueError('EVENT_LIST_INCOMPLETE')
+            if match[1] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
+                raise ValueError('EVENT_FOLDER_NOT_VERIFIED')
+            limit = args.get('top_k')
+            if type(limit) is not int or limit <= 0 or len(value['files']) >= limit or any(value.get(k) for k in
+                    ('has_more', 'hasMore', 'incomplete', 'incompleteSearch', 'next_page_token', 'nextPageToken', 'next_cursor', 'nextCursor')):
+                raise ValueError('EVENT_LIST_INCOMPLETE')
+            listings[match[1]] = value['files']
+        elif tool == 'google_drive.get_file_metadata':
+            if not isinstance(value, dict) or value.get('id') != args.get('fileId'):
+                raise ValueError('EVENT_METADATA_ID_MISMATCH')
+            ident = args['fileId']
+            if ident in card_folders:
+                row = card_folders[ident]
+                same = [x for x in listings.get(row['parent_id'], []) if (x.get('name') or x.get('title')) == row['name']]
+                if row['parent_id'] not in {INBOX_FOLDER, *verified_folders} or len(same) != 1 or same[0].get('id') != ident \
+                        or (value.get('title') or value.get('name')) != row['name'] \
+                        or value.get('parent_ids') != [row['parent_id']] or value.get('mime_type') != FOLDER_MIME:
+                    raise ValueError('EVENT_CARD_FOLDER_METADATA_MISMATCH')
+                verified_folders.add(ident)
+            elif ident not in expected:
+                raise ValueError('EVENT_METADATA_OUTSIDE_SCOPE')
+            metadata[args['fileId']] = value
+            verified.discard(args['fileId'])
+        elif tool == 'google_drive.create_folder':
+            if packet_complete: raise ValueError('MUTATION_AFTER_PACKET_READBACK')
+            matches = [ident for ident, row in card_folders.items() if row['name'] == args.get('name')
+                       and row['parent_id'] == args.get('parent_folder')]
+            if len(matches) != 1: raise ValueError('EVENT_FOLDER_CREATE_OUTSIDE_SCOPE')
+            ident = matches[0]; row = card_folders[ident]
+            if set(args) != {'name', 'parent_folder'} or row['parent_id'] not in {INBOX_FOLDER, *verified_folders} \
+                    or row['parent_id'] not in listings or ident in created_folders \
+                    or any((x.get('name') or x.get('title')) == row['name'] for x in listings[row['parent_id']]) \
+                    or (value is not None and (not isinstance(value, dict) or value.get('id') != ident)):
+                raise ValueError('EVENT_FOLDER_CREATE_NOT_ABSENT_OR_REPEATED')
+            created_folders.add(ident)
+            verified_folders.discard(ident)
+        elif tool in {'google_drive.update_file', 'google_drive.upload_file'}:
+            if packet_complete:
+                raise ValueError('MUTATION_AFTER_PACKET_READBACK')
+            if tool.endswith('update_file'):
+                ident = args.get('fileId')
+            else:
+                matches = [ident for ident, row in expected.items() if row['file_name'] == args.get('file_name')
+                           and row['folder_id'] == args.get('parent_folder_id')]
+                ident = value.get('id') if isinstance(value, dict) else None
+                if not ident or len(matches) != 1 or ident != matches[0]:
+                    raise ValueError('EVENT_UPLOAD_ID_MISMATCH')
+                if ident == packet_id or expected.get(ident, {}).get('folder_id') not in {INBOX_FOLDER, *verified_folders}:
+                    raise ValueError('EVENT_CREATE_OUTSIDE_SCOPE')
+            if ident not in expected or ident in mutations:
+                raise ValueError('EVENT_MUTATION_OUTSIDE_SCOPE_OR_REPEATED')
+            if ident == packet_id and (not dependencies <= verified or verified_folders != set(card_folders)):
+                raise ValueError('PACKET_PUBLISHED_BEFORE_RAW_READBACK')
+            row = expected[ident]
+            if row['folder_id'] in DENIED_FOLDERS or args.get('parent_folder_id') in DENIED_FOLDERS:
+                raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE: DRIVE_FOLDER_DENIED')
+            if row['folder_id'] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
+                raise ValueError('DRIVE_FOLDER_OUTSIDE_SCOPE')
+            same = [x for x in listings.get(row['folder_id'], []) if (x.get('name') or x.get('title')) == row['file_name']]
+            if tool.endswith('upload_file'):
+                if row['folder_id'] not in listings or same:
+                    raise ValueError('EVENT_CREATE_REQUIRES_ABSENT_UNIQUE_NAME')
+            elif len(same) != 1 or same[0].get('id') != ident or ident not in before_raw:
+                raise ValueError('EVENT_UPDATE_REQUIRES_UNIQUE_BEFORE_RAW')
+            elif ident != packet_id and row['folder_id'] != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' and row.get('source') != 'generated routing note':
+                raise ValueError('EVENT_IMMUTABLE_SOURCE_UPDATE')
+            if args.get('file_uri') != row['local_path'] or args.get('mime_type') != row['mime_type'] \
+                    or any(args.get(key) for key in ('name', 'addParents', 'removeParents')) \
+                    or (tool.endswith('update_file') and args.get('parent_folder_id')):
+                raise ValueError('EVENT_MUTATION_BYTES_OR_SCOPE_MISMATCH')
+            if ident == packet_id: packet_complete = True
+            mutations.add(ident)
+            verified.discard(ident)
+            metadata.pop(ident, None)
+        elif tool == 'google_drive.fetch':
+            match = re.fullmatch(r'https://drive.google.com/file/d/([A-Za-z0-9_-]+)/view', args.get('url', ''))
+            ident = match[1] if match else None
+            if ident not in expected or args.get('download_raw_file') is not True or args.get('include_base64') is not True \
+                    or not isinstance(value, dict):
+                raise ValueError('EVENT_RAW_READBACK_MISSING')
+            row, meta = expected[ident], metadata.get(ident, {})
+            if row['folder_id'] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
+                raise ValueError('EVENT_FOLDER_NOT_VERIFIED')
+            same = [x for x in listings.get(row['folder_id'], []) if (x.get('name') or x.get('title')) == row['file_name']]
+            if len(same) != 1 or same[0].get('id') != ident:
+                raise ValueError('EVENT_MISSING_OR_DUPLICATE_NAME')
+            if (meta.get('title') or meta.get('name')) != row['file_name'] or meta.get('parent_ids') != [row['folder_id']] \
+                    or meta.get('mime_type') != row['mime_type']:
+                raise ValueError('EVENT_METADATA_SCOPE_MISMATCH')
+            content = base64.b64decode(value.get('b64_string', ''), validate=True)
+            if type(value.get('file_size_bytes')) is not int or value['file_size_bytes'] != len(content) or str(meta.get('size')) != str(len(content)):
+                raise ValueError('EVENT_RAW_SIZE_MISMATCH')
+            before_raw.add(ident)
+            if len(content) != row['bytes'] or hashlib.sha256(content).hexdigest() != row['sha256']:
+                # Before raw is preserved for an allowed update, never counted as final readback.
+                if ident not in mutations and (ident == packet_id or row['folder_id'] == '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
+                                               or row.get('source') == 'generated routing note'):
+                    continue
+                raise ValueError('EVENT_RAW_BYTES_MISMATCH')
+            if ident != packet_id or (dependencies <= verified and verified_folders == set(card_folders)):
+                verified.add(ident)
+                if ident == packet_id: packet_complete = True
+        else:
+            raise ValueError('EVENT_TOOL_OUTSIDE_SCOPE')
+    for ident, row in expected.items():
+        same = [x for x in listings.get(row['folder_id'], []) if (x.get('name') or x.get('title')) == row['file_name']]
+        if len(same) != 1 or same[0].get('id') != ident:
+            raise ValueError('EVENT_FINAL_MISSING_OR_DUPLICATE_NAME')
+    for ident, row in card_folders.items():
+        same = [x for x in listings.get(row['parent_id'], []) if (x.get('name') or x.get('title')) == row['name']]
+        if len(same) != 1 or same[0].get('id') != ident:
+            raise ValueError('EVENT_FINAL_CARD_FOLDER_DUPLICATE_OR_MISSING')
+    if verified != set(expected) or verified_folders != set(card_folders) \
+            or delivered['external_mutations'] != len(mutations) + len(created_folders):
+        raise ValueError('EVENT_READBACK_OR_MUTATION_COUNT_INCOMPLETE')
 
 
 def verify_upload_receipt(ready, delivered):
@@ -152,8 +442,9 @@ def verify_upload_receipt(ready, delivered):
     if not packet.get('publish_last') or packet.get('file_id') != delivered['packet_id'] \
             or delivered.get('packet_raw_sha256') != packet['sha256']:
         raise ValueError('PACKET_LAST_READBACK_MISMATCH')
-    if not isinstance(delivered.get('external_mutations'), int) or delivered['external_mutations'] < 0:
+    if type(delivered.get('external_mutations')) is not int or delivered['external_mutations'] < 0:
         raise ValueError('EXTERNAL_MUTATION_COUNT_MISSING')
+    verify_upload_events(ready, delivered, final)
     return delivered
 
 
@@ -176,15 +467,31 @@ def execute_slot(now, state_root, prepare, upload):
                         lambda: prepare(date, kind), upload)
 
 
+@contextmanager
+def writer_lock(root, key):
+    """All keys share one writer before taking their persistent per-key lock."""
+    with (root / 'drive-writer.lock').open('a+b') as global_lock:
+        try:
+            fcntl.flock(global_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
+        with (root / (key + '.lock')).open('a+b') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                yield False
+                return
+            yield True
+
+
 def execute_once(state_root, key, identity, prepare, upload):
     """One persistent intent per natural slot or approved replay, including unknown outcomes."""
     root = Path(state_root)
     root.mkdir(parents=True, exist_ok=True)
     state_file = root / (key + '.json')
-    with (root / (key + '.lock')).open('a+b') as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+    with writer_lock(root, key) as acquired:
+        if not acquired:
             return {'status': 'BUSY', **identity}
         if state_file.exists():
             previous = json.loads(state_file.read_text())
@@ -193,26 +500,124 @@ def execute_once(state_root, key, identity, prepare, upload):
 
         def save(value):
             temporary = state_file.with_suffix('.json.tmp')
-            temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+            with temporary.open('w') as output:
+                output.write(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+                output.flush()
+                os.fsync(output.fileno())
             os.replace(temporary, state_file)
+            directory = os.open(root, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
             return value
 
+        ready = None
+        stage = 'prepare'
         try:
             ready = prepare()
             if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
-                return save({'status': 'STOPPED', **identity,
+                return save({'status': 'STOPPED', **identity, 'stage': stage,
                              'reason': ready.get('reason', 'preparation did not return a ready packet'), 'preparation': ready})
-            save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'preparation': ready})
+            stage = 'upload'
+            save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})
             delivered = upload(ready)
             if delivered.get('status') != 'DONE' or delivered.get('episode') != ready.get('episode'):
-                return save({'status': 'STOPPED', **identity,
+                return save({'status': 'STOPPED', **identity, 'stage': stage,
                              'reason': 'upload did not prove same-episode DONE; inspect external readback', 'preparation': ready,
                              'upload': delivered})
             return save({'status': 'DONE', **identity,
                          'preparation': ready, 'upload': delivered})
         except Exception as error:
-            return save({'status': 'STOPPED', **identity,
-                         'reason': f'{type(error).__name__}: {error}'})
+            return save({'status': 'STOPPED', **identity, 'stage': stage,
+                         'reason': f'{type(error).__name__}: {error}', 'preparation': ready})
+
+
+def recover_readback(state_root, key, receipt_path, expected_sha):
+    """Explicit offline verification of existing results; no prepare/upload/model seam.
+
+    The operator supplies a frozen external readback receipt, bound by SHA. This
+    never retries a mutation and cannot recover legacy intents without preparation.
+    """
+    if not re.fullmatch(r'(?:\d{4}-\d{2}-\d{2}-(?:wed|fri)|ep68-2026-10-30-replay)', key):
+        raise ValueError('RECOVERY_KEY_INVALID')
+    root = Path(state_root)
+    state_file = root / (key + '.json')
+    if not state_file.is_file() or state_file.is_symlink():
+        raise ValueError('RECOVERY_EXISTING_INTENT_REQUIRED')
+    with writer_lock(root, key) as acquired:
+        if not acquired:
+            return {'status': 'BUSY', 'key': key}
+        original = state_file.read_bytes()
+        previous = json.loads(original)
+        if previous.get('status') == 'DONE':
+            return {'status': 'ALREADY_DONE', 'previous': previous}
+        if previous.get('status') not in {'STOPPED', 'UPLOAD_INTENT_UNKNOWN'} or not previous.get('preparation'):
+            raise ValueError('RECOVERY_BOUND_PREPARATION_REQUIRED')
+        if previous['status'] == 'STOPPED':
+            upload = previous.get('upload')
+            candidates = ([upload, *upload.get('model_attempts', [])]
+                          if isinstance(upload, dict) else [])
+            has_receipt = any(isinstance(item, dict) and (item.get('receipt') or
+                              (item.get('final_manifest_path') and item.get('final_manifest_sha256')))
+                              for item in candidates)
+            if previous.get('stage') != 'upload' or not has_receipt:
+                raise ValueError('RECOVERY_UPLOAD_STAGE_REQUIRED')
+        ready = previous['preparation']
+        if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
+            raise ValueError('RECOVERY_UPLOAD_STAGE_REQUIRED')
+        path = Path(receipt_path)
+        result = {'status': 'STOPPED', 'key': key, 'mode': 'READBACK_ONLY',
+                  'new_external_mutations': 0, 'models': 0,
+                  'original_state_sha256': hashlib.sha256(original).hexdigest(),
+                  'readback_source': {'kind': 'OPERATOR_SHA_PINNED_LOCAL_RECEIPT',
+                                      'path': str(path.resolve()), 'expected_sha256': expected_sha,
+                                      'actual_sha256': None}}
+        try:
+            raw = path.read_bytes()
+            result['readback_source']['actual_sha256'] = hashlib.sha256(raw).hexdigest()
+            if path.is_symlink() or result['readback_source']['actual_sha256'] != expected_sha:
+                raise ValueError('RECOVERY_RECEIPT_PIN_MISMATCH')
+            delivered = verify_upload_receipt(ready, json.loads(raw))
+            result['readback_source'].update(event_log_path=delivered['event_log_path'],
+                                              event_log_sha256=delivered['event_log_sha256'])
+            if 'date' in previous:
+                manifest = json.loads(Path(delivered['final_manifest_path']).read_text())
+                packet = json.loads(Path(manifest['files'][-1]['local_path']).read_text())
+                if packet['air_date'] != previous['date'] or packet['slot'] != previous['slot']:
+                    raise ValueError('RECOVERY_SLOT_IDENTITY_MISMATCH')
+            result.update(status='DONE', receipt=str(path.resolve()), receipt_sha256=expected_sha)
+        except Exception as error:
+            result['reason'] = f'{type(error).__name__}: {error}'
+        # Retain each read-only attempt. Failure leaves the original intent byte-for-byte.
+        number = 1
+        while (root / f'{key}.readback-{number}.json').exists():
+            number += 1
+        audit = root / f'{key}.readback-{number}.json'
+        with audit.open('x') as output:
+            output.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+            output.flush(); os.fsync(output.fileno())
+        if result['status'] == 'DONE':
+            retained = root / (key + '.before-readback.json')
+            if retained.exists():
+                if retained.is_symlink() or retained.read_bytes() != original:
+                    raise ValueError('RECOVERY_ORIGINAL_STATE_CHANGED')
+            else:
+                with retained.open('xb') as output:
+                    output.write(original); output.flush(); os.fsync(output.fileno())
+            completed = {**previous, 'status': 'DONE', 'upload': delivered,
+                         'recovery': {**result, 'audit': str(audit), 'original_state': str(retained)}}
+            temporary = state_file.with_suffix('.json.tmp')
+            with temporary.open('w') as output:
+                output.write(json.dumps(completed, ensure_ascii=False, indent=2) + '\n')
+                output.flush(); os.fsync(output.fileno())
+            os.replace(temporary, state_file)
+        directory = os.open(root, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+        return result
 
 
 def replay_ready(manifest_path, expected_sha):
@@ -318,7 +723,19 @@ def main(argv=None):
     parser.add_argument('--expected-episode')
     parser.add_argument('--replay-manifest', type=Path)
     parser.add_argument('--replay-manifest-sha256')
+    parser.add_argument('--recover-key', help='Existing intent key; readback verification only, never upload')
+    parser.add_argument('--readback-receipt', type=Path)
+    parser.add_argument('--readback-receipt-sha256')
     args = parser.parse_args(argv)
+    recovery_args = (args.recover_key, args.readback_receipt, args.readback_receipt_sha256)
+    if any(recovery_args):
+        if not all(recovery_args) or args.state_root is None:
+            parser.error('recovery requires --state-root --recover-key --readback-receipt --readback-receipt-sha256')
+        if args.verify_only or args.replay_manifest or args.replay_manifest_sha256 or args.run_root or args.air_date or args.registry or args.source_root or args.expected_episode:
+            parser.error('readback recovery cannot prepare, replay, or upload')
+        result = recover_readback(args.state_root, args.recover_key, args.readback_receipt, args.readback_receipt_sha256)
+        print(json.dumps(result, ensure_ascii=False))
+        return 0 if result['status'] in {'DONE', 'ALREADY_DONE'} else 3
     if bool(args.replay_manifest) != bool(args.replay_manifest_sha256):
         parser.error('replay requires manifest and exact SHA256 together')
     if args.verify_only and args.replay_manifest:
