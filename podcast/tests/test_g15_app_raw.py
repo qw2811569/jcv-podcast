@@ -44,6 +44,13 @@ class AppRawTest(unittest.TestCase):
             calendar_path = root/'ep70/research-mainline-trading-calendar-2026-11-06.json'
             calendar_path.write_bytes(calendar)
             history = tools/'history.json'; history.write_text(json.dumps({'schema_version':1,'weeks':[],'called_in':{}}))
+            # A previous R075 publication has no legacy selection scan. The
+            # legacy loader really rejects it; raw material must never load it.
+            (root/'ep68').mkdir()
+            (root/'ep68/published-calls.json').write_text(json.dumps({
+                'episode':'EP68','published_at':'2026-10-30T21:00:00+08:00','calls':[]}))
+            with self.assertRaisesRegex(SCAN.DataAbort, 'source scan'):
+                SCAN.load_published_call_ledger(root, selection_week_end=date(2026,11,6))
             policy = ROOT/'podcast/data/biaotai-policy-q34-r6-2026-08-09.json'
             args = argparse.Namespace(episode=70, week_start=date(2026,11,2), week_end=date(2026,11,6), price_start=date(2026,10,30),
                 company_profile_replay=None, company_profile_replay_intake_sha256=None, output_dir=None, app_raw=True,
@@ -68,6 +75,8 @@ class AppRawTest(unittest.TestCase):
                 patch.object(SCAN,'fetch_company_maps',return_value={'上市':{'2330':{'name':'synthetic','industry_code':'24','issued_common_shares':1e9}},'上櫃':{}}),
                 patch.object(SCAN,'fetch_corporate_actions',return_value=({}, {}, {'tpex_covers_window':True})),
                 patch.object(SCAN,'validate_seat_policy_adoption',side_effect=forbidden),
+                patch.object(SCAN,'latest_prior_published_q2_baseline',side_effect=forbidden),
+                patch.object(SCAN,'q2_entry_baseline_for_ledger_week',side_effect=forbidden),
                 patch.object(SCAN,'select_quadrants_1_2',side_effect=forbidden),patch.object(SCAN,'append_policy_week_record',side_effect=forbidden),
                 patch.object(SCAN,'atomic_write_json',side_effect=forbidden)]
             from contextlib import ExitStack
@@ -80,6 +89,7 @@ class AppRawTest(unittest.TestCase):
                 self.assertNotIn('selection_preflight',payload)
                 self.assertFalse((root/'ep70/biaotai-scan.json').exists())
                 self.assertFalse(args.policy_ledger.exists())
+                self.assertEqual(payload['validation']['published_call_provenance_operation'],'skipped')
                 self.assertEqual(SCAN.main(),0)
                 self.assertEqual(output.read_bytes(),raw)
                 output.write_text(json.dumps({**payload, 'evidence': [{'tampered_value': 999}]}))

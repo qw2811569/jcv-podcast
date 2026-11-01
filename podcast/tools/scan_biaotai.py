@@ -6012,21 +6012,24 @@ def main() -> int:
     )
     policy_ledger_path = args.policy_ledger.resolve()
     podcast_dir = Path(__file__).resolve().parent.parent
-    published_calls, published_call_input_hashes = load_published_call_ledger(
-        podcast_dir,
-        selection_week_end=args.week_end,
-    )
-    q2_entry_baseline = latest_prior_published_q2_baseline(
-        published_calls,
-        selection_week_end=args.week_end,
-    )
-    if not args.app_raw:
+    if args.app_raw:
+        # Raw evidence has no legacy selection/cooldown authority. R075 app
+        # publications intentionally do not produce biaotai-scan.json, so they
+        # must not pass through its published-call provenance loader.
+        q2_continuation_stock_ids = set()
+    else:
+        published_calls, published_call_input_hashes = load_published_call_ledger(
+            podcast_dir,
+            selection_week_end=args.week_end,
+        )
+        q2_entry_baseline = latest_prior_published_q2_baseline(
+            published_calls,
+            selection_week_end=args.week_end,
+        )
         q2_entry_baseline = q2_entry_baseline_for_ledger_week(
             policy_ledger_path, args.week_end, q2_entry_baseline
         )
-    q2_continuation_stock_ids = set(
-        q2_entry_baseline["public_q2_stock_ids"]
-    )
+        q2_continuation_stock_ids = set(q2_entry_baseline["public_q2_stock_ids"])
     q2_review_eligible = q2_entry_policy_review_eligible(args.episode)
     fetcher = OfficialFetcher(args.cache_dir.resolve(), refresh=args.refresh)
     history_path = args.history.resolve()
@@ -6595,6 +6598,7 @@ def main() -> int:
             "policy": policy, "selection_policy": selection_policy,
             "validation": {"official_date_gate": "PASS", "dual_market_price": "PASS", "dual_market_institutional": "PASS",
                 "target_year": args.week_end.year, "history_operation": "skipped", "policy_ledger_operation": "skipped",
+                "published_call_provenance_operation": "skipped",
                 "selected_prefix_preflight_gate": "NOT_APPLICABLE_APP_RAW", "ma20_sessions": 20},
             "company_profile_replay": company_profile_replay.witness if company_profile_replay else None,
         }

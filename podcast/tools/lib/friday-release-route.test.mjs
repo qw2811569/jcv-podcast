@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { declareFridayReleaseRoute, readFridayReleaseRoute, appRawReceipts, sha } from './friday-release-route.mjs'
 import { inspectRelease, runRelease, runReleaseTick } from '../run-podcast-release-job.mjs'
 import { appReleaseCalendarReceipt, prepareResearchMainlineCalendar } from '../prepare-research-mainline-calendar.mjs'
@@ -143,4 +144,53 @@ test('G15: same route selects app raw source receipts instead of legacy brief is
   assert.throws(() => resolveSelectionValidation(f.root, contract), /selection validation report/)
   declareFridayReleaseRoute({ podcastDir: f.root, now: before })
   assert.equal(resolveSelectionValidation(f.root, contract, () => assert.fail('app cannot run legacy issuance validator')), null)
+})
+
+test('G15: real release subprocess crosses app CLI dry-run, plan, success and scanner failure', async t => {
+  const f = fixture(t)
+  f.registry.schema_version = 1
+  Object.assign(f.registry.episodes.ep70, { weekday: 'fri', previous_published_episode: 'ep69', exception: null })
+  f.put('podcast/episode-registry.json', f.registry)
+  f.put('podcast/tools/episode-types.json', fs.readFileSync(path.resolve(import.meta.dirname, '../episode-types.json'), 'utf8'))
+  declareFridayReleaseRoute({ podcastDir: f.root, now: before })
+  const sourceRepo = path.resolve(import.meta.dirname, '../../..')
+  const name = execFileSync('git', ['ls-tree', '-r', '--name-only', 'HEAD', 'podcast'], { cwd: sourceRepo, encoding: 'utf8' })
+    .split('\n').find(p => /research-mainline-trading-calendar-2026-/.test(p))
+  assert.ok(name)
+  const raw = execFileSync('git', ['show', `HEAD:${name}`], { cwd: sourceRepo })
+  await prepareResearchMainlineCalendar({ podcastDir: f.root, now: before, write: true,
+    request: async () => ({ ok: true, headers: { get: () => 'application/json' }, arrayBuffer: async () => raw }) })
+  // Only the raw producer is synthetic here. Both release subprocesses run the
+  // actual run-slot CLI/main; the real Python main has its own transport test.
+  f.put('podcast/tools/scan_biaotai.py', `import hashlib,json,pathlib,sys
+r=pathlib.Path('ep70')
+if pathlib.Path('scanner-fails').exists(): raise SystemExit(7)
+def pin(name):
+ b=(r/name).read_bytes(); return {'path':'ep70/'+name,'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b)}
+route=pin('friday-release-route.json'); calendar=pin('research-mainline-trading-calendar-2026-11-06.json')
+scan={'schema':'biaotai-app-raw/v1','authority':'raw_material_only','episode':70,'selection_slot_date':'2026-11-06','route_ref':route,'calendar_ref':calendar,'evidence':[{'synthetic_fixture':True}],'validation':{'official_date_gate':'PASS','dual_market_price':'PASS','dual_market_institutional':'PASS'}}
+(r/'biaotai-raw-scan.json').write_text(json.dumps(scan))
+(r/'biaotai-raw-scan.complete.json').write_text(json.dumps({'schema':'biaotai-app-raw-complete/v1','episode':'ep70','scan_ref':pin('biaotai-raw-scan.json'),'route_ref':route,'calendar_ref':calendar}))
+`)
+  const cli = path.resolve(import.meta.dirname, '../run-slot.mjs')
+  const base = [cli, '--podcast-dir', f.root, '--episode', 'ep70', '--lane', 'release', '--week', '2026-11-02', '--baseline', '2026-10-30', '--end', '2026-11-06']
+  for (const mode of ['--dry-run', '--plan']) {
+    const child = spawnSync(process.execPath, [...base, mode], { encoding: 'utf8' })
+    assert.equal(child.status, 0, child.stderr)
+    assert.match(child.stdout, mode === '--plan' ? /status=PLAN/ : /status=DRY_RUN/)
+    assert.doesNotMatch(child.stdout + child.stderr, /undefined|reading 'length'/)
+    assert.equal(fs.existsSync(path.join(f.root, 'ep70/biaotai-raw-scan.json')), false)
+  }
+  const runner = (binary, args, opts) => spawnSync(binary, [cli, ...args.slice(1), '--podcast-dir', f.root], opts)
+  const good = runRelease({ root: f.root, now: friday, runner,
+    inspectMainline: () => assert.fail('app cannot read legacy mainline') })
+  assert.equal(good.status, 'RELEASE_RAN', JSON.stringify(good)); assert.equal(good.exit_code, 3)
+  assert.match(good.output, /status=REVIEW_REQUIRED/); assert.match(good.output, /RAW_MATERIAL_READY/)
+  f.put('podcast/scanner-fails', 'synthetic producer failure')
+  const bad = runRelease({ root: f.root, now: saturday, runner })
+  assert.equal(bad.phase, 'release'); assert.equal(bad.status, 'BLOCKED'); assert.equal(bad.exit_code, 1)
+  assert.match(bad.error, /BLOCKED app-raw-scan:.*exit 7/)
+  assert.doesNotMatch(bad.error, /reading 'length'/)
+  const assertion = spawnSync(process.execPath, [...base, '--assert-slot', 'wed', '--dry-run'], { encoding: 'utf8' })
+  assert.equal(assertion.status, 2); assert.match(assertion.stderr, /assertion 不得覆蓋 canonical registry/)
 })
