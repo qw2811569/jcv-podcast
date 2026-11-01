@@ -96,7 +96,7 @@ A/B 兩臂比較、本人 nonce、每稿修訂上限、開工前 package／metho
 
 ## 圖卡交付（Drive method 現行版）
 
-本人要求做圖時讀 `app-card-rules.md`；模板、card-data schema 與字型在 `inbox/card-kit/`（`1ttnK3j5gLJedmKZUZIxaoHT3HsISAW_j`），照其中 README 出圖。成品 PNG 在對話裡直接交本人；`outbox/<episode>/cards/r<N>/` 只放 `README.md` 與 `card-data.json`，每輪保留不覆寫。現行收件程式只收三稿、不收圖卡，所以不會因為缺 PNG 判三稿失敗；圖卡 card-data 的自動收件與「從 card-data 用同一模板重出原圖」尚未實作，明列待接手，不假稱 DT3 已收圖。需要原圖時由本人轉存。圖卡輪次不是三稿輪次，不因圖卡缺件把完整三稿改成 partial，也不讓圖卡候選冒稱已發布。
+本人要求做圖時讀 `app-card-rules.md`；模板、card-data schema 與字型在 `inbox/card-kit/`（`1ttnK3j5gLJedmKZUZIxaoHT3HsISAW_j`），照其中 README 出圖。成品 PNG 在對話裡直接交本人；`outbox/<episode>/cards/r<N>/` 只放 `README.md` 與 `card-data.json`，每輪保留不覆寫。收件程式沿既有 discovery 獨立收回這兩份原件，記 EP／圖卡輪次／檔案 ID／SHA；缺圖卡、讀取失敗與缺 PNG 都不改三稿完整性。開發機可用 `render-received-cards.mjs` 從完整圖卡收據，經同一 card-kit renderer 重出候選 HTML／PNG／240 縮圖／總覽／ZIP；支援素材包既有的三組 schema，單系列直接交原 card-data，多系列可用 `{ "episode": "EP<N>", "sets": [各系列原 card-data] }` 無損包在同一 JSON。不支援或不完整的資料列缺件，不代寫文案、名單或數字。此工具不屬於 app 出圖流程；正式自動收件須另有統一部署與實收收據，不假稱 DT3 已收圖。圖卡輪次不是三稿輪次，不因圖卡缺件把完整三稿改成 partial，也不讓重出候選冒稱本人已採用、正式驗收或已發布。
 
 ## dev-channel：寫稿入口與開發機的雙向頻道（本人 2026-11-01 裁示）
 
