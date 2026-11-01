@@ -103,9 +103,12 @@ def collect(root, through, transport, calendar_file=market.DEFAULT_CALENDAR, now
     relative='weekly/'+start.isoformat()+'/through-'+through
     for suffix,raw in [('.json',(json.dumps(artifact,ensure_ascii=False,indent=2,allow_nan=False)+'\n').encode()),
                        ('.md',markdown(weekly).encode())]:
-        mirror.record(cache,relative+suffix,raw,{'source_endpoint':'derived:twse-fetch-v'+market.VERSION,
+        # An unavailable weekly calculation is a local diagnostic, not a new valid public original.
+        destination=cache if weekly['data'] is not None else root/'state/weekly-results'
+        mirror.record(destination,relative+suffix,raw,{'source_endpoint':'derived:twse-fetch-v'+market.VERSION,
             'fetched_at':artifact['generated_at'] or market.timestamp(),'data_date':through,'date_label':market.label(through),
-            'source_refs':weekly['source_refs'],'status':weekly['status'],'error':None},new_files=new,valid_originals=valid)
+            'source_refs':weekly['source_refs'],'status':weekly['status'],'error':None},new_files=new if weekly['data'] is not None else None,
+            valid_originals=valid if weekly['data'] is not None else None)
     mirror.pending_uploads(root)
     return {'data_date':through,'date_label':market.label(through),'week_start':start.isoformat(),
             'status':weekly['status'],'error':weekly['error'],'gaps':gaps,

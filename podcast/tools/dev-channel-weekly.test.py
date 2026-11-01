@@ -143,9 +143,13 @@ class WeeklyFixtures(unittest.TestCase):
             w.collect(root,'2026-11-02',Failure(),now=early)
             path=root/'data-cache/twse/MI_INDEX-20261102.json.meta.json'
             self.assertFalse(path.exists())
+            self.assertFalse((root/'data-cache/weekly').exists())
+            self.assertTrue(list((root/'state/weekly-results').rglob('*.md')))
             late=m.dt.datetime.fromisoformat('2026-11-02T20:50:00+08:00')
             w.collect(root,'2026-11-02',Failure(),now=late)
             prior=path.read_bytes();self.assertEqual(json.loads(prior)['status'],'final_failure')
+            pending=w.mirror.pending_uploads(root)['pending'].values()
+            self.assertTrue(all(not row['valid_original'] for row in pending))
             days={'2026-11-02':pair('2026-11-02',[('2330','10','1','-1')])}
             value=w.collect(root,'2026-11-02',FixtureTransport(days),now=late)
             self.assertIsNone(value['error']);self.assertEqual(path.read_bytes(),prior)

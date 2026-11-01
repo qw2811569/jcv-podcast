@@ -11,7 +11,7 @@ python3 podcast/tools/weekly-market-materials.py --root /PATH/TO/runtime --date 
 python3 podcast/tools/weekly-market-materials.py --root /PATH/TO/runtime --upload
 ```
 
-新timer獨立於原08:10～20:40 mirror timer，Mon..Fri 18:20～20:50每30分鐘，預留原T86槽10分鐘。共用lock防止兩程序搶寫。每次補同週已到收盤日缺的MI_INDEX及T86，成功raw不重抓；壞raw不自動覆蓋；WAF原文保留state/failures並可於下槽正常重試，不繞封鎖。pending不發布；20:50最後槽失敗才透過mirror.final_failure交一次終態meta，後續成功沿mirror.supersede_failure新增不可變resolution（綁舊meta SHA及成功raw），保留舊meta與SHA版本；app按同批合法版本讀取。週榜狀態FULL_WEEK／WEEK_TO_DATE／UNAVAILABLE分開；來源不齊仍交可讀null及錯誤。未知upload intent透過mirror.check_prior_batches統一阻止新批次；legacy DONE與現代缺MIME恢復都沿G2，不另寫第二套守門，沿原批次readback恢復，不盲重送。
+新timer獨立於原08:10～20:40 mirror timer，Mon..Fri 18:20～20:50每30分鐘，預留原T86槽10分鐘。共用lock防止兩程序搶寫。每次補同週已到收盤日缺的MI_INDEX及T86，成功raw不重抓；壞raw不自動覆蓋；WAF原文保留state/failures並可於下槽正常重試，不繞封鎖。pending不發布；20:50最後槽失敗才透過mirror.final_failure交一次終態meta，後續成功沿mirror.supersede_failure新增不可變resolution（綁舊meta SHA及成功raw），保留舊meta與SHA版本；app按同批合法版本讀取。週榜狀態FULL_WEEK／WEEK_TO_DATE／UNAVAILABLE分開；來源不齊的週榜null／四表說明只留state/weekly-results；不把失敗診斷當有效新原件叫醒。公開端以final-failure meta及app工具null說明缺件，有可算週榜才寫data-cache/weekly。未知upload intent透過mirror.check_prior_batches統一阻止新批次；legacy DONE與現代缺MIME恢復都沿G2，不另寫第二套守門，沿原批次readback恢復，不盲重送。
 
 ## 安裝與回退
 
