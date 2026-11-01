@@ -116,6 +116,8 @@ def assert_unique_shortcode(originals, episode, url):
                 file.write_bytes(raw)
         result = subprocess.run(['node', str(Path(__file__).with_name('ig-patrol-shortcode.mjs')),
                                  str(root), episode, url], capture_output=True, text=True, timeout=20)
+        if result.returncode == 3:
+            return json.loads(result.stdout)
         if result.returncode != 0:
             raise ValueError('SHORTCODE_BINDING_REJECTED: ' + result.stderr[-600:])
         return json.loads(result.stdout)
@@ -191,8 +193,11 @@ class SearchLinks(HTMLParser):
 def verified_search_results(page):
     visible = re.sub(r'<(?:script|style)\b[^>]*>.*?</(?:script|style)>', '', page, flags=re.S | re.I)
     visible = html.unescape(public.TAG.sub(' ', visible)).casefold()
+    visible = ' '.join(visible.split())
     if any(marker in visible for marker in ('verify you are human', 'before you continue', 'unfortunately, bots',
-                                            'complete the following challenge', 'are you a robot')):
+            'complete the following challenge', 'are you a robot', 'just a moment', 'checking your browser',
+            'enable javascript and cookies', 'unusual traffic', 'security check', 'prove you are human',
+            'select all squares containing', 'please verify', 'captcha')):
         return False
     parser = SearchLinks()
     parser.feed(page)
@@ -342,9 +347,13 @@ def collect(originals, source, output, coordination, now, fetcher=public.fetch_i
             row['status'] = 'BINDINGS_INCOMPLETE'
             continue
         bundle = output / episode / run.name / 'ig-evidence'
-        bundle.mkdir(parents=True)
         try:
-            row['binding_gaps'] = assert_unique_shortcode(originals, episode, candidates[0])['gaps']
+            binding = assert_unique_shortcode(originals, episode, candidates[0])
+            row['binding_gaps'] = binding['gaps']
+            if binding.get('incomplete') or any(gap.get('shortcode_hit') for gap in binding['gaps']):
+                row['status'] = 'BINDINGS_INCOMPLETE'
+                continue
+            bundle.mkdir(parents=True)
             receipt = public.fetch_ig_evidence(candidates[0], snapshot['recorded_at'], bundle, capture.fetch)
             public.verify_ig_evidence_bundle(candidates[0], snapshot['recorded_at'], bundle)
             # Caption must still match the separately refreshed evidence page.
@@ -394,6 +403,8 @@ def complete_codex_read(package, coordination):
     if 'tools/biaotai-history.json' not in originals:
         raise ValueError('BINDING_HISTORY_MISSING')
     binding = assert_unique_shortcode(originals, snapshot['episode'], receipt['canonical_url'])
+    if binding.get('incomplete') or any(gap.get('shortcode_hit') for gap in binding['gaps']):
+        raise ValueError('BINDINGS_INCOMPLETE_RAW_SHORTCODE_HIT')
     roster = lambda rows: sorted(({k: r[k] for k in ('code', 'name', 'quadrant')} for r in rows), key=lambda r: r['code'])
     pins = lambda rows: [{k: row[k] for k in ('index', 'bytes', 'sha256')} for row in rows]
     if (read.get('schema') != 'ig-independent-visual-read/v1' or not re.fullmatch(r'codex:.+', read.get('visual_read_by', ''))

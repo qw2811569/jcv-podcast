@@ -285,6 +285,10 @@ class PatrolTest(unittest.TestCase):
         self.assertTrue(m.verified_search_results(redirected))
         self.assertEqual(m.post_urls(redirected), {'https://www.instagram.com/p/FOUND68/'})
         self.assertTrue(m.verified_search_results('<h3><a href="https://example.com/article">result</a></h3>'))
+        for challenge in ('Just a moment...', 'Checking your browser', 'Enable JavaScript and cookies',
+                          'unusual traffic', 'Security check', 'Select all squares containing a duck',
+                          'Please verify', 'CAPTCHA', 'Verify <span>you</span> are human'):
+            self.assertFalse(m.verified_search_results(challenge + '<p>No results found</p>'))
 
     def test_optional_binding_read_errors_and_limits_never_fail_existing_feed(self):
         root = self.root / 'optional'; (root / 'tools').mkdir(parents=True)
@@ -312,15 +316,38 @@ class PatrolTest(unittest.TestCase):
         self.assertEqual(result['ig_publication_bindings']['serialized_bytes'],
                          len(json.dumps(result['ig_publication_bindings'], ensure_ascii=False).encode()))
         self.assertEqual(result['files'], seed['files'])
+        clock_values = iter((0, 4))
+        with patch.object(helper['time'], 'monotonic', side_effect=lambda: next(clock_values, 4)):
+            timed = helper['add_ig_publication_bindings'](deepcopy(seed))
+        self.assertFalse(timed['ig_publication_bindings']['complete'])
+        self.assertTrue(any('time_budget' in gap for gap in timed['ig_publication_bindings']['gaps']))
+        self.assertEqual(timed['files'], seed['files'])
 
-    def test_malformed_other_confirmation_is_gap_but_current_episode_blocks(self):
+    def test_malformed_confirmation_raw_hit_blocks_before_evidence_fetch(self):
         self.originals['ep66/publication-confirmations/bad.json'] = b'{bad'
         report, _ = self.collect()
         self.assertEqual(report['episodes']['ep68']['status'], 'AWAITING_CODEX_VISUAL_READ')
         self.assertEqual(report['episodes']['ep68']['binding_gaps'][0]['episode'], 'ep66')
-        self.originals['ep68/publication-confirmations/bad.json'] = b'{bad'
+        self.originals['tools/biaotai-history.json'] = b'{broken without this candidate'
         report, _ = self.collect()
-        self.assertEqual(report['episodes']['ep68']['status'], 'BUNDLE_BLOCKED')
+        self.assertEqual(report['episodes']['ep68']['status'], 'AWAITING_CODEX_VISUAL_READ')
+        self.assertTrue(any(gap['path'] == 'tools/biaotai-history.json' and not gap['shortcode_hit']
+                            for gap in report['episodes']['ep68']['binding_gaps']))
+        self.originals['tools/biaotai-history.json'] = b'{}'
+        for relative in ('ep66/publication-confirmations/bad.json', 'ep68/publication-confirmations/bad.json',
+                         'tools/biaotai-history.json'):
+            saved = dict(self.originals)
+            for url in (self.urls[0], self.urls[0].replace('/p/', '/jiucaivoice/p/')):
+                self.originals[relative] = ('{broken "url":"' + url + '"').encode()
+                with patch.object(m.public, 'fetch_ig_evidence') as fetch_bundle:
+                    report, _ = self.collect()
+                    self.assertEqual(report['episodes']['ep68']['status'], 'BINDINGS_INCOMPLETE')
+                    self.assertTrue(report['episodes']['ep68']['binding_gaps'][0]['shortcode_hit'])
+                    fetch_bundle.assert_not_called()
+            self.originals = saved
+        self.originals['ep68/publication-confirmations/bad.json'] = b'{bad FIXTURE68'.lower()
+        report, _ = self.collect()
+        self.assertEqual(report['episodes']['ep68']['status'], 'AWAITING_CODEX_VISUAL_READ')
 
     def test_snapshot_sha_age_and_published_filter(self):
         rows = [{'path': p, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),

@@ -27,6 +27,17 @@ export function assertPublicationNotBeforeData(snapshot, postedAt) {
 export function assertUniquePublicationShortcode(root, episode, url) {
   const shortcode = igShortcode(url)
   const gaps = []
+  function unparseable(relative, owner, raw, reason) {
+    const gap = { episode: owner, path: relative, reason, bytes: raw.length, raw_sha256: sha(raw),
+      shortcode_hit: raw.includes(Buffer.from(shortcode)) }
+    if (gap.shortcode_hit) {
+      const error = new Error(`RAW_SHORTCODE_HIT: shortcode ${shortcode} 存在無法解析的原件 ${relative}`)
+      error.code = 'IG_BINDING_RAW_SHORTCODE_HIT'
+      error.bindingGap = gap
+      throw error
+    }
+    gaps.push(gap)
+  }
   function walk(value, owner) {
     if (Array.isArray(value)) { value.forEach(item => walk(item, owner)); return }
     if (value && typeof value === 'object') {
@@ -56,19 +67,24 @@ export function assertUniquePublicationShortcode(root, episode, url) {
     if (!fs.existsSync(confirmations)) continue
     for (const filename of fs.readdirSync(confirmations).filter(filename => filename.endsWith('.json'))) {
       const confirmationFile = path.join(confirmations, filename)
+      const raw = fs.readFileSync(confirmationFile)
       let confirmation
-      try { confirmation = JSON.parse(fs.readFileSync(confirmationFile, 'utf8')) }
+      try { confirmation = JSON.parse(raw.toString('utf8')) }
       catch (error) {
-        const gap = { episode: name, path: path.relative(root, confirmationFile), reason: 'publication-confirmations 無法解析' }
-        if (name.toLowerCase() === episode.toLowerCase()) throw new Error(`${gap.reason}：${name} ${gap.path}：${error.message}`)
-        gaps.push(gap)
+        unparseable(path.relative(root, confirmationFile), name, raw, 'publication-confirmations 無法解析')
         continue
       }
       walk(confirmation, name)
     }
   }
   const history = path.join(root, 'tools/biaotai-history.json')
-  if (fs.existsSync(history)) walk(JSON.parse(fs.readFileSync(history)), null)
+  if (fs.existsSync(history)) {
+    const raw = fs.readFileSync(history)
+    let value
+    try { value = JSON.parse(raw.toString('utf8')) }
+    catch { unparseable('tools/biaotai-history.json', null, raw, 'history 無法解析') }
+    if (value !== undefined) walk(value, null)
+  }
   return { gaps }
 }
 

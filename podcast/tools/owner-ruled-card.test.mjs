@@ -1069,32 +1069,55 @@ test('成功發布後兩個 verify 入口皆不改檔案內容、檔名、mtime 
 
 
 test('publication-confirmations 的 IG shortcode 也保留集號，壞 JSON 列出集號與檔名', async t => {
-  for (const mode of ['published_url', 'published_urls', 'cross-directory', 'same-episode', 'other-shortcode', 'invalid-json', 'invalid-json-current']) await t.test(mode, st => {
+  for (const mode of ['published_url', 'published_urls', 'cross-directory', 'same-episode', 'other-shortcode',
+    'invalid-json', 'invalid-json-current', 'invalid-json-hit', 'invalid-json-owner-path-hit', 'invalid-json-current-hit', 'invalid-json-case-different']) await t.test(mode, st => {
     const f = publicationFixture(st)
-    const directory = path.join(f.root, `${mode === 'invalid-json-current' ? 'ep66' : 'ep64'}/publication-confirmations`)
+    const directory = path.join(f.root, `${mode.startsWith('invalid-json-current') ? 'ep66' : 'ep64'}/publication-confirmations`)
     fs.mkdirSync(directory, { recursive: true })
     const file = path.join(directory, 'owner-confirmation.json')
     const owner = mode === 'same-episode' ? 'EP66' : mode === 'cross-directory' ? 'EP54' : 'EP64'
     const url = mode === 'other-shortcode' ? 'https://www.instagram.com/p/OtherPost/' : f.url + '?img_index=1'
     const confirmation = { episode: owner, published: true,
       ...(mode === 'published_urls' ? { published_urls: [url.replace('/p/', '/jiucaivoice/p/')] } : { published_url: url }) }
-    fs.writeFileSync(file, mode.startsWith('invalid-json') ? '{invalid' : JSON.stringify(confirmation))
+    const broken = mode.includes('owner-path') ? `{invalid ${f.url.replace('/p/', '/jiucaivoice/p/')}`
+      : mode.endsWith('-hit') ? `{invalid ${f.url}` : mode.endsWith('case-different') ? `{invalid ${f.url.toLowerCase()}` : '{invalid'
+    fs.writeFileSync(file, mode.startsWith('invalid-json') ? broken : JSON.stringify(confirmation))
     const before = fs.readFileSync(f.snapshot)
     const result = f.publish()
-    if (['same-episode', 'other-shortcode', 'invalid-json'].includes(mode)) {
+    if (['same-episode', 'other-shortcode', 'invalid-json', 'invalid-json-current', 'invalid-json-case-different'].includes(mode)) {
       assert.equal(result.status, 0, result.stderr)
-      if (mode === 'invalid-json') {
+      if (mode.startsWith('invalid-json')) {
         const sealed = read(path.join(f.root, 'ep66/publication-evidence/OwnerFixture/v1/receipt.json'))
-        assert.equal(sealed.binding_gaps[0].episode, 'ep64')
-        assert.match(sealed.binding_gaps[0].path, /ep64\/publication-confirmations\/owner-confirmation.json/u)
+        assert.equal(sealed.binding_gaps[0].shortcode_hit, false)
+        assert.match(sealed.binding_gaps[0].path, /ep(?:64|66)\/publication-confirmations\/owner-confirmation.json/u)
       }
     }
     else {
       assert.equal(result.status, 1, result.stderr)
       assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
-      if (mode === 'invalid-json-current') assert.match(result.stderr, /publication-confirmations 無法解析：ep66 ep66\/publication-confirmations\/owner-confirmation\.json/u)
+      if (mode.startsWith('invalid-json')) assert.match(result.stderr, /RAW_SHORTCODE_HIT.*shortcode.*OwnerFixture/u)
       else assert.match(result.stderr, /shortcode.*別集/u)
       assert.deepEqual(fs.readFileSync(f.snapshot), before)
+    }
+  })
+})
+
+test('既有owner章回讀對壞confirmation/history原件的raw shortcode hit仍BLOCK', async t => {
+  for (const kind of ['confirmation', 'history']) await t.test(kind, st => {
+    const f = publicationFixture(st)
+    assert.equal(f.publish().status, 0)
+    const snapshotBefore = fs.readFileSync(f.snapshot)
+    const file = kind === 'history' ? path.join(f.root, 'tools/biaotai-history.json')
+      : path.join(f.root, 'ep64/publication-confirmations/broken.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, `{invalid ${f.url.replace('/p/', '/jiucaivoice/p/')}`)
+    const result = f.run('verify', ['--source', 'owner-ruled-card'])
+    assert.equal(result.status, 2)
+    assert.match(result.stderr, /RAW_SHORTCODE_HIT.*OwnerFixture/u)
+    assert.deepEqual(fs.readFileSync(f.snapshot), snapshotBefore)
+    if (kind === 'confirmation') {
+      fs.writeFileSync(file, '{invalid no candidate here')
+      assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
     }
   })
 })
