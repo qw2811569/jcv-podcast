@@ -354,6 +354,20 @@
       "snapshot": "drive-answers/ANS-20261102-g9-lessons-a.md",
       "read_at": "2026-11-02(Mon) 03:38:15 +0800",
       "capture_scope": "R26 followup after initial 27-answer inventory"
+    },
+    {
+      "id": "1NRZ48Hb3k5_KVyPSgppvpSuduEMWg7Id",
+      "title": "ANS-20261102-g9-skill-sync-readback.md",
+      "url": "https://drive.google.com/file/d/1NRZ48Hb3k5_KVyPSgppvpSuduEMWg7Id/view",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 1413,
+      "sha256": "5c9620cf9a5a05aaf3a8871f7c613969a71f4c3114419788ddf85959d2c74f0b",
+      "snapshot": "drive-answers/ANS-20261102-g9-skill-sync-readback.md",
+      "read_at": "2026-11-02(Mon) 03:48:38 +0800",
+      "capture_scope": "R25 followup; Codex authored dev synced copy receipt, not app self-report"
     }
   ]
 }

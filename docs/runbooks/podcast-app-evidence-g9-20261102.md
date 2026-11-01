@@ -1,6 +1,6 @@
 # G9：R24–R26 App 證據補查（2026-11-02）
 
-結論：R24 交出可核的歷史 V3 全文工具回覆與本次五頁登入阻擋收據；目前完整服務本文／登入 viewer 仍未驗。R25 已將 27 份 answers 與現行能力表逐份讀原 bytes 建索引，但三稿同輪、Notion 保留區及實際安裝的 Skill 版本，在這批來源中仍缺原件。R26 未取得 A 區全文，能力單已交並收到 App 的 NOT_FOUND／跨 Project UNREADABLE 回單；A 差異核對維持未完成。
+結論：R24 交出可核的歷史 V3 全文工具回覆與本次五頁登入阻擋收據；目前完整服務本文／登入 viewer 仍未驗。R25 已將初始27份 answers 與現行能力表讀原 bytes 建索引，並補同步殼安裝副本0.8.0的開發端answers收據；三稿同輪、Notion保留區與App-side安裝自報仍缺原件。R26 未取得 A 區全文，能力單已交並收到 App 的 NOT_FOUND／跨 Project UNREADABLE 回單；A 差異核對維持未完成。
 
 本票是文件交付，不能代原生頁、App 安裝、自然製稿、手機、Notion 或正式環境驗收。
 
@@ -12,7 +12,7 @@
 - codebase-memory 的 tools 索引 generation 為 `2026-10-30T22:35:53Z`；找到 `lib/drive-native-adapter.py::NativeDrive`、`receive-drive-drafts.py::ReadonlyDrive`。coverage 對新 mirror／dev-channel 檔顯示 missing，已直接讀指定 release Git 物件的 adapter、mirror、資料測試及 twse-fetch README；沒有把舊索引當今日完整性證明。本票讀寫 Drive 使用現有 connector。
 - 目前交付看板的其他承諾由原 owner 接續；本票不改主看板或舊負件。
 
-所有本次證據在 [g9-app-evidence-20261102/](g9-app-evidence-20261102/)。Drive 原檔索引含 ID、parent、bytes、完整 SHA256、原始 URL 及快照路徑，見 [drive-originals.json](g9-app-evidence-20261102/drive-originals.json)。這是具體讀取範圍，並非對全部 Drive／所有 Project 的存在性判決。
+所有本次證據在 [g9-app-evidence-20261102/](g9-app-evidence-20261102/)。初始28份Drive原件後另加R26 App負件與R25同步收據，共30份，補件不回填初始查閱範圍。Drive 原檔索引含 ID、parent、bytes、完整 SHA256、原始 URL 及快照路徑，見 [drive-originals.json](g9-app-evidence-20261102/drive-originals.json)。這是具體讀取範圍，並非對全部 Drive／所有 Project 的存在性判決。
 
 ## R24：原生頁可讀範圍與受阻收據
 
@@ -48,7 +48,9 @@ R24 文件補查完成；完整服務本文與登入 viewer 驗收仍 **BLOCKED_
 | --- | --- | --- |
 | 三稿是否同一輪（T14／T27／T36） | [writer-led-reply](g9-app-evidence-20261102/drive-answers/ANS-20261101-writer-led-reply.md)說收件只收三稿，這是開發端回覆；[App reply-check](g9-app-evidence-20261102/drive-answers/ANS-20261101-writer-led-reply-app-check.md)明說「這次沒有可以實測的項目」 | **UNKNOWN_IN_THIS_SOURCE_SET**。未見同 EP/r 三稿、各原檔 ID／parent／bytes／SHA 及 producer→receive→Notion 同r鏈。由原 App／收稿 owner 收既有真交件回單，本票不重做設定或新造一輪 |
 | Notion 保留區（T28–T32） | 能力表第四／五節明記可改 Notion、App唯一writer；App reply-check 明記這輪沒改 Notion | **UNKNOWN_IN_THIS_SOURCE_SET**。權能與分工不證頁尾／本人內容保全；仍缺同page前後完整 blocks、managed界線、type／order、>100 blocks cursor全鏈、替換與衝突／未知結果處理的原件。由原 App writer 沿既有頁讀回，不授權 VM 寫入 |
-| 真正裝入的 Skill 版本（T14） | [mirror-installed 回單](g9-app-evidence-20261102/drive-answers/ANS-20261101-blocked-data-mirror-installed.md)明列 method0.8.4、Skill殼bytes未改；[App核回](g9-app-evidence-20261102/drive-answers/ANS-20261101-blocked-data-mirror-installed-app-check.md)只驗安裝回單／既有資料可讀 | **UNKNOWN_IN_THIS_SOURCE_SET**。這是開發機 mirror 安裝，沒有 App Skill 套件名／版本／SHA／實際安裝回執；不把 method0.8.4 或工具版本當 Skill 已安裝版本 |
+| 真正裝入的 Skill 版本（T14） | [開發端同步讀回answers收據](g9-app-evidence-20261102/drive-answers/ANS-20261102-g9-skill-sync-readback.md)：`jcv-podcast-desktop-writer/SKILL.md`原文版本0.8.0、1,242 bytes、SHA256 `17f37a2cfabf4699874b8553844f28d1848b83bcaa045f34268584a8a8400351`；收據明示由G9 Codex讀回開發機synced copy，非App回覆 | **synced installed=0.8.0**，來源為Claude Code同步副本的開發端answers收據。**App-side安裝self-report仍未見**，也不證任意排程session實際載入版本。殼會另讀method，不由method0.8.4或工具版本推定殼版本 |
+
+審查補件：[同步讀回收據的Drive原檔](https://drive.google.com/file/d/1NRZ48Hb3k5_KVyPSgppvpSuduEMWg7Id/view)是本票新增的開發端Markdown證據文件，放在已明列的answers位置；不是把它改稱舊App回單。原bytes1,413／SHA256 `5c9620cf9a5a05aaf3a8871f7c613969a71f4c3114419788ddf85959d2c74f0b`，parent／MIME與本機文件核回一致，已寫WAKE_APP並明示不需安裝。R25在此仍只引用answers內明示的實讀結果，不從同步推定App自報或session實際載入。
 
 ### 已可承認的工具／回單範圍
 
@@ -102,6 +104,6 @@ R24 文件補查完成；完整服務本文與登入 viewer 驗收仍 **BLOCKED_
 
 - 初始28份Drive原檔（27 answers＋能力表）及後續具名回單均驗decoded bytes等於回傳size，parent與MIME符合既有來源，逐檔SHA寫入索引；每份補件保留自身讀取範圍。
 - 7份冷封存原件與原inventory的size／SHA全部相同；只取指定檔，不建整集或整工作樹副本。
-- 5頁登入阻擋與Browser Bridge失敗原輸出保留；無新模型、無Notion寫入、無頁面改版、無正式操作。唯一Drive寫入為本票明列requests的一張能力單。
+- 5頁登入阻擋與Browser Bridge失敗原輸出保留；無新模型、無Notion寫入、無頁面改版、無正式操作。Drive寫入為本票已明列位置的兩份Markdown文件：requests的R26能力單，以及依審查補交answers的R25開發端同步讀回收據；均未改寫舊原件。
 - 文件連結、SHA／bytes及差異範圍檢查完成後送draft PR；純 `docs/runbooks/**` 不在podcast-ci paths，不人為觸發CI，不把未觸發說成全綠。沒有行為改動，無需加產品測試。
-- 收到本票啟動後原Claude exact head ACCEPT才用merge commit合release。文件不需安裝或正式部署，`prod_deploy_needed=no`。R24 viewer、R25缺原件與R26 A全文來源各依上述owner續追，不隨docs合併變成已驗。
+- 收到本票啟動後原Claude exact head ACCEPT才用merge commit合release。文件不需安裝或正式部署，`prod_deploy_needed=no`。R24 viewer、R25三稿／Notion／App-side自報缺原件與R26 A全文來源各依上述owner續追，不隨docs合併變成已驗。
