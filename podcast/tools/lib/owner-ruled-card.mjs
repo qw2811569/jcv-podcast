@@ -412,6 +412,35 @@ export async function freezeOwnerRuledCard(root, args) {
   console.log(`FROZEN: ${snapshot.episode} ${MODE} ${calls.length} calls; waived_by=R075`)
 }
 
+// Publication metadata may grow; history continues to pin the original freeze bytes.
+function frozenSnapshotSha(snapshot) {
+  const frozen = structuredClone(snapshot)
+  frozen.published_at = null
+  frozen.published_urls = []
+  frozen.published_versions = []
+  delete frozen.scored_population_union
+  return sha(encode(frozen))
+}
+function verifyPublicationMetadata(snapshot) {
+  const versions = snapshot.published_versions
+  requireThat(Array.isArray(versions), 'published_versions 必須為陣列')
+  if (!versions.length) {
+    requireThat(snapshot.published_at === null && isDeepStrictEqual(snapshot.published_urls, [])
+      && !Object.hasOwn(snapshot, 'scored_population_union'), '未發布 metadata 不符凍結原件')
+    return
+  }
+  for (const [i, version] of versions.entries()) {
+    requireThat(version.version === i + 1 && version.card_html_sha256 === snapshot.card_sha256
+      && isDeepStrictEqual(version.calls, snapshot.calls.map(call => call.code)), '公開版本未綁凍結卡／名單')
+    requireThat(/^https:\/\/(?:www\.)?instagram\.com\/(?:jiucaivoice\/)?p\/[A-Za-z0-9_-]+\/$/u.test(version.url ?? '')
+      && Number.isFinite(Date.parse(version.published_at)) && (i === 0 || typeof version.correction === 'string' && version.correction.trim()), '公開版本 URL／時間／更正紀錄不完整')
+    requireThat(['url_claimed', 'url_verified'].includes(version.proof?.type), '公開版本 proof 非法')
+  }
+  requireThat(snapshot.published_at === versions[0].published_at
+    && isDeepStrictEqual(snapshot.published_urls, versions.map(version => version.url))
+    && isDeepStrictEqual(snapshot.scored_population_union, [...new Set(versions.flatMap(version => version.calls))]), '公開 metadata 與版本鏈不同')
+}
+
 export function verifyOwnerRuledCard(root, args) {
   const ep = episodeId(args[0])
   const source = option(args, '--source')
@@ -454,11 +483,12 @@ export function verifyOwnerRuledCard(root, args) {
     checkProspective(snapshot, contracts, frozen)
   }
   requireThat(isDeepStrictEqual(snapshot.waived_gates, GATES.map(gate => ({ gate, waived_by: 'R075' }))), 'waived_gates 必須逐條綁 R075')
-  requireThat(snapshot.excluded_from_formal_model_alpha === true && snapshot.published_at === null, '不得冒稱事前模型或平台發布時間')
+  requireThat(snapshot.excluded_from_formal_model_alpha === true, '不得冒稱事前模型')
   requireThat(snapshot.forecast_role_policy === 'quadrants-v2' && snapshot.publication_evidence === 'owner-ruling', '模式標記不符')
+  verifyPublicationMetadata(snapshot)
   const history = json(path.join(root, 'tools', 'biaotai-history.json'))
   const cardHistory = (history.owner_ruled_cards ?? []).filter(row => row.episode === snapshot.episode)
-  requireThat(cardHistory.length === 1 && cardHistory[0].snapshot_sha256 === sha(regular(root, `${ep}/published-calls.json`)), 'history 與 canonical snapshot pin 不符')
+  requireThat(cardHistory.length === 1 && cardHistory[0].snapshot_sha256 === (snapshot.published_versions.length ? frozenSnapshotSha(snapshot) : sha(regular(root, `${ep}/published-calls.json`))), 'history 與 canonical snapshot pin 不符')
   const settlement = path.join(root, ep, 'owner-ruled-result.json')
   if (fs.existsSync(settlement)) {
     const saved = json(settlement)
@@ -576,7 +606,7 @@ function settleOwnerRuledCard(root, ep, snapshot, priceFile, args) {
   const scoring = path.join(root, reveal, 'scoring-population.json')
   requireThat([packet, receipt, scoring].every(file => !fs.existsSync(file) || !fs.statSync(file).isFile()), '開獎結果或 scoring-population 已存在，不覆寫')
   requireThat(fs.statSync(path.join(root, reveal)).isDirectory(), '缺 reveal episode 目錄')
-  const saved = { source_snapshot_sha256: sha(fs.readFileSync(path.join(root, ep, 'published-calls.json'))), official_prices_sha256: sha(raw), recorded_at: new Date().toISOString(), result }
+  const saved = { source_snapshot_sha256: frozenSnapshotSha(snapshot), official_prices_sha256: sha(raw), recorded_at: new Date().toISOString(), result }
   const entry = { episode: snapshot.episode, reveal_episode: snapshot.reveal_episode, source: MODE, owner_ruling_id: 'R075', result_sha256: sha(encode(saved)), scoring_sha256: sha(encode(result)) }
   historyEntry(root, 'owner_ruled_results', entry, { preview: true })
   commitTransaction(root, ep, 'settle', args, { writes: { [`${ep}/${MODE}/official-prices.json`]: raw, [`${ep}/owner-ruled-result.json`]: encode(saved), [`${reveal}/scoring-population.json`]: encode(result) }, historyKey: 'owner_ruled_results', historyEntry: entry })
@@ -632,7 +662,7 @@ function settleContractResult(root, ep, snapshot, args) {
   requireThat(registry.episodes?.[reveal]?.air_date === shift(snapshot.issued_at, 7), '等正常 registry rollover 後才可開獎')
   requireThat(Date.now() >= Date.parse(`${snapshot.window.end}T13:30:00+08:00`), '開獎窗尚未收盤')
   const computed = computeContractResult(root, snapshot)
-  const saved = { source_snapshot_sha256: sha(regular(root, `${ep}/published-calls.json`)), engine: 'compute-verdicts', computation_inputs: computed.inputs,
+  const saved = { source_snapshot_sha256: frozenSnapshotSha(snapshot), engine: 'compute-verdicts', computation_inputs: computed.inputs,
     excluded_from_formal_model_alpha: true, recorded_at: new Date().toISOString(), result: JSON.parse(computed.scoring) }
   const savedBytes = encode(saved)
   const entry = { episode: snapshot.episode, reveal_episode: snapshot.reveal_episode, source: MODE, owner_ruling_id: 'R075', result_sha256: sha(savedBytes), scoring_sha256: sha(computed.scoring) }

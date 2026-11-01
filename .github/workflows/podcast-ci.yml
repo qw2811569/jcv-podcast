@@ -81,7 +81,7 @@ jobs:
         run: python3 podcast/tools/runtime-manifest.test.py
       - name: R075 owner ruled ledger and deployed legacy byte parity
         run: |
-          node --test podcast/tools/owner-ruled-card.test.mjs
+          node --test podcast/tools/owner-ruled-card.test.mjs podcast/tools/mark-published.test.mjs
           node --test --test-name-pattern='R075' podcast/tools/freeze-published-calls.test.mjs
       - name: Claude app deadline writer guard regression
         env:

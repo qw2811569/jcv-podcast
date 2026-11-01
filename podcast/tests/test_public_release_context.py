@@ -318,5 +318,48 @@ class PublicReleaseContextTest(unittest.TestCase):
         self.assertEqual(context["podcast"]["skipped_items"][0]["title"], "EP 59|new")
 
 
+class IGPublicationReadbackTest(unittest.TestCase):
+    URL = "https://www.instagram.com/p/FixturePost/"
+    FROZEN = "2026-10-31T11:00:00Z"
+
+    def page(self, date="2026-10-31T12:00:00Z", code="FixturePost", owner="jiucaivoice"):
+        from datetime import datetime
+        node = {"code": code, "taken_at": int(datetime.fromisoformat(date.replace("Z", "+00:00")).timestamp()),
+                "owner": {"username": owner}}
+        return (f'<meta property="og:url" content="https://www.instagram.com/{owner}/p/{code}/" />'
+                + '<script type="application/json">' + json.dumps(node) + '</script>').encode()
+
+    def test_both_allowed_paths_share_owner_identity_and_precise_post_time(self):
+        for url in (self.URL, self.URL.replace("/p/", "/jiucaivoice/p/")):
+            result = MODULE.verify_ig_publication(url, self.FROZEN, fetcher=lambda _: self.page())
+            self.assertEqual(result["published_at"], "2026-10-31T12:00:00+00:00")
+            self.assertEqual(result["published_at_taipei"], "2026-10-31(Sat) 20:00:00 +0800")
+            self.assertEqual(result["canonical_url"], "https://www.instagram.com/jiucaivoice/p/FixturePost/")
+
+    def test_missing_ambiguous_wrong_post_and_invalid_timestamps_do_not_verify(self):
+        base = self.page()
+        pages = [
+            b"EP66 jiucaivoice", self.page(owner="someone"), self.page(code="OtherPost"),
+            self.page(date="2025-10-31T12:00:00Z"), self.page(date=self.FROZEN),
+            self.page(date="2099-10-31T12:00:00Z"),
+            base.split(b"<script")[0],
+            base + self.page(date="2026-10-31T12:00:01Z"),
+            base.replace(b'"taken_at": ', b'"unrelated_time": '),
+        ]
+        for page in pages:
+            with self.subTest(page=page[:80]), self.assertRaises(ValueError):
+                MODULE.verify_ig_publication(self.URL, self.FROZEN, fetcher=lambda _: page)
+
+    def test_invalid_urls_and_freeze_time_stop_before_fetch(self):
+        def forbidden(_):
+            self.fail("invalid input must not fetch")
+        for url in ("https://example.com/p/FixturePost/", "https://www.instagram.com/someone/p/FixturePost/",
+                    self.URL + "?token=no", "http://www.instagram.com/p/FixturePost/"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                MODULE.verify_ig_publication(url, self.FROZEN, fetcher=forbidden)
+        with self.assertRaises(ValueError):
+            MODULE.verify_ig_publication(self.URL, "2026-10-31T11:00:00", fetcher=forbidden)
+
+
 if __name__ == "__main__":
     unittest.main()

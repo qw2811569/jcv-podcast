@@ -144,6 +144,67 @@ def ig_published_date(page):
         return None
 
 
+def ig_post_shortcode(url):
+    parsed = urlparse(url)
+    match = re.fullmatch(r"/(?:jiucaivoice/)?p/([A-Za-z0-9_-]+)/?", parsed.path)
+    if (parsed.scheme != "https" or parsed.netloc not in {"instagram.com", "www.instagram.com"}
+            or not match or parsed.query or parsed.fragment):
+        raise ValueError("貼文網址不是可核對的 @jiucaivoice Instagram /p/ URL")
+    return match.group(1)
+
+
+def ig_post_identity(page, url):
+    shortcode = ig_post_shortcode(url)
+    expected = f"https://www.instagram.com/jiucaivoice/p/{shortcode}"
+    meta = OG_URL.search(page)
+    canonical = html.unescape(meta.group(1)).rstrip("/") if meta else ""
+    if canonical != expected:
+        raise ValueError("貼文 og:url 與要核對的 @jiucaivoice shortcode 不一致")
+    return canonical + "/", shortcode
+
+
+def verify_ig_publication(url, frozen_at, fetcher=fetch):
+    frozen = confirmation_time(frozen_at)
+    if not frozen:
+        raise ValueError("凍結時間缺失或非含時區 ISO 時間")
+    # Validate before network access; the returned og:url must bind the same owner/code.
+    ig_post_shortcode(url)
+    page = fetcher(url).decode("utf-8", "replace")
+    canonical, shortcode = ig_post_identity(page, url)
+    times = set()
+
+    def walk(node):
+        if isinstance(node, dict):
+            if node.get("code", node.get("shortcode")) == shortcode and "taken_at" in node:
+                value = node["taken_at"]
+                if type(value) is not int or value <= 0:
+                    raise ValueError("貼文 taken_at 非有效整數")
+                owner = node.get("owner", node.get("user", {}))
+                if isinstance(owner, dict) and "username" in owner and owner["username"] != "jiucaivoice":
+                    raise ValueError("貼文時間原件帳號不是 @jiucaivoice")
+                times.add(datetime.fromtimestamp(value, timezone.utc))
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    for script in re.findall(r'<script\b[^>]*type=["\']application/json["\'][^>]*>(.*?)</script>', page, re.I | re.S):
+        try:
+            payload = json.loads(script)
+        except ValueError:
+            continue
+        walk(payload)
+    if len(times) != 1:
+        raise ValueError("缺同 shortcode 的唯一貼文 taken_at；不能用日期或 HTTP 200 代證")
+    published = times.pop()
+    if published <= datetime.fromisoformat(frozen) or published > datetime.now(timezone.utc):
+        raise ValueError("貼文時間必須晚於凍結時間且不得在未來")
+    return {"canonical_url": canonical, "published_at": published.isoformat(),
+            "published_at_taipei": published.astimezone(TAIPEI).strftime("%Y-%m-%d(%a) %H:%M:%S %z"),
+            "frozen_at": frozen, "page_sha256": hashlib.sha256(page.encode()).hexdigest()}
+
+
 def confirmed_ig_urls(podcast_dir, before_date):
     events = []
     gaps = []
@@ -325,11 +386,8 @@ def build_context(podcast_dir, episode, rss_bytes=None, profile_bytes=None, fetc
             post["caption_status"] = "unavailable"
             try:
                 page = future.result().decode("utf-8", "replace")
-                match = OG_URL.search(page)
-                canonical = html.unescape(match.group(1)).rstrip("/") if match else ""
-                expected = f"https://www.instagram.com/jiucaivoice{urlparse(row['url']).path}".rstrip("/")
-                if canonical != expected:
-                    raise ValueError("貼文 og:url 與要核對的 @jiucaivoice shortcode 不一致")
+                canonical_url, _ = ig_post_identity(page, row["url"])
+                canonical = canonical_url.rstrip("/")
                 post["status"] = "public_url_owner_verified"
                 post["canonical_url"] = canonical + "/"
                 public_date = ig_published_date(page)
@@ -368,9 +426,18 @@ def build_context(podcast_dir, episode, rss_bytes=None, profile_bytes=None, fetc
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--podcast-dir", type=Path, default=PODCAST_DIR)
-    parser.add_argument("--episode", required=True)
+    parser.add_argument("--episode")
+    parser.add_argument("--verify-ig-url")
+    parser.add_argument("--frozen-at")
     args = parser.parse_args(argv)
-    if not re.fullmatch(r"ep[1-9]\d*", args.episode):
+    if args.verify_ig_url:
+        try:
+            print(json.dumps(verify_ig_publication(args.verify_ig_url, args.frozen_at), ensure_ascii=False))
+            return 0
+        except (OSError, ValueError, OverflowError, HTTPException) as error:
+            print(f"PUBLICATION_UNVERIFIED {error}", file=sys.stderr)
+            return 1
+    if not re.fullmatch(r"ep[1-9]\d*", args.episode or ""):
         parser.error("--episode 必須是 ep<N>")
     try:
         print(json.dumps(build_context(args.podcast_dir, args.episode), ensure_ascii=False))
