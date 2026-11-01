@@ -6,12 +6,16 @@ from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 import hashlib
 import importlib.util
+import io
 import json
 from pathlib import Path
+import runpy
 import shlex
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
+from contextlib import redirect_stdout
 
 TOOLS = Path(__file__).resolve().parents[1] / 'tools'
 spec = importlib.util.spec_from_file_location('ig_patrol', TOOLS / 'ig-patrol.py')
@@ -35,8 +39,10 @@ class PatrolTest(unittest.TestCase):
                          'calls': [{'code': '4979', 'name': '華星光', 'quadrant': 3}]}
         registry = {'episodes': {'ep68': {'slot_type': 'fri', 'air_date': self.cutoff}}}
         self.originals = {'episode-registry.json': json.dumps(registry).encode(),
-                          'ep68/published-calls.json': json.dumps(self.snapshot).encode()}
-        self.source = {'kind': 'SYNTHETIC_OFFLINE_FIXTURE', 'formal_read_this_run': False}
+                          'ep68/published-calls.json': json.dumps(self.snapshot).encode(),
+                          'tools/biaotai-history.json': b'{}'}
+        self.source = {'kind': 'SYNTHETIC_OFFLINE_FIXTURE', 'formal_read_this_run': False,
+                       'publication_bindings_complete': True}
         self.urls = ['https://www.instagram.com/p/FIXTURE68/']
         self.requests = []
 
@@ -51,7 +57,10 @@ class PatrolTest(unittest.TestCase):
     def fetch(self, url):
         self.requests.append(url)
         if url == m.public.IG_PROFILE or 'search' in url or 'duckduckgo' in url:
-            body = ''.join('<a href="' + u + '">post</a>' for u in self.urls).encode()
+            body = (('<meta property="og:url" content="https://www.instagram.com/jiucaivoice/">'
+                     if url == m.public.IG_PROFILE else '') +
+                    'Public search results for jiucaivoice, no private authentication. ' +
+                    ''.join('<a href="' + u + '">post</a>' for u in self.urls)).encode()
         elif 'cdninstagram.com' in url:
             # A one-pixel JPEG fixture; the real downloader/verifier validates magic + SHA.
             body = b'\xff\xd8SYNTHETIC_OFFLINE_IMAGE\xff\xd9'
@@ -68,7 +77,10 @@ class PatrolTest(unittest.TestCase):
         fetched = json.loads((package / 'ig-evidence/fetch-receipt.json').read_bytes())
         read = {'schema': 'ig-independent-visual-read/v1', 'visual_read_by': 'codex:OFFLINE_TEST_ONLY',
                 'episode': 'ep68', 'episode_label': 'EP68', 'shortcode': fetched['shortcode'],
-                'roster': self.snapshot['calls'], 'slides': fetched['slides']}
+                'roster': self.snapshot['calls'], 'slides': fetched['slides'],
+                'slide_roles': {'1': 'SYNTHETIC_OFFLINE_TEST quadrant card'},
+                'slide_observations': [{'index': 1, 'printed_episode_label': 'EP68',
+                                        'printed_rows': self.snapshot['calls']}]}
         (package / 'codex-read.json').write_text(json.dumps(read))
         return read
 
@@ -102,7 +114,7 @@ class PatrolTest(unittest.TestCase):
             self.assertFalse(any('cdninstagram.com' in u for u in self.requests))
             self.assertNotIn('EVIDENCE_READY ep=', self.coordination.read_text())
 
-    def test_blocked_profile_saves_body_and_can_recover_via_public_search(self):
+    def test_blocked_profile_saves_body_and_cannot_claim_discovery_complete(self):
         def fetch(url):
             if url == m.public.IG_PROFILE:
                 return {'status': 429, 'final_url': 'https://www.instagram.com/accounts/login/',
@@ -111,7 +123,8 @@ class PatrolTest(unittest.TestCase):
         report, _ = self.collect(fetch)
         self.assertEqual(report['resources'][0]['status'], 429)
         self.assertEqual(Path(report['resources'][0]['body']['path']).read_bytes(), b'blocked')
-        self.assertEqual(report['episodes']['ep68']['status'], 'AWAITING_CODEX_VISUAL_READ')
+        self.assertEqual(report['episodes']['ep68']['status'], 'DISCOVERY_INCOMPLETE')
+        self.assertFalse(any('cdninstagram.com' in url for url in self.requests))
 
     def test_wrong_owner_conflicting_ep_before_cutoff_and_shell_reject(self):
         for mutation in ['owner', 'ep', 'old', 'shell']:
@@ -125,7 +138,10 @@ class PatrolTest(unittest.TestCase):
                     if mutation == 'shell': row['body'] = b'<html>Login</html>'
                 return row
             report, _ = self.collect(fetch)
-            self.assertEqual(report['episodes']['ep68']['status'], 'NOT_FOUND_LIMITED', mutation)
+            self.assertEqual(report['episodes']['ep68']['status'],
+                             'DISCOVERY_INCOMPLETE' if mutation in ('owner', 'shell') else 'NOT_FOUND_LIMITED', mutation)
+            if mutation == 'owner':
+                self.assertTrue(any(gap.get('raw_owners') == ['foreignowner'] for gap in report['gaps']))
 
     def test_changed_refetch_or_bad_image_never_returns_ready(self):
         counts = {}
@@ -157,6 +173,95 @@ class PatrolTest(unittest.TestCase):
             (package / 'codex-read.json').write_text(json.dumps(read))
             with self.assertRaises(ValueError): m.complete_codex_read(package, self.coordination)
         self.assertNotIn('EVIDENCE_READY ep=', self.coordination.read_text())
+
+    def test_roster_only_read_without_observations_is_rejected(self):
+        report, _ = self.collect()
+        package = Path(report['episodes']['ep68']['package'])
+        read = self.visual_read(package)
+        del read['slide_observations']
+        (package / 'codex-read.json').write_text(json.dumps(read))
+        with self.assertRaisesRegex(ValueError, 'PER_SLIDE_OBSERVATIONS_REQUIRED'):
+            m.complete_codex_read(package, self.coordination)
+        # A correctly observed roster is allowed to equal the canonical roster.
+        self.visual_read(package)
+        self.assertEqual(m.complete_codex_read(package, self.coordination)['status'], 'EVIDENCE_READY')
+
+    def test_each_bad_seed_or_candidate_blocks_all_bundles(self):
+        for location in ['search.brave.com', 'duckduckgo.com', 'search.yahoo.com', '/p/']:
+            def fetch(url):
+                row = self.fetch(url)
+                if location in url: row['status'] = 429
+                return row
+            report, _ = self.collect(fetch)
+            self.assertEqual(report['episodes']['ep68']['status'], 'DISCOVERY_INCOMPLETE')
+            self.assertNotIn('package', report['episodes']['ep68'])
+
+    def test_original_js_binding_rule_for_versions_history_and_confirmations(self):
+        for relative, value in [
+            ('ep66/published-calls.json', {'published_versions': [{'url': self.urls[0]}]}),
+            ('tools/biaotai-history.json', {'rows': [{'episode': 'EP66', 'url': self.urls[0]}]}),
+            ('ep66/publication-confirmations/owner.json', {'episode': 'EP66', 'url': self.urls[0]})]:
+            old = dict(self.originals)
+            self.originals[relative] = json.dumps(value).encode()
+            report, _ = self.collect()
+            self.assertEqual(report['episodes']['ep68']['status'], 'BUNDLE_BLOCKED', relative)
+            self.assertIn('SHORTCODE_BINDING_REJECTED', report['episodes']['ep68']['reason'])
+            self.originals = old
+        self.source['publication_bindings_complete'] = False
+        report, _ = self.collect()
+        self.assertEqual(report['episodes']['ep68']['status'], 'BINDINGS_INCOMPLETE')
+
+    def test_same_post_matching_two_pending_episodes_is_ambiguous(self):
+        registry = json.loads(self.originals['episode-registry.json'])
+        registry['episodes']['ep66'] = registry['episodes']['ep68']
+        self.originals['episode-registry.json'] = json.dumps(registry).encode()
+        self.originals['ep66/published-calls.json'] = json.dumps({**self.snapshot, 'episode': 'EP66'}).encode()
+        def fetch(url):
+            row = self.fetch(url)
+            if '/p/' in url: row['body'] = row['body'].replace(b'EP68 ', b'')
+            return row
+        report, _ = self.collect(fetch)
+        self.assertEqual([row['status'] for row in report['episodes'].values()], ['AMBIGUOUS', 'AMBIGUOUS'])
+
+    def test_binding_producer_collects_real_named_files_and_rejects_symlink(self):
+        root = self.root / 'formal'; root.mkdir()
+        for relative, raw in self.originals.items():
+            file = root / relative; file.parent.mkdir(parents=True, exist_ok=True); file.write_bytes(raw)
+        (root / 'ep66/publication-confirmations').mkdir(parents=True)
+        (root / 'ep66/publication-confirmations/owner.json').write_text('{"episode":"EP66"}')
+        helper = runpy.run_path(str(TOOLS / 'lib/drive-session/ig-patrol-reader.py'),
+            init_globals={'ROOT': root, 'base64': base64, 'hashlib': hashlib, 're': __import__('re')})
+        registry_raw = self.originals['episode-registry.json']
+        seed = {'schema': 'drive-formal-snapshot/v1', 'writes': 0, 'at_utc': self.now.isoformat(),
+                'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'},
+                'files': [{'path': 'episode-registry.json', 'bytes': len(registry_raw),
+                           'sha256': m.sha(registry_raw), 'base64': base64.b64encode(registry_raw).decode()}]}
+        collected = helper['add_ig_publication_bindings'](deepcopy(seed))
+        binding = collected['ig_publication_bindings']
+        self.assertTrue(binding['complete'])
+        self.assertEqual(collected['files'], seed['files'], 'patrol-only history must not enter Drive packet files')
+        self.assertIn('ep66/publication-confirmations/owner.json', binding['paths'])
+        for row in binding['files']:
+            raw = base64.b64decode(row['base64'])
+            self.assertEqual(m.sha(raw), row['sha256'])
+        cached = self.root / 'snapshot.json'; cached.write_text(json.dumps(collected))
+        originals, source = m.load_snapshot(cached, self.now)
+        self.assertTrue(source['publication_bindings_complete'])
+        self.assertIn('ep68', m.pending_episodes(originals, self.now)[0])
+        report, _ = m.collect(originals, source, self.root / 'producer-evidence', self.coordination, self.now, self.fetch)
+        self.assertEqual(report['episodes']['ep68']['status'], 'AWAITING_CODEX_VISUAL_READ')
+        (root / 'ep66/publication-confirmations/owner.json').unlink()
+        (root / 'ep66/publication-confirmations/owner.json').symlink_to(root / 'tools/biaotai-history.json')
+        collected = helper['add_ig_publication_bindings'](deepcopy(seed))
+        self.assertFalse(collected['ig_publication_bindings']['complete'])
+
+    def test_blocked_cli_appends_coordination_without_erasing_other_promises(self):
+        argv = ['ig-patrol.py', '--feed-runs-root', str(self.root / 'absent'),
+                '--output-root', str(self.root / 'evidence'), '--coordination-file', str(self.coordination)]
+        with patch.object(sys, 'argv', argv), patch.object(m, 'assert_development_host', return_value={}), redirect_stdout(io.StringIO()):
+            self.assertEqual(m.main(), 2)
+        self.assertTrue(self.coordination.read_text().startswith('existing unrelated promise'))
+        self.assertIn('codex:p3-g4-ig-patrol BLOCKED', self.coordination.read_text())
 
     def test_snapshot_sha_age_and_published_filter(self):
         rows = [{'path': p, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),

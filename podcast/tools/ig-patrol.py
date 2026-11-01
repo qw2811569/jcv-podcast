@@ -10,6 +10,7 @@ import html
 import importlib.util
 import json
 import re
+import subprocess
 import tempfile
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -68,14 +69,54 @@ def load_snapshot(file, now):
     originals = {}
     for row in snapshot['files']:
         relative = row.get('path', '')
-        if relative != 'episode-registry.json' and not re.fullmatch(r'ep[1-9]\d*/published-calls.json', relative):
+        if relative != 'episode-registry.json' and not binding_path(relative):
             continue
         raw = base64.b64decode(row['base64'], validate=True)
         if relative in originals or len(raw) != row['bytes'] or sha(raw) != row['sha256']:
             raise ValueError('FEED_ORIGINAL_BINDING_MISMATCH')
         originals[relative] = raw
+    binding = snapshot.get('ig_publication_bindings', {})
+    # Publication originals stay out of snapshot.files so the existing Drive
+    # packet builder never starts uploading this patrol-only history collection.
+    binding_files = binding.get('files', [])
+    seen = set()
+    for row in binding_files:
+        relative = row.get('path', '')
+        raw = base64.b64decode(row['base64'], validate=True)
+        if (not binding_path(relative) or relative in seen or len(raw) != row['bytes'] or sha(raw) != row['sha256']
+                or relative in originals and originals[relative] != raw):
+            raise ValueError('PUBLICATION_BINDING_ORIGINAL_MISMATCH')
+        originals[relative] = raw
+        seen.add(relative)
+    paths = binding.get('paths', [])
+    complete = (binding.get('schema') == 'ig-publication-bindings/v1' and binding.get('complete') is True
+                and binding.get('gaps') == [] and len(paths) == len(set(paths))
+                and seen == set(paths)
+                and 'tools/biaotai-history.json' in paths
+                and all(binding_path(p) and p in originals for p in paths))
     return originals, {'kind': 'existing-feed-cache', 'snapshot': pin(file), 'at_utc': snapshot['at_utc'],
-                       'formal_read_this_run': False}
+                       'formal_read_this_run': False, 'publication_bindings_complete': complete,
+                       'publication_binding_gaps': binding.get('gaps', ['NOT_COLLECTED'])}
+
+
+def binding_path(relative):
+    return relative == 'tools/biaotai-history.json' or bool(re.fullmatch(
+        r'ep[1-9]\d*/(?:published-calls.json|publication-confirmations/[^/\\\x00-\x1f]+\.json)', relative))
+
+
+def assert_unique_shortcode(originals, episode, url):
+    # Invoke #76's original JS function rather than implementing another binding rule.
+    with tempfile.TemporaryDirectory(prefix='ig-patrol-bindings-') as temporary:
+        root = Path(temporary)
+        for relative, raw in originals.items():
+            if binding_path(relative):
+                file = root / relative
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(raw)
+        result = subprocess.run(['node', str(Path(__file__).with_name('ig-patrol-shortcode.mjs')),
+                                 str(root), episode, url], capture_output=True, text=True, timeout=20)
+        if result.returncode != 0:
+            raise ValueError('SHORTCODE_BINDING_REJECTED: ' + result.stderr[-600:])
 
 
 def latest_snapshot(root, now):
@@ -126,6 +167,23 @@ def post_urls(page):
     return found
 
 
+def raw_post_owners(page, shortcode):
+    owners = set()
+    def walk(value):
+        if isinstance(value, dict):
+            if value.get('code', value.get('shortcode')) == shortcode:
+                owner = value.get('owner', value.get('user', {}))
+                if isinstance(owner, dict) and isinstance(owner.get('username'), str):
+                    owners.add(owner['username'])
+            for child in value.values(): walk(child)
+        elif isinstance(value, list):
+            for child in value: walk(child)
+    for raw in re.findall(r'<script\b[^>]*type=["\x27]application/json["\x27][^>]*>(.*?)</script>', page, re.I | re.S):
+        try: walk(json.loads(raw))
+        except ValueError: pass
+    return sorted(owners)
+
+
 def caption_matches(page, episode, snapshot):
     meta = public.OG_TITLE.search(page)
     caption = html.unescape(meta.group(1)) if meta else ''
@@ -172,6 +230,7 @@ def collect(originals, source, output, coordination, now, fetcher=public.fetch_i
               'source': source, 'discovery_limited': True, 'publication_mutations': 0,
               'models_invoked': 0, 'episodes': {}, 'gaps': []}
     pending, report['gaps'] = pending_episodes(originals, now)
+    incomplete = False
     urls = set()
     seeds = [public.IG_PROFILE]
     # Searches remain public and bounded to one diversified batch, with Moli.
@@ -184,20 +243,33 @@ def collect(originals, source, output, coordination, now, fetcher=public.fetch_i
     for seed in seeds:
         try:
             response = capture.fetch(seed)
-            if response['status'] == 200:
-                urls.update(post_urls(response['body'].decode('utf-8', 'replace')))
-            else:
+            page = response['body'].decode('utf-8', 'replace')
+            same_host = urlparse(response['final_url']).hostname == urlparse(seed).hostname
+            profile_meta = public.OG_URL.search(page)
+            verified = (response['status'] == 200 and same_host
+                        and len(public.TAG.sub('', page).strip()) >= 20)
+            if seed == public.IG_PROFILE:
+                verified = (response['status'] == 200 and same_host and profile_meta is not None
+                            and html.unescape(profile_meta.group(1)).rstrip('/') == public.IG_PROFILE.rstrip('/'))
+            if not verified:
+                incomplete = True
                 report['gaps'].append({'url': seed, 'status': response['status']})
+            else:
+                urls.update(post_urls(page))
         except ValueError as error:
+            incomplete = True
             report['gaps'].append({'url': seed, 'status': str(error)})
     # Never select a unique candidate from a truncated set.
     overflow = len(urls) > 12
     matches = {episode: [] for episode in pending}
     for url in sorted(urls)[:12]:
+        owners = []
         try:
             response = capture.fetch(url)
-            if response['status'] != 200:
+            if (response['status'] != 200
+                    or public.ig_post_shortcode(response['final_url']) != public.ig_post_shortcode(url)):
                 raise ValueError('POST_HTTP_BLOCKED')
+            owners = raw_post_owners(response['body'].decode('utf-8', 'replace'), public.ig_post_shortcode(url))
             for episode, snapshot in pending.items():
                 identity = public.verify_ig_publication(url, snapshot['recorded_at'], lambda _: response['body'])
                 cutoff = instant(snapshot['selection_week_end'] + 'T23:59:59+08:00')
@@ -206,17 +278,29 @@ def collect(originals, source, output, coordination, now, fetcher=public.fetch_i
                 if caption_matches(response['body'].decode('utf-8', 'replace'), episode, snapshot):
                     matches[episode].append(url)
         except (ValueError, KeyError) as error:
-            report['gaps'].append({'url': url, 'status': type(error).__name__ + ': ' + str(error)[:180]})
+            incomplete = True
+            report['gaps'].append({'url': url, 'raw_owners': owners,
+                                   'status': type(error).__name__ + ': ' + str(error)[:180]})
     for episode, snapshot in pending.items():
         candidates = matches[episode]
         row = {'candidates': candidates, 'publication': 'unknown'}
         report['episodes'][episode] = row
+        if incomplete:
+            row['status'] = 'DISCOVERY_INCOMPLETE'
+            continue
         if overflow or len(candidates) != 1:
             row['status'] = 'DISCOVERY_TRUNCATED' if overflow else 'MULTIPLE_CANDIDATES' if candidates else 'NOT_FOUND_LIMITED'
+            continue
+        if sum(candidates[0] in found for found in matches.values()) > 1:
+            row['status'] = 'AMBIGUOUS'
+            continue
+        if not source.get('publication_bindings_complete'):
+            row['status'] = 'BINDINGS_INCOMPLETE'
             continue
         bundle = output / episode / run.name / 'ig-evidence'
         bundle.mkdir(parents=True)
         try:
+            assert_unique_shortcode(originals, episode, candidates[0])
             receipt = public.fetch_ig_evidence(candidates[0], snapshot['recorded_at'], bundle, capture.fetch)
             public.verify_ig_evidence_bundle(candidates[0], snapshot['recorded_at'], bundle)
             # Caption must still match the separately refreshed evidence page.
@@ -225,6 +309,9 @@ def collect(originals, source, output, coordination, now, fetcher=public.fetch_i
             package = bundle.parent
             (package / 'published-calls.json').write_bytes(originals[episode + '/published-calls.json'])
             write_json(package / 'source.json', source)
+            write_json(package / 'binding-originals.json', {'schema': 'ig-patrol-binding-originals/v1',
+                'files': [{'path': relative, 'bytes': len(raw), 'sha256': sha(raw),
+                           'base64': base64.b64encode(raw).decode()} for relative, raw in originals.items() if binding_path(relative)]})
             write_json(package / 'claude-read.pending.json', {'status': 'PENDING_CLAUDE_VISUAL_READ',
                        'visual_read_by': None, 'episode': None, 'episode_label': None, 'shortcode': receipt['shortcode'],
                        'roster': [], 'slides': []})
@@ -235,7 +322,10 @@ def collect(originals, source, output, coordination, now, fetcher=public.fetch_i
         except Exception as error:
             row.update(status='BUNDLE_BLOCKED', reason=type(error).__name__ + ': ' + str(error)[:180])
     report['resources'] = capture.resources
-    report['status'] = 'AWAITING_VISUAL_READ' if any(r['status'] == 'AWAITING_CODEX_VISUAL_READ' for r in report['episodes'].values()) else 'NO_EVIDENCE_READY'
+    report['discovery_complete'] = not incomplete and not overflow
+    report['status'] = ('DISCOVERY_INCOMPLETE' if incomplete else 'AWAITING_VISUAL_READ'
+                        if any(r['status'] == 'AWAITING_CODEX_VISUAL_READ' for r in report['episodes'].values())
+                        else 'NO_EVIDENCE_READY')
     write_json(run / 'patrol-receipt.json', report)
     # This queue is an instruction for the existing controller, never an automatic model dispatch.
     with coordination.open('a') as output_file:
@@ -250,6 +340,16 @@ def complete_codex_read(package, coordination):
     read = json.loads((package / 'codex-read.json').read_bytes())
     receipt = json.loads((package / 'ig-evidence/fetch-receipt.json').read_bytes())
     public.verify_ig_evidence_bundle(receipt['canonical_url'], snapshot['recorded_at'], package / 'ig-evidence')
+    bound = json.loads((package / 'binding-originals.json').read_bytes())
+    originals = {}
+    for ref in bound['files']:
+        raw = base64.b64decode(ref['base64'], validate=True)
+        if not binding_path(ref['path']) or ref['path'] in originals or len(raw) != ref['bytes'] or sha(raw) != ref['sha256']:
+            raise ValueError('BINDING_ORIGINAL_DRIFT')
+        originals[ref['path']] = raw
+    if 'tools/biaotai-history.json' not in originals:
+        raise ValueError('BINDING_HISTORY_MISSING')
+    assert_unique_shortcode(originals, snapshot['episode'], receipt['canonical_url'])
     roster = lambda rows: sorted(({k: r[k] for k in ('code', 'name', 'quadrant')} for r in rows), key=lambda r: r['code'])
     pins = lambda rows: [{k: row[k] for k in ('index', 'bytes', 'sha256')} for row in rows]
     if (read.get('schema') != 'ig-independent-visual-read/v1' or not re.fullmatch(r'codex:.+', read.get('visual_read_by', ''))
@@ -257,6 +357,24 @@ def complete_codex_read(package, coordination):
             or read.get('shortcode') != receipt['shortcode'] or roster(read.get('roster', [])) != roster(snapshot['calls'])
             or pins(read.get('slides', [])) != pins(receipt['slides'])):
         raise ValueError('CODEX_READ_EP_ROSTER_OR_SLIDE_SHA_MISMATCH')
+    roles, observations = read.get('slide_roles'), read.get('slide_observations')
+    expected = {str(i) for i in range(1, len(receipt['slides']) + 1)}
+    if (not isinstance(roles, dict) or set(roles) != expected
+            or any(not isinstance(role, str) or not role.strip() for role in roles.values())
+            or not isinstance(observations, list) or [r.get('index') for r in observations] != list(range(1, len(receipt['slides']) + 1))):
+        raise ValueError('PER_SLIDE_OBSERVATIONS_REQUIRED')
+    observed = []
+    for observation in observations:
+        if ('printed_episode_label' not in observation
+                or observation['printed_episode_label'] is not None and not isinstance(observation['printed_episode_label'], str)
+                or not isinstance(observation.get('printed_rows'), list)):
+            raise ValueError('PRINTED_EP_AND_ROWS_REQUIRED')
+        for row in observation['printed_rows']:
+            if not re.fullmatch(r'\d{4}', row.get('code', '')) or not isinstance(row.get('name'), str) or not row['name'].strip():
+                raise ValueError('PRINTED_ROW_INVALID')
+            observed.append({k: row.get(k) for k in ('code', 'name', 'quadrant')})
+    if any(row not in observed for row in roster(read['roster'])):
+        raise ValueError('ROSTER_NOT_BACKED_BY_PRINTED_ROWS')
     completed = {'schema': 'ig-patrol-handoff/v1', 'status': 'EVIDENCE_READY', 'episode': read['episode'],
                  'codex_read': pin(package / 'codex-read.json'), 'claude_read': None,
                  'claude_status': 'PENDING_CLAUDE_VISUAL_READ', 'publication_mutations': 0,
@@ -295,6 +413,9 @@ def main():
     except Exception as error:
         file = args.output_root / (now.strftime('blocked-%Y%m%dT%H%M%S%f') + '.json')
         write_json(file, {'status': 'BLOCKED', 'at': now.isoformat(), 'reason': str(error), 'publication_mutations': 0})
+        with args.coordination_file.open('a') as output:
+            fcntl.flock(output, fcntl.LOCK_EX)
+            output.write(f'\ncodex:p3-g4-ig-patrol BLOCKED at={now.isoformat()} receipt={file} publication_mutations=0\n')
         print(json.dumps({'status': 'BLOCKED', 'receipt': str(file), 'reason': str(error)}))
         return 2
 

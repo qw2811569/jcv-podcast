@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 
 FILES = ('podcast/tools/ig-patrol.py', 'podcast/tools/public-release-context.py',
+         'podcast/tools/ig-patrol-shortcode.mjs', 'podcast/tools/lib/instagram-publication.mjs',
+         'podcast/tools/lib/research-mainline-strategy.mjs',
          'deploy/systemd-user/jcv-podcast-ig-patrol.service', 'deploy/systemd-user/jcv-podcast-ig-patrol.timer')
 
 
