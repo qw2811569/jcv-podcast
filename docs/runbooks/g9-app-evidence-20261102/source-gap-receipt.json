@@ -1,0 +1,96 @@
+{
+  "observed_at": "2026-11-02(Mon) 03:32:05 +0800",
+  "scope": "accessible Drive only, not app Project search",
+  "answers_listing": {
+    "limit": 100,
+    "rows": 27,
+    "ids": [
+      "1oH3VkU6zxbBqkM9ECZEtAje3qfHYLDKM",
+      "1BkwWt1RiYlBsENJT-UbRKIybinODLFHn",
+      "1z1c3g6pCN-4Uw0qUf-UyvIPGE__eFoAv",
+      "19RhftDe8a0SX7ti52kBTQpFgPt8eXOD-",
+      "1XRdy3P4I1uIiqv84Tj2XUpRIrH_LA26l",
+      "1jkU-Ho1dQPQFqgeyMeVJKY_FEcug42S_",
+      "1pGxw4DHb_hbs9mnwuJ2vWy42VJs8WtLB",
+      "1HW1_1_bdI2BqvRoVUAURclLaSHFG_b4L",
+      "1vIyEkBUXCW-Nwk5ei3UXx08wuUIXXXya",
+      "1VyN-YriIne7tV0iH_279Y2Ct5GJnDg-P",
+      "1qup11xU4bWhyRTur9h6bY1Mr3eh1tSJi",
+      "1ZiUH2eCiskagNNV5kEMOvAuTTyh4PS0w",
+      "1Arn0s7jFIIIQvPCxQeS6J1aIGWY8kcBR",
+      "1mj388O3vPdWgYZb6X7rkNHOBpZ5js13O",
+      "1WZwztUaVkUx0rJX0d62MbMVpHRtNZBRi",
+      "1Dxvo5d6ptF2O1qSybgg-n8m-qe5kNv9C",
+      "1mk3BhuGitdI5fWqRevv0m0VR_0I6Q6S5",
+      "1aEdR0_TgublcP-NQTCd0NRjqJDj-aOvd",
+      "1_RtsiFrIEuamS7WzUTNfV4ADrI6qxF8X",
+      "1CMZ2OwH8gFciVSa73tEdRL6q0xB7e6hi",
+      "1tv7cwmtjI-YzF_U2XeDEwHgmJ0HhYKks",
+      "1R58DMcRwDQFB6GyiY3dkx3xFX04sRuFV",
+      "10y2bGVO8gX4Mg0mbX_W3U7xTiIfGQYp_",
+      "1gsIVFxlREjTIMScK1ajkISeZJaFeWomw",
+      "16hX9Uf98RRXD0jXWfT3CbyfjblnYXgq0",
+      "1h-dWPU8JdlQ-fFumEnTtW9ZXyDwMXmny",
+      "1fvLM_ixKvGpZI0koNKPDiHXA6TwrcDGq"
+    ]
+  },
+  "requests_listing": {
+    "rows": 6,
+    "files": [
+      {
+        "id": "12h7gVcS2JeEOd6jNN2y7Q5n6K1EP3oWb",
+        "title": "TOOL-20261101-twse-fetch-mirror-mi.md"
+      },
+      {
+        "id": "1Xu3sxn-lnhMDqANNJwP3kW1RABkD-Dxp",
+        "title": "TOOL-20261101-card-kit-fonts.md"
+      },
+      {
+        "id": "1vQlJEEj9ZQsoUdi8YysxIwT7Zns7ttfa",
+        "title": "TOOL-20261101-mirror-integrity.md"
+      },
+      {
+        "id": "1YOONB4dBR21H0BmkP15kiOiXxQ52Ptjn",
+        "title": "TOOL-20261101-twse-fetch.md"
+      },
+      {
+        "id": "1pZ-OE_TwwqP0B4hQkIwCTYkLg8EiIM_r",
+        "title": "TOOL-20261101-blocked-data-mirror.md"
+      },
+      {
+        "id": "1DNZ5r0ZZVgqP9fouJYJBefQMeNygFSRO",
+        "title": "TOOL-20261101-tools-trial.md"
+      }
+    ]
+  },
+  "queries": [
+    {
+      "query": "trashed = false and (name contains '教訓' or name contains 'lesson')",
+      "rows": 1,
+      "target_title_matches": 0,
+      "next_page_token": null
+    },
+    {
+      "query": "trashed = false and (name contains '盤後分析' or name contains '教訓庫')",
+      "rows": 0,
+      "next_page_token": null
+    },
+    {
+      "query": "盤後分析教訓庫",
+      "mode": "full text best-effort search",
+      "rows": 11,
+      "target_title_matches": 0,
+      "next_page_token": null
+    }
+  ],
+  "a_original": "NOT_OBTAINED",
+  "a_diff": "A_DIFF_NOT_VERIFIED",
+  "followup": {
+    "answer_id": "1tvErxiT2hGYIQ64caXrfE_u1oqel4t8k",
+    "answer_snapshot": "drive-answers/ANS-20261102-g9-lessons-a.md",
+    "app_reported_current_project": "NOT_FOUND",
+    "other_projects": "UNREADABLE",
+    "a_diff": "A_DIFF_NOT_VERIFIED",
+    "source_time_discrepancy": "text window ends 2026-11-02(Mon)03:35+0800; provider created/modified 2026-11-02(Mon)03:31:00.736+0800; preserve both, do not infer actual completion time"
+  }
+}
