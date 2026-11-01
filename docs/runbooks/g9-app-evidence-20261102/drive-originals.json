@@ -1,6 +1,6 @@
 {
   "read_at": "2026-11-02(Mon) 03:29:46 +0800",
-  "scope": "27 direct answers plus app-capabilities; original bytes; not all Drive or app Projects",
+  "scope": "initial 27 direct answers plus app-capabilities; named followup answers appended; not all Drive or app Projects",
   "listing_limit": 100,
   "listing_rows": 27,
   "listing_flags": "no pagination/incomplete flags returned; below limit, not global completeness proof",
@@ -340,6 +340,20 @@
       "bytes": 5559,
       "sha256": "ab9502295fc0a825db363f99cec2a08f281038ce90a40ae8be37be88032103d5",
       "snapshot": "drive-answers/ANS-20261102-g6-weekly-tools-app-check.md"
+    },
+    {
+      "id": "1tvErxiT2hGYIQ64caXrfE_u1oqel4t8k",
+      "title": "ANS-20261102-g9-lessons-a.md",
+      "url": "https://drive.google.com/file/d/1tvErxiT2hGYIQ64caXrfE_u1oqel4t8k/view",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 4366,
+      "sha256": "52bf61ee9e5f84c8e6d34c587e67eec1a53a9cb2857f826a13a1046a2b5c2462",
+      "snapshot": "drive-answers/ANS-20261102-g9-lessons-a.md",
+      "read_at": "2026-11-02(Mon) 03:38:15 +0800",
+      "capture_scope": "R26 followup after initial 27-answer inventory"
     }
   ]
 }

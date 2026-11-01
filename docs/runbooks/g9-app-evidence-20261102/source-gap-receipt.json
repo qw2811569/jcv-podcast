@@ -84,5 +84,13 @@
     }
   ],
   "a_original": "NOT_OBTAINED",
-  "a_diff": "A_DIFF_NOT_VERIFIED"
+  "a_diff": "A_DIFF_NOT_VERIFIED",
+  "followup": {
+    "answer_id": "1tvErxiT2hGYIQ64caXrfE_u1oqel4t8k",
+    "answer_snapshot": "drive-answers/ANS-20261102-g9-lessons-a.md",
+    "app_reported_current_project": "NOT_FOUND",
+    "other_projects": "UNREADABLE",
+    "a_diff": "A_DIFF_NOT_VERIFIED",
+    "source_time_discrepancy": "text window ends 2026-11-02(Mon)03:35+0800; provider created/modified 2026-11-02(Mon)03:31:00.736+0800; preserve both, do not infer actual completion time"
+  }
 }

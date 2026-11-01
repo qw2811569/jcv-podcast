@@ -1,6 +1,6 @@
 # G9：R24–R26 App 證據補查（2026-11-02）
 
-結論：R24 交出可核的歷史 V3 全文工具回覆與本次五頁登入阻擋收據；目前完整服務本文／登入 viewer 仍未驗。R25 已將 27 份 answers 與現行能力表逐份讀原 bytes 建索引，但三稿同輪、Notion 保留區及實際安裝的 Skill 版本，在這批來源中仍缺原件。R26 未取得 A 區全文，已交能力單並寫 WAKE_APP；A 差異核對維持未完成。
+結論：R24 交出可核的歷史 V3 全文工具回覆與本次五頁登入阻擋收據；目前完整服務本文／登入 viewer 仍未驗。R25 已將 27 份 answers 與現行能力表逐份讀原 bytes 建索引，但三稿同輪、Notion 保留區及實際安裝的 Skill 版本，在這批來源中仍缺原件。R26 未取得 A 區全文，能力單已交並收到 App 的 NOT_FOUND／跨 Project UNREADABLE 回單；A 差異核對維持未完成。
 
 本票是文件交付，不能代原生頁、App 安裝、自然製稿、手機、Notion 或正式環境驗收。
 
@@ -92,12 +92,16 @@ R24 文件補查完成；完整服務本文與登入 viewer 驗收仍 **BLOCKED_
 
 已放 [REQ-20261102-g9-lessons-a.md](REQ-20261102-g9-lessons-a.md) 到指定 dev-channel requests，Drive [原檔](https://drive.google.com/file/d/1lmTiRli1pwACarpg3FIf_xzpWqT9CcZP/view)，ID `1lmTiRli1pwACarpg3FIf_xzpWqT9CcZP`。原bytes1,978／SHA256 `fb414b60f1ac948a1e437ef7571727a32d94ed1b454a6d71c73835bfa113c1a8`，parent `1f4_uTk_gYNY7wRDLpeKOKCG9BgAMNr4t` 核回一致；已在協調檔寫 `codex:p3-g9-app-evidence WAKE_APP`，由原Claude沿既有機制叫醒。這不是已叫醒成功或App已處理的證明。
 
-預期回單 `answers/ANS-20261102-g9-lessons-a.md`，請App只查目前Project／可讀既有檔案，找到就交A全文及位置／版本，找不到就交具體範圍與原因。未要求本人補確認，未重做設定。原Claude／資料來源owner收到後續作「A條目→精確工具版本→差異／未覆蓋」表；在此之前維持 SOURCE_GAP，不新增工具功能。
+已收到 [ANS-20261102-g9-lessons-a.md 原bytes](g9-app-evidence-20261102/drive-answers/ANS-20261102-g9-lessons-a.md)（Drive ID `1tvErxiT2hGYIQ64caXrfE_u1oqel4t8k`）。App 明示這次為排程 session：目前韭菜之聲 Project 的 `project_info` 只有一份開發回報，`project_search` 與記憶只找到引用，沒有 A 原文，因此回 **NOT_FOUND**；其他 Project 無工具可列／可讀，回 **UNREADABLE**。App 另查 Drive、method 與 market-narrative，亦未交 A 全文。這是 App 自報的具體查閱範圍，本票只核回單原 bytes，未獨立進 App Project。回單推測 A「最可能」在另一 Project，不採為確定位置。
+
+回單標查閱窗 `2026-11-02(Mon) 03:29～03:35 +0800`；provider 的 created／modified time 是 `2026-11-02(Mon) 03:31:00.736 +0800`，早於文內結束時間。兩種時間原樣分帳，不以回單文字補造平台時間。完整原文及 SHA 併入 Drive 索引；此為初始27份 answers 之後的具名補件，不回填原搜尋快照。
+
+未要求本人補確認，未重做設定。下一步由原 Claude／盤後分析資料來源 owner 沿能讀原 Project 的既有入口提供 A 全文、位置與版本到既有交換區；本票不要求目前讀不到其他 Project 的 App 再查同一問題。取得全文後才續作「A條目→精確工具版本→差異／未覆蓋」表；在此之前維持 SOURCE_GAP／A_DIFF_NOT_VERIFIED，不新增工具功能。
 
 ## 本票驗證與交付界線
 
-- 28份Drive原檔（27 answers＋能力表）均驗decoded bytes等於回傳size，parent與MIME符合既有來源，逐檔SHA寫入索引。
+- 初始28份Drive原檔（27 answers＋能力表）及後續具名回單均驗decoded bytes等於回傳size，parent與MIME符合既有來源，逐檔SHA寫入索引；每份補件保留自身讀取範圍。
 - 7份冷封存原件與原inventory的size／SHA全部相同；只取指定檔，不建整集或整工作樹副本。
 - 5頁登入阻擋與Browser Bridge失敗原輸出保留；無新模型、無Notion寫入、無頁面改版、無正式操作。唯一Drive寫入為本票明列requests的一張能力單。
 - 文件連結、SHA／bytes及差異範圍檢查完成後送draft PR；純 `docs/runbooks/**` 不在podcast-ci paths，不人為觸發CI，不把未觸發說成全綠。沒有行為改動，無需加產品測試。
-- 收到本票啟動後原Claude exact head ACCEPT才用merge commit合release。文件不需安裝或正式部署，`prod_deploy_needed=no`。R24 viewer、R25缺原件與R26回單各依上述owner續追，不隨docs合併變成已驗。
+- 收到本票啟動後原Claude exact head ACCEPT才用merge commit合release。文件不需安裝或正式部署，`prod_deploy_needed=no`。R24 viewer、R25缺原件與R26 A全文來源各依上述owner續追，不隨docs合併變成已驗。
