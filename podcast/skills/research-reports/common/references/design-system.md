@@ -104,7 +104,7 @@
 
 ## 封面與封底
 
-- 封面圖：預設 `assets/img/cover-default.jpg`。本人給了圖就放進 `assets/img/`，改 `.bgimg` 的 `background-image`。
+- 封面圖：預設 `assets/img/cover-default.svg`。本人給了圖就放進 `assets/img/`，改 `.bgimg` 的 `background-image`。
 - 封面三個 KPI（`.coverfacts`）：收盤價＋日期、倍數＋口徑、DCF 三情境「非價格預測」。族群版改成檔數、共同驅動、資料基準。
 - 封底 `.back`：logo、報告名、報告 ID、方法與限制、免責全文。
 

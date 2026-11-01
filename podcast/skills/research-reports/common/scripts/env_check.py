@@ -54,14 +54,14 @@ def main(argv=None):
     except ImportError:
         gaps.append("沒有 Pillow：縮圖總覽與圖片版 PDF 不能做（pip install Pillow）")
     import render
-    have_pw = render.import_playwright(allow_install=False)
+    have_pw = render.import_playwright()
     print(f"python playwright: {'OK' if have_pw else '無'}")
     engine = None
     if have_pw:
         from playwright.sync_api import sync_playwright
         try:
             with sync_playwright() as p:
-                b, engine = render.launch(p, allow_install=False)
+                b, engine = render.launch(p)
                 b.close()
             print(f"Chromium: OK（{engine}）")
         except Exception as e:  # noqa: BLE001
@@ -70,7 +70,7 @@ def main(argv=None):
         try:
             importlib.import_module("weasyprint")
             print("WeasyPrint: OK（未驗實際 PDF 輸出）")
-        except (ImportError, OSError) as exc:
+        except Exception as exc:
             fatal.append(f"Chromium 與 WeasyPrint 都不可用：{type(exc).__name__}；目前無 PDF 輸出引擎")
         gaps.append("沒有可用的 Chromium：render.py 會改用 WeasyPrint 降級輸出（版面量測關閉），只支援 PDF、沒有 PNG／preview；交付前要逐頁眼看 PDF")
     node = shutil.which("node")

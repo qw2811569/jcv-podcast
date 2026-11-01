@@ -1,0 +1,5 @@
+# Tested Python dependencies; app installs explicitly. Runtime never installs or downloads binaries.
+playwright==1.64.1
+weasyprint==70.0
+pypdf==6.21.4
+Pillow==13.0.0

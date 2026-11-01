@@ -55,7 +55,7 @@ python3 $SKILL_DIR/scripts/validate_ledger.py --datalock pipeline/data-lock.json
 3. 每句含數字的話都要能在 ledger、data-lock 或 model 找到出處；排版時新冒出的說法要先回灌底稿。
 4. 渲染與檢查：
 ```bash
-python3 $SKILL_DIR/scripts/render.py report.html --name "<公司名>-<代號>-個股完整研究.pdf" --png --contact
+python3 $SKILL_DIR/scripts/render.py report.html --name "<公司名>-<代號>-個股完整研究.pdf" --no-install --png --contact
 python3 $SKILL_DIR/scripts/qa_report.py report.html corpus/*.md
 python3 $SKILL_DIR/scripts/validate_ledger.py --dates report.html corpus/research.md corpus/sector-overview.md
 ```
@@ -67,7 +67,7 @@ python3 $SKILL_DIR/scripts/validate_ledger.py --dates report.html corpus/researc
 - 交付訊息用白話寫：一句結論、分級與失效條件、資料基準日、哪些是 ACCEPTED-PARTIAL（缺什麼、影響哪個結論）、覆核方式（單模型三回合／跨模型）。
 - 本人要求才存 Notion：資料庫「韭菜之聲·個股深度報告」，Notion 是索引，不是數字的權威來源。
 
-離線檢查不證明資料網站可用。需要驗證網路時另跑不帶 `--offline` 的 env_check；兩種檢查均不自動安裝。若無 Chromium，可用 `render.py report.html --engine weasyprint --no-install` 只出 PDF；此模式沒有 PNG／contact／preview 與版面量測，須另開 PDF 每頁目視檢查，圖片未交不能宣稱完整交付。
+離線檢查不證明資料網站可用。需要驗證網路時另跑不帶 `--offline` 的 env_check；兩種檢查與 render 預設均不安裝／不下載外部執行檔。缺少 Python 套件時由 app 依 `requirements.txt` 自行安裝；瀏覽器使用容器現有的 google-chrome，禁止下載 Chromium。若無 Chromium，可用 `render.py report.html --engine weasyprint --no-install` 只出 PDF；此模式沒有 PNG／contact／preview 與版面量測，須另開 PDF 每頁目視檢查，圖片未交不能宣稱完整交付。
 
 ## 交付前自檢（全部打勾才交）
 

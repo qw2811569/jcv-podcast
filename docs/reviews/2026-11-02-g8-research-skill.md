@@ -1,6 +1,6 @@
-# G8：R20 開發機驗證與 O04 邊界
+# G8／PR #92：R20 開發機驗證與 O04 邊界
 
-原件：PR #84 R20／O04；PR #82 head `ade7dbe9bbe470c56c7be2573acacab2b2c2687d`。本票從最新 release 開支，沿用 #82 的整個 `podcast/skills/research-reports/`（release 原先尚無），只修原 renderer、診斷與兩份入口，沒有第二套流程。#82 原作者的研究內容、資產、其他計算腳本均保持原 bytes；本票不代替研究方法與外部數字的審查。
+原件：PR #84 R20／O04；PR #82 head `ade7dbe9bbe470c56c7be2573acacab2b2c2687d`。本票從最新 release 開支，沿用 #82 的整個 `podcast/skills/research-reports/`（release 原先尚無），修原 renderer、診斷、兩份入口、packaging與資產，沒有第二套流程。#82 原作者的研究方法內容與其他計算腳本保持原 bytes，資產與包裝依下方 Claude round1 修正；本票不代替研究方法與外部數字的審查。
 
 ## 既有對應物與發現
 
@@ -12,7 +12,7 @@
 
 ## 可重跑驗證
 
-`python3 podcast/skills/research-reports/common/scripts/test_offline_render.py`：14 個離線正反例，包括沒有套件／引擎／字型、已有 Chromium、啟動失敗 fallback、PDF 頁數／空白文字／模型殘留／圖片缺件。這些 unit fixture 不冒充真引擎。
+`python3 podcast/skills/research-reports/common/scripts/test_offline_render.py`：18 個 renderer／診斷測試（含真 WeasyPrint 圖片框尺寸；無 native 依賴的 CI 會明確 skip 該項）＋1個ZIP重建測試，包括沒有套件／引擎／字型、已有 Chromium、啟動失敗 fallback、PDF 頁數／空白文字／模型殘留／圖片缺件。這些 unit fixture 不冒充真引擎。
 
 本輪真引擎收據在原開發工作樹 `.tmp/lanes-20261102/g8-research-skill/`：
 
@@ -27,3 +27,9 @@
 Drive 能力表 2026-11-02(Mon) 03:15 已證一般 Chrome／Playwright，但未證研究 skill 離線與 WeasyPrint。本票各交一張 `REQ-20261102-research-skill-{offline-env,pdf-fallback}.md`，寫結果、不貼執行程式，交後 WAKE_APP。app 實測／人工安裝／手機收到不由開發測試代證。
 
 O04 僅在 `ANS-20261102-research-skill-install.md` 交安裝步驟；本人手動上傳不代做。正式機、Notion、IG 零操作；prod_deploy_needed=no。等原 Claude 對 exact SHA ACCEPT 才 merge commit 合 release；不把本文件或本機綠當覆核簽字。
+
+## Claude round 1 CHANGES 的修正
+
+預設 renderer 完全移除 pip／playwright install 呼叫，使用現有 system Chrome，Python 依賴改列 requirements.txt；env_check 對 WeasyPrint 任意 Exception 都 fail closed。zip 固定 ZipInfo 時間與屬性；兩份中文字型依 charset.txt 重新 subset，保全 cmap，黑體保留400–900 variable、宋體依設計Heavy用途固定900；logo 僅 lossless 重編碼、逐 pixel 相同。無來源可核的舊 JPEG 不隨包，新封面為本票直接繪製幾何 SVG（CC0-1.0，非外部攝影），來源與重製收據見 assets/PROVENANCE.json。G10 接收 #82 被 #92 取代的 mapping 通知，不再 merge #82。新版封面資產／預設路徑須重跑真引擎及 ZIP 重建比對；r1 原件保留。
+
+R2 真新資產驗證另見 `r2/`：不帶 no-install 的預設入口、WeasyPrint、Chromium PDF／PNG／contact 與真 launch 故障注入全部實跑。`r2-image-overflow/` 留下 PDF 頁數／抽字雖過但 WeasyPrint 忽略 HTML 圖片寬高而裁圖的負件；已啟用 presentational_hints，真 PDF image bbox 驗 40 CSS px＝30 pt，兩頁重看，沒有把機械綠當視覺綠。兩包約3.57MB，同份source重建SHA相同。

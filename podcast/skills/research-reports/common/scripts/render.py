@@ -23,7 +23,6 @@ import glob
 import json
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -145,18 +144,7 @@ def chromium_candidates():
     return out
 
 
-def import_playwright(allow_install=True):
-    try:
-        from playwright.sync_api import sync_playwright  # noqa: F401
-        return True
-    except ImportError:
-        pass
-    if not allow_install:
-        return False
-    print("[render] 沒有 python playwright，嘗試 pip install playwright …", file=sys.stderr)
-    r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright"], capture_output=True, text=True)
-    if r.returncode != 0:
-        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "playwright"], capture_output=True, text=True)
+def import_playwright():
     try:
         from playwright.sync_api import sync_playwright  # noqa: F401
         return True
@@ -164,42 +152,26 @@ def import_playwright(allow_install=True):
         return False
 
 
-def launch(p, allow_install=True):
+def launch(p):
+    # Prefer the app container's system Chrome; only use already-present binaries.
     errs = []
-    try:
-        return p.chromium.launch(args=["--font-render-hinting=none"]), "playwright-bundled"
-    except Exception as e:  # noqa: BLE001
-        errs.append(str(e).splitlines()[0])
     for exe in chromium_candidates():
         try:
             return p.chromium.launch(executable_path=exe, args=["--font-render-hinting=none"]), exe
-        except Exception as e:  # noqa: BLE001
-            errs.append(f"{exe}: {str(e).splitlines()[0]}")
-    if not allow_install:
-        raise RuntimeError("Chromium 無法啟動：" + " | ".join(errs[-3:]))
-    print("[render] 找不到可用的 Chromium，嘗試 playwright install chromium …", file=sys.stderr)
-    subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], capture_output=True, text=True)
+        except Exception as exc:
+            errs.append(f"{exe}: {str(exc).splitlines()[0]}")
     try:
-        return p.chromium.launch(args=["--font-render-hinting=none"]), "playwright-installed"
-    except Exception as e:  # noqa: BLE001
-        errs.append(str(e).splitlines()[0])
+        return p.chromium.launch(args=["--font-render-hinting=none"]), "playwright-bundled"
+    except Exception as exc:
+        errs.append(str(exc).splitlines()[0])
     raise RuntimeError("Chromium 無法啟動：" + " | ".join(errs[-3:]))
 
 
-def pdf_text(pdf_path: Path, allow_install=True):
+def pdf_text(pdf_path: Path):
     try:
         from pypdf import PdfReader
-    except ImportError:
-        if not allow_install:
-            return None
-        try:
-            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pypdf"], capture_output=True)
-            from pypdf import PdfReader
-        except Exception:  # noqa: BLE001
-            return None
-    try:
         return [pg.extract_text() or "" for pg in PdfReader(str(pdf_path)).pages]
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
 
 
@@ -215,16 +187,10 @@ def contact_sheet(previews, out_path: Path, cols=4):
     sheet.save(out_path, quality=85)
 
 
-def render_weasy(html_path: Path, pdf_path: Path, allow_install=True):
-    try:
-        import weasyprint  # noqa: F401
-    except ImportError:
-        if not allow_install:
-            raise RuntimeError("WeasyPrint 未安裝；--no-install 不會安裝套件")
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "weasyprint"], capture_output=True)
+def render_weasy(html_path: Path, pdf_path: Path):
     import weasyprint
     css = weasyprint.CSS(string=".wm{display:none}")
-    weasyprint.HTML(filename=str(html_path)).write_pdf(str(pdf_path), stylesheets=[css])
+    weasyprint.HTML(filename=str(html_path)).write_pdf(str(pdf_path), stylesheets=[css], presentational_hints=True)
 
 
 def main():
@@ -237,7 +203,7 @@ def main():
     ap.add_argument("--contact", action="store_true", help="另出縮圖總覽 contact.jpg")
     ap.add_argument("--raster-pdf", action="store_true", help="另出整頁圖片版 PDF（舊版做法，檔案大）")
     ap.add_argument("--smallcap", type=float, default=qa_report.SMALLCAP_YI, help="小市值防火牆門檻（億元）")
-    ap.add_argument("--no-install", action="store_true", help="只用既有套件與瀏覽器，不執行安裝")
+    ap.add_argument("--no-install", action="store_true", help="相容旗標；預設已完全禁止安裝")
     ap.add_argument("--engine", choices=["auto", "chromium", "weasyprint"], default="auto")
     a = ap.parse_args()
 
@@ -259,11 +225,11 @@ def main():
 
     stack = ExitStack()
     browser = None
-    if a.engine != "weasyprint" and import_playwright(allow_install=not a.no_install):
+    if a.engine != "weasyprint" and import_playwright():
         from playwright.sync_api import sync_playwright
         try:
             p = stack.enter_context(sync_playwright())
-            browser, qa["engine"] = launch(p, allow_install=not a.no_install)
+            browser, qa["engine"] = launch(p)
         except Exception as exc:  # Chromium unavailable also needs the PDF fallback.
             stack.close()
             qa["warnings"].append(f"Chromium 啟動失敗：{str(exc)[:240]}")
@@ -319,7 +285,7 @@ def main():
             qa["warnings"].append("WeasyPrint 降級：只輸出 PDF，版面量測、preview、PNG、contact 與圖片版 PDF 未執行；須另檢視 PDF 每頁")
             if a.png or a.contact or a.raster_pdf:
                 qa["errors"].append("WeasyPrint 不提供請求的圖片成品；不可宣稱 PNG／contact／圖片版 PDF 已交付")
-            render_weasy(html_path, pdf_path, allow_install=not a.no_install)
+            render_weasy(html_path, pdf_path)
     except Exception as exc:
         qa["errors"].append(f"輸出失敗：{type(exc).__name__}: {str(exc)[:300]}")
     finally:
@@ -327,7 +293,7 @@ def main():
             browser.close()
         stack.close()
 
-    texts = pdf_text(pdf_path, allow_install=not a.no_install) if pdf_path.exists() else None
+    texts = pdf_text(pdf_path) if pdf_path.exists() else None
     if texts is None:
         qa["warnings"].append("無法抽取 PDF 文字（pypdf 不可用），PDF 層的字樣掃描未執行")
     else:

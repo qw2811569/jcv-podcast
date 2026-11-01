@@ -61,7 +61,7 @@ python3 $SKILL_DIR/scripts/validate_ledger.py --datalock pipeline/data-lock.json
 2. 圖表用 `scripts/charts.py`：估值區間條（每檔一列）、法人增減 `hbar`、各檔月營收年增。
 3. 渲染與檢查：
 ```bash
-python3 $SKILL_DIR/scripts/render.py report.html --name "<族群名>-族群完整研究.pdf" --png --contact
+python3 $SKILL_DIR/scripts/render.py report.html --name "<族群名>-族群完整研究.pdf" --no-install --png --contact
 python3 $SKILL_DIR/scripts/qa_report.py report.html corpus/*.md
 python3 $SKILL_DIR/scripts/validate_ledger.py --dates report.html corpus/research.md corpus/sector-overview.md
 ```
@@ -73,7 +73,7 @@ python3 $SKILL_DIR/scripts/validate_ledger.py --dates report.html corpus/researc
 - 交付訊息白話寫：族群一句話、各檔分級與失效條件、成員與排除名單、資料基準日、缺口與影響、覆核方式。
 - 本人要求才存 Notion（資料庫「韭菜之聲·個股深度報告」，報告類型選族群）。
 
-離線檢查不證明資料網站可用。需要驗證網路時另跑不帶 `--offline` 的 env_check；兩種檢查均不自動安裝。若無 Chromium，可用 `render.py report.html --engine weasyprint --no-install` 只出 PDF；此模式沒有 PNG／contact／preview 與版面量測，須另開 PDF 每頁目視檢查，圖片未交不能宣稱完整交付。
+離線檢查不證明資料網站可用。需要驗證網路時另跑不帶 `--offline` 的 env_check；兩種檢查與 render 預設均不安裝／不下載外部執行檔。缺少 Python 套件時由 app 依 `requirements.txt` 自行安裝；瀏覽器使用容器現有的 google-chrome，禁止下載 Chromium。若無 Chromium，可用 `render.py report.html --engine weasyprint --no-install` 只出 PDF；此模式沒有 PNG／contact／preview 與版面量測，須另開 PDF 每頁目視檢查，圖片未交不能宣稱完整交付。
 
 ## 交付前自檢
 

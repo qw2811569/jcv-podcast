@@ -2,7 +2,7 @@
    來源：2026-07-20 日月光 3711、2026-08-10 高功率電感族群兩份成品的樣式合併。
    字型全部隨 skill 附帶，不依賴系統字型；畫布固定 1080×1527。 */
 @font-face{font-family:'JCV Sans';src:url('fonts/NotoSansTC-jcv.woff2') format('woff2');font-weight:400 900;font-display:block;}
-@font-face{font-family:'JCV Serif';src:url('fonts/NotoSerifTC-jcv.woff2') format('woff2');font-weight:600 900;font-display:block;}
+@font-face{font-family:'JCV Serif';src:url('fonts/NotoSerifTC-jcv.woff2') format('woff2');font-weight:900;font-display:block;}
 /* Gloock 的減號是一條髮絲線，幾乎看不見；減號與連接號改用黑體 */
 @font-face{font-family:'JCV Minus';src:url('fonts/NotoSansTC-jcv.woff2') format('woff2');unicode-range:U+2212,U+2013,U+002D;font-weight:400 900;font-display:block;}
 @font-face{font-family:'Gloock';src:url('fonts/Gloock.ttf') format('truetype');font-display:block;}

@@ -30,7 +30,11 @@ def main():
         with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
             for f in sorted(stage.rglob("*")):
                 if f.is_file() and not (SKIP & set(f.parts)):
-                    z.write(f, f.relative_to(out))
+                    info = zipfile.ZipInfo(f.relative_to(out).as_posix(), date_time=(2020, 1, 1, 0, 0, 0))
+                    info.create_system = 3
+                    info.external_attr = 0o100644 << 16
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    z.writestr(info, f.read_bytes(), compresslevel=9)
         h = hashlib.sha256(zp.read_bytes()).hexdigest()
         print(f"{zp}  {zp.stat().st_size/1e6:.2f} MB  sha256 {h}")
 
