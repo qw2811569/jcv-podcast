@@ -1,5 +1,6 @@
 {
   "status": "PARTIAL_EXPECTED_TPEX_HISTORY_GAPS",
+  "tool_version": "1.0.0",
   "days": [
     {
       "date_label": "2026-10-27(Tue)",
@@ -8,54 +9,60 @@
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 5469656,
           "sha256": "67f7e9b8726c1df6a4a7c12388fbf95c3d125e498edc5b65e740af1acb7834e9",
-          "fetched_at": "2026-11-01T20:20:24+08:00",
+          "fetched_at": "2026-11-01T20:31:29+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261027&type=ALL&response=json"
         },
         "BFI82U": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 1564,
           "sha256": "73a5f6fed6d8fea9356e6cedd73d072121e5cc226602462c2844011c335b268a",
-          "fetched_at": "2026-11-01T20:20:25+08:00",
+          "fetched_at": "2026-11-01T20:31:30+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?dayDate=20261027&type=day&response=json"
         },
         "T86": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 193382,
           "sha256": "dc74e03fba88fe593a92304ad5f44b18f11935fe4f6b4a2f428c03e3b7b87c92",
-          "fetched_at": "2026-11-01T20:20:26+08:00",
+          "fetched_at": "2026-11-01T20:31:32+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261027&selectType=ALLBUT0999&response=json"
         },
         "futContractsDate": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 319915,
           "sha256": "d4f7a330ed740dd5161d7067ffab89e2ded698d587bc570358f8927e416a6283",
-          "fetched_at": "2026-11-01T20:20:28+08:00",
+          "fetched_at": "2026-11-01T20:31:32+08:00",
           "source_endpoint": "https://www.taifex.com.tw/cht/3/futContractsDate"
         },
         "TPEx": {
           "status": "NULL",
           "error": "TPEX_DATE_MISMATCH requested=2026-10-27(Tue) returned=1151030",
           "http_status": 200,
+          "read_from": "network",
           "bytes": 5210880,
           "sha256": "90dac158683b0c13124c68f51bc2df670d0761cf8bb5cef67df88cc5c2be00aa",
-          "fetched_at": "2026-11-01T20:20:30+08:00",
+          "fetched_at": "2026-11-01T20:31:34+08:00",
           "source_endpoint": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
         },
         "STOCK_DAY:2330": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 2950,
           "sha256": "9ea034f6a419f13e8dcfe5c99edfce8137bcdb52d5f3a5d0002fee8a1ddc960a",
-          "fetched_at": "2026-11-01T20:20:30+08:00",
+          "fetched_at": "2026-11-01T20:31:35+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261001&stockNo=2330&response=json"
         }
       },
@@ -68,54 +75,60 @@
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 5483035,
           "sha256": "746520b4761bd4a767b03cc450ed35f1724c281d6ee27e96b842ffd5ee932eec",
-          "fetched_at": "2026-11-01T20:20:32+08:00",
+          "fetched_at": "2026-11-01T20:31:38+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261028&type=ALL&response=json"
         },
         "BFI82U": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 1563,
           "sha256": "4120546bbb079ef17f172e0d287845773533833f9421cd6d9a61c2fd8862cf8b",
-          "fetched_at": "2026-11-01T20:20:33+08:00",
+          "fetched_at": "2026-11-01T20:31:38+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?dayDate=20261028&type=day&response=json"
         },
         "T86": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 192293,
-          "sha256": "3a6f23c61893c5acd91765e3921551430fc830b61d8b12b564aa8ad35d30a275",
-          "fetched_at": "2026-11-01T20:20:34+08:00",
+          "sha256": "79e816cf7c9fc727e26b08572f6fa827bb108e2ce8e7555bc93cef9facf49ca0",
+          "fetched_at": "2026-11-01T20:31:41+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261028&selectType=ALLBUT0999&response=json"
         },
         "futContractsDate": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 319907,
           "sha256": "e8931644d1f4ced2c69a7f6fffaaf8d2ef752de92ba1e433ca57e63d45c90939",
-          "fetched_at": "2026-11-01T20:20:35+08:00",
+          "fetched_at": "2026-11-01T20:31:41+08:00",
           "source_endpoint": "https://www.taifex.com.tw/cht/3/futContractsDate"
         },
         "TPEx": {
           "status": "NULL",
           "error": "TPEX_DATE_MISMATCH requested=2026-10-28(Wed) returned=1151030",
           "http_status": 200,
+          "read_from": "network",
           "bytes": 5210880,
           "sha256": "90dac158683b0c13124c68f51bc2df670d0761cf8bb5cef67df88cc5c2be00aa",
-          "fetched_at": "2026-11-01T20:20:30+08:00",
+          "fetched_at": "2026-11-01T20:31:34+08:00",
           "source_endpoint": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
         },
         "STOCK_DAY:2330": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 2950,
           "sha256": "9ea034f6a419f13e8dcfe5c99edfce8137bcdb52d5f3a5d0002fee8a1ddc960a",
-          "fetched_at": "2026-11-01T20:20:30+08:00",
+          "fetched_at": "2026-11-01T20:31:35+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261001&stockNo=2330&response=json"
         }
       },
@@ -128,54 +141,60 @@
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 5538231,
           "sha256": "85dd7dc8f286639a0d9e73d7536a1ce69d8a35270c10bf15bea6c4f1fb6a044c",
-          "fetched_at": "2026-11-01T20:20:36+08:00",
+          "fetched_at": "2026-11-01T20:31:42+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261029&type=ALL&response=json"
         },
         "BFI82U": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 1567,
           "sha256": "0c6541589817d7408912635c5dd247403b967b911072337eb0feec359958acbb",
-          "fetched_at": "2026-11-01T20:20:37+08:00",
+          "fetched_at": "2026-11-01T20:31:43+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?dayDate=20261029&type=day&response=json"
         },
         "T86": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 188815,
-          "sha256": "f38dce9f874154dde2d45d251f0579d6603f9e33b969ed3f4c0d106e6731c7c9",
-          "fetched_at": "2026-11-01T20:20:39+08:00",
+          "sha256": "75e59b95b375ce6c7474da8a154cd89fae69a2f142d03d3506eae2c80aa33563",
+          "fetched_at": "2026-11-01T20:31:45+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261029&selectType=ALLBUT0999&response=json"
         },
         "futContractsDate": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 319902,
           "sha256": "3aaeea0cefc0cbd54e7e4d0df13370acda0a118f5fa305919a0ee444fccaff91",
-          "fetched_at": "2026-11-01T20:20:40+08:00",
+          "fetched_at": "2026-11-01T20:31:46+08:00",
           "source_endpoint": "https://www.taifex.com.tw/cht/3/futContractsDate"
         },
         "TPEx": {
           "status": "NULL",
           "error": "TPEX_DATE_MISMATCH requested=2026-10-29(Thu) returned=1151030",
           "http_status": 200,
+          "read_from": "network",
           "bytes": 5210880,
           "sha256": "90dac158683b0c13124c68f51bc2df670d0761cf8bb5cef67df88cc5c2be00aa",
-          "fetched_at": "2026-11-01T20:20:30+08:00",
+          "fetched_at": "2026-11-01T20:31:34+08:00",
           "source_endpoint": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
         },
         "STOCK_DAY:2330": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 2950,
           "sha256": "9ea034f6a419f13e8dcfe5c99edfce8137bcdb52d5f3a5d0002fee8a1ddc960a",
-          "fetched_at": "2026-11-01T20:20:30+08:00",
+          "fetched_at": "2026-11-01T20:31:35+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261001&stockNo=2330&response=json"
         }
       },
@@ -188,58 +207,66 @@
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 5527526,
           "sha256": "68a12e54de140c321748053cbde1ca2a95de9d9effe3fe15b8e79da1fbe9da9f",
-          "fetched_at": "2026-11-01T20:20:42+08:00",
+          "fetched_at": "2026-11-01T20:31:47+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261030&type=ALL&response=json"
         },
         "BFI82U": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 1573,
           "sha256": "6074c56c48af944b3cf03744f12d5883fb7ca37c28160e866705027be6fe4272",
-          "fetched_at": "2026-11-01T20:20:43+08:00",
+          "fetched_at": "2026-11-01T20:31:48+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?dayDate=20261030&type=day&response=json"
         },
         "T86": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "mirror",
           "bytes": 193966,
           "sha256": "7ced69706083f62a040f312a87ddd31c77ad8bff24c969e4ce0a77a8ef2ce739",
-          "fetched_at": "2026-11-01T20:20:44+08:00",
+          "fetched_at": "2026-11-01T20:23:08+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261030&selectType=ALLBUT0999&response=json"
         },
         "futContractsDate": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 319918,
           "sha256": "54390a166d4a706acdd97a4faf1121cb15b51ff73ba4d0a0cb416b93fa0a8e89",
-          "fetched_at": "2026-11-01T20:20:45+08:00",
+          "fetched_at": "2026-11-01T20:31:49+08:00",
           "source_endpoint": "https://www.taifex.com.tw/cht/3/futContractsDate"
         },
         "TPEx": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 5210880,
           "sha256": "90dac158683b0c13124c68f51bc2df670d0761cf8bb5cef67df88cc5c2be00aa",
-          "fetched_at": "2026-11-01T20:20:30+08:00",
+          "fetched_at": "2026-11-01T20:31:34+08:00",
           "source_endpoint": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
         },
         "STOCK_DAY:2330": {
           "status": "OK",
           "error": null,
           "http_status": 200,
+          "read_from": "network",
           "bytes": 2950,
           "sha256": "9ea034f6a419f13e8dcfe5c99edfce8137bcdb52d5f3a5d0002fee8a1ddc960a",
-          "fetched_at": "2026-11-01T20:20:30+08:00",
+          "fetched_at": "2026-11-01T20:31:35+08:00",
           "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261001&stockNo=2330&response=json"
         }
       },
       "top10_available": true
     }
-  ]
+  ],
+  "transport_live": true,
+  "final_mi_projection": "OFFLINE_REPLAY_SAME_OFFICIAL_RAW_BYTES"
 }
