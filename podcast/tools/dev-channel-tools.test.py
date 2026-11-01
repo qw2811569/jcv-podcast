@@ -369,5 +369,22 @@ class Fixtures(unittest.TestCase):
         prepare=(ROOT/'deploy/prepare-blocked-data-mirror.py').read_text()
         self.assertIn('twse-fetch-v1.0.1.py',prepare)
 
+    def test_large_evidence_is_external_and_manifest_agrees_with_readme(self):
+        base=ROOT/'podcast/app-tools/twse-fetch'
+        self.assertEqual(list((base/'evidence').glob('*.gz')),[])
+        receipt=json.loads((base/'evidence/release-assets.json').read_bytes())
+        self.assertEqual(receipt['release_url'],'https://github.com/qw2811569/jcv-podcast/releases/tag/codex72-official-evidence-20261101')
+        names={r['name'] for r in receipt['assets']}
+        self.assertTrue({'official-raw.tar.gz','final-official-raw.tar.gz','r2-official-raw.tar.gz','r2-20261027-20261030.json.gz'}<=names)
+        readme=(base/'README-v1.0.1.md').read_text()
+        for row in receipt['assets']:
+            self.assertGreater(row['bytes'],0);self.assertRegex(row['sha256'],r'^[a-f0-9]{64}$')
+            self.assertIn(row['sha256'],readme);self.assertIn(row['name'],readme)
+    def test_v101_delivery_files_and_readme_hashes_are_exact(self):
+        base=ROOT/'podcast/app-tools/twse-fetch';readme=(base/'README-v1.0.1.md').read_text()
+        self.assertEqual(readme,(base/'README.md').read_text())
+        for name in ('twse-fetch-v1.0.1.py','trading-calendar-2026-v1.0.1.json'):
+            self.assertIn(mirror.digest((base/name).read_bytes()),readme)
+
 
 if __name__=='__main__':unittest.main()
