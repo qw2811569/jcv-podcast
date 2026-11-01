@@ -1066,3 +1066,28 @@ test('成功發布後兩個 verify 入口皆不改檔案內容、檔名、mtime 
   assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
   assert.deepEqual(state(), before)
 })
+
+
+test('publication-confirmations 的 IG shortcode 也保留集號，壞 JSON 列出集號與檔名', async t => {
+  for (const mode of ['published_url', 'published_urls', 'cross-directory', 'same-episode', 'other-shortcode', 'invalid-json']) await t.test(mode, st => {
+    const f = publicationFixture(st)
+    const directory = path.join(f.root, 'ep64/publication-confirmations')
+    fs.mkdirSync(directory, { recursive: true })
+    const file = path.join(directory, 'owner-confirmation.json')
+    const owner = mode === 'same-episode' ? 'EP66' : mode === 'cross-directory' ? 'EP54' : 'EP64'
+    const url = mode === 'other-shortcode' ? 'https://www.instagram.com/p/OtherPost/' : f.url + '?img_index=1'
+    const confirmation = { episode: owner, published: true,
+      ...(mode === 'published_urls' ? { published_urls: [url.replace('/p/', '/jiucaivoice/p/')] } : { published_url: url }) }
+    fs.writeFileSync(file, mode === 'invalid-json' ? '{invalid' : JSON.stringify(confirmation))
+    const before = fs.readFileSync(f.snapshot)
+    const result = f.publish()
+    if (mode === 'same-episode' || mode === 'other-shortcode') assert.equal(result.status, 0, result.stderr)
+    else {
+      assert.equal(result.status, 1, result.stderr)
+      assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
+      if (mode === 'invalid-json') assert.match(result.stderr, /publication-confirmations 無法解析：ep64 ep64\/publication-confirmations\/owner-confirmation\.json/u)
+      else assert.match(result.stderr, /shortcode.*別集/u)
+      assert.deepEqual(fs.readFileSync(f.snapshot), before)
+    }
+  })
+})

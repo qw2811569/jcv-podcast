@@ -22,7 +22,7 @@ export function assertPublicationNotBeforeData(snapshot, postedAt) {
   requireThat(Number.isFinite(cutoff) && Date.parse(postedAt) > cutoff, '貼文 taken_at 不得早於資料截至日 selection_week_end 台北 23:59:59')
 }
 
-// Look at canonical snapshots and runtime history; neither an old lane nor a
+// Look at canonical snapshots, owner confirmations and runtime history; neither an old lane nor a
 // partial publication transaction may lend its shortcode to another episode.
 export function assertUniquePublicationShortcode(root, episode, url) {
   const shortcode = igShortcode(url)
@@ -51,6 +51,15 @@ export function assertUniquePublicationShortcode(root, episode, url) {
   for (const name of fs.readdirSync(root).filter(name => /^ep[1-9]\d*$/u.test(name))) {
     const file = path.join(root, name, 'published-calls.json')
     if (fs.existsSync(file)) walk(JSON.parse(fs.readFileSync(file)).published_versions ?? [], name)
+    const confirmations = path.join(root, name, 'publication-confirmations')
+    if (!fs.existsSync(confirmations)) continue
+    for (const filename of fs.readdirSync(confirmations).filter(filename => filename.endsWith('.json'))) {
+      const confirmationFile = path.join(confirmations, filename)
+      let confirmation
+      try { confirmation = JSON.parse(fs.readFileSync(confirmationFile, 'utf8')) }
+      catch (error) { throw new Error(`publication-confirmations 無法解析：${name} ${path.relative(root, confirmationFile)}：${error.message}`) }
+      walk(confirmation, name)
+    }
   }
   const history = path.join(root, 'tools/biaotai-history.json')
   if (fs.existsSync(history)) walk(JSON.parse(fs.readFileSync(history)), null)

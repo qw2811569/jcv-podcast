@@ -20,9 +20,9 @@ python3 podcast/tools/public-release-context.py --fetch-ig-evidence https://www.
 node podcast/tools/mark-published.mjs ep66 --url https://www.instagram.com/p/De9elQdFGqe/ --content-receipt /path/to/ep66.json --ig-evidence /path/to/fresh-ig-bundle
 ```
 
-此模式完全不連 IG。包與每個 resource 的 fetched_at 都須距執行當下不超過6小時、不得未來；過期要回開發機重新現抓。重核固定檔名集合、全部 bytes／SHA／HTTP／final_url；重讀包內 HTML 的 og:url、JSON owner、shortcode、taken_at 及張數。兩份 `ig-independent-visual-read/v1` 分屬 `codex:*`／`claude:*`，依序綁相同圖片 SHA，EP 標籤和 code＋name＋quadrant 均完全等於凍結名單。不得拿舊 HTML 替代失敗的現抓；在有 Moli 的開發機省略 `--ig-evidence` 才會於執行當下現抓，失敗不自動降級。
+此模式完全不連 IG，只能驗證證據包內資料自洽，不能驗證其來源。fetched_at 與所有 SHA 都在同一份可寫 JSON 裡，6 小時檢查只防拿到過期的包，不防有寫權的人改過時間或內容的包。此為 2026-11-01 Claude 明文接受的風險。包與每個 resource 的 fetched_at 都須距執行當下不超過6小時、不得未來；過期要回開發機重新現抓。重核固定檔名集合、全部 bytes／SHA／HTTP／final_url；重讀包內 HTML 的 og:url、JSON owner、shortcode、taken_at 及張數。兩份 `ig-independent-visual-read/v1` 分屬 `codex:*`／`claude:*`，依序綁相同圖片 SHA，EP 標籤和 code＋name＋quadrant 均完全等於凍結名單。不得拿舊 HTML 替代失敗的現抓；在有 Moli 的開發機省略 `--ig-evidence` 才會於執行當下現抓，失敗不自動降級。
 
-貼文 taken_at 必須嚴格晚於 `selection_week_end` 台北當天23:59:59；同 shortcode 不得已有別集 published_versions 或 history 登記。同集更正仍須 `--correction`，保留版本聯集；貼文晚於首交易日依 R075 只記錄，不影響計分。
+貼文 taken_at 必須嚴格晚於 `selection_week_end` 台北當天23:59:59；同 shortcode 不得已有別集 published_versions、history 或 `ep*/publication-confirmations/*.json` 登記（回執以其 episode 欄位為準，缺欄才用所在集目錄；解析失敗會列集號與檔名並 BLOCK）。同集更正仍須 `--correction`，保留版本聯集；貼文晚於首交易日依 R075 只記錄，不影響計分。
 
 ## 封存與中斷恢復
 
@@ -38,4 +38,6 @@ node podcast/tools/mark-published.mjs ep66 --resume
 
 ## 已知限制
 
-不做 OCR；圖片文字仍由兩個不同家族模型作證，有共同誤讀或不實簽認的殘餘風險，保留原圖／雙讀供事後稽核。history 是可變正式 runtime，不進安裝 manifest；同時擁有正式寫權者可改 history 與 snapshot，未宣稱防範這類共同竄改。兩步證據包也不是防正式 writer 偽造的密碼學遠端簽章。自動巡檢本票只留提案，未接線。
+這道關防範模型／流程錯誤，例如貼錯文、蓋錯集、讀錯名單或拿到舊資料；不防有寫權的人故意偽造。兩步證據包的 fetched_at 與所有 SHA 都在同一份可寫 JSON 裡，正式機只核自洽，不能驗證來源；6 小時只防拿到過期的包，不防有人修改時間或內容後重新組成自洽的包。此殘餘風險由 Claude 於 2026-11-01 明文接受，不新增簽章。
+
+不做 OCR；名單內容靠 Codex 與 Claude 兩個不同家族模型讀圖作證，仍有共同誤讀或不實簽認風險，保留原圖／雙讀供事後稽核。history 是可變正式 runtime，不進安裝 manifest；有正式寫權者也可同時改 history 與 snapshot，該風險沿 r3 接受。自動巡檢本票只留提案，未接線。
