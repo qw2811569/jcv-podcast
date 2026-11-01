@@ -19,6 +19,6 @@ node podcast/tools/check-card-kit.mjs --data podcast/card-kit/friday-carousel.ca
 
 寫稿端依新裁示只在 outbox/<ep>/cards/r<N>/ 放 README/card-data；PNG 直接交本人。這不改三稿收件完整性的定義，也不以缺 PNG 退回稿件。
 
-開發機收件與重出工具見 [R12–R13 操作說明](../../docs/runbooks/podcast-card-intake-20261102.md)。單一系列沿本包既有 card-data；同輪多系列可無損包成 `{"episode":"EP<N>","sets":[各系列的原 card-data]}`。收件保留原始 bytes，不轉換內容；重出工具只接受已收完整、ID／SHA 符合的兩檔收據。這是開發機候選重出能力，app 仍自行出圖交本人。
+候選收件須統一正式部署及首份真實收據驗證後才在正式生效；本票不在正式執行。封面基準由 `cover-baselines.json` 選最新 verified 記錄，repo 目前僅 EP66，未預先認證 EP70。開發機收件與重出工具見 [R12–R13 操作說明](../../docs/runbooks/podcast-card-intake-20261102.md)。單一系列沿本包既有 card-data；同輪多系列可無損包成 `{"episode":"EP<N>","sets":[各系列的原 card-data]}`。收件保留原始 bytes，不轉換內容；重出工具只接受已收完整、ID／SHA 符合的兩檔收據。這是開發機候選重出能力，app 仍自行出圖交本人。
 
 SOURCE.json 的 release tag／原始取得日未在舊字型登錄保存，維持 unknown；Gloock／IBM Plex Mono 精確上游 URL 也未保存。檔案 SHA 已逐檔重算，未知 provenance 不用本次複製日期冒充。

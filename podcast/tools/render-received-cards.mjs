@@ -14,6 +14,7 @@ import { playwrightLaunchOptions } from './lib/episode-artifacts.mjs'
 import { seriesProfileFromName, seriesHtmlFilename, seriesCardFilename } from './lib/weekly-taiwan-watch.mjs'
 
 const kit = fileURLToPath(new URL('../card-kit/', import.meta.url))
+const repo = fileURLToPath(new URL('../../', import.meta.url))
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const insist = (condition, message) => { if (!condition) throw Error(message) }
 const writeJson = (file, value) => fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' })
@@ -80,6 +81,36 @@ const pngProbe = async base64 => {
 }
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
 
+export function loadCardBaseline(series, indexPath = path.join(kit, 'cover-baselines.json')) {
+  const indexRaw = regularBytes(indexPath), index = JSON.parse(indexRaw)
+  insist(index.schema === 'card-kit-cover-baselines/v1' && Array.isArray(index.records), 'COVER_BASELINE_INDEX_INVALID')
+  const records = index.records.filter(row => row.series === series && row.verified === true)
+  insist(records.length > 0 && records.every(row => /^EP[1-9]\d*$/u.test(row.episode)), 'COVER_BASELINE_NOT_VERIFIED')
+  records.sort((a, b) => Number(b.episode.slice(2)) - Number(a.episode.slice(2)))
+  const selected = records[0]
+  insist(records.filter(row => row.episode === selected.episode).length === 1, 'COVER_BASELINE_AMBIGUOUS')
+  insist(typeof selected.file === 'string' && /^[A-Za-z0-9_-]+\.json$/u.test(selected.file), 'COVER_BASELINE_PATH_INVALID')
+  const file = path.join(path.dirname(indexPath), selected.file), raw = regularBytes(file), previous = JSON.parse(raw)
+  insist(sha(raw) === selected.sha256 && previous.episode === selected.episode && previous.series === series, 'COVER_BASELINE_SHA_OR_IDENTITY_MISMATCH')
+  return { previous, record: selected, sourceFiles: [indexPath, file] }
+}
+
+export function hashRendererSources(extraFiles = []) {
+  // Reuse the repository's import/file closure analyzer. This is a superset of
+  // all local imports, including transitive imports and literal resources.
+  const analyzer = path.join(repo, 'deploy/check-runtime-closure.py')
+  const script = 'import importlib.util,json,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location("closure",sys.argv[2]); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); print(json.dumps(module.dependency_closure(root,["podcast/tools/render-received-cards.mjs"])))'
+  const result = spawnSync('python3', ['-c', script, repo, analyzer], { encoding: 'utf8' })
+  insist(result.status === 0, 'RENDERER_CLOSURE_ANALYSIS_FAILED')
+  const closure = JSON.parse(result.stdout)
+  insist(Array.isArray(closure.files) && closure.files.length > 0 && closure.missing.length === 0, 'RENDERER_IMPORT_MISSING')
+  const paths = new Set([...closure.files.map(name => path.join(repo, name)), analyzer,
+    path.join(repo, 'package.json'), path.join(repo, 'package-lock.json'), ...extraFiles,
+    path.join(kit, 'card-data.schema.json'), path.join(kit, 'weekly-taiwan-watch.card-data.schema.json')])
+  return { files: [...paths].sort().map(file => ({ name: path.relative(repo, file), sha256: sha(fs.readFileSync(safePath(file))) })),
+    npm_and_external: closure.external, literal_data_references: closure.unresolved_code }
+}
+
 export async function renderReceivedCards({ receiptPath, outputDir, launch = () => chromium.launch(playwrightLaunchOptions(chromium)) }) {
   const source = readCardReceipt(receiptPath)
   const output = safePath(outputDir)
@@ -95,10 +126,12 @@ export async function renderReceivedCards({ receiptPath, outputDir, launch = () 
     const friday = data.series === '下週族群表態'
     const profile = friday ? { artifactName: '下週族群風向' } : seriesProfileFromName(data.series)
     const html = renderCardKit(data)
-    const previous = friday ? JSON.parse(fs.readFileSync(path.join(kit, 'friday-cover-ep66.json'))) : { series: data.series }
+    const baseline = friday ? loadCardBaseline(data.series) : null
+    const previous = baseline?.previous ?? { series: data.series }
     checkCardKit({ data, html, previous })
-    return { data, html, profile, friday, htmlName: seriesHtmlFilename(data.episode, profile) }
+    return { data, html, profile, friday, baseline, htmlName: seriesHtmlFilename(data.episode, profile) }
   })
+  const rendererClosure = hashRendererSources(plans.flatMap(plan => plan.baseline?.sourceFiles ?? []))
   fs.mkdirSync(path.dirname(output), { recursive: true })
   const stage = fs.mkdtempSync(path.join(path.dirname(output), '.received-cards-'))
   let browser
@@ -154,10 +187,10 @@ export async function renderReceivedCards({ receiptPath, outputDir, launch = () 
     const files = () => fs.readdirSync(stage).sort().map(name => {
       const raw = fs.readFileSync(path.join(stage, name)); return { name, bytes: raw.length, sha256: sha(raw) }
     })
-    const rendererSources = ['render-received-cards.mjs', 'build-card-kit.mjs', 'check-card-kit.mjs', 'lib/weekly-taiwan-watch-render.mjs', 'lib/friday-carousel-presentation.mjs', 'lib/card-qa-base.mjs']
-      .map(name => ({ name, sha256: sha(fs.readFileSync(new URL(name, import.meta.url))) }))
+    insist(rendererClosure.files.every(row => sha(fs.readFileSync(path.join(repo, row.name))) === row.sha256), 'RENDERER_SOURCE_CHANGED_DURING_EXPORT')
     const batch = { schema: 'received-card-export/v1', episode: source.receipt.episode, revision: source.receipt.revision,
-      source_receipt_sha256: source.receipt_sha256, inputs: source.inputs, rendererSources,
+      source_receipt_sha256: source.receipt_sha256, inputs: source.inputs, rendererSources: rendererClosure.files,
+      rendererDependencies: rendererClosure, cover_baselines: plans.flatMap(plan => plan.baseline ? [plan.baseline.record] : []),
       scope: 'DEVELOPMENT_REPRODUCTION_ONLY', formal: false, publication: 'NOT_PROVEN',
       at: new Date().toISOString(), browser: browser.version(), qa, pictures, files: files() }
     writeJson(path.join(stage, 'batch.json'), batch)

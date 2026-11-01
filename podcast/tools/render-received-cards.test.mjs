@@ -7,7 +7,7 @@ import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
-import { renderReceivedCards, readCardReceipt } from './render-received-cards.mjs'
+import { renderReceivedCards, readCardReceipt, loadCardBaseline, hashRendererSources } from './render-received-cards.mjs'
 import { playwrightLaunchOptions } from './lib/episode-artifacts.mjs'
 
 const kit = new URL('../card-kit/', import.meta.url)
@@ -47,6 +47,12 @@ test('received originals -> existing three card-kit renderers -> PNG/240/overvie
     assert.equal(receipt.scope, 'DEVELOPMENT_REPRODUCTION_ONLY')
     assert.deepEqual(receipt.inputs, received.inputs)
     assert.equal(receipt.source_receipt_sha256, sha(fs.readFileSync(receiptPath)))
+    assert.equal(receipt.cover_baselines[0].episode, 'EP66')
+    for (const name of ['podcast/tools/lib/strict-number.mjs', 'podcast/tools/lib/biaotai-seat-policy.mjs', 'podcast/card-kit/cover-baselines.json', 'package-lock.json']) {
+      const row = receipt.rendererSources.find(row => row.name === name)
+      assert.ok(row, `${name} must be hashed through the complete closure`)
+      assert.equal(row.sha256, sha(fs.readFileSync(new URL('../../' + name, import.meta.url))))
+    }
     for (const row of receipt.files) {
       const raw = fs.readFileSync(path.join(output, row.name))
       assert.equal(sha(raw), row.sha256, row.name)
@@ -66,6 +72,37 @@ test('received originals -> existing three card-kit renderers -> PNG/240/overvie
     const zipCheck = spawnSync('python3', ['-c', 'import hashlib,json,pathlib,sys,zipfile; root=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(root/sys.argv[2]); assert z.testzip() is None; batch=json.loads(z.read("batch.json")); assert len(batch["pictures"])==12; [None for row in batch["files"] if hashlib.sha256(z.read(row["name"])).hexdigest()==row["sha256"] or (_ for _ in ()).throw(AssertionError(row["name"]))]; assert z.read("card-data.json")==pathlib.Path(sys.argv[3]).read_bytes()', output, receipt.archive, dataFile], { encoding: 'utf8' })
     assert.equal(zipCheck.status, 0, zipCheck.stderr)
     await assert.rejects(renderReceivedCards({ receiptPath, outputDir: output }), /OUTPUT_ALREADY_EXISTS/u)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('renderer receipt hashes the transitive import closure and locks external dependencies', () => {
+  const closure = hashRendererSources()
+  assert.ok(closure.files.length > 30)
+  assert.ok(closure.files.some(row => row.name === 'podcast/tools/lib/disclosure-stock-name.mjs'))
+  assert.ok(closure.files.some(row => row.name === 'deploy/check-runtime-closure.py'))
+  assert.ok(closure.npm_and_external.includes('playwright'))
+  assert.ok(closure.files.some(row => row.name === 'package-lock.json'))
+})
+
+test('newest verified cover baseline is data-driven; unverified or corrupt records cannot replace EP66', () => {
+  assert.equal(loadCardBaseline('下週族群表態').record.episode, 'EP66')
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'card-baseline-index-'))
+  try {
+    const baseline = JSON.parse(fs.readFileSync(new URL('friday-cover-ep66.json', kit)))
+    const records = [66, 70].map(episode => {
+      const file = `ep${episode}.json`, raw = Buffer.from(JSON.stringify({ ...baseline, episode: `EP${episode}` }))
+      fs.writeFileSync(path.join(root, file), raw)
+      return { episode: `EP${episode}`, series: baseline.series, verified: episode === 66, file, sha256: sha(raw) }
+    })
+    const indexPath = path.join(root, 'index.json')
+    const save = () => fs.writeFileSync(indexPath, JSON.stringify({ schema: 'card-kit-cover-baselines/v1', records }))
+    save(); assert.equal(loadCardBaseline(baseline.series, indexPath).record.episode, 'EP66')
+    records[1].verified = true
+    save(); assert.equal(loadCardBaseline(baseline.series, indexPath).record.episode, 'EP70')
+    records[1].sha256 = '0'.repeat(64)
+    save(); assert.throws(() => loadCardBaseline(baseline.series, indexPath), /COVER_BASELINE_SHA/u)
+    records[1].verified = false; records[0].verified = false
+    save(); assert.throws(() => loadCardBaseline(baseline.series, indexPath), /COVER_BASELINE_NOT_VERIFIED/u)
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
 
