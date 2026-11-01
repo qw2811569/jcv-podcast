@@ -96,7 +96,7 @@ A/B 兩臂比較、本人 nonce、每稿修訂上限、開工前 package／metho
 
 ## 圖卡交付（Drive method 現行版）
 
-本人要求做圖時讀 `app-card-rules.md`；模板、card-data schema 與字型在 `inbox/card-kit/`（`1ttnK3j5gLJedmKZUZIxaoHT3HsISAW_j`），照其中 README 出圖。成品 PNG 在對話裡直接交本人；`outbox/<episode>/cards/r<N>/` 只放 `README.md` 與 `card-data.json`，每輪保留不覆寫。收件程式以 card-data.json 為準，不因缺 PNG 判失敗；需要原圖時由程式從 card-data 用同一模板重出，或由本人轉存。圖卡輪次不是三稿輪次，不因圖卡缺件把完整三稿改成 partial，也不讓圖卡候選冒稱已發布。
+本人要求做圖時讀 `app-card-rules.md`；模板、card-data schema 與字型在 `inbox/card-kit/`（`1ttnK3j5gLJedmKZUZIxaoHT3HsISAW_j`），照其中 README 出圖。成品 PNG 在對話裡直接交本人；`outbox/<episode>/cards/r<N>/` 只放 `README.md` 與 `card-data.json`，每輪保留不覆寫。現行收件程式只收三稿、不收圖卡，所以不會因為缺 PNG 判三稿失敗；圖卡 card-data 的自動收件與「從 card-data 用同一模板重出原圖」尚未實作，明列待接手，不假稱 DT3 已收圖。需要原圖時由本人轉存。圖卡輪次不是三稿輪次，不因圖卡缺件把完整三稿改成 partial，也不讓圖卡候選冒稱已發布。
 
 ## dev-channel：寫稿入口與開發機的雙向頻道（本人 2026-11-01 裁示）
 
