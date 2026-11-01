@@ -37,3 +37,20 @@ codebase-memory 先查 `jcv-podcast-tools-release-v3`，索引 generation=2026-1
 - 週五卡料清單直接由 SLOT_ORIGINALS.fri 產生；market-narrative 文字只在 air_date ≥ 2026-11-02 出現。receive fixture 使用與 discover 相同的真三稿 bytes／含 cards/r0 README＋card-data 的樹，收件 complete 且 PNG 不必需。
 
 驗證／覆核與後續 Drive 同 ID 更新、開發 feed 重釘及 timer native readback 見 `.tmp/codex70/r2/`；合併與上線仍以 exact SHA ACCEPT／自然 CI 及後續回執為準，前段 r1「不改 timer」是當時範圍，已由 r2 的合併後開發 feed 授權取代。EP68 契約與 Notion 舊核對原件保留，不以本次 source 修改代證正式內容完成。
+
+
+## r3（2026-11-01）：時程依賴逐項核對
+
+以下回答的是「是否讀開發 feed 上傳至 Drive 的 packet」及「claude-app 模式是否仍執行」，不是用沒有 timer 代證程式不存在。依 `run-temporary-vm-lane.mjs:12` 的 lane 映射追到實際 consumer：
+
+| 項目 | packet 依賴與 claude-app 行為 | 裁定 |
+|---|---|---|
+| today-author 週五16:30（`deploy/systemd-user/jcv-podcast-today-author.timer:12`） | `jcv-podcast-today@.service:7` → `run-temporary-vm-lane.mjs:13` → `podcast-friday-author-trigger.sh` → `run-podcast-author-job.mjs:409`。`runAuthorJob` 在 :411–420 遇 claude-app 回 SKIPPED，未啟動 writer；不讀 Drive packet。 | 不改。開發機 native list-timers 只有 feed/trial，沒有 today-author；正式 author 的 claude-app guard 另有既有唯讀收據。 |
+| today-mainline-preflight 週五16:30（`deploy/systemd-user/jcv-podcast-today-mainline-preflight.timer:10`） | `run-temporary-vm-lane.mjs:17` → `podcast-mainline-preflight-trigger.sh:11–25`。這是獨立研究主線：prepare calendar → `run-research-mainline-job.mjs --scheduled` → deadline reconciliation；不讀 Drive packet。`lib/research-mainline-job.mjs:126–175` 讀本機 registry／index／policy／calendar，:109–119 與 :352–359 用本機 decision/universe。**沒有 claude-app SKIPPED guard**，符合條件時仍可跑研究 writer／覆核。 | 不改。獨立主線不依賴18:40 Drive feed；不能把它說成 claude-app 全域停用。 |
+| research-mainline-job「週五16:30後才可叫模型」（`lib/research-mainline-job.mjs:262`） | :44–45、:265 及 `run-research-mainline-job.mjs:73–94` 是上述獨立主線的模型窗；本機原件路徑同上，不取 feed packet，claude-app 不會自動略過。 | 不改；不是稿件 author 的研究截止。 |
+| lane-health official-postclose 18:00（`lib/lane-health-watch.mjs:144`） | :134–140 讀本機 `.tmp/post-close/latest.json` 的當日 PENDING_OFFICIAL_DATA／READY，:144 僅在 pending/rawReady 啟用。`lane-health-watch.mjs:14–24` 在 production gate 後呼叫 watcher，沒有 claude-app guard，可能執行／告警。 | 不改；不讀 packet，核的是本機官方原料狀態。 |
+| lane-health recording 18:30（`lib/lane-health-watch.mjs:145`） | :141、:145 讀本機 `data/delivery-jobs/<ep>/latest.json` 的 DELIVERED／Notion URL／projection SHA；:179–190 另看錄音事實。claude-app 下 watcher 仍可執行，未錄而無本機 delivery 證據時仍可能告警，**不是 app 已可錄的驗收**。 | 不改；不讀 Drive packet。本票只依 r3 條件對齊有 packet 依賴者，未擴成 app 錄音完成線重設。 |
+
+receive fixture 現傳真正 folder ID `rev-3`，並斷言 warnings 不含 cards／PNG／parent。EP66 JSON 明標 `reproducible_from_repo=false`；checker 只用人工讀圖確認的固定元素，不把 gitignored ZIP 當 repo 可重算證據，不提交 PNG。verify_only inventory 的時刻改依週五18:40／其他15:35，仍不執行 feed／Drive／模型。
+
+r3 工作樹沿用原票，不新增整份歷史副本；codebase-memory tools 獨立索引仍為2026-10-30T22:35:53Z，coverage 對 excluded／missing／metadata_changed 的檔案已用本分支具名原碼讀核。focused 與 static/isolated closure 原件在 `.tmp/codex70/r3/`。等20:10後 exact SHA ACCEPT／同SHA自然CI綠，才合 release；之後同ID更新Drive素材及重釘開發feed／重裝timer，正式部署與timer不動。

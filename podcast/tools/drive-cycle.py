@@ -822,7 +822,9 @@ def execute_replay(now, state_root, ready, upload):
 def verify_only(date, registry_path, source_root, expected_episode=None):
     """Offline path inventory only. Never invokes Bridge, Drive, a model, or a lane."""
     day = datetime.date.fromisoformat(date)
-    now = datetime.datetime.combine(day, datetime.time(15, 35), TAIPEI)
+    # Inventory uses the slot start only to classify no-slot receipts; it never runs a feed.
+    start = datetime.time(18, 40) if day.weekday() == 4 else datetime.time(15, 35)
+    now = datetime.datetime.combine(day, start, TAIPEI)
     registry = json.loads(registry_path.read_text()) if registry_path.is_file() else {}
     matches = [(key, entry) for key, entry in registry.get('episodes', {}).items()
                if entry.get('air_date') == date and entry.get('status') != 'cancelled']

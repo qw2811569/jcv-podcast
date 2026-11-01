@@ -38,11 +38,13 @@ class ReceiveTest(unittest.TestCase):
         drive.add('card-readme', 'README.md', 'cards-r0', 'text/markdown', b'PNG delivered in app')
         self.assertEqual({drive.metadata(i)['title'] for i in drive.children['cards-r0']}, {'README.md', 'card-data.json'})
         with tempfile.TemporaryDirectory() as directory:
-            target, receipt = m.receive('ep67', ids, directory, drive, 'r3')
+            target, receipt = m.receive('ep67', ids, directory, drive, 'rev-3')
             self.assertTrue(receipt['complete'])
             self.assertEqual(receipt['notionWrites'], 0)
             self.assertEqual({row['name'] for row in receipt['files']}, set(m.NAMES))
             self.assertFalse(list(target.glob('*.png')))
+            self.assertFalse(any(word in warning.lower() for warning in receipt['warnings']
+                                 for word in ('cards', 'png', 'parent')), receipt['warnings'])
 
     def test_duplicate_and_dryrun_do_not_claim_three_drafts(self):
         with tempfile.TemporaryDirectory() as directory:
