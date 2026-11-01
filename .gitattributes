@@ -1,0 +1,3 @@
+# Preserve upstream OFL license bytes, including original trailing spaces.
+podcast/card-kit/*-OFL.txt -whitespace
+*.ttf binary

@@ -35,6 +35,19 @@ class FakeDrive:
         start=int(page_token or 0); ids=self.children.get(ident,[]); end=start+1
         return {'files':[dict(self.meta[i]) for i in ids[start:end]],'next_page_token':str(end) if end<len(ids) else None,'complete':end>=len(ids)}
 class DiscoverTest(unittest.TestCase):
+    def test_card_data_and_readme_without_png_do_not_fail_complete_draft_receiving(self):
+        d=FakeDrive(); d.revision(3)
+        d.add('cards','cards','ep-folder',FOLDER)
+        d.add('cards-r0','r0','cards',FOLDER)
+        d.add('card-data','card-data.json','cards-r0','application/json',b'{"episode":"EP67","cards":[]}')
+        d.add('cards-readme','README.md','cards-r0','text/markdown',b'PNG delivered in app conversation')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); result=m.discover('ep67',root/'out',root/'state',d)
+            self.assertEqual(result['selected_revision'],3)
+            self.assertTrue(result['revisions'][0]['complete'])
+            self.assertFalse(any('PNG' in warning or 'cards' in warning for warning in result['warnings']))
+            self.assertEqual(result['notionWrites'],0)
+
     def test_paged_fixed_outbox_receives_real_originals_by_ids(self):
         d=FakeDrive(); d.revision(0)
         with tempfile.TemporaryDirectory() as temp:

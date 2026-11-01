@@ -1,0 +1,154 @@
+{
+  "schema_version": "weekly-taiwan-watch-card-data/v3",
+  "episode": "EP998",
+  "series": "大小事後來呢",
+  "window": {
+    "start": "2026-11-02",
+    "end": "2026-11-06",
+    "timezone": "Asia/Taipei"
+  },
+  "built_from": {
+    "feed_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "calendar_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "editorial_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "cover": {
+    "index": 1,
+    "role": "cover",
+    "kicker": "合成模板・禁止發布",
+    "scope": "範例事件甲・乙・丙",
+    "date_range": "2026-11-02(Mon) 至 2026-11-06(Fri)",
+    "headline": "事件落地之後\n判斷如何改變",
+    "box_label": "判讀主軸",
+    "question": "填寫本期真正矛盾與驗證點",
+    "footer_left": "觀念分享 · 非投資建議",
+    "footer_right": "合成資料・非真實發行",
+    "events": [
+      {
+        "date_label": "2026-11-02(Mon)",
+        "market_label": "台灣",
+        "title": "範例事件甲",
+        "lens_label": "觀察方向",
+        "lens_text": "此處填可驗條件"
+      },
+      {
+        "date_label": "2026-11-02(Mon)",
+        "market_label": "台灣",
+        "title": "範例事件乙",
+        "lens_label": "觀察方向",
+        "lens_text": "此處填可驗條件"
+      },
+      {
+        "date_label": "2026-11-02(Mon)",
+        "market_label": "台灣",
+        "title": "範例事件丙",
+        "lens_label": "觀察方向",
+        "lens_text": "此處填可驗條件"
+      }
+    ]
+  },
+  "cards": [
+    {
+      "index": 2,
+      "role": "review-1",
+      "event_id": "synthetic-0",
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-11-02(Mon)",
+      "time_label": null,
+      "title": "範例事件甲",
+      "fact": "此處填已驗事實及來源；本檔只有合成範例",
+      "box_label": "消息之後",
+      "watch": "填寫影響與觀察重點",
+      "details": [
+        {
+          "label": "消息之後",
+          "text": "此處填已驗反應與傳導"
+        },
+        {
+          "label": "目前判斷",
+          "text": "此處填可反駁的判斷"
+        },
+        {
+          "label": "下一公開檢查點",
+          "text": "此處填日期與改判條件"
+        }
+      ],
+      "uncertainty": null,
+      "footer_note": null,
+      "source_labels": [
+        "來源甲：合成模板",
+        "來源乙：非真實數字"
+      ],
+      "tone": "light"
+    },
+    {
+      "index": 3,
+      "role": "review-2",
+      "event_id": "synthetic-1",
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-11-02(Mon)",
+      "time_label": null,
+      "title": "範例事件乙",
+      "fact": "此處填已驗事實及來源；本檔只有合成範例",
+      "box_label": "消息之後",
+      "watch": "填寫影響與觀察重點",
+      "details": [
+        {
+          "label": "消息之後",
+          "text": "此處填已驗反應與傳導"
+        },
+        {
+          "label": "目前判斷",
+          "text": "此處填可反駁的判斷"
+        },
+        {
+          "label": "下一公開檢查點",
+          "text": "此處填日期與改判條件"
+        }
+      ],
+      "uncertainty": null,
+      "footer_note": null,
+      "source_labels": [
+        "來源甲：合成模板",
+        "來源乙：非真實數字"
+      ],
+      "tone": "light"
+    },
+    {
+      "index": 4,
+      "role": "review-3",
+      "event_id": "synthetic-2",
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-11-02(Mon)",
+      "time_label": null,
+      "title": "範例事件丙",
+      "fact": "此處填已驗事實及來源；本檔只有合成範例",
+      "box_label": "消息之後",
+      "watch": "填寫影響與觀察重點",
+      "details": [
+        {
+          "label": "消息之後",
+          "text": "此處填已驗反應與傳導"
+        },
+        {
+          "label": "目前判斷",
+          "text": "此處填可反駁的判斷"
+        },
+        {
+          "label": "下一公開檢查點",
+          "text": "此處填日期與改判條件"
+        }
+      ],
+      "uncertainty": null,
+      "footer_note": null,
+      "source_labels": [
+        "來源甲：合成模板",
+        "來源乙：非真實數字"
+      ],
+      "tone": "dark"
+    }
+  ]
+}
