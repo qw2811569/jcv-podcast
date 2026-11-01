@@ -35,7 +35,7 @@ import {
   loadResearchMainlinePolicyLineage,
 } from './lib/research-mainline-lineage.mjs'
 import { checkResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
-import { createRequire } from 'node:module'
+import { spawnSync } from 'node:child_process'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 
 const USAGE = `Usage:
@@ -439,8 +439,10 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput) {
   // that normal chain; a missing legacy issuance is not a missing app result.
   if (parent.source === 'owner-ruled-card') {
     try {
-      const { verifyOwnerRuledCard } = createRequire(import.meta.url)('./lib/owner-ruled-card.mjs')
-      verifyOwnerRuledCard(podcastDir, [source, '--source', 'owner-ruled-card'])
+      const verifier = containedFile(podcastDir, 'tools/verify-published-calls.mjs', 'R075 verifier')
+      const checked = spawnSync(process.execPath, [verifier, source, '--source', 'owner-ruled-card'],
+        { cwd: podcastDir, encoding: 'utf8', timeout: 30_000, maxBuffer: 1024 * 1024 })
+      if (checked.error || checked.status !== 0) throw Error(checked.error?.message ?? checked.stderr ?? 'R075 verifier failed')
     }
     catch (error) { fail(`R075 source verification failed: ${error.message}`) }
     if (parent.verdict_source !== 'contract' || Object.values(contracts.profile_snapshots ?? {})
