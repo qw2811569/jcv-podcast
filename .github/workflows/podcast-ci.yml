@@ -66,6 +66,8 @@ jobs:
         run: |
           python3 podcast/tools/check-desktop-writer-sources.py
           python3 podcast/tools/check-desktop-writer-sources.test.py
+      - name: Dev-channel official-data offline fixtures
+        run: python3 podcast/tools/dev-channel-tools.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install Chromium for the real browser regressions
         run: npx --no-install playwright install chromium
