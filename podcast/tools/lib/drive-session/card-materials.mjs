@@ -172,7 +172,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
     let names = [...SLOT_ORIGINALS.fri]
     if (value || delegated) names = names.filter(name => !['selection-finalization.json', 'research-mainline-shadow-settlement.json', 'biaotai-scan.json'].includes(name))
     if (value?.verdict_source === 'recorded' || (delegated && !value)) names = names.filter(name => !['frozen-calls.json', 'forecast-contracts.json'].includes(name))
-    if (delegated) names.push('friday-release-route.json', 'biaotai-raw-scan.json')
+    if (delegated) names.push('friday-release-route.json', 'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json')
     return names
   }
   const gaps = [], selected = new Map(), requirements = [], resourceWarnings = [], referenceNotes = []
@@ -271,6 +271,14 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
           || scan.authority !== 'raw_material_only' || scan.selection_slot_date !== registry.episodes[ep].air_date
           || scan.route_ref?.path !== routeRef.path || scan.route_ref.sha256 !== routeRef.sha256 || scan.route_ref.bytes !== routeRef.bytes
           || scan.validation?.official_date_gate !== 'PASS')) throw Error('FRIDAY_RAW_SCAN_BINDING_INVALID')
+        const completion = json(`${ep}/biaotai-raw-scan.complete.json`)
+        if (completion) {
+          const matches = (ref, name) => { const row = originals.get(name); return row && ref?.path === name && ref.sha256 === row.sha256 && ref.bytes === row.bytes }
+          if (completion.schema !== 'biaotai-app-raw-complete/v1' || completion.episode !== ep
+            || !matches(completion.scan_ref, `${ep}/biaotai-raw-scan.json`)
+            || !matches(completion.route_ref, `${ep}/friday-release-route.json`)
+            || !matches(completion.calendar_ref, `${ep}/research-mainline-trading-calendar-${registry.episodes[ep].air_date}.json`)) throw Error('FRIDAY_RAW_COMPLETION_BINDING_INVALID')
+        }
       }
     }
   } else {

@@ -82,5 +82,8 @@ class AppRawTest(unittest.TestCase):
                 self.assertFalse(args.policy_ledger.exists())
                 self.assertEqual(SCAN.main(),0)
                 self.assertEqual(output.read_bytes(),raw)
+                output.write_text(json.dumps({**payload, 'evidence': [{'tampered_value': 999}]}))
+                with self.assertRaisesRegex(SCAN.DataAbort,'COMPLETION_BINDING_INVALID'): SCAN.main()
+                output.write_bytes(raw)
                 calendar_path.write_bytes(b'changed')
                 with self.assertRaisesRegex(SCAN.DataAbort,'calendar SHA mismatch'): SCAN.main()

@@ -77,8 +77,10 @@ test('G15: raw receipts pin route, calendar, same episode, source gates and SHA;
     route_ref: pin('ep70/friday-release-route.json'), calendar_ref: pin('ep70/research-mainline-trading-calendar-2026-11-06.json'),
     evidence: [{ synthetic_fixture: true }], validation: { official_date_gate: 'PASS', dual_market_price: 'PASS', dual_market_institutional: 'PASS' } }
   f.put('podcast/ep70/biaotai-raw-scan.json', scan)
-  assert.equal(appRawReceipts({ podcastDir: f.root, episode: 'ep70' }).length, 3)
-  for (const change of [s => s.episode = 68, s => s.route_ref.sha256 = '0'.repeat(64), s => s.validation.official_date_gate = 'FAIL', s => s.calendar_ref.bytes++]) {
+  f.put('podcast/ep70/biaotai-raw-scan.complete.json', { schema: 'biaotai-app-raw-complete/v1', episode: 'ep70',
+    scan_ref: pin('ep70/biaotai-raw-scan.json'), route_ref: scan.route_ref, calendar_ref: scan.calendar_ref })
+  assert.equal(appRawReceipts({ podcastDir: f.root, episode: 'ep70' }).length, 4)
+  for (const change of [s => s.episode = 68, s => s.route_ref.sha256 = '0'.repeat(64), s => s.validation.official_date_gate = 'FAIL', s => s.calendar_ref.bytes++, s => s.evidence.push({ corruption: true })]) {
     const bad = structuredClone(scan); change(bad); f.put('podcast/ep70/biaotai-raw-scan.json', bad)
     assert.throws(() => appRawReceipts({ podcastDir: f.root, episode: 'ep70' }), /BINDING_INVALID/)
   }

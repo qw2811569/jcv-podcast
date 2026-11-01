@@ -7,7 +7,7 @@
 | 舊責任 | 接手路徑 | 驗證界線 |
 |---|---|---|
 | release 等 legacy ISSUED／TERMINAL | postclose producer lock 內事前 create-only `friday-release-route/v1` → release／run-slot | 2026-11-06 起 exact registry、host config SHA、R075/G15 採用版本及 20:00 前宣告；缺失／混集／混版仍擋。不能以稿件、缺 issuance 或事後 snapshot 反推 route。歷史無 route 仍走 legacy。 |
-| 舊 Q1 發行／policy ledger | app route 的 `scan_biaotai.py --app-raw` | 沿同一官方行情取數與年份／交易日／完整週窗 gate；輸出獨立 `biaotai-raw-scan.json`，在 Q1 selection、preflight、issuance、history／policy-ledger 寫入前返回。create-only，重試核 route／calendar pins 後沿用 bytes。不是 legacy finalization。 |
+| 舊 Q1 發行／policy ledger | app route 的 `scan_biaotai.py --app-raw` | 沿同一官方行情取數與年份／交易日／完整週窗 gate；輸出獨立 `biaotai-raw-scan.json`，在 Q1 selection、preflight、issuance、history／policy-ledger 寫入前返回。raw＋完成收據皆 create-only；重試核獨立完成收據的 raw SHA／bytes、route／calendar pins 後沿用 bytes。兩檔間斷電留下缺收據時保留原檔並擋下，不重抓、不覆寫。不是 legacy finalization。 |
 | 日曆準備 | release 每五分鐘 `prepareResearchMainlineCalendar({write:true})` | 沿用週四19:00後／週五16:30後 exact Friday 取源時窗；app 不依賴 legacy index 序號／writer。週六不補抓；run-slot 必須有 parser 驗過的官方日曆並傳 SHA，raw 與 packet 綁同份 bytes。 |
 | 欠卡／freeze 巡查 | release → `audit-app-card-ledgers.mjs` | NOT_DUE 前也跑；使用原 production lock、cards 通知去重。R075 只呼叫原 verifier，核 source refs／history／contract／result；legacy 只用既有 worker 的 `check:true`，保留其已完成收據與原欠件。無製作、模型、freeze、mark-published 或結算寫入。audit 不宣稱 QA／交付完成。 |
 | 新 app 圖卡材料 | formal-reader → card-materials | 沿當集／前一同型集 source_refs exact SHA／bytes 收 owner-ruled-card 原件；recorded 不索取不存在的 frozen／forecast，contract 仍 exact 對 canonical；三組圖卡需求、容量／symlink／越界與真 missing 均保留。新 route 收 raw＋route＋calendar，不補造 legacy settlement。 |

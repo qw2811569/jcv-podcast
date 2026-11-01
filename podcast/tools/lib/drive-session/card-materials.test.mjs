@@ -353,3 +353,31 @@ test('repo fallback ignores injected Git environment and explicitly disables rep
     assert.match(fs.readFileSync(source, 'utf8'), /['"]--no-replace-objects['"]/u)
   } finally { fs.rmSync(parent, { recursive: true, force: true }) }
 })
+
+test('G15: app raw packet carries independent completion pins; altered raw bytes and missing marker cannot pass', () => {
+  const s = fixture('fri')
+  const registry = JSON.parse(Buffer.from(s.files.find(r => r.path === 'episode-registry.json').base64, 'base64'))
+  registry.episodes.ep68.air_date = '2026-11-06'
+  add(s, 'episode-registry.json', registry)
+  s.files = s.files.filter(r => r.path !== 'ep68/published-calls.json')
+  const pin = p => { const row = s.files.find(r => r.path === p); return { path: p, sha256: row.sha256, bytes: row.bytes } }
+  add(s, 'ep68/friday-release-route.json', { schema: 'friday-release-route/v1', route: 'app-owner-ruled', episode: 'ep68',
+    air_date: '2026-11-06', producer: 'post-close-trigger', adoption: 'R075/G15-2026-11-02', declared_at: '2026-11-06T08:30:00Z',
+    configuration_sha256: 'a'.repeat(64), registry_identity: { episode: 68, air_date: '2026-11-06', slot_type: 'fri' } })
+  add(s, 'ep68/research-mainline-trading-calendar-2026-11-06.json', { synthetic_calendar: true })
+  const raw = { schema: 'biaotai-app-raw/v1', authority: 'raw_material_only', episode: 68, selection_slot_date: '2026-11-06',
+    route_ref: pin('ep68/friday-release-route.json'), calendar_ref: pin('ep68/research-mainline-trading-calendar-2026-11-06.json'),
+    validation: { official_date_gate: 'PASS' }, evidence: [{ synthetic: true }] }
+  add(s, 'ep68/biaotai-raw-scan.json', raw)
+  add(s, 'ep68/biaotai-raw-scan.complete.json', { schema: 'biaotai-app-raw-complete/v1', episode: 'ep68',
+    scan_ref: pin('ep68/biaotai-raw-scan.json'), route_ref: raw.route_ref, calendar_ref: raw.calendar_ref })
+  const plan = planCardMaterials({ snapshot: s })
+  assert.ok(plan.files.some(r => r.path === 'ep68/biaotai-raw-scan.complete.json'))
+  assert.ok(plan.gaps.some(g => g.includes('ep68/published-calls.json')), 'unissued owner ledger stays a real gap')
+  assert.doesNotMatch(plan.gaps.join('\n'), /ep68\/(?:selection-finalization|research-mainline-shadow-settlement)\.json/)
+  add(s, 'ep68/biaotai-raw-scan.json', { ...raw, evidence: [{ corrupted: 999 }] })
+  assert.throws(() => planCardMaterials({ snapshot: s }), /COMPLETION_BINDING_INVALID/)
+  add(s, 'ep68/biaotai-raw-scan.json', raw)
+  s.files = s.files.filter(r => r.path !== 'ep68/biaotai-raw-scan.complete.json')
+  assert.ok(planCardMaterials({ snapshot: s }).gaps.some(g => g.includes('biaotai-raw-scan.complete.json')))
+})

@@ -25,7 +25,7 @@ CARD_ROOTS = ('deliverables.json', 'recording-binding.json', 'draft.md', 'broadc
               'scoring-population.json', 'biaotai-scan.json', 'reveal-scan-contract.json',
               'reveal-daily.json', 'verdicts.computed.json', 'event-forward-register.json',
               'event-review-verdicts.json', 'research-mainline-shadow-settlement.json',
-              'friday-release-route.json', 'biaotai-raw-scan.json')
+              'friday-release-route.json', 'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json')
 
 
 def collect(request):
@@ -156,7 +156,7 @@ def collect(request):
                     if entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json': relative = None
                     if isinstance(relative, str) and not Path(relative).is_absolute() and '..' not in Path(relative).parts:
                         if Path(relative).suffix in EXTENSIONS and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')):
-                            raw_route_input = relative.startswith(episode + '/') and (relative.endswith('/friday-release-route.json') or relative.endswith('/biaotai-raw-scan.json') or '/research-mainline-trading-calendar-' in relative)
+                            raw_route_input = relative.startswith(episode + '/') and (relative.endswith('/friday-release-route.json') or relative.endswith(('/biaotai-raw-scan.json', '/biaotai-raw-scan.complete.json')) or '/research-mainline-trading-calendar-' in relative)
                             add(relative, expected=value if raw_route_input and isinstance(value.get('sha256'), str) else None)
                     for item in value.values(): follow(item)
                 elif isinstance(value, list):
@@ -302,7 +302,7 @@ def collect(request):
             delegated = (card_json(f'{ep}/friday-release-route.json') or {}).get('route') == 'app-owner-ruled'
             for name in CARD_ROOTS:
                 if name == 'friday-release-route.json' and not route_exists: continue
-                if name == 'biaotai-raw-scan.json' and not delegated: continue
+                if name in {'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json'} and not delegated: continue
                 if delegated and not owner and name in {'frozen-calls.json', 'forecast-contracts.json'}: continue
                 if owner and name in {'selection-finalization.json', 'research-mainline-shadow-settlement.json', 'biaotai-scan.json'}: continue
                 if owner and published['verdict_source'] == 'recorded' and name in {'frozen-calls.json', 'forecast-contracts.json'}: continue

@@ -69,7 +69,7 @@ export function declareFridayReleaseRoute({ podcastDir, now = new Date() }) {
     return existing
   }
   // A new declaration cannot relabel an already finalized legacy decision.
-  for (const name of ['biaotai-scan.json', 'biaotai-raw-scan.json', 'selection-finalization.json',
+  for (const name of ['biaotai-scan.json', 'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json', 'selection-finalization.json',
     'published-calls.json', 'research-mainline-shadow-issuance.json', 'research-mainline-shadow-settlement.json']) {
     if (fs.existsSync(path.join(podcastDir, episode, name))) throw Error('FRIDAY_ROUTE_DECLARATION_TOO_LATE')
   }
@@ -96,7 +96,12 @@ export function appRawReceipts({ podcastDir, episode, registry = null }) {
     || scan.authority !== 'raw_material_only') throw Error('FRIDAY_RAW_SCAN_BINDING_INVALID')
   const calendarRef = pin(`${episode}/research-mainline-trading-calendar-${route.air_date}.json`)
   if (!isDeepStrictEqual(scan.calendar_ref, calendarRef)) throw Error('FRIDAY_RAW_CALENDAR_BINDING_INVALID')
-  return [routeRef, scanRef, calendarRef]
+  const completionRef = pin(`${episode}/biaotai-raw-scan.complete.json`)
+  const completion = JSON.parse(regularBytes(podcastDir, completionRef.path))
+  if (completion.schema !== 'biaotai-app-raw-complete/v1' || completion.episode !== episode
+    || !isDeepStrictEqual(completion.scan_ref, scanRef) || !isDeepStrictEqual(completion.route_ref, routeRef)
+    || !isDeepStrictEqual(completion.calendar_ref, calendarRef)) throw Error('FRIDAY_RAW_COMPLETION_BINDING_INVALID')
+  return [routeRef, scanRef, calendarRef, completionRef]
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {

@@ -6603,6 +6603,15 @@ def main() -> int:
         target = output_dir.resolve() / "biaotai-raw-scan.json"
         with target.open("x", encoding="utf-8") as handle:
             handle.write(encoded)
+        # Create-only completion receipt independently pins the exact output.
+        # A crash between the two writes is held for review, never silently
+        # re-fetched or overwritten by the next tick.
+        completion = {"schema": "biaotai-app-raw-complete/v1", "episode": f"ep{args.episode}",
+            "scan_ref": {"path": f"ep{args.episode}/biaotai-raw-scan.json", "sha256": hashlib.sha256(encoded.encode("utf-8")).hexdigest(), "bytes": len(encoded.encode("utf-8"))},
+            "route_ref": app_route_ref, "calendar_ref": app_calendar_ref}
+        with (output_dir.resolve() / "biaotai-raw-scan.complete.json").open("x", encoding="utf-8") as handle:
+            json.dump(completion, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
         print(f"[RAW_MATERIAL_ONLY] {date_label(args.week_end)} {target}")
         return 0
 
