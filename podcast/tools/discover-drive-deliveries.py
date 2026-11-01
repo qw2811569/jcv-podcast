@@ -102,6 +102,7 @@ def collect_card_revision(episode, revision, folder, output_root, drive):
     receipt['originals'] = list(prior.values())
     listing = all_items(drive, folder['id'])
     receipt['listing_completeness'] = listing['completeness']
+    receipt['listing'] = [{'id': row.get('id'), 'name': row.get('title')} for row in listing['files']]
     for name in ('README.md', 'card-data.json'):
         rows = [r for r in listing['files'] if r.get('title') == name]
         if len(rows) != 1:

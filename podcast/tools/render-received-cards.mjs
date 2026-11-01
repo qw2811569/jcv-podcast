@@ -88,6 +88,7 @@ export async function renderReceivedCards({ receiptPath, outputDir, launch = () 
     && output !== source.directory, 'OUTPUT_OVERLAPS_ORIGINALS')
   // One existing card-kit data object, or a lossless named envelope of them.
   const sets = Array.isArray(source.data.sets) ? source.data.sets : [source.data]
+  insist(sets.every(data => data && typeof data.series === 'string'), 'CARD_DATA_UNSUPPORTED_REQUIRE_CARD_KIT_SCHEMA')
   insist(sets.length > 0 && sets.length <= 3 && new Set(sets.map(data => data.series)).size === sets.length, 'CARD_DATA_SETS_INVALID')
   const plans = sets.map(data => {
     insist(data.episode === source.receipt.episode.toUpperCase(), 'CARD_DATA_EPISODE_MISMATCH')

@@ -631,7 +631,7 @@
     },
     {
       "path": "podcast/tools/discover-drive-deliveries.py",
-      "sha256": "80117bf09aff6d5700f68773bbc63193c88dfeeb3f807dc4e91ddd617cc54121"
+      "sha256": "c5277c43f0a0e78627279ee2ed23e69270879f14e0c4b2c3fd5203f0865c3c70"
     },
     {
       "path": "podcast/tools/ensure-production-episode.mjs",

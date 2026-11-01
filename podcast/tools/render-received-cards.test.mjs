@@ -88,7 +88,9 @@ test('wrong EP, partial receipt, SHA tampering and foreign paths stop before lau
 
 test('unsupported card data and missing fixed cover fields cannot create a delivery', async () => {
   const bad = example('friday-carousel'); delete bad.cover.disclaimer
-  for (const data of [{ episode: 'EP998', series: 'unknown' }, bad]) {
+  // Shape observed in the real EP68 original: editorial summary, not renderer data.
+  const nativeSummary = { episode: 'EP998', series: [{ name: '每週台股大小事', window: 'summary', cover: {}, cards: [] }] }
+  for (const data of [{ episode: 'EP998', series: 'unknown' }, nativeSummary, bad]) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'received-card-schema-'))
     try {
       await assert.rejects(renderReceivedCards({ receiptPath: fixture(root, data), outputDir: path.join(root, 'export'), launch: () => assert.fail('browser opened') }))

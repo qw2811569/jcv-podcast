@@ -41,3 +41,5 @@ python3 podcast/tools/runtime-manifest.test.py
 ```
 
 測試用既有真 EP67 三稿 bytes 加合成 Drive metadata／card-kit 資料，包含三系列收件→重出→ZIP 驗 SHA；這是開發機離線整合證據，不是 native app、正式機或真實 EP 發行證明。收件改動在正式 runtime manifest 重新釘 SHA 後隨 release 交 Claude 統一部署，`prod_deploy_needed=yes`。G5 不部署、不安裝正式 timer、不寫 Drive／Notion；重出工具留開發機，沒有接入 app。
+
+2026-11-02(Mon) 開發機沿 NativeDrive 唯讀實查固定 outbox 的 EP68/cards/r0：card-data 原 bytes 已收，但 README.md 未唯一找到，收據 incomplete，重出 CLI 正確停止 `CARD_RECEIPT_NOT_COMPLETE`。該歷史 JSON 是 `{episode, series:[{dir,slug,data_series,name,window,cover,cards}]}` 的編輯摘要，欄位不等於 card-kit 的原 schema，不能補造 built_from SHA、事件 ID、雙來源或日期窗來冒充可重出資料。寫稿端需在新輪次補交 README 與素材包原 schema；主控沿本次 method／app 既有流程接手。這份負件不改歷史、不取消 R12 已保存的 card-data，也不以合成 E2E PASS 冒稱 EP68 可重出。原件：P3 `.tmp/lanes-20261102/g5-card-intake/native-received/ep68/cards/r0/`。

@@ -50,6 +50,7 @@ class DiscoverTest(unittest.TestCase):
             card=result['cards']['revisions'][0]
             self.assertEqual(card['revision'],12); self.assertTrue(card['complete'])
             receipt=json.loads(Path(card['receipt']).read_bytes())
+            self.assertEqual({row['name'] for row in receipt['listing']}, {'README.md', 'card-data.json'})
             self.assertEqual((receipt['episode'],receipt['revision']),('ep67',12))
             self.assertEqual(Path(card['receipt']),root/'out/ep67/cards/r12/receipt.json')
             for row in receipt['files']:
