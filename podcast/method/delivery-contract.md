@@ -1,4 +1,5 @@
-# 寫稿入口交換區與三原件交付契約（0.7.1）
+<!-- jcv-method-version: {"version":"0.8.2","source_commit":"be17d79a2f7ec562a19c41078dc7ddf221f6e75b","sha256":"b888d2a63fdd02728206b96a8cae559ffbbf7c708e4528de83e003234bdf62cd","sha256_scope":"body_utf8_after_header_newline"} -->
+# 寫稿入口交換區與三原件交付契約（Drive method 現行版）
 
 狀態：Drive 原檔往返已有雙向歷史收據。DT1 備料與 DT3 收件程式已存在；DT3 沿 NativeDrive → discover-drive-deliveries.py → run-drive-receive-tick.py → receive-only consumer，程式不寫 Notion。程式存在與本地測試不代表本集已備料／收件、Claude app 真四檔交件、頁面讀回或手機到達。當前 Apps list_folder 僅有 url／top_k，沒有 continuation；只有 files 且少於100列、沒有分頁／不完整旗標可視為完整；complete 欄位有出現時必須為 true。滿100列、負面 complete 宣告、partial 或未知 schema 會停，須由 adapter owner 取得上游可用介面後另驗真分頁。
 
@@ -21,8 +22,9 @@ Drive 裡另有一個同名資料夾 `inbox`（`1VU0wOKFfaPaPNpw1IZ3250recfAehno
     market-narrative/            當週盤後分析與最新週評（非凍結行情）
   method/
     editorial-method.md、voice-profile-奎叔.md、voice-lexicon-奎叔.md、
-    audience-and-tone.md、pre-write-transcript-review.md …
-                                 現行方法，每集讀最新版（必讀清單見 SKILL.md）
+    audience-and-tone.md、pre-write-transcript-review.md、app-card-rules.md、
+    app-writing-rules.md、delivery-contract.md …
+                                 現行方法，每集讀最新版（必讀清單見 app-writing-rules.md）
   outbox/
     <episode>/
       r0/  r1/ …                 寫稿入口交件，一輪一個資料夾
@@ -54,7 +56,7 @@ Drive 裡另有一個同名資料夾 `inbox`（`1VU0wOKFfaPaPNpw1IZ3250recfAehno
 
 - `broadcast-script.md`：口播全文。可驗事實附來源標記，文末列來源對照；不念出來的備查明確標示。
 - `title-and-description.md`：推薦標題與節目描述。
-- `candidate-review.md`：自審原文（見 SKILL.md〈自審與修訂〉），加上 episode、`r<N>`、資料截至日、主命題、未雙證項與缺件。不填任何 SHA、bytes 或 PASS；可見模型名稱看不到就寫 unknown。
+- `candidate-review.md`：自審原文（見 app-writing-rules.md〈自審與修訂〉），加上 episode、`r<N>`、資料截至日、主命題、未雙證項與缺件。不填任何 SHA、bytes 或 PASS；可見模型名稱看不到就寫 unknown。
 
 ## delivery.json（寫稿入口最後交）
 
@@ -92,6 +94,6 @@ A/B 兩臂比較、本人 nonce、每稿修訂上限、開工前 package／metho
 - 既有 `ep65-app-intake.py` 綁舊版 app Skill 的名稱與版本，不接受本 Skill。新 Drive 路徑使用上述 delivery.json 契約；歷史 `podcast/review/drive-writing/ep67/20261028T130300Z/` 是手動三 ID 收件原件，不是新四檔 producer 的 native 證明。真 app 安裝與四檔交件仍由驗收 owner 沿原件驗收。
 - 平台來源仍標 `CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED`；對話網址或可見模型自述不是獨立執行證明。
 
-## 圖卡交付（0.7.1）
+## 圖卡交付（Drive method 現行版）
 
 本人要求做圖時讀 `app-card-rules.md`；圖卡候選與三稿分開放 `outbox/<episode>/cards/r<N>/`，每輪保留不覆寫。每系列子資料夾收HTML／圖檔／縮圖，輪次根放總覽HTML與完整ZIP，回報實際位置／檔案ID及缺件。這不是三稿輪次，不因圖卡缺件把完整三稿改成partial，也不讓圖卡候選冒稱已發布。程式未實作圖卡自動收件的部分明列待接手，不假稱DT3已收圖。

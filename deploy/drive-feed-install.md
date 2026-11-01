@@ -54,3 +54,5 @@ systemctl --user show jcv-podcast-drive-feed.timer --property=LoadState,ActiveSt
 ```
 
 保留全部state、lock inode、intent、runs與Drive原件；未知外部結果先讀回，不能盲重送。restore只還原原enabled/active；清理依retirement runbook，P1共享依賴保留。
+
+method_preflight 暫時傳輸錯誤最多三次後終止時，人工重放先核原slot沒有upload intent，交owner批准具名重放；現行replay CLI只接受EP68，EP69不可刪state／lock硬重送。feed收據及協調行均須明列method_gaps（檔名或空陣列），不能以研究原件已送達代規則已接線。

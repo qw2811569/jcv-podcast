@@ -15,12 +15,13 @@ spec.loader.exec_module(checker)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument('--release-export', action='store_true', help='Allow a release export without Git provenance')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     try:
-        verified = checker.verify(args.root)
+        verified = checker.verify(args.root, release_export=args.release_export)
         skill = args.root / checker.SKILL
-        files = [skill / 'SKILL.md', *sorted(p for p in (skill / 'references').rglob('*') if p.is_file())]
+        files = [skill / 'SKILL.md']
         if args.output.resolve().is_relative_to(skill.resolve()):
             raise ValueError('ZIP output must be outside the Skill source tree')
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -31,8 +32,9 @@ def main():
                 info.compress_type = zipfile.ZIP_DEFLATED
                 info.external_attr = 0o100644 << 16
                 archive.writestr(info, checker.read_inside(skill, relative), compresslevel=9)
-        print(json.dumps({**verified, 'zip': str(args.output),
-                          'sha256': hashlib.sha256(args.output.read_bytes()).hexdigest()}, ensure_ascii=False))
+        checksum = hashlib.sha256(args.output.read_bytes()).hexdigest()
+        args.output.with_suffix(args.output.suffix + '.sha256').write_text(checksum + '  ' + args.output.name + '\n')
+        print(json.dumps({**verified, 'zip': str(args.output), 'sha256': checksum}, ensure_ascii=False))
     except (ValueError, KeyError, OSError, TypeError) as error:
         print(json.dumps({'status': 'FAIL', 'error': str(error)}, ensure_ascii=False))
         return 1

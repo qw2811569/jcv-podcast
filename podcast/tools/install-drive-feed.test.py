@@ -11,7 +11,8 @@ FILES = ['podcast/tools/drive-cycle.py', 'podcast/tools/wait-drive-session.py',
     'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
     'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
     'deploy/systemd-user/jcv-podcast-drive-feed.service', 'deploy/systemd-user/jcv-podcast-drive-feed.timer',
-    *['podcast/'+n for n in ['editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md']]]
+    *['podcast/'+n for n in ['editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md']],
+    *['podcast/method/'+n for n in ['app-card-rules.md','app-writing-rules.md','delivery-contract.md']]]
 
 class InstallTest(unittest.TestCase):
     def test_pins_committed_bytes_survive_checkout_deletion_and_start_gate_rejects_drift(self):
@@ -54,6 +55,22 @@ class InstallTest(unittest.TestCase):
                 return 0
             repo.rename(base/'retired-checkout')
             self.assertEqual(gate(),0)
+            # Actual module load from the installed closure after source retirement.
+            result=subprocess.run(['node','--input-type=module','-e',
+                "const m=await import('./podcast/tools/prepare-drive-session.mjs');"
+                "if(m.METHOD_SOURCES.length!==8)process.exit(2);"],cwd=pinned,capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            # Load both read-only transport modules from the installed tree without
+            # constructing a client, contacting Drive or reading host credentials.
+            result=subprocess.run([sys.executable, '-c',
+                "import runpy; runpy.run_path('podcast/tools/lib/drive-native-adapter.py'); "
+                "runpy.run_path('podcast/tools/lib/drive-session/readonly-apps-client.py')"],
+                cwd=pinned,capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            for name in ['app-card-rules.md','app-writing-rules.md','delivery-contract.md']:
+                relative='podcast/method/'+name
+                self.assertEqual((pinned/relative).read_bytes(),(ROOT/relative).read_bytes())
+                self.assertTrue((pinned/relative).read_text().startswith('<!-- jcv-method-version: '))
             # No Git/checkout is available to the isolated feed runtime.
             code="""import {planCardMaterials} from './podcast/tools/lib/drive-session/card-materials.mjs';
                 import {createHash} from 'node:crypto';

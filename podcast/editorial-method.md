@@ -211,7 +211,7 @@ Code 先交妥課程、當週主題安排及研究資料，再由主筆整合主
 
 ## 2026-10-31 Claude app 規則入口
 
-Claude app 寫稿與做圖不讀開發環境記憶。寫稿補充與圖卡投影由 `skills/desktop-writer/references/app-writing-rules.md`、`app-card-rules.md` 維護，同 bytes 待覆核後同步 Drive method 的同名檔；方法仍以本檔為完整權威，最新 owner ruling 優先。只有本人知道的事在 app 對話直接問，已確認不重問；決策用一句話說做什麼、結果如何，最多一句代價。
+Claude app 寫稿與做圖不讀開發環境記憶。寫稿補充與圖卡投影由 `podcast/method/app-writing-rules.md`、`podcast/method/app-card-rules.md` 維護，同 bytes 待覆核後同步 Drive method 的同名檔；方法仍以本檔為完整權威，最新 owner ruling 優先。只有本人知道的事在 app 對話直接問，已確認不重問；決策用一句話說做什麼、結果如何，最多一句代價。
 
 **R075（依 R076 clarification 更正轉寫）：開獎名單＝「下週族群表態」卡④排行的個股，不等 IG 確認，圖卡晚發照計分。** 錄音稿〈下禮拜的排序〉是族群順序，屬編輯內容，不是名單，不因兩者不同而停止入帳。依本人 2026-10-30 原話「上禮拜有出下週誰先表態，怎麼會沒有開獎名單」及 EP66 卡④→EP68 卡②系列慣例；綁本人裁示、錄音稿及卡片原件，不補造發布日期或事前契約；既有 gate 阻擋仍停止該項，數字查證與正式驗收維持。平台獨立查驗另列，不再問本人「發了沒」或重貼網址；自行核對 @jiucaivoice 與既有發布原件，受阻就留未知。本節覆蓋本檔舊有「公開頁無法辨識時請本人給連結」在同一已裁示事項的要求。
 
