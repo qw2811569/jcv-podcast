@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { igShortcode, verifyContentReceipt } from './lib/instagram-publication.mjs'
+import { appendOwnerRuledPublication, ownerPublicationTiming } from './lib/owner-ruled-card.mjs'
 import { appendR066Publication } from './lib/ep62-reselection.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // mark-published.mjs — 卡實際發佈後蓋章，啟動 append-only 保護
@@ -36,15 +38,19 @@ if (!fs.existsSync(snapPath)) {
   process.exit(2)
 }
 
-const snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
+let snap
+try { snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8')) }
+catch (error) { console.error(`BLOCK: published-calls.json 無法讀取：${error.message}`); process.exit(1) }
 const ownerRuled = snap.source === 'owner-ruled-card'
+let contentProof
 if (ownerRuled) {
   try {
     const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
     verifyOwnerRuledCard(podcastDir, [epArg, '--source', 'owner-ruled-card'])
-    if (!/^https:\/\/(?:www\.)?instagram\.com\/(?:jiucaivoice\/)?p\/[A-Za-z0-9_-]+\/$/u.test(url ?? '')) {
-      throw new Error('owner-ruled-card 必須帶 --url https://www.instagram.com/p/<shortcode>/ 或 /jiucaivoice/p/<shortcode>/')
-    }
+    igShortcode(url)
+    const receiptIdx = args.indexOf('--content-receipt')
+    if (receiptIdx !== args.lastIndexOf('--content-receipt')) throw new Error('--content-receipt 必須唯一')
+    contentProof = verifyContentReceipt(podcastDir, snap, url, receiptIdx < 0 ? null : args[receiptIdx + 1])
   } catch (error) {
     console.error(`BLOCK: owner-ruled-card preflight 未過：${error.message} — published-calls.json 未修改`)
     process.exit(1)
@@ -101,7 +107,11 @@ versions.push({
   card_html_sha256: expectedCardSha,
   calls: (snap.calls ?? []).map((c) => c.code),
   correction: correction ?? null,
-  proof: {
+  ...(ownerRuled ? ownerPublicationTiming(snap, contentProof.posted_at, contentProof.first_observation_session) : {}),
+  proof: ownerRuled ? {
+    type: 'url_verified', receipt_sha256: contentProof.receipt_sha256, method: contentProof.method, calendar_sha256: contentProof.calendar_sha256,
+    verified_at: new Date().toISOString(), note: '內容收據已核 og:url、JSON owner、原圖 SHA、EP 與全名單；時間依 R075 僅記錄。',
+  } : {
     type: url ? 'url_claimed' : 'local_seal',
     note: url
       ? '有網址但尚未 readback 驗證。跑 tools/verify-publication.mjs 才會升為 url_verified。'
@@ -118,7 +128,11 @@ snap.published_urls = versions.map((v) => v.url).filter(Boolean)
 snap.scored_population_union = union
 
 const resolvedPublication=hasFridayCopy(podcastDir,epArg)?resolveFridayCopy({podcastDir,episodeArg:epArg}):null
-if(resolvedPublication?.reselection)appendR066Publication({podcastDir,effective:resolvedPublication,snapshot:snap})
+if (ownerRuled) {
+  try { appendOwnerRuledPublication(podcastDir, snap) }
+  catch (error) { console.error(`BLOCK: owner-ruled-card 發布交易未完成：${error.message}；保留 intent 供還原`); process.exit(1) }
+}
+else if(resolvedPublication?.reselection)appendR066Publication({podcastDir,effective:resolvedPublication,snapshot:snap})
 else fs.writeFileSync(snapPath, `${JSON.stringify(snap, null, 2)}\n`)
 console.log(`PUBLISHED: ${epArg.toUpperCase()} v${versions.length} @ ${stamp}`)
 if (url) console.log(`  ${url}`)

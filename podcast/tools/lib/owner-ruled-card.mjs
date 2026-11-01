@@ -1,3 +1,4 @@
+import { igShortcode, publicationDigest } from './instagram-publication.mjs'
 // R075 的 Claude app 原卡入帳；不宣稱舊 scanner／事前契約曾通過。
 import fs from 'node:fs'
 import path from 'node:path'
@@ -432,13 +433,50 @@ function verifyPublicationMetadata(snapshot) {
   for (const [i, version] of versions.entries()) {
     requireThat(version.version === i + 1 && version.card_html_sha256 === snapshot.card_sha256
       && isDeepStrictEqual(version.calls, snapshot.calls.map(call => call.code)), '公開版本未綁凍結卡／名單')
-    requireThat(/^https:\/\/(?:www\.)?instagram\.com\/(?:jiucaivoice\/)?p\/[A-Za-z0-9_-]+\/$/u.test(version.url ?? '')
-      && Number.isFinite(Date.parse(version.published_at)) && (i === 0 || typeof version.correction === 'string' && version.correction.trim()), '公開版本 URL／時間／更正紀錄不完整')
-    requireThat(['url_claimed', 'url_verified'].includes(version.proof?.type), '公開版本 proof 非法')
+    igShortcode(version.url)
+    requireThat(Number.isFinite(Date.parse(version.published_at)) && (i === 0 || typeof version.correction === 'string' && version.correction.trim()), '公開版本時間／更正紀錄不完整')
+    requireThat(version.proof?.type === 'url_verified' && /^[a-f0-9]{64}$/u.test(version.proof.receipt_sha256 ?? '')
+      && typeof version.proof.method === 'string' && version.proof.method.trim(), '公開版本缺已核內容收據 proof')
+    requireThat(Number.isFinite(Date.parse(version.posted_at)) && Date.parse(version.posted_at) <= Date.now()
+      && /^\d{4}-\d{2}-\d{2}$/u.test(version.first_observation_session ?? '')
+      && version.first_observation_session >= snapshot.window.start && version.first_observation_session <= snapshot.window.end
+      && /^[a-f0-9]{64}$/u.test(version.proof.calendar_sha256 ?? '')
+      && version.posted_before_first_session === (Date.parse(version.posted_at) < Date.parse(`${version.first_observation_session}T09:00:00+08:00`))
+      && version.timing_ruling === 'R075', '公開版本時間記錄／R075 不符')
   }
   requireThat(snapshot.published_at === versions[0].published_at
     && isDeepStrictEqual(snapshot.published_urls, versions.map(version => version.url))
     && isDeepStrictEqual(snapshot.scored_population_union, [...new Set(versions.flatMap(version => version.calls))]), '公開 metadata 與版本鏈不同')
+}
+
+// Store the append intent before replacing either mutable file. A partial write fails
+// verification rather than admitting a shortened chain; the intent retains both bytes.
+export function appendOwnerRuledPublication(root, snapshot) {
+  const file = path.join(root, 'tools/biaotai-history.json')
+  const history = json(file)
+  const rows = history.owner_ruled_publications ?? []
+  const prior = rows.filter(row => row.episode === snapshot.episode)
+  const versions = snapshot.published_versions
+  requireThat(prior.length === versions.length - 1, 'owner-ruled-card history 只能追加下一版')
+  rows.push({ episode: snapshot.episode, version: versions.length,
+    published_versions_sha256: publicationDigest(versions), receipt_sha256: versions.at(-1).proof.receipt_sha256,
+    previous_sha256: prior.length ? publicationDigest(prior.at(-1)) : null })
+  history.owner_ruled_publications = rows
+  const ep = snapshot.episode.toLowerCase()
+  const directory = path.join(root, ep, '.owner-ruled-publications')
+  fs.mkdirSync(directory, { recursive: true })
+  const intent = path.join(directory, `v${versions.length}.json`)
+  fs.writeFileSync(intent, encode({ snapshot, history }), { flag: 'wx' })
+  for (const [target, value] of [[file, history], [path.join(root, ep, 'published-calls.json'), snapshot]]) {
+    const temporary = `${target}.${process.pid}.tmp`
+    fs.writeFileSync(temporary, encode(value), { flag: 'wx' })
+    fs.renameSync(temporary, target)
+  }
+}
+
+export function ownerPublicationTiming(snapshot, postedAt, first) {
+  return { posted_at: postedAt, first_observation_session: first,
+    posted_before_first_session: Date.parse(postedAt) < Date.parse(`${first}T09:00:00+08:00`), timing_ruling: 'R075' }
 }
 
 export function verifyOwnerRuledCard(root, args) {
@@ -487,6 +525,14 @@ export function verifyOwnerRuledCard(root, args) {
   requireThat(snapshot.forecast_role_policy === 'quadrants-v2' && snapshot.publication_evidence === 'owner-ruling', '模式標記不符')
   verifyPublicationMetadata(snapshot)
   const history = json(path.join(root, 'tools', 'biaotai-history.json'))
+  const publicationHistory = (history.owner_ruled_publications ?? []).filter(row => row.episode === snapshot.episode)
+  requireThat(publicationHistory.length === snapshot.published_versions.length, 'owner-ruled-card history 發布版本鏈長度不符')
+  for (const [i, row] of publicationHistory.entries()) {
+    const versions = snapshot.published_versions.slice(0, i + 1)
+    requireThat(row.version === i + 1 && row.published_versions_sha256 === publicationDigest(versions)
+      && row.receipt_sha256 === versions[i].proof.receipt_sha256
+      && row.previous_sha256 === (i ? publicationDigest(publicationHistory[i - 1]) : null), 'owner-ruled-card history 發布版本 digest 鏈不符')
+  }
   const cardHistory = (history.owner_ruled_cards ?? []).filter(row => row.episode === snapshot.episode)
   requireThat(cardHistory.length === 1 && cardHistory[0].snapshot_sha256 === (snapshot.published_versions.length ? frozenSnapshotSha(snapshot) : sha(regular(root, `${ep}/published-calls.json`))), 'history 與 canonical snapshot pin 不符')
   const settlement = path.join(root, ep, 'owner-ruled-result.json')

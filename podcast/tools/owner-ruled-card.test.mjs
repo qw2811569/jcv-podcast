@@ -632,79 +632,119 @@ function publicationFixture(t) {
   const run = (tool, args = [], env = {}) => spawnSync(process.execPath,
     [path.join(f.root, 'tools', `${tool}.mjs`), 'ep66', ...args],
     { encoding: 'utf8', env: { ...process.env, ...env } })
-  return { ...f, url, publish: (args = ['--url', url]) => run('mark-published', args), runPublication: run }
+  fs.writeFileSync(path.join(f.root, 'slide.jpg'), 'synthetic image fixture')
+  const page = `<meta property="og:url" content="https://www.instagram.com/jiucaivoice/p/OwnerFixture/" /><script type="application/json">${JSON.stringify({ code: 'OwnerFixture', carousel_media_count: 1, taken_at: Date.parse('2026-10-26T14:17:25Z') / 1000, user: { username: 'jiucaivoice' } })}</script>`
+  fs.writeFileSync(path.join(f.root, 'page.html'), page)
+  const ref = name => { const bytes = fs.readFileSync(path.join(f.root, name)); return { path: name, bytes: bytes.length, sha256: sha(bytes) } }
+  fs.copyFileSync(path.join(tools, 'fixtures/research-mainline/twse-holiday-schedule-2026.json'), path.join(f.root, 'calendar.json'))
+  const receipt = { shortcode: 'OwnerFixture', canonical_url: url.replace('/p/', '/jiucaivoice/p/'),
+    owner: { username: 'jiucaivoice' }, posted_at: '2026-10-26T14:17:25Z', episode_label: 'EP66',
+    calls: f.calls, visual_read_by: 'codex:synthetic-test', method: 'synthetic visual fixture',
+    slides: [ref('slide.jpg')], public_page: ref('page.html'), trading_calendar: { ...ref('calendar.json'), source: 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule' } }
+  f.json('receipt.json', receipt)
+  const receiptArgs = ['--content-receipt', path.join(f.root, 'receipt.json')]
+  return { ...f, url, receipt, ref, receiptArgs, publish: (args = ['--url', url, ...receiptArgs]) => run('mark-published', args), runPublication: run }
 }
 
-function publicReadback(f, { owner = 'jiucaivoice', code = 'OwnerFixture', date = '2026-10-31T12:00:00Z', failure = false, markerOnly = false } = {}) {
-  const page = markerOnly ? 'EP66 韭菜之聲' : `<meta property="og:url" content="https://www.instagram.com/${owner}/p/${code}/" />`
-    + `<script type="application/json">${JSON.stringify({ code, taken_at: Date.parse(date) / 1000, owner: { username: owner } })}</script>`
-  fs.writeFileSync(path.join(f.root, 'public-page.html'), page)
-  // Intercept only Python HTTP transport; exercise the real parser and CLI.
-  fs.writeFileSync(path.join(f.root, 'sitecustomize.py'), `import io, urllib.request\nfrom pathlib import Path\ndef fixture_open(*args, **kwargs):\n${failure ? '    raise OSError("fixture offline")' : `    return io.BytesIO(Path(${JSON.stringify(path.join(f.root, 'public-page.html'))}).read_bytes())`}\nurllib.request.urlopen = fixture_open\n`)
-  return { PYTHONPATH: f.root }
-}
-
-test('owner publication 正常蓋章、回讀、correction 保留 frozen history 與既有版本', t => {
+test('owner publication 核對內容才直接蓋 url_verified；舊貼文可晚補，correction 鎖鏈保留版本', t => {
   const f = publicationFixture(t)
   const original = read(f.snapshot)
-  const history = fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json'))
   const stamped = f.publish()
   assert.equal(stamped.status, 0, stamped.stderr)
   const first = read(f.snapshot)
-  assert.equal(first.published_versions[0].proof.type, 'url_claimed')
-  assert.equal(first.published_versions[0].card_html_sha256, original.card_sha256)
+  assert.equal(first.published_versions[0].proof.type, 'url_verified')
+  assert.equal(first.published_versions[0].proof.receipt_sha256, sha(fs.readFileSync(path.join(f.root, 'receipt.json'))))
+  assert.equal(first.published_versions[0].posted_at, '2026-10-26T14:17:25+00:00')
+  assert.equal(first.published_versions[0].timing_ruling, 'R075')
+  assert.equal(first.published_versions[0].posted_before_first_session, true)
+  assert.equal(first.published_versions[0].first_observation_session, '2026-10-27')
   assert.deepEqual(first.calls, original.calls)
-  assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
-  const verified = f.runPublication('verify-publication', [], publicReadback(f))
-  assert.equal(verified.status, 0, verified.stderr)
-  const saved = read(f.snapshot).published_versions[0]
-  assert.equal(saved.proof.type, 'url_verified')
-  assert.match(saved.proof.instagram.published_at_taipei, /^2026-10-31\(Sat\)/u)
   assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
   const before = fs.readFileSync(f.snapshot)
   assert.equal(f.publish().status, 1)
   assert.deepEqual(fs.readFileSync(f.snapshot), before)
-  assert.equal(f.publish(['--url', f.url, '--correction', '補同卡公開連結']).status, 0)
-  assert.deepEqual(read(f.snapshot).published_versions[0], saved)
-  assert.deepEqual(read(f.snapshot).scored_population_union, ['6902'])
+  assert.equal(f.publish(['--url', f.url, ...f.receiptArgs, '--correction', '補同卡公開連結']).status, 0)
+  assert.deepEqual(read(f.snapshot).published_versions[0], first.published_versions[0])
   assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
-  assert.deepEqual(fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json')), history)
+  const history = read(path.join(f.root, 'tools/biaotai-history.json')).owner_ruled_publications
+  assert.deepEqual(history.map(r => r.version), [1, 2])
+  const saved = fs.readFileSync(f.snapshot)
+  const checked = f.runPublication('verify-publication')
+  assert.equal(checked.status, 0, checked.stderr)
+  assert.deepEqual(fs.readFileSync(f.snapshot), saved, 'readback 不改已封 proof/history')
 })
 
-test('owner publication 缺 URL、他帳號／非 IG URL、原件或凍結名單漂移均 BLOCK 且不寫入', async t => {
+test('owner publication 輸入或原件不符各自 BLOCK，stderr 明指 owner 路線且不寫入', async t => {
   const cases = [
-    ['缺 URL', f => [], null],
-    ['空 URL', f => ['--url'], null],
-    ['他帳號', f => ['--url', 'https://www.instagram.com/someone/p/OwnerFixture/'], null],
-    ['非 IG', f => ['--url', 'https://example.com/p/OwnerFixture/'], null],
-    ['名單漂移', f => ['--url', f.url], f => { const s = read(f.snapshot); s.calls[0].name = 'foreign'; f.json('ep66/published-calls.json', s) }],
-    ['原卡漂移', f => ['--url', f.url], f => fs.appendFileSync(path.join(f.root, read(f.snapshot).card_source), 'foreign')],
+    ['缺 URL', f => [...f.receiptArgs]],
+    ['空 URL', f => ['--url', ...f.receiptArgs]],
+    ['缺收據', f => ['--url', f.url]],
+    ['他帳號', f => ['--url', 'https://www.instagram.com/someone/p/OwnerFixture/', ...f.receiptArgs]],
+    ['非 IG', f => ['--url', 'https://example.com/p/OwnerFixture/', ...f.receiptArgs]],
+    ...['?', '#', ';', '?x=1', '#fragment', ';params'].map(suffix => [suffix, f => ['--url', f.url + suffix, ...f.receiptArgs]]),
+    ['名單漂移', null, f => { const s = read(f.snapshot); s.calls[0].name = 'foreign'; f.json('ep66/published-calls.json', s) }],
+    ['原卡漂移', null, f => fs.appendFileSync(path.join(f.root, read(f.snapshot).card_source), 'foreign')],
+    ['收據少一檔', null, f => { f.receipt.calls = [] }],
+    ['收據多一檔', null, f => { f.receipt.calls.push({ code: '2330', name: '台積電', quadrant: 2 }) }],
+    ['收據名字不同', null, f => { f.receipt.calls[0].name = 'foreign' }],
+    ['收據象限不同', null, f => { f.receipt.calls[0].quadrant = 3 }],
+    ['收據EP不同', null, f => { f.receipt.episode_label = 'EP64' }],
+    ['圖SHA不同', null, f => { f.receipt.slides[0].sha256 = '0'.repeat(64) }],
+    ['圖檔不存在', null, f => fs.unlinkSync(path.join(f.root, 'slide.jpg'))],
+    ['JSON owner不同', null, f => { f.receipt.owner.username = 'someone' }],
+    ['公開頁JSON owner不同但og:url正確', null, f => { fs.writeFileSync(path.join(f.root, 'page.html'), fs.readFileSync(path.join(f.root, 'page.html'), 'utf8').replace('"username":"jiucaivoice"', '"username":"someone"')); f.receipt.public_page = f.ref('page.html') }],
+    ['未來時間', null, f => { f.receipt.posted_at = '2099-01-01T00:00:00Z' }],
+    ['只有marker', null, f => { fs.writeFileSync(path.join(f.root, 'page.html'), 'EP66 韭菜之聲'); f.receipt.public_page = f.ref('page.html') }],
+    ['假owner source無history列', null, f => { const h = read(path.join(f.root, 'tools/biaotai-history.json')); h.owner_ruled_cards = []; f.json('tools/biaotai-history.json', h) }],
   ]
   for (const [name, args, mutate] of cases) await t.test(name, st => {
     const f = publicationFixture(st)
     mutate?.(f)
+    f.json('receipt.json', f.receipt)
     const before = fs.readFileSync(f.snapshot)
-    const result = f.publish(args(f))
+    const history = fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json'))
+    const result = f.publish(args ? args(f) : ['--url', f.url, ...f.receiptArgs])
     assert.equal(result.status, 1, result.stderr)
-    assert.match(result.stderr, /BLOCK/u)
+    assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
     assert.deepEqual(fs.readFileSync(f.snapshot), before)
+    assert.deepEqual(fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json')), history)
   })
 })
 
-test('owner 回讀失敗、他帳號、錯貼文、舊時間與只有 marker 都不升級', async t => {
-  for (const [name, options] of [
-    ['offline', { failure: true }], ['wrong account', { owner: 'someone' }],
-    ['wrong post', { code: 'OtherPost' }], ['before freeze', { date: '2026-10-26T14:17:25Z' }],
-    ['marker only', { markerOnly: true }],
+test('owner 蓋章後 proof／版本截短／union／history digest 手改皆 BLOCK', async t => {
+  for (const [name, mutate] of [
+    ['proof.type', s => { s.published_versions[0].proof.type = 'url_claimed' }],
+    ['proof.method', s => { s.published_versions[0].proof.method = 'foreign' }],
+    ['truncate-one', s => { s.published_versions.pop() }],
+    ['truncate-all', s => { s.published_versions = []; s.published_at = null; s.published_urls = []; delete s.scored_population_union }],
+    ['union', s => { s.scored_population_union = ['2330'] }],
   ]) await t.test(name, st => {
     const f = publicationFixture(st)
     assert.equal(f.publish().status, 0)
-    const before = fs.readFileSync(f.snapshot)
-    const result = f.runPublication('verify-publication', [], publicReadback(f, options))
-    assert.equal(result.status, 1, result.stderr)
-    assert.equal(read(f.snapshot).published_versions[0].proof.type, 'url_claimed')
-    assert.deepEqual(fs.readFileSync(f.snapshot), before)
+    assert.equal(f.publish(['--url', f.url, ...f.receiptArgs, '--correction', 'second']).status, 0)
+    const snapshot = read(f.snapshot)
+    mutate(snapshot); f.json('ep66/published-calls.json', snapshot)
+    const checked = f.runPublication('verify-publication', ['--status'])
+    assert.equal(checked.status, 1)
+    assert.match(checked.stderr, /BLOCK: owner-ruled-card/u)
+    const result = f.publish()
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
   })
+})
+
+test('owner history 的發布 digest 手改不能被 readback 或 correction 蓋掉', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  const history = read(path.join(f.root, 'tools/biaotai-history.json'))
+  history.owner_ruled_publications[0].published_versions_sha256 = '0'.repeat(64)
+  f.json('tools/biaotai-history.json', history)
+  const result = f.runPublication('verify-publication')
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /BLOCK: owner-ruled-card/u)
+  const correction = f.publish(['--url', f.url, ...f.receiptArgs, '--correction', 'cannot repair drift'])
+  assert.equal(correction.status, 1)
+  assert.match(correction.stderr, /BLOCK: owner-ruled-card preflight/u)
 })
 
 test('owner 發布章前後都可驗既有開獎來源 pin，結算數字不因 metadata 改變', t => {

@@ -27,7 +27,7 @@ RSS_URL = "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4"
 IG_PROFILE = "https://www.instagram.com/jiucaivoice/"
 TAIPEI = ZoneInfo("Asia/Taipei")
 EPISODE_TITLE = re.compile(r"^EP\.?\s*(\d+)\s*[｜|:：–-]", re.I)
-IG_POST_PATH = re.compile(r"^/p/([A-Za-z0-9_-]+)/?$")
+IG_POST_PATH = re.compile(r"^/(?:jiucaivoice/)?p/([A-Za-z0-9_-]+)/?$")
 OG_URL = re.compile(r'<meta\s+property="og:url"\s+content="([^"]+)"', re.I)
 OG_TITLE = re.compile(r'<meta\s+property="og:title"\s+content="([^"]+)"', re.I)
 OG_DESCRIPTION = re.compile(r'<meta\s+property="og:description"\s+content="([^"]+)"', re.I)
@@ -146,9 +146,9 @@ def ig_published_date(page):
 
 def ig_post_shortcode(url):
     parsed = urlparse(url)
-    match = re.fullmatch(r"/(?:jiucaivoice/)?p/([A-Za-z0-9_-]+)/?", parsed.path)
+    match = IG_POST_PATH.fullmatch(parsed.path)
     if (parsed.scheme != "https" or parsed.netloc not in {"instagram.com", "www.instagram.com"}
-            or not match or parsed.query or parsed.fragment):
+            or not match or parsed.query or parsed.fragment or any(c in url for c in "?#;")):
         raise ValueError("貼文網址不是可核對的 @jiucaivoice Instagram /p/ URL")
     return match.group(1)
 
@@ -172,6 +172,7 @@ def verify_ig_publication(url, frozen_at, fetcher=fetch):
     page = fetcher(url).decode("utf-8", "replace")
     canonical, shortcode = ig_post_identity(page, url)
     times = set()
+    slide_counts = set()
 
     def walk(node):
         if isinstance(node, dict):
@@ -180,9 +181,12 @@ def verify_ig_publication(url, frozen_at, fetcher=fetch):
                 if type(value) is not int or value <= 0:
                     raise ValueError("貼文 taken_at 非有效整數")
                 owner = node.get("owner", node.get("user", {}))
-                if isinstance(owner, dict) and "username" in owner and owner["username"] != "jiucaivoice":
+                if not isinstance(owner, dict) or owner.get("username") != "jiucaivoice":
                     raise ValueError("貼文時間原件帳號不是 @jiucaivoice")
                 times.add(datetime.fromtimestamp(value, timezone.utc))
+                count = len(node["carousel_media"]) if isinstance(node.get("carousel_media"), list) else node.get("carousel_media_count")
+                if type(count) is int and count > 0:
+                    slide_counts.add(count)
             for value in node.values():
                 walk(value)
         elif isinstance(node, list):
@@ -198,11 +202,11 @@ def verify_ig_publication(url, frozen_at, fetcher=fetch):
     if len(times) != 1:
         raise ValueError("缺同 shortcode 的唯一貼文 taken_at；不能用日期或 HTTP 200 代證")
     published = times.pop()
-    if published <= datetime.fromisoformat(frozen) or published > datetime.now(timezone.utc):
-        raise ValueError("貼文時間必須晚於凍結時間且不得在未來")
+    if published > datetime.now(timezone.utc):
+        raise ValueError("貼文時間不得在未來")
     return {"canonical_url": canonical, "published_at": published.isoformat(),
             "published_at_taipei": published.astimezone(TAIPEI).strftime("%Y-%m-%d(%a) %H:%M:%S %z"),
-            "frozen_at": frozen, "page_sha256": hashlib.sha256(page.encode()).hexdigest()}
+            "frozen_at": frozen, "slide_count": next(iter(slide_counts)) if len(slide_counts) == 1 else None, "page_sha256": hashlib.sha256(page.encode()).hexdigest()}
 
 
 def confirmed_ig_urls(podcast_dir, before_date):
@@ -270,10 +274,11 @@ def confirmed_ig_urls(podcast_dir, before_date):
         parsed_urls = []
         for url in urls:
             try:
+                ig_post_shortcode(url)
                 parsed = urlparse(url)
             except ValueError:
                 parsed = None
-            if parsed is None or parsed.scheme != "https" or parsed.netloc not in {"instagram.com", "www.instagram.com"} or not IG_POST_PATH.match(parsed.path):
+            if parsed is None:
                 gaps.append({"episode": row.get("episode"), "confirmation_path": relative,
                              "reason": "貼文網址不是可核對的 Instagram /p/ URL"})
                 if row["published"] is False:
@@ -429,10 +434,11 @@ def main(argv=None):
     parser.add_argument("--episode")
     parser.add_argument("--verify-ig-url")
     parser.add_argument("--frozen-at")
+    parser.add_argument("--html-file", type=Path)
     args = parser.parse_args(argv)
     if args.verify_ig_url:
         try:
-            print(json.dumps(verify_ig_publication(args.verify_ig_url, args.frozen_at), ensure_ascii=False))
+            print(json.dumps(verify_ig_publication(args.verify_ig_url, args.frozen_at, fetcher=(lambda _: args.html_file.read_bytes()) if args.html_file else fetch), ensure_ascii=False))
             return 0
         except (OSError, ValueError, OverflowError, HTTPException) as error:
             print(f"PUBLICATION_UNVERIFIED {error}", file=sys.stderr)

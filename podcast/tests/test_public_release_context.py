@@ -40,9 +40,19 @@ class PublicReleaseContextTest(unittest.TestCase):
         confirmations.mkdir(parents=True)
         (confirmations / "owner.json").write_text(json.dumps({
             "episode": "EP56", "published": True,
-            "published_url": "https://www.instagram.com/p/DdhJLLLI7Nu/?img_index=1",
+            "published_url": "https://www.instagram.com/p/DdhJLLLI7Nu/",
             "publication_date": "2026-09-19", "recorded_at": "2026-09-20T01:00:00Z",
         }))
+
+    def test_confirmation_url_delimiters_are_not_silently_stripped(self):
+        file = self.root / "ep56/publication-confirmations/owner.json"
+        row = json.loads(file.read_text())
+        for suffix in ("?img_index=1", "?", "#", ";", ";params"):
+            row["published_url"] = "https://www.instagram.com/p/DdhJLLLI7Nu/" + suffix
+            file.write_text(json.dumps(row))
+            posts, gaps = MODULE.confirmed_ig_urls(self.root, "2026-09-25")
+            self.assertEqual(posts, [])
+            self.assertTrue(any("貼文網址" in gap["reason"] for gap in gaps))
 
     def test_reads_prior_public_podcast_and_known_ig_without_current_episode_lookahead(self):
         pages = {
@@ -336,13 +346,19 @@ class IGPublicationReadbackTest(unittest.TestCase):
             self.assertEqual(result["published_at_taipei"], "2026-10-31(Sat) 20:00:00 +0800")
             self.assertEqual(result["canonical_url"], "https://www.instagram.com/jiucaivoice/p/FixturePost/")
 
+    def test_r075_old_and_equal_freeze_times_are_recorded_not_blocked(self):
+        for date in ("2026-10-26T14:17:25Z", self.FROZEN):
+            result = MODULE.verify_ig_publication(self.URL, self.FROZEN, fetcher=lambda _: self.page(date=date))
+            self.assertEqual(result["published_at"], date.replace("Z", "+00:00"))
+
     def test_missing_ambiguous_wrong_post_and_invalid_timestamps_do_not_verify(self):
         base = self.page()
         pages = [
             b"EP66 jiucaivoice", self.page(owner="someone"), self.page(code="OtherPost"),
-            self.page(date="2025-10-31T12:00:00Z"), self.page(date=self.FROZEN),
             self.page(date="2099-10-31T12:00:00Z"),
             base.split(b"<script")[0],
+            base.replace(b'"username": "jiucaivoice"', b'"username": "someone"'),
+            base.replace(b'"username": "jiucaivoice"', b'"missing": "jiucaivoice"'),
             base + self.page(date="2026-10-31T12:00:01Z"),
             base.replace(b'"taken_at": ', b'"unrelated_time": '),
         ]
@@ -354,7 +370,7 @@ class IGPublicationReadbackTest(unittest.TestCase):
         def forbidden(_):
             self.fail("invalid input must not fetch")
         for url in ("https://example.com/p/FixturePost/", "https://www.instagram.com/someone/p/FixturePost/",
-                    self.URL + "?token=no", "http://www.instagram.com/p/FixturePost/"):
+                    self.URL + "?token=no", self.URL + "?", self.URL + "#", self.URL + ";", "http://www.instagram.com/p/FixturePost/"):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 MODULE.verify_ig_publication(url, self.FROZEN, fetcher=forbidden)
         with self.assertRaises(ValueError):

@@ -19,7 +19,6 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import { spawnSync } from 'node:child_process'
 
 const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const epArg = process.argv[2]
@@ -33,6 +32,21 @@ if (!fs.existsSync(snapPath)) {
   process.exit(2)
 }
 const snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
+if (snap.source === 'owner-ruled-card') {
+  try {
+    const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
+    verifyOwnerRuledCard(podcastDir, [epArg, '--source', 'owner-ruled-card'])
+    if (!(snap.published_versions?.length > 0)) throw new Error('尚未以 --content-receipt 蓋章')
+    const index = process.argv.indexOf('--version')
+    const version = index < 0 ? snap.published_versions.at(-1) : snap.published_versions.find(v => v.version === Number(process.argv[index + 1]))
+    if (!version) throw new Error('找不到指定版本')
+    console.log(`PASS: ${epArg.toUpperCase()} v${version.version} url_verified；內容收據與 history 鏈一致。`)
+    process.exit(0)
+  } catch (error) {
+    console.error(`BLOCK: owner-ruled-card publication：${error.message}`)
+    process.exit(1)
+  }
+}
 try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
 catch (error) { console.error(error.message); process.exit(1) }
 const versions = snap.published_versions ?? []
@@ -69,54 +83,35 @@ if (!target.url) {
   process.exit(1)
 }
 
-let verification, res, body
-if (snap.source === 'owner-ruled-card') {
-  try {
-    const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
-    verifyOwnerRuledCard(podcastDir, [epArg, '--source', 'owner-ruled-card'])
-    const result = spawnSync('python3', [path.join(podcastDir, 'tools/public-release-context.py'),
-      '--verify-ig-url', target.url, '--frozen-at', snap.recorded_at],
-    { encoding: 'utf8', timeout: 15_000, maxBuffer: 1024 * 1024 })
-    if (result.error || result.status !== 0) throw new Error(result.stderr || result.error?.message || 'IG readback 失敗')
-    verification = JSON.parse(result.stdout)
-    if (!verification.canonical_url || !verification.published_at) throw new Error('IG readback 缺核對收據')
-  } catch (error) {
-    console.error(`FAIL: ${error.message}\n  不升級發布證明；url_claimed 維持原狀。`)
-    process.exit(1)
-  }
-} else {
-  // readback：抓得到 + 回應裡有卡的識別特徵才算數。
-  // 只驗 HTTP 200 不夠——IG 對已刪貼文也可能回 200 導向登入頁。
-  const marker = `${epArg.toUpperCase()}`
-  try {
-    res = await fetch(target.url, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (podcast-publication-verify)' } })
-  } catch (e) {
-    console.error(`FAIL: 連不上 ${target.url}`)
-    console.error(`  ${String(e.message).slice(0, 160)}`)
-    console.error('  維持 url_claimed。網路問題請重跑；若貼文真的不存在，母體不得當公開承諾計分。')
-    process.exit(1)
-  }
-  if (!res.ok) {
-    console.error(`FAIL: HTTP ${res.status} — 貼文可能已刪除或轉為私密`)
-    console.error('  維持 url_claimed。')
-    process.exit(1)
-  }
-  body = await res.text()
-  const hasMarker = body.includes(marker) || body.includes('韭菜之聲')
-  if (!hasMarker) {
-    console.error(`FAIL: HTTP 200 但回應內容找不到識別特徵（「${marker}」或「韭菜之聲」）`)
-    console.error('  已刪貼文常導向登入頁／首頁，那也會回 200——只驗狀態碼會誤判為已驗證。')
-    console.error('  維持 url_claimed。')
-    process.exit(1)
-  }
+let res, body
+// readback：抓得到 + 回應裡有卡的識別特徵才算數。
+// 只驗 HTTP 200 不夠——IG 對已刪貼文也可能回 200 導向登入頁。
+const marker = `${epArg.toUpperCase()}`
+try {
+  res = await fetch(target.url, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (podcast-publication-verify)' } })
+} catch (e) {
+  console.error(`FAIL: 連不上 ${target.url}`)
+  console.error(`  ${String(e.message).slice(0, 160)}`)
+  console.error('  維持 url_claimed。網路問題請重跑；若貼文真的不存在，母體不得當公開承諾計分。')
+  process.exit(1)
+}
+if (!res.ok) {
+  console.error(`FAIL: HTTP ${res.status} — 貼文可能已刪除或轉為私密`)
+  console.error('  維持 url_claimed。')
+  process.exit(1)
+}
+body = await res.text()
+const hasMarker = body.includes(marker) || body.includes('韭菜之聲')
+if (!hasMarker) {
+  console.error(`FAIL: HTTP 200 但回應內容找不到識別特徵（「${marker}」或「韭菜之聲」）`)
+  console.error('  已刪貼文常導向登入頁／首頁，那也會回 200——只驗狀態碼會誤判為已驗證。')
+  console.error('  維持 url_claimed。')
+  process.exit(1)
 }
 
 target.proof = {
   type: 'url_verified',
-  note: verification
-    ? 'readback 核對同 shortcode、@jiucaivoice og:url 與晚於凍結的貼文時間；不代證輪播像素。'
-    : `readback 成功，回應含識別特徵。HTTP ${res.status}，${body.length} bytes。`,
-  ...(verification ? { instagram: verification } : {}),
+  note: `readback 成功，回應含識別特徵。HTTP ${res.status}，${body.length} bytes。`,
   verified_at: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short', timeStyle: 'medium' }).format(new Date()),
 }
 const resolvedPublication=hasFridayCopy(podcastDir,epArg)?resolveFridayCopy({podcastDir,episodeArg:epArg}):null
