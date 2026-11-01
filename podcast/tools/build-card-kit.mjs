@@ -21,6 +21,7 @@ export function renderCardKit(data) {
   html = html.replace(/file:\/\/\/[^'"\s)]+\/([^/'"\s)]+\.ttf)/gu, './$1')
   const json = JSON.stringify(data).replaceAll('<', '\\u003c')
   return html.replace('</head>', '<style>.wm{right:0}</style><style id="card-kit-pending">body{visibility:hidden}</style></head>')
+    .replace(/[ \t]+$/gmu, '')
     .replace('</body>', `<script id="card-data" type="application/json">${json}</script><script src="./card-kit-guard.js"></script></body>`)
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
