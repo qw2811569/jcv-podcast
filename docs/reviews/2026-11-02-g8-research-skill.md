@@ -30,6 +30,6 @@ O04 僅在 `ANS-20261102-research-skill-install.md` 交安裝步驟；本人手�
 
 ## Claude round 1 CHANGES 的修正
 
-預設 renderer 完全移除 pip／playwright install 呼叫，使用現有 system Chrome，Python 依賴改列 requirements.txt；env_check 對 WeasyPrint 任意 Exception 都 fail closed。zip 固定 ZipInfo 時間與屬性；兩份中文字型依 charset.txt 重新 subset，保全 cmap，黑體保留400–900 variable、宋體依設計Heavy用途固定900；logo 僅 lossless 重編碼、逐 pixel 相同。無來源可核的舊 JPEG 不隨包，新封面為本票直接繪製幾何 SVG（CC0-1.0，非外部攝影），來源與重製收據見 assets/PROVENANCE.json。G10 接收 #82 被 #92 取代的 mapping 通知，不再 merge #82。新版封面資產／預設路徑須重跑真引擎及 ZIP 重建比對；r1 原件保留。
+預設 renderer 完全移除 pip／playwright install 呼叫，使用現有 system Chrome，Python 依賴改列 requirements.txt；env_check 對 WeasyPrint 任意 Exception 都 fail closed。zip 固定 ZipInfo 時間與屬性；兩份中文字型依 charset.txt 重新 subset，保全 cmap，黑體保留400–900 variable、宋體依設計Heavy用途固定900；logo 僅 lossless 重編碼、逐 pixel 相同。無來源可核的舊 JPEG 不隨包，新封面為本票直接繪製幾何 SVG（CC0-1.0，非外部攝影），來源與重製收據見 assets/PROVENANCE.json。G10 已完成後，G8 依原Claude明令在其 mapping MD／JSON 追加 #82 被 #92 取代的 R20 followup，原分類／差異數保留，不再 merge #82。新版封面資產／預設路徑須重跑真引擎及 ZIP 重建比對；r1 原件保留。
 
 R2 真新資產驗證另見 `r2/`：不帶 no-install 的預設入口、WeasyPrint、Chromium PDF／PNG／contact 與真 launch 故障注入全部實跑。`r2-image-overflow/` 留下 PDF 頁數／抽字雖過但 WeasyPrint 忽略 HTML 圖片寬高而裁圖的負件；已啟用 presentational_hints，真 PDF image bbox 驗 40 CSS px＝30 pt，兩頁重看，沒有把機械綠當視覺綠。兩包約3.57MB，同份source重建SHA相同。

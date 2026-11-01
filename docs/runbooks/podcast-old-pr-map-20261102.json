@@ -1,0 +1,2596 @@
+{
+  "schema": "p3-g10-old-pr-legacy-map/v1",
+  "observed_at": "2026-11-02(Mon) 03:37:42 +0800",
+  "release": "962237cde1241fa0ecbf9797c502176628bec8bc",
+  "started_at": "2026-11-02(Mon)T03:24:18+0800",
+  "shared_context": {
+    "status": "PASS",
+    "revision": 121,
+    "state_sha256": "f4318ee6929ea3a81a3614a1694a2fd1a1ea9bfdb82727a36407b25174c8e106"
+  },
+  "source_snapshots": {
+    "L0": {
+      "git_commit": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "path": "podcast/review/system-completion-2026-10-23/legacy-ledger-source.json",
+      "sha256": "e8a6029db796c5a04ba7c3e5a3137f9ff6549e784fc80d12f10c144bf3998a99",
+      "note": "保留Git物件；73 ID/title/status與L1輸入的bug-ledger-original逐項相同"
+    },
+    "L1": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/closeout-audit/matrix.json",
+      "bytes": 1195046,
+      "sha256": "ea342e3cbf81ec995cc512a3d82a12d7c45ae25a56bb12943f33721e7100785b"
+    },
+    "V0": {
+      "git_commit": "962237cde1241fa0ecbf9797c502176628bec8bc",
+      "paths": [
+        "podcast/tools/drive-cycle.py",
+        "podcast/tools/receive-drive-drafts.py",
+        "podcast/tools/discover-drive-deliveries.py",
+        "podcast/tools/run-drive-receive-tick.py",
+        "podcast/tools/lib/drive-candidate-delivery.mjs",
+        "podcast/tools/lib/drive-native-adapter.py",
+        "podcast/skills/desktop-writer/SKILL.md",
+        "podcast/method/delivery-contract.md",
+        "podcast/editorial-method.md",
+        "podcast/tools/render-received-cards.mjs",
+        "docs/runbooks/podcast-card-intake-20261102.md"
+      ],
+      "note": "本輪讀Git原碼；包含#90 merge後的圖卡收件／重出source，正式部署／真EP68重出仍未證"
+    },
+    "V1": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/codex68/r5/summary.md",
+      "bytes": 1190,
+      "sha256": "baac9cecb494f551a3c624ed86c65fc75bf4fc6238f307c1bb72c242c5438c98"
+    },
+    "V2": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/codex69/r2/deployment-receipt.json",
+      "bytes": 11137,
+      "sha256": "7bef31a2fbcaaef225160b24d52bc94f68f0c0922f2f910c7229405232a3e879",
+      "selected_fields": {
+        "status": "DONE",
+        "at": "2026-11-01(Sun) 21:40:15 +0800",
+        "release_sha": "b31af620e6fd1c458fff7be47de4dc270bb64a3e",
+        "prod": "DEPLOYED_VERIFIED",
+        "ci": {
+          "run": 41307989018,
+          "url": "https://github.com/qw2811569/jcv-podcast/actions/runs/41307989018",
+          "headSha": "b31af620e6fd1c458fff7be47de4dc270bb64a3e",
+          "conclusion": "success",
+          "used": 2,
+          "limit": 3,
+          "natural": true
+        },
+        "full_tests": {
+          "status": "PASS",
+          "new_failures": 0,
+          "new": {
+            "node": [],
+            "python": []
+          },
+          "candidate_counts": {
+            "tests": 4938,
+            "pass": 4644,
+            "fail": 294
+          },
+          "baseline_counts": {
+            "tests": 4858,
+            "pass": 4559,
+            "fail": 299
+          },
+          "candidate_python_failed": 5,
+          "baseline_python_failed": 5,
+          "results": [
+            {
+              "name": "baseline-npm-test",
+              "args": [
+                "npm",
+                "test"
+              ],
+              "exit": 1,
+              "sha": "cd14179782d9f99d75a1cc8c90793fb57dae19c0",
+              "log": "baseline-npm-test.log",
+              "sha256": "b76690f3d6b23d6de039095efc698a0a8f21f9b39b02afe1ff27e66155af6b90"
+            },
+            {
+              "name": "candidate-npm-test",
+              "args": [
+                "npm",
+                "test"
+              ],
+              "exit": 1,
+              "sha": "b31af620e6fd1c458fff7be47de4dc270bb64a3e",
+              "log": "candidate-npm-test.log",
+              "sha256": "aecfea736add756381f1725ebdda1bb6950357be052fd69a44751d5bf39448ce"
+            }
+          ],
+          "comparison": "file and exact test name with multiplicity; Python unittest exact name"
+        },
+        "deployment_attempt": {
+          "used": 1,
+          "limit": 1,
+          "precheck": "PASS",
+          "rollback": false
+        },
+        "receive_next": {
+          "next": "2026-11-04(Wed) 13:35:00 CST",
+          "unix": 1793770500
+        }
+      }
+    },
+    "V3": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/codex60/r10-deployment-receipt.json",
+      "bytes": 1895,
+      "sha256": "8f7129073bb696341e65fe4b91ef6438a729edca5563ac02581da26f88477bed"
+    },
+    "V4": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/codex70/r3/completion-receipt.json",
+      "bytes": 1390,
+      "sha256": "3eb7cfaa768d9e9767869118ef9353db7a0c1a1959d5d39eabb9b567b06d04e7",
+      "selected_fields": {
+        "status": "DONE",
+        "release_sha": "cd14179782d9f99d75a1cc8c90793fb57dae19c0",
+        "card_kit_drive": {
+          "folder_id": "1ttnK3j5gLJedmKZUZIxaoHT3HsISAW_j",
+          "updated_existing_ids": 8,
+          "created_rules_file": 1,
+          "reused": 14,
+          "verified_raw_sha": 23,
+          "total_bytes": 29260705
+        },
+        "feed": "REPINNED",
+        "timer_reinstalled": true,
+        "timer_next": "2026-11-04(Wed) 15:35:00 Asia/Taipei",
+        "T86_auto_amount_top10": "NOT_DONE_AUDITED"
+      }
+    },
+    "V5": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/codex55/work/lane-6/app-obligations.md",
+      "bytes": 2260,
+      "sha256": "bc572927c6f820042922efcad592456a9a186eae8b9ab89978511bb9ca5a32ee"
+    },
+    "C0": {
+      "path": "/home/chenkuichen/.config/jcv-development/CI_ACCEPTANCE.md",
+      "bytes": 126445,
+      "sha256": "8300fb2455209a76a7c61caa65e1ad4c769dde95a906a79276ace7a058282bd7"
+    },
+    "C1": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/cleanup-20261029/codex10r2/receipt.json",
+      "bytes": 10909,
+      "sha256": "34a5d8850b508dd11f1c93e808b8a8b3ae61a6f8475ec13bca41d49ff57a6ea6",
+      "selected_fields": {
+        "status": "ROLLED_BACK",
+        "reason": "V2 C2 baseline superset missing JCV_p2_PARALLEL_READY and JCV_VISUAL_FENCE_END after 10 minutes; operator verify rejected and restored v0",
+        "sequentialWallSeconds": 527.872853,
+        "parallelWallSeconds": null,
+        "C3": {
+          "status": "PROVISIONAL",
+          "beforeSamples": 6,
+          "afterSamples": 1,
+          "beforeMaxSeconds": 109.848178,
+          "afterMaxSeconds": 91.998043,
+          "limitSeconds": 120.8329958,
+          "report": {
+            "path": "/home/chenkuichen/app/jcv-podcast/.tmp/cleanup-20261029/codex10r2/c3-report.json",
+            "sha256": "fd5526b13ee0982c47ef8e5b546cf7af500c8e3fc8f5ceb1e37286819e6b322d"
+          }
+        },
+        "mutationCounts": {
+          "applyInvocations": 1,
+          "preflightInvocations": 0,
+          "vmStopsByOperator": 2,
+          "metadataCAS": 2,
+          "manualVmStart": 0,
+          "ownedHoldClear": 1,
+          "otherHoldMutations": 0,
+          "trialWorkflowDispatch": 0,
+          "verifyInvocations": 1,
+          "rollback": 1,
+          "c3ReportInvocations": 1
+        },
+        "unproven": {
+          "loadedRuntimeMaxUSec": {
+            "proven": false,
+            "reason": "unit bytes exact only; loaded property unavailable"
+          },
+          "sliceMemoryEvents": {
+            "proven": false,
+            "reason": "guest status has no memory.events"
+          },
+          "rootIptablesHash": {
+            "proven": false,
+            "reason": "network script bytes unchanged; same UID; successful jobs only"
+          },
+          "procPtrace": {
+            "proven": false,
+            "reason": "only existing audit op checks; no complete proc/ptrace proof"
+          },
+          "idle30NaturalShutdown": {
+            "proven": false,
+            "reason": "not exercised by this acceptance"
+          },
+          "diskLowWater": {
+            "proven": false,
+            "reason": "no continuous minimum reader"
+          }
+        },
+        "nativeAccepted": false
+      }
+    },
+    "C2": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/cleanup-20261029/codex11/diagnosis.md",
+      "bytes": 5284,
+      "sha256": "4cece0e96443ae3d4dfae9d9d195f8c8ef759c66213a143614a78ff9daa0ed4e"
+    },
+    "P0": {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/work-plan.md",
+      "bytes": 74864,
+      "sha256": "3dbf09a443d11533b83fbdc9cb3145f5d319add758ff6d771c72db38ffc45170"
+    },
+    "H2": {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/h2-default-root-disposition.md",
+      "bytes": 2347,
+      "sha256": "2c02add8f556093ca619e4fdb0873ceda454b87ecb41951cecf4dc8538146a6e"
+    }
+  },
+  "pr_scope": "本票啟動前的OPEN PR；number<84全31支，#84及G1–G15本輪新票不列退休",
+  "old_prs": [
+    {
+      "number": 7,
+      "title": "docs: 收回估值三把尺 v1 的兩筆未推送文件更新",
+      "head": "570e36036a995e5eae6bb8acb061b2f1791decfd",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "ad8dc29f1fe947ed26c8adc8af2e22f16116e9a5",
+      "ancestor": false,
+      "files_count": 1,
+      "same_blob_count": 0,
+      "different_blob_count": 1,
+      "absent_from_release_count": 0,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "可關單",
+      "reason": "非祖先；已逐hunk核320ffc2與570e360：v1主尺、站牌、同業／前瞻分開、缺料不講價格及舊估值帶警語均保留；站牌後續加強為截至評估日240日／線性內插，同業排除自身。屬文件語意承接，不代P1估值引擎已切換。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "podcast/editorial-method.md"
+      ],
+      "sample_absent": []
+    },
+    {
+      "number": 10,
+      "title": "fix(podcast): add reviewed EP64 repair and publication eligibility guards",
+      "head": "36824d14ac3b08798c961091844068bcdc162adf",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "6b39e36292fef75b2445af4daf4a09b33c3e8469",
+      "ancestor": false,
+      "files_count": 99,
+      "same_blob_count": 10,
+      "different_blob_count": 23,
+      "absent_from_release_count": 66,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "EP64 reviewed-repair 舊 stack，仍有66個 PR 路徑未在 release；當年 code-only 部署與 formal:false 各自保留，接 R16／O02 核舊發布路線，不重送 R4。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/vm-runtime-manifest.json",
+        "package.json"
+      ],
+      "sample_absent": [
+        "docs/ops/ci-p3.md",
+        "podcast/tools/browser/friday-carousel-presentation.browser.test.mjs",
+        "podcast/tools/ep64-reviewed-repair.mjs"
+      ]
+    },
+    {
+      "number": 12,
+      "title": "fix(podcast): exclude Firstory receipts from audience and QA scopes",
+      "head": "4b143cef85ee19246948a926a0642793f5d43479",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "6b39e36292fef75b2445af4daf4a09b33c3e8469",
+      "ancestor": false,
+      "files_count": 102,
+      "same_blob_count": 10,
+      "different_blob_count": 26,
+      "absent_from_release_count": 66,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "R5 Firstory 排除只修部分 classifier；非 release 祖先，66路徑缺。後來集中分類／新流程不能代 R5 source-scope 正式驗收。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/vm-runtime-manifest.json",
+        "package.json"
+      ],
+      "sample_absent": [
+        "docs/ops/ci-p3.md",
+        "podcast/tools/browser/friday-carousel-presentation.browser.test.mjs",
+        "podcast/tools/ep64-reviewed-repair.mjs"
+      ]
+    },
+    {
+      "number": 13,
+      "title": "接通 EP65 雙候選稿手機流程與凍結圖卡預覽",
+      "head": "5f547e617a38854865541d7b12de9636d24ee902",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "5898b04c37b75b44c26a50d24022868fcca367ac",
+      "ancestor": false,
+      "files_count": 261,
+      "same_blob_count": 0,
+      "different_blob_count": 42,
+      "absent_from_release_count": 219,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "EP65 雙臂手機、P2 adapter 舊架構；release 無219個 PR 路徑。V3 改單一 app 製稿，不能為舊 OPEN 重建雙臂；手機本人採用仍 W07。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/vm-runtime-manifest.json",
+        "package.json"
+      ],
+      "sample_absent": [
+        "docs/ep65-cloud-audit.md",
+        "docs/ep65-dual-flow-contract.md",
+        "docs/ep65-r5-source-contract.md"
+      ]
+    },
+    {
+      "number": 14,
+      "title": "fix(podcast): unify card discovery for evidence namespaces",
+      "head": "7a3061772d4c22b6559aec9f659da115c14d976f",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "6b39e36292fef75b2445af4daf4a09b33c3e8469",
+      "ancestor": false,
+      "files_count": 112,
+      "same_blob_count": 10,
+      "different_blob_count": 34,
+      "absent_from_release_count": 68,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "集中 Firstory classifier 舊 R6；68路徑缺，R6 STOP／formal:false 保留。新候選收件不等於舊發行五 gate 已閉。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/vm-runtime-manifest.json",
+        "package.json"
+      ],
+      "sample_absent": [
+        "docs/ops/ci-p3.md",
+        "podcast/tools/browser/friday-carousel-presentation.browser.test.mjs",
+        "podcast/tools/ep64-reviewed-repair.mjs"
+      ]
+    },
+    {
+      "number": 15,
+      "title": "fix(podcast): accept receipted post-recording card scopes",
+      "head": "8609a9b940d3674673df885fc795086b855cc506",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "6b39e36292fef75b2445af4daf4a09b33c3e8469",
+      "ancestor": false,
+      "files_count": 113,
+      "same_blob_count": 10,
+      "different_blob_count": 35,
+      "absent_from_release_count": 68,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "錄後新 scope adaptation 舊 stack；binding 與同頁／音訊驗收未證，68路徑缺。新 app 卡片路徑不代原 adaptation。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/vm-runtime-manifest.json",
+        "package.json"
+      ],
+      "sample_absent": [
+        "docs/ops/ci-p3.md",
+        "podcast/tools/browser/friday-carousel-presentation.browser.test.mjs",
+        "podcast/tools/ep64-reviewed-repair.mjs"
+      ]
+    },
+    {
+      "number": 16,
+      "title": "恢復 EP64 正式計分與受控修訂，保留藏卡與 VOICE 修正",
+      "head": "05e80e06458efb78c07e17915358c9bf1606d606",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "6b39e36292fef75b2445af4daf4a09b33c3e8469",
+      "ancestor": false,
+      "files_count": 124,
+      "same_blob_count": 10,
+      "different_blob_count": 39,
+      "absent_from_release_count": 75,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "EP64 計分與 append revision 舊 stack；75路徑缺。R065 計分與本人已發確認沿真原件保留，不重新合整包或回改歷史。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/vm-runtime-manifest.json",
+        "package.json"
+      ],
+      "sample_absent": [
+        "docs/ops/ci-p3.md",
+        "podcast/tools/browser/friday-carousel-presentation.browser.test.mjs",
+        "podcast/tools/card-declaration-paths.test.mjs"
+      ]
+    },
+    {
+      "number": 17,
+      "title": "修復主筆失敗後圖卡接續與休市 checkpoint",
+      "head": "e20acb7d1d8c31d8e2e56cad1ba66257c16b9c62",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "6b39e36292fef75b2445af4daf4a09b33c3e8469",
+      "ancestor": false,
+      "files_count": 148,
+      "same_blob_count": 10,
+      "different_blob_count": 53,
+      "absent_from_release_count": 85,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "bug4/5 舊主筆／checkpoint stack；85路徑缺。author 改 app 不會證 checkpoint 語意已驗，現行日曆／內容由各原 owner 接。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/vm-runtime-manifest.json",
+        "package.json"
+      ],
+      "sample_absent": [
+        "docs/ops/ci-p3.md",
+        "podcast/tools/browser/friday-carousel-presentation.browser.test.mjs",
+        "podcast/tools/ep64-reviewed-repair.mjs"
+      ]
+    },
+    {
+      "number": 18,
+      "title": "fix(podcast): 補既有告警與 postclose units 接線驗證入口",
+      "head": "3c86ba80f6f054ea41ffa71f1a234e5b79238d63",
+      "base": "fix/ep64-receipt-scope-r5-20261017",
+      "merge_base": "4b143cef85ee19246948a926a0642793f5d43479",
+      "ancestor": false,
+      "files_count": 5,
+      "same_blob_count": 0,
+      "different_blob_count": 2,
+      "absent_from_release_count": 3,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "舊 production-ops-units 工具3路徑缺；目前 unit inventory 由 R04、舊排程退休由 G7 接。不是完整 patch 已入 release。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "deploy/vm-runtime-manifest.json",
+        "package.json"
+      ],
+      "sample_absent": [
+        "podcast/production-ops-units.md",
+        "podcast/tools/prepare-production-ops-units.mjs",
+        "podcast/tools/prepare-production-ops-units.test.mjs"
+      ]
+    },
+    {
+      "number": 19,
+      "title": "週五三組圖卡獨立出卡與 21:00／22:00 告警",
+      "head": "34975bbb20804c9361b7a5755c6038eedb55b50c",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "5898b04c37b75b44c26a50d24022868fcca367ac",
+      "ancestor": false,
+      "files_count": 243,
+      "same_blob_count": 0,
+      "different_blob_count": 77,
+      "absent_from_release_count": 166,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "舊 Friday 三組＋21/22告警 stack；166路徑缺。新卡片交付由 R12/R13、未來真開獎 W06，通知到端 W07 分帳。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/podcast-local.production.example.json",
+        "deploy/systemd-user-formal/jcv-podcast-biaotai-preview.timer"
+      ],
+      "sample_absent": [
+        "deploy/systemd-user-formal/jcv-podcast-friday-cards-deadline.timer",
+        "docs/ops/ci-p3.md",
+        "podcast/friday-cards-2200.md"
+      ]
+    },
+    {
+      "number": 20,
+      "title": "fix(podcast): integrate admission repairs and production units verification",
+      "head": "f468696eaea45fd3c976bf3b8f52fba4055d689a",
+      "base": "fix/bug45-final-20261018",
+      "merge_base": "e20acb7d1d8c31d8e2e56cad1ba66257c16b9c62",
+      "ancestor": false,
+      "files_count": 48,
+      "same_blob_count": 0,
+      "different_blob_count": 27,
+      "absent_from_release_count": 21,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "舊 admission/units 整合48檔中21路徑缺；不能把同名 bind/checker 當整包已採。原 native／release gate 待證。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "deploy/vm-runtime-manifest.json",
+        "package.json",
+        "podcast/tools/bind-recording.mjs"
+      ],
+      "sample_absent": [
+        "podcast/production-ops-units.md",
+        "podcast/tools/card-declaration-paths.test.mjs",
+        "podcast/tools/check-card-qa-reviewed-compat.test.mjs"
+      ]
+    },
+    {
+      "number": 22,
+      "title": "fix: preserve card evidence through decoder and attestation recovery",
+      "head": "a28a299e8c356300115ce63ee5e92895ea8b008b",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "5898b04c37b75b44c26a50d24022868fcca367ac",
+      "ancestor": false,
+      "files_count": 116,
+      "same_blob_count": 0,
+      "different_blob_count": 39,
+      "absent_from_release_count": 77,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "舊 decoder/attestation recovery stack；77路徑缺。EP66封包／模板完成不代 EP64 decoder/release 原門。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "deploy/vm-runtime-manifest.json",
+        "package.json",
+        "podcast/tools/bind-recording.mjs"
+      ],
+      "sample_absent": [
+        "docs/ops/ci-p3.md",
+        "podcast/tools/browser/friday-carousel-presentation.browser.test.mjs",
+        "podcast/tools/card-declaration-paths.test.mjs"
+      ]
+    },
+    {
+      "number": 23,
+      "title": "fix(podcast): retain writer receipts beyond normal history cap",
+      "head": "31eb7c9516fe72aa6e62fae4171cdff2eb0bfe95",
+      "base": "feat/ep65-dual-flow-20261018",
+      "merge_base": "5f547e617a38854865541d7b12de9636d24ee902",
+      "ancestor": false,
+      "files_count": 5,
+      "same_blob_count": 0,
+      "different_blob_count": 2,
+      "absent_from_release_count": 3,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "舊 EP65 writer cap 的3個專屬檔不存在；單一 app 路線不再用該 writer。原上限負件保留，不藉新票重啟。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/vm-runtime-manifest.json"
+      ],
+      "sample_absent": [
+        "podcast/tools/ep65-writer-cap.test.mjs",
+        "podcast/tools/ep65-writer-lock.mjs",
+        "podcast/tools/ep65-writer-stream.test.mjs"
+      ]
+    },
+    {
+      "number": 25,
+      "title": "fix(podcast): resume accepted candidate adoption after busy guard",
+      "head": "19e3063630e2f19af26af8329ef1dd039d745652",
+      "base": "fix/p3-ledger-writer-cap-r34-20261018",
+      "merge_base": "31eb7c9516fe72aa6e62fae4171cdff2eb0bfe95",
+      "ancestor": false,
+      "files_count": 3,
+      "same_blob_count": 0,
+      "different_blob_count": 1,
+      "absent_from_release_count": 2,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "舊 ep65-candidate-review 兩檔不存在；V3 tick 重試未 ack selection 是新契約，不把它冒作舊 accepted adoption 的 native 修復。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "deploy/vm-runtime-manifest.json"
+      ],
+      "sample_absent": [
+        "podcast/tools/ep65-candidate-review.mjs",
+        "podcast/tools/ep65-candidate-review.test.mjs"
+      ]
+    },
+    {
+      "number": 26,
+      "title": "test(friday): 將固定部署工具與完整交易接上專用 CI",
+      "head": "5e5f82dcb396ff459150c66415a5b588d6b8be5b",
+      "base": "feat/friday-cards-2200-20261018",
+      "merge_base": "34975bbb20804c9361b7a5755c6038eedb55b50c",
+      "ancestor": false,
+      "files_count": 34,
+      "same_blob_count": 0,
+      "different_blob_count": 0,
+      "absent_from_release_count": 34,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "34個 Friday operator 固定工具路徑全不在 release；synthetic/nativeAllowed:false 舊證不升格。保原交易門，不重建第二部署工具。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [],
+      "sample_absent": [
+        ".github/workflows/friday-operator-ci.yml",
+        "scripts/friday-operator/.gitattributes",
+        "scripts/friday-operator/.gitignore"
+      ]
+    },
+    {
+      "number": 27,
+      "title": "修復週五圖卡結算與通知／狀態頁回執接線",
+      "head": "b82328dcc8e22dd71046648e3d664c2ceed3339d",
+      "base": "feat/friday-cards-2200-20261018",
+      "merge_base": "34975bbb20804c9361b7a5755c6038eedb55b50c",
+      "ancestor": false,
+      "files_count": 9,
+      "same_blob_count": 0,
+      "different_blob_count": 4,
+      "absent_from_release_count": 5,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "舊 Friday policy/通知9檔中5檔缺；新供料／卡片收件不代 MISSED 結算與通知 native 原件，接 W06/W07。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "deploy/vm-runtime-manifest.json",
+        "package.json",
+        "podcast/tools/lib/production-notify.mjs"
+      ],
+      "sample_absent": [
+        "podcast/tools/lib/friday-cards-policy.mjs",
+        "podcast/tools/lib/friday-runtime-import-closure.test.mjs",
+        "podcast/tools/lib/production-ops-friday-receipts.test.mjs"
+      ]
+    },
+    {
+      "number": 28,
+      "title": "修正 EP65 CI：真原件回歸與隔離瀏覽器",
+      "head": "4a382a4177ac8f6f46271d097c2afa2fd08f2a28",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "5898b04c37b75b44c26a50d24022868fcca367ac",
+      "ancestor": false,
+      "files_count": 285,
+      "same_blob_count": 0,
+      "different_blob_count": 48,
+      "absent_from_release_count": 237,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "EP65 專CI舊整合；237路徑缺且 head非祖先。其已驗 CI 留歷史，不代本輪 tree，也不重合舊雙臂。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/vm-runtime-manifest.json",
+        "package.json"
+      ],
+      "sample_absent": [
+        "docs/ep65-cloud-audit.md",
+        "docs/ep65-dual-flow-contract.md",
+        "docs/ep65-r5-source-contract.md"
+      ]
+    },
+    {
+      "number": 29,
+      "title": "修正 P3 Friday 原生邊界與 CI 驗證流程",
+      "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "0fc991e5bb5d517f790adc12b54345b51a86b205",
+      "ancestor": false,
+      "files_count": 3130,
+      "same_blob_count": 1,
+      "different_blob_count": 88,
+      "absent_from_release_count": 3041,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "原生邊界舊大stack；Git完整枚舉3130檔（GitHub files API有3000上限），3041路徑缺。B3 native負件保留，與新V3部署分帳。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/podcast-local.production.example.json",
+        "deploy/systemd-user-formal/jcv-podcast-biaotai-preview.timer"
+      ],
+      "sample_absent": [
+        ".github/workflows/friday-operator-ci.yml",
+        ".superpowers/sdd/2026-10-20-p3-completion/progress.md",
+        "deploy/systemd-user-formal/jcv-podcast-friday-cards-deadline.timer"
+      ]
+    },
+    {
+      "number": 31,
+      "title": "deploy prep: 將 FinMind 研究 guard 疊在正式 EP64 head",
+      "head": "5b0d8c236f66f3c408fce7d4acc3dc105a8f8db4",
+      "base": "fix/ep64-cards-r7-20261018",
+      "merge_base": "05e80e06458efb78c07e17915358c9bf1606d606",
+      "ancestor": false,
+      "files_count": 18,
+      "same_blob_count": 3,
+      "different_blob_count": 15,
+      "absent_from_release_count": 0,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "18路徑均存在但15個blob不同；FinMind guard 語意未逐hunk簽等價，不能關。既有受保護research pin仍由原owner按11/06期限維護，G10不改來源。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "podcast/ep37/collect-post-close-data.mjs",
+        "podcast/ep39/collect-weekly-scorecard-data.mjs",
+        "podcast/ep58/每週台股大小事/fetch-sources.mjs"
+      ],
+      "sample_absent": []
+    },
+    {
+      "number": 32,
+      "title": "Podcast 研究供料、寫稿規範與 EP66 交付（CI 未通過）",
+      "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+      "base": "p3/b3-r2-completion-20261022",
+      "merge_base": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+      "ancestor": false,
+      "files_count": 3279,
+      "same_blob_count": 1,
+      "different_blob_count": 37,
+      "absent_from_release_count": 3241,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "擱置",
+      "reason": "舊研究／EP66與系統整合；Git完整枚舉3279檔，3241路徑缺。原CI未通過／未採source保原；EP66實物已交不能代整包接受。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/vm-runtime-manifest.json",
+        "docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md"
+      ],
+      "sample_absent": [
+        "cloud/EP66-U32-GTC-pi-research/U34-U35-addendum.md",
+        "cloud/EP66-U32-GTC-pi-research/U34-U35-manifest.json",
+        "cloud/EP66-U32-GTC-pi-research/airan-official-visible-text.md"
+      ]
+    },
+    {
+      "number": 39,
+      "title": "feat(ci): P3 兩條平行 ephemeral slots（source only）",
+      "head": "e1dee9d3a5b36511324ab3508668ebb7fb7e537a",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "b52c2678c6c0af8c90965b171e76f62cd4f7913c",
+      "ancestor": false,
+      "files_count": 8,
+      "same_blob_count": 0,
+      "different_blob_count": 5,
+      "absent_from_release_count": 3,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "仍需要",
+      "reason": "e1dee9d3 的 per-job scratch窄修未native裝驗；雙slot原驗收已回v0，P2 boot卡點、v2真job、C3及六原生樣本仍缺，見R27專表。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "scripts/ci/p3-guest.py",
+        "scripts/ci/p3-install.sh",
+        "scripts/ci/p3-register.sh"
+      ],
+      "sample_absent": [
+        "scripts/ci/fixtures/p3-idle-native-20261029.json",
+        "scripts/ci/jcv-p3-ci-runner@.service",
+        "scripts/ci/test_p3_native_memory.py"
+      ]
+    },
+    {
+      "number": 43,
+      "title": "feat: Skill 0.6.0 三稿機器 ID 清單",
+      "head": "89e9b1b98b7cef281c77dd5b10144bc87b0bb6e8",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "ec1dafba094b3c1122506549183f53b1c238d977",
+      "ancestor": false,
+      "files_count": 2,
+      "same_blob_count": 0,
+      "different_blob_count": 1,
+      "absent_from_release_count": 1,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "可關單",
+      "reason": "非祖先；逐核現行 Skill0.8.0路由＋method/delivery-contract 的 delivery.json 三個互異ID／數值r／same-r，已承接0.6.0 source契約。舊Notion由程式寫的責任依R074退出；關單不證app安裝／真四檔producer。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "podcast/skills/desktop-writer/SKILL.md"
+      ],
+      "sample_absent": [
+        "podcast/skills/desktop-writer/references/delivery-contract.md"
+      ]
+    },
+    {
+      "number": 46,
+      "title": "feat: 正式候選接件 CLI 與原 bytes 交付",
+      "head": "80702b0a122f121eb047ba290f3b54fce7faca8d",
+      "base": "feat/p3-discover-drive-deliveries",
+      "merge_base": "06608e851d95a5b06a0ae2c29c4a0ee838198767",
+      "ancestor": true,
+      "files_count": 3,
+      "same_blob_count": 0,
+      "different_blob_count": 3,
+      "absent_from_release_count": 0,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "可關單",
+      "reason": "head為release祖先；receive CLI/consumer已在，3檔後續均演進。#53／#77正式三原檔dryrun為傳輸補證，canonical採用及Notion仍另驗。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "podcast/tools/drive-candidate-delivery.test.mjs",
+        "podcast/tools/lib/drive-candidate-delivery.mjs",
+        "podcast/tools/run-drive-candidate-delivery.mjs"
+      ],
+      "sample_absent": []
+    },
+    {
+      "number": 47,
+      "title": "feat(podcast): add read-only candidate recording diagnostics",
+      "head": "5c9acf1e41ca99983d22e763d7f6759cbd44d064",
+      "base": "feat/p3-formal-candidate-delivery",
+      "merge_base": "80702b0a122f121eb047ba290f3b54fce7faca8d",
+      "ancestor": true,
+      "files_count": 3,
+      "same_blob_count": 0,
+      "different_blob_count": 3,
+      "absent_from_release_count": 0,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "可關單",
+      "reason": "head為release祖先；唯讀diagnostics已承接，3檔均有後續改版。當輪sourceVersion不能代Notion版本或完整可錄。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "podcast/tools/drive-candidate-delivery.test.mjs",
+        "podcast/tools/drive-candidate-diagnostics.test.mjs",
+        "podcast/tools/lib/drive-candidate-diagnostics.mjs"
+      ],
+      "sample_absent": []
+    },
+    {
+      "number": 48,
+      "title": "feat: 同頁候選換稿與 managed 正文保護",
+      "head": "cbee07dac251b295e9c7f0626362c33e281e6e27",
+      "base": "feat/p3-formal-candidate-delivery",
+      "merge_base": "80702b0a122f121eb047ba290f3b54fce7faca8d",
+      "ancestor": true,
+      "files_count": 2,
+      "same_blob_count": 0,
+      "different_blob_count": 0,
+      "absent_from_release_count": 2,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "可關單",
+      "reason": "head為release祖先，但兩個程式Notion檔已被刪除；這是R074明定由Claude app寫節目頁後退休，非Notion新路徑到端已全驗。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [],
+      "sample_absent": [
+        "podcast/tools/drive-candidate-notion.test.mjs",
+        "podcast/tools/lib/drive-candidate-notion.mjs"
+      ]
+    },
+    {
+      "number": 50,
+      "title": "feat(podcast): prepare native receive adapter and pinned production trigger",
+      "head": "dba4c4230cc351bcc2820a521eca7a90f8963ecd",
+      "base": "feat/p3-receive-chain-integration",
+      "merge_base": "585e88cf513b72292eb7bec48d6feedf1b8096db",
+      "ancestor": true,
+      "files_count": 15,
+      "same_blob_count": 5,
+      "different_blob_count": 10,
+      "absent_from_release_count": 0,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "可關單",
+      "reason": "head為release祖先，15檔中5個blob仍exact、10個已演進；adapter→tick／正式contract／units已沿#53/#77落地，原r3/r4回退保留。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        ".github/workflows/podcast-ci.yml",
+        "deploy/drive-candidate-runtime.production.json",
+        "deploy/systemd-user-formal/jcv-podcast-drive-receive.timer"
+      ],
+      "sample_absent": []
+    },
+    {
+      "number": 52,
+      "title": "docs(podcast): V3-01 owner ruling and desktop writer Skill 0.7.0",
+      "head": "6bd3fee17935b21d19c44c55fa15005281a7c54c",
+      "base": "hotfix/ep68-typhoon-closure-20261030",
+      "merge_base": "944525ba911e8a271a12bb8dcdaa5c514b2d913a",
+      "ancestor": true,
+      "files_count": 9,
+      "same_blob_count": 2,
+      "different_blob_count": 5,
+      "absent_from_release_count": 2,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "可關單",
+      "reason": "head為release祖先；9檔中2個exact、5個演進、兩個舊references移除；Skill0.7已由0.8薄殼＋method取代，既有裁示未重問。安裝證據由R25。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "podcast/decisions/owner-rulings.jsonl"
+      ],
+      "sample_absent": [
+        "podcast/skills/desktop-writer/references/delivery-contract.md",
+        "podcast/skills/desktop-writer/references/source-manifest.json"
+      ]
+    },
+    {
+      "number": 54,
+      "title": "feat(podcast): guarded Wednesday and Friday Drive feed source",
+      "head": "67bb1787f0091654c8c20ec64a0d44ab06e8c5ee",
+      "base": "feat/ep68-drive-agent-route",
+      "merge_base": "dae93a3790fd488d6e0d02c8ef955017de0ed371",
+      "ancestor": true,
+      "files_count": 12,
+      "same_blob_count": 2,
+      "different_blob_count": 10,
+      "absent_from_release_count": 0,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "可關單",
+      "reason": "head為release祖先；12檔中2個exact、10個演進，feed安裝有Codex70完成收據。自然slot／版本pin缺口仍R10/W03，關舊source票不結自然驗收。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [
+        "deploy/briefs/podcast-drive-feed.md",
+        "docs/runbooks/podcast-drive-recurring-flow.md",
+        "podcast/tools/drive-cycle.py"
+      ],
+      "sample_absent": []
+    },
+    {
+      "number": 55,
+      "title": "V3-04: structured scorecard source handoff",
+      "head": "c02cfad89a0691656a0589786389eadb905e13a2",
+      "base": "fix/p3-v3-03-calendar",
+      "merge_base": "8f6f1d1da7b42afde4519f4d2821d6609a8ff6ed",
+      "ancestor": true,
+      "files_count": 6,
+      "same_blob_count": 6,
+      "different_blob_count": 0,
+      "absent_from_release_count": 0,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "可關單",
+      "reason": "head為release祖先，6檔blob全exact；scorecard-source schema／export／verify沿用。實際EP70開獎與週資料仍W05/W06。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [],
+      "sample_absent": []
+    },
+    {
+      "number": 70,
+      "title": "docs: 策略連續性稽核與 EP60 history 恢復缺件方案",
+      "head": "70a4a32afa8110b77261b7e3d0b6dccf9fba4451",
+      "base": "release/p3-drive-flow-v3",
+      "merge_base": "2931452abbde90ee13b2c3ba5495e3eefca1402b",
+      "ancestor": false,
+      "files_count": 8,
+      "same_blob_count": 0,
+      "different_blob_count": 0,
+      "absent_from_release_count": 8,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "仍需要",
+      "reason": "8份稽核／策略與歷史修復設計均未入release；R18/R19由策略與歷史owner接，patch WITHHELD不當可套用修復。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [],
+      "sample_absent": [
+        "podcast/review/ep60-history-continuity-2026-10-31/ep60-history-restore.patch",
+        "podcast/review/ep60-history-continuity-2026-10-31/recovery-design.md",
+        "podcast/review/ep60-history-continuity-2026-10-31/source-audit.json"
+      ]
+    },
+    {
+      "number": 82,
+      "title": "feat(skills): Claude App 個股／族群完整研究 skill",
+      "head": "ade7dbe9bbe470c56c7be2573acacab2b2c2687d",
+      "base": "migration/podcast-standalone-20261007",
+      "merge_base": "778366f6542e4f759d7a29353ae8c9b2c064d5d7",
+      "ancestor": false,
+      "files_count": 27,
+      "same_blob_count": 0,
+      "different_blob_count": 0,
+      "absent_from_release_count": 27,
+      "deleted_in_pr_but_in_release_count": 0,
+      "suggestion": "仍需要",
+      "reason": "27路徑未入release；研究skills包已交不代App安裝／env_check／PDF fallback，續R20/O04，由G8審。",
+      "local_full_comparison": "/home/chenkuichen/app/jcv-podcast/.tmp/lanes-20261102/g10-old-pr-map/pr-comparison-full.json",
+      "sample_different": [],
+      "sample_absent": [
+        "podcast/skills/research-reports/.gitignore",
+        "podcast/skills/research-reports/README.md",
+        "podcast/skills/research-reports/build_zips.py"
+      ],
+      "r20_followup": {
+        "recorded_at": "2026-11-02(Mon) 03:53:12 +0800",
+        "owner": "G8",
+        "replacement_pr": 92,
+        "decision": "PR82 is superseded by PR92; do not merge PR82. PR92 keeps its own exact-SHA review and CI gate. O04 remains manual install.",
+        "authority": "https://github.com/qw2811569/jcv-podcast/pull/92#issuecomment-6562875206"
+      }
+    }
+  ],
+  "legacy_73": [
+    {
+      "id": 1,
+      "title": "T86無資料寫進快取後永久命中",
+      "original_status": "已驗證",
+      "v3_disposition": "保留歷史已驗",
+      "existing_counterpart": "T86缺值快取原窄驗保留；新每週四榜另R14",
+      "remaining_and_owner": "資料owner另驗週產物，不把cache已驗延伸成週榜完成",
+      "evidence_keys": [
+        "L0",
+        "V4"
+      ],
+      "original_native_gates": [
+        "PRESERVE"
+      ],
+      "original_C_packages": [
+        "C02",
+        "C03",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 2,
+      "title": "author用窗後缺受控補寫入口",
+      "original_status": "已部署待驗證",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "程式author受控補寫由單一app寫稿接替",
+      "remaining_and_owner": "app同r修訂與本人採用由R25/W07；不重啟舊author",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "PRIVATE_APP"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C12",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 3,
+      "title": "staged稿改版後Notion無安全重同步",
+      "original_status": "已部署待驗證",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "R074後Notion節目頁由app更新",
+      "remaining_and_owner": "同頁受管正文與尾區保全、未知先讀回仍R25/W07",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "BINDING_ASR_NOTION"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 4,
+      "title": "author transaction使獨立研究卡及全卡接續互卡",
+      "original_status": "待部署",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "DT1備料／app內容／DT3收件分工，圖卡不當三稿阻擋",
+      "remaining_and_owner": "R12/R13補真card-data往返；不代舊transaction全部native",
+      "evidence_keys": [
+        "V0",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C11",
+        "C12",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 5,
+      "title": "休市checkpoint與公告句可帶交易反應漏網",
+      "original_status": "待部署",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "現行drive-cycle按日曆slot，舊checkpoint語意另保",
+      "remaining_and_owner": "日曆owner逐核休市公告原正反例；slot成功不代checkpoint",
+      "evidence_keys": [
+        "V0",
+        "L1"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C02",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 6,
+      "title": "lane故障告警及Telegram通知TIMEOUT",
+      "original_status": "待部署",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "lane-health與production-notify仍為既有工具",
+      "remaining_and_owner": "R01修source誤報、R04盤unit；Telegram到端另W07",
+      "evidence_keys": [
+        "V4",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C12",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 7,
+      "title": "postclose首跑早於官方齊料且重試不足",
+      "original_status": "待部署",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "postclose供料與wait-drive-session保留",
+      "remaining_and_owner": "官方齊料／首跑重試與自然W03逐收據；不以timer active結案",
+      "evidence_keys": [
+        "V0",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C02",
+        "C12",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 8,
+      "title": "首輪驗收工具Python3.10不接受terminal Z",
+      "original_status": "已驗證",
+      "v3_disposition": "保留歷史已驗",
+      "existing_counterpart": "Python3.10 terminal Z原工具窄驗保留",
+      "remaining_and_owner": "日期解析工具歷史驗收，不延伸為本版完整CI",
+      "evidence_keys": [
+        "L0"
+      ],
+      "original_native_gates": [
+        "PRESERVE"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 9,
+      "title": "同集公司組合與論點重播未受全稿gate約束",
+      "original_status": "已部署待驗證",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "editorial-method全稿重複規則／script-repetition仍有覆蓋限制",
+      "remaining_and_owner": "app原稿＋自審＋原件互審，語意重播不能只靠機械PASS",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "PRIVATE_APP"
+      ],
+      "original_C_packages": [
+        "C06",
+        "C09",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 10,
+      "title": "Firstory存證被多份圖卡分類器誤判",
+      "original_status": "已部署待驗證",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "Firstory存證是歷史材料；V3三稿收件不掃成carousel",
+      "remaining_and_owner": "EP64 classifier／五gate仍舊負件；R16核合法舊登記",
+      "evidence_keys": [
+        "L1",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "BINDING_ASR_NOTION",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 11,
+      "title": "宣告路徑藏卡、VOICE-05舊manifest失配與forecast四項BLOCK",
+      "original_status": "已部署待驗證",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "新app-card-rules供卡型規範、原凍結圖件保留",
+      "remaining_and_owner": "藏卡／VOICE／forecast子項逐驗，R16/L6不可用模板代簽",
+      "evidence_keys": [
+        "V0",
+        "L1"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "BINDING_ASR_NOTION",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C05",
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 12,
+      "title": "錄後全新圖卡scope無baseline，binding無法接受",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "新app出圖與card-data交件不自動改錄音binding",
+      "remaining_and_owner": "原音訊＋新scope合法adaptation仍由binding owner收原件",
+      "evidence_keys": [
+        "L1",
+        "V0"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "BINDING_ASR_NOTION",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 13,
+      "title": "ASR開場缺口、越界幻覺與候選尚未升格",
+      "original_status": "施工中",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "ASR／音訊候選沿既有authority，不因三稿收件自動升格",
+      "remaining_and_owner": "本人聽校與合法binding／同頁採用原件待音稿owner",
+      "evidence_keys": [
+        "L1",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "BINDING_ASR_NOTION",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C09",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 14,
+      "title": "CASH文案、縮圖負號、字型及價格窗呈現",
+      "original_status": "施工中",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "card-kit模板／五字型23份raw交付已做",
+      "remaining_and_owner": "CASH／負號／價格窗及真card-data成品逐張驗，R12/R13/W06",
+      "evidence_keys": [
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "BINDING_ASR_NOTION",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C10",
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 15,
+      "title": "hosted CI用罄且P3缺獨立fallback runner",
+      "original_status": "已驗證",
+      "v3_disposition": "保留歷史已驗",
+      "existing_counterpart": "P3專用fallback runner歷史窄驗保留",
+      "remaining_and_owner": "不代#39兩slot或當輪完整CI",
+      "evidence_keys": [
+        "L0",
+        "C0"
+      ],
+      "original_native_gates": [
+        "PRESERVE"
+      ],
+      "original_C_packages": [
+        "C13",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 16,
+      "title": "依本人裁示移除發稿時序審查並恢復正式計分",
+      "original_status": "已部署待驗證",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "R065及EP66／EP68入帳有真收據",
+      "remaining_and_owner": "原EP64分母與時序子驗收留存；R16/O02、W05/W06分帳",
+      "evidence_keys": [
+        "V3",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "BINDING_ASR_NOTION",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C05",
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 17,
+      "title": "週五三組圖卡22:00交付與21:00卡點告警",
+      "original_status": "施工中",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "三組卡由app設計／出圖，VM沿模板與收件",
+      "remaining_and_owner": "R12/R13、真週五21/22告警與手機W06/W07仍欠",
+      "evidence_keys": [
+        "V0",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C11",
+        "C12",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 18,
+      "title": "手機編輯全文、三組圖卡與按鈕用途；正式flow接線仍缺",
+      "original_status": "施工中",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "EP65雙候選手機adapter不再是V3寫稿入口",
+      "remaining_and_owner": "新app手機／通知／本人採用仍W07；P2舊安全門不抹除",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "P2_NATIVE",
+        "STAGING_UI"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 19,
+      "title": "gcloud失效使CI停止，提前告警不足且錯稱runner21可用",
+      "original_status": "未開始",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "專CI／launcher沿既有環境入口，失效帳號與runner分開判",
+      "remaining_and_owner": "CI/P2 owner補真故障告警到端，不由網站成功代證",
+      "evidence_keys": [
+        "C0",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C01",
+        "C12",
+        "C13",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 20,
+      "title": "P3 Codex capacity中斷未被既有retry/resume涵蓋",
+      "original_status": "未開始",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "drive-cycle僅pre-execution at-capacity且無item才換模型",
+      "remaining_and_owner": "真中斷／UNKNOWN恢復仍需原receipt；不重置source額度",
+      "evidence_keys": [
+        "V0"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C01",
+        "C12",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 21,
+      "title": "共用頁autosync被收據來源symlink擋住，兩端revision漂移",
+      "original_status": "已驗證",
+      "v3_disposition": "保留歷史已驗",
+      "existing_counterpart": "shared-context autosync歷史窄驗保留，本輪rev121 check PASS",
+      "remaining_and_owner": "本輪沒有環境變更或重新驗全部VM",
+      "evidence_keys": [
+        "L0",
+        "C0"
+      ],
+      "original_native_gates": [
+        "PRESERVE"
+      ],
+      "original_C_packages": [
+        "C13",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 22,
+      "title": "EP65診斷收據缺內容SHA／失敗run時序綁定，native_read_verified語意過強",
+      "original_status": "待部署",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "V3 consumer以三稿SHA／sourceVersion產唯讀診斷",
+      "remaining_and_owner": "舊EP65失敗run綁定未逐native重驗，舊native_read_verified不搬用",
+      "evidence_keys": [
+        "V0",
+        "V1"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 23,
+      "title": "EP65分發收據缺provider身分，fake與live上傳證據無法區分",
+      "original_status": "待部署",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "receive明列CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED／DRYRUN_TRANSPORT_ONLY",
+      "remaining_and_owner": "Codex68真dryrun只證transport；同r producer／app provenance R25/W07",
+      "evidence_keys": [
+        "V0",
+        "V1",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "PRIVATE_APP"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 24,
+      "title": "EP65分發output guard只保護執行樹，換worktree可指向canonical",
+      "original_status": "待部署",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "candidateRoot／podcastDir重疊檢查取代舊分發入口",
+      "remaining_and_owner": "舊跨worktree guard未由新路徑自動補native，workspace owner核實",
+      "evidence_keys": [
+        "V0",
+        "L1"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 25,
+      "title": "Claude app尚缺從真凍結包到可讀原料的已驗證入口",
+      "original_status": "施工中",
+      "v3_disposition": "新路徑已履行（傳輸窄範圍）",
+      "existing_counterpart": "DT1／method／DT3已有程式與真三原件SHA讀回",
+      "remaining_and_owner": "只承認已讀原料／三稿傳輸；新自然feed、四檔producer及採用R25/W03/W07",
+      "evidence_keys": [
+        "V0",
+        "V1",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "PRIVATE_APP"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 26,
+      "title": "只改EP65 review交付物時CI不觸發",
+      "original_status": "待部署",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "本版CI觸發與required gates由現行workflow定義",
+      "remaining_and_owner": "L6-CI-CONTRACT/G13核review-only檔案該不該觸發，不沿舊EP65假設",
+      "evidence_keys": [
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE"
+      ],
+      "original_C_packages": [
+        "C13",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 27,
+      "title": "EP65手動採用未保存current receipt，Notion同步永久缺件",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "receive-only不呼叫舊EP65 confirm→程式Notion",
+      "remaining_and_owner": "app同r頁面回單由R25/W07；零Notion呼叫不代頁面成功",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "BINDING_ASR_NOTION"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 28,
+      "title": "EP65 rollback未撤銷採用權威，舊confirm可重觸Notion",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊adoption rollback／confirm程式Notion退出V3",
+      "remaining_and_owner": "原rollback權威負件保留；app未知寫入讀回由R25",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "BINDING_ASR_NOTION"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 29,
+      "title": "production lock漏登EP65活writer，誤報持有者已死",
+      "original_status": "待部署",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "正式receive lock＋consumer production lock沿既有guard",
+      "remaining_and_owner": "舊EP65活writer分類不能借新lock簽完，正式owner分開核",
+      "evidence_keys": [
+        "V0",
+        "V1"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C12",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 30,
+      "title": "EP65雙候選真互審缺producer，prearm攔住唯一既有入口",
+      "original_status": "待審",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "雙候選互審producer／prearm不再是單一app製稿路徑",
+      "remaining_and_owner": "新三稿candidate-review仍須真同r原件R25/W07",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "PRIVATE_APP"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 31,
+      "title": "合法PROMOTED退休preimage後，reviewed-repair resume仍誤拒來源",
+      "original_status": "已部署待驗證",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "舊PROMOTED退休resume專屬EP64 repair",
+      "remaining_and_owner": "保R6 STOP；R16/O02核相容，不藉新候選收件重試",
+      "evidence_keys": [
+        "L1",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "BINDING_ASR_NOTION",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 32,
+      "title": "手機未存稿仍可render/focus，自己把buffer變stale後不能儲存",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊手機render/focus頁不用於V3正文編輯",
+      "remaining_and_owner": "新app未存稿／修訂與採用證據由R25/W07；舊缺陷不改已驗",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "P2_NATIVE",
+        "STAGING_UI"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 33,
+      "title": "雙斜線URL可繞過手機頁登入外殼與CSP",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊手機HTTP/CSP路由由P2 owner保留",
+      "remaining_and_owner": "V3不提供該頁不能證雙斜線URL修復；P2若復用須原正反例",
+      "evidence_keys": [
+        "L1",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "P2_NATIVE",
+        "STAGING_UI"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 34,
+      "title": "NOT_RENDERED佔位卡仍載壞圖與422原圖頁",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊NOT_RENDERED手機佔位頁不作V3圖卡交付",
+      "remaining_and_owner": "R13真HTML/PNG／手機實看另驗；不把無此頁當舊422已修",
+      "evidence_keys": [
+        "V4",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "P2_NATIVE",
+        "STAGING_UI"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 35,
+      "title": "Code自有review投影寫入與記帳間崩潰，r1永久409",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "Code managed review projection改為app自審原稿",
+      "remaining_and_owner": "新receive原件落盤／ack恢復需真故障證據；R25/W04",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 36,
+      "title": "已審候選pure-gate重試漏核完整managed review SHA",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊accepted pure-gate改為V3三原稿sourceVersion診斷",
+      "remaining_and_owner": "沒有舊managed review採用SHA全鏈native簽字",
+      "evidence_keys": [
+        "V0",
+        "L1"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 37,
+      "title": "Skill0.4正式封包被intake舊版及method-map契約拒絕",
+      "original_status": "待部署",
+      "v3_disposition": "新路徑已履行（source契約）",
+      "existing_counterpart": "Skill0.8薄殼讀三份帶版本method；delivery.json取代舊0.4 intake",
+      "remaining_and_owner": "source契約已換，不宣稱app裝版；R25/O04與自然W03分驗",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "PRIVATE_APP"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 38,
+      "title": "凍結方法與Skill只比交集，漏方法仍可收候選",
+      "original_status": "待部署",
+      "v3_disposition": "新路徑已履行（source契約）",
+      "existing_counterpart": "薄殼要求三method唯一完整＋version/source_commit/SHA；producer不再比舊交集",
+      "remaining_and_owner": "自然feed送對版本仍R10/W03、app安裝R25；舊交集缺陷凍結非改綠",
+      "evidence_keys": [
+        "V0",
+        "V4",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "PRIVATE_APP"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 39,
+      "title": "durable已提交但目錄未建立，recovery誤恢復十timer",
+      "original_status": "已驗證",
+      "v3_disposition": "保留歷史已驗",
+      "existing_counterpart": "durable提交恢復十timer原operator窄驗保留",
+      "remaining_and_owner": "與PR #39兩slot是不同編號空間，不相互代證",
+      "evidence_keys": [
+        "L0"
+      ],
+      "original_native_gates": [
+        "PRESERVE"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 40,
+      "title": "outer hold記target HEAD，restore卻要求oldHead無法還原",
+      "original_status": "已驗證",
+      "v3_disposition": "保留歷史已驗",
+      "existing_counterpart": "outer hold/restore HEAD原窄驗保留",
+      "remaining_and_owner": "新正式部署以自己的rollback receipt驗收",
+      "evidence_keys": [
+        "L0",
+        "V2"
+      ],
+      "original_native_gates": [
+        "PRESERVE"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 41,
+      "title": "候選已落盤但state未存時register錯回NOOP，假200後永久stale",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊EP65 register EXACT_NOOP不作V3候選註冊",
+      "remaining_and_owner": "新discover保存原稿／ack重試需同r故障原件，W04",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 42,
+      "title": "context換版後exact r0重登409，delivery誤報author capture BLOCKED",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊context r0重登author capture改為獨立cards/rN與稿rN",
+      "remaining_and_owner": "V3不同輪不覆寫，仍須真producer同r，R25/W07",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 43,
+      "title": "候選檔rename前崩潰遺留tmp，合法重試永久409",
+      "original_status": "待審",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊EP65候選rename tmp不再走該註冊入口",
+      "remaining_and_owner": "新receive中斷恢復不可由舊局部測試代證，W04",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 44,
+      "title": "同版HTML/Chrome/fonts在正式重繪PNG不等核准封包，exact gate中止",
+      "original_status": "已驗證",
+      "v3_disposition": "保留歷史已驗",
+      "existing_counterpart": "正式重繪與核准圖PNG不等時exact gate中止原窄驗保留",
+      "remaining_and_owner": "EP66原PNG不可repo重算；新R13重出不得冒稱同圖exact",
+      "evidence_keys": [
+        "L0",
+        "V4"
+      ],
+      "original_native_gates": [
+        "PRESERVE"
+      ],
+      "original_C_packages": [
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 45,
+      "title": "合法4–16MiB PDF通過reading卻在A末端pin被4MiB上限誤擋",
+      "original_status": "待部署",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "V3 feed有每檔32MiB／總量界線；舊A末端pin不作新入口",
+      "remaining_and_owner": "仍缺合法4–16MiB原件穿越新完整鏈native；不要拿273B canary代證",
+      "evidence_keys": [
+        "V0",
+        "L1"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 46,
+      "title": "新run-only operator可沿用未含當版來源的舊R2 gates",
+      "original_status": "已驗證",
+      "v3_disposition": "保留歷史已驗",
+      "existing_counterpart": "run-only operator不能沿舊gate的原窄驗保留",
+      "remaining_and_owner": "不授權重用過期descriptor執行O03",
+      "evidence_keys": [
+        "L0",
+        "C1"
+      ],
+      "original_native_gates": [
+        "PRESERVE"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 47,
+      "title": "run-only正式流程缺新plan與descriptor的受審追加入口",
+      "original_status": "已驗證",
+      "v3_disposition": "保留歷史已驗",
+      "existing_counterpart": "新plan／descriptor受審追加入口原窄驗保留",
+      "remaining_and_owner": "未來O03封新head與operator再審，原額度不重置",
+      "evidence_keys": [
+        "L0",
+        "C1"
+      ],
+      "original_native_gates": [
+        "PRESERVE"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 48,
+      "title": "provider binary 64MiB上限拒絕已下載rclone，分發constructor無法開始",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "原rclone分發constructor已由native Apps transport取代",
+      "remaining_and_owner": "不以繞開binary證舊64MiB bug已修；新transport上限依原件",
+      "evidence_keys": [
+        "V0",
+        "V1"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "PRIVATE_APP"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 49,
+      "title": "手機圖卡preview只驗producer SHA格式，替代producer與legacy可通過",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊手機producer preview SHA不作V3出圖真實性證據",
+      "remaining_and_owner": "R13封輸入／輸出SHA，公開圖核實R11/R17，手機W07",
+      "evidence_keys": [
+        "V4",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "P2_NATIVE",
+        "STAGING_UI"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 50,
+      "title": "正式無像素decoder，舊RGBA收據與file bytes fallback不可比而卡scope",
+      "original_status": "施工中",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "舊正式decoder／scope原件不由card-kit替代",
+      "remaining_and_owner": "EP64 release recovery與像素驗證仍需binding／圖卡owner",
+      "evidence_keys": [
+        "L1",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "BINDING_ASR_NOTION",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 51,
+      "title": "錯送author r1先落不可變capture，污染後續合法r0/r1",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊author r1 capture不再作新app交稿入口",
+      "remaining_and_owner": "V3 rN不可覆寫，真同r producer回單由R25",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "PRIVATE_APP"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 52,
+      "title": "weekly更正決議可從凍結包外sandbox混入圖卡",
+      "original_status": "待部署",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "R065計分及forecast原件仍受凍結契約",
+      "remaining_and_owner": "週更更正不得sandbox混入；策略owner接R18/L6歷史帳",
+      "evidence_keys": [
+        "L1",
+        "V3",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 53,
+      "title": "Friday雙審署名可與launcher provider互換而錯升格",
+      "original_status": "待部署",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "新candidate-review是app自審，不冒原Friday兩provider雙簽",
+      "remaining_and_owner": "原署名／launcher provenance gate未驗不綠，內容owner另收真審",
+      "evidence_keys": [
+        "L1",
+        "V0"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C01",
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 54,
+      "title": "Friday三組已完成仍被普通入口阻擋，隔日又退legacy路由",
+      "original_status": "待部署",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "V3完整三稿最大數值r由tick選；圖卡獨立",
+      "remaining_and_owner": "舊Friday完成→普通入口／隔日路由未逐證，新自然W04/W06",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C11",
+        "C12",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 55,
+      "title": "新writer收據內嵌近1MiB request超讀限，提交後永久卡住",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊EP65 writer內嵌request大收據不作V3原稿格式",
+      "remaining_and_owner": "新immutable原件與receipt成長上限另驗，不藉退出證修好",
+      "evidence_keys": [
+        "V0",
+        "L1"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 56,
+      "title": "FROZEN續接把失敗release簽核原件凍死，合法cap內補簽無入口",
+      "original_status": "施工中",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "原FROZEN／release雙審失敗原件保留",
+      "remaining_and_owner": "合法cap內補簽仍依原repair owner；R16不重置舊次數",
+      "evidence_keys": [
+        "L1",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "BINDING_ASR_NOTION",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 57,
+      "title": "P2專CI guardian fixture依賴已有session目錄，空HOME使前置磁碟檢查失敗",
+      "original_status": "待部署",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "P2 guardian空HOME磁碟fixture由P2 owner負責",
+      "remaining_and_owner": "新V3收稿與#39 boot均不能代P2 same-source/native CI",
+      "evidence_keys": [
+        "L1",
+        "C0"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "P2_NATIVE"
+      ],
+      "original_C_packages": [
+        "C13",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 58,
+      "title": "手機adapter detached子程序未接Bridge關機回收",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊手機detached adapter不是V3 app入口",
+      "remaining_and_owner": "P2若仍保留須shutdown/reap原件；W07新手機證據分帳",
+      "evidence_keys": [
+        "L1",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "P2_NATIVE",
+        "STAGING_UI"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C12",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 59,
+      "title": "FROZEN續接的finally自動還timer漏fresh writer/dirty/runtime核驗",
+      "original_status": "施工中",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "原FROZEN finally restore與fresh dirty/writer檢查保留",
+      "remaining_and_owner": "新部署完成收據只簽其範圍，不代舊finally所有故障窗",
+      "evidence_keys": [
+        "L1",
+        "V2"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "BINDING_ASR_NOTION",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 60,
+      "title": "writer收據正常累積超上限，下一合法操作永久409",
+      "original_status": "待部署",
+      "v3_disposition": "舊路徑凍結",
+      "existing_counterpart": "舊writer receipts累積409不作單一app製稿契約",
+      "remaining_and_owner": "原負件封存；V3候選receipt容量與復原若需另封具體票",
+      "evidence_keys": [
+        "L1",
+        "V0"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 61,
+      "title": "phase6部署入口漏驗aggregate與雙review的R6輪次及runAllowed",
+      "original_status": "施工中",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "原phase6 aggregate/R6/runAllowed native門保留",
+      "remaining_and_owner": "新正式v3d與EP66補章不是phase6完整交易證明",
+      "evidence_keys": [
+        "L1",
+        "V2"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "BINDING_ASR_NOTION",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 62,
+      "title": "futureFriday legacy成功呼叫漏用量欄位，下一筆永久UNSETTLED",
+      "original_status": "待部署",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "future-Friday usage／UNSETTLED仍原交易義務",
+      "remaining_and_owner": "W06真週五與收據usage另驗，不能借三稿source簽完",
+      "evidence_keys": [
+        "L1",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C07",
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 63,
+      "title": "companion凍結把合法取料失敗收據當必有raw，拒絕整包",
+      "original_status": "待部署",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "V3 packet保留missing/gaps，缺raw不補造",
+      "remaining_and_owner": "舊companion凍結失敗與自然partial仍需各自原件，W03/W04",
+      "evidence_keys": [
+        "V0",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C11",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 64,
+      "title": "compute-verdicts隔離fixture漏Friday新靜態閉包，專CI 36例在匯入前失敗",
+      "original_status": "待部署",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "舊compute-verdicts閉包修復只留歷史特定suite綠",
+      "remaining_and_owner": "現版仍有L6-FIXTURE-CLOSURE等負件，G11逐名修，不能抄舊1115綠",
+      "evidence_keys": [
+        "L1",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE"
+      ],
+      "original_C_packages": [
+        "C13",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 65,
+      "title": "部署adapter漏ignored碰撞預檢，ff覆寫或rollback刪除本機原件",
+      "original_status": "待審",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "ignored碰撞B3原native門與新部署receipt分帳",
+      "remaining_and_owner": "NATIVE_B3／FORMAL保留；未證新工具等價不關原73",
+      "evidence_keys": [
+        "L1",
+        "V2"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "NATIVE_B3",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 66,
+      "title": "部署Git runner繼承GIT環境，寫入偏離已驗physical root",
+      "original_status": "待審",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "physical Git root/GIT環境B3原native門保留",
+      "remaining_and_owner": "原root/protected/index證據由native owner收，不拿manifest exact代",
+      "evidence_keys": [
+        "L1",
+        "V2"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "NATIVE_B3",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 67,
+      "title": "候選互審accepted但採用中斷，後續tick只gate而永不接續零模型採用",
+      "original_status": "待部署",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "tick對未ack selection重試；DELIVERED只收原件、不再自動Notion",
+      "remaining_and_owner": "source恢復存在，舊accepted adoption未證；真slot W04與採用W07",
+      "evidence_keys": [
+        "V0",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "PRIVATE_APP"
+      ],
+      "original_C_packages": [
+        "C08",
+        "C12",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 68,
+      "title": "Friday coordinator的lease狀態回報不等於實際flock／marker所有權",
+      "original_status": "施工中",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "真flock/marker/Permit/Capture的B3門保留",
+      "remaining_and_owner": "未有原完整COMMITTED→RESTORED→RELEASED，不用mutex局部綠代",
+      "evidence_keys": [
+        "L1",
+        "V2"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "NATIVE_B3",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 69,
+      "title": "部署唯讀Git status仍執行repo-local clean filter，可產生寫入副作用",
+      "original_status": "施工中",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "repo-local clean filter副作用是原native安裝風險",
+      "remaining_and_owner": "舊Native6後續窄修與原REJECT分版本，完整真caller仍待證",
+      "evidence_keys": [
+        "L1",
+        "V2"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "NATIVE_B3",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 70,
+      "title": "部署後以planned index還原Git快取，會蓋掉新出現的外來staged內容並誤報成功",
+      "original_status": "施工中",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "foreign staged/index保全原門保留",
+      "remaining_and_owner": "新v3d部署完成不代原外來注入完整Capture／restore測例",
+      "evidence_keys": [
+        "L1",
+        "V2"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "NATIVE_B3",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 71,
+      "title": "rollback的update-index --refresh帶路徑會更新entries，刪檔時回滾失敗且外來未stage內容被擅自stage",
+      "original_status": "施工中",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "rollback update-index原外來內容保全門保留",
+      "remaining_and_owner": "未見原最終installed完整交易同版證，native owner接",
+      "evidence_keys": [
+        "L1",
+        "V2"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "NATIVE_B3",
+        "FORMAL"
+      ],
+      "original_C_packages": [
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 72,
+      "title": "Friday scope投影遺失主線漏發結算，圖卡通知漏掉MISSED語意",
+      "original_status": "待審",
+      "v3_disposition": "新路徑承接／仍欠證據",
+      "existing_counterpart": "structured scorecard供料在release，舊MISSED結算不等於該export",
+      "remaining_and_owner": "W06/策略owner核真漏發語意與通知原receipt",
+      "evidence_keys": [
+        "V0",
+        "V4"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C11",
+        "C12",
+        "C14"
+      ],
+      "old_status_changed": false
+    },
+    {
+      "id": 73,
+      "title": "Future Friday完成通知與ops圖卡顯示仍只指向legacy收據",
+      "original_status": "待審",
+      "v3_disposition": "仍欠證據",
+      "existing_counterpart": "新candidate state／公開stamp各有原件，非舊future-Friday完成通知",
+      "remaining_and_owner": "W06/W07收真正current receipt與手機到端；不得提前結案",
+      "evidence_keys": [
+        "L1",
+        "V2",
+        "V5"
+      ],
+      "original_native_gates": [
+        "SAME_TREE",
+        "FORMAL",
+        "NATURAL"
+      ],
+      "original_C_packages": [
+        "C11",
+        "C12",
+        "C14"
+      ],
+      "old_status_changed": false
+    }
+  ],
+  "counts": {
+    "old_prs": {
+      "可關單": 9,
+      "擱置": 19,
+      "仍需要": 3
+    },
+    "legacy_73": {
+      "保留歷史已驗": 9,
+      "舊路徑凍結": 21,
+      "新路徑承接／仍欠證據": 14,
+      "仍欠證據": 26,
+      "新路徑已履行（傳輸窄範圍）": 1,
+      "新路徑已履行（source契約）": 2
+    }
+  },
+  "no_old_pr_closed": true,
+  "ci_vm_mutations": 0,
+  "production_mutations": 0,
+  "original_ledger_mutations": 0,
+  "newly_closed_original_73": 0,
+  "prod_deploy_needed": false
+}
