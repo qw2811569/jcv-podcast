@@ -38,6 +38,17 @@ class Fixtures(unittest.TestCase):
     def test_header_reordering_and_width_drift(self):
         self.assertEqual(m.table_rows({'fields':['B','A'],'data':[['2','1']]}),[{'B':'2','A':'1'}])
         with self.assertRaises(ValueError):m.table_rows({'fields':['A'],'data':[[1,2]]})
+    def test_mi_sign_and_stock_only_breadth(self):
+        value={'tables':[
+          {'title':'報酬指數(臺灣證券交易所)','fields':['x'],'data':[['WRONG']]},
+          {'title':'價格指數(臺灣證券交易所)','fields':['指數','收盤指數','漲跌(+/-)','漲跌點數','漲跌百分比(%)'],'data':[['發行量加權股價指數','100',"<p style='color:green'>-</p>",'3','-3']]},
+          {'fields':['類型','整體市場','股票'],'data':[['上漲(漲停)','9999(999)','92(4)']]},
+          {'fields':['成交統計','成交金額(元)'],'data':[['1.一般股票','1000']]},
+          {'fields':['證券代號','收盤價'],'data':[['2330','10']]}]}
+        out=m.parse_mi(value)
+        self.assertEqual(out['price_indices'][0]['漲跌點數'],-3)
+        self.assertEqual(out['breadth_stock_only'][0]['count'],92)
+        self.assertEqual(out['breadth_stock_only'][0]['limit_count'],4)
     def test_estimate_four_rankings_and_missing_close(self):
         quotes=[{'證券代號':str(2300+i),'收盤價':'10'} for i in range(30)]
         flow=[{'證券代號':str(2300+i),'證券名稱':'fixture','外陸資買賣超股數(不含外資自營商)':str(i-15),'投信買賣超股數':str(15-i)} for i in range(31)]

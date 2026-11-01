@@ -135,9 +135,21 @@ def parse_mi(value):
     quote = next(t for t in tables if '收盤價' in t.get('fields', []))
     indices = [{k: (number(v) if k in ('收盤指數','漲跌點數','漲跌百分比(%)') else v)
                 for k,v in row.items()} for row in table_rows(price)]
+    for row in indices:
+        sign = '-' if '-' in row.get('漲跌(+/-)', '') else '+'
+        points = row['漲跌點數']
+        row['漲跌點數'] = None if points is None else (-abs(points) if sign == '-' else abs(points))
+        row['漲跌(+/-)'] = sign if points else ''
+    stock_breadth=[]
+    for row in table_rows(breadth):
+        match=re.fullmatch(r'([\d,]+)(?:\((\d+)\))?',row['股票'].strip())
+        stock_breadth.append({'type':row['類型'],'raw_stock_cell':row['股票'],
+                              'count':number(match[1]) if match else None,
+                              'limit_count':number(match[2]) if match and match[2] else None,
+                              'error':None if match else 'INVALID_OFFICIAL_STOCK_COUNT'})
     # Same stock-only breadth and price-index table as collect-market-pack.mjs.
     return {'price_indices': indices,
-            'breadth_stock_only': [{'type': r['類型'], 'stocks': r['股票']} for r in table_rows(breadth)],
+            'breadth_stock_only': stock_breadth,
             'turnover_by_official_category_twd': table_rows(turnover),
             'quotes': table_rows(quote), 'turnover_scope': 'MI_INDEX 官方分類；不冒稱 FMTQIK 全市場成交值'}
 
