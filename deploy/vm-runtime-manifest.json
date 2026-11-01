@@ -111,7 +111,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "a9f30567dd2e7afe85f3502eb3743d0178b2db41482bf766683f396d8ae0d27f"
+      "sha256": "562cf4bdca7c9697f999647603b9d08648097da1716690a4121c8d9c93b7210c"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -619,7 +619,7 @@
     },
     {
       "path": "podcast/tools/discover-drive-deliveries.py",
-      "sha256": "35f6ff19b47812dab4f360bb718df34c483fc0e575f14fd2e7b599cc7373c2ad"
+      "sha256": "55a8c495da715c3df2cdf109566470a4004ff6c79b26273c12bdbd58e4543b38"
     },
     {
       "path": "podcast/tools/ensure-production-episode.mjs",
@@ -815,7 +815,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-candidate-handoff.mjs",
-      "sha256": "033198126cd21c2c35fc4f0f07247f1551690dde7d972802795d6326881ad854"
+      "sha256": "075131feecf45ef5b969cb0bfb0eaca037840ed573962b410d1faa8b5c3e93ed"
     },
     {
       "path": "podcast/tools/lib/drive-native-adapter.py",
@@ -827,7 +827,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "b3f4f9779f7bb51ff7a0f8e11a659b2630e898fcbe70d544dec6674a943f5923"
+      "sha256": "53dd77edc7bc890187343746e0e1815b4c52d01b59850035d99afc510ee4286b"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
@@ -963,7 +963,7 @@
     },
     {
       "path": "podcast/tools/lib/lane-health-watch.mjs",
-      "sha256": "cbedea5962280d05052e0993f6aaa8e0669bd9be9472b908113b5e0318f7b22d"
+      "sha256": "d3c8ba533247fe8bc244e136f36638d2c675f1322edc428a4e4f3a641fb5f564"
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",

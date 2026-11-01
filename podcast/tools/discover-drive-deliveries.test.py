@@ -35,6 +35,166 @@ class FakeDrive:
         start=int(page_token or 0); ids=self.children.get(ident,[]); end=start+1
         return {'files':[dict(self.meta[i]) for i in ids[start:end]],'next_page_token':str(end) if end<len(ids) else None,'complete':end>=len(ids)}
 class DiscoverTest(unittest.TestCase):
+    def card_fixture(self, drive, revision=0):
+        drive.add('cards', 'cards', 'ep-folder', FOLDER)
+        drive.add('cards-r'+str(revision), 'r'+str(revision), 'cards', FOLDER)
+        for ident, name, mime, raw in [('card-readme', 'README.md', 'text/markdown', b'Synthetic card inputs; no PNG required'),
+                                      ('card-data', 'card-data.json', 'application/json', b'{"episode":"EP67"}')]:
+            drive.add(ident, name, 'cards-r'+str(revision), mime, raw)
+
+    def test_cards_independent_round_and_original_hash_receipts(self):
+        d=FakeDrive(); d.revision(3); self.card_fixture(d, 12)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); result=m.discover('ep67',root/'out',root/'state',d)
+            self.assertEqual(result['selected_revision'],3)
+            card=result['cards']['revisions'][0]
+            self.assertEqual(card['revision'],12); self.assertTrue(card['complete'])
+            receipt=json.loads(Path(card['receipt']).read_bytes())
+            self.assertEqual({row['name'] for row in receipt['listing']}, {'README.md', 'card-data.json'})
+            self.assertEqual((receipt['episode'],receipt['revision']),('ep67',12))
+            self.assertIs(receipt['json_valid'],True)
+            self.assertEqual(Path(card['receipt']),root/'out/ep67/cards/r12/receipt.json')
+            for row in receipt['files']:
+                self.assertEqual(Path(row['path']).read_bytes(), d.blobs[row['driveId']])
+                self.assertEqual(row['sha256'],hashlib.sha256(d.blobs[row['driveId']]).hexdigest())
+            self.assertEqual({r['name'] for r in receipt['files']},{'README.md','card-data.json'})
+            self.assertEqual(m.discover('ep67',root/'out',root/'state',d)['ready_receipts'],[])
+
+    def test_cards_missing_wrong_parent_duplicate_native_and_failed_read_do_not_block_three_drafts(self):
+        for fault in ('missing', 'wrong-parent', 'duplicate', 'native', 'failed-read', 'incomplete-list'):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as tmp:
+                d=FakeDrive(); d.revision(3); self.card_fixture(d)
+                if fault=='missing': d.children['cards-r0'].remove('card-data')
+                if fault=='wrong-parent': d.meta['card-data']['parent_ids']=['foreign']
+                if fault=='duplicate': d.add('duplicate','card-data.json','cards-r0','application/json',b'{}')
+                if fault=='native': d.meta['card-data']['mime_type']='application/vnd.google-apps.document'
+                if fault=='failed-read': d.fail.add('card-data')
+                if fault=='incomplete-list':
+                    original=d.listing
+                    def listing(ident,page_token=None):
+                        value=original(ident,page_token)
+                        if ident=='cards': value['incomplete']=True
+                        return value
+                    d.listing=listing
+                root=Path(tmp); result=m.discover('ep67',root/'out',root/'state',d)
+                self.assertEqual(result['selected_revision'],3); self.assertTrue(result['ready_receipts'])
+                if fault=='incomplete-list':
+                    self.assertEqual(result['cards']['revisions'],[])
+                    self.assertIn('INCOMPLETE_LISTING',result['cards']['warnings'][0])
+                else: self.assertIs(result['cards']['revisions'][0]['complete'],False)
+                self.assertFalse(any('CARD_' in warning for warning in result['warnings']))
+
+    def test_changed_card_bytes_and_ids_never_replace_originals_even_after_retry(self):
+        for change in ('bytes', 'id'):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
+                d=FakeDrive(); d.revision(3); self.card_fixture(d)
+                root=Path(tmp); result=m.discover('ep67',root/'out',root/'state',d)
+                card_path=Path(result['cards']['revisions'][0]['receipt'])
+                original=(card_path.parent/'card-data.json').read_bytes()
+                if change=='bytes':
+                    d.blobs['card-data']=b'{"changed":true}'
+                    d.meta['card-data']['modified_time']='2026-11-02T00:00:00Z'
+                else:
+                    d.children['cards-r0'].remove('card-data')
+                    d.add('new-id','card-data.json','cards-r0','application/json',original)
+                for _ in range(2):
+                    result=m.discover('ep67',root/'out',root/'state',d)
+                    self.assertFalse(result['cards']['revisions'][0]['complete'])
+                    self.assertEqual((card_path.parent/'card-data.json').read_bytes(),original)
+                    self.assertEqual(result['selected_revision'],3)
+                if change=='bytes': self.assertTrue(list(card_path.parent.glob('card-data-conflict-*.json')))
+
+    def test_three_draft_state_survives_card_io_interruption_without_reemitting(self):
+        d=FakeDrive(); d.revision(3); self.card_fixture(d)
+        original=d.listing
+        def interrupted(ident,page_token=None):
+            if ident=='cards-r0': raise KeyboardInterrupt('synthetic card I/O kill')
+            return original(ident,page_token)
+        d.listing=interrupted
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            with self.assertRaises(KeyboardInterrupt):m.discover('ep67',root/'out',root/'state',d)
+            saved=json.loads((root/'state/ep67.json').read_bytes())
+            self.assertEqual(saved['selected_revision'],3)
+            self.assertEqual(len(saved['emitted_signatures']),1)
+            self.assertTrue(saved['ready_receipts'])
+            d.listing=original
+            replay=m.discover('ep67',root/'out',root/'state',d)
+            self.assertEqual(replay['ready_receipts'],[])
+            self.assertEqual(replay['selected_revision'],3)
+            self.assertTrue(replay['cards']['revisions'][0]['complete'])
+
+    def test_card_replay_uses_local_sha_and_same_metadata_without_raw_downloads(self):
+        d=FakeDrive(); self.card_fixture(d)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            first=m.discover_cards('ep67','ep-folder',root,d)
+            d.reads.clear()
+            second=m.discover_cards('ep67','ep-folder',root,d)
+            self.assertEqual(d.reads,[])
+            self.assertTrue(second['revisions'][0]['complete'])
+            self.assertEqual(first['revisions'][0]['receipt'],second['revisions'][0]['receipt'])
+
+    def test_prior_card_receipt_never_recreates_missing_original(self):
+        d=FakeDrive(); self.card_fixture(d)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); first=m.discover_cards('ep67','ep-folder',root,d)
+            original=Path(first['revisions'][0]['receipt']).parent/'card-data.json'
+            raw=original.read_bytes(); original.unlink()
+            for _ in range(2):
+                result=m.discover_cards('ep67','ep-folder',root,d)
+                self.assertFalse(original.exists())
+                self.assertIs(result['revisions'][0]['complete'],False)
+                self.assertIn('CARD_IMMUTABLE_ORIGINAL_CHANGED_OR_MISSING',' '.join(result['revisions'][0]['warnings']))
+                conflicts=list(original.parent.glob('card-data-conflict-*.json'))
+                self.assertEqual(len(conflicts),1); self.assertEqual(conflicts[0].read_bytes(),raw)
+
+    def test_invalid_card_json_retains_original_but_is_not_complete(self):
+        d=FakeDrive(); self.card_fixture(d); d.blobs['card-data']=b'not JSON'
+        with tempfile.TemporaryDirectory() as tmp:
+            result=m.discover_cards('ep67','ep-folder',Path(tmp),d)
+            row=result['revisions'][0]; receipt=json.loads(Path(row['receipt']).read_bytes())
+            self.assertIs(row['complete'],False); self.assertIs(receipt['json_valid'],False)
+            self.assertIn('CARD_DATA_JSON_INVALID',receipt['warnings'])
+            self.assertEqual((Path(row['receipt']).parent/'card-data.json').read_bytes(),b'not JSON')
+            d.reads.clear();m.discover_cards('ep67','ep-folder',Path(tmp),d);self.assertEqual(d.reads,[])
+
+    def test_nonfinite_json_constants_are_not_valid_json(self):
+        d=FakeDrive(); self.card_fixture(d); d.blobs['card-data']=b'{"value": NaN}'
+        with tempfile.TemporaryDirectory() as tmp:
+            result=m.discover_cards('ep67','ep-folder',Path(tmp),d)
+            receipt=json.loads(Path(result['revisions'][0]['receipt']).read_bytes())
+            self.assertIs(receipt['json_valid'],False); self.assertIs(receipt['complete'],False)
+
+    def test_card_folder_errors_preserve_card_reason_strings(self):
+        d=FakeDrive(); d.revision(3); self.card_fixture(d)
+        d.meta['cards']['parent_ids']=['foreign']
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);result=m.discover('ep67',root/'out',root/'state',d)
+            self.assertEqual(result['selected_revision'],3)
+            self.assertIn('CARD_FOLDER_AMBIGUOUS_OR_WRONG_PARENT',result['cards']['warnings'][0])
+
+    def test_partial_card_read_resumes_without_requiring_png(self):
+        d=FakeDrive(); self.card_fixture(d); d.fail.add('card-data')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); first=m.discover('ep67',root/'out',root/'state',d)
+            self.assertFalse(first['cards']['revisions'][0]['complete'])
+            d.fail.clear()
+            second=m.discover('ep67',root/'out',root/'state',d)
+            self.assertTrue(second['cards']['revisions'][0]['complete'])
+            self.assertIsNone(second['selected_revision'])
+
+    def test_card_output_symlink_is_rejected_without_following_it_or_blocking_drafts(self):
+        d=FakeDrive(); d.revision(3); self.card_fixture(d)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); card_root=root/'out/ep67/cards/r0'; card_root.mkdir(parents=True)
+            foreign=root/'foreign.json'; foreign.write_bytes(b'protected')
+            (card_root/'card-data.json').symlink_to(foreign)
+            result=m.discover('ep67',root/'out',root/'state',d)
+            self.assertEqual(result['selected_revision'],3)
+            self.assertFalse(result['cards']['revisions'][0]['complete'])
+            self.assertEqual(foreign.read_bytes(),b'protected')
+
     def test_card_data_and_readme_without_png_do_not_fail_complete_draft_receiving(self):
         d=FakeDrive(); d.revision(3)
         d.add('cards','cards','ep-folder',FOLDER)
