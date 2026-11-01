@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline fixtures: no request escapes into the network."""
 import datetime as dt
+import base64
 import importlib.util
 import io
 import http.client
@@ -22,12 +23,33 @@ mirror=load('mirror',ROOT/'podcast/tools/blocked-data-mirror.py')
 
 class Fixtures(unittest.TestCase):
     def setUp(self):
+        self.temp_content=tempfile.TemporaryDirectory();self.addCleanup(self.temp_content.cleanup)
+        self.content=Path(self.temp_content.name)/'podcast'
+        self.make_snapshot(self.content,'ep70')
         self.resolve_workspace=mirror.workspace_paths
         self.paths={'launcher':Path(__file__), 'coordination':Path('/nonexistent-test-coordination'), 'tracking':Path('/fixture/tracking.md')}
         self.workspace=patch.object(mirror,'workspace_paths',return_value=self.paths)
         self.workspace.start();self.addCleanup(self.workspace.stop)
         self.deny=patch('urllib.request.urlopen',side_effect=AssertionError('TEST_NETWORK_FORBIDDEN'))
         self.deny.start();self.addCleanup(self.deny.stop)
+    def make_snapshot(self, content, episode):
+        snapshot=content.parent/(content.name+'-formal-snapshot.json')
+        originals={'episode-registry.json':{'active_episode':episode},
+                   episode+'/audience-brief.json':{},episode+'/editorial-intake.json':{}}
+        rows=[]
+        for name,value in originals.items():
+            raw=json.dumps(value).encode()
+            rows.append({'path':name,'base64':base64.b64encode(raw).decode(),'bytes':len(raw),'sha256':mirror.digest(raw)})
+        mirror.save(snapshot,{'schema':'drive-formal-snapshot/v1','at_utc':'2026-11-02T00:00:00+00:00',
+                             'identity':{'instance/name':'jcv-dev','project/project-id':'jcv-dev-joyce-20260605'},
+                             'episode':episode,'active_episode':episode,'files':rows})
+        mirror.materialize_snapshot(snapshot,content,episode)
+        return snapshot
+
+    def collect_mirror(self, *args, **kwargs):
+        kwargs.setdefault('content_root',self.content)
+        return mirror.collect(*args,**kwargs)
+
     def test_full_year_and_weekday(self):
         self.assertEqual(m.label('2026-10-30'),'2026-10-30(Fri)')
         with self.assertRaises(ValueError):m.label('2026-02-30')
@@ -148,7 +170,7 @@ class Fixtures(unittest.TestCase):
                 return raw,{'fetched_at':'2026-10-23T18:10:00+08:00','http_status':200,'source_endpoint':url,'sha256':mirror.digest(raw),'bytes':len(raw),'error':None}
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);p=root/'tracking.md';p.write_text('| # | 代碼 | 名稱 |\n|1|2330|台積電|')
-            result=mirror.collect(root,dt.datetime(2026,10,23,18,10,tzinfo=m.TAIPEI),Transport(),tracking=p)
+            result=self.collect_mirror(root,dt.datetime(2026,10,23,18,10,tzinfo=m.TAIPEI),Transport(),tracking=p)
             self.assertFalse(result['calendar']['is_trading_day'])
             self.assertFalse((root/'state/T86-2026-10-23.json').exists())
 
@@ -244,21 +266,21 @@ class Fixtures(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);fake,helper=self.mirror_fixture(root,t86_errors=['timeout'])
             with patch.object(mirror,'helper',side_effect=helper):
-                first=mirror.collect(root,dt.datetime(2026,10,30,18,10,tzinfo=m.TAIPEI),fake)
+                first=self.collect_mirror(root,dt.datetime(2026,10,30,18,10,tzinfo=m.TAIPEI),fake)
                 self.assertFalse((root/'state/T86-2026-10-30.json').exists())
                 self.assertEqual(mirror.load_state(root/'state/T86-2026-10-30-pending.json')['status'],'pending')
-                second=mirror.collect(root,dt.datetime(2026,10,30,18,40,tzinfo=m.TAIPEI),fake)
+                second=self.collect_mirror(root,dt.datetime(2026,10,30,18,40,tzinfo=m.TAIPEI),fake)
                 self.assertEqual(fake.t86_calls,2);self.assertEqual(mirror.load_state(root/'state/T86-2026-10-30.json')['status'],'success')
-                third=mirror.collect(root,dt.datetime(2026,10,30,19,10,tzinfo=m.TAIPEI),fake)
+                third=self.collect_mirror(root,dt.datetime(2026,10,30,19,10,tzinfo=m.TAIPEI),fake)
                 self.assertEqual(fake.t86_calls,2);self.assertEqual(third['new_files'],[])
                 (root/'state/T86-2026-10-30.json').unlink()
-                mirror.collect(root,dt.datetime(2026,10,30,20,41,tzinfo=m.TAIPEI),fake)
+                self.collect_mirror(root,dt.datetime(2026,10,30,20,41,tzinfo=m.TAIPEI),fake)
                 self.assertEqual(fake.t86_calls,2)
     def test_pdf_backoff_failure_no_versions_no_new_files_then_final(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);fake,helper=self.mirror_fixture(root,self.event(),pdf_error='WAF fixture')
             def collect(now):
-                with patch.object(mirror,'helper',side_effect=helper):return mirror.collect(root,now,fake)
+                with patch.object(mirror,'helper',side_effect=helper):return self.collect_mirror(root,now,fake)
             start=dt.datetime(2026,10,30,17,10,tzinfo=m.TAIPEI)
             first=collect(start);self.assertEqual(fake.pdf_calls,1)
             second=collect(start+dt.timedelta(minutes=10));self.assertEqual(fake.pdf_calls,1);self.assertEqual(second['new_files'],[])
@@ -276,8 +298,8 @@ class Fixtures(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);fake,helper=self.mirror_fixture(root,self.event())
             with patch.object(mirror,'helper',side_effect=helper):
-                report=mirror.collect(root,dt.datetime(2026,10,30,17,40,tzinfo=m.TAIPEI),fake)
-                again=mirror.collect(root,dt.datetime(2026,10,30,18,10,tzinfo=m.TAIPEI),fake)
+                report=self.collect_mirror(root,dt.datetime(2026,10,30,17,40,tzinfo=m.TAIPEI),fake)
+                again=self.collect_mirror(root,dt.datetime(2026,10,30,18,10,tzinfo=m.TAIPEI),fake)
             pdf='mops/2026-10-30/2330-233020261030M001.pdf'
             self.assertIn(pdf,report['valid_originals'])
             meta=mirror.load_state(root/'data-cache'/ (pdf+'.meta.json'))
@@ -290,9 +312,9 @@ class Fixtures(unittest.TestCase):
             root=Path(d);fake,helper=self.mirror_fixture(root,self.event())
             now=dt.datetime(2026,10,30,17,10,tzinfo=m.TAIPEI)
             with patch.object(mirror,'helper',side_effect=helper):
-                mirror.collect(root,now,fake)
-                report=mirror.collect(root,now,fake,topic_stocks=['3711'])
-                again=mirror.collect(root,now,fake,topic_stocks=['3711'])
+                self.collect_mirror(root,now,fake)
+                report=self.collect_mirror(root,now,fake,topic_stocks=['3711'])
+                again=self.collect_mirror(root,now,fake,topic_stocks=['3711'])
             self.assertTrue(any('universe-sha256-' in x for x in report['new_files']))
             self.assertEqual(again['new_files'],[])
             self.assertTrue((root/'data-cache'/report['universe_sources'][0]).is_file())
@@ -321,8 +343,8 @@ class Fixtures(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);event=self.event('2026-11-01');fake,helper=self.mirror_fixture(root,event,pdf_error='not yet')
             with patch.object(mirror,'helper',side_effect=helper):
-                mirror.collect(root,dt.datetime(2026,11,1,17,10,tzinfo=m.TAIPEI),fake)
-                mirror.collect(root,dt.datetime(2026,11,2,0,10,tzinfo=m.TAIPEI),fake)
+                self.collect_mirror(root,dt.datetime(2026,11,1,17,10,tzinfo=m.TAIPEI),fake)
+                self.collect_mirror(root,dt.datetime(2026,11,2,0,10,tzinfo=m.TAIPEI),fake)
             self.assertEqual(fake.pdf_calls,2)
     def test_canonical_calendar_profile_matches_js_every_day(self):
         value=json.loads(m.DEFAULT_CALENDAR.read_bytes())
@@ -432,12 +454,12 @@ class Fixtures(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d:
                 root=Path(d);fake,helper=self.mirror_fixture(root,t86_errors=['HTTP Error 503: fixture'])
                 with patch.object(mirror,'helper',side_effect=helper):
-                    mirror.collect(root,dt.datetime(2026,10,30,20,minute,tzinfo=m.TAIPEI),fake)
+                    self.collect_mirror(root,dt.datetime(2026,10,30,20,minute,tzinfo=m.TAIPEI),fake)
                     path=root/'data-cache/twse/T86-20261030.json.meta.json'
                     self.assertEqual(path.exists(),finish)
-                    mirror.collect(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
+                    self.collect_mirror(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
                     raw=path.read_bytes()
-                    mirror.collect(root,dt.datetime(2026,11,2,8,40,tzinfo=m.TAIPEI),fake)
+                    self.collect_mirror(root,dt.datetime(2026,11,2,8,40,tzinfo=m.TAIPEI),fake)
                 meta=json.loads(raw)
                 self.assertEqual(meta['status'],'final_failure');self.assertEqual(meta['error'],'HTTP Error 503: fixture')
                 self.assertIsNone(meta['bytes']);self.assertIsNone(meta['sha256'])
@@ -450,7 +472,7 @@ class Fixtures(unittest.TestCase):
             root=Path(d);event=self.event();fake,helper=self.mirror_fixture(root,event,pdf_error='HTTP 403: blocked')
             now=dt.datetime(2026,10,30,17,10,tzinfo=m.TAIPEI)
             with patch.object(mirror,'helper',side_effect=helper):
-                mirror.collect(root,now,fake)
+                self.collect_mirror(root,now,fake)
                 failure=root/'state/failures'/(mirror.pdf_failure_relative(event,'233020261030M001.pdf')+'.meta.json')
                 before=failure.read_bytes()
                 fetch=fake.fetch
@@ -459,16 +481,16 @@ class Fixtures(unittest.TestCase):
                     if url==mirror.MOPS_LIST:meta['sha256']='different list hash'
                     return raw,meta
                 fake.fetch=changed_list
-                mirror.collect(root,now+dt.timedelta(minutes=30),fake)
+                self.collect_mirror(root,now+dt.timedelta(minutes=30),fake)
                 self.assertEqual(failure.read_bytes(),before)
                 self.assertNotIn('list_sha256',before.decode())
                 deadline=dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI)
-                report=mirror.collect(root,deadline,fake)
+                report=self.collect_mirror(root,deadline,fake)
                 path=root/'data-cache'/(mirror.pdf_failure_relative(event,'233020261030M001.pdf')+'.meta.json')
                 raw=path.read_bytes();meta=json.loads(raw)
                 self.assertEqual(meta['status'],'final_failure');self.assertEqual(meta['error'],'HTTP 403: blocked')
                 self.assertNotIn('list_sha256',raw.decode());self.assertNotIn('.pdf',str(report['valid_originals']))
-                mirror.collect(root,deadline+dt.timedelta(minutes=30),fake)
+                self.collect_mirror(root,deadline+dt.timedelta(minutes=30),fake)
                 self.assertEqual(path.read_bytes(),raw);self.assertEqual(fake.pdf_calls,3)
                 self.assertFalse(list(path.parent.glob('*sha256*')))
 
@@ -476,8 +498,8 @@ class Fixtures(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);fake,helper=self.mirror_fixture(root,self.event());now=dt.datetime(2026,10,30,17,40,tzinfo=m.TAIPEI)
             with patch.object(mirror,'helper',side_effect=helper):
-                mirror.collect(root,now,fake) # no collection.json and no intent: process dies here
-                again=mirror.collect(root,now,fake)
+                self.collect_mirror(root,now,fake) # no collection.json and no intent: process dies here
+                again=self.collect_mirror(root,now,fake)
             self.assertEqual(again['new_files'],[])
             state=mirror.load_state(root/'state/uploads.json');self.assertTrue(state['pending'])
             batch=root/'batches/resume';batch.mkdir(parents=True);calls=[]
@@ -542,14 +564,14 @@ class Fixtures(unittest.TestCase):
             def events(mode,file,arg):
                 return [first,second] if mode=='conferences' and arg=='sii' else helper(mode,file,arg)
             with patch.object(mirror,'helper',side_effect=events):
-                report=mirror.collect(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
+                report=self.collect_mirror(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
                 paths=[root/'data-cache'/(mirror.pdf_failure_relative(event,'233020261030M001.pdf')+'.meta.json') for event in (first,second)]
                 self.assertNotEqual(paths[0],paths[1])
                 for path,event in zip(paths,(first,second)):
                     meta=mirror.load_state(path);self.assertEqual(meta['event']['event_id'],event['event_id'])
                     self.assertEqual(meta['status'],'final_failure');self.assertEqual(meta['error'],'HTTP 403: original')
                 original=[p.read_bytes() for p in paths]
-                mirror.collect(root,dt.datetime(2026,11,2,8,40,tzinfo=m.TAIPEI),fake)
+                self.collect_mirror(root,dt.datetime(2026,11,2,8,40,tzinfo=m.TAIPEI),fake)
                 self.assertEqual(fake.pdf_calls,2);self.assertEqual(original,[p.read_bytes() for p in paths])
                 self.assertFalse(any(name.endswith('.pdf') for name in report['valid_originals']))
 
@@ -563,7 +585,7 @@ class Fixtures(unittest.TestCase):
             def events(mode,file,arg):
                 return [first,second] if mode=='conferences' and arg=='sii' else helper(mode,file,arg)
             with patch.object(mirror,'helper',side_effect=events):
-                report=mirror.collect(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
+                report=self.collect_mirror(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
             self.assertEqual(occupied.read_bytes(),before)
             self.assertTrue(any(gap['error']=='FINAL_FAILURE_COLLISION' for gap in report['gaps']))
             self.assertEqual(mirror.load_state(mirror.pdf_state_path(root,first,'233020261030M001.pdf'))['status'],'pending')
@@ -615,8 +637,8 @@ class Fixtures(unittest.TestCase):
                 mirror.save(root/'state/events.json',{event['event_id']:{'event':event}})
                 # Friday -> next scheduled Monday is after the 48h deadline.
                 with patch.object(mirror,'helper',side_effect=helper):
-                    report=mirror.collect(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
-                    mirror.collect(root,dt.datetime(2026,11,2,8,40,tzinfo=m.TAIPEI),fake)
+                    report=self.collect_mirror(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
+                    self.collect_mirror(root,dt.datetime(2026,11,2,8,40,tzinfo=m.TAIPEI),fake)
                 self.assertEqual(fake.pdf_calls,1)
                 state=mirror.load_state(mirror.pdf_state_path(root,event,'233020261030M001.pdf'))
                 self.assertEqual(state['attempts'],1)
@@ -678,8 +700,8 @@ class Fixtures(unittest.TestCase):
             original.write_bytes(b'%PDF-old')
             fake,helper=self.mirror_fixture(root,event)
             with patch.object(mirror,'helper',side_effect=helper):
-                report=mirror.collect(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
-                mirror.collect(root,dt.datetime(2026,11,2,8,40,tzinfo=m.TAIPEI),fake)
+                report=self.collect_mirror(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
+                self.collect_mirror(root,dt.datetime(2026,11,2,8,40,tzinfo=m.TAIPEI),fake)
             self.assertEqual(fake.pdf_calls,1);self.assertEqual(mirror.load_state(done)['status'],'success')
             self.assertEqual(mirror.load_state(done)['attempts'],3)
             self.assertEqual(occupied.read_bytes(),before);self.assertEqual(original.read_bytes(),b'%PDF-old')
@@ -693,7 +715,7 @@ class Fixtures(unittest.TestCase):
             mirror.save(occupied,{'status':'success'});before=occupied.read_bytes()
             fake,helper=self.mirror_fixture(root,event,pdf_error='HTTP 503: fixture')
             with patch.object(mirror,'helper',side_effect=helper):
-                for minute in (10,40):mirror.collect(root,dt.datetime(2026,11,2,8,minute,tzinfo=m.TAIPEI),fake)
+                for minute in (10,40):self.collect_mirror(root,dt.datetime(2026,11,2,8,minute,tzinfo=m.TAIPEI),fake)
             self.assertEqual(fake.pdf_calls,2)
             self.assertEqual(mirror.load_state(mirror.pdf_state_path(root,event,name))['status'],'pending')
             self.assertEqual(occupied.read_bytes(),before)
@@ -718,13 +740,14 @@ class Fixtures(unittest.TestCase):
             root=Path(d);content=root/'current/podcast';(content/'ep70').mkdir(parents=True)
             mirror.save(content/'episode-registry.json',{'active_episode':'ep70'})
             mirror.save(content/'ep70/audience-brief.json',{'subject':{'stock_id':'9999'}})
+            mirror.save(content/'ep70/editorial-intake.json',{})
             event={**self.event('2026-11-02'),'stock_id':'9999'}
             fake,helper=self.mirror_fixture(root,event)
             def real_tracking(mode,file,arg):
                 if mode=='tracking':return [{'stock_id':'2330'}]
                 return helper(mode,file,arg)
             with patch.object(mirror,'helper',side_effect=real_tracking):
-                report=mirror.collect(root,dt.datetime(2026,11,2,18,10,tzinfo=m.TAIPEI),fake,
+                report=self.collect_mirror(root,dt.datetime(2026,11,2,18,10,tzinfo=m.TAIPEI),fake,
                                       tracking=root/'tracking.md',content_root=content)
             self.assertEqual(report['company_ids'],['2330','9999']);self.assertEqual(fake.pdf_calls,1)
             self.assertIn('mops/2026-11-02/9999-233020261030M001.pdf',report['valid_originals'])
@@ -738,26 +761,93 @@ class Fixtures(unittest.TestCase):
         import os
         prepare=load('mirror_prepare',ROOT/'deploy/prepare-blocked-data-mirror.py')
         with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{'PATH':os.environ['PATH']},clear=True):
-            root=Path(d);repo=root/'repo';repo.mkdir();content=root/'host with spaces/podcast';content.mkdir(parents=True)
+            root=Path(d);repo=root/'repo';repo.mkdir();content=root/'host with spaces/podcast';self.make_snapshot(content,'ep70')
             workspace=root/'configured workspace';(workspace/'scripts').mkdir(parents=True)
             (workspace/'scripts/launch-codex.sh').write_text('# fixture only')
             mirror.save(content.parent/'.podcast-local.json',{'workspaceRoot':str(workspace)})
-            mirror.save(content/'episode-registry.json',{'active_episode':'ep70'})
             for name in prepare.FILES:
                 target=repo/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/name).read_bytes())
             def git(*a):return subprocess.check_output(['git','-C',str(repo),*a],stderr=subprocess.DEVNULL)
             git('init');git('add','.');git('-c','user.name=fixture','-c','user.email=fixture@invalid','commit','-m','fixture')
             commit=git('rev-parse','HEAD').decode().strip()
-            result=prepare.prepare(repo,commit,root/'pins',root/'units',content)
+            result=prepare.prepare(repo,commit,root/'pins',root/'units',content,'ep70')
             service=(root/'units/jcv-podcast-blocked-data-mirror.service').read_text()
             self.assertIn('--content-root "'+str(content)+'"',service)
             self.assertIn('"PODCAST_WORKSPACE_ROOT='+str(workspace)+'"',service)
             self.assertEqual(result['active_episode'],'ep70')
             self.assertFalse((Path(result['source_root'])/'podcast/episode-registry.json').exists())
             self.assertTrue((Path(result['source_root'])/'podcast/tools/lib/workspace-roots.mjs').is_file())
+            with self.assertRaisesRegex(ValueError,'EPISODE_MISMATCH'):
+                prepare.prepare(repo,commit,root/'pins',root/'old-units',content,'ep68')
             (content/'episode-registry.json').unlink()
-            with self.assertRaises(FileNotFoundError):prepare.prepare(repo,commit,root/'pins',root/'bad-units',content)
+            with self.assertRaisesRegex(ValueError,'EPISODE_INPUT_MISSING'):prepare.prepare(repo,commit,root/'pins',root/'bad-units',content,'ep70')
             self.assertFalse((root/'bad-units').exists())
+
+    def test_missing_episode_inputs_emit_public_gap_and_never_fetch(self):
+        for missing in ('episode-registry.json','ep70/audience-brief.json','ep70/editorial-intake.json'):
+            with self.subTest(missing=missing),tempfile.TemporaryDirectory() as d:
+                root=Path(d);content=root/'content';self.make_snapshot(content,'ep70');(content/missing).unlink()
+                class NoNetwork:
+                    def fetch(self,*a,**k):raise AssertionError('NO_FETCH_WITH_INCOMPLETE_EPISODE')
+                with patch.object(mirror,'helper',return_value=[{'stock_id':'2330'}]):
+                    report=self.collect_mirror(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),NoNetwork(),
+                                               tracking=root/'tracking.md',content_root=content,expect_episode='ep70')
+                self.assertEqual(report['company_ids'],[])
+                self.assertTrue(any(g['error']=='EPISODE_INPUT_MISSING' and g['path']==missing for g in report['gaps']))
+                universe=mirror.load_state(root/'data-cache'/report['universe_sources'][0])
+                self.assertEqual(universe['status'],'EPISODE_INPUT_MISSING')
+                self.assertEqual(universe['conferences'],[])
+                self.assertTrue(any(row.get('error')=='EPISODE_INPUT_MISSING' for row in universe['sources']))
+
+    def test_stale_episode_root_or_unbound_snapshot_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);content=root/'content';self.make_snapshot(content,'ep62')
+            _,_,gaps=mirror.episode_inputs(content,'ep68')
+            self.assertIn('EPISODE_MISMATCH',gaps[0]['reason'])
+            with self.assertRaisesRegex(ValueError,'CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED'):
+                mirror.verify_snapshot_root(content,'ep68')
+            (content/'snapshot-source.json').unlink()
+            with self.assertRaisesRegex(ValueError,'CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED'):
+                mirror.verify_snapshot_root(content,'ep62')
+
+    def test_formal_snapshot_materialization_rejects_missing_or_drift_and_preserves_raw(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);content=root/'content';source=self.make_snapshot(content,'ep70')
+            receipt=mirror.verify_snapshot_root(content,'ep70')
+            self.assertEqual(receipt['snapshot_sha256'],mirror.digest(source.read_bytes()))
+            snapshot=mirror.load_state(source)
+            for row in snapshot['files']:
+                self.assertEqual((content/row['path']).read_bytes(),base64.b64decode(row['base64']))
+            (content/'ep70/editorial-intake.json').write_bytes(b'{"changed":true}')
+            with self.assertRaisesRegex(ValueError,'SNAPSHOT_RAW_BINDING_MISMATCH'):
+                mirror.verify_snapshot_root(content,'ep70')
+            snapshot['files']=[r for r in snapshot['files'] if r['path']!='ep70/editorial-intake.json']
+            mirror.save(root/'missing.json',snapshot)
+            with self.assertRaisesRegex(ValueError,'EPISODE_INPUT_MISSING'):
+                mirror.materialize_snapshot(root/'missing.json',root/'never-created','ep70')
+            self.assertFalse((root/'never-created').exists())
+
+    def test_pdf_success_supersedes_only_matching_final_failure_without_overwrite(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);event=self.event();name=event['presentation_files_zh'][0]
+            mirror.save(root/'state/events.json',{event['event_id']:{'event':event}})
+            relative=mirror.pdf_failure_relative(event,name)
+            self.assertTrue(mirror.final_failure(root,relative,{'event':event},'prior collision error'))
+            failed=root/'data-cache'/(relative+'.meta.json');old=failed.read_bytes()
+            mirror.save(mirror.pdf_state_path(root,event,name),{'status':'pending','error':'FINAL_FAILURE_COLLISION'})
+            fake,helper=self.mirror_fixture(root,event)
+            with patch.object(mirror,'helper',side_effect=helper):
+                report=self.collect_mirror(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
+                again=self.collect_mirror(root,dt.datetime(2026,11,2,8,40,tzinfo=m.TAIPEI),fake)
+            markers=list((root/'data-cache').rglob('*.superseded.json'));self.assertEqual(len(markers),1)
+            marker=mirror.load_state(markers[0]);self.assertEqual(marker['status'],'superseded')
+            self.assertEqual(marker['supersedes']['sha256'],mirror.digest(old))
+            original=root/'data-cache'/marker['resolved_by']['relative_path']
+            self.assertEqual(mirror.digest(original.read_bytes()),marker['resolved_by']['sha256'])
+            self.assertIn(str(markers[0].relative_to(root/'data-cache')),report['new_files'])
+            self.assertEqual(failed.read_bytes(),old);self.assertEqual(again['new_files'],[])
+            self.assertIsNone(mirror.supersede_failure(root,relative,{**event,'event_id':'other'},str(original.relative_to(root/'data-cache')),original.read_bytes()))
+
 
 
 if __name__=='__main__':unittest.main()

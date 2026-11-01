@@ -2,6 +2,7 @@
 """Prepare committed mirror closure and unit candidates; never install or activate."""
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -15,16 +16,16 @@ FILES = ('podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-cale
          'deploy/systemd-user/jcv-podcast-blocked-data-mirror.timer')
 
 
-def prepare(repository, commit, releases, unit_output, content_root):
+def prepare(repository, commit, releases, unit_output, content_root, expect_episode):
+    if not re.fullmatch(r'ep[1-9][0-9]*',expect_episode):raise ValueError('EXPECT_EPISODE_REQUIRED')
     if not content_root.is_absolute():raise ValueError('ABSOLUTE_CONTENT_ROOT_REQUIRED')
     content_root=content_root.resolve()
-    registry=json.loads((content_root/'episode-registry.json').read_bytes())
-    if not re.fullmatch(r'ep[1-9][0-9]*',str(registry.get('active_episode'))):raise ValueError('ACTIVE_EPISODE_REQUIRED')
-    resolver=(repository/'podcast/tools/lib/workspace-roots.mjs').resolve()
-    script=('import {resolveWorkspaceRoot} from '+json.dumps(resolver.as_uri())+';'
-            'console.log(JSON.stringify(resolveWorkspaceRoot(process.argv[1])))')
-    workspace=Path(json.loads(subprocess.check_output(
-        ['node','--input-type=module','-e',script,str(content_root)],text=True)))
+    spec=importlib.util.spec_from_file_location('mirror_prepare_source',repository/'podcast/tools/blocked-data-mirror.py')
+    mirror=importlib.util.module_from_spec(spec);spec.loader.exec_module(mirror)
+    inputs,sources,gaps=mirror.episode_inputs(content_root,expect_episode)
+    if gaps:raise ValueError('EPISODE_INPUT_MISSING: '+json.dumps(gaps))
+    mirror.verify_snapshot_root(content_root,expect_episode)
+    workspace=mirror.workspace_paths(content_root)['launcher'].parents[1]
     if not (workspace/'scripts/launch-codex.sh').is_file():raise ValueError('WORKSPACE_LAUNCHER_MISSING')
     if not re.fullmatch(r'[a-f0-9]{40}',commit):raise ValueError('EXACT_COMMIT_REQUIRED')
     def git(*args):return subprocess.check_output(['git','-C',str(repository),*args])
@@ -49,18 +50,19 @@ def prepare(repository, commit, releases, unit_output, content_root):
         return '"'+str(value).replace('\\','\\\\').replace('"','\\"').replace('%','%%').replace('$','$$')+'"'
     for suffix in ('service','timer'):
         name='jcv-podcast-blocked-data-mirror.'+suffix
-        raw=blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination.resolve())).replace('@CONTENT_ROOT@',quote(content_root)).replace('@WORKSPACE_ROOT@',quote('PODCAST_WORKSPACE_ROOT='+str(workspace)))
+        raw=blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination.resolve())).replace('@CONTENT_ROOT@',quote(content_root)).replace('@WORKSPACE_ROOT@',quote('PODCAST_WORKSPACE_ROOT='+str(workspace))).replace('@EXPECT_EPISODE@',expect_episode)
         with (unit_output/name).open('x') as out:out.write(raw)
-    return {'status':'PREPARED_ONLY','source_root':str(destination),'files':len(FILES),'activated':False,'unit_output':str(unit_output),'content_root':str(content_root),'workspace_root':str(workspace),'active_episode':registry['active_episode']}
+    return {'status':'PREPARED_ONLY','source_root':str(destination),'files':len(FILES),'activated':False,'unit_output':str(unit_output),'content_root':str(content_root),'workspace_root':str(workspace),'active_episode':expect_episode}
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--repository',type=Path,required=True);p.add_argument('--commit',required=True)
     p.add_argument('--releases-root',type=Path,default=Path.home()/'.local/share/jcv-podcast/blocked-data-mirror/releases')
+    p.add_argument('--expect-episode',required=True)
     p.add_argument('--content-root',type=Path,required=True,help='Current host episode content, never the source pin')
     p.add_argument('--unit-output',type=Path,required=True)
-    a=p.parse_args();print(json.dumps(prepare(a.repository,a.commit,a.releases_root,a.unit_output,a.content_root)))
+    a=p.parse_args();print(json.dumps(prepare(a.repository,a.commit,a.releases_root,a.unit_output,a.content_root,a.expect_episode)))
 
 
 if __name__=='__main__':main()

@@ -17,15 +17,15 @@
 ## 手動一次與排程
 
 ```bash
-python3 podcast/tools/blocked-data-mirror.py --content-root /PATH/TO/current/podcast --root /PATH/TO/state --date 2026-10-30
-python3 podcast/tools/blocked-data-mirror.py --content-root /PATH/TO/current/podcast --root /PATH/TO/state --upload-batch /PATH/TO/state/batches/BATCH
+python3 podcast/tools/blocked-data-mirror.py --content-root /PATH/TO/formal-snapshot/podcast --expect-episode epN --root /PATH/TO/state --date 2026-10-30
+python3 podcast/tools/blocked-data-mirror.py --content-root /PATH/TO/formal-snapshot/podcast --expect-episode epN --root /PATH/TO/state --upload-batch /PATH/TO/state/batches/BATCH
 ```
 
 正式排程不帶 `--date`。Mon..Fri 08:10～20:40 每30分鐘檢查法說；T86 在18:10後且 canonical calendar 確認為交易日才抓，每日一批，不以API空值猜休市。MOPS 清單只有起始時間，因此法說開始後每30分鐘（失敗後依backoff）找官方已列出的簡報，目標為會後2小時內；尚未上傳、網站封鎖、launcher／Drive 延遲會留下缺件，不能保證實際到達或宣稱已驗2小時 SLA。
 
 資料在 `<root>/data-cache/`，原檔 bytes 不變；同 SHA 沿用，不同 SHA 另存完整 SHA 版本。每份 `.meta.json` 記來源、POST表單、Asia/Taipei時間、HTTP狀態、bytes、SHA。失敗原 body 在本機 `state/failures/` 另存 `.error-body.txt` 與原錯誤，避免 HTML 被當成 PDF／T86。WAF不換網域、不偽裝、不清鎖。
 
-週末不執行，48小時窗遇週末等週一檢查（首個逾期槽先再抓一次，失敗才結案）；T86不在非交易日執行；手動首次批次明確是歷史補鏡像，不冒稱法說當日及時交付。`--content-root` 必須指向開發機現行 feed／episode 原件；缺主題檔時只有 canonical 追蹤池與顯式 topic-stocks，collection receipt 會列真正用到的來源，不能把歷史 registry 當今日主題確認。
+週末不執行，48小時窗遇週末等週一檢查（首個逾期槽先再抓一次，失敗才結案）；T86不在非交易日執行；手動首次批次明確是歷史補鏡像，不冒稱法說當日及時交付。`--content-root` 必須是現行正式機 formal-reader 快照中逐檔核 SHA 的當集輸入，`--expect-episode` 與 registry active 必須相同。缺 registry、audience 或標準 editorial-intake 時，collection 停止外部抓取，留下 `EPISODE_INPUT_MISSING` gap 及 universe.json sources，不拿舊集或部分主題繼續。
 
 上傳 manifest 凍結本批新增原件，父層唯一 ID、raw SHA 逐檔核回後才 DONE。有不明 upload intent 時下一次不再上傳，保留原批次給控制器沿同 ID 唯讀核回，不能刪 intent 當作新額度。每批驗完僅寫一條協調檔 `WAKE_APP`，由 Claude 叫醒，Codex 不呼叫 fire_trigger。
 
@@ -34,7 +34,7 @@ python3 podcast/tools/blocked-data-mirror.py --content-root /PATH/TO/current/pod
 先真批次上傳與逐檔SHA驗收 → focused／CI綠 → PR Claude exact SHA ACCEPT → merge release，才準備釘住 merged commit 的10檔閉包（新增既有 workspace-roots.mjs）：
 
 ```bash
-python3 deploy/prepare-blocked-data-mirror.py --repository /PATH/TO/repo --commit FULL_MERGED_SHA --content-root /PATH/TO/current/podcast --unit-output /PATH/TO/new-unit-candidates
+python3 deploy/prepare-blocked-data-mirror.py --repository /PATH/TO/repo --commit FULL_MERGED_SHA --content-root /PATH/TO/formal-snapshot/podcast --expect-episode epN --unit-output /PATH/TO/new-unit-candidates
 systemd-analyze --user verify /PATH/TO/new-unit-candidates/*.service /PATH/TO/new-unit-candidates/*.timer
 ```
 
@@ -92,8 +92,20 @@ PDF 失敗 meta 與本機 sidecar 的路徑加 event_id／日期／時間的 SHA
 
 - 舊格式相容只有 receipt `status==DONE` 且 manifest 缺 `mime` 才留 gap 繼續；STOPPED／未完成／未知 intent 一律維持停寫。這個相容分支不採認成功，也不重設 state。
 - 現代 manifest 已有 MIME，readback 缺 `mime_type` 就 raise `READBACK_INCOMPLETE`。不得以副檔名、manifest MIME 或舊回單補成 metadata 值。保留原 manifest、intent、receipt 與已知 file ID；沿原 uploader 的唯讀 metadata／raw 工具核同一 ID 的 parent、MIME、bytes、SHA，把真正讀回結果補回**同批** receipt，然後執行上述 `--content-root ... --upload-batch ...`。此路徑不重抓、不啟動上傳 launcher、不重傳已交檔；其他缺證或不相符仍拒絕。不刪 intent、不重新 seed 歷史。
-- 碰撞的既有 final state 先核固定 sidecar；真正 final-failure sidecar仍保持終態。碰撞則轉回 pending 並在可重試槽繼續抓官方 PDF；仍失敗就保持 pending，成功則依既有 SHA 版本規則存新原件。舊 sidecar 與不同 SHA 的 PDF 不覆寫；已成功事件不再抓。
+- 碰撞的既有 final state 先核固定 sidecar；真正 final-failure sidecar仍保持終態。碰撞則轉回 pending，在未滿48小時時沿原 next_attempt_at，已超48小時則當槽再抓官方 PDF；仍碰撞就保持 pending，成功依既有 SHA 版本規則存新原件。若同一事件已有 final_failure，新增 `.meta.json.superseded.json`，記 supersedes 的舊路徑／SHA 與 resolved_by 的成功原件／SHA，讓 app 將該失敗視為歷史、以成功為目前結果；不覆寫或重傳舊失敗檔。不同事件不受影響，已成功事件不再抓。
 - launcher、協調檔及預設追蹤池共用同一個顯式 workspace：`PODCAST_WORKSPACE_ROOT` 優先於 **content-root 的父目錄** `.podcast-local.json.workspaceRoot`。缺設定、相對 workspace 或缺 launcher 即停止，不回退舊 checkout。只讀設定中的 workspaceRoot，無需顯示憑證。
-- prepare 必填絕對 `--content-root`，核 registry 的 active episode 並在 prepare 收據列 root／episode；unit 明確帶入 `--content-root` 及由 canonical resolver 核出的 `PODCAST_WORKSPACE_ROOT`，env -i 不會丟失 workspace。程式 pin 只放10檔，不複製 registry 或內容。主控安裝前另核這個 root 是現行內容來源；過期 registry 不能代當集完整性證據。
+- prepare 必填絕對 `--content-root` 與 `--expect-episode`，核同集 registry、audience-brief.json、editorial-intake.json，以及 formal-reader 原件綁定；缺件或集數錯誤即拒絕產 unit。unit 明列 root／expected episode／canonical resolver 核出的 workspace，env -i 不丟設定。程式 pin 仍只放10檔，不放 registry 或內容。
 
 重裝既有 timer：合入 release 後先核 service inactive、保存原 unit／runtime state／data-cache SHA 清單，依安裝門 prepare＋systemd verify，替換開發機兩個 unit、daemon-reload、enable --now **timer**，不啟動 service、不 seed、不刪 runtime。讀回 ExecStart 的 root／workspace／merged pin、enabled／active／next，並核 state 與 data-cache bytes 前後一致。保留舊 pin／unit 可回復；自然首跑、兩小時到達與 app／手機另驗。
+
+
+### R09 正式當集快照
+
+沿既有 `read-drive-formal-inputs.mjs`／`lib/drive-session/formal-reader.py`／Bridge 唯讀入口取得當集原件；reader 現有 pattern 增收同集 `audience-brief.json`，不改正式檔、不製作稿件。快照必須是 `drive-formal-snapshot/v1`、正式 native identity、episode／active episode 與 `--expect-episode` 全同。抽取只保留 registry＋兩份當集輸入，逐檔核 bytes／SHA，產 `snapshot-source.json` 綁原讀回；不自行把 late-start 改名為標準 intake、不補 audience。
+
+```bash
+PODCAST_WORKSPACE_ROOT=/PATH/TO/explicit-workspace python3 podcast/tools/blocked-data-mirror.py --root /PATH/TO/runtime --content-root /PATH/TO/new-formal-content/podcast --expect-episode epN --snapshot /PATH/TO/retained-formal-source.json
+PODCAST_WORKSPACE_ROOT=/PATH/TO/explicit-workspace python3 deploy/prepare-blocked-data-mirror.py --repository /PATH/TO/repo --commit FULL_MERGED_SHA --content-root /PATH/TO/new-formal-content/podcast --expect-episode epN --unit-output /PATH/TO/new-units
+```
+
+content snapshot 與 source 讀回必須保留在穩定資料路徑，不能放進會退休的施工 worktree；來源改集時由主控先沿同 producer 取得並核新快照，再重裝 expected episode／content root。尚缺新集時明確停抓並記 gap，不能繼續用舊集冒充新集。這是本票有界接線，不宣稱已實作未來 rollover 自動換版。
