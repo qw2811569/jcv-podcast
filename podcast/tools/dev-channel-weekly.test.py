@@ -100,7 +100,7 @@ class WeeklyFixtures(unittest.TestCase):
             root=Path(tmp);days={'2026-11-02':pair('2026-11-02',[('2330','10','1','-1')])}
             class Failure:
                 def fetch(self,url,form=None):return b'Access Denied',{'source_endpoint':url,'fetched_at':m.timestamp(),'error':'Access Denied'}
-            first=w.collect(root,'2026-11-02',Failure());self.assertEqual(first['status'],'UNAVAILABLE')
+            first=w.collect(root,'2026-11-02',Failure(),now=m.dt.datetime.fromisoformat('2026-11-02T18:20:00+08:00'));self.assertEqual(first['status'],'UNAVAILABLE')
             self.assertFalse((root/'data-cache/twse/MI_INDEX-20261102.json.meta.json').exists())
             result=w.collect(root,'2026-11-02',FixtureTransport(days));self.assertIsNone(result['error'])
             self.assertTrue(list((root/'data-cache/twse').glob('MI_INDEX-*.json')))
