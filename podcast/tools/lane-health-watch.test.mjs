@@ -309,9 +309,9 @@ test('R01 review: writer config read failures warn and retain legacy, raw-data a
     if (kind === 'invalid-writer') fs.writeFileSync(config, JSON.stringify({ recordingNotionWriter: 'unknown' }))
     if (kind === 'unreadable-config') { fs.unlinkSync(config); fs.mkdirSync(config) }
     f.write('.tmp/post-close/latest.json', { status: 'PENDING_OFFICIAL_DATA', updated_at: '2026-10-28T18:29:00+08:00' })
-    for (const n of [1,2]) f.write(`data/vm-runtime/cards/${n}.json`, { lane: 'cards', status: 'COMMAND_FAILED', exit_code: 2, finished_at: `2026-10-28T07:0${n}:00Z` })
+    for (const n of [1,2]) f.write(`data/vm-runtime/release/${n}.json`, { lane: 'release', status: 'COMMAND_FAILED', exit_code: 2, finished_at: `2026-10-28T07:0${n}:00Z` })
     const result = await watchLaneHealth({ podcastDir: f.root, maxAlerts: 20, now: new Date('2026-10-28T18:30:00+08:00'), notify: async () => ({ outcome: 'sent' }) })
-    for (const key of ['2026-10-28:ep67:recording', '2026-10-28:ep67:research', '2026-10-28:ep67:official-postclose', '2026-10-28:cards']) assert.ok(result.incidents.includes(key), key)
+    for (const key of ['2026-10-28:ep67:recording', '2026-10-28:ep67:research', '2026-10-28:ep67:official-postclose', '2026-10-28:release']) assert.ok(result.incidents.includes(key), key)
     assert.deepEqual(result.warnings, [{ code: 'RECORDING_WRITER_CONFIG_UNREADABLE', fallback: 'legacy', blocking: false }])
     assert.ok(!JSON.stringify(result).includes('SECRET_NEVER_PRINT'))
   })
