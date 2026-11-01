@@ -54,7 +54,7 @@ prepare 只從 Git 讀原 bytes，產不可覆寫 pin 與 unit 候選，不安�
 
 manifest只列 `collection.json.new_files` 的本批新增／新版原件及meta，MIME由程式依副檔名指定。沒有新檔不啟動launcher；只新增失敗／失敗狀態改變時不傳、不WAKE；同批有新增有效原件並逐SHA／mimeType核回才交一次WAKE。metadata單獨補正不冒稱新PDF。
 
-一次性修復唯一舊Drive ID `1kCocCv7C7svg1TJpRNHCkd_7pN8VDKlx` 的mimeType=application/pdf，必須顯式寫進手動manifest.mime_repair；改前／後raw SHA與bytes一致、記獨立收據。日常timer manifest沒有這欄，其餘所有檔禁止update。舊meta來源不直接覆寫，照新版檔名交付。
+r3：舊PDF ID `1kCocCv7C7svg1TJpRNHCkd_7pN8VDKlx` 的MIME誤標已由Claude在Drive description註明「實際是PDF，以.meta.json為準」，依裁示保留原檔並結案，不修MIME、不重傳。日常上傳沒有update例外。
 
 ## VM叫醒交接
 

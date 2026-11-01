@@ -19,7 +19,6 @@ spec = importlib.util.spec_from_file_location('twse_fetch', REPO/'podcast/app-to
 market = importlib.util.module_from_spec(spec); spec.loader.exec_module(market)
 TAIPEI = market.TAIPEI
 CACHE_ID = '1VyvBe_EbxINykSCosZ7PgX8FB5_FJgyE'
-MIME_REPAIR_ID = '1kCocCv7C7svg1TJpRNHCkd_7pN8VDKlx'
 CALENDAR = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
 MOPS = 'https://mopsov.twse.com.tw/server-java/FileDownLoad'
 MOPS_LIST = 'https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1'
@@ -310,7 +309,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
             'universe_sources':sorted(universe_paths.values()),'company_ids':sorted(ids)}
 
 
-def validate_upload(value, files, repair=None):
+def validate_upload(value, files):
     rows=value.get('files',[])
     expected={r['relative_path']:r for r in files}
     if value.get('status')!='DONE' or len(rows)!=len(files):return False
@@ -320,11 +319,6 @@ def validate_upload(value, files, repair=None):
         if (row.get('readback_sha256')!=source['sha256'] or row.get('sha256')!=source['sha256'] or
             row.get('bytes')!=source['bytes'] or row.get('mime_type')!=source['mime'] or
             not row.get('file_id') or not row.get('parent_id')):return False
-    if repair:
-        fixed=value.get('mime_repair',{})
-        if (fixed.get('file_id')!=MIME_REPAIR_ID or fixed.get('after_mime_type')!='application/pdf' or
-            fixed.get('before_sha256')!=repair['sha256'] or fixed.get('after_sha256')!=repair['sha256'] or
-            fixed.get('bytes')!=repair['bytes']):return False
     return True
 
 
@@ -344,15 +338,10 @@ def upload(root, batch):
         files.append({'local_path':str(p),'relative_path':relative,'bytes':p.stat().st_size,
                       'sha256':digest(p.read_bytes()),'mime':mime_for(relative)})
     if not files:return {'status':'NO_NEW_FILES'}
-    repair=load_state(batch/'mime-repair.json')
-    if repair and (repair.get('file_id')!=MIME_REPAIR_ID or not re.fullmatch(r'[a-f0-9]{64}',str(repair.get('sha256'))) or
-                   type(repair.get('bytes')) is not int or repair['bytes']<=0):
-        raise ValueError('INVALID_ONE_TIME_MIME_REPAIR')
     if receipt.exists():
-        if not validate_upload(value,files,repair):raise ValueError('EXISTING_RECEIPT_NOT_EXACT_MANIFEST')
+        if not validate_upload(value,files):raise ValueError('EXISTING_RECEIPT_NOT_EXACT_MANIFEST')
         return value
     manifest={'allowed_root':CACHE_ID,'files':files,'receipt':str(receipt)}
-    if repair:manifest['mime_repair']=repair
     save(batch/'manifest.json',manifest)
     brief=(REPO/'deploy/briefs/podcast-blocked-data-upload.md').read_text().replace('{{MANIFEST}}',str(batch/'manifest.json')).replace('{{RECEIPT}}',str(receipt))
     (batch/'brief.md').write_text(brief)
@@ -362,7 +351,7 @@ def upload(root, batch):
         result=subprocess.run(['bash',str(LAUNCHER),'--local',str(batch/'brief.md')],env=env,stdout=log,stderr=subprocess.STDOUT,timeout=5400)
     if result.returncode or not receipt.exists():raise ValueError('UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY')
     value=json.loads(receipt.read_bytes())
-    if not validate_upload(value,files,repair):raise ValueError('UPLOAD_RAW_READBACK_INCOMPLETE')
+    if not validate_upload(value,files):raise ValueError('UPLOAD_RAW_READBACK_INCOMPLETE')
     # One wake request per verified batch; Claude owns fire_trigger.
     if not collection.get('valid_originals'):return value
     with COORDINATION.open('a') as out:

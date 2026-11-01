@@ -341,19 +341,33 @@ class Fixtures(unittest.TestCase):
     def test_v100_bytes_preserved(self):
         self.assertEqual(mirror.digest((ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.0.py').read_bytes()),
                          '737c607c7d1fad06f157ff5a466744b79e72628751b0a9d3f4d0350a6439b37e')
-    def test_mime_repair_is_allowlisted_and_sha_unchanged(self):
+    def test_retired_mime_repair_never_reaches_manifest_or_brief(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);batch=root/'batch';batch.mkdir();cache=root/'data-cache';cache.mkdir();(cache/'a.json').write_bytes(b'{}')
             mirror.save(batch/'collection.json',{'new_files':['a.json'],'valid_originals':['a.json']})
-            mirror.save(batch/'mime-repair.json',{'file_id':'FORBIDDEN_OTHER_ID','bytes':2,'sha256':mirror.digest(b'{}')})
-            with patch('subprocess.run',side_effect=AssertionError('NO_LAUNCH')):
-                with self.assertRaisesRegex(ValueError,'INVALID_ONE_TIME_MIME_REPAIR'):mirror.upload(root,batch)
-        repair={'file_id':mirror.MIME_REPAIR_ID,'bytes':2,'sha256':mirror.digest(b'{}')}
-        fixed={'file_id':mirror.MIME_REPAIR_ID,'bytes':2,'after_mime_type':'application/pdf',
-               'before_sha256':repair['sha256'],'after_sha256':repair['sha256']}
-        self.assertTrue(mirror.validate_upload({'status':'DONE','files':[],'mime_repair':fixed},[],repair))
-        fixed['after_sha256']='0'*64
-        self.assertFalse(mirror.validate_upload({'status':'DONE','files':[],'mime_repair':fixed},[],repair))
+            mirror.save(batch/'mime-repair.json',{'file_id':'1kCocCv7C7svg1TJpRNHCkd_7pN8VDKlx'})
+            def launch(*args,**kwargs):
+                manifest=json.loads((batch/'manifest.json').read_bytes())
+                self.assertNotIn('mime_repair',manifest)
+                brief=(batch/'brief.md').read_text()
+                self.assertNotIn('一次性修正例外',brief)
+                self.assertIn('一律禁止update',brief)
+                rows=[{'relative_path':r['relative_path'],'file_id':'new','parent_id':'parent','bytes':r['bytes'],
+                       'sha256':r['sha256'],'readback_sha256':r['sha256'],'mime_type':r['mime']} for r in manifest['files']]
+                mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':rows})
+                return subprocess.CompletedProcess(args,0)
+            with patch('subprocess.run',side_effect=launch),patch.object(mirror,'COORDINATION',root/'coordination'):
+                self.assertEqual(mirror.upload(root,batch)['status'],'DONE')
+    def test_python313_job_serializes_on_same_runner(self):
+        workflow=(ROOT/'.github/workflows/podcast-ci.yml').read_text()
+        fast,app=workflow.split('  app-python313:',1)
+        self.assertIn('needs: fast',app)
+        self.assertEqual(fast.split('    runs-on:',1)[1].splitlines()[0],app.split('    runs-on:',1)[1].splitlines()[0])
+        self.assertNotIn("python-version: '3.13'",fast)
+        self.assertIn("python-version: '3.13'",app)
+        self.assertIn('python3 podcast/tools/dev-channel-tools.test.py',fast)
+        self.assertIn('python3 podcast/tools/dev-channel-tools.test.py',app)
+        self.assertEqual(workflow.count('timeout-minutes: 6'),2)
     def test_incremental_meta_version_reused_without_requeue(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);new=[];valid=[]
