@@ -22,6 +22,10 @@ def unwrap(result):
     raise RuntimeError('DRIVE_RESPONSE_NOT_STRUCTURED')
 
 
+adapter_spec = importlib.util.spec_from_file_location('drive_native_adapter', Path(__file__).parent/'lib/drive-native-adapter.py')
+native = importlib.util.module_from_spec(adapter_spec); adapter_spec.loader.exec_module(native)
+
+
 class ReadonlyDrive:
     def __init__(self):
         source = Path(__file__).parent / 'lib/drive-session/readonly-apps-client.py'
@@ -64,7 +68,9 @@ class ReadonlyDrive:
         return raw
 
     def listing(self, ident):
-        return self.tool('google_drive.list_folder', {'url': 'https://drive.google.com/drive/folders/' + ident, 'top_k': 100})
+        value = self.tool('google_drive.list_folder', {'url': 'https://drive.google.com/drive/folders/' + ident, 'top_k': native.DEFAULT_PAGE_LIMIT})
+        completeness = native.listing_completeness(value, native.DEFAULT_PAGE_LIMIT)
+        return {**value, 'completeness': completeness}
 
     def close(self): return self.client.close()
 
@@ -136,7 +142,8 @@ def receive(episode, ids, output_root, drive, revision_folder_id=None, check_nam
             listing = drive.listing(revision_folder_id)
             rows = listing.get('files', [])
             observed = {row.get('id') for row in rows}
-            receipt['revision_listing'] = {'folder_id': revision_folder_id, 'files': [{'id': r.get('id'), 'name': r.get('title')} for r in rows]}
+            receipt['revision_listing'] = {'folder_id': revision_folder_id, 'files': [{'id': r.get('id'), 'name': r.get('title')} for r in rows],
+                'completeness': listing.get('completeness')}
             if set(declared) != observed: receipt['warnings'].append('r<N> listing differs from declared IDs (corroboration only)')
         except Exception as error: receipt['warnings'].append('r<N> listing unavailable (' + type(error).__name__ + ')')
     else: receipt['warnings'].append('r<N> folder ID absent; listing corroboration unavailable')

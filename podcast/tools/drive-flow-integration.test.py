@@ -64,7 +64,7 @@ class AppsReplay:
         if name.endswith('list_folder'):
             assert set(args) == {'url', 'top_k'} and args['top_k'] == 100
             ident = args['url'].rsplit('/', 1)[1]
-            value = self.list_overrides.get(ident, {'files': [self.meta[i] for i in self.pages.get(ident, [])], 'complete': True})
+            value = self.list_overrides.get(ident, {'files': [self.meta[i] for i in self.pages.get(ident, [])]})
         elif name.endswith('get_file_metadata'):
             value = self.meta[args['fileId']]
         else:

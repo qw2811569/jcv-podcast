@@ -37,6 +37,7 @@ class AdapterTests(unittest.TestCase):
         page = drive.listing('outbox', page_token=None)
         self.assertEqual(page['files'], [{'id': 'one', 'title': 'ep67'}])
         self.assertIsNone(page['next_page_token'])
+        self.assertEqual(page['completeness'], 'declared_complete')
         self.assertEqual(drive.raw(drive.metadata('one')), b'original\n')
         drive.close(); self.assertTrue(fake.closed)
     def test_empty_is_complete_but_full_page_stops(self):
@@ -57,13 +58,27 @@ class AdapterTests(unittest.TestCase):
             with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, 'LIST_INCOMPLETE'):
                 m.NativeDrive(FakeServer({'files': [], flag: True})).listing('outbox')
 
-    def test_missing_or_non_boolean_complete_is_blocked(self):
+    def test_present_non_boolean_or_false_complete_is_blocked(self):
         m = load()
         for value in (None, False, 1, 'true'):
             page = {'files': []}
-            if value is not None: page['complete'] = value
+            page['complete'] = value
             with self.subTest(complete=value), self.assertRaisesRegex(ValueError, 'LIST_INCOMPLETE'):
                 m.NativeDrive(FakeServer(page)).listing('outbox')
+
+    def test_real_apps_files_only_shape_is_complete_without_inventing_declaration(self):
+        page = json.loads((Path(__file__).parent.parent/'tests/fixtures/codex67-apps-list.json').read_text())
+        self.assertEqual(set(page), {'files'})
+        self.assertEqual(len(page['files']), 8)
+        result = load().NativeDrive(FakeServer(page)).listing('outbox')
+        self.assertEqual(result['files'], page['files'])
+        self.assertEqual(result['completeness'], 'below_top_k_no_flags')
+        self.assertNotIn('complete', result)
+
+    def test_non_dict_rows_are_rejected(self):
+        for row in (None, [], 'row', 1):
+            with self.subTest(row=row), self.assertRaisesRegex(ValueError, 'LIST_INVALID_ROWS'):
+                load().NativeDrive(FakeServer({'files': [row]})).listing('outbox')
 
     def test_unknown_schema_stops_and_closes_child(self):
         m = load(); fake = FakeServer(schema={'properties': {'top_k': {'default': 50}}})
@@ -84,7 +99,7 @@ class AdapterTests(unittest.TestCase):
                 args=params['arguments'];name=params['tool']
                 if name.endswith('list_folder'):
                     ident=args['url'].rsplit('/',1)[1]
-                    value={'files':[source.metadata(i) for i in source.children.get(ident,[])], 'complete': True}
+                    value={'files':[source.metadata(i) for i in source.children.get(ident,[])]}
                 elif name.endswith('get_file_metadata'):value=source.metadata(args['fileId'])
                 else:
                     ident=args['url'].split('/d/')[1].split('/')[0];raw=source.blobs[ident]
@@ -97,6 +112,7 @@ class AdapterTests(unittest.TestCase):
                 self.assertEqual(selection['selection_reason'],'LATEST_COMPLETE')
                 receipt=json.loads(Path(selection['ready_receipts'][0]).read_bytes())
                 self.assertTrue(receipt['complete']);self.assertEqual(len(receipt['files']),3)
+                self.assertEqual(receipt['revision_listing']['completeness'], 'below_top_k_no_flags')
                 for row in receipt['files']:self.assertEqual(Path(row['path']).read_bytes(),helpers.RAW[row['name']])
         finally:drive.close()
 
