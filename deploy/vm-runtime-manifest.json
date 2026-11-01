@@ -107,7 +107,7 @@
     },
     {
       "path": "podcast/cowork-workflow.md",
-      "sha256": "61b6f9e1d64b16953a9686dd099352dfb1ce146991af75adfebc21a573c02d2b"
+      "sha256": "69f42f42e19319046911b6048a393606e31e3575628b063ede5425d00d771af5"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r6-2026-08-09.json",
@@ -235,7 +235,7 @@
     },
     {
       "path": "podcast/tools/audit-app-card-ledgers.mjs",
-      "sha256": "1fda73103a82ff75f21e16d73cc6bdbd279ebd43ba71313dbe6eaedff881c577"
+      "sha256": "06867ddb3c984f099fca91ba6edd65dba379b5f00c746b0f87db2b96f9c5e1d8"
     },
     {
       "path": "podcast/tools/audit-price-indicators.mjs",
@@ -799,7 +799,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "ba46f3daeeeb0cf931664e2d5c7f3f4f7e2dca6b50afd5e842a25e1175519e0b"
+      "sha256": "23b3b2f175718e6174652f104c63eeb036425224410c075551c79ddaf6223ce2"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
@@ -895,7 +895,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-release-route.mjs",
-      "sha256": "a356b3da1ec3a78f8875417b3e0a838fcadc9c8f0170109de2d399aa5f4f85fc"
+      "sha256": "944055ce2eb390b525d6265425385b8542e8c0ee1e56565e101bf872adc71042"
     },
     {
       "path": "podcast/tools/lib/friday-selection-authority.mjs",
@@ -1015,7 +1015,7 @@
     },
     {
       "path": "podcast/tools/lib/production-notify.mjs",
-      "sha256": "7968b0e2613d72cebb5f5b13dff4de33c28cad74c5a8ba8da14d067a5b9fad08"
+      "sha256": "ea4b0915e5a6416a9aea2a8ab326c16b161136d3a4f4bb0ce39a749a988942e6"
     },
     {
       "path": "podcast/tools/lib/production-receipt.mjs",
@@ -1239,7 +1239,7 @@
     },
     {
       "path": "podcast/tools/lib/runtime-result.mjs",
-      "sha256": "7d36f1af6272828cd5b810b9f89d81d59094c7d9ea97255c13c336ae01fc4279"
+      "sha256": "9da288e981a2f53f5a300fcb8b1c8f871632b9252d4b4e1bd50fd4eb400f0dec"
     },
     {
       "path": "podcast/tools/lib/scorecard-render.mjs",
@@ -1403,7 +1403,7 @@
     },
     {
       "path": "podcast/tools/notify-research-mainline-startup.mjs",
-      "sha256": "e1c9eb42af428bf2eab0ab0406fa0dab7796475110723d58b1b6f65116b6e2e5"
+      "sha256": "1e6ef3e63b71852fb2e6b584dce53d53631daf053468c47734dc64022453f0b6"
     },
     {
       "path": "podcast/tools/open-loops.mjs",
@@ -1459,7 +1459,7 @@
     },
     {
       "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
-      "sha256": "d0178db5915d8776f027db2c2863e7ce45edd789a66fde95ed47b7ee6e877ecc"
+      "sha256": "9a985fb983ff5b0143b6f2a68019e200373c7ab2b8d63e3dba48b494f589b2d6"
     },
     {
       "path": "podcast/tools/prepare-reveal-inputs.mjs",
@@ -1595,7 +1595,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-release-job.mjs",
-      "sha256": "03a745506a643fafdbbc9ab5743d6e3a10870c80a0f1728bfed08b383a410895"
+      "sha256": "0292708ce6e99bcb474c4da134f3045ce594e2f91e1d1e7a6bf836d549303d74"
     },
     {
       "path": "podcast/tools/run-research-mainline-job.mjs",
@@ -1619,7 +1619,7 @@
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "f919a727f5b1cebc0dc4ed2421485ce3e701c7144434019f39301896ddd32686"
+      "sha256": "d67866ef331cd3e9308aa85447d95274f477db8e5cf951b9ed186613f04493f6"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",

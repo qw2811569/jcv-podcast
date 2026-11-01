@@ -93,16 +93,14 @@ class ReaderTest(unittest.TestCase):
             self.assertFalse(any(r['path'].endswith(('private.bin','linked.png')) for r in result['files']))
             self.assertTrue(any(':symlink' in gap for gap in result['card_gaps']))
 
-    def test_card_ambiguity_is_a_gap_and_never_drops_research(self):
+    def test_previous_friday_ambiguity_is_a_hard_stop(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);put=self.materials_tree(root)
             registry=json.loads((root/'episode-registry.json').read_bytes())
             registry['episodes']['ep64']['air_date']='2026-10-23'
             put('episode-registry.json',json.dumps(registry).encode())
-            result=self.collect(root)
-            self.assertIn('CARD_PREDECESSOR:ambiguous',result['card_gaps'])
-            self.assertIn('episode-registry.json',[r['path'] for r in result['files']])
-            self.assertNotIn('ep66/每週台股大小事/EP66-cards.html',[r['path'] for r in result['files']])
+            with self.assertRaisesRegex(ValueError,'PREVIOUS_FRIDAY_AMBIGUOUS'):
+                self.collect(root)
 
     def test_card_reference_errors_and_noncanonical_paths_are_gaps(self):
         for path, expected in [('ep68/named.json','sha_mismatch'),('ep68//named.json','escape'),

@@ -88,6 +88,20 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
   }
   if (!write) return { ...base, status: 'MISSING' }
   if (typeof request !== 'function') return { ...base, status: 'SOURCE_UNAVAILABLE', error: 'fetch unavailable' }
+  // At most one request per fixed source slot, including after process restart.
+  // Reserve before I/O; a crash spends this slot instead of hammering TWSE.
+  const slot = earlySourceWindow ? '1900' : local.minute >= 18 * 60 + 30 ? '1830' : '1630'
+  const attemptRelative = `data/research-mainline-calendar/${gate.episode}-${ctx.row.air_date}/${local.date}-${slot}.json`
+  const attempt = safeFile(root, attemptRelative)
+  fs.mkdirSync(path.dirname(attempt), { recursive: true })
+  safeFile(root, attemptRelative)
+  try {
+    fs.writeFileSync(attempt, JSON.stringify({ episode: gate.episode, selection_date: ctx.row.air_date,
+      source: SOURCE, slot: `${local.date}T${slot}`, attempted_at: now.toISOString() }) + '\n', { flag: 'wx' })
+  } catch (error) {
+    if (error.code === 'EEXIST') return { ...base, status: 'NOT_DUE', reason: 'CALENDAR_RETRY_SLOT_USED', slot }
+    throw error
+  }
   let bytes, proof
   try {
     const response = await request(SOURCE, { redirect: 'error', signal: AbortSignal.timeout(15_000) })

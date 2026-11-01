@@ -363,7 +363,8 @@ test('G15: app raw packet carries independent completion pins; altered raw bytes
   const pin = p => { const row = s.files.find(r => r.path === p); return { path: p, sha256: row.sha256, bytes: row.bytes } }
   add(s, 'ep68/friday-release-route.json', { schema: 'friday-release-route/v1', route: 'app-owner-ruled', episode: 'ep68',
     air_date: '2026-11-06', producer: 'post-close-trigger', adoption: 'R075/G15-2026-11-02', declared_at: '2026-11-06T08:30:00Z',
-    configuration_sha256: 'a'.repeat(64), registry_identity: { episode: 68, air_date: '2026-11-06', slot_type: 'fri' } })
+    configuration_scope: 'route-fields/v1', configuration_sha256: 'a'.repeat(64),
+    registry_identity: { episode: 68, air_date: '2026-11-06', slot_type: 'fri' } })
   add(s, 'ep68/research-mainline-trading-calendar-2026-11-06.json', { synthetic_calendar: true })
   const raw = { schema: 'biaotai-app-raw/v1', authority: 'raw_material_only', episode: 68, selection_slot_date: '2026-11-06',
     route_ref: pin('ep68/friday-release-route.json'), calendar_ref: pin('ep68/research-mainline-trading-calendar-2026-11-06.json'),

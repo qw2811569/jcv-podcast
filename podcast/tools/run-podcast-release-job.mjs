@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { inspectResearchMainlinePreflight, verifiedMainlineForEpisode } from './lib/research-mainline-preflight.mjs'
 import { APP_ROUTE, readFridayReleaseRoute } from './lib/friday-release-route.mjs'
-import { prepareResearchMainlineCalendar } from './prepare-research-mainline-calendar.mjs'
+import { prepareResearchMainlineCalendar, appReleaseCalendarReceipt } from './prepare-research-mainline-calendar.mjs'
 import { auditAppCardLedgers } from './audit-app-card-ledgers.mjs'
 import { withProductionLock } from './lib/production-lock.mjs'
 import { notifyLaneResult } from './lib/production-notify.mjs'
@@ -28,6 +28,12 @@ export function planRelease({ registry, now = new Date(), mainline = null, route
   const episode = registry?.active_episode
   const entry = registry?.episodes?.[episode]
   if (!/^ep[1-9][0-9]*$/.test(episode ?? '') || !entry) return { status: 'BLOCKED', reason: 'active episode 不合法' }
+  if (local.weekday === 'Fri' && local.minuteOfDay >= 20 * 60
+    && (entry.slot_type !== 'fri' || entry.air_date !== local.date
+      || !['planned', 'in_production', 'published'].includes(entry.status))) {
+    return { status: 'FRIDAY_TARGET_MISMATCH', episode, local_date: local.date,
+      air_date: entry.air_date, error: 'Friday release window has no exact active Friday episode' }
+  }
   const fridayWindow = local.weekday === 'Fri' && local.date === entry.air_date && local.minuteOfDay >= 20 * 60
   const airDateMs = /^\d{4}-\d{2}-\d{2}$/u.test(entry.air_date ?? '')
     ? Date.parse(`${entry.air_date}T00:00:00Z`) : NaN
@@ -65,6 +71,8 @@ export function planRelease({ registry, now = new Date(), mainline = null, route
 export function inspectRelease({ root = ROOT, now = new Date(),
   inspectMainline = inspectResearchMainlinePreflight } = {}) {
   const registry = JSON.parse(fs.readFileSync(path.join(root, 'episode-registry.json'), 'utf8'))
+  const targetCheck = planRelease({ registry, now })
+  if (targetCheck.status === 'FRIDAY_TARGET_MISMATCH') return targetCheck
   const local = taipeiParts(now)
   const entry = registry.episodes?.[registry.active_episode]
   const isFridayReleaseWindow = local.weekday === 'Fri' && local.date === entry?.air_date
@@ -83,6 +91,10 @@ export function runRelease({ root = ROOT, now = new Date(), runner = spawnSync,
   inspectMainline = inspectResearchMainlinePreflight } = {}) {
   const plan = inspectRelease({ root, now, inspectMainline })
   if (plan.status !== 'DUE') return plan
+  if (plan.route === APP_ROUTE) {
+    try { appReleaseCalendarReceipt(root, plan.episode) }
+    catch (error) { return { ...plan, status: 'WAITING_CALENDAR', error: error.message } }
+  }
   const base = [path.join(root, 'tools/run-slot.mjs'), '--episode', plan.episode,
     '--lane', 'release', '--week', plan.week, '--baseline', plan.baseline, '--end', plan.end]
   const dry = runner(process.execPath, [...base, '--dry-run'], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
@@ -96,21 +108,51 @@ export function runRelease({ root = ROOT, now = new Date(), runner = spawnSync,
     output: actual.stdout ?? '', error: actual.error?.message ?? actual.stderr ?? '' }
 }
 
-// Existing five-minute release entry owns calendar preparation and debt audit
-// even when release itself is NOT_DUE. Shared notification state stays under
-// the same production lock used by delivery/manual repair.
+export function inspectFridayReleasePreflight({ root = ROOT, now = new Date() } = {}) {
+  const local = taipeiParts(now)
+  if (local.weekday !== 'Fri' || local.minuteOfDay < 18 * 60) return { status: 'NOT_DUE' }
+  const registry = JSON.parse(fs.readFileSync(path.join(root, 'episode-registry.json'), 'utf8'))
+  const episode = registry.active_episode, row = registry.episodes?.[episode]
+  if (!row || row.slot_type !== 'fri' || row.air_date !== local.date
+    || !['planned', 'in_production', 'published'].includes(row.status)) {
+    return { episode, status: 'FRIDAY_TARGET_MISMATCH', error: 'Friday active episode/date/status mismatch',
+      next_action: 'Code 核對 registry exact Friday 集號與日期；不要自動改已錄／已發布狀態。' }
+  }
+  try { readFridayReleaseRoute({ podcastDir: root, episode, registry }) }
+  catch (error) { return { episode, status: 'FRIDAY_ROUTE_NOT_READY', error: error.message,
+    next_action: 'Code 查 postclose producer 的事前 route 宣告；不得於 release 後補造或改寫。' } }
+  return { episode, status: 'READY' }
+}
+
+// Read-only audit and source transport never hold the writer's production lock.
+// Only notification dedup uses that lock; withProductionLock releases in finally.
 export async function runReleaseTick({ root = ROOT, now = new Date(), calendar = prepareResearchMainlineCalendar,
-  audit = auditAppCardLedgers, notify = notifyLaneResult, release = runRelease, lock = withProductionLock } = {}) {
-  const prepared = await calendar({ podcastDir: root, now, write: true })
-  const locked = await lock(root, async () => {
-    if (!['READY', 'WRITTEN', 'NOT_DUE', 'NOT_APPLICABLE'].includes(prepared.status))
-      await notify({ podcastDir: root, lane: 'calendar', result: prepared })
-    return audit({ podcastDir: root, now, notify })
-  })
-  const result = !['READY', 'WRITTEN', 'NOT_DUE', 'NOT_APPLICABLE'].includes(prepared.status)
-    ? { status: 'BLOCKED', phase: 'calendar', error: prepared.error ?? prepared.errors }
-    : release({ root, now })
-  return { ...result, calendar: prepared, card_audit: locked.busy ? { status: 'BUSY', holder: locked.holder } : locked.value }
+  audit = auditAppCardLedgers, notify = notifyLaneResult, release = runRelease, lock = withProductionLock,
+  preflight = inspectFridayReleasePreflight } = {}) {
+  const lockedNotify = async args => {
+    try {
+      const receipt = await lock(root, () => notify({ ...args, now }))
+      return receipt.busy ? { action: 'busy', holder: receipt.holder } : receipt.value
+    } catch (error) { return { action: 'notify_error', error: error.message } }
+  }
+  let routeCheck
+  try { routeCheck = preflight({ root, now }) }
+  catch (error) { routeCheck = { status: 'FRIDAY_PREFLIGHT_ERROR', error: error.message } }
+  if (!['READY', 'NOT_DUE'].includes(routeCheck.status))
+    await lockedNotify({ podcastDir: root, lane: 'release-preflight', result: routeCheck })
+  let prepared
+  try { prepared = await calendar({ podcastDir: root, now, write: true }) }
+  catch (error) { prepared = { status: 'SOURCE_UNAVAILABLE', error: error.message } }
+  if (!['READY', 'WRITTEN', 'NOT_DUE', 'NOT_APPLICABLE'].includes(prepared.status))
+    await lockedNotify({ podcastDir: root, lane: 'calendar', result: prepared })
+  let audited
+  try { audited = await audit({ podcastDir: root, now, notify: lockedNotify }) }
+  catch (error) {
+    audited = { status: 'AUDIT_FAILED', error: error.message }
+    await lockedNotify({ podcastDir: root, lane: 'cards', result: { status: 'WORKER_ERROR', error: error.message } })
+  }
+  const result = await release({ root, now })
+  return { ...result, preflight: routeCheck, calendar: prepared, card_audit: audited }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

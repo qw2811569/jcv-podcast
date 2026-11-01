@@ -6581,6 +6581,15 @@ def main() -> int:
         # issuance, finalization and all history/policy-ledger mutations.
         if not evidence:
             raise DataAbort("app raw requires nonempty official evidence")
+        for row in evidence:
+            # No published-call lineage was loaded. Price/flow facts remain
+            # usable, but entry class and every derived trigger are unresolved.
+            gate = row["gates"]["quadrant_1_2"]
+            gate.update(entry_class="UNRESOLVED_APP_RAW", trigger=None,
+                        q2_entry_gate=None, q2_entry_gate_pass=None)
+            row["gates"]["base_trigger"] = None
+            row["status"].update(trigger=None, label="UNRESOLVED_APP_RAW",
+                                 trigger_streak_weeks=None, display_week_number=None)
         raw_result = {
             "schema": "biaotai-app-raw/v1", "authority": "raw_material_only",
             "episode": args.episode, "selection_slot_date": args.week_end.isoformat(),
@@ -6599,6 +6608,7 @@ def main() -> int:
             "validation": {"official_date_gate": "PASS", "dual_market_price": "PASS", "dual_market_institutional": "PASS",
                 "target_year": args.week_end.year, "history_operation": "skipped", "policy_ledger_operation": "skipped",
                 "published_call_provenance_operation": "skipped",
+                "selection_trigger_authority": "UNRESOLVED_APP_RAW",
                 "selected_prefix_preflight_gate": "NOT_APPLICABLE_APP_RAW", "ma20_sessions": 20},
             "company_profile_replay": company_profile_replay.witness if company_profile_replay else None,
         }

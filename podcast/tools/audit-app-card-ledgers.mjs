@@ -1,23 +1,69 @@
 #!/usr/bin/env node
 // Mechanical-only successor to the timer's debt/freeze patrol. No model,
-// freeze, publication, or settlement writes. Caller owns production lock.
+// freeze, publication, or settlement writes. Only notices acquire a writer lock.
 import fs from 'node:fs'
 import path from 'node:path'
+import { randomUUID } from 'node:crypto'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
-import { inspectCardSets, runCardJob } from './run-podcast-card-job.mjs'
+import { inspectCardSets } from './run-podcast-card-job.mjs'
 import { verifyOwnerRuledCard } from './lib/owner-ruled-card.mjs'
-import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, regularBytes } from './lib/friday-release-route.mjs'
+import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, regularBytes, sha } from './lib/friday-release-route.mjs'
 import { classifyLaneResult, notifyLaneResult } from './lib/production-notify.mjs'
 
-export async function inspectAppCardLedger({ podcastDir, episode, now = new Date() }) {
+function settledFingerprint(root, episode, snapshot) {
+  const names = new Set([`${episode}/published-calls.json`, `${episode}/owner-ruled-result.json`,
+    'tools/biaotai-history.json', 'episode-registry.json'])
+  for (const name of ['forecast-contracts.json', 'frozen-calls.json']) {
+    if (fs.existsSync(path.join(root, episode, name))) names.add(`${episode}/${name}`)
+  }
+  const reveal = String(snapshot.reveal_episode).toLowerCase()
+  for (const name of ['definition-lock.json', 'reveal-adjudication.json', 'reveal-scan-contract.json',
+    'reveal-daily.json', 'verdicts.computed.json', 'scoring-population.json']) {
+    if (fs.existsSync(path.join(root, reveal, name))) names.add(`${reveal}/${name}`)
+  }
+  const visit = relative => {
+    for (const entry of fs.readdirSync(path.join(root, relative), { withFileTypes: true })) {
+      const name = `${relative}/${entry.name}`
+      if (entry.isSymbolicLink()) throw Error('CARD_AUDIT_SOURCE_SYMLINK')
+      if (entry.isDirectory()) visit(name)
+      else names.add(name)
+      if (names.size > 4096) throw Error('CARD_AUDIT_SOURCE_CAPACITY')
+    }
+  }
+  visit(`${episode}/owner-ruled-card`)
+  const pins = [...names].sort().map(name => [name, sha(regularBytes(root, name))])
+  // The deployed source package is verified by the existing launcher. Cache is
+  // only an audit optimization; it never grants card QA or release authority.
+  pins.push(['audit', sha(fs.readFileSync(new URL(import.meta.url)))],
+    ['verifier', sha(fs.readFileSync(new URL('./lib/owner-ruled-card.mjs', import.meta.url)))],
+    ['compute', sha(fs.readFileSync(new URL('./compute-verdicts.mjs', import.meta.url)))],
+    ['runtime', process.env.PODCAST_VM_MANIFEST_SHA256 ?? 'OFFLINE_FIXTURE_ONLY'])
+  return sha(JSON.stringify(pins))
+}
+
+function saveSettledCache(root, episode, fingerprint) {
+  const relative = `data/app-card-audit/${episode}.settled.json`
+  let current = root
+  for (const part of relative.split('/')) {
+    current = path.join(current, part)
+    try { if (fs.lstatSync(current).isSymbolicLink()) throw Error('CARD_AUDIT_CACHE_SYMLINK') }
+    catch (error) { if (error.code !== 'ENOENT') throw error }
+  }
+  fs.mkdirSync(path.dirname(current), { recursive: true })
+  const temporary = `${current}.${randomUUID()}.tmp`
+  try {
+    fs.writeFileSync(temporary, JSON.stringify({ schema: 'app-card-audit-cache/v1', episode, fingerprint }) + '\n', { flag: 'wx' })
+    fs.renameSync(temporary, current)
+  } finally { if (fs.existsSync(temporary)) fs.unlinkSync(temporary) }
+}
+
+export async function inspectAppCardLedger({ podcastDir, episode, now = new Date(), verify = verifyOwnerRuledCard }) {
   const contract = loadEpisodeContract({ podcastDir, episodeArg: episode })
   const file = path.join(podcastDir, episode, 'published-calls.json')
   const snapshot = fs.existsSync(file) ? JSON.parse(regularBytes(podcastDir, `${episode}/published-calls.json`)) : null
   const route = contract.slotType === 'fri' ? readFridayReleaseRoute({ podcastDir, episode, required: false }) : null
   if (snapshot?.source !== 'owner-ruled-card' && route?.route !== APP_ROUTE) {
-    // Preserve exact legacy verification and its historical debt; --check has
-    // no production/model branch. The old manufacturing entry is never used.
-    return runCardJob({ podcastDir, episodeArg: episode, now, check: true })
+    return { episode, status: 'NOT_APPLICABLE', model_calls: 0 }
   }
   const sets = inspectCardSets(podcastDir, contract)
   const result = { episode, air_date: contract.registry.air_date, slot_type: contract.slotType,
@@ -30,13 +76,30 @@ export async function inspectAppCardLedger({ podcastDir, episode, now = new Date
   if (snapshot?.source === 'owner-ruled-card') {
     // Reuse the original normal verifier, including history, source SHA,
     // recorded/contract branching, canonical contracts and prior result pins.
-    verifyOwnerRuledCard(podcastDir, [episode, '--source', 'owner-ruled-card'])
+    const settled = fs.existsSync(path.join(podcastDir, episode, 'owner-ruled-result.json'))
+    const fingerprint = settled ? settledFingerprint(podcastDir, episode, snapshot) : null
+    let cached = false
+    if (fingerprint) {
+      try {
+        const cache = JSON.parse(regularBytes(podcastDir, `data/app-card-audit/${episode}.settled.json`))
+        cached = cache.schema === 'app-card-audit-cache/v1' && cache.episode === episode && cache.fingerprint === fingerprint
+      } catch {}
+    }
+    if (!cached) {
+      verify(podcastDir, [episode, '--source', 'owner-ruled-card'])
+      if (fingerprint) {
+        if (settledFingerprint(podcastDir, episode, snapshot) !== fingerprint)
+          throw Error('CARD_AUDIT_SOURCE_CHANGED_DURING_VERIFY')
+        saveSettledCache(podcastDir, episode, fingerprint)
+      }
+    }
     result.ledger = { status: 'VERIFIED', source: snapshot.source, verdict_source: snapshot.verdict_source,
-      settled: fs.existsSync(path.join(podcastDir, episode, 'owner-ruled-result.json')) }
+      settled, verification: cached ? 'CACHED_SETTLED_UNCHANGED' : 'CHECKED_NOW' }
     result.next_action = '入帳原件已驗；各系列 HTML／PNG、雙審與實際交付仍依原 owner 驗收。'
   } else {
     result.ledger = { status: 'MISSING' }
     result.error = 'Claude app 原卡尚未沿 R075 入帳；不得補造 legacy issuance／freeze。'
+    result.next_action = 'Claude app 交原卡與 roster 後，Code 沿 R075 入帳；本巡查不代製作、QA 或交付。'
   }
   return result
 }
@@ -48,11 +111,19 @@ export async function auditAppCardLedgers({ podcastDir, now = new Date(), notify
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
   const results = []
   for (const episode of Object.keys(registry.episodes).filter(ep => /^ep[1-9]\d*$/u.test(ep)
-    && Number(ep.slice(2)) >= 55 && Number(ep.slice(2)) <= active
+    && Number(ep.slice(2)) >= Math.max(55, active - 1) && Number(ep.slice(2)) <= active
     && registry.episodes[ep].status !== 'cancelled' && registry.episodes[ep].air_date <= today)
     .sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)))) {
     let result
-    try { result = await inspect({ podcastDir, episode, now }) }
+    try {
+      const publishedPath = `${episode}/published-calls.json`
+      const published = fs.existsSync(path.join(podcastDir, publishedPath))
+        ? JSON.parse(regularBytes(podcastDir, publishedPath)) : null
+      const route = registry.episodes[episode].slot_type === 'fri'
+        ? readFridayReleaseRoute({ podcastDir, episode, registry, required: false }) : null
+      if (published?.source !== 'owner-ruled-card' && route?.route !== APP_ROUTE) continue
+      result = await inspect({ podcastDir, episode, now })
+    }
     catch (error) { result = { episode, status: 'RELEASE_BLOCKED', error: error.message } }
     results.push(result)
     if (classifyLaneResult('cards', result)) await notify({ podcastDir, lane: 'cards', result, episodeHint: episode })

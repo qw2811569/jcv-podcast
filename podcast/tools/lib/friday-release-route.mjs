@@ -10,6 +10,10 @@ export const ROUTE_SCHEMA = 'friday-release-route/v1'
 export const ROUTE_EFFECTIVE_DATE = '2026-11-06'
 export const APP_ROUTE = 'app-owner-ruled'
 export const sha = raw => createHash('sha256').update(raw).digest('hex')
+function routeConfiguration(podcastDir) {
+  regularBytes(path.resolve(podcastDir, '..'), '.podcast-local.json')
+  return { recordingNotionWriter: recordingNotionWriter(podcastDir) }
+}
 export function routePath(episode) {
   if (!/^ep[1-9]\d*$/u.test(episode ?? '')) throw Error('FRIDAY_ROUTE_EPISODE_INVALID')
   return `${episode}/friday-release-route.json`
@@ -33,6 +37,7 @@ export function validateRoute(value, { episode, entry }) {
     || value.air_date !== entry.air_date || value.air_date < ROUTE_EFFECTIVE_DATE
     || !['legacy-mainline', APP_ROUTE].includes(value.route)
     || value.adoption !== 'R075/G15-2026-11-02' || value.producer !== 'post-close-trigger'
+    || value.configuration_scope !== 'route-fields/v1'
     || !isDeepStrictEqual(value.registry_identity, { episode: entry.episode, air_date: entry.air_date, slot_type: entry.slot_type })
     || !/^[a-f0-9]{64}$/u.test(value.configuration_sha256 ?? '')
     || !Number.isFinite(Date.parse(value.declared_at))
@@ -49,8 +54,8 @@ export function readFridayReleaseRoute({ podcastDir, episode, registry = null, r
     return null
   }
   const value = validateRoute(JSON.parse(regularBytes(podcastDir, relative)), { episode, entry })
-  const config = regularBytes(path.resolve(podcastDir, '..'), '.podcast-local.json')
-  if (sha(config) !== value.configuration_sha256
+  const config = routeConfiguration(podcastDir)
+  if (sha(JSON.stringify(config)) !== value.configuration_sha256
     || (recordingNotionWriter(podcastDir) === 'claude-app' ? APP_ROUTE : 'legacy-mainline') !== value.route) throw Error('FRIDAY_ROUTE_CONFIGURATION_DRIFT')
   return value
 }
@@ -61,11 +66,11 @@ export function declareFridayReleaseRoute({ podcastDir, now = new Date() }) {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
   if (today !== entry.air_date) throw Error('FRIDAY_ROUTE_NOT_EXACT_DAY')
   const relative = routePath(episode)
-  const config = regularBytes(path.resolve(podcastDir, '..'), '.podcast-local.json')
+  const config = routeConfiguration(podcastDir)
   const route = recordingNotionWriter(podcastDir) === 'claude-app' ? APP_ROUTE : 'legacy-mainline'
   const existing = readFridayReleaseRoute({ podcastDir, episode, registry, required: false })
   if (existing) {
-    if (existing.route !== route || existing.configuration_sha256 !== sha(config)) throw Error('FRIDAY_ROUTE_CONFIGURATION_DRIFT')
+    if (existing.route !== route || existing.configuration_sha256 !== sha(JSON.stringify(config))) throw Error('FRIDAY_ROUTE_CONFIGURATION_DRIFT')
     return existing
   }
   // A new declaration cannot relabel an already finalized legacy decision.
@@ -75,7 +80,8 @@ export function declareFridayReleaseRoute({ podcastDir, now = new Date() }) {
   }
   const value = validateRoute({ schema: ROUTE_SCHEMA, episode, air_date: entry.air_date, route,
     adoption: 'R075/G15-2026-11-02', producer: 'post-close-trigger', declared_at: now.toISOString(),
-    registry_identity: { episode: entry.episode, air_date: entry.air_date, slot_type: entry.slot_type }, configuration_sha256: sha(config) }, { episode, entry })
+    registry_identity: { episode: entry.episode, air_date: entry.air_date, slot_type: entry.slot_type },
+    configuration_scope: 'route-fields/v1', configuration_sha256: sha(JSON.stringify(config)) }, { episode, entry })
   // postclose already owns the producer flock; create-only also protects direct callers.
   if (!isDeepStrictEqual(JSON.parse(regularBytes(podcastDir, 'episode-registry.json')), registry)) throw Error('FRIDAY_ROUTE_REGISTRY_DRIFT')
   if (fs.lstatSync(path.join(podcastDir, episode)).isSymbolicLink()) throw Error('FRIDAY_ROUTE_SYMLINK')

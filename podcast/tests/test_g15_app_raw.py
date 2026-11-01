@@ -23,6 +23,12 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 
 class AppRawTest(unittest.TestCase):
     def test_real_main_writes_raw_only_reuses_exact_receipt_and_refuses_calendar_drift(self):
+        self.check_raw(prior_published=True)
+
+    def test_no_publication_is_also_unresolved_not_silent_new(self):
+        self.check_raw(prior_published=False)
+
+    def check_raw(self, prior_published):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp); root = repo/'podcast'; tools = root/'tools'
             (tools/'lib').mkdir(parents=True); (root/'ep70').mkdir()
@@ -36,7 +42,8 @@ class AppRawTest(unittest.TestCase):
             (root/'episode-registry.json').write_text(json.dumps(registry))
             route = {'schema':'friday-release-route/v1','episode':'ep70','air_date':'2026-11-06','route':'app-owner-ruled',
                      'adoption':'R075/G15-2026-11-02','producer':'post-close-trigger','declared_at':'2026-11-06T08:30:00Z',
-                     'registry_identity':{k:entry[k] for k in ('episode','air_date','slot_type')},'configuration_sha256':sha(config)}
+                     'registry_identity':{k:entry[k] for k in ('episode','air_date','slot_type')},
+                     'configuration_scope':'route-fields/v1','configuration_sha256':sha(config)}
             (root/'ep70/friday-release-route.json').write_text(json.dumps(route))
             # Calendar parser is tested through real prepareResearchMainlineCalendar
             # in friday-release-route.test.mjs; this seam binds its raw bytes.
@@ -46,11 +53,12 @@ class AppRawTest(unittest.TestCase):
             history = tools/'history.json'; history.write_text(json.dumps({'schema_version':1,'weeks':[],'called_in':{}}))
             # A previous R075 publication has no legacy selection scan. The
             # legacy loader really rejects it; raw material must never load it.
-            (root/'ep68').mkdir()
-            (root/'ep68/published-calls.json').write_text(json.dumps({
-                'episode':'EP68','published_at':'2026-10-30T21:00:00+08:00','calls':[]}))
-            with self.assertRaisesRegex(SCAN.DataAbort, 'source scan'):
-                SCAN.load_published_call_ledger(root, selection_week_end=date(2026,11,6))
+            if prior_published:
+                (root/'ep68').mkdir()
+                (root/'ep68/published-calls.json').write_text(json.dumps({
+                    'episode':'EP68','published_at':'2026-10-30T21:00:00+08:00','calls':[]}))
+                with self.assertRaisesRegex(SCAN.DataAbort, 'source scan'):
+                    SCAN.load_published_call_ledger(root, selection_week_end=date(2026,11,6))
             policy = ROOT/'podcast/data/biaotai-policy-q34-r6-2026-08-09.json'
             args = argparse.Namespace(episode=70, week_start=date(2026,11,2), week_end=date(2026,11,6), price_start=date(2026,10,30),
                 company_profile_replay=None, company_profile_replay_intake_sha256=None, output_dir=None, app_raw=True,
@@ -90,6 +98,12 @@ class AppRawTest(unittest.TestCase):
                 self.assertFalse((root/'ep70/biaotai-scan.json').exists())
                 self.assertFalse(args.policy_ledger.exists())
                 self.assertEqual(payload['validation']['published_call_provenance_operation'],'skipped')
+                for row in payload['evidence']:
+                    self.assertEqual(row['gates']['quadrant_1_2']['entry_class'],'UNRESOLVED_APP_RAW')
+                    self.assertIsNone(row['gates']['quadrant_1_2']['trigger'])
+                    self.assertIsNone(row['gates']['quadrant_1_2']['q2_entry_gate'])
+                    self.assertIsNone(row['gates']['base_trigger'])
+                    self.assertIsNone(row['status']['trigger'])
                 self.assertEqual(SCAN.main(),0)
                 self.assertEqual(output.read_bytes(),raw)
                 output.write_text(json.dumps({**payload, 'evidence': [{'tampered_value': 999}]}))

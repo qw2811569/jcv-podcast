@@ -127,7 +127,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
       if (!value || (value.episode && value.episode !== episode)) otherGaps.push(`${episode}/${name}: missing/episode mismatch`)
     }
     const resolution = resolvePriorFriday(registry.episodes, { airDate: entry.air_date, episode: Number(episode.slice(2)) })
-    if (resolution.ambiguous) otherGaps.push(ambiguousPriorFridayMessage(resolution.ambiguous))
+    if (resolution.ambiguous) throw Error(ambiguousPriorFridayMessage(resolution.ambiguous))
     const prior = resolution.prior
     if (!prior || prior.entry.status !== 'published') otherGaps.push('previous Friday publication not established')
     if (prior) for (const name of ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']) {

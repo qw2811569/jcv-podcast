@@ -41,3 +41,10 @@ node podcast/tools/mark-published.mjs ep66 --resume
 這道關防範模型／流程錯誤，例如貼錯文、蓋錯集、讀錯名單或拿到舊資料；不防有寫權的人故意偽造。兩步證據包的 fetched_at 與所有 SHA 都在同一份可寫 JSON 裡，正式機只核自洽，不能驗證來源；6 小時只防拿到過期的包，不防有人修改時間或內容後重新組成自洽的包。此殘餘風險由 Claude 於 2026-11-01 明文接受，不新增簽章。
 
 不做 OCR；名單內容靠 Codex 與 Claude 兩個不同家族模型讀圖作證，仍有共同誤讀或不實簽認風險，保留原圖／雙讀供事後稽核。history 是可變正式 runtime，不進安裝 manifest；有正式寫權者也可同時改 history 與 snapshot，該風險沿 r3 接受。自動巡檢本票只留提案，未接線。
+
+
+## R075 typed source 與 legacy 研究狀態的界線（G15）
+
+`checkResearchMainlineRevealState` 對 `source: owner-ruled-card` 且 `verdict_source: contract` 的來源，先核 exact definition-lock／窗口／call 母體／contracts pins，再呼叫原 R075 verifier。通過後回 `NOT_APPLICABLE_OWNER_TYPED`，刻意在 legacy research-mainline index／state／四週回顧檢查之前返回；R075 typed profile 不能借用 `research_mainline_settlement` 或 legacy issuance_ref。
+
+這只表示該 R075 開獎不屬於舊模型帳，不授予舊帳通過，也不清除舊帳負件。歷史策略、issuance／settlement 與四週回顧仍由保留的歷史 checker／mainline-deadline 逐一回報。回歸測試以無效 legacy index 不擋已驗 R075 typed source、來源 pin 漂移照樣拒絕，固定這項預期。

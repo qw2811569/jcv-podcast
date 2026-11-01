@@ -9,6 +9,7 @@ import { inspectRelease, runRelease, runReleaseTick } from '../run-podcast-relea
 import { appReleaseCalendarReceipt, prepareResearchMainlineCalendar } from '../prepare-research-mainline-calendar.mjs'
 import { reconcileResearchMainlineDeadline } from './research-mainline-deadline.mjs'
 import { auditAppCardLedgers } from '../audit-app-card-ledgers.mjs'
+import { inspectFridayReleasePreflight } from '../run-podcast-release-job.mjs'
 
 export function fixture(t) {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'g15-route-')), root = path.join(repo, 'podcast')
@@ -28,6 +29,10 @@ test('G15: predeclared app Friday and Saturday run raw release without legacy is
   const route = declareFridayReleaseRoute({ podcastDir: f.root, now: before })
   assert.equal(route.route, 'app-owner-ruled')
   assert.deepEqual(declareFridayReleaseRoute({ podcastDir: f.root, now: friday }), route)
+  const sourceRepo = path.resolve(import.meta.dirname, '../../..')
+  const calendarPath = execFileSync('git', ['ls-tree', '-r', '--name-only', 'HEAD', 'podcast'], { cwd: sourceRepo, encoding: 'utf8' })
+    .split('\n').find(p => /research-mainline-trading-calendar-2026-/.test(p))
+  f.put('podcast/ep70/research-mainline-trading-calendar-2026-11-06.json', execFileSync('git', ['show', `HEAD:${calendarPath}`], { cwd: sourceRepo }).toString())
   for (const now of [friday, saturday]) {
     const calls = []
     const result = runRelease({ root: f.root, now, inspectMainline: () => assert.fail('app must not wait for legacy writer'),
@@ -35,6 +40,8 @@ test('G15: predeclared app Friday and Saturday run raw release without legacy is
     assert.equal(result.status, 'RELEASE_RAN'); assert.equal(result.route, route.route); assert.equal(calls.length, 2)
   }
   assert.equal(inspectRelease({ root: f.root, now: new Date('2026-11-06T18:00:00Z') }).status, 'NOT_DUE')
+  f.put('.podcast-local.json', { unrelatedOption: 'changed', recordingNotionWriter: 'claude-app' })
+  assert.equal(readFridayReleaseRoute({ podcastDir: f.root, episode: 'ep70' }).route, 'app-owner-ruled')
   f.put('.podcast-local.json', { recordingNotionWriter: 'legacy' })
   assert.throws(() => readFridayReleaseRoute({ podcastDir: f.root, episode: 'ep70' }), /CONFIGURATION_DRIFT/)
 })
@@ -87,25 +94,80 @@ test('G15: raw receipts pin route, calendar, same episode, source gates and SHA;
   }
 })
 
-test('G15: mechanical audit runs before NOT_DUE, under production lock, and calendar failure blocks release', async t => {
+test('G15: audit runs outside writer lock; calendar/audit exceptions get independent notices and never eat release', async t => {
   const order = []
   const args = { root: '/isolated', calendar: async () => { order.push('calendar'); return { status: 'NOT_DUE' } },
     lock: async (_root, fn) => { order.push('locked'); const value = await fn(); order.push('unlock'); return { value } },
     audit: async () => { order.push('audit'); return { status: 'AUDITED' } }, release: () => { order.push('release'); return { status: 'NOT_DUE' } } }
   assert.equal((await runReleaseTick(args)).status, 'NOT_DUE')
-  assert.deepEqual(order, ['calendar', 'locked', 'audit', 'unlock', 'release'])
-  assert.equal((await runReleaseTick({ ...args, calendar: async () => ({ status: 'SOURCE_UNAVAILABLE' }),
-    notify: async () => {}, release: () => assert.fail('calendar gap blocks raw release') })).status, 'BLOCKED')
+  assert.deepEqual(order, ['calendar', 'audit', 'release'])
+  const notices = []
+  assert.equal((await runReleaseTick({ ...args, calendar: async () => { throw Error('synthetic calendar transport failure') },
+    audit: async () => { throw Error('synthetic audit failure') }, notify: async ({ lane }) => notices.push(lane),
+    release: () => ({ status: 'RELEASE_RAN' }) })).status, 'RELEASE_RAN')
+  assert.deepEqual(notices, ['calendar', 'cards'])
 })
 
-test('G15: current and prior card debts keep owners, notify via existing lane; audit never manufactures', async t => {
+test('G15: only recent owner/app debts are inspected; legacy and older episodes never spawn checks', async t => {
   const f = fixture(t)
   f.registry.episodes.ep68 = { episode: 68, air_date: '2026-10-30', slot_type: 'fri', status: 'published' }; f.put('podcast/episode-registry.json', f.registry)
+  f.registry.episodes.ep69 = { episode: 69, air_date: '2026-11-04', slot_type: 'wed', status: 'published' }
+  f.put('podcast/episode-registry.json', f.registry)
+  f.put('podcast/ep68/published-calls.json', { source: 'owner-ruled-card' })
+  f.put('podcast/ep69/published-calls.json', { source: 'owner-ruled-card' })
+  declareFridayReleaseRoute({ podcastDir: f.root, now: before })
   const notified = []
   const result = await auditAppCardLedgers({ podcastDir: f.root, now: friday,
     inspect: async ({ episode }) => ({ episode, status: 'RELEASE_BLOCKED', error: 'synthetic missing original' }),
     notify: async args => { notified.push(args.result.episode) } })
-  assert.equal(result.model_calls, 0); assert.deepEqual(notified, ['ep68', 'ep70'])
+  assert.equal(result.model_calls, 0); assert.deepEqual(notified, ['ep69', 'ep70'])
+  f.put('podcast/ep69/published-calls.json', { source: 'legacy' })
+  const legacy = await auditAppCardLedgers({ podcastDir: f.root, now: friday,
+    inspect: async ({ episode }) => { assert.equal(episode, 'ep70'); return { status: 'NOT_DUE' } } })
+  assert.equal(legacy.results.length, 1)
+})
+
+test('G15: calendar requests are bounded to Thu19 / Fri1630 / Fri1830 across repeated ticks', async t => {
+  const f = fixture(t); let calls = 0
+  const request = async () => { calls++; throw Error('synthetic unavailable official transport') }
+  for (const day of ['2026-11-05T11:00:00Z','2026-11-05T11:05:00Z','2026-11-05T15:55:00Z',
+    '2026-11-06T08:30:00Z','2026-11-06T09:00:00Z','2026-11-06T10:30:00Z','2026-11-06T11:00:00Z']) {
+    const result = await prepareResearchMainlineCalendar({ podcastDir: f.root, now: new Date(day), write: true, request })
+    assert.ok(['SOURCE_UNAVAILABLE','NOT_DUE'].includes(result.status))
+  }
+  assert.equal(calls, 3)
+  declareFridayReleaseRoute({ podcastDir: f.root, now: before })
+  assert.equal(runRelease({ root: f.root, now: friday, runner: () => assert.fail('missing calendar waits, not a failed scanner') }).status, 'WAITING_CALENDAR')
+})
+
+test('G15: 18:00 preflight warns on missing route or wrong active Friday; release never silently NOT_DUE', async t => {
+  const f = fixture(t), early = new Date('2026-11-06T10:00:00Z')
+  assert.equal(inspectFridayReleasePreflight({ root: f.root, now: new Date('2026-11-06T09:59:00Z') }).status, 'NOT_DUE')
+  assert.equal(inspectFridayReleasePreflight({ root: f.root, now: early }).status, 'FRIDAY_ROUTE_NOT_READY')
+  const notices = []
+  await runReleaseTick({ root: f.root, now: early, calendar: async () => ({ status: 'NOT_DUE' }),
+    audit: async () => ({ status: 'AUDITED' }), notify: async value => notices.push(value),
+    release: () => ({ status: 'NOT_DUE' }) })
+  assert.equal(notices.length, 1); assert.equal(notices[0].lane, 'release-preflight')
+  assert.equal(notices[0].result.status, 'FRIDAY_ROUTE_NOT_READY')
+  declareFridayReleaseRoute({ podcastDir: f.root, now: before })
+  assert.equal(inspectFridayReleasePreflight({ root: f.root, now: early }).status, 'READY')
+  f.registry.episodes.ep70.air_date = '2026-10-30'; f.put('podcast/episode-registry.json', f.registry)
+  assert.equal(inspectFridayReleasePreflight({ root: f.root, now: early }).status, 'FRIDAY_TARGET_MISMATCH')
+  assert.equal(inspectRelease({ root: f.root, now: friday }).status, 'FRIDAY_TARGET_MISMATCH')
+})
+
+test('G15: real production lock is held only by notice and is removed even when transport throws', async t => {
+  const f = fixture(t), lockPath = path.join(f.root, 'data/.production-tick.lock')
+  const result = await runReleaseTick({ root: f.root, calendar: async () => ({ status: 'READY' }),
+    audit: async ({ notify }) => {
+      assert.equal(fs.existsSync(lockPath), false)
+      await notify({ podcastDir: f.root, lane: 'cards', result: { status: 'WORKER_ERROR' } })
+      assert.equal(fs.existsSync(lockPath), false)
+      return { status: 'AUDITED' }
+    }, notify: async () => { assert.equal(fs.existsSync(lockPath), true); throw Error('synthetic notice transport failure') },
+    release: () => ({ status: 'RELEASE_RAN' }) })
+  assert.equal(result.status, 'RELEASE_RAN'); assert.equal(fs.existsSync(lockPath), false)
 })
 
 test('G15: delegated future week never records legacy MISSED; historical unresolved cohort stays visible', async t => {

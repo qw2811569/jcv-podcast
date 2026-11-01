@@ -167,7 +167,7 @@ def collect(request):
                         if v.get('slot_type') == 'fri' and v['air_date'] < entry['air_date']
                         and v.get('status') != 'cancelled'], key=lambda item: item[1]['air_date'], reverse=True)
         if prior and sum(v['air_date'] == prior[0][1]['air_date'] for _, v in prior) > 1:
-            gaps.append('previous Friday:ambiguous')
+            raise ValueError('PREVIOUS_FRIDAY_AMBIGUOUS')
         elif prior:
             prev = prior[0][0]
             add(prev + '/published-calls.json')
