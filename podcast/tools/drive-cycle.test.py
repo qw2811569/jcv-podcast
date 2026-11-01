@@ -392,6 +392,31 @@ class CycleTest(unittest.TestCase):
             self.assertFalse((root / 'runs').exists())
             self.assertEqual(sorted(p.name for p in root.iterdir()), ['episode-registry.json'])
 
+    def test_verify_only_friday_is_feed_slot_and_non_slot_day_stays_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry = root / 'episode-registry.json'
+            registry.write_text(json.dumps({'active_episode': 'ep70', 'episodes': {
+                'ep70': {'air_date': '2026-11-06', 'slot_type': 'fri', 'status': 'in_production'}}}))
+            for day, label, slot, slot_result in [
+                ('2026-11-06', '2026-11-06(Fri)', 'fri', {'status': 'FEED_SLOT'}),
+                ('2026-11-05', '2026-11-05(Thu)', None, {'status': 'NO_SLOT', 'reason': 'NON_FEED_DAY', 'date': '2026-11-05', 'date_label': '2026-11-05(Thu)', 'external_mutations': 0})]:
+                with self.subTest(day=label):
+                    run = subprocess.run([sys.executable, str(Path(m.__file__)), '--verify-only', '--air-date', day,
+                        '--registry', str(registry), '--source-root', str(root), '--state-root', str(root / 'state'),
+                        '--run-root', str(root / 'runs')], capture_output=True, text=True)
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    receipt = json.loads(run.stdout)
+                    self.assertEqual(receipt['slot_result'], slot_result)
+                    self.assertEqual(receipt['slot'], slot)
+                    self.assertEqual(receipt['date_label'], label)
+                    self.assertEqual(receipt['external_mutations'], 0)
+                    self.assertEqual(receipt['models'], 0)
+                    if slot == 'fri':
+                        self.assertEqual(receipt['selected_episode'], 'ep70')
+                        self.assertEqual(receipt['blockers'], [])
+                    self.assertEqual(sorted(p.name for p in root.iterdir()), ['episode-registry.json'])
+
     def test_one_successful_slot_does_not_reprepare_or_reupload_on_second_tick(self):
         with tempfile.TemporaryDirectory() as tmp:
             calls = []

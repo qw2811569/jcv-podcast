@@ -4,6 +4,8 @@ import { spawnSync } from 'node:child_process'
 import { notifyHealthAlert } from './production-notify.mjs'
 import { runtimeTarget, isExpectedPostclosePending, isExpectedAuthorBusy, isExpectedLaneWait } from './runtime-result.mjs'
 import { classifyRecordingState } from './recording-state.mjs'
+import { recordingNotionWriter } from './workspace-roots.mjs'
+import { inspectReceivedDriveCandidate } from './drive-candidate-handoff.mjs'
 
 export const HEALTH_LANES = Object.freeze(['author','cards','postclose','release','mainline-preflight','mainline-deadline','biaotai-preview','recording-preflight','recording-refresh','recording-deadline'])
 const read = file => { try { return JSON.parse(fs.readFileSync(file,'utf8')) } catch(error) { if(error.code==='ENOENT'||error instanceof SyntaxError)return null;throw error } }
@@ -130,7 +132,24 @@ export function runtimeHistory(podcastDir, lane, today) {
   }
   return [...unique.values()].sort((a, b) => Date.parse(a.finished_at) - Date.parse(b.finished_at))
 }
-function deadlines(podcastDir,episode,date,slot,now){
+function appCandidateReceived(podcastDir, episode, warnings) {
+ try {
+  const contract=read(path.join(podcastDir,'../deploy/drive-candidate-runtime.production.json'))
+  if(contract?.schema!=='drive-candidate-runtime/v1'||contract.podcast_dir!==path.resolve(podcastDir)
+   ||!path.isAbsolute(contract.candidate_root??''))return false
+  const root=path.join(contract.candidate_root,episode)
+  return fs.readdirSync(root).filter(name=>/^r(0|[1-9][0-9]*)$/u.test(name))
+   .sort((a,b)=>Number(b.slice(1))-Number(a.slice(1))).some(name=>{
+   try {
+    const receipt=inspectReceivedDriveCandidate({podcastDir,statePath:path.join(root,name,'delivery-state.json')})
+    if(receipt.candidate.episode!==episode)return false
+    if(receipt.status==='PARTIAL_CANDIDATE')warnings.push({code:'NEWER_PARTIAL_CANDIDATE',episode,revision:receipt.candidate.revision,missing_files:receipt.missing_files,blocking:false})
+    return receipt.status==='CANDIDATE_RECEIVED'
+   } catch { return false }
+  })
+ } catch { return false }
+}
+function deadlines(podcastDir,episode,date,slot,now,warnings){
  const brief=read(path.join(podcastDir,`${episode}/cowork/brief.research.json`))
  const handoff=read(path.join(podcastDir,'.tmp/post-close/cowork-handoff-latest.json'))
  const witness=read(path.join(podcastDir,'.tmp/post-close/latest.json'))
@@ -139,10 +158,13 @@ function deadlines(podcastDir,episode,date,slot,now){
  const pending=sameDay&&witness?.status==='PENDING_OFFICIAL_DATA'
  const rawReady=sameDay&&['READY','RECORDING_DATA_READY_RELEASE_BLOCKED'].includes(witness?.status)
  const delivery=read(path.join(podcastDir,`data/delivery-jobs/${episode}/latest.json`))
+ let app=false
+ try { app=recordingNotionWriter(podcastDir)==='claude-app' }
+ catch { warnings.push({code:'RECORDING_WRITER_CONFIG_UNREADABLE',fallback:'legacy',blocking:false}) }
  return [
   {id:'research',hour:slot==='fri'?'19:35':'16:30',label:'研究原料',ready:handoff?.episode===episode&&handoff.status==='RESEARCH_INPUT_READY'&&brief?.episode===episode&&brief.air_date===date&&brief.phase==='research'},
   {id:'official-postclose',hour:'18:00',label:'官方盤後原料',enabled:pending||rawReady,ready:rawReady,message:`${episode.toUpperCase()} 到18:00官方盤後原料仍未取齊，請查 postclose 本輪回執。`},
-  {id:'recording',hour:'18:30',label:'可錄稿',ready:delivery?.episode===episode&&delivery.status==='DELIVERED'&&Boolean(delivery.recording_version?.url)&&/^[a-f0-9]{64}$/u.test(delivery.recording_version?.projection_sha256??'')},
+  {id:'recording',hour:'18:30',label:app?'三稿候選收件':'可錄稿',ready:app?appCandidateReceived(podcastDir,episode,warnings):delivery?.episode===episode&&delivery.status==='DELIVERED'&&Boolean(delivery.recording_version?.url)&&/^[a-f0-9]{64}$/u.test(delivery.recording_version?.projection_sha256??'')},
  ].map(item=>({...item,due:item.enabled!==false&&now>=new Date(`${date}T${item.hour}:00+08:00`)}))
 }
 function recordingMarker(podcastDir, episode, name) {
@@ -163,7 +185,7 @@ export async function watchLaneHealth({podcastDir,now=new Date(),notify=notifyHe
  if(locked.status===1)return {status:'BUSY'};if(locked.status!==0)throw Error('LANE_HEALTH_LOCK_FAILED')
  const today=stamp(now);const registry=read(path.join(podcastDir,'episode-registry.json'));const episode=registry?.active_episode
  const stateFile=path.join(dir,'state.json');const state=read(stateFile)??{incidents:{}}
- const active=new Map();const recovered=new Set()
+ const active=new Map();const recovered=new Set();const warnings=[]
  for(const lane of HEALTH_LANES){
   const history=runtimeHistory(podcastDir,lane,today);let failures=0
   for(const r of [...history].reverse()){if(r.exit_code===0||isExpectedLaneWait(lane,r))break;failures++}
@@ -184,7 +206,7 @@ export async function watchLaneHealth({podcastDir,now=new Date(),notify=notifyHe
   const unknownKey=`${entry.air_date}:${episode}:recording-state`
   if(recording.state==='RECORDING_STATE_BLOCKED') active.set(unknownKey,`${episode.toUpperCase()} 錄音狀態待查，請核對錄音綁定或本人錄完聲明；保留現有稿件。`)
   else recovered.add(unknownKey)
-  for(const due of deadlines(podcastDir,episode,entry.air_date,entry.slot_type,now)){
+  for(const due of deadlines(podcastDir,episode,entry.air_date,entry.slot_type,now,warnings)){
    const key=`${entry.air_date}:${episode}:${due.id}`
    if(!preRecording || due.ready)recovered.add(key)
    else if(due.due)active.set(key,due.message??`${episode.toUpperCase()} 已過 ${due.hour}，${due.label}仍未完成，請查製作卡點。`)
@@ -204,6 +226,6 @@ export async function watchLaneHealth({podcastDir,now=new Date(),notify=notifyHe
   save(stateFile,state)
  }
  save(stateFile,state)
- return {status:'CHECKED',incidents:[...active.keys()],semantics:'transport_accepted_not_read'}
+ return {status:'CHECKED',incidents:[...active.keys()],warnings,semantics:'transport_accepted_not_read'}
  }finally{fs.closeSync(fd)}
 }
