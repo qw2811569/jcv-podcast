@@ -22,7 +22,7 @@ node podcast/tools/mark-published.mjs ep66 --url https://www.instagram.com/p/De9
 
 此模式完全不連 IG，只能驗證證據包內資料自洽，不能驗證其來源。fetched_at 與所有 SHA 都在同一份可寫 JSON 裡，6 小時檢查只防拿到過期的包，不防有寫權的人改過時間或內容的包。此為 2026-11-01 Claude 明文接受的風險。包與每個 resource 的 fetched_at 都須距執行當下不超過6小時、不得未來；過期要回開發機重新現抓。重核固定檔名集合、全部 bytes／SHA／HTTP／final_url；重讀包內 HTML 的 og:url、JSON owner、shortcode、taken_at 及張數。兩份 `ig-independent-visual-read/v1` 分屬 `codex:*`／`claude:*`，依序綁相同圖片 SHA，EP 標籤和 code＋name＋quadrant 均完全等於凍結名單。不得拿舊 HTML 替代失敗的現抓；在有 Moli 的開發機省略 `--ig-evidence` 才會於執行當下現抓，失敗不自動降級。
 
-貼文 taken_at 必須嚴格晚於 `selection_week_end` 台北當天23:59:59；同 shortcode 不得已有別集 published_versions、history 或 `ep*/publication-confirmations/*.json` 登記（回執以其 episode 欄位為準，缺欄才用所在集目錄；解析失敗會列集號與檔名並 BLOCK）。同集更正仍須 `--correction`，保留版本聯集；貼文晚於首交易日依 R075 只記錄，不影響計分。
+貼文 taken_at 必須嚴格晚於 `selection_week_end` 台北當天23:59:59；同 shortcode 不得已有別集 published_versions、history 或 `ep*/publication-confirmations/*.json` 登記（回執以其 episode 欄位為準，缺欄才用所在集目錄；本集回執解析失敗列集號與檔名並 BLOCK；別集壞 JSON 逐檔列 binding_gaps，不擋本集，gap 隨本次封存 receipt 保存）。同集更正仍須 `--correction`，保留版本聯集；貼文晚於首交易日依 R075 只記錄，不影響計分。
 
 ## 封存與中斷恢復
 

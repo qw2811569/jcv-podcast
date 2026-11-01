@@ -7,6 +7,7 @@ import base64
 import fcntl
 import hashlib
 import html
+from html.parser import HTMLParser
 import importlib.util
 import json
 import re
@@ -15,7 +16,7 @@ import tempfile
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, unquote, urlparse
 
 spec = importlib.util.spec_from_file_location('public_release_context', Path(__file__).with_name('public-release-context.py'))
 public = importlib.util.module_from_spec(spec)
@@ -117,6 +118,7 @@ def assert_unique_shortcode(originals, episode, url):
                                  str(root), episode, url], capture_output=True, text=True, timeout=20)
         if result.returncode != 0:
             raise ValueError('SHORTCODE_BINDING_REJECTED: ' + result.stderr[-600:])
+        return json.loads(result.stdout)
 
 
 def latest_snapshot(root, now):
@@ -160,11 +162,50 @@ def pending_episodes(originals, now):
 def post_urls(page):
     """Only extract actual public IG links, never synthesize a guessed shortcode."""
     decoded = html.unescape(page).replace('\\/', '/')
+    for _ in range(3):
+        decoded = unquote(decoded)
     found = set()
     pattern = r'(?:https://(?:www\.)?instagram\.com)?/(?:jiucaivoice/)?p/([A-Za-z0-9_-]+)(?:/|["\x27?#\s<])'
     for match in re.finditer(pattern, decoded):
         found.add('https://www.instagram.com/p/' + match[1] + '/')
     return found
+
+
+class SearchLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.h3 = 0
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'h3': self.h3 += 1
+        attrs = dict(attrs)
+        if tag == 'a' and attrs.get('href'):
+            hint = self.h3 > 0 or any(value in attrs.get('class', '') for value in ('result__a', 'search-snippet', 'ac-algo'))
+            self.links.append((attrs['href'], hint))
+
+    def handle_endtag(self, tag):
+        if tag == 'h3': self.h3 = max(0, self.h3 - 1)
+
+
+def verified_search_results(page):
+    visible = re.sub(r'<(?:script|style)\b[^>]*>.*?</(?:script|style)>', '', page, flags=re.S | re.I)
+    visible = html.unescape(public.TAG.sub(' ', visible)).casefold()
+    if any(marker in visible for marker in ('verify you are human', 'before you continue', 'unfortunately, bots',
+                                            'complete the following challenge', 'are you a robot')):
+        return False
+    parser = SearchLinks()
+    parser.feed(page)
+    for href, hint in parser.links:
+        for _ in range(3): href = unquote(html.unescape(href))
+        if post_urls(href + ' ') or re.search(r'https://(?:www\.)?instagram\.com/jiucaivoice(?:/|\s|$)', href):
+            return True
+        parsed = urlparse(href)
+        if hint and parsed.scheme in ('http', 'https') and parsed.hostname and not any(
+                parsed.hostname.endswith(host) for host in ('brave.com', 'duckduckgo.com', 'yahoo.com')):
+            return True
+    return any(marker in visible for marker in ('no results found', 'no results for', 'did not find results',
+                                                'no search results', '沒有搜尋結果', '找不到符合'))
 
 
 def raw_post_owners(page, shortcode):
@@ -251,9 +292,12 @@ def collect(originals, source, output, coordination, now, fetcher=public.fetch_i
             if seed == public.IG_PROFILE:
                 verified = (response['status'] == 200 and same_host and profile_meta is not None
                             and html.unescape(profile_meta.group(1)).rstrip('/') == public.IG_PROFILE.rstrip('/'))
+            else:
+                verified = verified and verified_search_results(page)
             if not verified:
                 incomplete = True
-                report['gaps'].append({'url': seed, 'status': response['status']})
+                report['gaps'].append({'url': seed, 'status': response['status'],
+                                       'reason': 'IDENTITY_OR_SEARCH_RESULTS_UNVERIFIED'})
             else:
                 urls.update(post_urls(page))
         except ValueError as error:
@@ -300,7 +344,7 @@ def collect(originals, source, output, coordination, now, fetcher=public.fetch_i
         bundle = output / episode / run.name / 'ig-evidence'
         bundle.mkdir(parents=True)
         try:
-            assert_unique_shortcode(originals, episode, candidates[0])
+            row['binding_gaps'] = assert_unique_shortcode(originals, episode, candidates[0])['gaps']
             receipt = public.fetch_ig_evidence(candidates[0], snapshot['recorded_at'], bundle, capture.fetch)
             public.verify_ig_evidence_bundle(candidates[0], snapshot['recorded_at'], bundle)
             # Caption must still match the separately refreshed evidence page.
@@ -330,7 +374,7 @@ def collect(originals, source, output, coordination, now, fetcher=public.fetch_i
     # This queue is an instruction for the existing controller, never an automatic model dispatch.
     with coordination.open('a') as output_file:
         fcntl.flock(output_file, fcntl.LOCK_EX)
-        output_file.write(f'\ncodex:p3-g4-ig-patrol PATROL_CHECKED at={report["checked_at_taipei"]} status={report["status"]} receipt={run}/patrol-receipt.json\n')
+        output_file.write(f'\ncodex:p3-g4-ig-patrol PATROL_CHECKED at={report["checked_at_taipei"]} status={report["status"]} discovery_limited=true receipt={run}/patrol-receipt.json\n')
     return report, run
 
 
@@ -349,7 +393,7 @@ def complete_codex_read(package, coordination):
         originals[ref['path']] = raw
     if 'tools/biaotai-history.json' not in originals:
         raise ValueError('BINDING_HISTORY_MISSING')
-    assert_unique_shortcode(originals, snapshot['episode'], receipt['canonical_url'])
+    binding = assert_unique_shortcode(originals, snapshot['episode'], receipt['canonical_url'])
     roster = lambda rows: sorted(({k: r[k] for k in ('code', 'name', 'quadrant')} for r in rows), key=lambda r: r['code'])
     pins = lambda rows: [{k: row[k] for k in ('index', 'bytes', 'sha256')} for row in rows]
     if (read.get('schema') != 'ig-independent-visual-read/v1' or not re.fullmatch(r'codex:.+', read.get('visual_read_by', ''))
@@ -378,6 +422,7 @@ def complete_codex_read(package, coordination):
     completed = {'schema': 'ig-patrol-handoff/v1', 'status': 'EVIDENCE_READY', 'episode': read['episode'],
                  'codex_read': pin(package / 'codex-read.json'), 'claude_read': None,
                  'claude_status': 'PENDING_CLAUDE_VISUAL_READ', 'publication_mutations': 0,
+                 'binding_gaps': binding['gaps'],
                  'at': datetime.now(timezone.utc).isoformat()}
     write_json(package / 'handoff.json', completed)
     with coordination.open('a') as output:
@@ -397,6 +442,7 @@ def main():
     args = parser.parse_args()
     args.output_root.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
+    source_probe = None
     try:
         assert_development_host()
         with (args.output_root / '.patrol.lock').open('a') as lock:
@@ -404,19 +450,35 @@ def main():
             if args.complete_codex_read:
                 result = complete_codex_read(args.complete_codex_read.resolve(), args.coordination_file)
             else:
-                originals, source = (load_snapshot(args.snapshot, now) if args.snapshot
-                                     else latest_snapshot(args.feed_runs_root, now))
+                try:
+                    originals, source = (load_snapshot(args.snapshot, now) if args.snapshot
+                                         else latest_snapshot(args.feed_runs_root, now))
+                except (ValueError, OSError):
+                    # Preserve a public-page negative receipt even before the first feed cache exists.
+                    probe = Path(tempfile.mkdtemp(prefix='source-unavailable-', dir=args.output_root))
+                    capture = Capture(probe, public.fetch_ig_resource)
+                    try: capture.fetch(public.IG_PROFILE)
+                    except Exception: pass
+                    source_probe = {'directory': str(probe), 'resources': capture.resources, 'discovery_limited': True}
+                    write_json(probe / 'probe-receipt.json', source_probe)
+                    raise
                 report, run = collect(originals, source, args.output_root, args.coordination_file, now)
                 result = {'status': report['status'], 'receipt': str(run / 'patrol-receipt.json'), 'episodes': report['episodes']}
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except Exception as error:
         file = args.output_root / (now.strftime('blocked-%Y%m%dT%H%M%S%f') + '.json')
-        write_json(file, {'status': 'BLOCKED', 'at': now.isoformat(), 'reason': str(error), 'publication_mutations': 0})
-        with args.coordination_file.open('a') as output:
-            fcntl.flock(output, fcntl.LOCK_EX)
-            output.write(f'\ncodex:p3-g4-ig-patrol BLOCKED at={now.isoformat()} receipt={file} publication_mutations=0\n')
-        print(json.dumps({'status': 'BLOCKED', 'receipt': str(file), 'reason': str(error)}))
+        write_json(file, {'status': 'BLOCKED', 'at': now.isoformat(), 'reason': str(error),
+                          'source_probe': source_probe, 'publication_mutations': 0})
+        result = {'status': 'BLOCKED', 'receipt': str(file), 'reason': str(error)}
+        try:
+            with args.coordination_file.open('a') as output:
+                fcntl.flock(output, fcntl.LOCK_EX)
+                output.write(f'\ncodex:p3-g4-ig-patrol BLOCKED at={now.isoformat()} receipt={file} publication_mutations=0\n')
+        except Exception as append_error:
+            result['coordination_error'] = type(append_error).__name__
+            write_json(file.with_suffix('.coordination-error.json'), result)
+        print(json.dumps(result))
         return 2
 
 

@@ -60,6 +60,7 @@ class PatrolTest(unittest.TestCase):
             body = (('<meta property="og:url" content="https://www.instagram.com/jiucaivoice/">'
                      if url == m.public.IG_PROFILE else '') +
                     'Public search results for jiucaivoice, no private authentication. ' +
+                    ('No results found. ' if not self.urls else '') +
                     ''.join('<a href="' + u + '">post</a>' for u in self.urls)).encode()
         elif 'cdninstagram.com' in url:
             # A one-pixel JPEG fixture; the real downloader/verifier validates magic + SHA.
@@ -258,10 +259,68 @@ class PatrolTest(unittest.TestCase):
     def test_blocked_cli_appends_coordination_without_erasing_other_promises(self):
         argv = ['ig-patrol.py', '--feed-runs-root', str(self.root / 'absent'),
                 '--output-root', str(self.root / 'evidence'), '--coordination-file', str(self.coordination)]
-        with patch.object(sys, 'argv', argv), patch.object(m, 'assert_development_host', return_value={}), redirect_stdout(io.StringIO()):
+        with patch.object(sys, 'argv', argv), patch.object(m, 'assert_development_host', return_value={}), \
+                patch.object(m.public, 'fetch_ig_resource', side_effect=self.fetch), redirect_stdout(io.StringIO()):
             self.assertEqual(m.main(), 2)
         self.assertTrue(self.coordination.read_text().startswith('existing unrelated promise'))
         self.assertIn('codex:p3-g4-ig-patrol BLOCKED', self.coordination.read_text())
+
+    def test_bad_coordination_does_not_hide_primary_blocked_receipt(self):
+        argv = ['ig-patrol.py', '--feed-runs-root', str(self.root / 'absent'),
+                '--output-root', str(self.root / 'evidence'), '--coordination-file', str(self.root)]
+        output = io.StringIO()
+        with patch.object(sys, 'argv', argv), patch.object(m, 'assert_development_host', return_value={}), \
+                patch.object(m.public, 'fetch_ig_resource', side_effect=self.fetch), redirect_stdout(output):
+            self.assertEqual(m.main(), 2)
+        receipt = json.loads(output.getvalue())
+        self.assertEqual(receipt['coordination_error'], 'IsADirectoryError')
+        self.assertTrue(Path(receipt['receipt']).is_file())
+
+    def test_search_consent_challenge_and_redirect_links(self):
+        for page in ['<h1>Before you continue</h1><a href="https://example.com/privacy">privacy</a>',
+                     '<h1>Verify you are human</h1>', '<html><a href="/preferences">Settings</a></html>']:
+            self.assertFalse(m.verified_search_results(page))
+        self.assertTrue(m.verified_search_results('<p>No results found for this query.</p>'))
+        redirected = '<a href="https://duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.instagram.com%2Fp%2FFOUND68%2F">post</a>'
+        self.assertTrue(m.verified_search_results(redirected))
+        self.assertEqual(m.post_urls(redirected), {'https://www.instagram.com/p/FOUND68/'})
+        self.assertTrue(m.verified_search_results('<h3><a href="https://example.com/article">result</a></h3>'))
+
+    def test_optional_binding_read_errors_and_limits_never_fail_existing_feed(self):
+        root = self.root / 'optional'; (root / 'tools').mkdir(parents=True)
+        history = root / 'tools/biaotai-history.json'; history.write_text('{}')
+        helper = runpy.run_path(str(TOOLS / 'lib/drive-session/ig-patrol-reader.py'),
+            init_globals={'ROOT': root, 'base64': base64, 'hashlib': hashlib, 're': __import__('re')})
+        seed = {'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'},
+                'files': [{'path': 'existing-research.json', 'sha256': 'original'}]}
+        original_open = Path.open
+        def unreadable(file, *args, **kwargs):
+            if file == history: raise PermissionError('SYNTHETIC_PERMISSION_DENIED')
+            return original_open(file, *args, **kwargs)
+        with patch.object(Path, 'open', unreadable):
+            result = helper['add_ig_publication_bindings'](deepcopy(seed))
+        self.assertEqual(result['files'], seed['files'])
+        self.assertTrue(any('PermissionError' in gap for gap in result['ig_publication_bindings']['gaps']))
+        history.write_bytes(b'x' * (512 * 1024 + 1))
+        result = helper['add_ig_publication_bindings'](deepcopy(seed))
+        self.assertFalse(result['ig_publication_bindings']['complete'])
+        for number in range(60, 65):
+            ep = root / ('ep' + str(number)); ep.mkdir()
+            (ep / 'published-calls.json').write_bytes(b'x' * (350 * 1024))
+        result = helper['add_ig_publication_bindings'](deepcopy(seed))
+        self.assertLessEqual(len(json.dumps(result['ig_publication_bindings'], ensure_ascii=False).encode()), 1024 * 1024)
+        self.assertEqual(result['ig_publication_bindings']['serialized_bytes'],
+                         len(json.dumps(result['ig_publication_bindings'], ensure_ascii=False).encode()))
+        self.assertEqual(result['files'], seed['files'])
+
+    def test_malformed_other_confirmation_is_gap_but_current_episode_blocks(self):
+        self.originals['ep66/publication-confirmations/bad.json'] = b'{bad'
+        report, _ = self.collect()
+        self.assertEqual(report['episodes']['ep68']['status'], 'AWAITING_CODEX_VISUAL_READ')
+        self.assertEqual(report['episodes']['ep68']['binding_gaps'][0]['episode'], 'ep66')
+        self.originals['ep68/publication-confirmations/bad.json'] = b'{bad'
+        report, _ = self.collect()
+        self.assertEqual(report['episodes']['ep68']['status'], 'BUNDLE_BLOCKED')
 
     def test_snapshot_sha_age_and_published_filter(self):
         rows = [{'path': p, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
@@ -307,6 +366,9 @@ class PatrolTest(unittest.TestCase):
     def test_installer_pins_committed_bytes_and_real_systemd_gates(self):
         spec = importlib.util.spec_from_file_location('ig_installer', TOOLS.parents[1] / 'deploy/install-ig-patrol.py')
         installer = importlib.util.module_from_spec(spec); spec.loader.exec_module(installer)
+        with patch.object(installer.subprocess, 'check_output', return_value='Linger=no\n'):
+            with self.assertRaisesRegex(ValueError, 'LINGER_YES_REQUIRED'): installer.require_linger()
+        installer.require_linger = lambda: None  # Native Linger is read separately; fixture runner has no user bus.
         repo = self.root / 'repo'; repo.mkdir()
         origin = TOOLS.parents[1]
         for relative in installer.FILES:

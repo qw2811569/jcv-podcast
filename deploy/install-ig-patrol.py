@@ -15,8 +15,16 @@ FILES = ('podcast/tools/ig-patrol.py', 'podcast/tools/public-release-context.py'
          'deploy/systemd-user/jcv-podcast-ig-patrol.service', 'deploy/systemd-user/jcv-podcast-ig-patrol.timer')
 
 
+def require_linger():
+    import getpass
+    result = subprocess.check_output(['loginctl', 'show-user', getpass.getuser(), '--property=Linger'], text=True)
+    if result.strip() != 'Linger=yes':
+        raise ValueError('LINGER_YES_REQUIRED')
+
+
 def prepare(repository, commit, releases, units, evidence, coordination):
     # Same Git-object/manifest/start-gate pattern as install-drive-feed.py, with a two-module closure.
+    require_linger()
     if not re.fullmatch('[0-9a-f]{40}', commit):
         raise ValueError('EXACT_RELEASE_SHA_REQUIRED')
     for file in (releases, units, evidence, coordination):

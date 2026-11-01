@@ -164,6 +164,21 @@ test('Friday normal input emits byte-exact raw files and updates single pinned p
     for (const f of m.files) assert.equal(sha(fs.readFileSync(f.local_path)), f.sha256)
   } })
 })
+test('uploader manifest excludes the raw NN-snapshot and patrol-only history originals', () => {
+  const s = snapshot()
+  const sentinel = 'PATROL_ONLY_ORIGINAL_MUST_STAY_LOCAL'
+  s.ig_publication_bindings = { files: [{ path: 'tools/biaotai-history.json', base64: Buffer.from(sentinel).toString('base64') }] }
+  s.raw_snapshot_path = '01-snapshot.json'
+  run(s, { inspect(result, out) {
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    assert.ok(manifest.files.every(row => !/\d+-snapshot\.json$/u.test(row.local_path)))
+    for (const row of manifest.files) assert.ok(!fs.readFileSync(row.local_path, 'utf8').includes(sentinel))
+    const material = JSON.parse(fs.readFileSync(manifest.card_materials.local_path))
+    assert.ok(material.files.every(row => !/\d+-snapshot\.json$/u.test(row.source)))
+    const uploader = fs.readFileSync(new URL('./drive-cycle.py', import.meta.url), 'utf8')
+    assert.doesNotMatch(uploader, /NN-snapshot\.json|[0-9]{2}-snapshot\.json/u)
+  } })
+})
 test('core ready with missing supplements is READY_PARTIAL and emits an uploadable packet with named gaps', () => {
   const s = snapshot(); s.files = s.files.filter(r => !r.path.endsWith('event-forward-register.json') && !r.path.endsWith('sector-board.json'))
   run(s, { inspect(result) {

@@ -1069,23 +1069,30 @@ test('成功發布後兩個 verify 入口皆不改檔案內容、檔名、mtime 
 
 
 test('publication-confirmations 的 IG shortcode 也保留集號，壞 JSON 列出集號與檔名', async t => {
-  for (const mode of ['published_url', 'published_urls', 'cross-directory', 'same-episode', 'other-shortcode', 'invalid-json']) await t.test(mode, st => {
+  for (const mode of ['published_url', 'published_urls', 'cross-directory', 'same-episode', 'other-shortcode', 'invalid-json', 'invalid-json-current']) await t.test(mode, st => {
     const f = publicationFixture(st)
-    const directory = path.join(f.root, 'ep64/publication-confirmations')
+    const directory = path.join(f.root, `${mode === 'invalid-json-current' ? 'ep66' : 'ep64'}/publication-confirmations`)
     fs.mkdirSync(directory, { recursive: true })
     const file = path.join(directory, 'owner-confirmation.json')
     const owner = mode === 'same-episode' ? 'EP66' : mode === 'cross-directory' ? 'EP54' : 'EP64'
     const url = mode === 'other-shortcode' ? 'https://www.instagram.com/p/OtherPost/' : f.url + '?img_index=1'
     const confirmation = { episode: owner, published: true,
       ...(mode === 'published_urls' ? { published_urls: [url.replace('/p/', '/jiucaivoice/p/')] } : { published_url: url }) }
-    fs.writeFileSync(file, mode === 'invalid-json' ? '{invalid' : JSON.stringify(confirmation))
+    fs.writeFileSync(file, mode.startsWith('invalid-json') ? '{invalid' : JSON.stringify(confirmation))
     const before = fs.readFileSync(f.snapshot)
     const result = f.publish()
-    if (mode === 'same-episode' || mode === 'other-shortcode') assert.equal(result.status, 0, result.stderr)
+    if (['same-episode', 'other-shortcode', 'invalid-json'].includes(mode)) {
+      assert.equal(result.status, 0, result.stderr)
+      if (mode === 'invalid-json') {
+        const sealed = read(path.join(f.root, 'ep66/publication-evidence/OwnerFixture/v1/receipt.json'))
+        assert.equal(sealed.binding_gaps[0].episode, 'ep64')
+        assert.match(sealed.binding_gaps[0].path, /ep64\/publication-confirmations\/owner-confirmation.json/u)
+      }
+    }
     else {
       assert.equal(result.status, 1, result.stderr)
       assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
-      if (mode === 'invalid-json') assert.match(result.stderr, /publication-confirmations 無法解析：ep64 ep64\/publication-confirmations\/owner-confirmation\.json/u)
+      if (mode === 'invalid-json-current') assert.match(result.stderr, /publication-confirmations 無法解析：ep66 ep66\/publication-confirmations\/owner-confirmation\.json/u)
       else assert.match(result.stderr, /shortcode.*別集/u)
       assert.deepEqual(fs.readFileSync(f.snapshot), before)
     }

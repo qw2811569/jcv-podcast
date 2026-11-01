@@ -26,6 +26,7 @@ export function assertPublicationNotBeforeData(snapshot, postedAt) {
 // partial publication transaction may lend its shortcode to another episode.
 export function assertUniquePublicationShortcode(root, episode, url) {
   const shortcode = igShortcode(url)
+  const gaps = []
   function walk(value, owner) {
     if (Array.isArray(value)) { value.forEach(item => walk(item, owner)); return }
     if (value && typeof value === 'object') {
@@ -57,17 +58,23 @@ export function assertUniquePublicationShortcode(root, episode, url) {
       const confirmationFile = path.join(confirmations, filename)
       let confirmation
       try { confirmation = JSON.parse(fs.readFileSync(confirmationFile, 'utf8')) }
-      catch (error) { throw new Error(`publication-confirmations 無法解析：${name} ${path.relative(root, confirmationFile)}：${error.message}`) }
+      catch (error) {
+        const gap = { episode: name, path: path.relative(root, confirmationFile), reason: 'publication-confirmations 無法解析' }
+        if (name.toLowerCase() === episode.toLowerCase()) throw new Error(`${gap.reason}：${name} ${gap.path}：${error.message}`)
+        gaps.push(gap)
+        continue
+      }
       walk(confirmation, name)
     }
   }
   const history = path.join(root, 'tools/biaotai-history.json')
   if (fs.existsSync(history)) walk(JSON.parse(fs.readFileSync(history)), null)
+  return { gaps }
 }
 
 export function verifyContentReceipt(podcastDir, snapshot, url, file, bundleDirectory = null) {
   const shortcode = igShortcode(url)
-  assertUniquePublicationShortcode(podcastDir, snapshot.episode, url)
+  const binding = assertUniquePublicationShortcode(podcastDir, snapshot.episode, url)
   requireThat(typeof file === 'string' && file && !file.startsWith('--'), '必須帶 --content-receipt <path>')
   const receiptFile = path.resolve(file)
   const bytes = fs.readFileSync(receiptFile)
@@ -149,11 +156,11 @@ export function verifyContentReceipt(podcastDir, snapshot, url, file, bundleDire
     const fetchReceipt = add('fetch-receipt.json', fs.readFileSync(path.join(temp, 'fetch-receipt.json')))
     const sealed = Buffer.from(`${JSON.stringify({ schema: 'owner-ig-publication-evidence/v2',
       content_receipt_sha256: sha(bytes), independent_reads: receipt.independent_reads.map(r => r.sha256),
-      fetch_receipt_sha256: fetchReceipt.sha256, live }, null, 2)}\n`)
+      fetch_receipt_sha256: fetchReceipt.sha256, binding_gaps: binding.gaps, live }, null, 2)}\n`)
     add('receipt.json', sealed)
     return { receipt_sha256: sha(sealed), method: bundleDirectory ? 'recent-ig-bundle+codex-claude-visual-sha/v2' : 'live-ig-fetch+codex-claude-visual-sha/v2', posted_at: live.posted_at,
       first_observation_session: first, calendar_sha256: calendar.sha256,
-      evidence: evidence.map(({ data, ...ref }) => ref), evidence_files: evidence }
+      binding_gaps: binding.gaps, evidence: evidence.map(({ data, ...ref }) => ref), evidence_files: evidence }
   } finally { if (!bundleDirectory) fs.rmSync(temp, { recursive: true, force: true }) }
 }
 
