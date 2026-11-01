@@ -891,7 +891,7 @@ class Fixtures(unittest.TestCase):
         manifest=run/'packet/upload-manifest.json'
         mirror.save(manifest,{'episode':episode,'dryrun':False,'files':[{'local_path':str(packet_file),
                     'bytes':len(raw),'sha256':mirror.digest(raw),'publish_last':True}]})
-        ready=run/'ready.json';mirror.save(ready,{'status':'READY','episode':episode,'formal_snapshot':str(source),
+        ready=run/'ready.json';mirror.save(ready,{'status':'READY','episode':episode,'captured_at':snapshot['at_utc'],'formal_snapshot':str(source),
                    'formal_snapshot_sha256':mirror.digest(source.read_bytes()),'manifest':str(manifest),
                    'manifest_sha256':mirror.digest(manifest.read_bytes())})
         return ready
@@ -953,6 +953,31 @@ class Fixtures(unittest.TestCase):
             self.assertEqual(marker['supersedes']['sha256'],mirror.digest(before))
             raw=(root/'data-cache'/marker['resolved_by']['relative_path']).read_bytes()
             self.assertEqual(marker['resolved_by']['sha256'],mirror.digest(raw));self.assertEqual(fake.pdf_calls,1)
+
+    def test_feed_latest_uses_capture_time_and_audits_ignored_candidates(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);feed=root/'feed';content=root/'content'
+            ready=self.feed_fixture(feed,'ep69','2026-11-04',captured='2026-11-04T15:40:00+08:00')
+            # Lexically later directory holds an older capture; it must not win.
+            older=self.feed_fixture(feed,'ep68','2026-11-06',captured='2026-10-30T19:00:00+08:00')
+            broken=feed/'2026-11-11-wed/zzz/ready.json';mirror.save(broken,{'captured_at':'invalid'})
+            result=mirror.refresh_feed_content(feed,content,dt.datetime(2026,11,4,16,10,tzinfo=m.TAIPEI))
+            self.assertEqual(result['episode'],'ep69');self.assertEqual(result['ready'],str(ready))
+            self.assertTrue(any(row['ready']==str(older) and row['reason']=='OLDER_CAPTURED_AT' for row in result['ignored_candidates']))
+            self.assertTrue(any(row['ready']==str(broken) and 'INVALID_READY_CAPTURED_AT' in row['reason'] for row in result['ignored_candidates']))
+            audit={}
+            with self.assertRaisesRegex(ValueError,'LATEST_FEED_SNAPSHOT_MISSING'):
+                mirror.refresh_feed_content(feed/'2026-11-11-wed',content,dt.datetime(2026,11,4,16,10,tzinfo=m.TAIPEI),audit)
+            self.assertIn('ignored_candidates',audit)
+
+    def test_invalid_universe_json_is_not_a_valid_original_and_scan_does_not_crash(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);file=root/'data-cache/mops/2026-11-02/universe.json';file.parent.mkdir(parents=True)
+            for raw in (b'not json',b'[]',b'null'):
+                file.write_bytes(raw)
+                state=mirror.pending_uploads(root)
+                self.assertFalse(state['pending']['mops/2026-11-02/universe.json']['valid_original'])
+
 
 
 if __name__=='__main__':unittest.main()

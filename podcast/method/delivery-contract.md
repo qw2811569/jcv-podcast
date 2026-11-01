@@ -1,4 +1,4 @@
-<!-- jcv-method-version: {"version":"0.8.7","source_commit":"3222258aa3ad4dc11487ff904c481d5bf5c2d4e9","sha256":"a703b6d7ad17518604972a66246f1fc81113d99f47d3bfc11de371dd35766d6a","sha256_scope":"body_utf8_after_header_newline"} -->
+<!-- jcv-method-version: {"version":"0.8.6","source_commit":"3fbffb12da216ec90b9c7ee672deda06058ac895","sha256":"d0fad205da6348bb7030566c808eba3c7ee40543d9a270324760802d9b21253d","sha256_scope":"body_utf8_after_header_newline"} -->
 # 寫稿入口交換區與三原件交付契約（Drive method 現行版）
 
 狀態：Drive 原檔往返已有雙向歷史收據。DT1 備料與 DT3 收件程式已存在；DT3 沿 NativeDrive → discover-drive-deliveries.py → run-drive-receive-tick.py → receive-only consumer，程式不寫 Notion。程式存在與本地測試不代表本集已備料／收件、Claude app 真四檔交件、頁面讀回或手機到達。當前 Apps list_folder 僅有 url／top_k，沒有 continuation；只有 files 且少於100列、沒有分頁／不完整旗標可視為完整；complete 欄位有出現時必須為 true。滿100列、負面 complete 宣告、partial 或未知 schema 會停，須由 adapter owner 取得上游可用介面後另驗真分頁。
@@ -96,7 +96,7 @@ A/B 兩臂比較、本人 nonce、每稿修訂上限、開工前 package／metho
 
 ## 圖卡交付（Drive method 現行版）
 
-本人要求做圖時讀 `app-card-rules.md`；模板、card-data schema 與字型在 `inbox/card-kit/`（`1ttnK3j5gLJedmKZUZIxaoHT3HsISAW_j`），照其中 README 出圖。成品 PNG 在對話裡直接交本人；`outbox/<episode>/cards/r<N>/` 只放 `README.md` 與 `card-data.json`，每輪保留不覆寫。現行收件程式只收三稿、不收圖卡，所以不會因為缺 PNG 判三稿失敗；圖卡 card-data 的自動收件與「從 card-data 用同一模板重出原圖」尚未實作，明列待接手，不假稱 DT3 已收圖。需要原圖時由本人轉存。圖卡輪次不是三稿輪次，不因圖卡缺件把完整三稿改成 partial，也不讓圖卡候選冒稱已發布。
+本人要求做圖時讀 `app-card-rules.md`；模板、card-data schema 與字型在 `inbox/card-kit/`（`1ttnK3j5gLJedmKZUZIxaoHT3HsISAW_j`），照其中 README 出圖。成品 PNG 在對話裡直接交本人；`outbox/<episode>/cards/r<N>/` 只放 `README.md` 與 `card-data.json`，每輪保留不覆寫。本輪交付的是候選收件能力，僅在 Claude 統一正式部署完成、並以首份真實圖卡收件收據核實後才視為正式生效；在此前正式環境仍沿原三稿收件流程，本票不在正式機執行新圖卡收件。生效後沿既有 discovery 獨立收回這兩份原件，記 EP／圖卡輪次／檔案 ID／SHA；缺圖卡、讀取失敗與缺 PNG 都不改三稿完整性。開發機可用 `render-received-cards.mjs` 從完整圖卡收據，經同一 card-kit renderer 重出候選 HTML／PNG／240 縮圖／總覽／ZIP；支援素材包既有的三組 schema，單系列直接交原 card-data，多系列可用 `{ "episode": "EP<N>", "sets": [各系列原 card-data] }` 無損包在同一 JSON。不支援或不完整的資料列缺件，不代寫文案、名單或數字。此工具不屬於 app 出圖流程；正式自動收件須另有統一部署與實收收據，不假稱 DT3 已收圖。圖卡輪次不是三稿輪次，不因圖卡缺件把完整三稿改成 partial，也不讓重出候選冒稱本人已採用、正式驗收或已發布。
 
 ## dev-channel：寫稿入口與開發機的雙向頻道（本人 2026-11-01 裁示）
 

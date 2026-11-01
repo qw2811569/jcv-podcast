@@ -122,6 +122,14 @@ def without_list_sha(value):
     return value
 
 
+def valid_original_file(file, raw):
+    if '.meta' in file.name:return False
+    if file.name.startswith('universe') and file.suffix=='.json':
+        try:return json.loads(raw).get('status')!='EPISODE_INPUT_STALE'
+        except (ValueError,AttributeError):return False
+    return True
+
+
 def pending_uploads(root):
     """Recover committed cache bytes even if collection died before its report/intent."""
     path=root/'state/uploads.json'
@@ -140,8 +148,7 @@ def pending_uploads(root):
         relative=str(file.relative_to(root/'data-cache'))
         raw=file.read_bytes()
         row={'relative_path':relative,'local_path':str(file.resolve()),'bytes':len(raw),
-             'sha256':digest(raw),'mime':mime_for(relative),'valid_original':('.meta' not in file.name and not (file.name.startswith('universe') and
-                    file.suffix=='.json' and json.loads(raw).get('status')=='EPISODE_INPUT_STALE'))}
+             'sha256':digest(raw),'mime':mime_for(relative),'valid_original':valid_original_file(file,raw)}
         if state['done'].get(relative,{}).get('sha256')==row['sha256']:
             state['pending'].pop(relative,None)
         else:state['pending'][relative]=row
@@ -340,12 +347,25 @@ def latest_feed_slot(now):
     return max(slots)
 
 
-def refresh_feed_content(feed_runs, content_base, now):
+def refresh_feed_content(feed_runs, content_base, now, audit=None):
     """Consume exactly the formal snapshot bound by the newest natural feed packet."""
-    candidates=sorted(p for p in feed_runs.glob('*/*/ready.json')
-                      if re.fullmatch(r'\d{4}-\d{2}-\d{2}-(wed|fri)',p.parent.parent.name))
+    audit={} if audit is None else audit
+    ignored=[];candidates=[];audit['ignored_candidates']=ignored
+    for path in feed_runs.glob('*/*/ready.json'):
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}-(wed|fri)',path.parent.parent.name):
+            ignored.append({'ready':str(path),'reason':'NOT_NATURAL_FEED_RUN'});continue
+        try:
+            ready=load_state(path);captured=dt.datetime.fromisoformat(ready['captured_at'])
+            if captured.tzinfo is None or captured>now:raise ValueError('INVALID_READY_CAPTURED_AT')
+            candidates.append((captured,path,ready))
+        except (OSError,ValueError,KeyError,TypeError) as error:
+            ignored.append({'ready':str(path),'reason':type(error).__name__+':INVALID_READY_CAPTURED_AT'})
     if not candidates:raise ValueError('LATEST_FEED_SNAPSHOT_MISSING')
-    ready_file=candidates[-1];ready=load_state(ready_file)
+    candidates.sort(key=lambda item:(item[0],str(item[1])))
+    captured_at,ready_file,ready=candidates[-1]
+    ignored.extend({'ready':str(path),'captured_at':captured.isoformat(),'reason':'OLDER_CAPTURED_AT'}
+                   for captured,path,_ in candidates[:-1])
+    audit.update(ready=str(ready_file),captured_at=captured_at.isoformat())
     run=ready_file.parent.resolve()
     def bound_path(name,sha):
         path=Path(ready[name])
@@ -367,6 +387,7 @@ def refresh_feed_content(feed_runs, content_base, now):
     snapshot_inputs(snapshot,episode)
     slot=latest_feed_slot(now)
     captured=dt.datetime.fromisoformat(snapshot['at_utc'])
+    if captured!=captured_at:raise ValueError('FEED_READY_SNAPSHOT_CAPTURE_MISMATCH')
     expected_kind='wed' if slot.weekday()==2 else 'fri'
     if (captured.tzinfo is None or captured<slot or captured>now or
         packet.get('air_date')!=slot.date().isoformat() or packet.get('slot')!=expected_kind or
@@ -380,7 +401,8 @@ def refresh_feed_content(feed_runs, content_base, now):
         (stage/'podcast').rename(content_root);stage.rmdir()
     verify_snapshot_root(content_root,episode)
     return {'content_root':content_root,'episode':episode,'ready':str(ready_file),
-            'snapshot_sha256':ready['formal_snapshot_sha256'],'packet_sha256':row['sha256']}
+            'snapshot_sha256':ready['formal_snapshot_sha256'],'packet_sha256':row['sha256'],
+            'captured_at':captured_at.isoformat(),'ignored_candidates':ignored}
 
 
 def supersede_failure(root, failed_relative, event, original_relative, raw):
@@ -732,9 +754,9 @@ def main():
             print(json.dumps(upload(root,args.upload_batch.resolve(),paths),ensure_ascii=False));return
         if args.upload:check_prior_batches(root)
         if not args.feed_runs_root:parser.error('--feed-runs-root is required for collection')
-        episode_gap=None;episode_source=None
+        episode_gap=None;episode_source=None;episode_audit={}
         try:
-            episode_source=refresh_feed_content(args.feed_runs_root,args.content_root,now)
+            episode_source=refresh_feed_content(args.feed_runs_root,args.content_root,now,episode_audit)
             args.content_root=episode_source['content_root'];args.expect_episode=episode_source['episode']
         except (OSError,ValueError,KeyError,TypeError) as error:
             episode_gap={'source':'P3 active episode input','error':'EPISODE_INPUT_STALE','blocking':True,
@@ -745,7 +767,7 @@ def main():
         market.UA='jcv-podcast-mirror/1.0'
         try: report=collect(root,now,transport,args.date,args.topic_stocks.split(',') if args.topic_stocks else (),args.tracking_file or paths['tracking'],args.content_root,args.expect_episode,episode_gap)
         finally: market.UA=transport_ua
-        if episode_source:report['episode_feed_source']={k:str(v) for k,v in episode_source.items()}
+        report['episode_feed_source']={k:(str(v) if isinstance(v,Path) else v) for k,v in (episode_source or episode_audit).items()}
         save(batch/'collection.json',report)
         if args.upload:report['upload']=upload(root,batch,paths)
         save(batch/'report.json',report)

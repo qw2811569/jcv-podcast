@@ -99,7 +99,7 @@ PDF 失敗 meta 與本機 sidecar 的路徑加 event_id／日期／時間的 SHA
 
 `wait-drive-session.py` 每個正常 feed ready 以原子寫入更新既有 `ready.json`，附同次 `formal_snapshot`／SHA 與 manifest SHA；snapshot 就是生成 session-packet／START-HERE 的那份。reader 原 pattern 增收 audience，正式機零 mutation。
 
-mirror unit 不固定 EP。每次沿顯式 `--feed-runs-root` 找最新自然 feed ready，核 snapshot、manifest、packet 的 SHA／同集身分／正式 native identity，以 packet episode 自動抽取當集內容至顯式 `--content-root` 下的 SHA 子目錄。canonical／late-start intake 二擇一，保留原名與 raw bytes；缺 audience 記 nonblocking gap。快照須至少新於最近一個已到的 Wed15:35／Fri18:40 台北 feed slot，且 packet 日期、slot、episode皆吻合。EP68→EP69 隨新 ready 自動更新，不靠人工重新安裝。
+mirror unit 不固定 EP。每次沿顯式 `--feed-runs-root` 按ready captured_at選最新自然 feed（非路徑字序，忽略候選列receipt），核 snapshot、manifest、packet 的 SHA／同集身分／正式 native identity，以 packet episode 自動抽取當集內容至顯式 `--content-root` 下的 SHA 子目錄。canonical／late-start intake 二擇一，保留原名與 raw bytes；缺 audience 記 nonblocking gap。快照須至少新於最近一個已到的 Wed15:35／Fri18:40 台北 feed slot，且 packet 日期、slot、episode皆吻合。EP68→EP69 隨新 ready 自動更新，不靠人工重新安裝。
 
 缺最新 ready、快照過期、packet／snapshot集數不符或兩種 intake皆缺時，只停當集主題部分，記 `EPISODE_INPUT_STALE`／缺件原由及 universe sources；T86和canonical追蹤池繼續。gap-only universe／meta不算有效新原件、不交WAKE；若另有真新增T86／追蹤池PDF，仍按原規則交付。歷史 topic 事件不在目前合法公司集合時不抓。
 

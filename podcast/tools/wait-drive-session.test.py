@@ -71,7 +71,7 @@ class WaitTest(unittest.TestCase):
             for relative, value in values.items():
                 raw = (value if isinstance(value, str) else json.dumps(value)).encode()
                 rows.append({'path': relative, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(), 'base64': base64.b64encode(raw).decode()})
-            snapshot = {'episode': 'ep68', 'active_episode': 'ep68', 'registry_entry': entry, 'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'}, 'files': rows, 'gaps': []}
+            snapshot = {'at_utc':air_date+'T19:00:00+08:00','episode': 'ep68', 'active_episode': 'ep68', 'registry_entry': entry, 'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'}, 'files': rows, 'gaps': []}
             clock = [0]; reads = []
             def runner(command, **kwargs):
                 if command[1].endswith('read-drive-formal-inputs.mjs'):
@@ -92,6 +92,7 @@ class WaitTest(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(Path(pointer['formal_snapshot']).read_bytes()).hexdigest(),pointer['formal_snapshot_sha256'])
                 self.assertEqual(hashlib.sha256(Path(pointer['manifest']).read_bytes()).hexdigest(),pointer['manifest_sha256'])
                 self.assertEqual(Path(pointer['formal_snapshot']).parent,run)
+                self.assertEqual(pointer['captured_at'],json.loads(Path(pointer['formal_snapshot']).read_text())['at_utc'])
                 manifest = json.loads(Path(pointer['manifest']).read_text())
                 self.assertEqual(manifest['files'][-1]['publish_last'], True)
                 self.assertEqual(json.loads(Path(manifest['files'][-1]['local_path']).read_text()), {'episode': 'ep68', 'air_date': air_date, 'slot': slot, 'data_as_of': air_date, 'phase': 'writing'})
