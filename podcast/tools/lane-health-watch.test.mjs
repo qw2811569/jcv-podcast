@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 const modulePath = './lib/lane-health-watch.mjs'
-const names = ['author','cards','postclose','release','mainline-preflight','mainline-deadline','biaotai-preview','recording-preflight','recording-refresh','recording-deadline']
+const names = ['cards','postclose','release','mainline-preflight','mainline-deadline','biaotai-preview','recording-preflight']
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lane-health-')); t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
   const write = (rel, value) => { const p=path.join(root,rel);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(value)) }
@@ -12,17 +12,17 @@ function fixture(t) {
   const receipt = (lane, n, exit) => write(`data/vm-runtime/${lane}/${n}.json`, {lane, status:exit?'COMMAND_FAILED':'COMMAND_COMPLETED',exit_code:exit,started_at:`2026-10-16T07:0${n}:00Z`,finished_at:`2026-10-16T07:0${n}:30Z`})
   return {root,write,receipt}
 }
-test('bug6: all ten real runtime lanes alert on two failed commands; dedup, bounded retries, recovery resets',async t=>{
+test('bug6: all remaining runtime lanes alert on two failed commands; dedup, bounded retries, recovery resets',async t=>{
   const {watchLaneHealth}=await import(modulePath);const f=fixture(t);let calls=[]
   const notify=async event=>{calls.push(event);return {outcome:'failed',error:'TIMEOUT'}}
   for(const lane of names){f.receipt(lane,1,2);f.receipt(lane,2,2)}
   const run=minutes=>watchLaneHealth({podcastDir:f.root,maxAlerts:20,now:new Date(`2026-10-16T07:${minutes}:00Z`),notify})
-  await run('10');assert.equal(calls.length,10);assert.ok(calls.every(e=>e.body.includes('連續')&&e.body.includes('exit 2')))
-  await run('11');assert.equal(calls.length,10)
-  await run('15');await run('20');await run('30');assert.equal(calls.length,30,'three attempts per incident only')
+  await run('10');assert.equal(calls.length,names.length);assert.ok(calls.every(e=>e.body.includes('連續')&&e.body.includes('exit 2')))
+  await run('11');assert.equal(calls.length,names.length)
+  await run('15');await run('20');await run('30');assert.equal(calls.length,3*names.length,'three attempts per incident only')
   for(const lane of names) f.receipt(lane,3,0)
   await run('31');for(const lane of names){f.receipt(lane,4,2);f.receipt(lane,5,2)}
-  await run('35');assert.equal(calls.length,40,'fresh failures after recovery can alert again')
+  await run('35');assert.equal(calls.length,4*names.length,'fresh failures after recovery can alert again')
 })
 test('bug6: accepted transport dedupes, deadlines fire even with exit zero; malformed/missing output is not ready',async t=>{
  const {watchLaneHealth}=await import(modulePath); const f=fixture(t);const calls=[]
@@ -32,7 +32,7 @@ test('bug6: accepted transport dedupes, deadlines fire even with exit zero; malf
  assert.ok(calls.some(e=>e.body.includes('研究原料')));assert.ok(calls.some(e=>e.body.includes('可錄')))
  const count=calls.length;await watchLaneHealth({podcastDir:f.root,maxAlerts:20,now:new Date('2026-10-16T10:50:00Z'),notify});assert.equal(calls.length,count)
 })
-test('bug6: systemd hooks consume command exits for all ten lanes and independent timer covers no execution',()=>{
+test('bug6: systemd hooks consume command exits for all remaining lanes and independent timer covers no execution',()=>{
  const service=fs.readFileSync(path.resolve(import.meta.dirname,'../../deploy/systemd-user-formal/jcv-podcast@.service'),'utf8')
  assert.match(service,/ExecStopPost=.*lane-health-watch.mjs --lane %i/)
  assert.match(fs.readFileSync(path.resolve(import.meta.dirname,'../../deploy/systemd-user-formal/jcv-podcast-lane-health.timer'),'utf8'),/OnUnitActiveSec=5min/)
@@ -209,4 +209,13 @@ test('Friday research deadline is 19:35 while Wednesday remains 16:30', async t 
     }
     assert.ok((await run(at)).incidents.includes(`${date}:ep64:research`))
   }
+})
+
+test('G7: historical failures from retired schedules do not create active lane alerts', async t => {
+ const {watchLaneHealth, HEALTH_LANES}=await import(modulePath);const f=fixture(t);const calls=[]
+ assert.deepEqual(HEALTH_LANES,names)
+ for(const lane of ['author','recording-refresh','recording-deadline']){f.receipt(lane,1,2);f.receipt(lane,2,2)}
+ await watchLaneHealth({podcastDir:f.root,maxAlerts:20,now:new Date('2026-10-16T07:20:00Z'),notify:async e=>{calls.push(e);return {outcome:'sent'}}})
+ assert.deepEqual(calls,[])
+ assert.equal(fs.existsSync(path.join(f.root,'data/vm-runtime/author/1.json')),true,'historical receipts are retained')
 })

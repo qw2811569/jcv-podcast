@@ -295,9 +295,8 @@ test('Taipei midnight and trailing-dot hostname are protected in JS and Python',
 test('real urllib and fetch 3xx never follow redirects or retry', async () => {
   for (const python of [false, true]) blocked(await run('redirect', { python, mode: 'redirect' }), 1)
 })
-test('weekday constants agree with formal timer (runtime does not parse systemd)', () => {
-  const timer = fs.readFileSync(path.join(root, 'deploy/systemd-user-formal/jcv-podcast-recording-deadline.timer'), 'utf8')
-  const days = [...new Set([...timer.matchAll(/^OnCalendar=(\w+) /gm)].map(m => m[1]))].sort()
+test('recording weekdays remain Wed/Fri in JS and Python after deadline timer retirement', () => {
+  const days = ['Fri', 'Wed']
   assert.deepEqual([...RECORDING_WEEKDAYS].sort(), days)
   const python = fs.readFileSync(path.join(root, 'podcast/tools/lib/finmind_research_guard.py'), 'utf8')
   const pythonDays = [...python.match(/^RECORDING_WEEKDAYS = (.+)$/m)[1].matchAll(/"(\w+)"/g)].map(m => m[1]).sort()

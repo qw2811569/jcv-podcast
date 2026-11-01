@@ -91,10 +91,6 @@ jobs:
         run: |
           node --test podcast/tools/owner-ruled-card.test.mjs podcast/tools/mark-published.test.mjs
           node --test --test-name-pattern='R075' podcast/tools/freeze-published-calls.test.mjs
-      - name: Claude app deadline writer guard regression
-        env:
-          PODCAST_WORKSPACE_ROOT: ${{ runner.temp }}/p3-no-model-workspace
-        run: node --test --test-name-pattern='Claude app writer deadline' podcast/tools/podcast-recording-deadline.test.mjs
       - name: Claude app recording writer guard regressions
         run: >-
           node --test --test-name-pattern='Claude app writer|invalid recording writer'

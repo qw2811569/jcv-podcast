@@ -88,14 +88,11 @@ const EXPECTED_RECORDING_WORKFLOW_FILES = [
   'tools/check-node-runtime-callsites.mjs',
   'tools/check-post-close-scheduler.mjs',
   'tools/check-recording-ready.mjs',
-  'tools/check-recording-refresh-scheduler.mjs',
-  'tools/com.jiucai.podcast.recording-refresh.plist',
   'tools/collect-editorial-intake.mjs',
   'tools/init-reveal-adjudication.mjs',
   'tools/insight-spine.template.json',
   'tools/lib/recording-market-pack.mjs',
   'tools/prepare-industry-map-week.mjs',
-  'tools/refresh-recording-market-pack.mjs',
   'tools/rollover-episode-registry.mjs',
 ]
 

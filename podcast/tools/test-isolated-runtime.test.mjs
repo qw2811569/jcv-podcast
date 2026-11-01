@@ -70,20 +70,27 @@ const expectedCore = [
   'podcast/tools/imap-alert-broker.test.mjs',
   'podcast/tools/lib/industry-map-recording.test.mjs',
   'podcast/tools/check-recording-ready.test.mjs',
+  'podcast/tools/lib/runtime-result.test.mjs',
+  'podcast/tools/lib/recording-state.test.mjs',
+  'podcast/tools/runtime-health-integration.test.mjs',
+  'podcast/tools/lib/production-notify-telegram.test.mjs',
+  'podcast/tools/run-temporary-vm-lane.test.mjs',
+  'podcast/tools/lib/author-resume-authority.test.mjs',
+  'podcast/tools/lib/production-lock.test.mjs',
+  'podcast/tools/sync-staged-recording-notion.test.mjs',
+  'podcast/tools/lane-health-watch.test.mjs',
 ]
 const expectedExtras = [
   'podcast/tools/lib/production-notify-lanes.test.mjs',
   'podcast/tools/lib/production-notify-telegram.test.mjs',
   'podcast/tools/podcast-recording-preflight.test.mjs',
-  'podcast/tools/podcast-recording-deadline.test.mjs',
   'podcast/tools/test-isolated-runtime.test.mjs',
 ]
 const expectedWith = [
   'podcast/tools/run-podcast-author-job.test.mjs',
   'podcast/tools/run-research-mainline-job.test.mjs',
-  'podcast/tools/podcast-recording-deadline.test.mjs',
 ]
-const expectedAll = [...expectedCore, ...expectedExtras]
+const expectedAll = [...new Set([...expectedCore, ...expectedExtras])]
 const expectedWithout = expectedAll.filter(file => !expectedWith.includes(file))
 const telegramDecoys = [
   'podcast/tools/lib/telegram-transport.test.mjs',
@@ -153,16 +160,16 @@ function advancingClock(values) {
   }
 }
 
-test('固定五項真檔名，不以 Telegram 候選探索；原 core53 完整保留', t => {
+test('固定四項真檔名，不以 Telegram 候選探索；現行 core62 完整保留', t => {
   const f = fixture(t)
-  assert.equal(originalCore.length, 53)
+  assert.equal(originalCore.length, 62)
   assert.deepEqual(originalCore, expectedCore)
   assert.deepEqual(FIXED_EXTRA_TESTS, expectedExtras)
   assert.deepEqual(runtimeSelection(f.repoRoot), expectedAll)
   for (const decoy of telegramDecoys) assert.equal(runtimeSelection(f.repoRoot).includes(decoy), false)
 })
 
-test('兩組 exact membership、union=58、disjoint；分組不是 skip', t => {
+test('兩組 exact membership、union=65、disjoint；分組不是 skip', t => {
   const f = fixture(t)
   assert.deepEqual(WITH_WORKSPACE_TESTS, expectedWith)
   const groups = runtimeGroups(runtimeSelection(f.repoRoot))
@@ -170,25 +177,25 @@ test('兩組 exact membership、union=58、disjoint；分組不是 skip', t => {
     { withWorkspace: true, selection: expectedWith },
     { withWorkspace: false, selection: expectedWithout },
   ])
-  assert.equal(groups[0].selection.length, 3)
-  assert.equal(groups[1].selection.length, 55)
+  assert.equal(groups[0].selection.length, 2)
+  assert.equal(groups[1].selection.length, 63)
   const union = groups.flatMap(group => group.selection)
-  assert.equal(union.length, 58)
-  assert.equal(new Set(union).size, 58)
+  assert.equal(union.length, 65)
+  assert.equal(new Set(union).size, 65)
   assert.deepEqual([...union].sort(), [...expectedAll].sort())
   assert.equal(groups[0].selection.some(file => groups[1].selection.includes(file)), false)
 })
 
 for (const relative of expectedWith) {
   test(`WITH 成員 ${relative} 不在 core 時先驗拒絕、不略過`, t => {
-    if (expectedExtras.includes(relative)) return // extras always adds deadline; missing-file case is below
+    if (expectedExtras.includes(relative)) return // extras are always included; missing-file case is below
     const f = fixture(t)
     f.command(`node --test ${originalCore.filter(file => file !== relative).join(' ')}`)
     rejectedBeforeChild(f, /GROUP_SELECTION/u)
   })
 }
 
-test('原 core 順序保留、五項去重；兩次 child 各自嚴格環境隔離', t => {
+test('原 core 順序保留、四項去重；兩次 child 各自嚴格環境隔離', t => {
   const f = fixture(t)
   f.command(`${originalCommand} ${originalCore[0]} ${expectedExtras[1]} ${expectedExtras[0]}`)
   const expected = [...new Set([...originalCore, expectedExtras[1], expectedExtras[0], ...expectedExtras])]

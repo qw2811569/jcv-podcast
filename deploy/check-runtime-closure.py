@@ -177,7 +177,6 @@ def verify_manifest_install(root=REPO):
         for lane,file in [('author','run-podcast-author-job.mjs'),('delivery','run-podcast-delivery-job.mjs')]:
             output=run([node,'podcast/tools/'+file,'--check'])
             checks[lane]=json.loads(output)['status'];assert checks[lane]=='SKIPPED'
-        run([node,'podcast/tools/podcast-recording-deadline.mjs','--check'])
         # Candidate receive host verification intentionally remains native-only;
         # load its complete P3 module graph without performing metadata/Drive I/O.
         for entry in ['run-drive-candidate-delivery.mjs','check-drive-candidate-handoff.mjs','lane-health-watch.mjs']:
