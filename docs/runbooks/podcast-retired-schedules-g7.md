@@ -14,6 +14,20 @@
 
 `run-podcast-author-job.mjs` 保留：仍由 `replay-author-prepare.mjs` 的既有程式呼叫，並保留受控續作／離線重播與 writer guard。`run-podcast-delivery-job.mjs` 仍有 production tick 等 consumer。兩者不因刪 timer 一起刪除。`production-lock`、錄音 gate、postclose、cards、mainline-preflight 與其他 timer 的內容不變；歷史回執／source-provenance 不改寫。
 
+## 七條保留 lane 的程式與真實呼叫位置
+
+| 保留程式 | 保留原因 | caller（本版路徑：行號） |
+|---|---|---|
+| `podcast-card-trigger.sh` | cards 尚有原件交接與欠卡巡查責任，另案拆依賴 | `podcast/tools/run-temporary-vm-lane.mjs:13` |
+| `post-close-trigger.sh` | raw-first 行情、research brief 與新 feed 的 producer | `podcast/tools/run-temporary-vm-lane.mjs:14` |
+| `podcast-release-trigger.sh` | 正式 scan／release 原料 producer | `podcast/tools/run-temporary-vm-lane.mjs:15` |
+| `podcast-mainline-preflight-trigger.sh` | release／scan／calendar 依賴仍在，另案拆分 | `podcast/tools/run-temporary-vm-lane.mjs:16` |
+| `run-research-mainline-preflight.mjs` | mainline-deadline 的機械到期結算 | `podcast/tools/run-temporary-vm-lane.mjs:17` |
+| `podcast-biaotai-preview.mjs` | 週五早版 scan 仍供 brief／packet 使用 | `podcast/tools/run-temporary-vm-lane.mjs:18` |
+| `podcast-recording-preflight.mjs` | 持倉／事件／cache／容量缺件檢查 | `podcast/tools/run-temporary-vm-lane.mjs:19` |
+
+兩個共用 job 的精確 caller：`replay-author-prepare.mjs:118` 動態載入 `runAuthorJob`；`run-podcast-production-tick.mjs:8` 匯入 `runDeliveryJob`。上表位置屬 G7 本版；先前 Codex-41／Codex-70／Codex-73 文件所引已刪入口／行號均為退休來源的歷史證據，不是本版可執行入口。
+
 ## 呼叫者核對
 
 先查 `codebase-memory` 的 release tools 索引，發現 generation 舊且 author 路徑缺漏，因此為本票 clean release worktree 的 `podcast/tools` 建立 full 索引 `mnt-data-worktrees-p3-g7-delete-old-podcast-tools`，generation `2026-11-01T19:10:12Z`。四個入口 coverage 均 `metadata_match`，無 parse partial／skipped／unindexed 檔。圖查 `runDeadline`、`runRecordingMarketPackRefresh` inbound 只有各自 CLI main/module；再對 repo 的程式／unit／plist／manifest／workflow 做全文搜尋（含 shell/argv 呼叫），確認其他引用僅排程、專用 checker、測試及清冊。移除排程／dispatch 後沒有其他 runtime caller，因此刪除專用程式及其測試。圖索引不覆蓋 repo 外或歷史封版控制器；這部分用原件搜尋補核。

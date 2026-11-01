@@ -295,8 +295,12 @@ test('Taipei midnight and trailing-dot hostname are protected in JS and Python',
 test('real urllib and fetch 3xx never follow redirects or retry', async () => {
   for (const python of [false, true]) blocked(await run('redirect', { python, mode: 'redirect' }), 1)
 })
-test('recording weekdays remain Wed/Fri in JS and Python after deadline timer retirement', () => {
-  const days = ['Fri', 'Wed']
+test('recording weekdays agree with kept preflight timer and Python after deadline retirement', () => {
+  const timer = fs.readFileSync(path.join(root, 'deploy/systemd-user-formal/jcv-podcast-recording-preflight.timer'), 'utf8')
+  // 前日 20:00 提醒不屬錄音日；同日兩次前檢才是 recording calendar。
+  const rows = [...timer.matchAll(/^OnCalendar=(\w+) \*-\*-\* (?:09:30:00|12:30:00) Asia\/Taipei$/gm)]
+  assert.equal(rows.length, 4, '每個錄音日必須保留兩次同日前檢')
+  const days = [...new Set(rows.map(row => row[1]))].sort()
   assert.deepEqual([...RECORDING_WEEKDAYS].sort(), days)
   const python = fs.readFileSync(path.join(root, 'podcast/tools/lib/finmind_research_guard.py'), 'utf8')
   const pythonDays = [...python.match(/^RECORDING_WEEKDAYS = (.+)$/m)[1].matchAll(/"(\w+)"/g)].map(m => m[1]).sort()

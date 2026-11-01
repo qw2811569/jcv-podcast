@@ -185,3 +185,12 @@ test('G7: retired service instances fail before config access, producer launch o
   }
   assert.deepEqual(fs.readdirSync(repo), [])
 })
+
+test('G7: restore instructions only enable and verify retained lane names', () => {
+  const restore = fs.readFileSync(path.resolve(import.meta.dirname, '../../docs/ops/RESTORE.md'), 'utf8')
+  const commands = restore.split('\n').filter(line => /systemctl --user enable|--verify-only/.test(line)).join('\n')
+  assert.match(commands, /enable --now jcv-podcast-postclose\.timer/)
+  assert.match(commands, /enable --now jcv-podcast-today-postclose\.timer jcv-podcast-today-expire\.timer/)
+  assert.match(commands, /--verify-only postclose/)
+  assert.doesNotMatch(commands, /jcv-podcast-(?:today-)?(?:author|recording-refresh|recording-deadline)\.(?:timer|service)|--verify-only (?:author|recording-refresh|recording-deadline)/)
+})
