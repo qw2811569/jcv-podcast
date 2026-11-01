@@ -13,12 +13,15 @@ FILES = ('podcast/tools/weekly-market-materials.py',
          'podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
          'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py',
          'podcast/tools/lib/research-mainline-strategy.mjs','podcast/tools/lib/editorial-intake.mjs',
-         'podcast/tools/lib/market-closure.mjs','deploy/briefs/podcast-blocked-data-upload.md',
+         'podcast/tools/lib/market-closure.mjs','podcast/tools/lib/workspace-roots.mjs','deploy/briefs/podcast-blocked-data-upload.md',
          'deploy/systemd-user/jcv-podcast-weekly-market.service',
          'deploy/systemd-user/jcv-podcast-weekly-market.timer')
 
 
-def prepare(repository, commit, releases, unit_output):
+def prepare(repository, commit, releases, unit_output, workspace_root):
+    if not workspace_root.is_absolute():raise ValueError('ABSOLUTE_WORKSPACE_ROOT_REQUIRED')
+    workspace_root=workspace_root.resolve()
+    if not (workspace_root/'scripts/launch-codex.sh').is_file():raise ValueError('WORKSPACE_LAUNCHER_MISSING')
     if not re.fullmatch(r'[a-f0-9]{40}',commit):raise ValueError('EXACT_COMMIT_REQUIRED')
     def git(*args):return subprocess.check_output(['git','-C',str(repository),*args])
     if git('rev-parse',commit+'^{commit}').decode().strip()!=commit:raise ValueError('INVALID_COMMIT')
@@ -40,17 +43,18 @@ def prepare(repository, commit, releases, unit_output):
     unit_output.mkdir(parents=True,exist_ok=True)
     for suffix in ('service','timer'):
         name='jcv-podcast-weekly-market.'+suffix
-        raw=blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination.resolve()))
+        raw=blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination.resolve())).replace('@WORKSPACE_ROOT@',str(workspace_root))
         with (unit_output/name).open('x') as out:out.write(raw)
     return {'status':'PREPARED_ONLY','source_root':str(destination),'files':len(FILES),'activated':False,'unit_output':str(unit_output)}
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--workspace-root',type=Path,required=True,help='Explicit workspace resolved by existing workspace config; never infer from pin')
     p.add_argument('--repository',type=Path,required=True);p.add_argument('--commit',required=True)
     p.add_argument('--releases-root',type=Path,default=Path.home()/'.local/share/jcv-podcast/weekly-market/releases')
     p.add_argument('--unit-output',type=Path,required=True)
-    a=p.parse_args();print(json.dumps(prepare(a.repository,a.commit,a.releases_root,a.unit_output)))
+    a=p.parse_args();print(json.dumps(prepare(a.repository,a.commit,a.releases_root,a.unit_output,a.workspace_root)))
 
 
 if __name__=='__main__':main()

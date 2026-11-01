@@ -15,13 +15,15 @@ python3 podcast/tools/weekly-market-materials.py --root /PATH/TO/runtime --uploa
 
 ## 安裝與回退
 
-只在開發機jcv-code-dev。shared-context必須PASS、同headCI全綠、Claude啟動後exact ACCEPT、merge commit進release，才安裝；正式部署=no。釘版沿既有Git物件準備方式，12檔閉包含舊mirror及新程式／日曆／unit。若G2先合入改了mirror的import閉包，合後須核prepare清單是否完整，缺依賴先修再驗。
+只在開發機jcv-code-dev。shared-context必須PASS、同headCI全綠、Claude啟動後exact ACCEPT、merge commit進release，才安裝；正式部署=no。釘版沿既有Git物件準備方式，13檔閉包含舊mirror及新程式／日曆／unit。若G2先合入改了mirror的import閉包，合後須核prepare清單是否完整，缺依賴先修再驗。
 
 ```bash
-python3 deploy/prepare-weekly-market.py --repository /PATH/TO/repo --commit FULL_MERGED_SHA --unit-output /PATH/TO/candidate-units
+python3 deploy/prepare-weekly-market.py --repository /PATH/TO/repo --commit FULL_MERGED_SHA --workspace-root /PATH/TO/explicit-workspace --unit-output /PATH/TO/candidate-units
 systemd-analyze --user verify /PATH/TO/candidate-units/*.service /PATH/TO/candidate-units/*.timer
 ```
 
 prepare不啟動、不安裝；保留既有runtime／舊pin。新unit複製至 `~/.config/systemd/user/` 後daemon-reload、enable --now jcv-podcast-weekly-market.timer，讀回實際unit、NextElapseUSecRealtime及pin原SHA。使用既有blocked-data-mirror runtime root，不搬憑證。安裝前把本票已交raw／meta以不覆寫異SHA的方式seed，對照本批RAW_SHA_BYTES_PARENT_MIME_VERIFIED收據，透過既有 --seed-readback 種入done，pending=0。不可用新擷取冒稱歷史交付。
 
 回退：`systemctl --user disable --now jcv-podcast-weekly-market.timer`；既有mirror timer保留，已執行oneshot自然結束。state、raw、Drive原件與舊pin不刪。不要把timer active／next讀回當作首跑／每週到達／app採用／手機完成。
+
+G2 #86介面回覆：upload(root,batch,paths=None)維持相容；新pin明列 canonical workspace-roots.mjs 並由prepare必填 --workspace-root 注入 PODCAST_WORKSPACE_ROOT，避免從不含local config的pin猜workspace。此路徑依現有顯式workspace設定核對；不讀憑證。

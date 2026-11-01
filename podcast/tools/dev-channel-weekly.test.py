@@ -171,15 +171,16 @@ class WeeklyFixtures(unittest.TestCase):
             git('init','-q');git('add','.')
             git('-c','user.name=fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture')
             sha=git('rev-parse','HEAD').decode().strip()
-            value=prepare.prepare(repo,sha,root/'pins',root/'units')
-            self.assertFalse(value['activated']);self.assertEqual(value['files'],12)
+            workspace=root/'workspace';(workspace/'scripts').mkdir(parents=True);(workspace/'scripts/launch-codex.sh').write_text('# fixture')
+            value=prepare.prepare(repo,sha,root/'pins',root/'units',workspace)
+            self.assertFalse(value['activated']);self.assertEqual(value['files'],13)
             unit=root/'units/jcv-podcast-weekly-market.service'
             self.assertIn(str((root/'pins'/sha).resolve()),unit.read_text())
             target=root/'pins'/sha/prepare.FILES[0];target.chmod(0o644);target.write_text('drift')
             with self.assertRaisesRegex(ValueError,'EXISTING_PIN_DRIFT'):
-                prepare.prepare(repo,sha,root/'pins',root/'other-units')
+                prepare.prepare(repo,sha,root/'pins',root/'other-units',workspace)
             with self.assertRaisesRegex(ValueError,'EXACT_COMMIT_REQUIRED'):
-                prepare.prepare(repo,'HEAD',root/'pins',root/'other-units')
+                prepare.prepare(repo,'HEAD',root/'pins',root/'other-units',workspace)
     def test_nontrading_day_no_requests(self):
         class Deny:
             def fetch(self,*a,**k):raise AssertionError('HOLIDAY_REQUEST')
