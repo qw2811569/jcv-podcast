@@ -154,12 +154,48 @@ class DiscoverTest(unittest.TestCase):
             with self.subTest(complete=complete), self.assertRaisesRegex(ValueError, 'INCOMPLETE_LISTING'):
                 m.all_items(UnknownDrive(), 'folder')
 
+    def test_revision_listing_provenance_belongs_to_all_items_call(self):
+        class ChangingDrive(FakeDrive):
+            calls = 0
+            def listing(self, ident, page_token=None):
+                rows = [dict(self.meta[i]) for i in self.children.get(ident, [])]
+                if ident == 'rev-0':
+                    self.calls += 1
+                    return {'files': rows} if self.calls == 1 else {'files': rows, 'complete': True}
+                return {'files': rows}
+        drive = ChangingDrive(); drive.revision(0)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp); result = m.discover('ep67', root/'out', root/'state', drive)
+            receipt = json.loads(Path(result['ready_receipts'][0]).read_text())
+            self.assertTrue(receipt['complete'])
+            self.assertEqual(drive.calls, 2)
+            self.assertEqual(receipt['revision_listing']['completeness'], 'below_top_k_no_flags')
+
+    def test_99_unflagged_rows_missing_declared_id_cannot_be_selected(self):
+        class IncompleteDrive(FakeDrive):
+            def listing(self, ident, page_token=None):
+                rows = [dict(self.meta[i]) for i in self.children.get(ident, [])]
+                if ident == 'rev-0':
+                    rows = [row for row in rows if row['id'] != missing_id]
+                    rows += [{'id': 'other-'+str(i), 'title': 'other.md'} for i in range(99-len(rows))]
+                    assert len(rows) == 99
+                return {'files': rows}
+        drive = IncompleteDrive(); ids = drive.revision(0); missing_id = ids['broadcast-script.md']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp); result = m.discover('ep67', root/'out', root/'state', drive)
+            self.assertIsNone(result['selected_revision'])
+            receipt = json.loads((root/'out/ep67/r0/receipt.json').read_text())
+            self.assertEqual(len(receipt['files']), 3)  # Metadata/raw succeed; listing itself still blocks selection.
+            self.assertEqual(len(receipt['revision_listing']['files']), 99)
+            self.assertFalse(receipt['complete'])
+            self.assertIn('DECLARED_IDS_MISSING_FROM_LISTING', receipt['warnings'])
+
     def test_files_only_terminal_page_and_shared_flags(self):
         class Drive:
             page = {'files': [{'id': 'one'}]}
             def listing(self, ident, page_token=None): return self.page
         drive = Drive()
-        self.assertEqual(m.all_items(drive, 'folder'), [{'id': 'one'}])
+        self.assertEqual(m.all_items(drive, 'folder'), {'files': [{'id': 'one'}], 'completeness': 'below_top_k_no_flags'})
         for flag in m.receiver.native.FLAGS:
             if flag == 'next_page_token': continue  # Generic pagination is still supported.
             drive.page = {'files': [], flag: True}

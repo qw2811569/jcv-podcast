@@ -4,6 +4,7 @@ sys.dont_write_bytecode = True
 import base64, importlib.util, re
 from pathlib import Path
 
+DEFAULT_PAGE_LIMIT = 100
 ALLOWED = {'google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch'}
 INCOMPLETE_FLAGS = ('incomplete', 'incompleteSearch', 'partial', 'truncated')
 FLAGS = ('has_more', 'hasMore', 'next_page_token', 'nextPageToken', 'next_cursor', 'nextCursor') + INCOMPLETE_FLAGS
@@ -44,7 +45,7 @@ class NativeDrive:
             top = props.get('top_k', {})
             # 07c proved this exact schema. A changed/unknown contract needs review.
             if (set(props) != {'url', 'top_k'} or top.get('type') != 'integer'
-                or type(top.get('default')) is not int or top['default'] != 100
+                or type(top.get('default')) is not int or top['default'] != DEFAULT_PAGE_LIMIT
                 or 'Maximum number of items to scan' not in top.get('description', '')):
                 raise ValueError('LIST_SCHEMA_UNVERIFIED')
             self.page_limit = top['default']

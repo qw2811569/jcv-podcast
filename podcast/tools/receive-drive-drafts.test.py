@@ -36,7 +36,8 @@ class ReceiveTest(unittest.TestCase):
     def test_manual_intake_uses_native_listing_rules_and_keeps_provenance(self):
         spec = importlib.util.spec_from_file_location('adapter_test_helpers', Path(__file__).with_name('drive-native-adapter.test.py'))
         helpers = importlib.util.module_from_spec(spec); spec.loader.exec_module(helpers)
-        drive = m.ReadonlyDrive(helpers.FakeServer({'files': []}))
+        drive = m.ReadonlyDrive.__new__(m.ReadonlyDrive)
+        drive.client = helpers.FakeServer({'files': []})
         try:
             with tempfile.TemporaryDirectory() as directory:
                 _, receipt = m.receive('ep68', {}, directory, drive, 'outbox', dryrun=True)
@@ -44,6 +45,31 @@ class ReceiveTest(unittest.TestCase):
                 self.assertFalse(receipt['complete'])
                 self.assertFalse(any('listing unavailable' in warning for warning in receipt['warnings']))
         finally: drive.close()
+
+    def test_manual_flagged_listing_warns_and_keeps_received_original(self):
+        drive = m.ReadonlyDrive.__new__(m.ReadonlyDrive)
+        drive.tool = lambda name, args: {'files': [], 'has_more': True}
+        drive.metadata = FakeDrive().metadata
+        drive.raw = FakeDrive().raw
+        with tempfile.TemporaryDirectory() as directory:
+            target, receipt = m.receive('ep68', {m.NAMES[0]: '0'}, directory, drive, 'revision')
+            self.assertEqual(len(receipt['files']), 1)
+            self.assertEqual((target/m.NAMES[0]).read_bytes(), FakeDrive().raw(FakeDrive().metadata('0')))
+            self.assertTrue(any('listing unavailable' in warning for warning in receipt['warnings']))
+
+    def test_legacy_raw_url_and_text_json_fallback_are_preserved(self):
+        import base64, json
+        drive = m.ReadonlyDrive.__new__(m.ReadonlyDrive)
+        calls = []
+        class Client:
+            thread_id = 'legacy'
+            def rpc(self, method, params, timeout):
+                calls.append(params)
+                return {'content': [{'type': 'text', 'text': json.dumps({
+                    'b64_string': base64.b64encode(b'original\r\n').decode(), 'file_size_bytes': 10})}]}
+        drive.client = Client()
+        self.assertEqual(drive.raw({'mime_type': 'text/markdown', 'url': 'https://drive.google.com/file/d/legacy/view?usp=drivesdk'}), b'original\r\n')
+        self.assertEqual(calls[0]['arguments']['url'], 'https://drive.google.com/file/d/legacy/view?usp=drivesdk')
 
     def test_output_escape_and_tool_error_are_rejected(self):
         with self.assertRaises(ValueError): m.receive('../canonical', {}, '/tmp', FakeDrive())

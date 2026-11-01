@@ -631,7 +631,7 @@
     },
     {
       "path": "podcast/tools/discover-drive-deliveries.py",
-      "sha256": "08eb51a09337c940ea9075a755a983577a73f97a47b31e129f2bdf192f352969"
+      "sha256": "35f6ff19b47812dab4f360bb718df34c483fc0e575f14fd2e7b599cc7373c2ad"
     },
     {
       "path": "podcast/tools/ensure-production-episode.mjs",
@@ -831,7 +831,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-native-adapter.py",
-      "sha256": "9f3af2c7ce8670b4056c2a023712665fd4471473a5255c95f28e4faf7ba994d6"
+      "sha256": "eff662002f1327cf0b6762ac03accbc7262b5479517aecf8e7bfdaba6cd18312"
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
@@ -1555,7 +1555,7 @@
     },
     {
       "path": "podcast/tools/receive-drive-drafts.py",
-      "sha256": "b946ea66b0befd715dfcec36b99ced10973105ee352f814c35e9fb040748b45e"
+      "sha256": "916be03f62b55da05e6e20c879e7f347c209b9f939d07081d6c177b51ab53276"
     },
     {
       "path": "podcast/tools/record-research-mainline-missed.mjs",

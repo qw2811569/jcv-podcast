@@ -262,12 +262,12 @@ def verify_upload_events(ready, delivered, final):
         value = result.get('structuredContent') if not result.get('isError') else None
         if tool == 'google_drive.list_folder':
             match = re.fullmatch(r'https://drive.google.com/drive/folders/([A-Za-z0-9_-]+)', args.get('url', ''))
-            if not match:
+            if not match or type(args.get('top_k')) is not int or args['top_k'] != drive_listing.DEFAULT_PAGE_LIMIT:
                 raise ValueError('EVENT_LIST_INCOMPLETE')
             if match[1] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
                 raise ValueError('EVENT_FOLDER_NOT_VERIFIED')
             try:
-                drive_listing.listing_completeness(value, args.get('top_k'))
+                drive_listing.listing_completeness(value, drive_listing.DEFAULT_PAGE_LIMIT)
             except ValueError as error:
                 raise ValueError('EVENT_LIST_INCOMPLETE') from error
             listings[match[1]] = value['files']
