@@ -1,0 +1,68 @@
+{
+  "moli_version": "1.1.19",
+  "reads": [
+    {
+      "file": "architecture-moli.md",
+      "completed_file_mtime": "2026-11-02(Mon) 03:24:43 +0800",
+      "command_exit": 0,
+      "bytes": 151,
+      "sha256": "477333acb28b43f0e3775143fb39430c9b65443106b07a1dbad15d98980c580b",
+      "result": "LOGIN_ONLY",
+      "full_body": false,
+      "http_status": "NOT_CAPTURED_BY_MARKDOWN_MODE",
+      "stderr_bytes": 0
+    },
+    {
+      "file": "diagnosis-moli.md",
+      "completed_file_mtime": "2026-11-02(Mon) 03:24:43 +0800",
+      "command_exit": 0,
+      "bytes": 151,
+      "sha256": "cf7c37de9021769d4c4d3fc4015ec5e209208a14ac8acad95f72157942fdfc42",
+      "result": "LOGIN_ONLY",
+      "full_body": false,
+      "http_status": "NOT_CAPTURED_BY_MARKDOWN_MODE",
+      "stderr_bytes": 0
+    },
+    {
+      "file": "independent-moli.md",
+      "completed_file_mtime": "2026-11-02(Mon) 03:24:43 +0800",
+      "command_exit": 0,
+      "bytes": 151,
+      "sha256": "24164f6246e798b7b98aac189719151baa7181a6087cb0622b37b5384b03bd70",
+      "result": "LOGIN_ONLY",
+      "full_body": false,
+      "http_status": "NOT_CAPTURED_BY_MARKDOWN_MODE",
+      "stderr_bytes": 0
+    },
+    {
+      "file": "pilot-moli.md",
+      "completed_file_mtime": "2026-11-02(Mon) 03:24:43 +0800",
+      "command_exit": 0,
+      "bytes": 151,
+      "sha256": "e18b021c31b3fbad000f73f7dab354fb39e200395fac274d7e3809f39b803993",
+      "result": "LOGIN_ONLY",
+      "full_body": false,
+      "http_status": "NOT_CAPTURED_BY_MARKDOWN_MODE",
+      "stderr_bytes": 0
+    },
+    {
+      "file": "progress-moli.md",
+      "completed_file_mtime": "2026-11-02(Mon) 03:24:43 +0800",
+      "command_exit": 0,
+      "bytes": 151,
+      "sha256": "0ae234a8e98a7ba167e48701e2319b586f44d957d71690e30120036085b2fdd0",
+      "result": "LOGIN_ONLY",
+      "full_body": false,
+      "http_status": "NOT_CAPTURED_BY_MARKDOWN_MODE",
+      "stderr_bytes": 0
+    }
+  ],
+  "opencli_version": "1.8.3",
+  "doctor_exit": 0,
+  "daemon": "running",
+  "extension": "not connected",
+  "connectivity": "failed",
+  "new_model_calls": 0,
+  "artifact_writes": 0,
+  "auth_changes": 0
+}
