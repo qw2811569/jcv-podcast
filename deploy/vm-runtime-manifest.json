@@ -1607,7 +1607,7 @@
     },
     {
       "path": "podcast/tools/run-slot.mjs",
-      "sha256": "adfb1fedaeb3b8b5bb4c10ac324c8773e5612a3a3479b2629dc601b56b5d9865"
+      "sha256": "330ddab8824e5ed7ef492343f5bebaafc0ca8e8e682caab3b712ed1bfc8240a5"
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
@@ -1619,7 +1619,7 @@
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "1bc85011e0e489dcaf7ed9eba21f4f1f89fb6b42aa8a0a3ae7411525028fd0ef"
+      "sha256": "f919a727f5b1cebc0dc4ed2421485ce3e701c7144434019f39301896ddd32686"
     },
     {
       "path": "podcast/tools/schema/packet-v1.schema.json",
