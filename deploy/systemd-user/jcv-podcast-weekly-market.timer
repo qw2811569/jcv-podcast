@@ -1,0 +1,11 @@
+[Unit]
+Description=Podcast weekday MI_INDEX mirror and cumulative weekly materials
+
+[Timer]
+Unit=jcv-podcast-weekly-market.service
+OnCalendar=Mon..Fri *-*-* 18..20:20,50:00 Asia/Taipei
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Development-only MI_INDEX mirror and reproducible weekly estimated flow tables."""
+import argparse
+import datetime as dt
+import fcntl
+import importlib.util
+import json
+from pathlib import Path
+import socket
+
+REPO=Path(__file__).resolve().parents[2]
+def load(name,path):
+    spec=importlib.util.spec_from_file_location(name,path)
+    value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value);return value
+market=load('weekly_twse',REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.1.0.py')
+mirror=load('weekly_mirror',REPO/'podcast/tools/blocked-data-mirror.py')
+
+
+def markdown(weekly):
+    lines=['# 外資／投信週金額 Top10（粗估）','',
+           weekly['week_start_label']+' ～ '+weekly['date_label'],
+           '狀態：'+weekly['status']+'；完整週：'+str(weekly['full_week']),
+           'TWSE T86 四碼證券，不含 TPEx；外資不含外資自營商。',
+           '口徑：Σ（每日買賣超股數×當日收盤）；單位 TWD。',
+           '官方單源備料；發布前另核第二來源與當日新聞。','']
+    for party, title in [('foreign','外資'),('trust','投信')]:
+        for side,side_title in [('buy_top10','買超'),('sell_top10','賣超')]:
+            lines+=['## '+title+side_title+' Top10（粗估）','']
+            if weekly['data'] is None:
+                lines+=['null：'+str(weekly['error']),''];continue
+            lines+=['| 日期 | 排名 | 代號 | 名稱 | 粗估金額（TWD） |','|---|---:|---|---|---:|']
+            for rank,item in enumerate(weekly['data'][party][side],1):
+                name=str(item['name']).replace('|','\\|').replace('\n',' ')
+                lines.append(f"| {item['date_label']} | {rank} | {item['code']} | {name} | {item['amount_estimate_twd']:.2f} |")
+            if not weekly['data'][party][side]: lines+=['（無符合方向的可計算證券）']
+            lines+=['']
+    lines+=['## 缺值／排除','', '```json',json.dumps(weekly['missing'],ensure_ascii=False,indent=2),'```',
+            '', '來源、SHA、日期、抓取時間及每日計算明細見同批 JSON；此文件不等於圖卡 PNG。']
+    return '\n'.join(lines)+'\n'
+
+
+class Offline:
+    def fetch(self,url,form=None):
+        return None,{'error':'MIRROR_NOT_AVAILABLE','source_endpoint':url,'fetched_at':market.timestamp()}
+
+
+def collect(root, through, transport, calendar_file=market.DEFAULT_CALENDAR):
+    """Reuse the mirror's immutable records and the app tool's full-universe calculation."""
+    end=dt.date.fromisoformat(through);start=end-dt.timedelta(days=end.weekday())
+    market.week_dates(start.isoformat(),through)
+    cache=root/'data-cache'; folder=cache/'twse';new=[];valid=[];gaps=[]
+    for day in market.week_dates(start.isoformat(),through):
+        iso=day.isoformat()
+        if not market.calendar_status(iso,calendar_file):continue
+        compact=iso.replace('-','')
+        for name,url in [('MI_INDEX',market.BASE+'afterTrading/MI_INDEX?'+market.urllib.parse.urlencode({'date':compact,'type':'ALL','response':'json'})),
+                         ('T86',market.BASE+'fund/T86?'+market.urllib.parse.urlencode({'date':compact,'selectType':'ALLBUT0999','response':'json'}))]:
+            relative='twse/'+name+'-'+compact+'.json';path=cache/relative
+            # Once valid, retain the same official bytes. Failed sidecars do not mark success.
+            try:
+                raw=path.read_bytes();meta=market.json_object(path.with_name(path.name+'.meta.json').read_bytes())
+                if (meta.get('error') or meta.get('source_endpoint')!=url or not meta.get('fetched_at')
+                    or meta.get('sha256')!=mirror.digest(raw) or type(meta.get('bytes')) is not int
+                    or meta['bytes']!=len(raw)):raise ValueError('MIRROR_META_OR_SHA_INVALID')
+                value=market.twse_json(raw,iso)
+                market.parse_mi(value) if name=='MI_INDEX' else market.table_rows(value)
+                continue
+            except (OSError,ValueError,KeyError,TypeError,StopIteration) as problem:
+                if path.exists():
+                    # A prior failure followed by success may have an immutable versioned sidecar.
+                    probe=market.collect(iso,iso,[],Offline(),folder,calendar_file,{name})
+                    if probe['days'][0]['sources'][name]['data'] is not None: continue
+                    gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':'EXISTING_MIRROR_INVALID: '+str(problem)})
+                    continue
+            raw,meta=transport.fetch(url);error=meta.get('error')
+            try:
+                if error:raise ValueError(error)
+                if raw is None:raise ValueError('NO_RESPONSE_BYTES')
+                value=market.twse_json(raw,iso)
+                market.parse_mi(value) if name=='MI_INDEX' else market.table_rows(value)
+            except (ValueError,KeyError,TypeError,StopIteration) as problem:error=str(problem) or type(problem).__name__
+            meta.update(data_date=iso,date_label=market.label(iso))
+            if error:
+                # Pending errors stay local; publish an explicit failure meta for the consumer.
+                # Do not replace any existing validated original or sidecar.
+                mirror.record(root/'state/weekly-failures',relative,raw,meta,error)
+                if not path.exists():
+                    failure={**meta,'error':error,'bytes':None,'sha256':None,'status':'unavailable'}
+                    target=path.with_name(path.name+'.meta.json')
+                    # The same failure is stable; new attempts remain in local state.
+                    if not target.exists():mirror.save(target,failure)
+                gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':error})
+            else:
+                mirror.record(cache,relative,raw,meta,new_files=new,valid_originals=valid)
+    result=market.collect(start.isoformat(),through,[],Offline(),folder,calendar_file,{'MI_INDEX','T86'})
+    weekly=market.weekly_ranking(result,start.isoformat(),through,calendar_file)
+    # Stable bytes across unchanged half-hour slots; provenance remains on each daily component.
+    source_times=[s.get('fetched_at') for d in result['days'] for s in d['sources'].values() if s.get('fetched_at') and s.get('data') is not None]
+    generated=max(source_times) if source_times else None
+    artifact={'tool':'weekly-market-materials','version':market.VERSION,'generated_at':generated,
+              'verification':'官方單源備料，非發布雙證','weekly_estimated_top10':weekly}
+
+    relative='weekly/'+start.isoformat()+'/through-'+through
+    for suffix,raw in [('.json',(json.dumps(artifact,ensure_ascii=False,indent=2,allow_nan=False)+'\n').encode()),
+                       ('.md',markdown(weekly).encode())]:
+        mirror.record(cache,relative+suffix,raw,{'source_endpoint':'derived:twse-fetch-v'+market.VERSION,
+            'fetched_at':artifact['generated_at'] or market.timestamp(),'data_date':through,'date_label':market.label(through),
+            'source_refs':weekly['source_refs'],'status':weekly['status'],'error':None},new_files=new,valid_originals=valid)
+    mirror.pending_uploads(root)
+    return {'data_date':through,'date_label':market.label(through),'week_start':start.isoformat(),
+            'status':weekly['status'],'error':weekly['error'],'gaps':gaps,
+            'new_files':sorted(set(new)), 'valid_originals':sorted(set(valid))}
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--root',type=Path,required=True,help='Existing blocked-data-mirror runtime root; shares mirror.lock')
+    p.add_argument('--date',help='Manual through-date; default Taipei today')
+    p.add_argument('--calendar-file',type=Path,default=market.DEFAULT_CALENDAR)
+    p.add_argument('--upload',action='store_true',help='Use existing approved mirror uploader')
+    args=p.parse_args()
+    if socket.gethostname().split('.')[0]!='jcv-code-dev':p.error('DEVELOPMENT_HOST_REQUIRED')
+    now=dt.datetime.now(market.TAIPEI);day=args.date or now.date().isoformat()
+    if dt.date.fromisoformat(day)>now.date():p.error('FUTURE_DATE_FORBIDDEN')
+    if not args.date and (now.weekday()>4 or not (18,20)<=(now.hour,now.minute)<=(20,50)):
+        print(json.dumps({'status':'OUTSIDE_COLLECTION_WINDOW','date_label':market.label(day)}));return 0
+    root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
+    with (root/'mirror.lock').open('a') as lock:
+        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(json.dumps({'status':'BUSY_SHARED_MIRROR_LOCK','date_label':market.label(day)}));return 0
+        # Same unknown-upload gate as the existing mirror; no new collection can hide an old intent.
+        if args.upload:
+            for intent in (root/'batches').glob('*/upload-intent.json'):
+                receipt=intent.with_name('upload-receipt.json')
+                manifest=mirror.load_state(intent.with_name('manifest.json'))
+                if not receipt.exists() or not mirror.validate_upload(mirror.load_state(receipt),manifest.get('files',[])):
+                    raise ValueError('UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED: '+str(intent.parent))
+        batch=root/'batches'/('weekly-'+now.strftime('%Y%m%dT%H%M%S%f%z'));batch.mkdir(parents=True)
+        result=collect(root,day,market.Transport(),args.calendar_file)
+        mirror.save(batch/'collection.json',result)
+        if args.upload:result['upload']=mirror.upload(root,batch)
+        mirror.save(batch/'report.json',result)
+        print(json.dumps({**result,'batch':str(batch)},ensure_ascii=False))
+        return 0 if result['error'] is None else 2
+
+
+if __name__=='__main__':raise SystemExit(main())
