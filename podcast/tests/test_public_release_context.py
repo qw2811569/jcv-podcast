@@ -433,6 +433,52 @@ class IGLiveEvidenceTest(unittest.TestCase):
             MODULE.fetch_ig_evidence(self.url, "2026-11-01T00:00:00Z", self.root,
                 lambda u: {**self.fetch(u), "body": b"login wall"} if u == self.image_url else self.fetch(u))
 
+    def fresh_bundle(self):
+        from datetime import datetime, timezone
+        def fresh(url):
+            return {**self.fetch(url), "fetched_at": datetime.now(timezone.utc).isoformat()}
+        return MODULE.fetch_ig_evidence(self.url, "2026-11-01T00:00:00Z", self.root, fresh)
+
+    def test_recent_bundle_is_verified_without_network_or_writes(self):
+        from unittest.mock import patch
+        receipt = self.fresh_bundle()
+        before = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.root.iterdir()}
+        with patch.object(MODULE, "fetch_ig_resource", side_effect=AssertionError("must stay offline")):
+            self.assertEqual(MODULE.verify_ig_evidence_bundle(self.url, "2026-11-01T00:00:00Z", self.root), receipt)
+        self.assertEqual({p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.root.iterdir()}, before)
+
+    def test_bundle_expired_future_http_sha_missing_extra_and_owner_mismatch_block(self):
+        from datetime import datetime, timedelta, timezone
+        receipt = self.fresh_bundle()
+        originals = {p.name: p.read_bytes() for p in self.root.iterdir()}
+        for case in ["expired", "future", "slide-expired", "http", "sha", "missing", "extra", "owner", "page-owner", "taken_at"]:
+            with self.subTest(case=case):
+                for p in self.root.iterdir(): p.unlink()
+                for name, raw in originals.items(): (self.root / name).write_bytes(raw)
+                changed = json.loads(json.dumps(receipt))
+                if case in ["expired", "future"]:
+                    changed["fetched_at"] = (datetime.now(timezone.utc) + timedelta(hours=-7 if case == "expired" else 1)).isoformat()
+                if case == "slide-expired":
+                    changed["slides"][0]["fetched_at"] = (datetime.now(timezone.utc) - timedelta(hours=7)).isoformat()
+                if case == "http": changed["slides"][0]["http_status"] = 429
+                if case == "sha": changed["slides"][0]["sha256"] = "0" * 64
+                if case == "missing": (self.root / "slide-1.jpg").unlink()
+                if case == "extra": (self.root / "extra.json").write_text("extra")
+                if case == "owner": changed["owner"]["username"] = "foreign"
+                if case == "taken_at": changed["taken_at"] += 1
+                if case == "page-owner":
+                    page = (self.root / "page.html").read_bytes().replace(b'"username": "jiucaivoice"', b'"username": "foreign"')
+                    (self.root / "page.html").write_bytes(page)
+                    changed["public_page"].update(bytes=len(page), sha256=hashlib.sha256(page).hexdigest())
+                (self.root / "fetch-receipt.json").write_text(json.dumps(changed))
+                with self.assertRaises(ValueError):
+                    MODULE.verify_ig_evidence_bundle(self.url, "2026-11-01T00:00:00Z", self.root)
+
+    def test_missing_moli_has_explicit_two_step_instruction(self):
+        from unittest.mock import patch
+        with patch.object(MODULE.shutil, "which", return_value=None), self.assertRaisesRegex(ValueError, "--fetch-ig-evidence.*--ig-evidence"):
+            MODULE.fetch_ig_resource(self.url)
+
     def test_owner_cli_forbids_html_file_even_when_file_exists(self):
         import subprocess
         (self.root / "page.html").write_text("saved")

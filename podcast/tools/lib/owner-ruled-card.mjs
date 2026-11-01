@@ -1,4 +1,4 @@
-import { igShortcode, publicationDigest, verifyPublicationEvidence } from './instagram-publication.mjs'
+import { assertPublicationNotBeforeData, assertUniquePublicationShortcode, igShortcode, publicationDigest, verifyPublicationEvidence } from './instagram-publication.mjs'
 // R075 的 Claude app 原卡入帳；不宣稱舊 scanner／事前契約曾通過。
 import fs from 'node:fs'
 import path from 'node:path'
@@ -434,6 +434,7 @@ function verifyPublicationMetadata(snapshot) {
     requireThat(version.version === i + 1 && version.card_html_sha256 === snapshot.card_sha256
       && isDeepStrictEqual(version.calls, snapshot.calls.map(call => call.code)), '公開版本未綁凍結卡／名單')
     igShortcode(version.url)
+    assertPublicationNotBeforeData(snapshot, version.posted_at)
     requireThat(Number.isFinite(Date.parse(version.published_at)) && (i === 0 || typeof version.correction === 'string' && version.correction.trim()), '公開版本時間／更正紀錄不完整')
     requireThat(version.proof?.type === 'url_verified' && /^[a-f0-9]{64}$/u.test(version.proof.receipt_sha256 ?? '')
       && typeof version.proof.method === 'string' && version.proof.method.trim(), '公開版本缺已核內容收據 proof')
@@ -508,7 +509,24 @@ export function resumeOwnerRuledPublication(root, episode) {
       continue
     }
     const actual = actualRows.find(r => r.version === row.version)
-    if (!actual) continue // history not committed: no partial snapshot to repair.
+    if (!actual) {
+      requireThat(intent.snapshot.episode === ep.toUpperCase() && row.version === snapshot.published_versions.length + 1
+        && sha(fs.readFileSync(snapshotFile)) === intent.previous_snapshot_sha256
+        && isDeepStrictEqual(actualRows, expectedRows.slice(0, -1)), 'owner-ruled-card intent-only 舊 snapshot／history 不符')
+      const evidenceDir = `${ep}/publication-evidence/${igShortcode(intent.snapshot.published_versions.at(-1).url)}/v${row.version}`
+      requireThat(row.evidence.every(ref => path.posix.dirname(ref.path) === evidenceDir), 'owner-ruled-card intent-only 證據目錄不符')
+      const target = path.join(root, evidenceDir)
+      if (fs.existsSync(target)) {
+        let cursor = root
+        for (const part of evidenceDir.split('/')) {
+          cursor = path.join(cursor, part)
+          requireThat(!fs.lstatSync(cursor).isSymbolicLink(), 'owner-ruled-card intent-only 證據目錄不可經 symlink')
+        }
+        fs.rmSync(target, { recursive: true })
+      }
+      fs.unlinkSync(path.join(directory, name))
+      continue
+    }
     requireThat(intent.snapshot.episode === ep.toUpperCase() && isDeepStrictEqual(actualRows, expectedRows)
       && isDeepStrictEqual(actual, row) && sha(fs.readFileSync(snapshotFile)) === intent.previous_snapshot_sha256,
       'owner-ruled-card intent／history／舊 snapshot 不一致，不能接續')
@@ -536,7 +554,9 @@ export function verifyOwnerRuledCard(root, args) {
   const ep = episodeId(args[0])
   const source = option(args, '--source')
   requireThat(source === MODE, '須明示 --source owner-ruled-card')
-  resumeOwnerRuledPublication(root, ep)
+  const pending = path.join(root, ep, '.owner-ruled-publications')
+  requireThat(!fs.existsSync(pending) || !fs.readdirSync(pending).some(name => /^v[1-9]\d*\.json$/u.test(name)),
+    'owner-ruled-card 有未完成 intent；請明確執行 mark-published --resume')
   const snapshot = json(path.join(root, ep, 'published-calls.json'))
   requireThat(snapshot.source === MODE && snapshot.owner_ruling_id === 'R075' && snapshot.episode === ep.toUpperCase(), '本人裁示模式身分不符')
   requireThat([`${ep}/${MODE}/card.html`, `${ep}/${MODE}/card.png`].includes(snapshot.card_source), 'card_source 必須綁本集封存原卡')
@@ -583,6 +603,7 @@ export function verifyOwnerRuledCard(root, args) {
   requireThat(publicationHistory.length === snapshot.published_versions.length, 'owner-ruled-card history 發布版本鏈長度不符')
   for (const [i, row] of publicationHistory.entries()) {
     const versions = snapshot.published_versions.slice(0, i + 1)
+    assertUniquePublicationShortcode(root, snapshot.episode, versions[i].url)
     verifyPublicationEvidence(root, row.evidence, row.receipt_sha256)
     requireThat(row.version === i + 1 && row.published_versions_sha256 === publicationDigest(versions)
       && row.receipt_sha256 === versions[i].proof.receipt_sha256

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { igShortcode, verifyContentReceipt } from './lib/instagram-publication.mjs'
-import { appendOwnerRuledPublication, ownerPublicationTiming } from './lib/owner-ruled-card.mjs'
+import { appendOwnerRuledPublication, resumeOwnerRuledPublication, ownerPublicationTiming } from './lib/owner-ruled-card.mjs'
 import { appendR066Publication } from './lib/ep62-reselection.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // mark-published.mjs — 卡實際發佈後蓋章，啟動 append-only 保護
@@ -45,13 +45,17 @@ const ownerRuled = snap.source === 'owner-ruled-card'
 let contentProof
 if (ownerRuled) {
   try {
+    if (args.includes('--resume')) resumeOwnerRuledPublication(podcastDir, epArg)
     const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
     snap = verifyOwnerRuledCard(podcastDir, [epArg, '--source', 'owner-ruled-card'])
+    if (args.includes('--resume')) { console.log(`RESUMED: ${epArg}; pending intent 已處理，未追加發布版本`); process.exit(0) }
     if (!url || url.startsWith('--')) throw new Error('缺 --url')
     igShortcode(url)
     const receiptIdx = args.indexOf('--content-receipt')
     if (receiptIdx !== args.lastIndexOf('--content-receipt')) throw new Error('--content-receipt 必須唯一')
-    contentProof = verifyContentReceipt(podcastDir, snap, url, receiptIdx < 0 ? null : args[receiptIdx + 1])
+    const bundleIdx = args.indexOf('--ig-evidence')
+    if (bundleIdx >= 0 && (bundleIdx !== args.lastIndexOf('--ig-evidence') || !args[bundleIdx + 1] || args[bundleIdx + 1].startsWith('--'))) throw new Error('--ig-evidence 必須有唯一明確路徑')
+    contentProof = verifyContentReceipt(podcastDir, snap, url, receiptIdx < 0 ? null : args[receiptIdx + 1], bundleIdx < 0 ? null : args[bundleIdx + 1])
   } catch (error) {
     console.error(`BLOCK: owner-ruled-card preflight 未過：${error.message} — published-calls.json 未修改`)
     process.exit(1)
@@ -111,7 +115,7 @@ versions.push({
   ...(ownerRuled ? ownerPublicationTiming(snap, contentProof.posted_at, contentProof.first_observation_session) : {}),
   proof: ownerRuled ? {
     type: 'url_verified', receipt_sha256: contentProof.receipt_sha256, method: contentProof.method, calendar_sha256: contentProof.calendar_sha256,
-    verified_at: new Date().toISOString(), note: '現抓 IG 已核 og:url、JSON owner、taken_at；Codex／Claude 雙讀綁同批原圖 SHA、EP 與全名單；時間依 R075 僅記錄。',
+    verified_at: new Date().toISOString(), note: 'IG 六小時內現抓原件已核 og:url、JSON owner、taken_at；Codex／Claude 雙讀綁同批原圖 SHA、EP 與全名單；不得早於資料截至日；首交易日前後依 R075 僅記錄。',
   } : {
     type: url ? 'url_claimed' : 'local_seal',
     note: url

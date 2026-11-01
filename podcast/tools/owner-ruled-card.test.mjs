@@ -711,6 +711,7 @@ test('owner publication 輸入或原件不符各自 BLOCK，stderr 明指 owner 
     ['圖SHA不同', null, f => { f.receipt.slides[0].sha256 = '0'.repeat(64) }],
     ['圖檔不存在', null, f => fs.unlinkSync(path.join(f.root, 'slide.jpg'))],
     ['JSON owner不同', null, f => { f.receipt.owner.username = 'someone' }],
+    ['公開頁og:url屬別帳號', null, f => { fs.writeFileSync(path.join(f.root, 'page.html'), fs.readFileSync(path.join(f.root, 'page.html'), 'utf8').replace('/jiucaivoice/p/', '/someone/p/')); f.receipt.public_page = f.ref('page.html') }],
     ['公開頁JSON owner不同但og:url正確', null, f => { fs.writeFileSync(path.join(f.root, 'page.html'), fs.readFileSync(path.join(f.root, 'page.html'), 'utf8').replace('"username":"jiucaivoice"', '"username":"someone"')); f.receipt.public_page = f.ref('page.html') }],
     ['未來時間', null, f => { f.receipt.posted_at = '2099-01-01T00:00:00Z' }],
     ['只有marker', null, f => { fs.writeFileSync(path.join(f.root, 'page.html'), 'EP66 韭菜之聲'); f.receipt.public_page = f.ref('page.html') }],
@@ -863,7 +864,10 @@ test('history 已寫 snapshot 未寫，依 intent 補回同一版，不追加版
     const history = fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json'))
     fs.writeFileSync(f.snapshot, drift ? Buffer.from(before.toString().replace('GOGOLOOK', 'foreign')) : before)
     fs.renameSync(path.join(f.root, 'ep66/.owner-ruled-publications/v1.completed.json'), path.join(f.root, 'ep66/.owner-ruled-publications/v1.json'))
-    const result = f.runPublication('verify-publication')
+    const readonly = f.runPublication('verify-publication')
+    assert.equal(readonly.status, 1)
+    assert.match(readonly.stderr, /owner-ruled-card.*mark-published --resume/u)
+    const result = f.runPublication('mark-published', ['--resume'])
     assert.equal(result.status, drift ? 1 : 0, result.stderr)
     if (drift) assert.match(result.stderr, /BLOCK: owner-ruled-card/u)
     else assert.deepEqual(fs.readFileSync(f.snapshot), sealed)
@@ -871,7 +875,7 @@ test('history 已寫 snapshot 未寫，依 intent 補回同一版，不追加版
   })
 })
 
-test('實際在 history rename 後中斷，重新 verify 從 durable intent 補完 snapshot', t => {
+test('實際在 history rename 後中斷，明確 mark --resume 從 durable intent 補完 snapshot', t => {
   const f = publicationFixture(t)
   const original = fs.readFileSync(f.snapshot)
   const fault = path.join(f.root, 'interrupt.mjs')
@@ -882,7 +886,7 @@ test('實際在 history rename 後中斷，重新 verify 從 durable intent 補�
   assert.deepEqual(fs.readFileSync(f.snapshot), original)
   const history = fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json'))
   assert.equal(JSON.parse(history).owner_ruled_publications.length, 1)
-  const recovered = f.runPublication('verify-publication')
+  const recovered = f.runPublication('mark-published', ['--resume'])
   assert.equal(recovered.status, 0, recovered.stderr)
   assert.equal(read(f.snapshot).published_versions.length, 1)
   assert.deepEqual(fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json')), history)
@@ -899,7 +903,7 @@ test('intent 的凍結欄位被改，中斷恢復仍不得寫入 canonical', t =
   const intent = read(file)
   intent.snapshot.waived_gates = []
   fs.writeFileSync(file, JSON.stringify(intent))
-  const result = f.runPublication('verify-publication')
+  const result = f.runPublication('mark-published', ['--resume'])
   assert.equal(result.status, 1)
   assert.match(result.stderr, /owner-ruled-card.*intent 不得改凍結母體/u)
   assert.deepEqual(fs.readFileSync(f.snapshot), before)
@@ -916,4 +920,149 @@ test('已完成第一版章被截成原凍結快照，不能假冒未完成交�
   assert.equal(result.status, 1)
   assert.match(result.stderr, /owner-ruled-card.*鏈長度不符/u)
   assert.deepEqual(fs.readFileSync(f.snapshot), original)
+})
+
+
+test('EP64 真貼文 Deo8j2flHlQ 的 taken_at 早於 EP66 資料，截至日下限 BLOCK', t => {
+  const f = publicationFixture(t)
+  // Captured public EP64 identity/time: 2026-10-18(Sun)22:55:19+08:00;
+  // use synthetic pixels/reads so this test isolates the mechanical date guard.
+  const shortcode = 'Deo8j2flHlQ'
+  const posted = '2026-10-18T14:55:19Z'
+  const url = `https://www.instagram.com/p/${shortcode}/`
+  const page = fs.readFileSync(path.join(f.root, 'page.html'), 'utf8')
+    .replaceAll('OwnerFixture', shortcode)
+    .replace(String(Date.parse('2026-10-26T14:17:25Z') / 1000), String(Date.parse(posted) / 1000))
+  fs.writeFileSync(path.join(f.root, 'page.html'), page)
+  for (const family of ['codex', 'claude']) {
+    const r = read(path.join(f.root, `${family}.json`)); r.shortcode = shortcode
+    f.json(`${family}.json`, r)
+  }
+  Object.assign(f.receipt, { shortcode, canonical_url: url.replace('/p/', '/jiucaivoice/p/'), posted_at: posted,
+    public_page: f.ref('page.html'), independent_reads: [f.ref('codex.json'), f.ref('claude.json')] })
+  f.json('receipt.json', f.receipt)
+  const before = fs.readFileSync(f.snapshot)
+  const result = f.publish(['--url', url, ...f.receiptArgs])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /owner-ruled-card preflight.*selection_week_end/u)
+  assert.deepEqual(fs.readFileSync(f.snapshot), before)
+})
+
+test('taken_at 必須嚴格晚於 selection_week_end 台北當天 23:59:59', async t => {
+  const { assertPublicationNotBeforeData } = await import('./lib/instagram-publication.mjs')
+  const snapshot = { selection_week_end: '2026-10-23' }
+  assert.throws(() => assertPublicationNotBeforeData(snapshot, '2026-10-23T23:59:59+08:00'), /selection_week_end/u)
+  assert.doesNotThrow(() => assertPublicationNotBeforeData(snapshot, '2026-10-24T00:00:00+08:00'))
+})
+
+test('同一 shortcode 已在別集的 published_versions 或 history，各自 BLOCK', async t => {
+  for (const source of ['snapshot', 'owner-history', 'legacy-history']) await t.test(source, st => {
+    const f = publicationFixture(st)
+    if (source === 'snapshot') {
+      fs.mkdirSync(path.join(f.root, 'ep64'))
+      f.json('ep64/published-calls.json', { episode: 'EP64', published_versions: [{ url: f.url + '?legacy=1' }] })
+    } else {
+      const history = read(path.join(f.root, 'tools/biaotai-history.json'))
+      if (source === 'owner-history') history.owner_ruled_publications = [{ episode: 'EP64', evidence: [{ path: 'ep64/publication-evidence/OwnerFixture/v1/receipt.json' }] }]
+      else history.publications = [{ episode: 'EP64', url: f.url }]
+      f.json('tools/biaotai-history.json', history)
+    }
+    const result = f.publish()
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /owner-ruled-card preflight.*shortcode.*別集/u)
+  })
+})
+
+test('intent-only 中斷：verify 全程唯讀，mark --resume 清理後可重新蓋章', t => {
+  const f = publicationFixture(t)
+  const fault = path.join(f.root, 'interrupt-history.mjs')
+  const historyFile = path.join(f.root, 'tools/biaotai-history.json')
+  fs.writeFileSync(fault, `import fs from 'node:fs'; const rename = fs.renameSync; fs.renameSync = function(from, to) { if (to === ${JSON.stringify(historyFile)}) throw Error('interrupt before history'); return rename(from, to) }`)
+  const interrupted = f.runPublication('mark-published', ['--url', f.url, ...f.receiptArgs], { NODE_OPTIONS: `--import=${fault}` })
+  assert.equal(interrupted.status, 1, interrupted.stderr)
+  const intent = path.join(f.root, 'ep66/.owner-ruled-publications/v1.json')
+  const evidence = path.join(f.root, 'ep66/publication-evidence/OwnerFixture/v1')
+  assert.ok(fs.existsSync(intent)); assert.ok(fs.existsSync(evidence))
+  function state() {
+    const files = {}
+    function visit(dir) {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const file = path.join(dir, entry.name)
+        if (entry.isDirectory()) visit(file)
+        else if (entry.isFile()) { const stat = fs.statSync(file); files[file] = { sha: sha(fs.readFileSync(file)), mtime: stat.mtimeMs, mode: stat.mode } }
+      }
+    }
+    visit(f.root); return files
+  }
+  const before = state()
+  for (const run of [() => f.runPublication('verify-publication'),
+    () => f.run('verify', ['--source', 'owner-ruled-card']),
+    () => f.run('freeze', ['--source', 'owner-ruled-card', '--settle'])]) {
+    const result = run(); assert.notEqual(result.status, 0)
+    assert.match(result.stderr, /owner-ruled-card.*mark-published --resume/u)
+    assert.deepEqual(state(), before, 'verify／settle 不得改任何檔案、mtime 或權限')
+  }
+  const resumed = f.runPublication('mark-published', ['--resume'])
+  assert.equal(resumed.status, 0, resumed.stderr)
+  assert.equal(fs.existsSync(intent), false); assert.equal(fs.existsSync(evidence), false)
+  assert.equal(read(f.snapshot).published_versions.length, 0)
+  const published = f.publish(); assert.equal(published.status, 0, published.stderr)
+})
+
+test('publication-evidence 固定檔名集合，多一個、少一個、改名各自 BLOCK', async t => {
+  const { verifyPublicationEvidence } = await import('./lib/instagram-publication.mjs')
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  const row = read(path.join(f.root, 'tools/biaotai-history.json')).owner_ruled_publications[0]
+  const removed = row.evidence.filter(ref => !ref.path.endsWith('/input-page.html'))
+  assert.throws(() => verifyPublicationEvidence(f.root, removed, row.receipt_sha256), /publication-evidence.*固定檔名/u)
+  const data = Buffer.from('extra')
+  const extra = { path: row.evidence[0].path.replace('content-receipt.json', 'extra.json'), bytes: data.length, sha256: sha(data) }
+  fs.writeFileSync(path.join(f.root, extra.path), data)
+  assert.throws(() => verifyPublicationEvidence(f.root, [...row.evidence, extra], row.receipt_sha256), /publication-evidence.*固定檔名/u)
+  fs.unlinkSync(path.join(f.root, extra.path))
+  const renamed = row.evidence.map(ref => ref.path.endsWith('/input-page.html') ? { ...ref, path: ref.path.replace('input-page.html', 'arbitrary.html') } : ref)
+  fs.renameSync(path.join(f.root, row.evidence.find(ref => ref.path.endsWith('/input-page.html')).path), path.join(f.root, renamed.find(ref => ref.path.endsWith('/arbitrary.html')).path))
+  assert.throws(() => verifyPublicationEvidence(f.root, renamed, row.receipt_sha256), /publication-evidence.*固定檔名/u)
+})
+
+test('六小時內開發機證據包可離線蓋章；過期、缺檔、改頁皆 owner BLOCK', async t => {
+  for (const mode of ['pass', 'stale', 'missing', 'drift', 'future']) await t.test(mode, st => {
+    const f = publicationFixture(st)
+    const bundle = path.join(f.root, 'bundle')
+    const fetched = spawnSync('python3', [path.join(f.root, 'tools/public-release-context.py'), '--fetch-ig-evidence', f.url,
+      '--frozen-at', read(f.snapshot).recorded_at, '--evidence-dir', bundle], { encoding: 'utf8', env: { ...process.env, PATH: `${f.root}/bin:${process.env.PATH}` } })
+    assert.equal(fetched.status, 0, fetched.stderr)
+    fs.writeFileSync(path.join(f.root, 'live-fail'), '', 'utf8')
+    const receipt = read(path.join(bundle, 'fetch-receipt.json'))
+    if (mode === 'stale' || mode === 'future') {
+      receipt.fetched_at = new Date(Date.now() + (mode === 'stale' ? -7 : 1) * 60 * 60 * 1000).toISOString()
+      fs.writeFileSync(path.join(bundle, 'fetch-receipt.json'), JSON.stringify(receipt))
+    }
+    if (mode === 'missing') fs.unlinkSync(path.join(bundle, 'slide-1.jpg'))
+    if (mode === 'drift') fs.appendFileSync(path.join(bundle, 'page.html'), 'drift')
+    const result = f.publish(['--url', f.url, ...f.receiptArgs, '--ig-evidence', bundle])
+    assert.equal(result.status, mode === 'pass' ? 0 : 1, result.stderr)
+    if (mode !== 'pass') assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
+    else assert.match(read(f.snapshot).published_versions[0].proof.method, /recent-ig-bundle/u)
+  })
+})
+
+
+test('成功發布後兩個 verify 入口皆不改檔案內容、檔名、mtime 或權限', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  function state(directory = f.root, result = {}) {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const file = path.join(directory, entry.name)
+      if (entry.isDirectory()) state(file, result)
+      else if (entry.isFile()) { const stat = fs.statSync(file); result[file] = { sha: sha(fs.readFileSync(file)), mtime: stat.mtimeMs, mode: stat.mode } }
+    }
+    return result
+  }
+  const before = state()
+  assert.equal(f.runPublication('verify-publication').status, 0)
+  assert.deepEqual(state(), before)
+  assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+  assert.deepEqual(state(), before)
 })

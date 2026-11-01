@@ -8,6 +8,7 @@ An unavailable public site is reported as a gap and never blocks the script.
 import argparse
 import base64
 import subprocess
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import html
@@ -214,7 +215,11 @@ def verify_ig_publication(url, frozen_at, fetcher=fetch):
 
 def fetch_ig_resource(url):
     # Moli renders IG's public embedded JSON; urllib's HTTP 200 is often only a shell.
-    result = subprocess.run(["moli", "fetch", "--dump", "json", "--wait-until", "done", "--timeout", "12000", url],
+    executable = shutil.which("moli")
+    if not executable:
+        raise ValueError("找不到 moli；請在開發機以 --fetch-ig-evidence 產生證據包，蓋章時帶 --ig-evidence；正式機不得安裝")
+    executable = str(Path(executable).resolve())
+    result = subprocess.run([executable, "fetch", "--dump", "json", "--wait-until", "done", "--timeout", "12000", url],
                             capture_output=True, timeout=20, check=True)
     response = json.loads(result.stdout)
     body = response.get("html")
@@ -277,10 +282,56 @@ def fetch_ig_evidence(url, frozen_at, directory, fetcher=fetch_ig_resource):
             raise ValueError("IG carousel response is not JPEG/PNG bytes")
         slides.append({"index": index, **save(f"slide-{index}.jpg", result)})
     receipt = {"schema": "ig-live-fetch/v1", "shortcode": shortcode, "canonical_url": verified["canonical_url"],
-               "owner": {"username": "jiucaivoice"}, "posted_at": verified["published_at"],
+               "owner": {"username": "jiucaivoice"}, "fetched_at": response["fetched_at"], "posted_at": verified["published_at"],
                "posted_at_taipei": verified["published_at_taipei"], "taken_at": nodes[0]["taken_at"],
                "public_page": save("page.html", response), "slides": slides}
     (directory / "fetch-receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
+    return receipt
+
+
+def verify_ig_evidence_bundle(url, frozen_at, directory):
+    """Read-only verification of a recent development-host live fetch; no network."""
+    directory = Path(directory)
+    receipt = json.loads((directory / "fetch-receipt.json").read_bytes())
+    shortcode = ig_post_shortcode(url)
+    if (receipt.get("schema") != "ig-live-fetch/v1" or receipt.get("shortcode") != shortcode
+            or receipt.get("canonical_url") != f"https://www.instagram.com/jiucaivoice/p/{shortcode}/"
+            or receipt.get("owner", {}).get("username") != "jiucaivoice"):
+        raise ValueError("IG bundle owner/shortcode mismatch")
+    slides = receipt.get("slides")
+    if not isinstance(slides, list) or not slides:
+        raise ValueError("IG bundle missing slides")
+    refs = [receipt["public_page"], *slides]
+    names = ["page.html", *[f"slide-{i}.jpg" for i in range(1, len(slides) + 1)]]
+    if {p.name for p in directory.iterdir()} != {"fetch-receipt.json", *names}:
+        raise ValueError("IG bundle fixed filenames mismatch")
+    now = datetime.now(timezone.utc)
+    for raw in [receipt.get("fetched_at"), *[ref.get("fetched_at") for ref in refs]]:
+        parsed = confirmation_time(raw)
+        if not parsed or not 0 <= (now - datetime.fromisoformat(parsed)).total_seconds() <= 6 * 60 * 60:
+            raise ValueError("IG bundle fetched_at exceeds 6 hours or is in future")
+    for name, ref in zip(names, refs):
+        file = directory / name
+        if ref.get("path") != name or file.is_symlink() or not file.is_file():
+            raise ValueError("IG bundle resource path mismatch")
+        raw = file.read_bytes()
+        if (ref.get("http_status") != 200 or len(raw) != ref.get("bytes")
+                or hashlib.sha256(raw).hexdigest() != ref.get("sha256")):
+            raise ValueError("IG bundle resource HTTP/bytes/SHA mismatch")
+        if name == "page.html":
+            if ig_post_shortcode(ref["final_url"]) != shortcode:
+                raise ValueError("IG bundle page final URL mismatch")
+        else:
+            parsed = urlparse(ref["final_url"])
+            if (parsed.scheme != "https" or not parsed.hostname or not parsed.hostname.endswith(".cdninstagram.com")
+                    or parsed.username or parsed.password or not raw.startswith((b"\xff\xd8", b"\x89PNG\r\n\x1a\n"))):
+                raise ValueError("IG bundle slide final URL/type mismatch")
+    verified = verify_ig_publication(url, frozen_at, fetcher=lambda _: (directory / "page.html").read_bytes())
+    posted = confirmation_time(receipt.get("posted_at"))
+    if (posted != confirmation_time(verified["published_at"]) or verified["canonical_url"] != receipt["canonical_url"]
+            or verified["slide_count"] != len(slides) or type(receipt.get("taken_at")) is not int
+            or datetime.fromtimestamp(receipt["taken_at"], timezone.utc).isoformat() != posted):
+        raise ValueError("IG bundle page taken_at/carousel count mismatch")
     return receipt
 
 
@@ -510,8 +561,18 @@ def main(argv=None):
     parser.add_argument("--frozen-at")
     parser.add_argument("--html-file", type=Path)
     parser.add_argument("--fetch-ig-evidence")
+    parser.add_argument("--verify-ig-evidence")
     parser.add_argument("--evidence-dir", type=Path)
     args = parser.parse_args(argv)
+    if args.verify_ig_evidence:
+        try:
+            if args.html_file or not args.evidence_dir:
+                raise ValueError("bundle verification requires --evidence-dir and forbids --html-file")
+            print(json.dumps(verify_ig_evidence_bundle(args.verify_ig_evidence, args.frozen_at, args.evidence_dir), ensure_ascii=False))
+            return 0
+        except Exception as exc:
+            print(f"BLOCK: owner-ruled-card IG evidence bundle: {exc}", file=sys.stderr)
+            return 1
     if args.fetch_ig_evidence:
         try:
             if args.html_file or not args.evidence_dir:
