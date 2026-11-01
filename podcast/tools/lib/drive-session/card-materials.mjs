@@ -73,7 +73,7 @@ function repoStandard(role) {
   return { files: [...files.values()], external: [...external].sort(), entry: `repo-standard/${REPO_TEMPLATE_COMMIT}/${REPO_TEMPLATE_ENTRIES[role]}` }
 }
 // Explicit slot authority inputs are required even when no presentation JSON references them.
-const SLOT_ORIGINALS = {
+export const SLOT_ORIGINALS = {
   wed: ['weekly-scorecard-delivery.json', 'sector-board.json'],
   fri: ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json',
     'selection-finalization.json', 'scoring-population.json', 'biaotai-scan.json',

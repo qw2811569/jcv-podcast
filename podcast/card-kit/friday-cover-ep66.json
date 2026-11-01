@@ -1,0 +1,18 @@
+{
+  "episode": "EP66",
+  "series": "下週族群表態",
+  "disclaimer": "觀念分享 · 非投資建議",
+  "subtitle_pattern": "^下週 [1-9][0-9]* 檔$",
+  "source": "https://drive.google.com/file/d/1yn-o28t2fZ2pZZWpt9hzf-AB3lWX148V/view",
+  "evidence": "寫稿端逐項對照 EP66 封面：免責存在、副標為下週 5 檔。EP68 v4 漏兩項，不以漏件版降低基準。",
+  "source_sha256": "31a8186131dcdcd3cc31242b71a94cb97ec674f24b5cba45e5c8eee4d1c1cac8",
+  "source_original": {
+    "archive": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-圖卡審稿包-v3.zip",
+    "archive_sha256": "eb01ac253a8256945fc49cdb36b03c4f96e8cf7b22786a29bacf098c813b68ea",
+    "entry": "下週族群風向/EP66-下週族群風向-01-封面.png",
+    "bytes": 81419,
+    "recompute": "python3 -c \"import zipfile,hashlib; z=zipfile.ZipFile('podcast/review/ep66-recording-2026-10-23/ep66/EP66-圖卡審稿包-v3.zip'); print(hashlib.sha256(z.read('下週族群風向/EP66-下週族群風向-01-封面.png')).hexdigest())\""
+  },
+  "reproducible_from_repo": false,
+  "reproducibility_note": "原件位於 source_original.archive（本機 gitignored ZIP，不隨 repo 交付）；寫稿端於2026-11-01(Sun)以 source 連結逐項對照，Codex-70於2026-11-01(Sun) round 2 從該 ZIP 擷取原 PNG、核 source_sha256 並人工讀圖，讀圖原件留開發機 .tmp/codex70/r2/ep66-cover.png。checker 使用人工核過的固定元素基準，不能由 repo 單獨重算原圖 SHA。"
+}

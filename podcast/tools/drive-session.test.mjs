@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
 import { buildSession, validatePacket, sha, INBOX, DRYRUN, PACKET_ID } from './prepare-drive-session.mjs'
 const packet = { episode: 'ep68', air_date: '2026-10-30', slot: 'fri', data_as_of: '2026-10-30', phase: 'writing' }
 function snapshot() {
@@ -130,14 +131,27 @@ test('START-HERE names only selected prior actual transcripts with bound SHA and
     assert.match(note, /ep66.*缺.*實錄/u)
   } })
 })
-test('START-HERE points to the fixed market narrative source and after-close supplement', () => {
-  run(snapshot(), { inspect(result) {
-    const m = JSON.parse(fs.readFileSync(result.manifest))
-    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
-    assert.match(note, /14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz/u)
-    assert.match(note, /最新週評.*檔名.*一句主命題/u)
-    assert.match(note, /18:10.*官方/u)
-  } })
+test('START-HERE gates market narrative to air date 2026-11-02 onward and derives Friday inputs', () => {
+  for (const date of ['2026-10-30', '2026-11-06']) {
+    const s = snapshot()
+    if (date !== packet.air_date) {
+      s.registry_entry.air_date = date
+      const registry = JSON.parse(Buffer.from(s.files[0].base64, 'base64'))
+      registry.episodes.ep68.air_date = date
+      s.files.shift(); addJson(s, 'episode-registry.json', registry)
+      setBrief(s, { ...readBrief(s), air_date: date, data_as_of: packet.data_as_of })
+    }
+    run(s, { inspect(result) {
+      const m = JSON.parse(fs.readFileSync(result.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      if (date >= '2026-11-02') {
+        assert.match(note, /14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz/u)
+        assert.match(note, /最新週評.*檔名.*一句主命題/u)
+        assert.match(note, /18:10.*官方/u)
+      } else assert.doesNotMatch(note, /14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz|2026-11-02/u)
+      assert.ok(note.includes(SLOT_ORIGINALS.fri.join('／')))
+    } })
+  }
 })
 test('Friday normal input emits byte-exact raw files and updates single pinned packet LAST', () => {
   run(snapshot(), { inspect(result, out) {

@@ -127,7 +127,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "c939291583241d6723df3b5004b190c273374c630e84e39f6b80d5f48e88f876"
+      "sha256": "2b3d44e2e0d6d677dc0dc3824bdd60123cfc558e58917904a8e46f89144d8841"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -835,7 +835,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
-      "sha256": "232374825022532fc714abe6ddb70b73dcb0c8818af843851b47a9634d9f7c02"
+      "sha256": "46317f1d7d7a0dad20c89a2b1fdb1ed1863fd27073d0505328dea2f0f67ca0a3"
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
@@ -971,7 +971,7 @@
     },
     {
       "path": "podcast/tools/lib/lane-health-watch.mjs",
-      "sha256": "688724b16f2cd71a4ab2caf8ca6b5b78152f77879c203a459606972bd1b8c0aa"
+      "sha256": "ebffe68e852c56e4bf3c2404edf05b04bfbbebf2f3148f1cb7122d7b86a66966"
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",
