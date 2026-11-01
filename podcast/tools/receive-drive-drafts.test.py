@@ -33,6 +33,18 @@ class ReceiveTest(unittest.TestCase):
             _, duplicate = m.receive('ep68', dict.fromkeys(m.NAMES, '0'), directory, FakeDrive())
             _, dryrun = m.receive('ep68', dict(zip(m.NAMES, ['0', '1', '2'])), directory, FakeDrive(), dryrun=True)
             self.assertFalse(duplicate['complete']); self.assertFalse(dryrun['complete'])
+    def test_manual_intake_uses_native_listing_rules_and_keeps_provenance(self):
+        spec = importlib.util.spec_from_file_location('adapter_test_helpers', Path(__file__).with_name('drive-native-adapter.test.py'))
+        helpers = importlib.util.module_from_spec(spec); spec.loader.exec_module(helpers)
+        drive = m.ReadonlyDrive(helpers.FakeServer({'files': []}))
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                _, receipt = m.receive('ep68', {}, directory, drive, 'outbox', dryrun=True)
+                self.assertEqual(receipt['revision_listing']['completeness'], 'below_top_k_no_flags')
+                self.assertFalse(receipt['complete'])
+                self.assertFalse(any('listing unavailable' in warning for warning in receipt['warnings']))
+        finally: drive.close()
+
     def test_output_escape_and_tool_error_are_rejected(self):
         with self.assertRaises(ValueError): m.receive('../canonical', {}, '/tmp', FakeDrive())
         with self.assertRaises(RuntimeError): m.unwrap({'isError': True})

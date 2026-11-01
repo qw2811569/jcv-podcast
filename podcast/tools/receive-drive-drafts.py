@@ -22,51 +22,12 @@ def unwrap(result):
     raise RuntimeError('DRIVE_RESPONSE_NOT_STRUCTURED')
 
 
-class ReadonlyDrive:
-    def __init__(self):
-        source = Path(__file__).parent / 'lib/drive-session/readonly-apps-client.py'
-        spec = importlib.util.spec_from_file_location('drive_readonly_client', source)
-        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-        self.client = module.AppServer()
-        try:
-            self.client.open()
-            names = set()
-            for server in self.client.inventory():
-                if server.get('name') != 'codex_apps': continue
-                values = server.get('tools', {})
-                for tool in values.values() if isinstance(values, dict) else values:
-                    if isinstance(tool, dict): names.add(tool.get('name'))
-            if not {'google_drive.get_file_metadata', 'google_drive.fetch'}.issubset(names):
-                raise RuntimeError('READONLY_TOOLS_UNAVAILABLE')
-        except BaseException:
-            self.client.close(); raise
+adapter_spec = importlib.util.spec_from_file_location('drive_native_adapter', Path(__file__).parent/'lib/drive-native-adapter.py')
+native = importlib.util.module_from_spec(adapter_spec); adapter_spec.loader.exec_module(native)
 
-    def tool(self, name, arguments):
-        if name not in {'google_drive.get_file_metadata', 'google_drive.fetch', 'google_drive.list_folder'}:
-            raise ValueError('READONLY_TOOL_ALLOWLIST')
-        result = self.client.rpc('mcpServer/tool/call', {'threadId': self.client.thread_id,
-            'server': 'codex_apps', 'tool': name, 'arguments': arguments}, timeout=60)
-        return unwrap(result)
 
-    def metadata(self, ident):
-        return self.tool('google_drive.get_file_metadata', {'fileId': ident})
-
-    def raw(self, meta):
-        # EP67's already tested bounded legacy raw-fetch compatibility, never log returned URLs.
-        if meta.get('mime_type', '').startswith('application/vnd.google-apps.'):
-            raise ValueError('NATIVE_DOCUMENT_IS_NOT_ORIGINAL')
-        value = self.tool('google_drive.fetch', {'url': meta['url'], 'download_raw_file': True, 'include_base64': True})
-        if not isinstance(value.get('b64_string'), str):
-            raise ValueError('RAW_BYTES_MISSING')
-        raw = base64.b64decode(value['b64_string'], validate=True)
-        if len(raw) > 4 * 1024 * 1024 or len(raw) != value.get('file_size_bytes'):
-            raise ValueError('RAW_SIZE_MISMATCH_OR_LIMIT')
-        return raw
-
-    def listing(self, ident):
-        return self.tool('google_drive.list_folder', {'url': 'https://drive.google.com/drive/folders/' + ident, 'top_k': 100})
-
-    def close(self): return self.client.close()
+class ReadonlyDrive(native.NativeDrive):
+    """Manual intake uses the same schema-verified read-only adapter as discovery."""
 
 
 def save_json(path, value):
@@ -136,7 +97,8 @@ def receive(episode, ids, output_root, drive, revision_folder_id=None, check_nam
             listing = drive.listing(revision_folder_id)
             rows = listing.get('files', [])
             observed = {row.get('id') for row in rows}
-            receipt['revision_listing'] = {'folder_id': revision_folder_id, 'files': [{'id': r.get('id'), 'name': r.get('title')} for r in rows]}
+            receipt['revision_listing'] = {'folder_id': revision_folder_id, 'files': [{'id': r.get('id'), 'name': r.get('title')} for r in rows],
+                'completeness': listing.get('completeness')}
             if set(declared) != observed: receipt['warnings'].append('r<N> listing differs from declared IDs (corroboration only)')
         except Exception as error: receipt['warnings'].append('r<N> listing unavailable (' + type(error).__name__ + ')')
     else: receipt['warnings'].append('r<N> folder ID absent; listing corroboration unavailable')

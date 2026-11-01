@@ -144,15 +144,30 @@ class DiscoverTest(unittest.TestCase):
                 with self.subTest(limit=limit, complete=complete), self.assertRaisesRegex(ValueError, 'LIST_LIMIT_REACHED'):
                     m.all_items(FullDrive(), 'folder')
 
-    def test_terminal_page_requires_explicit_boolean_complete(self):
+    def test_terminal_page_rejects_present_invalid_complete(self):
         for complete in (None, False, 1, 'true'):
             class UnknownDrive:
                 def listing(self, ident, page_token=None):
                     page = {'files': [], 'next_page_token': None}
-                    if complete is not None: page['complete'] = complete
+                    page['complete'] = complete
                     return page
             with self.subTest(complete=complete), self.assertRaisesRegex(ValueError, 'INCOMPLETE_LISTING'):
                 m.all_items(UnknownDrive(), 'folder')
+
+    def test_files_only_terminal_page_and_shared_flags(self):
+        class Drive:
+            page = {'files': [{'id': 'one'}]}
+            def listing(self, ident, page_token=None): return self.page
+        drive = Drive()
+        self.assertEqual(m.all_items(drive, 'folder'), [{'id': 'one'}])
+        for flag in m.receiver.native.FLAGS:
+            if flag == 'next_page_token': continue  # Generic pagination is still supported.
+            drive.page = {'files': [], flag: True}
+            with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, 'INCOMPLETE_LISTING'):
+                m.all_items(drive, 'folder')
+        drive.page = {'files': [None]}
+        with self.assertRaisesRegex(ValueError, 'INVALID_LIST_PAGE'):
+            m.all_items(drive, 'folder')
 
     # Characterization of safeguards already present, not new RED claims.
     def test_process_interruption_keeps_saved_files_and_continues(self):

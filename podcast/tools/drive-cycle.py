@@ -8,6 +8,7 @@ from contextlib import contextmanager
 import datetime
 import fcntl
 import hashlib
+import importlib.util
 import json
 import os
 import subprocess
@@ -16,6 +17,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+adapter_spec = importlib.util.spec_from_file_location('drive_listing_adapter', Path(__file__).parent/'lib/drive-native-adapter.py')
+drive_listing = importlib.util.module_from_spec(adapter_spec); adapter_spec.loader.exec_module(drive_listing)
 NODE = 'node'
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 INBOX_FOLDER = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
@@ -259,14 +262,14 @@ def verify_upload_events(ready, delivered, final):
         value = result.get('structuredContent') if not result.get('isError') else None
         if tool == 'google_drive.list_folder':
             match = re.fullmatch(r'https://drive.google.com/drive/folders/([A-Za-z0-9_-]+)', args.get('url', ''))
-            if not match or not isinstance(value, dict) or not isinstance(value.get('files'), list) or any(not isinstance(row, dict) for row in value['files']):
+            if not match:
                 raise ValueError('EVENT_LIST_INCOMPLETE')
             if match[1] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
                 raise ValueError('EVENT_FOLDER_NOT_VERIFIED')
-            limit = args.get('top_k')
-            if type(limit) is not int or limit <= 0 or len(value['files']) >= limit or any(value.get(k) for k in
-                    ('has_more', 'hasMore', 'incomplete', 'incompleteSearch', 'next_page_token', 'nextPageToken', 'next_cursor', 'nextCursor')):
-                raise ValueError('EVENT_LIST_INCOMPLETE')
+            try:
+                drive_listing.listing_completeness(value, args.get('top_k'))
+            except ValueError as error:
+                raise ValueError('EVENT_LIST_INCOMPLETE') from error
             listings[match[1]] = value['files']
         elif tool == 'google_drive.get_file_metadata':
             if not isinstance(value, dict) or value.get('id') != args.get('fileId'):

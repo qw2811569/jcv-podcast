@@ -2,11 +2,11 @@
 """Discover immutable draft originals using a paginated read-only Drive adapter.
 
 Adapter: metadata(id), raw(metadata), listing(folder_id, page_token=None).
-Listing returns files, next_page_token and an explicit terminal complete flag.
+Listing returns files, next_page_token and completeness provenance.
 Tests replay exact EP67 originals;
 synthetic declarations are NOT a native Claude producer witness. The native
 Apps adapter accepts only a schema-verified, strictly under-limit listing
-with explicit complete=True and without incomplete flags; saturated/unknown
+without incomplete flags or a negative complete declaration; saturated/unknown
 listings STOP.
 No writer is invoked here. ready_receipts reports newly selected receipts;
 consumer acknowledgement / delivery recovery belongs to ticket 07.
@@ -28,22 +28,19 @@ def all_items(drive, folder):
     rows = []; token = None; seen = set()
     for _ in range(MAX_LIST_PAGES):
         page = drive.listing(folder, page_token=token)
-        if not isinstance(page, dict) or not isinstance(page.get('files'), list):
+        if not isinstance(page, dict) or not isinstance(page.get('files'), list) or any(not isinstance(row, dict) for row in page['files']):
             raise ValueError('INVALID_LIST_PAGE')
-        if any(page.get(flag) for flag in ('incomplete', 'incompleteSearch', 'partial', 'truncated')):
+        if any(page.get(flag) for flag in receiver.native.INCOMPLETE_FLAGS):
             raise ValueError('INCOMPLETE_LISTING')
         rows.extend(page['files'])
         token = page.get('next_page_token')
         if token is None:
             page_limit = getattr(drive, 'page_limit', DEFAULT_PAGE_LIMIT)
-            if type(page_limit) is not int or page_limit <= 0:
-                raise ValueError('INVALID_LIST_PAGE_LIMIT')
-            if len(page['files']) >= page_limit:
-                raise ValueError('LIST_LIMIT_REACHED')
-            if page.get('complete') is not True:
-                raise ValueError('INCOMPLETE_LISTING')
-            if any(page.get(flag) for flag in ('has_more', 'hasMore', 'nextPageToken', 'next_cursor', 'nextCursor')):
-                raise ValueError('INCOMPLETE_LISTING')
+            try:
+                receiver.native.listing_completeness(page, page_limit)
+            except ValueError as error:
+                if str(error) == 'LIST_INCOMPLETE': raise ValueError('INCOMPLETE_LISTING') from error
+                raise
             return rows
         if not isinstance(token, str) or not token or token in seen: raise ValueError('INVALID_OR_REPEATED_PAGE_TOKEN')
         seen.add(token)
@@ -115,7 +112,7 @@ def collect_revision(episode, revision, folder, output_root, drive):
     target, receipt = receiver.receive(episode, ids, output_root, drive, folder['id'], resume_target=target)
     receipt.update(revision=revision, data_as_of=declaration.get('data_as_of') if isinstance(declaration,dict) else None,
                    commit_present=committed, declaration_valid=valid)
-    receipt['revision_listing'] = {'folder_id':folder['id'], 'files':rows, 'fully_paginated':True}
+    receipt.setdefault('revision_listing', {}).update(folder_id=folder['id'], files=rows, fully_paginated=True)
     parents_valid = all(folder['id'] in (row.get('parent_ids') or []) for row in receipt['files'])
     receipt['complete'] = bool(receipt['complete'] and valid and parents_valid)
     if not parents_valid: warnings.append('CROSS_REVISION_DRAFT_PARENT')
