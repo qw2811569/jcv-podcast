@@ -1,0 +1,410 @@
+{
+  "baseline": "eb02e2c5",
+  "cases": [
+    {
+      "url": "https://www.instagram.com/p/DdhJLLLI7Nu/",
+      "expected": [
+        [
+          {
+            "url": "https://www.instagram.com/p/DdhJLLLI7Nu/",
+            "episode": "EP56",
+            "publication_date": "2026-09-19",
+            "confirmed_at": "2026-09-20T01:00:00+00:00",
+            "confirmed_local_date": "2026-09-20",
+            "confirmation_path": "ep56/publication-confirmations/owner.json",
+            "published_version_verified_claimed": false,
+            "published_version_verified": false,
+            "local_copy_status": "not_claimed",
+            "verified_local_images": []
+          }
+        ],
+        []
+      ],
+      "expected_context": {
+        "episode": "ep58",
+        "air_date": "2026-09-25",
+        "purpose": "已公開內容延續；不得當行情、持倉或未發布主張的證據",
+        "podcast": {
+          "source": "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4",
+          "status": "read",
+          "recent_items": [
+            {
+              "episode": "ep57",
+              "title": "EP.57｜Prior public view",
+              "published_at_taipei": "2026-09-24(Thu) 00:20",
+              "url": "https://open.firstory.fm/story/57",
+              "description_excerpt": "This week had a new judgment.",
+              "public_audio_enclosure": true,
+              "public_audio_url": "https://audio.example/57.mp3",
+              "audio_transcribed_this_run": false
+            }
+          ],
+          "skipped_items": [],
+          "note": "RSS 說明是上架文字，不是已聽校口播；音檔網址不代表本輪已轉錄。"
+        },
+        "instagram": {
+          "profile": "https://www.instagram.com/jiucaivoice/",
+          "discovery_limited": true,
+          "note": "公開個人頁未必列出最近貼文；只核對已找到的公開網址，不把本機卡當已發布。",
+          "local_confirmation_gaps": [],
+          "status": "profile_read",
+          "known_posts": [
+            {
+              "url": "https://www.instagram.com/p/DdhJLLLI7Nu/",
+              "episode": "EP56",
+              "publication_date": "2026-09-19",
+              "confirmed_at": "2026-09-20T01:00:00+00:00",
+              "confirmed_local_date": "2026-09-20",
+              "confirmation_path": "ep56/publication-confirmations/owner.json",
+              "published_version_verified_claimed": false,
+              "published_version_verified": false,
+              "local_copy_status": "not_claimed",
+              "verified_local_images": [],
+              "content_checked_this_run": false,
+              "caption_checked_this_run": true,
+              "caption_status": "read",
+              "status": "public_url_owner_verified",
+              "canonical_url": "https://www.instagram.com/jiucaivoice/p/DdhJLLLI7Nu/",
+              "public_publication_date": null,
+              "caption_excerpt": "Public view."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://www.instagram.com/p/DdhJLLLI7Nu/?img_index=1",
+      "expected": [
+        [
+          {
+            "url": "https://www.instagram.com/p/DdhJLLLI7Nu/",
+            "episode": "EP56",
+            "publication_date": "2026-09-19",
+            "confirmed_at": "2026-09-20T01:00:00+00:00",
+            "confirmed_local_date": "2026-09-20",
+            "confirmation_path": "ep56/publication-confirmations/owner.json",
+            "published_version_verified_claimed": false,
+            "published_version_verified": false,
+            "local_copy_status": "not_claimed",
+            "verified_local_images": []
+          }
+        ],
+        []
+      ],
+      "expected_context": {
+        "episode": "ep58",
+        "air_date": "2026-09-25",
+        "purpose": "已公開內容延續；不得當行情、持倉或未發布主張的證據",
+        "podcast": {
+          "source": "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4",
+          "status": "read",
+          "recent_items": [
+            {
+              "episode": "ep57",
+              "title": "EP.57｜Prior public view",
+              "published_at_taipei": "2026-09-24(Thu) 00:20",
+              "url": "https://open.firstory.fm/story/57",
+              "description_excerpt": "This week had a new judgment.",
+              "public_audio_enclosure": true,
+              "public_audio_url": "https://audio.example/57.mp3",
+              "audio_transcribed_this_run": false
+            }
+          ],
+          "skipped_items": [],
+          "note": "RSS 說明是上架文字，不是已聽校口播；音檔網址不代表本輪已轉錄。"
+        },
+        "instagram": {
+          "profile": "https://www.instagram.com/jiucaivoice/",
+          "discovery_limited": true,
+          "note": "公開個人頁未必列出最近貼文；只核對已找到的公開網址，不把本機卡當已發布。",
+          "local_confirmation_gaps": [],
+          "status": "profile_read",
+          "known_posts": [
+            {
+              "url": "https://www.instagram.com/p/DdhJLLLI7Nu/",
+              "episode": "EP56",
+              "publication_date": "2026-09-19",
+              "confirmed_at": "2026-09-20T01:00:00+00:00",
+              "confirmed_local_date": "2026-09-20",
+              "confirmation_path": "ep56/publication-confirmations/owner.json",
+              "published_version_verified_claimed": false,
+              "published_version_verified": false,
+              "local_copy_status": "not_claimed",
+              "verified_local_images": [],
+              "content_checked_this_run": false,
+              "caption_checked_this_run": true,
+              "caption_status": "read",
+              "status": "public_url_owner_verified",
+              "canonical_url": "https://www.instagram.com/jiucaivoice/p/DdhJLLLI7Nu/",
+              "public_publication_date": null,
+              "caption_excerpt": "Public view."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://www.instagram.com/p/DdhJLLLI7Nu/?",
+      "expected": [
+        [
+          {
+            "url": "https://www.instagram.com/p/DdhJLLLI7Nu/",
+            "episode": "EP56",
+            "publication_date": "2026-09-19",
+            "confirmed_at": "2026-09-20T01:00:00+00:00",
+            "confirmed_local_date": "2026-09-20",
+            "confirmation_path": "ep56/publication-confirmations/owner.json",
+            "published_version_verified_claimed": false,
+            "published_version_verified": false,
+            "local_copy_status": "not_claimed",
+            "verified_local_images": []
+          }
+        ],
+        []
+      ],
+      "expected_context": {
+        "episode": "ep58",
+        "air_date": "2026-09-25",
+        "purpose": "已公開內容延續；不得當行情、持倉或未發布主張的證據",
+        "podcast": {
+          "source": "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4",
+          "status": "read",
+          "recent_items": [
+            {
+              "episode": "ep57",
+              "title": "EP.57｜Prior public view",
+              "published_at_taipei": "2026-09-24(Thu) 00:20",
+              "url": "https://open.firstory.fm/story/57",
+              "description_excerpt": "This week had a new judgment.",
+              "public_audio_enclosure": true,
+              "public_audio_url": "https://audio.example/57.mp3",
+              "audio_transcribed_this_run": false
+            }
+          ],
+          "skipped_items": [],
+          "note": "RSS 說明是上架文字，不是已聽校口播；音檔網址不代表本輪已轉錄。"
+        },
+        "instagram": {
+          "profile": "https://www.instagram.com/jiucaivoice/",
+          "discovery_limited": true,
+          "note": "公開個人頁未必列出最近貼文；只核對已找到的公開網址，不把本機卡當已發布。",
+          "local_confirmation_gaps": [],
+          "status": "profile_read",
+          "known_posts": [
+            {
+              "url": "https://www.instagram.com/p/DdhJLLLI7Nu/",
+              "episode": "EP56",
+              "publication_date": "2026-09-19",
+              "confirmed_at": "2026-09-20T01:00:00+00:00",
+              "confirmed_local_date": "2026-09-20",
+              "confirmation_path": "ep56/publication-confirmations/owner.json",
+              "published_version_verified_claimed": false,
+              "published_version_verified": false,
+              "local_copy_status": "not_claimed",
+              "verified_local_images": [],
+              "content_checked_this_run": false,
+              "caption_checked_this_run": true,
+              "caption_status": "read",
+              "status": "public_url_owner_verified",
+              "canonical_url": "https://www.instagram.com/jiucaivoice/p/DdhJLLLI7Nu/",
+              "public_publication_date": null,
+              "caption_excerpt": "Public view."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://www.instagram.com/p/DdhJLLLI7Nu/#",
+      "expected": [
+        [
+          {
+            "url": "https://www.instagram.com/p/DdhJLLLI7Nu/",
+            "episode": "EP56",
+            "publication_date": "2026-09-19",
+            "confirmed_at": "2026-09-20T01:00:00+00:00",
+            "confirmed_local_date": "2026-09-20",
+            "confirmation_path": "ep56/publication-confirmations/owner.json",
+            "published_version_verified_claimed": false,
+            "published_version_verified": false,
+            "local_copy_status": "not_claimed",
+            "verified_local_images": []
+          }
+        ],
+        []
+      ],
+      "expected_context": {
+        "episode": "ep58",
+        "air_date": "2026-09-25",
+        "purpose": "已公開內容延續；不得當行情、持倉或未發布主張的證據",
+        "podcast": {
+          "source": "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4",
+          "status": "read",
+          "recent_items": [
+            {
+              "episode": "ep57",
+              "title": "EP.57｜Prior public view",
+              "published_at_taipei": "2026-09-24(Thu) 00:20",
+              "url": "https://open.firstory.fm/story/57",
+              "description_excerpt": "This week had a new judgment.",
+              "public_audio_enclosure": true,
+              "public_audio_url": "https://audio.example/57.mp3",
+              "audio_transcribed_this_run": false
+            }
+          ],
+          "skipped_items": [],
+          "note": "RSS 說明是上架文字，不是已聽校口播；音檔網址不代表本輪已轉錄。"
+        },
+        "instagram": {
+          "profile": "https://www.instagram.com/jiucaivoice/",
+          "discovery_limited": true,
+          "note": "公開個人頁未必列出最近貼文；只核對已找到的公開網址，不把本機卡當已發布。",
+          "local_confirmation_gaps": [],
+          "status": "profile_read",
+          "known_posts": [
+            {
+              "url": "https://www.instagram.com/p/DdhJLLLI7Nu/",
+              "episode": "EP56",
+              "publication_date": "2026-09-19",
+              "confirmed_at": "2026-09-20T01:00:00+00:00",
+              "confirmed_local_date": "2026-09-20",
+              "confirmation_path": "ep56/publication-confirmations/owner.json",
+              "published_version_verified_claimed": false,
+              "published_version_verified": false,
+              "local_copy_status": "not_claimed",
+              "verified_local_images": [],
+              "content_checked_this_run": false,
+              "caption_checked_this_run": true,
+              "caption_status": "read",
+              "status": "public_url_owner_verified",
+              "canonical_url": "https://www.instagram.com/jiucaivoice/p/DdhJLLLI7Nu/",
+              "public_publication_date": null,
+              "caption_excerpt": "Public view."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://www.instagram.com/p/DdhJLLLI7Nu/;params",
+      "expected": [
+        [
+          {
+            "url": "https://www.instagram.com/p/DdhJLLLI7Nu/",
+            "episode": "EP56",
+            "publication_date": "2026-09-19",
+            "confirmed_at": "2026-09-20T01:00:00+00:00",
+            "confirmed_local_date": "2026-09-20",
+            "confirmation_path": "ep56/publication-confirmations/owner.json",
+            "published_version_verified_claimed": false,
+            "published_version_verified": false,
+            "local_copy_status": "not_claimed",
+            "verified_local_images": []
+          }
+        ],
+        []
+      ],
+      "expected_context": {
+        "episode": "ep58",
+        "air_date": "2026-09-25",
+        "purpose": "已公開內容延續；不得當行情、持倉或未發布主張的證據",
+        "podcast": {
+          "source": "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4",
+          "status": "read",
+          "recent_items": [
+            {
+              "episode": "ep57",
+              "title": "EP.57｜Prior public view",
+              "published_at_taipei": "2026-09-24(Thu) 00:20",
+              "url": "https://open.firstory.fm/story/57",
+              "description_excerpt": "This week had a new judgment.",
+              "public_audio_enclosure": true,
+              "public_audio_url": "https://audio.example/57.mp3",
+              "audio_transcribed_this_run": false
+            }
+          ],
+          "skipped_items": [],
+          "note": "RSS 說明是上架文字，不是已聽校口播；音檔網址不代表本輪已轉錄。"
+        },
+        "instagram": {
+          "profile": "https://www.instagram.com/jiucaivoice/",
+          "discovery_limited": true,
+          "note": "公開個人頁未必列出最近貼文；只核對已找到的公開網址，不把本機卡當已發布。",
+          "local_confirmation_gaps": [],
+          "status": "profile_read",
+          "known_posts": [
+            {
+              "url": "https://www.instagram.com/p/DdhJLLLI7Nu/",
+              "episode": "EP56",
+              "publication_date": "2026-09-19",
+              "confirmed_at": "2026-09-20T01:00:00+00:00",
+              "confirmed_local_date": "2026-09-20",
+              "confirmation_path": "ep56/publication-confirmations/owner.json",
+              "published_version_verified_claimed": false,
+              "published_version_verified": false,
+              "local_copy_status": "not_claimed",
+              "verified_local_images": [],
+              "content_checked_this_run": false,
+              "caption_checked_this_run": true,
+              "caption_status": "read",
+              "status": "public_url_owner_verified",
+              "canonical_url": "https://www.instagram.com/jiucaivoice/p/DdhJLLLI7Nu/",
+              "public_publication_date": null,
+              "caption_excerpt": "Public view."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://www.instagram.com/jiucaivoice/p/DdhJLLLI7Nu/",
+      "expected": [
+        [],
+        [
+          {
+            "episode": "EP56",
+            "confirmation_path": "ep56/publication-confirmations/owner.json",
+            "reason": "貼文網址不是可核對的 Instagram /p/ URL"
+          }
+        ]
+      ],
+      "expected_context": {
+        "episode": "ep58",
+        "air_date": "2026-09-25",
+        "purpose": "已公開內容延續；不得當行情、持倉或未發布主張的證據",
+        "podcast": {
+          "source": "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4",
+          "status": "read",
+          "recent_items": [
+            {
+              "episode": "ep57",
+              "title": "EP.57｜Prior public view",
+              "published_at_taipei": "2026-09-24(Thu) 00:20",
+              "url": "https://open.firstory.fm/story/57",
+              "description_excerpt": "This week had a new judgment.",
+              "public_audio_enclosure": true,
+              "public_audio_url": "https://audio.example/57.mp3",
+              "audio_transcribed_this_run": false
+            }
+          ],
+          "skipped_items": [],
+          "note": "RSS 說明是上架文字，不是已聽校口播；音檔網址不代表本輪已轉錄。"
+        },
+        "instagram": {
+          "profile": "https://www.instagram.com/jiucaivoice/",
+          "discovery_limited": true,
+          "note": "公開個人頁未必列出最近貼文；只核對已找到的公開網址，不把本機卡當已發布。",
+          "local_confirmation_gaps": [
+            {
+              "episode": "EP56",
+              "confirmation_path": "ep56/publication-confirmations/owner.json",
+              "reason": "貼文網址不是可核對的 Instagram /p/ URL"
+            }
+          ],
+          "status": "profile_read",
+          "known_posts": []
+        }
+      }
+    }
+  ]
+}

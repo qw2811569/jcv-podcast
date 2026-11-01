@@ -966,6 +966,10 @@
       "sha256": "87cca18d44ea2d5b001e891142601ce476f80c7c0492fba73b37162bc485b660"
     },
     {
+      "path": "podcast/tools/lib/instagram-publication.mjs",
+      "sha256": "e28dea6ae35bfec2a62a4d8f53628d79e96046f0236345689fc59ab526ec2bc8"
+    },
+    {
       "path": "podcast/tools/lib/lane-health-watch.mjs",
       "sha256": "688724b16f2cd71a4ab2caf8ca6b5b78152f77879c203a459606972bd1b8c0aa"
     },
@@ -1011,7 +1015,7 @@
     },
     {
       "path": "podcast/tools/lib/owner-ruled-card.mjs",
-      "sha256": "c7ff3d673c13975a1668f304e53c9257d4140b50172370c2b577818068daf178"
+      "sha256": "995dcb5b8b07bea631b5e40056c59488d8de1bb098e3705ba674b4553e72d190"
     },
     {
       "path": "podcast/tools/lib/platform-runtime.mjs",
@@ -1423,7 +1427,7 @@
     },
     {
       "path": "podcast/tools/mark-published.mjs",
-      "sha256": "7c75ad5679c9dfe4f8c8e85e489b43228cf386dfbecd1bd84ac328cc640f72b0"
+      "sha256": "b126672ff13189236c0a1df77477eefddebf4fa4d35a237e169310c8c46e90b6"
     },
     {
       "path": "podcast/tools/market-pack.schema.json",
@@ -1539,7 +1543,7 @@
     },
     {
       "path": "podcast/tools/public-release-context.py",
-      "sha256": "8fdf31cb76d3a9c21b05eb6240be2ef91be3f3d82e2e3610584e1229bd05f611"
+      "sha256": "83c0aa4a2f16a2b2771c93ed384a9680dd111731bd0372756468d8e1c6367933"
     },
     {
       "path": "podcast/tools/publish-review-index-to-notion.mjs",
@@ -1775,7 +1779,7 @@
     },
     {
       "path": "podcast/tools/verify-publication.mjs",
-      "sha256": "21e21a4be86478f5f8fd848c8a39c3603a3f73c729a4411eb55bfd6bc89e2b94"
+      "sha256": "47eecbc9af8b51ab9497e95d9e86b66c524c3495bd73097a5e7cbaa07d6b2af3"
     },
     {
       "path": "podcast/tools/verify-published-calls.mjs",
