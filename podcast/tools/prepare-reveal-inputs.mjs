@@ -86,7 +86,8 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
   const card = path.join(podcastDir, parent.card_source)
   const cardRelative = path.relative(fs.realpathSync(podcastDir), fs.realpathSync(card))
   if (cardRelative.startsWith(`..${path.sep}`) || path.isAbsolute(cardRelative)) fail('card_source 跳出 podcast root')
-  if (hash(fs.readFileSync(fridayArtifactFileForPath(card))) !== parent.card_html_sha256) fail('source card HTML SHA 漂移')
+  const cardSha256 = parent.source === 'owner-ruled-card' ? parent.card_sha256 : parent.card_html_sha256
+  if (hash(fs.readFileSync(fridayArtifactFileForPath(card))) !== cardSha256) fail('source card HTML SHA 漂移')
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
   const ref = (source) => ({ path: source.path, sha256: source.sha256 })
   const lock = {

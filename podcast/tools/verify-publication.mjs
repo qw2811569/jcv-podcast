@@ -31,7 +31,26 @@ if (!fs.existsSync(snapPath)) {
   console.error(`找不到 ${epArg}/published-calls.json`)
   process.exit(2)
 }
-const snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
+let snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
+if (snap.source === 'owner-ruled-card' && process.argv.includes('--status')) {
+  console.log(JSON.stringify({ episode: snap.episode, published_versions: snap.published_versions ?? [] }, null, 2))
+  process.exit(0)
+}
+if (snap.source === 'owner-ruled-card') {
+  try {
+    const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
+    snap = verifyOwnerRuledCard(podcastDir, [epArg, '--source', 'owner-ruled-card'])
+    if (!(snap.published_versions?.length > 0)) throw new Error('尚未以 --content-receipt 蓋章')
+    const index = process.argv.indexOf('--version')
+    const version = index < 0 ? snap.published_versions.at(-1) : snap.published_versions.find(v => v.version === Number(process.argv[index + 1]))
+    if (!version) throw new Error('找不到指定版本')
+    console.log(`PASS: ${epArg.toUpperCase()} v${version.version} url_verified；內容收據與 history 鏈一致。`)
+    process.exit(0)
+  } catch (error) {
+    console.error(`BLOCK: owner-ruled-card publication：${error.message}`)
+    process.exit(1)
+  }
+}
 try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
 catch (error) { console.error(error.message); process.exit(1) }
 const versions = snap.published_versions ?? []
@@ -68,10 +87,10 @@ if (!target.url) {
   process.exit(1)
 }
 
+let res, body
 // readback：抓得到 + 回應裡有卡的識別特徵才算數。
 // 只驗 HTTP 200 不夠——IG 對已刪貼文也可能回 200 導向登入頁。
 const marker = `${epArg.toUpperCase()}`
-let res
 try {
   res = await fetch(target.url, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (podcast-publication-verify)' } })
 } catch (e) {
@@ -85,7 +104,7 @@ if (!res.ok) {
   console.error('  維持 url_claimed。')
   process.exit(1)
 }
-const body = await res.text()
+body = await res.text()
 const hasMarker = body.includes(marker) || body.includes('韭菜之聲')
 if (!hasMarker) {
   console.error(`FAIL: HTTP 200 但回應內容找不到識別特徵（「${marker}」或「韭菜之聲」）`)

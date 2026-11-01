@@ -1,0 +1,66 @@
+{
+  "schema_version": "forecast-contracts-v2",
+  "episode": "EP68",
+  "parent_population": "published-calls.json",
+  "window": {
+    "start": "2026-11-02",
+    "end": "2026-11-06"
+  },
+  "benchmark": "profile_specific: Q2-Q3 excess return vs TAIEX total return; Q4 individual adjusted total return",
+  "evaluation_order": [
+    "data_pending",
+    "invalidation",
+    "threshold",
+    "large_hit_upgrade"
+  ],
+  "large_hit_rule": "hit 且 |excess| >= 10pp → 公開 verdict 由「中」升「大中」；profile none 不適用",
+  "profile_source": {
+    "path": "tools/lib/quadrant-contract-profiles.json",
+    "sha256": "6481deae70d08c5a5dfda2a9ad2190b2126d9a47050938bee7de8a5778a782ec"
+  },
+  "profile_snapshots": {
+    "quadrants-v2.q3-flow-out@1": {
+      "direction": "underperform",
+      "note": "③流出要避：發卡週股價仍撐著；觀察窗期末轉為落後大盤才算警語說對。",
+      "threshold": {
+        "metric": "excess_return_vs_taiex_total_return_pp",
+        "hit": "excess < -2",
+        "partial": "-2 <= excess <= +2",
+        "miss": "excess > +2"
+      }
+    },
+    "quadrants-v2.q4-divergence-avoid@3": {
+      "direction": "risk_reward_no_position_return_band",
+      "supersedes": "quadrants-v2.q4-divergence-avoid@2",
+      "issued_for_new_calls_from": "EP50",
+      "note": "④看戲別當佈局改按聽眾是否錯過值得進場的個股總報酬評分；公司行動一律採官方事件還原後、保留小數六位的 adj_pct，卡面 published_return_pct／raw return 只作顯示與附註。",
+      "tie_policy": "published_total_return_band",
+      "large_hit_policy": "none",
+      "threshold": {
+        "metric": "individual_total_return_adjusted_pct",
+        "hit_lt": 5,
+        "tie_gte": 5,
+        "tie_lte": 10,
+        "miss_gt": 10
+      },
+      "falsifiability_guard": "用 reveal row 保留小數六位的 adj_pct 判定：個股還原總報酬低於 5% 算中；5% 至 10%（含兩端）算平手；超過 10% 必須判失準。不得改用卡面四位或一位顯示值，也不得再用超額報酬升級大中。"
+    }
+  },
+  "contracts": [
+    {
+      "call_id": "EP68-4979",
+      "contract_profile": "quadrants-v2.q3-flow-out@1"
+    },
+    {
+      "call_id": "EP68-6805",
+      "contract_profile": "quadrants-v2.q4-divergence-avoid@3"
+    },
+    {
+      "call_id": "EP68-2355",
+      "contract_profile": "quadrants-v2.q4-divergence-avoid@3"
+    }
+  ],
+  "post_result_adjudication": null,
+  "reveal_episode": "EP70",
+  "frozen_at": "2026-10-31T12:09:41.294Z"
+}

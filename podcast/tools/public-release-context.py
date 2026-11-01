@@ -6,6 +6,9 @@ An unavailable public site is reported as a gap and never blocks the script.
 """
 
 import argparse
+import base64
+import subprocess
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import html
@@ -142,6 +145,194 @@ def ig_published_date(page):
         return datetime.strptime(match.group(1), "%B %d, %Y").date().isoformat()
     except ValueError:
         return None
+
+
+def ig_post_shortcode(url):
+    parsed = urlparse(url)
+    owner_path = parsed.path.removeprefix("/jiucaivoice")
+    match = IG_POST_PATH.fullmatch(owner_path)
+    if (parsed.scheme != "https" or parsed.netloc not in {"instagram.com", "www.instagram.com"}
+            or not match or parsed.query or parsed.fragment or any(c in url for c in "?#;")):
+        raise ValueError("貼文網址不是可核對的 @jiucaivoice Instagram /p/ URL")
+    return owner_path.strip("/").split("/")[1]
+
+
+def ig_post_identity(page, url):
+    shortcode = ig_post_shortcode(url)
+    expected = f"https://www.instagram.com/jiucaivoice/p/{shortcode}"
+    meta = OG_URL.search(page)
+    canonical = html.unescape(meta.group(1)).rstrip("/") if meta else ""
+    if canonical != expected:
+        raise ValueError("貼文 og:url 與要核對的 @jiucaivoice shortcode 不一致")
+    return canonical + "/", shortcode
+
+
+def verify_ig_publication(url, frozen_at, fetcher=fetch):
+    frozen = confirmation_time(frozen_at)
+    if not frozen:
+        raise ValueError("凍結時間缺失或非含時區 ISO 時間")
+    # Validate before network access; the returned og:url must bind the same owner/code.
+    ig_post_shortcode(url)
+    page = fetcher(url).decode("utf-8", "replace")
+    canonical, shortcode = ig_post_identity(page, url)
+    times = set()
+    slide_counts = set()
+
+    def walk(node):
+        if isinstance(node, dict):
+            if node.get("code", node.get("shortcode")) == shortcode and "taken_at" in node:
+                value = node["taken_at"]
+                if type(value) is not int or value <= 0:
+                    raise ValueError("貼文 taken_at 非有效整數")
+                owner = node.get("owner", node.get("user", {}))
+                if not isinstance(owner, dict) or owner.get("username") != "jiucaivoice":
+                    raise ValueError("貼文時間原件帳號不是 @jiucaivoice")
+                times.add(datetime.fromtimestamp(value, timezone.utc))
+                count = len(node["carousel_media"]) if isinstance(node.get("carousel_media"), list) else node.get("carousel_media_count")
+                if type(count) is int and count > 0:
+                    slide_counts.add(count)
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    for script in re.findall(r'<script\b[^>]*type=["\']application/json["\'][^>]*>(.*?)</script>', page, re.I | re.S):
+        try:
+            payload = json.loads(script)
+        except ValueError:
+            continue
+        walk(payload)
+    if len(times) != 1:
+        raise ValueError("缺同 shortcode 的唯一貼文 taken_at；不能用日期或 HTTP 200 代證")
+    published = times.pop()
+    if published > datetime.now(timezone.utc):
+        raise ValueError("貼文時間不得在未來")
+    return {"canonical_url": canonical, "published_at": published.isoformat(),
+            "published_at_taipei": published.astimezone(TAIPEI).strftime("%Y-%m-%d(%a) %H:%M:%S %z"),
+            "frozen_at": frozen, "slide_count": next(iter(slide_counts)) if len(slide_counts) == 1 else None, "page_sha256": hashlib.sha256(page.encode()).hexdigest()}
+
+
+def fetch_ig_resource(url):
+    # Moli renders IG's public embedded JSON; urllib's HTTP 200 is often only a shell.
+    executable = shutil.which("moli")
+    if not executable:
+        raise ValueError("找不到 moli；請在開發機以 --fetch-ig-evidence 產生證據包，蓋章時帶 --ig-evidence；正式機不得安裝")
+    executable = str(Path(executable).resolve())
+    result = subprocess.run([executable, "fetch", "--dump", "json", "--wait-until", "done", "--timeout", "12000", url],
+                            capture_output=True, timeout=20, check=True)
+    response = json.loads(result.stdout)
+    body = response.get("html")
+    return {"status": response["status"], "final_url": response["final_url"],
+            "body": body.encode("utf-8") if isinstance(body, str) else base64.b64decode(response["body_base64"], validate=True),
+            "fetched_at": datetime.now(timezone.utc).isoformat()}
+
+
+def fetch_ig_evidence(url, frozen_at, directory, fetcher=fetch_ig_resource):
+    """Always fetch the public page and each carousel image; never accept saved HTML."""
+    shortcode = ig_post_shortcode(url)
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    response = fetcher(url)
+    if response["status"] != 200 or ig_post_shortcode(response["final_url"]) != shortcode:
+        raise ValueError("IG live page HTTP status/final URL mismatch")
+    raw = response["body"]
+    verified = verify_ig_publication(url, frozen_at, fetcher=lambda _: raw)
+    nodes = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            if node.get("code", node.get("shortcode")) == shortcode and isinstance(node.get("carousel_media"), list):
+                nodes.append(node)
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    for script in re.findall(r'<script\b[^>]*type=["\']application/json["\'][^>]*>(.*?)</script>', raw.decode("utf-8", "replace"), re.I | re.S):
+        try:
+            payload = json.loads(script)
+        except ValueError:
+            continue
+        walk(payload)
+    if len(nodes) != 1 or not nodes[0]["carousel_media"]:
+        raise ValueError("IG live page must contain one nonempty carousel")
+
+    def save(name, result):
+        body = result["body"]
+        if result["status"] != 200 or not body:
+            raise ValueError("IG live resource fetch failed")
+        (directory / name).write_bytes(body)
+        return {"path": name, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest(),
+                "http_status": result["status"], "final_url": result["final_url"], "fetched_at": result["fetched_at"]}
+
+    def image_url(value):
+        parsed = urlparse(value)
+        if parsed.scheme != "https" or not parsed.hostname or not parsed.hostname.endswith(".cdninstagram.com") or parsed.username or parsed.password:
+            raise ValueError("IG carousel image URL must use HTTPS cdninstagram.com")
+
+    slides = []
+    for index, slide in enumerate(nodes[0]["carousel_media"], 1):
+        image = slide["image_versions2"]["candidates"][0]["url"]
+        image_url(image)
+        result = fetcher(image)
+        image_url(result["final_url"])
+        if not result["body"].startswith((b"\xff\xd8", b"\x89PNG\r\n\x1a\n")):
+            raise ValueError("IG carousel response is not JPEG/PNG bytes")
+        slides.append({"index": index, **save(f"slide-{index}.jpg", result)})
+    receipt = {"schema": "ig-live-fetch/v1", "shortcode": shortcode, "canonical_url": verified["canonical_url"],
+               "owner": {"username": "jiucaivoice"}, "fetched_at": response["fetched_at"], "posted_at": verified["published_at"],
+               "posted_at_taipei": verified["published_at_taipei"], "taken_at": nodes[0]["taken_at"],
+               "public_page": save("page.html", response), "slides": slides}
+    (directory / "fetch-receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
+    return receipt
+
+
+def verify_ig_evidence_bundle(url, frozen_at, directory):
+    """Read-only verification of a recent development-host live fetch; no network."""
+    directory = Path(directory)
+    receipt = json.loads((directory / "fetch-receipt.json").read_bytes())
+    shortcode = ig_post_shortcode(url)
+    if (receipt.get("schema") != "ig-live-fetch/v1" or receipt.get("shortcode") != shortcode
+            or receipt.get("canonical_url") != f"https://www.instagram.com/jiucaivoice/p/{shortcode}/"
+            or receipt.get("owner", {}).get("username") != "jiucaivoice"):
+        raise ValueError("IG bundle owner/shortcode mismatch")
+    slides = receipt.get("slides")
+    if not isinstance(slides, list) or not slides:
+        raise ValueError("IG bundle missing slides")
+    refs = [receipt["public_page"], *slides]
+    names = ["page.html", *[f"slide-{i}.jpg" for i in range(1, len(slides) + 1)]]
+    if {p.name for p in directory.iterdir()} != {"fetch-receipt.json", *names}:
+        raise ValueError("IG bundle fixed filenames mismatch")
+    now = datetime.now(timezone.utc)
+    for raw in [receipt.get("fetched_at"), *[ref.get("fetched_at") for ref in refs]]:
+        parsed = confirmation_time(raw)
+        if not parsed or not 0 <= (now - datetime.fromisoformat(parsed)).total_seconds() <= 6 * 60 * 60:
+            raise ValueError("IG bundle fetched_at exceeds 6 hours or is in future")
+    for name, ref in zip(names, refs):
+        file = directory / name
+        if ref.get("path") != name or file.is_symlink() or not file.is_file():
+            raise ValueError("IG bundle resource path mismatch")
+        raw = file.read_bytes()
+        if (ref.get("http_status") != 200 or len(raw) != ref.get("bytes")
+                or hashlib.sha256(raw).hexdigest() != ref.get("sha256")):
+            raise ValueError("IG bundle resource HTTP/bytes/SHA mismatch")
+        if name == "page.html":
+            if ig_post_shortcode(ref["final_url"]) != shortcode:
+                raise ValueError("IG bundle page final URL mismatch")
+        else:
+            parsed = urlparse(ref["final_url"])
+            if (parsed.scheme != "https" or not parsed.hostname or not parsed.hostname.endswith(".cdninstagram.com")
+                    or parsed.username or parsed.password or not raw.startswith((b"\xff\xd8", b"\x89PNG\r\n\x1a\n"))):
+                raise ValueError("IG bundle slide final URL/type mismatch")
+    verified = verify_ig_publication(url, frozen_at, fetcher=lambda _: (directory / "page.html").read_bytes())
+    posted = confirmation_time(receipt.get("posted_at"))
+    if (posted != confirmation_time(verified["published_at"]) or verified["canonical_url"] != receipt["canonical_url"]
+            or verified["slide_count"] != len(slides) or type(receipt.get("taken_at")) is not int
+            or datetime.fromtimestamp(receipt["taken_at"], timezone.utc).isoformat() != posted):
+        raise ValueError("IG bundle page taken_at/carousel count mismatch")
+    return receipt
 
 
 def confirmed_ig_urls(podcast_dir, before_date):
@@ -325,11 +516,8 @@ def build_context(podcast_dir, episode, rss_bytes=None, profile_bytes=None, fetc
             post["caption_status"] = "unavailable"
             try:
                 page = future.result().decode("utf-8", "replace")
-                match = OG_URL.search(page)
-                canonical = html.unescape(match.group(1)).rstrip("/") if match else ""
-                expected = f"https://www.instagram.com/jiucaivoice{urlparse(row['url']).path}".rstrip("/")
-                if canonical != expected:
-                    raise ValueError("貼文 og:url 與要核對的 @jiucaivoice shortcode 不一致")
+                canonical_url, _ = ig_post_identity(page, row["url"])
+                canonical = canonical_url.rstrip("/")
                 post["status"] = "public_url_owner_verified"
                 post["canonical_url"] = canonical + "/"
                 public_date = ig_published_date(page)
@@ -368,9 +556,40 @@ def build_context(podcast_dir, episode, rss_bytes=None, profile_bytes=None, fetc
 def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--podcast-dir", type=Path, default=PODCAST_DIR)
-    parser.add_argument("--episode", required=True)
+    parser.add_argument("--episode")
+    parser.add_argument("--verify-ig-url")
+    parser.add_argument("--frozen-at")
+    parser.add_argument("--html-file", type=Path)
+    parser.add_argument("--fetch-ig-evidence")
+    parser.add_argument("--verify-ig-evidence")
+    parser.add_argument("--evidence-dir", type=Path)
     args = parser.parse_args(argv)
-    if not re.fullmatch(r"ep[1-9]\d*", args.episode):
+    if args.verify_ig_evidence:
+        try:
+            if args.html_file or not args.evidence_dir:
+                raise ValueError("bundle verification requires --evidence-dir and forbids --html-file")
+            print(json.dumps(verify_ig_evidence_bundle(args.verify_ig_evidence, args.frozen_at, args.evidence_dir), ensure_ascii=False))
+            return 0
+        except Exception as exc:
+            print(f"BLOCK: owner-ruled-card IG evidence bundle: {exc}", file=sys.stderr)
+            return 1
+    if args.fetch_ig_evidence:
+        try:
+            if args.html_file or not args.evidence_dir:
+                raise ValueError("live evidence requires --evidence-dir and forbids --html-file")
+            print(json.dumps(fetch_ig_evidence(args.fetch_ig_evidence, args.frozen_at, args.evidence_dir), ensure_ascii=False))
+            return 0
+        except Exception as exc:
+            print(f"BLOCK: owner-ruled-card live IG: {exc}", file=sys.stderr)
+            return 1
+    if args.verify_ig_url:
+        try:
+            print(json.dumps(verify_ig_publication(args.verify_ig_url, args.frozen_at, fetcher=(lambda _: args.html_file.read_bytes()) if args.html_file else fetch), ensure_ascii=False))
+            return 0
+        except (OSError, ValueError, OverflowError, HTTPException) as error:
+            print(f"PUBLICATION_UNVERIFIED {error}", file=sys.stderr)
+            return 1
+    if not re.fullmatch(r"ep[1-9]\d*", args.episode or ""):
         parser.error("--episode 必須是 ep<N>")
     try:
         print(json.dumps(build_context(args.podcast_dir, args.episode), ensure_ascii=False))

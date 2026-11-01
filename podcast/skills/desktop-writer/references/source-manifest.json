@@ -1,9 +1,0 @@
-{
-  "version": "0.7.0",
-  "sha256": {
-    "SKILL.md": "1b3a3f8029a764ad369f2cbb7d6bb6abd3ed359fcf49030315d6a6140e266fd3",
-    "references/delivery-contract.md": "3e714fb00b7141790c2eb89a7151cdeda39ee50a826b52d247a9e93abe3fa927"
-  },
-  "source_of_truth": "Git draft branch feat/p3-v3-01-skill-070",
-  "note": "source-manifest.json intentionally excludes its own hash"
-}

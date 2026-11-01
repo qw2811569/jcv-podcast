@@ -12,6 +12,8 @@
 // 用法：
 //   node tools/bind-recording.mjs ep40 --audio ep40/EP40.mp3 [--by 奎叔]
 //   node tools/bind-recording.mjs ep40 --verify
+//   node tools/bind-recording.mjs ep67 --audio audio.mp3 --reading-receipt reading/r2/reading-receipt.json --candidate-state /ABS/candidates/ep67/r2/delivery-state.json
+//     明確 OWNER_READING_DECLARATION＋同輪 script/title 的 rel/SHA/bytes；只綁閱讀版本，不授予 canonical 驗收。
 //   node tools/bind-recording.mjs ep42 --exclude 財報開獎 --exclude 循環融資 --reason "錄音沒講到這兩組"
 //   node tools/bind-recording.mjs ep48 --accept-card-adaptation 上週大小事 \
 //     --reason "錄後依圖卡載體重寫" --evidence reviews/card-review.md \
@@ -30,6 +32,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import { execFileSync } from 'node:child_process'
 
 import {
@@ -237,9 +240,10 @@ try {
 // 只掃子目錄或只認 .png 會靜默漏掉整批卡——那正是這支要堵的洞，不能自己犯。
 const CARD_EXT = RECORDING_CARD_EXT
 const kindOf = recordingCardKind
-const collectTargets = () => {
+const collectTargets = (readingVersion = null) => {
   const out = []
   for (const rel of ['draft.md', 'title-and-description.md', 'rundown.md', 'research.md']) {
+    if (readingVersion && ['draft.md', 'title-and-description.md'].includes(rel)) continue
     const p = path.join(epDir, rel)
     if (!fs.existsSync(p)) continue
     const stat = fs.lstatSync(p)
@@ -263,6 +267,10 @@ const collectTargets = () => {
     }
   }
   walk(epDir, '')
+  if (readingVersion) for (const artifact of Object.values(readingVersion.artifacts)) {
+    const current = resolveEpisodeArtifact(artifact.rel, 'reading artifact')
+    out.push({ kind: 'text', rel: current.rel, sha256: current.sha256, bytes: current.bytes })
+  }
   return out
 }
 
@@ -833,10 +841,89 @@ const validateCurrentTargets = (
   return drifted
 }
 
+// This receipt records an explicit owner declaration and preserved local bytes.
+// It grants no canonical adoption, recording-ready, Notion or publication status.
+const readReadingVersion = (raw) => {
+  const receipt = resolveEpisodeArtifact(raw, 'reading receipt', { extensions: ['.json'] })
+  const value = JSON.parse(fs.readFileSync(receipt.abs, 'utf8'))
+  assertExactKeys(value, ['schema', 'episode', 'revision', 'provenance', 'read_by', 'read_at', 'artifacts'], 'reading receipt')
+  if (value.schema !== 'podcast-reading-receipt/v1' || value.episode !== epArg
+    || !Number.isSafeInteger(value.revision) || value.revision < 0
+    || value.provenance !== 'OWNER_READING_DECLARATION'
+    || typeof value.read_by !== 'string' || !value.read_by.trim()
+    || typeof value.read_at !== 'string' || !/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/u.test(value.read_at)
+    || !Number.isFinite(Date.parse(value.read_at))
+    || receipt.rel !== `reading/r${value.revision}/reading-receipt.json`) throw new Error('reading receipt 版本或閱讀聲明不合法')
+  assertExactKeys(value.artifacts, ['script', 'title'], 'reading artifacts')
+  const artifacts = {}
+  for (const [role, name] of [['script', 'broadcast-script.md'], ['title', 'title-and-description.md']]) {
+    const artifact = value.artifacts[role]
+    assertExactKeys(artifact, ['rel', 'sha256', 'bytes'], `reading ${role}`)
+    const current = resolveEpisodeArtifact(artifact.rel, `reading ${role}`)
+    if (current.rel !== artifact.rel || path.basename(current.rel) !== name
+      || path.basename(path.dirname(current.rel)) !== `r${value.revision}`
+      || path.dirname(current.rel) !== path.dirname(receipt.rel)
+      || current.sha256 !== artifact.sha256 || current.bytes !== artifact.bytes) {
+      throw new Error(`reading ${role} 版本／bytes 漂移`)
+    }
+    artifacts[role] = { rel: current.rel, sha256: current.sha256, bytes: current.bytes }
+  }
+  return { claim_mode: 'declared_reading_version_not_canonical_acceptance',
+    receipt: { rel: receipt.rel, sha256: receipt.sha256, bytes: receipt.bytes },
+    source_version: { episode: epArg, revision: value.revision,
+      script_sha256: artifacts.script.sha256, title_sha256: artifacts.title.sha256 },
+    artifacts, declaration: { provenance: value.provenance, read_by: value.read_by, read_at: value.read_at } }
+}
+// Only the operator may select the received state; a reading declaration alone
+// cannot establish that its local bytes are the received candidate version.
+const validateReadingCandidate = (readingVersion, statePath) => {
+  if (typeof statePath !== 'string' || !path.isAbsolute(statePath)) throw new Error('reading candidate state 必須明確提供絕對路徑 --candidate-state')
+  const absolute = path.resolve(statePath), candidateDir = path.dirname(absolute)
+  assertNoSymlinkComponents(path.parse(absolute).root, absolute, 'candidate state')
+  const stat = fs.statSync(absolute)
+  if (!stat.isFile() || stat.nlink > 1) throw new Error('candidate state 必須是 regular file，且不得為 hardlink')
+  const state = JSON.parse(fs.readFileSync(absolute, 'utf8'))
+  if (path.basename(absolute) !== 'delivery-state.json' || state.status !== 'DELIVERED'
+    || state.episode !== epArg || state.revision !== readingVersion.source_version.revision
+    || ![true, false].includes(state.complete) || state.candidate_path !== candidateDir
+    || path.basename(candidateDir) !== `r${state.revision}` || path.basename(path.dirname(candidateDir)) !== epArg) {
+    throw new Error('reading candidate state 版本不符')
+  }
+  for (const [role, name] of [['script', 'broadcast-script.md'], ['title', 'title-and-description.md']]) {
+    const source = state.sources?.[name], artifact = readingVersion.artifacts[role]
+    if (!source || source.sha256 !== artifact.sha256 || source.bytes !== artifact.bytes) {
+      throw new Error(`reading candidate source ${role} SHA／bytes 不符`)
+    }
+  }
+}
+const validateReadingVersion = (binding) => {
+  if (binding.reading_version === undefined) return null // Legacy remains valid.
+  const stored = binding.reading_version
+  assertExactKeys(stored, ['claim_mode', 'receipt', 'source_version', 'artifacts', 'declaration', 'canonical_at_binding'], 'reading_version')
+  const current = readReadingVersion(stored.receipt?.rel)
+  const { canonical_at_binding, ...baseline } = stored
+  if (binding.episode !== epArg.toUpperCase() || !isDeepStrictEqual(current, baseline)) {
+    throw new Error('reading receipt 或版本聲明漂移')
+  }
+  assertExactKeys(canonical_at_binding, ['draft.md', 'title-and-description.md'], 'canonical_at_binding')
+  for (const value of Object.values(canonical_at_binding)) {
+    if (value !== null && (!/^[a-f0-9]{64}$/u.test(value.sha256) || !Number.isSafeInteger(value.bytes) || value.bytes < 0)) {
+      throw new Error('canonical_at_binding snapshot 不合法')
+    }
+  }
+  for (const artifact of Object.values(current.artifacts)) {
+    if (!binding.targets.some(target => target.kind === 'text' && target.rel === artifact.rel
+      && target.sha256 === artifact.sha256 && target.bytes === artifact.bytes)) throw new Error('reading target 未綁定')
+  }
+  return current
+}
+
 const coveredTargets = (binding) => {
   const skip = binding.out_of_scope?.paths ?? []
   const covered = (rel) => !skip.some((excluded) => rel === excluded || rel.startsWith(`${excluded}/`))
-  return { skip, targets: collectTargets().filter((target) => covered(target.rel)) }
+  const readingVersion = validateReadingVersion(binding)
+  if (readingVersion && Object.values(readingVersion.artifacts).some(row => !covered(row.rel))) throw new Error('reading targets 不得排除')
+  return { skip, targets: collectTargets(readingVersion).filter((target) => covered(target.rel)) }
 }
 
 const validateAudio = (binding) => {
@@ -1274,7 +1361,8 @@ if (acceptAdaptationRequested || reviseAdaptationRequested) {
   }
 }
 
-if (process.argv.includes('--verify')) {
+// A normal audio rerun is verification, never a new baseline or sign-off.
+if (process.argv.includes('--verify') || (process.argv.includes('--audio') && fs.existsSync(bindPath))) {
   if (!fs.existsSync(bindPath)) {
     console.error(`BLOCK: ${epArg} 沒有 recording-binding.json — 錄音沒有綁到任何一版稿與卡。`)
     console.error('  這代表「聲音講的」與「卡上寫的」之間沒有任何機械關聯。錄完先跑：')
@@ -1283,6 +1371,14 @@ if (process.argv.includes('--verify')) {
   }
   try {
     const binding = readBinding()
+    if (arg('--audio')) {
+      const supplied = resolveEpisodeArtifact(arg('--audio'), 'audio')
+      if (`${epArg}/${supplied.rel}` !== binding.audio?.rel || supplied.sha256 !== binding.audio?.sha256
+        || supplied.bytes !== binding.audio?.bytes) throw new Error('既有 binding 的 audio 與 --audio 不同；不得重綁')
+    }
+    if (arg('--reading-receipt') && resolveEpisodeArtifact(arg('--reading-receipt'), 'reading receipt').rel !== binding.reading_version?.receipt?.rel) {
+      throw new Error('既有 binding 的 reading receipt 不同；不得重綁')
+    }
     console.log(`=== ${epArg.toUpperCase()} 錄音綁定驗證（綁定於 ${binding.bound_at}）===\n`)
     validateAudio(binding)
     console.log(`✅ 音檔一致 ${binding.audio.rel}（${binding.audio.duration_seconds ? `${Math.floor(binding.audio.duration_seconds / 60)} 分 ${binding.audio.duration_seconds % 60} 秒` : '時長未知'}）`)
@@ -1336,14 +1432,36 @@ if (process.argv.includes('--verify')) {
 
 const audioRel = arg('--audio')
 if (!audioRel) { console.error('缺 --audio <mp3 路徑>'); process.exit(2) }
-const audioAbs = path.resolve(podcastDir, audioRel.startsWith(epArg) ? audioRel : path.join(epArg, audioRel))
-if (!fs.existsSync(audioAbs)) { console.error(`找不到音檔 ${audioAbs}`); process.exit(2) }
+let audioAbs
+try { audioAbs = resolveEpisodeArtifact(audioRel, 'audio').abs }
+catch (error) { fail(`❌ ${error.message}`, 2) }
 
 const excludes = process.argv.reduce((acc, a, i) => (a === '--exclude' && process.argv[i + 1] ? [...acc, process.argv[i + 1]] : acc), [])
 const excludeReason = (() => { const i = process.argv.indexOf('--reason'); return i !== -1 ? process.argv[i + 1] : null })()
 const inScope = (rel) => !excludes.some((x) => rel === x || rel.startsWith(`${x}/`))
 if (excludes.length && !excludeReason) { console.error('❌ --exclude 必須同時給 --reason，說明為什麼這組沒被錄音涵蓋'); process.exit(2) }
-const targets = collectTargets().filter((t) => inScope(t.rel))
+let readingVersion = null
+try {
+  const readingRoot = path.join(epDir, 'reading')
+  if (!process.argv.includes('--reading-receipt') && fs.existsSync(readingRoot)) {
+    assertNoSymlinkComponents(epDir, readingRoot, 'reading root')
+    const declared = fs.readdirSync(readingRoot).some(name => /^r(0|[1-9]\d*)$/u.test(name)
+      && fs.lstatSync(path.join(readingRoot, name, 'reading-receipt.json'), { throwIfNoEntry: false }))
+    if (declared) throw new Error('已有 reading receipt；必須用 --reading-receipt 明確選版，不得默綁 canonical')
+  }
+  if (process.argv.includes('--reading-receipt')) {
+    readingVersion = readReadingVersion(arg('--reading-receipt'))
+    validateReadingCandidate(readingVersion, arg('--candidate-state'))
+    if (Object.values(readingVersion.artifacts).some(row => !inScope(row.rel))) throw new Error('reading targets 不得排除')
+    readingVersion.canonical_at_binding = Object.fromEntries(['draft.md', 'title-and-description.md'].map(rel => {
+      const file = path.join(epDir, rel)
+      if (!fs.existsSync(file)) return [rel, null]
+      const current = resolveEpisodeArtifact(rel, 'canonical snapshot')
+      return [rel, { sha256: current.sha256, bytes: current.bytes }]
+    }))
+  }
+} catch (error) { fail(`❌ ${error.message}`, 1) }
+const targets = collectTargets(readingVersion).filter((t) => inScope(t.rel))
 const duration = probeDuration(audioAbs)
 const binding = {
   _purpose: '錄音 × 稿 × 卡 的三方指紋綁定。錄完立刻跑，之後任一邊改動 --verify 會指出是哪一邊漂了。',
@@ -1357,6 +1475,7 @@ const binding = {
     duration_source: duration === null ? '（ffprobe 不可用，時長未知——不用檔案大小猜，bitrate 會變）' : 'ffprobe',
   },
   targets,
+  ...(readingVersion ? { reading_version: readingVersion } : {}),
   out_of_scope: excludes.length ? { paths: excludes, reason: excludeReason } : null,
   post_record_adaptations: [],
   post_record_adaptation_chain_schema: RECORDING_ADAPTATION_CHAIN_SCHEMA,
@@ -1369,7 +1488,14 @@ const binding = {
   signed_off_by: arg('--by'),
   signed_off_note: arg('--by') ? '主持人已聽過成品' : null,
 }
-fs.writeFileSync(bindPath, `${JSON.stringify(binding, null, 2)}\n`)
+if (readingVersion) {
+  try {
+    validateReadingVersion(binding)
+    validateReadingCandidate(readingVersion, arg('--candidate-state'))
+  }
+  catch (error) { fail(`❌ ${error.message}`, 1) }
+}
+fs.writeFileSync(bindPath, `${JSON.stringify(binding, null, 2)}\n`, { flag: 'wx', mode: 0o600 })
 console.log(`BOUND: ${epArg.toUpperCase()} 錄音已綁定 ${targets.length} 項稿與卡`)
 console.log(`  音檔 ${binding.audio.rel}（${duration ? `${Math.floor(duration / 60)} 分 ${duration % 60} 秒` : '時長未知'}）`)
 console.log(`  指紋 ${binding.audio.sha256.slice(0, 16)}…`)

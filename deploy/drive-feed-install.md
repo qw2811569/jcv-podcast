@@ -25,7 +25,7 @@ systemctl --user cat jcv-podcast-drive-feed.service
 
 Codex-44 候選 installer 只讀 Git object 的16筆必要檔（原15筆＋previous-friday.mjs；現用15檔未重釘版，待Claude裁定）；來源worktree的dirty bytes不會被帶入。輸出`source-manifest.json`（release SHA、每筆bytes/SHA）與`SHA256SUMS`；檔案0444／目錄0555。unit固定SHA256SUMS的SHA，先核hash清單本身，再`sha256sum --strict --check`全部檔案；不符由systemd停止，尚未執行Drive／model／state。既有pin漂移不覆寫。unit輸出路徑也不覆寫。manifest／unit候選一併存B段收據及回退包。
 
-state/lock=`~/.local/state/jcv-podcast/drive-feed/state`，runs=`~/.local/state/jcv-podcast/drive-feed/runs`。週三五15:35 Asia/Taipei、Persistent=false、22500秒上限／MemoryMax4G／CPU100%／Tasks256；confirmed休市及非slot留no-op。只保留現用與回退pin，保留規則見`docs/runbooks/podcast-storage-retirement.md`。
+state/lock=`~/.local/state/jcv-podcast/drive-feed/state`，runs=`~/.local/state/jcv-podcast/drive-feed/runs`。週三15:35／週五18:40 Asia/Taipei、Persistent=false、22500秒上限／MemoryMax4G／CPU100%／Tasks256；confirmed休市及非slot留no-op。只保留現用與回退pin，保留規則見`docs/runbooks/podcast-storage-retirement.md`。
 
 ## 週日一次 EP68 重放（B 段；A 禁止真上傳）
 
@@ -54,3 +54,5 @@ systemctl --user show jcv-podcast-drive-feed.timer --property=LoadState,ActiveSt
 ```
 
 保留全部state、lock inode、intent、runs與Drive原件；未知外部結果先讀回，不能盲重送。restore只還原原enabled/active；清理依retirement runbook，P1共享依賴保留。
+
+method_preflight 暫時傳輸錯誤最多三次後終止時，人工重放先核原slot沒有upload intent，交owner批准具名重放；現行replay CLI只接受EP68，EP69不可刪state／lock硬重送。feed收據及協調行均須明列method_gaps（檔名或空陣列），不能以研究原件已送達代規則已接線。

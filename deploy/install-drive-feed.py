@@ -2,16 +2,19 @@
 """Materialize committed feed dependencies; prepare units without installing/enabling them."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, hashlib, json, os, re, subprocess, tempfile
+import argparse, hashlib, json, os, posixpath, re, subprocess, tempfile
 from pathlib import Path
 
 FILES = (
     'podcast/tools/drive-cycle.py', 'podcast/tools/wait-drive-session.py',
     'podcast/tools/read-drive-formal-inputs.mjs', 'podcast/tools/prepare-drive-session.mjs',
     'podcast/tools/lib/drive-session/bridge-exec.mjs', 'podcast/tools/lib/drive-session/formal-reader.py',
+    'podcast/tools/lib/drive-session/card-materials.mjs',
+    'podcast/tools/lib/drive-native-adapter.py', 'podcast/tools/lib/drive-session/readonly-apps-client.py',
     'podcast/tools/lib/market-closure.mjs', 'podcast/tools/lib/previous-friday.mjs', 'deploy/briefs/podcast-drive-feed.md',
     'deploy/systemd-user/jcv-podcast-drive-feed.service', 'deploy/systemd-user/jcv-podcast-drive-feed.timer',
     *('podcast/'+name for name in ('editorial-method.md','voice-profile-奎叔.md','voice-lexicon-奎叔.md','audience-and-tone.md','pre-write-transcript-review.md')),
+    *('podcast/method/'+name for name in ('app-card-rules.md','app-writing-rules.md','delivery-contract.md')),
 )
 
 def materialize(repository, release_sha, releases_root, unit_output):
@@ -20,13 +23,35 @@ def materialize(repository, release_sha, releases_root, unit_output):
         if not p.is_absolute() or any(x.is_symlink() for x in (p,*p.parents)) or not re.fullmatch(r'[/A-Za-z0-9_.-]+',str(p)):
             raise ValueError('UNSAFE_INSTALL_PATH')
     def git(*args):
-        return subprocess.check_output(['git','-C',str(repository),*args],stderr=subprocess.DEVNULL)
+        return subprocess.check_output(['git','--no-replace-objects','-C',str(repository),*args],stderr=subprocess.DEVNULL,
+            env={'PATH':'/usr/bin:/bin','LANG':'C','LC_ALL':'C','GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null'})
     if git('rev-parse',release_sha+'^{commit}').decode().strip()!=release_sha: raise ValueError('RELEASE_COMMIT_REQUIRED')
     blobs={}
     for rel in FILES:
         mode=git('ls-tree',release_sha,'--',rel).decode().split(' ',1)[0]
         if mode not in ('100644','100755'):raise ValueError('RELEASE_FILE_MISSING_OR_UNSAFE: '+rel)
         blobs[rel]=git('show',release_sha+':'+rel)
+    # Materialize immutable renderer data, never execute it. The card module is
+    # the authority for both the template commit and entry paths.
+    module=blobs['podcast/tools/lib/drive-session/card-materials.mjs'].decode()
+    template_commit=re.search(r"REPO_TEMPLATE_COMMIT = '([0-9a-f]{40})'",module).group(1)
+    entries=re.search(r'const REPO_TEMPLATE_ENTRIES = \{(.*?)\n\}',module,re.S).group(1)
+    pending=re.findall(r"'([^']+)'",entries)
+    while pending:
+        relative=pending.pop()
+        if not re.fullmatch(r'tools/[A-Za-z0-9_./-]+\.(?:mjs|json)',relative) or '..' in Path(relative).parts:
+            raise ValueError('REPO_TEMPLATE_UNSAFE_PATH')
+        target='repo-standard/'+template_commit+'/'+relative
+        if target in blobs:continue
+        mode=git('ls-tree',template_commit,'--','podcast/'+relative).decode().split(' ',1)[0]
+        if mode not in ('100644','100755'):raise ValueError('REPO_TEMPLATE_MISSING_OR_UNSAFE')
+        raw=git('show',template_commit+':podcast/'+relative)
+        if len(raw)>8*1024*1024:raise ValueError('REPO_TEMPLATE_CAPACITY')
+        blobs[target]=raw
+        for dependency in re.findall(r'''(?:from\s*|import\s*)['"]([^'"]+)['"]''',raw.decode()):
+            if dependency.startswith('.'):
+                pending.append(posixpath.normpath(posixpath.join(posixpath.dirname(relative),dependency)))
+        if len(blobs)>len(FILES)+150:raise ValueError('REPO_TEMPLATE_CAPACITY')
     digest=lambda raw:hashlib.sha256(raw).hexdigest()
     manifest={'schema':'jcv-podcast-drive-feed-source/v1','release_sha':release_sha,
         'files':[{'path':rel,'bytes':len(raw),'sha256':digest(raw)} for rel,raw in sorted(blobs.items())]}
@@ -55,7 +80,7 @@ def materialize(repository, release_sha, releases_root, unit_output):
         target=unit_output/name
         with target.open('x') as output:output.write(raw)
     return {'status':'PREPARED_ONLY','release_sha':release_sha,'source_root':str(destination),
-            'files':len(FILES),'sums_sha256':digest(sums),'unit_output':str(unit_output),'activated':False}
+            'files':len(manifest['files']),'sums_sha256':digest(sums),'unit_output':str(unit_output),'activated':False}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

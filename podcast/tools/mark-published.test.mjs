@@ -13,8 +13,8 @@ function makeFixture(t, { gateExit }) {
   t.after(() => fs.rmSync(podcastDir, { recursive: true, force: true }))
   const toolsDir = path.join(podcastDir, 'tools')
   const episodeDir = path.join(podcastDir, 'ep44')
-  fs.mkdirSync(path.join(toolsDir, 'lib'), { recursive: true })
-  for (const name of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', name), path.join(toolsDir, 'lib', name))
+  fs.mkdirSync(toolsDir)
+  fs.symlinkSync(path.join(import.meta.dirname, 'lib'), path.join(toolsDir, 'lib'))
   fs.mkdirSync(episodeDir)
   fs.copyFileSync(path.join(import.meta.dirname, 'mark-published.mjs'), path.join(toolsDir, 'mark-published.mjs'))
   fs.writeFileSync(
@@ -62,4 +62,25 @@ test('release preflight 綠後才允許 append-only 發布蓋章', (t) => {
   const snapshot = JSON.parse(fs.readFileSync(fixture.snapPath, 'utf8'))
   assert.equal(snapshot.published_versions.length, 1)
   assert.equal(snapshot.scored_population_union[0], '2330')
+})
+
+test('壞 JSON 照舊 BLOCK，沒有未捕捉 JSON.parse stack', t => {
+  const f = makeFixture(t, { gateExit: 1 })
+  fs.writeFileSync(f.snapPath, '{broken')
+  const result = spawnSync(process.execPath, [path.join(path.dirname(path.dirname(f.snapPath)), 'tools/mark-published.mjs'), 'ep44'], { encoding: 'utf8' })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /BLOCK: published-calls.json/u)
+  assert.doesNotMatch(result.stderr, /SyntaxError:|at JSON.parse/u)
+})
+
+test('一般集數偽造 owner source 沒有 owner history 時由 owner preflight BLOCK', t => {
+  const f = makeFixture(t, { gateExit: 0 })
+  const snapshot = JSON.parse(f.original)
+  Object.assign(snapshot, { source: 'owner-ruled-card', owner_ruling_id: 'R075', episode: 'EP44' })
+  fs.writeFileSync(f.snapPath, JSON.stringify(snapshot))
+  const before = fs.readFileSync(f.snapPath)
+  const result = spawnSync(process.execPath, [path.join(path.dirname(path.dirname(f.snapPath)), 'tools/mark-published.mjs'), 'ep44', '--url', 'https://www.instagram.com/p/Fixture/'], { encoding: 'utf8' })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
+  assert.deepEqual(fs.readFileSync(f.snapPath), before)
 })

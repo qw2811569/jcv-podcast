@@ -1,0 +1,103 @@
+{
+  "schema_version": "desktop-writer-sources/2",
+  "version": "0.8.0",
+  "sha256": {
+    "SKILL.md": "a5af8687098e63168692c5f8ce1f23d4f8ac35c6fadd137ac00dcb8515fd1fff"
+  },
+  "sources": {
+    "podcast/decisions/owner-rulings.jsonl": "416a605940dc1e7491bf201479ac01fe3a84e64c05c0a1c956e03b00a20ae115",
+    "podcast/editorial-method.md": "d3862475aaf4578ae8ddc33cad4fd4b5a7192a4e2b249c25f456d983a4ac4af7",
+    "podcast/card-format-system.md": "cfc0b78bbd4024fafd88906736dc0ba4b7b73c029a800af50113db4f5171ad4d",
+    "podcast/ep-planning-checklist.md": "9c0508e3479a8e389154f281eeb331deb223219ed839f7e005379490c6a52001",
+    "podcast/tools/episode-types.json": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
+    "podcast/tools/lib/weekly-taiwan-watch.mjs": "1a77dcd083699001e94926f0abc2f963a8725c2926b80b29c92ddb2adb2a6046",
+    "podcast/tools/lib/weekly-taiwan-watch-render.mjs": "a47a6cf261ee00c8af1a8f9487dc232cec7f1b7a9dd15bbca61bfdda49c5d36f",
+    "podcast/tools/lib/weekly-taiwan-watch-visual-lock.mjs": "b80d3c1ef3d04873a26a1f4e6b304f8e1fd637a88d4e66ca9ca29a8a32aa2325",
+    "podcast/tools/lib/friday-carousel-presentation.mjs": "0927d4ef8e64eb9ed1d55e934662b559222c4794d51b8a6dbf54f321b650e8d2",
+    "podcast/tools/lib/research-mainline-settlement-profile.mjs": "ec9d6363144a14dfd140fc0e428ddabc6c79c4cdd5bc718511f28f24703811dd",
+    "podcast/tools/compute-verdicts.mjs": "e87d65f95656c3c2d33b31e9e78f1dbf6d0c427d668eef98da96263b6c7714e6",
+    "podcast/tools/gen-weekly-scorecard.mjs": "2d93ce0a49be53e965943ad809abcb69285f0529a22a57004e8ad02d0690a91c"
+  },
+  "ruling_bindings": {
+    "R043": {
+      "line_sha256": "65fe4f4ea2c56b9fb9ef7ebc89159f65f34e15fdeef9640fca541a6da79cf3d2",
+      "references": [
+        "app-writing-rules.md#### 口吻"
+      ]
+    },
+    "R044": {
+      "line_sha256": "fda64d3b6b34469f5a5c2efefd87499feb607f833b12647f14d7d2a5796202d2",
+      "references": [
+        "app-writing-rules.md#### 口吻"
+      ]
+    },
+    "R063": {
+      "line_sha256": "fe950cb61b17955f02a586cc8c65c4829e3b7e25734710489d9a32ab93a5ce2c",
+      "references": [
+        "app-card-rules.md### 勝率與判定門檻（R065）"
+      ]
+    },
+    "R065": {
+      "line_sha256": "dbd883f368ee1041fe32830a38095561fc757b87fbe889c7fc0f5446396ae3f5",
+      "references": [
+        "app-card-rules.md### 勝率與判定門檻（R065）"
+      ]
+    },
+    "R067": {
+      "line_sha256": "0648a685cc0b903f0421e3751d7de62e63eb9bc10a95f1717144da6a54b13316",
+      "references": [
+        "app-card-rules.md### 卡面刪字（R067、R068）"
+      ]
+    },
+    "R068": {
+      "line_sha256": "20b4950e8b47cf8ec1b42e296fa88bd9372084daf84960bd8eeb3a6875d2d163",
+      "references": [
+        "app-card-rules.md### 卡面刪字（R067、R068）"
+      ]
+    },
+    "R069": {
+      "line_sha256": "4cd08558fa13b623749542f68494e38de27a69d5572fbef563038929feaf98c2",
+      "references": [
+        "app-writing-rules.md#### 口吻"
+      ]
+    },
+    "R072": {
+      "line_sha256": "68d685bfd4bf399704a8310d9925e220dada668ab285f62500e60e0bdf334274",
+      "references": [
+        "app-writing-rules.md#### 口吻"
+      ]
+    },
+    "R073": {
+      "line_sha256": "761a6e305e61b2b8f8558df5c743f718b28b2a6411f02bc7774d485f6919c2cc",
+      "references": [
+        "app-writing-rules.md### 編輯方法（讀 method/，不另訂規則）"
+      ]
+    },
+    "R074": {
+      "line_sha256": "7c62c5fbc42493741a11d27ed237c2be75a525faaef919b618126936f72ad6e8",
+      "references": [
+        "app-writing-rules.md### Notion 節目頁（本人 2026-10-30 裁示）"
+      ]
+    },
+    "R075": {
+      "line_sha256": "bb7e527672f1807934d8f764c9476a3a62935674c8ce8ee99667f25e6f0b1f6a",
+      "references": [
+        "app-card-rules.md### 照錄音口徑開獎與入帳（R075）"
+      ]
+    },
+    "R076": {
+      "line_sha256": "7e98a1b9973f18e0e7892d334c3eb42540aa75bccc3c93ccde95c926895236d7",
+      "references": [
+        "app-card-rules.md### 照錄音口徑開獎與入帳（R075）"
+      ]
+    }
+  },
+  "source_of_truth": "repo owner-rulings latest applicable decision; release/p3-drive-flow-v3 plus exact R075 from PR #64",
+  "note": "Repo/CI review pins shell and canonical method separately. Header SHA covers body; feed raw SHA covers full file. App reads header values and does not compute hashes. Rule edits do not require repackaging the shell. Lane-1 delivery.json remains an author declaration, not a byte receipt; R075 card roster/editorial distinction and all release delivery/card-material rules are preserved in method.",
+  "method_version": "0.8.4",
+  "method_sha256": {
+    "app-card-rules.md": "18d5a8584aff3483b4b5457a070de7900e2f251b4c41d889e53dea397d8e2e52",
+    "app-writing-rules.md": "056da7dbf8aac82259b9dd84f819d08e1e25b032197be264fb99fbe0410289ee",
+    "delivery-contract.md": "c9275a48179841a29fcb73c26967f54777bb42d8ab22fe753f9bb80c1e779386"
+  }
+}

@@ -3,10 +3,11 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
 import { buildSession, validatePacket, sha, INBOX, DRYRUN, PACKET_ID } from './prepare-drive-session.mjs'
 const packet = { episode: 'ep68', air_date: '2026-10-30', slot: 'fri', data_as_of: '2026-10-30', phase: 'writing' }
 function snapshot() {
-  const entry = { air_date: packet.air_date, slot_type: 'fri', status: 'in_production' }
+  const entry = { episode: 68, air_date: packet.air_date, slot_type: 'fri', status: 'in_production' }
   const registry = { active_episode: 'ep68', episodes: { ep68: entry, ep66: { episode: 66, air_date: '2026-10-23', slot_type: 'fri', status: 'published' } } }
   const originals = {
     'episode-registry.json': registry,
@@ -33,6 +34,65 @@ function run(s, options = {}) {
   try { return options.inspect ? options.inspect(buildSession({ snapshot: s, out, dataAsOf: packet.data_as_of, ...options }), out) : buildSession({ snapshot: s, out, dataAsOf: packet.data_as_of, ...options }) }
   finally { fs.rmSync(parent, { recursive: true, force: true }) }
 }
+test('packet binds exact card inventory and preserves research readiness when materials are missing', () => {
+  run(snapshot(), { inspect(result) {
+    const manifest = JSON.parse(fs.readFileSync(result.manifest))
+    assert.equal(manifest.core_ready, true)
+    assert.equal(manifest.ready, true)
+    assert.ok(manifest.card_materials)
+    const binding = manifest.card_materials
+    const raw = fs.readFileSync(binding.local_path)
+    assert.equal(binding.folder_path, 'card-materials/ep68/originals')
+    assert.equal(binding.local_path, path.join(path.dirname(result.manifest), 'cards/card-materials/ep68/originals/card-materials-manifest.json'))
+    assert.equal(raw.length, binding.bytes)
+    assert.equal(sha(raw), binding.sha256)
+    const cards = JSON.parse(raw)
+    assert.equal(cards.episode, manifest.episode)
+    assert.equal(cards.slot, 'fri')
+    assert.equal(cards.complete, false)
+    assert.ok(manifest.card_materials_gaps.length)
+    assert.ok(manifest.gaps.some(gap => gap.startsWith('card-materials: ')))
+    for (const row of cards.files) assert.equal(sha(fs.readFileSync(row.local_path)), row.sha256)
+    assert.match(fs.readFileSync(manifest.files.at(-2).local_path, 'utf8'), /card-materials\/ep68/)
+    assert.equal(manifest.files.at(-1).publish_last, true)
+  } })
+})
+test('card plan identity and predecessor errors keep research packet and omit card binding', () => {
+  for (const fault of ['identity', 'ambiguous']) {
+    const s = snapshot()
+    const registry = JSON.parse(Buffer.from(s.files[0].base64, 'base64'))
+    if (fault === 'identity') registry.episodes.ep68.episode = 999
+    else registry.episodes.ep64 = { episode: 64, air_date: '2026-10-23', slot_type: 'fri', status: 'published' }
+    s.registry_entry = registry.episodes.ep68
+    s.files.shift(); addJson(s, 'episode-registry.json', registry)
+    run(s, { inspect(result) {
+      const m = JSON.parse(fs.readFileSync(result.manifest))
+      assert.equal(result.core_ready, true)
+      assert.equal(m.card_materials, undefined)
+      assert.ok(m.card_materials_gaps.some(gap => gap.includes('CARD_PLAN_ERROR')))
+      assert.match(fs.readFileSync(m.files.at(-2).local_path, 'utf8'), /CARD_PLAN_ERROR/u)
+      assert.deepEqual(JSON.parse(fs.readFileSync(m.files.at(-1).local_path)), packet)
+    } })
+  }
+})
+test('card writer error keeps research packet and records final readiness gap', () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'drive-session-card-error-'))
+  const out = path.join(parent, 'session')
+  const original = fs.mkdirSync
+  fs.mkdirSync = function (target, ...args) {
+    if (target === path.join(out, 'cards')) throw Error('SYNTHETIC_CARD_WRITE_FAILURE')
+    return original.call(this, target, ...args)
+  }
+  try {
+    const result = buildSession({ snapshot: snapshot(), out, dataAsOf: packet.data_as_of })
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    assert.equal(result.core_ready, true)
+    assert.equal(m.card_materials, undefined)
+    for (const value of [result, m, JSON.parse(fs.readFileSync(path.join(out, 'readiness.json')))])
+      assert.ok(value.card_materials_gaps.some(gap => /CARD_PLAN_ERROR.*SYNTHETIC_CARD_WRITE_FAILURE/u.test(gap)))
+    assert.deepEqual(JSON.parse(fs.readFileSync(m.files.at(-1).local_path)), packet)
+  } finally { fs.mkdirSync = original; fs.rmSync(parent, { recursive: true, force: true }) }
+})
 test('five-field contract rejects extra, empty, impossible dates and wrong weekdays', () => {
   assert.deepEqual(validatePacket(packet), packet)
   for (const bad of [{ ...packet, nonce: 'x' }, { ...packet, phase: '' }, { ...packet, air_date: '2026-02-30' }, { ...packet, slot: 'wed' }]) assert.throws(() => validatePacket(bad))
@@ -71,14 +131,27 @@ test('START-HERE names only selected prior actual transcripts with bound SHA and
     assert.match(note, /ep66.*缺.*實錄/u)
   } })
 })
-test('START-HERE points to the fixed market narrative source and after-close supplement', () => {
-  run(snapshot(), { inspect(result) {
-    const m = JSON.parse(fs.readFileSync(result.manifest))
-    const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
-    assert.match(note, /14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz/u)
-    assert.match(note, /最新週評.*檔名.*一句主命題/u)
-    assert.match(note, /18:10.*官方/u)
-  } })
+test('START-HERE gates market narrative to air date 2026-11-02 onward and derives Friday inputs', () => {
+  for (const date of ['2026-10-30', '2026-11-06']) {
+    const s = snapshot()
+    if (date !== packet.air_date) {
+      s.registry_entry.air_date = date
+      const registry = JSON.parse(Buffer.from(s.files[0].base64, 'base64'))
+      registry.episodes.ep68.air_date = date
+      s.files.shift(); addJson(s, 'episode-registry.json', registry)
+      setBrief(s, { ...readBrief(s), air_date: date, data_as_of: packet.data_as_of })
+    }
+    run(s, { inspect(result) {
+      const m = JSON.parse(fs.readFileSync(result.manifest))
+      const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
+      if (date >= '2026-11-02') {
+        assert.match(note, /14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz/u)
+        assert.match(note, /最新週評.*檔名.*一句主命題/u)
+        assert.match(note, /18:10.*官方/u)
+      } else assert.doesNotMatch(note, /14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz|2026-11-02/u)
+      assert.ok(note.includes(SLOT_ORIGINALS.fri.join('／')))
+    } })
+  }
 })
 test('Friday normal input emits byte-exact raw files and updates single pinned packet LAST', () => {
   run(snapshot(), { inspect(result, out) {
@@ -152,9 +225,11 @@ test('method plan only proposes same-ID conditional updates in the method folder
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'drive-method-'))
   try {
     for (const name of ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']) fs.writeFileSync(path.join(root, name), 'method original\n')
+    fs.cpSync(new URL('../method/', import.meta.url), path.join(root, 'method'), { recursive: true })
     run(snapshot(), { methodRoot: root, inspect(result) {
       const manifest = JSON.parse(fs.readFileSync(result.manifest))
-      assert.equal(manifest.method_candidates.length, 5)
+      assert.equal(manifest.method_candidates.length, 8)
+      assert.deepEqual(manifest.method_candidates.slice(-3).map(item => item.file_name), ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md'])
       for (const item of manifest.method_candidates) {
         assert.equal(item.folder_id, '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW')
         assert.equal(item.operation, 'update_existing_id_only_if_raw_sha_differs')
@@ -219,7 +294,7 @@ test('an existing brief with no required inputs cannot ship unbound research at 
 })
 
 // The prior Friday is a registry identity, never a row-order tie breaker.
-test('Friday packet rejects ambiguous prior Friday instead of choosing registry row order', () => {
+test('Friday packet preserves ambiguous prior Friday as gaps without choosing row order', () => {
   const s = snapshot()
   const registryRow = s.files.find(row => row.path === 'episode-registry.json')
   const registry = JSON.parse(Buffer.from(registryRow.base64, 'base64'))
@@ -227,5 +302,26 @@ test('Friday packet rejects ambiguous prior Friday instead of choosing registry 
   registry.episodes.ep65 = { ...registry.episodes.ep66, episode: 65 }
   const raw = Buffer.from(JSON.stringify(registry))
   Object.assign(registryRow, { base64: raw.toString('base64'), bytes: raw.length, sha256: sha(raw) })
-  assert.throws(() => run(s), /上一個週五.*同一天/)
+  run(s, { inspect(result) {
+    assert.equal(result.core_ready, true)
+    assert.ok(result.research_gaps.some(gap => /上一個週五.*同一天/u.test(gap)))
+    const m = JSON.parse(fs.readFileSync(result.manifest))
+    assert.equal(m.card_materials, undefined)
+    assert.ok(m.card_materials_gaps.some(gap => /CARD_PLAN_ERROR.*AMBIGUOUS/u.test(gap)))
+  } })
+})
+
+for (const mode of ['missing', 'header', 'body-hash']) test(`method ${mode} stops before upload manifest exists`, () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'drive-rule-stop-'))
+  try {
+    for (const name of ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']) fs.writeFileSync(path.join(root, name), 'method original\n')
+    fs.cpSync(new URL('../method/', import.meta.url), path.join(root, 'method'), { recursive: true })
+    const target = path.join(root, 'method/app-card-rules.md')
+    if (mode === 'missing') fs.unlinkSync(target)
+    else if (mode === 'body-hash') fs.appendFileSync(target, 'uncommitted rule drift')
+    else fs.writeFileSync(target, fs.readFileSync(target, 'utf8').split('\n').slice(1).join('\n'))
+    const out = path.join(root, 'out')
+    assert.throws(() => buildSession({ snapshot: snapshot(), out, dataAsOf: packet.data_as_of, methodRoot: root }))
+    assert.equal(fs.existsSync(path.join(out, 'upload-manifest.json')), false)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })

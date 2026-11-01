@@ -33,8 +33,21 @@ class FakeDrive:
         return self.blobs[ident]
     def listing(self, ident, page_token=None):
         start=int(page_token or 0); ids=self.children.get(ident,[]); end=start+1
-        return {'files':[dict(self.meta[i]) for i in ids[start:end]],'next_page_token':str(end) if end<len(ids) else None}
+        return {'files':[dict(self.meta[i]) for i in ids[start:end]],'next_page_token':str(end) if end<len(ids) else None,'complete':end>=len(ids)}
 class DiscoverTest(unittest.TestCase):
+    def test_card_data_and_readme_without_png_do_not_fail_complete_draft_receiving(self):
+        d=FakeDrive(); d.revision(3)
+        d.add('cards','cards','ep-folder',FOLDER)
+        d.add('cards-r0','r0','cards',FOLDER)
+        d.add('card-data','card-data.json','cards-r0','application/json',b'{"episode":"EP67","cards":[]}')
+        d.add('cards-readme','README.md','cards-r0','text/markdown',b'PNG delivered in app conversation')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); result=m.discover('ep67',root/'out',root/'state',d)
+            self.assertEqual(result['selected_revision'],3)
+            self.assertTrue(result['revisions'][0]['complete'])
+            self.assertFalse(any('PNG' in warning or 'cards' in warning for warning in result['warnings']))
+            self.assertEqual(result['notionWrites'],0)
+
     def test_paged_fixed_outbox_receives_real_originals_by_ids(self):
         d=FakeDrive(); d.revision(0)
         with tempfile.TemporaryDirectory() as temp:
@@ -81,7 +94,7 @@ class DiscoverTest(unittest.TestCase):
             self.assertEqual(third['ready_receipts'],[])
             self.assertEqual(third['selected_revision'],0)
             self.assertEqual(third['revisions'][0]['receipt'],first_path)
-    def test_uncommitted_or_invalid_delivery_is_retained_but_never_selected(self):
+    def test_invalid_or_uncommitted_declaration_blocks_drafts_and_selection(self):
         cases=['no-manifest','wrong-episode','wrong-revision','wrong-parent','missing-id','duplicate-manifest','duplicate-revision','extra-field','native-doc','duplicate-episode']
         for fault in cases:
             with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temp:
@@ -105,9 +118,106 @@ class DiscoverTest(unittest.TestCase):
                 if fault not in ('duplicate-episode','duplicate-revision'):
                     received=json.loads(Path(result['revisions'][0]['receipt']).read_text())
                     self.assertFalse(received['complete'])
-                    self.assertGreaterEqual(len(received['files']),2)
+                    if fault in ('wrong-parent','native-doc'):
+                        self.assertGreaterEqual(len(received['files']),2)
+                    else:
+                        self.assertEqual(received['files'],[])
+                        self.assertFalse(set(ids.values()) & set(d.reads))
                     if fault!='no-manifest':
                         self.assertEqual((Path(result['revisions'][0]['receipt']).parent/'delivery.json').read_bytes(),d.blobs['manifest-0'])
+    def test_invalid_declaration_never_downloads_or_saves_draft_bytes(self):
+        for fault in ('episode', 'revision', 'missing-role', 'extra-field', 'files-list', 'bad-json', 'duplicate-id'):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temp:
+                d = FakeDrive(); ids = d.revision(0)
+                declaration = json.loads(d.blobs['manifest-0'])
+                if fault == 'episode': declaration['episode'] = 'ep68'
+                if fault == 'revision': declaration['r'] = 1
+                if fault == 'missing-role': del declaration['files']['candidate-review.md']
+                if fault == 'extra-field': declaration['extra'] = True
+                if fault == 'files-list': declaration['files'] = list(ids.values())
+                if fault == 'duplicate-id': declaration['files']['candidate-review.md'] = ids['broadcast-script.md']
+                d.blobs['manifest-0'] = b'{' if fault == 'bad-json' else json.dumps(declaration).encode()
+                root = Path(temp); result = m.discover('ep67', root/'out', root/'state', d)
+                self.assertIsNone(result['selected_revision'])
+                self.assertFalse(set(ids.values()) & set(d.reads), d.reads)
+                receipt = json.loads(Path(result['revisions'][0]['receipt']).read_bytes())
+                self.assertEqual(receipt['files'], [])
+                self.assertFalse(receipt['declaration_valid'])
+                self.assertFalse(any((root/'out/ep67/r0'/name).exists() for name in m.receiver.NAMES))
+
+    def test_saturated_terminal_page_blocks_even_with_complete_true(self):
+        for limit in (2, 100):
+            for complete in (None, True):
+                class FullDrive:
+                    page_limit = limit
+                    def listing(self, ident, page_token=None):
+                        page = {'files': [{}] * limit, 'next_page_token': None}
+                        if complete is not None: page['complete'] = complete
+                        return page
+                with self.subTest(limit=limit, complete=complete), self.assertRaisesRegex(ValueError, 'LIST_LIMIT_REACHED'):
+                    m.all_items(FullDrive(), 'folder')
+
+    def test_terminal_page_rejects_present_invalid_complete(self):
+        for complete in (None, False, 1, 'true'):
+            class UnknownDrive:
+                def listing(self, ident, page_token=None):
+                    page = {'files': [], 'next_page_token': None}
+                    page['complete'] = complete
+                    return page
+            with self.subTest(complete=complete), self.assertRaisesRegex(ValueError, 'INCOMPLETE_LISTING'):
+                m.all_items(UnknownDrive(), 'folder')
+
+    def test_revision_listing_provenance_belongs_to_all_items_call(self):
+        class ChangingDrive(FakeDrive):
+            calls = 0
+            def listing(self, ident, page_token=None):
+                rows = [dict(self.meta[i]) for i in self.children.get(ident, [])]
+                if ident == 'rev-0':
+                    self.calls += 1
+                    return {'files': rows} if self.calls == 1 else {'files': rows, 'complete': True}
+                return {'files': rows}
+        drive = ChangingDrive(); drive.revision(0)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp); result = m.discover('ep67', root/'out', root/'state', drive)
+            receipt = json.loads(Path(result['ready_receipts'][0]).read_text())
+            self.assertTrue(receipt['complete'])
+            self.assertEqual(drive.calls, 2)
+            self.assertEqual(receipt['revision_listing']['completeness'], 'below_top_k_no_flags')
+
+    def test_99_unflagged_rows_missing_declared_id_cannot_be_selected(self):
+        class IncompleteDrive(FakeDrive):
+            def listing(self, ident, page_token=None):
+                rows = [dict(self.meta[i]) for i in self.children.get(ident, [])]
+                if ident == 'rev-0':
+                    rows = [row for row in rows if row['id'] != missing_id]
+                    rows += [{'id': 'other-'+str(i), 'title': 'other.md'} for i in range(99-len(rows))]
+                    assert len(rows) == 99
+                return {'files': rows}
+        drive = IncompleteDrive(); ids = drive.revision(0); missing_id = ids['broadcast-script.md']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp); result = m.discover('ep67', root/'out', root/'state', drive)
+            self.assertIsNone(result['selected_revision'])
+            receipt = json.loads((root/'out/ep67/r0/receipt.json').read_text())
+            self.assertEqual(len(receipt['files']), 3)  # Metadata/raw succeed; listing itself still blocks selection.
+            self.assertEqual(len(receipt['revision_listing']['files']), 99)
+            self.assertFalse(receipt['complete'])
+            self.assertIn('DECLARED_IDS_MISSING_FROM_LISTING', receipt['warnings'])
+
+    def test_files_only_terminal_page_and_shared_flags(self):
+        class Drive:
+            page = {'files': [{'id': 'one'}]}
+            def listing(self, ident, page_token=None): return self.page
+        drive = Drive()
+        self.assertEqual(m.all_items(drive, 'folder'), {'files': [{'id': 'one'}], 'completeness': 'below_top_k_no_flags'})
+        for flag in m.receiver.native.FLAGS:
+            if flag == 'next_page_token': continue  # Generic pagination is still supported.
+            drive.page = {'files': [], flag: True}
+            with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, 'INCOMPLETE_LISTING'):
+                m.all_items(drive, 'folder')
+        drive.page = {'files': [None]}
+        with self.assertRaisesRegex(ValueError, 'INVALID_LIST_PAGE'):
+            m.all_items(drive, 'folder')
+
     # Characterization of safeguards already present, not new RED claims.
     def test_process_interruption_keeps_saved_files_and_continues(self):
         class InterruptedDrive(FakeDrive):
@@ -140,6 +250,34 @@ class DiscoverTest(unittest.TestCase):
             self.assertEqual((root/'out/ep67/r0/delivery.json').read_bytes(),original)
             conflicts=list((root/'out/ep67/r0').glob('delivery-conflict-*.json'))
             self.assertEqual(len(conflicts),1); self.assertEqual(conflicts[0].read_bytes(),changed)
+
+    def test_listing_stops_after_bounded_unique_pages(self):
+        class EndlessDrive:
+            count = 0
+            def listing(self, ident, page_token=None):
+                self.count += 1
+                if self.count > 100: raise AssertionError('unbounded page 101 was requested')
+                return {'files': [], 'next_page_token': str(self.count)}
+        drive = EndlessDrive()
+        with self.assertRaisesRegex(ValueError, 'LIST_PAGE_LIMIT_REACHED'):
+            m.all_items(drive, 'folder')
+        self.assertEqual(drive.count, 100)
+
+    def test_partial_page_with_continuation_is_not_treated_as_valid_page(self):
+        class PartialDrive:
+            def listing(self, ident, page_token=None):
+                if page_token: return {'files': [], 'next_page_token': None}
+                return {'files': [], 'next_page_token': 'next', 'incomplete': True}
+        with self.assertRaisesRegex(ValueError, 'INCOMPLETE_LISTING'):
+            m.all_items(PartialDrive(), 'folder')
+
+    def test_invalid_or_repeated_cursor_never_terminates_as_complete(self):
+        for cursor in (0, '', False, 'repeated'):
+            class CursorDrive:
+                def listing(self, ident, page_token=None):
+                    return {'files': [], 'next_page_token': cursor}
+            with self.subTest(cursor=cursor), self.assertRaisesRegex(ValueError, 'INVALID_OR_REPEATED_PAGE_TOKEN'):
+                m.all_items(CursorDrive(), 'folder')
 
     def test_partial_pagination_and_unsafe_roots_stop_without_selection(self):
         class PartialDrive(FakeDrive):

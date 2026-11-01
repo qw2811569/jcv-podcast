@@ -1,6 +1,6 @@
 # 週三／週五 Drive 放料候選
 
-本版是開發機 source 與離線測試；尚未安裝或啟用正式 timer，也未在自然 slot 實測 Drive。正式 writer 只讀，不由此流程修改。`drive-cycle.py` 以 Asia/Taipei 15:35 的週三／週五 slot 為入口，同日持久 state 與 lock 保證只啟動一次；漏到隔日不補昨日。它執行 `wait-drive-session.py --episode auto`，第一份正式 registry snapshot 決定 exact 集數，後續重新讀到不同集就停止。16:30 的 partial／零研究政策沿既有 wait 工具；不把舊集 packet 換成空集。
+本版是開發機 source 與離線測試；尚未安裝或啟用正式 timer，也未在自然 slot 實測 Drive。正式 writer 只讀，不由此流程修改。`drive-cycle.py` 以 Asia/Taipei 週三 15:35／週五 18:40 的 slot 為入口，同日持久 state 與 lock 保證只啟動一次；漏到隔日不補昨日。它執行 `wait-drive-session.py --episode auto`，第一份正式 registry snapshot 決定 exact 集數，後續重新讀到不同集就停止。週三16:30／週五19:35（各55分鐘）的 partial／零研究政策沿既有 wait 工具；不把舊集 packet 換成空集。
 
 固定依賴在 tracked repo：`podcast/tools/lib/drive-session/bridge-exec.mjs` 是從 2026-10-30(Fri) a5 恢復的 `deadf1ff0c3f0d53ea7a1476a287793dfd3e8db6b83f50442c3fe843439a6c8e` 原 bytes；model brief 在 `deploy/briefs/podcast-drive-feed.md`。Bridge operator 仍使用開發機既有 P1 workspace 設定與 `ws` 依賴，運行前由 release owner 核路徑、CLI、權限、正式 metadata 與 pin。此版不讀取或搬運 credential。
 

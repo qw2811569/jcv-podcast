@@ -5,12 +5,15 @@ import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
+import { planCardMaterials, buildCardMaterials, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 export const DRYRUN = '1lxGit_nmxJlCJLGUStGBbEFN8jRNrMDF'
 export const METHOD = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
 export const PACKET_ID = '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'
 const METHOD_FILES = ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']
+export const APP_METHOD_FILES = ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md']
+export const METHOD_SOURCES = [...METHOD_FILES, ...APP_METHOD_FILES.map(name => 'method/' + name)]
 const fullDate = value => `${value}(${new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))})`
 const FIELDS = ['episode', 'air_date', 'slot', 'data_as_of', 'phase']
 export const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
@@ -124,7 +127,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
       if (!value || (value.episode && value.episode !== episode)) otherGaps.push(`${episode}/${name}: missing/episode mismatch`)
     }
     const resolution = resolvePriorFriday(registry.episodes, { airDate: entry.air_date, episode: Number(episode.slice(2)) })
-    if (resolution.ambiguous) throw Error(ambiguousPriorFridayMessage(resolution.ambiguous))
+    if (resolution.ambiguous) otherGaps.push(ambiguousPriorFridayMessage(resolution.ambiguous))
     const prior = resolution.prior
     if (!prior || prior.entry.status !== 'published') otherGaps.push('previous Friday publication not established')
     if (prior) for (const name of ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']) {
@@ -136,7 +139,12 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     if (packet.slot === 'fri' && gap.startsWith(`${episode}/sector-board.json:`)) continue
     if (!coreGaps.includes(gap) && !otherGaps.includes(gap)) otherGaps.push(gap)
   }
+  let cardPlan = { gaps: [], resource_warnings: [] }, cardPlanFailed = false
+  const cardError = error => `CARD_PLAN_ERROR: ${error.message ?? String(error)}`
+  try { cardPlan = planCardMaterials({ snapshot, episode, slot: packet.slot }) }
+  catch (error) { cardPlanFailed = true; cardPlan.gaps.push(cardError(error)) }
   const gaps = [...coreGaps, ...otherGaps]
+  const allGaps = [...gaps, ...cardPlan.gaps.map(gap => 'card-materials: ' + gap)]
   const coreReady = coreGaps.length === 0
   const ready = boundCount > 0 && (coreReady || deadlineReached)
   if (fs.existsSync(out)) throw Error('OUTPUT_EXISTS_USE_NEW_ATTEMPT')
@@ -145,11 +153,26 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     : ready ? (gaps.length ? 'READY_PARTIAL' : 'READY') : deadlineReached ? 'STOPPED' : 'NOT_READY'
   const readiness = { status, episode, core_ready: coreReady, bound_input_count: boundCount, deadline_reached: deadlineReached,
     core_basis: `${episode}/cowork/brief.research.json:required_inputs`,
-    core_gaps: coreGaps, other_gaps: otherGaps, gaps, warnings, snapshot_at_utc: snapshot.at_utc }
+    core_gaps: coreGaps, other_gaps: otherGaps, gaps: allGaps, research_gaps: gaps, card_materials_gaps: cardPlan.gaps, warnings, snapshot_at_utc: snapshot.at_utc }
   fs.writeFileSync(path.join(out, 'readiness.json'), JSON.stringify(readiness, null, 2) + '\n')
   if (!ready && !dryrun) return { ...readiness, manifest: null }
   const parent = dryrun ? DRYRUN : INBOX
-  const manifest = { schema: 'drive-agent-upload/v1', episode, dryrun, ready, status, core_ready: coreReady, deadline_reached: deadlineReached, gaps, core_gaps: coreGaps, other_gaps: otherGaps, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
+  const manifest = { schema: 'drive-agent-upload/v1', episode, dryrun, ready, status, core_ready: coreReady, deadline_reached: deadlineReached, gaps: allGaps, research_gaps: gaps, core_gaps: coreGaps, other_gaps: otherGaps, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
+  let cards = null
+  if (!cardPlanFailed) try {
+    cards = buildCardMaterials({ snapshot, episode, slot: packet.slot, out: path.join(out, 'cards') })
+    const cardsRaw = fs.readFileSync(cards.manifest)
+    manifest.card_materials = { local_path: cards.manifest, bytes: cardsRaw.length, sha256: sha(cardsRaw), episode, slot: packet.slot,
+      folder_path: `card-materials/${episode}/originals`, file_name: 'card-materials-manifest.json', mime_type: 'application/json',
+      operation: 'upload_or_reuse_exact', publish_last: false }
+  } catch (error) {
+    cards = null
+    const gap = cardError(error)
+    cardPlan.gaps.push(gap)
+    allGaps.push('card-materials: ' + gap)
+  }
+  manifest.card_materials_gaps = cardPlan.gaps
+  fs.writeFileSync(path.join(out, 'readiness.json'), JSON.stringify(readiness, null, 2) + '\n')
   function emit(relative, raw, mime, source, packetFile = false) {
     const target = path.join(out, relative)
     fs.mkdirSync(path.dirname(target), { recursive: true })
@@ -160,18 +183,30 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   const index = []
   for (const [relative, raw] of files) {
     const extension = path.extname(relative)
+    // Binary/templates retain their original paths and MIME in the materials tree only.
+    if (relative.startsWith('vendor/fonts/') || ['.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2', '.mjs'].includes(extension)) continue
     const name = `${episode.toUpperCase()}-${relative.replace(/[^\p{L}\p{N}._-]/gu, '__').slice(0, 145).replace(/\.[^.]+$/, '')}-${sha(raw).slice(0, 16)}${extension}`
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
     index.push(`- ${relative} → ${name}`)
   }
-  const note = `# ${episode.toUpperCase()} 原料\n\n播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}。\n${dryrun ? 'DRYRUN ONLY：不能用來開新集或發布。\n' : ''}\n只讀以下本集原件；保留日期／來源口徑，舊稿不是實錄。方法讀固定 method ID 下現行五檔。週五固定單元：下週族群表態、每週台股大小事、大小事後來呢；盤後晚間正式選股尚未生成不當作已有。缺來源在自審列出，不補造交易／數字。\n\n## 最近兩集選定實錄\n${transcriptRows.map(row => '- ' + row).join('\n')}\n\n## 本次缺件（gaps）\n\n${coreGaps.length ? '**警告：核心研究缺件；16:30 到期僅交現有原件，以下未讀到，禁止補造。**\n' : '核心研究原件已齊；其他缺件不擋本次交料。\n'}${gaps.length ? gaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無'}\n\n${warnings.join('; ')}\n\n${index.join('\n')}\n\n盤後敘事資料夾 ID 14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz；上傳者須讀當週最新週評，填入原檔名及一句主命題，缺檔則列 gap，不猜內容。18:10 後由 Claude app 以當日官方資料補數並留下雙證。\n\n三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。\n`
-  emit(`inbox/START-HERE-${episode.toUpperCase()}.md`, Buffer.from(note), 'text/markdown', 'generated routing note')
+  const note = `# ${episode.toUpperCase()} 原料\n\n播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}。\n${dryrun ? 'DRYRUN ONLY：不能用來開新集或發布。\n' : ''}\n只讀以下本集原件；保留日期／來源口徑，舊稿不是實錄。方法讀固定 method ID 下現行方法，先讀有版本標頭的 app-card-rules.md、app-writing-rules.md、delivery-contract.md。週五固定單元：下週族群表態、每週台股大小事、大小事後來呢；盤後晚間正式選股尚未生成不當作已有。缺來源在自審列出，不補造交易／數字。\n\n## 最近兩集選定實錄\n${transcriptRows.map(row => '- ' + row).join('\n')}\n\n## 本次缺件（gaps）\n\n${coreGaps.length ? `**警告：核心研究缺件；${packet.slot === 'fri' ? '19:35' : '16:30'} 到期僅交現有原件，以下未讀到，禁止補造。**\n` : '核心研究原件已齊；其他缺件不擋本次交料。\n'}${gaps.length ? gaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無'}\n\n${warnings.join('; ')}\n\n${index.join('\n')}\n\n${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起使用 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（固定 ID，勿按名稱另找）；上傳者須讀當週最新週評，填入原檔名及一句主命題，缺檔則列 gap，不猜內容。18:10 後由 Claude app 以當日官方資料補數並留下雙證。' : ''}\n\n三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。\n`
+  const cardNote = `\n## 圖卡材料\n\n${packet.slot === 'fri' ? '週五誰先表態：沿 manifest 中本集 ' + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n${cardPlan.gaps.length ? cardPlan.gaps.map(gap => '- 卡料缺件：' + gap).join('\n') : '- 無卡料缺件'}\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
+  emit(`inbox/START-HERE-${episode.toUpperCase()}.md`, Buffer.from(note + cardNote), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)
   manifest.method_candidates = []
-  if (methodRoot && !dryrun) for (const name of METHOD_FILES) {
-    const source = path.join(methodRoot, name)
+  if (methodRoot && !dryrun) for (const relative of METHOD_SOURCES) {
+    const name = path.basename(relative)
+    const source = path.join(methodRoot, relative)
     if (!fs.lstatSync(source).isFile() || fs.lstatSync(source).isSymbolicLink()) throw Error('METHOD_NOT_REGULAR_FILE')
     const raw = fs.readFileSync(source)
+    if (APP_METHOD_FILES.includes(name)) {
+      const [header] = raw.toString('utf8').split('\n')
+      if (!header.startsWith('<!-- jcv-method-version: ') || !header.endsWith(' -->')) throw Error('METHOD_VERSION_HEADER_MISSING: ' + name)
+      const meta = JSON.parse(header.slice('<!-- jcv-method-version: '.length, -4))
+      const body = raw.subarray(raw.indexOf(10) + 1)
+      if (!/^\d+\.\d+\.\d+$/.test(meta.version ?? '') || !/^[a-f0-9]{40}$/.test(meta.source_commit ?? '')
+        || meta.sha256_scope !== 'body_utf8_after_header_newline' || !body.length || meta.sha256 !== sha(body)) throw Error('METHOD_VERSION_HEADER_INVALID: ' + name)
+    }
     const target = path.join(out, 'method', name)
     fs.mkdirSync(path.dirname(target), { recursive: true })
     fs.writeFileSync(target, raw, { flag: 'wx', mode: 0o600 })

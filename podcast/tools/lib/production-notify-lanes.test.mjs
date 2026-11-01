@@ -3,7 +3,9 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { classifyLaneResult, renderNotification, notifyLaneResult } from './production-notify.mjs'
+import { spawn, spawnSync } from 'node:child_process'
+import { classifyLaneResult, renderNotification, notifyLaneResult, notifyReported, tickExitCode, macosTransport } from './production-notify.mjs'
+import { runLockedTick } from '../run-podcast-production-tick.mjs'
 
 test('錄前本人待答不被當成圖卡卡關', () => {
   const event = classifyLaneResult('preflight', { episode: 'ep63', status: 'OWNER_INPUT_REQUIRED', owner_asks: ['請確認截點'] })
@@ -84,3 +86,173 @@ test('僅改標題不改event signature或重送fake transport', async t => {
   assert.equal(JSON.parse(fs.readFileSync(stateFile, 'utf8'))['preflight:ep63'].signature,
     JSON.parse(before)['preflight:ep63'].signature)
 })
+
+// Synthetic offline transport; each job is a real process sharing the same root.
+function notifyProcess(root, lane, outcome = 'sent') {
+  const source = `import fs from 'node:fs';
+import { notifyLaneResult, settleSecondaries } from ${JSON.stringify(new URL('./production-notify.mjs', import.meta.url).href)};
+const [root, lane, outcome] = process.argv.slice(1);
+const fake = channel => async () => {
+  fs.appendFileSync(root + '/calls.jsonl', JSON.stringify({lane, channel, outcome}) + '\\n');
+  if (channel === 'fake-primary') {
+    const pending = JSON.parse(fs.readFileSync(root + '/data/production-notify/state.json'))[lane + ':ep69'];
+    if (pending.outcome !== 'pending') throw Error('SEND_WITHOUT_PENDING_RECEIPT');
+  }
+  if (outcome === 'crash') process.exit(7);
+  await new Promise(r => setTimeout(r, 100));
+  return {outcome, channel, error: outcome === 'failed' ? 'HTTP_502_OK_false' : 'TIMEOUT'};
+};
+const result = await notifyLaneResult({podcastDir: root, lane,
+  result: lane === 'cards' ? {episode:'ep69',status:'CARDS_VERIFIED'} : {episode: 'ep69', status: 'OWNER_INPUT_REQUIRED', owner_asks: ['synthetic question']},
+  transport: fake('fake-primary'), secondaries: [{channel:'fake-secondary',transport:fake('fake-secondary')}]});
+await settleSecondaries(); console.log(JSON.stringify(result));`;
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ['--input-type=module', '-e', source, root, lane, outcome], {stdio:['ignore','pipe','pipe']});
+    let out = '', err = '';
+    child.stdout.on('data', c => {out += c}); child.stderr.on('data', c => {err += c});
+    child.on('error', reject);
+    child.on('close', code => code === 0 ? resolve(JSON.parse(out)) : reject(Error(`child ${code}: ${err}`)));
+  });
+}
+const callsAt = root => fs.readFileSync(path.join(root, 'calls.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+function processRoot(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'notify-process-'));
+  t.after(() => fs.rmSync(root, {recursive:true,force:true}));
+  return root;
+}
+test('two processes: same signature sends exactly once per fake channel', async t => {
+  const root = processRoot(t);
+  await Promise.all([notifyProcess(root, 'preflight'), notifyProcess(root, 'preflight')]);
+  assert.equal(callsAt(root).length, 2);
+  const record = JSON.parse(fs.readFileSync(path.join(root,'data/production-notify/state.json')))['preflight:ep69'];
+  assert.equal(record.outcome, 'sent');
+  assert.equal(record.semantics, 'transport_accepted_not_read');
+});
+test('two processes: rejected attempt retries, unknown attempt is held', async t => {
+  for (const outcome of ['failed', 'unknown']) {
+    const root = processRoot(t);
+    await notifyProcess(root, 'preflight', outcome);
+    await Promise.all([notifyProcess(root, 'preflight'), notifyProcess(root, 'preflight')]);
+    assert.equal(callsAt(root).length, outcome === 'failed' ? 4 : 2);
+    const record = JSON.parse(fs.readFileSync(path.join(root,'data/production-notify/state.json')))['preflight:ep69'];
+    assert.equal(record.outcome, outcome === 'failed' ? 'sent' : 'unknown');
+  }
+});
+
+test('two processes: different lanes preserve both primary state entries', async t => {
+  const root=processRoot(t);
+  await Promise.all([notifyProcess(root,'preflight'),notifyProcess(root,'cards')]);
+  const state=JSON.parse(fs.readFileSync(path.join(root,'data/production-notify/state.json')));
+  assert.deepEqual(Object.keys(state).sort(),['cards:ep69','preflight:ep69']);
+  assert.equal(callsAt(root).length,4);
+});
+test('unknown and pending receipts never count as reported; accepted never means read', () => {
+  for (const outcome of ['unknown','pending','failed']) {
+    assert.equal(notifyReported({action:'deduped',outcome}),false);
+    assert.equal(notifyReported({action:'notified',outcome}),false);
+    assert.equal(notifyReported({action:'send_unknown',outcome}),false);
+  }
+  assert.equal(notifyReported({action:'deduped',outcome:'sent'}),true);
+});
+
+test('sender dies during transport: pending receipt and lock survive; next process cannot blindly resend', async t => {
+  const root=processRoot(t);
+  await assert.rejects(notifyProcess(root,'preflight','crash'),/child 7/);
+  const read=()=>JSON.parse(fs.readFileSync(path.join(root,'data/production-notify/state.json')))['preflight:ep69'];
+  assert.equal(read().outcome,'pending');assert.equal(read().semantics,'transport_result_unknown_not_read');
+  const retry=await notifyProcess(root,'preflight');
+  assert.equal(retry.action,'held'); assert.equal(retry.error,'NOTIFY_LOCK_BUSY');
+  assert.equal(retry.alert_required,true);
+  const repeat=await notifyProcess(root,'preflight');
+  assert.equal(repeat.action,'held');assert.equal(repeat.alert_required,false);
+  assert.equal(tickExitCode({preflight:{status:'OWNER_INPUT_REQUIRED'}},{preflight:notifyReported(retry)}),3);
+  assert.equal(tickExitCode({preflight:{status:'OWNER_INPUT_REQUIRED'}},{preflight:notifyReported(repeat)}),4);
+  assert.equal(callsAt(root).length,1);assert.equal(read().outcome,'pending');
+});
+
+test('legacy notification excludes code issues; app includes them', () => {
+  const result={status:'OWNER_INPUT_REQUIRED',owner_asks:['question'],code_issues:['engineering']};
+  assert.deepEqual(classifyLaneResult('preflight',result).missing,['question']);
+  assert.deepEqual(classifyLaneResult('preflight',{...result,writer:'claude-app'}).missing,['question','engineering']);
+});
+
+test('ETIMEDOUT becomes held unknown: one generic alert per signature across processes', async t => {
+  const root=processRoot(t), result={episode:'ep69',status:'OWNER_INPUT_REQUIRED',owner_asks:['synthetic question']};
+  const transport=macosTransport({env:{},run:()=>({error:{code:'ETIMEDOUT'}})});
+  const first=await notifyLaneResult({podcastDir:root,lane:'preflight',result,transport,secondaries:[]});
+  assert.equal(first.action,'held');assert.equal(first.outcome,'unknown');assert.equal(first.alert_required,true);
+  const repeats=await Promise.all([notifyProcess(root,'preflight'),notifyProcess(root,'preflight')]);
+  assert.ok(repeats.every(r=>r.action==='held' && r.alert_required===false));
+  assert.equal(fs.existsSync(path.join(root,'calls.jsonl')),true,'secondary may send once independently');
+  assert.equal(tickExitCode({preflight:result},{preflight:notifyReported(first)}),3);
+  assert.ok(repeats.every(r=>tickExitCode({preflight:result},{preflight:notifyReported(r)})===4));
+  const changed=await notifyLaneResult({podcastDir:root,lane:'preflight',result:{...result,owner_asks:['new question']},transport,secondaries:[]});
+  assert.equal(changed.alert_required,true,'changed signature gets its own alert');
+});
+
+test('real runLockedTick routes held through one alert then quiet blocked/done exits', async t => {
+  for (const [lane,result,quiet] of [
+    ['preflight',{episode:'ep69',status:'OWNER_INPUT_REQUIRED',owner_asks:['synthetic question']},4],
+    ['delivery',{episode:'ep56',status:'DELIVERED'},0],
+  ]) {
+    const root=processRoot(t);let sends=0;
+    const notify=args=>notifyLaneResult({...args,transport:async()=>{sends++;return {outcome:'unknown',error:'TIMEOUT'}},secondaries:[]});
+    const tick=()=>runLockedTick({podcastDir:root,notify,log:()=>{},auditDebts:async()=>{},
+      tick:async({onResult})=>{await onResult(lane,result);return {[lane]:result}}});
+    assert.equal(await tick(),3);assert.equal(await tick(),quiet);assert.equal(await tick(),quiet);
+    assert.equal(sends,1);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(root,'data/production-notify/state.json')))[`${lane}:${result.episode}`].outcome,'unknown');
+  }
+});
+
+function recoveryCLI(root, action, options = []) {
+  return spawnSync(process.execPath, [new URL('../podcast-notify-recovery.mjs', import.meta.url).pathname,
+    action, '--podcast-dir', root, '--key', 'preflight:ep69', ...options], {encoding:'utf8'});
+}
+
+test('recovery CLI inspects, refuses live locks, releases only exact dead PID and preserves pending', async t => {
+  const root=processRoot(t);
+  await assert.rejects(notifyProcess(root,'preflight','crash'),/child 7/);
+  const inspected=JSON.parse(recoveryCLI(root,'inspect').stdout);
+  assert.equal(inspected.owner.state,'dead');assert.equal(inspected.record.outcome,'pending');
+  const evidence=path.join(root,'operator-evidence.txt');fs.writeFileSync(evidence,'Synthetic process and receiver investigation.');
+  const options=['--quiesced','--evidence',evidence,'--expect-pid',String(inspected.owner.pid)];
+  assert.equal(recoveryCLI(root,'release-lock',options.filter(x=>x!=='--quiesced')).status,2);
+  fs.writeFileSync(inspected.lock,`${process.pid}\n`);
+  assert.equal(recoveryCLI(root,'release-lock',['--quiesced','--evidence',evidence,'--expect-pid',String(process.pid)]).status,2,'live owner cannot be cleared');
+  fs.writeFileSync(inspected.lock,`${inspected.owner.pid}\n`);
+  assert.equal(recoveryCLI(root,'release-lock',[...options.slice(0,-1),String(process.pid)]).status,2,'PID must match');
+  const released=recoveryCLI(root,'release-lock',options);assert.equal(released.status,0,released.stderr);
+  assert.equal(fs.existsSync(inspected.lock),false);
+  assert.equal(JSON.parse(recoveryCLI(root,'inspect').stdout).record.outcome,'pending','unlock never acknowledges or retries');
+  const ack=['--quiesced','--evidence',evidence,'--signature',inspected.record.signature,'--resolution','accepted'];
+  assert.equal(recoveryCLI(root,'ack-unknown',[...ack.slice(0,3),'--signature','0'.repeat(64),'--resolution','accepted']).status,2,'wrong signature rejected');
+  const result=recoveryCLI(root,'ack-unknown',ack);assert.equal(result.status,0,result.stderr);
+  const read=JSON.parse(recoveryCLI(root,'inspect').stdout);assert.equal(read.record.outcome,'sent');
+  assert.equal(read.record.semantics,'transport_accepted_not_read');
+  const audit=JSON.parse(fs.readFileSync(JSON.parse(result.stdout).audit));
+  assert.equal(audit.before.outcome,'pending');assert.equal(audit.phase,'APPLIED');
+  const again=await notifyProcess(root,'preflight');assert.equal(again.action,'deduped');
+  assert.equal(callsAt(root).filter(x=>x.channel==='fake-primary').length,1,'accepted ack suppresses primary resend');
+});
+
+test('recovery CLI not-accepted acknowledgement permits one retry and preserves other primary entries', async t => {
+  const root=processRoot(t);
+  await notifyProcess(root,'preflight','unknown');await notifyProcess(root,'cards');
+  const file=path.join(root,'data/production-notify/state.json'), cards=JSON.parse(fs.readFileSync(file))['cards:ep69'];
+  const evidence=path.join(root,'rejection.txt');fs.writeFileSync(evidence,'Synthetic conclusive receiver rejection.');
+  const signature=JSON.parse(recoveryCLI(root,'inspect').stdout).record.signature;
+  const result=recoveryCLI(root,'ack-unknown',['--quiesced','--evidence',evidence,'--signature',signature,'--resolution','not-accepted']);
+  assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file))['cards:ep69'],cards);
+  const primaryBefore=callsAt(root).filter(x=>x.channel==='fake-primary'&&x.lane==='preflight').length;
+  await notifyProcess(root,'preflight');await notifyProcess(root,'preflight');
+  assert.equal(callsAt(root).filter(x=>x.channel==='fake-primary'&&x.lane==='preflight').length,primaryBefore+1);
+  const secondary=recoveryCLI(root,'inspect',['--scope','secondary','--channel','fake-secondary']);
+  const secondaryRecord=JSON.parse(secondary.stdout).record;assert.equal(secondaryRecord.outcome,'unknown');
+  const ack=recoveryCLI(root,'ack-unknown',['--scope','secondary','--channel','fake-secondary','--quiesced',
+    '--evidence',evidence,'--signature',secondaryRecord.signature,'--resolution','not-accepted']);
+  assert.equal(ack.status,0,ack.stderr);
+  await notifyProcess(root,'preflight');await notifyProcess(root,'preflight');
+  assert.equal(callsAt(root).filter(x=>x.channel==='fake-secondary'&&x.lane==='preflight').length,2);
+});

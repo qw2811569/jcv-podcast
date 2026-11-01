@@ -8,7 +8,15 @@ on:
     branches: [main, migration/podcast-standalone-20261007]
     paths:
       - 'deploy/**'
+      - 'podcast/skills/**'
+      - 'podcast/method/**'
+      - 'podcast/decisions/owner-rulings.jsonl'
+      - 'podcast/*-method.md'
+      - 'podcast/card-format-system.md'
+      - 'podcast/ep-planning-checklist.md'
       - 'podcast/tools/**'
+      - 'podcast/app-tools/**'
+      - 'podcast/card-kit/**'
       - 'podcast/tests/**'
       - 'scripts/ci/**'
       - 'package.json'
@@ -17,7 +25,15 @@ on:
   pull_request:
     paths:
       - 'deploy/**'
+      - 'podcast/skills/**'
+      - 'podcast/method/**'
+      - 'podcast/decisions/owner-rulings.jsonl'
+      - 'podcast/*-method.md'
+      - 'podcast/card-format-system.md'
+      - 'podcast/ep-planning-checklist.md'
       - 'podcast/tools/**'
+      - 'podcast/app-tools/**'
+      - 'podcast/card-kit/**'
       - 'podcast/tests/**'
       - 'scripts/ci/**'
       - 'package.json'
@@ -39,7 +55,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          # Method headers reference ancestor body commits; verify their Git objects.
+          # Fetch while checkout owns authentication; keep credentials unpersisted.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -48,6 +66,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Claude app Skill authority drift and package regressions
+        run: |
+          python3 podcast/tools/check-desktop-writer-sources.py
+          python3 podcast/tools/check-desktop-writer-sources.test.py
+      - name: Dev-channel official-data offline fixtures
+        run: python3 podcast/tools/dev-channel-tools.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install Chromium for the real browser regressions
         run: npx --no-install playwright install chromium
@@ -63,6 +87,10 @@ jobs:
         working-directory: podcast/tests
       - name: Runtime manifest closure and manifest-only lane verification
         run: python3 podcast/tools/runtime-manifest.test.py
+      - name: R075 owner ruled ledger and deployed legacy byte parity
+        run: |
+          node --test podcast/tools/owner-ruled-card.test.mjs podcast/tools/mark-published.test.mjs
+          node --test --test-name-pattern='R075' podcast/tools/freeze-published-calls.test.mjs
       - name: Claude app deadline writer guard regression
         env:
           PODCAST_WORKSPACE_ROOT: ${{ runner.temp }}/p3-no-model-workspace
@@ -81,7 +109,25 @@ jobs:
           node --test podcast/tools/drive-session.test.mjs
           python3 podcast/tools/wait-drive-session.test.py
           python3 podcast/tools/receive-drive-drafts.test.py
+          python3 podcast/tools/discover-drive-deliveries.test.py
           python3 podcast/tools/drive-cycle.test.py
           python3 podcast/tools/install-drive-feed.test.py
       - name: P3 CI admission guards
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'
+
+  app-python313:
+    needs: fast
+    runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.1'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Dev-channel app Python 3.13 offline fixtures
+        run: python3 podcast/tools/dev-channel-tools.test.py

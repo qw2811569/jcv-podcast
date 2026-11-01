@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-01(Sun)",
+  "ua": "jcv-podcast-mirror/1.0",
+  "tests": [
+    {
+      "url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "status": 200,
+      "fetched_at": "2026-11-01T20:17:17.630992+08:00",
+      "bytes": 319798,
+      "request_form": {
+        "step": "9",
+        "filePath": "/home/html/nas/STR/",
+        "fileName": "627420261028M001.pdf",
+        "functionName": "t100sb02_1"
+      },
+      "sha256": "d41a4f03cc35d1f37a66888af43f970a32621fe6ad58df6ca185a01c493de383",
+      "pdf_header": "%PDF-"
+    },
+    {
+      "url": "https://mops.twse.com.tw/server-java/FileDownLoad",
+      "error": "HTTP Error 404: ",
+      "http_status": 404,
+      "request_form": {
+        "step": "9",
+        "filePath": "/home/html/nas/STR/",
+        "fileName": "627420261028M001.pdf",
+        "functionName": "t100sb02_1"
+      }
+    }
+  ]
+}

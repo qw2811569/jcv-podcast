@@ -80,6 +80,12 @@ def dependency_closure(root, seeds):
                 if target and target not in managed:targets.add(target)
         # Ignore comments: historical examples are not runtime dependencies.
         active='\n'.join(line for line in text.splitlines() if not line.lstrip().startswith(('#','//','*')))
+        # These are immutable Git blob addresses, transported as data rather than
+        # executed imports. The installer test verifies their pinned byte closure
+        # with no checkout/Git available; normal static imports above still apply.
+        material_planner=source=='podcast/tools/lib/drive-session/card-materials.mjs'
+        if material_planner:
+            active=re.sub(r'const REPO_TEMPLATE_ENTRIES = \{.*?\n\}', '', active, flags=re.S)
         for token in FILE.findall(active):
             # Runtime episode artifacts are not shipped source. Existing exact
             # resources still resolve; templates and absent generated files don't.
@@ -89,7 +95,7 @@ def dependency_closure(root, seeds):
                 if reference in exceptions or token in external or token.startswith(('/home/chenkuichen/app/test/', 'scripts/launch-', 'launch-', 'api/_lib/', 'ajv/')) or token=='scripts/publish-shared-research.mjs':external.add(reference)
                 else:unresolved.add(reference)
             if target:
-                if target=='deploy/vm-runtime-manifest.json' or target in managed or re.match(r'podcast/(?:ep[0-9]+/|review/)',target) or (source.endswith('/formal-reader.py') and Path(target).suffix not in CODE):external.add(target)
+                if target=='deploy/vm-runtime-manifest.json' or target in managed or re.match(r'podcast/(?:ep[0-9]+/|review/)',target) or ((source.endswith('/formal-reader.py') or material_planner) and Path(target).suffix not in CODE):external.add(target)
                 else:targets.add(target)
         for target in sorted(targets):
             edges.append({'from':source,'to':target});pending.append(target)

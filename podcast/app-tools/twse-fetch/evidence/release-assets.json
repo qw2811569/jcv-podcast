@@ -1,0 +1,41 @@
+{
+  "release_url": "https://github.com/qw2811569/jcv-podcast/releases/tag/codex72-official-evidence-20261101",
+  "assets": [
+    {
+      "name": "20261027-20261030.json.gz",
+      "bytes": 9740933,
+      "sha256": "378a74afd43ee335b4337ab7657117e93c67972d32114342cb4f00e2cb6c1007",
+      "url": "https://github.com/qw2811569/jcv-podcast/releases/download/codex72-official-evidence-20261101/20261027-20261030.json.gz"
+    },
+    {
+      "name": "final-official-raw.tar.gz",
+      "bytes": 5728719,
+      "sha256": "d661e5433f5799e7741edc4d84eb87c69d5e6fe65a8c1c41fccb02a75fecf39d",
+      "url": "https://github.com/qw2811569/jcv-podcast/releases/download/codex72-official-evidence-20261101/final-official-raw.tar.gz"
+    },
+    {
+      "name": "official-raw.tar.gz",
+      "bytes": 12436894,
+      "sha256": "c1f0c1ee6011d6ca060c2f09ea4dac6a2f6eec06fe295424faa4551d65acbeb4",
+      "url": "https://github.com/qw2811569/jcv-podcast/releases/download/codex72-official-evidence-20261101/official-raw.tar.gz"
+    },
+    {
+      "name": "r2-20261027-20261030.json.gz",
+      "bytes": 7753510,
+      "sha256": "1af19e27023beea7329d744387a9e1b69c3ae99952a7bc40c63367a5eca2adfb",
+      "url": "https://github.com/qw2811569/jcv-podcast/releases/download/codex72-official-evidence-20261101/r2-20261027-20261030.json.gz"
+    },
+    {
+      "name": "r2-official-raw.tar.gz",
+      "bytes": 4529765,
+      "sha256": "77162e97a4a806541c0d86432a8fe73506f326ee2669af8bb7d4dc4cfe37c3ff",
+      "url": "https://github.com/qw2811569/jcv-podcast/releases/download/codex72-official-evidence-20261101/r2-official-raw.tar.gz"
+    },
+    {
+      "name": "SHA256SUMS",
+      "bytes": 270,
+      "sha256": "e5a8419f2f41dec1b58a0074de84cef7f8408f236b9a434037a0a83c1d00bd0f",
+      "url": "https://github.com/qw2811569/jcv-podcast/releases/download/codex72-official-evidence-20261101/SHA256SUMS"
+    }
+  ]
+}

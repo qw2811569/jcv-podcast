@@ -171,7 +171,7 @@ test('週五隔離演練：上游卡關→退件→作者修訂→diff 審查→
   const writes = f.activity.remoteWrites
   const log = () => f.read('data/production-notify/log.jsonl').trim().split('\n').map(JSON.parse)
   const failed = log().at(-1)
-  assert.equal(failed.outcome, 'failed'); assert.equal(failed.status, 'DELIVERED'); assert.equal(failed.semantics, 'transport_accepted_not_read')
+  assert.equal(failed.outcome, 'failed'); assert.equal(failed.status, 'DELIVERED'); assert.equal(failed.semantics, 'transport_not_accepted_not_read')
   assert.match(failed.body, /https:\/\/www\.notion\.so\/drill-page/u)
   assert.equal(log().filter(r => r.lane === 'cards' && r.status === 'CARDS_VERIFIED').length, 1, 'ALREADY_VERIFIED 與 CARDS_VERIFIED 同一狀態，不重發')
 
@@ -296,7 +296,10 @@ test('通知：狀態改變才送、同狀態去重、運輸恢復後仍可重�
     transport: macosTransport({ env: { PODCAST_DISABLE_DESKTOP_ALERT: '1' }, run: () => assert.fail('停用時不得執行 osascript') }) })
   assert.equal(disabled.outcome, 'disabled')
   const thrown = await notifyLaneResult({ podcastDir: f.root, lane: 'delivery', result: { episode: 'ep56', status: 'DELIVERED', notion: { page_url: 'https://www.notion.so/x' } }, transport: async () => { throw Error('boom') } })
-  assert.equal(thrown.action, 'send_failed'); assert.match(thrown.body, /https:\/\/www\.notion\.so\/x/u)
+  assert.equal(thrown.action, 'held'); assert.equal(thrown.outcome, 'unknown')
+  const thrownLog = f.read('data/production-notify/log.jsonl').trim().split('\n').map(JSON.parse).at(-1)
+  assert.match(thrownLog.body, /https:\/\/www\.notion\.so\/x/u)
+  assert.doesNotMatch(JSON.stringify({ thrown, thrownLog }), /boom/u)
   assert.equal(classifyLaneResult('delivery', { episode: 'ep56', status: 'DELIVERED' }).next.includes('缺 Notion 網址'), true)
   assert.deepEqual(classifyLaneResult('cards', { episode: 'ep56', status: 'INPUT_BLOCKED', steps: [{ label: 'research-input-check', code: 1 }] }).missing, ['research-input-check 未過'])
   const cardBinding = classifyLaneResult('cards', { episode: 'ep57', status: 'INPUT_BLOCKED', input_errors: ['SHA 漂移 role=course_transfer_update'],
