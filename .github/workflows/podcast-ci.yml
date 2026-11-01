@@ -87,7 +87,7 @@ jobs:
           test_backtest_biaotai_q34 test_biaotai_issued_shares_mutation
           test_biaotai_official_fetcher_transport test_biaotai_flow_cache test_biaotai_policy_ledger
           test_fetch_us_market test_pre_spike_chip_study
-          test_public_release_context test_q2_provenance_parity
+          test_public_release_context test_ig_patrol test_q2_provenance_parity
           test_drive_receive_runtime
           test_scan_biaotai_quadrants test_scan_biaotai_returns
         working-directory: podcast/tests

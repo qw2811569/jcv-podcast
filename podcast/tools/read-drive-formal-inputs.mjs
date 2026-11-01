@@ -14,9 +14,10 @@ const target = path.resolve(values.out)
 if (fs.existsSync(target) || fs.existsSync(target.replace(/\.json$/, '') + '-transport.json')) throw Error('OUTPUT_EXISTS')
 fs.mkdirSync(path.dirname(target), { recursive: true })
 const reader = fs.readFileSync(new URL('./lib/drive-session/formal-reader.py', import.meta.url), 'utf8')
+const publicationReader = fs.readFileSync(new URL('./lib/drive-session/ig-patrol-reader.py', import.meta.url), 'utf8')
 const source = target + '.reader.py'
 const request = { episode: values.episode, air_date: values['air-date'], slot: values.slot, require_active: !values.historical }
-fs.writeFileSync(source, reader + '\nprint(json.dumps(collect(json.loads(' + JSON.stringify(JSON.stringify(request)) + ')),ensure_ascii=False))\n', { flag: 'wx', mode: 0o600 })
+fs.writeFileSync(source, reader + '\n' + publicationReader + '\nprint(json.dumps(add_ig_publication_bindings(collect(json.loads(' + JSON.stringify(JSON.stringify(request)) + '))),ensure_ascii=False))\n', { flag: 'wx', mode: 0o600 })
 if (!target.endsWith('.json')) throw Error('OUTPUT_MUST_END_JSON')
 const result = spawnSync(process.execPath, [path.resolve(values['bridge-exec']), target.slice(0, -5), source], { encoding: 'utf8', timeout: 195000, maxBuffer: 1024 * 1024 })
 if (result.status !== 0) throw Error('BRIDGE_TRANSPORT_FAILED_SEE_TRANSPORT_RECEIPT')
