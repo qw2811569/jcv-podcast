@@ -1,0 +1,200 @@
+{
+  "status": "FULL_WEEK",
+  "trading_dates": [
+    "2026-10-27(Tue)",
+    "2026-10-28(Wed)",
+    "2026-10-29(Thu)",
+    "2026-10-30(Fri)"
+  ],
+  "sources": [
+    {
+      "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261027&type=ALL&response=json",
+      "data_date": "2026-10-27",
+      "date_label": "2026-10-27(Tue)",
+      "fetched_at": "2026-11-02T02:47:11+08:00",
+      "sha256": "67f7e9b8726c1df6a4a7c12388fbf95c3d125e498edc5b65e740af1acb7834e9",
+      "bytes": 5469656,
+      "read_from": "mirror"
+    },
+    {
+      "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261027&selectType=ALLBUT0999&response=json",
+      "data_date": "2026-10-27",
+      "date_label": "2026-10-27(Tue)",
+      "fetched_at": "2026-11-02T02:47:12+08:00",
+      "sha256": "dc74e03fba88fe593a92304ad5f44b18f11935fe4f6b4a2f428c03e3b7b87c92",
+      "bytes": 193382,
+      "read_from": "mirror"
+    },
+    {
+      "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261028&type=ALL&response=json",
+      "data_date": "2026-10-28",
+      "date_label": "2026-10-28(Wed)",
+      "fetched_at": "2026-11-02T02:47:14+08:00",
+      "sha256": "746520b4761bd4a767b03cc450ed35f1724c281d6ee27e96b842ffd5ee932eec",
+      "bytes": 5483035,
+      "read_from": "mirror"
+    },
+    {
+      "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261028&selectType=ALLBUT0999&response=json",
+      "data_date": "2026-10-28",
+      "date_label": "2026-10-28(Wed)",
+      "fetched_at": "2026-11-02T02:47:15+08:00",
+      "sha256": "c7fce8537f2a8b3158b19e73b0d4328a28b2dc4401eb077b3f7ebe933c957610",
+      "bytes": 192293,
+      "read_from": "mirror"
+    },
+    {
+      "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261029&type=ALL&response=json",
+      "data_date": "2026-10-29",
+      "date_label": "2026-10-29(Thu)",
+      "fetched_at": "2026-11-02T02:47:18+08:00",
+      "sha256": "85dd7dc8f286639a0d9e73d7536a1ce69d8a35270c10bf15bea6c4f1fb6a044c",
+      "bytes": 5538231,
+      "read_from": "mirror"
+    },
+    {
+      "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261029&selectType=ALLBUT0999&response=json",
+      "data_date": "2026-10-29",
+      "date_label": "2026-10-29(Thu)",
+      "fetched_at": "2026-11-02T02:47:18+08:00",
+      "sha256": "c2112784bad3cde2f2902a221d14865560c16d073f0f7b502e62378c774e98fb",
+      "bytes": 188815,
+      "read_from": "mirror"
+    },
+    {
+      "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261030&type=ALL&response=json",
+      "data_date": "2026-10-30",
+      "date_label": "2026-10-30(Fri)",
+      "fetched_at": "2026-11-02T02:47:19+08:00",
+      "sha256": "68a12e54de140c321748053cbde1ca2a95de9d9effe3fe15b8e79da1fbe9da9f",
+      "bytes": 5527526,
+      "read_from": "mirror"
+    },
+    {
+      "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261030&selectType=ALLBUT0999&response=json",
+      "data_date": "2026-10-30",
+      "date_label": "2026-10-30(Fri)",
+      "fetched_at": "2026-11-02T02:47:20+08:00",
+      "sha256": "d8eebd106135044d2ac83dab5986128d0a66cda46b155beaa4fc19df27b33cda",
+      "bytes": 193966,
+      "read_from": "mirror"
+    }
+  ],
+  "missing_count": 46,
+  "rankings": {
+    "foreign": {
+      "buy_top10": 10,
+      "sell_top10": 10
+    },
+    "trust": {
+      "buy_top10": 10,
+      "sell_top10": 10
+    }
+  },
+  "files": [
+    {
+      "path": "twse/MI_INDEX-20261027.json",
+      "bytes": 5469656,
+      "sha256": "67f7e9b8726c1df6a4a7c12388fbf95c3d125e498edc5b65e740af1acb7834e9"
+    },
+    {
+      "path": "twse/MI_INDEX-20261027.json.meta.json",
+      "bytes": 544,
+      "sha256": "56f6fd2d2ec25dbf55cadcaac87df7a001bbd482489af09e924e0c1c8e027b9e"
+    },
+    {
+      "path": "twse/MI_INDEX-20261028.json",
+      "bytes": 5483035,
+      "sha256": "746520b4761bd4a767b03cc450ed35f1724c281d6ee27e96b842ffd5ee932eec"
+    },
+    {
+      "path": "twse/MI_INDEX-20261028.json.meta.json",
+      "bytes": 544,
+      "sha256": "88490f06dce01772c3d4bde55fcea70c839a20e747d5b33ca4240e3b7b376e6a"
+    },
+    {
+      "path": "twse/MI_INDEX-20261029.json",
+      "bytes": 5538231,
+      "sha256": "85dd7dc8f286639a0d9e73d7536a1ce69d8a35270c10bf15bea6c4f1fb6a044c"
+    },
+    {
+      "path": "twse/MI_INDEX-20261029.json.meta.json",
+      "bytes": 544,
+      "sha256": "61762694049105ec1758b6a594b4273c99089840dbd997af1fffbecb7913d201"
+    },
+    {
+      "path": "twse/MI_INDEX-20261030.json",
+      "bytes": 5527526,
+      "sha256": "68a12e54de140c321748053cbde1ca2a95de9d9effe3fe15b8e79da1fbe9da9f"
+    },
+    {
+      "path": "twse/MI_INDEX-20261030.json.meta.json",
+      "bytes": 544,
+      "sha256": "b9d13ce7f7e231d9b378b47cbb6cb858ea15d508b89eae85e9078700a4e8e438"
+    },
+    {
+      "path": "twse/T86-20261027.json",
+      "bytes": 193382,
+      "sha256": "dc74e03fba88fe593a92304ad5f44b18f11935fe4f6b4a2f428c03e3b7b87c92"
+    },
+    {
+      "path": "twse/T86-20261027.json.meta.json",
+      "bytes": 543,
+      "sha256": "9f405a0727cc153947e50769321bcda4a455426a2d15f0a77e933d8d8cd29d7b"
+    },
+    {
+      "path": "twse/T86-20261028.json",
+      "bytes": 192293,
+      "sha256": "c7fce8537f2a8b3158b19e73b0d4328a28b2dc4401eb077b3f7ebe933c957610"
+    },
+    {
+      "path": "twse/T86-20261028.json.meta.json",
+      "bytes": 543,
+      "sha256": "bcd87c68ce3dc2e8ad752a192381d7cae27adce25ba2db8bca4bc8aecadc79b6"
+    },
+    {
+      "path": "twse/T86-20261029.json",
+      "bytes": 188815,
+      "sha256": "c2112784bad3cde2f2902a221d14865560c16d073f0f7b502e62378c774e98fb"
+    },
+    {
+      "path": "twse/T86-20261029.json.meta.json",
+      "bytes": 543,
+      "sha256": "1817c0673960deea262c53b8186e0e8c840aec82e93e995e4e50550cf9ec0527"
+    },
+    {
+      "path": "twse/T86-20261030.json",
+      "bytes": 193966,
+      "sha256": "d8eebd106135044d2ac83dab5986128d0a66cda46b155beaa4fc19df27b33cda"
+    },
+    {
+      "path": "twse/T86-20261030.json.meta.json",
+      "bytes": 543,
+      "sha256": "071e4f9e244c2916194e34ac5d45496c9572e55357303c10d8baae37ca82996f"
+    },
+    {
+      "path": "weekly/2026-10-26/through-2026-10-30.json",
+      "bytes": 80151,
+      "sha256": "daf12a5d52aa3323964119b7977cad00ac76a22e9025effaa8b140bcf9a20d17"
+    },
+    {
+      "path": "weekly/2026-10-26/through-2026-10-30.json.meta.json",
+      "bytes": 3448,
+      "sha256": "8e77d644eae89994090c41ac6aebe7ce282451f285dc0067bc6b54a482bf48a4"
+    },
+    {
+      "path": "weekly/2026-10-26/through-2026-10-30.md",
+      "bytes": 13580,
+      "sha256": "d0c978343968be0320ac48bfe5e95577e88fcc7dd3192f71e23770b7f88906d8"
+    },
+    {
+      "path": "weekly/2026-10-26/through-2026-10-30.md.meta.json",
+      "bytes": 3448,
+      "sha256": "1fcf258134254d8006abca0d201948913f0ef6bbf85ac7c3dd37e374da606ddf"
+    }
+  ],
+  "tool_version": "1.1.0",
+  "tool_sha256": "3f84245940011991ca5d60a44406479e549a04ee81a3b2db5b7c2d9d0549acb2",
+  "verification": "官方單源內部備料；非發布雙證",
+  "week_basis": "2026-10-26(Mon)休市；四個交易日。上一完整週實跑，不代本週未到收盤。"
+}

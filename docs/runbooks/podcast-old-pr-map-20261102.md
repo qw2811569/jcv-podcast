@@ -48,7 +48,7 @@
 | [#54](https://github.com/qw2811569/jcv-podcast/pull/54) `67bb1787f0` | 可關單 | 是／2・10・0 | head為release祖先；12檔中2個exact、10個演進，feed安裝有Codex70完成收據。自然slot／版本pin缺口仍R10/W03，關舊source票不結自然驗收。 |
 | [#55](https://github.com/qw2811569/jcv-podcast/pull/55) `c02cfad89a` | 可關單 | 是／6・0・0 | head為release祖先，6檔blob全exact；scorecard-source schema／export／verify沿用。實際EP70開獎與週資料仍W05/W06。 |
 | [#70](https://github.com/qw2811569/jcv-podcast/pull/70) `70a4a32afa` | 仍需要 | 否／0・0・8 | 8份稽核／策略與歷史修復設計均未入release；R18/R19由策略與歷史owner接，patch WITHHELD不當可套用修復。 |
-| [#82](https://github.com/qw2811569/jcv-podcast/pull/82) `ade7dbe9bb` | 仍需要 | 否／0・0・27 | 27路徑未入release；研究skills包已交不代App安裝／env_check／PDF fallback，續R20/O04，由G8審。 |
+| [#82](https://github.com/qw2811569/jcv-podcast/pull/82) `ade7dbe9bb` | 仍需要 | 否／0・0・27 | 27路徑未入release；研究skills包已交不代App安裝／env_check／PDF fallback，續R20/O04，由G8審。 **R20後續裁定：原Claude 2026-11-02(Mon)03:37 指定由 [#92](https://github.com/qw2811569/jcv-podcast/pull/92) 取代，勿merge #82；#92 另走exact-SHA覆核／CI，O04仍本人手動安裝。** |
 
 ## Claude 決定前的核對
 
@@ -69,3 +69,5 @@ git ls-tree -r <head_sha>
 ```
 
 R23見[73項與P0/H2](podcast-legacy-73-v3-map-20261102.md)，R27見[雙slot前置](podcast-ci-slot-retry-preconditions-20261102.md)。本票未讀token、未改正式機／CI VM、未發Drive／Notion／IG。
+
+G8僅追加上述R20後續裁定與JSON的 `r20_followup`；G10原快照分類、31支差異計數、73項原狀態與9項歷史已驗均未改寫。裁定原件：https://github.com/qw2811569/jcv-podcast/pull/92#issuecomment-6562875206 。

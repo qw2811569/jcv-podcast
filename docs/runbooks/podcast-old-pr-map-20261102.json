@@ -977,7 +977,14 @@
         "podcast/skills/research-reports/.gitignore",
         "podcast/skills/research-reports/README.md",
         "podcast/skills/research-reports/build_zips.py"
-      ]
+      ],
+      "r20_followup": {
+        "recorded_at": "2026-11-02(Mon) 03:53:12 +0800",
+        "owner": "G8",
+        "replacement_pr": 92,
+        "decision": "PR82 is superseded by PR92; do not merge PR82. PR92 keeps its own exact-SHA review and CI gate. O04 remains manual install.",
+        "authority": "https://github.com/qw2811569/jcv-podcast/pull/92#issuecomment-6562875206"
+      }
     }
   ],
   "legacy_73": [

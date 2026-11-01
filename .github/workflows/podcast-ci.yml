@@ -70,8 +70,14 @@ jobs:
         run: |
           python3 podcast/tools/check-desktop-writer-sources.py
           python3 podcast/tools/check-desktop-writer-sources.test.py
+      - name: Research skill offline diagnostics and fallback contracts
+        run: |
+          python3 podcast/skills/research-reports/common/scripts/test_offline_render.py
+          python3 podcast/skills/research-reports/test_package.py
       - name: Dev-channel official-data offline fixtures
-        run: python3 podcast/tools/dev-channel-tools.test.py
+        run: |
+          python3 podcast/tools/dev-channel-tools.test.py
+          python3 podcast/tools/dev-channel-weekly.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install Chromium for the real browser regressions
         run: npx --no-install playwright install chromium
@@ -131,4 +137,6 @@ jobs:
         with:
           python-version: '3.13'
       - name: Dev-channel app Python 3.13 offline fixtures
-        run: python3 podcast/tools/dev-channel-tools.test.py
+        run: |
+          python3 podcast/tools/dev-channel-tools.test.py
+          python3 podcast/tools/dev-channel-weekly.test.py
