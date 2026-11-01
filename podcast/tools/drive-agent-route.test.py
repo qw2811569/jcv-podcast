@@ -16,6 +16,7 @@ def load(name, relative):
 reader = load('lane2_reader', 'lib/drive-session/formal-reader.py')
 wait = load('lane2_wait', 'wait-drive-session.py')
 cycle = load('lane2_cycle', 'drive-cycle.py')
+offline_methods = load('lane2_method_fixture', '../tests/fixtures/codex55-lane2/method-preflight.py').offline_methods
 sha = lambda raw: hashlib.sha256(raw).hexdigest()
 METHOD_SOURCES = json.loads(subprocess.check_output([
     'node', '--input-type=module', '-e',
@@ -283,11 +284,16 @@ def external_replay(root, with_cards=False):
     card_rows = [dict(r, folder_id=folder_ids[r['folder_path']]) for r in card_rows]
     rows = final['files'][:-1] + final['method_candidates'] + card_rows + final['files'][-1:]
     ids = {row['local_path']: row.get('file_id') or f'fixture-{i}' for i, row in enumerate(rows)}
+    with offline_methods(cycle, ready, {row['file_name']: ids[row['local_path']] for row in final['method_candidates']}):
+        ready = cycle.preflight_upload(ready)
+    methods = {row['file_name']: row for row in ready['method_plan']['methods']}
     trace = upload_events(ready, rows, ids, folders, card_rows)
     trace_path = source.parent / 'drive-events.json'; trace_path.write_text(json.dumps(trace))
     verified_files = [dict(local_path=r['local_path'], drive_id=ids[r['local_path']], bytes=r['bytes'],
                            sha256=r['sha256'], readback_sha256=r['sha256']) for r in final['files']]
-    verified_methods = [dict(file_name=r['file_name'], drive_id=ids[r['local_path']], bytes=r['bytes'],
+    verified_methods = [dict(file_name=r['file_name'], drive_id=ids[r['local_path']],
+                             file_id=methods[r['file_name']]['file_id'],
+                             before_sha256=methods[r['file_name']]['before_sha256'], bytes=r['bytes'],
                              sha256=r['sha256'], readback_sha256=r['sha256']) for r in final['method_candidates']]
     receipt = {'status': 'DONE', 'episode': ready['episode'], 'source_manifest_sha256': ready['manifest_sha256'],
                'final_manifest_path': str(final_path), 'final_manifest_sha256': sha(final_path.read_bytes()),
@@ -383,8 +389,9 @@ class ExternalEvents(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);ready,receipt,trace=external_replay(root,with_cards=True)
             path=root/'receipt.json';path.write_text(json.dumps(receipt))
-            cycle.execute_once(root/'state','2026-11-04-wed',{'date':'2026-11-04','slot':'wed'},
-                lambda:ready,lambda _:{'status':'STOPPED','receipt':str(path)})
+            with offline_methods(cycle, ready):
+                cycle.execute_once(root/'state','2026-11-04-wed',{'date':'2026-11-04','slot':'wed'},
+                    lambda:ready,lambda _:{'status':'STOPPED','receipt':str(path)})
             recovered=cycle.recover_readback(root/'state','2026-11-04-wed',path,sha(path.read_bytes()))
             self.assertEqual((recovered['status'],recovered['new_external_mutations'],recovered['models']),('DONE',0,0))
             meta=next(e for e in trace['events'] if e['tool']=='google_drive.get_file_metadata' and e['arguments']['fileId']==PACKET)
@@ -536,7 +543,8 @@ class ExternalEvents(unittest.TestCase):
             root = Path(tmp); ready, receipt, _ = external_replay(root)
             before = Path(ready['manifest']).read_bytes()
             def lost(_): raise TimeoutError('lost response')
-            result = cycle.execute_once(root / 'state', '2026-11-04-wed', {'date': '2026-11-04', 'slot': 'wed'}, lambda: ready, lost)
+            with offline_methods(cycle, ready):
+                result = cycle.execute_once(root / 'state', '2026-11-04-wed', {'date': '2026-11-04', 'slot': 'wed'}, lambda: ready, lost)
             self.assertEqual(result['status'], 'STOPPED')
             self.assertEqual(result.get('preparation'), ready)
             self.assertEqual(Path(ready['manifest']).read_bytes(), before)
@@ -562,7 +570,8 @@ class RecoveryAndProcesses(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready, receipt, trace, path = self.setup_replay(root)
             def lost(_): return {'status': 'STOPPED', 'receipt': str(path)}
-            cycle.execute_once(root / 'state', '2026-11-04-wed', {'date': '2026-11-04', 'slot': 'wed'}, lambda: ready, lost)
+            with offline_methods(cycle, ready):
+                cycle.execute_once(root / 'state', '2026-11-04-wed', {'date': '2026-11-04', 'slot': 'wed'}, lambda: ready, lost)
             state = root / 'state/2026-11-04-wed.json'; before = state.read_bytes()
             source_before = Path(ready['manifest']).read_bytes()
             partial = dict(receipt, status='STOPPED'); path.write_text(json.dumps(partial))
@@ -594,7 +603,8 @@ class RecoveryAndProcesses(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready, _, _, path = self.setup_replay(root)
             def timeout(_): raise TimeoutError('timeout is terminal')
-            cycle.execute_once(root / 'state', '2026-11-04-wed', {}, lambda: ready, timeout)
+            with offline_methods(cycle, ready):
+                cycle.execute_once(root / 'state', '2026-11-04-wed', {}, lambda: ready, timeout)
             state = root / 'state/2026-11-04-wed.json'; before = state.read_bytes()
             with self.assertRaisesRegex(ValueError, 'RECOVERY_UPLOAD_STAGE_REQUIRED'):
                 cycle.recover_readback(root / 'state', '2026-11-04-wed', path, sha(path.read_bytes()))
@@ -603,8 +613,9 @@ class RecoveryAndProcesses(unittest.TestCase):
     def test_upload_stopped_without_delivered_receipt_cannot_be_recovered(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready, _, _, path = self.setup_replay(root)
-            cycle.execute_once(root / 'state', '2026-11-04-wed', {}, lambda: ready,
-                               lambda _: {'status': 'STOPPED', 'reason': 'no delivered receipt'})
+            with offline_methods(cycle, ready):
+                cycle.execute_once(root / 'state', '2026-11-04-wed', {}, lambda: ready,
+                                   lambda _: {'status': 'STOPPED', 'reason': 'no delivered receipt'})
             state = root / 'state/2026-11-04-wed.json'; before = state.read_bytes()
             with self.assertRaisesRegex(ValueError, 'RECOVERY_UPLOAD_STAGE_REQUIRED'):
                 cycle.recover_readback(root / 'state', '2026-11-04-wed', path, sha(path.read_bytes()))
