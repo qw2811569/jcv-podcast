@@ -1,7 +1,7 @@
 """Offline synthetic normal-route and Apps replay tests; no production or Drive access."""
 import sys
 sys.dont_write_bytecode = True
-import base64, contextlib, datetime, hashlib, importlib.util, io, json, subprocess, tempfile, time, unittest
+import base64, contextlib, datetime, hashlib, importlib.util, io, json, os, subprocess, tempfile, time, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -17,7 +17,11 @@ reader = load('lane2_reader', 'lib/drive-session/formal-reader.py')
 wait = load('lane2_wait', 'wait-drive-session.py')
 cycle = load('lane2_cycle', 'drive-cycle.py')
 sha = lambda raw: hashlib.sha256(raw).hexdigest()
-METHODS = sorted(reader.METHOD_FILES)
+METHOD_SOURCES = json.loads(subprocess.check_output([
+    'node', '--input-type=module', '-e',
+    "import { METHOD_SOURCES } from './podcast/tools/prepare-drive-session.mjs'; "
+    'console.log(JSON.stringify(METHOD_SOURCES))',
+], cwd=TOOLS.parents[1], text=True))
 
 
 def source_tree(root, episode='ep69', date='2026-11-04', slot='wed'):
@@ -42,7 +46,11 @@ def source_tree(root, episode='ep69', date='2026-11-04', slot='wed'):
             put(f'{episode}/{name}', {'episode': episode})
         for name in ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']:
             put(f'ep68/{name}', {'episode': 'ep68', 'provenance': 'SYNTHETIC'})
-    for name in METHODS: put('methods/' + name, b'SYNTHETIC offline method\n')
+    for relative in METHOD_SOURCES:
+        # Reuse the stamped app inputs, as drive-session.test.mjs does.
+        raw = ((TOOLS.parent / relative).read_bytes() if relative.startswith('method/')
+               else b'SYNTHETIC offline method\n')
+        put('methods/' + relative, raw)
     return entry
 
 
@@ -84,7 +92,15 @@ def run_wait(root, episode='ep69', date='2026-11-04', slot='wed', timeout=False,
             Path(command[command.index('--out') + 1]).write_text(json.dumps(snapshot))
             return subprocess.CompletedProcess(command, 0, b'OFFLINE_BRIDGE_SEAM\n', b'')
         trace.append('builder')
-        return subprocess.run(command, **kwargs)
+        result = subprocess.run(command, **kwargs)
+        if result.returncode:
+            # Retain the actual child failure before TemporaryDirectory removes it.
+            evidence = Path(os.environ.get('JCV_TEST_FAILURE_DIR', TOOLS.parents[1] / '.tmp/test-failures'))
+            evidence.mkdir(parents=True, exist_ok=True)
+            prefix = evidence / str(time.time_ns())
+            prefix.with_suffix('.stdout').write_bytes(result.stdout)
+            prefix.with_suffix('.stderr').write_bytes(result.stderr)
+        return result
     args = ['--bridge-exec', str(root / 'unused-bridge'), '--root', str(root / 'runs'),
             '--method-root', str(root / 'methods'), '--episode', 'auto', '--air-date', date, '--slot', slot]
     with contextlib.redirect_stdout(io.StringIO()):
@@ -139,7 +155,9 @@ class NormalRoute(unittest.TestCase):
                 manifest = json.loads(Path(pointer['manifest']).read_text())
                 packet = json.loads(Path(manifest['files'][-1]['local_path']).read_text())
                 self.assertEqual(packet, {'episode': episode, 'air_date': date, 'slot': slot, 'data_as_of': date, 'phase': 'writing'})
-                self.assertEqual(len(manifest['method_candidates']), 5)
+                names = {row['file_name'] for row in manifest['method_candidates']}
+                self.assertEqual(names, {Path(relative).name for relative in METHOD_SOURCES})
+                self.assertTrue({'app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md'} <= names)
                 self.assertEqual((root / 'episode-registry.json').read_bytes(), registry)
                 note = Path(manifest['files'][-2]['local_path']).read_text()
                 if slot == 'fri':
