@@ -1,4 +1,4 @@
-import { igShortcode, publicationDigest } from './instagram-publication.mjs'
+import { igShortcode, publicationDigest, verifyPublicationEvidence } from './instagram-publication.mjs'
 // R075 的 Claude app 原卡入帳；不宣稱舊 scanner／事前契約曾通過。
 import fs from 'node:fs'
 import path from 'node:path'
@@ -450,27 +450,80 @@ function verifyPublicationMetadata(snapshot) {
 }
 
 // Store the append intent before replacing either mutable file. A partial write fails
-// verification rather than admitting a shortened chain; the intent retains both bytes.
-export function appendOwnerRuledPublication(root, snapshot) {
+// verification until the exact intent/history pair can finish the pending snapshot.
+export function appendOwnerRuledPublication(root, snapshot, evidenceFiles) {
   const file = path.join(root, 'tools/biaotai-history.json')
   const history = json(file)
   const rows = history.owner_ruled_publications ?? []
   const prior = rows.filter(row => row.episode === snapshot.episode)
   const versions = snapshot.published_versions
   requireThat(prior.length === versions.length - 1, 'owner-ruled-card history 只能追加下一版')
+  requireThat(Array.isArray(evidenceFiles) && evidenceFiles.length > 0, '缺 publication-evidence 原件')
+  for (const ref of evidenceFiles) {
+    const target = path.join(root, ref.path)
+    requireThat(target.startsWith(path.join(root, snapshot.episode.toLowerCase(), 'publication-evidence/'))
+      && !ref.path.split('/').includes('..') && ref.data.length === ref.bytes && sha(ref.data) === ref.sha256, 'publication-evidence 寫入原件不符')
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    if (fs.existsSync(target)) requireThat(regular(root, ref.path).equals(ref.data), 'publication-evidence 已存在且不同')
+    else fs.writeFileSync(target, ref.data, { flag: 'wx' })
+  }
+  const evidence = evidenceFiles.map(({ data, ...ref }) => ref)
+  verifyPublicationEvidence(root, evidence, versions.at(-1).proof.receipt_sha256)
   rows.push({ episode: snapshot.episode, version: versions.length,
     published_versions_sha256: publicationDigest(versions), receipt_sha256: versions.at(-1).proof.receipt_sha256,
-    previous_sha256: prior.length ? publicationDigest(prior.at(-1)) : null })
+    evidence, previous_sha256: prior.length ? publicationDigest(prior.at(-1)) : null })
   history.owner_ruled_publications = rows
   const ep = snapshot.episode.toLowerCase()
   const directory = path.join(root, ep, '.owner-ruled-publications')
   fs.mkdirSync(directory, { recursive: true })
   const intent = path.join(directory, `v${versions.length}.json`)
-  fs.writeFileSync(intent, encode({ snapshot, history }), { flag: 'wx' })
+  fs.writeFileSync(intent, encode({ snapshot, history, previous_snapshot_sha256: sha(regular(root, `${ep}/published-calls.json`)) }), { flag: 'wx' })
   for (const [target, value] of [[file, history], [path.join(root, ep, 'published-calls.json'), snapshot]]) {
     const temporary = `${target}.${process.pid}.tmp`
     fs.writeFileSync(temporary, encode(value), { flag: 'wx' })
     fs.renameSync(temporary, target)
+  }
+  fs.renameSync(intent, intent.replace(/\.json$/u, '.completed.json'))
+}
+
+// Recover only our exact durable transaction; arbitrary drift is never overwritten.
+export function resumeOwnerRuledPublication(root, episode) {
+  const ep = episodeId(episode)
+  const directory = path.join(root, ep, '.owner-ruled-publications')
+  if (!fs.existsSync(directory)) return
+  const intents = fs.readdirSync(directory).filter(name => /^v[1-9]\d*\.json$/u.test(name)).sort((a, b) => Number(a.slice(1, -5)) - Number(b.slice(1, -5)))
+  const historyFile = path.join(root, 'tools/biaotai-history.json')
+  const snapshotFile = path.join(root, ep, 'published-calls.json')
+  for (const name of intents) {
+    const intent = json(path.join(directory, name))
+    const snapshot = json(snapshotFile)
+    const expectedRows = intent.history.owner_ruled_publications.filter(row => row.episode === ep.toUpperCase())
+    const row = expectedRows.at(-1)
+    const actualRows = (json(historyFile).owner_ruled_publications ?? []).filter(r => r.episode === ep.toUpperCase())
+    const completed = path.join(directory, name.replace(/\.json$/u, '.completed.json'))
+    if ((snapshot.published_versions?.length ?? 0) >= row.version) {
+      requireThat(publicationDigest(snapshot.published_versions.slice(0, row.version)) === row.published_versions_sha256
+        && isDeepStrictEqual(actualRows[row.version - 1], row), 'owner-ruled-card intent 已寫版本與 history 不符')
+      fs.renameSync(path.join(directory, name), completed)
+      continue
+    }
+    const actual = actualRows.find(r => r.version === row.version)
+    if (!actual) continue // history not committed: no partial snapshot to repair.
+    requireThat(intent.snapshot.episode === ep.toUpperCase() && isDeepStrictEqual(actualRows, expectedRows)
+      && isDeepStrictEqual(actual, row) && sha(fs.readFileSync(snapshotFile)) === intent.previous_snapshot_sha256,
+      'owner-ruled-card intent／history／舊 snapshot 不一致，不能接續')
+    verifyPublicationMetadata(snapshot)
+    verifyPublicationMetadata(intent.snapshot)
+    requireThat(frozenSnapshotSha(intent.snapshot) === frozenSnapshotSha(snapshot)
+      && intent.snapshot.published_versions.length === snapshot.published_versions.length + 1
+      && isDeepStrictEqual(intent.snapshot.published_versions.slice(0, -1), snapshot.published_versions),
+      'owner-ruled-card intent 不得改凍結母體或既有版本')
+    requireThat(publicationDigest(intent.snapshot.published_versions) === row.published_versions_sha256, 'intent 發布 digest 不符')
+    verifyPublicationEvidence(root, row.evidence, row.receipt_sha256)
+    const temporary = `${snapshotFile}.${process.pid}.resume.tmp`
+    fs.writeFileSync(temporary, encode(intent.snapshot), { flag: 'wx' })
+    fs.renameSync(temporary, snapshotFile)
+    fs.renameSync(path.join(directory, name), completed)
   }
 }
 
@@ -483,6 +536,7 @@ export function verifyOwnerRuledCard(root, args) {
   const ep = episodeId(args[0])
   const source = option(args, '--source')
   requireThat(source === MODE, '須明示 --source owner-ruled-card')
+  resumeOwnerRuledPublication(root, ep)
   const snapshot = json(path.join(root, ep, 'published-calls.json'))
   requireThat(snapshot.source === MODE && snapshot.owner_ruling_id === 'R075' && snapshot.episode === ep.toUpperCase(), '本人裁示模式身分不符')
   requireThat([`${ep}/${MODE}/card.html`, `${ep}/${MODE}/card.png`].includes(snapshot.card_source), 'card_source 必須綁本集封存原卡')
@@ -529,6 +583,7 @@ export function verifyOwnerRuledCard(root, args) {
   requireThat(publicationHistory.length === snapshot.published_versions.length, 'owner-ruled-card history 發布版本鏈長度不符')
   for (const [i, row] of publicationHistory.entries()) {
     const versions = snapshot.published_versions.slice(0, i + 1)
+    verifyPublicationEvidence(root, row.evidence, row.receipt_sha256)
     requireThat(row.version === i + 1 && row.published_versions_sha256 === publicationDigest(versions)
       && row.receipt_sha256 === versions[i].proof.receipt_sha256
       && row.previous_sha256 === (i ? publicationDigest(publicationHistory[i - 1]) : null), 'owner-ruled-card history 發布版本 digest 鏈不符')

@@ -31,11 +31,15 @@ if (!fs.existsSync(snapPath)) {
   console.error(`找不到 ${epArg}/published-calls.json`)
   process.exit(2)
 }
-const snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
+let snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
+if (snap.source === 'owner-ruled-card' && process.argv.includes('--status')) {
+  console.log(JSON.stringify({ episode: snap.episode, published_versions: snap.published_versions ?? [] }, null, 2))
+  process.exit(0)
+}
 if (snap.source === 'owner-ruled-card') {
   try {
     const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
-    verifyOwnerRuledCard(podcastDir, [epArg, '--source', 'owner-ruled-card'])
+    snap = verifyOwnerRuledCard(podcastDir, [epArg, '--source', 'owner-ruled-card'])
     if (!(snap.published_versions?.length > 0)) throw new Error('尚未以 --content-receipt 蓋章')
     const index = process.argv.indexOf('--version')
     const version = index < 0 ? snap.published_versions.at(-1) : snap.published_versions.find(v => v.version === Number(process.argv[index + 1]))

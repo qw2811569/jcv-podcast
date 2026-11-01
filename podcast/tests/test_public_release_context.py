@@ -44,15 +44,24 @@ class PublicReleaseContextTest(unittest.TestCase):
             "publication_date": "2026-09-19", "recorded_at": "2026-09-20T01:00:00Z",
         }))
 
-    def test_confirmation_url_delimiters_are_not_silently_stripped(self):
+    def test_non_owner_confirmations_exact_eb02e2c5_golden_parity(self):
+        golden = json.loads((MODULE_PATH.parent / "fixtures/public-release-context-legacy.json").read_text())
+        self.assertEqual(golden["baseline"], "eb02e2c5")
         file = self.root / "ep56/publication-confirmations/owner.json"
         row = json.loads(file.read_text())
-        for suffix in ("?img_index=1", "?", "#", ";", ";params"):
-            row["published_url"] = "https://www.instagram.com/p/DdhJLLLI7Nu/" + suffix
-            file.write_text(json.dumps(row))
-            posts, gaps = MODULE.confirmed_ig_urls(self.root, "2026-09-25")
-            self.assertEqual(posts, [])
-            self.assertTrue(any("貼文網址" in gap["reason"] for gap in gaps))
+        for case in golden["cases"]:
+            with self.subTest(url=case["url"]):
+                row["published_url"] = case["url"]
+                file.write_text(json.dumps(row))
+                actual = MODULE.confirmed_ig_urls(self.root, "2026-09-25")
+                self.assertEqual(json.loads(json.dumps(actual)), case["expected"])
+                pages = {
+                    MODULE.IG_PROFILE: b'<meta property="og:url" content="https://www.instagram.com/jiucaivoice/" />',
+                    "https://www.instagram.com/p/DdhJLLLI7Nu/": b'<meta property="og:url" content="https://www.instagram.com/jiucaivoice/p/DdhJLLLI7Nu/" /><meta property="og:title" content="JiuCai on Instagram: &quot;Public view.&quot;" />',
+                }
+                context = MODULE.build_context(self.root, "ep58", rss_bytes=rss(), fetcher=lambda u: pages[u])
+                self.assertEqual(context, case["expected_context"])
+
 
     def test_reads_prior_public_podcast_and_known_ig_without_current_episode_lookahead(self):
         pages = {
@@ -375,6 +384,64 @@ class IGPublicationReadbackTest(unittest.TestCase):
                 MODULE.verify_ig_publication(url, self.FROZEN, fetcher=forbidden)
         with self.assertRaises(ValueError):
             MODULE.verify_ig_publication(self.URL, "2026-10-31T11:00:00", fetcher=forbidden)
+
+
+class IGLiveEvidenceTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.url = "https://www.instagram.com/p/LiveFixture/"
+        self.image_url = "https://fixture.cdninstagram.com/slide.jpg"
+        self.node = {"code": "LiveFixture", "taken_at": 1793024245, "user": {"username": "jiucaivoice"},
+                     "carousel_media": [{"image_versions2": {"candidates": [{"url": self.image_url}]}}]}
+        self.requests = []
+
+    def fetch(self, url):
+        self.requests.append(url)
+        page = ('<meta property="og:url" content="https://www.instagram.com/jiucaivoice/p/LiveFixture/" />'
+                + '<script type="application/json">' + json.dumps(self.node) + '</script>').encode()
+        return {"status": 200, "final_url": url, "fetched_at": "2026-11-01T00:00:00Z",
+                "body": b"\xff\xd8synthetic-test-image" if url == self.image_url else page}
+
+    def test_live_fetch_records_status_urls_times_raw_body_sha_and_all_slides(self):
+        result = MODULE.fetch_ig_evidence(self.url, "2026-11-01T00:00:00Z", self.root, self.fetch)
+        self.assertEqual(self.requests, [self.url, self.image_url])
+        self.assertEqual(result["posted_at"], "2026-10-26T14:17:25+00:00")
+        for ref in [result["public_page"], *result["slides"]]:
+            raw = (self.root / ref["path"]).read_bytes()
+            self.assertEqual(ref["bytes"], len(raw))
+            self.assertEqual(ref["sha256"], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(ref["http_status"], 200)
+            self.assertTrue(ref["final_url"].startswith("https://"))
+        self.assertEqual(json.loads((self.root / "fetch-receipt.json").read_text()), result)
+
+    def test_live_failure_does_not_accept_saved_page(self):
+        (self.root / "page.html").write_text("archived prior successful page")
+        for status in [429, 404]:
+            with self.subTest(status=status), self.assertRaises(ValueError):
+                MODULE.fetch_ig_evidence(self.url, "2026-11-01T00:00:00Z", self.root,
+                    lambda u: {**self.fetch(u), "status": status})
+        self.assertFalse((self.root / "fetch-receipt.json").exists())
+
+    def test_live_wrong_owner_and_image_response_fail(self):
+        self.node["user"]["username"] = "foreign"
+        with self.assertRaises(ValueError):
+            MODULE.fetch_ig_evidence(self.url, "2026-11-01T00:00:00Z", self.root, self.fetch)
+        self.node["user"]["username"] = "jiucaivoice"
+        with self.assertRaises(ValueError):
+            MODULE.fetch_ig_evidence(self.url, "2026-11-01T00:00:00Z", self.root,
+                lambda u: {**self.fetch(u), "body": b"login wall"} if u == self.image_url else self.fetch(u))
+
+    def test_owner_cli_forbids_html_file_even_when_file_exists(self):
+        import subprocess
+        (self.root / "page.html").write_text("saved")
+        result = subprocess.run(["python3", str(MODULE_PATH), "--fetch-ig-evidence", self.url,
+            "--frozen-at", "2026-11-01T00:00:00Z", "--evidence-dir", str(self.root),
+            "--html-file", str(self.root / "page.html")], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("BLOCK: owner-ruled-card live IG", result.stderr)
+        self.assertIn("forbids --html-file", result.stderr)
 
 
 if __name__ == "__main__":

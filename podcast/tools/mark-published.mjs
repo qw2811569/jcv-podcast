@@ -46,7 +46,8 @@ let contentProof
 if (ownerRuled) {
   try {
     const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
-    verifyOwnerRuledCard(podcastDir, [epArg, '--source', 'owner-ruled-card'])
+    snap = verifyOwnerRuledCard(podcastDir, [epArg, '--source', 'owner-ruled-card'])
+    if (!url || url.startsWith('--')) throw new Error('缺 --url')
     igShortcode(url)
     const receiptIdx = args.indexOf('--content-receipt')
     if (receiptIdx !== args.lastIndexOf('--content-receipt')) throw new Error('--content-receipt 必須唯一')
@@ -110,7 +111,7 @@ versions.push({
   ...(ownerRuled ? ownerPublicationTiming(snap, contentProof.posted_at, contentProof.first_observation_session) : {}),
   proof: ownerRuled ? {
     type: 'url_verified', receipt_sha256: contentProof.receipt_sha256, method: contentProof.method, calendar_sha256: contentProof.calendar_sha256,
-    verified_at: new Date().toISOString(), note: '內容收據已核 og:url、JSON owner、原圖 SHA、EP 與全名單；時間依 R075 僅記錄。',
+    verified_at: new Date().toISOString(), note: '現抓 IG 已核 og:url、JSON owner、taken_at；Codex／Claude 雙讀綁同批原圖 SHA、EP 與全名單；時間依 R075 僅記錄。',
   } : {
     type: url ? 'url_claimed' : 'local_seal',
     note: url
@@ -129,7 +130,7 @@ snap.scored_population_union = union
 
 const resolvedPublication=hasFridayCopy(podcastDir,epArg)?resolveFridayCopy({podcastDir,episodeArg:epArg}):null
 if (ownerRuled) {
-  try { appendOwnerRuledPublication(podcastDir, snap) }
+  try { appendOwnerRuledPublication(podcastDir, snap, contentProof.evidence_files) }
   catch (error) { console.error(`BLOCK: owner-ruled-card 發布交易未完成：${error.message}；保留 intent 供還原`); process.exit(1) }
 }
 else if(resolvedPublication?.reselection)appendR066Publication({podcastDir,effective:resolvedPublication,snapshot:snap})

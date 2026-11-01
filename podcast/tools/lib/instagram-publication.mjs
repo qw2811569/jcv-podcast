@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
@@ -24,6 +25,7 @@ export function verifyContentReceipt(podcastDir, snapshot, url, file) {
   const receipt = JSON.parse(bytes)
   requireThat(receipt.shortcode === shortcode && receipt.canonical_url === `https://www.instagram.com/jiucaivoice/p/${shortcode}/`
     && igShortcode(receipt.canonical_url) === shortcode && receipt.owner?.username === 'jiucaivoice', '收據 og:url／JSON owner／shortcode 不符 @jiucaivoice')
+  requireThat(receipt.schema_version === 'owner-ig-content-receipt/v2', '須使用雙模型 content receipt v2')
   requireThat(receipt.episode_label === snapshot.episode && /^(?:codex|claude):.+$/u.test(receipt.visual_read_by ?? ''), '收據 EP 標籤或讀圖方式不符')
   requireThat(typeof receipt.method === 'string' && receipt.method.trim(), '收據缺 method')
   const canonicalCalls = calls => calls.map(({ code, name, quadrant }) => ({ code, name, quadrant })).sort((a, b) => a.code.localeCompare(b.code))
@@ -38,15 +40,20 @@ export function verifyContentReceipt(podcastDir, snapshot, url, file) {
   }
   requireThat(Array.isArray(receipt.slides) && receipt.slides.length > 0 && new Set(receipt.slides.map(s => s.path)).size === receipt.slides.length, '收據缺唯一投影片圖檔')
   receipt.slides.forEach(checkFile)
+  requireThat(Array.isArray(receipt.independent_reads) && receipt.independent_reads.length === 2, '須兩份獨立讀圖結果')
+  const reads = receipt.independent_reads.map(ref => JSON.parse(fs.readFileSync(checkFile(ref))))
+  requireThat(reads.filter(r => /^codex:.+$/u.test(r.visual_read_by ?? '')).length === 1
+    && reads.filter(r => /^claude:.+$/u.test(r.visual_read_by ?? '')).length === 1, '讀圖須為 codex 與 claude 兩個家族')
+  const slidePins = slides => slides.map(({ bytes, sha256 }, i) => ({ index: i + 1, bytes, sha256 }))
+  for (const read of reads) {
+    requireThat(read.schema === 'ig-independent-visual-read/v1' && read.shortcode === shortcode
+      && read.episode === snapshot.episode.toLowerCase() && read.episode_label === snapshot.episode, '獨立讀圖 EP／shortcode 不符')
+    requireThat(Array.isArray(read.roster) && isDeepStrictEqual(canonicalCalls(read.roster), canonicalCalls(snapshot.calls)), '獨立讀圖名單不符凍結 calls')
+    requireThat(Array.isArray(read.slides) && isDeepStrictEqual(slidePins(read.slides), slidePins(receipt.slides)), '獨立讀圖未綁同批投影片 SHA')
+  }
   const page = checkFile(receipt.public_page)
-  // Reuse the Python og:url + embedded JSON owner/taken_at parser over archived public bytes.
-  const result = spawnSync('python3', [path.join(podcastDir, 'tools/public-release-context.py'), '--verify-ig-url', url,
-    '--frozen-at', snapshot.recorded_at, '--html-file', page], { encoding: 'utf8', timeout: 15_000, maxBuffer: 1024 * 1024 })
-  requireThat(!result.error && result.status === 0, `收據公開頁核對失敗：${result.stderr || result.error?.message}`)
-  const verified = JSON.parse(result.stdout)
-  requireThat(verified.slide_count === receipt.slides.length, '收據投影片數與公開頁不同或公開頁缺數量')
   requireThat(typeof receipt.posted_at === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/u.test(receipt.posted_at)
-    && Date.parse(receipt.posted_at) === Date.parse(verified.published_at) && Date.parse(receipt.posted_at) <= Date.now(), '收據貼文時間與公開頁不符或在未來')
+    && Number.isFinite(Date.parse(receipt.posted_at)) && Date.parse(receipt.posted_at) <= Date.now(), '收據貼文時間非法或在未來')
   requireThat(receipt.trading_calendar?.source === 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule', '收據缺官方交易日曆 source')
   const calendar = parseResearchMainlineTradingCalendar(fs.readFileSync(checkFile(receipt.trading_calendar)))
   let first = snapshot.window.start
@@ -56,6 +63,60 @@ export function verifyContentReceipt(podcastDir, snapshot, url, file) {
     first = day.toISOString().slice(0, 10)
     requireThat(first <= snapshot.window.end, '觀察窗無交易日')
   }
-  return { receipt_sha256: sha(bytes), method: receipt.method, posted_at: verified.published_at,
-    first_observation_session: first, calendar_sha256: calendar.sha256 }
+  // The archived receipt supplies the two human/model reads, never live publication proof.
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'owner-ig-live-'))
+  try {
+    const fetched = spawnSync('python3', [path.join(podcastDir, 'tools/public-release-context.py'),
+      '--fetch-ig-evidence', url, '--frozen-at', snapshot.recorded_at, '--evidence-dir', temp],
+    { encoding: 'utf8', timeout: 150_000, maxBuffer: 2 * 1024 * 1024 })
+    requireThat(!fetched.error && fetched.status === 0, `現抓 IG 失敗：${fetched.stderr || fetched.error?.message}`)
+    const live = JSON.parse(fetched.stdout)
+    requireThat(live.schema === 'ig-live-fetch/v1' && live.shortcode === shortcode && live.owner?.username === 'jiucaivoice'
+      && live.canonical_url === receipt.canonical_url && Date.parse(live.posted_at) === Date.parse(receipt.posted_at), '現抓 IG owner／shortcode／taken_at 不符')
+    requireThat(isDeepStrictEqual(slidePins(live.slides), slidePins(receipt.slides)), '現抓投影片 SHA 與兩份讀圖不是同批；不得放寬比對')
+    const directory = `${snapshot.episode.toLowerCase()}/publication-evidence/${shortcode}/v${(snapshot.published_versions?.length ?? 0) + 1}`
+    const evidence = []
+    const add = (name, data) => {
+      const ref = { path: `${directory}/${name}`, bytes: data.length, sha256: sha(data) }
+      evidence.push({ ...ref, data })
+      return ref
+    }
+    add('content-receipt.json', bytes)
+    receipt.independent_reads.forEach((ref, i) => add(`visual-read-${i + 1}.json`, fs.readFileSync(checkFile(ref))))
+    add('calendar.json', fs.readFileSync(checkFile(receipt.trading_calendar)))
+    add('input-page.html', fs.readFileSync(page))
+    receipt.slides.forEach((ref, i) => add(`input-slide-${i + 1}.jpg`, fs.readFileSync(checkFile(ref))))
+    const liveRefs = [live.public_page, ...live.slides]
+    for (const ref of liveRefs) {
+      requireThat(ref.path === 'page.html' || /^slide-[1-9]\d*\.jpg$/u.test(ref.path), '現抓檔案 path 非法')
+      const data = fs.readFileSync(path.join(temp, ref.path))
+      requireThat(ref.http_status === 200 && Number.isFinite(Date.parse(ref.fetched_at)) && Date.parse(ref.fetched_at) <= Date.now()
+        && data.length === ref.bytes && sha(data) === ref.sha256, '現抓原件 HTTP／時間／bytes／SHA 不符')
+      add(ref.path, data)
+    }
+    const fetchReceipt = add('fetch-receipt.json', fs.readFileSync(path.join(temp, 'fetch-receipt.json')))
+    const sealed = Buffer.from(`${JSON.stringify({ schema: 'owner-ig-publication-evidence/v2',
+      content_receipt_sha256: sha(bytes), independent_reads: receipt.independent_reads.map(r => r.sha256),
+      fetch_receipt_sha256: fetchReceipt.sha256, live }, null, 2)}\n`)
+    add('receipt.json', sealed)
+    return { receipt_sha256: sha(sealed), method: 'live-ig-fetch+codex-claude-visual-sha/v2', posted_at: live.posted_at,
+      first_observation_session: first, calendar_sha256: calendar.sha256,
+      evidence: evidence.map(({ data, ...ref }) => ref), evidence_files: evidence }
+  } finally { fs.rmSync(temp, { recursive: true, force: true }) }
+}
+
+export function verifyPublicationEvidence(root, refs, receiptSha) {
+  requireThat(Array.isArray(refs) && refs.length >= 8, '缺 publication-evidence 檔案清單')
+  const seen = new Set()
+  for (const ref of refs) {
+    requireThat(typeof ref.path === 'string' && !ref.path.split('/').some(p => p === '..' || p === '')
+      && /^ep[1-9]\d*\/publication-evidence\//u.test(ref.path) && !seen.has(ref.path), 'publication-evidence path 非法或重複')
+    seen.add(ref.path)
+    const target = path.resolve(root, ref.path)
+    requireThat(target.startsWith(`${path.resolve(root)}/`) && !fs.lstatSync(target).isSymbolicLink()
+      && fs.statSync(target).isFile(), 'publication-evidence 非一般檔案')
+    const data = fs.readFileSync(target)
+    requireThat(data.length === ref.bytes && sha(data) === ref.sha256, `publication-evidence bytes／SHA 不符 ${ref.path}`)
+  }
+  requireThat(refs.some(ref => ref.path.endsWith('/receipt.json') && ref.sha256 === receiptSha), 'publication-evidence 缺 proof 收據')
 }

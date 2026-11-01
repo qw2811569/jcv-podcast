@@ -6,6 +6,8 @@ An unavailable public site is reported as a gap and never blocks the script.
 """
 
 import argparse
+import base64
+import subprocess
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import html
@@ -27,7 +29,7 @@ RSS_URL = "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4"
 IG_PROFILE = "https://www.instagram.com/jiucaivoice/"
 TAIPEI = ZoneInfo("Asia/Taipei")
 EPISODE_TITLE = re.compile(r"^EP\.?\s*(\d+)\s*[｜|:：–-]", re.I)
-IG_POST_PATH = re.compile(r"^/(?:jiucaivoice/)?p/([A-Za-z0-9_-]+)/?$")
+IG_POST_PATH = re.compile(r"^/p/([A-Za-z0-9_-]+)/?$")
 OG_URL = re.compile(r'<meta\s+property="og:url"\s+content="([^"]+)"', re.I)
 OG_TITLE = re.compile(r'<meta\s+property="og:title"\s+content="([^"]+)"', re.I)
 OG_DESCRIPTION = re.compile(r'<meta\s+property="og:description"\s+content="([^"]+)"', re.I)
@@ -146,11 +148,12 @@ def ig_published_date(page):
 
 def ig_post_shortcode(url):
     parsed = urlparse(url)
-    match = IG_POST_PATH.fullmatch(parsed.path)
+    owner_path = parsed.path.removeprefix("/jiucaivoice")
+    match = IG_POST_PATH.fullmatch(owner_path)
     if (parsed.scheme != "https" or parsed.netloc not in {"instagram.com", "www.instagram.com"}
             or not match or parsed.query or parsed.fragment or any(c in url for c in "?#;")):
         raise ValueError("貼文網址不是可核對的 @jiucaivoice Instagram /p/ URL")
-    return match.group(1)
+    return owner_path.strip("/").split("/")[1]
 
 
 def ig_post_identity(page, url):
@@ -207,6 +210,78 @@ def verify_ig_publication(url, frozen_at, fetcher=fetch):
     return {"canonical_url": canonical, "published_at": published.isoformat(),
             "published_at_taipei": published.astimezone(TAIPEI).strftime("%Y-%m-%d(%a) %H:%M:%S %z"),
             "frozen_at": frozen, "slide_count": next(iter(slide_counts)) if len(slide_counts) == 1 else None, "page_sha256": hashlib.sha256(page.encode()).hexdigest()}
+
+
+def fetch_ig_resource(url):
+    # Moli renders IG's public embedded JSON; urllib's HTTP 200 is often only a shell.
+    result = subprocess.run(["moli", "fetch", "--dump", "json", "--wait-until", "done", "--timeout", "12000", url],
+                            capture_output=True, timeout=20, check=True)
+    response = json.loads(result.stdout)
+    body = response.get("html")
+    return {"status": response["status"], "final_url": response["final_url"],
+            "body": body.encode("utf-8") if isinstance(body, str) else base64.b64decode(response["body_base64"], validate=True),
+            "fetched_at": datetime.now(timezone.utc).isoformat()}
+
+
+def fetch_ig_evidence(url, frozen_at, directory, fetcher=fetch_ig_resource):
+    """Always fetch the public page and each carousel image; never accept saved HTML."""
+    shortcode = ig_post_shortcode(url)
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    response = fetcher(url)
+    if response["status"] != 200 or ig_post_shortcode(response["final_url"]) != shortcode:
+        raise ValueError("IG live page HTTP status/final URL mismatch")
+    raw = response["body"]
+    verified = verify_ig_publication(url, frozen_at, fetcher=lambda _: raw)
+    nodes = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            if node.get("code", node.get("shortcode")) == shortcode and isinstance(node.get("carousel_media"), list):
+                nodes.append(node)
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    for script in re.findall(r'<script\b[^>]*type=["\']application/json["\'][^>]*>(.*?)</script>', raw.decode("utf-8", "replace"), re.I | re.S):
+        try:
+            payload = json.loads(script)
+        except ValueError:
+            continue
+        walk(payload)
+    if len(nodes) != 1 or not nodes[0]["carousel_media"]:
+        raise ValueError("IG live page must contain one nonempty carousel")
+
+    def save(name, result):
+        body = result["body"]
+        if result["status"] != 200 or not body:
+            raise ValueError("IG live resource fetch failed")
+        (directory / name).write_bytes(body)
+        return {"path": name, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest(),
+                "http_status": result["status"], "final_url": result["final_url"], "fetched_at": result["fetched_at"]}
+
+    def image_url(value):
+        parsed = urlparse(value)
+        if parsed.scheme != "https" or not parsed.hostname or not parsed.hostname.endswith(".cdninstagram.com") or parsed.username or parsed.password:
+            raise ValueError("IG carousel image URL must use HTTPS cdninstagram.com")
+
+    slides = []
+    for index, slide in enumerate(nodes[0]["carousel_media"], 1):
+        image = slide["image_versions2"]["candidates"][0]["url"]
+        image_url(image)
+        result = fetcher(image)
+        image_url(result["final_url"])
+        if not result["body"].startswith((b"\xff\xd8", b"\x89PNG\r\n\x1a\n")):
+            raise ValueError("IG carousel response is not JPEG/PNG bytes")
+        slides.append({"index": index, **save(f"slide-{index}.jpg", result)})
+    receipt = {"schema": "ig-live-fetch/v1", "shortcode": shortcode, "canonical_url": verified["canonical_url"],
+               "owner": {"username": "jiucaivoice"}, "posted_at": verified["published_at"],
+               "posted_at_taipei": verified["published_at_taipei"], "taken_at": nodes[0]["taken_at"],
+               "public_page": save("page.html", response), "slides": slides}
+    (directory / "fetch-receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
+    return receipt
 
 
 def confirmed_ig_urls(podcast_dir, before_date):
@@ -274,11 +349,10 @@ def confirmed_ig_urls(podcast_dir, before_date):
         parsed_urls = []
         for url in urls:
             try:
-                ig_post_shortcode(url)
                 parsed = urlparse(url)
             except ValueError:
                 parsed = None
-            if parsed is None:
+            if parsed is None or parsed.scheme != "https" or parsed.netloc not in {"instagram.com", "www.instagram.com"} or not IG_POST_PATH.match(parsed.path):
                 gaps.append({"episode": row.get("episode"), "confirmation_path": relative,
                              "reason": "貼文網址不是可核對的 Instagram /p/ URL"})
                 if row["published"] is False:
@@ -435,7 +509,18 @@ def main(argv=None):
     parser.add_argument("--verify-ig-url")
     parser.add_argument("--frozen-at")
     parser.add_argument("--html-file", type=Path)
+    parser.add_argument("--fetch-ig-evidence")
+    parser.add_argument("--evidence-dir", type=Path)
     args = parser.parse_args(argv)
+    if args.fetch_ig_evidence:
+        try:
+            if args.html_file or not args.evidence_dir:
+                raise ValueError("live evidence requires --evidence-dir and forbids --html-file")
+            print(json.dumps(fetch_ig_evidence(args.fetch_ig_evidence, args.frozen_at, args.evidence_dir), ensure_ascii=False))
+            return 0
+        except Exception as exc:
+            print(f"BLOCK: owner-ruled-card live IG: {exc}", file=sys.stderr)
+            return 1
     if args.verify_ig_url:
         try:
             print(json.dumps(verify_ig_publication(args.verify_ig_url, args.frozen_at, fetcher=(lambda _: args.html_file.read_bytes()) if args.html_file else fetch), ensure_ascii=False))
