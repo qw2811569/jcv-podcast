@@ -14,3 +14,15 @@
 
 最後寫 `{{RECEIPT}}`：`{"status":"DONE","files":[{"relative_path":"…","file_id":"真ID","parent_id":"真ID","bytes":123,"sha256":"…","readback_sha256":"…","operation":"CREATED或REUSED"}]}`。
 缺任何原件證據不可 DONE。外部失敗保留已寫檔與逐檔結果、status=STOPPED 及錯誤原文。
+
+r2：逐檔 MIME 只用 manifest.files[].mime，由主程式按副檔名決定，禁止模型猜測。
+readback 的每個 files[] 必填 mime_type（真 metadata.mimeType），與 manifest MIME 完全相同才 DONE。
+manifest 只列本批新增或新版原件，不掃其他歷史檔、不上傳失敗 meta、也不從本機目錄自行補檔。
+
+一次性修正例外（只在 manifest 有 mime_repair 才做）：唯一容許 update 的 file_id 是
+`1kCocCv7C7svg1TJpRNHCkd_7pN8VDKlx`，必須與 mime_repair.file_id 相同。
+先 metadata 核完整父鏈在 allowed_root 下，再 raw fetch 核 bytes 與 mime_repair.sha256；
+只把 mimeType 改成 application/pdf，不傳內容、不改名稱、不改parent。更新後再讀 metadata 及 raw bytes，
+mimeType=application/pdf、SHA及bytes與修正前完全相同；若本來就是application/pdf則沿用不更新。
+收據另加 mime_repair={file_id, before_mime_type, after_mime_type, before_sha256, after_sha256, bytes, operation}。
+其餘 file_id 一律維持禁止 update／覆寫。沒有這項欄位的日常排程不得執行這個例外。

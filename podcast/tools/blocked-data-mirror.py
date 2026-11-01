@@ -15,10 +15,11 @@ import socket
 import subprocess
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('twse_fetch', REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.0.py')
+spec = importlib.util.spec_from_file_location('twse_fetch', REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.1.py')
 market = importlib.util.module_from_spec(spec); spec.loader.exec_module(market)
 TAIPEI = market.TAIPEI
 CACHE_ID = '1VyvBe_EbxINykSCosZ7PgX8FB5_FJgyE'
+MIME_REPAIR_ID = '1kCocCv7C7svg1TJpRNHCkd_7pN8VDKlx'
 CALENDAR = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
 MOPS = 'https://mopsov.twse.com.tw/server-java/FileDownLoad'
 MOPS_LIST = 'https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1'
@@ -46,20 +47,81 @@ def immutable(path, raw):
     return path
 
 
-def record(root, relative, raw, receipt, error=None):
-    """Valid payload is byte-exact; errors retain body separately and always metadata."""
-    receipt = {**receipt, 'error': error or receipt.get('error'), 'fetched_at': market.timestamp()}
+def stable_receipt(value):
+    """Fetch time and transport attempts do not change the artifact identity."""
+    if isinstance(value, dict):
+        return {k:stable_receipt(v) for k,v in value.items()
+                if k not in ('fetched_at','attempts','raw_file')}
+    if isinstance(value, list): return [stable_receipt(v) for v in value]
+    return value
+
+
+def mime_for(name):
+    return {'.pdf':'application/pdf','.json':'application/json'}.get(Path(name).suffix.lower(),'text/plain')
+
+
+def record(root, relative, raw, receipt, error=None, new_files=None, valid_originals=None):
+    """Return a stable meta path. Failures stay local and never mint versions."""
+    receipt = {**receipt, 'error': error or receipt.get('error')}
+    receipt.setdefault('fetched_at', market.timestamp())
+    for field in ('source_endpoint','http_status','bytes','sha256'):receipt.setdefault(field,None)
     path = root / relative
-    if raw is not None:
-        receipt.update(bytes=len(raw), sha256=digest(raw))
-        if receipt['error']:
-            failed = immutable(path.with_name(path.name+'.error-body.txt'), raw)
-            receipt['error_body_file'] = str(failed.relative_to(root))
-        else:
-            path = immutable(path, raw)
-    meta = immutable(path.with_name(path.name+'.meta.json'),
-                     (json.dumps(receipt,ensure_ascii=False,indent=2)+'\n').encode())
+    if raw is not None: receipt.update(bytes=len(raw), sha256=digest(raw))
+    if receipt['error']:
+        failed = path.with_name(path.name+'.error-body.txt')
+        if raw is not None:
+            failed.parent.mkdir(parents=True,exist_ok=True)
+            if not failed.exists() or failed.read_bytes()!=raw: failed.write_bytes(raw)
+            receipt['error_body_file']=str(failed.relative_to(root))
+        meta=path.with_name(path.name+'.meta.json')
+        if not meta.exists() or stable_receipt(json.loads(meta.read_bytes()))!=stable_receipt(receipt):
+            save(meta,receipt)
+        return str(meta.relative_to(root))
+    if raw is None: raise ValueError('VALID_RECORD_REQUIRES_BYTES')
+    target=path
+    if path.exists() and path.read_bytes()!=raw:
+        target=path.with_name(path.stem+'-sha256-'+digest(raw)+path.suffix)
+    raw_created=not target.exists()
+    path = immutable(path,raw)
+    meta=path.with_name(path.name+'.meta.json')
+    if meta.exists() and stable_receipt(json.loads(meta.read_bytes()))==stable_receipt(receipt):
+        return str(meta.relative_to(root))
+    rendered=(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n').encode()
+    target_meta=meta if not meta.exists() else meta.with_name(meta.stem+'-sha256-'+digest(rendered)+meta.suffix)
+    meta_created=not target_meta.exists()
+    meta=immutable(meta,rendered)
+    if new_files is not None:
+        if raw_created:new_files.append(str(path.relative_to(root)))
+        if meta_created:new_files.append(str(meta.relative_to(root)))
+    if valid_originals is not None and raw_created: valid_originals.append(str(path.relative_to(root)))
     return str(meta.relative_to(root))
+
+
+def load_state(path):
+    return json.loads(path.read_bytes()) if path.exists() else {}
+
+
+def failure_state(path, now, previous, error, deadline=None):
+    attempts=previous.get('attempts',0)+1
+    # 30/60/120 minute backoff; the same official host is retried, never bypassed.
+    delay=min(30 * 2**min(attempts-1,2),120)
+    next_at=now+dt.timedelta(minutes=delay)
+    if deadline is not None: next_at=min(next_at,deadline)
+    value={'status':'pending','attempts':attempts,'error':error,'last_attempt_at':now.isoformat(),
+           'next_attempt_at':next_at.isoformat()}
+    save(path,value);return value
+
+
+def due(state,now):
+    return state.get('status') not in ('success','final_failure') and (
+        not state.get('next_attempt_at') or now>=dt.datetime.fromisoformat(state['next_attempt_at']))
+
+
+def event_start(event):
+    time=event.get('time')
+    if not isinstance(time,str) or not re.fullmatch(r'\d{2}:\d{2}',time):
+        raise ValueError('MOPS_EVENT_TIME_UNAVAILABLE')
+    return dt.datetime.fromisoformat(event['end_date']+'T'+time).replace(tzinfo=TAIPEI)
 
 
 def helper(mode, file, arg):
@@ -96,8 +158,14 @@ def company_ids(topic_stocks, tracking, content_root):
 def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=None, content_root=None):
     day = manual_date or now.date().isoformat()
     market.label(day)
-    pending=[]; gaps=[]
-    # Refresh calendar each scheduled day; do not infer a holiday from an empty T86.
+    pending=[]; gaps=[]; new_files=[]; valid_originals=[]
+    cache=root/'data-cache'
+    def success(relative,raw,meta):
+        before=len(new_files)
+        result=record(cache,relative,raw,meta,new_files=new_files,valid_originals=valid_originals)
+        if len(new_files)>before: pending.append(result)
+    def failure(relative,raw,meta,error,status='pending'):
+        record(root/'state/failures',relative,raw,{**meta,'status':status},error)
     calendar_raw,calendar_meta=transport.fetch(CALENDAR)
     calendar_file=root/'inputs'/('holidaySchedule-'+now.date().isoformat()+'.json')
     if calendar_raw is None or calendar_meta.get('error'):
@@ -105,69 +173,156 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
     calendar_file=immutable(calendar_file,calendar_raw)
     calendar=helper('calendar',calendar_file,day)
     mark=root/'state'/('T86-'+day+'.json')
-    if calendar['is_trading_day'] and (manual_date or (now.hour,now.minute)>=(18,10)) and not mark.exists():
+    retry=root/'state'/('T86-'+day+'-pending.json')
+    state=load_state(retry)
+    # Only successful validated T86 gets a completion mark. Retry every slot to 20:40.
+    if calendar['is_trading_day'] and (manual_date or (18,10)<=(now.hour,now.minute)<=(20,40)) and not mark.exists():
         compact=day.replace('-','')
         url=market.BASE+'fund/T86?'+market.urllib.parse.urlencode({'date':compact,'selectType':'ALLBUT0999','response':'json'})
         raw,meta=transport.fetch(url); error=meta.get('error')
         try:
             if error: raise ValueError(error)
-            market.twse_json(raw,day)
-        except (ValueError,TypeError) as failure: error=str(failure)
+            market.table_rows(market.twse_json(raw,day))
+        except (ValueError,TypeError) as problem: error=str(problem)
         meta.update(data_date=day,date_label=market.label(day),calendar=calendar)
-        pending.append(record(root/'data-cache','twse/T86-'+compact+'.json',raw,meta,error))
-        save(mark,{'attempted_at':market.timestamp(),'error':error})
-        if error:gaps.append({'source':'T86','error':error})
-    ids,universe_sources=company_ids(topic_stocks,tracking or Path('/home/chenkuichen/app/test/docs/podcast/tracking-universe.md'),content_root or REPO/'podcast')
-    monday=now.date()-dt.timedelta(days=now.weekday())
-    sunday=monday+dt.timedelta(days=6)
-    # Manual first batch uses the exact tested week; scheduled runs use current week.
-    if manual_date:
-        monday=dt.date.fromisoformat(day)-dt.timedelta(days=dt.date.fromisoformat(day).weekday());sunday=monday+dt.timedelta(days=6)
-    months={(monday.year,monday.month),(sunday.year,sunday.month)}
+        relative='twse/T86-'+compact+'.json'
+        if error:
+            failure_state(retry,now,state,error)
+            failure(relative,raw,meta,error)
+            gaps.append({'source':'T86','error':error})
+        else:
+            success(relative,raw,meta)
+            save(mark,{'status':'success','fetched_at':meta.get('fetched_at'),'sha256':digest(raw)})
+            save(retry,{'status':'success','attempts':state.get('attempts',0)+1})
+    ids,sources=company_ids(topic_stocks,tracking or Path('/home/chenkuichen/app/test/docs/podcast/tracking-universe.md'),content_root or REPO/'podcast')
+    anchor=dt.date.fromisoformat(day)
+    monday=anchor-dt.timedelta(days=anchor.weekday());sunday=monday+dt.timedelta(days=6)
+    # Include the previous 48h across week/month boundaries; future current-week events are discovered too.
+    earliest=min(anchor,now.date())-dt.timedelta(days=2)
+    months={(d.year,d.month) for d in (earliest,monday,sunday)}
+    events_by_id=load_state(root/'state/events.json')
     for year,month in sorted(months):
         for listed in ('sii','otc'):
             form={'encodeURIComponent':'1','step':'1','firstin':'ture','off':'1','TYPEK':listed,
                   'year':str(year-1911),'month':f'{month:02d}','co_id':''}
             raw,receipt=transport.fetch(MOPS_LIST,form)
             if receipt.get('error') or not raw:
-                gaps.append({'source':'MOPS_LIST','market':listed,'error':receipt.get('error')})
-                pending.append(record(root/'data-cache',f'mops/{day}/{listed}-conference-list.json',raw,receipt,receipt.get('error') or 'NO_LIST'))
+                error=receipt.get('error') or 'NO_LIST'
+                gaps.append({'source':'MOPS_LIST','market':listed,'error':error})
+                failure(f'mops/{day}/{listed}-{year}{month:02d}-conference-list.json',raw,receipt,error)
                 continue
             file=immutable(root/'inputs'/f'mops-{listed}-{year}{month:02d}-{digest(raw)}.html',raw)
             try: events=helper('conferences',file,listed)
-            except (subprocess.CalledProcessError,ValueError) as failure:
-                message=failure.stderr if isinstance(failure,subprocess.CalledProcessError) else str(failure)
+            except (subprocess.CalledProcessError,ValueError) as problem:
+                message=problem.stderr if isinstance(problem,subprocess.CalledProcessError) else str(problem)
                 gaps.append({'source':'MOPS_LIST','market':listed,'error':message})
-                pending.append(record(root/'data-cache',f'mops/{day}/{listed}-conference-list.json',raw,receipt,message))
+                failure(f'mops/{day}/{listed}-{year}{month:02d}-conference-list.json',raw,receipt,message)
                 continue
-            if not events:
-                # Empty valid list is possible; never call it a successful PDF fetch.
-                gaps.append({'source':'MOPS_LIST','market':listed,'error':'NO_CONFERENCES_PARSED'})
-                pending.append(record(root/'data-cache',f'mops/{day}/{listed}-conference-list.json',raw,receipt,'NO_CONFERENCES_PARSED'))
             for event in events:
                 event_day=dt.date.fromisoformat(event['end_date'])
-                if event['stock_id'] not in ids or not monday<=event_day<=sunday: continue
-                if event_day>now.date():continue
-                # MOPS gives start time only; poll every 30min after start until files appear.
-                if event_day==now.date() and event.get('time') and re.fullmatch(r'\d{2}:\d{2}',event['time']):
-                    if now.strftime('%H:%M')<event['time']:continue
-                files=event.get('presentation_files_zh',[])+event.get('presentation_files_en',[])
-                for name in files:
-                    if not re.fullmatch(r'\d{12}[ME]\d{3}\.pdf',name):
-                        gaps.append({'source':'MOPS_PDF','error':'INVALID_OFFICIAL_FILENAME','name':name});continue
-                    done=root/'state'/('pdf-'+name+'.json')
-                    if done.exists():continue
-                    form={'step':'9','filePath':'/home/html/nas/STR/','fileName':name,'functionName':'t100sb02_1'}
-                    raw,meta=transport.fetch(MOPS,form)
-                    error=meta.get('error')
-                    if not error and (not raw or not raw.startswith(b'%PDF-')):error='NOT_PDF: '+(raw or b'').decode('utf-8',errors='replace')
-                    meta.update(event=event,list_source=MOPS_LIST,list_sha256=receipt['sha256'],
-                                universe_sources=universe_sources,data_date=event['end_date'],date_label=market.label(event['end_date']))
-                    pending.append(record(root/'data-cache',f'mops/{event["end_date"]}/{event["stock_id"]}-{name}',raw,meta,error))
-                    if not error:save(done,{'fetched_at':market.timestamp(),'sha256':meta['sha256']})
-                    else:gaps.append({'source':'MOPS_PDF','file':name,'error':error})
+                if event['stock_id'] not in ids or not earliest<=event_day<=sunday: continue
+                key=event.get('event_id') or '|'.join([listed,event['stock_id'],event['end_date'],event.get('time') or ''])
+                events_by_id[key]={'event':event,'list_sha256':receipt.get('sha256'),'list_source':MOPS_LIST}
+    save(root/'state/events.json',events_by_id)
+    # Public weekly universe is stable data, without host paths or a per-run timestamp.
+    universe_paths={}
+    weeks={monday}
+    for item in events_by_id.values():
+        event_day=dt.date.fromisoformat(item['event']['end_date'])
+        if event_day<=sunday:weeks.add(event_day-dt.timedelta(days=event_day.weekday()))
+    for week in sorted(weeks):
+        relative=f'mops/{week.isoformat()}/universe.json'
+        public_sources=[{'source':'P1 canonical tracking universe','path':'docs/podcast/tracking-universe.md'}]
+        public_sources += [{'source':'P3 active episode input','path':'podcast/'+Path(name).parent.name+'/'+Path(name).name} for name in sources[1:]]
+        universe={'week_start':week.isoformat(),'date_label':market.label(week.isoformat()),'company_ids':sorted(ids),
+                  'sources':public_sources,'explicit_topic_stocks':sorted(topic_stocks),
+                  'conferences':[{'event':item['event'],'list_source':MOPS_LIST} for item in events_by_id.values()
+                    if week<=dt.date.fromisoformat(item['event']['end_date'])<=week+dt.timedelta(days=6)]}
+        raw=(json.dumps(universe,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode()
+        success(relative,raw,{'source_endpoint':MOPS_LIST,'data_date':week.isoformat(),'date_label':market.label(week.isoformat()),
+                             'fetched_at':market.timestamp(),'universe_sources':[relative]})
+        # Versioned universe name when the same week's input changes; meta always points at the real file.
+        candidate=cache/relative
+        universe_paths[week]=relative if candidate.read_bytes()==raw else str(
+            candidate.with_name(candidate.stem+'-sha256-'+digest(raw)+candidate.suffix).relative_to(cache))
+    for item in events_by_id.values():
+        event=item['event'];event_day=dt.date.fromisoformat(event['end_date'])
+        if event_day>sunday:continue
+        week=event_day-dt.timedelta(days=event_day.weekday());universe_source=universe_paths[week]
+        try:start=event_start(event)
+        except ValueError as problem:
+            gaps.append({'source':'MOPS_PDF','event':event,'error':str(problem)});continue
+        if now<start:continue
+        deadline=start+dt.timedelta(hours=48)
+        files=event.get('presentation_files_zh',[])+event.get('presentation_files_en',[])
+        # An event without published filenames is itself pending until the same deadline.
+        if not files:files=[None]
+        for name in files:
+            if name is not None and not re.fullmatch(r'\d{12}[ME]\d{3}\.pdf',name):
+                gaps.append({'source':'MOPS_PDF','error':'INVALID_OFFICIAL_FILENAME','name':name});continue
+            key=name or (event['stock_id']+'-'+event['end_date']+'-missing')
+            done=root/'state'/('pdf-'+key+'.json');state=load_state(done)
+            relative=f'mops/{event["end_date"]}/{event["stock_id"]}-'+(name or 'presentation-unavailable.pdf')
+            provenance={'source_endpoint':MOPS,'event':event,**{k:v for k,v in item.items() if k!='event'},
+                        'universe_sources':[universe_source],'data_date':event['end_date'],'date_label':market.label(event['end_date']),
+                        'target_at':(start+dt.timedelta(hours=2)).isoformat(),'deadline_at':deadline.isoformat(),
+                        'time_basis':'MOPS official start time (end time unavailable)'}
+            if state.get('status')=='success' or ('sha256' in state and not state.get('error')):
+                # r1 receipts remain intact; publish a new provenance sidecar for an existing raw PDF.
+                local=cache/relative
+                meta_file=local.with_name(local.name+'.meta.json')
+                if local.is_file() and meta_file.is_file():
+                    prior=json.loads(meta_file.read_bytes())
+                    if not state.get('provenance_upgraded') and any(str(source).startswith('/') for source in prior.get('universe_sources',[])):
+                        upgraded={**prior,**provenance}
+                        # record() finds the same version on subsequent slots, without uploading twice.
+                        rendered=(json.dumps(upgraded,ensure_ascii=False,indent=2)+'\n').encode()
+                        version=meta_file.with_name(meta_file.stem+'-sha256-'+digest(rendered)+meta_file.suffix)
+                        if not version.exists():success(relative,local.read_bytes(),upgraded)
+                        save(done,{**state,'provenance_upgraded':str(version.relative_to(cache))})
+                continue
+            if state.get('status')=='final_failure':continue
+            if now>deadline:
+                error=state.get('error') or 'PRESENTATION_NOT_AVAILABLE_WITHIN_48H'
+                save(done,{**state,'status':'final_failure','finalized_at':now.isoformat(),'error':error})
+                failure(relative,None,provenance,error,'final_failure')
+                gaps.append({'source':'MOPS_PDF','file':name,'error':error,'status':'final_failure'});continue
+            if not due(state,now):continue
+            if name is None:
+                error='OFFICIAL_PRESENTATION_FILENAME_PENDING'
+                failure_state(done,now,state,error,deadline);failure(relative,None,provenance,error)
+                gaps.append({'source':'MOPS_PDF','file':None,'error':error});continue
+            form={'step':'9','filePath':'/home/html/nas/STR/','fileName':name,'functionName':'t100sb02_1'}
+            raw,meta=transport.fetch(MOPS,form);error=meta.get('error')
+            if not error and (not raw or not raw.startswith(b'%PDF-')):error='NOT_PDF: '+(raw or b'').decode('utf-8',errors='replace')
+            meta.update(provenance)
+            if error:
+                failure_state(done,now,state,error,deadline);failure(relative,raw,meta,error)
+                gaps.append({'source':'MOPS_PDF','file':name,'error':error})
+            else:
+                success(relative,raw,meta)
+                save(done,{'status':'success','attempts':state.get('attempts',0)+1,'fetched_at':meta.get('fetched_at'),'sha256':digest(raw)})
     return {'data_date':day,'date_label':market.label(day),'calendar':calendar,'records':pending,'gaps':gaps,
-            'universe_sources':universe_sources,'company_ids':sorted(ids)}
+            'new_files':sorted(set(new_files)),'valid_originals':sorted(set(valid_originals)),
+            'universe_sources':sorted(universe_paths.values()),'company_ids':sorted(ids)}
+
+
+def validate_upload(value, files, repair=None):
+    rows=value.get('files',[])
+    expected={r['relative_path']:r for r in files}
+    if value.get('status')!='DONE' or len(rows)!=len(files):return False
+    if {r.get('relative_path') for r in rows}!=set(expected):return False
+    for row in rows:
+        source=expected[row['relative_path']]
+        if (row.get('readback_sha256')!=source['sha256'] or row.get('sha256')!=source['sha256'] or
+            row.get('bytes')!=source['bytes'] or row.get('mime_type')!=source['mime'] or
+            not row.get('file_id') or not row.get('parent_id')):return False
+    if repair:
+        fixed=value.get('mime_repair',{})
+        if (fixed.get('file_id')!=MIME_REPAIR_ID or fixed.get('after_mime_type')!='application/pdf' or
+            fixed.get('before_sha256')!=repair['sha256'] or fixed.get('after_sha256')!=repair['sha256'] or
+            fixed.get('bytes')!=repair['bytes']):return False
+    return True
 
 
 def upload(root, batch):
@@ -178,17 +333,23 @@ def upload(root, batch):
         if value.get('status')!='DONE':raise ValueError('PREVIOUS_UPLOAD_NOT_DONE_READBACK_REQUIRED')
     intent=batch/'upload-intent.json'
     if intent.exists() and not receipt.exists():raise ValueError('UNKNOWN_PRIOR_UPLOAD_READBACK_REQUIRED')
+    collection=load_state(batch/'collection.json')
     files=[]
-    for p in sorted((root/'data-cache').rglob('*')):
-        if p.is_file():files.append({'local_path':str(p.resolve()),'relative_path':str(p.relative_to(root/'data-cache')),
-                                    'bytes':p.stat().st_size,'sha256':digest(p.read_bytes())})
-    if not files:return {'status':'NO_FILES'}
-    expected={r['relative_path']:r['sha256'] for r in files}
+    for relative in collection.get('new_files',[]):
+        p=(root/'data-cache'/relative).resolve()
+        if not p.is_relative_to((root/'data-cache').resolve()):raise ValueError('MANIFEST_PATH_ESCAPE')
+        files.append({'local_path':str(p),'relative_path':relative,'bytes':p.stat().st_size,
+                      'sha256':digest(p.read_bytes()),'mime':mime_for(relative)})
+    if not files:return {'status':'NO_NEW_FILES'}
+    repair=load_state(batch/'mime-repair.json')
+    if repair and (repair.get('file_id')!=MIME_REPAIR_ID or not re.fullmatch(r'[a-f0-9]{64}',str(repair.get('sha256'))) or
+                   type(repair.get('bytes')) is not int or repair['bytes']<=0):
+        raise ValueError('INVALID_ONE_TIME_MIME_REPAIR')
     if receipt.exists():
-        got={r['relative_path']:r['readback_sha256'] for r in value.get('files',[])}
-        if got!=expected or len(value['files'])!=len(files):raise ValueError('EXISTING_RECEIPT_NOT_EXACT_MANIFEST')
+        if not validate_upload(value,files,repair):raise ValueError('EXISTING_RECEIPT_NOT_EXACT_MANIFEST')
         return value
     manifest={'allowed_root':CACHE_ID,'files':files,'receipt':str(receipt)}
+    if repair:manifest['mime_repair']=repair
     save(batch/'manifest.json',manifest)
     brief=(REPO/'deploy/briefs/podcast-blocked-data-upload.md').read_text().replace('{{MANIFEST}}',str(batch/'manifest.json')).replace('{{RECEIPT}}',str(receipt))
     (batch/'brief.md').write_text(brief)
@@ -198,10 +359,9 @@ def upload(root, batch):
         result=subprocess.run(['bash',str(LAUNCHER),'--local',str(batch/'brief.md')],env=env,stdout=log,stderr=subprocess.STDOUT,timeout=5400)
     if result.returncode or not receipt.exists():raise ValueError('UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY')
     value=json.loads(receipt.read_bytes())
-    expected={r['relative_path']:r['sha256'] for r in files}
-    got={r['relative_path']:r['readback_sha256'] for r in value.get('files',[])}
-    if value.get('status')!='DONE' or got!=expected or len(value['files'])!=len(files):raise ValueError('UPLOAD_RAW_READBACK_INCOMPLETE')
+    if not validate_upload(value,files,repair):raise ValueError('UPLOAD_RAW_READBACK_INCOMPLETE')
     # One wake request per verified batch; Claude owns fire_trigger.
+    if not collection.get('valid_originals'):return value
     with COORDINATION.open('a') as out:
         out.write(f'\ncodex:p3-devch-tools WAKE_APP text="data-cache/ 新批次 {batch.name} 已放好並逐檔核 SHA；請讀 data-cache/twse/ 與 data-cache/mops/。"\n')
     return value

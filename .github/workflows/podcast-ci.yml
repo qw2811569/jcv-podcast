@@ -15,6 +15,7 @@ on:
       - 'podcast/card-format-system.md'
       - 'podcast/ep-planning-checklist.md'
       - 'podcast/tools/**'
+      - 'podcast/app-tools/**'
       - 'podcast/card-kit/**'
       - 'podcast/tests/**'
       - 'scripts/ci/**'
@@ -31,6 +32,7 @@ on:
       - 'podcast/card-format-system.md'
       - 'podcast/ep-planning-checklist.md'
       - 'podcast/tools/**'
+      - 'podcast/app-tools/**'
       - 'podcast/card-kit/**'
       - 'podcast/tests/**'
       - 'scripts/ci/**'
@@ -70,6 +72,14 @@ jobs:
           python3 podcast/tools/check-desktop-writer-sources.test.py
       - name: Dev-channel official-data offline fixtures
         run: python3 podcast/tools/dev-channel-tools.test.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Dev-channel app Python 3.13 offline fixtures
+        run: python3 podcast/tools/dev-channel-tools.test.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install Chromium for the real browser regressions
         run: npx --no-install playwright install chromium

@@ -1,0 +1,256 @@
+{
+  "version": "1.0.1",
+  "generated_at": "2026-11-01T21:16:20+08:00",
+  "command": "python3 -I twse-fetch-v1.0.1.py --start 2026-10-27 --end 2026-10-30 --stocks 2330,2317 --raw-dir raw --out result.json",
+  "result_sha256": "b981c5a6c81593137f7cc76f27b0709fa7717afb6c871c9515defe72d9f263db",
+  "days": [
+    {
+      "data_date": "2026-10-27",
+      "date_label": "2026-10-27(Tue)",
+      "sources": {
+        "MI_INDEX": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261027&type=ALL&response=json",
+          "data_date": "2026-10-27",
+          "fetched_at": "2026-11-01T21:15:58+08:00",
+          "raw_sha256": "67f7e9b8726c1df6a4a7c12388fbf95c3d125e498edc5b65e740af1acb7834e9"
+        },
+        "BFI82U": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?dayDate=20261027&type=day&response=json",
+          "data_date": "2026-10-27",
+          "fetched_at": "2026-11-01T21:15:59+08:00",
+          "raw_sha256": "73a5f6fed6d8fea9356e6cedd73d072121e5cc226602462c2844011c335b268a"
+        },
+        "T86": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261027&selectType=ALLBUT0999&response=json",
+          "data_date": "2026-10-27",
+          "fetched_at": "2026-11-01T21:16:01+08:00",
+          "raw_sha256": "d1e583a536d0da6776606d51a00a12f2d01dbd14e97084a5427ac81148468084"
+        },
+        "futContractsDate": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.taifex.com.tw/cht/3/futContractsDate",
+          "data_date": "2026-10-27",
+          "fetched_at": "2026-11-01T21:16:02+08:00",
+          "raw_sha256": "d4f7a330ed740dd5161d7067ffab89e2ded698d587bc570358f8927e416a6283"
+        },
+        "TPEx": {
+          "ok": false,
+          "error": "TPEX_DATE_MISMATCH requested=2026-10-27(Tue) returned=1151030",
+          "source_endpoint": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+          "data_date": "2026-10-27",
+          "fetched_at": "2026-11-01T21:16:03+08:00",
+          "raw_sha256": "90dac158683b0c13124c68f51bc2df670d0761cf8bb5cef67df88cc5c2be00aa"
+        },
+        "STOCK_DAY:2330": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261001&stockNo=2330&response=json",
+          "data_date": "2026-10-27",
+          "fetched_at": "2026-11-01T21:16:04+08:00",
+          "raw_sha256": "9ea034f6a419f13e8dcfe5c99edfce8137bcdb52d5f3a5d0002fee8a1ddc960a"
+        },
+        "STOCK_DAY:2317": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261001&stockNo=2317&response=json",
+          "data_date": "2026-10-27",
+          "fetched_at": "2026-11-01T21:16:05+08:00",
+          "raw_sha256": "64ec7a495aac3de46234237aa5321c3bae34010f07cea4e98894744813dd86a8"
+        }
+      }
+    },
+    {
+      "data_date": "2026-10-28",
+      "date_label": "2026-10-28(Wed)",
+      "sources": {
+        "MI_INDEX": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261028&type=ALL&response=json",
+          "data_date": "2026-10-28",
+          "fetched_at": "2026-11-01T21:16:07+08:00",
+          "raw_sha256": "746520b4761bd4a767b03cc450ed35f1724c281d6ee27e96b842ffd5ee932eec"
+        },
+        "BFI82U": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?dayDate=20261028&type=day&response=json",
+          "data_date": "2026-10-28",
+          "fetched_at": "2026-11-01T21:16:08+08:00",
+          "raw_sha256": "4120546bbb079ef17f172e0d287845773533833f9421cd6d9a61c2fd8862cf8b"
+        },
+        "T86": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261028&selectType=ALLBUT0999&response=json",
+          "data_date": "2026-10-28",
+          "fetched_at": "2026-11-01T21:16:09+08:00",
+          "raw_sha256": "3a6f23c61893c5acd91765e3921551430fc830b61d8b12b564aa8ad35d30a275"
+        },
+        "futContractsDate": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.taifex.com.tw/cht/3/futContractsDate",
+          "data_date": "2026-10-28",
+          "fetched_at": "2026-11-01T21:16:10+08:00",
+          "raw_sha256": "e8931644d1f4ced2c69a7f6fffaaf8d2ef752de92ba1e433ca57e63d45c90939"
+        },
+        "TPEx": {
+          "ok": false,
+          "error": "TPEX_DATE_MISMATCH requested=2026-10-28(Wed) returned=1151030",
+          "source_endpoint": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+          "data_date": "2026-10-28",
+          "fetched_at": "2026-11-01T21:16:03+08:00",
+          "raw_sha256": "90dac158683b0c13124c68f51bc2df670d0761cf8bb5cef67df88cc5c2be00aa"
+        },
+        "STOCK_DAY:2330": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261001&stockNo=2330&response=json",
+          "data_date": "2026-10-28",
+          "fetched_at": "2026-11-01T21:16:04+08:00",
+          "raw_sha256": "9ea034f6a419f13e8dcfe5c99edfce8137bcdb52d5f3a5d0002fee8a1ddc960a"
+        },
+        "STOCK_DAY:2317": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261001&stockNo=2317&response=json",
+          "data_date": "2026-10-28",
+          "fetched_at": "2026-11-01T21:16:05+08:00",
+          "raw_sha256": "64ec7a495aac3de46234237aa5321c3bae34010f07cea4e98894744813dd86a8"
+        }
+      }
+    },
+    {
+      "data_date": "2026-10-29",
+      "date_label": "2026-10-29(Thu)",
+      "sources": {
+        "MI_INDEX": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261029&type=ALL&response=json",
+          "data_date": "2026-10-29",
+          "fetched_at": "2026-11-01T21:16:11+08:00",
+          "raw_sha256": "85dd7dc8f286639a0d9e73d7536a1ce69d8a35270c10bf15bea6c4f1fb6a044c"
+        },
+        "BFI82U": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?dayDate=20261029&type=day&response=json",
+          "data_date": "2026-10-29",
+          "fetched_at": "2026-11-01T21:16:13+08:00",
+          "raw_sha256": "0c6541589817d7408912635c5dd247403b967b911072337eb0feec359958acbb"
+        },
+        "T86": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261029&selectType=ALLBUT0999&response=json",
+          "data_date": "2026-10-29",
+          "fetched_at": "2026-11-01T21:16:15+08:00",
+          "raw_sha256": "c2112784bad3cde2f2902a221d14865560c16d073f0f7b502e62378c774e98fb"
+        },
+        "futContractsDate": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.taifex.com.tw/cht/3/futContractsDate",
+          "data_date": "2026-10-29",
+          "fetched_at": "2026-11-01T21:16:15+08:00",
+          "raw_sha256": "3aaeea0cefc0cbd54e7e4d0df13370acda0a118f5fa305919a0ee444fccaff91"
+        },
+        "TPEx": {
+          "ok": false,
+          "error": "TPEX_DATE_MISMATCH requested=2026-10-29(Thu) returned=1151030",
+          "source_endpoint": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+          "data_date": "2026-10-29",
+          "fetched_at": "2026-11-01T21:16:03+08:00",
+          "raw_sha256": "90dac158683b0c13124c68f51bc2df670d0761cf8bb5cef67df88cc5c2be00aa"
+        },
+        "STOCK_DAY:2330": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261001&stockNo=2330&response=json",
+          "data_date": "2026-10-29",
+          "fetched_at": "2026-11-01T21:16:04+08:00",
+          "raw_sha256": "9ea034f6a419f13e8dcfe5c99edfce8137bcdb52d5f3a5d0002fee8a1ddc960a"
+        },
+        "STOCK_DAY:2317": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261001&stockNo=2317&response=json",
+          "data_date": "2026-10-29",
+          "fetched_at": "2026-11-01T21:16:05+08:00",
+          "raw_sha256": "64ec7a495aac3de46234237aa5321c3bae34010f07cea4e98894744813dd86a8"
+        }
+      }
+    },
+    {
+      "data_date": "2026-10-30",
+      "date_label": "2026-10-30(Fri)",
+      "sources": {
+        "MI_INDEX": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261030&type=ALL&response=json",
+          "data_date": "2026-10-30",
+          "fetched_at": "2026-11-01T21:16:16+08:00",
+          "raw_sha256": "68a12e54de140c321748053cbde1ca2a95de9d9effe3fe15b8e79da1fbe9da9f"
+        },
+        "BFI82U": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?dayDate=20261030&type=day&response=json",
+          "data_date": "2026-10-30",
+          "fetched_at": "2026-11-01T21:16:17+08:00",
+          "raw_sha256": "6074c56c48af944b3cf03744f12d5883fb7ca37c28160e866705027be6fe4272"
+        },
+        "T86": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/fund/T86?date=20261030&selectType=ALLBUT0999&response=json",
+          "data_date": "2026-10-30",
+          "fetched_at": "2026-11-01T21:16:19+08:00",
+          "raw_sha256": "bf413ca40dd249f4b05b57cc224e36922e84a70b6c24314b4918059c58243270"
+        },
+        "futContractsDate": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.taifex.com.tw/cht/3/futContractsDate",
+          "data_date": "2026-10-30",
+          "fetched_at": "2026-11-01T21:16:20+08:00",
+          "raw_sha256": "54390a166d4a706acdd97a4faf1121cb15b51ff73ba4d0a0cb416b93fa0a8e89"
+        },
+        "TPEx": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+          "data_date": "2026-10-30",
+          "fetched_at": "2026-11-01T21:16:03+08:00",
+          "raw_sha256": "90dac158683b0c13124c68f51bc2df670d0761cf8bb5cef67df88cc5c2be00aa"
+        },
+        "STOCK_DAY:2330": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261001&stockNo=2330&response=json",
+          "data_date": "2026-10-30",
+          "fetched_at": "2026-11-01T21:16:04+08:00",
+          "raw_sha256": "9ea034f6a419f13e8dcfe5c99edfce8137bcdb52d5f3a5d0002fee8a1ddc960a"
+        },
+        "STOCK_DAY:2317": {
+          "ok": true,
+          "error": null,
+          "source_endpoint": "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261001&stockNo=2317&response=json",
+          "data_date": "2026-10-30",
+          "fetched_at": "2026-11-01T21:16:05+08:00",
+          "raw_sha256": "64ec7a495aac3de46234237aa5321c3bae34010f07cea4e98894744813dd86a8"
+        }
+      }
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 import datetime as dt
 import importlib.util
 import io
+import http.client
 import json
 from pathlib import Path
 import subprocess
@@ -15,7 +16,7 @@ ROOT=Path(__file__).resolve().parents[2]
 def load(name,path):
     spec=importlib.util.spec_from_file_location(name,path)
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
-m=load('twse',ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.0.py')
+m=load('twse',ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.1.py')
 mirror=load('mirror',ROOT/'podcast/tools/blocked-data-mirror.py')
 
 
@@ -146,6 +147,227 @@ class Fixtures(unittest.TestCase):
             result=mirror.collect(root,dt.datetime(2026,10,23,18,10,tzinfo=m.TAIPEI),Transport(),tracking=p)
             self.assertFalse(result['calendar']['is_trading_day'])
             self.assertFalse((root/'state/T86-2026-10-23.json').exists())
+
+    def test_fixed_offset_without_zoneinfo(self):
+        self.assertEqual(m.TAIPEI.utcoffset(None),dt.timedelta(hours=8))
+        self.assertNotIn('zoneinfo', (ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.1.py').read_text())
+    def test_large_json_waf_word_is_data(self):
+        class Response(io.BytesIO):
+            status=200
+            headers={'Content-Type':'application/json'}
+        raw=b' ' * 65536 + 'Access Denied'.encode()
+        got,meta=m.Transport(opener=lambda *a,**k:Response(raw),sleep=lambda _:None).fetch('https://www.twse.com.tw/a')
+        self.assertIsNone(meta['error']);self.assertEqual(got,raw)
+    def test_http_exception_and_short_content_retry(self):
+        class Response(io.BytesIO):
+            status=200
+            headers={'Content-Type':'application/json','Content-Length':'2'}
+        for first in (http.client.IncompleteRead(b'x',1), Response(b'x')):
+            values=[first,Response(b'{}')]
+            def opener(*a,**k):
+                v=values.pop(0)
+                if isinstance(v,Exception):raise v
+                return v
+            raw,meta=m.Transport(opener=opener,sleep=lambda _:None).fetch('https://www.twse.com.tw/a')
+            self.assertEqual(raw,b'{}');self.assertIsNone(meta['error']);self.assertEqual(meta['attempts'],2)
+    def test_json_top_types_are_errors_not_crash(self):
+        for raw in (b'[]',b'null',b'3',b'"wrong"'):
+            class Transport:
+                def fetch(self,url,form=None):return raw,{'error':None}
+            out=m.collect('2026-10-30','2026-10-30',['2330'],Transport())
+            for key in ('MI_INDEX','BFI82U','T86','STOCK_DAY:2330'):
+                v=out['days'][0]['sources'][key]
+                self.assertIsNone(v['data']);self.assertIn('INVALID_JSON_TOP_LEVEL',v['error']);self.assertEqual(v['response_text'],raw.decode())
+        with self.assertRaises(ValueError):m.tpex_day(b'[3]','2026-10-30')
+    def test_non_trading_days_make_no_requests(self):
+        class Transport:
+            def fetch(self,*a,**k):raise AssertionError('NON_TRADING_NETWORK_FORBIDDEN')
+        for day in ('2026-10-31','2026-10-23','2026-10-09'):
+            row=m.collect(day,day,['2330'],Transport())['days'][0]
+            self.assertEqual(row['error'],'NON_TRADING_DAY')
+            self.assertTrue(all(v['error']=='NON_TRADING_DAY' for v in row['sources'].values()))
+    def test_unknown_index_sign_is_null(self):
+        v={'tables':[{'title':'價格指數(臺灣證券交易所)','fields':['漲跌(+/-)','漲跌點數'],'data':[['X','1'],['<p>-</p>','1'],['<p>+</p>','1']]},
+          {'fields':['類型','股票'],'data':[]},{'fields':['成交統計'],'data':[]},{'fields':['收盤價'],'data':[]}]}
+        rows=m.parse_mi(v)['price_indices']
+        self.assertIsNone(rows[0]['漲跌點數']);self.assertEqual(rows[0]['error'],'INVALID_OFFICIAL_SIGN')
+        self.assertEqual(rows[1]['漲跌點數'],-1);self.assertEqual(rows[2]['漲跌點數'],1)
+    def test_failure_identity_ignores_fetch_time(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            a=mirror.record(root,'mops/2026-10-30/a.pdf',b'blocked',{'fetched_at':'first','http_status':403},'blocked')
+            before={str(p):p.read_bytes() for p in root.rglob('*') if p.is_file()}
+            b=mirror.record(root,'mops/2026-10-30/a.pdf',b'blocked',{'fetched_at':'later','http_status':403},'blocked')
+            self.assertEqual(a,b);self.assertEqual(before,{str(p):p.read_bytes() for p in root.rglob('*') if p.is_file()})
+            self.assertFalse(list(root.rglob('*-sha256-*')))
+    def test_empty_batch_does_not_launch_or_wake(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);batch=root/'batches/a';batch.mkdir(parents=True)
+            (root/'data-cache').mkdir();(root/'data-cache/old.json').write_text('{}')
+            mirror.save(batch/'collection.json',{'new_files':[],'valid_originals':[]})
+            with patch('subprocess.run',side_effect=AssertionError('NO_LAUNCH')):
+                self.assertEqual(mirror.upload(root,batch)['status'],'NO_NEW_FILES')
+    def test_mime_is_suffix_defined(self):
+        self.assertEqual(mirror.mime_for('a.pdf'),'application/pdf')
+        self.assertEqual(mirror.mime_for('a.pdf.meta.json'),'application/json')
+        self.assertEqual(mirror.mime_for('a.txt'),'text/plain')
+
+    def mirror_fixture(self, root, event=None, pdf_error=None, t86_errors=()):
+        calendar=b'fixture calendar'
+        class Fake:
+            def __init__(self):self.t86_errors=list(t86_errors);self.t86_calls=0;self.pdf_calls=0
+            def fetch(self,url,form=None):
+                error=None
+                if url==mirror.CALENDAR:raw=calendar
+                elif '/T86?' in url:
+                    self.t86_calls+=1;error=self.t86_errors.pop(0) if self.t86_errors else None
+                    raw=b'{"stat":"OK","date":"20261030","fields":["code"],"data":[["2330"]]}'
+                elif url==mirror.MOPS:
+                    self.pdf_calls+=1;error=pdf_error;raw=b'blocked' if error else b'%PDF-fixture'
+                else:raw=b'conference-list'
+                return raw,{'source_endpoint':url,'fetched_at':'2026-10-30T18:10:00+08:00','http_status':403 if error else 200,'error':error,'sha256':mirror.digest(raw)}
+        def helper(mode,file,arg):
+            if mode=='calendar':return {'is_trading_day':True}
+            if mode=='tracking':return [{'stock_id':'2330'}]
+            return [event] if event and arg=='sii' else []
+        return Fake(),helper
+    def event(self, day='2026-10-30'):
+        return {'event_id':'test-event','stock_id':'2330','end_date':day,'time':'17:00',
+                'presentation_files_zh':['233020261030M001.pdf'],'presentation_files_en':[]}
+    def test_t86_failure_then_success_same_day_until_cutoff(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);fake,helper=self.mirror_fixture(root,t86_errors=['timeout'])
+            with patch.object(mirror,'helper',side_effect=helper):
+                first=mirror.collect(root,dt.datetime(2026,10,30,18,10,tzinfo=m.TAIPEI),fake)
+                self.assertFalse((root/'state/T86-2026-10-30.json').exists())
+                self.assertEqual(mirror.load_state(root/'state/T86-2026-10-30-pending.json')['status'],'pending')
+                second=mirror.collect(root,dt.datetime(2026,10,30,18,40,tzinfo=m.TAIPEI),fake)
+                self.assertEqual(fake.t86_calls,2);self.assertEqual(mirror.load_state(root/'state/T86-2026-10-30.json')['status'],'success')
+                third=mirror.collect(root,dt.datetime(2026,10,30,19,10,tzinfo=m.TAIPEI),fake)
+                self.assertEqual(fake.t86_calls,2);self.assertEqual(third['new_files'],[])
+                (root/'state/T86-2026-10-30.json').unlink()
+                mirror.collect(root,dt.datetime(2026,10,30,20,41,tzinfo=m.TAIPEI),fake)
+                self.assertEqual(fake.t86_calls,2)
+    def test_pdf_backoff_failure_no_versions_no_new_files_then_final(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);fake,helper=self.mirror_fixture(root,self.event(),pdf_error='WAF fixture')
+            def collect(now):
+                with patch.object(mirror,'helper',side_effect=helper):return mirror.collect(root,now,fake)
+            start=dt.datetime(2026,10,30,17,10,tzinfo=m.TAIPEI)
+            first=collect(start);self.assertEqual(fake.pdf_calls,1)
+            second=collect(start+dt.timedelta(minutes=10));self.assertEqual(fake.pdf_calls,1);self.assertEqual(second['new_files'],[])
+            collect(start+dt.timedelta(minutes=30));self.assertEqual(fake.pdf_calls,2)
+            self.assertEqual(mirror.load_state(root/'state/pdf-233020261030M001.pdf.json')['attempts'],2)
+            self.assertFalse(list((root/'state/failures').rglob('*-sha256-*')))
+            self.assertFalse(list((root/'data-cache').rglob('*.pdf')))
+            collect(start+dt.timedelta(hours=49))
+            self.assertEqual(fake.pdf_calls,2)
+            self.assertEqual(mirror.load_state(root/'state/pdf-233020261030M001.pdf.json')['status'],'final_failure')
+            before={str(p):p.read_bytes() for p in (root/'state/failures').rglob('*') if p.is_file()}
+            collect(start+dt.timedelta(hours=50))
+            self.assertEqual(before,{str(p):p.read_bytes() for p in (root/'state/failures').rglob('*') if p.is_file()})
+    def test_pdf_success_within_target_and_universe_readable(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);fake,helper=self.mirror_fixture(root,self.event())
+            with patch.object(mirror,'helper',side_effect=helper):
+                report=mirror.collect(root,dt.datetime(2026,10,30,17,40,tzinfo=m.TAIPEI),fake)
+                again=mirror.collect(root,dt.datetime(2026,10,30,18,10,tzinfo=m.TAIPEI),fake)
+            pdf='mops/2026-10-30/2330-233020261030M001.pdf'
+            self.assertIn(pdf,report['valid_originals'])
+            meta=mirror.load_state(root/'data-cache'/ (pdf+'.meta.json'))
+            self.assertEqual(meta['universe_sources'],['mops/2026-10-26/universe.json'])
+            self.assertNotIn('/home/',json.dumps(meta));self.assertTrue((root/'data-cache'/meta['universe_sources'][0]).is_file())
+            self.assertEqual(fake.pdf_calls,1)
+            self.assertNotIn(pdf,again['new_files'])
+    def test_changed_universe_is_versioned_and_meta_points_to_real_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);fake,helper=self.mirror_fixture(root,self.event())
+            now=dt.datetime(2026,10,30,17,10,tzinfo=m.TAIPEI)
+            with patch.object(mirror,'helper',side_effect=helper):
+                mirror.collect(root,now,fake)
+                report=mirror.collect(root,now,fake,topic_stocks=['3711'])
+                again=mirror.collect(root,now,fake,topic_stocks=['3711'])
+            self.assertTrue(any('universe-sha256-' in x for x in report['new_files']))
+            self.assertEqual(again['new_files'],[])
+            self.assertTrue((root/'data-cache'/report['universe_sources'][0]).is_file())
+    def test_incremental_manifest_mime_and_one_wake(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);batch=root/'batches/new';batch.mkdir(parents=True)
+            cache=root/'data-cache';cache.mkdir();(cache/'old.json').write_bytes(b'old');(cache/'new.pdf').write_bytes(b'%PDF-new')
+            mirror.save(batch/'collection.json',{'new_files':['new.pdf'],'valid_originals':['new.pdf']})
+            calls=[]
+            def run(*a,**k):
+                calls.append(a);manifest=mirror.load_state(batch/'manifest.json')
+                self.assertEqual([r['relative_path'] for r in manifest['files']],['new.pdf'])
+                self.assertEqual(manifest['files'][0]['mime'],'application/pdf')
+                files=[{**r,'mime_type':r['mime'],'readback_sha256':r['sha256'],'file_id':'fixture','parent_id':'fixture'} for r in manifest['files']]
+                mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':files})
+                return subprocess.CompletedProcess(a,0)
+            coordination=root/'coordination.md'
+            with patch.object(mirror,'COORDINATION',coordination),patch('subprocess.run',side_effect=run):
+                mirror.upload(root,batch);mirror.upload(root,batch)
+            self.assertEqual(len(calls),1);self.assertEqual(coordination.read_text().count('WAKE_APP'),1)
+            bad=mirror.load_state(batch/'upload-receipt.json');bad['files'][0]['mime_type']='application/json';mirror.save(batch/'upload-receipt.json',bad)
+            with self.assertRaisesRegex(ValueError,'NOT_EXACT'):mirror.upload(root,batch)
+    def test_pdf_window_across_monday_keeps_pending_event(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);event=self.event('2026-11-01');fake,helper=self.mirror_fixture(root,event,pdf_error='not yet')
+            with patch.object(mirror,'helper',side_effect=helper):
+                mirror.collect(root,dt.datetime(2026,11,1,17,10,tzinfo=m.TAIPEI),fake)
+                mirror.collect(root,dt.datetime(2026,11,2,0,10,tzinfo=m.TAIPEI),fake)
+            self.assertEqual(fake.pdf_calls,2)
+    def test_canonical_calendar_profile_matches_js_every_day(self):
+        value=json.loads(m.DEFAULT_CALENDAR.read_bytes())
+        self.assertIn('2026-10-23',value['non_trading_dates'])
+        self.assertFalse(m.calendar_status('2026-10-23',m.DEFAULT_CALENDAR))
+        with self.assertRaisesRegex(ValueError,'CALENDAR_YEAR'):m.calendar_status('2027-10-30',m.DEFAULT_CALENDAR)
+    def test_delivery_contract_has_app_rules_and_vm_runbook(self):
+        method=(ROOT/'podcast/method/delivery-contract.md').read_text().split('## dev-channel：',1)[1]
+        self.assertIn('Drive dev-channel 根目錄',method)
+        self.assertIn('app-check.md',method)
+        self.assertNotIn('dev-channel/app-wakeup.md',method)
+        self.assertNotIn('WAKE_APP',method)
+    def test_ci_filters_and_python313_are_present(self):
+        workflow=(ROOT/'.github/workflows/podcast-ci.yml').read_text()
+        self.assertEqual(workflow.count("- 'podcast/app-tools/**'"),2)
+        self.assertIn("python-version: '3.13'",workflow)
+        self.assertIn('Dev-channel app Python 3.13 offline fixtures',workflow)
+
+    def test_calendar_profile_is_exact_canonical_projection(self):
+        raw=ROOT/'podcast/tools/fixtures/dev-channel-holidaySchedule-2026.json'
+        exported=mirror.helper('calendar-profile',raw,'')
+        self.assertEqual(exported,json.loads(m.DEFAULT_CALENDAR.read_bytes()))
+        self.assertEqual(exported['canonical_sha256'],mirror.digest(raw.read_bytes()))
+    def test_v100_bytes_preserved(self):
+        self.assertEqual(mirror.digest((ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.0.py').read_bytes()),
+                         '737c607c7d1fad06f157ff5a466744b79e72628751b0a9d3f4d0350a6439b37e')
+    def test_mime_repair_is_allowlisted_and_sha_unchanged(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);batch=root/'batch';batch.mkdir();cache=root/'data-cache';cache.mkdir();(cache/'a.json').write_bytes(b'{}')
+            mirror.save(batch/'collection.json',{'new_files':['a.json'],'valid_originals':['a.json']})
+            mirror.save(batch/'mime-repair.json',{'file_id':'FORBIDDEN_OTHER_ID','bytes':2,'sha256':mirror.digest(b'{}')})
+            with patch('subprocess.run',side_effect=AssertionError('NO_LAUNCH')):
+                with self.assertRaisesRegex(ValueError,'INVALID_ONE_TIME_MIME_REPAIR'):mirror.upload(root,batch)
+        repair={'file_id':mirror.MIME_REPAIR_ID,'bytes':2,'sha256':mirror.digest(b'{}')}
+        fixed={'file_id':mirror.MIME_REPAIR_ID,'bytes':2,'after_mime_type':'application/pdf',
+               'before_sha256':repair['sha256'],'after_sha256':repair['sha256']}
+        self.assertTrue(mirror.validate_upload({'status':'DONE','files':[],'mime_repair':fixed},[],repair))
+        fixed['after_sha256']='0'*64
+        self.assertFalse(mirror.validate_upload({'status':'DONE','files':[],'mime_repair':fixed},[],repair))
+    def test_incremental_meta_version_reused_without_requeue(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);new=[];valid=[]
+            mirror.record(root,'x.pdf',b'%PDF-fixture',{'http_status':200,'universe_sources':['old']})
+            mirror.record(root,'x.pdf',b'%PDF-fixture',{'http_status':200,'universe_sources':['new']},new_files=new,valid_originals=valid)
+            self.assertEqual(len(new),1);self.assertTrue(new[0].endswith('.json'));self.assertEqual(valid,[])
+            new.clear()
+            mirror.record(root,'x.pdf',b'%PDF-fixture',{'http_status':200,'universe_sources':['new']},new_files=new,valid_originals=valid)
+            self.assertEqual(new,[])
+    def test_timer_covers_weekend_window_and_pin_uses_v101(self):
+        timer=(ROOT/'deploy/systemd-user/jcv-podcast-blocked-data-mirror.timer').read_text()
+        self.assertIn('OnCalendar=*-*-* *:10,40:00 Asia/Taipei',timer)
+        prepare=(ROOT/'deploy/prepare-blocked-data-mirror.py').read_text()
+        self.assertIn('twse-fetch-v1.0.1.py',prepare)
 
 
 if __name__=='__main__':unittest.main()
