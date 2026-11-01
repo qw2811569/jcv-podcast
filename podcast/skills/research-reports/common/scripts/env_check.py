@@ -29,7 +29,7 @@ HOSTS = [
 
 def probe(url):
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}, method="GET")
+        req = urllib.request.Request(url, headers={"User-Agent": "JCV-Research-Skill/1.0"}, method="GET")
         with urllib.request.urlopen(req, timeout=12) as r:
             r.read(256)
             return True, str(r.status)

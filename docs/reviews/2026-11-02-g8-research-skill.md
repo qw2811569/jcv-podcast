@@ -12,7 +12,7 @@
 
 ## 可重跑驗證
 
-`python3 podcast/skills/research-reports/common/scripts/test_offline_render.py`：18 個 renderer／診斷測試（含真 WeasyPrint 圖片框尺寸；無 native 依賴的 CI 會明確 skip 該項）＋1個ZIP重建測試，包括沒有套件／引擎／字型、已有 Chromium、啟動失敗 fallback、PDF 頁數／空白文字／模型殘留／圖片缺件。這些 unit fixture 不冒充真引擎。
+`python3 podcast/skills/research-reports/common/scripts/test_offline_render.py`：19 個 renderer／診斷測試（含真 WeasyPrint 圖片框尺寸；無 native 依賴的 CI 會明確 skip 該項）＋1個ZIP重建測試，包括沒有套件／引擎／字型、已有 Chromium、啟動失敗 fallback、PDF 頁數／空白文字／模型殘留／圖片缺件。這些 unit fixture 不冒充真引擎。
 
 本輪真引擎收據在原開發工作樹 `.tmp/lanes-20261102/g8-research-skill/`：
 
@@ -33,3 +33,5 @@ O04 僅在 `ANS-20261102-research-skill-install.md` 交安裝步驟；本人手�
 預設 renderer 完全移除 pip／playwright install 呼叫，使用現有 system Chrome，Python 依賴改列 requirements.txt；env_check 對 WeasyPrint 任意 Exception 都 fail closed。zip 固定 ZipInfo 時間與屬性；兩份中文字型依 charset.txt 重新 subset，保全 cmap，黑體保留400–900 variable、宋體依設計Heavy用途固定900；logo 僅 lossless 重編碼、逐 pixel 相同。無來源可核的舊 JPEG 不隨包，新封面為本票直接繪製幾何 SVG（CC0-1.0，非外部攝影），來源與重製收據見 assets/PROVENANCE.json。G10 已完成後，G8 依原Claude明令在其 mapping MD／JSON 追加 #82 被 #92 取代的 R20 followup，原分類／差異數保留，不再 merge #82。新版封面資產／預設路徑須重跑真引擎及 ZIP 重建比對；r1 原件保留。
 
 R2 真新資產驗證另見 `r2/`：不帶 no-install 的預設入口、WeasyPrint、Chromium PDF／PNG／contact 與真 launch 故障注入全部實跑。`r2-image-overflow/` 留下 PDF 頁數／抽字雖過但 WeasyPrint 忽略 HTML 圖片寬高而裁圖的負件；已啟用 presentational_hints，真 PDF image bbox 驗 40 CSS px＝30 pt，兩頁重看，沒有把機械綠當視覺綠。兩包約3.57MB，同份source重建SHA相同。
+
+app 回單已讀回（`ANS-20261102-research-skill-{offline-env,pdf-fallback}-r2.md`）：兩支 script SHA 精確等於 PR82 原件，獨立重現舊版 installer／fallback 缺陷，並不等於新版 app 驗收；排程 session 掛載舊版也不代本人手動安裝／採用。其 PDF 僅提供 SHA、沒有 raw，保留為缺原件，另以單一能力單請回既有 PDF 或如實報遺失，禁止重建冒充原件。回單另指出診斷的 Mozilla UA；已改成明示 JCV-Research-Skill 的 client identity，遵守 dev-channel 不偽裝瀏覽器／不繞 WAF。此修改不發外部探測，新增離線 mock 正反例；原 app 回單與 source hash comparison 留本票 r2 原件。

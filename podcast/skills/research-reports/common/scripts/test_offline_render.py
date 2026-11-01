@@ -32,6 +32,15 @@ class OfflineCheck(unittest.TestCase):
         pw.assert_called_once_with()
         return code, output.getvalue()
 
+    def test_online_probe_identifies_client_without_browser_impersonation(self):
+        response = MagicMock()
+        response.__enter__.return_value.status = 200
+        with patch.object(env_check.urllib.request, 'urlopen', return_value=response) as opened:
+            self.assertEqual(env_check.probe('https://example.invalid'), (True, '200'))
+        request = opened.call_args.args[0]
+        self.assertIn('JCV-Research-Skill', request.get_header('User-agent'))
+        self.assertNotIn('Mozilla', request.get_header('User-agent'))
+
     def test_offline_fallback_ready_with_gaps_not_network_ready(self):
         code, out = self.check()
         self.assertEqual(code, 0)
