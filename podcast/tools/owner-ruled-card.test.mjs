@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
+import { assertUniquePublicationShortcode } from './lib/instagram-publication.mjs'
 
 const tools = import.meta.dirname
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -1072,7 +1073,7 @@ test('publication-confirmations 的 IG shortcode 也保留集號，壞 JSON 列�
   for (const mode of ['published_url', 'published_urls', 'cross-directory', 'same-episode', 'other-shortcode',
     'invalid-json', 'invalid-json-current', 'invalid-json-hit', 'invalid-json-owner-path-hit', 'invalid-json-current-hit', 'invalid-json-case-different']) await t.test(mode, st => {
     const f = publicationFixture(st)
-    const directory = path.join(f.root, `${mode.startsWith('invalid-json-current') ? 'ep66' : 'ep64'}/publication-confirmations`)
+    const directory = path.join(f.root, `${mode.startsWith('invalid-json-current') || mode === 'same-episode' ? 'ep66' : 'ep64'}/publication-confirmations`)
     fs.mkdirSync(directory, { recursive: true })
     const file = path.join(directory, 'owner-confirmation.json')
     const owner = mode === 'same-episode' ? 'EP66' : mode === 'cross-directory' ? 'EP54' : 'EP64'
@@ -1084,11 +1085,11 @@ test('publication-confirmations 的 IG shortcode 也保留集號，壞 JSON 列�
     fs.writeFileSync(file, mode.startsWith('invalid-json') ? broken : JSON.stringify(confirmation))
     const before = fs.readFileSync(f.snapshot)
     const result = f.publish()
-    if (['same-episode', 'other-shortcode', 'invalid-json', 'invalid-json-current', 'invalid-json-case-different'].includes(mode)) {
+    if (['same-episode', 'other-shortcode', 'invalid-json', 'invalid-json-current', 'invalid-json-current-hit', 'invalid-json-case-different'].includes(mode)) {
       assert.equal(result.status, 0, result.stderr)
       if (mode.startsWith('invalid-json')) {
         const sealed = read(path.join(f.root, 'ep66/publication-evidence/OwnerFixture/v1/receipt.json'))
-        assert.equal(sealed.binding_gaps[0].shortcode_hit, false)
+        assert.equal(sealed.binding_gaps[0].shortcode_hit, mode === 'invalid-json-current-hit')
         assert.match(sealed.binding_gaps[0].path, /ep(?:64|66)\/publication-confirmations\/owner-confirmation.json/u)
       }
     }
@@ -1119,5 +1120,75 @@ test('既有owner章回讀對壞confirmation/history原件的raw shortcode hit�
       fs.writeFileSync(file, '{invalid no candidate here')
       assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
     }
+  })
+})
+
+
+test('raw scan covers parseable nonstandard links and every confirmation filename with row ownership', async t => {
+  const variants = [
+    ['no-scheme', 'owner.json', 'www.instagram.com/p/OwnerFixture/'],
+    ['bare-path', 'owner.json', '/p/OwnerFixture/'],
+    ['percent-encoded', 'owner.json', 'https%3A%2F%2Fwww.instagram.com%2Fp%2FOwnerFixture%2F'],
+    ['uppercase-extension', 'owner.JSON', '/p/OwnerFixture/'],
+    ['temporary-extension', 'owner.json.tmp', '/p/OwnerFixture/'],
+    ['unparseable', 'owner.json.tmp', null],
+  ]
+  for (const [label, filename, url] of variants) {
+    for (const same of [false, true]) for (const hit of [false, true]) {
+      await t.test(`${label} same=${same} hit=${hit}`, st => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-raw-binding-'))
+        st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+        const directory = path.join(root, same ? 'ep66' : 'ep64', 'publication-confirmations')
+        fs.mkdirSync(directory, { recursive: true })
+        const candidate = hit ? 'OwnerFixture' : 'OtherPost'
+        const raw = url ? JSON.stringify({ published_url: url.replaceAll('OwnerFixture', candidate) }) : `{invalid ${candidate}`
+        fs.writeFileSync(path.join(directory, filename), raw)
+        const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+        if (hit && !same) assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+        else {
+          const result = check()
+          assert.equal(result.gaps.length, url ? 0 : 1)
+          if (!url) assert.equal(result.gaps[0].shortcode_hit, hit)
+        }
+      })
+    }
+  }
+  for (const owner of ['EP64', 'EP66', 66, null]) for (const hit of [false, true]) {
+    await t.test(`history row=${owner} hit=${hit}`, st => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-history-raw-'))
+      st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+      fs.mkdirSync(path.join(root, 'tools'))
+      fs.writeFileSync(path.join(root, 'tools/biaotai-history.json'), JSON.stringify({ rows: [
+        { episode: owner, url: '/p/' + (hit ? 'OwnerFixture' : 'OtherPost') + '/' },
+        { episode: 'EP64', url: '/p/OtherPost/' },
+      ] }))
+      const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+      if (hit && !['EP66', 66].includes(owner)) assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+      else assert.deepEqual(check(), { gaps: [] })
+    })
+  }
+  await t.test('subdirectory and unreadable entries leave explicit gaps', st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-binding-gap-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const directory = path.join(root, 'ep64/publication-confirmations')
+    fs.mkdirSync(path.join(directory, 'nested'), { recursive: true })
+    fs.writeFileSync(path.join(directory, 'unreadable.json'), 'OwnerFixture')
+    const original = fs.readFileSync
+    st.mock.method(fs, 'readFileSync', function(file, ...args) {
+      if (file === path.join(directory, 'unreadable.json')) { const error = new Error('permission denied'); error.code = 'EACCES'; throw error }
+      return original.call(this, file, ...args)
+    })
+    const result = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.equal(result.gaps.length, 2)
+    assert.equal(result.gaps.every(gap => gap.shortcode_hit === null), true)
+    assert.match(result.gaps.find(gap => gap.path.endsWith('unreadable.json')).reason, /EACCES/u)
+    const originalReaddir = fs.readdirSync
+    st.mock.method(fs, 'readdirSync', file => {
+      if (file === directory) { const error = new Error('permission denied'); error.code = 'EACCES'; throw error }
+      return originalReaddir(file)
+    })
+    const unreadableDirectory = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.equal(unreadableDirectory.gaps.length, 1)
+    assert.match(unreadableDirectory.gaps[0].reason, /directory_read_error: EACCES/u)
   })
 })

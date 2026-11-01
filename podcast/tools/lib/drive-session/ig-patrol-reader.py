@@ -69,7 +69,7 @@ def _collect_ig_publication_bindings(snapshot):
                 if confirmations.is_symlink():
                     gap(directory.name + '/publication-confirmations', 'symlink'); continue
                 if confirmations.is_dir():
-                    for file in sorted(confirmations.glob('*.json')):
+                    for file in sorted(confirmations.iterdir()):
                         add(str(file.relative_to(root)))
             except Exception as error:
                 gap(directory.name, 'directory_read_error_' + type(error).__name__)

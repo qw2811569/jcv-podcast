@@ -101,8 +101,8 @@ def load_snapshot(file, now):
 
 
 def binding_path(relative):
-    return relative == 'tools/biaotai-history.json' or bool(re.fullmatch(
-        r'ep[1-9]\d*/(?:published-calls.json|publication-confirmations/[^/\\\x00-\x1f]+\.json)', relative))
+    return relative.split('/')[-1] not in ('.', '..') and (relative == 'tools/biaotai-history.json' or bool(re.fullmatch(
+        r'ep[1-9]\d*/(?:published-calls.json|publication-confirmations/[^/\\\x00-\x1f]+)', relative)))
 
 
 def assert_unique_shortcode(originals, episode, url):
@@ -350,7 +350,7 @@ def collect(originals, source, output, coordination, now, fetcher=public.fetch_i
         try:
             binding = assert_unique_shortcode(originals, episode, candidates[0])
             row['binding_gaps'] = binding['gaps']
-            if binding.get('incomplete') or any(gap.get('shortcode_hit') for gap in binding['gaps']):
+            if binding.get('incomplete') or any(gap.get('shortcode_hit') and not gap.get('same_episode') for gap in binding['gaps']):
                 row['status'] = 'BINDINGS_INCOMPLETE'
                 continue
             bundle.mkdir(parents=True)
@@ -403,7 +403,7 @@ def complete_codex_read(package, coordination):
     if 'tools/biaotai-history.json' not in originals:
         raise ValueError('BINDING_HISTORY_MISSING')
     binding = assert_unique_shortcode(originals, snapshot['episode'], receipt['canonical_url'])
-    if binding.get('incomplete') or any(gap.get('shortcode_hit') for gap in binding['gaps']):
+    if binding.get('incomplete') or any(gap.get('shortcode_hit') and not gap.get('same_episode') for gap in binding['gaps']):
         raise ValueError('BINDINGS_INCOMPLETE_RAW_SHORTCODE_HIT')
     roster = lambda rows: sorted(({k: r[k] for k in ('code', 'name', 'quadrant')} for r in rows), key=lambda r: r['code'])
     pins = lambda rows: [{k: row[k] for k in ('index', 'bytes', 'sha256')} for row in rows]

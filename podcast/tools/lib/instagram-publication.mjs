@@ -27,16 +27,56 @@ export function assertPublicationNotBeforeData(snapshot, postedAt) {
 export function assertUniquePublicationShortcode(root, episode, url) {
   const shortcode = igShortcode(url)
   const gaps = []
-  function unparseable(relative, owner, raw, reason) {
+  const normalizeOwner = owner => {
+    const match = /^(?:ep)?([1-9]\d*)$/iu.exec(String(owner ?? ''))
+    return match ? `ep${match[1]}` : null
+  }
+  const currentEpisode = normalizeOwner(episode)
+  function rawBinding(relative, owner, raw, reason, value) {
+    const hit = raw.includes(Buffer.from(shortcode))
+    const owners = []
+    // For history, locate each literal hit in its parsed row, preserving that row's owner.
+    function locate(item, inherited) {
+      if (Array.isArray(item)) { item.forEach(child => locate(child, inherited)); return }
+      if (item && typeof item === 'object') {
+        const current = item.episode === undefined ? inherited : normalizeOwner(item.episode)
+        for (const [key, child] of Object.entries(item)) {
+          if (key.includes(shortcode)) owners.push(current)
+          locate(child, current)
+        }
+      } else if (typeof item === 'string' && item.includes(shortcode)) owners.push(inherited)
+    }
+    if (hit) {
+      if (owner !== null) owners.push(normalizeOwner(owner))
+      else if (value !== undefined) locate(value, null)
+    }
+    const sameEpisode = hit && owners.length > 0 && owners.every(item => item === currentEpisode)
     const gap = { episode: owner, path: relative, reason, bytes: raw.length, raw_sha256: sha(raw),
-      shortcode_hit: raw.includes(Buffer.from(shortcode)) }
-    if (gap.shortcode_hit) {
-      const error = new Error(`RAW_SHORTCODE_HIT: shortcode ${shortcode} 存在無法解析的原件 ${relative}`)
+      shortcode_hit: hit, same_episode: sameEpisode }
+    if (hit && !sameEpisode) {
+      const error = new Error(`RAW_SHORTCODE_HIT: shortcode ${shortcode} 已登記於別集或無法辨識集號的原件 ${relative}`)
       error.code = 'IG_BINDING_RAW_SHORTCODE_HIT'
       error.bindingGap = gap
       throw error
     }
-    gaps.push(gap)
+    if (reason) gaps.push(gap)
+  }
+  function readBinding(file, owner) {
+    const relative = path.relative(root, file)
+    let raw
+    try {
+      if (!fs.lstatSync(file).isFile()) throw new Error('not_regular_file')
+      raw = fs.readFileSync(file)
+    } catch (error) {
+      gaps.push({ episode: owner, path: relative, reason: `read_error: ${error.code ?? error.message}`,
+        bytes: null, raw_sha256: null, shortcode_hit: null })
+      return
+    }
+    let value, reason = null
+    try { value = JSON.parse(raw.toString('utf8')) }
+    catch { reason = owner === null ? 'history 無法解析' : 'publication-confirmations 無法解析' }
+    rawBinding(relative, owner, raw, reason, value)
+    if (value !== undefined) walk(value, owner)
   }
   function walk(value, owner) {
     if (Array.isArray(value)) { value.forEach(item => walk(item, owner)); return }
@@ -57,7 +97,7 @@ export function assertUniquePublicationShortcode(root, episode, url) {
         if (parsed.protocol !== 'https:' || !['www.instagram.com', 'instagram.com'].includes(parsed.host)) found = null
       } catch { return }
     }
-    requireThat(found !== shortcode || typeof owner === 'string' && owner.toLowerCase() === episode.toLowerCase(),
+    requireThat(found !== shortcode || normalizeOwner(owner) === currentEpisode,
       `shortcode ${shortcode} 已登記於別集或無法辨識集號的 history／published_versions`)
   }
   for (const name of fs.readdirSync(root).filter(name => /^ep[1-9]\d*$/u.test(name))) {
@@ -65,26 +105,19 @@ export function assertUniquePublicationShortcode(root, episode, url) {
     if (fs.existsSync(file)) walk(JSON.parse(fs.readFileSync(file)).published_versions ?? [], name)
     const confirmations = path.join(root, name, 'publication-confirmations')
     if (!fs.existsSync(confirmations)) continue
-    for (const filename of fs.readdirSync(confirmations).filter(filename => filename.endsWith('.json'))) {
-      const confirmationFile = path.join(confirmations, filename)
-      const raw = fs.readFileSync(confirmationFile)
-      let confirmation
-      try { confirmation = JSON.parse(raw.toString('utf8')) }
-      catch (error) {
-        unparseable(path.relative(root, confirmationFile), name, raw, 'publication-confirmations 無法解析')
-        continue
-      }
-      walk(confirmation, name)
+    let filenames
+    try {
+      if (!fs.lstatSync(confirmations).isDirectory()) throw new Error('not_regular_directory')
+      filenames = fs.readdirSync(confirmations)
+    } catch (error) {
+      gaps.push({ episode: name, path: path.relative(root, confirmations),
+        reason: `directory_read_error: ${error.code ?? error.message}`, bytes: null, raw_sha256: null, shortcode_hit: null })
+      continue
     }
+    for (const filename of filenames) readBinding(path.join(confirmations, filename), name)
   }
   const history = path.join(root, 'tools/biaotai-history.json')
-  if (fs.existsSync(history)) {
-    const raw = fs.readFileSync(history)
-    let value
-    try { value = JSON.parse(raw.toString('utf8')) }
-    catch { unparseable('tools/biaotai-history.json', null, raw, 'history 無法解析') }
-    if (value !== undefined) walk(value, null)
-  }
+  if (fs.existsSync(history)) readBinding(history, null)
   return { gaps }
 }
 

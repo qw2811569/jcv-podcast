@@ -205,8 +205,12 @@ class PatrolTest(unittest.TestCase):
             old = dict(self.originals)
             self.originals[relative] = json.dumps(value).encode()
             report, _ = self.collect()
-            self.assertEqual(report['episodes']['ep68']['status'], 'BUNDLE_BLOCKED', relative)
-            self.assertIn('SHORTCODE_BINDING_REJECTED', report['episodes']['ep68']['reason'])
+            if relative.endswith('published-calls.json'):
+                self.assertEqual(report['episodes']['ep68']['status'], 'BUNDLE_BLOCKED', relative)
+                self.assertIn('SHORTCODE_BINDING_REJECTED', report['episodes']['ep68']['reason'])
+            else:
+                self.assertEqual(report['episodes']['ep68']['status'], 'BINDINGS_INCOMPLETE', relative)
+                self.assertTrue(report['episodes']['ep68']['binding_gaps'][0]['shortcode_hit'])
             self.originals = old
         self.source['publication_bindings_complete'] = False
         report, _ = self.collect()
@@ -255,6 +259,40 @@ class PatrolTest(unittest.TestCase):
         (root / 'ep66/publication-confirmations/owner.json').symlink_to(root / 'tools/biaotai-history.json')
         collected = helper['add_ig_publication_bindings'](deepcopy(seed))
         self.assertFalse(collected['ig_publication_bindings']['complete'])
+
+    def test_binding_producer_keeps_non_json_names_and_subdirectory_gaps(self):
+        root = self.root / 'formal-all-names'; root.mkdir()
+        for relative, raw in self.originals.items():
+            file = root / relative; file.parent.mkdir(parents=True, exist_ok=True); file.write_bytes(raw)
+        directory = root / 'ep66/publication-confirmations'; directory.mkdir(parents=True)
+        helper = runpy.run_path(str(TOOLS / 'lib/drive-session/ig-patrol-reader.py'),
+            init_globals={'ROOT': root, 'base64': base64, 'hashlib': hashlib, 're': __import__('re')})
+        registry = self.originals['episode-registry.json']
+        seed = {'schema': 'drive-formal-snapshot/v1', 'writes': 0, 'at_utc': self.now.isoformat(),
+                'identity': {'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605'},
+                'files': [{'path': 'episode-registry.json', 'bytes': len(registry),
+                           'sha256': m.sha(registry), 'base64': base64.b64encode(registry).decode()}]}
+        for filename in ('owner.JSON', 'owner.json.tmp'):
+            for hit in (False, True):
+                with self.subTest(filename=filename, hit=hit):
+                    (directory / filename).write_text(json.dumps({'url': '/p/' + ('FIXTURE68' if hit else 'OtherPost') + '/'}))
+                    snapshot = helper['add_ig_publication_bindings'](deepcopy(seed))
+                    self.assertTrue(snapshot['ig_publication_bindings']['complete'])
+                    cached = self.root / 'snapshot-all-names.json'; cached.write_text(json.dumps(snapshot))
+                    originals, source = m.load_snapshot(cached, self.now)
+                    self.assertIn('ep66/publication-confirmations/' + filename, originals)
+                    with patch.object(m.public, 'fetch_ig_evidence', wraps=m.public.fetch_ig_evidence) as fetch_bundle:
+                        report, _ = m.collect(originals, source, self.root / f'{filename}-{hit}', self.coordination, self.now, self.fetch)
+                        self.assertEqual(report['episodes']['ep68']['status'], 'BINDINGS_INCOMPLETE' if hit else 'AWAITING_CODEX_VISUAL_READ')
+                        if hit: fetch_bundle.assert_not_called()
+                        else: fetch_bundle.assert_called_once()
+            (directory / filename).unlink()
+        (directory / 'nested').mkdir()
+        snapshot = helper['add_ig_publication_bindings'](deepcopy(seed))
+        self.assertFalse(snapshot['ig_publication_bindings']['complete'])
+        self.assertTrue(any('nested:' in gap for gap in snapshot['ig_publication_bindings']['gaps']))
+        self.assertEqual(snapshot['files'], seed['files'])
+        self.assertFalse(m.binding_path('ep66/publication-confirmations/..'))
 
     def test_blocked_cli_appends_coordination_without_erasing_other_promises(self):
         argv = ['ig-patrol.py', '--feed-runs-root', str(self.root / 'absent'),
@@ -334,7 +372,7 @@ class PatrolTest(unittest.TestCase):
         self.assertTrue(any(gap['path'] == 'tools/biaotai-history.json' and not gap['shortcode_hit']
                             for gap in report['episodes']['ep68']['binding_gaps']))
         self.originals['tools/biaotai-history.json'] = b'{}'
-        for relative in ('ep66/publication-confirmations/bad.json', 'ep68/publication-confirmations/bad.json',
+        for relative in ('ep66/publication-confirmations/bad.json',
                          'tools/biaotai-history.json'):
             saved = dict(self.originals)
             for url in (self.urls[0], self.urls[0].replace('/p/', '/jiucaivoice/p/')):
@@ -345,6 +383,11 @@ class PatrolTest(unittest.TestCase):
                     self.assertTrue(report['episodes']['ep68']['binding_gaps'][0]['shortcode_hit'])
                     fetch_bundle.assert_not_called()
             self.originals = saved
+        self.originals['ep66/publication-confirmations/bad.json'] = b'{bad no hit'
+        self.originals['ep68/publication-confirmations/bad.json'] = b'{bad FIXTURE68'
+        report, _ = self.collect()
+        self.assertEqual(report['episodes']['ep68']['status'], 'AWAITING_CODEX_VISUAL_READ')
+        self.assertTrue(any(gap.get('same_episode') for gap in report['episodes']['ep68']['binding_gaps']))
         self.originals['ep68/publication-confirmations/bad.json'] = b'{bad FIXTURE68'.lower()
         report, _ = self.collect()
         self.assertEqual(report['episodes']['ep68']['status'], 'AWAITING_CODEX_VISUAL_READ')
