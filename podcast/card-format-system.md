@@ -71,7 +71,7 @@
 
 ## 2026-10-31 Claude app 現行覆蓋
 
-Claude app 直接讀 Skill `references/app-card-rules.md`（同 bytes 待覆核後放 Drive method）；這是本規格與 renderer 的受控投影，圖卡不用開發環境記憶。週三＝每週對帳單＋本週族群榜（限動、不做 caption／不索貼文網址）；週五＝每週台股大小事＋大小事後來呢＋下週族群表態三組，不做族群榜。新卡沿標準模板與上一同系列檔名，逐組實看，不另造簡化 DOM，PNG/JPG 不進 Git。
+Claude app 直接讀 Drive method 的 `app-card-rules.md`（repo 正本 `podcast/method/app-card-rules.md`）；這是本規格與 renderer 的受控投影，圖卡不用開發環境記憶。週三＝每週對帳單＋本週族群榜（限動、不做 caption／不索貼文網址）；週五＝每週台股大小事＋大小事後來呢＋下週族群表態三組，不做族群榜。新卡沿標準模板與上一同系列檔名，逐組實看，不另造簡化 DOM，PNG/JPG 不進 Git。
 
 R065 的②③④新挑法已生效，取代 R063 的先 shadow 程序；R068 卡面刪字優先於本檔舊累積戰績／方法 footer 敘述。只刪說明，不刪事件系列實際內容或族群榜關鍵證據。
 

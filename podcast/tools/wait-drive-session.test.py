@@ -1,3 +1,4 @@
+import shutil
 import sys
 sys.dont_write_bytecode = True
 import base64, contextlib, datetime, hashlib, importlib.util, io, json, subprocess, tempfile, unittest
@@ -45,6 +46,7 @@ class WaitTest(unittest.TestCase):
         """Real local builder behind a fake readonly collector; never contacts Bridge or Drive."""
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
             root = Path(directory); methods = root / 'methods'; methods.mkdir()
+            shutil.copytree(Path(__file__).resolve().parents[2] / 'podcast/method', methods / 'method')
             for name in ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']:
                 (methods / name).write_text('method fixture\n')
             entry = {'air_date': air_date, 'slot_type': slot, 'status': 'in_production'}

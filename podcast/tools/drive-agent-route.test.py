@@ -1,7 +1,7 @@
 """Offline synthetic normal-route and Apps replay tests; no production or Drive access."""
 import sys
 sys.dont_write_bytecode = True
-import base64, contextlib, datetime, hashlib, importlib.util, io, json, subprocess, tempfile, time, unittest
+import base64, contextlib, datetime, hashlib, importlib.util, io, json, os, subprocess, tempfile, time, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -16,8 +16,13 @@ def load(name, relative):
 reader = load('lane2_reader', 'lib/drive-session/formal-reader.py')
 wait = load('lane2_wait', 'wait-drive-session.py')
 cycle = load('lane2_cycle', 'drive-cycle.py')
+offline_methods = load('lane2_method_fixture', '../tests/fixtures/codex55-lane2/method-preflight.py').offline_methods
 sha = lambda raw: hashlib.sha256(raw).hexdigest()
-METHODS = sorted(reader.METHOD_FILES)
+METHOD_SOURCES = json.loads(subprocess.check_output([
+    'node', '--input-type=module', '-e',
+    "import { METHOD_SOURCES } from './podcast/tools/prepare-drive-session.mjs'; "
+    'console.log(JSON.stringify(METHOD_SOURCES))',
+], cwd=TOOLS.parents[1], text=True))
 
 
 def source_tree(root, episode='ep69', date='2026-11-04', slot='wed'):
@@ -42,7 +47,11 @@ def source_tree(root, episode='ep69', date='2026-11-04', slot='wed'):
             put(f'{episode}/{name}', {'episode': episode})
         for name in ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']:
             put(f'ep68/{name}', {'episode': 'ep68', 'provenance': 'SYNTHETIC'})
-    for name in METHODS: put('methods/' + name, b'SYNTHETIC offline method\n')
+    for relative in METHOD_SOURCES:
+        # Reuse the stamped app inputs, as drive-session.test.mjs does.
+        raw = ((TOOLS.parent / relative).read_bytes() if relative.startswith('method/')
+               else b'SYNTHETIC offline method\n')
+        put('methods/' + relative, raw)
     return entry
 
 
@@ -84,7 +93,15 @@ def run_wait(root, episode='ep69', date='2026-11-04', slot='wed', timeout=False,
             Path(command[command.index('--out') + 1]).write_text(json.dumps(snapshot))
             return subprocess.CompletedProcess(command, 0, b'OFFLINE_BRIDGE_SEAM\n', b'')
         trace.append('builder')
-        return subprocess.run(command, **kwargs)
+        result = subprocess.run(command, **kwargs)
+        if result.returncode:
+            # Retain the actual child failure before TemporaryDirectory removes it.
+            evidence = Path(os.environ.get('JCV_TEST_FAILURE_DIR', TOOLS.parents[1] / '.tmp/test-failures'))
+            evidence.mkdir(parents=True, exist_ok=True)
+            prefix = evidence / str(time.time_ns())
+            prefix.with_suffix('.stdout').write_bytes(result.stdout)
+            prefix.with_suffix('.stderr').write_bytes(result.stderr)
+        return result
     args = ['--bridge-exec', str(root / 'unused-bridge'), '--root', str(root / 'runs'),
             '--method-root', str(root / 'methods'), '--episode', 'auto', '--air-date', date, '--slot', slot]
     with contextlib.redirect_stdout(io.StringIO()):
@@ -139,7 +156,9 @@ class NormalRoute(unittest.TestCase):
                 manifest = json.loads(Path(pointer['manifest']).read_text())
                 packet = json.loads(Path(manifest['files'][-1]['local_path']).read_text())
                 self.assertEqual(packet, {'episode': episode, 'air_date': date, 'slot': slot, 'data_as_of': date, 'phase': 'writing'})
-                self.assertEqual(len(manifest['method_candidates']), 5)
+                names = {row['file_name'] for row in manifest['method_candidates']}
+                self.assertEqual(names, {Path(relative).name for relative in METHOD_SOURCES})
+                self.assertTrue({'app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md'} <= names)
                 self.assertEqual((root / 'episode-registry.json').read_bytes(), registry)
                 note = Path(manifest['files'][-2]['local_path']).read_text()
                 if slot == 'fri':
@@ -205,29 +224,8 @@ INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 METHOD = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
 
 
-def external_replay(root, with_cards=False):
-    """Real local builder bytes, SDK-shaped event envelopes; this is not an uploader."""
-    source_tree(root)
-    _, ready, _ = run_wait(root)
-    source = Path(ready['manifest'])
-    final = json.loads(source.read_text())
-    if not with_cards:
-        final.pop('card_materials'); final.pop('card_materials_gaps')
-        source.write_text(json.dumps(final))
-    note = next(row for row in final['files'] if row['source'] == 'generated routing note')
-    note_path = source.parent / 'START-HERE-final.md'
-    note_path.write_bytes(Path(note['local_path']).read_bytes() + '週評缺件：offline synthetic replay\n'.encode())
-    note.update(local_path=str(note_path), bytes=note_path.stat().st_size, sha256=sha(note_path.read_bytes()))
-    final_path = source.parent / 'final-upload-manifest.json'; final_path.write_text(json.dumps(final))
-    ready.update(manifest_sha256=sha(source.read_bytes()))
-    card_rows, folder_paths, _ = cycle.card_material_rows(final)
-    folder_ids = {p: 'card-folder-' + str(i) for i, p in enumerate(folder_paths)}
-    folders = [dict(folder_path=p, drive_id=folder_ids[p], name=Path(p).name,
-                    parent_id=folder_ids[str(Path(p).parent)] if '/' in p else INBOX,
-                    mime_type=cycle.FOLDER_MIME) for p in folder_paths]
-    card_rows = [dict(r, folder_id=folder_ids[r['folder_path']]) for r in card_rows]
-    rows = final['files'][:-1] + final['method_candidates'] + card_rows + final['files'][-1:]
-    ids = {row['local_path']: row.get('file_id') or f'fixture-{i}' for i, row in enumerate(rows)}
+def upload_events(ready, rows, ids, folders=(), card_rows=()):
+    """Shared offline Apps event fixture; records no external calls."""
     events = []
     def event(tool, arguments, content):
         events.append({'tool': 'google_drive.' + tool, 'arguments': arguments, 'result': {'structuredContent': content}})
@@ -259,12 +257,43 @@ def external_replay(root, with_cards=False):
         event('fetch', {'url': 'https://drive.google.com/file/d/' + ident + '/view',
                        'download_raw_file': True, 'include_base64': True},
               {'b64_string': base64.b64encode(Path(row['local_path']).read_bytes()).decode(), 'file_size_bytes': row['bytes']})
-    trace = {'schema': 'drive-upload-events/v1', 'episode': ready['episode'],
+    return {'schema': 'drive-upload-events/v1', 'episode': ready['episode'],
              'source_manifest_sha256': ready['manifest_sha256'], 'events': events}
+
+
+def external_replay(root, with_cards=False):
+    """Real local builder bytes, SDK-shaped event envelopes; this is not an uploader."""
+    source_tree(root)
+    _, ready, _ = run_wait(root)
+    source = Path(ready['manifest'])
+    final = json.loads(source.read_text())
+    if not with_cards:
+        final.pop('card_materials'); final.pop('card_materials_gaps')
+        source.write_text(json.dumps(final))
+    note = next(row for row in final['files'] if row['source'] == 'generated routing note')
+    note_path = source.parent / 'START-HERE-final.md'
+    note_path.write_bytes(Path(note['local_path']).read_bytes() + '週評缺件：offline synthetic replay\n'.encode())
+    note.update(local_path=str(note_path), bytes=note_path.stat().st_size, sha256=sha(note_path.read_bytes()))
+    final_path = source.parent / 'final-upload-manifest.json'; final_path.write_text(json.dumps(final))
+    ready.update(manifest_sha256=sha(source.read_bytes()))
+    card_rows, folder_paths, _ = cycle.card_material_rows(final)
+    folder_ids = {p: 'card-folder-' + str(i) for i, p in enumerate(folder_paths)}
+    folders = [dict(folder_path=p, drive_id=folder_ids[p], name=Path(p).name,
+                    parent_id=folder_ids[str(Path(p).parent)] if '/' in p else INBOX,
+                    mime_type=cycle.FOLDER_MIME) for p in folder_paths]
+    card_rows = [dict(r, folder_id=folder_ids[r['folder_path']]) for r in card_rows]
+    rows = final['files'][:-1] + final['method_candidates'] + card_rows + final['files'][-1:]
+    ids = {row['local_path']: row.get('file_id') or f'fixture-{i}' for i, row in enumerate(rows)}
+    with offline_methods(cycle, ready, {row['file_name']: ids[row['local_path']] for row in final['method_candidates']}):
+        ready = cycle.preflight_upload(ready)
+    methods = {row['file_name']: row for row in ready['method_plan']['methods']}
+    trace = upload_events(ready, rows, ids, folders, card_rows)
     trace_path = source.parent / 'drive-events.json'; trace_path.write_text(json.dumps(trace))
     verified_files = [dict(local_path=r['local_path'], drive_id=ids[r['local_path']], bytes=r['bytes'],
                            sha256=r['sha256'], readback_sha256=r['sha256']) for r in final['files']]
-    verified_methods = [dict(file_name=r['file_name'], drive_id=ids[r['local_path']], bytes=r['bytes'],
+    verified_methods = [dict(file_name=r['file_name'], drive_id=ids[r['local_path']],
+                             file_id=methods[r['file_name']]['file_id'],
+                             before_sha256=methods[r['file_name']]['before_sha256'], bytes=r['bytes'],
                              sha256=r['sha256'], readback_sha256=r['sha256']) for r in final['method_candidates']]
     receipt = {'status': 'DONE', 'episode': ready['episode'], 'source_manifest_sha256': ready['manifest_sha256'],
                'final_manifest_path': str(final_path), 'final_manifest_sha256': sha(final_path.read_bytes()),
@@ -360,8 +389,9 @@ class ExternalEvents(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);ready,receipt,trace=external_replay(root,with_cards=True)
             path=root/'receipt.json';path.write_text(json.dumps(receipt))
-            cycle.execute_once(root/'state','2026-11-04-wed',{'date':'2026-11-04','slot':'wed'},
-                lambda:ready,lambda _:{'status':'STOPPED','receipt':str(path)})
+            with offline_methods(cycle, ready):
+                cycle.execute_once(root/'state','2026-11-04-wed',{'date':'2026-11-04','slot':'wed'},
+                    lambda:ready,lambda _:{'status':'STOPPED','receipt':str(path)})
             recovered=cycle.recover_readback(root/'state','2026-11-04-wed',path,sha(path.read_bytes()))
             self.assertEqual((recovered['status'],recovered['new_external_mutations'],recovered['models']),('DONE',0,0))
             meta=next(e for e in trace['events'] if e['tool']=='google_drive.get_file_metadata' and e['arguments']['fileId']==PACKET)
@@ -513,7 +543,8 @@ class ExternalEvents(unittest.TestCase):
             root = Path(tmp); ready, receipt, _ = external_replay(root)
             before = Path(ready['manifest']).read_bytes()
             def lost(_): raise TimeoutError('lost response')
-            result = cycle.execute_once(root / 'state', '2026-11-04-wed', {'date': '2026-11-04', 'slot': 'wed'}, lambda: ready, lost)
+            with offline_methods(cycle, ready):
+                result = cycle.execute_once(root / 'state', '2026-11-04-wed', {'date': '2026-11-04', 'slot': 'wed'}, lambda: ready, lost)
             self.assertEqual(result['status'], 'STOPPED')
             self.assertEqual(result.get('preparation'), ready)
             self.assertEqual(Path(ready['manifest']).read_bytes(), before)
@@ -539,7 +570,8 @@ class RecoveryAndProcesses(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready, receipt, trace, path = self.setup_replay(root)
             def lost(_): return {'status': 'STOPPED', 'receipt': str(path)}
-            cycle.execute_once(root / 'state', '2026-11-04-wed', {'date': '2026-11-04', 'slot': 'wed'}, lambda: ready, lost)
+            with offline_methods(cycle, ready):
+                cycle.execute_once(root / 'state', '2026-11-04-wed', {'date': '2026-11-04', 'slot': 'wed'}, lambda: ready, lost)
             state = root / 'state/2026-11-04-wed.json'; before = state.read_bytes()
             source_before = Path(ready['manifest']).read_bytes()
             partial = dict(receipt, status='STOPPED'); path.write_text(json.dumps(partial))
@@ -571,7 +603,8 @@ class RecoveryAndProcesses(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready, _, _, path = self.setup_replay(root)
             def timeout(_): raise TimeoutError('timeout is terminal')
-            cycle.execute_once(root / 'state', '2026-11-04-wed', {}, lambda: ready, timeout)
+            with offline_methods(cycle, ready):
+                cycle.execute_once(root / 'state', '2026-11-04-wed', {}, lambda: ready, timeout)
             state = root / 'state/2026-11-04-wed.json'; before = state.read_bytes()
             with self.assertRaisesRegex(ValueError, 'RECOVERY_UPLOAD_STAGE_REQUIRED'):
                 cycle.recover_readback(root / 'state', '2026-11-04-wed', path, sha(path.read_bytes()))
@@ -580,8 +613,9 @@ class RecoveryAndProcesses(unittest.TestCase):
     def test_upload_stopped_without_delivered_receipt_cannot_be_recovered(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready, _, _, path = self.setup_replay(root)
-            cycle.execute_once(root / 'state', '2026-11-04-wed', {}, lambda: ready,
-                               lambda _: {'status': 'STOPPED', 'reason': 'no delivered receipt'})
+            with offline_methods(cycle, ready):
+                cycle.execute_once(root / 'state', '2026-11-04-wed', {}, lambda: ready,
+                                   lambda _: {'status': 'STOPPED', 'reason': 'no delivered receipt'})
             state = root / 'state/2026-11-04-wed.json'; before = state.read_bytes()
             with self.assertRaisesRegex(ValueError, 'RECOVERY_UPLOAD_STAGE_REQUIRED'):
                 cycle.recover_readback(root / 'state', '2026-11-04-wed', path, sha(path.read_bytes()))

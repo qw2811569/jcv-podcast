@@ -9,6 +9,7 @@ on:
     paths:
       - 'deploy/**'
       - 'podcast/skills/**'
+      - 'podcast/method/**'
       - 'podcast/decisions/owner-rulings.jsonl'
       - 'podcast/*-method.md'
       - 'podcast/card-format-system.md'
@@ -24,6 +25,7 @@ on:
     paths:
       - 'deploy/**'
       - 'podcast/skills/**'
+      - 'podcast/method/**'
       - 'podcast/decisions/owner-rulings.jsonl'
       - 'podcast/*-method.md'
       - 'podcast/card-format-system.md'

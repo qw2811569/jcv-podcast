@@ -1,4 +1,5 @@
-# Claude app 圖卡製作規則（0.7.1）
+<!-- jcv-method-version: {"version":"0.8.3","source_commit":"50b2e988c3025c4a2b04f2ad5ff42ab8e6549ea8","sha256":"b4d5ba16099fa8b2ed0439811cf4ef9250cade73fa7df75b58de09b7ac527090","sha256_scope":"body_utf8_after_header_newline"} -->
+# Claude app 圖卡製作規則（Drive method 現行版）
 
 本檔是 Claude app 能直接讀的圖卡規格投影，維護來源為 repo `card-format-system.md`、`ep-planning-checklist.md`、既有 renderer／visual-lock 及 owner-rulings。本人最新裁示優先，已發布歷史 bytes 不回改。研究與口吻沿 Drive method，不用 Claude Code 記憶補規則。
 
@@ -62,4 +63,4 @@ R075 取消的是等待 IG 與晚發不計分，不放寬數字雙證、名單�
 
 逐系列與上個同型集並排比對，每張1080原圖及240縮圖都看；核字型、尺寸、頁序、名單、數字、日期／星期與截字／橫溢。CSS 改後重新核無爆版，不用另一版的舊收據。只有每組都看完才交完整包。
 
-每系列交 HTML、實際圖片、240縮圖，再交整集可開啟的總覽 HTML 與含字型／相對資源的 ZIP；上傳位置依 delivery-contract 的圖卡獨立輪次，不補寫已有三稿輪次。回報真實檔案位置或 ID，未產生的檔不算交件。圖是產出物，不 commit PNG/JPG；規格、程式與收據進 Git。候選圖交付、正式 gate、本人採用與實際發布分別回報，不能互相代證。
+每系列的實際圖片（1080 原圖）與 240 縮圖在對話裡直接交本人；`outbox/<episode>/cards/r<N>/` 只放 `README.md`（系列、張數、所用 card-kit 版本與缺件）與 `card-data.json`，輪次規則依 delivery-contract 的圖卡交付，不補寫已有三稿輪次。回報真實檔案位置或 ID，未產生的檔不算交件。圖是產出物，不 commit PNG/JPG；規格、程式與收據進 Git。候選圖交付、正式 gate、本人採用與實際發布分別回報，不能互相代證。

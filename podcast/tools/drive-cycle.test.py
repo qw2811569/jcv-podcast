@@ -1,8 +1,11 @@
 import sys
 sys.dont_write_bytecode = True
 import configparser
+import contextlib
+import io
 import datetime, hashlib, importlib.util, json, subprocess, tempfile, unittest
 from pathlib import Path
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('drive_cycle', Path(__file__).with_name('drive-cycle.py'))
 m = importlib.util.module_from_spec(spec)
@@ -10,6 +13,249 @@ spec.loader.exec_module(m)
 
 
 class CycleTest(unittest.TestCase):
+    def method_fixture(self, root, names):
+        folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
+        rows = []
+        for name in names:
+            path = root / name
+            path.write_bytes(b'local rule\n')
+            rows.append({'file_name': name, 'folder_id': folder, 'local_path': str(path),
+                         'bytes': 11, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'mime_type': 'text/markdown'})
+        note = root / 'START-HERE.md'; note.write_text('original routing note\n')
+        manifest = root / 'upload-manifest.json'
+        manifest.write_text(json.dumps({'method_candidates': rows, 'files': [{
+            'source': 'generated routing note', 'local_path': str(note), 'folder_id': '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ',
+            'bytes': note.stat().st_size, 'sha256': hashlib.sha256(note.read_bytes()).hexdigest()}]}))
+        return {'status': 'READY', 'episode': 'ep69', 'manifest': str(manifest),
+                'manifest_sha256': hashlib.sha256(manifest.read_bytes()).hexdigest()}
+
+    def remote(self, names, raw=b'local rule\n'):
+        folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
+        class ReadOnlyDrive:
+            def listing(self, ident):
+                assert ident == folder
+                return {'files': [{'id': 'id-' + str(i), 'title': n} for i, n in enumerate(names)]}
+            def metadata(self, ident):
+                i = int(ident.split('-')[1])
+                return {'id': ident, 'title': names[i], 'parent_ids': [folder], 'mime_type': 'text/markdown',
+                        'raw_sha256': hashlib.sha256(b'local rule\n').hexdigest()}
+            def raw(self, meta): return raw
+            def close(self): pass
+        return ReadOnlyDrive()
+
+    def test_required_method_gate_blocks_before_any_upload_even_without_brief(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
+            mutations = []
+            with patch.object(m, 'native_drive', return_value=self.remote([]), create=True):
+                result = m.execute_once(root / 'state', 'slot', {}, lambda: ready,
+                    lambda r: mutations.append('inbox write') or {'status': 'DONE', 'episode': 'ep69'})
+            self.assertEqual(result['status'], 'STOPPED')
+            self.assertEqual(mutations, [])
+            self.assertIn('METHOD_EXISTING_UNIQUE_REQUIRED', result['reason'])
+
+    def test_method_preflight_retries_transport_reads_then_uploads_once(self):
+        for seam in ('listing', 'metadata', 'raw'):
+            with self.subTest(seam=seam), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
+                drive = self.remote(['editorial-method.md']); original = getattr(drive, seam)
+                uploads = []
+                with patch.object(drive, seam, side_effect=[TimeoutError('temporary read'),
+                        original(m.METHOD_FOLDER if seam == 'listing' else 'id-0' if seam == 'metadata'
+                                 else {'id': 'id-0'})]) as read, \
+                        patch.object(m, 'native_drive', return_value=drive), patch.object(m.time, 'sleep') as sleep:
+                    result = m.execute_once(root / 'state', 'slot', {}, lambda: ready,
+                        lambda packet: uploads.append(packet) or {'status': 'DONE', 'episode': 'ep69'})
+                self.assertEqual(result['status'], 'DONE')
+                self.assertEqual(read.call_count, 2)
+                sleep.assert_called_once_with(0.25)
+                self.assertEqual(len(uploads), 1)
+
+    def test_method_preflight_three_transport_errors_stop_with_named_stage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
+            uploads = []
+            with patch.object(m, 'native_drive', side_effect=RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')) as read, \
+                    patch.object(m.time, 'sleep') as sleep:
+                result = m.execute_once(root / 'state', 'slot', {}, lambda: ready, uploads.append)
+            self.assertEqual((result['status'], result['stage']), ('STOPPED', 'method_preflight'))
+            self.assertEqual(read.call_count, 3)
+            self.assertEqual([call.args[0] for call in sleep.call_args_list], [0.25, 0.5])
+            self.assertEqual(uploads, [])
+            saved = json.loads((root / 'state/slot.json').read_text())
+            self.assertEqual(saved['stage'], 'method_preflight')
+            self.assertEqual(m.execute_once(root / 'state', 'slot', {}, lambda: ready, uploads.append)['status'], 'ALREADY_STOPPED')
+
+    def test_method_preflight_deterministic_errors_do_not_retry(self):
+        for message in ('LIST_INCOMPLETE', 'LIST_LIMIT_REACHED', 'METHOD_EXISTING_UNIQUE_REQUIRED',
+                        'METHOD_LOCAL_BYTES_DRIFT', 'DRIVE_TOOL_ERROR', 'RPC_ERROR_CODE_-32602'):
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
+                error = RuntimeError(message) if message.startswith('RPC_') else ValueError(message)
+                with patch.object(m, 'native_drive', side_effect=error) as read, \
+                        patch.object(m.time, 'sleep') as sleep:
+                    result = m.execute_once(root / 'state', 'slot', {}, lambda: ready, self.fail)
+                self.assertEqual((result['status'], result['stage']), ('STOPPED', 'method_preflight'))
+                self.assertEqual(read.call_count, 1)
+                sleep.assert_not_called()
+
+    def test_native_raw_bytes_override_claimed_sha_and_gate_reaches_upload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
+            seen = []
+            def upload(r):
+                seen.append(r['method_plan']['methods'][0])
+                return {'status': 'DONE', 'episode': 'ep69'}
+            with patch.object(m, 'native_drive', return_value=self.remote(['editorial-method.md'], b'old remote rule'), create=True):
+                result = m.execute_once(root / 'state', 'slot', {}, lambda: ready, upload)
+            self.assertEqual(result['status'], 'DONE')
+            self.assertEqual(seen[0]['operation'], 'update')
+            self.assertEqual(seen[0]['before_sha256'], hashlib.sha256(b'old remote rule').hexdigest())
+            self.assertEqual(Path(seen[0]['before_path']).read_bytes(), b'old remote rule')
+
+    def test_missing_three_new_rules_delivers_packet_and_durable_done_with_gaps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            names = ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md']
+            ready = self.method_fixture(root, ['editorial-method.md', *names])
+            original = Path(ready['manifest']).read_bytes(); uploads = []
+            def upload(r):
+                manifest = json.loads(Path(r['manifest']).read_bytes())
+                self.assertEqual([g['file_name'] for g in manifest['method_gaps']], names)
+                note = Path(manifest['files'][0]['local_path']).read_text()
+                self.assertIn('規則未接線', note)
+                for name in names: self.assertIn(name, note)
+                uploads.append(r)
+                return {'status': 'DONE', 'episode': 'ep69'}
+            with patch.object(m, 'native_drive', return_value=self.remote(['editorial-method.md']), create=True):
+                result = m.execute_once(root / 'state', 'slot', {}, lambda: ready, upload)
+                second = m.execute_once(root / 'state', 'slot', {}, lambda: ready, upload)
+            self.assertEqual(result['status'], 'DONE')
+            self.assertEqual(second['status'], 'ALREADY_DONE')
+            self.assertEqual(result['method_gaps'], uploads[0]['method_plan']['method_gaps'])
+            self.assertEqual(json.loads((root / 'state/slot.json').read_text())['method_gaps'], result['method_gaps'])
+            self.assertEqual(len(uploads), 1)
+            self.assertEqual(Path(ready['manifest']).read_bytes(), original)
+
+    def test_duplicate_new_rule_still_blocks_upload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); ready = self.method_fixture(root, ['app-card-rules.md'])
+            writes = []
+            with patch.object(m, 'native_drive', return_value=self.remote(['app-card-rules.md'] * 2), create=True):
+                result = m.execute_once(root / 'state', 'slot', {}, lambda: ready,
+                    lambda r: writes.append(r) or {'status': 'DONE', 'episode': 'ep69'})
+            self.assertEqual(result['status'], 'STOPPED')
+            self.assertEqual(writes, [])
+
+    def test_missing_new_method_receipt_completes_but_cannot_hide_gaps_or_change_existing_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ready = self.method_fixture(root, ['editorial-method.md', 'app-card-rules.md'])
+            packet = root / 'session-packet.json'
+            packet_raw = b'{"episode":"ep69","air_date":"2026-11-04","slot":"wed","data_as_of":"2026-11-04","phase":"writing"}\n'
+            packet.write_bytes(packet_raw)
+            original = json.loads(Path(ready['manifest']).read_bytes())
+            packet_row = {'source': 'registry + verified source period', 'local_path': str(packet),
+                'folder_id': '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ', 'bytes': packet.stat().st_size,
+                'sha256': hashlib.sha256(packet.read_bytes()).hexdigest(), 'publish_last': True,
+                'file_id': '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'}
+            packet_row.update(file_name='session-packet.json', mime_type='application/json')
+            original['files'][0].update(file_name='START-HERE.md', mime_type='text/markdown')
+            original['files'].append(packet_row)
+            Path(ready['manifest']).write_text(json.dumps(original))
+            ready['manifest_sha256'] = hashlib.sha256(Path(ready['manifest']).read_bytes()).hexdigest()
+            with patch.object(m, 'native_drive', return_value=self.remote(['editorial-method.md'])):
+                ready = m.preflight_upload(ready)
+            final = json.loads(Path(ready['manifest']).read_bytes())
+            note = root / 'START-HERE-final.md'
+            note.write_bytes(Path(final['files'][0]['local_path']).read_bytes() + '週評缺件：fixture\n'.encode())
+            final['files'][0].update(local_path=str(note), bytes=note.stat().st_size,
+                                     sha256=hashlib.sha256(note.read_bytes()).hexdigest())
+            final_path = root / 'final-upload-manifest.json'; final_path.write_text(json.dumps(final))
+            method = final['method_candidates'][0]
+            delivered = {'status': 'DONE', 'episode': 'ep69', 'source_manifest_sha256': ready['manifest_sha256'],
+                'final_manifest_path': str(final_path), 'final_manifest_sha256': hashlib.sha256(final_path.read_bytes()).hexdigest(),
+                'packet_id': packet_row['file_id'], 'packet_raw_sha256': packet_row['sha256'], 'external_mutations': 1,
+                'method_gaps': ready['method_plan']['method_gaps'],
+                'verified_files': [dict(local_path=r['local_path'], bytes=r['bytes'], sha256=r['sha256'],
+                    readback_sha256=r['sha256'], drive_id=r.get('file_id', 'inbox-' + str(i))) for i, r in enumerate(final['files'])],
+                'verified_methods': [dict(file_name=method['file_name'], file_id='id-0', drive_id='id-0',
+                    before_sha256=method['sha256'], bytes=method['bytes'], sha256=method['sha256'], readback_sha256=method['sha256'])]}
+            helper_spec = importlib.util.spec_from_file_location('drive_route_fixture',
+                Path(__file__).with_name('drive-agent-route.test.py'))
+            helper = importlib.util.module_from_spec(helper_spec); helper_spec.loader.exec_module(helper)
+            rows = final['files'][:-1] + [method] + final['files'][-1:]
+            ids = {r['local_path']: r['drive_id'] for r in delivered['verified_files']}
+            ids[method['local_path']] = 'id-0'
+            trace = helper.upload_events(ready, rows, ids)
+            delivered['event_log_path'] = str(root / 'drive-events.json')
+            helper.change_trace(delivered, trace)
+            self.assertEqual(m.verify_upload_receipt(ready, delivered)['status'], 'DONE')
+            for ident in ('unplanned-method-id', 'gap-app-card-id'):
+                altered = json.loads(json.dumps(trace))
+                altered['events'].insert(0, {'tool': 'google_drive.update_file',
+                    'arguments': {'fileId': ident}, 'result': {'structuredContent': {}}})
+                helper.change_trace(delivered, altered)
+                with self.assertRaisesRegex(ValueError, 'EVENT_MUTATION_OUTSIDE_SCOPE_OR_REPEATED'):
+                    m.verify_upload_receipt(ready, delivered)
+            helper.change_trace(delivered, trace)
+            with self.assertRaisesRegex(ValueError, 'METHOD_GAPS_RECEIPT_MISMATCH'):
+                m.verify_upload_receipt(ready, {**delivered, 'method_gaps': []})
+            with self.assertRaisesRegex(ValueError, 'METHOD_READBACK_INCOMPLETE'):
+                m.verify_upload_receipt(ready, {**delivered, 'verified_methods': []})
+            preserved_note = note.read_bytes()
+            note.write_text('週評缺件：fixture\n')
+            final['files'][0].update(bytes=note.stat().st_size, sha256=hashlib.sha256(note.read_bytes()).hexdigest())
+            final_path.write_text(json.dumps(final))
+            hidden = json.loads(json.dumps(delivered))
+            hidden['final_manifest_sha256'] = hashlib.sha256(final_path.read_bytes()).hexdigest()
+            hidden['verified_files'][0].update(bytes=note.stat().st_size, sha256=final['files'][0]['sha256'],
+                                               readback_sha256=final['files'][0]['sha256'])
+            with self.assertRaisesRegex(ValueError, 'METHOD_GAPS_ROUTING_NOTE_MISSING'):
+                m.verify_upload_receipt(ready, hidden)
+            note.write_bytes(preserved_note)
+            final['files'][0].update(bytes=note.stat().st_size, sha256=hashlib.sha256(note.read_bytes()).hexdigest())
+            final_path.write_text(json.dumps(final))
+            delivered['verified_methods'][0]['file_id'] = 'wrong-id'
+            with self.assertRaisesRegex(ValueError, 'METHOD_READBACK_INCOMPLETE'):
+                m.verify_upload_receipt(ready, delivered)
+            self.assertEqual(packet.read_bytes(), packet_raw)
+
+    def test_method_preflight_reuses_same_raw_and_updates_same_id_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
+            candidates, files = [], []
+            for index, name in enumerate(('app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md')):
+                path = root / name
+                path.write_text('versioned rule ' + str(index))
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                candidates.append({'folder_id': folder, 'file_name': name, 'local_path': str(path),
+                                   'bytes': path.stat().st_size, 'sha256': digest, 'mime_type': 'text/markdown'})
+                files.append({'id': 'existing-' + str(index), 'name': name, 'parents': [folder],
+                              'mime_type': 'text/markdown', 'raw_sha256': digest if index == 0 else 'a' * 64})
+            manifest = {'method_candidates': candidates}
+            inventory = {'folder_id': folder, 'complete': True, 'files': files}
+            plan = m.plan_method_updates(manifest, inventory)
+            self.assertEqual([r['operation'] for r in plan['methods']], ['reuse', 'update', 'update'])
+            self.assertEqual([r['file_id'] for r in plan['methods']], [r['id'] for r in files])
+            self.assertEqual(plan['external_mutations'], 0)
+            for bad in [dict(inventory, complete=False),
+                        dict(inventory, files=files + [files[0]])]:
+                with self.assertRaises(ValueError):
+                    m.plan_method_updates(manifest, bad)
+
+    def test_missing_required_remote_method_cli_stops_without_create(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
+            output = io.StringIO()
+            with patch.object(m, 'native_drive', return_value=self.remote([])), contextlib.redirect_stdout(output):
+                code = m.main(['--method-update-manifest', ready['manifest']])
+            self.assertEqual(code, 3)
+            receipt = json.loads(output.getvalue())
+            self.assertEqual(receipt['status'], 'STOPPED')
+            self.assertEqual(receipt['external_mutations'], 0)
+            self.assertIn('METHOD_EXISTING_UNIQUE_REQUIRED', receipt['reason'])
     def test_upload_event_listing_uses_shared_completeness_rules(self):
         spec = importlib.util.spec_from_file_location('route_replay', Path(__file__).with_name('drive-agent-route.test.py'))
         replay = importlib.util.module_from_spec(spec); spec.loader.exec_module(replay)
@@ -90,7 +336,7 @@ class CycleTest(unittest.TestCase):
     def test_replay_unknown_result_is_not_retried_and_other_episode_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             now = datetime.datetime(2026, 11, 1, 10, 0, tzinfo=m.TAIPEI)
-            ready = {'status': 'READY', 'episode': 'ep68', 'manifest_sha256': 'f' * 64, 'manifest': '/not-used'}
+            ready = {**self.method_fixture(Path(tmp), []), 'episode': 'ep68'}
             calls = []
             def unknown(ready):
                 calls.append(1)
@@ -149,7 +395,7 @@ class CycleTest(unittest.TestCase):
     def test_one_successful_slot_does_not_reprepare_or_reupload_on_second_tick(self):
         with tempfile.TemporaryDirectory() as tmp:
             calls = []
-            prepare = lambda date, slot: calls.append(('prepare', date, slot)) or {'status': 'READY', 'episode': 'ep69', 'manifest': '/fixture/manifest.json'}
+            prepare = lambda date, slot: calls.append(('prepare', date, slot)) or self.method_fixture(Path(tmp), [])
             upload = lambda ready: calls.append(('upload', ready['episode'])) or {'status': 'DONE', 'episode': ready['episode'], 'packet_id': 'fixed'}
             now = datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI)
             self.assertEqual(m.execute_slot(now, Path(tmp), prepare, upload)['status'], 'DONE')
