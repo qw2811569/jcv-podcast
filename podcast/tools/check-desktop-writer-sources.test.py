@@ -64,11 +64,13 @@ class SkillSourcesTest(unittest.TestCase):
             self.assertNotIn(body, shell)
 
     def test_all_method_headers_have_machine_generated_metadata(self):
+        manifest = json.loads((self.root / METHOD / 'source-manifest.json').read_text())
         for name in ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md']:
             raw = (self.root / METHOD / name).read_bytes()
             header, body = raw.split(b'\n', 1)
             meta = json.loads(header[len('<!-- jcv-method-version: '):-4])
-            self.assertEqual(meta['version'], '0.8.0')
+            self.assertEqual(meta['version'], manifest['method_version'])
+            self.assertRegex(meta['version'], r'^\d+\.\d+\.\d+$')
             self.assertRegex(meta['source_commit'], r'^[a-f0-9]{40}$')
             self.assertEqual(meta['sha256'], hashlib.sha256(body).hexdigest())
             self.assertEqual(meta['sha256_scope'], 'body_utf8_after_header_newline')
