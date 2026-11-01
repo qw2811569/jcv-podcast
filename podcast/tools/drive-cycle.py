@@ -6,6 +6,7 @@ import argparse
 import base64
 from contextlib import contextmanager
 import datetime
+import errno
 import fcntl
 import hashlib
 import importlib.util
@@ -13,6 +14,7 @@ import json
 import os
 import subprocess
 import re
+import time
 import urllib.request
 from pathlib import Path
 
@@ -430,16 +432,17 @@ def plan_method_updates(manifest, inventory):
             'methods': plan, 'method_gaps': gaps}
 
 
-def check_methods(manifest, evidence_root):
+def check_methods(manifest, evidence_root, *, read_only=None):
     """Read actual native metadata/raw bytes, then plan; no model-supplied hashes."""
     validate_destinations(manifest)
     candidates = manifest.get('method_candidates', [])
     inventory = {'folder_id': METHOD_FOLDER, 'complete': True, 'files': []}
+    read = read_only or (lambda call: call())
     if candidates:
-        drive = native_drive()
+        drive = read(native_drive)
         try:
             # NativeDrive rejects bounded/full/incomplete listings instead of guessing completeness.
-            listing = drive.listing(METHOD_FOLDER)
+            listing = read(lambda: drive.listing(METHOD_FOLDER))
             if listing.get('next_page_token') or not isinstance(listing.get('files'), list):
                 raise ValueError('METHOD_INVENTORY_INCOMPLETE')
             names = {row['file_name'] for row in candidates}
@@ -447,11 +450,11 @@ def check_methods(manifest, evidence_root):
                 name = row.get('name', row.get('title'))
                 if name not in names:
                     continue
-                meta = drive.metadata(row['id'])
+                meta = read(lambda: drive.metadata(row['id']))
                 if meta.get('id') != row['id'] or meta.get('name', meta.get('title')) != name \
                         or meta.get('parent_ids') != [METHOD_FOLDER] or meta.get('mime_type') != 'text/markdown':
                     raise ValueError('METHOD_RAW_INVENTORY_INVALID: ' + name)
-                raw = drive.raw(meta)
+                raw = read(lambda: drive.raw(meta))
                 digest = hashlib.sha256(raw).hexdigest()
                 # Address saved bytes by their digest, never a remote name/path.
                 before = Path(evidence_root) / 'method-before' / digest
@@ -470,13 +473,32 @@ def check_methods(manifest, evidence_root):
 
 
 def preflight_upload(ready):
+    def read_only(call):
+        # Only transport failures may repeat a read. Schema, completeness, local
+        # bytes and identity checks remain single-attempt deterministic gates.
+        for attempt in range(3):
+            try:
+                return call()
+            except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+                temporary = (isinstance(error, (TimeoutError, ConnectionError, subprocess.TimeoutExpired))
+                    or isinstance(error, OSError) and error.errno in {
+                        errno.EAGAIN, errno.ECONNRESET, errno.ECONNREFUSED,
+                        errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ETIMEDOUT, errno.EPIPE}
+                    or type(error) is RuntimeError and str(error) in {
+                        'BOUNDED_RPC_METADATA_DEADLINE', 'RPC_ERROR_CODE_429',
+                        'RPC_ERROR_CODE_500', 'RPC_ERROR_CODE_502',
+                        'RPC_ERROR_CODE_503', 'RPC_ERROR_CODE_504'})
+                if not temporary or attempt == 2:
+                    raise
+                time.sleep(0.25 * (attempt + 1))
+
     manifest_path = Path(ready['manifest'])
     raw = manifest_path.read_bytes()
     if manifest_path.is_symlink() or hashlib.sha256(raw).hexdigest() != ready['manifest_sha256']:
         raise ValueError('MANIFEST_CHANGED_BEFORE_METHOD_CHECK')
     manifest = json.loads(raw)
     root = manifest_path.resolve().parent
-    plan = check_methods(manifest, root)
+    plan = check_methods(manifest, root, read_only=read_only)
     if plan['method_gaps']:
         manifest['method_gaps'] = plan['method_gaps']
         notes = [row for row in manifest['files'] if row.get('source') == 'generated routing note']
@@ -654,6 +676,7 @@ def execute_once(state_root, key, identity, prepare, upload):
             if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
                 return save({'status': 'STOPPED', **identity, 'stage': stage,
                              'reason': ready.get('reason', 'preparation did not return a ready packet'), 'preparation': ready})
+            stage = 'method_preflight'
             ready = preflight_upload(ready)
             stage = 'upload'
             save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})

@@ -54,6 +54,51 @@ class CycleTest(unittest.TestCase):
             self.assertEqual(mutations, [])
             self.assertIn('METHOD_EXISTING_UNIQUE_REQUIRED', result['reason'])
 
+    def test_method_preflight_retries_transport_reads_then_uploads_once(self):
+        for seam in ('listing', 'metadata', 'raw'):
+            with self.subTest(seam=seam), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
+                drive = self.remote(['editorial-method.md']); original = getattr(drive, seam)
+                uploads = []
+                with patch.object(drive, seam, side_effect=[TimeoutError('temporary read'),
+                        original(m.METHOD_FOLDER if seam == 'listing' else 'id-0' if seam == 'metadata'
+                                 else {'id': 'id-0'})]) as read, \
+                        patch.object(m, 'native_drive', return_value=drive), patch.object(m.time, 'sleep') as sleep:
+                    result = m.execute_once(root / 'state', 'slot', {}, lambda: ready,
+                        lambda packet: uploads.append(packet) or {'status': 'DONE', 'episode': 'ep69'})
+                self.assertEqual(result['status'], 'DONE')
+                self.assertEqual(read.call_count, 2)
+                sleep.assert_called_once_with(0.25)
+                self.assertEqual(len(uploads), 1)
+
+    def test_method_preflight_three_transport_errors_stop_with_named_stage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
+            uploads = []
+            with patch.object(m, 'native_drive', side_effect=RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')) as read, \
+                    patch.object(m.time, 'sleep') as sleep:
+                result = m.execute_once(root / 'state', 'slot', {}, lambda: ready, uploads.append)
+            self.assertEqual((result['status'], result['stage']), ('STOPPED', 'method_preflight'))
+            self.assertEqual(read.call_count, 3)
+            self.assertEqual([call.args[0] for call in sleep.call_args_list], [0.25, 0.5])
+            self.assertEqual(uploads, [])
+            saved = json.loads((root / 'state/slot.json').read_text())
+            self.assertEqual(saved['stage'], 'method_preflight')
+            self.assertEqual(m.execute_once(root / 'state', 'slot', {}, lambda: ready, uploads.append)['status'], 'ALREADY_STOPPED')
+
+    def test_method_preflight_deterministic_errors_do_not_retry(self):
+        for message in ('LIST_INCOMPLETE', 'LIST_LIMIT_REACHED', 'METHOD_EXISTING_UNIQUE_REQUIRED',
+                        'METHOD_LOCAL_BYTES_DRIFT', 'DRIVE_TOOL_ERROR', 'RPC_ERROR_CODE_-32602'):
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
+                error = RuntimeError(message) if message.startswith('RPC_') else ValueError(message)
+                with patch.object(m, 'native_drive', side_effect=error) as read, \
+                        patch.object(m.time, 'sleep') as sleep:
+                    result = m.execute_once(root / 'state', 'slot', {}, lambda: ready, self.fail)
+                self.assertEqual((result['status'], result['stage']), ('STOPPED', 'method_preflight'))
+                self.assertEqual(read.call_count, 1)
+                sleep.assert_not_called()
+
     def test_native_raw_bytes_override_claimed_sha_and_gate_reaches_upload(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); ready = self.method_fixture(root, ['editorial-method.md'])
