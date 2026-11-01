@@ -2,7 +2,7 @@
 
 既有對應物／交接：twse-fetch-v1.0.2 的 Transport、parse_mi、ranking、calendar_status；blocked-data-mirror 的 record、immutable、pending_uploads、upload 與 mirror.lock。G2 繼續擁有原mirror五項修正；本票不改原mirror／installer／service。新版程式依頻道規則另開版本檔名，計算語義不分叉。
 
-producer：官方 MI_INDEX＋T86 → 保真raw/meta → v1.1.0逐日完整母體ranking → 每日粗估金額累加 → 四榜JSON／Markdown → 既有 uploader → app工具／資料消費。每榜包含每日明細、來源／日期／SHA、缺件清單，單源內部備料不是發布雙證。規格與完整用法見 `podcast/app-tools/twse-fetch/README-v1.1.0.md`。
+producer：官方 MI_INDEX＋T86 → 保真raw/meta → v1.1.1逐日完整母體ranking → 每日粗估金額累加 → 四榜JSON／Markdown → 既有 uploader → app工具／資料消費。每榜包含每日明細、來源／日期／SHA、缺件清單，單源內部備料不是發布雙證。規格與完整用法見 `podcast/app-tools/twse-fetch/README-v1.1.1.md`。
 
 ```bash
 # 手動歷史驗證，不宣稱及時性；日期必須≤台北今日。
@@ -11,7 +11,7 @@ python3 podcast/tools/weekly-market-materials.py --root /PATH/TO/runtime --date 
 python3 podcast/tools/weekly-market-materials.py --root /PATH/TO/runtime --upload
 ```
 
-新timer獨立於原08:10～20:40 mirror timer，Mon..Fri 18:20～20:50每30分鐘，預留原T86槽10分鐘。共用lock防止兩程序搶寫。每次補同週已到收盤日缺的MI_INDEX及T86，成功raw不重抓；壞raw不自動覆蓋；WAF原文保留state/weekly-failures並可於下槽正常重試，不繞封鎖。只有失敗meta且raw不存在時，後續成功保留舊meta並新增SHA版本；app按同批合法版本讀取。週榜狀態FULL_WEEK／WEEK_TO_DATE／UNAVAILABLE分開；來源不齊仍交可讀null及錯誤。未知upload intent阻止新批次，沿原批次readback恢復，不盲重送。
+新timer獨立於原08:10～20:40 mirror timer，Mon..Fri 18:20～20:50每30分鐘，預留原T86槽10分鐘。共用lock防止兩程序搶寫。每次補同週已到收盤日缺的MI_INDEX及T86，成功raw不重抓；壞raw不自動覆蓋；WAF原文保留state/failures並可於下槽正常重試，不繞封鎖。pending不發布；20:50最後槽失敗才透過mirror.final_failure交一次終態meta，後續成功沿mirror.supersede_failure新增不可變resolution（綁舊meta SHA及成功raw），保留舊meta與SHA版本；app按同批合法版本讀取。週榜狀態FULL_WEEK／WEEK_TO_DATE／UNAVAILABLE分開；來源不齊仍交可讀null及錯誤。未知upload intent透過mirror.check_prior_batches統一阻止新批次；legacy DONE與現代缺MIME恢復都沿G2，不另寫第二套守門，沿原批次readback恢復，不盲重送。
 
 ## 安裝與回退
 
