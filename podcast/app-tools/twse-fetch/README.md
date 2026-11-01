@@ -1,10 +1,10 @@
-# twse-fetch 1.0.0
+# twse-fetch 1.0.1
 
-輸入含頭尾的日期區間，抓官方盤後資料、列日期／錯誤與逐檔金額前十。Python 3.9+ 標準函式庫，無 requirements、無安裝；app 能力依 dev-channel/app-capabilities.md 的 Python 3.13／python3 -I 實測。程式不碰 Drive、Notion、密鑰，不呼叫其他程式或模型。
+輸入含頭尾的日期區間，抓官方盤後資料、列日期／錯誤與逐檔金額前十。Python 3.9+ 標準函式庫（台北固定 +08:00，不依賴 tzdata），無 requirements、無安裝；app 能力依 dev-channel/app-capabilities.md 的 Python 3.13／python3 -I 實測。程式不碰 Drive、Notion、密鑰，不呼叫其他程式或模型。
 
 ```bash
-python3 -I twse-fetch-v1.0.0.py --start 2026-10-27 --end 2026-10-30 --stocks 2330,2317 --out result.json
-python3 -I twse-fetch-v1.0.0.py --start 2026-10-30 --end 2026-10-30 --mirror-dir /PATH/TO/downloaded/twse --raw-dir raw --out result.json
+python3 -I twse-fetch-v1.0.1.py --start 2026-10-27 --end 2026-10-30 --stocks 2330,2317 --out result.json
+python3 -I twse-fetch-v1.0.1.py --start 2026-10-30 --end 2026-10-30 --mirror-dir /PATH/TO/downloaded/twse --raw-dir raw --out result.json
 ```
 
 `--stocks` 是 STOCK_DAY 的上市代碼清單，預設2330；不是全市場股票列表。`--mirror-dir` 直接放 `T86-YYYYMMDD.json` 及同名 `.meta.json`，需事先自行下載；工具只讀本機目錄，優先核 SHA、bytes、source_endpoint、fetched_at，錯誤／損壞就 null，不改走另一份資料來掩蓋錯誤。未有鏡像才直接抓官方。
@@ -25,19 +25,41 @@ Python 可攜版是上列同端點／同欄名／同單位的有界移植，不�
 
 序列請求至少間隔1.2秒（P1最小1秒＋P3法說1.2秒），最多3 attempts；僅網路／408／425／429／5xx重試，等待1秒／3秒，Retry-After超過5秒就停。90秒timeout沿P3現況：既有註解明說量測不足，可能砍掉非常慢的官方回應，不能當延遲保證。WAF／robots、4xx、壞schema、日期錯置不重試、不偽裝UA、不換網域；UA為jcv-podcast-twse-fetch/1.0。不可同時啟多個工具程序對同站扇出。
 
-資料來自官方單源，發布前仍須第二來源與當日新聞雙證；工具成功不代證已雙證。日期區間含週末／休市會留下官方缺件，不猜交易日。法說PDF與自動管道另見 `deploy/blocked-data-mirror.md`。
+資料來自官方單源，發布前仍須第二來源與當日新聞雙證；工具成功不代證已雙證。週末／休市依隨附 canonical calendar profile 直接標 NON_TRADING_DAY，不發任何請求；年份不在profile內或日曆缺件則標 CALENDAR_UNAVAILABLE，也不發請求。法說PDF與自動管道另見 `deploy/blocked-data-mirror.md`。
 
-離線fixture：repo 執行 `python3 podcast/tools/dev-channel-tools.test.py`，禁止連網。實跑原件位於 `evidence/`：gzip為整理JSON；tar.gz為官方原bytes與原始第一次失敗輸出；final-official-raw.tar.gz為第二次真實transport原件（含T86鏡像），最終MI正規化由同bytes離線重播，含 parser 修復來源鏈；`live-summary.json` 為逐日逐源狀態，不把櫃買歷史缺口改綠。
+離線fixture：repo 執行 `python3 podcast/tools/dev-channel-tools.test.py`，禁止連網；CI另外用Python 3.13跑同一套。發佈前仍須第二來源與當日新聞雙證，工具不代替稿件查證。
 
-版本：1.0.0；來源 commit：985b5777a074b173c11a635651e0d437a9e17bb7；P1唯讀查核HEAD：96b7ddecef006e700ed45da3534782f277695368。改版另開 `twse-fetch-vX.Y.Z.py`，不覆蓋已交付版本。Drive交工具只放主程式與README，evidence留PR，避免每次下載整包行情。
+行情大原件已移到 [GitHub Release](https://github.com/qw2811569/jcv-podcast/releases/tag/codex72-official-evidence-20261101)，逐檔SHA在下表及 `evidence/release-assets.json`。repo evidence 只留 summary／network-probes／資產收據，不留gzip或tar。原件含v1.0.0第一輪失敗與第二輪真transport、以及v1.0.1重新實跑2026-10-27(Tue)～2026-10-30(Fri)的JSON與raw bytes；櫃買前三日回DATE_MISMATCH、當日成功，沒有補歷史資料。已推送的舊Git歷史保留，未force rewrite。
+
+## v1.0.1 改動與可攜日曆
+
+下載 `twse-fetch-v1.0.1.py` 與 `trading-calendar-2026-v1.0.1.json` 放同一目錄，README另存 `README-v1.0.1.md`，舊版不覆蓋。日曆由repo既有 `parseResearchMainlineTradingCalendar`、`isResearchMainlineTradingDay` 與 `confirmedDualMarketClosure` 透過 `blocked-data-calendar.mjs calendar-profile` 產生，原官方bytes在離線fixture核hash與整份投影相同；沒有第二套假日／颱風判斷。profile目前只涵蓋2026年，日曆或臨時休市有變就由開發端重產新版本檔名再交付。可用 `--calendar-file /PATH/TO/profile.json` 指定已核的新profile；不從API空值推論休市。
+
+回應只有text/html或小於64KB才掃WAF字串，避免大JSON合法文字誤判；HTTPException與Content-Length不足按同一3-attempt上限重試，WAF仍終止該次抓取。壞JSON頂層回null附原文，不使整次崩潰。漲跌符號只認移除HTML後精確的+／-，其餘點數null且INVALID_OFFICIAL_SIGN；零也不猜符號。T86仍只讀參數指定的本機鏡像，工具不接Drive。
+
+已讀app的 `ANS-20261101-twse-fetch-app-check.md`：app對MI_INDEX的WAF與Content-Length截斷皆屬真缺口。v1.0.1已補截斷偵測／重試；MI_INDEX鏡像是另單 `TOOL-20261101-twse-fetch-mirror-mi`，本版不宣稱解決app端MI_INDEX被擋或能產Top10。工具對WAF不換UA／網域；UA保持誠實識別。
+
+版本：1.0.1；來源 commit：cb1b18b693452f9e7e85ed8a76c5906568d88882（含r2 source與已合最新release）；v1.0.0 bytes保持不變。
 
 檔案SHA256（README自身SHA列在同批answers回單，避免自我雜湊循環）：
 
 | 檔案 | sha256 |
 |---|---|
-| `evidence/20261027-20261030.json.gz` | `378a74afd43ee335b4337ab7657117e93c67972d32114342cb4f00e2cb6c1007` |
-| `evidence/final-official-raw.tar.gz` | `d661e5433f5799e7741edc4d84eb87c69d5e6fe65a8c1c41fccb02a75fecf39d` |
 | `evidence/live-summary.json` | `21d817d2b52da13a929b70f86edddbcdcc3ebdf5a63cd4adb31de2bc648a9158` |
 | `evidence/network-probes.json` | `eacdd6a5045cff81b38a9a3692d42a5f7eadee533fbc96a76d382926f5f7a307` |
-| `evidence/official-raw.tar.gz` | `c1f0c1ee6011d6ca060c2f09ea4dac6a2f6eec06fe295424faa4551d65acbeb4` |
+| `evidence/r2-live-summary.json` | `18505c917ed3e3b78fd670c24146a53b7304fd12e6b307cd7dd774911c2ba543` |
+| `evidence/release-assets.json` | `91171899210c145af0ce0054fa8aa6e5a6d419f5524d28766f0a9a7925d7019a` |
+| `trading-calendar-2026-v1.0.1.json` | `04f7267c6947e4849109e46dede2bda96acf8a724fad5756713ef7a69f995a74` |
 | `twse-fetch-v1.0.0.py` | `737c607c7d1fad06f157ff5a466744b79e72628751b0a9d3f4d0350a6439b37e` |
+| `twse-fetch-v1.0.1.py` | `50898112e0fa335cb44dbdf03ef611343964f1f40d60167058d30b49eb53ab02` |
+
+Release資產（僅存在GitHub Release）：
+
+| 檔案 | bytes | sha256 |
+|---|---:|---|
+| `20261027-20261030.json.gz` | 9740933 | `378a74afd43ee335b4337ab7657117e93c67972d32114342cb4f00e2cb6c1007` |
+| `final-official-raw.tar.gz` | 5728719 | `d661e5433f5799e7741edc4d84eb87c69d5e6fe65a8c1c41fccb02a75fecf39d` |
+| `official-raw.tar.gz` | 12436894 | `c1f0c1ee6011d6ca060c2f09ea4dac6a2f6eec06fe295424faa4551d65acbeb4` |
+| `r2-20261027-20261030.json.gz` | 7753510 | `1af19e27023beea7329d744387a9e1b69c3ae99952a7bc40c63367a5eca2adfb` |
+| `r2-official-raw.tar.gz` | 4529765 | `77162e97a4a806541c0d86432a8fe73506f326ee2669af8bb7d4dc4cfe37c3ff` |
+| `SHA256SUMS` | 270 | `e5a8419f2f41dec1b58a0074de84cef7f8408f236b9a434037a0a83c1d00bd0f` |

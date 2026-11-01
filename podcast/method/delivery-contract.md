@@ -1,4 +1,4 @@
-<!-- jcv-method-version: {"version":"0.8.4","source_commit":"5b7a9dd0b2e2ec61378236326e974cb459479fa4","sha256":"06b41df4dc3eb0352e4f7bf39ba2fdb488c97b449b13e240b7af6cb252be15ba","sha256_scope":"body_utf8_after_header_newline"} -->
+<!-- jcv-method-version: {"version":"0.8.4","source_commit":"cb1b18b693452f9e7e85ed8a76c5906568d88882","sha256":"4b76c5491ecbe8aeba2fb06c9bd5613c97f19753eacf759ef23e705397cbee9c","sha256_scope":"body_utf8_after_header_newline"} -->
 # 寫稿入口交換區與三原件交付契約（Drive method 現行版）
 
 狀態：Drive 原檔往返已有雙向歷史收據。DT1 備料與 DT3 收件程式已存在；DT3 沿 NativeDrive → discover-drive-deliveries.py → run-drive-receive-tick.py → receive-only consumer，程式不寫 Notion。程式存在與本地測試不代表本集已備料／收件、Claude app 真四檔交件、頁面讀回或手機到達。當前 Apps list_folder 僅有 url／top_k，沒有 continuation；只有 files 且少於100列、沒有分頁／不完整旗標可視為完整；complete 欄位有出現時必須為 true。滿100列、負面 complete 宣告、partial 或未知 schema 會停，須由 adapter owner 取得上游可用介面後另驗真分頁。
