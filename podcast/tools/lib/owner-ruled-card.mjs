@@ -598,12 +598,14 @@ export function verifyOwnerRuledCard(root, args) {
   requireThat(snapshot.excluded_from_formal_model_alpha === true, '不得冒稱事前模型')
   requireThat(snapshot.forecast_role_policy === 'quadrants-v2' && snapshot.publication_evidence === 'owner-ruling', '模式標記不符')
   verifyPublicationMetadata(snapshot)
+  // Check raw shortcode hits before parsing the authoritative history chain.
+  // A no-hit binding gap never waives the separate canonical-history integrity checks.
+  for (const version of snapshot.published_versions) assertUniquePublicationShortcode(root, snapshot.episode, version.url)
   const history = json(path.join(root, 'tools', 'biaotai-history.json'))
   const publicationHistory = (history.owner_ruled_publications ?? []).filter(row => row.episode === snapshot.episode)
   requireThat(publicationHistory.length === snapshot.published_versions.length, 'owner-ruled-card history 發布版本鏈長度不符')
   for (const [i, row] of publicationHistory.entries()) {
     const versions = snapshot.published_versions.slice(0, i + 1)
-    assertUniquePublicationShortcode(root, snapshot.episode, versions[i].url)
     verifyPublicationEvidence(root, row.evidence, row.receipt_sha256)
     requireThat(row.version === i + 1 && row.published_versions_sha256 === publicationDigest(versions)
       && row.receipt_sha256 === versions[i].proof.receipt_sha256
