@@ -104,12 +104,16 @@ class CycleTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             ready = self.method_fixture(root, ['editorial-method.md', 'app-card-rules.md'])
-            packet = root / 'session-packet.json'; packet.write_bytes(b'{"episode":"ep69"}\n')
+            packet = root / 'session-packet.json'
+            packet_raw = b'{"episode":"ep69","air_date":"2026-11-04","slot":"wed","data_as_of":"2026-11-04","phase":"writing"}\n'
+            packet.write_bytes(packet_raw)
             original = json.loads(Path(ready['manifest']).read_bytes())
             packet_row = {'source': 'registry + verified source period', 'local_path': str(packet),
                 'folder_id': '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ', 'bytes': packet.stat().st_size,
                 'sha256': hashlib.sha256(packet.read_bytes()).hexdigest(), 'publish_last': True,
                 'file_id': '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'}
+            packet_row.update(file_name='session-packet.json', mime_type='application/json')
+            original['files'][0].update(file_name='START-HERE.md', mime_type='text/markdown')
             original['files'].append(packet_row)
             Path(ready['manifest']).write_text(json.dumps(original))
             ready['manifest_sha256'] = hashlib.sha256(Path(ready['manifest']).read_bytes()).hexdigest()
@@ -127,9 +131,18 @@ class CycleTest(unittest.TestCase):
                 'packet_id': packet_row['file_id'], 'packet_raw_sha256': packet_row['sha256'], 'external_mutations': 1,
                 'method_gaps': ready['method_plan']['method_gaps'],
                 'verified_files': [dict(local_path=r['local_path'], bytes=r['bytes'], sha256=r['sha256'],
-                    readback_sha256=r['sha256'], drive_id='inbox-' + str(i)) for i, r in enumerate(final['files'])],
-                'verified_methods': [dict(file_name=method['file_name'], file_id='id-0',
+                    readback_sha256=r['sha256'], drive_id=r.get('file_id', 'inbox-' + str(i))) for i, r in enumerate(final['files'])],
+                'verified_methods': [dict(file_name=method['file_name'], file_id='id-0', drive_id='id-0',
                     before_sha256=method['sha256'], bytes=method['bytes'], sha256=method['sha256'], readback_sha256=method['sha256'])]}
+            helper_spec = importlib.util.spec_from_file_location('drive_route_fixture',
+                Path(__file__).with_name('drive-agent-route.test.py'))
+            helper = importlib.util.module_from_spec(helper_spec); helper_spec.loader.exec_module(helper)
+            rows = final['files'][:-1] + [method] + final['files'][-1:]
+            ids = {r['local_path']: r['drive_id'] for r in delivered['verified_files']}
+            ids[method['local_path']] = 'id-0'
+            trace = helper.upload_events(ready, rows, ids)
+            delivered['event_log_path'] = str(root / 'drive-events.json')
+            helper.change_trace(delivered, trace)
             self.assertEqual(m.verify_upload_receipt(ready, delivered)['status'], 'DONE')
             with self.assertRaisesRegex(ValueError, 'METHOD_GAPS_RECEIPT_MISMATCH'):
                 m.verify_upload_receipt(ready, {**delivered, 'method_gaps': []})
@@ -151,7 +164,7 @@ class CycleTest(unittest.TestCase):
             delivered['verified_methods'][0]['file_id'] = 'wrong-id'
             with self.assertRaisesRegex(ValueError, 'METHOD_READBACK_INCOMPLETE'):
                 m.verify_upload_receipt(ready, delivered)
-            self.assertEqual(packet.read_bytes(), b'{"episode":"ep69"}\n')
+            self.assertEqual(packet.read_bytes(), packet_raw)
 
     def test_method_preflight_reuses_same_raw_and_updates_same_id_only(self):
         with tempfile.TemporaryDirectory() as tmp:

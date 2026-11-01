@@ -205,29 +205,8 @@ INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 METHOD = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
 
 
-def external_replay(root, with_cards=False):
-    """Real local builder bytes, SDK-shaped event envelopes; this is not an uploader."""
-    source_tree(root)
-    _, ready, _ = run_wait(root)
-    source = Path(ready['manifest'])
-    final = json.loads(source.read_text())
-    if not with_cards:
-        final.pop('card_materials'); final.pop('card_materials_gaps')
-        source.write_text(json.dumps(final))
-    note = next(row for row in final['files'] if row['source'] == 'generated routing note')
-    note_path = source.parent / 'START-HERE-final.md'
-    note_path.write_bytes(Path(note['local_path']).read_bytes() + '週評缺件：offline synthetic replay\n'.encode())
-    note.update(local_path=str(note_path), bytes=note_path.stat().st_size, sha256=sha(note_path.read_bytes()))
-    final_path = source.parent / 'final-upload-manifest.json'; final_path.write_text(json.dumps(final))
-    ready.update(manifest_sha256=sha(source.read_bytes()))
-    card_rows, folder_paths, _ = cycle.card_material_rows(final)
-    folder_ids = {p: 'card-folder-' + str(i) for i, p in enumerate(folder_paths)}
-    folders = [dict(folder_path=p, drive_id=folder_ids[p], name=Path(p).name,
-                    parent_id=folder_ids[str(Path(p).parent)] if '/' in p else INBOX,
-                    mime_type=cycle.FOLDER_MIME) for p in folder_paths]
-    card_rows = [dict(r, folder_id=folder_ids[r['folder_path']]) for r in card_rows]
-    rows = final['files'][:-1] + final['method_candidates'] + card_rows + final['files'][-1:]
-    ids = {row['local_path']: row.get('file_id') or f'fixture-{i}' for i, row in enumerate(rows)}
+def upload_events(ready, rows, ids, folders=(), card_rows=()):
+    """Shared offline Apps event fixture; records no external calls."""
     events = []
     def event(tool, arguments, content):
         events.append({'tool': 'google_drive.' + tool, 'arguments': arguments, 'result': {'structuredContent': content}})
@@ -259,8 +238,34 @@ def external_replay(root, with_cards=False):
         event('fetch', {'url': 'https://drive.google.com/file/d/' + ident + '/view',
                        'download_raw_file': True, 'include_base64': True},
               {'b64_string': base64.b64encode(Path(row['local_path']).read_bytes()).decode(), 'file_size_bytes': row['bytes']})
-    trace = {'schema': 'drive-upload-events/v1', 'episode': ready['episode'],
+    return {'schema': 'drive-upload-events/v1', 'episode': ready['episode'],
              'source_manifest_sha256': ready['manifest_sha256'], 'events': events}
+
+
+def external_replay(root, with_cards=False):
+    """Real local builder bytes, SDK-shaped event envelopes; this is not an uploader."""
+    source_tree(root)
+    _, ready, _ = run_wait(root)
+    source = Path(ready['manifest'])
+    final = json.loads(source.read_text())
+    if not with_cards:
+        final.pop('card_materials'); final.pop('card_materials_gaps')
+        source.write_text(json.dumps(final))
+    note = next(row for row in final['files'] if row['source'] == 'generated routing note')
+    note_path = source.parent / 'START-HERE-final.md'
+    note_path.write_bytes(Path(note['local_path']).read_bytes() + '週評缺件：offline synthetic replay\n'.encode())
+    note.update(local_path=str(note_path), bytes=note_path.stat().st_size, sha256=sha(note_path.read_bytes()))
+    final_path = source.parent / 'final-upload-manifest.json'; final_path.write_text(json.dumps(final))
+    ready.update(manifest_sha256=sha(source.read_bytes()))
+    card_rows, folder_paths, _ = cycle.card_material_rows(final)
+    folder_ids = {p: 'card-folder-' + str(i) for i, p in enumerate(folder_paths)}
+    folders = [dict(folder_path=p, drive_id=folder_ids[p], name=Path(p).name,
+                    parent_id=folder_ids[str(Path(p).parent)] if '/' in p else INBOX,
+                    mime_type=cycle.FOLDER_MIME) for p in folder_paths]
+    card_rows = [dict(r, folder_id=folder_ids[r['folder_path']]) for r in card_rows]
+    rows = final['files'][:-1] + final['method_candidates'] + card_rows + final['files'][-1:]
+    ids = {row['local_path']: row.get('file_id') or f'fixture-{i}' for i, row in enumerate(rows)}
+    trace = upload_events(ready, rows, ids, folders, card_rows)
     trace_path = source.parent / 'drive-events.json'; trace_path.write_text(json.dumps(trace))
     verified_files = [dict(local_path=r['local_path'], drive_id=ids[r['local_path']], bytes=r['bytes'],
                            sha256=r['sha256'], readback_sha256=r['sha256']) for r in final['files']]
