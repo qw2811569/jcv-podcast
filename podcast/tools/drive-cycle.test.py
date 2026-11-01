@@ -200,8 +200,8 @@ class CycleTest(unittest.TestCase):
         service, timer = configparser.ConfigParser(interpolation=None, strict=False), configparser.ConfigParser(strict=False)
         service.read(units / 'jcv-podcast-drive-feed.service')
         timer.read(units / 'jcv-podcast-drive-feed.timer')
-        self.assertIn('OnCalendar=Wed *-*-* 15:35:00 Asia/Taipei', (units / 'jcv-podcast-drive-feed.timer').read_text())
-        self.assertIn('OnCalendar=Fri *-*-* 18:40:00 Asia/Taipei', (units / 'jcv-podcast-drive-feed.timer').read_text())
+        calendars = [line.split('=', 1)[1] for line in (units / 'jcv-podcast-drive-feed.timer').read_text().splitlines() if line.startswith('OnCalendar=')]
+        self.assertEqual(sorted(calendars), ['Fri *-*-* 18:40:00 Asia/Taipei', 'Wed *-*-* 15:35:00 Asia/Taipei'])
         self.assertEqual(timer['Timer']['Persistent'], 'false')
         self.assertEqual(timer['Timer']['Unit'], 'jcv-podcast-drive-feed.service')
         command = service['Service']['ExecStart']

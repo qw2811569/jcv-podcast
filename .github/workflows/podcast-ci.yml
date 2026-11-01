@@ -14,6 +14,7 @@ on:
       - 'podcast/card-format-system.md'
       - 'podcast/ep-planning-checklist.md'
       - 'podcast/tools/**'
+      - 'podcast/card-kit/**'
       - 'podcast/tests/**'
       - 'scripts/ci/**'
       - 'package.json'
@@ -28,6 +29,7 @@ on:
       - 'podcast/card-format-system.md'
       - 'podcast/ep-planning-checklist.md'
       - 'podcast/tools/**'
+      - 'podcast/card-kit/**'
       - 'podcast/tests/**'
       - 'scripts/ci/**'
       - 'package.json'
@@ -101,6 +103,7 @@ jobs:
           node --test podcast/tools/drive-session.test.mjs
           python3 podcast/tools/wait-drive-session.test.py
           python3 podcast/tools/receive-drive-drafts.test.py
+          python3 podcast/tools/discover-drive-deliveries.test.py
           python3 podcast/tools/drive-cycle.test.py
           python3 podcast/tools/install-drive-feed.test.py
       - name: P3 CI admission guards

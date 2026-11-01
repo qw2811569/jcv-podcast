@@ -28,6 +28,21 @@ class ReceiveTest(unittest.TestCase):
             b, _ = m.receive('ep68', ids, directory, FakeDrive())
             self.assertNotEqual(a, b); self.assertTrue(receipt['complete'])
             self.assertEqual(receipt['registryWrites'], 0)
+    def test_cards_r0_readme_and_card_data_without_png_do_not_block_receive(self):
+        class CardsDrive(FakeDrive):
+            def listing(self, ident):
+                if ident == 'cards-r0':
+                    return {'files': [{'id': 'readme', 'title': 'README.md'}, {'id': 'data', 'title': 'card-data.json'}]}
+                return {'files': [{'id': str(i), 'title': name} for i, name in enumerate(m.NAMES)]}
+        drive = CardsDrive()
+        self.assertEqual([row['title'] for row in drive.listing('cards-r0')['files']], ['README.md', 'card-data.json'])
+        with tempfile.TemporaryDirectory() as directory:
+            target, receipt = m.receive('ep68', dict(zip(m.NAMES, ['0', '1', '2'])), directory, drive, 'revision')
+            self.assertTrue(receipt['complete'])
+            self.assertEqual(receipt['notionWrites'], 0)
+            self.assertEqual({row['name'] for row in receipt['files']}, set(m.NAMES))
+            self.assertFalse(list(target.glob('*.png')))
+
     def test_duplicate_and_dryrun_do_not_claim_three_drafts(self):
         with tempfile.TemporaryDirectory() as directory:
             _, duplicate = m.receive('ep68', dict.fromkeys(m.NAMES, '0'), directory, FakeDrive())

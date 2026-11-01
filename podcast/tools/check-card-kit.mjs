@@ -1,5 +1,6 @@
 // Mechanical fixed-cover comparison. Previous sample must be the same series.
 import fs from 'node:fs'
+import coverRules from '../card-kit/card-kit-rules.cjs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -25,11 +26,11 @@ export function checkCardKit({ data, html, previous }) {
     || !nodes(root, n => attr(n, 'id') === 'card-kit-pending').length) throw Error('CARD_KIT_GUARD_MISSING')
   const texts = nodes(cover, n => n.nodeName === 'span').map(n => text(n).trim())
   if (data.series === '下週族群表態') {
-    if (previous.disclaimer !== '觀念分享 · 非投資建議' || previous.subtitle_pattern !== '^下週 [1-9][0-9]* 檔$') throw Error('PREVIOUS_FIXED_ELEMENTS_INVALID')
+    if (previous.disclaimer !== coverRules.disclaimer || previous.subtitle_pattern !== coverRules.subtitlePattern) throw Error('PREVIOUS_FIXED_ELEMENTS_INVALID')
     const subtitle = text(nodes(cover, n => klass(n, 'cover-sub'))[0]).trim()
     if (data.cover?.disclaimer !== previous.disclaimer || !texts.includes(previous.disclaimer)) throw Error('COVER_DISCLAIMER_MISSING')
     if (subtitle !== data.cover.subtitle || !new RegExp(previous.subtitle_pattern).test(subtitle)
-      || subtitle !== `下週 ${data.ranking?.length} 檔`) throw Error('COVER_NEXT_COUNT_MISSING_OR_MISMATCH')
+      || subtitle !== coverRules.subtitle(data.ranking?.length)) throw Error('COVER_NEXT_COUNT_MISSING_OR_MISMATCH')
     const embedded = nodes(root, n => attr(n, 'id') === 'card-data')[0]
     if (!embedded || JSON.stringify(JSON.parse(text(embedded))) !== JSON.stringify(data)) throw Error('EMBEDDED_CARD_DATA_MISMATCH')
   }

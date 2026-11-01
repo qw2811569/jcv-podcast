@@ -1,5 +1,7 @@
 // Runs before any normal card is shown. Embedded card-data is the exported input.
 try {
+  const rules = globalThis.CardKitRules
+  if (!rules) throw Error('封面規則未載入')
   const data = JSON.parse(document.querySelector('#card-data').textContent)
   document.querySelector('#card-kit-pending').remove()
   if (data.series === '下週族群表態') {
@@ -8,8 +10,8 @@ try {
     const disclaimer = [...(cover?.querySelectorAll('.foot span') ?? [])].find(node => node.textContent.trim() === data.cover?.disclaimer)
     const visible = node => node && getComputedStyle(node).visibility === 'visible'
       && getComputedStyle(node).display !== 'none' && node.getBoundingClientRect().height > 0
-    if (!data.ranking?.length || data.cover?.disclaimer !== '觀念分享 · 非投資建議'
-      || data.cover.subtitle !== `下週 ${data.ranking.length} 檔`
+    if (!data.ranking?.length || data.cover?.disclaimer !== rules.disclaimer
+      || data.cover.subtitle !== rules.subtitle(data.ranking.length)
       || cover?.querySelector('.cover-sub')?.textContent.trim() !== data.cover.subtitle
       || !visible(subtitle) || !visible(disclaimer)) {
       throw Error('誰先表態封面缺免責或「下週 N 檔」')
