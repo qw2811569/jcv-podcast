@@ -361,7 +361,7 @@ class Fixtures(unittest.TestCase):
             mirror.record(root,'x.pdf',b'%PDF-fixture',{'http_status':200,'universe_sources':['new']},new_files=new,valid_originals=valid)
             self.assertEqual(len(new),1);self.assertTrue(new[0].endswith('.json'));self.assertEqual(valid,[])
             new.clear()
-            mirror.record(root,'x.pdf',b'%PDF-fixture',{'http_status':200,'universe_sources':['new']},new_files=new,valid_originals=valid)
+            mirror.record(root,'x.pdf',b'%PDF-fixture',{'http_status':200,'universe_sources':['new'],'fetched_at':'later timestamp'},new_files=new,valid_originals=valid)
             self.assertEqual(new,[])
     def test_timer_covers_weekend_window_and_pin_uses_v101(self):
         timer=(ROOT/'deploy/systemd-user/jcv-podcast-blocked-data-mirror.timer').read_text()

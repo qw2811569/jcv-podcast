@@ -86,6 +86,9 @@ def record(root, relative, raw, receipt, error=None, new_files=None, valid_origi
     meta=path.with_name(path.name+'.meta.json')
     if meta.exists() and stable_receipt(json.loads(meta.read_bytes()))==stable_receipt(receipt):
         return str(meta.relative_to(root))
+    for previous in sorted(meta.parent.glob(meta.stem+'-sha256-*'+meta.suffix)):
+        if stable_receipt(json.loads(previous.read_bytes()))==stable_receipt(receipt):
+            return str(previous.relative_to(root))
     rendered=(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n').encode()
     target_meta=meta if not meta.exists() else meta.with_name(meta.stem+'-sha256-'+digest(rendered)+meta.suffix)
     meta_created=not target_meta.exists()
