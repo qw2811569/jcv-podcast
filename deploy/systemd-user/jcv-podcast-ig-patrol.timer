@@ -1,0 +1,11 @@
+[Unit]
+Description=Podcast public IG patrol Monday 08:30 Taipei
+
+[Timer]
+Unit=jcv-podcast-ig-patrol.service
+OnCalendar=Mon *-*-* 08:30:00 Asia/Taipei
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

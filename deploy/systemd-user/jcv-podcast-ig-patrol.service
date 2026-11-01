@@ -1,0 +1,23 @@
+[Unit]
+Description=Podcast public IG evidence patrol (development only, no stamping)
+
+[Service]
+Type=oneshot
+WorkingDirectory=@SOURCE_ROOT@
+ExecStartPre=/usr/bin/python3 /home/chenkuichen/.config/jcv-development/shared-context.py check
+ExecStartPre=/usr/bin/python3 -I -c "import hashlib,pathlib,sys;sys.exit(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()!=sys.argv[2])" @SOURCE_ROOT@/SHA256SUMS @SOURCE_SUMS_SHA256@
+ExecStartPre=/usr/bin/sha256sum --strict --check @SOURCE_ROOT@/SHA256SUMS
+ExecStart=/usr/bin/env -i HOME=/home/chenkuichen TZ=Asia/Taipei PATH=/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/python3 @SOURCE_ROOT@/podcast/tools/ig-patrol.py --feed-runs-root /home/chenkuichen/.local/state/jcv-podcast/drive-feed/runs --output-root @EVIDENCE_ROOT@ --coordination-file @COORDINATION_FILE@
+UMask=0077
+TimeoutStartSec=15min
+MemoryMax=2G
+CPUQuota=100%
+TasksMax=128
+Nice=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+ReadWritePaths=@EVIDENCE_ROOT@ @COORDINATION_FILE@
+StandardOutput=journal
+StandardError=journal
