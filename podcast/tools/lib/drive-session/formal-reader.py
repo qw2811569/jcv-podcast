@@ -133,7 +133,7 @@ def collect(request):
     if entry['slot_type'] == 'wed': required.append('sector-board.json')
     for relative in required:
         add(f'{episode}/{relative}')
-    for pattern in ['editorial-intake*.json', 'recording-market-pack.json', 'market-pack.json',
+    for pattern in ['audience-brief.json', 'editorial-intake*.json', 'recording-market-pack.json', 'market-pack.json',
                     'weekly-scorecard-*-data.json', 'weekly-scorecard-*-data.csv',
                     'weekly-scorecard-*-weekly-scan.json', 'weekly-scorecard-*-cumulative-scan.json',
                     'reveal-*.json', 'verdicts.computed.json', 'event-*.json', 'calls*.json',

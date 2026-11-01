@@ -3,4 +3,4 @@ Description=Disable the temporary Podcast timers after today
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/systemctl --user disable --now jcv-podcast-today-postclose.timer jcv-podcast-today-author.timer jcv-podcast-today-recording-preflight.timer jcv-podcast-today-recording-refresh.timer jcv-podcast-today-recording-deadline.timer jcv-podcast-today-biaotai-preview.timer jcv-podcast-today-release.timer
+ExecStart=/usr/bin/systemctl --user disable --now jcv-podcast-today-postclose.timer jcv-podcast-today-recording-preflight.timer jcv-podcast-today-biaotai-preview.timer jcv-podcast-today-release.timer

@@ -83,13 +83,11 @@ const expectedExtras = [
   'podcast/tools/lib/production-notify-lanes.test.mjs',
   'podcast/tools/lib/production-notify-telegram.test.mjs',
   'podcast/tools/podcast-recording-preflight.test.mjs',
-  'podcast/tools/podcast-recording-deadline.test.mjs',
   'podcast/tools/test-isolated-runtime.test.mjs',
 ]
 const expectedWith = [
   'podcast/tools/run-podcast-author-job.test.mjs',
   'podcast/tools/run-research-mainline-job.test.mjs',
-  'podcast/tools/podcast-recording-deadline.test.mjs',
 ]
 const expectedAll = [...new Set([...expectedCore, ...expectedExtras])]
 const expectedWithout = expectedAll.filter(file => !expectedWith.includes(file))
@@ -161,7 +159,7 @@ function advancingClock(values) {
   }
 }
 
-test('固定五項真檔名，不以 Telegram 候選探索；現行 core61 完整保留', t => {
+test('固定四項真檔名，不以 Telegram 候選探索；現行 core61 完整保留', t => {
   const f = fixture(t)
   assert.equal(originalCore.length, 61)
   assert.deepEqual(originalCore, expectedCore)
@@ -170,7 +168,7 @@ test('固定五項真檔名，不以 Telegram 候選探索；現行 core61 完�
   for (const decoy of telegramDecoys) assert.equal(runtimeSelection(f.repoRoot).includes(decoy), false)
 })
 
-test('兩組 exact membership、union=65、disjoint；分組不是 skip', t => {
+test('兩組 exact membership、union=64、disjoint；分組不是 skip', t => {
   const f = fixture(t)
   assert.deepEqual(WITH_WORKSPACE_TESTS, expectedWith)
   const groups = runtimeGroups(runtimeSelection(f.repoRoot))
@@ -178,25 +176,25 @@ test('兩組 exact membership、union=65、disjoint；分組不是 skip', t => {
     { withWorkspace: true, selection: expectedWith },
     { withWorkspace: false, selection: expectedWithout },
   ])
-  assert.equal(groups[0].selection.length, 3)
+  assert.equal(groups[0].selection.length, 2)
   assert.equal(groups[1].selection.length, 62)
   const union = groups.flatMap(group => group.selection)
-  assert.equal(union.length, 65)
-  assert.equal(new Set(union).size, 65)
+  assert.equal(union.length, 64)
+  assert.equal(new Set(union).size, 64)
   assert.deepEqual([...union].sort(), [...expectedAll].sort())
   assert.equal(groups[0].selection.some(file => groups[1].selection.includes(file)), false)
 })
 
 for (const relative of expectedWith) {
   test(`WITH 成員 ${relative} 不在 core 時先驗拒絕、不略過`, t => {
-    if (expectedExtras.includes(relative)) return // extras always adds deadline; missing-file case is below
+    if (expectedExtras.includes(relative)) return // extras are always included; missing-file case is below
     const f = fixture(t)
     f.command(`node --test ${originalCore.filter(file => file !== relative).join(' ')}`)
     rejectedBeforeChild(f, /GROUP_SELECTION/u)
   })
 }
 
-test('原 core 順序保留、五項去重；兩次 child 各自嚴格環境隔離', t => {
+test('原 core 順序保留、四項去重；兩次 child 各自嚴格環境隔離', t => {
   const f = fixture(t)
   f.command(`${originalCommand} ${originalCore[0]} ${expectedExtras[1]} ${expectedExtras[0]}`)
   const expected = [...new Set([...originalCore, expectedExtras[1], expectedExtras[0], ...expectedExtras])]

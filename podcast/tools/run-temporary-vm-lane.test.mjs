@@ -150,6 +150,51 @@ test('unit mode must match the config; non-writer hosts refuse first and silentl
   assert.equal(fs.existsSync(path.join(podcastDir, 'data/vm-runtime')), false, 'a gate check writes no receipt')
 })
 
+test('G7: remaining lane commands and install sources exclude all retired schedules', () => {
+  assert.deepEqual(Object.keys(lanes), ['postclose', 'release', 'mainline-deadline', 'biaotai-preview', 'recording-preflight'])
+  const root = path.resolve(import.meta.dirname, '../..')
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'deploy/vm-runtime-manifest.json')))
+  const config = JSON.parse(fs.readFileSync(path.join(root, 'deploy/podcast-local.production.example.json')))
+  const expire = fs.readFileSync(path.join(root, 'deploy/systemd-user/jcv-podcast-today-expire.service'), 'utf8')
+  for (const lane of ['author', 'recording-refresh', 'recording-deadline']) {
+    assert.equal(config.enabledLanes.includes(lane), false)
+    assert.equal(expire.includes(`jcv-podcast-today-${lane}.timer`), false)
+    for (const [dir, prefix] of [['systemd-user-formal', 'jcv-podcast-'], ['systemd-user', 'jcv-podcast-today-']]) {
+      for (const suffix of ['timer', 'service']) {
+        const rel = `deploy/${dir}/${prefix}${lane}.${suffix}`
+        assert.equal(fs.existsSync(path.join(root, rel)), false, rel)
+        assert.equal(manifest.files.some(row => row.path === rel), false, rel)
+      }
+    }
+    assert.equal(fs.existsSync(path.join(import.meta.dirname, `com.jiucai.podcast.${lane}.plist`)), false)
+  }
+  for (const name of ['podcast-friday-author-trigger.sh', 'podcast-recording-deadline.mjs', 'refresh-recording-market-pack.mjs', 'check-recording-refresh-scheduler.mjs']) {
+    const rel = `podcast/tools/${name}`
+    assert.equal(fs.existsSync(path.join(root, rel)), false, rel)
+    assert.equal(manifest.files.some(row => row.path === rel), false, rel)
+  }
+})
+
+test('G7: retired service instances fail before config access, producer launch or runtime writes', async t => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'retired-podcast-lanes-'))
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }))
+  const podcastDir = path.join(repo, 'podcast')
+  for (const lane of ['author', 'recording-refresh', 'recording-deadline']) {
+    assert.throws(() => verifyLaneGate({ lane, podcastDir }), /VM_RUNTIME_UNKNOWN_LANE/)
+    await assert.rejects(runTemporaryLane({ lane, podcastDir, notify: () => assert.fail('retired lane must not notify') }), /VM_RUNTIME_UNKNOWN_LANE/)
+  }
+  assert.deepEqual(fs.readdirSync(repo), [])
+})
+
+test('G7: restore instructions only enable and verify retained lane names', () => {
+  const restore = fs.readFileSync(path.resolve(import.meta.dirname, '../../docs/ops/RESTORE.md'), 'utf8')
+  const commands = restore.split('\n').filter(line => /systemctl --user enable|--verify-only/.test(line)).join('\n')
+  assert.match(commands, /enable --now jcv-podcast-postclose\.timer/)
+  assert.match(commands, /enable --now jcv-podcast-today-postclose\.timer jcv-podcast-today-expire\.timer/)
+  assert.match(commands, /--verify-only postclose/)
+  assert.doesNotMatch(commands, /jcv-podcast-(?:today-)?(?:author|recording-refresh|recording-deadline)\.(?:timer|service)|--verify-only (?:author|recording-refresh|recording-deadline)/)
+})
+
 test('G15: retired cards/mainline-preflight have no unit, plist, manifest or dispatch install source', async t => {
   const repo = path.resolve(import.meta.dirname, '../..')
   const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'deploy/vm-runtime-manifest.json')))

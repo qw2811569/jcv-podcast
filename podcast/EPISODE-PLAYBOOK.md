@@ -669,7 +669,7 @@ Pilot 第 1 週尚無 history 時可省略 `--history`；第 2–4 週缺該參�
 | T 日 16:00 前 | `check-recording-ready` 後錄音 | 奎叔／Codex |
 | 錄音後 | release lane：當日 T86、完整排名、圖卡、shorts、逐字稿與 final handoff | 生產 owner |
 
-17:15 的 `refresh-recording-market-pack.mjs` 可繼續更新 release 資料，但不得因成功、失敗或 fallback 改變錄音 gate。需核對 scheduler 時仍用 `node tools/check-recording-refresh-scheduler.mjs --installed ~/Library/LaunchAgents/com.jiucai.podcast.recording-refresh.plist`。
+錄音行情由 postclose 更新；舊 17:15 recording-refresh 排程與入口已移除，不另建替代排程。postclose 成功、失敗或 fallback 均不得改變錄音 gate。
 
 若 T−1／T 日收盤前沒有建 preclose，當集在 15:01 改走 `late-start`；它會明列 `preclose_window_missed`、`no_preclose_to_postclose_delta`、`hindsight_contaminated_selection` 與 `air_date_market_session_intentionally_excluded`。late-start 的候選底、產業籃子與事前主張固定用 air date 之前、本週最新已完整的兩市 session，不得用當日結果回填成盤前選股能力。第一段預設仍須可見口播 frozen exact as-of 並明說不含 air date；只在 JSON／comment 標記不算。
 

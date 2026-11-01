@@ -40,6 +40,18 @@ class ReaderTest(unittest.TestCase):
             put(rel,b'EXCLUDED')
         return put
 
+    def test_current_audience_and_intake_are_exact_and_other_episode_is_excluded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);put=self.materials_tree(root)
+            put('ep68/audience-brief.json',b'{"stock_id":"9999"}')
+            put('ep68/editorial-intake.json',b'{"stock_id":"2330"}')
+            put('ep62/audience-brief.json',b'{"stock_id":"8888"}')
+            rows={row['path']:row for row in self.collect(root)['files']}
+            for name in ('ep68/audience-brief.json','ep68/editorial-intake.json'):
+                self.assertEqual(base64.b64decode(rows[name]['base64']),(root/name).read_bytes())
+                self.assertEqual(rows[name]['sha256'],sha((root/name).read_bytes()))
+            self.assertNotIn('ep62/audience-brief.json',rows)
+
     def test_card_html_images_and_exact_font_catalog_are_byte_bound_and_other_binary_excluded(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);self.materials_tree(root)

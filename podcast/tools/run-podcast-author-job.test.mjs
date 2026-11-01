@@ -33,66 +33,6 @@ const forwardRegister = (episode, airDate) => ({
 })
 const SELF_REVIEW_FENCE = '```cowork-self-review\n{"schema_version":"cowork-self-review/1"}\n```'
 
-test('主筆當版自審完成即啟動交付；缺稿或失敗不啟動，既有 production lock 忙碌交輪詢續接', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'author-trigger-'))
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  const tools = path.join(root, 'tools')
-  fs.mkdirSync(tools)
-  const trigger = path.join(tools, 'podcast-friday-author-trigger.sh')
-  fs.copyFileSync(path.join(import.meta.dirname, 'podcast-friday-author-trigger.sh'), trigger)
-  fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true }); fs.copyFileSync(path.join(import.meta.dirname, 'lib/platform-runtime.sh'), path.join(root, 'tools/lib/platform-runtime.sh'))
-  const fakeNode = path.join(root, 'fake-node.sh')
-  fs.writeFileSync(fakeNode, `#!/bin/sh
-case "$1" in
-  -e) exec ${JSON.stringify(process.execPath)} "$@" ;;
-  *run-podcast-author-job.mjs) printf '%s\\n' "$AUTHOR_FIXTURE_RESULT"; exit "\${AUTHOR_FIXTURE_RC:-0}" ;;
-  *run-podcast-delivery-job.mjs) printf 'delivery\\n' >> "$AUTHOR_FIXTURE_CALLS"; exit "\${AUTHOR_FIXTURE_DELIVERY_RC:-0}" ;;
-esac
-exit 99
-`)
-  fs.chmodSync(fakeNode, 0o755)
-  const calls = path.join(root, 'calls.log')
-  const run = (status, authorRc = '0', deliveryRc = '0', previousStatus = undefined) => {
-    fs.writeFileSync(calls, '')
-    const result = spawnSync('/bin/bash', [trigger, fakeNode], { encoding: 'utf8', env: {
-      ...process.env, AUTHOR_FIXTURE_STATUS: status, AUTHOR_FIXTURE_RC: authorRc,
-      AUTHOR_FIXTURE_DELIVERY_RC: deliveryRc, AUTHOR_FIXTURE_CALLS: calls, AUTHOR_FIXTURE_RESULT: JSON.stringify({ status, previous_status: previousStatus }),
-    } })
-    return { result, calls: fs.readFileSync(calls, 'utf8') }
-  }
-  for (const status of ['SELF_REVIEWED_DRAFT', 'NOOP_SELF_REVIEWED_DRAFT']) {
-    const done = run(status)
-    assert.equal(done.result.status, 0, done.result.stderr)
-    assert.equal(done.calls, 'delivery\n')
-  }
-  for (const previous of ['SELF_REVIEWED_DRAFT', 'NOOP_SELF_REVIEWED_DRAFT']) {
-    const retry = run('WINDOW_ATTEMPT_USED', '0', '0', previous)
-    assert.equal(retry.result.status, 0, retry.result.stderr)
-    assert.equal(retry.calls, 'delivery\n')
-  }
-  for (const previous of [undefined, null, {}, 1, true, '', 'WAITING_SOURCE', 'AUTHOR_CHILD_FAILED', 'RECORDED_PROTECTED']) {
-    const blocked = run('WINDOW_ATTEMPT_USED', '0', '0', previous)
-    assert.equal(blocked.result.status, 0, blocked.result.stderr)
-    assert.equal(blocked.calls, '')
-  }
-  const retryFailure = run('WINDOW_ATTEMPT_USED', '0', '1', 'SELF_REVIEWED_DRAFT')
-  assert.equal(retryFailure.result.status, 1)
-  assert.equal(retryFailure.calls, 'delivery\n')
-  const retryBusy = run('WINDOW_ATTEMPT_USED', '0', '75', 'SELF_REVIEWED_DRAFT')
-  assert.equal(retryBusy.result.status, 0)
-  assert.match(retryBusy.result.stdout, /AUTHOR_HANDOFF_PRODUCTION_BUSY/u)
-  assert.equal(retryBusy.calls, 'delivery\n')
-  const waiting = run('WAITING_SOURCE')
-  assert.equal(waiting.result.status, 0, waiting.result.stderr)
-  assert.equal(waiting.calls, '')
-  const failed = run('SELF_REVIEWED_DRAFT', '1')
-  assert.equal(failed.result.status, 1)
-  assert.equal(failed.calls, '')
-  const busy = run('SELF_REVIEWED_DRAFT', '0', '75')
-  assert.equal(busy.result.status, 0)
-  assert.match(busy.result.stdout, /AUTHOR_HANDOFF_PRODUCTION_BUSY/u)
-  assert.equal(busy.calls, 'delivery\n')
-})
 
 // 小 fixture：只鋪 job 真的會讀寫的路徑，不複製 repo。
 function fixture(t, { ep = 'ep56', slot = 'fri', date = FRI, priorFridayStatus = 'published' } = {}) {

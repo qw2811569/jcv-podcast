@@ -52,7 +52,7 @@
 | `envFile` | 秘密 env 檔的絕對路徑（權限 600） |
 | `writerHost` | 只有 `production-vm` 用：唯一可以製作的主機短名，要等於 `hostname` 的第一段 |
 | `temporaryRuntimeDate` | 只有臨時模式用，`YYYY-MM-DD`：排程只在這一天（Asia/Taipei）啟動，過了回 `TEMPORARY_RUNTIME_EXPIRED` |
-| `enabledLanes` | 開哪些排程工作（lane）：`postclose`、`author`、`recording-preflight`、`recording-refresh`、`recording-deadline`、`mainline-deadline`、`biaotai-preview`、`release` |
+| `enabledLanes` | 開哪些排程工作（lane）：`postclose`、`recording-preflight`、`mainline-deadline`、`biaotai-preview`、`release`。`author`、`recording-refresh`、`recording-deadline` 已於 G7 退休，不可再啟用；正式機既有 unit 的刪除另票處理 |
 
 開發機臨時排程要本人授權才開。開了之後當天不要改 `manifest.files` 列出的檔（主要是 `podcast/tools/**`、`deploy/**`、`package*.json`、`podcast/vendor/fonts`），否則排程啟動時會報 `VM_RUNTIME_SOURCE_CHANGED` 停擺；改 `.podcast-local.json` 會報 `VM_RUNTIME_CONFIG_CHANGED`，pin 不符會報 `VM_RUNTIME_MANIFEST_PIN_MISMATCH`。正式機改了 `.podcast-local.json` 則報 `VM_RUNTIME_CONFIG_PIN_MISMATCH`。
 
@@ -159,10 +159,10 @@
    systemctl --user daemon-reload
 
    # 正式機
-   systemctl --user enable --now jcv-podcast-author.timer jcv-podcast-postclose.timer   # 依本人同意的 lane 增減
+   systemctl --user enable --now jcv-podcast-postclose.timer   # 依本人同意的 lane 增減
 
    # 開發機臨時：lane 的 timer 加上到期 timer 一起開；到期 timer 是單次、不會自己啟用
-   systemctl --user enable --now jcv-podcast-today-postclose.timer jcv-podcast-today-author.timer jcv-podcast-today-expire.timer
+   systemctl --user enable --now jcv-podcast-today-postclose.timer jcv-podcast-today-expire.timer
 
    systemctl --user list-timers 'jcv-podcast*' --all   # 核對 NEXT；臨時模式確認 expire 在授權日隔天 00:00
    ```
@@ -174,14 +174,14 @@
    ```bash
    PODCAST_VM_MANIFEST_SHA256="$(sha256sum deploy/vm-runtime-manifest.json | cut -d ' ' -f1)" \
    PODCAST_VM_CONFIG_SHA256="$(sha256sum .podcast-local.json | cut -d ' ' -f1)" \
-   node podcast/tools/run-temporary-vm-lane.mjs --mode production-vm --verify-only author
+   node podcast/tools/run-temporary-vm-lane.mjs --mode production-vm --verify-only postclose
    ```
 
    開發機臨時排程拿掉 `--mode production-vm` 與 `PODCAST_VM_CONFIG_SHA256`。它會檢查模式、`writerHost`、日期、`enabledLanes`、pin 與封條，不製作、不寫回執、不送通知。要看輸出是 `"ok":true`；臨時日期過期時輸出 `"ok":false` 但 exit code 仍是 0，不能只看指令有沒有成功。這裡是現算現比，只證明檔案彼此一致；排程用的是 drop-in 裡固定的值，兩者要相同。
 
 ## 6. 正式機（jcv-dev）
 
-待正式切換完成後，由負責切換的對話補：正式機 `.podcast-local.json` 的鍵、`jcv-podcast@.service` 與十條 timer 的實際安裝、兩個 pin 的重算與驗收、`~/.config/jcv-podcast/runtime.env` 的位置與鍵名、Codex Notion MCP 的重設、Claude／Codex 重新登入步驟、state 搬移與 SHA 核對方法。
+待正式切換完成後，由負責切換的對話補：正式機 `.podcast-local.json` 的鍵、`jcv-podcast@.service` 與保留 lane timer 的實際安裝（以本版 lane map 為準；G7 三支舊 unit 的正式刪除另票驗收）、兩個 pin 的重算與驗收、`~/.config/jcv-podcast/runtime.env` 的位置與鍵名、Codex Notion MCP 的重設、Claude／Codex 重新登入步驟、state 搬移與 SHA 核對方法。
 
 ## 7. 平常怎麼備份
 
@@ -190,4 +190,4 @@
 - 上傳 Release 前先比對秘密：拿 env 檔與 Notion 憑證的實際值逐檔比對，命中就不上傳；結果只記命中幾筆，不印值。
 - runtime 資料定期重打一份 Release（tag 用當天日期），新增後更新本檔第 1 節。
 
-G15（2026-11-02）已退休 cards／mainline-preflight 安裝來源。不要沿歷史部署清單重新安裝；官方日曆與欠卡／入帳唯讀巡查由 release 承接，mainline-deadline 保留歷史職責。正式移除須另案，見 `docs/runbooks/podcast-retired-schedules-g15.md`。
+G15（2026-11-02）：cards／mainline-preflight 的 timer、plist、trigger 與安裝來源已移除；release 接日曆與純機械巡查，mainline-deadline 保留歷史職責。正式刪除另票；見 `docs/runbooks/podcast-retired-schedules-g15.md`。

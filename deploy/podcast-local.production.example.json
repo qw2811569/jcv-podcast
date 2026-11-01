@@ -5,10 +5,7 @@
   "envFile": "<正式機自己的 Telegram 等 env 檔，權限 600>",
   "enabledLanes": [
     "postclose",
-    "author",
     "recording-preflight",
-    "recording-refresh",
-    "recording-deadline",
     "mainline-deadline",
     "biaotai-preview",
     "release"

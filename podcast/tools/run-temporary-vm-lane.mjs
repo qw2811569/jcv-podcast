@@ -3,21 +3,18 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { spawn, spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { readLocalConfiguration } from './lib/workspace-roots.mjs'
 import { sendOpsAlert } from './send-ops-alert.mjs'
 import { runtimeTarget, isExpectedPostclosePending } from './lib/runtime-result.mjs'
 
 export const lanes = Object.freeze({
-  author: ['podcast-friday-author-trigger.sh'],
   postclose: ['post-close-trigger.sh'],
   release: ['podcast-release-trigger.sh'],
   'mainline-deadline': ['run-research-mainline-preflight.mjs'],
   'biaotai-preview': ['podcast-biaotai-preview.mjs'],
   'recording-preflight': ['podcast-recording-preflight.mjs'],
-  'recording-refresh': ['refresh-recording-market-pack.mjs', '--episode', 'auto'],
-  'recording-deadline': ['podcast-recording-deadline.mjs'],
 })
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const dayTaipei = now => new Intl.DateTimeFormat('en-CA', {
@@ -81,31 +78,6 @@ export const startupFailureAction = error => /^VM_RUNTIME_(WRITER_HOST_MISMATCH|
 
 const readResult = file => { try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return null } }
 
-// Use the same persistent inode and native flock contract as the author
-// trigger/resume. A busy result comes from this leaf, never model stdout,
-// author state, PID/PGID liveness, or a later observer's guess. No unlink.
-function authorWorkerBusy(podcastDir) {
-  if (process.platform !== 'linux') return null
-  const relative = 'data/author-jobs/worker.lock'
-  let cursor = podcastDir, fd
-  try {
-    for (const part of relative.split('/')) {
-      cursor = path.join(cursor, part)
-      if (fs.lstatSync(cursor).isSymbolicLink()) return null
-    }
-    fd = fs.openSync(cursor, fs.constants.O_RDWR | fs.constants.O_NOFOLLOW)
-    const stat = fs.fstatSync(fd)
-    if (!stat.isFile() || stat.nlink !== 1) return null
-    const leaf = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'], {
-      stdio: ['ignore', 'ignore', 'ignore', fd], timeout: 5000,
-    })
-    const current = fs.lstatSync(cursor)
-    if (leaf.status !== 75 || leaf.signal || leaf.error || current.dev !== stat.dev || current.ino !== stat.ino) return null
-    return { source: 'native-worker-flock/v1', native_exit_code: leaf.status, lock: relative,
-      device: stat.dev, inode: stat.ino, observed_at: new Date().toISOString() }
-  } catch { return null } finally { if (fd !== undefined) fs.closeSync(fd) }
-}
-
 export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.meta.dirname, '..'), now = new Date(),
   hostname = os.hostname(), env = process.env, expectedMode = TEMPORARY_MODE, notify = sendOpsAlert } = {}) {
   const gate = verifyLaneGate({ lane, podcastDir, expectedMode, hostname, env, now })
@@ -131,8 +103,7 @@ export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.
   }
   record.target = runtimeTarget(readResult(path.join(podcastDir, 'episode-registry.json')))
   save()
-  const busy = lane === 'author' ? authorWorkerBusy(podcastDir) : null
-  const child = busy ? null : spawn(command, commandArgs, { cwd: podcastDir, stdio: 'inherit',
+  const child = spawn(command, commandArgs, { cwd: podcastDir, stdio: 'inherit',
     env: { ...process.env, TZ: 'Asia/Taipei', PODCAST_NODE_BIN: process.execPath,
       PATH: `${path.dirname(process.execPath)}:${process.env.HOME}/.local/bin:${process.env.PATH ?? '/usr/bin:/bin'}` },
   })
@@ -142,15 +113,11 @@ export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.
   process.on('SIGTERM', term)
   process.on('SIGINT', interrupt)
   try {
-    const result = busy ? { exit_code: 1, signal: null } : await new Promise(resolve => {
+    const result = await new Promise(resolve => {
       child.once('error', error => resolve({ exit_code: 127, error_code: /^[A-Z_]+$/u.test(error.code ?? '') ? error.code : 'SPAWN_ERROR' }))
       child.once('close', (code, signal) => resolve({ exit_code: code ?? 128, signal }))
     })
     Object.assign(record, result, { status: result.exit_code === 0 ? 'COMMAND_COMPLETED' : 'COMMAND_FAILED', finished_at: new Date().toISOString() })
-    if (busy) {
-      record.worker_lock_evidence = busy
-      record.diagnostic = 'AUTHOR_WORKER_BUSY'
-    }
     if (lane === 'postclose') {
       const witness = readResult(path.join(podcastDir, '.tmp/post-close/latest.json'))
       if (isExpectedPostclosePending({ record, witness, target: record.target,
@@ -176,7 +143,7 @@ export async function reportStartupFailure({ lane, podcastDir, phase = 'startup'
   const safeLane = Object.hasOwn(lanes, lane) ? lane : 'unknown'
   const record = { schema: 'podcast-vm-lane/v1', lane: safeLane, status: phase === 'terminal-receipt' ? 'TERMINAL_RECEIPT_FAILED' : 'START_FAILED', exit_code: 2,
     finished_at: new Date().toISOString(), external_writes_verified: false }
-  if (['postclose', 'author', 'recording-preflight', 'recording-refresh', 'recording-deadline'].includes(safeLane)) {
+  if (['postclose', 'recording-preflight'].includes(safeLane)) {
     try { record.notification = await notify({ podcastDir, title: '韭菜之聲｜VM 製作入口待修', body: `今日 VM ${safeLane} 入口或回執寫入失敗；請查看該 lane 的 err.log 與 VM 終端回執。` }) }
     catch { record.notification = { action: 'send_failed', error: 'VM_ALERT_FAILED' } }
   }
