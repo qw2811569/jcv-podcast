@@ -17,6 +17,6 @@
 
 r2：逐檔 MIME 只用 manifest.files[].mime，由主程式按副檔名決定，禁止模型猜測。
 readback 的每個 files[] 必填 mime_type（真 metadata.mimeType），與 manifest MIME 完全相同才 DONE。
-manifest 只列本批新增或新版原件，不掃其他歷史檔、不上傳失敗 meta、也不從本機目錄自行補檔。
+manifest 只列本批新增或新版原件，不掃其他歷史檔、不上傳 pending 失敗 meta；manifest明列且status=final_failure的單次.meta.json允許上傳（沒有原件、不WAKE）、也不從本機目錄自行補檔。
 
 r3：舊PDF MIME已由Claude在description註明並結案；不修MIME、不重傳舊PDF。所有檔案一律禁止update／覆寫。

@@ -523,5 +523,12 @@ class Fixtures(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_UPLOAD'):mirror.upload(root,batch)
             self.assertEqual(launch.call_count,1)
 
+    def test_runtime_uploader_brief_allows_only_final_failure_sidecars(self):
+        brief=(ROOT/'deploy/briefs/podcast-blocked-data-upload.md').read_text()
+        self.assertIn('status=final_failure',brief)
+        self.assertIn('不上傳 pending 失敗 meta',brief)
+        self.assertNotIn('不上傳失敗 meta',brief)
+        self.assertIn('沒有原件、不WAKE',brief)
+
 
 if __name__=='__main__':unittest.main()
