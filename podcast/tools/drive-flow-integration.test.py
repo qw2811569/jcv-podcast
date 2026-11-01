@@ -122,7 +122,8 @@ class FlowTests(unittest.TestCase):
         return json.loads(result.stdout)
 
     def test_documented_producer_example_runs_through_actual_modules(self):
-        contract = (TOOLS.parent/'skills/desktop-writer/references/delivery-contract.md').read_text()
+        sources = module('lane1_sources', 'check-desktop-writer-sources.py')
+        contract = (TOOLS.parent.parent/sources.METHOD/'delivery-contract.md').read_text()
         examples = re.findall(r'```json\n(.*?)\n```', contract, re.S)
         self.assertEqual(len(examples), 1, 'producer must have one exact delivery.json example')
         self.assertEqual(json.loads(examples[0]), json.loads((FIXTURE/'delivery-r2.json').read_bytes()))

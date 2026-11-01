@@ -211,9 +211,11 @@ test('method plan only proposes same-ID conditional updates in the method folder
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'drive-method-'))
   try {
     for (const name of ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']) fs.writeFileSync(path.join(root, name), 'method original\n')
+    fs.cpSync(new URL('../method/', import.meta.url), path.join(root, 'method'), { recursive: true })
     run(snapshot(), { methodRoot: root, inspect(result) {
       const manifest = JSON.parse(fs.readFileSync(result.manifest))
-      assert.equal(manifest.method_candidates.length, 5)
+      assert.equal(manifest.method_candidates.length, 8)
+      assert.deepEqual(manifest.method_candidates.slice(-3).map(item => item.file_name), ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md'])
       for (const item of manifest.method_candidates) {
         assert.equal(item.folder_id, '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW')
         assert.equal(item.operation, 'update_existing_id_only_if_raw_sha_differs')
@@ -293,4 +295,19 @@ test('Friday packet preserves ambiguous prior Friday as gaps without choosing ro
     assert.equal(m.card_materials, undefined)
     assert.ok(m.card_materials_gaps.some(gap => /CARD_PLAN_ERROR.*AMBIGUOUS/u.test(gap)))
   } })
+})
+
+for (const mode of ['missing', 'header', 'body-hash']) test(`method ${mode} stops before upload manifest exists`, () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'drive-rule-stop-'))
+  try {
+    for (const name of ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md', 'audience-and-tone.md', 'pre-write-transcript-review.md']) fs.writeFileSync(path.join(root, name), 'method original\n')
+    fs.cpSync(new URL('../method/', import.meta.url), path.join(root, 'method'), { recursive: true })
+    const target = path.join(root, 'method/app-card-rules.md')
+    if (mode === 'missing') fs.unlinkSync(target)
+    else if (mode === 'body-hash') fs.appendFileSync(target, 'uncommitted rule drift')
+    else fs.writeFileSync(target, fs.readFileSync(target, 'utf8').split('\n').slice(1).join('\n'))
+    const out = path.join(root, 'out')
+    assert.throws(() => buildSession({ snapshot: snapshot(), out, dataAsOf: packet.data_as_of, methodRoot: root }))
+    assert.equal(fs.existsSync(path.join(out, 'upload-manifest.json')), false)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
