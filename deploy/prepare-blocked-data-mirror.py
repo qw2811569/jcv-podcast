@@ -8,7 +8,7 @@ import re
 import subprocess
 
 FILES = ('podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
-         'podcast/app-tools/twse-fetch/twse-fetch-v1.0.1.py',
+         'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py',
          'podcast/tools/lib/research-mainline-strategy.mjs','podcast/tools/lib/editorial-intake.mjs',
          'podcast/tools/lib/market-closure.mjs','deploy/briefs/podcast-blocked-data-upload.md',
          'deploy/systemd-user/jcv-podcast-blocked-data-mirror.service',

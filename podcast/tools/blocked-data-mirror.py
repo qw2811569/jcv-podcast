@@ -15,7 +15,7 @@ import socket
 import subprocess
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('twse_fetch', REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.1.py')
+spec = importlib.util.spec_from_file_location('twse_fetch', REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py')
 market = importlib.util.module_from_spec(spec); spec.loader.exec_module(market)
 TAIPEI = market.TAIPEI
 CACHE_ID = '1VyvBe_EbxINykSCosZ7PgX8FB5_FJgyE'
@@ -28,7 +28,9 @@ COORDINATION = Path('/home/chenkuichen/app/test/.tmp/session-coordination.md')
 
 def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False)+'\n')
+    temporary=path.with_name(path.name+'.tmp')
+    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False)+'\n')
+    temporary.replace(path)
 
 
 def digest(raw): return hashlib.sha256(raw).hexdigest()
@@ -103,6 +105,68 @@ def load_state(path):
     return json.loads(path.read_bytes()) if path.exists() else {}
 
 
+def without_list_sha(value):
+    if isinstance(value,dict):return {k:without_list_sha(v) for k,v in value.items() if k!='list_sha256'}
+    if isinstance(value,list):return [without_list_sha(v) for v in value]
+    return value
+
+
+def pending_uploads(root):
+    """Recover committed cache bytes even if collection died before its report/intent."""
+    path=root/'state/uploads.json'
+    state=load_state(path)
+    state.setdefault('pending',{});state.setdefault('done',{})
+    # Adopt older verified batches too; a crash after DONE must not replay them.
+    for receipt_path in (root/'batches').glob('*/upload-receipt.json'):
+        manifest=load_state(receipt_path.with_name('manifest.json'))
+        receipt=load_state(receipt_path)
+        if manifest.get('files') and validate_upload(receipt,manifest['files']):
+            for row in manifest['files']:state['done'][row['relative_path']]=row
+    for file in sorted((root/'data-cache').rglob('*')):
+        if not file.is_file() or file.name.endswith('.tmp'):continue
+        if file.is_symlink() or not file.resolve().is_relative_to((root/'data-cache').resolve()):
+            raise ValueError('MANIFEST_PATH_ESCAPE')
+        relative=str(file.relative_to(root/'data-cache'))
+        raw=file.read_bytes()
+        row={'relative_path':relative,'local_path':str(file.resolve()),'bytes':len(raw),
+             'sha256':digest(raw),'mime':mime_for(relative),'valid_original':'.meta' not in file.name}
+        if state['done'].get(relative,{}).get('sha256')==row['sha256']:
+            state['pending'].pop(relative,None)
+        else:state['pending'][relative]=row
+    save(path,state)
+    return state
+
+
+def acknowledge_upload(root, files, receipt):
+    if not validate_upload(receipt,files):raise ValueError('UPLOAD_RAW_READBACK_INCOMPLETE')
+    state=pending_uploads(root)
+    for row in files:
+        state['done'][row['relative_path']]=row
+        pending=state['pending'].get(row['relative_path'])
+        if pending and pending['sha256']==row['sha256']:state['pending'].pop(row['relative_path'])
+    save(root/'state/uploads.json',state)
+
+
+def final_failure(root, relative, meta, error):
+    """One fixed public sidecar, no original, no versions and no wake."""
+    path=root/'data-cache'/(relative+'.meta.json')
+    if path.exists():
+        previous=load_state(path)
+        if previous.get('status')=='final_failure':return
+        raise ValueError('FINAL_FAILURE_COLLIDES_WITH_EXISTING_META')
+    previous=load_state(root/'state/failures'/(relative+'.meta.json'))
+    value=without_list_sha({**previous,**meta})
+    value.update(status='final_failure',error=error,bytes=None,sha256=None)
+    value.setdefault('fetched_at',market.timestamp());value.setdefault('http_status',None)
+    save(path,value)
+    pending_uploads(root)
+
+
+def pdf_state_path(root,event,name):
+    identity=[event.get('event_id'),event['stock_id'],event['end_date'],event.get('time'),name]
+    return root/'state'/('pdf-'+digest(json.dumps(identity,ensure_ascii=False).encode())+'.json')
+
+
 def failure_state(path, now, previous, error, deadline=None):
     attempts=previous.get('attempts',0)+1
     # 30/60/120 minute backoff; the same official host is retried, never bypassed.
@@ -162,12 +226,24 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
     market.label(day)
     pending=[]; gaps=[]; new_files=[]; valid_originals=[]
     cache=root/'data-cache'
+    pending_uploads(root)
     def success(relative,raw,meta):
         before=len(new_files)
         result=record(cache,relative,raw,meta,new_files=new_files,valid_originals=valid_originals)
+        pending_uploads(root)
         if len(new_files)>before: pending.append(result)
     def failure(relative,raw,meta,error,status='pending'):
-        record(root/'state/failures',relative,raw,{**meta,'status':status},error)
+        record(root/'state/failures',relative,raw,without_list_sha({**meta,'status':status}),error)
+        if status=='final_failure':final_failure(root,relative,meta,error)
+    # A missed final slot is closed on the next weekday run, including Monday.
+    for prior_retry in (root/'state').glob('T86-????-??-??-pending.json'):
+        prior=load_state(prior_retry);prior_day=prior_retry.name[4:14]
+        cutoff=dt.datetime.fromisoformat(prior_day+'T20:40:00').replace(tzinfo=TAIPEI)
+        if prior.get('status')=='pending' and now>cutoff and not manual_date:
+            relative='twse/T86-'+prior_day.replace('-','')+'.json'
+            meta=load_state(root/'state/failures'/(relative+'.meta.json'))
+            failure(relative,None,meta,prior['error'],'final_failure')
+            save(prior_retry,{**prior,'status':'final_failure','finalized_at':now.isoformat()})
     calendar_raw,calendar_meta=transport.fetch(CALENDAR)
     calendar_file=root/'inputs'/('holidaySchedule-'+now.date().isoformat()+'.json')
     if calendar_raw is None or calendar_meta.get('error'):
@@ -178,7 +254,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
     retry=root/'state'/('T86-'+day+'-pending.json')
     state=load_state(retry)
     # Only successful validated T86 gets a completion mark. Retry every slot to 20:40.
-    if calendar['is_trading_day'] and (manual_date or (18,10)<=(now.hour,now.minute)<=(20,40)) and not mark.exists():
+    if calendar['is_trading_day'] and (manual_date or (18,10)<=(now.hour,now.minute)<=(20,40)) and not mark.exists() and state.get('status')!='final_failure':
         compact=day.replace('-','')
         url=market.BASE+'fund/T86?'+market.urllib.parse.urlencode({'date':compact,'selectType':'ALLBUT0999','response':'json'})
         raw,meta=transport.fetch(url); error=meta.get('error')
@@ -189,8 +265,10 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
         meta.update(data_date=day,date_label=market.label(day),calendar=calendar)
         relative='twse/T86-'+compact+'.json'
         if error:
-            failure_state(retry,now,state,error)
-            failure(relative,raw,meta,error)
+            updated=failure_state(retry,now,state,error)
+            final=not manual_date and (now.hour,now.minute)>=(20,40)
+            failure(relative,raw,meta,error,'final_failure' if final else 'pending')
+            if final:save(retry,{**updated,'status':'final_failure','finalized_at':now.isoformat()})
             gaps.append({'source':'T86','error':error})
         else:
             success(relative,raw,meta)
@@ -263,7 +341,10 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
             if name is not None and not re.fullmatch(r'\d{12}[ME]\d{3}\.pdf',name):
                 gaps.append({'source':'MOPS_PDF','error':'INVALID_OFFICIAL_FILENAME','name':name});continue
             key=name or (event['stock_id']+'-'+event['end_date']+'-missing')
-            done=root/'state'/('pdf-'+key+'.json');state=load_state(done)
+            done=pdf_state_path(root,event,name);state=load_state(done)
+            # Keep legacy successful receipts; migrate retries into event-specific identity.
+            legacy=load_state(root/'state'/('pdf-'+key+'.json'))
+            if not state and legacy:state=legacy
             relative=f'mops/{event["end_date"]}/{event["stock_id"]}-'+(name or 'presentation-unavailable.pdf')
             provenance={'source_endpoint':MOPS,'event':event,**{k:v for k,v in item.items() if k!='event'},
                         'universe_sources':[universe_source],'data_date':event['end_date'],'date_label':market.label(event['end_date']),
@@ -283,11 +364,13 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
                         if not version.exists():success(relative,local.read_bytes(),upgraded)
                         save(done,{**state,'provenance_upgraded':str(version.relative_to(cache))})
                 continue
-            if state.get('status')=='final_failure':continue
-            if now>deadline:
+            if state.get('status')=='final_failure':
+                final_failure(root,relative,provenance,state.get('error') or 'PRESENTATION_NOT_AVAILABLE_WITHIN_48H')
+                continue
+            if now>=deadline:
                 error=state.get('error') or 'PRESENTATION_NOT_AVAILABLE_WITHIN_48H'
-                save(done,{**state,'status':'final_failure','finalized_at':now.isoformat(),'error':error})
                 failure(relative,None,provenance,error,'final_failure')
+                save(done,{**state,'status':'final_failure','finalized_at':now.isoformat(),'error':error})
                 gaps.append({'source':'MOPS_PDF','file':name,'error':error,'status':'final_failure'});continue
             if not due(state,now):continue
             if name is None:
@@ -330,17 +413,17 @@ def upload(root, batch):
         if value.get('status')!='DONE':raise ValueError('PREVIOUS_UPLOAD_NOT_DONE_READBACK_REQUIRED')
     intent=batch/'upload-intent.json'
     if intent.exists() and not receipt.exists():raise ValueError('UNKNOWN_PRIOR_UPLOAD_READBACK_REQUIRED')
-    collection=load_state(batch/'collection.json')
-    files=[]
-    for relative in collection.get('new_files',[]):
-        p=(root/'data-cache'/relative).resolve()
-        if not p.is_relative_to((root/'data-cache').resolve()):raise ValueError('MANIFEST_PATH_ESCAPE')
-        files.append({'local_path':str(p),'relative_path':relative,'bytes':p.stat().st_size,
-                      'sha256':digest(p.read_bytes()),'mime':mime_for(relative)})
-    if not files:return {'status':'NO_NEW_FILES'}
     if receipt.exists():
+        files=load_state(batch/'manifest.json').get('files',[])
         if not validate_upload(value,files):raise ValueError('EXISTING_RECEIPT_NOT_EXACT_MANIFEST')
+        acknowledge_upload(root,files,value)
         return value
+    files=list(pending_uploads(root)['pending'].values())
+    for row in files:
+        p=Path(row['local_path']).resolve()
+        if not p.is_relative_to((root/'data-cache').resolve()):raise ValueError('MANIFEST_PATH_ESCAPE')
+        if digest(p.read_bytes())!=row['sha256']:raise ValueError('PENDING_BYTES_CHANGED')
+    if not files:return {'status':'NO_NEW_FILES'}
     manifest={'allowed_root':CACHE_ID,'files':files,'receipt':str(receipt)}
     save(batch/'manifest.json',manifest)
     brief=(REPO/'deploy/briefs/podcast-blocked-data-upload.md').read_text().replace('{{MANIFEST}}',str(batch/'manifest.json')).replace('{{RECEIPT}}',str(receipt))
@@ -352,8 +435,9 @@ def upload(root, batch):
     if result.returncode or not receipt.exists():raise ValueError('UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY')
     value=json.loads(receipt.read_bytes())
     if not validate_upload(value,files):raise ValueError('UPLOAD_RAW_READBACK_INCOMPLETE')
+    acknowledge_upload(root,files,value)
     # One wake request per verified batch; Claude owns fire_trigger.
-    if not collection.get('valid_originals'):return value
+    if not any(row.get('valid_original', '.meta' not in Path(row['relative_path']).name) for row in files):return value
     with COORDINATION.open('a') as out:
         out.write(f'\ncodex:p3-devch-tools WAKE_APP text="data-cache/ 新批次 {batch.name} 已放好並逐檔核 SHA；請讀 data-cache/twse/ 與 data-cache/mops/。"\n')
     return value
@@ -379,7 +463,8 @@ def main():
         if args.upload:
             for intent in (root/'batches').glob('*/upload-intent.json'):
                 receipt=intent.with_name('upload-receipt.json')
-                if not receipt.exists() or json.loads(receipt.read_bytes()).get('status')!='DONE':
+                manifest=load_state(intent.with_name('manifest.json'))
+                if not receipt.exists() or not validate_upload(load_state(receipt),manifest.get('files',[])):
                     raise ValueError('UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED: '+str(intent.parent))
         batch=root/'batches'/now.strftime('%Y%m%dT%H%M%S%f%z');batch.mkdir(parents=True)
         transport=market.Transport();transport_ua=market.UA
@@ -388,7 +473,7 @@ def main():
         try: report=collect(root,now,transport,args.date,args.topic_stocks.split(',') if args.topic_stocks else (),args.tracking_file,args.content_root)
         finally: market.UA=transport_ua
         save(batch/'collection.json',report)
-        if args.upload and report['records']:report['upload']=upload(root,batch)
+        if args.upload:report['upload']=upload(root,batch)
         save(batch/'report.json',report)
         print(json.dumps({'batch':str(batch),'records':len(report['records']),'gaps':len(report['gaps'])},ensure_ascii=False))
 
