@@ -16,7 +16,7 @@
 
 移除：兩支 formal／temporary timer、Mac plist、專用 trigger、VM dispatch／health 安裝清單、manifest 及文件內可復裝入口。共用 service template、mainline-deadline、postclose、release、recording-preflight、biaotai-preview 等留存。舊 card worker／production-tick 核心尚供歷史 check、既有 consumer 與具名救援使用，保留核心，不再由退休 timer 進製作模式。新的 source dependencies 同步納入 VM manifest 與獨立 feed installer。
 
-週五18:00起由 release 既有 tick 做 route／active Friday 集號日期預檢並獨立告警；錯集不可默回 NOT_DUE，宣告缺失不能事後補造。前週五同日雙集在 formal-reader 與 packet builder 均硬擋，deadline 不放寬。
+週五18:00起由 release 既有 tick 做 route／active Friday 集號日期預檢並獨立告警；錯集不可默回 NOT_DUE，宣告缺失不能事後補造。前週五同日雙集在 formal-reader 與 packet builder 均硬擋；前週 published-calls 與其型別必要 frozen／contract 若缺，core 缺件不可由 deadline 放成 READY_PARTIAL。R075 recorded 不要求不存在的 legacy frozen／contract。
 
 正式刪除另由 Claude 向本人提案。不得重用舊封版部署控制器的 units 清單，亦不得因 repo 刪檔即宣稱正式端已刪除；現有 cards service 應自然結束，不 kill、不清鎖。部署前先核新 release SHA、兩端 source manifest／host config pin、source closure 與 retained lane bytes。回退以部署前的 release／manifest／config／unit 原件復原，任何服務恢復與 timer enable 仍屬另票正式操作；歷史帳本／發布／原卡資料不做回退或覆寫。
 

@@ -313,6 +313,30 @@ test('an existing brief with no required inputs cannot ship unbound research at 
 })
 
 // The prior Friday is a registry identity, never a row-order tie breaker.
+test('missing previous Friday published/frozen inputs never become READY_PARTIAL at cutoff', () => {
+  for (const name of ['published-calls.json','frozen-calls.json','forecast-contracts.json']) {
+    const s = snapshot(); s.files = s.files.filter(row => row.path !== `ep66/${name}`)
+    const before = run(s), cutoff = run(s, { deadlineReached: true })
+    assert.equal(before.status, 'NOT_READY'); assert.equal(cutoff.status, 'STOPPED')
+    assert.equal(cutoff.core_ready, false); assert.equal(cutoff.manifest, null)
+    assert.ok(cutoff.core_gaps.some(gap => gap.includes(`ep66/${name}`)))
+  }
+  for (const invalid of [null, []]) {
+    const s = snapshot(); s.files = s.files.filter(row => row.path !== 'ep66/published-calls.json')
+    addJson(s, 'ep66/published-calls.json', invalid)
+    const cutoff = run(s, { deadlineReached: true })
+    assert.equal(cutoff.status, 'STOPPED'); assert.equal(cutoff.manifest, null)
+  }
+})
+test('previous R075 recorded source has no legacy frozen/contract requirement', () => {
+  const s = snapshot()
+  s.files = s.files.filter(row => !['ep66/published-calls.json','ep66/frozen-calls.json','ep66/forecast-contracts.json'].includes(row.path))
+  addJson(s, 'ep66/published-calls.json', { episode: 'EP66', source: 'owner-ruled-card', verdict_source: 'recorded' })
+  run(s, { deadlineReached: true, inspect(result) {
+    assert.equal(result.core_ready, true)
+    assert.equal(result.core_gaps.some(gap => /ep66\/(frozen|forecast)/u.test(gap)), false)
+  } })
+})
 test('Friday packet refuses ambiguous prior Friday even at cutoff', () => {
   const s = snapshot()
   const registryRow = s.files.find(row => row.path === 'episode-registry.json')
