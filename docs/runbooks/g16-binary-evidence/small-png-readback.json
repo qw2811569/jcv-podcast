@@ -1,0 +1,28 @@
+{
+  "schema": "drive-binary-readback/v1",
+  "checked_at": "2026-11-02T05:29:08.488673+08:00",
+  "date_label": "2026-11-02(Mon)",
+  "status": "PASS_INDEPENDENT_RAW",
+  "producer": {
+    "schema": "binary-producer/v1",
+    "file_name": "test-img.png",
+    "mime_type": "image/png",
+    "bytes": 240,
+    "sha256": "edb521ab7a0e76dd38713850cc6e4843b56b493d5ea10e7e9f12e9835167d939"
+  },
+  "drive_id": "1Cl0BoVqno9EqEpnG5d4BB8iB5sdY8cwA",
+  "expected_parent": "1Wk2nu2M_TgZsLIij31X0bACH-ftPuFfw",
+  "raw_file": "original.bin",
+  "proof": "producer declaration plus independent Drive raw bytes",
+  "drive": {
+    "id": "1Cl0BoVqno9EqEpnG5d4BB8iB5sdY8cwA",
+    "parent_ids": [
+      "1Wk2nu2M_TgZsLIij31X0bACH-ftPuFfw"
+    ],
+    "mime_type": "image/png",
+    "file_name": "test-img.png",
+    "bytes": 240
+  },
+  "raw_bytes": 240,
+  "raw_sha256": "edb521ab7a0e76dd38713850cc6e4843b56b493d5ea10e7e9f12e9835167d939"
+}
