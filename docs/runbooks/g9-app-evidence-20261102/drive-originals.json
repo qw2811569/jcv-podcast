@@ -1,0 +1,373 @@
+{
+  "read_at": "2026-11-02(Mon) 03:29:46 +0800",
+  "scope": "initial 27 direct answers plus app-capabilities; named followup answers appended; not all Drive or app Projects",
+  "listing_limit": 100,
+  "listing_rows": 27,
+  "listing_flags": "no pagination/incomplete flags returned; below limit, not global completeness proof",
+  "files": [
+    {
+      "id": "10y2bGVO8gX4Mg0mbX_W3U7xTiIfGQYp_",
+      "title": "ANS-20261101-writer-led-reply.md",
+      "url": "https://drive.google.com/file/d/10y2bGVO8gX4Mg0mbX_W3U7xTiIfGQYp_/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 1524,
+      "sha256": "dabe141ebfef6a5069cb385a6310cde57ba11365dc2206443e9389f2573c4c9d",
+      "snapshot": "drive-answers/ANS-20261101-writer-led-reply.md"
+    },
+    {
+      "id": "16hX9Uf98RRXD0jXWfT3CbyfjblnYXgq0",
+      "title": "ANS-20261101-vm-fire-test-app-check.md",
+      "url": "https://drive.google.com/file/d/16hX9Uf98RRXD0jXWfT3CbyfjblnYXgq0/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 1768,
+      "sha256": "8cca78a3de40f9a6725150972b048fcaab9b66d8a7906f7be3b71708ac2e3554",
+      "snapshot": "drive-answers/ANS-20261101-vm-fire-test-app-check.md"
+    },
+    {
+      "id": "19RhftDe8a0SX7ti52kBTQpFgPt8eXOD-",
+      "title": "ANS-20261102-g6-weekly-tools.md",
+      "url": "https://drive.google.com/file/d/19RhftDe8a0SX7ti52kBTQpFgPt8eXOD-/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 7758,
+      "sha256": "5ab3ae11a6d8a918f394d9a9467966b31533e336e3061f93f85167cfd539d71f",
+      "snapshot": "drive-answers/ANS-20261102-g6-weekly-tools.md"
+    },
+    {
+      "id": "1Arn0s7jFIIIQvPCxQeS6J1aIGWY8kcBR",
+      "title": "ANS-20261101-mops-universe-app-check.md",
+      "url": "https://drive.google.com/file/d/1Arn0s7jFIIIQvPCxQeS6J1aIGWY8kcBR/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 3269,
+      "sha256": "e22d635bfec3e2311c33e5d74ca82b3b529d5588b292fe53c39023be129a5a1f",
+      "snapshot": "drive-answers/ANS-20261101-mops-universe-app-check.md"
+    },
+    {
+      "id": "1BkwWt1RiYlBsENJT-UbRKIybinODLFHn",
+      "title": "ANS-20261102-g6-weekly-tools-r2.md",
+      "url": "https://drive.google.com/file/d/1BkwWt1RiYlBsENJT-UbRKIybinODLFHn/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 3435,
+      "sha256": "493169d9637f84ab2f77993b6f4693bd2106538b25974eee2f2251813728ab08",
+      "snapshot": "drive-answers/ANS-20261102-g6-weekly-tools-r2.md"
+    },
+    {
+      "id": "1CMZ2OwH8gFciVSa73tEdRL6q0xB7e6hi",
+      "title": "ANS-20261101-blocked-data-mirror-app-check.md",
+      "url": "https://drive.google.com/file/d/1CMZ2OwH8gFciVSa73tEdRL6q0xB7e6hi/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 2307,
+      "sha256": "fba12a05602930c6eeae408a575fbd2841394dc21f315857fa47229d85813566",
+      "snapshot": "drive-answers/ANS-20261101-blocked-data-mirror-app-check.md"
+    },
+    {
+      "id": "1Dxvo5d6ptF2O1qSybgg-n8m-qe5kNv9C",
+      "title": "ANS-20261101-card-kit-app-check.md",
+      "url": "https://drive.google.com/file/d/1Dxvo5d6ptF2O1qSybgg-n8m-qe5kNv9C/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 2274,
+      "sha256": "51b80a758387e9333a8d557893553570c3976dd4facad42fedee58f4769b0b1d",
+      "snapshot": "drive-answers/ANS-20261101-card-kit-app-check.md"
+    },
+    {
+      "id": "1HW1_1_bdI2BqvRoVUAURclLaSHFG_b4L",
+      "title": "ANS-20261101-twse-fetch-r3.md",
+      "url": "https://drive.google.com/file/d/1HW1_1_bdI2BqvRoVUAURclLaSHFG_b4L/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 2749,
+      "sha256": "c3bd1323fc4d1ec17bee2f9a14ea337ee780cf0fe05390d555353e138d2cf544",
+      "snapshot": "drive-answers/ANS-20261101-twse-fetch-r3.md"
+    },
+    {
+      "id": "1R58DMcRwDQFB6GyiY3dkx3xFX04sRuFV",
+      "title": "ANS-20261101-twse-T86-mirror-app-check.md",
+      "url": "https://drive.google.com/file/d/1R58DMcRwDQFB6GyiY3dkx3xFX04sRuFV/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 1864,
+      "sha256": "31ac77f4b296e8a7ee22175adcbdb421a6200cc41fef5da7946ca7910ff01ce5",
+      "snapshot": "drive-answers/ANS-20261101-twse-T86-mirror-app-check.md"
+    },
+    {
+      "id": "1VyN-YriIne7tV0iH_279Y2Ct5GJnDg-P",
+      "title": "ANS-20261101-twse-fetch-r2-app-check.md",
+      "url": "https://drive.google.com/file/d/1VyN-YriIne7tV0iH_279Y2Ct5GJnDg-P/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 4475,
+      "sha256": "d6dbf1ea2f08563bc417d27ee59d473b141fd508edd6426b9daeb3ef8f771b18",
+      "snapshot": "drive-answers/ANS-20261101-twse-fetch-r2-app-check.md"
+    },
+    {
+      "id": "1WZwztUaVkUx0rJX0d62MbMVpHRtNZBRi",
+      "title": "ANS-20261101-twse-fetch-app-check.md",
+      "url": "https://drive.google.com/file/d/1WZwztUaVkUx0rJX0d62MbMVpHRtNZBRi/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 4166,
+      "sha256": "20514348318d375535f90585d69aa4d7f3a66edf594c2b7d76f9fb25dbef1428",
+      "snapshot": "drive-answers/ANS-20261101-twse-fetch-app-check.md"
+    },
+    {
+      "id": "1XRdy3P4I1uIiqv84Tj2XUpRIrH_LA26l",
+      "title": "ANS-20261101-blocked-data-mirror-installed-app-check.md",
+      "url": "https://drive.google.com/file/d/1XRdy3P4I1uIiqv84Tj2XUpRIrH_LA26l/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 1980,
+      "sha256": "2ac1935514af18081f4f1fa315613dedba63cd149da49314a00981319ef2bf5b",
+      "snapshot": "drive-answers/ANS-20261101-blocked-data-mirror-installed-app-check.md"
+    },
+    {
+      "id": "1ZiUH2eCiskagNNV5kEMOvAuTTyh4PS0w",
+      "title": "ANS-20261101-blocked-data-mirror-r2.md",
+      "url": "https://drive.google.com/file/d/1ZiUH2eCiskagNNV5kEMOvAuTTyh4PS0w/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 2931,
+      "sha256": "d8006848cdece15186c6af5c493eb77bd664b5123205a7c6c89d22daad86cf89",
+      "snapshot": "drive-answers/ANS-20261101-blocked-data-mirror-r2.md"
+    },
+    {
+      "id": "1_RtsiFrIEuamS7WzUTNfV4ADrI6qxF8X",
+      "title": "ANS-20261101-writer-led-reply-app-check.md",
+      "url": "https://drive.google.com/file/d/1_RtsiFrIEuamS7WzUTNfV4ADrI6qxF8X/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 2192,
+      "sha256": "e367c4d0fd454efbe4f3413ac6a876ffd2a4c702bf92c892edeb01f658572001",
+      "snapshot": "drive-answers/ANS-20261101-writer-led-reply-app-check.md"
+    },
+    {
+      "id": "1aEdR0_TgublcP-NQTCd0NRjqJDj-aOvd",
+      "title": "ANS-20261101-blocked-data-mirror.md",
+      "url": "https://drive.google.com/file/d/1aEdR0_TgublcP-NQTCd0NRjqJDj-aOvd/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 2603,
+      "sha256": "0e7584b3766997c3d466ae841fb4846b5aec9ffbb75a89f5603bf513118b7256",
+      "snapshot": "drive-answers/ANS-20261101-blocked-data-mirror.md"
+    },
+    {
+      "id": "1fvLM_ixKvGpZI0koNKPDiHXA6TwrcDGq",
+      "title": "ANS-20261101-tools-trial.md",
+      "url": "https://drive.google.com/file/d/1fvLM_ixKvGpZI0koNKPDiHXA6TwrcDGq/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 1781,
+      "sha256": "d9cfb2c4868e447853b767e938b928387cff64b5159347e623ad4a7191e76c15",
+      "snapshot": "drive-answers/ANS-20261101-tools-trial.md"
+    },
+    {
+      "id": "1gsIVFxlREjTIMScK1ajkISeZJaFeWomw",
+      "title": "ANS-20261101-vm-fire-test-app-check-r2.md",
+      "url": "https://drive.google.com/file/d/1gsIVFxlREjTIMScK1ajkISeZJaFeWomw/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 1499,
+      "sha256": "a462ab20e811ceedf9c6a9b6eb38efb72e6eb501c7ff68307ed7e18579fc2532",
+      "snapshot": "drive-answers/ANS-20261101-vm-fire-test-app-check-r2.md"
+    },
+    {
+      "id": "1h-dWPU8JdlQ-fFumEnTtW9ZXyDwMXmny",
+      "title": "ANS-20261101-vm-fire-test.md",
+      "url": "https://drive.google.com/file/d/1h-dWPU8JdlQ-fFumEnTtW9ZXyDwMXmny/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 2124,
+      "sha256": "965ddbdddf271c6b61e106268d1bb3f822ad14e151d026fb3e6d4565782e2088",
+      "snapshot": "drive-answers/ANS-20261101-vm-fire-test.md"
+    },
+    {
+      "id": "1iBO2vHPfF04sIcvHTl0m97gmxiM4Vhmc",
+      "title": "app-capabilities.md",
+      "url": "https://drive.google.com/file/d/1iBO2vHPfF04sIcvHTl0m97gmxiM4Vhmc/view",
+      "parent_ids": [
+        "1GVPS7fDMqZViHtistjH1fsknLnOrRHSW"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 13384,
+      "sha256": "d302fb7612786fac4545999cf184500e74287aca0410c08703ad069961c790c8",
+      "snapshot": "drive/app-capabilities.md"
+    },
+    {
+      "id": "1jkU-Ho1dQPQFqgeyMeVJKY_FEcug42S_",
+      "title": "ANS-20261101-blocked-data-mirror-installed.md",
+      "url": "https://drive.google.com/file/d/1jkU-Ho1dQPQFqgeyMeVJKY_FEcug42S_/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 1472,
+      "sha256": "7a96991ec77b4d924b3f7438f3db3fa22cf589b2c342505e275625d08533859d",
+      "snapshot": "drive-answers/ANS-20261101-blocked-data-mirror-installed.md"
+    },
+    {
+      "id": "1mj388O3vPdWgYZb6X7rkNHOBpZ5js13O",
+      "title": "ANS-20261101-blocked-data-mirror-app-check-r2.md",
+      "url": "https://drive.google.com/file/d/1mj388O3vPdWgYZb6X7rkNHOBpZ5js13O/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 2426,
+      "sha256": "d9fac4cc7b30e5a9f124aeeabc6710217590ca8782d8c65d18afddbd5e3bc9f4",
+      "snapshot": "drive-answers/ANS-20261101-blocked-data-mirror-app-check-r2.md"
+    },
+    {
+      "id": "1mk3BhuGitdI5fWqRevv0m0VR_0I6Q6S5",
+      "title": "ANS-20261101-twse-fetch.md",
+      "url": "https://drive.google.com/file/d/1mk3BhuGitdI5fWqRevv0m0VR_0I6Q6S5/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 1665,
+      "sha256": "477b9c4b78dd29d964d46f178756d73d793c46061898272604021fbf93f3596e",
+      "snapshot": "drive-answers/ANS-20261101-twse-fetch.md"
+    },
+    {
+      "id": "1oH3VkU6zxbBqkM9ECZEtAje3qfHYLDKM",
+      "title": "ANS-20261102-g6-weekly-tools-r2-app-check.md",
+      "url": "https://drive.google.com/file/d/1oH3VkU6zxbBqkM9ECZEtAje3qfHYLDKM/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 6153,
+      "sha256": "80d65912f93a029c25ad4e01d557faa12037c85e3ce4974a46f4a93007358366",
+      "snapshot": "drive-answers/ANS-20261102-g6-weekly-tools-r2-app-check.md"
+    },
+    {
+      "id": "1pGxw4DHb_hbs9mnwuJ2vWy42VJs8WtLB",
+      "title": "ANS-20261101-twse-fetch-r3-app-check.md",
+      "url": "https://drive.google.com/file/d/1pGxw4DHb_hbs9mnwuJ2vWy42VJs8WtLB/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 2728,
+      "sha256": "dbb4cca0e2fd4342cc031d6f3a8f1b716e2d58ffde48044cc4d3c6e4a25cd880",
+      "snapshot": "drive-answers/ANS-20261101-twse-fetch-r3-app-check.md"
+    },
+    {
+      "id": "1qup11xU4bWhyRTur9h6bY1Mr3eh1tSJi",
+      "title": "ANS-20261101-twse-fetch-r2.md",
+      "url": "https://drive.google.com/file/d/1qup11xU4bWhyRTur9h6bY1Mr3eh1tSJi/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 2461,
+      "sha256": "de3aa98e8a42ea7a875390696ec1fdf4cbe6dd229de3a5d870aa7698e8490531",
+      "snapshot": "drive-answers/ANS-20261101-twse-fetch-r2.md"
+    },
+    {
+      "id": "1tv7cwmtjI-YzF_U2XeDEwHgmJ0HhYKks",
+      "title": "ANS-20261101-mops-3711-mirror-app-check.md",
+      "url": "https://drive.google.com/file/d/1tv7cwmtjI-YzF_U2XeDEwHgmJ0HhYKks/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 1649,
+      "sha256": "19fe439ef4fbcb5b0af48e993972e30e4c4c1e77dca1549d4b6049418f172974",
+      "snapshot": "drive-answers/ANS-20261101-mops-3711-mirror-app-check.md"
+    },
+    {
+      "id": "1vIyEkBUXCW-Nwk5ei3UXx08wuUIXXXya",
+      "title": "ANS-20261101-blocked-data-mirror-r2-app-check.md",
+      "url": "https://drive.google.com/file/d/1vIyEkBUXCW-Nwk5ei3UXx08wuUIXXXya/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 2496,
+      "sha256": "b9448cc5689214535071ec4d7a5ccab8904f7840d62815892c70c0afed713e75",
+      "snapshot": "drive-answers/ANS-20261101-blocked-data-mirror-r2-app-check.md"
+    },
+    {
+      "id": "1z1c3g6pCN-4Uw0qUf-UyvIPGE__eFoAv",
+      "title": "ANS-20261102-g6-weekly-tools-app-check.md",
+      "url": "https://drive.google.com/file/d/1z1c3g6pCN-4Uw0qUf-UyvIPGE__eFoAv/view?usp=drivesdk",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 5559,
+      "sha256": "ab9502295fc0a825db363f99cec2a08f281038ce90a40ae8be37be88032103d5",
+      "snapshot": "drive-answers/ANS-20261102-g6-weekly-tools-app-check.md"
+    },
+    {
+      "id": "1tvErxiT2hGYIQ64caXrfE_u1oqel4t8k",
+      "title": "ANS-20261102-g9-lessons-a.md",
+      "url": "https://drive.google.com/file/d/1tvErxiT2hGYIQ64caXrfE_u1oqel4t8k/view",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 4366,
+      "sha256": "52bf61ee9e5f84c8e6d34c587e67eec1a53a9cb2857f826a13a1046a2b5c2462",
+      "snapshot": "drive-answers/ANS-20261102-g9-lessons-a.md",
+      "read_at": "2026-11-02(Mon) 03:38:15 +0800",
+      "capture_scope": "R26 followup after initial 27-answer inventory"
+    },
+    {
+      "id": "1NRZ48Hb3k5_KVyPSgppvpSuduEMWg7Id",
+      "title": "ANS-20261102-g9-skill-sync-readback.md",
+      "url": "https://drive.google.com/file/d/1NRZ48Hb3k5_KVyPSgppvpSuduEMWg7Id/view",
+      "parent_ids": [
+        "1XZnuT2CIDwp96MwAEi7d5cuIhd-q_yL6"
+      ],
+      "mime_type": "text/markdown",
+      "bytes": 1413,
+      "sha256": "5c9620cf9a5a05aaf3a8871f7c613969a71f4c3114419788ddf85959d2c74f0b",
+      "snapshot": "drive-answers/ANS-20261102-g9-skill-sync-readback.md",
+      "read_at": "2026-11-02(Mon) 03:48:38 +0800",
+      "capture_scope": "R25 followup; Codex authored dev synced copy receipt, not app self-report"
+    }
+  ]
+}
