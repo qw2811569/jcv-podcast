@@ -656,6 +656,9 @@ def execute_once(state_root, key, identity, prepare, upload):
                     **identity, 'previous': previous}
 
         def save(value):
+            gaps = (value.get('preparation') or {}).get('method_plan', {}).get('method_gaps')
+            if gaps is not None:
+                value['method_gaps'] = gaps
             temporary = state_file.with_suffix('.json.tmp')
             with temporary.open('w') as output:
                 output.write(json.dumps(value, ensure_ascii=False, indent=2) + '\n')

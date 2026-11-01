@@ -132,6 +132,8 @@ class CycleTest(unittest.TestCase):
                 second = m.execute_once(root / 'state', 'slot', {}, lambda: ready, upload)
             self.assertEqual(result['status'], 'DONE')
             self.assertEqual(second['status'], 'ALREADY_DONE')
+            self.assertEqual(result['method_gaps'], uploads[0]['method_plan']['method_gaps'])
+            self.assertEqual(json.loads((root / 'state/slot.json').read_text())['method_gaps'], result['method_gaps'])
             self.assertEqual(len(uploads), 1)
             self.assertEqual(Path(ready['manifest']).read_bytes(), original)
 
@@ -189,6 +191,14 @@ class CycleTest(unittest.TestCase):
             delivered['event_log_path'] = str(root / 'drive-events.json')
             helper.change_trace(delivered, trace)
             self.assertEqual(m.verify_upload_receipt(ready, delivered)['status'], 'DONE')
+            for ident in ('unplanned-method-id', 'gap-app-card-id'):
+                altered = json.loads(json.dumps(trace))
+                altered['events'].insert(0, {'tool': 'google_drive.update_file',
+                    'arguments': {'fileId': ident}, 'result': {'structuredContent': {}}})
+                helper.change_trace(delivered, altered)
+                with self.assertRaisesRegex(ValueError, 'EVENT_MUTATION_OUTSIDE_SCOPE_OR_REPEATED'):
+                    m.verify_upload_receipt(ready, delivered)
+            helper.change_trace(delivered, trace)
             with self.assertRaisesRegex(ValueError, 'METHOD_GAPS_RECEIPT_MISMATCH'):
                 m.verify_upload_receipt(ready, {**delivered, 'method_gaps': []})
             with self.assertRaisesRegex(ValueError, 'METHOD_READBACK_INCOMPLETE'):
