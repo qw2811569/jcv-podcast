@@ -3,12 +3,13 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 
 FILES = ('podcast/tools/weekly-market-materials.py',
-         'podcast/app-tools/twse-fetch/twse-fetch-v1.1.0.py',
+         'podcast/app-tools/twse-fetch/twse-fetch-v1.1.1.py',
          'podcast/app-tools/twse-fetch/trading-calendar-2026-v1.0.1.json',
          'podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
          'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py',
@@ -19,8 +20,15 @@ FILES = ('podcast/tools/weekly-market-materials.py',
 
 
 def prepare(repository, commit, releases, unit_output, workspace_root):
+    # Run the canonical resolver in the candidate repo with only the explicit workspace override.
+    resolver=(repository/'podcast/tools/lib/workspace-roots.mjs').resolve()
+    script=('import {resolveWorkspaceRoot} from '+json.dumps(resolver.as_uri())+';'
+            'console.log(JSON.stringify(resolveWorkspaceRoot(process.argv[1])))')
+    env=os.environ.copy();env['PODCAST_WORKSPACE_ROOT']=str(workspace_root)
+    resolved=Path(json.loads(subprocess.check_output(['node','--input-type=module','-e',script,str(repository/'podcast')],text=True,env=env)))
     if not workspace_root.is_absolute():raise ValueError('ABSOLUTE_WORKSPACE_ROOT_REQUIRED')
     workspace_root=workspace_root.resolve()
+    if resolved.resolve()!=workspace_root:raise ValueError('WORKSPACE_RESOLVER_MISMATCH')
     if not (workspace_root/'scripts/launch-codex.sh').is_file():raise ValueError('WORKSPACE_LAUNCHER_MISSING')
     if not re.fullmatch(r'[a-f0-9]{40}',commit):raise ValueError('EXACT_COMMIT_REQUIRED')
     def git(*args):return subprocess.check_output(['git','-C',str(repository),*args])

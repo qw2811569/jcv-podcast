@@ -12,7 +12,7 @@ REPO=Path(__file__).resolve().parents[2]
 def load(name,path):
     spec=importlib.util.spec_from_file_location(name,path)
     value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value);return value
-market=load('weekly_twse',REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.1.0.py')
+market=load('weekly_twse',REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.1.1.py')
 mirror=load('weekly_mirror',REPO/'podcast/tools/blocked-data-mirror.py')
 
 
@@ -44,8 +44,9 @@ class Offline:
         return None,{'error':'MIRROR_NOT_AVAILABLE','source_endpoint':url,'fetched_at':market.timestamp()}
 
 
-def collect(root, through, transport, calendar_file=market.DEFAULT_CALENDAR):
+def collect(root, through, transport, calendar_file=market.DEFAULT_CALENDAR, now=None):
     """Reuse the mirror's immutable records and the app tool's full-universe calculation."""
+    now=now or dt.datetime.now(market.TAIPEI)
     end=dt.date.fromisoformat(through);start=end-dt.timedelta(days=end.weekday())
     market.week_dates(start.isoformat(),through)
     cache=root/'data-cache'; folder=cache/'twse';new=[];valid=[];gaps=[]
@@ -53,8 +54,8 @@ def collect(root, through, transport, calendar_file=market.DEFAULT_CALENDAR):
         iso=day.isoformat()
         if not market.calendar_status(iso,calendar_file):continue
         compact=iso.replace('-','')
-        for name,url in [('MI_INDEX',market.BASE+'afterTrading/MI_INDEX?'+market.urllib.parse.urlencode({'date':compact,'type':'ALL','response':'json'})),
-                         ('T86',market.BASE+'fund/T86?'+market.urllib.parse.urlencode({'date':compact,'selectType':'ALLBUT0999','response':'json'}))]:
+        for name,url,form in market.source_specs(iso):
+            if name not in ('MI_INDEX','T86'):continue
             relative='twse/'+name+'-'+compact+'.json';path=cache/relative
             # Once valid, retain the same official bytes. Failed sidecars do not mark success.
             try:
@@ -81,17 +82,16 @@ def collect(root, through, transport, calendar_file=market.DEFAULT_CALENDAR):
             except (ValueError,KeyError,TypeError,StopIteration) as problem:error=str(problem) or type(problem).__name__
             meta.update(data_date=iso,date_label=market.label(iso))
             if error:
-                # Pending errors stay local; publish an explicit failure meta for the consumer.
-                # Do not replace any existing validated original or sidecar.
-                mirror.record(root/'state/weekly-failures',relative,raw,meta,error)
-                if not path.exists():
-                    failure={**meta,'error':error,'bytes':None,'sha256':None,'status':'unavailable'}
-                    target=path.with_name(path.name+'.meta.json')
-                    # The same failure is stable; new attempts remain in local state.
-                    if not target.exists():mirror.save(target,failure)
+                # Pending failures never enter the public cache; final slot publishes one terminal sidecar.
+                mirror.record(root/'state/failures',relative,raw,meta,error)
+                cutoff=dt.datetime.fromisoformat(iso+'T20:50:00').replace(tzinfo=market.TAIPEI)
+                if now>=cutoff and not mirror.final_failure(root,relative,meta,error):
+                    gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':'FINAL_FAILURE_COLLISION'})
                 gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':error})
             else:
                 mirror.record(cache,relative,raw,meta,new_files=new,valid_originals=valid)
+                resolved=mirror.supersede_failure(root,relative,None,relative,raw)
+                if resolved and resolved not in new:new.append(resolved)
     result=market.collect(start.isoformat(),through,[],Offline(),folder,calendar_file,{'MI_INDEX','T86'})
     weekly=market.weekly_ranking(result,start.isoformat(),through,calendar_file)
     # Stable bytes across unchanged half-hour slots; provenance remains on each daily component.
@@ -130,14 +130,9 @@ def main():
         except BlockingIOError:
             print(json.dumps({'status':'BUSY_SHARED_MIRROR_LOCK','date_label':market.label(day)}));return 0
         # Same unknown-upload gate as the existing mirror; no new collection can hide an old intent.
-        if args.upload:
-            for intent in (root/'batches').glob('*/upload-intent.json'):
-                receipt=intent.with_name('upload-receipt.json')
-                manifest=mirror.load_state(intent.with_name('manifest.json'))
-                if not receipt.exists() or not mirror.validate_upload(mirror.load_state(receipt),manifest.get('files',[])):
-                    raise ValueError('UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED: '+str(intent.parent))
+        if args.upload:mirror.check_prior_batches(root)
         batch=root/'batches'/('weekly-'+now.strftime('%Y%m%dT%H%M%S%f%z'));batch.mkdir(parents=True)
-        result=collect(root,day,market.Transport(),args.calendar_file)
+        result=collect(root,day,market.Transport(),args.calendar_file,now)
         mirror.save(batch/'collection.json',result)
         if args.upload:result['upload']=mirror.upload(root,batch)
         mirror.save(batch/'report.json',result)

@@ -12,7 +12,7 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[2]
 def load(name,path):
     spec=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-m=load('twse_weekly_fixture',ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.1.0.py')
+m=load('twse_weekly_fixture',ROOT/'podcast/app-tools/twse-fetch/twse-fetch-v1.1.1.py')
 w=load('weekly_material_fixture',ROOT/'podcast/tools/weekly-market-materials.py')
 
 
@@ -101,6 +101,7 @@ class WeeklyFixtures(unittest.TestCase):
             class Failure:
                 def fetch(self,url,form=None):return b'Access Denied',{'source_endpoint':url,'fetched_at':m.timestamp(),'error':'Access Denied'}
             first=w.collect(root,'2026-11-02',Failure());self.assertEqual(first['status'],'UNAVAILABLE')
+            self.assertFalse((root/'data-cache/twse/MI_INDEX-20261102.json.meta.json').exists())
             result=w.collect(root,'2026-11-02',FixtureTransport(days));self.assertIsNone(result['error'])
             self.assertTrue(list((root/'data-cache/twse').glob('MI_INDEX-*.json')))
             class Deny:
@@ -133,6 +134,34 @@ class WeeklyFixtures(unittest.TestCase):
         def opener(*a,**k):calls.append(a);return Response(b'{}')
         raw,meta=m.Transport(opener=opener,sleep=lambda _:None).fetch('https://www.twse.com.tw/test')
         self.assertEqual(len(calls),3);self.assertIsNotNone(meta['error'])
+    def test_terminal_failure_only_at_last_slot_and_success_supersedes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            class Failure:
+                def fetch(self,url,form=None):return b'Access Denied',{'source_endpoint':url,'fetched_at':m.timestamp(),'error':'Access Denied'}
+            early=m.dt.datetime.fromisoformat('2026-11-02T18:20:00+08:00')
+            w.collect(root,'2026-11-02',Failure(),now=early)
+            path=root/'data-cache/twse/MI_INDEX-20261102.json.meta.json'
+            self.assertFalse(path.exists())
+            late=m.dt.datetime.fromisoformat('2026-11-02T20:50:00+08:00')
+            w.collect(root,'2026-11-02',Failure(),now=late)
+            prior=path.read_bytes();self.assertEqual(json.loads(prior)['status'],'final_failure')
+            days={'2026-11-02':pair('2026-11-02',[('2330','10','1','-1')])}
+            value=w.collect(root,'2026-11-02',FixtureTransport(days),now=late)
+            self.assertIsNone(value['error']);self.assertEqual(path.read_bytes(),prior)
+            resolution=json.loads(path.with_name(path.name+'.superseded.json').read_bytes())
+            self.assertEqual(resolution['status'],'superseded')
+            self.assertEqual(resolution['supersedes']['sha256'],m.hashlib.sha256(prior).hexdigest())
+            self.assertTrue((root/'data-cache'/resolution['resolved_by']['relative_path']).is_file())
+    def test_shared_endpoint_spec_matches_both_consumers(self):
+        specs={name:url for name,url,form in m.source_specs('2026-11-02')}
+        self.assertEqual(specs['MI_INDEX'],m.BASE+'afterTrading/MI_INDEX?date=20261102&type=ALL&response=json')
+        self.assertEqual(specs['T86'],m.BASE+'fund/T86?date=20261102&selectType=ALLBUT0999&response=json')
+    def test_upload_uses_shared_prior_gate_once_before_collect(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch('sys.argv',['weekly-market-materials.py','--root',tmp,'--date','2026-10-30','--upload']), patch.object(w.socket,'gethostname',return_value='jcv-code-dev'), patch.object(w.mirror,'check_prior_batches',side_effect=ValueError('SHARED_GATE_BLOCKED')) as gate, patch.object(w,'collect') as collect:
+                with self.assertRaisesRegex(ValueError,'SHARED_GATE_BLOCKED'):w.main()
+                gate.assert_called_once_with(Path(tmp).resolve());collect.assert_not_called()
     def test_empty_universe_cannot_be_success(self):
         with self.assertRaisesRegex(ValueError,'EMPTY_RANKING_UNIVERSE'):
             m.ranking({'quotes':[]},[])
@@ -166,7 +195,7 @@ class WeeklyFixtures(unittest.TestCase):
             root=Path(tmp);repo=root/'repo';repo.mkdir()
             for name in prepare.FILES:
                 p=repo/name;p.parent.mkdir(parents=True,exist_ok=True)
-                p.write_text('[Unit]\nDescription=@SOURCE_ROOT@\n')
+                p.write_bytes((ROOT/name).read_bytes())
             def git(*args):return subprocess.check_output(['git','-C',str(repo),*args])
             git('init','-q');git('add','.')
             git('-c','user.name=fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture')
