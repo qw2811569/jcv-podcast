@@ -64,15 +64,15 @@ r3 工作樹沿用原票，不新增整份歷史副本；codebase-memory tools �
 
 既有對應物是 `tools/lib/lane-health-watch.mjs:deadlines`、`lib/workspace-roots.mjs:recordingNotionWriter`、`lib/drive-candidate-handoff.mjs` 的候選原件驗證，以及 `lib/drive-candidate-delivery.mjs:deliverDriveCandidate` 的真收件路徑。
 
-legacy 照舊核 `data/delivery-jobs/<ep>/latest.json` 的 DELIVERED／Notion URL／projection SHA；claude-app 改核 production runtime contract 所指 candidate_root 的當集完整三稿。從既有 handoff 抽出共用的 `inspectReceivedDriveCandidate`，核 episode／revision／candidate_path、三份原件 SHA 與大小、regular file／無 symlink、狀態前後一致及新輪次是否使舊稿失效。較新 partial 不作完整稿，較新完整稿壞掉也不能退用舊稿消音。缺 contract／狀態／任一稿、原件漂移或格式錯誤均維持告警；app 不借舊 legacy 成功收據放行。
+legacy 照舊核 `data/delivery-jobs/<ep>/latest.json` 的 DELIVERED／Notion URL／projection SHA；claude-app 改核 production runtime contract 所指 candidate_root 的當集完整三稿。從既有 handoff 抽出共用的 `inspectReceivedDriveCandidate`，核 episode／revision／candidate_path、三份原件 SHA 與大小、regular file／無 symlink、狀態前後一致及新輪次是否使舊稿失效。較新 partial 不作完整稿，較新完整稿壞掉也不能退用舊稿消音。缺 contract／狀態／任一稿、原件漂移或格式錯誤均維持告警；app 不借舊 legacy 成功收據放行。較新 partial 在結果 warnings 另列 NEWER_PARTIAL_CANDIDATE、輪次及缺件檔名（blocking=false），不擋最大完整輪；writer 設定讀取失敗則以 legacy 證據繼續其他告警，另列 RECORDING_WRITER_CONFIG_UNREADABLE，不輸出設定原文。
 
 app 訊息明列「三稿候選收件」，只證收齊當輪原件；不宣稱 Notion、canonical 可錄、本人採用或發布通過。既有 handoff 的後續 canonical／錄音 gate 未降級。18:30 時刻、其他研究／官方盤後原料告警及十個 runtime lane 的失敗告警維持原契約。
 
-測試 `lane-health-watch.test.mjs` 以真正 deliverDriveCandidate 與已追蹤的同輪三稿 fixture 產生收據，不以 stub READY 代合法路徑；包含合法 app、真缺件／漂移／錯集／partial／symlink／壞 contract、較新輪次及 legacy 正反例。原 handoff 測試同跑，runtime manifest 只重釘兩份改動原碼的 SHA。此修正需由正式部署 owner 統一部署；G1 不安裝 lane-health unit。
+測試 `lane-health-watch.test.mjs` 以真正 deliverDriveCandidate 與已追蹤的同輪三稿 fixture 產生收據，不以 stub READY 代合法路徑；包含合法 app、真缺件／漂移／錯集／partial／symlink／壞 contract、較新輪次及 legacy 正反例。原 handoff 測試同跑，runtime manifest 只重釘兩份改動原碼的 SHA。prod_deploy_needed=yes 只指這兩份正式 runtime source／manifest 應隨 Claude 統一的下一次正式 release 帶入，並非目前有正在執行的 lane-health 熱修需求。原件顯示現有 systemd 入口沒有執行 lane-health；若日後要啟用，須另案含 unit／hook 安裝與 native 執行驗收，本票不啟用。
 
 ### R02：EP66 封面原件
 
-既有對應物為 `podcast/card-kit/friday-cover-ep66.json` 的 source_original 及 `.tmp/codex70/r2/ep66-cover.png`。本輪重讀 ZIP entry、逐 byte 對照該 PNG 並實看原圖：1080×1080，副標「下週 5 檔」、免責「觀念分享 · 非投資建議」均存在。這是歷史封面基準核對，沒有重做圖或認證平台公開版本。
+既有對應物為 `podcast/card-kit/friday-cover-ep66.json` 的 source_original 及 `.tmp/codex70/r2/ep66-cover.png`。本輪重讀 ZIP entry、逐 byte 對照該 PNG 並實看原圖：PNG IHDR bytes 16..23 以 big-endian uint32 讀得1080×1080，機械收據同步保存尺寸；副標「下週 5 檔」、免責「觀念分享 · 非投資建議」均存在。這是歷史封面基準核對，沒有重做圖或認證平台公開版本。
 
 | 原件 | SHA256 | 大小 |
 |---|---|---|
@@ -125,3 +125,6 @@ PYVERIFY
 | drive-receive.timer | -drive-receive.service | loaded/active/waiting/enabled | Wed 2026-11-04 13:35:00 CST | n/a |
 
 STOP3／KEEP6／UNSURE2 只是 Codex-73 當時的用途建議，`production_mutations_executed=[]`；本節沒有把建議當成停用完成。該快照的 lane-health 未列為已安裝，不把 source unit 或本票測試當成正式監控已啟用。
+
+
+G1 r2 覆審補證：`production-timers.json#execution_entry_readback` 已納入 Codex-73 原 `native-inventory.json` 的真 `systemctl cat jcv-podcast@.service`（含 runtime-pin drop-in），沒有 ExecStartPre／ExecStopPost 或 lane-health 指令；10個已具現化 service 的 cat 亦逐一核不到該 hook。`native-details.json` 則明列 lane-health.timer／service 的 LoadState=not-found、inactive/dead。因此該快照已觀察的正式 systemd 入口**沒有執行 lane-health**；不是只從 list-timers 缺名推論，也不以 repo 模板代 native。未觀察的手動／cron 入口不作全域否定，沒有為此擴查或操作正式機。新增來源的原檔 SHA／bytes 與取得時刻均在同收據。

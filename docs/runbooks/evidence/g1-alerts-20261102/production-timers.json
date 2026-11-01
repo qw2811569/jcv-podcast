@@ -58,6 +58,16 @@
       "path": ".tmp/codex73/verification.json",
       "bytes": 903,
       "sha256": "a496cdf5bb1a7949dffe951c202408aec9f6b5f373304a8c9808c8240e4afdfb"
+    },
+    {
+      "path": ".tmp/codex73/native-inventory.json",
+      "bytes": 64756,
+      "sha256": "27910567ebc5e32b757eff28c101c51e3e3a86a8dbf948a63d4d2a24808d7632"
+    },
+    {
+      "path": ".tmp/codex73/native-details.json",
+      "bytes": 73037,
+      "sha256": "40e8206310c11f1c802c3231820244abddf5a0509e03eb8807640b05d16d5365"
     }
   ],
   "verification": {
@@ -91,5 +101,79 @@
     "Historical Codex-73 read-only snapshot, not a new live probe or installation receipt.",
     "native-final.json shared_check is empty; this receipt does not claim a fresh production shared-context PASS.",
     "STOP/KEEP/UNSURE are proposals; no timer was changed in this snapshot or by G1."
-  ]
+  ],
+  "execution_entry_readback": {
+    "inventory_at": "2026-11-02(Mon) 02:17:14 +0800",
+    "details_at": "2026-11-02(Mon) 02:18:46 +0800",
+    "generic_service_cat": {
+      "rc": 0,
+      "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service\n[Unit]\nDescription=Podcast production VM lane %i\n\n[Service]\nType=oneshot\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nExecStart=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm %i\nEnvironment=TZ=Asia/Taipei\nEnvironment=PODCAST_DISABLE_DESKTOP_ALERT=1\nEnvironment=PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin\nUMask=0077\nTimeoutStartSec=infinity\nTimeoutStopSec=30s\nKillMode=control-group\nMemoryHigh=3G\nCPUQuota=100%\nTasksMax=256\nNice=10\nStandardOutput=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.out.log\nStandardError=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.err.log\n\n# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n[Service]\nEnvironment=PODCAST_VM_MANIFEST_SHA256=af87fa6c65aec7665b67883f21dcf2071fcbf74451fc1ccb0f366d35bd7c3944\nEnvironment=PODCAST_VM_CONFIG_SHA256=ffc60cb7ae6964a5de14558c97e5cab028ad69528af0fa6f7f1ee3245d674ce8",
+      "stderr": ""
+    },
+    "instantiated_services": {
+      "jcv-podcast@author.service": {
+        "cat_rc": 0,
+        "cat_stdout_sha256": "4ec7b0334d68fcc42f2ce2233f7748687e19194cddc8da56d93bc2dbce130f21",
+        "lane_health_hook_present": false
+      },
+      "jcv-podcast@biaotai-preview.service": {
+        "cat_rc": 0,
+        "cat_stdout_sha256": "4ec7b0334d68fcc42f2ce2233f7748687e19194cddc8da56d93bc2dbce130f21",
+        "lane_health_hook_present": false
+      },
+      "jcv-podcast@cards.service": {
+        "cat_rc": 0,
+        "cat_stdout_sha256": "4ec7b0334d68fcc42f2ce2233f7748687e19194cddc8da56d93bc2dbce130f21",
+        "lane_health_hook_present": false
+      },
+      "jcv-podcast@mainline-deadline.service": {
+        "cat_rc": 0,
+        "cat_stdout_sha256": "4ec7b0334d68fcc42f2ce2233f7748687e19194cddc8da56d93bc2dbce130f21",
+        "lane_health_hook_present": false
+      },
+      "jcv-podcast@mainline-preflight.service": {
+        "cat_rc": 0,
+        "cat_stdout_sha256": "4ec7b0334d68fcc42f2ce2233f7748687e19194cddc8da56d93bc2dbce130f21",
+        "lane_health_hook_present": false
+      },
+      "jcv-podcast@postclose.service": {
+        "cat_rc": 0,
+        "cat_stdout_sha256": "4ec7b0334d68fcc42f2ce2233f7748687e19194cddc8da56d93bc2dbce130f21",
+        "lane_health_hook_present": false
+      },
+      "jcv-podcast@recording-deadline.service": {
+        "cat_rc": 0,
+        "cat_stdout_sha256": "4ec7b0334d68fcc42f2ce2233f7748687e19194cddc8da56d93bc2dbce130f21",
+        "lane_health_hook_present": false
+      },
+      "jcv-podcast@recording-preflight.service": {
+        "cat_rc": 0,
+        "cat_stdout_sha256": "4ec7b0334d68fcc42f2ce2233f7748687e19194cddc8da56d93bc2dbce130f21",
+        "lane_health_hook_present": false
+      },
+      "jcv-podcast@recording-refresh.service": {
+        "cat_rc": 0,
+        "cat_stdout_sha256": "4ec7b0334d68fcc42f2ce2233f7748687e19194cddc8da56d93bc2dbce130f21",
+        "lane_health_hook_present": false
+      },
+      "jcv-podcast@release.service": {
+        "cat_rc": 0,
+        "cat_stdout_sha256": "4ec7b0334d68fcc42f2ce2233f7748687e19194cddc8da56d93bc2dbce130f21",
+        "lane_health_hook_present": false
+      }
+    },
+    "standalone_units": {
+      "jcv-podcast-lane-health.timer": {
+        "rc": 0,
+        "stdout": "NextElapseUSecRealtime=\nId=jcv-podcast-lane-health.timer\nLoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=\nUnitFileState=\n",
+        "stderr": ""
+      },
+      "jcv-podcast-lane-health.service": {
+        "rc": 0,
+        "stdout": "Id=jcv-podcast-lane-health.service\nLoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=\nUnitFileState=\n",
+        "stderr": ""
+      }
+    },
+    "conclusion": "No lane-health standalone unit or generic/instantiated service hook in the captured production systemd entrypoints. No claim about unobserved manual commands or cron."
+  }
 }

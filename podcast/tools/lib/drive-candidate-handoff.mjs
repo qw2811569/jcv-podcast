@@ -83,7 +83,9 @@ function receivedSources({ statePath, podcastDir }) {
 export function inspectReceivedDriveCandidate(options) {
   const source = receivedSources(options)
   if (source.failure) return source.failure
-  return source.result(source.state.complete ? 'CANDIDATE_RECEIVED' : 'PARTIAL_CANDIDATE')
+  if (!source.checkCandidate()) return source.result('CANDIDATE_SOURCE_DRIFT')
+  return source.result(source.state.complete ? 'CANDIDATE_RECEIVED' : 'PARTIAL_CANDIDATE',
+    source.state.complete ? {} : { missing_files: [...Object.keys(expected), 'candidate-review.md'].filter(name => !source.original[name]) })
 }
 
 // Read-only handoff. Candidate bytes are never promoted by this check; the
