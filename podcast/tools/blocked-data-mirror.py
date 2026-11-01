@@ -14,6 +14,7 @@ from pathlib import Path
 import re
 import socket
 import subprocess
+import tempfile
 
 REPO = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('twse_fetch', REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py')
@@ -139,7 +140,8 @@ def pending_uploads(root):
         relative=str(file.relative_to(root/'data-cache'))
         raw=file.read_bytes()
         row={'relative_path':relative,'local_path':str(file.resolve()),'bytes':len(raw),
-             'sha256':digest(raw),'mime':mime_for(relative),'valid_original':'.meta' not in file.name}
+             'sha256':digest(raw),'mime':mime_for(relative),'valid_original':('.meta' not in file.name and not (file.name.startswith('universe') and
+                    file.suffix=='.json' and json.loads(raw).get('status')=='EPISODE_INPUT_STALE'))}
         if state['done'].get(relative,{}).get('sha256')==row['sha256']:
             state['pending'].pop(relative,None)
         else:state['pending'][relative]=row
@@ -326,16 +328,71 @@ def verify_snapshot_root(content_root, expect_episode):
     return receipt
 
 
+def latest_feed_slot(now):
+    local=now.astimezone(TAIPEI)
+    slots=[]
+    for offset in range(8):
+        day=local.date()-dt.timedelta(days=offset)
+        if day.weekday() not in (2,4):continue
+        hour,minute=(15,35) if day.weekday()==2 else (18,40)
+        slot=dt.datetime.combine(day,dt.time(hour,minute),tzinfo=TAIPEI)
+        if slot<=local:slots.append(slot)
+    return max(slots)
+
+
+def refresh_feed_content(feed_runs, content_base, now):
+    """Consume exactly the formal snapshot bound by the newest natural feed packet."""
+    candidates=sorted(p for p in feed_runs.glob('*/*/ready.json')
+                      if re.fullmatch(r'\d{4}-\d{2}-\d{2}-(wed|fri)',p.parent.parent.name))
+    if not candidates:raise ValueError('LATEST_FEED_SNAPSHOT_MISSING')
+    ready_file=candidates[-1];ready=load_state(ready_file)
+    run=ready_file.parent.resolve()
+    def bound_path(name,sha):
+        path=Path(ready[name])
+        if path.is_symlink() or not path.resolve().is_relative_to(run):raise ValueError('FEED_SOURCE_PATH_ESCAPE')
+        raw=path.read_bytes()
+        if digest(raw)!=ready[sha]:raise ValueError('FEED_SOURCE_SHA_MISMATCH')
+        return path,json.loads(raw)
+    snapshot_file,snapshot=bound_path('formal_snapshot','formal_snapshot_sha256')
+    manifest_file,manifest=bound_path('manifest','manifest_sha256')
+    rows=[row for row in manifest.get('files',[]) if row.get('publish_last')]
+    if len(rows)!=1 or manifest.get('dryrun') or ready.get('status') not in ('READY','READY_PARTIAL'):
+        raise ValueError('FEED_PACKET_BINDING_REQUIRED')
+    row=rows[0];packet_file=Path(row['local_path']);packet_raw=packet_file.read_bytes()
+    if (packet_file.is_symlink() or not packet_file.resolve().is_relative_to(run) or
+        len(packet_raw)!=row['bytes'] or digest(packet_raw)!=row['sha256']):raise ValueError('FEED_PACKET_SHA_MISMATCH')
+    packet=json.loads(packet_raw);episode=packet.get('episode')
+    if episode!=ready.get('episode') or episode!=manifest.get('episode'):
+        raise ValueError('FEED_EPISODE_MISMATCH')
+    snapshot_inputs(snapshot,episode)
+    slot=latest_feed_slot(now)
+    captured=dt.datetime.fromisoformat(snapshot['at_utc'])
+    expected_kind='wed' if slot.weekday()==2 else 'fri'
+    if (captured.tzinfo is None or captured<slot or captured>now or
+        packet.get('air_date')!=slot.date().isoformat() or packet.get('slot')!=expected_kind or
+        ready_file.parent.parent.name!=packet['air_date']+'-'+expected_kind):
+        raise ValueError('LATEST_FEED_SLOT_STALE: '+slot.strftime('%Y-%m-%d(%a) %H:%M%z'))
+    content_root=content_base/ready['formal_snapshot_sha256']/'podcast'
+    if not content_root.exists():
+        content_root.parent.mkdir(parents=True,exist_ok=True)
+        stage=Path(tempfile.mkdtemp(prefix='.content-',dir=content_root.parent))
+        materialize_snapshot(snapshot_file,stage/'podcast',episode)
+        (stage/'podcast').rename(content_root);stage.rmdir()
+    verify_snapshot_root(content_root,episode)
+    return {'content_root':content_root,'episode':episode,'ready':str(ready_file),
+            'snapshot_sha256':ready['formal_snapshot_sha256'],'packet_sha256':row['sha256']}
+
+
 def supersede_failure(root, failed_relative, event, original_relative, raw):
     """Append a resolution for this exact failure; preserve every historical byte."""
     failed=root/'data-cache'/(failed_relative+'.meta.json')
     previous=load_state(failed)
-    if previous.get('status')!='final_failure' or stable_receipt(previous.get('event'))!=stable_receipt(event):return None
+    if previous.get('status')!='final_failure':return None
     original=root/'data-cache'/original_relative
     if original.read_bytes()!=raw:
         original=original.with_name(original.stem+'-sha256-'+digest(raw)+original.suffix)
     marker=failed.with_name(failed.name+'.superseded.json')
-    value={'status':'superseded','event':event,
+    value={'status':'superseded',
            'supersedes':{'relative_path':str(failed.relative_to(root/'data-cache')),'sha256':digest(failed.read_bytes())},
            'resolved_by':{'relative_path':str(original.relative_to(root/'data-cache')),'sha256':digest(raw),'bytes':len(raw)}}
     marker=immutable(marker,(json.dumps(value,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode())
@@ -363,7 +420,7 @@ def company_ids(topic_stocks, tracking, content_root, gaps=None, expect_episode=
     return ids,sources
 
 
-def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=None, content_root=None, expect_episode=None):
+def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=None, content_root=None, expect_episode=None, episode_gap=None):
     day = manual_date or now.date().isoformat()
     market.label(day)
     pending=[]; gaps=[]; new_files=[]; valid_originals=[]
@@ -371,7 +428,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
     pending_uploads(root)
     def success(relative,raw,meta):
         before=len(new_files)
-        result=record(cache,relative,raw,meta,new_files=new_files,valid_originals=valid_originals)
+        result=record(cache,relative,raw,meta,new_files=new_files,valid_originals=None if meta.get('gap_only') else valid_originals)
         pending_uploads(root)
         if len(new_files)>before: pending.append(result)
     def failure(relative,raw,meta,error,status='pending'):
@@ -381,23 +438,18 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
             return False
         return True
     content_root=content_root or REPO/'podcast'
-    ids,sources=company_ids(topic_stocks,tracking or workspace_paths(content_root)['tracking'],content_root,gaps,expect_episode)
-    if expect_episode and not any(gap.get('blocking',True) for gap in gaps):
-        try:verify_snapshot_root(content_root,expect_episode)
-        except (OSError,ValueError,KeyError) as error:
-            gaps.append({'source':'P3 active episode input','error':'EPISODE_INPUT_MISSING','path':'snapshot-source.json','reason':('OS_ERROR_'+str(error.errno)) if isinstance(error,OSError) else str(error)})
-    if any(gap.get('blocking',True) for gap in gaps):
-        anchor=dt.date.fromisoformat(day);monday=anchor-dt.timedelta(days=anchor.weekday())
-        relative=f'mops/{monday.isoformat()}/universe.json'
-        universe={'week_start':monday.isoformat(),'date_label':market.label(monday.isoformat()),
-                  'status':'EPISODE_INPUT_MISSING','company_ids':[],'conferences':[],
-                  'sources':[{'source':'P1 canonical tracking universe','path':'docs/podcast/tracking-universe.md'},*gaps]}
-        raw=(json.dumps(universe,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode()
-        success(relative,raw,{'source_endpoint':'P3 formal episode snapshot','data_date':day,
-                             'date_label':market.label(day),'episode_gaps':gaps})
-        return {'data_date':day,'date_label':market.label(day),'calendar':None,'records':pending,'gaps':gaps,
-                'new_files':sorted(set(new_files)),'valid_originals':[],
-                'universe_sources':[relative],'company_ids':[]}
+    tracking=tracking or workspace_paths(content_root)['tracking']
+    if episode_gap:
+        ids={row['stock_id'] for row in helper('tracking',tracking,'')};sources=[str(tracking)];gaps.append(episode_gap)
+    else:
+        ids,sources=company_ids(topic_stocks,tracking,content_root,gaps,expect_episode)
+        if expect_episode and not any(gap.get('blocking',True) for gap in gaps):
+            try:verify_snapshot_root(content_root,expect_episode)
+            except (OSError,ValueError,KeyError) as error:
+                gaps.append({'source':'P3 active episode input','error':'EPISODE_INPUT_STALE','path':'snapshot-source.json',
+                             'reason':('OS_ERROR_'+str(error.errno)) if isinstance(error,OSError) else str(error),'blocking':True})
+        if any(gap.get('blocking',True) for gap in gaps):
+            ids={row['stock_id'] for row in helper('tracking',tracking,'')};sources=[str(tracking)]
     # A missed final slot is closed on the next weekday run, including Monday.
     for prior_retry in (root/'state').glob('T86-????-??-??-pending.json'):
         prior=load_state(prior_retry);prior_day=prior_retry.name[4:14]
@@ -476,21 +528,23 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
         relative=f'mops/{week.isoformat()}/universe.json'
         public_sources=[{'source':'P1 canonical tracking universe','path':'docs/podcast/tracking-universe.md'}]
         public_sources += [{'source':'P3 active episode input','path':'podcast/'+Path(name).parent.name+'/'+Path(name).name} for name in sources[1:]]
-        public_sources += [gap for gap in gaps if gap.get('error')=='EPISODE_INPUT_MISSING']
+        public_sources += [gap for gap in gaps if gap.get('error') in ('EPISODE_INPUT_MISSING','EPISODE_INPUT_STALE')]
         universe={'week_start':week.isoformat(),'date_label':market.label(week.isoformat()),'company_ids':sorted(ids),
                   'sources':public_sources,'explicit_topic_stocks':sorted(topic_stocks),
                   'conferences':[{'event':item['event'],'list_source':MOPS_LIST} for item in events_by_id.values()
                     if week<=dt.date.fromisoformat(item['event']['end_date'])<=week+dt.timedelta(days=6)]}
+        if any(gap.get('blocking',True) for gap in gaps if gap.get('error') in ('EPISODE_INPUT_MISSING','EPISODE_INPUT_STALE')):
+            universe['status']='EPISODE_INPUT_STALE'
         raw=(json.dumps(universe,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode()
         success(relative,raw,{'source_endpoint':MOPS_LIST,'data_date':week.isoformat(),'date_label':market.label(week.isoformat()),
-                             'fetched_at':market.timestamp(),'universe_sources':[relative]})
+                             'fetched_at':market.timestamp(),'universe_sources':[relative],'gap_only':universe.get('status')=='EPISODE_INPUT_STALE'})
         # Versioned universe name when the same week's input changes; meta always points at the real file.
         candidate=cache/relative
         universe_paths[week]=relative if candidate.read_bytes()==raw else str(
             candidate.with_name(candidate.stem+'-sha256-'+digest(raw)+candidate.suffix).relative_to(cache))
     for item in events_by_id.values():
         event=item['event'];event_day=dt.date.fromisoformat(event['end_date'])
-        if event_day>sunday:continue
+        if event_day>sunday or event['stock_id'] not in ids:continue
         week=event_day-dt.timedelta(days=event_day.weekday());universe_source=universe_paths[week]
         try:start=event_start(event)
         except ValueError as problem:
@@ -655,6 +709,7 @@ def main():
     parser.add_argument('--topic-stocks',default='')
     parser.add_argument('--tracking-file',type=Path)
     parser.add_argument('--expect-episode',help='Required expected active episode, e.g. ep68')
+    parser.add_argument('--feed-runs-root',type=Path,help='Natural feed run root; scheduled execution resolves episode per run')
     parser.add_argument('--snapshot',type=Path,help='Materialize only byte-bound formal-reader episode inputs, no network/upload')
     parser.add_argument('--content-root',type=Path,help='Read-only current episode inputs and host-local workspace config; required for collection/upload')
     parser.add_argument('--seed-readback',type=Path,nargs='+',help='Adopt verified r1/r2 raw readbacks before first installation; no network')
@@ -669,19 +724,28 @@ def main():
         if args.seed_readback:
             print(json.dumps(seed_upload_state(root,args.seed_readback),ensure_ascii=False));return
         if args.content_root is None:parser.error('--content-root is required for collection/upload')
-        if not args.expect_episode or not re.fullmatch(r'ep[1-9][0-9]*',args.expect_episode):parser.error('--expect-episode epN is required')
         if args.snapshot:
+            if not args.expect_episode:parser.error('--snapshot requires --expect-episode')
             print(json.dumps(materialize_snapshot(args.snapshot,args.content_root,args.expect_episode),ensure_ascii=False));return
         paths=workspace_paths(args.content_root)
         if args.upload_batch:
             print(json.dumps(upload(root,args.upload_batch.resolve(),paths),ensure_ascii=False));return
         if args.upload:check_prior_batches(root)
+        if not args.feed_runs_root:parser.error('--feed-runs-root is required for collection')
+        episode_gap=None;episode_source=None
+        try:
+            episode_source=refresh_feed_content(args.feed_runs_root,args.content_root,now)
+            args.content_root=episode_source['content_root'];args.expect_episode=episode_source['episode']
+        except (OSError,ValueError,KeyError,TypeError) as error:
+            episode_gap={'source':'P3 active episode input','error':'EPISODE_INPUT_STALE','blocking':True,
+                         'reason':('OS_ERROR_'+str(error.errno)) if isinstance(error,OSError) else str(error)}
         batch=root/'batches'/now.strftime('%Y%m%dT%H%M%S%f%z');batch.mkdir(parents=True)
         transport=market.Transport();transport_ua=market.UA
         # Explicit tool identity; transport uses no browser headers or alternate domain.
         market.UA='jcv-podcast-mirror/1.0'
-        try: report=collect(root,now,transport,args.date,args.topic_stocks.split(',') if args.topic_stocks else (),args.tracking_file or paths['tracking'],args.content_root,args.expect_episode)
+        try: report=collect(root,now,transport,args.date,args.topic_stocks.split(',') if args.topic_stocks else (),args.tracking_file or paths['tracking'],args.content_root,args.expect_episode,episode_gap)
         finally: market.UA=transport_ua
+        if episode_source:report['episode_feed_source']={k:str(v) for k,v in episode_source.items()}
         save(batch/'collection.json',report)
         if args.upload:report['upload']=upload(root,batch,paths)
         save(batch/'report.json',report)

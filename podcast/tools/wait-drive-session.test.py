@@ -89,6 +89,9 @@ class WaitTest(unittest.TestCase):
             pointer = json.loads((run / ('ready.json' if rc == 0 else 'stopped.json')).read_text())
             manifests = list(run.glob('*-packet/upload-manifest.json'))
             if rc == 0:
+                self.assertEqual(hashlib.sha256(Path(pointer['formal_snapshot']).read_bytes()).hexdigest(),pointer['formal_snapshot_sha256'])
+                self.assertEqual(hashlib.sha256(Path(pointer['manifest']).read_bytes()).hexdigest(),pointer['manifest_sha256'])
+                self.assertEqual(Path(pointer['formal_snapshot']).parent,run)
                 manifest = json.loads(Path(pointer['manifest']).read_text())
                 self.assertEqual(manifest['files'][-1]['publish_last'], True)
                 self.assertEqual(json.loads(Path(manifest['files'][-1]['local_path']).read_text()), {'episode': 'ep68', 'air_date': air_date, 'slot': slot, 'data_as_of': air_date, 'phase': 'writing'})
