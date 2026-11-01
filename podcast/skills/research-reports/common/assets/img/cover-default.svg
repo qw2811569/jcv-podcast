@@ -1,0 +1,8 @@
+<!-- Original geometric cover created for this repository, 2026-11-02. SPDX-License-Identifier: CC0-1.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#17120e"/>
+  <path d="M0 690 390 300 760 670 1200 230V900H0Z" fill="#3a352e"/>
+  <path d="M0 830 390 440 760 810 1200 370" fill="none" stroke="#e8500f" stroke-width="70"/>
+  <circle cx="960" cy="200" r="110" fill="#f0a26b"/>
+  <path d="M70 80H710M70 120H520" stroke="#f4efe4" stroke-width="8" opacity=".4"/>
+</svg>
