@@ -41,9 +41,9 @@ test('bug6: systemd hooks consume command exits for all remaining lanes and inde
 test('bug6: missing receipts cannot masquerade as recovery and reset accepted dedup',async t=>{
  const {watchLaneHealth}=await import(modulePath);const f=fixture(t);let calls=0
  const run=()=>watchLaneHealth({podcastDir:f.root,now:new Date('2026-10-16T07:20:00Z'),notify:async()=>{calls++;return {outcome:'sent'}}})
- f.receipt(1,2);f.receipt(2,2);await run();assert.equal(calls,1)
+ f.receipt('release',1,2);f.receipt('release',2,2);await run();assert.equal(calls,1)
  fs.rmSync(path.join(f.root,'data/vm-runtime/release'),{recursive:true});await run()
- f.receipt(1,2);f.receipt(2,2);await run();assert.equal(calls,1,'absence is not successful recovery')
+ f.receipt('release',1,2);f.receipt('release',2,2);await run();assert.equal(calls,1,'absence is not successful recovery')
 })
 
 test('bug6: real child command failures flow through existing runtime receipts into watchdog',async t=>{
@@ -59,8 +59,8 @@ test('bug6: real child command failures flow through existing runtime receipts i
  fs.writeFileSync(path.join(root,'tools/podcast-release-trigger.sh'),source)
  fs.writeFileSync(path.join(repo,'deploy/vm-runtime-manifest.json'),JSON.stringify({schema:'podcast-vm-runtime/v1',configuration_sha256:hash(config),files:[{path:'podcast/tools/podcast-release-trigger.sh',sha256:hash(source)}]}))
  const calls=[];const check=()=>watchLaneHealth({podcastDir:root,now:new Date(),notify:async e=>{calls.push(e);return {outcome:'sent'}}})
- assert.equal((await runTemporaryLane({podcastDir:root,lane:now})).exit_code,2);await check();assert.equal(calls.length,0)
- assert.equal((await runTemporaryLane({podcastDir:root,lane:now})).exit_code,2);await check();assert.equal(calls.length,1)
+ assert.equal((await runTemporaryLane({podcastDir:root,lane:'release',now})).exit_code,2);await check();assert.equal(calls.length,0)
+ assert.equal((await runTemporaryLane({podcastDir:root,lane:'release',now})).exit_code,2);await check();assert.equal(calls.length,1)
  assert.match(calls[0].body,/release 連續失敗 2 次（exit 2）/)
 })
 
@@ -88,8 +88,8 @@ test('review R1: one startup/terminal failure stays one execution; stale success
   assert.equal(runtimeHistory(f.root,lane,'2026-10-16').length,1)
  }
  const begin={invocation:'next',started_at:'2026-10-16T07:20:00Z',log_offset:0}
- const stale={lane:status:'COMMAND_COMPLETED',exit_code:0,started_at:'2026-10-16T07:00:00Z',finished_at:'2026-10-16T07:01:00Z'}
- const result=observeServiceResult({podcastDir:f.root,lane:begin,latest:stale,env:{INVOCATION_ID:'next',SERVICE_RESULT:'exit-code',EXIT_CODE:'exited',EXIT_STATUS:'127'},now:new Date('2026-10-16T07:21:00Z')})
+ const stale={lane:'release',status:'COMMAND_COMPLETED',exit_code:0,started_at:'2026-10-16T07:00:00Z',finished_at:'2026-10-16T07:01:00Z'}
+ const result=observeServiceResult({podcastDir:f.root,lane:'release',begin,latest:stale,env:{INVOCATION_ID:'next',SERVICE_RESULT:'exit-code',EXIT_CODE:'exited',EXIT_STATUS:'127'},now:new Date('2026-10-16T07:21:00Z')})
  assert.equal(result.status,'SERVICE_FAILED');assert.equal(result.exit_code,127)
 })
 test('review R1: safe current diagnostic becomes plain-language cause; arbitrary stderr never enters Telegram',async t=>{
@@ -118,21 +118,21 @@ test('review R1: real begin/end CLI binds current invocation, dedupes runtime te
  copy('lane-health-watch.mjs')
  fs.writeFileSync(path.join(root,'tools/podcast-release-trigger.sh'),'#!/bin/bash\nexit 2\n')
  const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
- const config=JSON.stringify({mode:'production-vm',writerHost:os.hostname().split('.')[0],enabledLanes:['postclose']})
+ const config=JSON.stringify({mode:'production-vm',writerHost:os.hostname().split('.')[0],enabledLanes:['release','postclose']})
  fs.writeFileSync(path.join(repo,'.podcast-local.json'),config);fs.mkdirSync(path.join(repo,'deploy'))
  const files=[...copied,'podcast-release-trigger.sh'].map(rel=>({path:`podcast/tools/${rel}`,sha256:hash(fs.readFileSync(path.join(root,'tools',rel)))}))
  const manifest=JSON.stringify({schema:'podcast-vm-runtime/v1',files});fs.writeFileSync(path.join(repo,'deploy/vm-runtime-manifest.json'),manifest)
  const env={...process.env,PODCAST_VM_CONFIG_SHA256:hash(config),PODCAST_VM_MANIFEST_SHA256:hash(manifest),PODCAST_DISABLE_TELEGRAM_ALERT:'1',PODCAST_DISABLE_DESKTOP_ALERT:'1'}
  const cli=(flag,invocation,extra={})=>spawnSync(process.execPath,[path.join(root,'tools/lane-health-watch.mjs'),flag,'release'],{env:{...env,INVOCATION_ID:invocation,...extra},encoding:'utf8'})
  assert.equal(cli('--begin','one').status,0)
- const result=await runTemporaryLane({podcastDir:root,lane:expectedMode:'production-vm',env});assert.equal(result.exit_code,2)
+ const result=await runTemporaryLane({podcastDir:root,lane:'release',expectedMode:'production-vm',env});assert.equal(result.exit_code,2)
  assert.equal(cli('--lane','one',{SERVICE_RESULT:'exit-code',EXIT_CODE:'exited',EXIT_STATUS:'2'}).status,0)
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
- assert.equal(runtimeHistory(root,today).length,1,'runtime receipt and observation belong to one actual invocation')
+ assert.equal(runtimeHistory(root,'release',today).length,1,'runtime receipt and observation belong to one actual invocation')
  assert.equal(cli('--begin','two').status,0)
  // No runtime call: emulate process failing before its first RUNNING/startup receipt write.
  assert.equal(cli('--lane','two',{SERVICE_RESULT:'exit-code',EXIT_CODE:'exited',EXIT_STATUS:'127'}).status,0)
- const rows=runtimeHistory(root,today);assert.equal(rows.length,2);assert.equal(rows.at(-1).status,'SERVICE_FAILED');assert.equal(rows.at(-1).exit_code,127)
+ const rows=runtimeHistory(root,'release',today);assert.equal(rows.length,2);assert.equal(rows.at(-1).status,'SERVICE_FAILED');assert.equal(rows.at(-1).exit_code,127)
  const bad=cli('--begin','three',{PODCAST_VM_CONFIG_SHA256:'f'.repeat(64)});assert.equal(bad.status,1,'new hook still fails closed on source/config pins')
 })
 
@@ -173,18 +173,18 @@ test('review R2: cards crash never borrows an unrelated delivery business cause'
  const log=path.join(f.root,'data/vm-runtime/logs/release.out.log');fs.mkdirSync(path.dirname(log),{recursive:true})
  fs.writeFileSync(log,JSON.stringify({lane:'delivery',status:'AUTHOR_TRANSACTION_BLOCKED'})+'\n')
  const begin={invocation:'crash',started_at:'2026-10-16T07:10:00Z',log_offset:0}
- const latest={lane:status:'COMMAND_FAILED',exit_code:1,started_at:begin.started_at,finished_at:'2026-10-16T07:11:00Z'}
- const result=observeServiceResult({podcastDir:f.root,lane:begin,latest,env:{INVOCATION_ID:'crash',SERVICE_RESULT:'exit-code',EXIT_CODE:'exited',EXIT_STATUS:'1'},now:new Date('2026-10-16T07:11:01Z')})
+ const latest={lane:'release',status:'COMMAND_FAILED',exit_code:1,started_at:begin.started_at,finished_at:'2026-10-16T07:11:00Z'}
+ const result=observeServiceResult({podcastDir:f.root,lane:'release',begin,latest,env:{INVOCATION_ID:'crash',SERVICE_RESULT:'exit-code',EXIT_CODE:'exited',EXIT_STATUS:'1'},now:new Date('2026-10-16T07:11:01Z')})
  assert.equal(result.diagnostic,null,'exit1 is not explained by a delivery business block')
 })
 test('review R2: command archive plus terminal-write failure latest remains one actual invocation',async t=>{
  const {observeServiceResult,runtimeHistory}=await import(modulePath);const f=fixture(t)
  const begin={invocation:'terminal-write',started_at:'2026-10-16T07:10:00Z',log_offset:0}
- const command={lane:status:'COMMAND_FAILED',exit_code:1,started_at:'2026-10-16T07:10:01Z',finished_at:'2026-10-16T07:11:00Z'}
- const latest={lane:status:'TERMINAL_RECEIPT_FAILED',exit_code:2,finished_at:'2026-10-16T07:11:01Z'}
+ const command={lane:'release',status:'COMMAND_FAILED',exit_code:1,started_at:'2026-10-16T07:10:01Z',finished_at:'2026-10-16T07:11:00Z'}
+ const latest={lane:'release',status:'TERMINAL_RECEIPT_FAILED',exit_code:2,finished_at:'2026-10-16T07:11:01Z'}
  f.write('data/vm-runtime/release/command.json',command);f.write('data/vm-runtime/release/latest.json',latest)
- observeServiceResult({podcastDir:f.root,lane:begin,latest,env:{INVOCATION_ID:'terminal-write',SERVICE_RESULT:'exit-code',EXIT_CODE:'exited',EXIT_STATUS:'2'},now:new Date('2026-10-16T07:11:02Z')})
- const rows=runtimeHistory(f.root,'2026-10-16');assert.equal(rows.length,1);assert.equal(rows[0].exit_code,2)
+ observeServiceResult({podcastDir:f.root,lane:'release',begin,latest,env:{INVOCATION_ID:'terminal-write',SERVICE_RESULT:'exit-code',EXIT_CODE:'exited',EXIT_STATUS:'2'},now:new Date('2026-10-16T07:11:02Z')})
+ const rows=runtimeHistory(f.root,'release','2026-10-16');assert.equal(rows.length,1);assert.equal(rows[0].exit_code,2)
  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.root,'data/vm-runtime/release/command.json'))),command,'raw command receipt is preserved')
 })
 
@@ -192,10 +192,10 @@ test('review R2: native invocation identities stay distinct at an equal timestam
  const {observeServiceResult,runtimeHistory}=await import(modulePath);const f=fixture(t)
  for(const [id,start,end]of [['a','10','11'],['b','11','12']]){
   const begin={invocation:id,started_at:`2026-10-16T07:${start}:00Z`,log_offset:0}
-  const latest={lane:status:'START_FAILED',exit_code:2,finished_at:`2026-10-16T07:${end}:00Z`}
-  observeServiceResult({podcastDir:f.root,lane:begin,latest,env:{INVOCATION_ID:id,SERVICE_RESULT:'exit-code',EXIT_CODE:'exited',EXIT_STATUS:'2'},now:new Date(latest.finished_at)})
+  const latest={lane:'release',status:'START_FAILED',exit_code:2,finished_at:`2026-10-16T07:${end}:00Z`}
+  observeServiceResult({podcastDir:f.root,lane:'release',begin,latest,env:{INVOCATION_ID:id,SERVICE_RESULT:'exit-code',EXIT_CODE:'exited',EXIT_STATUS:'2'},now:new Date(latest.finished_at)})
  }
- assert.equal(runtimeHistory(f.root,'2026-10-16').length,2)
+ assert.equal(runtimeHistory(f.root,'release','2026-10-16').length,2)
 })
 
 test('Friday research deadline is 19:35 while Wednesday remains 16:30', async t => {
@@ -309,7 +309,7 @@ test('R01 review: writer config read failures warn and retain legacy, raw-data a
     if (kind === 'invalid-writer') fs.writeFileSync(config, JSON.stringify({ recordingNotionWriter: 'unknown' }))
     if (kind === 'unreadable-config') { fs.unlinkSync(config); fs.mkdirSync(config) }
     f.write('.tmp/post-close/latest.json', { status: 'PENDING_OFFICIAL_DATA', updated_at: '2026-10-28T18:29:00+08:00' })
-    for (const n of [1,2]) f.write(`data/vm-runtime/release/${n}.json`, { lane:  status: 'COMMAND_FAILED', exit_code: 2, finished_at: `2026-10-28T07:0${n}:00Z` })
+    for (const n of [1,2]) f.write(`data/vm-runtime/release/${n}.json`, { lane: 'release', status: 'COMMAND_FAILED', exit_code: 2, finished_at: `2026-10-28T07:0${n}:00Z` })
     const result = await watchLaneHealth({ podcastDir: f.root, maxAlerts: 20, now: new Date('2026-10-28T18:30:00+08:00'), notify: async () => ({ outcome: 'sent' }) })
     for (const key of ['2026-10-28:ep67:recording', '2026-10-28:ep67:research', '2026-10-28:ep67:official-postclose', '2026-10-28:release']) assert.ok(result.incidents.includes(key), key)
     assert.deepEqual(result.warnings, [{ code: 'RECORDING_WRITER_CONFIG_UNREADABLE', fallback: 'legacy', blocking: false }])
