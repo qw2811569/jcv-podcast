@@ -1,0 +1,12 @@
+{
+  "schema": "card-kit-cover-baselines/v1",
+  "records": [
+    {
+      "series": "下週族群表態",
+      "episode": "EP66",
+      "verified": true,
+      "file": "friday-cover-ep66.json",
+      "sha256": "43ac4d50d25191575848f15515354e2685f418ee5b8fcc875aeee37db66e6f9e"
+    }
+  ]
+}

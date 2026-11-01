@@ -29,13 +29,11 @@ export const FIXED_EXTRA_TESTS = Object.freeze([
   'podcast/tools/lib/production-notify-lanes.test.mjs',
   'podcast/tools/lib/production-notify-telegram.test.mjs',
   'podcast/tools/podcast-recording-preflight.test.mjs',
-  'podcast/tools/podcast-recording-deadline.test.mjs',
   'podcast/tools/test-isolated-runtime.test.mjs',
 ])
 export const WITH_WORKSPACE_TESTS = Object.freeze([
   'podcast/tools/run-podcast-author-job.test.mjs',
   'podcast/tools/run-research-mainline-job.test.mjs',
-  'podcast/tools/podcast-recording-deadline.test.mjs',
 ])
 export const DEFAULT_TIMEOUT_MS = 600_000
 export const MAX_TIMEOUT_MS = 1_800_000

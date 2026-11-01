@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 const modulePath = './lib/lane-health-watch.mjs'
-const names = ['author','cards','postclose','release','mainline-preflight','mainline-deadline','biaotai-preview','recording-preflight','recording-refresh','recording-deadline']
+const names = ['cards','postclose','release','mainline-preflight','mainline-deadline','biaotai-preview','recording-preflight']
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lane-health-')); t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
   const write = (rel, value) => { const p=path.join(root,rel);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(value)) }
@@ -12,17 +12,17 @@ function fixture(t) {
   const receipt = (lane, n, exit) => write(`data/vm-runtime/${lane}/${n}.json`, {lane, status:exit?'COMMAND_FAILED':'COMMAND_COMPLETED',exit_code:exit,started_at:`2026-10-16T07:0${n}:00Z`,finished_at:`2026-10-16T07:0${n}:30Z`})
   return {root,write,receipt}
 }
-test('bug6: all ten real runtime lanes alert on two failed commands; dedup, bounded retries, recovery resets',async t=>{
+test('bug6: all remaining runtime lanes alert on two failed commands; dedup, bounded retries, recovery resets',async t=>{
   const {watchLaneHealth}=await import(modulePath);const f=fixture(t);let calls=[]
   const notify=async event=>{calls.push(event);return {outcome:'failed',error:'TIMEOUT'}}
   for(const lane of names){f.receipt(lane,1,2);f.receipt(lane,2,2)}
   const run=minutes=>watchLaneHealth({podcastDir:f.root,maxAlerts:20,now:new Date(`2026-10-16T07:${minutes}:00Z`),notify})
-  await run('10');assert.equal(calls.length,10);assert.ok(calls.every(e=>e.body.includes('連續')&&e.body.includes('exit 2')))
-  await run('11');assert.equal(calls.length,10)
-  await run('15');await run('20');await run('30');assert.equal(calls.length,30,'three attempts per incident only')
+  await run('10');assert.equal(calls.length,names.length);assert.ok(calls.every(e=>e.body.includes('連續')&&e.body.includes('exit 2')))
+  await run('11');assert.equal(calls.length,names.length)
+  await run('15');await run('20');await run('30');assert.equal(calls.length,3*names.length,'three attempts per incident only')
   for(const lane of names) f.receipt(lane,3,0)
   await run('31');for(const lane of names){f.receipt(lane,4,2);f.receipt(lane,5,2)}
-  await run('35');assert.equal(calls.length,40,'fresh failures after recovery can alert again')
+  await run('35');assert.equal(calls.length,4*names.length,'fresh failures after recovery can alert again')
 })
 test('bug6: accepted transport dedupes, deadlines fire even with exit zero; malformed/missing output is not ready',async t=>{
  const {watchLaneHealth}=await import(modulePath); const f=fixture(t);const calls=[]
@@ -32,7 +32,7 @@ test('bug6: accepted transport dedupes, deadlines fire even with exit zero; malf
  assert.ok(calls.some(e=>e.body.includes('研究原料')));assert.ok(calls.some(e=>e.body.includes('可錄')))
  const count=calls.length;await watchLaneHealth({podcastDir:f.root,maxAlerts:20,now:new Date('2026-10-16T10:50:00Z'),notify});assert.equal(calls.length,count)
 })
-test('bug6: systemd hooks consume command exits for all ten lanes and independent timer covers no execution',()=>{
+test('bug6: systemd hooks consume command exits for all remaining lanes and independent timer covers no execution',()=>{
  const service=fs.readFileSync(path.resolve(import.meta.dirname,'../../deploy/systemd-user-formal/jcv-podcast@.service'),'utf8')
  assert.match(service,/ExecStopPost=.*lane-health-watch.mjs --lane %i/)
  assert.match(fs.readFileSync(path.resolve(import.meta.dirname,'../../deploy/systemd-user-formal/jcv-podcast-lane-health.timer'),'utf8'),/OnUnitActiveSec=5min/)
@@ -209,4 +209,119 @@ test('Friday research deadline is 19:35 while Wednesday remains 16:30', async t 
     }
     assert.ok((await run(at)).incidents.includes(`${date}:ep64:research`))
   }
+})
+
+
+async function appCandidate(t) {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'health-app-'))
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }))
+  const root = path.join(repo, 'podcast'), input = path.join(repo, 'received')
+  fs.mkdirSync(root); fs.mkdirSync(input); fs.mkdirSync(path.join(repo, 'deploy'))
+  fs.writeFileSync(path.join(repo, '.podcast-local.json'), JSON.stringify({ recordingNotionWriter: 'claude-app' }))
+  const write = (rel, value) => { const file = path.join(root, rel); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(value)) }
+  const registry = { active_episode: 'ep67', episodes: { ep67: { air_date: '2026-10-28', slot_type: 'wed', status: 'in_production' } } }
+  write('episode-registry.json', registry)
+  const candidateRoot = path.join(root, 'data/drive-candidates')
+  fs.writeFileSync(path.join(repo, 'deploy/drive-candidate-runtime.production.json'), JSON.stringify({ schema: 'drive-candidate-runtime/v1', podcast_dir: root, candidate_root: candidateRoot }))
+  const { createHash } = await import('node:crypto')
+  const sha = raw => createHash('sha256').update(raw).digest('hex')
+  const receipt = { schema: 'drive-candidate-receive/v1', episode: 'ep67', revision: 2, complete: true, files: [], warnings: [] }
+  const fixtureRoot = path.join(import.meta.dirname, 'fixtures/drive-candidate/ep67')
+  for (const row of JSON.parse(fs.readFileSync(path.join(fixtureRoot, 'receipt.json'))).files) {
+    const raw = fs.readFileSync(path.join(fixtureRoot, row.name)), file = path.join(input, row.name)
+    assert.equal(sha(raw), row.sha256); fs.writeFileSync(file, raw)
+    receipt.files.push({ ...row, path: file })
+  }
+  const receiptPath = path.join(input, 'receipt.json'); fs.writeFileSync(receiptPath, JSON.stringify(receipt))
+  const { deliverDriveCandidate } = await import('./lib/drive-candidate-delivery.mjs')
+  const state = await deliverDriveCandidate({ receipt, receiptPath, episode: 'ep67', revision: 2, podcastDir: root, candidateRoot,
+    selection: { episode: 'ep67', selection_reason: 'LATEST_COMPLETE', selected_revision: 2, latest_seen_revision: 2,
+      latest_complete_revision: 2, revisions: [{ revision: 2, receipt: receiptPath, complete: true }] },
+    readIdentity: async () => ({ episode: 'ep67', entry: registry.episodes.ep67 }) })
+  return { root, repo, write, state, candidateRoot }
+}
+
+test('R01: real claude-app receive path completes the receipt deadline without legacy delivery or canonical adoption', async t => {
+  const { watchLaneHealth } = await import(modulePath), f = await appCandidate(t)
+  const run = () => watchLaneHealth({ podcastDir: f.root, maxAlerts: 20, now: new Date('2026-10-28T18:30:00+08:00'), notify: async () => ({ outcome: 'sent' }) })
+  const result = await run()
+  assert.ok(!result.incidents.includes('2026-10-28:ep67:recording'))
+  assert.ok(result.incidents.includes('2026-10-28:ep67:research'), 'other missing data still alerts')
+  assert.equal(fs.existsSync(path.join(f.root, 'ep67/draft.md')), false)
+  assert.equal(f.state.recording_handoff.status, 'CANDIDATE_ONLY')
+  f.write('.tmp/post-close/latest.json', { status: 'PENDING_OFFICIAL_DATA', updated_at: '2026-10-28T18:29:00+08:00' })
+  assert.ok((await run()).incidents.includes('2026-10-28:ep67:official-postclose'))
+})
+
+test('R01: missing, partial, wrong-episode, malformed, changed or linked app originals keep the deadline active', async t => {
+  const { watchLaneHealth } = await import(modulePath)
+  for (const kind of ['missing-state', 'partial', 'wrong-episode', 'malformed', 'changed', 'missing-review', 'symlink', 'bad-contract']) {
+    await t.test(kind, async t => {
+      const f = await appCandidate(t), statePath = path.join(f.state.candidate_path, 'delivery-state.json')
+      if (kind === 'missing-state') fs.unlinkSync(statePath)
+      if (kind === 'partial') { f.state.complete = false; fs.writeFileSync(statePath, JSON.stringify(f.state)) }
+      if (kind === 'wrong-episode') { f.state.episode = 'ep68'; fs.writeFileSync(statePath, JSON.stringify(f.state)) }
+      if (kind === 'malformed') fs.writeFileSync(statePath, '{')
+      if (kind === 'changed') fs.appendFileSync(path.join(f.state.candidate_path, 'broadcast-script.md'), 'drift')
+      if (kind === 'missing-review') fs.unlinkSync(path.join(f.state.candidate_path, 'candidate-review.md'))
+      if (kind === 'symlink') { const file = path.join(f.state.candidate_path, 'broadcast-script.md'); fs.renameSync(file, file+'.original'); fs.symlinkSync(file+'.original', file) }
+      if (kind === 'bad-contract') fs.writeFileSync(path.join(f.repo, 'deploy/drive-candidate-runtime.production.json'), '{}')
+      // Even an old successful legacy writer receipt cannot silence an app receive gap.
+      f.write('data/delivery-jobs/ep67/latest.json', { episode: 'ep67', status: 'DELIVERED', recording_version: { url: 'https://notion.so/old', projection_sha256: 'a'.repeat(64) } })
+      const calls = [], result = await watchLaneHealth({ podcastDir: f.root, maxAlerts: 20, now: new Date('2026-10-28T18:30:00+08:00'), notify: async e => { calls.push(e); return { outcome: 'sent' } } })
+      assert.ok(result.incidents.includes('2026-10-28:ep67:recording'), kind)
+      assert.ok(calls.some(e => e.body.includes('三稿候選收件')), 'message describes receipt, not recording acceptance')
+    })
+  }
+})
+
+test('R01: legacy still requires its delivery URL and projection SHA', async t => {
+  const { watchLaneHealth } = await import(modulePath), f = fixture(t)
+  const run = () => watchLaneHealth({ podcastDir: f.root, maxAlerts: 20, now: new Date('2026-10-16T18:30:00+08:00'), notify: async () => ({ outcome: 'sent' }) })
+  f.write('data/delivery-jobs/ep64/latest.json', { episode: 'ep64', status: 'DELIVERED', recording_version: { url: 'https://notion.so/reading', projection_sha256: 'a'.repeat(64) } })
+  assert.ok(!(await run()).incidents.includes('2026-10-16:ep64:recording'))
+  f.write('data/delivery-jobs/ep64/latest.json', { episode: 'ep64', status: 'DELIVERED', recording_version: { url: 'https://notion.so/reading' } })
+  assert.ok((await run()).incidents.includes('2026-10-16:ep64:recording'))
+})
+
+
+test('R01: newest complete candidate is required; newer partial keeps an intact complete revision usable', async t => {
+  const { watchLaneHealth } = await import(modulePath), f = await appCandidate(t)
+  const run = () => watchLaneHealth({ podcastDir: f.root, maxAlerts: 20, now: new Date('2026-10-28T18:30:00+08:00'), notify: async () => ({ outcome: 'sent' }) })
+  const newer = path.join(f.candidateRoot, 'ep67/r3'); fs.mkdirSync(newer)
+  const partial = { ...f.state, revision: 3, candidate_path: newer, complete: false, sources: { ...f.state.sources } }
+  delete partial.sources['candidate-review.md']
+  for (const name of Object.keys(partial.sources)) fs.copyFileSync(path.join(f.state.candidate_path, name), path.join(newer, name))
+  fs.writeFileSync(path.join(newer, 'delivery-state.json'), JSON.stringify(partial))
+  const received = await run()
+  assert.ok(!received.incidents.includes('2026-10-28:ep67:recording'))
+  assert.deepEqual(received.warnings, [{ code: 'NEWER_PARTIAL_CANDIDATE', episode: 'ep67', revision: 3, missing_files: ['candidate-review.md'], blocking: false }])
+  fs.writeFileSync(path.join(newer, 'delivery-state.json'), JSON.stringify({ status: 'DELIVERED', complete: true }))
+  assert.ok((await run()).incidents.includes('2026-10-28:ep67:recording'), 'a broken newer complete receipt cannot fall back to old bytes')
+})
+
+
+test('R01 review: writer config read failures warn and retain legacy, raw-data and runtime alarms', async t => {
+  const { watchLaneHealth } = await import(modulePath)
+  for (const kind of ['malformed-json', 'invalid-writer', 'unreadable-config']) await t.test(kind, async t => {
+    const f = await appCandidate(t), config = path.join(f.repo, '.podcast-local.json')
+    if (kind === 'malformed-json') fs.writeFileSync(config, '{SECRET_NEVER_PRINT')
+    if (kind === 'invalid-writer') fs.writeFileSync(config, JSON.stringify({ recordingNotionWriter: 'unknown' }))
+    if (kind === 'unreadable-config') { fs.unlinkSync(config); fs.mkdirSync(config) }
+    f.write('.tmp/post-close/latest.json', { status: 'PENDING_OFFICIAL_DATA', updated_at: '2026-10-28T18:29:00+08:00' })
+    for (const n of [1,2]) f.write(`data/vm-runtime/cards/${n}.json`, { lane: 'cards', status: 'COMMAND_FAILED', exit_code: 2, finished_at: `2026-10-28T07:0${n}:00Z` })
+    const result = await watchLaneHealth({ podcastDir: f.root, maxAlerts: 20, now: new Date('2026-10-28T18:30:00+08:00'), notify: async () => ({ outcome: 'sent' }) })
+    for (const key of ['2026-10-28:ep67:recording', '2026-10-28:ep67:research', '2026-10-28:ep67:official-postclose', '2026-10-28:cards']) assert.ok(result.incidents.includes(key), key)
+    assert.deepEqual(result.warnings, [{ code: 'RECORDING_WRITER_CONFIG_UNREADABLE', fallback: 'legacy', blocking: false }])
+    assert.ok(!JSON.stringify(result).includes('SECRET_NEVER_PRINT'))
+  })
+})
+
+test('G7: historical failures from retired schedules do not create active lane alerts', async t => {
+ const {watchLaneHealth, HEALTH_LANES}=await import(modulePath);const f=fixture(t);const calls=[]
+ assert.deepEqual(HEALTH_LANES,names)
+ for(const lane of ['author','recording-refresh','recording-deadline']){f.receipt(lane,1,2);f.receipt(lane,2,2)}
+ await watchLaneHealth({podcastDir:f.root,maxAlerts:20,now:new Date('2026-10-16T07:20:00Z'),notify:async e=>{calls.push(e);return {outcome:'sent'}}})
+ assert.deepEqual(calls,[])
+ assert.equal(fs.existsSync(path.join(f.root,'data/vm-runtime/author/1.json')),true,'historical receipts are retained')
 })

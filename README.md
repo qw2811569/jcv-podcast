@@ -6,7 +6,7 @@
 
 P1 行情治理、追蹤池及 P2 模型 launcher 暫時由 `.podcast-local.json` 的絕對 workspaceRoot 呼叫；envFile 指向主機既有入口。沒有設定時明確失敗。憑證、host config、模型、.venv、job state 與通知回執不進 git。
 
-今天啟用收料、author、錄音前檢、行情刷新與截止備援。排程時間由原 plist 轉為 systemd user timer；錄音 gate、兩方互審及交易事實確認維持原工具。圖卡排程 2026-10-07 19:52 加開（本人裁示 R060：圖卡改在 VM 做；正式 VM／Mac 接線仍另案，此臨時 runtime 已於 2026-10-08 00:00 停用）；研究主線及 release 排程保留範本，今天未啟用。每個製作 child 都先核對 source manifest、lane 白名單與當日日期；過了 2026-10-07 就停止啟動製作。公開上架仍須本人當次授權。
+2026-10-07 歷史曾啟用收料、author、錄音前檢、行情刷新與截止備援。2026-11-02 G7 已移除 author、recording-refresh、recording-deadline 的安裝來源與排程入口，寫稿由 app、行情由 postclose 負責；正式機刪除另票處理。排程時間由原 plist 轉為 systemd user timer；錄音 gate、兩方互審及交易事實確認維持原工具。圖卡排程 2026-10-07 19:52 加開（本人裁示 R060：圖卡改在 VM 做；正式 VM／Mac 接線仍另案，此臨時 runtime 已於 2026-10-08 00:00 停用）；研究主線及 release 排程保留範本，今天未啟用。每個製作 child 都先核對 source manifest、lane 白名單與當日日期；過了 2026-10-07 就停止啟動製作。公開上架仍須本人當次授權。
 
 查看排程：
 
@@ -26,7 +26,7 @@ cat podcast/data/vm-runtime/recording-preflight/latest.json
 停用今天的排程：
 
 ```bash
-systemctl --user disable --now jcv-podcast-today-postclose.timer jcv-podcast-today-author.timer jcv-podcast-today-recording-preflight.timer jcv-podcast-today-recording-refresh.timer jcv-podcast-today-recording-deadline.timer jcv-podcast-today-cards.timer
+systemctl --user disable --now jcv-podcast-today-postclose.timer jcv-podcast-today-recording-preflight.timer jcv-podcast-today-cards.timer
 ```
 
 排程 log 和終端回執放 `podcast/data/vm-runtime/`，製作原工具的回執仍在各自 `data/*-jobs/` 與 `.tmp/post-close/`。不要刪鎖檔搶鎖，不把這些目錄當可任意清理的 cache。
