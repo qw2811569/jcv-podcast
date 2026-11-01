@@ -1,5 +1,7 @@
 # Codex-70：寫稿端主導八項核對（2026-11-01）
 
+> G7（2026-11-02）已將 author、recording-refresh、recording-deadline 的排程來源與專用入口退休；本文涉及這些已刪路徑／行號的內容保留作舊版原件引用，不適用於新安裝，正式刪除另票驗收。
+
 基準 `release/p3-drive-flow-v3@f3dbf503b3cc080766c6a4600a8ec4838894c1c7`。shared-context revision118／SHA 9c2c8e316f97789cda9414a831f2f752fa77869701f35a9241de361eb16defa6 PASS；開發機 jcv-code-dev。新分工原件：Drive `1QiIXgT5Tx_ueTInJcZH3dYF0KWEpiKK_`、封面負件 `1yn-o28t2fZ2pZZWpt9hzf-AB3lWX148V`，均已完整唯讀。開發／正式／內容／發布分別驗收；本票只交 source draft PR 及素材。
 
 | 項 | 既有對應物與本票結果 |

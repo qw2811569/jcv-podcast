@@ -39,10 +39,6 @@
       "witness_test": "previous-friday-callers.test.mjs",
       "witness_title": "acceptance-identity：列順序不改身分"
     },
-    "tools/podcast-recording-deadline.mjs": {
-      "witness_test": "podcast-recording-deadline.test.mjs",
-      "witness_title": "R11 H1：上一個週五同一天兩集"
-    },
     "tools/build-cowork-brief.mjs": {
       "witness_test": "parent-friday-transcript.test.mjs",
       "witness_title": "同一天兩集週五"
@@ -170,7 +166,6 @@
     "tools/promote-audience-brief.mjs": "scan-2026-10-03",
     "tools/public-release-context.py": "scan-2026-10-03-r16",
     "tools/record-research-mainline-missed.mjs": "scan-2026-10-03",
-    "tools/refresh-recording-market-pack.mjs": "scan-2026-10-03",
     "tools/render-friday-carousel-draft.mjs": "scan-2026-10-03",
     "tools/rollover-episode-registry.mjs": "scan-2026-10-03",
     "tools/run-cowork-handoff.mjs": "scan-2026-10-03",
@@ -228,7 +223,6 @@
     "tools/check-node-runtime-callsites.mjs",
     "tools/check-post-close-scheduler.mjs",
     "tools/check-predicate-parity.mjs",
-    "tools/check-recording-refresh-scheduler.mjs",
     "tools/check-research-mainline-raw-manifest.mjs",
     "tools/check-reveal-daily.mjs",
     "tools/check-roster-coverage.mjs",
@@ -350,7 +344,6 @@
     "tools/monthly-performance.mjs",
     "tools/open-loops.mjs",
     "tools/podcast-card-trigger.sh",
-    "tools/podcast-friday-author-trigger.sh",
     "tools/podcast-mainline-preflight-trigger.sh",
     "tools/podcast-release-trigger.sh",
     "tools/prepare-ep58-friday-release.mjs",

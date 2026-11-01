@@ -7,7 +7,7 @@ import { classifyRecordingState } from './recording-state.mjs'
 import { recordingNotionWriter } from './workspace-roots.mjs'
 import { inspectReceivedDriveCandidate } from './drive-candidate-handoff.mjs'
 
-export const HEALTH_LANES = Object.freeze(['author','cards','postclose','release','mainline-preflight','mainline-deadline','biaotai-preview','recording-preflight','recording-refresh','recording-deadline'])
+export const HEALTH_LANES = Object.freeze(['cards','postclose','release','mainline-preflight','mainline-deadline','biaotai-preview','recording-preflight'])
 const read = file => { try { return JSON.parse(fs.readFileSync(file,'utf8')) } catch(error) { if(error.code==='ENOENT'||error instanceof SyntaxError)return null;throw error } }
 const save = (file,value) => { const temp=`${file}.${process.pid}.tmp`;fs.writeFileSync(temp,JSON.stringify(value,null,2)+'\n',{mode:0o600});fs.renameSync(temp,file) }
 const stamp = date => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(date)
