@@ -105,7 +105,7 @@ export function classifyLaneResult(lane, result = {}) {
       next: result.next_action ?? '立即查 mainline-preflight.err.log 與選股 writer 的 import graph；這不是正常等待發行。' }
   }
   if (lane === 'mainline') {
-    if (['NOT_DUE', 'ISSUED_VERIFIED'].includes(status)) return null
+    if (['NOT_DUE', 'ISSUED_VERIFIED', 'APP_DELEGATED'].includes(status)) return null
     if (status === 'WRITER_STARTUP_FAILED') return { lane, episode, status, kind: 'blocked',
       owner: 'Code（研究主線程式啟動）', missing: list(result.error),
       next: result.next_action ?? '立即查 mainline-preflight.err.log 與選股 writer 的 import graph；這不是正常等待發行。' }

@@ -1091,3 +1091,68 @@ test('publication-confirmations 的 IG shortcode 也保留集號，壞 JSON 列�
     }
   })
 })
+
+test('G15: recorded / contract normal freeze→verify→formal-reader→card-materials keeps exact owner originals without legacy Q1', async t => {
+  const { planCardMaterials } = await import('./lib/drive-session/card-materials.mjs')
+  for (const ep of ['ep66', 'ep68']) await t.test(ep === 'ep66' ? 'recorded' : 'contract', st => {
+    const f = fixture(st, ep)
+    const registry = read(path.join(f.root, 'episode-registry.json'))
+    registry.active_episode = ep
+    for (const row of Object.values(registry.episodes)) row.status = 'in_production'
+    f.json('episode-registry.json', registry)
+    assert.equal(f.run('freeze', ep === 'ep66' ? f.args : prospective(f)).status, 0)
+    assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+    const program = `import importlib.util,json,sys\nfrom pathlib import Path\nfrom unittest.mock import patch\nspec=importlib.util.spec_from_file_location('reader',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nclass R:\n def __init__(self,v): self.v=v\n def __enter__(self): return self\n def __exit__(self,*a): pass\n def read(self): return self.v.encode()\nwith patch.object(m,'ROOT',Path(sys.argv[2])),patch.object(m.urllib.request,'urlopen',side_effect=lambda req,timeout:R(m.IDENTITY[req.full_url.split('/computeMetadata/v1/')[1]])):\n print(json.dumps(m.collect(json.loads(sys.argv[3]))))\n`
+    const request = { episode: ep, air_date: registry.episodes[ep].air_date, slot: 'fri' }
+    const collect = () => {
+      const run = spawnSync('python3', ['-c', program, path.join(tools, 'lib/drive-session/formal-reader.py'), f.root, JSON.stringify(request)], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
+      assert.equal(run.status, 0, run.stderr)
+      return JSON.parse(run.stdout)
+    }
+    const snapshot = collect(), originals = read(f.snapshot).source_refs
+    const material = planCardMaterials({ snapshot })
+    for (const ref of originals) {
+      const source = snapshot.files.find(r => r.path === ref.path)
+      assert.ok(source, `formal reader must ship ${ref.path}`); assert.equal(source.sha256, ref.sha256)
+      const row = material.files.find(r => r.path === ref.path)
+      assert.ok(row, `planner must ship ${ref.path}`); assert.equal(row.sha256, ref.sha256); assert.equal(row.bytes, source.bytes)
+    }
+    const gap = material.gaps.join('\n')
+    assert.doesNotMatch(gap, new RegExp(`${ep}/(?:selection-finalization|research-mainline-shadow-settlement|biaotai-scan)\\.json`))
+    if (ep === 'ep66') assert.doesNotMatch(gap, /ep66\/(?:frozen-calls|forecast-contracts)/)
+    else for (const name of ['frozen-calls.json', 'forecast-contracts.json']) {
+      const canonical = snapshot.files.find(r => r.path === `${ep}/${name}`)
+      const original = snapshot.files.find(r => r.path === `${ep}/owner-ruled-card/${name}`)
+      assert.ok(canonical && original); assert.equal(canonical.sha256, original.sha256)
+    }
+    fs.appendFileSync(path.join(f.root, originals[0].path), 'corruption')
+    const drift = collect()
+    assert.ok(drift.card_gaps.some(g => g.includes(originals[0].path) && g.includes('sha_mismatch')))
+    assert.ok(!drift.files.some(r => r.path === originals[0].path))
+    assert.notEqual(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+  })
+})
+
+test('G15: run-slot settlement / strategy prerequisites allow R075 typed source and next compute without new mainline issuance', async t => {
+  const { settleResearchMainline } = await import('./settle-research-mainline.mjs')
+  const { checkResearchMainlineRevealState } = await import('./check-research-mainline-strategy.mjs')
+  const f = fixture(t, 'ep68')
+  assert.equal(f.run('freeze', prospective(f)).status, 0)
+  await prepareContractReveal(f)
+  fs.mkdirSync(path.join(f.root, 'data/strategy-evaluation'), { recursive: true })
+  f.json('data/strategy-evaluation/research-mainline-shadow-index.json', { contract_version: 'research-mainline-shadow-index-v1', strategy_id: 'research-mainline-shadow-v1',
+    active_policy_ref: { path: 'data/strategy-evaluation/research-mainline-shadow-policy-v2.json', version: 'research-mainline-shadow-v2', sha256: 'a'.repeat(64) }, entries: [], reviews: [] })
+  const before = fs.readFileSync(path.join(f.root, 'data/strategy-evaluation/research-mainline-shadow-index.json'))
+  const settled = settleResearchMainline({ podcastDir: f.root, revealEpisode: 'ep70', write: true, now: '2026-11-06T18:00:00+08:00' })
+  assert.equal(settled.skip_reason, 'SOURCE_EPISODE_NOT_INDEXED')
+  assert.equal(checkResearchMainlineRevealState(f.root, 'ep70').settlement_status, 'NOT_APPLICABLE_OWNER_TYPED')
+  const computed = spawnSync(process.execPath, [path.join(f.root, 'tools/compute-verdicts.mjs'), 'ep70', '--write'], { encoding: 'utf8' })
+  assert.equal(computed.status, 0, computed.stderr)
+  assert.equal(read(path.join(f.root, 'ep70/verdicts.computed.json')).results[0].verdict, '中')
+  assert.deepEqual(fs.readFileSync(path.join(f.root, 'data/strategy-evaluation/research-mainline-shadow-index.json')), before)
+  assert.equal(fs.existsSync(path.join(f.root, 'ep70/research-mainline-shadow-issuance.json')), false)
+  const contract = read(path.join(f.root, 'ep68/forecast-contracts.json'))
+  contract.profile_snapshots['quadrants-v2.q2-no-chase@2'].direction = 'research_mainline_settlement'
+  f.json('ep68/forecast-contracts.json', contract)
+  assert.throws(() => checkResearchMainlineRevealState(f.root, 'ep70'), /SHA|sha|pin|漂移|R075/)
+})

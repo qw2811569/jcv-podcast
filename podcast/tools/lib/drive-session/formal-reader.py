@@ -24,7 +24,8 @@ CARD_ROOTS = ('deliverables.json', 'recording-binding.json', 'draft.md', 'broadc
               'frozen-calls.json', 'forecast-contracts.json', 'selection-finalization.json',
               'scoring-population.json', 'biaotai-scan.json', 'reveal-scan-contract.json',
               'reveal-daily.json', 'verdicts.computed.json', 'event-forward-register.json',
-              'event-review-verdicts.json', 'research-mainline-shadow-settlement.json')
+              'event-review-verdicts.json', 'research-mainline-shadow-settlement.json',
+              'friday-release-route.json', 'biaotai-raw-scan.json')
 
 
 def collect(request):
@@ -155,7 +156,8 @@ def collect(request):
                     if entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json': relative = None
                     if isinstance(relative, str) and not Path(relative).is_absolute() and '..' not in Path(relative).parts:
                         if Path(relative).suffix in EXTENSIONS and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')):
-                            add(relative)
+                            raw_route_input = relative.startswith(episode + '/') and (relative.endswith('/friday-release-route.json') or relative.endswith('/biaotai-raw-scan.json') or '/research-mainline-trading-calendar-' in relative)
+                            add(relative, expected=value if raw_route_input and isinstance(value.get('sha256'), str) else None)
                     for item in value.values(): follow(item)
                 elif isinstance(value, list):
                     for item in value: follow(item)
@@ -167,8 +169,14 @@ def collect(request):
         if prior and sum(v['air_date'] == prior[0][1]['air_date'] for _, v in prior) > 1:
             gaps.append('previous Friday:ambiguous')
         elif prior:
-            for name in ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']:
-                add(prior[0][0] + '/' + name)
+            prev = prior[0][0]
+            add(prev + '/published-calls.json')
+            found = next((r for r in files if r['path'] == prev + '/published-calls.json'), None)
+            published = json.loads(base64.b64decode(found['base64'])) if found else {}
+            names = ['event-forward-register.json']
+            if published.get('source') != 'owner-ruled-card' or published.get('verdict_source') != 'recorded':
+                names += ['frozen-calls.json', 'forecast-contracts.json']
+            for name in names: add(prev + '/' + name)
     # Only the selected actual transcript may stand for a previous episode.
     previous = entry.get('previous_published_episode')
     for _ in range(2):
@@ -232,6 +240,8 @@ def collect(request):
         card_episodes = [episode] + ([same_type[-1][0]] if same_type and not ambiguous else [])
         series = CARD_SERIES[entry['slot_type']]
 
+        owner_refs = {}
+
         def named_path(relative):
             relative = canonical_card(relative)
             if relative is None: return None
@@ -240,6 +250,7 @@ def collect(request):
             if parts[0] not in card_episodes or any(p.startswith('.') for p in parts): return None
             if len(parts) == 2 and Path(relative).suffix in {'.json', '.csv', '.md', '.txt'}:
                 return relative
+            if relative in owner_refs: return relative
             if len(parts) != 3 or parts[1] not in series or any(p.startswith('.') for p in parts): return None
             suffix = Path(relative).suffix
             if suffix in {'.json', '.csv'}: return relative
@@ -262,7 +273,40 @@ def collect(request):
                 for child in value: yield from values(child)
 
         for ep in card_episodes:
+            plan(f'{ep}/published-calls.json') if entry['slot_type'] == 'fri' else None
+            published = card_json(f'{ep}/published-calls.json') or {}
+            owner = published.get('source') == 'owner-ruled-card'
+            if owner:
+                refs = published.get('source_refs')
+                if published.get('episode') != ep.upper() or published.get('owner_ruling_id') != 'R075' \
+                        or published.get('verdict_source') not in {'recorded', 'contract'} or not isinstance(refs, list) or not refs:
+                    raise ValueError('OWNER_SNAPSHOT_INVALID')
+                seen = set()
+                for ref in refs:
+                    relative = canonical_card(ref.get('path'))
+                    if relative is None or relative in seen or not relative.startswith(ep + '/owner-ruled-card/') \
+                            or len(relative.split('/')) != 3 or not re.fullmatch(r'[a-f0-9]{64}', ref.get('sha256', '')) \
+                            or Path(relative).suffix not in {'.json', '.md', '.html', '.png'}:
+                        raise ValueError('OWNER_REFERENCE_INVALID')
+                    seen.add(relative); owner_refs[relative] = ref
+                if published.get('card_source') not in seen or owner_refs[published['card_source']]['sha256'] != published.get('card_sha256'):
+                    raise ValueError('OWNER_CARD_PIN_INVALID')
+                for relative in seen: plan(relative, expected=owner_refs[relative])
+                if published['verdict_source'] == 'contract':
+                    for name in ('frozen-calls.json', 'forecast-contracts.json'):
+                        relative = f'{ep}/owner-ruled-card/{name}'
+                        if relative not in seen: raise ValueError('OWNER_CONTRACT_PIN_MISSING')
+                        plan(f'{ep}/{name}', expected=owner_refs[relative])
+            route_exists = (root/ep/'friday-release-route.json').exists()
+            if route_exists: plan(f'{ep}/friday-release-route.json')
+            delegated = (card_json(f'{ep}/friday-release-route.json') or {}).get('route') == 'app-owner-ruled'
             for name in CARD_ROOTS:
+                if name == 'friday-release-route.json' and not route_exists: continue
+                if name == 'biaotai-raw-scan.json' and not delegated: continue
+                if delegated and not owner and name in {'frozen-calls.json', 'forecast-contracts.json'}: continue
+                if owner and name in {'selection-finalization.json', 'research-mainline-shadow-settlement.json', 'biaotai-scan.json'}: continue
+                if owner and published['verdict_source'] == 'recorded' and name in {'frozen-calls.json', 'forecast-contracts.json'}: continue
+                if delegated and name in {'selection-finalization.json', 'research-mainline-shadow-settlement.json', 'biaotai-scan.json'}: continue
                 if entry['slot_type'] == 'fri' and name == 'sector-board.json': continue
                 if entry['slot_type'] == 'wed' and name not in {'deliverables.json', 'recording-binding.json', 'draft.md',
                         'broadcast-script.md', 'weekly-scorecard-delivery.json', 'sector-board.json'}: continue

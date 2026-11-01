@@ -5924,6 +5924,8 @@ def parse_args() -> argparse.Namespace:
             "鏈內自洽鎖不住『這是不是原本那份 intake』，頂層一定要先鎖 bytes。"
         ),
     )
+    parser.add_argument("--app-calendar-sha256", help="caller-verified official calendar pin for app raw")
+    parser.add_argument("--app-raw", action="store_true", help="G15 app raw material; no legacy finalization/history/issuance writes")
     parser.add_argument("--refresh", action="store_true", help="忽略 cache，重抓官方資料")
     parser.add_argument("--no-history-write", action="store_true", help="驗證用：不更新 history")
     parser.add_argument(
@@ -5951,9 +5953,42 @@ def main() -> int:
     if args.week_end.weekday() != 4:
         raise DataAbort("--week-end 是 selection_slot_date，必須是 calendar Friday")
     output_dir = args.output_dir or Path(__file__).resolve().parent.parent / f"ep{args.episode}"
+    app_route_ref = None
+    app_calendar_ref = None
+    if args.app_raw:
+        canonical_output = Path(__file__).resolve().parent.parent / f"ep{args.episode}"
+        if output_dir.resolve() != canonical_output or canonical_output.is_symlink():
+            raise DataAbort("app raw output must be the canonical nonsymlink episode directory")
+        if args.selection_preflight is not None:
+            raise DataAbort("app raw does not accept legacy selection preflight")
+        route_file = Path(__file__).resolve().parent / "lib/friday-release-route.mjs"
+        node = os.environ.get("PODCAST_NODE_BIN", "node")
+        checked = subprocess.run([node, str(route_file), "--check", f"ep{args.episode}"], capture_output=True, text=True)
+        if checked.returncode != 0:
+            raise DataAbort("app route rejected: " + checked.stderr.strip())
+        route = json.loads(checked.stdout)
+        if not route or route.get("route") != "app-owner-ruled" or route.get("air_date") != args.week_end.isoformat():
+            raise DataAbort("app route / scan episode or date mismatch")
+        route_path = Path(__file__).resolve().parent.parent / f"ep{args.episode}/friday-release-route.json"
+        raw = route_path.read_bytes()
+        app_route_ref = {"path": f"ep{args.episode}/friday-release-route.json", "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
+        calendar_rel = f"ep{args.episode}/research-mainline-trading-calendar-{args.week_end.isoformat()}.json"
+        calendar_raw = (Path(__file__).resolve().parent.parent / calendar_rel).read_bytes()
+        calendar_sha = hashlib.sha256(calendar_raw).hexdigest()
+        if calendar_sha != args.app_calendar_sha256:
+            raise DataAbort("app official calendar SHA mismatch")
+        app_calendar_ref = {"path": calendar_rel, "sha256": calendar_sha, "bytes": len(calendar_raw)}
+        args.no_history_write = args.no_policy_ledger_write = True
+        if (output_dir / "biaotai-raw-scan.json").exists():
+            checked = subprocess.run([node, str(route_file), "--raw-check", f"ep{args.episode}"], capture_output=True, text=True)
+            if checked.returncode != 0:
+                raise DataAbort("existing app raw rejected: " + checked.stderr.strip())
+            print("[REUSED] exact app raw scan; no refetch / no ledger write")
+            return 0
     policy_path = (args.policy or policy_path_for_episode(args.episode)).resolve()
     policy, policy_sha256 = load_policy(policy_path)
-    validate_seat_policy_adoption(policy, args.episode, args.week_end)
+    if not args.app_raw:
+        validate_seat_policy_adoption(policy, args.episode, args.week_end)
     q234_policy_sha256 = policy_sha256 if policy["policy_version"] == R065_POLICY_VERSION else None
     selection_policy_path = args.selection_policy.resolve()
     selection_policy, selection_policy_sha256 = load_selection_policy(
@@ -5966,11 +6001,11 @@ def main() -> int:
         registry_path=args.episode_registry.resolve(),
         types_path=args.episode_types.resolve(),
     )
-    validation_exclusion = owner_override_exclusion_snapshot(
+    validation_exclusion = None if args.app_raw else owner_override_exclusion_snapshot(
         episode=args.episode,
         selection_policy=selection_policy,
     )
-    experiment_required = selection_experiment_required(
+    experiment_required = False if args.app_raw else selection_experiment_required(
         episode=args.episode,
         episode_contract=episode_contract,
         selection_policy=selection_policy,
@@ -5985,9 +6020,10 @@ def main() -> int:
         published_calls,
         selection_week_end=args.week_end,
     )
-    q2_entry_baseline = q2_entry_baseline_for_ledger_week(
-        policy_ledger_path, args.week_end, q2_entry_baseline
-    )
+    if not args.app_raw:
+        q2_entry_baseline = q2_entry_baseline_for_ledger_week(
+            policy_ledger_path, args.week_end, q2_entry_baseline
+        )
     q2_continuation_stock_ids = set(
         q2_entry_baseline["public_q2_stock_ids"]
     )
@@ -6536,6 +6572,39 @@ def main() -> int:
             market_summary[market]["evidence_count"] += 1
             if trigger:
                 market_summary[market]["trigger_count"] += 1
+
+    if args.app_raw:
+        # Raw-first stops before selected-prefix/Q1 authority, experiment
+        # issuance, finalization and all history/policy-ledger mutations.
+        if not evidence:
+            raise DataAbort("app raw requires nonempty official evidence")
+        raw_result = {
+            "schema": "biaotai-app-raw/v1", "authority": "raw_material_only",
+            "episode": args.episode, "selection_slot_date": args.week_end.isoformat(),
+            "route_ref": app_route_ref, "calendar_ref": app_calendar_ref,
+            "market_calendar": market_calendar, "evidence": evidence,
+            "sources": sorted(fetcher.sources.values(), key=lambda item: item["cache"]),
+            "metadata": {
+                "episode": args.episode, "generated_at_asia_taipei": datetime.now(ZoneInfo("Asia/Taipei")).isoformat(),
+                "week_start": date_label(args.week_start), "week_end": date_label(args.week_end),
+                "price_start": date_label(args.price_start), "selection_slot_date": args.week_end.isoformat(),
+                "market_as_of_date": market_as_of_date.isoformat(), "trading_days": [date_label(day) for day in trading_days],
+                "corporate_action_coverage": action_coverage,
+                "producer_sha256": sha256_file(Path(__file__).resolve()),
+            },
+            "policy": policy, "selection_policy": selection_policy,
+            "validation": {"official_date_gate": "PASS", "dual_market_price": "PASS", "dual_market_institutional": "PASS",
+                "target_year": args.week_end.year, "history_operation": "skipped", "policy_ledger_operation": "skipped",
+                "selected_prefix_preflight_gate": "NOT_APPLICABLE_APP_RAW", "ma20_sessions": 20},
+            "company_profile_replay": company_profile_replay.witness if company_profile_replay else None,
+        }
+        encoded = json.dumps(raw_result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+        output_dir.mkdir(parents=True, exist_ok=True)
+        target = output_dir.resolve() / "biaotai-raw-scan.json"
+        with target.open("x", encoding="utf-8") as handle:
+            handle.write(encoded)
+        print(f"[RAW_MATERIAL_ONLY] {date_label(args.week_end)} {target}")
+        return 0
 
     selected, overflow, quadrant_12_audit = select_quadrants_1_2(
         evidence,

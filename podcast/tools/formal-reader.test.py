@@ -173,4 +173,21 @@ class ReaderTest(unittest.TestCase):
             self.assertNotIn('ep67/draft.md', paths)
 
 
+
+
+class AppRawBriefPinsTest(unittest.TestCase):
+    collect = ReaderTest.collect
+    materials_tree = ReaderTest.materials_tree
+    def test_named_raw_route_source_from_brief_enforces_exact_sha_and_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); put = self.materials_tree(root)
+            raw = b'{"synthetic_raw": true}'
+            put('ep68/biaotai-raw-scan.json', raw)
+            put('ep68/cowork/brief.research.json', json.dumps({'required_inputs':[
+                {'path':'ep68/biaotai-raw-scan.json','sha256':sha(raw),'bytes':len(raw)}]}).encode())
+            self.assertIn('ep68/biaotai-raw-scan.json', [r['path'] for r in self.collect(root)['files']])
+            put('ep68/biaotai-raw-scan.json', b'{"changed": true}')
+            with self.assertRaisesRegex(ValueError, 'SOURCE_REFERENCE_BINDING_MISMATCH'):
+                self.collect(root)
+
 if __name__ == '__main__': unittest.main()

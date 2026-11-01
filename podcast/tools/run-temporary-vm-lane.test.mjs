@@ -31,7 +31,7 @@ test('real child leaves terminal receipt; tampered source and expired date canno
   fs.rmSync(marker)
   assert.equal((await runTemporaryLane({ podcastDir, lane: 'recording-preflight', now: new Date('2026-10-08T00:00:00+08:00') })).status, 'TEMPORARY_RUNTIME_EXPIRED')
   assert.equal(fs.existsSync(marker), false)
-  await assert.rejects(runTemporaryLane({ podcastDir, lane: 'cards', now }), /LANE_DISABLED/)
+  await assert.rejects(runTemporaryLane({ podcastDir, lane: 'release', now }), /LANE_DISABLED/)
   fs.appendFileSync(script, '\nprocess.exit(0)')
   await assert.rejects(runTemporaryLane({ podcastDir, lane: 'recording-preflight', now }), /VM_RUNTIME_SOURCE_CHANGED/)
   assert.equal(fs.existsSync(marker), false)
@@ -148,4 +148,24 @@ test('unit mode must match the config; non-writer hosts refuse first and silentl
   assert.deepEqual([gate.ok, gate.mode, gate.writer_host, gate.manifest_sha256], [true, 'production-vm', 'jcv-dev', hash(manifestBytes)])
   assert.equal(fs.existsSync(marker), false)
   assert.equal(fs.existsSync(path.join(podcastDir, 'data/vm-runtime')), false, 'a gate check writes no receipt')
+})
+
+test('G15: retired cards/mainline-preflight have no unit, plist, manifest or dispatch install source', async t => {
+  const repo = path.resolve(import.meta.dirname, '../..')
+  const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'deploy/vm-runtime-manifest.json')))
+  const config = JSON.parse(fs.readFileSync(path.join(repo, 'deploy/podcast-local.production.example.json')))
+  const expire = fs.readFileSync(path.join(repo, 'deploy/systemd-user/jcv-podcast-today-expire.service'), 'utf8')
+  for (const lane of ['cards', 'mainline-preflight']) {
+    assert.equal(Object.hasOwn(lanes, lane), false)
+    assert.equal(config.enabledLanes.includes(lane), false)
+    assert.equal(expire.includes(`jcv-podcast-today-${lane}.timer`), false)
+    for (const [dir, prefix] of [['systemd-user-formal', 'jcv-podcast-'], ['systemd-user', 'jcv-podcast-today-']]) {
+      const relative = `deploy/${dir}/${prefix}${lane}.timer`
+      assert.equal(fs.existsSync(path.join(repo, relative)), false)
+      assert.equal(manifest.files.some(row => row.path === relative), false)
+    }
+    assert.equal(fs.existsSync(path.join(import.meta.dirname, `com.jiucai.podcast.${lane}.plist`)), false)
+    await assert.rejects(runTemporaryLane({ lane, podcastDir: '/nonexistent-g15-no-config', notify: () => assert.fail('retired path') }), /UNKNOWN_LANE/)
+  }
+  for (const name of ['podcast-card-trigger.sh', 'podcast-mainline-preflight-trigger.sh']) assert.equal(manifest.files.some(row => row.path === 'podcast/tools/' + name), false)
 })

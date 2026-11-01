@@ -11,10 +11,8 @@ import { runtimeTarget, isExpectedPostclosePending } from './lib/runtime-result.
 
 export const lanes = Object.freeze({
   author: ['podcast-friday-author-trigger.sh'],
-  cards: ['podcast-card-trigger.sh'],
   postclose: ['post-close-trigger.sh'],
   release: ['podcast-release-trigger.sh'],
-  'mainline-preflight': ['podcast-mainline-preflight-trigger.sh'],
   'mainline-deadline': ['run-research-mainline-preflight.mjs'],
   'biaotai-preview': ['podcast-biaotai-preview.mjs'],
   'recording-preflight': ['podcast-recording-preflight.mjs'],

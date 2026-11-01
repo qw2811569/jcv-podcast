@@ -187,7 +187,9 @@
     "tools/testlib/industry-season-fixture.mjs": "scan-2026-10-03",
     "tools/vendor/cowork-brief-validator.mjs": "scan-2026-10-03",
     "tools/lib/wednesday-market-projection.mjs": "R059：只核本集 air_date／slot_type、已錄保護與公開市場窗口，不在 registry 多集之間選上一個週五；Friday N/A。",
-    "tools/testlib/wednesday-projection-fixture.mjs": "R059 temp fixture：只寫隔離本集 registry 與市場原件，不查前集。"
+    "tools/testlib/wednesday-projection-fixture.mjs": "R059 temp fixture：只寫隔離本集 registry 與市場原件，不查前集。",
+    "tools/audit-app-card-ledgers.mjs": "G15 reads exact registry identities and audits all due episodes by number/date; does not choose a previous Friday.",
+    "tools/lib/friday-release-route.mjs": "G15 validates the named episode route, configuration and registry date; does not choose a previous Friday."
   },
   "no_registry_fields": [
     "tools/analyze-pre-spike-chips.py",
@@ -349,9 +351,7 @@
     "tools/mark-published.mjs",
     "tools/monthly-performance.mjs",
     "tools/open-loops.mjs",
-    "tools/podcast-card-trigger.sh",
     "tools/podcast-friday-author-trigger.sh",
-    "tools/podcast-mainline-preflight-trigger.sh",
     "tools/podcast-release-trigger.sh",
     "tools/prepare-ep58-friday-release.mjs",
     "tools/promote-draft.mjs",

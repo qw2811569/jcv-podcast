@@ -5,7 +5,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { inspectResearchMainlineJob } from './lib/research-mainline-job.mjs'
+import { APP_ROUTE, ROUTE_EFFECTIVE_DATE, readFridayReleaseRoute, regularBytes } from './lib/friday-release-route.mjs'
+import { recordingNotionWriter } from './lib/workspace-roots.mjs'
+import { jobPaths, inspectResearchMainlineJob } from './lib/research-mainline-job.mjs'
 import { parseResearchMainlineTradingCalendar, RESEARCH_MAINLINE_V2_CALENDAR_CONTRACT } from './lib/research-mainline-strategy.mjs'
 import { notifyLaneResult } from './lib/production-notify.mjs'
 
@@ -61,7 +63,13 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
   const fridaySourceWindow = local.weekday === 'Fri' && local.minute >= 16 * 60 + 30
   if (!earlySourceWindow && !fridaySourceWindow) return { status: 'NOT_DUE' }
   const root = fs.realpathSync(podcastDir)
-  const gate = inspectResearchMainlineJob({ podcastDir: root, episode, now })
+  const registry = JSON.parse(regularBytes(root, 'episode-registry.json'))
+  const target = episode ?? registry.active_episode, row = registry.episodes?.[target]
+  const app = row?.slot_type === 'fri' && row.air_date >= ROUTE_EFFECTIVE_DATE
+    && (readFridayReleaseRoute({ podcastDir: root, episode: target, registry, required: false })?.route === APP_ROUTE
+      || recordingNotionWriter(root) === 'claude-app')
+  const gate = app ? { episode: target, context: { v2: true, row, paths: jobPaths(target, row.air_date) } }
+    : inspectResearchMainlineJob({ podcastDir: root, episode, now })
   if (['ALREADY_ISSUED', 'ALREADY_TERMINAL'].includes(gate.status)) return { status: 'NOT_APPLICABLE', episode: gate.episode, reason: gate.status }
   const ctx = gate.context
   if (!ctx) return { status: 'INPUT_BLOCKED', episode: gate.episode, errors: gate.blockers }
@@ -111,6 +119,16 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
   } finally {
     try { fs.unlinkSync(temp) } catch (error) { if (error.code !== 'ENOENT') throw error }
   }
+}
+
+export function appReleaseCalendarReceipt(podcastDir, episode) {
+  const registry = JSON.parse(regularBytes(podcastDir, 'episode-registry.json'))
+  const row = registry.episodes?.[episode]
+  if (row?.slot_type !== 'fri') throw Error('APP_CALENDAR_EPISODE_INVALID')
+  const relative = jobPaths(episode, row.air_date).calendar
+  const raw = regularBytes(podcastDir, relative)
+  const proof = inspectBytes(raw, row.air_date)
+  return { path: relative, sha256: proof.sha256, bytes: proof.bytes }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

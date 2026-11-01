@@ -1,5 +1,6 @@
 // Read-only early warning for Friday's separate research-mainline decision.
 // The manuscript and card workers do not create this STOCK/CASH issuance.
+import { APP_ROUTE, readFridayReleaseRoute } from './friday-release-route.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { checkResearchMainlineStrategyState } from '../check-research-mainline-strategy.mjs'
@@ -80,6 +81,10 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
     return { status: 'INPUT_BLOCKED', episode, target_date: local.date,
       error: `週五 ${local.date} 已到 16:30，但 registry active=${episode} 的日期／型別仍是 ${row.air_date}/${row.slot_type}；請先核對本日 exact 集號，不得靜默略過研究主線。` }
   }
+  let route
+  try { route = row.slot_type === 'fri' ? readFridayReleaseRoute({ podcastDir: root, episode, registry,
+    required: issuanceDue || row.air_date < local.date }) : null }
+  catch (error) { return { status: 'INPUT_BLOCKED', episode, error: error.message } }
   let index
   try {
     index = validateResearchMainlineIndex(JSON.parse(fs.readFileSync(path.join(root,
@@ -89,7 +94,18 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
   }
   const prior = index.entries.filter(entry => entry.cohort_kind === 'WEEKLY')
   const lastSelection = prior.at(-1)?.selection_date
-  const expectedNext = lastSelection ? nextWeeklyDate(lastSelection) : null
+  let expectedNext = lastSelection ? nextWeeklyDate(lastSelection) : null
+  // Skip only explicitly delegated future cohorts, never missing declarations
+  // or old unregistered weeks. Historical index rows remain unchanged.
+  try {
+    for (let n = 0; expectedNext && n <= Object.keys(registry.episodes).length; n++) {
+      const matches = Object.entries(registry.episodes).filter(([, e]) => e.slot_type === 'fri' && e.air_date === expectedNext)
+      if (matches.length !== 1) break
+      const [ep] = matches[0]
+      if (readFridayReleaseRoute({ podcastDir: root, episode: ep, registry, required: false })?.route !== APP_ROUTE) break
+      expectedNext = nextWeeklyDate(expectedNext)
+    }
+  } catch (error) { return { status: 'INPUT_BLOCKED', episode, error: error.message } }
   // A settled previous Friday is still a valid historical result, but it must
   // not hide that tomorrow's exact episode has not been made active yet.
   // Check this before the current episode's terminal fast path below.
@@ -114,7 +130,7 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
   const pastFridayDeadline = row.slot_type === 'fri' && row.air_date < local.date
   if (issuanceDue || pastFridayDeadline) {
     if (matching.length > 1) return { status: 'INPUT_BLOCKED', episode, error: '同集研究主線 index 重複登記' }
-    if (matching.length === 1) {
+    if (matching.length === 1 && route?.route !== APP_ROUTE) {
       try {
         const checked = verify(root, episode)
         return { status: matching[0].issuance_ref ? 'ISSUED_VERIFIED' : 'TERMINAL_VERIFIED', episode,
@@ -153,6 +169,12 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
       error: overdue[0]
         ? `${expectedNext}(Fri) ${overdue[0]} 逾期仍無研究主線正式登記；先核對日曆與四週回顧，再決定 MISSED 或 VOID，不得靜默跳到下一集。`
         : `${expectedNext}(Fri) 研究主線週次已逾期，但 registry 沒有該週五集；先核對停播／集號／日曆，不得靜默跳週。` }
+  }
+  if (route?.route === APP_ROUTE) {
+    if (matching.length || fs.existsSync(path.join(root, episode, 'research-mainline-shadow-issuance.json')))
+      return { status: 'INPUT_BLOCKED', episode, error: 'delegated app route conflicts with legacy mainline issuance/index' }
+    return { status: 'APP_DELEGATED', episode, route: route.route,
+      next_action: 'Claude app 製作原卡；沿 R075 入帳／開獎，不寫 legacy MISSED。' }
   }
   if (issuanceDue || pastFridayDeadline) {
     // Use the writer's read-only calendar gate, so preflight cannot instruct a

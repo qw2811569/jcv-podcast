@@ -5,6 +5,11 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { inspectResearchMainlinePreflight, verifiedMainlineForEpisode } from './lib/research-mainline-preflight.mjs'
+import { APP_ROUTE, readFridayReleaseRoute } from './lib/friday-release-route.mjs'
+import { prepareResearchMainlineCalendar } from './prepare-research-mainline-calendar.mjs'
+import { auditAppCardLedgers } from './audit-app-card-ledgers.mjs'
+import { withProductionLock } from './lib/production-lock.mjs'
+import { notifyLaneResult } from './lib/production-notify.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
@@ -18,7 +23,7 @@ function taipeiParts(now) {
     minuteOfDay: Number(parts.hour) * 60 + Number(parts.minute) }
 }
 
-export function planRelease({ registry, now = new Date(), mainline = null }) {
+export function planRelease({ registry, now = new Date(), mainline = null, route = null }) {
   const local = taipeiParts(now)
   const episode = registry?.active_episode
   const entry = registry?.episodes?.[episode]
@@ -28,10 +33,10 @@ export function planRelease({ registry, now = new Date(), mainline = null }) {
     ? Date.parse(`${entry.air_date}T00:00:00Z`) : NaN
   const saturdayDate = Number.isFinite(airDateMs)
     ? new Date(airDateMs + 86_400_000).toISOString().slice(0, 10) : null
+  const app = route?.route === APP_ROUTE && route.episode === episode && route.air_date === entry.air_date
   const verifiedMainline = verifiedMainlineForEpisode(mainline, episode)
   const saturdayRecovery = local.weekday === 'Sat' && local.date === saturdayDate
-    && local.minuteOfDay < 2 * 60 && mainline?.episode === episode
-    && verifiedMainline
+    && local.minuteOfDay < 2 * 60 && (app || (mainline?.episode === episode && verifiedMainline))
   if ((!fridayWindow && !saturdayRecovery) || entry.slot_type !== 'fri'
     || !['planned', 'in_production', 'published'].includes(entry.status)) {
     return { status: 'NOT_DUE', episode, local_date: local.date }
@@ -41,7 +46,7 @@ export function planRelease({ registry, now = new Date(), mainline = null }) {
   // Q1 cannot be finalized without a verified same-episode issuance or a
   // registered process terminal. Waiting is a clean retry, not a failed scan:
   // repeated scans would append false policy revisions while the mainline is late.
-  if (fridayWindow && !verifiedMainline) return { status: 'WAITING_MAINLINE', episode,
+  if (fridayWindow && !app && !verifiedMainline) return { status: 'WAITING_MAINLINE', episode,
     air_date: entry.air_date, mainline_status: mainline?.status ?? 'UNAVAILABLE',
     next_action: '研究主線尚無本集已驗發行或正式終局；release 不重掃、不改 policy ledger。主線有自己的通知，下一個五分鐘 tick 再核對。' }
   const shift = days => new Date(friday.getTime() + days * 86_400_000).toISOString().slice(0, 10)
@@ -53,7 +58,8 @@ export function planRelease({ registry, now = new Date(), mainline = null }) {
   const baseline = baselineClosure?.last_complete_session ?? scheduledBaseline
   return { status: 'DUE', episode, air_date: entry.air_date, week: shift(-4), baseline, end: entry.air_date,
     ...(baselineClosure ? { baseline_scheduled: scheduledBaseline, baseline_closure: baselineClosure.reason } : {}),
-    ...(saturdayRecovery ? { recovery: 'VERIFIED_MAINLINE' } : {}) }
+    ...(app ? { route: APP_ROUTE } : {}),
+    ...(saturdayRecovery ? { recovery: app ? 'APP_RAW' : 'VERIFIED_MAINLINE' } : {}) }
 }
 
 export function inspectRelease({ root = ROOT, now = new Date(),
@@ -65,9 +71,12 @@ export function inspectRelease({ root = ROOT, now = new Date(),
     && local.minuteOfDay >= 20 * 60
   const isSaturdayRecoveryWindow = local.weekday === 'Sat' && local.minuteOfDay < 2 * 60
     && entry?.slot_type === 'fri'
-  const mainline = isFridayReleaseWindow || isSaturdayRecoveryWindow
+  const route = entry?.slot_type === 'fri'
+    ? readFridayReleaseRoute({ podcastDir: root, episode: registry.active_episode, registry,
+      required: isFridayReleaseWindow || isSaturdayRecoveryWindow }) : null
+  const mainline = (isFridayReleaseWindow || isSaturdayRecoveryWindow) && route?.route !== APP_ROUTE
     ? inspectMainline({ podcastDir: root, now }) : null
-  return planRelease({ registry, now, mainline })
+  return planRelease({ registry, now, mainline, route })
 }
 
 export function runRelease({ root = ROOT, now = new Date(), runner = spawnSync,
@@ -87,12 +96,29 @@ export function runRelease({ root = ROOT, now = new Date(), runner = spawnSync,
     output: actual.stdout ?? '', error: actual.error?.message ?? actual.stderr ?? '' }
 }
 
+// Existing five-minute release entry owns calendar preparation and debt audit
+// even when release itself is NOT_DUE. Shared notification state stays under
+// the same production lock used by delivery/manual repair.
+export async function runReleaseTick({ root = ROOT, now = new Date(), calendar = prepareResearchMainlineCalendar,
+  audit = auditAppCardLedgers, notify = notifyLaneResult, release = runRelease, lock = withProductionLock } = {}) {
+  const prepared = await calendar({ podcastDir: root, now, write: true })
+  const locked = await lock(root, async () => {
+    if (!['READY', 'WRITTEN', 'NOT_DUE', 'NOT_APPLICABLE'].includes(prepared.status))
+      await notify({ podcastDir: root, lane: 'calendar', result: prepared })
+    return audit({ podcastDir: root, now, notify })
+  })
+  const result = !['READY', 'WRITTEN', 'NOT_DUE', 'NOT_APPLICABLE'].includes(prepared.status)
+    ? { status: 'BLOCKED', phase: 'calendar', error: prepared.error ?? prepared.errors }
+    : release({ root, now })
+  return { ...result, calendar: prepared, card_audit: locked.busy ? { status: 'BUSY', holder: locked.holder } : locked.value }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     const check = process.argv.includes('--check')
     const result = check
       ? inspectRelease()
-      : runRelease()
+      : await runReleaseTick()
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`)
     if (result.status === 'BLOCKED') process.exitCode = 1
   } catch (error) {

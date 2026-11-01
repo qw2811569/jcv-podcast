@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, routePath } from './lib/friday-release-route.mjs'
 
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
 import crypto from 'node:crypto'
@@ -140,9 +141,10 @@ function assertSourceRefs(value) {
   return value
 }
 
-function resolveSelectionValidation(podcastDir, contract, verifier) {
+export function resolveSelectionValidation(podcastDir, contract, verifier) {
   if (contract.slotType !== 'fri') return null
   const episodeArg = contract.episodeArg
+  if (readFridayReleaseRoute({ podcastDir, episode: episodeArg, required: false })?.route === APP_ROUTE) return null
   const reportPath = `${episodeArg}/${SELECTION_VALIDATION_REPORT_BASENAME}`
   const mandatory = Number(contract.episode) >= SELECTION_VALIDATION_FIRST_EPISODE
   const present = fs.existsSync(path.resolve(path.resolve(podcastDir), reportPath))
@@ -2097,6 +2099,19 @@ export function buildCoworkBrief({
     ...pathPairs.map(([role, requestedPath]) => makeReceipt(role, requestedPath)),
     ...slotInputs.prebuiltReceipts,
   ]
+  if (contract.slotType === 'fri') {
+    const route = readFridayReleaseRoute({ podcastDir: root, episode: episodeArg, required: false })
+    if (route?.route === APP_ROUTE) {
+      const pins = fs.existsSync(path.join(root, episodeArg, 'biaotai-raw-scan.json'))
+        ? appRawReceipts({ podcastDir: root, episode: episodeArg })
+        : [{ path: routePath(episodeArg) }]
+      for (const pin of pins) {
+        const receipt = makeReceipt(pin.path.endsWith('friday-release-route.json') ? 'friday_release_route' : pin.path.includes('trading-calendar-') ? 'friday_raw_calendar' : 'friday_raw_scan', pin.path)
+        if (pin.sha256 && (receipt.sha256 !== pin.sha256 || receipt.bytes !== pin.bytes)) fail('app raw receipt drift')
+        receipts.push(receipt)
+      }
+    }
+  }
   const selectionValidation = resolveSelectionValidation(root, contract, verifySelectionValidation)
   if (selectionValidation) {
     receipts.push(...selectionValidationReceipts(selectionValidation, receipts, makeReceipt, inputDispositions))
