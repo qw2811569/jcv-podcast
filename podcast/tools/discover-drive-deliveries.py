@@ -2,11 +2,11 @@
 """Discover immutable draft originals using a paginated read-only Drive adapter.
 
 Adapter: metadata(id), raw(metadata), listing(folder_id, page_token=None).
-Listing returns files, next_page_token and an explicit terminal complete flag.
+Listing returns files, next_page_token and completeness provenance.
 Tests replay exact EP67 originals;
 synthetic declarations are NOT a native Claude producer witness. The native
 Apps adapter accepts only a schema-verified, strictly under-limit listing
-with explicit complete=True and without incomplete flags; saturated/unknown
+without incomplete flags or a negative complete declaration; saturated/unknown
 listings STOP.
 No writer is invoked here. ready_receipts reports newly selected receipts;
 consumer acknowledgement / delivery recovery belongs to ticket 07.
@@ -19,7 +19,6 @@ from pathlib import Path
 OUTBOX_ID = '1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM'
 FOLDER = 'application/vnd.google-apps.folder'
 MAX_LIST_PAGES = 100
-DEFAULT_PAGE_LIMIT = 100
 spec = importlib.util.spec_from_file_location('receive_drive_drafts', Path(__file__).with_name('receive-drive-drafts.py'))
 receiver = importlib.util.module_from_spec(spec); spec.loader.exec_module(receiver)
 
@@ -28,23 +27,20 @@ def all_items(drive, folder):
     rows = []; token = None; seen = set()
     for _ in range(MAX_LIST_PAGES):
         page = drive.listing(folder, page_token=token)
-        if not isinstance(page, dict) or not isinstance(page.get('files'), list):
+        if not isinstance(page, dict) or not isinstance(page.get('files'), list) or any(not isinstance(row, dict) for row in page['files']):
             raise ValueError('INVALID_LIST_PAGE')
-        if any(page.get(flag) for flag in ('incomplete', 'incompleteSearch', 'partial', 'truncated')):
+        if any(page.get(flag) for flag in receiver.native.INCOMPLETE_FLAGS):
             raise ValueError('INCOMPLETE_LISTING')
         rows.extend(page['files'])
         token = page.get('next_page_token')
         if token is None:
-            page_limit = getattr(drive, 'page_limit', DEFAULT_PAGE_LIMIT)
-            if type(page_limit) is not int or page_limit <= 0:
-                raise ValueError('INVALID_LIST_PAGE_LIMIT')
-            if len(page['files']) >= page_limit:
-                raise ValueError('LIST_LIMIT_REACHED')
-            if page.get('complete') is not True:
-                raise ValueError('INCOMPLETE_LISTING')
-            if any(page.get(flag) for flag in ('has_more', 'hasMore', 'nextPageToken', 'next_cursor', 'nextCursor')):
-                raise ValueError('INCOMPLETE_LISTING')
-            return rows
+            page_limit = getattr(drive, 'page_limit', receiver.native.DEFAULT_PAGE_LIMIT)
+            try:
+                completeness = receiver.native.listing_completeness(page, page_limit)
+            except ValueError as error:
+                if str(error) == 'LIST_INCOMPLETE': raise ValueError('INCOMPLETE_LISTING') from error
+                raise
+            return {'files': rows, 'completeness': completeness}
         if not isinstance(token, str) or not token or token in seen: raise ValueError('INVALID_OR_REPEATED_PAGE_TOKEN')
         seen.add(token)
     raise ValueError('LIST_PAGE_LIMIT_REACHED')
@@ -89,7 +85,8 @@ def declaration_valid(value, episode, revision):
 
 
 def collect_revision(episode, revision, folder, output_root, drive):
-    rows = all_items(drive, folder['id'])
+    listing = all_items(drive, folder['id'])
+    rows = listing['files']
     target = safe_path(Path(output_root)/episode/('r'+str(revision)))
     target.mkdir(parents=True, exist_ok=True)
     manifests = [r for r in rows if r.get('title') == 'delivery.json']
@@ -115,9 +112,12 @@ def collect_revision(episode, revision, folder, output_root, drive):
     target, receipt = receiver.receive(episode, ids, output_root, drive, folder['id'], resume_target=target)
     receipt.update(revision=revision, data_as_of=declaration.get('data_as_of') if isinstance(declaration,dict) else None,
                    commit_present=committed, declaration_valid=valid)
-    receipt['revision_listing'] = {'folder_id':folder['id'], 'files':rows, 'fully_paginated':True}
+    receipt['revision_listing'] = dict(folder_id=folder['id'], files=rows, fully_paginated=True,
+                                       completeness=listing['completeness'])
+    declared_ids_listed = set(ids.values()).issubset({row.get('id') for row in rows})
+    if not declared_ids_listed: warnings.append('DECLARED_IDS_MISSING_FROM_LISTING')
     parents_valid = all(folder['id'] in (row.get('parent_ids') or []) for row in receipt['files'])
-    receipt['complete'] = bool(receipt['complete'] and valid and parents_valid)
+    receipt['complete'] = bool(receipt['complete'] and valid and parents_valid and declared_ids_listed)
     if not parents_valid: warnings.append('CROSS_REVISION_DRAFT_PARENT')
     receipt['warnings'].extend(warnings)
     receiver.save_json(target/'receipt.json',receipt)
@@ -133,14 +133,14 @@ def _discover(episode, output_root, state_root, drive):
     result = dict(episode=episode,output_root=str(output_root),revisions=[],warnings=[],latest_seen_revision=None,
                   latest_complete_revision=None,selected_revision=None,selected_is_latest_seen=False,
                   ready_receipts=[],notionWrites=0,canonicalWrites=0,registryWrites=0)
-    episodes = [r for r in all_items(drive,OUTBOX_ID) if r.get('title') == episode]
+    episodes = [r for r in all_items(drive,OUTBOX_ID)['files'] if r.get('title') == episode]
     if len(episodes) != 1:
         result['warnings'].append('EPISODE_FOLDER_MISSING_OR_AMBIGUOUS')
     elif not folder_matches(drive,episodes[0],episode,OUTBOX_ID):
         result['warnings'].append('EPISODE_FOLDER_NOT_ANCHORED_TO_FIXED_OUTBOX')
     else:
         revisions = {}
-        for row in all_items(drive,episodes[0]['id']):
+        for row in all_items(drive,episodes[0]['id'])['files']:
             match = re.fullmatch(r'r(0|[1-9]\d*)',row.get('title',''))
             if match: revisions.setdefault(int(match[1]),[]).append(row)
         if revisions: result['latest_seen_revision'] = max(revisions)

@@ -4,9 +4,20 @@ sys.dont_write_bytecode = True
 import base64, importlib.util, re
 from pathlib import Path
 
+DEFAULT_PAGE_LIMIT = 100
 ALLOWED = {'google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch'}
-FLAGS = ('has_more', 'hasMore', 'incomplete', 'incompleteSearch', 'next_page_token',
-         'nextPageToken', 'next_cursor', 'nextCursor', 'partial', 'truncated')
+INCOMPLETE_FLAGS = ('incomplete', 'incompleteSearch', 'partial', 'truncated')
+FLAGS = ('has_more', 'hasMore', 'next_page_token', 'nextPageToken', 'next_cursor', 'nextCursor') + INCOMPLETE_FLAGS
+
+
+def listing_completeness(value, page_limit):
+    if not isinstance(value, dict) or not isinstance(value.get('files'), list): raise ValueError('LIST_INVALID_ROWS')
+    if type(page_limit) is not int or page_limit <= 0: raise ValueError('INVALID_LIST_PAGE_LIMIT')
+    if len(value['files']) >= page_limit: raise ValueError('LIST_LIMIT_REACHED')
+    if any(value.get(flag) for flag in FLAGS): raise ValueError('LIST_INCOMPLETE')
+    if any(not isinstance(row, dict) for row in value['files']): raise ValueError('LIST_INVALID_ROWS')
+    if 'complete' in value and value['complete'] is not True: raise ValueError('LIST_INCOMPLETE')
+    return 'declared_complete' if value.get('complete') is True else 'below_top_k_no_flags'
 
 
 def app_server():
@@ -34,7 +45,7 @@ class NativeDrive:
             top = props.get('top_k', {})
             # 07c proved this exact schema. A changed/unknown contract needs review.
             if (set(props) != {'url', 'top_k'} or top.get('type') != 'integer'
-                or type(top.get('default')) is not int or top['default'] != 100
+                or type(top.get('default')) is not int or top['default'] != DEFAULT_PAGE_LIMIT
                 or 'Maximum number of items to scan' not in top.get('description', '')):
                 raise ValueError('LIST_SCHEMA_UNVERIFIED')
             self.page_limit = top['default']
@@ -55,12 +66,8 @@ class NativeDrive:
         if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident): raise ValueError('INVALID_FOLDER_ID')
         value = self.tool('google_drive.list_folder', {'url': 'https://drive.google.com/drive/folders/' + ident,
                                                      'top_k': self.page_limit})
-        if not isinstance(value.get('files'), list): raise ValueError('LIST_INVALID_ROWS')
-        if len(value['files']) >= self.page_limit: raise ValueError('LIST_LIMIT_REACHED')
-        if any(value.get(flag) for flag in FLAGS): raise ValueError('LIST_INCOMPLETE')
-        if any(not isinstance(row, dict) for row in value['files']): raise ValueError('LIST_INVALID_ROWS')
-        if value.get('complete') is not True: raise ValueError('LIST_INCOMPLETE')
-        return {**value, 'next_page_token': None}
+        completeness = listing_completeness(value, self.page_limit)
+        return {**value, 'next_page_token': None, 'completeness': completeness}
 
     def metadata(self, ident):
         return self.tool('google_drive.get_file_metadata', {'fileId': ident})

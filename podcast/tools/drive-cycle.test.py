@@ -10,6 +10,56 @@ spec.loader.exec_module(m)
 
 
 class CycleTest(unittest.TestCase):
+    def test_upload_event_listing_uses_shared_completeness_rules(self):
+        spec = importlib.util.spec_from_file_location('route_replay', Path(__file__).with_name('drive-agent-route.test.py'))
+        replay = importlib.util.module_from_spec(spec); spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as tmp:
+            ready, receipt, trace = replay.external_replay(Path(tmp))
+            for event in trace['events']:
+                if event['tool'] == 'google_drive.list_folder':
+                    event['result']['structuredContent'].pop('complete', None)
+            replay.change_trace(receipt, trace)
+            self.assertEqual(m.verify_upload_receipt(ready, receipt)['status'], 'DONE')
+            event = next(e for e in trace['events'] if e['tool'] == 'google_drive.list_folder')
+            page = event['result']['structuredContent']
+            for flag in m.drive_listing.FLAGS:
+                with self.subTest(flag=flag):
+                    page[flag] = True
+                    replay.change_trace(receipt, trace)
+                    with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
+                        m.verify_upload_receipt(ready, receipt)
+                    del page[flag]
+            for complete in (None, False, 1, 'true'):
+                page['complete'] = complete
+                replay.change_trace(receipt, trace)
+                with self.subTest(complete=complete), self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
+                    m.verify_upload_receipt(ready, receipt)
+            page['complete'] = True
+            replay.change_trace(receipt, trace)
+            self.assertEqual(m.verify_upload_receipt(ready, receipt)['status'], 'DONE')
+            page['files'].append(None)
+            replay.change_trace(receipt, trace)
+            with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
+                m.verify_upload_receipt(ready, receipt)
+
+    def test_upload_event_listing_boundaries_and_top_k_pin(self):
+        spec = importlib.util.spec_from_file_location('route_replay', Path(__file__).with_name('drive-agent-route.test.py'))
+        replay = importlib.util.module_from_spec(spec); spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as tmp:
+            ready, receipt, trace = replay.external_replay(Path(tmp))
+            event = next(e for e in trace['events'] if e['tool'] == 'google_drive.list_folder')
+            original = list(event['result']['structuredContent']['files'])
+            for top_k, count, accepted in ((100, 99, True), (100, 100, False), (1000, 100, False), (1000, 99, False)):
+                event['arguments']['top_k'] = top_k
+                event['result']['structuredContent'] = {'files': original + [
+                    {'id': 'irrelevant-'+str(i), 'title': 'other-'+str(i)} for i in range(count-len(original))]}
+                replay.change_trace(receipt, trace)
+                with self.subTest(top_k=top_k, count=count):
+                    if accepted: self.assertEqual(m.verify_upload_receipt(ready, receipt)['status'], 'DONE')
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
+                            m.verify_upload_receipt(ready, receipt)
+
     def test_replay_rejects_changed_bytes_before_upload_and_does_not_reset_intent(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
