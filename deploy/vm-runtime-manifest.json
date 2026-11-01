@@ -799,7 +799,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-candidate-handoff.mjs",
-      "sha256": "033198126cd21c2c35fc4f0f07247f1551690dde7d972802795d6326881ad854"
+      "sha256": "075131feecf45ef5b969cb0bfb0eaca037840ed573962b410d1faa8b5c3e93ed"
     },
     {
       "path": "podcast/tools/lib/drive-native-adapter.py",
@@ -943,7 +943,7 @@
     },
     {
       "path": "podcast/tools/lib/lane-health-watch.mjs",
-      "sha256": "014a18ade29a7d0eb7a4a758983d1ea66b3130827bdb3be379738b283bc45a34"
+      "sha256": "5d5df0629af0eb440c139473c590b7c7631c879566805ac09ace7206e1a650b8"
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",
