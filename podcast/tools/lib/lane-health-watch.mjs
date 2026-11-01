@@ -130,7 +130,7 @@ export function runtimeHistory(podcastDir, lane, today) {
   }
   return [...unique.values()].sort((a, b) => Date.parse(a.finished_at) - Date.parse(b.finished_at))
 }
-function deadlines(podcastDir,episode,date,now){
+function deadlines(podcastDir,episode,date,slot,now){
  const brief=read(path.join(podcastDir,`${episode}/cowork/brief.research.json`))
  const handoff=read(path.join(podcastDir,'.tmp/post-close/cowork-handoff-latest.json'))
  const witness=read(path.join(podcastDir,'.tmp/post-close/latest.json'))
@@ -140,7 +140,7 @@ function deadlines(podcastDir,episode,date,now){
  const rawReady=sameDay&&['READY','RECORDING_DATA_READY_RELEASE_BLOCKED'].includes(witness?.status)
  const delivery=read(path.join(podcastDir,`data/delivery-jobs/${episode}/latest.json`))
  return [
-  {id:'research',hour:'16:30',label:'研究原料',ready:handoff?.episode===episode&&handoff.status==='RESEARCH_INPUT_READY'&&brief?.episode===episode&&brief.air_date===date&&brief.phase==='research'},
+  {id:'research',hour:slot==='fri'?'19:35':'16:30',label:'研究原料',ready:handoff?.episode===episode&&handoff.status==='RESEARCH_INPUT_READY'&&brief?.episode===episode&&brief.air_date===date&&brief.phase==='research'},
   {id:'official-postclose',hour:'18:00',label:'官方盤後原料',enabled:pending||rawReady,ready:rawReady,message:`${episode.toUpperCase()} 到18:00官方盤後原料仍未取齊，請查 postclose 本輪回執。`},
   {id:'recording',hour:'18:30',label:'可錄稿',ready:delivery?.episode===episode&&delivery.status==='DELIVERED'&&Boolean(delivery.recording_version?.url)&&/^[a-f0-9]{64}$/u.test(delivery.recording_version?.projection_sha256??'')},
  ].map(item=>({...item,due:item.enabled!==false&&now>=new Date(`${date}T${item.hour}:00+08:00`)}))
@@ -184,7 +184,7 @@ export async function watchLaneHealth({podcastDir,now=new Date(),notify=notifyHe
   const unknownKey=`${entry.air_date}:${episode}:recording-state`
   if(recording.state==='RECORDING_STATE_BLOCKED') active.set(unknownKey,`${episode.toUpperCase()} 錄音狀態待查，請核對錄音綁定或本人錄完聲明；保留現有稿件。`)
   else recovered.add(unknownKey)
-  for(const due of deadlines(podcastDir,episode,entry.air_date,now)){
+  for(const due of deadlines(podcastDir,episode,entry.air_date,entry.slot_type,now)){
    const key=`${entry.air_date}:${episode}:${due.id}`
    if(!preRecording || due.ready)recovered.add(key)
    else if(due.due)active.set(key,due.message??`${episode.toUpperCase()} 已過 ${due.hour}，${due.label}仍未完成，請查製作卡點。`)

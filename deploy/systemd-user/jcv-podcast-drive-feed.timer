@@ -1,9 +1,10 @@
 [Unit]
-Description=Podcast development Drive feed Wednesday/Friday 15:35 Taipei
+Description=Podcast development Drive feed Wednesday 15:35 / Friday 18:40 Taipei
 
 [Timer]
 Unit=jcv-podcast-drive-feed.service
-OnCalendar=Wed,Fri *-*-* 15:35:00 Asia/Taipei
+OnCalendar=Wed *-*-* 15:35:00 Asia/Taipei
+OnCalendar=Fri *-*-* 18:40:00 Asia/Taipei
 AccuracySec=1s
 Persistent=false
 
