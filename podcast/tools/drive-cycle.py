@@ -142,7 +142,7 @@ def slot_for(now, completed_slots=()):
         raise ValueError('AWARE_CLOCK_REQUIRED')
     local = now.astimezone(TAIPEI)
     slot = {2: 'wed', 4: 'fri'}.get(local.weekday())
-    if not slot or (local.hour, local.minute) < (15, 35):
+    if not slot or (local.hour, local.minute) < ({'wed': (15, 35), 'fri': (18, 40)}[slot]):
         return None
     date = local.date().isoformat()
     return None if f'{date}:{slot}' in completed_slots else (date, slot)

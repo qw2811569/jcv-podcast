@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Poll local readiness from 15:35 through 16:30 Taipei; no Drive/model/lane writes."""
+"""Poll Wednesday 15:35–16:30 / Friday 18:40–19:35 Taipei; no Drive/model/lane writes."""
 import sys
 sys.dont_write_bytecode = True
 import argparse, base64, datetime, json, os, subprocess, time
 from pathlib import Path
 
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
+
+
+def slot_window(air_date, slot):
+    start, cutoff = ('15:35:00', '16:30:00') if slot == 'wed' else ('18:40:00', '19:35:00')
+    return tuple(datetime.datetime.fromisoformat(air_date + 'T' + value).replace(tzinfo=TAIPEI) for value in (start, cutoff))
 
 
 def wait_until_ready(attempt, *, start, deadline, now=time.monotonic, sleep=time.sleep, interval=300):
@@ -38,8 +43,8 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     current = wall_now or datetime.datetime.now(TAIPEI)
     if current.astimezone(TAIPEI).date().isoformat() != args.air_date:
         raise SystemExit('NOT_TARGET_TAIPEI_DAY')
-    start_at = datetime.datetime.fromisoformat(args.air_date + 'T15:35:00').replace(tzinfo=TAIPEI)
-    cutoff = datetime.datetime.fromisoformat(args.air_date + 'T16:30:00').replace(tzinfo=TAIPEI)
+    start_at, cutoff = slot_window(args.air_date, args.slot)
+    cutoff_time = cutoff.strftime('%H:%M:%S')
     clock = now()
     start = clock + (start_at - current).total_seconds()
     deadline = clock + (cutoff - current).total_seconds()
@@ -93,7 +98,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                         data_date = brief.get('data_as_of') or data_date
                         break
                 command[command.index('--data-as-of') + 1] = data_date
-            # If collection crosses 16:30, release its available originals immediately.
+            # If collection crosses the slot cutoff, release its available originals immediately.
             if index == 1 and (final or now() >= deadline):
                 command.append('--deadline-reached')
             try:
@@ -145,7 +150,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         print(json.dumps(stopped), flush=True)
         raise
     if result is None:
-        stopped = {**last, 'status': 'STOPPED', 'reason': '16:30 Taipei cutoff; no research originals', 'run': str(run)}
+        stopped = {**last, 'status': 'STOPPED', 'reason': cutoff_time[:5] + ' Taipei cutoff; no research originals', 'run': str(run)}
         save_stop(stopped)
         print(json.dumps(stopped), flush=True)
         return 3

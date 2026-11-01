@@ -25,7 +25,7 @@ systemctl --user cat jcv-podcast-drive-feed.service
 
 Codex-44 候選 installer 只讀 Git object 的16筆必要檔（原15筆＋previous-friday.mjs；現用15檔未重釘版，待Claude裁定）；來源worktree的dirty bytes不會被帶入。輸出`source-manifest.json`（release SHA、每筆bytes/SHA）與`SHA256SUMS`；檔案0444／目錄0555。unit固定SHA256SUMS的SHA，先核hash清單本身，再`sha256sum --strict --check`全部檔案；不符由systemd停止，尚未執行Drive／model／state。既有pin漂移不覆寫。unit輸出路徑也不覆寫。manifest／unit候選一併存B段收據及回退包。
 
-state/lock=`~/.local/state/jcv-podcast/drive-feed/state`，runs=`~/.local/state/jcv-podcast/drive-feed/runs`。週三五15:35 Asia/Taipei、Persistent=false、22500秒上限／MemoryMax4G／CPU100%／Tasks256；confirmed休市及非slot留no-op。只保留現用與回退pin，保留規則見`docs/runbooks/podcast-storage-retirement.md`。
+state/lock=`~/.local/state/jcv-podcast/drive-feed/state`，runs=`~/.local/state/jcv-podcast/drive-feed/runs`。週三15:35／週五18:40 Asia/Taipei、Persistent=false、22500秒上限／MemoryMax4G／CPU100%／Tasks256；confirmed休市及非slot留no-op。只保留現用與回退pin，保留規則見`docs/runbooks/podcast-storage-retirement.md`。
 
 ## 週日一次 EP68 重放（B 段；A 禁止真上傳）
 

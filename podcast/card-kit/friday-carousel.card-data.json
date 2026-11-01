@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "episode": "EP998",
+  "friday_carousel_variant": "core4",
+  "draft": true,
+  "canonical_frozen_calls_sha256": null,
+  "generated_from": {
+    "research-mainline-trading-calendar-2026-10-02.json": "f239fbe9b94b65f503ea8cb880f85d34ee70547535012ad86e6ee1cb38e13e94"
+  },
+  "q1_research_issuance": {
+    "state": "MISSED_ISSUANCE",
+    "research_conclusion": {
+      "kind": "CASH",
+      "mutually_signed": false
+    }
+  },
+  "hybrid_selection_authority": {
+    "contract_version": "research-q1-scanner-q234-v2",
+    "copy_bindings": {
+      "cover_kicker": {
+        "metric": "both_markets_advancing_share_pct",
+        "value": 41.6
+      },
+      "cover_non_q1_count": {
+        "metric": "hybrid_roster_non_q1_count",
+        "value": 3
+      },
+      "cover_q1_count": {
+        "metric": "hybrid_roster_q1_count",
+        "value": 0
+      }
+    }
+  },
+  "dates": {
+    "drafted_at": "2026-10-02T11:00:00.000Z",
+    "price_start": "2026-09-24",
+    "actual_start": "2026-09-29",
+    "as_of": "2026-10-02",
+    "selection_slot_date": "2026-10-02",
+    "prediction_start": "2026-10-05",
+    "prediction_end": "2026-10-08",
+    "prediction_sessions": [
+      "2026-10-05",
+      "2026-10-06",
+      "2026-10-07",
+      "2026-10-08"
+    ],
+    "prediction_calendar_note": "合成測試：4 個交易日"
+  },
+  "score": {
+    "source_episode": "EP996",
+    "items": [
+      {
+        "stock": "9811 合成子",
+        "slot": "值得埋伏",
+        "verdict": "大中",
+        "published_return_pct": 23.41,
+        "excess_pp": null,
+        "return_basis": "first_trading_day_open_to_last_trading_day_close_total_return"
+      },
+      {
+        "stock": "9821 合成丑",
+        "slot": "已發動 · 追高別上",
+        "verdict": "中",
+        "published_return_pct": -6.7686,
+        "excess_pp": -8.5644,
+        "return_basis": "previous_close_to_friday_close_total_return"
+      },
+      {
+        "stock": "9831 合成寅",
+        "slot": "雙賣，流出要避",
+        "verdict": "失準",
+        "published_return_pct": 4.05,
+        "excess_pp": 0.95,
+        "return_basis": "previous_close_to_friday_close_total_return"
+      },
+      {
+        "stock": "9841 合成卯",
+        "slot": "看戲別當佈局",
+        "verdict": "平手",
+        "published_return_pct": 0.04,
+        "excess_pp": -0.04,
+        "return_basis": "previous_close_to_friday_close_total_return"
+      }
+    ]
+  },
+  "ranking": [
+    {
+      "code": "9921",
+      "name": "合成乙",
+      "quadrant": 2,
+      "status": "新訊號",
+      "market": "上櫃",
+      "industry": "合成產業",
+      "foreign_lots": 12345.6,
+      "trust_lots": 880.2,
+      "adjusted_return_pct": 21.04
+    },
+    {
+      "code": "9931",
+      "name": "合成丙",
+      "quadrant": 3,
+      "status": "流出要避",
+      "market": "上市",
+      "industry": "合成產業",
+      "foreign_lots": -4321,
+      "trust_lots": -120.5,
+      "adjusted_return_pct": -0.04
+    },
+    {
+      "code": "9941",
+      "name": "合成丁-KY",
+      "quadrant": 4,
+      "status": "看戲別當佈局",
+      "market": "上市",
+      "industry": "合成產業",
+      "foreign_lots": 1500,
+      "trust_lots": -1499.5,
+      "adjusted_return_pct": 0
+    }
+  ],
+  "q4_disclosure": {
+    "card_copy": "④ 歷史 7 筆：3 中、1 平手、3 失準。"
+  },
+  "series": "下週族群表態",
+  "cover": {
+    "disclaimer": "觀念分享 · 非投資建議",
+    "subtitle": "下週 3 檔"
+  },
+  "render_options": {
+    "revealWindows": {
+      "evaluation": {
+        "start": "2026-09-29",
+        "end": "2026-10-02"
+      },
+      "price": {
+        "start": "2026-09-24",
+        "end": "2026-10-02"
+      }
+    },
+    "closedDayNames": {},
+    "revealCorrection": null
+  }
+}

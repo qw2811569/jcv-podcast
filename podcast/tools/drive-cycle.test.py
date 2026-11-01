@@ -105,7 +105,10 @@ class CycleTest(unittest.TestCase):
         self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI)), ('2026-11-04', 'wed'))
         self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI), {'2026-11-04:wed'}))
         self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 5, 15, 35, tzinfo=m.TAIPEI)))
-        self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 15, 35, tzinfo=m.TAIPEI)), ('2026-11-06', 'fri'))
+        self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 6, 15, 35, tzinfo=m.TAIPEI)))
+        self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 6, 18, 39, tzinfo=m.TAIPEI)))
+        self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 18, 40, tzinfo=m.TAIPEI)), ('2026-11-06', 'fri'))
+        self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 10, 40, tzinfo=datetime.timezone.utc)), ('2026-11-06', 'fri'))
 
     def test_confirmed_market_closure_is_a_durable_noop_without_preparation(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -156,7 +159,7 @@ class CycleTest(unittest.TestCase):
     def test_zero_research_or_unknown_upload_stops_without_repeating(self):
         with tempfile.TemporaryDirectory() as tmp:
             calls = []
-            now = datetime.datetime(2026, 11, 6, 16, 30, tzinfo=m.TAIPEI)
+            now = datetime.datetime(2026, 11, 6, 19, 35, tzinfo=m.TAIPEI)
             prepare = lambda *_: calls.append('prepare') or {'status': 'STOPPED', 'reason': 'no research originals'}
             upload = lambda *_: calls.append('upload')
             self.assertEqual(m.execute_slot(now, Path(tmp), prepare, upload)['status'], 'STOPPED')
@@ -194,10 +197,11 @@ class CycleTest(unittest.TestCase):
 
     def test_development_units_schedule_and_bound_the_existing_feed_cli(self):
         units = Path(m.__file__).resolve().parents[2] / 'deploy/systemd-user'
-        service, timer = configparser.ConfigParser(interpolation=None, strict=False), configparser.ConfigParser()
+        service, timer = configparser.ConfigParser(interpolation=None, strict=False), configparser.ConfigParser(strict=False)
         service.read(units / 'jcv-podcast-drive-feed.service')
         timer.read(units / 'jcv-podcast-drive-feed.timer')
-        self.assertEqual(timer['Timer']['OnCalendar'], 'Wed,Fri *-*-* 15:35:00 Asia/Taipei')
+        self.assertIn('OnCalendar=Wed *-*-* 15:35:00 Asia/Taipei', (units / 'jcv-podcast-drive-feed.timer').read_text())
+        self.assertIn('OnCalendar=Fri *-*-* 18:40:00 Asia/Taipei', (units / 'jcv-podcast-drive-feed.timer').read_text())
         self.assertEqual(timer['Timer']['Persistent'], 'false')
         self.assertEqual(timer['Timer']['Unit'], 'jcv-podcast-drive-feed.service')
         command = service['Service']['ExecStart']

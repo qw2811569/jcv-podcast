@@ -1,0 +1,27 @@
+# Codex-70：寫稿端主導八項核對（2026-11-01）
+
+基準 `release/p3-drive-flow-v3@f3dbf503b3cc080766c6a4600a8ec4838894c1c7`。shared-context revision118／SHA 9c2c8e316f97789cda9414a831f2f752fa77869701f35a9241de361eb16defa6 PASS；開發機 jcv-code-dev。新分工原件：Drive `1QiIXgT5Tx_ueTInJcZH3dYF0KWEpiKK_`、封面負件 `1yn-o28t2fZ2pZZWpt9hzf-AB3lWX148V`，均已完整唯讀。開發／正式／內容／發布分別驗收；本票只交 source draft PR 及素材。
+
+| 項 | 既有對應物與本票結果 |
+|---|---|
+| 1 模板／字型 | 沿 `tools/lib/weekly-taiwan-watch-render.mjs`、`friday-carousel-presentation.mjs`、`vendor/fonts/SOURCE.json`，以薄出口 `tools/build-card-kit.mjs` 建 `podcast/card-kit/`。來源原件明定週五三組＝兩事件組＋誰先表態；不是另造第四系列。三 HTML、三合成 card-data、schema、guard、五 TTF／四 OFL 同層，字型全用相對路徑；不發布合成資料。Drive 上傳與逐檔 SHA 另見本票 `.tmp/codex70/` 收據。 |
+| 2 週五誰先表態原料 | `854d421a`（#74）的 `lib/drive-session/formal-reader.py:CARD_ROOTS` 與 `card-materials.mjs:SLOT_ORIGINALS` 已包含當集 biaotai-scan、前集 published/frozen-calls／forecast-contracts、當集 reveal-scan-contract／reveal-daily／verdicts.computed；既有 card-materials tests 逐項驗證，不重做搬運。只補 START-HERE 原料索引；缺料沿原 gaps，不把試算宣稱正式結算。封面欄位由 kit guard/schema/checker 強制，與 EP66 基準逐項對照；EP68 v4 漏件不降低後續門檻。 |
+| 3 EP68 卡④ | `ALREADY_RECORDED`。2026-11-01(Sun)19:13:26+08 唯讀原件：4979 華星光③、6805 富世達④、2355 敬鵬④；published/frozen/contract 的觀察窗全為2026-11-02(Mon)～2026-11-06(Fri)，reveal_episode=EP70。forecast-contracts SHA `ef50ac3c4f4c631b9f7c34f997ce8e44ca0a906a4fe41e8eeb9872a004abefd7` 與 Codex-60 完全相符。未改正式名單。 |
+| 4 圖卡收件 | `NO_CHANGE_NEEDED`：`receive-drive-drafts.py:10` 的 NAMES 只列三份稿；`discover-drive-deliveries.py:_discover` 只選 episode 直下 rN，忽略獨立 cards 子樹；`run-drive-receive-tick.py` 選擇依三稿 complete/readable pair，無 PNG gate。新增 fixture `discover-drive-deliveries.test.py:test_card_data_and_readme_without_png_do_not_fail_complete_draft_receiving`：cards/r0 只有 README/card-data，三稿仍 complete，notionWrites=0。現有流程不把 cards 當稿件輪次，也未新增自動 PNG 收件功能。 |
+| 5 market-narrative | 既有 `e6f2a2ee` 已固定 folder ID，uploader 在 generated note 預填當週最新週評原檔名／一句主命題；缺件列 gap。此次 START-HERE/brief 明寫2026-11-02(Mon)起 `inbox/market-narrative/`、固定 ID `14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz` 及可開啟連結，不以名稱解析。最近兩集實錄的 pointer/selection/SHA 流程原樣保留。 |
+| 6 週五18:40 | 既有 `drive-cycle.py:slot_for`、`wait-drive-session.py:main` 與 `deploy/systemd-user/jcv-podcast-drive-feed.timer` 一起改。週三15:35–16:30不變；週五18:40起，沿同樣55分鐘等待政策到19:35，不拿舊16:30讓晚間呼叫立即逾期。slot 18:39/18:40與UTC邊界測試；漏日不補、同slot不重送原保留。已讀回開發機 effective timer 仍為 `Wed,Fri 15:35`，本票不安裝／reload／啟用；Claude 審後與 feed 重釘一起排。 |
+| 7 Notion | 正式 config=claude-app，2026-11-01(Sun)19:23:22+08 讀回 author/delivery 的本輪 `SKIPPED / CLAUDE_APP_RECORDING_WRITER`；兩個 job 都在開 client 前返回。開發機僅 feed／一次性 Drive trial 兩個 timer，source 禁 Notion，皆無 author/delivery 自動 timer。本機主樹 config 是 temporary-development-vm、未設 claude-app，不能冒稱全域模式已切換。手動 legacy CLI `sync-staged-recording-notion.mjs`、`sync-transcript-to-notion.mjs` 仍可被明示呼叫，不是權限隔離；本票未跑。其他 Notion writer：`publish-review-index-to-notion.mjs --write` 寫「待審清單」、`publish-voice-criteria-to-notion.mjs --write` 寫審稿準則頁（經 `lib/review-projection.mjs:projectPage`）。`sync-notion-calls-db.mjs` 實際只輸出表格/JSON/CSV，沒有 Notion API 寫入，`monthly-performance.mjs` 呼叫的也是 --json。列交 Claude 確認，未改。 |
+| 8 舊承諾 | 見下表；只審完成度，未改 method/、未重答議題。 |
+
+| 10/30 承諾 | 實際完成度／出處 |
+|---|---|
+| 寫稿端自抓官方數字 | DONE（source）：`34aefbf26`，`podcast/editorial-method.md:141`；限三官方 JSON、來源標記、不可覆蓋凍結包與雙證。 |
+| 下筆前先寫三行 | DONE：同 commit，`editorial-method.md:131–141`。 |
+| START-HERE 預填週評主命題 | DONE（source 路徑）：`e6f2a2ee`，`deploy/briefs/podcast-drive-feed.md:13` 由 uploader 讀當週週評並填原檔名與一句主命題；缺則 gap。尚不代表11/2後的自然 packet 已完成或已讀到新排程產物。 |
+| T86 當週金額前十名 | NOT_DONE（自動備料）：`34aefbf26` 在 `editorial-method.md:139` 已寫研究步驟，但 feed/reader/builder 沒有預算外資與投信逐檔買賣超金額四張 Top10 的實作或本週產物證據；不能用規則文字代替計算完成。 |
+| 收稿窗延到21:00 | DONE（source 且正式既有）：`d447511c`，`deploy/drive-candidate-runtime.production.json:15` end=21:00，timer 14..20每5分鐘，最後20:55；正式 effective timer 已唯讀核對。 |
+| Skill 當場問本人 | DONE（source）：`34aefbf26`，`podcast/skills/desktop-writer/SKILL.md:87`；不是宣稱本人 app 已安裝此版。 |
+
+codebase-memory 先查 `jcv-podcast-tools-release-v3`，索引 generation=2026-10-30T22:35:53Z。coverage 顯示 feed 檔 metadata_changed、tests/fixtures 有 excluded 範圍，因此所有結論回到本票基準 Git 原碼／具名測試查核；沒有把舊索引當最新 release 全覆蓋。
+
+本票全程正式機唯讀；無部署、timer mutation、Notion write、method/ write、token 直接讀取或 force push。原件、focused log、正式 operator transport 及 Drive raw readback 留本機 `.tmp/codex70/`。程式變更影響的是開發 feed 安裝包；收件／正式 runtime source 未改。Claude 審 draft 並決定後續部署／重釘，T86 自動產物另列待辦，不由本票冒稱補完。
