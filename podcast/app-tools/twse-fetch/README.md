@@ -1,10 +1,10 @@
-# twse-fetch 1.0.1
+# twse-fetch 1.0.2
 
 輸入含頭尾的日期區間，抓官方盤後資料、列日期／錯誤與逐檔金額前十。Python 3.9+ 標準函式庫（台北固定 +08:00，不依賴 tzdata），無 requirements、無安裝；app 能力依 dev-channel/app-capabilities.md 的 Python 3.13／python3 -I 實測。程式不碰 Drive、Notion、密鑰，不呼叫其他程式或模型。
 
 ```bash
-python3 -I twse-fetch-v1.0.1.py --start 2026-10-27 --end 2026-10-30 --stocks 2330,2317 --out result.json
-python3 -I twse-fetch-v1.0.1.py --start 2026-10-30 --end 2026-10-30 --mirror-dir /PATH/TO/downloaded/twse --raw-dir raw --out result.json
+python3 -I twse-fetch-v1.0.2.py --start 2026-10-27 --end 2026-10-30 --stocks 2330,2317 --out result.json
+python3 -I twse-fetch-v1.0.2.py --start 2026-10-30 --end 2026-10-30 --mirror-dir /PATH/TO/downloaded/twse --raw-dir raw --out result.json
 ```
 
 `--stocks` 是 STOCK_DAY 的上市代碼清單，預設2330；不是全市場股票列表。`--mirror-dir` 直接放 `T86-YYYYMMDD.json` 及同名 `.meta.json`，需事先自行下載；工具只讀本機目錄，優先核 SHA、bytes、source_endpoint、fetched_at，錯誤／損壞就 null，不改走另一份資料來掩蓋錯誤。未有鏡像才直接抓官方。
@@ -33,13 +33,13 @@ Python 可攜版是上列同端點／同欄名／同單位的有界移植，不�
 
 ## v1.0.1 改動與可攜日曆
 
-下載 `twse-fetch-v1.0.1.py` 與 `trading-calendar-2026-v1.0.1.json` 放同一目錄，README另存 `README-v1.0.1.md`，舊版不覆蓋。日曆由repo既有 `parseResearchMainlineTradingCalendar`、`isResearchMainlineTradingDay` 與 `confirmedDualMarketClosure` 透過 `blocked-data-calendar.mjs calendar-profile` 產生，原官方bytes在離線fixture核hash與整份投影相同；沒有第二套假日／颱風判斷。profile目前只涵蓋2026年，日曆或臨時休市有變就由開發端重產新版本檔名再交付。可用 `--calendar-file /PATH/TO/profile.json` 指定已核的新profile；不從API空值推論休市。
+下載 `twse-fetch-v1.0.2.py` 與 `trading-calendar-2026-v1.0.1.json` 放同一目錄，README另存 `README-v1.0.2.md`，舊版不覆蓋。日曆由repo既有 `parseResearchMainlineTradingCalendar`、`isResearchMainlineTradingDay` 與 `confirmedDualMarketClosure` 透過 `blocked-data-calendar.mjs calendar-profile` 產生，原官方bytes在離線fixture核hash與整份投影相同；沒有第二套假日／颱風判斷。profile目前只涵蓋2026年，日曆或臨時休市有變就由開發端重產新版本檔名再交付。可用 `--calendar-file /PATH/TO/profile.json` 指定已核的新profile；不從API空值推論休市。
 
 回應只有text/html或小於64KB才掃WAF字串，避免大JSON合法文字誤判；HTTPException與Content-Length不足按同一3-attempt上限重試，WAF仍終止該次抓取。壞JSON頂層回null附原文，不使整次崩潰。漲跌符號只認移除HTML後精確的+／-，其餘點數null且INVALID_OFFICIAL_SIGN；零也不猜符號。T86仍只讀參數指定的本機鏡像，工具不接Drive。
 
 已讀app的 `ANS-20261101-twse-fetch-app-check.md`：app對MI_INDEX的WAF與Content-Length截斷皆屬真缺口。v1.0.1已補截斷偵測／重試；MI_INDEX鏡像是另單 `TOOL-20261101-twse-fetch-mirror-mi`，本版不宣稱解決app端MI_INDEX被擋或能產Top10。工具對WAF不換UA／網域；UA保持誠實識別。
 
-版本：1.0.1；來源 commit：cb1b18b693452f9e7e85ed8a76c5906568d88882（含r2 source與已合最新release）；v1.0.0 bytes保持不變。
+版本：1.0.2；來源 commit：4ad759d678de7390693727b13b2580c9645f5afc（含r4 source）；v1.0.0 bytes保持不變。
 
 檔案SHA256（README自身SHA列在同批answers回單，避免自我雜湊循環）：
 
@@ -51,7 +51,7 @@ Python 可攜版是上列同端點／同欄名／同單位的有界移植，不�
 | `evidence/release-assets.json` | `91171899210c145af0ce0054fa8aa6e5a6d419f5524d28766f0a9a7925d7019a` |
 | `trading-calendar-2026-v1.0.1.json` | `04f7267c6947e4849109e46dede2bda96acf8a724fad5756713ef7a69f995a74` |
 | `twse-fetch-v1.0.0.py` | `737c607c7d1fad06f157ff5a466744b79e72628751b0a9d3f4d0350a6439b37e` |
-| `twse-fetch-v1.0.1.py` | `50898112e0fa335cb44dbdf03ef611343964f1f40d60167058d30b49eb53ab02` |
+| `twse-fetch-v1.0.2.py` | `cbeb78dd8934d89f8b5337601952fac0bfe4226b3b6108e3f6612c82d69d5783` |
 
 Release資產（僅存在GitHub Release）：
 
@@ -63,3 +63,7 @@ Release資產（僅存在GitHub Release）：
 | `r2-20261027-20261030.json.gz` | 7753510 | `1af19e27023beea7329d744387a9e1b69c3ae99952a7bc40c63367a5eca2adfb` |
 | `r2-official-raw.tar.gz` | 4529765 | `77162e97a4a806541c0d86432a8fe73506f326ee2669af8bb7d4dc4cfe37c3ff` |
 | `SHA256SUMS` | 270 | `e5a8419f2f41dec1b58a0074de84cef7f8408f236b9a434037a0a83c1d00bd0f` |
+
+## v1.0.2 改動
+
+T86鏡像的.meta.json頂層必須是JSON object；array、null、數字、字串與boolean一律data=null、error=MIRROR_META_NOT_OBJECT，不崩潰、不回退網路。v1.0.0與v1.0.1的程式／版本README保持原bytes。日曆仍使用同一份trading-calendar-2026-v1.0.1.json，不另算休市。README自身SHA由同批ANS列出；其餘配套檔案SHA見上表。

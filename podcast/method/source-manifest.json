@@ -96,8 +96,8 @@
   "note": "Repo/CI review pins shell and canonical method separately. Header SHA covers body; feed raw SHA covers full file. App reads header values and does not compute hashes. Rule edits do not require repackaging the shell. Lane-1 delivery.json remains an author declaration, not a byte receipt; R075 card roster/editorial distinction and all release delivery/card-material rules are preserved in method.",
   "method_version": "0.8.4",
   "method_sha256": {
-    "app-card-rules.md": "f539cdb26265839533ccb19f95801586e8011623868a6df205a41cefd707c26a",
-    "app-writing-rules.md": "75d02c0deabb7d5c476be09dc2658c814de21aaab9163429f79657536320a9fb",
-    "delivery-contract.md": "28d2489ecb6a7b6d4909f85e42f93236d4c23059e413114facc80ad5b09a2bce"
+    "app-card-rules.md": "18d5a8584aff3483b4b5457a070de7900e2f251b4c41d889e53dea397d8e2e52",
+    "app-writing-rules.md": "056da7dbf8aac82259b9dd84f819d08e1e25b032197be264fb99fbe0410289ee",
+    "delivery-contract.md": "c9275a48179841a29fcb73c26967f54777bb42d8ab22fe753f9bb80c1e779386"
   }
 }

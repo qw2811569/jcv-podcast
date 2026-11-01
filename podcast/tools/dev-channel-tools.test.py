@@ -513,5 +513,15 @@ class Fixtures(unittest.TestCase):
         runbook=(ROOT/'deploy/blocked-data-mirror.md').read_text()
         self.assertIn('squash',runbook);self.assertIn('Mon..Fri',runbook)
 
+    def test_unknown_upload_keeps_pending_and_never_relaunches(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);cache=root/'data-cache';cache.mkdir();(cache/'new.pdf').write_bytes(b'%PDF-new')
+            batch=root/'batches/unknown';batch.mkdir(parents=True)
+            with patch('subprocess.run',return_value=subprocess.CompletedProcess([],1)) as launch:
+                with self.assertRaisesRegex(ValueError,'UPLOAD_UNKNOWN'):mirror.upload(root,batch)
+                self.assertIn('new.pdf',mirror.load_state(root/'state/uploads.json')['pending'])
+                with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_UPLOAD'):mirror.upload(root,batch)
+            self.assertEqual(launch.call_count,1)
+
 
 if __name__=='__main__':unittest.main()
