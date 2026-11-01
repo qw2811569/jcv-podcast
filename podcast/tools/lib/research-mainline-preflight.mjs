@@ -81,9 +81,10 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
     return { status: 'INPUT_BLOCKED', episode, target_date: local.date,
       error: `週五 ${local.date} 已到 16:30，但 registry active=${episode} 的日期／型別仍是 ${row.air_date}/${row.slot_type}；請先核對本日 exact 集號，不得靜默略過研究主線。` }
   }
+  const pastFridayDeadline = row.slot_type === 'fri' && row.air_date < local.date
   let route
   try { route = row.slot_type === 'fri' ? readFridayReleaseRoute({ podcastDir: root, episode, registry,
-    required: issuanceDue || row.air_date < local.date }) : null }
+    required: issuanceDue || pastFridayDeadline }) : null }
   catch (error) { return { status: 'INPUT_BLOCKED', episode, error: error.message } }
   let index
   try {
@@ -127,7 +128,6 @@ export function inspectResearchMainlinePreflight({ podcastDir, now = new Date(),
       entry?.slot_type === 'fri' && entry.air_date === expectedNext) ?? []
     : null
   const matching = index.entries.filter(entry => entry.episode === episode)
-  const pastFridayDeadline = row.slot_type === 'fri' && row.air_date < local.date
   if (issuanceDue || pastFridayDeadline) {
     if (matching.length > 1) return { status: 'INPUT_BLOCKED', episode, error: '同集研究主線 index 重複登記' }
     if (matching.length === 1 && route?.route !== APP_ROUTE) {
