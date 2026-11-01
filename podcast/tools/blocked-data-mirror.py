@@ -120,7 +120,7 @@ def pending_uploads(root):
     for receipt_path in (root/'batches').glob('*/upload-receipt.json'):
         manifest=load_state(receipt_path.with_name('manifest.json'))
         receipt=load_state(receipt_path)
-        if manifest.get('files') and validate_upload(receipt,manifest['files']):
+        if manifest.get('files') and validate_upload(receipt,manifest['files'],state.setdefault('gaps',[])):
             for row in manifest['files']:state['done'][row['relative_path']]=row
     for file in sorted((root/'data-cache').rglob('*')):
         if not file.is_file() or file.name.endswith('.tmp'):continue
@@ -135,6 +135,34 @@ def pending_uploads(root):
         else:state['pending'][relative]=row
     save(path,state)
     return state
+
+
+def seed_upload_state(root, receipts):
+    """Adopt explicitly supplied raw readbacks, including pre-MIME r1/r2 receipts."""
+    verified={}
+    for receipt_path in receipts:
+        receipt=load_state(receipt_path)
+        if receipt.get('status') not in ('DONE','VERIFIED_RAW_SHA','RAW_SHA_BYTES_PARENT_MIME_VERIFIED'):
+            raise ValueError('SEED_REQUIRES_VERIFIED_READBACK')
+        for row in receipt.get('files',[]):
+            relative=row['relative_path'];file=root/'data-cache'/relative
+            if file.is_symlink() or not file.resolve().is_relative_to((root/'data-cache').resolve()):
+                raise ValueError('MANIFEST_PATH_ESCAPE')
+            raw=file.read_bytes();sha=digest(raw)
+            readback=row.get('readback_sha256')
+            if receipt['status']=='RAW_SHA_BYTES_PARENT_MIME_VERIFIED':readback=row.get('sha256')
+            if (readback!=sha or row.get('sha256',sha)!=sha or
+                row.get('bytes')!=len(raw) or not row.get('file_id') or not row.get('parent_id')):
+                raise ValueError('SEED_READBACK_MISMATCH: '+relative)
+            verified[relative]={'relative_path':relative,'local_path':str(file.resolve()),
+                'sha256':sha,'bytes':len(raw),'mime':mime_for(relative),
+                'valid_original':'.meta' not in file.name,'seed_receipt':str(receipt_path),
+                'file_id':row['file_id'],'parent_id':row['parent_id']}
+    state=load_state(root/'state/uploads.json')
+    state.setdefault('done',{}).update(verified);state.setdefault('pending',{})
+    save(root/'state/uploads.json',state)
+    state=pending_uploads(root)
+    return {'status':'SEEDED','verified_files':len(verified),'pending':len(state['pending'])}
 
 
 def acknowledge_upload(root, files, receipt):
@@ -152,14 +180,23 @@ def final_failure(root, relative, meta, error):
     path=root/'data-cache'/(relative+'.meta.json')
     if path.exists():
         previous=load_state(path)
-        if previous.get('status')=='final_failure':return
-        raise ValueError('FINAL_FAILURE_COLLIDES_WITH_EXISTING_META')
+        if (previous.get('status')=='final_failure' and
+            stable_receipt(previous.get('event'))==stable_receipt(meta.get('event'))):return True
+        return False
     previous=load_state(root/'state/failures'/(relative+'.meta.json'))
     value=without_list_sha({**previous,**meta})
     value.update(status='final_failure',error=error,bytes=None,sha256=None)
     value.setdefault('fetched_at',market.timestamp());value.setdefault('http_status',None)
     save(path,value)
     pending_uploads(root)
+    return True
+
+
+def pdf_failure_relative(event, name):
+    identity=[event.get('event_id'),event['end_date'],event.get('time')]
+    suffix=digest(json.dumps(identity,ensure_ascii=False).encode())
+    file=Path(name or 'presentation-unavailable.pdf')
+    return f'mops/{event["end_date"]}/{event["stock_id"]}-{file.stem}-event-{suffix}{file.suffix}'
 
 
 def pdf_state_path(root,event,name):
@@ -234,7 +271,10 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
         if len(new_files)>before: pending.append(result)
     def failure(relative,raw,meta,error,status='pending'):
         record(root/'state/failures',relative,raw,without_list_sha({**meta,'status':status}),error)
-        if status=='final_failure':final_failure(root,relative,meta,error)
+        if status=='final_failure' and not final_failure(root,relative,meta,error):
+            gaps.append({'source':'FINAL_FAILURE','file':relative,'error':'FINAL_FAILURE_COLLISION','status':'pending'})
+            return False
+        return True
     # A missed final slot is closed on the next weekday run, including Monday.
     for prior_retry in (root/'state').glob('T86-????-??-??-pending.json'):
         prior=load_state(prior_retry);prior_day=prior_retry.name[4:14]
@@ -242,7 +282,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
         if prior.get('status')=='pending' and now>cutoff and not manual_date:
             relative='twse/T86-'+prior_day.replace('-','')+'.json'
             meta=load_state(root/'state/failures'/(relative+'.meta.json'))
-            failure(relative,None,meta,prior['error'],'final_failure')
+            if not failure(relative,None,meta,prior['error'],'final_failure'):continue
             save(prior_retry,{**prior,'status':'final_failure','finalized_at':now.isoformat()})
     calendar_raw,calendar_meta=transport.fetch(CALENDAR)
     calendar_file=root/'inputs'/('holidaySchedule-'+now.date().isoformat()+'.json')
@@ -267,8 +307,8 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
         if error:
             updated=failure_state(retry,now,state,error)
             final=not manual_date and (now.hour,now.minute)>=(20,40)
-            failure(relative,raw,meta,error,'final_failure' if final else 'pending')
-            if final:save(retry,{**updated,'status':'final_failure','finalized_at':now.isoformat()})
+            recorded=failure(relative,raw,meta,error,'final_failure' if final else 'pending')
+            if final and recorded:save(retry,{**updated,'status':'final_failure','finalized_at':now.isoformat()})
             gaps.append({'source':'T86','error':error})
         else:
             success(relative,raw,meta)
@@ -346,6 +386,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
             legacy=load_state(root/'state'/('pdf-'+key+'.json'))
             if not state and legacy:state=legacy
             relative=f'mops/{event["end_date"]}/{event["stock_id"]}-'+(name or 'presentation-unavailable.pdf')
+            failed_relative=pdf_failure_relative(event,name)
             provenance={'source_endpoint':MOPS,'event':event,**{k:v for k,v in item.items() if k!='event'},
                         'universe_sources':[universe_source],'data_date':event['end_date'],'date_label':market.label(event['end_date']),
                         'target_at':(start+dt.timedelta(hours=2)).isoformat(),'deadline_at':deadline.isoformat(),
@@ -365,24 +406,27 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
                         save(done,{**state,'provenance_upgraded':str(version.relative_to(cache))})
                 continue
             if state.get('status')=='final_failure':
-                final_failure(root,relative,provenance,state.get('error') or 'PRESENTATION_NOT_AVAILABLE_WITHIN_48H')
+                if not final_failure(root,failed_relative,provenance,state.get('error') or 'PRESENTATION_NOT_AVAILABLE_WITHIN_48H'):
+                    gaps.append({'source':'FINAL_FAILURE','file':failed_relative,'error':'FINAL_FAILURE_COLLISION','status':'pending'})
+                    save(done,{**state,'status':'pending','error':'FINAL_FAILURE_COLLISION'})
                 continue
-            if now>=deadline:
-                error=state.get('error') or 'PRESENTATION_NOT_AVAILABLE_WITHIN_48H'
-                failure(relative,None,provenance,error,'final_failure')
-                save(done,{**state,'status':'final_failure','finalized_at':now.isoformat(),'error':error})
-                gaps.append({'source':'MOPS_PDF','file':name,'error':error,'status':'final_failure'});continue
-            if not due(state,now):continue
+            # First slot after 48h still attempts the known PDF once (e.g. Monday).
+            expired=now>=deadline
+            if not expired and not due(state,now):continue
             if name is None:
                 error='OFFICIAL_PRESENTATION_FILENAME_PENDING'
-                failure_state(done,now,state,error,deadline);failure(relative,None,provenance,error)
+                updated=failure_state(done,now,state,error,deadline)
+                recorded=failure(failed_relative,None,provenance,error,'final_failure' if expired else 'pending')
+                if expired and recorded:save(done,{**updated,'status':'final_failure','finalized_at':now.isoformat()})
                 gaps.append({'source':'MOPS_PDF','file':None,'error':error});continue
             form={'step':'9','filePath':'/home/html/nas/STR/','fileName':name,'functionName':'t100sb02_1'}
             raw,meta=transport.fetch(MOPS,form);error=meta.get('error')
             if not error and (not raw or not raw.startswith(b'%PDF-')):error='NOT_PDF: '+(raw or b'').decode('utf-8',errors='replace')
             meta.update(provenance)
             if error:
-                failure_state(done,now,state,error,deadline);failure(relative,raw,meta,error)
+                updated=failure_state(done,now,state,error,deadline)
+                recorded=failure(failed_relative,raw,meta,error,'final_failure' if expired else 'pending')
+                if expired and recorded:save(done,{**updated,'status':'final_failure','finalized_at':now.isoformat()})
                 gaps.append({'source':'MOPS_PDF','file':name,'error':error})
             else:
                 success(relative,raw,meta)
@@ -392,7 +436,16 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
             'universe_sources':sorted(universe_paths.values()),'company_ids':sorted(ids)}
 
 
-def validate_upload(value, files):
+def legacy_mime(value, files):
+    return any(not source.get('mime') for source in files) or (
+        value.get('status')=='DONE' and any(not row.get('mime_type') for row in value.get('files',[])))
+
+
+def validate_upload(value, files, gaps=None):
+    if legacy_mime(value,files):
+        gap={'source':'UPLOAD_READBACK','error':'LEGACY_MANIFEST_MIME_MISSING'}
+        if gaps is not None and gap not in gaps:gaps.append(gap)
+        return False
     rows=value.get('files',[])
     expected={r['relative_path']:r for r in files}
     if value.get('status')!='DONE' or len(rows)!=len(files):return False
@@ -400,7 +453,7 @@ def validate_upload(value, files):
     for row in rows:
         source=expected[row['relative_path']]
         if (row.get('readback_sha256')!=source['sha256'] or row.get('sha256')!=source['sha256'] or
-            row.get('bytes')!=source['bytes'] or row.get('mime_type')!=source['mime'] or
+            row.get('bytes')!=source['bytes'] or row.get('mime_type')!=source.get('mime') or
             not row.get('file_id') or not row.get('parent_id')):return False
     return True
 
@@ -415,7 +468,11 @@ def upload(root, batch):
     if intent.exists() and not receipt.exists():raise ValueError('UNKNOWN_PRIOR_UPLOAD_READBACK_REQUIRED')
     if receipt.exists():
         files=load_state(batch/'manifest.json').get('files',[])
-        if not validate_upload(value,files):raise ValueError('EXISTING_RECEIPT_NOT_EXACT_MANIFEST')
+        if not validate_upload(value,files):
+            if legacy_mime(value,files):
+                pending_uploads(root)
+                return {'status':'GAP_READBACK_NOT_ADOPTED','error':'LEGACY_MANIFEST_MIME_MISSING'}
+            raise ValueError('EXISTING_RECEIPT_NOT_EXACT_MANIFEST')
         acknowledge_upload(root,files,value)
         return value
     files=list(pending_uploads(root)['pending'].values())
@@ -450,6 +507,7 @@ def main():
     parser.add_argument('--topic-stocks',default='')
     parser.add_argument('--tracking-file',type=Path,default=Path('/home/chenkuichen/app/test/docs/podcast/tracking-universe.md'))
     parser.add_argument('--content-root',type=Path,default=REPO/'podcast',help='Read-only current episode inputs; explicit host path')
+    parser.add_argument('--seed-readback',type=Path,nargs='+',help='Adopt verified r1/r2 raw readbacks before first installation; no network')
     parser.add_argument('--upload',action='store_true')
     parser.add_argument('--upload-batch',type=Path,help='Readback/reuse an existing prepared batch; never refetch')
     args=parser.parse_args()
@@ -458,12 +516,17 @@ def main():
     now=dt.datetime.now(TAIPEI)
     with (root/'mirror.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if args.seed_readback:
+            print(json.dumps(seed_upload_state(root,args.seed_readback),ensure_ascii=False));return
         if args.upload_batch:
             print(json.dumps(upload(root,args.upload_batch.resolve()),ensure_ascii=False));return
         if args.upload:
             for intent in (root/'batches').glob('*/upload-intent.json'):
                 receipt=intent.with_name('upload-receipt.json')
                 manifest=load_state(intent.with_name('manifest.json'))
+                if receipt.exists() and legacy_mime(load_state(receipt),manifest.get('files',[])):
+                    pending_uploads(root)
+                    continue
                 if not receipt.exists() or not validate_upload(load_state(receipt),manifest.get('files',[])):
                     raise ValueError('UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED: '+str(intent.parent))
         batch=root/'batches'/now.strftime('%Y%m%dT%H%M%S%f%z');batch.mkdir(parents=True)

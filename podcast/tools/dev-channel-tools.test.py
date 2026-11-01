@@ -263,7 +263,7 @@ class Fixtures(unittest.TestCase):
             self.assertFalse(list((root/'state/failures').rglob('*-sha256-*')))
             self.assertFalse(list((root/'data-cache').rglob('*.pdf')))
             collect(start+dt.timedelta(hours=49))
-            self.assertEqual(fake.pdf_calls,2)
+            self.assertEqual(fake.pdf_calls,3)
             self.assertEqual(mirror.load_state(mirror.pdf_state_path(root,self.event(),'233020261030M001.pdf'))['status'],'final_failure')
             before={str(p):p.read_bytes() for p in (root/'state/failures').rglob('*') if p.is_file()}
             collect(start+dt.timedelta(hours=50))
@@ -447,7 +447,7 @@ class Fixtures(unittest.TestCase):
             now=dt.datetime(2026,10,30,17,10,tzinfo=m.TAIPEI)
             with patch.object(mirror,'helper',side_effect=helper):
                 mirror.collect(root,now,fake)
-                failure=root/'state/failures/mops/2026-10-30/2330-233020261030M001.pdf.meta.json'
+                failure=root/'state/failures'/(mirror.pdf_failure_relative(event,'233020261030M001.pdf')+'.meta.json')
                 before=failure.read_bytes()
                 fetch=fake.fetch
                 def changed_list(url,form=None):
@@ -460,12 +460,12 @@ class Fixtures(unittest.TestCase):
                 self.assertNotIn('list_sha256',before.decode())
                 deadline=dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI)
                 report=mirror.collect(root,deadline,fake)
-                path=root/'data-cache/mops/2026-10-30/2330-233020261030M001.pdf.meta.json'
+                path=root/'data-cache'/(mirror.pdf_failure_relative(event,'233020261030M001.pdf')+'.meta.json')
                 raw=path.read_bytes();meta=json.loads(raw)
                 self.assertEqual(meta['status'],'final_failure');self.assertEqual(meta['error'],'HTTP 403: blocked')
                 self.assertNotIn('list_sha256',raw.decode());self.assertNotIn('.pdf',str(report['valid_originals']))
                 mirror.collect(root,deadline+dt.timedelta(minutes=30),fake)
-                self.assertEqual(path.read_bytes(),raw);self.assertEqual(fake.pdf_calls,2)
+                self.assertEqual(path.read_bytes(),raw);self.assertEqual(fake.pdf_calls,3)
                 self.assertFalse(list(path.parent.glob('*sha256*')))
 
     def test_pending_survives_collect_crash_and_clears_only_after_done(self):
@@ -529,6 +529,95 @@ class Fixtures(unittest.TestCase):
         self.assertIn('不上傳 pending 失敗 meta',brief)
         self.assertNotIn('不上傳失敗 meta',brief)
         self.assertIn('沒有原件、不WAKE',brief)
+
+    def test_same_stock_date_filename_distinct_events_finalize_separately(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);first=self.event();second={**first,'event_id':'other-event','time':'18:00'}
+            mirror.save(root/'state/events.json',{e['event_id']:{'event':e} for e in (first,second)})
+            fake,helper=self.mirror_fixture(root,pdf_error='HTTP 403: original')
+            def events(mode,file,arg):
+                return [first,second] if mode=='conferences' and arg=='sii' else helper(mode,file,arg)
+            with patch.object(mirror,'helper',side_effect=events):
+                report=mirror.collect(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
+                paths=[root/'data-cache'/(mirror.pdf_failure_relative(event,'233020261030M001.pdf')+'.meta.json') for event in (first,second)]
+                self.assertNotEqual(paths[0],paths[1])
+                for path,event in zip(paths,(first,second)):
+                    meta=mirror.load_state(path);self.assertEqual(meta['event']['event_id'],event['event_id'])
+                    self.assertEqual(meta['status'],'final_failure');self.assertEqual(meta['error'],'HTTP 403: original')
+                original=[p.read_bytes() for p in paths]
+                mirror.collect(root,dt.datetime(2026,11,2,8,40,tzinfo=m.TAIPEI),fake)
+                self.assertEqual(fake.pdf_calls,2);self.assertEqual(original,[p.read_bytes() for p in paths])
+                self.assertFalse(any(name.endswith('.pdf') for name in report['valid_originals']))
+
+    def test_final_meta_collision_records_gap_keeps_pending_and_other_events_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);first=self.event();second={**first,'event_id':'second'}
+            relative=mirror.pdf_failure_relative(first,'233020261030M001.pdf')
+            occupied=root/'data-cache'/(relative+'.meta.json');mirror.save(occupied,{'status':'success','sha256':'existing'})
+            mirror.save(root/'state/events.json',{e['event_id']:{'event':e} for e in (first,second)})
+            before=occupied.read_bytes();fake,helper=self.mirror_fixture(root,pdf_error='HTTP 403: blocked')
+            def events(mode,file,arg):
+                return [first,second] if mode=='conferences' and arg=='sii' else helper(mode,file,arg)
+            with patch.object(mirror,'helper',side_effect=events):
+                report=mirror.collect(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
+            self.assertEqual(occupied.read_bytes(),before)
+            self.assertTrue(any(gap['error']=='FINAL_FAILURE_COLLISION' for gap in report['gaps']))
+            self.assertEqual(mirror.load_state(mirror.pdf_state_path(root,first,'233020261030M001.pdf'))['status'],'pending')
+            self.assertEqual(mirror.load_state(mirror.pdf_state_path(root,second,'233020261030M001.pdf'))['status'],'final_failure')
+
+    def test_legacy_manifest_missing_mime_is_gap_not_exception(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);cache=root/'data-cache';cache.mkdir();(cache/'old.json').write_bytes(b'{}')
+            row={'relative_path':'old.json','sha256':mirror.digest(b'{}'),'bytes':2}
+            receipt={'status':'DONE','files':[{**row,'readback_sha256':row['sha256'],'mime_type':'application/json','file_id':'id','parent_id':'parent'}]}
+            gaps=[];self.assertFalse(mirror.validate_upload(receipt,[row],gaps))
+            self.assertEqual(gaps[0]['error'],'LEGACY_MANIFEST_MIME_MISSING')
+            batch=root/'batches/legacy';mirror.save(batch/'manifest.json',{'files':[row]});mirror.save(batch/'upload-receipt.json',receipt)
+            state=mirror.pending_uploads(root)
+            self.assertEqual(state['done'],{});self.assertIn('old.json',state['pending'])
+            self.assertEqual(state['gaps'],gaps)
+            self.assertEqual(mirror.pending_uploads(root)['gaps'],gaps)
+            with patch('subprocess.run',side_effect=AssertionError('NO_LEGACY_LAUNCH')):
+                self.assertEqual(mirror.upload(root,batch)['status'],'GAP_READBACK_NOT_ADOPTED')
+            modern={**row,'mime':'application/json'}
+            del receipt['files'][0]['mime_type']
+            self.assertFalse(mirror.validate_upload(receipt,[modern],gaps))
+
+    def test_seed_r1_r2_readbacks_first_upload_has_zero_pending_no_wake(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);cache=root/'data-cache';cache.mkdir()
+            receipts=[]
+            for index,status in enumerate(('DONE','VERIFIED_RAW_SHA','RAW_SHA_BYTES_PARENT_MIME_VERIFIED')):
+                name=f'{index}.pdf';raw=b'%PDF-'+str(index).encode();(cache/name).write_bytes(raw)
+                row={'relative_path':name,'bytes':len(raw),'readback_sha256':mirror.digest(raw),'file_id':'old-id','parent_id':'old-parent'}
+                if status=='DONE':row['sha256']=row['readback_sha256']
+                if status=='RAW_SHA_BYTES_PARENT_MIME_VERIFIED':row['sha256']=row.pop('readback_sha256')
+                path=root/f'r{index+1}.json';mirror.save(path,{'status':status,'files':[row]});receipts.append(path)
+            result=mirror.seed_upload_state(root,receipts)
+            self.assertEqual(result,{'status':'SEEDED','verified_files':3,'pending':0})
+            batch=root/'batches/first';batch.mkdir(parents=True)
+            with patch('subprocess.run',side_effect=AssertionError('NO_SEED_REUPLOAD')),patch.object(mirror,'COORDINATION',root/'coordination'):
+                self.assertEqual(mirror.upload(root,batch)['status'],'NO_NEW_FILES')
+            self.assertFalse((root/'coordination').exists())
+            (cache/'0.pdf').write_bytes(b'%PDF-tampered')
+            before=(root/'state/uploads.json').read_bytes()
+            with self.assertRaisesRegex(ValueError,'SEED_READBACK_MISMATCH'):mirror.seed_upload_state(root,receipts)
+            self.assertEqual((root/'state/uploads.json').read_bytes(),before)
+
+    def test_monday_after_48h_attempts_once_before_failure_or_success(self):
+        for error in (None,'HTTP 503: still unavailable'):
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d);event=self.event();fake,helper=self.mirror_fixture(root,event,pdf_error=error)
+                mirror.save(root/'state/events.json',{event['event_id']:{'event':event}})
+                # Friday -> next scheduled Monday is after the 48h deadline.
+                with patch.object(mirror,'helper',side_effect=helper):
+                    report=mirror.collect(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
+                    mirror.collect(root,dt.datetime(2026,11,2,8,40,tzinfo=m.TAIPEI),fake)
+                self.assertEqual(fake.pdf_calls,1)
+                state=mirror.load_state(mirror.pdf_state_path(root,event,'233020261030M001.pdf'))
+                self.assertEqual(state['attempts'],1)
+                self.assertEqual(state['status'],'final_failure' if error else 'success')
+                self.assertEqual(any(name.endswith('.pdf') for name in report['valid_originals']),error is None)
 
 
 if __name__=='__main__':unittest.main()

@@ -25,7 +25,7 @@ python3 podcast/tools/blocked-data-mirror.py --root /PATH/TO/state --upload-batc
 
 資料在 `<root>/data-cache/`，原檔 bytes 不變；同 SHA 沿用，不同 SHA 另存完整 SHA 版本。每份 `.meta.json` 記來源、POST表單、Asia/Taipei時間、HTTP狀態、bytes、SHA。失敗原 body 在本機 `state/failures/` 另存 `.error-body.txt` 與原錯誤，避免 HTML 被當成 PDF／T86。WAF不換網域、不偽裝、不清鎖。
 
-週末不執行，48小時窗遇週末等週一檢查（已超過上限只結案、不再抓PDF）；T86不在非交易日執行；手動首次批次明確是歷史補鏡像，不冒稱法說當日及時交付。`--content-root` 必須指向開發機現行 feed／episode 原件；缺主題檔時只有 canonical 追蹤池與顯式 topic-stocks，collection receipt 會列真正用到的來源，不能把歷史 registry 當今日主題確認。
+週末不執行，48小時窗遇週末等週一檢查（首個逾期槽先再抓一次，失敗才結案）；T86不在非交易日執行；手動首次批次明確是歷史補鏡像，不冒稱法說當日及時交付。`--content-root` 必須指向開發機現行 feed／episode 原件；缺主題檔時只有 canonical 追蹤池與顯式 topic-stocks，collection receipt 會列真正用到的來源，不能把歷史 registry 當今日主題確認。
 
 上傳 manifest 凍結本批新增原件，父層唯一 ID、raw SHA 逐檔核回後才 DONE。有不明 upload intent 時下一次不再上傳，保留原批次給控制器沿同 ID 唯讀核回，不能刪 intent 當作新額度。每批驗完僅寫一條協調檔 `WAKE_APP`，由 Claude 叫醒，Codex 不呼叫 fire_trigger。
 
@@ -46,7 +46,7 @@ prepare 只從 Git 讀原 bytes，產不可覆寫 pin 與 unit 候選，不安�
 
 `T86-<日期>.json` 只代表已驗成功。失敗原文與 attempt 數留在 `state/`，當日18:10、18:40、19:10、19:40、20:10、20:40可重試；20:40後不再發T86請求。只在 canonical calendar 的交易日執行，包含已核颱風休市例外。
 
-法說從官方開始時間起每30分鐘檢查，目標為法說後2小時內取得；官方只有開始時間，因此採開始時間作更早的保守起算點，沒有臆造結束時間。失敗的外層重試backoff為30／60／120分鐘（上限120分鐘），最多到開始後48小時，超時只寫一次final_failure meta、不再抓PDF。timer為Mon..Fri 08:10～20:40 每30分鐘執行；夜間及週末不喚醒，未到48小時的事件等下一個slot重試，已到48小時則只結案，不再抓PDF；T86仍受上述獨立時間窗限制。官方尚無檔名也留pending，正常清單下次更新可帶入檔名。已知事件在state留存，清單暫時失敗仍可沿原官方端點重試已知PDF。
+法說從官方開始時間起每30分鐘檢查，目標為法說後2小時內取得；官方只有開始時間，因此採開始時間作更早的保守起算點，沒有臆造結束時間。失敗的外層重試backoff為30／60／120分鐘（上限120分鐘），最多到開始後48小時，首次超時執行先再抓一次，失敗才寫一次final_failure meta並停止重試。timer為Mon..Fri 08:10～20:40 每30分鐘執行；夜間及週末不喚醒，未到48小時的事件等下一個slot重試，已到48小時先再抓一次，成功收件或失敗結案後不再重試；T86仍受上述獨立時間窗限制。官方尚無檔名也留pending，正常清單下次更新可帶入檔名。已知事件在state留存，清單暫時失敗仍可沿原官方端點重試已知PDF。
 
 pending失敗meta與原body在本機 `state/failures/` 留原文，固定身分不含抓取時間，只有HTTP／error／body／pending→final狀態真的改變才更新同一個檔；pending不產不可變新版本、不上傳、不叫醒；結案時另把一次性的final-failure meta寫到data-cache相同相對路徑，只上傳meta（bytes／sha256=null、保留錯誤原文），不產原件、不叫醒。attempt／last_attempt／next_attempt另存state，不能靠meta檔名充當重試狀態。
 
@@ -66,8 +66,21 @@ r3：舊PDF ID `1kCocCv7C7svg1TJpRNHCkd_7pN8VDKlx` 的MIME誤標已由Claude在D
 
 ## r4 結案、續傳與合併
 
-T86在20:40最後一槽仍失敗就寫一次data-cache final-failure meta；若該槽因停機漏跑，下一個工作日時依原日期結案。PDF在官方開始後48小時上限結案。pending身分使用event_id＋日期＋時間＋檔名；list_sha256只保留於成功的provenance，不使失敗meta或backoff重置。失敗meta不版本化；只有新增有效原件才交WAKE_APP。
+T86在20:40最後一槽仍失敗就寫一次data-cache final-failure meta；若該槽因停機漏跑，下一個工作日時依原日期結案。PDF在官方開始後48小時的首個執行槽先再抓一次，失敗才結案；週末等到週一同樣適用。pending身分使用event_id＋日期＋時間＋檔名；list_sha256只保留於成功的provenance，不使失敗meta或backoff重置。失敗meta不版本化；只有新增有效原件才交WAKE_APP。
 
 每個新原件／meta立即逐檔記pending；collect回單或intent尚未寫完就中斷時，下次從data-cache原bytes重建pending。只有精確DONE（SHA／bytes／MIME）才逐檔移到done；舊批次DONE也讀回採認，未完成intent維持停寫等待原批次唯讀核回，不重送。沒有pending就不啟launcher；只有final-failure meta的批次可以交缺件，但不交WAKE。
 
 PR #83歷史仍含先前27MB大檔，禁止改寫歷史／force push。Claude exact SHA ACCEPT且同head CI全綠後，以squash merge合入release，使大檔不進release歷史；驗merged tree與釘住閉包後刪遠端來源分支。既有GitHub Release資產及SHA保留。排程只能在上述合併門後安裝。
+
+
+## r6 首次安裝與相容收據
+
+安裝 timer 前，先從本票 r1/r2 本機 data-cache 保留原 bytes 複製到 runtime 的 data-cache（不覆寫異 SHA），再用 r1/r2 已獨立核 SHA 的讀回收據種入 `state/uploads.json`：
+
+```bash
+python3 /PATH/TO/merged-pin/podcast/tools/blocked-data-mirror.py --root /PATH/TO/runtime --seed-readback /PATH/TO/r1-raw-readback.json /PATH/TO/r2-raw-readback.json
+```
+
+seed 只採認 DONE／VERIFIED_RAW_SHA／RAW_SHA_BYTES_PARENT_MIME_VERIFIED，每檔核 local bytes、readback_sha256、bytes、file_id、parent_id，既有誤 MIME 的指定舊 PDF 依 r3 結案保留，不更新、不重傳。初始 `pending=0` 才安裝；沒有新原件時不啟動 launcher、不寫 WAKE。seed 是一次性的歷史 raw 收據採認；日常舊批次若缺 mime 一律不採認並在 uploads state 記 `LEGACY_MANIFEST_MIME_MISSING` gap，不能崩潰或默認 MIME 合格。
+
+PDF 失敗 meta 與本機 sidecar 的路徑加 event_id／日期／時間的 SHA 身分，同公司同日同名兩場各自結案；若仍碰撞，保留既有檔、記 gap、保持 pending，其他事件繼續處理。list_sha256 仍只屬成功 provenance，不進失敗身分。首次跨過48h的槽先再試一次，失敗才 final；結案後不反覆抓或產生版本。
