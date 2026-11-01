@@ -22,7 +22,8 @@ export function checkCardKit({ data, html, previous }) {
   if (previous.series !== data.series) throw Error('PREVIOUS_SERIES_MISMATCH')
   const root = parse(html), cover = nodes(root, n => attr(n, 'data-role') === 'cover')[0]
   if (!cover || html.includes('CARD_KIT_ERROR：缺')) throw Error('COVER_MISSING_OR_ERROR')
-  if (!nodes(root, n => attr(n, 'src') === './card-kit-guard.js').length
+  if (!nodes(root, n => attr(n, 'src') === './card-kit-rules.cjs').length
+    || !nodes(root, n => attr(n, 'src') === './card-kit-guard.js').length
     || !nodes(root, n => attr(n, 'id') === 'card-kit-pending').length) throw Error('CARD_KIT_GUARD_MISSING')
   const texts = nodes(cover, n => n.nodeName === 'span').map(n => text(n).trim())
   if (data.series === '下週族群表態') {

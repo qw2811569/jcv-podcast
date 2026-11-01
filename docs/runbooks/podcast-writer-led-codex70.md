@@ -25,3 +25,15 @@
 codebase-memory 先查 `jcv-podcast-tools-release-v3`，索引 generation=2026-10-30T22:35:53Z。coverage 顯示 feed 檔 metadata_changed、tests/fixtures 有 excluded 範圍，因此所有結論回到本票基準 Git 原碼／具名測試查核；沒有把舊索引當最新 release 全覆蓋。
 
 本票全程正式機唯讀；無部署、timer mutation、Notion write、method/ write、token 直接讀取或 force push。原件、focused log、正式 operator transport 及 Drive raw readback 留本機 `.tmp/codex70/`。程式變更影響的是開發 feed 安裝包；收件／正式 runtime source 未改。Claude 審 draft 並決定後續部署／重釘，T86 自動產物另列待辦，不由本票冒稱補完。
+
+## r2（2026-11-01）
+
+以 PR #79 的 Claude CHANGES_REQUIRED 及本票 r2 為準。#80 exact ACCEPT `50386c82` 已 merge commit `33701630` 合入 release，再以 `96e897bd` 併回本票；只手動解 `deploy/briefs/podcast-drive-feed.md`／`prepare-drive-session.mjs`，method gate、`{{METHOD_PLAN}}`、receipt 欄位、APP_METHOD_FILES／METHOD_SOURCES 及版本標頭驗證全部保留。method 0.8.3 由 11/04 自然 feed 更新，不在本票手動寫入。
+
+- 研究告警依 registry slot：週五 19:35、週三 16:30；含邊界正常路徑測試。兩個舊 `deploy/systemd-user/jcv-podcast-today-{author,mainline-preflight}.timer` 指向 `today@.service` → `run-temporary-vm-lane.mjs` → author／mainline shell，未讀 Drive session packet／feed receipt。開發機 native list-timers 只有 feed 與已跑過的一次 trial，故這兩個舊 timer 無 feed 依賴、不改。source 對正式機有影響的檔案是 `lib/lane-health-watch.mjs` 及其 manifest pin；本票不部署正式機。
+- OnCalendar 測試 exact sorted；週三 `main()` 在 2026-11-04(Wed)15:35 開始讀 12 次，到 16:30 截止。discover fixture 加入 workflow，kit browser tests 加入 test:ci，card-kit paths 觸發 CI。
+- browser 明確 load Noto Serif TC／Noto Sans TC／Gloock／PlexMono，逐 FontFace 驗 loaded；三份 HTML exact 等於 renderCardKit(data)，保留 12 張無溢出與紅色錯誤測試。
+- 封面固定規則共用 `card-kit-rules.cjs`；browser guard 與 build/check 不各寫一份。EP66 原 PNG 從既有 v3 ZIP 唯讀取出，SHA／ZIP entry／重算命令已存基準。SOURCE 每檔補 upstream_url／release_tag／acquired_on，未保存者明列 unknown 及原因。
+- 週五卡料清單直接由 SLOT_ORIGINALS.fri 產生；market-narrative 文字只在 air_date ≥ 2026-11-02 出現。receive fixture 使用與 discover 相同的真三稿 bytes／含 cards/r0 README＋card-data 的樹，收件 complete 且 PNG 不必需。
+
+驗證／覆核與後續 Drive 同 ID 更新、開發 feed 重釘及 timer native readback 見 `.tmp/codex70/r2/`；合併與上線仍以 exact SHA ACCEPT／自然 CI 及後續回執為準，前段 r1「不改 timer」是當時範圍，已由 r2 的合併後開發 feed 授權取代。EP68 契約與 Notion 舊核對原件保留，不以本次 source 修改代證正式內容完成。

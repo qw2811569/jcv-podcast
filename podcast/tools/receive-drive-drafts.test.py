@@ -29,15 +29,16 @@ class ReceiveTest(unittest.TestCase):
             self.assertNotEqual(a, b); self.assertTrue(receipt['complete'])
             self.assertEqual(receipt['registryWrites'], 0)
     def test_cards_r0_readme_and_card_data_without_png_do_not_block_receive(self):
-        class CardsDrive(FakeDrive):
-            def listing(self, ident):
-                if ident == 'cards-r0':
-                    return {'files': [{'id': 'readme', 'title': 'README.md'}, {'id': 'data', 'title': 'card-data.json'}]}
-                return {'files': [{'id': str(i), 'title': name} for i, name in enumerate(m.NAMES)]}
-        drive = CardsDrive()
-        self.assertEqual([row['title'] for row in drive.listing('cards-r0')['files']], ['README.md', 'card-data.json'])
+        spec = importlib.util.spec_from_file_location('discover_fixtures', Path(__file__).with_name('discover-drive-deliveries.test.py'))
+        helpers = importlib.util.module_from_spec(spec); spec.loader.exec_module(helpers)
+        drive = helpers.FakeDrive(); ids = drive.revision(3)
+        drive.add('cards', 'cards', 'ep-folder', helpers.FOLDER)
+        drive.add('cards-r0', 'r0', 'cards', helpers.FOLDER)
+        drive.add('card-data', 'card-data.json', 'cards-r0', 'application/json', b'{"cards":[]}')
+        drive.add('card-readme', 'README.md', 'cards-r0', 'text/markdown', b'PNG delivered in app')
+        self.assertEqual({drive.metadata(i)['title'] for i in drive.children['cards-r0']}, {'README.md', 'card-data.json'})
         with tempfile.TemporaryDirectory() as directory:
-            target, receipt = m.receive('ep68', dict(zip(m.NAMES, ['0', '1', '2'])), directory, drive, 'revision')
+            target, receipt = m.receive('ep67', ids, directory, drive, 'r3')
             self.assertTrue(receipt['complete'])
             self.assertEqual(receipt['notionWrites'], 0)
             self.assertEqual({row['name'] for row in receipt['files']}, set(m.NAMES))
