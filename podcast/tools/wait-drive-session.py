@@ -2,7 +2,7 @@
 """Poll local readiness from 15:35 through 16:30 Taipei; no Drive/model/lane writes."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, base64, datetime, json, subprocess, time
+import argparse, base64, datetime, json, os, subprocess, time
 from pathlib import Path
 
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
@@ -44,10 +44,30 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     start = clock + (start_at - current).total_seconds()
     deadline = clock + (cutoff - current).total_seconds()
     tools = Path(__file__).resolve().parent
+    root = args.root.resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    stop_marker = root / f'{args.air_date}-{args.slot}.STOPPED.json'
+    if stop_marker.exists() or stop_marker.is_symlink():
+        raise SystemExit('READINESS_SLOT_ALREADY_STOPPED: ' + str(stop_marker))
     run = args.root.resolve() / datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     run.mkdir(parents=True, exist_ok=False)
     last = {}
     pinned_episode = None
+
+    def save_stop(stopped):
+        stopped.update(air_date=args.air_date, slot=args.slot,
+                       date_label=start_at.strftime('%Y-%m-%d(%a)'))
+        raw = (json.dumps(stopped, indent=2) + '\n').encode()
+        (run / 'stopped.json').write_bytes(raw)
+        # The first terminal result is immutable across all later UTC run directories.
+        try:
+            with stop_marker.open('xb') as output:
+                output.write(raw); output.flush(); os.fsync(output.fileno())
+        except FileExistsError:
+            pass
+        directory = os.open(root, os.O_RDONLY)
+        try: os.fsync(directory)
+        finally: os.close(directory)
 
     def attempt(number, final):
         nonlocal pinned_episode
@@ -82,6 +102,22 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 raise SystemExit('READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY')
             (run / f'{number:02d}-{index}.log').write_bytes(result.stdout + result.stderr)
             if result.returncode != 0:
+                if index == 0:
+                    gap = f'REGISTRY_TARGET_MISSING: {args.air_date} {args.slot}; waiting for upstream episode initialization'
+                    # The existing Node reader wraps a remote ValueError as exit 1.
+                    # Recover only that named error from its closed transport receipt;
+                    # arbitrary transport failures remain terminal.
+                    direct = result.returncode == 3 and gap in (result.stdout + result.stderr).decode(errors='replace')
+                    transport = snapshot.with_name(snapshot.stem + '-transport.json')
+                    remote = False
+                    if snapshot.is_file() and transport.is_file():
+                        receipt = json.loads(transport.read_text())
+                        remote = (receipt.get('closedObserved') is True and receipt.get('exitCode') == 1
+                                  and ('ValueError: ' + gap) in snapshot.read_text())
+                    if direct or remote:
+                        last.update(status='WAITING_UPSTREAM', upstream_gap=gap, collector_exit=3)
+                        print(json.dumps({'attempt': number, **last}), flush=True)
+                        return None
                 if index == 1 and result.returncode == 3:
                     last.update(json.loads((output / 'readiness.json').read_text()))
                     last['readiness'] = str(output / 'readiness.json')
@@ -99,10 +135,18 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         print(json.dumps(pointer), flush=True)
         return pointer
 
-    result = wait_until_ready(attempt, start=start, deadline=deadline, now=now, sleep=sleep)
+    try:
+        result = wait_until_ready(attempt, start=start, deadline=deadline, now=now, sleep=sleep)
+    except (Exception, SystemExit) as error:
+        stopped = {**last, 'status': 'STOPPED', 'reason': str(error), 'run': str(run),
+                   'episode': pinned_episode, 'air_date': args.air_date, 'slot': args.slot,
+                   'date_label': start_at.strftime('%Y-%m-%d(%a)'), 'models': 0, 'external_mutations': 0}
+        save_stop(stopped)
+        print(json.dumps(stopped), flush=True)
+        raise
     if result is None:
         stopped = {**last, 'status': 'STOPPED', 'reason': '16:30 Taipei cutoff; no research originals', 'run': str(run)}
-        (run / 'stopped.json').write_text(json.dumps(stopped, indent=2) + '\n')
+        save_stop(stopped)
         print(json.dumps(stopped), flush=True)
         return 3
     return 0

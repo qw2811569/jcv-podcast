@@ -2,10 +2,12 @@
 """Discover immutable draft originals using a paginated read-only Drive adapter.
 
 Adapter: metadata(id), raw(metadata), listing(folder_id, page_token=None).
-Listing returns files and next_page_token. Tests replay exact EP67 originals;
+Listing returns files, next_page_token and an explicit terminal complete flag.
+Tests replay exact EP67 originals;
 synthetic declarations are NOT a native Claude producer witness. The native
 Apps adapter accepts only a schema-verified, strictly under-limit listing
-without incomplete flags; saturated/unknown listings STOP.
+with explicit complete=True and without incomplete flags; saturated/unknown
+listings STOP.
 No writer is invoked here. ready_receipts reports newly selected receipts;
 consumer acknowledgement / delivery recovery belongs to ticket 07.
 """
@@ -16,24 +18,36 @@ from pathlib import Path
 
 OUTBOX_ID = '1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM'
 FOLDER = 'application/vnd.google-apps.folder'
+MAX_LIST_PAGES = 100
+DEFAULT_PAGE_LIMIT = 100
 spec = importlib.util.spec_from_file_location('receive_drive_drafts', Path(__file__).with_name('receive-drive-drafts.py'))
 receiver = importlib.util.module_from_spec(spec); spec.loader.exec_module(receiver)
 
 
 def all_items(drive, folder):
     rows = []; token = None; seen = set()
-    while True:
+    for _ in range(MAX_LIST_PAGES):
         page = drive.listing(folder, page_token=token)
         if not isinstance(page, dict) or not isinstance(page.get('files'), list):
             raise ValueError('INVALID_LIST_PAGE')
+        if any(page.get(flag) for flag in ('incomplete', 'incompleteSearch', 'partial', 'truncated')):
+            raise ValueError('INCOMPLETE_LISTING')
         rows.extend(page['files'])
         token = page.get('next_page_token')
-        if not token:
-            if page.get('has_more') or page.get('incomplete') or page.get('nextPageToken'):
+        if token is None:
+            page_limit = getattr(drive, 'page_limit', DEFAULT_PAGE_LIMIT)
+            if type(page_limit) is not int or page_limit <= 0:
+                raise ValueError('INVALID_LIST_PAGE_LIMIT')
+            if len(page['files']) >= page_limit:
+                raise ValueError('LIST_LIMIT_REACHED')
+            if page.get('complete') is not True:
+                raise ValueError('INCOMPLETE_LISTING')
+            if any(page.get(flag) for flag in ('has_more', 'hasMore', 'nextPageToken', 'next_cursor', 'nextCursor')):
                 raise ValueError('INCOMPLETE_LISTING')
             return rows
-        if not isinstance(token, str) or token in seen: raise ValueError('INVALID_OR_REPEATED_PAGE_TOKEN')
+        if not isinstance(token, str) or not token or token in seen: raise ValueError('INVALID_OR_REPEATED_PAGE_TOKEN')
         seen.add(token)
+    raise ValueError('LIST_PAGE_LIMIT_REACHED')
 
 
 def safe_path(path):
@@ -96,15 +110,8 @@ def collect_revision(episode, revision, folder, output_root, drive):
             committed = False; warnings.append('MANIFEST_READ_ERROR:'+type(error).__name__)
     valid = committed and declaration_valid(declaration, episode, revision)
     if not valid: warnings.append('MANIFEST_NOT_VALID_FOR_THIS_EPISODE_AND_REVISION')
-    declared_files = declaration.get('files', {}) if isinstance(declaration, dict) else {}
-    if not isinstance(declared_files, dict): declared_files = {}
-    ids = {name: ident for name,ident in declared_files.items() if name in receiver.NAMES
-           and isinstance(ident,str) and re.fullmatch(r'[A-Za-z0-9_-]+',ident)}
-    if not manifests:
-        # Preserve uncommitted originals without claiming a three-ID delivery.
-        for name in receiver.NAMES:
-            candidates = [r['id'] for r in rows if r.get('title') == name]
-            if len(candidates) == 1: ids[name] = candidates[0]
+    # Invalid/missing declarations cannot authorize even a partial draft download.
+    ids = declaration['files'] if valid else {}
     target, receipt = receiver.receive(episode, ids, output_root, drive, folder['id'], resume_target=target)
     receipt.update(revision=revision, data_as_of=declaration.get('data_as_of') if isinstance(declaration,dict) else None,
                    commit_present=committed, declaration_valid=valid)

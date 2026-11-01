@@ -102,6 +102,60 @@ const run = (root, args = []) =>
 const runEpisode = (root, episode, args = []) =>
   spawnSync(process.execPath, [path.join(root, 'tools/freeze-published-calls.mjs'), episode, ...args], { encoding: 'utf8' })
 
+function deployedR075Baseline(file, expectedSha) {
+  const original = spawnSync('git', ['show', `2931452abbde90ee13b2c3ba5495e3eefca1402b:podcast/tools/${file}`], { cwd: toolsDir, encoding: 'utf8' })
+  // CI shallow checkout 沒有歷史物件時，只移除新入口；仍須符合從正式版獨立釘選的完整 SHA。
+  const source = original.status === 0 ? original.stdout : fs.readFileSync(path.join(toolsDir, file), 'utf8')
+    .replace(/\nif \(process\.argv\.includes\('--source'\)[\s\S]*?\n\}\n(?=\nconst epArg)/u, '')
+  assert.equal(createHash('sha256').update(source).digest('hex'), expectedSha, '必須為正式 2931452a exact bytes')
+  return source
+}
+
+test('R075 舊模式與已部署 2931452a 的 stdout／stderr／canonical bytes 相同，公開鎖同樣拒絕', t => {
+  const root = fixture()
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const original = deployedR075Baseline('freeze-published-calls.mjs', 'fadffcec58f1e6a2e0de58b9f90090a53cb90b2e0d686231dbaa85e6178107f1')
+  const tool = path.join(root, 'tools/freeze-published-calls.mjs')
+  const candidate = fs.readFileSync(tool)
+  const output = path.join(root, 'ep46/published-calls.json')
+  const initial = fs.readFileSync(output)
+  const observe = () => {
+    const result = run(root, ['--force'])
+    return { status: result.status, stdout: result.stdout, stderr: result.stderr, bytes: fs.readFileSync(output) }
+  }
+  const after = observe()
+  assert.equal(after.status, 0, after.stderr)
+  fs.writeFileSync(output, initial)
+  fs.writeFileSync(tool, original)
+  assert.deepEqual(observe(), after)
+  const locked = JSON.parse(after.bytes)
+  locked.published_at = '2026-08-14T12:00:00.000Z'
+  fs.writeFileSync(output, JSON.stringify(locked))
+  const oldLocked = observe()
+  fs.writeFileSync(tool, candidate)
+  assert.deepEqual(observe(), oldLocked)
+  assert.notEqual(oldLocked.status, 0)
+})
+
+test('R075 verifier 舊模式與已部署版的通過及竄改拒絕輸出逐 bytes 相同', t => {
+  const root = fixture()
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const original = deployedR075Baseline('verify-published-calls.mjs', 'f314f5d12e076369a400ba0f4b157498b02610d373e5db88c902d7c73b39abb2')
+  const tool = path.join(root, 'tools/verify-published-calls.mjs')
+  const candidate = fs.readFileSync(path.join(toolsDir, 'verify-published-calls.mjs'))
+  const check = bytes => {
+    fs.writeFileSync(tool, bytes)
+    const { status, stdout, stderr } = spawnSync(process.execPath, [tool, 'ep46'], { encoding: 'utf8' })
+    return { status, stdout, stderr }
+  }
+  assert.deepEqual(check(candidate), check(original))
+  const card = path.join(root, 'ep46/下週族群風向/EP46-下週族群風向.html')
+  fs.appendFileSync(card, '\n<!-- tampered -->')
+  const blocked = check(candidate)
+  assert.notEqual(blocked.status, 0)
+  assert.deepEqual(blocked, check(original))
+})
+
 function writeJson(file, value) {
   fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
 }

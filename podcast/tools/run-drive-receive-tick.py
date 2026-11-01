@@ -110,27 +110,57 @@ def run_tick(contract, contract_path, *, now=None, drive_factory=None, discover=
         drive = drive_factory()
         try: selection = discover(episode, safe(contract['received_root']), safe(contract['state_root']), drive)
         finally: drive.close()
-        # ready_receipts is a discovery emission dedupe, NOT a consumer acknowledgement.
-        # Always revisit latest-complete; 07 owns durable delivery-state/idempotency.
-        if selection.get('selection_reason') not in ('LATEST_COMPLETE', 'OLDER_COMPLETE_NEWER_INCOMPLETE'):
+        # Discovery's selected_revision remains complete-only. A readable pair
+        # is a separate candidate-only delivery, never a replacement selection.
+        reason = selection.get('selection_reason')
+        revision = selection.get('selected_revision')
+        revisions = selection.get('revisions', [])
+        if any(re.search(r'AMBIGUOUS|WRONG_PARENT|NOT_ANCHORED', w) for w in selection.get('warnings', [])):
             return {'status': 'NO_LATEST_COMPLETE'}
-        revision = selection['selected_revision']
-        selected = [r for r in selection['revisions'] if r['revision'] == revision]
-        newer = [r for r in selection['revisions'] if r['revision'] > revision]
-        if (len(selected) != 1 or not selected[0]['complete'] or selection['latest_complete_revision'] != revision
-            or selection['latest_seen_revision'] < revision or any(r['complete'] for r in newer)
-            or (selection['selection_reason'] == 'LATEST_COMPLETE' and newer)
-            or (selection['selection_reason'] == 'OLDER_COMPLETE_NEWER_INCOMPLETE' and not newer)):
+        selected = [r for r in revisions if r['revision'] == revision]
+        newer = [r for r in revisions if revision is None or r['revision'] > revision]
+        if revision is not None:
+            if (reason not in ('LATEST_COMPLETE', 'OLDER_COMPLETE_NEWER_INCOMPLETE')
+                or len(selected) != 1 or not selected[0]['complete'] or selection['latest_complete_revision'] != revision
+                or selection['latest_seen_revision'] < revision or any(r['complete'] for r in newer)
+                or (reason == 'LATEST_COMPLETE' and newer)
+                or (reason == 'OLDER_COMPLETE_NEWER_INCOMPLETE' and not newer)):
+                raise ValueError('RUNTIME_SELECTION_INVALID')
+        elif reason != 'NO_UNAMBIGUOUS_COMPLETE_REVISION' or selection.get('latest_complete_revision') is not None:
             raise ValueError('RUNTIME_SELECTION_INVALID')
-        # Recheck clock at the writer boundary after potentially slow Drive reads.
-        current = datetime.datetime.now(datetime.timezone.utc) if live_clock else now
-        if not in_window(current, contract['window']): return {'status': 'OUTSIDE_WINDOW'}
-        result = deliver([contract['node_binary'], str(ROOT/'podcast/tools/run-drive-candidate-delivery.mjs'),
-            '--runtime-contract', str(contract_path), '--receipt', selected[0]['receipt'],
-            '--candidate-root', contract['candidate_root'], '--episode', episode, '--revision', str(revision),
-            '--selection', str(safe(contract['state_root'])/(episode+'.json'))])
-        return {**result, 'selected_revision': revision, 'latest_seen_revision': selection['latest_seen_revision'],
-                'newer_partial': [{'revision': r['revision'], 'missing': r.get('missing', [])} for r in newer]}
+        partials = []
+        for row in revisions:
+            if row.get('complete') is not False or (revision is not None and row['revision'] < revision): continue
+            number = row.get('revision')
+            if type(number) is not int or number < 0: raise ValueError('RUNTIME_SELECTION_INVALID')
+            receipt_path = safe(row['receipt'])
+            expected = safe(contract['received_root'])/episode/('r'+str(number))/'receipt.json'
+            if receipt_path != expected: raise ValueError('RUNTIME_PARTIAL_RECEIPT_PATH')
+            receipt = json.loads(receipt_path.read_bytes())
+            if receipt.get('episode') != episode or receipt.get('revision') != number or receipt.get('complete') is not False:
+                raise ValueError('RUNTIME_PARTIAL_RECEIPT_IDENTITY')
+            roles = [f['name'] for f in receipt.get('files', [])]
+            if len(roles) != len(set(roles)): raise ValueError('RUNTIME_PARTIAL_DUPLICATE_ROLE')
+            if {'broadcast-script.md','title-and-description.md'}.issubset(roles): partials.append(row)
+        readable = max(partials, key=lambda row:row['revision']) if partials else None
+        targets = selected + ([readable] if readable else [])
+        if not targets: return {'status': 'NO_LATEST_COMPLETE'}
+        delivered = []
+        for row in targets:
+            current = datetime.datetime.now(datetime.timezone.utc) if live_clock else now
+            if not in_window(current, contract['window']):
+                return {'status': 'OUTSIDE_WINDOW', 'deliveries': delivered}
+            result = deliver([contract['node_binary'], str(ROOT/'podcast/tools/run-drive-candidate-delivery.mjs'),
+                '--runtime-contract', str(contract_path), '--receipt', row['receipt'],
+                '--candidate-root', contract['candidate_root'], '--episode', episode, '--revision', str(row['revision']),
+                '--selection', str(safe(contract['state_root'])/(episode+'.json'))])
+            delivered.append(result)
+        return {**delivered[0], 'selected_revision': revision,
+                'readable_revision': max(row['revision'] for row in targets),
+                'partial_candidates': delivered[len(selected):],
+                'latest_seen_revision': selection['latest_seen_revision'],
+                'newer_partial': [{'revision': r['revision'], 'missing': r.get('missing', [])} for r in newer if not r['complete']]}
+
 
 
 def main(argv=None):

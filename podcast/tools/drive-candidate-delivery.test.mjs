@@ -236,3 +236,90 @@ print(json.dumps(helpers.m.discover('ep67', root/'discovered', root/'discovery-s
   assert.equal(result.diagnostics.source_version.script_sha256, result.sources['broadcast-script.md'].sha256)
   for (const row of receipt.files) assert.deepEqual(fs.readFileSync(path.join(result.candidate_path, row.name)), fs.readFileSync(path.join(fixture, row.name)))
 })
+
+test('T26 an unselected readable pair is partial, then the same revision can gain its review', async t => {
+  const f = setup(t), review = f.receipt.files.pop()
+  f.receipt.complete = false
+  f.selection.selected_revision = f.selection.latest_complete_revision = null
+  f.selection.selection_reason = 'NO_UNAMBIGUOUS_COMPLETE_REVISION'
+  Object.assign(f.selection.revisions[0], { complete: false, missing: ['candidate-review.md'] })
+  fs.writeFileSync(f.receiptPath, JSON.stringify(f.receipt))
+  const partial = await deliverDriveCandidate(f.args)
+  assert.equal(partial.complete, false)
+  assert.equal(partial.readable, true)
+  assert.equal(partial.recording_handoff.status, 'CANDIDATE_ONLY')
+  assert.ok(partial.warnings.includes('MISSING_CANDIDATE_REVIEW'))
+  assert.equal(f.selection.selected_revision, null)
+  assert.deepEqual(fs.readFileSync(path.join(partial.candidate_path, partial.received_receipt.rel)), fs.readFileSync(f.receiptPath))
+  assert.deepEqual(await deliverDriveCandidate(f.args), partial)
+  f.receipt.files.push(review); f.receipt.complete = true
+  Object.assign(f.selection, { selected_revision: 2, latest_complete_revision: 2, selection_reason: 'LATEST_COMPLETE' })
+  Object.assign(f.selection.revisions[0], { complete: true, missing: [] })
+  fs.writeFileSync(f.receiptPath, JSON.stringify(f.receipt))
+  const complete = await deliverDriveCandidate(f.args)
+  assert.equal(complete.complete, true)
+  assert.deepEqual(complete.sources['broadcast-script.md'], partial.sources['broadcast-script.md'])
+  assert.deepEqual(fs.readFileSync(path.join(partial.candidate_path, partial.received_receipt.rel)),
+    Buffer.from(JSON.stringify({ ...f.receipt, files: f.receipt.files.slice(0, 2), complete: false })))
+})
+
+test('T26 newer partial stays readable without replacing the older complete revision', async t => {
+  const f = setup(t), complete = await deliverDriveCandidate(f.args), newer = nextRevision(f)
+  newer.receipt.files.pop(); newer.receipt.complete = false
+  newer.selection = structuredClone(f.selection)
+  Object.assign(newer.selection, { latest_seen_revision: 3, selection_reason: 'OLDER_COMPLETE_NEWER_INCOMPLETE' })
+  newer.selection.revisions.push({ revision: 3, receipt: newer.receiptPath, complete: false, missing: ['candidate-review.md'] })
+  fs.writeFileSync(newer.receiptPath, JSON.stringify(newer.receipt))
+  assert.equal((await deliverDriveCandidate(newer)).complete, false)
+  assert.deepEqual(await deliverDriveCandidate({ ...f.args, selection: newer.selection }), complete)
+  for (const fault of ['wrong-version', 'recorded', 'cross-revision', 'ambiguous']) await t.test(fault, async st => {
+    const bad = setup(st)
+    bad.receipt.files.pop(); bad.receipt.complete = false
+    Object.assign(bad.selection, { selected_revision: null, latest_complete_revision: null, selection_reason: 'NO_UNAMBIGUOUS_COMPLETE_REVISION' })
+    bad.selection.revisions[0].complete = false
+    if (fault === 'wrong-version') bad.receipt.revision++
+    if (fault === 'recorded') bad.identity.entry.status = 'recorded'
+    if (fault === 'cross-revision') bad.receipt.files[0].path = newer.receipt.files[0].path
+    if (fault === 'ambiguous') bad.selection.warnings = ['REVISION_FOLDER_AMBIGUOUS_OR_WRONG_PARENT:r3']
+    fs.writeFileSync(bad.receiptPath, JSON.stringify(bad.receipt))
+    await assert.rejects(deliverDriveCandidate(bad.args), /CANDIDATE_/)
+  })
+})
+
+
+test('old partial cannot be delivered directly when a larger complete revision exists', async t => {
+  const f = setup(t)
+  await deliverDriveCandidate(f.args)
+  f.receipt.revision = 1
+  f.receipt.complete = false
+  f.receipt.files.pop()
+  fs.writeFileSync(f.receiptPath, JSON.stringify(f.receipt))
+  f.selection.revisions.push({ revision: 1, receipt: f.receiptPath, complete: false })
+  await assert.rejects(deliverDriveCandidate({ ...f.args, revision: 1 }), /CANDIDATE_LATEST_COMPLETE_REQUIRED/)
+  assert.equal(fs.existsSync(path.join(f.args.candidateRoot, 'ep67', 'r1')), false)
+})
+
+test('newer delivered state without complete still blocks direct replay of an older revision', async t => {
+  const f = setup(t)
+  const old = await deliverDriveCandidate(f.args), newer = await deliverDriveCandidate(nextRevision(f))
+  const file = path.join(newer.candidate_path, 'delivery-state.json')
+  delete newer.complete
+  fs.writeFileSync(file, JSON.stringify(newer))
+  await assert.rejects(deliverDriveCandidate(f.args), /CANDIDATE_STALE_REVISION/)
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(old.candidate_path, 'delivery-state.json'))), old)
+})
+
+test('receipt-carried Notion evidence cannot read or enter delivery diagnostics', async t => {
+  const f = setup(t), raw = Buffer.from('synthetic private operator evidence')
+  const file = path.join(f.root, 'private-readback.json')
+  fs.writeFileSync(file, raw)
+  f.receipt.notion_version_evidence = { kind: 'OWNER_READBACK',
+    declaration: { page_id: 'synthetic-page', declared_by: 'untrusted receipt', declared_at: '2026-10-31T20:00:00+08:00',
+      source_version: { episode: 'ep67', revision: 2, script_sha256: f.receipt.files[0].sha256,
+        title_sha256: f.receipt.files[1].sha256 } }, readback: { path: file, sha256: sha(raw), bytes: raw.length } }
+  fs.writeFileSync(f.receiptPath, JSON.stringify(f.receipt))
+  const result = await deliverDriveCandidate(f.args)
+  assert.equal(result.diagnostics.notion_version.status, 'UNKNOWN')
+  assert.equal(result.diagnostics.checks.find(c => c.name === 'notion-reading-version').status, 'NOT_RUN')
+  assert.equal(JSON.stringify(result).includes(file), false)
+})

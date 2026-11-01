@@ -1,0 +1,642 @@
+// R075 的 Claude app 原卡入帳；不宣稱舊 scanner／事前契約曾通過。
+import fs from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
+import { spawnSync } from 'node:child_process'
+import { checkStoredRevealScan } from '../collect-reveal-scan.mjs'
+import { loadQuadrantContractProfiles } from './quadrant-contract-profiles.mjs'
+import { IMPLEMENTED_STEPS } from './evaluation-plan.mjs'
+import { createHash } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
+import { parse } from 'parse5'
+import { extractForecastRoleStockCodes } from './forecast-role-stock-codes.mjs'
+import { confirmedDualMarketClosure } from './market-closure.mjs'
+
+const sha = bytes => createHash('sha256').update(bytes).digest('hex')
+const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
+const encode = value => `${JSON.stringify(value, null, 2)}\n`
+const MODE = 'owner-ruled-card'
+const GATES = ['card-qa.config', 'card_observation_week_marker', 'card_finalization_gap_marker', 'scan_week_window_validator']
+const OFFICIAL = {
+  twse: 'https://openapi.twse.com.tw/v1/opendata/t187ap03_L',
+  tpex: 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O',
+}
+function requireThat(condition, message) { if (!condition) throw new Error(message) }
+function regular(root, relative) {
+  requireThat(typeof relative === 'string' && !path.isAbsolute(relative) && !relative.split('/').some(part => !part || part === '.' || part === '..'), '原件路徑非法')
+  let cursor = root
+  for (const part of relative.split('/')) {
+    cursor = path.join(cursor, part)
+    requireThat(!fs.lstatSync(cursor).isSymbolicLink(), `原件不得經 symlink ${relative}`)
+  }
+  requireThat(fs.statSync(cursor).isFile(), '原件必須為一般檔案')
+  return fs.readFileSync(cursor)
+}
+function option(args, flag) {
+  const i = args.indexOf(flag)
+  requireThat(i < 0 || (args[i + 1] && !args[i + 1].startsWith('--') && args.lastIndexOf(flag) === i), `${flag} 必須有唯一明確值`)
+  return i < 0 ? null : args[i + 1]
+}
+function episodeId(value) {
+  requireThat(/^ep[1-9]\d*$/u.test(value ?? ''), 'episode 必須是 ep<正整數>')
+  return value
+}
+function shift(day, n) {
+  requireThat(/^\d{4}-\d{2}-\d{2}$/u.test(day ?? ''), 'registry air_date 必須為 YYYY-MM-DD')
+  const date = new Date(`${day}T00:00:00Z`)
+  requireThat(Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === day, 'registry air_date 非有效日期')
+  date.setUTCDate(date.getUTCDate() + n)
+  return date.toISOString().slice(0, 10)
+}
+function previousSession(day) {
+  let date = day
+  while (true) {
+    const closure = confirmedDualMarketClosure(date)
+    if (closure) { date = closure.last_complete_session; continue }
+    if (![0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) return date
+    date = shift(date, -1)
+  }
+}
+function nextSession(day) {
+  let date = day
+  while (confirmedDualMarketClosure(date) || [0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())) date = shift(date, 1)
+  return date
+}
+function windows(registry, ep, ruling) {
+  const entry = registry.episodes?.[ep]
+  requireThat(entry?.episode === Number(ep.slice(2)) && entry.slot_type === 'fri' && entry.status !== 'cancelled', 'registry 缺同集 friday 身分')
+  const air = shift(entry.air_date, 0)
+  requireThat(new Date(`${air}T00:00:00Z`).getUTCDay() === 5, 'registry friday 日期不是星期五')
+  const nextAir = shift(air, 7)
+  const nextEp = `ep${entry.episode + 2}`
+  const next = registry.episodes?.[nextEp]
+  requireThat(!next || (next.air_date === nextAir && next.slot_type === 'fri'), 'registry 下一週 friday 不連續')
+  if (ruling) requireThat(ruling.ruling_id === 'R075' && ruling.episode === ep.toUpperCase() && ruling.reveal_episode === nextEp.toUpperCase()
+    && Number.isInteger(ruling.cutoff_offset_days) && ruling.cutoff_offset_days >= -6 && ruling.cutoff_offset_days <= 0
+    && typeof ruling.source === 'string' && ruling.source.trim(), 'recording-window ruling 與 registry 身分／截止 offset 不符')
+  return {
+    issued_at: air,
+    selection_week_end: previousSession(air),
+    window: { start: nextSession(shift(air, 3)), end: previousSession(nextAir), source: 'episode-registry/market-closure' },
+    recording_close_window: ruling
+      ? { start: previousSession(air), end: previousSession(shift(nextAir, ruling.cutoff_offset_days)), source: `${ruling.ruling_id} recording cutoff / registry` }
+      : { start: previousSession(air), end: previousSession(nextAir), source: 'registry complete-session close-to-close' },
+    reveal_episode: nextEp.toUpperCase(),
+  }
+}
+function attribute(node, name) { return node.attrs?.find(a => a.name === name)?.value }
+function descendants(node, predicate) {
+  return (node.childNodes ?? []).flatMap(child => [...(predicate(child) ? [child] : []), ...descendants(child, predicate)])
+}
+function validateForecastCard(card, roster) {
+  const doc = parse(card.toString('utf8'))
+  const roles = descendants(doc, n => ['quadrants', 'ranking'].includes(attribute(n, 'data-role')))
+  requireThat(roles.length > 0, '卡面缺 forecast role')
+  const allowed = new Set(roster.calls.map(row => row.code))
+  // Keep adjacent inline spans joined; block boundaries must not invent tickers.
+  function visible(n) {
+    if (['script', 'style', 'template'].includes(n.tagName)) return ''
+    const body = n.nodeName === '#text' ? n.value : (n.childNodes ?? []).map(visible).join('')
+    return ['section', 'article', 'div', 'p', 'tr', 'td', 'h2', 'h3', 'br'].includes(n.tagName) ? ` ${body} ` : body
+  }
+  const text = roles.map(visible).join(' ')
+  const extra = extractForecastRoleStockCodes(text).filter(code => !allowed.has(code))
+  requireThat(extra.length === 0, `forecast role 額外代號 ${extra.join(',')}`)
+  const nodes = roles.flatMap(role => descendants(role, n => (attribute(n, 'class') ?? '').split(/\s+/u).some(c => ['q-stock', 'q-peer'].includes(c))))
+  requireThat(!nodes.some(n => (attribute(n, 'class') ?? '').split(/\s+/u).includes('q-peer')), 'q-peer 未在本模式宣告 comparison，不得略過 parity')
+  const stocks = nodes.filter(n => (attribute(n, 'class') ?? '').split(/\s+/u).includes('q-stock'))
+  const actual = stocks.map(n => {
+    let parent = n.parentNode
+    while (parent && attribute(parent, 'data-quadrant') == null) parent = parent.parentNode
+    return { code: attribute(n, 'data-stock-code'), quadrant: Number(attribute(parent ?? {}, 'data-quadrant')) }
+  })
+  requireThat(isDeepStrictEqual(actual, roster.calls.map(({ code, quadrant }) => ({ code, quadrant }))), 'q-stock 代號／象限／順序須 exact 等於 roster')
+  return text
+}
+function officialCompanies(payload) {
+  requireThat(Array.isArray(payload.sources) && payload.sources.length === 2, '官方清單必須同時具 TWSE／TPEx 原表')
+  const companies = new Map()
+  const markets = new Set()
+  for (const source of payload.sources) {
+    requireThat(OFFICIAL[source.market] === source.url && !markets.has(source.market), '官方清單來源不是唯一的官方 URL')
+    markets.add(source.market)
+    requireThat(typeof source.fetch_receipt_base64 === 'string' && /^[0-9a-f]{64}$/u.test(source.fetch_receipt_sha256 ?? ''), '官方清單須具已存檔且附 SHA 的 fetch 收據，不能用本機 rows')
+    const raw = Buffer.from(source.fetch_receipt_base64, 'base64')
+    requireThat(sha(raw) === source.fetch_receipt_sha256, '官方 fetch 收據 SHA 不符')
+    const receipt = JSON.parse(raw)
+    requireThat(receipt.status === 200 && receipt.final_url === source.url && typeof receipt.body_base64 === 'string' && (receipt.redirect_chain ?? []).length === 0, '官方 fetch 收據 HTTP／URL／原始 body 不符')
+    const rows = JSON.parse(Buffer.from(receipt.body_base64, 'base64'))
+    requireThat(Array.isArray(rows) && rows.length > 0, '官方清單原表不得為空')
+    for (const row of rows) {
+      const code = String(source.market === 'twse' ? row['公司代號'] : row.SecuritiesCompanyCode)
+      if (!/^\d{4}$/u.test(code)) continue
+      requireThat(!companies.has(code), `官方清單代號重複 ${code}`)
+      companies.set(code, { market: source.market, official_name: row['公司簡稱'] ?? row.CompanyName })
+    }
+  }
+  return companies
+}
+function validateRoster(roster, ep, card, manifest, official, attestation) {
+  requireThat(roster.episode === ep.toUpperCase() && Array.isArray(roster.calls) && roster.calls.length > 0, 'roster 缺同集非空 calls')
+  const companies = officialCompanies(official)
+  const seen = new Set()
+  const text = validateForecastCard(attestation ? Buffer.from(attestation.forecast_role_html) : card, roster)
+  if (manifest) requireThat(manifest.episode === roster.episode && manifest.card_sha256 === sha(card) && Array.isArray(manifest.calls), 'manifest 必須綁同集原卡 SHA 與 calls')
+  return roster.calls.map((row, i) => {
+    requireThat(/^\d{4}$/u.test(row.code ?? '') && typeof row.name === 'string' && row.name.trim() && row.order === i + 1 && !seen.has(row.code), 'roster 代號／名稱／排序非法或重複')
+    seen.add(row.code)
+    requireThat(companies.has(row.code), `官方清單不存在代號 ${row.code}`)
+    requireThat(text.includes(row.code) && text.includes(row.name), `原卡卡面文字缺 ${row.code} ${row.name}`)
+    requireThat(row.quadrant == null || [1, 2, 3, 4].includes(row.quadrant), 'roster quadrant 非法')
+    return { call_id: `${ep.toUpperCase()}-${row.code}`, code: row.code, name: row.name, order: row.order, card_role: 'quadrants', quadrant: row.quadrant ?? null, scored: true, price_at_issue: null, ...companies.get(row.code) }
+  })
+}
+function validateCard(card, file, manifest, attestation, ep) {
+  requireThat(card.length > 0, '原卡不得為空')
+  if (file.endsWith('.png')) {
+    requireThat(card.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')), '原卡不是 PNG')
+    requireThat(manifest, 'PNG 必須帶已綁 SHA 的文字 manifest')
+    requireThat(attestation?.episode === ep.toUpperCase() && attestation.card_sha256 === sha(card)
+      && typeof attestation.reviewer === 'string' && attestation.reviewer.trim()
+      && Number.isFinite(Date.parse(attestation.reviewed_at)) && Date.parse(attestation.reviewed_at) <= Date.now()
+      && attestation.statement === 'I inspected the PNG and transcribed every forecast-role stock code and name'
+      && typeof attestation.forecast_role_html === 'string' && attestation.forecast_role_html.includes('data-role="quadrants"'), 'PNG 須獨立 reviewer attestation 綁原卡 SHA／逐檔轉錄／實際審閱時間')
+  }
+}
+// Prospective selection shares the renderer authority; settlement reads frozen bytes.
+function buildContracts(roster, scan, profiles, dates, frozenAt) {
+  requireThat(scan?.episode === roster.episode, 'scan-roster episode 不符')
+  const selected = profiles.quadrants.flatMap(({ quadrant, scan_key: key, contract_profile: profile }) => {
+    requireThat(Array.isArray(scan[key]), `scan-roster 缺 ${key}`)
+    return scan[key].map(row => ({ code: String(row.stock_id), name: row.name, quadrant, profile, status: row.status }))
+  })
+  requireThat(isDeepStrictEqual(selected.map(({ code, name, quadrant }) => ({ code, name, quadrant })), roster.calls.map(({ code, name, quadrant }) => ({ code, name, quadrant }))), 'scan-roster 與原卡 roster 象限／順序不符')
+  requireThat(!selected.some(row => /衰退/u.test(row.status ?? '')), '衰退 qualifier 須獨立契約，不得凍結成純方向 profile')
+  requireThat(Number.isFinite(Date.parse(frozenAt)) && Date.parse(frozenAt) < Date.parse(`${dates.window.start}T09:00:00+08:00`), '契約須於觀察窗首交易日開盤前凍結')
+  const ids = [...new Set(selected.map(row => row.profile))]
+  for (const id of ids) requireThat(profiles.profile_snapshots?.[id], `既有 profile 缺 ${id}`)
+  return {
+    schema_version: 'forecast-contracts-v2', episode: roster.episode, parent_population: 'published-calls.json',
+    window: { start: dates.window.start, end: dates.window.end },
+    benchmark: 'profile_specific: Q2-Q3 excess return vs TAIEX total return; Q4 individual adjusted total return',
+    evaluation_order: [...IMPLEMENTED_STEPS], large_hit_rule: profiles.large_hit_rule, profile_source: profiles.profile_source,
+    profile_snapshots: Object.fromEntries(ids.map(id => [id, profiles.profile_snapshots[id]])),
+    contracts: selected.map(row => ({ call_id: `${roster.episode}-${row.code}`, contract_profile: row.profile })),
+    post_result_adjudication: null, reveal_episode: dates.reveal_episode, frozen_at: frozenAt,
+  }
+}
+function checkProspective(snapshot, contracts, frozen) {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'owner-contract-check-'))
+  try {
+    const ep = snapshot.episode.toLowerCase()
+    fs.mkdirSync(path.join(temp, ep))
+    fs.mkdirSync(path.join(temp, 'tools'))
+    fs.copyFileSync(path.resolve(import.meta.dirname, '../check-forecast-contracts.mjs'), path.join(temp, 'tools/check-forecast-contracts.mjs'))
+    fs.symlinkSync(import.meta.dirname, path.join(temp, 'tools/lib'))
+    for (const [file, value] of Object.entries({ 'published-calls.json': snapshot, 'forecast-contracts.json': contracts, 'frozen-calls.json': frozen })) fs.writeFileSync(path.join(temp, ep, file), encode(value))
+    const checked = spawnSync(process.execPath, [path.join(temp, 'tools/check-forecast-contracts.mjs'), ep], { encoding: 'utf8' })
+    requireThat(checked.status === 0, `forecast contracts gate: ${checked.stderr || checked.error?.message}`)
+  } finally { fs.rmSync(temp, { recursive: true }) }
+}
+function checkRecordedPopulation(root, snapshot, result) {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'owner-scoring-check-'))
+  try {
+    const ep = snapshot.episode.toLowerCase()
+    const reveal = snapshot.reveal_episode.toLowerCase()
+    fs.mkdirSync(path.join(temp, ep, MODE), { recursive: true })
+    fs.mkdirSync(path.join(temp, reveal))
+    fs.mkdirSync(path.join(temp, 'tools'))
+    fs.copyFileSync(path.resolve(import.meta.dirname, '../check-scoring-population.mjs'), path.join(temp, 'tools/check-scoring-population.mjs'))
+    fs.symlinkSync(import.meta.dirname, path.join(temp, 'tools/lib'))
+    const evidence = snapshot.card_source.endsWith('.png') ? `${ep}/${MODE}/card-evidence.html` : snapshot.card_source
+    fs.writeFileSync(path.join(temp, evidence), regular(root, evidence))
+    fs.writeFileSync(path.join(temp, ep, 'published-calls.json'), encode(snapshot))
+    const target = path.join(temp, reveal, 'scoring-population.json')
+    fs.writeFileSync(target, encode(result))
+    const checked = spawnSync(process.execPath, [path.join(temp, 'tools/check-scoring-population.mjs'), target], { encoding: 'utf8' })
+    requireThat(checked.status === 0, `scoring population gate: ${checked.stderr || checked.error?.message}`)
+  } finally { fs.rmSync(temp, { recursive: true }) }
+}
+function recordedEvidence(packet, roster, ep, recording, revealCard) {
+  requireThat(packet?.episode === ep.toUpperCase() && packet.reveal_episode === `EP${Number(ep.slice(2)) + 2}` && typeof packet.section === 'string' && packet.section.trim(), 'recorded verdicts 缺錄音段落／同集身分')
+  requireThat(sha(recording) === packet.recording.sha256 && sha(revealCard) === packet.reveal_card.sha256, '錄音／卡②原件 SHA 不符')
+  requireThat(isDeepStrictEqual(packet.items?.map(row => row.code), roster.calls.map(row => row.code)), 'recorded verdicts 名單／排序必須 exact 等於 roster')
+  const doc = parse(revealCard.toString('utf8'))
+  const roles = descendants(doc, n => attribute(n, 'data-role') === 'reveal')
+  const rows = roles.flatMap(role => descendants(role, n => n.tagName === 'tr'))
+  for (const item of packet.items) {
+    requireThat(['中', '失準', '平手'].includes(item.verdict), 'recorded verdict 非公開四詞')
+    const call = roster.calls.find(row => row.code === item.code)
+    const matches = rows.filter(row => {
+      const identity = row.childNodes?.find(n => n.tagName === 'td')
+      const codes = nodeText(identity ?? {}).match(/(?<!\d)\d{4,}(?!\d)/gu) ?? []
+      return codes.length === 1 && codes[0] === item.code
+    })
+    requireThat(matches.length === 1, `卡②須唯一點名 ${item.code}`)
+    const cells = descendants(matches[0], n => (attribute(n, 'class') ?? '').split(/\s+/u).includes('verdict'))
+    requireThat(cells.length === 1 && nodeText(cells[0]).trim() === item.verdict && nodeText(matches[0]).includes(call.name), `卡②判定／姓名不符 ${item.code}`)
+    requireThat(recording.toString('utf8').includes(call.name), `錄音缺 ${call.name}`)
+  }
+  return { episode: packet.episode, reveal_episode: packet.reveal_episode, section: packet.section,
+    items: packet.items, recording: { sha256: sha(recording) }, reveal_card: { sha256: sha(revealCard) } }
+}
+function nodeText(n) { return n.nodeName === '#text' ? n.value : (n.childNodes ?? []).map(nodeText).join('') }
+function historyEntry(root, key, entry, { preview = false } = {}) {
+  const file = path.join(root, 'tools', 'biaotai-history.json')
+  const history = fs.existsSync(file) ? json(file) : { schema_version: 1, weeks: [] }
+  requireThat(Array.isArray(history.weeks) && (!history[key] || Array.isArray(history[key])), 'history schema 非法')
+  const rows = history[key] ?? []
+  const prior = rows.find(row => row.episode === entry.episode)
+  requireThat(!prior || isDeepStrictEqual(prior, entry), 'history 已有不同版本；不覆寫原帳')
+  if (!prior) rows.push(entry)
+  history[key] = rows
+  if (preview) return
+  const temporary = `${file}.${process.pid}.tmp`
+  fs.writeFileSync(temporary, encode(history), { flag: 'wx' })
+  fs.renameSync(temporary, file)
+}
+
+// A durable intent is sealed with one directory rename before publishing anything.
+// Existing identical bytes are accepted on recovery; foreign bytes are never replaced.
+function requestFingerprint(args) {
+  return sha(encode(args.map(value => fs.existsSync(value) && fs.statSync(value).isFile()
+    ? { argument: value, sha256: sha(fs.readFileSync(value)) } : value)))
+}
+function installFile(root, relative, bytes) {
+  requireThat(!path.isAbsolute(relative) && !relative.split('/').includes('..'), 'transaction 路徑非法')
+  const file = path.join(root, relative)
+  if (fs.existsSync(file)) {
+    requireThat(regular(root, relative).equals(Buffer.from(bytes)), `transaction 既有檔不同，不覆寫 ${relative}`)
+    return
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const temp = `${file}.${process.pid}.tmp`
+  try {
+    fs.writeFileSync(temp, bytes, { flag: 'wx' })
+    fs.renameSync(temp, file)
+  } finally { if (fs.existsSync(temp)) fs.unlinkSync(temp) }
+}
+function finishTransaction(root, directory, fingerprint) {
+  const plan = json(path.join(directory, 'plan.json'))
+  requireThat(plan.request_sha256 === fingerprint, '重跑輸入與已封存 transaction 不同')
+  historyEntry(root, plan.history_key, plan.history_entry, { preview: true })
+  if (plan.source_dir) {
+    const staged = path.join(directory, 'sources')
+    const target = path.join(root, plan.source_dir)
+    if (!fs.existsSync(target)) fs.renameSync(staged, target)
+    for (const [file, b64] of Object.entries(plan.source_files)) requireThat(regular(root, `${plan.source_dir}/${file}`).equals(Buffer.from(b64, 'base64')), 'transaction 原件 bytes 不符')
+  }
+  for (const [file, b64] of Object.entries(plan.writes)) installFile(root, file, Buffer.from(b64, 'base64'))
+  historyEntry(root, plan.history_key, plan.history_entry)
+}
+function commitTransaction(root, ep, kind, args, { sourceFiles, writes, historyKey, historyEntry: entry }) {
+  const directory = path.join(root, ep, `.owner-ruled-${kind}`)
+  const fingerprint = requestFingerprint(args)
+  if (!fs.existsSync(directory)) {
+    const stage = fs.mkdtempSync(path.join(root, ep, `.owner-ruled-${kind}-tmp-`))
+    try {
+      const sourceDir = sourceFiles ? `${ep}/${MODE}` : null
+      const base64Files = Object.fromEntries(Object.entries(sourceFiles ?? {}).map(([file, bytes]) => [file, Buffer.from(bytes).toString('base64')]))
+      const plan = { request_sha256: fingerprint, source_dir: sourceDir, source_files: base64Files,
+        writes: Object.fromEntries(Object.entries(writes).map(([file, bytes]) => [file, Buffer.from(bytes).toString('base64')])), history_key: historyKey, history_entry: entry }
+      if (sourceFiles) {
+        fs.mkdirSync(path.join(stage, 'sources'))
+        for (const [file, bytes] of Object.entries(sourceFiles)) fs.writeFileSync(path.join(stage, 'sources', file), bytes)
+      }
+      fs.writeFileSync(path.join(stage, 'plan.json'), encode(plan), { flag: 'wx' })
+      fs.renameSync(stage, directory)
+    } finally { if (fs.existsSync(stage)) fs.rmSync(stage, { recursive: true }) }
+  }
+  finishTransaction(root, directory, fingerprint)
+}
+function resumeTransaction(root, ep, kind, args) {
+  const directory = path.join(root, ep, `.owner-ruled-${kind}`)
+  if (!fs.existsSync(directory)) return false
+  finishTransaction(root, directory, requestFingerprint(args))
+  return true
+}
+
+export async function freezeOwnerRuledCard(root, args) {
+  const ep = episodeId(args[0])
+  requireThat(option(args, '--source') === MODE, '未知 --source')
+  requireThat(!args.includes('--force'), '本人裁示模式為 append-only，不接受 --force')
+  if (args.includes('--settle')) {
+    if (resumeTransaction(root, ep, 'settle', args)) { verifyOwnerRuledCard(root, [ep, '--source', MODE]); return }
+    const snapshot = verifyOwnerRuledCard(root, [ep, '--source', MODE])
+    settleOwnerRuledCard(root, ep, snapshot, option(args, '--official-prices'), args)
+    return
+  }
+  requireThat(option(args, '--owner-ruling') === 'R075', '本模式須明示 --owner-ruling R075')
+  if (resumeTransaction(root, ep, 'freeze', args)) { verifyOwnerRuledCard(root, [ep, '--source', MODE]); return }
+  const out = path.join(root, ep, 'published-calls.json')
+  requireThat(fs.lstatSync(path.join(root, ep)).isDirectory() && !fs.lstatSync(path.join(root, ep)).isSymbolicLink(), 'episode 目錄不得為 symlink')
+  requireThat(!fs.existsSync(out) || !fs.statSync(out).isFile(), 'published-calls 已存在，不得覆寫')
+  const cardFile = option(args, '--card')
+  const hash = option(args, '--card-sha256')
+  const rosterFile = option(args, '--roster')
+  requireThat(cardFile && rosterFile && /^[0-9a-f]{64}$/u.test(hash ?? ''), '缺原卡／SHA／roster 必要輸入')
+  requireThat(/\.(html|png)$/u.test(cardFile), '原卡只收 HTML 或 PNG')
+  const card = fs.readFileSync(cardFile)
+  requireThat(sha(card) === hash, '原卡 SHA 不符')
+  const roster = json(rosterFile)
+  const registry = json(path.join(root, 'episode-registry.json'))
+  const manifestFile = option(args, '--manifest')
+  const manifest = manifestFile ? json(manifestFile) : null
+  const attestationFile = option(args, '--reviewer-attestation')
+  const attestation = attestationFile ? json(attestationFile) : null
+  const list = option(args, '--official-list')
+  const official = list ? json(list) : { sources: await Promise.all(Object.entries(OFFICIAL).map(async ([market, url]) => {
+    const response = await fetch(url, { signal: AbortSignal.timeout(30_000) })
+    requireThat(response.ok && response.url === url, '官方清單 HTTP／redirect 失敗')
+    const receipt = encode({ status: response.status, final_url: response.url, redirect_chain: [], body_base64: Buffer.from(await response.arrayBuffer()).toString('base64'), fetched_at: new Date().toISOString() })
+    return { market, url, fetch_receipt_base64: Buffer.from(receipt).toString('base64'), fetch_receipt_sha256: sha(receipt) }
+  })) }
+  validateCard(card, cardFile, manifest, attestation, ep)
+  const calls = validateRoster(roster, ep, card, manifest, official, attestation)
+  const verdictSource = option(args, '--verdict-source')
+  requireThat(['recorded', 'contract'].includes(verdictSource), '須明示 --verdict-source recorded 或 contract')
+  const recordedFile = option(args, '--recorded-verdicts')
+  let recorded = null
+  let recording, revealCard
+  if (verdictSource === 'recorded') {
+    requireThat(recordedFile, 'recorded 模式須 --recorded-verdicts')
+    const input = json(recordedFile)
+    recording = fs.readFileSync(input.recording.file)
+    revealCard = fs.readFileSync(input.reveal_card.file)
+    recorded = recordedEvidence(input, roster, ep, recording, revealCard)
+  }
+  const rulingFile = option(args, '--recording-window-ruling')
+  const ruling = rulingFile ? json(rulingFile) : null
+  const sourceDir = path.join(root, ep, MODE)
+  requireThat(!fs.existsSync(sourceDir), '入帳原件目錄已存在，先核既有收據')
+  const recordedAt = new Date().toISOString()
+  const dates = windows(registry, ep, ruling)
+  let contracts = null
+  let frozen = null
+  let scan, profiles, contractBytes
+  if (verdictSource === 'contract') {
+    requireThat(!ruling && !recordedFile, 'contract 模式不接受錄音截止／判定輸入')
+    const scanFile = option(args, '--scan-roster')
+    requireThat(!args.includes('--contract-profiles'), 'profile 只讀 repo 來源，不接受 --contract-profiles')
+    requireThat(scanFile, 'contract 模式須 --scan-roster')
+    scan = json(scanFile); profiles = loadQuadrantContractProfiles()
+    const importedFile = option(args, '--frozen-contracts')
+    if (importedFile) {
+      contractBytes = fs.readFileSync(importedFile)
+      requireThat(sha(contractBytes) === option(args, '--frozen-contracts-sha256'), '匯入凍結契約 SHA 不符')
+      contracts = JSON.parse(contractBytes)
+      const expected = buildContracts(roster, scan, profiles, dates, contracts.frozen_at)
+      requireThat(isDeepStrictEqual(contracts, expected), '匯入契約與 repo profile／scan-roster／窗口不符')
+    } else {
+      requireThat(!args.includes('--frozen-contracts-sha256'), '缺 --frozen-contracts')
+      contracts = buildContracts(roster, scan, profiles, dates, recordedAt)
+      contractBytes = encode(contracts)
+    }
+    frozen = { episode: roster.episode, calls: calls.map(({ call_id }) => ({ call_id })), window: contracts.window, frozen_at: contracts.frozen_at }
+  }
+  const files = { ...(contracts ? { 'scan-roster.json': encode(scan), 'contract-profiles.json': encode(profiles), 'forecast-contracts.json': contractBytes, 'frozen-calls.json': encode(frozen) } : {}), ...(recorded ? { 'recorded-verdicts.json': encode(recorded), 'recording.md': recording, 'recorded-card.html': revealCard } : {}), ...(ruling ? { 'recording-window-ruling.json': encode(ruling) } : {}), [`card${path.extname(cardFile)}`]: card, 'roster.json': encode(roster), 'registry.json': encode(registry), 'official-list.json': encode(official), ...(manifest ? { 'manifest.json': encode(manifest) } : {}), ...(attestation ? { 'reviewer-attestation.json': encode(attestation), 'card-evidence.html': attestation.forecast_role_html } : {}) }
+  const refs = Object.entries(files).map(([file, bytes]) => ({ path: `${ep}/${MODE}/${file}`, sha256: sha(bytes) }))
+  const snapshot = {
+    episode: ep.toUpperCase(), source: MODE, owner_ruling_id: 'R075', verdict_source: verdictSource,
+    ...dates, card_source: `${ep}/${MODE}/card${path.extname(cardFile)}`, card_sha256: hash,
+    forecast_role_policy: 'quadrants-v2', scoring_basis: verdictSource === 'recorded' ? 'recorded verdicts from recording and published reveal card' : 'frozen typed issuance contracts; settlement uses source contract_profile',
+    recorded_at: recordedAt, published_at: null, published_urls: [], published_versions: [],
+    publication_evidence: 'owner-ruling', excluded_from_formal_model_alpha: true,
+    waived_gates: GATES.map(gate => ({ gate, waived_by: 'R075' })),
+    source_refs: refs, calls, disclosure: [], assets: [],
+  }
+  if (contracts) checkProspective(snapshot, contracts, frozen)
+  const entry = { episode: snapshot.episode, source: MODE, owner_ruling_id: 'R075', snapshot_sha256: sha(encode(snapshot)), recorded_at: snapshot.recorded_at, calls: calls.map(c => c.call_id) }
+  historyEntry(root, 'owner_ruled_cards', entry, { preview: true })
+  commitTransaction(root, ep, 'freeze', args, { sourceFiles: files, writes: { [`${ep}/published-calls.json`]: encode(snapshot), ...(contracts ? { [`${ep}/forecast-contracts.json`]: contractBytes, [`${ep}/frozen-calls.json`]: encode(frozen) } : {}) }, historyKey: 'owner_ruled_cards', historyEntry: entry })
+  console.log(`FROZEN: ${snapshot.episode} ${MODE} ${calls.length} calls; waived_by=R075`)
+}
+
+export function verifyOwnerRuledCard(root, args) {
+  const ep = episodeId(args[0])
+  const source = option(args, '--source')
+  requireThat(source === MODE, '須明示 --source owner-ruled-card')
+  const snapshot = json(path.join(root, ep, 'published-calls.json'))
+  requireThat(snapshot.source === MODE && snapshot.owner_ruling_id === 'R075' && snapshot.episode === ep.toUpperCase(), '本人裁示模式身分不符')
+  requireThat([`${ep}/${MODE}/card.html`, `${ep}/${MODE}/card.png`].includes(snapshot.card_source), 'card_source 必須綁本集封存原卡')
+  const files = new Map()
+  for (const ref of snapshot.source_refs ?? []) {
+    requireThat(ref.path.startsWith(`${ep}/${MODE}/`) && !ref.path.split('/').includes('..'), 'source_refs 超出本集原件目錄')
+    const bytes = regular(root, ref.path)
+    requireThat(sha(bytes) === ref.sha256, `原件 SHA 不符 ${ref.path}`)
+    requireThat(!files.has(path.basename(ref.path)), 'source_refs 重複')
+    files.set(path.basename(ref.path), bytes)
+  }
+  const decode = name => JSON.parse(files.get(name)?.toString('utf8') ?? 'null')
+  const card = files.get(path.basename(snapshot.card_source))
+  requireThat(card && sha(card) === snapshot.card_sha256, '原卡 SHA 不符')
+  validateCard(card, snapshot.card_source, decode('manifest.json'), decode('reviewer-attestation.json'), ep)
+  const calls = validateRoster(decode('roster.json'), ep, card, decode('manifest.json'), decode('official-list.json'), decode('reviewer-attestation.json'))
+  requireThat(isDeepStrictEqual(snapshot.calls, calls), 'calls 與原件 roster 不符')
+  if (snapshot.verdict_source === 'recorded') {
+    const recorded = decode('recorded-verdicts.json')
+    requireThat(recorded && files.has('recording.md') && files.has('recorded-card.html'), '缺 recorded 原件')
+    recordedEvidence(recorded, decode('roster.json'), ep, files.get('recording.md'), files.get('recorded-card.html'))
+  }
+  const expected = windows(decode('registry.json'), ep, decode('recording-window-ruling.json'))
+  const canonical = windows(json(path.join(root, 'episode-registry.json')), ep, decode('recording-window-ruling.json'))
+  requireThat(isDeepStrictEqual(expected, canonical), 'canonical registry / market-closure 與封存窗口不符')
+  for (const [key, value] of Object.entries(expected)) requireThat(isDeepStrictEqual(snapshot[key], value), `registry 推導欄位不符 ${key}`)
+  requireThat(['recorded', 'contract'].includes(snapshot.verdict_source), 'verdict_source 非法')
+  if (snapshot.verdict_source === 'contract') {
+    const profiles = loadQuadrantContractProfiles()
+    requireThat(isDeepStrictEqual(decode('contract-profiles.json'), profiles), 'repo profile source 與封存來源不符')
+    const contracts = decode('forecast-contracts.json')
+    const expectedContract = buildContracts(decode('roster.json'), decode('scan-roster.json'), profiles, expected, contracts?.frozen_at)
+    const frozen = decode('frozen-calls.json')
+    requireThat(isDeepStrictEqual(contracts, expectedContract) && regular(root, `${ep}/forecast-contracts.json`).equals(files.get('forecast-contracts.json')), '凍結契約 contract 與原件／canonical 不符')
+    requireThat(regular(root, `${ep}/frozen-calls.json`).equals(files.get('frozen-calls.json')), 'frozen calls 與凍結原件不符')
+    checkProspective(snapshot, contracts, frozen)
+  }
+  requireThat(isDeepStrictEqual(snapshot.waived_gates, GATES.map(gate => ({ gate, waived_by: 'R075' }))), 'waived_gates 必須逐條綁 R075')
+  requireThat(snapshot.excluded_from_formal_model_alpha === true && snapshot.published_at === null, '不得冒稱事前模型或平台發布時間')
+  requireThat(snapshot.forecast_role_policy === 'quadrants-v2' && snapshot.publication_evidence === 'owner-ruling', '模式標記不符')
+  const history = json(path.join(root, 'tools', 'biaotai-history.json'))
+  const cardHistory = (history.owner_ruled_cards ?? []).filter(row => row.episode === snapshot.episode)
+  requireThat(cardHistory.length === 1 && cardHistory[0].snapshot_sha256 === sha(regular(root, `${ep}/published-calls.json`)), 'history 與 canonical snapshot pin 不符')
+  const settlement = path.join(root, ep, 'owner-ruled-result.json')
+  if (fs.existsSync(settlement)) {
+    const saved = json(settlement)
+    requireThat(saved.source_snapshot_sha256 === cardHistory[0].snapshot_sha256, '開獎來源 snapshot pin 不符')
+    let expected
+    if (snapshot.verdict_source === 'contract') {
+      const computed = computeContractResult(root, snapshot)
+      requireThat(saved.engine === 'compute-verdicts' && isDeepStrictEqual(saved.computation_inputs, computed.inputs), 'compute-verdicts 輸入 pin 不符')
+      requireThat(regular(root, `${snapshot.reveal_episode.toLowerCase()}/verdicts.computed.json`).equals(computed.verdicts), 'computed verdicts 與凍結契約重算不符')
+      expected = JSON.parse(computed.scoring)
+    } else {
+      const packetFile = path.join(root, ep, MODE, 'official-prices.json')
+      requireThat(sha(fs.readFileSync(packetFile)) === saved.official_prices_sha256, '官方價格原件 SHA 不符')
+      expected = ownerRecordedResult(snapshot, json(packetFile), json(path.join(root, ep, MODE, 'recorded-verdicts.json')))
+    }
+    checkRecordedPopulation(root, snapshot, expected)
+    requireThat(isDeepStrictEqual(saved.result, expected), '開獎結果與官方原件／凍結契約不符')
+    requireThat(isDeepStrictEqual(json(path.join(root, snapshot.reveal_episode.toLowerCase(), 'scoring-population.json')), expected), 'scoring-population 與開獎原件不符')
+    const resultHistory = (history.owner_ruled_results ?? []).filter(row => row.episode === snapshot.episode)
+    requireThat(resultHistory.length === 1 && resultHistory[0].result_sha256 === sha(fs.readFileSync(settlement)) && resultHistory[0].scoring_sha256 === sha(regular(root, `${snapshot.reveal_episode.toLowerCase()}/scoring-population.json`)), 'history 開獎 pin 不符')
+  }
+  console.log(`PASS: ${snapshot.episode} ${MODE} ${calls.length} calls; waived_by=R075`)
+  return snapshot
+}
+
+function positive(value, label) {
+  requireThat(typeof value === 'number' || typeof value === 'string', `${label} 不是數值`)
+  const number = Number(String(value).replaceAll(',', '').trim())
+  requireThat(Number.isFinite(number) && number > 0, `${label} 必須為有限正數`)
+  return number
+}
+function officialPriceMaps(packet, expectedDates) {
+  requireThat(Array.isArray(packet?.quotes) && packet.quotes.length > 0, '缺官方 quotes 原表')
+  const markets = new Map()
+  const benchmarks = new Map()
+  for (const quote of packet.quotes) {
+    const payload = quote.payload
+    const rawDate = String(payload?.date ?? '')
+    const day = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+    requireThat(/^\d{8}$/u.test(rawDate) && expectedDates.includes(day) && /^(ok)$/iu.test(payload.stat), '官方價格年份／交易日／stat 不符')
+    const url = new URL(quote.url)
+    const twse = quote.market === 'twse'
+    requireThat(url.protocol === 'https:' && !url.username && !url.password && !url.hash &&
+      (twse ? url.origin === 'https://www.twse.com.tw' && url.pathname === '/rwd/zh/afterTrading/MI_INDEX' && url.searchParams.get('type') === 'ALLBUT0999'
+        : quote.market === 'tpex' && url.origin === 'https://www.tpex.org.tw' && url.pathname === '/www/zh-tw/afterTrading/dailyQuotes'), '價格只接受官方 MI_INDEX／dailyQuotes 原表')
+    const requested = twse ? rawDate : `${Number(day.slice(0, 4)) - 1911}/${day.slice(5, 7)}/${day.slice(8, 10)}`
+    requireThat(url.searchParams.get('date') === requested && url.searchParams.get('response') === 'json' && [...url.searchParams.keys()].every(k => ['date', 'response', ...(twse ? ['type'] : [])].includes(k)), '官方 URL 日期／參數不符')
+    const key = `${quote.market}:${day}`
+    requireThat(!markets.has(key) && Array.isArray(payload.tables), '官方價格 market/day 重複或缺 tables')
+    const rows = new Map()
+    for (const table of payload.tables) {
+      const fields = table.fields ?? []
+      const codeIndex = fields.indexOf(twse ? '證券代號' : '代號')
+      const closeIndex = fields.indexOf(twse ? '收盤價' : '收盤')
+      if (codeIndex >= 0 && closeIndex >= 0) for (const row of table.data ?? []) {
+        const code = String(row[codeIndex])
+        requireThat(!rows.has(code), `官方價格代號重複 ${code}`)
+        rows.set(code, row[closeIndex])
+      }
+      if (twse && fields.includes('指數') && fields.includes('收盤指數')) {
+        for (const row of table.data ?? []) if (row[fields.indexOf('指數')] === '發行量加權股價指數') {
+          requireThat(!benchmarks.has(day), '官方加權價指數重複')
+          benchmarks.set(day, positive(row[fields.indexOf('收盤指數')], 'TAIEX close'))
+        }
+      }
+    }
+    markets.set(key, rows)
+  }
+  return { markets, benchmarks }
+}
+function ownerRecordedResult(snapshot, packet, recorded) {
+  requireThat(snapshot.verdict_source === 'recorded', 'contract 模式須走既有 compute-verdicts，禁止按象限結算')
+  const { start, end } = snapshot.recording_close_window
+  const { markets, benchmarks } = officialPriceMaps(packet, [start, end])
+  requireThat(benchmarks.has(start) && benchmarks.has(end), '缺官方同窗 TAIEX 價指數')
+  const benchmarkReturn = (benchmarks.get(end) / benchmarks.get(start) - 1) * 100
+  const items = snapshot.calls.map(call => {
+    requireThat([1, 2, 3, 4].includes(call.quadrant), `${call.code} 開獎須明示 quadrant`)
+    const from = positive(markets.get(`${call.market}:${start}`)?.get(call.code), `${call.code} start`)
+    const to = positive(markets.get(`${call.market}:${end}`)?.get(call.code), `${call.code} end`)
+    const raw = (to / from - 1) * 100
+    const excess = raw - benchmarkReturn
+    requireThat(Number.isFinite(raw) && Number.isFinite(excess), '開獎報酬非有限數')
+    const verdict = recorded.items.find(row => row.code === call.code)?.verdict
+    requireThat(['中', '失準', '平手'].includes(verdict), '缺 recorded verdict')
+    return { stock: `${call.name} ${call.code}`, call_id: call.call_id, quadrant: call.quadrant, verdict, verdict_source: 'recorded', card_evidence: snapshot.card_source.endsWith('.png') ? `${snapshot.episode.toLowerCase()}/${MODE}/card-evidence.html` : snapshot.card_source, price_start: from, price_end: to, return_pct: raw, excess_pp: excess, case_status: 'closed' }
+  })
+  const expectedStrip = Object.fromEntries(['大中', '中', '失準', '平手'].map(verdict => [verdict, items.filter(item => item.verdict === verdict).length]))
+  const denominator = expectedStrip['大中'] + expectedStrip['中'] + expectedStrip['失準']
+  return {
+    forecast_role_policy: 'quadrants-v2', expected_strip: expectedStrip, hit_rate_pct: denominator ? Number(((expectedStrip['大中'] + expectedStrip['中']) / denominator * 100).toFixed(1)) : null,
+    episode: snapshot.reveal_episode, call_episode: snapshot.episode,
+    reveal_date: shift(snapshot.issued_at, 7), source: MODE, owner_ruling_id: 'R075',
+    verdict_source: 'recorded', recorded_evidence: { recording_sha256: recorded.recording.sha256, reveal_card_sha256: recorded.reveal_card.sha256, section: recorded.section },
+    return_basis: 'owner-recorded-close-to-close', price_window: snapshot.recording_close_window,
+    benchmark: 'TAIEX 發行量加權股價指數（價指數），同錄音口徑；非總報酬指數',
+    benchmark_return_pct: benchmarkReturn, excluded_from_formal_model_alpha: true,
+    note: 'R075 按錄音收盤價口徑入帳；不補造事前 forecast contract，不冒稱除權息還原總報酬或舊模型驗收。',
+    items,
+  }
+}
+function settleOwnerRuledCard(root, ep, snapshot, priceFile, args) {
+  if (snapshot.verdict_source === 'contract') { settleContractResult(root, ep, snapshot, args); return }
+  requireThat(priceFile, '開獎須 --official-prices 官方原表封包')
+  const reveal = snapshot.reveal_episode.toLowerCase()
+  const registry = json(path.join(root, 'episode-registry.json'))
+  requireThat(registry.episodes?.[reveal]?.air_date === shift(snapshot.issued_at, 7), '等正常 registry rollover 後才可開獎')
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date())
+  requireThat(today >= snapshot.recording_close_window.end, '開獎窗未結束')
+  const raw = fs.readFileSync(priceFile)
+  const result = ownerRecordedResult(snapshot, JSON.parse(raw), json(path.join(root, ep, MODE, 'recorded-verdicts.json')))
+  checkRecordedPopulation(root, snapshot, result)
+  const packet = path.join(root, ep, MODE, 'official-prices.json')
+  const receipt = path.join(root, ep, 'owner-ruled-result.json')
+  const scoring = path.join(root, reveal, 'scoring-population.json')
+  requireThat([packet, receipt, scoring].every(file => !fs.existsSync(file) || !fs.statSync(file).isFile()), '開獎結果或 scoring-population 已存在，不覆寫')
+  requireThat(fs.statSync(path.join(root, reveal)).isDirectory(), '缺 reveal episode 目錄')
+  const saved = { source_snapshot_sha256: sha(fs.readFileSync(path.join(root, ep, 'published-calls.json'))), official_prices_sha256: sha(raw), recorded_at: new Date().toISOString(), result }
+  const entry = { episode: snapshot.episode, reveal_episode: snapshot.reveal_episode, source: MODE, owner_ruling_id: 'R075', result_sha256: sha(encode(saved)), scoring_sha256: sha(encode(result)) }
+  historyEntry(root, 'owner_ruled_results', entry, { preview: true })
+  commitTransaction(root, ep, 'settle', args, { writes: { [`${ep}/${MODE}/official-prices.json`]: raw, [`${ep}/owner-ruled-result.json`]: encode(saved), [`${reveal}/scoring-population.json`]: encode(result) }, historyKey: 'owner_ruled_results', historyEntry: entry })
+  console.log(`SETTLED: ${snapshot.episode} → ${snapshot.reveal_episode}; ${result.items.length} calls; owner-recorded-close-to-close`)
+}
+
+
+// Use the normal reveal producer and the existing engine. No quadrant-based settlement,
+// new profiles or post-result overrides are admitted on this issuance lane.
+function computeContractResult(root, snapshot) {
+  const ep = snapshot.episode.toLowerCase()
+  const reveal = snapshot.reveal_episode.toLowerCase()
+  const lock = json(path.join(root, reveal, 'definition-lock.json'))
+  const contractsPath = `${ep}/forecast-contracts.json`
+  const publishedPath = `${ep}/published-calls.json`
+  for (const [key, relative] of [['source_contract_snapshot', contractsPath], ['source_published_snapshot', publishedPath]]) {
+    const ref = lock.scoring_population?.[key]
+    requireThat(ref?.path === relative && ref.sha256 === sha(regular(root, relative)), `凍結契約／母體 pin 不符 ${key}`)
+  }
+  requireThat(lock.scoring_population.source_episode === snapshot.episode && lock.evaluation_window?.start === snapshot.window.start && lock.evaluation_window?.end === snapshot.window.end, 'definition-lock 與凍結 contract 來源／窗口不符')
+  const adjudication = json(path.join(root, reveal, 'reveal-adjudication.json'))
+  requireThat(adjudication.post_result_adjudication === null && isDeepStrictEqual(adjudication.profile_snapshots, {}), '只認凍結契約，不接受事後 adjudication／profile')
+  const scan = checkStoredRevealScan({ episodeArg: reveal, podcastDir: root })
+  requireThat(scan.meta.price_window.start === snapshot.selection_week_end && scan.meta.price_window.end === snapshot.window.end, '官方價格窗口與凍結 contract 不符')
+  const relatives = [publishedPath, contractsPath, `${reveal}/definition-lock.json`, `${reveal}/reveal-adjudication.json`, `${reveal}/reveal-scan-contract.json`]
+  const evidence = snapshot.card_source.endsWith('.png') ? `${ep}/${MODE}/card-evidence.html` : snapshot.card_source
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'owner-compute-'))
+  try {
+    fs.mkdirSync(path.join(temp, 'tools'))
+    fs.copyFileSync(path.resolve(import.meta.dirname, '../compute-verdicts.mjs'), path.join(temp, 'tools/compute-verdicts.mjs'))
+    fs.symlinkSync(import.meta.dirname, path.join(temp, 'tools/lib'))
+    const inputs = [...new Set([...relatives, snapshot.card_source])].map(relative => {
+      const bytes = regular(root, relative)
+      const target = path.join(temp, relative)
+      fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, bytes)
+      return { path: relative, sha256: sha(bytes) }
+    })
+    const target = path.join(temp, evidence)
+    fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, regular(root, evidence))
+    const result = spawnSync(process.execPath, [path.join(temp, 'tools/compute-verdicts.mjs'), reveal, '--write'], { encoding: 'utf8' })
+    requireThat(result.status === 0, `compute-verdicts: ${result.stderr || result.error?.message}`)
+    const verdicts = fs.readFileSync(path.join(temp, reveal, 'verdicts.computed.json'))
+    requireThat(JSON.parse(verdicts).data_pending === 0, 'compute-verdicts 尚有 data_pending')
+    const scoring = fs.readFileSync(path.join(temp, reveal, 'scoring-population.json'))
+    checkRecordedPopulation(root, snapshot, JSON.parse(scoring))
+    return { inputs, verdicts, scoring }
+  } finally { fs.rmSync(temp, { recursive: true }) }
+}
+function settleContractResult(root, ep, snapshot, args) {
+  requireThat(!option(args, '--official-prices'), 'contract 開獎只讀正常 reveal-scan 的官方 total-return 原件')
+  const reveal = snapshot.reveal_episode.toLowerCase()
+  const registry = json(path.join(root, 'episode-registry.json'))
+  requireThat(registry.episodes?.[reveal]?.air_date === shift(snapshot.issued_at, 7), '等正常 registry rollover 後才可開獎')
+  requireThat(Date.now() >= Date.parse(`${snapshot.window.end}T13:30:00+08:00`), '開獎窗尚未收盤')
+  const computed = computeContractResult(root, snapshot)
+  const saved = { source_snapshot_sha256: sha(regular(root, `${ep}/published-calls.json`)), engine: 'compute-verdicts', computation_inputs: computed.inputs,
+    excluded_from_formal_model_alpha: true, recorded_at: new Date().toISOString(), result: JSON.parse(computed.scoring) }
+  const savedBytes = encode(saved)
+  const entry = { episode: snapshot.episode, reveal_episode: snapshot.reveal_episode, source: MODE, owner_ruling_id: 'R075', result_sha256: sha(savedBytes), scoring_sha256: sha(computed.scoring) }
+  historyEntry(root, 'owner_ruled_results', entry, { preview: true })
+  commitTransaction(root, ep, 'settle', args, { writes: { [`${ep}/owner-ruled-result.json`]: savedBytes, [`${reveal}/verdicts.computed.json`]: computed.verdicts, [`${reveal}/scoring-population.json`]: computed.scoring }, historyKey: 'owner_ruled_results', historyEntry: entry })
+  console.log(`SETTLED: ${snapshot.episode} → ${snapshot.reveal_episode} compute-verdicts frozen contract`)
+}

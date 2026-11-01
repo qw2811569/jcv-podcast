@@ -8,10 +8,12 @@
 // 有缺件才通知（同狀態去重，沿用 production-notify 的 macOS＋Telegram）。
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 import { isOfficialNoDataResponse } from './lib/market-fetch.mjs'
 import { ambiguousPriorFridayMessage, resolvePriorFriday } from './lib/previous-friday.mjs'
+import { recordingNotionWriter, readLocalConfiguration } from './lib/workspace-roots.mjs'
 import { notifyLaneResult } from './lib/production-notify.mjs'
 
 const DEFAULT_PODCAST_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -59,6 +61,71 @@ function previousFriday(podcastDir, airDate, target) {
   return resolvePriorFriday(registry.episodes, { airDate, episode: Number(target.episodeArg.slice(2)) })
 }
 
+const sha256 = raw => crypto.createHash('sha256').update(raw).digest('hex')
+// Explicit host-local paths only. These are receipts, never credentials or inferred runtime roots.
+function original(file, roots) {
+  if (typeof file !== 'string' || !path.isAbsolute(file)) throw Error('PREFLIGHT_ABSOLUTE_PATH_REQUIRED')
+  const resolved = fs.realpathSync(file)
+  if (!roots.some(root => {
+    const relative = path.relative(fs.realpathSync(root), resolved)
+    return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative)
+  })) throw Error('PREFLIGHT_OUTSIDE_APPROVED_ROOT')
+  const stat = fs.statSync(resolved)
+  if (!stat.isFile() || stat.size > 1024 * 1024) throw Error('PREFLIGHT_REGULAR_SMALL_ORIGINAL_REQUIRED')
+  return fs.readFileSync(resolved)
+}
+function appInputs(podcastDir, target, airDate, config, ownerAsks, codeIssues, notes) {
+  const app = { candidate: 'UNKNOWN', canonical: 'UNVERIFIED', owner_dependency: 'UNKNOWN', canonical_gate: 'NOT_RUN' }
+  // Missing canonical files cannot tell us whether the app conversation already confirmed a fact.
+  try {
+    const roots = [path.dirname(config.ownerDependencyPath)]
+    const raw = original(config.ownerDependencyPath, roots), receipt = JSON.parse(raw)
+    if (receipt.schema !== 'recording-owner-dependency/v1' || receipt.episode !== target.episodeArg
+      || receipt.air_date !== airDate || !['CONFIRMED', 'MISSING'].includes(receipt.status)
+      || !/^[a-f0-9]{64}$/u.test(receipt.source?.sha256 ?? '')
+      || sha256(original(receipt.source?.path, roots)) !== receipt.source.sha256
+      || (receipt.status === 'MISSING' && (typeof receipt.question !== 'string' || !receipt.question.trim()))) throw Error('PREFLIGHT_OWNER_RECEIPT_INVALID')
+    app.owner_dependency = receipt.status
+    app.owner_evidence = { path: config.ownerDependencyPath, sha256: sha256(raw), source: { path: receipt.source.path, sha256: receipt.source.sha256 } }
+    if (receipt.status === 'MISSING') ownerAsks.push(receipt.question.trim())
+  } catch {
+    codeIssues.push('Claude app 本人依賴 UNKNOWN：缺同集、同播出日且綁原件 SHA 的確認收據；由 Code／Claude 核既有對話，不因缺 holdings-source.md 重問本人。')
+  }
+  try {
+    const roots = [path.resolve(config.candidateStatePath, '../../..')]
+    const raw = original(config.candidateStatePath, roots), state = JSON.parse(raw)
+    if (state.status !== 'DELIVERED' || state.episode !== target.episodeArg || !Number.isSafeInteger(state.revision)
+      || state.revision < 0 || path.basename(config.candidateStatePath) !== 'delivery-state.json'
+      || state.candidate_path !== path.dirname(config.candidateStatePath)
+      || path.basename(state.candidate_path) !== `r${state.revision}`
+      || path.basename(path.dirname(state.candidate_path)) !== target.episodeArg) throw Error('PREFLIGHT_CANDIDATE_INVALID')
+    const parent = path.dirname(state.candidate_path)
+    for (const name of fs.readdirSync(parent)) {
+      const newer = /^r(0|[1-9]\d*)$/u.exec(name)
+      if (newer && Number(newer[1]) > state.revision) {
+        const file = path.join(parent, name, 'delivery-state.json')
+        if (fs.existsSync(file) && JSON.parse(original(file, roots)).status === 'DELIVERED') throw Error('PREFLIGHT_STALE_CANDIDATE')
+      }
+    }
+    let same = true
+    for (const [name, canonical] of [['broadcast-script.md', 'draft.md'], ['title-and-description.md', 'title-and-description.md']]) {
+      const bytes = original(path.join(state.candidate_path, name), roots), row = state.sources?.[name]
+      if (sha256(bytes) !== row?.sha256 || bytes.length !== row.bytes) throw Error('PREFLIGHT_CANDIDATE_DRIFT')
+      const file = path.join(podcastDir, target.episodeArg, canonical)
+      if (!fs.existsSync(file) || !original(file, [podcastDir]).equals(bytes)) same = false
+    }
+    if (!original(config.candidateStatePath, roots).equals(raw)) throw Error('PREFLIGHT_CANDIDATE_DRIFT')
+    app.candidate = state.complete === true ? 'CANDIDATE_ONLY' : 'PARTIAL_CANDIDATE'
+    app.revision = state.revision
+    app.canonical = same ? 'PRESENT_UNVERIFIED' : 'NOT_ADOPTED'
+    notes.push(`Claude app ${app.candidate} r${state.revision}；canonical ${app.canonical}，未執行錄前 gate，不代表可錄。`)
+    codeIssues.push(`Claude app 候選尚待同版交接／錄前驗收：${app.canonical}；缺 canonical 原件不是本人交易缺件。`)
+  } catch {
+    codeIssues.push('Claude app 候選 UNKNOWN：缺有效本機候選原件／收據；由 Code 核收件，不視為本人未提供交易。')
+  }
+  return app
+}
+
 export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, now = new Date(), freeBytes = null } = {}) {
   const airDate = targetAirDate(now)
   if (!airDate) return { status: 'NOT_DUE', checked_at: now.toISOString() }
@@ -66,12 +133,16 @@ export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, no
   const ownerAsks = []
   const codeIssues = []
   const notes = []
+  let writer, config
+  try { writer = recordingNotionWriter(podcastDir); config = readLocalConfiguration(podcastDir) }
+  catch { writer = 'legacy'; config = {} }
+  const app = writer === 'claude-app' ? appInputs(podcastDir, target, airDate, config.recordingPreflight ?? {}, ownerAsks, codeIssues, notes) : null
 
   // 1. 本人要回答的：這段期間有沒有新交易（build-cowork-brief 的 holdings_source 必備輸入）。
   const holdings = path.join(podcastDir, target.episodeArg, 'holdings-source.md')
   // 檔案存在不等於確認過：空檔或只有標題，一樣要問本人。
-  const holdingsText = fs.existsSync(holdings) ? fs.readFileSync(holdings, 'utf8').replace(/^#.*$/gmu, '').trim() : ''
-  if (Array.from(holdingsText.replace(/\s/gu, '')).length < 20) {
+  const holdingsText = writer !== 'claude-app' && fs.existsSync(holdings) ? fs.readFileSync(holdings, 'utf8').replace(/^#.*$/gmu, '').trim() : ''
+  if (writer !== 'claude-app' && Array.from(holdingsText.replace(/\s/gu, '')).length < 20) {
     const since = previousAirDate(podcastDir, airDate)
     ownerAsks.push(`${target.episodeArg}（${airDate}）持倉確認：${since ? `${since} 上一集之後` : '上一集之後'}到現在有沒有新的買賣？有的話給代號、買或賣、日期；沒有就回「沒有新交易」。`)
   }
@@ -86,7 +157,7 @@ export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, no
   if (poisoned.length) notes.push(`官方 cache 有 ${poisoned.length} 份查無資料檔（平日的讀到會重抓，週末的照用）：${poisoned.slice(0, 5).join('、')}`)
 
   // 3. 週五：上一個週五預告、事件日在本集之後的事件——只能登記延後／待公布。
-  if (target.slotType === 'fri') {
+  if (writer !== 'claude-app' && target.slotType === 'fri') {
     const resolution = previousFriday(podcastDir, airDate, target)
     if (resolution.ambiguous) codeIssues.push(ambiguousPriorFridayMessage(resolution.ambiguous))
     const prior = resolution.prior?.episodeArg ?? null
@@ -114,6 +185,8 @@ export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, no
     episode: target.episodeArg,
     air_date: airDate,
     planned_episode: target.planned,
+    writer,
+    ...(app ? { app } : {}),
     owner_asks: ownerAsks,
     code_issues: codeIssues,
     notes,

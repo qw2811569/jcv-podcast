@@ -8,6 +8,22 @@ closure = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(closure)
 
 class RuntimeClosureTest(unittest.TestCase):
+    def test_card_blob_addresses_are_data_while_live_imports_still_require_closure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            planner='podcast/tools/lib/drive-session/card-materials.mjs'
+            sources={planner: "import '../previous-friday.mjs'\nconst REPO_TEMPLATE_ENTRIES = {\n role: 'tools/renderer.mjs',\n}\nconst catalog='vendor/fonts/SOURCE.json'",
+                     'podcast/tools/lib/previous-friday.mjs': '',
+                     'podcast/tools/renderer.mjs': "import './not-runtime.mjs'",
+                     'podcast/vendor/fonts/SOURCE.json': '{}'}
+            for rel,source in sources.items():
+                p=root/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(source)
+            result=closure.dependency_closure(root,[planner])
+            self.assertEqual(set(result['files']),{planner,'podcast/tools/lib/previous-friday.mjs'})
+            self.assertFalse(result['missing'])
+            (root/'podcast/tools/lib/previous-friday.mjs').unlink()
+            self.assertIn('podcast/tools/lib/previous-friday.mjs',closure.dependency_closure(root,[planner])['missing'])
+
     def test_transitive_imports_python_and_shell_calls_must_be_shipped(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

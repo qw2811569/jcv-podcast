@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import { spawnSync } from 'node:child_process'
 import { checkCoworkStaged } from '../check-cowork-staged.mjs'
 import { checkRecordingReady } from '../check-recording-ready.mjs'
@@ -44,7 +45,7 @@ export function inspectDriveCandidateHandoff({ statePath, podcastDir,
   const stateRaw = regular(statePath)
   const state = JSON.parse(stateRaw ?? 'null')
   if (path.basename(statePath) !== 'delivery-state.json' || state?.status !== 'DELIVERED'
-    || state.complete !== true || !/^ep[1-9]\d*$/u.test(state.episode ?? '')
+    || ![true, false].includes(state.complete) || !/^ep[1-9]\d*$/u.test(state.episode ?? '')
     || !Number.isSafeInteger(state.revision) || state.revision < 0
     || candidateDir !== state.candidate_path || path.basename(candidateDir) !== `r${state.revision}`
     || path.basename(path.dirname(candidateDir)) !== state.episode) throw Error('HANDOFF_DELIVERY_STATE_INVALID')
@@ -56,17 +57,10 @@ export function inspectDriveCandidateHandoff({ statePath, podcastDir,
     throw Error('HANDOFF_SOURCE_VERSION_INVALID')
   }
   const result = (status, extra = {}) => ({ status, candidate, ...extra })
-  const parent = path.dirname(candidateDir)
-  for (const entry of fs.readdirSync(parent, { withFileTypes: true })) {
-    const match = /^r(0|[1-9]\d*)$/u.exec(entry.name)
-    if (!match || Number(match[1]) <= state.revision) continue
-    const newer = regular(path.join(parent, entry.name, 'delivery-state.json'))
-    if (newer && JSON.parse(newer).status === 'DELIVERED') return result('STALE_CANDIDATE')
-  }
   const original = {}
   const checkCandidate = () => {
     if (!regular(statePath)?.equals(stateRaw)) return false
-    for (const name of [...Object.keys(expected), 'candidate-review.md']) {
+    for (const name of [...Object.keys(expected), ...(state.complete || source?.['candidate-review.md'] ? ['candidate-review.md'] : [])]) {
       const raw = regular(path.join(candidateDir, name)), row = source[name]
       if (!raw || !row || sha(raw) !== row.sha256 || raw.length !== row.bytes) return false
       original[name] = raw
@@ -74,6 +68,33 @@ export function inspectDriveCandidateHandoff({ statePath, podcastDir,
     return true
   }
   if (!checkCandidate()) return result('CANDIDATE_SOURCE_DRIFT')
+  const parent = path.dirname(candidateDir)
+  for (const entry of fs.readdirSync(parent, { withFileTypes: true })) {
+    const match = /^r(0|[1-9]\d*)$/u.exec(entry.name)
+    if (!match || Number(match[1]) <= state.revision) continue
+    const newer = regular(path.join(parent, entry.name, 'delivery-state.json'))
+    if (newer) {
+      const value = JSON.parse(newer)
+      if (value.status === 'DELIVERED' && value.complete !== false) return result('STALE_CANDIDATE')
+    }
+  }
+  // A recorded reading declaration is verified against its own preserved bytes
+  // and the existing audio verifier. It never grants canonical recording-ready.
+  const readingBindingPath = path.join(root, episode, 'recording-binding.json')
+  const readingBindingRaw = regular(readingBindingPath)
+  const readingBinding = readingBindingRaw ? JSON.parse(readingBindingRaw) : null
+  if (readingBinding?.reading_version !== undefined) {
+    if (!isDeepStrictEqual(readingBinding.reading_version.source_version, candidate)) {
+      return result('BINDING_VERSION_MISMATCH', { binding: { status: 'VERSION_MISMATCH' } })
+    }
+    const verified = verifyBinding(root, episode)
+    if (verified?.ok !== true) return result('BINDING_BLOCKED',
+      { binding: { status: 'VERIFY_FAILED', reason: verified?.reason ?? 'BIND_RECORDING_VERIFY_FAILED' } })
+    if (!checkCandidate() || !regular(readingBindingPath)?.equals(readingBindingRaw)) return result('CANDIDATE_SOURCE_DRIFT')
+    return result('RECORDED_READING_BOUND', { binding: { status: 'VERIFIED' },
+      canonical_recording_ready: { status: 'NOT_RUN', reason: 'Reading binding is mechanical evidence only; canonical gates remain independent.' } })
+  }
+  if (!state.complete) return result('PARTIAL_CANDIDATE', { binding: { status: 'AWAITING_EXPLICIT_READING_RECEIPT' } })
   const canonical = {}
   const compareCanonical = () => {
     for (const [name, target] of Object.entries(expected)) {

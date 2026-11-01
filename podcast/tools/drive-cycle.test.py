@@ -397,7 +397,8 @@ class CycleTest(unittest.TestCase):
                                                  readback_sha256=row['sha256'], drive_id=str(i)) for i, row in enumerate(rows)],
                          'verified_methods': [], 'external_mutations': 1}
             ready = {'episode': 'ep69', 'manifest': source_path, 'manifest_sha256': digest(source_raw)}
-            self.assertEqual(m.verify_upload_receipt(ready, delivered)['status'], 'DONE')
+            with self.assertRaisesRegex(ValueError, 'UPLOAD_EVENT_LOG_MISSING_OR_OUTSIDE_ATTEMPT'):
+                m.verify_upload_receipt(ready, delivered)
             delivered['verified_files'][0]['readback_sha256'] = '0' * 64
             with self.assertRaisesRegex(ValueError, 'DRIVE_READBACK_INCOMPLETE'):
                 m.verify_upload_receipt(ready, delivered)

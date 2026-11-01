@@ -6,7 +6,7 @@ from pathlib import Path
 
 ALLOWED = {'google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch'}
 FLAGS = ('has_more', 'hasMore', 'incomplete', 'incompleteSearch', 'next_page_token',
-         'nextPageToken', 'next_cursor', 'nextCursor')
+         'nextPageToken', 'next_cursor', 'nextCursor', 'partial', 'truncated')
 
 
 def app_server():
@@ -59,6 +59,7 @@ class NativeDrive:
         if len(value['files']) >= self.page_limit: raise ValueError('LIST_LIMIT_REACHED')
         if any(value.get(flag) for flag in FLAGS): raise ValueError('LIST_INCOMPLETE')
         if any(not isinstance(row, dict) for row in value['files']): raise ValueError('LIST_INVALID_ROWS')
+        if value.get('complete') is not True: raise ValueError('LIST_INCOMPLETE')
         return {**value, 'next_page_token': None}
 
     def metadata(self, ident):
