@@ -2,12 +2,16 @@
 import sys
 sys.dont_write_bytecode = True
 import copy
+import base64
 import hashlib
 import importlib.util
 import json
+import io
+from contextlib import redirect_stdout
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('verify_binary', Path(__file__).with_name('verify-drive-binary.py'))
 m = importlib.util.module_from_spec(spec)
@@ -105,6 +109,94 @@ class BinaryProof(unittest.TestCase):
         self.drive.raw = broken
         self.assertEqual(self.run_verify()['error'], 'RuntimeError')
         self.assertNotIn('SECRET', (self.out / 'readback.json').read_text())
+
+    def test_unexpected_keyerror_preserves_failure_receipt(self):
+        def broken(meta):
+            raise KeyError('private-provider-field')
+        self.drive.raw = broken
+        self.assertEqual(self.run_verify()['error'], 'KeyError')
+        self.assertEqual(json.loads((self.out / 'readback.json').read_text())['status'], 'FAIL')
+
+    def test_native_adapter_rejects_bad_base64_and_wrong_raw_size(self):
+        source = Path(__file__).parent / 'lib/drive-native-adapter.py'
+        spec = importlib.util.spec_from_file_location('real_native', source)
+        native = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(native)
+        schema = {'properties': {'url': {'type': 'string'}, 'top_k': {
+            'type': 'integer', 'default': 100, 'description': 'Maximum number of items to scan'}}}
+        meta, raw = self.drive.meta, self.raw
+
+        class Server:
+            thread_id = 'fake'
+            def open(self): return self
+            def close(self): pass
+            def inventory(self):
+                return [{'name': 'codex_apps', 'tools': {name: {'name': name, 'inputSchema': schema}
+                        for name in native.ALLOWED}}]
+            def rpc(self, method, params, timeout):
+                assert method == 'mcpServer/tool/call'
+                assert params['tool'] in native.ALLOWED
+                return {'structuredContent': meta if params['tool'].endswith('get_file_metadata') else self.response}
+
+        for index, (encoded, size, code) in enumerate([
+                ('not!base64', len(raw), 'Error'),
+                (base64.b64encode(raw).decode(), len(raw) - 1, 'RAW_SIZE_MISMATCH_OR_LIMIT')]):
+            with self.subTest(code=code):
+                server = Server()
+                server.response = {'b64_string': encoded, 'file_size_bytes': size}
+                result = m.verify('binary-id', 'evidence-parent', self.producer,
+                                  Path(self.temp.name) / ('native' + str(index)), native.NativeDrive(client=server))
+                self.assertEqual(result['status'], 'FAIL')
+                self.assertEqual(result['error'], code)
+
+    def cli(self, producer=None, ident='binary-id', native_error=None):
+        path = Path(self.temp.name) / 'producer.json'
+        path.write_text(json.dumps(self.producer if producer is None else producer))
+        output = io.StringIO()
+        argv = ['verify-drive-binary.py', '--file-id', ident, '--parent', 'evidence-parent',
+                '--producer', str(path), '--out', str(self.out)]
+        with patch.object(sys, 'argv', argv), redirect_stdout(output), patch.object(
+                m, 'native_drive', side_effect=native_error, return_value=self.drive):
+            code = m.main()
+        return code, json.loads(output.getvalue())
+
+    def test_main_preverify_errors_have_exact_code_and_receipt(self):
+        cases = [({'schema': 'unknown'}, 'binary-id', 'PRODUCER_SCHEMA'),
+                 ({**self.producer, 'sha256': 'bad'}, 'binary-id', 'PRODUCER_SHA256'),
+                 (self.producer, 'invalid/url', 'INVALID_DRIVE_ID')]
+        for index, (producer, ident, error) in enumerate(cases):
+            with self.subTest(error=error):
+                self.out = Path(self.temp.name) / ('cli' + str(index))
+                code, result = self.cli(producer, ident)
+                self.assertEqual(code, 2)
+                self.assertEqual(result['error'], error)
+                self.assertEqual(json.loads((self.out / 'readback.json').read_text())['error'], error)
+
+    def test_main_native_init_errors_have_exact_code_and_receipt(self):
+        for index, error in enumerate([ValueError('READONLY_TOOLS_UNAVAILABLE'),
+                                       ValueError('LIST_SCHEMA_UNVERIFIED'), KeyError('private')]):
+            with self.subTest(error=error):
+                self.out = Path(self.temp.name) / ('init' + str(index))
+                code, result = self.cli(native_error=error)
+                self.assertEqual(code, 2)
+                expected = 'KeyError' if isinstance(error, KeyError) else str(error)
+                self.assertEqual(result['error'], expected)
+                self.assertEqual(json.loads((self.out / 'readback.json').read_text())['error'], expected)
+
+    def test_main_close_error_is_failure_and_never_traceback(self):
+        def broken(): raise KeyError('private')
+        self.drive.close = broken
+        code, result = self.cli()
+        self.assertEqual(code, 2)
+        self.assertEqual(result['close_error'], 'KeyError')
+
+    def test_main_success_is_zero_and_closes_native_child(self):
+        closed = []
+        self.drive.close = lambda: closed.append(True)
+        code, result = self.cli()
+        self.assertEqual(code, 0)
+        self.assertEqual(result['status'], 'PASS_INDEPENDENT_RAW')
+        self.assertEqual(closed, [True])
 
 
 if __name__ == '__main__':

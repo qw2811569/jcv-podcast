@@ -66,7 +66,13 @@ def save(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
-def verify(ident, parent, producer, out, drive):
+def error_code(error):
+    # Never persist provider URLs or opaque transport errors that may contain secrets.
+    known = str(error)
+    return known if re.fullmatch('[A-Z][A-Z0-9_]*', known) else type(error).__name__
+
+
+def verify(ident, parent, producer, out, drive=None):
     if not isinstance(ident, str) or not ID.fullmatch(ident) or not isinstance(parent, str) or not ID.fullmatch(parent):
         raise ValueError('INVALID_DRIVE_ID')
     expected = producer_receipt(producer)
@@ -77,8 +83,11 @@ def verify(ident, parent, producer, out, drive):
     receipt = {'schema': 'drive-binary-readback/v1', 'checked_at': now.isoformat(),
                'date_label': now.strftime('%Y-%m-%d(%a)'), 'status': 'FAIL',
                'producer': expected, 'drive_id': ident, 'expected_parent': parent,
-               'raw_file': None, 'proof': 'producer declaration plus independent Drive raw bytes'}
+               'raw_file': None, 'proof': 'Drive raw bytes match producer-declared SHA; original provenance requires same-session producer evidence'}
+    owned = drive is None
     try:
+        if owned:
+            drive = native_drive()
         before = drive.metadata(ident)
         receipt['drive'] = metadata_receipt(before, ident, parent, expected)
         raw = drive.raw(before)
@@ -94,10 +103,15 @@ def verify(ident, parent, producer, out, drive):
         if after != receipt['drive']:
             raise ValueError('DRIVE_METADATA_CHANGED')
         receipt['status'] = 'PASS_INDEPENDENT_RAW'
-    except (ValueError, OSError, RuntimeError) as error:
-        # Never persist provider URLs or opaque transport errors that may contain secrets.
-        known = str(error)
-        receipt['error'] = known if re.fullmatch('[A-Z][A-Z0-9_]*', known) else type(error).__name__
+    except Exception as error:
+        receipt['error'] = error_code(error)
+    finally:
+        if owned and drive is not None:
+            try:
+                drive.close()
+            except Exception as error:
+                receipt['status'] = 'FAIL'
+                receipt['close_error'] = error_code(error)
     save(out / 'readback.json', receipt)
     return receipt
 
@@ -109,20 +123,20 @@ def main():
     parser.add_argument('--producer', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True, help='New directory; existing evidence is never replaced')
     args = parser.parse_args()
-    drive = None
     try:
         producer = json.loads(args.producer.read_text(encoding='utf-8'))
-        producer_receipt(producer)
-        drive = native_drive()
-        result = verify(args.file_id, args.parent, producer, args.out, drive)
-        print(json.dumps(result, ensure_ascii=False))
-        return 0 if result['status'] == 'PASS_INDEPENDENT_RAW' else 2
-    except (ValueError, OSError, RuntimeError) as error:
-        print(json.dumps({'status': 'FAIL', 'error': type(error).__name__}))
-        return 2
-    finally:
-        if drive is not None:
-            drive.close()
+        result = verify(args.file_id, args.parent, producer, args.out)
+    except Exception as error:
+        result = {'schema': 'drive-binary-readback/v1', 'status': 'FAIL', 'error': error_code(error)}
+        try:
+            # Exclusive creation also preserves prior evidence on an invalid rerun.
+            args.out.mkdir(parents=True, exist_ok=False)
+            save(args.out / 'readback.json', result)
+        except Exception:
+            # No filesystem can promise a receipt if the output is unwritable or already exists.
+            pass
+    print(json.dumps(result, ensure_ascii=False))
+    return 0 if result['status'] == 'PASS_INDEPENDENT_RAW' else 2
 
 
 if __name__ == '__main__':
