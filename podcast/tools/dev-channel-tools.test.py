@@ -784,7 +784,7 @@ class Fixtures(unittest.TestCase):
             self.assertFalse((root/'bad-units').exists())
 
     def test_missing_episode_inputs_emit_public_gap_and_never_fetch(self):
-        for missing in ('episode-registry.json','ep70/audience-brief.json','ep70/editorial-intake.json'):
+        for missing in ('episode-registry.json','ep70/editorial-intake.json'):
             with self.subTest(missing=missing),tempfile.TemporaryDirectory() as d:
                 root=Path(d);content=root/'content';self.make_snapshot(content,'ep70');(content/missing).unlink()
                 class NoNetwork:
@@ -793,7 +793,7 @@ class Fixtures(unittest.TestCase):
                     report=self.collect_mirror(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),NoNetwork(),
                                                tracking=root/'tracking.md',content_root=content,expect_episode='ep70')
                 self.assertEqual(report['company_ids'],[])
-                self.assertTrue(any(g['error']=='EPISODE_INPUT_MISSING' and g['path']==missing for g in report['gaps']))
+                self.assertTrue(any(g['error']=='EPISODE_INPUT_MISSING' and (g['path']==missing or g['path'].endswith('editorial-intake.late-start.json')) for g in report['gaps']))
                 universe=mirror.load_state(root/'data-cache'/report['universe_sources'][0])
                 self.assertEqual(universe['status'],'EPISODE_INPUT_MISSING')
                 self.assertEqual(universe['conferences'],[])
@@ -847,6 +847,34 @@ class Fixtures(unittest.TestCase):
             self.assertIn(str(markers[0].relative_to(root/'data-cache')),report['new_files'])
             self.assertEqual(failed.read_bytes(),old);self.assertEqual(again['new_files'],[])
             self.assertIsNone(mirror.supersede_failure(root,relative,{**event,'event_id':'other'},str(original.relative_to(root/'data-cache')),original.read_bytes()))
+
+
+    def test_late_start_only_formal_episode_mirrors_topics_with_optional_audience_gap(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);source=root/'formal.json';content=root/'content'
+            originals={'episode-registry.json':{'active_episode':'ep68'},
+                       'ep68/editorial-intake.late-start.json':{'topic':{'stock_id':'9999'}}}
+            rows=[]
+            for name,value in originals.items():
+                raw=json.dumps(value).encode()
+                rows.append({'path':name,'base64':base64.b64encode(raw).decode(),'bytes':len(raw),'sha256':mirror.digest(raw)})
+            mirror.save(source,{'schema':'drive-formal-snapshot/v1','at_utc':'2026-11-02T00:00:00+00:00',
+                                'identity':{'instance/name':'jcv-dev','project/project-id':'jcv-dev-joyce-20260605'},
+                                'episode':'ep68','active_episode':'ep68','files':rows})
+            receipt=mirror.materialize_snapshot(source,content,'ep68')
+            self.assertFalse(receipt['gaps'][0]['blocking'])
+            mirror.verify_snapshot_root(content,'ep68')
+            fake,helper=self.mirror_fixture(root,{**self.event('2026-11-02'),'stock_id':'9999'})
+            with patch.object(mirror,'helper',side_effect=helper):
+                report=self.collect_mirror(root,dt.datetime(2026,11,2,18,10,tzinfo=m.TAIPEI),fake,
+                                           content_root=content,expect_episode='ep68')
+            self.assertEqual(report['company_ids'],['2330','9999']);self.assertEqual(fake.pdf_calls,1)
+            gap=next(g for g in report['gaps'] if g['error']=='EPISODE_INPUT_MISSING')
+            self.assertEqual(gap['path'],'ep68/audience-brief.json');self.assertFalse(gap['blocking'])
+            universe=mirror.load_state(root/'data-cache'/report['universe_sources'][0])
+            self.assertIn('9999',universe['company_ids'])
+            self.assertTrue(any(row.get('path')=='podcast/ep68/editorial-intake.late-start.json' for row in universe['sources']))
+            self.assertTrue(any(row.get('path')=='ep68/audience-brief.json' and row.get('blocking') is False for row in universe['sources']))
 
 
 

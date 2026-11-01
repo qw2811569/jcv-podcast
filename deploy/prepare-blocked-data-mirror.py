@@ -23,7 +23,7 @@ def prepare(repository, commit, releases, unit_output, content_root, expect_epis
     spec=importlib.util.spec_from_file_location('mirror_prepare_source',repository/'podcast/tools/blocked-data-mirror.py')
     mirror=importlib.util.module_from_spec(spec);spec.loader.exec_module(mirror)
     inputs,sources,gaps=mirror.episode_inputs(content_root,expect_episode)
-    if gaps:raise ValueError('EPISODE_INPUT_MISSING: '+json.dumps(gaps))
+    if any(gap['blocking'] for gap in gaps):raise ValueError('EPISODE_INPUT_MISSING: '+json.dumps(gaps))
     mirror.verify_snapshot_root(content_root,expect_episode)
     workspace=mirror.workspace_paths(content_root)['launcher'].parents[1]
     if not (workspace/'scripts/launch-codex.sh').is_file():raise ValueError('WORKSPACE_LAUNCHER_MISSING')
@@ -52,7 +52,7 @@ def prepare(repository, commit, releases, unit_output, content_root, expect_epis
         name='jcv-podcast-blocked-data-mirror.'+suffix
         raw=blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination.resolve())).replace('@CONTENT_ROOT@',quote(content_root)).replace('@WORKSPACE_ROOT@',quote('PODCAST_WORKSPACE_ROOT='+str(workspace))).replace('@EXPECT_EPISODE@',expect_episode)
         with (unit_output/name).open('x') as out:out.write(raw)
-    return {'status':'PREPARED_ONLY','source_root':str(destination),'files':len(FILES),'activated':False,'unit_output':str(unit_output),'content_root':str(content_root),'workspace_root':str(workspace),'active_episode':expect_episode}
+    return {'status':'PREPARED_ONLY','source_root':str(destination),'files':len(FILES),'activated':False,'unit_output':str(unit_output),'content_root':str(content_root),'workspace_root':str(workspace),'active_episode':expect_episode,'episode_gaps':gaps}
 
 
 def main():

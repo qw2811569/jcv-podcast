@@ -246,9 +246,9 @@ def helper(mode, file, arg):
 def episode_inputs(content_root, expect_episode=None):
     sources=[];gaps=[];inputs=[]
     registry=content_root/'episode-registry.json'
-    def gap(path,reason):
+    def gap(path,reason,blocking=True):
         gaps.append({'source':'P3 active episode input','error':'EPISODE_INPUT_MISSING',
-                     'path':str(path.relative_to(content_root)),'reason':reason})
+                     'path':str(path.relative_to(content_root)),'reason':reason,'blocking':blocking})
     try:
         episode=json.loads(registry.read_bytes()).get('active_episode')
         if not isinstance(episode,str) or not re.fullmatch(r'ep[1-9][0-9]*',episode):
@@ -256,43 +256,53 @@ def episode_inputs(content_root, expect_episode=None):
         if expect_episode and episode!=expect_episode:
             raise ValueError('EPISODE_MISMATCH: expected '+expect_episode+' got '+episode)
     except (OSError,ValueError,AttributeError) as error:
-        gap(registry,str(error));return [],sources,gaps
-    for name in ('audience-brief.json','editorial-intake.json'):
-        file=content_root/episode/name;sources.append(str(file))
+        gap(registry,('OS_ERROR_'+str(error.errno)) if isinstance(error,OSError) else str(error));return [],sources,gaps
+    intake=content_root/episode/'editorial-intake.json'
+    if not intake.is_file():intake=content_root/episode/'editorial-intake.late-start.json'
+    for file,required in ((content_root/episode/'audience-brief.json',False),(intake,True)):
         try:
             value=json.loads(file.read_bytes())
             if not isinstance(value,dict):raise ValueError('EPISODE_INPUT_NOT_OBJECT')
-            inputs.append(value)
-        except (OSError,ValueError) as error:gap(file,str(error))
+            inputs.append(value);sources.append(str(file))
+        except (OSError,ValueError) as error:gap(file,('OS_ERROR_'+str(error.errno)) if isinstance(error,OSError) else str(error),required)
     return inputs,sources,gaps
 
 
-def materialize_snapshot(snapshot_file, content_root, expect_episode):
-    """Extract only byte-bound episode inputs from the existing formal reader receipt."""
-    snapshot=json.loads(snapshot_file.read_bytes())
+def snapshot_inputs(snapshot, expect_episode):
     if (snapshot.get('schema')!='drive-formal-snapshot/v1' or
         snapshot.get('identity',{}).get('instance/name')!='jcv-dev' or
         snapshot.get('identity',{}).get('project/project-id')!='jcv-dev-joyce-20260605' or
         snapshot.get('episode')!=expect_episode or snapshot.get('active_episode')!=expect_episode):
         raise ValueError('CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED')
-    blobs={};missing=[]
-    for name in ('episode-registry.json',expect_episode+'/audience-brief.json',expect_episode+'/editorial-intake.json'):
+    names={row.get('path') for row in snapshot.get('files',[])}
+    intake=expect_episode+'/editorial-intake.json'
+    if intake not in names:intake=expect_episode+'/editorial-intake.late-start.json'
+    selected=['episode-registry.json',intake]
+    audience=expect_episode+'/audience-brief.json'
+    if audience in names:selected.append(audience)
+    blobs={}
+    for name in selected:
         rows=[r for r in snapshot.get('files',[]) if r.get('path')==name]
-        if len(rows)!=1:
-            missing.append(name);continue
+        if len(rows)!=1:raise ValueError('EPISODE_INPUT_MISSING: '+name)
         row=rows[0];raw=base64.b64decode(row['base64'],validate=True)
         if len(raw)!=row['bytes'] or digest(raw)!=row['sha256']:raise ValueError('SNAPSHOT_RAW_BINDING_MISMATCH')
+        if not isinstance(json.loads(raw),dict):raise ValueError('EPISODE_INPUT_NOT_OBJECT')
         blobs[name]=raw
-    if missing:raise ValueError('EPISODE_INPUT_MISSING: '+','.join(missing))
     if json.loads(blobs['episode-registry.json']).get('active_episode')!=expect_episode:
         raise ValueError('SNAPSHOT_REGISTRY_MISMATCH')
+    return blobs
+
+
+def materialize_snapshot(snapshot_file, content_root, expect_episode):
+    """Extract only byte-bound episode inputs from the existing formal reader receipt."""
+    snapshot=json.loads(snapshot_file.read_bytes());blobs=snapshot_inputs(snapshot,expect_episode)
     content_root.mkdir(parents=True,exist_ok=False)
     for name,raw in blobs.items():
         path=content_root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
     inputs,sources,gaps=episode_inputs(content_root,expect_episode)
-    if gaps:raise ValueError('EPISODE_INPUT_MISSING: '+json.dumps(gaps))
+    if any(gap['blocking'] for gap in gaps):raise ValueError('EPISODE_INPUT_MISSING: '+json.dumps(gaps))
     receipt={'schema':'mirror-content-snapshot/v1','episode':expect_episode,'source':str(snapshot_file.resolve()),
-             'snapshot_sha256':digest(snapshot_file.read_bytes()),'snapshot_at_utc':snapshot['at_utc'],
+             'snapshot_sha256':digest(snapshot_file.read_bytes()),'snapshot_at_utc':snapshot['at_utc'],'gaps':gaps,
              'files':[{'path':name,'sha256':digest(raw),'bytes':len(raw)} for name,raw in blobs.items()]}
     save(content_root/'snapshot-source.json',receipt)
     return receipt
@@ -303,17 +313,16 @@ def verify_snapshot_root(content_root, expect_episode):
     if receipt.get('schema')!='mirror-content-snapshot/v1' or receipt.get('episode')!=expect_episode:
         raise ValueError('CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED')
     snapshot_file=Path(receipt['source']);snapshot=json.loads(snapshot_file.read_bytes())
-    if (digest(snapshot_file.read_bytes())!=receipt['snapshot_sha256'] or
-        snapshot.get('schema')!='drive-formal-snapshot/v1' or
-        snapshot.get('identity',{}).get('instance/name')!='jcv-dev' or
-        snapshot.get('identity',{}).get('project/project-id')!='jcv-dev-joyce-20260605' or
-        snapshot.get('episode')!=expect_episode or snapshot.get('active_episode')!=expect_episode):
-        raise ValueError('CURRENT_FORMAL_EPISODE_SNAPSHOT_REQUIRED')
-    for name in ('episode-registry.json',expect_episode+'/audience-brief.json',expect_episode+'/editorial-intake.json'):
-        rows=[row for row in snapshot.get('files',[]) if row.get('path')==name]
-        raw=(content_root/name).read_bytes()
-        if len(rows)!=1 or len(raw)!=rows[0]['bytes'] or digest(raw)!=rows[0]['sha256']:
-            raise ValueError('SNAPSHOT_RAW_BINDING_MISMATCH: '+name)
+    if digest(snapshot_file.read_bytes())!=receipt['snapshot_sha256']:
+        raise ValueError('SNAPSHOT_RAW_BINDING_MISMATCH')
+    blobs=snapshot_inputs(snapshot,expect_episode)
+    inputs,sources,gaps=episode_inputs(content_root,expect_episode)
+    if any(gap['blocking'] for gap in gaps):raise ValueError('EPISODE_INPUT_MISSING')
+    for file in sources:
+        name=str(Path(file).relative_to(content_root))
+        if name not in blobs:raise ValueError('UNBOUND_EPISODE_INPUT: '+name)
+    for name,raw in blobs.items():
+        if (content_root/name).read_bytes()!=raw:raise ValueError('SNAPSHOT_RAW_BINDING_MISMATCH: '+name)
     return receipt
 
 
@@ -340,7 +349,7 @@ def company_ids(topic_stocks, tracking, content_root, gaps=None, expect_episode=
     inputs,episode_sources,missing=episode_inputs(content_root,expect_episode)
     sources.extend(episode_sources)
     if gaps is not None:gaps.extend(missing)
-    if not missing:
+    if not any(gap['blocking'] for gap in missing):
         def visit(value):
             if isinstance(value,dict):
                 for key,item in value.items():
@@ -373,11 +382,11 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
         return True
     content_root=content_root or REPO/'podcast'
     ids,sources=company_ids(topic_stocks,tracking or workspace_paths(content_root)['tracking'],content_root,gaps,expect_episode)
-    if expect_episode and not gaps:
+    if expect_episode and not any(gap.get('blocking',True) for gap in gaps):
         try:verify_snapshot_root(content_root,expect_episode)
         except (OSError,ValueError,KeyError) as error:
-            gaps.append({'source':'P3 active episode input','error':'EPISODE_INPUT_MISSING','path':'snapshot-source.json','reason':str(error)})
-    if gaps:
+            gaps.append({'source':'P3 active episode input','error':'EPISODE_INPUT_MISSING','path':'snapshot-source.json','reason':('OS_ERROR_'+str(error.errno)) if isinstance(error,OSError) else str(error)})
+    if any(gap.get('blocking',True) for gap in gaps):
         anchor=dt.date.fromisoformat(day);monday=anchor-dt.timedelta(days=anchor.weekday())
         relative=f'mops/{monday.isoformat()}/universe.json'
         universe={'week_start':monday.isoformat(),'date_label':market.label(monday.isoformat()),
@@ -467,6 +476,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
         relative=f'mops/{week.isoformat()}/universe.json'
         public_sources=[{'source':'P1 canonical tracking universe','path':'docs/podcast/tracking-universe.md'}]
         public_sources += [{'source':'P3 active episode input','path':'podcast/'+Path(name).parent.name+'/'+Path(name).name} for name in sources[1:]]
+        public_sources += [gap for gap in gaps if gap.get('error')=='EPISODE_INPUT_MISSING']
         universe={'week_start':week.isoformat(),'date_label':market.label(week.isoformat()),'company_ids':sorted(ids),
                   'sources':public_sources,'explicit_topic_stocks':sorted(topic_stocks),
                   'conferences':[{'event':item['event'],'list_source':MOPS_LIST} for item in events_by_id.values()

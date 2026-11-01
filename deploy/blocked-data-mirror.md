@@ -25,7 +25,7 @@ python3 podcast/tools/blocked-data-mirror.py --content-root /PATH/TO/formal-snap
 
 資料在 `<root>/data-cache/`，原檔 bytes 不變；同 SHA 沿用，不同 SHA 另存完整 SHA 版本。每份 `.meta.json` 記來源、POST表單、Asia/Taipei時間、HTTP狀態、bytes、SHA。失敗原 body 在本機 `state/failures/` 另存 `.error-body.txt` 與原錯誤，避免 HTML 被當成 PDF／T86。WAF不換網域、不偽裝、不清鎖。
 
-週末不執行，48小時窗遇週末等週一檢查（首個逾期槽先再抓一次，失敗才結案）；T86不在非交易日執行；手動首次批次明確是歷史補鏡像，不冒稱法說當日及時交付。`--content-root` 必須是現行正式機 formal-reader 快照中逐檔核 SHA 的當集輸入，`--expect-episode` 與 registry active 必須相同。缺 registry、audience 或標準 editorial-intake 時，collection 停止外部抓取，留下 `EPISODE_INPUT_MISSING` gap 及 universe.json sources，不拿舊集或部分主題繼續。
+週末不執行，48小時窗遇週末等週一檢查（首個逾期槽先再抓一次，失敗才結案）；T86不在非交易日執行；手動首次批次明確是歷史補鏡像，不冒稱法說當日及時交付。`--content-root` 必須是現行正式機 formal-reader 快照中逐檔核 SHA 的當集輸入，`--expect-episode` 與 registry active 必須相同。缺 registry、集數不符或 canonical／late-start intake 皆缺時，collection 停止外部抓取，留下 `EPISODE_INPUT_MISSING` gap 及 universe.json sources，不拿舊集或部分主題繼續。
 
 上傳 manifest 凍結本批新增原件，父層唯一 ID、raw SHA 逐檔核回後才 DONE。有不明 upload intent 時下一次不再上傳，保留原批次給控制器沿同 ID 唯讀核回，不能刪 intent 當作新額度。每批驗完僅寫一條協調檔 `WAKE_APP`，由 Claude 叫醒，Codex 不呼叫 fire_trigger。
 
@@ -94,14 +94,14 @@ PDF 失敗 meta 與本機 sidecar 的路徑加 event_id／日期／時間的 SHA
 - 現代 manifest 已有 MIME，readback 缺 `mime_type` 就 raise `READBACK_INCOMPLETE`。不得以副檔名、manifest MIME 或舊回單補成 metadata 值。保留原 manifest、intent、receipt 與已知 file ID；沿原 uploader 的唯讀 metadata／raw 工具核同一 ID 的 parent、MIME、bytes、SHA，把真正讀回結果補回**同批** receipt，然後執行上述 `--content-root ... --upload-batch ...`。此路徑不重抓、不啟動上傳 launcher、不重傳已交檔；其他缺證或不相符仍拒絕。不刪 intent、不重新 seed 歷史。
 - 碰撞的既有 final state 先核固定 sidecar；真正 final-failure sidecar仍保持終態。碰撞則轉回 pending，在未滿48小時時沿原 next_attempt_at，已超48小時則當槽再抓官方 PDF；仍碰撞就保持 pending，成功依既有 SHA 版本規則存新原件。若同一事件已有 final_failure，新增 `.meta.json.superseded.json`，記 supersedes 的舊路徑／SHA 與 resolved_by 的成功原件／SHA，讓 app 將該失敗視為歷史、以成功為目前結果；不覆寫或重傳舊失敗檔。不同事件不受影響，已成功事件不再抓。
 - launcher、協調檔及預設追蹤池共用同一個顯式 workspace：`PODCAST_WORKSPACE_ROOT` 優先於 **content-root 的父目錄** `.podcast-local.json.workspaceRoot`。缺設定、相對 workspace 或缺 launcher 即停止，不回退舊 checkout。只讀設定中的 workspaceRoot，無需顯示憑證。
-- prepare 必填絕對 `--content-root` 與 `--expect-episode`，核同集 registry、audience-brief.json、editorial-intake.json，以及 formal-reader 原件綁定；缺件或集數錯誤即拒絕產 unit。unit 明列 root／expected episode／canonical resolver 核出的 workspace，env -i 不丟設定。程式 pin 仍只放10檔，不放 registry 或內容。
+- prepare 必填絕對 `--content-root` 與 `--expect-episode`，核同集 registry、editorial-intake.json 或 editorial-intake.late-start.json，以及 formal-reader 原件綁定；兩種 intake 皆缺或集數錯誤即拒絕產 unit。audience-brief.json 可缺，記 nonblocking gap，不把合法 late-start 擋下。unit 明列 root／expected episode／canonical resolver 核出的 workspace，env -i 不丟設定。程式 pin 仍只放10檔，不放 registry 或內容。
 
 重裝既有 timer：合入 release 後先核 service inactive、保存原 unit／runtime state／data-cache SHA 清單，依安裝門 prepare＋systemd verify，替換開發機兩個 unit、daemon-reload、enable --now **timer**，不啟動 service、不 seed、不刪 runtime。讀回 ExecStart 的 root／workspace／merged pin、enabled／active／next，並核 state 與 data-cache bytes 前後一致。保留舊 pin／unit 可回復；自然首跑、兩小時到達與 app／手機另驗。
 
 
 ### R09 正式當集快照
 
-沿既有 `read-drive-formal-inputs.mjs`／`lib/drive-session/formal-reader.py`／Bridge 唯讀入口取得當集原件；reader 現有 pattern 增收同集 `audience-brief.json`，不改正式檔、不製作稿件。快照必須是 `drive-formal-snapshot/v1`、正式 native identity、episode／active episode 與 `--expect-episode` 全同。抽取只保留 registry＋兩份當集輸入，逐檔核 bytes／SHA，產 `snapshot-source.json` 綁原讀回；不自行把 late-start 改名為標準 intake、不補 audience。
+沿既有 `read-drive-formal-inputs.mjs`／`lib/drive-session/formal-reader.py`／Bridge 唯讀入口取得當集原件；reader 現有 pattern 增收同集 `audience-brief.json`，不改正式檔、不製作稿件。快照必須是 `drive-formal-snapshot/v1`、正式 native identity、episode／active episode 與 `--expect-episode` 全同。抽取只保留 registry＋正式 reader 中的 canonical 或 late-start intake＋存在時的 audience，逐檔核 bytes／SHA，產 `snapshot-source.json` 綁原讀回；保留 late-start 原名／原 bytes、不補 audience；缺 audience 記 nonblocking EPISODE_INPUT_MISSING 並列進 universe sources。依 Claude round2 裁示 #6562417073，兩種 intake 皆缺才 fail closed。
 
 ```bash
 PODCAST_WORKSPACE_ROOT=/PATH/TO/explicit-workspace python3 podcast/tools/blocked-data-mirror.py --root /PATH/TO/runtime --content-root /PATH/TO/new-formal-content/podcast --expect-episode epN --snapshot /PATH/TO/retained-formal-source.json
