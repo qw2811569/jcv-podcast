@@ -34,11 +34,8 @@ function verifyBindingWithExistingCli(podcastDir, episode) {
     reason: child.error?.code ?? (child.status === 0 ? null : 'BIND_RECORDING_VERIFY_FAILED') }
 }
 
-// Read-only handoff. Candidate bytes are never promoted by this check; the
-// existing review/adoption path owns staged and canonical files.
-export function inspectDriveCandidateHandoff({ statePath, podcastDir,
-  checkStaged = ({ podcastDir: root, episodeArg }) => checkCoworkStaged({ podcastDir: root, episodeArg, phase: 'writing' }),
-  checkReady = checkRecordingReady, verifyBinding = verifyBindingWithExistingCli }) {
+// Shared read-only source verification; no canonical checker or Notion client runs here.
+function receivedSources({ statePath, podcastDir }) {
   if (typeof statePath !== 'string' || !path.isAbsolute(statePath) || typeof podcastDir !== 'string'
     || !path.isAbsolute(podcastDir)) throw Error('HANDOFF_ABSOLUTE_PATH_REQUIRED')
   const root = path.resolve(podcastDir), candidateDir = path.dirname(path.resolve(statePath))
@@ -67,7 +64,7 @@ export function inspectDriveCandidateHandoff({ statePath, podcastDir,
     }
     return true
   }
-  if (!checkCandidate()) return result('CANDIDATE_SOURCE_DRIFT')
+  if (!checkCandidate()) return { failure: result('CANDIDATE_SOURCE_DRIFT') }
   const parent = path.dirname(candidateDir)
   for (const entry of fs.readdirSync(parent, { withFileTypes: true })) {
     const match = /^r(0|[1-9]\d*)$/u.exec(entry.name)
@@ -75,9 +72,29 @@ export function inspectDriveCandidateHandoff({ statePath, podcastDir,
     const newer = regular(path.join(parent, entry.name, 'delivery-state.json'))
     if (newer) {
       const value = JSON.parse(newer)
-      if (value.status === 'DELIVERED' && value.complete !== false) return result('STALE_CANDIDATE')
+      if (value.status === 'DELIVERED' && value.complete !== false) return { failure: result('STALE_CANDIDATE') }
     }
   }
+  return { root, state, candidate, original, checkCandidate, result }
+}
+
+// This receipt proves only that a complete current candidate was received.
+// Recording readiness, Notion and owner adoption remain independent gates.
+export function inspectReceivedDriveCandidate(options) {
+  const source = receivedSources(options)
+  if (source.failure) return source.failure
+  return source.result(source.state.complete ? 'CANDIDATE_RECEIVED' : 'PARTIAL_CANDIDATE')
+}
+
+// Read-only handoff. Candidate bytes are never promoted by this check; the
+// existing review/adoption path owns staged and canonical files.
+export function inspectDriveCandidateHandoff({ statePath, podcastDir,
+  checkStaged = ({ podcastDir: root, episodeArg }) => checkCoworkStaged({ podcastDir: root, episodeArg, phase: 'writing' }),
+  checkReady = checkRecordingReady, verifyBinding = verifyBindingWithExistingCli }) {
+  const sourceCheck = receivedSources({ statePath, podcastDir })
+  if (sourceCheck.failure) return sourceCheck.failure
+  const { root, state, candidate, original, checkCandidate, result } = sourceCheck
+  const episode = state.episode, source = state.sources
   // A recorded reading declaration is verified against its own preserved bytes
   // and the existing audio verifier. It never grants canonical recording-ready.
   const readingBindingPath = path.join(root, episode, 'recording-binding.json')
