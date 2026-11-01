@@ -22,6 +22,10 @@ mirror=load('mirror',ROOT/'podcast/tools/blocked-data-mirror.py')
 
 class Fixtures(unittest.TestCase):
     def setUp(self):
+        self.resolve_workspace=mirror.workspace_paths
+        self.paths={'launcher':Path(__file__), 'coordination':Path('/nonexistent-test-coordination'), 'tracking':Path('/fixture/tracking.md')}
+        self.workspace=patch.object(mirror,'workspace_paths',return_value=self.paths)
+        self.workspace.start();self.addCleanup(self.workspace.stop)
         self.deny=patch('urllib.request.urlopen',side_effect=AssertionError('TEST_NETWORK_FORBIDDEN'))
         self.deny.start();self.addCleanup(self.deny.stop)
     def test_full_year_and_weekday(self):
@@ -308,7 +312,7 @@ class Fixtures(unittest.TestCase):
                 mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':files})
                 return subprocess.CompletedProcess(a,0)
             coordination=root/'coordination.md'
-            with patch.object(mirror,'COORDINATION',coordination),patch('subprocess.run',side_effect=run):
+            with patch.dict(self.paths,coordination=coordination),patch('subprocess.run',side_effect=run):
                 mirror.upload(root,batch);mirror.upload(root,batch)
             self.assertEqual(len(calls),1);self.assertEqual(coordination.read_text().count('WAKE_APP'),1)
             bad=mirror.load_state(batch/'upload-receipt.json');bad['files'][0]['mime_type']='application/json';mirror.save(batch/'upload-receipt.json',bad)
@@ -360,7 +364,7 @@ class Fixtures(unittest.TestCase):
                        'sha256':r['sha256'],'readback_sha256':r['sha256'],'mime_type':r['mime']} for r in manifest['files']]
                 mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':rows})
                 return subprocess.CompletedProcess(args,0)
-            with patch('subprocess.run',side_effect=launch),patch.object(mirror,'COORDINATION',root/'coordination'):
+            with patch('subprocess.run',side_effect=launch),patch.dict(self.paths,coordination=root/'coordination'):
                 self.assertEqual(mirror.upload(root,batch)['status'],'DONE')
     def test_python313_job_serializes_on_same_runner(self):
         workflow=(ROOT/'.github/workflows/podcast-ci.yml').read_text()
@@ -484,7 +488,7 @@ class Fixtures(unittest.TestCase):
                 mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':rows})
                 return subprocess.CompletedProcess(a,0)
             coordination=root/'coordination'
-            with patch('subprocess.run',side_effect=run),patch.object(mirror,'COORDINATION',coordination):
+            with patch('subprocess.run',side_effect=run),patch.dict(self.paths,coordination=coordination):
                 mirror.upload(root,batch);mirror.upload(root,batch)
                 next_batch=root/'batches/next';next_batch.mkdir();mirror.upload(root,next_batch)
             self.assertEqual(len(calls),1);self.assertEqual(coordination.read_text().count('WAKE_APP'),1)
@@ -503,7 +507,7 @@ class Fixtures(unittest.TestCase):
                 self.assertEqual(len(files),1);self.assertFalse(files[0]['valid_original'])
                 rows=[{**r,'readback_sha256':r['sha256'],'mime_type':r['mime'],'file_id':'fixture','parent_id':'fixture'} for r in files]
                 mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':rows});return subprocess.CompletedProcess(a,0)
-            with patch('subprocess.run',side_effect=run),patch.object(mirror,'COORDINATION',root/'coordination'):
+            with patch('subprocess.run',side_effect=run),patch.dict(self.paths,coordination=root/'coordination'):
                 mirror.upload(root,batch)
             self.assertFalse((root/'coordination').exists())
 
@@ -596,7 +600,7 @@ class Fixtures(unittest.TestCase):
             result=mirror.seed_upload_state(root,receipts)
             self.assertEqual(result,{'status':'SEEDED','verified_files':3,'pending':0})
             batch=root/'batches/first';batch.mkdir(parents=True)
-            with patch('subprocess.run',side_effect=AssertionError('NO_SEED_REUPLOAD')),patch.object(mirror,'COORDINATION',root/'coordination'):
+            with patch('subprocess.run',side_effect=AssertionError('NO_SEED_REUPLOAD')),patch.dict(self.paths,coordination=root/'coordination'):
                 self.assertEqual(mirror.upload(root,batch)['status'],'NO_NEW_FILES')
             self.assertFalse((root/'coordination').exists())
             (cache/'0.pdf').write_bytes(b'%PDF-tampered')
@@ -618,6 +622,142 @@ class Fixtures(unittest.TestCase):
                 self.assertEqual(state['attempts'],1)
                 self.assertEqual(state['status'],'final_failure' if error else 'success')
                 self.assertEqual(any(name.endswith('.pdf') for name in report['valid_originals']),error is None)
+
+
+    def test_legacy_pass_through_requires_done_even_without_manifest_mime(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);batch=root/'batches/old'
+            mirror.save(batch/'manifest.json',{'files':[{'relative_path':'old.json'}]})
+            mirror.save(batch/'upload-intent.json',{'original_intent':True})
+            for status in ('STOPPED','PENDING',None):
+                with self.subTest(status=status):
+                    mirror.save(batch/'upload-receipt.json',{'status':status,'files':[]})
+                    self.assertFalse(mirror.legacy_mime(mirror.load_state(batch/'upload-receipt.json'),[{}]))
+                    with patch('subprocess.run',side_effect=AssertionError('NO_LAUNCH')):
+                        with self.assertRaisesRegex(ValueError,'UNKNOWN_PRIOR_BATCH'):
+                            mirror.check_prior_batches(root)
+            mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':[]})
+            mirror.check_prior_batches(root)
+            self.assertEqual(mirror.load_state(root/'state/uploads.json')['done'],{})
+
+    def test_missing_modern_mime_recovers_same_batch_without_reupload(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);batch=root/'batches/modern';batch.mkdir(parents=True)
+            (root/'data-cache').mkdir();(root/'data-cache/a.pdf').write_bytes(b'%PDF-a')
+            def launch(*a,**k):
+                rows=[{**r,'file_id':'same-id','parent_id':'same-parent','readback_sha256':r['sha256']}
+                      for r in mirror.load_state(batch/'manifest.json')['files']]
+                mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':rows})
+                return subprocess.CompletedProcess(a,0)
+            with patch('subprocess.run',side_effect=launch) as launcher:
+                with self.assertRaisesRegex(ValueError,'READBACK_INCOMPLETE.*mime_type.*SAME batch'):
+                    mirror.upload(root,batch)
+            self.assertEqual(launcher.call_count,1)
+            before=(batch/'upload-intent.json').read_bytes()
+            with self.assertRaisesRegex(ValueError,'READBACK_INCOMPLETE'):mirror.check_prior_batches(root)
+            value=mirror.load_state(batch/'upload-receipt.json');value['files'][0]['mime_type']='application/pdf'
+            mirror.save(batch/'upload-receipt.json',value)
+            with patch('subprocess.run',side_effect=AssertionError('NO_REUPLOAD')):
+                mirror.check_prior_batches(root)
+                self.assertEqual(mirror.upload(root,batch)['files'][0]['file_id'],'same-id')
+                self.assertEqual(mirror.upload(root,batch)['status'],'DONE')
+            self.assertEqual(before,(batch/'upload-intent.json').read_bytes())
+            self.assertEqual(mirror.load_state(root/'state/uploads.json')['pending'],{})
+
+    def test_final_collision_refetches_then_success_preserves_occupied_bytes(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);event=self.event();name=event['presentation_files_zh'][0]
+            mirror.save(root/'state/events.json',{event['event_id']:{'event':event}})
+            done=mirror.pdf_state_path(root,event,name)
+            mirror.save(done,{'status':'final_failure','error':'FINAL_FAILURE_COLLISION','attempts':2})
+            relative=mirror.pdf_failure_relative(event,name)
+            occupied=root/'data-cache'/(relative+'.meta.json')
+            mirror.save(occupied,{'status':'success','sha256':'old-original'});before=occupied.read_bytes()
+            # A pre-existing raw PDF with different bytes must also remain immutable.
+            original=root/'data-cache'/f'mops/{event["end_date"]}/{event["stock_id"]}-{name}'
+            original.write_bytes(b'%PDF-old')
+            fake,helper=self.mirror_fixture(root,event)
+            with patch.object(mirror,'helper',side_effect=helper):
+                report=mirror.collect(root,dt.datetime(2026,11,2,8,10,tzinfo=m.TAIPEI),fake)
+                mirror.collect(root,dt.datetime(2026,11,2,8,40,tzinfo=m.TAIPEI),fake)
+            self.assertEqual(fake.pdf_calls,1);self.assertEqual(mirror.load_state(done)['status'],'success')
+            self.assertEqual(mirror.load_state(done)['attempts'],3)
+            self.assertEqual(occupied.read_bytes(),before);self.assertEqual(original.read_bytes(),b'%PDF-old')
+            self.assertTrue(any('-sha256-' in name and name.endswith('.pdf') for name in report['valid_originals']))
+
+    def test_collision_retry_failure_remains_retryable_without_overwrite(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);event=self.event();name=event['presentation_files_zh'][0]
+            mirror.save(root/'state/events.json',{event['event_id']:{'event':event}})
+            occupied=root/'data-cache'/(mirror.pdf_failure_relative(event,name)+'.meta.json')
+            mirror.save(occupied,{'status':'success'});before=occupied.read_bytes()
+            fake,helper=self.mirror_fixture(root,event,pdf_error='HTTP 503: fixture')
+            with patch.object(mirror,'helper',side_effect=helper):
+                for minute in (10,40):mirror.collect(root,dt.datetime(2026,11,2,8,minute,tzinfo=m.TAIPEI),fake)
+            self.assertEqual(fake.pdf_calls,2)
+            self.assertEqual(mirror.load_state(mirror.pdf_state_path(root,event,name))['status'],'pending')
+            self.assertEqual(occupied.read_bytes(),before)
+
+    def test_workspace_resolver_config_env_precedence_and_missing_config(self):
+        import os
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{'PATH':os.environ['PATH']},clear=True):
+            host=Path(d);content=host/'podcast';content.mkdir()
+            with self.assertRaises(subprocess.CalledProcessError):self.resolve_workspace(content)
+            (host/'.podcast-local.json').write_text(json.dumps({'workspaceRoot':str(host/'configured')}))
+            paths=self.resolve_workspace(content)
+            self.assertEqual(paths['launcher'],host/'configured/scripts/launch-codex.sh')
+            self.assertEqual(paths['coordination'],host/'configured/.tmp/session-coordination.md')
+            self.assertEqual(paths['tracking'],host/'configured/docs/podcast/tracking-universe.md')
+            with patch.dict(os.environ,PODCAST_WORKSPACE_ROOT=str(host/'override')):
+                self.assertEqual(self.resolve_workspace(content)['launcher'],host/'override/scripts/launch-codex.sh')
+            with patch.dict(os.environ,PODCAST_WORKSPACE_ROOT='relative'):
+                with self.assertRaises(subprocess.CalledProcessError):self.resolve_workspace(content)
+
+    def test_active_content_topic_outside_tracking_is_collected(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);content=root/'current/podcast';(content/'ep70').mkdir(parents=True)
+            mirror.save(content/'episode-registry.json',{'active_episode':'ep70'})
+            mirror.save(content/'ep70/audience-brief.json',{'subject':{'stock_id':'9999'}})
+            event={**self.event('2026-11-02'),'stock_id':'9999'}
+            fake,helper=self.mirror_fixture(root,event)
+            def real_tracking(mode,file,arg):
+                if mode=='tracking':return [{'stock_id':'2330'}]
+                return helper(mode,file,arg)
+            with patch.object(mirror,'helper',side_effect=real_tracking):
+                report=mirror.collect(root,dt.datetime(2026,11,2,18,10,tzinfo=m.TAIPEI),fake,
+                                      tracking=root/'tracking.md',content_root=content)
+            self.assertEqual(report['company_ids'],['2330','9999']);self.assertEqual(fake.pdf_calls,1)
+            self.assertIn('mops/2026-11-02/9999-233020261030M001.pdf',report['valid_originals'])
+            # An unrelated episode is never used as a substitute for the active episode.
+            mirror.save(content/'ep71/audience-brief.json',{'stock_id':'8888'})
+            with patch.object(mirror,'helper',return_value=[{'stock_id':'2330'}]):
+                ids,sources=mirror.company_ids((),root/'tracking.md',content)
+            self.assertNotIn('8888',ids);self.assertIn(str(content/'ep70/audience-brief.json'),sources)
+
+    def test_installer_pins_workspace_resolver_and_explicit_current_content(self):
+        import os
+        prepare=load('mirror_prepare',ROOT/'deploy/prepare-blocked-data-mirror.py')
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{'PATH':os.environ['PATH']},clear=True):
+            root=Path(d);repo=root/'repo';repo.mkdir();content=root/'host with spaces/podcast';content.mkdir(parents=True)
+            workspace=root/'configured workspace';(workspace/'scripts').mkdir(parents=True)
+            (workspace/'scripts/launch-codex.sh').write_text('# fixture only')
+            mirror.save(content.parent/'.podcast-local.json',{'workspaceRoot':str(workspace)})
+            mirror.save(content/'episode-registry.json',{'active_episode':'ep70'})
+            for name in prepare.FILES:
+                target=repo/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/name).read_bytes())
+            def git(*a):return subprocess.check_output(['git','-C',str(repo),*a],stderr=subprocess.DEVNULL)
+            git('init');git('add','.');git('-c','user.name=fixture','-c','user.email=fixture@invalid','commit','-m','fixture')
+            commit=git('rev-parse','HEAD').decode().strip()
+            result=prepare.prepare(repo,commit,root/'pins',root/'units',content)
+            service=(root/'units/jcv-podcast-blocked-data-mirror.service').read_text()
+            self.assertIn('--content-root "'+str(content)+'"',service)
+            self.assertIn('"PODCAST_WORKSPACE_ROOT='+str(workspace)+'"',service)
+            self.assertEqual(result['active_episode'],'ep70')
+            self.assertFalse((Path(result['source_root'])/'podcast/episode-registry.json').exists())
+            self.assertTrue((Path(result['source_root'])/'podcast/tools/lib/workspace-roots.mjs').is_file())
+            (content/'episode-registry.json').unlink()
+            with self.assertRaises(FileNotFoundError):prepare.prepare(repo,commit,root/'pins',root/'bad-units',content)
+            self.assertFalse((root/'bad-units').exists())
 
 
 if __name__=='__main__':unittest.main()

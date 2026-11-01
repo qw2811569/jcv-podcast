@@ -17,8 +17,8 @@
 ## 手動一次與排程
 
 ```bash
-python3 podcast/tools/blocked-data-mirror.py --root /PATH/TO/state --date 2026-10-30
-python3 podcast/tools/blocked-data-mirror.py --root /PATH/TO/state --upload-batch /PATH/TO/state/batches/BATCH
+python3 podcast/tools/blocked-data-mirror.py --content-root /PATH/TO/current/podcast --root /PATH/TO/state --date 2026-10-30
+python3 podcast/tools/blocked-data-mirror.py --content-root /PATH/TO/current/podcast --root /PATH/TO/state --upload-batch /PATH/TO/state/batches/BATCH
 ```
 
 正式排程不帶 `--date`。Mon..Fri 08:10～20:40 每30分鐘檢查法說；T86 在18:10後且 canonical calendar 確認為交易日才抓，每日一批，不以API空值猜休市。MOPS 清單只有起始時間，因此法說開始後每30分鐘（失敗後依backoff）找官方已列出的簡報，目標為會後2小時內；尚未上傳、網站封鎖、launcher／Drive 延遲會留下缺件，不能保證實際到達或宣稱已驗2小時 SLA。
@@ -31,10 +31,10 @@ python3 podcast/tools/blocked-data-mirror.py --root /PATH/TO/state --upload-batc
 
 ## 安裝門
 
-先真批次上傳與逐檔SHA驗收 → focused／CI綠 → PR Claude exact SHA ACCEPT → merge release，才準備釘住 merged commit 的9檔閉包：
+先真批次上傳與逐檔SHA驗收 → focused／CI綠 → PR Claude exact SHA ACCEPT → merge release，才準備釘住 merged commit 的10檔閉包（新增既有 workspace-roots.mjs）：
 
 ```bash
-python3 deploy/prepare-blocked-data-mirror.py --repository /PATH/TO/repo --commit FULL_MERGED_SHA --unit-output /PATH/TO/new-unit-candidates
+python3 deploy/prepare-blocked-data-mirror.py --repository /PATH/TO/repo --commit FULL_MERGED_SHA --content-root /PATH/TO/current/podcast --unit-output /PATH/TO/new-unit-candidates
 systemd-analyze --user verify /PATH/TO/new-unit-candidates/*.service /PATH/TO/new-unit-candidates/*.timer
 ```
 
@@ -84,3 +84,16 @@ python3 /PATH/TO/merged-pin/podcast/tools/blocked-data-mirror.py --root /PATH/TO
 seed 只採認 DONE／VERIFIED_RAW_SHA／RAW_SHA_BYTES_PARENT_MIME_VERIFIED，每檔核 local bytes、readback_sha256、bytes、file_id、parent_id，既有誤 MIME 的指定舊 PDF 依 r3 結案保留，不更新、不重傳。初始 `pending=0` 才安裝；沒有新原件時不啟動 launcher、不寫 WAKE。seed 是一次性的歷史 raw 收據採認；日常舊批次若缺 mime 一律不採認並在 uploads state 記 `LEGACY_MANIFEST_MIME_MISSING` gap，不能崩潰或默認 MIME 合格。
 
 PDF 失敗 meta 與本機 sidecar 的路徑加 event_id／日期／時間的 SHA 身分，同公司同日同名兩場各自結案；若仍碰撞，保留既有檔、記 gap、保持 pending，其他事件繼續處理。list_sha256 仍只屬成功 provenance，不進失敗身分。首次跨過48h的槽先再試一次，失敗才 final；結案後不反覆抓或產生版本。
+
+
+## G2：R05–R09 收據恢復與明確主機路徑
+
+既有對應物：R05／R06 沿 `legacy_mime`／`validate_upload`／`upload` 的同批 manifest＋intent＋raw readback；R07 沿 `pdf_state_path`／`final_failure`／`immutable`，不另建重試系統。R08 直接呼叫既有 `lib/workspace-roots.mjs::resolveWorkspaceRoot`，R09 沿 `company_ids` 的 active episode audience／editorial-intake 讀取，安裝器只補來源接線。
+
+- 舊格式相容只有 receipt `status==DONE` 且 manifest 缺 `mime` 才留 gap 繼續；STOPPED／未完成／未知 intent 一律維持停寫。這個相容分支不採認成功，也不重設 state。
+- 現代 manifest 已有 MIME，readback 缺 `mime_type` 就 raise `READBACK_INCOMPLETE`。不得以副檔名、manifest MIME 或舊回單補成 metadata 值。保留原 manifest、intent、receipt 與已知 file ID；沿原 uploader 的唯讀 metadata／raw 工具核同一 ID 的 parent、MIME、bytes、SHA，把真正讀回結果補回**同批** receipt，然後執行上述 `--content-root ... --upload-batch ...`。此路徑不重抓、不啟動上傳 launcher、不重傳已交檔；其他缺證或不相符仍拒絕。不刪 intent、不重新 seed 歷史。
+- 碰撞的既有 final state 先核固定 sidecar；真正 final-failure sidecar仍保持終態。碰撞則轉回 pending 並在可重試槽繼續抓官方 PDF；仍失敗就保持 pending，成功則依既有 SHA 版本規則存新原件。舊 sidecar 與不同 SHA 的 PDF 不覆寫；已成功事件不再抓。
+- launcher、協調檔及預設追蹤池共用同一個顯式 workspace：`PODCAST_WORKSPACE_ROOT` 優先於 **content-root 的父目錄** `.podcast-local.json.workspaceRoot`。缺設定、相對 workspace 或缺 launcher 即停止，不回退舊 checkout。只讀設定中的 workspaceRoot，無需顯示憑證。
+- prepare 必填絕對 `--content-root`，核 registry 的 active episode 並在 prepare 收據列 root／episode；unit 明確帶入 `--content-root` 及由 canonical resolver 核出的 `PODCAST_WORKSPACE_ROOT`，env -i 不會丟失 workspace。程式 pin 只放10檔，不複製 registry 或內容。主控安裝前另核這個 root 是現行內容來源；過期 registry 不能代當集完整性證據。
+
+重裝既有 timer：合入 release 後先核 service inactive、保存原 unit／runtime state／data-cache SHA 清單，依安裝門 prepare＋systemd verify，替換開發機兩個 unit、daemon-reload、enable --now **timer**，不啟動 service、不 seed、不刪 runtime。讀回 ExecStart 的 root／workspace／merged pin、enabled／active／next，並核 state 與 data-cache bytes 前後一致。保留舊 pin／unit 可回復；自然首跑、兩小時到達與 app／手機另驗。

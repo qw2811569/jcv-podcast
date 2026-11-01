@@ -22,8 +22,17 @@ CACHE_ID = '1VyvBe_EbxINykSCosZ7PgX8FB5_FJgyE'
 CALENDAR = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
 MOPS = 'https://mopsov.twse.com.tw/server-java/FileDownLoad'
 MOPS_LIST = 'https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1'
-LAUNCHER = Path('/home/chenkuichen/app/test/scripts/launch-codex.sh')
-COORDINATION = Path('/home/chenkuichen/app/test/.tmp/session-coordination.md')
+def workspace_paths(content_root):
+    """Use the canonical JS resolver, including env precedence and fail-closed config."""
+    resolver = REPO/'podcast/tools/lib/workspace-roots.mjs'
+    script = ('import {resolveWorkspaceRoot} from '+json.dumps(resolver.as_uri())+';'
+              'console.log(JSON.stringify(resolveWorkspaceRoot(process.argv[1])))')
+    result = subprocess.run(['node','--input-type=module','-e',script,str(content_root)],
+                            capture_output=True,text=True,timeout=30,check=True)
+    workspace = Path(json.loads(result.stdout))
+    return {'launcher':workspace/'scripts/launch-codex.sh',
+            'coordination':workspace/'.tmp/session-coordination.md',
+            'tracking':workspace/'docs/podcast/tracking-universe.md'}
 
 
 def save(path, data):
@@ -314,7 +323,8 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
             success(relative,raw,meta)
             save(mark,{'status':'success','fetched_at':meta.get('fetched_at'),'sha256':digest(raw)})
             save(retry,{'status':'success','attempts':state.get('attempts',0)+1})
-    ids,sources=company_ids(topic_stocks,tracking or Path('/home/chenkuichen/app/test/docs/podcast/tracking-universe.md'),content_root or REPO/'podcast')
+    content_root=content_root or REPO/'podcast'
+    ids,sources=company_ids(topic_stocks,tracking or workspace_paths(content_root)['tracking'],content_root)
     anchor=dt.date.fromisoformat(day)
     monday=anchor-dt.timedelta(days=anchor.weekday());sunday=monday+dt.timedelta(days=6)
     # Include the previous 48h across week/month boundaries; future current-week events are discovered too.
@@ -391,7 +401,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
                         'universe_sources':[universe_source],'data_date':event['end_date'],'date_label':market.label(event['end_date']),
                         'target_at':(start+dt.timedelta(hours=2)).isoformat(),'deadline_at':deadline.isoformat(),
                         'time_basis':'MOPS official start time (end time unavailable)'}
-            if state.get('status')=='success' or ('sha256' in state and not state.get('error')):
+            if state.get('status')=='success' or (not state.get('status') and state.get('sha256') and not state.get('error')):
                 # r1 receipts remain intact; publish a new provenance sidecar for an existing raw PDF.
                 local=cache/relative
                 meta_file=local.with_name(local.name+'.meta.json')
@@ -408,8 +418,9 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
             if state.get('status')=='final_failure':
                 if not final_failure(root,failed_relative,provenance,state.get('error') or 'PRESENTATION_NOT_AVAILABLE_WITHIN_48H'):
                     gaps.append({'source':'FINAL_FAILURE','file':failed_relative,'error':'FINAL_FAILURE_COLLISION','status':'pending'})
-                    save(done,{**state,'status':'pending','error':'FINAL_FAILURE_COLLISION'})
-                continue
+                    state={**state,'status':'pending','error':'FINAL_FAILURE_COLLISION'}
+                    save(done,state)
+                else:continue
             # First slot after 48h still attempts the known PDF once (e.g. Monday).
             expired=now>=deadline
             if not expired and not due(state,now):continue
@@ -437,8 +448,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
 
 
 def legacy_mime(value, files):
-    return any(not source.get('mime') for source in files) or (
-        value.get('status')=='DONE' and any(not row.get('mime_type') for row in value.get('files',[])))
+    return value.get('status')=='DONE' and any(not source.get('mime') for source in files)
 
 
 def validate_upload(value, files, gaps=None):
@@ -458,7 +468,26 @@ def validate_upload(value, files, gaps=None):
     return True
 
 
-def upload(root, batch):
+def require_readback(value, files, batch):
+    if any(not row.get('mime_type') for row in value.get('files',[])):
+        raise ValueError('READBACK_INCOMPLETE: missing mime_type; preserve intent and file IDs; '
+                         'read metadata and raw bytes for the SAME batch, then --upload-batch '+str(batch))
+    if not validate_upload(value,files):raise ValueError('EXISTING_RECEIPT_NOT_EXACT_MANIFEST')
+
+
+def check_prior_batches(root):
+    for intent in (root/'batches').glob('*/upload-intent.json'):
+        receipt=intent.with_name('upload-receipt.json')
+        files=load_state(intent.with_name('manifest.json')).get('files',[])
+        value=load_state(receipt)
+        if receipt.exists() and legacy_mime(value,files):
+            pending_uploads(root)
+            continue
+        if receipt.exists() and value.get('status')=='DONE':require_readback(value,files,intent.parent)
+        else:raise ValueError('UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED: '+str(intent.parent))
+
+
+def upload(root, batch, paths=None):
     """Use the same launcher + Drive Apps raw tool as feed/EP68; no Drive API client."""
     receipt=batch/'upload-receipt.json'
     if receipt.exists():
@@ -472,7 +501,7 @@ def upload(root, batch):
             if legacy_mime(value,files):
                 pending_uploads(root)
                 return {'status':'GAP_READBACK_NOT_ADOPTED','error':'LEGACY_MANIFEST_MIME_MISSING'}
-            raise ValueError('EXISTING_RECEIPT_NOT_EXACT_MANIFEST')
+            require_readback(value,files,batch)
         acknowledge_upload(root,files,value)
         return value
     files=list(pending_uploads(root)['pending'].values())
@@ -481,6 +510,8 @@ def upload(root, batch):
         if not p.is_relative_to((root/'data-cache').resolve()):raise ValueError('MANIFEST_PATH_ESCAPE')
         if digest(p.read_bytes())!=row['sha256']:raise ValueError('PENDING_BYTES_CHANGED')
     if not files:return {'status':'NO_NEW_FILES'}
+    paths=paths or workspace_paths(REPO/'podcast')
+    if not paths['launcher'].is_file():raise ValueError('WORKSPACE_LAUNCHER_MISSING')
     manifest={'allowed_root':CACHE_ID,'files':files,'receipt':str(receipt)}
     save(batch/'manifest.json',manifest)
     brief=(REPO/'deploy/briefs/podcast-blocked-data-upload.md').read_text().replace('{{MANIFEST}}',str(batch/'manifest.json')).replace('{{RECEIPT}}',str(receipt))
@@ -488,14 +519,14 @@ def upload(root, batch):
     save(intent,{'started_at':market.timestamp(),'manifest_sha256':digest((batch/'manifest.json').read_bytes())})
     env=os.environ.copy();env.update(CODEX_MODEL='gpt-6-sol',MODEL_HANDOFF_EXECUTION_ROOT=str(REPO),MODEL_HANDOFF_WORKSPACE_ROOT=str(REPO))
     with (batch/'launcher.log').open('w') as log:
-        result=subprocess.run(['bash',str(LAUNCHER),'--local',str(batch/'brief.md')],env=env,stdout=log,stderr=subprocess.STDOUT,timeout=5400)
+        result=subprocess.run(['bash',str(paths['launcher']),'--local',str(batch/'brief.md')],env=env,stdout=log,stderr=subprocess.STDOUT,timeout=5400)
     if result.returncode or not receipt.exists():raise ValueError('UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY')
     value=json.loads(receipt.read_bytes())
-    if not validate_upload(value,files):raise ValueError('UPLOAD_RAW_READBACK_INCOMPLETE')
+    require_readback(value,files,batch)
     acknowledge_upload(root,files,value)
     # One wake request per verified batch; Claude owns fire_trigger.
     if not any(row.get('valid_original', '.meta' not in Path(row['relative_path']).name) for row in files):return value
-    with COORDINATION.open('a') as out:
+    with paths['coordination'].open('a') as out:
         out.write(f'\ncodex:p3-devch-tools WAKE_APP text="data-cache/ 新批次 {batch.name} 已放好並逐檔核 SHA；請讀 data-cache/twse/ 與 data-cache/mops/。"\n')
     return value
 
@@ -505,8 +536,8 @@ def main():
     parser.add_argument('--root',type=Path,required=True)
     parser.add_argument('--date',help='Manual first batch date YYYY-MM-DD; scheduled execution uses Taipei today')
     parser.add_argument('--topic-stocks',default='')
-    parser.add_argument('--tracking-file',type=Path,default=Path('/home/chenkuichen/app/test/docs/podcast/tracking-universe.md'))
-    parser.add_argument('--content-root',type=Path,default=REPO/'podcast',help='Read-only current episode inputs; explicit host path')
+    parser.add_argument('--tracking-file',type=Path)
+    parser.add_argument('--content-root',type=Path,help='Read-only current episode inputs and host-local workspace config; required for collection/upload')
     parser.add_argument('--seed-readback',type=Path,nargs='+',help='Adopt verified r1/r2 raw readbacks before first installation; no network')
     parser.add_argument('--upload',action='store_true')
     parser.add_argument('--upload-batch',type=Path,help='Readback/reuse an existing prepared batch; never refetch')
@@ -518,25 +549,19 @@ def main():
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         if args.seed_readback:
             print(json.dumps(seed_upload_state(root,args.seed_readback),ensure_ascii=False));return
+        if args.content_root is None:parser.error('--content-root is required for collection/upload')
+        paths=workspace_paths(args.content_root)
         if args.upload_batch:
-            print(json.dumps(upload(root,args.upload_batch.resolve()),ensure_ascii=False));return
-        if args.upload:
-            for intent in (root/'batches').glob('*/upload-intent.json'):
-                receipt=intent.with_name('upload-receipt.json')
-                manifest=load_state(intent.with_name('manifest.json'))
-                if receipt.exists() and legacy_mime(load_state(receipt),manifest.get('files',[])):
-                    pending_uploads(root)
-                    continue
-                if not receipt.exists() or not validate_upload(load_state(receipt),manifest.get('files',[])):
-                    raise ValueError('UNKNOWN_PRIOR_BATCH_READBACK_REQUIRED: '+str(intent.parent))
+            print(json.dumps(upload(root,args.upload_batch.resolve(),paths),ensure_ascii=False));return
+        if args.upload:check_prior_batches(root)
         batch=root/'batches'/now.strftime('%Y%m%dT%H%M%S%f%z');batch.mkdir(parents=True)
         transport=market.Transport();transport_ua=market.UA
         # Explicit tool identity; transport uses no browser headers or alternate domain.
         market.UA='jcv-podcast-mirror/1.0'
-        try: report=collect(root,now,transport,args.date,args.topic_stocks.split(',') if args.topic_stocks else (),args.tracking_file,args.content_root)
+        try: report=collect(root,now,transport,args.date,args.topic_stocks.split(',') if args.topic_stocks else (),args.tracking_file or paths['tracking'],args.content_root)
         finally: market.UA=transport_ua
         save(batch/'collection.json',report)
-        if args.upload:report['upload']=upload(root,batch)
+        if args.upload:report['upload']=upload(root,batch,paths)
         save(batch/'report.json',report)
         print(json.dumps({'batch':str(batch),'records':len(report['records']),'gaps':len(report['gaps'])},ensure_ascii=False))
 
