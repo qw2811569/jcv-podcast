@@ -103,7 +103,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "7b0d8a71497a81fe3bf3a09ce587554ddd619cf80b9de7ed8c5070ee5bbbfb09"
+      "sha256": "26084766ef74748a3fd75c69bf54ac5c759e9321129ac2c128b33e8caef99451"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -603,7 +603,7 @@
     },
     {
       "path": "podcast/tools/discover-drive-deliveries.py",
-      "sha256": "35f6ff19b47812dab4f360bb718df34c483fc0e575f14fd2e7b599cc7373c2ad"
+      "sha256": "55a8c495da715c3df2cdf109566470a4004ff6c79b26273c12bdbd58e4543b38"
     },
     {
       "path": "podcast/tools/ensure-production-episode.mjs",
