@@ -14,7 +14,7 @@ function fixture(t, episode = 'ep66') {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'tools'))
   fs.cpSync(path.join(tools, 'lib'), path.join(root, 'tools/lib'), { recursive: true })
-  for (const file of ['freeze-published-calls.mjs', 'verify-published-calls.mjs', 'preflight-new-call.mjs', 'check-scoring-population.mjs', 'check-forecast-contracts.mjs', 'compute-verdicts.mjs', 'collect-reveal-scan.mjs', 'prepare-reveal-inputs.mjs', 'init-reveal-adjudication.mjs', 'episode-types.json']) fs.copyFileSync(path.join(tools, file), path.join(root, 'tools', file))
+  for (const file of ['mark-published.mjs', 'verify-publication.mjs', 'public-release-context.py', 'freeze-published-calls.mjs', 'verify-published-calls.mjs', 'preflight-new-call.mjs', 'check-scoring-population.mjs', 'check-forecast-contracts.mjs', 'compute-verdicts.mjs', 'collect-reveal-scan.mjs', 'prepare-reveal-inputs.mjs', 'init-reveal-adjudication.mjs', 'episode-types.json']) fs.copyFileSync(path.join(tools, file), path.join(root, 'tools', file))
   fs.symlinkSync(path.resolve(tools, '../../node_modules'), path.join(root, 'node_modules'))
   fs.mkdirSync(path.join(root, episode))
   const json = (name, value) => fs.writeFileSync(path.join(root, name), JSON.stringify(value))
@@ -622,4 +622,472 @@ test('PNG contract 開獎保留 SHA 綁定的 attestation HTML 作 scoring 卡�
   assert.equal(r.status, 0, r.stderr)
   assert.equal(read(path.join(f.root, 'ep70/scoring-population.json')).items[0].card_evidence, 'ep68/owner-ruled-card/card-evidence.html')
   assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+})
+
+function publicationFixture(t) {
+  const f = fixture(t)
+  assert.equal(f.run('freeze').status, 0)
+  fs.writeFileSync(path.join(f.root, 'tools/ep-deliverables.check-all.mjs'), "throw new Error('owner route must not run legacy aggregate')")
+  const url = 'https://www.instagram.com/p/OwnerFixture/'
+  const run = (tool, args = [], env = {}) => spawnSync(process.execPath,
+    [path.join(f.root, 'tools', `${tool}.mjs`), 'ep66', ...args],
+    { encoding: 'utf8', env: { ...process.env, PATH: `${f.root}/bin:${process.env.PATH}`, ...env } })
+  fs.mkdirSync(path.join(f.root, 'bin'))
+  fs.writeFileSync(path.join(f.root, 'slide.jpg'), Buffer.concat([Buffer.from('ffd8', 'hex'), Buffer.from('synthetic image fixture')]))
+  const page = `<meta property="og:url" content="https://www.instagram.com/jiucaivoice/p/OwnerFixture/" /><script type="application/json">${JSON.stringify({ code: 'OwnerFixture', carousel_media_count: 1, carousel_media: [{ image_versions2: { candidates: [{ url: 'https://fixture.cdninstagram.com/slide.jpg' }] } }], taken_at: Date.parse('2026-10-26T14:17:25Z') / 1000, user: { username: 'jiucaivoice' } })}</script>`
+  fs.writeFileSync(path.join(f.root, 'page.html'), page)
+  const ref = name => { const bytes = fs.readFileSync(path.join(f.root, name)); return { path: name, bytes: bytes.length, sha256: sha(bytes) } }
+  fs.copyFileSync(path.join(tools, 'fixtures/research-mainline/twse-holiday-schedule-2026.json'), path.join(f.root, 'calendar.json'))
+  const receipt = { schema_version: 'owner-ig-content-receipt/v2', shortcode: 'OwnerFixture', canonical_url: url.replace('/p/', '/jiucaivoice/p/'),
+    owner: { username: 'jiucaivoice' }, posted_at: '2026-10-26T14:17:25Z', episode_label: 'EP66',
+    calls: f.calls, visual_read_by: 'codex:synthetic-test', method: 'synthetic visual fixture',
+    slides: [ref('slide.jpg')], public_page: ref('page.html'), trading_calendar: { ...ref('calendar.json'), source: 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule' } }
+  const visual = family => ({ schema: 'ig-independent-visual-read/v1', shortcode: 'OwnerFixture', episode: 'ep66',
+    episode_label: 'EP66', visual_read_by: `${family}:synthetic-test`, roster: f.calls, slides: [{ index: 1, ...ref('slide.jpg') }] })
+  f.json('codex.json', visual('codex'))
+  f.json('claude.json', visual('claude'))
+  receipt.independent_reads = [ref('codex.json'), ref('claude.json')]
+  // Mock only the external executable in this temporary fixture. Production has no offline switch.
+  fs.writeFileSync(path.join(f.root, 'bin/moli'), `#!/usr/bin/env python3
+import json,sys,base64
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+u=sys.argv[-1]
+if (root/'live-fail').exists(): print('HTTP 429',file=sys.stderr);sys.exit(1)
+if 'cdninstagram.com' in u:
+ body=(root/'slide.jpg').read_bytes()
+ if (root/'live-drift').exists():body+=b'drift'
+ print(json.dumps({'status':200,'final_url':u,'html':None,'body_base64':base64.b64encode(body).decode()}))
+else: print(json.dumps({'status':200,'final_url':u,'html':(root/'page.html').read_text()}))
+`, { mode: 0o755 })
+  f.json('receipt.json', receipt)
+  const receiptArgs = ['--content-receipt', path.join(f.root, 'receipt.json')]
+  return { ...f, url, receipt, ref, receiptArgs, publish: (args = ['--url', url, ...receiptArgs]) => run('mark-published', args), runPublication: run }
+}
+
+test('owner publication 核對內容才直接蓋 url_verified；舊貼文可晚補，correction 鎖鏈保留版本', t => {
+  const f = publicationFixture(t)
+  const original = read(f.snapshot)
+  const stamped = f.publish()
+  assert.equal(stamped.status, 0, stamped.stderr)
+  const first = read(f.snapshot)
+  assert.equal(first.published_versions[0].proof.type, 'url_verified')
+  assert.notEqual(first.published_versions[0].proof.receipt_sha256, sha(fs.readFileSync(path.join(f.root, 'receipt.json'))), 'proof 綁工具產生的 live＋雙讀收據')
+  assert.equal(first.published_versions[0].posted_at, '2026-10-26T14:17:25+00:00')
+  assert.equal(first.published_versions[0].timing_ruling, 'R075')
+  assert.equal(first.published_versions[0].posted_before_first_session, true)
+  assert.equal(first.published_versions[0].first_observation_session, '2026-10-27')
+  assert.deepEqual(first.calls, original.calls)
+  assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+  const before = fs.readFileSync(f.snapshot)
+  assert.equal(f.publish().status, 1)
+  assert.deepEqual(fs.readFileSync(f.snapshot), before)
+  assert.equal(f.publish(['--url', f.url, ...f.receiptArgs, '--correction', '補同卡公開連結']).status, 0)
+  assert.deepEqual(read(f.snapshot).published_versions[0], first.published_versions[0])
+  assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+  const history = read(path.join(f.root, 'tools/biaotai-history.json')).owner_ruled_publications
+  assert.deepEqual(history.map(r => r.version), [1, 2])
+  const saved = fs.readFileSync(f.snapshot)
+  const checked = f.runPublication('verify-publication')
+  assert.equal(checked.status, 0, checked.stderr)
+  assert.deepEqual(fs.readFileSync(f.snapshot), saved, 'readback 不改已封 proof/history')
+})
+
+test('owner publication 輸入或原件不符各自 BLOCK，stderr 明指 owner 路線且不寫入', async t => {
+  const cases = [
+    ['缺 URL', f => [...f.receiptArgs]],
+    ['空 URL', f => ['--url', ...f.receiptArgs]],
+    ['缺收據', f => ['--url', f.url]],
+    ['他帳號', f => ['--url', 'https://www.instagram.com/someone/p/OwnerFixture/', ...f.receiptArgs]],
+    ['非 IG', f => ['--url', 'https://example.com/p/OwnerFixture/', ...f.receiptArgs]],
+    ...['?', '#', ';', '?x=1', '#fragment', ';params'].map(suffix => [suffix, f => ['--url', f.url + suffix, ...f.receiptArgs]]),
+    ['名單漂移', null, f => { const s = read(f.snapshot); s.calls[0].name = 'foreign'; f.json('ep66/published-calls.json', s) }],
+    ['原卡漂移', null, f => fs.appendFileSync(path.join(f.root, read(f.snapshot).card_source), 'foreign')],
+    ['收據少一檔', null, f => { f.receipt.calls = [] }],
+    ['收據多一檔', null, f => { f.receipt.calls.push({ code: '2330', name: '台積電', quadrant: 2 }) }],
+    ['收據名字不同', null, f => { f.receipt.calls[0].name = 'foreign' }],
+    ['收據象限不同', null, f => { f.receipt.calls[0].quadrant = 3 }],
+    ['收據EP不同', null, f => { f.receipt.episode_label = 'EP64' }],
+    ['圖SHA不同', null, f => { f.receipt.slides[0].sha256 = '0'.repeat(64) }],
+    ['圖檔不存在', null, f => fs.unlinkSync(path.join(f.root, 'slide.jpg'))],
+    ['JSON owner不同', null, f => { f.receipt.owner.username = 'someone' }],
+    ['公開頁og:url屬別帳號', null, f => { fs.writeFileSync(path.join(f.root, 'page.html'), fs.readFileSync(path.join(f.root, 'page.html'), 'utf8').replace('/jiucaivoice/p/', '/someone/p/')); f.receipt.public_page = f.ref('page.html') }],
+    ['公開頁JSON owner不同但og:url正確', null, f => { fs.writeFileSync(path.join(f.root, 'page.html'), fs.readFileSync(path.join(f.root, 'page.html'), 'utf8').replace('"username":"jiucaivoice"', '"username":"someone"')); f.receipt.public_page = f.ref('page.html') }],
+    ['未來時間', null, f => { f.receipt.posted_at = '2099-01-01T00:00:00Z' }],
+    ['只有marker', null, f => { fs.writeFileSync(path.join(f.root, 'page.html'), 'EP66 韭菜之聲'); f.receipt.public_page = f.ref('page.html') }],
+    ['假owner source無history列', null, f => { const h = read(path.join(f.root, 'tools/biaotai-history.json')); h.owner_ruled_cards = []; f.json('tools/biaotai-history.json', h) }],
+  ]
+  for (const [name, args, mutate] of cases) await t.test(name, st => {
+    const f = publicationFixture(st)
+    mutate?.(f)
+    f.json('receipt.json', f.receipt)
+    const before = fs.readFileSync(f.snapshot)
+    const history = fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json'))
+    const result = f.publish(args ? args(f) : ['--url', f.url, ...f.receiptArgs])
+    assert.equal(result.status, 1, result.stderr)
+    assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
+    assert.deepEqual(fs.readFileSync(f.snapshot), before)
+    assert.deepEqual(fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json')), history)
+  })
+})
+
+test('owner 蓋章後 proof／版本截短／union／history digest 手改皆 BLOCK', async t => {
+  for (const [name, mutate] of [
+    ['proof.type', s => { s.published_versions[0].proof.type = 'url_claimed' }],
+    ['proof.method', s => { s.published_versions[0].proof.method = 'foreign' }],
+    ['truncate-one', s => { s.published_versions.pop() }],
+    ['truncate-all', s => { s.published_versions = []; s.published_at = null; s.published_urls = []; delete s.scored_population_union }],
+    ['union', s => { s.scored_population_union = ['2330'] }],
+  ]) await t.test(name, st => {
+    const f = publicationFixture(st)
+    assert.equal(f.publish().status, 0)
+    assert.equal(f.publish(['--url', f.url, ...f.receiptArgs, '--correction', 'second']).status, 0)
+    const snapshot = read(f.snapshot)
+    mutate(snapshot); f.json('ep66/published-calls.json', snapshot)
+    const checked = f.runPublication('verify-publication')
+    assert.equal(checked.status, 1)
+    assert.match(checked.stderr, /BLOCK: owner-ruled-card/u)
+    const result = f.publish()
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
+  })
+})
+
+test('owner history 的發布 digest 手改不能被 readback 或 correction 蓋掉', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  const history = read(path.join(f.root, 'tools/biaotai-history.json'))
+  history.owner_ruled_publications[0].published_versions_sha256 = '0'.repeat(64)
+  f.json('tools/biaotai-history.json', history)
+  const result = f.runPublication('verify-publication')
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /BLOCK: owner-ruled-card/u)
+  const correction = f.publish(['--url', f.url, ...f.receiptArgs, '--correction', 'cannot repair drift'])
+  assert.equal(correction.status, 1)
+  assert.match(correction.stderr, /BLOCK: owner-ruled-card preflight/u)
+})
+
+test('owner 發布章前後都可驗既有開獎來源 pin，結算數字不因 metadata 改變', t => {
+  for (const publishFirst of [false, true]) {
+    const f = publicationFixture(t)
+    if (publishFirst) assert.equal(f.publish().status, 0)
+    fs.mkdirSync(path.join(f.root, 'ep68'))
+    f.json('prices.json', pricePacket())
+    const settled = f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json')])
+    assert.equal(settled.status, 0, settled.stderr)
+    if (!publishFirst) assert.equal(f.publish().status, 0)
+    const result = f.run('verify', ['--source', 'owner-ruled-card'])
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(read(path.join(f.root, 'ep68/scoring-population.json')).items[0].verdict, '中')
+  }
+})
+
+
+test('owner --status 先回報，尚無發布章／壞鏈都不做驗鏈或連線', t => {
+  const f = publicationFixture(t)
+  fs.writeFileSync(path.join(f.root, 'live-fail'), '')
+  const result = f.runPublication('verify-publication', ['--status'])
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(JSON.parse(result.stdout).published_versions, [])
+  fs.unlinkSync(path.join(f.root, 'live-fail'))
+  assert.equal(f.publish().status, 0)
+  const snapshot = read(f.snapshot)
+  snapshot.published_versions[0].proof.type = 'url_claimed'
+  f.json('ep66/published-calls.json', snapshot)
+  fs.writeFileSync(path.join(f.root, 'live-fail'), '')
+  assert.equal(f.runPublication('verify-publication', ['--status']).status, 0, '--status 不驗壞鏈')
+  assert.equal(f.runPublication('verify-publication').status, 1, '真正回讀仍驗壞鏈')
+})
+
+test('owner 缺 --url 給明確錯誤；裸 /p/ 加雙讀收據可過', t => {
+  const f = publicationFixture(t)
+  assert.match(f.publish(f.receiptArgs).stderr, /owner-ruled-card preflight.*缺 --url/u)
+  assert.equal(f.publish().status, 0)
+})
+
+test('另一帳號自己的 shortcode 不能憑正確外觀 og:url 過關', t => {
+  const f = publicationFixture(t)
+  fs.writeFileSync(path.join(f.root, 'page.html'), fs.readFileSync(path.join(f.root, 'page.html'), 'utf8').replace('"username":"jiucaivoice"', '"username":"foreign"'))
+  f.receipt.public_page = f.ref('page.html'); f.json('receipt.json', f.receipt)
+  const result = f.publish()
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /owner-ruled-card preflight.*現抓 IG 失敗/u)
+})
+
+test('owner 必須現抓、兩個家族各讀一次、現抓與兩讀同 SHA，否則 BLOCK', async t => {
+  for (const [name, mutate] of [
+    ['HTTP429不可退回存檔', f => fs.writeFileSync(path.join(f.root, 'live-fail'), '')],
+    ['現抓圖不同', f => fs.writeFileSync(path.join(f.root, 'live-drift'), '')],
+    ['缺第二讀', f => { f.receipt.independent_reads.pop() }],
+    ['同一家族', f => { const r = read(path.join(f.root, 'claude.json')); r.visual_read_by = 'codex:second'; f.json('claude.json', r); f.receipt.independent_reads[1] = f.ref('claude.json') }],
+    ['第二讀名單錯', f => { const r = read(path.join(f.root, 'claude.json')); r.roster = []; f.json('claude.json', r); f.receipt.independent_reads[1] = f.ref('claude.json') }],
+    ['第二讀EP錯', f => { const r = read(path.join(f.root, 'claude.json')); r.episode_label = 'EP68'; f.json('claude.json', r); f.receipt.independent_reads[1] = f.ref('claude.json') }],
+    ['第二讀sha錯', f => { const r = read(path.join(f.root, 'claude.json')); r.slides[0].sha256 = '0'.repeat(64); f.json('claude.json', r); f.receipt.independent_reads[1] = f.ref('claude.json') }],
+  ]) await t.test(name, st => {
+    const f = publicationFixture(st)
+    mutate(f); f.json('receipt.json', f.receipt)
+    const before = fs.readFileSync(f.snapshot)
+    const result = f.publish()
+    assert.equal(result.status, 1, result.stderr)
+    assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
+    assert.deepEqual(fs.readFileSync(f.snapshot), before)
+  })
+})
+
+test('owner 每個封存證據檔缺失或改 bytes，兩個回讀入口各自 BLOCK', async t => {
+  for (const action of ['delete', 'edit']) await t.test(action, st => {
+    const f = publicationFixture(st)
+    assert.equal(f.publish().status, 0)
+    const refs = read(path.join(f.root, 'tools/biaotai-history.json')).owner_ruled_publications[0].evidence
+    for (const ref of refs) {
+      const file = path.join(f.root, ref.path)
+      const saved = fs.readFileSync(file)
+      if (action === 'delete') fs.unlinkSync(file)
+      else fs.appendFileSync(file, 'drift')
+      const checked = f.runPublication('verify-publication')
+      assert.equal(checked.status, 1, ref.path)
+      assert.match(checked.stderr, /BLOCK: owner-ruled-card/u)
+      const owner = f.run('verify', ['--source', 'owner-ruled-card'])
+      assert.equal(owner.status, 2, ref.path)
+      assert.match(owner.stderr, /BLOCK:.*publication-evidence/u)
+      fs.writeFileSync(file, saved)
+    }
+  })
+})
+
+test('history 已寫 snapshot 未寫，依 intent 補回同一版，不追加版本；異常舊 snapshot 不覆蓋', async t => {
+  for (const drift of [false, true]) await t.test(String(drift), st => {
+    const f = publicationFixture(st)
+    const before = fs.readFileSync(f.snapshot)
+    assert.equal(f.publish().status, 0)
+    const sealed = fs.readFileSync(f.snapshot)
+    const history = fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json'))
+    fs.writeFileSync(f.snapshot, drift ? Buffer.from(before.toString().replace('GOGOLOOK', 'foreign')) : before)
+    fs.renameSync(path.join(f.root, 'ep66/.owner-ruled-publications/v1.completed.json'), path.join(f.root, 'ep66/.owner-ruled-publications/v1.json'))
+    const readonly = f.runPublication('verify-publication')
+    assert.equal(readonly.status, 1)
+    assert.match(readonly.stderr, /owner-ruled-card.*mark-published --resume/u)
+    const result = f.runPublication('mark-published', ['--resume'])
+    assert.equal(result.status, drift ? 1 : 0, result.stderr)
+    if (drift) assert.match(result.stderr, /BLOCK: owner-ruled-card/u)
+    else assert.deepEqual(fs.readFileSync(f.snapshot), sealed)
+    assert.deepEqual(fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json')), history)
+  })
+})
+
+test('實際在 history rename 後中斷，明確 mark --resume 從 durable intent 補完 snapshot', t => {
+  const f = publicationFixture(t)
+  const original = fs.readFileSync(f.snapshot)
+  const fault = path.join(f.root, 'interrupt.mjs')
+  fs.writeFileSync(fault, `import fs from 'node:fs'; const rename = fs.renameSync; fs.renameSync = function(from, to) { if (to === ${JSON.stringify(f.snapshot)}) throw new Error('test interruption after history commit'); return rename(from, to) }`)
+  const interrupted = f.runPublication('mark-published', ['--url', f.url, ...f.receiptArgs], { NODE_OPTIONS: `--import=${fault}` })
+  assert.equal(interrupted.status, 1, interrupted.stderr)
+  assert.match(interrupted.stderr, /owner-ruled-card 發布交易未完成/u)
+  assert.deepEqual(fs.readFileSync(f.snapshot), original)
+  const history = fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json'))
+  assert.equal(JSON.parse(history).owner_ruled_publications.length, 1)
+  const recovered = f.runPublication('mark-published', ['--resume'])
+  assert.equal(recovered.status, 0, recovered.stderr)
+  assert.equal(read(f.snapshot).published_versions.length, 1)
+  assert.deepEqual(fs.readFileSync(path.join(f.root, 'tools/biaotai-history.json')), history)
+})
+
+
+test('intent 的凍結欄位被改，中斷恢復仍不得寫入 canonical', t => {
+  const f = publicationFixture(t)
+  const before = fs.readFileSync(f.snapshot)
+  assert.equal(f.publish().status, 0)
+  fs.writeFileSync(f.snapshot, before)
+  const file = path.join(f.root, 'ep66/.owner-ruled-publications/v1.json')
+  fs.renameSync(file.replace('.json', '.completed.json'), file)
+  const intent = read(file)
+  intent.snapshot.waived_gates = []
+  fs.writeFileSync(file, JSON.stringify(intent))
+  const result = f.runPublication('mark-published', ['--resume'])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /owner-ruled-card.*intent 不得改凍結母體/u)
+  assert.deepEqual(fs.readFileSync(f.snapshot), before)
+})
+
+
+test('已完成第一版章被截成原凍結快照，不能假冒未完成交易自動修回', t => {
+  const f = publicationFixture(t)
+  const original = fs.readFileSync(f.snapshot)
+  assert.equal(f.publish().status, 0)
+  assert.ok(fs.existsSync(path.join(f.root, 'ep66/.owner-ruled-publications/v1.completed.json')))
+  fs.writeFileSync(f.snapshot, original)
+  const result = f.runPublication('verify-publication')
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /owner-ruled-card.*鏈長度不符/u)
+  assert.deepEqual(fs.readFileSync(f.snapshot), original)
+})
+
+
+test('EP64 真貼文 Deo8j2flHlQ 的 taken_at 早於 EP66 資料，截至日下限 BLOCK', t => {
+  const f = publicationFixture(t)
+  // Captured public EP64 identity/time: 2026-10-18(Sun)22:55:19+08:00;
+  // use synthetic pixels/reads so this test isolates the mechanical date guard.
+  const shortcode = 'Deo8j2flHlQ'
+  const posted = '2026-10-18T14:55:19Z'
+  const url = `https://www.instagram.com/p/${shortcode}/`
+  const page = fs.readFileSync(path.join(f.root, 'page.html'), 'utf8')
+    .replaceAll('OwnerFixture', shortcode)
+    .replace(String(Date.parse('2026-10-26T14:17:25Z') / 1000), String(Date.parse(posted) / 1000))
+  fs.writeFileSync(path.join(f.root, 'page.html'), page)
+  for (const family of ['codex', 'claude']) {
+    const r = read(path.join(f.root, `${family}.json`)); r.shortcode = shortcode
+    f.json(`${family}.json`, r)
+  }
+  Object.assign(f.receipt, { shortcode, canonical_url: url.replace('/p/', '/jiucaivoice/p/'), posted_at: posted,
+    public_page: f.ref('page.html'), independent_reads: [f.ref('codex.json'), f.ref('claude.json')] })
+  f.json('receipt.json', f.receipt)
+  const before = fs.readFileSync(f.snapshot)
+  const result = f.publish(['--url', url, ...f.receiptArgs])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /owner-ruled-card preflight.*selection_week_end/u)
+  assert.deepEqual(fs.readFileSync(f.snapshot), before)
+})
+
+test('taken_at 必須嚴格晚於 selection_week_end 台北當天 23:59:59', async t => {
+  const { assertPublicationNotBeforeData } = await import('./lib/instagram-publication.mjs')
+  const snapshot = { selection_week_end: '2026-10-23' }
+  assert.throws(() => assertPublicationNotBeforeData(snapshot, '2026-10-23T23:59:59+08:00'), /selection_week_end/u)
+  assert.doesNotThrow(() => assertPublicationNotBeforeData(snapshot, '2026-10-24T00:00:00+08:00'))
+})
+
+test('同一 shortcode 已在別集的 published_versions 或 history，各自 BLOCK', async t => {
+  for (const source of ['snapshot', 'owner-history', 'legacy-history']) await t.test(source, st => {
+    const f = publicationFixture(st)
+    if (source === 'snapshot') {
+      fs.mkdirSync(path.join(f.root, 'ep64'))
+      f.json('ep64/published-calls.json', { episode: 'EP64', published_versions: [{ url: f.url + '?legacy=1' }] })
+    } else {
+      const history = read(path.join(f.root, 'tools/biaotai-history.json'))
+      if (source === 'owner-history') history.owner_ruled_publications = [{ episode: 'EP64', evidence: [{ path: 'ep64/publication-evidence/OwnerFixture/v1/receipt.json' }] }]
+      else history.publications = [{ episode: 'EP64', url: f.url }]
+      f.json('tools/biaotai-history.json', history)
+    }
+    const result = f.publish()
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /owner-ruled-card preflight.*shortcode.*別集/u)
+  })
+})
+
+test('intent-only 中斷：verify 全程唯讀，mark --resume 清理後可重新蓋章', t => {
+  const f = publicationFixture(t)
+  const fault = path.join(f.root, 'interrupt-history.mjs')
+  const historyFile = path.join(f.root, 'tools/biaotai-history.json')
+  fs.writeFileSync(fault, `import fs from 'node:fs'; const rename = fs.renameSync; fs.renameSync = function(from, to) { if (to === ${JSON.stringify(historyFile)}) throw Error('interrupt before history'); return rename(from, to) }`)
+  const interrupted = f.runPublication('mark-published', ['--url', f.url, ...f.receiptArgs], { NODE_OPTIONS: `--import=${fault}` })
+  assert.equal(interrupted.status, 1, interrupted.stderr)
+  const intent = path.join(f.root, 'ep66/.owner-ruled-publications/v1.json')
+  const evidence = path.join(f.root, 'ep66/publication-evidence/OwnerFixture/v1')
+  assert.ok(fs.existsSync(intent)); assert.ok(fs.existsSync(evidence))
+  function state() {
+    const files = {}
+    function visit(dir) {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const file = path.join(dir, entry.name)
+        if (entry.isDirectory()) visit(file)
+        else if (entry.isFile()) { const stat = fs.statSync(file); files[file] = { sha: sha(fs.readFileSync(file)), mtime: stat.mtimeMs, mode: stat.mode } }
+      }
+    }
+    visit(f.root); return files
+  }
+  const before = state()
+  for (const run of [() => f.runPublication('verify-publication'),
+    () => f.run('verify', ['--source', 'owner-ruled-card']),
+    () => f.run('freeze', ['--source', 'owner-ruled-card', '--settle'])]) {
+    const result = run(); assert.notEqual(result.status, 0)
+    assert.match(result.stderr, /owner-ruled-card.*mark-published --resume/u)
+    assert.deepEqual(state(), before, 'verify／settle 不得改任何檔案、mtime 或權限')
+  }
+  const resumed = f.runPublication('mark-published', ['--resume'])
+  assert.equal(resumed.status, 0, resumed.stderr)
+  assert.equal(fs.existsSync(intent), false); assert.equal(fs.existsSync(evidence), false)
+  assert.equal(read(f.snapshot).published_versions.length, 0)
+  const published = f.publish(); assert.equal(published.status, 0, published.stderr)
+})
+
+test('publication-evidence 固定檔名集合，多一個、少一個、改名各自 BLOCK', async t => {
+  const { verifyPublicationEvidence } = await import('./lib/instagram-publication.mjs')
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  const row = read(path.join(f.root, 'tools/biaotai-history.json')).owner_ruled_publications[0]
+  const removed = row.evidence.filter(ref => !ref.path.endsWith('/input-page.html'))
+  assert.throws(() => verifyPublicationEvidence(f.root, removed, row.receipt_sha256), /publication-evidence.*固定檔名/u)
+  const data = Buffer.from('extra')
+  const extra = { path: row.evidence[0].path.replace('content-receipt.json', 'extra.json'), bytes: data.length, sha256: sha(data) }
+  fs.writeFileSync(path.join(f.root, extra.path), data)
+  assert.throws(() => verifyPublicationEvidence(f.root, [...row.evidence, extra], row.receipt_sha256), /publication-evidence.*固定檔名/u)
+  fs.unlinkSync(path.join(f.root, extra.path))
+  const renamed = row.evidence.map(ref => ref.path.endsWith('/input-page.html') ? { ...ref, path: ref.path.replace('input-page.html', 'arbitrary.html') } : ref)
+  fs.renameSync(path.join(f.root, row.evidence.find(ref => ref.path.endsWith('/input-page.html')).path), path.join(f.root, renamed.find(ref => ref.path.endsWith('/arbitrary.html')).path))
+  assert.throws(() => verifyPublicationEvidence(f.root, renamed, row.receipt_sha256), /publication-evidence.*固定檔名/u)
+})
+
+test('六小時內開發機證據包可離線蓋章；過期、缺檔、改頁皆 owner BLOCK', async t => {
+  for (const mode of ['pass', 'stale', 'missing', 'drift', 'future']) await t.test(mode, st => {
+    const f = publicationFixture(st)
+    const bundle = path.join(f.root, 'bundle')
+    const fetched = spawnSync('python3', [path.join(f.root, 'tools/public-release-context.py'), '--fetch-ig-evidence', f.url,
+      '--frozen-at', read(f.snapshot).recorded_at, '--evidence-dir', bundle], { encoding: 'utf8', env: { ...process.env, PATH: `${f.root}/bin:${process.env.PATH}` } })
+    assert.equal(fetched.status, 0, fetched.stderr)
+    fs.writeFileSync(path.join(f.root, 'live-fail'), '', 'utf8')
+    const receipt = read(path.join(bundle, 'fetch-receipt.json'))
+    if (mode === 'stale' || mode === 'future') {
+      receipt.fetched_at = new Date(Date.now() + (mode === 'stale' ? -7 : 1) * 60 * 60 * 1000).toISOString()
+      fs.writeFileSync(path.join(bundle, 'fetch-receipt.json'), JSON.stringify(receipt))
+    }
+    if (mode === 'missing') fs.unlinkSync(path.join(bundle, 'slide-1.jpg'))
+    if (mode === 'drift') fs.appendFileSync(path.join(bundle, 'page.html'), 'drift')
+    const result = f.publish(['--url', f.url, ...f.receiptArgs, '--ig-evidence', bundle])
+    assert.equal(result.status, mode === 'pass' ? 0 : 1, result.stderr)
+    if (mode !== 'pass') assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
+    else assert.match(read(f.snapshot).published_versions[0].proof.method, /recent-ig-bundle/u)
+  })
+})
+
+
+test('成功發布後兩個 verify 入口皆不改檔案內容、檔名、mtime 或權限', t => {
+  const f = publicationFixture(t)
+  assert.equal(f.publish().status, 0)
+  function state(directory = f.root, result = {}) {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const file = path.join(directory, entry.name)
+      if (entry.isDirectory()) state(file, result)
+      else if (entry.isFile()) { const stat = fs.statSync(file); result[file] = { sha: sha(fs.readFileSync(file)), mtime: stat.mtimeMs, mode: stat.mode } }
+    }
+    return result
+  }
+  const before = state()
+  assert.equal(f.runPublication('verify-publication').status, 0)
+  assert.deepEqual(state(), before)
+  assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+  assert.deepEqual(state(), before)
+})
+
+
+test('publication-confirmations 的 IG shortcode 也保留集號，壞 JSON 列出集號與檔名', async t => {
+  for (const mode of ['published_url', 'published_urls', 'cross-directory', 'same-episode', 'other-shortcode', 'invalid-json']) await t.test(mode, st => {
+    const f = publicationFixture(st)
+    const directory = path.join(f.root, 'ep64/publication-confirmations')
+    fs.mkdirSync(directory, { recursive: true })
+    const file = path.join(directory, 'owner-confirmation.json')
+    const owner = mode === 'same-episode' ? 'EP66' : mode === 'cross-directory' ? 'EP54' : 'EP64'
+    const url = mode === 'other-shortcode' ? 'https://www.instagram.com/p/OtherPost/' : f.url + '?img_index=1'
+    const confirmation = { episode: owner, published: true,
+      ...(mode === 'published_urls' ? { published_urls: [url.replace('/p/', '/jiucaivoice/p/')] } : { published_url: url }) }
+    fs.writeFileSync(file, mode === 'invalid-json' ? '{invalid' : JSON.stringify(confirmation))
+    const before = fs.readFileSync(f.snapshot)
+    const result = f.publish()
+    if (mode === 'same-episode' || mode === 'other-shortcode') assert.equal(result.status, 0, result.stderr)
+    else {
+      assert.equal(result.status, 1, result.stderr)
+      assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
+      if (mode === 'invalid-json') assert.match(result.stderr, /publication-confirmations 無法解析：ep64 ep64\/publication-confirmations\/owner-confirmation\.json/u)
+      else assert.match(result.stderr, /shortcode.*別集/u)
+      assert.deepEqual(fs.readFileSync(f.snapshot), before)
+    }
+  })
 })
