@@ -191,6 +191,14 @@ test('G13 ZIP 驗證只需既有 Python：無 unzip 仍驗真 CRC 與路徑，�
       assert.equal(made.status, 0, made.stderr)
       assert.throws(exportAgain, /CARD_ZIP_INVALID/u, name)
     }
+    const duplicate = spawnSync('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w"); z.writestr("card.png",b"G13_FIRST_ENTRY"); z.writestr("card.png",b"last"); z.close()', f.zip], { encoding: 'utf8' })
+    assert.equal(duplicate.status, 0, duplicate.stderr)
+    const duplicateBytes = fs.readFileSync(f.zip)
+    const firstEntry = duplicateBytes.indexOf(Buffer.from('G13_FIRST_ENTRY'))
+    assert.ok(firstEntry > 0)
+    duplicateBytes[firstEntry] ^= 1
+    fs.writeFileSync(f.zip, duplicateBytes)
+    assert.throws(exportAgain, /CARD_ZIP_INVALID/u, '後一同名 entry 不可藏掉前一 entry 的壞 CRC')
     const made = spawnSync('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w"); z.writestr("card.png",b"fixture"); z.close()', f.zip], { encoding: 'utf8' })
     assert.equal(made.status, 0, made.stderr)
     process.env.PATH = path.join(f.root, 'no-executables')

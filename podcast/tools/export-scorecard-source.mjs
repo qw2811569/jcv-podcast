@@ -26,7 +26,11 @@ function validCardZip(file) {
   // OS unzip executable; missing Python, bad CRC or malformed output fail closed.
   const checked = spawnSync('python3', ['-c', `import json, sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as archive:
-    if archive.testzip() is not None: raise ValueError('ZIP_CRC_INVALID')
+    # Open each ZipInfo, not its name: duplicate names must not hide an
+    # earlier corrupt entry (ZipFile.testzip resolves duplicates by name).
+    for member in archive.infolist():
+        with archive.open(member) as body:
+            while body.read(1024 * 1024): pass
     print(json.dumps(archive.namelist(), ensure_ascii=False))
 `, file], { encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024 })
   if (checked.status !== 0) return false

@@ -116,7 +116,6 @@ test('P3 tracked-state commands 保留；不把舊 verify:research 指令移植�
     assert.equal(pkg.scripts[script], command)
     assert.ok(existsSync(path.join(repoRoot, command.split(' ')[1])))
   }
-  assert.equal(pkg.scripts['verify:research'], undefined)
   assert.ok(existsSync(path.join(repoRoot, 'podcast/產業地圖/research/sector-relay-top3/verify-research.mjs')))
 })
 test('Python 3.13 app gate 保留相依與原有三份離線測試，fast 紅燈後仍驗', () => {

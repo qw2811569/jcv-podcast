@@ -335,12 +335,18 @@ test('G13 只觀察 active_episode 的截止日，不因同日其他列或列順
     f.write('episode-registry.json', { active_episode: 'ep64', episodes: Object.fromEntries(reverse ? rows.reverse() : rows) })
     const sent = []
     await watchLaneHealth({ podcastDir: f.root, now: new Date('2026-10-16T23:00:00+08:00'), maxAlerts: 20,
-      notify: async event => { sent.push(event); return { outcome: 'accepted' } } })
+      notify: async event => { sent.push(event); return { outcome: 'sent' } } })
+    assert.deepEqual(sent.map(event => [event.episode, event.key]).sort(), [
+      ['ep64', '2026-10-16:ep64:recording:1'], ['ep64', '2026-10-16:ep64:research:1'],
+    ])
     const incidents = JSON.parse(fs.readFileSync(path.join(f.root, 'data/lane-health/state.json'))).incidents
     assert.ok(Object.keys(incidents).some(key => key.includes(':ep64:')))
     assert.ok(Object.keys(incidents).every(key => !key.includes(':ep62:')))
     const future = fixture(t)
     future.write('episode-registry.json', { active_episode: 'ep64', episodes: { ep64: { air_date: '2026-10-23', slot_type: 'fri', status: 'in_production' } } })
-    await watchLaneHealth({ podcastDir: future.root, now: new Date('2026-10-16T23:00:00+08:00'), notify: async () => assert.fail('future episode deadline') })
+    const futureSent = []
+    await watchLaneHealth({ podcastDir: future.root, now: new Date('2026-10-16T23:00:00+08:00'),
+      notify: async event => { futureSent.push(event); return { outcome: 'sent' } } })
+    assert.deepEqual(futureSent, [])
   }
 })

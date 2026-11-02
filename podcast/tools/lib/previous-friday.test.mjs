@@ -190,6 +190,7 @@ const TEST_FILE = /\.test\.(mjs|js|cjs)$|(^|\/)test_[^/]*\.py$|_test\.py$/u
 export const programFiles = (podcastDir) => execFileSync('git', ['ls-files', '-z', '--', 'tools'], { cwd: podcastDir, encoding: 'utf8' })
   .split('\0').filter((file) => PROGRAM.test(file) && !TEST_FILE.test(file) && file !== 'tools/lib/previous-friday.mjs')
 export function inventoryProblems(podcastDir, inventory, files) {
+  assert.ok(inventory.registry_field_witnesses, 'registry_field_witnesses 不得缺失')
   const problems = []
   // callers／registry_field_users／no_registry_fields 互斥；own_rule_lookups 記的是函式，同一檔可以同時呼叫 resolver
   // （列 callers）又有自己規則的查找（R18：build-cowork-brief），但有自訂查找就不能再說它只是讀欄位或沒碰 registry。
@@ -212,7 +213,7 @@ export function inventoryProblems(podcastDir, inventory, files) {
     else if (!/from ['"][./]*(?:lib\/)?previous-friday\.mjs['"]/u.test(read(file))) problems.push(`${file} 沒有用唯一 resolver`)
     if (!fs.readFileSync(path.join(podcastDir, 'tools', testFile), 'utf8').includes(`test('${title}`)) problems.push(`${file} 的行為 witness 不見了：${title}`)
   }
-  for (const [file, { witness_test: testFile, witness_title: title }] of Object.entries(inventory.registry_field_witnesses ?? {})) {
+  for (const [file, { witness_test: testFile, witness_title: title }] of Object.entries(inventory.registry_field_witnesses)) {
     if (!(file in inventory.registry_field_users)) problems.push(`${file} 的欄位 witness 沒有對應分類`)
     if (!fs.readFileSync(path.join(podcastDir, 'tools', testFile), 'utf8').includes(`test('${title}'`)) problems.push(`${file} 的欄位 witness 不見了：${title}`)
   }
@@ -251,6 +252,9 @@ test('R15／R16 H1：tools 下每個程式檔都分類過；找上一個週五�
   assert.ok(files.some((file) => file.endsWith('.py')) && files.some((file) => file.endsWith('.sh')), 'Python／shell 沒進枚舉')
   const inventory = JSON.parse(fs.readFileSync(path.join(podcastDir, 'tools/previous-friday-inventory.json'), 'utf8'))
   assert.equal(inventory.schema, 'previous-friday-inventory/v1')
+  assert.deepEqual(Object.keys(inventory.registry_field_witnesses).sort(), [
+    'tools/export-scorecard-source.mjs', 'tools/lib/lane-health-watch.mjs',
+  ])
   assert.deepEqual(inventoryProblems(podcastDir, inventory, files), [])
 })
 
@@ -269,7 +273,7 @@ test('R17 H1：中文檔名的新程式檔照樣被枚舉、照內容分類', (t
   assert.match(git('ls-files', '--', 'tools'), /"tools\/lib\/\\\d{3}/u, '前提：Git 真的把中文路徑加了引號')
   const files = programFiles(root)
   assert.deepEqual(files.sort(), ['tools/lib/前週五來源.py', 'tools/說明工具.mjs'])
-  const empty = { callers: {}, own_rule_lookups: {}, registry_field_users: {}, no_registry_fields: [] }
+  const empty = { callers: {}, own_rule_lookups: {}, registry_field_users: {}, no_registry_fields: [], registry_field_witnesses: {} }
   const unclassified = inventoryProblems(root, empty, files)
   assert.equal(unclassified.filter((problem) => problem.startsWith('新模組沒有分類')).length, 2, unclassified.join('\n'))
   const forced = inventoryProblems(root, { ...empty, no_registry_fields: files }, files)
@@ -294,7 +298,7 @@ test('R18 H1：own_rule_lookups 一檔多函式、可與 callers 重疊、Python
       'tools/brief.mjs': [lookup('latestActual', 'brief 自訂查找')],
       'tools/compare.py': [lookup('pick_latest_before', 'compare 最近一集')],
     },
-    registry_field_users: {}, no_registry_fields: [],
+    registry_field_users: {}, no_registry_fields: [], registry_field_witnesses: {},
   }
   assert.deepEqual(inventoryProblems(root, inventory, files), [])
   const withMissing = { ...inventory, own_rule_lookups: { ...inventory.own_rule_lookups,
@@ -349,6 +353,8 @@ test('G13 具名欄位 witness 缺失或分類被移除均拒絕', t => {
   const inventory = { callers: {}, own_rule_lookups: {}, registry_field_users: { 'tools/reader.mjs': '只讀本集' }, no_registry_fields: [],
     registry_field_witnesses: { 'tools/reader.mjs': { witness_test: 'witness.test.mjs', witness_title: '指定集' } } }
   assert.deepEqual(inventoryProblems(root, inventory, ['tools/reader.mjs']), [])
+  const missing = { ...inventory }; delete missing.registry_field_witnesses
+  assert.throws(() => inventoryProblems(root, missing, ['tools/reader.mjs']), /registry_field_witnesses 不得缺失/u)
   inventory.registry_field_witnesses['tools/reader.mjs'].witness_title = '不存在'
   assert.ok(inventoryProblems(root, inventory, ['tools/reader.mjs']).some(problem => problem.includes('欄位 witness 不見了')))
   inventory.registry_field_users = {}

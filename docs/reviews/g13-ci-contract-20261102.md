@@ -1,7 +1,7 @@
 # G13 既有對應物與當版基準
 
 - 基準 release `5b82bbb8`；本票主工作樹 dirty 保留，施工樹 `/mnt/data/worktrees/p3-g13-ci-contract`；node_modules 使用本樹 npm ci，沒有放寬 dependency 的 repo-local 斷言。
-- CI：既有 `.github/workflows/podcast-ci.yml`、`package.json` 的 `test:ci`／`test:node`／`test:python` 與 `scripts/ci/test_p3_ci.py`。不新建 workflow，不移除現有 gate，不動機器／CI_ACCEPTANCE。拆 repo 前的 `verify:research` 與五個子命令均不在目前 P3 package 宣告，本票不另移植研究 corpus（不聲稱其目前 owner 已驗），P3 `verify:sector-relay` 與兩個 tracked-state commands 均保留。full 仍是完整 Node＋Python，fast 不冒充 full。
+- CI：既有 `.github/workflows/podcast-ci.yml`、`package.json` 的 `test:ci`／`test:node`／`test:python` 與 `scripts/ci/test_p3_ci.py`。不新建 workflow、不移除現有 gate，CI_ACCEPTANCE 未改；CI metadata 越界事件另列。拆 repo 前的 `verify:research` 與五個子命令均不在目前 P3 package 宣告，本票不另移植研究 corpus（不聲稱其目前 owner 已驗），P3 `verify:sector-relay` 與兩個 tracked-state commands 均保留。full 仍是完整 Node＋Python，fast 不冒充 full。
 - 依賴：既有 dependency-contract 維持本 repo 來源、Ajv v8 與 Chromium API；版本經 public entry resolve 再讀 owner metadata，parse5 也真 parse/serialize。不要求未公開 package.json export；resolve 失敗直接紅。
 - 日曆：既有 previous-friday.mjs／previous-friday-inventory.json／兩份 previous-friday suites。舊工具拆出與新工具加入造成 214 個 tracked path 漏分類、兩個分類漂移、一個 witness 改名；逐檔登記、無 scanner ignore。export-scorecard-source 與 lane-health 是單集欄位 consumer；Q3 固定前七天配對／完整分母、formal-reader 原料收集規則獨立記 own_rule。formal-reader 的既有獨立 Python 判定未改，不能把本票當作其與 JS resolver 的語意完全等價證明。
 - 隔離：既有 test-isolated-runtime.mjs 動態從 package 讀 core；當版 61 core＋四個 extras 去重共64，WITH2／WITHOUT62。本票不改 runner，獨立完整 membership list 留存，移除過期硬數字；新成員真 child sentinel 正反例驗每個選中檔執行與失敗回傳，只證 scheduling，不代表業務 suite 本體通過。
@@ -15,8 +15,19 @@ GitHub rulesets／release branch protection API 本輪均回 HTTP403（私人 re
 
 ## CI 第一次自然負件與窄修
 
-run 41390083504（head0f886f38）原 fast steps 全通過，新增契約 step 中 export-scorecard-source 的六例報 CARD_ZIP_INVALID。原實作依賴 OS unzip 的 -Z1／-tq，沒有宣告該 executable；本票不安裝 CI OS 套件，改用 P3 已採用的 Python zipfile 公開 API，仍驗完整 CRC、PNG entry 和所有 entry 路徑。無 unzip 的私有 PATH 正例、CRC corruption／absolute／backslash／dotdot／無 PNG／缺 Python 反例均真跑，不注入成功 stub。來源工具改動，因此 prod_deploy_needed=yes；不部署正式。
+run 41390083504（head0f886f38）原 fast steps 全通過，新增契約 step 中 export-scorecard-source 的六例報 CARD_ZIP_INVALID。原實作依賴 OS unzip 的 -Z1／-tq，沒有宣告該 executable；本票不安裝 CI OS 套件，改用 P3 已採用的 Python zipfile 公開 API，仍逐 ZipInfo 讀完驗完整 CRC、PNG entry 和所有 entry 路徑；同名 entry 的先壞後好反例亦拒絕，避免 testzip 依名稱解析漏掉先前 entry。無 unzip 的私有 PATH 正例、CRC corruption／absolute／backslash／dotdot／無 PNG／缺 Python 反例均真跑，不注入成功 stub。來源工具改動，因此 prod_deploy_needed=yes；不部署正式。
 
 ## 操作越界負件，尚待 owner 處置
 
 為唯讀探查 CI 依賴而執行 gcloud compute ssh，CLI 自動更新 jcv-ci-1 的 instance SSH metadata，違反本票不改 CI 機器的限制。連線路徑已終止，未取得原 metadata 前值，沒有盲目覆寫其他 SSH 設定回退。收據：P3/.tmp/lanes-20261102/g13-ci-contract/ci-unzip-readonly.txt 與 ci-metadata-boundary-incident.json；協調檔已明記 INCIDENT，不能再宣稱整票 CI VM 零變更，也不能由程式／CI 綠燈代 owner 處置此事件。後續不再經 SSH／gcloud 操作 CI VM。
+
+
+## Claude CHANGES 與已知覆蓋缺口
+
+review comment 6569463114 已指出三項；future alert 改為記錄回呼並 assert 空陣列，正例 exact episode/key；registry_field_witnesses 必填且真樹 exact 二鍵集合，缺 key 的反例必紅；移除 verify:research 缺席斷言。
+
+明列未關缺口：舊 research corpus 五 gate 不在目前 P3 CI；現有 verify:sector-relay／test:sector-relay 也沒有 CI step 執行，本票沒有補跑或宣稱已由 P1 接管。兩項 P3 tracked-state commands 仍保留於 package，亦沒有本票補成 CI gate。這是覆蓋缺口，不由 fast／full 綠燈代證。
+
+本票唯一產品 source 修改為 podcast/tools/export-scorecard-source.mjs 的 validCardZip；該工具未列在 deploy/vm-runtime-manifest.json，因此沒有修改該 manifest 或任一既有 pin，不宣稱正式 writer 已載入工具。其餘變更皆 CI／測試／inventory／說明。prod_deploy_needed=yes 留給正式 owner 判斷工具接線與部署。
+
+CI metadata 事件依 Claude comment 6569463114 與協調檔 2026-11-02(Mon)13:00 裁定，由 Claude 另票回退；G13 不再碰 metadata。事件與未盲退負件保留，不由本票來源簽字沖銷。
