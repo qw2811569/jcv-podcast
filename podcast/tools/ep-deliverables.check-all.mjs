@@ -419,7 +419,7 @@ if (fs.existsSync(sectorPath)) {
   } else if (hasPop && hasScan) {
     const r = run('compute-verdicts.mjs', [epArg, '--verify'])
     const label = r.out.includes('HISTORICAL_FROZEN_INTEGRITY_PASS')
-      ? '開獎判定核驗（凍結舊尺原件；現行尺未重算）'
+      ? '開獎判定核驗（凍結原件完整性；現行尺結果另列）'
       : '開獎判定機械對帳（verdict === computed）'
     results.push([label, r.ok, r.out])
   } else if (isFormalReveal) {

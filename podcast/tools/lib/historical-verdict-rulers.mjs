@@ -2,8 +2,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 
-// issue #11: this allowlist verifies the exact published historical bundle.
-// It does not replay today's ruler or grant authority to rewrite old contracts.
+// issue #11: stored-bundle integrity, not recomputation. Verify pinned bytes and
+// consistency of the stored verdicts; do not re-derive them under an old ruler.
 export const HISTORICAL_VERDICT_RULERS = {
   ep42: {
     ruler: 'EP42-frozen-2026-08-01',
@@ -62,6 +62,5 @@ export function verifyHistoricalVerdictBundle(podcastDir, episode) {
   }
   return { status: 'HISTORICAL_FROZEN_INTEGRITY_PASS', ruler: policy.ruler, hits, denominator,
     hit_rate_pct: rate, checked_files: Object.keys(policy.files).length,
-    current_ruler_status: 'NOT_REPLAYED',
-    current_ruler_note: '現行尺需通過現行 invalidation 授權；本核驗不代新尺重算。issue #11 的 4/7=57.1% 是當時新尺比較紀錄。' }
+    basis: 'stored-bundle integrity, not recomputation' }
 }

@@ -36,6 +36,7 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { parseCmp, cmpHolds, VERDICT_WORDS, atomProblems, invalidationAuthorityProblems, isoDateProblems, invalidationPayloadSha256 } from './lib/threshold-grammar.mjs'
@@ -90,15 +91,21 @@ const assertLockedSource = (ref, expectedPath, label) => {
   }
 }
 
-// Historical verification has its own exact-byte authority; ordinary calculation
-// continues through all current-ruler assertions below.
+// Stored-bundle integrity is not an old-ruler recomputation. Also run the current
+// ruler read-only, without --verify (no recursion), and disclose its non-gating result.
 if (doVerify && HISTORICAL_VERDICT_RULERS[ep]) {
   try {
     if (doWrite || doSyncScoringPopulation) throw Error('歷史凍結核驗不可混用寫入選項')
     const historical = verifyHistoricalVerdictBundle(podcastDir, ep)
-    console.log(`PASS --verify: ${historical.status} ruler=${historical.ruler} files=${historical.checked_files} frozen=${historical.hits}/${historical.denominator}=${historical.hit_rate_pct}% current=${historical.current_ruler_status}`)
-    console.log(`舊尺凍結帳：${historical.hits}/${historical.denominator} = ${historical.hit_rate_pct}%（只核原件完整性與凍結帳內對帳）`)
-    console.log(`新尺：${historical.current_ruler_status}；${historical.current_ruler_note}`)
+    const current = spawnSync(process.execPath, [fileURLToPath(import.meta.url), ep], {
+      encoding: 'utf8', timeout: 30000,
+    })
+    const currentStatus = current.status === 0 ? 'PASS' : 'FAIL'
+    const reason = (current.error?.message || current.stderr || current.stdout || `signal=${current.signal}`)
+      .trim().split(/\r?\n/u).filter(Boolean).slice(0, 2).join(' | ')
+    console.log(`PASS --verify: ${historical.status} ruler=${historical.ruler} files=${historical.checked_files} stored=${historical.hits}/${historical.denominator}=${historical.hit_rate_pct}% current_ruler=${currentStatus} non_gating`)
+    console.log(`凍結帳內部一致性：${historical.hits}/${historical.denominator} = ${historical.hit_rate_pct}%（stored-bundle integrity, not recomputation；未重演舊尺）`)
+    console.log(`${currentStatus === 'FAIL' ? 'WARN_CURRENT_RULER ' : ''}current_ruler=${currentStatus}${currentStatus === 'FAIL' ? `(${reason})` : ''} non_gating`)
     process.exit(0)
   } catch (error) {
     console.error(`❌ --verify: ${error.message}`)

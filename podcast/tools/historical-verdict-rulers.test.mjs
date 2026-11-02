@@ -17,7 +17,7 @@ function fixture(t) {
   return root
 }
 
-test('EP42 exact frozen bundle validates old population, precision, strip and rate without claiming current replay', t => {
+test('EP42 stored-bundle integrity checks pinned bytes and stored consistency without claiming old-ruler recomputation', t => {
   const root = fixture(t)
   const result = verifyHistoricalVerdictBundle(root, 'ep42')
   assert.equal(result.status, 'HISTORICAL_FROZEN_INTEGRITY_PASS')
@@ -25,7 +25,7 @@ test('EP42 exact frozen bundle validates old population, precision, strip and ra
   assert.equal(result.hits, 5)
   assert.equal(result.denominator, 7)
   assert.equal(result.hit_rate_pct, 71.4)
-  assert.equal(result.current_ruler_status, 'NOT_REPLAYED')
+  assert.equal(result.basis, 'stored-bundle integrity, not recomputation')
   assert.equal(verifyHistoricalVerdictBundle(root, 'ep46'), null)
 })
 
@@ -66,14 +66,16 @@ test('symlink substitute is rejected even when target bytes match', t => {
   assert.throws(() => verifyHistoricalVerdictBundle(root, 'ep42'), /not a regular file/)
 })
 
-test('real CLI verify reports both rulers, forbids mixed writes and keeps current assertions for unlisted episodes', () => {
+test('real CLI verify runs the current ruler read-only and exposes its failure as non-gating while preserving the integrity gate', () => {
   const cli = path.join(source, 'tools/compute-verdicts.mjs')
   const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' })
   const before = Object.keys(HISTORICAL_VERDICT_RULERS.ep42.files).map(rel => fs.readFileSync(path.join(source, rel)))
   const ok = run('ep42', '--verify')
   assert.equal(ok.status, 0, ok.stderr)
   assert.match(ok.stdout, /5\/7 = 71\.4%/)
-  assert.match(ok.stdout, /新尺：NOT_REPLAYED/)
+  assert.match(ok.stdout, /stored-bundle integrity, not recomputation/)
+  assert.match(ok.stdout, /WARN_CURRENT_RULER current_ruler=FAIL\(.*invalidation 授權不完整.*authored_by.*\) non_gating/u)
+  assert.doesNotMatch(ok.stdout, /NOT_REPLAYED/)
   for (const flag of ['--write', '--sync-scoring-population']) {
     const fail = run('ep42', '--verify', flag)
     assert.equal(fail.status, 1)
@@ -82,6 +84,7 @@ test('real CLI verify reports both rulers, forbids mixed writes and keeps curren
   const current = run('ep42')
   assert.equal(current.status, 1)
   assert.match(current.stderr, /invalidation 授權不完整/)
+  assert.ok(ok.stdout.includes(current.stderr.trim().split('\n').slice(0, 2).join(' | ')))
   const absent = run('ep999', '--verify')
   assert.equal(absent.status, 1)
   assert.match(absent.stderr, /缺 ep999\/definition-lock/)
