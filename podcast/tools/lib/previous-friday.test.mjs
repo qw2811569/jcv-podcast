@@ -81,6 +81,31 @@ test('tools/ 裡沒有別處自己用 slot_type=fri＋air_date 比較找上一�
 // `registry.air_date` 不算）。同樣只是警報：換行／註解／解構別名都看不到（Codex R13 實測穿過）。現有的合法用途
 // 逐行登記原文與理由，那行一改就紅，要重新判斷。
 const ROW_DATE_ORDERING_DECLARED = new Map([
+  ["tools/audit-app-card-ledgers.mjs", new Map([
+    ["    && registry.episodes[ep].status !== 'cancelled' && registry.episodes[ep].air_date <= today)", "逐一列已到日的集數供圖卡 ledger 稽核，不選前集"],
+  ])],
+  ["tools/export-scorecard-source.mjs", new Map([
+    ["    || manifest.forecast_window.start <= manifest.air_date) fail('PACKAGE_CALENDAR_MISMATCH')", "同集封包的預測窗必須在播出日之後；G13 指定集 witness"],
+  ])],
+  ["tools/lib/friday-release-route.mjs", new Map([
+    ["    || value.air_date !== entry.air_date || value.air_date < ROUTE_EFFECTIVE_DATE", "同集 route 與生效日期比"],
+    ["    if (required && entry?.slot_type === 'fri' && entry.air_date >= ROUTE_EFFECTIVE_DATE) throw Error('FRIDAY_ROUTE_MISSING')", "本集路由生效日閾值"],
+    ["  if (entry?.slot_type !== 'fri' || entry.air_date < ROUTE_EFFECTIVE_DATE) return { status: 'NOT_APPLICABLE' }", "同集路由是否適用"],
+  ])],
+  ["tools/lib/lane-health-watch.mjs", new Map([
+    [" if(entry?.air_date<=today && entry.status!=='cancelled' && /^ep[1-9][0-9]*$/u.test(episode ?? '')){", "只檢 active_episode 的到期日；G13 active-only witness"],
+  ])],
+  ["tools/prepare-drive-session.mjs", new Map([
+    ["  if (packet.data_as_of > packet.air_date || new Date(packet.air_date + 'T00:00:00Z').getUTCDay() !== ({ wed: 3, fri: 5 })[packet.slot]) throw Error('PACKET_DATE_OR_WEEKDAY_MISMATCH')", "同集資料日不得晚於播出日，slot 星期要一致"],
+    ["  if (!dryrun && packet.data_as_of < entry.air_date && brief?.data_as_of !== packet.data_as_of) {", "同集舊資料日要有 brief 確認"],
+    ["  const note = `# ${episode.toUpperCase()} 原料\\n\\n播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}。\\n${dryrun ? 'DRYRUN ONLY：不能用來開新集或發布。\\n' : ''}\\n只讀以下本集原件；保留日期／來源口徑，舊稿不是實錄。方法讀固定 method ID 下現行方法，先讀有版本標頭的 app-card-rules.md、app-writing-rules.md、delivery-contract.md。週五固定單元：下週族群表態、每週台股大小事、大小事後來呢；盤後晚間正式選股尚未生成不當作已有。缺來源在自審列出，不補造交易／數字。\\n\\n## 最近兩集選定實錄\\n${transcriptRows.map(row => '- ' + row).join('\\n')}\\n\\n## 本次缺件（gaps）\\n\\n${coreGaps.length ? `**警告：核心研究缺件；${packet.slot === 'fri' ? '19:35' : '16:30'} 到期僅交現有原件，以下未讀到，禁止補造。**\\n` : '核心研究原件已齊；其他缺件不擋本次交料。\\n'}${gaps.length ? gaps.map(gap => '- 未讀到：' + gap).join('\\n') : '- 無'}\\n\\n${warnings.join('; ')}\\n\\n${index.join('\\n')}\\n\\n${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起使用 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（固定 ID，勿按名稱另找）；上傳者須讀當週最新週評，填入原檔名及一句主命題，缺檔則列 gap，不猜內容。18:10 後由 Claude app 以當日官方資料補數並留下雙證。' : ''}\\n\\n三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。\\n`", "單集原料說明內固定 market-narrative 生效日；不是 registry 前集排序"],
+  ])],
+  ["tools/prepare-research-mainline-calendar.mjs", new Map([
+    ["  const app = row?.slot_type === 'fri' && row.air_date >= ROUTE_EFFECTIVE_DATE", "同集新版 app route 生效日閾值"],
+  ])],
+  ["tools/q3-confirmation-shadow.mjs", new Map([
+    ["    .sort((a, b) => a[1].air_date.localeCompare(b[1].air_date))", "所有有效 Friday 的完整分母排序，不取前集；report exposes missed Friday witness"],
+  ])],
   ['tools/build-cowork-brief.mjs', new Map([
     ['      && entry.air_date < airDate)', '前集實錄回看：不分集型找最近已上架集，同日以集號定先後，不吃列順序'],
     ['    .sort((a, b) => b[1].air_date.localeCompare(a[1].air_date)', '同上一行的排序（下一行接集號 tie-break）'],
@@ -187,6 +212,10 @@ export function inventoryProblems(podcastDir, inventory, files) {
     else if (!/from ['"][./]*(?:lib\/)?previous-friday\.mjs['"]/u.test(read(file))) problems.push(`${file} 沒有用唯一 resolver`)
     if (!fs.readFileSync(path.join(podcastDir, 'tools', testFile), 'utf8').includes(`test('${title}`)) problems.push(`${file} 的行為 witness 不見了：${title}`)
   }
+  for (const [file, { witness_test: testFile, witness_title: title }] of Object.entries(inventory.registry_field_witnesses ?? {})) {
+    if (!(file in inventory.registry_field_users)) problems.push(`${file} 的欄位 witness 沒有對應分類`)
+    if (!fs.readFileSync(path.join(podcastDir, 'tools', testFile), 'utf8').includes(`test('${title}'`)) problems.push(`${file} 的欄位 witness 不見了：${title}`)
+  }
   // 自己規則的前集查找：函式要真的在檔案裡、規則要寫明、行為測試要存在（R17：codebase-memory 盤點找到兩個）。
   for (const [file, lookups] of Object.entries(inventory.own_rule_lookups)) {
     if (!files.includes(file)) continue
@@ -278,4 +307,50 @@ test('R18 H1：own_rule_lookups 一檔多函式、可與 callers 重疊、Python
   assert.deepEqual(inventoryProblems(root, hidden, files), ['tools/compare.py 有自己規則的前集查找，不能同時列 registry_field_users／no_registry_fields'])
   const empty = { ...inventory, own_rule_lookups: { ...inventory.own_rule_lookups, 'tools/compare.py': [] } }
   assert.deepEqual(inventoryProblems(root, empty, files), ['tools/compare.py 的 own_rule_lookups 必須是非空陣列'])
+})
+
+// Exact-line registration must never suppress a new comparison or another file.
+test('G13 合法日期比較逐行登記，改行或未知檔仍會被抓到', () => {
+  const file = 'tools/export-scorecard-source.mjs'
+  const [line] = ROW_DATE_ORDERING_DECLARED.get(file).keys()
+  assert.deepEqual(rowDateOrderingHits(file, line), [])
+  assert.equal(rowDateOrderingHits(file, line.replace('<=', '<')).length, 1)
+  assert.equal(rowDateOrderingHits('tools/new-reader.mjs', line).length, 1)
+})
+
+test('G13 formal-reader 原件收集拒絕同日前週五歧義', () => {
+  const tools = path.resolve(import.meta.dirname, '..')
+  // Run the existing Python reader against its private fixture; metadata is mocked
+  // by ReaderTest.collect, so no VM/network/credentials are used.
+  const code = `import importlib.util, pathlib, tempfile, json
+spec=importlib.util.spec_from_file_location('witness', ${JSON.stringify(path.join(import.meta.dirname, '../formal-reader.test.py'))})
+m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+reader=m.ReaderTest()
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d);reader.materials_tree(root)
+ assert reader.collect(root)['episode']=='ep68'
+ file=root/'episode-registry.json';base=json.loads(file.read_bytes())
+ base['episodes']['ep65']={**base['episodes']['ep66'],'episode':65}
+ for pairs in [list(base['episodes'].items()), list(reversed(list(base['episodes'].items())))]:
+  file.write_text(json.dumps({**base,'episodes':dict(pairs)}))
+  try: reader.collect(root)
+  except ValueError as e: assert str(e)=='PREVIOUS_FRIDAY_AMBIGUOUS', str(e)
+  else: raise AssertionError('ambiguous original collection passed')
+`
+  execFileSync('python3', ['-c', code], { cwd: tools, timeout: 30_000, stdio: 'pipe' })
+})
+
+test('G13 具名欄位 witness 缺失或分類被移除均拒絕', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pf-field-witness-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  fs.mkdirSync(path.join(root, 'tools'))
+  fs.writeFileSync(path.join(root, 'tools/reader.mjs'), 'export const air_date = null')
+  fs.writeFileSync(path.join(root, 'tools/witness.test.mjs'), "test('指定集', () => {})")
+  const inventory = { callers: {}, own_rule_lookups: {}, registry_field_users: { 'tools/reader.mjs': '只讀本集' }, no_registry_fields: [],
+    registry_field_witnesses: { 'tools/reader.mjs': { witness_test: 'witness.test.mjs', witness_title: '指定集' } } }
+  assert.deepEqual(inventoryProblems(root, inventory, ['tools/reader.mjs']), [])
+  inventory.registry_field_witnesses['tools/reader.mjs'].witness_title = '不存在'
+  assert.ok(inventoryProblems(root, inventory, ['tools/reader.mjs']).some(problem => problem.includes('欄位 witness 不見了')))
+  inventory.registry_field_users = {}
+  assert.ok(inventoryProblems(root, inventory, ['tools/reader.mjs']).some(problem => problem.includes('沒有對應分類')))
 })

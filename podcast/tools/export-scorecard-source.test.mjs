@@ -151,3 +151,18 @@ test('2026-10-23(Fri) closure keeps 2026-10-22(Thu) as the declared last complet
   assert.equal(manifest.air_date_label, '2026-10-23(Fri)')
   assert.equal(manifest.rest_day_baseline_label, '2026-10-22(Thu)')
 })
+
+test('G13 指定集不受 registry 列順序影響，錯誤集型必拒', t => {
+  for (const reverse of [false, true]) {
+    const f = fixture(t)
+    const rows = [['ep70', { air_date: '2026-11-06', slot_type: 'fri', status: 'in_production' }],
+      ['ep69', { air_date: '2026-11-06', slot_type: 'fri', status: 'published' }]]
+    f.write('episode-registry.json', { episodes: Object.fromEntries(reverse ? rows.reverse() : rows) })
+    exportScorecardSource({ podcastDir: f.podcastDir, episodeArg: 'ep70', zipPath: f.zip, out: f.out })
+    const manifest = JSON.parse(fs.readFileSync(path.join(f.out, 'scorecard-source.json')))
+    assert.equal(manifest.episode, 'EP70')
+    const bad = fixture(t)
+    bad.write('episode-registry.json', { episodes: { ep70: { air_date: '2026-11-06', slot_type: 'wed', status: 'in_production' } } })
+    assert.throws(() => exportScorecardSource({ podcastDir: bad.podcastDir, episodeArg: 'ep70', zipPath: bad.zip, out: bad.out }), /FRIDAY_REGISTRY_REQUIRED/u)
+  }
+})

@@ -1,0 +1,11 @@
+# G13 既有對應物與當版基準
+
+- 基準 release `5b82bbb8`；本票主工作樹 dirty 保留，施工樹 `/mnt/data/worktrees/p3-g13-ci-contract`；node_modules 使用本樹 npm ci，沒有放寬 dependency 的 repo-local 斷言。
+- CI：既有 `.github/workflows/podcast-ci.yml`、`package.json` 的 `test:ci`／`test:node`／`test:python` 與 `scripts/ci/test_p3_ci.py`。不新建 workflow，不移除現有 gate，不動機器／CI_ACCEPTANCE。拆 repo 前的 P1 `verify:research` 不在 P3，P3 `verify:sector-relay` 與兩個 tracked-state commands 均保留。full 仍是完整 Node＋Python，fast 不冒充 full。
+- 依賴：既有 dependency-contract 維持本 repo 來源、Ajv v8 與 Chromium API；版本經 public entry resolve 再讀 owner metadata，parse5 也真 parse/serialize。不要求未公開 package.json export；resolve 失敗直接紅。
+- 日曆：既有 previous-friday.mjs／previous-friday-inventory.json／兩份 previous-friday suites。舊工具拆出與新工具加入造成 214 個 tracked path 漏分類、兩個分類漂移、一個 witness 改名；逐檔登記、無 scanner ignore。export-scorecard-source 與 lane-health 是單集欄位 consumer；Q3 固定前七天配對／完整分母、formal-reader 原料收集規則獨立記 own_rule。formal-reader 的既有獨立 Python 判定未改，不能把本票當作其與 JS resolver 的語意完全等價證明。
+- 隔離：既有 test-isolated-runtime.mjs 動態從 package 讀 core；當版 61 core＋四個 extras 去重共64，WITH2／WITHOUT62。本票不改 runner，獨立完整 membership list 留存，移除過期硬數字；新成員真 child sentinel 正反例驗每個選中檔執行與失敗回傳，只證 scheduling，不代表業務 suite 本體通過。
+- graph：jcv-podcast-tools-release-v3 generation 2026-10-30T22:35:53Z；測試檔 excluded、inventory stale，故改讀當版具名 source 與 tracked 全清單。
+- baseline-local-deps.tap：242 項，230 pass／12 fail（CI9、dependency1、inventory2）；原 symlink deps 的額外2失敗保留在 baseline.tap，不算產品根因。
+
+GitHub rulesets／release branch protection API 本輪均回 HTTP403（私人 repo plan feature 限制）；不宣稱已驗 GitHub 強制保護設定。此票 required 指現行 workflow 與 repo 指令的執行契約。以 YAML parser 對 baseline 與新 workflow 逐個比對，fast14＋app1 個既有 run command 完整保留；新增 G13 契約 step，無 gate 移除。自然 CI 上限5，無手動 rerun。

@@ -67,23 +67,30 @@ jobs:
         with:
           python-version: '3.12'
       - name: Claude app Skill authority drift and package regressions
+        if: ${{ !cancelled() }}
         run: |
           python3 podcast/tools/check-desktop-writer-sources.py
           python3 podcast/tools/check-desktop-writer-sources.test.py
       - name: Research skill offline diagnostics and fallback contracts
+        if: ${{ !cancelled() }}
         run: |
           python3 podcast/skills/research-reports/common/scripts/test_offline_render.py
           python3 podcast/skills/research-reports/test_package.py
       - name: Dev-channel official-data offline fixtures
+        if: ${{ !cancelled() }}
         run: |
           python3 podcast/tools/dev-channel-tools.test.py
           python3 podcast/tools/dev-channel-weekly.test.py
           python3 podcast/tools/verify-drive-binary.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
+        if: ${{ !cancelled() }}
       - name: Install Chromium for the real browser regressions
+        if: ${{ !cancelled() }}
         run: npx --no-install playwright install chromium
       - run: npm run -s test:ci
-      - run: >-
+        if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() }}
+        run: >-
           python3 -m unittest
           test_backtest_biaotai_q34 test_biaotai_issued_shares_mutation
           test_biaotai_official_fetcher_transport test_biaotai_flow_cache test_biaotai_policy_ledger
@@ -93,26 +100,32 @@ jobs:
           test_scan_biaotai_quadrants test_scan_biaotai_returns
         working-directory: podcast/tests
       - name: Runtime manifest closure and manifest-only lane verification
+        if: ${{ !cancelled() }}
         run: python3 podcast/tools/runtime-manifest.test.py
       - name: G15 app raw route and mechanical successor regressions
+        if: ${{ !cancelled() }}
         run: |
           node --test podcast/tools/lib/friday-release-route.test.mjs podcast/tools/lib/drive-session/card-materials.test.mjs
           python3 -m unittest discover -s podcast/tests -p test_g15_app_raw.py
           python3 podcast/tools/formal-reader.test.py
       - name: R075 owner ruled ledger and deployed legacy byte parity
+        if: ${{ !cancelled() }}
         run: |
           node --test podcast/tools/owner-ruled-card.test.mjs podcast/tools/mark-published.test.mjs
           node --test --test-name-pattern='R075' podcast/tools/freeze-published-calls.test.mjs
       - name: Claude app recording writer guard regressions
+        if: ${{ !cancelled() }}
         run: >-
           node --test --test-name-pattern='Claude app writer|invalid recording writer'
           podcast/tools/run-podcast-author-job.test.mjs
           podcast/tools/run-podcast-delivery-job.test.mjs
       - name: Hermetic Drive candidate originals and prior Friday lookup
+        if: ${{ !cancelled() }}
         run: |
           node --test podcast/tools/drive-candidate-delivery.test.mjs podcast/tools/drive-candidate-diagnostics.test.mjs podcast/tools/lib/official-vm-transport.test.mjs podcast/tools/official-transport-integration.test.mjs
           node --test --test-name-pattern='tools/ 裡沒有別處自己用' podcast/tools/lib/previous-friday.test.mjs
       - name: EP68 Drive packet readiness regressions
+        if: ${{ !cancelled() }}
         run: |
           node --test podcast/tools/drive-session.test.mjs
           python3 podcast/tools/wait-drive-session.test.py
@@ -121,10 +134,17 @@ jobs:
           python3 podcast/tools/drive-cycle.test.py
           python3 podcast/tools/install-drive-feed.test.py
       - name: P3 CI admission guards
+        if: ${{ !cancelled() }}
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'
+      - name: P3 CI dependency calendar and isolation contracts
+        if: ${{ !cancelled() }}
+        run: |
+          node -e "const fs=require('node:fs'); const s=require('./package.json').scripts['test:ci'].trim().split(/\s+/).slice(2); if(!s.length || s.some(f=>!fs.statSync(f).isFile())) throw Error('測試檔數量不得為零')"
+          node --test podcast/tools/ci-workflow-shape.test.mjs podcast/tools/dependency-contract.test.mjs podcast/tools/previous-friday.test.mjs podcast/tools/lib/previous-friday.test.mjs podcast/tools/previous-friday-callers.test.mjs podcast/tools/test-isolated-runtime.test.mjs
 
   app-python313:
     needs: fast
+    if: ${{ !cancelled() }}
     runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
     timeout-minutes: 6
     steps:

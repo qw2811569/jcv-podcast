@@ -325,3 +325,22 @@ test('G7: historical failures from retired schedules do not create active lane a
  assert.deepEqual(calls,[])
  assert.equal(fs.existsSync(path.join(f.root,'data/vm-runtime/author/1.json')),true,'historical receipts are retained')
 })
+
+test('G13 只觀察 active_episode 的截止日，不因同日其他列或列順序改選前集', async t => {
+  const { watchLaneHealth } = await import(modulePath)
+  for (const reverse of [false, true]) {
+    const f = fixture(t)
+    const rows = [['ep64', { air_date: '2026-10-16', slot_type: 'fri', status: 'in_production' }],
+      ['ep62', { air_date: '2026-10-16', slot_type: 'fri', status: 'in_production' }]]
+    f.write('episode-registry.json', { active_episode: 'ep64', episodes: Object.fromEntries(reverse ? rows.reverse() : rows) })
+    const sent = []
+    await watchLaneHealth({ podcastDir: f.root, now: new Date('2026-10-16T23:00:00+08:00'), maxAlerts: 20,
+      notify: async event => { sent.push(event); return { outcome: 'accepted' } } })
+    const incidents = JSON.parse(fs.readFileSync(path.join(f.root, 'data/lane-health/state.json'))).incidents
+    assert.ok(Object.keys(incidents).some(key => key.includes(':ep64:')))
+    assert.ok(Object.keys(incidents).every(key => !key.includes(':ep62:')))
+    const future = fixture(t)
+    future.write('episode-registry.json', { active_episode: 'ep64', episodes: { ep64: { air_date: '2026-10-23', slot_type: 'fri', status: 'in_production' } } })
+    await watchLaneHealth({ podcastDir: future.root, now: new Date('2026-10-16T23:00:00+08:00'), notify: async () => assert.fail('future episode deadline') })
+  }
+})
