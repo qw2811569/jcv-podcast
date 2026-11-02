@@ -40,8 +40,7 @@ child 根本沒啟動，才產生空呼叫紀錄。保留原 child argv、順序
 Audience 的 `stage=init` 同樣先被漏帶閉包截斷；補件後原 `stage=check`、
 前瞻底稿錯誤訊息及同期間 peers 正反例自行通過，未改任何 assertion。
 
-週報 fixture 首次是缺 `workspace-roots.mjs`；只補該檔重跑後，另保存
-`PODCAST_WORKSPACE_ROOT_UNSET` 負件，再補測試自己的合法 workspace／env 路由。
+週報 fixture 首次是缺 `workspace-roots.mjs`；補該檔及測試自己的合法 workspace／env 路由。
 未讀外部憑證、未改 workspace consumer。
 
 ## 驗證與界線
@@ -54,7 +53,12 @@ Audience 的 `stage=init` 同樣先被漏帶閉包截斷；補件後原 `stage=c
 最終 focused 以 `node --test --test-concurrency=2 --test-reporter=tap` 執行八個測試檔，
 206/206 PASS，沒有 cancelled／skipped／todo。八檔為上述七個既有測試檔加
 `friday-copy-fixture.test.mjs`。全套候選及逐名失敗比對以本票 PR 回報為準。
-manifest 靜態閉包 PASS、隔離安裝 3/3 PASS；Python 285 項測名一致，原五個 error 相同、沒有新增。
+manifest 靜態檢查須標明環境：本票施工樹未含 gitignored 的
+`podcast/data/industry-map/latest.json`，原收據與 r2 重跑為 PASS；Claude 覆審環境含該本機資料，
+在 base `5b82bbb8` 與 head `061abd07` 執行 `python3 deploy/check-runtime-closure.py`
+均為 FAIL，`formal.unshipped = ["podcast/data/industry-map/latest.json"]`。
+這是兩版皆有、未由本 PR 改變的環境負件，不能把施工樹 PASS 說成所有環境閉包通過。
+隔離安裝測試 3/3 PASS；Python 285 項測名一致，原五個 error 相同、沒有新增。
 七個既有測試檔共 829 行 assertion 逐行一致。重疊執行曾遇主機 load 約 80，兩項
 `status=null`、疑似撞到 30 秒 timeout 的負件保留；相同程式與原 timeout 串行單名重驗均通過。
 未完成的重疊全套以 SIGINT 停止，只停本票獨立 process group；最終改用
@@ -67,5 +71,10 @@ manifest 靜態閉包 PASS、隔離安裝 3/3 PASS；Python 285 項測名一致�
 這些是保留的本機驗收原件，不宣稱為 GitHub 附件。
 
 本票只改測試／testlib／本說明；runtime manifest 與 production source 不變，
-`prod_deploy_needed=no`。其他 90 項 Node 與五個歷史 Python error 另有 owner，
-不納入本票修復，也不藉本票成功升格為節目或正式環境驗收。
+`prod_deploy_needed=no`。本票修復 201 項；排除覆審發現、已在 base／head 分別單名重驗
+12/12 通過的 `mops-income-retry` load flake 後，剩餘失敗集為 base 失敗集的子集。
+剩餘 Node 失敗數隨負載變動（90–102）：本票在開發機先完成 focused 再跑全套、
+`--test-concurrency=2` 的串行驗收為 base 291／head 90；Claude 覆審 load 30–47
+時為 base 302／head 102，不能將 90 寫成固定餘數。
+這些剩餘 Node 失敗與五個歷史 Python error 另有 owner，不納入本票修復，
+也不藉本票成功升格為節目或正式環境驗收。
