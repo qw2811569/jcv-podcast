@@ -1,4 +1,4 @@
-import test from 'node:test'
+import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -8,7 +8,9 @@ import { createHash } from 'node:crypto'
 import { runResearchMainlineJob, inspectResearchMainlineJob, commitIssuance,
   parseDecisionSignatures } from './lib/research-mainline-job.mjs'
 import { checkResearchMainlineStrategyState } from './check-research-mainline-strategy.mjs'
-import { main } from './run-research-mainline-job.mjs'
+import { workspaceFixture, importWithWorkspace } from './testlib/workspace-fixture.mjs'
+const importWorkspace = workspaceFixture(after)
+const { main } = await importWithWorkspace(new URL('./run-research-mainline-job.mjs', import.meta.url), importWorkspace.workspace)
 import { prepareResearchMainlineCalendar } from './prepare-research-mainline-calendar.mjs'
 
 // Fixtures copy real bytes (real files, not symlinks: Node would realpath back
