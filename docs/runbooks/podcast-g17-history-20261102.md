@@ -46,4 +46,4 @@ Drive 找到 EP60 資料夾，但列舉未回原始發行證據；空結果只�
 
 ## 驗證與交接
 
-focused 新舊測試50/50 PASS、原 company-profile replay46/46 PASS；manifest461檔閉包與兩個隔離安裝樹的真 CLI 驗證PASS，無 node_modules symlink 或主機憑證。自然 CI 收據見本票 PR。只有真 Claude 對同一 head 的 ACCEPT 才能依 common.md merge commit 合 release；#70 仍不 merge。此 source 改動若日後正式部署會改變核驗行為，因此 `prod_deploy_needed=yes`；本票不部署、不改 timer。所有原負件與未完門維持原 owner。
+focused 新舊測試50/50 PASS、原 company-profile replay46/46 PASS；manifest461檔閉包與兩個隔離安裝樹的真 CLI 驗證PASS，無 node_modules symlink 或主機憑證。Skill authority checker及其28個來源漂移／package測試也PASS；method本文／版本／owner裁示不變，只更新compute-verdicts與新增helper的source pin。CI第2次因漏同步該pin被拒的原負件保留，後續自然CI收據見本票PR。只有真 Claude 對同一 head 的 ACCEPT 才能依 common.md merge commit 合 release；#70 仍不 merge。此 source 改動若日後正式部署會改變核驗行為，因此 `prod_deploy_needed=yes`；本票不部署、不改 timer。所有原負件與未完門維持原 owner。
