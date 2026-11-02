@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { HISTORICAL_VERDICT_RULERS, verifyHistoricalVerdictBundle } from './lib/historical-verdict-rulers.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 機械開獎：從凍結契約 ＋ 報酬掃描算出 verdict 與 strip，不經 LLM。
 //
@@ -29,7 +30,7 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 用法：
 //   node tools/compute-verdicts.mjs ep42                    # 算，印表
 //   node tools/compute-verdicts.mjs ep42 --write            # 寫進 ep42/verdicts.computed.json
-//   node tools/compute-verdicts.mjs ep42 --verify           # 比對現有 scoring-population.json
+//   node tools/compute-verdicts.mjs ep42 --verify           # 核對凍結舊尺；其他集比對現行尺 scoring-population.json
 //   node tools/compute-verdicts.mjs ep42 --sync-scoring-population # 由本次結果對齊既有計分母體（保留證據欄）
 //   node tools/compute-verdicts.mjs ep42 --daily <json>     # 餵逐日收盤（② 格需要）
 
@@ -85,6 +86,22 @@ const assertLockedSource = (ref, expectedPath, label) => {
   const actualSha = sha256File(expectedPath)
   if (actualSha !== ref.sha256) {
     console.error(`❌ ${expectedPath} SHA 漂移：lock=${ref.sha256}，actual=${actualSha}`)
+    process.exit(1)
+  }
+}
+
+// Historical verification has its own exact-byte authority; ordinary calculation
+// continues through all current-ruler assertions below.
+if (doVerify && HISTORICAL_VERDICT_RULERS[ep]) {
+  try {
+    if (doWrite || doSyncScoringPopulation) throw Error('歷史凍結核驗不可混用寫入選項')
+    const historical = verifyHistoricalVerdictBundle(podcastDir, ep)
+    console.log(`PASS --verify: ${historical.status} ruler=${historical.ruler} files=${historical.checked_files} frozen=${historical.hits}/${historical.denominator}=${historical.hit_rate_pct}% current=${historical.current_ruler_status}`)
+    console.log(`舊尺凍結帳：${historical.hits}/${historical.denominator} = ${historical.hit_rate_pct}%（只核原件完整性與凍結帳內對帳）`)
+    console.log(`新尺：${historical.current_ruler_status}；${historical.current_ruler_note}`)
+    process.exit(0)
+  } catch (error) {
+    console.error(`❌ --verify: ${error.message}`)
     process.exit(1)
   }
 }

@@ -571,7 +571,7 @@
     },
     {
       "path": "podcast/tools/compute-verdicts.mjs",
-      "sha256": "e87d65f95656c3c2d33b31e9e78f1dbf6d0c427d668eef98da96263b6c7714e6"
+      "sha256": "5b0d9e55093ea13cd6b8a1fb3731c0e08fd0a67ee1b9abc766cd66e988903efd"
     },
     {
       "path": "podcast/tools/cowork-brief.schema.json",
@@ -599,7 +599,7 @@
     },
     {
       "path": "podcast/tools/ep-deliverables.check-all.mjs",
-      "sha256": "99a59bd0f94ee538648c06648dd82bceffff6367265f97d768e5a99dc2836a44"
+      "sha256": "3cb88ce2d1328610dafc35c7d7de350d66f5ab33b2af3026a3c3483cc6d5e8f7"
     },
     {
       "path": "podcast/tools/ep64-card-rescue.mjs",
@@ -900,6 +900,10 @@
     {
       "path": "podcast/tools/lib/friday-selection-authority.mjs",
       "sha256": "585d8d2d0af7fef7e63ed3fd92ebd4a2339aa23a19e005c51f913f4372fd43a3"
+    },
+    {
+      "path": "podcast/tools/lib/historical-verdict-rulers.mjs",
+      "sha256": "209fa269502dbdc41f4877b8e93657e0564be4b6e9400e1c143b00537c04449c"
     },
     {
       "path": "podcast/tools/lib/humanizer-patterns.json",
