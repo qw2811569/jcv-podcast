@@ -10,12 +10,14 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import test from 'node:test'
+import test, { after } from 'node:test'
+import { scorecardVerifierFixture } from './testlib/workspace-fixture.mjs'
 
 import { archiveOfficialDocument } from './lib/official-capital-events.mjs'
 
-const verifier = path.join(import.meta.dirname, 'verify-weekly-scorecard.mjs')
-const podcastDir = path.resolve(import.meta.dirname, '..')
+const consumer = scorecardVerifierFixture(after)
+const verifier = consumer.verifier
+const podcastDir = consumer.podcast
 const EPISODE = 'ep49'
 const EPISODE_LABEL = 'EP49'
 
@@ -190,11 +192,11 @@ function makeArtifacts(t, { end = FULL_END, mutate, csv, html = null, twseRows, 
   return dir
 }
 
-function run(dir, extraArgs = []) {
+function run(dir, extraArgs = [], env = consumer.env) {
   const child = spawnSync(
     process.execPath,
     [verifier, '--episode', EPISODE, '--artifact-dir', dir, ...extraArgs],
-    { cwd: podcastDir, encoding: 'utf8' },
+    { cwd: podcastDir, encoding: 'utf8', env },
   )
   const jsonStart = child.stdout.indexOf('{')
   return {
@@ -646,7 +648,7 @@ test('CA-03d schema 降級旁路：EP52 起自報 v1 不得跳過官方原件那
   const child = spawnSync(
     process.execPath,
     [verifier, '--episode', 'ep53', '--artifact-dir', dir, '--data-only'],
-    { cwd: podcastDir, encoding: 'utf8' },
+    { cwd: podcastDir, encoding: 'utf8', env: consumer.env },
   )
   assert.notEqual(child.status, 0)
   assert.match(child.stderr + child.stdout, /EP53 宣告 schema_version=1，但 EP52 起一律要 schema v2/u)
@@ -664,7 +666,7 @@ test('CA-03d 下限就是 52：EP52 自報 v1 也擋，不是只擋 EP53', (t) =
   const child = spawnSync(
     process.execPath,
     [verifier, '--episode', 'ep52', '--artifact-dir', dir, '--data-only'],
-    { cwd: podcastDir, encoding: 'utf8' },
+    { cwd: podcastDir, encoding: 'utf8', env: consumer.env },
   )
   assert.notEqual(child.status, 0)
   assert.match(child.stderr + child.stdout, /EP52 宣告 schema_version=1，但 EP52 起一律要 schema v2/u)
@@ -682,4 +684,42 @@ test('v1 下限的另一側：EP49 歷史快照仍准用 v1（誤報也會殺掉
   const result = run(dir, ['--data-only'])
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`)
   assert.equal(result.report.status, 'DATA_READY')
+})
+
+test('真 verifier 沿 canonical env override 讀另一份追蹤池，優先於 local config', t => {
+  const dir = makeArtifacts(t)
+  const alternate = path.join(consumer.base, 'alternate')
+  const universe = path.join(alternate, 'docs/podcast/tracking-universe.md')
+  fs.mkdirSync(path.dirname(universe), { recursive: true })
+  fs.writeFileSync(universe, 'universe_version: alternate-witness\n| 1 | 2330 | 台積電 |\n')
+  const result = run(dir, ['--data-only'], { ...consumer.env, PODCAST_WORKSPACE_ROOT: alternate })
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`)
+  assert.match(result.stdout, /live 為 alternate-witness（1 檔）/u)
+  assert.equal(result.report.status, 'DATA_READY')
+})
+
+test('真 verifier 拒絕相對 workspace；指定 root 缺追蹤池不回退 local config', t => {
+  const dir = makeArtifacts(t)
+  const invalid = run(dir, ['--data-only'], { ...consumer.env, PODCAST_WORKSPACE_ROOT: '../wrong' })
+  assert.notEqual(invalid.status, 0)
+  assert.match(invalid.stderr, /PODCAST_INVALID_WORKSPACE_ROOT/u)
+  assert.equal(invalid.report, null)
+  const empty = path.join(consumer.base, 'empty-workspace')
+  fs.mkdirSync(empty)
+  const missing = run(dir, ['--data-only'], { ...consumer.env, PODCAST_WORKSPACE_ROOT: empty })
+  assert.notEqual(missing.status, 0)
+  assert.match(missing.stderr, /缺驗證輸入.*empty-workspace/u)
+  assert.equal(missing.report, null)
+})
+
+test('真 verifier 缺 config 與 env 時 fail closed，不猜舊 layout', t => {
+  const dir = makeArtifacts(t)
+  const config = fs.readFileSync(consumer.config)
+  fs.unlinkSync(consumer.config)
+  try {
+    const result = run(dir, ['--data-only'])
+    assert.notEqual(result.status, 0)
+    assert.match(result.stderr, /PODCAST_WORKSPACE_ROOT_UNSET/u)
+    assert.equal(result.report, null)
+  } finally { fs.writeFileSync(consumer.config, config) }
 })

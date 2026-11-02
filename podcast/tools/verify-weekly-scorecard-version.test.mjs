@@ -4,16 +4,18 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
+import { scorecardVerifierFixture } from './testlib/workspace-fixture.mjs'
 
 function inspectVersion(t, episode, schema) {
+  const f = scorecardVerifierFixture(fn => t.after(fn))
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scorecard-version-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   fs.writeFileSync(path.join(dir, 'weekly-scorecard-2026-09-08-data.json'), JSON.stringify({
     schema_version: schema, episode: episode.toUpperCase(),
     window: { week_start: '2026-09-01', end: '2026-09-08' },
   }))
-  const result = spawnSync(process.execPath, [path.join(import.meta.dirname, 'verify-weekly-scorecard.mjs'),
-    '--episode', episode, '--end', '2026-09-08', '--artifact-dir', dir, '--data-only'], { encoding: 'utf8' })
+  const result = spawnSync(process.execPath, [f.verifier,
+    '--episode', episode, '--end', '2026-09-08', '--artifact-dir', dir, '--data-only'], { encoding: 'utf8', env: f.env })
   return `${result.stdout}${result.stderr}`
 }
 

@@ -21,6 +21,7 @@ import { BOUND_METHOD_ROLES, METHOD_CANONICAL_INPUTS, VOICE_CALIBRATION_INPUTS }
 import { AUDIENCE_BRIEF_PROMOTION_RECEIPT, promoteAudienceBrief } from './promote-audience-brief.mjs'
 import { CANONICAL_METHOD_DOCS, audienceBriefFromValues, audienceValuesFromPrompt, briefBytes } from './testlib/audience-brief-fixture.mjs'
 import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
+import { workspaceFixture, installLauncherFixture } from './testlib/workspace-fixture.mjs'
 import { isHolderCommand } from './lib/production-lock.mjs'
 
 const FRI = '2026-09-18'
@@ -843,6 +844,8 @@ test('Claude JSON 回執只抽用量、費用與耗時，忽略正文與雜訊�
 
 test('本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變', t => {
   const f = fixture(t)
+  const external = workspaceFixture(fn => t.after(fn))
+  installLauncherFixture(external)
   const home = path.join(f.root, 'fake-home')
   const bin = path.join(home, '.local/bin')
   fs.mkdirSync(bin, { recursive: true })
@@ -860,12 +863,12 @@ printf '%s\\n' "$reply"
   // 主 repo #1245（S2a）起，只要設了 MODEL_HANDOFF_IDENTITY_FD（連空字串）就是要求身分 handoff，設定不全就拒絕啟動；
   // 舊版「adapter 讀不到就默默走一般執行」已移除。要走一般路徑就把身分變數從 env 刪掉（外層有設也一樣），不是設成假值。
   const plainLauncherEnv = extra => {
-    const env = { ...process.env, HOME: home, ...extra }
+    const env = { ...external.env, HOME: home, ...extra }
     for (const key of Object.keys(env)) if (key.startsWith('MODEL_HANDOFF_')) delete env[key]
     return env
   }
   // 獨立 repo 後 launcher 住在外部主 workspace；不再用相對深度猜。
-  const workspaceRoot = resolveWorkspaceRoot(path.resolve(import.meta.dirname, '..'))
+  const workspaceRoot = resolveWorkspaceRoot(f.root, { env: external.env })
   const launched = spawnSync('/bin/bash', [path.join(workspaceRoot, 'scripts/launch-claude.sh'), '--local', path.join(f.root, 'brief.md')], {
     cwd: workspaceRoot, encoding: 'utf8', timeout: 10_000,
     env: plainLauncherEnv({ CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' }),
