@@ -15,8 +15,9 @@
     "podcast/tools/lib/weekly-taiwan-watch-visual-lock.mjs": "b80d3c1ef3d04873a26a1f4e6b304f8e1fd637a88d4e66ca9ca29a8a32aa2325",
     "podcast/tools/lib/friday-carousel-presentation.mjs": "0927d4ef8e64eb9ed1d55e934662b559222c4794d51b8a6dbf54f321b650e8d2",
     "podcast/tools/lib/research-mainline-settlement-profile.mjs": "ec9d6363144a14dfd140fc0e428ddabc6c79c4cdd5bc718511f28f24703811dd",
-    "podcast/tools/compute-verdicts.mjs": "e87d65f95656c3c2d33b31e9e78f1dbf6d0c427d668eef98da96263b6c7714e6",
-    "podcast/tools/gen-weekly-scorecard.mjs": "2d93ce0a49be53e965943ad809abcb69285f0529a22a57004e8ad02d0690a91c"
+    "podcast/tools/compute-verdicts.mjs": "7b9fc18b3cee0354095c7d779596c0152578189daba3b24c2ceab9bf2c34468f",
+    "podcast/tools/gen-weekly-scorecard.mjs": "2d93ce0a49be53e965943ad809abcb69285f0529a22a57004e8ad02d0690a91c",
+    "podcast/tools/lib/historical-verdict-rulers.mjs": "3a3997e5c3919d10f27b50144128bc35cfb3b327d17c0c8d4086fb67043cacbe"
   },
   "ruling_bindings": {
     "R043": {

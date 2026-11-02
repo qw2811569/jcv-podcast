@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { HISTORICAL_VERDICT_RULERS, verifyHistoricalVerdictBundle } from './lib/historical-verdict-rulers.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 機械開獎：從凍結契約 ＋ 報酬掃描算出 verdict 與 strip，不經 LLM。
 //
@@ -29,12 +30,13 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 用法：
 //   node tools/compute-verdicts.mjs ep42                    # 算，印表
 //   node tools/compute-verdicts.mjs ep42 --write            # 寫進 ep42/verdicts.computed.json
-//   node tools/compute-verdicts.mjs ep42 --verify           # 比對現有 scoring-population.json
+//   node tools/compute-verdicts.mjs ep42 --verify           # 核對凍結舊尺；其他集比對現行尺 scoring-population.json
 //   node tools/compute-verdicts.mjs ep42 --sync-scoring-population # 由本次結果對齊既有計分母體（保留證據欄）
 //   node tools/compute-verdicts.mjs ep42 --daily <json>     # 餵逐日收盤（② 格需要）
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { parseCmp, cmpHolds, VERDICT_WORDS, atomProblems, invalidationAuthorityProblems, isoDateProblems, invalidationPayloadSha256 } from './lib/threshold-grammar.mjs'
@@ -85,6 +87,28 @@ const assertLockedSource = (ref, expectedPath, label) => {
   const actualSha = sha256File(expectedPath)
   if (actualSha !== ref.sha256) {
     console.error(`❌ ${expectedPath} SHA 漂移：lock=${ref.sha256}，actual=${actualSha}`)
+    process.exit(1)
+  }
+}
+
+// Stored-bundle integrity is not an old-ruler recomputation. Also run the current
+// ruler read-only, without --verify (no recursion), and disclose its non-gating result.
+if (doVerify && HISTORICAL_VERDICT_RULERS[ep]) {
+  try {
+    if (doWrite || doSyncScoringPopulation) throw Error('歷史凍結核驗不可混用寫入選項')
+    const historical = verifyHistoricalVerdictBundle(podcastDir, ep)
+    const current = spawnSync(process.execPath, [fileURLToPath(import.meta.url), ep], {
+      encoding: 'utf8', timeout: 30000,
+    })
+    const currentStatus = current.status === 0 ? 'PASS' : 'FAIL'
+    const reason = (current.error?.message || current.stderr || current.stdout || `signal=${current.signal}`)
+      .trim().split(/\r?\n/u).filter(Boolean).slice(0, 2).join(' | ')
+    console.log(`PASS --verify: ${historical.status} ruler=${historical.ruler} files=${historical.checked_files} stored=${historical.hits}/${historical.denominator}=${historical.hit_rate_pct}% current_ruler=${currentStatus} non_gating`)
+    console.log(`凍結帳內部一致性：${historical.hits}/${historical.denominator} = ${historical.hit_rate_pct}%（stored-bundle integrity, not recomputation；未重演舊尺）`)
+    console.log(`${currentStatus === 'FAIL' ? 'WARN_CURRENT_RULER ' : ''}current_ruler=${currentStatus}${currentStatus === 'FAIL' ? `(${reason})` : ''} non_gating`)
+    process.exit(0)
+  } catch (error) {
+    console.error(`❌ --verify: ${error.message}`)
     process.exit(1)
   }
 }

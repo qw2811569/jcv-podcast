@@ -87,7 +87,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "04cc483c56b33c88eb76a1225d47df3e043663338de7019c5a46da10e320d4f3"
+      "sha256": "0f11e9ee358e5c3f538818170361943489e88771b120ac964469d2d8d8753381"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -571,7 +571,7 @@
     },
     {
       "path": "podcast/tools/compute-verdicts.mjs",
-      "sha256": "e87d65f95656c3c2d33b31e9e78f1dbf6d0c427d668eef98da96263b6c7714e6"
+      "sha256": "7b9fc18b3cee0354095c7d779596c0152578189daba3b24c2ceab9bf2c34468f"
     },
     {
       "path": "podcast/tools/cowork-brief.schema.json",
@@ -599,7 +599,7 @@
     },
     {
       "path": "podcast/tools/ep-deliverables.check-all.mjs",
-      "sha256": "99a59bd0f94ee538648c06648dd82bceffff6367265f97d768e5a99dc2836a44"
+      "sha256": "d33138402d1418e474463f3403bbe6f6d4ba39e8dafb35e8a9c1d13db1bbd67e"
     },
     {
       "path": "podcast/tools/ep64-card-rescue.mjs",
@@ -900,6 +900,10 @@
     {
       "path": "podcast/tools/lib/friday-selection-authority.mjs",
       "sha256": "585d8d2d0af7fef7e63ed3fd92ebd4a2339aa23a19e005c51f913f4372fd43a3"
+    },
+    {
+      "path": "podcast/tools/lib/historical-verdict-rulers.mjs",
+      "sha256": "3a3997e5c3919d10f27b50144128bc35cfb3b327d17c0c8d4086fb67043cacbe"
     },
     {
       "path": "podcast/tools/lib/humanizer-patterns.json",

@@ -78,6 +78,7 @@ const expectedCore = [
   'podcast/tools/lib/production-lock.test.mjs',
   'podcast/tools/sync-staged-recording-notion.test.mjs',
   'podcast/tools/lane-health-watch.test.mjs',
+  'podcast/tools/historical-verdict-rulers.test.mjs',
 ]
 const expectedExtras = [
   'podcast/tools/lib/production-notify-lanes.test.mjs',
