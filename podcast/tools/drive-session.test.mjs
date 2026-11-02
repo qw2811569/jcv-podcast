@@ -57,7 +57,7 @@ test('packet binds exact card inventory and preserves research readiness when ma
     assert.equal(manifest.files.at(-1).publish_last, true)
   } })
 })
-test('card plan identity and predecessor errors keep research packet and omit card binding', () => {
+test('card plan identity errors keep research packet; ambiguous predecessor remains a hard stop', () => {
   for (const fault of ['identity', 'ambiguous']) {
     const s = snapshot()
     const registry = JSON.parse(Buffer.from(s.files[0].base64, 'base64'))
@@ -65,6 +65,10 @@ test('card plan identity and predecessor errors keep research packet and omit ca
     else registry.episodes.ep64 = { episode: 64, air_date: '2026-10-23', slot_type: 'fri', status: 'published' }
     s.registry_entry = registry.episodes.ep68
     s.files.shift(); addJson(s, 'episode-registry.json', registry)
+    if (fault === 'ambiguous') {
+      assert.throws(() => run(s), /上一個週五.*同一天/u)
+      continue
+    }
     run(s, { inspect(result) {
       const m = JSON.parse(fs.readFileSync(result.manifest))
       assert.equal(result.core_ready, true)
@@ -309,7 +313,31 @@ test('an existing brief with no required inputs cannot ship unbound research at 
 })
 
 // The prior Friday is a registry identity, never a row-order tie breaker.
-test('Friday packet preserves ambiguous prior Friday as gaps without choosing row order', () => {
+test('missing previous Friday published/frozen inputs never become READY_PARTIAL at cutoff', () => {
+  for (const name of ['published-calls.json','frozen-calls.json','forecast-contracts.json']) {
+    const s = snapshot(); s.files = s.files.filter(row => row.path !== `ep66/${name}`)
+    const before = run(s), cutoff = run(s, { deadlineReached: true })
+    assert.equal(before.status, 'NOT_READY'); assert.equal(cutoff.status, 'STOPPED')
+    assert.equal(cutoff.core_ready, false); assert.equal(cutoff.manifest, null)
+    assert.ok(cutoff.core_gaps.some(gap => gap.includes(`ep66/${name}`)))
+  }
+  for (const invalid of [null, []]) {
+    const s = snapshot(); s.files = s.files.filter(row => row.path !== 'ep66/published-calls.json')
+    addJson(s, 'ep66/published-calls.json', invalid)
+    const cutoff = run(s, { deadlineReached: true })
+    assert.equal(cutoff.status, 'STOPPED'); assert.equal(cutoff.manifest, null)
+  }
+})
+test('previous R075 recorded source has no legacy frozen/contract requirement', () => {
+  const s = snapshot()
+  s.files = s.files.filter(row => !['ep66/published-calls.json','ep66/frozen-calls.json','ep66/forecast-contracts.json'].includes(row.path))
+  addJson(s, 'ep66/published-calls.json', { episode: 'EP66', source: 'owner-ruled-card', verdict_source: 'recorded' })
+  run(s, { deadlineReached: true, inspect(result) {
+    assert.equal(result.core_ready, true)
+    assert.equal(result.core_gaps.some(gap => /ep66\/(frozen|forecast)/u.test(gap)), false)
+  } })
+})
+test('Friday packet refuses ambiguous prior Friday even at cutoff', () => {
   const s = snapshot()
   const registryRow = s.files.find(row => row.path === 'episode-registry.json')
   const registry = JSON.parse(Buffer.from(registryRow.base64, 'base64'))
@@ -317,13 +345,8 @@ test('Friday packet preserves ambiguous prior Friday as gaps without choosing ro
   registry.episodes.ep65 = { ...registry.episodes.ep66, episode: 65 }
   const raw = Buffer.from(JSON.stringify(registry))
   Object.assign(registryRow, { base64: raw.toString('base64'), bytes: raw.length, sha256: sha(raw) })
-  run(s, { inspect(result) {
-    assert.equal(result.core_ready, true)
-    assert.ok(result.research_gaps.some(gap => /上一個週五.*同一天/u.test(gap)))
-    const m = JSON.parse(fs.readFileSync(result.manifest))
-    assert.equal(m.card_materials, undefined)
-    assert.ok(m.card_materials_gaps.some(gap => /CARD_PLAN_ERROR.*AMBIGUOUS/u.test(gap)))
-  } })
+  assert.throws(() => run(s), /上一個週五.*同一天/u)
+  assert.throws(() => run(s, { deadlineReached: true }), /上一個週五.*同一天/u)
 })
 
 for (const mode of ['missing', 'header', 'body-hash']) test(`method ${mode} stops before upload manifest exists`, () => {

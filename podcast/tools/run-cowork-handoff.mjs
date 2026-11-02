@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { APP_ROUTE, readFridayReleaseRoute } from './lib/friday-release-route.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -164,6 +165,7 @@ export function inspectCoworkHandoff({
 
 export function buildCoworkHandoffPlan({
   registry,
+  podcastDir = null,
   episodeArg,
   phase,
   mode,
@@ -226,7 +228,8 @@ export function buildCoworkHandoffPlan({
   if (
     phase === 'research' &&
     entry.slot_type === 'fri' &&
-    Number(episode.slice(2)) >= SELECTION_VALIDATION_FIRST_EPISODE
+    Number(episode.slice(2)) >= SELECTION_VALIDATION_FIRST_EPISODE &&
+    (!podcastDir || readFridayReleaseRoute({ podcastDir, episode, registry })?.route !== APP_ROUTE)
   ) {
     // 一定要排在 build-cowork-brief.mjs 之前：builder 會把 report 與它的 source 綁成 receipt，
     // report 不存在就 BLOCK。順序反了會變成「先 BLOCK 再產出」。

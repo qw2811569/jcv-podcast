@@ -121,17 +121,31 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   const weekly = readJson(`${episode}/weekly-scorecard-delivery.json`)
   if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
   if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
+  let priorInputsReady = true
   if (packet.slot === 'fri') {
     for (const name of ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json']) {
       const value = readJson(`${episode}/${name}`)
       if (!value || (value.episode && value.episode !== episode)) otherGaps.push(`${episode}/${name}: missing/episode mismatch`)
     }
     const resolution = resolvePriorFriday(registry.episodes, { airDate: entry.air_date, episode: Number(episode.slice(2)) })
-    if (resolution.ambiguous) otherGaps.push(ambiguousPriorFridayMessage(resolution.ambiguous))
+    if (resolution.ambiguous) throw Error(ambiguousPriorFridayMessage(resolution.ambiguous))
     const prior = resolution.prior
-    if (!prior || prior.entry.status !== 'published') otherGaps.push('previous Friday publication not established')
-    if (prior) for (const name of ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']) {
-      if (!files.has(`${prior.episodeArg}/${name}`)) otherGaps.push(`${prior.episodeArg}/${name}: missing`)
+    if (!prior || prior.entry.status !== 'published') {
+      coreGaps.push('previous Friday publication not established'); priorInputsReady = false
+    }
+    if (prior) {
+      const published = readJson(`${prior.episodeArg}/published-calls.json`)
+      const required = ['published-calls.json']
+      if (!published || typeof published !== 'object' || Array.isArray(published)) {
+        coreGaps.push(`${prior.episodeArg}/published-calls.json: missing/invalid previous Friday snapshot`); priorInputsReady = false
+      }
+      if (published && (published.source !== 'owner-ruled-card' || published.verdict_source !== 'recorded'))
+        required.push('frozen-calls.json', 'forecast-contracts.json')
+      for (const name of required) if (!files.get(`${prior.episodeArg}/${name}`)?.length) {
+        coreGaps.push(`${prior.episodeArg}/${name}: missing previous Friday original`); priorInputsReady = false
+      }
+      if (!files.has(`${prior.episodeArg}/event-forward-register.json`))
+        otherGaps.push(`${prior.episodeArg}/event-forward-register.json: missing`)
     }
   }
   // Preserve exact collector omissions, including capacity limits and unbound context.
@@ -146,13 +160,13 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   const gaps = [...coreGaps, ...otherGaps]
   const allGaps = [...gaps, ...cardPlan.gaps.map(gap => 'card-materials: ' + gap)]
   const coreReady = coreGaps.length === 0
-  const ready = boundCount > 0 && (coreReady || deadlineReached)
+  const ready = priorInputsReady && boundCount > 0 && (coreReady || deadlineReached)
   if (fs.existsSync(out)) throw Error('OUTPUT_EXISTS_USE_NEW_ATTEMPT')
   fs.mkdirSync(out, { recursive: true })
   const status = dryrun ? (gaps.length ? 'DRYRUN_INCOMPLETE' : 'DRYRUN_READY')
     : ready ? (gaps.length ? 'READY_PARTIAL' : 'READY') : deadlineReached ? 'STOPPED' : 'NOT_READY'
   const readiness = { status, episode, core_ready: coreReady, bound_input_count: boundCount, deadline_reached: deadlineReached,
-    core_basis: `${episode}/cowork/brief.research.json:required_inputs`,
+    core_basis: `${episode}/cowork/brief.research.json:required_inputs; previous Friday required originals are non-waivable`,
     core_gaps: coreGaps, other_gaps: otherGaps, gaps: allGaps, research_gaps: gaps, card_materials_gaps: cardPlan.gaps, warnings, snapshot_at_utc: snapshot.at_utc }
   fs.writeFileSync(path.join(out, 'readiness.json'), JSON.stringify(readiness, null, 2) + '\n')
   if (!ready && !dryrun) return { ...readiness, manifest: null }

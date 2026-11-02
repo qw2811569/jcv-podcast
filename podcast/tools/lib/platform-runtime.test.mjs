@@ -106,7 +106,7 @@ exit 0
 const calls = root => fs.existsSync(path.join(root, 'calls.txt')) ? fs.readFileSync(path.join(root, 'calls.txt'), 'utf8').trim().split('\n') : []
 
 test('Linux trigger：沒給 Node 且 PATH／HOME 都找不到時明確 PODCAST_NODE_MISSING 127，不跑任何 lane', { skip: !linux }, t => {
-  for (const [name, args] of [['podcast-card-trigger.sh', []], ['podcast-mainline-preflight-trigger.sh', []], ['podcast-release-trigger.sh', []]]) {
+  for (const [name, args] of [['podcast-release-trigger.sh', []]]) {
     const root = triggerFixture(t, 'node-missing-', [name])
     const r = spawnSync('/bin/bash', [path.join(root, 'tools', name), ...args],
       { encoding: 'utf8', env: { HOME: root, PATH: '/usr/bin:/bin', ...NO_ALERT_ENV } })

@@ -26,7 +26,7 @@ cat podcast/data/vm-runtime/recording-preflight/latest.json
 停用今天的排程：
 
 ```bash
-systemctl --user disable --now jcv-podcast-today-postclose.timer jcv-podcast-today-recording-preflight.timer jcv-podcast-today-cards.timer
+systemctl --user disable --now jcv-podcast-today-postclose.timer jcv-podcast-today-recording-preflight.timer
 ```
 
 排程 log 和終端回執放 `podcast/data/vm-runtime/`，製作原工具的回執仍在各自 `data/*-jobs/` 與 `.tmp/post-close/`。不要刪鎖檔搶鎖，不把這些目錄當可任意清理的 cache。
@@ -38,3 +38,5 @@ systemctl --user disable --now jcv-podcast-today-postclose.timer jcv-podcast-tod
 語音引擎保留原 CLI，可用 `.venv/bin/python podcast/tools/transcribe.py <音檔> [model]`；沒有收到錄音前不虛構逐字稿。首次 Whisper 模型取得及真实錄音品質另留收據。
 
 已固定本機 ASR 的 Python 相依套件，安裝使用 `.venv/bin/pip install -r requirements-transcription.lock`。實跑發現 PyAV 19 與保留的 faster-whisper 入口不相容，已鎖定通過真 WAV 解码的版本；不只驗 import。large-v3 已在這台 VM 下載、載入並跑完一秒靜音 witness；這只證明模型入口可用，實際錄音逐字稿品質另驗。
+
+G15（2026-11-02）：cards／mainline-preflight 的 timer、plist、trigger 與安裝來源已移除；release 接日曆與純機械巡查，mainline-deadline 保留歷史職責。正式刪除另票；見 `docs/runbooks/podcast-retired-schedules-g15.md`。

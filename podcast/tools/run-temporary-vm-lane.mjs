@@ -10,10 +10,8 @@ import { sendOpsAlert } from './send-ops-alert.mjs'
 import { runtimeTarget, isExpectedPostclosePending } from './lib/runtime-result.mjs'
 
 export const lanes = Object.freeze({
-  cards: ['podcast-card-trigger.sh'],
   postclose: ['post-close-trigger.sh'],
   release: ['podcast-release-trigger.sh'],
-  'mainline-preflight': ['podcast-mainline-preflight-trigger.sh'],
   'mainline-deadline': ['run-research-mainline-preflight.mjs'],
   'biaotai-preview': ['podcast-biaotai-preview.mjs'],
   'recording-preflight': ['podcast-recording-preflight.mjs'],

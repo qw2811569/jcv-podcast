@@ -158,6 +158,46 @@ test('R075 官方收盤價按錄音窗開獎並入 calls-stats，history 保留�
   assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
 })
 
+test('G15: settled audit reuses exact original pins, inventories every time and rejects changed official originals', async t => {
+  const { inspectAppCardLedger, verifierSourceFingerprint } = await import('./audit-app-card-ledgers.mjs')
+  const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
+  const f = fixture(t), registry = read(path.join(f.root, 'episode-registry.json'))
+  registry.schema_version = 1; registry.active_episode = 'ep68'
+  for (const [ep, row] of Object.entries(registry.episodes)) Object.assign(row, {
+    weekday: 'fri', previous_published_episode: ep === 'ep66' ? 'ep64' : 'ep66', status: 'in_production', exception: null })
+  f.json('episode-registry.json', registry)
+  fs.mkdirSync(path.join(f.root, 'ep68')); f.json('prices.json', pricePacket())
+  assert.equal(f.run('freeze').status, 0)
+  assert.equal(f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json')]).status, 0)
+  let checks = 0
+  const verify = (...args) => { checks++; return verifyOwnerRuledCard(...args) }
+  const args = { podcastDir: f.root, episode: 'ep66', verify,
+    sourceFingerprint: () => verifierSourceFingerprint(path.join(f.root, 'tools')) }
+  const first = await inspectAppCardLedger(args), next = await inspectAppCardLedger(args)
+  assert.equal(checks, 1); assert.equal(first.ledger.verification, 'CHECKED_NOW')
+  assert.equal(next.ledger.verification, 'CACHED_SETTLED_UNCHANGED')
+  assert.equal(next.sets.length, 3); assert.equal(next.scope.includes('not card QA'), true)
+  // Change only isolated verifier dependencies, never the checkout's source.
+  // Includes direct imports, a transitive dependency and subprocess gate roots.
+  for (const file of ['lib/instagram-publication.mjs', 'collect-reveal-scan.mjs',
+    'lib/quadrant-contract-profiles.mjs', 'lib/evaluation-plan.mjs',
+    'lib/forecast-role-stock-codes.mjs', 'lib/market-closure.mjs',
+    'lib/research-mainline-strategy.mjs', 'check-scoring-population.mjs', 'check-forecast-contracts.mjs']) {
+    fs.appendFileSync(path.join(f.root, 'tools', file), '\n// isolated verifier revision\n')
+    assert.equal((await inspectAppCardLedger(args)).ledger.verification, 'CHECKED_NOW', file)
+    assert.equal((await inspectAppCardLedger(args)).ledger.verification, 'CACHED_SETTLED_UNCHANGED', file)
+  }
+  const dependency = path.join(f.root, 'tools/lib/market-closure.mjs')
+  const dependencyBytes = fs.readFileSync(dependency)
+  fs.unlinkSync(dependency)
+  await assert.rejects(() => inspectAppCardLedger(args), /ENOENT/u)
+  fs.writeFileSync(dependency, dependencyBytes)
+  const checksBeforeDrift = checks
+  fs.appendFileSync(path.join(f.root, 'ep66/owner-ruled-card/official-prices.json'), '\n')
+  await assert.rejects(() => inspectAppCardLedger(args), /SHA|sha|原件/u)
+  assert.equal(checks, checksBeforeDrift + 1)
+})
+
 test('verify 拒絕原件 symlink，即使 SHA 相同也不得讀到封存目錄外', t => {
   const f = fixture(t)
   assert.equal(f.run('freeze').status, 0)
@@ -1101,6 +1141,77 @@ test('publication-confirmations 的 IG shortcode 也保留集號，壞 JSON 列�
       assert.deepEqual(fs.readFileSync(f.snapshot), before)
     }
   })
+})
+
+test('G15: recorded / contract normal freeze→verify→formal-reader→card-materials keeps exact owner originals without legacy Q1', async t => {
+  const { planCardMaterials } = await import('./lib/drive-session/card-materials.mjs')
+  for (const ep of ['ep66', 'ep68']) await t.test(ep === 'ep66' ? 'recorded' : 'contract', st => {
+    const f = fixture(st, ep)
+    const registry = read(path.join(f.root, 'episode-registry.json'))
+    registry.active_episode = ep
+    for (const row of Object.values(registry.episodes)) row.status = 'in_production'
+    f.json('episode-registry.json', registry)
+    assert.equal(f.run('freeze', ep === 'ep66' ? f.args : prospective(f)).status, 0)
+    assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+    const program = `import importlib.util,json,sys\nfrom pathlib import Path\nfrom unittest.mock import patch\nspec=importlib.util.spec_from_file_location('reader',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nclass R:\n def __init__(self,v): self.v=v\n def __enter__(self): return self\n def __exit__(self,*a): pass\n def read(self): return self.v.encode()\nwith patch.object(m,'ROOT',Path(sys.argv[2])),patch.object(m.urllib.request,'urlopen',side_effect=lambda req,timeout:R(m.IDENTITY[req.full_url.split('/computeMetadata/v1/')[1]])):\n print(json.dumps(m.collect(json.loads(sys.argv[3]))))\n`
+    const request = { episode: ep, air_date: registry.episodes[ep].air_date, slot: 'fri' }
+    const collect = () => {
+      const run = spawnSync('python3', ['-c', program, path.join(tools, 'lib/drive-session/formal-reader.py'), f.root, JSON.stringify(request)], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
+      assert.equal(run.status, 0, run.stderr)
+      return JSON.parse(run.stdout)
+    }
+    const snapshot = collect(), originals = read(f.snapshot).source_refs
+    const material = planCardMaterials({ snapshot })
+    for (const ref of originals) {
+      const source = snapshot.files.find(r => r.path === ref.path)
+      assert.ok(source, `formal reader must ship ${ref.path}`); assert.equal(source.sha256, ref.sha256)
+      const row = material.files.find(r => r.path === ref.path)
+      assert.ok(row, `planner must ship ${ref.path}`); assert.equal(row.sha256, ref.sha256); assert.equal(row.bytes, source.bytes)
+    }
+    const gap = material.gaps.join('\n')
+    assert.doesNotMatch(gap, new RegExp(`${ep}/(?:selection-finalization|research-mainline-shadow-settlement|biaotai-scan)\\.json`))
+    if (ep === 'ep66') assert.doesNotMatch(gap, /ep66\/(?:frozen-calls|forecast-contracts)/)
+    else for (const name of ['frozen-calls.json', 'forecast-contracts.json']) {
+      const canonical = snapshot.files.find(r => r.path === `${ep}/${name}`)
+      const original = snapshot.files.find(r => r.path === `${ep}/owner-ruled-card/${name}`)
+      assert.ok(canonical && original); assert.equal(canonical.sha256, original.sha256)
+    }
+    fs.appendFileSync(path.join(f.root, originals[0].path), 'corruption')
+    const drift = collect()
+    assert.ok(drift.card_gaps.some(g => g.includes(originals[0].path) && g.includes('sha_mismatch')))
+    assert.ok(!drift.files.some(r => r.path === originals[0].path))
+    assert.notEqual(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+  })
+})
+
+test('G15: run-slot settlement / strategy prerequisites allow R075 typed source and next compute without new mainline issuance', async t => {
+  const { settleResearchMainline } = await import('./settle-research-mainline.mjs')
+  const { checkResearchMainlineRevealState } = await import('./check-research-mainline-strategy.mjs')
+  const f = fixture(t, 'ep68')
+  assert.equal(f.run('freeze', prospective(f)).status, 0)
+  await prepareContractReveal(f)
+  fs.mkdirSync(path.join(f.root, 'data/strategy-evaluation'), { recursive: true })
+  f.json('data/strategy-evaluation/research-mainline-shadow-index.json', { contract_version: 'research-mainline-shadow-index-v1', strategy_id: 'research-mainline-shadow-v1',
+    active_policy_ref: { path: 'data/strategy-evaluation/research-mainline-shadow-policy-v2.json', version: 'research-mainline-shadow-v2', sha256: 'a'.repeat(64) }, entries: [], reviews: [] })
+  const before = fs.readFileSync(path.join(f.root, 'data/strategy-evaluation/research-mainline-shadow-index.json'))
+  const settled = settleResearchMainline({ podcastDir: f.root, revealEpisode: 'ep70', write: true, now: '2026-11-06T18:00:00+08:00' })
+  assert.equal(settled.skip_reason, 'SOURCE_EPISODE_NOT_INDEXED')
+  assert.equal(checkResearchMainlineRevealState(f.root, 'ep70').settlement_status, 'NOT_APPLICABLE_OWNER_TYPED')
+  // R075 typed contracts have no legacy research-mainline state authority.
+  // An unrelated invalid legacy index stays untouched and cannot block them.
+  f.json('data/strategy-evaluation/research-mainline-shadow-index.json', { invalid_legacy_state_fixture: true })
+  assert.equal(checkResearchMainlineRevealState(f.root, 'ep70').settlement_status, 'NOT_APPLICABLE_OWNER_TYPED')
+  assert.deepEqual(read(path.join(f.root, 'data/strategy-evaluation/research-mainline-shadow-index.json')), { invalid_legacy_state_fixture: true })
+  fs.writeFileSync(path.join(f.root, 'data/strategy-evaluation/research-mainline-shadow-index.json'), before)
+  const computed = spawnSync(process.execPath, [path.join(f.root, 'tools/compute-verdicts.mjs'), 'ep70', '--write'], { encoding: 'utf8' })
+  assert.equal(computed.status, 0, computed.stderr)
+  assert.equal(read(path.join(f.root, 'ep70/verdicts.computed.json')).results[0].verdict, '中')
+  assert.deepEqual(fs.readFileSync(path.join(f.root, 'data/strategy-evaluation/research-mainline-shadow-index.json')), before)
+  assert.equal(fs.existsSync(path.join(f.root, 'ep70/research-mainline-shadow-issuance.json')), false)
+  const contract = read(path.join(f.root, 'ep68/forecast-contracts.json'))
+  contract.profile_snapshots['quadrants-v2.q2-no-chase@2'].direction = 'research_mainline_settlement'
+  f.json('ep68/forecast-contracts.json', contract)
+  assert.throws(() => checkResearchMainlineRevealState(f.root, 'ep70'), /SHA|sha|pin|漂移|R075/)
 })
 
 test('既有owner章回讀對壞confirmation/history原件的raw shortcode hit仍BLOCK', async t => {

@@ -42,7 +42,7 @@ class WaitTest(unittest.TestCase):
         self.assertIsNone(m.wait_until_ready(attempt, start=0, deadline=3300, now=lambda: clock[0], sleep=lambda _: None))
         self.assertEqual(calls, [1])
 
-    def exercise(self, *, research=True, supplements=False, missing_bound=False, hour=18, minute=40, air_date='2026-10-30', slot='fri', transport_error=False, episode='ep68', drift=False):
+    def exercise(self, *, research=True, supplements=False, prior_originals=True, missing_bound=False, hour=18, minute=40, air_date='2026-10-30', slot='fri', transport_error=False, episode='ep68', drift=False):
         """Real local builder behind a fake readonly collector; never contacts Bridge or Drive."""
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
             root = Path(directory); methods = root / 'methods'; methods.mkdir()
@@ -52,6 +52,9 @@ class WaitTest(unittest.TestCase):
             entry = {'air_date': air_date, 'slot_type': slot, 'status': 'in_production'}
             registry = {'active_episode': 'ep68', 'episodes': {'ep68': entry, 'ep66': {'episode': 66, 'air_date': '2026-10-23', 'slot_type': slot, 'status': 'published'}}}
             values = {'episode-registry.json': registry}
+            if slot == 'fri' and prior_originals:
+                for name in ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']:
+                    values['ep66/' + name] = {'episode': 'ep66'}
             if research: values['ep68/editorial-intake-sources/research/research-news.json'] = {'episode': 'ep68', 'as_of_date': air_date}
             if research:
                 original = json.dumps(values['ep68/editorial-intake-sources/research/research-news.json']).encode()
@@ -108,6 +111,11 @@ class WaitTest(unittest.TestCase):
         rc, pointer, reads, manifests = self.exercise(research=False)
         self.assertEqual((rc, pointer['status'], len(reads), manifests), (3, 'STOPPED', 12, 0))
         self.assertEqual(reads[-1], 3300); self.assertTrue(pointer['core_gaps'])
+
+    def test_friday_missing_prior_originals_stops_even_with_bound_research_at_cutoff(self):
+        rc, pointer, reads, manifests = self.exercise(prior_originals=False)
+        self.assertEqual((rc, pointer['status'], len(reads), manifests), (3, 'STOPPED', 12, 0))
+        self.assertTrue(any('ep66/published-calls.json' in gap for gap in pointer['core_gaps']))
 
     def test_wednesday_main_1535_reads_twelve_times_and_stops_at_1630(self):
         rc, pointer, reads, manifests = self.exercise(research=False, slot='wed', air_date='2026-11-04', hour=15, minute=35)

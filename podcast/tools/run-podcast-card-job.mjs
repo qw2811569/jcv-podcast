@@ -2,6 +2,7 @@
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 圖卡獨立 consumer：研究交出後啟動 Code 雙模型，不佔用 Cowork 寫稿入口。
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
+import { APP_ROUTE, readFridayReleaseRoute } from './lib/friday-release-route.mjs'
 import fs from 'node:fs'
 import { AUTHOR_TRANSACTION_RELATIVE } from './lib/podcast-author-policy.mjs'
 import path from 'node:path'
@@ -552,6 +553,9 @@ function sectorFormalIssues(epDir, ep, paths) {
 export function inspectCardSets(root, contract) {
   if (hasFridayCopy(root, contract.episodeArg)) resolveFridayCopy({ podcastDir: root, episodeArg: contract.episodeArg })
   const epDir = path.join(root, contract.episodeArg)
+  const published = regular(epDir, 'published-calls.json') ? read(path.join(epDir, 'published-calls.json')) : null
+  const owner = published?.source === 'owner-ruled-card'
+  const app = contract.slotType === 'fri' && readFridayReleaseRoute({ podcastDir: root, episode: contract.episodeArg, required: false })?.route === APP_ROUTE
   const manifest = regular(epDir, 'deliverables.json') ? read(path.join(epDir, 'deliverables.json')) : null
   const roles = contract.type.required_artifact_roles.filter(role => !NON_CARD_ROLES.includes(role))
   if (!roles.length || roles.some(role => !ROLES.includes(role))) throw new Error('UNKNOWN_OR_EMPTY_CARD_ROLES：先更新圖卡 consumer，不可縮小交付母體')
@@ -592,12 +596,15 @@ export function inspectCardSets(root, contract) {
     for (const p of uniquePaths) if (owners.get(p).length > 1) missing.push(`${p}（同一檔被 ${owners.get(p).join('、')} 重複宣告）`)
     const images = uniquePaths.filter(p => isImage(p) && regular(epDir, p)).length
     if (role === 'sector_board') missing.push(...sectorFormalIssues(epDir, contract.episodeArg, uniquePaths))
-    const requiredInputs = role === 'friday_carousel' && Number(contract.episodeArg.slice(2)) >= 58
+    const requiredInputs = role === 'friday_carousel' && (owner || app)
+      ? [...(owner ? ['published-calls.json'] : ['friday-release-route.json', 'biaotai-raw-scan.json']),
+        ...(owner && published.verdict_source === 'contract' ? ['frozen-calls.json', 'forecast-contracts.json'] : [])]
+      : role === 'friday_carousel' && Number(contract.episodeArg.slice(2)) >= 58
       ? ['biaotai-scan.json', 'selection-preflight.json', 'selection-first-pass.json', 'selection-finalization.json']
       : role === 'sector_board' && Number(contract.episodeArg.slice(2)) >= SECTOR_VERDICT_OUTPUT_SINCE ? ['draft.md']
       : ROLE_INPUTS[role] ?? []
     const inputMissing = requiredInputs.filter(p => !regular(epDir, p))
-    if (role === 'friday_carousel' && Number(contract.episodeArg.slice(2)) >= 58
+    if (role === 'friday_carousel' && !owner && !app && Number(contract.episodeArg.slice(2)) >= 58
       && !regular(epDir, 'research-mainline-shadow-issuance.json')
       && !regular(epDir, 'research-mainline-shadow-settlement.json')) {
       inputMissing.push('research-mainline-shadow-issuance.json／research-mainline-shadow-settlement.json（二擇一正式核對）')

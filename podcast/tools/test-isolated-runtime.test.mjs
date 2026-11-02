@@ -35,7 +35,6 @@ const expectedCore = [
   'podcast/tools/render-friday-carousel-draft.test.mjs',
   'podcast/tools/prepare-friday-release.test.mjs',
   'podcast/tools/run-podcast-production-tick.test.mjs',
-  'podcast/tools/podcast-card-trigger.test.mjs',
   'podcast/tools/podcast-friday-drill.test.mjs',
   'podcast/tools/run-slot.test.mjs',
   'podcast/tools/strategy-evaluation-loop.test.mjs',
@@ -160,16 +159,16 @@ function advancingClock(values) {
   }
 }
 
-test('固定四項真檔名，不以 Telegram 候選探索；現行 core62 完整保留', t => {
+test('固定四項真檔名，不以 Telegram 候選探索；現行 core61 完整保留', t => {
   const f = fixture(t)
-  assert.equal(originalCore.length, 62)
+  assert.equal(originalCore.length, 61)
   assert.deepEqual(originalCore, expectedCore)
   assert.deepEqual(FIXED_EXTRA_TESTS, expectedExtras)
   assert.deepEqual(runtimeSelection(f.repoRoot), expectedAll)
   for (const decoy of telegramDecoys) assert.equal(runtimeSelection(f.repoRoot).includes(decoy), false)
 })
 
-test('兩組 exact membership、union=65、disjoint；分組不是 skip', t => {
+test('兩組 exact membership、union=64、disjoint；分組不是 skip', t => {
   const f = fixture(t)
   assert.deepEqual(WITH_WORKSPACE_TESTS, expectedWith)
   const groups = runtimeGroups(runtimeSelection(f.repoRoot))
@@ -178,10 +177,10 @@ test('兩組 exact membership、union=65、disjoint；分組不是 skip', t => {
     { withWorkspace: false, selection: expectedWithout },
   ])
   assert.equal(groups[0].selection.length, 2)
-  assert.equal(groups[1].selection.length, 63)
+  assert.equal(groups[1].selection.length, 62)
   const union = groups.flatMap(group => group.selection)
-  assert.equal(union.length, 65)
-  assert.equal(new Set(union).size, 65)
+  assert.equal(union.length, 64)
+  assert.equal(new Set(union).size, 64)
   assert.deepEqual([...union].sort(), [...expectedAll].sort())
   assert.equal(groups[0].selection.some(file => groups[1].selection.includes(file)), false)
 })

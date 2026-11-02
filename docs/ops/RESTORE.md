@@ -52,7 +52,7 @@
 | `envFile` | 秘密 env 檔的絕對路徑（權限 600） |
 | `writerHost` | 只有 `production-vm` 用：唯一可以製作的主機短名，要等於 `hostname` 的第一段 |
 | `temporaryRuntimeDate` | 只有臨時模式用，`YYYY-MM-DD`：排程只在這一天（Asia/Taipei）啟動，過了回 `TEMPORARY_RUNTIME_EXPIRED` |
-| `enabledLanes` | 開哪些排程工作（lane）：`postclose`、`recording-preflight`、`cards`、`mainline-preflight`、`mainline-deadline`、`biaotai-preview`、`release`。`author`、`recording-refresh`、`recording-deadline` 已於 G7 退休，不可再啟用；正式機既有 unit 的刪除另票處理 |
+| `enabledLanes` | 開哪些排程工作（lane）：`postclose`、`recording-preflight`、`mainline-deadline`、`biaotai-preview`、`release`。`author`、`recording-refresh`、`recording-deadline` 已於 G7 退休，不可再啟用；正式機既有 unit 的刪除另票處理 |
 
 開發機臨時排程要本人授權才開。開了之後當天不要改 `manifest.files` 列出的檔（主要是 `podcast/tools/**`、`deploy/**`、`package*.json`、`podcast/vendor/fonts`），否則排程啟動時會報 `VM_RUNTIME_SOURCE_CHANGED` 停擺；改 `.podcast-local.json` 會報 `VM_RUNTIME_CONFIG_CHANGED`，pin 不符會報 `VM_RUNTIME_MANIFEST_PIN_MISMATCH`。正式機改了 `.podcast-local.json` 則報 `VM_RUNTIME_CONFIG_PIN_MISMATCH`。
 
@@ -189,3 +189,5 @@
 - 大檔（部署包、驗收證據、本機 runtime 資料）放 Release，附 `SHA256SUMS`，不塞進 git 歷史。音檔不放。
 - 上傳 Release 前先比對秘密：拿 env 檔與 Notion 憑證的實際值逐檔比對，命中就不上傳；結果只記命中幾筆，不印值。
 - runtime 資料定期重打一份 Release（tag 用當天日期），新增後更新本檔第 1 節。
+
+G15（2026-11-02）：cards／mainline-preflight 的 timer、plist、trigger 與安裝來源已移除；release 接日曆與純機械巡查，mainline-deadline 保留歷史職責。正式刪除另票；見 `docs/runbooks/podcast-retired-schedules-g15.md`。

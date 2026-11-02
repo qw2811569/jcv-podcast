@@ -6,8 +6,6 @@
   "enabledLanes": [
     "postclose",
     "recording-preflight",
-    "cards",
-    "mainline-preflight",
     "mainline-deadline",
     "biaotai-preview",
     "release"

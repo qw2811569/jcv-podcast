@@ -74,55 +74,26 @@ test('sendOpsAlert：狀態檔壞掉就當沒送過（寧可多提醒一次）',
   assert.equal(tg.calls.length, 1)
 })
 
-// 程序外見證：真的 trigger 腳本＋真的 send-ops-alert.mjs，只把 lib/telegram-transport.mjs 換成寫檔的假模組（不連網）。
-test('程序外見證：trigger 遇到 tick 回 3／預檢回 1 會把警示送到 Telegram，一小時內不重送；tick 回 4 不送', (t) => {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'trigger-ops-alert-')))
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  const tools = path.join(root, 'tools')
+test('G15: retained release trigger sends a transport alert on failure and preserves child exit', t => {
+  const root = fixture(t), tools = path.join(root, 'tools')
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
-  fs.copyFileSync(path.join(import.meta.dirname, 'podcast-card-trigger.sh'), path.join(tools, 'podcast-card-trigger.sh'))
-  fs.mkdirSync(path.join(tools, 'lib'), { recursive: true }); fs.copyFileSync(path.join(import.meta.dirname, 'lib/platform-runtime.sh'), path.join(tools, 'lib/platform-runtime.sh'))
-  fs.copyFileSync(path.join(import.meta.dirname, 'send-ops-alert.mjs'), path.join(tools, 'send-ops-alert.mjs'))
-  fs.copyFileSync(path.join(import.meta.dirname, 'lib', 'telegram-channel-config.mjs'), path.join(tools, 'lib', 'telegram-channel-config.mjs'))
-  const sentFile = path.join(root, 'sent.jsonl')
-  fs.writeFileSync(path.join(tools, 'lib', 'telegram-transport.mjs'), `import fs from 'node:fs'
-export function readTelegramCredentials() { return { token: 'x', chat: 'y' } }
-export function telegramTransport() { return async message => {
-  if (process.env.FAKE_TG_FAIL === '1') return { outcome: 'failed', error: 'NETWORK_ERROR' }
-  fs.appendFileSync(${JSON.stringify(sentFile)}, JSON.stringify(message) + '\\n'); return { outcome: 'sent' } } }
+  for (const name of ['podcast-release-trigger.sh', 'send-ops-alert.mjs', 'lib/platform-runtime.sh', 'lib/telegram-channel-config.mjs'])
+    fs.copyFileSync(path.join(import.meta.dirname, name), path.join(tools, name))
+  const sent = path.join(root, 'sent.jsonl')
+  fs.writeFileSync(path.join(tools, 'lib/telegram-transport.mjs'), `import fs from 'node:fs'
+export function readTelegramCredentials() { return { token: 'fixture', chat: 'fixture' } }
+export function telegramTransport() { return async message => { fs.appendFileSync(${JSON.stringify(sent)}, JSON.stringify(message)+'\\n'); return { outcome: 'sent' } } }
 `)
-  const flagDir = path.join(root, 'data', 'production-notify')
-  fs.mkdirSync(flagDir, { recursive: true })
-  fs.writeFileSync(path.join(flagDir, 'telegram-channel.json'), JSON.stringify({ enabled: true, env_file: path.join(root, '.env.local') }))
-  const setExits = (preflight, tick) => {
-    fs.writeFileSync(path.join(tools, 'run-research-mainline-preflight.mjs'), `process.exit(${preflight})\n`)
-    fs.writeFileSync(path.join(tools, 'run-podcast-production-tick.mjs'), `process.exit(${tick})\n`)
+  fs.mkdirSync(path.join(root, 'data/production-notify'), { recursive: true })
+  fs.writeFileSync(path.join(root, 'data/production-notify/telegram-channel.json'), JSON.stringify({ enabled: true, env_file: path.join(root, 'empty.env') }))
+  const run = code => {
+    fs.writeFileSync(path.join(tools, 'run-podcast-release-job.mjs'), `process.exit(${code})`)
+    return spawnSync('/bin/bash', [path.join(tools, 'podcast-release-trigger.sh')], { encoding: 'utf8',
+      env: { HOME: os.homedir(), PATH: '/usr/bin:/bin', PODCAST_NODE_BIN: process.execPath, PODCAST_DISABLE_DESKTOP_ALERT: '1' } })
   }
-  let lastStderr = ''
-  const runTrigger = (extra = {}) => { const r = spawnSync('/bin/bash', [path.join(tools, 'podcast-card-trigger.sh'), process.execPath],
-    { cwd: root, encoding: 'utf8', timeout: 60_000, env: { HOME: os.homedir(), PATH: '/usr/bin:/bin', PODCAST_DISABLE_DESKTOP_ALERT: '1', ...extra } }); lastStderr = r.stderr; return r.status }
-  const sent = () => fs.existsSync(sentFile) ? fs.readFileSync(sentFile, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : []
-  setExits(0, 4)
-  assert.equal(runTrigger(), 4)
-  assert.deepEqual(sent(), [], 'tick 回 4（lane 卡關已逐則通知）不另發通用警示')
-  setExits(0, 3)
-  assert.equal(runTrigger(), 3)
-  assert.equal(runTrigger(), 3)
-  assert.deepEqual(sent().map(m => [m.title, /結束碼 3/u.test(m.body)]), [['韭菜之聲｜製作待修', true]], '兩輪只送一次')
-  setExits(1, 0)
-  assert.equal(runTrigger(), 0)
-  assert.deepEqual(sent().slice(1).map(m => [m.title, /結束碼 1/u.test(m.body)]), [['韭菜之聲｜研究待修', true]])
-  setExits(0, 1)
-  assert.equal(runTrigger({ FAKE_TG_FAIL: '1' }), 1, '送不出去不改變 trigger 結束碼')
-  assert.match(lastStderr, /OPS_ALERT_SEND_FAILED NETWORK_ERROR/u, 'trigger 保留警示腳本的 stderr（進 launchd 錯誤日誌）')
-  // 旗標存在卻壞掉：不送、trigger 結束碼不變，stderr 留種類但不印旗標內容（Codex AC3 反例）。
-  fs.writeFileSync(path.join(flagDir, 'telegram-channel.json'), '{bad-json')
-  const before = sent().length
-  setExits(0, 3)
-  assert.equal(runTrigger(), 3, '旗標壞掉不改變 trigger 結束碼')
-  assert.equal(sent().length, before, '旗標壞掉不送')
-  assert.match(lastStderr, /OPS_ALERT_CONFIG_INVALID json/u)
-  assert.doesNotMatch(lastStderr, /bad-json/u, '不印旗標內容')
+  assert.equal(run(0).status, 0); assert.equal(fs.existsSync(sent), false)
+  const blocked = run(1); assert.equal(blocked.status, 1, blocked.stderr)
+  assert.match(fs.readFileSync(sent, 'utf8'), /圖卡上游待修/)
 })
 
 // 兩個獨立 node 程序同時呼叫 sendOpsAlert（假 transport 慢 400ms），由本程序讀結果。
@@ -232,30 +203,4 @@ test('CLI 經 symlink 路徑呼叫照樣執行（macOS 的 /var、/tmp 都是 sy
   t.after(() => fs.rmSync(link, { force: true }))
   const r = spawnSync(process.execPath, [path.join(link, 'tools', 'send-ops-alert.mjs'), 'T', 'B'], { encoding: 'utf8', env: { HOME: os.homedir(), PATH: '/usr/bin:/bin' } })
   assert.deepEqual([r.status, JSON.parse(r.stdout.trim()).action, r.stderr.trim()], [0, 'config_invalid', 'OPS_ALERT_CONFIG_INVALID json'])
-})
-
-test('同一次殘鎖的手機則數：第一輪 2 則（具名殘鎖＋通用製作待修，刻意的雙保險），同一小時第二輪 0 則', (t) => {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stale-lock-phone-')))
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  const tools = path.join(root, 'tools')
-  fs.cpSync(import.meta.dirname, tools, { recursive: true, dereference: true })
-  fs.writeFileSync(path.join(tools, 'run-research-mainline-preflight.mjs'), 'process.exit(0)\n')
-  const sentFile = path.join(root, 'sent.jsonl')
-  fs.writeFileSync(path.join(tools, 'lib', 'telegram-transport.mjs'), `import fs from 'node:fs'
-export const TELEGRAM_CHANNEL = 'telegram'
-export function readTelegramCredentials() { return { token: 'x', chat: 'y' } }
-export function telegramTransport() { return async message => { fs.appendFileSync(${JSON.stringify(sentFile)}, JSON.stringify({ title: message.title }) + '\\n'); return { outcome: 'sent', channel: 'telegram' } } }
-`)
-  const dir = path.join(root, 'data', 'production-notify'); fs.mkdirSync(dir, { recursive: true })
-  fs.writeFileSync(path.join(dir, 'telegram-channel.json'), JSON.stringify({ enabled: true, env_file: path.join(root, '.env.local') }))
-  fs.writeFileSync(path.join(root, 'data', '.production-tick.lock'), '99999\n')
-  const trigger = () => spawnSync('/bin/bash', [path.join(tools, 'podcast-card-trigger.sh'), process.execPath],
-    { encoding: 'utf8', timeout: 120_000, env: { HOME: os.homedir(), PATH: '/usr/bin:/bin', PODCAST_DISABLE_DESKTOP_ALERT: '1' } })
-  const titles = () => fs.existsSync(sentFile) ? fs.readFileSync(sentFile, 'utf8').trim().split('\n').map(line => JSON.parse(line).title) : []
-  const first = trigger()
-  assert.equal(first.status, 3, first.stderr.slice(0, 300))
-  assert.deepEqual(titles().sort(), ['韭菜之聲｜製作待修', '韭菜之聲｜製作排程停擺（殘鎖）'])
-  assert.equal(trigger().status, 3)
-  assert.equal(titles().length, 2, '同一次殘鎖、同一小時內：具名通知依 signature 去重、通用警示依小時去重')
-  assert.equal(fs.existsSync(path.join(root, 'data', '.production-tick.lock')), true, '仍不自動清鎖')
 })

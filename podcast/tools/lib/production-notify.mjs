@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 製作流程狀態通知：稿件（delivery）與圖卡（cards）各自一則，狀態改變才送、同狀態去重。
-// 沿用既有本機 macOS 通知中心（podcast-card-trigger.sh／post-close-trigger.sh 已用的 osascript
+// 沿用既有本機 macOS 通知中心（post-close-trigger.sh 等入口已用的 osascript；card trigger 已由 G15 退休）
 // 與 PODCAST_DISABLE_DESKTOP_ALERT 開關）；不新增付費服務、不取任何 recipient。
 // 「sent」只代表本機 transport 接受了這則通知，不代表本人已讀；紀錄裡永遠這樣標。
 // 明確拒絕可重試，未知結果保留待核；不重跑內容模型，也不改變 lane 結果。
@@ -98,17 +98,22 @@ export function classifyLaneResult(lane, result = {}) {
       missing: list(result.error ?? result.errors?.map(item => item.message) ?? result.path),
       next: result.next_action ?? '查當集 TWSE 原始休市表；不能猜交易日，也不能把缺件當成主動 CASH。' }
   }
+  if (lane === 'release-preflight') {
+    if (['READY', 'NOT_DUE'].includes(status)) return null
+    return { lane, episode, status, kind: 'blocked', owner: 'Code（週五來源預檢）',
+      missing: list(result.error), next: result.next_action ?? '核對當週 registry 與 postclose route 宣告；不能補造本人決策。' }
+  }
   if (lane === 'mainline-startup') {
     if (status !== 'WRITER_STARTUP_FAILED') return null
     return { lane, episode, status, kind: 'blocked', owner: 'Code（研究主線程式啟動）',
       missing: list(result.error),
-      next: result.next_action ?? '立即查 mainline-preflight.err.log 與選股 writer 的 import graph；這不是正常等待發行。' }
+      next: result.next_action ?? 'mainline-preflight 已由 G15 退休；查本輪既有受控 writer log 與 import graph，不重裝舊排程。' }
   }
   if (lane === 'mainline') {
-    if (['NOT_DUE', 'ISSUED_VERIFIED'].includes(status)) return null
+    if (['NOT_DUE', 'ISSUED_VERIFIED', 'APP_DELEGATED'].includes(status)) return null
     if (status === 'WRITER_STARTUP_FAILED') return { lane, episode, status, kind: 'blocked',
       owner: 'Code（研究主線程式啟動）', missing: list(result.error),
-      next: result.next_action ?? '立即查 mainline-preflight.err.log 與選股 writer 的 import graph；這不是正常等待發行。' }
+      next: result.next_action ?? 'mainline-preflight 已由 G15 退休；查本輪既有受控 writer log 與 import graph，不重裝舊排程。' }
     if (status === 'WRITER_ATTENTION_REQUIRED') return { lane, episode, status, kind: 'blocked',
       owner: 'Code（研究主線停住）', missing: list(result.writer_status),
       next: result.next_action ?? '立即核對 writer state 與當輪 log；不能把人工處理誤報為自動進行中。' }
@@ -298,7 +303,7 @@ export function renderNotification(event) {
   const laneName = event.lane === 'preflight'
     ? event.status === 'OWNER_INPUT_REQUIRED' ? '錄前本人待答' : '錄前工程待修'
     : ({ delivery: '稿件', mainline: '研究主線', 'mainline-startup': '研究主線',
-        calendar: '官方休市表', cards: '圖卡', deadline: '錄音截止', ops: '製作排程' }[event.lane] ?? '未知流程')
+        calendar: '官方休市表', 'release-preflight': '週五來源預檢', cards: '圖卡', deadline: '錄音截止', ops: '製作排程' }[event.lane] ?? '未知流程')
   const title = event.lane === 'ops' ? '韭菜之聲｜製作排程停擺（殘鎖）'
     : event.lane === 'mainline' && event.status === 'INPUT_BLOCKED' && /^\d{4}-\d{2}-\d{2}$/u.test(event.target_date ?? '')
     ? `韭菜之聲｜${event.target_date} 週五研究主線卡關（集號未就緒）`
