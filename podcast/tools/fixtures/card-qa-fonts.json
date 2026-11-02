@@ -1,0 +1,166 @@
+{
+  "license": "OFL-1.1",
+  "existing_provenance": [
+    "../../skills/research-reports/common/assets/PROVENANCE.json",
+    "../../vendor/fonts/SOURCE.json"
+  ],
+  "faces": [
+    {
+      "family": "Noto Sans TC",
+      "path": "../../skills/research-reports/common/assets/fonts/NotoSansTC-jcv.woff2",
+      "sha256": "e32c1b486eb22d1c53bd295af9e2593d64e5b01a54ddee80cb57084c81de60df",
+      "weight": "100 900",
+      "bytes": 1736744,
+      "licenses": [
+        "../../skills/research-reports/common/assets/fonts/OFL-NotoTC.txt",
+        "../../vendor/fonts/NotoSansTC-OFL.txt"
+      ]
+    },
+    {
+      "family": "Noto Serif TC",
+      "path": "../../skills/research-reports/common/assets/fonts/NotoSerifTC-jcv.woff2",
+      "sha256": "f22dac5de1d0c07dfa021e01805d201eb4509c365623b725e53dbea413aa3e36",
+      "weight": "900",
+      "bytes": 1206624,
+      "licenses": [
+        "../../skills/research-reports/common/assets/fonts/OFL-NotoTC.txt",
+        "../../vendor/fonts/NotoSerifTC-OFL.txt"
+      ]
+    },
+    {
+      "family": "Gloock",
+      "path": "../../vendor/fonts/Gloock-Regular.ttf",
+      "sha256": "e86b4ce66dbd3f1f83eee8db99ec96e0da1128c3f53df0e9b3b7472025dfe960",
+      "bytes": 95156,
+      "licenses": [
+        "../../vendor/fonts/Gloock-OFL.txt"
+      ]
+    },
+    {
+      "family": "PlexMono",
+      "path": "../../vendor/fonts/IBMPlexMono-Regular.ttf",
+      "sha256": "ab08018ccd276b79fb2c636bb95b9c543598f9d50505fe92506fcb4dae7810cd",
+      "bytes": 133796,
+      "licenses": [
+        "../../vendor/fonts/IBMPlexMono-OFL.txt"
+      ]
+    },
+    {
+      "family": "PlexMonoB",
+      "path": "../../vendor/fonts/IBMPlexMono-Bold.ttf",
+      "sha256": "dbd2a2fb024579438d6400a84e57579bfd2dbe67c306c8fd9fde92a61e4f2eea",
+      "bytes": 136008,
+      "licenses": [
+        "../../vendor/fonts/IBMPlexMono-OFL.txt"
+      ]
+    },
+    {
+      "family": "Fixture Fallback",
+      "path": "../../vendor/fonts/NotoSansTC-VariableFont_wght.ttf",
+      "sha256": "864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f",
+      "weight": "100 900",
+      "bytes": 11941968,
+      "licenses": [
+        "../../vendor/fonts/NotoSansTC-OFL.txt"
+      ]
+    }
+  ],
+  "platformHashes": {
+    "prose": "c646ca16c9599bdd8fb1dea90da4c72c3d0fd67bfcd3441cadd694dfca27bfba",
+    "friday": "c646ca16c9599bdd8fb1dea90da4c72c3d0fd67bfcd3441cadd694dfca27bfba",
+    "hybrid": "832d0fd20c2a1fb4e877626bcdb1bc373d397f9a08c378df71200bd8a7e7bbcb",
+    "terminal": "832d0fd20c2a1fb4e877626bcdb1bc373d397f9a08c378df71200bd8a7e7bbcb"
+  },
+  "platformFonts": {
+    "prose": [
+      {
+        "familyName": "Noto Sans TC Thin",
+        "postScriptName": "NotoSansTC-Thin",
+        "isCustomFont": true
+      }
+    ],
+    "friday": [
+      {
+        "familyName": "Noto Sans TC Thin",
+        "postScriptName": "NotoSansTC-Thin",
+        "isCustomFont": true
+      }
+    ],
+    "hybrid": [
+      {
+        "familyName": "Gloock",
+        "postScriptName": "Gloock-Regular",
+        "isCustomFont": true
+      },
+      {
+        "familyName": "IBM Plex Mono",
+        "postScriptName": "IBMPlexMono-Bold",
+        "isCustomFont": true
+      },
+      {
+        "familyName": "IBM Plex Mono",
+        "postScriptName": "IBMPlexMono-Regular",
+        "isCustomFont": true
+      },
+      {
+        "familyName": "Noto Sans TC Thin",
+        "postScriptName": "NotoSansTC-Thin",
+        "isCustomFont": true
+      },
+      {
+        "familyName": "Noto Serif TC ExtraLight",
+        "postScriptName": "NotoSerifTC-ExtraLight",
+        "isCustomFont": true
+      }
+    ],
+    "terminal": [
+      {
+        "familyName": "Gloock",
+        "postScriptName": "Gloock-Regular",
+        "isCustomFont": true
+      },
+      {
+        "familyName": "IBM Plex Mono",
+        "postScriptName": "IBMPlexMono-Bold",
+        "isCustomFont": true
+      },
+      {
+        "familyName": "IBM Plex Mono",
+        "postScriptName": "IBMPlexMono-Regular",
+        "isCustomFont": true
+      },
+      {
+        "familyName": "Noto Sans TC Thin",
+        "postScriptName": "NotoSansTC-Thin",
+        "isCustomFont": true
+      },
+      {
+        "familyName": "Noto Serif TC ExtraLight",
+        "postScriptName": "NotoSerifTC-ExtraLight",
+        "isCustomFont": true
+      }
+    ]
+  },
+  "license_receipts": [
+    {
+      "path": "../../skills/research-reports/common/assets/fonts/OFL-NotoTC.txt",
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"
+    },
+    {
+      "path": "../../vendor/fonts/Gloock-OFL.txt",
+      "sha256": "c0a3f3125ac491ef3d1f09f401be4834c646562f647e44f2bcbc49f0466c656d"
+    },
+    {
+      "path": "../../vendor/fonts/IBMPlexMono-OFL.txt",
+      "sha256": "5294ce778857e1eb02e830b6ab06435537d38f43055327e73d03a2d4d57d5123"
+    },
+    {
+      "path": "../../vendor/fonts/NotoSansTC-OFL.txt",
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"
+    },
+    {
+      "path": "../../vendor/fonts/NotoSerifTC-OFL.txt",
+      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"
+    }
+  ]
+}
