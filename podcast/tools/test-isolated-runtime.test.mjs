@@ -159,16 +159,15 @@ function advancingClock(values) {
   }
 }
 
-test('固定四項真檔名，不以 Telegram 候選探索；現行 core61 完整保留', t => {
+test('固定四項真檔名，不以 Telegram 候選探索；當版 core 完整保留', t => {
   const f = fixture(t)
-  assert.equal(originalCore.length, 61)
   assert.deepEqual(originalCore, expectedCore)
   assert.deepEqual(FIXED_EXTRA_TESTS, expectedExtras)
   assert.deepEqual(runtimeSelection(f.repoRoot), expectedAll)
   for (const decoy of telegramDecoys) assert.equal(runtimeSelection(f.repoRoot).includes(decoy), false)
 })
 
-test('兩組 exact membership、union=64、disjoint；分組不是 skip', t => {
+test('兩組 exact membership、完整 union、disjoint；分組不是 skip', t => {
   const f = fixture(t)
   assert.deepEqual(WITH_WORKSPACE_TESTS, expectedWith)
   const groups = runtimeGroups(runtimeSelection(f.repoRoot))
@@ -176,11 +175,11 @@ test('兩組 exact membership、union=64、disjoint；分組不是 skip', t => {
     { withWorkspace: true, selection: expectedWith },
     { withWorkspace: false, selection: expectedWithout },
   ])
-  assert.equal(groups[0].selection.length, 2)
-  assert.equal(groups[1].selection.length, 62)
+  assert.equal(groups[0].selection.length, expectedWith.length)
+  assert.equal(groups[1].selection.length, expectedWithout.length)
   const union = groups.flatMap(group => group.selection)
-  assert.equal(union.length, 64)
-  assert.equal(new Set(union).size, 64)
+  assert.equal(union.length, expectedAll.length)
+  assert.equal(new Set(union).size, expectedAll.length)
   assert.deepEqual([...union].sort(), [...expectedAll].sort())
   assert.equal(groups[0].selection.some(file => groups[1].selection.includes(file)), false)
 })
@@ -813,3 +812,39 @@ test('import 無 workspace env 仍零副作用，不建 temp、不執行 child',
   }
   assert.deepEqual(Object.keys(process.env).sort(), keysBefore)
 })
+
+// Real child processes prove execution in both groups. Sentinel bodies isolate
+// scheduling from the business fixtures; this is not acceptance of those suites.
+for (const failNew of [false, true]) {
+  test(`新增 core 真 child 執行，不靜默省略；new member failure=${failNew}`, t => {
+    const f = fixture(t)
+    const added = 'podcast/tools/g13-new-member.test.mjs'
+    const selected = [...expectedAll, added]
+    const receipt = path.join(f.root, 'executed.jsonl')
+    for (const relative of selected) {
+      const body = `import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+test('executed sentinel', () => {
+ assert.equal(Boolean(process.env.PODCAST_WORKSPACE_ROOT), ${expectedWith.includes(relative)})
+ fs.appendFileSync(${JSON.stringify(receipt)}, JSON.stringify(${JSON.stringify(relative)}) + '\\n')
+ ${failNew && relative === added ? "assert.fail('G13_NEW_MEMBER_FAILURE')" : ''}
+})`
+      f.write(relative, body)
+    }
+    f.command(`${originalCommand} ${added}`)
+    const result = runIsolatedRuntime({ ...f.options, kill: () => assert.fail('sentinel child leaves no descendants'),
+      runner: (file, argv, options) => {
+        const child = spawnSync(file, argv, { ...options, stdio: 'pipe' })
+        assert.equal(child.error, undefined)
+        if (failNew && argv.includes(added)) assert.match(child.stdout.toString(), /G13_NEW_MEMBER_FAILURE/u)
+        // The synchronous child is already reaped; there are no grandchildren.
+        return { status: child.status, signal: child.signal }
+      } })
+    const executed = fs.readFileSync(receipt, 'utf8').trim().split('\n').map(line => JSON.parse(line))
+    assert.deepEqual(executed.sort(), selected.sort())
+    assert.equal(new Set(executed).size, selected.length)
+    assert.equal(result.exitCode, failNew ? 1 : 0)
+    assert.deepEqual(fs.readdirSync(f.tempParent), [])
+  })
+}
