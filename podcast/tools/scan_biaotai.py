@@ -6586,10 +6586,12 @@ def main() -> int:
             # usable, but entry class and every derived trigger are unresolved.
             gate = row["gates"]["quadrant_1_2"]
             gate.update(entry_class="UNRESOLVED_APP_RAW", trigger=None,
-                        q2_entry_gate=None, q2_entry_gate_pass=None)
+                        q2_entry_gate=None, q2_entry_gate_pass=None,
+                        authoritative_price_stage_gate_pass=None)
             row["gates"]["base_trigger"] = None
             row["status"].update(trigger=None, label="UNRESOLVED_APP_RAW",
-                                 trigger_streak_weeks=None, display_week_number=None)
+                                 trigger_streak_weeks=None, display_week_number=None,
+                                 exit_reasons=None)
         raw_result = {
             "schema": "biaotai-app-raw/v1", "authority": "raw_material_only",
             "episode": args.episode, "selection_slot_date": args.week_end.isoformat(),

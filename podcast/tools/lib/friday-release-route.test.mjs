@@ -127,17 +127,46 @@ test('G15: only recent owner/app debts are inspected; legacy and older episodes 
   assert.equal(legacy.results.length, 1)
 })
 
-test('G15: calendar requests are bounded to Thu19 / Fri1630 / Fri1830 across repeated ticks', async t => {
+test('G15: calendar retries reserve Thu19 and seven Friday half-hours once each; no late or Saturday catch-up', async t => {
   const f = fixture(t); let calls = 0
   const request = async () => { calls++; throw Error('synthetic unavailable official transport') }
-  for (const day of ['2026-11-05T11:00:00Z','2026-11-05T11:05:00Z','2026-11-05T15:55:00Z',
-    '2026-11-06T08:30:00Z','2026-11-06T09:00:00Z','2026-11-06T10:30:00Z','2026-11-06T11:00:00Z']) {
+  const times = ['2026-11-05T11:00:00Z','2026-11-05T11:05:00Z','2026-11-05T15:55:00Z']
+  for (let minute = 16 * 60 + 30; minute < 20 * 60; minute += 5) {
+    times.push(`2026-11-06T${String(Math.floor(minute / 60) - 8).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}:00Z`)
+  }
+  times.push('2026-11-06T12:00:00Z', '2026-11-06T15:55:00Z', '2026-11-06T16:10:00Z')
+  for (const day of times) {
     const result = await prepareResearchMainlineCalendar({ podcastDir: f.root, now: new Date(day), write: true, request })
     assert.ok(['SOURCE_UNAVAILABLE','NOT_DUE'].includes(result.status))
   }
-  assert.equal(calls, 3)
+  assert.equal(calls, 8)
+  const attempts = fs.readdirSync(path.join(f.root, 'data/research-mainline-calendar/ep70-2026-11-06'))
+  assert.equal(attempts.length, 8)
+  assert.ok(attempts.includes('2026-11-06-1930.json'))
   declareFridayReleaseRoute({ podcastDir: f.root, now: before })
   assert.equal(runRelease({ root: f.root, now: friday, runner: () => assert.fail('missing calendar waits, not a failed scanner') }).status, 'WAITING_CALENDAR')
+})
+
+test('G15: missing calendar warns at Friday 19:00 before release; valid calendar clears the alert', async t => {
+  const f = fixture(t)
+  declareFridayReleaseRoute({ podcastDir: f.root, now: before })
+  const at = new Date('2026-11-06T11:00:00Z')
+  assert.equal(inspectFridayReleasePreflight({ root: f.root, now: new Date('2026-11-06T10:59:00Z') }).status, 'READY')
+  const notices = []
+  const result = await runReleaseTick({ root: f.root, now: at,
+    calendar: async () => ({ status: 'NOT_DUE' }), audit: async () => ({ status: 'AUDITED' }),
+    release: () => ({ status: 'NOT_DUE' }), lock: async (_root, work) => ({ value: await work() }),
+    notify: args => notices.push(args) })
+  assert.equal(result.status, 'NOT_DUE')
+  assert.equal(result.preflight.status, 'FRIDAY_CALENDAR_NOT_READY')
+  assert.equal(notices.length, 1)
+  assert.equal(notices[0].lane, 'release-preflight')
+  assert.match(notices[0].result.error, /20:00/)
+  const calendar = fs.readFileSync(new URL('../fixtures/research-mainline/twse-holiday-schedule-2026.json', import.meta.url))
+  f.put('podcast/ep70/research-mainline-trading-calendar-2026-11-06.json', calendar.toString())
+  assert.equal(inspectFridayReleasePreflight({ root: f.root, now: at }).status, 'READY')
+  f.put('podcast/ep70/research-mainline-trading-calendar-2026-11-06.json', {})
+  assert.equal(inspectFridayReleasePreflight({ root: f.root, now: at }).status, 'FRIDAY_CALENDAR_NOT_READY')
 })
 
 test('G15: 18:00 preflight warns on missing route or wrong active Friday; release never silently NOT_DUE', async t => {

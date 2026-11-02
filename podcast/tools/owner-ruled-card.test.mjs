@@ -159,7 +159,7 @@ test('R075 官方收盤價按錄音窗開獎並入 calls-stats，history 保留�
 })
 
 test('G15: settled audit reuses exact original pins, inventories every time and rejects changed official originals', async t => {
-  const { inspectAppCardLedger } = await import('./audit-app-card-ledgers.mjs')
+  const { inspectAppCardLedger, verifierSourceFingerprint } = await import('./audit-app-card-ledgers.mjs')
   const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
   const f = fixture(t), registry = read(path.join(f.root, 'episode-registry.json'))
   registry.schema_version = 1; registry.active_episode = 'ep68'
@@ -171,14 +171,31 @@ test('G15: settled audit reuses exact original pins, inventories every time and 
   assert.equal(f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json')]).status, 0)
   let checks = 0
   const verify = (...args) => { checks++; return verifyOwnerRuledCard(...args) }
-  const args = { podcastDir: f.root, episode: 'ep66', verify }
+  const args = { podcastDir: f.root, episode: 'ep66', verify,
+    sourceFingerprint: () => verifierSourceFingerprint(path.join(f.root, 'tools')) }
   const first = await inspectAppCardLedger(args), next = await inspectAppCardLedger(args)
   assert.equal(checks, 1); assert.equal(first.ledger.verification, 'CHECKED_NOW')
   assert.equal(next.ledger.verification, 'CACHED_SETTLED_UNCHANGED')
   assert.equal(next.sets.length, 3); assert.equal(next.scope.includes('not card QA'), true)
+  // Change only isolated verifier dependencies, never the checkout's source.
+  // Includes direct imports, a transitive dependency and subprocess gate roots.
+  for (const file of ['lib/instagram-publication.mjs', 'collect-reveal-scan.mjs',
+    'lib/quadrant-contract-profiles.mjs', 'lib/evaluation-plan.mjs',
+    'lib/forecast-role-stock-codes.mjs', 'lib/market-closure.mjs',
+    'lib/research-mainline-strategy.mjs', 'check-scoring-population.mjs', 'check-forecast-contracts.mjs']) {
+    fs.appendFileSync(path.join(f.root, 'tools', file), '\n// isolated verifier revision\n')
+    assert.equal((await inspectAppCardLedger(args)).ledger.verification, 'CHECKED_NOW', file)
+    assert.equal((await inspectAppCardLedger(args)).ledger.verification, 'CACHED_SETTLED_UNCHANGED', file)
+  }
+  const dependency = path.join(f.root, 'tools/lib/market-closure.mjs')
+  const dependencyBytes = fs.readFileSync(dependency)
+  fs.unlinkSync(dependency)
+  await assert.rejects(() => inspectAppCardLedger(args), /ENOENT/u)
+  fs.writeFileSync(dependency, dependencyBytes)
+  const checksBeforeDrift = checks
   fs.appendFileSync(path.join(f.root, 'ep66/owner-ruled-card/official-prices.json'), '\n')
   await assert.rejects(() => inspectAppCardLedger(args), /SHA|sha|原件/u)
-  assert.equal(checks, 2)
+  assert.equal(checks, checksBeforeDrift + 1)
 })
 
 test('verify 拒絕原件 symlink，即使 SHA 相同也不得讀到封存目錄外', t => {

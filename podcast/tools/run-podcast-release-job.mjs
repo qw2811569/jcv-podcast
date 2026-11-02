@@ -121,6 +121,12 @@ export function inspectFridayReleasePreflight({ root = ROOT, now = new Date() } 
   try { readFridayReleaseRoute({ podcastDir: root, episode, registry }) }
   catch (error) { return { episode, status: 'FRIDAY_ROUTE_NOT_READY', error: error.message,
     next_action: 'Code 查 postclose producer 的事前 route 宣告；不得於 release 後補造或改寫。' } }
+  if (local.minuteOfDay >= 19 * 60) {
+    try { appReleaseCalendarReceipt(root, episode) }
+    catch (error) { return { episode, status: 'FRIDAY_CALENDAR_NOT_READY',
+      error: `週五 20:00 release 前官方日曆仍缺失或無效：${error.message}`,
+      next_action: 'Code 在 20:00 前核對當集 TWSE 休市表；16:30–19:30 每半小時至多取源一次，不猜交易日。' } }
+  }
   return { episode, status: 'READY' }
 }
 

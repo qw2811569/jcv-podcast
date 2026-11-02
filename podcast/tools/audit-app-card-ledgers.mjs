@@ -10,7 +10,26 @@ import { verifyOwnerRuledCard } from './lib/owner-ruled-card.mjs'
 import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts, regularBytes, sha } from './lib/friday-release-route.mjs'
 import { classifyLaneResult, notifyLaneResult } from './lib/production-notify.mjs'
 
-function settledFingerprint(root, episode, snapshot) {
+// Follow the verifier's P3 imports, including re-exports and literal dynamic
+// imports. Its three subprocess gates are explicit roots, not ESM imports.
+export function verifierSourceFingerprint(toolsDir = import.meta.dirname) {
+  const pending = ['lib/owner-ruled-card.mjs', 'compute-verdicts.mjs',
+    'check-forecast-contracts.mjs', 'check-scoring-population.mjs']
+  const pins = new Map()
+  while (pending.length) {
+    const name = pending.pop()
+    if (pins.has(name)) continue
+    const bytes = regularBytes(toolsDir, name)
+    pins.set(name, sha(bytes))
+    if (pins.size > 256) throw Error('CARD_AUDIT_VERIFIER_CAPACITY')
+    for (const match of bytes.toString('utf8').matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?|\brequire\s*\(\s*)["']([^"']+)["']/gu)) {
+      if (match[1].startsWith('.')) pending.push(path.posix.normalize(path.posix.join(path.posix.dirname(name), match[1])))
+    }
+  }
+  return sha(JSON.stringify([...pins].sort(([a], [b]) => a.localeCompare(b))))
+}
+
+function settledFingerprint(root, episode, snapshot, sourceFingerprint) {
   const names = new Set([`${episode}/published-calls.json`, `${episode}/owner-ruled-result.json`,
     'tools/biaotai-history.json', 'episode-registry.json'])
   for (const name of ['forecast-contracts.json', 'frozen-calls.json']) {
@@ -35,8 +54,7 @@ function settledFingerprint(root, episode, snapshot) {
   // The deployed source package is verified by the existing launcher. Cache is
   // only an audit optimization; it never grants card QA or release authority.
   pins.push(['audit', sha(fs.readFileSync(new URL(import.meta.url)))],
-    ['verifier', sha(fs.readFileSync(new URL('./lib/owner-ruled-card.mjs', import.meta.url)))],
-    ['compute', sha(fs.readFileSync(new URL('./compute-verdicts.mjs', import.meta.url)))],
+    ['verifier_import_closure', sourceFingerprint()],
     ['runtime', process.env.PODCAST_VM_MANIFEST_SHA256 ?? 'OFFLINE_FIXTURE_ONLY'])
   return sha(JSON.stringify(pins))
 }
@@ -57,7 +75,8 @@ function saveSettledCache(root, episode, fingerprint) {
   } finally { if (fs.existsSync(temporary)) fs.unlinkSync(temporary) }
 }
 
-export async function inspectAppCardLedger({ podcastDir, episode, now = new Date(), verify = verifyOwnerRuledCard }) {
+export async function inspectAppCardLedger({ podcastDir, episode, now = new Date(), verify = verifyOwnerRuledCard,
+  sourceFingerprint = verifierSourceFingerprint }) {
   const contract = loadEpisodeContract({ podcastDir, episodeArg: episode })
   const file = path.join(podcastDir, episode, 'published-calls.json')
   const snapshot = fs.existsSync(file) ? JSON.parse(regularBytes(podcastDir, `${episode}/published-calls.json`)) : null
@@ -77,7 +96,7 @@ export async function inspectAppCardLedger({ podcastDir, episode, now = new Date
     // Reuse the original normal verifier, including history, source SHA,
     // recorded/contract branching, canonical contracts and prior result pins.
     const settled = fs.existsSync(path.join(podcastDir, episode, 'owner-ruled-result.json'))
-    const fingerprint = settled ? settledFingerprint(podcastDir, episode, snapshot) : null
+    const fingerprint = settled ? settledFingerprint(podcastDir, episode, snapshot, sourceFingerprint) : null
     let cached = false
     if (fingerprint) {
       try {
@@ -88,7 +107,7 @@ export async function inspectAppCardLedger({ podcastDir, episode, now = new Date
     if (!cached) {
       verify(podcastDir, [episode, '--source', 'owner-ruled-card'])
       if (fingerprint) {
-        if (settledFingerprint(podcastDir, episode, snapshot) !== fingerprint)
+        if (settledFingerprint(podcastDir, episode, snapshot, sourceFingerprint) !== fingerprint)
           throw Error('CARD_AUDIT_SOURCE_CHANGED_DURING_VERIFY')
         saveSettledCache(podcastDir, episode, fingerprint)
       }

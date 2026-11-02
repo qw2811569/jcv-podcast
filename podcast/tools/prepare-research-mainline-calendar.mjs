@@ -90,7 +90,13 @@ export async function prepareResearchMainlineCalendar({ podcastDir = ROOT, episo
   if (typeof request !== 'function') return { ...base, status: 'SOURCE_UNAVAILABLE', error: 'fetch unavailable' }
   // At most one request per fixed source slot, including after process restart.
   // Reserve before I/O; a crash spends this slot instead of hammering TWSE.
-  const slot = earlySourceWindow ? '1900' : local.minute >= 18 * 60 + 30 ? '1830' : '1630'
+  if (fridaySourceWindow && local.minute >= 20 * 60)
+    return { ...base, status: 'NOT_DUE', reason: 'CALENDAR_RETRY_WINDOW_CLOSED' }
+  // Thu has one slot; Friday has seven half-hour slots, 16:30..19:30.
+  // No catch-up burst: only the current slot may be reserved by this tick.
+  const slotMinute = Math.floor(local.minute / 30) * 30
+  const slot = earlySourceWindow ? '1900'
+    : `${String(Math.floor(slotMinute / 60)).padStart(2, '0')}${String(slotMinute % 60).padStart(2, '0')}`
   const attemptRelative = `data/research-mainline-calendar/${gate.episode}-${ctx.row.air_date}/${local.date}-${slot}.json`
   const attempt = safeFile(root, attemptRelative)
   fs.mkdirSync(path.dirname(attempt), { recursive: true })
