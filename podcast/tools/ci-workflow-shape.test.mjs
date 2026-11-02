@@ -47,6 +47,8 @@ const requiredFast = [
   'podcast/tools/ci-workflow-shape.test.mjs podcast/tools/dependency-contract.test.mjs',
   'podcast/tools/lib/previous-friday.test.mjs',
   'podcast/tools/test-isolated-runtime.test.mjs',
+  'podcast/tools/export-scorecard-source.test.mjs',
+  'podcast/tools/lane-health-watch.test.mjs',
 ]
 
 function job(src, name) {
@@ -106,7 +108,7 @@ test('fast 保留非零覆蓋 witness 與完整的 fast/full 區分', () => {
   assert.match(pkg.scripts['test:python'], /unittest discover -s podcast\/tests/u)
   assert.ok(readdirSync(path.join(repoRoot, 'podcast/tools')).filter(file => file.endsWith('.test.mjs')).length > fastFiles.length)
 })
-test('P3 tracked-state commands 保留；研究 corpus 已屬 P1，不捏造 P3 verify:research', () => {
+test('P3 tracked-state commands 保留；不把舊 verify:research 指令移植到拆分後 P3', () => {
   for (const [script, command] of [
     ['check:strategy-issuance-registration', 'node podcast/tools/check-strategy-issuance-registration.mjs'],
     ['check:research-mainline-strategy', 'node podcast/tools/check-research-mainline-strategy.mjs --all'],
