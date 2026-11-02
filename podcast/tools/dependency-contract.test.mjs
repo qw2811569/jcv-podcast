@@ -7,7 +7,7 @@
 // 沒有這支測試的話，宣告錯了（版本不對、根本沒裝、又被上層撿走）沒有人會知道。
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { realpathSync } from 'node:fs'
+import { realpathSync, readFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
@@ -66,12 +66,39 @@ test('playwright 匯出 chromium，且 launch 是函式', async () => {
   assert.equal(typeof chromium?.launch, 'function')
 })
 
+// Resolve the public entry first. parse5 intentionally does not export package.json;
+// find the owning metadata without requesting a private package subpath.
+function installedPackage(name, resolver = require_.resolve) {
+  let directory = path.dirname(realpathSync(resolver(name)))
+  while (true) {
+    const metadata = path.join(directory, 'package.json')
+    if (existsSync(metadata)) {
+      const pkg = JSON.parse(readFileSync(metadata, 'utf8'))
+      if (pkg.name === name) return pkg
+    }
+    const parent = path.dirname(directory)
+    assert.notEqual(parent, directory, `找不到 ${name} 公開入口的套件 metadata`)
+    directory = parent
+  }
+}
+
+test('parse5 公開入口可解析 HTML；版本讀取不要求私有 package.json export', async () => {
+  const { parse, serialize } = await import('parse5')
+  assert.match(serialize(parse('<p>public API</p>')), /<p>public API<\/p>/u)
+  const requested = []
+  const pkg = installedPackage('parse5', name => { requested.push(name); return require_.resolve(name) })
+  assert.deepEqual(requested, ['parse5'])
+  assert.equal(pkg.version, '8.0.0')
+  assert.throws(() => installedPackage('parse5', () => { throw Error('EXPORTS_FAILURE') }), /EXPORTS_FAILURE/u)
+})
+
 test('本 repo 宣告的依賴版本與實裝一致', () => {
   const declared = require_(path.join(repoRoot, 'package.json')).dependencies
   for (const name of Object.keys(declared)) {
-    const installed = require_(`${name}/package.json`).version
+    const installed = installedPackage(name).version
     const major = installed.split('.')[0]
     const wantMajor = declared[name].replace(/^[^0-9]*/, '').split('.')[0]
     assert.equal(major, wantMajor, `${name} 宣告 ${declared[name]}，實裝 ${installed}`)
+    if (/^\d+\.\d+\.\d+$/u.test(declared[name])) assert.equal(installed, declared[name])
   }
 })

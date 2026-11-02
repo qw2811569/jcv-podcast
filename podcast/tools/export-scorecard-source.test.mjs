@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -150,4 +151,61 @@ test('2026-10-23(Fri) closure keeps 2026-10-22(Thu) as the declared last complet
   const manifest = JSON.parse(fs.readFileSync(path.join(f.out, 'scorecard-source.json')))
   assert.equal(manifest.air_date_label, '2026-10-23(Fri)')
   assert.equal(manifest.rest_day_baseline_label, '2026-10-22(Thu)')
+})
+
+test('G13 指定集不受 registry 列順序影響，錯誤集型必拒', t => {
+  for (const reverse of [false, true]) {
+    const f = fixture(t)
+    const rows = [['ep70', { air_date: '2026-11-06', slot_type: 'fri', status: 'in_production' }],
+      ['ep69', { air_date: '2026-11-06', slot_type: 'fri', status: 'published' }]]
+    f.write('episode-registry.json', { episodes: Object.fromEntries(reverse ? rows.reverse() : rows) })
+    exportScorecardSource({ podcastDir: f.podcastDir, episodeArg: 'ep70', zipPath: f.zip, out: f.out })
+    const manifest = JSON.parse(fs.readFileSync(path.join(f.out, 'scorecard-source.json')))
+    assert.equal(manifest.episode, 'EP70')
+    const bad = fixture(t)
+    bad.write('episode-registry.json', { episodes: { ep70: { air_date: '2026-11-06', slot_type: 'wed', status: 'in_production' } } })
+    assert.throws(() => exportScorecardSource({ podcastDir: bad.podcastDir, episodeArg: 'ep70', zipPath: bad.zip, out: bad.out }), /FRIDAY_REGISTRY_REQUIRED/u)
+  }
+})
+
+test('G13 ZIP 驗證只需既有 Python：無 unzip 仍驗真 CRC 與路徑，缺 Python 必拒', t => {
+  const f = fixture(t)
+  const python = spawnSync('python3', ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' })
+  assert.equal(python.status, 0, python.stderr)
+  const bin = path.join(f.root, 'bin')
+  fs.mkdirSync(bin)
+  fs.symlinkSync(python.stdout.trim(), path.join(bin, 'python3'))
+  const previous = process.env.PATH
+  try {
+    process.env.PATH = bin
+    exportScorecardSource({ podcastDir: f.podcastDir, episodeArg: 'ep70', zipPath: f.zip, out: f.out })
+    const corrupted = fs.readFileSync(f.zip)
+    const offset = corrupted.indexOf(Buffer.from('PNG fixture'))
+    assert.ok(offset > 0)
+    corrupted[offset] ^= 1
+    fs.writeFileSync(f.zip, corrupted)
+    const exportAgain = () => exportScorecardSource({ podcastDir: f.podcastDir, episodeArg: 'ep70', zipPath: f.zip, out: path.join(f.root, 'negative-package') })
+    assert.throws(exportAgain, /CARD_ZIP_INVALID/u)
+    for (const name of ['../card.png', '/card.png', 'dir\\card.png', 'dir/../card.png', 'only.txt']) {
+      const made = spawnSync('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w"); z.writestr(sys.argv[2],b"fixture"); z.close()', f.zip, name], { encoding: 'utf8' })
+      assert.equal(made.status, 0, made.stderr)
+      assert.throws(exportAgain, /CARD_ZIP_INVALID/u, name)
+    }
+    const duplicate = spawnSync('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w"); z.writestr("card.png",b"G13_FIRST_ENTRY"); z.writestr("card.png",b"last"); z.close()', f.zip], { encoding: 'utf8' })
+    assert.equal(duplicate.status, 0, duplicate.stderr)
+    const duplicateBytes = fs.readFileSync(f.zip)
+    const firstEntry = duplicateBytes.indexOf(Buffer.from('G13_FIRST_ENTRY'))
+    assert.ok(firstEntry > 0)
+    duplicateBytes[firstEntry] ^= 1
+    fs.writeFileSync(f.zip, duplicateBytes)
+    assert.throws(exportAgain, /CARD_ZIP_INVALID/u, '後一同名 entry 不可藏掉前一 entry 的壞 CRC')
+    const made = spawnSync('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w"); z.writestr("card.png",b"fixture"); z.close()', f.zip], { encoding: 'utf8' })
+    assert.equal(made.status, 0, made.stderr)
+    process.env.PATH = path.join(f.root, 'no-executables')
+    assert.throws(exportAgain, /CARD_ZIP_INVALID/u)
+    assert.equal(fs.existsSync(path.join(f.root, 'negative-package')), false)
+  } finally {
+    if (previous === undefined) delete process.env.PATH
+    else process.env.PATH = previous
+  }
 })
