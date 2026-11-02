@@ -405,6 +405,7 @@
     "tools/lib/friday-copy-amendment.mjs",
     "tools/lib/friday-copy-cleanup-text.mjs",
     "tools/lib/friday-release-markers.mjs",
+    "tools/lib/historical-verdict-rulers.mjs",
     "tools/lib/hybrid-quadrant-selection.mjs",
     "tools/lib/imap-alert-client.mjs",
     "tools/lib/industry-map-import-plan.mjs",
