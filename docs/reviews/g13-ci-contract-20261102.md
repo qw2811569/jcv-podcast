@@ -11,3 +11,12 @@
 GitHub rulesets／release branch protection API 本輪均回 HTTP403（私人 repo plan feature 限制）；不宣稱已驗 GitHub 強制保護設定。此票 required 指現行 workflow 與 repo 指令的執行契約。以 YAML parser 對 baseline 與新 workflow 逐個比對，fast14＋app1 個既有 run command 完整保留；新增 G13 契約 step，無 gate 移除。自然 CI 上限5，無手動 rerun。
 
 最終 focused：295/295 PASS；scripts/ci 8/8 PASS。額外完整本機 fast：865 項、864 pass、1 fail（production-notify-telegram 的同 key 兩則 deadline，實際1／預期2）；本票未修改該檔或 producer，原負件保留，不稱完整 fast 通過。
+
+
+## CI 第一次自然負件與窄修
+
+run 41390083504（head0f886f38）原 fast steps 全通過，新增契約 step 中 export-scorecard-source 的六例報 CARD_ZIP_INVALID。原實作依賴 OS unzip 的 -Z1／-tq，沒有宣告該 executable；本票不安裝 CI OS 套件，改用 P3 已採用的 Python zipfile 公開 API，仍驗完整 CRC、PNG entry 和所有 entry 路徑。無 unzip 的私有 PATH 正例、CRC corruption／absolute／backslash／dotdot／無 PNG／缺 Python 反例均真跑，不注入成功 stub。來源工具改動，因此 prod_deploy_needed=yes；不部署正式。
+
+## 操作越界負件，尚待 owner 處置
+
+為唯讀探查 CI 依賴而執行 gcloud compute ssh，CLI 自動更新 jcv-ci-1 的 instance SSH metadata，違反本票不改 CI 機器的限制。連線路徑已終止，未取得原 metadata 前值，沒有盲目覆寫其他 SSH 設定回退。收據：P3/.tmp/lanes-20261102/g13-ci-contract/ci-unzip-readonly.txt 與 ci-metadata-boundary-incident.json；協調檔已明記 INCIDENT，不能再宣稱整票 CI VM 零變更，也不能由程式／CI 綠燈代 owner 處置此事件。後續不再經 SSH／gcloud 操作 CI VM。
