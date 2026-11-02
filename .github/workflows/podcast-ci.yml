@@ -78,6 +78,7 @@ jobs:
         run: |
           python3 podcast/tools/dev-channel-tools.test.py
           python3 podcast/tools/dev-channel-weekly.test.py
+          python3 podcast/tools/verify-drive-binary.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install Chromium for the real browser regressions
         run: npx --no-install playwright install chromium
@@ -140,3 +141,4 @@ jobs:
         run: |
           python3 podcast/tools/dev-channel-tools.test.py
           python3 podcast/tools/dev-channel-weekly.test.py
+          python3 podcast/tools/verify-drive-binary.test.py
