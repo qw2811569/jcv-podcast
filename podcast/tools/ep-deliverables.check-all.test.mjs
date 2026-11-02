@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+import { installFridayCopyFixture } from './testlib/friday-copy-fixture.mjs'
 // check-all 的 required-artifact wiring 測試。
 //
 // 為什麼 fixture 是 hermetic 的：原版把整包真 tools/、真 ep39/、真 ep41 artifact
 // 與父 repo 的 node_modules／.tmp 都 link 進來，所以 ep39 散文自己的違規與外層
 // tracking-universe 的新鮮度都會計進總數，`FAIL: 1/N` 從 commit 當下就不可能過。
-// 現在只複製 check-all.mjs 進 temp 樹的 podcast/tools/——check-all.mjs 的 podcastDir
+// 現在複製 check-all.mjs 與它的真實 import 閉包進 temp 樹的 podcast/tools/——check-all.mjs 的 podcastDir
 // 是從腳本自身位置推的，所以它 spawn 的每一支 child gate 都解析到 temp 樹。
 //
 // **stub 清單刻意寫死在 EXPECTED_WED_INVOCATIONS，不從待測 source 掃出來。**
@@ -99,6 +100,7 @@ function createCase(name, {
   const isolatedTools = path.join(podcastDir, 'tools')
   const episodeDir = path.join(podcastDir, epArg)
   mkdirSync(isolatedTools, { recursive: true })
+  installFridayCopyFixture(isolatedTools)
   mkdirSync(episodeDir, { recursive: true })
 
   if (includeRevealScan) {
@@ -121,7 +123,6 @@ function createCase(name, {
     readFileSync(path.join(toolsDir, 'check-production-receipt.mjs'), 'utf8'),
   )
   mkdirSync(path.join(isolatedTools, 'lib'), { recursive: true })
-  for (const name of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) writeFileSync(path.join(isolatedTools, 'lib', name), readFileSync(path.join(toolsDir, 'lib', name)))
   writeFileSync(
     path.join(isolatedTools, 'lib', 'episode-contract.mjs'),
     readFileSync(path.join(toolsDir, 'lib', 'episode-contract.mjs'), 'utf8'),
