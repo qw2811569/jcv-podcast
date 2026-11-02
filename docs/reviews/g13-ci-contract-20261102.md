@@ -31,3 +31,5 @@ review comment 6569463114 已指出三項；future alert 改為記錄回呼並 a
 本票唯一產品 source 修改為 podcast/tools/export-scorecard-source.mjs 的 validCardZip；該工具未列在 deploy/vm-runtime-manifest.json，因此沒有修改該 manifest 或任一既有 pin，不宣稱正式 writer 已載入工具。其餘變更皆 CI／測試／inventory／說明。prod_deploy_needed=yes 留給正式 owner 判斷工具接線與部署。
 
 CI metadata 事件依 Claude comment 6569463114 與協調檔 2026-11-02(Mon)13:00 裁定，由 Claude 另票回退；G13 不再碰 metadata。事件與未盲退負件保留，不由本票來源簽字沖銷。
+
+G14 介面整合：release merge 2005bda21b962e562e4942c311f3b90172688a03（PR100、accepted head459006fe，fast＋app-python313同head SUCCESS）已用 merge commit 納入本票。讀回 tools/testlib/workspace-fixture.mjs 無任何 registry 字樣／欄位，僅加具名 no_registry_fields；沒有提前登記不存在檔案，也沒有全域 ignore。core command membership 未變。
