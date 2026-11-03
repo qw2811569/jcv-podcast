@@ -20,3 +20,18 @@
 先依 [AGENTS.md「重複裁示與施工續行」](AGENTS.md) 沿用本人已反覆確認的決定，包含 IG 版本由主控自行查證的分工；此處不另抄一份規則。Claude 同時只允許一個製稿工作，實際完成仍依原件驗收；施工副本與暫存清理同依該節及 [容量退休流程](docs/runbooks/podcast-storage-retirement.md)。
 
 2026-10-26 Cloud多單施工／三方審核、單一Claude節省token、CI平行與週三桌面可用目標，同依上述AGENTS裁示；[本人原話及本輪進度](podcast/review/system-completion-2026-10-26/desktop-ready/work-plan.md)。
+
+<!-- jcv-work-order:begin -->
+<!-- generated from qw2811569/jcv-agent-bridge:workflow/AGENTS.shared.md; sha256=b212f1d9d73c46d3886acc5e61c81d2d4c90dfc60b7e30fdadfa814b1b72a21f -->
+## 共用工單開發規則
+
+規則版本：JCV-WO-20261103-v1。載入驗證碼：WO-7c29e45a。
+本段由 P2 `workflow/AGENTS.shared.md` 產生，勿在各 repo 手改。本人 2026-11-03 的流程裁示優先於舊文件要求常駐主控／lead 轉述的段落；產品功能、領域規則、必要複審、合併及部署保護照原規定。
+
+- 沿用既有 issue／施工清單，工單至少有目標、必要背景、程式位置、驗收、依賴、狀態及短續做紀錄。只存結論與證據位置，不複製聊天歷史；不得另行重企畫產品。
+- 先讀本 repo `.jcv/workflow.json`。透過 `jcv-work-order` 認領，一個開發 AI 同時一張票，在該票獨立分支／worktree 施工；不能私改主工作樹或認領紀錄。
+- 認領、狀態、名額、重試由固定程式與持久交易處理。未知中斷先保留，不因逾時重複派工；重試有上限，換 session 不歸零。
+- 交付要有 commit、PR、實跑測試及短續做紀錄。必要審查未完就 `pending_review`；釋放施工名額，只有明列依賴的票須等候，不要求常駐中控 AI 轉述。
+- 不自行合併、部署、force push、關閉原驗收門或擴大寫入範圍。審查只對相同 head SHA 有效；修訂後重驗。缺依賴一次列明，沿用已授權範圍，不反覆要求同一批准。
+- 先跑單票試點。驗收記功能結果、input／cached／output tokens、費用及來源（未提供為 unknown）、開始／結束與耗時、人工介入次數；不能以 PR 數量判定成功。試點待審或資料不足時不擴大自動施工。
+<!-- jcv-work-order:end -->
