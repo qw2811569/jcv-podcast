@@ -22,13 +22,15 @@
 2026-10-26 Cloud多單施工／三方審核、單一Claude節省token、CI平行與週三桌面可用目標，同依上述AGENTS裁示；[本人原話及本輪進度](podcast/review/system-completion-2026-10-26/desktop-ready/work-plan.md)。
 
 <!-- jcv-work-order:begin -->
-<!-- generated from qw2811569/jcv-agent-bridge:workflow/AGENTS.shared.md; sha256=b212f1d9d73c46d3886acc5e61c81d2d4c90dfc60b7e30fdadfa814b1b72a21f -->
+<!-- generated from qw2811569/jcv-agent-bridge:workflow/AGENTS.shared.md; sha256=200822cfa44b81a53c83bf1e00a66e2b7b5c41d7d7e9595e8129f6a6457c4c81 -->
 ## 共用工單開發規則
 
-規則版本：JCV-WO-20261103-v1。載入驗證碼：WO-7c29e45a。
+規則版本：JCV-WO-20261103-v2。載入驗證碼：WO-7c29e45a。
 本段由 P2 `workflow/AGENTS.shared.md` 產生，勿在各 repo 手改。本人 2026-11-03 的流程裁示優先於舊文件要求常駐主控／lead 轉述的段落；產品功能、領域規則、必要複審、合併及部署保護照原規定。
 
 - 沿用既有 issue／施工清單，工單至少有目標、必要背景、程式位置、驗收、依賴、狀態及短續做紀錄。只存結論與證據位置，不複製聊天歷史；不得另行重企畫產品。
+- 接手先唯讀四個 repo 最新 Claude 對話的最後實質訊息；依訊息時間戳，不用檔案 mtime 或背景 task 通知判完成。只提短結論與原件位置，不整段注入聊天。最新定位索引由 P2 `workflow/claude-status-20261103.md` 提供，舊快照仍需重查。
+- 本人 2026-11-03 重申：Claude 停工到週四（2026-11-05），依本人原定安排，本程式不自行恢復。禁止為施工、複審或載入驗證啟動 Claude；必要簽核保留待審，Codex 獨立工作繼續。可用狀態唯一維護於 P2 `workflow/availability.json`。
 - 先讀本 repo `.jcv/workflow.json`。透過 `jcv-work-order` 認領，一個開發 AI 同時一張票，在該票獨立分支／worktree 施工；不能私改主工作樹或認領紀錄。
 - 認領、狀態、名額、重試由固定程式與持久交易處理。未知中斷先保留，不因逾時重複派工；重試有上限，換 session 不歸零。
 - 交付要有 commit、PR、實跑測試及短續做紀錄。必要審查未完就 `pending_review`；釋放施工名額，只有明列依賴的票須等候，不要求常駐中控 AI 轉述。
