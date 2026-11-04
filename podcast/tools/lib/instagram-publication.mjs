@@ -31,6 +31,7 @@ export function assertUniquePublicationShortcode(root, episode, url) {
     const match = /^(?:ep)?([1-9]\d*)$/iu.exec(String(owner ?? ''))
     return match ? `ep${match[1]}` : null
   }
+  const currentEpisode = normalizeOwner(episode)
   function rawBinding(relative, owner, raw, reason, value) {
     const hit = raw.includes(Buffer.from(shortcode))
     const owners = []
