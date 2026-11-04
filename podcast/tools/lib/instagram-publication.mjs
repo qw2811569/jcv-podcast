@@ -31,7 +31,6 @@ export function assertUniquePublicationShortcode(root, episode, url) {
     const match = /^(?:ep)?([1-9]\d*)$/iu.exec(String(owner ?? ''))
     return match ? `ep${match[1]}` : null
   }
-  const currentEpisode = normalizeOwner(episode)
   function rawBinding(relative, owner, raw, reason, value) {
     const hit = raw.includes(Buffer.from(shortcode))
     const owners = []
@@ -47,8 +46,21 @@ export function assertUniquePublicationShortcode(root, episode, url) {
       } else if (typeof item === 'string' && item.includes(shortcode)) owners.push(inherited)
     }
     if (hit) {
-      if (owner !== null) owners.push(normalizeOwner(owner))
-      else if (value !== undefined) locate(value, null)
+      if (owner !== null) {
+        owners.push(normalizeOwner(owner))
+        if (reason && value === undefined) {
+          // A malformed confirmation cannot borrow directory ownership over an explicit
+          // episode declaration. These are constraints, not repaired JSON or row attribution:
+          // every declaration (including duplicates/nested ones) must agree; an incomplete
+          // or unknown value contributes null and fails closed. No declaration keeps the
+          // existing directory fallback. History still requires parsed per-hit row ownership.
+          for (const match of raw.toString('utf8').matchAll(/"episode"\s*:\s*("(?:\\.|[^"\\])*"|[^,}\]\r\n]*)/gu)) {
+            let declared
+            try { declared = JSON.parse(match[1]) } catch { /* Unknown owner, never directory proof. */ }
+            owners.push(typeof declared === 'string' || typeof declared === 'number' ? normalizeOwner(declared) : null)
+          }
+        }
+      } else if (value !== undefined) locate(value, null)
     }
     const sameEpisode = hit && owners.length > 0 && owners.every(item => item === currentEpisode)
     const gap = { episode: owner, path: relative, reason, bytes: raw.length, raw_sha256: sha(raw),
