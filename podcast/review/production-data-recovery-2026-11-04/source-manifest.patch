@@ -1,0 +1,25 @@
+--- a/deploy/runtime-external-inputs.json
++++ b/deploy/runtime-external-inputs.json
+@@ -27,7 +27,8 @@
+     "podcast/產業地圖/sources/source-packet.generated.md",
+     "podcast/產業地圖/data/overview.json",
+     "podcast/產業地圖/data/valuation.json",
+-    "podcast/vendor/portfolio-dashboard/decisions/2026-08-15-biaotai-selection-a2-provisional.md"
++    "podcast/vendor/portfolio-dashboard/decisions/2026-08-15-biaotai-selection-a2-provisional.md",
++    "podcast/每週對帳單.html"
+   ],
+   "non_source_references": {
+     "podcast/data/scanner-sources/scan_biaotai-pre-r065.py -> docs/self-media/podcast/tools/scan_biaotai.py": "Preserved scanner provenance label, not an invoked path.",
+--- a/deploy/vm-runtime-manifest.json
++++ b/deploy/vm-runtime-manifest.json
+@@ -1844,10 +1844,6 @@
+     {
+       "path": "podcast/voice-profile-奎叔.md",
+       "sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232"
+-    },
+-    {
+-      "path": "podcast/每週對帳單.html",
+-      "sha256": "2e79e19999e946a7c80ef1c2852557e693e094537dad3b2953b7fa931f361882"
+     },
+     {
+       "path": "podcast/產業地圖/build-data.mjs",

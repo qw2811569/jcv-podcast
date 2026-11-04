@@ -1,0 +1,89 @@
+{
+  "status": "PASS",
+  "base_sha": "5ab3e9ff9f8543238bd1729df225ffcca2f6fb37",
+  "patch_sha256": "edcfbbeaf61a6de9ff0c611cccfdf39143df40fe1ff010ec8dd9d1ac2214b0ad",
+  "original": {
+    "producer": {
+      "status": "CARD_READY",
+      "window": {
+        "week_start": "2026-10-27",
+        "end": "2026-11-03",
+        "label": "2026-10-27(Tue) → 2026-11-03(Tue)"
+      },
+      "calls": [
+        "verify-weekly-scorecard.mjs",
+        "verify-weekly-scorecard.mjs",
+        "gen-weekly-scorecard.mjs",
+        "verify-weekly-scorecard.mjs",
+        "verify-weekly-scorecard.mjs"
+      ],
+      "scope": "real unmodified producer path with synthetic market/verification/render/image adapters; no content acceptance"
+    },
+    "after_normal_preview_write": {
+      "node": "VM_RUNTIME_SOURCE_CHANGED podcast/每週對帳單.html",
+      "python": "RUNTIME_SOURCE_PIN_MISMATCH"
+    },
+    "expected_failure_reproduced": true
+  },
+  "corrected": {
+    "producer": {
+      "status": "CARD_READY",
+      "window": {
+        "week_start": "2026-10-27",
+        "end": "2026-11-03",
+        "label": "2026-10-27(Tue) → 2026-11-03(Tue)"
+      },
+      "calls": [
+        "verify-weekly-scorecard.mjs",
+        "verify-weekly-scorecard.mjs",
+        "gen-weekly-scorecard.mjs",
+        "verify-weekly-scorecard.mjs",
+        "verify-weekly-scorecard.mjs"
+      ],
+      "scope": "real unmodified producer path with synthetic market/verification/render/image adapters; no content acceptance"
+    },
+    "after_normal_preview_write": {
+      "node": "PASS",
+      "python": "PASS"
+    },
+    "negative_cases": {
+      "program_drift": {
+        "node": "VM_RUNTIME_SOURCE_CHANGED podcast/tools/discover-drive-deliveries.py",
+        "python": "RUNTIME_SOURCE_PIN_MISMATCH"
+      },
+      "config_drift": {
+        "node": "VM_RUNTIME_CONFIG_PIN_MISMATCH",
+        "python": "RUNTIME_CONFIG_PIN_MISMATCH"
+      },
+      "stale_manifest_pin": {
+        "node": "VM_RUNTIME_MANIFEST_PIN_MISMATCH",
+        "python": "RUNTIME_MANIFEST_PIN_MISMATCH"
+      },
+      "foreign_host": "RUNTIME_FORMAL_HOST_REQUIRED"
+    },
+    "preview_absent": {
+      "node": "PASS",
+      "python": "PASS"
+    },
+    "closure": "PASS",
+    "isolated_manifest_install": {
+      "status": "PASS",
+      "files": 463,
+      "lanes": {
+        "cards": "VERIFIED_ONLY",
+        "postclose": "VERIFIED_ONLY",
+        "release": "VERIFIED_ONLY",
+        "mainline-preflight": "VERIFIED_ONLY",
+        "mainline-deadline": "VERIFIED_ONLY",
+        "biaotai-preview": "VERIFIED_ONLY",
+        "recording-preflight": "VERIFIED_ONLY"
+      },
+      "author": "SKIPPED",
+      "delivery": "SKIPPED",
+      "feed": "PASS",
+      "feed_files": 23,
+      "scope": "synthetic host config and content; no live host/Drive/Notion acceptance"
+    }
+  },
+  "scope": "isolated source/producer/consumer regression; synthetic content and metadata; no native deployment, market validation, App, Drive, Notion or publication proof"
+}

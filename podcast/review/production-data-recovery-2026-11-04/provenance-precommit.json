@@ -1,0 +1,11 @@
+{
+  "at_utc": "2026-11-04T08:38:19.331225+00:00",
+  "head_sha": "2271c6b6f160ee88641d7581b1aca299d9fdc14b",
+  "parent_sha": "5ab3e9ff9f8543238bd1729df225ffcca2f6fb37",
+  "status": "?? docs/runbooks/podcast-generated-preview-recovery.md\n?? podcast/review/production-data-recovery-2026-11-04/README.md\n?? podcast/review/production-data-recovery-2026-11-04/acceptance-precommit.json\n?? podcast/review/production-data-recovery-2026-11-04/bundle.json\n?? podcast/review/production-data-recovery-2026-11-04/input-inventory.json\n?? podcast/review/production-data-recovery-2026-11-04/scorecard-fixture.mjs\n?? podcast/review/production-data-recovery-2026-11-04/source-manifest.patch\n?? podcast/review/production-data-recovery-2026-11-04/verification-attempts.json\n?? podcast/review/production-data-recovery-2026-11-04/verification.json\n?? podcast/review/production-data-recovery-2026-11-04/verify-recovery.py\n",
+  "formal_source_pins_verified": 464,
+  "recorded_manifest_sha256": "964294ae77a119ecfa307a7cc2a203ab61368f8df5b00dab3b4aef896205a372",
+  "acceptance_commands_exit_0": 14,
+  "acceptance_clean_after": false,
+  "note": "Uncommitted delivery artifacts only; not a committed exact-head delivery. Fixed manager stopped on directory writeSet equality and did not commit. No ledger mutation."
+}

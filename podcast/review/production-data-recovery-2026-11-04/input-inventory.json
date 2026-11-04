@@ -1,0 +1,150 @@
+{
+  "schema": "podcast-data-recovery-inventory/v1",
+  "at_utc": "2026-11-04T08:30:19.243488+00:00",
+  "episode": "ep69",
+  "snapshot": {
+    "path": "/home/chenkuichen/.local/state/jcv-podcast/drive-feed/runs/2026-11-04-wed/20261104T073500787771Z/12-snapshot.json",
+    "sha256": "b88aa137bee6cdf9104a8554ea362bbac9a1ef729a79d4e81ace99a06fa6c567",
+    "at_utc": "2026-11-04T08:30:01.682531+00:00",
+    "files": 41
+  },
+  "readiness": {
+    "status": "STOPPED",
+    "episode": "ep69",
+    "core_ready": false,
+    "bound_input_count": 0,
+    "deadline_reached": true,
+    "core_basis": "ep69/cowork/brief.research.json:required_inputs",
+    "core_gaps": [
+      "ep69/cowork/brief.research.json: missing producer brief"
+    ],
+    "other_gaps": [
+      "ep69/sector-board.json: missing/same-period mismatch",
+      "ep69/weekly-scorecard-delivery.json: missing/same-period mismatch",
+      "ep69/weekly-scorecard-2026-11-04-data.json|csv: missing",
+      "ep69/cowork/brief.research.json:missing",
+      "ep69/sector-board.json:missing",
+      "predictions.json:missing",
+      "event-horizon.json:missing",
+      "ep68/transcript-authority.json:missing",
+      "ep67/transcript-authority.json:missing"
+    ],
+    "gaps": [
+      "ep69/cowork/brief.research.json: missing producer brief",
+      "ep69/sector-board.json: missing/same-period mismatch",
+      "ep69/weekly-scorecard-delivery.json: missing/same-period mismatch",
+      "ep69/weekly-scorecard-2026-11-04-data.json|csv: missing",
+      "ep69/cowork/brief.research.json:missing",
+      "ep69/sector-board.json:missing",
+      "predictions.json:missing",
+      "event-horizon.json:missing",
+      "ep68/transcript-authority.json:missing",
+      "ep67/transcript-authority.json:missing",
+      "card-materials: ep69/deliverables.json: missing/empty original",
+      "card-materials: ep69/recording-binding.json: missing/empty original",
+      "card-materials: ep69/sector-board.json: missing/empty original",
+      "card-materials: snapshot: ep69/cowork/brief.research.json:missing",
+      "card-materials: snapshot: ep69/sector-board.json:missing",
+      "card-materials: snapshot: predictions.json:missing",
+      "card-materials: snapshot: event-horizon.json:missing",
+      "card-materials: snapshot: ep68/transcript-authority.json:missing",
+      "card-materials: snapshot: ep67/transcript-authority.json:missing",
+      "card-materials: snapshot: ep69/deliverables.json:missing",
+      "card-materials: snapshot: ep69/recording-binding.json:missing",
+      "card-materials: snapshot: ep67/deliverables.json:missing",
+      "card-materials: snapshot: ep67/recording-binding.json:missing",
+      "card-materials: snapshot: ep67/sector-board.json:missing",
+      "card-materials: snapshot: ../.tmp/runtime-dependencies/workspace/docs/podcast/tracking-universe.md:escape"
+    ],
+    "research_gaps": [
+      "ep69/cowork/brief.research.json: missing producer brief",
+      "ep69/sector-board.json: missing/same-period mismatch",
+      "ep69/weekly-scorecard-delivery.json: missing/same-period mismatch",
+      "ep69/weekly-scorecard-2026-11-04-data.json|csv: missing",
+      "ep69/cowork/brief.research.json:missing",
+      "ep69/sector-board.json:missing",
+      "predictions.json:missing",
+      "event-horizon.json:missing",
+      "ep68/transcript-authority.json:missing",
+      "ep67/transcript-authority.json:missing"
+    ],
+    "card_materials_gaps": [
+      "ep69/deliverables.json: missing/empty original",
+      "ep69/recording-binding.json: missing/empty original",
+      "ep69/sector-board.json: missing/empty original",
+      "snapshot: ep69/cowork/brief.research.json:missing",
+      "snapshot: ep69/sector-board.json:missing",
+      "snapshot: predictions.json:missing",
+      "snapshot: event-horizon.json:missing",
+      "snapshot: ep68/transcript-authority.json:missing",
+      "snapshot: ep67/transcript-authority.json:missing",
+      "snapshot: ep69/deliverables.json:missing",
+      "snapshot: ep69/recording-binding.json:missing",
+      "snapshot: ep67/deliverables.json:missing",
+      "snapshot: ep67/recording-binding.json:missing",
+      "snapshot: ep67/sector-board.json:missing",
+      "snapshot: ../.tmp/runtime-dependencies/workspace/docs/podcast/tracking-universe.md:escape"
+    ],
+    "warnings": [
+      "recent published actual transcripts absent; do not substitute delivered scripts"
+    ],
+    "snapshot_at_utc": "2026-11-04T08:30:01.682531+00:00"
+  },
+  "evidence": [
+    {
+      "path": "ep69/weekly-scorecard-delivery.json",
+      "sha256": "8e864872a45c0b74f7646b8426135e7afef563afd518765a2e1e276ac8cf2cc8",
+      "bytes": 4803
+    },
+    {
+      "path": "ep69/editorial-intake.preclose.json",
+      "sha256": "7f7eabdfb14f8ea0fbc5761be7f28ac78ddb38e85e22251891e98243385d5d83",
+      "bytes": 50412
+    },
+    {
+      "path": "ep69/weekly-scorecard-2026-11-03-data.json",
+      "sha256": "9978df44d1bd5f35fd5ee292d793cbe1e0c5cfe110e0f9291d0dda3d126ac255",
+      "bytes": 898231
+    },
+    {
+      "path": "ep69/weekly-scorecard-2026-11-03-data.csv",
+      "sha256": "ea8f7c7ccdc2e631692d8df77b524d0e157b85996ba8a0fe66d3c42dd744bef3",
+      "bytes": 3286
+    },
+    {
+      "path": "ep69/weekly-scorecard-2026-11-03-weekly-scan.json",
+      "sha256": "91b55f4fd735c8c98b00a705252b5606c0a3fa921aaa08d22cee0b6d60a0f33a",
+      "bytes": 11941
+    },
+    {
+      "path": "ep69/weekly-scorecard-2026-11-03-cumulative-scan.json",
+      "sha256": "0dcec1e009f5f885238631996cffb66ca17bba4b3b84a7f7c249238b3ff0ba23",
+      "bytes": 16571
+    },
+    {
+      "path": "ep69/weekly-scorecard-2026-11-03-cumulative-events.json",
+      "sha256": "93fa5cc2dd45c784ed2aa29cc92f70cabd375cc9517806a1da0a343422a6786f",
+      "bytes": 255
+    },
+    {
+      "path": "ep69/weekly-scorecard-2026-11-03-weekly-events.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "ep69/weekly-scorecard-2026-11-03-capital-events.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    }
+  ],
+  "interpretation": {
+    "weekly_scorecard": "Existing 2026-11-03 Tuesday-to-Tuesday window is the canonical Wednesday scorecard; do not forge 2026-11-04 data to satisfy an advisory comparison.",
+    "research_brief": "Missing producer brief is the sole current core_gaps item. Native producer must provide complete required_inputs; do not synthesize brief. Its industry-map path can return IMAP_NOT_YET before 16:45 Taipei.",
+    "actual_transcripts": "No formal EP67/68 transcript-authority or actual transcript in the inspected snapshot; broadcast scripts do not qualify.",
+    "shared_context": "predictions.json and event-horizon.json are absent in snapshot. Bounded rg filename search of P3 checkout, P3 worktrees and /mnt/data/worktrees found none; this does not prove external services have none.",
+    "delivery": "No ready/uploader/App completion receipt inspected for this task; goal remains incomplete."
+  },
+  "synthetic_inputs_used_for_formal": false,
+  "formal_mutations_by_this_task": 0,
+  "next": "Review exact deployment patch, complete scoped formal recovery through existing operator, then use real producer and existing transcript-selection workflow; inspect natural feed and App receipts."
+}

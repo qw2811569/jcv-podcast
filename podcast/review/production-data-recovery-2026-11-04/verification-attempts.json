@@ -1,0 +1,16 @@
+[
+  {
+    "attempt": "first",
+    "status": "FAILED_FIXTURE_SETUP",
+    "reason": ".podcast-local.json fixture file accidentally included in source closure",
+    "failure_receipt": "/tmp/p3-preview-recovery-20261104-first.log",
+    "raw_log_sha256": "daa04600cf8f60593e591de2dc66d93dfaaf0cc4c30404953b4441c73794c8c8"
+  },
+  {
+    "attempt": "second",
+    "status": "FAILED_FIXTURE_SETUP",
+    "reason": "baseline external generated JS not copied for static resolver",
+    "failure_receipt": "/tmp/p3-preview-recovery-20261104-second.log",
+    "raw_log_sha256": "fb4336ca88c6259ff18f022b15121099414948c6d8a7b940d3340e47b88b903d"
+  }
+]

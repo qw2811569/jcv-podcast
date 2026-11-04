@@ -1,0 +1,27 @@
+{
+  "schema": "podcast-source-manifest-recovery/v1",
+  "base_sha": "5ab3e9ff9f8543238bd1729df225ffcca2f6fb37",
+  "patch_sha256": "edcfbbeaf61a6de9ff0c611cccfdf39143df40fe1ff010ec8dd9d1ac2214b0ad",
+  "runtime_files_before": 464,
+  "runtime_files_after": 463,
+  "generated_output": "podcast/每週對帳單.html",
+  "removed_source_row": {
+    "path": "podcast/每週對帳單.html",
+    "sha256": "2e79e19999e946a7c80ef1c2852557e693e094537dad3b2953b7fa931f361882"
+  },
+  "code_source_changes": 0,
+  "files": [
+    {
+      "path": "deploy/runtime-external-inputs.json",
+      "before_sha256": "f06bab701aa9ff3bf64ffed2d682330ad9bf2303349805c4daf1f56d9c006e5f",
+      "after_sha256": "3211bfbc1abbce90682dacb8560a2397419d244eb2f2bc88be7199c76c40889d"
+    },
+    {
+      "path": "deploy/vm-runtime-manifest.json",
+      "before_sha256": "964294ae77a119ecfa307a7cc2a203ab61368f8df5b00dab3b4aef896205a372",
+      "after_sha256": "a12b4285e73795059f69e3236102d9b2d93ad04ad778555edafe181e52f87ca1"
+    }
+  ],
+  "status": "PREPARED_NOT_APPLIED",
+  "required_gate": "exact-head independent review plus explicit scoped production authorization; Claude paused; no merge/deploy by this package"
+}
