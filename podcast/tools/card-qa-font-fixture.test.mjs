@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -45,3 +46,62 @@ test('portable QA font fixture：離線 browser 正例無系統 fallback；字�
   const missing = await inspect(html.replaceAll('NotoSansTC-jcv.woff2', 'missing-font.woff2'))
   assert.match(validateCardFontIntegrity(missing, expected).join('\n'), /字型檔無法讀取/u)
 })
+
+const historicalFontInputs = [
+  {
+    episode: 'ep50',
+    htmlSha256: 'bc235df2c9524087c7f5c36a58803968bd8bc644e514dfa6efef02789468c48f',
+    remoteResources: '98f620641e26c68caa40f3e38d3f8da27259f049e784bbdabe998223fab311a9',
+  },
+  {
+    episode: 'ep52',
+    htmlSha256: 'b8b8d95aad110daa78ff2aba9efd47ed4d8e02851650a8ade09a97045186200e',
+    remoteResources: 'a531433bebdaecb540d128a847771717420ad9b2cb884ddc7856643e571d2d67',
+  },
+]
+const historicalFontImport = 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap'
+const emptyRemoteResourcesHash = '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945'
+
+for (const input of historicalFontInputs) {
+  test(`${input.episode.toUpperCase()} 原始歷史 HTML：封鎖外連後必因 remoteResources 不符而拒絕`, async t => {
+    const title = `${input.episode.toUpperCase()}-下週族群風向.html`
+    const html = new URL(`../${input.episode}/下週族群風向/${title}`, import.meta.url)
+    const config = new URL(`../${input.episode}/card-qa.config.json`, import.meta.url)
+    const beforeHtml = fs.readFileSync(html)
+    const beforeConfig = fs.readFileSync(config)
+    assert.equal(createHash('sha256').update(beforeHtml).digest('hex'), input.htmlSha256)
+    const expected = JSON.parse(beforeConfig).scopes.friday_carousel.font_integrity
+    assert.equal(expected.remoteResources, input.remoteResources)
+    t.after(() => {
+      assert.deepEqual(fs.readFileSync(html), beforeHtml, '歷史 HTML 不得被 fixture 改寫')
+      assert.deepEqual(fs.readFileSync(config), beforeConfig, '歷史 font integrity 不得重新採樣')
+    })
+
+    const browser = await chromium.launch()
+    t.after(() => browser.close())
+    const page = await browser.newPage()
+    const blocked = []
+    const externalResponses = []
+    page.on('response', response => {
+      if (/^https?:/u.test(response.url())) externalResponses.push(response.url())
+    })
+    await page.route(/^https?:/u, route => {
+      blocked.push(route.request().url())
+      return route.abort()
+    })
+    const tracker = await installCardFontResourceTracker(page)
+    t.after(() => tracker.dispose())
+    await page.goto(html.href, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.fonts.ready)
+    const actual = await readCardFontIntegrity(page, tracker)
+
+    assert.ok(blocked.includes(historicalFontImport), '必須實際攔到原 Google Fonts import')
+    assert.deepEqual(externalResponses, [], '歷史反例不得取得任何 HTTP(S) response')
+    assert.deepEqual(actual.remoteResources, [])
+    assert.equal(actual.hashes.remoteResources, emptyRemoteResourcesHash)
+    const errors = validateCardFontIntegrity(actual, expected)
+    const remoteMismatch = `字型完整性不符：remoteResources expected ${input.remoteResources} actual ${emptyRemoteResourcesHash}`
+    assert.ok(errors.includes(remoteMismatch), `必須由原 validator 拒絕 remoteResources：${errors.join('\n')}`)
+    t.diagnostic(JSON.stringify({ episode: input.episode, htmlSha256: input.htmlSha256, blocked, externalResponses, remoteMismatch }))
+  })
+}
