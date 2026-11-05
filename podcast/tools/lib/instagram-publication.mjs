@@ -52,12 +52,20 @@ export function assertUniquePublicationShortcode(root, episode, url) {
         if (reason && value === undefined) {
           // A malformed confirmation cannot borrow directory ownership over an explicit
           // episode declaration. These are constraints, not repaired JSON or row attribution:
-          // every declaration (including duplicates/nested ones) must agree; an incomplete
+          // Decode declaration keys (episode/episode_label/ep), skipping whole string tokens
+          // so quoted declarations in plain text remain mentions. Every declaration
+          // (including duplicates/nested ones) must agree; an incomplete
           // or unknown value contributes null and fails closed. No declaration keeps the
           // existing directory fallback. History still requires parsed per-hit row ownership.
-          for (const match of raw.toString('utf8').matchAll(/"episode"\s*:\s*("(?:\\.|[^"\\])*"|[^,}\]\r\n]*)/gu)) {
+          const text = raw.toString('utf8')
+          for (const key of text.matchAll(/"(?:\\.|[^"\\])*"/gu)) {
+            let name
+            try { name = JSON.parse(key[0]) } catch { continue }
+            if (!['episode', 'episode_label', 'ep'].includes(name)) continue
+            const declaration = /^\s*:\s*("(?:\\.|[^"\\])*"|[^,}\]\r\n]*)/u.exec(text.slice(key.index + key[0].length))
+            if (!declaration) continue
             let declared
-            try { declared = JSON.parse(match[1]) } catch { /* Unknown owner, never directory proof. */ }
+            try { declared = JSON.parse(declaration[1]) } catch { /* Unknown owner, never directory proof. */ }
             owners.push(typeof declared === 'string' || typeof declared === 'number' ? normalizeOwner(declared) : null)
           }
         }
