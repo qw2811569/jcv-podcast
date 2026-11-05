@@ -58,6 +58,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     run.mkdir(parents=True, exist_ok=False)
     last = {}
     pinned_episode = None
+    last_snapshot = None
 
     def save_stop(stopped):
         stopped.update(air_date=args.air_date, slot=args.slot,
@@ -75,8 +76,12 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
         finally: os.close(directory)
 
     def attempt(number, final):
-        nonlocal pinned_episode
+        nonlocal pinned_episode, last_snapshot
         snapshot = run / f'{number:02d}-snapshot.json'
+        reuse_snapshot = now() >= deadline
+        if reuse_snapshot:
+            if last_snapshot is None: return None
+            snapshot = last_snapshot
         output = run / f'{number:02d}-packet'
         commands = [
             ['node', str(tools / 'read-drive-formal-inputs.mjs'), '--bridge-exec', str(args.bridge_exec.resolve()),
@@ -85,6 +90,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
              '--data-as-of', args.air_date, '--method-root', str(args.method_root.resolve())],
         ]
         for index, command in enumerate(commands):
+            if index == 0 and reuse_snapshot: continue
             if index == 1:
                 current = json.loads(snapshot.read_text())
                 if pinned_episode is None:
@@ -98,11 +104,16 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                         data_date = brief.get('data_as_of') or data_date
                         break
                 command[command.index('--data-as-of') + 1] = data_date
-            # If collection crosses the slot cutoff, release its available originals immediately.
+            # At cutoff only reuse the last completed snapshot for local partial preparation; no new remote read.
             if index == 1 and (final or now() >= deadline):
                 command.append('--deadline-reached')
             try:
-                result = runner(command, capture_output=True, timeout=195 if index == 0 else 30)
+                timeout = 30
+                if index == 0:
+                    timeout = min(915, deadline - now())
+                    if timeout <= 0: return None
+                    command += ['--timeout-ms', str(min(900000, max(1, int(timeout * 1000))))]
+                result = runner(command, capture_output=True, timeout=timeout)
             except subprocess.TimeoutExpired:
                 raise SystemExit('READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY')
             (run / f'{number:02d}-{index}.log').write_bytes(result.stdout + result.stderr)
@@ -110,15 +121,15 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                 if index == 0:
                     gap = f'REGISTRY_TARGET_MISSING: {args.air_date} {args.slot}; waiting for upstream episode initialization'
                     # The existing Node reader wraps a remote ValueError as exit 1.
-                    # Recover only that named error from its closed transport receipt;
+                    # Recover only that named error from its isolated, closed plan-failure witness;
                     # arbitrary transport failures remain terminal.
                     direct = result.returncode == 3 and gap in (result.stdout + result.stderr).decode(errors='replace')
-                    transport = snapshot.with_name(snapshot.stem + '-transport.json')
+                    error_file = snapshot.with_name(snapshot.stem + '-error.json')
                     remote = False
-                    if snapshot.is_file() and transport.is_file():
-                        receipt = json.loads(transport.read_text())
+                    if error_file.is_file() and not snapshot.exists():
+                        receipt = json.loads(error_file.read_text())
                         remote = (receipt.get('closedObserved') is True and receipt.get('exitCode') == 1
-                                  and ('ValueError: ' + gap) in snapshot.read_text())
+                                  and receipt.get('stage') == 'plan' and receipt.get('upstream_gap') == gap)
                     if direct or remote:
                         last.update(status='WAITING_UPSTREAM', upstream_gap=gap, collector_exit=3)
                         print(json.dumps({'attempt': number, **last}), flush=True)
@@ -129,6 +140,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                     print(json.dumps({'attempt': number, **last}), flush=True)
                     return None
                 raise SystemExit('READINESS_ERROR_STOP_SEE_LOG')
+            if index == 0: last_snapshot = snapshot
         manifest = output / 'upload-manifest.json'
         value = json.loads(manifest.read_text())
         if (value.get('episode') != pinned_episode or value.get('dryrun') or not value.get('ready')
