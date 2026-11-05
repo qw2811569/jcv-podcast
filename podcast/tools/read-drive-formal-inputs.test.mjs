@@ -4,10 +4,22 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { chunkPlan, assembleBatch, collectFormal, CHUNK_BYTES, BATCH_BYTES } from './read-drive-formal-inputs.mjs'
 const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 const identity = { 'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319', 'project/project-id': 'jcv-dev-joyce-20260605' }
 const row = (path, raw) => ({ path, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+for (const relative of ['./lib/drive-session/formal-reader.test.py', './drive-native-adapter.test.py']) {
+  test(`Python feed regressions: ${relative}`, () => {
+    const result = spawnSync('python3', [fileURLToPath(new URL(relative, import.meta.url))], {
+      encoding: 'utf8', timeout: 60000, maxBuffer: 1024 * 1024,
+      env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
+    })
+    assert.ifError(result.error)
+    assert.equal(result.status, 0, result.stdout + result.stderr)
+  })
+}
 test('whole reader pipeline transports >24MiB and >4MiB files in bounded batches', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-transport-'))
   try {
