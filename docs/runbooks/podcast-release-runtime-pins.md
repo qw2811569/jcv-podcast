@@ -4,7 +4,7 @@
 
 本修正從 release `03522939` 的 461 筆重新推導，移除預覽頁後為 460 筆；不套用 #107 的 464 筆補丁包。#107 的正式機補丁已於 2026-11-04(Wed) 16:48 套用；本票只更新 release 分支，不操作正式機。來源與審查：[PR107 comment 6648025408](https://github.com/qw2811569/jcv-podcast/pull/107#issuecomment-6648025408)。
 
-`runtime-source-policy.test.mjs` 驗證 manifest 與 policy 的 paths 交集為空、預覽頁必在 policy 且不得被 pin。policy 中每個 `.js`／`.mjs`／`.py`／`.sh` 必須在 `generated_code_exceptions` 逐檔明列 producer 與 generated 原因；多餘、萬用或未具名例外均拒絕。既有 `podcast/產業地圖/assets/industry-data.generated.js` 由 `podcast/產業地圖/build-data.mjs:43` 寫出，明列為 generated browser data projection。
+`runtime-source-policy.test.mjs` 驗證 manifest 與 policy 的 paths 交集為空、預覽頁必在 policy 且不得被 pin。policy 中每個 `.cjs`／`.js`／`.mjs`／`.py`／`.sh` 必須在 `generated_code_exceptions` 逐檔明列 producer 與 generated 原因；producer 必須是 repo root 內真實檔案，且來源含完整產物路徑或精確檔名（涵蓋 path.join 組路徑的寫入）；多餘、萬用或未具名例外均拒絕。既有 `podcast/產業地圖/assets/industry-data.generated.js` 由 `podcast/產業地圖/build-data.mjs:43` 寫出，明列為 generated browser data projection。
 
 G13 登記：新測試由兩個 command 均已選中的 `run-temporary-vm-lane.test.mjs` 以靜態 import 載入；不改已 pin 的 `package.json`。`ci-workflow-shape.test.mjs` 固定核對兩個 command 的 lane suite membership 與 import，`test-isolated-runtime.test.mjs` 核對實際隔離 selection 與 import，原 core 完整清單不縮減；`gate-inventory.test.mjs` 核對測試及兩個 deploy 輸入進版控。`previous-friday-inventory.json` 按原 `TEST_FILE` 規則排除 `.test.mjs`，本票沒有新增 production 程式或改掃描範圍，不向該清單塞不存在的 production 成員。
 
@@ -28,4 +28,8 @@ npm run -s test:ci
 node --test podcast/tools/gate-inventory.test.mjs podcast/tools/ci-workflow-shape.test.mjs podcast/tools/test-isolated-runtime.test.mjs podcast/tools/lib/previous-friday.test.mjs
 ```
 
-新建 release worktree 沒有 gitignored 的 `podcast/data/industry-map/latest.json`。closure 會沿檔案存在性取不同依賴路徑，因此必須保留實跑輸出與這項環境條件；不能把缺檔環境的 PASS 當成正式機含該檔時的證明。不搬入開發資料來湊綠，也不關閉 closure 門。
+本票乾淨 release worktree `/mnt/data/worktrees/p3-release-preview-pin-20261105` 沒有 gitignored 的 `podcast/data/industry-map/latest.json`：實跑 closure **PASS**。Claude 對同版 archive 的 closure 亦 PASS。
+
+帶有該 gitignored 檔的工作樹會使 closure **FAIL**，原因為 `formal.unshipped` 包含 `podcast/data/industry-map/latest.json`；Claude 已在 base 與第一版 head 都重現，屬既有環境差異，見 [review 6648807434](https://github.com/qw2811569/jcv-podcast/pull/111#issuecomment-6648807434)。本票另以同一份開發檔案在 base／candidate 的定向 closure overlay 重現此差異；只在 disposable temp root 測試，未改開發原件。
+
+closure 沿檔案存在性取不同依賴路徑，所以不能把乾淨 checkout 的 PASS 當成正式機含該檔時的證明，也不把此既有負件改稱已解決。不搬入資料來湊綠、不刪原件、不改 closure 或其驗收門。兩個環境的原始輸出與 pin byte 證明保留於本票 `.tmp/lanes-20261105/release-pins/`；正式環境仍須另案依其真實檔案集合驗收。
