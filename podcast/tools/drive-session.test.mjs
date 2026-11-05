@@ -340,3 +340,22 @@ for (const mode of ['missing', 'header', 'body-hash']) test(`method ${mode} stop
     assert.equal(fs.existsSync(path.join(out, 'upload-manifest.json')), false)
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
+
+test('Wednesday numeric and canonical episode IDs refer to the same sector board only', () => {
+  for (const boardEpisode of [69, 'ep69', 68, '69', 'ep068']) {
+    const s = snapshot()
+    s.episode = s.active_episode = 'ep69'
+    s.registry_entry = { episode: 69, air_date: '2026-11-04', slot_type: 'wed', status: 'in_production' }
+    s.files = s.files.filter(row => row.path !== 'episode-registry.json').map(row => ({ ...row, path: row.path.replace(/^ep68/u, 'ep69') }))
+    addJson(s, 'episode-registry.json', { active_episode: 'ep69', episodes: { ep69: s.registry_entry } })
+    const brief = s.files.find(r => r.path === 'ep69/cowork/brief.research.json')
+    const b = JSON.parse(Buffer.from(brief.base64, 'base64')); b.episode = 'ep69'; b.air_date = '2026-11-04'; b.slot_type = 'wed'
+    b.required_inputs.forEach(r => { r.path = r.path.replace(/^ep68/u, 'ep69') })
+    s.files = s.files.filter(r => r !== brief && r.path !== 'ep69/sector-board.json')
+    addJson(s, 'ep69/cowork/brief.research.json', b)
+    addJson(s, 'ep69/sector-board.json', { episode: boardEpisode, window: { as_of: '2026-11-04' } })
+    run(s, { dataAsOf: '2026-11-04', inspect(result) {
+      assert.equal(result.other_gaps.some(gap => gap.startsWith('ep69/sector-board.json:')), ![69, 'ep69'].includes(boardEpisode))
+    } })
+  }
+})

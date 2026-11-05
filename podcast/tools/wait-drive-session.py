@@ -102,7 +102,7 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
             if index == 1 and (final or now() >= deadline):
                 command.append('--deadline-reached')
             try:
-                result = runner(command, capture_output=True, timeout=195 if index == 0 else 30)
+                result = runner(command, capture_output=True, timeout=915 if index == 0 else 30)
             except subprocess.TimeoutExpired:
                 raise SystemExit('READINESS_COMMAND_TIMEOUT_STOP_NO_RETRY')
             (run / f'{number:02d}-{index}.log').write_bytes(result.stdout + result.stderr)

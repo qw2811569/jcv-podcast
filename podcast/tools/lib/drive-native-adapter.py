@@ -5,6 +5,7 @@ import base64, importlib.util, re
 from pathlib import Path
 
 DEFAULT_PAGE_LIMIT = 100
+SCAN_LIMITS = (100, 200, 400, 800, 1600)
 ALLOWED = {'google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch'}
 INCOMPLETE_FLAGS = ('incomplete', 'incompleteSearch', 'partial', 'truncated')
 FLAGS = ('has_more', 'hasMore', 'next_page_token', 'nextPageToken', 'next_cursor', 'nextCursor') + INCOMPLETE_FLAGS
@@ -13,11 +14,43 @@ FLAGS = ('has_more', 'hasMore', 'next_page_token', 'nextPageToken', 'next_cursor
 def listing_completeness(value, page_limit):
     if not isinstance(value, dict) or not isinstance(value.get('files'), list): raise ValueError('LIST_INVALID_ROWS')
     if type(page_limit) is not int or page_limit <= 0: raise ValueError('INVALID_LIST_PAGE_LIMIT')
-    if len(value['files']) >= page_limit: raise ValueError('LIST_LIMIT_REACHED')
     if any(value.get(flag) for flag in FLAGS): raise ValueError('LIST_INCOMPLETE')
     if any(not isinstance(row, dict) for row in value['files']): raise ValueError('LIST_INVALID_ROWS')
     if 'complete' in value and value['complete'] is not True: raise ValueError('LIST_INCOMPLETE')
+    if len(value['files']) >= page_limit: raise ValueError('LIST_LIMIT_REACHED')
     return 'declared_complete' if value.get('complete') is True else 'below_top_k_no_flags'
+
+
+def listing_scan(value, limit, previous=None):
+    """The Apps list tool has no cursor: widen bounded scans, never invent a cursor."""
+    if type(limit) is not int or limit not in SCAN_LIMITS:
+        raise ValueError('LIST_SCAN_LIMIT_INVALID')
+    if not isinstance(value, dict) or not isinstance(value.get('files'), list):
+        raise ValueError('LIST_INVALID_ROWS')
+    if any(not isinstance(row, dict) for row in value['files']):
+        raise ValueError('LIST_INVALID_ROWS')
+    ids = [row.get('id') for row in value['files']]
+    if any(not isinstance(ident, str) or not ident for ident in ids) or len(ids) != len(set(ids)):
+        raise ValueError('LIST_INVALID_OR_DUPLICATE_IDS')
+    if previous is not None:
+        prior_limit, prior_rows = previous
+        if prior_limit == SCAN_LIMITS[-1] or limit != SCAN_LIMITS[SCAN_LIMITS.index(prior_limit) + 1]:
+            raise ValueError('LIST_SCAN_SEQUENCE_INVALID')
+        if not isinstance(value, dict) or not isinstance(value.get('files'), list):
+            raise ValueError('LIST_INVALID_ROWS')
+        # No silent provider cap or disappearing rows between scans.
+        old = {row.get('id') for row in prior_rows}
+        new = {row.get('id') for row in value['files'] if isinstance(row, dict)}
+        if None in old or None in new or not old <= new or len(new) <= len(old):
+            raise ValueError('LIST_SCAN_NO_PROGRESS_OR_DRIFT')
+    elif limit != DEFAULT_PAGE_LIMIT:
+        raise ValueError('LIST_SCAN_SEQUENCE_INVALID')
+    try:
+        return listing_completeness(value, limit)
+    except ValueError as error:
+        if str(error) == 'LIST_LIMIT_REACHED' and len(value['files']) == limit and limit < SCAN_LIMITS[-1]:
+            return None
+        raise
 
 
 def app_server():
@@ -64,10 +97,16 @@ class NativeDrive:
     def listing(self, ident, page_token=None):
         if page_token is not None: raise ValueError('CURSOR_UNSUPPORTED')
         if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident): raise ValueError('INVALID_FOLDER_ID')
-        value = self.tool('google_drive.list_folder', {'url': 'https://drive.google.com/drive/folders/' + ident,
-                                                     'top_k': self.page_limit})
-        completeness = listing_completeness(value, self.page_limit)
-        return {**value, 'next_page_token': None, 'completeness': completeness}
+        previous, scans = None, []
+        for limit in SCAN_LIMITS:
+            value = self.tool('google_drive.list_folder', {'url': 'https://drive.google.com/drive/folders/' + ident,
+                                                         'top_k': limit})
+            completeness = listing_scan(value, limit, previous)
+            scans.append({'top_k': limit, 'count': len(value['files'])})
+            if completeness:
+                return {**value, 'next_page_token': None, 'completeness': completeness, 'scans': scans}
+            previous = (limit, value['files'])
+        raise ValueError('LIST_LIMIT_REACHED')
 
     def metadata(self, ident):
         return self.tool('google_drive.get_file_metadata', {'fileId': ident})

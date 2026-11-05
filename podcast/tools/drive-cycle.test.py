@@ -306,6 +306,68 @@ class CycleTest(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
                             m.verify_upload_receipt(ready, receipt)
 
+    def test_upload_event_expansion_accepts_155_and_rejects_incomplete_or_drifting_scan(self):
+        import copy
+        spec=importlib.util.spec_from_file_location('route_replay',Path(__file__).with_name('drive-agent-route.test.py'))
+        replay=importlib.util.module_from_spec(spec);spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as tmp:
+            ready,receipt,trace=replay.external_replay(Path(tmp))
+            index=next(i for i,e in enumerate(trace['events']) if e['tool']=='google_drive.list_folder')
+            first=trace['events'][index]
+            original=first['result']['structuredContent']['files']
+            expanded=original+[{'id':'filler-'+str(i),'title':'irrelevant-'+str(i)} for i in range(155-len(original))]
+            first['result']['structuredContent']={'files':expanded[:100]}
+            second=copy.deepcopy(first);second['arguments']['top_k']=200
+            second['result']['structuredContent']={'files':expanded}
+            trace['events'].insert(index+1,second)
+            replay.change_trace(receipt,trace)
+            self.assertEqual(m.verify_upload_receipt(ready,receipt)['status'],'DONE')
+            second['result']['structuredContent']['truncated']=True
+            replay.change_trace(receipt,trace)
+            with self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):m.verify_upload_receipt(ready,receipt)
+            second['result']['structuredContent']={'files':expanded[1:]}
+            replay.change_trace(receipt,trace)
+            with self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):m.verify_upload_receipt(ready,receipt)
+
+    def test_144_new_original_uploads_and_all_raw_readbacks_gate_packet_after_expansion(self):
+        import copy,base64
+        spec=importlib.util.spec_from_file_location('route_replay',Path(__file__).with_name('drive-agent-route.test.py'))
+        replay=importlib.util.module_from_spec(spec);spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);ready,receipt,trace=replay.external_replay(root)
+            source=Path(ready['manifest']);original=json.loads(source.read_bytes())
+            final_path=Path(receipt['final_manifest_path']);final=json.loads(final_path.read_bytes())
+            extra=[];witnesses=[];uploads=[];readbacks=[]
+            for i in range(144):
+                local=source.parent/('synthetic-original-%03d.json'%i);raw=json.dumps({'synthetic_offline_original':i}).encode();local.write_bytes(raw)
+                ident='extra-'+str(i)
+                row={'source':'ep69/'+local.name,'local_path':str(local),'file_name':local.name,'folder_id':m.INBOX_FOLDER,
+                     'mime_type':'application/json','bytes':len(raw),'sha256':m.hashlib.sha256(raw).hexdigest(),'publish_last':False}
+                extra.append(row);witnesses.append({'local_path':str(local),'drive_id':ident,'bytes':len(raw),'sha256':row['sha256'],'readback_sha256':row['sha256']})
+                uploads.append({'tool':'google_drive.upload_file','arguments':{'file_uri':str(local),'file_name':local.name,
+                                'parent_folder_id':m.INBOX_FOLDER,'mime_type':row['mime_type']},'result':{'structuredContent':{'id':ident}}})
+                readbacks.extend([{'tool':'google_drive.get_file_metadata','arguments':{'fileId':ident},'result':{'structuredContent':{
+                        'id':ident,'title':local.name,'parent_ids':[m.INBOX_FOLDER],'mime_type':row['mime_type'],'size':str(len(raw))}}},
+                    {'tool':'google_drive.fetch','arguments':{'url':'https://drive.google.com/file/d/'+ident+'/view','download_raw_file':True,'include_base64':True},
+                     'result':{'structuredContent':{'b64_string':base64.b64encode(raw).decode(),'file_size_bytes':len(raw)}}}])
+            for value,p in [(original,source),(final,final_path)]:
+                value['files'][-1:-1]=extra;p.write_text(json.dumps(value))
+            ready['manifest_sha256']=m.hashlib.sha256(source.read_bytes()).hexdigest()
+            receipt.update(source_manifest_sha256=ready['manifest_sha256'],final_manifest_sha256=m.hashlib.sha256(final_path.read_bytes()).hexdigest(),external_mutations=145)
+            receipt['verified_files'][-1:-1]=witnesses
+            trace['source_manifest_sha256']=ready['manifest_sha256']
+            initial=next(e for e in trace['events'] if e['tool']=='google_drive.list_folder')
+            all_rows=initial['result']['structuredContent']['files']+[{'id':w['drive_id'],'name':r['file_name']} for r,w in zip(extra,witnesses)]
+            full=copy.deepcopy(initial);full['result']['structuredContent']={'files':all_rows[:100]}
+            expanded=copy.deepcopy(initial);expanded['arguments']['top_k']=200;expanded['result']['structuredContent']={'files':all_rows}
+            at=next(i for i,e in enumerate(trace['events']) if e['tool']=='google_drive.get_file_metadata' and e['arguments']['fileId']==replay.PACKET)
+            trace['events'][at:at]=uploads+[full,expanded]+readbacks
+            replay.change_trace(receipt,trace)
+            self.assertGreater(len(receipt['verified_files']),144)
+            self.assertEqual(m.verify_upload_receipt(ready,receipt)['status'],'DONE')
+            last=readbacks[-1];trace['events'].remove(last);replay.change_trace(receipt,trace)
+            with self.assertRaisesRegex(ValueError,'PACKET_PUBLISHED_BEFORE_RAW_READBACK'):m.verify_upload_receipt(ready,receipt)
+
     def test_replay_rejects_changed_bytes_before_upload_and_does_not_reset_intent(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

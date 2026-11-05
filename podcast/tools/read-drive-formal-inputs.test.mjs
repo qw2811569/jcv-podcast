@@ -1,0 +1,58 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { chunkPlan, assembleBatch, collectFormal, CHUNK_BYTES, BATCH_BYTES } from './read-drive-formal-inputs.mjs'
+const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
+const identity = { 'instance/name': 'jcv-dev', 'instance/id': '6713727124463636319', 'project/project-id': 'jcv-dev-joyce-20260605' }
+const row = (path, raw) => ({ path, bytes: raw.length, sha256: sha(raw), base64: raw.toString('base64') })
+test('whole reader pipeline transports >24MiB and >4MiB files in bounded batches', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-transport-'))
+  try {
+    const originals = [row('episode-registry.json', Buffer.from('{}')), row('ep69/cowork/brief.research.json', Buffer.from('{}')),
+      ...Array.from({ length: 6 }, (_, i) => row(`ep69/raw-${i}.json`, Buffer.alloc(5 * 1024 * 1024 + i, i)))]
+    const plan = { episode: 'ep69', files: originals.map(({ base64, ...r }) => r), identity, gaps: [], writes: 0, models: 0 }
+    const raw = new Map(originals.map(r => [r.path, Buffer.from(r.base64, 'base64')]))
+    let calls = 0
+    const run = (_bin, [_operator, output, source]) => {
+      calls++
+      const code = fs.readFileSync(source, 'utf8').split('\n').filter(line => line.startsWith('print(json.dumps(')).at(-1)
+      let value
+      if (code.includes('transport_plan(')) value = plan
+      else {
+        const literal = code.match(/json.loads\(("(?:\\.|[^"\\])*")\)/u)[1]
+        const request = JSON.parse(JSON.parse(literal))
+        assert.equal(request.anchors.length, 2)
+        assert.ok(request.verify_only || request.rows.reduce((n, r) => n + r.length, 0) <= BATCH_BYTES)
+        value = { identity, writes: 0, models: 0, verify_only: request.verify_only === true,
+          verified: [...new Set(request.rows.map(r => r.path))], chunks: request.verify_only ? [] : request.rows.map(r => {
+            const piece = raw.get(r.path).subarray(r.offset, r.offset + r.length)
+            return { ...r, chunk_sha256: sha(piece), base64: piece.toString('base64') }
+          }) }
+      }
+      fs.writeFileSync(output + '.json', JSON.stringify(value))
+      fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: 0, closedObserved: true }))
+      return { status: 0 }
+    }
+    const target = path.join(dir, 'snapshot.json')
+    const receipt = collectFormal({ bridgeExec: 'operator.mjs', target, request: { episode: 'ep69' }, run })
+    assert.ok(receipt.batches >= 3); assert.equal(calls, receipt.batches + 2)
+    assert.deepEqual(JSON.parse(fs.readFileSync(target)).files, originals)
+    assert.throws(() => collectFormal({ bridgeExec: 'operator.mjs', target, request: {}, run }), /OUTPUT_EXISTS/u)
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+})
+test('chunk plan hard limits and path safety fail before transport', () => {
+  const r = row('ep69/a.json', Buffer.from('a'))
+  for (const bad of [{ ...r, path: '../a.json' }, { ...r, bytes: 33 * 1024 * 1024 }, { ...r, bytes: -1 }, { ...r, sha256: 'bad' }]) assert.throws(() => chunkPlan([bad]), /SOURCE_PLAN_INVALID/u)
+  assert.throws(() => chunkPlan([r, r]), /SOURCE_PLAN_INVALID/u)
+  assert.throws(() => chunkPlan(Array.from({ length: 801 }, () => r)), /SOURCE_PLAN_COUNT/u)
+})
+test('same length corrupt chunks, wrong identity, missing and reordered chunks are rejected', () => {
+  const r = { ...row('ep69/a.json', Buffer.from('ab')), offset: 0, length: 2 }
+  const ok = { identity, writes: 0, models: 0, chunks: [{ ...r, chunk_sha256: sha(Buffer.from('ab')) }] }
+  for (const bad of [{ ...ok, chunks: [] }, { ...ok, writes: 1 }, { ...ok, identity: {} },
+    { ...ok, chunks: [{ ...ok.chunks[0], base64: Buffer.from('ac').toString('base64') }] },
+    { ...ok, chunks: [{ ...ok.chunks[0], offset: CHUNK_BYTES }] }]) assert.throws(() => assembleBatch([r], bad, new Map(), identity))
+})
