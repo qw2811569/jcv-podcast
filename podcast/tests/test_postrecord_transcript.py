@@ -415,7 +415,10 @@ globalThis.fetch=async(input,init={})=>{
             for n in range(64, 73)}}
         registry['episodes']['ep71']['status'] = 'in_production'
         (self.root / 'episode-registry.json').write_text(json.dumps(registry))
-        self.assertEqual(MODULE.selected_episodes(self.root, self.settings), ['ep65','ep66','ep69','ep70','ep72'])
+        registry['episodes']['ep66']['status'] = 'in_production'
+        registry['episodes']['ep72']['status'] = 'draft'
+        (self.root / 'episode-registry.json').write_text(json.dumps(registry))
+        self.assertEqual(MODULE.selected_episodes(self.root, self.settings), ['ep65','ep69','ep70','ep71'])
         self.settings['backfill'].append('ep67')
         with self.assertRaisesRegex(ValueError, 'SELECTION_INVALID'): MODULE.selected_episodes(self.root, self.settings)
 
@@ -426,22 +429,89 @@ globalThis.fetch=async(input,init={})=>{
         self.assertEqual(self.calls,0)
         self.assertFalse((self.root/'data/postrecord-jobs').exists())
 
-    def test_page_resolution_zero_or_multiple_blocks_admission_and_notifies(self):
-        for count in (0,2):
-            with mock.patch.object(MODULE,'resolve_page',side_effect=ValueError(f'POSTRECORD_PAGE_MATCHES_{count}')):
-                with self.assertRaisesRegex(ValueError,'PAGE_MATCHES_'):
-                    self.run_job()
+    def assert_resolution_blocks(self, reason):
+        with mock.patch.object(MODULE,'resolve_page',side_effect=ValueError(reason)) as resolver:
+            with self.assertRaisesRegex(ValueError,reason):
+                self.run_job()
             admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
-            self.assertEqual(admission['status'],'BLOCKED')
+            self.assertEqual((admission['status'], admission['attempts']), ('BLOCKED', 1))
             notify=mock.Mock()
             MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
             self.assertEqual(notify.call_args.args[2:4],('ep99','BLOCKED'))
+            self.assertEqual(resolver.call_count, 1)
         self.assertEqual(self.calls,0)
+
+    def test_page_resolution_zero_blocks_admission_and_notifies(self):
+        self.assert_resolution_blocks('POSTRECORD_PAGE_MATCHES_0')
+
+    def test_page_resolution_multiple_blocks_admission_and_notifies(self):
+        self.assert_resolution_blocks('POSTRECORD_PAGE_MATCHES_2')
+
+    def test_page_resolution_wrong_parent_blocks_immediately(self):
+        self.assert_resolution_blocks('POSTRECORD_PAGE_PARENT_MISMATCH')
+
+    def test_page_resolution_database_title_error_blocks_immediately(self):
+        self.assert_resolution_blocks('POSTRECORD_DATABASE_TITLE_INVALID')
+
+    def test_transient_resolver_failure_retries_next_tick_then_succeeds(self):
+        notify=mock.Mock()
+        with mock.patch.object(MODULE, 'resolve_page', side_effect=ValueError('POSTRECORD_BOUNDARY_FAILED')):
+            result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+        self.assertEqual(result[-1]['status'], 'RETRY_WAIT')
+        admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
+        self.assertEqual(admission['attempts'], 1)
+        self.assertFalse(any(call.args[3]=='BLOCKED' for call in notify.call_args_list))
+        result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
+        self.assertEqual(result[-1]['status'], 'NOTION_READBACK_VERIFIED')
+
+    def test_transient_resolver_exhaustion_survives_module_reload(self):
+        notify=mock.Mock()
+        for attempt in range(1, 4):
+            # A fresh controller reads the same durable admission file each tick.
+            SPEC.loader.exec_module(MODULE)
+            with mock.patch.object(MODULE, 'resolve_page', side_effect=ValueError('POSTRECORD_BOUNDARY_FAILED')) as resolve:
+                result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+                self.assertEqual(resolve.call_count, 1)
+            self.assertEqual(result[-1]['status'], 'BLOCKED' if attempt==3 else 'RETRY_WAIT')
+            admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
+            self.assertEqual(admission['attempts'], attempt)
+        with mock.patch.object(MODULE, 'resolve_page') as resolve:
+            MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+            resolve.assert_not_called()
+        self.assertEqual(notify.call_args.args[2:4], ('ep99','BLOCKED'))
+        self.assertIn('重試三次', notify.call_args.args[4])
+
+    def test_unknown_failure_after_resolve_before_state_exhausts(self):
+        original=MODULE.sha
+        def fail_contract(data):
+            if b'"rss_proof"' in data:
+                raise RuntimeError('transient pre-state failure')
+            return original(data)
+        notify=mock.Mock()
+        with mock.patch.object(MODULE,'sha',side_effect=fail_contract):
+            for attempt in range(1,4):
+                result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+                admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
+                self.assertEqual(admission['attempts'],attempt)
+                self.assertEqual(result[-1]['status'],'BLOCKED' if attempt==3 else 'RETRY_WAIT')
+        self.assertFalse((self.root/'data/postrecord-jobs/ep99/state.json').exists())
+        self.assertEqual(notify.call_args.args[2:4],('ep99','BLOCKED'))
+
+    def test_interrupted_resolver_attempts_are_not_reset(self):
+        with mock.patch.object(MODULE,'resolve_page',side_effect=KeyboardInterrupt('resolver interrupted')) as resolve:
+            for attempt in range(1,4):
+                with self.assertRaises(KeyboardInterrupt): self.run_job()
+                admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
+                self.assertEqual(admission['attempts'],attempt)
+            notify=mock.Mock()
+            MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+            self.assertEqual(resolve.call_count,3)
+            self.assertEqual(notify.call_args.args[2:4],('ep99','BLOCKED'))
 
     def test_recording_window_edges(self):
         from datetime import datetime
         for day in ('2026-11-04', '2026-11-06'):
-            for clock, blocked in [('15:29:59', False),('15:30:00',True),('21:59:59',True),('22:00:00',False)]:
+            for clock, blocked in [('12:50:00', False),('12:59:59',False),('13:00:00',True),('15:01:00',True),('21:59:59',True),('22:00:00',False)]:
                 self.assertEqual(MODULE.recording_window(datetime.fromisoformat(day+'T'+clock+'+08:00')), blocked)
         self.assertFalse(MODULE.recording_window(datetime.fromisoformat('2026-11-05T16:00:00+08:00')))
 
@@ -464,6 +534,50 @@ globalThis.fetch=async(input,init={})=>{
             notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
         self.assertEqual(result[-1]['status'], 'NOTION_READBACK_VERIFIED')
         self.assertEqual(notified,[('ep99','OVERDUE'),('ep99','NOTION_READBACK_VERIFIED')])
+
+    def test_system_notification_dedupes_by_taipei_date_only(self):
+        from datetime import datetime
+        send=mock.Mock(return_value={'action':'notified'})
+        for at in ('2026-11-05T15:59:00+00:00','2026-11-05T15:59:59+00:00','2026-11-05T16:00:00+00:00'):
+            now=datetime.fromisoformat(at)
+            MODULE.notify_event(self.root,self.settings,'系統','BLOCKED','原因',sender=send,now=now)
+            MODULE.notify_event(self.root,self.settings,'ep99','BLOCKED','原因',sender=send,now=now)
+        self.assertEqual(send.call_count, 3)
+
+    def test_backfill_never_sends_overdue_on_first_tick(self):
+        from datetime import datetime
+        registry={'episodes':{f'ep{n}':{'episode':n,'air_date':'2026-10-01','status':'published'} for n in (65,66,69)}}
+        (self.root/'episode-registry.json').write_text(json.dumps(registry))
+        items=b''.join(self.rss().split(b'<channel>')[1].split(b'</channel>')[0].replace(b'EP.99',f'EP.{n}'.encode()) for n in (65,66,69))
+        notify=mock.Mock()
+        with mock.patch.object(MODULE,'run_job',return_value={'episode':'ep65','status':'NOTION_READBACK_VERIFIED'}):
+            MODULE.run_tick(self.root,self.settings,b'<rss><channel>'+items+b'</channel></rss>',notifier=notify,now=datetime.fromisoformat('2026-11-06T00:00:00+00:00'))
+        self.assertEqual([call.args[3] for call in notify.call_args_list], ['NOTION_READBACK_VERIFIED'])
+
+    def test_in_production_rss_wait_and_date_errors(self):
+        from datetime import datetime
+        registry=json.loads((self.root/'episode-registry.json').read_bytes())
+        registry['episodes']['ep99']['status']='in_production'
+        (self.root/'episode-registry.json').write_text(json.dumps(registry))
+        now=datetime.fromisoformat('2026-11-06T00:00:00+00:00')
+        for feed, alert in ((self.rss().replace(b'EP.99',b'EP.98'),False),
+            (self.rss().replace(b'Sun, 01 Nov 2026 12:00:00',b'Fri, 06 Nov 2026 01:00:00'),False),
+            (self.rss().replace(b'Sun, 01 Nov 2026 12:00:00',b'Sat, 31 Oct 2026 12:00:00'),True),
+            (self.rss().replace(b'Sun, 01 Nov 2026 12:00:00',b'Sun, 08 Nov 2026 12:00:00'),True)):
+            notify=mock.Mock()
+            with mock.patch.object(MODULE,'run_job') as job:
+                result=MODULE.run_tick(self.root,self.settings,feed,now=now,notifier=notify)
+                job.assert_not_called()
+            self.assertEqual(result[0]['status'],'WAITING_RSS_PROOF')
+            self.assertEqual(notify.call_count, int(alert))
+        with mock.patch.object(MODULE,'run_job',return_value={'episode':'ep99','status':'NOTION_READBACK_VERIFIED'}) as job:
+            MODULE.run_tick(self.root,self.settings,self.rss(),now=now,notifier=mock.Mock())
+            job.assert_called_once()
+
+    def test_published_missing_rss_still_alerts(self):
+        notify=mock.Mock()
+        MODULE.run_tick(self.root,self.settings,self.rss().replace(b'EP.99',b'EP.98'),notifier=notify)
+        self.assertEqual(notify.call_args.args[2:4], ('ep99','RSS_PROOF_FAILED'))
 
     def test_pinned_runtime_requires_new_worker_and_model_bytes(self):
         repo = Path(self.temp.name) / 'runtime'

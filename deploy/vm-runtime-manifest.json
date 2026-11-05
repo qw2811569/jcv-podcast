@@ -43,7 +43,7 @@
     },
     {
       "path": "deploy/systemd-user-formal/jcv-podcast-postrecord.timer",
-      "sha256": "3740c4bb6e5b7ce48b7c174a84799d514a14091511849bb24d01a296b013093c"
+      "sha256": "0ebe86606f2f04492ab49a556cb92aeac8d75c9b00d5b1b0f322b1eda2deb288"
     },
     {
       "path": "deploy/systemd-user-formal/jcv-podcast-recording-preflight.timer",
@@ -223,7 +223,7 @@
     },
     {
       "path": "podcast/tools/asr-fixes.json",
-      "sha256": "0e7786371332f20088c50af90f06064443bf7c6916bbd843893ab972ad87d40b"
+      "sha256": "f9837b11192bbbd049b7f3be4f2f46faae0412cf47b83c50d36f7741e1cc9eee"
     },
     {
       "path": "podcast/tools/audience-brief.template.json",
@@ -1619,7 +1619,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
-      "sha256": "4f27b024b04a61b7d09fc71faf5aeb887c1861fdc1021fa7aa250a64872f2f27"
+      "sha256": "572f1779787bb5b48789c656d91839a8cbf2ca071c6b68f8b2a8229879939b5b"
     },
     {
       "path": "podcast/tools/run-research-mainline-job.mjs",

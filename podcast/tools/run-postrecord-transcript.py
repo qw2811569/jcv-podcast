@@ -167,14 +167,15 @@ def selected_episodes(root, settings):
     registry = json.loads((root / 'episode-registry.json').read_bytes())['episodes']
     return sorted((ep for ep, entry in registry.items()
         if re.fullmatch(r'ep[1-9]\d*', ep) and ep not in EXCLUDED_EPISODES
-        and entry.get('episode') == int(ep[2:]) and entry.get('status') == 'published'
-        and (int(ep[2:]) >= settings['first_auto_episode'] or ep in settings.get('backfill', []))),
+        and entry.get('episode') == int(ep[2:])
+        and ((int(ep[2:]) >= settings['first_auto_episode'] and entry.get('status') in ('published', 'in_production'))
+            or (ep in settings.get('backfill', []) and entry.get('status') == 'published'))),
         key=lambda ep: int(ep[2:]))
 
 
 def recording_window(now=None):
     local = (now or datetime.now(timezone.utc)).astimezone(TAIPEI)
-    return local.weekday() in (2, 4) and 15 * 60 + 30 <= local.hour * 60 + local.minute < 22 * 60
+    return local.weekday() in (2, 4) and 13 * 60 <= local.hour * 60 + local.minute < 22 * 60
 
 
 def resolve_page(root, episode, settings, fd):
@@ -191,11 +192,14 @@ def resolve_page(root, episode, settings, fd):
     return binding
 
 
-def notify_event(root, settings, episode, status, reason='', *, sender=None):
-    # A permanent receipt per episode/status, protected independently of the job.
+def notify_event(root, settings, episode, status, reason='', *, sender=None, now=None):
+    # Episode receipts are permanent; system incidents get one receipt per Taipei day.
     directory = safe_path(root, 'data/postrecord-notifications')
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-    key = sha(encoded([episode, status]))
+    identity = [episode, status]
+    if episode == '系統':
+        identity.append((now or datetime.now(timezone.utc)).astimezone(TAIPEI).date().isoformat())
+    key = sha(encoded(identity))
     fd = os.open(safe_path(directory, key + '.lock'), os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
@@ -334,13 +338,34 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None,
             return prior
         if prior and prior.get('status') == 'BLOCKED' and not resume_interrupted:
             raise ValueError('POSTRECORD_HELD')
+        admission_file = safe_path(job, 'admission.json')
+        admission = json.loads(admission_file.read_bytes()) if admission_file.exists() else {}
+        failures = admission.get('attempts', 0)
+        if failures >= MAX_ATTEMPTS and admission.get('status') != 'BLOCKED':
+            admission.update(status='BLOCKED', hold_reason='RETRY_EXHAUSTED', held_at=stamp())
+            durable_json(admission_file, admission)
+        if admission.get('status') == 'BLOCKED':
+            raise ValueError('POSTRECORD_HELD')
+        # Reserve an attempt before network IO: an interrupted resolver consumes it.
+        durable_json(admission_file, {'episode': episode, 'status': 'running',
+            'attempts': failures + 1, 'started_at': stamp()})
         try:
             binding = resolve_page(root, episode, settings, fd)
-        except Exception:
-            blocked = prior or {'episode': episode}
-            blocked.update(status='BLOCKED', hold_reason='PAGE_RESOLUTION_FAILED', held_at=stamp())
-            durable_json(state_file if prior else safe_path(job, 'admission.json'), blocked)
+        except Exception as error:
+            reason = str(error) if isinstance(error, ValueError) else ''
+            deterministic = bool(re.fullmatch(
+                r'POSTRECORD_(?:PAGE_MATCHES_\d+|PAGE_PARENT_MISMATCH|PAGE_ID_INVALID|DATABASE_[A-Z_]+|TITLE_[A-Z_]+)|EXACT_NOTION_PAGE_BINDING_REQUIRED', reason))
+            blocked = {'episode': episode, 'attempts': failures + 1,
+                'status': 'BLOCKED' if deterministic or failures + 1 >= MAX_ATTEMPTS else 'RETRY_WAIT',
+                'hold_reason': 'PAGE_RESOLUTION_FAILED' if deterministic else ('RETRY_EXHAUSTED' if failures + 1 >= MAX_ATTEMPTS else 'STAGE_FAILED'),
+                'held_at': stamp()}
+            durable_json(admission_file, blocked)
+            if prior:
+                prior.update(status=blocked['status'], hold_reason=blocked['hold_reason'])
+                durable_json(state_file, prior)
             raise
+        durable_json(admission_file, {'episode': episode, 'status': 'RESOLVED',
+            'attempts': failures, 'resolved_at': stamp()})
         contract = {'episode': episode, 'page': binding, 'rss_proof': evidence['proof'],
             'sources': sources, 'episode_inputs': inputs,
             'settings_sha256': sha(encoded(settings))}
@@ -537,6 +562,7 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None,
 def run_tick(root, settings, rss_bytes, *, now=None, notifier=notify_event, **options):
     results = []
     due = []
+    registry = json.loads((root / 'episode-registry.json').read_bytes())['episodes']
     for episode in selected_episodes(root, settings):
         job = safe_path(root, f'data/postrecord-jobs/{episode}')
         state_file = safe_path(job, 'state.json')
@@ -550,19 +576,34 @@ def run_tick(root, settings, rss_bytes, *, now=None, notifier=notify_event, **op
             notifier(root, settings, episode, 'BLOCKED', alert_reason(state or admission))
             continue
         try:
-            proof = rss_module(root).prove(root, rss_bytes, episode, now=now)
+            rss = rss_module(root)
+            if registry[episode]['status'] == 'in_production':
+                items = [item for item in rss.rss_items(rss_bytes)
+                    if (item.findtext('title') or '').strip().startswith(f'EP.{episode[2:]}｜')]
+                if not items:
+                    results.append({'episode': episode, 'status': 'WAITING_RSS_PROOF'})
+                    continue
+                if len(items) == 1:
+                    published, evidence = rss.evidence_for(items[0], episode)
+                    rss.check_dates(published, evidence, registry[episode], episode, now or datetime.now(timezone.utc))
+                    if published > (now or datetime.now(timezone.utc)):
+                        results.append({'episode': episode, 'status': 'WAITING_RSS_PROOF'})
+                        continue
+            proof = rss.prove(root, rss_bytes, episode, now=now)
         except ValueError:
             # Missing RSS remains pending; a published registry still needs exact RSS.
             notifier(root, settings, episode, 'RSS_PROOF_FAILED', '上架資料與節目登記不一致')
             results.append({'episode': episode, 'status': 'WAITING_RSS_PROOF'})
             continue
         published = datetime.fromisoformat(proof['proof']['pub_date_utc'])
-        if ((now or datetime.now(timezone.utc)) - published).total_seconds() > 12 * 3600:
+        if int(episode[2:]) >= settings['first_auto_episode'] and ((now or datetime.now(timezone.utc)) - published).total_seconds() > 12 * 3600:
             notifier(root, settings, episode, 'OVERDUE', '上架超過十二小時仍未進 Notion')
         due.append(episode)
     if recording_window(now):
         return results + [{'status': 'RECORDING_WINDOW'}]
     for episode in due:
+        admission_file = safe_path(root, f'data/postrecord-jobs/{episode}/admission.json')
+        before_admission = admission_file.read_bytes() if admission_file.exists() else None
         try:
             result = run_job(root, episode, settings, rss_bytes=rss_bytes, **options)
         except Exception:
@@ -570,8 +611,15 @@ def run_tick(root, settings, rss_bytes, *, now=None, notifier=notify_event, **op
             state_file = safe_path(job, 'state.json')
             state = json.loads(state_file.read_bytes()) if state_file.exists() else {}
             if not state:
-                state = {'episode': episode, 'status': 'BLOCKED', 'hold_reason': 'PAGE_RESOLUTION_FAILED'}
-                durable_json(job / 'admission.json', state)
+                admission_file = safe_path(job, 'admission.json')
+                state = json.loads(admission_file.read_bytes()) if admission_file.exists() else {}
+                if not state or state.get('status') == 'RESOLVED' or admission_file.read_bytes() == before_admission:
+                    # Unknown preflight failures are retryable, with a durable budget.
+                    attempts = state.get('attempts', 0) + 1
+                    state = {'episode': episode, 'attempts': attempts,
+                        'status': 'BLOCKED' if attempts >= MAX_ATTEMPTS else 'RETRY_WAIT',
+                        'hold_reason': 'RETRY_EXHAUSTED' if attempts >= MAX_ATTEMPTS else 'STAGE_FAILED'}
+                    durable_json(admission_file, state)
             if state.get('status') == 'BLOCKED':
                 notifier(root, settings, episode, 'BLOCKED', alert_reason(state))
             results.append({'episode': episode, 'status': state.get('status', 'BLOCKED')})
