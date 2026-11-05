@@ -99,7 +99,7 @@ test('production-vm mode runs on the writer host only, with its own config pin',
 test('formal systemd units cover every lane, point each timer at its own service and never self-expire', () => {
   const dir = path.join(import.meta.dirname, '../../deploy/systemd-user-formal')
   const names = fs.readdirSync(dir).sort()
-  assert.deepEqual(names, ['jcv-podcast@.service', 'jcv-podcast-lane-health.service', 'jcv-podcast-lane-health.timer', 'jcv-podcast-drive-receive.service', 'jcv-podcast-drive-receive.timer', ...Object.keys(lanes).map(lane => `jcv-podcast-${lane}.timer`)].sort())
+  assert.deepEqual(names, ['jcv-podcast@.service', 'jcv-podcast-lane-health.service', 'jcv-podcast-lane-health.timer', 'jcv-podcast-drive-receive.service', 'jcv-podcast-drive-receive.timer', 'jcv-podcast-postrecord.service', 'jcv-podcast-postrecord.timer', ...Object.keys(lanes).map(lane => `jcv-podcast-${lane}.timer`)].sort())
   const service = fs.readFileSync(path.join(dir, 'jcv-podcast@.service'), 'utf8')
   assert.match(service, /ExecStart=\S+\/node \S+\/podcast\/tools\/run-temporary-vm-lane\.mjs --mode production-vm %i/u)
   for (const lane of Object.keys(lanes)) {
@@ -112,6 +112,14 @@ test('formal systemd units cover every lane, point each timer at its own service
   assert.match(receiveTimer, /^Unit=jcv-podcast-drive-receive\.service$/mu)
   assert.match(receiveTimer, /^OnCalendar=/mu)
   assert.doesNotMatch(receiveTimer, /today|20\d\d-\d\d-\d\d/u)
+  const postrecordTimer = fs.readFileSync(path.join(dir, 'jcv-podcast-postrecord.timer'), 'utf8')
+  assert.match(postrecordTimer, /^Unit=jcv-podcast-postrecord\.service$/mu)
+  assert.match(postrecordTimer, /^Persistent=false$/mu)
+  const postrecordService = fs.readFileSync(path.join(dir, 'jcv-podcast-postrecord.service'), 'utf8')
+  assert.match(postrecordService, /ExecStart=\/usr\/bin\/python3 \S+\/run-postrecord-transcript\.py --tick/u)
+  for (const directive of ['Type=oneshot', 'TimeoutStartSec=7500', 'KillMode=control-group', 'Nice=10', 'CPUQuota=400%', 'MemoryMax=8G']) {
+    assert.ok(postrecordService.split('\n').includes(directive), directive)
+  }
   assert.equal(names.some(name => name.includes('expire')), false)
 })
 

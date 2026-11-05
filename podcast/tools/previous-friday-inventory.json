@@ -258,7 +258,8 @@
     "tools/wait-drive-session.py": "以傳入播出日與 slot 驗等待窗並呼叫既有 raw reader，不自行選前週五",
     "tools/wait-drive-session.test.py": "具名測試／fixture 的 registry 或本集日期輸入；只產隔離原料／反例，不作正式前集查找",
     "tools/check-cowork-staged.mjs": "讀本集 registry 日期與主筆權威，驗 staged 成品，不查找前集",
-    "tools/lib/drive-session/formal-reader.test.py": "collector 回歸測試：只建 registry／previous_published_episode fixture 並呼叫 collect 驗原件綁定，不自行選上一個週五"
+    "tools/lib/drive-session/formal-reader.test.py": "collector 回歸測試：只建 registry／previous_published_episode fixture 並呼叫 collect 驗原件綁定，不自行選上一個週五",
+    "tools/run-postrecord-transcript.py": "只以 episode-registry.json 的本集 episode／status 篩選 published，套用 EP70 起點與明列 backfill，再驗本集 RSS；不查找上一個週五或任何前集。"
   },
   "no_registry_fields": [
     "tools/amend-friday-copy.mjs",
@@ -563,6 +564,7 @@
     "tools/podcast-notify-recovery.mjs",
     "tools/podcast-ops-status.mjs",
     "tools/podcast-release-trigger.sh",
+    "tools/postrecord-boundary.mjs",
     "tools/prepare-ep58-friday-release.mjs",
     "tools/prepare-ep62-copy-cleanup.mjs",
     "tools/prepare-ep62-reselection.mjs",
@@ -585,7 +587,6 @@
     "tools/review-error-ledger.mjs",
     "tools/roster-table.mjs",
     "tools/run-negative-fixtures.mjs",
-    "tools/run-postrecord-transcript.py",
     "tools/run-research-mainline-job.mjs",
     "tools/run-research-mainline-preflight.mjs",
     "tools/runtime-manifest.test.py",

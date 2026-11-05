@@ -1,0 +1,14 @@
+[Unit]
+Description=Podcast postrecord every ten minutes outside recording hours
+
+[Timer]
+Unit=jcv-podcast-postrecord.service
+OnCalendar=Mon,Tue,Thu,Sat,Sun *-*-* *:00/10:00 Asia/Taipei
+OnCalendar=Wed,Fri *-*-* 00..12:00/10:00 Asia/Taipei
+OnCalendar=Wed,Fri *-*-* 22..23:00/10:00 Asia/Taipei
+AccuracySec=1s
+RandomizedDelaySec=0
+Persistent=false
+
+[Install]
+WantedBy=timers.target
