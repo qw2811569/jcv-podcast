@@ -1619,7 +1619,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
-      "sha256": "fd51bf1735b2d62f8b80792033ada3b32316657260bb9bdc9099e87354d8a549"
+      "sha256": "4f27b024b04a61b7d09fc71faf5aeb887c1861fdc1021fa7aa250a64872f2f27"
     },
     {
       "path": "podcast/tools/run-research-mainline-job.mjs",

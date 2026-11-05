@@ -32,7 +32,7 @@ registry 必須是 `published`，且 RSS 以 `EP.<N>｜` exact 前綴唯一比�
 
 ## 狀態與 append 保護
 
-任務留在 `podcast/data/postrecord-jobs/<ep>/<generation>/`，同集 native flock 排他，lock inode 不刪。直接 Python／Node child 繼承 lock fd。每 stage 開始／結束 fsync，download／ASR／build／notion 各最多三次，耗盡 BLOCKED；成功 stage 不重跑。來源／設定／原集 corrections 或已成功產物漂移皆停，不換 generation 歸零。build 僅寫隔離 root，原集 transcript、authority、本人修訂均保留。
+任務留在 `podcast/data/postrecord-jobs/<ep>/<generation>/`，同集 native flock 排他，lock inode 不刪。直接 Python／Node child 繼承 lock fd。每 stage 開始／結束 fsync，download／ASR／build／notion 各最多三次，耗盡 BLOCKED；Notion 前綴／不同逐字稿／不明頁尾等 APPEND guard 拒絕則立即 BLOCKED 並通知，不等三次。成功 stage 不重跑。來源／設定／原集 corrections 或已成功產物漂移皆停，不換 generation 歸零。build 僅寫隔離 root，原集 transcript、authority、本人修訂均保留。
 
 build 另產 `source-narration.txt` 與逐行來源 audit，沿 EP67／68 原流程只移除已識別的 heading／blockquote metadata，時間碼旁白逐字保留；不拿含 ASR metadata 的完整 Markdown 當同步工具的原始旁白輸入。未知正文行會拒絕，不改同步工具的旁白數／抽樣門。
 

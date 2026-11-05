@@ -371,6 +371,31 @@ globalThis.fetch=async(input,init={})=>{
         self.assertEqual(self.calls, 1)
         with self.assertRaisesRegex(ValueError, 'POSTRECORD_HELD'): self.run_job()
 
+    def assert_notion_guard_blocks_immediately(self, reason):
+        def fail(argv,*args,**kwargs):
+            if any(str(a).endswith('sync-transcript-to-notion.mjs') for a in argv):
+                raise ValueError(reason)
+            return self.boundary(argv,*args,**kwargs)
+        with mock.patch.object(MODULE,'run_command',side_effect=fail):
+            with self.assertRaisesRegex(ValueError,reason): self.run_job()
+        state=json.loads((self.root/'data/postrecord-jobs/ep99/state.json').read_bytes())
+        self.assertEqual(state['status'],'BLOCKED')
+        self.assertEqual(state['stages']['notion']['attempts'],1)
+        notifier=mock.Mock()
+        MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notifier)
+        self.assertEqual(notifier.call_args.args[2:4],('ep99','BLOCKED'))
+        self.assertIn('Notion 頁尾或原稿已變動',notifier.call_args.args[4])
+        with self.assertRaisesRegex(ValueError,'POSTRECORD_HELD'): self.run_job()
+
+    def test_notion_prefix_drift_notifies_on_first_attempt(self):
+        self.assert_notion_guard_blocks_immediately('APPEND_PREFIX_CHANGED')
+
+    def test_notion_different_transcript_notifies_on_first_attempt(self):
+        self.assert_notion_guard_blocks_immediately('APPEND_DIFFERENT_TRANSCRIPT')
+
+    def test_notion_unknown_tail_notifies_on_first_attempt(self):
+        self.assert_notion_guard_blocks_immediately('APPEND_UNKNOWN_TAIL')
+
     def test_notion_apply_lost_response_recovers_from_synced_without_reappend(self):
         calls = 0
         def lose(argv, *args, **kwargs):

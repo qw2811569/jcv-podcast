@@ -401,7 +401,7 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None,
                 record.update(status='failed', ended_at=stamp(), error=type(error).__name__)
                 reason = str(error).split(':')[0]
                 state['hold_reason'] = reason if re.fullmatch(r'(?:APPEND_[A-Z_]+|SOURCE_CHANGED)', reason) else ('RETRY_EXHAUSTED' if attempt >= MAX_ATTEMPTS else 'STAGE_FAILED')
-                state['status'] = 'BLOCKED' if attempt >= MAX_ATTEMPTS or str(error).startswith('SOURCE_CHANGED') else 'RETRY_WAIT'
+                state['status'] = 'BLOCKED' if attempt >= MAX_ATTEMPTS or reason.startswith(('SOURCE_CHANGED', 'APPEND_')) else 'RETRY_WAIT'
                 durable_json(state_file, state)
                 raise
             durable_json(state_file, state)
