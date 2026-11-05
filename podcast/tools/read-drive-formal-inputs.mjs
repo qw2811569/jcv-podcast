@@ -55,10 +55,11 @@ export function assembleBatch(expected, result, buffers, identity) {
     raw.copy(value.raw, row.offset); value.offset += raw.length
   }
 }
-export function collectFormal({ bridgeExec, target, request, run = spawnSync }) {
+export function collectFormal({ bridgeExec, target, request, run = spawnSync, timeoutMs = COLLECTION_TIMEOUT_MS }) {
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > COLLECTION_TIMEOUT_MS) throw Error('INVALID_COLLECTION_TIMEOUT')
   if (!target.endsWith('.json')) throw Error('OUTPUT_MUST_END_JSON')
   const stem = target.slice(0, -5)
-  if (fs.existsSync(target) || fs.existsSync(stem + '-transport.json') || fs.existsSync(stem + '-plan.json')) throw Error('OUTPUT_EXISTS')
+  if (fs.existsSync(target) || fs.existsSync(stem + '-transport.json') || fs.existsSync(stem + '-plan.json') || fs.existsSync(stem + '-error.json')) throw Error('OUTPUT_EXISTS')
   fs.mkdirSync(path.dirname(target), { recursive: true })
   const started = Date.now()
   const reader = fs.readFileSync(new URL('./lib/drive-session/formal-reader.py', import.meta.url), 'utf8')
@@ -67,7 +68,7 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync }) 
   function remote(label, code) {
     const source = stem + '-' + label + '.reader.py', output = stem + '-' + label
     fs.writeFileSync(source, reader + '\n' + publicationReader + '\n' + code + '\n', { flag: 'wx', mode: 0o600 })
-    const remaining = COLLECTION_TIMEOUT_MS - (Date.now() - started)
+    const remaining = timeoutMs - (Date.now() - started)
     if (remaining <= 0) throw Error('SOURCE_COLLECTION_TIMEOUT')
     const result = run(process.execPath, [path.resolve(bridgeExec), output, source], {
       encoding: 'utf8', timeout: Math.min(195000, remaining), maxBuffer: 1024 * 1024,
@@ -76,9 +77,13 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync }) 
     const receipt = JSON.parse(fs.readFileSync(output + '-transport.json'))
     receipts.push(receipt)
     if (receipt.exitCode !== 0 || !receipt.closedObserved) {
-      // Preserve the established upstream initialization witness at the outer path.
-      fs.copyFileSync(output + '.json', target)
-      fs.copyFileSync(output + '-transport.json', stem + '-transport.json')
+      // Failed/partial output stays at its isolated per-stage path, never at target.
+      const gap = `REGISTRY_TARGET_MISSING: ${request.air_date} ${request.slot}; waiting for upstream episode initialization`
+      const upstream = label === 'plan' && receipt.closedObserved === true && receipt.exitCode === 1
+        && fs.readFileSync(output + '.json', 'utf8').split('\n').includes('ValueError: ' + gap)
+      fs.writeFileSync(stem + '-error.json', JSON.stringify({ stage: label, closedObserved: receipt.closedObserved,
+        exitCode: receipt.exitCode, upstream_gap: upstream ? gap : null, isolated_output: output + '.json',
+        isolated_transport: output + '-transport.json' }) + '\n', { flag: 'wx', mode: 0o600 })
       throw Error('FORMAL_READER_FAILED: ' + label)
     }
     if (fs.statSync(output + '.json').size > 18 * 1024 * 1024) throw Error('SOURCE_TRANSPORT_BYTES_LIMIT')
@@ -117,9 +122,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { values } = parseArgs({ options: {
     'bridge-exec': { type: 'string' }, out: { type: 'string' }, episode: { type: 'string', default: 'auto' },
     'air-date': { type: 'string' }, slot: { type: 'string' }, historical: { type: 'boolean', default: false },
+    'timeout-ms': { type: 'string' },
   } })
   if (!values['bridge-exec'] || !values.out || !/^\d{4}-\d{2}-\d{2}$/.test(values['air-date'] ?? '') || !['wed', 'fri'].includes(values.slot)) throw Error('Require --bridge-exec --out --air-date YYYY-MM-DD --slot wed|fri [--episode epN]')
-  console.log(JSON.stringify(collectFormal({ bridgeExec: values['bridge-exec'], target: path.resolve(values.out), request: {
+  console.log(JSON.stringify(collectFormal({ bridgeExec: values['bridge-exec'], target: path.resolve(values.out), timeoutMs: values['timeout-ms'] === undefined ? COLLECTION_TIMEOUT_MS : Number(values['timeout-ms']), request: {
     episode: values.episode, air_date: values['air-date'], slot: values.slot, require_active: !values.historical,
   } })))
 }

@@ -4,17 +4,17 @@
 
 ## 收料與完整性
 
-`read-drive-formal-inputs.mjs` 沿既有 Bridge operator 將 reader 送往正式機，只執行 Python 唯讀。首次執行既有 collector 固定 paths／bytes／完整 SHA，原件 bytes 留在正式程序內，回傳去除 base64 的計畫及原有 optional IG bindings。後續每個 chunk 上限 2 MiB，每批原始 bytes 上限 12 MiB、100 chunks；Bridge 輸出另有 18 MiB 硬上限。每批前後核 metadata 身分、registry／research brief anchors 與每個來源完整 SHA；全批完成後再核全部來源，最後在開發機依 offset 重組並核完整 SHA／bytes。任何一步失敗都不產生成功 snapshot。已讀到的失敗計畫、chunks 與 transport 收據保留，不盲重試。
+`read-drive-formal-inputs.mjs` 沿既有 Bridge operator 將 reader 送往正式機，只執行 Python 唯讀。首次執行既有 collector 固定 paths／bytes／完整 SHA，原件 bytes 留在正式程序內，回傳去除 base64 的計畫及原有 optional IG bindings。後續每個 chunk 上限 2 MiB，每批原始 bytes 上限 12 MiB、100 chunks；Bridge 輸出另有 18 MiB 硬上限。每批前後核 metadata 身分、registry／research brief anchors 與每個來源完整 SHA；全批完成後再核全部來源，最後在開發機依 offset 重組並核完整 SHA／bytes。任何一步失敗都不建立最終 snapshot 路徑；原錯誤／部分 bytes 留在 `-plan.json`／`-batch-N.json`，另外寫不含 base64 的 `-error.json` witness。wait 只認 plan 階段 closed/exit1 的精確 REGISTRY_TARGET_MISSING，不從錯誤 snapshot 取資料。已讀到的失敗計畫、chunks 與 transport 收據保留，不盲重試。
 
-研究原件硬上限為每檔 32 MiB／總計 128 MiB；卡料維持每檔 32 MiB／總計 96 MiB；合計最多 800 份。必要原件超限用 `SOURCE_CAPACITY_EXCEEDED: <path>` 失敗；缺件、symlink、引用 bytes/SHA 不合、跨批漂移各有具名錯誤。原 `SOURCE_CHANGED_DURING_READ`、selected transcript／registry／producer brief 綁定保留。逐字稿另外收取 selection 綁定的 transcript receipt 與該 receipt 的同集 JSON `episode_inputs`；不讀音檔、不執行 ASR、不抓全部歷史目錄。
+研究原件硬上限為每檔 32 MiB／總計 128 MiB；卡料維持每檔 32 MiB／總計 96 MiB；合計最多 800 份。先收 research brief 的 required_inputs 及選定實錄／其綁定收據，再收 supplements、glob 與 brief context，避免 optional 搶走必要原件預算。optional 超限保留 `<path>:capacity` gap 並繼續，必要原件超限用 `SOURCE_CAPACITY_EXCEEDED: <path>` 失敗；缺件、symlink、引用 bytes/SHA 不合、跨批漂移各有具名錯誤。原 `SOURCE_CHANGED_DURING_READ`、selected transcript／registry／producer brief 綁定保留。逐字稿另外收取 selection 綁定的 transcript receipt 與該 receipt 的同集 JSON `episode_inputs`；不讀音檔、不執行 ASR、不抓全部歷史目錄。
 
-整次 collection 上限 900 秒；wait 的子程序邊界配合為 915 秒。週三 15:35–16:30、週五 18:40–19:35 的既有絕對截止與跨截止處理未改；未知 transport 結果仍 STOP。這是分批 transport 的執行邊界，沒有延長 slot 或改 timer。
+整次 collection 最長 900 秒，但自然 slot 的 collector timeout 取 min(915 秒, cutoff-now)，同時將剩餘毫秒傳給 Node 的整輪 budget；19:35(Fri)／16:30(Wed) 不再啟動正式讀取。截止時若已有本次同集完整 snapshot，只用它完成既有本地 partial readiness（最長 30 秒）；沒有就停止，不以舊集／錯誤／未完成 snapshot 續包。未知 transport timeout 仍 STOP，不重送。timer 與 cutoff 未改。
 
 ## Drive 完整列舉
 
 2026-11-05(Thu) 實際 connector schema 的 `google_drive.list_folder` 僅接受 `url/top_k`，沒有 cursor。不能假造 `page_token`，也不能以 `search(item_type=document)` 冒充包含圖片、字型及 JSON 的整個 folder。因此本修復採有界擴列：100 → 200 → 400 → 800 → 1600。滿額頁只用來決定下一次掃描，不給任何上傳／更新／reuse 當完整清單；下次須包含前次全部 ID，且有進展，禁止重複 ID。
 
-最後一輪必須小於請求上限、無 partial／truncated／incomplete／has_more／next token 等旗標，`complete` 若出現只能是 true。滿 1600、provider 默默限制在 100、ID 消失、錯誤／未知回覆都停止。這是實際介面可用的擴列，不宣稱 cursor 分頁。uploader 的既有 brief 由 `drive-cycle.py` 附加同一契約；事件 verifier 只接受同樣的序列，未完成擴列前禁止任何其他工具動作。既有同父同名唯一、原件 immutable、規則／routing note／唯一 packet 的既有同 ID 更新與 packet 最後讀回規則全部保留；不刪檔。
+最後一輪必須小於請求上限、無 partial／truncated／incomplete／has_more／next token 等旗標，`complete` 若出現只能是 true。滿 1600、provider 默默限制在 100、ID 消失、錯誤／未知回覆都停止。exact-N=100/200/400/800 folders 也會因下次掃描無進展而保守停止，這是已知介面限制；安裝前須讀回 inbox 與本票 target folders 的實際筆數，遇到這些 exact-N 要明列。這是實際介面可用的擴列，不宣稱 cursor 分頁。uploader 的既有 brief 由 `drive-cycle.py` 附加同一契約；事件 verifier 只接受同樣的序列，未完成擴列前禁止任何其他工具動作。既有同父同名唯一、原件 immutable、規則／routing note／唯一 packet 的既有同 ID 更新與 packet 最後讀回規則全部保留；不刪檔。
 
 真實 inbox `1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ` 唯讀 `top_k=200` 回傳 155 筆（沒有完整性旗標），原結果在 `drive-inbox-readonly.json`。native adapter 的 100→200 執行結果另存 `native-listing.json`。144 份新原件 upload→metadata→raw readback→packet 的正例與缺最後一份 readback 的負例為離線 fixture，不是 live 上傳證據。本票 live Drive writes=0；未碰測試 inbox。
 
@@ -28,7 +28,13 @@
 
 族群榜 producer 使用數字 `episode=69`，原 checker 只接受 `ep69`，確為型別誤報。現在只接受同集的整數或 canonical `epN`，其他集與非 canonical 字串仍拒絕。EP69 另有真實日期差異：sector board `as_of=2026-11-04(Wed)`，已核週三對帳與 research `data_as_of=2026-11-03(Tue)`，所以以該 data date 建包時的 same-period gap 仍保留，不能因修 episode 誤報一起消掉。
 
-容量讀回實測 92.307 秒，低於現有 3300 秒等待窗；完整唯讀預演（含 builder／原件比較／列舉）的耗時與輸出 SHA 記 `rehearsal-timing.json`。這不證明未執行的 live uploader 或尚未出現的 EP70 原料能在 19:35 前完成。live 上傳時間、模型 token／費用無資料時為 unknown，不能拿 fixture 耗時代入。
+R1 容量讀回實測 92.307 秒、整輪唯讀 100.425 秒；R2 重跑結果另記收據，不能把 reader 耗時當上傳耗時。完整唯讀預演（含 builder／原件比較／列舉）的耗時與輸出 SHA 記 `rehearsal-timing.json`。這不證明未執行的 live uploader 或尚未出現的 EP70 原料能在 19:35 前完成。live 上傳時間、模型 token／費用無資料時為 unknown，不能拿 fixture 耗時代入。
+
+已由 11/4 真實原始收據計算 `historical-upload-timing.json`：144 份研究 75,734,210B，完成時間 2026-11-04(Wed) 17:39:53.443 → 17:48:27.084，跨度 513.641 秒，143 個完成間隔平均 3.592 秒。31 份卡料 33,410,295B 最早完成為 17:23:13.653；最後 packet exact readback 17:53:11.277，整個可觀察 envelope 為 1797.624 秒（29 分 57.624 秒）。這不是完整首次 call 起算：readback batch 只沿用 upload at，無獨立讀回起訖；人工作業及模型停頓也混在 envelope。
+
+僅在「EP70 也是 175 份 raw originals、API／模型情況與該日相似」的參考情境，用上述 envelope 加 R1 唯讀 100.425 秒，為 1898.049 秒（31 分 38 秒），18:40 起約在 2026-11-06(Fri) 19:11:38；不是上界或完成保證。EP70 原件數／大小、實際上傳及 raw-readback rate、模型等待未量到，**expected Friday total=unknown，尚未證明可在 19:35 前全交付**。原 uploader 每模型 5400 秒及僅 pre-execution capacity 可換模型的規則未改。
+
+EP70 正常由週四 18:30 postclose 的 ensure-production-episode.mjs --write 建立（Claude 6648518686 查證）；今天早上的缺 registry 是預期狀態，不能當作明日必失敗或已可用。依 r2 於 2026-11-05(Thu) 18:45 後再經既有 operator 唯讀預演，寫 EP70_CHECK；若仍無登記，立即寫 STOPPED reason=EP70_REGISTRY_MISSING_AFTER_POSTCLOSE，不等到明天。
 
 ## Runtime manifest patch 與驗收
 

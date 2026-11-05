@@ -139,4 +139,23 @@ class AdapterTests(unittest.TestCase):
         for value in [{'files':rows+[{'id':'new'}],'truncated':True}, {'files':rows[:-1]+[{'id':'new'}]}]:
             with self.assertRaises(ValueError): m.listing_scan(value,200,(100,rows))
 
+class ListingNegativeTests(unittest.TestCase):
+    def test_duplicate_ids_reject_even_below_limit(self):
+        m=load()
+        with self.assertRaisesRegex(ValueError,'LIST_INVALID_OR_DUPLICATE_IDS'):
+            m.NativeDrive(FakeServer({'files':[{'id':'same'},{'id':'same'}]})).listing('outbox')
+    def test_subset_drift_rejects_even_when_next_scan_makes_progress(self):
+        m=load();prior=[{'id':str(i)} for i in range(100)]
+        # 101 unique rows, but one old ID disappeared; progress alone is insufficient.
+        following=prior[1:]+[{'id':'new-a'},{'id':'new-b'}]
+        with self.assertRaisesRegex(ValueError,'LIST_SCAN_NO_PROGRESS_OR_DRIFT'):
+            m.listing_scan({'files':following},200,(100,prior))
+    def test_scan_limits_must_be_in_sequence_but_row_order_is_irrelevant(self):
+        m=load();prior=[{'id':str(i)} for i in range(100)]
+        following=list(reversed(prior))+[{'id':'new'}]
+        self.assertEqual(m.listing_scan({'files':following},200,(100,prior)),'below_top_k_no_flags')
+        for limit,previous in [(200,None),(400,(100,prior)),(100,(100,prior)),(1000,None)]:
+            with self.subTest(limit=limit,previous=previous is not None),self.assertRaises(ValueError):
+                m.listing_scan({'files':following},limit,previous)
+
 if __name__ == '__main__': unittest.main()

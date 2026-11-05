@@ -72,7 +72,7 @@ def collect(request):
         size = path.stat().st_size
         if size > (MAX_CARD_FILE if card else MAX_FILE) or \
                 (card_total + size > MAX_CARD_TOTAL if card else total + size > MAX_TOTAL) or len(files) >= MAX_FILES:
-            if not card: raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + relative)
+            if required: raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + relative)
             omissions.append(relative + ':capacity'); return
         # Bounded read even if a producer grows the file between stat and read.
         with path.open('rb') as source:
@@ -138,53 +138,16 @@ def collect(request):
         raise ValueError('ACTIVE_EPISODE_MISMATCH')
     if entry['air_date'] != request['air_date'] or entry['slot_type'] != request['slot']:
         raise ValueError('REGISTRY_DATE_OR_SLOT_MISMATCH')
-    # Episode inputs only; omit audio, rendered products, scripts and old candidate drafts.
-    required = ['cowork/brief.research.json', 'weekly-scorecard-delivery.json']
-    if entry['slot_type'] == 'wed': required.append('sector-board.json')
-    for relative in required:
-        add(f'{episode}/{relative}')
-    for pattern in ['audience-brief.json', 'editorial-intake*.json', 'recording-market-pack.json', 'market-pack.json',
-                    'weekly-scorecard-*-data.json', 'weekly-scorecard-*-data.csv',
-                    'weekly-scorecard-*-weekly-scan.json', 'weekly-scorecard-*-cumulative-scan.json',
-                    'reveal-*.json', 'verdicts.computed.json', 'event-*.json', 'calls*.json',
-                    'predictions*.json', 'cowork/shared-research.json', 'cowork/brief.writing.json',
-                    'cowork/staged/research-pack.md', 'research.md', 'editorial-thesis.md',
-                    'editorial-intake-sources/**/*', 'biaotai-preview/*']:
-        for path in sorted((root / episode).glob(pattern)):
-            if path.suffix in EXTENSIONS and path.is_file():
-                add(str(path.relative_to(root)))
-    for relative in ['holdings-disclosure-ledger.json', 'predictions.json', 'event-horizon.json',
-                     'review/error-ledger.jsonl', 'data/industry-map-curriculum.json', 'industry-map-roadmap.md']:
-        add(relative)
-    # Brief is the producer's source map. Follow only named, bounded P3 files; no external checkout.
-    for row in list(files):
-        if row['path'].endswith(('brief.research.json', 'brief.writing.json')):
-            brief = json.loads(base64.b64decode(row['base64']))
-            for ref in brief.get('required_inputs', []):
-                relative = ref.get('path')
-                if isinstance(relative, str) and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')) \
-                        and not (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
-                    add(relative, expected=ref, required=True)
-            def follow(value):
-                if isinstance(value, dict):
-                    relative = value.get('path')
-                    if entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json': relative = None
-                    if isinstance(relative, str) and not Path(relative).is_absolute() and '..' not in Path(relative).parts:
-                        if Path(relative).suffix in EXTENSIONS and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')):
-                            add(relative)
-                    for item in value.values(): follow(item)
-                elif isinstance(value, list):
-                    for item in value: follow(item)
-            follow(brief)
-    if entry['slot_type'] == 'fri':
-        prior = sorted([(k, v) for k, v in registry['episodes'].items()
-                        if v.get('slot_type') == 'fri' and v['air_date'] < entry['air_date']
-                        and v.get('status') != 'cancelled'], key=lambda item: item[1]['air_date'], reverse=True)
-        if prior and sum(v['air_date'] == prior[0][1]['air_date'] for _, v in prior) > 1:
-            gaps.append('previous Friday:ambiguous')
-        elif prior:
-            for name in ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']:
-                add(prior[0][0] + '/' + name)
+    # Reserve the research budget for bound core originals and selected transcripts first.
+    # Supplement globs and context references may only use the remaining capacity.
+    research_brief = f'{episode}/cowork/brief.research.json'
+    add(research_brief, required=True)
+    brief = json.loads(collected_raw(research_brief))
+    for ref in brief.get('required_inputs', []):
+        relative = ref.get('path')
+        if isinstance(relative, str) and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')) \
+                and not (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
+            add(relative, expected=ref, required=True)
     # Only the selected actual transcript may stand for a previous episode.
     previous = entry.get('previous_published_episode')
     for _ in range(2):
@@ -192,7 +155,7 @@ def collect(request):
         if registry['episodes'][previous].get('status') != 'published':
             raise ValueError('PRIOR_TRANSCRIPT_EPISODE_NOT_PUBLISHED')
         pointer_rel = f'{previous}/transcript-authority.json'
-        add(pointer_rel)
+        add(pointer_rel, required=(root / pointer_rel).exists())
         if any(row['path'] == pointer_rel for row in files):
             pointer = json.loads(collected_raw(pointer_rel))
             generation = pointer.get('generation')
@@ -201,7 +164,7 @@ def collect(request):
             selection_rel = f'{previous}/transcript-selection.g{generation}.json'
             if pointer.get('selection', {}).get('path') != selection_rel:
                 raise ValueError('TRANSCRIPT_SELECTION_PATH_INVALID')
-            add(selection_rel)
+            add(selection_rel, required=True)
             selection_raw = collected_raw(selection_rel)
             if hashlib.sha256(selection_raw).hexdigest() != pointer['selection'].get('sha256'):
                 raise ValueError('TRANSCRIPT_SELECTION_DRIFT')
@@ -231,6 +194,46 @@ def collect(request):
                         raise ValueError('TRANSCRIPT_RECEIPT_REFERENCE_INVALID')
                     add(relative, expected=ref, required=True)
         previous = registry['episodes'][previous].get('previous_published_episode')
+    # Episode supplements are non-core; overflow remains an explicit omission.
+    for relative in ['weekly-scorecard-delivery.json'] + (['sector-board.json'] if entry['slot_type'] == 'wed' else []):
+        add(f'{episode}/{relative}')
+    for pattern in ['audience-brief.json', 'editorial-intake*.json', 'recording-market-pack.json', 'market-pack.json',
+                    'weekly-scorecard-*-data.json', 'weekly-scorecard-*-data.csv',
+                    'weekly-scorecard-*-weekly-scan.json', 'weekly-scorecard-*-cumulative-scan.json',
+                    'reveal-*.json', 'verdicts.computed.json', 'event-*.json', 'calls*.json',
+                    'predictions*.json', 'cowork/shared-research.json', 'cowork/brief.writing.json',
+                    'cowork/staged/research-pack.md', 'research.md', 'editorial-thesis.md',
+                    'editorial-intake-sources/**/*', 'biaotai-preview/*']:
+        for path in sorted((root / episode).glob(pattern)):
+            if path.suffix in EXTENSIONS and path.is_file():
+                add(str(path.relative_to(root)))
+    for relative in ['holdings-disclosure-ledger.json', 'predictions.json', 'event-horizon.json',
+                     'review/error-ledger.jsonl', 'data/industry-map-curriculum.json', 'industry-map-roadmap.md']:
+        add(relative)
+    # Brief is the producer's source map. Follow only named, bounded P3 files; no external checkout.
+    for row in list(files):
+        if row['path'].endswith(('brief.research.json', 'brief.writing.json')):
+            brief = json.loads(base64.b64decode(row['base64']))
+            def follow(value):
+                if isinstance(value, dict):
+                    relative = value.get('path')
+                    if entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json': relative = None
+                    if isinstance(relative, str) and not Path(relative).is_absolute() and '..' not in Path(relative).parts:
+                        if Path(relative).suffix in EXTENSIONS and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')):
+                            add(relative)
+                    for item in value.values(): follow(item)
+                elif isinstance(value, list):
+                    for item in value: follow(item)
+            follow(brief)
+    if entry['slot_type'] == 'fri':
+        prior = sorted([(k, v) for k, v in registry['episodes'].items()
+                        if v.get('slot_type') == 'fri' and v['air_date'] < entry['air_date']
+                        and v.get('status') != 'cancelled'], key=lambda item: item[1]['air_date'], reverse=True)
+        if prior and sum(v['air_date'] == prior[0][1]['air_date'] for _, v in prior) > 1:
+            gaps.append('previous Friday:ambiguous')
+        elif prior:
+            for name in ['event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']:
+                add(prior[0][0] + '/' + name)
     # Card inputs have an exact path plan; no directory enumeration or recursive suffix allowance.
     # Errors in this optional material lane must never discard the research snapshot.
     card_plan = set()

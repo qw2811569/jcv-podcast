@@ -368,6 +368,34 @@ class CycleTest(unittest.TestCase):
             last=readbacks[-1];trace['events'].remove(last);replay.change_trace(receipt,trace)
             with self.assertRaisesRegex(ValueError,'PACKET_PUBLISHED_BEFORE_RAW_READBACK'):m.verify_upload_receipt(ready,receipt)
 
+    def test_extra_listing_args_rejected_and_trailing_unneeded_partial_scan_cannot_be_ignored(self):
+        import copy
+        spec=importlib.util.spec_from_file_location('route_replay',Path(__file__).with_name('drive-agent-route.test.py'))
+        replay=importlib.util.module_from_spec(spec);spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as tmp:
+            ready,receipt,trace=replay.external_replay(Path(tmp))
+            first=next(e for e in trace['events'] if e['tool']=='google_drive.list_folder')
+            first['arguments']['page_token']='invented'
+            replay.change_trace(receipt,trace)
+            with self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):m.verify_upload_receipt(ready,receipt)
+            del first['arguments']['page_token']
+            # No method rows depend on this allowed folder, so the final pending-scan guard is essential.
+            ids={r['file_id'] for r in receipt['verified_methods']}
+            source=Path(ready['manifest']);final_path=Path(receipt['final_manifest_path'])
+            for p in [source,final_path]:
+                value=json.loads(p.read_bytes());value['method_candidates']=[];p.write_text(json.dumps(value))
+            ready['manifest_sha256']=m.hashlib.sha256(source.read_bytes()).hexdigest()
+            ready['method_plan']={'methods':[],'method_gaps':[]}
+            receipt.update(source_manifest_sha256=ready['manifest_sha256'],final_manifest_sha256=m.hashlib.sha256(final_path.read_bytes()).hexdigest(),verified_methods=[])
+            trace['source_manifest_sha256']=ready['manifest_sha256']
+            trace['events']=[e for e in trace['events'] if e['arguments'].get('fileId') not in ids
+                and not any('/'+ident+'/view' in e['arguments'].get('url','') for ident in ids)]
+            replay.change_trace(receipt,trace);self.assertEqual(m.verify_upload_receipt(ready,receipt)['status'],'DONE')
+            trace['events'].append({'tool':'google_drive.list_folder','arguments':{'url':'https://drive.google.com/drive/folders/'+m.METHOD_FOLDER,'top_k':100},
+                'result':{'structuredContent':{'files':[{'id':'unused-'+str(i)} for i in range(100)]}}})
+            replay.change_trace(receipt,trace)
+            with self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):m.verify_upload_receipt(ready,receipt)
+
     def test_replay_rejects_changed_bytes_before_upload_and_does_not_reset_intent(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

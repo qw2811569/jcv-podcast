@@ -56,3 +56,30 @@ test('same length corrupt chunks, wrong identity, missing and reordered chunks a
     { ...ok, chunks: [{ ...ok.chunks[0], base64: Buffer.from('ac').toString('base64') }] },
     { ...ok, chunks: [{ ...ok.chunks[0], offset: CHUNK_BYTES }] }]) assert.throws(() => assembleBatch([r], bad, new Map(), identity))
 })
+
+test('failed plan or chunk output never becomes a snapshot, even if it contains base64', () => {
+  for (const stage of ['plan', 'batch-1']) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-failure-'))
+    try {
+      const target = path.join(dir, 'snapshot.json')
+      const originals = [row('episode-registry.json', Buffer.from('{}')), row('ep69/cowork/brief.research.json', Buffer.from('{}'))]
+      const request = { air_date: '2026-11-06', slot: 'fri' }
+      const run = (_bin, [_operator, output]) => {
+        const fails = output.endsWith('-' + stage)
+        const value = output.endsWith('-plan') && !fails ? JSON.stringify({ episode: 'ep69', files: originals, identity, gaps: [] })
+          : stage === 'plan' ? 'ValueError: REGISTRY_TARGET_MISSING: 2026-11-06 fri; waiting for upstream episode initialization\n'
+            : JSON.stringify({ chunks: [{ base64: 'cGFydGlhbA==' }] })
+        fs.writeFileSync(output + '.json', value)
+        fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: fails ? 1 : 0, closedObserved: true }))
+        return { status: 0 }
+      }
+      assert.throws(() => collectFormal({ bridgeExec: 'operator.mjs', target, request, run }), /FORMAL_READER_FAILED/u)
+      assert.equal(fs.existsSync(target), false)
+      assert.equal(fs.existsSync(target.slice(0, -5) + '-transport.json'), false)
+      const failure = JSON.parse(fs.readFileSync(target.slice(0, -5) + '-error.json'))
+      assert.equal(failure.stage, stage)
+      assert.equal(failure.upstream_gap !== null, stage === 'plan')
+      assert.equal(JSON.stringify(failure).includes('cGFydGlhbA=='), false)
+    } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+  }
+})

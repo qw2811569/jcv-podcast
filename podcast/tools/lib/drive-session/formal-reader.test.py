@@ -64,7 +64,35 @@ class ReaderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'SOURCE_REQUIRED_MISSING: ep69/missing.json'): m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
         self.write('ep69/cowork/brief.research.json',b'{}')
         self.write('ep69/editorial-intake-sources/large.json',b'x'*1025)
-        with patch.object(m,'MAX_FILE',1024), self.assertRaisesRegex(ValueError,'SOURCE_CAPACITY_EXCEEDED: ep69/editorial-intake-sources/large.json'): m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+        with patch.object(m,'MAX_FILE',1024):
+            snapshot=m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+        self.assertIn('ep69/editorial-intake-sources/large.json:capacity',snapshot['gaps'])
+        self.write('ep69/cowork/brief.research.json',json.dumps({'required_inputs':[self.pin('ep69/editorial-intake-sources/large.json')]}).encode())
+        with patch.object(m,'MAX_FILE',1024), self.assertRaisesRegex(ValueError,'SOURCE_CAPACITY_EXCEEDED: ep69/editorial-intake-sources/large.json'):
+            m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+    def test_optional_globs_and_brief_context_cannot_starve_required_transcript(self):
+        self.write('ep67/actual.md',b't'*400)
+        selection={'episode':'ep67','review_status':'asr_draft','selected':self.pin('ep67/actual.md')}
+        self.write('ep67/transcript-selection.g1.json',json.dumps(selection).encode())
+        self.write('ep67/transcript-authority.json',json.dumps({'episode':'ep67','generation':1,'selection':self.pin('ep67/transcript-selection.g1.json')}).encode())
+        self.registry['episodes']['ep69']['previous_published_episode']='ep67'
+        self.registry['episodes']['ep67']={'episode':67,'air_date':'2026-10-28','slot_type':'wed','status':'published'}
+        self.write('episode-registry.json',json.dumps(self.registry).encode())
+        self.write('ep69/editorial-intake-sources/optional.json',b'o'*600)
+        self.write('ep69/context.json',b'c'*600)
+        self.write('ep69/cowork/brief.research.json',json.dumps({'context':{'path':'ep69/context.json'}}).encode())
+        required=['episode-registry.json','ep69/cowork/brief.research.json','ep67/transcript-authority.json',
+                  'ep67/transcript-selection.g1.json','ep67/actual.md']
+        budget=sum((self.root/p).stat().st_size for p in required)
+        with patch.object(m,'MAX_TOTAL',budget),patch.object(m,'MAX_FILES',len(required)):
+            snapshot=m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+        self.assertTrue(set(required)<={r['path'] for r in snapshot['files']})
+        for relative in ['ep69/editorial-intake-sources/optional.json','ep69/context.json']:
+            self.assertIn(relative+':capacity',snapshot['gaps'])
+        for field,bound in [('MAX_TOTAL',budget-1),('MAX_FILES',len(required)-1)]:
+            with patch.object(m,field,bound),self.assertRaisesRegex(ValueError,'SOURCE_CAPACITY_EXCEEDED: ep67/actual.md'):
+                m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+
     def test_oversized_batch_escape_and_symlink_rejected(self):
         self.write('ep69/a.json',b'abc'); pin=self.pin('ep69/a.json')
         row={**pin,'offset':0,'length':3}
