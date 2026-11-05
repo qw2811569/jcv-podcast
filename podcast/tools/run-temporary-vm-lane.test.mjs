@@ -1,3 +1,5 @@
+// Shared boundary guard runs in fast CI and isolated core via this selected suite.
+import './runtime-source-policy.test.mjs'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
