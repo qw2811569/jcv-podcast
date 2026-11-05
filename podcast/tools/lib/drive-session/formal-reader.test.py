@@ -1,6 +1,6 @@
 import sys
 sys.dont_write_bytecode = True
-import base64, hashlib, importlib.util, io, json, tempfile, unittest
+import base64, hashlib, importlib.util, io, json, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 spec = importlib.util.spec_from_file_location('reader', Path(__file__).with_name('formal-reader.py'))
@@ -22,6 +22,31 @@ class ReaderTests(unittest.TestCase):
         p = self.root/path; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(raw)
     def pin(self, path):
         raw = (self.root/path).read_bytes(); return {'path':path,'bytes':len(raw),'sha256':sha(raw)}
+    def test_missing_producer_brief_reaches_not_ready_without_stopping_reader(self):
+        brief = 'ep69/cowork/brief.research.json'
+        (self.root/brief).unlink()
+        snapshot = m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+        self.assertIn(brief+':missing', snapshot['gaps'])
+        self.assertNotIn(brief, {r['path'] for r in snapshot['files']})
+        source = self.root/'snapshot.json'; source.write_text(json.dumps(snapshot))
+        result = subprocess.run(['node', str(Path(__file__).resolve().parents[2]/'prepare-drive-session.mjs'),
+            '--snapshot', str(source), '--out', str(self.root/'packet'), '--data-as-of', '2026-11-04'],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 3, result.stderr)
+        self.assertEqual(json.loads(result.stdout)['status'], 'NOT_READY')
+        self.assertFalse((self.root/'packet/upload-manifest.json').exists())
+    def test_present_producer_brief_over_cap_or_unreadable_still_fails(self):
+        brief = 'ep69/cowork/brief.research.json'
+        self.write(brief, b' '*1025)
+        with patch.object(m, 'MAX_FILE', 1024), self.assertRaisesRegex(ValueError, 'SOURCE_CAPACITY_EXCEEDED: '+brief):
+            m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+        self.write(brief, b'{}')
+        original = Path.open
+        def read(path, *args, **kwargs):
+            if path == self.root/brief: raise PermissionError('unreadable '+brief)
+            return original(path, *args, **kwargs)
+        with patch.object(Path, 'open', read), self.assertRaisesRegex(PermissionError, 'unreadable '+brief):
+            m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
     def test_over_old_limits_and_exact_chunk_reassembly(self):
         raw = b'z'*(5*1024*1024+17)
         for i in range(5): self.write('ep69/editorial-intake-sources/r%d.json'%i, raw)

@@ -141,8 +141,8 @@ def collect(request):
     # Reserve the research budget for bound core originals and selected transcripts first.
     # Supplement globs and context references may only use the remaining capacity.
     research_brief = f'{episode}/cowork/brief.research.json'
-    add(research_brief, required=True)
-    brief = json.loads(collected_raw(research_brief))
+    add(research_brief, required=(root / research_brief).exists())
+    brief = json.loads(collected_raw(research_brief)) if any(row['path'] == research_brief for row in files) else {}
     for ref in brief.get('required_inputs', []):
         relative = ref.get('path')
         if isinstance(relative, str) and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')) \

@@ -288,6 +288,20 @@ class CycleTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
                 m.verify_upload_receipt(ready, receipt)
 
+    def test_upload_event_verifier_rejects_duplicate_listing_ids(self):
+        spec = importlib.util.spec_from_file_location('route_replay', Path(__file__).with_name('drive-agent-route.test.py'))
+        replay = importlib.util.module_from_spec(spec); spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as tmp:
+            ready, receipt, trace = replay.external_replay(Path(tmp))
+            self.assertEqual(m.verify_upload_receipt(ready, receipt)['status'], 'DONE')
+            event = next(e for e in trace['events'] if e['tool'] == 'google_drive.list_folder')
+            rows = event['result']['structuredContent']['files']
+            rows.extend([{'id': 'duplicate-unused-id', 'title': 'unused-a'},
+                         {'id': 'duplicate-unused-id', 'title': 'unused-b'}])
+            replay.change_trace(receipt, trace)
+            with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
+                m.verify_upload_receipt(ready, receipt)
+
     def test_upload_event_listing_boundaries_and_top_k_pin(self):
         spec = importlib.util.spec_from_file_location('route_replay', Path(__file__).with_name('drive-agent-route.test.py'))
         replay = importlib.util.module_from_spec(spec); spec.loader.exec_module(replay)

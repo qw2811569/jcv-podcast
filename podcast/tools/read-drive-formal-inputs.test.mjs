@@ -83,3 +83,22 @@ test('failed plan or chunk output never becomes a snapshot, even if it contains 
     } finally { fs.rmSync(dir, { recursive: true, force: true }) }
   }
 })
+test('Bridge PTY CRLF preserves the exact waiting gap without accepting other errors', () => {
+  const gap = 'REGISTRY_TARGET_MISSING: 2026-11-06 fri; waiting for upstream episode initialization'
+  for (const line of ['ValueError: ' + gap, 'prefix ValueError: ' + gap, 'ValueError: ' + gap + ' extra']) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-crlf-'))
+    try {
+      const target = path.join(dir, 'snapshot.json')
+      const run = (_bin, [_operator, output]) => {
+        fs.writeFileSync(output + '.json', 'Traceback (most recent call last):\r\n' + line + '\r\n')
+        fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: 1, closedObserved: true }))
+        return { status: 0 }
+      }
+      assert.throws(() => collectFormal({ bridgeExec: 'operator.mjs', target,
+        request: { air_date: '2026-11-06', slot: 'fri' }, run }), /FORMAL_READER_FAILED/u)
+      const failure = JSON.parse(fs.readFileSync(target.slice(0, -5) + '-error.json'))
+      assert.equal(failure.upstream_gap, line === 'ValueError: ' + gap ? gap : null)
+      assert.equal(fs.existsSync(target), false)
+    } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+  }
+})

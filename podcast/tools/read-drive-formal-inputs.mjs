@@ -80,7 +80,7 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
       // Failed/partial output stays at its isolated per-stage path, never at target.
       const gap = `REGISTRY_TARGET_MISSING: ${request.air_date} ${request.slot}; waiting for upstream episode initialization`
       const upstream = label === 'plan' && receipt.closedObserved === true && receipt.exitCode === 1
-        && fs.readFileSync(output + '.json', 'utf8').split('\n').includes('ValueError: ' + gap)
+        && fs.readFileSync(output + '.json', 'utf8').split('\n').some(line => line.replace(/\r$/u, '') === 'ValueError: ' + gap)
       fs.writeFileSync(stem + '-error.json', JSON.stringify({ stage: label, closedObserved: receipt.closedObserved,
         exitCode: receipt.exitCode, upstream_gap: upstream ? gap : null, isolated_output: output + '.json',
         isolated_transport: output + '-transport.json' }) + '\n', { flag: 'wx', mode: 0o600 })

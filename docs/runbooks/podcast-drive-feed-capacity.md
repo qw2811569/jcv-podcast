@@ -43,3 +43,13 @@ EP70 正常由週四 18:30 postclose 的 ensure-production-episode.mjs --write �
 未套 patch 的 `runtime-manifest.test.py` 預期僅 `test_manifest_only_install_runs_every_lane_verify_only_and_writer_checks` 因三筆 hash 不符而失敗，另外兩項 closure 測試已通過，整份 log 為 3 tests／1 named error；保留完整 log。必要回歸由工單 `finish` 實跑並綁同 head，新增 transport／reader／native-listing 測試已接入 `npm run -s test:ci`。CI 只容許此 manifest closure 負件，不能豁免其他測試，也不能自行套正式 manifest。
 
 開發 feed 安裝只能在本票啟動後的 `claude: feed-capacity ACCEPT <exact SHA>`、該 head CI 符合上述門後執行，沿 `deploy/drive-feed-install.md` 與現有 installer。保留舊 pin、原 unit bytes／drop-ins／enabled-active 狀態及 state／lock；unit timer bytes 與原檔相同。讀回 next 必須是 2026-11-06(Fri) 18:40 Asia/Taipei。收到 `FORWARD_OK` 才另開 release merge commit PR、按 release bytes 重算 pin，保留 G15 並重新送審；不合併。
+
+## r4 同票接續（2026-11-05(Thu)）
+
+依 PR #110 留言 6648927619 只修三點：缺 research brief 記 missing gap，reader 成功回 snapshot，由原 builder 回 `NOT_READY` 等待；brief 存在但不可讀／超限仍失敗，收件順序不變。Bridge plan 錯誤行僅移除尾端 `\r` 再精確比對，前後多字仍不得當 waiting。verifier 層新增兩筆不同名稱但相同 ID 的閒置列負例；移除 adapter 的 duplicate-ID guard 後該負例確實失敗，原件 `mutation-r4.json`。
+
+`pre-finish-r4.json` 的 19 組工單 checks 全部 exit 0；reader 8、adapter 15、drive-cycle 33、wait 15、Node feed 57 tests 通過。`patched-scratch-suite.json` 七組全過，含 runtime-manifest 3/3；本輪 patch 已依 reader bytes 重算，仍只三筆 pin，deploy/ 原件未動。未套 patch 的 `runtime-manifest-r4-unpatched.log` 仍僅上述具名 closure test 失敗。全程 `PYTHONDONTWRITEBYTECODE=1`；finish 前以 Git NUL paths 核 ignored files，除 `.tmp/`、`node_modules/` 外為空。
+
+本輪 EP69 live 重讀於 plan 階段以 `SOURCE_REFERENCE_BINDING_MISMATCH: episode-registry.json` 停止（`ep69-r4-plan.json`／transport／error witness），未放寬舊 brief 的 registry 綁定、未盲重送。前輪正式唯讀 `rehearsal-timing-r2.json` 保留：157 份 105,448,713B，reader 88.934 秒，整輪 114.292 秒，127 份必要原件全同、`core_gaps=[]`。本輪另以該保留正式原件 bytes 在暫存目錄執行現版 reader＋builder，127 份全同且 `core_gaps=[]`（`ep69-r4-preserved-result.json`）；這是離線重播，不能代稱新的 live 成功。
+
+r4 指定不重跑 EP70_CHECK；另一 lane 的 2026-11-05(Thu) 21:05 收據位於主工作樹 `.tmp/feed-capacity/ep70-check/result.json`，registry 有 ep70、缺 `ep70/cowork/brief.research.json`。`brief-timing.json` 查明正常排程要到 2026-11-06(Fri) 15:30 起才產 brief，其餘原料今晚未驗。Drive／正式寫入及 lane executions 均為 0；週五 live upload 耗時仍 unknown，未宣稱已證明趕上 cutoff。
