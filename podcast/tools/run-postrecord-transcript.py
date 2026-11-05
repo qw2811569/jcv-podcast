@@ -13,10 +13,12 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import urllib.parse
 import urllib.request
 import uuid
@@ -30,6 +32,7 @@ REQUIRED_SOURCES = (
     'tools/kuishu-prompt.txt', 'tools/asr-fixes.json',
     'tools/build-transcript.mjs', 'tools/lib/shorts-candidates.mjs',
     'tools/lib/post-transcript-voice.mjs',
+    'tools/voice-lexicon-candidates.py', 'tools/render-shorts.mjs',
     'tools/build-transcript-reading-projection.mjs',
     'tools/lib/transcript-reading-heading.mjs', 'tools/lib/shorts-audio-timeline.mjs',
     'tools/sync-transcript-to-notion.mjs',
@@ -84,7 +87,13 @@ def durable_json(file, value):
 
 
 def identify(file):
-    return {'sha256': sha(file.read_bytes()), 'bytes': file.stat().st_size}
+    digest = hashlib.sha256()
+    count = 0
+    with file.open('rb') as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+            count += len(chunk)
+    return {'sha256': digest.hexdigest(), 'bytes': count}
 
 
 def rss_module(root):
@@ -116,7 +125,7 @@ def verify_runtime(repo, *, hostname=None, env=None):
     pins = {}
     for item in manifest['files']:
         file = safe_path(repo, item['path'])
-        if item['path'] in pins or not file.is_file() or sha(file.read_bytes()) != item['sha256']:
+        if item['path'] in pins or not file.is_file() or identify(file)['sha256'] != item['sha256']:
             raise ValueError('SOURCE_PIN_MISMATCH')
         pins[item['path']] = item['sha256']
     if any('podcast/' + p not in pins for p in REQUIRED_SOURCES):
@@ -134,18 +143,28 @@ def verify_runtime(repo, *, hostname=None, env=None):
     for name, expected in files.items():
         # HF cached snapshots may contain links into its local blob store;
         # the exact weight bytes, never a model name/network fallback, are pinned.
-        if Path(name).is_absolute() or '..' in Path(name).parts or sha((model / name).read_bytes()) != expected:
+        if Path(name).is_absolute() or '..' in Path(name).parts or identify(model / name)['sha256'] != expected:
             raise ValueError('LOCAL_MODEL_PIN_MISMATCH')
     return settings
 
 
-def download_audio(url, output, limit):
-    parsed = urllib.parse.urlsplit(url)
-    if parsed.username or parsed.password or parsed.scheme not in ('https', 'http') or not parsed.hostname:
-        raise ValueError('AUDIO_URL_INVALID')
-    # HTTP is retained only for the existing RSS contract and loopback fixtures.
+def download_audio(url, output, limit, *, allow_loopback_http=False):
+    def validate(candidate):
+        parsed = urllib.parse.urlsplit(candidate)
+        fixture = (allow_loopback_http and parsed.scheme == 'http'
+            and parsed.hostname in ('127.0.0.1', '::1', 'localhost'))
+        if parsed.username or parsed.password or not parsed.hostname or (parsed.scheme != 'https' and not fixture):
+            raise ValueError('AUDIO_URL_INVALID')
+
+    class AudioRedirectHandler(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            validate(newurl)
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+    validate(url)
     request = urllib.request.Request(url, headers={'User-Agent': 'JcvPostrecord/1.0'})
-    with urllib.request.urlopen(request, timeout=30) as response, output.open('xb') as stream:
+    opener = urllib.request.build_opener(AudioRedirectHandler())
+    with opener.open(request, timeout=30) as response, output.open('xb') as stream:
         count = 0
         while chunk := response.read(1024 * 1024):
             count += len(chunk)
@@ -159,12 +178,20 @@ def download_audio(url, output, limit):
         os.fsync(stream.fileno())
 
 
-def run_command(argv, directory, log, lock_fd, timeout=300, offline=False):
+def run_command(argv, directory, log, lock_fd, timeout=300, offline=False, python=None):
     env = {k: os.environ[k] for k in ('HOME', 'PATH', 'LANG', 'XDG_CACHE_HOME') if k in os.environ}
+    env['PYTHONDONTWRITEBYTECODE'] = '1'
     if offline:
         env.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', OMP_NUM_THREADS='4', MKL_NUM_THREADS='4')
     # The direct Python/Node child retains the lock if this controller dies.
-    with log.open('ab') as stream:
+    with tempfile.TemporaryDirectory(prefix='python-', dir=log.parent) as bin_dir, log.open('ab') as stream:
+        if python is not None:
+            # The existing Node voice consumer calls bare python3. A private PATH
+            # shim execs the configured venv path verbatim, preserving pyvenv.cfg.
+            shim = Path(bin_dir) / 'python3'
+            shim.write_text('#!/bin/sh\nexec ' + shlex.quote(python) + ' "$@"\n')
+            shim.chmod(0o700)
+            env['PATH'] = bin_dir + os.pathsep + env.get('PATH', os.defpath)
         result = subprocess.run(argv, cwd=directory, env=env, stdin=subprocess.DEVNULL,
             stdout=stream, stderr=stream, timeout=timeout, pass_fds=(lock_fd,))
     if result.returncode:
@@ -172,7 +199,9 @@ def run_command(argv, directory, log, lock_fd, timeout=300, offline=False):
 
 
 def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None,
-            verify_notion=False, resume_interrupted=False):
+            verify_notion=False, resume_interrupted=False, _test_allow_loopback_http=False):
+    if _test_allow_loopback_http and transcribe is None:
+        raise ValueError('HTTP_FIXTURE_REQUIRES_TEST_ASR')
     root = Path(root).resolve()
     if not re.fullmatch(r'ep[1-9]\d*', episode):
         raise ValueError('EPISODE_INVALID')
@@ -271,7 +300,8 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None,
         def acquire(directory):
             durable_json(directory / 'source.json', {'proof': evidence, 'review_status': 'asr_draft'})
             (directory / 'source.rss').write_bytes(rss_bytes)
-            download_audio(url, directory / 'audio.mp3', limit)
+            download_audio(url, directory / 'audio.mp3', limit,
+                allow_loopback_http=_test_allow_loopback_http)
             return [directory / n for n in ('audio.mp3', 'source.json', 'source.rss')]
 
         audio_dir = stage('download', acquire)
@@ -307,7 +337,7 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None,
                 'proof': evidence['proof']})
             run_command([settings['node'], str((root / 'tools/build-transcript.mjs').resolve()), episode,
                 '--root', str(workspace), '--srt', f'{episode}/audio.srt', '--audio', f'{episode}/audio.mp3',
-                '--model', settings['model']], root, directory / 'build.log', fd)
+                '--model', settings['model']], root, directory / 'build.log', fd, python=settings['python'])
             run_command([settings['node'], str((root / 'tools/build-transcript-reading-projection.mjs').resolve()),
                 episode, '--root', str(workspace)], root, directory / 'projection.log', fd)
             for name in (f'{episode}-逐字稿.md', f'{episode}-逐字稿.notion.md', 'transcript-receipt.json', 'transcript-timing.json'):

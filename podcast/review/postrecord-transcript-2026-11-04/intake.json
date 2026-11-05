@@ -64,7 +64,7 @@
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
       "current_pin": null,
-      "candidate_sha256": "b6c40f8017be3c19e91f15e41a25fb1e17ff7a037d14363f386d09fb088c070c"
+      "candidate_sha256": "3a984c47b7adbf2b6ac552d6a669fa4b1a742acd9fc3d4934e72fc39b0515334"
     },
     {
       "path": "podcast/tools/kuishu-prompt.txt",
@@ -85,5 +85,37 @@
     "fresh formal full-page readback and retained human edits",
     "native failure/retry proof"
   ],
-  "human_interventions": 0
+  "human_interventions": 0,
+  "revision_20261105": {
+    "review": "https://github.com/qw2811569/jcv-podcast/pull/109#issuecomment-6648099373",
+    "fixes": [
+      "chunked audio/source/model sha256",
+      "HTTPS and redirect validation; loopback HTTP via test-only keyword",
+      "pin renderer and voice consumer; private PATH shim execs settings.python"
+    ],
+    "closure_patch": ".tmp/postrecord-revision-20261105/runtime-manifest.patch",
+    "closure_pin": "63c115026de81eae7a341dd5a9f0657e9230d06ec85be502265458670b8160f4",
+    "deploy_modified": false,
+    "formal_evidence": "NOT_RUN; pending owner integration and live acceptance",
+    "tokens": {
+      "input": "unknown",
+      "cached": "unknown",
+      "output": "unknown"
+    },
+    "cost": "unknown",
+    "cost_source": "not exposed by interactive session",
+    "verification": {
+      "workflow_checks": 13,
+      "workflow_checks_status": "PASS",
+      "builder_tests": 16,
+      "postrecord_tests": 24,
+      "closure_tests": 3,
+      "closure_status": "PASS_WITH_PATCH_ONLY",
+      "ignored_outside_exemptions": [],
+      "evidence": "/home/chenkuichen/.local/state/jcv-work-orders/worktrees/P3-postrecord-independence-a1/.tmp/postrecord-revision-20261105"
+    },
+    "checks_started_at": "2026-11-05T15:16:56.463261+00:00",
+    "checks_ended_at": "2026-11-05T15:18:52.209801+00:00",
+    "checks_elapsed_seconds": 95.968
+  }
 }

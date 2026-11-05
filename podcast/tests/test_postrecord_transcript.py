@@ -4,8 +4,10 @@ import fcntl
 import hashlib
 import http.server
 import importlib.util
+import io
 import json
 import os
+import shlex
 from pathlib import Path
 import shutil
 import sys
@@ -76,7 +78,7 @@ class PostrecordTest(unittest.TestCase):
 
     def run_job(self, **kwargs):
         return MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(),
-            transcribe=self.asr, **kwargs)
+            transcribe=self.asr, _test_allow_loopback_http=True, **kwargs)
 
     def test_download_build_projection_preserve_original_and_replay(self):
         result = self.run_job()
@@ -92,6 +94,70 @@ class PostrecordTest(unittest.TestCase):
         self.assertFalse((self.ep / 'transcript-authority.json').exists())
         self.assertEqual(self.run_job()['generation'], result['generation'])
         self.assertEqual(self.calls, 1)
+
+    def test_identify_uses_bounded_reads_instead_of_whole_file(self):
+        content = b'audio fixture' * 200_000
+        class BoundedReader(io.BytesIO):
+            def read(reader, size=-1):
+                self.assertGreater(size, 0, 'unbounded read')
+                self.assertLessEqual(size, 1024 * 1024)
+                return super().read(size)
+        with mock.patch.object(Path, 'read_bytes', side_effect=AssertionError('whole-file read')), \
+                mock.patch.object(Path, 'open', return_value=BoundedReader(content)):
+            self.assertEqual(MODULE.identify(Path('audio.mp3')),
+                {'sha256': hashlib.sha256(content).hexdigest(), 'bytes': len(content)})
+
+    def test_http_requires_explicit_fixture_flag_and_loopback_host(self):
+        output = self.root / 'rejected.mp3'
+        for url, flag in ((self.url, False), ('http://example.com/audio.mp3', False),
+                ('http://example.com/audio.mp3', True), ('http://127.0.0.1.example.com/a', True),
+                ('https://user:password@example.com/audio.mp3', False)):
+            with self.subTest(url=url, flag=flag), \
+                    mock.patch.object(MODULE.urllib.request, 'build_opener') as opener:
+                with self.assertRaisesRegex(ValueError, 'AUDIO_URL_INVALID'):
+                    MODULE.download_audio(url, output, 100_000, allow_loopback_http=flag)
+                opener.assert_not_called()
+                self.assertFalse(output.exists())
+        MODULE.download_audio(self.url, output, 100_000, allow_loopback_http=True)
+        self.assertEqual(output.read_bytes(), self.audio)
+
+    def test_input_settings_cannot_enable_http_in_production_path(self):
+        self.settings['allow_loopback_http'] = True
+        self.settings['_test_allow_loopback_http'] = True
+        with self.assertRaisesRegex(ValueError, 'AUDIO_URL_INVALID'):
+            MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(), transcribe=self.asr)
+        self.assertEqual(self.calls, 0)
+        with self.assertRaisesRegex(ValueError, 'HTTP_FIXTURE_REQUIRES_TEST_ASR'):
+            MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(),
+                _test_allow_loopback_http=True)
+
+    def test_https_download_checks_redirect_before_following(self):
+        output = self.root / 'secure.mp3'
+        request = MODULE.urllib.request.Request('https://example.com/audio.mp3')
+        def open_fixture(handler):
+            self.assertIsNotNone(handler.redirect_request(request, None, 302, 'Found', {},
+                'https://cdn.example.com/audio.mp3'))
+            for target in ('http://example.com/audio.mp3', self.url, 'https://user:pass@example.com/a'):
+                with self.assertRaisesRegex(ValueError, 'AUDIO_URL_INVALID'):
+                    handler.redirect_request(request, None, 302, 'Found', {}, target)
+            response = io.BytesIO(self.audio)
+            response.headers = {'Content-Length': str(len(self.audio))}
+            return mock.Mock(open=mock.Mock(return_value=response))
+        with mock.patch.object(MODULE.urllib.request, 'build_opener', side_effect=open_fixture):
+            MODULE.download_audio(request.full_url, output, 100_000)
+        self.assertEqual(output.read_bytes(), self.audio)
+
+    def test_voice_consumer_uses_configured_python_with_spaces(self):
+        marker = self.root / 'python-used.json'
+        configured = self.root / 'local venv' / 'configured python'
+        configured.parent.mkdir()
+        configured.write_text('#!/bin/sh\n' + 'printf used > ' + shlex.quote(str(marker)) + '\n'
+            + 'exec ' + shlex.quote(sys.executable) + ' "$@"\n')
+        configured.chmod(0o700)
+        self.settings['python'] = str(configured)
+        result = self.run_job()
+        self.assertEqual(result['status'], 'WAITING_APP_NOTION')
+        self.assertEqual(marker.read_text(), 'used')
 
     def test_source_change_does_not_reset_budget_or_replace_generation(self):
         first = self.run_job()
@@ -114,7 +180,7 @@ class PostrecordTest(unittest.TestCase):
             raise RuntimeError('ASR unavailable')
         for attempt in range(3):
             with self.assertRaisesRegex(RuntimeError, 'ASR unavailable'):
-                MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(), transcribe=fail)
+                MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(), transcribe=fail, _test_allow_loopback_http=True)
         with self.assertRaisesRegex(ValueError, 'RETRY_EXHAUSTED'):
             self.run_job()
         self.assertEqual(self.calls, 0)
@@ -123,7 +189,7 @@ class PostrecordTest(unittest.TestCase):
         def fail(*_args, **_kwargs):
             raise RuntimeError('temporary failure')
         with self.assertRaises(RuntimeError):
-            MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(), transcribe=fail)
+            MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(), transcribe=fail, _test_allow_loopback_http=True)
         self.server.shutdown()
         self.assertEqual(self.run_job()['status'], 'WAITING_APP_NOTION')
         self.assertEqual(self.calls, 1)
@@ -137,7 +203,7 @@ class PostrecordTest(unittest.TestCase):
             self.asr(*args, **kwargs)
         with concurrent.futures.ThreadPoolExecutor() as pool:
             future = pool.submit(MODULE.run_job, self.root, 'ep99', self.settings,
-                rss_bytes=self.rss(), transcribe=asr)
+                rss_bytes=self.rss(), transcribe=asr, _test_allow_loopback_http=True)
             try:
                 self.assertTrue(held.wait(5))
                 self.assertEqual(self.run_job()['status'], 'POSTRECORD_BUSY')
@@ -154,7 +220,7 @@ class PostrecordTest(unittest.TestCase):
     def test_other_episode_rss_is_not_accepted(self):
         with self.assertRaises(ValueError):
             MODULE.run_job(self.root, 'ep99', self.settings,
-                rss_bytes=self.rss().replace(b'EP.99', b'EP.98'), transcribe=self.asr)
+                rss_bytes=self.rss().replace(b'EP.99', b'EP.98'), transcribe=self.asr, _test_allow_loopback_http=True)
         self.assertFalse((self.root / 'data/postrecord-jobs/ep99/state.json').exists())
 
     def test_runtime_refuses_development_host_before_any_job_write(self):
@@ -170,7 +236,7 @@ class PostrecordTest(unittest.TestCase):
             self.asr(*args, **kwargs)
             (self.ep / 'recording-corrections.md').write_text('本人新增校正')
         with self.assertRaisesRegex(ValueError, 'SOURCE_CHANGED'):
-            MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(), transcribe=edit_source)
+            MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(), transcribe=edit_source, _test_allow_loopback_http=True)
         self.assertEqual((self.ep / 'recording-corrections.md').read_text(), '本人新增校正')
         self.assertFalse(list((self.root / 'data').rglob('ep99-逐字稿.notion.md')))
 
@@ -228,7 +294,22 @@ class PostrecordTest(unittest.TestCase):
         manifest.write_text(json.dumps({'schema': 'podcast-vm-runtime/v1', 'files': pins}))
         env = {'PODCAST_VM_CONFIG_SHA256': hashlib.sha256((repo / '.podcast-local.json').read_bytes()).hexdigest(),
             'PODCAST_VM_MANIFEST_SHA256': hashlib.sha256(manifest.read_bytes()).hexdigest()}
-        self.assertEqual(MODULE.verify_runtime(repo, hostname='jcv-dev', env=env)['model'], str(model))
+        original_read = Path.read_bytes
+        def forbid_source_and_model_read(path):
+            if path != manifest and path != repo / '.podcast-local.json':
+                raise AssertionError('whole-file source/model read: ' + str(path))
+            return original_read(path)
+        with mock.patch.object(Path, 'read_bytes', forbid_source_and_model_read):
+            self.assertEqual(MODULE.verify_runtime(repo, hostname='jcv-dev', env=env)['model'], str(model))
+        for required in ('tools/render-shorts.mjs', 'tools/voice-lexicon-candidates.py'):
+            with self.subTest(required=required):
+                manifest.write_text(json.dumps({'schema': 'podcast-vm-runtime/v1',
+                    'files': [p for p in pins if p['path'] != 'podcast/' + required]}))
+                env['PODCAST_VM_MANIFEST_SHA256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
+                with self.assertRaisesRegex(ValueError, 'POSTRECORD_SOURCE_PINS_REQUIRED'):
+                    MODULE.verify_runtime(repo, hostname='jcv-dev', env=env)
+        manifest.write_text(json.dumps({'schema': 'podcast-vm-runtime/v1', 'files': pins}))
+        env['PODCAST_VM_MANIFEST_SHA256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
         (model / 'model.bin').write_bytes(b'foreign weights')
         with self.assertRaisesRegex(ValueError, 'LOCAL_MODEL_PIN_MISMATCH'):
             MODULE.verify_runtime(repo, hostname='jcv-dev', env=env)
@@ -274,7 +355,7 @@ class PostrecordTest(unittest.TestCase):
         self.settings['episodes']['ep100'] = {'page_id': '12345678-1234-1234-1234-123456789abd', 'title_prefix': 'EP.100｜'}
         # Adding another configured episode must not change an existing job's binding.
         feed = self.rss().replace(b'</channel>', self.rss().split(b'<channel>')[1].split(b'</channel>')[0].replace(b'EP.99', b'EP.100') + b'</channel>')
-        result = MODULE.run_tick(self.root, self.settings, feed, transcribe=self.asr)
+        result = MODULE.run_tick(self.root, self.settings, feed, transcribe=self.asr, _test_allow_loopback_http=True)
         self.assertEqual(result[-1]['episode'], 'ep100')
         self.assertEqual(result[-1]['status'], 'WAITING_APP_NOTION')
         held = json.loads(state_path.read_bytes())

@@ -33,6 +33,10 @@
 
 原 runtime manifest／config 的環境 pin 均必填。worker 先驗正式模式、writer host、app writer、config SHA、完整 manifest 的全部來源 bytes，及 `REQUIRED_SOURCES` 全數已入 manifest，再驗本機模型 SHA。新增 runner／prompt 等未被 manifest 收錄時會拒絕；候選本身不能以傳旗標跳過。整合時把 `intake.json` 的 pin delta 及完整 import closure 納入當版 manifest，更新 host-local config 與 unit pin，重新完成同版 CI／必要審查。這些保護檔不在普通工單 write scope，本票不直接改它們。
 
+來源、音檔與模型一律以 1 MiB 區塊計算 SHA256，不整檔載入記憶體。執行鏈 pins 包含 `render-shorts.mjs` 與 `voice-lexicon-candidates.py`。既有 Node 詞庫 consumer 的 `python3` 由 runner 建立私有、暫存 PATH shim，直接 `exec` 設定中的 `postrecord.python` 原路徑，保留 venv 身分；不修改共用 consumer。子程序設 `PYTHONDONTWRITEBYTECODE=1`。
+
+正式音檔 URL 與每次 redirect 都只接受 HTTPS，拒絕 URL 帳密。loopback HTTP 只供 Python 測試 API 的明確旗標，且需替代 ASR；CLI、RSS 或設定檔均無開啟入口，測試旗標也不允許非 loopback HTTP。測試未下載真實音檔。
+
 ## 執行與同版恢復
 
 ```bash
@@ -69,6 +73,8 @@ python3 podcast/tools/run-postrecord-transcript.py --episode ep69 --verify-notio
 ## 整合、正式驗收與回退
 
 工程來源先送 draft PR，必要 Claude 複審仍 `pending_review`，依 availability 不自行喚醒。之後由原部署 owner 在同 head 完成 source pins／import closure、完整 required CI、既有正式保護與授權，才整合 host-local config 及新的獨立 unit。不能借先前兩檔 source-pin 緊急授權擴大部署，也不改原七 lane 的 writer 行為。
+
+2026-11-05 修訂：PR #109 的 closure 紅燈源於受保護 manifest 尚未更新 builder pin，屬預期待整合項。精確 patch 存於 `.tmp/postrecord-revision-20261105/runtime-manifest.patch`，並附 PR body；包含重算 builder pin、runner 與 prompt 新增 pins。`intake.json` 記錄候選 manifest SHA。僅在測試讀取覆層驗證套用結果，不修改 repo 的 `deploy/`；closure PASS 不能代正式整合、CI 或 Claude 複審。
 
 候選 unit 的具體接線：`jcv-podcast-postrecord.service`，`Type=oneshot`，原正式使用者及工作目錄，`ExecStart=/usr/bin/python3 /home/chenkuichen/app/jcv-podcast/podcast/tools/run-postrecord-transcript.py --tick`，讀該版原 runtime pin EnvironmentFile，`TimeoutStartSec=7500`、`KillMode=control-group`。候選 timer 每十分鐘一次、`Persistent=false`、不補跑停機時所有事件。這是待審接線資料，不是已安裝或已啟用 units；不在開發機安裝測試以冒充正式。
 
