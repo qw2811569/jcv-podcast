@@ -279,7 +279,7 @@
     },
     {
       "path": "podcast/tools/build-transcript.mjs",
-      "sha256": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931"
+      "sha256": "450a013688215c55e61b40bfa9bd5763c9752eed489affa177d2f42831490781"
     },
     {
       "path": "podcast/tools/build-weekly-taiwan-watch.mjs",
@@ -935,7 +935,7 @@
     },
     {
       "path": "podcast/tools/lib/instagram-publication.mjs",
-      "sha256": "3a237e25152566a27fe1b384fd49442ec33a8c7185f6924b93373fefebfdcd0d"
+      "sha256": "2656fd022bdc8aa5d9f777dd74ff86c0ac2026d710af907eaf109551d7d87ed7"
     },
     {
       "path": "podcast/tools/lib/lane-health-watch.mjs",
@@ -1840,6 +1840,14 @@
     {
       "path": "podcast/產業地圖/visual-geometry.mjs",
       "sha256": "721cc5b2bfb2193a64b455c39b56e23401867af4b772bf2052c6d3fcb7bfefaa"
+    },
+    {
+      "path": "podcast/tools/run-postrecord-transcript.py",
+      "sha256": "3a984c47b7adbf2b6ac552d6a669fa4b1a742acd9fc3d4934e72fc39b0515334"
+    },
+    {
+      "path": "podcast/tools/kuishu-prompt.txt",
+      "sha256": "25d1ebcce9002f3a519b59db2651b1e6372bbe0fd6c7d788eceedda5817a40ad"
     }
   ],
   "configuration_sha256": "5c744540685e2411c5e514123be51dcfef9ae645dccdee44b780815c53b4497f"
