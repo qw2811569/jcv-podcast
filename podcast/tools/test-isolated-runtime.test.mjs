@@ -849,3 +849,11 @@ test('executed sentinel', () => {
     assert.deepEqual(fs.readdirSync(f.tempParent), [])
   })
 }
+
+// The existing selected lane suite imports this guard; package.json stays pinned.
+test('isolated core includes the runtime source policy guard through the lane suite', () => {
+  const parent = 'podcast/tools/run-temporary-vm-lane.test.mjs'
+  assert.ok(runtimeSelection().includes(parent))
+  const source = fs.readFileSync(path.join(DEFAULT_REPO_ROOT, parent), 'utf8')
+  assert.match(source, /^import '\.\/runtime-source-policy\.test\.mjs'$/mu)
+})

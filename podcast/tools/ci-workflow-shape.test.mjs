@@ -140,3 +140,12 @@ test('非零覆蓋 command 真執行：空集合、漏檔必紅，有測試檔�
     assert.equal(result.status, expected, result.stderr)
   }
 })
+
+// This guard runs inside the existing lane suite in the always-run test:ci step.
+test('runtime source policy guard is loaded by fast CI and isolated core', () => {
+  const parent = 'podcast/tools/run-temporary-vm-lane.test.mjs'
+  for (const name of ['test:ci', 'test:podcast-runtime']) {
+    assert.ok(pkg.scripts[name].trim().split(/\s+/u).slice(2).includes(parent), name)
+  }
+  assert.match(readFileSync(path.join(repoRoot, parent), 'utf8'), /^import '\.\/runtime-source-policy\.test\.mjs'$/mu)
+})

@@ -1834,10 +1834,6 @@
       "sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232"
     },
     {
-      "path": "podcast/每週對帳單.html",
-      "sha256": "2e79e19999e946a7c80ef1c2852557e693e094537dad3b2953b7fa931f361882"
-    },
-    {
       "path": "podcast/產業地圖/build-data.mjs",
       "sha256": "0107632d1752735be21e8f77709bdf203ce53aadd446a3f7c6ec5a52582c5488"
     },
