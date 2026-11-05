@@ -6,11 +6,11 @@
 
 ## 選集與原頁
 
-正常新集 registry 可為 `published` 或 `in_production`；backfill 仍須 `published`，且 RSS 以 `EP.<N>｜` exact 前綴唯一比對，guid、pubDate、enclosure 與 registry air_date 通過原 `prove()`；不能只靠 registry 字串。`in_production` 尚無該集 RSS item 或 pubDate 尚未到（且通過 `check_dates`）是正常等待，不告警；已發布集證明失敗、重複 item、缺欄或日期早於 air_date／超過一天的未來日期仍告警。正常自動集數從 `first_auto_episode: 70` 起，欠稿另列 `backfill: [ep65, ep66, ep69]`。EP64、EP67、EP68 永遠排除，設定也不能把它們加入 backfill。不需逐集填 page ID。
+正常新集 registry 可為 `published` 或 `in_production`；backfill 仍須 `published`，且 RSS 以 `EP.<N>｜` exact 前綴唯一比對，guid、pubDate、enclosure 與 registry air_date 通過原 `prove()`；不能只靠 registry 字串。`in_production` 尚無該集 RSS item 或 pubDate 尚未到（且通過 `check_dates`）是正常等待，不告警；已發布集證明失敗、重複 item、缺欄或日期早於 air_date／超過一天的未來日期仍告警。正常自動集數從 `first_auto_episode: 70` 起，欠稿另列 `backfill: [ep66, ep69]`。EP64、EP65、EP67、EP68 永遠排除，設定也不能把它們加入 backfill。不需逐集填 page ID。
 
 原頁只在「主題與內容」database `2f241c31-5276-80b9-aacb-dec0a438b0a8` 查詢；使用該 database 的 title property 與 `starts_with: EP.<N>｜`，讀完所有分頁，並重核每筆 parent、標題前綴及 UUID。0 筆或多筆即 BLOCKED 並通知，不能用全 workspace search、RSS 全標題或 IG 同名頁替代。
 
-已知頁面供部署唯讀核對：EP65 `40041c31-5276-80b6-95f2-cd14d14e6f00`、EP66 `40241c31-5276-805e-92be-e25666a9424a`、EP69 `40e41c31-5276-8168-a384-d3d380d208b6`。EP69 的 Notion 全標題與 RSS 不同，僅比對正確集號前綴。EP65 在上架後於 2026-10-26(Mon) 編輯過，當時內容未確認；本輪已於 2026-11-06(Fri) 03:48 +0800 經 Bridge 唯讀核對：正式 API 版本 `2022-06-28`，三集 database query／page／blocks 均 HTTP 200、各唯一命中上述 ID、parent 皆為指定 database。EP65 已有逐字稿（82 個頂層／84 個遞迴 blocks、末塊 paragraph、9 個含時間碼 blocks），EP66／69 為 56／58 個 blocks、末塊皆 paragraph，未見逐字稿。不認定 EP65 可追加；部署時須由原 guard 核對既有稿，不能重貼。原始唯讀收據 `.tmp/transcript-gap-20261106/notion-live-check.json`，零 Notion／Drive 寫入。既有不同逐字稿、不明頁尾或前綴漂移均交原 append-only consumer 拒絕，禁止硬加或切換覆寫模式。
+已知頁面供部署唯讀核對：EP65 `40041c31-5276-80b6-95f2-cd14d14e6f00`、EP66 `40241c31-5276-805e-92be-e25666a9424a`、EP69 `40e41c31-5276-8168-a384-d3d380d208b6`。EP69 的 Notion 全標題與 RSS 不同，僅比對正確集號前綴。EP65 在上架後於 2026-10-26(Mon) 編輯過，當時內容未確認；本輪已於 2026-11-06(Fri) 03:48 +0800 經 Bridge 唯讀核對：正式 API 版本 `2022-06-28`，三集 database query／page／blocks 均 HTTP 200、各唯一命中上述 ID、parent 皆為指定 database。EP65 已有逐字稿（82 個頂層／84 個遞迴 blocks、末塊 paragraph、9 個含時間碼 blocks），EP66／69 為 56／58 個 blocks、末塊皆 paragraph，未見逐字稿。EP65 因已有逐字稿永久排除，不進 backfill／ASR／追加流程，避免重貼或誤報。原始唯讀收據 `.tmp/transcript-gap-20261106/notion-live-check.json`，零 Notion／Drive 寫入。既有不同逐字稿、不明頁尾或前綴漂移均交原 append-only consumer 拒絕，禁止硬加或切換覆寫模式。
 
 ## 正式設定
 
@@ -21,7 +21,7 @@
 | `enabled: true` | 啟用本 worker |
 | `notion_append_enabled: true` | 僅放行本 worker 的逐字稿 append stage；不改其他 lane |
 | `first_auto_episode: 70` | 整數，最低 70 |
-| `backfill` | 只允許 ep65／ep66／ep69 |
+| `backfill` | 只允許 ep66／ep69 |
 | `python`、`node` | 正式端現有 executable 絕對路徑 |
 | `model` | 正式端現有 large-v3 的絕對 snapshot 路徑，不填模型名稱 |
 | `model_files` | 正式模型完整檔案清單與逐檔 SHA256；至少 config.json、model.bin、tokenizer.json，vocabulary／其他實檔也納入 |
@@ -64,7 +64,7 @@ BLOCKED／重試耗盡、新集（集號 ≥ first_auto_episode）RSS 上架逾�
 - 新 service／timer 源檔在 `deploy/systemd-user-formal/`，與既有 user units 同目錄安裝。使用原 `~/.config/jcv-podcast/drive-receive-pins.env`，不是新造 credentials 或另一個 pin authority。host config 改後更新所有既有有效 config／manifest pin consumer；`configuration_sha256` 是正式原設定的 pin，不是 example 的 SHA。
 - service 固定 `Type=oneshot`、`TimeoutStartSec=7500`、`KillMode=control-group`、`Nice=10`、`CPUQuota=400%`、`MemoryMax=8G`。timer 每十分鐘，`Persistent=false`，週三／週五台北時間 `[13:00,22:00)` 無啟動點；無 OnActiveSec 補啟動，CLI 亦擋該時段直接執行。最後啟動點為 12:50，7500 秒上限於 14:55 結束，早於 Wed postclose 15:01；不改 timeout／資源限制。
 - `systemd-analyze calendar` 核所有三條 expression 與 Wed／Fri 邊界、真 NextElapse；`systemctl --user show` 讀回各 resource／timeout／pin；其他 lane bytes／next 應與部署前一致。
-- 正式 source closure／manifest verify、readonly discovery 三個 backfill 頁面確認後，才依部署授權啟新 timer。先取得一集真 RSS → 下載 → large-v3 → 閱讀投影 → 原頁 append → fresh 全文讀回的正式收據；且開發環境不可提供 SRT 或搬檔。另驗失敗通知／去重與成功通知 transport receipts。正式 readback／通知／本人已讀與人工聽校分開記。
+- 正式 source closure／manifest verify、readonly discovery 兩個 backfill 頁面（EP66／EP69）確認後，才依部署授權啟新 timer。先取得一集真 RSS → 下載 → large-v3 → 閱讀投影 → 原頁 append → fresh 全文讀回的正式收據；且開發環境不可提供 SRT 或搬檔。另驗失敗通知／去重與成功通知 transport receipts。正式 readback／通知／本人已讀與人工聽校分開記。
 
 本機 EP66 真音檔測量、ffmpeg 缺席證據與必要 checks 詳見本 PR body 及 `.tmp/transcript-gap-20261106/`；這些不代正式端到端。deploy lane 必須核測量結論是否適合 7500 秒，超時就停止該次啟用，不自行加長本人指定 timeout。
 

@@ -63,7 +63,7 @@ class PostrecordTest(unittest.TestCase):
         self.url = f'http://127.0.0.1:{self.server.server_port}/ep99.mp3'
         self.settings = {'node': shutil.which('node'), 'python': sys.executable,
             'model': str(self.root / 'local-model'), 'model_files': {},
-            'first_auto_episode': 70, 'backfill': ['ep65', 'ep66', 'ep69'],
+            'first_auto_episode': 70, 'backfill': ['ep66', 'ep69'],
             'notion_append_enabled': True, 'notion_config': str(self.root / 'notion.toml'), 'max_audio_bytes': 100_000}
         self.calls = 0
         self.binding = {'page_id': '12345678-1234-1234-1234-123456789abc', 'title_prefix': 'EP.99｜',
@@ -418,12 +418,14 @@ globalThis.fetch=async(input,init={})=>{
         registry['episodes']['ep66']['status'] = 'in_production'
         registry['episodes']['ep72']['status'] = 'draft'
         (self.root / 'episode-registry.json').write_text(json.dumps(registry))
-        self.assertEqual(MODULE.selected_episodes(self.root, self.settings), ['ep65','ep69','ep70','ep71'])
-        self.settings['backfill'].append('ep67')
-        with self.assertRaisesRegex(ValueError, 'SELECTION_INVALID'): MODULE.selected_episodes(self.root, self.settings)
+        self.assertEqual(MODULE.selected_episodes(self.root, self.settings), ['ep69','ep70','ep71'])
+        for episode in ('ep64','ep65','ep67','ep68'):
+            with self.subTest(episode=episode):
+                settings = {**self.settings, 'backfill': [*self.settings['backfill'], episode]}
+                with self.assertRaisesRegex(ValueError, 'SELECTION_INVALID'): MODULE.selected_episodes(self.root, settings)
 
     def test_protected_old_episodes_cannot_enter_direct_worker(self):
-        for episode in ('ep64','ep67','ep68'):
+        for episode in ('ep64','ep65','ep67','ep68'):
             with self.assertRaisesRegex(ValueError,'EPISODE_NOT_SELECTED'):
                 MODULE.run_job(self.root,episode,self.settings,rss_bytes=self.rss(),transcribe=self.asr)
         self.assertEqual(self.calls,0)
@@ -550,9 +552,10 @@ globalThis.fetch=async(input,init={})=>{
         (self.root/'episode-registry.json').write_text(json.dumps(registry))
         items=b''.join(self.rss().split(b'<channel>')[1].split(b'</channel>')[0].replace(b'EP.99',f'EP.{n}'.encode()) for n in (65,66,69))
         notify=mock.Mock()
-        with mock.patch.object(MODULE,'run_job',return_value={'episode':'ep65','status':'NOTION_READBACK_VERIFIED'}):
+        with mock.patch.object(MODULE,'run_job',return_value={'episode':'ep66','status':'NOTION_READBACK_VERIFIED'}) as run_job:
             MODULE.run_tick(self.root,self.settings,b'<rss><channel>'+items+b'</channel></rss>',notifier=notify,now=datetime.fromisoformat('2026-11-06T00:00:00+00:00'))
-        self.assertEqual([call.args[3] for call in notify.call_args_list], ['NOTION_READBACK_VERIFIED'])
+        self.assertEqual(run_job.call_args.args[1], 'ep66')
+        self.assertEqual([call.args[2:4] for call in notify.call_args_list], [('ep66','NOTION_READBACK_VERIFIED')])
 
     def test_in_production_rss_wait_and_date_errors(self):
         from datetime import datetime

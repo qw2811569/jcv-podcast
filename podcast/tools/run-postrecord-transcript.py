@@ -44,8 +44,8 @@ EPISODE_INPUTS = ('speakers.json', 'drop-cues.json', 'keep-repeats.json',
     'recording-corrections.md', 'transcript-gap-recovery.json')
 PAGE_ID = re.compile(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$')
 MAX_ATTEMPTS = 3
-EXCLUDED_EPISODES = {'ep64', 'ep67', 'ep68'}
-BACKFILL_EPISODES = {'ep65', 'ep66', 'ep69'}
+EXCLUDED_EPISODES = {'ep64', 'ep65', 'ep67', 'ep68'}
+BACKFILL_EPISODES = {'ep66', 'ep69'}
 TAIPEI = ZoneInfo('Asia/Taipei')
 
 

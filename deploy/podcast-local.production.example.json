@@ -16,7 +16,6 @@
     "notion_append_enabled": true,
     "first_auto_episode": 70,
     "backfill": [
-      "ep65",
       "ep66",
       "ep69"
     ],
