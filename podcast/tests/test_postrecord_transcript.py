@@ -24,6 +24,8 @@ SPEC = importlib.util.spec_from_file_location('postrecord', MODULE_PATH)
 MODULE = importlib.util.module_from_spec(SPEC) if MODULE_PATH.exists() else None
 if MODULE:
     SPEC.loader.exec_module(MODULE)
+REAL_COMMAND = MODULE.run_command
+REAL_RESOLVE = MODULE.resolve_page
 
 
 class PostrecordTest(unittest.TestCase):
@@ -61,9 +63,36 @@ class PostrecordTest(unittest.TestCase):
         self.url = f'http://127.0.0.1:{self.server.server_port}/ep99.mp3'
         self.settings = {'node': shutil.which('node'), 'python': sys.executable,
             'model': str(self.root / 'local-model'), 'model_files': {},
-            'episodes': {'ep99': {'page_id': '12345678-1234-1234-1234-123456789abc',
-                'title_prefix': 'EP.99｜'}}, 'max_audio_bytes': 100_000}
+            'first_auto_episode': 70, 'backfill': ['ep65', 'ep66', 'ep69'],
+            'notion_append_enabled': True, 'notion_config': str(self.root / 'notion.toml'), 'max_audio_bytes': 100_000}
         self.calls = 0
+        self.binding = {'page_id': '12345678-1234-1234-1234-123456789abc', 'title_prefix': 'EP.99｜',
+            'database_id': '2f241c31-5276-80b9-aacb-dec0a438b0a8'}
+        def resolve(_root, ep, _settings, _fd):
+            return {**self.binding, 'title_prefix': f'EP.{ep[2:]}｜'}
+        resolver = mock.patch.object(MODULE, 'resolve_page', side_effect=resolve)
+        resolver.start(); self.addCleanup(resolver.stop)
+        self.notion_synced = False
+        self.notion_calls = []
+        command = MODULE.run_command
+        def boundary(argv, directory, log, lock_fd, **kwargs):
+            if not any(str(a).endswith('sync-transcript-to-notion.mjs') for a in argv):
+                return command(argv, directory, log, lock_fd, **kwargs)
+            self.notion_calls.append(argv)
+            target = Path(argv[argv.index('--out-dir') + 1])
+            snapshot = Path(argv[argv.index('--prefix-snapshot') + 1])
+            if not snapshot.exists(): snapshot.write_text('prefix fixture')
+            if '--apply' in argv:
+                self.assertEqual(argv[argv.index('--expect-prefix-snapshot-sha256') + 1], MODULE.identify(snapshot)['sha256'])
+                self.notion_synced = True
+            transcript = Path(argv[argv.index('--transcript') + 1])
+            summary = {'live_state': 'synced' if self.notion_synced else 'append', 'page_id': self.binding['page_id'],
+                'canonical_sha256': MODULE.identify(transcript)['sha256'], 'prefix_sha256': 'a' * 64,
+                'prefix_snapshot_sha256': MODULE.identify(snapshot)['sha256']}
+            (target / 'notion-append-only-check-summary.json').write_text(json.dumps(summary))
+        self.boundary = boundary
+        patch = mock.patch.object(MODULE, 'run_command', side_effect=boundary)
+        patch.start(); self.addCleanup(patch.stop)
 
     def rss(self, url=None):
         return (f'<rss><channel><item><title>EP.99｜測試節目</title><guid>episode-99</guid>'
@@ -82,7 +111,7 @@ class PostrecordTest(unittest.TestCase):
 
     def test_download_build_projection_preserve_original_and_replay(self):
         result = self.run_job()
-        self.assertEqual(result['status'], 'WAITING_APP_NOTION')
+        self.assertEqual(result['status'], 'NOTION_READBACK_VERIFIED')
         self.assertEqual(self.calls, 1)
         projection = Path(result['handoff']['transcript'])
         self.assertIn('正式上架音檔', projection.read_text())
@@ -94,6 +123,63 @@ class PostrecordTest(unittest.TestCase):
         self.assertFalse((self.ep / 'transcript-authority.json').exists())
         self.assertEqual(self.run_job()['generation'], result['generation'])
         self.assertEqual(self.calls, 1)
+
+    def test_real_runner_resolver_append_and_readback_with_fake_notion_api(self):
+        # Run the actual Node boundaries and shared client. Only fetch is a test double.
+        live = self.root / 'fake-notion.json'
+        live.write_text(json.dumps({'blocks': [], 'calls': []}))
+        preload = self.root / 'fake-fetch.mjs'
+        preload.write_text("import fs from 'node:fs';\nconst file=" + json.dumps(str(live)) + ";\n" + r"""
+const pageId='12345678-1234-1234-1234-123456789abc';
+const database='2f241c31-5276-80b9-aacb-dec0a438b0a8';
+const page={id:pageId,parent:{type:'database_id',database_id:database},properties:{Name:{type:'title',title:[{plain_text:'EP.99｜原頁標題不同於 RSS'}]}}};
+globalThis.fetch=async(input,init={})=>{
+ const url=new URL(input),method=init.method||'GET',body=init.body?JSON.parse(init.body):null;
+ if(url.origin!=='https://api.notion.com')throw Error('Unexpected host; network is forbidden');
+ const state=JSON.parse(fs.readFileSync(file));state.calls.push({method,path:url.pathname});let payload;
+ if(method==='GET'&&url.pathname==='/v1/databases/'+database)payload={properties:{Name:{type:'title'}}};
+ else if(method==='POST'&&url.pathname==='/v1/databases/'+database+'/query')payload={results:[page],has_more:false};
+ else if(method==='GET'&&url.pathname==='/v1/pages/'+pageId)payload=page;
+ else if(method==='GET'&&url.pathname==='/v1/blocks/'+pageId+'/children')payload={results:state.blocks,has_more:false};
+ else if(method==='PATCH'&&url.pathname==='/v1/blocks/'+pageId+'/children'){
+  const created=body.children.map((b,i)=>({...b,id:'created-'+state.blocks.length+'-'+i,has_children:false}));
+  state.blocks.push(...created);payload={results:created};
+ }else throw Error('Unexpected request; no real network permitted');
+ fs.writeFileSync(file,JSON.stringify(state));return new Response(JSON.stringify(payload),{status:200});
+};
+""")
+        node = self.root / 'node-boundary'
+        node.write_text('#!/bin/sh\nexec ' + shlex.quote(shutil.which('node')) + ' --import ' + shlex.quote(str(preload)) + ' "$@"\n')
+        node.chmod(0o700)
+        self.settings['node'] = str(node)
+        Path(self.settings['notion_config']).write_text('[mcp_servers.notion.env]\nOPENAPI_MCP_HEADERS = \'{"Authorization":"Bearer SYNTHETIC_TEST_ONLY"}\'\n')
+        def actual_command(argv,directory,log,fd,**kwargs):
+            try: return REAL_COMMAND(argv,directory,log,fd,**kwargs)
+            except Exception:
+                self.fail(log.read_text()[-4000:])
+        with mock.patch.object(MODULE,'resolve_page',side_effect=REAL_RESOLVE), mock.patch.object(MODULE,'run_command',side_effect=actual_command):
+            def complete_asr(audio,output,**kwargs):
+                self.asr(audio,output,**kwargs)
+                with output.open('a') as stream:
+                    for i in range(2,12):
+                        stream.write(f'\n{i+1}\n00:00:{i*2:02d},000 --> 00:00:{i*2+2:02d},000\n第{i}句完整原話。\n')
+            first=MODULE.run_job(self.root,'ep99',self.settings,rss_bytes=self.rss(),
+                transcribe=complete_asr,_test_allow_loopback_http=True)
+            self.assertEqual(first['status'],'NOTION_READBACK_VERIFIED')
+            summary=Path(first['readback']['summary_path'])
+            self.assertEqual(json.loads(summary.read_bytes())['live_state'],'synced')
+            self.assertEqual(json.loads(summary.read_bytes())['timecode_validation']['narrationLines'],12)
+            timed=Path(first['handoff']['verify_argv'][first['handoff']['verify_argv'].index('--source-transcript')+1])
+            audit=json.loads((timed.parent/'source-narration-audit.json').read_bytes())
+            self.assertEqual(len(audit['kept_line_numbers']),12)
+            self.assertTrue(audit['all_narration_preserved_exactly'])
+            calls=json.loads(live.read_bytes())['calls']
+            self.assertEqual(sum(c['method']=='PATCH' for c in calls),1)
+            self.assertTrue(any(c['path'].endswith('/query') for c in calls))
+            self.run_job()
+            self.assertEqual(json.loads(live.read_bytes())['calls'],calls)
+        self.assertEqual(self.calls,1)
+        self.assertEqual((self.ep/'ep99-逐字稿.md').read_text(),'本人已修改，保留原件\n')
 
     def test_identify_uses_bounded_reads_instead_of_whole_file(self):
         content = b'audio fixture' * 200_000
@@ -156,12 +242,14 @@ class PostrecordTest(unittest.TestCase):
         configured.chmod(0o700)
         self.settings['python'] = str(configured)
         result = self.run_job()
-        self.assertEqual(result['status'], 'WAITING_APP_NOTION')
+        self.assertEqual(result['status'], 'NOTION_READBACK_VERIFIED')
         self.assertEqual(marker.read_text(), 'used')
 
     def test_source_change_does_not_reset_budget_or_replace_generation(self):
         first = self.run_job()
-        self.settings['episodes']['ep99']['page_id'] = '12345678-1234-1234-1234-123456789abd'
+        state_file = self.root / 'data/postrecord-jobs/ep99/state.json'
+        state = json.loads(state_file.read_bytes()); state['status'] = 'RETRY_WAIT'; state_file.write_text(json.dumps(state))
+        self.binding['page_id'] = '12345678-1234-1234-1234-123456789abd'
         with self.assertRaisesRegex(ValueError, 'SOURCE_CHANGED'):
             self.run_job()
         self.assertTrue(Path(first['handoff']['transcript']).exists())
@@ -171,6 +259,8 @@ class PostrecordTest(unittest.TestCase):
         first = self.run_job()
         target = Path(first['handoff']['transcript'])
         target.write_text('本人修訂')
+        state_file = self.root / 'data/postrecord-jobs/ep99/state.json'
+        state = json.loads(state_file.read_bytes()); state['status'] = 'RETRY_WAIT'; state_file.write_text(json.dumps(state))
         with self.assertRaisesRegex(ValueError, 'OUTPUT_CHANGED'):
             self.run_job()
         self.assertEqual(target.read_text(), '本人修訂')
@@ -181,7 +271,7 @@ class PostrecordTest(unittest.TestCase):
         for attempt in range(3):
             with self.assertRaisesRegex(RuntimeError, 'ASR unavailable'):
                 MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(), transcribe=fail, _test_allow_loopback_http=True)
-        with self.assertRaisesRegex(ValueError, 'RETRY_EXHAUSTED'):
+        with self.assertRaisesRegex(ValueError, 'POSTRECORD_HELD'):
             self.run_job()
         self.assertEqual(self.calls, 0)
 
@@ -191,7 +281,7 @@ class PostrecordTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(), transcribe=fail, _test_allow_loopback_http=True)
         self.server.shutdown()
-        self.assertEqual(self.run_job()['status'], 'WAITING_APP_NOTION')
+        self.assertEqual(self.run_job()['status'], 'NOTION_READBACK_VERIFIED')
         self.assertEqual(self.calls, 1)
 
     def test_same_episode_lock_refuses_second_writer(self):
@@ -209,7 +299,7 @@ class PostrecordTest(unittest.TestCase):
                 self.assertEqual(self.run_job()['status'], 'POSTRECORD_BUSY')
             finally:
                 release.set()
-            self.assertEqual(future.result()['status'], 'WAITING_APP_NOTION')
+            self.assertEqual(future.result()['status'], 'NOTION_READBACK_VERIFIED')
 
     def test_oversized_audio_never_runs_asr(self):
         self.settings['max_audio_bytes'] = 100
@@ -244,7 +334,9 @@ class PostrecordTest(unittest.TestCase):
         first = self.run_job()
         state_path = self.root / 'data/postrecord-jobs/ep99/state.json'
         state = json.loads(state_path.read_bytes())
+        state['status'] = 'RETRY_WAIT'
         state['stages']['build']['status'] = 'running'
+        state['stages']['notion'].update(status='failed')
         state_path.write_text(json.dumps(state))
         with self.assertRaisesRegex(ValueError, 'INTERRUPTED'):
             self.run_job()
@@ -253,21 +345,100 @@ class PostrecordTest(unittest.TestCase):
         self.assertTrue(Path(first['handoff']['transcript']).is_file())
         self.assertEqual(self.calls, 1)
 
-    def test_notion_readback_requires_fresh_same_page_and_exact_bytes(self):
-        self.settings['notion_config'] = str(self.root / 'notion-config.toml')
-        initial = self.run_job()
-        summary = {'live_state': 'synced', 'page_id': initial['handoff']['page_id'],
-            'canonical_sha256': initial['handoff']['sha256'], 'prefix_sha256': 'a' * 64}
-        def observe(argv, directory, log, lock_fd, **kwargs):
-            self.assertNotIn('--apply', argv)
-            target = Path(argv[argv.index('--out-dir') + 1])
-            (target / 'notion-append-only-check-summary.json').write_text(json.dumps(summary))
-        with mock.patch.object(MODULE, 'run_command', side_effect=observe):
-            result = self.run_job(verify_notion=True)
-            self.assertEqual(result['status'], 'NOTION_READBACK_VERIFIED')
-            self.assertEqual(result['readback']['page_id'], initial['handoff']['page_id'])
-            summary['canonical_sha256'] = 'b' * 64
-            self.assertEqual(self.run_job(verify_notion=True)['status'], 'WAITING_APP_NOTION')
+    def test_notion_stages_check_apply_then_fresh_readback_and_never_reappend(self):
+        result = self.run_job()
+        self.assertEqual(result['status'], 'NOTION_READBACK_VERIFIED')
+        self.assertEqual(len(self.notion_calls), 3)
+        self.assertNotIn('--apply', self.notion_calls[0])
+        self.assertIn('--apply', self.notion_calls[1])
+        self.assertNotIn('--apply', self.notion_calls[2])
+        self.assertNotEqual(self.notion_calls[0][self.notion_calls[0].index('--out-dir')+1],
+            self.notion_calls[2][self.notion_calls[2].index('--out-dir')+1])
+        self.run_job()
+        self.assertEqual(len(self.notion_calls), 3)
+
+    def test_notion_failure_exhausts_after_three_and_does_not_repeat_asr(self):
+        def fail(argv, *args, **kwargs):
+            if any(str(a).endswith('sync-transcript-to-notion.mjs') for a in argv):
+                raise RuntimeError('prefix changed')
+            return self.boundary(argv, *args, **kwargs)
+        with mock.patch.object(MODULE, 'run_command', side_effect=fail):
+            for _ in range(3):
+                with self.assertRaises(RuntimeError): self.run_job()
+        state = json.loads((self.root / 'data/postrecord-jobs/ep99/state.json').read_bytes())
+        self.assertEqual(state['status'], 'BLOCKED')
+        self.assertEqual(state['stages']['notion']['attempts'], 3)
+        self.assertEqual(self.calls, 1)
+        with self.assertRaisesRegex(ValueError, 'POSTRECORD_HELD'): self.run_job()
+
+    def test_notion_apply_lost_response_recovers_from_synced_without_reappend(self):
+        calls = 0
+        def lose(argv, *args, **kwargs):
+            nonlocal calls
+            value = self.boundary(argv, *args, **kwargs)
+            if '--apply' in argv:
+                calls += 1
+                raise RuntimeError('response lost')
+            return value
+        with mock.patch.object(MODULE, 'run_command', side_effect=lose):
+            with self.assertRaises(RuntimeError): self.run_job()
+            self.assertEqual(self.run_job()['status'], 'NOTION_READBACK_VERIFIED')
+        self.assertEqual(calls, 1)
+
+    def test_discovery_excludes_completed_old_episodes_even_if_misconfigured(self):
+        registry = {'episodes': {f'ep{n}': {'episode': n, 'air_date': '2026-10-01', 'status': 'published'}
+            for n in range(64, 73)}}
+        registry['episodes']['ep71']['status'] = 'in_production'
+        (self.root / 'episode-registry.json').write_text(json.dumps(registry))
+        self.assertEqual(MODULE.selected_episodes(self.root, self.settings), ['ep65','ep66','ep69','ep70','ep72'])
+        self.settings['backfill'].append('ep67')
+        with self.assertRaisesRegex(ValueError, 'SELECTION_INVALID'): MODULE.selected_episodes(self.root, self.settings)
+
+    def test_protected_old_episodes_cannot_enter_direct_worker(self):
+        for episode in ('ep64','ep67','ep68'):
+            with self.assertRaisesRegex(ValueError,'EPISODE_NOT_SELECTED'):
+                MODULE.run_job(self.root,episode,self.settings,rss_bytes=self.rss(),transcribe=self.asr)
+        self.assertEqual(self.calls,0)
+        self.assertFalse((self.root/'data/postrecord-jobs').exists())
+
+    def test_page_resolution_zero_or_multiple_blocks_admission_and_notifies(self):
+        for count in (0,2):
+            with mock.patch.object(MODULE,'resolve_page',side_effect=ValueError(f'POSTRECORD_PAGE_MATCHES_{count}')):
+                with self.assertRaisesRegex(ValueError,'PAGE_MATCHES_'):
+                    self.run_job()
+            admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
+            self.assertEqual(admission['status'],'BLOCKED')
+            notify=mock.Mock()
+            MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+            self.assertEqual(notify.call_args.args[2:4],('ep99','BLOCKED'))
+        self.assertEqual(self.calls,0)
+
+    def test_recording_window_edges(self):
+        from datetime import datetime
+        for day in ('2026-11-04', '2026-11-06'):
+            for clock, blocked in [('15:29:59', False),('15:30:00',True),('21:59:59',True),('22:00:00',False)]:
+                self.assertEqual(MODULE.recording_window(datetime.fromisoformat(day+'T'+clock+'+08:00')), blocked)
+        self.assertFalse(MODULE.recording_window(datetime.fromisoformat('2026-11-05T16:00:00+08:00')))
+
+    def test_notification_per_episode_status_deduplication_and_retry_failed_transport(self):
+        sent=[]
+        def send(text): sent.append(text); return {'action': 'notified'}
+        for _ in range(2): MODULE.notify_event(self.root, self.settings, 'ep99', 'BLOCKED', '頁尾已修改', sender=send)
+        MODULE.notify_event(self.root, self.settings, 'ep99', 'NOTION_READBACK_VERIFIED', sender=send)
+        self.assertEqual(sent, ['EP99 逐字稿卡住：頁尾已修改','EP99 逐字稿已進 Notion'])
+        fail=mock.Mock(return_value={'action':'send_failed'})
+        MODULE.notify_event(self.root, self.settings, 'ep100', 'BLOCKED', '原因', sender=fail)
+        MODULE.notify_event(self.root, self.settings, 'ep100', 'BLOCKED', '原因', sender=send)
+        self.assertEqual(len(sent), 3)
+
+    def test_tick_checks_overdue_all_episodes_before_one_job_and_notifies_success(self):
+        from datetime import datetime
+        notified=[]
+        def notify(_root,_settings,episode,status,reason=''): notified.append((episode,status))
+        result=MODULE.run_tick(self.root,self.settings,self.rss(),now=datetime.fromisoformat('2026-11-06T00:00:00+00:00'),
+            notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
+        self.assertEqual(result[-1]['status'], 'NOTION_READBACK_VERIFIED')
+        self.assertEqual(notified,[('ep99','OVERDUE'),('ep99','NOTION_READBACK_VERIFIED')])
 
     def test_pinned_runtime_requires_new_worker_and_model_bytes(self):
         repo = Path(self.temp.name) / 'runtime'
@@ -334,7 +505,7 @@ class PostrecordTest(unittest.TestCase):
         result = self.run_job(resume_interrupted=True)
         self.assertEqual(result['stages']['asr']['attempts'], 2)
         self.assertTrue(list((self.root / 'data').rglob('asr-1')))
-        self.assertEqual(result['status'], 'WAITING_APP_NOTION')
+        self.assertEqual(result['status'], 'NOTION_READBACK_VERIFIED')
 
     def tick_after_hold(self, reason):
         first = self.run_job()
@@ -347,17 +518,18 @@ class PostrecordTest(unittest.TestCase):
             Path(first['handoff']['transcript']).write_text('本人修訂')
         else:
             state['stages']['build']['status'] = 'running'
+        state['stages']['notion'].update(status='failed')
         state_path.write_text(json.dumps(state))
         registry = json.loads((self.root / 'episode-registry.json').read_bytes())
         registry['episodes']['ep100'] = {'episode': 100, 'air_date': '2026-11-01', 'status': 'published'}
         (self.root / 'episode-registry.json').write_text(json.dumps(registry))
         (self.root / 'ep100').mkdir()
-        self.settings['episodes']['ep100'] = {'page_id': '12345678-1234-1234-1234-123456789abd', 'title_prefix': 'EP.100｜'}
+        # Newly published registry entries require no manual page configuration.
         # Adding another configured episode must not change an existing job's binding.
         feed = self.rss().replace(b'</channel>', self.rss().split(b'<channel>')[1].split(b'</channel>')[0].replace(b'EP.99', b'EP.100') + b'</channel>')
         result = MODULE.run_tick(self.root, self.settings, feed, transcribe=self.asr, _test_allow_loopback_http=True)
         self.assertEqual(result[-1]['episode'], 'ep100')
-        self.assertEqual(result[-1]['status'], 'WAITING_APP_NOTION')
+        self.assertEqual(result[-1]['status'], 'NOTION_READBACK_VERIFIED')
         held = json.loads(state_path.read_bytes())
         self.assertEqual(held['status'], 'BLOCKED')
         self.assertEqual(held['hold_reason'], reason)
@@ -373,21 +545,23 @@ class PostrecordTest(unittest.TestCase):
         self.tick_after_hold('INTERRUPTED')
 
     def test_stale_notion_summary_cannot_satisfy_a_new_verification(self):
-        self.settings['notion_config'] = str(self.root / 'notion.toml')
         initial = self.run_job()
-        directories = []
+        state_file = self.root / 'data/postrecord-jobs/ep99/state.json'
+        state = json.loads(state_file.read_bytes())
+        state['status'] = 'RETRY_WAIT'
+        state['stages']['notion'].update(status='failed')
+        state_file.write_text(json.dumps(state))
+        directories=[]
         def observe(argv, directory, log, lock_fd, **kwargs):
-            target = Path(argv[argv.index('--out-dir') + 1])
-            directories.append(target)
-            if len(directories) == 1:
-                (target / 'notion-append-only-check-summary.json').write_text(json.dumps({
-                    'live_state': 'synced', 'page_id': initial['handoff']['page_id'],
-                    'canonical_sha256': initial['handoff']['sha256'], 'prefix_sha256': 'a' * 64}))
-        with mock.patch.object(MODULE, 'run_command', side_effect=observe):
-            self.assertEqual(self.run_job(verify_notion=True)['status'], 'NOTION_READBACK_VERIFIED')
-            with self.assertRaises(FileNotFoundError):
-                self.run_job(verify_notion=True)
-        self.assertNotEqual(directories[0], directories[1])
+            target=Path(argv[argv.index('--out-dir')+1]); directories.append(target)
+            if len(directories)==1:
+                self.boundary(argv,directory,log,lock_fd,**kwargs)
+            # Fresh readback deliberately has no summary; old success cannot count.
+        with mock.patch.object(MODULE,'run_command',side_effect=observe):
+            with self.assertRaises(FileNotFoundError): self.run_job()
+        self.assertNotEqual(directories[0],directories[1])
+        state=json.loads(state_file.read_bytes())
+        self.assertEqual(state['status'],'RETRY_WAIT')
 
     def test_native_child_exec_chain_keeps_lock_after_controller_closes_fd(self):
         lock = self.root / 'child.lock'

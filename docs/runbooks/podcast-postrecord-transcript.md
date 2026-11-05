@@ -1,85 +1,71 @@
 # 正式端錄後逐字稿
 
-本票是工程候選。原未完成來源：`.tmp/ep69-cards-completion-20261104/transcript-production-independence-status.md`（2026-11-04 21:05 台北查核）。EP67／68 的人工補交仍保留；沒有把開發機 ASR 算成正式獨立性。本工具未正式部署、未安裝模型或 units，也沒有啟動 Claude。
+2026-11-06(Fri) 02:20 本人裁示：僅逐字稿允許正式程式直接追加原 Notion 頁尾，保留頁面既有內容，寫後全文讀回。其他 Notion 內容仍由 Claude app 寫；`recordingNotionWriter: claude-app` 保留。部署時間為 2026-11-07(Sat) 上午，另 lane 執行，且原 Claude 最新交接要求先確認 EP70 已發布。本 PR 僅交分支，須 Claude 審過才合併；不代表已部署或正式到端通過。
 
-`run-postrecord-transcript.py` 接既有 Firstory RSS 證明、正式主機本機 ASR、`build-transcript.mjs` 與閱讀投影。`build-transcript --root <隔離 podcast 目錄>` 只把產物寫入任務目錄；修正表仍讀原工具旁的版本。原集正文、authority、錄音／發布狀態及 Notion 都不由這個 worker 改寫。這一版只處理已上架 RSS 音檔，標為「正式上架音檔，非錄音母帶」，不宣稱含發布前母帶入口、人工聽校或已定案短影音。
+`run-postrecord-transcript.py --tick` 沿既有 Firstory RSS、local faster-whisper large-v3、`build-transcript.mjs --root`、閱讀投影與 `sync-transcript-to-notion.mjs --append-only`。不新增 Notion 客戶端、不啟動模型 agent、不安裝套件、不修改 registry／錄音／發布事實，也不新建節目頁。產物標「正式上架音檔，非錄音母帶」「ASR 初稿未聽校」；自動寫回不等於人工聽校。
 
-依 2026-11-01 裁示，Notion 節目頁仍由 Claude app 單一寫入。本工具產出 exact page／title prefix／閱讀版 SHA／來源音檔 SHA 與 `app-handoff.json`；狀態停在 `WAITING_APP_NOTION`。app 必須沿原工具或自身 connector 更新原頁，保留既有三稿與本人編輯。沒有自動啟動 app／模型、沒有恢復 VM 的舊 writer，也沒有新建 Notion 頁。
+## 選集與原頁
 
-## 正式設定與啟動條件
+registry 必須是 `published`，且 RSS 以 `EP.<N>｜` exact 前綴唯一比對，guid、pubDate、enclosure 與 registry air_date 通過原 `prove()`；不能只靠 registry 字串。正常自動集數從 `first_auto_episode: 70` 起，欠稿另列 `backfill: [ep65, ep66, ep69]`。EP64、EP67、EP68 永遠排除，設定也不能把它們加入 backfill。不需逐集填 page ID。
 
-正式 `.podcast-local.json` 保留 `mode: production-vm`、原 `writerHost`、`recordingNotionWriter: claude-app`，由部署 owner 在原保護下加入 `postrecord`：
+原頁只在「主題與內容」database `2f241c31-5276-80b9-aacb-dec0a438b0a8` 查詢；使用該 database 的 title property 與 `starts_with: EP.<N>｜`，讀完所有分頁，並重核每筆 parent、標題前綴及 UUID。0 筆或多筆即 BLOCKED 並通知，不能用全 workspace search、RSS 全標題或 IG 同名頁替代。
 
-```json
-{
-  "enabled": true,
-  "python": "/absolute/local/asr-venv/bin/python",
-  "node": "/absolute/local/node",
-  "model": "/absolute/local/model-snapshot",
-  "model_files": {
-    "config.json": "<exact SHA256>",
-    "model.bin": "<exact SHA256>",
-    "tokenizer.json": "<exact SHA256>"
-  },
-  "notion_config": "/absolute/host-local/notion-config.toml",
-  "max_audio_bytes": 268435456,
-  "episodes": {
-    "ep69": {"page_id": "<原頁 UUID>", "title_prefix": "EP.69｜"}
-  }
-}
-```
+已知頁面供部署唯讀核對：EP65 `40041c31-5276-80b6-95f2-cd14d14e6f00`、EP66 `40241c31-5276-805e-92be-e25666a9424a`、EP69 `40e41c31-5276-8168-a384-d3d380d208b6`。EP69 的 Notion 全標題與 RSS 不同，僅比對正確集號前綴。EP65 在上架後於 2026-10-26(Mon) 編輯過，內容未確認；本票沒有讀寫 live Notion，不認定該頁可追加。既有不同逐字稿、不明頁尾或前綴漂移均交原 append-only consumer 拒絕，禁止硬加或切換覆寫模式。
 
-這是欄位範本，不能直接執行。路徑、模型檔全集與 SHA 必須由正式端讀回，不能搬開發端 credentials 或假設 system Python 有 ASR。ASR 子程序固定 `HF_HUB_OFFLINE=1`、`TRANSFORMERS_OFFLINE=1`，使用本機絕對 snapshot；不以模型名稱連網下載、不安裝套件。venv 依既有 `requirements-transcription.lock` 另驗；正式主機不能拿來做開發／安裝試驗。上線前模型與依賴的供應方式由部署 owner 沿原環境政策處理。
+## 正式設定
 
-原 runtime manifest／config 的環境 pin 均必填。worker 先驗正式模式、writer host、app writer、config SHA、完整 manifest 的全部來源 bytes，及 `REQUIRED_SOURCES` 全數已入 manifest，再驗本機模型 SHA。新增 runner／prompt 等未被 manifest 收錄時會拒絕；候選本身不能以傳旗標跳過。整合時把 `intake.json` 的 pin delta 及完整 import closure 納入當版 manifest，更新 host-local config 與 unit pin，重新完成同版 CI／必要審查。這些保護檔不在普通工單 write scope，本票不直接改它們。
+設定完整範例見 `deploy/podcast-local.production.example.json`。部署 owner 保留正式原設定，只加入 `postrecord`，不可拿範例整份覆蓋。必要欄位如下。
 
-來源、音檔與模型一律以 1 MiB 區塊計算 SHA256，不整檔載入記憶體。執行鏈 pins 包含 `render-shorts.mjs` 與 `voice-lexicon-candidates.py`。既有 Node 詞庫 consumer 的 `python3` 由 runner 建立私有、暫存 PATH shim，直接 `exec` 設定中的 `postrecord.python` 原路徑，保留 venv 身分；不修改共用 consumer。子程序設 `PYTHONDONTWRITEBYTECODE=1`。
+| 欄位 | 語意 |
+|---|---|
+| `enabled: true` | 啟用本 worker |
+| `notion_append_enabled: true` | 僅放行本 worker 的逐字稿 append stage；不改其他 lane |
+| `first_auto_episode: 70` | 整數，最低 70 |
+| `backfill` | 只允許 ep65／ep66／ep69 |
+| `python`、`node` | 正式端現有 executable 絕對路徑 |
+| `model` | 正式端現有 large-v3 的絕對 snapshot 路徑，不填模型名稱 |
+| `model_files` | 正式模型完整檔案清單與逐檔 SHA256；至少 config.json、model.bin、tokenizer.json，vocabulary／其他實檔也納入 |
+| `notion_config` | 正式端自己的 Notion TOML 設定入口，不搬憑證、不印值 |
+| `max_audio_bytes` | 預設 268435456，硬上限 512 MiB |
 
-正式音檔 URL 與每次 redirect 都只接受 HTTPS，拒絕 URL 帳密。loopback HTTP 只供 Python 測試 API 的明確旗標，且需替代 ASR；CLI、RSS 或設定檔均無開啟入口，測試旗標也不允許非 loopback HTTP。測試未下載真實音檔。
+啟動先驗 `production-vm`、writer host、`recordingNotionWriter`、host config pin、manifest pin 及全部 source bytes，再驗本機 model pins。ASR 固定 offline，`OMP_NUM_THREADS=4`／`MKL_NUM_THREADS=4`；音檔及 redirect 都只收 HTTPS，拒絕 URL 帳密。HTTP loopback 僅限 Python 測試 API 且必須替代 ASR，CLI／設定無入口。
 
-## 執行與同版恢復
+## 狀態與 append 保護
 
-```bash
-python3 podcast/tools/run-postrecord-transcript.py --episode ep69
-python3 podcast/tools/run-postrecord-transcript.py --tick
-```
+任務留在 `podcast/data/postrecord-jobs/<ep>/<generation>/`，同集 native flock 排他，lock inode 不刪。直接 Python／Node child 繼承 lock fd。每 stage 開始／結束 fsync，download／ASR／build／notion 各最多三次，耗盡 BLOCKED；成功 stage 不重跑。來源／設定／原集 corrections 或已成功產物漂移皆停，不換 generation 歸零。build 僅寫隔離 root，原集 transcript、authority、本人修訂均保留。
 
-`--tick` 是一次性、有界掃描：僅取已配置且有 exact RSS 證明的集數，每次最多施工一集；local 完成待 app、已驗 Notion及耗盡的票不占後續集數。沒有常駐模型。音檔串流上限可調但不能超過 512 MiB。RSS 原件、集號／guid／pubDate／enclosure hash、下載音檔與各成功 stage SHA 都留在：
+build 另產 `source-narration.txt` 與逐行來源 audit，沿 EP67／68 原流程只移除已識別的 heading／blockquote metadata，時間碼旁白逐字保留；不拿含 ASR metadata 的完整 Markdown 當同步工具的原始旁白輸入。未知正文行會拒絕，不改同步工具的旁白數／抽樣門。
 
-`podcast/data/postrecord-jobs/<ep>/<generation>/`
+Notion stage：
 
-同集以 native `flock` 排他，lock inode 不刪；ASR／Node 子程序繼承 lock fd，controller 消失時不能重複施工。`state.json` 在 stage 開始及結束 fsync；每 stage 最多三次，失敗留 `download-N`／`asr-N`／`build-N`，成功的階段不重跑。耗盡是 `BLOCKED`。來源／設定改變就 `SOURCE_CHANGED`，不另開 generation 歸零，也不覆蓋原產物；須由 owner 釐清變更後另沿原工單處理。
+1. 原工具 check，建立 generation 共用、create-only `notion-prefix.json`，保留原頁前綴 block tree／順序／SHA。
+2. 僅當 check 是 `append`，執行 `--apply --expect-prefix-snapshot-sha256 <實檔SHA>`；若已 `synced`，不再 apply。
+3. 另開 fresh 目錄、另一次原工具 check，從 API 重抓完整頁及所有子區塊。只有同 page／canonical bytes／prefix SHA 且 `live_state=synced` 才記 `NOTION_READBACK_VERIFIED`。
 
-若取得鎖後發現前次 stage 仍為 `running`，回 `INTERRUPTED`。確認沒有仍在執行的原子程序、讀過保留的 attempt／log 後，沿同票及累計次數明確續接：
+每批 PATCH 前再次讀原頁前綴與已追加部分，途中漂移就拒絕下一批；失敗不刪除或 archive 部分追加。Notion API 沒有原子 CAS，最後一次讀與 PATCH 間仍有競態，須維持同頁單 writer；事後全文讀回能揭露漂移，不能倒稱原子交易。已 `NOTION_READBACK_VERIFIED` 的任務直接略過，不再 append。重試沿固定 snapshot：完整寫入但回應遺失可藉 fresh check 確認 synced；部分寫入遇到不同尾端就停，不能自動清掉重貼。
 
-```bash
-python3 podcast/tools/run-postrecord-transcript.py --episode ep69 --resume-interrupted
-```
+`--episode ep<N> --verify-notion` 僅允許 readback，不執行 apply。中斷仍保留 running attempt，下一輪 BLOCKED 並通知；owner 確認原 child 已自然結束、檢查 retained logs 後，才用同票 `--episode ep<N> --resume-interrupted` 接下一 attempt。不得刪 lock 或重設 attempt。page discovery 的 BLOCKED 保留 `admission.json`，須 owner 查明唯一原頁，不可自動挑一筆。
 
-續跑建立下一個 attempt 目錄，保留未知／部分產物。已成功階段若 bytes 被本人修改，回 `OUTPUT_CHANGED`，不覆寫。原集 corrections／speakers 等也綁 SHA，ASR 前後再次檢查；本人中途新增編輯會停下，不拿舊來源建稿。不同來源音檔的手動 gap recovery 不會被靜默套用：既有 build 的 source-SRT／audio binding 不符就拒絕，須重審該校正。
+## 通知
 
-## app 交件與唯讀驗收
+沿 G1 的 `send-ops-alert.mjs`／Telegram transport，使用正式既有 `data/production-notify/telegram-channel.json` 與它指向的 host-local env_file。部署前只讀核 enabled 與入口可讀，不印 token。文字為「EP70 逐字稿已進 Notion」或「EP70 逐字稿卡住：原因」。
 
-app 讀正式任務的 `app-handoff.json`，核原頁 UUID、exact EP 標題前綴及閱讀版 SHA。若用既有 `sync-transcript-to-notion.mjs` 追加，先跑 handoff 的 `verify_argv` 建立前綴快照，核 `notion-append-only-check-summary.json`，再由 app 沿原同步程序的 `--apply --expect-prefix-snapshot-sha256 <exact SHA>` 執行。不同逐字稿／未知頁尾／前綴漂移仍拒絕；禁止加 `--accept-live-drift` 或改為覆蓋。本人已編輯的逐字稿不得由本工具強換成機器稿。
+BLOCKED／重試耗盡、RSS 上架逾十二小時仍未讀回，以及成功，各以同集同狀態持久去重；掃描會先查所有已選集的逾時，再處理一個昂貴任務。收據位於 `data/postrecord-notifications`，另有 ops transport receipts。只有 transport accepted 才記 notified，並非本人已讀。失敗／未設管道在 stderr 留 `POSTRECORD_NOTIFICATION_UNDELIVERED`，後續 tick 再試；送出途中中斷留 unknown，避免盲目重發，部署 owner 須查這類紀錄。runtime pin／設定／RSS 讀取失敗亦沿相同通道通知系統故障。
 
-app 已交件後，由同一正式端執行：
+## 週六部署登記與驗收
 
-```bash
-python3 podcast/tools/run-postrecord-transcript.py --episode ep69 --verify-notion
-```
+沿 Codex-76 的 backup → stage → pin → verify → rollback 流程及 G15 退休保護，不新增 installer，不把本機 source 刪檔視為正式已退役。以下都由另一部署 lane 在正式機沿既有 Bridge operator 完成，本票沒有執行。
 
-這只跑既有同步工具的 `--append-only` check，沒有 `--apply`。每次建立全新 `notion-verify-<UUID>` 目錄，舊 summary 不能滿足新查核；app 已建立的前綴快照仍以固定路徑供原 consumer 核對。該 consumer 會抓完整頁與子區塊，核原頁標題、固定前綴、全部正文 bytes／block type/order。只有當次 `live_state=synced`、page UUID／canonical SHA 都相符才記 `NOTION_READBACK_VERIFIED` 與查核時間；缺 transcript 仍為待 app。機器本機建稿成功、handoff 存在或外部聲稱已寫入均不代證。這個回執只代表該次查核，後續本人編輯須重新讀回。
+- 先讀當版 release exact SHA、Claude 同 head review／CI、EP70 真發布原件、shared context check／metadata 身分；核正式 live locks、timer bytes／next、config／manifest pins及完整還原包。18:15／19:40 lane、舊待驗收與原負件保留。
+- 讀回 large-v3 snapshot、逐檔 SHA、venv import／locked 版本與真可執行入口、node、Notion 設定路徑、Telegram enabled／env_file 可讀。正式禁止安裝；缺模型或依賴即停止並回報。
+- 依現有 manifest-copy 安裝路徑，將兩個新 unit 納入該次具名 inventory／backup／restore 清單，不能重用舊控制器固定 units 清單而漏裝。不要重裝 G15 退休 units；其 legacy 欠卡報告由原 Claude 主控接手，本票原件 `.tmp/transcript-gap-20261106/legacy-owed-cards.md`。
+- 新 service／timer 源檔在 `deploy/systemd-user-formal/`，與既有 user units 同目錄安裝。使用原 `~/.config/jcv-podcast/drive-receive-pins.env`，不是新造 credentials 或另一個 pin authority。host config 改後更新所有既有有效 config／manifest pin consumer；`configuration_sha256` 是正式原設定的 pin，不是 example 的 SHA。
+- service 固定 `Type=oneshot`、`TimeoutStartSec=7500`、`KillMode=control-group`、`Nice=10`、`CPUQuota=400%`、`MemoryMax=8G`。timer 每十分鐘，`Persistent=false`，週三／週五台北時間 `[15:30,22:00)` 無啟動點；無 OnActiveSec 補啟動，CLI 亦擋該時段直接執行。這限制開始時間，不會中斷 15:20 已開始的工作；若部署 owner 要保證全時段無 ASR，須另裁定提前停收門，不在本票默改。
+- `systemd-analyze calendar` 核所有四條 expression 與 Wed／Fri 邊界、真 NextElapse；`systemctl --user show` 讀回各 resource／timeout／pin；其他 lane bytes／next 應與部署前一致。
+- 正式 source closure／manifest verify、readonly discovery 三個 backfill 頁面確認後，才依部署授權啟新 timer。先取得一集真 RSS → 下載 → large-v3 → 閱讀投影 → 原頁 append → fresh 全文讀回的正式收據；且開發環境不可提供 SRT 或搬檔。另驗失敗通知／去重與成功通知 transport receipts。正式 readback／通知／本人已讀與人工聽校分開記。
 
-## 整合、正式驗收與回退
+本機 EP66 真音檔測量、ffmpeg 缺席證據與必要 checks 詳見本 PR body 及 `.tmp/transcript-gap-20261106/`；這些不代正式端到端。deploy lane 必須核測量結論是否適合 7500 秒，超時就停止該次啟用，不自行加長本人指定 timeout。
 
-工程來源先送 draft PR，必要 Claude 複審仍 `pending_review`，依 availability 不自行喚醒。之後由原部署 owner 在同 head 完成 source pins／import closure、完整 required CI、既有正式保護與授權，才整合 host-local config 及新的獨立 unit。不能借先前兩檔 source-pin 緊急授權擴大部署，也不改原七 lane 的 writer 行為。
+## 回退
 
-2026-11-05 修訂：PR #109 的 closure 紅燈源於受保護 manifest 尚未更新 builder pin，屬預期待整合項。精確 patch 存於 `.tmp/postrecord-revision-20261105/runtime-manifest.patch`，並附 PR body；包含重算 builder pin、runner 與 prompt 新增 pins。`intake.json` 記錄候選 manifest SHA。僅在測試讀取覆層驗證套用結果，不修改 repo 的 `deploy/`；closure PASS 不能代正式整合、CI 或 Claude 複審。
-
-候選 unit 的具體接線：`jcv-podcast-postrecord.service`，`Type=oneshot`，原正式使用者及工作目錄，`ExecStart=/usr/bin/python3 /home/chenkuichen/app/jcv-podcast/podcast/tools/run-postrecord-transcript.py --tick`，讀該版原 runtime pin EnvironmentFile，`TimeoutStartSec=7500`、`KillMode=control-group`。候選 timer 每十分鐘一次、`Persistent=false`、不補跑停機時所有事件。這是待審接線資料，不是已安裝或已啟用 units；不在開發機安裝測試以冒充正式。
-
-正式完成須以一集真正音檔留下同版收據：正式 host 自行下載、載入當地模型並 ASR、建閱讀投影、app 更新原頁、正式唯讀全文核對；執行不得向開發機索取 SRT、等待開發 AI 或人工搬檔。還須一次失敗／續跑證明，並核原稿／本人編輯保留。必要 app 入口未接或 Claude 仍暫停時，維持未完成，列出缺件，不把本機 HTTP fixture 與替代 ASR 算成正式到端。
-
-失敗回退只停／disable 新 unit、把本次 host-local config 與 pin 恢復到已備份同版；保留 `data/postrecord-jobs` 全部原件。不刪 lock／重設 retry，不回退已錄／已發布狀態，不動本人 Notion 編輯。
-
-本機測試：新 Python suite 實跑 loopback 音檔下載與真 build／閱讀投影，昂貴 ASR 以固定 SRT 邊界替代；Notion 邊界測試只驗回執判定，真同步 consumer 沿原 suite 驗。native child 測試實跑 Python `execv` 接續，關閉 controller fd 後仍拒絕第二個 flock，child 結束後才可取得鎖；不由此宣稱所有孫程序或正式 ASR 已驗。這些都不代正式模型與真 Notion 收據。
+沿部署前還原包恢復本次 release／source manifest／host config／全部有效 pin consumers 及新增 unit 的原有／不存在狀態；僅停用新 postrecord timer，讓進行中 child 自然結束，不 kill、不清鎖。daemon-reload 後讀回 restored bytes、原 lane timers／next與 config pins。保留 `data/postrecord-jobs`、通知收據及失敗現場，不重設 retries，不改已錄／已發布事實，不刪／覆寫已追加 Notion 內容或本人編輯。部分追加或未知結果須由 owner 核原頁，再走另票救援。

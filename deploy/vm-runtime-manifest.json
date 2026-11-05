@@ -38,6 +38,14 @@
       "sha256": "f3f63a50d707a138b140122d24a9338309453b1665a8630ce32fb657a6d1e455"
     },
     {
+      "path": "deploy/systemd-user-formal/jcv-podcast-postrecord.service",
+      "sha256": "9b19d1b8a2b2a05c782d0cf5e2f1b77ae62cedf808abd64f73f2d89e8189a25a"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-postrecord.timer",
+      "sha256": "3740c4bb6e5b7ce48b7c174a84799d514a14091511849bb24d01a296b013093c"
+    },
+    {
       "path": "deploy/systemd-user-formal/jcv-podcast-recording-preflight.timer",
       "sha256": "bf51ce2aa1d0ed17b5c24b8e2d9657346b0e73660f91cea846f7dab0436670a8"
     },
@@ -648,6 +656,10 @@
     {
       "path": "podcast/tools/insight-spine.template.json",
       "sha256": "b4141f56d588430b6fe189364b00d214b974a834987a613b38387815debca4b0"
+    },
+    {
+      "path": "podcast/tools/kuishu-prompt.txt",
+      "sha256": "25d1ebcce9002f3a519b59db2651b1e6372bbe0fd6c7d788eceedda5817a40ad"
     },
     {
       "path": "podcast/tools/lane-health-watch.mjs",
@@ -1430,6 +1442,10 @@
       "sha256": "1a80371df155eec002939e7b44beca88f646517c8e2379d330d88d386d4d6528"
     },
     {
+      "path": "podcast/tools/postrecord-boundary.mjs",
+      "sha256": "1e34be2e911c285aa5d5255b0f4599e9ce142c01662296d8fcd5f1f0e587295e"
+    },
+    {
       "path": "podcast/tools/preflight-new-call.mjs",
       "sha256": "cba51392e2f3d479fd1478c7cdbd5135cc31f37c684248fb0a6f3d5676d821ba"
     },
@@ -1602,6 +1618,10 @@
       "sha256": "92ed3aafef88ca771b5e6ecce7cb6052a3348a3821e40c530445cd14a5779416"
     },
     {
+      "path": "podcast/tools/run-postrecord-transcript.py",
+      "sha256": "fd51bf1735b2d62f8b80792033ada3b32316657260bb9bdc9099e87354d8a549"
+    },
+    {
       "path": "podcast/tools/run-research-mainline-job.mjs",
       "sha256": "0bffe32802b59ca6833e0d5a5dfc0b1097fc2890b1b6319d72e9ec0bafa48790"
     },
@@ -1695,7 +1715,7 @@
     },
     {
       "path": "podcast/tools/sync-transcript-to-notion.mjs",
-      "sha256": "16a40dd7f22f0456c0e293f201236c54bf4ece9f9de8e8f65b429effdfc95287"
+      "sha256": "fc225ee6d0a7754eb1ae301d3761ec4021a44a07addb7e8fbb9122317198a101"
     },
     {
       "path": "podcast/tools/test_scan_biaotai_holiday.py",
@@ -1840,14 +1860,6 @@
     {
       "path": "podcast/產業地圖/visual-geometry.mjs",
       "sha256": "721cc5b2bfb2193a64b455c39b56e23401867af4b772bf2052c6d3fcb7bfefaa"
-    },
-    {
-      "path": "podcast/tools/run-postrecord-transcript.py",
-      "sha256": "3a984c47b7adbf2b6ac552d6a669fa4b1a742acd9fc3d4934e72fc39b0515334"
-    },
-    {
-      "path": "podcast/tools/kuishu-prompt.txt",
-      "sha256": "25d1ebcce9002f3a519b59db2651b1e6372bbe0fd6c7d788eceedda5817a40ad"
     }
   ],
   "configuration_sha256": "5c744540685e2411c5e514123be51dcfef9ae645dccdee44b780815c53b4497f"
