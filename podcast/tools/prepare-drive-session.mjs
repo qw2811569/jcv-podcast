@@ -116,7 +116,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   } else coreGaps.push(`${episode}/cowork/brief.research.json: missing producer brief`)
   if (packet.slot === 'wed') {
     const board = readJson(`${episode}/sector-board.json`)
-    if (!board || board.episode !== episode || board.window?.as_of !== packet.data_as_of) otherGaps.push(`${episode}/sector-board.json: missing/same-period mismatch`)
+    if (!board || !([Number(episode.slice(2)), episode].includes(board.episode)) || board.window?.as_of !== packet.data_as_of) otherGaps.push(`${episode}/sector-board.json: missing/same-period mismatch`)
   }
   const weekly = readJson(`${episode}/weekly-scorecard-delivery.json`)
   if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)

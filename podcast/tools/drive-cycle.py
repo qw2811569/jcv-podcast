@@ -265,6 +265,7 @@ def verify_upload_events(ready, delivered, final):
         raise ValueError('PACKET_DATE_OR_SLOT_MISMATCH')
     dependencies = set(expected) - {packet_id}
     verified, metadata, listings, mutations, before_raw = set(), {}, {}, set(), set()
+    pending_scans = {}
     verified_folders, created_folders = set(), set()
     packet_complete = False
     events = trace.get('events')
@@ -274,19 +275,26 @@ def verify_upload_events(ready, delivered, final):
         if not isinstance(event, dict) or not isinstance(event.get('arguments'), dict) or not isinstance(event.get('result', {}), dict):
             raise ValueError('EVENT_ENVELOPE_INVALID')
         tool, args = event.get('tool'), event['arguments']
+        if tool != 'google_drive.list_folder' and pending_scans:
+            raise ValueError('EVENT_LIST_INCOMPLETE')
         result = event.get('result', {})
         value = result.get('structuredContent') if not result.get('isError') else None
         if tool == 'google_drive.list_folder':
             match = re.fullmatch(r'https://drive.google.com/drive/folders/([A-Za-z0-9_-]+)', args.get('url', ''))
-            if not match or type(args.get('top_k')) is not int or args['top_k'] != drive_listing.DEFAULT_PAGE_LIMIT:
+            if not match or set(args) != {'url', 'top_k'}:
                 raise ValueError('EVENT_LIST_INCOMPLETE')
             if match[1] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
                 raise ValueError('EVENT_FOLDER_NOT_VERIFIED')
             try:
-                drive_listing.listing_completeness(value, drive_listing.DEFAULT_PAGE_LIMIT)
+                complete = drive_listing.listing_scan(value, args['top_k'], pending_scans.get(match[1]))
             except ValueError as error:
                 raise ValueError('EVENT_LIST_INCOMPLETE') from error
-            listings[match[1]] = value['files']
+            if complete:
+                listings[match[1]] = value['files']
+                pending_scans.pop(match[1], None)
+            else:
+                listings.pop(match[1], None)
+                pending_scans[match[1]] = (args['top_k'], value['files'])
         elif tool == 'google_drive.get_file_metadata':
             if not isinstance(value, dict) or value.get('id') != args.get('fileId'):
                 raise ValueError('EVENT_METADATA_ID_MISMATCH')
@@ -392,6 +400,8 @@ def verify_upload_events(ready, delivered, final):
         same = [x for x in listings.get(row['parent_id'], []) if (x.get('name') or x.get('title')) == row['name']]
         if len(same) != 1 or same[0].get('id') != ident:
             raise ValueError('EVENT_FINAL_CARD_FOLDER_DUPLICATE_OR_MISSING')
+    if pending_scans:
+        raise ValueError('EVENT_LIST_INCOMPLETE')
     if verified != set(expected) or verified_folders != set(card_folders) \
             or delivered['external_mutations'] != len(mutations) + len(created_folders):
         raise ValueError('EVENT_READBACK_OR_MUTATION_COUNT_INCOMPLETE')
@@ -977,7 +987,18 @@ def main(argv=None):
         if hashlib.sha256(manifest.read_bytes()).hexdigest() != ready['manifest_sha256']:
             raise ValueError('MANIFEST_CHANGED_BEFORE_MODEL')
         validate_destinations(json.loads(manifest.read_text()))
-        source = template.read_text()
+        source = template.read_text() + '''
+
+本票 feed capacity 的完整列舉契約（取代舊的 top_k=100 單頁限制）：
+google_drive.list_folder 只有 url/top_k，沒有 cursor，不得捏造 page_token。
+對每個 folder 先 top_k=100；剛好滿額且無不完整旗標時依序以 200、400、800、1600
+重新列舉同 folder；後次必包含前次全部 ID 且筆數增加。不得合併不完整清單後宣稱完整。
+任何 partial/truncated/incomplete/incompleteSearch/has_more/hasMore/next cursor/token
+或 complete 非 true 一律 STOP。滿 1600、無進展、ID 消失也 STOP。
+只有最後一次筆數小於 top_k、無不完整旗標，才准沿既有同父同名唯一的 reuse/upload/update
+規則操作；每次 tool 原始 args/result 都記入既有事件收據，供固定 verifier 驗證。
+不刪檔、不更改原件更新語意；packet 仍最後處理。這是有界擴列，不是假稱 cursor 分頁。
+'''
 
         def attempt(model, packet):
             number = ('gpt-6.1-sol', 'gpt-6-sol', 'gpt-5.6-sol').index(model) + 1
