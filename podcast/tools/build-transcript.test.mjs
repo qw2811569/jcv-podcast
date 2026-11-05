@@ -71,6 +71,20 @@ function runBuild(tools, extraArgs = []) {
   )
 }
 
+test('隔離輸出 root 不覆寫原集逐字稿，並沿原 tools 消費修正表', () => {
+  const { root, tools, ep } = makeCase()
+  try {
+    writeFileSync(path.join(ep, 'ep99-逐字稿.md'), '本人編輯原件\n')
+    const isolated = path.join(root, 'generation')
+    mkdirSync(path.join(isolated, 'ep99'), { recursive: true })
+    copyFileSync(path.join(ep, 'fixture.srt'), path.join(isolated, 'ep99/fixture.srt'))
+    const result = runBuild(tools, ['--root', isolated, '--srt', path.join(ep, 'fixture.srt')])
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(readFileSync(path.join(ep, 'ep99-逐字稿.md'), 'utf8'), '本人編輯原件\n')
+    assert.match(readFileSync(path.join(isolated, 'ep99/ep99-逐字稿.md'), 'utf8'), /營收成長 10%/u)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
 test('逐字稿寫出後自動產生候選，且候選綁 current transcript-timing sha', () => {
   const { root, tools, ep } = makeCase()
   try {

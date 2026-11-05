@@ -585,6 +585,7 @@
     "tools/review-error-ledger.mjs",
     "tools/roster-table.mjs",
     "tools/run-negative-fixtures.mjs",
+    "tools/run-postrecord-transcript.py",
     "tools/run-research-mainline-job.mjs",
     "tools/run-research-mainline-preflight.mjs",
     "tools/runtime-manifest.test.py",
