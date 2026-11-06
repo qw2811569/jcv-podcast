@@ -96,7 +96,7 @@ test('G15: raw receipts pin route, calendar, same episode, source gates and SHA;
 
 test('G15: audit runs outside writer lock; calendar/audit exceptions get independent notices and never eat release', async t => {
   const order = []
-  const args = { root: '/isolated', calendar: async () => { order.push('calendar'); return { status: 'NOT_DUE' } },
+  const args = { root: '/isolated', now: before, calendar: async () => { order.push('calendar'); return { status: 'NOT_DUE' } },
     lock: async (_root, fn) => { order.push('locked'); const value = await fn(); order.push('unlock'); return { value } },
     audit: async () => { order.push('audit'); return { status: 'AUDITED' } }, release: () => { order.push('release'); return { status: 'NOT_DUE' } } }
   assert.equal((await runReleaseTick(args)).status, 'NOT_DUE')
@@ -106,6 +106,38 @@ test('G15: audit runs outside writer lock; calendar/audit exceptions get indepen
     audit: async () => { throw Error('synthetic audit failure') }, notify: async ({ lane }) => notices.push(lane),
     release: () => ({ status: 'RELEASE_RAN' }) })).status, 'RELEASE_RAN')
   assert.deepEqual(notices, ['calendar', 'cards'])
+})
+
+test('G15: only preflight statuses outside READY/NOT_DUE notify under lock before calendar, audit and release', async t => {
+  for (const status of ['READY', 'NOT_DUE', 'FRIDAY_ROUTE_NOT_READY']) await t.test(status, async () => {
+    const order = [], preflight = { status }
+    let locked = false
+    const unlocked = lane => { assert.equal(locked, false); order.push(lane) }
+    const result = await runReleaseTick({ root: '/isolated', now: before,
+      preflight: ({ root, now }) => {
+        assert.equal(root, '/isolated'); assert.equal(now, before)
+        unlocked('preflight'); return preflight
+      },
+      lock: async (root, work) => {
+        assert.equal(root, '/isolated'); assert.equal(locked, false)
+        order.push('locked'); locked = true
+        try { return { value: await work() } }
+        finally { locked = false; order.push('unlock') }
+      },
+      notify: async args => {
+        assert.equal(locked, true)
+        assert.deepEqual(args, { podcastDir: '/isolated', lane: 'release-preflight', result: preflight, now: before })
+        order.push('notify')
+      },
+      calendar: async () => { unlocked('calendar'); return { status: 'NOT_DUE' } },
+      audit: async () => { unlocked('audit'); return { status: 'AUDITED' } },
+      release: () => { unlocked('release'); return { status: 'RELEASE_RAN' } } })
+    assert.equal(result.status, 'RELEASE_RAN'); assert.equal(result.preflight, preflight)
+    assert.equal(locked, false)
+    assert.deepEqual(order, status === 'FRIDAY_ROUTE_NOT_READY'
+      ? ['preflight', 'locked', 'notify', 'unlock', 'calendar', 'audit', 'release']
+      : ['preflight', 'calendar', 'audit', 'release'])
+  })
 })
 
 test('G15: only recent owner/app debts are inspected; legacy and older episodes never spawn checks', async t => {
@@ -188,7 +220,7 @@ test('G15: 18:00 preflight warns on missing route or wrong active Friday; releas
 
 test('G15: real production lock is held only by notice and is removed even when transport throws', async t => {
   const f = fixture(t), lockPath = path.join(f.root, 'data/.production-tick.lock')
-  const result = await runReleaseTick({ root: f.root, calendar: async () => ({ status: 'READY' }),
+  const result = await runReleaseTick({ root: f.root, now: before, calendar: async () => ({ status: 'READY' }),
     audit: async ({ notify }) => {
       assert.equal(fs.existsSync(lockPath), false)
       await notify({ podcastDir: f.root, lane: 'cards', result: { status: 'WORKER_ERROR' } })
