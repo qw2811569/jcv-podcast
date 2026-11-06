@@ -1,10 +1,10 @@
 [Unit]
-Description=Podcast MOPS half-hour mirror and T86 after 18:10 Taipei
+Description=Podcast MOPS half-hour mirror and T86 / margin through 23:40 Taipei
 
 [Timer]
 Unit=jcv-podcast-blocked-data-mirror.service
 OnCalendar=Mon..Fri *-*-* 08..19:10,40:00 Asia/Taipei
-OnCalendar=Mon..Fri *-*-* 20:10,40:00 Asia/Taipei
+OnCalendar=Mon..Fri *-*-* 20..23:10,40:00 Asia/Taipei
 AccuracySec=1s
 Persistent=false
 

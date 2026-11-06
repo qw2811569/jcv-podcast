@@ -94,7 +94,10 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
   const batches = chunkPlan(plan.files)
   const anchors = ['episode-registry.json', `${plan.episode}/cowork/brief.research.json`].map(name => {
     const row = plan.files.find(row => row.path === name)
-    if (!row) throw Error('SOURCE_BATCH_ANCHOR_MISSING: ' + name)
+    if (!row) {
+      if (name === 'episode-registry.json') throw Error('SOURCE_BATCH_ANCHOR_MISSING: ' + name)
+      return { path: name, absent: true }
+    }
     return { path: row.path, bytes: row.bytes, sha256: row.sha256 }
   })
   const buffers = new Map()

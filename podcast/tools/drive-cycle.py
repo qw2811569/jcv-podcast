@@ -155,10 +155,32 @@ def slot_for(now, completed_slots=()):
         raise ValueError('AWARE_CLOCK_REQUIRED')
     local = now.astimezone(TAIPEI)
     slot = {2: 'wed', 4: 'fri'}.get(local.weekday())
-    if not slot or (local.hour, local.minute) < ({'wed': (15, 35), 'fri': (18, 40)}[slot]):
+    if not slot or (local.hour, local.minute) < ({'wed': (15, 35), 'fri': (15, 35)}[slot]):
         return None
     date = local.date().isoformat()
-    return None if f'{date}:{slot}' in completed_slots else (date, slot)
+    return None if f'{date}:{slot}' in completed_slots or f'{date}:{slot}:{feed_number_for(now)}' in completed_slots else (date, slot)
+
+
+def feed_number_for(now):
+    local = now.astimezone(TAIPEI)
+    return 2 if local.weekday() == 4 and (local.hour, local.minute) >= (18, 40) else 1
+
+
+def first_feed(state_root, date):
+    """A supplement consumes a verified first delivery; absence/unknown never restarts it."""
+    state = Path(state_root) / (date + '-fri-1.json')
+    if state.is_symlink() or not state.is_file():
+        raise ValueError('FIRST_FEED_DONE_REQUIRED')
+    first = json.loads(state.read_bytes())
+    if first.get('status') != 'DONE' or first.get('date') != date or first.get('slot') != 'fri' or first.get('feed_number') != 1:
+        raise ValueError('FIRST_FEED_DONE_REQUIRED')
+    ready = first['preparation']
+    verify_upload_receipt(ready, first['upload'])
+    final = Path(first['upload']['final_manifest_path'])
+    manifest = json.loads(final.read_bytes())
+    if manifest.get('feed_number') != 1:
+        raise ValueError('FIRST_FEED_IDENTITY_INVALID')
+    return ready['episode'], str(final)
 
 
 def market_closure(date):
@@ -256,9 +278,11 @@ def verify_upload_events(ready, delivered, final):
     if expected.get(packet_id) != final['files'][-1]:
         raise ValueError('PACKET_WITNESS_ID_MISMATCH')
     packet = json.loads(Path(final['files'][-1]['local_path']).read_bytes())
-    if set(packet) != {'episode', 'air_date', 'slot', 'data_as_of', 'phase'} or packet['episode'] != ready['episode'] \
+    if set(packet) not in ({'episode', 'air_date', 'slot', 'data_as_of', 'phase'}, {'episode', 'air_date', 'slot', 'data_as_of', 'phase', 'feed_number'}) or (packet.get('feed_number') is not None and (packet['slot'] != 'fri' or type(packet['feed_number']) is not int or packet['feed_number'] not in (1, 2) or packet['feed_number'] != final.get('feed_number'))) or packet['episode'] != ready['episode'] \
             or packet['phase'] != 'writing' or packet['slot'] not in {'wed', 'fri'}:
         raise ValueError('PACKET_FIVE_FIELD_IDENTITY_MISMATCH')
+    if final.get('feed_number') == 2 and (packet.get('feed_number') != 2 or packet.get('slot') != 'fri'):
+        raise ValueError('SECOND_FEED_PACKET_NUMBER_MISMATCH')
     air = datetime.date.fromisoformat(packet['air_date'])
     data = datetime.date.fromisoformat(packet['data_as_of'])
     if air.weekday() != {'wed': 2, 'fri': 4}[packet['slot']] or data > air:
@@ -352,6 +376,8 @@ def verify_upload_events(ready, delivered, final):
                     raise ValueError('EVENT_CREATE_REQUIRES_ABSENT_UNIQUE_NAME')
             elif len(same) != 1 or same[0].get('id') != ident or ident not in before_raw:
                 raise ValueError('EVENT_UPDATE_REQUIRES_UNIQUE_BEFORE_RAW')
+            elif ident != packet_id and final.get('feed_number') == 2:
+                raise ValueError('SECOND_FEED_IMMUTABLE_SOURCE_UPDATE')
             elif ident != packet_id and row['folder_id'] != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' and row.get('source') != 'generated routing note':
                 raise ValueError('EVENT_IMMUTABLE_SOURCE_UPDATE')
             if args.get('file_uri') != row['local_path'] or args.get('mime_type') != row['mime_type'] \
@@ -380,6 +406,8 @@ def verify_upload_events(ready, delivered, final):
             content = base64.b64decode(value.get('b64_string', ''), validate=True)
             if type(value.get('file_size_bytes')) is not int or value['file_size_bytes'] != len(content) or str(meta.get('size')) != str(len(content)):
                 raise ValueError('EVENT_RAW_SIZE_MISMATCH')
+            if ident == packet_id and ident not in mutations and final.get('feed_number') == 2 and hashlib.sha256(content).hexdigest() != final.get('previous_feed_packet_sha256'):
+                raise ValueError('SECOND_FEED_IMMEDIATE_BEFORE_PACKET_CHANGED')
             before_raw.add(ident)
             if len(content) != row['bytes'] or hashlib.sha256(content).hexdigest() != row['sha256']:
                 # Before raw is preserved for an allowed update, never counted as final readback.
@@ -510,6 +538,19 @@ def preflight_upload(ready):
         raise ValueError('MANIFEST_CHANGED_BEFORE_METHOD_CHECK')
     manifest = json.loads(raw)
     root = manifest_path.resolve().parent
+    if manifest.get('feed_number') == 2:
+        # Refuse a packet changed by recording/adoption or another writer since feed 1.
+        drive = read_only(native_drive)
+        try:
+            meta = read_only(lambda: drive.metadata('1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'))
+            if meta.get('id') != '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt' or meta.get('parent_ids') != [INBOX_FOLDER] or meta.get('name', meta.get('title')) != 'session-packet.json' or meta.get('mime_type') != 'application/json':
+                raise ValueError('SECOND_FEED_CURRENT_PACKET_SCOPE_MISMATCH')
+            packet_raw = read_only(lambda: drive.raw(meta))
+            if hashlib.sha256(packet_raw).hexdigest() != manifest.get('previous_feed_packet_sha256'):
+                raise ValueError('SECOND_FEED_CURRENT_PACKET_CHANGED')
+            (root / 'first-packet-before-supplement.raw.json').write_bytes(packet_raw)
+        finally:
+            drive.close()
     plan = check_methods(manifest, root, read_only=read_only)
     if plan['method_gaps']:
         manifest['method_gaps'] = plan['method_gaps']
@@ -632,8 +673,23 @@ def execute_slot(now, state_root, prepare, upload):
         return {**skipped, 'receipt': str(receipt)}
     slot = slot_for(now)
     date, kind = slot
-    return execute_once(state_root, f'{date}-{kind}', {'date': date, 'slot': kind},
-                        lambda: prepare(date, kind), upload)
+    number = feed_number_for(now)
+    key = f'{date}-{kind}' if kind == 'wed' else f'{date}-{kind}-{number}'
+    identity = {'date': date, 'slot': kind, **({'feed_number': number} if kind == 'fri' else {})}
+    def preparation():
+        if kind == 'wed':
+            return prepare(date, kind)
+        # Preserve pre-upgrade terminal/unknown state; never use a new key to reset an attempt.
+        if (Path(state_root) / f'{date}-fri.json').exists():
+            raise ValueError('LEGACY_FRIDAY_STATE_REQUIRES_READBACK')
+        if number == 1:
+            return prepare(date, kind, feed_number=1)
+        episode, manifest = first_feed(state_root, date)
+        result = prepare(date, kind, feed_number=2, previous_manifest=manifest, expected_episode=episode)
+        if result.get('episode') != episode:
+            raise ValueError('SECOND_FEED_EPISODE_CHANGED')
+        return result
+    return execute_once(state_root, key, identity, preparation, upload)
 
 
 @contextmanager
@@ -812,7 +868,7 @@ def replay_ready(manifest_path, expected_sha):
                 or hashlib.sha256(path.read_bytes()).hexdigest() != row['sha256']:
             raise ValueError('REPLAY_LOCAL_BYTES_DRIFT')
     packet = json.loads(Path(files[-1]['local_path']).read_bytes())
-    if set(packet) != {'episode', 'air_date', 'slot', 'data_as_of', 'phase'} or packet['episode'] != 'ep68' \
+    if set(packet) not in ({'episode', 'air_date', 'slot', 'data_as_of', 'phase'}, {'episode', 'air_date', 'slot', 'data_as_of', 'phase', 'feed_number'}) or (packet.get('feed_number') is not None and (packet['slot'] != 'fri' or type(packet['feed_number']) is not int or packet['feed_number'] not in (1, 2) or packet['feed_number'] != final.get('feed_number'))) or packet['episode'] != 'ep68' \
             or packet['air_date'] != '2026-10-30' or packet['slot'] != 'fri' or packet['phase'] != 'writing' \
             or datetime.date.fromisoformat(packet['data_as_of']) > datetime.date(2026, 10, 30):
         raise ValueError('REPLAY_PACKET_IDENTITY_MISMATCH')
@@ -963,12 +1019,14 @@ def main(argv=None):
         replay_run.mkdir(exist_ok=True)
         replay['run'] = str(replay_run)
 
-    def prepare(date, slot):
-        run = args.run_root / f'{date}-{slot}'
+    def prepare(date, slot, feed_number=1, previous_manifest=None, expected_episode=None):
+        run = args.run_root / (f'{date}-{slot}' + (f'-{feed_number}' if slot == 'fri' else ''))
         run.mkdir(parents=True, exist_ok=True)
         command = ['python3', str(repo / 'podcast/tools/wait-drive-session.py'),
                    '--bridge-exec', str(bridge), '--root', str(run),
-                   '--method-root', str(repo / 'podcast'), '--episode', 'auto', '--air-date', date, '--slot', slot]
+                   '--method-root', str(repo / 'podcast'), '--episode', expected_episode or 'auto', '--air-date', date, '--slot', slot, '--feed-number', str(feed_number)]
+        if previous_manifest:
+            command += ['--previous-manifest', previous_manifest]
         result = subprocess.run(command, capture_output=True, text=True, timeout=5700)
         (run / 'preparation.log').write_text(result.stdout + result.stderr)
         lines = [line for line in result.stdout.splitlines() if line.startswith('{')]

@@ -9,7 +9,7 @@ m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 class WaitTest(unittest.TestCase):
     def test_slot_windows_keep_wednesday_and_delay_friday_with_same_wait_budget(self):
-        for date, slot, start, end in [('2026-11-04','wed','15:35','16:30'),('2026-11-06','fri','18:40','19:35')]:
+        for date, slot, start, end in [('2026-11-04','wed','15:35','16:30'),('2026-11-06','fri','15:35','16:30')]:
             a,b=m.slot_window(date,slot)
             self.assertEqual((a.strftime('%H:%M'),b.strftime('%H:%M')),(start,end))
             self.assertEqual((b-a).total_seconds(),3300)
@@ -42,7 +42,7 @@ class WaitTest(unittest.TestCase):
         self.assertIsNone(m.wait_until_ready(attempt, start=0, deadline=3300, now=lambda: clock[0], sleep=lambda _: None))
         self.assertEqual(calls, [1])
 
-    def exercise(self, *, research=True, supplements=False, prior_originals=True, missing_bound=False, hour=18, minute=40, air_date='2026-10-30', slot='fri', transport_error=False, episode='ep68', drift=False):
+    def exercise(self, *, research=True, supplements=False, prior_originals=True, missing_bound=False, hour=15, minute=35, air_date='2026-10-30', slot='fri', transport_error=False, episode='ep68', drift=False):
         """Real local builder behind a fake readonly collector; never contacts Bridge or Drive."""
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
             root = Path(directory); methods = root / 'methods'; methods.mkdir()
@@ -52,6 +52,10 @@ class WaitTest(unittest.TestCase):
             entry = {'air_date': air_date, 'slot_type': slot, 'status': 'in_production'}
             registry = {'active_episode': 'ep68', 'episodes': {'ep68': entry, 'ep66': {'episode': 66, 'air_date': '2026-10-23', 'slot_type': slot, 'status': 'published'}}}
             values = {'episode-registry.json': registry}
+            if supplements:
+                values['ep68/每週台股大小事/calendar.json']={'window':{'start':'2026-11-02','end':'2026-11-08'},'events':[]}
+                values['ep66/event-forward-register.json']={'events':[]}
+            if drift: prior_originals=False
             if slot == 'fri' and prior_originals:
                 for name in ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']:
                     values['ep66/' + name] = {'episode': 'ep66'}
@@ -98,7 +102,7 @@ class WaitTest(unittest.TestCase):
                 self.assertEqual(pointer['captured_at'],json.loads(Path(pointer['formal_snapshot']).read_text())['at_utc'])
                 manifest = json.loads(Path(pointer['manifest']).read_text())
                 self.assertEqual(manifest['files'][-1]['publish_last'], True)
-                self.assertEqual(json.loads(Path(manifest['files'][-1]['local_path']).read_text()), {'episode': 'ep68', 'air_date': air_date, 'slot': slot, 'data_as_of': air_date, 'phase': 'writing'})
+                self.assertEqual(json.loads(Path(manifest['files'][-1]['local_path']).read_text()), {'episode': 'ep68', 'air_date': air_date, 'slot': slot, 'data_as_of': air_date, 'phase': 'writing', **({'feed_number':1} if slot=='fri' else {})})
                 pointer['note'] = Path(manifest['files'][-2]['local_path']).read_text()
             return rc, pointer, reads, len(manifests)
 
@@ -107,15 +111,15 @@ class WaitTest(unittest.TestCase):
         self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 1, 1))
         self.assertIn('ep66/event-forward-register.json', pointer['note'])
 
-    def test_friday_1935_no_research_stops_without_packet(self):
+    def test_friday_no_research_ships_available_prior_originals_with_gap(self):
         rc, pointer, reads, manifests = self.exercise(research=False)
-        self.assertEqual((rc, pointer['status'], len(reads), manifests), (3, 'STOPPED', 11, 0))
-        self.assertEqual(reads[-1], 3000); self.assertTrue(pointer['core_gaps'])
+        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 1, 1))
+        self.assertTrue(pointer['core_gaps'])
 
-    def test_friday_missing_prior_originals_stops_even_with_bound_research_at_cutoff(self):
+    def test_friday_missing_prior_originals_ships_bound_research_with_gap(self):
         rc, pointer, reads, manifests = self.exercise(prior_originals=False)
-        self.assertEqual((rc, pointer['status'], len(reads), manifests), (3, 'STOPPED', 11, 0))
-        self.assertEqual(reads, list(range(0, 3300, 300)))
+        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 1, 1))
+        self.assertEqual(reads, [0])
         self.assertTrue(any('ep66/published-calls.json' in gap for gap in pointer['core_gaps']))
 
     def test_wednesday_main_1535_reads_twelve_times_and_stops_at_1630(self):
@@ -128,10 +132,10 @@ class WaitTest(unittest.TestCase):
         rc, pointer, reads, manifests = self.exercise(supplements=True)
         self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY', 1, 1))
 
-    def test_partial_research_waits_until_cutoff_then_warns_and_emits_packet(self):
+    def test_partial_research_immediately_warns_and_emits_packet(self):
         rc, pointer, reads, manifests = self.exercise(missing_bound=True)
-        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 11, 1))
-        self.assertFalse(pointer['core_ready']); self.assertIn('警告：核心研究缺件', pointer['note'])
+        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 1, 1))
+        self.assertFalse(pointer['core_ready']); self.assertIn('研究原件齊備=false', pointer['note'])
         self.assertIn('data/raw/missing.txt', pointer['note'])
 
     def test_friday_start_after_1935_does_not_extend_wait(self):
@@ -160,7 +164,7 @@ class WaitTest(unittest.TestCase):
             args=['--bridge-exec',str(root/'bridge.mjs'),'--root',str(root/'runs'),'--method-root',str(root/'methods'),
                   '--episode','auto','--air-date','2026-11-06','--slot','fri']
             with contextlib.redirect_stdout(io.StringIO()),self.assertRaisesRegex(SystemExit,'READINESS_COMMAND_TIMEOUT'):
-                m.main(args,wall_now=datetime.datetime(2026,11,6,19,34,50,tzinfo=m.TAIPEI),
+                m.main(args,wall_now=datetime.datetime(2026,11,6,16,29,50,tzinfo=m.TAIPEI),
                        now=lambda:clock[0],sleep=lambda t:clock.__setitem__(0,clock[0]+t),runner=runner)
             self.assertEqual(timeouts,[10]);self.assertEqual(clock[0],10)
             self.assertFalse(list((root/'runs').glob('*/*-snapshot.json')))
@@ -177,7 +181,7 @@ class WaitTest(unittest.TestCase):
                 args=['--bridge-exec',str(root/'bridge.mjs'),'--root',str(root/'runs'),'--method-root',str(root/'methods'),
                       '--episode','auto','--air-date','2026-11-06','--slot','fri']
                 def execute():
-                    return m.main(args,wall_now=datetime.datetime(2026,11,6,18,40,tzinfo=m.TAIPEI),
+                    return m.main(args,wall_now=datetime.datetime(2026,11,6,15,35,tzinfo=m.TAIPEI),
                                   now=lambda:clock[0],sleep=lambda t:clock.__setitem__(0,clock[0]+t),runner=runner)
                 with contextlib.redirect_stdout(io.StringIO()):
                     if stage=='plan':self.assertEqual(execute(),3);self.assertEqual(reads,list(range(0,3300,300)))

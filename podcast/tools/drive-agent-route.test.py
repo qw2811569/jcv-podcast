@@ -85,7 +85,9 @@ def run_wait(root, episode='ep69', date='2026-11-04', slot='wed', timeout=False,
                 if upstream == 'transport':
                     # Frozen shape produced by the existing Bridge + Node reader.
                     snapshot = Path(command[command.index('--out') + 1])
-                    snapshot.write_text('Traceback (most recent call last):\nValueError: ' + str(error) + '\n')
+                    snapshot.with_name(snapshot.stem + '-plan.json').write_text('Traceback (most recent call last):\nValueError: ' + str(error) + '\n')
+                    snapshot.with_name(snapshot.stem + '-error.json').write_text(json.dumps(
+                        {'stage':'plan','closedObserved':True,'exitCode':1,'upstream_gap':str(error)}))
                     snapshot.with_name(snapshot.stem + '-transport.json').write_text(json.dumps(
                         {'closedObserved': True, 'exitCode': 1}))
                     return subprocess.CompletedProcess(command, 1, b'', b'FORMAL_READER_FAILED')
@@ -155,7 +157,7 @@ class NormalRoute(unittest.TestCase):
                 self.assertEqual((rc, pointer['status'], trace), (0, 'READY_PARTIAL', ['collector', 'builder']))
                 manifest = json.loads(Path(pointer['manifest']).read_text())
                 packet = json.loads(Path(manifest['files'][-1]['local_path']).read_text())
-                self.assertEqual(packet, {'episode': episode, 'air_date': date, 'slot': slot, 'data_as_of': date, 'phase': 'writing'})
+                self.assertEqual(packet, {'episode': episode, 'air_date': date, 'slot': slot, 'data_as_of': date, 'phase': 'writing', **({'feed_number':1} if slot=='fri' else {})})
                 names = {row['file_name'] for row in manifest['method_candidates']}
                 self.assertEqual(names, {Path(relative).name for relative in METHOD_SOURCES})
                 self.assertTrue({'app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md'} <= names)
@@ -204,7 +206,7 @@ class NormalRoute(unittest.TestCase):
             root = Path(tmp); source_tree(root)
             registry = (root / 'episode-registry.json').read_bytes()
             rc, stopped, trace = run_wait(root, 'ep70', '2026-11-06', 'fri', upstream=True)
-            self.assertEqual((rc, stopped['status'], trace), (3, 'STOPPED', ['collector'] * 12))
+            self.assertEqual((rc, stopped['status'], trace), (3, 'STOPPED', ['collector'] * 11))
             self.assertIn('REGISTRY_TARGET_MISSING: 2026-11-06 fri', stopped['upstream_gap'])
             self.assertEqual((root / 'episode-registry.json').read_bytes(), registry)
             self.assertFalse(list((root / 'runs').glob('*/*-packet')))
@@ -224,7 +226,7 @@ INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
 METHOD = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
 
 
-def upload_events(ready, rows, ids, folders=(), card_rows=()):
+def upload_events(ready, rows, ids, folders=(), card_rows=(), before_packet=None):
     """Shared offline Apps event fixture; records no external calls."""
     events = []
     def event(tool, arguments, content):
@@ -245,7 +247,7 @@ def upload_events(ready, rows, ids, folders=(), card_rows=()):
                 'mime_type': row['mime_type'], 'size': str(row['bytes'])}
         event('get_file_metadata', {'fileId': ident}, meta)
         if ident == PACKET:
-            before = (FIXTURES / 'ep67-packet.raw.json').read_bytes()
+            before = before_packet if before_packet is not None else (FIXTURES / 'ep67-packet.raw.json').read_bytes()
             event('get_file_metadata', {'fileId': ident}, dict(meta, size=str(len(before))))
             event('fetch', {'url': 'https://drive.google.com/file/d/' + ident + '/view',
                            'download_raw_file': True, 'include_base64': True},
@@ -261,10 +263,10 @@ def upload_events(ready, rows, ids, folders=(), card_rows=()):
              'source_manifest_sha256': ready['manifest_sha256'], 'events': events}
 
 
-def external_replay(root, with_cards=False):
+def external_replay(root, with_cards=False, episode='ep69', date='2026-11-04', slot='wed'):
     """Real local builder bytes, SDK-shaped event envelopes; this is not an uploader."""
-    source_tree(root)
-    _, ready, _ = run_wait(root)
+    source_tree(root, episode, date, slot)
+    _, ready, _ = run_wait(root, episode, date, slot)
     source = Path(ready['manifest'])
     final = json.loads(source.read_text())
     if not with_cards:

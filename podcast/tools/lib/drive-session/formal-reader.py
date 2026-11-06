@@ -148,7 +148,7 @@ def collect(request):
         relative = ref.get('path')
         if isinstance(relative, str) and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')) \
                 and not (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
-            add(relative, expected=ref, required=True)
+            add(relative, expected=ref, required=(root / relative).exists())
     # Only the selected actual transcript may stand for a previous episode.
     previous = entry.get('previous_published_episode')
     for _ in range(2):
@@ -195,6 +195,18 @@ def collect(request):
                         raise ValueError('TRANSCRIPT_RECEIPT_REFERENCE_INVALID')
                     add(relative, expected=ref, required=True)
         previous = registry['episodes'][previous].get('previous_published_episode')
+    # Fixed-unit materials are independent of brief and card-template completeness.
+    for name in ('每週台股大小事/calendar-feed.json', '每週台股大小事/calendar.json', 'calendar.json'):
+        add(episode + '/' + name)
+    same = sorted([(k, v) for k, v in registry['episodes'].items()
+                   if v.get('slot_type') == entry['slot_type'] and v.get('status') == 'published'
+                   and v['air_date'] < entry['air_date']], key=lambda pair: pair[1]['air_date'])
+    if same and sum(v['air_date'] == same[-1][1]['air_date'] for _, v in same) != 1:
+        gaps.append('PREVIOUS_SAME_TYPE_AMBIGUOUS: ' + entry['slot_type'])
+        same = []
+    if same:
+        for name in ('event-forward-register.json', '每週台股大小事/card-data.json'):
+            add(same[-1][0] + '/' + name)
     # Episode supplements are non-core; overflow remains an explicit omission.
     for relative in ['weekly-scorecard-delivery.json'] + (['sector-board.json'] if entry['slot_type'] == 'wed' else []):
         add(f'{episode}/{relative}')
@@ -202,14 +214,14 @@ def collect(request):
                     'weekly-scorecard-*-data.json', 'weekly-scorecard-*-data.csv',
                     'weekly-scorecard-*-weekly-scan.json', 'weekly-scorecard-*-cumulative-scan.json',
                     'reveal-*.json', 'verdicts.computed.json', 'event-*.json', 'calls*.json',
-                    'predictions*.json', 'cowork/shared-research.json', 'cowork/brief.writing.json',
+                    'predictions*.json', 'holdings-source.md', 'calendar*.json', 'calendar*.md', 'weekly-taiwan-watch*.json', 'cowork/shared-research.json', 'cowork/brief.writing.json',
                     'cowork/staged/research-pack.md', 'research.md', 'editorial-thesis.md',
                     'editorial-intake-sources/**/*', 'biaotai-preview/*']:
         for path in sorted((root / episode).glob(pattern)):
             if path.suffix in EXTENSIONS and path.is_file():
                 add(str(path.relative_to(root)))
     for relative in ['holdings-disclosure-ledger.json', 'predictions.json', 'event-horizon.json',
-                     'review/error-ledger.jsonl', 'data/industry-map-curriculum.json', 'industry-map-roadmap.md']:
+                     'review/error-ledger.jsonl', 'data/industry-map-series-state.json', 'data/industry-map-curriculum.json', 'industry-map-roadmap.md']:
         add(relative)
     # Brief is the producer's source map. Follow only named, bounded P3 files; no external checkout.
     for row in list(files):
@@ -242,6 +254,7 @@ def collect(request):
             if published.get('source') != 'owner-ruled-card' or published.get('verdict_source') != 'recorded':
                 names += ['frozen-calls.json', 'forecast-contracts.json']
             for name in names: add(prev + '/' + name)
+            add(prev + '/每週台股大小事/card-data.json')
     # Card inputs have an exact path plan; no directory enumeration or recursive suffix allowance.
     # Errors in this optional material lane must never discard the research snapshot.
     card_plan = set()
@@ -458,7 +471,15 @@ def read_source_batch(request):
             or anchors[0].get('path') != 'episode-registry.json' \
             or not re.fullmatch(r'ep[1-9][0-9]*/cowork/brief.research.json', str(anchors[1].get('path'))):
         raise ValueError('SOURCE_BATCH_ANCHORS_INVALID')
-    for row in anchors: check(row)
+    def check_anchor(row):
+        if row.get('absent') is True:
+            if set(row) != {'path', 'absent'} or row is not anchors[1]:
+                raise ValueError('SOURCE_BATCH_ANCHORS_INVALID')
+            missing = root / row['path']
+            if any(p.is_symlink() for p in (missing, *missing.parents) if p == root or root in p.parents) or missing.exists():
+                raise ValueError('SOURCE_ABSENT_ANCHOR_CHANGED: ' + row['path'])
+        else: check(row)
+    for row in anchors: check_anchor(row)
     unique = {row['path']: row for row in rows}
     if sum(row['bytes'] for row in unique.values()) > MAX_TOTAL + MAX_CARD_TOTAL:
         raise ValueError('SOURCE_BATCH_TOTAL_LIMIT')
@@ -477,6 +498,6 @@ def read_source_batch(request):
             chunks.append({**row, 'chunk_sha256': hashlib.sha256(raw).hexdigest(),
                            'base64': base64.b64encode(raw).decode()})
     for row in unique.values(): check(row)
-    for row in anchors: check(row)
+    for row in anchors: check_anchor(row)
     return {'identity': identity, 'chunks': chunks, 'verified': list(unique),
             'verify_only': verify, 'writes': 0, 'models': 0}

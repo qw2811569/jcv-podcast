@@ -86,7 +86,8 @@ class ReaderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'SOURCE_CHANGED_DURING_READ: episode-registry.json'): m.read_source_batch(request)
     def test_missing_required_and_over_limit_are_named_failures(self):
         self.write('ep69/cowork/brief.research.json',json.dumps({'required_inputs':[{'path':'ep69/missing.json','bytes':1,'sha256':sha(b'x')}]}).encode())
-        with self.assertRaisesRegex(ValueError,'SOURCE_REQUIRED_MISSING: ep69/missing.json'): m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+        missing=m.collect({'episode':'ep69','air_date':'2026-11-04','slot':'wed'})
+        self.assertIn('ep69/missing.json:missing',missing['gaps'])
         self.write('ep69/cowork/brief.research.json',b'{}')
         self.write('ep69/editorial-intake-sources/large.json',b'x'*1025)
         with patch.object(m,'MAX_FILE',1024):

@@ -1,0 +1,36 @@
+# 週五流程與固定單元防漏（L3，待同 head Claude 審查／CI）
+
+本人 2026-11-06(Fri) 授權的窄票，base `release/p3-drive-flow-v3`。目標為 2026-11-11(Wed) app 可自行檢查固定單元、2026-11-13(Fri) 雙階段放料。只交分支與 draft PR；正式切換、timer 安裝與工具上 Drive 均未執行。
+
+## 來源與施工入口
+
+- [app 流程定案](https://drive.google.com/file/d/1zQ4N12xvnWNOuzywEcol6Uv-pRcjknSe/view)、[漏段原單](https://drive.google.com/file/d/1h1jDO3ZO2ZtfraIQMGjVYTNkDlEnAsX4/view)、[開發端接受回覆](https://drive.google.com/file/d/11gXfWQ0ZkKjIQ-mO0GZwAnIezL55Vh_L/view)，均本輪唯讀讀回；回覆附的金融數字未採為本票行情驗證。
+- 手動放料參考：開發機原件 `.tmp/feed-capacity/friday/ep70-materials/report.md`、`../early/findings.md`；無 brief、預告與行事曆缺件、zero-model uploader 缺口分帳。
+- 開工 shared check revision 123 PASS，metadata 確認 jcv-code-dev／serious-courage-498515-g0。`take codex:01a1b0a9-ec6d-72e1-aaf6-757d8b5d1871 P3` 回 idle/no_due_independent_order；本票依本人明示 brief 在指定 feat 分支施工，未冒領其他 session 或重設帳本。
+- codebase-memory `jcv-podcast-tools-release-v3` generation 2026-10-30T22:35:53Z；prepare/cycle 已漂移，card-materials/mirror 在舊圖缺失，已改讀本分支原碼；圖譜未拿來代證新接線。四 repo Claude 最後實質訊息已依 JSONL 內 timestamp 核讀，P3 19:41 的同一任務裁示與 Drive 原件一致。
+
+## 實作與界線
+
+1. 唯一固定單元清單在 `tools/episode-types.json` 的 `fixed_units`，START-HERE 與純 Python 工具共讀；原三段骨架、正式 `friday-fixed-units.mjs` 母體／marker／行事曆與其他 gates 保留。app 工具只找段落與定位原句，不代資料正確、逐條問責或可錄驗收。`package-fixed-units.py` 僅輸出已提交 canonical 原 bytes 與 source commit/SHA，不另抄一份權威。
+2. 第一屏列本集單元、具名缺件、上一同型集預告與下週行事曆；不依賴 brief/card-template 完整。reader 的不存在 brief 以 absence anchor 釘住，跨批次若出現立即拒絕；存在原件的容量、SHA、身分與隔離檢查仍保留。
+3. 週五 15:35 第 1 次、18:40 第 2 次；研究告警截止 15:20。每次獨立持久 key，第二次需重新驗第 1 次完整收據，固定集數，停止／未知不得自動重送。舊單階段同日狀態必先讀回，不用新 key 重設額度。週三時間維持 15:35–16:30。
+4. 第二批扣除首批 source paths；已交而改變的 bytes 列警告、不覆蓋、不改名，涉及研究來源則保持 research gap。另建 `START-HERE-EP<N>-feed-2.md`，首批 note、method 與卡料保留；packet 原五欄必填，僅週五容許整數 feed_number=1/2。`delivery.json` 不變。START-HERE 明示 16:30–17:00 錄音與補料用途；已錄版本不回改。
+5. 第二次 preflight 與 immediate-before packet SHA 必須等於首批 packet，已換集／phase 變更一律停止。既有 F1（唯讀核對到外部 mutation 之間無 CAS）仍是限制；事後 verifier 能拒絕壞收據，不宣稱能回復外部 mutation。
+6. 缺 brief 或必要原件時只交 `READY_PARTIAL` 的現有原料，另有 `research_ready=false`、`core_gaps`；只有 registry／字型不交空包。這沒有復活舊 fallback，也沒改主線研究帳本、run-slot、研究策略或正式可錄 gate。
+7. MI_MARGN 與 TPEx 融資保存官方 raw/meta，全回應逐列核目標日、有限非負餘額；18:10 起依持久 backoff 重試至當晚 23:40，成功停、到期留 failure meta，舊日失敗不改成新日成功。既有 mirror timer 候選延至 23:40，未安裝。其他既有來源排程／上傳語意保留。
+
+## 尚缺的上傳依賴
+
+今晚既有固定 AppServer 已回 `file_uri must be a connector file reference object returned by a fetch/upload action`；證據在上述手動放料 report 的 material-upload／upload-schema-probe。只有互動工具的 local-path uploader 實測成立，排程尚無「無模型、本機檔案 → connector reference」已驗入口。
+
+本分支對融資檔保留 pending，寫 `margin-upload-blocked.json` 與 `ZERO_MODEL_LOCAL_FILE_CONNECTOR_REFERENCE_UNAVAILABLE`，不建立融資 upload intent、不以模型繞接、不報送達。其他既有非融資資料沿原 uploader。融資下載通過不能代抓取→Drive→app 全流程完成。這是具名依賴；需 uploader owner 提供入口後另接原件與逐份 raw readback。
+
+## 驗收與接續
+
+真資料 fixtures 為 Drive raw EP68 r3（27188 bytes）、EP70 r4（20188 bytes）、EP69 r2（13683 bytes），ID／SHA 見 `tools/fixtures/fixed-units/provenance.json`，未改舊集原件。預期 EP70 具名缺兩段、EP68／EP69 0 誤報；只提單元名稱、空標題、註解及來源表反例均不得冒正文。
+
+本機測試含 reader→wait→builder 的原流程、分批傳輸與 absence drift、兩階段／UTC／持久狀態、首批完整 event receipt 再驗、第二批同集／immutable 限制、融資錯日／空資料／非有限餘額／到期／成功停與無模型阻點、安裝候選的 committed bytes 隔離。CI 新增同一組測試並在 Python 3.13 跑 app 工具。manifest 須重算到 0 筆不符，合併前以 exact head CI 與獨立 Claude 原件驗收。
+
+未測／未宣稱：正式 VM 安裝、自然 timer、Drive 新工具送達、app 真容器執行與本人採用、融資自動上傳、Notion 或錄音／發布。待 reviewer／CI 通過後由主控接部署授權與 app 工具交付；週五主線暫停及逐字稿 app 校對仍另票。PR #117、EP70 稿／圖卡、已安裝 timer、codex-p3-*、.tmp/sat-* 均未修改。
+
+測量：本票模型 token（input/cached/output）與費用以 launcher/native usage 為準，未提供者記 unknown。固定試點測試的開始、結束、耗時與證據存本機 `.tmp/friday-flow-20261106/`；新 brief 後未向本人追加人工依賴。

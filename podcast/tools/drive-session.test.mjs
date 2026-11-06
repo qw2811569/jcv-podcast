@@ -5,12 +5,13 @@ import os from 'node:os'
 import path from 'node:path'
 import { SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
 import { buildSession, validatePacket, sha, INBOX, DRYRUN, PACKET_ID } from './prepare-drive-session.mjs'
-const packet = { episode: 'ep68', air_date: '2026-10-30', slot: 'fri', data_as_of: '2026-10-30', phase: 'writing' }
+const packet = { episode: 'ep68', air_date: '2026-10-30', slot: 'fri', data_as_of: '2026-10-30', phase: 'writing', feed_number: 1 }
 function snapshot() {
   const entry = { episode: 68, air_date: packet.air_date, slot_type: 'fri', status: 'in_production' }
   const registry = { active_episode: 'ep68', episodes: { ep68: entry, ep66: { episode: 66, air_date: '2026-10-23', slot_type: 'fri', status: 'published' } } }
   const originals = {
     'episode-registry.json': registry,
+    'ep68/每週台股大小事/calendar.json': { window: { start: '2026-11-02', end: '2026-11-08' }, events: [] },
     'ep68/editorial-intake-sources/research/research-news.json': { episode: 'ep68', as_of_date: '2026-10-30', articles: [] },
     'ep68/sector-board.json': { episode: 'ep68', window: { baseline_date: '2026-10-23', as_of: '2026-10-30' } },
     'ep68/weekly-scorecard-delivery.json': { episode: 'ep68', window: { week_start: '2026-10-23', end: '2026-10-30' } },
@@ -189,26 +190,28 @@ test('core ready with missing supplements is READY_PARTIAL and emits an uploadab
     assert.equal(result.status, 'READY_PARTIAL')
     const manifest = JSON.parse(fs.readFileSync(result.manifest))
     assert.equal(manifest.ready, true); assert.equal(manifest.core_ready, true)
-    assert.ok(result.gaps.includes('ep66/event-forward-register.json: missing'))
+    assert.ok(result.gaps.some(gap => gap.includes('上週預告清單缺件：')))
     assert.ok(!result.gaps.some(gap => gap.includes('sector-board')))
     const note = fs.readFileSync(manifest.files.at(-2).local_path, 'utf8')
-    assert.match(note, /未讀到：ep66\/event-forward-register.json/)
+    assert.match(note, /未讀到：上週預告清單缺件：[\s\S]*ep66\/event-forward-register.json/)
     assert.deepEqual(JSON.parse(fs.readFileSync(manifest.files.at(-1).local_path)), packet)
   } })
 })
-test('16:30 without any research originals STOPPED and never emits a packet', () => {
-  const s = snapshot(); s.files = s.files.filter(r => !r.path.includes('/research/'))
-  run(s, { deadlineReached: true, inspect(result, out) {
-    assert.equal(result.status, 'STOPPED'); assert.equal(result.manifest, null)
-    assert.deepEqual(fs.readdirSync(out), ['readiness.json'])
-  } })
-  assert.equal(run(s).status, 'NOT_READY')
-})
-test('unbound research files cannot make a formal packet ready without the producer brief', () => {
-  const s = snapshot()
-  s.files = s.files.filter(row => !row.path.endsWith('brief.research.json'))
-  assert.equal(run(s).status, 'NOT_READY')
-  assert.equal(run(s, { deadlineReached: true }).status, 'STOPPED')
+test('missing research originals or brief ships bound raw materials with explicit research gap', () => {
+  for (const missing of ['brief', 'research']) {
+    const s = snapshot()
+    s.files = s.files.filter(r => missing === 'brief' ? !r.path.endsWith('brief.research.json') : !r.path.includes('/research/'))
+    for (const deadlineReached of [false, true]) run(s, { deadlineReached, inspect(result) {
+      assert.equal(result.status, 'READY_PARTIAL')
+      assert.equal(result.research_ready, false)
+      const manifest = JSON.parse(fs.readFileSync(result.manifest))
+      assert.equal(manifest.research_ready, false)
+      assert.ok(result.core_gaps.length)
+      assert.equal(manifest.files.at(-1).publish_last, true)
+    } })
+  }
+  const empty = snapshot(); empty.files = empty.files.filter(r => r.path === 'episode-registry.json')
+  assert.equal(run(empty, { deadlineReached: true }).status, 'STOPPED')
 })
 test('brief method and code inputs handled outside the formal raw reader do not delay a bound packet', () => {
   const s = snapshot()
@@ -278,14 +281,14 @@ function withBrief() {
   ] })
   return s
 }
-test('brief required research inputs control readiness; partial core is handed off only at cutoff', () => {
-  assert.equal(run(withBrief()).status, 'NOT_READY')
+test('brief required research inputs control research readiness; raw materials ship with gaps', () => {
+  assert.equal(run(withBrief()).status, 'READY_PARTIAL')
   run(withBrief(), { deadlineReached: true, inspect(result) {
     assert.equal(result.status, 'READY_PARTIAL'); assert.equal(result.core_ready, false)
     assert.match(result.core_basis, /brief.research.json:required_inputs/)
     const manifest = JSON.parse(fs.readFileSync(result.manifest))
     assert.equal(manifest.ready, true); assert.equal(manifest.deadline_reached, true)
-    assert.match(fs.readFileSync(manifest.files.at(-2).local_path, 'utf8'), /警告：核心研究缺件[\s\S]*data\/raw\/missing.txt/)
+    assert.match(fs.readFileSync(manifest.files.at(-2).local_path, 'utf8'), /研究原件齊備=false[\s\S]*data\/raw\/missing.txt/)
   } })
   const complete = withBrief(); addJson(complete, 'data/raw/missing.txt', 'news')
   // required refs are raw bytes, not reserialized text.
@@ -304,28 +307,28 @@ test('brief identity or bound bytes mismatch is an error even at cutoff', () => 
   assert.throws(() => run(changed, { deadlineReached: true }), /REQUIRED_RESEARCH_RAW_BINDING/)
 })
 
-test('an existing brief with no required inputs cannot ship unbound research at cutoff', () => {
+test('empty brief never claims research ready while raw materials still ship', () => {
   const s = snapshot()
   setBrief(s, { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [] })
-  assert.equal(run(s).status, 'NOT_READY')
+  assert.equal(run(s).status, 'READY_PARTIAL')
   const result = run(s, { deadlineReached: true })
-  assert.equal(result.status, 'STOPPED'); assert.equal(result.bound_input_count, 0); assert.equal(result.core_ready, false)
+  assert.equal(result.status, 'READY_PARTIAL'); assert.equal(result.bound_input_count, 0); assert.equal(result.core_ready, false); assert.equal(result.research_ready, false)
 })
 
 // The prior Friday is a registry identity, never a row-order tie breaker.
-test('missing previous Friday published/frozen inputs never become READY_PARTIAL at cutoff', () => {
+test('missing previous Friday inputs remain named gaps while available materials ship', () => {
   for (const name of ['published-calls.json','frozen-calls.json','forecast-contracts.json']) {
     const s = snapshot(); s.files = s.files.filter(row => row.path !== `ep66/${name}`)
     const before = run(s), cutoff = run(s, { deadlineReached: true })
-    assert.equal(before.status, 'NOT_READY'); assert.equal(cutoff.status, 'STOPPED')
-    assert.equal(cutoff.core_ready, false); assert.equal(cutoff.manifest, null)
+    assert.equal(before.status, 'READY_PARTIAL'); assert.equal(cutoff.status, 'READY_PARTIAL'); assert.equal(cutoff.research_ready, false)
+    assert.equal(cutoff.core_ready, false); assert.ok(cutoff.manifest)
     assert.ok(cutoff.core_gaps.some(gap => gap.includes(`ep66/${name}`)))
   }
   for (const invalid of [null, []]) {
     const s = snapshot(); s.files = s.files.filter(row => row.path !== 'ep66/published-calls.json')
     addJson(s, 'ep66/published-calls.json', invalid)
     const cutoff = run(s, { deadlineReached: true })
-    assert.equal(cutoff.status, 'STOPPED'); assert.equal(cutoff.manifest, null)
+    assert.equal(cutoff.status, 'READY_PARTIAL'); assert.ok(cutoff.core_gaps.some(gap => gap.includes('published-calls.json')))
   }
 })
 test('previous R075 recorded source has no legacy frozen/contract requirement', () => {
@@ -381,4 +384,50 @@ test('Wednesday numeric and canonical episode IDs refer to the same sector board
       assert.equal(result.other_gaps.some(gap => gap.startsWith('ep69/sector-board.json:')), ![69, 'ep69'].includes(boardEpisode))
     } })
   }
+})
+
+test('Friday first -> supplement exports only new originals, pins episode and preserves all first bytes', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'friday-two-feeds-'))
+  try {
+    const s = snapshot(); s.files = s.files.filter(r => !r.path.endsWith('brief.research.json'))
+    addJson(s, 'ep66/每週台股大小事/card-data.json', { events: [{ date: '2026-10-26', event_id: 'original-preview' }] })
+    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: packet.data_as_of })
+    const m1 = JSON.parse(fs.readFileSync(first.manifest))
+    const before = new Map(m1.files.map(r => [r.local_path, fs.readFileSync(r.local_path)]))
+    assert.equal(first.research_ready, false)
+    assert.ok(first.material_originals.includes('ep66/每週台股大小事/card-data.json'))
+    assert.ok(first.material_originals.includes('ep68/每週台股大小事/calendar.json'))
+    const note1 = fs.readFileSync(m1.files.at(-2).local_path, 'utf8')
+    for (const unit of JSON.parse(fs.readFileSync(new URL('./episode-types.json', import.meta.url))).types.fri.fixed_units)
+      assert.ok(note1.indexOf(unit.label) < note1.indexOf('## 本次缺件'))
+    addJson(s, 'ep68/new-postclose.json', { source: 'SYNTHETIC', received_at: '2026-10-30T18:40:00+08:00' })
+    const old = s.files.find(r => r.path.includes('/research/'))
+    const changed = Buffer.from('{"source":"changed but withheld"}')
+    Object.assign(old, { bytes: changed.length, sha256: sha(changed), base64: changed.toString('base64') })
+    addJson(s, 'ep68/cowork/brief.research.json', { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [{ path: old.path, bytes: old.bytes, sha256: old.sha256 }] })
+    const second = buildSession({ snapshot: s, out: path.join(root, 'second'), dataAsOf: packet.data_as_of, feedNumber: 2, previousManifest: m1 })
+    const m2 = JSON.parse(fs.readFileSync(second.manifest))
+    assert.equal(second.research_ready, false)
+    assert.ok(second.core_gaps.some(gap => gap.includes('首批已有研究來源變更')))
+    assert.deepEqual(m2.files.filter(r => !r.publish_last && r.source !== 'generated routing note').map(r => r.source), ['ep68/new-postclose.json', 'ep68/cowork/brief.research.json'])
+    assert.equal(m2.card_materials, undefined)
+    assert.deepEqual(m2.method_candidates, [])
+    assert.equal(m2.files.at(-2).file_name, 'START-HERE-EP68-feed-2.md')
+    assert.equal(m2.files.at(-2).operation, 'upload_or_reuse_exact')
+    assert.deepEqual(JSON.parse(fs.readFileSync(m2.files.at(-1).local_path)), { ...packet, feed_number: 2 })
+    const note2 = fs.readFileSync(m2.files.at(-2).local_path, 'utf8')
+    assert.match(note2, /18:40 第 2 次補料多半趕不上錄音/u)
+    assert.match(note2, /already delivered; changed bytes withheld/u)
+    for (const row of m2.files) assert.equal(sha(fs.readFileSync(row.local_path)), row.sha256)
+    for (const [file, raw] of before) assert.deepEqual(fs.readFileSync(file), raw)
+    assert.throws(() => buildSession({ snapshot: s, out: path.join(root, 'bad'), dataAsOf: packet.data_as_of, feedNumber: 2, previousManifest: { ...m1, episode: 'ep70' } }), /FIRST_FEED_MANIFEST_REQUIRED/u)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('Friday feed_number is an optional closed extension; Wednesday and legacy packets retain five fields', () => {
+  const { feed_number, ...legacy } = packet
+  assert.deepEqual(validatePacket(legacy), legacy)
+  assert.deepEqual(validatePacket({ ...legacy, feed_number: 2 }), { ...legacy, feed_number: 2 })
+  for (const value of [0, 3, '2', true, null]) assert.throws(() => validatePacket({ ...legacy, feed_number: value }))
+  assert.throws(() => validatePacket({ episode: 'ep69', air_date: '2026-11-04', slot: 'wed', data_as_of: '2026-11-04', phase: 'writing', feed_number: 1 }))
 })
