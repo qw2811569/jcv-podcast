@@ -133,6 +133,7 @@ jobs:
           python3 podcast/tools/discover-drive-deliveries.test.py
           python3 podcast/tools/drive-cycle.test.py
           python3 podcast/tools/friday-flow.test.py
+          python3 podcast/tools/drive-agent-route.test.py
           python3 podcast/tools/fixed-units.test.py
           node --test podcast/tools/lib/episode-contract.test.mjs
           python3 podcast/tools/install-drive-feed.test.py

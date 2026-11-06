@@ -163,7 +163,10 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   }
   if (packet.slot === 'wed') {
     const priors = Object.entries(registry.episodes).filter(([, e]) => e.slot_type === 'wed' && e.status === 'published' && e.air_date < packet.air_date).sort((a, b) => a[1].air_date.localeCompare(b[1].air_date))
-    const prior = priors.at(-1)?.[0]
+    const lastPrior = priors.at(-1)
+    const ambiguous = lastPrior && priors.filter(([, e]) => e.air_date === lastPrior[1].air_date).length > 1
+    const prior = ambiguous ? null : lastPrior?.[0]
+    if (ambiguous) otherGaps.push('上一個週三預告清單缺件：同日多集歧義，不任選一集')
     const candidates = prior ? [`${prior}/event-forward-register.json`, `${prior}/每週台股大小事/card-data.json`] : []
     const found = candidates.filter(name => files.get(name)?.length)
     materialOriginals.push(...found)
@@ -205,7 +208,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   const allGaps = [...gaps, ...cardPlan.gaps.map(gap => 'card-materials: ' + gap)]
   const coreReady = coreGaps.length === 0
   const materialCount = [...files].filter(([name, raw]) => name !== 'episode-registry.json' && !name.endsWith('/brief.research.json') && !name.startsWith('vendor/') && !name.startsWith('tools/') && raw.length).length
-  const ready = materialCount > 0
+  const ready = materialCount > 0 && (packet.slot === 'fri' || (coreReady && boundCount > 0) || deadlineReached)
   if (fs.existsSync(out)) throw Error('OUTPUT_EXISTS_USE_NEW_ATTEMPT')
   fs.mkdirSync(out, { recursive: true })
   const status = dryrun ? (gaps.length ? 'DRYRUN_INCOMPLETE' : 'DRYRUN_READY')
@@ -274,7 +277,7 @@ ${packet.slot === 'fri' ? '本人通常 16:30–17:00 錄音；18:40 第 2 次�
 ${feedNumber === 2 ? '本頁僅列本次新增；第 1 次 START-HERE 保留。' : ''}
 ${heldChanges.map(gap => '- 保留第一批：' + gap).join('\n')}
 
-只讀本集原件；保留日期／來源口徑，舊稿不是實錄。先讀 method/app-card-rules.md、app-writing-rules.md、delivery-contract.md，再讀 editorial-method.md。缺來源不補造交易或數字。交件前用 dev-channel/tools/check-fixed-units/ 檢查 broadcast-script.md，candidate-review 列固定單元核對表，缺一段就在對話第一句講。
+只讀本集原件；保留日期／來源口徑，舊稿不是實錄。先讀 method/app-card-rules.md、app-writing-rules.md、delivery-contract.md，再讀 editorial-method.md。缺來源不補造交易或數字。盤後晚間正式選股尚未生成不當作已有。交件前用 dev-channel/tools/check-fixed-units/ 檢查 broadcast-script.md，candidate-review 列固定單元核對表，缺一段就在對話第一句講。
 
 ## 最近兩集選定實錄
 ${transcriptRows.map(row => '- ' + row).join('\n')}
@@ -286,7 +289,7 @@ ${index.join('\n')}
 ${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（唯讀固定 ID）；當週最新週評填原檔名與一句主命題；缺檔列 gap，不猜內容。18:10 後由 app 以當日官方資料補數，發布數字仍須雙證。' : ''}
 三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。第 2 次放料的 rN 在 candidate-review 記本輪依據及改句。
 `
-  const cardNote = `\n## 圖卡材料\n\n${packet.slot === 'fri' ? '週五誰先表態：沿 manifest 中本集 ' + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n${cardPlan.gaps.length ? cardPlan.gaps.map(gap => '- 卡料缺件：' + gap).join('\n') : '- 無卡料缺件'}\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
+  const cardNote = feedNumber === 2 ? '\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n' : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? '週五誰先表態：沿 manifest 中本集 ' + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n${cardPlan.gaps.length ? cardPlan.gaps.map(gap => '- 卡料缺件：' + gap).join('\n') : '- 無卡料缺件'}\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
   emit(`inbox/START-HERE-${episode.toUpperCase()}${feedNumber === 2 ? '-feed-2' : ''}.md`, Buffer.from(note + cardNote), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)
   manifest.method_candidates = []

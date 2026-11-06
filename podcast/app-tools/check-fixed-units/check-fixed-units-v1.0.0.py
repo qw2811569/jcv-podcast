@@ -14,17 +14,26 @@ def paragraphs(raw):
     text = re.sub(r'<!--.*?-->', lambda m: '\n' * m[0].count('\n'), raw, flags=re.S)
     rows, heading, body, start = [], '', [], 1
     headings = []
+    fence = None
     def flush():
         if body:
             rows.append({'heading': heading, 'line': start, 'text': ' '.join(body)})
             body.clear()
     for number, line in enumerate(text.splitlines(), 1):
+        marker = re.match(r'^\s*(`{3,}|~{3,})', line)
+        if fence:
+            if marker and marker[1][0] == fence[0] and len(marker[1]) >= fence[1]: fence = None
+            continue
+        if marker:
+            flush()
+            fence = (marker[1][0], len(marker[1]))
+            continue
         if re.match(r'^#{1,6}\s', line):
             flush()
             level = len(line) - len(line.lstrip('#'))
             headings[:] = [(n, h) for n, h in headings if n < level]
             title = re.sub(r'^#+\s*', '', line).strip()
-            if level == 1 and re.search(r'^(?:EP\s*\d+\b|.*口播稿)', title, re.I):
+            if level == 1:
                 headings.clear()
                 heading = ''
                 continue
@@ -41,17 +50,23 @@ def paragraphs(raw):
     return rows
 
 
+def usable(paragraph):
+    return len(paragraph['text']) >= 8 and not re.match(
+        r'^(?:(?:本段|這段|此段)(?:待補|未寫|省略)|待補|未撰寫|缺原件|資料未到|見圖卡)', paragraph['text'])
+
+
 def check(slot, raw, contract_raw):
     contract = json.loads(contract_raw)
     units = contract['types'][slot]['fixed_units']
     chunks = paragraphs(raw)
     results = []
     for unit in units:
-        evidence = next((p for p in chunks if len(p['text']) >= 12 and
+        evidence = next(({**p, 'matched_by': 'heading'} for p in chunks if usable(p) and
                          any(alias in p['heading'] for alias in unit['heading_any_of']) and
                          not any(alias in p['heading'] for alias in unit.get('heading_none_of', []))), None)
         if evidence is None:
-            evidence = next((p for p in chunks if len(p['text']) >= 12 and any(
+            evidence = next(({**p, 'matched_by': 'paragraph_clues'} for p in chunks if usable(p) and
+                any(alias in p['heading'] for alias in unit.get('paragraph_heading_any_of', [])) and any(
                 all(re.search(pattern, p['text']) for pattern in patterns)
                 for patterns in unit['paragraph_all_of'])), None)
         results.append({'id': unit['id'], 'label': unit['label'], 'present': evidence is not None,

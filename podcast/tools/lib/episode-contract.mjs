@@ -173,13 +173,14 @@ function validateType(type, key) {
     if (!Array.isArray(type.fixed_units) || !type.fixed_units.length) fail(`${label}.fixed_units 必須是非空陣列`)
     const fixedIds = new Set()
     for (const unit of type.fixed_units) {
-      closedObject(unit, `${label}.fixed_units`, { required: ['id', 'label', 'heading_any_of', 'paragraph_all_of'], allowed: ['id', 'label', 'heading_any_of', 'paragraph_all_of', 'heading_none_of'] })
+      closedObject(unit, `${label}.fixed_units`, { required: ['id', 'label', 'heading_any_of', 'paragraph_all_of'], allowed: ['id', 'label', 'heading_any_of', 'paragraph_all_of', 'heading_none_of', 'paragraph_heading_any_of'] })
       nonEmptyString(unit.id, 'fixed unit id')
       nonEmptyString(unit.label, 'fixed unit label')
       if (fixedIds.has(unit.id)) fail('fixed unit id 不得重複')
       fixedIds.add(unit.id)
       stringArray(unit.heading_any_of, 'fixed unit headings', { nonEmpty: true })
       if (unit.heading_none_of !== undefined) stringArray(unit.heading_none_of, 'fixed unit excluded headings')
+      if (unit.paragraph_heading_any_of !== undefined) stringArray(unit.paragraph_heading_any_of, 'fixed unit paragraph headings')
       if (!Array.isArray(unit.paragraph_all_of)) fail('fixed unit paragraph patterns 必須是陣列')
       for (const patterns of unit.paragraph_all_of) stringArray(patterns, 'fixed unit paragraph patterns', { nonEmpty: true })
     }

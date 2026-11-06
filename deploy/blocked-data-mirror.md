@@ -110,3 +110,10 @@ PODCAST_WORKSPACE_ROOT=/PATH/TO/explicit-workspace python3 deploy/prepare-blocke
 ```
 
 prepare只產10檔pin與unit候選，不啟動。核service inactive、保存原unit與runtime state／data-cache SHA清單，systemd verify後替換兩unit、daemon-reload、enable --now **timer**，不啟動service、不seed、不刪runtime。讀回ExecStart的動態content／feed root／workspace／merged pin、enabled／active／next，核既有state及已交10檔前後exact。保留舊pin／unit可回復；自然首跑、2小時、app／手機另驗。
+
+
+## 2026-11-06 候選：融資與兩階段 feed
+
+MI_MARGN／TPEx融資18:10起有界退避至23:40；最後一分鐘容許正常timer秒數誤差，日期／有限非負餘額驗證不放寬。TWSE只驗唯一信用交易統計表，明細表重複欄名不做dict折疊；官方原bytes留存。到期保存失敗meta與前次錯誤；成功後停止重抓。同日第二批snapshot未產生時，mirror可保留同slot首批，直到下一自然slot；不借用其他集或舊slot。
+
+無模型local-file→connector-reference uploader仍缺已驗入口；融資保留pending與margin-upload-blocked.json，report.margin_upload列BLOCKED。其他原來源沿原路徑，不能以它們的DONE代融資送達。候選timer只改分支到23:40，未安裝；待既有驗收與部署授權。

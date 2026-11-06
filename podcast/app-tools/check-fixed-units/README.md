@@ -19,4 +19,4 @@ python3 -I check-fixed-units-v1.0.0.py --slot fri --contract episode-types.json 
 
 ## 已知限制與驗證
 
-標題下必須有實際正文；HTML 註解、引用表、只列標題不算。EP68 r3 的大小事融在正文，因此兼用 canonical 設定的段落線索；換寫法可能需人工核對，沒有證據時保持警告，不猜別名。真資料 fixtures：EP68 r3、EP70 r4、EP69 r2，來源 ID／SHA 在 fixtures/fixed-units/provenance.json。EP70 r4 應缺「大小事後來呢」「每週台股大小事」，EP68 r3／EP69 r2 無誤報；另驗只提名稱、空標題、來源表與註解的反例。每次新版另開版本檔名，不覆蓋已交舊版。
+標題下必須有實際正文；H1 集名、HTML 註解、引用表、fenced code、待補文字與只列標題不算。持倉簡句可辨識。EP68 r3 的大小事融在正文，因此兼用 canonical 設定的段落線索，限定在開獎／下週排序等對應章節，輸出 matched_by=paragraph_clues 與原句供人工核對；換寫法可能需人工核對，沒有證據時保持警告，不猜別名。真資料 fixtures：EP68 r3、EP70 r4、EP69 r2，來源 ID／SHA 在 fixtures/fixed-units/provenance.json。EP70 r4 應缺「大小事後來呢」「每週台股大小事」，EP68 r3／EP69 r2 無誤報；另驗只提名稱、空標題、來源表與註解的反例。每次新版另開版本檔名，不覆蓋已交舊版。

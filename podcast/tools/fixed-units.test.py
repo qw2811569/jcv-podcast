@@ -3,6 +3,9 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import tempfile
+import hashlib
+from unittest.mock import patch
 import unittest
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -40,6 +43,48 @@ class FixedUnitsTest(unittest.TestCase):
             raw='\n\n'.join('## '+u['label']+'\n這一段有正文，應保留具名依據、判斷和下一個驗證點。' for u in units if u['id']!=missing)
             result=m.check('fri',raw,CONTRACT)
             self.assertEqual(result['missing'],[u['label'] for u in units if u['id']==missing])
+
+    def test_review_counterexamples_do_not_erase_missing_unit_warnings(self):
+        raw=(ROOT/'podcast/tools/fixtures/fixed-units/ep70-r4.md').read_text()
+        weak='上禮拜我說法說沒有驚喜。十一月十號法說之後要看營收。'
+        for mutated in [raw.replace('## 大盤週報','## 大盤週報\n\n'+weak),
+                        raw.replace('## 上禮拜五開獎','## 上禮拜五開獎\n\n'+weak),
+                        raw+'\n## 大小事後來呢\n本段待補，等資料到了再寫這段內容。\n',
+                        raw+'\n```markdown\n## 大小事後來呢\n這裡有足夠長的偽正文，但是這是程式區塊。\n```\n']:
+            result=m.check('fri',mutated,CONTRACT)
+            self.assertIn('大小事後來呢',result['missing'])
+            self.assertIn('每週台股大小事',result['missing'])
+        ep68=m.check('fri',(ROOT/'podcast/tools/fixtures/fixed-units/ep68-r3.md').read_text(),CONTRACT)
+        moved=raw.replace('## 大盤週報','## 大盤週報\n\n'+ep68['units'][2]['evidence']['text'])
+        self.assertIn('大小事後來呢',m.check('fri',moved,CONTRACT)['missing'])
+        one=m.check('fri','## 上週大小事開獎\n上週預告的事情結果已出來，應據此更新判斷與理由。',CONTRACT)
+        self.assertIn('上週下週族群表態開獎',one['missing'])
+        self.assertNotIn('大小事後來呢',one['missing'])
+        self.assertNotIn('持倉',m.check('fri','## 持倉\n本週無交易，持倉不變。',CONTRACT)['missing'])
+        self.assertEqual(m.check('fri',(ROOT/'podcast/tools/fixtures/fixed-units/ep68-r3.md').read_text(),CONTRACT)['units'][2]['evidence']['matched_by'],'paragraph_clues')
+
+    def test_packager_exports_only_committed_bytes_and_exact_source_sha(self):
+        spec=importlib.util.spec_from_file_location('fixed_package',ROOT/'podcast/tools/package-fixed-units.py')
+        pack=importlib.util.module_from_spec(spec);spec.loader.exec_module(pack)
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)/'repo';repo.mkdir()
+            for name,relative in pack.SOURCES.items():
+                p=repo/relative;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((ROOT/relative).read_bytes())
+            def git(*args):return subprocess.check_output(['git','-C',str(repo),*args],stderr=subprocess.DEVNULL,text=True).strip()
+            git('init','-q');git('add','.');git('-c','user.name=fixture','-c','user.email=fixture@example.test','commit','-qm','fixture')
+            with patch.object(pack,'ROOT',repo):
+                out=Path(tmp)/'bundle';result=pack.package(out)
+                self.assertEqual(result['source_commit'],git('rev-parse','HEAD'))
+                manifest=json.loads((out/'bundle-manifest.json').read_bytes())
+                for row in manifest['files']:
+                    self.assertEqual((out/row['file_name']).read_bytes(),(repo/row['repo_path']).read_bytes())
+                    self.assertEqual(hashlib.sha256((out/row['file_name']).read_bytes()).hexdigest(),row['sha256'])
+                for line in (out/'SHA256SUMS').read_text().splitlines():
+                    digest,name=line.split('  ',1);self.assertEqual(hashlib.sha256((out/name).read_bytes()).hexdigest(),digest)
+                with self.assertRaises(FileExistsError):pack.package(out)
+                (repo/pack.SOURCES['episode-types.json']).write_text('{}')
+                with self.assertRaisesRegex(ValueError,'UNCOMMITTED_TOOL_SOURCE'):pack.package(Path(tmp)/'bad')
+                self.assertFalse((Path(tmp)/'bad').exists())
 
     def test_authority_change_is_consumed_without_changing_the_tool(self):
         contract=json.loads(CONTRACT)

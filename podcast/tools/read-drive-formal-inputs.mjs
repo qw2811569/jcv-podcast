@@ -65,6 +65,7 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
   const reader = fs.readFileSync(new URL('./lib/drive-session/formal-reader.py', import.meta.url), 'utf8')
   const publicationReader = fs.readFileSync(new URL('./lib/drive-session/ig-patrol-reader.py', import.meta.url), 'utf8')
   const receipts = []
+  let absentBriefPath = null
   function remote(label, code) {
     const source = stem + '-' + label + '.reader.py', output = stem + '-' + label
     fs.writeFileSync(source, reader + '\n' + publicationReader + '\n' + code + '\n', { flag: 'wx', mode: 0o600 })
@@ -81,8 +82,10 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
       const gap = `REGISTRY_TARGET_MISSING: ${request.air_date} ${request.slot}; waiting for upstream episode initialization`
       const upstream = label === 'plan' && receipt.closedObserved === true && receipt.exitCode === 1
         && fs.readFileSync(output + '.json', 'utf8').split('\n').some(line => line.replace(/\r$/u, '') === 'ValueError: ' + gap)
+      const drift = label !== 'plan' && receipt.closedObserved === true && receipt.exitCode === 1 && absentBriefPath
+        && fs.readFileSync(output + '.json', 'utf8').split('\n').some(line => line.replace(/\r$/u, '') === 'ValueError: SOURCE_ABSENT_ANCHOR_CHANGED: ' + absentBriefPath)
       fs.writeFileSync(stem + '-error.json', JSON.stringify({ stage: label, closedObserved: receipt.closedObserved,
-        exitCode: receipt.exitCode, upstream_gap: upstream ? gap : null, isolated_output: output + '.json',
+        exitCode: receipt.exitCode, upstream_gap: upstream ? gap : null, transient_source_drift: drift ? 'SOURCE_ABSENT_ANCHOR_CHANGED: ' + absentBriefPath : null, isolated_output: output + '.json',
         isolated_transport: output + '-transport.json' }) + '\n', { flag: 'wx', mode: 0o600 })
       throw Error('FORMAL_READER_FAILED: ' + label)
     }
@@ -96,6 +99,7 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
     const row = plan.files.find(row => row.path === name)
     if (!row) {
       if (name === 'episode-registry.json') throw Error('SOURCE_BATCH_ANCHOR_MISSING: ' + name)
+      absentBriefPath = name
       return { path: name, absent: true }
     }
     return { path: row.path, bytes: row.bytes, sha256: row.sha256 }

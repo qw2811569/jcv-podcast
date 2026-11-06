@@ -390,7 +390,10 @@ def refresh_feed_content(feed_runs, content_base, now, audit=None):
     captured=dt.datetime.fromisoformat(snapshot['at_utc'])
     if captured!=captured_at:raise ValueError('FEED_READY_SNAPSHOT_CAPTURE_MISMATCH')
     expected_kind='wed' if slot.weekday()==2 else 'fri'
-    if (captured.tzinfo is None or captured<slot or captured>now or
+    first_slot=slot.replace(hour=15,minute=35)
+    retained_first=(slot.weekday()==4 and packet.get('feed_number')==1 and captured.tzinfo is not None
+                    and captured>=first_slot and packet.get('air_date')==slot.date().isoformat())
+    if (captured.tzinfo is None or (captured<slot and not retained_first) or captured>now or
         packet.get('air_date')!=slot.date().isoformat() or packet.get('slot')!=expected_kind or
         ready_file.parent.parent.name not in {packet['air_date']+'-'+expected_kind, packet['air_date']+'-'+expected_kind+'-'+str(packet.get('feed_number',1))}):
         raise ValueError('LATEST_FEED_SLOT_STALE: '+slot.strftime('%Y-%m-%d(%a) %H:%M%z'))
@@ -403,7 +406,8 @@ def refresh_feed_content(feed_runs, content_base, now, audit=None):
     verify_snapshot_root(content_root,episode)
     return {'content_root':content_root,'episode':episode,'ready':str(ready_file),
             'snapshot_sha256':ready['formal_snapshot_sha256'],'packet_sha256':row['sha256'],
-            'captured_at':captured_at.isoformat(),'ignored_candidates':ignored}
+            'captured_at':captured_at.isoformat(),'ignored_candidates':ignored,
+            'feed_freshness':'FIRST_FEED_RETAINED' if retained_first and captured<slot else 'LATEST_FEED'}
 
 
 def supersede_failure(root, failed_relative, event, original_relative, raw):
@@ -465,8 +469,12 @@ def validate_margin(kind, raw, day):
     if kind == 'twse':
         value = market.twse_json(raw, day)
         tables = value.get('tables') or [value]
-        rows = [row for table in tables for row in market.table_rows(table)]
-        balance = [v for row in rows for k,v in row.items() if '今日餘額' in k or '今日餘額' in str(row.get('項目',''))]
+        # The stock-detail table deliberately repeats financing/short-sale columns.
+        # Validate the official credit summary only; never collapse duplicate fields.
+        summaries = [t for t in tables if '信用交易統計' in t.get('title','') or (len(tables)==1 and t.get('fields')==['項目','今日餘額'])]
+        if len(summaries) != 1: raise ValueError('MARGIN_SUMMARY_MISSING_OR_AMBIGUOUS')
+        rows = market.table_rows(summaries[0])
+        balance = [row.get('今日餘額') for row in rows]
         # MI_MARGN also publishes a summary with category and today's balance.
         if not rows or not balance: raise ValueError('MARGIN_BALANCE_EMPTY')
         numbers = [market.number(v) for v in balance]
@@ -508,7 +516,8 @@ def collect_margin(root, now, transport, day, trading):
         raw=None
         meta={'source_endpoint':url,'fetched_at':now.isoformat(),'http_status':None,
               'data_date':day,'date_label':market.label(day),'upload_status':MARGIN_UPLOAD_GAP}
-        error='MARGIN_DEADLINE_MISSED' if now>cutoff else None
+        error='MARGIN_DEADLINE_MISSED' if now>=cutoff+dt.timedelta(minutes=1) else None
+        if error and state.get('error'):meta['last_fetch_error']=state['error']
         if not error:
             raw,receipt=transport.fetch(url);meta.update(receipt);error=receipt.get('error')
             try:

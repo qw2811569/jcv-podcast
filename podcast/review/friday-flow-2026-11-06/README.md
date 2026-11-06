@@ -16,7 +16,7 @@
 3. 週五 15:35 第 1 次、18:40 第 2 次；研究告警截止 15:20。每次獨立持久 key，第二次需重新驗第 1 次完整收據，固定集數，停止／未知不得自動重送。舊單階段同日狀態必先讀回，不用新 key 重設額度。週三時間維持 15:35–16:30。
 4. 第二批扣除首批 source paths；已交而改變的 bytes 列警告、不覆蓋、不改名，涉及研究來源則保持 research gap。另建 `START-HERE-EP<N>-feed-2.md`，首批 note、method 與卡料保留；packet 原五欄必填，僅週五容許整數 feed_number=1/2。`delivery.json` 不變。START-HERE 明示 16:30–17:00 錄音與補料用途；已錄版本不回改。
 5. 第二次 preflight 與 immediate-before packet SHA 必須等於首批 packet，已換集／phase 變更一律停止。既有 F1（唯讀核對到外部 mutation 之間無 CAS）仍是限制；事後 verifier 能拒絕壞收據，不宣稱能回復外部 mutation。
-6. 缺 brief 或必要原件時只交 `READY_PARTIAL` 的現有原料，另有 `research_ready=false`、`core_gaps`；只有 registry／字型不交空包。這沒有復活舊 fallback，也沒改主線研究帳本、run-slot、研究策略或正式可錄 gate。
+6. 週五缺 brief 或必要原件時只交 `READY_PARTIAL` 的現有原料，另有 `research_ready=false`、`core_gaps`；只有 registry／字型不交空包。週三仍等待原 16:30 截止點，屆時才允許現有原件 partial。這沒有復活舊 fallback，也沒改主線研究帳本、run-slot、研究策略或正式可錄 gate。
 7. MI_MARGN 與 TPEx 融資保存官方 raw/meta，全回應逐列核目標日、有限非負餘額；18:10 起依持久 backoff 重試至當晚 23:40，成功停、到期留 failure meta，舊日失敗不改成新日成功。既有 mirror timer 候選延至 23:40，未安裝。其他既有來源排程／上傳語意保留。
 
 ## 尚缺的上傳依賴
@@ -36,3 +36,13 @@
 CI 原生阻點：PR #118 首次 run 42216021539 的 fast queued，P3 runner 空；既有 jcv-ci-wake.service 連續 gcloud rc=1。對 jcv-ci-1 的具名唯讀 describe 證實 joyce.lee@cctech-support.com 需重新驗證，非互動 refresh 回 `Reauthentication failed. cannot prompt during non-interactive execution.`。沒有改 credentials、timer 或 CI 路由；須原帳號恢復後讓原流程接續，未以本機綠代 CI 綠。
 
 測量：本票模型 token（input/cached/output）與費用以 launcher/native usage 為準，未提供者記 unknown。固定試點測試的開始、結束、耗時與證據存本機 `.tmp/friday-flow-20261106/`；新 brief 後未向本人追加人工依賴。
+
+
+## Claude 初審退件與修正
+
+獨立 Claude Opus 5.5 對16f58f83回 CHANGES_REQUESTED，六項負件保留於本機 claude-review.json，沒有改成通過。B1週三保持原等待窗，新增「有其他原件但缺brief」到16:30才交的真builder測試；B2採官方唯一信用交易統計表，實取2026-11-05(Thu) MI_MARGN raw重複欄名回歸（Moli僅有DOM，未給raw body，改既有官方Transport）；B3最後一分鐘含秒數仍抓；B4分階段key恢復及packet對號；B5逐行分類與新工具登記，舊斷言保留；B6章節範圍、具體段落線索、命中類型、H1／待補／code排除，以及開獎與大小事互斥。EP68／EP69零誤報與EP70兩段缺漏繼續驗。
+
+M1第二批明示沿首批卡料；M2同slot第二批失敗時允許mirror保留同日首批、下一自然slot仍拒舊資料；M3只有已closed且具名的absent-brief drift可沿原五分鐘／原截止點重讀，其他未知傳輸錯仍終局停止，失敗stage原件保留；M4恢復晚間正式選股尚未生成不能當已有的提示。短持倉句與打包器committed-bytes／SHA／dirty拒絕也有回歸。修訂版必須另綁新head複審；初審不代最終accept。
+
+
+剩餘操作限制：feed仍沿既有同一oneshot。若首批長到跨18:40，systemd可能不再啟第二次；沒有second state不能算補料完成，不補寫DONE、不刪鎖。正常時長與自然兩階段送達須部署後另驗。本票未新增常駐模型或更換scheduler。

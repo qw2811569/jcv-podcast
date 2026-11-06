@@ -418,6 +418,8 @@ test('Friday first -> supplement exports only new originals, pins episode and pr
     const note2 = fs.readFileSync(m2.files.at(-2).local_path, 'utf8')
     assert.match(note2, /18:40 第 2 次補料多半趕不上錄音/u)
     assert.match(note2, /already delivered; changed bytes withheld/u)
+    assert.match(note2, /本次不重交卡料，沿第 1 次/u)
+    assert.doesNotMatch(note2, /卡料規劃.*失敗|卡料完整=false/u)
     for (const row of m2.files) assert.equal(sha(fs.readFileSync(row.local_path)), row.sha256)
     for (const [file, raw] of before) assert.deepEqual(fs.readFileSync(file), raw)
     assert.throws(() => buildSession({ snapshot: s, out: path.join(root, 'bad'), dataAsOf: packet.data_as_of, feedNumber: 2, previousManifest: { ...m1, episode: 'ep70' } }), /FIRST_FEED_MANIFEST_REQUIRED/u)
@@ -430,4 +432,27 @@ test('Friday feed_number is an optional closed extension; Wednesday and legacy p
   assert.deepEqual(validatePacket({ ...legacy, feed_number: 2 }), { ...legacy, feed_number: 2 })
   for (const value of [0, 3, '2', true, null]) assert.throws(() => validatePacket({ ...legacy, feed_number: value }))
   assert.throws(() => validatePacket({ episode: 'ep69', air_date: '2026-11-04', slot: 'wed', data_as_of: '2026-11-04', phase: 'writing', feed_number: 1 }))
+})
+
+
+test('Wednesday previous preview uses the latest published Wednesday and reports same-date ambiguity', () => {
+  for (const ambiguous of [false, true]) for (const reverse of [false, true]) {
+    const entry = { episode: 71, air_date: '2026-11-11', slot_type: 'wed', status: 'in_production' }
+    const pairs = [['ep71', entry], ['ep69', { episode: 69, air_date: '2026-11-04', slot_type: 'wed', status: 'published' }],
+      ['ep67', { episode: 67, air_date: ambiguous ? '2026-11-04' : '2026-10-28', slot_type: 'wed', status: 'published' }]]
+    const registry = { active_episode: 'ep71', episodes: Object.fromEntries(reverse ? pairs.reverse() : pairs) }
+    const s = { episode: 'ep71', active_episode: 'ep71', registry_entry: entry, at_utc: '2026-11-11T08:30:00Z',
+      identity: { 'instance/name': 'jcv-dev', 'project/project-id': 'jcv-dev-joyce-20260605' }, files: [] }
+    addJson(s, 'episode-registry.json', registry)
+    for (const ep of ['ep69', 'ep67']) addJson(s, ep + '/event-forward-register.json', { events: [] })
+    run(s, { dataAsOf: '2026-11-11', deadlineReached: true, inspect(result) {
+      if (ambiguous) {
+        assert.ok(result.other_gaps.some(gap => gap.includes('同日多集歧義')))
+        assert.ok(!result.material_originals.some(name => name.endsWith('event-forward-register.json')))
+      } else {
+        assert.ok(result.material_originals.includes('ep69/event-forward-register.json'))
+        assert.ok(!result.material_originals.includes('ep67/event-forward-register.json'))
+      }
+    } })
+  }
 })

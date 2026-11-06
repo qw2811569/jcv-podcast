@@ -615,7 +615,7 @@
     },
     {
       "path": "podcast/tools/episode-types.json",
-      "sha256": "01c31d52304d5b0979018b49f66fee316ed409e92696b04d778f615c3a2c99a7"
+      "sha256": "15104a2e50537972ad5db49af87f78b20c28dccddfba1f018d9392f25c88c8f6"
     },
     {
       "path": "podcast/tools/error-review-config.json",
@@ -847,7 +847,7 @@
     },
     {
       "path": "podcast/tools/lib/episode-contract.mjs",
-      "sha256": "77414db0b380bdca79e23d9ca07f977ba796f1a882b7aa70e1d4f7ceb16e9885"
+      "sha256": "90655742a5367f27ecc047d810843370412c82557cb2c76286387235ed5a2fcd"
     },
     {
       "path": "podcast/tools/lib/evaluation-plan.mjs",

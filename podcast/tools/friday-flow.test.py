@@ -169,6 +169,19 @@ class FridayFlow(unittest.TestCase):
             now=clock('2026-11-13',h,m)
             self.assertEqual(mirror.latest_feed_slot(now.astimezone(dt.timezone.utc)).isoformat(),expected)
 
+    def test_mirror_retains_first_snapshot_if_second_feed_stops(self):
+        fixtures=load('friday_mirror_fixture',TOOLS/'dev-channel-tools.test.py')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);f=fixtures.Fixtures();ready=f.feed_fixture(root/'feed','ep70','2026-11-06',captured='2026-11-06T15:40:00+08:00')
+            value=mirror.load_state(ready);manifest_path=Path(value['manifest']);manifest=mirror.load_state(manifest_path)
+            row=manifest['files'][-1];packet=mirror.load_state(Path(row['local_path']));packet['feed_number']=1
+            mirror.save(Path(row['local_path']),packet);raw=Path(row['local_path']).read_bytes();row.update(sha256=mirror.digest(raw),bytes=len(raw))
+            mirror.save(manifest_path,manifest);value['manifest_sha256']=mirror.digest(manifest_path.read_bytes());mirror.save(ready,value)
+            current=mirror.refresh_feed_content(root/'feed',root/'content',clock('2026-11-06',18,50))
+            self.assertEqual(current['episode'],'ep70');self.assertEqual(current['feed_freshness'],'FIRST_FEED_RETAINED')
+            with self.assertRaisesRegex(ValueError,'LATEST_FEED_SLOT_STALE'):
+                mirror.refresh_feed_content(root/'feed',root/'content',clock('2026-11-11',15,36))
+
     def test_missing_brief_absence_is_pinned_across_reader_batches(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);(root/'ep71/cowork').mkdir(parents=True)
@@ -190,6 +203,27 @@ class FridayFlow(unittest.TestCase):
         mirror.validate_margin('twse',json.dumps(twse).encode(),'2026-11-13')
         for mutate in [dict(twse,date='20251113'),dict(twse,tables=[]),dict(twse,stat='很抱歉，沒有符合條件的資料!')]:
             with self.assertRaises((ValueError,KeyError)):mirror.validate_margin('twse',json.dumps(mutate).encode(),'2026-11-13')
+
+    def test_official_mi_margn_duplicate_detail_columns_do_not_reject_summary(self):
+        path=TOOLS/'fixtures/friday-flow/MI_MARGN-20261105.json'
+        raw=path.read_bytes();value=json.loads(raw)
+        self.assertLess(len(set(value['tables'][1]['fields'])),len(value['tables'][1]['fields']))
+        self.assertEqual(mirror.validate_margin('twse',raw,'2026-11-05'),value)
+        self.assertEqual(mirror.digest(raw),json.loads(path.with_name(path.name+'.meta.json').read_bytes())['sha256'])
+        with self.assertRaises(ValueError):mirror.validate_margin('twse',raw,'2026-11-06')
+        value['tables']=value['tables'][1:]
+        with self.assertRaisesRegex(ValueError,'MARGIN_SUMMARY_MISSING'):mirror.validate_margin('twse',json.dumps(value).encode(),'2026-11-05')
+
+    def test_last_margin_minute_with_real_timer_jitter_still_fetches(self):
+        class Bad:
+            def __init__(self):self.calls=[]
+            def fetch(self,url):self.calls.append(url);return b'[]',{'http_status':200}
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);bad=Bad()
+            mirror.collect_margin(root,clock('2026-11-13',21,40),bad,'2026-11-13',True)
+            mirror.collect_margin(root,clock('2026-11-13',23,40)+dt.timedelta(microseconds=350000),bad,'2026-11-13',True)
+            self.assertEqual(len(bad.calls),4)
+            self.assertFalse(any(g['error']=='MARGIN_DEADLINE_MISSED' for g in mirror.collect_margin(root,clock('2026-11-13',23,41),bad,'2026-11-13',True)['gaps']))
 
     def test_margin_retries_until_same_evening_and_persists_failure_meta(self):
         class Bad:

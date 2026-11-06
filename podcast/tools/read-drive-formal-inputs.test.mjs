@@ -114,3 +114,28 @@ test('Bridge PTY CRLF preserves the exact waiting gap without accepting other er
     } finally { fs.rmSync(dir, { recursive: true, force: true }) }
   }
 })
+
+test('a brief appearing after an absence-pinned plan yields only a closed named drift witness', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-brief-drift-'))
+  try {
+    const registry = row('episode-registry.json', Buffer.from('{}'))
+    const run = (_bin, [_operator, output, source]) => {
+      const plan = output.endsWith('-plan')
+      if (!plan) {
+        const code = fs.readFileSync(source, 'utf8').split('\n').at(-2)
+        const literal = code.match(/json.loads\(("(?:\\.|[^"\\])*")\)/u)[1]
+        assert.deepEqual(JSON.parse(JSON.parse(literal)).anchors[1], { path: 'ep69/cowork/brief.research.json', absent: true })
+      }
+      fs.writeFileSync(output + '.json', plan ? JSON.stringify({ episode: 'ep69', files: [registry], identity, gaps: [] })
+        : 'ValueError: SOURCE_ABSENT_ANCHOR_CHANGED: ep69/cowork/brief.research.json\r\n')
+      fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: plan ? 0 : 1, closedObserved: true }))
+      return { status: 0 }
+    }
+    const target = path.join(dir, 'snapshot.json')
+    assert.throws(() => collectFormal({ bridgeExec: 'operator.mjs', target, request: { episode: 'ep69' }, run }), /FORMAL_READER_FAILED/u)
+    assert.equal(fs.existsSync(target), false)
+    const failure = JSON.parse(fs.readFileSync(path.join(dir, 'snapshot-error.json')))
+    assert.equal(failure.transient_source_drift, 'SOURCE_ABSENT_ANCHOR_CHANGED: ep69/cowork/brief.research.json')
+    assert.equal(failure.closedObserved, true)
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+})

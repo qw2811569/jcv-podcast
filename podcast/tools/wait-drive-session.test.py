@@ -42,7 +42,7 @@ class WaitTest(unittest.TestCase):
         self.assertIsNone(m.wait_until_ready(attempt, start=0, deadline=3300, now=lambda: clock[0], sleep=lambda _: None))
         self.assertEqual(calls, [1])
 
-    def exercise(self, *, research=True, supplements=False, prior_originals=True, missing_bound=False, hour=15, minute=35, air_date='2026-10-30', slot='fri', transport_error=False, episode='ep68', drift=False):
+    def exercise(self, *, research=True, supplements=False, prior_originals=True, missing_bound=False, other_raw=False, transient_drift=False, hour=15, minute=35, air_date='2026-10-30', slot='fri', transport_error=False, episode='ep68', drift=False):
         """Real local builder behind a fake readonly collector; never contacts Bridge or Drive."""
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
             root = Path(directory); methods = root / 'methods'; methods.mkdir()
@@ -52,6 +52,7 @@ class WaitTest(unittest.TestCase):
             entry = {'air_date': air_date, 'slot_type': slot, 'status': 'in_production'}
             registry = {'active_episode': 'ep68', 'episodes': {'ep68': entry, 'ep66': {'episode': 66, 'air_date': '2026-10-23', 'slot_type': slot, 'status': 'published'}}}
             values = {'episode-registry.json': registry}
+            if other_raw: values['ep68/holdings-source.md']='本人確認的持倉原件；測試資料，不含真交易。'
             if supplements:
                 values['ep68/每週台股大小事/calendar.json']={'window':{'start':'2026-11-02','end':'2026-11-08'},'events':[]}
                 values['ep66/event-forward-register.json']={'events':[]}
@@ -83,6 +84,10 @@ class WaitTest(unittest.TestCase):
             def runner(command, **kwargs):
                 if command[1].endswith('read-drive-formal-inputs.mjs'):
                     reads.append(clock[0])
+                    if transient_drift and len(reads)==1:
+                        target=Path(command[command.index('--out')+1])
+                        target.with_name(target.stem+'-error.json').write_text(json.dumps({'stage':'batch-1','closedObserved':True,'exitCode':1,'transient_source_drift':'SOURCE_ABSENT_ANCHOR_CHANGED: ep68/cowork/brief.research.json'}))
+                        return subprocess.CompletedProcess(command,1,b'',b'FORMAL_READER_FAILED')
                     if transport_error: return subprocess.CompletedProcess(command, 2, b'', b'fixture transport failure')
                     current = json.loads(json.dumps(snapshot))
                     if drift and len(reads) > 1:
@@ -127,6 +132,17 @@ class WaitTest(unittest.TestCase):
         self.assertEqual((rc, pointer['status'], len(reads), manifests), (3, 'STOPPED', 11, 0))
         self.assertEqual(reads, list(range(0, 3300, 300)))
         self.assertIn('16:30 Taipei cutoff', pointer['reason'])
+
+    def test_wednesday_with_other_originals_still_waits_for_research_until_1630(self):
+        rc,pointer,reads,manifests=self.exercise(research=False,other_raw=True,slot='wed',air_date='2026-11-04')
+        self.assertEqual((rc,pointer['status'],len(reads),manifests),(0,'READY_PARTIAL',11,1))
+        self.assertEqual(reads,list(range(0,3300,300)))
+        self.assertFalse(pointer['core_ready'])
+        self.assertIn('missing producer brief',pointer['note'])
+
+    def test_closed_absent_brief_drift_retries_on_next_tick_without_resetting_deadline(self):
+        rc,pointer,reads,manifests=self.exercise(transient_drift=True)
+        self.assertEqual((rc,pointer['status'],reads,manifests),(0,'READY_PARTIAL',[0,300],1))
 
     def test_all_present_returns_ready(self):
         rc, pointer, reads, manifests = self.exercise(supplements=True)

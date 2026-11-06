@@ -2,7 +2,7 @@
 """Poll Wednesday 15:35–16:30 / Friday 15:35 first / 18:40 supplement Taipei; no Drive/model/lane writes."""
 import sys
 sys.dont_write_bytecode = True
-import argparse, base64, datetime, hashlib, json, os, subprocess, time
+import argparse, base64, datetime, hashlib, json, os, re, subprocess, time
 from pathlib import Path
 
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
@@ -138,6 +138,17 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                         receipt = json.loads(error_file.read_text())
                         remote = (receipt.get('closedObserved') is True and receipt.get('exitCode') == 1
                                   and receipt.get('stage') == 'plan' and receipt.get('upstream_gap') == gap)
+                    drift = receipt.get('transient_source_drift') if error_file.is_file() and not snapshot.exists() else None
+                    drift_path = drift.removeprefix('SOURCE_ABSENT_ANCHOR_CHANGED: ') if isinstance(drift,str) else ''
+                    expected = pinned_episode or args.episode
+                    if (error_file.is_file() and not snapshot.exists() and receipt.get('closedObserved') is True
+                            and receipt.get('exitCode') == 1 and re.fullmatch(r'(?:batch-[1-9][0-9]*|verify)',str(receipt.get('stage')))
+                            and drift == 'SOURCE_ABSENT_ANCHOR_CHANGED: '+drift_path
+                            and re.fullmatch(r'ep[1-9][0-9]*/cowork/brief\.research\.json',drift_path)
+                            and (expected=='auto' or drift_path.startswith(expected+'/'))):
+                        last.update(status='WAITING_SOURCE_STABLE',source_gap=drift,collector_exit=1)
+                        print(json.dumps({'attempt':number,**last}),flush=True)
+                        return None
                     if direct or remote:
                         last.update(status='WAITING_UPSTREAM', upstream_gap=gap, collector_exit=3)
                         print(json.dumps({'attempt': number, **last}), flush=True)
