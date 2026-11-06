@@ -84,3 +84,11 @@ token 只拿到 CLI 的 tokens used 總數；input／cached／output tokens、�
 wrapper 的 stdout 必須是純 JSON；現有 launcher 混有前文／log，本輪透過 CODEX_LAST_MESSAGE 取結果。controller 只傳私有 HOME 與最小環境，wrapper 必須自行解決 provider-only host-local 認證，強制無工具／唯讀及 redaction，不能依賴 controller 繼承 writer 憑證。正式供應位置、依賴閉包及 pin 程序沿 [runbook](../../../docs/runbooks/podcast-postrecord-transcript.md)。未滿足前仍不得開正式校對；本輪真模型及本機 consumer 成功不代正式音檔→Notion 全頁 readback。
 
 完整逐字稿、模型輸出、request、accepted bundle、consumer 成品、失敗 log 皆只留 `/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/`。原資料 SHA 在 round2.json；原檔可能由另一輪校對繼續更新，本輪不回寫。全套測試與 CI 結果另見 round2-verification.json。
+
+## 全套回歸結果與保留負件
+
+`npm test` 已完整跑完：Node 5,281（5,250 pass、30 fail、1 cancelled），Python 356（5 errors），整套 exit 1，**沒有宣稱全綠**。廣域失敗包含缺 EP61/62／content-addressed raw fixture、舊 EP60 issued_at 不合法、本 PR 第一輪工具未登 inventory、一次平行負載下的 stdio timeout。原件與每一失敗標題見 round2-verification.json／私人完整 log；未另外跑整棵起始 head baseline，不能把靜態來源未變當作完整基線通過。
+
+本票漏登 inventory 的三檔，加本輪 replay 工具，都依實際不讀 registry 欄位分類；保留原 gate，13/13 重跑 PASS。stdio isolated 重跑 4/4 PASS，保留原 timeout。其餘缺件及舊資料錯誤維持失敗，沒有搬整集舊資料或削弱檢查。與校對直接相關的 84 Node consumer、66 postrecord Python、4 sync CLI、891 test:ci、3 manifest-only、8 CI guards 均 PASS；全套跑動期間後續窄修另有定向重驗，exact final head 仍以 GitHub CI 為準。
+
+兩個人工 fixes 檔後來已由另一線更新；本輪數字只代表 round2-inputs 的封存版本，兩份原 SRT 讀回 SHA 相同。沒有覆寫校對表。私人 pilot 目錄目前約 6.8 MiB；未新增完整 worktree 或歷史集數複本。

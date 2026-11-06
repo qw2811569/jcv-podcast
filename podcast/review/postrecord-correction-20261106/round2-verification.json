@@ -89,14 +89,253 @@
         "",
         "OK"
       ]
+    },
+    {
+      "check": "inventory",
+      "log": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-inventory.log",
+      "sha256": "debd5a0f4345dab3d5e509a5a83ae15de72fa0529d0625424c95a5a3a589a938",
+      "tail": [
+        "✔ G13 具名欄位 witness 缺失或分類被移除均拒絕 (2.837529ms)",
+        "ℹ tests 13",
+        "ℹ suites 0",
+        "ℹ pass 13",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 954.654976"
+      ]
+    },
+    {
+      "check": "stdio_isolated_rerun",
+      "log": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-stdio-rerun.log",
+      "sha256": "f18d0b442a4af4c1a3ec1fa07b37a26466398f28f6716794276180df8737f661",
+      "tail": [
+        "✔ missing or non-stdio configured MCP is rejected before any server starts (0.776579ms)",
+        "ℹ tests 4",
+        "ℹ suites 0",
+        "ℹ pass 4",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 655.553042"
+      ]
     }
   ],
   "all_npm_tests": {
-    "status": "RUNNING",
+    "status": "FAIL",
+    "exit_code": 1,
     "log": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-npm-all.log",
-    "observed_failure": "ENOENT podcast/ep62/forecast-contracts.json in unchanged biaotai-legacy-comparison.test.mjs; base tree also lacks this file"
+    "sha256": "b0313dd95bf2113142458ac85c14cb8bba3a0775bc99c7590ce5ea362546fdc0",
+    "node": {
+      "tests": 5281,
+      "passed": 5250,
+      "failed": 30,
+      "cancelled": 1,
+      "elapsed_ms": 816565.530954
+    },
+    "python": {
+      "tests": 356,
+      "errors": 5,
+      "elapsed_seconds": 120.745
+    },
+    "failures": [
+      {
+        "file": "podcast/tools/biaotai-legacy-comparison.test.mjs",
+        "test": "✖ podcast/tools/biaotai-legacy-comparison.test.mjs (203.842293ms)",
+        "reason": "test module failed; see full log",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/collect-reveal-scan.test.mjs",
+        "test": "✖ stored v3 checker 要將 row.name exact 綁定 locked source snapshot (10.61162ms)",
+        "reason": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /locked source snapshot name/. Input:",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/ep62-reselection.test.mjs",
+        "test": "✖ podcast/tools/ep62-reselection.test.mjs (1617.616129ms)",
+        "reason": "test module failed; see full log",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/lib/biaotai-disclosure.test.mjs",
+        "test": "✖ global frozen policy 用 prior published scope 與 baseline verdict 驗證，且不改寫 policy (537.258524ms)",
+        "reason": "Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/lib/biaotai-disclosure.test.mjs",
+        "test": "✖ 第一手發布帳推導出 ④ 的 10 發布／8 開獎／2 pending 與四集 opened pairs (9.648535ms)",
+        "reason": "Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/lib/biaotai-disclosure.test.mjs",
+        "test": "✖ 舊 4/1/3/1/2 + 致茂／健策 payload 會被 CLI gate 擋下 (217.48842ms)",
+        "reason": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /第一手發布帳不一致/. Input:",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/lib/biaotai-disclosure.test.mjs",
+        "test": "✖ ④ 有入席但卡面缺 disclosure 會紅，放入同一句才綠 (10.083041ms)",
+        "reason": "Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/lib/biaotai-scanner-history.test.mjs",
+        "test": "✖ EP62 frozen formal source validation matches pre-R065 result without rewriting any history (2.473794ms)",
+        "reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/biaotai-scan.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/lib/biaotai-seat-policy.test.mjs",
+        "test": "✖ new policies route by episode and old frozen EP62 needs no extra binding (1.049676ms)",
+        "reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/biaotai-scan.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/lib/biaotai-seat-policy.test.mjs",
+        "test": "✖ R065 policy before EP64 and old policy after EP64 fail closed (0.576927ms)",
+        "reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/biaotai-scan.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/lib/previous-friday.test.mjs",
+        "test": "✖ R15／R16 H1：tools 下每個程式檔都分類過；找上一個週五的模組都用唯一 resolver 且有行為 witness (265.422997ms)",
+        "reason": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/lib/sector-card-mode.test.mjs",
+        "test": "✖ 只從 gen-sector-card 寫出的卡片根節點讀定調模式 (5.739282ms)",
+        "reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep61/本週族群榜/EP61-本週族群榜-2026-10-07.html'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/notion-stdio-client.test.mjs",
+        "test": "✖ server exit and timeout reject pending calls without hanging a worker (407.209122ms)",
+        "reason": "Error: NOTION_MCP_TIMEOUT",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ formal Q3 total-return excess, exact ±2pp ties, large-hit utility +1 (0.752565ms)",
+        "reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/forecast-contracts.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ score agrees with actual live Q3 mechanical verdicts, without changing the original cohort (0.7355ms)",
+        "reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/reveal-scan-contract.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ EP62 prospective registration: all three shadow arms Hua Xing + GlobalWafers; Friday holiday baseline stays Thursday (4.174134ms)",
+        "reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-d0YfyP/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ deadline is actual clock: first issue at Monday 09:00 blocked; invalid clock/date/episode fail (2.343996ms)",
+        "reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-Gtrcwb/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ scan/policy/finalization/previous-week drift fail before writes; no live release changes (3.195156ms)",
+        "reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-Om9Xsl/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ publication-only metadata can advance, roster changes cannot; orphan index recovers original issuance (3.629614ms)",
+        "reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-uSgkVm/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ live observation window uses first/last official trading session, including Monday closure (0.801423ms)",
+        "reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ report exposes missed Friday, issuance without index, and settlement without ledger; no selective hidden denominator (2.80683ms)",
+        "reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-Zb7N7q/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ NOT_DUE makes zero requests/writes; complete paired settlement is append-only and report has no auto-promotion (4.268912ms)",
+        "reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-vPI3Te/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ incomplete/wrong-year/nonfinite outcomes and failed collector return errors without ledger append (10.161078ms)",
+        "reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-Np7mAb/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ production verifier requires actual pinned raw, not just internally consistent contract/hash strings (7.207885ms)",
+        "reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-neNGh5/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ settlement orphan recovers, outcome and ledger tampering cannot be hidden by report (3.550343ms)",
+        "reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-UJWnNO/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+        "test": "✖ empty report is pending, symlink output rejected, CLI fails clearly (7.583716ms)",
+        "reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-04LXh4/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/research-mainline-raw-manifest.test.mjs",
+        "test": "✖ tracked raw manifest derives exact closure and replays official prices without cache/network (261.729208ms)",
+        "reason": "Error: ENOENT: no such file or directory, lstat '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/research-mainline-raw-manifest.test.mjs",
+        "test": "✖ manifest absent, omitted row, extra row, bytes mismatch and corrupt JSON all fail closed (21.070814ms)",
+        "reason": "Error: ENOENT: no such file or directory, lstat '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/research-mainline-raw-manifest.test.mjs",
+        "test": "✖ missing/tampered/symlink official raw and changed artifact cannot pass (8.99744ms)",
+        "reason": "Error: ENOENT: no such file or directory, lstat '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'",
+        "test_source_unchanged_from_start": true
+      },
+      {
+        "file": "podcast/tools/research-mainline-raw-manifest.test.mjs",
+        "test": "✖ --all entry enforces manifest before registry/state: absent manifest is a real CLI failure (20.116085ms)",
+        "reason": "Error: ENOENT: no such file or directory, lstat '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'",
+        "test_source_unchanged_from_start": true
+      }
+    ],
+    "resolved_after_run": [
+      {
+        "issue": "three initial-PR tools and the round2 replay tool missing previous-friday inventory classification",
+        "fix": "add four no_registry_fields entries, preserving scan contract",
+        "validation": "13/13 previous-friday tests PASS"
+      },
+      {
+        "issue": "NOTION_MCP_TIMEOUT under the full parallel suite",
+        "validation": "notion-stdio-client 4/4 PASS on isolated rerun; original timeout retained"
+      }
+    ],
+    "remaining": "Missing historical EP61/62/raw fixtures and old EP60 issued_at validation errors remain; no full start-head baseline suite run. Failing test sources are unchanged from start, except the associated inventory was fixed. Do not report npm test as green."
   },
-  "ci": "pending push / exact-head GitHub Actions",
+  "ci": "exact final-head GitHub Actions awaited; see PR checks",
   "review": "L3 pending Claude same-head review",
   "production": "NOT_RUN",
   "external_writes": {
