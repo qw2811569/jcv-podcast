@@ -21,7 +21,7 @@
 
 第二輪同份 raw 的標記為 48／37，第四輪為 50／20；這是兩次獨立模型結果，不能只歸因於增加原稿。凍結人工舊表的最小 edit span 命中為 247/283（台／臺統一）；此表不是本次 script-resolve 答案，也不是聲學真相。25 筆 script 中 22 筆與該舊表的局部結果相同；另外 3 筆是「要比→要避」「CP→OCP」「給花在→改花在」，舊表未做這三個變更，不能據此直接算誤改或算正確。逐項內容與原句留私人 comparison.json。
 
-**script-resolve 尚未完成，沒比對；pilot_script_wrong=unknown。** 評估時該目錄只有 brief／Claude review、基底／history／reference／執行中 log，尚無 EP66／69 resolution 與完成交付。只唯讀查檔，沒有修改或借用施工中產物。不得把 0 筆缺字面證據寫成 0 處誤改。
+**已唯讀暫定比對 EP66／69 現有 final-cues 與 resolution：24/25 相符，1 筆不一致，保守暫記 pilot_script_wrong=1。** 整包 script-resolve 尚未完成，沒有 report／handoff；不把這份進行中產物當已封版人工答案。兩集 final-cues 與 resolution 均另凍結於私人 round4-script-comparison，保存讀取時間與 SHA，未改來源目錄。以集數＋精確 cue 起始 mm:ss 對位，再查修正後的詞是否在對應句；24 筆唯一命中，1 筆唯一保留原詞，0 筆無法對位。差異是 EP66 cue458 [17:58] CP→OCP：模型依原稿補 O，解疑線仍保留 CP〔ASR·待確認〕。這筆尚未採納，未修改模型提案或 consumer 來湊一致；其餘 24 筆相符也不代聲學驗收。最初評估時兩集產物尚未出現，現在依新產物補此暫定比對；該線封版後仍須重核。
 
 每集模型呼叫 1、模型過程人工介入 0；CLI 只提供 total tokens。input／cached／output tokens、費用及帳務來源皆 unknown；起訖 UTC 與耗時在 usage。輸入 brief／proposal／原稿／逐字稿與錯誤 log 都只留私人 `pilot/round4-*`。一般 launcher 自動前文保留，沒有呼叫工具；這仍不代正式受限 launcher 的無工具／私有 HOME 認證驗收。
 

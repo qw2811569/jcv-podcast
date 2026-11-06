@@ -311,8 +311,48 @@
       "evidence/start.json",
       "transcript-script-resolve.log"
     ],
-    "script_wrong": "unknown",
-    "script_resolve_comparison": "not compared: no completed outputs at evaluation time"
+    "script_wrong": 1,
+    "script_resolve_comparison": "provisional comparison of frozen EP66/EP69 final-cues and resolution snapshots; whole handoff incomplete",
+    "script_comparison": {
+      "captured_at": "2026-11-06T08:45:58.471480+00:00",
+      "status": "PROVISIONAL; script-resolve whole handoff not complete",
+      "method": "same episode + exact cue start mm:ss; exact replacement target in corresponding final cue; ambiguous matches excluded",
+      "script_wrong": 1,
+      "episodes": [
+        {
+          "episode": "ep69",
+          "sources": {
+            "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/script-resolve/ep69/final-cues.json": {
+              "sha256": "efdca976c0d57d1887109d85b509ea0a9eac5199cbc8de32d607a5b89ef19708",
+              "bytes": 72083
+            },
+            "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/script-resolve/resolution-ep69.md": {
+              "sha256": "a289f7dc6f0f423ec4d9bdb420e0c1179d42845b4fc210a1f22d279434879676",
+              "bytes": 12486
+            }
+          },
+          "matches": 1,
+          "disagreements": 0,
+          "unknown": 0
+        },
+        {
+          "episode": "ep66",
+          "sources": {
+            "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/script-resolve/ep66/final-cues.json": {
+              "sha256": "9920bcc29cdfc9fccd9ba4c010044bb7507f26f1ab710b61a69cdaa0a3a305b6",
+              "bytes": 58642
+            },
+            "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/script-resolve/resolution-ep66.md": {
+              "sha256": "3bfc9f4af164c1632d70fce62daf26791a774d22deadcc001848b23df561478b",
+              "bytes": 9822
+            }
+          },
+          "matches": 23,
+          "disagreements": 1,
+          "unknown": 0
+        }
+      ]
+    }
   },
   "manifest": {
     "files": 467,
@@ -368,7 +408,7 @@
     },
     "round4-summary.json": {
       "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-summary.json",
-      "sha256": "c71268b060c0e43cc89cd7d6641203e6578ea61a1cb4b2411c26ddddb2222ef8"
+      "sha256": "bef1287c6398ef32091b9d1535593a44cfed2ce0c5b03e9c40e11942bc78970a"
     },
     "round4-run-pilots.py": {
       "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-run-pilots.py",
@@ -377,6 +417,14 @@
     "round4-evaluate.py": {
       "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-evaluate.py",
       "sha256": "a4faad1496ef7b2d39fbccc054b3f3c6e312a4588457d8eebbae7b98fa25f22f"
+    },
+    "round4-script-compare.json": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-script-compare.json",
+      "sha256": "cd4dd4ae0cd03cab18833ab532ac4b1242eada902cef56e8d4a523c9dd1f83a0"
+    },
+    "round4-compare-script.py": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-compare-script.py",
+      "sha256": "3347a5ac7ecbe3c77318d53412790fb9f0f7863ca1d347e9fa7069609cc1f6c1"
     }
   }
 }
