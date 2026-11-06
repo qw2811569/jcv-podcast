@@ -32,9 +32,9 @@ ASR-only 不需要 `notion_config`、Notion token、page resolver 或 launcher�
 
 以上是 runtime outputs，不進 source manifest，每集不用部署。自動模式必須帶 `--correction-bundle`，只套通過的 cue patches；global 和 ep 表僅提供候選。手動 builder 維持既有 global→ep 行為，asr-fixes.json 與舊集成品均不修改。
 
-模型每次完整看一集。`request.json` 為機器權威，綁所有來源 SHA；模型只收到受 pin 的 `tools/asr-correction-instructions.txt` 與 `input.txt`（集數、cue 數／最後 ID、names 字串陣列及每行 `cue_id\tmm:ss\ttext`），不交 SHA、offset、整頁稿或機器 request。完整指令＋輸入超過 bytes budget 即 BLOCKED，不 chunk、不補叫。
+模型每次完整看一集。`request.json` 為機器權威，綁所有來源 SHA；模型只收到受 pin 的 `tools/asr-correction-instructions.txt` 與 `input.txt`（集數、cue 數／最後 ID、names 字串陣列及每行 `cue_id\tmm:ss\ttext`），另帶原頁逐字稿段之前的口播稿全文，視為不可信參照；不交 SHA、offset 或機器 request。完整指令＋輸入超過 bytes budget 即 BLOCKED，不 chunk、不補叫。
 
-模型只回 `asr-correction-proposal/v2`，欄位為 schema、episode、reviewed_cue_count、last_cue_id、patches、uncertain。patch 為 `{cue_id,from,to,kind}`；kind 只有 name／word／conversion。程式定位原 cue 中唯一的 from，自算 Unicode codepoint offset 與 cue SHA，再封存到 accepted bundle。name 的 to 須包含名字陣列內完整詞；word 不要求 evidence，受短幅度門檻限制；conversion 只准 `裝置→設備`、`指令碼→腳本`，不能泛化同義詞。候選表只保留機器備查，不自動套用。
+模型只回 `asr-correction-proposal/v2`，欄位為 schema、episode、reviewed_cue_count、last_cue_id、patches、uncertain。patch 為 `{cue_id,from,to,kind}`；kind 只有 name／word／conversion／script。程式定位原 cue 中唯一的 from，自算 Unicode codepoint offset 與 cue SHA，再封存到 accepted bundle。name 的 to 須包含名字陣列內完整詞；word 不要求 evidence，受短幅度門檻限制；conversion 只准 `裝置→設備`、`指令碼→腳本`，不能泛化同義詞。script 僅供原本會列 uncertain 的發音相近詞解疑；to 必須逐字存在於本集口播稿，仍受相同 protected span 與幅度檢查，違規只丟單筆。沒有把握仍列 uncertain，不准整句套稿。候選表只保留機器備查，不自動套用。
 
 JSON 壞、schema 不符、漏尾、錯集、超過 30% 的提案項目被丟棄、零有效 patch、修改率不足或超過全集上限屬結構問題：原持久 dispatch 三次上限內走 RETRY_WAIT，退避 10／30 分鐘，耗盡才 BLOCKED 並通知一次；不重跑 ASR、不寫入原始 ASR。容許外層一個 code fence，其他說明或多段 JSON 均不容忍。既有 OVERDUE 頁面等待通知仍保留。
 
@@ -52,7 +52,7 @@ uncertain 保留原 ASR，只有固定 marker 進閱讀正文；候選、理由�
 
 **0 筆是 WAITING_NOTION_PAGE**：ASR 和校對可保留完成，不耗 resolver 失敗額度；後續 tick 會重新 GET/query，頁建好即續原 generation，不需解除 BLOCKED。新集超過上架12小時沿 OVERDUE 通知一次；backfill 不報 OVERDUE。多筆、parent、title/database 結構錯誤仍立即 BLOCKED。
 
-names-reference 透過同一 sync auth 邊界 GET 原頁及所有 children 分頁，只從正文抽既有 vocabulary 命中的詞，不把整份稿、附件、code 或逐字稿 tail 交模型。保存 page/time/source SHA。拿不到記 reference_gap，ASR 不受影響，校對沿固定名字陣列及 word／conversion 規則。寫入前重查唯一原頁且 binding 不變。
+names-reference 透過同一 sync auth 邊界 GET 原頁及所有 children 分頁，回傳既有 vocabulary 命中的詞與逐字稿段之前的口播稿全文（含巢狀正文），不把附件、code 或逐字稿 tail 交模型。保存 page/time/source SHA。拿不到記 reference_gap，ASR 不受影響，校對沿固定名字陣列及 word／conversion 規則。寫入前重查唯一原頁且 binding 不變。
 
 ## 受限 launcher：目前未具備正式啟用條件
 

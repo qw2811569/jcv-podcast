@@ -223,7 +223,7 @@
     },
     {
       "path": "podcast/tools/asr-correction-instructions.txt",
-      "sha256": "1f812aeb9fd021a71f8abd8d2050fd80aa85f76b313d539713814f14dce6eb9e"
+      "sha256": "c70c75ab713cae6d9b2e60ae2db9677487ff7c46e3c06af6569ec4cafe372aab"
     },
     {
       "path": "podcast/tools/asr-fixes.json",
@@ -675,7 +675,7 @@
     },
     {
       "path": "podcast/tools/lib/asr-correction.mjs",
-      "sha256": "435a18e8f5077dd12d6c64398b4876a1103353894e674a9b0aab923d0966ceff"
+      "sha256": "a7aa032ac2a4610be04cf543e961fed370a2452fa7f094fdf4b4b993ccb0dbd8"
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",
@@ -1627,7 +1627,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
-      "sha256": "bfd1b52ad048b258c37e4d3cf7e8a84c1acaa4343acf23fea04dfc8af636cc21"
+      "sha256": "28f34ee36f752efaf1deeddb19466fc1128db7da0fa98ab5c646f9f5ea0feb8f"
     },
     {
       "path": "podcast/tools/run-research-mainline-job.mjs",
@@ -1723,7 +1723,7 @@
     },
     {
       "path": "podcast/tools/sync-transcript-to-notion.mjs",
-      "sha256": "72a57f19ada724b7b5691dbdf8000bad5371a947f39ed1d54472e0ddf74a0606"
+      "sha256": "2e106d642b66e29fa31fcf2c79d24623bd0ddba8956a0998c7e02213516aa033"
     },
     {
       "path": "podcast/tools/test_scan_biaotai_holiday.py",

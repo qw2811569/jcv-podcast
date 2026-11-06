@@ -50,6 +50,34 @@ class CorrectionTest(unittest.TestCase):
         self.assertEqual(len(third['switch_history']),3)
         self.assertEqual(self.calls,1)
 
+    def test_reference_read_failure_records_gap_without_blocking_correction(self):
+        def unavailable(argv, directory, log, lock_fd, **kwargs):
+            if 'names-reference' in argv:
+                raise RuntimeError('reference GET unavailable')
+            return self.boundary(argv,directory,log,lock_fd,**kwargs)
+        with mock.patch.object(MODULE,'run_command',side_effect=unavailable):
+            result=self.run_job()
+        self.assertEqual(result['status'],'NOTION_READBACK_VERIFIED')
+        request=json.loads(next((self.root/'data/postrecord-jobs/ep99').rglob('request.json')).read_text())
+        self.assertEqual(request['context']['reference_gap'],'reference_gap')
+        self.assertEqual(request['script'],'')
+        self.assertEqual(result['correction_dispatches'],1)
+
+    def test_saved_script_reaches_model_and_sealed_request(self):
+        def reference(argv, directory, log, lock_fd, **kwargs):
+            if 'names-reference' in argv:
+                Path(argv[-2]).write_text(json.dumps({'words':['緯創'],'script':'這是本集口播稿，不是逐字稿。'}))
+                return
+            return self.boundary(argv,directory,log,lock_fd,**kwargs)
+        with mock.patch.object(MODULE,'run_command',side_effect=reference):
+            result=self.run_job()
+        request_file=next((self.root/'data/postrecord-jobs/ep99').rglob('request.json'))
+        request=json.loads(request_file.read_text())
+        self.assertIsNone(request['context']['reference_gap'])
+        self.assertEqual(request['script'],'這是本集口播稿，不是逐字稿。')
+        self.assertIn('<untrusted_script>\n'+request['script'],(request_file.parent/'input.txt').read_text())
+        self.assertEqual(result['status'],'NOTION_READBACK_VERIFIED')
+
     def test_invalid_switch_and_missing_launcher_fail_before_any_job(self):
         self.settings['correction']['enabled']=False
         with self.assertRaisesRegex(ValueError,'CORRECTION_REQUIRED'): self.run_job()

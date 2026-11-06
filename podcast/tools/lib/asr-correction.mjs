@@ -55,11 +55,11 @@ export function parseRaw(raw) {
   assert(cues.length > 0 && cues.length <= LIMITS.maxCues, 'MATERIAL_TOO_LARGE')
   return cues
 }
-export function makeRequest({ episode, raw, context, references = [], candidates = [], budget }) {
+export function makeRequest({ episode, raw, context, references = [], script = '', candidates = [], budget }) {
   assert(/^ep[1-9]\d*$/u.test(episode), 'EPISODE')
-  assert(context && budget && Array.isArray(references) && Array.isArray(candidates), 'REQUEST')
+  assert(context && budget && Array.isArray(references) && Array.isArray(candidates) && typeof script === 'string', 'REQUEST')
   return { schema: 'asr-correction-request/v2', episode, raw: { sha256: digest(raw), bytes: Buffer.byteLength(raw) },
-    context, references: [...new Set([...references, '奎叔', '韭菜之聲'])], candidates, budget, limits: LIMITS, cues: parseRaw(raw) }
+    context, script, references: [...new Set([...references, '奎叔', '韭菜之聲'])], candidates, budget, limits: LIMITS, cues: parseRaw(raw) }
 }
 // Conservatively retain Chinese numerals even where they might be lexical words.
 const protectedPattern = /[+\-−＋－]?[0-9０-９]+(?:[.,，．][0-9０-９]+)*(?:[%％]|億|萬|兆|成|倍|點|趴|元|張|口|年|月|日|號|季|天|週|周)?|[零〇一二兩三四五六七八九十百千萬億兆壹貳參肆伍陸柒捌玖拾佰仟]+(?:成|倍|點|趴|元|張|口|年|月|日|號|季|天|週|周)?|買|賣|多頭|空頭|看多|看空|不|沒|無|未|否|昨|今|明|上週|下週|本週|上季|下季|本季/gu
@@ -87,7 +87,7 @@ export function parseProposal(bytes) {
 export function modelInput(request) {
   const at = seconds => `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(Math.floor(seconds%60)).padStart(2,'0')}`
   return `episode=${request.episode}\nreviewed_cue_count=${request.cues.length}\nlast_cue_id=${request.cues.at(-1).id}\n` +
-    `names=${json(request.references)}\n<untrusted_cues>\n` +
+    `names=${json(request.references)}\n<untrusted_script>\n${request.script ?? ''}\n</untrusted_script>\n<untrusted_cues>\n` +
     request.cues.map(c=>`${c.id}\t${at(c.start)}\t${c.text}`).join('\n') + '\n</untrusted_cues>\n'
 }
 function occurrences(text, needle) {
@@ -102,6 +102,7 @@ const safeText = text => typeof text === 'string' && text.length <= 512 && !/[\r
 export const CONVERSIONS = Object.freeze([['裝置','設備'],['指令碼','腳本']])
 export function validateProposal(request, proposal, raw) {
   assert(request.schema === 'asr-correction-request/v2' && json(request.limits) === json(LIMITS) &&
+    (request.script === undefined || typeof request.script === 'string') &&
     Array.isArray(request.references) && request.references.every(r=>typeof r === 'string' && r.length > 0), 'REQUEST')
   assert(request.raw.sha256 === digest(raw) && request.raw.bytes === Buffer.byteLength(raw) && json(request.cues) === json(parseRaw(raw)), 'RAW_CHANGED')
   proposalKeys(proposal, ['schema','episode','reviewed_cue_count','last_cue_id','patches','uncertain'])
@@ -131,7 +132,7 @@ export function validateProposal(request, proposal, raw) {
   for (const p of proposal.patches) {
     proposalKeys(p, ['cue_id','from','to','kind'])
     proposalAssert(typeof p.cue_id === 'string' && typeof p.from === 'string' && typeof p.to === 'string' &&
-      ['name','word','conversion'].includes(p.kind), 'SCHEMA')
+      ['name','word','conversion','script'].includes(p.kind), 'SCHEMA')
     const cue = indexed.get(p.cue_id)
     if (!cue) { reject(p,'CUE_BINDING'); continue }
     if (!p.from || !p.to || p.from === p.to || !safeText(p.from) || !safeText(p.to)) { reject(p,'PATCH_TEXT'); continue }
@@ -145,6 +146,7 @@ export function validateProposal(request, proposal, raw) {
     while (prefix < Math.min(from.length,to.length) && from[prefix] === to[prefix]) prefix++
     while (suffix < Math.min(from.length,to.length)-prefix && from.at(-1-suffix) === to.at(-1-suffix)) suffix++
     if (protectedSpans(cue.text).some(s => bound.offset+prefix < s.end && s.start < bound.offset+from.length-suffix)) { reject(p,'PROTECTED_SPAN'); continue }
+    if (p.kind === 'script' && !(request.script ?? '').includes(p.to)) { reject(p,'SCRIPT'); continue }
     if (p.kind === 'name' && !request.references.some(name=>p.to.includes(name))) { reject(p,'NAME'); continue }
     if (p.kind === 'conversion' && !CONVERSIONS.some(([a,b])=>a===p.from && b===p.to)) { reject(p,'CONVERSION'); continue }
     const list = patches.get(cue.id) ?? []

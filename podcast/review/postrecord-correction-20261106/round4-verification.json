@@ -1,0 +1,382 @@
+{
+  "base_head": "9795080637a51508b4c7955ae28bb4cfe874c0d7",
+  "environment": "jcv-code-dev; shared-context PASS revision 123",
+  "summary": {
+    "evaluated_at": "2026-11-06T08:34:53.439740+00:00",
+    "episodes": [
+      {
+        "episode": "ep69",
+        "metrics": {
+          "distance": 164,
+          "denominator": 6611,
+          "rate": 0.02480713961579186,
+          "patches": 112,
+          "proposed_patches": 114,
+          "rejected_patches": 2,
+          "uncertain": 50,
+          "rejected_uncertain": 1
+        },
+        "marks_left": 50,
+        "script_patches": 1,
+        "script_without_evidence": 0,
+        "frozen_human_matched": 104,
+        "frozen_human_changes": 132,
+        "rejected": [
+          {
+            "cue_id": "175",
+            "from": "四房",
+            "to": "市場",
+            "kind": "word",
+            "reason": "PROTECTED_SPAN"
+          },
+          {
+            "cue_id": "624",
+            "from": "本桌族群榜",
+            "to": "本週族群榜",
+            "kind": "word",
+            "reason": "PROTECTED_SPAN"
+          }
+        ],
+        "usage": {
+          "episode": "ep69",
+          "started_at": "2026-11-06T08:30:17.787759+00:00",
+          "ended_at": "2026-11-06T08:34:36.652996+00:00",
+          "elapsed_seconds": 258.865,
+          "model": "gpt-6.1-sol",
+          "exit_code": 0,
+          "attempts": [
+            {
+              "model": "gpt-6.1-sol",
+              "exit_code": 0,
+              "log": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep69/gpt-6.1-sol.log"
+            }
+          ],
+          "input_tokens": "unknown",
+          "cached_tokens": "unknown",
+          "output_tokens": "unknown",
+          "cost": "unknown",
+          "source": "launch-codex --local; CODEX_LAST_MESSAGE",
+          "human_interventions": 0,
+          "provider_calls": 1,
+          "reference_sha256": "1a99a821e220dc8f8af746e35d74950b704e4efa0b0171ca66803c492dc8bfd1",
+          "raw_sha256": "7676fcf6dd3a5f9861c18fd4be51e7fce1acfe2361e68e124d5c6fed28bad490",
+          "total_tokens": 71580,
+          "usage_source": "Codex CLI total-only trailer"
+        },
+        "consumers": [
+          {
+            "argv": [
+              "node",
+              "/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/tools/build-transcript.mjs",
+              "ep69",
+              "--root",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep69/consumer",
+              "--srt",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-inputs/ep69-audio.srt",
+              "--correction-bundle",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep69/accepted-corrections.json"
+            ],
+            "exit_code": 0
+          },
+          {
+            "argv": [
+              "node",
+              "/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/tools/build-transcript-reading-projection.mjs",
+              "ep69",
+              "--root",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep69/consumer"
+            ],
+            "exit_code": 0
+          },
+          {
+            "argv": [
+              "node",
+              "/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/tools/build-transcript-reading-projection.mjs",
+              "ep69",
+              "--root",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep69/consumer",
+              "--check"
+            ],
+            "exit_code": 0
+          },
+          {
+            "argv": [
+              "node",
+              "/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/tools/lib/asr-correction.mjs",
+              "consumer-check",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-inputs/ep69-audio.srt",
+              "ep69",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep69",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep69/consumer/ep69/transcript-timing.json"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "request_sha256": "a16da96f03fb159b19f65fe6ae293239a518c26321381f682f2271d18fea401d",
+        "proposal_sha256": "2e400cf150321f2c5f8779131c1971e667a339dfd4db6502df8f3efd85d075bc"
+      },
+      {
+        "episode": "ep66",
+        "metrics": {
+          "distance": 245,
+          "denominator": 7755,
+          "rate": 0.03159252095422308,
+          "patches": 167,
+          "proposed_patches": 172,
+          "rejected_patches": 5,
+          "uncertain": 20,
+          "rejected_uncertain": 0
+        },
+        "marks_left": 20,
+        "script_patches": 24,
+        "script_without_evidence": 0,
+        "frozen_human_matched": 143,
+        "frozen_human_changes": 151,
+        "rejected": [
+          {
+            "cue_id": "86",
+            "from": "國具",
+            "to": "國巨*",
+            "kind": "name",
+            "reason": "PATCH_TEXT"
+          },
+          {
+            "cue_id": "87",
+            "from": "國具",
+            "to": "國巨*",
+            "kind": "name",
+            "reason": "PATCH_TEXT"
+          },
+          {
+            "cue_id": "98",
+            "from": "國具",
+            "to": "國巨*",
+            "kind": "name",
+            "reason": "PATCH_TEXT"
+          },
+          {
+            "cue_id": "431",
+            "from": "紅白",
+            "to": "鴻佰",
+            "kind": "script",
+            "reason": "PROTECTED_SPAN"
+          },
+          {
+            "cue_id": "441",
+            "from": "列明",
+            "to": "列名",
+            "kind": "word",
+            "reason": "PROTECTED_SPAN"
+          }
+        ],
+        "usage": {
+          "episode": "ep66",
+          "started_at": "2026-11-06T08:30:17.800946+00:00",
+          "ended_at": "2026-11-06T08:34:21.250337+00:00",
+          "elapsed_seconds": 243.449,
+          "model": "gpt-6.1-sol",
+          "exit_code": 0,
+          "attempts": [
+            {
+              "model": "gpt-6.1-sol",
+              "exit_code": 0,
+              "log": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep66/gpt-6.1-sol.log"
+            }
+          ],
+          "input_tokens": "unknown",
+          "cached_tokens": "unknown",
+          "output_tokens": "unknown",
+          "cost": "unknown",
+          "source": "launch-codex --local; CODEX_LAST_MESSAGE",
+          "human_interventions": 0,
+          "provider_calls": 1,
+          "reference_sha256": "124b3c9a219d2e709288097c9609425a5878acaa156ef3d06a5ee20010ffd2a4",
+          "raw_sha256": "4b5180d778164af98282f0f748a2f8b37350e82930d1d037079335699163441c",
+          "total_tokens": 71400,
+          "usage_source": "Codex CLI total-only trailer"
+        },
+        "consumers": [
+          {
+            "argv": [
+              "node",
+              "/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/tools/build-transcript.mjs",
+              "ep66",
+              "--root",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep66/consumer",
+              "--srt",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-inputs/ep66-audio.srt",
+              "--correction-bundle",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep66/accepted-corrections.json"
+            ],
+            "exit_code": 0
+          },
+          {
+            "argv": [
+              "node",
+              "/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/tools/build-transcript-reading-projection.mjs",
+              "ep66",
+              "--root",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep66/consumer"
+            ],
+            "exit_code": 0
+          },
+          {
+            "argv": [
+              "node",
+              "/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/tools/build-transcript-reading-projection.mjs",
+              "ep66",
+              "--root",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep66/consumer",
+              "--check"
+            ],
+            "exit_code": 0
+          },
+          {
+            "argv": [
+              "node",
+              "/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/tools/lib/asr-correction.mjs",
+              "consumer-check",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-inputs/ep66-audio.srt",
+              "ep66",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep66",
+              "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ep66/consumer/ep66/transcript-timing.json"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "request_sha256": "0a9f94b82c98482b9bae35a450e29501e6089cf58b08f78b268fc1d9bff46a32",
+        "proposal_sha256": "2261729eb263bd86889b8d5fd7c0cc9d921f5de6652ef13d5690c9aa2bb014c7"
+      }
+    ],
+    "marks_left": 70,
+    "script_resolve_files": [
+      "brief.md",
+      "claude-review.md",
+      "ep64/audio.srt",
+      "ep64/baseline-cues.json",
+      "ep64/baseline.md",
+      "ep64/history/canonical-receipt.json",
+      "ep64/history/canonical.md",
+      "ep64/history/notion-snapshot.json",
+      "ep64/history/original-asr.srt",
+      "ep64/history/previous-transcript-receipt.json",
+      "ep65/audio.srt",
+      "ep65/baseline-cues.json",
+      "ep65/baseline.md",
+      "ep65/history/canonical-receipt.json",
+      "ep65/history/canonical.md",
+      "ep65/history/notion-snapshot.json",
+      "ep65/history/original-asr.srt",
+      "ep65/history/previous-transcript-receipt.json",
+      "ep66/audio.srt",
+      "ep66/baseline-cues.json",
+      "ep66/baseline.md",
+      "ep66/history/canonical-receipt.json",
+      "ep66/history/canonical.md",
+      "ep66/history/notion-snapshot.json",
+      "ep66/history/previous-transcript-receipt.json",
+      "ep67/audio.srt",
+      "ep67/baseline-cues.json",
+      "ep67/baseline.md",
+      "ep67/history/canonical-receipt.json",
+      "ep67/history/canonical.md",
+      "ep67/history/notion-snapshot.json",
+      "ep67/history/previous-transcript-receipt.json",
+      "ep68/audio.srt",
+      "ep68/baseline-cues.json",
+      "ep68/baseline.md",
+      "ep68/history/canonical-receipt.json",
+      "ep68/history/canonical.md",
+      "ep68/history/notion-snapshot.json",
+      "ep68/history/previous-transcript-receipt.json",
+      "ep69/audio.srt",
+      "ep69/baseline-cues.json",
+      "ep69/baseline.md",
+      "ep69/history/canonical-receipt.json",
+      "ep69/history/canonical.md",
+      "ep69/history/notion-snapshot.json",
+      "ep69/history/previous-transcript-receipt.json",
+      "evidence/ep64-reference.txt",
+      "evidence/ep65-reference.txt",
+      "evidence/ep66-reference.txt",
+      "evidence/ep67-reference.txt",
+      "evidence/ep68-reference.txt",
+      "evidence/ep69-reference.txt",
+      "evidence/new-short-raw.jsonl",
+      "evidence/new-short-receipt.json",
+      "evidence/new-short.log",
+      "evidence/prepare.py",
+      "evidence/protected-inputs.json",
+      "evidence/short-windows.py",
+      "evidence/start.json",
+      "transcript-script-resolve.log"
+    ],
+    "script_wrong": "unknown",
+    "script_resolve_comparison": "not compared: no completed outputs at evaluation time"
+  },
+  "manifest": {
+    "files": 467,
+    "status": "PASS",
+    "hash_mismatches": []
+  },
+  "checks": {
+    "unit": "54/54",
+    "consumers": "91/91",
+    "postrecord_python": "68/68",
+    "manifest_only": "3/3",
+    "sync_cli": "4/4",
+    "test_ci_first": "890/891; notification timing failure late is not a function",
+    "notification_isolated": "33/33",
+    "test_ci_serial": "891/891"
+  },
+  "logs": {
+    "round4-unit.log": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-unit.log",
+      "sha256": "a8b428280e73f530d99c9916a31de560728907303706c4047bf825cb8452384c"
+    },
+    "round4-consumers.log": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-consumers.log",
+      "sha256": "ccfed595411c04e958e1b2e511a2bfa4c2317232c4d282be149b9aa4ebf5c343"
+    },
+    "round4-python.log": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-python.log",
+      "sha256": "eda4bd6be9a5e1d2274a8b7fd3dcd29c48901c50b8f72441a5a6396d1ba69a62"
+    },
+    "round4-manifest-check.json": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-manifest-check.json",
+      "sha256": "dcd6b1452be9dceeb9d9b11a0fea59eee2e5a1a2aa8c459f1813a35d26f3121b"
+    },
+    "round4-manifest-tests.log": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-manifest-tests.log",
+      "sha256": "204d91d5cf0051ab97add86abb0f5a9c156f98e90c33ab40d7a40b099cbb221c"
+    },
+    "round4-test-ci.log": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-test-ci.log",
+      "sha256": "e8e5d2f9f912b5cced8fa6eb3a6e8f43a474388e800bca2da3d32023382eb57c"
+    },
+    "round4-notify-isolated.log": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-notify-isolated.log",
+      "sha256": "a13c2055e892525e769af02b3e7c0b9315b5c119ecffdf089983219a53fd489e"
+    },
+    "round4-ci-serial.log": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-ci-serial.log",
+      "sha256": "7cf55b92435902f21f35ade89e2745f733ea719125fe8b9c2d16e74c6793169c"
+    },
+    "round4-sync-focused.log": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-sync-focused.log",
+      "sha256": "9391ef70fa5cc42774cca61ce542c4b7dec53c0ee13f9644cfed9737d63b24e4"
+    },
+    "round4-summary.json": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-summary.json",
+      "sha256": "c71268b060c0e43cc89cd7d6641203e6578ea61a1cb4b2411c26ddddb2222ef8"
+    },
+    "round4-run-pilots.py": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-run-pilots.py",
+      "sha256": "85c462349be8b9572a1e160f5bbd29e9c4e6177b8f0262739e3abc2016334bde"
+    },
+    "round4-evaluate.py": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round4-evaluate.py",
+      "sha256": "a4faad1496ef7b2d39fbccc054b3f3c6e312a4588457d8eebbae7b98fa25f22f"
+    }
+  }
+}

@@ -2980,7 +2980,7 @@ export async function resolvePostrecordPage({ episode, config, request = notionR
 }
 
 // GET-only reference extraction shares the writer's existing auth boundary.
-// It returns known vocabulary, never page prose or instructions for a model.
+// Page prose is an untrusted script reference; the transcript tail never enters it.
 export async function postrecordNamesReference({ binding, config, vocabulary, request = notionRequest }) {
   const { headers } = loadNotionHeaders(config)
   const page = await request(headers,'GET',`/pages/${encodeURIComponent(binding.page_id)}`)
@@ -3000,12 +3000,12 @@ export async function postrecordNamesReference({ binding, config, vocabulary, re
       if (!Array.isArray(result.results)) throw Error('POSTRECORD_REFERENCE_TREE')
       for (const block of result.results) {
         const text = (block[block.type]?.rich_text ?? []).map(t=>t.plain_text ?? t.text?.content ?? '').join('')
-        if (top && /逐字稿/u.test(text) && /^heading_/u.test(block.type)) transcript = true
+        if (/逐字稿/u.test(text) && /^heading_/u.test(block.type)) transcript = true
         if (transcript) continue
         tree.push(block)
-        // Card attachments, code, callouts and unknown blocks are not model prose.
-        if (['paragraph','bulleted_list_item','numbered_list_item','heading_1','heading_2','heading_3'].includes(block.type)) texts.push(text)
-        if (block.has_children && !['code','file','image','callout'].includes(block.type)) await walk(block.id)
+        // Keep prose (including nested script blocks), never attachment/code payloads.
+        if (['paragraph','bulleted_list_item','numbered_list_item','heading_1','heading_2','heading_3','quote','callout','toggle'].includes(block.type)) texts.push(text)
+        if (block.has_children && !['code','file','image'].includes(block.type)) await walk(block.id)
       }
       if (!result.has_more) break
       cursor = result.next_cursor
@@ -3017,5 +3017,5 @@ export async function postrecordNamesReference({ binding, config, vocabulary, re
   const source = texts.join('\n')
   const words = [...new Set(vocabulary)].filter(word=>typeof word==='string' && word.length>=2 && word.length<=40 && source.includes(word)).sort()
   return { schema:'postrecord-names-reference/v1',page_id:binding.page_id,title_prefix:binding.title_prefix,
-    fetched_at:new Date().toISOString(),source_sha256:sha256(JSON.stringify(tree)),words }
+    fetched_at:new Date().toISOString(),source_sha256:sha256(JSON.stringify(tree)),words,script:source }
 }

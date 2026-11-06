@@ -645,8 +645,9 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None, now=Non
             words = sorted(set(item['name'] for item in json.loads((root / 'data/stock-names.json').read_bytes()).values()))
             references = words+['奎叔','韭菜之聲']
             gap = None
-            # An optional names GET must not prevent ASR or correction. No page
-            # prose reaches the model, only matches from the closed vocabulary.
+            script = ''
+            # The optional GET supplies untrusted script prose before the transcript.
+            # Unavailable references retain the existing correction behavior.
             try:
                 binding = page
                 if binding:
@@ -656,7 +657,10 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None, now=Non
                         str(directory/'page-binding.json'),settings['notion_config'],str(directory/'vocabulary.json'),
                         str(directory/'names-reference.json'),episode],root,directory/'reference.log',fd,timeout=30)
                     names = json.loads((directory/'names-reference.json').read_bytes())
+                    if not isinstance(names.get('script'), str):
+                        raise ValueError('POSTRECORD_REFERENCE_SCRIPT')
                     references += names['words']
+                    script = names['script']
                 else:
                     gap = 'reference_gap'
             except Exception as error:
@@ -670,7 +674,7 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None, now=Non
             context = {'rss_proof':evidence['proof'],'audio':identify(audio),'raw_srt':identify(raw_file),
                 'episode_inputs':inputs,'sources':sources,'page':state.get('page'), 'reference_gap':gap,
                 'air_date':json.loads((root/'episode-registry.json').read_bytes())['episodes'][episode]['air_date']}
-            durable_json(directory/'context.json',{'context':context,'references':references,
+            durable_json(directory/'context.json',{'context':context,'references':references,'script':script,
                 'candidates':table.get('global',[])+table.get(episode,[]),'budget':policy['budget']})
             run_command([settings['node'],helper,'prepare',str(raw_file),episode,str(directory),str(directory/'context.json')],root,directory/'prepare.log',fd,timeout=30)
             request = directory/'request.json'
