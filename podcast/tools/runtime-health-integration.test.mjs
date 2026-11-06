@@ -54,7 +54,7 @@ test('integration: two real postclose children keep exit1/terminal receipts and 
   const rows=runtimeHistory(f.root,'postclose',f.today)
   assert.equal(rows.length,2);assert.ok(rows.every(r=>r.exit_code===1))
   // Before editorial deadlines, a pending exit must also break a crash streak.
-  await watchLaneHealth({podcastDir:f.root,now:new Date(`${f.today}T15:20:00+08:00`),notify:async e=>{f.calls.push(e);return {outcome:'sent'}}})
+  await watchLaneHealth({podcastDir:f.root,now:new Date(`${f.today}T15:19:00+08:00`),notify:async e=>{f.calls.push(e);return {outcome:'sent'}}})
   assert.equal(f.calls.length,0)
 })
 for(const [name,change] of [

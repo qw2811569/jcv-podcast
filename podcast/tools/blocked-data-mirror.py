@@ -729,7 +729,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
                     pending_uploads(root)
                     if superseded not in new_files:new_files.append(superseded)
                 save(done,{'status':'success','attempts':state.get('attempts',0)+1,'fetched_at':meta.get('fetched_at'),'sha256':digest(raw)})
-    return {'data_date':day,'date_label':market.label(day),'calendar':calendar,'records':pending,'gaps':gaps,
+    return {'data_date':day,'date_label':market.label(day),'calendar':calendar,'records':pending,'gaps':gaps,'margin':margin,
             'new_files':sorted(set(new_files)),'valid_originals':sorted(set(valid_originals)),
             'universe_sources':sorted(universe_paths.values()),'company_ids':sorted(ids)}
 
@@ -871,9 +871,12 @@ def main():
         finally: market.UA=transport_ua
         report['episode_feed_source']={k:(str(v) if isinstance(v,Path) else v) for k,v in (episode_source or episode_audit).items()}
         save(batch/'collection.json',report)
-        if args.upload:report['upload']=upload(root,batch,paths)
+        if args.upload:
+            report['upload']=upload(root,batch,paths)
+            if (batch/'margin-upload-blocked.json').is_file():
+                report['margin_upload']=load_state(batch/'margin-upload-blocked.json')
         save(batch/'report.json',report)
-        print(json.dumps({'batch':str(batch),'records':len(report['records']),'gaps':len(report['gaps'])},ensure_ascii=False))
+        print(json.dumps({'batch':str(batch),'records':len(report['records']),'gaps':len(report['gaps']), 'margin_upload_status':report.get('margin_upload',{}).get('status'), 'margin_upload_reason':report.get('margin_upload',{}).get('reason')},ensure_ascii=False))
 
 
 if __name__=='__main__':main()

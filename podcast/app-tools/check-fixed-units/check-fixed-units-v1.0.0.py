@@ -23,7 +23,12 @@ def paragraphs(raw):
             flush()
             level = len(line) - len(line.lstrip('#'))
             headings[:] = [(n, h) for n, h in headings if n < level]
-            headings.append((level, re.sub(r'^#+\s*', '', line).strip()))
+            title = re.sub(r'^#+\s*', '', line).strip()
+            if level == 1 and re.search(r'^(?:EP\s*\d+\b|.*口播稿)', title, re.I):
+                headings.clear()
+                heading = ''
+                continue
+            headings.append((level, title))
             heading = ' / '.join(h for _, h in headings)
             if re.search(r'來源對照|來源備查|備查.*不念|source references', heading, re.I):
                 break

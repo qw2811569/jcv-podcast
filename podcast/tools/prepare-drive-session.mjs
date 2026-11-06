@@ -52,7 +52,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   const readJson = relative => files.has(relative) ? JSON.parse(files.get(relative)) : null
   const registry = readJson('episode-registry.json')
   if (!registry || JSON.stringify(registry.episodes?.[episode]) !== JSON.stringify(entry) || registry.active_episode !== snapshot.active_episode) throw Error('REGISTRY_RAW_BINDING_MISMATCH')
-  const packet = validatePacket(replayPacket ?? { episode, air_date: entry.air_date, slot: entry.slot_type, data_as_of: dataAsOf, phase: 'writing', ...(entry.slot_type === 'fri' ? { feed_number: feedNumber } : {}) })
+  const packet = validatePacket(replayPacket ?? { episode, air_date: entry.air_date, slot: entry.slot_type, data_as_of: dataAsOf, phase: 'writing', ...(entry.slot_type === 'fri' && !dryrun ? { feed_number: feedNumber } : {}) })
   let previousPacket = null
   if (feedNumber === 2) {
     if (packet.slot !== 'fri' || !previousManifest || previousManifest.episode !== episode || previousManifest.feed_number !== 1 || previousManifest.dryrun || !previousManifest.ready) throw Error('FIRST_FEED_MANIFEST_REQUIRED')

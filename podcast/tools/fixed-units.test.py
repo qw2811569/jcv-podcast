@@ -26,7 +26,8 @@ class FixedUnitsTest(unittest.TestCase):
                     if unit['present']:self.assertGreater(len(unit['evidence']['text']),11)
 
     def test_mentions_comments_empty_headings_and_reference_table_are_not_segments(self):
-        for raw in ['今天這集要談大小事後來呢、每週台股大小事，之後再說。',
+        for raw in ['# EP99 每週台股大小事／大小事後來呢\n\n## 持倉\n今天沒有交易，維持持倉，等下週再看新的證據。',
+                    '今天這集要談大小事後來呢、每週台股大小事，之後再說。',
                     '<!-- ## 大小事後來呢\n上週預告法說，結果回應了所有問題。 -->',
                     '## 大小事後來呢\n\n## 持倉\n今天沒有交易，保留原來的持倉，不做新的動作。',
                     '## 來源對照（不念）\n| 上週預告 | 法說結果 | 營收 |\n下禮拜第一個要看的法說。']:

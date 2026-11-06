@@ -129,6 +129,10 @@ class FridayFlow(unittest.TestCase):
                 'packet_raw_sha256':rows[-1]['sha256'],'verified_files':[dict(local_path=r['local_path'],drive_id=ids[r['local_path']],bytes=r['bytes'],sha256=r['sha256'],readback_sha256=r['sha256']) for r in rows],
                 'verified_methods':[],'external_mutations':1,'event_log_path':str(tracefile),'event_log_sha256':mirror.digest(tracefile.read_bytes())}
             self.assertEqual(cycle.verify_upload_receipt(ready,receipt)['status'],'DONE')
+            state=out/'state';state.mkdir();key='2026-11-06-fri-2'
+            (state/(key+'.json')).write_text(json.dumps({'status':'UPLOAD_INTENT_UNKNOWN','date':'2026-11-06','slot':'fri','feed_number':2,'preparation':ready}))
+            readback=out/'readback.json';readback.write_text(json.dumps(receipt))
+            self.assertEqual(cycle.recover_readback(state,key,readback,mirror.digest(readback.read_bytes()))['status'],'DONE')
             # Same bytes cannot justify updating a second-feed note: it is immutable too.
             at=next(i for i,e in enumerate(trace['events']) if e['tool']=='google_drive.update_file')
             trace['events'].insert(at,{'tool':'google_drive.update_file','arguments':{'fileId':ids[rows[1]['local_path']],
@@ -141,6 +145,24 @@ class FridayFlow(unittest.TestCase):
             event['result']['structuredContent'].update(b64_string=base64.b64encode(changed).decode(),file_size_bytes=len(changed))
             tracefile.write_text(json.dumps(trace));receipt['event_log_sha256']=mirror.digest(tracefile.read_bytes())
             with self.assertRaisesRegex(ValueError,'SECOND_FEED_IMMEDIATE_BEFORE_PACKET_CHANGED'):cycle.verify_upload_receipt(ready,receipt)
+
+    def test_staged_readback_recovery_accepts_new_keys_without_new_upload(self):
+        replay=load('friday_recovery_replay',TOOLS/'drive-agent-route.test.py')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);ready,receipt,_=replay.external_replay(root,episode='ep70',date='2026-11-06',slot='fri')
+            for number in [1,2]:
+                state=root/('state'+str(number));state.mkdir();key='2026-11-06-fri-'+str(number)
+                # This seam exercises recovery key admission; stage identity remains in the bound preparation/receipt.
+                file=state/(key+'.json');file.write_text(json.dumps({'status':'UPLOAD_INTENT_UNKNOWN','date':'2026-11-06','slot':'fri','feed_number':number,'preparation':ready}))
+                readback=root/'receipt.json';readback.write_text(json.dumps(receipt))
+                if number==2:
+                    with self.assertRaisesRegex(ValueError,'RECOVERY_STAGE_IDENTITY_MISMATCH'):
+                        cycle.recover_readback(state,key,readback,mirror.digest(readback.read_bytes()))
+                    self.assertEqual(json.loads(file.read_bytes())['status'],'UPLOAD_INTENT_UNKNOWN')
+                else:
+                    result=cycle.recover_readback(state,key,readback,mirror.digest(readback.read_bytes()))
+                    self.assertEqual(result['status'],'DONE')
+                    self.assertEqual(json.loads(file.read_bytes())['feed_number'],number)
 
     def test_mirror_tracks_both_feed_windows(self):
         for h,m,expected in [(15,34,'2026-11-11T15:35:00+08:00'),(15,35,'2026-11-13T15:35:00+08:00'),(18,39,'2026-11-13T15:35:00+08:00'),(18,40,'2026-11-13T18:40:00+08:00')]:

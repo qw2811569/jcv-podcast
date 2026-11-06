@@ -1,4 +1,4 @@
-# 週五流程與固定單元防漏（L3，待同 head Claude 審查／CI）
+# 週五流程與固定單元防漏（L3，同 head Claude 審查與 CI 分帳）
 
 本人 2026-11-06(Fri) 授權的窄票，base `release/p3-drive-flow-v3`。目標為 2026-11-11(Wed) app 可自行檢查固定單元、2026-11-13(Fri) 雙階段放料。只交分支與 draft PR；正式切換、timer 安裝與工具上 Drive 均未執行。
 
@@ -29,8 +29,10 @@
 
 真資料 fixtures 為 Drive raw EP68 r3（27188 bytes）、EP70 r4（20188 bytes）、EP69 r2（13683 bytes），ID／SHA 見 `tools/fixtures/fixed-units/provenance.json`，未改舊集原件。預期 EP70 具名缺兩段、EP68／EP69 0 誤報；只提單元名稱、空標題、註解及來源表反例均不得冒正文。
 
-本機測試含 reader→wait→builder 的原流程、分批傳輸與 absence drift、兩階段／UTC／持久狀態、首批完整 event receipt 再驗、第二批同集／immutable 限制、融資錯日／空資料／非有限餘額／到期／成功停與無模型阻點、安裝候選的 committed bytes 隔離。CI 新增同一組測試並在 Python 3.13 跑 app 工具。manifest 須重算到 0 筆不符，合併前以 exact head CI 與獨立 Claude 原件驗收。
+本機 test:ci 891/891 通過；初輪通知 deadline 的負件與 15:20 邊界 fixture 修正保留。本機測試含 reader→wait→builder 的原流程、分批傳輸與 absence drift、兩階段／UTC／持久狀態、首批完整 event receipt 再驗、第二批同集／immutable 限制、融資錯日／空資料／非有限餘額／到期／成功停與無模型阻點、安裝候選的 committed bytes 隔離。CI 新增同一組測試並在 Python 3.13 跑 app 工具。manifest 須重算到 0 筆不符，合併前以 exact head CI 與獨立 Claude 原件驗收。
 
 未測／未宣稱：正式 VM 安裝、自然 timer、Drive 新工具送達、app 真容器執行與本人採用、融資自動上傳、Notion 或錄音／發布。待 reviewer／CI 通過後由主控接部署授權與 app 工具交付；週五主線暫停及逐字稿 app 校對仍另票。PR #117、EP70 稿／圖卡、已安裝 timer、codex-p3-*、.tmp/sat-* 均未修改。
+
+CI 原生阻點：PR #118 首次 run 42216021539 的 fast queued，P3 runner 空；既有 jcv-ci-wake.service 連續 gcloud rc=1。對 jcv-ci-1 的具名唯讀 describe 證實 joyce.lee@cctech-support.com 需重新驗證，非互動 refresh 回 `Reauthentication failed. cannot prompt during non-interactive execution.`。沒有改 credentials、timer 或 CI 路由；須原帳號恢復後讓原流程接續，未以本機綠代 CI 綠。
 
 測量：本票模型 token（input/cached/output）與費用以 launcher/native usage 為準，未提供者記 unknown。固定試點測試的開始、結束、耗時與證據存本機 `.tmp/friday-flow-20261106/`；新 brief 後未向本人追加人工依賴。

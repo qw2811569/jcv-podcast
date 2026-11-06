@@ -769,7 +769,7 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
     The operator supplies a frozen external readback receipt, bound by SHA. This
     never retries a mutation and cannot recover legacy intents without preparation.
     """
-    if not re.fullmatch(r'(?:\d{4}-\d{2}-\d{2}-(?:wed|fri)|ep68-2026-10-30-replay)', key):
+    if not re.fullmatch(r'(?:\d{4}-\d{2}-\d{2}-(?:wed|fri(?:-[12])?)|ep68-2026-10-30-replay)', key):
         raise ValueError('RECOVERY_KEY_INVALID')
     root = Path(state_root)
     state_file = root / (key + '.json')
@@ -784,6 +784,17 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
             return {'status': 'ALREADY_DONE', 'previous': previous}
         if previous.get('status') not in {'STOPPED', 'UPLOAD_INTENT_UNKNOWN'} or not previous.get('preparation'):
             raise ValueError('RECOVERY_BOUND_PREPARATION_REQUIRED')
+        staged = re.fullmatch(r'(\d{4}-\d{2}-\d{2})-fri-([12])', key)
+        if staged:
+            number = int(staged[2])
+            prepared = previous['preparation']
+            manifest = json.loads(Path(prepared['manifest']).read_bytes())
+            if previous.get('date') != staged[1] or previous.get('slot') != 'fri' or previous.get('feed_number') != number or manifest.get('feed_number') != number:
+                raise ValueError('RECOVERY_STAGE_IDENTITY_MISMATCH')
+            row = manifest['files'][-1]
+            packet = json.loads(Path(row['local_path']).read_bytes())
+            if packet.get('slot') != 'fri' or packet.get('air_date') != staged[1] or packet.get('feed_number') != number:
+                raise ValueError('RECOVERY_STAGE_IDENTITY_MISMATCH')
         if previous['status'] == 'STOPPED':
             upload = previous.get('upload')
             candidates = ([upload, *upload.get('model_attempts', [])]
@@ -868,7 +879,7 @@ def replay_ready(manifest_path, expected_sha):
                 or hashlib.sha256(path.read_bytes()).hexdigest() != row['sha256']:
             raise ValueError('REPLAY_LOCAL_BYTES_DRIFT')
     packet = json.loads(Path(files[-1]['local_path']).read_bytes())
-    if set(packet) not in ({'episode', 'air_date', 'slot', 'data_as_of', 'phase'}, {'episode', 'air_date', 'slot', 'data_as_of', 'phase', 'feed_number'}) or (packet.get('feed_number') is not None and (packet['slot'] != 'fri' or type(packet['feed_number']) is not int or packet['feed_number'] not in (1, 2) or packet['feed_number'] != final.get('feed_number'))) or packet['episode'] != 'ep68' \
+    if set(packet) != {'episode', 'air_date', 'slot', 'data_as_of', 'phase'} or packet['episode'] != 'ep68' \
             or packet['air_date'] != '2026-10-30' or packet['slot'] != 'fri' or packet['phase'] != 'writing' \
             or datetime.date.fromisoformat(packet['data_as_of']) > datetime.date(2026, 10, 30):
         raise ValueError('REPLAY_PACKET_IDENTITY_MISMATCH')
