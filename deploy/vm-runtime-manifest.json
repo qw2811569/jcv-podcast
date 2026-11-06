@@ -223,7 +223,7 @@
     },
     {
       "path": "podcast/tools/asr-correction-instructions.txt",
-      "sha256": "7026a3e9b953e74e07b5a78047443a6498644e967d686174f7cf08805a8d4fb4"
+      "sha256": "1f812aeb9fd021a71f8abd8d2050fd80aa85f76b313d539713814f14dce6eb9e"
     },
     {
       "path": "podcast/tools/asr-fixes.json",
@@ -1739,7 +1739,7 @@
     },
     {
       "path": "podcast/tools/transcribe-mlx.py",
-      "sha256": "15cfa9b80f2450610db2e3bd64d826fbb3b1e6059899dcecf33d2ac16c0c7737"
+      "sha256": "9a7be2b5cb227c60342a0430852f4aef76ca320a99ce62121b1003d3d837ba57"
     },
     {
       "path": "podcast/tools/transcribe-words-parallel.py",
@@ -1851,7 +1851,7 @@
     },
     {
       "path": "podcast/vendor/transcription/transcribe.py",
-      "sha256": "b1b2e83ebb5ff90fb48201922b8587a9a68560671cf30d5efa94bf448d4244c8"
+      "sha256": "b519f5cca3dab77a15524b5a1206e3d11dc76648539da0b24c49ba93a73e7458"
     },
     {
       "path": "podcast/voice-lexicon-奎叔.md",

@@ -1,0 +1,570 @@
+{
+  "schema": "postrecord-round3-verification/v1",
+  "verified_at": "2026-11-06T06:57:16.041232+00:00",
+  "baseline_sha": "2f7dde62532a54758a7dd4c31fc6d61fd06f42a7",
+  "prior_head": "96d08a8e4f01290dd6046cadf15776cff3ecd00e",
+  "environment": {
+    "host": "jcv-code-dev",
+    "shared_context": "PASS revision 123",
+    "node": "v24.13.1",
+    "python": "Python 3.12.3",
+    "opencc-python-reimplemented": "0.1.7",
+    "opencc_python": "/home/chenkuichen/app/jcv-podcast/.venv/bin/python"
+  },
+  "baseline_archive": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/baseline-2f7dde62",
+  "baseline_archive_tracked_diff_exit": 0,
+  "baseline_git_index": "Independent .git with read-tree of base; shared object store via read-only alternates. No source edits. node_modules symlink is untracked.",
+  "node_command": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=junit",
+    "podcast/tools/biaotai-legacy-comparison.test.mjs",
+    "podcast/tools/collect-reveal-scan.test.mjs",
+    "podcast/tools/ep62-reselection.test.mjs",
+    "podcast/tools/lib/biaotai-disclosure.test.mjs",
+    "podcast/tools/lib/biaotai-scanner-history.test.mjs",
+    "podcast/tools/lib/biaotai-seat-policy.test.mjs",
+    "podcast/tools/lib/previous-friday.test.mjs",
+    "podcast/tools/lib/sector-card-mode.test.mjs",
+    "podcast/tools/notion-stdio-client.test.mjs",
+    "podcast/tools/q3-confirmation-shadow.test.mjs",
+    "podcast/tools/research-mainline-raw-manifest.test.mjs"
+  ],
+  "python_command": [
+    "python3",
+    "-m",
+    "unittest",
+    "-v",
+    "test_biaotai_company_profile_replay.ClosedFridayPinnedIntakeTests.test_ep58_holiday_slot_uses_prior_actual_session_without_lookahead",
+    "test_biaotai_company_profile_replay.RealEp52ObservationReplayTests.test_company_maps_come_from_the_replay_with_zero_network",
+    "test_biaotai_company_profile_replay.RealEp52ObservationReplayTests.test_pinned_chain_reproduces_the_observed_master",
+    "test_biaotai_company_profile_replay.RealEp52ObservationReplayTests.test_receipts_never_present_the_replay_as_a_live_same_day_source",
+    "test_biaotai_r065.R065Tests.test_ep62_readonly_demo_has_one_q2_without_capacity_block"
+  ],
+  "node": [
+    {
+      "id": "N01",
+      "file": "podcast/tools/biaotai-legacy-comparison.test.mjs",
+      "test": "podcast/tools/biaotai-legacy-comparison.test.mjs",
+      "round2_reason": "test module failed; see full log",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: 1, signal: null }",
+      "pr": "FAIL",
+      "pr_detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: 1, signal: null }",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N02",
+      "file": "podcast/tools/collect-reveal-scan.test.mjs",
+      "test": "stored v3 checker 要將 row.name exact 綁定 locked source snapshot",
+      "round2_reason": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /locked source snapshot name/. Input:",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /locked source snapshot name/. Input:\n\n'RevealScanError: calendar 2026-08-14 TWSE 缺 content-addressed raw：data/raw/589c07d232ce939819870e408d7a3d53561539d9a865692b5c064d9aaae3e80e.json'\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /locked source snapshot name/. Input:\n  \n  'RevealScanError: calendar 2026-08-14 TWSE 缺 content-addressed raw：data/raw/589c07d232ce939819870e408d7a3d53561539d9a865692b5c064d9aaae3e80e.json'\n  \n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/collect-reveal-scan.test.mjs:907:10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n  ",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /locked source snapshot name/. Input:\n\n'RevealScanError: calendar 2026-08-14 TWSE 缺 content-addressed raw：data/raw/589c07d232ce939819870e408d7a3d53561539d9a865692b5c064d9aaae3e80e.json'\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /locked source snapshot name/. Input:\n  \n  'RevealScanError: calendar 2026-08-14 TWSE 缺 content-addressed raw：data/raw/589c07d232ce939819870e408d7a3d53561539d9a865692b5c064d9aaae3e80e.json'\n  \n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/collect-reveal-scan.test.mjs:907:10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n      at async Test.processPendin",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N03",
+      "file": "podcast/tools/ep62-reselection.test.mjs",
+      "test": "podcast/tools/ep62-reselection.test.mjs",
+      "round2_reason": "test module failed; see full log",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: 7, signal: null }",
+      "pr": "FAIL",
+      "pr_detail": "[Error: test failed] { code: 'ERR_TEST_FAILURE', failureType: 'testCodeFailure', cause: 'test failed', exitCode: 7, signal: null }",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N04",
+      "file": "podcast/tools/lib/biaotai-disclosure.test.mjs",
+      "test": "global frozen policy 用 prior published scope 與 baseline verdict 驗證，且不改寫 policy",
+      "round2_reason": "Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：\n      at disclosureIssueDate (file://<checkout>/podcast/tools/lib/biaotai-disclosure.mjs:44:75)\n      at deriveQ4Disclosure (file://<checkout>/podcast/tools/lib/biaotai-disclosure.mjs:158:5)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-disclosure.test.mjs:26:21)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.start (node:internal/test_runner/test:1000:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n}",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：\n      at disclosureIssueDate (file://<checkout>/podcast/tools/lib/biaotai-disclosure.mjs:44:75)\n      at deriveQ4Disclosure (file://<checkout>/podcast/tools/lib/biaotai-disclosure.mjs:158:5)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-disclosure.test.mjs:26:21)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.start (node:internal/test_runner/test:1000:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n}",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N05",
+      "file": "podcast/tools/lib/biaotai-disclosure.test.mjs",
+      "test": "第一手發布帳推導出 ④ 的 10 發布／8 開獎／2 pending 與四集 opened pairs",
+      "round2_reason": "Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：\n      at disclosureIssueDate (file://<checkout>/podcast/tools/lib/biaotai-disclosure.mjs:44:75)\n      at deriveQ4Disclosure (file://<checkout>/podcast/tools/lib/biaotai-disclosure.mjs:158:5)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-disclosure.test.mjs:94:19)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n      ",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：\n      at disclosureIssueDate (file://<checkout>/podcast/tools/lib/biaotai-disclosure.mjs:44:75)\n      at deriveQ4Disclosure (file://<checkout>/podcast/tools/lib/biaotai-disclosure.mjs:158:5)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-disclosure.test.mjs:94:19)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)\n}",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N06",
+      "file": "podcast/tools/lib/biaotai-disclosure.test.mjs",
+      "test": "舊 4/1/3/1/2 + 致茂／健策 payload 會被 CLI gate 擋下",
+      "round2_reason": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /第一手發布帳不一致/. Input:",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /第一手發布帳不一致/. Input:\n\n'FAIL: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：\\n'\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /第一手發布帳不一致/. Input:\n  \n  'FAIL: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：\\n'\n  \n      at Object.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-disclosure.test.mjs:169:16)\n      at expectedException (node:assert:578:17)\n      at expectsError (node:assert:703:21)\n      at strict.throws (node:assert:759:3)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-disclosure.test.mjs:160:12)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:in",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: The input did not match the regular expression /第一手發布帳不一致/. Input:\n\n'FAIL: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：\\n'\n] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /第一手發布帳不一致/. Input:\n  \n  'FAIL: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：\\n'\n  \n      at Object.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-disclosure.test.mjs:169:16)\n      at expectedException (node:assert:578:17)\n      at expectsError (node:assert:703:21)\n      at strict.throws (node:assert:759:3)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-disclosure.test.mjs:160:12)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:in",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N07",
+      "file": "podcast/tools/lib/biaotai-disclosure.test.mjs",
+      "test": "④ 有入席但卡面缺 disclosure 會紅，放入同一句才綠",
+      "round2_reason": "Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：\n      at disclosureIssueDate (file://<checkout>/podcast/tools/lib/biaotai-disclosure.mjs:44:75)\n      at deriveQ4Disclosure (file://<checkout>/podcast/tools/lib/biaotai-disclosure.mjs:158:5)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-disclosure.test.mjs:545:19)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n     ",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp：\n      at disclosureIssueDate (file://<checkout>/podcast/tools/lib/biaotai-disclosure.mjs:44:75)\n      at deriveQ4Disclosure (file://<checkout>/podcast/tools/lib/biaotai-disclosure.mjs:158:5)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-disclosure.test.mjs:545:19)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7)\n}",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N08",
+      "file": "podcast/tools/lib/biaotai-scanner-history.test.mjs",
+      "test": "EP62 frozen formal source validation matches pre-R065 result without rewriting any history",
+      "round2_reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/biaotai-scan.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/biaotai-scan.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/biaotai-scan.json'\n      at Object.openSync (node:fs:559:18)\n      at Object.readFileSync (node:fs:443:35)\n      at file://<checkout>/podcast/tools/lib/biaotai-scanner-history.test.mjs:13:35\n      at Array.map (<anonymous>)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-scanner-history.test.mjs:13:21)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.start (node:internal/test_runner/test:1000:17)\n      at startSubtestAfterBootstrap (",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/biaotai-scan.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/biaotai-scan.json'\n      at Object.openSync (node:fs:559:18)\n      at Object.readFileSync (node:fs:443:35)\n      at file://<checkout>/podcast/tools/lib/biaotai-scanner-history.test.mjs:13:35\n      at Array.map (<anonymous>)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-scanner-history.test.mjs:13:21)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.start (node:internal/test_runner/test:1000:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    errno: -2,\n    code: 'ENOENT',\n    syscall: 'open',\n    path: '/mnt/data/wor",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N09",
+      "file": "podcast/tools/lib/biaotai-seat-policy.test.mjs",
+      "test": "new policies route by episode and old frozen EP62 needs no extra binding",
+      "round2_reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/biaotai-scan.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/biaotai-scan.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/biaotai-scan.json'\n      at Object.openSync (node:fs:559:18)\n      at Object.readFileSync (node:fs:443:35)\n      at scan62 (file://<checkout>/podcast/tools/lib/biaotai-seat-policy.test.mjs:6:36)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-seat-policy.test.mjs:15:40)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/biaotai-scan.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/biaotai-scan.json'\n      at Object.openSync (node:fs:559:18)\n      at Object.readFileSync (node:fs:443:35)\n      at scan62 (file://<checkout>/podcast/tools/lib/biaotai-seat-policy.test.mjs:6:36)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-seat-policy.test.mjs:15:40)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n      at async startSubtestAfterBootstrap (node:internal",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N10",
+      "file": "podcast/tools/lib/biaotai-seat-policy.test.mjs",
+      "test": "R065 policy before EP64 and old policy after EP64 fail closed",
+      "round2_reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/biaotai-scan.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/biaotai-scan.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/biaotai-scan.json'\n      at Object.openSync (node:fs:559:18)\n      at Object.readFileSync (node:fs:443:35)\n      at scan62 (file://<checkout>/podcast/tools/lib/biaotai-seat-policy.test.mjs:6:36)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-seat-policy.test.mjs:19:10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/biaotai-scan.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/biaotai-scan.json'\n      at Object.openSync (node:fs:559:18)\n      at Object.readFileSync (node:fs:443:35)\n      at scan62 (file://<checkout>/podcast/tools/lib/biaotai-seat-policy.test.mjs:6:36)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/biaotai-seat-policy.test.mjs:19:10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n      at async Test.processPendingSubtests (node:interna",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N11",
+      "file": "podcast/tools/lib/previous-friday.test.mjs",
+      "test": "R15／R16 H1：tools 下每個程式檔都分類過；找上一個週五的模組都用唯一 resolver 且有行為 witness",
+      "round2_reason": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+      "baseline": "PASS",
+      "pr": "PASS",
+      "classification": "本 PR 曾引入，96d08a8 已修；兩邊現皆通過",
+      "fix_commit": "96d08a8e4f01290dd6046cadf15776cff3ecd00e"
+    },
+    {
+      "id": "N12",
+      "file": "podcast/tools/lib/sector-card-mode.test.mjs",
+      "test": "只從 gen-sector-card 寫出的卡片根節點讀定調模式",
+      "round2_reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep61/本週族群榜/EP61-本週族群榜-2026-10-07.html'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep61/本週族群榜/EP61-本週族群榜-2026-10-07.html'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep61/本週族群榜/EP61-本週族群榜-2026-10-07.html'\n      at Object.readFileSync (node:fs:439:20)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/sector-card-mode.test.mjs:15:34)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.start (node:internal/test_runner/test:1000:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    errno: -2,\n    code: 'ENOENT',\n    syscall: 'open',\n    path: '<checkout>/podcast/ep61/本",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep61/本週族群榜/EP61-本週族群榜-2026-10-07.html'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep61/本週族群榜/EP61-本週族群榜-2026-10-07.html'\n      at Object.readFileSync (node:fs:439:20)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/lib/sector-card-mode.test.mjs:15:34)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.start (node:internal/test_runner/test:1000:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    errno: -2,\n    code: 'ENOENT',\n    syscall: 'open',\n    path: '<checkout>/podcast/ep61/本週族群榜/EP61-本週族群榜-2026-10-07.html'\n  }\n}",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N13",
+      "file": "podcast/tools/notion-stdio-client.test.mjs",
+      "test": "server exit and timeout reject pending calls without hanging a worker",
+      "round2_reason": "Error: NOTION_MCP_TIMEOUT",
+      "baseline": "PASS",
+      "pr": "PASS",
+      "classification": "原 timeout 未重現；兩邊通過，無可重現新增失敗",
+      "source_identical_to_baseline": true
+    },
+    {
+      "id": "N14",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "formal Q3 total-return excess, exact ±2pp ties, large-hit utility +1",
+      "round2_reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/forecast-contracts.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/forecast-contracts.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/forecast-contracts.json'\n      at Object.openSync (node:fs:559:18)\n      at Object.readFileSync (node:fs:443:35)\n      at read (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:17:43)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:55:19)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_run",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/forecast-contracts.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/forecast-contracts.json'\n      at Object.openSync (node:fs:559:18)\n      at Object.readFileSync (node:fs:443:35)\n      at read (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:17:43)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:55:19)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n      at async Test.processPendingSubtests (nod",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N15",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "score agrees with actual live Q3 mechanical verdicts, without changing the original cohort",
+      "round2_reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/reveal-scan-contract.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/reveal-scan-contract.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/reveal-scan-contract.json'\n      at Object.openSync (node:fs:559:18)\n      at Object.readFileSync (node:fs:443:35)\n      at read (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:17:43)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:65:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/reveal-scan-contract.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/reveal-scan-contract.json'\n      at Object.openSync (node:fs:559:18)\n      at Object.readFileSync (node:fs:443:35)\n      at read (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:17:43)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:65:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n      at async Test.processPendingSubtests ",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N16",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "EP62 prospective registration: all three shadow arms Hua Xing + GlobalWafers; Friday holiday baseline stays Thursday",
+      "round2_reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-d0YfyP/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-F4mJbj/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-F4mJbj/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:77:16)\n      at Test.runInAsyncScope (node:async_hooks",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-GWdmNB/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-GWdmNB/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:77:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N17",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "deadline is actual clock: first issue at Monday 09:00 blocked; invalid clock/date/episode fail",
+      "round2_reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-Gtrcwb/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-zD4uGU/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-zD4uGU/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:90:18)\n      at Test.runInAsyncScope (node:async_hooks",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-kOHQPM/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-kOHQPM/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:90:18)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N18",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "scan/policy/finalization/previous-week drift fail before writes; no live release changes",
+      "round2_reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-Om9Xsl/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-UM0Cxe/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-UM0Cxe/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:105:18)\n      at Test.runInAsyncScope (node:async_hook",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-FWIuBV/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-FWIuBV/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:105:18)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/tes",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N19",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "publication-only metadata can advance, roster changes cannot; orphan index recovers original issuance",
+      "round2_reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-uSgkVm/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-FBij4B/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-FBij4B/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:112:16)\n      at Test.runInAsyncScope (node:async_hook",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-nFMVWW/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-nFMVWW/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:112:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/tes",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N20",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "live observation window uses first/last official trading session, including Monday closure",
+      "round2_reason": "Error: ENOENT: no such file or directory, open '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.openSync (node:fs:559:18)\n      at Object.readFileSync (node:fs:443:35)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:123:23)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n      at async Test.processP",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, open '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.openSync (node:fs:559:18)\n      at Object.readFileSync (node:fs:443:35)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:123:23)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {\n    errno: -2,\n    code: 'ENOENT',\n  ",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N21",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "report exposes missed Friday, issuance without index, and settlement without ledger; no selective hidden denominator",
+      "round2_reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-Zb7N7q/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-JLLrNW/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-JLLrNW/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:130:16)\n      at Test.runInAsyncScope (node:async_hook",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-qMsllN/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-qMsllN/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:130:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/tes",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N22",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "NOT_DUE makes zero requests/writes; complete paired settlement is append-only and report has no auto-promotion",
+      "round2_reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-vPI3Te/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-z3we1k/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-z3we1k/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:147:16)\n      at Test.runInAsyncScope (node:async_hook",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-vCCq6F/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-vCCq6F/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:147:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/tes",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N23",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "incomplete/wrong-year/nonfinite outcomes and failed collector return errors without ledger append",
+      "round2_reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-Np7mAb/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-QE9ZfK/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-QE9ZfK/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:167:18)\n      at Test.runInAsyncScope (node:async_hook",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-StGIox/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-StGIox/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:167:18)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/tes",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N24",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "production verifier requires actual pinned raw, not just internally consistent contract/hash strings",
+      "round2_reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-neNGh5/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-AIbPPk/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-AIbPPk/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:177:16)\n      at Test.runInAsyncScope (node:async_hook",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-CnxHaZ/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-CnxHaZ/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:177:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/tes",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N25",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "settlement orphan recovers, outcome and ledger tampering cannot be hidden by report",
+      "round2_reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-UJWnNO/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-P0ViHZ/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-P0ViHZ/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:183:16)\n      at Test.runInAsyncScope (node:async_hook",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-EnOJGy/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-EnOJGy/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:183:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/tes",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N26",
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test": "empty report is pending, symlink output rejected, CLI fails clearly",
+      "round2_reason": "Error: ENOENT: no such file or directory, copyfile '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-04LXh4/ep62/research-mainline-trading-calendar-2026-10-09.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-X5lJKg/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-X5lJKg/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:203:16)\n      at Test.runInAsyncScope (node:async_hook",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-9mzxOR/ep62/research-mainline-trading-calendar-2026-10-09.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, copyfile '<checkout>/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-9mzxOR/ep62/research-mainline-trading-calendar-2026-10-09.json'\n      at Object.copyFileSync (node:fs:3102:11)\n      at fixture (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:23:79)\n      at TestContext.<anonymous> (file://<checkout>/podcast/tools/q3-confirmation-shadow.test.mjs:203:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/tes",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N27",
+      "file": "podcast/tools/research-mainline-raw-manifest.test.mjs",
+      "test": "tracked raw manifest derives exact closure and replays official prices without cache/network",
+      "round2_reason": "Error: ENOENT: no such file or directory, lstat '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw'\n      at Object.realpathSync (node:fs:2773:29)\n      at read (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:17:60)\n      at rawHashes (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:34:32)\n      at deriveResearchMainlineRawManifest (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:86:7)\n      at checkResearchMainlineRawManifest (file:///home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/base",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'\n      at Object.realpathSync (node:fs:2773:29)\n      at read (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:17:60)\n      at rawHashes (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:34:32)\n      at deriveResearchMainlineRawManifest (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:86:7)\n      at checkResearchMainlineRawManifest (file://<checkout>/podcast/tools/lib/research-mainl",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N28",
+      "file": "podcast/tools/research-mainline-raw-manifest.test.mjs",
+      "test": "manifest absent, omitted row, extra row, bytes mismatch and corrupt JSON all fail closed",
+      "round2_reason": "Error: ENOENT: no such file or directory, lstat '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw'\n      at Object.realpathSync (node:fs:2773:29)\n      at read (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:17:60)\n      at rawHashes (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:34:32)\n      at deriveResearchMainlineRawManifest (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:86:7)\n      at checkResearchMainlineRawManifest (file:///home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/base",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'\n      at Object.realpathSync (node:fs:2773:29)\n      at read (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:17:60)\n      at rawHashes (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:34:32)\n      at deriveResearchMainlineRawManifest (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:86:7)\n      at checkResearchMainlineRawManifest (file://<checkout>/podcast/tools/lib/research-mainl",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N29",
+      "file": "podcast/tools/research-mainline-raw-manifest.test.mjs",
+      "test": "missing/tampered/symlink official raw and changed artifact cannot pass",
+      "round2_reason": "Error: ENOENT: no such file or directory, lstat '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw'\n      at Object.realpathSync (node:fs:2773:29)\n      at read (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:17:60)\n      at rawHashes (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:34:32)\n      at deriveResearchMainlineRawManifest (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:86:7)\n      at checkResearchMainlineRawManifest (file:///home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/base",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'\n      at Object.realpathSync (node:fs:2773:29)\n      at read (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:17:60)\n      at rawHashes (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:34:32)\n      at deriveResearchMainlineRawManifest (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:86:7)\n      at checkResearchMainlineRawManifest (file://<checkout>/podcast/tools/lib/research-mainl",
+      "classification": "基準也失敗"
+    },
+    {
+      "id": "N30",
+      "file": "podcast/tools/research-mainline-raw-manifest.test.mjs",
+      "test": "--all entry enforces manifest before registry/state: absent manifest is a real CLI failure",
+      "round2_reason": "Error: ENOENT: no such file or directory, lstat '/mnt/data/worktrees/p3-postrecord-correction-20261106/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'",
+      "baseline": "FAIL",
+      "baseline_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw'\n      at Object.realpathSync (node:fs:2773:29)\n      at read (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:17:60)\n      at rawHashes (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:34:32)\n      at deriveResearchMainlineRawManifest (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:86:7)\n      at checkResearchMainlineRawManifest (file:///home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/base",
+      "pr": "FAIL",
+      "pr_detail": "[Error [ERR_TEST_FAILURE]: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'] {\n  code: 'ERR_TEST_FAILURE',\n  failureType: 'testCodeFailure',\n  cause: Error: ENOENT: no such file or directory, lstat '<checkout>/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'\n      at Object.realpathSync (node:fs:2773:29)\n      at read (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:17:60)\n      at rawHashes (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:34:32)\n      at deriveResearchMainlineRawManifest (file://<checkout>/podcast/tools/lib/research-mainline-raw-manifest.mjs:86:7)\n      at checkResearchMainlineRawManifest (file://<checkout>/podcast/tools/lib/research-mainl",
+      "classification": "基準也失敗"
+    }
+  ],
+  "python": [
+    {
+      "id": "P01",
+      "test": "test_biaotai_company_profile_replay.ClosedFridayPinnedIntakeTests.test_ep58_holiday_slot_uses_prior_actual_session_without_lookahead",
+      "classification": "基準也失敗",
+      "baseline": "ERROR",
+      "baseline_detail": "scan_biaotai_replay.DataAbort: company-profile replay 拒收：twse_master raw 不存在：<checkout>/podcast/data/raw/0d1d4c9b9c8f53da35ebdbf16c5007d261b9c20caf7832f8d04f50ff0fc2e924.json",
+      "pr": "ERROR",
+      "pr_detail": "scan_biaotai_replay.DataAbort: company-profile replay 拒收：twse_master raw 不存在：<checkout>/podcast/data/raw/0d1d4c9b9c8f53da35ebdbf16c5007d261b9c20caf7832f8d04f50ff0fc2e924.json"
+    },
+    {
+      "id": "P02",
+      "test": "test_biaotai_company_profile_replay.RealEp52ObservationReplayTests.test_company_maps_come_from_the_replay_with_zero_network",
+      "classification": "基準也失敗",
+      "baseline": "ERROR",
+      "baseline_detail": "scan_biaotai_replay.DataAbort: company-profile replay 拒收：twse_master raw 不存在：<checkout>/podcast/data/raw/4fce472e45cc7d693ec9a790531b968b8bfe0bc38ce62798b7e71941dbff04d3.json",
+      "pr": "ERROR",
+      "pr_detail": "scan_biaotai_replay.DataAbort: company-profile replay 拒收：twse_master raw 不存在：<checkout>/podcast/data/raw/4fce472e45cc7d693ec9a790531b968b8bfe0bc38ce62798b7e71941dbff04d3.json"
+    },
+    {
+      "id": "P03",
+      "test": "test_biaotai_company_profile_replay.RealEp52ObservationReplayTests.test_pinned_chain_reproduces_the_observed_master",
+      "classification": "基準也失敗",
+      "baseline": "ERROR",
+      "baseline_detail": "scan_biaotai_replay.DataAbort: company-profile replay 拒收：twse_master raw 不存在：<checkout>/podcast/data/raw/4fce472e45cc7d693ec9a790531b968b8bfe0bc38ce62798b7e71941dbff04d3.json",
+      "pr": "ERROR",
+      "pr_detail": "scan_biaotai_replay.DataAbort: company-profile replay 拒收：twse_master raw 不存在：<checkout>/podcast/data/raw/4fce472e45cc7d693ec9a790531b968b8bfe0bc38ce62798b7e71941dbff04d3.json"
+    },
+    {
+      "id": "P04",
+      "test": "test_biaotai_company_profile_replay.RealEp52ObservationReplayTests.test_receipts_never_present_the_replay_as_a_live_same_day_source",
+      "classification": "基準也失敗",
+      "baseline": "ERROR",
+      "baseline_detail": "scan_biaotai_replay.DataAbort: company-profile replay 拒收：twse_master raw 不存在：<checkout>/podcast/data/raw/4fce472e45cc7d693ec9a790531b968b8bfe0bc38ce62798b7e71941dbff04d3.json",
+      "pr": "ERROR",
+      "pr_detail": "scan_biaotai_replay.DataAbort: company-profile replay 拒收：twse_master raw 不存在：<checkout>/podcast/data/raw/4fce472e45cc7d693ec9a790531b968b8bfe0bc38ce62798b7e71941dbff04d3.json"
+    },
+    {
+      "id": "P05",
+      "test": "test_biaotai_r065.R065Tests.test_ep62_readonly_demo_has_one_q2_without_capacity_block",
+      "classification": "基準也失敗",
+      "baseline": "ERROR",
+      "baseline_detail": "FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/podcast/ep62/biaotai-scan.json'",
+      "pr": "ERROR",
+      "pr_detail": "FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/podcast/ep62/biaotai-scan.json'"
+    }
+  ],
+  "baseline_new_failures": 0,
+  "summary": {
+    "node_original_rows": 30,
+    "node_baseline_and_pr_failed": 28,
+    "node_pr_introduced_already_fixed": 1,
+    "node_timeout_not_reproduced": 1,
+    "python_baseline_and_pr_errors": 5
+  },
+  "manifest": {
+    "status": "PASS",
+    "files": 467,
+    "hash_mismatches": [],
+    "rehash": {
+      "files": 467,
+      "updates": [
+        {
+          "path": "podcast/tools/asr-correction-instructions.txt",
+          "before": "7026a3e9b953e74e07b5a78047443a6498644e967d686174f7cf08805a8d4fb4",
+          "after": "1f812aeb9fd021a71f8abd8d2050fd80aa85f76b313d539713814f14dce6eb9e"
+        },
+        {
+          "path": "podcast/tools/transcribe-mlx.py",
+          "before": "15cfa9b80f2450610db2e3bd64d826fbb3b1e6059899dcecf33d2ac16c0c7737",
+          "after": "9a7be2b5cb227c60342a0430852f4aef76ca320a99ce62121b1003d3d837ba57"
+        },
+        {
+          "path": "podcast/vendor/transcription/transcribe.py",
+          "before": "b1b2e83ebb5ff90fb48201922b8587a9a68560671cf30d5efa94bf448d4244c8",
+          "after": "b519f5cca3dab77a15524b5a1206e3d11dc76648539da0b24c49ba93a73e7458"
+        }
+      ]
+    }
+  },
+  "checks": {
+    "round3-conversion.log": {
+      "sha256": "a7094041d8c98edd6dd8b1d0d1dcaefec13589a8595dc1e77cc83fa49ae6ccac",
+      "tail": [
+        "test_faster_whisper_outputs_preserve_words (test_transcription_conversion.TranscriptionConversionTests.test_faster_whisper_outputs_preserve_words) ... ok",
+        "test_mlx_outputs_preserve_words (test_transcription_conversion.TranscriptionConversionTests.test_mlx_outputs_preserve_words) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 2 tests in 0.154s",
+        "",
+        "OK"
+      ]
+    },
+    "round3-consumers.log": {
+      "sha256": "56dc5895d9f583f391cb6b1929814df754f314f278c827bd57caf9e8170c430b",
+      "tail": [
+        "✔ names GET refuses wrong parent/title before reading blocks (1.05976ms)",
+        "ℹ tests 84",
+        "ℹ suites 0",
+        "ℹ pass 84",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 6284.4771"
+      ]
+    },
+    "round3-postrecord.log": {
+      "sha256": "21afc059ecf0bc08ffb5da1df516e6b2ea3d6a7d258d3d98168568a878bd8dce",
+      "tail": [
+        ".POSTRECORD_NOTIFICATION_UNDELIVERED:ep99",
+        "POSTRECORD_NOTIFICATION_UNDELIVERED:ep100",
+        "POSTRECORD_NOTIFICATION_UNDELIVERED:ep99",
+        "POSTRECORD_NOTIFICATION_UNDELIVERED:ep100",
+        ".....",
+        "----------------------------------------------------------------------",
+        "Ran 66 tests in 106.519s",
+        "",
+        "OK"
+      ]
+    },
+    "round3-manifest-tests.log": {
+      "sha256": "9cf17424d16e2f7d827f478cb7f75299ee03f53059a4fd494d1b5569b2229572",
+      "tail": [
+        "...",
+        "----------------------------------------------------------------------",
+        "Ran 3 tests in 8.155s",
+        "",
+        "OK"
+      ]
+    },
+    "round3-ci-guards.log": {
+      "sha256": "3d05864adaa7a067c6dd8f488b76741afad7cdf90e6cdbe6566339424de57b0f",
+      "tail": [
+        "........",
+        "----------------------------------------------------------------------",
+        "Ran 8 tests in 0.017s",
+        "",
+        "OK"
+      ]
+    },
+    "round3-ci-shape-inventory.log": {
+      "sha256": "bb1208e4180f66e67d8344be38f35b3817903fa6ab5da904e216391b8866ace5",
+      "tail": [
+        "✔ G13 具名欄位 witness 缺失或分類被移除均拒絕 (3.426999ms)",
+        "ℹ tests 21",
+        "ℹ suites 0",
+        "ℹ pass 21",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 938.920401"
+      ]
+    }
+  },
+  "artifacts": {
+    "round3-baseline-node.xml": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round3-baseline-node.xml",
+      "sha256": "eb8006bc9f954b5146a2420226bce709217dad4ec764d6f9a52b6dfd6f1cd06d"
+    },
+    "round3-pr-node.xml": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round3-pr-node.xml",
+      "sha256": "8fcb6adb315dbfde9d7fdc2068bfce307114b04cb8ca1ec8662a7efcb0934631"
+    },
+    "round3-baseline-python.log": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round3-baseline-python.log",
+      "sha256": "d43fa3f77001cde34a523c9140c12d868796ad278336acded0983cdb033ab186"
+    },
+    "round3-pr-python.log": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round3-pr-python.log",
+      "sha256": "36af2356d3ce8ae8e01ee888cefec023b72c8cdf1802d1a6ca0690b3bc47c98f"
+    },
+    "round3-conversion-negative.log": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round3-conversion-negative.log",
+      "sha256": "6ad596892807f99234798c1cb045a09da0f79eb82e01fbfac80d55399f3526c4"
+    },
+    "round3-baseline-stdio-load.json": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round3-baseline-stdio-load.json",
+      "sha256": "bcd3873a4617c34bd3a5730356e25ceaf01a013d6e61ecd601afb677dd4d81ba"
+    },
+    "round3-manifest-check.json": {
+      "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round3-manifest-check.json",
+      "sha256": "dcd6b1452be9dceeb9d9b11a0fea59eee2e5a1a2aa8c459f1813a35d26f3121b"
+    }
+  },
+  "limits": [
+    "Only the 11 Node files containing the 30 failures and the 5 exact Python test IDs were compared; no full baseline npm run.",
+    "Original stdio timeout not reproduced; both source files identical to baseline; 12 additional parallel baseline calls passed.",
+    "First Python command duplicated method names, invalid logs retained; replaced with exact test IDs.",
+    "First archive run lacked a Git index; invalid inventory results retained; repeated with independent exact base tree index.",
+    "Real OpenCC conversion with stubbed recognizers; no ASR model, production machine, Notion or Drive access.",
+    "Formal deployed package not inspected; compatibility evidence uses lock-pinned 0.1.7 on development only.",
+    "Same-head L3 Claude review remains pending."
+  ]
+}

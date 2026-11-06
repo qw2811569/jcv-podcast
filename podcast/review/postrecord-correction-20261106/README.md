@@ -1,4 +1,4 @@
-本 PR 現行結果以 [第二輪報告](round2.md)、[統計](round2.json) 與 [驗證](round2-verification.json) 為準。以下保留第一輪歷史快照，不代第二輪驗收。
+本 PR 現行工程與基準結果以 [第三輪報告](round3.md) 及 [逐項驗證](round3-verification.json) 為準；真資料／模型品質沿 [第二輪報告](round2.md)。以下保留第一輪歷史快照，不代後續驗收。
 
 # 自動校對候選交付
 
