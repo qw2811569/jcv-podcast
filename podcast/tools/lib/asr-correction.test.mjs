@@ -5,78 +5,150 @@ import path from 'node:path'
 import test from 'node:test'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { makeRequest,validateProposal,digest,LIMITS,MARKER } from './asr-correction.mjs'
+import { makeRequest,validateProposal,digest,LIMITS,MARKER,modelInput,parseProposal } from './asr-correction.mjs'
 
 const tools = path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')
 const raw = Buffer.from('1\n00:00:00,000 --> 00:00:02,000\n今天偽創的營收增加百分之十。\n\n2\n00:00:02,000 --> 00:00:04,000\n我們研究新興市場，這是很長的里程碑。\n')
 function fixture(input = raw) {
   const request = makeRequest({episode:'ep99',raw:input,context:{reference_gap:true},
-    references:[{id:'company:1',kind:'company_names',text:'緯創'}],candidates:[['里程','力成']],budget:{}})
+    references:['緯創'],candidates:[['里程','力成']],budget:{}})
   const requestSha=digest(JSON.stringify(request)+'\n')
-  const proposal={schema:'asr-correction-proposal/v1',episode:'ep99',request_sha256:requestSha,
-    reviewed_cue_count:request.cues.length,last_cue_id:request.cues.at(-1).id,patches:[],uncertain:[]}
-  const patch={cue_id:'1',cue_sha256:request.cues[0].text_sha256,offset:2,from:'偽創',to:'緯創',evidence:['company:1']}
+  const patch={cue_id:'1',from:'偽創',to:'緯創',kind:'name'}
+  const proposal={schema:'asr-correction-proposal/v2',episode:'ep99',reviewed_cue_count:request.cues.length,
+    last_cue_id:request.cues.at(-1).id,patches:[patch],uncertain:[]}
   return {request,proposal,patch,requestSha,raw:input,validate(){return validateProposal(request,proposal,input,requestSha)}}
 }
-test('full review with zero patches keeps every raw cue, globals are only candidates',()=>{
-  const f=fixture(),r=f.validate()
-  assert.deepEqual(r.cues.map(c=>c.text),f.request.cues.map(c=>c.text))
-  assert.match(r.cues[1].text,/新興市場.*里程碑/u)
+function mixed(text) {
+  const lines=Array.from({length:6},(_,i)=>`${i+1}\n00:00:00,000 --> 00:00:02,000\n這句原話偽創而且保留不同的上下文${'啊'.repeat(i+1)}。\n\n`).join('')
+  const f=fixture(Buffer.from(lines+`7\n00:00:02,000 --> 00:00:04,000\n${text}\n`))
+  f.proposal.patches=Array.from({length:6},(_,i)=>({...f.patch,cue_id:String(i+1)}))
+  return f
+}
+test('empty review and tiny edit below 0.3% cannot pass as corrected',()=>{
+  const f=fixture();f.proposal.patches=[];assert.throws(()=>f.validate(),/UNDER_CORRECTED/u)
+  const tiny=fixture(Buffer.from(`1\n00:00:00,000 --> 00:00:02,000\n偽創${'原話'.repeat(500)}\n`))
+  assert.throws(()=>tiny.validate(),/UNDER_CORRECTED/u)
 })
-test('anchored name patch changes only its cue and preserves numbers/timing',()=>{
-  const f=fixture();f.proposal.patches=[f.patch];const r=f.validate()
+test('model input is compact: no machine SHA/offset/candidates, names is a string array',()=>{
+  const f=fixture(),text=modelInput(f.request)
+  assert.match(text,/1\t00:00\t今天偽創/u)
+  assert.ok(!/sha256|offset|evidence|company:|里程.*力成/u.test(text))
+  assert.deepEqual(f.request.references,['緯創','奎叔','韭菜之聲'])
+})
+test('anchored name patch changes only its cue and preserves numbers/timing and globals',()=>{
+  const f=fixture(),r=f.validate()
   assert.equal(r.cues[0].text,'今天緯創的營收增加百分之十。')
   assert.equal(r.cues[0].timing,f.request.cues[0].timing)
   assert.equal(r.cues[1].text,f.request.cues[1].text)
+  assert.equal(r.patches[0].offset,2)
+  assert.equal(r.patches[0].cue_sha256,f.request.cues[0].text_sha256)
 })
 for (const [name,mutate,code] of [
-  ['zero hit',f=>{f.patch.from='不存在'},'ZERO_HIT'],
-  ['wrong offset',f=>{f.patch.offset=0},'ZERO_HIT'],
   ['cross episode',f=>{f.proposal.episode='ep98'},'EPISODE'],
-  ['wrong cue sha',f=>{f.patch.cue_sha256='a'.repeat(64)},'CUE_BINDING'],
-  ['wrong request sha',f=>{f.proposal.request_sha256='a'.repeat(64)},'REQUEST_SHA'],
+  ['wrong schema',f=>{f.proposal.schema='asr-correction-proposal/v1'},'SCHEMA'],
   ['coverage count truncation',f=>{f.proposal.reviewed_cue_count=1},'TRUNCATED'],
   ['coverage last cue truncation',f=>{f.proposal.last_cue_id='1'},'TRUNCATED'],
   ['invented timecode field',f=>{f.patch.timing='00:01:00,000 --> 00:02:00,000'},'SCHEMA'],
+  ['model offset',f=>{f.patch.offset=2},'SCHEMA'],
   ['extra model status',f=>{f.proposal.status='PASS'},'SCHEMA'],
-  ['duplicate patch',f=>{f.proposal.patches.push({...f.patch})},'OVERLAP'],
-  ['empty from',f=>{f.patch.from=''},'PATCH_TEXT'],
-  ['markdown injection',f=>{f.patch.to='**緯創**'},'PATCH_TEXT'],
-  ['unsupported evidence',f=>{f.patch.evidence=['historical:1']},'EVIDENCE'],
-]) test(`reject ${name}`,()=>{
-  const f=fixture();f.proposal.patches=[f.patch];mutate(f);assert.throws(()=>f.validate(),new RegExp(code))
+  ['invalid kind',f=>{f.patch.kind='rewrite'},'SCHEMA'],
+]) test(`structural error: ${name}`,()=>{
+  const f=fixture();mutate(f);assert.throws(()=>f.validate(),new RegExp('CORRECTION_PROPOSAL_'+code))
+})
+for (const [text,from,to,kind,reason,markers] of [
+  ['這是原話。','不存在','修正','word','ZERO_HIT',0],
+  ['偽創與偽創。','偽創','緯創','name','MULTIPLE_HITS',2],
+  ['偽創的原話。','偽創','**緯創**','word','PATCH_TEXT',1],
+  ['原話'.repeat(12),'原話'.repeat(12),'修正','word','PATCH_LIMIT',1],
+  ['無名詞原話。','無名詞','不在名單','name','PROTECTED_SPAN',1],
+  ['偽創的原話。','偽創','杜撰公司','name','NAME',1],
+  ['紅白原話。','紅白','鴻佰','word','PROTECTED_SPAN',1],
+  ['這是裝置原話。','裝置','器材','conversion','CONVERSION',1],
+]) test(`one invalid row drops only that row: ${reason} ${from}`,()=>{
+  const f=mixed(text);f.proposal.patches.push({cue_id:'7',from,to,kind})
+  const r=f.validate()
+  assert.equal(r.patches.length,6)
+  assert.equal(r.validation.rejected_patches[0].reason,reason)
+  assert.equal(r.cues.at(-1).text.split(MARKER).join(''),text)
+  assert.equal(r.cues.at(-1).text.split(MARKER).length-1,markers)
 })
 for (const [before,after] of [['123.5%','124.5%'],['-12億','12億'],['一成五','二成五'],['不賣','賣'],['本週','下週'],['看多','看空'],['1,200','1200']]) {
   test(`protect literal number/fact: ${before}`,()=>{
-    const input=Buffer.from(`1\n00:00:00,000 --> 00:00:02,000\n這段原話${before}需要完整保留所有的語氣。\n`),f=fixture(input)
-    f.proposal.patches=[{...f.patch,cue_sha256:f.request.cues[0].text_sha256,offset:4,from:before,to:after}]
-    assert.throws(()=>f.validate(),/PROTECTED_SPAN/u)
+    const f=mixed('這段原話'+before+'需要完整保留。')
+    f.proposal.patches.push({cue_id:'7',from:before,to:after,kind:'word'})
+    assert.equal(f.validate().validation.rejected_patches[0].reason,'PROTECTED_SPAN')
   })
 }
-test('uncertain marker is inserted by validator; candidate/reason never enter cues',()=>{
-  const f=fixture();f.proposal.uncertain=[{cue_id:'1',cue_sha256:f.request.cues[0].text_sha256,offset:2,candidate:'秘密候選',reason:'私下理由'}]
-  const r=f.validate()
-  assert.equal(r.cues[0].text,'今天'+MARKER+'偽創的營收增加百分之十。')
+test('word needs no evidence; conversion is an exact fixed whitelist',()=>{
+  const f=mixed('這是裝置跟指令碼還有仗期跟雨期。')
+  f.proposal.patches.push({cue_id:'7',from:'裝置',to:'設備',kind:'conversion'},
+    {cue_id:'7',from:'指令碼',to:'腳本',kind:'conversion'},{cue_id:'7',from:'仗期跟雨期',to:'帳期跟逾期',kind:'word'})
+  const r=f.validate();assert.equal(r.validation.rejected_patches.length,0)
+  assert.match(r.cues.at(-1).text,/設備跟腳本還有帳期跟逾期/u)
+})
+test('unchanged protected context can locate an edit without changing any protected literal',()=>{
+  const f=mixed('三條件跟貴買原話。')
+  f.proposal.patches.push({cue_id:'7',from:'三條件',to:'三條線',kind:'word'},
+    {cue_id:'7',from:'貴買',to:'櫃買',kind:'word'})
+  const r=f.validate();assert.equal(r.validation.rejected_patches.length,0)
+  assert.equal(r.cues.at(-1).text,'三條線跟櫃買原話。')
+})
+test('cue distance cap rejects only the row that would cross it',()=>{
+  const f=mixed('甲'.repeat(8)+'乙'.repeat(8))
+  f.proposal.patches.push({cue_id:'7',from:'甲'.repeat(8),to:'丙'.repeat(8),kind:'word'},
+    {cue_id:'7',from:'乙'.repeat(8),to:'丁'.repeat(8),kind:'word'})
+  const r=f.validate();assert.equal(r.validation.rejected_patches[0].reason,'CUE_LIMIT')
+  assert.equal(r.cues.at(-1).text,'丙'.repeat(8)+MARKER+'乙'.repeat(8))
+})
+test('uncertain accepts multiple spans in one cue, preserves both and keeps details private',()=>{
+  const f=fixture()
+  f.proposal.uncertain=[{cue_id:'2',at:'新興市場',candidate:'秘密候選',reason:'私下理由'},
+    {cue_id:'2',at:'里程碑',candidate:'秘密候選乙',reason:'私下理由乙'}]
+  const r=f.validate();assert.equal(r.cues[1].text.split(MARKER).length-1,2)
   assert.equal(r.unresolved[0].candidate,'秘密候選')
   assert.ok(!r.cues.some(c=>c.text.includes('秘密候選')||c.text.includes('私下理由')))
 })
-test('non-overlapping raw-coordinate patches never chain replace',()=>{
-  const input=Buffer.from('1\n00:00:00,000 --> 00:00:02,000\n偽創以及緯創這個名稱原本就需要保留完整原話。\n'),f=fixture(input)
-  f.proposal.patches=[{...f.patch,cue_sha256:f.request.cues[0].text_sha256,offset:0}]
-  const r=f.validate();assert.match(r.cues[0].text,/^緯創以及緯創/u)
+test('an uncertain span wins over an edit; invalid uncertain locations are explicit',()=>{
+  const f=mixed('偽創原話。')
+  f.proposal.patches.push({cue_id:'7',from:'偽創',to:'緯創',kind:'name'})
+  f.proposal.uncertain=[{cue_id:'7',at:'偽創',candidate:'緯創',reason:'不確定'},
+    {cue_id:'7',at:'不存在',candidate:'候選',reason:'不確定'}]
+  const r=f.validate();assert.equal(r.cues[6].text,MARKER+'偽創原話。')
+  assert.equal(r.validation.rejected_uncertain[0].reason,'ZERO_HIT')
 })
-test('new exact duplicate caused by a correction is rejected',()=>{
-  const input=Buffer.from('1\n00:00:00,000 --> 00:00:02,000\n偽創以及其他公司名稱原話保持完整。\n\n2\n00:00:02,000 --> 00:00:04,000\n緯創以及其他公司名稱原話保持完整。\n'),f=fixture(input)
-  f.proposal.patches=[{...f.patch,cue_sha256:f.request.cues[0].text_sha256,offset:0}]
-  assert.throws(()=>f.validate(),/NEW_COLLAPSE/u)
+test('overlap preserves the original region, counts both rejected rows once',()=>{
+  const f=mixed('偽創原話。')
+  f.proposal.patches.push({cue_id:'7',from:'偽創',to:'緯創',kind:'name'},{cue_id:'7',from:'偽創原',to:'緯創原',kind:'name'})
+  const r=f.validate();assert.equal(r.patches.length,6);assert.equal(r.validation.rejected_patches.length,2)
+  assert.equal(r.cues.at(-1).text.split(MARKER).join(''),'偽創原話。')
 })
-test('Unicode codepoint offsets, not UTF16 offsets',()=>{
+test('more than 30% rejected edits or episode rate above 12% retries the whole batch',()=>{
+  const f=fixture();f.proposal.patches.push({cue_id:'2',from:'不存在',to:'替字',kind:'word'})
+  f.proposal.uncertain=Array.from({length:10},()=>({cue_id:'2',at:'里程碑',candidate:'候選',reason:'疑點'}))
+  assert.throws(()=>f.validate(),/REJECTED_RATE/u)
+  const g=fixture(Buffer.from('1\n00:00:00,000 --> 00:00:02,000\n偽創\n'))
+  assert.throws(()=>g.validate(),/EPISODE_LIMIT/u)
+})
+test('new duplicate drops its causing patch, preserves source and marks it',()=>{
+  const f=mixed('緯創以及其他公司名稱。')
+  f.raw=Buffer.concat([f.raw,Buffer.from('\n8\n00:00:04,000 --> 00:00:06,000\n偽創以及其他公司名稱。\n')])
+  const updated=fixture(f.raw);updated.proposal.patches=f.proposal.patches.concat({cue_id:'8',from:'偽創',to:'緯創',kind:'name'})
+  const r=updated.validate();assert.equal(r.validation.rejected_patches[0].reason,'NEW_COLLAPSE')
+  assert.equal(r.cues.at(-1).text,MARKER+'偽創以及其他公司名稱。')
+})
+test('Unicode codepoint offsets are computed by the program',()=>{
   const f=fixture(Buffer.from('1\n00:00:00,000 --> 00:00:02,000\n😀今天偽創這句話需要保留完整，不能漏掉任何其他字。\n'))
-  f.proposal.patches=[{...f.patch,cue_sha256:f.request.cues[0].text_sha256,offset:3}]
-  assert.match(f.validate().cues[0].text,/😀今天緯創/u)
+  assert.equal(f.validate().patches[0].offset,3)
 })
-test('calibrated limits are fixed and cannot be supplied by model',()=>{
-  const f=fixture(); f.request.limits={...LIMITS,maxEpisodeRate:1};assert.throws(()=>f.validate(),/REQUEST/u)
+test('only one outer code fence is tolerated; other prose and malformed JSON retry',()=>{
+  const f=fixture(),serialized=JSON.stringify(f.proposal)
+  assert.deepEqual(parseProposal(Buffer.from('```json\n'+serialized+'\n```')),f.proposal)
+  for (const text of ['說明\n'+serialized,'```json\n'+serialized+'\n```\n說明','```json\n{}\n```\n```json\n{}\n```','{'])
+    assert.throws(()=>parseProposal(Buffer.from(text)),/CORRECTION_PROPOSAL_JSON/u)
+})
+test('limits cannot be supplied by model and source drift is never a model retry',()=>{
+  const f=fixture(); f.request.limits={...LIMITS,maxEpisodeRate:1};assert.throws(()=>f.validate(),/CORRECTION_REQUEST$/u)
+  const g=fixture();g.request.raw.sha256='a'.repeat(64);assert.throws(()=>g.validate(),/CORRECTION_RAW_CHANGED$/u)
 })
 
 test('real builder/projection/receipt use only accepted patches and keep manual behavior',t=>{

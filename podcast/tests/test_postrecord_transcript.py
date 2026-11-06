@@ -111,8 +111,8 @@ class PostrecordTest(unittest.TestCase):
     def asr(self, audio, output, **_kwargs):
         self.calls += 1
         self.assertEqual(audio.read_bytes(), self.audio)
-        output.write_text('1\n00:00:00,000 --> 00:00:02,000\n大家好，歡迎收聽韭菜之聲。\n\n'
-            '2\n00:00:02,000 --> 00:00:04,000\n營收增加百分之十。\n')
+        output.write_text('1\n00:00:00,000 --> 00:00:02,000\n大家好，歡迎收聽韭采之聲。\n\n'
+            '2\n00:00:02,000 --> 00:00:04,000\n營受增咖百分之十。這句保留原本的口語。\n')
 
     def run_job(self, **kwargs):
         return MODULE.run_job(self.root, 'ep99', self.settings, rss_bytes=self.rss(),
@@ -125,7 +125,7 @@ class PostrecordTest(unittest.TestCase):
         projection = Path(result['handoff']['transcript'])
         self.assertIn('正式上架音檔', projection.read_text())
         self.assertIn('ASR 初稿未聽校', projection.read_text())
-        self.assertIn('[00:02] 營收增加百分之十。', projection.read_text())
+        self.assertIn('[00:02] 營受增咖百分之十。', projection.read_text())
         self.assertEqual(result['handoff']['page_id'], '12345678-1234-1234-1234-123456789abc')
         self.assertNotIn('--apply', result['handoff']['verify_argv'])
         self.assertEqual((self.ep / 'ep99-逐字稿.md').read_text(), '本人已修改，保留原件\n')

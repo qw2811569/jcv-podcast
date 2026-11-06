@@ -1,0 +1,801 @@
+{
+  "schema": "asr-correction-round2-evaluation/v1",
+  "source_head": "6e7b790e9980ec4a43c7b7872c0be186d5a48fd9",
+  "host": "jcv-code-dev",
+  "shared_context": "PASS revision=123",
+  "validator_sha256": "435a18e8f5077dd12d6c64398b4876a1103353894e674a9b0aab923d0966ceff",
+  "instructions_sha256": "7026a3e9b953e74e07b5a78047443a6498644e967d686174f7cf08805a8d4fb4",
+  "inputs": [
+    {
+      "path": "ep69.fixes.json",
+      "sha256": "aa731e26540393451988ca34ef22623e86d7dd5899c5db62274f53cba2639107",
+      "bytes": 11414
+    },
+    {
+      "path": "ep69/audio.srt",
+      "sha256": "7676fcf6dd3a5f9861c18fd4be51e7fce1acfe2361e68e124d5c6fed28bad490",
+      "bytes": 52099
+    },
+    {
+      "path": "ep66.fixes.json",
+      "sha256": "66b7b38a7b65de107e76dc2af3d4cd96cb09b63f0023afd69274de1e841b958c",
+      "bytes": 16051
+    },
+    {
+      "path": "ep66/audio.srt",
+      "sha256": "4b5180d778164af98282f0f748a2f8b37350e82930d1d037079335699163441c",
+      "bytes": 44693
+    }
+  ],
+  "episodes": [
+    {
+      "episode": "ep69",
+      "replay": {
+        "proposed": 132,
+        "accepted": 130,
+        "acceptance": 0.9848484848484849,
+        "rejected": [
+          {
+            "cue_id": "18",
+            "from": "過",
+            "to": "空",
+            "kind": "word",
+            "reason": "PROTECTED_SPAN"
+          },
+          {
+            "cue_id": "624",
+            "from": "桌",
+            "to": "週",
+            "kind": "word",
+            "reason": "PROTECTED_SPAN"
+          }
+        ]
+      },
+      "pilot": {
+        "proposed": 119,
+        "accepted": 117,
+        "rejected": [
+          {
+            "cue_id": "175",
+            "from": "四房",
+            "to": "市場",
+            "kind": "word",
+            "reason": "PROTECTED_SPAN"
+          },
+          {
+            "cue_id": "624",
+            "from": "本桌",
+            "to": "本週",
+            "kind": "word",
+            "reason": "PROTECTED_SPAN"
+          }
+        ],
+        "rejected_uncertain": [
+          {
+            "cue_id": "191",
+            "at": "超偉",
+            "candidate": "超微",
+            "reason": "MULTIPLE_HITS"
+          }
+        ],
+        "unresolved": 48,
+        "rate": 0.026467029643073202,
+        "human_edit_spans": 132,
+        "matched_human_spans": 104,
+        "recall": 0.7878787878787878,
+        "missed_human_spans": 28,
+        "misses_flagged_uncertain": 24,
+        "extras": [
+          {
+            "cue_id": "58",
+            "offset": 0,
+            "from": "貴",
+            "to": "櫃",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "櫃買指數語境，合理"
+          },
+          {
+            "cue_id": "60",
+            "offset": 6,
+            "from": "猜",
+            "to": "財",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "聯發科財測語境，合理"
+          },
+          {
+            "cue_id": "183",
+            "offset": 0,
+            "from": "優勢",
+            "to": "有史以",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "固定用語有史以來，合理候選"
+          },
+          {
+            "cue_id": "236",
+            "offset": 1,
+            "from": "貴",
+            "to": "櫃",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "櫃買指數語境，合理"
+          },
+          {
+            "cue_id": "237",
+            "offset": 0,
+            "from": "貴",
+            "to": "櫃",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "櫃買指數語境，合理"
+          },
+          {
+            "cue_id": "460",
+            "offset": 2,
+            "from": "貴",
+            "to": "櫃",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "櫃買／超跌語境，合理"
+          },
+          {
+            "cue_id": "460",
+            "offset": 7,
+            "from": "點",
+            "to": "跌",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "櫃買／超跌語境，合理"
+          },
+          {
+            "cue_id": "695",
+            "offset": 0,
+            "from": "新",
+            "to": "欣",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "與南電並列公司欣興，合理"
+          },
+          {
+            "cue_id": "729",
+            "offset": 1,
+            "from": "濟",
+            "to": "期",
+            "judgment": "incorrect_against_human",
+            "reason": "人工表是同季；模型改同期，與人工答案不一致，記錯且未採納"
+          },
+          {
+            "cue_id": "759",
+            "offset": 1,
+            "from": "濟",
+            "to": "營",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "經營者語境，合理"
+          },
+          {
+            "cue_id": "761",
+            "offset": 4,
+            "from": "裝置",
+            "to": "設備",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "明示 OpenCC 白名單，合理"
+          },
+          {
+            "cue_id": "766",
+            "offset": 0,
+            "from": "裝置",
+            "to": "設備",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "明示 OpenCC 白名單，合理"
+          },
+          {
+            "cue_id": "783",
+            "offset": 7,
+            "from": "裝置",
+            "to": "設備",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "明示 OpenCC 白名單，合理"
+          },
+          {
+            "cue_id": "820",
+            "offset": 3,
+            "from": "裝置",
+            "to": "設備",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "明示 OpenCC 白名單，合理"
+          },
+          {
+            "cue_id": "846",
+            "offset": 4,
+            "from": "裝置",
+            "to": "設備",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "明示 OpenCC 白名單，合理"
+          },
+          {
+            "cue_id": "869",
+            "offset": 0,
+            "from": "贊助",
+            "to": "佔住",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "應收／存貨佔住現金語境，合理候選"
+          }
+        ],
+        "misses": [
+          {
+            "cue_id": "18",
+            "offset": 2,
+            "from": "過",
+            "to": "空"
+          },
+          {
+            "cue_id": "168",
+            "offset": 0,
+            "from": "麥",
+            "to": "邁"
+          },
+          {
+            "cue_id": "173",
+            "offset": 5,
+            "from": "的",
+            "to": "還是"
+          },
+          {
+            "cue_id": "191",
+            "offset": 2,
+            "from": "偉",
+            "to": "微"
+          },
+          {
+            "cue_id": "191",
+            "offset": 6,
+            "from": "偉",
+            "to": "微"
+          },
+          {
+            "cue_id": "228",
+            "offset": 5,
+            "from": "同胞",
+            "to": "統包"
+          },
+          {
+            "cue_id": "249",
+            "offset": 2,
+            "from": "黨",
+            "to": "檔"
+          },
+          {
+            "cue_id": "306",
+            "offset": 6,
+            "from": "尾",
+            "to": "微"
+          },
+          {
+            "cue_id": "307",
+            "offset": 3,
+            "from": "尾",
+            "to": "微"
+          },
+          {
+            "cue_id": "316",
+            "offset": 3,
+            "from": "志峰",
+            "to": "姿丰"
+          },
+          {
+            "cue_id": "334",
+            "offset": 1,
+            "from": "因為",
+            "to": "穎崴"
+          },
+          {
+            "cue_id": "341",
+            "offset": 6,
+            "from": "之前",
+            "to": "值錢"
+          },
+          {
+            "cue_id": "352",
+            "offset": 0,
+            "from": "回答",
+            "to": "輝達"
+          },
+          {
+            "cue_id": "354",
+            "offset": 3,
+            "from": "d",
+            "to": "r"
+          },
+          {
+            "cue_id": "354",
+            "offset": 5,
+            "from": " ",
+            "to": ""
+          },
+          {
+            "cue_id": "354",
+            "offset": 7,
+            "from": "",
+            "to": "e"
+          },
+          {
+            "cue_id": "433",
+            "offset": 2,
+            "from": "興",
+            "to": "信"
+          },
+          {
+            "cue_id": "487",
+            "offset": 1,
+            "from": "具",
+            "to": "巨"
+          },
+          {
+            "cue_id": "497",
+            "offset": 3,
+            "from": "成",
+            "to": "城"
+          },
+          {
+            "cue_id": "520",
+            "offset": 3,
+            "from": "會",
+            "to": "業"
+          },
+          {
+            "cue_id": "624",
+            "offset": 5,
+            "from": "桌",
+            "to": "週"
+          },
+          {
+            "cue_id": "729",
+            "offset": 1,
+            "from": "濟",
+            "to": "季"
+          },
+          {
+            "cue_id": "779",
+            "offset": 4,
+            "from": "海",
+            "to": "還"
+          },
+          {
+            "cue_id": "801",
+            "offset": 11,
+            "from": "事",
+            "to": "式"
+          },
+          {
+            "cue_id": "834",
+            "offset": 4,
+            "from": "人",
+            "to": "能"
+          },
+          {
+            "cue_id": "853",
+            "offset": 1,
+            "from": "然",
+            "to": "能"
+          },
+          {
+            "cue_id": "864",
+            "offset": 0,
+            "from": "超路",
+            "to": "投入"
+          },
+          {
+            "cue_id": "873",
+            "offset": 8,
+            "from": "有人",
+            "to": "能"
+          }
+        ],
+        "usage": {
+          "episode": "ep69",
+          "started_at": "2026-11-06T06:13:37.467045+00:00",
+          "ended_at": "2026-11-06T06:17:08.686461+00:00",
+          "elapsed_seconds": 211.219,
+          "exit_code": 0,
+          "model": "gpt-6.1-sol",
+          "input_tokens": "unknown",
+          "cached_tokens": "unknown",
+          "output_tokens": "unknown",
+          "cost": "unknown",
+          "human_interventions": 0,
+          "provider_calls": 1,
+          "source": "launch-codex --local; CODEX_LAST_MESSAGE",
+          "total_tokens": 69199,
+          "usage_source": "Codex CLI text trailer (total only); component usage unavailable"
+        },
+        "proposal_sha256": "874229e16de21dfa3c4ab89a040d3a72862549db717688b5bc82db75f4316751",
+        "request_sha256": "91bab65190558729953a5d56721dd6162a897f31f09775239448fd84d7cfffcf",
+        "compact_input_bytes": 71923,
+        "consumer_checks": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "episode": "ep66",
+      "replay": {
+        "proposed": 151,
+        "accepted": 149,
+        "acceptance": 0.9867549668874173,
+        "rejected": [
+          {
+            "cue_id": "431",
+            "from": "紅白",
+            "to": "鴻佰",
+            "kind": "word",
+            "reason": "PROTECTED_SPAN"
+          },
+          {
+            "cue_id": "515",
+            "from": "博友草",
+            "to": "不會有好",
+            "kind": "word",
+            "reason": "PROTECTED_SPAN"
+          }
+        ]
+      },
+      "pilot": {
+        "proposed": 139,
+        "accepted": 139,
+        "rejected": [],
+        "rejected_uncertain": [],
+        "unresolved": 37,
+        "rate": 0.025809781907342882,
+        "human_edit_spans": 151,
+        "matched_human_spans": 121,
+        "recall": 0.8013245033112583,
+        "missed_human_spans": 30,
+        "misses_flagged_uncertain": 26,
+        "extras": [
+          {
+            "cue_id": "1",
+            "offset": 8,
+            "from": "眾賽斯社會",
+            "to": "韭菜之聲",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "節目名韭菜之聲，合理"
+          },
+          {
+            "cue_id": "6",
+            "offset": 51,
+            "from": "指令碼",
+            "to": "腳本",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "明示 OpenCC 白名單，合理"
+          },
+          {
+            "cue_id": "11",
+            "offset": 0,
+            "from": "貴",
+            "to": "櫃",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "櫃買指數語境，合理"
+          },
+          {
+            "cue_id": "13",
+            "offset": 20,
+            "from": "再",
+            "to": "在",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "在撐盤的同音字，文字合理；未聽音判口誤"
+          },
+          {
+            "cue_id": "191",
+            "offset": 5,
+            "from": "偽",
+            "to": "緯",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "公司緯創，合理"
+          },
+          {
+            "cue_id": "193",
+            "offset": 10,
+            "from": "偽",
+            "to": "緯",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "公司緯創，合理"
+          },
+          {
+            "cue_id": "195",
+            "offset": 9,
+            "from": "偽",
+            "to": "緯",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "公司緯創，合理"
+          },
+          {
+            "cue_id": "200",
+            "offset": 0,
+            "from": "偽",
+            "to": "緯",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "公司緯創，合理"
+          },
+          {
+            "cue_id": "201",
+            "offset": 0,
+            "from": "偽",
+            "to": "緯",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "公司緯創，合理"
+          },
+          {
+            "cue_id": "209",
+            "offset": 14,
+            "from": "偽",
+            "to": "緯",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "公司緯創，合理"
+          },
+          {
+            "cue_id": "273",
+            "offset": 7,
+            "from": "新",
+            "to": "欣",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "與南電／景碩並列公司欣興，合理"
+          },
+          {
+            "cue_id": "539",
+            "offset": 1,
+            "from": "給",
+            "to": "改",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "原本花零件的錢改花電源系統，合理候選；未聽音證明"
+          },
+          {
+            "cue_id": "621",
+            "offset": 13,
+            "from": "展",
+            "to": "短",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "縮短到14天語境，合理候選；未更動互動或天數"
+          },
+          {
+            "cue_id": "622",
+            "offset": 8,
+            "from": "偽",
+            "to": "緯",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "公司緯創，合理"
+          },
+          {
+            "cue_id": "624",
+            "offset": 5,
+            "from": "偽",
+            "to": "緯",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "公司緯創，合理"
+          },
+          {
+            "cue_id": "628",
+            "offset": 13,
+            "from": "偽",
+            "to": "緯",
+            "judgment": "textually_plausible_not_audio_verified",
+            "reason": "公司緯創，合理"
+          }
+        ],
+        "misses": [
+          {
+            "cue_id": "8",
+            "offset": 10,
+            "from": "回答",
+            "to": "輝達"
+          },
+          {
+            "cue_id": "8",
+            "offset": 21,
+            "from": "每抄圍",
+            "to": "美超微"
+          },
+          {
+            "cue_id": "86",
+            "offset": 12,
+            "from": "具",
+            "to": "巨"
+          },
+          {
+            "cue_id": "87",
+            "offset": 6,
+            "from": "具",
+            "to": "巨"
+          },
+          {
+            "cue_id": "98",
+            "offset": 6,
+            "from": "具",
+            "to": "巨"
+          },
+          {
+            "cue_id": "161",
+            "offset": 2,
+            "from": "非",
+            "to": "費"
+          },
+          {
+            "cue_id": "161",
+            "offset": 4,
+            "from": "天",
+            "to": ""
+          },
+          {
+            "cue_id": "213",
+            "offset": 8,
+            "from": "我",
+            "to": "微"
+          },
+          {
+            "cue_id": "225",
+            "offset": 4,
+            "from": "委",
+            "to": "微"
+          },
+          {
+            "cue_id": "236",
+            "offset": 14,
+            "from": "委",
+            "to": "微"
+          },
+          {
+            "cue_id": "239",
+            "offset": 5,
+            "from": "功夫",
+            "to": "光復"
+          },
+          {
+            "cue_id": "260",
+            "offset": 7,
+            "from": "只",
+            "to": "持"
+          },
+          {
+            "cue_id": "341",
+            "offset": 11,
+            "from": "S",
+            "to": "X"
+          },
+          {
+            "cue_id": "364",
+            "offset": 2,
+            "from": "隻",
+            "to": "只"
+          },
+          {
+            "cue_id": "367",
+            "offset": 0,
+            "from": "回答",
+            "to": "輝達"
+          },
+          {
+            "cue_id": "381",
+            "offset": 3,
+            "from": "",
+            "to": "X "
+          },
+          {
+            "cue_id": "382",
+            "offset": 0,
+            "from": "回答",
+            "to": "輝達"
+          },
+          {
+            "cue_id": "388",
+            "offset": 2,
+            "from": "回答",
+            "to": "輝達"
+          },
+          {
+            "cue_id": "401",
+            "offset": 3,
+            "from": "回答",
+            "to": "輝達"
+          },
+          {
+            "cue_id": "415",
+            "offset": 0,
+            "from": "回答",
+            "to": "輝達"
+          },
+          {
+            "cue_id": "430",
+            "offset": 1,
+            "from": "回答",
+            "to": "輝達"
+          },
+          {
+            "cue_id": "431",
+            "offset": 6,
+            "from": "紅白",
+            "to": "鴻佰"
+          },
+          {
+            "cue_id": "445",
+            "offset": 5,
+            "from": "則",
+            "to": "值得"
+          },
+          {
+            "cue_id": "456",
+            "offset": 5,
+            "from": "光寶山",
+            "to": "關卡上"
+          },
+          {
+            "cue_id": "480",
+            "offset": 1,
+            "from": "a",
+            "to": "o"
+          },
+          {
+            "cue_id": "480",
+            "offset": 3,
+            "from": "l",
+            "to": "f"
+          },
+          {
+            "cue_id": "515",
+            "offset": 2,
+            "from": "博友草",
+            "to": "不會有好"
+          },
+          {
+            "cue_id": "555",
+            "offset": 1,
+            "from": "回答",
+            "to": "輝達"
+          },
+          {
+            "cue_id": "578",
+            "offset": 1,
+            "from": "隻",
+            "to": "只"
+          },
+          {
+            "cue_id": "599",
+            "offset": 0,
+            "from": "回答",
+            "to": "輝達"
+          }
+        ],
+        "usage": {
+          "episode": "ep66",
+          "started_at": "2026-11-06T06:13:40.043617+00:00",
+          "ended_at": "2026-11-06T06:16:54.578263+00:00",
+          "elapsed_seconds": 194.535,
+          "exit_code": 0,
+          "model": "gpt-6.1-sol",
+          "input_tokens": "unknown",
+          "cached_tokens": "unknown",
+          "output_tokens": "unknown",
+          "cost": "unknown",
+          "human_interventions": 0,
+          "provider_calls": 1,
+          "source": "launch-codex --local; CODEX_LAST_MESSAGE",
+          "total_tokens": 74570,
+          "usage_source": "Codex CLI text trailer (total only); component usage unavailable"
+        },
+        "proposal_sha256": "4afc6fe1e27640f68aa93111be40b5ae05e0e02e146e238ecb91930ed0c2ada7",
+        "request_sha256": "9af8d7832065f4ceafc5530c796b30d9cc9f892f46ad7f168dad1a018e5d4012",
+        "compact_input_bytes": 71417,
+        "consumer_checks": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "min_rate": 0.003,
+    "max_rate": 0.12,
+    "max_patch_length": 16,
+    "max_patch_distance": 10,
+    "max_cue_distance": 12,
+    "max_rejected_rate": 0.3
+  },
+  "boundary": "development only; no production connection/deploy/Notion/Drive/merge; no audio listening in extra-edit assessment"
+}

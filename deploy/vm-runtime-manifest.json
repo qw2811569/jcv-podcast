@@ -222,6 +222,10 @@
       "sha256": "3d8386728415ed97a0ba9cace662f9667361d69f67d65116a54fc3de3240b1ba"
     },
     {
+      "path": "podcast/tools/asr-correction-instructions.txt",
+      "sha256": "7026a3e9b953e74e07b5a78047443a6498644e967d686174f7cf08805a8d4fb4"
+    },
+    {
       "path": "podcast/tools/asr-fixes.json",
       "sha256": "f9837b11192bbbd049b7f3be4f2f46faae0412cf47b83c50d36f7741e1cc9eee"
     },
@@ -671,7 +675,7 @@
     },
     {
       "path": "podcast/tools/lib/asr-correction.mjs",
-      "sha256": "11805f6bc7d294a15019a0e6735f6053319a24ad76e7791e1c48942ee462dd36"
+      "sha256": "435a18e8f5077dd12d6c64398b4876a1103353894e674a9b0aab923d0966ceff"
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",
@@ -1623,7 +1627,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
-      "sha256": "e11acf60cde9612d7a8acf11ea908c3e56b8da5bb9aa927c3b43728f7803b30d"
+      "sha256": "bfd1b52ad048b258c37e4d3cf7e8a84c1acaa4343acf23fea04dfc8af636cc21"
     },
     {
       "path": "podcast/tools/run-research-mainline-job.mjs",

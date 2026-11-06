@@ -1,0 +1,107 @@
+{
+  "schema": "asr-correction-round2-verification/v1",
+  "source_start": "6e7b790e9980ec4a43c7b7872c0be186d5a48fd9",
+  "checks": [
+    {
+      "check": "focused_consumers",
+      "log": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-consumers-final.log",
+      "sha256": "b08203b3f72b5e2910d1b8aabf8fa45932ed3870cdd3e1225b3c84e7e8910b86",
+      "tail": [
+        "✔ names GET refuses wrong parent/title before reading blocks (11.971567ms)",
+        "ℹ tests 84",
+        "ℹ suites 0",
+        "ℹ pass 84",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 28475.254667"
+      ]
+    },
+    {
+      "check": "postrecord_python",
+      "log": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-python-final.log",
+      "sha256": "7b6a77d2d96aafdbf42c83c1f716bd1eaf0a81ed6a9dcfbacd4c2ea37d452255",
+      "tail": [
+        ".POSTRECORD_NOTIFICATION_UNDELIVERED:ep99",
+        "POSTRECORD_NOTIFICATION_UNDELIVERED:ep100",
+        "POSTRECORD_NOTIFICATION_UNDELIVERED:ep99",
+        "POSTRECORD_NOTIFICATION_UNDELIVERED:ep100",
+        ".....",
+        "----------------------------------------------------------------------",
+        "Ran 66 tests in 152.364s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "check": "ci_suite",
+      "log": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-ci-local.log",
+      "sha256": "eb8ff22caa5f2787050ae82456cf571130e15289d3999c35cf29c1d2270b76a9",
+      "tail": [
+        "✔ R2 N2 typed status has priority, and conflicting lifecycle fields still fail closed (237.29151ms)",
+        "ℹ tests 891",
+        "ℹ suites 0",
+        "ℹ pass 891",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 155979.493331"
+      ]
+    },
+    {
+      "check": "manifest_only",
+      "log": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-manifest-final.log",
+      "sha256": "5fb8e330a9b277e8c930b68dfef529ae4eb551c13f7d54ac44e28a29b931be48",
+      "tail": [
+        "...",
+        "----------------------------------------------------------------------",
+        "Ran 3 tests in 8.578s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "check": "sync_focused",
+      "log": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-sync-focused.log",
+      "sha256": "b0bcd1f19d8e598207afa44860678db067825a8eb29881a362e941e63adfadeb",
+      "tail": [
+        "✔ mutation：快照 hash 不符，零寫入 (323.171134ms)",
+        "ℹ tests 4",
+        "ℹ suites 0",
+        "ℹ pass 4",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 1960.910593"
+      ]
+    },
+    {
+      "check": "ci_guards",
+      "log": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-ci-guards.log",
+      "sha256": "40ca486838d221c325895202ea121c5971fc2f6911a6dac3a4c81e3511c0952a",
+      "tail": [
+        "........",
+        "----------------------------------------------------------------------",
+        "Ran 8 tests in 0.044s",
+        "",
+        "OK"
+      ]
+    }
+  ],
+  "all_npm_tests": {
+    "status": "RUNNING",
+    "log": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-npm-all.log",
+    "observed_failure": "ENOENT podcast/ep62/forecast-contracts.json in unchanged biaotai-legacy-comparison.test.mjs; base tree also lacks this file"
+  },
+  "ci": "pending push / exact-head GitHub Actions",
+  "review": "L3 pending Claude same-head review",
+  "production": "NOT_RUN",
+  "external_writes": {
+    "notion": 0,
+    "drive": 0
+  },
+  "source_readback": "SRTs unchanged; human correction files updated by their other lane after frozen snapshot; see private round2-source-readback.json"
+}

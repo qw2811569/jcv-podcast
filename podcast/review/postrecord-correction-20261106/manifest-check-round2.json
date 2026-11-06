@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "manifest_files": 467,
+  "hash_mismatches": [],
+  "full_receipt": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/pilot/round2-manifest-closure-full.json",
+  "full_receipt_sha256": "dcd6b1452be9dceeb9d9b11a0fea59eee2e5a1a2aa8c459f1813a35d26f3121b",
+  "formal": {
+    "files": 467,
+    "missing": [],
+    "edges": 1267,
+    "external": 168,
+    "unresolved_code": [],
+    "roots": 18,
+    "unshipped": []
+  },
+  "feed": {
+    "files": 25,
+    "missing": [],
+    "edges": 22,
+    "external": 37,
+    "unresolved_code": [],
+    "roots": 25,
+    "unshipped": []
+  }
+}

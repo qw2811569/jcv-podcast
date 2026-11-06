@@ -1,3 +1,5 @@
+本 PR 現行結果以 [第二輪報告](round2.md)、[統計](round2.json) 與 [驗證](round2-verification.json) 為準。以下保留第一輪歷史快照，不代第二輪驗收。
+
 # 自動校對候選交付
 
 Owner: codex:p3-postrecord-correction；scope: 本份 brief 的 L3 分支工程，不部署。

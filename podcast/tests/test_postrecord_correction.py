@@ -66,9 +66,10 @@ class CorrectionTest(unittest.TestCase):
 
     def test_correction_failure_never_builds_or_calls_notion(self):
         self.scenario('truncated')
-        with self.assertRaisesRegex(ValueError,'CORRECTION_REJECTED'): self.run_job()
+        with self.assertRaisesRegex(MODULE.CorrectionProposalError,'CORRECTION_REJECTED'): self.run_job()
         state=self.state()
-        self.assertEqual(state['status'],'BLOCKED')
+        self.assertEqual(state['status'],'RETRY_WAIT')
+        self.assertNotIn('failure_incident',state)
         self.assertEqual(state['correction_dispatches'],1)
         self.assertNotIn('build',state['stages'])
         self.assertEqual(self.notion_calls,[])
@@ -105,6 +106,44 @@ class CorrectionTest(unittest.TestCase):
         self.assertEqual(len(sends),1)
         self.assertEqual(self.calls,1)
         self.assertEqual(self.notion_calls,[])
+
+    def test_structural_responses_retry_three_times_then_notify_once(self):
+        for scenario in ('truncated','cross-episode','empty','bad-json'):
+            with self.subTest(scenario=scenario):
+                # Each scenario runs in a separate ephemeral job/root.
+                case=CorrectionTest();case.setUp()
+                self.addCleanup(case.doCleanups)
+                case.scenario(scenario)
+                start=datetime.fromisoformat('2026-11-01T22:00:00+08:00')
+                sent=[]
+                def notifier(root,settings,ep,status,reason=''):
+                    return MODULE.notify_event(root,settings,ep,status,reason,
+                        sender=lambda text:(sent.append(text) or {'action':'notified'}))
+                for attempt,minutes in enumerate((0,10,40),1):
+                    result=MODULE.run_tick(case.root,case.settings,case.rss(),now=start+timedelta(minutes=minutes),
+                        notifier=notifier,transcribe=case.asr,_test_allow_loopback_http=True)
+                    state=case.state()
+                    self.assertEqual(state['correction_dispatches'],attempt)
+                    self.assertEqual(state['status'],'BLOCKED' if attempt==3 else 'RETRY_WAIT')
+                    self.assertEqual(len(sent),1 if attempt==3 else 0)
+                self.assertEqual(case.calls,1)
+                self.assertEqual(case.notion_calls,[])
+                case.doCleanups()
+
+    def test_code_fence_partial_and_multiple_uncertain_reach_real_consumer(self):
+        for scenario in ('code-fence','partial','multi-uncertain'):
+            with self.subTest(scenario=scenario):
+                case=CorrectionTest();case.setUp()
+                self.addCleanup(case.doCleanups)
+                case.scenario(scenario)
+                result=case.run_job()
+                self.assertEqual(result['status'],'NOTION_READBACK_VERIFIED')
+                validation=json.loads(next((case.root/'data/postrecord-jobs/ep99').rglob('validation.json')).read_text())
+                if scenario!='code-fence':self.assertEqual(validation['rejected_patches'][0]['reason'],'ZERO_HIT')
+                if scenario=='multi-uncertain':
+                    text=Path(result['handoff']['transcript']).read_text()
+                    self.assertEqual(text.count('〔ASR·待確認〕'),2)
+                case.doCleanups()
 
     def test_timeout_is_unknown_and_explicit_resume_cannot_redispatch(self):
         self.scenario('timeout')
