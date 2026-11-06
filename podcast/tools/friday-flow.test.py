@@ -199,8 +199,10 @@ class FridayFlow(unittest.TestCase):
         self.assertEqual(mirror.validate_margin('tpex',json.dumps(valid).encode(),'2026-11-13'),valid)
         for rows in [[],valid+[{'Date':'1151112','MarginPurchaseBalance':'100'}],[{'Date':'20251113','MarginPurchaseBalance':'1'}],[{'Date':'1151113','MarginPurchaseBalance':'NaN'}],[{'Date':'1151113','MarginPurchaseBalance':'-1'}]]:
             with self.assertRaises(ValueError):mirror.validate_margin('tpex',json.dumps(rows).encode(),'2026-11-13')
-        twse={'stat':'OK','date':'20261113','tables':[{'fields':['項目','今日餘額'],'data':[['融資','100']]}]}
+        twse={'stat':'OK','date':'20261113','tables':[{'title':'信用交易統計（SYNTHETIC）','fields':['項目','今日餘額'],'data':[['融資','100']]}]}
         mirror.validate_margin('twse',json.dumps(twse).encode(),'2026-11-13')
+        untitled=json.loads(json.dumps(twse));untitled['tables'][0].pop('title')
+        with self.assertRaisesRegex(ValueError,'MARGIN_SUMMARY_MISSING'):mirror.validate_margin('twse',json.dumps(untitled).encode(),'2026-11-13')
         for mutate in [dict(twse,date='20251113'),dict(twse,tables=[]),dict(twse,stat='很抱歉，沒有符合條件的資料!')]:
             with self.assertRaises((ValueError,KeyError)):mirror.validate_margin('twse',json.dumps(mutate).encode(),'2026-11-13')
 
@@ -252,7 +254,7 @@ class FridayFlow(unittest.TestCase):
             def __init__(self):self.calls=0
             def fetch(self,url):
                 self.calls+=1
-                value=([{'Date':'1151113','MarginPurchaseBalance':'0'}] if 'tpex.' in url else {'stat':'OK','date':'20261113','fields':['項目','今日餘額'],'data':[['融資','100']]})
+                value=([{'Date':'1151113','MarginPurchaseBalance':'0'}] if 'tpex.' in url else {'stat':'OK','date':'20261113','title':'信用交易統計（SYNTHETIC）','fields':['項目','今日餘額'],'data':[['融資','100']]})
                 return json.dumps(value).encode(),{'http_status':200}
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);good=Good()

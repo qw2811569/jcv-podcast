@@ -36,6 +36,11 @@ class FixedUnitsTest(unittest.TestCase):
                     '## 來源對照（不念）\n| 上週預告 | 法說結果 | 營收 |\n下禮拜第一個要看的法說。']:
             self.assertIn('大小事後來呢',m.check('fri',raw,CONTRACT)['missing'])
             self.assertIn('每週台股大小事',m.check('fri',raw,CONTRACT)['missing'])
+        for body in ['（本段待補，等資料到了再寫這段內容。）', '【待補】等資料到了再寫這段內容。', '下週再補這段吧。']:
+            self.assertIn('大小事後來呢',m.check('fri','## 大小事後來呢\n'+body,CONTRACT)['missing'])
+        for level in range(1,7):
+            raw='#'*level+' 來源對照（不念）\n## 大小事後來呢\n這是備查的內容，不能當成已經寫好的口播正文。'
+            self.assertIn('大小事後來呢',m.check('fri',raw,CONTRACT)['missing'])
 
     def test_named_sections_with_body_are_found_and_each_removal_warns(self):
         units=json.loads(CONTRACT)['types']['fri']['fixed_units']

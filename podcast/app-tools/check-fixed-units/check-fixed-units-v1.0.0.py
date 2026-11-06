@@ -33,14 +33,14 @@ def paragraphs(raw):
             level = len(line) - len(line.lstrip('#'))
             headings[:] = [(n, h) for n, h in headings if n < level]
             title = re.sub(r'^#+\s*', '', line).strip()
+            if re.search(r'來源對照|來源備查|備查.*不念|source references', title, re.I):
+                break
             if level == 1:
                 headings.clear()
                 heading = ''
                 continue
             headings.append((level, title))
             heading = ' / '.join(h for _, h in headings)
-            if re.search(r'來源對照|來源備查|備查.*不念|source references', heading, re.I):
-                break
         elif not line.strip():
             flush()
         elif not re.match(r'^\s*(?:\||>|[-*]\s*\[[ xX]\])', line):
@@ -51,8 +51,9 @@ def paragraphs(raw):
 
 
 def usable(paragraph):
-    return len(paragraph['text']) >= 8 and not re.match(
-        r'^(?:(?:本段|這段|此段)(?:待補|未寫|省略)|待補|未撰寫|缺原件|資料未到|見圖卡)', paragraph['text'])
+    text = re.sub(r'^[\s（(【\[]+', '', paragraph['text'])
+    return len(text) >= 8 and not re.match(
+        r'^(?:(?:本段|這段|此段)(?:待補|未寫|省略)|待補|未撰寫|缺原件|資料未到|見圖卡|(?:下週|下周|稍後|之後)再補(?:這段|本段))', text)
 
 
 def check(slot, raw, contract_raw):

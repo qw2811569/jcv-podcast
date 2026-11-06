@@ -471,7 +471,7 @@ def validate_margin(kind, raw, day):
         tables = value.get('tables') or [value]
         # The stock-detail table deliberately repeats financing/short-sale columns.
         # Validate the official credit summary only; never collapse duplicate fields.
-        summaries = [t for t in tables if '信用交易統計' in t.get('title','') or (len(tables)==1 and t.get('fields')==['項目','今日餘額'])]
+        summaries = [t for t in tables if '信用交易統計' in t.get('title','')]
         if len(summaries) != 1: raise ValueError('MARGIN_SUMMARY_MISSING_OR_AMBIGUOUS')
         rows = market.table_rows(summaries[0])
         balance = [row.get('今日餘額') for row in rows]
