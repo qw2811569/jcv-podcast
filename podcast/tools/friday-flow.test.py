@@ -278,7 +278,7 @@ class FridayFlow(unittest.TestCase):
             root=Path(tmp);bad=Bad()
             result=mirror.collect_margin(root,clock('2026-11-13',18,10),bad,'2026-11-13',True)
             self.assertEqual(len(bad.calls),2);self.assertEqual(len(result['gaps']),2)
-            self.assertEqual(len(list((root/'data-cache').rglob('*.meta.json'))),2)
+            self.assertEqual(len(list((root/'data-cache').rglob('*.meta.json'))),0)
             mirror.collect_margin(root,clock('2026-11-13',18,20),bad,'2026-11-13',True)
             self.assertEqual(len(bad.calls),2)
             mirror.collect_margin(root,clock('2026-11-13',23,40),bad,'2026-11-13',True)
@@ -411,13 +411,91 @@ class MarginUpload(unittest.TestCase):
             root=Path(tmp);collection,raws=self.collect(root,valid=False)
             self.assertEqual(len(collection['gaps']),2);self.assertEqual(collection['records'],[])
             batch=root/'batch';batch.mkdir()
-            with patch.object(mirror.subprocess,'run',side_effect=self.launcher(batch)):
-                mirror.upload_with_report(root,batch,{},self.paths(root))
-            files=mirror.load_state(batch/'manifest.json')['files']
-            self.assertEqual(len(files),2)
-            self.assertTrue(all('.meta' in Path(row['relative_path']).name for row in files))
-            self.assertTrue(all(not row['valid_original'] for row in files))
+            with patch.object(mirror.subprocess,'run',side_effect=AssertionError('NO_LAUNCHER')) as launch:
+                value=mirror.upload_with_report(root,batch,{},self.paths(root))
+            self.assertEqual(value['status'],'NO_NEW_FILES');self.assertEqual(launch.call_count,0)
+            self.assertFalse((batch/'manifest.json').exists())
+            self.assertFalse(any(p.is_file() for p in (root/'data-cache').rglob('*')))
+            for kind,(_,prefix) in mirror.MARGIN_ENDPOINTS.items():
+                failure=root/'state/failures'/(prefix+'20261113.json')
+                self.assertEqual(failure.with_name(failure.name+'.error-body.txt').read_bytes(),raws[kind])
+                self.assertEqual(mirror.load_state(failure.with_name(failure.name+'.meta.json'))['status'],'pending')
             self.assertFalse((root/'coordination.md').exists())
+
+    def test_pending_margin_retries_never_launch_then_valid_bytes_upload_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            def launch_batch(command,**kwargs):
+                return self.launcher(Path(command[3]).parent)(command,**kwargs)
+            with patch.object(mirror.subprocess,'run',side_effect=launch_batch) as launch:
+                for minute in [10,40]:
+                    collection,_=self.collect(root,valid=False,now=clock('2026-11-13',18,minute))
+                    batch=root/'batches'/str(minute);batch.mkdir(parents=True)
+                    report={'margin':collection}
+                    self.assertEqual(mirror.upload_with_report(root,batch,report,self.paths(root))['status'],'NO_NEW_FILES')
+                    self.assertEqual(report['margin_upload']['status'],'NO_NEW_FILES')
+                    self.assertFalse((batch/'upload-intent.json').exists())
+                    self.assertEqual(launch.call_count,0)
+                    self.assertFalse(any(p.is_file() for p in (root/'data-cache').rglob('*')))
+                    for path in (root/'state').glob('margin-*-pending.json'):
+                        state=mirror.load_state(path)
+                        self.assertEqual(state['status'],'pending')
+                        self.assertEqual(state['attempts'],1 if minute==10 else 2)
+                collection,raws=self.collect(root,now=clock('2026-11-13',19,40))
+                self.assertEqual(collection['gaps'],[]);self.assertEqual(len(raws),2)
+                batch=root/'batches/success';batch.mkdir()
+                report={'margin':collection}
+                self.assertEqual(mirror.upload_with_report(root,batch,report,self.paths(root))['status'],'DONE')
+                self.assertEqual(report['margin_upload']['status'],'DONE')
+                self.assertEqual(launch.call_count,1)
+                files=mirror.load_state(batch/'manifest.json')['files']
+                expected=set()
+                for kind,(_,prefix) in mirror.MARGIN_ENDPOINTS.items():
+                    name=prefix+'20261113.json';expected.update([name,name+'.meta.json'])
+                    self.assertEqual((root/'data-cache'/name).read_bytes(),raws[kind])
+                    self.assertTrue(mirror.load_state(root/'data-cache'/(name+'.meta.json'))['valid_original'])
+                self.assertEqual({row['relative_path'] for row in files},expected)
+                self.assertFalse(mirror.load_state(root/'state/uploads.json')['pending'])
+                self.collect(root,now=clock('2026-11-13',20,10))
+                again=root/'batches/again';again.mkdir()
+                self.assertEqual(mirror.upload_with_report(root,again,{},self.paths(root))['status'],'NO_NEW_FILES')
+                self.assertEqual(launch.call_count,1)
+            self.assertEqual((root/'coordination.md').read_text().count('WAKE_APP'),1)
+
+    def test_final_margin_failure_uploads_only_one_meta_per_market_once(self):
+        for minute in [40,41]:
+            with self.subTest(final_minute=minute),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)
+                self.collect(root,valid=False)
+                previous={kind:mirror.load_state(root/'state'/('margin-'+kind+'-2026-11-13-pending.json'))['error']
+                          for kind in mirror.MARGIN_ENDPOINTS}
+                collection,raws=self.collect(root,valid=False,now=clock('2026-11-13',23,minute))
+                self.assertEqual(len(raws),2 if minute==40 else 0)
+                self.assertTrue(all(gap['status']=='final_failure' for gap in collection['gaps']))
+                batch=root/'batches/final';batch.mkdir(parents=True)
+                with patch.object(mirror.subprocess,'run',side_effect=self.launcher(batch)) as launch:
+                    report={'margin':collection}
+                    self.assertEqual(mirror.upload_with_report(root,batch,report,self.paths(root))['status'],'DONE')
+                    self.assertEqual(report['margin_upload']['status'],'DONE')
+                    files=mirror.load_state(batch/'manifest.json')['files']
+                    expected={prefix+'20261113.json.meta.json' for _,prefix in mirror.MARGIN_ENDPOINTS.values()}
+                    self.assertEqual({row['relative_path'] for row in files},expected)
+                    self.assertTrue(all(not row['valid_original'] for row in files))
+                    before={row['relative_path']:Path(row['local_path']).read_bytes() for row in files}
+                    for kind,(_,prefix) in mirror.MARGIN_ENDPOINTS.items():
+                        meta=mirror.load_state(root/'data-cache'/(prefix+'20261113.json.meta.json'))
+                        self.assertEqual(meta['status'],'final_failure')
+                        self.assertEqual(meta['last_fetch_error'],previous[kind])
+                        self.assertEqual(meta['error'],'MARGIN_DEADLINE_MISSED' if minute==41 else previous[kind])
+                        self.assertIsNone(meta['bytes']);self.assertIsNone(meta['sha256'])
+                    again,again_raws=self.collect(root,valid=False,now=clock('2026-11-13',23,50))
+                    self.assertEqual(again,{'records':[],'gaps':[]});self.assertEqual(again_raws,{})
+                    next_batch=root/'batches/next';next_batch.mkdir()
+                    self.assertEqual(mirror.upload_with_report(root,next_batch,{},self.paths(root))['status'],'NO_NEW_FILES')
+                    self.assertEqual(launch.call_count,1)
+                self.assertEqual({str(p.relative_to(root/'data-cache')):p.read_bytes()
+                                  for p in (root/'data-cache').rglob('*') if p.is_file()},before)
+                self.assertFalse((root/'coordination.md').exists())
 
     def test_cli_persists_margin_failure_and_recovers_same_batch_readback(self):
         with tempfile.TemporaryDirectory() as tmp:

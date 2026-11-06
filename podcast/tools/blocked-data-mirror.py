@@ -528,10 +528,12 @@ def collect_margin(root, now, transport, day, trading):
             final=now>=cutoff
             updated=failure_state(path,now,state,error,cutoff)
             meta.update(error=error,status='final_failure' if final else 'pending',valid_original=False,attempts=updated['attempts'])
+            if final:
+                meta['finalized_at']=now.isoformat()
+                if state.get('error'):meta['last_fetch_error']=state['error']
             record(root/'state/failures',relative,raw,meta,error)
-            # Immutable per-attempt failure meta is deliverable; rejected raw stays local.
-            target=cache/(relative+'.attempt-'+now.strftime('%Y%m%dT%H%M%S')+'.meta.json')
-            immutable(target,(json.dumps(meta,ensure_ascii=False,indent=2)+'\n').encode())
+            # Pending retries stay local; only one terminal sidecar enters the upload queue.
+            if final:final_failure(root,relative,meta,error)
             save(path,{**updated,'status':meta['status'],'data_date':day,'relative_path':relative,
                        'source_endpoint':url,'date_label':market.label(day),'finalized_at':now.isoformat() if final else None})
             gaps.append({'source':kind+' margin','error':error,'date_label':market.label(day),'status':meta['status']})
