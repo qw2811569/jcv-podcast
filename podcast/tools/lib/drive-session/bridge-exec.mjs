@@ -34,7 +34,7 @@ if (!pin) throw Error('no locally configured production dashboard login')
 const login = await fetch(base + '/dashboard/login', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) })
 const cookie = login.headers.get('set-cookie')?.split(';')[0]
 if (!cookie || ![200, 302, 303].includes(login.status)) throw Error(`dashboard login failed ${login.status}`)
-const ws = new WebSocket(base.replace(/^https:/, 'wss:') + '/', { headers: { Authorization: `Bearer ${token}`, Cookie: cookie } })
+const ws = new WebSocket(base.replace(/^https:/, 'wss:') + '/', { headers: { Authorization: `Bearer ${token}`, Cookie: cookie }, maxPayload: 1024 * 1024 * 1024 })
 let sessionId, output = '', closed = false, oversized = false
 const pending = []
 function event(msg) {

@@ -46,3 +46,16 @@ M1第二批明示沿首批卡料；M2同slot第二批失敗時允許mirror保留
 
 
 剩餘操作限制：feed仍沿既有同一oneshot。若首批長到跨18:40，systemd可能不再啟第二次；沒有second state不能算補料完成，不補寫DONE、不刪鎖。正常時長與自然兩階段送達須部署後另驗。本票未新增常駐模型或更換scheduler。
+
+
+## 第二輪：Bridge 初始 snapshot 連線上限
+
+依 [Claude 同 head 退修](https://github.com/qw2811569/jcv-podcast/pull/118#issuecomment-6685610688)，只補這項連線限制。掃描本 repo feed／mirror／weekly／install 的 `.mjs`、`.py`、`.sh`、`.service`，唯一 WebSocket 建構點為 `lib/drive-session/bridge-exec.mjs`；mirror／weekly 的官方抓取使用 Python HTTP，installer 封裝既有程式與 service 模板，沒有另藏 WS 入口。
+
+Bridge `maxPayload` 設 1 GiB，reader 呼叫 Bridge 子程序明帶 `--max-old-space-size=3072`。feed／mirror／weekly 的候選 `env -i` 入口也明帶同值 `NODE_OPTIONS`；mirror／weekly 候選 memory limits 對齊 feed 的 3G／4G，避免 cgroup 仍把 3 GiB heap 壓在 2G 內。只改分支模板，未安裝、重啟或更動現有 timer。既有終端輸出 18 MiB 限制、收據、重試與排程語意未改。
+
+新增 loopback 真 WS 101 MiB 初始 snapshot：舊預設重現 `WS_ERR_UNSUPPORTED_MESSAGE_LENGTH`；新設定執行完整 shipped Bridge client 的 constructor／queue／event／receipt，觀察 `session:close` 與 exit 0。fs／DNS／登入與 terminal-create 在隔離測試內提供 fixture，未讀主機憑證、未連正式機；WS 使用已安裝 Playwright 所含 ws。三個模板的 `env -i` 另以真 Node V8 heap readback 驗 3072 MiB。
+
+本輪本機 `test:ci` 894/894、Bridge／reader focused 10/10、runtime manifest 3/3 通過；wait／cycle／Friday／installer／mirror／weekly 回歸均通過。原始 log：開發機 `/tmp/friday-r2-{ci,bridge,manifest,regressions}.log`；runtime manifest 全檔重算 0 不符，feed／mirror／weekly source manifests 仍由 installer 依 committed bytes 產生。
+
+舊 head CI run 42222628085 的 G15 `friday-release-route.test.mjs:103` 已失敗（actual 多出 locked／unlock），本輪不跨 scope 修改該斷言或鎖行為；新 head CI 狀態另記交接。Claude 必須複審本輪 exact head，不能用前輪評語代簽。本輪 token／cached／output 與費用來源未提供，記 unknown；沒有追加人工介入、模型派工或正式操作。

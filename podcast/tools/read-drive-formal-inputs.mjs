@@ -71,7 +71,7 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
     fs.writeFileSync(source, reader + '\n' + publicationReader + '\n' + code + '\n', { flag: 'wx', mode: 0o600 })
     const remaining = timeoutMs - (Date.now() - started)
     if (remaining <= 0) throw Error('SOURCE_COLLECTION_TIMEOUT')
-    const result = run(process.execPath, [path.resolve(bridgeExec), output, source], {
+    const result = run(process.execPath, ['--max-old-space-size=3072', path.resolve(bridgeExec), output, source], {
       encoding: 'utf8', timeout: Math.min(195000, remaining), maxBuffer: 1024 * 1024,
     })
     if (result.status !== 0) throw Error('BRIDGE_TRANSPORT_FAILED_SEE_TRANSPORT_RECEIPT: ' + label)

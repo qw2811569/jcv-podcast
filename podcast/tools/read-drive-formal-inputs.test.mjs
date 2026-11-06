@@ -28,7 +28,7 @@ test('whole reader pipeline transports >24MiB and >4MiB files in bounded batches
     const plan = { episode: 'ep69', files: originals.map(({ base64, ...r }) => r), identity, gaps: [], writes: 0, models: 0 }
     const raw = new Map(originals.map(r => [r.path, Buffer.from(r.base64, 'base64')]))
     let calls = 0
-    const run = (_bin, [_operator, output, source]) => {
+    const run = (_bin, [heap, _operator, output, source]) => {
       calls++
       const code = fs.readFileSync(source, 'utf8').split('\n').filter(line => line.startsWith('print(json.dumps(')).at(-1)
       let value
@@ -76,7 +76,7 @@ test('failed plan or chunk output never becomes a snapshot, even if it contains 
       const target = path.join(dir, 'snapshot.json')
       const originals = [row('episode-registry.json', Buffer.from('{}')), row('ep69/cowork/brief.research.json', Buffer.from('{}'))]
       const request = { air_date: '2026-11-06', slot: 'fri' }
-      const run = (_bin, [_operator, output]) => {
+      const run = (_bin, [heap, _operator, output]) => {
         const fails = output.endsWith('-' + stage)
         const value = output.endsWith('-plan') && !fails ? JSON.stringify({ episode: 'ep69', files: originals, identity, gaps: [] })
           : stage === 'plan' ? 'ValueError: REGISTRY_TARGET_MISSING: 2026-11-06 fri; waiting for upstream episode initialization\n'
@@ -101,7 +101,7 @@ test('Bridge PTY CRLF preserves the exact waiting gap without accepting other er
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-crlf-'))
     try {
       const target = path.join(dir, 'snapshot.json')
-      const run = (_bin, [_operator, output]) => {
+      const run = (_bin, [heap, _operator, output]) => {
         fs.writeFileSync(output + '.json', 'Traceback (most recent call last):\r\n' + line + '\r\n')
         fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: 1, closedObserved: true }))
         return { status: 0 }
@@ -119,7 +119,8 @@ test('a brief appearing after an absence-pinned plan yields only a closed named 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-brief-drift-'))
   try {
     const registry = row('episode-registry.json', Buffer.from('{}'))
-    const run = (_bin, [_operator, output, source]) => {
+    const run = (_bin, [heap, _operator, output, source]) => {
+      assert.equal(heap, '--max-old-space-size=3072')
       const plan = output.endsWith('-plan')
       if (!plan) {
         const code = fs.readFileSync(source, 'utf8').split('\n').at(-2)
