@@ -202,8 +202,9 @@ test('missing research originals or brief ships bound raw materials with explici
     const s = snapshot()
     s.files = s.files.filter(r => missing === 'brief' ? !r.path.endsWith('brief.research.json') : !r.path.includes('/research/'))
     for (const deadlineReached of [false, true]) run(s, { deadlineReached, inspect(result) {
-      assert.equal(result.status, 'READY_PARTIAL')
+      assert.equal(result.status, deadlineReached ? 'READY_PARTIAL' : 'NOT_READY')
       assert.equal(result.research_ready, false)
+      if (!deadlineReached) { assert.equal(result.manifest, null); return }
       const manifest = JSON.parse(fs.readFileSync(result.manifest))
       assert.equal(manifest.research_ready, false)
       assert.ok(result.core_gaps.length)
@@ -282,7 +283,7 @@ function withBrief() {
   return s
 }
 test('brief required research inputs control research readiness; raw materials ship with gaps', () => {
-  assert.equal(run(withBrief()).status, 'READY_PARTIAL')
+  assert.equal(run(withBrief()).status, 'NOT_READY')
   run(withBrief(), { deadlineReached: true, inspect(result) {
     assert.equal(result.status, 'READY_PARTIAL'); assert.equal(result.core_ready, false)
     assert.match(result.core_basis, /brief.research.json:required_inputs/)
@@ -310,7 +311,7 @@ test('brief identity or bound bytes mismatch is an error even at cutoff', () => 
 test('empty brief never claims research ready while raw materials still ship', () => {
   const s = snapshot()
   setBrief(s, { episode: 'ep68', air_date: packet.air_date, slot_type: 'fri', phase: 'research', required_inputs: [] })
-  assert.equal(run(s).status, 'READY_PARTIAL')
+  assert.equal(run(s).status, 'NOT_READY')
   const result = run(s, { deadlineReached: true })
   assert.equal(result.status, 'READY_PARTIAL'); assert.equal(result.bound_input_count, 0); assert.equal(result.core_ready, false); assert.equal(result.research_ready, false)
 })
@@ -320,7 +321,7 @@ test('missing previous Friday inputs remain named gaps while available materials
   for (const name of ['published-calls.json','frozen-calls.json','forecast-contracts.json']) {
     const s = snapshot(); s.files = s.files.filter(row => row.path !== `ep66/${name}`)
     const before = run(s), cutoff = run(s, { deadlineReached: true })
-    assert.equal(before.status, 'READY_PARTIAL'); assert.equal(cutoff.status, 'READY_PARTIAL'); assert.equal(cutoff.research_ready, false)
+    assert.equal(before.status, 'NOT_READY'); assert.equal(cutoff.status, 'READY_PARTIAL'); assert.equal(cutoff.research_ready, false)
     assert.equal(cutoff.core_ready, false); assert.ok(cutoff.manifest)
     assert.ok(cutoff.core_gaps.some(gap => gap.includes(`ep66/${name}`)))
   }
@@ -391,7 +392,7 @@ test('Friday first -> supplement exports only new originals, pins episode and pr
   try {
     const s = snapshot(); s.files = s.files.filter(r => !r.path.endsWith('brief.research.json'))
     addJson(s, 'ep66/每週台股大小事/card-data.json', { events: [{ date: '2026-10-26', event_id: 'original-preview' }] })
-    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: packet.data_as_of })
+    const first = buildSession({ snapshot: s, out: path.join(root, 'first'), dataAsOf: packet.data_as_of, deadlineReached: true })
     const m1 = JSON.parse(fs.readFileSync(first.manifest))
     const before = new Map(m1.files.map(r => [r.local_path, fs.readFileSync(r.local_path)]))
     assert.equal(first.research_ready, false)
@@ -454,5 +455,31 @@ test('Wednesday previous preview uses the latest published Wednesday and reports
         assert.ok(!result.material_originals.includes('ep67/event-forward-register.json'))
       }
     } })
+  }
+})
+
+test('Wednesday keeps base boundCount/core/deadline admission and ignores added material gaps in status', () => {
+  for (const missing of ['none', 'brief', 'raw', 'one-of-two']) for (const deadlineReached of [false, true]) {
+    const s = snapshot(), date = '2026-11-04'
+    const registry = JSON.parse(Buffer.from(s.files.find(row => row.path === 'episode-registry.json').base64, 'base64'))
+    registry.episodes.ep68.air_date = date; registry.episodes.ep68.slot_type = 'wed'
+    s.registry_entry = registry.episodes.ep68
+    s.files = s.files.filter(row => row.path !== 'episode-registry.json' && !row.path.includes('calendar') && !row.path.includes('weekly-scorecard-2026-10-30-data'))
+    addJson(s, 'episode-registry.json', registry)
+    addJson(s, 'ep68/weekly-scorecard-2026-11-04-data.json', {})
+    for (const [relative, value] of [['ep68/sector-board.json', { episode: 'ep68', window: { as_of: date } }],
+      ['ep68/weekly-scorecard-delivery.json', { episode: 'ep68', window: { end: date } }]]) {
+      s.files = s.files.filter(row => row.path !== relative); addJson(s, relative, value)
+    }
+    const brief = readBrief(s); brief.air_date = date; brief.slot_type = 'wed'
+    if (missing === 'one-of-two') brief.required_inputs.push({ path: 'ep68/missing.json', bytes: 1, sha256: sha('x') })
+    setBrief(s, brief)
+    if (missing === 'brief') s.files = s.files.filter(row => !row.path.endsWith('brief.research.json'))
+    if (missing === 'raw') s.files = s.files.filter(row => !row.path.includes('/research/'))
+    const result = run(s, { dataAsOf: date, deadlineReached })
+    const ready = result.bound_input_count > 0 && (result.core_ready || deadlineReached)
+    assert.equal(Boolean(result.manifest), ready)
+    assert.equal(result.status, ready ? (missing === 'none' ? 'READY' : 'READY_PARTIAL') : deadlineReached ? 'STOPPED' : 'NOT_READY')
+    assert.ok(result.other_gaps.some(gap => gap.startsWith('下週行事曆原件缺件')))
   }
 })

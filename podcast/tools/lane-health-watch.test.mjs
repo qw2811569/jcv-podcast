@@ -198,13 +198,13 @@ test('review R2: native invocation identities stay distinct at an equal timestam
  assert.equal(runtimeHistory(f.root,'release','2026-10-16').length,2)
 })
 
-test('Friday research deadline is 15:20 while Wednesday remains 16:30', async t => {
+test('Friday research deadline is 16:00 while Wednesday remains 16:30', async t => {
   const { watchLaneHealth } = await import(modulePath)
-  for (const [date, slot, before, at] of [['2026-11-06', 'fri', '15:19', '15:20'], ['2026-11-04', 'wed', '16:29', '16:30']]) {
+  for (const [date, slot, before, at] of [['2026-11-06', 'fri', '15:59', '16:00'], ['2026-11-04', 'wed', '16:29', '16:30']]) {
     const f = fixture(t)
     f.write('episode-registry.json', { active_episode: 'ep64', episodes: { ep64: { air_date: date, slot_type: slot, status: 'in_production' } } })
     const run = hour => watchLaneHealth({ podcastDir: f.root, maxAlerts: 20, now: new Date(`${date}T${hour}:00+08:00`), notify: async () => ({outcome: 'sent'}) })
-    for (const hour of ['16:30', before].filter(hour => hour < at)) {
+    for (const hour of ['15:20', '16:30', before].filter(hour => hour < at)) {
       assert.ok(!(await run(hour)).incidents.includes(`${date}:ep64:research`))
     }
     assert.ok((await run(at)).incidents.includes(`${date}:ep64:research`))

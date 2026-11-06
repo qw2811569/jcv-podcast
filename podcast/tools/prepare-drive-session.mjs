@@ -205,14 +205,17 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     if (changedResearch.length) coreGaps.push('首批已有研究來源變更，本次不覆蓋或改名；研究狀態保留缺件：' + changedResearch.join(' | '))
   }
   const gaps = [...coreGaps, ...otherGaps]
+  const statusGaps = packet.slot === 'wed' ? [...coreGaps, ...otherGaps.filter(gap => !/^(?:上一個週三預告清單缺件|下週行事曆原件缺件)/u.test(gap))] : gaps
   const allGaps = [...gaps, ...cardPlan.gaps.map(gap => 'card-materials: ' + gap)]
   const coreReady = coreGaps.length === 0
   const materialCount = [...files].filter(([name, raw]) => name !== 'episode-registry.json' && !name.endsWith('/brief.research.json') && !name.startsWith('vendor/') && !name.startsWith('tools/') && raw.length).length
-  const ready = materialCount > 0 && (packet.slot === 'fri' || (coreReady && boundCount > 0) || deadlineReached)
+  const ready = packet.slot === 'wed'
+    ? boundCount > 0 && (coreReady || deadlineReached)
+    : materialCount > 0 && (feedNumber === 2 || (coreReady && boundCount > 0) || deadlineReached)
   if (fs.existsSync(out)) throw Error('OUTPUT_EXISTS_USE_NEW_ATTEMPT')
   fs.mkdirSync(out, { recursive: true })
   const status = dryrun ? (gaps.length ? 'DRYRUN_INCOMPLETE' : 'DRYRUN_READY')
-    : ready ? (gaps.length ? 'READY_PARTIAL' : 'READY') : deadlineReached ? 'STOPPED' : 'NOT_READY'
+    : ready ? (statusGaps.length ? 'READY_PARTIAL' : 'READY') : deadlineReached ? 'STOPPED' : 'NOT_READY'
   const readiness = { status, episode, core_ready: coreReady, bound_input_count: boundCount, deadline_reached: deadlineReached,
     research_ready: coreReady && boundCount > 0, material_originals: materialOriginals, material_count: materialCount,
     core_basis: `${episode}/cowork/brief.research.json:required_inputs; material delivery is separate from research readiness`,
@@ -267,7 +270,7 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
 ${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}
 
 ## 本次缺件（第一屏）
-研究原料檢查時間：${packet.slot === 'fri' ? '15:20 Asia/Taipei' : '16:30 Asia/Taipei'}；研究原件齊備=${coreReady && boundCount > 0}。這是原料交付狀態，缺 brief 不代表研究 READY。
+研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}。這是原料交付狀態，缺 brief 不代表研究 READY。
 ${gaps.length ? gaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無研究缺件'}
 
 ## 固定單元必備原件

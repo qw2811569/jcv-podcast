@@ -8,11 +8,11 @@ m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 
 class WaitTest(unittest.TestCase):
-    def test_slot_windows_keep_wednesday_and_delay_friday_with_same_wait_budget(self):
-        for date, slot, start, end in [('2026-11-04','wed','15:35','16:30'),('2026-11-06','fri','15:35','16:30')]:
+    def test_slot_windows_keep_wednesday_and_limit_friday_first_to_1600(self):
+        for date, slot, start, end in [('2026-11-04','wed','15:35','16:30'),('2026-11-06','fri','15:35','16:00')]:
             a,b=m.slot_window(date,slot)
             self.assertEqual((a.strftime('%H:%M'),b.strftime('%H:%M')),(start,end))
-            self.assertEqual((b-a).total_seconds(),3300)
+            self.assertEqual((b-a).total_seconds(),3300 if slot=='wed' else 1500)
             self.assertEqual(a.utcoffset(),datetime.timedelta(hours=8))
 
     def test_absolute_cutoff_with_five_minute_retries_including_1630(self):
@@ -42,7 +42,7 @@ class WaitTest(unittest.TestCase):
         self.assertIsNone(m.wait_until_ready(attempt, start=0, deadline=3300, now=lambda: clock[0], sleep=lambda _: None))
         self.assertEqual(calls, [1])
 
-    def exercise(self, *, research=True, supplements=False, prior_originals=True, missing_bound=False, other_raw=False, transient_drift=False, hour=15, minute=35, air_date='2026-10-30', slot='fri', transport_error=False, episode='ep68', drift=False):
+    def exercise(self, *, research=True, supplements=False, prior_originals=True, missing_bound=False, other_raw=False, transient_drift=False, changed_source=False, late_first=False, hour=15, minute=35, air_date='2026-10-30', slot='fri', transport_error=False, episode='ep68', drift=False):
         """Real local builder behind a fake readonly collector; never contacts Bridge or Drive."""
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
             root = Path(directory); methods = root / 'methods'; methods.mkdir()
@@ -84,9 +84,9 @@ class WaitTest(unittest.TestCase):
             def runner(command, **kwargs):
                 if command[1].endswith('read-drive-formal-inputs.mjs'):
                     reads.append(clock[0])
-                    if transient_drift and len(reads)==1:
+                    if (transient_drift or changed_source) and len(reads)==1:
                         target=Path(command[command.index('--out')+1])
-                        target.with_name(target.stem+'-error.json').write_text(json.dumps({'stage':'batch-1','closedObserved':True,'exitCode':1,'transient_source_drift':'SOURCE_ABSENT_ANCHOR_CHANGED: ep68/cowork/brief.research.json'}))
+                        target.with_name(target.stem+'-error.json').write_text(json.dumps({'stage':'batch-1','closedObserved':True,'exitCode':1,'transient_source_drift':('SOURCE_CHANGED_DURING_READ: ep68/cowork/brief.research.json' if changed_source else 'SOURCE_ABSENT_ANCHOR_CHANGED: ep68/cowork/brief.research.json')}))
                         return subprocess.CompletedProcess(command,1,b'',b'FORMAL_READER_FAILED')
                     if transport_error: return subprocess.CompletedProcess(command, 2, b'', b'fixture transport failure')
                     current = json.loads(json.dumps(snapshot))
@@ -96,6 +96,7 @@ class WaitTest(unittest.TestCase):
                     return subprocess.CompletedProcess(command, 0, b'fixture read only', b'')
                 return subprocess.run(command, **kwargs)
             args = ['--bridge-exec', str(root / 'unused-bridge'), '--root', str(root / 'runs'), '--method-root', str(methods), '--episode', episode, '--air-date', air_date, '--slot', slot]
+            if late_first: args.append('--late-first')
             rc = m.main(args, wall_now=datetime.datetime.fromisoformat(air_date).replace(hour=hour, minute=minute, tzinfo=m.TAIPEI), now=lambda: clock[0], sleep=lambda t: clock.__setitem__(0, clock[0] + t), runner=runner)
             run = next(p for p in (root / 'runs').iterdir() if p.is_dir())
             pointer = json.loads((run / ('ready.json' if rc == 0 else 'stopped.json')).read_text())
@@ -118,13 +119,14 @@ class WaitTest(unittest.TestCase):
 
     def test_friday_no_research_ships_available_prior_originals_with_gap(self):
         rc, pointer, reads, manifests = self.exercise(research=False)
-        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 1, 1))
+        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 5, 1))
+        self.assertEqual(reads,list(range(0,1500,300)))
         self.assertTrue(pointer['core_gaps'])
 
     def test_friday_missing_prior_originals_ships_bound_research_with_gap(self):
         rc, pointer, reads, manifests = self.exercise(prior_originals=False)
-        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 1, 1))
-        self.assertEqual(reads, [0])
+        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 5, 1))
+        self.assertEqual(reads, list(range(0,1500,300)))
         self.assertTrue(any('ep66/published-calls.json' in gap for gap in pointer['core_gaps']))
 
     def test_wednesday_main_1535_reads_twelve_times_and_stops_at_1630(self):
@@ -135,22 +137,33 @@ class WaitTest(unittest.TestCase):
 
     def test_wednesday_with_other_originals_still_waits_for_research_until_1630(self):
         rc,pointer,reads,manifests=self.exercise(research=False,other_raw=True,slot='wed',air_date='2026-11-04')
-        self.assertEqual((rc,pointer['status'],len(reads),manifests),(0,'READY_PARTIAL',11,1))
+        self.assertEqual((rc,pointer['status'],len(reads),manifests),(3,'STOPPED',11,0))
         self.assertEqual(reads,list(range(0,3300,300)))
         self.assertFalse(pointer['core_ready'])
-        self.assertIn('missing producer brief',pointer['note'])
+        self.assertIn('missing producer brief',' '.join(pointer['core_gaps']))
 
     def test_closed_absent_brief_drift_retries_on_next_tick_without_resetting_deadline(self):
         rc,pointer,reads,manifests=self.exercise(transient_drift=True)
         self.assertEqual((rc,pointer['status'],reads,manifests),(0,'READY_PARTIAL',[0,300],1))
 
+    def test_friday_changed_source_retries_and_note_uses_snapshot_time(self):
+        rc,pointer,reads,manifests=self.exercise(changed_source=True)
+        self.assertEqual((rc,reads,manifests),(0,[0,300],1))
+        self.assertIn('2026-10-30(Fri) 19:00:00 Asia/Taipei',pointer['note'])
+        self.assertNotIn('15:20 Asia/Taipei',pointer['note'])
+
+    def test_late_first_collects_at_1840_with_feed_one_identity(self):
+        rc,pointer,reads,manifests=self.exercise(late_first=True,hour=18,minute=40)
+        self.assertEqual((rc,reads,manifests,pointer['feed_number']),(0,[0],1,1))
+
     def test_all_present_returns_ready(self):
         rc, pointer, reads, manifests = self.exercise(supplements=True)
         self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY', 1, 1))
 
-    def test_partial_research_immediately_warns_and_emits_packet(self):
+    def test_partial_research_waits_to_1600_then_warns_and_emits_packet(self):
         rc, pointer, reads, manifests = self.exercise(missing_bound=True)
-        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 1, 1))
+        self.assertEqual((rc, pointer['status'], len(reads), manifests), (0, 'READY_PARTIAL', 5, 1))
+        self.assertEqual(reads,list(range(0,1500,300)))
         self.assertFalse(pointer['core_ready']); self.assertIn('研究原件齊備=false', pointer['note'])
         self.assertIn('data/raw/missing.txt', pointer['note'])
 
@@ -180,10 +193,34 @@ class WaitTest(unittest.TestCase):
             args=['--bridge-exec',str(root/'bridge.mjs'),'--root',str(root/'runs'),'--method-root',str(root/'methods'),
                   '--episode','auto','--air-date','2026-11-06','--slot','fri']
             with contextlib.redirect_stdout(io.StringIO()),self.assertRaisesRegex(SystemExit,'READINESS_COMMAND_TIMEOUT'):
-                m.main(args,wall_now=datetime.datetime(2026,11,6,16,29,50,tzinfo=m.TAIPEI),
+                m.main(args,wall_now=datetime.datetime(2026,11,6,15,59,50,tzinfo=m.TAIPEI),
                        now=lambda:clock[0],sleep=lambda t:clock.__setitem__(0,clock[0]+t),runner=runner)
             self.assertEqual(timeouts,[10]);self.assertEqual(clock[0],10)
             self.assertFalse(list((root/'runs').glob('*/*-snapshot.json')))
+
+    def test_friday_source_drift_retries_to_1600_without_moving_cutoff_or_publishing_unstable_bytes(self):
+        for closed in [False, True]:
+            with self.subTest(closed=closed), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);clock=[0];reads=[]
+                def runner(command,**kwargs):
+                    reads.append(clock[0]);target=Path(command[command.index('--out')+1])
+                    target.with_name(target.stem+'-error.json').write_text(json.dumps({'stage':'verify','closedObserved':closed,
+                        'exitCode':1,'transient_source_drift':'SOURCE_CHANGED_DURING_READ: ep70/cowork/brief.research.json'}))
+                    return subprocess.CompletedProcess(command,1,b'',b'FORMAL_READER_FAILED')
+                args=['--bridge-exec',str(root/'bridge'),'--root',str(root/'runs'),'--method-root',str(root/'methods'),
+                    '--episode','auto','--air-date','2026-11-06','--slot','fri']
+                def execute():return m.main(args,wall_now=datetime.datetime(2026,11,6,15,35,tzinfo=m.TAIPEI),
+                    now=lambda:clock[0],sleep=lambda t:clock.__setitem__(0,clock[0]+t),runner=runner)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    if closed:self.assertEqual(execute(),3)
+                    else:
+                        with self.assertRaisesRegex(SystemExit,'READINESS_ERROR_STOP'):execute()
+                self.assertEqual(reads,list(range(0,1500,300)) if closed else [0])
+                self.assertEqual(clock[0],1500 if closed else 0)
+                self.assertFalse(list(root.rglob('upload-manifest.json')))
+                stopped=json.loads(next(root.glob('runs/*.STOPPED.json')).read_bytes())
+                self.assertEqual(stopped['status'],'STOPPED')
+                if closed:self.assertIn('16:00',stopped['reason'])
 
     def test_only_isolated_plan_upstream_error_can_wait_without_creating_snapshot(self):
         for stage in ['plan','batch-1']:
@@ -200,7 +237,7 @@ class WaitTest(unittest.TestCase):
                     return m.main(args,wall_now=datetime.datetime(2026,11,6,15,35,tzinfo=m.TAIPEI),
                                   now=lambda:clock[0],sleep=lambda t:clock.__setitem__(0,clock[0]+t),runner=runner)
                 with contextlib.redirect_stdout(io.StringIO()):
-                    if stage=='plan':self.assertEqual(execute(),3);self.assertEqual(reads,list(range(0,3300,300)))
+                    if stage=='plan':self.assertEqual(execute(),3);self.assertEqual(reads,list(range(0,1500,300)))
                     else:
                         with self.assertRaisesRegex(SystemExit,'READINESS_ERROR_STOP'):execute()
                 self.assertFalse(list((root/'runs').glob('*/*-snapshot.json')))

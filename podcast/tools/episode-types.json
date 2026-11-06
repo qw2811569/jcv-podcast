@@ -27,6 +27,7 @@
       "fixed_units": [
         {
           "id": "market_weekly",
+          "min_body_length": 8,
           "label": "大盤週報",
           "heading_any_of": [
             "大盤週報"
@@ -35,6 +36,7 @@
         },
         {
           "id": "sector_board",
+          "min_body_length": 8,
           "label": "本週族群榜",
           "heading_any_of": [
             "本週族群榜"
@@ -43,6 +45,7 @@
         },
         {
           "id": "tracking_deep_dive",
+          "min_body_length": 8,
           "label": "追蹤清單深度對帳",
           "heading_any_of": [
             "追蹤清單",
@@ -52,6 +55,7 @@
         },
         {
           "id": "weekly_scorecard",
+          "min_body_length": 8,
           "label": "每週對帳單",
           "heading_any_of": [
             "每週對帳單"
@@ -60,6 +64,8 @@
         },
         {
           "id": "holdings",
+          "min_body_length": 4,
+          "heading_none_of": ["外資", "投信", "法人"],
           "label": "持倉",
           "heading_any_of": [
             "持倉"
@@ -112,6 +118,7 @@
       "fixed_units": [
         {
           "id": "market_weekly",
+          "min_body_length": 8,
           "label": "大盤週報",
           "heading_any_of": [
             "大盤週報"
@@ -120,6 +127,7 @@
         },
         {
           "id": "reveal",
+          "min_body_length": 8,
           "label": "上週下週族群表態開獎",
           "heading_any_of": [
             "開獎"
@@ -131,6 +139,7 @@
         },
         {
           "id": "weekly_event_review",
+          "min_body_length": 8,
           "label": "大小事後來呢",
           "heading_any_of": [
             "大小事後來呢",
@@ -153,6 +162,7 @@
         },
         {
           "id": "weekly_taiwan_watch",
+          "min_body_length": 8,
           "label": "每週台股大小事",
           "heading_any_of": [
             "每週台股大小事"
@@ -180,6 +190,7 @@
         },
         {
           "id": "outlook",
+          "min_body_length": 8,
           "label": "下週族群表態",
           "heading_any_of": [
             "下週族群表態",
@@ -194,6 +205,8 @@
         },
         {
           "id": "holdings",
+          "min_body_length": 4,
+          "heading_none_of": ["外資", "投信", "法人"],
           "label": "持倉",
           "heading_any_of": [
             "持倉"

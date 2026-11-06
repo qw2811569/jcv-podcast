@@ -173,7 +173,8 @@ function validateType(type, key) {
     if (!Array.isArray(type.fixed_units) || !type.fixed_units.length) fail(`${label}.fixed_units 必須是非空陣列`)
     const fixedIds = new Set()
     for (const unit of type.fixed_units) {
-      closedObject(unit, `${label}.fixed_units`, { required: ['id', 'label', 'heading_any_of', 'paragraph_all_of'], allowed: ['id', 'label', 'heading_any_of', 'paragraph_all_of', 'heading_none_of', 'paragraph_heading_any_of'] })
+      closedObject(unit, `${label}.fixed_units`, { required: ['id', 'label', 'heading_any_of', 'paragraph_all_of'], allowed: ['id', 'label', 'heading_any_of', 'paragraph_all_of', 'heading_none_of', 'paragraph_heading_any_of', 'min_body_length'] })
+      if (unit.min_body_length !== undefined && (!Number.isSafeInteger(unit.min_body_length) || unit.min_body_length < 1)) fail('fixed unit min_body_length 必須是正整數')
       nonEmptyString(unit.id, 'fixed unit id')
       nonEmptyString(unit.label, 'fixed unit label')
       if (fixedIds.has(unit.id)) fail('fixed unit id 不得重複')

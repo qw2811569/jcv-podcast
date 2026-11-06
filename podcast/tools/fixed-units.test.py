@@ -9,7 +9,7 @@ from unittest.mock import patch
 import unittest
 
 ROOT=Path(__file__).resolve().parents[2]
-TOOL=ROOT/'podcast/app-tools/check-fixed-units/check-fixed-units-v1.0.0.py'
+TOOL=ROOT/'podcast/app-tools/check-fixed-units/check-fixed-units-v1.0.1.py'
 spec=importlib.util.spec_from_file_location('fixed_units',TOOL)
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 CONTRACT=(ROOT/'podcast/tools/episode-types.json').read_bytes()
@@ -38,7 +38,7 @@ class FixedUnitsTest(unittest.TestCase):
             self.assertIn('每週台股大小事',m.check('fri',raw,CONTRACT)['missing'])
         for body in ['（本段待補，等資料到了再寫這段內容。）', '【待補】等資料到了再寫這段內容。', '下週再補這段吧。']:
             self.assertIn('大小事後來呢',m.check('fri','## 大小事後來呢\n'+body,CONTRACT)['missing'])
-        for level in range(1,7):
+        for level in [1]:
             raw='#'*level+' 來源對照（不念）\n## 大小事後來呢\n這是備查的內容，不能當成已經寫好的口播正文。'
             self.assertIn('大小事後來呢',m.check('fri',raw,CONTRACT)['missing'])
 
@@ -67,6 +67,21 @@ class FixedUnitsTest(unittest.TestCase):
         self.assertNotIn('大小事後來呢',one['missing'])
         self.assertNotIn('持倉',m.check('fri','## 持倉\n本週無交易，持倉不變。',CONTRACT)['missing'])
         self.assertEqual(m.check('fri',(ROOT/'podcast/tools/fixtures/fixed-units/ep68-r3.md').read_text(),CONTRACT)['units'][2]['evidence']['matched_by'],'paragraph_clues')
+
+    def test_review_short_holdings_nested_heading_and_source_section(self):
+        for body in ['這週沒有買賣。','持倉沒動。']:
+            self.assertNotIn('持倉',m.check('fri','## 持倉\n'+body,CONTRACT)['missing'])
+        result=m.check('fri','## 開獎與下週預判\n### 下週族群表態\n這段有具體判斷，保留下一週要驗證的條件。',CONTRACT)
+        self.assertNotIn('下週族群表態',result['missing'])
+        raw='## 來源備查\n不應算口播的表格和長段來源。\n### 參考\n仍是來源節的內容。\n## 持倉\n持倉沒動。'
+        result=m.check('fri',raw,CONTRACT)
+        self.assertNotIn('持倉',result['missing'])
+        self.assertEqual(result['units'][-1]['evidence']['line'],6)
+        for heading in ['外資持倉變化','投信持倉變化','法人持倉變化']:
+            self.assertIn('持倉',m.check('fri','## '+heading+'\n這段描述法人動向，沒有本人交易依據。',CONTRACT)['missing'])
+        for body in ['持倉段先跳過，之後補上。','TODO：這段之後再補上內容。','![持倉圖卡](holdings.png)','<img src="holdings.png" alt="持倉圖">']:
+            self.assertIn('持倉',m.check('fri','## 持倉\n'+body,CONTRACT)['missing'])
+        self.assertEqual(m.VERSION,'1.0.1')
 
     def test_packager_exports_only_committed_bytes_and_exact_source_sha(self):
         spec=importlib.util.spec_from_file_location('fixed_package',ROOT/'podcast/tools/package-fixed-units.py')

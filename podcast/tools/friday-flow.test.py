@@ -34,7 +34,7 @@ class FridayFlow(unittest.TestCase):
             self.assertEqual(cycle.feed_number_for(now.astimezone(dt.timezone.utc)),n)
             self.assertIsNone(cycle.slot_for(now,{day+':fri:'+str(n)}))
         self.assertIsNone(cycle.slot_for(clock(day,18,40).astimezone(dt.timezone.utc)+dt.timedelta(days=1)))
-        self.assertEqual(wait.slot_window(day,'fri',1),(clock(day,15,35),clock(day,16,30)))
+        self.assertEqual(wait.slot_window(day,'fri',1),(clock(day,15,35),clock(day,16,0)))
         self.assertEqual(wait.slot_window(day,'fri',2),(clock(day,18,40),clock(day,19,35)))
         self.assertEqual(wait.slot_window('2026-11-11','wed'),(clock('2026-11-11',15,35),clock('2026-11-11',16,30)))
 
@@ -55,14 +55,55 @@ class FridayFlow(unittest.TestCase):
                 self.assertEqual(len(calls),2)
                 self.assertEqual(calls[1],{'feed_number':2,'previous_manifest':'/bound/first-manifest.json','expected_episode':'ep72'})
                 self.assertEqual(len(list(root.glob('2026-11-13-fri-*.json'))),2)
-        for status in [None,'STOPPED','UPLOAD_INTENT_UNKNOWN']:
-            with tempfile.TemporaryDirectory() as tmp:
-                root=Path(tmp)
-                if status:(root/'2026-11-13-fri-1.json').write_text(json.dumps({'status':status}))
-                with patch.object(cycle,'preflight_upload',side_effect=AssertionError('no upload')):
-                    result=cycle.execute_slot(clock('2026-11-13',18,40),root,lambda *a,**k:self.fail('no prepare'),lambda r:self.fail('no uploader'))
-                self.assertEqual(result['status'],'STOPPED')
-                self.assertIn('FIRST_FEED_DONE_REQUIRED',result['reason'])
+        for stage in [None, 'prepare', 'method_preflight', 'upload', 'unknown']:
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);calls=[]
+                file=root/'2026-11-13-fri-1.json'
+                if stage:
+                    file.write_text(json.dumps({'status':'UPLOAD_INTENT_UNKNOWN' if stage=='unknown' else 'STOPPED',
+                        'date':'2026-11-13','slot':'fri','feed_number':1,'stage':stage}))
+                original=file.read_bytes() if file.exists() else None
+                def prepare(*a,**kw):
+                    calls.append(kw);return {'status':'READY_PARTIAL','episode':'ep72'}
+                with patch.object(cycle,'preflight_upload',side_effect=lambda r:r):
+                    result=cycle.execute_slot(clock('2026-11-13',18,40),root,prepare,lambda r:{'status':'DONE','episode':'ep72'})
+                if stage in [None,'prepare','method_preflight']:
+                    self.assertEqual(result['status'],'DONE')
+                    self.assertEqual(result['feed_number'],1)
+                    self.assertTrue(result['fallback_first'])
+                    self.assertEqual(calls,[{'feed_number':1,'attempt_key':'2026-11-13-fri-2-first'}])
+                    self.assertEqual(cycle.execute_slot(clock('2026-11-13',18,45),root,None,None)['status'],'ALREADY_DONE')
+                else:
+                    self.assertEqual(result['status'],'STOPPED')
+                    self.assertIn('FIRST_FEED_UPLOAD_UNKNOWN',result['reason'])
+                    self.assertEqual(calls,[])
+                self.assertEqual(file.read_bytes() if file.exists() else None,original)
+
+    def test_friday_stop_alert_records_named_coordination_and_uses_existing_notification(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);coord=root/'coordination.md';calls=[]
+            def runner(command,**kw):
+                calls.append(command)
+                return subprocess.CompletedProcess(command,0,'{"action":"notified"}','')
+            for stage in ['prepare','method_preflight','upload']:
+                stopped={'status':'STOPPED','date':'2026-11-13','slot':'fri','feed_number':1,
+                    'stage':stage,'reason':'fixture '+stage,'preparation':{'episode':'ep72'}}
+                result=cycle.alert_friday_stop(stopped,coordination=coord,notification_root=root,runner=runner)
+                self.assertEqual(result['coordination'],'APPENDED')
+                self.assertEqual(result['notification']['action'],'notified')
+                self.assertIn('ep72 2026-11-13-fri-1 stage='+stage,coord.read_text())
+                self.assertIn('sendOpsAlert',calls[-1][3])
+            self.assertEqual(len(calls),3)
+            self.assertIsNone(cycle.alert_friday_stop(dict(stopped,slot='wed'),coordination=coord,runner=runner))
+            self.assertIsNone(cycle.alert_friday_stop(dict(stopped,status='DONE'),coordination=coord,runner=runner))
+            # Actual existing notification code: absent dev channel is reported and sends nothing.
+            result=cycle.alert_friday_stop(stopped,coordination=coord,notification_root=root)
+            self.assertEqual(result['notification']['action'],'no_channel')
+            def failed(*a,**kw):raise subprocess.TimeoutExpired('fixture',30)
+            result=cycle.alert_friday_stop(stopped,coordination=coord,notification_root=root,runner=failed)
+            self.assertEqual(result['notification_error'],'TimeoutExpired')
+            self.assertEqual(stopped['status'],'STOPPED')
 
     def test_second_stage_episode_drift_and_legacy_unknown_are_stopped(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -150,19 +191,19 @@ class FridayFlow(unittest.TestCase):
         replay=load('friday_recovery_replay',TOOLS/'drive-agent-route.test.py')
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);ready,receipt,_=replay.external_replay(root,episode='ep70',date='2026-11-06',slot='fri')
-            for number in [1,2]:
-                state=root/('state'+str(number));state.mkdir();key='2026-11-06-fri-'+str(number)
+            for number, fallback in [(1,False),(2,False),(2,True)]:
+                state=root/('state'+str(number)+str(fallback));state.mkdir();key='2026-11-06-fri-'+str(number)
                 # This seam exercises recovery key admission; stage identity remains in the bound preparation/receipt.
-                file=state/(key+'.json');file.write_text(json.dumps({'status':'UPLOAD_INTENT_UNKNOWN','date':'2026-11-06','slot':'fri','feed_number':number,'preparation':ready}))
+                file=state/(key+'.json');file.write_text(json.dumps({'status':'UPLOAD_INTENT_UNKNOWN','date':'2026-11-06','slot':'fri','feed_number':1 if fallback else number,'fallback_first':fallback,'preparation':ready}))
                 readback=root/'receipt.json';readback.write_text(json.dumps(receipt))
-                if number==2:
+                if number==2 and not fallback:
                     with self.assertRaisesRegex(ValueError,'RECOVERY_STAGE_IDENTITY_MISMATCH'):
                         cycle.recover_readback(state,key,readback,mirror.digest(readback.read_bytes()))
                     self.assertEqual(json.loads(file.read_bytes())['status'],'UPLOAD_INTENT_UNKNOWN')
                 else:
                     result=cycle.recover_readback(state,key,readback,mirror.digest(readback.read_bytes()))
                     self.assertEqual(result['status'],'DONE')
-                    self.assertEqual(json.loads(file.read_bytes())['feed_number'],number)
+                    self.assertEqual(json.loads(file.read_bytes())['feed_number'],1 if fallback else number)
 
     def test_mirror_tracks_both_feed_windows(self):
         for h,m,expected in [(15,34,'2026-11-11T15:35:00+08:00'),(15,35,'2026-11-13T15:35:00+08:00'),(18,39,'2026-11-13T15:35:00+08:00'),(18,40,'2026-11-13T18:40:00+08:00')]:

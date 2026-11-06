@@ -140,3 +140,33 @@ test('a brief appearing after an absence-pinned plan yields only a closed named 
     assert.equal(failure.closedObserved, true)
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 })
+
+test('Wednesday requires the brief anchor; Friday source drift requires exact closed error evidence', () => {
+  for (const slot of ['wed', 'fri']) for (const closed of [false, true]) for (const prefix of ['', 'prefix ']) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-source-stable-'))
+    try {
+      const target = path.join(dir, 'snapshot.json')
+      const gap = 'SOURCE_CHANGED_DURING_READ: ep69/cowork/brief.research.json'
+      const run = (_bin, [_heap, _operator, output]) => {
+        fs.writeFileSync(output + '.json', `${prefix}ValueError: ${gap}\r\n`)
+        fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: 1, closedObserved: closed }))
+        return { status: 0 }
+      }
+      assert.throws(() => collectFormal({ bridgeExec: 'operator.mjs', target, request: { slot }, run }), /FORMAL_READER_FAILED/u)
+      const failure = JSON.parse(fs.readFileSync(path.join(dir, 'snapshot-error.json')))
+      assert.equal(failure.transient_source_drift, slot === 'fri' && closed && !prefix ? gap : null)
+      assert.equal(fs.existsSync(target), false)
+    } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-wed-anchor-'))
+  try {
+    const target = path.join(dir, 'snapshot.json')
+    const run = (_bin, [_heap, _operator, output]) => {
+      fs.writeFileSync(output + '.json', JSON.stringify({ episode: 'ep69', files: [row('episode-registry.json', Buffer.from('{}'))], identity }))
+      fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: 0, closedObserved: true }))
+      return { status: 0 }
+    }
+    assert.throws(() => collectFormal({ bridgeExec: 'operator.mjs', target, request: { slot: 'wed' }, run }), /SOURCE_BATCH_ANCHOR_MISSING/u)
+    assert.equal(fs.existsSync(target), false)
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+})

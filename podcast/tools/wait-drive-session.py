@@ -11,7 +11,7 @@ TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 def slot_window(air_date, slot, feed_number=1):
     if slot not in ('wed', 'fri') or feed_number not in (1, 2) or (slot == 'wed' and feed_number != 1):
         raise ValueError('INVALID_FEED_SLOT')
-    start, cutoff = ('18:40:00', '19:35:00') if feed_number == 2 else (('15:35:00', '16:30:00') if slot == 'wed' else ('15:35:00', '16:30:00'))
+    start, cutoff = ('18:40:00', '19:35:00') if feed_number == 2 else (('15:35:00', '16:30:00') if slot == 'wed' else ('15:35:00', '16:00:00'))
     return tuple(datetime.datetime.fromisoformat(air_date + 'T' + value).replace(tzinfo=TAIPEI) for value in (start, cutoff))
 
 
@@ -43,13 +43,16 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
     parser.add_argument('--slot', choices=['wed', 'fri'], required=True)
     parser.add_argument('--feed-number', type=int, choices=[1, 2], default=1)
     parser.add_argument('--previous-manifest', type=Path)
+    parser.add_argument('--late-first', action='store_true', help='18:40 recovery before any first upload intent')
     args = parser.parse_args(argv)
     if (args.feed_number == 2) != bool(args.previous_manifest) or (args.slot == 'wed' and args.feed_number != 1):
         parser.error('second Friday feed requires first manifest; Wednesday has one feed')
     current = wall_now or datetime.datetime.now(TAIPEI)
     if current.astimezone(TAIPEI).date().isoformat() != args.air_date:
         raise SystemExit('NOT_TARGET_TAIPEI_DAY')
-    start_at, cutoff = slot_window(args.air_date, args.slot, args.feed_number)
+    if args.late_first and (args.slot != 'fri' or args.feed_number != 1):
+        parser.error('late first is Friday feed 1 only')
+    start_at, cutoff = slot_window(args.air_date, args.slot, 2 if args.late_first else args.feed_number)
     cutoff_time = cutoff.strftime('%H:%M:%S')
     clock = now()
     start = clock + (start_at - current).total_seconds()
@@ -148,6 +151,13 @@ def main(argv=None, *, wall_now=None, now=time.monotonic, sleep=time.sleep, runn
                             and (expected=='auto' or drift_path.startswith(expected+'/'))):
                         last.update(status='WAITING_SOURCE_STABLE',source_gap=drift,collector_exit=1)
                         print(json.dumps({'attempt':number,**last}),flush=True)
+                        return None
+                    if (args.slot == 'fri' and error_file.is_file() and not snapshot.exists()
+                            and receipt.get('closedObserved') is True and receipt.get('exitCode') == 1
+                            and re.fullmatch(r'(?:plan|batch-[1-9][0-9]*|verify)', str(receipt.get('stage')))
+                            and isinstance(drift, str) and re.fullmatch(r'SOURCE_CHANGED_DURING_READ: [^\r\n]+', drift)):
+                        last.update(status='WAITING_SOURCE_STABLE', source_gap=drift, collector_exit=1)
+                        print(json.dumps({'attempt': number, **last}), flush=True)
                         return None
                     if direct or remote:
                         last.update(status='WAITING_UPSTREAM', upstream_gap=gap, collector_exit=3)

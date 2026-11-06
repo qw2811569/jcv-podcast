@@ -167,13 +167,21 @@ def feed_number_for(now):
 
 
 def first_feed(state_root, date):
-    """A supplement consumes a verified first delivery; absence/unknown never restarts it."""
+    """Only a proved pre-upload stop or absence permits a late first delivery."""
     state = Path(state_root) / (date + '-fri-1.json')
-    if state.is_symlink() or not state.is_file():
-        raise ValueError('FIRST_FEED_DONE_REQUIRED')
+    if state.is_symlink():
+        raise ValueError('FIRST_FEED_STATE_UNSAFE')
+    if not state.exists():
+        return None, None
+    if not state.is_file():
+        raise ValueError('FIRST_FEED_STATE_UNSAFE')
     first = json.loads(state.read_bytes())
-    if first.get('status') != 'DONE' or first.get('date') != date or first.get('slot') != 'fri' or first.get('feed_number') != 1:
-        raise ValueError('FIRST_FEED_DONE_REQUIRED')
+    if first.get('date') != date or first.get('slot') != 'fri' or first.get('feed_number') != 1:
+        raise ValueError('FIRST_FEED_IDENTITY_INVALID')
+    if first.get('status') == 'STOPPED' and first.get('stage') in {'prepare', 'method_preflight'} and 'upload' not in first:
+        return None, None
+    if first.get('status') != 'DONE':
+        raise ValueError('FIRST_FEED_UPLOAD_UNKNOWN_REQUIRES_READBACK')
     ready = first['preparation']
     verify_upload_receipt(ready, first['upload'])
     final = Path(first['upload']['final_manifest_path'])
@@ -685,6 +693,9 @@ def execute_slot(now, state_root, prepare, upload):
         if number == 1:
             return prepare(date, kind, feed_number=1)
         episode, manifest = first_feed(state_root, date)
+        if episode is None:
+            identity.update(feed_number=1, fallback_first=True)
+            return prepare(date, kind, feed_number=1, attempt_key=key + '-first')
         result = prepare(date, kind, feed_number=2, previous_manifest=manifest, expected_episode=episode)
         if result.get('episode') != episode:
             raise ValueError('SECOND_FEED_EPISODE_CHANGED')
@@ -786,7 +797,7 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
             raise ValueError('RECOVERY_BOUND_PREPARATION_REQUIRED')
         staged = re.fullmatch(r'(\d{4}-\d{2}-\d{2})-fri-([12])', key)
         if staged:
-            number = int(staged[2])
+            number = 1 if staged[2] == '2' and previous.get('fallback_first') is True else int(staged[2])
             prepared = previous['preparation']
             manifest = json.loads(Path(prepared['manifest']).read_bytes())
             if previous.get('date') != staged[1] or previous.get('slot') != 'fri' or previous.get('feed_number') != number or manifest.get('feed_number') != number:
@@ -954,6 +965,39 @@ def require_development_host():
                 raise ValueError('DEVELOPMENT_HOST_REQUIRED')
 
 
+def alert_friday_stop(result, *, coordination=Path('/home/chenkuichen/app/test/.tmp/session-coordination.md'),
+                      notification_root=Path('/home/chenkuichen/app/jcv-podcast/podcast'), runner=subprocess.run):
+    if result.get('slot') != 'fri' or result.get('status') not in {'STOPPED', 'ALREADY_STOPPED'}:
+        return None
+    stopped = result.get('previous', result)
+    reason = stopped.get('reason', 'UNKNOWN_STOP_REASON')
+    episode = (stopped.get('preparation') or {}).get('episode', 'unknown')
+    key = f"{result['date']}-fri-{result.get('feed_number', '?')}"
+    body = f"{episode} {key} stage={stopped.get('stage', 'unknown')} reason={reason}"
+    # One line per observation; preserve the original terminal state and failed notification evidence.
+    line = ' '.join(body.splitlines())
+    receipt = {'status': 'FRIDAY_FEED_STOPPED', 'key': key, 'reason': reason}
+    try:
+        with coordination.open('a') as output:
+            output.write('podcast:drive-feed STOPPED ' + line + '\n')
+            output.flush(); os.fsync(output.fileno())
+        receipt['coordination'] = 'APPENDED'
+    except OSError as error:
+        receipt['coordination_error'] = type(error).__name__
+    module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
+    script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
+              'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
+              'title:"週五放料 STOPPED",body:process.argv[2]})))')
+    try:
+        sent = runner([NODE, '--input-type=module', '-e', script, str(notification_root), line],
+                      capture_output=True, text=True, timeout=30, check=True)
+        receipt['notification'] = json.loads(sent.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        receipt['notification_error'] = type(error).__name__
+    print(json.dumps(receipt, ensure_ascii=False), file=sys.stderr)
+    return receipt
+
+
 def main(argv=None):
     repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
@@ -1030,12 +1074,14 @@ def main(argv=None):
         replay_run.mkdir(exist_ok=True)
         replay['run'] = str(replay_run)
 
-    def prepare(date, slot, feed_number=1, previous_manifest=None, expected_episode=None):
-        run = args.run_root / (f'{date}-{slot}' + (f'-{feed_number}' if slot == 'fri' else ''))
+    def prepare(date, slot, feed_number=1, previous_manifest=None, expected_episode=None, attempt_key=None):
+        run = args.run_root / (attempt_key or (f'{date}-{slot}' + (f'-{feed_number}' if slot == 'fri' else '')))
         run.mkdir(parents=True, exist_ok=True)
         command = ['python3', str(repo / 'podcast/tools/wait-drive-session.py'),
                    '--bridge-exec', str(bridge), '--root', str(run),
                    '--method-root', str(repo / 'podcast'), '--episode', expected_episode or 'auto', '--air-date', date, '--slot', slot, '--feed-number', str(feed_number)]
+        if attempt_key:
+            command.append('--late-first')
         if previous_manifest:
             command += ['--previous-manifest', previous_manifest]
         result = subprocess.run(command, capture_output=True, text=True, timeout=5700)
@@ -1115,6 +1161,7 @@ google_drive.list_folder 只有 url/top_k，沒有 cursor，不得捏造 page_to
 
     result = (execute_replay(now, args.state_root, replay, upload) if replay else
               execute_slot(now, args.state_root, prepare, upload))
+    alert_friday_stop(result)
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'MARKET_CLOSED'} else 3
 

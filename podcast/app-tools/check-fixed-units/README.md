@@ -1,4 +1,4 @@
-# 固定單元核對工具 1.0.0
+# 固定單元核對工具 1.0.1
 
 用途：交稿前在 app 容器檢查 `broadcast-script.md`，當場列出每個固定單元的正文位置與具名缺段警告。只用 Python 標準函式庫，沒有 requirements.txt；不連網、不讀密鑰、不寫 Drive／Notion。
 
@@ -12,7 +12,7 @@ app 將整包下載到同一目錄，核 SHA 後執行：
 
 ```sh
 sha256sum -c SHA256SUMS
-python3 -I check-fixed-units-v1.0.0.py --slot fri --contract episode-types.json broadcast-script.md > fixed-units.json
+python3 -I check-fixed-units-v1.0.1.py --slot fri --contract episode-types.json broadcast-script.md > fixed-units.json
 ```
 
 週三改 `--slot wed`。輸出 JSON 的 `units` 逐項列 `present`、原句與行號；`missing`、`warnings` 是需先告知本人的單元。exit 0＝均找到對應正文，1＝有缺段警告，2＝用法／輸入錯誤。結果可隨候選稿留在 app 容器，candidate-review 引用對應原句與缺口，不把 exit 0 稱作可錄或 PASS。

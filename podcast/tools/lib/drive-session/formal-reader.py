@@ -142,13 +142,13 @@ def collect(request):
     # Reserve the research budget for bound core originals and selected transcripts first.
     # Supplement globs and context references may only use the remaining capacity.
     research_brief = f'{episode}/cowork/brief.research.json'
-    add(research_brief, required=(root / research_brief).exists())
+    add(research_brief, required=entry['slot_type'] == 'wed' or (root / research_brief).exists())
     brief = json.loads(collected_raw(research_brief)) if any(row['path'] == research_brief for row in files) else {}
     for ref in brief.get('required_inputs', []):
         relative = ref.get('path')
         if isinstance(relative, str) and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')) \
                 and not (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
-            add(relative, expected=ref, required=(root / relative).exists())
+            add(relative, expected=ref, required=entry['slot_type'] == 'wed' or (root / relative).exists())
     # Only the selected actual transcript may stand for a previous episode.
     previous = entry.get('previous_published_episode')
     for _ in range(2):

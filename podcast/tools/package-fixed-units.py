@@ -8,7 +8,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {
-    'check-fixed-units-v1.0.0.py': 'podcast/app-tools/check-fixed-units/check-fixed-units-v1.0.0.py',
+    'check-fixed-units-v1.0.1.py': 'podcast/app-tools/check-fixed-units/check-fixed-units-v1.0.1.py',
     'README.md': 'podcast/app-tools/check-fixed-units/README.md',
     'episode-types.json': 'podcast/tools/episode-types.json',
 }
@@ -23,7 +23,7 @@ def package(out):
             raise ValueError('UNCOMMITTED_TOOL_SOURCE: ' + relative)
         blobs[name] = raw
     hashes = {name: hashlib.sha256(raw).hexdigest() for name, raw in blobs.items()}
-    blobs['bundle-manifest.json'] = (json.dumps({'schema':'fixed-units-bundle/v1','version':'1.0.0',
+    blobs['bundle-manifest.json'] = (json.dumps({'schema':'fixed-units-bundle/v1','version':'1.0.1',
         'source_commit':commit, 'files':[{'file_name':name,'repo_path':SOURCES[name],
         'bytes':len(blobs[name]),'sha256':digest} for name,digest in hashes.items()]},ensure_ascii=False,indent=2)+'\n').encode()
     blobs['SHA256SUMS'] = ''.join(hashlib.sha256(raw).hexdigest()+'  '+name+'\n' for name,raw in blobs.items()).encode()

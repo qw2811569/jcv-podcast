@@ -2,6 +2,22 @@
 
 本人 2026-11-06(Fri) 授權的窄票，base `release/p3-drive-flow-v3`。目標為 2026-11-11(Wed) app 可自行檢查固定單元、2026-11-13(Fri) 雙階段放料。只交分支與 draft PR；正式切換、timer 安裝與工具上 Drive 均未執行。
 
+## 第四輪現況（取代下方舊輪的時間與行為摘要）
+
+依 [Claude 七項退修](https://github.com/qw2811569/jcv-podcast/pull/118#issuecomment-6686574305)，從 `7f1024acb51ae7fa31201d26b00341af6203d80a` 窄修；本輪 exact head 仍需 Claude L3 複審，舊 head 的接受不代本輪簽核。
+
+1. 18:40 若 fri-1 缺檔，或 STOPPED 於 prepare／method_preflight 且無 upload evidence，以 fri-2 持久 key、獨立 `-first` run 作完整 feed 1，並記 `fallback_first`。保留 fri-1 原 bytes；upload／未知及身份錯誤仍停。late first readback recovery 有 feed 1 正件與 key/feed 不符負件。週五 STOPPED 寫 P1 協調檔，透過既有 `sendOpsAlert` 走已啟用通道；無通道及 timeout 個別記錄，不冒稱已通知本人。
+2. 週五首批 15:35–16:00：核心齊即交，否則五分鐘重讀，16:00 用最近完整 snapshot 交 partial，無原件停止。SOURCE_CHANGED_DURING_READ 僅 closed exact witness 可重讀；任意前綴、未 closed 及傳輸錯誤仍停。補料與 late first 沿 18:40–19:35。
+3. 週三恢復 `boundCount>0 && (coreReady||deadlineReached)`、必要 brief／required raw 與 anchor；有其他材料但缺 brief 仍停止。新增預告／行事曆缺件不改週三狀態，保留具名 gaps。正負矩陣與真 reader→wait→builder 原流程一併驗。
+4. 週五研究告警改 16:00，週三仍 16:30；還原整合測試至原 15:20，另驗 15:20、15:59 無研究截止告警，16:00 有。
+5. 新版 `check-fixed-units-v1.0.1.py` 使用 canonical 單元最短長度（持倉 4，其他 8）、末層 heading 排除、本人／法人持倉區分、佔位／圖片排除、來源節範圍跳過。舊 v1.0.0 原件保留，打包器輸出新版本。closed schema 同步允許並驗正整數門檻；method source manifest 只重新釘選已改 canonical 的 hash，三份規則 body／ledger 分帳，真漂移拒絕測試保留。
+6. START-HERE 顯示 snapshot 的實際台北日期、星期與時間；不再印排程檢查時刻。
+7. mirror／weekly service 候選還原 MemoryHigh=1G／MemoryMax=2G，移除 NODE_OPTIONS；feed 保留 3072 MiB heap 與 4G，真 WS 101 MiB 測試續驗。installer 補既有通知程式的三個必要檔。
+
+本機 `test:ci` 895/895；focused builder／reader 39、wait 21、Friday 15、原 cycle 33、原料事件／多程序 route 33、schema 20、固定單元／打包 7、安裝 1、來源驗證 28、資料 75、weekly 21、runtime 3 均通過。EP68／EP69 無誤報；EP70 仍缺兩段。runtime 465 筆 hash 無差異。開發中 schema、舊時間斷言與 line-number 失敗 log 保留在本機 round4 evidence；修正後的結果分列，不把先前失敗改成成功。
+
+開發機 evidence：`/home/chenkuichen/app/jcv-podcast/.tmp/friday-flow-20261106/round4/`。CI 依 push 後 exact head 原生結果記 PR 回覆／協調檔；本機綠不代 CI。未連正式機、未部署／merge／安裝 timer、未寫 Drive／Notion、未動 codex-p3-*。本輪 token／費用來源未提供，記 unknown。
+
 ## 來源與施工入口
 
 - [app 流程定案](https://drive.google.com/file/d/1zQ4N12xvnWNOuzywEcol6Uv-pRcjknSe/view)、[漏段原單](https://drive.google.com/file/d/1h1jDO3ZO2ZtfraIQMGjVYTNkDlEnAsX4/view)、[開發端接受回覆](https://drive.google.com/file/d/11gXfWQ0ZkKjIQ-mO0GZwAnIezL55Vh_L/view)，均本輪唯讀讀回；回覆附的金融數字未採為本票行情驗證。

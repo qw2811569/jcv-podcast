@@ -65,11 +65,17 @@ test('101 MiB initial snapshot exceeds the old limit; actual Bridge client recei
   }
 })
 
-test('feed, mirror and weekly installer templates retain 3072 MiB Node heap through env -i', () => {
+test('feed retains Bridge heap; mirror and weekly keep original memory limits', () => {
   for (const name of ['drive-feed', 'blocked-data-mirror', 'weekly-market']) {
     const source = fs.readFileSync(new URL(`../../deploy/systemd-user/jcv-podcast-${name}.service`, import.meta.url), 'utf8')
     const command = source.split('\n').find(line => line.startsWith('ExecStart='))
     const option = command.match(/\bNODE_OPTIONS=(\S+)/u)?.[1]
+    if (name !== 'drive-feed') {
+      assert.equal(option, undefined)
+      assert.match(source, /^MemoryHigh=1G$/mu)
+      assert.match(source, /^MemoryMax=2G$/mu)
+      continue
+    }
     assert.equal(option, '--max-old-space-size=3072', name)
     const heap = Number(execFileSync('/usr/bin/env', ['-i', `NODE_OPTIONS=${option}`, process.execPath, '-p', 'require("node:v8").getHeapStatistics().heap_size_limit'], { encoding: 'utf8' }))
     assert.ok(heap >= 3072 * 1024 * 1024, name)
