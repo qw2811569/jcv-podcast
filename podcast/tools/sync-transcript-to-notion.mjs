@@ -2978,3 +2978,44 @@ export async function resolvePostrecordPage({ episode, config, request = notionR
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(page.id)) throw Error('POSTRECORD_PAGE_ID_INVALID')
   return { page_id: page.id, title_prefix: prefix, page_title: pageTitle(page), database_id: POSTRECORD_DATABASE }
 }
+
+// GET-only reference extraction shares the writer's existing auth boundary.
+// It returns known vocabulary, never page prose or instructions for a model.
+export async function postrecordNamesReference({ binding, config, vocabulary, request = notionRequest }) {
+  const { headers } = loadNotionHeaders(config)
+  const page = await request(headers,'GET',`/pages/${encodeURIComponent(binding.page_id)}`)
+  if (page.id !== binding.page_id || page.archived || page.in_trash || page.parent?.type !== 'database_id' ||
+      page.parent.database_id !== POSTRECORD_DATABASE || !pageTitle(page).startsWith(binding.title_prefix)) throw Error('POSTRECORD_REFERENCE_BINDING')
+  const texts = [], tree = [], visited = new Set()
+  let transcript = false
+  async function walk(id, top = false) {
+    if (visited.has(id) || visited.size >= 2000) throw Error('POSTRECORD_REFERENCE_TREE')
+    visited.add(id)
+    let cursor
+    const cursors = new Set()
+    do {
+      const params = new URLSearchParams({page_size:'100'})
+      if (cursor) params.set('start_cursor',cursor)
+      const result = await request(headers,'GET',`/blocks/${encodeURIComponent(id)}/children?${params}`)
+      if (!Array.isArray(result.results)) throw Error('POSTRECORD_REFERENCE_TREE')
+      for (const block of result.results) {
+        const text = (block[block.type]?.rich_text ?? []).map(t=>t.plain_text ?? t.text?.content ?? '').join('')
+        if (top && /逐字稿/u.test(text) && /^heading_/u.test(block.type)) transcript = true
+        if (transcript) continue
+        tree.push(block)
+        // Card attachments, code, callouts and unknown blocks are not model prose.
+        if (['paragraph','bulleted_list_item','numbered_list_item','heading_1','heading_2','heading_3'].includes(block.type)) texts.push(text)
+        if (block.has_children && !['code','file','image','callout'].includes(block.type)) await walk(block.id)
+      }
+      if (!result.has_more) break
+      cursor = result.next_cursor
+      if (!cursor || cursors.has(cursor)) throw Error('POSTRECORD_REFERENCE_CURSOR')
+      cursors.add(cursor)
+    } while (true)
+  }
+  await walk(binding.page_id,true)
+  const source = texts.join('\n')
+  const words = [...new Set(vocabulary)].filter(word=>typeof word==='string' && word.length>=2 && word.length<=40 && source.includes(word)).sort()
+  return { schema:'postrecord-names-reference/v1',page_id:binding.page_id,title_prefix:binding.title_prefix,
+    fetched_at:new Date().toISOString(),source_sha256:sha256(JSON.stringify(tree)),words }
+}

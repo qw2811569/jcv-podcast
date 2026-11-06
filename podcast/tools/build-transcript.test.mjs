@@ -57,6 +57,7 @@ function makeCase() {
     copyFileSync(path.join(toolsDir, name), path.join(tools, name))
   }
   copyFileSync(path.join(toolsDir, 'lib', 'shorts-candidates.mjs'), path.join(lib, 'shorts-candidates.mjs'))
+  copyFileSync(path.join(toolsDir, 'lib', 'asr-correction.mjs'), path.join(lib, 'asr-correction.mjs'))
   copyFileSync(path.join(toolsDir, 'lib', 'post-transcript-voice.mjs'), path.join(lib, 'post-transcript-voice.mjs'))
   writeFileSync(path.join(tools, 'asr-fixes.json'), JSON.stringify({ global: [], ep99: [] }))
   writeFileSync(path.join(ep, 'fixture.srt'), fixtureSrt)

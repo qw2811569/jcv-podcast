@@ -13,7 +13,7 @@
   "recordingNotionWriter": "claude-app",
   "postrecord": {
     "enabled": true,
-    "notion_append_enabled": true,
+    "notion_append_enabled": false,
     "first_auto_episode": 70,
     "backfill": [
       "ep66",
@@ -29,6 +29,16 @@
       "vocabulary.json": "<formal SHA256 if present>"
     },
     "notion_config": "/home/chenkuichen/.codex/config.toml",
-    "max_audio_bytes": 268435456
+    "max_audio_bytes": 268435456,
+    "correction": {
+      "enabled": false,
+      "launcher_argv": [],
+      "model": "<owner-approved restricted launcher model>",
+      "budget": {
+        "timeout_seconds": 900,
+        "max_input_bytes": 1048576,
+        "max_output_bytes": 1048576
+      }
+    }
   }
 }

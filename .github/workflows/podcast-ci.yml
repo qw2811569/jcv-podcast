@@ -99,6 +99,12 @@ jobs:
           test_drive_receive_runtime
           test_scan_biaotai_quadrants test_scan_biaotai_returns
         working-directory: podcast/tests
+      - name: Postrecord correction and real transcript consumers (offline fixtures)
+        if: ${{ !cancelled() }}
+        run: |
+          node --test podcast/tools/lib/asr-correction.test.mjs podcast/tools/build-transcript.test.mjs podcast/tools/build-transcript-reading-projection.test.mjs podcast/tools/postrecord-boundary.test.mjs
+          node --test --test-name-pattern='append-only 真 CLI|相同逐字稿冪等|mutation：快照 hash 不符|mutation：前綴巢狀內容改一字也停' podcast/tools/sync-transcript-to-notion.test.mjs
+          python3 -m unittest discover -s podcast/tests -p 'test_postrecord_*.py'
       - name: Runtime manifest closure and manifest-only lane verification
         if: ${{ !cancelled() }}
         run: python3 podcast/tools/runtime-manifest.test.py

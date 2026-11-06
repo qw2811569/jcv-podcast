@@ -287,7 +287,7 @@
     },
     {
       "path": "podcast/tools/build-transcript.mjs",
-      "sha256": "450a013688215c55e61b40bfa9bd5763c9752eed489affa177d2f42831490781"
+      "sha256": "8a3052fa6f40c72b9b043013642a811bd25df61b1d189370c24a637e16971525"
     },
     {
       "path": "podcast/tools/build-weekly-taiwan-watch.mjs",
@@ -668,6 +668,10 @@
     {
       "path": "podcast/tools/lib/acceptance-identity.mjs",
       "sha256": "24e35434426fb80a694cdab61ffe5b28a99a103b9abbb6f49cfce8bc7bafbc4b"
+    },
+    {
+      "path": "podcast/tools/lib/asr-correction.mjs",
+      "sha256": "11805f6bc7d294a15019a0e6735f6053319a24ad76e7791e1c48942ee462dd36"
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",
@@ -1443,7 +1447,7 @@
     },
     {
       "path": "podcast/tools/postrecord-boundary.mjs",
-      "sha256": "1e34be2e911c285aa5d5255b0f4599e9ce142c01662296d8fcd5f1f0e587295e"
+      "sha256": "389278733c359f4c054e3d3dca764f7f2874e5c11bb5244ac5e5c15a55d0a25d"
     },
     {
       "path": "podcast/tools/preflight-new-call.mjs",
@@ -1619,7 +1623,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
-      "sha256": "f37cebecc685179e3da729707be7acf3dab9303d30d21fae804b29b962c48d9e"
+      "sha256": "e11acf60cde9612d7a8acf11ea908c3e56b8da5bb9aa927c3b43728f7803b30d"
     },
     {
       "path": "podcast/tools/run-research-mainline-job.mjs",
@@ -1715,7 +1719,7 @@
     },
     {
       "path": "podcast/tools/sync-transcript-to-notion.mjs",
-      "sha256": "fc225ee6d0a7754eb1ae301d3761ec4021a44a07addb7e8fbb9122317198a101"
+      "sha256": "72a57f19ada724b7b5691dbdf8000bad5371a947f39ed1d54472e0ddf74a0606"
     },
     {
       "path": "podcast/tools/test_scan_biaotai_holiday.py",

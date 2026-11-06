@@ -1,0 +1,76 @@
+{
+  "schema": "postrecord-correction-local-verification/v1",
+  "base": "2f7dde62532a54758a7dd4c31fc6d61fd06f42a7",
+  "risk": "L3",
+  "review": "pending_Claude_exact_head",
+  "started_at": null,
+  "ended_at": "2026-11-06T06:02:35.138547+00:00",
+  "elapsed_seconds": "unknown",
+  "checks": [
+    {
+      "description": "real builder/projection/full sync client + correction/boundary tests",
+      "tests": 195,
+      "result": "PASS",
+      "log": "/mnt/data/p3-postrecord-correction-preflight-20261106/node-second.log",
+      "sha256": "a65d60fb5221c6a5a07cdaf08ef3a8d7cac49c02593324e5d46de2947bd60578"
+    },
+    {
+      "description": "postrecord worker/correction/deployment with fake CLI/Notion only",
+      "tests": 63,
+      "result": "PASS",
+      "log": "/mnt/data/p3-postrecord-correction-preflight-20261106/postrecord-bounded.log",
+      "sha256": "34df0e569888ae189223bf0dc74ce319ac0ca54757ddf5610b9f892a0dd39955"
+    },
+    {
+      "description": "remaining oneshot budget does not charge model",
+      "tests": 1,
+      "result": "PASS",
+      "log": "/mnt/data/p3-postrecord-correction-preflight-20261106/runtime-budget.log",
+      "sha256": "3d72cfe620fb0b4129076ea9f05f6d05ed1416fc6e94db28fef0f476d768da8c"
+    },
+    {
+      "description": "npm run -s test:ci",
+      "tests": 891,
+      "result": "PASS",
+      "log": "/mnt/data/p3-postrecord-correction-preflight-20261106/test-ci.log",
+      "sha256": "a21fa734a72335a17f40bf1379a4cd9bd57941d39a76aabc46d472e61f22cc04"
+    },
+    {
+      "description": "manifest-only install/closure",
+      "tests": 3,
+      "result": "PASS",
+      "log": "/mnt/data/p3-postrecord-correction-preflight-20261106/runtime-manifest-final.log",
+      "sha256": "6a3f7789f00924696da2aeb825f5aeae2bdfd7f9aabdfdfcdf6c1374163ee289"
+    },
+    {
+      "description": "CI admission guards",
+      "tests": 8,
+      "result": "PASS",
+      "log": "/mnt/data/p3-postrecord-correction-preflight-20261106/ci-guards.log",
+      "sha256": "b7daee1dd6b93b470651c1d1c37682587bf0709c0b1d5aeb367d88677fc6475e"
+    }
+  ],
+  "live_model_calls": 0,
+  "production_connections": 0,
+  "notion_mutations": 0,
+  "drive_mutations": 0,
+  "input_tokens": "unknown",
+  "cached_tokens": "unknown",
+  "output_tokens": "unknown",
+  "cost": "unknown",
+  "cost_source": "no per-task accounting receipt",
+  "human_interventions_after_intake": 0,
+  "ci": "pending_PR_creation",
+  "formal_acceptance": "NOT_TESTED",
+  "retained_failures": [
+    "worker-first.log",
+    "node-focused.log",
+    "boundary-first.log",
+    "correction-first.log"
+  ],
+  "limitations": [
+    "No supplied/validated restricted launcher or provider-only auth; cannot enable formal correction.",
+    "Automatic speakers/drop/gap sidecars require explicit review; manual behavior unchanged.",
+    "Fixture success is not model quality, formal ASR, notification delivery or original Notion-page acceptance."
+  ]
+}

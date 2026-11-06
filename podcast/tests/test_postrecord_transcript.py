@@ -26,6 +26,7 @@ if MODULE:
     SPEC.loader.exec_module(MODULE)
 REAL_COMMAND = MODULE.run_command
 REAL_RESOLVE = MODULE.resolve_page
+REAL_WINDOW = MODULE.recording_window
 
 
 class PostrecordTest(unittest.TestCase):
@@ -61,7 +62,15 @@ class PostrecordTest(unittest.TestCase):
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
         self.url = f'http://127.0.0.1:{self.server.server_port}/ep99.mp3'
-        self.settings = {'node': shutil.which('node'), 'python': sys.executable,
+        (self.root/'data').mkdir()
+        shutil.copyfile(TOOLS.parent/'data/stock-names.json',self.root/'data/stock-names.json')
+        fits = mock.patch.object(MODULE,'stage_fits',return_value=True)
+        fits.start(); self.addCleanup(fits.stop)
+        window = mock.patch.object(MODULE,'recording_window',return_value=False)
+        window.start(); self.addCleanup(window.stop)
+        self.settings = {'enabled':True, 'correction':{'enabled':True,
+            'launcher_argv':[sys.executable,str(TOOLS/'fixtures/fake-correction-cli.py')],
+            'model':'fixture-only','budget':{'timeout_seconds':30,'max_input_bytes':1024*1024,'max_output_bytes':1024*1024}}, 'node': shutil.which('node'), 'python': sys.executable,
             'model': str(self.root / 'local-model'), 'model_files': {},
             'first_auto_episode': 70, 'backfill': ['ep66', 'ep69'],
             'notion_append_enabled': True, 'notion_config': str(self.root / 'notion.toml'), 'max_audio_bytes': 100_000}
@@ -319,7 +328,7 @@ globalThis.fetch=async(input,init={})=>{
             'mode': 'production-vm', 'writerHost': 'jcv-dev', 'recordingNotionWriter': 'claude-app'}))
         with self.assertRaisesRegex(ValueError, 'WRITER_HOST_MISMATCH'):
             MODULE.verify_runtime(repo, hostname='jcv-code-dev', env={})
-        self.assertFalse((self.root / 'data').exists())
+        self.assertFalse((self.root / 'data/postrecord-jobs').exists())
 
     def test_source_drift_during_asr_stops_before_build(self):
         def edit_source(*args, **kwargs):
@@ -438,13 +447,23 @@ globalThis.fetch=async(input,init={})=>{
             admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
             self.assertEqual((admission['status'], admission['attempts']), ('BLOCKED', 1))
             notify=mock.Mock()
-            MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+            MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
             self.assertEqual(notify.call_args.args[2:4],('ep99','BLOCKED'))
             self.assertEqual(resolver.call_count, 1)
-        self.assertEqual(self.calls,0)
+        self.assertEqual(self.calls,1)
+        self.assertEqual(self.notion_calls,[])
 
-    def test_page_resolution_zero_blocks_admission_and_notifies(self):
-        self.assert_resolution_blocks('POSTRECORD_PAGE_MATCHES_0')
+    def test_page_resolution_zero_waits_then_page_appears_without_reset(self):
+        with mock.patch.object(MODULE,'resolve_page',side_effect=ValueError('POSTRECORD_PAGE_MATCHES_0')):
+            first=self.run_job()
+            second=self.run_job()
+        self.assertEqual(first['status'],'WAITING_NOTION_PAGE')
+        self.assertEqual(second['status'],'WAITING_NOTION_PAGE')
+        self.assertEqual(self.calls,1)
+        self.assertEqual(second['correction_dispatches'],1)
+        self.assertEqual(self.notion_calls,[])
+        self.assertEqual(self.run_job()['status'],'NOTION_READBACK_VERIFIED')
+        self.assertEqual(self.calls,1)
 
     def test_page_resolution_multiple_blocks_admission_and_notifies(self):
         self.assert_resolution_blocks('POSTRECORD_PAGE_MATCHES_2')
@@ -458,7 +477,7 @@ globalThis.fetch=async(input,init={})=>{
     def test_transient_resolver_failure_retries_next_tick_then_succeeds(self):
         notify=mock.Mock()
         with mock.patch.object(MODULE, 'resolve_page', side_effect=ValueError('POSTRECORD_BOUNDARY_FAILED')):
-            result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+            result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
         self.assertEqual(result[-1]['status'], 'RETRY_WAIT')
         admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
         self.assertEqual(admission['attempts'], 1)
@@ -472,13 +491,15 @@ globalThis.fetch=async(input,init={})=>{
             # A fresh controller reads the same durable admission file each tick.
             SPEC.loader.exec_module(MODULE)
             with mock.patch.object(MODULE, 'resolve_page', side_effect=ValueError('POSTRECORD_BOUNDARY_FAILED')) as resolve:
-                result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+                with mock.patch.object(MODULE,'recording_window',return_value=False), mock.patch.object(MODULE,'stage_fits',return_value=True):
+                    result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
                 self.assertEqual(resolve.call_count, 1)
             self.assertEqual(result[-1]['status'], 'BLOCKED' if attempt==3 else 'RETRY_WAIT')
             admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
             self.assertEqual(admission['attempts'], attempt)
         with mock.patch.object(MODULE, 'resolve_page') as resolve:
-            MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+            with mock.patch.object(MODULE,'recording_window',return_value=False):
+                MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
             resolve.assert_not_called()
         self.assertEqual(notify.call_args.args[2:4], ('ep99','BLOCKED'))
         self.assertIn('重試三次', notify.call_args.args[4])
@@ -492,7 +513,8 @@ globalThis.fetch=async(input,init={})=>{
         notify=mock.Mock()
         with mock.patch.object(MODULE,'sha',side_effect=fail_contract):
             for attempt in range(1,4):
-                result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+                with mock.patch.object(MODULE,'recording_window',return_value=False), mock.patch.object(MODULE,'stage_fits',return_value=True):
+                    result=MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
                 admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
                 self.assertEqual(admission['attempts'],attempt)
                 self.assertEqual(result[-1]['status'],'BLOCKED' if attempt==3 else 'RETRY_WAIT')
@@ -506,7 +528,7 @@ globalThis.fetch=async(input,init={})=>{
                 admission=json.loads((self.root/'data/postrecord-jobs/ep99/admission.json').read_bytes())
                 self.assertEqual(admission['attempts'],attempt)
             notify=mock.Mock()
-            MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify)
+            MODULE.run_tick(self.root,self.settings,self.rss(),notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
             self.assertEqual(resolve.call_count,3)
             self.assertEqual(notify.call_args.args[2:4],('ep99','BLOCKED'))
 
@@ -514,8 +536,8 @@ globalThis.fetch=async(input,init={})=>{
         from datetime import datetime
         for day in ('2026-11-04', '2026-11-06'):
             for clock, blocked in [('12:50:00', False),('12:59:59',False),('13:00:00',True),('15:01:00',True),('21:59:59',True),('22:00:00',False)]:
-                self.assertEqual(MODULE.recording_window(datetime.fromisoformat(day+'T'+clock+'+08:00')), blocked)
-        self.assertFalse(MODULE.recording_window(datetime.fromisoformat('2026-11-05T16:00:00+08:00')))
+                self.assertEqual(REAL_WINDOW(datetime.fromisoformat(day+'T'+clock+'+08:00')), blocked)
+        self.assertFalse(REAL_WINDOW(datetime.fromisoformat('2026-11-05T16:00:00+08:00')))
 
     def test_notification_per_episode_status_deduplication_and_retry_failed_transport(self):
         sent=[]
@@ -569,7 +591,7 @@ globalThis.fetch=async(input,init={})=>{
             (self.rss().replace(b'Sun, 01 Nov 2026 12:00:00',b'Sun, 08 Nov 2026 12:00:00'),True)):
             notify=mock.Mock()
             with mock.patch.object(MODULE,'run_job') as job:
-                result=MODULE.run_tick(self.root,self.settings,feed,now=now,notifier=notify)
+                result=MODULE.run_tick(self.root,self.settings,feed,now=now,notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
                 job.assert_not_called()
             self.assertEqual(result[0]['status'],'WAITING_RSS_PROOF')
             self.assertEqual(notify.call_count, int(alert))
@@ -579,7 +601,7 @@ globalThis.fetch=async(input,init={})=>{
 
     def test_published_missing_rss_still_alerts(self):
         notify=mock.Mock()
-        MODULE.run_tick(self.root,self.settings,self.rss().replace(b'EP.99',b'EP.98'),notifier=notify)
+        MODULE.run_tick(self.root,self.settings,self.rss().replace(b'EP.99',b'EP.98'),notifier=notify,transcribe=self.asr,_test_allow_loopback_http=True)
         self.assertEqual(notify.call_args.args[2:4], ('ep99','RSS_PROOF_FAILED'))
 
     def test_pinned_runtime_requires_new_worker_and_model_bytes(self):
@@ -695,6 +717,8 @@ globalThis.fetch=async(input,init={})=>{
         state_file.write_text(json.dumps(state))
         directories=[]
         def observe(argv, directory, log, lock_fd, **kwargs):
+            if '--out-dir' not in argv:
+                return self.boundary(argv,directory,log,lock_fd,**kwargs)
             target=Path(argv[argv.index('--out-dir')+1]); directories.append(target)
             if len(directories)==1:
                 self.boundary(argv,directory,log,lock_fd,**kwargs)

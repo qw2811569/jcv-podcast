@@ -21,6 +21,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { buildShortCandidates } from './lib/shorts-candidates.mjs'
+import { loadBundle } from './lib/asr-correction.mjs'
 import { runPostTranscriptVoice } from './lib/post-transcript-voice.mjs'
 
 const toolsDir = path.dirname(fileURLToPath(import.meta.url))
@@ -30,6 +31,8 @@ const arg = (flag) => { const i = argv.indexOf(flag); return i >= 0 ? argv[i + 1
 if (argv.includes('--root') && (!arg('--root') || arg('--root').startsWith('--'))) throw new Error('缺 --root <輸出 podcast root>')
 const podcastDir = path.resolve(arg('--root') || path.join(toolsDir, '..'))
 const checkOnly = argv.includes('--check')
+const correctionBundle = arg('--correction-bundle')
+if (argv.includes('--correction-bundle') && (!correctionBundle || correctionBundle.startsWith('--'))) throw Error('CORRECTION_BUNDLE_REQUIRED')
 
 if (!ep) {
   console.error('用法：node tools/build-transcript.mjs ep42 --srt <srt 路徑> [--check]')
@@ -78,7 +81,7 @@ const fixTable = JSON.parse(fs.readFileSync(fixesPath, 'utf8'))
 const stage = (key) => (fixTable[key] || [])
   .filter(([from, to]) => from !== to)
   .sort((a, b) => b[0].length - a[0].length)   // 同階段內長字串優先，避免短的切斷長的
-const STAGES = [['global', stage('global')], [ep, stage(ep)]]
+const STAGES = correctionBundle ? [] : [['global', stage('global')], [ep, stage(ep)]]
 const fixes = STAGES.flatMap(([, list]) => list)
 
 // 連鎖撞車偵測：A 的產物若含 B 的來源字串，B 會再吃一次，結果不是任何人要的。
@@ -150,7 +153,9 @@ const speakerAtIndex = (i) => {
 
 // ── 主流程 ──────────────────────────────────────────────────
 const raw = fs.readFileSync(srtPath, 'utf8')
-let sourceCues = parseSrt(raw)
+const correction = correctionBundle ? loadBundle(path.resolve(correctionBundle), Buffer.from(raw), ep) : null
+let sourceCues = correction ? correction.cues.map(({start,end,text}) => ({start,end,text})) : parseSrt(raw)
+if (correction && ['speakers.json','drop-cues.json','transcript-gap-recovery.json'].some(name => fs.existsSync(path.join(podcastDir,ep,name)))) throw Error('CORRECTION_SIDECAR_REQUIRES_EXPLICIT_REVIEW')
 // Whisper can omit real speech between cues or within a too-short cue. A
 // source-anchored per-episode receipt restores independently retranscribed
 // speech; the raw SRT stays intact.
@@ -470,7 +475,8 @@ const receipt = {
   asr_model: asrModel,
   source_srt: fileId(srtPath),
   source_audio: sourceAudio,
-  asr_fixes: fileId(fixesPath),
+  asr_fixes: correction ? null : fileId(fixesPath),
+  ...(correction ? { correction_bundle: fileId(path.resolve(correctionBundle)), correction_metrics: correction.metrics } : {}),
   producer: [
     fileId(fileURLToPath(import.meta.url)),
     fileId(path.join(toolsDir, 'lib/shorts-candidates.mjs')),

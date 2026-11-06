@@ -33,3 +33,14 @@ class DeploymentTest(unittest.TestCase):
             'EnvironmentFile=/home/chenkuichen/.config/jcv-podcast/drive-receive-pins.env'):
             self.assertIn(directive,service)
         self.assertNotIn('OnActiveSec=',(REPO/'deploy/systemd-user-formal/jcv-podcast-postrecord.timer').read_text())
+
+class StageWindowTest(unittest.TestCase):
+    def test_stage_upper_bound_must_fit_before_1300(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('postrecord_window',REPO/'podcast/tools/run-postrecord-transcript.py')
+        worker=importlib.util.module_from_spec(spec);spec.loader.exec_module(worker)
+        for day in ('2026-11-04','2026-11-06'):
+            for clock,seconds,fits in [('12:50:00',7200,False),('12:50:00',600,True),('12:59:59',2,False),
+                    ('13:00:00',1,False),('21:59:59',1,False),('22:00:00',7200,True),('10:59:59',7200,True)]:
+                with self.subTest(day=day,clock=clock,seconds=seconds):
+                    self.assertEqual(worker.stage_fits(seconds,datetime.fromisoformat(day+'T'+clock+'+08:00')),fits)

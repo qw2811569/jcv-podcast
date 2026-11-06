@@ -2,7 +2,7 @@
 // Only resolver and existing Telegram transport; append remains in the transcript sync CLI.
 import fs from 'node:fs'
 import path from 'node:path'
-import { resolvePostrecordPage } from './sync-transcript-to-notion.mjs'
+import { resolvePostrecordPage, postrecordNamesReference } from './sync-transcript-to-notion.mjs'
 import { sendOpsAlert } from './send-ops-alert.mjs'
 
 try {
@@ -10,6 +10,12 @@ try {
   if (action === 'resolve' && args.length === 3) {
     const [episode, config, output] = args
     fs.writeFileSync(output, JSON.stringify(await resolvePostrecordPage({ episode, config })) + '\n', { flag: 'wx', mode: 0o600 })
+  } else if (action === 'names-reference' && args.length === 5) {
+    const [bindingFile,config,vocabularyFile,output,episode] = args
+    const binding = JSON.parse(fs.readFileSync(bindingFile))
+    if (binding.title_prefix !== `EP.${episode.slice(2)}｜`) throw Error('POSTRECORD_REFERENCE_BINDING')
+    const result = await postrecordNamesReference({binding,config,vocabulary:JSON.parse(fs.readFileSync(vocabularyFile))})
+    fs.writeFileSync(output,JSON.stringify(result)+'\n',{flag:'wx',mode:0o600})
   } else if (action === 'notify' && args.length === 3) {
     const [root, title, body] = args
     console.log(JSON.stringify(await sendOpsAlert({ podcastDir: path.resolve(root), title, body })))
