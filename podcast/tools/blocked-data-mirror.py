@@ -451,7 +451,6 @@ MARGIN_ENDPOINTS = {
     'twse': ('https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN', 'twse/MI_MARGN-'),
     'tpex': ('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance', 'tpex/tpex_mainboard_margin_balance-'),
 }
-MARGIN_UPLOAD_GAP = 'ZERO_MODEL_LOCAL_FILE_CONNECTOR_REFERENCE_UNAVAILABLE'
 
 
 def margin_date(value):
@@ -494,7 +493,7 @@ def margin_path(relative):
 
 
 def collect_margin(root, now, transport, day, trading):
-    """Bounded same-day retries; durable success/final failure; no model or uploader."""
+    """Bounded same-day collection; validated bytes join the existing mirror upload."""
     cache = root/'data-cache'; gaps=[]; records=[]
     if not trading: return {'records':records,'gaps':gaps}
     cutoff=dt.datetime.fromisoformat(day+'T23:40:00').replace(tzinfo=TAIPEI)
@@ -515,7 +514,7 @@ def collect_margin(root, now, transport, day, trading):
         url=endpoint+('?'+market.urllib.parse.urlencode({'date':day.replace('-',''),'selectType':'ALL','response':'json'}) if kind=='twse' else '')
         raw=None
         meta={'source_endpoint':url,'fetched_at':now.isoformat(),'http_status':None,
-              'data_date':day,'date_label':market.label(day),'upload_status':MARGIN_UPLOAD_GAP}
+              'data_date':day,'date_label':market.label(day)}
         error='MARGIN_DEADLINE_MISSED' if now>=cutoff+dt.timedelta(minutes=1) else None
         if error and state.get('error'):meta['last_fetch_error']=state['error']
         if not error:
@@ -529,10 +528,12 @@ def collect_margin(root, now, transport, day, trading):
             final=now>=cutoff
             updated=failure_state(path,now,state,error,cutoff)
             meta.update(error=error,status='final_failure' if final else 'pending',valid_original=False,attempts=updated['attempts'])
+            if final:
+                meta['finalized_at']=now.isoformat()
+                if state.get('error'):meta['last_fetch_error']=state['error']
             record(root/'state/failures',relative,raw,meta,error)
-            # Immutable per-attempt failure meta is deliverable; rejected raw stays local.
-            target=cache/(relative+'.attempt-'+now.strftime('%Y%m%dT%H%M%S')+'.meta.json')
-            immutable(target,(json.dumps(meta,ensure_ascii=False,indent=2)+'\n').encode())
+            # Pending retries stay local; only one terminal sidecar enters the upload queue.
+            if final:final_failure(root,relative,meta,error)
             save(path,{**updated,'status':meta['status'],'data_date':day,'relative_path':relative,
                        'source_endpoint':url,'date_label':market.label(day),'finalized_at':now.isoformat() if final else None})
             gaps.append({'source':kind+' margin','error':error,'date_label':market.label(day),'status':meta['status']})
@@ -540,7 +541,7 @@ def collect_margin(root, now, transport, day, trading):
             records.append(record(cache,relative,raw,{**meta,'error':None,'valid_original':True}))
             save(path,{'status':'success','data_date':day,'relative_path':relative,'sha256':digest(raw),
                        'attempts':state.get('attempts',0)+1,'fetched_at':meta['fetched_at']})
-    return {'records':records,'gaps':gaps,'upload_status':MARGIN_UPLOAD_GAP}
+    return {'records':records,'gaps':gaps}
 
 
 def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=None, content_root=None, expect_episode=None, episode_gap=None):
@@ -801,14 +802,6 @@ def upload(root, batch, paths=None):
         acknowledge_upload(root,files,value)
         return value
     files=list(pending_uploads(root)['pending'].values())
-    margin_files=[row for row in files if margin_path(row['relative_path'])]
-    if margin_files:
-        # The proved local-file -> connector-reference route does not exist yet.
-        # Preserve the pending bytes and expose the dependency; never invoke a model for margin.
-        save(batch/'margin-upload-blocked.json',{'status':'BLOCKED','reason':MARGIN_UPLOAD_GAP,
-             'models':0,'external_mutations':0,'allowed_root':CACHE_ID,'files':margin_files})
-        files=[row for row in files if not margin_path(row['relative_path'])]
-        if not files:return {'status':'BLOCKED','reason':MARGIN_UPLOAD_GAP,'models':0,'external_mutations':0}
     for row in files:
         p=Path(row['local_path']).resolve()
         if not p.is_relative_to((root/'data-cache').resolve()):raise ValueError('MANIFEST_PATH_ESCAPE')
@@ -831,8 +824,32 @@ def upload(root, batch, paths=None):
     # One wake request per verified batch; Claude owns fire_trigger.
     if not any(row.get('valid_original', '.meta' not in Path(row['relative_path']).name) for row in files):return value
     with paths['coordination'].open('a') as out:
-        out.write(f'\ncodex:p3-devch-tools WAKE_APP text="data-cache/ 新批次 {batch.name} 已放好並逐檔核 SHA；請讀 data-cache/twse/ 與 data-cache/mops/。"\n')
+        out.write(f'\ncodex:p3-devch-tools WAKE_APP text="data-cache/ 新批次 {batch.name} 已放好並逐檔核 SHA；請讀 data-cache/twse/、data-cache/tpex/ 與 data-cache/mops/。"\n')
     return value
+
+
+def upload_with_report(root, batch, report, paths):
+    """Persist named margin delivery failures even when upload raises or is partial."""
+    files=(load_state(batch/'manifest.json').get('files',[])
+           if (batch/'upload-intent.json').exists() or (batch/'upload-receipt.json').exists()
+           else list(pending_uploads(root)['pending'].values()))
+    margin_files=[row for row in files if margin_path(row['relative_path'])]
+    report['margin_upload']={'status':'NO_NEW_FILES','files':[row['relative_path'] for row in margin_files]}
+    try:
+        value=upload(root,batch,paths)
+        report['upload']=value
+        if margin_files:
+            margin_receipt={**value,'files':[row for row in value.get('files',[]) if margin_path(row.get('relative_path',''))]}
+            if not validate_upload(margin_receipt,margin_files):
+                raise ValueError('MARGIN_UPLOAD_READBACK_INCOMPLETE')
+            report['margin_upload']['status']='DONE'
+        return value
+    except (OSError,ValueError,subprocess.SubprocessError) as error:
+        report['upload']={'status':'FAILED','reason':str(error)}
+        if margin_files:report['margin_upload'].update(status='FAILED',reason=str(error))
+        raise
+    finally:
+        save(batch/'report.json',report)
 
 
 def main():
@@ -862,7 +879,9 @@ def main():
             print(json.dumps(materialize_snapshot(args.snapshot,args.content_root,args.expect_episode),ensure_ascii=False));return
         paths=workspace_paths(args.content_root)
         if args.upload_batch:
-            print(json.dumps(upload(root,args.upload_batch.resolve(),paths),ensure_ascii=False));return
+            batch=args.upload_batch.resolve()
+            report=load_state(batch/'report.json') or load_state(batch/'collection.json')
+            print(json.dumps(upload_with_report(root,batch,report,paths),ensure_ascii=False));return
         if args.upload:check_prior_batches(root)
         if not args.feed_runs_root:parser.error('--feed-runs-root is required for collection')
         episode_gap=None;episode_source=None;episode_audit={}
@@ -881,9 +900,7 @@ def main():
         report['episode_feed_source']={k:(str(v) if isinstance(v,Path) else v) for k,v in (episode_source or episode_audit).items()}
         save(batch/'collection.json',report)
         if args.upload:
-            report['upload']=upload(root,batch,paths)
-            if (batch/'margin-upload-blocked.json').is_file():
-                report['margin_upload']=load_state(batch/'margin-upload-blocked.json')
+            upload_with_report(root,batch,report,paths)
         save(batch/'report.json',report)
         print(json.dumps({'batch':str(batch),'records':len(report['records']),'gaps':len(report['gaps']), 'margin_upload_status':report.get('margin_upload',{}).get('status'), 'margin_upload_reason':report.get('margin_upload',{}).get('reason')},ensure_ascii=False))
 
