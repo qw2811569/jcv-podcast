@@ -1,0 +1,566 @@
+{
+  "schema": "postrecord-round5-verification/v1",
+  "recorded_at": "2026-11-07T14:59:22.206667+00:00",
+  "source_commit": "8a04e1de1285dadb3d2a95ee24521f64926726de",
+  "catalogue_fix_commit": "db09ae0bab866322d88fd07f5b1e4f2157fa2f21",
+  "shared_context": "PASS revision 124 d1425d094007e9ad52b76f7581ed2e80478f731d8581137e70fcd8f7c8cafa9b",
+  "scope": "local offline fixture engineering only; no live formal/Drive/app/Notion/notification or deployment",
+  "tests": {
+    "core_node": {
+      "tests": 96,
+      "pass": 96,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "consumer_full_before_late_makeRequest_load": {
+      "tests": 217,
+      "pass": 217,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "sync_cli_tests": {
+      "tests": 121,
+      "pass": 121,
+      "derivation": "217 consumer suite minus 96 core; final 96 core rerun after request-only names load; sync source unchanged"
+    },
+    "postrecord_python": {
+      "tests": 88,
+      "pass": 88,
+      "fail": 0
+    },
+    "drive_adapter": {
+      "tests": 15,
+      "pass": 15
+    },
+    "ci_first_parallel": {
+      "tests": 895,
+      "pass": 893,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "notify_isolated": {
+      "tests": 33,
+      "pass": 33,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "ci_single": {
+      "tests": 895,
+      "pass": 895,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "node_full_concurrency4": {
+      "tests": 5307,
+      "pass": 5277,
+      "fail": 29,
+      "cancelled": 0,
+      "skipped": 1,
+      "todo": 0,
+      "exit_code": 1,
+      "run_source": "8a04e1de; db09ae0b only fixes catalogue metadata, then registration 2/2 and closure rechecked"
+    },
+    "python_full": {
+      "tests": 378,
+      "passed": 372,
+      "errors": 5,
+      "skipped": 1,
+      "errors_match_prior_round3": true,
+      "rows": [
+        {
+          "test": "test_biaotai_company_profile_replay.ClosedFridayPinnedIntakeTests.test_ep58_holiday_slot_uses_prior_actual_session_without_lookahead",
+          "previous_round3_same_failure": true,
+          "test_file": "podcast/tests/test_biaotai_company_profile_replay.py",
+          "merged_baseline_test_sha256": "57610cadf81490e430f9066726686394757bdaf979bb55f30e046386434d9a15",
+          "current_test_sha256": "57610cadf81490e430f9066726686394757bdaf979bb55f30e046386434d9a15",
+          "test_unchanged": true
+        },
+        {
+          "test": "test_biaotai_company_profile_replay.RealEp52ObservationReplayTests.test_company_maps_come_from_the_replay_with_zero_network",
+          "previous_round3_same_failure": true,
+          "test_file": "podcast/tests/test_biaotai_company_profile_replay.py",
+          "merged_baseline_test_sha256": "57610cadf81490e430f9066726686394757bdaf979bb55f30e046386434d9a15",
+          "current_test_sha256": "57610cadf81490e430f9066726686394757bdaf979bb55f30e046386434d9a15",
+          "test_unchanged": true
+        },
+        {
+          "test": "test_biaotai_company_profile_replay.RealEp52ObservationReplayTests.test_pinned_chain_reproduces_the_observed_master",
+          "previous_round3_same_failure": true,
+          "test_file": "podcast/tests/test_biaotai_company_profile_replay.py",
+          "merged_baseline_test_sha256": "57610cadf81490e430f9066726686394757bdaf979bb55f30e046386434d9a15",
+          "current_test_sha256": "57610cadf81490e430f9066726686394757bdaf979bb55f30e046386434d9a15",
+          "test_unchanged": true
+        },
+        {
+          "test": "test_biaotai_company_profile_replay.RealEp52ObservationReplayTests.test_receipts_never_present_the_replay_as_a_live_same_day_source",
+          "previous_round3_same_failure": true,
+          "test_file": "podcast/tests/test_biaotai_company_profile_replay.py",
+          "merged_baseline_test_sha256": "57610cadf81490e430f9066726686394757bdaf979bb55f30e046386434d9a15",
+          "current_test_sha256": "57610cadf81490e430f9066726686394757bdaf979bb55f30e046386434d9a15",
+          "test_unchanged": true
+        },
+        {
+          "test": "test_biaotai_r065.R065Tests.test_ep62_readonly_demo_has_one_q2_without_capacity_block",
+          "previous_round3_same_failure": true,
+          "test_file": "podcast/tests/test_biaotai_r065.py",
+          "merged_baseline_test_sha256": "518588a89d8ff58beafffcf006c21fa1e567325d0ab991c57b45c58a52a4c634",
+          "current_test_sha256": "518588a89d8ff58beafffcf006c21fa1e567325d0ab991c57b45c58a52a4c634",
+          "test_unchanged": true
+        }
+      ],
+      "exit_code": 1
+    },
+    "tool_registration_after_metadata_fix": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "manifest_tests": {
+      "tests": 3,
+      "pass": 3
+    },
+    "runtime_closure": {
+      "status": "PASS",
+      "files": 469,
+      "hash_mismatches": 0,
+      "scope": "manifest-only synthetic runtime; no live acceptance"
+    }
+  },
+  "node_failures": [
+    {
+      "test": "podcast/tools/biaotai-legacy-comparison.test.mjs",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/biaotai-legacy-comparison.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "6c5d0b43181e37dddec546806eff1011fd9c3e9dad978b3d7f15be99d72f3179",
+      "current_test_sha256": "6c5d0b43181e37dddec546806eff1011fd9c3e9dad978b3d7f15be99d72f3179",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "stored v3 checker 要將 row.name exact 綁定 locked source snapshot",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/collect-reveal-scan.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "31868c55ceba9b5f7684e778c1a62a264c50dd249d836304cf5e527c98a974bc",
+      "current_test_sha256": "31868c55ceba9b5f7684e778c1a62a264c50dd249d836304cf5e527c98a974bc",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "podcast/tools/ep62-reselection.test.mjs",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/ep62-reselection.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "5ed02a22ed8cf65b359cfb5d4b607ae58718717cb5797364e0d270707603bc49",
+      "current_test_sha256": "5ed02a22ed8cf65b359cfb5d4b607ae58718717cb5797364e0d270707603bc49",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "global frozen policy 用 prior published scope 與 baseline verdict 驗證，且不改寫 policy",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/lib/biaotai-disclosure.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "82042d8ffdad3eb93ae81691aa79cff0150a89b943e8c746522c677960ca42de",
+      "current_test_sha256": "82042d8ffdad3eb93ae81691aa79cff0150a89b943e8c746522c677960ca42de",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "第一手發布帳推導出 ④ 的 10 發布／8 開獎／2 pending 與四集 opened pairs",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/lib/biaotai-disclosure.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "82042d8ffdad3eb93ae81691aa79cff0150a89b943e8c746522c677960ca42de",
+      "current_test_sha256": "82042d8ffdad3eb93ae81691aa79cff0150a89b943e8c746522c677960ca42de",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "舊 4/1/3/1/2 + 致茂／健策 payload 會被 CLI gate 擋下",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/lib/biaotai-disclosure.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "82042d8ffdad3eb93ae81691aa79cff0150a89b943e8c746522c677960ca42de",
+      "current_test_sha256": "82042d8ffdad3eb93ae81691aa79cff0150a89b943e8c746522c677960ca42de",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "④ 有入席但卡面缺 disclosure 會紅，放入同一句才綠",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/lib/biaotai-disclosure.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "82042d8ffdad3eb93ae81691aa79cff0150a89b943e8c746522c677960ca42de",
+      "current_test_sha256": "82042d8ffdad3eb93ae81691aa79cff0150a89b943e8c746522c677960ca42de",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "EP62 frozen formal source validation matches pre-R065 result without rewriting any history",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/lib/biaotai-scanner-history.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "340b2b3e7f098aba8ca8381dcdb1285ee532b30c0ae7dad72eb424eaa0e9a7d0",
+      "current_test_sha256": "340b2b3e7f098aba8ca8381dcdb1285ee532b30c0ae7dad72eb424eaa0e9a7d0",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "new policies route by episode and old frozen EP62 needs no extra binding",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/lib/biaotai-seat-policy.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "6c13752a9b886d2632bdb56f29ec66ffa7fee2b7a7b7a19b5c6f4a1692b37884",
+      "current_test_sha256": "6c13752a9b886d2632bdb56f29ec66ffa7fee2b7a7b7a19b5c6f4a1692b37884",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "R065 policy before EP64 and old policy after EP64 fail closed",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/lib/biaotai-seat-policy.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "6c13752a9b886d2632bdb56f29ec66ffa7fee2b7a7b7a19b5c6f4a1692b37884",
+      "current_test_sha256": "6c13752a9b886d2632bdb56f29ec66ffa7fee2b7a7b7a19b5c6f4a1692b37884",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "R15／R16 H1：tools 下每個程式檔都分類過；找上一個週五的模組都用唯一 resolver 且有行為 witness",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/lib/previous-friday.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "2694218b48669a7e003c76a26af5b946a7b95cd7ff988e1a54516cabf0ca9919",
+      "current_test_sha256": "2694218b48669a7e003c76a26af5b946a7b95cd7ff988e1a54516cabf0ca9919",
+      "disposition": "round5_catalogue_test_entry_error_fixed_db09ae0b; registration-final 2/2"
+    },
+    {
+      "test": "只從 gen-sector-card 寫出的卡片根節點讀定調模式",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/lib/sector-card-mode.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "d1ba825592a3ef6fd8e12365afabadf88c62606cf0648cdbc6cf5bda0cd5dcfb",
+      "current_test_sha256": "d1ba825592a3ef6fd8e12365afabadf88c62606cf0648cdbc6cf5bda0cd5dcfb",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "formal Q3 total-return excess, exact ±2pp ties, large-hit utility +1",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "score agrees with actual live Q3 mechanical verdicts, without changing the original cohort",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "EP62 prospective registration: all three shadow arms Hua Xing + GlobalWafers; Friday holiday baseline stays Thursday",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "deadline is actual clock: first issue at Monday 09:00 blocked; invalid clock/date/episode fail",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "scan/policy/finalization/previous-week drift fail before writes; no live release changes",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "publication-only metadata can advance, roster changes cannot; orphan index recovers original issuance",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "live observation window uses first/last official trading session, including Monday closure",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "report exposes missed Friday, issuance without index, and settlement without ledger; no selective hidden denominator",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "NOT_DUE makes zero requests/writes; complete paired settlement is append-only and report has no auto-promotion",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "incomplete/wrong-year/nonfinite outcomes and failed collector return errors without ledger append",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "production verifier requires actual pinned raw, not just internally consistent contract/hash strings",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "settlement orphan recovers, outcome and ledger tampering cannot be hidden by report",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "empty report is pending, symlink output rejected, CLI fails clearly",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/q3-confirmation-shadow.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "current_test_sha256": "69a7e9a69fc2046abb253cf5d2ecfc0639c66ed4b0c61b6d5efea290de4b9824",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "tracked raw manifest derives exact closure and replays official prices without cache/network",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/research-mainline-raw-manifest.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "116a5f260d7dd887c3b07b1c2f0c43f0db8c683d93a3bd5f4eb2b0a3b2ba1da5",
+      "current_test_sha256": "116a5f260d7dd887c3b07b1c2f0c43f0db8c683d93a3bd5f4eb2b0a3b2ba1da5",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "manifest absent, omitted row, extra row, bytes mismatch and corrupt JSON all fail closed",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/research-mainline-raw-manifest.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "116a5f260d7dd887c3b07b1c2f0c43f0db8c683d93a3bd5f4eb2b0a3b2ba1da5",
+      "current_test_sha256": "116a5f260d7dd887c3b07b1c2f0c43f0db8c683d93a3bd5f4eb2b0a3b2ba1da5",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "missing/tampered/symlink official raw and changed artifact cannot pass",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/research-mainline-raw-manifest.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "116a5f260d7dd887c3b07b1c2f0c43f0db8c683d93a3bd5f4eb2b0a3b2ba1da5",
+      "current_test_sha256": "116a5f260d7dd887c3b07b1c2f0c43f0db8c683d93a3bd5f4eb2b0a3b2ba1da5",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    },
+    {
+      "test": "--all entry enforces manifest before registry/state: absent manifest is a real CLI failure",
+      "matches_prior_failure_name": true,
+      "file": "podcast/tools/research-mainline-raw-manifest.test.mjs",
+      "test_unchanged_since_merge": true,
+      "merged_test_sha256": "116a5f260d7dd887c3b07b1c2f0c43f0db8c683d93a3bd5f4eb2b0a3b2ba1da5",
+      "current_test_sha256": "116a5f260d7dd887c3b07b1c2f0c43f0db8c683d93a3bd5f4eb2b0a3b2ba1da5",
+      "disposition": "prior_round3_failure_name_match_not_new_baseline_execution"
+    }
+  ],
+  "baseline_limits": "Compare prior round3 named failures and exact merged-baseline test bytes; no new full baseline checkout/run.",
+  "preserved_negative_runs": {
+    "initial_npm_test_exit": 143,
+    "initial_npm_test_disposition": "stopped obsolete run after fixing 16 builder failures; replaced with full Node and Python commands",
+    "initial_ci_exit": 1,
+    "initial_postrecord_fixture_failure": 1,
+    "editing_source_during_88_tests": "SOURCE_CHANGED rejected exactly as designed; frozen source 88/88"
+  },
+  "live_gates": [
+    "independent L3 review",
+    "GitHub CI exact final head",
+    "separate formal/development deployment authorization",
+    "formal RSS audio -> local large-v3 s2tw -> live app -> inbox -> fixed validator -> original Notion full fresh readback"
+  ],
+  "artifacts": [
+    {
+      "path": ".tmp/round5/app-final-proof.log",
+      "bytes": 119,
+      "sha256": "f5d2067315728d85ccd613e5c5260a217657972e69cdbd5cf37f5b89661293b8"
+    },
+    {
+      "path": ".tmp/round5/app-final.log",
+      "bytes": 115,
+      "sha256": "a063f101b15d23a2d5c3f67e9af67c597d476703bfa18f6a1e1ab83dd4a69cde"
+    },
+    {
+      "path": ".tmp/round5/app-initial.log",
+      "bytes": 112,
+      "sha256": "38c246098ea741f41f59c09eac41669310ab9880ed678dc01cda99d2f3442feb"
+    },
+    {
+      "path": ".tmp/round5/app-receipts-final.log",
+      "bytes": 116,
+      "sha256": "2860fa30e7ed703b193abe5699c4165b63e7ac17c6dc0bb895873170617fa4ef"
+    },
+    {
+      "path": ".tmp/round5/app.log",
+      "bytes": 112,
+      "sha256": "900d7ff5abaf7d280145d59e05cf993dd5d3c110131f7d4a4869fbf6594d726c"
+    },
+    {
+      "path": ".tmp/round5/ci-single-final.log",
+      "bytes": 85969,
+      "sha256": "3308117e02edd6892d7220544830ca524d02ba1f09f2142c26619bc7da72e398"
+    },
+    {
+      "path": ".tmp/round5/ci.log",
+      "bytes": 90842,
+      "sha256": "f699a2706b2d3919225272370341d1801204b5a017497cea7ed710f7c5429417"
+    },
+    {
+      "path": ".tmp/round5/closure-final.log",
+      "bytes": 420,
+      "sha256": "2c72c3712d329f222eedd62733d6ae1df462cb4a126491a618057fd4e120443e"
+    },
+    {
+      "path": ".tmp/round5/closure.log",
+      "bytes": 420,
+      "sha256": "2c72c3712d329f222eedd62733d6ae1df462cb4a126491a618057fd4e120443e"
+    },
+    {
+      "path": ".tmp/round5/consumers.log",
+      "bytes": 18833,
+      "sha256": "b08aec89c1a002bcd3f874e038bc71bb82844d3d381d51ca359ed18c5541683e"
+    },
+    {
+      "path": ".tmp/round5/core-final.log",
+      "bytes": 8063,
+      "sha256": "32ab353e706b1aaf861abc113497d487a449c6a7fd900e2d0c96e29979cfb48f"
+    },
+    {
+      "path": ".tmp/round5/drive-adapter.log",
+      "bytes": 114,
+      "sha256": "edfcffcd8e516fbad36ab52d397b50c4937b152cc0d9c54e7fad283b29957391"
+    },
+    {
+      "path": ".tmp/round5/ep70-offline.json",
+      "bytes": 1596,
+      "sha256": "030e7296050f815e0daa20b4b6599afa13d59f140873abd3d9d8872656de751d"
+    },
+    {
+      "path": ".tmp/round5/manifest-tests.log",
+      "bytes": 101,
+      "sha256": "0dfb4258ba13bf398c9850a1240573303520ae74d9d6b7fe3dc936b2ae1b3f47"
+    },
+    {
+      "path": ".tmp/round5/node-full-final.log",
+      "bytes": 530089,
+      "sha256": "1c2cd4b6499687a7135dfcd172388c8e42a2e8eb7475a3f1fbd16393668dc4b4"
+    },
+    {
+      "path": ".tmp/round5/notify-isolated.log",
+      "bytes": 3794,
+      "sha256": "e6aed866088619035cf4740c5312638714bcaf2b9a3b27e65e59bf3097d22880"
+    },
+    {
+      "path": ".tmp/round5/npm-install.log",
+      "bytes": 26,
+      "sha256": "37818c650569e3a3406d7d44456ddbf468a73f7d76a8262863ed9d6643a1263d"
+    },
+    {
+      "path": ".tmp/round5/npm-test.log",
+      "bytes": 558804,
+      "sha256": "c785ff98e5ac0102d2dea2f1bb63978c5d2242d8ac457899a2f958861771c40d"
+    },
+    {
+      "path": ".tmp/round5/postrecord-final.log",
+      "bytes": 2391,
+      "sha256": "d967f5484736e42e084ba0af71e01238ac2f3ed8c647ffd596bc4e42a78776e0"
+    },
+    {
+      "path": ".tmp/round5/postrecord-initial.log",
+      "bytes": 1653,
+      "sha256": "85a44ce19341d3ac9101f544f61f08825bea4e3ae1927b6a89ff00aa57abd46c"
+    },
+    {
+      "path": ".tmp/round5/postrecord-sealed.log",
+      "bytes": 729,
+      "sha256": "bcf7900777c167abf232a695b76dae8776cfae02f771849658b18efeb03db961"
+    },
+    {
+      "path": ".tmp/round5/postrecord.log",
+      "bytes": 721,
+      "sha256": "e2960d173aed5676692883b8b8153be376078f04191e8c7e32229a86d62a5e66"
+    },
+    {
+      "path": ".tmp/round5/python-baseline-comparison.json",
+      "bytes": 2593,
+      "sha256": "1306816bd123e6496d4f984462648486b41a29e55a3df876a13102d0499a5f84"
+    },
+    {
+      "path": ".tmp/round5/python-full-final.log",
+      "bytes": 8085,
+      "sha256": "66312c3d02c020ede73910b2f4de577f8576ee70e27e8d33edf47294e42e210e"
+    },
+    {
+      "path": ".tmp/round5/source.json",
+      "bytes": 4293,
+      "sha256": "b262bae0c3e80c253196244fc1622b9786ea8674221a8ba0ceed5bb171338f71"
+    },
+    {
+      "path": ".tmp/round5/tool-registration-final.log",
+      "bytes": 359,
+      "sha256": "16466073a8a0770e4c18ecd2e4fb0c5fadd8fd56ac910e8cc1360d8a174f3b10"
+    },
+    {
+      "path": ".tmp/round5/tool-registration.log",
+      "bytes": 1352,
+      "sha256": "f143283eadf4ef776ed99c16d789325f60e52be01f18454dfbd9a9007ab6dda9"
+    },
+    {
+      "path": ".tmp/round5/units.log",
+      "bytes": 102,
+      "sha256": "4f1ec0b50e86f8f9aa0f64240944964637b5dcdf4e345c6d83cf98505f724e77"
+    },
+    {
+      "path": ".tmp/round5/validator-bridge-final.log",
+      "bytes": 3855,
+      "sha256": "4c5d2819871e4bbd04b83a0bf0e7356466e9c4a846e1c97466b35fbcb029db88"
+    }
+  ]
+}

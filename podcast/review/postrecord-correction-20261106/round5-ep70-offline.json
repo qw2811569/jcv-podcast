@@ -1,0 +1,54 @@
+{
+  "schema": "postrecord-round5-offline-ep70/v1",
+  "scope": "existing local original bytes only; no Drive/app/formal/Notion operation",
+  "raw": {
+    "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/ep70/audio.srt",
+    "sha256": "76a15546f0cb93ffc167ea012a839ecb28e3666a64c8de8f59ef4dc1b0c6f920",
+    "bytes": 48511
+  },
+  "original_request_sha256": "ff5c8c05c729bec8ea651f098b168af00037b12c054ea3e6a10175ee555627e3",
+  "replay_request_sha256": "52e5dcff7acb08d8764a2301417d044ab30f61856713bc0b285e7fdee0258487",
+  "replay_request_changes": [
+    "same EP70 r4 script fixture",
+    "single repository proper-name list"
+  ],
+  "script_sha256": "29ea560a961188ccc4e382ddd1947163ac8a9f57c9c454a3843ecdb96ed8a462",
+  "proposal": {
+    "path": "/home/chenkuichen/app/jcv-podcast/.tmp/transcript-correction/ep70/app-proposal/proposal.json",
+    "sha256": "f79ad3f2df0257d662033da7e97f0b6f142d66ef0b7a45d68238b725e5063d9e",
+    "bytes": 7877
+  },
+  "cues": 742,
+  "metrics": {
+    "distance": 102,
+    "denominator": 7577,
+    "rate": 0.013461792266068365,
+    "patches": 75,
+    "proposed_patches": 79,
+    "rejected_patches": 4,
+    "uncertain": 25,
+    "rejected_uncertain": 0
+  },
+  "rejections": [
+    {
+      "cue_id": "187",
+      "kind": "word",
+      "reason": "PROTECTED_SPAN"
+    },
+    {
+      "cue_id": "322",
+      "kind": "script",
+      "reason": "PROTECTED_SPAN"
+    },
+    {
+      "cue_id": "325",
+      "kind": "script",
+      "reason": "PROTECTED_SPAN"
+    },
+    {
+      "cue_id": "556",
+      "kind": "script",
+      "reason": "PROTECTED_SPAN"
+    }
+  ]
+}

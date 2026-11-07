@@ -1,0 +1,123 @@
+{
+  "schema": "postrecord-round5-source/v1",
+  "source_commit": "db09ae0bab866322d88fd07f5b1e4f2157fa2f21",
+  "merged_release": "6f468eac1f3a4c5a3b211354252c95de7e700b7f",
+  "recorded_at": "2026-11-07T14:59:52.763777+00:00",
+  "files": [
+    {
+      "path": ".github/workflows/podcast-ci.yml",
+      "bytes": 8513,
+      "sha256": "04954d32ccf3362bdc5681fd84759f8638ede0d9934e0aab49836b95ae1901c2"
+    },
+    {
+      "path": "deploy/podcast-local.production.example.json",
+      "bytes": 1391,
+      "sha256": "f51250223a794440cab13624bafbe6ff87bc1cf4da3601d6df1563b5f596a795"
+    },
+    {
+      "path": "deploy/postrecord-correction-relay.example.json",
+      "bytes": 416,
+      "sha256": "9c6cad9da995912de13279d641a50ef54ef7505aa9058e856e73855cfb16ee39"
+    },
+    {
+      "path": "deploy/systemd-user/jcv-podcast-correction-relay.service",
+      "bytes": 770,
+      "sha256": "10cdb70b9d2906b5403a740e360de8298562a8d45717028945c0d62eb231ed2f"
+    },
+    {
+      "path": "deploy/systemd-user/jcv-podcast-correction-relay.timer",
+      "bytes": 292,
+      "sha256": "afe205aa0966461695bb79cb4bc85dd1f8e1ee00ed2917db2407caa564d85069"
+    },
+    {
+      "path": "deploy/vm-runtime-manifest.json",
+      "bytes": 73288,
+      "sha256": "043bd4f38827a7ebe8603b6d378cc1520d1c48d6e34fc11bb08af2f51446f42c"
+    },
+    {
+      "path": "docs/runbooks/podcast-postrecord-transcript.md",
+      "bytes": 8492,
+      "sha256": "542f80dd4f2566439c7e4579f32fcf7d0c7fa3b35b1f0c5f9b696a3ead6557a5"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 5348,
+      "sha256": "621c53bb45786a2aefd95eecacb20d0bf92393c8ce7bfb46f603b08894e79a90"
+    },
+    {
+      "path": "package.json",
+      "bytes": 7813,
+      "sha256": "2197f0d19fd4f1a40cd5832e25af712d4e12244c5bfb783e864d09449286d373"
+    },
+    {
+      "path": "podcast/data/transcript-proper-names.json",
+      "bytes": 103,
+      "sha256": "2dd0ac3541c88872ac888a44195bdea549bd60b0aaeeacd4a62478390fa2f3ec"
+    },
+    {
+      "path": "podcast/tests/test_postrecord_app_relay.py",
+      "bytes": 17829,
+      "sha256": "79c63f7960610a211449af4dc86965d163276c42087a2a31736a25ddb4fff775"
+    },
+    {
+      "path": "podcast/tests/test_postrecord_deployment.py",
+      "bytes": 4391,
+      "sha256": "9463b74627d5021559db421d2beeb5ee9a42e80844ac17da67f2d1b871bc3e7e"
+    },
+    {
+      "path": "podcast/tests/test_postrecord_transcript.py",
+      "bytes": 46437,
+      "sha256": "821c4f6a51907e635303ce3a6320b065981dc5e70e4344799262ce9605877d3e"
+    },
+    {
+      "path": "podcast/tools/asr-correction-instructions.txt",
+      "bytes": 3508,
+      "sha256": "9878a736d1af249fa239275e6e7ad816704c056fbe4d5cb6271be5c52c936ad7"
+    },
+    {
+      "path": "podcast/tools/fixtures/fake-app-wake.py",
+      "bytes": 557,
+      "sha256": "efb1be654899e600d178feed0370720fc4e8c335aa99be3857350bc6329aa9d3"
+    },
+    {
+      "path": "podcast/tools/lib/asr-correction.mjs",
+      "bytes": 18716,
+      "sha256": "bec6211b8db0d611c607a7326d8b8313dcf0b659dcad1d6ddbb07b5dffccd533"
+    },
+    {
+      "path": "podcast/tools/lib/asr-correction.test.mjs",
+      "bytes": 14944,
+      "sha256": "2e1b05e1462d9d3613c246740cfa2dd4028f9c295ad8a198130e61f105e7bc78"
+    },
+    {
+      "path": "podcast/tools/lib/postrecord-relay-bridge.mjs",
+      "bytes": 4935,
+      "sha256": "b03ff43669b2e9b440c2aa93b6effd24d62a366bd0e795d2bc6c574770a6c0a6"
+    },
+    {
+      "path": "podcast/tools/lib/postrecord-relay-bridge.test.mjs",
+      "bytes": 2577,
+      "sha256": "03cedc66c6ee5e63520c421e5afaad38734ce90d0cea28aecea1b361d89ad24e"
+    },
+    {
+      "path": "podcast/tools/postrecord-correction-inbox.py",
+      "bytes": 7022,
+      "sha256": "09a082bb9009f35cfaae0a7196cd48037c57ec2be3837cbf3a92c26fd0b6b232"
+    },
+    {
+      "path": "podcast/tools/previous-friday-inventory.json",
+      "bytes": 38640,
+      "sha256": "a1b51a7d868f4df43caca15dd16652dfa52307cdc141eafc889c468e5dd25aa9"
+    },
+    {
+      "path": "podcast/tools/run-postrecord-correction-relay.py",
+      "bytes": 22557,
+      "sha256": "109226facc6ec5ee61b76947883f0f0a322a8ccc3c6a3d5e6b0077397d53eaa9"
+    },
+    {
+      "path": "podcast/tools/run-postrecord-transcript.py",
+      "bytes": 59921,
+      "sha256": "a489f227775a869a35450d52bb53e569fb208627d29354bbcfe21f1ac622e204"
+    }
+  ]
+}
