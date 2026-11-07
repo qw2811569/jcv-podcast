@@ -1,0 +1,10 @@
+[Unit]
+Description=P3 app correction relay candidate; install/enable only in separate deployment
+ConditionHost=jcv-code-dev*
+
+[Timer]
+OnCalendar=*-*-* *:0/2:00 Asia/Taipei
+Persistent=false
+Unit=jcv-podcast-correction-relay.service
+
+# No [Install] target: this candidate never enables itself.

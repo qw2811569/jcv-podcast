@@ -44,3 +44,20 @@ class StageWindowTest(unittest.TestCase):
                     ('13:00:00',1,False),('21:59:59',1,False),('22:00:00',7200,True),('10:59:59',7200,True)]:
                 with self.subTest(day=day,clock=clock,seconds=seconds):
                     self.assertEqual(worker.stage_fits(seconds,datetime.fromisoformat(day+'T'+clock+'+08:00')),fits)
+
+class RelayDeploymentTest(unittest.TestCase):
+    def test_all_defaults_off_and_development_timer_is_uninstalled_candidate(self):
+        import json
+        settings=json.loads((REPO/'deploy/podcast-local.production.example.json').read_bytes())['postrecord']
+        self.assertIs(settings['enabled'],False)
+        self.assertIs(settings['correction']['enabled'],False)
+        self.assertIs(settings['notion_append_enabled'],False)
+        self.assertEqual(settings['correction']['route'],'app')
+        self.assertIs(json.loads((REPO/'deploy/postrecord-correction-relay.example.json').read_bytes())['enabled'],False)
+        timer=(REPO/'deploy/systemd-user/jcv-podcast-correction-relay.timer').read_text()
+        self.assertNotIn('WantedBy=',timer)
+        self.assertIn('Persistent=false',timer)
+        service=(REPO/'deploy/systemd-user/jcv-podcast-correction-relay.service').read_text()
+        self.assertIn('ConditionHost=jcv-code-dev*',service)
+        self.assertIn('KillMode=control-group',service)
+        self.assertNotIn('sync-transcript-to-notion',service)

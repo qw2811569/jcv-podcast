@@ -64,11 +64,12 @@ class PostrecordTest(unittest.TestCase):
         self.url = f'http://127.0.0.1:{self.server.server_port}/ep99.mp3'
         (self.root/'data').mkdir()
         shutil.copyfile(TOOLS.parent/'data/stock-names.json',self.root/'data/stock-names.json')
+        shutil.copyfile(TOOLS.parent/'data/transcript-proper-names.json',self.root/'data/transcript-proper-names.json')
         fits = mock.patch.object(MODULE,'stage_fits',return_value=True)
         fits.start(); self.addCleanup(fits.stop)
         window = mock.patch.object(MODULE,'recording_window',return_value=False)
         window.start(); self.addCleanup(window.stop)
-        self.settings = {'enabled':True, 'correction':{'enabled':True,
+        self.settings = {'enabled':True, 'correction':{'enabled':True,'route':'launcher',
             'launcher_argv':[sys.executable,str(TOOLS/'fixtures/fake-correction-cli.py')],
             'model':'fixture-only','budget':{'timeout_seconds':30,'max_input_bytes':1024*1024,'max_output_bytes':1024*1024}}, 'node': shutil.which('node'), 'python': sys.executable,
             'model': str(self.root / 'local-model'), 'model_files': {},
@@ -634,6 +635,12 @@ globalThis.fetch=async(input,init={})=>{
             if path != manifest and path != repo / '.podcast-local.json':
                 raise AssertionError('whole-file source/model read: ' + str(path))
             return original_read(path)
+        with self.assertRaisesRegex(ValueError,'FORMAL_MODEL_DISPATCH_DISABLED'):
+            MODULE.verify_runtime(repo, hostname='jcv-dev', env=env)
+        config['postrecord']['correction']['route']='app'
+        config_file=repo/'.podcast-local.json'
+        config_file.write_text(json.dumps(config))
+        env['PODCAST_VM_CONFIG_SHA256']=MODULE.sha(config_file.read_bytes())
         with mock.patch.object(Path, 'read_bytes', forbid_source_and_model_read):
             self.assertEqual(MODULE.verify_runtime(repo, hostname='jcv-dev', env=env)['model'], str(model))
         for required in ('tools/render-shorts.mjs', 'tools/voice-lexicon-candidates.py'):

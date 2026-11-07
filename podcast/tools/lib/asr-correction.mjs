@@ -58,8 +58,9 @@ export function parseRaw(raw) {
 export function makeRequest({ episode, raw, context, references = [], script = '', candidates = [], budget }) {
   assert(/^ep[1-9]\d*$/u.test(episode), 'EPISODE')
   assert(context && budget && Array.isArray(references) && Array.isArray(candidates) && typeof script === 'string', 'REQUEST')
+  const properNames = JSON.parse(readRegular(fileURLToPath(new URL('../../data/transcript-proper-names.json', import.meta.url))))
   return { schema: 'asr-correction-request/v2', episode, raw: { sha256: digest(raw), bytes: Buffer.byteLength(raw) },
-    context, script, references: [...new Set([...references, '奎叔', '韭菜之聲'])], candidates, budget, limits: LIMITS, cues: parseRaw(raw) }
+    context, script, references: [...new Set([...references, ...properNames.names])], candidates, budget, limits: LIMITS, cues: parseRaw(raw) }
 }
 // Conservatively retain Chinese numerals even where they might be lexical words.
 const protectedPattern = /[+\-−＋－]?[0-9０-９]+(?:[.,，．][0-9０-９]+)*(?:[%％]|億|萬|兆|成|倍|點|趴|元|張|口|年|月|日|號|季|天|週|周)?|[零〇一二兩三四五六七八九十百千萬億兆壹貳參肆伍陸柒捌玖拾佰仟]+(?:成|倍|點|趴|元|張|口|年|月|日|號|季|天|週|周)?|買|賣|多頭|空頭|看多|看空|不|沒|無|未|否|昨|今|明|上週|下週|本週|上季|下季|本季/gu
@@ -140,12 +141,9 @@ export function validateProposal(request, proposal, raw) {
     if (hits.length !== 1) { reject(p,hits.length ? 'MULTIPLE_HITS' : 'ZERO_HIT'); continue }
     const bound = bind(p,p.from,hits[0]), from = [...p.from], to = [...p.to]
     if (Math.max(from.length,to.length) > LIMITS.maxPatchLength || distance(p.from,p.to) > LIMITS.maxPatchDistance) { reject(p,'PATCH_LIMIT'); continue }
-    // Context that disambiguates a phrase is not an edit. Trim its identical
-    // prefix/suffix before checking protected spans; final literal checks still apply.
-    let prefix=0, suffix=0
-    while (prefix < Math.min(from.length,to.length) && from[prefix] === to[prefix]) prefix++
-    while (suffix < Math.min(from.length,to.length)-prefix && from.at(-1-suffix) === to.at(-1-suffix)) suffix++
-    if (protectedSpans(cue.text).some(s => bound.offset+prefix < s.end && s.start < bound.offset+from.length-suffix)) { reject(p,'PROTECTED_SPAN'); continue }
+    // Matching protected sequences may stay inside a short spelling repair.
+    // The full rendered cue below still forbids adding/removing any protected literal.
+    if (json(protectedSpans(p.from).map(s=>s.text)) !== json(protectedSpans(p.to).map(s=>s.text))) { reject(p,'PROTECTED_SPAN'); continue }
     if (p.kind === 'script' && !(request.script ?? '').includes(p.to)) { reject(p,'SCRIPT'); continue }
     if (p.kind === 'name' && !request.references.some(name=>p.to.includes(name))) { reject(p,'NAME'); continue }
     if (p.kind === 'conversion' && !CONVERSIONS.some(([a,b])=>a===p.from && b===p.to)) { reject(p,'CONVERSION'); continue }

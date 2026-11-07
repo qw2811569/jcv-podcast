@@ -104,7 +104,7 @@ jobs:
         run: |
           python3 -m pip install --disable-pip-version-check --no-deps opencc-python-reimplemented==0.1.7
           python3 -m unittest discover -s podcast/tests -p 'test_transcription_conversion.py'
-          node --test podcast/tools/lib/asr-correction.test.mjs podcast/tools/build-transcript.test.mjs podcast/tools/build-transcript-reading-projection.test.mjs podcast/tools/postrecord-boundary.test.mjs
+          node --test podcast/tools/lib/asr-correction.test.mjs podcast/tools/lib/postrecord-relay-bridge.test.mjs podcast/tools/build-transcript.test.mjs podcast/tools/build-transcript-reading-projection.test.mjs podcast/tools/postrecord-boundary.test.mjs
           node --test --test-name-pattern='append-only 真 CLI|相同逐字稿冪等|mutation：快照 hash 不符|mutation：前綴巢狀內容改一字也停' podcast/tools/sync-transcript-to-notion.test.mjs
           python3 -m unittest discover -s podcast/tests -p 'test_postrecord_*.py'
       - name: Runtime manifest closure and manifest-only lane verification

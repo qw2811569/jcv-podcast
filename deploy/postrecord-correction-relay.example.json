@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "state_root": "/home/chenkuichen/.local/state/jcv-podcast/correction-relay",
+  "node": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+  "launcher_argv": ["/bin/bash", "/home/chenkuichen/app/test/scripts/launch-claude.sh"],
+  "folders": {"data_cache": "", "requests": "", "answers": ""},
+  "answer_timeout_seconds": 3600,
+  "max_wakes": 1,
+  "wake_interval_seconds": 600
+}

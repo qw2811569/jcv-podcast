@@ -12,7 +12,7 @@
   ],
   "recordingNotionWriter": "claude-app",
   "postrecord": {
-    "enabled": true,
+    "enabled": false,
     "notion_append_enabled": false,
     "first_auto_episode": 70,
     "backfill": [
@@ -38,7 +38,9 @@
         "timeout_seconds": 900,
         "max_input_bytes": 1048576,
         "max_output_bytes": 1048576
-      }
+      },
+      "route": "app",
+      "wait_timeout_seconds": 3600
     }
   }
 }

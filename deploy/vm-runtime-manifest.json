@@ -91,11 +91,11 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "690bd58a3f87c6e47a46582a1510de69822719c0ce1ccd5f5d09df7bf6ba9373"
+      "sha256": "621c53bb45786a2aefd95eecacb20d0bf92393c8ce7bfb46f603b08894e79a90"
     },
     {
       "path": "package.json",
-      "sha256": "7eb6f024aedb40379a11e42ef9dfa8e26c31539a53be679215b409b2bda51772"
+      "sha256": "2197f0d19fd4f1a40cd5832e25af712d4e12244c5bfb783e864d09449286d373"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -174,6 +174,10 @@
       "sha256": "76d52fe37c7d8514db9cdc3d9c0213a37b96cb4492a3a2479a96e984a839b20c"
     },
     {
+      "path": "podcast/data/transcript-proper-names.json",
+      "sha256": "2dd0ac3541c88872ac888a44195bdea549bd60b0aaeeacd4a62478390fa2f3ec"
+    },
+    {
       "path": "podcast/data/weekly-taiwan-watch-authorities.json",
       "sha256": "554dce0ee53685299b6ebbff19f54eae23fcdf2c7e7067e6e6635d4b73a6a1d9"
     },
@@ -223,7 +227,7 @@
     },
     {
       "path": "podcast/tools/asr-correction-instructions.txt",
-      "sha256": "c70c75ab713cae6d9b2e60ae2db9677487ff7c46e3c06af6569ec4cafe372aab"
+      "sha256": "9878a736d1af249fa239275e6e7ad816704c056fbe4d5cb6271be5c52c936ad7"
     },
     {
       "path": "podcast/tools/asr-fixes.json",
@@ -675,7 +679,7 @@
     },
     {
       "path": "podcast/tools/lib/asr-correction.mjs",
-      "sha256": "a7aa032ac2a4610be04cf543e961fed370a2452fa7f094fdf4b4b993ccb0dbd8"
+      "sha256": "bec6211b8db0d611c607a7326d8b8313dcf0b659dcad1d6ddbb07b5dffccd533"
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",
@@ -1454,6 +1458,10 @@
       "sha256": "389278733c359f4c054e3d3dca764f7f2874e5c11bb5244ac5e5c15a55d0a25d"
     },
     {
+      "path": "podcast/tools/postrecord-correction-inbox.py",
+      "sha256": "09a082bb9009f35cfaae0a7196cd48037c57ec2be3837cbf3a92c26fd0b6b232"
+    },
+    {
       "path": "podcast/tools/preflight-new-call.mjs",
       "sha256": "cba51392e2f3d479fd1478c7cdbd5135cc31f37c684248fb0a6f3d5676d821ba"
     },
@@ -1627,7 +1635,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",
-      "sha256": "28f34ee36f752efaf1deeddb19466fc1128db7da0fa98ab5c646f9f5ea0feb8f"
+      "sha256": "a489f227775a869a35450d52bb53e569fb208627d29354bbcfe21f1ac622e204"
     },
     {
       "path": "podcast/tools/run-research-mainline-job.mjs",

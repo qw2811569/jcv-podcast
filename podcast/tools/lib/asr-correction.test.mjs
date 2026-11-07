@@ -33,7 +33,7 @@ test('model input is compact: no machine SHA/offset/candidates, names is a strin
   const f=fixture(),text=modelInput(f.request)
   assert.match(text,/1\t00:00\t今天偽創/u)
   assert.ok(!/sha256|offset|evidence|company:|里程.*力成/u.test(text))
-  assert.deepEqual(f.request.references,['緯創','奎叔','韭菜之聲'])
+  assert.deepEqual(f.request.references,['緯創','奎叔','韭菜之聲','估值三把尺'])
 })
 test('anchored name patch changes only its cue and preserves numbers/timing and globals',()=>{
   const f=fixture(),r=f.validate()
@@ -211,4 +211,16 @@ test('real builder/projection/receipt use only accepted patches and keep manual 
   fs.writeFileSync(rawFile,raw);fs.symlinkSync(bundle,path.join(dir,'alias.json'))
   const linked=spawnSync(process.execPath,[path.join(tools,'build-transcript.mjs'),'ep99','--root',dir,'--srt','ep99/audio.srt','--correction-bundle',path.join(dir,'alias.json')],{encoding:'utf8'})
   assert.notEqual(linked.status,0);assert.match(linked.stderr,/SYMLINK/u)
+})
+
+test('identical negation sequence permits short spelling repair; numeric additions still reject and mark',()=>{
+  const f=mixed('準不準蓋的問題，以及一下跟震惡這些原話。')
+  f.proposal.patches.push({cue_id:'7',from:'準不準蓋',to:'准不准蓋',kind:'word'},
+    {cue_id:'7',from:'一下',to:'以下',kind:'word'},{cue_id:'7',from:'震惡',to:'正二',kind:'word'})
+  const result=f.validate()
+  assert.equal(result.validation.rejected_patches.length,2)
+  assert.ok(result.validation.rejected_patches.every(p=>p.reason==='PROTECTED_SPAN'))
+  assert.match(result.cues.at(-1).text,/准不准蓋/u)
+  assert.match(result.cues.at(-1).text,/〔ASR·待確認〕一下/u)
+  assert.match(result.cues.at(-1).text,/〔ASR·待確認〕震惡/u)
 })

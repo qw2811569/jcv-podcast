@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Formal-host postrecord worker; program append is restricted to transcripts.
 
-Only an explicitly configured restricted launcher may propose cue patches. No installer or registry mutation lives here.
+The default app route only exports closed inputs and accepts an inbox proposal.
+No model is called on the formal host. No installer or registry mutation lives here.
 The CLI always checks the formal runtime before creating a job; run_job is also
 used by the offline consumer tests with only the costly ASR operation replaced.
 """
@@ -35,6 +36,7 @@ REQUIRED_SOURCES = (
     'tools/kuishu-prompt.txt', 'tools/asr-fixes.json', 'tools/asr-correction-instructions.txt',
     'tools/build-transcript.mjs', 'tools/lib/shorts-candidates.mjs',
     'tools/lib/post-transcript-voice.mjs', 'tools/lib/asr-correction.mjs', 'data/stock-names.json',
+    'data/transcript-proper-names.json', 'tools/postrecord-correction-inbox.py',
     'tools/voice-lexicon-candidates.py', 'tools/render-shorts.mjs',
     'tools/build-transcript-reading-projection.mjs',
     'tools/lib/transcript-reading-heading.mjs', 'tools/lib/shorts-audio-timeline.mjs',
@@ -146,6 +148,8 @@ def verify_runtime(repo, *, hostname=None, env=None):
     validate_switches(settings)
     if settings.get('enabled') is not True:
         return settings
+    if settings.get('correction', {}).get('enabled') and settings['correction'].get('route', 'app') != 'app':
+        raise ValueError('FORMAL_MODEL_DISPATCH_DISABLED')
     validate_selection(settings)
     for key in ('node', 'python', 'model') + (('notion_config',) if settings.get('notion_append_enabled') else ()):
         if not Path(settings.get(key, '')).is_absolute() or not Path(settings[key]).exists():
@@ -171,11 +175,18 @@ def validate_switches(settings):
     if settings.get('notion_append_enabled') and not correction.get('enabled'):
         raise ValueError('POSTRECORD_CORRECTION_REQUIRED')
     if correction.get('enabled'):
-        argv = correction.get('launcher_argv')
-        if not isinstance(argv, list) or not argv or any(not isinstance(a, str) or not a or '\x00' in a for a in argv) or not Path(argv[0]).is_absolute() or not os.access(argv[0], os.X_OK):
-            raise ValueError('CORRECTION_LAUNCHER_REQUIRED')
-        if not isinstance(correction.get('model'), str) or not correction['model']:
-            raise ValueError('CORRECTION_MODEL_REQUIRED')
+        route = correction.get('route', 'app')
+        if route not in ('app', 'launcher'):
+            raise ValueError('CORRECTION_ROUTE_INVALID')
+        if route == 'launcher':
+            argv = correction.get('launcher_argv')
+            if not isinstance(argv, list) or not argv or any(not isinstance(a, str) or not a or '\x00' in a for a in argv) or not Path(argv[0]).is_absolute() or not os.access(argv[0], os.X_OK):
+                raise ValueError('CORRECTION_LAUNCHER_REQUIRED')
+            if not isinstance(correction.get('model'), str) or not correction['model']:
+                raise ValueError('CORRECTION_MODEL_REQUIRED')
+        wait = correction.get('wait_timeout_seconds', 3600)
+        if type(wait) is not int or not 60 <= wait <= 86400:
+            raise ValueError('CORRECTION_WAIT_BUDGET_INVALID')
         budget = correction.get('budget', {})
         for key, maximum in (('timeout_seconds', 900), ('max_input_bytes', 1024*1024), ('max_output_bytes', 1024*1024)):
             if type(budget.get(key)) is not int or not 0 < budget[key] <= maximum:
@@ -199,6 +210,10 @@ def stage_fits(seconds, now=None):
     if local.weekday() in (2,4) and local.hour < 13:
         return (local.replace(hour=13,minute=0,second=0,microsecond=0)-local).total_seconds() >= seconds
     return True
+
+
+class WaitingCorrection(Exception):
+    pass
 
 
 class DeferredRecordingWindow(Exception):
@@ -333,6 +348,8 @@ def alert_reason(state):
         'OUTPUT_CHANGED': '逐字稿檔案已被修改，已保留修改',
         'INTERRUPTED': '上次工作中斷，需核對保留的紀錄',
         'RETRY_EXHAUSTED': '重試三次仍未完成，請檢查保留的紀錄',
+        'CORRECTION_APP_TIMEOUT': 'app 校對逾時，已停止等候，未寫逐字稿',
+        'CORRECTION_REJECTED': 'app 校對提案驗證失敗，未寫逐字稿',
         'STAGE_FAILED': '處理失敗，請檢查保留的紀錄'}.get(reason, '頁尾不符或處理失敗，已保留原頁，請檢查紀錄')
 
 
@@ -444,6 +461,8 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None, now=Non
         prior = json.loads(state_file.read_bytes()) if state_file.exists() else None
         if prior and prior.get('status') == 'NOTION_READBACK_VERIFIED':
             return prior
+        if prior and prior.get('status') in ('CORRECTION_APP_TIMEOUT','CORRECTION_INVALID_PROPOSAL'):
+            return prior
         if prior and prior.get('status') == 'BLOCKED' and not resume_interrupted:
             raise ValueError('POSTRECORD_HELD')
         contract = {'episode': episode, 'rss_proof': evidence['proof'],
@@ -479,7 +498,7 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None, now=Non
 
         check_inputs()
         for record in state['stages'].values():
-            if record['status'] == 'done':
+            if record['status'] in ('done', 'waiting'):
                 for name, expected in record['outputs'].items():
                     file = safe_path(work, name)
                     if not file.is_file() or identify(file) != expected:
@@ -507,23 +526,31 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None, now=Non
                 state.update(status='DEFERRED_RUNTIME_BUDGET')
                 durable_json(state_file,state)
                 raise DeferredRecordingWindow()
-            attempt = previous.get('attempts',0) + 1
+            waiting = name == 'correct' and previous.get('status') == 'waiting'
+            attempt = previous.get('attempts',0) + (0 if waiting else 1)
             if attempt > MAX_ATTEMPTS:
                 hold('RETRY_EXHAUSTED')
                 raise ValueError('RETRY_EXHAUSTED:' + name)
             suffix = '-' + uuid.uuid4().hex if previous.get('status') == 'deferred' else ''
-            directory = safe_path(work, f'{name}-{attempt}{suffix}')
+            directory = safe_path(work, previous['directory'] if waiting else f'{name}-{attempt}{suffix}')
             record = {'status': 'running', 'attempts': attempt, 'directory': directory.name, 'started_at': stamp()}
             state['stages'][name] = record
             state['status'] = 'running'
             durable_json(state_file, state)
             try:
-                directory.mkdir(mode=0o700)
+                if not waiting:
+                    directory.mkdir(mode=0o700)
                 check_inputs()
                 outputs = action(directory)
                 check_inputs()
                 record.update(status='done', ended_at=stamp(),
                     outputs={str(f.relative_to(work)): identify(f) for f in outputs})
+            except WaitingCorrection:
+                record.update(status='waiting', outputs={str(f.relative_to(work)):identify(f)
+                    for f in directory.iterdir() if f.is_file()})
+                state.update(status='WAITING_CORRECTION')
+                durable_json(state_file,state)
+                raise
             except DeferredRecordingWindow:
                 record.update(status='deferred',attempts=previous.get('attempts',0),ended_at=stamp())
                 state.update(status='DEFERRED_RECORDING_WINDOW')
@@ -532,6 +559,10 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None, now=Non
             except Exception as error:
                 record.update(status='failed', ended_at=stamp(), error=type(error).__name__)
                 reason = str(error).split(':')[0]
+                if name == 'correct' and settings['correction'].get('route', 'app') == 'app':
+                    state.update(status='CORRECTION_APP_TIMEOUT' if str(error) == 'CORRECTION_APP_TIMEOUT' else 'CORRECTION_INVALID_PROPOSAL', hold_reason=str(error).split(':')[0], failure_incident='CORRECTION_FAILED')
+                    durable_json(state_file,state)
+                    raise
                 if name == 'correct':
                     proposal_error = isinstance(error, CorrectionProposalError)
                     if not proposal_error or state.get('correction_dispatches',0) >= MAX_ATTEMPTS:
@@ -640,10 +671,10 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None, now=Non
         # held before any model dispatch. ASR has already been retained.
         page = discover_page() if settings.get('notion_config') else None
 
-        def correct(directory):
+        def prepare_correction(directory):
             raw_file = asr_dir / 'audio.srt'
             words = sorted(set(item['name'] for item in json.loads((root / 'data/stock-names.json').read_bytes()).values()))
-            references = words+['奎叔','韭菜之聲']
+            references = words+json.loads((root/'data/transcript-proper-names.json').read_bytes())['names']
             gap = None
             script = ''
             # The optional GET supplies untrusted script prose before the transcript.
@@ -652,7 +683,7 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None, now=Non
                 binding = page
                 if binding:
                     durable_json(directory/'page-binding.json',binding)
-                    durable_json(directory/'vocabulary.json',words+['韭菜之聲','奎叔'])
+                    durable_json(directory/'vocabulary.json',references)
                     run_command([settings['node'], str(root/'tools/postrecord-boundary.mjs'),'names-reference',
                         str(directory/'page-binding.json'),settings['notion_config'],str(directory/'vocabulary.json'),
                         str(directory/'names-reference.json'),episode],root,directory/'reference.log',fd,timeout=30)
@@ -682,10 +713,47 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None, now=Non
             instructions = root/'tools/asr-correction-instructions.txt'
             if model_input.stat().st_size + instructions.stat().st_size > policy['budget']['max_input_bytes']:
                 raise ValueError('CORRECTION_MATERIAL_TOO_LARGE')
-            # Input size and the optional GET can take time: check again before
-            # charging the dispatch. Never clamp a running model across 13:00.
+            shutil.copyfile(instructions, directory/'instructions.txt')
+
+        def correct(directory):
+            raw_file = asr_dir / 'audio.srt'
+            if not (directory/'request.json').exists():
+                prepare_correction(directory)
+            model_input = directory/'input.txt'
+            instructions = directory/'instructions.txt'
+            if policy.get('route', 'app') == 'app':
+                exchange = state.get('correction_exchange')
+                if exchange is None:
+                    exchange = {'schema':'postrecord-correction-exchange/v1', 'episode':episode,
+                        'generation':generation, 'directory':str(directory.relative_to(job)),
+                        'files':{name:identify(directory/name) for name in ('request.json','input.txt','instructions.txt')},
+                        'inbox':f'{generation}/correction-inbox',
+                        'deadline':((now or datetime.now(timezone.utc))+timedelta(seconds=policy.get('wait_timeout_seconds',3600))).isoformat()}
+                    exchange['request_id'] = sha(encoded(exchange))
+                    state['correction_exchange'] = exchange
+                    durable_json(state_file,state)
+                inbox = safe_path(job,exchange['inbox'])
+                receipt_file = safe_path(inbox,'receipt.json')
+                if not receipt_file.exists():
+                    if (now or datetime.now(timezone.utc)) >= datetime.fromisoformat(exchange['deadline']):
+                        state.update(status='CORRECTION_APP_TIMEOUT',hold_reason='CORRECTION_APP_TIMEOUT',failure_incident='CORRECTION_FAILED')
+                        durable_json(state_file,state)
+                        raise TimeoutError('CORRECTION_APP_TIMEOUT')
+                    raise WaitingCorrection()
+                receipt = json.loads(receipt_file.read_bytes())
+                received = datetime.fromisoformat(receipt.get('received_at',''))
+                if received >= datetime.fromisoformat(exchange['deadline']):
+                    raise TimeoutError('CORRECTION_APP_TIMEOUT')
+                proposal = safe_path(inbox,'proposal.json')
+                if receipt.get('request_id') != exchange['request_id'] or receipt.get('proposal') != identify(proposal):
+                    raise ValueError('CORRECTION_INBOX_BINDING')
+                shutil.copyfile(proposal,safe_path(directory,'proposal.json'))
+                durable_json(directory/'transport-receipt.json',receipt)
+                accept_proposal(directory,raw_file)
+                return [f for f in directory.iterdir() if f.is_file()]
+            # Backup launcher is only available to offline/manual callers;
+            # verify_runtime rejects model dispatch on the formal host.
             if not stage_fits(policy['budget']['timeout_seconds'],now):
-                state.update(status='DEFERRED_RECORDING_WINDOW')
                 raise DeferredRecordingWindow()
             calls = state.get('correction_dispatches',0)
             if calls >= MAX_ATTEMPTS:
@@ -711,13 +779,17 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None, now=Non
                     'cost':'unknown','source':'launcher seam; no provider usage receipt','human_interventions':0})
             if identify(model_input) != identify(scratch/'input.txt') or identify(instructions) != identify(scratch/'instructions.txt'):
                 raise ValueError('CORRECTION_REQUEST_CHANGED')
+            accept_proposal(directory,raw_file)
+            return [f for f in directory.iterdir() if f.is_file()]
+
+        def accept_proposal(directory,raw_file):
             try:
                 run_command([settings['node'],helper,'accept',str(raw_file),episode,str(directory)],root,directory/'validation.log',fd,timeout=30)
             except Exception as error:
                 if (directory/'validation.log').read_text().strip().startswith('CORRECTION_PROPOSAL_'):
                     raise CorrectionProposalError('CORRECTION_REJECTED') from error
                 raise ValueError('CORRECTION_REJECTED') from error
-            return [f for f in directory.iterdir() if f.is_file()]
+
 
         correct_dir = stage('correct',correct,policy['budget']['timeout_seconds']+120)
         if correct_dir is None:
@@ -855,7 +927,7 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None, now=Non
         durable_json(work / 'transcript-handoff.json', handoff)
         durable_json(state_file, state)
         return state
-    except DeferredRecordingWindow:
+    except (DeferredRecordingWindow, WaitingCorrection):
         return state
     finally:
         os.close(fd)
@@ -877,7 +949,7 @@ def run_tick(root, settings, rss_bytes, *, now=None, notifier=notify_event, **op
         if state.get('status') == 'NOTION_READBACK_VERIFIED':
             notifier(root, settings, episode, state['status'])
             continue
-        if state.get('status') == 'BLOCKED' or admission.get('status') == 'BLOCKED':
+        if state.get('status') in ('BLOCKED','CORRECTION_APP_TIMEOUT','CORRECTION_INVALID_PROPOSAL') or admission.get('status') == 'BLOCKED':
             notifier(root, settings, episode, (state or admission).get('failure_incident','BLOCKED'), alert_reason(state or admission))
             continue
         try:
@@ -935,6 +1007,8 @@ def run_tick(root, settings, rss_bytes, *, now=None, notifier=notify_event, **op
         results.append(result)
         if result.get('status') == 'NOTION_READBACK_VERIFIED':
             notifier(root, settings, episode, result['status'])
+        elif result.get('failure_incident'):
+            notifier(root, settings, episode, result['failure_incident'],alert_reason(result))
         return results
     return results + [{'status': 'NO_DUE_POSTRECORD_JOB'}]
 
