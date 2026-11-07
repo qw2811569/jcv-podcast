@@ -1,0 +1,145 @@
+{
+  "schema": "postrecord-round6-verification/v1",
+  "recorded_at": "2026-11-07T15:12:47.548187+00:00",
+  "scope": "local offline fixtures only; no formal host, real Drive/app, timer installation, merge, rebase or force push",
+  "shared_context": {
+    "status": "PASS",
+    "revision": 124,
+    "stateSha256": "d1425d094007e9ad52b76f7581ed2e80478f731d8581137e70fcd8f7c8cafa9b"
+  },
+  "review": "https://github.com/qw2811569/jcv-podcast/pull/117#issuecomment-6708644055",
+  "tests": [
+    {
+      "command": "node --test --test-concurrency=1 podcast/tools/lib/asr-correction.test.mjs podcast/tools/lib/postrecord-relay-bridge.test.mjs podcast/tools/build-transcript.test.mjs podcast/tools/build-transcript-reading-projection.test.mjs podcast/tools/postrecord-boundary.test.mjs podcast/tools/bridge-exec.test.mjs podcast/tools/read-drive-formal-inputs.test.mjs",
+      "tests": 108,
+      "pass": 108,
+      "exit_code": 0,
+      "log": ".tmp/round6/node.log",
+      "bytes": 9232,
+      "sha256": "c230778039a4ae1ca588bf3b766f3eba0974fa3807ad4790801fc0d8a568aee2"
+    },
+    {
+      "command": "node --test --test-concurrency=1 podcast/tools/sync-transcript-to-notion.test.mjs",
+      "tests": 121,
+      "pass": 121,
+      "exit_code": 0,
+      "log": ".tmp/round6/sync.log",
+      "bytes": 10882,
+      "sha256": "2995db81c862c69e1f27f74fd0e627d3514c1586bceaa8b2ad4c0422b112eccd"
+    },
+    {
+      "command": "python3 -m unittest discover -s podcast/tests -p 'test_postrecord_*.py'",
+      "tests": 94,
+      "pass": 94,
+      "exit_code": 0,
+      "log": ".tmp/round6/python.log",
+      "bytes": 735,
+      "sha256": "5aa46e311a911728c6f807af709abaab75f3a4a64413852df450bfbe67de17fd"
+    },
+    {
+      "command": "python3 -m unittest discover -s podcast/tests -p test_postrecord_deployment.py -k relay_calendar",
+      "tests": 1,
+      "pass": 1,
+      "exit_code": 0,
+      "log": ".tmp/round6/calendar-focused.log",
+      "bytes": 98,
+      "sha256": "723252ce15063934e4296ed17a028152978beb1af188456f5c0ff7ecbd1a8eb8"
+    },
+    {
+      "command": "python3 podcast/tools/install-drive-feed.test.py",
+      "tests": 1,
+      "pass": 1,
+      "exit_code": 0,
+      "log": ".tmp/round6/feed-install.log",
+      "bytes": 98,
+      "sha256": "3a6c626bb5abaf5a78afeddcfe1a942f485f8256a994776e86cb358462f4afab"
+    },
+    {
+      "command": "node --test --test-name-pattern='tools/ 裡沒有別處自己用' podcast/tools/lib/previous-friday.test.mjs",
+      "tests": 1,
+      "pass": 1,
+      "exit_code": 0,
+      "log": ".tmp/round6/registration.log",
+      "bytes": 216,
+      "sha256": "d79a96cdb8d6bced6dc8e47e55777edf1b202e86b0be7d4b532757ca8418a3e2"
+    }
+  ],
+  "total": 326,
+  "pass": 326,
+  "count_note": "Selected final invocations. Initial postrecord discovery loaded the pre-addition deployment tests (94); the new calendar case is counted separately (1). Repeated spot runs are excluded.",
+  "source": {
+    "base_commit": "4fb1afc7c55fa5070e2f3efab8274232d43f5323",
+    "files": [
+      {
+        "path": "deploy/install-drive-feed.py",
+        "bytes": 6669,
+        "sha256": "32bb839b38dad7c39e98f94f185180920a137f4cc16f171db41a61da69b4570b"
+      },
+      {
+        "path": "deploy/postrecord-correction-relay.example.json",
+        "bytes": 565,
+        "sha256": "8e3cd004e1659a59db0eaeb50071baa0dcad555bf1d28e050a67e2fc990e426a"
+      },
+      {
+        "path": "deploy/systemd-user/jcv-podcast-correction-relay.timer",
+        "bytes": 358,
+        "sha256": "15e917312a9159c97a703689878c298f236ceeb71e6be17510beba58846aba80"
+      },
+      {
+        "path": "docs/runbooks/podcast-postrecord-transcript.md",
+        "bytes": 9137,
+        "sha256": "263f9ec0014787f743fe18aeaa207cc4d56ab03156e528b3b4b54d5c484ce430"
+      },
+      {
+        "path": "podcast/tests/test_postrecord_app_relay.py",
+        "bytes": 23044,
+        "sha256": "371fd30758044a2d4ecc5ec521721177b49be6964b8374ec43657c783fff9aba"
+      },
+      {
+        "path": "podcast/tests/test_postrecord_deployment.py",
+        "bytes": 5626,
+        "sha256": "7fa4f3bc75f8d538e070c0827cb1681c41b4f929cc03b6626d8ea0520535a1b6"
+      },
+      {
+        "path": "podcast/tools/bridge-exec.test.mjs",
+        "bytes": 5003,
+        "sha256": "bb60ab78c160bf599aa3a76103902cbafe124db96840ecdec069e0d0d7907b27"
+      },
+      {
+        "path": "podcast/tools/install-drive-feed.test.py",
+        "bytes": 8989,
+        "sha256": "5618e12a27946e907e6090ff1900163e4269dc2c46516de34dddbf1a172f15a5"
+      },
+      {
+        "path": "podcast/tools/lib/drive-session/bridge-exec.mjs",
+        "bytes": 3315,
+        "sha256": "84e086aa6fc2afc37b5c71e5ba8ed5f771aeb41efde285c32ff2ad8777f34f4c"
+      },
+      {
+        "path": "podcast/tools/lib/postrecord-relay-bridge.mjs",
+        "bytes": 2913,
+        "sha256": "9caf80479f0af1f9d03fb5ec7ace0201e2676d65e4710b8445b2328f19fa5679"
+      },
+      {
+        "path": "podcast/tools/lib/postrecord-relay-bridge.test.mjs",
+        "bytes": 4242,
+        "sha256": "7f3002bac941a84df0f11d178fe05f29b055c5026f1e7adc8de923a012f45749"
+      },
+      {
+        "path": "podcast/tools/previous-friday-inventory.json",
+        "bytes": 38692,
+        "sha256": "82a1fad5c4402793fe4ffe6cead67d82545115e2741281d8765b7981c939aaf2"
+      },
+      {
+        "path": "podcast/tools/run-postrecord-correction-relay.py",
+        "bytes": 23695,
+        "sha256": "30d3f5c4daa0e88f4df25a5805bd0cbbe01403c803871a8d24914dd6c570b186"
+      },
+      {
+        "path": "podcast/tools/lib/drive-session/bridge-transport.mjs",
+        "bytes": 3083,
+        "sha256": "efc292221008b70482408394ef0d05d40fe70f7d7bfb8865229ea6d82008ad65"
+      }
+    ]
+  }
+}

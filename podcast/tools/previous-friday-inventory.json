@@ -404,6 +404,7 @@
     "tools/lib/drive-candidate-delivery.mjs",
     "tools/lib/drive-native-adapter.py",
     "tools/lib/drive-session/bridge-exec.mjs",
+    "tools/lib/drive-session/bridge-transport.mjs",
     "tools/lib/drive-session/ig-patrol-reader.py",
     "tools/lib/drive-session/readonly-apps-client.py",
     "tools/lib/ep62-copy-cleanup.mjs",

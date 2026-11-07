@@ -5,6 +5,7 @@ import path from 'node:path'
 import vm from 'node:vm'
 import { createRequire } from 'node:module'
 import { execFileSync } from 'node:child_process'
+import { bridgeTerminal } from './lib/drive-session/bridge-transport.mjs'
 
 // Use the already-installed Playwright ws bundle; no host credentials or Bridge.
 const require = createRequire(import.meta.url)
@@ -40,6 +41,12 @@ test('101 MiB initial snapshot exceeds the old limit; actual Bridge client recei
     const code = bridge.replace(/^import .*\n/gmu, '').replace("const directory = new URL('.', import.meta.url)", "const directory = new URL('file:///isolated/')")
     await vm.runInNewContext(`(async () => { ${code}\n})()`, {
       URL, Buffer, WebSocket: LocalSocket, setTimeout,
+      bridgeTerminal: options => bridgeTerminal(options, {
+        WebSocket: LocalSocket,
+        fetch: async request => String(request).endsWith('/dashboard/login')
+          ? { status: 200, headers: new Map([['set-cookie', 'fixture=local']]) }
+          : { ok: true, json: async () => ({ ok: true, sessionId: 'local-test' }) },
+      }),
       process: { argv: ['node', 'bridge-exec', 'local', 'reader.py'] },
       crypto: { randomUUID: () => 'local-id', createHash: require('node:crypto').createHash },
       dns: { lookup: async () => [{ address: '34.80.207.76' }] },

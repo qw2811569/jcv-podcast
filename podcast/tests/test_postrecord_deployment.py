@@ -46,6 +46,24 @@ class StageWindowTest(unittest.TestCase):
                     self.assertEqual(worker.stage_fits(seconds,datetime.fromisoformat(day+'T'+clock+'+08:00')),fits)
 
 class RelayDeploymentTest(unittest.TestCase):
+    def test_relay_calendar_matches_postrecord_windows_and_ten_minute_spacing(self):
+        timer=(REPO/'deploy/systemd-user/jcv-podcast-correction-relay.timer').read_text()
+        expressions=[line.split('=',1)[1] for line in timer.splitlines() if line.startswith('OnCalendar=')]
+        self.assertEqual(len(expressions),2)
+        for base,expected in [('2026-11-04 17:59:59','2026-11-04 18:00:00'),
+                ('2026-11-04 18:00:01','2026-11-04 18:10:00'),
+                ('2026-11-04 23:50:01','2026-11-05 00:00:00'),
+                ('2026-11-05 11:50:01','2026-11-06 18:00:00'),
+                ('2026-11-06 17:59:59','2026-11-06 18:00:00'),
+                ('2026-11-07 11:50:01','2026-11-11 18:00:00')]:
+            dates=[]
+            for expression in expressions:
+                reply=subprocess.run(['systemd-analyze','calendar','--base-time='+base,expression],
+                    env={**os.environ,'TZ':'Asia/Taipei'},capture_output=True,text=True,check=True)
+                next_line=next(line.split('Next elapse:',1)[1].strip() for line in reply.stdout.splitlines() if 'Next elapse:' in line)
+                dates.append(' '.join(next_line.split()[1:3]))
+            self.assertEqual(min(dates),expected)
+
     def test_all_defaults_off_and_development_timer_is_uninstalled_candidate(self):
         import json
         settings=json.loads((REPO/'deploy/podcast-local.production.example.json').read_bytes())['postrecord']

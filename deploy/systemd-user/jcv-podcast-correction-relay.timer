@@ -3,7 +3,8 @@ Description=P3 app correction relay candidate; install/enable only in separate d
 ConditionHost=jcv-code-dev*
 
 [Timer]
-OnCalendar=*-*-* *:0/2:00 Asia/Taipei
+OnCalendar=Wed,Fri *-*-* 18..23:0/10:00 Asia/Taipei
+OnCalendar=Thu,Sat *-*-* 00..11:0/10:00 Asia/Taipei
 Persistent=false
 Unit=jcv-podcast-correction-relay.service
 

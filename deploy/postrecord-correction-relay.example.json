@@ -6,5 +6,12 @@
   "folders": {"data_cache": "", "requests": "", "answers": ""},
   "answer_timeout_seconds": 3600,
   "max_wakes": 1,
-  "wake_interval_seconds": 600
+  "wake_interval_seconds": 600,
+  "bridge_poll": {
+    "timezone": "Asia/Taipei",
+    "weekdays": [2, 4],
+    "start_hour": 18,
+    "end_hour": 12,
+    "interval_seconds": 600
+  }
 }

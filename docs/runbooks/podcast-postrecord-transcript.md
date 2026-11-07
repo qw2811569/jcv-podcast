@@ -28,7 +28,7 @@ unknown 只能由主控讀回原件另案恢復；本候選沒有自動清狀態
 
 預設同集 max_wakes=1。只有已收到明確非200的 `WAKE_FAILED`，且部署設定已核 max_wakes>1（硬上限3），才可由 operator 明確執行 `--retry-wake ep<N> --expect-request-id <原request_id>`，仍須超過 wake_interval_seconds（至少600秒）；timer 不會自動重叫，unknown 永遠不能走此開口。
 
-app 等待上限預設3600秒（60–86400）；formal 和 relay 都會具名停止並告警。Bridge／答案唯讀失敗持久計次，至少60秒後才接續，累計最多3次，不因成功讀取其他資料而歸零。mutating intent 的未知不走唯讀重試。
+app 等待上限預設3600秒（60–86400）；formal 和 relay 都會具名停止並告警。Bridge 預設只在 Asia/Taipei 週三、週五18:00至隔天12:00前讀取，時段外完全不連線；兩次讀取至少隔600秒，成功、失敗及中斷的 intent 都保留 next_read_at。`bridge_poll` 可設定 timezone、weekdays（Python：週一=0，預設[2,4]）、start_hour、end_hour 與 interval_seconds（至少600）；timer 候選也只在上述時段每10分鐘觸發，改時段須一起調整候選。Bridge 連續3次失敗才停 BRIDGE_READ_EXHAUSTED，READ_OK 將 attempts 歸零。答案唯讀失敗仍至少60秒後才接續，累計最多3次。mutating intent 的未知不走唯讀重試。
 
 ## 驗證、失敗與寫頁
 
@@ -46,6 +46,6 @@ formal 收 proposal 原 bytes 後才跑固定 validator；跨集、schema 壞、
 
 正式交付檔：`podcast/tools/run-postrecord-transcript.py`、`postrecord-correction-inbox.py`、`asr-correction-instructions.txt`、`lib/asr-correction.mjs`、`podcast/data/transcript-proper-names.json`，及更新的 `deploy/vm-runtime-manifest.json`。正式既有 ASR／builder／projection／append-only 閉包仍照 manifest 供應。設定／manifest pins 必須同代更新；保留舊 state 負件，source_changed generation 不自動遷移。
 
-開發機交付檔：`run-postrecord-correction-relay.py`、`postrecord-correction-inbox.py`（只引用共用本機 I/O helpers，不呼叫 formal CLI）、`lib/postrecord-relay-bridge.mjs`、既有 `lib/drive-native-adapter.py`／`lib/drive-session/readonly-apps-client.py`、package.json／package-lock.json（明列 ws dependency）、relay service／timer／設定候選。Bridge credentials 僅從本機 EnvironmentFile 注入，不讀 P1 .env、不搬任何正式憑證。沿既有 app-server 原生 Apps tools，不開模型 turn 做 Drive I/O。
+開發機交付檔：`run-postrecord-correction-relay.py`、`postrecord-correction-inbox.py`（只引用共用本機 I/O helpers，不呼叫 formal CLI）、`lib/postrecord-relay-bridge.mjs`、既有 `lib/drive-native-adapter.py`／`lib/drive-session/readonly-apps-client.py`、package.json／package-lock.json（明列 ws dependency）、relay service／timer／設定候選。relay 與 feed 的 bridge-exec 共用 `lib/drive-session/bridge-transport.mjs`，snapshot 上限1 GiB；feed installer 同時封裝核心，feed 原有憑證入口不變。relay 的 Bridge credentials 僅從本機 EnvironmentFile 注入，匯入共用核心不讀 P1 .env、不搬任何正式憑證。沿既有 app-server 原生 Apps tools，不開模型 turn 做 Drive I/O。
 
 只有開發機可跑 relay；CLI 核 host，Bridge 再核正式目標 IP／遠端 metadata。正式機只部署正式閉包，不安裝模型 launcher 或 relay。部署須先同 head CI、獨立覆核與另案授權，再依 backup→stage→pin→verify→rollback。正式整條 RSS 原音→本機 large-v3 s2tw→app→原 bytes inbox→固定 validator→Notion 全頁 fresh readback 尚待另案驗收；本輪不要求本人重定已裁示的 app 路線。尚需本人決定的只有正式部署／啟用時點，以及是否提高預設一次叫醒上限；未裁示前全部保持關閉／一次。

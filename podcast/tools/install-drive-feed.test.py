@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FILES = ['podcast/tools/episode-types.json', 'podcast/tools/drive-cycle.py', 'podcast/tools/wait-drive-session.py',
     'podcast/tools/read-drive-formal-inputs.mjs', 'podcast/tools/prepare-drive-session.mjs',
     'podcast/tools/lib/drive-session/bridge-exec.mjs', 'podcast/tools/lib/drive-session/formal-reader.py',
+    'podcast/tools/lib/drive-session/bridge-transport.mjs',
     'podcast/tools/lib/drive-session/ig-patrol-reader.py',
     'podcast/tools/send-ops-alert.mjs', 'podcast/tools/lib/telegram-transport.mjs',
     'podcast/tools/lib/telegram-channel-config.mjs',
@@ -63,6 +64,10 @@ class InstallTest(unittest.TestCase):
             result=subprocess.run(['node','--input-type=module','-e',
                 "const m=await import('./podcast/tools/prepare-drive-session.mjs');"
                 "if(m.METHOD_SOURCES.length!==8)process.exit(2);"],cwd=pinned,capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            result=subprocess.run(['node','--input-type=module','-e',
+                "const m=await import('./podcast/tools/lib/drive-session/bridge-transport.mjs');"
+                "if(typeof m.bridgeTerminal!=='function')process.exit(2);"],cwd=pinned,capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
             # Load both read-only transport modules from the installed tree without
             # constructing a client, contacting Drive or reading host credentials.

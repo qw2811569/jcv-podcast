@@ -25,6 +25,7 @@ TOOLS = Path(__file__).resolve().parent
 FORBIDDEN = '1VU0wOKFfaPaPNpw1IZ3250recfAehnoV'
 TRIGGER = 'trig_01T4vNWUTpMmvvtZqsqfgRd4'
 TERMINAL = {'DONE','APP_TIMEOUT','INVALID_ANSWER','ANSWER_AMBIGUOUS','WAKE_FAILED','READ_RETRY_EXHAUSTED','SOURCE_CHANGED'}
+BRIDGE_POLL = {'timezone':'Asia/Taipei','weekdays':[2,4],'start_hour':18,'end_hour':12,'interval_seconds':600}
 
 
 def load(name, file):
@@ -62,6 +63,13 @@ def validate(config):
     for name, low, high, default in [('answer_timeout_seconds',60,86400,3600),('max_wakes',1,3,1),('wake_interval_seconds',600,86400,600)]:
         value = config.get(name,default)
         if type(value) is not int or not low <= value <= high: raise ValueError('RELAY_BUDGET')
+    poll = {**BRIDGE_POLL,**config.get('bridge_poll',{})}
+    ZoneInfo(poll['timezone'])
+    if (not isinstance(poll['weekdays'],list) or not poll['weekdays'] or
+            any(type(day) is not int or not 0 <= day <= 6 for day in poll['weekdays']) or
+            any(type(poll[key]) is not int for key in ('start_hour','end_hour','interval_seconds')) or
+            not 0 <= poll['end_hour'] < poll['start_hour'] <= 23 or not 600 <= poll['interval_seconds'] <= 86400):
+        raise ValueError('RELAY_BRIDGE_POLL')
     argv = config.get('launcher_argv',[])
     if not isinstance(argv,list) or not argv or any(not isinstance(a,str) or not a for a in argv) or not Path(argv[0]).is_absolute():
         raise ValueError('RELAY_LAUNCHER_REQUIRED')
@@ -320,6 +328,11 @@ def tick(config, root, drive, bridge, *, launcher=wake, notifier=alert, now=None
     validate(config)
     if config.get('enabled') is not True: return [{'status':'DISABLED'}]
     now = now or datetime.now(timezone.utc)
+    poll = {**BRIDGE_POLL,**config.get('bridge_poll',{})}
+    local = now.astimezone(ZoneInfo(poll['timezone']))
+    if not ((local.weekday() in poll['weekdays'] and local.hour >= poll['start_hour']) or
+            ((local-timedelta(days=1)).weekday() in poll['weekdays'] and local.hour < poll['end_hour'])):
+        return [{'status':'OUTSIDE_BRIDGE_WINDOW'}]
     root=Path(root).resolve(); root.mkdir(parents=True,exist_ok=True,mode=0o700)
     fd=os.open(EXCHANGE.regular(root,'relay.lock'),os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW,0o600)
     try:
@@ -336,14 +349,16 @@ def tick(config, root, drive, bridge, *, launcher=wake, notifier=alert, now=None
         if prior.get('attempts',0)>=3:
             notifier(config,root,'BRIDGE_READ_EXHAUSTED');return [{'status':'BRIDGE_READ_EXHAUSTED'}]
         if prior.get('next_read_at') and now < datetime.fromisoformat(prior['next_read_at']): return [{'status':'READ_RETRY_WAIT'}]
-        save(read_file,{'attempts':prior.get('attempts',0)+1,'status':'intent'})
+        next_read_at=(now+timedelta(seconds=poll['interval_seconds'])).isoformat()
+        save(read_file,{'attempts':prior.get('attempts',0)+1,'status':'intent','next_read_at':next_read_at})
         try: packets=bridge.waiting()
         except Exception:
             attempts=prior.get('attempts',0)+1
-            save(read_file,{'attempts':attempts,'status':'READ_RETRY_WAIT','next_read_at':(now+timedelta(seconds=60)).isoformat()})
-            if attempts>=3: notifier(config,root,'BRIDGE_READ_EXHAUSTED')
+            save(read_file,{'attempts':attempts,'status':'READ_RETRY_WAIT','next_read_at':next_read_at})
+            if attempts>=3:
+                notifier(config,root,'BRIDGE_READ_EXHAUSTED');return [{'status':'BRIDGE_READ_EXHAUSTED'}]
             return [{'status':'BRIDGE_READ_RETRY_WAIT'}]
-        save(read_file,{'attempts':prior.get('attempts',0),'status':'READ_OK'})
+        save(read_file,{'attempts':0,'status':'READ_OK','next_read_at':next_read_at})
         results=[]
         for packet in packets:
             episode=packet.get('exchange',{}).get('episode','')

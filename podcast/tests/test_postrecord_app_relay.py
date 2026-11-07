@@ -61,7 +61,7 @@ class AppRelayTest(unittest.TestCase):
             'answer_timeout_seconds':3600,'max_wakes':1,'wake_interval_seconds':600}
         self.at=datetime.fromisoformat('2026-11-07T00:00:00+08:00')
         self.relay_root=self.root.parent/'relay';self.drive=FakeDrive();self.bridge=FakeBridge(self.root,self.at)
-        self.alerts=[];self.wakes=[]
+        self.alerts=[];self.wakes=[];self.relay_ticks=0
         self.result=self.run_job(now=self.at)
         self.assertEqual(self.result['status'],'WAITING_CORRECTION')
         self.assertNotIn('build',self.result['stages'])
@@ -81,6 +81,9 @@ class AppRelayTest(unittest.TestCase):
         return code
 
     def relay(self,now=None,**kwargs):
+        if now is None:
+            now=self.at+timedelta(minutes=10*self.relay_ticks)
+        self.relay_ticks+=1
         return R.tick(self.config,self.relay_root,self.drive,self.bridge,launcher=self.launcher,
             notifier=lambda config,directory,status:self.alerts.append(status),now=now or self.at,**kwargs)
 
@@ -104,7 +107,7 @@ class AppRelayTest(unittest.TestCase):
 
     def test_restarts_wait_without_double_wake_or_upload(self):
         self.setup_app();self.answer_mode='silent'
-        for minute in (0,1,2):
+        for minute in (0,10,20):
             self.assertEqual(self.relay(self.at+timedelta(minutes=minute))[0]['status'],'WAITING_ANSWER')
             self.assertEqual(self.run_job(now=self.at+timedelta(minutes=minute))['status'],'WAITING_CORRECTION')
         self.assertEqual(len(self.wakes),1)
@@ -234,10 +237,10 @@ class AppRelayTest(unittest.TestCase):
     def test_read_failures_have_durable_interval_and_cumulative_budget(self):
         self.setup_app();self.drive.mode='read-fail'
         first=self.relay()[0];self.assertEqual(first['read_attempts'],1)
-        self.assertEqual(self.relay(self.at+timedelta(seconds=30))[0]['read_attempts'],1)
-        self.assertEqual(self.relay(self.at+timedelta(seconds=60))[0]['read_attempts'],2)
-        self.assertEqual(self.relay(self.at+timedelta(seconds=120))[0]['status'],'READ_RETRY_EXHAUSTED')
-        self.assertEqual(self.relay(self.at+timedelta(seconds=180))[0]['read_attempts'],3)
+        self.assertEqual(self.relay(self.at+timedelta(minutes=10))[0]['read_attempts'],2)
+        self.assertEqual(self.relay(self.at+timedelta(minutes=20))[0]['read_attempts'],3)
+        self.assertEqual(self.relay(self.at+timedelta(minutes=30))[0]['status'],'READ_RETRY_EXHAUSTED')
+        self.assertEqual(self.relay(self.at+timedelta(minutes=40))[0]['read_attempts'],3)
         self.assertEqual(len(self.wakes),1)
         self.assertEqual(self.notion_calls,[])
 
@@ -248,6 +251,87 @@ class AppRelayTest(unittest.TestCase):
             self.assertEqual(self.relay()[0]['status'],'SOURCE_CHANGED')
         self.assertEqual(self.drive.writes,[])
         self.assertEqual(self.wakes,[])
+
+
+class BridgePollTest(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name)/'relay'
+        self.config={'enabled':True,'folders':{'data_cache':'fake-data-cache','requests':'fake-requests','answers':'fake-answers'},
+            'launcher_argv':[sys.executable,'fake-launcher']}
+        self.bridge=mock.Mock();self.bridge.waiting.return_value=[]
+        self.alerts=[]
+
+    def tick(self,at):
+        # Each call reads state from disk, just like independent timer processes.
+        return R.tick(self.config,self.root,None,self.bridge,now=datetime.fromisoformat(at),
+            notifier=lambda config,root,status:self.alerts.append(status))
+
+    def test_outside_default_windows_never_reads_bridge(self):
+        for at in ('2026-11-02T23:00:00+08:00','2026-11-04T17:59:59+08:00',
+                '2026-11-05T12:00:00+08:00','2026-11-06T17:59:59+08:00',
+                '2026-11-07T12:00:00+08:00','2026-11-08T00:00:00+08:00',
+                '2026-11-04T09:59:59+00:00'):
+            with self.subTest(at=at):
+                self.assertEqual(self.tick(at),[{'status':'OUTSIDE_BRIDGE_WINDOW'}])
+        self.bridge.waiting.assert_not_called();self.bridge.deliver.assert_not_called()
+        self.assertFalse(self.root.exists())
+
+    def test_default_windows_and_persisted_ten_minute_interval(self):
+        for at in ('2026-11-04T18:00:00+08:00','2026-11-04T23:59:59+08:00',
+                '2026-11-05T00:10:00+08:00','2026-11-05T11:59:59+08:00',
+                '2026-11-06T10:00:00+00:00','2026-11-07T11:59:59+08:00'):
+            self.assertEqual(self.tick(at),[])
+        self.assertEqual(self.bridge.waiting.call_count,6)
+        self.bridge.reset_mock()
+        self.assertEqual(self.tick('2026-11-07T11:59:59.999999+08:00'),[{'status':'READ_RETRY_WAIT'}])
+        self.bridge.waiting.assert_not_called();self.bridge.deliver.assert_not_called()
+
+    def test_interval_skips_zero_reads_until_exactly_ten_minutes(self):
+        self.tick('2026-11-06T18:00:00+08:00');self.bridge.reset_mock()
+        for at in ('2026-11-06T18:00:00+08:00','2026-11-06T18:05:00+08:00','2026-11-06T18:09:59.999999+08:00'):
+            self.assertEqual(self.tick(at),[{'status':'READ_RETRY_WAIT'}])
+        self.bridge.waiting.assert_not_called();self.bridge.deliver.assert_not_called()
+        self.assertEqual(self.tick('2026-11-06T18:10:00+08:00'),[])
+        self.bridge.waiting.assert_called_once()
+
+    def test_failed_or_interrupted_read_also_retains_interval(self):
+        self.bridge.waiting.side_effect=TimeoutError()
+        self.tick('2026-11-06T18:00:00+08:00');self.bridge.reset_mock()
+        self.assertEqual(self.tick('2026-11-06T18:09:59+08:00'),[{'status':'READ_RETRY_WAIT'}])
+        self.bridge.waiting.assert_not_called()
+        self.bridge.waiting.side_effect=KeyboardInterrupt()
+        with self.assertRaises(KeyboardInterrupt):self.tick('2026-11-06T18:10:00+08:00')
+        self.bridge.reset_mock()
+        self.assertEqual(self.tick('2026-11-06T18:19:59+08:00'),[{'status':'READ_RETRY_WAIT'}])
+        self.bridge.waiting.assert_not_called()
+
+    def test_read_ok_resets_consecutive_failure_budget(self):
+        self.bridge.waiting.side_effect=[TimeoutError(),[],TimeoutError(),TimeoutError(),TimeoutError()]
+        for minute,attempts,status in ((0,1,'BRIDGE_READ_RETRY_WAIT'),(10,0,None),
+                (20,1,'BRIDGE_READ_RETRY_WAIT'),(30,2,'BRIDGE_READ_RETRY_WAIT'),(40,3,'BRIDGE_READ_EXHAUSTED')):
+            result=self.tick(f'2026-11-06T18:{minute:02d}:00+08:00')
+            self.assertEqual(result,[{'status':status}] if status else [])
+            state=json.loads((self.root/'bridge-read.json').read_bytes())
+            self.assertEqual(state['attempts'],attempts)
+            if status is None:self.assertEqual(state['status'],'READ_OK')
+        self.assertEqual(self.alerts,['BRIDGE_READ_EXHAUSTED'])
+        self.assertEqual(self.tick('2026-11-06T18:50:00+08:00'),[{'status':'BRIDGE_READ_EXHAUSTED'}])
+        self.assertEqual(self.bridge.waiting.call_count,5)
+
+    def test_custom_window_and_interval_and_unsafe_interval_rejected(self):
+        self.config['bridge_poll']={'timezone':'UTC','weekdays':[0],'start_hour':20,'end_hour':8,'interval_seconds':1200}
+        self.assertEqual(self.tick('2026-11-02T19:59:59+00:00'),[{'status':'OUTSIDE_BRIDGE_WINDOW'}])
+        self.assertEqual(self.tick('2026-11-02T20:00:00+00:00'),[])
+        self.assertEqual(self.tick('2026-11-02T20:10:00+00:00'),[{'status':'READ_RETRY_WAIT'}])
+        self.assertEqual(self.tick('2026-11-02T20:20:00+00:00'),[])
+        self.assertEqual(self.tick('2026-11-03T07:59:59+00:00'),[])
+        self.assertEqual(self.tick('2026-11-03T08:00:00+00:00'),[{'status':'OUTSIDE_BRIDGE_WINDOW'}])
+        self.config['bridge_poll']['interval_seconds']=599
+        self.bridge.reset_mock()
+        with self.assertRaisesRegex(ValueError,'RELAY_BRIDGE_POLL'):self.tick('2026-11-02T20:00:00+00:00')
+        self.bridge.waiting.assert_not_called()
 
 
 class NativeAdapterTest(unittest.TestCase):
