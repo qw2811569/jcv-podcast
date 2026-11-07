@@ -9,6 +9,7 @@ import fcntl
 import hashlib
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -341,9 +342,9 @@ def latest_feed_slot(now):
     for offset in range(8):
         day=local.date()-dt.timedelta(days=offset)
         if day.weekday() not in (2,4):continue
-        hour,minute=(15,35) if day.weekday()==2 else (18,40)
-        slot=dt.datetime.combine(day,dt.time(hour,minute),tzinfo=TAIPEI)
-        if slot<=local:slots.append(slot)
+        for hour,minute in ([(15,35)] if day.weekday()==2 else [(15,35),(18,40)]):
+            slot=dt.datetime.combine(day,dt.time(hour,minute),tzinfo=TAIPEI)
+            if slot<=local:slots.append(slot)
     return max(slots)
 
 
@@ -352,7 +353,7 @@ def refresh_feed_content(feed_runs, content_base, now, audit=None):
     audit={} if audit is None else audit
     ignored=[];candidates=[];audit['ignored_candidates']=ignored
     for path in feed_runs.glob('*/*/ready.json'):
-        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}-(wed|fri)',path.parent.parent.name):
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}-(wed|fri)(?:-[12])?',path.parent.parent.name):
             ignored.append({'ready':str(path),'reason':'NOT_NATURAL_FEED_RUN'});continue
         try:
             ready=load_state(path);captured=dt.datetime.fromisoformat(ready['captured_at'])
@@ -389,9 +390,12 @@ def refresh_feed_content(feed_runs, content_base, now, audit=None):
     captured=dt.datetime.fromisoformat(snapshot['at_utc'])
     if captured!=captured_at:raise ValueError('FEED_READY_SNAPSHOT_CAPTURE_MISMATCH')
     expected_kind='wed' if slot.weekday()==2 else 'fri'
-    if (captured.tzinfo is None or captured<slot or captured>now or
+    first_slot=slot.replace(hour=15,minute=35)
+    retained_first=(slot.weekday()==4 and packet.get('feed_number')==1 and captured.tzinfo is not None
+                    and captured>=first_slot and packet.get('air_date')==slot.date().isoformat())
+    if (captured.tzinfo is None or (captured<slot and not retained_first) or captured>now or
         packet.get('air_date')!=slot.date().isoformat() or packet.get('slot')!=expected_kind or
-        ready_file.parent.parent.name!=packet['air_date']+'-'+expected_kind):
+        ready_file.parent.parent.name not in {packet['air_date']+'-'+expected_kind, packet['air_date']+'-'+expected_kind+'-'+str(packet.get('feed_number',1))}):
         raise ValueError('LATEST_FEED_SLOT_STALE: '+slot.strftime('%Y-%m-%d(%a) %H:%M%z'))
     content_root=content_base/ready['formal_snapshot_sha256']/'podcast'
     if not content_root.exists():
@@ -402,7 +406,8 @@ def refresh_feed_content(feed_runs, content_base, now, audit=None):
     verify_snapshot_root(content_root,episode)
     return {'content_root':content_root,'episode':episode,'ready':str(ready_file),
             'snapshot_sha256':ready['formal_snapshot_sha256'],'packet_sha256':row['sha256'],
-            'captured_at':captured_at.isoformat(),'ignored_candidates':ignored}
+            'captured_at':captured_at.isoformat(),'ignored_candidates':ignored,
+            'feed_freshness':'FIRST_FEED_RETAINED' if retained_first and captured<slot else 'LATEST_FEED'}
 
 
 def supersede_failure(root, failed_relative, event, original_relative, raw):
@@ -440,6 +445,102 @@ def company_ids(topic_stocks, tracking, content_root, gaps=None, expect_episode=
     ids.update(topic_stocks)
     if not ids:raise ValueError('EMPTY_CANONICAL_COMPANY_UNIVERSE')
     return ids,sources
+
+
+MARGIN_ENDPOINTS = {
+    'twse': ('https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN', 'twse/MI_MARGN-'),
+    'tpex': ('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance', 'tpex/tpex_mainboard_margin_balance-'),
+}
+MARGIN_UPLOAD_GAP = 'ZERO_MODEL_LOCAL_FILE_CONNECTOR_REFERENCE_UNAVAILABLE'
+
+
+def margin_date(value):
+    compact = str(value).replace('/', '').replace('-', '')
+    if re.fullmatch(r'\d{7}', compact):
+        return dt.date(int(compact[:3])+1911, int(compact[3:5]), int(compact[5:])).isoformat()
+    if re.fullmatch(r'\d{8}', compact):
+        return dt.date(int(compact[:4]), int(compact[4:6]), int(compact[6:])).isoformat()
+    raise ValueError('MARGIN_DATE_INVALID')
+
+
+def validate_margin(kind, raw, day):
+    """Validate the whole response date and usable balances before adopting any raw."""
+    value = json.loads(raw)
+    if kind == 'twse':
+        value = market.twse_json(raw, day)
+        tables = value.get('tables') or [value]
+        # The stock-detail table deliberately repeats financing/short-sale columns.
+        # Validate the official credit summary only; never collapse duplicate fields.
+        summaries = [t for t in tables if '信用交易統計' in t.get('title','')]
+        if len(summaries) != 1: raise ValueError('MARGIN_SUMMARY_MISSING_OR_AMBIGUOUS')
+        rows = market.table_rows(summaries[0])
+        balance = [row.get('今日餘額') for row in rows]
+        # MI_MARGN also publishes a summary with category and today's balance.
+        if not rows or not balance: raise ValueError('MARGIN_BALANCE_EMPTY')
+        numbers = [market.number(v) for v in balance]
+    else:
+        if not isinstance(value,list) or not value or any(not isinstance(row,dict) for row in value):
+            raise ValueError('MARGIN_ROWS_EMPTY')
+        if any(margin_date(row.get('Date')) != day for row in value):
+            raise ValueError('MARGIN_DATE_MISMATCH: '+market.label(day))
+        numbers = [market.number(row.get('MarginPurchaseBalance')) for row in value]
+    if not numbers or any(v is None or not math.isfinite(v) or v < 0 for v in numbers):
+        raise ValueError('MARGIN_BALANCE_INVALID')
+    return value
+
+
+def margin_path(relative):
+    return relative.startswith(('twse/MI_MARGN-', 'tpex/tpex_mainboard_margin_balance-'))
+
+
+def collect_margin(root, now, transport, day, trading):
+    """Bounded same-day retries; durable success/final failure; no model or uploader."""
+    cache = root/'data-cache'; gaps=[]; records=[]
+    if not trading: return {'records':records,'gaps':gaps}
+    cutoff=dt.datetime.fromisoformat(day+'T23:40:00').replace(tzinfo=TAIPEI)
+    if now < dt.datetime.fromisoformat(day+'T18:10:00').replace(tzinfo=TAIPEI):
+        return {'records':records,'gaps':gaps}
+    # Close missed deadlines from earlier trading days without fetching a different date.
+    for path in (root/'state').glob('margin-*-pending.json'):
+        prior=load_state(path)
+        if prior.get('status')=='pending' and prior.get('data_date','') < day:
+            save(path,{**prior,'status':'final_failure','error':'MARGIN_DEADLINE_MISSED','finalized_at':now.isoformat()})
+            meta={**prior,'status':'final_failure','error':'MARGIN_DEADLINE_MISSED','finalized_at':now.isoformat()}
+            immutable(cache/(prior['relative_path']+'.deadline.meta.json'),(json.dumps(meta,ensure_ascii=False,indent=2)+'\n').encode())
+    for kind,(endpoint,prefix) in MARGIN_ENDPOINTS.items():
+        path=root/'state'/('margin-'+kind+'-'+day+'-pending.json')
+        state=load_state(path)
+        if not due(state,now): continue
+        relative=prefix+day.replace('-','')+'.json'
+        url=endpoint+('?'+market.urllib.parse.urlencode({'date':day.replace('-',''),'selectType':'ALL','response':'json'}) if kind=='twse' else '')
+        raw=None
+        meta={'source_endpoint':url,'fetched_at':now.isoformat(),'http_status':None,
+              'data_date':day,'date_label':market.label(day),'upload_status':MARGIN_UPLOAD_GAP}
+        error='MARGIN_DEADLINE_MISSED' if now>=cutoff+dt.timedelta(minutes=1) else None
+        if error and state.get('error'):meta['last_fetch_error']=state['error']
+        if not error:
+            raw,receipt=transport.fetch(url);meta.update(receipt);error=receipt.get('error')
+            try:
+                if error:raise ValueError(error)
+                validate_margin(kind,raw,day)
+            except (ValueError,TypeError,KeyError) as problem:error=str(problem)
+        meta.update(bytes=len(raw) if raw is not None else None,sha256=digest(raw) if raw is not None else None)
+        if error:
+            final=now>=cutoff
+            updated=failure_state(path,now,state,error,cutoff)
+            meta.update(error=error,status='final_failure' if final else 'pending',valid_original=False,attempts=updated['attempts'])
+            record(root/'state/failures',relative,raw,meta,error)
+            # Immutable per-attempt failure meta is deliverable; rejected raw stays local.
+            target=cache/(relative+'.attempt-'+now.strftime('%Y%m%dT%H%M%S')+'.meta.json')
+            immutable(target,(json.dumps(meta,ensure_ascii=False,indent=2)+'\n').encode())
+            save(path,{**updated,'status':meta['status'],'data_date':day,'relative_path':relative,
+                       'source_endpoint':url,'date_label':market.label(day),'finalized_at':now.isoformat() if final else None})
+            gaps.append({'source':kind+' margin','error':error,'date_label':market.label(day),'status':meta['status']})
+        else:
+            records.append(record(cache,relative,raw,{**meta,'error':None,'valid_original':True}))
+            save(path,{'status':'success','data_date':day,'relative_path':relative,'sha256':digest(raw),
+                       'attempts':state.get('attempts',0)+1,'fetched_at':meta['fetched_at']})
+    return {'records':records,'gaps':gaps,'upload_status':MARGIN_UPLOAD_GAP}
 
 
 def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=None, content_root=None, expect_episode=None, episode_gap=None):
@@ -487,6 +588,8 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
         raise ValueError('CALENDAR_UNAVAILABLE: '+str(calendar_meta.get('error')))
     calendar_file=immutable(calendar_file,calendar_raw)
     calendar=helper('calendar',calendar_file,day)
+    margin=collect_margin(root,now,transport,day,calendar['is_trading_day'])
+    gaps.extend(margin['gaps']);pending.extend(margin['records']);pending_uploads(root)
     mark=root/'state'/('T86-'+day+'.json')
     retry=root/'state'/('T86-'+day+'-pending.json')
     state=load_state(retry)
@@ -635,7 +738,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
                     pending_uploads(root)
                     if superseded not in new_files:new_files.append(superseded)
                 save(done,{'status':'success','attempts':state.get('attempts',0)+1,'fetched_at':meta.get('fetched_at'),'sha256':digest(raw)})
-    return {'data_date':day,'date_label':market.label(day),'calendar':calendar,'records':pending,'gaps':gaps,
+    return {'data_date':day,'date_label':market.label(day),'calendar':calendar,'records':pending,'gaps':gaps,'margin':margin,
             'new_files':sorted(set(new_files)),'valid_originals':sorted(set(valid_originals)),
             'universe_sources':sorted(universe_paths.values()),'company_ids':sorted(ids)}
 
@@ -698,6 +801,14 @@ def upload(root, batch, paths=None):
         acknowledge_upload(root,files,value)
         return value
     files=list(pending_uploads(root)['pending'].values())
+    margin_files=[row for row in files if margin_path(row['relative_path'])]
+    if margin_files:
+        # The proved local-file -> connector-reference route does not exist yet.
+        # Preserve the pending bytes and expose the dependency; never invoke a model for margin.
+        save(batch/'margin-upload-blocked.json',{'status':'BLOCKED','reason':MARGIN_UPLOAD_GAP,
+             'models':0,'external_mutations':0,'allowed_root':CACHE_ID,'files':margin_files})
+        files=[row for row in files if not margin_path(row['relative_path'])]
+        if not files:return {'status':'BLOCKED','reason':MARGIN_UPLOAD_GAP,'models':0,'external_mutations':0}
     for row in files:
         p=Path(row['local_path']).resolve()
         if not p.is_relative_to((root/'data-cache').resolve()):raise ValueError('MANIFEST_PATH_ESCAPE')
@@ -769,9 +880,12 @@ def main():
         finally: market.UA=transport_ua
         report['episode_feed_source']={k:(str(v) if isinstance(v,Path) else v) for k,v in (episode_source or episode_audit).items()}
         save(batch/'collection.json',report)
-        if args.upload:report['upload']=upload(root,batch,paths)
+        if args.upload:
+            report['upload']=upload(root,batch,paths)
+            if (batch/'margin-upload-blocked.json').is_file():
+                report['margin_upload']=load_state(batch/'margin-upload-blocked.json')
         save(batch/'report.json',report)
-        print(json.dumps({'batch':str(batch),'records':len(report['records']),'gaps':len(report['gaps'])},ensure_ascii=False))
+        print(json.dumps({'batch':str(batch),'records':len(report['records']),'gaps':len(report['gaps']), 'margin_upload_status':report.get('margin_upload',{}).get('status'), 'margin_upload_reason':report.get('margin_upload',{}).get('reason')},ensure_ascii=False))
 
 
 if __name__=='__main__':main()

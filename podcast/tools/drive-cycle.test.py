@@ -455,8 +455,8 @@ class CycleTest(unittest.TestCase):
         self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI)), ('2026-11-04', 'wed'))
         self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI), {'2026-11-04:wed'}))
         self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 5, 15, 35, tzinfo=m.TAIPEI)))
-        self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 6, 15, 35, tzinfo=m.TAIPEI)))
-        self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 6, 18, 39, tzinfo=m.TAIPEI)))
+        self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 15, 35, tzinfo=m.TAIPEI)), ('2026-11-06', 'fri'))
+        self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 18, 39, tzinfo=m.TAIPEI)), ('2026-11-06', 'fri'))
         self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 18, 40, tzinfo=m.TAIPEI)), ('2026-11-06', 'fri'))
         self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 10, 40, tzinfo=datetime.timezone.utc)), ('2026-11-06', 'fri'))
 
@@ -534,8 +534,8 @@ class CycleTest(unittest.TestCase):
     def test_zero_research_or_unknown_upload_stops_without_repeating(self):
         with tempfile.TemporaryDirectory() as tmp:
             calls = []
-            now = datetime.datetime(2026, 11, 6, 19, 35, tzinfo=m.TAIPEI)
-            prepare = lambda *_: calls.append('prepare') or {'status': 'STOPPED', 'reason': 'no research originals'}
+            now = datetime.datetime(2026, 11, 6, 15, 35, tzinfo=m.TAIPEI)
+            prepare = lambda *_, **kwargs: calls.append('prepare') or {'status': 'STOPPED', 'reason': 'no research originals'}
             upload = lambda *_: calls.append('upload')
             self.assertEqual(m.execute_slot(now, Path(tmp), prepare, upload)['status'], 'STOPPED')
             self.assertEqual(m.execute_slot(now, Path(tmp), prepare, upload)['status'], 'ALREADY_STOPPED')
@@ -576,7 +576,7 @@ class CycleTest(unittest.TestCase):
         service.read(units / 'jcv-podcast-drive-feed.service')
         timer.read(units / 'jcv-podcast-drive-feed.timer')
         calendars = [line.split('=', 1)[1] for line in (units / 'jcv-podcast-drive-feed.timer').read_text().splitlines() if line.startswith('OnCalendar=')]
-        self.assertEqual(sorted(calendars), ['Fri *-*-* 18:40:00 Asia/Taipei', 'Wed *-*-* 15:35:00 Asia/Taipei'])
+        self.assertEqual(sorted(calendars), ['Fri *-*-* 15:35:00 Asia/Taipei', 'Fri *-*-* 18:40:00 Asia/Taipei', 'Wed *-*-* 15:35:00 Asia/Taipei'])
         self.assertEqual(timer['Timer']['Persistent'], 'false')
         self.assertEqual(timer['Timer']['Unit'], 'jcv-podcast-drive-feed.service')
         command = service['Service']['ExecStart']

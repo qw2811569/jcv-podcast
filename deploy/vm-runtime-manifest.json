@@ -95,7 +95,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "e9e72ca7ddb46f96d069c1e211168b4510bb4f3c46bd62e9e1559f25d6925696"
+      "sha256": "7eb6f024aedb40379a11e42ef9dfa8e26c31539a53be679215b409b2bda51772"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -615,7 +615,7 @@
     },
     {
       "path": "podcast/tools/episode-types.json",
-      "sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150"
+      "sha256": "2d62315ce7f2f676133b52d92c5a5eada2efdf014b44e477af038df569516a81"
     },
     {
       "path": "podcast/tools/error-review-config.json",
@@ -807,11 +807,11 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
-      "sha256": "7f1675052990a86def462d2a55f266c375d14725e2350337dfc77082c63afa21"
+      "sha256": "18dec313ea247d764a12048c900dff9570902fae6777f4b61bada976572e9d76"
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "4d16d2c78d93fabe6ba9853685b913e1f77d04a92eaeffc11d38bf6d6988c83e"
+      "sha256": "994cf591ac984f931747f87e400f7917ee5c0572a30885cba0b4ab83e4d8f7af"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
@@ -847,7 +847,7 @@
     },
     {
       "path": "podcast/tools/lib/episode-contract.mjs",
-      "sha256": "e7c38dc10affa9485b7163544db7d498a29b68e83fd1251e3bf3dea64f782e55"
+      "sha256": "8b8b5ed62830658766a6b817742c3d1ff6f0a2da682abcd8b7a06764f071209a"
     },
     {
       "path": "podcast/tools/lib/evaluation-plan.mjs",
@@ -951,7 +951,7 @@
     },
     {
       "path": "podcast/tools/lib/lane-health-watch.mjs",
-      "sha256": "2437c6643585c9903e9a3b5d3a6002849145e9cf99171cb7c8265787232f5aa8"
+      "sha256": "a671a122dc472eb88095a093ae2594cbb5d8191951360ebdca6de93c64815e46"
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",

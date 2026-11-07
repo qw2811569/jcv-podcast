@@ -407,10 +407,10 @@ class Fixtures(unittest.TestCase):
             new.clear()
             mirror.record(root,'x.pdf',b'%PDF-fixture',{'http_status':200,'universe_sources':['new'],'fetched_at':'later timestamp'},new_files=new,valid_originals=valid)
             self.assertEqual(new,[])
-    def test_timer_weekdays_0810_to_2040_and_pin_uses_v102(self):
+    def test_timer_weekdays_0810_to_2340_and_pin_uses_v102(self):
         timer=(ROOT/'deploy/systemd-user/jcv-podcast-blocked-data-mirror.timer').read_text()
         self.assertIn('OnCalendar=Mon..Fri *-*-* 08..19:10,40:00 Asia/Taipei',timer)
-        self.assertIn('OnCalendar=Mon..Fri *-*-* 20:10,40:00 Asia/Taipei',timer)
+        self.assertIn('OnCalendar=Mon..Fri *-*-* 20..23:10,40:00 Asia/Taipei',timer)
         self.assertEqual(timer.count('OnCalendar='),2)
         prepare=(ROOT/'deploy/prepare-blocked-data-mirror.py').read_text()
         self.assertIn('twse-fetch-v1.0.2.py',prepare)

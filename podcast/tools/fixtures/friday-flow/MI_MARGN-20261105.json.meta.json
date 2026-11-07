@@ -1,0 +1,15 @@
+{
+  "source_endpoint": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date=20261105&selectType=ALL&response=json",
+  "request_form": null,
+  "fetched_at": "2026-11-06T20:36:35+08:00",
+  "http_status": 200,
+  "bytes": 130149,
+  "sha256": "1d4c36794c364c805b5bb007a7af97b0d306b25dbb88735fd1547cb985ee9238",
+  "error": null,
+  "content_type": "application/json;charset=UTF-8",
+  "attempts": 1,
+  "date_label": "2026-11-05(Thu)",
+  "target_date": "2026-11-05",
+  "source_layer": "official TWSE raw; format regression only, financial amounts not independently cross-verified",
+  "moli_attempt": "HTTP200 with DOM html only; no raw body_base64, existing official Transport used for exact response bytes"
+}

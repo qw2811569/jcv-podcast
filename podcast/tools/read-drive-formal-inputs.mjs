@@ -65,12 +65,13 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
   const reader = fs.readFileSync(new URL('./lib/drive-session/formal-reader.py', import.meta.url), 'utf8')
   const publicationReader = fs.readFileSync(new URL('./lib/drive-session/ig-patrol-reader.py', import.meta.url), 'utf8')
   const receipts = []
+  let absentBriefPath = null
   function remote(label, code) {
     const source = stem + '-' + label + '.reader.py', output = stem + '-' + label
     fs.writeFileSync(source, reader + '\n' + publicationReader + '\n' + code + '\n', { flag: 'wx', mode: 0o600 })
     const remaining = timeoutMs - (Date.now() - started)
     if (remaining <= 0) throw Error('SOURCE_COLLECTION_TIMEOUT')
-    const result = run(process.execPath, [path.resolve(bridgeExec), output, source], {
+    const result = run(process.execPath, ['--max-old-space-size=3072', path.resolve(bridgeExec), output, source], {
       encoding: 'utf8', timeout: Math.min(195000, remaining), maxBuffer: 1024 * 1024,
     })
     if (result.status !== 0) throw Error('BRIDGE_TRANSPORT_FAILED_SEE_TRANSPORT_RECEIPT: ' + label)
@@ -81,8 +82,12 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
       const gap = `REGISTRY_TARGET_MISSING: ${request.air_date} ${request.slot}; waiting for upstream episode initialization`
       const upstream = label === 'plan' && receipt.closedObserved === true && receipt.exitCode === 1
         && fs.readFileSync(output + '.json', 'utf8').split('\n').some(line => line.replace(/\r$/u, '') === 'ValueError: ' + gap)
+      const drift = label !== 'plan' && receipt.closedObserved === true && receipt.exitCode === 1 && absentBriefPath
+        && fs.readFileSync(output + '.json', 'utf8').split('\n').some(line => line.replace(/\r$/u, '') === 'ValueError: SOURCE_ABSENT_ANCHOR_CHANGED: ' + absentBriefPath)
+      const changed = request.slot === 'fri' && receipt.closedObserved === true && receipt.exitCode === 1
+        ? fs.readFileSync(output + '.json', 'utf8').split('\n').map(line => line.replace(/\r$/u, '')).find(line => /^ValueError: SOURCE_CHANGED_DURING_READ: [^\r\n]+$/u.test(line))?.slice('ValueError: '.length) : null
       fs.writeFileSync(stem + '-error.json', JSON.stringify({ stage: label, closedObserved: receipt.closedObserved,
-        exitCode: receipt.exitCode, upstream_gap: upstream ? gap : null, isolated_output: output + '.json',
+        exitCode: receipt.exitCode, upstream_gap: upstream ? gap : null, transient_source_drift: changed ?? (drift ? 'SOURCE_ABSENT_ANCHOR_CHANGED: ' + absentBriefPath : null), isolated_output: output + '.json',
         isolated_transport: output + '-transport.json' }) + '\n', { flag: 'wx', mode: 0o600 })
       throw Error('FORMAL_READER_FAILED: ' + label)
     }
@@ -94,7 +99,11 @@ export function collectFormal({ bridgeExec, target, request, run = spawnSync, ti
   const batches = chunkPlan(plan.files)
   const anchors = ['episode-registry.json', `${plan.episode}/cowork/brief.research.json`].map(name => {
     const row = plan.files.find(row => row.path === name)
-    if (!row) throw Error('SOURCE_BATCH_ANCHOR_MISSING: ' + name)
+    if (!row) {
+      if (name === 'episode-registry.json' || request.slot === 'wed') throw Error('SOURCE_BATCH_ANCHOR_MISSING: ' + name)
+      absentBriefPath = name
+      return { path: name, absent: true }
+    }
     return { path: row.path, bytes: row.bytes, sha256: row.sha256 }
   })
   const buffers = new Map()

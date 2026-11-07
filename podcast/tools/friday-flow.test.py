@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""Offline contract/slot/margin integration; no real Drive, model or VM mutation."""
+import datetime as dt
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+TOOLS=Path(__file__).resolve().parent
+
+def load(name,path):
+    spec=importlib.util.spec_from_file_location(name,path)
+    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+
+cycle=load('cycle_friday',TOOLS/'drive-cycle.py')
+wait=load('wait_friday',TOOLS/'wait-drive-session.py')
+mirror=load('mirror_friday',TOOLS/'blocked-data-mirror.py')
+reader=load('reader_friday',TOOLS/'lib/drive-session/formal-reader.py')
+
+
+def clock(day,hour,minute):
+    return dt.datetime.fromisoformat(day).replace(hour=hour,minute=minute,tzinfo=cycle.TAIPEI)
+
+
+class FridayFlow(unittest.TestCase):
+    def test_taipei_and_utc_stage_edges_and_completed_keys(self):
+        day='2026-11-13'
+        self.assertIsNone(cycle.slot_for(clock(day,15,34)))
+        for h,m,n in [(15,35,1),(18,39,1),(18,40,2),(23,59,2)]:
+            now=clock(day,h,m)
+            self.assertEqual(cycle.slot_for(now), (day,'fri'))
+            self.assertEqual(cycle.feed_number_for(now.astimezone(dt.timezone.utc)),n)
+            self.assertIsNone(cycle.slot_for(now,{day+':fri:'+str(n)}))
+        self.assertIsNone(cycle.slot_for(clock(day,18,40).astimezone(dt.timezone.utc)+dt.timedelta(days=1)))
+        self.assertEqual(wait.slot_window(day,'fri',1),(clock(day,15,35),clock(day,16,0)))
+        self.assertEqual(wait.slot_window(day,'fri',2),(clock(day,18,40),clock(day,19,35)))
+        self.assertEqual(wait.slot_window('2026-11-11','wed'),(clock('2026-11-11',15,35),clock('2026-11-11',16,30)))
+
+    def test_durable_stage_two_requires_first_and_never_restarts_stage_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);calls=[]
+            def prepare(date,slot,**kw):
+                calls.append(kw);return {'status':'READY_PARTIAL','episode':'ep72'}
+            def upload(ready):return {'status':'DONE','episode':'ep72'}
+            with patch.object(cycle,'preflight_upload',side_effect=lambda r:r):
+                first=cycle.execute_slot(clock('2026-11-13',15,35),root,prepare,upload)
+                self.assertEqual(first['status'],'DONE')
+                self.assertEqual(cycle.execute_slot(clock('2026-11-13',16,0),root,prepare,upload)['status'],'ALREADY_DONE')
+                with patch.object(cycle,'first_feed',return_value=('ep72','/bound/first-manifest.json')):
+                    second=cycle.execute_slot(clock('2026-11-13',18,40),root,prepare,upload)
+                    self.assertEqual(second['status'],'DONE')
+                    self.assertEqual(cycle.execute_slot(clock('2026-11-13',19,0),root,prepare,upload)['status'],'ALREADY_DONE')
+                self.assertEqual(len(calls),2)
+                self.assertEqual(calls[1],{'feed_number':2,'previous_manifest':'/bound/first-manifest.json','expected_episode':'ep72'})
+                self.assertEqual(len(list(root.glob('2026-11-13-fri-*.json'))),2)
+        for stage in [None, 'prepare', 'method_preflight', 'upload', 'unknown']:
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);calls=[]
+                file=root/'2026-11-13-fri-1.json'
+                if stage:
+                    file.write_text(json.dumps({'status':'UPLOAD_INTENT_UNKNOWN' if stage=='unknown' else 'STOPPED',
+                        'date':'2026-11-13','slot':'fri','feed_number':1,'stage':stage}))
+                original=file.read_bytes() if file.exists() else None
+                def prepare(*a,**kw):
+                    calls.append(kw);return {'status':'READY_PARTIAL','episode':'ep72'}
+                with patch.object(cycle,'preflight_upload',side_effect=lambda r:r):
+                    result=cycle.execute_slot(clock('2026-11-13',18,40),root,prepare,lambda r:{'status':'DONE','episode':'ep72'})
+                if stage in [None,'prepare','method_preflight']:
+                    self.assertEqual(result['status'],'DONE')
+                    self.assertEqual(result['feed_number'],1)
+                    self.assertTrue(result['fallback_first'])
+                    self.assertEqual(calls,[{'feed_number':1,'attempt_key':'2026-11-13-fri-2-first'}])
+                    self.assertEqual(cycle.execute_slot(clock('2026-11-13',18,45),root,None,None)['status'],'ALREADY_DONE')
+                else:
+                    self.assertEqual(result['status'],'STOPPED')
+                    self.assertIn('FIRST_FEED_UPLOAD_UNKNOWN',result['reason'])
+                    self.assertEqual(calls,[])
+                self.assertEqual(file.read_bytes() if file.exists() else None,original)
+
+    def test_friday_stop_alert_records_named_coordination_and_uses_existing_notification(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);coord=root/'coordination.md';calls=[]
+            def runner(command,**kw):
+                calls.append(command)
+                return subprocess.CompletedProcess(command,0,'{"action":"notified"}','')
+            for stage in ['prepare','method_preflight','upload']:
+                stopped={'status':'STOPPED','date':'2026-11-13','slot':'fri','feed_number':1,
+                    'stage':stage,'reason':'fixture '+stage,'preparation':{'episode':'ep72'}}
+                result=cycle.alert_friday_stop(stopped,coordination=coord,notification_root=root,runner=runner)
+                self.assertEqual(result['coordination'],'APPENDED')
+                self.assertEqual(result['notification']['action'],'notified')
+                self.assertIn('ep72 2026-11-13-fri-1 stage='+stage,coord.read_text())
+                self.assertIn('sendOpsAlert',calls[-1][3])
+            self.assertEqual(len(calls),3)
+            self.assertIsNone(cycle.alert_friday_stop(dict(stopped,slot='wed'),coordination=coord,runner=runner))
+            self.assertIsNone(cycle.alert_friday_stop(dict(stopped,status='DONE'),coordination=coord,runner=runner))
+            # Actual existing notification code: absent dev channel is reported and sends nothing.
+            result=cycle.alert_friday_stop(stopped,coordination=coord,notification_root=root)
+            self.assertEqual(result['notification']['action'],'no_channel')
+            def failed(*a,**kw):raise subprocess.TimeoutExpired('fixture',30)
+            result=cycle.alert_friday_stop(stopped,coordination=coord,notification_root=root,runner=failed)
+            self.assertEqual(result['notification_error'],'TimeoutExpired')
+            self.assertEqual(stopped['status'],'STOPPED')
+
+    def test_second_stage_episode_drift_and_legacy_unknown_are_stopped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            with patch.object(cycle,'first_feed',return_value=('ep72','/first.json')):
+                result=cycle.execute_slot(clock('2026-11-13',18,40),root,lambda *a,**k:{'status':'READY','episode':'ep74'},lambda r:self.fail('no upload'))
+            self.assertIn('SECOND_FEED_EPISODE_CHANGED',result['reason'])
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'2026-11-13-fri.json').write_text('{"status":"UPLOAD_INTENT_UNKNOWN"}')
+            result=cycle.execute_slot(clock('2026-11-13',15,35),root,lambda *a,**k:self.fail('no prepare'),None)
+            self.assertIn('LEGACY_FRIDAY_STATE',result['reason'])
+
+    def test_first_delivery_receipt_is_reverified_before_supplement(self):
+        replay=load('friday_replay',TOOLS/'drive-agent-route.test.py')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            ready,receipt,_=replay.external_replay(root,episode='ep70',date='2026-11-06',slot='fri')
+            cycle.verify_upload_receipt(ready,receipt)
+            state=root/'state';state.mkdir()
+            file=state/'2026-11-06-fri-1.json'
+            value={'status':'DONE','date':'2026-11-06','slot':'fri','feed_number':1,'preparation':ready,'upload':receipt}
+            file.write_text(json.dumps(value))
+            self.assertEqual(cycle.first_feed(state,'2026-11-06'),('ep70',receipt['final_manifest_path']))
+            Path(receipt['final_manifest_path']).write_text('{}')
+            with self.assertRaisesRegex(ValueError,'FINAL_MANIFEST_SHA_MISMATCH'):
+                cycle.first_feed(state,'2026-11-06')
+
+    def test_supplement_native_before_check_and_event_replay_reject_overwrite(self):
+        import base64
+        replay=load('friday_supplement_replay',TOOLS/'drive-agent-route.test.py')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);first,receipt,_=replay.external_replay(root,episode='ep70',date='2026-11-06',slot='fri')
+            m1=json.loads(Path(receipt['final_manifest_path']).read_bytes())
+            before=Path(m1['files'][-1]['local_path']).read_bytes()
+            out=root/'supplement';out.mkdir()
+            packet=json.loads(before);packet['feed_number']=2
+            rows=[]
+            for name,raw,source,mime in [('new.json',b'{"source":"synthetic new original"}','ep70/new.json','application/json'),
+                    ('START-HERE-EP70-feed-2.md','第 2 次放料；週評缺件：offline test\n'.encode(),'generated routing note','text/markdown'),
+                    ('session-packet.json',(json.dumps(packet)+'\n').encode(),'registry + verified source period','application/json')]:
+                p=out/name;p.write_bytes(raw)
+                rows.append({'local_path':str(p),'folder_id':cycle.INBOX_FOLDER,'file_name':name,'mime_type':mime,
+                    'bytes':len(raw),'sha256':mirror.digest(raw),'source':source,'operation':'update' if name=='session-packet.json' else 'upload_or_reuse_exact',
+                    'file_id':replay.PACKET if name=='session-packet.json' else None,'publish_last':name=='session-packet.json'})
+            finalnote=out/'START-HERE-final.md';finalnote.write_bytes(Path(rows[1]['local_path']).read_bytes());rows[1]['local_path']=str(finalnote)
+            m2={'episode':'ep70','feed_number':2,'previous_feed_packet_sha256':mirror.digest(before),'files':rows,'method_candidates':[]}
+            source=out/'upload-manifest.json';source.write_text(json.dumps(m2))
+            ready={'status':'READY_PARTIAL','episode':'ep70','manifest':str(source),'manifest_sha256':mirror.digest(source.read_bytes())}
+            class Drive:
+                def __init__(self,raw):self.packet=raw
+                def metadata(self,ident):return {'id':ident,'name':'session-packet.json','parent_ids':[cycle.INBOX_FOLDER],'mime_type':'application/json'}
+                def raw(self,meta):return self.packet
+                def close(self):pass
+            with patch.object(cycle,'native_drive',return_value=Drive(before)):
+                ready=cycle.preflight_upload(ready)
+            with patch.object(cycle,'native_drive',return_value=Drive(b'{"phase":"recorded"}')):
+                with self.assertRaisesRegex(ValueError,'SECOND_FEED_CURRENT_PACKET_CHANGED'):cycle.preflight_upload(ready)
+            final=out/'final-upload-manifest.json';final.write_bytes(source.read_bytes())
+            ids={r['local_path']:r['file_id'] or 'new-'+str(i) for i,r in enumerate(rows)}
+            trace=replay.upload_events(ready,rows,ids,before_packet=before)
+            tracefile=out/'drive-events.json';tracefile.write_text(json.dumps(trace))
+            receipt={'status':'DONE','episode':'ep70','source_manifest_sha256':ready['manifest_sha256'],
+                'final_manifest_path':str(final),'final_manifest_sha256':mirror.digest(final.read_bytes()),'packet_id':replay.PACKET,
+                'packet_raw_sha256':rows[-1]['sha256'],'verified_files':[dict(local_path=r['local_path'],drive_id=ids[r['local_path']],bytes=r['bytes'],sha256=r['sha256'],readback_sha256=r['sha256']) for r in rows],
+                'verified_methods':[],'external_mutations':1,'event_log_path':str(tracefile),'event_log_sha256':mirror.digest(tracefile.read_bytes())}
+            self.assertEqual(cycle.verify_upload_receipt(ready,receipt)['status'],'DONE')
+            state=out/'state';state.mkdir();key='2026-11-06-fri-2'
+            (state/(key+'.json')).write_text(json.dumps({'status':'UPLOAD_INTENT_UNKNOWN','date':'2026-11-06','slot':'fri','feed_number':2,'preparation':ready}))
+            readback=out/'readback.json';readback.write_text(json.dumps(receipt))
+            self.assertEqual(cycle.recover_readback(state,key,readback,mirror.digest(readback.read_bytes()))['status'],'DONE')
+            # Same bytes cannot justify updating a second-feed note: it is immutable too.
+            at=next(i for i,e in enumerate(trace['events']) if e['tool']=='google_drive.update_file')
+            trace['events'].insert(at,{'tool':'google_drive.update_file','arguments':{'fileId':ids[rows[1]['local_path']],
+                'file_uri':rows[1]['local_path'],'mime_type':'text/markdown'},'result':{'structuredContent':{}}})
+            tracefile.write_text(json.dumps(trace));receipt['event_log_sha256']=mirror.digest(tracefile.read_bytes())
+            with self.assertRaisesRegex(ValueError,'SECOND_FEED_IMMUTABLE_SOURCE_UPDATE'):cycle.verify_upload_receipt(ready,receipt)
+            trace['events'].pop(at)
+            event=next(e for e in trace['events'] if e['tool']=='google_drive.fetch' and e['arguments']['url'].endswith('/'+replay.PACKET+'/view'))
+            changed=b'x'*len(before)
+            event['result']['structuredContent'].update(b64_string=base64.b64encode(changed).decode(),file_size_bytes=len(changed))
+            tracefile.write_text(json.dumps(trace));receipt['event_log_sha256']=mirror.digest(tracefile.read_bytes())
+            with self.assertRaisesRegex(ValueError,'SECOND_FEED_IMMEDIATE_BEFORE_PACKET_CHANGED'):cycle.verify_upload_receipt(ready,receipt)
+
+    def test_staged_readback_recovery_accepts_new_keys_without_new_upload(self):
+        replay=load('friday_recovery_replay',TOOLS/'drive-agent-route.test.py')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);ready,receipt,_=replay.external_replay(root,episode='ep70',date='2026-11-06',slot='fri')
+            for number, fallback in [(1,False),(2,False),(2,True)]:
+                state=root/('state'+str(number)+str(fallback));state.mkdir();key='2026-11-06-fri-'+str(number)
+                # This seam exercises recovery key admission; stage identity remains in the bound preparation/receipt.
+                file=state/(key+'.json');file.write_text(json.dumps({'status':'UPLOAD_INTENT_UNKNOWN','date':'2026-11-06','slot':'fri','feed_number':1 if fallback else number,'fallback_first':fallback,'preparation':ready}))
+                readback=root/'receipt.json';readback.write_text(json.dumps(receipt))
+                if number==2 and not fallback:
+                    with self.assertRaisesRegex(ValueError,'RECOVERY_STAGE_IDENTITY_MISMATCH'):
+                        cycle.recover_readback(state,key,readback,mirror.digest(readback.read_bytes()))
+                    self.assertEqual(json.loads(file.read_bytes())['status'],'UPLOAD_INTENT_UNKNOWN')
+                else:
+                    result=cycle.recover_readback(state,key,readback,mirror.digest(readback.read_bytes()))
+                    self.assertEqual(result['status'],'DONE')
+                    self.assertEqual(json.loads(file.read_bytes())['feed_number'],1 if fallback else number)
+
+    def test_mirror_tracks_both_feed_windows(self):
+        for h,m,expected in [(15,34,'2026-11-11T15:35:00+08:00'),(15,35,'2026-11-13T15:35:00+08:00'),(18,39,'2026-11-13T15:35:00+08:00'),(18,40,'2026-11-13T18:40:00+08:00')]:
+            now=clock('2026-11-13',h,m)
+            self.assertEqual(mirror.latest_feed_slot(now.astimezone(dt.timezone.utc)).isoformat(),expected)
+
+    def test_mirror_retains_first_snapshot_if_second_feed_stops(self):
+        fixtures=load('friday_mirror_fixture',TOOLS/'dev-channel-tools.test.py')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);f=fixtures.Fixtures();ready=f.feed_fixture(root/'feed','ep70','2026-11-06',captured='2026-11-06T15:40:00+08:00')
+            value=mirror.load_state(ready);manifest_path=Path(value['manifest']);manifest=mirror.load_state(manifest_path)
+            row=manifest['files'][-1];packet=mirror.load_state(Path(row['local_path']));packet['feed_number']=1
+            mirror.save(Path(row['local_path']),packet);raw=Path(row['local_path']).read_bytes();row.update(sha256=mirror.digest(raw),bytes=len(raw))
+            mirror.save(manifest_path,manifest);value['manifest_sha256']=mirror.digest(manifest_path.read_bytes());mirror.save(ready,value)
+            current=mirror.refresh_feed_content(root/'feed',root/'content',clock('2026-11-06',18,50))
+            self.assertEqual(current['episode'],'ep70');self.assertEqual(current['feed_freshness'],'FIRST_FEED_RETAINED')
+            with self.assertRaisesRegex(ValueError,'LATEST_FEED_SLOT_STALE'):
+                mirror.refresh_feed_content(root/'feed',root/'content',clock('2026-11-11',15,36))
+
+    def test_missing_brief_absence_is_pinned_across_reader_batches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'ep71/cowork').mkdir(parents=True)
+            raw=b'{}';(root/'episode-registry.json').write_bytes(raw)
+            row={'path':'episode-registry.json','bytes':len(raw),'sha256':mirror.digest(raw)}
+            req={'anchors':[row,{'path':'ep71/cowork/brief.research.json','absent':True}], 'rows':[row],'verify_only':True}
+            import io
+            with patch.object(reader,'ROOT',root),patch.object(reader.urllib.request,'urlopen',side_effect=lambda req,**kw:io.BytesIO(reader.IDENTITY[req.full_url.split('/v1/')[1]].encode())):
+                self.assertEqual(reader.read_source_batch(req)['verified'],['episode-registry.json'])
+                (root/'ep71/cowork/brief.research.json').write_bytes(b'{}')
+                with self.assertRaisesRegex(ValueError,'SOURCE_ABSENT_ANCHOR_CHANGED'):reader.read_source_batch(req)
+
+    def test_margin_date_whole_response_and_balance_checks(self):
+        valid=[{'Date':'1151113','MarginPurchaseBalance':'1,234'}]
+        self.assertEqual(mirror.validate_margin('tpex',json.dumps(valid).encode(),'2026-11-13'),valid)
+        for rows in [[],valid+[{'Date':'1151112','MarginPurchaseBalance':'100'}],[{'Date':'20251113','MarginPurchaseBalance':'1'}],[{'Date':'1151113','MarginPurchaseBalance':'NaN'}],[{'Date':'1151113','MarginPurchaseBalance':'-1'}]]:
+            with self.assertRaises(ValueError):mirror.validate_margin('tpex',json.dumps(rows).encode(),'2026-11-13')
+        twse={'stat':'OK','date':'20261113','tables':[{'title':'信用交易統計（SYNTHETIC）','fields':['項目','今日餘額'],'data':[['融資','100']]}]}
+        mirror.validate_margin('twse',json.dumps(twse).encode(),'2026-11-13')
+        untitled=json.loads(json.dumps(twse));untitled['tables'][0].pop('title')
+        with self.assertRaisesRegex(ValueError,'MARGIN_SUMMARY_MISSING'):mirror.validate_margin('twse',json.dumps(untitled).encode(),'2026-11-13')
+        for mutate in [dict(twse,date='20251113'),dict(twse,tables=[]),dict(twse,stat='很抱歉，沒有符合條件的資料!')]:
+            with self.assertRaises((ValueError,KeyError)):mirror.validate_margin('twse',json.dumps(mutate).encode(),'2026-11-13')
+
+    def test_official_mi_margn_duplicate_detail_columns_do_not_reject_summary(self):
+        path=TOOLS/'fixtures/friday-flow/MI_MARGN-20261105.json'
+        raw=path.read_bytes();value=json.loads(raw)
+        self.assertLess(len(set(value['tables'][1]['fields'])),len(value['tables'][1]['fields']))
+        self.assertEqual(mirror.validate_margin('twse',raw,'2026-11-05'),value)
+        self.assertEqual(mirror.digest(raw),json.loads(path.with_name(path.name+'.meta.json').read_bytes())['sha256'])
+        with self.assertRaises(ValueError):mirror.validate_margin('twse',raw,'2026-11-06')
+        value['tables']=value['tables'][1:]
+        with self.assertRaisesRegex(ValueError,'MARGIN_SUMMARY_MISSING'):mirror.validate_margin('twse',json.dumps(value).encode(),'2026-11-05')
+
+    def test_last_margin_minute_with_real_timer_jitter_still_fetches(self):
+        class Bad:
+            def __init__(self):self.calls=[]
+            def fetch(self,url):self.calls.append(url);return b'[]',{'http_status':200}
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);bad=Bad()
+            mirror.collect_margin(root,clock('2026-11-13',21,40),bad,'2026-11-13',True)
+            mirror.collect_margin(root,clock('2026-11-13',23,40)+dt.timedelta(microseconds=350000),bad,'2026-11-13',True)
+            self.assertEqual(len(bad.calls),4)
+            self.assertFalse(any(g['error']=='MARGIN_DEADLINE_MISSED' for g in mirror.collect_margin(root,clock('2026-11-13',23,41),bad,'2026-11-13',True)['gaps']))
+
+    def test_margin_retries_until_same_evening_and_persists_failure_meta(self):
+        class Bad:
+            def __init__(self):self.calls=[]
+            def fetch(self,url):self.calls.append(url);return b'[]',{'http_status':200}
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);bad=Bad()
+            result=mirror.collect_margin(root,clock('2026-11-13',18,10),bad,'2026-11-13',True)
+            self.assertEqual(len(bad.calls),2);self.assertEqual(len(result['gaps']),2)
+            self.assertEqual(len(list((root/'data-cache').rglob('*.meta.json'))),2)
+            mirror.collect_margin(root,clock('2026-11-13',18,20),bad,'2026-11-13',True)
+            self.assertEqual(len(bad.calls),2)
+            mirror.collect_margin(root,clock('2026-11-13',23,40),bad,'2026-11-13',True)
+            self.assertEqual(len(bad.calls),4)
+            for p in (root/'state').glob('*pending.json'):self.assertEqual(mirror.load_state(p)['status'],'final_failure')
+            mirror.collect_margin(root,clock('2026-11-13',23,50),bad,'2026-11-13',True)
+            self.assertEqual(len(bad.calls),4)
+            batch=root/'batch';batch.mkdir()
+            with patch.object(mirror.subprocess,'run',side_effect=AssertionError('no model or uploader')):
+                gap=mirror.upload(root,batch)
+            self.assertEqual(gap['reason'],mirror.MARGIN_UPLOAD_GAP)
+            self.assertFalse((batch/'upload-intent.json').exists())
+
+    def test_margin_success_stops_retries_and_does_not_adopt_rejected_raw(self):
+        class Good:
+            def __init__(self):self.calls=0
+            def fetch(self,url):
+                self.calls+=1
+                value=([{'Date':'1151113','MarginPurchaseBalance':'0'}] if 'tpex.' in url else {'stat':'OK','date':'20261113','title':'信用交易統計（SYNTHETIC）','fields':['項目','今日餘額'],'data':[['融資','100']]})
+                return json.dumps(value).encode(),{'http_status':200}
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);good=Good()
+            result=mirror.collect_margin(root,clock('2026-11-13',21,10),good,'2026-11-13',True)
+            self.assertEqual(len(result['records']),2);self.assertEqual(result['gaps'],[])
+            mirror.collect_margin(root,clock('2026-11-13',22,10),good,'2026-11-13',True)
+            self.assertEqual(good.calls,2)
+            self.assertTrue((root/'data-cache/twse/MI_MARGN-20261113.json').is_file())
+
+
+if __name__=='__main__':unittest.main()

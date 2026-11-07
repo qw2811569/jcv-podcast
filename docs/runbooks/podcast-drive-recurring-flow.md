@@ -1,6 +1,8 @@
 # 週三／週五 Drive 放料候選
 
-本版是開發機 source 與離線測試；尚未安裝或啟用正式 timer，也未在自然 slot 實測 Drive。正式 writer 只讀，不由此流程修改。`drive-cycle.py` 以 Asia/Taipei 週三 15:35／週五 18:40 的 slot 為入口，同日持久 state 與 lock 保證只啟動一次；漏到隔日不補昨日。它執行 `wait-drive-session.py --episode auto`，第一份正式 registry snapshot 決定 exact 集數，後續重新讀到不同集就停止。週三16:30／週五19:35（各55分鐘）的 partial／零研究政策沿既有 wait 工具；不把舊集 packet 換成空集。
+本版是開發機 source 與離線測試；尚未安裝或啟用正式 timer，也未在自然 slot 實測 Drive。正式 writer 只讀，不由此流程修改。`drive-cycle.py` 以 Asia/Taipei 週三 15:35、週五 15:35／18:40 的 slot 為入口，同日持久 state 與 lock 保證只啟動一次；漏到隔日不補昨日。它執行 `wait-drive-session.py --episode auto`，第一份正式 registry snapshot 決定 exact 集數，後續重新讀到不同集就停止。週三沿原規則等到 16:30，必須有 bound research input；缺 brief 停止。週五首批核心齊備即交，否則等到 16:00 交現有原件並具名列 partial 缺件；無原件停止。讀取中來源變動只依 closed exact witness 在期限內重讀。
+
+18:40 首批 DONE 且驗證收據後才作 feed 2 補料。首批缺檔或 STOPPED 於 prepare／method_preflight 且沒有 upload evidence，使用第二時段獨立 key／run 交完整 feed 1（`fallback_first`），保留首批負件；窗口至 19:35。UPLOAD_INTENT_UNKNOWN、upload 階段、舊版不明 state 或身份／收據異常都停止，僅允許既有 readback recovery，不盲重送。週五 STOPPED 具名寫入 P1 協調檔，經既有 `sendOpsAlert` 使用開發機已啟用通知；通知失敗／無通道分帳記錄，不改寫放料結果。
 
 固定依賴在 tracked repo：`podcast/tools/lib/drive-session/bridge-exec.mjs` 是從 2026-10-30(Fri) a5 恢復的 `deadf1ff0c3f0d53ea7a1476a287793dfd3e8db6b83f50442c3fe843439a6c8e` 原 bytes；model brief 在 `deploy/briefs/podcast-drive-feed.md`。Bridge operator 仍使用開發機既有 P1 workspace 設定與 `ws` 依賴，運行前由 release owner 核路徑、CLI、權限、正式 metadata 與 pin。此版不讀取或搬運 credential。
 
