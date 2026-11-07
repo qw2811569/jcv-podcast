@@ -28,7 +28,7 @@ test('whole reader pipeline transports >24MiB and >4MiB files in bounded batches
     const plan = { episode: 'ep69', files: originals.map(({ base64, ...r }) => r), identity, gaps: [], writes: 0, models: 0 }
     const raw = new Map(originals.map(r => [r.path, Buffer.from(r.base64, 'base64')]))
     let calls = 0
-    const run = (_bin, [_operator, output, source]) => {
+    const run = (_bin, [heap, _operator, output, source]) => {
       calls++
       const code = fs.readFileSync(source, 'utf8').split('\n').filter(line => line.startsWith('print(json.dumps(')).at(-1)
       let value
@@ -76,7 +76,7 @@ test('failed plan or chunk output never becomes a snapshot, even if it contains 
       const target = path.join(dir, 'snapshot.json')
       const originals = [row('episode-registry.json', Buffer.from('{}')), row('ep69/cowork/brief.research.json', Buffer.from('{}'))]
       const request = { air_date: '2026-11-06', slot: 'fri' }
-      const run = (_bin, [_operator, output]) => {
+      const run = (_bin, [heap, _operator, output]) => {
         const fails = output.endsWith('-' + stage)
         const value = output.endsWith('-plan') && !fails ? JSON.stringify({ episode: 'ep69', files: originals, identity, gaps: [] })
           : stage === 'plan' ? 'ValueError: REGISTRY_TARGET_MISSING: 2026-11-06 fri; waiting for upstream episode initialization\n'
@@ -101,7 +101,7 @@ test('Bridge PTY CRLF preserves the exact waiting gap without accepting other er
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-crlf-'))
     try {
       const target = path.join(dir, 'snapshot.json')
-      const run = (_bin, [_operator, output]) => {
+      const run = (_bin, [heap, _operator, output]) => {
         fs.writeFileSync(output + '.json', 'Traceback (most recent call last):\r\n' + line + '\r\n')
         fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: 1, closedObserved: true }))
         return { status: 0 }
@@ -113,4 +113,60 @@ test('Bridge PTY CRLF preserves the exact waiting gap without accepting other er
       assert.equal(fs.existsSync(target), false)
     } finally { fs.rmSync(dir, { recursive: true, force: true }) }
   }
+})
+
+test('a brief appearing after an absence-pinned plan yields only a closed named drift witness', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-brief-drift-'))
+  try {
+    const registry = row('episode-registry.json', Buffer.from('{}'))
+    const run = (_bin, [heap, _operator, output, source]) => {
+      assert.equal(heap, '--max-old-space-size=3072')
+      const plan = output.endsWith('-plan')
+      if (!plan) {
+        const code = fs.readFileSync(source, 'utf8').split('\n').at(-2)
+        const literal = code.match(/json.loads\(("(?:\\.|[^"\\])*")\)/u)[1]
+        assert.deepEqual(JSON.parse(JSON.parse(literal)).anchors[1], { path: 'ep69/cowork/brief.research.json', absent: true })
+      }
+      fs.writeFileSync(output + '.json', plan ? JSON.stringify({ episode: 'ep69', files: [registry], identity, gaps: [] })
+        : 'ValueError: SOURCE_ABSENT_ANCHOR_CHANGED: ep69/cowork/brief.research.json\r\n')
+      fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: plan ? 0 : 1, closedObserved: true }))
+      return { status: 0 }
+    }
+    const target = path.join(dir, 'snapshot.json')
+    assert.throws(() => collectFormal({ bridgeExec: 'operator.mjs', target, request: { episode: 'ep69' }, run }), /FORMAL_READER_FAILED/u)
+    assert.equal(fs.existsSync(target), false)
+    const failure = JSON.parse(fs.readFileSync(path.join(dir, 'snapshot-error.json')))
+    assert.equal(failure.transient_source_drift, 'SOURCE_ABSENT_ANCHOR_CHANGED: ep69/cowork/brief.research.json')
+    assert.equal(failure.closedObserved, true)
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('Wednesday requires the brief anchor; Friday source drift requires exact closed error evidence', () => {
+  for (const slot of ['wed', 'fri']) for (const closed of [false, true]) for (const prefix of ['', 'prefix ']) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-source-stable-'))
+    try {
+      const target = path.join(dir, 'snapshot.json')
+      const gap = 'SOURCE_CHANGED_DURING_READ: ep69/cowork/brief.research.json'
+      const run = (_bin, [_heap, _operator, output]) => {
+        fs.writeFileSync(output + '.json', `${prefix}ValueError: ${gap}\r\n`)
+        fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: 1, closedObserved: closed }))
+        return { status: 0 }
+      }
+      assert.throws(() => collectFormal({ bridgeExec: 'operator.mjs', target, request: { slot }, run }), /FORMAL_READER_FAILED/u)
+      const failure = JSON.parse(fs.readFileSync(path.join(dir, 'snapshot-error.json')))
+      assert.equal(failure.transient_source_drift, slot === 'fri' && closed && !prefix ? gap : null)
+      assert.equal(fs.existsSync(target), false)
+    } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-wed-anchor-'))
+  try {
+    const target = path.join(dir, 'snapshot.json')
+    const run = (_bin, [_heap, _operator, output]) => {
+      fs.writeFileSync(output + '.json', JSON.stringify({ episode: 'ep69', files: [row('episode-registry.json', Buffer.from('{}'))], identity }))
+      fs.writeFileSync(output + '-transport.json', JSON.stringify({ exitCode: 0, closedObserved: true }))
+      return { status: 0 }
+    }
+    assert.throws(() => collectFormal({ bridgeExec: 'operator.mjs', target, request: { slot: 'wed' }, run }), /SOURCE_BATCH_ANCHOR_MISSING/u)
+    assert.equal(fs.existsSync(target), false)
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 })

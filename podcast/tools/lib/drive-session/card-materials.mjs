@@ -260,7 +260,7 @@ export function planCardMaterials({ snapshot, episode = snapshot?.episode, slot 
   for (const name of slot === 'fri' ? fridayOriginals(episode) : SLOT_ORIGINALS[slot]) take(`${episode}/${name}`, 'current')
   if (slot === 'fri') {
     if (previous) for (const name of ['published-calls.json', 'event-forward-register.json',
-      ...(owner(previous)?.verdict_source === 'recorded' ? [] : ['frozen-calls.json', 'forecast-contracts.json'])]) take(`${previous}/${name}`, 'prior_episode_reference')
+      ...(owner(previous)?.verdict_source === 'recorded' ? [] : ['frozen-calls.json', 'forecast-contracts.json'])]) take(`${previous}/${name}`, 'prior_episode_reference', name !== 'event-forward-register.json' || !originals.has(`${previous}/每週台股大小事/card-data.json`))
     for (const ep of [episode, previous].filter(Boolean)) {
       const value = owner(ep)
       for (const ref of value?.source_refs ?? []) take(ref.path, ep === previous ? 'prior_episode_reference' : 'current')
