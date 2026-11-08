@@ -353,7 +353,10 @@ class SkillSourcesTest(unittest.TestCase):
 
     def test_version_mismatch_rejected_even_after_rehash(self):
         p = self.root / SKILL / 'SKILL.md'
-        p.write_text(p.read_text().replace('版本 0.8.0', '版本 0.8.1'))
+        version = json.loads((self.root / METHOD / 'source-manifest.json').read_text())['version']
+        text = p.read_text()
+        self.assertIn(f'版本 {version}。', text)
+        p.write_text(text.replace(f'版本 {version}。', f'版本 {version}.1。'))
         self.edit_manifest(lambda m: m['sha256'].__setitem__('SKILL.md', hashlib.sha256(p.read_bytes()).hexdigest()))
         self.assertNotEqual(self.check().returncode, 0)
 
