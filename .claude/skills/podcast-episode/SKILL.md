@@ -34,16 +34,25 @@ description: 韭菜之聲 Podcast 緊急備案入口：正式機自動製作線�
    - 本時段沒有放料（feed STOPPED）：用最近一份 packet 的 registry 加 RSS，依 `EPISODE-PLAYBOOK.md §2` P1–P4 推下一集；行情改讀 `editorial-method.md` 允許的官方原件，缺的具名列缺件，不拿舊 cache 頂替。集號、日期或集型對不上就回 `BLOCKED`。
 4. **寫稿規則**跟 Claude app 同一套：`method/app-writing-rules.md`、`method/app-card-rules.md`、`method/delivery-contract.md`，加上 `skills/desktop-writer/SKILL.md` 的「本人追加」段（工作樹裡還沒有這段時，讀 `~/.claude/skills/synced/` 底下的 `jcv-podcast-desktop-writer/SKILL.md`），再加下方「每次都先做」列的 canonical。repo canonical 與外部或全域 skill 衝突時，repo canonical 贏。
 5. **跨模型反證**：派 Codex 走共用頁規定的 launcher `bash /home/chenkuichen/app/jcv-agent-bridge/scripts/launch-codex.sh --local …`（用法見該檔），只附原始來源範圍與 `editorial-method.md`，不附我方結論。
-6. **可錄出口**：交件檔照 `delivery-contract.md`（`broadcast-script.md`、`title-and-description.md`、`candidate-review.md`）放 `ep<N>/emergency/r<k>/`，跑正式機收件時用的同一套候選稿診斷：
+6. **錄前出口**：R077 授權開發機緊急製作，沒有放寬錄音驗收。交件檔照 `delivery-contract.md`（`broadcast-script.md`、`title-and-description.md`、`candidate-review.md`）放 `ep<N>/emergency/r<k>/`。
+   - 候選稿診斷，只算候選、不能拿來判可錄（跟正式機收件時同一套）。warning 要改稿或寫進 `candidate-review.md`：
 
-   ```bash
-   node tools/diagnose-emergency-candidate.mjs --podcast-dir . --episode ep<N> --candidate ep<N>/emergency/r<k>
-   ```
+     ```bash
+     node tools/diagnose-emergency-candidate.mjs --podcast-dir . --episode ep<N> --candidate ep<N>/emergency/r<k>
+     ```
 
-   exit 0，且每條 warning 都已修掉或在 `candidate-review.md` 具名說明，才回 `RECORDING READY`。exit 2 是原料或 registry 沒放好；exit 1 是錯誤。診斷不代替本人讀稿。
-7. **交件**：三檔路徑貼在對話；同時照 `delivery-contract.md` 傳 Drive `outbox/<episode>/r<N>/`（`outbox` 資料夾 ID `1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM`），正式線恢復後由正式機收件。Notion 照 R074 由 Claude app 寫；正式線與 app 都不能用時，本人當次說要才寫。
+   - 可錄判定，只有回 `RECORDING_READY`（exit 0）才可說可錄：
 
-下方舊本機工具（`run-slot.mjs`、`prepare-industry-map-week.mjs`、`check-audience-tone.mjs`、`bind-recording.mjs` 等）在原料就位後照用。`check-recording-ready.mjs` 對 EP59+ 要求舊本機 lane 的 Code 交付與口吻雙簽；緊急稿沒有這些時，以第 6 步診斷為錄前出口，不為了讓它變綠補造收據。
+     ```bash
+     node tools/check-emergency-recording-ready.mjs --podcast-dir . --episode ep<N> --candidate ep<N>/emergency/r<k>
+     ```
+
+     它要三檔齊全，且跟 `ep<N>/cowork/staged/`、`ep<N>/draft.md`、`ep<N>/title-and-description.md` 逐 byte 相同，再跑既有的 `check-cowork-staged.mjs --phase writing` 與 `check-recording-ready.mjs`。週三產業地圖、EP59+ 同版 Code 交付與口吻雙簽都在這兩道門裡，一條都不放寬。
+   - 同版雙簽與 canonical 採用的既有產出路徑是 `run-podcast-delivery-job.mjs`（要 `PODCAST_WORKSPACE_ROOT=/home/chenkuichen/app/test`；`--check` 唯讀）。它會派 Claude／Codex 審稿（付費輪），過關後也會寫 Notion 錄音頁，所以照 R074 只在本人當次同意時跑正式模式。
+   - 其他狀態（`PARTIAL_CANDIDATE`、`WAITING_CANONICAL`、`CANONICAL_BLOCKED` 等）一律回報「候選稿，未過錄音門」加上缺件清單，或回 `BLOCKED`。不靠「warning 已說明」宣稱可錄，不補造舊收據。
+7. **交件**：三檔路徑和第 6 步的狀態貼在對話；同時照 `delivery-contract.md` 傳 Drive `outbox/<episode>/r<N>/`（`outbox` 資料夾 ID `1vuAoeGuJKopjTCgdUoeXcgT4EHor4sCM`），正式線恢復後由正式機收件。Notion 照 R074 由 Claude app 寫；正式線與 app 都不能用時，本人當次說要才寫。
+
+下方舊本機工具（`run-slot.mjs`、`prepare-industry-map-week.mjs`、`check-audience-tone.mjs`、`bind-recording.mjs` 等）在原料就位後照用；錄音門不因緊急而放寬。
 
 ## 兩句口令
 

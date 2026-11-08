@@ -36,7 +36,7 @@ const requiredFast = [
   'podcast/tools/run-podcast-author-job.test.mjs',
   'podcast/tools/run-podcast-delivery-job.test.mjs',
   'podcast/tools/drive-candidate-delivery.test.mjs podcast/tools/drive-candidate-diagnostics.test.mjs',
-  'podcast/tools/diagnose-emergency-candidate.test.mjs',
+  'podcast/tools/diagnose-emergency-candidate.test.mjs podcast/tools/check-emergency-recording-ready.test.mjs',
   'podcast/tools/lib/official-vm-transport.test.mjs podcast/tools/official-transport-integration.test.mjs',
   'node --test podcast/tools/drive-session.test.mjs',
   'python3 podcast/tools/wait-drive-session.test.py',

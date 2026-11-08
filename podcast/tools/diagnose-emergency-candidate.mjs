@@ -3,7 +3,9 @@
 // candidate written on the development machine while the production line is
 // down. Runs the same candidate checks the production receiver runs
 // (lib/drive-candidate-diagnostics.mjs) against local files; it writes nothing
-// and never certifies the canonical recording gate by itself.
+// and never certifies the canonical recording gate by itself: exit 0 means
+// "candidate diagnostics ran", not recording-ready. The only emergency
+// recording-ready exit is check-emergency-recording-ready.mjs.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -25,7 +27,7 @@ export function diagnoseEmergencyCandidate({ podcastDir, episode, candidateDir }
     script: raw['broadcast-script.md'].toString('utf8'), titleText: raw['title-and-description.md'].toString('utf8') })
 }
 
-// 0: every check ran without ERROR (warnings still have to be reported);
+// 0: every check ran without ERROR (candidate only; warnings still have to be reported);
 // 1: a check returned ERROR; 2: arguments, files or registry were missing.
 export function exitCode(result) {
   if (result.checks.some(check => check.status === 'ERROR')) return 1
