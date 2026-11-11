@@ -1431,7 +1431,7 @@
     },
     {
       "path": "podcast/tools/podcast-recording-preflight.mjs",
-      "sha256": "b01b8fef1c4a09e5b673842c31a8530f007deb3cf1c19c3cf87f5a92a9e2b0ac"
+      "sha256": "5375df3d269f90cdf34541eecf686e1ae6ef4a9693265ca91a4b122b8fd00744"
     },
     {
       "path": "podcast/tools/podcast-release-trigger.sh",

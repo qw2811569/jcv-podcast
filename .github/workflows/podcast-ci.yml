@@ -122,6 +122,7 @@ jobs:
       - name: Hermetic Drive candidate originals and prior Friday lookup
         if: ${{ !cancelled() }}
         run: |
+          node --test podcast/tools/podcast-recording-preflight.test.mjs podcast/tools/podcast-recording-preflight.app-candidate.test.mjs podcast/tools/drive-candidate-handoff.test.mjs
           node --test podcast/tools/drive-candidate-delivery.test.mjs podcast/tools/drive-candidate-diagnostics.test.mjs podcast/tools/diagnose-emergency-candidate.test.mjs podcast/tools/check-emergency-recording-ready.test.mjs podcast/tools/lib/official-vm-transport.test.mjs podcast/tools/official-transport-integration.test.mjs
           node --test --test-name-pattern='tools/ 裡沒有別處自己用' podcast/tools/lib/previous-friday.test.mjs
       - name: EP68 Drive packet readiness regressions
