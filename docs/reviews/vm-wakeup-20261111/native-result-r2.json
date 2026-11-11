@@ -1,0 +1,68 @@
+{
+  "task": "TOOL-20261111-vm-wakeup-r2",
+  "at": "2026-11-11T17:49:08.023752+08:00",
+  "status": "PASS_MODEL_WRITE_SELFTEST_TIMER_PENDING_REVIEW",
+  "code_commit": "fcccf319ddd5cda09c02287bf432fcfb152925c7",
+  "strategy": "c: model-free polls; one existing launcher per new request; no periodic Drive heartbeat",
+  "selftest": {
+    "request_id": "1BWPeT0Fh5dLlZG0TqPrn_ElEMg1qR_oY",
+    "phase": "answered",
+    "worker_result": {
+      "started_at": "2026-11-11T17:44:41+08:00",
+      "finished_at": "2026-11-11T17:47:30+08:00",
+      "exit_code": 0,
+      "dry_run": false,
+      "error_code": null,
+      "model_writes": true,
+      "input_tokens": "unknown",
+      "cached_tokens": "unknown",
+      "output_tokens": "unknown",
+      "cost": "unknown",
+      "cost_source": "not reported"
+    },
+    "independent_readback": {
+      "at": "2026-11-11T17:47:28+08:00",
+      "files": [
+        {
+          "id": "1edN6HotUB6mHrkPgpiSZ6XHaS5-3zQxq",
+          "name": "ACK-20261111-vm-wakeup-selftest-r2.md",
+          "bytes": 366,
+          "sha256": "2e118fb9060774903567163b02436c8c2e2ea8050e76bf5ff5798a326cdcc3b5"
+        },
+        {
+          "id": "1J0LhXdtEWbPozG3FT11UA6ZkAZOripMa",
+          "name": "vm-heartbeat.json",
+          "bytes": 412,
+          "sha256": "43dbf60b69f393980e08f583e95bd8a161df74a4de6a430b729c9a8f08524e83"
+        },
+        {
+          "id": "1UFEOQ6yH9dvL9HnRih4eSADH6UJjlCvQ",
+          "name": "ANS-20261111-vm-wakeup-selftest-r2.md",
+          "bytes": 2059,
+          "sha256": "21b94ee602669ae94eaeb6acb503f5ace21585182f5833190c120fb0c454db6d"
+        }
+      ],
+      "byte_equal": true
+    },
+    "launcher_calls": 1,
+    "elapsed_seconds": 169.0,
+    "cli_reported_tokens_used": 80878,
+    "cli_token_breakdown": "unknown; final text provides only tokens used; do not infer billing or input/cached/output breakdown",
+    "human_interventions_during_selftest": 0
+  },
+  "baseline_count": 26,
+  "legacy_failed_selftest": "preserved; already answered by prior manual failure ANS; no retry/reset",
+  "checks": {
+    "poller": 29,
+    "dev_channel_tools": 75,
+    "native_adapter": 15,
+    "desktop_writer_sources": 28,
+    "ci_shape": 8,
+    "source_manifest": "PASS 0.8.10"
+  },
+  "poller_error_history": "ValueError: HEADLESS_FILE_UPLOAD_REWRITE_UNAVAILABLE",
+  "periodic_drive_heartbeat_enabled": false,
+  "production_notion_episode_data_registry_writes": 0,
+  "work_order_take": "EPERM chmod ledger; no successful claim; original brief freezes legacy work-order CLI; continued existing authorized isolated branch, no ledger repair",
+  "graph": "Base index excludes podcast/tools and predates branch; exact source reads used. No completeness claim from graph."
+}
