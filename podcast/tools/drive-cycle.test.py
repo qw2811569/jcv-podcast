@@ -992,4 +992,118 @@ class PrepareResumeTest(unittest.TestCase):
             self.assertEqual(result['resume']['charged']['models'], 4)
 
 
+    def friday_fixture(self, root):
+        state, stopped, request = self.fixture(root)
+        key = '2026-11-13-fri-1'
+        stopped.update(date='2026-11-13', slot='fri', feed_number=1)
+        stopped['preparation']['pointer'].update(air_date='2026-11-13', slot='fri')
+        state_file = state / (key + '.json'); state_file.write_text(json.dumps(stopped))
+        request.update(key=key, original_state_sha256=hashlib.sha256(state_file.read_bytes()).hexdigest())
+        snapshot = json.loads(Path(request['snapshot']['path']).read_bytes())
+        raw_files = {r['path']: m.base64.b64decode(r['base64']) for r in snapshot['files']}
+        registry = json.loads(raw_files['episode-registry.json'])
+        registry['episodes']['ep71'].update(air_date='2026-11-13', slot_type='fri')
+        registry['episodes']['ep69'] = {'episode': 69, 'air_date': '2026-11-06', 'slot_type': 'fri', 'status': 'published'}
+        raw_files['episode-registry.json'] = json.dumps(registry).encode()
+        brief = json.loads(raw_files['ep71/cowork/brief.research.json'])
+        brief.update(air_date='2026-11-13', slot_type='fri', data_as_of='2026-11-13')
+        raw_files['ep71/cowork/brief.research.json'] = json.dumps(brief).encode()
+        for name in ('event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json'):
+            raw_files['ep69/' + name] = b'{"episode":"ep69"}'
+        snapshot.update(registry_entry=registry['episodes']['ep71'], at_utc='2026-11-13T10:17:00Z',
+            files=[{'path': name, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+                'base64': m.base64.b64encode(raw).decode()} for name, raw in raw_files.items()])
+        path = Path(request['snapshot']['path']); path.write_text(json.dumps(snapshot))
+        request['snapshot']['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+        request['brief_sha256'] = hashlib.sha256(raw_files['ep71/cowork/brief.research.json']).hexdigest()
+        self.update_binding(request, 'checker', lambda c: c.update(air_date='2026-11-13',
+            checked_at='2026-11-13T10:18:00Z', brief_sha256=request['brief_sha256'], snapshot_sha256=request['snapshot']['sha256']))
+        def budget(a):
+            a.update(key=key, original_state_sha256=request['original_state_sha256'])
+            a['limits']['models'] = 1; a['reserve']['models'] = 1
+        self.update_binding(request, 'accounting', budget)
+        path = root / 'request.json'; path.write_text(json.dumps(request))
+        return state, key, request, path
+
+    def test_crash_after_sidecars_before_state_blocks_friday_fallback_and_retains_charge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state, key, request, path = self.friday_fixture(root)
+            state_file = state / (key + '.json'); before = state_file.read_bytes()
+            real_save = m.save_intent
+            def crash_before_state(target, value):
+                if target == state_file and value['status'] == 'PREPARE_RESUME_INTENT_UNKNOWN':
+                    raise SystemExit('crash after durable claim before initial state')
+                return real_save(target, value)
+            with patch.object(m, 'save_intent', side_effect=crash_before_state), self.assertRaises(SystemExit):
+                m.resume_prepare(datetime.datetime(2026, 11, 13, 18, 20, tzinfo=m.TAIPEI), state,
+                    root / 'runs', key, path, hashlib.sha256(path.read_bytes()).hexdigest(), self.fail)
+            self.assertEqual(state_file.read_bytes(), before)
+            calls = []
+            result = m.execute_slot(datetime.datetime(2026, 11, 13, 18, 45, tzinfo=m.TAIPEI), state,
+                lambda *a, **kw: calls.append('prepare') or {'status': 'STOPPED'},
+                lambda *a: calls.append('upload'))
+            self.assertEqual(calls, [], result)
+            self.assertIn('FIRST_FEED_RESUME_REQUIRES_READBACK', result['reason'])
+            claim = json.loads((state / (key + '.prepare-resume-claim.json')).read_bytes())
+            self.assertEqual(claim['accounting']['reserve']['models'], 1)
+            self.assertEqual(claim['charged']['models'], 1)
+
+    def test_orphan_or_legacy_resume_sidecars_block_friday_fallback_even_without_state(self):
+        for suffix in ('.prepare-resume-claim.json', '.before-prepare-resume.json', '.prepare-resume-request.json'):
+            for has_state in (False, True):
+                with self.subTest(suffix=suffix, has_state=has_state), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp); key = '2026-11-13-fri-1'
+                    if has_state:
+                        (root / (key + '.json')).write_text(json.dumps({'date': '2026-11-13', 'slot': 'fri',
+                            'feed_number': 1, 'status': 'STOPPED', 'stage': 'prepare'}))
+                    (root / (key + suffix)).write_text('{"charged":{"models":1}}')
+                    calls = []
+                    result = m.execute_slot(datetime.datetime(2026, 11, 13, 18, 45, tzinfo=m.TAIPEI), root,
+                        lambda *a, **kw: calls.append('prepare') or {'status': 'STOPPED'},
+                        lambda *a: calls.append('upload'))
+                    self.assertEqual(calls, [], result)
+                    self.assertIn('FIRST_FEED_RESUME_REQUIRES_READBACK', result['reason'])
+
+
+    def test_atomic_claim_survives_crash_before_any_archive_or_state_update(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state, key, request, path = self.friday_fixture(root)
+            original = (state / (key + '.json')).read_bytes()
+            real_claim = m.create_prepare_claim
+            def crash_after_claim(target, value):
+                real_claim(target, value)
+                raise SystemExit('crash immediately after durable atomic reservation')
+            with patch.object(m, 'create_prepare_claim', side_effect=crash_after_claim), self.assertRaises(SystemExit):
+                m.resume_prepare(datetime.datetime(2026, 11, 13, 18, 20, tzinfo=m.TAIPEI), state,
+                    root / 'runs', key, path, hashlib.sha256(path.read_bytes()).hexdigest(), self.fail)
+            self.assertEqual((state / (key + '.json')).read_bytes(), original)
+            self.assertFalse((state / (key + '.before-prepare-resume.json')).exists())
+            claim = state / (key + '.prepare-resume-claim.json')
+            body = json.loads(claim.read_bytes())
+            self.assertEqual(body['charged']['models'], 1)
+            self.assertEqual(body['accounting']['used']['service_starts'], 2)
+            self.assertEqual(body['admission']['original_state_sha256'], request['original_state_sha256'])
+            with self.assertRaisesRegex(ValueError, 'FIRST_FEED_RESUME_REQUIRES_READBACK'):
+                m.first_feed(state, '2026-11-13')
+            before = claim.read_bytes()
+            with self.assertRaises(FileExistsError): m.create_prepare_claim(claim, {'charged': {'models': 0}})
+            self.assertEqual(claim.read_bytes(), before)
+            again = m.resume_prepare(datetime.datetime(2026, 11, 13, 18, 20, tzinfo=m.TAIPEI), state,
+                root / 'runs', key, path, hashlib.sha256(path.read_bytes()).hexdigest(), self.fail)
+            self.assertEqual(again['reason'], 'RESUME_ALREADY_CLAIMED_REQUIRES_READBACK')
+
+    def test_verified_done_with_resume_claim_still_allows_existing_friday_supplement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); manifest = root / 'final-upload-manifest.json'
+            manifest.write_text('{"feed_number":1}')
+            ready = {'episode': 'ep71'}; delivered = {'final_manifest_path': str(manifest)}
+            (root / '2026-11-13-fri-1.json').write_text(json.dumps({'date': '2026-11-13', 'slot': 'fri',
+                'feed_number': 1, 'status': 'DONE', 'resume': {'charged': {'models': 1}},
+                'preparation': ready, 'upload': delivered}))
+            (root / '2026-11-13-fri-1.prepare-resume-claim.json').write_text('{"charged":{"models":1}}')
+            with patch.object(m, 'verify_upload_receipt', return_value=delivered) as verifier:
+                self.assertEqual(m.first_feed(root, '2026-11-13'), ('ep71', str(manifest)))
+            verifier.assert_called_once_with(ready, delivered)
+
+
 if __name__ == '__main__': unittest.main()

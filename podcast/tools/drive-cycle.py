@@ -170,16 +170,21 @@ def feed_number_for(now):
 def first_feed(state_root, date):
     """Only a proved pre-upload stop or absence permits a late first delivery."""
     state = Path(state_root) / (date + '-fri-1.json')
+    claimed = any(p.exists() or p.is_symlink() for p in (
+        Path(state_root) / (date + '-fri-1' + suffix) for suffix in
+        ('.prepare-resume-claim.json', '.before-prepare-resume.json', '.prepare-resume-request.json')))
     if state.is_symlink():
         raise ValueError('FIRST_FEED_STATE_UNSAFE')
     if not state.exists():
+        if claimed:
+            raise ValueError('FIRST_FEED_RESUME_REQUIRES_READBACK')
         return None, None
     if not state.is_file():
         raise ValueError('FIRST_FEED_STATE_UNSAFE')
     first = json.loads(state.read_bytes())
     if first.get('date') != date or first.get('slot') != 'fri' or first.get('feed_number') != 1:
         raise ValueError('FIRST_FEED_IDENTITY_INVALID')
-    if first.get('status') != 'DONE' and first.get('resume'):
+    if first.get('status') != 'DONE' and (first.get('resume') or claimed):
         raise ValueError('FIRST_FEED_RESUME_REQUIRES_READBACK')
     if first.get('status') == 'STOPPED' and first.get('stage') in {'prepare', 'method_preflight'} and 'upload' not in first:
         return None, None
@@ -748,6 +753,22 @@ def save_intent(state_file, value):
     return value
 
 
+def create_prepare_claim(claim_file, value):
+    """Publish a complete reservation atomically without replacing an old claim."""
+    with tempfile.NamedTemporaryFile(mode='w', dir=claim_file.parent, prefix=claim_file.name + '.',
+                                     suffix='.tmp', delete=False) as output:
+        output.write(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+        output.flush()
+        os.fsync(output.fileno())
+    try:
+        # Same-filesystem link is exclusive: readers see either no claim or the
+        # complete fsynced accounting/charged record, never a partially written one.
+        os.link(output.name, claim_file)
+        sync_directory(claim_file.parent)
+    finally:
+        os.unlink(output.name)  # Scratch name only; the immutable claim stays.
+
+
 def run_preparation(identity, prepare, upload, save):
     ready = None
     stage = 'prepare'
@@ -909,10 +930,11 @@ def resume_prepare(now, state_root, run_root, key, request_path, request_sha, up
             accounting, snapshot, brief = validate_prepare_resume(now, key, previous, original, request)
             retained = root / (key + '.before-prepare-resume.json')
             request_copy = root / (key + '.prepare-resume-request.json')
+            claim = root / (key + '.prepare-resume-claim.json')
             run = runs / key / 'prepare-resume-1'
             if any(p.is_symlink() for p in (run, *run.parents)):
                 raise ValueError('RESUME_RUN_PATH_UNSAFE')
-            if any(path.exists() or path.is_symlink() for path in (retained, request_copy, run)):
+            if any(path.exists() or path.is_symlink() for path in (retained, request_copy, claim, run)):
                 raise ValueError('RESUME_ALREADY_CLAIMED_REQUIRES_READBACK')
         except (ValueError, KeyError, OSError, TypeError, AttributeError, IndexError) as error:
             result = {'status': 'STOPPED', 'mode': 'PREPARE_RESUME_REJECTED', 'key': key,
@@ -928,18 +950,20 @@ def resume_prepare(now, state_root, run_root, key, request_path, request_sha, up
                 output.flush(); os.fsync(output.fileno())
             sync_directory(root)
             return {**result, 'audit': str(audit)}
-        # Preserve the exact STOP before claiming. A crash at any following seam
-        # leaves an immutable claim or a non-retryable persistent intent.
-        for path, raw in ((retained, original), (request_copy, request_raw)):
-            with path.open('xb') as output:
-                output.write(raw); output.flush(); os.fsync(output.fileno())
-        sync_directory(root)
         started = datetime.datetime.now(datetime.timezone.utc).isoformat()
         context = {'original_state': str(retained), 'request': str(request_copy), 'request_sha256': request_sha,
+            'claim': str(claim),
             'original_state_sha256': request['original_state_sha256'], 'run': str(run),
             'original_run': (previous['preparation']['pointer']['run']), 'reason': request['reason'],
             'started_at': started, 'ended_at': None, 'admission': request, 'accounting': accounting,
             'charged': {k: accounting['used'][k] + accounting['reserve'][k] for k in accounting['used']}}
+        # Every consumer, including Friday fallback, observes this durable claim
+        # even if the process exits before archiving the STOP or updating state.
+        create_prepare_claim(claim, context)
+        for path, raw in ((retained, original), (request_copy, request_raw)):
+            with path.open('xb') as output:
+                output.write(raw); output.flush(); os.fsync(output.fileno())
+        sync_directory(root)
         identity = {k: previous[k] for k in ('date', 'slot', 'feed_number') if k in previous}
         def save(value):
             if value['status'] in {'DONE', 'STOPPED'}:

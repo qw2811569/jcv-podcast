@@ -24,7 +24,7 @@ JP-2 是 source 候選；未部署、未啟動 EP71 feed、未寫 Drive。這份
 
 可恢復範圍限於同一 Taipei 開市播出日、自然 slot 已開始、原缺 brief 的 closed plan 錯誤、原 pointer 明確證明零模型／零外部 mutation。日期、集號、runtime／state／brief／snapshot／checker／accounting pin、required source bytes 任一不符均停止。method／upload／unknown intent、既有續跑 claim、週五第二時段或 legacy intent 均不得藉此重送。週五第一時段若已續跑但未 DONE，原第二時段 fallback 也停止，先交 owner 核原件。
 
-同一個 global writer lock 與 per-key lock 持有至整輪結束。依序以 exclusive create、fsync 保存原 STOP 與 request，再落盤 `PREPARE_RESUME_INTENT_UNKNOWN`；upload 前沿既有 `UPLOAD_INTENT_UNKNOWN`。每個原 intent 最多一個新 claim；中斷／失敗也不退還預留額度、不清 marker，不靠另一個 request 或 run root 再開。
+同一個 global writer lock 與 per-key lock 持有至整輪結束。先以同檔案系統的 exclusive link 原子發布已 fsync、含完整 accounting／charged 的 `*.prepare-resume-claim.json`，再保留原 STOP／request 並落盤 `PREPARE_RESUME_INTENT_UNKNOWN`；upload 前沿既有 `UPLOAD_INTENT_UNKNOWN`。週五 fallback 同時核對 claim、原 STOP 副本與 request sidecar；即使尚未更新原 state 或 state 缺席，也不會當成未嘗試而重送。已驗證 DONE 仍沿原收據門交第二批。每個原 intent 最多一個新 claim；中斷／失敗也不退還預留額度、不清 marker，不靠另一個 request 或 run root 再開。
 
 驗證拒絕寫入獨立 `*.prepare-resume-rejected-N.json`，原 intent bytes 不變。接受後的 state 含 `resume.original_state`、`original_run`、新 run、來源 pins、原因、開始／結束時間、accounting、保守 charged counters 與可觀察的 model／mutation 用量。程序非正常退出時結束時間為 null，結果維持未知，不補造完成時間。
 
@@ -61,7 +61,7 @@ COWORK_BRIEF_PASS ep<N> phase=research inputs=<原 required_inputs 數> path=ep<
 - 此入口是明確 CLI 續跑，不增加 service 啟動：`reserve.service_starts=0`。已知 service 次數照原帳承接，EP71 為 2；不可寫成模型次數。`reserve.prepare_resumes=1`；既有累計 prepare_resumes 不歸零。`reserve.models` 為可驗剩餘額度內的 1～3，直接限制原三模型 capacity fallback 的次數。
 - mutation reservation 在模型前必須足以覆蓋整份 packet、所選方法檔、卡料與可能建立的 folders。verifier 仍沿既有逐檔及 packet-last 規則；不因額度足夠跳過驗收。外部 writer 沿既有受審 launcher／工具契約，這不是新的 server-side tool quota。
 
-claim 一落盤，所有 counter 的 `used + reserve` 即記作保守 charged 上界，不因 prepare／模型失敗改回 used。觀察用量另記，缺收據填 unknown；若收據顯示超過預留，保留實際較大數字並 STOP，不能把超額 DONE 入帳。這避免未知結果被當零，但不取代 source ledger 的跨任務對帳；owner 下一輪須先把 charged 帳併回同一原 source。
+原子 claim 一落盤，所有 counter 的 `used + reserve` 即記作保守 charged 上界，不因 prepare／模型失敗改回 used。觀察用量另記，缺收據填 unknown；若收據顯示超過預留，保留實際較大數字並 STOP，不能把超額 DONE 入帳。這避免未知結果被當零，但不取代 source ledger 的跨任務對帳；owner 下一輪須先把 charged 帳併回同一原 source；claim 與 state 是同一 reservation，按同一 claim 去重，取包含已觀察超額的較大值，不重複相加。
 
 ## 待 owner 執行的 live 驗收
 
@@ -82,4 +82,11 @@ claim 一落盤，所有 counter 的 `used + reserve` 即記作保守 charged �
 
 驗證命令：`python3 podcast/tools/drive-cycle.test.py`（含 CLI、保留額度、拒絕與真程序鎖），`python3 podcast/tools/wait-drive-session.test.py`、`node --test podcast/tools/drive-session.test.mjs`、`python3 podcast/tools/drive-agent-route.test.py`；installer／runtime closure 另列本次 proof 實跑結果。測試 log、失敗原件與秘密掃描結果留 `.tmp/jp2-proof/`，不進 commit。新案例沿既有 CI 的 drive-cycle suite 執行。
 
-作者及 reviewer tokens／費用與來源：unknown（無本任務可用的完整計價收據，不填 0）。人工介入：本人額外操作 0；owner live admission／部署／外部驗收尚未執行。測試耗時取 proof 的本次原始輸出；整體施工起點未另有計時收據，完整耗時 unknown，不拿測試時間代整體耗時。Herdr 的進度百分比與剩餘時間是估計。
+作者 tokens／費用：unknown；無完整原生收據，不填 0。Reviewer 原生 `token_count` 累計 input=2,228,747（cached input=2,089,984）、output=19,673、total=2,248,420；reasoning_output=14,042 為原欄位另列，不再加總。來源為本票 reviewer session `01a1ca90-2b8f-74a0-b68b-4e5e800655c3` 的最後 token receipt（2026-11-11 12:37:20 UTC），原欄位保存在 proof 的 `reviewer-usage.json`。費用仍 unknown，未套用外部定價估算。人工介入：本人額外操作 0；owner live admission／部署／外部驗收尚未執行。測試耗時取 proof 的本次原始輸出；整體施工起點未另有計時收據，完整耗時 unknown，不拿測試時間代整體耗時。Herdr 的進度百分比與剩餘時間是估計。
+
+
+### 第一輪覆核與修正（同票續作）
+
+第一輪指定 Codex／max 覆核 `00484c43`，提出 1 項 major：只檢查 state.resume，會漏掉 claim 原件已保存、state 尚未更新的中斷窗口，週五第二時段可再走 fallback_first，繞過例如只剩一次模型嘗試的 reservation。作者已採納，先用相同中斷點重現（2 tests／7 failures，包含 orphan／legacy sidecars），再修為上述原子 claim 與跨 consumer 檢查；新增真正持久 claim 後、尚未存任何 archive 就中斷，以及 verified DONE 保留原補料路徑的正例。
+
+修正後的新 commit 尚未獨立覆核；本票 Settings 的 review 最多一輪已用完，須由 Assistant 增加一輪後再審新 exact head，才可 Ready。沒有以本地測試代第二輪，未 push／開 PR、合併或部署。原退件、修正前後測試與原 reviewer 報告均留在同一 proof。Reviewer sandbox 的 shell 因 `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` 無法啟動，覆核採 exact diff／原碼與 coverage；135 項舊 head 測試為作者實跑，非 reviewer 獨立重跑。
