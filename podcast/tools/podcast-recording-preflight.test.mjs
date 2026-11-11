@@ -88,13 +88,14 @@ function appMode(dir) {
   fs.renameSync(dir, path.join(root, 'podcast'));
   return root;
 }
-test('app missing canonical inputs stays UNKNOWN with Code warning, never asks owner from absence', t => {
+test('app missing owner receipt stays UNKNOWN and asks the existing holdings question', t => {
   const root = appMode(fixture(t)); t.after(() => fs.rmSync(root,{recursive:true,force:true}));
   const dir = path.join(root,'podcast');
   fs.unlinkSync(path.join(dir,'ep58/event-forward-register.json'));
   const result = inspectRecordingPreflight({podcastDir:dir,now:thursdayNight,freeBytes:big});
-  assert.equal(result.status,'CODE_ACTION_REQUIRED');
-  assert.deepEqual(result.owner_asks,[]);
+  assert.equal(result.status,'OWNER_INPUT_REQUIRED');
+  assert.equal(result.owner_asks.length,1);
+  assert.match(result.owner_asks[0],/ep60（2026-10-02）持倉確認/u);
   assert.equal(result.app.owner_dependency,'UNKNOWN');
   assert.ok(result.code_issues.some(x=>x.includes('UNKNOWN')));
   assert.ok(!result.code_issues.some(x=>x.includes('下午事件開獎會卡住')));
@@ -118,7 +119,8 @@ test('app confirmed and missing owner dependencies require source binding and ke
   value.episode='ep59'; fs.writeFileSync(evidence,JSON.stringify(value));
   const wrong=inspectRecordingPreflight({podcastDir:dir,now:thursdayNight,freeBytes:big});
   assert.equal(wrong.app.owner_dependency,'UNKNOWN');
-  assert.deepEqual(wrong.owner_asks,[]);
+  assert.equal(wrong.owner_asks.length,1);
+  assert.match(wrong.notes.join('\n'),/ownerDependencyPath.*config 指別集已忽略/u);
 });
 
 test('real candidate delivery remains candidate-only; drift, newer revision and source mismatch never become owner asks', async t => {

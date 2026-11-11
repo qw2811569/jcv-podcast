@@ -62,7 +62,7 @@ function previousFriday(podcastDir, airDate, target) {
 }
 
 const sha256 = raw => crypto.createHash('sha256').update(raw).digest('hex')
-// Explicit host-local paths only. These are receipts, never credentials or inferred runtime roots.
+// Host-local receipt paths only; automatic lookup stays in the receiver's fixed data root.
 function original(file, roots) {
   if (typeof file !== 'string' || !path.isAbsolute(file)) throw Error('PREFLIGHT_ABSOLUTE_PATH_REQUIRED')
   const resolved = fs.realpathSync(file)
@@ -74,30 +74,80 @@ function original(file, roots) {
   if (!stat.isFile() || stat.size > 1024 * 1024) throw Error('PREFLIGHT_REGULAR_SMALL_ORIGINAL_REQUIRED')
   return fs.readFileSync(resolved)
 }
+
+function inputOverride(file, episode, setting, notes) {
+  if (!file) return null
+  if (typeof file === 'string' && path.isAbsolute(file)) {
+    const candidate = setting === 'candidateStatePath'
+    const parent = path.dirname(file)
+    const directoryEpisode = path.basename(candidate ? path.dirname(parent) : parent)
+    let inputEpisode = /^ep[1-9]\d*$/u.test(directoryEpisode) ? directoryEpisode : null
+    if (!inputEpisode) {
+      try {
+        const roots = [candidate ? path.resolve(file, '../../..') : parent]
+        inputEpisode = JSON.parse(original(file, roots)).episode
+      } catch { /* Keep invalid overrides for the existing validation to reject. */ }
+    }
+    if (/^ep[1-9]\d*$/u.test(inputEpisode ?? '') && inputEpisode !== episode) {
+      notes.push(`${setting}：config 指別集已忽略（${inputEpisode} → ${episode}），改查當集原件。`)
+      return null
+    }
+  }
+  return file
+}
+
+function latestCandidateState(podcastDir, episode) {
+  // run-drive-receive-tick passes this fixed root from the production runtime contract.
+  const root = path.join(podcastDir, 'data/drive-candidates')
+  const parent = path.join(root, episode)
+  if (!fs.existsSync(parent)) return null
+  const rounds = fs.readdirSync(parent).filter(name => /^r(0|[1-9]\d*)$/u.test(name))
+    .sort((a, b) => Number(b.slice(1)) - Number(a.slice(1)))
+  for (const round of rounds) {
+    const file = path.join(parent, round, 'delivery-state.json')
+    if (!fs.existsSync(file)) continue
+    const state = JSON.parse(original(file, [root]))
+    // JP-3: newer partial rounds preserve the complete one. Unknown completeness
+    // still supersedes it conservatively, then fails the full validation below.
+    if (state.status === 'DELIVERED' && state.complete !== false) return file
+  }
+  return null
+}
+
+function holdingsQuestion(podcastDir, target, airDate) {
+  const since = previousAirDate(podcastDir, airDate)
+  return `${target.episodeArg}（${airDate}）持倉確認：${since ? `${since} 上一集之後` : '上一集之後'}到現在有沒有新的買賣？有的話給代號、買或賣、日期；沒有就回「沒有新交易」。`
+}
+
 function appInputs(podcastDir, target, airDate, config, ownerAsks, codeIssues, notes) {
   const app = { candidate: 'UNKNOWN', canonical: 'UNVERIFIED', owner_dependency: 'UNKNOWN', canonical_gate: 'NOT_RUN' }
   // Missing canonical files cannot tell us whether the app conversation already confirmed a fact.
+  const ownerPath = inputOverride(config.ownerDependencyPath, target.episodeArg, 'ownerDependencyPath', notes)
+    ?? path.join(podcastDir, target.episodeArg, 'owner-dependency.json')
   try {
-    const roots = [path.dirname(config.ownerDependencyPath)]
-    const raw = original(config.ownerDependencyPath, roots), receipt = JSON.parse(raw)
+    const roots = [path.dirname(ownerPath)]
+    const raw = original(ownerPath, roots), receipt = JSON.parse(raw)
     if (receipt.schema !== 'recording-owner-dependency/v1' || receipt.episode !== target.episodeArg
       || receipt.air_date !== airDate || !['CONFIRMED', 'MISSING'].includes(receipt.status)
       || !/^[a-f0-9]{64}$/u.test(receipt.source?.sha256 ?? '')
       || sha256(original(receipt.source?.path, roots)) !== receipt.source.sha256
       || (receipt.status === 'MISSING' && (typeof receipt.question !== 'string' || !receipt.question.trim()))) throw Error('PREFLIGHT_OWNER_RECEIPT_INVALID')
     app.owner_dependency = receipt.status
-    app.owner_evidence = { path: config.ownerDependencyPath, sha256: sha256(raw), source: { path: receipt.source.path, sha256: receipt.source.sha256 } }
+    app.owner_evidence = { path: ownerPath, sha256: sha256(raw), source: { path: receipt.source.path, sha256: receipt.source.sha256 } }
     if (receipt.status === 'MISSING') ownerAsks.push(receipt.question.trim())
-  } catch {
+  } catch (error) {
     codeIssues.push('Claude app 本人依賴 UNKNOWN：缺同集、同播出日且綁原件 SHA 的確認收據；由 Code／Claude 核既有對話，不因缺 holdings-source.md 重問本人。')
+    if (error.code === 'ENOENT' && !fs.existsSync(ownerPath)) ownerAsks.push(holdingsQuestion(podcastDir, target, airDate))
   }
   try {
-    const roots = [path.resolve(config.candidateStatePath, '../../..')]
-    const raw = original(config.candidateStatePath, roots), state = JSON.parse(raw)
+    const statePath = inputOverride(config.candidateStatePath, target.episodeArg, 'candidateStatePath', notes)
+      ?? latestCandidateState(podcastDir, target.episodeArg)
+    const roots = [path.resolve(statePath, '../../..')]
+    const raw = original(statePath, roots), state = JSON.parse(raw)
     if (state.status !== 'DELIVERED' || state.episode !== target.episodeArg || !Number.isSafeInteger(state.revision)
       || state.revision < 0 || ![true, false].includes(state.complete)
-      || path.basename(config.candidateStatePath) !== 'delivery-state.json'
-      || state.candidate_path !== path.dirname(config.candidateStatePath)
+      || path.basename(statePath) !== 'delivery-state.json'
+      || state.candidate_path !== path.dirname(statePath)
       || path.basename(state.candidate_path) !== `r${state.revision}`
       || path.basename(path.dirname(state.candidate_path)) !== target.episodeArg) throw Error('PREFLIGHT_CANDIDATE_INVALID')
     const parent = path.dirname(state.candidate_path)
@@ -123,7 +173,7 @@ function appInputs(podcastDir, target, airDate, config, ownerAsks, codeIssues, n
       const file = path.join(podcastDir, target.episodeArg, canonical)
       if (!fs.existsSync(file) || !original(file, [podcastDir]).equals(bytes)) same = false
     }
-    if (!original(config.candidateStatePath, roots).equals(raw)) throw Error('PREFLIGHT_CANDIDATE_DRIFT')
+    if (!original(statePath, roots).equals(raw)) throw Error('PREFLIGHT_CANDIDATE_DRIFT')
     if (newerRevision !== null) {
       app.candidate = 'STALE_CANDIDATE'
       app.revision = state.revision
@@ -159,8 +209,7 @@ export function inspectRecordingPreflight({ podcastDir = DEFAULT_PODCAST_DIR, no
   // 檔案存在不等於確認過：空檔或只有標題，一樣要問本人。
   const holdingsText = writer !== 'claude-app' && fs.existsSync(holdings) ? fs.readFileSync(holdings, 'utf8').replace(/^#.*$/gmu, '').trim() : ''
   if (writer !== 'claude-app' && Array.from(holdingsText.replace(/\s/gu, '')).length < 20) {
-    const since = previousAirDate(podcastDir, airDate)
-    ownerAsks.push(`${target.episodeArg}（${airDate}）持倉確認：${since ? `${since} 上一集之後` : '上一集之後'}到現在有沒有新的買賣？有的話給代號、買或賣、日期；沒有就回「沒有新交易」。`)
+    ownerAsks.push(holdingsQuestion(podcastDir, target, airDate))
   }
 
   // 2. 盤後原料 cache 裡殘留的「查無資料」檔：新版讀到會自動重抓，這裡只列出來讓人知道。
