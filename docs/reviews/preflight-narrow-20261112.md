@@ -1,6 +1,6 @@
 # 錄前檢查窄版部署包（2026-11-12）
 
-窄版與回退控制工具已完成兩項修正，十四項隔離檢查通過；修正版仍待獨立覆核，尚不能送驗或部署。本人現在不用操作正式機。
+窄版與回退控制工具已完成兩項修正，十四項隔離檢查通過；是否放行以本票最新獨立覆核收據為準，正式機尚未連線或部署。本人只需在任務卡審閱交付。
 
 runtime 是排程載入的程式集合；manifest 是逐檔雜湊清單；pin 是消費端預期的固定雜湊。controller 是備份、排空、換檔與回退工具；CLI 是指令列入口，timer 是定時啟動工作的排程器。以下 SHA 是版本或檔案的指紋。
 
@@ -17,8 +17,8 @@ runtime 是排程載入的程式集合；manifest 是逐檔雜湊清單；pin �
 | 預檢檔 | `35645c6eb58c6d879b07b2392448575c9fc109e40840906a3e4ac434593fd2da`，與 a7a5467f 原件相同 |
 | attempt | `preflight-narrow-20261112-2ce3ba0c-v3` |
 | controller seal | `069ec9ebf40f3e1e7370d053026e658ecbb81880337ba2388efd21485e8ef596` |
-| RUNBOOK SHA | `8162c2c93ed31cff2742449d09dafa9ef7c0032e79ebdcf616c58098a350a130` |
-| PACKAGE-SHA256SUMS SHA | `7d3f91d1a9bc9812a895cffa01166d31c55d2c72b5e93d190f00f0fc9171b435` |
+| RUNBOOK SHA | `663846e7410fc4e13b9dbcb6f4dc68d00f5752d52dad86d332a8e05adcb2c722` |
+| PACKAGE-SHA256SUMS SHA | `b85af9919a3a70734488279d190bf875e4e30b3f0b97c35f40cbda923d6ef6fa` |
 
 本機交付根目錄：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-preflight-narrow-20261112/`。
 
@@ -78,7 +78,7 @@ v3 只對合法回退階段放行 observe／restore，並以 error_history 保�
 
 新增四份收據位於 receipts/cli-fix-v3b/{cli-normal,cli-error-drain,cli-no-retry,cli-unknown}.json。十四項整輪重跑使用同一 v3 seal；第一輪重跑的未知 state 案例曾錯把未 quiesce 的 timer 預期為停止，已改驗 timer 原狀不變，失敗 log 亦保留，沒有弱化未知狀態的停止與保全。
 
-目前另封 attempt v3；runtime 來源 commit、465 筆 manifest 與 runtime 包沒變。兩輪覆核額度已用完，本次修正後的文件提交及 v3 seal 尚未獨立覆核；因此沒有呼叫 ready，也未開 PR。須由 Assistant 增加輪次後再覆核，沒有 major／blocker 才能交付。
+目前另封 attempt v3；runtime 來源 commit、465 筆 manifest 與 runtime 包沒變。Assistant 已追加第三輪，覆核上限由 2 增至 3。本次最終文件提交及 v3 seal 的放行結果，以 Herdr 最新 reviewed 收據與本工作樹 .tmp/jp8-proof/review-round-3-final.md 為準；只有該輪沒有 major／blocker 才能交付 ready。
 
 ## 後續操作與尚未證明
 
