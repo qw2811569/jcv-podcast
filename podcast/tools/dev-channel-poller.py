@@ -14,6 +14,7 @@ from pathlib import Path
 import re
 import socket
 import subprocess
+import time
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -48,10 +49,18 @@ def load(path):
 
 
 @contextlib.contextmanager
-def lock(path, blocking=False):
+def lock(path, blocking=False, timeout=0):
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with path.open('a') as out:
-        fcntl.flock(out, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+        deadline = time.monotonic()+timeout
+        while True:
+            try:
+                fcntl.flock(out, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+                break
+            except BlockingIOError:
+                if not timeout: raise
+                if time.monotonic() >= deadline: raise ValueError('ANSWER_LOCK_TIMEOUT')
+                time.sleep(.05)
         yield
 
 
@@ -116,12 +125,21 @@ def request_rows(rows):
     return sorted(selected, key=lambda r: (r.get('created_time') or '', r['id']))
 
 
-def answered(key, names, kinds=('ACK', 'ANS')):
+def answered(key, names, kinds=('ACK', 'ANS'), request_keys=None):
+
     # Support the established ANS-date-slug convention and full TOOL/REQ IDs.
     for kind in kinds:
         for prefix in ('', 'TOOL-', 'REQ-'):
             stem = kind+'-'+prefix+key
-            if any(n == stem+'.md' or n.startswith(stem+'-') and n.endswith('.md') for n in names): return True
+            for name in names:
+                if name == stem+'.md': return True
+                if not (name.startswith(stem+'-') and name.endswith('.md')): continue
+                # A longer actual request key owns its replies, even if it is a
+                # prefix/suffix of this key (e.g. new vs new-app-check).
+                if any(other != key and other.startswith(key+'-') and
+                    (name == kind+'-'+prefix+other+'.md' or name.startswith(kind+'-'+prefix+other+'-'))
+                    for other in (request_keys or ())): continue
+                return True
     return False
 
 
@@ -187,16 +205,19 @@ def tick(drive, root, runner, initialize=False, dry_run=False):
     try:
         requests = request_rows(drive.listing(REQUESTS)['files'])
         names = {r['title'] for r in drive.listing(ANSWERS)['files']}
+        keys = {r['key'] for r in requests} | {j['key'] for j in state['jobs'].values()}
+        def has_answer(key, kinds=('ACK', 'ANS')):
+            return answered(key, names, kinds, keys)
         if initialize:
             if path.exists(): raise ValueError('BASELINE_ALREADY_EXISTS')
             state.update(initialized_at=now(), baseline=[r['id'] for r in requests],
-                baseline_unanswered=[{'id': r['id'], 'name': r['title']} for r in requests if not answered(r['key'], names)])
+                baseline_unanswered=[{'id': r['id'], 'name': r['title']} for r in requests if not has_answer(r['key'])])
         # Persist baseline before any external write. Restart never rebases it.
         state['dispatch_mode'] = 'dry-run' if dry_run else 'live'
         save(path, state)
         for row in requests:
             ident = row['id']
-            if ident in state['baseline'] or ident in state['jobs'] or answered(row['key'], names): continue
+            if ident in state['baseline'] or ident in state['jobs'] or has_answer(row['key']): continue
             meta = drive.metadata(ident)
             if meta.get('title') != row['title'] or meta.get('mime_type') != 'text/markdown' or REQUESTS not in (meta.get('parent_ids') or []):
                 raise ValueError('REQUEST_METADATA_DRIFT')
@@ -211,7 +232,7 @@ def tick(drive, root, runner, initialize=False, dry_run=False):
             state['jobs'][ident] = job; save(path, state)
         for job in state['jobs'].values():
             if job['phase'] != 'ack_pending': continue
-            if answered(job['key'], names, ('ANS',)):
+            if has_answer(job['key'], ('ANS',)):
                 job['phase'] = 'answered'; save(path, state); continue
             drive.put(ANSWERS, 'ACK-'+job['key']+'.md', job['ack'].encode())
             job['phase'] = 'queued'; save(path, state)
@@ -224,7 +245,7 @@ def tick(drive, root, runner, initialize=False, dry_run=False):
                 job['result'] = result
                 if result.get('dry_run'):
                     job['phase'] = 'dry_run'
-                elif result.get('exit_code') == 0 and answered(job['key'], names, ('ANS',)):
+                elif result.get('exit_code') == 0 and has_answer(job['key'], ('ANS',)):
                     job['phase'] = 'answered'
                 else:
                     job['phase'] = 'failed'
@@ -236,7 +257,7 @@ def tick(drive, root, runner, initialize=False, dry_run=False):
         if not state.get('active'):
             for job in state['jobs'].values():
                 if job['phase'] != 'queued': continue
-                if answered(job['key'], names, ('ANS',)):
+                if has_answer(job['key'], ('ANS',)):
                     job['phase'] = 'answered'; save(path, state); continue
                 job_dir = root/'jobs'/job['id']; job_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
                 (job_dir/'brief.md').write_text(brief(job, root))
@@ -311,7 +332,7 @@ def main():
     for ident in (args.worker, args.answer_job):
         if ident and not re.fullmatch(r'[A-Za-z0-9_-]+', ident): raise ValueError('INVALID_JOB_ID')
     if args.worker: return worker(root, args.worker, args.dry_run)
-    with lock(root/'poll.lock'):
+    with lock(root/'poll.lock', timeout=45 if args.answer_job else 0):
         drive = ChannelDrive(root/'spool')
         try:
             if args.answer_job:

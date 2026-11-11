@@ -8,7 +8,7 @@
     "shared_context_revision": 128,
     "shared_context_check": "PASS"
   },
-  "base_commit": "b5f2881e",
+  "base_commit": "b5f2881edd17675a6d3a5c86d466baf7d0f54c52",
   "timer": {
     "name": "jcv-podcast-vm-wakeup.timer",
     "unit_file_state": "disabled",
@@ -59,9 +59,11 @@
   },
   "native_dependency": "Supported model-free local-file to connector-file-reference conversion for existing codex_apps transport; no new Drive REST/auth, no idle model calls.",
   "positive_tests": {
-    "dev_channel_poller": 18,
+    "dev_channel_poller": 21,
     "dev_channel_tools": 75,
-    "drive_native_adapter": 15
+    "drive_native_adapter": 15,
+    "desktop_writer_sources": 28,
+    "ci_workflow_shape": 8
   },
   "risk": {
     "level": "L3",
@@ -83,5 +85,19 @@
     "podcast_data_ep_registry": 0,
     "work_order_cli": 0
   },
-  "official_transport_source": "https://github.com/openai/codex/blob/main/codex-rs/core/src/mcp_openai_file.rs"
+  "official_transport_source": "https://github.com/openai/codex/blob/main/codex-rs/core/src/mcp_openai_file.rs",
+  "review_disposition": {
+    "initial_head": "c45545bd5aa9bcc0b7f9d6140e2e5e9bfb76404e",
+    "reviewer": "Pi MCP isolated semantic review",
+    "model": "unknown",
+    "findings_accepted": [
+      "ANS lock competition could return false success; use bounded wait and failure exit",
+      "Prefix-related legal request IDs need longest actual request-key association"
+    ],
+    "finding_rejected": {
+      "claim": "Remove frozen CLI instruction",
+      "reason": "Review prompt shorthand was ambiguous. User explicitly says old jcv-work-order CLI is frozen and must not be called for writes; original brief is authoritative."
+    },
+    "same_head_followup": "pending"
+  }
 }

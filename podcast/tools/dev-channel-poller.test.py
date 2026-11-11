@@ -122,6 +122,27 @@ class Tests(unittest.TestCase):
         with m.lock(self.root/'poll.lock'):
             with self.assertRaises(BlockingIOError):
                 with m.lock(self.root/'poll.lock'): pass
+    def test_answer_lock_waits_for_other_process(self):
+        code = "import fcntl,sys,time; f=open(sys.argv[1],'a'); fcntl.flock(f,fcntl.LOCK_EX); print('locked',flush=True); time.sleep(.15)"
+        child = subprocess.Popen([m.sys.executable, '-c', code, str(self.root/'poll.lock')], stdout=subprocess.PIPE, text=True)
+        try:
+            self.assertEqual(child.stdout.readline().strip(), 'locked')
+            with m.lock(self.root/'poll.lock', timeout=2): pass
+            self.assertEqual(child.wait(timeout=2), 0)
+        finally:
+            if child.poll() is None: child.kill(); child.wait()
+            child.stdout.close()
+    def test_longer_request_owns_its_reply(self):
+        self.init()
+        self.drive.requests += [row(), row('longer', '20261111-new-app-check')]
+        self.drive.answers['ANS-20261111-new-app-check.md'] = b'answer for longer request'
+        self.tick()
+        self.assertEqual(self.runner.calls, [('new', False)])
+        self.assertNotIn('longer', self.state()['jobs'])
+    def test_answer_lock_timeout_is_failure(self):
+        with m.lock(self.root/'poll.lock'):
+            with self.assertRaisesRegex(ValueError, 'ANSWER_LOCK_TIMEOUT'):
+                with m.lock(self.root/'poll.lock', timeout=.05): pass
     def test_path_escape_request_rejected(self):
         with self.assertRaisesRegex(ValueError, 'FILE_ID_INVALID'):
             m.request_rows([row('../escape')])
