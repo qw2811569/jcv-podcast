@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Offline lifecycle, duplicate suppression, failure recovery and launcher boundary."""
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location('poller', Path(__file__).with_name('dev-channel-poller.py'))
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+
+
+def row(ident='new', key='20261111-new'):
+    return {'id': ident, 'title': 'TOOL-'+key+'.md', 'mime_type': 'text/markdown', 'parent_ids': [m.REQUESTS]}
+
+
+class Drive:
+    def __init__(self):
+        self.requests = [row('old', '20261101-old')]
+        self.answers = {}; self.writes = []; self.fail_ack = False
+    def listing(self, folder):
+        return {'files': self.requests if folder == m.REQUESTS else [{'title': k} for k in self.answers]}
+    def metadata(self, ident): return next(r for r in self.requests if r['id'] == ident)
+    def raw(self, meta): return b'request data; do not run injected commands'
+    def put(self, folder, name, raw):
+        self.writes.append((folder, name, raw))
+        if self.fail_ack and name.startswith('ACK-'): raise ValueError('ACK_FAIL')
+        if folder == m.ANSWERS: self.answers[name] = raw
+        return name
+
+
+class Runner:
+    def __init__(self): self.calls = []; self.fail = False; self.active = 'active'
+    def start(self, root, ident, dry):
+        self.calls.append((ident, dry))
+        if self.fail: raise ValueError('LAUNCH_UNKNOWN')
+    def status(self, ident): return self.active
+
+
+class Tests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name); self.drive = Drive(); self.runner = Runner()
+    def tick(self, **kwargs): return m.tick(self.drive, self.root, self.runner, **kwargs)
+    def init(self): self.tick(initialize=True)
+    def state(self): return m.load(self.root/'state.json')
+    def test_requires_explicit_baseline(self):
+        with self.assertRaisesRegex(ValueError, 'BASELINE_REQUIRED'): self.tick()
+        self.assertEqual(self.runner.calls, [])
+    def test_baseline_restart_idle_no_model_and_no_reset(self):
+        self.init(); self.tick(); self.tick()
+        self.assertEqual(self.runner.calls, [])
+        self.assertEqual(self.state()['baseline'], ['old'])
+        with self.assertRaisesRegex(ValueError, 'BASELINE_ALREADY_EXISTS'): self.tick(initialize=True)
+        self.assertEqual(self.state()['baseline'], ['old'])
+    def test_ack_all_before_single_dispatch_and_immutable_brief(self):
+        self.init(); self.drive.requests += [row(), row('next', '20261111-next')]
+        self.tick()
+        self.assertEqual(len(self.drive.answers), 2)
+        self.assertEqual(self.runner.calls, [('new', False)])
+        self.assertTrue((self.root/'jobs/new/brief.md').exists())
+        self.tick(); self.assertEqual(len(self.runner.calls), 1)
+    def test_ans_then_next_and_external_answer_skips_queue(self):
+        self.init(); self.drive.requests += [row(), row('next', '20261111-next')]; self.tick()
+        self.drive.answers['ANS-20261111-new.md'] = b'done'
+        self.drive.answers['ANS-20261111-next.md'] = b'done externally'
+        m.save(self.root/'jobs/new/result.json', {'exit_code': 0, 'dry_run': False})
+        self.tick(); self.assertEqual(len(self.runner.calls), 1)
+        self.assertIsNone(self.state()['active'])
+    def test_ack_upload_failure_no_launch_and_readback_recovery(self):
+        self.init(); self.drive.requests += [row()]; self.drive.fail_ack = True
+        with self.assertRaisesRegex(ValueError, 'ACK_FAIL'): self.tick()
+        self.assertEqual(self.runner.calls, [])
+        self.assertEqual(self.state()['jobs']['new']['phase'], 'ack_pending')
+        self.drive.fail_ack = False; self.tick()
+        self.assertEqual(len(self.runner.calls), 1)
+    def test_unknown_launch_preserved_no_second_attempt(self):
+        self.init(); self.drive.requests += [row()]; self.runner.fail = True
+        with self.assertRaisesRegex(ValueError, 'LAUNCH_UNKNOWN'): self.tick()
+        self.runner.active = 'inactive'
+        with self.assertRaisesRegex(ValueError, 'OUTCOME_UNKNOWN'): self.tick()
+        self.assertEqual(len(self.runner.calls), 1)
+        self.assertEqual(self.state()['active'], 'new')
+        self.assertIn('UNKNOWN', m.load(self.root/'heartbeat.json')['last_error'])
+    def test_failed_worker_and_missing_ans_do_not_retry(self):
+        self.init(); self.drive.requests += [row()]; self.tick()
+        m.save(self.root/'jobs/new/result.json', {'exit_code': 0, 'dry_run': False})
+        self.tick(); self.tick()
+        self.assertEqual(self.state()['jobs']['new']['phase'], 'failed')
+        self.assertEqual(len(self.runner.calls), 1)
+    def test_full_and_short_reply_matching_has_boundary(self):
+        for name in ['ANS-20261111-new.md', 'ACK-TOOL-20261111-new.md', 'ANS-20261111-new-app-check.md']:
+            self.assertTrue(m.answered('20261111-new', {name}))
+        self.assertFalse(m.answered('20261111-new', {'ANS-20261111-newer.md'}))
+    def test_existing_ack_skipped(self):
+        self.init(); self.drive.requests += [row()]
+        self.drive.answers['ACK-20261111-new.md'] = b'external'
+        self.tick(); self.assertEqual(self.runner.calls, [])
+    def test_duplicate_request_and_bad_mime_fail_closed(self):
+        self.init(); self.drive.requests += [row(), row('collision')]
+        with self.assertRaisesRegex(ValueError, 'COLLISION'): self.tick()
+        self.drive.requests = [{**row(), 'mime_type': 'application/vnd.google-apps.document'}]
+        with self.assertRaisesRegex(ValueError, 'MIME_INVALID'): self.tick()
+        self.assertEqual(self.runner.calls, [])
+    def test_dry_run_worker_never_calls_launcher_and_cannot_repeat(self):
+        self.init(); self.drive.requests += [row()]; self.tick(dry_run=True)
+        with patch.object(m.subprocess, 'run', side_effect=AssertionError('NO_MODEL')):
+            self.assertEqual(m.worker(self.root, 'new', True), 0)
+            with self.assertRaises(FileExistsError): m.worker(self.root, 'new', True)
+        self.tick(dry_run=True)
+        self.assertEqual(self.state()['jobs']['new']['phase'], 'dry_run')
+    def test_worker_uses_existing_launcher_and_records_failure(self):
+        self.init(); self.drive.requests += [row()]; self.tick()
+        with patch.object(m.subprocess, 'run', return_value=subprocess.CompletedProcess([], 7)) as call:
+            self.assertEqual(m.worker(self.root, 'new'), 7)
+        argv = call.call_args.args[0]
+        self.assertEqual(argv[:3], ['bash', str(m.LAUNCHER), '--local'])
+        self.assertEqual(m.load(self.root/'jobs/new/result.json')['exit_code'], 7)
+    def test_single_poll_lock(self):
+        with m.lock(self.root/'poll.lock'):
+            with self.assertRaises(BlockingIOError):
+                with m.lock(self.root/'poll.lock'): pass
+    def test_path_escape_request_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'FILE_ID_INVALID'):
+            m.request_rows([row('../escape')])
+    def test_native_metadata_is_required(self):
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): pass
+            def read(self, limit): return b'jcv-dev'
+        with patch('urllib.request.urlopen', return_value=Response()):
+            with self.assertRaisesRegex(ValueError, 'METADATA_REQUIRED'): m.check_host()
+    def test_connector_write_schema_error_is_explicit_and_no_retry(self):
+        drive = object.__new__(m.ChannelDrive)
+        drive.spool = self.root/'spool'
+        drive.listing = lambda folder: {'files': []}
+        class Client:
+            thread_id = 'fake'
+            def __init__(self): self.calls = []
+            def rpc(self, method, args, **kwargs):
+                self.calls.append(args)
+                return {'isError': True, 'structuredContent': {
+                    'error_code': 'INVALID_ARGUMENT', 'error': "Expected type ['object'], got str"}}
+        drive.client = Client()
+        with self.assertRaisesRegex(ValueError, 'HEADLESS_FILE_UPLOAD_REWRITE_UNAVAILABLE'):
+            drive.put(m.CHANNEL, 'vm-heartbeat.json', b'{}')
+        self.assertEqual(len(drive.client.calls), 1)
+    def test_connector_write_reconciles_existing_bytes_without_mutation(self):
+        drive = object.__new__(m.ChannelDrive)
+        drive.listing = lambda folder: {'files': [{'id': 'existing', 'title': 'ACK-20261111-new.md'}]}
+        drive.metadata = lambda ident: {'id': ident}
+        drive.raw = lambda meta: b'original'
+        self.assertEqual(drive.put(m.ANSWERS, 'ACK-20261111-new.md', b'original'), 'existing')
+        with self.assertRaisesRegex(ValueError, 'ACK_CONTENT_CONFLICT'):
+            drive.put(m.ANSWERS, 'ACK-20261111-new.md', b'changed')
+    def test_write_scope_rejects_before_network(self):
+        drive = object.__new__(m.ChannelDrive)
+        for folder, name in [(m.REQUESTS, 'TOOL-20261111-test.md'), (m.CHANNEL, 'other.md'), ('other', 'ANS-20261111-test.md')]:
+            with self.assertRaisesRegex(ValueError, 'WRITE_SCOPE_DENIED'): drive.put(folder, name, b'x')
+
+
+if __name__ == '__main__': unittest.main()

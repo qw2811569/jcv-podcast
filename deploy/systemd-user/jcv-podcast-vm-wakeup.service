@@ -1,0 +1,16 @@
+[Unit]
+Description=Development dev-channel request poll (no idle model)
+
+[Service]
+Type=oneshot
+WorkingDirectory=@SOURCE_ROOT@
+ExecStart=/usr/bin/env -i HOME=/home/chenkuichen TZ=Asia/Taipei XDG_RUNTIME_DIR=%t DBUS_SESSION_BUS_ADDRESS=unix:path=%t/bus PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/python3 @SOURCE_ROOT@/podcast/tools/dev-channel-poller.py
+UMask=0077
+TimeoutStartSec=180
+TimeoutStopSec=15
+KillMode=control-group
+MemoryMax=1G
+TasksMax=128
+Nice=10
+StandardOutput=journal
+StandardError=journal

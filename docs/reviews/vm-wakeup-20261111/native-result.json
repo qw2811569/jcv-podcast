@@ -1,0 +1,87 @@
+{
+  "task": "TOOL-20261111-vm-wakeup",
+  "status": "BLOCKED_HEADLESS_CONNECTOR_UPLOAD",
+  "at": "2026-11-11T17:22:46.412837+08:00",
+  "environment": {
+    "host": "jcv-code-dev",
+    "project": "serious-courage-498515-g0",
+    "shared_context_revision": 128,
+    "shared_context_check": "PASS"
+  },
+  "base_commit": "b5f2881e",
+  "timer": {
+    "name": "jcv-podcast-vm-wakeup.timer",
+    "unit_file_state": "disabled",
+    "active_state": "inactive",
+    "verify": "PASS"
+  },
+  "baseline_count": 26,
+  "baseline_unanswered": [
+    {
+      "id": "1vQlJEEj9ZQsoUdi8YysxIwT7Zns7ttfa",
+      "name": "TOOL-20261101-mirror-integrity.md"
+    },
+    {
+      "id": "1Xu3sxn-lnhMDqANNJwP3kW1RABkD-Dxp",
+      "name": "TOOL-20261101-card-kit-fonts.md"
+    },
+    {
+      "id": "12h7gVcS2JeEOd6jNN2y7Q5n6K1EP3oWb",
+      "name": "TOOL-20261101-twse-fetch-mirror-mi.md"
+    },
+    {
+      "id": "1qHeU6mQxIfiwMY_eW5Y95nGGYIUYu329",
+      "name": "REQ-20261108-skill-additions-do-not-overwrite.md"
+    },
+    {
+      "id": "1p5Mz9v82qsgdm6ZEbdEpEMWf_A-HRGuV",
+      "name": "TOOL-20261111-vm-wakeup.md"
+    }
+  ],
+  "selftest": {
+    "request_id": "15BMI2TdoVLN1pcwjM7I7oAg2Kz0A5rKS",
+    "request_name": "TOOL-20261111-vm-wakeup-selftest.md",
+    "tick_exit": 1,
+    "automatic_ack": false,
+    "automatic_heartbeat": false,
+    "brief_generated": false,
+    "model_dispatches": 0,
+    "error": "HEADLESS_FILE_UPLOAD_REWRITE_UNAVAILABLE"
+  },
+  "connector_negative": {
+    "rpc": "mcpServer/tool/call",
+    "tool": "google_drive.upload_file / update_file",
+    "schema_declares": "file_uri string / absolute local path",
+    "actual_error": "INVALID_ARGUMENT: file_uri [type]: Expected type ['object'], got str",
+    "interactive_upload": "PASS; separate host file conversion; not automatic proof",
+    "credentials_read": false,
+    "new_auth": false
+  },
+  "native_dependency": "Supported model-free local-file to connector-file-reference conversion for existing codex_apps transport; no new Drive REST/auth, no idle model calls.",
+  "positive_tests": {
+    "dev_channel_poller": 18,
+    "dev_channel_tools": 75,
+    "drive_native_adapter": 15
+  },
+  "risk": {
+    "level": "L3",
+    "reason": "persistent deduplication, dispatch/owner control, developer timer and operational instructions",
+    "review": "pending independent review"
+  },
+  "metrics": {
+    "input_tokens": "unknown",
+    "cached_tokens": "unknown",
+    "output_tokens": "unknown",
+    "cost": "unknown",
+    "source": "not reported",
+    "model_dispatches": 0,
+    "human_interventions_after_dispatch": 0
+  },
+  "protected_writes": {
+    "production": 0,
+    "notion": 0,
+    "podcast_data_ep_registry": 0,
+    "work_order_cli": 0
+  },
+  "official_transport_source": "https://github.com/openai/codex/blob/main/codex-rs/core/src/mcp_openai_file.rs"
+}
