@@ -78,8 +78,10 @@
     "source": "not reported",
     "model_dispatches": 0,
     "human_interventions_after_dispatch": 0,
-    "started_at": "2026-11-11T17:09:00+08:00",
-    "recorded_at": "2026-11-11T17:29:23.271936+08:00"
+    "started_at": "unknown (execution start timestamp was not captured)",
+    "recorded_at": "2026-11-11T17:29:23.271936+08:00",
+    "elapsed_seconds": "unknown",
+    "dispatch_observed_at": "2026-11-11T17:09+08:00 (minute precision from coordination log; not execution start)"
   },
   "protected_writes": {
     "production": 0,
