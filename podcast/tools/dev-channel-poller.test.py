@@ -49,6 +49,71 @@ class Tests(unittest.TestCase):
     def test_requires_explicit_baseline(self):
         with self.assertRaisesRegex(ValueError, 'BASELINE_REQUIRED'): self.tick()
         self.assertEqual(self.runner.calls, [])
+
+    def test_model_write_idle_is_readonly_and_local_heartbeat_only(self):
+        self.tick(initialize=True, model_writes=True)
+        self.tick(model_writes=True)
+        self.assertEqual(self.drive.writes, [])
+        self.assertEqual(self.runner.calls, [])
+        self.assertFalse(m.load(self.root/'heartbeat.json')['periodic_drive_heartbeat'])
+
+    def test_model_write_dispatch_once_without_headless_write(self):
+        self.tick(initialize=True, model_writes=True)
+        self.drive.requests += [row()]
+        self.tick(model_writes=True); self.tick(model_writes=True)
+        self.assertEqual(self.drive.writes, [])
+        self.assertEqual(self.runner.calls, [('new', False)])
+        job = self.state()['jobs']['new']
+        self.assertTrue(job['model_writes'])
+        self.assertEqual((self.root/'jobs/new/ack.md').read_bytes(), job['ack'].encode())
+        self.assertIn('--verify-ack-job new', (self.root/'jobs/new/brief.md').read_text())
+
+    def test_model_write_verification_requires_exact_bytes_and_ack_first(self):
+        self.tick(initialize=True, model_writes=True); self.drive.requests += [row()]
+        self.tick(model_writes=True)
+        ack = self.state()['jobs']['new']['ack'].encode()
+        class Delivered:
+            def __init__(self): self.files = {'ACK-20261111-new.md': ack}
+            def listing(self, folder):
+                return {'files': [{'id': name, 'title': name} for name in self.files]}
+            def metadata(self, ident):
+                return {'id': ident, 'title': ident, 'parent_ids': [m.CHANNEL if ident.endswith('.json') else m.ANSWERS],
+                    'mime_type': 'application/json' if ident.endswith('.json') else 'text/markdown'}
+            def raw(self, meta): return self.files[meta['id']]
+        drive = Delivered()
+        with self.assertRaisesRegex(ValueError, 'ACK_PREREQUISITE_MISSING'):
+            m.verify_job(drive, self.root, 'new')
+        m.verify_job(drive, self.root, 'new', ack_only=True)
+        job_dir = self.root/'jobs/new'
+        (job_dir/'drive-heartbeat.json').write_bytes(b'{"publication_mode":"per_request_only"}')
+        (job_dir/'answer.md').write_bytes(b'actual answer')
+        drive.files.update({'vm-heartbeat.json': (job_dir/'drive-heartbeat.json').read_bytes(),
+            'ANS-20261111-new.md': b'actual answer'})
+        self.assertTrue(m.verify_job(drive, self.root, 'new')['byte_equal'])
+        drive.files['ANS-20261111-new.md'] = b'different bytes'
+        with self.assertRaisesRegex(ValueError, 'BYTES_MISMATCH'): m.verify_job(drive, self.root, 'new')
+
+    def test_model_write_worker_exit_zero_without_delivery_is_failure_no_retry(self):
+        self.tick(initialize=True, model_writes=True); self.drive.requests += [row()]
+        self.tick(model_writes=True)
+        with patch.object(m.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)), \
+             patch.object(m, 'ChannelDrive') as constructor:
+            constructor.return_value.listing.return_value = {'files': []}
+            self.assertEqual(m.worker(self.root, 'new'), 1)
+        result = m.load(self.root/'jobs/new/result.json')
+        self.assertEqual(result['error_code'], 'DELIVERY_MISSING_OR_DUPLICATE')
+        self.tick(model_writes=True); self.tick(model_writes=True)
+        self.assertEqual(self.state()['jobs']['new']['phase'], 'failed')
+        self.assertEqual(self.runner.calls, [('new', False)])
+
+    def test_model_write_dry_run_never_starts_model_or_publishes(self):
+        self.tick(initialize=True, model_writes=True); self.drive.requests += [row()]
+        self.tick(model_writes=True, dry_run=True)
+        with patch.object(m.subprocess, 'run', side_effect=AssertionError('NO_MODEL')):
+            self.assertEqual(m.worker(self.root, 'new', True), 0)
+        self.tick(model_writes=True, dry_run=True)
+        self.assertEqual(self.state()['jobs']['new']['phase'], 'dry_run')
+        self.assertEqual(self.drive.writes, [])
     def test_baseline_restart_idle_no_model_and_no_reset(self):
         self.init(); self.tick(); self.tick()
         self.assertEqual(self.runner.calls, [])
