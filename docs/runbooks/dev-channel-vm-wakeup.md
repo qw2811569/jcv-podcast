@@ -33,7 +33,7 @@ initialize 只能做一次；會在 `~/.local/state/jcv-podcast/vm-wakeup/state.
 
 新單檔名 TOOL/REQ-YYYYMMDD-slug.md，只收 text/markdown，最多 64 KiB；同 canonical ID 衝突或清單不完整時拒絕。REQ 可能是問 app 能力的反向單，worker 必須先核方向，不能代 app 捏造能力實測。既有 ANS/ACK 支援 date-slug 與完整 TOOL/REQ ID；副檔名前或後綴 `-` 為 ID 邊界。同批新單先各回 ACK，再依序最多一個 worker。單據原 bytes 與 SHA 固定在 state，內容不能授予新權限。
 
-poll.lock 串行化 tick／回單；回單最多等待 45 秒，逾時非零退出，不能因鎖忙假報送達。回覆前綴與另一張實際單號相同時，以較長的實際單號關聯，不能拿另一單的回覆跳過本單。worker.lock 跨 worker 持有到 launcher 結束。啟動前持久保存 launching，systemd-run 結果未知或 worker 消失但無 result 時保留 active、heartbeat last_error，不再派同單。ACK 失敗不得啟模型；寫入中斷先按同名原 bytes 讀回對帳。worker 失敗或退出但無 ANS，記 failed、不自動重試。持久 state 不因 reboot／換 session 歸零。人工恢復前先查 unit、jobs/started.json、result.json 與 Drive ACK/ANS，不刪鎖或重設 baseline。外部下單不授權合併／部署／正式操作。
+poll.lock 串行化 tick／回單；回單最多等待 45 秒，逾時非零退出，不能因鎖忙假報送達。回覆前綴與另一張實際單號相同時，以持久保存的全部已觀察單號（含 baseline／已回答的單）中較長的實際單號關聯，不能拿另一單的回覆跳過本單。worker.lock 跨 worker 持有到 launcher 結束。啟動前持久保存 launching，systemd-run 結果未知或 worker 消失但無 result 時保留 active、heartbeat last_error，不再派同單。ACK 失敗不得啟模型；寫入中斷先按同名原 bytes 讀回對帳。worker 失敗或退出但無 ANS，記 failed、不自動重試。持久 state 不因 reboot／換 session 歸零。人工恢復前先查 unit、jobs/started.json、result.json 與 Drive ACK/ANS，不刪鎖或重設 baseline。外部下單不授權合併／部署／正式操作。
 
 ```bash
 systemctl --user status jcv-podcast-vm-wakeup.timer

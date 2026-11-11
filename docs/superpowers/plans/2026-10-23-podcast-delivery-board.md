@@ -44,3 +44,9 @@
 4. 觸及明定上限停該票、保負件與阻點，其他獨立交付繼續。重複根因先修流程，不把再次詢問本人當排程器。
 
 EP66原件盤點：[inventory.md](../../../podcast/review/ep66-card-delivery-2026-10-25/inventory.md)。工程正本：[progress.md](/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024/podcast/review/system-completion-2026-10-24/progress.md)。
+
+## TOOL-20261111-vm-wakeup：自動收單未接通
+
+Owner：codex:p3-vm-wakeup；draft PR [#122](https://github.com/qw2811569/jcv-podcast/pull/122)，base release/p3-drive-flow-v3。程式、23 項巡檢離線測試、baseline、unit/runbook 與回退已交；既有相關測試另帳。開發機 timer 已安裝但 disabled/inactive，沒有正式機／Notion／內容寫入。
+
+未完成承諾：同一 connector 的無模型本機檔案轉換未接通，真 Drive selftest 自動 ACK／heartbeat 寫入拒絕，brief／模型派工皆未發生。下一步由 transport owner 補受支援入口，Codex 沿本票 state／原自測補驗後才啟用；app 實測／手機另依 app-check。原件 [native-result](../../reviews/vm-wakeup-20261111/native-result.json)、[runbook](../../runbooks/dev-channel-vm-wakeup.md)；Drive vm-wakeup.md／heartbeat 是明示阻點的人工交付，不是自動完成。既有其他未完成交付保持各自 owner／下一步／驗收，不由本票代證。
