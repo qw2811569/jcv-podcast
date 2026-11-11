@@ -102,6 +102,6 @@
     },
     "same_head_followup": "Final source is submitted again after the key-retention fix; result retained separately.",
     "followup_finding": "Retain all observed canonical keys, including baseline and already-answered requests, after requests are moved out of inbox.",
-    "legacy_state": "Missing known_keys always stops for explicit verified history recovery; baseline completeness cannot substitute for all historical observations. Existing development prototype state is preserved, not reset."
+    "legacy_state": "Missing known_keys always stops for explicit verified history recovery; baseline completeness cannot substitute for all historical observations. Existing development prototype state is preserved, not reset. This run recovered its 27 keys explicitly from the captured original listing and sole selftest; see key-history-recovery.json."
   }
 }
