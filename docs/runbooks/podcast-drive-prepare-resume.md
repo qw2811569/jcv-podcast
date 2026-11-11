@@ -89,4 +89,6 @@ COWORK_BRIEF_PASS ep<N> phase=research inputs=<原 required_inputs 數> path=ep<
 
 第一輪指定 Codex／max 覆核 `00484c43`，提出 1 項 major：只檢查 state.resume，會漏掉 claim 原件已保存、state 尚未更新的中斷窗口，週五第二時段可再走 fallback_first，繞過例如只剩一次模型嘗試的 reservation。作者已採納，先用相同中斷點重現（2 tests／7 failures，包含 orphan／legacy sidecars），再修為上述原子 claim 與跨 consumer 檢查；新增真正持久 claim 後、尚未存任何 archive 就中斷，以及 verified DONE 保留原補料路徑的正例。
 
-修正後的新 commit 尚未獨立覆核；本票 Settings 的 review 最多一輪已用完，須由 Assistant 增加一輪後再審新 exact head，才可 Ready。沒有以本地測試代第二輪，未 push／開 PR、合併或部署。原退件、修正前後測試與原 reviewer 報告均留在同一 proof。Reviewer sandbox 的 shell 因 `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` 無法啟動，覆核採 exact diff／原碼與 coverage；135 項舊 head 測試為作者實跑，非 reviewer 獨立重跑。
+第一輪結束時，修正後的新 commit 尚未獨立覆核，原最多一輪額度已用完，因此未送 Ready，也未 push／開 PR、合併或部署；沒有以本地測試代第二輪。原退件、修正前後測試與原 reviewer 報告均留在同一 proof。Reviewer sandbox 的 shell 因 `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` 無法啟動，覆核採 exact diff／原碼與 coverage；135 項舊 head 測試為作者實跑，非 reviewer 獨立重跑。
+
+2026-11-11 同票續令：Assistant 已追加一輪（總計兩輪），第二輪核對 claim 修正與最終 exact head；最終 verdict 以 Herdr 覆核紀錄及同一份 Proof 為準。此追加不把第一輪退件改成通過，也不增加正式 feed／模型／Drive 額度。追加授權事件為一次 Assistant 操作；是否包含本人手動操作未提供，後續人工介入記 unknown。
