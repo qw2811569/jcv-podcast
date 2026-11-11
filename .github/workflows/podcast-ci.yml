@@ -80,6 +80,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           python3 podcast/tools/dev-channel-tools.test.py
+          python3 podcast/tools/dev-channel-poller.test.py
           python3 podcast/tools/dev-channel-weekly.test.py
           python3 podcast/tools/verify-drive-binary.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
@@ -165,5 +166,6 @@ jobs:
         run: |
           python3 podcast/tools/fixed-units.test.py
           python3 podcast/tools/dev-channel-tools.test.py
+          python3 podcast/tools/dev-channel-poller.test.py
           python3 podcast/tools/dev-channel-weekly.test.py
           python3 podcast/tools/verify-drive-binary.test.py
