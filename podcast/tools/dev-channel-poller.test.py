@@ -132,6 +132,22 @@ class Tests(unittest.TestCase):
         finally:
             if child.poll() is None: child.kill(); child.wait()
             child.stdout.close()
+    def test_answered_longer_request_stays_known_after_removal(self):
+        self.init()
+        self.drive.requests += [row('longer', '20261111-new-app-check')]
+        self.drive.answers['ANS-20261111-new-app-check.md'] = b'answer for longer request'
+        self.tick()
+        self.drive.requests = [r for r in self.drive.requests if r['id'] != 'longer']
+        self.drive.requests += [row()]
+        self.tick()
+        self.assertEqual(self.runner.calls, [('new', False)])
+        self.assertIn('20261111-new-app-check', self.state()['known_keys'])
+    def test_baseline_reply_ownership_survives_removal(self):
+        self.drive.requests = [row('longer', '20261111-new-app-check')]
+        self.drive.answers['ANS-20261111-new-app-check.md'] = b'old answer'
+        self.init()
+        self.drive.requests = [row()]; self.tick()
+        self.assertEqual(self.runner.calls, [('new', False)])
     def test_longer_request_owns_its_reply(self):
         self.init()
         self.drive.requests += [row(), row('longer', '20261111-new-app-check')]
