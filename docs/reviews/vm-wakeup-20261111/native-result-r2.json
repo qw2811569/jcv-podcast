@@ -53,7 +53,7 @@
   "baseline_count": 26,
   "legacy_failed_selftest": "preserved; already answered by prior manual failure ANS; no retry/reset",
   "checks": {
-    "poller": 29,
+    "poller": 30,
     "dev_channel_tools": 75,
     "native_adapter": 15,
     "desktop_writer_sources": 28,
@@ -64,5 +64,11 @@
   "periodic_drive_heartbeat_enabled": false,
   "production_notion_episode_data_registry_writes": 0,
   "work_order_take": "EPERM chmod ledger; no successful claim; original brief freezes legacy work-order CLI; continued existing authorized isolated branch, no ledger repair",
-  "graph": "Base index excludes podcast/tools and predates branch; exact source reads used. No completeness claim from graph."
+  "graph": "Base index excludes podcast/tools and predates branch; exact source reads used. No completeness claim from graph.",
+  "review_correction": {
+    "finding": "Worker and tick raced on heartbeat.json.pending",
+    "fix": "Worker creates only its own job drive-heartbeat.json using pure heartbeat_row; shared heartbeat stays under poll.lock",
+    "test": "Real child worker is interleaved between parent tick pending write and rename; both JSON publications preserved",
+    "native_scope": "One real launcher selftest on 98cd2e8a source; transport and write/readback path unchanged by pure snapshot fix; no second model dispatch."
+  }
 }

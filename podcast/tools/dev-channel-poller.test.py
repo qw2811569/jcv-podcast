@@ -114,6 +114,30 @@ class Tests(unittest.TestCase):
         self.tick(model_writes=True, dry_run=True)
         self.assertEqual(self.state()['jobs']['new']['phase'], 'dry_run')
         self.assertEqual(self.drive.writes, [])
+
+    def test_worker_cannot_touch_ticks_pending_heartbeat_across_processes(self):
+        self.tick(initialize=True, model_writes=True); self.drive.requests += [row()]
+        self.tick(model_writes=True)
+        target = self.root/'heartbeat.json'; before = target.read_bytes()
+        pending = self.root/'heartbeat.json.pending'
+        tick_bytes = b'{"injected":"tick-owned"}'
+        pending.write_bytes(tick_bytes)  # Tick paused between write and rename.
+        code = '''
+import importlib.util,sys,subprocess
+from pathlib import Path
+from unittest.mock import patch
+s=importlib.util.spec_from_file_location('poller',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+with patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([],0)), patch.object(m,'ChannelDrive'), patch.object(m,'verify_job',return_value={}):
+    sys.exit(m.worker(Path(sys.argv[2]),'new'))
+'''
+        result = subprocess.run([m.sys.executable, '-c', code, str(Path(m.__file__).resolve()), str(self.root)],
+            capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(target.read_bytes(), before)
+        self.assertEqual(pending.read_bytes(), tick_bytes)
+        pending.replace(target)  # Tick resumes its own atomic publication.
+        self.assertEqual(m.load(target), {'injected': 'tick-owned'})
+        self.assertTrue((self.root/'jobs/new/drive-heartbeat.json').exists())
     def test_baseline_restart_idle_no_model_and_no_reset(self):
         self.init(); self.tick(); self.tick()
         self.assertEqual(self.runner.calls, [])

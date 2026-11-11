@@ -220,14 +220,18 @@ python3 {Path(__file__).resolve()} --state-root {state_root} --answer-job {job['
 '''
 
 
-def heartbeat(drive, state, root, error=None, publish=True):
-    if error: state['last_error'] = error
-    row = {'last_poll_at': now(), 'host': socket.gethostname(), 'poller_version': VERSION,
+def heartbeat_row(state, publish):
+    return {'last_poll_at': now(), 'host': socket.gethostname(), 'poller_version': VERSION,
         'pending': [j['key'] for j in state.get('jobs', {}).values() if j['phase'] in ('ack_pending', 'queued')],
         'in_progress': state.get('active'), 'last_error': state.get('last_error'),
         'dispatch_mode': state.get('dispatch_mode', 'live'),
         'periodic_drive_heartbeat': publish,
         'publication_mode': 'every_poll' if publish else 'per_request_only'}
+
+
+def heartbeat(drive, state, root, error=None, publish=True):
+    if error: state['last_error'] = error
+    row = heartbeat_row(state, publish)
     save(root/'heartbeat.json', row)
     if publish:
         drive.put(CHANNEL, 'vm-heartbeat.json', (json.dumps(row, ensure_ascii=False, indent=2)+'\n').encode())
@@ -368,8 +372,7 @@ def worker(root, ident, dry_run=False):
                 if state['jobs'][ident].get('model_writes'):
                     # A request piggybacks its snapshot on its one model call.
                     # Idle ticks never publish Drive heartbeats or start models.
-                    row = heartbeat(None, state, root, publish=False)
-                    row['publication_mode'] = 'per_request_only'
+                    row = heartbeat_row(state, publish=False)
                     save(job_dir/'drive-heartbeat.json', row)
                 env = os.environ.copy(); env['CODEX_LAST_MESSAGE'] = str(job_dir/'last-message.md')
                 with (job_dir/'launcher.log').open('w') as log:
