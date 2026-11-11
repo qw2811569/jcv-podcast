@@ -1,6 +1,6 @@
 # 錄前檢查窄版部署包（2026-11-12）
 
-窄版程式與部署包的 timer 欄位誤判已修正，但修正版尚待追加覆核，不能送驗或部署。本人現在不用操作正式機。
+窄版程式與 timer 欄位修正已備齊，10 項隔離檢查通過；是否放行以本票最新獨立覆核收據為準，正式機尚未連線或部署。本人只需在任務卡審閱交付。
 
 runtime 是排程載入的程式集合；manifest 是逐檔雜湊清單；pin 是消費端預期的固定雜湊。controller 是備份、排空、換檔與回退工具。以下 SHA 是版本或檔案的指紋。
 
@@ -17,8 +17,8 @@ runtime 是排程載入的程式集合；manifest 是逐檔雜湊清單；pin �
 | 預檢檔 | `35645c6eb58c6d879b07b2392448575c9fc109e40840906a3e4ac434593fd2da`，與 a7a5467f 原件相同 |
 | attempt | `preflight-narrow-20261112-2ce3ba0c-v2` |
 | controller seal | `45fe2f1241f44bb1b528cc1195f7126180bf902b47335b6776924afb1b4ecd24` |
-| RUNBOOK SHA | `516a4f1122cacd8b459a583597578f55561ad852eb063a2528188d3447fd7d38` |
-| PACKAGE-SHA256SUMS SHA | `b9de6acb06c82548cdbd36e620de8a94520f5c2e13ba273b80517ff8f9dbab73` |
+| RUNBOOK SHA | `df93dd719aff3f6c96b62749e97db29e32e188606b1add70a349bb78d5ef7c71` |
+| PACKAGE-SHA256SUMS SHA | `d14f93fc143e93d56482d7892cb5db4e8ef9daf267b823f3a2b2381929de751f` |
 
 本機交付根目錄：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-preflight-narrow-20261112/`。
 
@@ -72,7 +72,7 @@ controller 演練用假的 HOME／systemd user 目錄，systemd、hostname、met
 
 覆核 final 原文在本工作樹 .tmp/jp8-proof/review-round-1-final.md。Reviewer 的 shell 因 bwrap 無法啟動，改以唯讀來源工具核原件；無法重跑的項目與二進位 archive 的獨立校驗限制，原文完整保留。主控的實跑收據不改成 Reviewer 親跑。
 
-目前工具另封新 attempt v2；runtime 的來源 commit 與 manifest 沒變。本次修正後的文件提交和 v2 seal 尚未獨立覆核。依本票 Review rounds 最多 1 的硬限制，沒有另開 reviewer，也沒有呼叫 ready；須由 Assistant 增加輪次，修正版覆核通過後才可交付驗收。
+目前工具另封新 attempt v2；runtime 的來源 commit 與 manifest 沒變。Assistant 已追加一輪，覆核上限由 1 增至 2。v2 與本次最終文件提交的放行結果，以 Herdr 最新 reviewed 收據及本工作樹 .tmp/jp8-proof/review-round-2-final.md 為準；只有該輪沒有 major／blocker，才能交付 ready。
 
 ## 後續操作與尚未證明
 
@@ -80,4 +80,4 @@ controller 演練用假的 HOME／systemd user 目錄，systemd、hostname、met
 
 RUNBOOK 含 EP72 真日期／集號、自動找最新完整輪、忽略 EP71 舊 config、同集舊輪 STALE_CANDIDATE、本人收據缺件／有效確認、CANDIDATE_ONLY 與 canonical_gate=NOT_RUN 的逐項驗收。該預檢會寫 latest.json，留待後續正式部署驗收，沒有在本票冒做。
 
-**未證明：**v2 修正版的獨立覆核、正式機即時身分與 before、正式含資料閉包、native systemd／receiver CLI、自然 timer／journal、本輪遠端 CI、正式部署／回退、EP72 真候選／本人依賴／可錄 gate、Drive／Notion／通知／手機、本人採用與錄音／發布。這張只交窄版與受審操作包，不開啟開發 feed、不連正式機、不替正式完成簽字。
+**未證明：**正式機即時身分與 before、正式含資料閉包、native systemd／receiver CLI、自然 timer／journal、本輪遠端 CI、正式部署／回退、EP72 真候選／本人依賴／可錄 gate、Drive／Notion／通知／手機、本人採用與錄音／發布。這張只交窄版與受審操作包，不開啟開發 feed、不連正式機、不替正式完成簽字。
