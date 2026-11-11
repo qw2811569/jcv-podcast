@@ -1,8 +1,8 @@
 # 錄前檢查窄版部署包（2026-11-12）
 
-窄版程式與 timer 欄位修正已備齊，10 項隔離檢查通過；是否放行以本票最新獨立覆核收據為準，正式機尚未連線或部署。本人只需在任務卡審閱交付。
+窄版與回退控制工具已完成兩項修正，十四項隔離檢查通過；修正版仍待獨立覆核，尚不能送驗或部署。本人現在不用操作正式機。
 
-runtime 是排程載入的程式集合；manifest 是逐檔雜湊清單；pin 是消費端預期的固定雜湊。controller 是備份、排空、換檔與回退工具。以下 SHA 是版本或檔案的指紋。
+runtime 是排程載入的程式集合；manifest 是逐檔雜湊清單；pin 是消費端預期的固定雜湊。controller 是備份、排空、換檔與回退工具；CLI 是指令列入口，timer 是定時啟動工作的排程器。以下 SHA 是版本或檔案的指紋。
 
 ## 固定版本與交付位置
 
@@ -15,17 +15,17 @@ runtime 是排程載入的程式集合；manifest 是逐檔雜湊清單；pin �
 | before config | `5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5` |
 | 新 manifest | `8b5a5aecef60d9380677c38065ef0dd2ce138e2b6c5779739c270301a19eeb76` |
 | 預檢檔 | `35645c6eb58c6d879b07b2392448575c9fc109e40840906a3e4ac434593fd2da`，與 a7a5467f 原件相同 |
-| attempt | `preflight-narrow-20261112-2ce3ba0c-v2` |
-| controller seal | `45fe2f1241f44bb1b528cc1195f7126180bf902b47335b6776924afb1b4ecd24` |
-| RUNBOOK SHA | `df93dd719aff3f6c96b62749e97db29e32e188606b1add70a349bb78d5ef7c71` |
-| PACKAGE-SHA256SUMS SHA | `d14f93fc143e93d56482d7892cb5db4e8ef9daf267b823f3a2b2381929de751f` |
+| attempt | `preflight-narrow-20261112-2ce3ba0c-v3` |
+| controller seal | `069ec9ebf40f3e1e7370d053026e658ecbb81880337ba2388efd21485e8ef596` |
+| RUNBOOK SHA | `8162c2c93ed31cff2742449d09dafa9ef7c0032e79ebdcf616c58098a350a130` |
+| PACKAGE-SHA256SUMS SHA | `7d3f91d1a9bc9812a895cffa01166d31c55d2c72b5e93d190f00f0fc9171b435` |
 
 本機交付根目錄：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-preflight-narrow-20261112/`。
 
 - 操作卡：`RUNBOOK.md`；新封版工具與 466 檔包：`controller/`，均不進 commit。
-- 四條必要路徑：`receipts/review-fix-v2b/{normal,drain,unknown,rollback}.json`。
+- 四條必要路徑：`receipts/cli-fix-v3b/{normal,drain,unknown,rollback}.json`。
 - 額外負件：同目錄的 `rollback-verify-failure.json`、`external-drift.json`、`dead-lock.json`、`drain-timeout.json`、`next-drift.json`、`native-snapshot-shape.json`。
-- 指令輸出：本任務工作樹 `.tmp/jp8-proof/`；`delivery-digests-v2.json`、`narrow-contract.json`、`controller-tests-review-fix-v2b.log`、`negative-comparison.json` 與各案例 log。失敗的工具開發輪次也保留，不算通過證據。
+- 指令輸出：本任務工作樹 `.tmp/jp8-proof/`；`delivery-digests-v3.json`、`narrow-contract.json`、`controller-tests-cli-fix-v3b.log`、`negative-comparison.json` 與各案例 log。失敗的工具開發輪次也保留，不算通過證據。
 - 前置報告原件：`/home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-7-task/docs/reviews/deploy-prep-20261112.md`（PR #128）。
 
 ## 窄版範圍與依賴
@@ -47,7 +47,7 @@ codebase-memory 的 tools／deploy scope 為 excluded，generation 為 10/30，�
 | `python3 podcast/tools/runtime-manifest.test.py` | 3／3 通過，含 manifest-only tree 的五 lane、模組載入與 feed verify-only |
 | 全域 negative fixture 原命令 | 兩版均 exit 1，在相同舊 alignment fixture 路徑被 canonical episode 規則拒絕而中止；沒有宣稱全套綠燈 |
 | 逐案例補跑相同 runner 的 46 個 `--only` | 基準與窄版均 7 綠／39 紅，新增紅燈 0；已知缺原料／歷史 fixture 不相容等負件原樣保留 |
-| controller 隔離流程 | 10／10 通過；實際原子檔案寫入、backup archive 核 SHA、flock 互斥與 durable state reload |
+| controller 隔離流程 | 14／14 通過，含 4 項實際 CLI 狀態門／跨命令案例；實際原子檔案寫入、backup archive 核 SHA、flock 互斥與 durable state reload |
 
 負例套件是在工作樹 `.tmp/jp8-proof/negative-sandbox` 內從 Git 取必需工具與歷史案例，複製現存小型 fixture，另給假的 HOME／workspace 與既有 node_modules 唯讀引用；所有注入與還原只發生在 sandbox。未在真 `podcast/data`、`podcast/ep*` 或 registry 注入測試。
 
@@ -64,7 +64,7 @@ controller 演練用假的 HOME／systemd user 目錄，systemd、hostname、met
 - rollback 可能直接完成並回 `ROLLED_BACK`；忙時先 `ROLLBACK_DRAINING`，再 `ROLLBACK_READY` → restore。所有還原檔先核本次 before／planned-after，外來 drift 一律保留停止；還原後仍停止，五 lane＋receiver／closure 通過才恢復原 active timers。驗回失敗不啟 timer；未知狀態／毀損備份不盲重試。
 - checker 來自基準的 check-runtime-closure，僅增加明示 `policy_path` 參數；policy 另把 `.podcast-local.json` 分為 host 外部輸入，因為它另受 before SHA／pin／bytes/mode CAS 保護。CAS 是「寫前再確認仍是剛才所見的原件」。沒有豁免正式 `industry-map/latest.json` 的既有 unshipped 負件；遇到即保留 closure_observation 停下。
 
-## 唯一一輪覆核退回與修正
+## 兩輪覆核退回與修正
 
 第一輪受審 commit 是 9475b8cac0cac1f5f5118caa398e73cc5603ae7a，已登錄 1／1 輪，結論為 1 項 blocker，未放行；沒有被拒絕採納的 finding。原 controller v1、原 seal 與 9／9 收據保留在 controller-v1-rejected/ 及 receipts/sealed-v4/，原 seal 為 be0ba0a9ac3bb3f4b877a2f44d87c04f8901f47aee763e9327b791f94ed62d5e，不可部署。
 
@@ -72,7 +72,13 @@ controller 演練用假的 HOME／systemd user 目錄，systemd、hostname、met
 
 覆核 final 原文在本工作樹 .tmp/jp8-proof/review-round-1-final.md。Reviewer 的 shell 因 bwrap 無法啟動，改以唯讀來源工具核原件；無法重跑的項目與二進位 archive 的獨立校驗限制，原文完整保留。主控的實跑收據不改成 Reviewer 親跑。
 
-目前工具另封新 attempt v2；runtime 的來源 commit 與 manifest 沒變。Assistant 已追加一輪，覆核上限由 1 增至 2。v2 與本次最終文件提交的放行結果，以 Herdr 最新 reviewed 收據及本工作樹 .tmp/jp8-proof/review-round-2-final.md 為準；只有該輪沒有 major／blocker，才能交付 ready。
+第二輪受審 commit 是 f0e109a17ed908087bb1a8379217944eaefd3579，已登錄 2／2 輪，結論為 1 項 major，未放行；第一輪 PID blocker 已確認修好。問題是 main 在保留 error 時只准 status／rollback，導致已進 ROLLBACK_DRAINING 的下一個 CLI observe 被拒絕並轉成 ROLLBACK_FAILED。原文保存在 .tmp/jp8-proof/review-round-2-final.md；v2 原工具、seal 與卡片已封存在 controller-v2-rejected/、RUNBOOK-v2-rejected.md。沒有被拒絕採納的 finding。
+
+v3 只對合法回退階段放行 observe／restore，並以 error_history 保留逐筆錯誤；install／verify／resume 的錯誤重試仍拒絕，未知 state 原 bytes 與 timer 原狀保留。以 v2 真正 main 重播已實證 ROLLBACK_DRAINING → ERROR_REQUIRES_REVIEW_NO_RETRY → ROLLBACK_FAILED，收據在 cli-rollback-before-v2.json。新增 CLI 演練包括：完整正常安裝回退、resume 驗回失敗且 service 忙碌時跨命令 rollback→observe→restore、禁止錯誤重試、未知 state 保全；使用真正 argparse／main／state reload／exception handler，backend 只替代隔離 HOME／systemd／metadata，正式 CLI 沒有 backend 覆寫選項。
+
+新增四份收據位於 receipts/cli-fix-v3b/{cli-normal,cli-error-drain,cli-no-retry,cli-unknown}.json。十四項整輪重跑使用同一 v3 seal；第一輪重跑的未知 state 案例曾錯把未 quiesce 的 timer 預期為停止，已改驗 timer 原狀不變，失敗 log 亦保留，沒有弱化未知狀態的停止與保全。
+
+目前另封 attempt v3；runtime 來源 commit、465 筆 manifest 與 runtime 包沒變。兩輪覆核額度已用完，本次修正後的文件提交及 v3 seal 尚未獨立覆核；因此沒有呼叫 ready，也未開 PR。須由 Assistant 增加輪次後再覆核，沒有 major／blocker 才能交付。
 
 ## 後續操作與尚未證明
 
