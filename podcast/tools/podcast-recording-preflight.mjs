@@ -95,26 +95,42 @@ function appInputs(podcastDir, target, airDate, config, ownerAsks, codeIssues, n
     const roots = [path.resolve(config.candidateStatePath, '../../..')]
     const raw = original(config.candidateStatePath, roots), state = JSON.parse(raw)
     if (state.status !== 'DELIVERED' || state.episode !== target.episodeArg || !Number.isSafeInteger(state.revision)
-      || state.revision < 0 || path.basename(config.candidateStatePath) !== 'delivery-state.json'
+      || state.revision < 0 || ![true, false].includes(state.complete)
+      || path.basename(config.candidateStatePath) !== 'delivery-state.json'
       || state.candidate_path !== path.dirname(config.candidateStatePath)
       || path.basename(state.candidate_path) !== `r${state.revision}`
       || path.basename(path.dirname(state.candidate_path)) !== target.episodeArg) throw Error('PREFLIGHT_CANDIDATE_INVALID')
     const parent = path.dirname(state.candidate_path)
+    let newerRevision = null
     for (const name of fs.readdirSync(parent)) {
       const newer = /^r(0|[1-9]\d*)$/u.exec(name)
       if (newer && Number(newer[1]) > state.revision) {
         const file = path.join(parent, name, 'delivery-state.json')
-        if (fs.existsSync(file) && JSON.parse(original(file, roots)).status === 'DELIVERED') throw Error('PREFLIGHT_STALE_CANDIDATE')
+        if (fs.existsSync(file)) {
+          const next = JSON.parse(original(file, roots))
+          // Match drive-receive: a newer partial round does not supersede a complete one.
+          if (next.status === 'DELIVERED' && next.complete !== false) newerRevision = Math.max(newerRevision ?? 0, Number(newer[1]))
+        }
       }
     }
     let same = true
-    for (const [name, canonical] of [['broadcast-script.md', 'draft.md'], ['title-and-description.md', 'title-and-description.md']]) {
+    const expected = [['broadcast-script.md', 'draft.md'], ['title-and-description.md', 'title-and-description.md']]
+    if (state.complete || state.sources?.['candidate-review.md']) expected.push(['candidate-review.md', null])
+    for (const [name, canonical] of expected) {
       const bytes = original(path.join(state.candidate_path, name), roots), row = state.sources?.[name]
       if (sha256(bytes) !== row?.sha256 || bytes.length !== row.bytes) throw Error('PREFLIGHT_CANDIDATE_DRIFT')
+      if (canonical === null) continue
       const file = path.join(podcastDir, target.episodeArg, canonical)
       if (!fs.existsSync(file) || !original(file, [podcastDir]).equals(bytes)) same = false
     }
     if (!original(config.candidateStatePath, roots).equals(raw)) throw Error('PREFLIGHT_CANDIDATE_DRIFT')
+    if (newerRevision !== null) {
+      app.candidate = 'STALE_CANDIDATE'
+      app.revision = state.revision
+      app.newer_revision = newerRevision
+      codeIssues.push(`Claude app 候選 r${state.revision} 已收件，但已有較新 DELIVERED r${newerRevision}：舊輪不可代替目前候選；由 Code 核對同版交接，不代表可錄。`)
+      return app
+    }
     app.candidate = state.complete === true ? 'CANDIDATE_ONLY' : 'PARTIAL_CANDIDATE'
     app.revision = state.revision
     app.canonical = same ? 'PRESENT_UNVERIFIED' : 'NOT_ADOPTED'

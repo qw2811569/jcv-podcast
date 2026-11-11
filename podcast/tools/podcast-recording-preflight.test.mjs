@@ -147,7 +147,7 @@ test('real candidate delivery remains candidate-only; drift, newer revision and 
   assert.equal(inspect().app.candidate,'UNKNOWN');assert.ok(fs.readFileSync(statePath).equals(stateBytes),'inspection never changes receipts');
   fs.writeFileSync(path.join(candidateRoot,'ep60/r1/broadcast-script.md'),originals['broadcast-script.md']);
   fs.mkdirSync(path.join(candidateRoot,'ep60/r2'));fs.writeFileSync(path.join(candidateRoot,'ep60/r2/delivery-state.json'),JSON.stringify({status:'DELIVERED'}));
-  assert.equal(inspect().app.candidate,'UNKNOWN','older candidate receipt cannot stand in for current revision');
+  assert.equal(inspect().app.candidate,'STALE_CANDIDATE','older candidate receipt cannot stand in for current revision');
   fs.writeFileSync(ownerSource,'source drift');
   assert.equal(inspect().app.owner_dependency,'UNKNOWN');assert.deepEqual(inspect().owner_asks,[]);
 });
