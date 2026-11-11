@@ -45,6 +45,8 @@ node tools/check-audience-tone.mjs ep<N> --init-brief   # 只在檔案不存在�
 
 Brief 是把已選主張翻成聽眾能跟上的編輯合約，不是研究發散工具；它不得把 thesis 的具名標的、資金替代或失效條件講軟。錄前 `check-recording-ready.mjs` 只驗它是有效 object 且晚於 thesis；會掃圖卡／shorts 的完整 audience checker 留到 final handoff。
 
+首選 Herdr helper（`hc run --bg … codex --sandbox read-only`），launch-codex.sh 留作 Herdr 不可用時的備援。
+
 研究派工附原始來源範圍與 `editorial-method.md`，不附對方結論。主張選完後的寫稿／review brief 才附 `editorial-thesis.md` 與 `audience-brief.json`。
 
 ## EP50–52 的錄前研究室（legacy；EP53 起以固定交接入口為準）

@@ -28,4 +28,18 @@
 - 本人已要求自行到 IG 核對舊圖卡發布版本時，由主控沿既有瀏覽器／公開貼文及發布原件查證。HTTP 限流、空登錄或本機圖版不同，不得轉成再問本人「是否發過／是不是這版」、請重貼網址或重做同一確認；保留讀取受阻的實際證據，繼續查可用原件，未核實就維持未知。本人責備重問不算公開版本確認。
 - 本人明確說「我就有發」時，發布事實依本人確認接續本集回顧與圖卡；記真實確認時間及所指母體，不再以缺IG網址、平台圖檔SHA或程式cutoff重問本人。平台獨立查驗與事前已知性另列，不倒填發布／確認時間，也不以此代證native／正式工程門。
 - 本人反覆要求清理施工副本（2026-10-26續令）：讀碼／覆核優先讀既有Git物件與具名檔案，不為每個審查複製歷史集數或完整工作樹。已結束副本由主控核原件、現用依賴與程序後主動退休，保留未提交差異及可驗還原資料；清理須回報實際容量，不只新增備份。細節沿 [容量退休流程](docs/runbooks/podcast-storage-retirement.md)，Claude入口同依本條。
-- 本人2026-10-26續令：Codex Cloud可多單施工；Codex／Claude／Pi負責審核、持續討論並自行裁定下一步，Claude沿唯一既有對話且節省token。CI在已核資源內平行，GitHub交付與開發容量同步驗收；以24小時內完成、2026-10-28（三）Claude桌面版能真實製作為目標。僅新增關鍵本人依賴或改變明示硬限制才詢問；原話、三方回覆與本輪進度見[桌面交付續作](podcast/review/system-completion-2026-10-26/desktop-ready/work-plan.md)，原票額度與負件不重置。
+- 本人2026-10-26續令：Herdr可多單施工；Herdr review（codex）＋讀者內容定稿留 Claude、持續討論並自行裁定下一步，Claude沿唯一既有對話且節省token。CI在已核資源內平行，GitHub交付與開發容量同步驗收；以24小時內完成、2026-10-28（三）Claude桌面版能真實製作為目標。僅新增關鍵本人依賴或改變明示硬限制才詢問；原話、三方回覆與本輪進度見[桌面交付續作](podcast/review/system-completion-2026-10-26/desktop-ready/work-plan.md)，原票額度與負件不重置。
+
+<!-- jcv-work-order:begin v1 -->
+## 共用 Herdr 任務規則
+
+規則版本：JCV-HERDR-20261111-v1。載入驗證碼：HERDR-20261111。
+本段由 P2 `workflow/AGENTS.shared.md` 產生，勿在各 repo 手改。
+
+- Herdr 是唯一互動派工入口；指揮中心只留 Telegram 手機下單。停止 `jcv-work-order take`，同一來源不重複派工。
+- 沿用既有 issue／施工清單與授權範圍。任務附目標、必要背景、程式位置、驗收、依賴及短續做紀錄；只存結論與證據位置，不複製聊天歷史、不另行重企畫產品。
+- 一個開發 AI 同時一張任務，在該票獨立分支／worktree 施工；不得回退他人修改或擴大寫入範圍。跨 repo 配合用對方 folder 的 Herdr 任務，或 `herdr-task tell-assistant` 給對方 space。
+- 審查依 `~/.config/jcv-workflow/installation.json` 的 sourceRoot 下 `workflow/review-policy.md`（JCV-REVIEW-20261104-v1）分級：有效 L1/L2 在原必要同 head checks／證據完整時免逐票 AI review；L3 保留一次合格獨立 review。未知或影響不明從嚴，施工者不得自行降級；原指定 Claude／跨模型／領域門保留，同模型獨立 review 不算跨模型簽字。
+- 交付需 commit、PR、實跑測試、proof 及短續做紀錄，以 `herdr-task ready` 交本人驗收。審查只對相同 head SHA 有效，修訂後重驗；免審不免 CI／native／原負件及人工合併部署。
+- 不自行合併、部署、force push、關閉原驗收門或擴大 scope。缺依賴一次列明，沿用已授權範圍，不反覆要求同一批准。
+<!-- jcv-work-order:end -->
