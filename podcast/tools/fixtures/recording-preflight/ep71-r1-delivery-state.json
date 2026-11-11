@@ -1,0 +1,118 @@
+{
+  "status": "DELIVERED",
+  "episode": "ep71",
+  "revision": 1,
+  "signature": "0000000000000000000000000000000000000000000000000000000000000000",
+  "candidate_path": "/fixture/drive-candidates/ep71/r1",
+  "sources": {
+    "broadcast-script.md": {
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 0,
+      "driveId": "fixture_file_1"
+    },
+    "title-and-description.md": {
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 0,
+      "driveId": "fixture_file_2"
+    },
+    "candidate-review.md": {
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 0,
+      "driveId": "fixture_file_3"
+    }
+  },
+  "diagnostics": {
+    "source_version": {
+      "episode": "ep71",
+      "revision": 1,
+      "script_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "title_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "notion_version": {
+      "status": "UNKNOWN",
+      "native_verified": false
+    },
+    "checks": [
+      {
+        "name": "receipt-source-version",
+        "status": "PASS",
+        "mismatches": []
+      },
+      {
+        "name": "notion-reading-version",
+        "status": "NOT_RUN",
+        "reason": "Fixture diagnostic; no live verification."
+      },
+      {
+        "name": "writing-style",
+        "status": "WARN"
+      },
+      {
+        "name": "title-and-description",
+        "status": "PASS"
+      },
+      {
+        "name": "writing-structure",
+        "status": "WARN",
+        "findings": [
+          "Fixture finding.",
+          "Fixture finding."
+        ]
+      },
+      {
+        "name": "canonical-recording-ready",
+        "status": "NOT_RUN",
+        "reason": "Fixture diagnostic; no live verification.",
+        "missing_dependency": [
+          "independent canonical recording-ready result"
+        ]
+      }
+    ],
+    "warnings": [
+      {
+        "rule": "phrase-density",
+        "severity": "warning",
+        "file": "broadcast-script.md",
+        "line": 25,
+        "excerpt": "Fixture text; original content removed.",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "rule": "phrase-density",
+        "severity": "warning",
+        "file": "broadcast-script.md",
+        "line": 73,
+        "excerpt": "Fixture text; original content removed.",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      }
+    ]
+  },
+  "complete": true,
+  "readable": true,
+  "warnings": [
+    "title-and-description.md: no source marker; review manually",
+    "r<N> listing differs from declared IDs (corroboration only)"
+  ],
+  "received_receipt": {
+    "rel": "receipt-0000000000000000000000000000000000000000000000000000000000000000.json",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 0
+  },
+  "recording_handoff": {
+    "status": "CANDIDATE_ONLY",
+    "state_path": "/fixture/drive-candidates/ep71/r1/delivery-state.json",
+    "next_gate": "check-drive-candidate-handoff.mjs"
+  }
+}
