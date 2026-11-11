@@ -132,6 +132,15 @@ class Tests(unittest.TestCase):
         finally:
             if child.poll() is None: child.kill(); child.wait()
             child.stdout.close()
+    def test_legacy_state_without_key_history_never_auto_migrates(self):
+        self.init()
+        state = self.state(); del state['known_keys']; m.save(self.root/'state.json', state)
+        self.drive.requests += [row()]
+        self.drive.answers['ANS-20261111-new-app-check.md'] = b'historical longer request now absent'
+        with self.assertRaisesRegex(ValueError, 'KNOWN_KEYS_MIGRATION_REQUIRED'): self.tick()
+        self.assertEqual(self.runner.calls, [])
+        self.assertEqual(self.state()['baseline'], state['baseline'])
+        self.assertEqual(self.state()['jobs'], state['jobs'])
     def test_answered_longer_request_stays_known_after_removal(self):
         self.init()
         self.drive.requests += [row('longer', '20261111-new-app-check')]

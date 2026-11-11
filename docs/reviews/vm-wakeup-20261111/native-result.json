@@ -59,7 +59,7 @@
   },
   "native_dependency": "Supported model-free local-file to connector-file-reference conversion for existing codex_apps transport; no new Drive REST/auth, no idle model calls.",
   "positive_tests": {
-    "dev_channel_poller": 23,
+    "dev_channel_poller": 24,
     "dev_channel_tools": 75,
     "drive_native_adapter": 15,
     "desktop_writer_sources": 28,
@@ -101,6 +101,7 @@
       "reason": "Review prompt shorthand was ambiguous. User explicitly says old jcv-work-order CLI is frozen and must not be called for writes; original brief is authoritative."
     },
     "same_head_followup": "Final source is submitted again after the key-retention fix; result retained separately.",
-    "followup_finding": "Retain all observed canonical keys, including baseline and already-answered requests, after requests are moved out of inbox."
+    "followup_finding": "Retain all observed canonical keys, including baseline and already-answered requests, after requests are moved out of inbox.",
+    "legacy_state": "Missing known_keys always stops for explicit verified history recovery; baseline completeness cannot substitute for all historical observations. Existing development prototype state is preserved, not reset."
   }
 }

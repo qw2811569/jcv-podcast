@@ -201,16 +201,15 @@ def heartbeat(drive, state, root, error=None):
 def tick(drive, root, runner, initialize=False, dry_run=False):
     path = root/'state.json'
     if not path.exists() and not initialize: raise ValueError('BASELINE_REQUIRED')
-    state = load(path) if path.exists() else {'version': 1, 'jobs': {}, 'active': None, 'last_error': None}
+    state = load(path) if path.exists() else {'version': 1, 'jobs': {}, 'active': None, 'last_error': None, 'known_keys': []}
     try:
         requests = request_rows(drive.listing(REQUESTS)['files'])
         names = {r['title'] for r in drive.listing(ANSWERS)['files']}
         keys = {r['key'] for r in requests} | {j['key'] for j in state['jobs'].values()}
         if 'known_keys' not in state:
-            # A pre-release v1 state can migrate only while all baseline IDs
-            # remain visible; otherwise historical reply ownership is unknown.
-            if not set(state.get('baseline', ())) <= {r['id'] for r in requests}:
-                raise ValueError('KNOWN_KEYS_MIGRATION_REQUIRED')
+            # Baseline completeness cannot prove the history of later requests
+            # already answered and moved away. Never synthesize that history.
+            raise ValueError('KNOWN_KEYS_MIGRATION_REQUIRED')
         state['known_keys'] = sorted(set(state.get('known_keys', ())) | keys)
         keys = set(state['known_keys'])
         def has_answer(key, kinds=('ACK', 'ANS')):
