@@ -200,15 +200,21 @@ Node 用 unit 既有 `/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin
 
 ### 6.2 退回指令草案與驗回
 
-下列是既有 controller 的動作介面，**只適用未來重新封版、已綁本次新備份的操作包**；不是叫人執行 11/8 的 `rollback.sh`。
+下列是既有 controller 的動作介面，**只適用未來重新封版、已綁本次新備份的操作包**；不是叫人執行 11/8 的 `rollback.sh`。現有 `request_rollback` 在已排空時會直接呼叫 `restore`，回傳可能已是 `ROLLED_BACK`，不能假定每次都先停在 `ROLLBACK_READY`。
 
 ```bash
 python3 <新封版目錄>/controller.py rollback
-python3 <新封版目錄>/controller.py observe
-# 必須先回 ROLLBACK_READY；還有 tick／holder 就繼續觀測，不強殺。
-python3 <新封版目錄>/controller.py restore
 python3 <新封版目錄>/controller.py status
 ```
+
+先依實際回傳狀態分支，不串成無條件命令鏈：
+
+- `ROLLBACK_DRAINING`：執行 `python3 <新封版目錄>/controller.py observe`；仍有 tick／holder 就繼續觀測，不強殺。
+- `ROLLBACK_READY`：確認仍 idle，才執行 `python3 <新封版目錄>/controller.py restore`。
+- `ROLLED_BACK`：已還原，不再等 `ROLLBACK_READY` 或重複 restore，直接核對還原收據與下列驗回項目。
+- `ROLLBACK_FAILED`、未知或與封版 contract 不符的狀態：保存現場並停止，不重裝或盲重試。
+
+**舊工具的已知順序與新包缺項：**現有 `restore` 在還原檔案後會先 `daemon-reload`、啟動原 timers，然後才做檔案／NEXT 讀回；它沒有「獨立 verify-only 完成前維持 timers 停止」的保護。因此，下面規劃的「還原 source/pins → timers 維持停止 → 五 lane／receiver verify-only → 恢復原排程」是**新封版包必須另行實作並驗收的行為變更**，不能由既有介面代證。本票只修正文義，沒有修改 controller；未證明該順序前，操作包不得當作具備此保護而放行部署。新包的狀態分支與驗收收據也要一起封定。
 
 失敗或中斷先保存負件與未知外部 intent；停止新 timer 觸發、等工作結束。回退前逐檔核本次安裝後 SHA／受保護檔無外來漂移；若期間有人改 config 或其他消費者寫入就停交 owner，不能盲蓋。新封版回退必須以本輪 backup archive 原子恢復 source、manifest、config、雙 pins、release 標記、units/mode/links／absence；不可重跑 installer、`git reset` 或整樹覆回。
 
@@ -228,7 +234,7 @@ python3 <新封版目錄>/controller.py status
 | 正式 release／ledger | 全天週期，timer 啟動後約 20 秒首跑，後每五分鐘；會走日曆備料與圖卡 ledger 機械稽核／通知，即使內層 release `NOT_DUE` 也不能當整個 tick 無事。週五 20:00 起另進晚間 release／ledger 路徑，延伸到週六 02:00 前恢復窗。沒有找到獨立 ledger timer，不發明另一組時刻。 |
 | 正式 biaotai-preview | 週五 16:10、16:40、17:10、17:40、18:10、18:25。 |
 | 開發 drive-feed | 收據 pin 的週五 15:35 首批、18:40 補料；週四無自然 feed。每次可等資料／有外部 I/O，不能以「剛過觸發」推定已結束。 |
-| 開發 mirror | 新版範本為 MOPS 半小時及 T86/margin 到 23:40；不是本票切換對象，不與正式服務混算。不得因本次準備就改它。 |
+| 開發 mirror | MOPS 半小時；程式的自然 T86 收料截止 20:40，margin 截止 23:40。timer 後續觸發不表示 T86 仍收料。不是本票切換對象，不與正式服務混算。不得因本次準備就改它。 |
 | 不應順帶開啟 | postrecord 收據為 disabled/inactive；lane-health 範本的每五分鐘也未由本次啟用。mainline-deadline 下一固定窗週六 00:05，已在本週五錄音之後；若錄音很晚仍須留意。 |
 
 **建議：週四 11/12 14:00–16:00，且至少保留到 17:30 的回退餘裕。**這是預留兩小時操作與驗證、再留一個半小時回退緩衝的規劃值，不是實測升版工時。固定排程較少，但全天 release 仍要 quiesce。必須先完成窄版或完整操作包、獲授權且確認無製稿／錄音／活躍工作，才選窗；不能為趕窗口跳過阻點。
@@ -242,7 +248,7 @@ python3 <新封版目錄>/controller.py status
 - `/home/chenkuichen/app/jcv-podcast/.tmp/ep71-1111/prod-fix-result.md:161`（第三輪）、`:270`（第四輪），及同目錄 `r4-final-readback.json`、`r4-precheck.json`。
 - `/home/chenkuichen/app/jcv-podcast/.tmp/sat-deploy-r7-recover/execution-result.json`、`tonight-native-closeout.json`、`summary.md`、`controller/runtime.tar.gz`。
 - 同 controller 的 `controller.py:11` 固定版本、`:378` quiesce／observe、`:404` install、`:550` CLI；`recovery.py`／`restore.py` 僅讀原碼，不呼叫。
-- `docs/runbooks/podcast-release-runtime-pins.md:39` 的真資料閉包負件；`docs/ops/RESTORE.md:141` 雙 pin 與 `:172` verify-only 界線。
+- `docs/runbooks/podcast-release-runtime-pins.md:33` 的真資料閉包負件；`docs/ops/RESTORE.md:141` 雙 pin 與 `:172` verify-only 界線。
 - `podcast/tools/podcast-recording-preflight.mjs:78` 別集覆寫、`:99` 最新輪、`:122` 本人收據；`podcast/tools/run-podcast-release-job.mjs:134` 週期稽核鏈。
 
 本輪可重跑的純 Git 查核：
