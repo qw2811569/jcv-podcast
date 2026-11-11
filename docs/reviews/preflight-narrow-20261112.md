@@ -1,6 +1,6 @@
 # 錄前檢查窄版部署包（2026-11-12）
 
-窄版程式與部署／回退包已在開發機完成，隔離演練通過；正式機尚未連線或部署。本人只需在任務卡審閱這份交付。
+窄版程式與部署包的 timer 欄位誤判已修正，但修正版尚待追加覆核，不能送驗或部署。本人現在不用操作正式機。
 
 runtime 是排程載入的程式集合；manifest 是逐檔雜湊清單；pin 是消費端預期的固定雜湊。controller 是備份、排空、換檔與回退工具。以下 SHA 是版本或檔案的指紋。
 
@@ -15,17 +15,17 @@ runtime 是排程載入的程式集合；manifest 是逐檔雜湊清單；pin �
 | before config | `5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5` |
 | 新 manifest | `8b5a5aecef60d9380677c38065ef0dd2ce138e2b6c5779739c270301a19eeb76` |
 | 預檢檔 | `35645c6eb58c6d879b07b2392448575c9fc109e40840906a3e4ac434593fd2da`，與 a7a5467f 原件相同 |
-| attempt | `preflight-narrow-20261112-2ce3ba0c-v1` |
-| controller seal | `be0ba0a9ac3bb3f4b877a2f44d87c04f8901f47aee763e9327b791f94ed62d5e` |
-| RUNBOOK SHA | `9850ea4cdefabd1b5f089f502e0a236b1b7660bf3a088517c01a0da33fe126c0` |
-| PACKAGE-SHA256SUMS SHA | `ae770d2211a1a7699d14513dc301c832851a5ad102b96ad5bdaf6a0af6f35910` |
+| attempt | `preflight-narrow-20261112-2ce3ba0c-v2` |
+| controller seal | `45fe2f1241f44bb1b528cc1195f7126180bf902b47335b6776924afb1b4ecd24` |
+| RUNBOOK SHA | `516a4f1122cacd8b459a583597578f55561ad852eb063a2528188d3447fd7d38` |
+| PACKAGE-SHA256SUMS SHA | `b9de6acb06c82548cdbd36e620de8a94520f5c2e13ba273b80517ff8f9dbab73` |
 
 本機交付根目錄：`/home/chenkuichen/app/jcv-podcast/.tmp/deploy-preflight-narrow-20261112/`。
 
 - 操作卡：`RUNBOOK.md`；新封版工具與 466 檔包：`controller/`，均不進 commit。
-- 四條必要路徑：`receipts/sealed-v4/{normal,drain,unknown,rollback}.json`。
-- 額外負件：同目錄的 `rollback-verify-failure.json`、`external-drift.json`、`dead-lock.json`、`drain-timeout.json`、`next-drift.json`。
-- 指令輸出：本任務工作樹 `.tmp/jp8-proof/`；`delivery-digests.json`、`narrow-contract.json`、`controller-tests-sealed-v4.log`、`negative-comparison.json` 與各案例 log。失敗的工具開發輪次也保留，不算通過證據。
+- 四條必要路徑：`receipts/review-fix-v2b/{normal,drain,unknown,rollback}.json`。
+- 額外負件：同目錄的 `rollback-verify-failure.json`、`external-drift.json`、`dead-lock.json`、`drain-timeout.json`、`next-drift.json`、`native-snapshot-shape.json`。
+- 指令輸出：本任務工作樹 `.tmp/jp8-proof/`；`delivery-digests-v2.json`、`narrow-contract.json`、`controller-tests-review-fix-v2b.log`、`negative-comparison.json` 與各案例 log。失敗的工具開發輪次也保留，不算通過證據。
 - 前置報告原件：`/home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-7-task/docs/reviews/deploy-prep-20261112.md`（PR #128）。
 
 ## 窄版範圍與依賴
@@ -47,7 +47,7 @@ codebase-memory 的 tools／deploy scope 為 excluded，generation 為 10/30，�
 | `python3 podcast/tools/runtime-manifest.test.py` | 3／3 通過，含 manifest-only tree 的五 lane、模組載入與 feed verify-only |
 | 全域 negative fixture 原命令 | 兩版均 exit 1，在相同舊 alignment fixture 路徑被 canonical episode 規則拒絕而中止；沒有宣稱全套綠燈 |
 | 逐案例補跑相同 runner 的 46 個 `--only` | 基準與窄版均 7 綠／39 紅，新增紅燈 0；已知缺原料／歷史 fixture 不相容等負件原樣保留 |
-| controller 隔離流程 | 9／9 通過；實際原子檔案寫入、backup archive 核 SHA、flock 互斥與 durable state reload |
+| controller 隔離流程 | 10／10 通過；實際原子檔案寫入、backup archive 核 SHA、flock 互斥與 durable state reload |
 
 負例套件是在工作樹 `.tmp/jp8-proof/negative-sandbox` 內從 Git 取必需工具與歷史案例，複製現存小型 fixture，另給假的 HOME／workspace 與既有 node_modules 唯讀引用；所有注入與還原只發生在 sandbox。未在真 `podcast/data`、`podcast/ep*` 或 registry 注入測試。
 
@@ -64,10 +64,20 @@ controller 演練用假的 HOME／systemd user 目錄，systemd、hostname、met
 - rollback 可能直接完成並回 `ROLLED_BACK`；忙時先 `ROLLBACK_DRAINING`，再 `ROLLBACK_READY` → restore。所有還原檔先核本次 before／planned-after，外來 drift 一律保留停止；還原後仍停止，五 lane＋receiver／closure 通過才恢復原 active timers。驗回失敗不啟 timer；未知狀態／毀損備份不盲重試。
 - checker 來自基準的 check-runtime-closure，僅增加明示 `policy_path` 參數；policy 另把 `.podcast-local.json` 分為 host 外部輸入，因為它另受 before SHA／pin／bytes/mode CAS 保護。CAS 是「寫前再確認仍是剛才所見的原件」。沒有豁免正式 `industry-map/latest.json` 的既有 unshipped 負件；遇到即保留 closure_observation 停下。
 
+## 唯一一輪覆核退回與修正
+
+第一輪受審 commit 是 9475b8cac0cac1f5f5118caa398e73cc5603ae7a，已登錄 1／1 輪，結論為 1 項 blocker，未放行；沒有被拒絕採納的 finding。原 controller v1、原 seal 與 9／9 收據保留在 controller-v1-rejected/ 及 receipts/sealed-v4/，原 seal 為 be0ba0a9ac3bb3f4b877a2f44d87c04f8901f47aee763e9327b791f94ed62d5e，不可部署。
+
+問題是 Native.snapshot 對 timer 也強制驗 MainPID／ControlPID，但 Timer 本來沒有這兩欄；fixture 卻人工填了 PID 並替換整個 snapshot，掩蓋正常 preflight 的 PID_UNKNOWN。修正只對 service 驗 PID；fixture 拿掉 timer PID 並把整套流程接回真正的 Native.snapshot，新增 service 缺 PID 仍拒絕的案例。用同一份欄位輸入重播封存 v1 會 PID_UNKNOWN，v2 可讀完，原件在 native-snapshot-before-after.log。
+
+覆核 final 原文在本工作樹 .tmp/jp8-proof/review-round-1-final.md。Reviewer 的 shell 因 bwrap 無法啟動，改以唯讀來源工具核原件；無法重跑的項目與二進位 archive 的獨立校驗限制，原文完整保留。主控的實跑收據不改成 Reviewer 親跑。
+
+目前工具另封新 attempt v2；runtime 的來源 commit 與 manifest 沒變。本次修正後的文件提交和 v2 seal 尚未獨立覆核。依本票 Review rounds 最多 1 的硬限制，沒有另開 reviewer，也沒有呼叫 ready；須由 Assistant 增加輪次，修正版覆核通過後才可交付驗收。
+
 ## 後續操作與尚未證明
 
 下一位依 RUNBOOK 的完整 gcloud 帳號／project 命令及狀態分支執行；先獲准正式操作，再現場讀 before 與兩端 shared-context。建議週四 14:00–16:00、留到 17:30 回退；錯過則週五 08:00–09:00，避開後續 preflight／receive／postclose。實際活躍工作與本人錄音時間需現場核對。
 
 RUNBOOK 含 EP72 真日期／集號、自動找最新完整輪、忽略 EP71 舊 config、同集舊輪 STALE_CANDIDATE、本人收據缺件／有效確認、CANDIDATE_ONLY 與 canonical_gate=NOT_RUN 的逐項驗收。該預檢會寫 latest.json，留待後續正式部署驗收，沒有在本票冒做。
 
-**未證明：**正式機即時身分與 before、正式含資料閉包、native systemd／receiver CLI、自然 timer／journal、本輪遠端 CI、正式部署／回退、EP72 真候選／本人依賴／可錄 gate、Drive／Notion／通知／手機、本人採用與錄音／發布。這張只交窄版與受審操作包，不開啟開發 feed、不連正式機、不替正式完成簽字。
+**未證明：**v2 修正版的獨立覆核、正式機即時身分與 before、正式含資料閉包、native systemd／receiver CLI、自然 timer／journal、本輪遠端 CI、正式部署／回退、EP72 真候選／本人依賴／可錄 gate、Drive／Notion／通知／手機、本人採用與錄音／發布。這張只交窄版與受審操作包，不開啟開發 feed、不連正式機、不替正式完成簽字。
