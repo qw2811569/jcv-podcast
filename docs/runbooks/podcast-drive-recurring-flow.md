@@ -19,3 +19,5 @@ PYTHONDONTWRITEBYTECODE=1 python3 podcast/tools/drive-cycle.py \
 ```
 
 正式 timer、同版 manifest pin、完整 CI 與週三／週五自然觸發由 release owner 在授權窗口處理；source 測試或此命令範例不代正式驗收。原 EP68 at capacity／BRIDGE_OPERATOR_MISSING／零研究 STOPPED 收據保留在 `.tmp/drive-session/ep68/`，不重送原 packet。
+
+同日缺 research brief 的 prepare STOP 補齊後，只能走[受控續跑入口](podcast-drive-prepare-resume.md)；一般 tick 不自動恢復。必須釘原 intent／錯誤、同日正式快照、原 checker 與 source 剩餘額度；未知結果仍走原 readback，不新增重試權限。
