@@ -289,7 +289,7 @@ ${warnings.join('; ')}
 ## ${feedNumber === 2 ? '新增檔案' : '本次原件'}
 ${index.join('\n')}
 
-${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（唯讀固定 ID）；當週最新週評填原檔名與一句主命題；缺檔列 gap，不猜內容。18:10 後由 app 以當日官方資料補數，發布數字仍須雙證。' : ''}
+${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（唯讀固定 ID）；開工讀當天盤中速評（台股盤中速評-YYYY-MM-DD.md，同日版本記實際採用檔名）、最近一篇盤後分析、最新一篇週評，記完整日期與星期及原檔名，週評另記一句主命題；當天盤後未出先讀前一個交易日最近篇。觀點採用依 method/app-writing-rules.md〈盤中／盤後觀點講進本集〉，candidate-review 加「本集用到的盤中／盤後觀點」一行；缺檔列 gap，不猜內容。當天盤後未出，用當天盤中定調配寫稿端自抓的官方收盤數字；18:10 後由 app 以當日官方資料補數，發布數字仍須雙證。' : ''}
 三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。第 2 次放料的 rN 在 candidate-review 記本輪依據及改句。
 `
   const cardNote = feedNumber === 2 ? '\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n' : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? '週五誰先表態：沿 manifest 中本集 ' + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n${cardPlan.gaps.length ? cardPlan.gaps.map(gap => '- 卡料缺件：' + gap).join('\n') : '- 無卡料缺件'}\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`

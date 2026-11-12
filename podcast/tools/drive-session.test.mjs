@@ -151,7 +151,10 @@ test('START-HERE gates market narrative to air date 2026-11-02 onward and derive
       const note = fs.readFileSync(m.files.at(-2).local_path, 'utf8')
       if (date >= '2026-11-02') {
         assert.match(note, /14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz/u)
-        assert.match(note, /最新週評.*檔名.*一句主命題/u)
+        assert.match(note, /當天盤中速評.*台股盤中速評-YYYY-MM-DD.md/u)
+        assert.match(note, /最近一篇盤後分析.*最新一篇週評.*檔名.*一句主命題/u)
+        assert.match(note, /當天盤後未出.*前一個交易日/u)
+        assert.match(note, /candidate-review.*本集用到的盤中／盤後觀點/u)
         assert.match(note, /18:10.*官方/u)
       } else assert.doesNotMatch(note, /14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz|2026-11-02/u)
       assert.ok(note.includes(SLOT_ORIGINALS.fri.join('／')))
