@@ -271,4 +271,26 @@ class Scenarios(unittest.TestCase):
         self.assertIn(str(b.root/'podcast/ep72/original.md'),paths);self.assertIn(str(b.root/'podcast/產業地圖/assets/industry-data.generated.js'),paths)
         self.assertIn(str(b.backup/'restore.tar.gz'),pre['generated_read_paths']);self.assertTrue(all(x['readable'] for x in pre['read_inventory']['read_paths']))
 
+
+    def test_22_unreadable_directory_has_metadata(self):
+        b=Fixture('directory-denied');path=b.root/'podcast/data/denied';path.mkdir();(path/'hidden.json').write_text('synthetic');path.chmod(0)
+        try:
+            result=cli(b,'preflight',expected=2);self.assertEqual(result['status'],'PREFLIGHT_BLOCKED')
+            row=next(x for x in result['blocked_paths'] if x['path']==str(path));self.assertEqual((row['uid'],row['gid'],row['mode']),(os.getuid(),os.getgid(),'0o0'))
+            self.assertFalse(b.backup.exists());self.assertFalse(any(e.get('systemctl',[''])[0]=='stop' for e in b.events))
+        finally:path.chmod(0o700)
+
+    def test_23_unchanged_resume_readback_failure_cannot_retry(self):
+        b,obj=drained('unchanged-resume-failure')
+        with (b.root/'podcast/data/drive-receive.lock').open('r+') as held:
+            fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB);cli(b,'install',expected=2)
+        def no_next():b.rows['jcv-podcast-release.timer']['NextElapseUSecRealtime']='n/a'
+        b.on_timer_start=no_next;self.assertIn('TIMER_NEXT_MISSING',cli(b,'resume-unchanged',expected=2)['reason'])
+        obj=controller(b);obj.stopped();self.assertEqual(obj.s['status'],'STOPPED');self.assertTrue(obj.s['resume_unchanged_started'])
+        count=len([e for e in b.events if e.get('systemctl',[''])[0]=='start']);b.on_timer_start=None
+        self.assertFalse(cli(b,'status')['resume_unchanged']['allowed']);self.assertEqual(cli(b,'resume-unchanged',expected=2)['reason'],'UNCHANGED_RESUME_ONCE_ONLY')
+        self.assertEqual(count,len([e for e in b.events if e.get('systemctl',[''])[0]=='start']))
+        save_receipt('resume-unchanged-no-retry',b,controller(b),{'cli_trace':b.cli_trace,'one_start_only':count==1})
+
 if __name__=='__main__':unittest.main(verbosity=2)
+

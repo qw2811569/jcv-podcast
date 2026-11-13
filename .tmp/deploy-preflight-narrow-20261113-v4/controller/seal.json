@@ -11,11 +11,11 @@
   "runtime_entries": 465,
   "archive_entries": 466,
   "artifacts": {
-    "controller.py": "97e68324c01a0f6bbad51513eb7ddc0d9c2b95c40ef53caf7ad95d4a9a9172b6",
+    "controller.py": "0082c4aa7b6a9eab6a1b16fe2fae72cd7d55abf19941697bb4b5c7394cb29333",
     "closure.py": "8ebdcf213fba5ea71aebe301190fc41d4f0b13b440c40fedc41a134271f1575d",
     "runtime-external-inputs.json": "9b79449942f1f4bb61536cf9d011c653396ca4c881cdfa20ccc94d9278f10eed",
     "runtime.tar.gz": "fa69743944c8d445edce312780a1bf73317c7f4215a170b27220767178316905",
-    "test_controller.py": "ac140394c7513129083bdb087be38f0301a33a5d2fc795413699b57b1e27507d",
+    "test_controller.py": "fdedc467830c8e68c044ffc51f14b120ec5f7b689734b5b67021e7813da5f409",
     "baseline-runtime.tar.gz": "5e24109c1bbd41f0070abdc0db9a3fd1fd81c493a1d47e49a934ab194efa4876"
   }
 }

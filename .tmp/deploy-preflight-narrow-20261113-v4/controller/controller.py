@@ -205,7 +205,7 @@ class Controller:
         return {n:{k:v.get(k,'') for k in ('template','Id','LoadState','UnitFileState','FragmentPath','DropInPaths','Triggers')} for n,v in snap.items()}
     def protected_paths(self):
         root=self.b.root/'podcast';paths={root/'episode-registry.json'}
-        def denied(e):raise RuntimeError('PROTECTED_ENUMERATION_FAILED '+str(e))
+        def denied(e):raise e  # Preserve filename for blocked uid/gid/mode diagnostics.
         for base in [root/'data',*root.glob('ep[0-9]*')]:
             if base.is_dir():
                 for parent,dirs,files in os.walk(base,onerror=denied,followlinks=False):
@@ -427,6 +427,7 @@ class Controller:
             raise
     def unchanged(self):
         need(self.s['status'] in ('DRAINED','STOPPED') and self.s.get('install_failed_before_write') is True,'UNCHANGED_INSTALL_FAILURE_REQUIRED')
+        need(not self.s.get('resume_unchanged_started'),'UNCHANGED_RESUME_ONCE_ONLY')
         need(self.s.get('install_started') is False and not self.s.get('planned'),'UNCHANGED_REQUIRES_NO_INSTALL_WRITES')
         need(any(x.get('action')=='install' for x in self.s.get('error_history',[])),'UNCHANGED_INSTALL_ERROR_REQUIRED')
         self.stopped();need(self.observation()['idle'],'UNCHANGED_BUSY');self.cas();self.baseline()
@@ -442,7 +443,7 @@ class Controller:
         return result
     def resume_unchanged(self):
         with self.advisory():
-            self.unchanged();self.s['unchanged_verified_at']=time.time();self.phase('RESUMING_UNCHANGED')
+            self.unchanged();self.s['resume_unchanged_started']=True;self.s['unchanged_verified_at']=time.time();self.phase('RESUMING_UNCHANGED')
         # Release producer locks before timers can fire; no source write or retry.
         self.safe_resume(unchanged=True);return self.public()
     def resume(self):

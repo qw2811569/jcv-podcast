@@ -66,7 +66,7 @@ python3 -c 'import json,hashlib,pathlib; p=pathlib.Path("controller"); s=json.lo
 
 照 status 提供的那一條指令執行；命令本身會重新取得原作業互斥鎖、核 timers 停止、服務/PID/工作程序與 production lock 全部 idle，驗備份 inventory/archive/blob、Git HEAD、unit 集合與設定、before 程式/config/release/雙 pin、effective pins，以及完整業務保護快照。state 的 active_timers 也必須和 before 原本 active 的集合一致。
 
-全部相符才走 `RESUMING_UNCHANGED` → `RESUMED_UNCHANGED`。成功只恢復原本 active timers，原本 inactive 的維持不動，原 error/error_history 全部保留。恢復後仍核 enabled/active/NEXT，任何讀回不符就再停止本次啟動的 timers，保留 STOPPED。狀態或輸入未知、任何 drift、`install_started=true`、已排好任何換檔項目，都拒絕此入口。
+全部相符才走 `RESUMING_UNCHANGED` → `RESUMED_UNCHANGED`。一旦開始恢復即記錄單次使用，讀回失敗不能重送。成功只恢復原本 active timers，原本 inactive 的維持不動，原 error/error_history 全部保留。恢復後仍核 enabled/active/NEXT，任何讀回不符就再停止本次啟動的 timers，保留 STOPPED。狀態或輸入未知、任何 drift、`install_started=true`、已排好任何換檔項目，都拒絕此入口。
 
 沒有自動恢復、沒有清錯誤重試，沒有把新版本成功安裝的語意套到原版恢復上。status 出現 allowed=false 就保留現場，依實際阻點交原 owner；不要直接 systemctl start。
 
