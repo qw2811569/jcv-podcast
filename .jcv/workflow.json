@@ -128,9 +128,47 @@
       "scripts/ci",
       "-p",
       "test_*.py"
+    ],
+    [
+      "node",
+      "--test",
+      "podcast/tools/build-transcript.test.mjs"
+    ],
+    [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "podcast/tests",
+      "-p",
+      "test_postrecord_transcript.py"
+    ],
+    [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "podcast/tests",
+      "-p",
+      "test_ig_patrol.py"
+    ],
+    [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "podcast/tests",
+      "-p",
+      "test_drive_receive_runtime.py"
+    ],
+    [
+      "python3",
+      "podcast/tools/runtime-manifest.test.py"
     ]
   ],
   "perRepoLimit": 1,
-  "notes": "沿用既有 M4 integrationAcceptance；Claude 製稿仍同時一件。",
-  "agentAvailability": "/home/chenkuichen/.config/jcv-workflow/availability.json"
+  "notes": "本機檢查含錄後處理與收件回歸；正式到端驗收與 Claude 同 head 複審另列。"
 }
