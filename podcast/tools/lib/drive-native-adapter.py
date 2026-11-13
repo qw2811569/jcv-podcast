@@ -58,7 +58,7 @@ def app_server():
     source = Path(__file__).parent / 'drive-session/readonly-apps-client.py'
     spec = importlib.util.spec_from_file_location('readonly_apps_client', source)
     module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-    return module.AppServer()
+    return module.AppServer(apps_only=True)
 
 
 class NativeDrive:

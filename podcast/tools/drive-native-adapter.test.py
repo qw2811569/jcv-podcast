@@ -1,7 +1,8 @@
 import sys
 sys.dont_write_bytecode = True
-import base64, importlib.util, json, tempfile, unittest
+import base64, importlib.util, json, subprocess, tempfile, unittest
 from pathlib import Path
+from unittest.mock import patch
 
 class FakeServer:
     def __init__(self, page=None, schema=None):
@@ -37,6 +38,25 @@ def load():
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 
 class AdapterTests(unittest.TestCase):
+    def test_native_transport_disables_auxiliary_mcp_only_in_its_own_child(self):
+        original = subprocess.Popen; observed = []
+        def child(argv, **kwargs):
+            observed.append(argv)
+            return original([sys.executable, '-c', 'import sys;sys.stdin.read()'], **kwargs)
+        with patch('subprocess.Popen', side_effect=child):
+            client = load().app_server()
+            constructor = type(client)
+            try:
+                args = observed[-1]
+                for name in ('codebase-memory-mcp', 'jcv_work_order_memory', 'notion', 'pi'):
+                    self.assertIn('mcp_servers.'+name+'.enabled=false', args)
+                self.assertNotIn('mcp_servers.codex_apps.enabled=false', args)
+            finally:
+                client.close();client.process.stdout.close();client.process.stderr.close()
+            other = constructor()
+            try:self.assertEqual(observed[-1], [other.argv[0], 'app-server', '--stdio'])
+            finally:
+                other.close();other.process.stdout.close();other.process.stderr.close()
     def test_500_files_with_provider_cap_find_every_request_through_filtered_pages(self):
         m = load()
         class CappedServer(FakeServer):
