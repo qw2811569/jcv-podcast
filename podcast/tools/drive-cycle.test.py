@@ -12,6 +12,209 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
 
+class RootMetadataEvents(unittest.TestCase):
+    def setUp(self):
+        helper_spec = importlib.util.spec_from_file_location('root_metadata_fixture',
+            Path(__file__).with_name('drive-agent-route.test.py'))
+        self.helper = importlib.util.module_from_spec(helper_spec)
+        helper_spec.loader.exec_module(self.helper)
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.ready, self.receipt, self.trace = self.helper.external_replay(Path(self.temp.name))
+        fixture = json.loads((Path(__file__).parent / 'fixtures/jp19-root-metadata.json').read_text())
+        self.roots = [{k: v for k, v in event.items() if k != 'source_event_index'}
+                      for event in fixture['events']]
+
+    def verify(self, events):
+        trace = {**self.trace, 'events': events + self.trace['events']}
+        self.helper.change_trace(self.receipt, trace)
+        return m.verify_upload_receipt(self.ready, self.receipt)
+
+    def test_jp19_root_metadata_before_file_events_passes(self):
+        self.assertEqual(self.verify(self.roots)['status'], 'DONE')
+
+    def test_known_method_root_absent_from_run_is_not_allowed(self):
+        final = json.loads(Path(self.receipt['final_manifest_path']).read_bytes())
+        final['method_candidates'] = []
+        receipt = {**self.receipt, 'verified_methods': []}
+        trace = {**self.trace, 'events': [self.roots[1]] + self.trace['events']}
+        self.helper.change_trace(receipt, trace)
+        with self.assertRaisesRegex(ValueError, 'EVENT_METADATA_OUTSIDE_SCOPE'):
+            m.verify_upload_events(self.ready, receipt, final)
+
+    def test_unknown_and_denied_folder_metadata_still_rejected(self):
+        for ident in ('unknown-folder', *m.DENIED_FOLDERS):
+            with self.subTest(ident=ident):
+                event = json.loads(json.dumps(self.roots[0]))
+                event['arguments']['fileId'] = event['result']['structuredContent']['id'] = ident
+                with self.assertRaisesRegex(ValueError, 'EVENT_METADATA_OUTSIDE_SCOPE'):
+                    self.verify([event])
+
+    def test_root_metadata_requires_matching_id_folder_mime_and_read_only_arguments(self):
+        for change, error in ((lambda e: e['result']['structuredContent'].update(id='wrong-id'),
+                               'EVENT_METADATA_ID_MISMATCH'),
+                              (lambda e: e['result']['structuredContent'].update(mime_type='text/plain'),
+                               'EVENT_ROOT_FOLDER_METADATA_MISMATCH'),
+                              (lambda e: e['arguments'].update(addParents='outside-folder'),
+                               'EVENT_ROOT_FOLDER_METADATA_MISMATCH'),
+                              (lambda e: e['result'].update(isError=True),
+                               'EVENT_METADATA_ID_MISMATCH')):
+            with self.subTest(error=error):
+                event = json.loads(json.dumps(self.roots[0])); change(event)
+                with self.assertRaisesRegex(ValueError, error):
+                    self.verify([event])
+
+    def test_root_and_outside_ids_cannot_be_updated(self):
+        for ident in [e['arguments']['fileId'] for e in self.roots] + ['outside-file']:
+            with self.subTest(ident=ident):
+                event = {'tool': 'google_drive.update_file', 'arguments': {'fileId': ident},
+                         'result': {'structuredContent': {}}}
+                with self.assertRaisesRegex(ValueError, 'EVENT_MUTATION_OUTSIDE_SCOPE_OR_REPEATED'):
+                    self.verify(self.roots + [event])
+
+    def test_unplanned_uploads_to_roots_and_outside_folders_still_rejected(self):
+        for parent in [e['arguments']['fileId'] for e in self.roots] + ['outside-folder']:
+            with self.subTest(parent=parent):
+                event = {'tool': 'google_drive.upload_file',
+                         'arguments': {'file_name': 'unplanned.txt', 'parent_folder_id': parent},
+                         'result': {'structuredContent': {'id': 'unplanned-file'}}}
+                with self.assertRaisesRegex(ValueError, 'EVENT_UPLOAD_ID_MISMATCH'):
+                    self.verify(self.roots + [event])
+
+
+class UploadCompatibilityEvents(unittest.TestCase):
+    def setUp(self):
+        helper_spec = importlib.util.spec_from_file_location('compat_replay',
+            Path(__file__).with_name('drive-agent-route.test.py'))
+        self.helper = importlib.util.module_from_spec(helper_spec)
+        helper_spec.loader.exec_module(self.helper)
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.ready, self.receipt, self.trace = self.helper.external_replay(Path(self.temp.name))
+        self.shapes = json.loads((Path(__file__).parent / 'fixtures/jp22-event-shapes.json').read_text())['events']
+
+    def verify(self):
+        self.helper.change_trace(self.receipt, self.trace)
+        return m.verify_upload_receipt(self.ready, self.receipt)
+
+    def early_readback(self):
+        import copy
+        final = json.loads(Path(self.receipt['final_manifest_path']).read_bytes())
+        row = final['files'][0]
+        ident = self.receipt['verified_files'][0]['drive_id']
+        events = self.trace['events']
+        before = events[0]
+        after = copy.deepcopy(before)
+        before['result']['structuredContent']['files'] = [
+            r for r in before['result']['structuredContent']['files'] if r['id'] != ident]
+        upload = {'tool': 'google_drive.upload_file', 'arguments': {
+            'file_uri': row['local_path'], 'file_name': row['file_name'],
+            'parent_folder_id': row['folder_id'], 'mime_type': row['mime_type']},
+            'result': {'structuredContent': {'id': ident}}}
+        at = next(i for i, e in enumerate(events) if e['tool'] == 'google_drive.get_file_metadata'
+                  and e['arguments']['fileId'] == ident)
+        events.insert(at, upload)
+        events.insert(at + 3, after)  # upload → metadata → raw → complete listing, like JP-19 43–46.
+        self.receipt['external_mutations'] += 1
+        self.assertEqual([e['tool'] for e in events[at:at + 4]],
+                         [e['tool'] for e in self.shapes if 43 <= e['source_event_index'] <= 46])
+        return upload, events[at + 1], events[at + 2], after
+
+    def expansion(self, count=None):
+        import copy
+        first = self.trace['events'][0]
+        original = first['result']['structuredContent']['files']
+        count = count or self.shapes[1]['row_count']
+        rows = original + [{'id': 'extra-' + str(i), 'title': 'unused-' + str(i)}
+                           for i in range(count - len(original))]
+        first['result']['structuredContent'] = {'files': rows[:100]}
+        second = copy.deepcopy(first)
+        second['arguments']['top_k'] = self.shapes[1]['top_k']
+        second['result']['structuredContent'] = {'files': rows}
+        self.trace['events'].insert(1, second)
+        return second
+
+    def test_jp19_full_100_then_complete_157_of_200(self):
+        self.expansion()
+        self.assertEqual(self.verify()['status'], 'DONE')
+
+    def test_expansion_still_full_or_flagged_is_rejected(self):
+        second = self.expansion(200)
+        with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
+            self.verify()
+        second['result']['structuredContent']['files'].pop()
+        second['result']['structuredContent']['truncated'] = True
+        with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
+            self.verify()
+
+    def test_jp19_upload_metadata_raw_then_listing_passes(self):
+        self.early_readback()
+        self.assertEqual(self.verify()['status'], 'DONE')
+
+    def test_early_readback_requires_later_unique_id_evidence(self):
+        _, _, _, after = self.early_readback()
+        self.trace['events'].remove(after)
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_early_readback_wrong_id_and_duplicate_name_rejected(self):
+        import copy
+        _, _, raw, after = self.early_readback()
+        original = copy.deepcopy(self.trace)
+        raw['arguments']['url'] = 'https://drive.google.com/file/d/foreign/view'
+        with self.assertRaisesRegex(ValueError, 'EVENT_RAW_READBACK_MISSING'):
+            self.verify()
+        self.trace = copy.deepcopy(original)
+        after = next(e for e in self.trace['events'][2:] if e['tool'] == 'google_drive.list_folder'
+                     and e['arguments']['url'].endswith(m.INBOX_FOLDER))
+        ident = self.receipt['verified_files'][0]['drive_id']
+        row = next(r for r in after['result']['structuredContent']['files'] if r['id'] == ident)
+        after['result']['structuredContent']['files'].append({**row, 'id': 'same-name-foreign'})
+        with self.assertRaisesRegex(ValueError, 'MISSING_OR_DUPLICATE_NAME'):
+            self.verify()
+        self.trace = copy.deepcopy(original)
+        after = next(e for e in self.trace['events'][2:] if e['tool'] == 'google_drive.list_folder'
+                     and e['arguments']['url'].endswith(m.INBOX_FOLDER))
+        next(r for r in after['result']['structuredContent']['files'] if r['id'] == ident)['id'] = 'wrong-id'
+        with self.assertRaisesRegex(ValueError, 'MISSING_OR_DUPLICATE_NAME'):
+            self.verify()
+
+    def test_raw_response_id_must_match_requested_id(self):
+        _, _, raw, _ = self.early_readback()
+        raw['result']['structuredContent']['id'] = 'foreign'
+        with self.assertRaisesRegex(ValueError, 'EVENT_RAW_READBACK_MISSING'):
+            self.verify()
+
+    def test_new_metadata_invalidates_provisional_raw(self):
+        import copy
+        _, metadata, _, after = self.early_readback()
+        self.trace['events'].insert(self.trace['events'].index(after), copy.deepcopy(metadata))
+        with self.assertRaisesRegex(ValueError, 'PACKET_PUBLISHED_BEFORE_RAW_READBACK'):
+            self.verify()
+
+    def test_packet_cannot_publish_before_early_readback_is_confirmed(self):
+        _, _, _, after = self.early_readback()
+        self.trace['events'].remove(after)
+        self.trace['events'].append(after)
+        with self.assertRaisesRegex(ValueError, 'PACKET_PUBLISHED_BEFORE_RAW_READBACK'):
+            self.verify()
+
+    def test_upload_identity_and_write_scope_stay_strict(self):
+        import copy
+        upload, _, _, _ = self.early_readback()
+        original = copy.deepcopy(upload)
+        for patch in ({'parent_folder_id': 'outside'}, {'parent_folder_id': next(iter(m.DENIED_FOLDERS))},
+                      {'file_name': 'unplanned'}, {'file_uri': '/outside'}, {'addParents': 'outside'}):
+            with self.subTest(patch=patch):
+                upload['arguments'] = {**original['arguments'], **patch}
+                with self.assertRaises(ValueError):
+                    self.verify()
+        upload['arguments'] = original['arguments']
+        upload['result']['structuredContent']['id'] = 'foreign'
+        with self.assertRaisesRegex(ValueError, 'EVENT_UPLOAD_ID_MISMATCH'):
+            self.verify()
+
+
 class CycleTest(unittest.TestCase):
     def method_fixture(self, root, names):
         folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'

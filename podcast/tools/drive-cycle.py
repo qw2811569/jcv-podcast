@@ -283,6 +283,8 @@ def verify_upload_events(ready, delivered, final):
     selected = {row['file_name'] for row in ready['method_plan']['methods']} if 'method_plan' in ready else None
     methods = [row for row in final.get('method_candidates', [])
                if selected is None or row['file_name'] in selected]
+    # Only roots present in this validated run may be inspected; this grants no mutation rights.
+    metadata_roots = {row['folder_id'] for row in final['files'] + final.get('method_candidates', [])}
     rows = final['files'] + methods + card_rows
     witnesses = delivered['verified_files'] + delivered['verified_methods'] + card_witnesses
     expected = {}
@@ -308,6 +310,7 @@ def verify_upload_events(ready, delivered, final):
     dependencies = set(expected) - {packet_id}
     verified, metadata, listings, mutations, before_raw = set(), {}, {}, set(), set()
     pending_scans = {}
+    created_files, pending_readbacks = set(), set()
     verified_folders, created_folders = set(), set()
     packet_complete = False
     events = trace.get('events')
@@ -334,6 +337,17 @@ def verify_upload_events(ready, delivered, final):
             if complete:
                 listings[match[1]] = value['files']
                 pending_scans.pop(match[1], None)
+                # An early raw read is provisional until a later complete listing
+                # proves the newly uploaded ID is the only file with that name.
+                for ident in list(pending_readbacks):
+                    row = expected[ident]
+                    if row['folder_id'] != match[1]:
+                        continue
+                    same = [x for x in value['files'] if (x.get('name') or x.get('title')) == row['file_name']]
+                    if len(same) != 1 or same[0].get('id') != ident:
+                        raise ValueError('EVENT_MISSING_OR_DUPLICATE_NAME')
+                    pending_readbacks.remove(ident)
+                    verified.add(ident)
             else:
                 listings.pop(match[1], None)
                 pending_scans[match[1]] = (args['top_k'], value['files'])
@@ -341,7 +355,10 @@ def verify_upload_events(ready, delivered, final):
             if not isinstance(value, dict) or value.get('id') != args.get('fileId'):
                 raise ValueError('EVENT_METADATA_ID_MISMATCH')
             ident = args['fileId']
-            if ident in card_folders:
+            if ident in metadata_roots:
+                if set(args) != {'fileId'} or value.get('mime_type') != FOLDER_MIME:
+                    raise ValueError('EVENT_ROOT_FOLDER_METADATA_MISMATCH')
+            elif ident in card_folders:
                 row = card_folders[ident]
                 same = [x for x in listings.get(row['parent_id'], []) if (x.get('name') or x.get('title')) == row['name']]
                 if row['parent_id'] not in {INBOX_FOLDER, *verified_folders} or len(same) != 1 or same[0].get('id') != ident \
@@ -353,6 +370,7 @@ def verify_upload_events(ready, delivered, final):
                 raise ValueError('EVENT_METADATA_OUTSIDE_SCOPE')
             metadata[args['fileId']] = value
             verified.discard(args['fileId'])
+            pending_readbacks.discard(args['fileId'])
         elif tool == 'google_drive.create_folder':
             if packet_complete: raise ValueError('MUTATION_AFTER_PACKET_READBACK')
             matches = [ident for ident, row in card_folders.items() if row['name'] == args.get('name')
@@ -404,19 +422,22 @@ def verify_upload_events(ready, delivered, final):
                 raise ValueError('EVENT_MUTATION_BYTES_OR_SCOPE_MISMATCH')
             if ident == packet_id: packet_complete = True
             mutations.add(ident)
+            if tool.endswith('upload_file'):
+                created_files.add(ident)
             verified.discard(ident)
             metadata.pop(ident, None)
         elif tool == 'google_drive.fetch':
             match = re.fullmatch(r'https://drive.google.com/file/d/([A-Za-z0-9_-]+)/view', args.get('url', ''))
             ident = match[1] if match else None
             if ident not in expected or args.get('download_raw_file') is not True or args.get('include_base64') is not True \
-                    or not isinstance(value, dict):
+                    or not isinstance(value, dict) or value.get('id', ident) != ident:
                 raise ValueError('EVENT_RAW_READBACK_MISSING')
             row, meta = expected[ident], metadata.get(ident, {})
             if row['folder_id'] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
                 raise ValueError('EVENT_FOLDER_NOT_VERIFIED')
             same = [x for x in listings.get(row['folder_id'], []) if (x.get('name') or x.get('title')) == row['file_name']]
-            if len(same) != 1 or same[0].get('id') != ident:
+            early_created = not same and ident in created_files
+            if not early_created and (len(same) != 1 or same[0].get('id') != ident):
                 raise ValueError('EVENT_MISSING_OR_DUPLICATE_NAME')
             if (meta.get('title') or meta.get('name')) != row['file_name'] or meta.get('parent_ids') != [row['folder_id']] \
                     or meta.get('mime_type') != row['mime_type']:
@@ -433,7 +454,10 @@ def verify_upload_events(ready, delivered, final):
                                                or row.get('source') == 'generated routing note'):
                     continue
                 raise ValueError('EVENT_RAW_BYTES_MISMATCH')
-            if ident != packet_id or (dependencies <= verified and verified_folders == set(card_folders)):
+            if early_created:
+                verified.discard(ident)
+                pending_readbacks.add(ident)
+            elif ident != packet_id or (dependencies <= verified and verified_folders == set(card_folders)):
                 verified.add(ident)
                 if ident == packet_id: packet_complete = True
         else:

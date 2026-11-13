@@ -1,0 +1,13 @@
+{
+  "operation": "explicit verified key-history recovery",
+  "source": "this turn initial 26-row Drive listing captured before first tick; sole subsequent observed job is the selftest",
+  "source_sha256": "6978487a1715f968eaf9758480fd6b9e69ebafb35d0e9afddc23622f7ca1244b",
+  "before_sha256": "8c9e87b5e6071117b71343a2f018b5ec00f771a7a6ac59ca8e2b10ef2109ed6a",
+  "after_sha256": "2240b26c8ee2bad1c46477f4bffd0a09fcbd5fd4a5188d82452a5d17f96e556f",
+  "known_keys": 27,
+  "baseline_preserved": true,
+  "jobs_preserved": true,
+  "attempts_reset": false,
+  "timer": "disabled/inactive",
+  "at": "2026-11-11T17:31:57+08:00"
+}

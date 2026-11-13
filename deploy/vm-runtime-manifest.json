@@ -803,7 +803,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-native-adapter.py",
-      "sha256": "c7d2f802294781a3dd163782440fb3dca1e0d68f23d2e03306bdb8a3c72c4e61"
+      "sha256": "dab6d4a1c8399924b9dfb01b7f367bc3ec45c928233c5d1045b5480d225adeb9"
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
@@ -815,7 +815,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
-      "sha256": "59938870dd3c349a7edb7a048a86b558668d888eed087000465882b48583c9d1"
+      "sha256": "633d687c99b7b63460d26b50bf72e466e7ca5fc8b92e9b0690e74a17bb74bcbe"
     },
     {
       "path": "podcast/tools/lib/editorial-intake.mjs",

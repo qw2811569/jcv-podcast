@@ -6,7 +6,8 @@ from pathlib import Path
 
 DEFAULT_PAGE_LIMIT = 100
 SCAN_LIMITS = (100, 200, 400, 800, 1600)
-ALLOWED = {'google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch'}
+REQUIRED = {'google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch'}
+ALLOWED = REQUIRED | {'google_drive.search'}
 INCOMPLETE_FLAGS = ('incomplete', 'incompleteSearch', 'partial', 'truncated')
 FLAGS = ('has_more', 'hasMore', 'next_page_token', 'nextPageToken', 'next_cursor', 'nextCursor') + INCOMPLETE_FLAGS
 
@@ -57,7 +58,7 @@ def app_server():
     source = Path(__file__).parent / 'drive-session/readonly-apps-client.py'
     spec = importlib.util.spec_from_file_location('readonly_apps_client', source)
     module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-    return module.AppServer()
+    return module.AppServer(apps_only=True)
 
 
 class NativeDrive:
@@ -72,7 +73,7 @@ class NativeDrive:
                 for tool in values.values() if isinstance(values, dict) else values:
                     if isinstance(tool, dict) and tool.get('name') in ALLOWED:
                         self.tools[tool['name']] = tool
-            if set(self.tools) != ALLOWED: raise ValueError('READONLY_TOOLS_UNAVAILABLE')
+            if not REQUIRED <= set(self.tools): raise ValueError('READONLY_TOOLS_UNAVAILABLE')
             schema = self.tools['google_drive.list_folder'].get('inputSchema', self.tools['google_drive.list_folder'].get('input_schema', {}))
             props = schema.get('properties', {})
             top = props.get('top_k', {})
@@ -110,6 +111,67 @@ class NativeDrive:
 
     def metadata(self, ident):
         return self.tool('google_drive.get_file_metadata', {'fileId': ident})
+
+    def search_listing(self, ident, prefixes=(), names=()):
+        """Read only matching documents, following the provider's opaque cursors.
+
+        Unlike list_folder, the explicit document search contract is paginated:
+        a missing provider cursor marks its terminal page, including a full one.
+        Validate that contract before using it; never invent a continuation.
+        No modification-time cutoff: old or delayed requests remain discoverable.
+        """
+        if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident):
+            raise ValueError('INVALID_FOLDER_ID')
+        if not prefixes and not names: raise ValueError('SEARCH_FILTER_REQUIRED')
+        if any(not isinstance(s, str) or not re.fullmatch(r'[A-Za-z0-9_.-]+', s) for s in (*prefixes, *names)):
+            raise ValueError('INVALID_SEARCH_NAME')
+        tool = self.tools.get('google_drive.search', {})
+        props = tool.get('inputSchema', tool.get('input_schema', {})).get('properties', {})
+        item_types = props.get('item_type', {}).get('anyOf', [])
+        cursor_types = props.get('page_token', {}).get('anyOf', [])
+        if (props.get('topn', {}).get('type') != 'integer'
+                or props.get('best_effort_fetch', {}).get('type') != 'boolean'
+                or props.get('special_filter_query_str', {}).get('type') != 'string'
+                or not any('document' in t.get('enum', []) for t in item_types)
+                or {t.get('type') for t in cursor_types} != {'string', 'null'}):
+            raise ValueError('SEARCH_SCHEMA_UNVERIFIED')
+        conditions = ["name contains '"+s+"'" for s in prefixes] + ["name = '"+s+"'" for s in names]
+        query = "'"+ident+"' in parents and trashed = false and ("+' or '.join(conditions)+')'
+        rows, ids, cursors, scans = [], set(), set(), []
+        cursor = None
+        for _ in range(64):
+            args = {'item_type': 'document', 'topn': DEFAULT_PAGE_LIMIT, 'best_effort_fetch': False,
+                    'special_filter_query_str': query}
+            if cursor is not None: args['page_token'] = cursor
+            value = self.tool('google_drive.search', args)
+            page = value.get('results')
+            if not isinstance(page, list) or any(not isinstance(r, dict) for r in page):
+                raise ValueError('SEARCH_INVALID_ROWS')
+            if any(value.get(flag) for flag in INCOMPLETE_FLAGS): raise ValueError('LIST_INCOMPLETE')
+            if 'complete' in value and value['complete'] is not True: raise ValueError('LIST_INCOMPLETE')
+            token = value.get('next_page_token')
+            if token is not None and (not isinstance(token, str) or not token):
+                raise ValueError('SEARCH_INVALID_CURSOR')
+            if any(value.get(flag) for flag in FLAGS if flag != 'next_page_token' and flag not in INCOMPLETE_FLAGS):
+                raise ValueError('SEARCH_UNKNOWN_CONTINUATION')
+            for row in page:
+                key = row.get('id')
+                if not isinstance(key, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', key) or key in ids:
+                    raise ValueError('SEARCH_INVALID_OR_DUPLICATE_IDS')
+                title = row.get('title')
+                if (not isinstance(title, str) or not isinstance(row.get('mime_type'), str)
+                        or ident not in (row.get('parent_ids') or [])):
+                    raise ValueError('SEARCH_METADATA_FILTER_DRIFT')
+                ids.add(key)
+            # Drive contains is a superset, e.g. _old-ANS-... also matches ANS-.
+            # Read every provider page, then retain only the requested names.
+            rows.extend(r for r in page if r['title'] in names or any(r['title'].startswith(p) for p in prefixes))
+            scans.append({'count': len(page), 'has_next': token is not None})
+            if token is None:
+                return {'files': rows, 'next_page_token': None, 'completeness': 'filtered_provider_pages', 'scans': scans}
+            if token in cursors: raise ValueError('SEARCH_CURSOR_NO_PROGRESS')
+            cursors.add(token); cursor = token
+        raise ValueError('SEARCH_PAGE_LIMIT_REACHED')
 
     def raw(self, meta):
         if meta.get('mime_type', '').startswith('application/vnd.google-apps.'):
