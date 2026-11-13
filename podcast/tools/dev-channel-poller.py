@@ -405,7 +405,7 @@ def alert_failure(error, key):
     return subprocess.run(command, capture_output=True, timeout=20).returncode
 
 
-def poll_health(root, error=None, *, job_key=None, immediate=False, note=None, alert=None):
+def poll_health(root, error=None, *, job_key=None, immediate=False, additional_faults=(), note=None, alert=None):
     note = note or append_note; alert = alert or alert_failure
     path = root/'poll-health.json'
     health = load(path) if path.exists() else {'consecutive_failures': 0, 'alerted_errors': [], 'alert_attempts': []}
@@ -426,15 +426,19 @@ def poll_health(root, error=None, *, job_key=None, immediate=False, note=None, a
         health.update(consecutive_failures=health['consecutive_failures']+1, last_error=detail, failed_at=now())
         if state is not None:
             state['last_error'] = detail; save(root/'state.json', state)
-        if (health['consecutive_failures'] >= 3 or immediate) and detail not in health['alerted_errors']:
-            attempt = {'at': now(), 'error': detail, 'job_key': job_key, 'exit_code': None}
-            health['alerted_errors'].append(detail); health['alert_attempts'].append(attempt)
+        faults = [{'error': detail, 'job_key': job_key, 'immediate': immediate}, *additional_faults]
+        for fault in faults:
+            current, key = fault['error'], fault['job_key']
+            if not (health['consecutive_failures'] >= 3 or fault['immediate']) or current in health['alerted_errors']:
+                continue
+            attempt = {'at': now(), 'error': current, 'job_key': key, 'exit_code': None}
+            health['alerted_errors'].append(current); health['alert_attempts'].append(attempt)
             # Durable intent precedes external notification. An uncertain CLI outcome
             # is retained, never blindly repeated and turned into a notification storm.
             save(path, health)
-            try: note(now()+' WARNING dev-channel last_error='+detail+' job='+(job_key or 'unknown'))
+            try: note(now()+' WARNING dev-channel last_error='+current+' job='+(key or 'unknown'))
             except Exception as failure: attempt['note_error'] = type(failure).__name__
-            try: attempt['exit_code'] = alert(detail, job_key)
+            try: attempt['exit_code'] = alert(current, key)
             except Exception as failure: attempt['alert_error'] = type(failure).__name__
         save(path, health)
         return heartbeat(None, state or {'last_error': detail}, root, publish=False)
@@ -466,11 +470,15 @@ def poll_once(root, runner, initialize=False, dry_run=False, *, factory=None, ch
             poll_health(root, error, note=note, alert=alert)
             raise
         state = load(root/'state.json')
-        failed = next((j for j in state['jobs'].values() if j['phase'] == 'failed'), None)
+        failed = sorted((j for j in state['jobs'].values() if j['phase'] == 'failed'),
+            key=lambda job: not job.get('automatic_retry_exhausted', False))
         if failed:
-            exhausted = failed.get('automatic_retry_exhausted', False)
-            fault = failed['key']+(': AUTO_RECOVERY_LIMIT_REACHED' if exhausted else ': WORKER_FAILED_OR_ANS_MISSING')
-            poll_health(root, fault, job_key=failed['key'], immediate=exhausted, note=note, alert=alert)
+            faults = [{'error': job['key']+(': AUTO_RECOVERY_LIMIT_REACHED' if job.get('automatic_retry_exhausted')
+                        else ': WORKER_FAILED_OR_ANS_MISSING'), 'job_key': job['key'],
+                       'immediate': bool(job.get('automatic_retry_exhausted'))} for job in failed]
+            # One failed tick, with every unresolved job checked independently.
+            poll_health(root, faults[0]['error'], job_key=faults[0]['job_key'], immediate=faults[0]['immediate'],
+                additional_faults=faults[1:], note=note, alert=alert)
             raise ValueError('WORKER_FAILURE_UNRESOLVED')
         return poll_health(root, note=note, alert=alert)
 

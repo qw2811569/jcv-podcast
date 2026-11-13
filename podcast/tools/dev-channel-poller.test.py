@@ -259,6 +259,22 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'RECOVERY_JOB_ID_INVALID'):self.tick(model_writes=True)
         self.assertEqual((other/'keep').read_bytes(),b'other owner')
         self.assertEqual(len(self.runner.calls),1)
+
+    def test_old_failed_job_cannot_mask_new_exhausted_job_or_inflate_tick_count(self):
+        self.tick(initialize=True,model_writes=True)
+        state=self.state();state['jobs']={
+            'older':{'id':'older','key':'20261113-older','phase':'failed'},
+            'newer':{'id':'newer','key':'20261113-newer','phase':'failed','automatic_retry_exhausted':True}}
+        m.save(self.root/'state.json',state);alerts=[];notes=[]
+        for i in range(5):
+            with self.assertRaisesRegex(ValueError,'WORKER_FAILURE_UNRESOLVED'):
+                m.poll_once(self.root,self.runner,factory=lambda:self.drive,check=lambda:None,note=notes.append,
+                    alert=lambda error,key:alerts.append((error,key)) or 0)
+            self.assertEqual(m.load(self.root/'poll-health.json')['consecutive_failures'],i+1)
+            self.assertIn('20261113-newer',[key for _,key in alerts])
+            self.assertEqual(len(alerts),1 if i<2 else 2)
+        self.assertEqual({key for _,key in alerts},{'20261113-older','20261113-newer'})
+        self.assertEqual(len(notes),2)
     def test_transport_diagnostic_keeps_safe_code_without_leaking_messages(self):
         self.assertEqual(m.error_detail(RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')),
                          'RuntimeError: BOUNDED_RPC_METADATA_DEADLINE')
