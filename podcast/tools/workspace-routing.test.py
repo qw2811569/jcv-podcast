@@ -3,6 +3,8 @@
 import importlib.util
 import json
 import os
+import re
+import shlex
 from pathlib import Path
 import subprocess
 import tempfile
@@ -16,6 +18,28 @@ spec.loader.exec_module(mirror)
 
 
 class WorkspaceRoutingTest(unittest.TestCase):
+    def test_clean_service_environment_preserves_explicit_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            workspace=Path(temp)/'external workspace'
+            env_file=Path(temp)/'fixture.env'
+            values={'PODCAST_WORKSPACE_ROOT':str(workspace),'PODCAST_ENV_FILE':str(env_file)}
+            for name in ('drive-feed','blocked-data-mirror'):
+                with self.subTest(service=name):
+                    source=(ROOT/f'deploy/systemd-user/jcv-podcast-{name}.service').read_text()
+                    start=next(line.split('=',1)[1] for line in source.splitlines() if line.startswith('ExecStart='))
+                    command=[re.sub(r'\$\{([A-Z_]+)\}',lambda m:values.get(m[1],''),arg)
+                             for arg in shlex.split(start.replace('@SOURCE_ROOT@',str(ROOT)).replace('%h',temp))]
+                    python=command.index('/usr/bin/python3')
+                    code="""import importlib.util,json,os,sys
+from pathlib import Path
+spec=importlib.util.spec_from_file_location('roots',Path(sys.argv[1])/'tools/lib/workspace_roots.py')
+roots=importlib.util.module_from_spec(spec);spec.loader.exec_module(roots)
+print(json.dumps({'workspace':str(roots.resolve_workspace_root(Path(sys.argv[1]))),'envFile':os.environ.get('PODCAST_ENV_FILE')}))
+"""
+                    result=subprocess.run(command[:python+1]+['-B','-c',code,str(ROOT/'podcast')],env={**os.environ,**values},capture_output=True,text=True)
+                    self.assertEqual(result.returncode,0,result.stderr)
+                    self.assertEqual(json.loads(result.stdout),{'workspace':str(workspace),'envFile':str(env_file)})
+
     def test_python_matches_existing_node_workspace_configuration(self):
         helper = ROOT/'podcast/tools/lib/workspace_roots.py'
         spec = importlib.util.spec_from_file_location('workspace_roots', helper)
