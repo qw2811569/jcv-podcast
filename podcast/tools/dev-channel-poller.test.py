@@ -89,6 +89,24 @@ class Tests(unittest.TestCase):
         self.assertIn('20261111-new',notes[0])
         self.assertEqual(m.load(self.root/'poll-health.json')['alert_attempts'][-1]['exit_code'],1)
 
+    def test_detached_alert_gets_real_managed_terminal_context_without_a_model(self):
+        with patch.dict(m.os.environ,{},clear=True), \
+                patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([],0)) as run:
+            self.assertEqual(m.alert_failure('ValueError: LIST_INCOMPLETE','20261111-new'),0)
+            args=run.call_args.args[0]
+            self.assertEqual(args[0],'/home/chenkuichen/.local/bin/hc')
+            self.assertIn('--no-parent',args);self.assertIn('--no-notify',args)
+            inner=args[args.index('--')+1:]
+            self.assertEqual(inner[:2],[m.HERDR,'alert'])
+            self.assertIn('job=20261111-new',inner[-1])
+            self.assertNotIn('codex',args);self.assertNotIn('claude',args)
+
+    def test_interactive_alert_keeps_its_existing_terminal_context(self):
+        with patch.dict(m.os.environ,{'HC_TERMINAL_ID':'test-context'}), \
+                patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([],0)) as run:
+            m.alert_failure('ValueError: LIST_INCOMPLETE','20261111-new')
+            self.assertEqual(run.call_args.args[0][0],m.HERDR)
+
     def test_stalled_running_recovers_twice_keeps_all_attempts_then_stops(self):
         self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
         self.drive.answers['ACK-20261111-new.md']=self.state()['jobs']['new']['ack'].encode()

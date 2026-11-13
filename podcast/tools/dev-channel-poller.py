@@ -395,8 +395,14 @@ def append_note(text):
 
 
 def alert_failure(error, key):
-    return subprocess.run([HERDR, 'alert', 'dev-channel 收件失敗', '--body',
-        'last_error='+error+'; job='+(key or 'unknown')], capture_output=True, timeout=20).returncode
+    command = [HERDR, 'alert', 'dev-channel 收件失敗', '--body',
+        'last_error='+error+'; job='+(key or 'unknown')]
+    if not os.environ.get('HC_TERMINAL_ID'):
+        # env -i systemd ticks have no Herdr caller context. Let Core create a
+        # short-lived program terminal, never borrow a stale agent ID or start AI.
+        command = ['/home/chenkuichen/.local/bin/hc', 'run', '--no-parent', '--no-notify',
+            '--cwd', str(ROOT), '--label', 'herdr.role=monitor', '--', *command]
+    return subprocess.run(command, capture_output=True, timeout=20).returncode
 
 
 def poll_health(root, error=None, *, job_key=None, immediate=False, note=None, alert=None):

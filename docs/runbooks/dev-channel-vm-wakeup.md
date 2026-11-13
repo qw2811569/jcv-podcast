@@ -62,7 +62,7 @@ systemctl --user list-units 'jcv-podcast-vm-wakeup-job-*'
 
 收件與回覆改用 google_drive.search 的 parent＋名稱條件及顯式 document 分頁，原樣傳回 provider cursor；不設修改時間截止，因此舊日期新放入的單也不會被漏掉。完整末頁剛好 100 筆可依已驗的分頁契約結束；未知 schema、重複 ID／cursor、不完整旗標或超過 64 頁仍失敗。contains 會包含 `_old-ANS-...`，所以讀完全部分頁後再按真正前綴篩選。JSON 不在 document search 中；heartbeat 固定核原 ID 的名稱、MIME、parent 與原 bytes，不列整個根目錄，也不新建替代檔。
 
-poll_once 包住環境 preflight、Drive 建連、掃描與關閉，故建連失敗也會更新本機 last_error。poll-health.json 保留連續失敗次數與告警結果：第三輪同一事故寫一行 WARNING 到 session-coordination.md 並呼叫 herdr-task alert；同一 error 到恢復前只嘗試告警一次。不同錯誤可各告警一次。CLI 結果未知／失敗保留 exit_code 或錯誤類別，不盲目重送。完整掃描與 worker 對帳恢復、且沒有未解 failed job 後，自動留 recovery_history／原 state bytes／state_before_sha256，再清 last_error；先前發過 WARNING 才補一行 RECOVERED，短暫一、兩輪失敗不洗版。
+poll_once 包住環境 preflight、Drive 建連、掃描與關閉，故建連失敗也會更新本機 last_error。poll-health.json 保留連續失敗次數與告警結果：第三輪同一事故寫一行 WARNING 到 session-coordination.md 並呼叫 herdr-task alert；同一 error 到恢復前只嘗試告警一次。不同錯誤可各告警一次。timer 的 env -i 沒有 HC_TERMINAL_ID，因此經 hc run --no-parent --no-notify 建立短命程式終端後執行 alert；Core 給真實 caller context，不借用舊 agent ID、不啟動模型、不改 unit。CLI 結果未知／失敗保留 exit_code 或錯誤類別，不盲目重送。完整掃描與 worker 對帳恢復、且沒有未解 failed job 後，自動留 recovery_history／原 state bytes／state_before_sha256，再清 last_error；先前發過 WARNING 才補一行 RECOVERED，短暫一、兩輪失敗不洗版。
 
 running 單只有在原生 unit inactive／failed、MainPID=0、cgroup 無程序，且 worker.lock 可取得時才可復原。鎖內重新讀完整 answers；若已出現 ANS，停止重派。已有 ACK 必須再核原 bytes。復原先備份 state，持久保存重試額度與 recovering intent，才把整個舊 jobs/<id> 目錄原子移到 recovery/<id>/automatic-N；ACK／舊 log／result 全保留，沒有刪鎖、清 baseline 或重設已用額度。中途斷掉沿同一 intent 完成，不另扣一次。每單最多兩次自動重跑，額度同時核 job 與 recovery_history；未知舊次數拒絕推定為零。用完就 failed 並立即告警，不再派該單。已 failed 或 launching 結果未知的單不擅自改回 queued；已有 ANS 而結果不明也保留阻點，不冒稱交付。
 
