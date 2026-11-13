@@ -1,5 +1,6 @@
 # P3 fast CI: dedicated VM by default after hosted minutes are exhausted.
-# Set repo variable CI_HOSTED_AVAILABLE=true to use hosted minutes again.
+# CI_HOSTED_AVAILABLE=true or dispatch force_hosted uses GitHub hosted runners.
+# Fork PRs always use hosted runners; trusted events retain the VM default.
 # Full runtime tests remain the existing local gate.
 name: podcast-ci
 
@@ -40,6 +41,11 @@ on:
       - 'package-lock.json'
       - '.github/workflows/podcast-ci.yml'
   workflow_dispatch:
+    inputs:
+      force_hosted:
+        description: Run on GitHub hosted runners without changing repository variables
+        type: boolean
+        default: false
 
 concurrency:
   group: podcast-ci-${{ github.ref }}
@@ -50,7 +56,7 @@ permissions:
 
 jobs:
   fast:
-    runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
+    runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
@@ -84,6 +90,9 @@ jobs:
           python3 podcast/tools/verify-drive-binary.test.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
         if: ${{ !cancelled() }}
+      - name: Install Chromium OS dependencies on disposable hosted runner
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' }}
+        run: npx --no-install playwright install-deps chromium
       - name: Install Chromium for the real browser regressions
         if: ${{ !cancelled() }}
         run: npx --no-install playwright install chromium
@@ -150,7 +159,7 @@ jobs:
   app-python313:
     needs: fast
     if: ${{ !cancelled() }}
-    runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
+    runs-on: ${{ (vars.CI_HOSTED_AVAILABLE == 'true' || inputs.force_hosted || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
