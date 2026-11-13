@@ -51,7 +51,8 @@ for(const row of cases){
  assert.equal(evaluate(expressions.fast_if,row.context),row.expected_fast);
  assert.equal(evaluate(expressions.fast_name,row.context),row.expected_name);
  assert.equal(evaluate(expressions.app_if,row.context),row.expected_heavy);
- assert.equal(evaluate(expressions.cancel,row.context),row.context.github.event_name!=='push');
+ const metadata=row.context.github.event_name==='pull_request_review'||['labeled','unlabeled','ready_for_review','converted_to_draft'].includes(row.context.github.event.action);
+ assert.equal(evaluate(expressions.cancel,row.context),row.context.github.event_name!=='push'&&!metadata);
 }
 const pr=structuredClone(cases.find(x=>x.context.github.event_name==='pull_request').context);
 const review=structuredClone(pr);review.github.event_name='pull_request_review';review.github.ref='refs/heads/main';
