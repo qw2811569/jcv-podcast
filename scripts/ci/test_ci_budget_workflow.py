@@ -22,7 +22,7 @@ class BudgetWorkflow(unittest.TestCase):
         cases = []
         for event, action in [('push', ''), ('workflow_dispatch', ''), ('pull_request', 'opened'),
                               ('pull_request', 'synchronize'), ('pull_request', 'labeled'),
-                              ('pull_request', 'unlabeled'), ('pull_request', 'ready_for_review'),
+                              ('pull_request', 'unlabeled'), ('pull_request', 'ready_for_review'), ('pull_request', 'converted_to_draft'),
                               ('pull_request_review', 'submitted')]:
             for draft in [False, True]:
                 for labelled in [False, True]:
@@ -41,7 +41,7 @@ class BudgetWorkflow(unittest.TestCase):
                                 payload['pull_request'] = {}  # Missing GitHub properties evaluate to an empty value.
                             cases.append({'context': ctx, 'expected_heavy': decision['run_heavy'],
                                           'expected_fast': event != 'pull_request_review' or approved,
-                                          'expected_name': 'merge-syntax' if event == 'pull_request_review' or action in ['labeled', 'unlabeled', 'ready_for_review'] else 'fast'})
+                                          'expected_name': 'merge-syntax' if event == 'pull_request_review' or action in ['labeled', 'unlabeled', 'ready_for_review', 'converted_to_draft'] else 'fast'})
         script = r"""
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {expressions,group,cases}=JSON.parse(fs.readFileSync(0,'utf8'));
@@ -54,10 +54,14 @@ for(const row of cases){
  assert.equal(evaluate(expressions.cancel,row.context),row.context.github.event_name!=='push');
 }
 const pr=structuredClone(cases.find(x=>x.context.github.event_name==='pull_request').context);
-const review=structuredClone(pr);review.github.event_name='pull_request_review';review.github.ref='refs/heads/main';
+const review=structuredClone(pr);review.github.event_name='pull_request_review';review.github.event.action='submitted';review.github.ref='refs/heads/main';
 assert.notEqual(key(pr),key(review),'metadata must never replace a full PR fast, running or pending');
 const label=structuredClone(pr);label.github.event.action='labeled';
-assert.equal(key(label),key(review),'label and review share only the metadata queue');
+for (const action of ['labeled','unlabeled','ready_for_review','converted_to_draft']) {
+ label.github.event.action=action;
+ assert.equal(key(label),key(review),'all metadata shares only the metadata queue');
+ assert.notEqual(key(label),key(pr),'metadata cannot replace a pending full fast');
+}
 // Reproduce review finding: A cancels, B is pending full, then C metadata arrives.
 const pending=new Map([[key(pr),{id:'B',kind:'full-fast'}]]);
 pending.set(key(review),{id:'C',kind:'merge-syntax'});
