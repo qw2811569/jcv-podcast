@@ -427,6 +427,13 @@ def poll_health(root, error=None, *, job_key=None, immediate=False, additional_f
         if state is not None:
             state['last_error'] = detail; save(root/'state.json', state)
         faults = [{'error': detail, 'job_key': job_key, 'immediate': immediate}, *additional_faults]
+        # A later exception must not hide a failure already persisted by tick.
+        # This also covers preflight/transport/close failures before reconciliation.
+        if state is not None:
+            faults.extend({'error': job['key']+(': AUTO_RECOVERY_LIMIT_REACHED' if job.get('automatic_retry_exhausted')
+                              else ': WORKER_FAILED_OR_ANS_MISSING'), 'job_key': job['key'],
+                           'immediate': bool(job.get('automatic_retry_exhausted'))}
+                for job in state['jobs'].values() if job.get('phase') == 'failed')
         for fault in faults:
             current, key = fault['error'], fault['job_key']
             if not (health['consecutive_failures'] >= 3 or fault['immediate']) or current in health['alerted_errors']:

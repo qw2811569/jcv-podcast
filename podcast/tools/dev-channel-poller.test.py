@@ -275,6 +275,42 @@ class Tests(unittest.TestCase):
             self.assertEqual(len(alerts),1 if i<2 else 2)
         self.assertEqual({key for _,key in alerts},{'20261113-older','20261113-newer'})
         self.assertEqual(len(notes),2)
+
+    def test_exhausted_job_alert_survives_next_launch_failure_and_unknown_outcome(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        self.drive.answers['ACK-20261111-new.md']=self.state()['jobs']['new']['ack'].encode()
+        self.runner.active='inactive'
+        for attempt in (1,2):
+            (self.root/'jobs/new/started.json').write_text('{"attempt":'+str(attempt)+'}')
+            self.tick(model_writes=True)
+        self.drive.requests+=[row('next','20261113-next')];self.runner.fail=True
+        alerts=[];notes=[]
+        for i in range(5):
+            with self.assertRaisesRegex(ValueError,'LAUNCH_UNKNOWN' if i==0 else 'WORKER_OUTCOME_UNKNOWN'):
+                m.poll_once(self.root,self.runner,factory=lambda:self.drive,check=lambda:None,note=notes.append,
+                    alert=lambda error,key:alerts.append((error,key)) or 0)
+            self.assertEqual(m.load(self.root/'poll-health.json')['consecutive_failures'],i+1)
+            exhausted=[error for error,key in alerts if key=='20261111-new']
+            self.assertEqual(exhausted,['20261111-new: AUTO_RECOVERY_LIMIT_REACHED'])
+        self.assertTrue(self.state()['jobs']['new']['automatic_retry_exhausted'])
+        self.assertEqual(self.state()['jobs']['next']['phase'],'launching')
+        self.assertEqual(len(self.runner.calls),4)  # Three bounded attempts, one uncertain next launch.
+        self.assertEqual(len(alerts),2)
+        self.assertEqual(sum('AUTO_RECOVERY_LIMIT_REACHED' in note for note in notes),1)
+
+    def test_preflight_and_transport_failures_cannot_hide_persisted_exhausted_jobs(self):
+        self.tick(initialize=True,model_writes=True);alerts=[]
+        def fail():raise ValueError('UNAVAILABLE')
+        for stage in ('preflight','transport'):
+            state=self.state();state['jobs'][stage]={'id':stage,'key':stage,'phase':'failed',
+                'automatic_retry_exhausted':True};m.save(self.root/'state.json',state)
+            with self.assertRaisesRegex(ValueError,'UNAVAILABLE'):
+                m.poll_once(self.root,self.runner,factory=fail if stage=='transport' else lambda:self.drive,
+                    check=fail if stage=='preflight' else lambda:None,note=lambda text:None,
+                    alert=lambda error,key:alerts.append((error,key)) or 0)
+            self.assertIn((stage+': AUTO_RECOVERY_LIMIT_REACHED',stage),alerts)
+        self.assertEqual(len(alerts),2)
+
     def test_transport_diagnostic_keeps_safe_code_without_leaking_messages(self):
         self.assertEqual(m.error_detail(RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')),
                          'RuntimeError: BOUNDED_RPC_METADATA_DEADLINE')
