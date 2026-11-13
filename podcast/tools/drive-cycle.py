@@ -245,6 +245,8 @@ def verify_upload_events(ready, delivered, final):
     selected = {row['file_name'] for row in ready['method_plan']['methods']} if 'method_plan' in ready else None
     methods = [row for row in final.get('method_candidates', [])
                if selected is None or row['file_name'] in selected]
+    # Only roots present in this validated run may be inspected; this grants no mutation rights.
+    metadata_roots = {row['folder_id'] for row in final['files'] + final.get('method_candidates', [])}
     rows = final['files'] + methods + card_rows
     witnesses = delivered['verified_files'] + delivered['verified_methods'] + card_witnesses
     expected = {}
@@ -293,7 +295,10 @@ def verify_upload_events(ready, delivered, final):
             if not isinstance(value, dict) or value.get('id') != args.get('fileId'):
                 raise ValueError('EVENT_METADATA_ID_MISMATCH')
             ident = args['fileId']
-            if ident in card_folders:
+            if ident in metadata_roots:
+                if set(args) != {'fileId'} or value.get('mime_type') != FOLDER_MIME:
+                    raise ValueError('EVENT_ROOT_FOLDER_METADATA_MISMATCH')
+            elif ident in card_folders:
                 row = card_folders[ident]
                 same = [x for x in listings.get(row['parent_id'], []) if (x.get('name') or x.get('title')) == row['name']]
                 if row['parent_id'] not in {INBOX_FOLDER, *verified_folders} or len(same) != 1 or same[0].get('id') != ident \
