@@ -38,6 +38,14 @@
       "sha256": "f3f63a50d707a138b140122d24a9338309453b1665a8630ce32fb657a6d1e455"
     },
     {
+      "path": "deploy/systemd-user-formal/jcv-podcast-postrecord.service",
+      "sha256": "9b19d1b8a2b2a05c782d0cf5e2f1b77ae62cedf808abd64f73f2d89e8189a25a"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-postrecord.timer",
+      "sha256": "0ebe86606f2f04492ab49a556cb92aeac8d75c9b00d5b1b0f322b1eda2deb288"
+    },
+    {
       "path": "deploy/systemd-user-formal/jcv-podcast-recording-preflight.timer",
       "sha256": "bf51ce2aa1d0ed17b5c24b8e2d9657346b0e73660f91cea846f7dab0436670a8"
     },
@@ -87,7 +95,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "0f11e9ee358e5c3f538818170361943489e88771b120ac964469d2d8d8753381"
+      "sha256": "7eb6f024aedb40379a11e42ef9dfa8e26c31539a53be679215b409b2bda51772"
     },
     {
       "path": "podcast/EPISODE-PLAYBOOK.md",
@@ -215,7 +223,7 @@
     },
     {
       "path": "podcast/tools/asr-fixes.json",
-      "sha256": "0e7786371332f20088c50af90f06064443bf7c6916bbd843893ab972ad87d40b"
+      "sha256": "f9837b11192bbbd049b7f3be4f2f46faae0412cf47b83c50d36f7741e1cc9eee"
     },
     {
       "path": "podcast/tools/audience-brief.template.json",
@@ -279,7 +287,7 @@
     },
     {
       "path": "podcast/tools/build-transcript.mjs",
-      "sha256": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931"
+      "sha256": "450a013688215c55e61b40bfa9bd5763c9752eed489affa177d2f42831490781"
     },
     {
       "path": "podcast/tools/build-weekly-taiwan-watch.mjs",
@@ -607,7 +615,7 @@
     },
     {
       "path": "podcast/tools/episode-types.json",
-      "sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150"
+      "sha256": "2d62315ce7f2f676133b52d92c5a5eada2efdf014b44e477af038df569516a81"
     },
     {
       "path": "podcast/tools/error-review-config.json",
@@ -648,6 +656,10 @@
     {
       "path": "podcast/tools/insight-spine.template.json",
       "sha256": "b4141f56d588430b6fe189364b00d214b974a834987a613b38387815debca4b0"
+    },
+    {
+      "path": "podcast/tools/kuishu-prompt.txt",
+      "sha256": "25d1ebcce9002f3a519b59db2651b1e6372bbe0fd6c7d788eceedda5817a40ad"
     },
     {
       "path": "podcast/tools/lane-health-watch.mjs",
@@ -791,19 +803,19 @@
     },
     {
       "path": "podcast/tools/lib/drive-native-adapter.py",
-      "sha256": "eff662002f1327cf0b6762ac03accbc7262b5479517aecf8e7bfdaba6cd18312"
+      "sha256": "dab6d4a1c8399924b9dfb01b7f367bc3ec45c928233c5d1045b5480d225adeb9"
     },
     {
       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
-      "sha256": "7f1675052990a86def462d2a55f266c375d14725e2350337dfc77082c63afa21"
+      "sha256": "18dec313ea247d764a12048c900dff9570902fae6777f4b61bada976572e9d76"
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "23b3b2f175718e6174652f104c63eeb036425224410c075551c79ddaf6223ce2"
+      "sha256": "994cf591ac984f931747f87e400f7917ee5c0572a30885cba0b4ab83e4d8f7af"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",
-      "sha256": "59938870dd3c349a7edb7a048a86b558668d888eed087000465882b48583c9d1"
+      "sha256": "633d687c99b7b63460d26b50bf72e466e7ca5fc8b92e9b0690e74a17bb74bcbe"
     },
     {
       "path": "podcast/tools/lib/editorial-intake.mjs",
@@ -835,7 +847,7 @@
     },
     {
       "path": "podcast/tools/lib/episode-contract.mjs",
-      "sha256": "e7c38dc10affa9485b7163544db7d498a29b68e83fd1251e3bf3dea64f782e55"
+      "sha256": "8b8b5ed62830658766a6b817742c3d1ff6f0a2da682abcd8b7a06764f071209a"
     },
     {
       "path": "podcast/tools/lib/evaluation-plan.mjs",
@@ -935,11 +947,11 @@
     },
     {
       "path": "podcast/tools/lib/instagram-publication.mjs",
-      "sha256": "3a237e25152566a27fe1b384fd49442ec33a8c7185f6924b93373fefebfdcd0d"
+      "sha256": "2656fd022bdc8aa5d9f777dd74ff86c0ac2026d710af907eaf109551d7d87ed7"
     },
     {
       "path": "podcast/tools/lib/lane-health-watch.mjs",
-      "sha256": "2437c6643585c9903e9a3b5d3a6002849145e9cf99171cb7c8265787232f5aa8"
+      "sha256": "a671a122dc472eb88095a093ae2594cbb5d8191951360ebdca6de93c64815e46"
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",
@@ -1419,7 +1431,7 @@
     },
     {
       "path": "podcast/tools/podcast-recording-preflight.mjs",
-      "sha256": "b01b8fef1c4a09e5b673842c31a8530f007deb3cf1c19c3cf87f5a92a9e2b0ac"
+      "sha256": "35645c6eb58c6d879b07b2392448575c9fc109e40840906a3e4ac434593fd2da"
     },
     {
       "path": "podcast/tools/podcast-release-trigger.sh",
@@ -1428,6 +1440,10 @@
     {
       "path": "podcast/tools/post-close-trigger.sh",
       "sha256": "1a80371df155eec002939e7b44beca88f646517c8e2379d330d88d386d4d6528"
+    },
+    {
+      "path": "podcast/tools/postrecord-boundary.mjs",
+      "sha256": "1e34be2e911c285aa5d5255b0f4599e9ce142c01662296d8fcd5f1f0e587295e"
     },
     {
       "path": "podcast/tools/preflight-new-call.mjs",
@@ -1602,6 +1618,10 @@
       "sha256": "92ed3aafef88ca771b5e6ecce7cb6052a3348a3821e40c530445cd14a5779416"
     },
     {
+      "path": "podcast/tools/run-postrecord-transcript.py",
+      "sha256": "f37cebecc685179e3da729707be7acf3dab9303d30d21fae804b29b962c48d9e"
+    },
+    {
       "path": "podcast/tools/run-research-mainline-job.mjs",
       "sha256": "0bffe32802b59ca6833e0d5a5dfc0b1097fc2890b1b6319d72e9ec0bafa48790"
     },
@@ -1695,7 +1715,7 @@
     },
     {
       "path": "podcast/tools/sync-transcript-to-notion.mjs",
-      "sha256": "16a40dd7f22f0456c0e293f201236c54bf4ece9f9de8e8f65b429effdfc95287"
+      "sha256": "fc225ee6d0a7754eb1ae301d3761ec4021a44a07addb7e8fbb9122317198a101"
     },
     {
       "path": "podcast/tools/test_scan_biaotai_holiday.py",
@@ -1832,10 +1852,6 @@
     {
       "path": "podcast/voice-profile-奎叔.md",
       "sha256": "3afedd60e00ebceca0ed9cc026526de03628c2aec8420ed98c6dbd302bdea232"
-    },
-    {
-      "path": "podcast/每週對帳單.html",
-      "sha256": "2e79e19999e946a7c80ef1c2852557e693e094537dad3b2953b7fa931f361882"
     },
     {
       "path": "podcast/產業地圖/build-data.mjs",

@@ -24,6 +24,55 @@
           "note": "持倉動作（無交易 ≤15 秒；只有買進 ≤60 秒；有賣出 3–4 分鐘）"
         }
       ],
+      "fixed_units": [
+        {
+          "id": "market_weekly",
+          "min_body_length": 8,
+          "label": "大盤週報",
+          "heading_any_of": [
+            "大盤週報"
+          ],
+          "paragraph_all_of": []
+        },
+        {
+          "id": "sector_board",
+          "min_body_length": 8,
+          "label": "本週族群榜",
+          "heading_any_of": [
+            "本週族群榜"
+          ],
+          "paragraph_all_of": []
+        },
+        {
+          "id": "tracking_deep_dive",
+          "min_body_length": 8,
+          "label": "追蹤清單深度對帳",
+          "heading_any_of": [
+            "追蹤清單",
+            "追蹤名單"
+          ],
+          "paragraph_all_of": []
+        },
+        {
+          "id": "weekly_scorecard",
+          "min_body_length": 8,
+          "label": "每週對帳單",
+          "heading_any_of": [
+            "每週對帳單"
+          ],
+          "paragraph_all_of": []
+        },
+        {
+          "id": "holdings",
+          "min_body_length": 4,
+          "heading_none_of": ["外資", "投信", "法人"],
+          "label": "持倉",
+          "heading_any_of": [
+            "持倉"
+          ],
+          "paragraph_all_of": []
+        }
+      ],
       "required_artifact_roles": ["draft", "title_and_description", "research", "rundown", "weekly_scorecard", "sector_board", "market_pack"],
       "prohibited_artifact_roles": ["scoring_population", "verdict_set", "friday_carousel"],
       "producer_artifacts": [
@@ -64,6 +113,105 @@
           "role_id": "holdings",
           "heading_lint_any_of": ["持倉"],
           "note": "持倉動作（無交易 ≤15 秒；只有買進 ≤60 秒；有賣出 3–4 分鐘）"
+        }
+      ],
+      "fixed_units": [
+        {
+          "id": "market_weekly",
+          "min_body_length": 8,
+          "label": "大盤週報",
+          "heading_any_of": [
+            "大盤週報"
+          ],
+          "paragraph_all_of": []
+        },
+        {
+          "id": "reveal",
+          "min_body_length": 8,
+          "label": "上週下週族群表態開獎",
+          "heading_any_of": [
+            "開獎"
+          ],
+          "paragraph_all_of": [],
+          "heading_none_of": [
+            "大小事"
+          ]
+        },
+        {
+          "id": "weekly_event_review",
+          "min_body_length": 8,
+          "label": "大小事後來呢",
+          "heading_any_of": [
+            "大小事後來呢",
+            "上週大小事開獎"
+          ],
+          "paragraph_all_of": [
+            [
+              "上(?:禮拜|週).{0,24}(?:問|說|預告)",
+              "法說",
+              "(?:毛利率|營益率|每股|營收)",
+              "[0-9零一二三四五六七八九十兩]+(?:成|趴|塊|%|％)",
+              "(?:站回|結果|沒有|高於|低於|轉為)"
+            ]
+          ],
+          "paragraph_heading_any_of": [
+            "上禮拜五開獎",
+            "上週開獎",
+            "開獎與下週預判"
+          ]
+        },
+        {
+          "id": "weekly_taiwan_watch",
+          "min_body_length": 8,
+          "label": "每週台股大小事",
+          "heading_any_of": [
+            "每週台股大小事"
+          ],
+          "paragraph_all_of": [
+            [
+              "下(?:禮拜|週)第一個要看",
+              "法說",
+              "(?:禮拜|星期|週)[一二三四五六日]",
+              "[0-9零一二三四五六七八九十兩]+(?:成|趴|塊|%|％)"
+            ],
+            [
+              "(?:[一二三四五六七八九十]+月|\\d{1,2}月).{0,12}(?:號|日)",
+              "法說",
+              "(?:公布|財報).*(?:公布|財報)"
+            ]
+          ],
+          "paragraph_heading_any_of": [
+            "下禮拜的排序",
+            "下禮拜我怎麼排",
+            "下週族群表態",
+            "誰先表態",
+            "開獎與下週預判"
+          ]
+        },
+        {
+          "id": "outlook",
+          "min_body_length": 8,
+          "label": "下週族群表態",
+          "heading_any_of": [
+            "下週族群表態",
+            "誰先表態",
+            "下禮拜的排序",
+            "下禮拜我怎麼排"
+          ],
+          "paragraph_all_of": [],
+          "heading_none_of": [
+            "開獎"
+          ]
+        },
+        {
+          "id": "holdings",
+          "min_body_length": 4,
+          "heading_none_of": ["外資", "投信", "法人"],
+          "label": "持倉",
+          "heading_any_of": [
+            "持倉"
+          ],
+          "paragraph_all_of": []
         }
       ],
       "required_artifact_roles": ["draft", "title_and_description", "research", "rundown", "biaotai_scan", "frozen_calls", "friday_carousel", "market_pack", "weekly_taiwan_watch", "weekly_event_review"],

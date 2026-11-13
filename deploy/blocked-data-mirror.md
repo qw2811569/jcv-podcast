@@ -110,3 +110,10 @@ PODCAST_WORKSPACE_ROOT=/PATH/TO/explicit-workspace python3 deploy/prepare-blocke
 ```
 
 prepare只產10檔pin與unit候選，不啟動。核service inactive、保存原unit與runtime state／data-cache SHA清單，systemd verify後替換兩unit、daemon-reload、enable --now **timer**，不啟動service、不seed、不刪runtime。讀回ExecStart的動態content／feed root／workspace／merged pin、enabled／active／next，核既有state及已交10檔前後exact。保留舊pin／unit可回復；自然首跑、2小時、app／手機另驗。
+
+
+## 2026-11-06 候選：融資與兩階段 feed
+
+MI_MARGN／TPEx融資18:10起有界退避至23:40；最後一分鐘容許正常timer秒數誤差，日期／有限非負餘額驗證不放寬。TWSE只驗唯一信用交易統計表，明細表重複欄名不做dict折疊；官方原bytes留存。重試中的pending失敗只記本機state/failures/與state，不寫data-cache、不產attempt meta；沒有其他新檔就不啟動launcher。到期final_failure才沿既有final_failure()寫一份data-cache/<市場>/<原檔名>.meta.json，每日每市場最多一份，只含缺件與前次錯誤（bytes／sha256=null），不傳失敗raw、不交WAKE；已交付就不重傳。上一交易日漏跑結案仍保留原有.deadline.meta.json。成功後停止重抓。同日第二批snapshot未產生時，mirror可保留同slot首批，直到下一自然slot；不借用其他集或舊slot。
+
+通過日期／餘額驗證的融資原bytes與sidecar併入mirror batch，沿現有upload()的launcher＋Drive Apps raw工具送至data-cache/twse/、data-cache/tpex/，逐檔讀回核SHA／bytes／parent／MIME。report.margin_upload具名列DONE／FAILED／NO_NEW_FILES；失敗仍保存report與intent，不以其他原來源的DONE代融資送達、不盲目重送。已驗成功的同份檔案不重傳，沒有新檔不啟動launcher。候選timer只改分支到23:40，未安裝；待既有驗收與部署授權。

@@ -15,10 +15,11 @@ const METHOD_FILES = ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-l
 export const APP_METHOD_FILES = ['app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md']
 export const METHOD_SOURCES = [...METHOD_FILES, ...APP_METHOD_FILES.map(name => 'method/' + name)]
 const fullDate = value => `${value}(${new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'))})`
+const fixedTypes = JSON.parse(fs.readFileSync(new URL('./episode-types.json', import.meta.url)))
 const FIELDS = ['episode', 'air_date', 'slot', 'data_as_of', 'phase']
 export const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
 export function validatePacket(packet) {
-  if (Object.keys(packet).sort().join() !== [...FIELDS].sort().join() || FIELDS.some(key => typeof packet[key] !== 'string' || !packet[key].trim())) throw Error('PACKET_MUST_HAVE_EXACTLY_FIVE_NONEMPTY_FIELDS')
+  if (Object.keys(packet).some(key => ![...FIELDS, 'feed_number'].includes(key)) || (packet.feed_number !== undefined && (packet.slot !== 'fri' || ![1, 2].includes(packet.feed_number))) || FIELDS.some(key => typeof packet[key] !== 'string' || !packet[key].trim())) throw Error('PACKET_MUST_HAVE_EXACTLY_FIVE_NONEMPTY_FIELDS')
   if (!/^ep[1-9]\d*$/.test(packet.episode) || !['wed', 'fri'].includes(packet.slot)) throw Error('PACKET_IDENTITY_INVALID')
   for (const value of [packet.air_date, packet.data_as_of]) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) !== value) throw Error('INVALID_DATE')
@@ -30,7 +31,8 @@ function safeRelative(relative) {
   if (typeof relative !== 'string' || relative.includes('\\') || path.posix.isAbsolute(relative) || relative.split('/').some(x => !x || x === '.' || x === '..')) throw Error('UNSAFE_SOURCE_PATH')
   return relative
 }
-export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPacket, extras = [], methodRoot, deadlineReached = false }) {
+export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPacket, extras = [], methodRoot, deadlineReached = false, feedNumber = 1, previousManifest }) {
+  if (![1, 2].includes(feedNumber)) throw Error('INVALID_FEED_NUMBER')
   const entry = snapshot.registry_entry
   const episode = snapshot.episode
   if (!entry || !/^ep[1-9]\d*$/.test(episode)) throw Error('SNAPSHOT_IDENTITY_INVALID')
@@ -50,7 +52,16 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   const readJson = relative => files.has(relative) ? JSON.parse(files.get(relative)) : null
   const registry = readJson('episode-registry.json')
   if (!registry || JSON.stringify(registry.episodes?.[episode]) !== JSON.stringify(entry) || registry.active_episode !== snapshot.active_episode) throw Error('REGISTRY_RAW_BINDING_MISMATCH')
-  const packet = validatePacket(replayPacket ?? { episode, air_date: entry.air_date, slot: entry.slot_type, data_as_of: dataAsOf, phase: 'writing' })
+  const packet = validatePacket(replayPacket ?? { episode, air_date: entry.air_date, slot: entry.slot_type, data_as_of: dataAsOf, phase: 'writing', ...(entry.slot_type === 'fri' && !dryrun ? { feed_number: feedNumber } : {}) })
+  let previousPacket = null
+  if (feedNumber === 2) {
+    if (packet.slot !== 'fri' || !previousManifest || previousManifest.episode !== episode || previousManifest.feed_number !== 1 || previousManifest.dryrun || !previousManifest.ready) throw Error('FIRST_FEED_MANIFEST_REQUIRED')
+    const row = previousManifest.files.at(-1)
+    const raw = fs.readFileSync(row.local_path)
+    if (!row.publish_last || raw.length !== row.bytes || sha(raw) !== row.sha256) throw Error('FIRST_FEED_PACKET_DRIFT')
+    previousPacket = validatePacket(JSON.parse(raw))
+    if (previousPacket.episode !== packet.episode || previousPacket.air_date !== packet.air_date || previousPacket.slot !== packet.slot || previousPacket.phase !== packet.phase || previousPacket.feed_number !== 1) throw Error('SECOND_FEED_IDENTITY_CHANGED')
+  }
   if (replayPacket && !dryrun) throw Error('REPLAY_ONLY_IN_DRYRUN')
   if (packet.episode !== episode || packet.air_date !== entry.air_date || packet.slot !== entry.slot_type) throw Error('PACKET_REGISTRY_MISMATCH')
   if (!dryrun && packet.phase !== 'writing') throw Error('CURRENT_WRITING_PHASE_REQUIRED')
@@ -116,12 +127,12 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   } else coreGaps.push(`${episode}/cowork/brief.research.json: missing producer brief`)
   if (packet.slot === 'wed') {
     const board = readJson(`${episode}/sector-board.json`)
-    if (!board || board.episode !== episode || board.window?.as_of !== packet.data_as_of) otherGaps.push(`${episode}/sector-board.json: missing/same-period mismatch`)
+    if (!board || !([Number(episode.slice(2)), episode].includes(board.episode)) || board.window?.as_of !== packet.data_as_of) otherGaps.push(`${episode}/sector-board.json: missing/same-period mismatch`)
   }
   const weekly = readJson(`${episode}/weekly-scorecard-delivery.json`)
   if (!weekly || weekly.episode !== episode || weekly.window?.end !== packet.data_as_of) otherGaps.push(`${episode}/weekly-scorecard-delivery.json: missing/same-period mismatch`)
   if (!names.some(p => new RegExp(`^${episode}/weekly-scorecard-${packet.data_as_of}-data\\.(json|csv)$`).test(p))) otherGaps.push(`${episode}/weekly-scorecard-${packet.data_as_of}-data.json|csv: missing`)
-  let priorInputsReady = true
+  const materialOriginals = []
   if (packet.slot === 'fri') {
     for (const name of ['reveal-scan-contract.json', 'reveal-daily.json', 'verdicts.computed.json']) {
       const value = readJson(`${episode}/${name}`)
@@ -131,23 +142,53 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     if (resolution.ambiguous) throw Error(ambiguousPriorFridayMessage(resolution.ambiguous))
     const prior = resolution.prior
     if (!prior || prior.entry.status !== 'published') {
-      coreGaps.push('previous Friday publication not established'); priorInputsReady = false
+      coreGaps.push('previous Friday publication not established')
     }
     if (prior) {
       const published = readJson(`${prior.episodeArg}/published-calls.json`)
       const required = ['published-calls.json']
       if (!published || typeof published !== 'object' || Array.isArray(published)) {
-        coreGaps.push(`${prior.episodeArg}/published-calls.json: missing/invalid previous Friday snapshot`); priorInputsReady = false
+        coreGaps.push(`${prior.episodeArg}/published-calls.json: missing/invalid previous Friday snapshot`)
       }
       if (published && (published.source !== 'owner-ruled-card' || published.verdict_source !== 'recorded'))
         required.push('frozen-calls.json', 'forecast-contracts.json')
       for (const name of required) if (!files.get(`${prior.episodeArg}/${name}`)?.length) {
-        coreGaps.push(`${prior.episodeArg}/${name}: missing previous Friday original`); priorInputsReady = false
+        coreGaps.push(`${prior.episodeArg}/${name}: missing previous Friday original`)
       }
-      if (!files.has(`${prior.episodeArg}/event-forward-register.json`))
-        otherGaps.push(`${prior.episodeArg}/event-forward-register.json: missing`)
+      const priorPaths = [`${prior.episodeArg}/每週台股大小事/card-data.json`, `${prior.episodeArg}/event-forward-register.json`]
+      const priorOriginals = priorPaths.filter(name => files.get(name)?.length)
+      materialOriginals.push(...priorOriginals)
+      if (!priorOriginals.length) otherGaps.push('上週預告清單缺件：' + priorPaths.join(' | '))
     }
   }
+  if (packet.slot === 'wed') {
+    const priors = Object.entries(registry.episodes).filter(([, e]) => e.slot_type === 'wed' && e.status === 'published' && e.air_date < packet.air_date).sort((a, b) => a[1].air_date.localeCompare(b[1].air_date))
+    const lastPrior = priors.at(-1)
+    const ambiguous = lastPrior && priors.filter(([, e]) => e.air_date === lastPrior[1].air_date).length > 1
+    const prior = ambiguous ? null : lastPrior?.[0]
+    if (ambiguous) otherGaps.push('上一個週三預告清單缺件：同日多集歧義，不任選一集')
+    const candidates = prior ? [`${prior}/event-forward-register.json`, `${prior}/每週台股大小事/card-data.json`] : []
+    const found = candidates.filter(name => files.get(name)?.length)
+    materialOriginals.push(...found)
+    if (!found.length) otherGaps.push('上一個週三預告清單缺件：' + (candidates.join(' | ') || '無已發布同型集'))
+  }
+  const calendarPaths = [`${episode}/每週台股大小事/calendar-feed.json`, `${episode}/每週台股大小事/calendar.json`, `${episode}/calendar.json`, `${episode}/event-forward-register.json`]
+  const nextMonday = new Date(packet.air_date + 'T00:00:00Z')
+  nextMonday.setUTCDate(nextMonday.getUTCDate() + (8 - nextMonday.getUTCDay()) % 7)
+  const weekStart = nextMonday.toISOString().slice(0, 10)
+  nextMonday.setUTCDate(nextMonday.getUTCDate() + 6)
+  const weekEnd = nextMonday.toISOString().slice(0, 10)
+  const calendars = calendarPaths.filter(name => {
+    const value = readJson(name)
+    if (!value || !Array.isArray(value.events)) return false
+    const window = value.window ?? value.target_window
+    return (window?.start === weekStart && window?.end === weekEnd) || (value.events.length > 0 && value.events.every(e => {
+      const day = e.local_date ?? e.date
+      return typeof day === 'string' && day >= weekStart && day <= weekEnd
+    }))
+  })
+  materialOriginals.push(...calendars)
+  if (!calendars.length) otherGaps.push(`下週行事曆原件缺件：${fullDate(weekStart)}–${fullDate(weekEnd)}；` + calendarPaths.join(' | '))
   // Preserve exact collector omissions, including capacity limits and unbound context.
   for (const gap of snapshot.gaps ?? []) {
     if (packet.slot === 'fri' && gap.startsWith(`${episode}/sector-board.json:`)) continue
@@ -157,23 +198,34 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   const cardError = error => `CARD_PLAN_ERROR: ${error.message ?? String(error)}`
   try { cardPlan = planCardMaterials({ snapshot, episode, slot: packet.slot }) }
   catch (error) { cardPlanFailed = true; cardPlan.gaps.push(cardError(error)) }
+  if (feedNumber === 2) {
+    const priorSources = new Map(previousManifest.files.map(row => [row.source, row.sha256]))
+    const changedResearch = [brief && `${episode}/cowork/brief.research.json`, ...(brief?.required_inputs ?? []).map(ref => ref.path)]
+      .filter(name => name && priorSources.has(name) && files.has(name) && priorSources.get(name) !== sha(files.get(name)))
+    if (changedResearch.length) coreGaps.push('首批已有研究來源變更，本次不覆蓋或改名；研究狀態保留缺件：' + changedResearch.join(' | '))
+  }
   const gaps = [...coreGaps, ...otherGaps]
+  const statusGaps = packet.slot === 'wed' ? [...coreGaps, ...otherGaps.filter(gap => !/^(?:上一個週三預告清單缺件|下週行事曆原件缺件)/u.test(gap))] : gaps
   const allGaps = [...gaps, ...cardPlan.gaps.map(gap => 'card-materials: ' + gap)]
   const coreReady = coreGaps.length === 0
-  const ready = priorInputsReady && boundCount > 0 && (coreReady || deadlineReached)
+  const materialCount = [...files].filter(([name, raw]) => name !== 'episode-registry.json' && !name.endsWith('/brief.research.json') && !name.startsWith('vendor/') && !name.startsWith('tools/') && raw.length).length
+  const ready = packet.slot === 'wed'
+    ? boundCount > 0 && (coreReady || deadlineReached)
+    : materialCount > 0 && (feedNumber === 2 || (coreReady && boundCount > 0) || deadlineReached)
   if (fs.existsSync(out)) throw Error('OUTPUT_EXISTS_USE_NEW_ATTEMPT')
   fs.mkdirSync(out, { recursive: true })
   const status = dryrun ? (gaps.length ? 'DRYRUN_INCOMPLETE' : 'DRYRUN_READY')
-    : ready ? (gaps.length ? 'READY_PARTIAL' : 'READY') : deadlineReached ? 'STOPPED' : 'NOT_READY'
+    : ready ? (statusGaps.length ? 'READY_PARTIAL' : 'READY') : deadlineReached ? 'STOPPED' : 'NOT_READY'
   const readiness = { status, episode, core_ready: coreReady, bound_input_count: boundCount, deadline_reached: deadlineReached,
-    core_basis: `${episode}/cowork/brief.research.json:required_inputs; previous Friday required originals are non-waivable`,
+    research_ready: coreReady && boundCount > 0, material_originals: materialOriginals, material_count: materialCount,
+    core_basis: `${episode}/cowork/brief.research.json:required_inputs; material delivery is separate from research readiness`,
     core_gaps: coreGaps, other_gaps: otherGaps, gaps: allGaps, research_gaps: gaps, card_materials_gaps: cardPlan.gaps, warnings, snapshot_at_utc: snapshot.at_utc }
   fs.writeFileSync(path.join(out, 'readiness.json'), JSON.stringify(readiness, null, 2) + '\n')
   if (!ready && !dryrun) return { ...readiness, manifest: null }
   const parent = dryrun ? DRYRUN : INBOX
-  const manifest = { schema: 'drive-agent-upload/v1', episode, dryrun, ready, status, core_ready: coreReady, deadline_reached: deadlineReached, gaps: allGaps, research_gaps: gaps, core_gaps: coreGaps, other_gaps: otherGaps, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
+  const manifest = { schema: 'drive-agent-upload/v1', episode, feed_number: feedNumber, research_ready: coreReady && boundCount > 0, material_originals: materialOriginals, snapshot_at_utc: snapshot.at_utc, ...(previousManifest ? { previous_feed_packet_sha256: previousManifest.files.at(-1).sha256 } : {}), dryrun, ready, status, core_ready: coreReady, deadline_reached: deadlineReached, gaps: allGaps, research_gaps: gaps, core_gaps: coreGaps, other_gaps: otherGaps, packet_rule: 'update pinned existing packet ID LAST; never create a second session-packet.json', files: [] }
   let cards = null
-  if (!cardPlanFailed) try {
+  if (!cardPlanFailed && feedNumber === 1) try {
     cards = buildCardMaterials({ snapshot, episode, slot: packet.slot, out: path.join(out, 'cards') })
     const cardsRaw = fs.readFileSync(cards.manifest)
     manifest.card_materials = { local_path: cards.manifest, bytes: cardsRaw.length, sha256: sha(cardsRaw), episode, slot: packet.slot,
@@ -192,23 +244,59 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
     fs.mkdirSync(path.dirname(target), { recursive: true })
     fs.writeFileSync(target, raw, { flag: 'wx', mode: 0o600 })
     manifest.files.push({ local_path: path.resolve(target), folder_id: parent, file_name: path.basename(relative), mime_type: mime, bytes: raw.length, sha256: sha(raw), source,
-      operation: packetFile && !dryrun ? 'update' : (!dryrun && source === 'generated routing note' ? 'update_or_create_unique' : 'upload_or_reuse_exact'), file_id: packetFile && !dryrun ? PACKET_ID : null, publish_last: packetFile })
+      operation: packetFile && !dryrun ? 'update' : (!dryrun && source === 'generated routing note' && feedNumber === 1 ? 'update_or_create_unique' : 'upload_or_reuse_exact'), file_id: packetFile && !dryrun ? PACKET_ID : null, publish_last: packetFile })
   }
-  const index = []
+  const index = [], heldChanges = []
+  const previouslyDelivered = new Map((previousManifest?.files ?? []).filter(row => row.source !== 'generated routing note' && !row.publish_last).map(row => [row.source, row]))
+
   for (const [relative, raw] of files) {
+    const old = previouslyDelivered.get(relative)
+    if (old) {
+      if (old.sha256 !== sha(raw)) heldChanges.push(relative + ': already delivered; changed bytes withheld, no overwrite or rename')
+      continue
+    }
     const extension = path.extname(relative)
     // Binary/templates retain their original paths and MIME in the materials tree only.
     if (relative.startsWith('vendor/fonts/') || ['.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2', '.mjs'].includes(extension)) continue
     const name = `${episode.toUpperCase()}-${relative.replace(/[^\p{L}\p{N}._-]/gu, '__').slice(0, 145).replace(/\.[^.]+$/, '')}-${sha(raw).slice(0, 16)}${extension}`
     emit('inbox/' + name, raw, ({ '.json': 'application/json', '.md': 'text/markdown', '.csv': 'text/csv', '.pdf': 'application/pdf' })[extension] ?? 'text/plain', relative)
-    index.push(`- ${relative} → ${name}`)
+    index.push(`- ${relative} → ${name}；來源 ${snapshot.identity?.['instance/name'] ?? 'snapshot'}；抓取 ${snapshot.at_utc}；bytes=${raw.length}；sha256=${sha(raw)}`)
   }
-  const note = `# ${episode.toUpperCase()} 原料\n\n播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}。\n${dryrun ? 'DRYRUN ONLY：不能用來開新集或發布。\n' : ''}\n只讀以下本集原件；保留日期／來源口徑，舊稿不是實錄。方法讀固定 method ID 下現行方法，先讀有版本標頭的 app-card-rules.md、app-writing-rules.md、delivery-contract.md。週五固定單元：下週族群表態、每週台股大小事、大小事後來呢；盤後晚間正式選股尚未生成不當作已有。缺來源在自審列出，不補造交易／數字。\n\n## 最近兩集選定實錄\n${transcriptRows.map(row => '- ' + row).join('\n')}\n\n## 本次缺件（gaps）\n\n${coreGaps.length ? `**警告：核心研究缺件；${packet.slot === 'fri' ? '19:35' : '16:30'} 到期僅交現有原件，以下未讀到，禁止補造。**\n` : '核心研究原件已齊；其他缺件不擋本次交料。\n'}${gaps.length ? gaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無'}\n\n${warnings.join('; ')}\n\n${index.join('\n')}\n\n${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起使用 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（固定 ID，勿按名稱另找）；上傳者須讀當週最新週評，填入原檔名及一句主命題，缺檔則列 gap，不猜內容。18:10 後由 Claude app 以當日官方資料補數並留下雙證。' : ''}\n\n三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。\n`
-  const cardNote = `\n## 圖卡材料\n\n${packet.slot === 'fri' ? '週五誰先表態：沿 manifest 中本集 ' + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n${cardPlan.gaps.length ? cardPlan.gaps.map(gap => '- 卡料缺件：' + gap).join('\n') : '- 無卡料缺件'}\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
-  emit(`inbox/START-HERE-${episode.toUpperCase()}.md`, Buffer.from(note + cardNote), 'text/markdown', 'generated routing note')
+  const note = `# ${episode.toUpperCase()} 原料 — 第 ${feedNumber} 次放料
+
+播出日 ${fullDate(packet.air_date)}；資料截至 ${fullDate(packet.data_as_of)}；slot=${packet.slot}。${dryrun ? 'DRYRUN ONLY。' : ''}
+
+## 本集固定單元（episode-types.json）
+${fixedTypes.types[packet.slot].fixed_units.map(unit => '- ' + unit.label).join('\n')}
+
+## 本次缺件（第一屏）
+研究原料檢查時間：${fullDate(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(snapshot.at_utc)))} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(snapshot.at_utc))} Asia/Taipei；研究原件齊備=${coreReady && boundCount > 0}。這是原料交付狀態，缺 brief 不代表研究 READY。
+${gaps.length ? gaps.map(gap => '- 未讀到：' + gap).join('\n') : '- 無研究缺件'}
+
+## 固定單元必備原件
+${materialOriginals.length ? materialOriginals.map(name => '- ' + name).join('\n') : '- 預告／行事曆原件未齊，見具名 gap'}
+
+${packet.slot === 'fri' ? '本人通常 16:30–17:00 錄音；18:40 第 2 次補料多半趕不上錄音，用途是修正數字、圖卡、Notion。已錄版本不回改。第 2 次只列新增檔，不換集、不覆蓋或改名第 1 次原件。' : ''}
+${feedNumber === 2 ? '本頁僅列本次新增；第 1 次 START-HERE 保留。' : ''}
+${heldChanges.map(gap => '- 保留第一批：' + gap).join('\n')}
+
+只讀本集原件；保留日期／來源口徑，舊稿不是實錄。先讀 method/app-card-rules.md、app-writing-rules.md、delivery-contract.md，再讀 editorial-method.md。缺來源不補造交易或數字。盤後晚間正式選股尚未生成不當作已有。交件前用 dev-channel/tools/check-fixed-units/ 檢查 broadcast-script.md，candidate-review 列固定單元核對表，缺一段就在對話第一句講。
+
+## 最近兩集選定實錄
+${transcriptRows.map(row => '- ' + row).join('\n')}
+${warnings.join('; ')}
+
+## ${feedNumber === 2 ? '新增檔案' : '本次原件'}
+${index.join('\n')}
+
+${packet.air_date >= '2026-11-02' ? '2026-11-02(Mon) 起讀 inbox/market-narrative/：https://drive.google.com/drive/folders/14CwPIq1n58fOtDxBNmY9DWzhEWkAlOPz（唯讀固定 ID）；當週最新週評填原檔名與一句主命題；缺檔列 gap，不猜內容。18:10 後由 app 以當日官方資料補數，發布數字仍須雙證。' : ''}
+三份原稿交 outbox/<episode>/r<N>/，回報三個檔案 ID。第 2 次放料的 rN 在 candidate-review 記本輪依據及改句。
+`
+  const cardNote = feedNumber === 2 ? '\n## 圖卡材料\n本次不重交卡料，沿第 1 次 card-materials binding 與 gaps；卡料狀態未在本次重驗。\n' : `\n## 圖卡材料\n\n${packet.slot === 'fri' ? '週五誰先表態：沿 manifest 中本集 ' + SLOT_ORIGINALS.fri.join('／') + '；前集契約依 card-materials manifest 的 prior_episode_reference 原件；試算與正式結算分開，缺件照下列 gaps，不補造。固定模板讀正式 inbox/card-kit/。\n\n' : ''}${cards ? `位置：card-materials/${episode}/originals/；manifest SHA256=${manifest.card_materials.sha256}。` : '卡料規劃／建檔失敗；未附 card_materials binding。'}\n卡料完整=${cards?.complete ?? false}；與研究 ready 分帳；正式機唯讀原 bytes 附 readback 來源，不宣稱外部驗證或正式驗收完成。\n${cardPlan.gaps.length ? cardPlan.gaps.map(gap => '- 卡料缺件：' + gap).join('\n') : '- 無卡料缺件'}\n${cardPlan.resource_warnings.map(warning => '- 資源警告：' + warning).join('\n')}\n`
+  emit(`inbox/START-HERE-${episode.toUpperCase()}${feedNumber === 2 ? '-feed-2' : ''}.md`, Buffer.from(note + cardNote), 'text/markdown', 'generated routing note')
   emit('inbox/session-packet.json', Buffer.from(JSON.stringify(packet, null, 2) + '\n'), 'application/json', 'registry + verified source period', true)
   manifest.method_candidates = []
-  if (methodRoot && !dryrun) for (const relative of METHOD_SOURCES) {
+  if (methodRoot && !dryrun && feedNumber === 1) for (const relative of METHOD_SOURCES) {
     const name = path.basename(relative)
     const source = path.join(methodRoot, relative)
     if (!fs.lstatSync(source).isFile() || fs.lstatSync(source).isSymbolicLink()) throw Error('METHOD_NOT_REGULAR_FILE')
@@ -231,14 +319,14 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
   return { ...readiness, manifest: path.resolve(out, 'upload-manifest.json') }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const { values } = parseArgs({ options: { snapshot: { type: 'string' }, out: { type: 'string' }, 'data-as-of': { type: 'string' }, dryrun: { type: 'boolean' }, 'replay-packet': { type: 'string' }, 'extra-dir': { type: 'string' }, 'method-root': { type: 'string' }, 'deadline-reached': { type: 'boolean' } } })
+  const { values } = parseArgs({ options: { snapshot: { type: 'string' }, out: { type: 'string' }, 'data-as-of': { type: 'string' }, dryrun: { type: 'boolean' }, 'replay-packet': { type: 'string' }, 'extra-dir': { type: 'string' }, 'method-root': { type: 'string' }, 'deadline-reached': { type: 'boolean' }, 'feed-number': { type: 'string' }, 'previous-manifest': { type: 'string' } } })
   if (!values.snapshot || !values.out) throw Error('Require --snapshot --out --data-as-of YYYY-MM-DD [--dryrun]')
   const extras = values['extra-dir'] ? fs.readdirSync(values['extra-dir']).map(name => {
     const p = path.join(values['extra-dir'], name)
     if (!fs.lstatSync(p).isFile() || fs.lstatSync(p).isSymbolicLink()) throw Error('EXTRA_MUST_BE_REGULAR_FILE')
     return { path: 'archive/' + name, raw: fs.readFileSync(p) }
   }).filter(x => !x.path.endsWith('session-packet.json')) : []
-  const result = buildSession({ snapshot: JSON.parse(fs.readFileSync(values.snapshot)), out: path.resolve(values.out), dataAsOf: values['data-as-of'], dryrun: !!values.dryrun, replayPacket: values['replay-packet'] ? JSON.parse(fs.readFileSync(values['replay-packet'])) : undefined, extras, methodRoot: values['method-root'], deadlineReached: !!values['deadline-reached'] })
+  const result = buildSession({ snapshot: JSON.parse(fs.readFileSync(values.snapshot)), out: path.resolve(values.out), dataAsOf: values['data-as-of'], dryrun: !!values.dryrun, replayPacket: values['replay-packet'] ? JSON.parse(fs.readFileSync(values['replay-packet'])) : undefined, extras, methodRoot: values['method-root'], deadlineReached: !!values['deadline-reached'], feedNumber: Number(values['feed-number'] ?? '1'), previousManifest: values['previous-manifest'] ? JSON.parse(fs.readFileSync(values['previous-manifest'])) : undefined })
   console.log(JSON.stringify(result))
   if (['NOT_READY', 'STOPPED'].includes(result.status)) process.exitCode = 3
 }

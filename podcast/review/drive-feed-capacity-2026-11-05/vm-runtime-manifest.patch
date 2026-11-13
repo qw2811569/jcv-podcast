@@ -1,0 +1,29 @@
+--- a/deploy/vm-runtime-manifest.json
++++ b/deploy/vm-runtime-manifest.json
+@@ -103,7 +103,7 @@
+     },
+     {
+       "path": "package.json",
+-      "sha256": "26084766ef74748a3fd75c69bf54ac5c759e9321129ac2c128b33e8caef99451"
++      "sha256": "4b43e8a79beca7ecac4f3c3763775a237f0a668d5b2879317b56d558e160150a"
+     },
+     {
+       "path": "podcast/EPISODE-PLAYBOOK.md",
+@@ -803,7 +803,7 @@
+     },
+     {
+       "path": "podcast/tools/lib/drive-native-adapter.py",
+-      "sha256": "eff662002f1327cf0b6762ac03accbc7262b5479517aecf8e7bfdaba6cd18312"
++      "sha256": "c7d2f802294781a3dd163782440fb3dca1e0d68f23d2e03306bdb8a3c72c4e61"
+     },
+     {
+       "path": "podcast/tools/lib/drive-session/card-materials.mjs",
+@@ -811,7 +811,7 @@
+     },
+     {
+       "path": "podcast/tools/lib/drive-session/formal-reader.py",
+-      "sha256": "17b0a38acf1f3ddc34458853ce9fbf36ddb2c739926dd5685e34dd19c6a1e960"
++      "sha256": "35cf858eac987189ee977ac52313ab5b1b223975d1fcd11062dd4763791a48b3"
+     },
+     {
+       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",

@@ -1,27 +1,140 @@
-// Transport stays in the already authorized EP67 Bridge operator. No credential reader here.
+// Transport stays in the already authorized Bridge operator. No credential reader here.
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
-const { values } = parseArgs({ options: {
-  'bridge-exec': { type: 'string' }, out: { type: 'string' }, episode: { type: 'string', default: 'auto' },
-  'air-date': { type: 'string' }, slot: { type: 'string' }, historical: { type: 'boolean', default: false },
-} })
-if (!values['bridge-exec'] || !values.out || !/^\d{4}-\d{2}-\d{2}$/.test(values['air-date'] ?? '') || !['wed', 'fri'].includes(values.slot)) {
-  throw Error('Require --bridge-exec --out --air-date YYYY-MM-DD --slot wed|fri [--episode epN]')
+
+export const CHUNK_BYTES = 2 * 1024 * 1024
+export const BATCH_BYTES = 12 * 1024 * 1024
+export const COLLECTION_TIMEOUT_MS = 900000
+const MAX_FILE = 32 * 1024 * 1024
+const MAX_TOTAL = 224 * 1024 * 1024
+const sha = raw => crypto.createHash('sha256').update(raw).digest('hex')
+function validPath(value) {
+  return typeof value === 'string' && !/[\\\u0000-\u001f]/u.test(value) && !value.startsWith('/')
+    && value.split('/').every(part => part && !part.startsWith('.'))
 }
-const target = path.resolve(values.out)
-if (fs.existsSync(target) || fs.existsSync(target.replace(/\.json$/, '') + '-transport.json')) throw Error('OUTPUT_EXISTS')
-fs.mkdirSync(path.dirname(target), { recursive: true })
-const reader = fs.readFileSync(new URL('./lib/drive-session/formal-reader.py', import.meta.url), 'utf8')
-const publicationReader = fs.readFileSync(new URL('./lib/drive-session/ig-patrol-reader.py', import.meta.url), 'utf8')
-const source = target + '.reader.py'
-const request = { episode: values.episode, air_date: values['air-date'], slot: values.slot, require_active: !values.historical }
-fs.writeFileSync(source, reader + '\n' + publicationReader + '\nprint(json.dumps(add_ig_publication_bindings(collect(json.loads(' + JSON.stringify(JSON.stringify(request)) + '))),ensure_ascii=False))\n', { flag: 'wx', mode: 0o600 })
-if (!target.endsWith('.json')) throw Error('OUTPUT_MUST_END_JSON')
-const result = spawnSync(process.execPath, [path.resolve(values['bridge-exec']), target.slice(0, -5), source], { encoding: 'utf8', timeout: 195000, maxBuffer: 1024 * 1024 })
-if (result.status !== 0) throw Error('BRIDGE_TRANSPORT_FAILED_SEE_TRANSPORT_RECEIPT')
-const receipt = JSON.parse(fs.readFileSync(target.slice(0, -5) + '-transport.json'))
-if (receipt.exitCode !== 0 || !receipt.closedObserved) throw Error('FORMAL_READER_FAILED')
-const snapshot = JSON.parse(fs.readFileSync(target))
-console.log(JSON.stringify({ status: 'READ_ONLY_COLLECTED', episode: snapshot.episode, files: snapshot.files.length, gaps: snapshot.gaps.length, out: target }))
+export function chunkPlan(files) {
+  if (!Array.isArray(files) || !files.length || files.length > 800) throw Error('SOURCE_PLAN_COUNT_LIMIT')
+  const seen = new Set(), chunks = []
+  let total = 0
+  for (const row of files) {
+    if (!validPath(row.path) || seen.has(row.path) || !Number.isSafeInteger(row.bytes) || row.bytes < 0
+      || row.bytes > MAX_FILE || !/^[a-f0-9]{64}$/u.test(row.sha256)) throw Error('SOURCE_PLAN_INVALID: ' + row.path)
+    seen.add(row.path); total += row.bytes
+    if (total > MAX_TOTAL) throw Error('SOURCE_PLAN_TOTAL_LIMIT: ' + row.path)
+    for (let offset = 0; offset < row.bytes || offset === 0; offset += CHUNK_BYTES) {
+      chunks.push({ path: row.path, bytes: row.bytes, sha256: row.sha256, offset, length: Math.min(CHUNK_BYTES, row.bytes - offset) })
+    }
+  }
+  const batches = []
+  let batch = [], bytes = 0
+  for (const chunk of chunks) {
+    if (batch.length && (bytes + chunk.length > BATCH_BYTES || batch.length >= 100)) {
+      batches.push(batch); batch = []; bytes = 0
+    }
+    batch.push(chunk); bytes += chunk.length
+  }
+  if (batch.length) batches.push(batch)
+  return batches
+}
+export function assembleBatch(expected, result, buffers, identity) {
+  if (JSON.stringify(result.identity) !== JSON.stringify(identity) || result.writes !== 0 || result.models !== 0
+    || !Array.isArray(result.chunks) || result.chunks.length !== expected.length) throw Error('SOURCE_BATCH_BINDING_MISMATCH')
+  for (let index = 0; index < expected.length; index++) {
+    const want = expected[index], row = result.chunks[index]
+    if (['path', 'bytes', 'sha256', 'offset', 'length'].some(key => row[key] !== want[key])
+      || typeof row.base64 !== 'string' || row.base64.length > Math.ceil(CHUNK_BYTES / 3) * 4) throw Error('SOURCE_CHUNK_BINDING_MISMATCH')
+    const raw = Buffer.from(row.base64, 'base64')
+    if (raw.toString('base64') !== row.base64 || raw.length !== want.length || sha(raw) !== row.chunk_sha256) throw Error('SOURCE_CHUNK_SHA_MISMATCH: ' + row.path)
+    let value = buffers.get(row.path)
+    if (!value) { value = { raw: Buffer.alloc(row.bytes), offset: 0 }; buffers.set(row.path, value) }
+    if (value.offset !== row.offset) throw Error('SOURCE_CHUNK_ORDER_MISMATCH')
+    raw.copy(value.raw, row.offset); value.offset += raw.length
+  }
+}
+export function collectFormal({ bridgeExec, target, request, run = spawnSync, timeoutMs = COLLECTION_TIMEOUT_MS }) {
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > COLLECTION_TIMEOUT_MS) throw Error('INVALID_COLLECTION_TIMEOUT')
+  if (!target.endsWith('.json')) throw Error('OUTPUT_MUST_END_JSON')
+  const stem = target.slice(0, -5)
+  if (fs.existsSync(target) || fs.existsSync(stem + '-transport.json') || fs.existsSync(stem + '-plan.json') || fs.existsSync(stem + '-error.json')) throw Error('OUTPUT_EXISTS')
+  fs.mkdirSync(path.dirname(target), { recursive: true })
+  const started = Date.now()
+  const reader = fs.readFileSync(new URL('./lib/drive-session/formal-reader.py', import.meta.url), 'utf8')
+  const publicationReader = fs.readFileSync(new URL('./lib/drive-session/ig-patrol-reader.py', import.meta.url), 'utf8')
+  const receipts = []
+  let absentBriefPath = null
+  function remote(label, code) {
+    const source = stem + '-' + label + '.reader.py', output = stem + '-' + label
+    fs.writeFileSync(source, reader + '\n' + publicationReader + '\n' + code + '\n', { flag: 'wx', mode: 0o600 })
+    const remaining = timeoutMs - (Date.now() - started)
+    if (remaining <= 0) throw Error('SOURCE_COLLECTION_TIMEOUT')
+    const result = run(process.execPath, ['--max-old-space-size=3072', path.resolve(bridgeExec), output, source], {
+      encoding: 'utf8', timeout: Math.min(195000, remaining), maxBuffer: 1024 * 1024,
+    })
+    if (result.status !== 0) throw Error('BRIDGE_TRANSPORT_FAILED_SEE_TRANSPORT_RECEIPT: ' + label)
+    const receipt = JSON.parse(fs.readFileSync(output + '-transport.json'))
+    receipts.push(receipt)
+    if (receipt.exitCode !== 0 || !receipt.closedObserved) {
+      // Failed/partial output stays at its isolated per-stage path, never at target.
+      const gap = `REGISTRY_TARGET_MISSING: ${request.air_date} ${request.slot}; waiting for upstream episode initialization`
+      const upstream = label === 'plan' && receipt.closedObserved === true && receipt.exitCode === 1
+        && fs.readFileSync(output + '.json', 'utf8').split('\n').some(line => line.replace(/\r$/u, '') === 'ValueError: ' + gap)
+      const drift = label !== 'plan' && receipt.closedObserved === true && receipt.exitCode === 1 && absentBriefPath
+        && fs.readFileSync(output + '.json', 'utf8').split('\n').some(line => line.replace(/\r$/u, '') === 'ValueError: SOURCE_ABSENT_ANCHOR_CHANGED: ' + absentBriefPath)
+      const changed = request.slot === 'fri' && receipt.closedObserved === true && receipt.exitCode === 1
+        ? fs.readFileSync(output + '.json', 'utf8').split('\n').map(line => line.replace(/\r$/u, '')).find(line => /^ValueError: SOURCE_CHANGED_DURING_READ: [^\r\n]+$/u.test(line))?.slice('ValueError: '.length) : null
+      fs.writeFileSync(stem + '-error.json', JSON.stringify({ stage: label, closedObserved: receipt.closedObserved,
+        exitCode: receipt.exitCode, upstream_gap: upstream ? gap : null, transient_source_drift: changed ?? (drift ? 'SOURCE_ABSENT_ANCHOR_CHANGED: ' + absentBriefPath : null), isolated_output: output + '.json',
+        isolated_transport: output + '-transport.json' }) + '\n', { flag: 'wx', mode: 0o600 })
+      throw Error('FORMAL_READER_FAILED: ' + label)
+    }
+    if (fs.statSync(output + '.json').size > 18 * 1024 * 1024) throw Error('SOURCE_TRANSPORT_BYTES_LIMIT')
+    return JSON.parse(fs.readFileSync(output + '.json'))
+  }
+  const literal = value => JSON.stringify(JSON.stringify(value))
+  const plan = remote('plan', `print(json.dumps(transport_plan(add_ig_publication_bindings(collect(json.loads(${literal(request)})))),ensure_ascii=False))`)
+  const batches = chunkPlan(plan.files)
+  const anchors = ['episode-registry.json', `${plan.episode}/cowork/brief.research.json`].map(name => {
+    const row = plan.files.find(row => row.path === name)
+    if (!row) {
+      if (name === 'episode-registry.json' || request.slot === 'wed') throw Error('SOURCE_BATCH_ANCHOR_MISSING: ' + name)
+      absentBriefPath = name
+      return { path: name, absent: true }
+    }
+    return { path: row.path, bytes: row.bytes, sha256: row.sha256 }
+  })
+  const buffers = new Map()
+  for (const [index, rows] of batches.entries()) {
+    const result = remote(`batch-${index + 1}`, `print(json.dumps(read_source_batch(json.loads(${literal({ anchors, rows })})),ensure_ascii=False))`)
+    assembleBatch(rows, result, buffers, plan.identity)
+  }
+  const rows = plan.files.map(({ path, bytes, sha256 }) => ({ path, bytes, sha256 }))
+  const final = remote('verify', `print(json.dumps(read_source_batch(json.loads(${literal({ anchors, rows, verify_only: true })})),ensure_ascii=False))`)
+  if (JSON.stringify(final.identity) !== JSON.stringify(plan.identity) || final.writes !== 0 || final.models !== 0
+    || final.verify_only !== true || JSON.stringify(final.verified) !== JSON.stringify(rows.map(row => row.path))) throw Error('SOURCE_FINAL_VERIFICATION_MISMATCH')
+  const snapshot = { ...plan, files: plan.files.map(row => {
+    const value = buffers.get(row.path)
+    if (!value || value.offset !== row.bytes || value.raw.length !== row.bytes || sha(value.raw) !== row.sha256) throw Error('SOURCE_REASSEMBLY_SHA_MISMATCH: ' + row.path)
+    return { ...row, base64: value.raw.toString('base64') }
+  }) }
+  const receipt = { closedObserved: true, exitCode: 0, method: 'pinned plan; bounded chunks; whole-file SHA before/after each batch and final verification',
+    at: new Date().toISOString(), elapsed_seconds: (Date.now() - started) / 1000, batches: batches.length,
+    chunk_bytes: CHUNK_BYTES, batch_bytes: BATCH_BYTES, writes: 0, models: 0, receipts }
+  fs.writeFileSync(target, JSON.stringify(snapshot) + '\n', { flag: 'wx', mode: 0o600 })
+  fs.writeFileSync(stem + '-transport.json', JSON.stringify(receipt, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
+  return { status: 'READ_ONLY_COLLECTED', episode: snapshot.episode, files: snapshot.files.length, gaps: snapshot.gaps.length, out: target, ...receipt }
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { values } = parseArgs({ options: {
+    'bridge-exec': { type: 'string' }, out: { type: 'string' }, episode: { type: 'string', default: 'auto' },
+    'air-date': { type: 'string' }, slot: { type: 'string' }, historical: { type: 'boolean', default: false },
+    'timeout-ms': { type: 'string' },
+  } })
+  if (!values['bridge-exec'] || !values.out || !/^\d{4}-\d{2}-\d{2}$/.test(values['air-date'] ?? '') || !['wed', 'fri'].includes(values.slot)) throw Error('Require --bridge-exec --out --air-date YYYY-MM-DD --slot wed|fri [--episode epN]')
+  console.log(JSON.stringify(collectFormal({ bridgeExec: values['bridge-exec'], target: path.resolve(values.out), timeoutMs: values['timeout-ms'] === undefined ? COLLECTION_TIMEOUT_MS : Number(values['timeout-ms']), request: {
+    episode: values.episode, air_date: values['air-date'], slot: values.slot, require_active: !values.historical,
+  } })))
+}

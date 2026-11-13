@@ -10,5 +10,25 @@
     "biaotai-preview",
     "release"
   ],
-  "recordingNotionWriter": "legacy"
+  "recordingNotionWriter": "claude-app",
+  "postrecord": {
+    "enabled": true,
+    "notion_append_enabled": true,
+    "first_auto_episode": 70,
+    "backfill": [
+      "ep66",
+      "ep69"
+    ],
+    "python": "/home/chenkuichen/app/jcv-podcast/.venv/bin/python3",
+    "node": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "model": "<read back formal local large-v3 snapshot absolute path>",
+    "model_files": {
+      "config.json": "<formal SHA256>",
+      "model.bin": "<formal SHA256>",
+      "tokenizer.json": "<formal SHA256>",
+      "vocabulary.json": "<formal SHA256 if present>"
+    },
+    "notion_config": "/home/chenkuichen/.codex/config.toml",
+    "max_audio_bytes": 268435456
+  }
 }
