@@ -73,13 +73,21 @@ class Tests(unittest.TestCase):
         self.assertEqual((self.root/'jobs/new/ack.md').read_bytes(), job['ack'].encode())
         self.assertIn('--verify-ack-job new', (self.root/'jobs/new/brief.md').read_text())
 
-    def test_writer_brief_uses_existing_json_id_without_root_listing(self):
-        self.tick(initialize=True, model_writes=True); self.drive.requests += [row()]
-        self.tick(model_writes=True)
-        text = (self.root/'jobs/new/brief.md').read_text()
-        self.assertIn('search 不涵蓋 application/json', text)
-        self.assertIn('不列根目錄', text)
-        self.assertIn(m.HEARTBEAT, text)
+    def test_heartbeat_verification_uses_original_id_and_rejects_metadata_drift(self):
+        drive = object.__new__(m.ChannelDrive)
+        meta = {'id': m.HEARTBEAT, 'title': 'vm-heartbeat.json',
+                'mime_type': 'application/json', 'parent_ids': [m.CHANNEL]}
+        drive.metadata = lambda ident: meta
+        drive.raw = lambda value: b'{}'
+        drive.listing = lambda folder: self.fail('must not list root')
+        drive.search_listing = lambda *args, **kwargs: self.fail('JSON is absent from document search')
+        receipt = m.verify_file(drive, m.CHANNEL, 'vm-heartbeat.json', b'{}')
+        self.assertEqual(receipt['id'], m.HEARTBEAT)
+        for field, value in [('id', 'another'), ('title', 'other.json'), ('parent_ids', []), ('mime_type', 'text/plain')]:
+            previous = meta[field]; meta[field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'HEARTBEAT_METADATA_DRIFT'):
+                drive.named(m.CHANNEL, 'vm-heartbeat.json')
+            meta[field] = previous
 
     def test_model_write_verification_requires_exact_bytes_and_ack_first(self):
         self.tick(initialize=True, model_writes=True); self.drive.requests += [row()]

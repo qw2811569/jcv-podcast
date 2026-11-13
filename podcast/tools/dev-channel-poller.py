@@ -99,7 +99,7 @@ class ChannelDrive(native.NativeDrive):
         # heartbeat ID, then verify name/MIME/parent before any read or update.
         if folder == CHANNEL and name == 'vm-heartbeat.json':
             meta = self.metadata(HEARTBEAT)
-            if (meta.get('title') != name or meta.get('mime_type') != 'application/json'
+            if (meta.get('id') != HEARTBEAT or meta.get('title') != name or meta.get('mime_type') != 'application/json'
                     or CHANNEL not in (meta.get('parent_ids') or [])):
                 raise ValueError('HEARTBEAT_METADATA_DRIFT')
             return [meta]
