@@ -5,6 +5,7 @@ import importlib.util
 import io
 import http.client
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -22,6 +23,12 @@ mirror=load('mirror',ROOT/'podcast/tools/blocked-data-mirror.py')
 
 class Fixtures(unittest.TestCase):
     def setUp(self):
+        workspace = tempfile.TemporaryDirectory(prefix='mirror-workspace-')
+        self.addCleanup(workspace.cleanup)
+        launcher = Path(workspace.name)/'scripts/launch-codex.sh'
+        launcher.parent.mkdir(parents=True);launcher.write_text('# fixture launcher\n')
+        env = patch.dict(os.environ, {'PODCAST_WORKSPACE_ROOT':workspace.name})
+        env.start();self.addCleanup(env.stop)
         self.deny=patch('urllib.request.urlopen',side_effect=AssertionError('TEST_NETWORK_FORBIDDEN'))
         self.deny.start();self.addCleanup(self.deny.stop)
     def test_full_year_and_weekday(self):
@@ -308,7 +315,7 @@ class Fixtures(unittest.TestCase):
                 mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':files})
                 return subprocess.CompletedProcess(a,0)
             coordination=root/'coordination.md'
-            with patch.object(mirror,'COORDINATION',coordination),patch('subprocess.run',side_effect=run):
+            with patch.object(mirror,'coordination_file',return_value=coordination),patch('subprocess.run',side_effect=run):
                 mirror.upload(root,batch);mirror.upload(root,batch)
             self.assertEqual(len(calls),1);self.assertEqual(coordination.read_text().count('WAKE_APP'),1)
             bad=mirror.load_state(batch/'upload-receipt.json');bad['files'][0]['mime_type']='application/json';mirror.save(batch/'upload-receipt.json',bad)
@@ -360,7 +367,7 @@ class Fixtures(unittest.TestCase):
                        'sha256':r['sha256'],'readback_sha256':r['sha256'],'mime_type':r['mime']} for r in manifest['files']]
                 mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':rows})
                 return subprocess.CompletedProcess(args,0)
-            with patch('subprocess.run',side_effect=launch),patch.object(mirror,'COORDINATION',root/'coordination'):
+            with patch('subprocess.run',side_effect=launch),patch.object(mirror,'coordination_file',return_value=root/'coordination'):
                 self.assertEqual(mirror.upload(root,batch)['status'],'DONE')
     def test_python313_job_serializes_on_same_runner(self):
         workflow=(ROOT/'.github/workflows/podcast-ci.yml').read_text()
@@ -484,7 +491,7 @@ class Fixtures(unittest.TestCase):
                 mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':rows})
                 return subprocess.CompletedProcess(a,0)
             coordination=root/'coordination'
-            with patch('subprocess.run',side_effect=run),patch.object(mirror,'COORDINATION',coordination):
+            with patch('subprocess.run',side_effect=run),patch.object(mirror,'coordination_file',return_value=coordination):
                 mirror.upload(root,batch);mirror.upload(root,batch)
                 next_batch=root/'batches/next';next_batch.mkdir();mirror.upload(root,next_batch)
             self.assertEqual(len(calls),1);self.assertEqual(coordination.read_text().count('WAKE_APP'),1)
@@ -503,7 +510,7 @@ class Fixtures(unittest.TestCase):
                 self.assertEqual(len(files),1);self.assertFalse(files[0]['valid_original'])
                 rows=[{**r,'readback_sha256':r['sha256'],'mime_type':r['mime'],'file_id':'fixture','parent_id':'fixture'} for r in files]
                 mirror.save(batch/'upload-receipt.json',{'status':'DONE','files':rows});return subprocess.CompletedProcess(a,0)
-            with patch('subprocess.run',side_effect=run),patch.object(mirror,'COORDINATION',root/'coordination'):
+            with patch('subprocess.run',side_effect=run),patch.object(mirror,'coordination_file',return_value=root/'coordination'):
                 mirror.upload(root,batch)
             self.assertFalse((root/'coordination').exists())
 
@@ -596,7 +603,7 @@ class Fixtures(unittest.TestCase):
             result=mirror.seed_upload_state(root,receipts)
             self.assertEqual(result,{'status':'SEEDED','verified_files':3,'pending':0})
             batch=root/'batches/first';batch.mkdir(parents=True)
-            with patch('subprocess.run',side_effect=AssertionError('NO_SEED_REUPLOAD')),patch.object(mirror,'COORDINATION',root/'coordination'):
+            with patch('subprocess.run',side_effect=AssertionError('NO_SEED_REUPLOAD')),patch.object(mirror,'coordination_file',return_value=root/'coordination'):
                 self.assertEqual(mirror.upload(root,batch)['status'],'NO_NEW_FILES')
             self.assertFalse((root/'coordination').exists())
             (cache/'0.pdf').write_bytes(b'%PDF-tampered')
