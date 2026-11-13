@@ -1,6 +1,6 @@
 import sys
 sys.dont_write_bytecode = True
-import copy, datetime as dt, fcntl, hashlib, importlib.util, json, subprocess, tempfile, unittest
+import copy, datetime as dt, fcntl, hashlib, importlib.util, json, os, subprocess, tempfile, unittest
 from unittest.mock import patch
 from pathlib import Path
 
@@ -235,15 +235,17 @@ class TickTests(unittest.TestCase):
             self.assertEqual(result['status'],'OUTSIDE_WINDOW')
     def test_unit_calendar_has_no_tick_at_or_after_deadline(self):
         import re
+        # systemd-analyze displays the next elapse in the process timezone.
+        calendar_env={**os.environ,'TZ':'Asia/Taipei'}
         timer=(Path(__file__).parents[2]/'deploy/systemd-user-formal/jcv-podcast-drive-receive.timer').read_text()
         calendars=re.findall(r'^OnCalendar=(.+)$',timer,re.M)
         self.assertTrue(calendars)
         for calendar in calendars:
-            result=subprocess.run(['systemd-analyze','calendar','--base-time=2026-10-30 13:00:01 UTC',calendar],capture_output=True,text=True,check=True)
+            result=subprocess.run(['systemd-analyze','calendar','--base-time=2026-10-30 13:00:01 UTC',calendar],capture_output=True,text=True,check=True,env=calendar_env)
             self.assertIn('Wed 2026-11-04',result.stdout)
-        evening=subprocess.run(['systemd-analyze','calendar','--base-time=2026-10-30 12:50:01 UTC',calendars[-1]],capture_output=True,text=True,check=True)
+        evening=subprocess.run(['systemd-analyze','calendar','--base-time=2026-10-30 12:50:01 UTC',calendars[-1]],capture_output=True,text=True,check=True,env=calendar_env)
         self.assertIn('Fri 2026-10-30 20:55:00 CST',evening.stdout)
-        after=subprocess.run(['systemd-analyze','calendar','--base-time=2026-10-30 12:55:01 UTC',calendars[-1]],capture_output=True,text=True,check=True)
+        after=subprocess.run(['systemd-analyze','calendar','--base-time=2026-10-30 12:55:01 UTC',calendars[-1]],capture_output=True,text=True,check=True,env=calendar_env)
         self.assertIn('Wed 2026-11-04',after.stdout)
 
     def test_failure_releases_lock_and_retry_reaches_writer(self):
