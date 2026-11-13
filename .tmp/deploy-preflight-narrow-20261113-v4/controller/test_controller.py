@@ -292,5 +292,21 @@ class Scenarios(unittest.TestCase):
         self.assertEqual(count,len([e for e in b.events if e.get('systemctl',[''])[0]=='start']))
         save_receipt('resume-unchanged-no-retry',b,controller(b),{'cli_trace':b.cli_trace,'one_start_only':count==1})
 
-if __name__=='__main__':unittest.main(verbosity=2)
 
+    def test_24_readable_but_unwritable_advisory_blocks_preflight(self):
+        for index,rel in enumerate(['podcast/.tmp/post-close/producer.lock','podcast/data/drive-receive.lock']):
+            with self.subTest(lock=rel):
+                b=Fixture('read-only-lock-'+str(index));path=b.root/rel;path.chmod(0o400)
+                try:
+                    self.assertTrue(os.access(path,os.R_OK))
+                    with path.open('rb') as readable:self.assertEqual(readable.read(1),b'')
+                    with self.assertRaises(PermissionError):path.open('r+')
+                    result=cli(b,'preflight',expected=2);self.assertEqual(result['status'],'PREFLIGHT_BLOCKED')
+                    row=next(x for x in result['blocked_paths'] if x['path']==str(path))
+                    self.assertTrue(row['access_r_ok']);self.assertTrue(row['read_1_byte']);self.assertEqual(row['required_open'],'r+');self.assertFalse(row['required_open_ok'])
+                    self.assertEqual((row['uid'],row['gid'],row['mode']),(os.getuid(),os.getgid(),'0o400'))
+                    self.assertFalse(b.backup.exists());self.assertFalse(any(e.get('systemctl',[''])[0] in ('stop','start') for e in b.events))
+                    RECEIPTS.mkdir(parents=True,exist_ok=True);(RECEIPTS/('read-only-advisory-'+str(index)+'.json')).write_bytes(c.raw_json({'status':'PASS','result':result,'no_backup':not b.backup.exists(),'no_quiesce':True}))
+                finally:path.chmod(0o600)
+
+if __name__=='__main__':unittest.main(verbosity=2)

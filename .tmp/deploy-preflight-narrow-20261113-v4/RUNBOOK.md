@@ -48,7 +48,7 @@ python3 -c 'import json,hashlib,pathlib; p=pathlib.Path("controller"); s=json.lo
 5. `controller.py verify`：要求 `VERIFIED`；檢查真 root 的依賴閉包、五 lane（五個工作入口）與 receiver 的 verify-only（只核對、不收稿）結果、全部程式、業務保護指紋、effective pins 與已裝 unit bytes/mode/absence。
 6. `controller.py resume`：只有 `VERIFIED` 才能執行，成功回 `DEPLOYED_VERIFIED`。恢復前釋放作業鎖，只啟動 state 原本 active 的 timers，檢查 enabled/active/NEXT；讀回不符立即再停這批 timers，不停服務。
 
-`PREFLIGHT_BLOCKED` 的輸出會列出 `read_paths` 及 `blocked_paths`，每筆有完整路徑、uid/gid/mode、`access_r_ok`、`read_1_byte` 與錯誤。每個可讀性判定都包含 `os.access(R_OK)` 與實際開檔讀最多一個 byte；不輸出內容。失敗時沒有 backup state，也不執行 quiesce。
+`PREFLIGHT_BLOCKED` 的輸出會列出 `read_paths` 及 `blocked_paths`，每筆有完整路徑、uid/gid/mode、`access_r_ok`、`read_1_byte` 與錯誤。每個可讀性判定都包含 `os.access(R_OK)` 與實際開檔讀最多一個 byte；不輸出內容。兩個作業鎖還會經與 install/status/resume-unchanged 相同的 open_advisory()，以 r+ 真開檔讀一個 byte；不寫內容、不取鎖，先擋住可讀但不能用實際模式開檔的路徑。失敗時沒有 backup state，也不執行 quiesce。
 
 讀取清單包含 before/target manifest 的全部來源、業務保護清單、config/release/雙 pin、已裝 units/enable links、互斥鎖、封包、政策及 before/target 兩種依賴閉包的實體檔案。尚未建立的 state/inventory/restore archive/blob/恢復工具列於 `generated_read_paths`，明確區分「預檢尚不存在」與「已開檔可讀」；backup 生成後由既有逐 blob/archive 校驗及 quiesce 前的完整核對保護。
 

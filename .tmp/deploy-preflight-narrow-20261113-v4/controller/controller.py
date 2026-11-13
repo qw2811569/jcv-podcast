@@ -240,6 +240,11 @@ class Controller:
         return files
     def backup_paths(self,pre):
         return {self.b.root/rel for rel in self.package()}|{self.b.root/'.podcast-local.json',self.b.conf/'release.json',*self.pin_paths()}|{P(x) for x in pre['unit_files']}
+    def advisory_paths(self):
+        return [self.b.root/rel for rel in ['podcast/.tmp/post-close/producer.lock','podcast/data/drive-receive.lock']]
+    def open_advisory(self,path):
+        # One open contract for preflight and every lock-using phase. No bytes written.
+        return safe(path).open('r+')
     def read_inventory(self):
         """Union of before/target closure, protected data, snapshot and recovery reads."""
         rows={}
@@ -260,7 +265,7 @@ class Controller:
         unit_paths=self.unit_files();paths|=self.protected_paths()|unit_paths
         for props in self.b.snapshot().values():
             paths|={P(x) for x in [props.get('FragmentPath',''),*props.get('DropInPaths','').split()] if x}
-        paths|={self.b.root/'podcast/.tmp/post-close/producer.lock',self.b.root/'podcast/data/drive-receive.lock'}
+        paths|=set(self.advisory_paths())
         lock=self.b.root/'podcast/data/.production-tick.lock'
         if lock.exists() or lock.is_symlink():paths.add(lock)
         for p in sorted(paths):
@@ -268,6 +273,14 @@ class Controller:
             # not byte reads. All existing regular targets are really opened.
             if not p.exists() and p in unit_paths:continue
             probe(p)
+        for p in self.advisory_paths():
+            row=rows[str(p)];row['required_open']='r+'
+            if not row['readable']:continue
+            try:
+                with self.open_advisory(p) as f:f.read(1)
+                row['required_open_ok']=True
+            except (OSError,RuntimeError) as e:
+                row.update(readable=False,required_open_ok=False,error=str(e))
         if report()['blocked_paths']:raise PreflightBlocked(report())
         spec=importlib.util.spec_from_file_location('preflight_closure',HERE/'closure.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
         for overrides,seeds in [(None,{r['path'] for r in before['files']}),(package,set(package))]:
@@ -335,9 +348,9 @@ class Controller:
     def advisory(self):
         files=[]
         try:
-            for rel in ['podcast/.tmp/post-close/producer.lock','podcast/data/drive-receive.lock']:
-                p=safe(self.b.root/rel);need(p.is_file(),'ADVISORY_LOCK_MISSING')
-                f=p.open('r+');files.append(f);st=os.fstat(f.fileno());need(stat.S_ISREG(st.st_mode) and st.st_nlink==1,'ADVISORY_LOCK_TYPE')
+            for path in self.advisory_paths():
+                p=safe(path);need(p.is_file(),'ADVISORY_LOCK_MISSING')
+                f=self.open_advisory(p);files.append(f);st=os.fstat(f.fileno());need(stat.S_ISREG(st.st_mode) and st.st_nlink==1,'ADVISORY_LOCK_TYPE')
                 fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB);need(p.stat().st_ino==st.st_ino,'ADVISORY_INODE_CHANGED')
             yield
             for f in files:need(P(f.name).stat().st_ino==os.fstat(f.fileno()).st_ino,'ADVISORY_INODE_CHANGED')
