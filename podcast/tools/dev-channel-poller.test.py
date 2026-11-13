@@ -40,6 +40,11 @@ class Runner:
 
 
 class Tests(unittest.TestCase):
+    def test_transport_diagnostic_keeps_safe_code_without_leaking_messages(self):
+        self.assertEqual(m.error_detail(RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')),
+                         'RuntimeError: BOUNDED_RPC_METADATA_DEADLINE')
+        self.assertEqual(m.error_detail(RuntimeError('RPC_ERROR_CODE_-32001')), 'RuntimeError: RPC_ERROR_CODE_-32001')
+        self.assertEqual(m.error_detail(RuntimeError('private arbitrary value')), 'RuntimeError')
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name); self.drive = Drive(); self.runner = Runner()

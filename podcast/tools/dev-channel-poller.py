@@ -49,6 +49,14 @@ def load(path):
     return json.loads(path.read_text())
 
 
+def error_detail(error):
+    text = str(error)
+    safe = (isinstance(error, ValueError) and re.fullmatch(r'[A-Z_]+', text)
+            or isinstance(error, RuntimeError) and (text == 'BOUNDED_RPC_METADATA_DEADLINE'
+                or re.fullmatch(r'RPC_ERROR_CODE_-?\d+', text)))
+    return type(error).__name__+(': '+text if safe else '')
+
+
 @contextlib.contextmanager
 def lock(path, blocking=False, timeout=0):
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -352,7 +360,7 @@ def tick(drive, root, runner, initialize=False, dry_run=False, model_writes=Fals
                 break
         return heartbeat(drive, state, root, publish=not model_writes)
     except Exception as error:
-        state['last_error'] = type(error).__name__+': '+str(error) if isinstance(error, ValueError) else type(error).__name__
+        state['last_error'] = error_detail(error)
         save(path, state)
         try: heartbeat(drive, state, root, publish=not model_writes)
         except Exception: pass  # Local error survives even if Drive is unreachable.
@@ -479,6 +487,5 @@ if __name__ == '__main__':
     try: sys.exit(main())
     except BlockingIOError: sys.exit(0)  # A tick/worker already owns the corresponding lock.
     except Exception as error:
-        detail = str(error) if isinstance(error, ValueError) and re.fullmatch(r'[A-Z_]+', str(error)) else type(error).__name__
-        print('VM_WAKEUP_FAILED: '+detail, file=sys.stderr)
+        print('VM_WAKEUP_FAILED: '+error_detail(error), file=sys.stderr)
         sys.exit(1)
