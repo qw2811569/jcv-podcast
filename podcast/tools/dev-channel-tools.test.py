@@ -340,7 +340,15 @@ class Fixtures(unittest.TestCase):
         self.assertNotIn('WAKE_APP',method)
     def test_ci_filters_and_python313_are_present(self):
         workflow=(ROOT/'.github/workflows/podcast-ci.yml').read_text()
-        self.assertEqual(workflow.count("- 'podcast/app-tools/**'"),2)
+        scope_spec=importlib.util.spec_from_file_location('ci_scope',ROOT/'scripts/ci/ci_scope.py')
+        scope=importlib.util.module_from_spec(scope_spec);scope_spec.loader.exec_module(scope)
+        event={'pull_request':{'draft':False,'labels':[]}}
+        paths=['podcast/app-tools/calendar-profile.mjs']
+        self.assertTrue(scope.select('pull_request',event,paths)['full_fast'])
+        self.assertFalse(scope.select('pull_request',event,paths)['run_heavy'])
+        event['pull_request']['labels']=[{'name':'ready-to-merge'}]
+        self.assertTrue(scope.select('pull_request',event,paths)['run_heavy'])
+        self.assertIn('Classify changed paths and merge readiness',workflow)
         self.assertIn("python-version: '3.13'",workflow)
         self.assertIn('Dev-channel app Python 3.13 offline fixtures',workflow)
 
