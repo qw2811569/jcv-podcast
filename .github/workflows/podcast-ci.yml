@@ -21,7 +21,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{ github.event_name == 'push' && format('-{0}', github.run_id) || '' }}
-  cancel-in-progress: ${{ github.event_name != 'push' }}
+  # Metadata waits for the current full fast; a new PR push still cancels it.
+  cancel-in-progress: ${{ github.event_name != 'push' && github.event_name != 'pull_request_review' && !contains(fromJSON('["labeled","unlabeled","ready_for_review","converted_to_draft"]'), github.event.action) }}
 
 permissions:
   contents: read
