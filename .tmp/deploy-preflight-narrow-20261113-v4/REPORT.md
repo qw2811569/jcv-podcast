@@ -1,4 +1,4 @@
-部署工具 v4 已補上暫停排程前的完整讀取預檢，以及安裝尚未換檔就失敗時的受控恢復入口；目前交付範圍只有開發機封包。本人目前不用動手；正式機操作仍須另批。
+v4 修正版已通過二十四項本機測試，原封包與正式機未動；最新提交仍待獨立覆核，尚未送驗收。本人只需要請 Assistant 追加一輪獨立覆核；正式機目前不操作。
 
 preflight 是部署前檢查；quiesce 是暫停排程、等待現有工作結束；timer 是定時啟動工作的排程器；雜湊是檔案內容指紋；before 是換檔前的原狀快照；閉包是程式會讀到的依賴檔案集合。
 
@@ -42,7 +42,7 @@ preflight 是部署前檢查；quiesce 是暫停排程、等待現有工作結�
 
 推薦 (b)，前提是原 owner 確認它是服務帳號應讀的既有業務產物。因為它讓普通使用者的完整內容 SHA 檢查繼續工作，又不新增 controller 的常態特權介面；比 stat 降級更可靠，比每次透過 sudo 讀 hash 更簡單。真正的共通修正仍是 v4 先擋住所有不可讀路徑，不能只修這一個 EP70 檔後就宣稱不會再遇到其他權限問題。本票沒有在任何機器執行 chown。
 
-## 驗收與證據
+## 第一輪覆核前的舊版驗收與證據
 
 最終封條固定後，在隔離 pytest 環境執行指定命令，exit 0：
 
@@ -92,6 +92,38 @@ b85af9919a3a70734488279d190bf875e4e30b3f0b97c35f40cbda923d6ef6fa  .tmp/deploy-pr
 
 可查原件：`evidence/pytest-final.txt`、`acceptance.json`、`package-check.txt`、`gitleaks-final.json`、`gitleaks-final.txt`、`original-unchanged.json`。本輪本人額外介入 0 次；最終測試耗時 406.77 秒，整票執行時間可核區間從 `2026-11-13T01:06:01.894600+00:00` 的原件快照起，收尾時間以最終掃描收據與 Herdr 紀錄為準，不將此縮短區間冒充完整計費時長。token/費用來源未提供，仍為 unknown。
 
+
+## 第一輪覆核退件與修正：最新提交尚未覆核
+
+唯一一輪獨立覆核針對 `5f808bb86057afb403cfe0c9cc1573aabf5f566f`，結果是 1 major、1 minor、0 blocker，已依真實結果登錄 Herdr，沒有改成通過。原文保存在 `evidence/review-round1.txt`。
+
+major 是兩個作業鎖只在預檢以 rb 讀取，實際 advisory 卻用 r+，所以可讀不可寫仍可能在 quiesce 後失敗，而且 status/resume-unchanged 也需要 r+。作者另用真實 mode 0400、同一個新增案例重現，兩把作業鎖都在預檢錯誤放行，結果見 `evidence/readonly-lock-before.txt`；這不是只靠記憶體模擬。
+
+修正採共用 `advisory_paths()` 與 `open_advisory()`：預檢與 install/status/resume-unchanged/verify/restore 都經同一個實際 r+ 開檔入口。預檢仍逐檔做 R_OK 與 rb 讀一個 byte，兩把作業鎖另以 r+ 真開檔讀一個 byte，但不寫 bytes、不取 flock、不建立檔案；失敗直接在 backup/quiesce 前擋住。輸出保留 R_OK/rb 通過的事實，另外列 required_open=r+、required_open_ok=false 與原 uid/gid/mode，避免把可讀誤報成實際可用。
+
+minor 是 test_controller.py 檔尾多一空行，使 git diff --check 回 exit 2；已移除，修正後 exit 0 原始結果見 `evidence/diff-check-review-fix.json`。兩項 finding 都接受並修正，沒有將它們降級或略過。
+
+修正版完整指定測試 exit 0，原有十四項、新增十項；新增案例對兩把作業鎖分別用真實 mode 0400 驗證，所以另有兩個通過的 subtests：
+
+```text
+python3 -m pytest .tmp/deploy-preflight-narrow-20261113-v4/controller/test_controller.py -q
+........................                                               [100%]
+24 passed, 2 subtests passed in 391.43s (0:06:31)
+```
+
+兩把鎖的 `access_r_ok=true`、`read_1_byte=true`，但 `required_open=r+`、`required_open_ok=false`，均回 PREFLIGHT_BLOCKED，沒有 backup 或 quiesce。真實收據與模式資訊在 `evidence/acceptance-review-fix.json`；完整測試輸出在 `pytest-review-fix.txt`。
+
+修正版 `sha256sum -c PACKAGE-SHA256SUMS` 全部 OK；新 seal SHA `284afd54fce177693878b61f6607a6042ef17d9743e2fd99a52c0025164db0b5`，新 PACKAGE-SHA256SUMS SHA `0ddea7f37644af4fb29ee91691361f07d642f62ae4418b6ec7b84ca58dac992d`。修正版全目錄 gitleaks 8.30.1 掃描 exit 0、0 筆，含第一層壓縮包，實際輸出如下：
+
+```text
+9:52AM INF scanned ~3061708832 bytes (3.06 GB) in 2m48s
+9:52AM INF no leaks found
+```
+
+原件：`evidence/gitleaks-review-fix.json` 與 `gitleaks-review-fix.txt`。原封包兩個指紋與開工時仍相同；原二十三項與舊 SHA 只證明受審前一版，不能代證最新提交。
+
+
+**覆核門仍未完成。** 本票 Settings 明列 `Review rounds: at most 1`，唯一一輪已用完。最新修正版未獨立覆核，作者不自行加輪、不再啟動 reviewer、不執行 ready。下一步需要 Assistant 追加一輪覆核額度，再對最新提交核實；正式機與部署授權仍是另案。
 
 ## 未證明與界線
 

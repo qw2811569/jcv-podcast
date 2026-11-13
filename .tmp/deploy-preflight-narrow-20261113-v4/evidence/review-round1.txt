@@ -1,0 +1,21 @@
+• JP-14 有 1 項 major、1 項 minor，無 blocker；這版仍可能在暫停排程後卡住。本人不用操作正式機，應先由作者修正 major。
+
+  1. major — 作業鎖的預檢權限與實際開檔方式不一致。
+     controller.py:36 (.tmp/deploy-preflight-narrow-20261113-v4/controller/controller.py:36) 只檢查 R_OK 與 rb，但 controller.py:340 (.tmp/deploy-preflight-narrow-20261113-v4/controller/
+     controller.py:340) 的 advisory() 使用需要寫入權限的 r+。因此可讀但不可寫的 producer.lock／drive-receive.lock 能通過預檢，直到 quiesce 後的 install 才失敗；status 與 resume-unchanged 又使用同一開
+     檔方式，恢復入口也被擋住。
+     **證據：**我親跑唯讀記憶體模擬，僅模擬 r+ 被拒，得到 PREFLIGHT_READY、resume_unchanged.allowed=false，且恢復被拒；沒有改檔或權限。應統一預檢與實際開檔契約，新增此案例，確保在 backup／quiesce 前拒
+     絕。
+
+  2. minor — 多餘末尾空白行使差異檢查失敗。
+     test_controller.py:296 (.tmp/deploy-preflight-narrow-20261113-v4/controller/test_controller.py:296) 導致親跑 git diff --check base..HEAD 回 exit 2：new blank line at EOF。移除多餘空白行即可；修改
+     後須同步封條與相關收據。
+
+  **親跑：**已讀指定 base..HEAD diff、三份 diff --no-index；新 PACKAGE／seal、兩個 archive 各 465 筆來源指紋與 Python 語法核對通過。依 supplied 開工前快照，全量重算原目錄 78,720 項，路徑與內容指紋均無
+  變更。
+
+  **Supplied receipts：**已讀 pytest-final.txt (.tmp/deploy-preflight-narrow-20261113-v4/evidence/pytest-final.txt:2) 的 23 passed，並核對新增 9 項、acceptance.json、案例收據及封包指紋一致；gitleaks 0
+  筆是作者收據，非我重掃。
+
+  Not run in my sandbox: pytest 會建立 fixtures，因此未重跑；未重掃 gitleaks。shared-context.py check 已嘗試，但因唯讀檔案系統無法建立 .shared-context.lock 而未通過。未連正式機，正式 timer 恢復及部署
+  行為均未證明。

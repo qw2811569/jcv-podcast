@@ -1,0 +1,6 @@
+{
+  "command": "git diff --check e8b4dec7 HEAD -- .tmp/deploy-preflight-narrow-20261113-v4",
+  "exit": 0,
+  "stdout": "",
+  "stderr": ""
+}

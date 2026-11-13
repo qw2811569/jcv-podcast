@@ -1,0 +1,66 @@
+.                                                                      [100%]
+=================================== FAILURES ===================================
+_ Scenarios.test_24_readable_but_unwritable_advisory_blocks_preflight (lock='podcast/.tmp/post-close/producer.lock') _
+
+self = <test_controller.Scenarios testMethod=test_24_readable_but_unwritable_advisory_blocks_preflight>
+
+    def test_24_readable_but_unwritable_advisory_blocks_preflight(self):
+        for index,rel in enumerate(['podcast/.tmp/post-close/producer.lock','podcast/data/drive-receive.lock']):
+            with self.subTest(lock=rel):
+                b=Fixture('read-only-lock-'+str(index));path=b.root/rel;path.chmod(0o400)
+                try:
+                    self.assertTrue(os.access(path,os.R_OK));self.assertEqual(path.open('rb').read(1),b'')
+                    with self.assertRaises(PermissionError):path.open('r+')
+>                   result=cli(b,'preflight',expected=2);self.assertEqual(result['status'],'PREFLIGHT_BLOCKED')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.tmp/deploy-preflight-narrow-20261113-v4/controller/test_controller.py:303: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+b = <test_controller.Fixture object at 0x7dc3f4679430>, action = 'preflight'
+expected = 2, args = ()
+
+    def cli(b,action,*args,expected=0):
+        output=io.StringIO()
+        with contextlib.redirect_stdout(output):rc=c.main([action,*map(str,args)],backend=b)
+        result=json.loads(output.getvalue())
+        b.cli_trace.append({'action':action,'exit':rc,'status':result.get('status'),'reason':result.get('reason')})
+>       assert rc==expected,(action,rc,result)
+E       AssertionError: ('preflight', 0, {'status': 'PREFLIGHT_READY', 'prerequisites': {'fixture': True}, 'head': '05e80e06458efb78c07e179153...cast-mainline-deadline.timer', 'LoadState': 'loaded', 'ActiveState': 'active', 'SubState': 'waiting', ...}, ...}, ...})
+E       assert 0 == 2
+
+.tmp/deploy-preflight-narrow-20261113-v4/controller/test_controller.py:116: AssertionError
+_ Scenarios.test_24_readable_but_unwritable_advisory_blocks_preflight (lock='podcast/data/drive-receive.lock') _
+
+self = <test_controller.Scenarios testMethod=test_24_readable_but_unwritable_advisory_blocks_preflight>
+
+    def test_24_readable_but_unwritable_advisory_blocks_preflight(self):
+        for index,rel in enumerate(['podcast/.tmp/post-close/producer.lock','podcast/data/drive-receive.lock']):
+            with self.subTest(lock=rel):
+                b=Fixture('read-only-lock-'+str(index));path=b.root/rel;path.chmod(0o400)
+                try:
+                    self.assertTrue(os.access(path,os.R_OK));self.assertEqual(path.open('rb').read(1),b'')
+                    with self.assertRaises(PermissionError):path.open('r+')
+>                   result=cli(b,'preflight',expected=2);self.assertEqual(result['status'],'PREFLIGHT_BLOCKED')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.tmp/deploy-preflight-narrow-20261113-v4/controller/test_controller.py:303: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+b = <test_controller.Fixture object at 0x7dc3f469bbc0>, action = 'preflight'
+expected = 2, args = ()
+
+    def cli(b,action,*args,expected=0):
+        output=io.StringIO()
+        with contextlib.redirect_stdout(output):rc=c.main([action,*map(str,args)],backend=b)
+        result=json.loads(output.getvalue())
+        b.cli_trace.append({'action':action,'exit':rc,'status':result.get('status'),'reason':result.get('reason')})
+>       assert rc==expected,(action,rc,result)
+E       AssertionError: ('preflight', 0, {'status': 'PREFLIGHT_READY', 'prerequisites': {'fixture': True}, 'head': '05e80e06458efb78c07e179153...cast-mainline-deadline.timer', 'LoadState': 'loaded', 'ActiveState': 'active', 'SubState': 'waiting', ...}, ...}, ...})
+E       assert 0 == 2
+
+.tmp/deploy-preflight-narrow-20261113-v4/controller/test_controller.py:116: AssertionError
+=========================== short test summary info ============================
+SUBFAILED(lock='podcast/.tmp/post-close/producer.lock') .tmp/deploy-preflight-narrow-20261113-v4/controller/test_controller.py::Scenarios::test_24_readable_but_unwritable_advisory_blocks_preflight
+SUBFAILED(lock='podcast/data/drive-receive.lock') .tmp/deploy-preflight-narrow-20261113-v4/controller/test_controller.py::Scenarios::test_24_readable_but_unwritable_advisory_blocks_preflight
+2 failed, 1 passed, 23 deselected in 10.57s
