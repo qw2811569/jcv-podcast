@@ -12,6 +12,76 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
 
+class RootMetadataEvents(unittest.TestCase):
+    def setUp(self):
+        helper_spec = importlib.util.spec_from_file_location('root_metadata_fixture',
+            Path(__file__).with_name('drive-agent-route.test.py'))
+        self.helper = importlib.util.module_from_spec(helper_spec)
+        helper_spec.loader.exec_module(self.helper)
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.ready, self.receipt, self.trace = self.helper.external_replay(Path(self.temp.name))
+        fixture = json.loads((Path(__file__).parent / 'fixtures/jp19-root-metadata.json').read_text())
+        self.roots = [{k: v for k, v in event.items() if k != 'source_event_index'}
+                      for event in fixture['events']]
+
+    def verify(self, events):
+        trace = {**self.trace, 'events': events + self.trace['events']}
+        self.helper.change_trace(self.receipt, trace)
+        return m.verify_upload_receipt(self.ready, self.receipt)
+
+    def test_jp19_root_metadata_before_file_events_passes(self):
+        self.assertEqual(self.verify(self.roots)['status'], 'DONE')
+
+    def test_known_method_root_absent_from_run_is_not_allowed(self):
+        final = json.loads(Path(self.receipt['final_manifest_path']).read_bytes())
+        final['method_candidates'] = []
+        receipt = {**self.receipt, 'verified_methods': []}
+        trace = {**self.trace, 'events': [self.roots[1]] + self.trace['events']}
+        self.helper.change_trace(receipt, trace)
+        with self.assertRaisesRegex(ValueError, 'EVENT_METADATA_OUTSIDE_SCOPE'):
+            m.verify_upload_events(self.ready, receipt, final)
+
+    def test_unknown_and_denied_folder_metadata_still_rejected(self):
+        for ident in ('unknown-folder', *m.DENIED_FOLDERS):
+            with self.subTest(ident=ident):
+                event = json.loads(json.dumps(self.roots[0]))
+                event['arguments']['fileId'] = event['result']['structuredContent']['id'] = ident
+                with self.assertRaisesRegex(ValueError, 'EVENT_METADATA_OUTSIDE_SCOPE'):
+                    self.verify([event])
+
+    def test_root_metadata_requires_matching_id_folder_mime_and_read_only_arguments(self):
+        for change, error in ((lambda e: e['result']['structuredContent'].update(id='wrong-id'),
+                               'EVENT_METADATA_ID_MISMATCH'),
+                              (lambda e: e['result']['structuredContent'].update(mime_type='text/plain'),
+                               'EVENT_ROOT_FOLDER_METADATA_MISMATCH'),
+                              (lambda e: e['arguments'].update(addParents='outside-folder'),
+                               'EVENT_ROOT_FOLDER_METADATA_MISMATCH'),
+                              (lambda e: e['result'].update(isError=True),
+                               'EVENT_METADATA_ID_MISMATCH')):
+            with self.subTest(error=error):
+                event = json.loads(json.dumps(self.roots[0])); change(event)
+                with self.assertRaisesRegex(ValueError, error):
+                    self.verify([event])
+
+    def test_root_and_outside_ids_cannot_be_updated(self):
+        for ident in [e['arguments']['fileId'] for e in self.roots] + ['outside-file']:
+            with self.subTest(ident=ident):
+                event = {'tool': 'google_drive.update_file', 'arguments': {'fileId': ident},
+                         'result': {'structuredContent': {}}}
+                with self.assertRaisesRegex(ValueError, 'EVENT_MUTATION_OUTSIDE_SCOPE_OR_REPEATED'):
+                    self.verify(self.roots + [event])
+
+    def test_unplanned_uploads_to_roots_and_outside_folders_still_rejected(self):
+        for parent in [e['arguments']['fileId'] for e in self.roots] + ['outside-folder']:
+            with self.subTest(parent=parent):
+                event = {'tool': 'google_drive.upload_file',
+                         'arguments': {'file_name': 'unplanned.txt', 'parent_folder_id': parent},
+                         'result': {'structuredContent': {'id': 'unplanned-file'}}}
+                with self.assertRaisesRegex(ValueError, 'EVENT_UPLOAD_ID_MISMATCH'):
+                    self.verify(self.roots + [event])
+
+
 class CycleTest(unittest.TestCase):
     def method_fixture(self, root, names):
         folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
