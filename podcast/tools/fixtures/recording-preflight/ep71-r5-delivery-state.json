@@ -1,0 +1,235 @@
+{
+  "status": "DELIVERED",
+  "episode": "ep71",
+  "revision": 5,
+  "signature": "0000000000000000000000000000000000000000000000000000000000000000",
+  "candidate_path": "/fixture/drive-candidates/ep71/r5",
+  "sources": {
+    "broadcast-script.md": {
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 0,
+      "driveId": "fixture_file_1"
+    },
+    "title-and-description.md": {
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 0,
+      "driveId": "fixture_file_2"
+    },
+    "candidate-review.md": {
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 0,
+      "driveId": "fixture_file_3"
+    }
+  },
+  "diagnostics": {
+    "source_version": {
+      "episode": "ep71",
+      "revision": 5,
+      "script_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "title_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "notion_version": {
+      "status": "UNKNOWN",
+      "native_verified": false
+    },
+    "checks": [
+      {
+        "name": "receipt-source-version",
+        "status": "PASS",
+        "mismatches": []
+      },
+      {
+        "name": "notion-reading-version",
+        "status": "NOT_RUN",
+        "reason": "Fixture diagnostic; no live verification."
+      },
+      {
+        "name": "writing-style",
+        "status": "WARN"
+      },
+      {
+        "name": "title-and-description",
+        "status": "PASS"
+      },
+      {
+        "name": "writing-structure",
+        "status": "WARN",
+        "findings": [
+          "Fixture diagnostic; content removed."
+        ]
+      },
+      {
+        "name": "canonical-recording-ready",
+        "status": "NOT_RUN",
+        "reason": "Fixture diagnostic; no live verification.",
+        "missing_dependency": [
+          "Fixture diagnostic; content removed."
+        ]
+      }
+    ],
+    "warnings": [
+      {
+        "rule": "phrase-density",
+        "severity": "warning",
+        "file": "broadcast-script.md",
+        "line": 27,
+        "excerpt": "Fixture text; original content removed.",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      },
+      {
+        "file": "broadcast-script.md",
+        "rule": "writing-structure",
+        "severity": "warning",
+        "detail": "Fixture text; original content removed."
+      }
+    ]
+  },
+  "complete": true,
+  "readable": true,
+  "warnings": [
+    "Fixture receiver warning; content removed.",
+    "Fixture receiver warning; content removed."
+  ],
+  "received_receipt": {
+    "rel": "receipt-0000000000000000000000000000000000000000000000000000000000000000.json",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 0
+  },
+  "recording_handoff": {
+    "status": "CANDIDATE_ONLY",
+    "state_path": "/fixture/drive-candidates/ep71/r5/delivery-state.json",
+    "next_gate": "check-drive-candidate-handoff.mjs"
+  }
+}

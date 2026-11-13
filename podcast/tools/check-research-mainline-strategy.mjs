@@ -35,6 +35,7 @@ import {
   loadResearchMainlinePolicyLineage,
 } from './lib/research-mainline-lineage.mjs'
 import { checkResearchMainlineRawManifest } from './lib/research-mainline-raw-manifest.mjs'
+import { spawnSync } from 'node:child_process'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 
 const USAGE = `Usage:
@@ -434,6 +435,20 @@ export function checkResearchMainlineRevealState(podcastDir, revealInput) {
   if (!codes.length || new Set(codes).size !== codes.length || JSON.stringify(codes) !== JSON.stringify(declaredCodes)) fail('reveal scored codes 母體不一致')
   const callIds = calls.map((call) => call.call_id).sort()
   if (JSON.stringify(callIds) !== JSON.stringify((contracts.contracts ?? []).map((call) => call.call_id).sort())) fail('reveal source contracts 母體不一致')
+  // R075 source contracts carry their own original typed profiles. Validate
+  // that normal chain; a missing legacy issuance is not a missing app result.
+  if (parent.source === 'owner-ruled-card') {
+    try {
+      const verifier = containedFile(podcastDir, 'tools/verify-published-calls.mjs', 'R075 verifier')
+      const checked = spawnSync(process.execPath, [verifier, source, '--source', 'owner-ruled-card'],
+        { cwd: podcastDir, encoding: 'utf8', timeout: 30_000, maxBuffer: 1024 * 1024 })
+      if (checked.error || checked.status !== 0) throw Error(checked.error?.message ?? checked.stderr ?? 'R075 verifier failed')
+    }
+    catch (error) { fail(`R075 source verification failed: ${error.message}`) }
+    if (parent.verdict_source !== 'contract' || Object.values(contracts.profile_snapshots ?? {})
+      .some(profile => profile.direction === 'research_mainline_settlement' || profile.issuance_ref)) fail('R075 source cannot borrow legacy research authority')
+    return { episode: source, reveal_episode: reveal, settlement_status: 'NOT_APPLICABLE_OWNER_TYPED', entries: 0, reviews: 0 }
+  }
   // This still checks every indexed issuance/settlement, policy and four-week
   // review. Only the required-issuance target is the source episode.
   const checked = checkResearchMainlineStrategyState(podcastDir, source)

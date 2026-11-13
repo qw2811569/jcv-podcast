@@ -1,5 +1,7 @@
 # 錄音頁 writer guard（Codex-41 A2；未切換）
 
+> 本文為 Codex-41 歷史切換紀錄。G7 已移除 author、recording-refresh、recording-deadline 的程式碼排程來源；文中「不 disable author」只記當時界線，不是重新安裝或啟用舊 unit 的指示。正式機刪除仍待另票驗收。
+
 既有 author 與 cards timer 持續運行。host-local `.podcast-local.json` 的 `recordingNotionWriter` 未設定或為 `legacy`，沿用原流程；設為 `claude-app`，僅跳過舊 author job 與舊 recording delivery job。其他值拒絕執行。這是流程歸屬，非同 UID 權限隔離。
 
 ## 既有對應物
@@ -32,7 +34,7 @@ PY
 # 由既有 operator 重算 config／manifest pin，驗同版全 manifest，才准下一輪 job。
 node podcast/tools/run-podcast-author-job.mjs --check
 node podcast/tools/run-podcast-delivery-job.mjs --check
-systemctl --user show jcv-podcast-author.timer jcv-podcast-cards.timer --property=UnitFileState,ActiveState
+systemctl --user show jcv-podcast-cards.timer --property=UnitFileState,ActiveState
 ```
 
 回退先停新 receive、確認 Claude app 不再寫同頁／無 in-flight，還原 B 已驗備份中的完整 config／source／manifest／pin，不能只改開關繞舊 pin。若只回退 writer 歸屬，精確設定命令同上將值改為 `legacy`，重算 pin 後驗回；原設定沒有此欄時恢復原 bytes。author/cards timer 原本未停，無需 enable。新 receive 的停止指令為 `systemctl --user disable --now jcv-podcast-drive-receive.timer`；只有 unit bytes 真有還原時才依既有 operator daemon-reload。A 未執行以上任何變更。

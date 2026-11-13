@@ -1,0 +1,170 @@
+{
+  "date": "2026-11-11(Wed)",
+  "source": "https://developers.openai.com/codex/pricing",
+  "unit": "credits per million tokens; Standard speed; not USD",
+  "rates": {
+    "gpt-6.1-sol": {
+      "input": 50,
+      "cached": 2.5,
+      "output": 250
+    },
+    "gpt-6-luna": {
+      "input": 2.5,
+      "cached": 0.25,
+      "output": 12.5
+    }
+  },
+  "assumptions": "Illustrative 5k/20k/50k uncached input and 1k output per launch; no cache discount. Real context/tool loops vary; these are estimates, not measured usage.",
+  "scenarios": [
+    {
+      "model": "gpt-6.1-sol",
+      "minutes": 2,
+      "calls_per_day": 720,
+      "assumed_uncached_input_per_call": 5000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 360.0
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "minutes": 2,
+      "calls_per_day": 720,
+      "assumed_uncached_input_per_call": 20000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 900.0
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "minutes": 2,
+      "calls_per_day": 720,
+      "assumed_uncached_input_per_call": 50000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 1980.0
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "minutes": 10,
+      "calls_per_day": 144,
+      "assumed_uncached_input_per_call": 5000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 72.0
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "minutes": 10,
+      "calls_per_day": 144,
+      "assumed_uncached_input_per_call": 20000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 180.0
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "minutes": 10,
+      "calls_per_day": 144,
+      "assumed_uncached_input_per_call": 50000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 396.0
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "minutes": 30,
+      "calls_per_day": 48,
+      "assumed_uncached_input_per_call": 5000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 24.0
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "minutes": 30,
+      "calls_per_day": 48,
+      "assumed_uncached_input_per_call": 20000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 60.0
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "minutes": 30,
+      "calls_per_day": 48,
+      "assumed_uncached_input_per_call": 50000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 132.0
+    },
+    {
+      "model": "gpt-6-luna",
+      "minutes": 2,
+      "calls_per_day": 720,
+      "assumed_uncached_input_per_call": 5000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 18.0
+    },
+    {
+      "model": "gpt-6-luna",
+      "minutes": 2,
+      "calls_per_day": 720,
+      "assumed_uncached_input_per_call": 20000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 45.0
+    },
+    {
+      "model": "gpt-6-luna",
+      "minutes": 2,
+      "calls_per_day": 720,
+      "assumed_uncached_input_per_call": 50000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 99.0
+    },
+    {
+      "model": "gpt-6-luna",
+      "minutes": 10,
+      "calls_per_day": 144,
+      "assumed_uncached_input_per_call": 5000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 3.6
+    },
+    {
+      "model": "gpt-6-luna",
+      "minutes": 10,
+      "calls_per_day": 144,
+      "assumed_uncached_input_per_call": 20000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 9.0
+    },
+    {
+      "model": "gpt-6-luna",
+      "minutes": 10,
+      "calls_per_day": 144,
+      "assumed_uncached_input_per_call": 50000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 19.8
+    },
+    {
+      "model": "gpt-6-luna",
+      "minutes": 30,
+      "calls_per_day": 48,
+      "assumed_uncached_input_per_call": 5000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 1.2
+    },
+    {
+      "model": "gpt-6-luna",
+      "minutes": 30,
+      "calls_per_day": 48,
+      "assumed_uncached_input_per_call": 20000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 3.0
+    },
+    {
+      "model": "gpt-6-luna",
+      "minutes": 30,
+      "calls_per_day": 48,
+      "assumed_uncached_input_per_call": 50000,
+      "assumed_output_per_call": 1000,
+      "estimated_credits_per_day": 6.6
+    }
+  ],
+  "actual_launcher_model": "gpt-6.1-sol/high; unchanged",
+  "luna": "Published cheaper option only; not dispatched or verified for this uploader.",
+  "currency_cost": "unknown; plan/credit purchase price/agreement not read",
+  "periodic_drive_heartbeat_enabled": false,
+  "idle_model_calls_per_day": 0,
+  "per_request_snapshot_extra_model_launches": 0
+}

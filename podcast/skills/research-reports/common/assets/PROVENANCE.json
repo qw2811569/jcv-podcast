@@ -1,0 +1,42 @@
+{
+  "source_pr": 82,
+  "source_commit": "ade7dbe9bbe470c56c7be2573acacab2b2c2687d",
+  "files": [
+    {
+      "path": "fonts/NotoSansTC-jcv.woff2",
+      "bytes": 1736744,
+      "sha256": "e32c1b486eb22d1c53bd295af9e2593d64e5b01a54ddee80cb57084c81de60df",
+      "source_sha256": "4d839750dcbc77db4fb44c42c6105837e46cc25f2fb9f53a41a19dc2fcf02fac",
+      "license": "OFL-1.1",
+      "license_file": "fonts/OFL-NotoTC.txt",
+      "process": "fontTools subset to charset.txt, no hinting, retain kern/liga/clig/locl; same 6503-character cmap as PR82",
+      "weights": "400-900 variable retained"
+    },
+    {
+      "path": "fonts/NotoSerifTC-jcv.woff2",
+      "bytes": 1206624,
+      "sha256": "f22dac5de1d0c07dfa021e01805d201eb4509c365623b725e53dbea413aa3e36",
+      "source_sha256": "4cf3f096b0eeccd4aa924c2c8f913042f6b3677230ec6d495c4f4dc6786a0602",
+      "license": "OFL-1.1",
+      "license_file": "fonts/OFL-NotoTC.txt",
+      "process": "fontTools subset to charset.txt, no hinting, retain kern/liga/clig/locl; same 6503-character cmap as PR82; instantiate wght=900 (fontTools.varLib.instancer), WOFF2",
+      "weights": "900 static Heavy, consistent with design-system heading face"
+    },
+    {
+      "path": "img/logo.png",
+      "bytes": 481117,
+      "sha256": "9df796ccf49d3c11b634f0827a5a2c62e51ac9c0fb62d90d58aad0e9db693ef9",
+      "source_sha256": "a9d2671987869b7192524501f712ac1b14a7fd996b251072b86795445e678d96",
+      "process": "Pillow lossless PNG recompression; decoded RGBA pixels identical to PR82",
+      "license": "Existing project brand asset; no new trademark or third-party license claim"
+    },
+    {
+      "path": "img/cover-default.svg",
+      "bytes": 553,
+      "sha256": "8e4266b0eb0ad9c1cc7e21f416908e6073af66b368dd329c491f5fc56d3382fa",
+      "origin": "Original geometric vector authored directly in PR92; no external photograph or market data",
+      "license": "CC0-1.0",
+      "license_notice": "To the extent possible under law, the authors waive all copyright and related rights to this original geometric SVG; attribution is not required."
+    }
+  ]
+}

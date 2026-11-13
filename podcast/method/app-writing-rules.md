@@ -1,4 +1,4 @@
-<!-- jcv-method-version: {"version":"0.8.4","source_commit":"4ad759d678de7390693727b13b2580c9645f5afc","sha256":"4fbedd3e0853c3d16263706acdabf885c8ca5a599535b2b9f7a54622a9175381","sha256_scope":"body_utf8_after_header_newline"} -->
+<!-- jcv-method-version: {"version":"0.8.10","source_commit":"fcccf319ddd5cda09c02287bf432fcfb152925c7","sha256":"1a5a556e3c434ffd458807a0e25bae65f0342fa6b48f7d3bf8c541290885db9f","sha256_scope":"body_utf8_after_header_newline"} -->
 # Claude app 寫稿補充（Drive method 現行版）
 
 完整研究、口吻、數字雙證、前集實錄回看與整稿自審仍讀 Drive method 及本檔；既有規則不重抄。本檔補原先只在 Claude Code 記憶、app 讀不到的操作條件。
@@ -43,7 +43,7 @@ Notion 單一 writer、最大且三稿完整輪次、保本人內容與圖卡、
 
 收到口令後，第一步一律是用資料夾 ID 讀 `inbox/session-packet.json`。集數、播出日、星期別與階段只認 packet，不從對話記憶、檔名或今天星期推定，也不要求本人補 EP 編號、星期或流程參數。
 
-- 交換區連不上、讀不到 packet，或 packet 五欄任一缺少或為空 → 回報「**待接線**」與缺的具體檔名／欄位，停止。不請本人手動上傳或貼 JSON，也不拿對話附件、Project 檔案、GitHub 同步檔或任意 repo 副本冒充當集資料。
+- 交換區連不上、讀不到 packet，或 packet 原五欄任一缺少或為空 → 回報「**待接線**」與缺的具體檔名／欄位，停止。不請本人手動上傳或貼 JSON，也不拿對話附件、Project 檔案、GitHub 同步檔或任意 repo 副本冒充當集資料。
 - 開工前的版本比對（package、method、Skill 的 SHA）、nonce、A/B 臂別與修訂額度目前凍結：不檢查，也不因此停工。
 
 ### 「現在開始做Podcast」
@@ -77,7 +77,7 @@ Notion 單一 writer、最大且三稿完整輪次、保本人內容與圖卡、
 2. **在哪讀寫**：method 提到的 VM 路徑與檔案（例如 `cowork/` 目錄、`research-news.json`、brief、`error_ledger`），在這裡改讀 inbox 裡對應的原件；inbox 沒有就列缺件，不停工。
 3. **交件格式**：method 要求的 `cowork/review.md` 唯一 fenced JSON 與 research／script／title 的 SHA，在這裡改成 `candidate-review.md` 自審原文、不寫 SHA；雜湊由程式收到真 bytes 後記錄。method 要自審回答的題目照答。
 
-本人最新裁示優先；R074 的 app 單一 Notion writer 與 R075 的照錄音口徑入帳不等 IG，覆蓋 method 的舊分工／發布時序限制。其餘研究內容依 method；衝突記入 candidate-review，不自行改尺。不為了消除衝突去改 canonical，也不要求程式新增 packet 欄位。
+本人最新裁示優先；R074 的 app 單一 Notion writer 與 R075 的照錄音口徑入帳不等 IG，覆蓋 method 的舊分工／發布時序限制。其餘研究內容依 method；衝突記入 candidate-review，不自行改尺。不為了消除衝突去改 canonical，packet 原五欄保持必填；週五可另有整數 `feed_number`（1＝15:35 首批、2＝18:40 同集補料）。第 2 次只讀新增原件與 `START-HERE-EP<N>-feed-2.md`，不換集、不覆蓋已錄稿；`delivery.json` 格式不變，candidate-review 記明依第幾次放料及哪些句子因補料修改。
 
 - 每個核心主張交代技術或產品變化、公司與客戶、目前在送樣→認證→量產→訂單→出貨哪一階段、對營收與獲利的傳導、下一個可驗日期；送樣不等於接單，客戶資本支出不直接等於台廠營收。
 - 講一個數字或一家公司厲害，要比同業、比過往；講技術突破，要說清過去卡在哪、現在怎麼解、還剩什麼限制，以及改變落到誰身上（R073，細節在 editorial-method）。
@@ -95,6 +95,20 @@ Notion 單一 writer、最大且三稿完整輪次、保本人內容與圖卡、
 ## 自審與修訂
 
 `candidate-review.md` 只簽你自己的稿：開場承諾、章節順序、新聽眾能否跟上、固定責任，各附正文原句；再核前集公開承諾、必回收／留別段／禁止重複、來源缺口與未雙證項。前集只讀到上架說明時不冒充實錄。
+
+### 固定單元核對
+
+每集下筆前先讀 START-HERE 第一屏的本集固定單元，回到 method 與上一個同型集的錄音稿、全部圖卡逐段核對；週五對週五、週三對週三。預告清單與下週行事曆缺件照列，不用最近的週三取代上週五。單元清單由既有 episode-types.json 投影，本檔不另抄段名。
+
+每輪交件前，在 app 容器以 `python3 -I` 跑 `dev-channel/tools/check-fixed-units/` 的工具，輸入 packet 的 slot 與本輪 broadcast-script.md，當場讀結果。工具缺件或不能執行也要明講，仍逐段人工核對；不得只寫「機械待跑」便略過單元核對。既有正式 gates 另算。
+
+candidate-review 必填下表，每個固定單元一列；前集每條預告也逐條回收，沒有結果就講尚未到期與哪天對。
+
+| 固定單元（照 START-HERE） | 稿內對應標題與原句 | 上一同型集預告／本集原件 | 工具警告與人工核對 | 缺件／缺段 |
+|---|---|---|---|---|
+| 每個單元各一列 | 引用本輪正文實句；空白或只有標題記缺 | 具名原件與期間，讀不到照寫 | 記實際結果；未跑說原因 | 齊／缺：具名原因 |
+
+**只要缺一段，交件回報在對話第一句就講「這版少了 X 段，錄之前要補」。** 多段逐一具名，不得只稱「候選稿」掩蓋。工具只發警告，錄不錄由本人決定。
 
 - 不寫任何 SHA、bytes 或 PASS；三原件的雜湊與機械檢查由程式以收到的真 bytes 計算。你只寫正文實句與畫面上看得到的 metadata 原值；不能跑的檢查寫「機械待跑」。
 - 本人要求修改時照本人意思改，另開下一個 `r<N>/` 交完整三份，舊稿保留不覆蓋。A/B 比較、nonce 與每稿修訂上限目前凍結，不自行套用。

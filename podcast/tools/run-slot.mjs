@@ -33,6 +33,8 @@ import {
 } from './lib/strategy-governance.mjs'
 import { parseEpisodeArg } from './lib/slot-params.mjs'
 import { runSlot } from './lib/slot-runner.mjs'
+import { appReleaseCalendarReceipt } from './prepare-research-mainline-calendar.mjs'
+import { APP_ROUTE, readFridayReleaseRoute, appRawReceipts } from './lib/friday-release-route.mjs'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 
 export function findLedgerTail(markdown) {
@@ -907,6 +909,43 @@ export function runSlotShell(options) {
   const manifestPlan = buildManifest(contract)
   const { episode, episodeArg, slotType } = contract
   const lane = options?.lane ?? 'all'
+  if (options?.assertSlot && options.assertSlot !== slotType) {
+    throw new Error(
+      `${episodeArg} registry slot=${slotType}，但 --assert-slot=${options.assertSlot}；` +
+        'assertion 不得覆蓋 canonical registry',
+    )
+  }
+  const route = slotType === 'fri' && ['release', 'all'].includes(lane)
+    ? readFridayReleaseRoute({ podcastDir, episode: episodeArg }) : null
+  if (route?.route === APP_ROUTE && !options?.status) {
+    if (lane !== 'release') throw Error('APP_ROUTE_REQUIRES_EXPLICIT_RELEASE_LANE')
+    // App raw is outside the legacy manifest, but still obeys the CLI result
+    // contract in every mode (including a failed producer subprocess).
+    const result = { episode, episodeArg, slotType, lane, route: route.route,
+      requiredArtifactIds: ['appRawScan'], state: { appRawScan: 'absent' }, gateResults: {},
+      ran: [], failures: [], allDataReady: false, manifestCreated: false, manifestPlan,
+      recording_data_status: 'INCOMPLETE', release_data_status: 'INCOMPLETE' }
+    const calendar = appReleaseCalendarReceipt(podcastDir, episodeArg)
+    const args = ['tools/scan_biaotai.py', '--episode', episodeArg, '--app-raw', '--app-calendar-sha256', calendar.sha256,
+      '--week-start', requiredParam(options, 'week', 'app-raw'),
+      '--week-end', requiredParam(options, 'end', 'app-raw'),
+      '--price-start', requiredParam(options, 'baseline', 'app-raw')]
+    const closure = confirmedDualMarketClosure(options.end)
+    if (closure) args.push('--verified-closure-last-session', closure.last_complete_session)
+    args.push(...pinnedHolidayProfileReplayArgs({ podcastDir, episodeArg, end: options.end }))
+    if (options.dryRun || options.plan) {
+      forward(stdout, `DRY-RUN python3 ${args.join(' ')}\n`)
+      return { ...result, status: options.plan ? 'PLAN' : 'DRY_RUN' }
+    }
+    const child = spawnSync('python3', args, { cwd: podcastDir, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+      env: { ...process.env, PODCAST_NODE_BIN: process.execPath } })
+    forward(stdout, child.stdout); forward(stderr, child.stderr)
+    if (child.error || child.status !== 0) return { ...result, status: 'BLOCKED', release_data_status: 'BLOCKED',
+      failures: [{ gate: 'app-raw-scan', command: `python3 ${args.join(' ')}`, exitCode: child.status, error: child.error?.message ?? child.stderr }] }
+    const receipts = appRawReceipts({ podcastDir, episode: episodeArg })
+    return { ...result, status: 'REVIEW_REQUIRED', receipts, state: { appRawScan: 'raw_material_ready' },
+      ran: ['scan-biaotai-app-raw'], failures: [], release_data_status: 'RAW_MATERIAL_READY' }
+  }
   const biaotaiSelectionPolicy = resolveBiaotaiSelectionPolicy({
     podcastDir,
     declared: options?.biaotaiSelectionPolicy,
@@ -925,12 +964,6 @@ export function runSlotShell(options) {
       throw new Error(`${episodeArg}/deliverables.json 無法解析：${error.message}`)
     }
     assertManifestMatchesContract(manifest, contract)
-  }
-  if (options?.assertSlot && options.assertSlot !== slotType) {
-    throw new Error(
-      `${episodeArg} registry slot=${slotType}，但 --assert-slot=${options.assertSlot}；` +
-        'assertion 不得覆蓋 canonical registry',
-    )
   }
   const selectedArtifacts = selectedProducerArtifacts(contract, lane)
   const requiredArtifactIds = selectedArtifacts.map((artifact) => artifact.id)

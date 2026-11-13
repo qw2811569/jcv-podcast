@@ -34,13 +34,13 @@ if (!pin) throw Error('no locally configured production dashboard login')
 const login = await fetch(base + '/dashboard/login', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) })
 const cookie = login.headers.get('set-cookie')?.split(';')[0]
 if (!cookie || ![200, 302, 303].includes(login.status)) throw Error(`dashboard login failed ${login.status}`)
-const ws = new WebSocket(base.replace(/^https:/, 'wss:') + '/', { headers: { Authorization: `Bearer ${token}`, Cookie: cookie } })
-let sessionId, output = '', closed = false
+const ws = new WebSocket(base.replace(/^https:/, 'wss:') + '/', { headers: { Authorization: `Bearer ${token}`, Cookie: cookie }, maxPayload: 1024 * 1024 * 1024 })
+let sessionId, output = '', closed = false, oversized = false
 const pending = []
 function event(msg) {
   if (!sessionId) { pending.push(msg); return }
   if (msg.sessionId !== sessionId) return
-  if (msg.type === 'terminal:data') output += msg.data
+  if (msg.type === 'terminal:data') { output += msg.data; if (Buffer.byteLength(output) > 18 * 1024 * 1024) { oversized = true; output = ''; ws.close() } }
   if (msg.type === 'session:close') closed = true
 }
 ws.on('message', raw => { try { event(JSON.parse(raw.toString())) } catch {} })
@@ -56,6 +56,7 @@ try {
   for (const msg of pending) event(msg)
   const deadline = Date.now() + 180000
   while (!closed) {
+    if (oversized) throw Error('BRIDGE_OUTPUT_BYTES_LIMIT')
     if (Date.now() > deadline) throw Error(`terminal completion timeout: ${sessionId}`)
     await new Promise(resolve => setTimeout(resolve, 300))
   }

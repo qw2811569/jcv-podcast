@@ -1,0 +1,39 @@
+{
+  "source": "JP-19 EP72 fri-1 drive-upload-events/v1; structural fields only",
+  "events": [
+    {
+      "source_event_index": 0,
+      "tool": "google_drive.get_file_metadata",
+      "arguments": {
+        "fileId": "1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ"
+      },
+      "result": {
+        "structuredContent": {
+          "id": "1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ",
+          "title": "inbox",
+          "mime_type": "application/vnd.google-apps.folder",
+          "parent_ids": [
+            "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+          ]
+        }
+      }
+    },
+    {
+      "source_event_index": 379,
+      "tool": "google_drive.get_file_metadata",
+      "arguments": {
+        "fileId": "1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW"
+      },
+      "result": {
+        "structuredContent": {
+          "id": "1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW",
+          "title": "method",
+          "mime_type": "application/vnd.google-apps.folder",
+          "parent_ids": [
+            "1z9p5pYnf_iBeao-UhsngptOIPf2tWZw2"
+          ]
+        }
+      }
+    }
+  ]
+}

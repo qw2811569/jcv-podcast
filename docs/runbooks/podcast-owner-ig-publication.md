@@ -22,7 +22,7 @@ node podcast/tools/mark-published.mjs ep66 --url https://www.instagram.com/p/De9
 
 此模式完全不連 IG，只能驗證證據包內資料自洽，不能驗證其來源。fetched_at 與所有 SHA 都在同一份可寫 JSON 裡，6 小時檢查只防拿到過期的包，不防有寫權的人改過時間或內容的包。此為 2026-11-01 Claude 明文接受的風險。包與每個 resource 的 fetched_at 都須距執行當下不超過6小時、不得未來；過期要回開發機重新現抓。重核固定檔名集合、全部 bytes／SHA／HTTP／final_url；重讀包內 HTML 的 og:url、JSON owner、shortcode、taken_at 及張數。兩份 `ig-independent-visual-read/v1` 分屬 `codex:*`／`claude:*`，依序綁相同圖片 SHA，EP 標籤和 code＋name＋quadrant 均完全等於凍結名單。不得拿舊 HTML 替代失敗的現抓；在有 Moli 的開發機省略 `--ig-evidence` 才會於執行當下現抓，失敗不自動降級。
 
-貼文 taken_at 必須嚴格晚於 `selection_week_end` 台北當天23:59:59；同 shortcode 不得已有別集 published_versions、history 或 `ep*/publication-confirmations/*.json` 登記（回執以其 episode 欄位為準，缺欄才用所在集目錄；解析失敗會列集號與檔名並 BLOCK）。同集更正仍須 `--correction`，保留版本聯集；貼文晚於首交易日依 R075 只記錄，不影響計分。
+貼文 taken_at 必須嚴格晚於 `selection_week_end` 台北當天23:59:59；同 shortcode 不得已有別集 published_versions、history 或 `ep*/publication-confirmations/` 原件登記（confirmation 不按副檔名篩選，所有一般檔案均掃 case-sensitive 原始bytes的候選shortcode；合法JSON也掃，因此無scheme、裸/p/或percent-encoded URL同樣受檢。confirmation命中按所在集目錄歸屬；history命中按可定位的JSON列episode，無法歸屬即BLOCK。別集命中BLOCK，同集命中不BLOCK；無法解析、不可讀或子目錄逐檔列binding_gaps並隨本次封存receipt保存。raw掃描的no-hit不豁免既有canonical history完整性／版本鏈門）。同集更正仍須 `--correction`，保留版本聯集；貼文晚於首交易日依 R075 只記錄，不影響計分。
 
 ## 封存與中斷恢復
 
@@ -41,3 +41,10 @@ node podcast/tools/mark-published.mjs ep66 --resume
 這道關防範模型／流程錯誤，例如貼錯文、蓋錯集、讀錯名單或拿到舊資料；不防有寫權的人故意偽造。兩步證據包的 fetched_at 與所有 SHA 都在同一份可寫 JSON 裡，正式機只核自洽，不能驗證來源；6 小時只防拿到過期的包，不防有人修改時間或內容後重新組成自洽的包。此殘餘風險由 Claude 於 2026-11-01 明文接受，不新增簽章。
 
 不做 OCR；名單內容靠 Codex 與 Claude 兩個不同家族模型讀圖作證，仍有共同誤讀或不實簽認風險，保留原圖／雙讀供事後稽核。history 是可變正式 runtime，不進安裝 manifest；有正式寫權者也可同時改 history 與 snapshot，該風險沿 r3 接受。自動巡檢本票只留提案，未接線。
+
+
+## R075 typed source 與 legacy 研究狀態的界線（G15）
+
+`checkResearchMainlineRevealState` 對 `source: owner-ruled-card` 且 `verdict_source: contract` 的來源，先核 exact definition-lock／窗口／call 母體／contracts pins，再呼叫原 R075 verifier。通過後回 `NOT_APPLICABLE_OWNER_TYPED`，刻意在 legacy research-mainline index／state／四週回顧檢查之前返回；R075 typed profile 不能借用 `research_mainline_settlement` 或 legacy issuance_ref。
+
+這只表示該 R075 開獎不屬於舊模型帳，不授予舊帳通過，也不清除舊帳負件。歷史策略、issuance／settlement 與四週回顧仍由保留的歷史 checker／mainline-deadline 逐一回報。回歸測試以無效 legacy index 不擋已驗 R075 typed source、來源 pin 漂移照樣拒絕，固定這項預期。

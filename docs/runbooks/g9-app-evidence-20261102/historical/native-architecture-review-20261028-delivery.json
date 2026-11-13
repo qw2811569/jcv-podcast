@@ -1,0 +1,31 @@
+{
+  "at": "2026-10-28T14:17:41.202558+00:00",
+  "source": "/tmp/architecture-review-20261028-220559-618488-claude.html",
+  "sourceBytes": 18723,
+  "sourceSha256": "c28d71110847c832ed09a437aae9511ccf390fb8f4bcd9122b8b405b5aaf200a",
+  "action": "create-new-private-Claude-native-architecture-review",
+  "ownerInstruction": "VM路徑無法開啟；沿既有Claude原生頁交付偏好修正",
+  "modelQueries": 0,
+  "sessionImpersonation": false,
+  "oldArtifactEdits": 0,
+  "sourceProductEdits": 0,
+  "cdnIndependent": true,
+  "publishHttpStatus": 200,
+  "result": {
+    "slug": "f2357d0a-71d9-4e5e-9ffb-93ff84e746b0",
+    "title": "韭菜之聲｜架構診斷報告",
+    "version": "1793197061-f897",
+    "owned": true,
+    "public": false,
+    "read": "owner",
+    "contract": "0.0.0"
+  },
+  "url": "https://claude.ai/artifact/WuirKwWJoqia4zNmHDhHNo",
+  "readbackHttpStatus": 200,
+  "readbackVersion": "1793197061-f897",
+  "ownerOnly": true,
+  "fullStoredBodyVerified": false,
+  "signedInViewerVerified": false,
+  "uiCheck": "/tmp/architecture-review-20261028-220559-618488-claude-ui-check.json",
+  "deliveredAt": "2026-10-28T14:17:42.540752+00:00"
+}

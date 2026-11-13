@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>{{報告名}}｜韭菜之聲</title>
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body>
+<!--
+  骨架用法：複製本檔成 report.html，逐頁替換 {{…}}。
+  每頁一個 <section class="page">；內文只放進 .inner；頁尾 .foot 與浮水印 .wm 每頁都要有（封面、封底除外）。
+  元件寫法見 references/design-system.md；render.py 會擋下殘留的 {{…}}。
+-->
+
+<!-- ===== 封面 ===== -->
+<section class="page cover" data-slot="cover">
+  <div class="bgimg" style="background-image:url('assets/img/cover-default.svg')"></div>
+  <div class="glow"></div><div class="veil"></div>
+  <div class="top">
+    <div class="brandlock"><img src="assets/img/logo.png" alt="韭菜之聲 logo">韭菜之聲<span>· {{報告類型：個股完整研究／族群完整研究}}</span></div>
+    <div class="date">{{YYYY-MM-DD（星期X）}}</div>
+  </div>
+  <div class="covermain">
+    <div class="series">{{報告類型}} · {{第N號}}</div>
+    <h1>{{公司名或族群名}}<span class="codebig">{{代號或副標}}</span></h1>
+    <p class="deck">{{主題句：兩到三行，講清楚這份報告回答了什麼，以及它不回答什麼}}</p>
+    <div class="coverfacts">
+      <div class="coverfact"><div class="v">{{收盤價}}</div><div class="k">{{YYYY-MM-DD（星期X）}}收盤 · 元</div></div>
+      <div class="coverfact"><div class="v">{{倍數}}<span style="font-size:20px">×</span></div><div class="k">{{倍數口徑與日期}}</div></div>
+      <div class="coverfact"><div class="v">{{保守}} / {{基準}} / {{樂觀}}</div><div class="k">DCF 三情境 · 非價格預測</div></div>
+    </div>
+  </div>
+  <div class="coverfoot">
+    <div>報告 ID <b>{{report_id}}</b><br>截至 <b>{{YYYY-MM-DD（星期X）}}收盤</b></div>
+    <div style="text-align:right"><b>觀念分享·非投資建議</b><br>韭菜之聲出品</div>
+  </div>
+</section>
+
+<!-- ===== §1 結論與分級 ===== -->
+<section class="page" data-slot="conclusion">
+  <div class="inner">
+    <div class="sechead"><div><span class="secno">§1</span><span class="seclabel">結論與分級</span></div><div class="pageno">01 / {{總節數}}</div></div>
+    <h1 class="pagetitle">{{前半句，}}<span class="o">{{後半句。}}</span></h1>
+    <p class="lede">{{一段話講結論：已驗證的事實是什麼、價格反映了多少、還差哪一步。}}</p>
+    <div class="gradecard" data-code="{{代號}}" data-mcap="{{市值（億元，純數字）}}" data-grade="{{A|B|C|D}}">
+      <div class="gh">{{公司名}} {{代號}} <span class="chip hollow">{{定位：龍頭·穩／轉機·爆／外圍}}</span> <span>分級 <span class="grade {{A|B|C|D}}">{{A|B|C|D}}</span></span> <span class="small">市值 {{N}} 億元</span></div>
+      <div class="cols">
+        <div><div class="ck">為什麼看</div><div class="cv">{{已驗證的正面事實，附數字}}</div></div>
+        <div><div class="ck">為什麼不追</div><div class="cv">{{價格已反映的部分、未驗證的部分}}</div></div>
+        <div><div class="ck">失效條件</div><div class="cv">{{跌破 X／營收未達 Y／某事件未發生 → 本報告邏輯作廢}}</div></div>
+      </div>
+      <!-- 市值 < 50 億元時必加下一行，render.py 會檢查 -->
+      <div class="firewall">⚠ 市值 {{N}} 億元低於 50 億元防火牆門檻：本報告對它<b>不給最高評級</b>，並提醒流動性與籌碼集中度風險</div>
+    </div>
+    <div class="kpirow">
+      <div class="kpi"><div class="k">{{KPI 名稱}}</div><div class="v">{{數值}}</div><div class="s">{{口徑・期間}}</div></div>
+      <div class="kpi"><div class="k">{{KPI 名稱}}</div><div class="v">{{數值}}</div><div class="s">{{口徑・期間}}</div></div>
+      <div class="kpi"><div class="k">{{KPI 名稱}}</div><div class="v">{{數值}}</div><div class="s">{{口徑・期間}}</div></div>
+      <div class="kpi"><div class="k">{{KPI 名稱}}</div><div class="v">{{數值}}</div><div class="s">{{口徑・期間}}</div></div>
+    </div>
+    <div class="alert"><b>{{一句粗體主張}}：</b>{{補充與限定詞，限定詞必須和主張同頁可見}}</div>
+  </div>
+  <div class="wm">結論</div>
+  <div class="foot"><div><b>韭菜之聲 · {{報告類型}}</b><br>{{報告名}} · 資料基準 {{YYYY-MM-DD（星期X）}}</div><div class="disclaimer">本報告不構成投資建議</div></div>
+</section>
+
+<!-- ===== DCF 三情境 ===== -->
+<section class="page" data-slot="dcf">
+  <div class="inner">
+    <div class="sechead"><div><span class="secno">§4</span><span class="seclabel">DCF 三情境</span></div><div class="pageno">04 / {{總節數}}</div></div>
+    <h1 class="pagetitle">{{前半句，}}<span class="o">{{後半句。}}</span></h1>
+    <p class="lede">{{模型怎麼走：營業利益 → 稅後營業利益 → 自由現金流 → 企業價值 → 扣淨負債 → 每股。最大的不確定在哪。}}</p>
+    <div class="alert"><b>情境分析非估值結論：</b>{{保守}} / {{基準}} / {{樂觀}} 是三套假設的輸出，不是價格預測，也不直接對應倉位。</div>
+    <div class="dcfscenario"><div class="name">保守</div><div class="value">{{值}}<span class="u">元 / 股</span></div><div class="desc">{{這組假設是什麼}}</div><div class="tv"><div class="v">{{%}}</div><div class="k">終值占 EV</div></div></div>
+    <div class="dcfscenario"><div class="name">基準</div><div class="value">{{值}}<span class="u">元 / 股</span></div><div class="desc">{{這組假設是什麼}}</div><div class="tv"><div class="v">{{%}}</div><div class="k">終值占 EV</div></div></div>
+    <div class="dcfscenario"><div class="name">樂觀</div><div class="value">{{值}}<span class="u">元 / 股</span></div><div class="desc">{{這組假設是什麼}}</div><div class="tv"><div class="v">{{%}}</div><div class="k">終值占 EV</div></div></div>
+    <div class="grid2" style="margin-top:22px">
+      <div class="card"><div class="ct">終值誠實框</div><div class="cb">{{終值占比與敏感度：哪個參數動一點，輸出就大幅移動}}</div></div>
+      <div class="card"><div class="ct">{{現價}} 元在說什麼</div><div class="cb">{{現價相對三情境的差距；差距代表市場用了什麼假設}}</div></div>
+    </div>
+    <div class="quote"><p>{{一句收尾：DCF 在這裡逼自己回答什麼}}</p></div>
+  </div>
+  <div class="wm">估值</div>
+  <div class="foot"><div><b>韭菜之聲 · {{報告類型}}</b><br>{{報告名}} · 資料基準 {{YYYY-MM-DD（星期X）}}</div><div class="disclaimer">本報告不構成投資建議</div></div>
+</section>
+
+<!-- ===== 表格＋圖表頁 ===== -->
+<section class="page" data-slot="chips">
+  <div class="inner">
+    <div class="sechead"><div><span class="secno">§7</span><span class="seclabel">籌碼 · 邊際定價者</span></div><div class="pageno">07 / {{總節數}}</div></div>
+    <h1 class="pagetitle sm">{{前半句，}}<span class="o">{{後半句。}}</span></h1>
+    <p class="lede">{{這頁回答誰在買、誰在賣、用哪個窗口。}}</p>
+    <div class="chart" data-chart-id="{{chart_id}}"><div class="ctitle">{{圖標題（含單位與口徑）}}</div>{{charts.py 產出的 SVG}}</div>
+    <div class="src">資料：{{來源}} · 取樣 {{日收／週收}} · {{起訖日（星期X）}}</div>
+    <h2 class="sub">{{表標題（含日期）}}</h2>
+    <table class="t">
+      <colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:13%"><col style="width:13%"><col style="width:26%"></colgroup>
+      <thead><tr><th>窗口</th><th class="num">外資</th><th class="num">投信</th><th class="num">自營</th><th class="num">融資</th><th>判讀</th></tr></thead>
+      <tbody>
+        <tr><td>{{事件前窗}}<span class="sub">{{起訖日}}</span></td><td class="num up">{{+張}}</td><td class="num dn">{{−張}}</td><td class="num">{{張}}</td><td class="num">{{張}}</td><td>{{判讀}}</td></tr>
+        <tr><td>{{20 個交易日}}<span class="sub">{{起訖日}}</span></td><td class="num">{{張}}</td><td class="num">{{張}}</td><td class="num">{{張}}</td><td class="num">{{張}}</td><td>{{判讀}}</td></tr>
+      </tbody>
+    </table>
+    <div class="note">單位：張（股數 ÷ 1,000）。{{其他口徑說明}}</div>
+  </div>
+  <div class="wm">籌碼</div>
+  <div class="foot"><div><b>韭菜之聲 · {{報告類型}}</b><br>{{報告名}} · 資料基準 {{YYYY-MM-DD（星期X）}}</div><div class="disclaimer">本報告不構成投資建議</div></div>
+</section>
+
+<!-- ===== 風險與反證 ===== -->
+<section class="page" data-slot="risk">
+  <div class="inner">
+    <div class="sechead"><div><span class="secno">§9</span><span class="seclabel">反方劇本</span></div><div class="pageno">09 / {{總節數}}</div></div>
+    <h1 class="pagetitle">{{前半句，}}<span class="o">{{後半句。}}</span></h1>
+    <p class="lede">{{要讓目前價格站得住，哪幾條必須同時成立。}}</p>
+    <div class="riskgrid">
+      <div class="risk"><div class="n">01</div><div class="t">{{反證標題}}</div><div class="d">{{怎麼發生、看哪個數字、何時會知道}}</div></div>
+      <div class="risk"><div class="n">02</div><div class="t">{{反證標題}}</div><div class="d">{{…}}</div></div>
+      <div class="risk"><div class="n">03</div><div class="t">{{反證標題}}</div><div class="d">{{…}}</div></div>
+      <div class="risk"><div class="n">04</div><div class="t">{{反證標題}}</div><div class="d">{{…}}</div></div>
+      <div class="risk wide"><div class="n">05</div><div><div class="t">{{反證標題}}</div><div class="d">{{…}}</div></div></div>
+    </div>
+  </div>
+  <div class="wm">反證</div>
+  <div class="foot"><div><b>韭菜之聲 · {{報告類型}}</b><br>{{報告名}} · 資料基準 {{YYYY-MM-DD（星期X）}}</div><div class="disclaimer">本報告不構成投資建議</div></div>
+</section>
+
+<!-- ===== 追蹤開獎表 ===== -->
+<section class="page" data-slot="tracking">
+  <div class="inner">
+    <div class="sechead"><div><span class="secno">§10</span><span class="seclabel">追蹤開獎表</span></div><div class="pageno">10 / {{總節數}}</div></div>
+    <h1 class="pagetitle">{{前半句，}}<span class="o">{{後半句。}}</span></h1>
+    <div class="timeline2">
+      <div class="tlrow hot"><div class="td">{{YYYY-MM-DD（星期X）}}</div><div class="tt">{{事件}}</div><div class="tb">{{看什麼數字、門檻、成立或作廢}}</div></div>
+      <div class="tlrow"><div class="td">{{YYYY-MM（精確日未公告）}}</div><div class="tt">{{事件}}</div><div class="tb">{{…}}</div></div>
+    </div>
+    <table class="t compact" style="margin-top:18px">
+      <colgroup><col style="width:24%"><col style="width:38%"><col style="width:38%"></colgroup>
+      <thead><tr><th>開獎牌</th><th>成立條件</th><th>作廢條件</th></tr></thead>
+      <tbody><tr><td>{{項目}}</td><td>{{…}}</td><td>{{…}}</td></tr></tbody>
+    </table>
+  </div>
+  <div class="wm">追蹤</div>
+  <div class="foot"><div><b>韭菜之聲 · {{報告類型}}</b><br>{{報告名}} · 資料基準 {{YYYY-MM-DD（星期X）}}</div><div class="disclaimer">本報告不構成投資建議</div></div>
+</section>
+
+<!-- ===== 封底 ===== -->
+<section class="page back" data-slot="back">
+  <div class="ring"></div>
+  <div class="inner">
+    <img class="logo" src="assets/img/logo.png" alt="韭菜之聲 logo">
+    <h2>韭菜之聲</h2>
+    <div class="meta">{{報告名}} · {{報告類型}}<br>報告 ID {{report_id}} · 資料基準 {{YYYY-MM-DD（星期X）}}收盤</div>
+    <div class="legal">{{方法與限制：資料來源層級、哪些數字是單一來源、哪些缺口查不到、模型的終值占比}}<br><br>本報告為觀念分享，不構成任何投資建議。文中情境值是假設的輸出，不是價格預測；分級附有失效條件，條件觸發時本報告邏輯即作廢。</div>
+  </div>
+</section>
+</body>
+</html>

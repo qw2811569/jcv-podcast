@@ -418,7 +418,10 @@ if (fs.existsSync(sectorPath)) {
       `EP${epNoV} 早於機制生效集數 EP${SINCE_VERDICTS}。舊集的 verdict 是人工填的，回溯判紅只會讓人忽略 gate。`])
   } else if (hasPop && hasScan) {
     const r = run('compute-verdicts.mjs', [epArg, '--verify'])
-    results.push(['開獎判定機械對帳（verdict === computed）', r.ok, r.out])
+    const label = r.out.includes('HISTORICAL_FROZEN_INTEGRITY_PASS')
+      ? '開獎判定核驗（凍結原件完整性；現行尺結果另列）'
+      : '開獎判定機械對帳（verdict === computed）'
+    results.push([label, r.ok, r.out])
   } else if (isFormalReveal) {
     // 契約已宣告本集要正式開獎（definition-lock.scoring_population.source_episode 有值），
     // 那麼缺件就是缺件，不是「不適用」。

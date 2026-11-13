@@ -1,0 +1,15 @@
+{
+  "utc": "2026-10-27T16:51:46.775046+00:00",
+  "id": "d236657f-ea42-4db2-bab9-b0d51b073935",
+  "url": "https://claude.ai/artifact/SxZVR93FDkuZqocVgScT8G",
+  "version": "1793119748-9971",
+  "private": true,
+  "full_native_read_exact": true,
+  "source_bytes": 33346,
+  "source_sha256": "6e150d5c88310c709362a49070c2bac2faea360ae9a60b002aa18b6ca45660b8",
+  "edit_count": 3,
+  "new_artifacts": 0,
+  "new_sessions": 0,
+  "cumulative_artifact_operations": 9,
+  "pilot_passed": false
+}

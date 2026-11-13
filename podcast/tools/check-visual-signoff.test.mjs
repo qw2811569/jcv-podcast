@@ -1,3 +1,4 @@
+import { installFridayCopyFixture } from './testlib/friday-copy-fixture.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -16,7 +17,7 @@ function makeFixture(t, { html = false, images = 0, planned = false, declared = 
   const epDir = path.join(podcastDir, 'ep99')
   const cardDir = path.join(epDir, 'cards')
   fs.mkdirSync(libDir, { recursive: true })
-  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', moduleName), path.join(libDir, moduleName))
+  installFridayCopyFixture(toolsDir)
   fs.mkdirSync(cardDir, { recursive: true })
   fs.copyFileSync(sourceTool, path.join(toolsDir, 'check-visual-signoff.mjs'))
   fs.copyFileSync(sourceHelper, path.join(libDir, 'card-output-applicability.mjs'))

@@ -1,0 +1,11 @@
+[Unit]
+Description=Development dev-channel poll every two minutes
+
+[Timer]
+OnCalendar=*-*-* *:0/2:00
+AccuracySec=1s
+Persistent=false
+Unit=jcv-podcast-vm-wakeup.service
+
+[Install]
+WantedBy=timers.target

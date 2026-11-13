@@ -4,6 +4,10 @@ import { isExpectedPostclosePending, isExpectedAuthorBusy, isExpectedLaneWait } 
 const target={episode:'ep64',date:'2026-10-16'}
 const record={lane:'postclose',status:'COMMAND_FAILED',exit_code:1,started_at:'2026-10-16T07:10:00.100Z',finished_at:'2026-10-16T07:11:00Z'}
 const witness={schema_version:'post-close-operational-witness/v1',episode:'auto',status:'PENDING_OFFICIAL_DATA',phase:'market-pack-collect',exit_code:1,started_at:'2026-10-16T07:10:00Z',updated_at:'2026-10-16T07:10:30Z'}
+test('G15 retired lanes no longer get exit-4 wait exemptions; retained deadline still does',()=>{
+  for(const lane of ['cards','mainline-preflight']) assert.equal(isExpectedLaneWait(lane,{exit_code:4}),false)
+  assert.equal(isExpectedLaneWait('mainline-deadline',{exit_code:4}),true)
+})
 test('shared pending contract binds shell second-precision start, target/date, update span, status/phase/exit',()=>{
   assert.equal(isExpectedPostclosePending({record,witness,target}),true)
   for(const change of [{status:'TERMINAL_RECEIPT_FAILED'},{signal:'SIGTERM'},{exit_code:139},{finished_at:'bad'},{started_at:'2026-10-15T07:10:00Z'}])assert.equal(isExpectedPostclosePending({record:{...record,...change},witness,target}),false)

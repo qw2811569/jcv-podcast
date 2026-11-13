@@ -2,9 +2,24 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import test from 'node:test'
+import test, { after } from 'node:test'
+import { workspaceFixture, importWithWorkspace } from './testlib/workspace-fixture.mjs'
 
-import { parseArgs, quantile, collectAndCompute } from './collect-abf-valuation.mjs'
+const workspace = workspaceFixture(after)
+// External transport is a tripwire: all valuation tests below consume cached
+// inputs through the real collector. No credentials or live requests allowed.
+workspace.write('api/_lib/finmind-governor.js',
+  'export async function queryFinMindDataset() { throw new Error("TEST_UNEXPECTED_FINMIND_QUERY") }\n')
+const { parseArgs, quantile, collectAndCompute } = await importWithWorkspace(
+  new URL('./collect-abf-valuation.mjs', import.meta.url), workspace.workspace)
+
+test('缺快取必到外部 transport tripwire，不讀主機憑證或連真網路', async t => {
+  const rawDir = mkTmpDir()
+  t.after(() => fs.rmSync(rawDir, { recursive: true, force: true }))
+  await assert.rejects(() => collectAndCompute({ ticker: '9999', name: 'fixture' },
+    FIXTURE_AS_OF, rawDir, {}), /TEST_UNEXPECTED_FINMIND_QUERY/u)
+  assert.deepEqual(fs.readdirSync(rawDir), [])
+})
 
 test('parseArgs: 預設值 + 覆寫 as-of/out', () => {
   const defaults = parseArgs([])

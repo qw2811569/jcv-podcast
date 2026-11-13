@@ -1,0 +1,41 @@
+{
+  "schema": "fixed-unit-fixtures/v1",
+  "files": [
+    {
+      "file": "ep68-r3.md",
+      "episode": 68,
+      "revision": 3,
+      "drive_id": "1YoUR-qyFTn7DgFIcHbuGgsQX25A8gECx",
+      "parent_ids": [
+        "1sGauENBKq0EeYBkL0R5B5_IGE8H1eu9A"
+      ],
+      "bytes": 27188,
+      "source": "Drive raw download; original bytes; numerical claims not independently verified",
+      "sha256": "9c0d325e97014a245794bdee938ea96fcef40d650e926fc9c0cbbb67a6a59d5a"
+    },
+    {
+      "file": "ep69-r2.md",
+      "episode": 69,
+      "revision": 2,
+      "drive_id": "1XIF5vFbfWY5AYKqd0vFAN1zr0Kf9zj1s",
+      "parent_ids": [
+        "1R0NiTVaYyEPHV8bMCGN3jx6-ymX2ph9c"
+      ],
+      "bytes": 13683,
+      "source": "Drive raw download; original bytes; numerical claims not independently verified",
+      "sha256": "5f7f698b2631f377479c4561020acc42221c3160804cb8032ef4b6bdbe62593f"
+    },
+    {
+      "file": "ep70-r4.md",
+      "episode": 70,
+      "revision": 4,
+      "drive_id": "1uQXBl8tGDYXbDCv1zAeXwZILR7qbEL8T",
+      "parent_ids": [
+        "1MleIlaLQNiGgZx9Eml3gr1o9qzbAeEvW"
+      ],
+      "bytes": 20188,
+      "source": "Drive raw download; original bytes; numerical claims not independently verified",
+      "sha256": "29ea560a961188ccc4e382ddd1947163ac8a9f57c9c454a3843ecdb96ed8a462"
+    }
+  ]
+}

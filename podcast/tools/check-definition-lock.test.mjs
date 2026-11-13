@@ -1,3 +1,4 @@
+import { installFridayCopyFixture } from './testlib/friday-copy-fixture.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -16,6 +17,7 @@ const podcastDir = path.resolve(toolsDir, '..')
 function fixture(ep = 'ep46', alsoCopy = ['ep44']) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-definition-lock-'))
   fs.mkdirSync(path.join(root, 'podcast/tools'), { recursive: true })
+  installFridayCopyFixture(path.join(root, 'podcast/tools'))
   fs.copyFileSync(
     path.join(toolsDir, 'check-definition-lock.mjs'),
     path.join(root, 'podcast/tools/check-definition-lock.mjs'),
