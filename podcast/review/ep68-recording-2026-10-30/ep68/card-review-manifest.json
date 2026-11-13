@@ -1,0 +1,228 @@
+{
+  "episode": "EP68",
+  "status": "REVIEW_CANDIDATE",
+  "series": [
+    {
+      "name": "下週族群風向",
+      "cards": 4
+    },
+    {
+      "name": "每週台股大小事",
+      "cards": 6
+    },
+    {
+      "name": "大小事後來呢",
+      "cards": 4
+    }
+  ],
+  "cards_1080": 14,
+  "cards_240": 14,
+  "files": [
+    {
+      "path": "下週族群風向/EP68-下週族群風向.html",
+      "bytes": 14207,
+      "sha256": "be5baef1133e8e585b49bc294406260865b54e746c45be024eb937d371d9dd4b"
+    },
+    {
+      "path": "下週族群風向/card-data.json",
+      "bytes": 5756,
+      "sha256": "9dcde91becb77e095068b40c12cd9b2a9a01fc4c243fcb18ae11e49f0d9067f1"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-01-封面.png",
+      "bytes": 71388,
+      "sha256": "e8feb391fe780a8e0040c581b3135850875cffa0b6f0e1c0a7976229215e9594"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-01-封面-240.png",
+      "bytes": 12031,
+      "sha256": "f35403d60f1a0dd2ea373a745d880551259f53b7c8a7d470ee9b1c72d55d9b43"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-02-上週開獎.png",
+      "bytes": 96120,
+      "sha256": "e654b8af242cd2d98153a96af79471ea61ce7e103320d3be1a2c82d968da2708"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-02-上週開獎-240.png",
+      "bytes": 11908,
+      "sha256": "45a407f71988eda966b2f7ac42ac7591d9d2105c747cbb20d827c1c4447191fb"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-03-籌碼矩陣.png",
+      "bytes": 76536,
+      "sha256": "5eb701cfb2c6240938bff868ed972c3fdbf6229349ffdb722d535d07d2c0615a"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-03-籌碼矩陣-240.png",
+      "bytes": 10557,
+      "sha256": "9727b2ef2fbaef098b5796442b7f34f1eb55c338ba68559c14633501578219bc"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-04-排行.png",
+      "bytes": 73893,
+      "sha256": "9ab6f2389bd2e3a0e9fb3d4f937036a7906259518e973fc176618f5596e11ebc"
+    },
+    {
+      "path": "下週族群風向/EP68-下週族群風向-04-排行-240.png",
+      "bytes": 9087,
+      "sha256": "9c777aa267dd1c1e968377be5f7d644ec692c585001d21d4bf6f00c2b55a74ea"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事.html",
+      "bytes": 16934,
+      "sha256": "2e980d5e6d571746b3163bc411ee765a766df3c48c1301443dc4346c1659a671"
+    },
+    {
+      "path": "每週台股大小事/card-data.json",
+      "bytes": 4526,
+      "sha256": "2626a81a2db7c006c693538e56465bfadfae34ff8202ffefbd4bdf196d2ace19"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-01.png",
+      "bytes": 103136,
+      "sha256": "b0123819bc3d1833dc9749e78b4dd81821a922ff5c1857e1278c7725633e655a"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-01-240.png",
+      "bytes": 17756,
+      "sha256": "f7d6cf86c81dcf8b1965c42b7eab5fdb1cc74915059863b8c394cc621b4081fb"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-02.png",
+      "bytes": 54428,
+      "sha256": "c2d48e29b6dea92fc7cffe1d187925498e6b53c4b70b66112c4de9bcd2db91b1"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-02-240.png",
+      "bytes": 7785,
+      "sha256": "3f8ed0475b0837da2f9e9e2ec0233a2158bc048dd8cff955fcf42adce37ba844"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-03.png",
+      "bytes": 52801,
+      "sha256": "fd016837ef61d6c5f00bb9eff21a5d60237d7f9295b8b86f2a52c1329a539d5d"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-03-240.png",
+      "bytes": 7665,
+      "sha256": "e118d6ea15f94cfae7ea29be3d0a74dfde8d092857ba48402bcec76a0d56ffc3"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-04.png",
+      "bytes": 51459,
+      "sha256": "37b7f7677c6acda9cd779dcf011d901229b4ed82145e9c51e2f934aec762165a"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-04-240.png",
+      "bytes": 7496,
+      "sha256": "cc36a2f80284fd273eb0e1415056204c79e9a87610800906a7cfd63ed831b9da"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-05.png",
+      "bytes": 52021,
+      "sha256": "af965f26d04c82680f05c29d93a5f6b12091436439fa2f2c4cf863e22b86036a"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-05-240.png",
+      "bytes": 7609,
+      "sha256": "bc3efa8b38388590b0794cdc0866dbf1f257900807a72ce88ab573cade119d87"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-06.png",
+      "bytes": 52416,
+      "sha256": "23d8caa42e5d374f96d21bb1ead6199f81d8bce34f2009df4a450a473f619e7a"
+    },
+    {
+      "path": "每週台股大小事/EP68-每週台股大小事-06-240.png",
+      "bytes": 7814,
+      "sha256": "a7cbbeaeba80c2cdd69fdab431f7266096fef81e06910a58c1ecae6bb8d8f245"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢.html",
+      "bytes": 14301,
+      "sha256": "687d9e4c103073a11966e0160eaae717a9150306b4149208605c35198e3159c2"
+    },
+    {
+      "path": "大小事後來呢/card-data.json",
+      "bytes": 3001,
+      "sha256": "b1ca1179a93d718e278fb1e5ca49ca57935c574cd9e3443eb9da5b2b92f8006c"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-01.png",
+      "bytes": 79179,
+      "sha256": "4ed39903f00b1f7dd49b7ac942e882bc89e534a56df1d4704b4299009a597f50"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-01-240.png",
+      "bytes": 11868,
+      "sha256": "2e13f625500cc38d1ffb878d4726e50a17b4c61ee789e7685654f6e77f2a3976"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-02.png",
+      "bytes": 46715,
+      "sha256": "d5bc97797b9b5e8cd7871c63c461256101062b8f6ab4f83597d66c41ab0e77c8"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-02-240.png",
+      "bytes": 6880,
+      "sha256": "9b73094a3f43fb63db77ef1484b758c1345102d2a2152d01283ddcb3170a2c23"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-03.png",
+      "bytes": 46201,
+      "sha256": "56c34e6ccf719e87304ee2fec3db4570410b5fe9309e87f7094c57eed0c38f1e"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-03-240.png",
+      "bytes": 6748,
+      "sha256": "005baa6ab67c3217a20bf6e4bc0e7049b2ecdf6171c951c715b7612df2dfe7d0"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-04.png",
+      "bytes": 47217,
+      "sha256": "bb6a8a51bf4dc92cb7139b20a51ec649fc6cca4f39f806613bfd56cc011983a8"
+    },
+    {
+      "path": "大小事後來呢/EP68-大小事後來呢-04-240.png",
+      "bytes": 6771,
+      "sha256": "5a36aa9f67bc57adf30b9e4cd4555bd7464e5f32ae1e7e7e59a6270a5e8a81b5"
+    },
+    {
+      "path": "EP68-圖卡總覽.html",
+      "bytes": 1390035,
+      "sha256": "c9da9996372def0c31b0fbb899973197c83563663da431f9ff205ea7284b144d"
+    },
+    {
+      "path": "EP68-圖卡總覽.png",
+      "bytes": 473220,
+      "sha256": "9036130339c6cf2c1560d54b8226c28a07b339e0a302c8f9b689b15cb11b0084"
+    },
+    {
+      "path": "card-number-check.md",
+      "bytes": 7610,
+      "sha256": "c2301411256c3fcaa613f11cca18d8eb1ed05a6012ccb06998abb9395beb3982"
+    },
+    {
+      "path": "calls/editorial-order.json",
+      "bytes": 1410,
+      "sha256": "3798827bd3bbad7f51505743f9299aa7c2822476591352716dc89de7b2731c19"
+    },
+    {
+      "path": "calls/frozen-calls.json",
+      "bytes": 2804,
+      "sha256": "bd6a9ef4108f01c9cc899dcbe0b6976379505015b159c91f629cdf31dbbd7acb"
+    },
+    {
+      "path": "calls/published-calls.json",
+      "bytes": 3603,
+      "sha256": "b7f67bb929f9babd623767ae2cec920b061803cb6f21e92107bdd5c3e366b41f"
+    },
+    {
+      "path": "calls/scan-roster.json",
+      "bytes": 2889,
+      "sha256": "6828e1db872f659f446c3ce150b3ee5a85e49eda0597e163db8d93e8276f2732"
+    }
+  ],
+  "formal_gate": "PENDING_SELECTED_PREFIX_PREFLIGHT"
+}

@@ -1,0 +1,20 @@
+{
+  "identity": {
+    "instance/name": "jcv-dev",
+    "instance/id": "6713727124463636319",
+    "project/project-id": "jcv-dev-joyce-20260605"
+  },
+  "path": "/home/chenkuichen/app/jcv-podcast/podcast/episode-registry.json",
+  "sha256": "60dc373cd08c5f05d57ee806d7689bcd823105825da84caff46436335481a017",
+  "bytes": 8477,
+  "ep68": {
+    "episode": 68,
+    "air_date": "2026-10-30",
+    "weekday": "fri",
+    "slot_type": "fri",
+    "previous_published_episode": "ep67",
+    "status": "in_production",
+    "exception": null
+  },
+  "writes": 0
+}

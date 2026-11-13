@@ -1,0 +1,25 @@
+{
+  "utc": "2026-10-27T13:36:52.414500+00:00",
+  "available_bytes": {
+    "/": 26692231168,
+    "/mnt/data": 23603384320
+  },
+  "memory": "MemAvailable:   24310704 kB",
+  "protected": [
+    {
+      "repo": "/home/chenkuichen/app/jcv-podcast",
+      "HEAD": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "index_sha256": "fb75e69dea5c745b887f6261739c857223b626d1d379c7d5c71d9798aa764aa5"
+    },
+    {
+      "repo": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "HEAD": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb"
+    },
+    {
+      "repo": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "HEAD": "8f2a63807e4db6923177219adc2076829678c5a0",
+      "index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66"
+    }
+  ]
+}

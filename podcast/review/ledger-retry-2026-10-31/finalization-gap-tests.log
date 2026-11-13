@@ -1,0 +1,10 @@
+✔ 本人授權的 EP60 已發卡（HTML、card-data、四張 PNG 原 bytes）才接受定案缺口 (2.622325ms)
+✔ 別集、別張卡、改過的 PNG 或卡路徑都不接受 (1.476423ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114.149755

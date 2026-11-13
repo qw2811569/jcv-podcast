@@ -1,0 +1,45 @@
+[2026-11-11T17:17:23.968847060+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-11-11T17:17:23.969059716+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:17:23.969193907+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:17:24.078735599+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-11-11T17:17:26.011578956+00:00] env: status=200 OK content-type=application/json
+[2026-11-11T17:17:26.650077911+00:00] env: status=200 OK content-type=application/json
+[2026-11-11T17:17:27.280242866+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=20 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhnA42ADALisAw==#RT:1#TRC:20#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMiqzM3EysrEyszQzMzOysjJ087OxM7O//qKnYuTn5mfyJ2amJvFm53LxsubxsvMy53LmJnOmcybx8bFycrGxZn/#ISV:2#IEO:65599#QCF:8#CID:2 items=20
+[2026-11-11T17:18:58.728576232+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-11-11T17:18:58.731207541+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:18:58.731333051+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:18:59.276309110+00:00] http.list_tasks: env=<all> limit=3 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhmTXWEDALisAw==#RT:1#TRC:3#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc7RzMeqzcbEzcjEzczQzcbMycnN087OxM7O//qKnYuTn5mfyJ2ZzpmdyJvMmcabxsvMy8bKmMWYnZzHnJuamMybypz/#ISV:2#IEO:65599#QCF:8#CID:2 items=3
+[2026-11-11T17:19:16.389884001+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-11-11T17:19:16.390816458+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:19:16.390930652+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:19:16.509881822+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-11-11T17:19:18.293982323+00:00] env: status=200 OK content-type=application/json
+[2026-11-11T17:19:18.633816811+00:00] env: status=200 OK content-type=application/json
+[2026-11-11T17:19:23.023257070+00:00] new_task: created id=task_e_6af4a39944e483238f8e234bf3de1ddb env=6ad1968ccfd48191988f35f28ba7b8a8 prompt_chars=1468
+[2026-11-11T17:20:15.944397721+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-11-11T17:20:15.944521112+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:20:15.944636541+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:24:14.410595134+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-11-11T17:24:14.415336858+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:24:14.415460314+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:24:15.578739609+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-11-11T17:24:15.578855120+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:24:15.578969400+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:24:15.750746289+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-11-11T17:24:17.862889603+00:00] env: status=200 OK content-type=application/json
+[2026-11-11T17:24:18.289176878+00:00] env: status=200 OK content-type=application/json
+[2026-11-11T17:24:18.857413038+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=1 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhl76WoDALisAw==#RT:1#TRC:1#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc3Rzc2qzcfEzMrEzsfQycvHycfF087OxM7O//qKnYuTn5mfyJ2Yyp3KnMfGxcfGxsvMy8bGzMnOnJybyczOycfLnMj/#ISV:2#IEO:65599#QCF:8#CID:2 items=1
+[2026-11-11T17:24:49.456907479+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-11-11T17:24:49.458262171+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:24:49.458620184+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:24:50.054028989+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-11-11T17:24:52.529732129+00:00] env: status=200 OK content-type=application/json
+[2026-11-11T17:24:53.193587848+00:00] env: status=200 OK content-type=application/json
+[2026-11-11T17:24:54.825608780+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=2 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhln6WoDALisAw==#RT:1#TRC:2#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc3Rzc2qzcfEzMvEy87Qzs3Hyc3L087OxM7O//qKnYuTn5mfyJ2Yyp3KxczOysrKxsvMy8XMxsmdnZ3OzsbImJqZm8r/#ISV:2#IEO:65599#QCF:8#CID:2 items=2
+[2026-11-11T17:24:59.234706840+00:00] startup: base_url=https://chatgpt.com/backend-api path_style=wham
+[2026-11-11T17:24:59.236792140+00:00] auth: mode=ChatGPT account_id=75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:24:59.239376781+00:00] auth: set ChatGPT-Account-Id header: 75803cba-570c-4d3d-8bab-fe3c1c465e52
+[2026-11-11T17:25:00.071955986+00:00] env: parsed HTTP GitHub origin => qw2811569/jcv-podcast
+[2026-11-11T17:25:02.882813296+00:00] env: status=200 OK content-type=application/json
+[2026-11-11T17:25:03.294516077+00:00] env: status=200 OK content-type=application/json
+[2026-11-11T17:25:04.399417946+00:00] http.list_tasks: env=6ad1968ccfd48191988f35f28ba7b8a8 limit=3 cursor_in=<none> cursor_out=+RID:~G4U-AJOIzhnc6GoDALisAw==#RT:1#TRC:3#RTD:FFMNeBmc06hP2994zep3KwV2dGZzLktnN0VuY3ZVW00xezE2cnFTQzJyRG5iTQAFdnRmcy5LZzdFbmN2VVtNMXsxNnJxU0MyckRuYk0ABUJkZHB2b3VWdGZzVXBEdnNzZm91RHBlZlVidGxGeXVmc29ibQAD+szOzMjRzc3Rzc2qzcfEzcXEy8rQxs3OxsnN087OxM7O//qKnYuTn5mfyJ2Yyp3LncibmMjKxsvMy53LyZzLnc3NmM6Zxcydxsr/#ISV:2#IEO:65599#QCF:8#CID:2 items=3

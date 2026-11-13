@@ -1,0 +1,114 @@
+{
+  "schema_version": "weekly-taiwan-watch-card-data/v3",
+  "episode": "EP68",
+  "series": "大小事後來呢",
+  "window": {
+    "start": "2026-10-22",
+    "end": "2026-10-30",
+    "timezone": "Asia/Taipei"
+  },
+  "built_from": {
+    "feed_sha256": "9c0d325e97014a245794bdee938ea96fcef40d650e926fc9c0cbbb67a6a59d5a",
+    "calendar_sha256": "9c0d325e97014a245794bdee938ea96fcef40d650e926fc9c0cbbb67a6a59d5a",
+    "editorial_sha256": "9c0d325e97014a245794bdee938ea96fcef40d650e926fc9c0cbbb67a6a59d5a"
+  },
+  "cover": {
+    "kicker": "本週收盤",
+    "scope": "台達電・台光電・穩懋",
+    "date_range": "2026-10-22(Thu) 至 2026-10-30(Fri)",
+    "headline": "台達電 −14.42%\n台光電 −7.79%",
+    "box_label": "穩懋",
+    "question": "+18.93%",
+    "footer_left": "台灣股票 × 3",
+    "footer_right": "2026-10-22(Thu) 至 2026-10-30(Fri)",
+    "events": [],
+    "index": 1,
+    "role": "cover"
+  },
+  "cards": [
+    {
+      "index": 2,
+      "role": "review-1",
+      "event_id": "ep68-delta-review",
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-10-22(Thu) 至 2026-10-30(Fri)",
+      "time_label": "",
+      "title": "台達電",
+      "headline": "台達電",
+      "fact": "台達電（2308）",
+      "box_label": "股價變化",
+      "watch": "−14.42%",
+      "details": [
+        {
+          "label": "2026-10-22(Thu)",
+          "text": "1,560 元"
+        },
+        {
+          "label": "2026-10-30(Fri)",
+          "text": "1,335 元"
+        }
+      ],
+      "source_labels": [
+        "官方：證交所 MI_INDEX"
+      ],
+      "tone": "light"
+    },
+    {
+      "index": 3,
+      "role": "review-2",
+      "event_id": "ep68-emc-review",
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-10-22(Thu) 至 2026-10-30(Fri)",
+      "time_label": "",
+      "title": "台光電",
+      "headline": "台光電",
+      "fact": "台光電（2383）",
+      "box_label": "股價變化",
+      "watch": "−7.79%",
+      "details": [
+        {
+          "label": "2026-10-22(Thu)",
+          "text": "5,070 元"
+        },
+        {
+          "label": "2026-10-30(Fri)",
+          "text": "4,675 元"
+        }
+      ],
+      "source_labels": [
+        "官方：證交所 MI_INDEX"
+      ],
+      "tone": "light"
+    },
+    {
+      "index": 4,
+      "role": "review-3",
+      "event_id": "ep68-winsemi-review",
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-10-22(Thu) 至 2026-10-30(Fri)",
+      "time_label": "",
+      "title": "穩懋",
+      "headline": "穩懋",
+      "fact": "穩懋（3105）",
+      "box_label": "股價變化",
+      "watch": "+18.93%",
+      "details": [
+        {
+          "label": "2026-10-22(Thu)",
+          "text": "486 元"
+        },
+        {
+          "label": "2026-10-30(Fri)",
+          "text": "578 元"
+        }
+      ],
+      "source_labels": [
+        "官方：櫃買中心 dailyQuotes"
+      ],
+      "tone": "dark"
+    }
+  ]
+}

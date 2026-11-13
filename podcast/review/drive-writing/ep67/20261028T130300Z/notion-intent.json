@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-28T13:06:40.125Z",
+  "episode": "ep67",
+  "ownerInstruction": "放在Notion",
+  "method": "existing podcast notion-recording-delivery module and host notion-stdio-client",
+  "sourceSha256": "28cf7dfcd45df9344402661c59b9bb1789171d18157fc0e9560287c14de3e190",
+  "titleSha256": "00047dc84bb06f4ea2bdf5cf2d6b425ebb14e911f781bea801159f8bb958a251",
+  "projectionSha256": "615046b7e9fbb2f588da3154fb0117e3793658e92d0a5abccb28ef03abab5b4e",
+  "excluded": "author-marked source appendix; HTML internal comments",
+  "canonicalWrites": 0,
+  "registryWrites": 0
+}

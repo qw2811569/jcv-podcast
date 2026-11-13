@@ -1,0 +1,94 @@
+{
+  "at_utc": "2026-10-28T02:48:43.435520+00:00",
+  "verification": "read-only hashes, local markdown target existence, original Pi completion receipts; no product execution",
+  "local_links_checked": 50,
+  "missing_links": [],
+  "protected": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast",
+      "head": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+      "index_sha256": "fb75e69dea5c745b887f6261739c857223b626d1d379c7d5c71d9798aa764aa5",
+      "exact_before": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-r2-20261024",
+      "head": "84ee22d780edcc1f1f0a15dc93d5d7c6d4645458",
+      "index_sha256": "03a7ed158ebaf40b00a35ee843d9cc5fa2f9d94114db189bcf5cb8c8d5c4dccb",
+      "exact_before": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-calendar-normal-k2-20261024",
+      "head": "8f2a63807e4db6923177219adc2076829678c5a0",
+      "index_sha256": "610f50df9a024988de2b31c3a2923dae8787c64d38395e8f478fe48b20a11a66",
+      "exact_before": true
+    }
+  ],
+  "frozen_pilot_files": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-products/material-review-mvp/draft/podcast/tools/material_review_mvp.py",
+      "bytes": 37174,
+      "sha256": "8a228c30bdf6681c33b625350c59fd15e707207a5fb7c5c5032098b049337316",
+      "exact_before": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/local-conformance/material-review-mvp/draft/podcast/tools/test_material_review_mvp.py",
+      "bytes": 15580,
+      "sha256": "a9faf4d5b280e13f02dcb65ad26b3c3f8cdbe5a41cc74134573ce0963f0a460e",
+      "exact_before": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-26/desktop-ready/human-ai-mvp/pilot-corpus/catalog.json",
+      "bytes": 53949,
+      "sha256": "e6a2b8f7e2841975490a5199276ef84bb00b7051cb98f70a731dd8b24e983188",
+      "exact_before": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 14155,
+      "sha256": "643cd4d51b90a8ba8255be5496b8f4b8fab00a69210915f8a0c13416e3460a14",
+      "exact_before": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/draft.md",
+      "bytes": 16472,
+      "sha256": "2f78bf2a84056c0a42b1c49cd5475abe232fa1e14af2c899c4097a2e9b9d690c",
+      "exact_before": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/research-claude.md",
+      "bytes": 7234,
+      "sha256": "ae05858920efad0989882c1a218ed0f6b54c70664c955677cac5dbe6630e8733",
+      "exact_before": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/電源專題/EP66-電源專題-2026-10-23.html",
+      "bytes": 13900,
+      "sha256": "4806d175da6b109058e047e2bd136a90d15a83330e5b3cecd1f1c1c71f6569be",
+      "exact_before": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/human-ai-mvp/pilot-run-01/view/review-view.md",
+      "bytes": 33548,
+      "sha256": "9a5d24f3a460e26a809240f20cc866338676da99470d4ac19b678343aabdb39a",
+      "exact_before": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-26/desktop-ready/human-ai-mvp/pilot-run-01/view/review-view.json",
+      "bytes": 66030,
+      "sha256": "5767b9fe76508d1466ca9403eb75dce1fb110c2d6732727955c0850b28c94bf3",
+      "exact_before": true
+    }
+  ],
+  "contract_seal_exact": true,
+  "original_pi_report_native_bytes_exact": true,
+  "source_sut_runs_this_continuation": 0,
+  "root_pi_direction_reviews_this_continuation": 1,
+  "claude_query_resubmissions_this_continuation": 0,
+  "new_source_tasks_submitted": 0,
+  "new_source_budget_granted": false,
+  "overall_native_desktop_or_formal_acceptance": false,
+  "capacity_available_bytes": {
+    "/": 26027741184,
+    "/mnt/data": 23378407424
+  }
+}

@@ -1,0 +1,2216 @@
+{
+  "at": "2026-10-31(Sat) 09:50:17 +0800",
+  "shared_check": {
+    "rc": 0,
+    "stdout": "{\"status\": \"PASS\", \"revision\": 113, \"stateSha256\": \"280583282fa6f395eae5c0ff6b66124c62959987d1696a6271d9d51e1bbf921d\", \"root\": \"/home/chenkuichen/.config/jcv-development\", \"verifiedAt\": \"2026-10-15T17:02:13.931312+00:00\"}\n",
+    "stderr": ""
+  },
+  "units": {
+    "jcv-podcast@author.service": {
+      "show": {
+        "rc": 0,
+        "stdout": "MainPID=0\nControlPID=0\nExecMainStartTimestamp=Sat 2026-10-31 01:40:29 UTC\nExecMainExitTimestamp=Sat 2026-10-31 01:40:29 UTC\nExecMainStatus=0\nExecStart={ path=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node ; argv[]=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm author ; ignore_errors=no ; start_time=[Sat 2026-10-31 01:40:29 UTC] ; stop_time=[Sat 2026-10-31 01:40:29 UTC] ; pid=2671154 ; code=exited ; status=0 }\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nId=jcv-podcast@author.service\nTriggeredBy=jcv-podcast-author.timer\nLoadState=loaded\nActiveState=inactive\nSubState=dead\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service\n[Unit]\nDescription=Podcast production VM lane %i\n\n[Service]\nType=oneshot\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nExecStart=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm %i\nEnvironment=TZ=Asia/Taipei\nEnvironment=PODCAST_DISABLE_DESKTOP_ALERT=1\nEnvironment=PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin\nUMask=0077\nTimeoutStartSec=infinity\nTimeoutStopSec=30s\nKillMode=control-group\nMemoryHigh=3G\nCPUQuota=100%\nTasksMax=256\nNice=10\nStandardOutput=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.out.log\nStandardError=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.err.log\n\n# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n[Service]\nEnvironment=PODCAST_VM_MANIFEST_SHA256=a34d158aa4019b133a00987ce1e1239c91e8fc4b030fcade0a52654cfe0a9924\nEnvironment=PODCAST_VM_CONFIG_SHA256=8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a",
+        "stderr": ""
+      },
+      "sha_pins": {
+        "PODCAST_VM_MANIFEST_SHA256": "a34d158aa4019b133a00987ce1e1239c91e8fc4b030fcade0a52654cfe0a9924",
+        "PODCAST_VM_CONFIG_SHA256": "8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a"
+      }
+    },
+    "jcv-podcast@cards.service": {
+      "show": {
+        "rc": 0,
+        "stdout": "MainPID=2672701\nControlPID=0\nExecMainStartTimestamp=Sat 2026-10-31 01:44:31 UTC\nExecMainExitTimestamp=n/a\nExecMainStatus=0\nExecStart={ path=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node ; argv[]=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm cards ; ignore_errors=no ; start_time=[Sat 2026-10-31 01:44:31 UTC] ; stop_time=[n/a] ; pid=2672701 ; code=(null) ; status=0/0 }\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nId=jcv-podcast@cards.service\nTriggeredBy=jcv-podcast-cards.timer\nLoadState=loaded\nActiveState=activating\nSubState=start\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service\n[Unit]\nDescription=Podcast production VM lane %i\n\n[Service]\nType=oneshot\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nExecStart=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm %i\nEnvironment=TZ=Asia/Taipei\nEnvironment=PODCAST_DISABLE_DESKTOP_ALERT=1\nEnvironment=PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin\nUMask=0077\nTimeoutStartSec=infinity\nTimeoutStopSec=30s\nKillMode=control-group\nMemoryHigh=3G\nCPUQuota=100%\nTasksMax=256\nNice=10\nStandardOutput=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.out.log\nStandardError=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.err.log\n\n# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n[Service]\nEnvironment=PODCAST_VM_MANIFEST_SHA256=a34d158aa4019b133a00987ce1e1239c91e8fc4b030fcade0a52654cfe0a9924\nEnvironment=PODCAST_VM_CONFIG_SHA256=8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a",
+        "stderr": ""
+      },
+      "sha_pins": {
+        "PODCAST_VM_MANIFEST_SHA256": "a34d158aa4019b133a00987ce1e1239c91e8fc4b030fcade0a52654cfe0a9924",
+        "PODCAST_VM_CONFIG_SHA256": "8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a"
+      }
+    },
+    "jcv-podcast@release.service": {
+      "show": {
+        "rc": 0,
+        "stdout": "MainPID=0\nControlPID=0\nExecMainStartTimestamp=Sat 2026-10-31 01:49:56 UTC\nExecMainExitTimestamp=Sat 2026-10-31 01:49:56 UTC\nExecMainStatus=0\nExecStart={ path=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node ; argv[]=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm release ; ignore_errors=no ; start_time=[Sat 2026-10-31 01:49:56 UTC] ; stop_time=[Sat 2026-10-31 01:49:56 UTC] ; pid=2675324 ; code=exited ; status=0 }\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nId=jcv-podcast@release.service\nTriggeredBy=jcv-podcast-release.timer\nLoadState=loaded\nActiveState=inactive\nSubState=dead\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service\n[Unit]\nDescription=Podcast production VM lane %i\n\n[Service]\nType=oneshot\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nExecStart=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm %i\nEnvironment=TZ=Asia/Taipei\nEnvironment=PODCAST_DISABLE_DESKTOP_ALERT=1\nEnvironment=PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin\nUMask=0077\nTimeoutStartSec=infinity\nTimeoutStopSec=30s\nKillMode=control-group\nMemoryHigh=3G\nCPUQuota=100%\nTasksMax=256\nNice=10\nStandardOutput=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.out.log\nStandardError=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.err.log\n\n# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n[Service]\nEnvironment=PODCAST_VM_MANIFEST_SHA256=a34d158aa4019b133a00987ce1e1239c91e8fc4b030fcade0a52654cfe0a9924\nEnvironment=PODCAST_VM_CONFIG_SHA256=8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a",
+        "stderr": ""
+      },
+      "sha_pins": {
+        "PODCAST_VM_MANIFEST_SHA256": "a34d158aa4019b133a00987ce1e1239c91e8fc4b030fcade0a52654cfe0a9924",
+        "PODCAST_VM_CONFIG_SHA256": "8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a"
+      }
+    },
+    "jcv-podcast@research.service": {
+      "show": {
+        "rc": 0,
+        "stdout": "MainPID=0\nControlPID=0\nExecMainStartTimestamp=n/a\nExecMainExitTimestamp=n/a\nExecMainStatus=0\nExecStart={ path=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node ; argv[]=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm research ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nId=jcv-podcast@research.service\nTriggeredBy=\nLoadState=loaded\nActiveState=inactive\nSubState=dead\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service\n[Unit]\nDescription=Podcast production VM lane %i\n\n[Service]\nType=oneshot\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nExecStart=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm %i\nEnvironment=TZ=Asia/Taipei\nEnvironment=PODCAST_DISABLE_DESKTOP_ALERT=1\nEnvironment=PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin\nUMask=0077\nTimeoutStartSec=infinity\nTimeoutStopSec=30s\nKillMode=control-group\nMemoryHigh=3G\nCPUQuota=100%\nTasksMax=256\nNice=10\nStandardOutput=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.out.log\nStandardError=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.err.log\n\n# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n[Service]\nEnvironment=PODCAST_VM_MANIFEST_SHA256=a34d158aa4019b133a00987ce1e1239c91e8fc4b030fcade0a52654cfe0a9924\nEnvironment=PODCAST_VM_CONFIG_SHA256=8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a",
+        "stderr": ""
+      },
+      "sha_pins": {
+        "PODCAST_VM_MANIFEST_SHA256": "a34d158aa4019b133a00987ce1e1239c91e8fc4b030fcade0a52654cfe0a9924",
+        "PODCAST_VM_CONFIG_SHA256": "8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a"
+      }
+    },
+    "jcv-podcast@imap.service": {
+      "show": {
+        "rc": 0,
+        "stdout": "MainPID=0\nControlPID=0\nExecMainStartTimestamp=n/a\nExecMainExitTimestamp=n/a\nExecMainStatus=0\nExecStart={ path=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node ; argv[]=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm imap ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nId=jcv-podcast@imap.service\nTriggeredBy=\nLoadState=loaded\nActiveState=inactive\nSubState=dead\nFragmentPath=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service\nDropInPaths=/home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf",
+        "stderr": ""
+      },
+      "cat": {
+        "rc": 0,
+        "stdout": "# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service\n[Unit]\nDescription=Podcast production VM lane %i\n\n[Service]\nType=oneshot\nWorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast\nExecStart=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs --mode production-vm %i\nEnvironment=TZ=Asia/Taipei\nEnvironment=PODCAST_DISABLE_DESKTOP_ALERT=1\nEnvironment=PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin\nUMask=0077\nTimeoutStartSec=infinity\nTimeoutStopSec=30s\nKillMode=control-group\nMemoryHigh=3G\nCPUQuota=100%\nTasksMax=256\nNice=10\nStandardOutput=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.out.log\nStandardError=append:/home/chenkuichen/app/jcv-podcast/podcast/data/vm-runtime/logs/%i.err.log\n\n# /home/chenkuichen/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf\n[Service]\nEnvironment=PODCAST_VM_MANIFEST_SHA256=a34d158aa4019b133a00987ce1e1239c91e8fc4b030fcade0a52654cfe0a9924\nEnvironment=PODCAST_VM_CONFIG_SHA256=8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a",
+        "stderr": ""
+      },
+      "sha_pins": {
+        "PODCAST_VM_MANIFEST_SHA256": "a34d158aa4019b133a00987ce1e1239c91e8fc4b030fcade0a52654cfe0a9924",
+        "PODCAST_VM_CONFIG_SHA256": "8ed80f509844ea7ffd6fdb86a0b8a498b0eeee42d63bcc6a8a42eb837739114a"
+      }
+    }
+  },
+  "registry": {
+    "sha256": "60dc373cd08c5f05d57ee806d7689bcd823105825da84caff46436335481a017",
+    "active_episode": "ep68",
+    "entry": {
+      "air_date": "2026-10-30",
+      "status": "in_production"
+    }
+  },
+  "source_matches": {
+    "podcast/tools/run-podcast-production-tick.mjs": {
+      "sha256": "26d3811b522e94f4ff57e866c9f3c1cd9dc3a1a4d8fa796c3f014372c842a730",
+      "lines": [
+        {
+          "line": 6,
+          "text": "import { setTimeout as delay } from 'node:timers/promises'"
+        },
+        {
+          "line": 7,
+          "text": "import { runCardJob } from './run-podcast-card-job.mjs'"
+        },
+        {
+          "line": 8,
+          "text": "import { runDeliveryJob } from './run-podcast-delivery-job.mjs'"
+        },
+        {
+          "line": 9,
+          "text": "import { lockHolderAlive, withProductionLock } from './lib/production-lock.mjs'"
+        },
+        {
+          "line": 10,
+          "text": "import { classifyLaneResult, notifyLaneResult, episodeHintFromRegistry, notifyReported, tickExitCode } from './lib/production-notify.mjs'"
+        }
+      ]
+    },
+    "podcast/tools/run-temporary-vm-lane.mjs": {
+      "sha256": "fa9b44ea10fe580bdd8e979f17452a37957eb48bd848884997730107be481bc1",
+      "lines": [
+        {
+          "line": 32,
+          "text": "const TEMPORARY_MODE = 'temporary-development-vm'"
+        },
+        {
+          "line": 33,
+          "text": "export function verifyRuntime(repoRoot, { env = process.env } = {}) {"
+        },
+        {
+          "line": 34,
+          "text": "  const bytes = fs.readFileSync(path.join(repoRoot, 'deploy/vm-runtime-manifest.json'))"
+        },
+        {
+          "line": 35,
+          "text": "  const configBytes = fs.readFileSync(path.join(repoRoot, '.podcast-local.json'))"
+        },
+        {
+          "line": 36,
+          "text": "  const production = JSON.parse(configBytes)?.mode === PRODUCTION_MODE"
+        },
+        {
+          "line": 39,
+          "text": "  if (expected && hash(bytes) !== expected) throw Error('VM_RUNTIME_MANIFEST_PIN_MISMATCH')"
+        },
+        {
+          "line": 40,
+          "text": "  const manifest = JSON.parse(bytes)"
+        },
+        {
+          "line": 41,
+          "text": "  if (manifest.schema !== 'podcast-vm-runtime/v1' || !Array.isArray(manifest.files) || !manifest.files.length) throw Error('VM_RUNTIME_MANIFEST_INVALID')"
+        },
+        {
+          "line": 42,
+          "text": "  if (production) {"
+        },
+        {
+          "line": 43,
+          "text": "    if (!/^[a-f0-9]{64}$/u.test(env.PODCAST_VM_CONFIG_SHA256 ?? '') || hash(configBytes) !== env.PODCAST_VM_CONFIG_SHA256) throw Error('VM_RUNTIME_CONFIG_PIN_MISMATCH')"
+        },
+        {
+          "line": 50,
+          "text": "    const absolute = path.join(repoRoot, file.path)"
+        },
+        {
+          "line": 51,
+          "text": "    if (!fs.lstatSync(absolute).isFile() || fs.lstatSync(absolute).isSymbolicLink()"
+        },
+        {
+          "line": 52,
+          "text": "      || hash(fs.readFileSync(absolute)) !== file.sha256) throw Error(`VM_RUNTIME_SOURCE_CHANGED ${file.path}`)"
+        },
+        {
+          "line": 53,
+          "text": "  }"
+        },
+        {
+          "line": 54,
+          "text": "  return hash(bytes)"
+        },
+        {
+          "line": 75,
+          "text": "    if (today !== config.temporaryRuntimeDate) return { ok: false, status: 'TEMPORARY_RUNTIME_EXPIRED', lane, today, runtime_date: config.temporaryRuntimeDate }"
+        },
+        {
+          "line": 76,
+          "text": "  }"
+        },
+        {
+          "line": 77,
+          "text": "  if (!Array.isArray(config.enabledLanes) || !config.enabledLanes.includes(lane)) throw Error('VM_RUNTIME_LANE_DISABLED')"
+        },
+        {
+          "line": 78,
+          "text": "  return { ok: true, lane, mode: config.mode, writer_host: config.writerHost ?? null, manifest_sha256: manifestSha }"
+        },
+        {
+          "line": 79,
+          "text": "}"
+        },
+        {
+          "line": 118,
+          "text": "  const command = shell ? '/bin/bash' : process.execPath"
+        },
+        {
+          "line": 119,
+          "text": "  const commandArgs = [path.join(podcastDir, 'tools', script), ...(shell ? [process.execPath] : args)]"
+        },
+        {
+          "line": 120,
+          "text": "  const dir = path.join(podcastDir, 'data/vm-runtime', lane)"
+        },
+        {
+          "line": 121,
+          "text": "  fs.mkdirSync(dir, { recursive: true, mode: 0o700 })"
+        },
+        {
+          "line": 122,
+          "text": "  const started = new Date().toISOString()"
+        },
+        {
+          "line": 167,
+          "text": "      try {"
+        },
+        {
+          "line": 168,
+          "text": "        record.notification = await notify({ podcastDir, title: '韭菜之聲｜VM 盤後製作待修',"
+        },
+        {
+          "line": 169,
+          "text": "          body: `今日 VM postclose 結束碼 ${result.exit_code}；請查看 ${podcastDir}/data/vm-runtime/postclose/latest.json 與該輪盤後回執。` })"
+        },
+        {
+          "line": 170,
+          "text": "      } catch { record.notification = { action: 'send_failed', error: 'VM_ALERT_FAILED' } }"
+        },
+        {
+          "line": 171,
+          "text": "    }"
+        },
+        {
+          "line": 184,
+          "text": "  }"
+        },
+        {
+          "line": 185,
+          "text": "  try {"
+        },
+        {
+          "line": 186,
+          "text": "    const dir = path.join(podcastDir, 'data/vm-runtime', safeLane)"
+        },
+        {
+          "line": 187,
+          "text": "    fs.mkdirSync(dir, { recursive: true, mode: 0o700 })"
+        },
+        {
+          "line": 188,
+          "text": "    const temporary = path.join(dir, `startup-${process.pid}.tmp`)"
+        }
+      ]
+    },
+    "podcast/tools/run-podcast-author-job.mjs": {
+      "sha256": "20356d2b5cabce5cc6108587c9e77a09a0aedec2c217f245577eef71390bd57f",
+      "lines": [
+        {
+          "line": 3,
+          "text": "//"
+        },
+        {
+          "line": 4,
+          "text": "// 邊界：這支只負責「把當集研究與口播稿寫到 SELF_REVIEWED_DRAFT」。它不跑錄前驗收、不進"
+        },
+        {
+          "line": 5,
+          "text": "// Notion、不出圖卡、不改 registry、不碰 raw 原料，也不宣稱 SELF_REVIEWED_DRAFT 是最終交付。"
+        },
+        {
+          "line": 6,
+          "text": "// guard 由 parent 全程持有並在確認整個 process group 消失之後才釋放，留給下一個 consumer。"
+        },
+        {
+          "line": 7,
+          "text": "//"
+        },
+        {
+          "line": 31,
+          "text": "import { FRIDAY_EVENT_FILES } from './promote-friday-events.mjs'"
+        },
+        {
+          "line": 32,
+          "text": "import { resolvePreviousFridaySource } from './check-friday-events.mjs'"
+        },
+        {
+          "line": 33,
+          "text": "import { deliveryInputs } from './run-podcast-delivery-job.mjs'"
+        },
+        {
+          "line": 34,
+          "text": "import { DEFAULT_MIN_FREE_BYTES, diskSpaceSnapshot as sharedDiskSpaceSnapshot } from './lib/podcast-disk-space.mjs'"
+        },
+        {
+          "line": 35,
+          "text": "import { scratchTempDir } from './lib/platform-runtime.mjs'"
+        },
+        {
+          "line": 278,
+          "text": "      ? `  - 程式未能預算 audience_version／canonical_refs（${guide.error}）；照自查指令印出的錯誤修。`"
+        },
+        {
+          "line": 279,
+          "text": "      : `  - 下列值由程式算出，逐字照抄：episode=\"${guide.episode_label}\"、audience_version=\"${guide.audience_version}\"；canonical_refs 依序 ${guide.canonical_ref_roles.length} 筆 {rel, sha256}：`"
+        },
+        {
+          "line": 280,
+          "text": "        + `${guide.canonical_ref_roles.map(ref => `${ref.role} sha256=${ref.sha256}`).join('、')}，rel 填 ${episode}/cowork/method-snapshots/manifest.json 同 role 的 source_path。`,"
+        },
+        {
+          "line": 281,
+          "text": "    guide.error ? '' : `  - planned_outputs 含 \"podcast\" 與 \"carousel\"；carousel_scopes 恰好宣告 ${guide.carousel_scopes.map(scope => `「${scope}」`).join('、')} 各一筆（${episode}/ 直下系列目錄名）。`"
+        },
+        {
+          "line": 282,
+          "text": "      + (slotType === 'wed'"
+        },
+        {
+          "line": 319,
+          "text": "      `上一個 Friday 已由同一套規則解出：${previousFriday.episodeArg}（${previousFriday.airDate}）。`"
+        },
+        {
+          "line": 320,
+          "text": "        + `event-review-verdicts.json 的 source_register.path 填 ${previousFriday.relativePath}，`"
+        },
+        {
+          "line": 321,
+          "text": "        + `sha256 填 ${previousFriday.sha256}（Code 已用同一套 checker 對該檔實算並驗過 schema／episode／air_date／roster；升格時重算比對）；`"
+        },
+        {
+          "line": 322,
+          "text": "        + '不得沿 previous_published_episode 自行回溯或改綁更早的 Friday。',"
+        },
+        {
+          "line": 323,
+          "text": "    ] : ["
+        },
+        {
+          "line": 327,
+          "text": "    ...audienceBriefLines({ episode, slotType, guide: audienceGuide, mode: 'research' }),"
+        },
+        {
+          "line": 328,
+          "text": "    '硬禁止：不得取得或釋放 cowork-session-guard（鎖由呼叫你的 parent 全程持有）；不得改 episode-registry.json、',"
+        },
+        {
+          "line": 329,
+          "text": "    'recording-binding.json、recording-completed.json、已凍結原料、tools/、排程；不得寫 Notion、圖卡或發布；',"
+        },
+        {
+          "line": 330,
+          "text": "    `不得改寫本人持倉；不得偽造 mtime。只寫上面列出的 ${outputFiles.length} 個 staged 路徑${audienceGuide ? `與 ${episode}/${STAGED_AUDIENCE_BRIEF}` : ''}。`,"
+        },
+        {
+          "line": 331,
+          "text": "    '',"
+        },
+        {
+          "line": 395,
+          "text": "    ...(audience ? audienceBriefLines({ episode, slotType, ...audience }) : []),"
+        },
+        {
+          "line": 396,
+          "text": "    '硬禁止：不得取得或釋放 cowork-session-guard；不得改 registry、錄音綁定、已凍結原料、tools/、排程；',"
+        },
+        {
+          "line": 397,
+          "text": "    '不得寫 Notion、圖卡或發布；不得改寫本人持倉；不得偽造 mtime。',"
+        },
+        {
+          "line": 398,
+          "text": "    '',"
+        },
+        {
+          "line": 399,
+          "text": "  ]"
+        },
+        {
+          "line": 410,
+          "text": "  if (options.resumeAuthorityFile !== undefined || options.resumeAuthoritySha256 !== undefined) {"
+        },
+        {
+          "line": 411,
+          "text": "    if (options.check) throw new AuthorJobError('AUTHOR_RESUME_AUTHORITY_INVALID_CHECK_COMBINATION')"
+        },
+        {
+          "line": 412,
+          "text": "    safeFile(path.resolve(options.podcastDir ?? ROOT), 'data/.production-tick.lock')"
+        },
+        {
+          "line": 413,
+          "text": "    const locked = await withProductionLock(options.podcastDir ?? ROOT, () =>"
+        },
+        {
+          "line": 414,
+          "text": "      withAuthorWorkerLock(path.resolve(options.podcastDir ?? ROOT), () => runAuthorJobUnlocked(options)))"
+        },
+        {
+          "line": 512,
+          "text": "    slot_type: entry.slot_type, author_role: role, window: window?.id ?? null,"
+        },
+        {
+          "line": 513,
+          "text": "    checked_at: now.toISOString(), cards_protected: cardsProtected === true,"
+        },
+        {
+          "line": 514,
+          "text": "    scope: `${entry.slot_type === 'wed' ? 'wednesday' : 'friday'} research and manuscript authoring only; not recording-ready, mutual review, cards, Notion or publishing`,"
+        },
+        {
+          "line": 515,
+          "text": "  }"
+        },
+        {
+          "line": 516,
+          "text": ""
+        },
+        {
+          "line": 542,
+          "text": "  const priorSnapshot = readStateSnapshot()"
+        },
+        {
+          "line": 543,
+          "text": "  const prior = priorSnapshot.state"
+        },
+        {
+          "line": 544,
+          "text": "  const priorFingerprint = priorSnapshot.sha256"
+        },
+        {
+          "line": 545,
+          "text": "  const sameWindow = prior?.episode === ep && prior?.window === window.id"
+        },
+        {
+          "line": 546,
+          "text": "  // 先處理交易與既有主筆狀態，再處理缺料等待。否則缺料期間會把外部 marker"
+        },
+        {
+          "line": 597,
+          "text": "  const prepareHistory = prior?.prepare_digests ?? []"
+        },
+        {
+          "line": 598,
+          "text": "  const baselinePrepare = pendingPrepare && prepareHistory.length === 0"
+        },
+        {
+          "line": 599,
+          "text": "  if (pendingPrepare && !baselinePrepare && (prepareHistory.includes(prepareFingerprint.sha256) ||"
+        },
+        {
+          "line": 600,
+          "text": "      (prior.prepare_recovery_calls ?? 0) >= PREPARE_RECOVERY_LIMIT)) {"
+        },
+        {
+          "line": 601,
+          "text": "    return { ...base, status: 'PREPARE_RECOVERY_BLOCKED', reason: prepareHistory.includes(prepareFingerprint.sha256)"
+        },
+        {
+          "line": 602,
+          "text": "      ? 'PREPARE_DIGEST_UNCHANGED' : 'PREPARE_RECOVERY_LIMIT',"
+        },
+        {
+          "line": 603,
+          "text": "    model_calls: prior.model_calls, prepare_digest: {"
+        },
+        {
+          "line": 604,
+          "text": "      sha256: prepareFingerprint.sha256, tools_sha256: prepareFingerprint.tools_sha256, input_sha256: prepareFingerprint.input_sha256,"
+        },
+        {
+          "line": 605,
+          "text": "    },"
+        },
+        {
+          "line": 606,
+          "text": "    next_action: '同一 tools／input digest 不重跑 prepare；最多四次內容變更續接，不重叫研究模型。' }"
+        },
+        {
+          "line": 708,
+          "text": "    model_usage_history: Array.isArray(resumeSnapshot.model_usage_history) ? [...resumeSnapshot.model_usage_history] : [],"
+        },
+        {
+          "line": 709,
+          "text": "[REDACTED credential-bearing directive]"
+        },
+        {
+          "line": 710,
+          "text": "      authority_sha256: resume.sha256, receipt: resumeReceipt, started_at: resumeNow().toISOString() }],"
+        },
+        {
+          "line": 711,
+          "text": "  } : sameWindow ? prior : {"
+        },
+        {
+          "line": 712,
+          "text": "    ...base, status: 'STARTING', window: window.id, attempt: (prior?.episode === ep ? prior.attempt ?? 0 : 0) + 1,"
+        },
+        {
+          "line": 761,
+          "text": "  const ensurePublicContext = phase => {"
+        },
+        {
+          "line": 762,
+          "text": "    const priorRef = state.public_release_context"
+        },
+        {
+          "line": 763,
+          "text": "    if (priorRef?.path && fingerprint(root, priorRef.path) === priorRef.sha256) {"
+        },
+        {
+          "line": 764,
+          "text": "      try { return JSON.parse(fs.readFileSync(safeFile(root, priorRef.path), 'utf8')) }"
+        },
+        {
+          "line": 765,
+          "text": "      catch { /* corrupt receipt is not trusted; refresh it below */ }"
+        },
+        {
+          "line": 855,
+          "text": "    const after = audienceFingerprint(STAGED_AUDIENCE_BRIEF)"
+        },
+        {
+          "line": 856,
+          "text": "    if (after.error) { record('audience-brief-staged', { phase, error: after.error }); return }"
+        },
+        {
+          "line": 857,
+          "text": "    if (!after.sha256 || after.sha256 === before) return"
+        },
+        {
+          "line": 858,
+          "text": "    const producers = [...(state.audience_brief?.producers ?? []), {"
+        },
+        {
+          "line": 859,
+          "text": "      phase, attempt: state.attempt, window: window.id, model_call: state.model_calls,"
+        },
+        {
+          "line": 860,
+          "text": "      sha256: after.sha256, log: logRelative, recorded_at: new Date().toISOString(),"
+        },
+        {
+          "line": 861,
+          "text": "    }]"
+        },
+        {
+          "line": 862,
+          "text": "    state.audience_brief = { ...(state.audience_brief ?? {}), producers }"
+        },
+        {
+          "line": 884,
+          "text": "  const writingAudience = () => {"
+        },
+        {
+          "line": 885,
+          "text": "    if (!tracksAudience) return null"
+        },
+        {
+          "line": 886,
+          "text": "    if (audienceFingerprint(CANONICAL_AUDIENCE_BRIEF).sha256) return { guide: {}, mode: 'canonical-present' }"
+        },
+        {
+          "line": 887,
+          "text": "    try { fs.lstatSync(safeFile(root, `data/delivery-jobs/${ep}`)); return { guide: {}, mode: 'delivery-started' } }"
+        },
+        {
+          "line": 888,
+          "text": "    catch (error) { if (error.code !== 'ENOENT') return { guide: {}, mode: 'delivery-started' } }"
+        },
+        {
+          "line": 942,
+          "text": "      persist()"
+        },
+        {
+          "line": 943,
+          "text": "      openTransaction()"
+        },
+        {
+          "line": 944,
+          "text": "      const audienceBefore = tracksAudience ? audienceFingerprint(STAGED_AUDIENCE_BRIEF).sha256 ?? null : null"
+        },
+        {
+          "line": 945,
+          "text": "      runnerCalled = true"
+        },
+        {
+          "line": 946,
+          "text": "      const result = await runner('/bin/bash', [path.join(workspaceRoot, 'scripts/launch-claude.sh'), '--local', briefFile], {"
+        },
+        {
+          "line": 1030,
+          "text": "        const baseline = authorPrepareDigest({ podcastDir: root, episode: ep })"
+        },
+        {
+          "line": 1031,
+          "text": "        state.prepare_digest = baseline"
+        },
+        {
+          "line": 1032,
+          "text": "        state.prepare_digests = [baseline.sha256]"
+        },
+        {
+          "line": 1033,
+          "text": "        state.writing_prepare_pending = true"
+        },
+        {
+          "line": 1034,
+          "text": "        state.status = 'PREPARE_RECOVERY_BLOCKED'"
+        },
+        {
+          "line": 1090,
+          "text": "      // Recheck under the guard: a changed input seen before acquire may have"
+        },
+        {
+          "line": 1091,
+          "text": "      // reverted. Consume this digest durably before starting any child."
+        },
+        {
+          "line": 1092,
+          "text": "      if (!resume && (state.prepare_digests ?? []).includes(beforePrepare.sha256)) {"
+        },
+        {
+          "line": 1093,
+          "text": "        state.status = 'PREPARE_RECOVERY_BLOCKED'; state.reason = 'PREPARE_DIGEST_UNCHANGED'"
+        },
+        {
+          "line": 1094,
+          "text": "        persist(); return state"
+        },
+        {
+          "line": 1095,
+          "text": "      }"
+        },
+        {
+          "line": 1096,
+          "text": "      state.prepare_digest = beforePrepare"
+        },
+        {
+          "line": 1097,
+          "text": "      state.prepare_digests = [...(state.prepare_digests ?? []), beforePrepare.sha256]"
+        },
+        {
+          "line": 1098,
+          "text": "      if (pendingPrepare) state.prepare_recovery_calls = (state.prepare_recovery_calls ?? 0) + 1"
+        },
+        {
+          "line": 1099,
+          "text": "      delete state.reason"
+        },
+        {
+          "line": 1113,
+          "text": "        const afterPrepare = authorPrepareDigest({ podcastDir: root, episode: ep })"
+        },
+        {
+          "line": 1114,
+          "text": "        state.prepare_digest = afterPrepare"
+        },
+        {
+          "line": 1115,
+          "text": "        state.prepare_digests = [...new Set([...state.prepare_digests, afterPrepare.sha256])]"
+        },
+        {
+          "line": 1116,
+          "text": "        persist()"
+        },
+        {
+          "line": 1117,
+          "text": "      }"
+        },
+        {
+          "line": 1185,
+          "text": "    if (tracksAudience) {"
+        },
+        {
+          "line": 1186,
+          "text": "      // 只記指紋；brief 缺件不影響 SELF_REVIEWED_DRAFT。"
+        },
+        {
+          "line": 1187,
+          "text": "      const read = relative => { const fp = audienceFingerprint(relative); return fp.error ? { error: fp.error } : fp.sha256 }"
+        },
+        {
+          "line": 1188,
+          "text": "      state.output.staged['audience-brief.json'] = read(STAGED_AUDIENCE_BRIEF)"
+        },
+        {
+          "line": 1189,
+          "text": "      state.output.audience_brief = {"
+        },
+        {
+          "line": 1206,
+          "text": "    state.status = 'SELF_REVIEWED_DRAFT'"
+        },
+        {
+          "line": 1207,
+          "text": "    state.completed_at = new Date().toISOString()"
+        },
+        {
+          "line": 1208,
+          "text": "    state.next_action = '主筆本輪完成自審稿。錄前互審、錄前驗收、Notion 與圖卡各自另驗；本收據不宣稱可錄。'"
+        },
+        {
+          "line": 1209,
+          "text": "    // 交易正常收尾才移除 marker；異常一律留著讓 consumer 停下。"
+        },
+        {
+          "line": 1210,
+          "text": "    closeTransaction()"
+        }
+      ]
+    },
+    "podcast/tools/run-podcast-card-job.mjs": {
+      "sha256": "92e12c5eb2e66bc92ef0aaa3b6ff09533dc6140ea3436919cd085e20caa70671",
+      "lines": [
+        {
+          "line": 222,
+          "text": "        && receipt.episode === ep"
+        },
+        {
+          "line": 223,
+          "text": "        && receipt.staged?.path === `${ep}/cowork/staged/audience-brief.json`"
+        },
+        {
+          "line": 224,
+          "text": "        && receipt.canonical?.path === audience && receipt.staged.sha256 === receipt.canonical.sha256"
+        },
+        {
+          "line": 225,
+          "text": "        && receipt.staged.bytes === receipt.canonical.bytes"
+        },
+        {
+          "line": 226,
+          "text": "        && receipt.producer?.lane === 'run-podcast-author-job'"
+        },
+        {
+          "line": 231,
+          "text": "        && receipt.gates?.research_brief_check?.after === 'PASS'"
+        },
+        {
+          "line": 232,
+          "text": "        && !Number.isNaN(Date.parse(receipt.promoted_at))"
+        },
+        {
+          "line": 233,
+          "text": "      const valid = promotionIntact && receipt.canonical.sha256 === canonicalSha"
+        },
+        {
+          "line": 234,
+          "text": "        && receipt.canonical.bytes === canonicalBytes.length"
+        },
+        {
+          "line": 235,
+          "text": "      // A promoted brief is immutable evidence. If a material fact was wrong,"
+        },
+        {
+          "line": 244,
+          "text": "        const sourceInside = sourceFile && sourceFile.startsWith(`${root}${path.sep}`)"
+        },
+        {
+          "line": 245,
+          "text": "        let sourceValid = false"
+        },
+        {
+          "line": 246,
+          "text": "        if (sourceInside && regular(root, source) && sha(sourceFile) === fix.source.sha256) {"
+        },
+        {
+          "line": 247,
+          "text": "          const model = read(sourceFile)"
+        },
+        {
+          "line": 248,
+          "text": "          const sourceValues = ['bear', 'base', 'bull'].map(name => model.assumptions?.[name]?.september_revenue_bn)"
+        },
+        {
+          "line": 255,
+          "text": "          && fix.episode === ep && fix.reason_code === 'SOURCE_UNIT_CONVERSION_ERROR'"
+        },
+        {
+          "line": 256,
+          "text": "          && fix.original_promotion_sha256 === sha(path.join(root, promotion))"
+        },
+        {
+          "line": 257,
+          "text": "          && fix.original_canonical_sha256 === receipt.canonical?.sha256"
+        },
+        {
+          "line": 258,
+          "text": "          && receipt.staged?.sha256 === fix.original_canonical_sha256"
+        },
+        {
+          "line": 259,
+          "text": "          && fix.corrected_canonical_sha256 === canonicalSha"
+        },
+        {
+          "line": 260,
+          "text": "          && fix.corrected_bytes === canonicalBytes.length"
+        },
+        {
+          "line": 292,
+          "text": "        const script = read(path.join(root, verdict)).sources?.script"
+        },
+        {
+          "line": 293,
+          "text": "        ok = typeof script?.path === 'string' && script.path.startsWith(`${ep}/`) && regular(root, script.path)"
+        },
+        {
+          "line": 294,
+          "text": "          && sha(path.join(root, script.path)) === script.sha256"
+        },
+        {
+          "line": 295,
+          "text": "      } catch { ok = false }"
+        },
+        {
+          "line": 296,
+          "text": "    }"
+        },
+        {
+          "line": 361,
+          "text": "    const issuance = `${ep}/research-mainline-shadow-issuance.json`"
+        },
+        {
+          "line": 362,
+          "text": "    issuedCurrentCohort = entry?.issuance_ref?.path === issuance && regular(root, issuance)"
+        },
+        {
+          "line": 363,
+          "text": "      && sha(path.join(root, issuance)) === entry.issuance_ref.sha256"
+        },
+        {
+          "line": 364,
+          "text": "  }"
+        },
+        {
+          "line": 365,
+          "text": "  const declared = [...(brief.required_inputs ?? []), ...(brief.optional_inputs ?? []).filter(x => x.consumable === true)]"
+        },
+        {
+          "line": 507,
+          "text": "    const bytes = fs.readFileSync(fridayArtifactFileForPath(file))"
+        },
+        {
+          "line": 508,
+          "text": "    const actual = crypto.createHash('sha256').update(bytes).digest('hex')"
+        },
+        {
+          "line": 509,
+          "text": "    if (bytes.length === input.bytes && actual === input.sha256) { verified++; continue }"
+        },
+        {
+          "line": 510,
+          "text": "    if (input.role === 'episode_registry' && input.path === 'episode-registry.json'"
+        },
+        {
+          "line": 511,
+          "text": "      && (legacyPublishedCardRegistrySha(file, ep, input.sha256)"
+        },
+        {
+          "line": 512,
+          "text": "        || compatibleFridayBriefRegistrySha(file, ep, input.sha256, input.bytes))) { verified++; continue }"
+        },
+        {
+          "line": 513,
+          "text": "    if (input.role !== 'selection_validation_report' || input.path !== `${ep}/selection-validation-report.json`) {"
+        },
+        {
+          "line": 514,
+          "text": "      throw Error(`已綁來源漂移 role=${input.role} path=${input.path}`)"
+        },
+        {
+          "line": 526,
+          "text": "    try { verify({ podcastDir: root, episodeArg: ep }) }"
+        },
+        {
+          "line": 527,
+          "text": "    catch (error) { throw Error(`後續結算報告與現有原料重算不符：${error.message}`) }"
+        },
+        {
+          "line": 528,
+          "text": "    mutable.push({ role: input.role, path: input.path, bound_sha256: input.sha256, current_sha256: actual,"
+        },
+        {
+          "line": 529,
+          "text": "      current_source_replay: 'PASS' })"
+        },
+        {
+          "line": 530,
+          "text": "  }"
+        },
+        {
+          "line": 542,
+          "text": "    const board = regular(epDir, 'sector-board.json') ? sha(path.join(epDir, 'sector-board.json')) : null"
+        },
+        {
+          "line": 543,
+          "text": "    if (verdict.schema_version !== 'sector-card-verdict/v1' || verdict.episode !== `EP${ep.slice(2)}`) return 'schema／集數不符'"
+        },
+        {
+          "line": 544,
+          "text": "    if (verdict.sources?.script?.path !== `${ep}/draft.md` || !draft || verdict.sources.script.sha256 !== draft) return '沒綁當版已採用 draft.md'"
+        },
+        {
+          "line": 545,
+          "text": "    if (verdict.sources?.canonical_ranking?.path !== `${ep}/sector-board.json` || !board || verdict.sources.canonical_ranking.sha256 !== board) return '沒綁當版 sector-board.json'"
+        },
+        {
+          "line": 546,
+          "text": "    if (!/^\\p{Script=Han}$/u.test(String(verdict.verdict_char ?? '').trim()) || !String(verdict.verdict_line ?? '').trim()) return '定調字要是單一漢字、定調句不得空白'"
+        },
+        {
+          "line": 547,
+          "text": "  } catch { return '無法解析' }"
+        },
+        {
+          "line": 838,
+          "text": "      })"
+        },
+        {
+          "line": 839,
+          "text": "      return { episode: current.episodeArg, air_date: current.registry.air_date, slot_type: current.slotType, exception: current.registry.exception, expected_roles: current.type.required_artifact_roles.filter(role => !NON_CARD_ROLES.includes(role)), status: gates.every(g => g.code === 0) && sets.every(s => s.status === 'PRESENT_UNVERIFIED') ? 'CARDS_VERIFIED' : 'RELEASE_BLOCKED',"
+        },
+        {
+          "line": 840,
+          "text": "        amendment: copy.latest.sha256, amendment_subject: copy.latest.subject, sets, gates, model_calls: 0,"
+        },
+        {
+          "line": 841,
+          "text": "        scope: 'card-production-only; does not imply recording, Notion or publishing' }"
+        },
+        {
+          "line": 842,
+          "text": "    } catch (error) { return { episode: current.episodeArg, status: 'RELEASE_BLOCKED', error: error.message, model_calls: 0 } }"
+        },
+        {
+          "line": 843,
+          "text": "  }"
+        },
+        {
+          "line": 883,
+          "text": "  const base = { episode: current.episodeArg, air_date: current.registry.air_date, slot_type: current.slotType,"
+        },
+        {
+          "line": 884,
+          "text": "    exception: current.registry.exception, expected_roles: expectedRoles,"
+        },
+        {
+          "line": 885,
+          "text": "    sets: inventory, scope: 'card-production-only; does not imply recording, Notion or publishing' }"
+        },
+        {
+          "line": 886,
+          "text": "  // R059 (Pi B4): Wednesday EP62+ cards, including every already-verified fast path,"
+        },
+        {
+          "line": 887,
+          "text": "  // need the same current air-date market projection the script is held to."
+        },
+        {
+          "line": 1496,
+          "text": "          const issuance = `${ep}/research-mainline-shadow-issuance.json`"
+        },
+        {
+          "line": 1497,
+          "text": "          if (entry.issuance_ref.path !== issuance || !regular(root, issuance)"
+        },
+        {
+          "line": 1498,
+          "text": "            || sha(path.join(root, issuance)) !== entry.issuance_ref.sha256) {"
+        },
+        {
+          "line": 1499,
+          "text": "            throw Error('index 已登記 issuance，但當集發行檔缺失或 exact SHA 不符')"
+        },
+        {
+          "line": 1500,
+          "text": "          }"
+        },
+        {
+          "line": 1848,
+          "text": "  const cardFormatReference = Number(ep.slice(2)) >= 58 && hasBoundSourceFreeze({ podcastDir: root, episode: ep })"
+        },
+        {
+          "line": 1849,
+          "text": "    ? '當集 manifest 裡 card_format_system 的 snapshot_path' : 'card-format-system.md'"
+        },
+        {
+          "line": 1850,
+          "text": "  let shared = `${methodRead}並看近期核准圖卡。\\n${requirements}\\n原料入口 ${briefPath}。Code 負責圖卡，本機 Claude Code 主筆寫稿，彼此獨立。禁止改任何廣播稿、標題敘述、主筆工作目錄、研究 brief、行情 canonical、registry、tools、排程、錄音；禁止 OCR、Notion、發布、git commit。只改本集圖卡及必要的卡面 manifest/scoped review。若共用 audience brief 修改會牽動寫稿，留下具體衝突，不代改。資料只取當期已驗證原料；絕不沿用前集數值或捏造新聞抓取時間、URL、核准、另一模型評語。缺觀點證據可明講缺口，不能亂選股或假造命中。用既有 renderer。每個 scope 都要實際圖片、貼文與來源對照。第一組完成後繼續其他組；本集 ${inventory.length} 組全部列入 manifest，再做全體收據。20 分鐘內完成本輪並在 ${jobDir} 留下具體待辦；不要複製大音檔或整個repo。\\n`"
+        },
+        {
+          "line": 1851,
+          "text": "    + (current.slotType === 'fri' ? `週五卡先完整讀 ${cardFormatReference} §4.1：Q1 只能投影正式 research-mainline issuance；缺發行紀錄不等於 CASH，禁止回退 scanner.main_ranking 或強迫每格兩檔。Q2–Q4 保留已核定 scanner 原名單及順序。渲染不得寫 frozen-calls.json、published-calls.json 或研究 issuance；公開卡不放內部策略門檻。${current.episode >= 60 ? 'EP58/下週族群風向/shot.mjs 是已發舊集的歷史 renderer，硬編 EP58 與 policy v1/v2，直接複製執行會拒絕 v3；只可參考版型，不得沿用集號、日期、政策白名單或 Monday-open 分組。新 renderer 須讀本集 issuance.policy_ref 與官方 TWSE 休市表：v3 進場為次週首個交易日開盤，出場為同週最後交易日收盤，週五休市就用週內最後開市日。card-data.generated_from 要綁 research-mainline-trading-calendar-<播出日>.json 的 SHA，prediction_sessions、prediction_calendar_note 與封面「下週＝」都按該原檔計算；正式 producer 會獨立重算，不接受同版文件互相抄日期。' : ''}${releaseRound ? `也不得寫 forecast-contracts.json。renderer 必須在卡資料夾輸出 draft-roster-projection.json（schema_version=${DRAFT_PROJECTION_SCHEMA}，episode、draft_roster、draft_contracts 與 card-data／HTML 同一次出卡 drafted_at，roster_source 綁本集 biaotai-scan exact bytes）。draft_contracts 必填 window、benchmark、evaluation_order、profile_snapshots；benchmark 須明寫本集已核定 contract profile／policy 的依據，不得自行補預設值；evaluation_order 必須 exact 使用 ${JSON.stringify(IMPLEMENTED_STEPS)}；selection_policy.hybrid_selection_authority 必須 exact mirror 本集 card-data.hybrid_selection_authority，空 contracts 也不省略這些 metadata。先用 render-friday-carousel-draft.mjs 驗完整投影，metadata 不全在開瀏覽器與寫圖前就會拒絕。card-data.draft=true、HTML 根節點保留 data-draft=\"true\" data-release-ready=\"false\"；三份 canonical 由 runner 的 prepare-friday-release 在雙方接受草稿之後才確定性升格；草稿階段可以重畫，模型不代寫 canonical、不手改升格後的檔。` : ''}卡②必須核對前週公開卡的母體，不能拿方法介紹冒充開獎；缺公開存證不能宣稱未發布。卡②時計只認 verdicts.computed.json 的 return_basis：v2 是「當週首個交易日開盤至週五收盤」，v3 是「當週首個交易日開盤至最後交易日收盤」；週五休市不停止選股，應依已驗官方日曆用週內最後開市日收盤，不得直接沿用 EP58 renderer 的「週一開盤」分組。週曆與交易日分開，休市日不當成交／收盤日。事件公布時間若晚於卡面要做決策的截止時間，不得寫成該決策的原因；大盤外資總額只代表總體風險，不替單一產業的買盤和獲利下結論。封面先找出當期兩項已驗事實的矛盾，避免只列事件目錄或看漲說漲。\\n` : '')"
+        },
+        {
+          "line": 1852,
+          "text": "    + (current.slotType === 'fri' && current.episode >= 60 ? '封面週期行依 §4.1 使用 M/D – M/D，也可用完整 ISO 日期；兩端都必須對應官方日曆重算的本集預測窗，不可把休市日當收盤日。\\n' : '')"
+        },
+        {
+          "line": 1894,
+          "text": "  // producer's full work order. EP58 spent more time re-reviewing than drawing."
+        },
+        {
+          "line": 1895,
+          "text": "  const reviewerContext = Number(ep.slice(2)) >= 60"
+        },
+        {
+          "line": 1896,
+          "text": "    ? `${methodRead}\\n本集 ${ep} (${current.registry.air_date}) 驗收範圍：${inventory.map(s => s.role).join('、')}；本輪缺上游者只記缺件，不補畫。原料入口 ${briefPath}。先看本輪實際圖片、card-data 與 ${cardFormatReference}${current.slotType === 'fri' ? ' §4.1' : ''}；有 source-map 的系列讀當版 source-map，週五族群風向沒有該檔時依 card-data.generated_from 及正式 issuance／settlement 逐項追到已驗來源與 SHA，不得要求它補一份不存在的 source-map。只查卡面實際主張及其關鍵反證，不重讀與卡面無關的整包原始檔，也不執行產製任務。四項分開下判斷：①每個數字／公司／日期與來源是否一致；②承諾的組數、正式發行名單及前週公開母體是否齊全；③交易日、政策版本與開獎期間是否正確；④逐張 1080／240 的可讀性、觀點與口吻。任何應有來源缺失、具體反證或卡面未看見即 REJECT，附檔名與定點修法；不得以省時為由略過既有 gate、改 SHA 或冒充實看。${current.slotType === 'fri' ? 'Q1 只認正式 research-mainline issuance；Q2–Q4 核對 final scanner。v3 以次週首個交易日開盤到同週最後交易日收盤，休市日不可當成交日；EP60+ 再用官方日曆與 resolveResearchMainlineExecutionWindow 獨立重算卡面的「下週＝」、card-data 與 contracts，不能只看它們互相一致。' : ''}禁止改廣播稿、標題敘述、研究 brief、canonical、registry、tools、排程、Notion 或已發圖卡。`"
+        },
+        {
+          "line": 1897,
+          "text": "    : shared"
+        },
+        {
+          "line": 1898,
+          "text": "  const sectorReviewNote = sectorVerdictRound"
+        }
+      ]
+    },
+    "podcast/tools/run-podcast-release-job.mjs": {
+      "sha256": "1e5b4f0e32dbfec059de7e6f6f9787d90045049704966dc388d7e3817af0837c",
+      "lines": []
+    },
+    "podcast/tools/run-podcast-delivery-job.mjs": {
+      "sha256": "0dfd3c527145b798d01cc6b7ba1657f747248511cc85b64a5dded798c96d93f6",
+      "lines": [
+        {
+          "line": 9,
+          "text": "import { acquireGuard, releaseGuard } from './cowork-session-guard.mjs'"
+        },
+        {
+          "line": 10,
+          "text": "import { runChild, processGroupAlive } from './run-podcast-card-job.mjs'"
+        },
+        {
+          "line": 11,
+          "text": "import { openNotionClient } from './lib/notion-stdio-client.mjs'"
+        },
+        {
+          "line": 12,
+          "text": "import { recordingProjection, syncRecordingNotion } from './lib/notion-recording-delivery.mjs'"
+        },
+        {
+          "line": 13,
+          "text": "import { reportAutomaticReconcile } from './lib/cowork-handoff-receipt.mjs'"
+        },
+        {
+          "line": 14,
+          "text": "import { podcastAuthorRole, AUTHOR_TRANSACTION_RELATIVE } from './lib/podcast-author-policy.mjs'"
+        },
+        {
+          "line": 63,
+          "text": "  ? Number(process.env.PODCAST_MODEL_TIMEOUT_MS)"
+        },
+        {
+          "line": 64,
+          "text": "  : 8 * 60_000"
+        },
+        {
+          "line": 65,
+          "text": "// 未授權實驗，預設關閉（2026-09-30 P0 封存）：Claude 初讀 ACCEPT 就把當輪快照稿送 Notion 錄音頁並通知，"
+        },
+        {
+          "line": 66,
+          "text": "// Codex 跨模型反證、最後互讀與同版完整 check-recording-ready 都排在後面。本人尚未裁示單審／雙審可錄門檻；"
+        },
+        {
+          "line": 67,
+          "text": "// 而且這條分支只跑週三固定單元檢查，跳過完整錄前 machine gate（持倉、日期、來源等），"
+        },
+        {
+          "line": 73,
+          "text": "function forkSignal(pageReceipt, projection, stage, now = new Date()) {"
+        },
+        {
+          "line": 74,
+          "text": "  return { stage, page_url: pageReceipt.page_url ?? null, page_projection: String(pageReceipt.projection_sha256 ?? '').slice(0, 12),"
+        },
+        {
+          "line": 75,
+          "text": "    current_projection: projection.sha256.slice(0, 12), page_readback_at: pageReceipt.readback_at ?? null, detected_at: now.toISOString() }"
+        },
+        {
+          "line": 76,
+          "text": "}"
+        },
+        {
+          "line": 77,
+          "text": "const forkNextAction = fork => `Notion 錄音頁（${fork.page_url ?? '網址缺'}）是較早交付的版本 ${fork.page_projection}，當版是 ${fork.current_projection}：交付時序落後，責任在 Code。Code 處理新版交付並回報差異；頁面保留，不自動覆寫。`"
+        },
+        {
+          "line": 78,
+          "text": "export function reviewModelUsage(text, label) {"
+        },
+        {
+          "line": 79,
+          "text": "  return parseModelUsage(text, label === 'codex-review' ? 'codex'"
+        },
+        {
+          "line": 201,
+          "text": "  if (!baseline) return { mode: 'full', reason: '沒有被退回且封存完整的前一輪，無可驗基準' }"
+        },
+        {
+          "line": 202,
+          "text": "  if (baseline.record_sha256 !== roundRecordSha(baseline)) throw Error(`DELIVERY_REVIEW_BASELINE_TAMPERED round-${baseline.round} 紀錄`)"
+        },
+        {
+          "line": 203,
+          "text": "  if (baseline.reviewer_context && fingerprint(root, baseline.reviewer_context.path) !== baseline.reviewer_context.sha256) throw Error(`DELIVERY_REVIEW_BASELINE_TAMPERED ${baseline.reviewer_context.path}`)"
+        },
+        {
+          "line": 204,
+          "text": "  for (const [relative, hash] of Object.entries({ ...baseline.snapshot, ...baseline.archived_reviews, ...baseline.preexisting_reviews })) {"
+        },
+        {
+          "line": 205,
+          "text": "    if (fingerprint(root, relative) !== hash) throw Error(`DELIVERY_REVIEW_BASELINE_TAMPERED ${relative}`)"
+        },
+        {
+          "line": 230,
+          "text": "}"
+        },
+        {
+          "line": 231,
+          "text": "export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolveWorkspaceRoot(podcastDir), now = new Date(), check = false, repair = false,"
+        },
+        {
+          "line": 232,
+          "text": "  runner = runChild, groupAlive = processGroupAlive, inspect = inspectCoworkHandoff, acquire = acquireGuard, release = releaseGuard, notionClient = openNotionClient, reconcile = reportAutomaticReconcile,"
+        },
+        {
+          "line": 233,
+          "text": "  notifyRecordable = null, unauthorizedSingleReviewRecordableExperiment = false, clock = () => new Date(),"
+        },
+        {
+          "line": 234,
+          "text": "  marketProjection = resolveWednesdayMarketProjection } = {}) {"
+        },
+        {
+          "line": 235,
+          "text": "  const root = path.resolve(podcastDir)"
+        },
+        {
+          "line": 236,
+          "text": "  // 只供未授權實驗分支：可錄稿一上 Notion 就通知，不等同一輪的 Codex／最後互讀跑完才由外層 runAndNotify 回報。"
+        },
+        {
+          "line": 237,
+          "text": "  const recordableNotice = notifyRecordable ?? (result => notifyLaneResult({ podcastDir: root, lane: 'delivery', result }))"
+        },
+        {
+          "line": 238,
+          "text": "  const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'auto' })"
+        },
+        {
+          "line": 254,
+          "text": "  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short' }).format(now)"
+        },
+        {
+          "line": 255,
+          "text": "  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', hourCycle: 'h23' }).format(now))"
+        },
+        {
+          "line": 256,
+          "text": "  const base = { episode: ep, air_date: contract.registry.air_date, author: authorName, scope: 'recording-script-and-notion; not cards or publishing' }"
+        },
+        {
+          "line": 257,
+          "text": "  // 週五事件檔適用與否由 registry slot_type 決定，寫進 state 當結構化證據；"
+        },
+        {
+          "line": 258,
+          "text": "  // reviewer 不再每輪自己猜（EP57 週三被要求 event-forward-register.json 而退件）。"
+        },
+        {
+          "line": 320,
+          "text": "  // 只有未授權實驗分支會先交可錄稿；production 預設不得在任何訊息宣稱「錄音不受互審影響」。"
+        },
+        {
+          "line": 321,
+          "text": "  const recordableLead = () => unauthorizedSingleReviewRecordable && state?.recordable?.status === 'DELIVERED'"
+        },
+        {
+          "line": 322,
+          "text": "    ? `可錄稿已交 Notion（${state.recordable.url}，${state.recordable.projection_sha256.slice(0, 12)}），錄音不受互審影響；`"
+        },
+        {
+          "line": 323,
+          "text": "    : ''"
+        },
+        {
+          "line": 324,
+          "text": "  const note = message => {"
+        },
+        {
+          "line": 474,
+          "text": "    if (!state.accepted) {"
+        },
+        {
+          "line": 475,
+          "text": "      // R059: never buy a paid review for a Wednesday EP62+ version whose air-date"
+        },
+        {
+          "line": 476,
+          "text": "      // market projection is not READY (check-recording-ready rechecks before Notion)."
+        },
+        {
+          "line": 477,
+          "text": "      requireMarketProjection()"
+        },
+        {
+          "line": 478,
+          "text": "      if (state.attempts >= 2) {"
+        },
+        {
+          "line": 505,
+          "text": "        return { path: voiceCandidatePath, sha256: fingerprint(root, voiceCandidatePath) }"
+        },
+        {
+          "line": 506,
+          "text": "      })() : null"
+        },
+        {
+          "line": 507,
+          "text": "      const voiceCandidateFile = voiceCandidateReceipt && { file: safeFile(root, voiceCandidateReceipt.path), sha256: voiceCandidateReceipt.sha256 }"
+        },
+        {
+          "line": 508,
+          "text": "      const snapshotUnchanged = () => Object.entries(snapshot).every(([file, hash]) => fingerprint(root, file) === hash)"
+        },
+        {
+          "line": 509,
+          "text": "      const contextRelative = `${roundDir}/review-context.json`"
+        },
+        {
+          "line": 510,
+          "text": "      atomic(safeFile(root, contextRelative), JSON.stringify(reviewerContext(root, ep, inputs)))"
+        },
+        {
+          "line": 511,
+          "text": "      const reviewContext = { path: contextRelative, sha256: fingerprint(root, contextRelative) }"
+        },
+        {
+          "line": 512,
+          "text": "      const contextUnchanged = () => fingerprint(root, reviewContext.path) === reviewContext.sha256"
+        },
+        {
+          "line": 513,
+          "text": "      state.attempts++"
+        },
+        {
+          "line": 514,
+          "text": "      const roundStartedMs = Date.now() - 1000"
+        },
+        {
+          "line": 551,
+          "text": "        ? `週五第二段若只開上週的獎、只逐檔觀察，或拿「晚間才定案」當藉口不講錄前下週產業相對優先序，必須 REJECT。${contract.episode >= 60 ? '逐字讀 <!-- friday-outlook --> 後的口播；錨點與 40 字結構 gate 通過不等於觀點合格。若內容只重述上週、指向圖卡，或只剩觀察且沒有可反駁的改判點，必須 REJECT。' : ''}核對是否用已凍結的最新完整交易日證據，具名比較相對優先與相對後看的族群或現金，並說下週改判點；證據分不出先後而明說沒有族群勝出、現金優先，不算缺漏，但須交代最接近的族群缺什麼。不要求預填晚間四象限個股名單；卡片籌碼結果若不同，應照實並陳。`"
+        },
+        {
+          "line": 552,
+          "text": "        : ''"
+        },
+        {
+          "line": 553,
+          "text": "      const authorAsideReview = `依 brief 已綁 voice_profile §13B／§13C 檢查作者自保旁白：刪掉後若事實、數字、結論、查核點都不變，只是在說自己怎麼查、為何不敢講或怕被誤解，就應刪。資訊狀態真會改判，才保留已知狀態、影響與查核點；不能誤殺 SOURCE-STATUS、具體認錯、反證或失效條件。不要為回應反證另加防誤解旁白。style PASS 不代表語意審查通過。${voiceCandidateReceipt ? `先逐句讀 ${voiceCandidateReceipt.path}（SHA ${voiceCandidateReceipt.sha256}）的全部候選；候選只是 review，不是禁詞。diff 模式也必讀全份候選，不受「不重新廣搜」限制。任何候選應 CUT／改寫，或候選外發現自保句，均 REJECT 並列 id／原句；不能拿固定招呼語當檢查證據。Codex 與最後 Claude 若 ACCEPT，JSON 必填 voice_defense_audit:{script_sha256:'${voiceScriptSha}',candidates_sha256:'${voiceCandidateReceipt.sha256}',dispositions:{每個候選 id:'KEEP'}}；id 不齊、候選帳漂移或有 CUT 都不得簽收。` : ''}`"
+        },
+        {
+          "line": 554,
+          "text": "      const shared = `本集${ep}錄前稿已由${authorName}主筆並自審。工作根${root}。先讀cowork-workflow.md、editorial-method.md、${reviewContext.path}與${roundDir}/snapshot/內三份當輪快照（research-pack.md、broadcast-script.md、title-and-description.md）；審查只能以快照為稿件版本，勿改讀可能在互審期間變動的staged檔。這份互審讀入保留兩份brief的全部語意欄位、role→path索引，只省略已由程式驗過的每檔sha/bytes。研究原brief=${ep}/cowork/brief.research.json、寫稿原brief=${ep}/cowork/brief.writing.json；遇到來源爭議仍須開原brief及原件，不以精簡讀入代替查證。凍結現有原料、canonical、Cowork整個目錄、圖卡、registry、tools、排程；不得改寫口播、標題或本人交易，不抓新行情、不OCR、不Notion、不發布。不代另一模型簽名。只在${jobDir}寫本輪成果。執行器每次模型呼叫最多${Math.ceil(MODEL_TIMEOUT_MS / 60_000)}分鐘，先交出可驗結論，缺證據就退回${authorName}，勿用免責或格式PASS代替實質判斷。${fridayOutlookReview}${fridayEvents ? '' : `本集slot_type=${contract.slotType}，週五事件檔（event-review-verdicts／event-forward-register）已由程式判定N/A（見${path.relative(root, stateFile)}的event_files），不得要求、不得以缺檔退件、不得拿他集事件檔代替。`}${localAuthor ? '本集跨模型獨立反證由 Codex 負責；Claude 新 session 是同模型第二讀，不得宣稱模型獨立。' : ''}`"
+        },
+        {
+          "line": 555,
+          "text": "      const reviewShared = `${shared}${authorAsideReview}`"
+        },
+        {
+          "line": 556,
+          "text": "      const a = path.join(jobDir, `claude-${n}.md`)"
+        },
+        {
+          "line": 557,
+          "text": "      atomic(a, `${reviewPromptWithBoundMethods(root, ep, reviewShared)}\\n你是Claude Code${localAuthor ? '同模型第二讀者' : '第二 session 反證者'}，核對數據、產業傳導、固定單元、口吻、本人持倉。讀原文全篇不要只看摘要。${claudeScopeNote}原文反證寫${claudeMemo}；至少600實質字、盡量1800字內。同一次呼叫另寫${claudeInitial}，JSON形狀為 {\"round\":${roundNo},\"input_sha256\":\"${inputSha}\",\"review_context_sha256\":\"${reviewContext.sha256}\",\"verdict\":\"ACCEPT或REJECT\",\"issues\":[]}；有任何必須改稿或問本人才能錄的未解問題就填REJECT及具體issues，沒有才填ACCEPT和空issues。${unauthorizedSingleReviewRecordable"
+        },
+        {
+          "line": 558,
+          "text": "        ? '這份 JSON 是錄音關鍵事實讀：ACCEPT＝你核過這一版的數字與出處、本人持倉揭露與交易原句、固定單元、會誤導聽眾的結論，可以錄；程式會立刻把當輪快照稿送上 Notion 錄音頁，Codex 跨模型反證之後接著跑、不擋錄音。所以任何必須改稿或問本人才能錄的問題都要 REJECT，不能留給 Codex。'"
+        },
+        {
+          "line": 559,
+          "text": "        : '這只是早退訊號，不是可錄簽名；'}REJECT後程式不再花Codex額度審同一版，修訂版仍須完整跨模型互審。若缺上游research-claude.md，這份第二讀紀錄會由程式exact採用，但不得聲稱寫稿前已經完成。`)"
+        },
+        {
+          "line": 560,
+          "text": "      fs.appendFileSync(a, `\\n${REVIEW_ISSUES_CONTRACT}\\n`)"
+        },
+        {
+          "line": 564,
+          "text": "      const checkpoint = state.review_checkpoint"
+        },
+        {
+          "line": 565,
+          "text": "      const reuseMemo = checkpoint?.input_sha256 === inputSha && checkpoint.step?.label === 'claude-review' &&"
+        },
+        {
+          "line": 566,
+          "text": "        checkpoint.step.code === 0 && checkpoint.reviewer_context?.sha256 === reviewContext.sha256 &&"
+        },
+        {
+          "line": 567,
+          "text": "        fingerprint(root, checkpoint.reviewer_context.path) === checkpoint.reviewer_context.sha256 &&"
+        },
+        {
+          "line": 568,
+          "text": "        fingerprint(root, checkpoint.memo.path) === checkpoint.memo.sha256 &&"
+        },
+        {
+          "line": 569,
+          "text": "        (!checkpoint.initial || fingerprint(root, checkpoint.initial.path) === checkpoint.initial.sha256)"
+        },
+        {
+          "line": 570,
+          "text": "      // --repair may reuse attempt number 1. Exact old model outputs must never"
+        },
+        {
+          "line": 571,
+          "text": "      // satisfy this round's existence checks. Preserve them under this round"
+        },
+        {
+          "line": 602,
+          "text": "        try { candidate = json(claudeInitial) } catch { candidate = null }"
+        },
+        {
+          "line": 603,
+          "text": "        const valid = candidate?.round === roundNo && candidate.input_sha256 === inputSha &&"
+        },
+        {
+          "line": 604,
+          "text": "          candidate.review_context_sha256 === reviewContext.sha256 && ['ACCEPT', 'REJECT'].includes(candidate.verdict) &&"
+        },
+        {
+          "line": 605,
+          "text": "          Array.isArray(candidate.issues) && candidate.issues.every(issue => typeof issue === 'string' && issue.trim()) &&"
+        },
+        {
+          "line": 606,
+          "text": "          (candidate.verdict === 'REJECT' ? candidate.issues.length > 0 : candidate.issues.length === 0)"
+        },
+        {
+          "line": 629,
+          "text": "      }"
+        },
+        {
+          "line": 630,
+          "text": "      // 未授權實驗（預設關閉，見 UNAUTHORIZED_RECORDABLE_EXPERIMENT_MIN_EPISODE）：Claude 初讀 ACCEPT 的當輪快照稿"
+        },
+        {
+          "line": 631,
+          "text": "      // 先上 Notion 錄音頁並通知；這裡沒跑完整 check-recording-ready。失敗只記在 state.recordable，互審 lane 照常往 Codex 走。"
+        },
+        {
+          "line": 632,
+          "text": "      if (unauthorizedSingleReviewRecordable && initialDecision?.verdict === 'ACCEPT') {"
+        },
+        {
+          "line": 633,
+          "text": "        const scriptText = fs.readFileSync(safeFile(root, voiceScriptPath), 'utf8')"
+        },
+        {
+          "line": 640,
+          "text": "        const fixed = projection ? inspectWednesdayFixedUnits({ script: scriptText, contract, podcastDir: root }) : null"
+        },
+        {
+          "line": 641,
+          "text": "        if (fixed?.issues.length) {"
+        },
+        {
+          "line": 642,
+          "text": "          state.recordable = { status: 'FIXED_UNIT_BLOCKED', ...version, projection_sha256: projection.sha256, issues: fixed.issues }; persist()"
+        },
+        {
+          "line": 643,
+          "text": "        } else if (projection && state.recordable?.status === 'DELIVERED' && state.recordable.projection_sha256 === projection.sha256) {"
+        },
+        {
+          "line": 644,
+          "text": "          // 同一版已交過（同輸入的前一輪）：不重寫、不重發通知。"
+        },
+        {
+          "line": 645,
+          "text": "        } else if (projection) {"
+        },
+        {
+          "line": 646,
+          "text": "          const receiptRelative = `${ep}/cowork/staged-notion-sync.json`"
+        },
+        {
+          "line": 647,
+          "text": "          const receiptPath = safeFile(root, receiptRelative)"
+        },
+        {
+          "line": 648,
+          "text": "          const existing = fs.existsSync(receiptPath) ? json(receiptPath) : null"
+        },
+        {
+          "line": 649,
+          "text": "          const delivered = (synced, reused) => {"
+        },
+        {
+          "line": 650,
+          "text": "            state.recordable = { status: 'DELIVERED', ...version, projection_sha256: projection.sha256, url: synced.page_url, page_id: synced.page_id,"
+        },
+        {
+          "line": 651,
+          "text": "              readback_sha256: synced.readback_sha256 ?? null, readback_at: synced.readback_at, layout_version: synced.layout_version ?? projection.layout_version,"
+        },
+        {
+          "line": 652,
+          "text": "              receipt: receiptRelative, basis: 'claude-key-fact-read-accept', reused, delivered_at: new Date().toISOString() }"
+        },
+        {
+          "line": 653,
+          "text": "            persist()"
+        },
+        {
+          "line": 654,
+          "text": "          }"
+        },
+        {
+          "line": 655,
+          "text": "          if (existing && (existing.episode !== ep || existing.projection_sha256 !== projection.sha256)) {"
+        },
+        {
+          "line": 656,
+          "text": "            const oldLines = new Set(existing.paragraphs ?? [])"
+        },
+        {
+          "line": 657,
+          "text": "            const changed = projection.paragraphs.filter(line => line !== null && !oldLines.has(line))"
+        },
+        {
+          "line": 658,
+          "text": "            state.notion_fork = { ...forkSignal(existing, projection, 'recordable'), changed_lines: changed.length, first_changed: changed[0]?.slice(0, 60) ?? null }"
+        },
+        {
+          "line": 659,
+          "text": "            state.recordable = { status: 'PAGE_FORKED', ...version, projection_sha256: projection.sha256, fork: state.notion_fork }"
+        },
+        {
+          "line": 660,
+          "text": "            persist()"
+        },
+        {
+          "line": 661,
+          "text": "            await notice({ status: 'RECORDABLE_PAGE_FORKED', notion_fork: state.notion_fork, next_action: forkNextAction(state.notion_fork) })"
+        },
+        {
+          "line": 662,
+          "text": "          } else if (existing?.status === 'DELIVERED' && existing.page_id && existing.readback_at) {"
+        },
+        {
+          "line": 663,
+          "text": "            // 同版頁已由前一輪或人工 staged 交過：不重讀、不重寫；正式採用時仍逐 block 重讀。"
+        },
+        {
+          "line": 666,
+          "text": "            let client = null"
+        },
+        {
+          "line": 667,
+          "text": "            try {"
+        },
+        {
+          "line": 668,
+          "text": "              client = await notionClient()"
+        },
+        {
+          "line": 669,
+          "text": "              delivered(await syncRecordingNotion({ client, episode: ep, projection, prior: existing, save: async value => atomic(receiptPath, value) }), false)"
+        },
+        {
+          "line": 670,
+          "text": "            } catch (error) {"
+        },
+        {
+          "line": 671,
+          "text": "              state.recordable = { status: 'NOTION_FAILED', ...version, projection_sha256: projection.sha256, error: error.message }; persist()"
+        },
+        {
+          "line": 672,
+          "text": "            } finally { client?.close() }"
+        },
+        {
+          "line": 673,
+          "text": "            if (state.recordable?.status === 'DELIVERED') await notice({ status: 'RECORDABLE_DELIVERED', recordable: state.recordable })"
+        },
+        {
+          "line": 682,
+          "text": "      }"
+        },
+        {
+          "line": 683,
+          "text": "      const b = path.join(jobDir, `codex-${n}.md`)"
+        },
+        {
+          "line": 684,
+          "text": "[REDACTED credential-bearing directive]"
+        },
+        {
+          "line": 685,
+          "text": "      fs.appendFileSync(b, `\\n${REVIEW_ISSUES_CONTRACT}\\n`)"
+        },
+        {
+          "line": 686,
+          "text": "      fs.appendFileSync(b, `${reviewEchoInstruction(snapshot, scope)}\\n`)"
+        },
+        {
+          "line": 721,
+          "text": "      // relevant clauses. The final session reconciles their evidence, opening"
+        },
+        {
+          "line": 722,
+          "text": "      // only additional clauses needed to resolve a concrete dispute."
+        },
+        {
+          "line": 723,
+          "text": "      const finalShared = `本集${ep}最後互讀。工作根${root}。先讀${claudeMemo}與${codexReview}兩方原文、${reviewContext.path}，再讀${roundDir}/snapshot/三份當輪快照（research-pack.md、broadcast-script.md、title-and-description.md）及${root}/${proposalDir}缺件補齊；審查只能以快照為稿件版本，勿改讀可能在互審期間變動的staged檔。研究原brief=${ep}/cowork/brief.research.json、寫稿原brief=${ep}/cowork/brief.writing.json；來源有爭議才定點開原brief及role→path原件。前輪Claude已完整讀過cowork-workflow.md、editorial-method.md，Codex已定點核對；本輪只在具體規範分歧時定點讀相應章節，不重抄全文，未讀過的條文不可假稱已核對。凍結原料、canonical、Cowork整個目錄、圖卡、registry、tools、排程；不得改稿、持倉、Notion或發布。只在${jobDir}寫本輪判定。執行器每次模型呼叫最多${Math.ceil(MODEL_TIMEOUT_MS / 60_000)}分鐘，先交可驗結論，缺證據就REJECT，不以格式PASS代替實質判斷。${fridayOutlookReview}${fridayEvents ? '' : `本集slot_type=${contract.slotType}，週五事件檔N/A（見${path.relative(root, stateFile)}的event_files），不得以缺檔退件。`}`"
+        },
+        {
+          "line": 724,
+          "text": "      atomic(c, `${reviewPromptWithBoundMethods(root, ep, `${finalShared}${authorAsideReview}`)}\\n${scopeNote}核對Codex是否解決${claudeMemo}的反證，含你本人memo是否exact採用；逐一核對 Codex 自己新增的反例，不只看支持檔。不得更改支持檔或稿件。只在${claudeReview}寫JSON：{verdict:'ACCEPT'或'REJECT',subject_sha256:'${subject}',issues:[],reason:'至少30字的實質判斷'}。有分歧則REJECT，不簽不存在的審查。`)"
+        },
+        {
+          "line": 725,
+          "text": "      fs.appendFileSync(c, `\\n${REVIEW_ISSUES_CONTRACT}\\n`)"
+        },
+        {
+          "line": 761,
+          "text": "    const acceptedScriptPath = scriptSnapshotPath(state.accepted.snapshot)"
+        },
+        {
+          "line": 762,
+          "text": "    const needsVoiceLedger = Number(ep.slice(2)) >= 59"
+        },
+        {
+          "line": 763,
+          "text": "    const acceptedCandidateFile = state.accepted.voice_candidates && { file: safeFile(root, state.accepted.voice_candidates.path), sha256: state.accepted.voice_candidates.sha256 }"
+        },
+        {
+          "line": 764,
+          "text": "    // Pi B4: acceptance alone must not carry a blocked market window into canonical."
+        },
+        {
+          "line": 765,
+          "text": "    requireMarketProjection()"
+        },
+        {
+          "line": 766,
+          "text": "    if (!unchanged() || state.accepted_sha256 !== digest(state.accepted) || digest({ inputs, proposal: state.accepted.proposal }) !== state.accepted.subject || (needsVoiceLedger && (!acceptedScriptPath || !acceptedCandidateFile)) || !state.accepted.reviews.every(p => signed(safeFile(root, p), state.accepted.subject, ep, acceptedScriptPath && safeFile(root, acceptedScriptPath), acceptedCandidateFile, state.accepted.review_scope)) || (state.accepted.reviewer_context && fingerprint(root, state.accepted.reviewer_context.path) !== state.accepted.reviewer_context.sha256) || Object.entries(state.accepted.snapshot ?? {}).some(([file, hash]) => fingerprint(root, file) !== hash)) throw Error('DELIVERY_ACCEPTANCE_DRIFT')"
+        },
+        {
+          "line": 767,
+          "text": "    adoptDelivery(root, ep, state.accepted.proposal)"
+        },
+        {
+          "line": 768,
+          "text": "    // Adoption-time evidence that the two-model review accepted an audience brief"
+        },
+        {
+          "line": 784,
+          "text": "    const projection = recordingProjection(script, title)"
+        },
+        {
+          "line": 785,
+          "text": "    // An urgent staged sync may have created and read back the same page before"
+        },
+        {
+          "line": 786,
+          "text": "    // formal acceptance. Reuse its durable intent; syncRecordingNotion still"
+        },
+        {
+          "line": 787,
+          "text": "    // re-reads every live block and rejects owner edits or source drift."
+        },
+        {
+          "line": 788,
+          "text": "    const stagedNotionPath = safeFile(root, `${ep}/cowork/staged-notion-sync.json`)"
+        },
+        {
+          "line": 789,
+          "text": "    if (!state.notion && fs.existsSync(stagedNotionPath)) {"
+        },
+        {
+          "line": 790,
+          "text": "      const priorNotion = json(stagedNotionPath)"
+        },
+        {
+          "line": 791,
+          "text": "      if (priorNotion.episode !== ep || priorNotion.projection_sha256 !== projection.sha256 ||"
+        },
+        {
+          "line": 792,
+          "text": "          priorNotion.status !== 'DELIVERED' || !priorNotion.page_id || !priorNotion.readback_at) {"
+        },
+        {
+          "line": 793,
+          "text": "        // F2：本人手上的頁停在較早版本時要有明確訊號；落後的是我們的交付時序，不是主持人。"
+        },
+        {
+          "line": 794,
+          "text": "        if (priorNotion.projection_sha256 && priorNotion.projection_sha256 !== projection.sha256) {"
+        },
+        {
+          "line": 795,
+          "text": "          state.notion_fork = forkSignal(priorNotion, projection, 'formal-adoption')"
+        },
+        {
+          "line": 796,
+          "text": "          state.next_action = forkNextAction(state.notion_fork)"
+        },
+        {
+          "line": 797,
+          "text": "          persist()"
+        },
+        {
+          "line": 798,
+          "text": "        }"
+        },
+        {
+          "line": 799,
+          "text": "        throw Error('NOTION_STAGED_RECEIPT_MISMATCH')"
+        },
+        {
+          "line": 800,
+          "text": "      }"
+        },
+        {
+          "line": 801,
+          "text": "      state.notion = priorNotion"
+        },
+        {
+          "line": 802,
+          "text": "      state.notion_recovered_from = {"
+        },
+        {
+          "line": 803,
+          "text": "        path: path.relative(root, stagedNotionPath), sha256: fingerprint(root, path.relative(root, stagedNotionPath)),"
+        },
+        {
+          "line": 804,
+          "text": "      }"
+        },
+        {
+          "line": 805,
+          "text": "      persist()"
+        },
+        {
+          "line": 806,
+          "text": "    }"
+        },
+        {
+          "line": 807,
+          "text": "    requireMarketProjection()"
+        },
+        {
+          "line": 808,
+          "text": "    state.status = 'NOTION_PENDING'; persist()"
+        },
+        {
+          "line": 809,
+          "text": "    const client = await notionClient()"
+        },
+        {
+          "line": 810,
+          "text": "    try {"
+        },
+        {
+          "line": 811,
+          "text": "      state.notion = await syncRecordingNotion({ client, episode: ep, projection, prior: state.notion, save: async value => { state.notion = value; persist() } })"
+        },
+        {
+          "line": 812,
+          "text": "    } finally { client.close() }"
+        },
+        {
+          "line": 813,
+          "text": "    if (!unchanged()) throw Error('DELIVERY_SOURCE_CHANGED_DURING_NOTION')"
+        },
+        {
+          "line": 814,
+          "text": "    adoptDelivery(root, ep, state.accepted.proposal)"
+        },
+        {
+          "line": 815,
+          "text": "    // This is the single recording link for this exact accepted manuscript."
+        },
+        {
+          "line": 816,
+          "text": "    // A staged page may exist earlier, but it never receives this final witness."
+        },
+        {
+          "line": 817,
+          "text": "    state.recording_version = {"
+        },
+        {
+          "line": 818,
+          "text": "      url: state.notion.page_url, page_id: state.notion.page_id,"
+        },
+        {
+          "line": 819,
+          "text": "      script_sha256: sha(script), title_sha256: sha(title),"
+        },
+        {
+          "line": 820,
+          "text": "      projection_sha256: projection.sha256,"
+        },
+        {
+          "line": 821,
+          "text": "      readback_sha256: state.notion.readback_sha256,"
+        },
+        {
+          "line": 822,
+          "text": "      readback_at: state.notion.readback_at,"
+        },
+        {
+          "line": 823,
+          "text": "      layout_version: state.notion.layout_version ?? 1,"
+        },
+        {
+          "line": 824,
+          "text": "    }"
+        },
+        {
+          "line": 825,
+          "text": "    persist()"
+        },
+        {
+          "line": 829,
+          "text": "    if (previousReceipt !== null && ![state.delivery_receipt_sha256, state.pending_receipt_sha256].includes(previousReceipt)) throw Error('DELIVERY_RECEIPT_OWNER_EDIT_PRESERVED')"
+        },
+        {
+          "line": 830,
+          "text": "    if (previousReceipt === null && state.delivery_receipt_sha256) throw Error('DELIVERY_RECEIPT_MISSING')"
+        },
+        {
+          "line": 831,
+          "text": "    const receipt = { episode: ep, checked_at: state.notion.readback_at, status: 'recording_ready', integrator: 'Codex',"
+        },
+        {
+          "line": 832,
+          "text": "      independent_review: localAuthor ? state.accepted.reviews.filter(p => p.includes('codex-review-')) : state.accepted.reviews,"
+        },
+        {
+          "line": 833,
+          "text": "      second_read: localAuthor ? state.accepted.reviews.filter(p => p.includes('claude-final-')) : [],"
+        },
+        {
+          "line": 834,
+          "text": "      review_roles: reviewRoles, script_sha256: sha(script), title_sha256: sha(title),"
+        },
+        {
+          "line": 835,
+          "text": "      research_sha256: fingerprint(root, `${ep}/cowork/staged/research-pack.md`),"
+        },
+        {
+          "line": 836,
+          "text": "      checks: { writing_check: 'PASS', recording_ready: 'READY', consumer_status: 'SELF_REVIEWED_DRAFT', notion_full_script_equal: true, notion_blocks: state.notion.managed_ids.length },"
+        },
+        {
+          "line": 837,
+          "text": "      notion: { page_id: state.notion.page_id, url: state.notion.page_url, status: 'content_readback_verified' },"
+        },
+        {
+          "line": 838,
+          "text": "      recording_version: state.recording_version,"
+        },
+        {
+          "line": 839,
+          "text": "      delivery_job: path.relative(root,stateFile), limits: ['圖卡與發布另驗；此回執不宣稱自然排程已驗或Notion狀態欄已改。'] }"
+        },
+        {
+          "line": 840,
+          "text": "    const receiptText = JSON.stringify(receipt,null,2) + '\\n'"
+        },
+        {
+          "line": 841,
+          "text": "    // Persist planned bytes first so an interrupted atomic receipt write can resume."
+        },
+        {
+          "line": 848,
+          "text": "    delete state.error"
+        },
+        {
+          "line": 849,
+          "text": "    delete state.next_action"
+        },
+        {
+          "line": 850,
+          "text": "    delete state.notion_fork"
+        },
+        {
+          "line": 851,
+          "text": "    state.status = 'DELIVERED'; state.completed_at = new Date().toISOString(); persist()"
+        },
+        {
+          "line": 852,
+          "text": "    note(`唯一錄音版（${projection.sha256.slice(0, 12)}）：${state.notion.page_url}\\npage_id: ${state.notion.page_id}\\ndraft source: ${ep}/cowork/staged/broadcast-script.md SHA256 ${sha(script)}\\ntitle source: ${ep}/cowork/staged/title-and-description.md SHA256 ${sha(title)}\\nreadback_at: ${state.notion.readback_at}\\n受管理block IDs與內容識別：${path.relative(root, stateFile)} recording_version；共${state.notion.managed_ids.length} blocks。錄前驗收通過，圖卡與公開發布另驗。`)"
+        },
+        {
+          "line": 853,
+          "text": "    return state"
+        },
+        {
+          "line": 854,
+          "text": "  } catch (error) {"
+        },
+        {
+          "line": 878,
+          "text": "    note(reviewerFailure"
+        },
+        {
+          "line": 879,
+          "text": "      ? `互審執行失敗：${error.message}。看 ${path.relative(root, jobDir)} 當輪 log；這不是稿件反證，不要求${authorName}改稿。${state.next_action ?? ''}`"
+        },
+        {
+          "line": 880,
+          "text": "      : `Code交付待修：${error.message}。${state.owner_question && !state.accepted ? `請本人回答：${state.owner_question}。` : ''}${state.notion_fork ? state.next_action : ''}看 ${path.relative(root, jobDir)} 當輪原文反證與log。稿件需改時由${authorName}整合、重簽當版自審；同版不重抓原料。${state.attempts >= 2 && !state.notion_fork ? state.next_action : ''}`)"
+        },
+        {
+          "line": 881,
+          "text": "    return state"
+        },
+        {
+          "line": 882,
+          "text": "  } finally {"
+        }
+      ]
+    },
+    "podcast/tools/sync-staged-recording-notion.mjs": {
+      "sha256": "03929c519a0485f4f1647c39091457adf1bdbb50f24bcd0dcc57b52c529eea26",
+      "lines": [
+        {
+          "line": 4,
+          "text": "import path from 'node:path'"
+        },
+        {
+          "line": 5,
+          "text": "import { fileURLToPath } from 'node:url'"
+        },
+        {
+          "line": 6,
+          "text": "import { openNotionClient } from './lib/notion-stdio-client.mjs'"
+        },
+        {
+          "line": 7,
+          "text": "import { runStagedRecordingSync } from './lib/staged-recording-sync.mjs'"
+        },
+        {
+          "line": 8,
+          "text": "const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')"
+        },
+        {
+          "line": 10,
+          "text": "if (!/^ep[1-9][0-9]*$/u.test(episode ?? '') || extra.length ||"
+        },
+        {
+          "line": 11,
+          "text": "  (flag !== undefined && (flag !== '--resync' || !request)) || (flag === undefined && request !== undefined)) {"
+        },
+        {
+          "line": 12,
+          "text": "  throw Error('用法：node tools/sync-staged-recording-notion.mjs ep<N> [--resync REQUEST.json]')"
+        },
+        {
+          "line": 13,
+          "text": "}"
+        },
+        {
+          "line": 14,
+          "text": "const state = await runStagedRecordingSync({ podcastDir: root, episode,"
+        },
+        {
+          "line": 15,
+          "text": "  resyncRequestPath: request ? path.resolve(request) : null, openClient: openNotionClient })"
+        },
+        {
+          "line": 16,
+          "text": "console.log(JSON.stringify({ episode, status: state.status, url: state.page_url,"
+        },
+        {
+          "line": 17,
+          "text": "  paragraphs: state.paragraphs.length, projection_sha256: state.projection_sha256,"
+        }
+      ]
+    },
+    "podcast/tools/lib/notion-recording-delivery.mjs": {
+      "sha256": "8d6b2897a35961325e85984a6c7e0915624e6a7ddc75a8f7552c79ee92b97b17",
+      "lines": [
+        {
+          "line": 7,
+          "text": "const pageTitle = page => textOf(Object.values(page.properties ?? {}).find(p => p.type === 'title')?.title)"
+        },
+        {
+          "line": 8,
+          "text": "const blockText = block => block.type === 'divider' ? null : textOf(block[block.type]?.rich_text)"
+        },
+        {
+          "line": 9,
+          "text": "const notionBlock = ({ text, type }) => text === null"
+        },
+        {
+          "line": 10,
+          "text": "  ? { object: 'block', type: 'divider', divider: {} }"
+        },
+        {
+          "line": 11,
+          "text": "  : { object: 'block', type, [type]: { rich_text: [{ type: 'text', text: { content: text } }] } }"
+        },
+        {
+          "line": 22,
+          "text": "  const title = section('推薦標題')?.split('\\n').find(x => x.trim())?.trim()"
+        },
+        {
+          "line": 23,
+          "text": "  // title-and-description.md keeps machine-only numeric backup between lint"
+        },
+        {
+          "line": 24,
+          "text": "  // markers. It is useful to the local gates, never reader-facing Notion copy."
+        },
+        {
+          "line": 25,
+          "text": "  // Strip it before hashing/projecting so an existing page can be revalidated"
+        },
+        {
+          "line": 26,
+          "text": "  // against the same public projection instead of being treated as owner drift."
+        },
+        {
+          "line": 29,
+          "text": "    .trim()"
+        },
+        {
+          "line": 30,
+          "text": "  const publicScript = publicStyleText(script)"
+        },
+        {
+          "line": 31,
+          "text": "  if (!title || !description || publicScript.malformed || !publicScript.text.trim()) throw Error('NOTION_PROJECTION_INVALID')"
+        },
+        {
+          "line": 32,
+          "text": "  const episodeNumber = Number(/^EP[.\\s]*(\\d+)(?=[^0-9]|$)/u.exec(title)?.[1])"
+        },
+        {
+          "line": 33,
+          "text": "  if (!Number.isSafeInteger(episodeNumber) || episodeNumber <= 0) throw Error('NOTION_PROJECTION_TITLE_EP_INVALID')"
+        },
+        {
+          "line": 34,
+          "text": "  // Markdown list markers are presentation, not reader text. Notion stores a"
+        },
+        {
+          "line": 35,
+          "text": "  // bulleted_list_item's content without the leading `- `, so normalize here"
+        },
+        {
+          "line": 36,
+          "text": "  // before comparing the live page with the public projection."
+        },
+        {
+          "line": 46,
+          "text": "  const blocks = [...split(description), { text: null, type: 'divider' }, ...split(publicScript.text, true)]"
+        },
+        {
+          "line": 47,
+          "text": "  const lines = blocks.map(block => block.text)"
+        },
+        {
+          "line": 48,
+          "text": "  if (lines.some(x => x !== null && x.length > 1900)) throw Error('NOTION_PARAGRAPH_TOO_LONG')"
+        },
+        {
+          "line": 49,
+          "text": "  // EP59 and older may already have paragraph-only receipts. Do not reinterpret"
+        },
+        {
+          "line": 50,
+          "text": "  // those pages or trigger a rewrite while the host is editing an old episode."
+        },
+        {
+          "line": 67,
+          "text": "// No automatic overwrite of an existing or owner-edited page. A partially-created"
+        },
+        {
+          "line": 68,
+          "text": "// page resumes by exact prefix readback, including a lost append response."
+        },
+        {
+          "line": 69,
+          "text": "export async function syncRecordingNotion({ client, episode, projection, prior = null, save, sourceVersion = null, databaseId = '2f241c31-5276-80b9-aacb-dec0a438b0a8' }) {"
+        },
+        {
+          "line": 70,
+          "text": "  if (projection.episode !== episode) throw Error('NOTION_PROJECTION_EPISODE_MISMATCH')"
+        },
+        {
+          "line": 71,
+          "text": "  if (sourceVersion && (!/^[a-f0-9]{64}$/u.test(sourceVersion.script_sha256 ?? '') || !/^[a-f0-9]{64}$/u.test(sourceVersion.title_sha256 ?? ''))) throw Error('NOTION_SOURCE_VERSION_INVALID')"
+        },
+        {
+          "line": 72,
+          "text": "  if (prior?.source_version && sourceVersion && JSON.stringify(prior.source_version) !== JSON.stringify(sourceVersion)) throw Error('NOTION_SOURCE_CHANGED_REVIEW_REQUIRED')"
+        },
+        {
+          "line": 73,
+          "text": "  let state = prior ? structuredClone(prior) : { episode, projection_sha256: projection.sha256, status: 'PENDING' }"
+        },
+        {
+          "line": 74,
+          "text": "  if (state.episode !== episode || state.projection_sha256 !== projection.sha256) throw Error('NOTION_SOURCE_CHANGED_REVIEW_REQUIRED')"
+        },
+        {
+          "line": 75,
+          "text": "  if (!state.page_id && state.status === 'CREATING') throw Error('NOTION_CREATE_UNCERTAIN_RECONCILE_REQUIRED')"
+        },
+        {
+          "line": 76,
+          "text": "  if (!state.page_id) {"
+        },
+        {
+          "line": 77,
+          "text": "    const matches = []"
+        },
+        {
+          "line": 82,
+          "text": "      cursor = result.has_more ? result.next_cursor : null"
+        },
+        {
+          "line": 83,
+          "text": "    } while (cursor)"
+        },
+        {
+          "line": 84,
+          "text": "    if (matches.length) throw Error('NOTION_EXISTING_PAGE_REVIEW_REQUIRED')"
+        },
+        {
+          "line": 85,
+          "text": "    // Persist intent before external mutation. A lost create response must not cause"
+        },
+        {
+          "line": 86,
+          "text": "    // duplicate pages: the next run's search will stop for an explicit reconciliation."
+        },
+        {
+          "line": 90,
+          "text": "    const schema = dataSourceId ? await client.call('API_retrieve_a_data_source', { data_source_id: dataSourceId }) : database"
+        },
+        {
+          "line": 91,
+          "text": "    const titleKey = Object.entries(schema.properties ?? {}).find(([, p]) => p.type === 'title')?.[0]"
+        },
+        {
+          "line": 92,
+          "text": "    if (!titleKey) throw Error('NOTION_TITLE_PROPERTY_MISSING')"
+        },
+        {
+          "line": 93,
+          "text": "    const page = await client.call('API_post_page', {"
+        },
+        {
+          "line": 94,
+          "text": "      parent: dataSourceId ? { type: 'data_source_id', data_source_id: dataSourceId } : { database_id: databaseId },"
+        },
+        {
+          "line": 100,
+          "text": "  const page = await client.call('API_retrieve_a_page', { page_id: state.page_id })"
+        },
+        {
+          "line": 101,
+          "text": "  const parent = page.parent?.database_id ?? page.parent?.data_source_id"
+        },
+        {
+          "line": 102,
+          "text": "  if (pageTitle(page) !== projection.title || page.archived || page.in_trash || key(parent) !== key(state.parent_id ?? databaseId)) throw Error('NOTION_OWNER_EDIT_OR_PAGE_STATE')"
+        },
+        {
+          "line": 103,
+          "text": "  let blocks = await children(client, state.page_id)"
+        },
+        {
+          "line": 104,
+          "text": "  const actual = blocks.map(blockText)"
+        },
+        {
+          "line": 105,
+          "text": "  const matches = (block, i) => validBlock(block) && blockText(block) === projection.paragraphs[i]"
+        },
+        {
+          "line": 106,
+          "text": "    && (projection.layout_version !== 2 || block.type === projection.blocks[i].type)"
+        },
+        {
+          "line": 107,
+          "text": "  if (actual.length > projection.paragraphs.length || blocks.some((b, i) => !matches(b, i))) throw Error('NOTION_OWNER_EDIT_PRESERVED')"
+        },
+        {
+          "line": 108,
+          "text": "  if ((state.managed_ids ?? []).some((id, i) => key(blocks[i]?.id) !== key(id))) throw Error('NOTION_MANAGED_BLOCKS_CHANGED')"
+        },
+        {
+          "line": 109,
+          "text": "  if (state.status === 'DELIVERED' && actual.length !== projection.paragraphs.length) throw Error('NOTION_OWNER_EDIT_PRESERVED')"
+        },
+        {
+          "line": 110,
+          "text": "  // A shorter page can only be resumed when all previously acknowledged blocks exist."
+        },
+        {
+          "line": 111,
+          "text": "  if (actual.length < (state.paragraphs?.length ?? 0)) throw Error('NOTION_OWNER_EDIT_PRESERVED')"
+        },
+        {
+          "line": 112,
+          "text": "  while (blocks.length < projection.paragraphs.length) {"
+        },
+        {
+          "line": 113,
+          "text": "    const start = blocks.length"
+        },
+        {
+          "line": 115,
+          "text": "      ? projection.blocks.slice(start, start + 80)"
+        },
+        {
+          "line": 116,
+          "text": "      : projection.paragraphs.slice(start, start + 80).map(text => ({ text, type: text === null ? 'divider' : 'paragraph' }))"
+        },
+        {
+          "line": 117,
+          "text": "    await client.call('API_patch_block_children', { block_id: state.page_id, children: next.map(notionBlock) })"
+        },
+        {
+          "line": 118,
+          "text": "    blocks = await children(client, state.page_id)"
+        },
+        {
+          "line": 119,
+          "text": "    const texts = blocks.map(blockText)"
+        },
+        {
+          "line": 120,
+          "text": "    if (blocks.length !== Math.min(start + 80, projection.paragraphs.length) || blocks.some((b, i) => !matches(b, i)) || texts.some((s, i) => s !== projection.paragraphs[i])) throw Error('NOTION_READBACK_MISMATCH')"
+        },
+        {
+          "line": 121,
+          "text": "    state = { ...state, status: 'APPENDING', managed_ids: blocks.map(b => b.id), paragraphs: texts }"
+        },
+        {
+          "line": 122,
+          "text": "    await save(state)"
+        },
+        {
+          "line": 124,
+          "text": "  const finalPage = await client.call('API_retrieve_a_page', { page_id: state.page_id })"
+        },
+        {
+          "line": 125,
+          "text": "  const finalBlocks = await children(client, state.page_id)"
+        },
+        {
+          "line": 126,
+          "text": "  if (pageTitle(finalPage) !== projection.title || finalPage.archived || finalPage.in_trash || key(finalPage.parent?.database_id ?? finalPage.parent?.data_source_id) !== key(state.parent_id ?? databaseId) || finalBlocks.length !== projection.paragraphs.length || finalBlocks.some((b, i) => !matches(b, i))) throw Error('NOTION_FINAL_READBACK_MISMATCH')"
+        },
+        {
+          "line": 127,
+          "text": "  state = { ...state, ...(sourceVersion ? { source_version: sourceVersion } : {}), status: 'DELIVERED', managed_ids: finalBlocks.map(b => b.id), paragraphs: projection.paragraphs,"
+        },
+        {
+          "line": 128,
+          "text": "    layout_version: projection.layout_version, readback_at: new Date().toISOString(),"
+        }
+      ]
+    }
+  },
+  "config_lanes": [
+    "postclose",
+    "author",
+    "recording-preflight",
+    "recording-refresh",
+    "recording-deadline",
+    "cards",
+    "mainline-preflight",
+    "mainline-deadline",
+    "biaotai-preview",
+    "release"
+  ],
+  "crontab": {
+    "rc": 0,
+    "stdout": "0 3 * * * find /home/chenkuichen/actions-runner/_work -mindepth 1 -maxdepth 2 -type d -mtime +7 -exec rm -rf {} +\n17 * * * * /home/chenkuichen/actions-runner/disk-watchdog.sh",
+    "stderr": ""
+  }
+}

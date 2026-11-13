@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-31(Sat) 10:03:58 +0800",
+  "overall_next_last": {
+    "exit_code": 0,
+    "stdout": "NEXT                        LEFT      LAST                        PASSED       UNIT                      ACTIVATES\nSat 2026-10-31 02:04:32 UTC 33s left  Sat 2026-10-31 01:54:32 UTC 9min ago     jcv-podcast-cards.timer   jcv-podcast@cards.service\nSat 2026-10-31 02:04:57 UTC 59s left  Sat 2026-10-31 01:59:57 UTC 4min 0s ago  jcv-podcast-release.timer jcv-podcast@release.service\nSat 2026-10-31 02:10:29 UTC 6min left Sat 2026-10-31 02:00:29 UTC 3min 28s ago jcv-podcast-author.timer  jcv-podcast@author.service\n\n3 timers listed.\n",
+    "stderr": ""
+  },
+  "monotonic_and_calendar": {
+    "exit_code": 0,
+    "stdout": "TimersMonotonic={ OnUnitActiveUSec=10min ; next_elapse=2w 4d 20h 53min 1.244314s }\nTimersMonotonic={ OnActiveUSec=10min ; next_elapse=6d 3h 26min 51.116616s }\nTimersCalendar={ OnCalendar=Fri *-*-* 18:30:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 10:30:00 UTC }\nTimersCalendar={ OnCalendar=Fri *-*-* 16:30:00 Asia/Taipei ; next_elapse=Fri 2026-11-06 08:30:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 18:30:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 10:30:00 UTC }\nTimersCalendar={ OnCalendar=Wed *-*-* 16:30:00 Asia/Taipei ; next_elapse=Wed 2026-11-04 08:30:00 UTC }\nNextElapseUSecRealtime=Wed 2026-11-04 08:30:00 UTC\nNextElapseUSecMonotonic=2w 4d 20h 53min 1.244314s\nLastTriggerUSec=Sat 2026-10-31 02:00:29 UTC\nId=jcv-podcast-author.timer\nActiveState=active\nUnitFileState=enabled\n\nTimersMonotonic={ OnUnitActiveUSec=10min ; next_elapse=2w 4d 20h 47min 3.494445s }\nTimersMonotonic={ OnActiveUSec=20s ; next_elapse=6d 3h 17min 11.138926s }\nNextElapseUSecRealtime=\nNextElapseUSecMonotonic=2w 4d 20h 47min 3.494445s\nLastTriggerUSec=Sat 2026-10-31 01:54:32 UTC\nId=jcv-podcast-cards.timer\nActiveState=active\nUnitFileState=enabled\n\nTimersMonotonic={ OnUnitActiveUSec=5min ; next_elapse=2w 4d 20h 47min 28.744396s }\nTimersMonotonic={ OnActiveUSec=20s ; next_elapse=6d 3h 17min 11.181439s }\nNextElapseUSecRealtime=\nNextElapseUSecMonotonic=2w 4d 20h 47min 28.744396s\nLastTriggerUSec=Sat 2026-10-31 01:59:57 UTC\nId=jcv-podcast-release.timer\nActiveState=active\nUnitFileState=enabled\n",
+    "stderr": ""
+  }
+}
