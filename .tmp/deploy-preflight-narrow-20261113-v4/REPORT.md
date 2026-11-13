@@ -101,7 +101,7 @@ major 是兩個作業鎖只在預檢以 rb 讀取，實際 advisory 卻用 r+，
 
 修正採共用 `advisory_paths()` 與 `open_advisory()`：預檢與 install/status/resume-unchanged/verify/restore 都經同一個實際 r+ 開檔入口。預檢仍逐檔做 R_OK 與 rb 讀一個 byte，兩把作業鎖另以 r+ 真開檔讀一個 byte，但不寫 bytes、不取 flock、不建立檔案；失敗直接在 backup/quiesce 前擋住。輸出保留 R_OK/rb 通過的事實，另外列 required_open=r+、required_open_ok=false 與原 uid/gid/mode，避免把可讀誤報成實際可用。
 
-minor 是 test_controller.py 檔尾多一空行，使 git diff --check 回 exit 2；已移除，修正後 exit 0 原始結果見 `evidence/diff-check-review-fix.json`。兩項 finding 都接受並修正，沒有將它們降級或略過。
+minor 是 test_controller.py 檔尾多一空行，使 git diff --check 回 exit 2；已移除，修正後 exit 0 原始結果見 `evidence/diff-check-review-fix.json`。兩項 finding 都接受並修正，沒有將它們降級或略過。最新程式與 RUNBOOK 的差異格式檢查為 exit 0；整份差異另因新提交的原始失敗測試 log 含行尾空白回 exit 2。這些是 pytest 原輸出的 bytes，保留以供查驗，沒有改寫證據或停用空白檢查；詳見 `evidence/diff-check-final-scope.json`，不宣稱整份差異檢查全綠。
 
 修正版完整指定測試 exit 0，原有十四項、新增十項；新增案例對兩把作業鎖分別用真實 mode 0400 驗證，所以另有兩個通過的 subtests：
 

@@ -1,0 +1,6 @@
+{
+  "source_and_runbook_exit": 0,
+  "whole_diff_exit": 2,
+  "whole_diff_output": ".tmp/deploy-preflight-narrow-20261113-v4/evidence/readonly-lock-before.txt:17: trailing whitespace.\n+.tmp/deploy-preflight-narrow-20261113-v4/controller/test_controller.py:303: \n.tmp/deploy-preflight-narrow-20261113-v4/evidence/readonly-lock-before.txt:18: trailing whitespace.\n+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n.tmp/deploy-preflight-narrow-20261113-v4/evidence/readonly-lock-before.txt:47: trailing whitespace.\n+.tmp/deploy-preflight-narrow-20261113-v4/controller/test_controller.py:303: \n.tmp/deploy-preflight-narrow-20261113-v4/evidence/readonly-lock-before.txt:48: trailing whitespace.\n+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n",
+  "reason": "Raw failing pytest output contains trailing spaces; preserve original evidence bytes. Source EOF finding is fixed."
+}
