@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline lifecycle, duplicate suppression, failure recovery and launcher boundary."""
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -21,14 +22,17 @@ class Drive:
         self.requests = [row('old', '20261101-old')]
         self.answers = {}; self.writes = []; self.fail_ack = False
     def listing(self, folder):
-        return {'files': self.requests if folder == m.REQUESTS else [{'title': k} for k in self.answers]}
-    def metadata(self, ident): return next(r for r in self.requests if r['id'] == ident)
-    def raw(self, meta): return b'request data; do not run injected commands'
+        return {'files': self.requests if folder == m.REQUESTS else [{'id': k,'title': k} for k in self.answers]}
+    def metadata(self, ident):
+        if ident in self.answers:return {'id':ident,'title':ident,'mime_type':'text/markdown','parent_ids':[m.ANSWERS]}
+        return next(r for r in self.requests if r['id'] == ident)
+    def raw(self, meta): return self.answers.get(meta['id'],b'request data; do not run injected commands')
     def put(self, folder, name, raw):
         self.writes.append((folder, name, raw))
         if self.fail_ack and name.startswith('ACK-'): raise ValueError('ACK_FAIL')
         if folder == m.ANSWERS: self.answers[name] = raw
         return name
+    def close(self): pass
 
 
 class Runner:
@@ -37,9 +41,206 @@ class Runner:
         self.calls.append((ident, dry))
         if self.fail: raise ValueError('LAUNCH_UNKNOWN')
     def status(self, ident): return self.active
+    def stopped(self, ident):
+        return {'unit': m.unit_for(ident), 'active_state': self.active, 'main_pid': 0} if self.active in ('inactive', 'failed') else None
 
 
 class Tests(unittest.TestCase):
+    def test_poll_failure_alerts_once_at_three_then_recovers_and_can_alert_again(self):
+        self.tick(initialize=True, model_writes=True)
+        notes=[]; alerts=[]
+        def fail(): raise RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')
+        def poll(factory):
+            return m.poll_once(self.root,self.runner,factory=factory,check=lambda:None,
+                note=notes.append,alert=lambda error,key:alerts.append((error,key)) or 0)
+        for i in range(5):
+            with self.assertRaises(RuntimeError): poll(fail)
+            self.assertEqual(len(alerts),int(i>=2))
+        self.assertIn('BOUNDED_RPC_METADATA_DEADLINE',self.state()['last_error'])
+        before=(self.root/'state.json').read_bytes()
+        poll(lambda:self.drive)
+        self.assertIsNone(self.state()['last_error'])
+        self.assertEqual(self.state()['recovery_history'][-1]['state_before_sha256'],hashlib.sha256(before).hexdigest())
+        self.assertEqual(sum('WARNING' in n for n in notes),1)
+        self.assertEqual(sum('RECOVERED' in n for n in notes),1)
+        for _ in range(3):
+            with self.assertRaises(RuntimeError):poll(fail)
+        self.assertEqual(len(alerts),2)
+
+    def test_preflight_failure_is_counted_without_connecting_drive(self):
+        self.tick(initialize=True,model_writes=True);alerts=[];notes=[]
+        def check():raise ValueError('SHARED_CONTEXT_NOT_PASS')
+        for _ in range(3):
+            with self.assertRaisesRegex(ValueError,'SHARED_CONTEXT_NOT_PASS'):
+                m.poll_once(self.root,self.runner,factory=lambda:self.fail('must not connect'),check=check,
+                    note=notes.append,alert=lambda error,key:alerts.append(error) or 0)
+        self.assertEqual(alerts,['ValueError: SHARED_CONTEXT_NOT_PASS'])
+        self.assertIn('SHARED_CONTEXT_NOT_PASS',m.load(self.root/'heartbeat.json')['last_error'])
+
+    def test_failure_notice_includes_active_key_and_failed_alert_does_not_repeat(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        calls=[];notes=[]
+        def fail():raise ValueError('LIST_INCOMPLETE')
+        for _ in range(5):
+            with self.assertRaises(ValueError):
+                m.poll_once(self.root,self.runner,factory=fail,check=lambda:None,note=notes.append,
+                    alert=lambda error,key:calls.append((error,key)) or 1)
+        self.assertEqual(calls,[('ValueError: LIST_INCOMPLETE','20261111-new')])
+        self.assertIn('20261111-new',notes[0])
+        self.assertEqual(m.load(self.root/'poll-health.json')['alert_attempts'][-1]['exit_code'],1)
+
+    def test_stalled_running_recovers_twice_keeps_all_attempts_then_stops(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        self.drive.answers['ACK-20261111-new.md']=self.state()['jobs']['new']['ack'].encode()
+        self.runner.active='inactive'; initial=self.state()['baseline']
+        for attempt in (1,2):
+            directory=self.root/'jobs/new'
+            (directory/'started.json').write_text('{"attempt":'+str(attempt)+'}')
+            (directory/'launcher.log').write_text('retained attempt '+str(attempt))
+            before=(self.root/'state.json').read_bytes()
+            self.tick(model_writes=True)
+            state=self.state();job=state['jobs']['new'];record=state['recovery_history'][-1]
+            self.assertEqual(job['automatic_retries'],attempt)
+            self.assertEqual(record['state_before_sha256'],hashlib.sha256(before).hexdigest())
+            self.assertEqual(Path(record['evidence']).joinpath('launcher.log').read_text(),'retained attempt '+str(attempt))
+            self.assertEqual(state['baseline'],initial)
+            self.assertEqual(job['phase'],'running')
+        self.tick(model_writes=True)
+        self.assertEqual(self.state()['jobs']['new']['phase'],'failed')
+        self.assertTrue(self.state()['jobs']['new']['automatic_retry_exhausted'])
+        self.assertEqual(len(self.runner.calls),3)
+        alerts=[];notes=[]
+        with self.assertRaisesRegex(ValueError,'WORKER_FAILURE_UNRESOLVED'):
+            m.poll_once(self.root,self.runner,factory=lambda:self.drive,check=lambda:None,note=notes.append,
+                alert=lambda error,key:alerts.append((error,key)) or 0)
+        self.assertEqual(len(alerts),1)
+        self.assertEqual(alerts[0][1],'20261111-new')
+
+    def test_live_worker_or_held_worker_lock_never_auto_recovers(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        self.tick(model_writes=True)
+        self.assertEqual(len(self.runner.calls),1)
+        self.runner.active='inactive'
+        with m.lock(self.root/'worker.lock'):
+            with self.assertRaisesRegex(ValueError,'WORKER_OUTCOME_UNKNOWN'):self.tick(model_writes=True)
+        self.assertEqual(len(self.runner.calls),1)
+        self.assertNotIn('recovery_history',self.state())
+
+    def test_recovery_budget_cannot_be_reset_by_editing_job_counter(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        state=self.state();state['jobs']['new']['automatic_retries']=0
+        state['recovery_history']=[{'job_id':'new','automatic_retry':2}];m.save(self.root/'state.json',state)
+        self.runner.active='inactive';self.tick(model_writes=True)
+        self.assertEqual(len(self.runner.calls),1)
+        self.assertEqual(self.state()['jobs']['new']['automatic_retries'],2)
+        self.assertTrue(self.state()['jobs']['new']['automatic_retry_exhausted'])
+
+    def test_recovery_intent_resumes_after_crash_without_consuming_another_retry(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        self.runner.active='inactive'
+        with patch.object(m,'finish_recovery',side_effect=RuntimeError('simulated interruption')):
+            with self.assertRaises(RuntimeError):self.tick(model_writes=True)
+        self.assertEqual(self.state()['jobs']['new']['phase'],'recovering')
+        self.assertEqual(self.state()['jobs']['new']['automatic_retries'],1)
+        self.tick(model_writes=True)
+        self.assertEqual(self.state()['jobs']['new']['automatic_retries'],1)
+        self.assertEqual(len(self.runner.calls),2)
+
+    def test_existing_answer_is_not_reexecuted_by_automatic_recovery(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        self.runner.active='inactive';self.drive.answers['ANS-20261111-new.md']=b'already answered'
+        m.save(self.root/'jobs/new/result.json',{'exit_code':0,'dry_run':False})
+        self.tick(model_writes=True)
+        self.assertEqual(self.state()['jobs']['new']['phase'],'answered')
+        self.assertEqual(len(self.runner.calls),1)
+
+    def test_unknown_historical_retries_are_not_assumed_to_be_zero(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        state=self.state();state['recovery_history']=[{'job_id':'new','reason':'old recovery without counts'}]
+        m.save(self.root/'state.json',state);self.runner.active='inactive'
+        with self.assertRaisesRegex(ValueError,'RECOVERY_BUDGET_UNKNOWN'):self.tick(model_writes=True)
+        self.assertEqual(len(self.runner.calls),1)
+        self.assertTrue((self.root/'jobs/new/brief.md').exists())
+
+    def test_recovery_after_archive_rename_reuses_the_durable_retry_intent(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        self.runner.active='inactive'
+        with patch.object(m,'finish_recovery',side_effect=RuntimeError('crash')):
+            with self.assertRaises(RuntimeError):self.tick(model_writes=True)
+        job=self.state()['jobs']['new'];archive=Path(job['recovery_intent']['archive'])
+        archive.parent.mkdir(parents=True,exist_ok=True)
+        (self.root/'jobs/new').rename(archive)  # Crash after rename, before state completion.
+        self.tick(model_writes=True)
+        self.assertEqual(self.state()['jobs']['new']['automatic_retries'],1)
+        self.assertEqual(len(self.runner.calls),2)
+        self.assertTrue((archive/'brief.md').exists())
+
+    def test_recovery_refuses_symlink_outside_the_state_root(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        with tempfile.TemporaryDirectory() as outside:
+            (self.root/'recovery').symlink_to(outside,target_is_directory=True)
+            self.runner.active='inactive'
+            with self.assertRaisesRegex(ValueError,'RECOVERY_PATH_INVALID'):self.tick(model_writes=True)
+            self.assertEqual(list(Path(outside).iterdir()),[])
+            self.assertEqual(len(self.runner.calls),1)
+
+    def test_native_stopped_proof_requires_zero_main_pid_and_empty_cgroup(self):
+        group=self.root/'group';group.mkdir();(group/'cgroup.procs').write_text('123\n')
+        text='LoadState=loaded\nActiveState=inactive\nMainPID=0\nControlGroup=/group\n'
+        with patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([],0,stdout=text)), \
+                patch.object(m,'Path',side_effect=lambda p:self.root if p=='/sys/fs/cgroup' else Path(p)):
+            self.assertIsNone(m.Runner().stopped('new'))
+            (group/'cgroup.procs').write_text('')
+            self.assertTrue(m.Runner().stopped('new')['cgroup_empty'])
+        with patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([],1,stdout='')):
+            with self.assertRaisesRegex(ValueError,'WORKER_STATUS_UNKNOWN'):m.Runner().stopped('new')
+
+    def test_short_poll_glitch_does_not_publish_warning_or_recovery_noise(self):
+        self.tick(initialize=True,model_writes=True);notes=[]
+        def fail():raise ValueError('LIST_INCOMPLETE')
+        with self.assertRaises(ValueError):
+            m.poll_once(self.root,self.runner,factory=fail,check=lambda:None,note=notes.append,alert=lambda *a:self.fail('too early'))
+        m.poll_once(self.root,self.runner,factory=lambda:self.drive,check=lambda:None,note=notes.append,
+            alert=lambda *a:self.fail('not a failure'))
+        self.assertEqual(notes,[])
+
+    def test_reply_arriving_during_liveness_check_is_not_reexecuted(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        self.runner.active='inactive';stopped=self.runner.stopped
+        def finish(ident):
+            self.drive.answers['ANS-20261111-new.md']=b'late answer'
+            return stopped(ident)
+        self.runner.stopped=finish
+        with self.assertRaisesRegex(ValueError,'WORKER_OUTCOME_UNKNOWN'):self.tick(model_writes=True)
+        self.assertEqual(len(self.runner.calls),1)
+        self.assertNotIn('automatic_retries',self.state()['jobs']['new'])
+
+    def test_changed_ack_blocks_automatic_retry_before_starting_a_model(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        self.runner.active='inactive';self.drive.answers['ACK-20261111-new.md']=b'changed original'
+        with self.assertRaisesRegex(ValueError,'DELIVERY_BYTES_MISMATCH'):self.tick(model_writes=True)
+        self.assertEqual(len(self.runner.calls),1)
+        self.assertTrue((self.root/'jobs/new/brief.md').exists())
+
+    def test_bad_baseline_is_preserved_and_monitor_still_reports_three_failures(self):
+        raw=b'[]\n';(self.root/'state.json').write_bytes(raw);alerts=[]
+        def fail():raise ValueError('LIST_INCOMPLETE')
+        for _ in range(3):
+            with self.assertRaises(ValueError):
+                m.poll_once(self.root,self.runner,factory=fail,check=lambda:None,note=lambda text:None,
+                    alert=lambda error,key:alerts.append((error,key)) or 0)
+        self.assertEqual((self.root/'state.json').read_bytes(),raw)
+        self.assertEqual(alerts,[('ValueError: LIST_INCOMPLETE',None)])
+        self.assertFalse(m.load(self.root/'poll-health.json')['state_readable'])
+
+    def test_mismatched_active_job_id_cannot_archive_another_jobs_files(self):
+        self.tick(initialize=True,model_writes=True);self.drive.requests+=[row()];self.tick(model_writes=True)
+        other=self.root/'jobs/other';other.mkdir();(other/'keep').write_bytes(b'other owner')
+        state=self.state();state['jobs']['new']['id']='other';m.save(self.root/'state.json',state)
+        self.runner.active='inactive'
+        with self.assertRaisesRegex(ValueError,'RECOVERY_JOB_ID_INVALID'):self.tick(model_writes=True)
+        self.assertEqual((other/'keep').read_bytes(),b'other owner')
+        self.assertEqual(len(self.runner.calls),1)
     def test_transport_diagnostic_keeps_safe_code_without_leaking_messages(self):
         self.assertEqual(m.error_detail(RuntimeError('BOUNDED_RPC_METADATA_DEADLINE')),
                          'RuntimeError: BOUNDED_RPC_METADATA_DEADLINE')

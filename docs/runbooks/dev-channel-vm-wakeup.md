@@ -56,6 +56,24 @@ systemctl --user list-units 'jcv-podcast-vm-wakeup-job-*'
 
 每次 tick 更新本機 heartbeat；Drive 只由新單的唯一 worker 附帶更新快照：last_poll_at、host、poller_version、pending、in_progress、last_error、dispatch_mode。last_error 保留最近錯誤，不以後續巡檢成功掩蓋；人工確認恢復後才能清除並留收據。Drive 整段故障／preflight 失敗可能無法上傳快照；本機錯誤仍保留。ACK 是收件、ANS 是處理結果，各自驗收。
 
+## JP-18：2026-11-13 掃描與復原修正（1.3.0 優先於上述舊失敗規則）
+
+實測卡點是 answers 剛好 100 筆：舊 list_folder 以 100→200 擴大查詢，兩次均回 100 就報 NO_PROGRESS。增加兩份真回覆後，原工具可回 102 筆，所以不能把這次故障說成已證明 provider 固定上限 100。另捕獲原 user service 的 pids.peak=128、pids.events max>0；Drive-only 子程序停用不需要的四個 MCP 後，同一 128-task unit 原生峰值 63、拒絕次數零。只覆寫該子程序參數，不修改 config.toml、unit 或模型 launcher。
+
+收件與回覆改用 google_drive.search 的 parent＋名稱條件及顯式 document 分頁，原樣傳回 provider cursor；不設修改時間截止，因此舊日期新放入的單也不會被漏掉。完整末頁剛好 100 筆可依已驗的分頁契約結束；未知 schema、重複 ID／cursor、不完整旗標或超過 64 頁仍失敗。contains 會包含 `_old-ANS-...`，所以讀完全部分頁後再按真正前綴篩選。JSON 不在 document search 中；heartbeat 固定核原 ID 的名稱、MIME、parent 與原 bytes，不列整個根目錄，也不新建替代檔。
+
+poll_once 包住環境 preflight、Drive 建連、掃描與關閉，故建連失敗也會更新本機 last_error。poll-health.json 保留連續失敗次數與告警結果：第三輪同一事故寫一行 WARNING 到 session-coordination.md 並呼叫 herdr-task alert；同一 error 到恢復前只嘗試告警一次。不同錯誤可各告警一次。CLI 結果未知／失敗保留 exit_code 或錯誤類別，不盲目重送。完整掃描與 worker 對帳恢復、且沒有未解 failed job 後，自動留 recovery_history／原 state bytes／state_before_sha256，再清 last_error；先前發過 WARNING 才補一行 RECOVERED，短暫一、兩輪失敗不洗版。
+
+running 單只有在原生 unit inactive／failed、MainPID=0、cgroup 無程序，且 worker.lock 可取得時才可復原。鎖內重新讀完整 answers；若已出現 ANS，停止重派。已有 ACK 必須再核原 bytes。復原先備份 state，持久保存重試額度與 recovering intent，才把整個舊 jobs/<id> 目錄原子移到 recovery/<id>/automatic-N；ACK／舊 log／result 全保留，沒有刪鎖、清 baseline 或重設已用額度。中途斷掉沿同一 intent 完成，不另扣一次。每單最多兩次自動重跑，額度同時核 job 與 recovery_history；未知舊次數拒絕推定為零。用完就 failed 並立即告警，不再派該單。已 failed 或 launching 結果未知的單不擅自改回 queued；已有 ANS 而結果不明也保留阻點，不冒稱交付。
+
+無新單、無合法待復原工作時仍為零模型；每個已授權 attempt 只走一次既有 launcher。Drive 心跳仍是每單附帶快照，並非持續在線訊號；本機 heartbeat 才是即時巡檢狀態。五張 JP-18 回單與 archive 提案已交，沒有搬刪 Drive 檔；這些單次提案沒有加入未來所有工單的常駐提示。
+
+### PR #122 合併後的來源切換（僅交接，Assistant 執行）
+
+WorkingDirectory 應指向 `/home/chenkuichen/.local/share/jcv-podcast/vm-wakeup/releases/<MERGED_SHA>`，ExecStart 也改用該目錄的 `podcast/tools/dev-channel-poller.py`。這應是包含 #122 的已合併 SHA 所建立的完整、detached Git worktree，保留 launcher 讀取 repo／origin 的能力；不能只複製 Python 檔，也不能繼續指 feat 工作樹。
+
+Assistant 先驗合併 commit、相關 checks、來源檔與此路徑；停止 timer、等 service／worker 全部結束，備份現行 unit，再渲染來源路徑、驗 unit、daemon-reload、start timer。保留同一 STATE 與鎖檔；至少兩輪自然 tick exit 0、last_error 空且沒有重派已答單才算切換。失敗退回原 unit／來源，不刪 state。JP-18 作者不合併、不改已安裝 unit，也未建立或切到上述目錄。
+
 app 放新單後 5 分鐘內沒 ACK，按未確認送達回報本人；不以快照過期單獨斷言離線。ACK 有了但 last_error 非空，讀錯誤並通知本人；pending 是排隊、in_progress 是施工，不代表完成。不反覆開同一單。系統不能主動喚醒 app，施工者在協調檔留 WAKE_APP，由 Claude 沿既有入口叫醒。
 
 ## 停用與回退
