@@ -4,10 +4,10 @@
 
 - `CI_HOSTED_AVAILABLE=true`、手動 `force_hosted=true` 或 fork PR 使用 hosted（GitHub 提供的一次性機器）。
 - 變數未設、未要求 hosted 的同 repo PR、既有 push 分支及手動事件，仍使用 `[self-hosted,jcv-ci-1,jcv-podcast]`。保留原 push 分支清單、PR paths、6 分鐘 timeout、`needs`、逐步條件、所有命令與 gate。
-- 唯一新增的執行步驟為 hosted 上的 `playwright install-deps chromium`，補瀏覽器共享函式庫與其基礎字型；原 `playwright install chromium` 保留。圖卡指定的四種字型使用 repo 的 `podcast/card-kit/*.ttf`，既有 browser test 會核對實際載入與排版，不改字型斷言。
+- 新增的執行步驟僅在 hosted：設定 `TZ=Asia/Taipei`，讓原日曆斷言維持台北時間顯示，並執行 `playwright install-deps chromium`，補瀏覽器共享函式庫與其基礎字型；原 `playwright install chromium` 保留。圖卡指定的四種字型使用 repo 的 `podcast/card-kit/*.ttf`，既有 browser test 會核對實際載入與排版，不改字型斷言。
 - Node 為原 `24.13.1`；fast 的 Python 為原 `3.12`，app 為原 `3.13`。npm 依賴由 lockfile 安裝，Python 測試使用標準函式庫，不引入 pip 套件。
 - fast 必須完整 Git 歷史，因方法檔頁首驗證會讀祖先 body commit；保留 `fetch-depth: 0`、`persist-credentials: false`。app 的 shallow checkout 足夠。
-- systemd、cgroup、`/home/chenkuichen/...`、`/mnt/data` 等字串出現在安裝模板／驗證器與負件中；CI 只讀 repo 檔案、驗 mock 或暫存 fixture，沒有連正式機、安裝服務、真 runner 註冊、正式資料／Notion／模型／secret 呼叫。`scripts/ci/test_p3_admission.py` 將 native 呼叫替換成 mock；不是 native 驗收。
+- systemd、cgroup、`/home/chenkuichen/...`、`/mnt/data` 等字串出現在安裝模板／驗證器與負件中；CI 只讀 repo 檔案、驗 mock 或暫存 fixture，日曆測試會真實執行 `systemd-analyze calendar` 離線計算（hosted 映像已提供該工具），不需要 systemd daemon；沒有連正式機、安裝服務、真 runner 註冊、正式資料／Notion／模型／secret 呼叫。`scripts/ci/test_p3_admission.py` 將 native 呼叫替換成 mock；不是 native 驗收。
 - `npm test` 全量 runtime suite 與真實 native／正式驗收是原先的獨立 gate，不納入或刪減為這次 hosted gate。
 - fork PR 的兩個 job 一律選 hosted，不使用 `pull_request_target`，沒有 self-hosted fallback。這是「未設變數照舊」的必要安全例外；其他可信事件不變。這只約束本 workflow 正常版本，不能代替 repository 級 runner access policy。
 
@@ -78,3 +78,5 @@
 `recovery-base/p3-production-5ab3e9ff-20261104` 還被 PR #107、#110 使用，其兩個 job 的舊路由仍可能將 fork 排到 self-hosted，也未補 hosted dependencies；需要相同修正。依本票範圍只盤點、不開第三個 PR。其他歷史 stacked base 另列於 RESULT，不把兩條主要 base 修正宣稱為所有舊分支已完成。
 
 回復方式：各 PR 單獨 revert 即恢復原 workflow；不需改 visibility、variables、secrets、runner 或正式環境。
+
+首次 hosted 實跑發現 calendar 顯示依賴機器時區，UTC 下同測試失敗，`TZ=Asia/Taipei` 下通過；不改原測試斷言。兩條 base 的 hosted 設定皆補此環境依賴。
