@@ -1,0 +1,73 @@
+{
+  "schema": "jp22-structural-fixture/v1",
+  "events": [
+    {
+      "source_event_index": 1,
+      "tool": "google_drive.list_folder",
+      "top_k": 100,
+      "row_count": 100,
+      "identity": {}
+    },
+    {
+      "source_event_index": 2,
+      "tool": "google_drive.list_folder",
+      "top_k": 200,
+      "row_count": 157,
+      "identity": {}
+    },
+    {
+      "source_event_index": 42,
+      "tool": "google_drive.list_folder",
+      "top_k": 100,
+      "row_count": 0,
+      "identity": {}
+    },
+    {
+      "source_event_index": 43,
+      "tool": "google_drive.upload_file",
+      "top_k": null,
+      "row_count": null,
+      "identity": {
+        "id": "1qMS3kI34x9o-t6xaSi-Qdcweo_iBNcyR",
+        "title": "deliverables.json",
+        "mime_type": "application/json",
+        "parent_id": "16P8p_Ll7m2exc0yvWn7DDkWE2CUmNX1s"
+      }
+    },
+    {
+      "source_event_index": 44,
+      "tool": "google_drive.get_file_metadata",
+      "top_k": null,
+      "row_count": null,
+      "identity": {
+        "id": "1qMS3kI34x9o-t6xaSi-Qdcweo_iBNcyR",
+        "title": "deliverables.json",
+        "mime_type": "application/json",
+        "parent_ids": [
+          "16P8p_Ll7m2exc0yvWn7DDkWE2CUmNX1s"
+        ]
+      }
+    },
+    {
+      "source_event_index": 45,
+      "tool": "google_drive.fetch",
+      "top_k": null,
+      "row_count": null,
+      "identity": {
+        "id": "1qMS3kI34x9o-t6xaSi-Qdcweo_iBNcyR",
+        "title": "deliverables.json",
+        "mime_type": "application/json",
+        "parent_ids": [
+          "16P8p_Ll7m2exc0yvWn7DDkWE2CUmNX1s"
+        ]
+      }
+    },
+    {
+      "source_event_index": 46,
+      "tool": "google_drive.list_folder",
+      "top_k": 100,
+      "row_count": 1,
+      "identity": {}
+    }
+  ]
+}
