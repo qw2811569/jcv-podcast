@@ -104,14 +104,24 @@ class AdapterTests(unittest.TestCase):
         page = m.NativeDrive(SearchServer()).search_listing('outbox', prefixes=('REQ-',))
         self.assertEqual(page['files'], [last])
 
-    def test_search_rejects_missing_metadata_or_ignored_parent_name_filters(self):
+    def test_search_rejects_missing_metadata_or_ignored_parent_filter(self):
         m = load()
         row = {'id': 'one', 'title': 'REQ-20261113-new.md', 'mime_type': 'text/markdown', 'parent_ids': ['outbox']}
         class SearchServer(FakeServer):
             def rpc(self, method, params, timeout): return {'structuredContent': self.page}
-        for patch in ({'title': None}, {'title': 'ANS-other.md'}, {'mime_type': None}, {'parent_ids': []}):
+        for patch in ({'title': None}, {'mime_type': None}, {'parent_ids': []}):
             with self.subTest(patch=patch), self.assertRaisesRegex(ValueError, 'SEARCH_METADATA_FILTER_DRIFT'):
                 m.NativeDrive(SearchServer({'results': [{**row, **patch}]})).search_listing('outbox', prefixes=('REQ-',))
+
+    def test_contains_search_superset_excludes_old_renamed_answers_without_blocking(self):
+        m = load()
+        row = {'id': 'one', 'title': 'ANS-20261113-new.md', 'mime_type': 'text/markdown', 'parent_ids': ['outbox']}
+        old = {**row, 'id': 'old', 'title': '_old-ANS-20261113-new.md'}
+        class SearchServer(FakeServer):
+            def rpc(self, method, params, timeout): return {'structuredContent': {'results': [old, row]}}
+        drive = m.NativeDrive(SearchServer())
+        self.assertEqual(drive.search_listing('outbox', prefixes=('ANS-',))['files'], [row])
+        self.assertEqual(drive.search_listing('outbox', names=(row['title'],))['files'], [row])
 
     def test_complete_page_preserves_rows_and_original_bytes(self):
         m = load(); fake = FakeServer(); drive = m.NativeDrive(fake)

@@ -160,11 +160,13 @@ class NativeDrive:
                     raise ValueError('SEARCH_INVALID_OR_DUPLICATE_IDS')
                 title = row.get('title')
                 if (not isinstance(title, str) or not isinstance(row.get('mime_type'), str)
-                        or ident not in (row.get('parent_ids') or [])
-                        or not (title in names or any(title.startswith(prefix) for prefix in prefixes))):
+                        or ident not in (row.get('parent_ids') or [])):
                     raise ValueError('SEARCH_METADATA_FILTER_DRIFT')
                 ids.add(key)
-            rows.extend(page); scans.append({'count': len(page), 'has_next': token is not None})
+            # Drive contains is a superset, e.g. _old-ANS-... also matches ANS-.
+            # Read every provider page, then retain only the requested names.
+            rows.extend(r for r in page if r['title'] in names or any(r['title'].startswith(p) for p in prefixes))
+            scans.append({'count': len(page), 'has_next': token is not None})
             if token is None:
                 return {'files': rows, 'next_page_token': None, 'completeness': 'filtered_provider_pages', 'scans': scans}
             if token in cursors: raise ValueError('SEARCH_CURSOR_NO_PROGRESS')
