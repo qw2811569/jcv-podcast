@@ -11,7 +11,11 @@ class FakeServer:
         self.thread_id = 'ephemeral'; self.closed = False; self.calls = []
     def open(self): return self
     def inventory(self):
-        return [{'name': 'codex_apps', 'tools': {n: {'name': n, 'inputSchema': self.schema if n.endswith('list_folder') else {}}
+        search = {'properties': {'topn': {'type': 'integer'}, 'best_effort_fetch': {'type': 'boolean'},
+            'special_filter_query_str': {'type': 'string'},
+            'item_type': {'anyOf': [{'type': 'string', 'enum': ['image', 'document', 'folder']}, {'type': 'null'}]},
+            'page_token': {'anyOf': [{'type': 'string'}, {'type': 'null'}]}}}
+        return [{'name': 'codex_apps', 'tools': {n: {'name': n, 'inputSchema': self.schema if n.endswith('list_folder') else search if n.endswith('search') else {}}
                 for n in ['google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch', 'google_drive.search']}}]
     def rpc(self, method, params, timeout):
         self.calls.append((method, params))
@@ -43,7 +47,7 @@ class AdapterTests(unittest.TestCase):
                 self.assert_search(args)
                 offset = int(args.get('page_token', '0'))
                 rows = [{'id': 'req-'+str(i), 'title': 'TOOL-20261113-new-'+str(i)+'.md',
-                         'mime_type': 'text/markdown', 'parent_ids': ['outbox']} for i in range(205)]
+                         'mime_type': 'text/markdown', 'parent_ids': ['outbox']} for i in range(500)]
                 value = {'results': rows[offset:offset+100]}
                 if offset+100 < len(rows): value['next_page_token'] = str(offset+100)
                 return {'structuredContent': value}
@@ -57,7 +61,7 @@ class AdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'LIST_SCAN_NO_PROGRESS_OR_DRIFT'): drive.listing('outbox')
         server.calls.clear()
         page = drive.search_listing('outbox', prefixes=('TOOL-', 'REQ-'))
-        self.assertEqual({r['id'] for r in page['files']}, {'req-'+str(i) for i in range(205)})
+        self.assertEqual({r['id'] for r in page['files']}, {'req-'+str(i) for i in range(500)})
         self.assertTrue(all(c['tool'] == 'google_drive.search' for c in server.calls))
 
     def test_search_fails_closed_on_cap_flags_repeated_cursor_or_duplicate_ids(self):
@@ -65,7 +69,6 @@ class AdapterTests(unittest.TestCase):
         class SearchServer(FakeServer):
             def rpc(self, method, params, timeout): return {'structuredContent': self.page}
         for page in [
-            {'results': [{'id': str(i)} for i in range(100)]},
             {'results': [], 'incompleteSearch': True},
             {'results': [], 'next_page_token': 'same'},
             {'results': [{'id': 'same'}, {'id': 'same'}]},
@@ -73,6 +76,13 @@ class AdapterTests(unittest.TestCase):
         ]:
             with self.subTest(page=list(page)), self.assertRaises(ValueError):
                 m.NativeDrive(SearchServer(page)).search_listing('outbox', prefixes=('TOOL-',))
+
+    def test_search_requires_explicit_document_pagination_contract(self):
+        m = load(); server = FakeServer(); drive = m.NativeDrive(server)
+        drive.tools['google_drive.search']['inputSchema'] = {}
+        with self.assertRaisesRegex(ValueError, 'SEARCH_SCHEMA_UNVERIFIED'):
+            drive.search_listing('outbox', prefixes=('REQ-',))
+        self.assertEqual(server.calls, [])
 
     def test_empty_filtered_page_with_cursor_is_not_end_of_scan(self):
         m = load()

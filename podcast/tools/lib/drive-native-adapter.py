@@ -114,8 +114,9 @@ class NativeDrive:
     def search_listing(self, ident, prefixes=(), names=()):
         """Read only matching documents, following the provider's opaque cursors.
 
-        Never widen topn beyond the observed 100-file provider ceiling. A full
-        page without a continuation cannot establish completeness and stops.
+        Unlike list_folder, the explicit document search contract is paginated:
+        a missing provider cursor marks its terminal page, including a full one.
+        Validate that contract before using it; never invent a continuation.
         No modification-time cutoff: old or delayed requests remain discoverable.
         """
         if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident):
@@ -123,6 +124,16 @@ class NativeDrive:
         if not prefixes and not names: raise ValueError('SEARCH_FILTER_REQUIRED')
         if any(not isinstance(s, str) or not re.fullmatch(r'[A-Za-z0-9_.-]+', s) for s in (*prefixes, *names)):
             raise ValueError('INVALID_SEARCH_NAME')
+        tool = self.tools['google_drive.search']
+        props = tool.get('inputSchema', tool.get('input_schema', {})).get('properties', {})
+        item_types = props.get('item_type', {}).get('anyOf', [])
+        cursor_types = props.get('page_token', {}).get('anyOf', [])
+        if (props.get('topn', {}).get('type') != 'integer'
+                or props.get('best_effort_fetch', {}).get('type') != 'boolean'
+                or props.get('special_filter_query_str', {}).get('type') != 'string'
+                or not any('document' in t.get('enum', []) for t in item_types)
+                or {t.get('type') for t in cursor_types} != {'string', 'null'}):
+            raise ValueError('SEARCH_SCHEMA_UNVERIFIED')
         conditions = ["name contains '"+s+"'" for s in prefixes] + ["name = '"+s+"'" for s in names]
         query = "'"+ident+"' in parents and trashed = false and ("+' or '.join(conditions)+')'
         rows, ids, cursors, scans = [], set(), set(), []
@@ -149,7 +160,6 @@ class NativeDrive:
                 ids.add(key)
             rows.extend(page); scans.append({'count': len(page), 'has_next': token is not None})
             if token is None:
-                if len(page) >= DEFAULT_PAGE_LIMIT: raise ValueError('SEARCH_LIMIT_WITHOUT_CURSOR')
                 return {'files': rows, 'next_page_token': None, 'completeness': 'filtered_provider_pages', 'scans': scans}
             if token in cursors: raise ValueError('SEARCH_CURSOR_NO_PROGRESS')
             cursors.add(token); cursor = token
