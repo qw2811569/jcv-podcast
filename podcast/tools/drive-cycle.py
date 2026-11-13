@@ -21,6 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 adapter_spec = importlib.util.spec_from_file_location('drive_listing_adapter', Path(__file__).parent/'lib/drive-native-adapter.py')
 drive_listing = importlib.util.module_from_spec(adapter_spec); adapter_spec.loader.exec_module(drive_listing)
+roots_spec = importlib.util.spec_from_file_location('workspace_roots', Path(__file__).parent/'lib/workspace_roots.py')
+roots = importlib.util.module_from_spec(roots_spec); roots_spec.loader.exec_module(roots)
 NODE = 'node'
 TAIPEI = datetime.timezone(datetime.timedelta(hours=8))
 METHOD_FOLDER = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
@@ -940,8 +942,9 @@ def main(argv=None):
         return 0
     bridge = repo / 'podcast/tools/lib/drive-session/bridge-exec.mjs'
     template = repo / 'deploy/briefs/podcast-drive-feed.md'
-    launcher = Path('/home/chenkuichen/app/test/scripts/launch-codex.sh')
-    adapter = Path('/home/chenkuichen/app/test/scripts/lib/provider-identity-from-output.mjs')
+    workspace = roots.resolve_workspace_root(repo/'podcast')
+    launcher = workspace/'scripts/launch-codex.sh'
+    adapter = workspace/'scripts/lib/provider-identity-from-output.mjs'
     for required in (bridge, template, launcher, adapter):
         if not required.is_file():
             raise SystemExit(f'FIXED_DEPENDENCY_MISSING: {required}')

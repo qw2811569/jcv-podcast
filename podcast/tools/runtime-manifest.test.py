@@ -8,6 +8,15 @@ closure = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(closure)
 
 class RuntimeClosureTest(unittest.TestCase):
+    def test_legacy_workspace_paths_are_not_blanket_external_exceptions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            caller=root/'podcast/tools/caller.py';caller.parent.mkdir(parents=True)
+            legacy=str(Path('/legacy/app')/'test/foreign.py')
+            caller.write_text('legacy = '+repr(legacy))
+            result=closure.dependency_closure(root,['podcast/tools/caller.py'])
+            self.assertEqual(result['unresolved_code'], ['podcast/tools/caller.py -> '+legacy])
+
     def test_card_blob_addresses_are_data_while_live_imports_still_require_closure(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)

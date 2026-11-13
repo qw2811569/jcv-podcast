@@ -56,3 +56,5 @@ systemctl --user show jcv-podcast-drive-feed.timer --property=LoadState,ActiveSt
 保留全部state、lock inode、intent、runs與Drive原件；未知外部結果先讀回，不能盲重送。restore只還原原enabled/active；清理依retirement runbook，P1共享依賴保留。
 
 method_preflight 暫時傳輸錯誤最多三次後終止時，人工重放先核原slot沒有upload intent，交owner批准具名重放；現行replay CLI只接受EP68，EP69不可刪state／lock硬重送。feed收據及協調行均須明列method_gaps（檔名或空陣列），不能以研究原件已送達代規則已接線。
+
+外部路徑沿用 `PODCAST_WORKSPACE_ROOT` 與 `PODCAST_ENV_FILE`。候選 unit 的 `env -i` 只保留這兩個路徑設定，部署者用 systemd 的 `Environment=` 明確提供絕對路徑；不把憑證內容放進 unit。不提供 workspace 時會明確報錯，不回退舊 P1 位置。本次只修改 repo 範本，不改已安裝 unit 或主機設定。

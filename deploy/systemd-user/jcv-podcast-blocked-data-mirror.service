@@ -4,7 +4,8 @@ Description=Podcast development blocked-data mirror to dev-channel
 [Service]
 Type=oneshot
 WorkingDirectory=@SOURCE_ROOT@
-ExecStart=/usr/bin/env -i HOME=/home/chenkuichen TZ=Asia/Taipei PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/python3 @SOURCE_ROOT@/podcast/tools/blocked-data-mirror.py --root %h/.local/state/jcv-podcast/blocked-data-mirror --upload
+# Preserve explicit path settings supplied by the unit Environment; no provider credentials.
+ExecStart=/usr/bin/env -i HOME=/home/chenkuichen TZ=Asia/Taipei PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin PODCAST_WORKSPACE_ROOT=${PODCAST_WORKSPACE_ROOT} PODCAST_ENV_FILE=${PODCAST_ENV_FILE} /usr/bin/python3 @SOURCE_ROOT@/podcast/tools/blocked-data-mirror.py --root %h/.local/state/jcv-podcast/blocked-data-mirror --upload
 UMask=0077
 TimeoutStartSec=5700s
 TimeoutStopSec=30s

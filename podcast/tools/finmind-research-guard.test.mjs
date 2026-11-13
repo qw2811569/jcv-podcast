@@ -53,7 +53,16 @@ before(async () => {
   registryFile = path.join(project, 'podcast/episode-registry.json')
   for (const relative of Object.values(entries)) copy(relative)
   copy('podcast/tools/preflight-new-call.mjs')
-  write(path.join(project, '.podcast-local.json'), JSON.stringify({ workspaceRoot: '/home/chenkuichen/app/test' }))
+  const workspace = path.join(temp, 'external-workspace')
+  const snapshot = path.join(root, 'podcast/tools/fixtures/finmind-workspace')
+  const pins = JSON.parse(fs.readFileSync(path.join(snapshot, 'source-pins.json'), 'utf8'))
+  for (const entry of pins.files) {
+    const bytes = fs.readFileSync(path.join(snapshot, entry.path))
+    assert.equal(bytes.length, entry.bytes)
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), entry.sha256)
+  }
+  fs.cpSync(snapshot, workspace, { recursive: true })
+  write(path.join(project, '.podcast-local.json'), JSON.stringify({ workspaceRoot: workspace }))
   write(path.join(project, entries.abf), fs.readFileSync(path.join(project, entries.abf), 'utf8') + '\nexport { loadDataset }\n')
   copy('podcast/tools/lib/finmind_research_guard.py')
   copy('podcast/tools/finmind-research-gate.mjs')

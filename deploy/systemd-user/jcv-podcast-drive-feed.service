@@ -8,7 +8,8 @@ WorkingDirectory=@SOURCE_ROOT@
 ExecStartPre=/usr/bin/python3 -I -c "import hashlib,pathlib,sys;sys.exit(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()!=sys.argv[2])" @SOURCE_ROOT@/SHA256SUMS @SOURCE_SUMS_SHA256@
 ExecStartPre=/usr/bin/sha256sum --strict --check @SOURCE_ROOT@/SHA256SUMS
 # Clean provider environment, as in the EP68 transient uploader. No credential env file.
-ExecStart=/usr/bin/env -i HOME=/home/chenkuichen TZ=Asia/Taipei PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/python3 @SOURCE_ROOT@/podcast/tools/drive-cycle.py --state-root %h/.local/state/jcv-podcast/drive-feed/state --run-root %h/.local/state/jcv-podcast/drive-feed/runs
+# Preserve explicit path settings supplied by the unit Environment; no provider credentials.
+ExecStart=/usr/bin/env -i HOME=/home/chenkuichen TZ=Asia/Taipei PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin PODCAST_WORKSPACE_ROOT=${PODCAST_WORKSPACE_ROOT} PODCAST_ENV_FILE=${PODCAST_ENV_FILE} /usr/bin/python3 @SOURCE_ROOT@/podcast/tools/drive-cycle.py --state-root %h/.local/state/jcv-podcast/drive-feed/state --run-root %h/.local/state/jcv-podcast/drive-feed/runs
 UMask=0077
 # Preparation <=5700s plus <=3 uploader attempts of 5400s; bounded total 22500s.
 TimeoutStartSec=22500s

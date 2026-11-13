@@ -22,8 +22,12 @@ CACHE_ID = '1VyvBe_EbxINykSCosZ7PgX8FB5_FJgyE'
 CALENDAR = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
 MOPS = 'https://mopsov.twse.com.tw/server-java/FileDownLoad'
 MOPS_LIST = 'https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1'
-LAUNCHER = Path('/home/chenkuichen/app/test/scripts/launch-codex.sh')
-COORDINATION = Path('/home/chenkuichen/app/test/.tmp/session-coordination.md')
+roots_spec = importlib.util.spec_from_file_location('workspace_roots', Path(__file__).parent/'lib/workspace_roots.py')
+roots = importlib.util.module_from_spec(roots_spec); roots_spec.loader.exec_module(roots)
+
+
+def coordination_file():
+    return roots.resolve_workspace_root(REPO/'podcast')/'.tmp/session-coordination.md'
 
 
 def save(path, data):
@@ -259,6 +263,7 @@ def company_ids(topic_stocks, tracking, content_root):
 
 
 def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=None, content_root=None):
+    tracking = tracking if tracking is not None else roots.resolve_workspace_root(REPO/'podcast')/'docs/podcast/tracking-universe.md'
     day = manual_date or now.date().isoformat()
     market.label(day)
     pending=[]; gaps=[]; new_files=[]; valid_originals=[]
@@ -314,7 +319,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
             success(relative,raw,meta)
             save(mark,{'status':'success','fetched_at':meta.get('fetched_at'),'sha256':digest(raw)})
             save(retry,{'status':'success','attempts':state.get('attempts',0)+1})
-    ids,sources=company_ids(topic_stocks,tracking or Path('/home/chenkuichen/app/test/docs/podcast/tracking-universe.md'),content_root or REPO/'podcast')
+    ids,sources=company_ids(topic_stocks,tracking,content_root or REPO/'podcast')
     anchor=dt.date.fromisoformat(day)
     monday=anchor-dt.timedelta(days=anchor.weekday());sunday=monday+dt.timedelta(days=6)
     # Include the previous 48h across week/month boundaries; future current-week events are discovered too.
@@ -481,6 +486,8 @@ def upload(root, batch):
         if not p.is_relative_to((root/'data-cache').resolve()):raise ValueError('MANIFEST_PATH_ESCAPE')
         if digest(p.read_bytes())!=row['sha256']:raise ValueError('PENDING_BYTES_CHANGED')
     if not files:return {'status':'NO_NEW_FILES'}
+    launcher=roots.resolve_workspace_root(REPO/'podcast')/'scripts/launch-codex.sh'
+    if not launcher.is_file():raise ValueError(f'FIXED_DEPENDENCY_MISSING: {launcher}')
     manifest={'allowed_root':CACHE_ID,'files':files,'receipt':str(receipt)}
     save(batch/'manifest.json',manifest)
     brief=(REPO/'deploy/briefs/podcast-blocked-data-upload.md').read_text().replace('{{MANIFEST}}',str(batch/'manifest.json')).replace('{{RECEIPT}}',str(receipt))
@@ -488,14 +495,14 @@ def upload(root, batch):
     save(intent,{'started_at':market.timestamp(),'manifest_sha256':digest((batch/'manifest.json').read_bytes())})
     env=os.environ.copy();env.update(CODEX_MODEL='gpt-6-sol',MODEL_HANDOFF_EXECUTION_ROOT=str(REPO),MODEL_HANDOFF_WORKSPACE_ROOT=str(REPO))
     with (batch/'launcher.log').open('w') as log:
-        result=subprocess.run(['bash',str(LAUNCHER),'--local',str(batch/'brief.md')],env=env,stdout=log,stderr=subprocess.STDOUT,timeout=5400)
+        result=subprocess.run(['bash',str(launcher),'--local',str(batch/'brief.md')],env=env,stdout=log,stderr=subprocess.STDOUT,timeout=5400)
     if result.returncode or not receipt.exists():raise ValueError('UPLOAD_UNKNOWN_PRESERVE_INTENT_NO_RETRY')
     value=json.loads(receipt.read_bytes())
     if not validate_upload(value,files):raise ValueError('UPLOAD_RAW_READBACK_INCOMPLETE')
     acknowledge_upload(root,files,value)
     # One wake request per verified batch; Claude owns fire_trigger.
     if not any(row.get('valid_original', '.meta' not in Path(row['relative_path']).name) for row in files):return value
-    with COORDINATION.open('a') as out:
+    with coordination_file().open('a') as out:
         out.write(f'\ncodex:p3-devch-tools WAKE_APP text="data-cache/ 新批次 {batch.name} 已放好並逐檔核 SHA；請讀 data-cache/twse/ 與 data-cache/mops/。"\n')
     return value
 
@@ -505,7 +512,7 @@ def main():
     parser.add_argument('--root',type=Path,required=True)
     parser.add_argument('--date',help='Manual first batch date YYYY-MM-DD; scheduled execution uses Taipei today')
     parser.add_argument('--topic-stocks',default='')
-    parser.add_argument('--tracking-file',type=Path,default=Path('/home/chenkuichen/app/test/docs/podcast/tracking-universe.md'))
+    parser.add_argument('--tracking-file',type=Path)
     parser.add_argument('--content-root',type=Path,default=REPO/'podcast',help='Read-only current episode inputs; explicit host path')
     parser.add_argument('--seed-readback',type=Path,nargs='+',help='Adopt verified r1/r2 raw readbacks before first installation; no network')
     parser.add_argument('--upload',action='store_true')
