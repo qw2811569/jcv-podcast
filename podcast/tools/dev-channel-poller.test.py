@@ -270,7 +270,7 @@ with patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([]
     def test_connector_write_schema_error_is_explicit_and_no_retry(self):
         drive = object.__new__(m.ChannelDrive)
         drive.spool = self.root/'spool'
-        drive.listing = lambda folder: {'files': []}
+        drive.named = lambda folder, name: []
         class Client:
             thread_id = 'fake'
             def __init__(self): self.calls = []
@@ -284,7 +284,7 @@ with patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([]
         self.assertEqual(len(drive.client.calls), 1)
     def test_connector_write_reconciles_existing_bytes_without_mutation(self):
         drive = object.__new__(m.ChannelDrive)
-        drive.listing = lambda folder: {'files': [{'id': 'existing', 'title': 'ACK-20261111-new.md'}]}
+        drive.named = lambda folder, name: [{'id': 'existing', 'title': 'ACK-20261111-new.md'}]
         drive.metadata = lambda ident: {'id': ident}
         drive.raw = lambda meta: b'original'
         self.assertEqual(drive.put(m.ANSWERS, 'ACK-20261111-new.md', b'original'), 'existing')

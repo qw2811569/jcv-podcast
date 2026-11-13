@@ -6,7 +6,7 @@ from pathlib import Path
 
 DEFAULT_PAGE_LIMIT = 100
 SCAN_LIMITS = (100, 200, 400, 800, 1600)
-ALLOWED = {'google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch'}
+ALLOWED = {'google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch', 'google_drive.search'}
 INCOMPLETE_FLAGS = ('incomplete', 'incompleteSearch', 'partial', 'truncated')
 FLAGS = ('has_more', 'hasMore', 'next_page_token', 'nextPageToken', 'next_cursor', 'nextCursor') + INCOMPLETE_FLAGS
 
@@ -110,6 +110,50 @@ class NativeDrive:
 
     def metadata(self, ident):
         return self.tool('google_drive.get_file_metadata', {'fileId': ident})
+
+    def search_listing(self, ident, prefixes=(), names=()):
+        """Read only matching documents, following the provider's opaque cursors.
+
+        Never widen topn beyond the observed 100-file provider ceiling. A full
+        page without a continuation cannot establish completeness and stops.
+        No modification-time cutoff: old or delayed requests remain discoverable.
+        """
+        if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', ident):
+            raise ValueError('INVALID_FOLDER_ID')
+        if not prefixes and not names: raise ValueError('SEARCH_FILTER_REQUIRED')
+        if any(not isinstance(s, str) or not re.fullmatch(r'[A-Za-z0-9_.-]+', s) for s in (*prefixes, *names)):
+            raise ValueError('INVALID_SEARCH_NAME')
+        conditions = ["name contains '"+s+"'" for s in prefixes] + ["name = '"+s+"'" for s in names]
+        query = "'"+ident+"' in parents and trashed = false and ("+' or '.join(conditions)+')'
+        rows, ids, cursors, scans = [], set(), set(), []
+        cursor = None
+        for _ in range(64):
+            args = {'item_type': 'document', 'topn': DEFAULT_PAGE_LIMIT, 'best_effort_fetch': False,
+                    'special_filter_query_str': query}
+            if cursor is not None: args['page_token'] = cursor
+            value = self.tool('google_drive.search', args)
+            page = value.get('results')
+            if not isinstance(page, list) or any(not isinstance(r, dict) for r in page):
+                raise ValueError('SEARCH_INVALID_ROWS')
+            if any(value.get(flag) for flag in INCOMPLETE_FLAGS): raise ValueError('LIST_INCOMPLETE')
+            if 'complete' in value and value['complete'] is not True: raise ValueError('LIST_INCOMPLETE')
+            token = value.get('next_page_token')
+            if token is not None and (not isinstance(token, str) or not token):
+                raise ValueError('SEARCH_INVALID_CURSOR')
+            if any(value.get(flag) for flag in FLAGS if flag != 'next_page_token' and flag not in INCOMPLETE_FLAGS):
+                raise ValueError('SEARCH_UNKNOWN_CONTINUATION')
+            for row in page:
+                key = row.get('id')
+                if not isinstance(key, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', key) or key in ids:
+                    raise ValueError('SEARCH_INVALID_OR_DUPLICATE_IDS')
+                ids.add(key)
+            rows.extend(page); scans.append({'count': len(page), 'has_next': token is not None})
+            if token is None:
+                if len(page) >= DEFAULT_PAGE_LIMIT: raise ValueError('SEARCH_LIMIT_WITHOUT_CURSOR')
+                return {'files': rows, 'next_page_token': None, 'completeness': 'filtered_provider_pages', 'scans': scans}
+            if token in cursors: raise ValueError('SEARCH_CURSOR_NO_PROGRESS')
+            cursors.add(token); cursor = token
+        raise ValueError('SEARCH_PAGE_LIMIT_REACHED')
 
     def raw(self, meta):
         if meta.get('mime_type', '').startswith('application/vnd.google-apps.'):
