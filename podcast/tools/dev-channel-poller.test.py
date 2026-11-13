@@ -73,6 +73,14 @@ class Tests(unittest.TestCase):
         self.assertEqual((self.root/'jobs/new/ack.md').read_bytes(), job['ack'].encode())
         self.assertIn('--verify-ack-job new', (self.root/'jobs/new/brief.md').read_text())
 
+    def test_writer_brief_uses_existing_json_id_without_root_listing(self):
+        self.tick(initialize=True, model_writes=True); self.drive.requests += [row()]
+        self.tick(model_writes=True)
+        text = (self.root/'jobs/new/brief.md').read_text()
+        self.assertIn('search 不涵蓋 application/json', text)
+        self.assertIn('不列根目錄', text)
+        self.assertIn(m.HEARTBEAT, text)
+
     def test_model_write_verification_requires_exact_bytes_and_ack_first(self):
         self.tick(initialize=True, model_writes=True); self.drive.requests += [row()]
         self.tick(model_writes=True)

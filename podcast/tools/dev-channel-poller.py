@@ -224,7 +224,9 @@ ACK 逐 bytes 驗證成功後才開始處理原單：
 3. 用同 connector get_file_metadata 核原檔 {HEARTBEAT} 的名稱 vm-heartbeat.json、
    parent={CHANNEL}、MIME application/json，再 update_file 保留該原檔 ID，
    bytes 來自 {job_dir/'drive-heartbeat.json'}，MIME application/json。
-   這是本次新單附帶的快照，不是定時心跳；不另啟模型。找不到或同名多檔就停止。
+   search 不涵蓋 application/json，搜尋零筆不代表不存在；以原 ID metadata 核對為準，
+   不列根目錄。原 ID 找不到或 metadata 不符就停止。
+   這是本次新單附帶的快照，不是定時心跳；不另啟模型。
 
 處理原單後，把結果寫到 {job_dir/'answer.md'}（UTF-8，最多 64 KiB），
 再用 connector 上傳 answers/ANS-{job['key']}.md；已有原檔則 update_file 保留 ID。
