@@ -72,6 +72,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Configure hosted calendar display timezone
+        if: ${{ !cancelled() && runner.environment == 'github-hosted' }}
+        run: echo 'TZ=Asia/Taipei' >> "$GITHUB_ENV"
       - name: Claude app Skill authority drift and package regressions
         run: |
           python3 podcast/tools/check-desktop-writer-sources.py

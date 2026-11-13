@@ -46,6 +46,7 @@ console.log(`${expressions.length * contexts.length} actual workflow routing cas
         source = SOURCE.read_text()
         self.assertRegex(source, r'workflow_dispatch:\n    inputs:\n      force_hosted:\n        description: [^\n]+\n        type: boolean\n        default: false')
         self.assertIn("if: ${{ !cancelled() && runner.environment == 'github-hosted' }}\n        run: npx --no-install playwright install-deps chromium", source)
+        self.assertIn("if: ${{ !cancelled() && runner.environment == 'github-hosted' }}\n        run: echo 'TZ=Asia/Taipei' >> \"$GITHUB_ENV\"", source)
         self.assertEqual(source.count('timeout-minutes: 6'), 2)
         self.assertNotIn('pull_request_target:', source)
         self.assertNotIn('continue-on-error:', source)
