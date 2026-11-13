@@ -84,14 +84,34 @@ class AdapterTests(unittest.TestCase):
             drive.search_listing('outbox', prefixes=('REQ-',))
         self.assertEqual(server.calls, [])
 
+    def test_legacy_folder_readers_do_not_require_the_new_search_tool(self):
+        m = load()
+        class LegacyServer(FakeServer):
+            def inventory(self):
+                rows = super().inventory(); del rows[0]['tools']['google_drive.search']; return rows
+        drive = m.NativeDrive(LegacyServer())
+        self.assertEqual(drive.listing('outbox')['files'][0]['id'], 'one')
+        with self.assertRaisesRegex(ValueError, 'SEARCH_SCHEMA_UNVERIFIED'):
+            drive.search_listing('outbox', prefixes=('REQ-',))
+
     def test_empty_filtered_page_with_cursor_is_not_end_of_scan(self):
         m = load()
+        last = {'id': 'last', 'title': 'REQ-20261113-last.md', 'mime_type': 'text/markdown', 'parent_ids': ['outbox']}
         class SearchServer(FakeServer):
             def rpc(self, method, params, timeout):
-                return {'structuredContent': {'results': [{'id': 'last'}]} if params['arguments'].get('page_token')
+                return {'structuredContent': {'results': [last]} if params['arguments'].get('page_token')
                         else {'results': [], 'next_page_token': 'opaque'}}
         page = m.NativeDrive(SearchServer()).search_listing('outbox', prefixes=('REQ-',))
-        self.assertEqual(page['files'], [{'id': 'last'}])
+        self.assertEqual(page['files'], [last])
+
+    def test_search_rejects_missing_metadata_or_ignored_parent_name_filters(self):
+        m = load()
+        row = {'id': 'one', 'title': 'REQ-20261113-new.md', 'mime_type': 'text/markdown', 'parent_ids': ['outbox']}
+        class SearchServer(FakeServer):
+            def rpc(self, method, params, timeout): return {'structuredContent': self.page}
+        for patch in ({'title': None}, {'title': 'ANS-other.md'}, {'mime_type': None}, {'parent_ids': []}):
+            with self.subTest(patch=patch), self.assertRaisesRegex(ValueError, 'SEARCH_METADATA_FILTER_DRIFT'):
+                m.NativeDrive(SearchServer({'results': [{**row, **patch}]})).search_listing('outbox', prefixes=('REQ-',))
 
     def test_complete_page_preserves_rows_and_original_bytes(self):
         m = load(); fake = FakeServer(); drive = m.NativeDrive(fake)

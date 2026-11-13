@@ -6,7 +6,8 @@ from pathlib import Path
 
 DEFAULT_PAGE_LIMIT = 100
 SCAN_LIMITS = (100, 200, 400, 800, 1600)
-ALLOWED = {'google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch', 'google_drive.search'}
+REQUIRED = {'google_drive.list_folder', 'google_drive.get_file_metadata', 'google_drive.fetch'}
+ALLOWED = REQUIRED | {'google_drive.search'}
 INCOMPLETE_FLAGS = ('incomplete', 'incompleteSearch', 'partial', 'truncated')
 FLAGS = ('has_more', 'hasMore', 'next_page_token', 'nextPageToken', 'next_cursor', 'nextCursor') + INCOMPLETE_FLAGS
 
@@ -72,7 +73,7 @@ class NativeDrive:
                 for tool in values.values() if isinstance(values, dict) else values:
                     if isinstance(tool, dict) and tool.get('name') in ALLOWED:
                         self.tools[tool['name']] = tool
-            if set(self.tools) != ALLOWED: raise ValueError('READONLY_TOOLS_UNAVAILABLE')
+            if not REQUIRED <= set(self.tools): raise ValueError('READONLY_TOOLS_UNAVAILABLE')
             schema = self.tools['google_drive.list_folder'].get('inputSchema', self.tools['google_drive.list_folder'].get('input_schema', {}))
             props = schema.get('properties', {})
             top = props.get('top_k', {})
@@ -124,7 +125,7 @@ class NativeDrive:
         if not prefixes and not names: raise ValueError('SEARCH_FILTER_REQUIRED')
         if any(not isinstance(s, str) or not re.fullmatch(r'[A-Za-z0-9_.-]+', s) for s in (*prefixes, *names)):
             raise ValueError('INVALID_SEARCH_NAME')
-        tool = self.tools['google_drive.search']
+        tool = self.tools.get('google_drive.search', {})
         props = tool.get('inputSchema', tool.get('input_schema', {})).get('properties', {})
         item_types = props.get('item_type', {}).get('anyOf', [])
         cursor_types = props.get('page_token', {}).get('anyOf', [])
@@ -157,6 +158,11 @@ class NativeDrive:
                 key = row.get('id')
                 if not isinstance(key, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', key) or key in ids:
                     raise ValueError('SEARCH_INVALID_OR_DUPLICATE_IDS')
+                title = row.get('title')
+                if (not isinstance(title, str) or not isinstance(row.get('mime_type'), str)
+                        or ident not in (row.get('parent_ids') or [])
+                        or not (title in names or any(title.startswith(prefix) for prefix in prefixes))):
+                    raise ValueError('SEARCH_METADATA_FILTER_DRIFT')
                 ids.add(key)
             rows.extend(page); scans.append({'count': len(page), 'has_next': token is not None})
             if token is None:
