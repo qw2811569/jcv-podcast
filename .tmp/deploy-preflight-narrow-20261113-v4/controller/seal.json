@@ -1,0 +1,21 @@
+{
+  "schema": "preflight-narrow-controller/v4",
+  "attempt": "preflight-narrow-20261113-2ce3ba0c-v4",
+  "target": "2ce3ba0c81b2e0f8c8b96dfe2ff1f1c096392ee8",
+  "manifest_sha256": "8b5a5aecef60d9380677c38065ef0dd2ce138e2b6c5779739c270301a19eeb76",
+  "before": {
+    "release": "2f7dde62532a54758a7dd4c31fc6d61fd06f42a7",
+    "manifest_sha256": "ae2d1ed68d8f706e2bb7718d4e3a02616308adbceda356a03698acc73ccea8e4",
+    "config_sha256": "5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5"
+  },
+  "runtime_entries": 465,
+  "archive_entries": 466,
+  "artifacts": {
+    "controller.py": "97e68324c01a0f6bbad51513eb7ddc0d9c2b95c40ef53caf7ad95d4a9a9172b6",
+    "closure.py": "8ebdcf213fba5ea71aebe301190fc41d4f0b13b440c40fedc41a134271f1575d",
+    "runtime-external-inputs.json": "9b79449942f1f4bb61536cf9d011c653396ca4c881cdfa20ccc94d9278f10eed",
+    "runtime.tar.gz": "fa69743944c8d445edce312780a1bf73317c7f4215a170b27220767178316905",
+    "test_controller.py": "ac140394c7513129083bdb087be38f0301a33a5d2fc795413699b57b1e27507d",
+    "baseline-runtime.tar.gz": "5e24109c1bbd41f0070abdc0db9a3fd1fd81c493a1d47e49a934ab194efa4876"
+  }
+}

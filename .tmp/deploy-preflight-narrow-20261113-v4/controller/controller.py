@@ -1,0 +1,516 @@
+#!/usr/bin/env python3
+"""Sealed narrow deployment; no operation at import. Native entry refuses other hosts.
+Based on sat-2f7dde62-r7's atomic files, inventory, observation and phase model.
+No units/config/data installation, no service stop, no automatic retry or lock removal.
+"""
+import sys
+sys.dont_write_bytecode = True
+import argparse, contextlib, datetime, fcntl, hashlib, importlib.util, io, json, os
+import pathlib, re, shlex, socket, stat, subprocess, tarfile, time, urllib.request
+P = pathlib.Path
+HERE = P(__file__).resolve().parent
+ATTEMPT = 'preflight-narrow-20261113-2ce3ba0c-v4'
+BASE = '2f7dde62532a54758a7dd4c31fc6d61fd06f42a7'
+BASE_MANIFEST = 'ae2d1ed68d8f706e2bb7718d4e3a02616308adbceda356a03698acc73ccea8e4'
+BASE_CONFIG = '5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5'
+TARGET = '2ce3ba0c81b2e0f8c8b96dfe2ff1f1c096392ee8'
+IDENTITY = {'instance/name':'jcv-dev','instance/id':'6713727124463636319','project/project-id':'jcv-dev-joyce-20260605'}
+LANES = ['recording-preflight','postclose','release','biaotai-preview','mainline-deadline']
+PINS = ['PODCAST_VM_MANIFEST_SHA256','PODCAST_VM_CONFIG_SHA256']
+PHASES = {'BACKED_UP','DRAINING','DRAINED','INSTALLING','INSTALLED','VERIFIED','RESUMING','DEPLOYED_VERIFIED','ROLLBACK_DRAINING','ROLLBACK_READY','RESTORING','ROLLED_BACK','ROLLBACK_FAILED','STOPPED','RESUMING_UNCHANGED','RESUMED_UNCHANGED'}
+PROPS = 'Id,LoadState,ActiveState,SubState,UnitFileState,FragmentPath,DropInPaths,MainPID,ControlPID,Triggers,NextElapseUSecRealtime,TimersCalendar,TimersMonotonic'
+
+
+def need(value, reason):
+    if not value: raise RuntimeError(reason)
+def sha(raw): return hashlib.sha256(raw).hexdigest()
+def digest(path): return sha(P(path).read_bytes())
+def load(path): return json.loads(P(path).read_bytes())
+def raw_json(v): return (json.dumps(v,ensure_ascii=False,indent=2)+'\n').encode()
+def readable(path):
+    """No content in receipts: test access and actually read even if access says no."""
+    p=P(path);row={'path':str(p),'uid':None,'gid':None,'mode':None}
+    try:
+        st=p.stat();row.update(uid=st.st_uid,gid=st.st_gid,mode=oct(stat.S_IMODE(st.st_mode)))
+        need(stat.S_ISREG(st.st_mode),'READ_REQUIRES_REGULAR_FILE')
+        row['access_r_ok']=os.access(p,os.R_OK)
+        try:
+            with p.open('rb') as f:f.read(1)
+            row['read_1_byte']=True
+        except OSError as e:row.update(read_1_byte=False,error=str(e))
+        row['readable']=row['access_r_ok'] and row['read_1_byte']
+        if not row['readable']:row.setdefault('error','R_OK_DENIED')
+    except (OSError,RuntimeError) as e:row.update(readable=False,error=str(e))
+    return row
+
+class PreflightBlocked(RuntimeError):
+    def __init__(self,report):self.report=report;super().__init__('PREFLIGHT_READABILITY_BLOCKED')
+def safe(path):
+    p=P(path);need(p.is_absolute() and '..' not in p.parts and not p.is_symlink() and not any(x.is_symlink() for x in p.parents),'UNSAFE_PATH');return p
+
+def atomic(path, raw, mode=0o600):
+    p=safe(path);p.parent.mkdir(parents=True,exist_ok=True)
+    temp=p.with_name(p.name+'.'+ATTEMPT+'.'+os.urandom(8).hex()+'.pending')
+    with temp.open('xb') as f:
+        os.fchmod(f.fileno(),mode);f.write(raw);f.flush();os.fsync(f.fileno())
+    os.replace(temp,p)
+    fd=os.open(p.parent,os.O_DIRECTORY)
+    try: os.fsync(fd)
+    finally: os.close(fd)
+
+def record(path):
+    p=P(path);safe(p.parent)
+    if not p.exists() and not p.is_symlink(): return {'kind':'absent'}
+    st=p.lstat();v={'mode':stat.S_IMODE(st.st_mode),'uid':st.st_uid,'gid':st.st_gid}
+    if p.is_symlink(): return {**v,'kind':'link','target':os.readlink(p)}
+    need(stat.S_ISREG(st.st_mode) and st.st_nlink==1,'REGULAR_SINGLE_LINK_REQUIRED')
+    return {**v,'kind':'file','sha256':digest(p)}
+
+def pins(text):
+    result={}
+    for key in PINS:
+        vals=re.findall(r'(?<![A-Za-z0-9_])'+key+r'=([a-f0-9]{64})(?![a-f0-9])',text)
+        need(len(vals)==1,'PIN_COUNT_'+key);result[key]=vals[0]
+    return result
+
+def checked_manifest(root, expected):
+    p=safe(root/'deploy/vm-runtime-manifest.json');need(digest(p)==expected,'MANIFEST_SEAL_MISMATCH')
+    m=load(p);need(m.get('schema')=='podcast-vm-runtime/v1' and len(m.get('files',[]))==465,'MANIFEST_COUNT_SCHEMA')
+    paths=set()
+    for row in m['files']:
+        rel=row['path'];need(isinstance(rel,str) and not P(rel).is_absolute() and all(x not in ('','.','..') for x in rel.split('/')) and rel not in paths,'MANIFEST_PATH')
+        paths.add(rel);q=safe(root/rel);need(q.is_file() and digest(q)==row['sha256'],'SOURCE_DRIFT '+rel)
+    return m
+
+
+def holder_processes():
+    rows={};anchors=set()
+    pattern=r'(?:run-temporary-vm-lane\.mjs|podcast-recording-preflight\.mjs|podcast-biaotai-preview\.mjs|run-podcast-[\w-]+\.mjs|run-research-mainline[\w-]*\.mjs|(?:run-(?:postrecord-transcript|drive-receive-tick)|receive-drive-drafts|discover-drive-deliveries|voice-lexicon-candidates)\.py|(?:sync-(?:transcript-to-notion|staged-recording-notion)|postrecord-boundary|deploy-staged|build-transcript[\w-]*)\.mjs|transcribe\.py|post-close-trigger\.sh|podcast-[\w-]+-trigger\.sh)'
+    for p in P('/proc').iterdir():
+        if not p.name.isdecimal() or int(p.name)==os.getpid(): continue
+        try:
+            args=[v.decode(errors='replace') for v in (p/'cmdline').read_bytes().split(b'\0') if v]
+            text=(p/'stat').read_text();parent=int(text[text.rindex(')')+2:].split()[1]);rows[int(p.name)]=parent
+            if args and P(args[0]).name in ('node','python','python3','python3.12','bash','sh') and any(not re.search(r'\s',v) and re.fullmatch(pattern,P(v).name) for v in args[1:]):anchors.add(int(p.name))
+        except (FileNotFoundError,ProcessLookupError): continue
+        except PermissionError: raise RuntimeError('PROCESS_VISIBILITY_UNKNOWN')
+    while True:
+        children={pid for pid,parent in rows.items() if parent in anchors}
+        if children<=anchors: return sorted(anchors)
+        anchors|=children
+
+
+class Native:
+    def __init__(self):
+        self.home=P('/home/chenkuichen');self.root=self.home/'app/jcv-podcast';self.conf=self.home/'.config/jcv-podcast';self.units=self.home/'.config/systemd/user'
+        self.backup=self.home/'.local/state/jcv-podcast/deploy-backups'/ATTEMPT
+        self.node=self.home/'.local/share/node-v24.13.1-linux-x64/bin/node'
+        self.env={'HOME':str(self.home),'PATH':str(self.node.parent)+':/usr/bin:/bin','TZ':'Asia/Taipei','PYTHONDONTWRITEBYTECODE':'1','GIT_OPTIONAL_LOCKS':'0','XDG_RUNTIME_DIR':'/run/user/'+str(os.getuid()),'DBUS_SESSION_BUS_ADDRESS':'unix:path=/run/user/'+str(os.getuid())+'/bus','PODCAST_DISABLE_DESKTOP_ALERT':'1','PODCAST_DISABLE_TELEGRAM_ALERT':'1'}
+    def run(self,args,env=None):
+        r=subprocess.run(list(map(str,args)),cwd=self.root,env={**self.env,**(env or {})},capture_output=True,text=True,timeout=60)
+        need(r.returncode==0,'COMMAND_FAILED '+P(str(args[0])).name+' exit='+str(r.returncode))
+        return r.stdout
+    def ctl(self,*args): return self.run(['systemctl','--user',*args])
+    def guard(self):
+        need(os.geteuid()!=0 and P.home()==self.home and socket.gethostname().split('.')[0]=='jcv-dev','FORMAL_USER_HOST_REQUIRED')
+        identity={}
+        for k in IDENTITY:
+            req=urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/'+k,headers={'Metadata-Flavor':'Google'})
+            with urllib.request.urlopen(req,timeout=4) as f:identity[k]=f.read().decode()
+        need(identity==IDENTITY,'FORMAL_IDENTITY_REQUIRED')
+        shared=json.loads(self.run(['/usr/bin/python3','-B',self.home/'.config/jcv-development/shared-context.py','check']))
+        need(shared['status']=='PASS','SHARED_CONTEXT_NOT_PASS');return {'identity':identity,'shared':shared}
+    def snapshot(self):
+        names=set()
+        for cmd in [('list-unit-files','--no-legend','--plain','--no-pager','jcv-podcast*'),('list-units','--all','--no-legend','--plain','--no-pager','jcv-podcast*')]:
+            for line in self.ctl(*cmd).splitlines():
+                tokens=line.split();name=tokens[0] if tokens else ''
+                if name=='●' and len(tokens)>1:name=tokens[1]
+                if re.fullmatch(r'jcv-podcast[^\s]*\.(?:timer|service)',name):names.add(name)
+        names|={'jcv-podcast@'+x+'.service' for x in LANES}|{'jcv-podcast-drive-receive.service'}
+        result={}
+        while names-result.keys():
+            name=sorted(names-result.keys())[0]
+            if '@.' in name: result[name]={'template':True};continue
+            text=self.ctl('show',name,'--no-pager','--property='+PROPS)
+            props=dict(line.split('=',1) for line in text.splitlines() if '=' in line)
+            need(props.get('Id')==name and props.get('LoadState')=='loaded','UNIT_NOT_LOADED '+name)
+            need(props.get('ActiveState') in ('active','inactive','failed','activating','deactivating','reloading'),'UNIT_STATE_UNKNOWN '+name)
+            if name.endswith('.service'):
+                for key in ('MainPID','ControlPID'):need(re.fullmatch(r'\d+',props.get(key,'')),'PID_UNKNOWN')
+            names|=set(props.get('Triggers','').split());result[name]=props
+        return result
+    def effective(self, expected):
+        for lane in LANES:
+            name='jcv-podcast@'+lane+'.service'
+            text=self.ctl('show',name,'--property=Environment','--value')
+            need(pins(text)==expected,'EFFECTIVE_PINS '+lane)
+            # Refuse any environment-file override of source/config pins in a lane.
+            need(not self.ctl('show',name,'--property=EnvironmentFiles','--value').strip(),'LANE_ENVIRONMENT_FILE_UNREVIEWED')
+        text=self.ctl('show','jcv-podcast-drive-receive.service','--property=Environment','--value')
+        need(not any(k+'=' in text for k in PINS),'RECEIVER_ENV_OVERRIDE')
+        value=self.ctl('show','jcv-podcast-drive-receive.service','--property=EnvironmentFiles','--value').strip()
+        need(value==str(self.conf/'drive-receive-pins.env')+' (ignore_errors=no)','RECEIVER_ENV_FILE_CHANGED')
+        return {'status':'PASS','lanes':LANES,'receiver_environment_file':'checked'}
+    def lock(self):
+        p=self.root/'podcast/data/.production-tick.lock'
+        if not p.exists() and not p.is_symlink():return {'status':'ABSENT'}
+        before=record(p);st=p.stat();raw=p.read_text().strip()
+        if raw.startswith('{'):
+            v=json.loads(raw);need(set(v)=={'pid'} and type(v['pid']) is int,'LOCK_PID_INVALID');raw=str(v['pid'])
+        need(re.fullmatch('[1-9][0-9]*',raw),'LOCK_PID_INVALID')
+        code="import {lockHolderAlive} from "+json.dumps(str(self.root/'podcast/tools/lib/production-lock.mjs'))+";console.log(JSON.stringify({alive:lockHolderAlive("+json.dumps(raw)+",{lockMtimeMs:"+str(st.st_mtime_ns/1e6)+"})}))"
+        alive=json.loads(self.run([self.node,'--input-type=module','-e',code]))['alive']
+        need(record(p)==before and p.stat().st_ino==st.st_ino and p.stat().st_mtime_ns==st.st_mtime_ns,'LOCK_CHANGED')
+        return {'status':'LIVE' if alive else 'DEAD_OR_REUSED','pid':int(raw),'inode':st.st_ino}
+    def holders(self): return holder_processes()
+    def verify(self,expected):
+        receipts={}
+        for lane in LANES:
+            text=self.run([self.node,'podcast/tools/run-temporary-vm-lane.mjs','--mode','production-vm','--verify-only',lane],expected)
+            result=json.loads(text);need(result.get('ok') is True,'LANE_VERIFY_FAILED '+lane);receipts[lane]=result
+        text=self.run(['/usr/bin/python3','-B','podcast/tools/run-drive-receive-tick.py','--runtime-contract',self.root/'deploy/drive-candidate-runtime.production.json','--verify-only'],expected)
+        result=json.loads(text);need(result.get('status')=='VERIFIED_ONLY','RECEIVER_VERIFY_FAILED');receipts['receiver']=result
+        return receipts
+
+
+class Controller:
+    def __init__(self,b):
+        self.b=b;self.seal=load(HERE/'seal.json');self.s=None
+        need(self.seal['attempt']==ATTEMPT and self.seal['target']==TARGET,'SEAL_IDENTITY')
+        for rel,h in self.seal['artifacts'].items():need(digest(safe(HERE/rel))==h,'PACKAGE_DRIFT '+rel)
+        self.statefile=b.backup/'state.json'
+        if self.statefile.exists():
+            self.s=load(self.statefile)
+            need(self.s.get('attempt')==ATTEMPT and self.s.get('seal_sha256')==digest(HERE/'seal.json'),'STATE_CONTRACT_UNKNOWN')
+            need(self.s.get('status') in PHASES,'UNKNOWN_STATE_STOP')
+    def phase(self,name):
+        need(name in PHASES,'UNKNOWN_PHASE');self.s['status']=name;self.save()
+    def save(self):
+        self.s['updated_at']=datetime.datetime.now(datetime.timezone.utc).isoformat();atomic(self.statefile,raw_json(self.s))
+    def public(self):return {k:self.s[k] for k in ('attempt','target','status','updated_at','error') if k in self.s}
+    def pin_paths(self):return [self.b.units/'jcv-podcast@.service.d/runtime-pin.conf',self.b.conf/'drive-receive-pins.env']
+    def expected(self,manifest):return dict(zip(PINS,[manifest,digest(self.b.root/'.podcast-local.json')]))
+    def head(self):return self.b.run(['git','-C',self.b.root,'rev-parse','HEAD']).strip()
+    def unit_files(self):
+        paths=set()
+        for p in self.b.units.rglob('*'):
+            if 'jcv-podcast' in str(p.relative_to(self.b.units)) and (p.is_file() or p.is_symlink()):paths.add(p)
+        # Both presence and explicit absence for all shipped unit/enable paths.
+        for p in (self.b.root/'deploy/systemd-user-formal').glob('*'):
+            if p.suffix in ('.timer','.service'):
+                paths|={self.b.units/p.name,self.b.units/'timers.target.wants'/p.name,self.b.units/'default.target.wants'/p.name}
+        return paths
+    def unit_contract(self,snap):
+        return {n:{k:v.get(k,'') for k in ('template','Id','LoadState','UnitFileState','FragmentPath','DropInPaths','Triggers')} for n,v in snap.items()}
+    def protected_paths(self):
+        root=self.b.root/'podcast';paths={root/'episode-registry.json'}
+        def denied(e):raise RuntimeError('PROTECTED_ENUMERATION_FAILED '+str(e))
+        for base in [root/'data',*root.glob('ep[0-9]*')]:
+            if base.is_dir():
+                for parent,dirs,files in os.walk(base,onerror=denied,followlinks=False):
+                    paths|={P(parent)/name for name in files}
+                    paths|={P(parent)/name for name in dirs if (P(parent)/name).is_symlink()}
+        return paths
+    def protected(self):return {str(p):record(p) for p in sorted(self.protected_paths())}
+    def baseline(self):
+        prerequisites=self.b.guard();m=checked_manifest(self.b.root,BASE_MANIFEST)
+        need(digest(self.b.root/'.podcast-local.json')==BASE_CONFIG,'BEFORE_CONFIG_DRIFT')
+        release=load(self.b.conf/'release.json');need(release.get('release_sha')==BASE and release.get('manifest_sha256')==BASE_MANIFEST,'BEFORE_RELEASE_DRIFT')
+        expected=self.expected(BASE_MANIFEST)
+        for p in self.pin_paths():need(pins(safe(p).read_text())==expected,'BEFORE_PINS_DRIFT')
+        cfg=load(self.b.root/'.podcast-local.json');need(cfg.get('recordingNotionWriter')=='claude-app','WRITER_CONFIG')
+        snap=self.b.snapshot()
+        need(self.b.lock()['status'] in ('ABSENT','LIVE'),'DEAD_LOCK_REQUIRES_OWNER_RECOVERY')
+        self.b.effective(expected)
+        # Capture all effective unit files too; never overwrite these on install.
+        paths=self.unit_files()
+        for props in snap.values():
+            for x in [props.get('FragmentPath',''),*props.get('DropInPaths','').split()]:
+                if x:paths.add(P(x))
+        return {'status':'PREFLIGHT_READY','prerequisites':prerequisites,'head':self.head(),'units':snap,'unit_files':{str(p):record(p) for p in sorted(paths)},'manifest_sha256':BASE_MANIFEST,'config_sha256':expected[PINS[1]],'count':len(m['files'])}
+    def package(self):
+        data=(HERE/'runtime.tar.gz').read_bytes();need(sha(data)==self.seal['artifacts']['runtime.tar.gz'],'ARCHIVE_DRIFT')
+        with tarfile.open(fileobj=io.BytesIO(data)) as t:
+            members=t.getmembers();need(all(x.isfile() and not P(x.name).is_absolute() and all(z not in ('','.','..') for z in x.name.split('/')) for x in members),'ARCHIVE_PATH_TYPE')
+            files={x.name:(t.extractfile(x).read(),x.mode) for x in members};need(len(files)==len(members)==466,'ARCHIVE_COUNT')
+        rel='deploy/vm-runtime-manifest.json';need(sha(files[rel][0])==self.seal['manifest_sha256'],'ARCHIVE_MANIFEST')
+        m=json.loads(files[rel][0]);need(set(files)=={x['path'] for x in m['files']}|{rel},'ARCHIVE_MEMBERS')
+        for row in m['files']:need(sha(files[row['path']][0])==row['sha256'],'ARCHIVE_FILE_HASH')
+        return files
+    def backup_paths(self,pre):
+        return {self.b.root/rel for rel in self.package()}|{self.b.root/'.podcast-local.json',self.b.conf/'release.json',*self.pin_paths()}|{P(x) for x in pre['unit_files']}
+    def read_inventory(self):
+        """Union of before/target closure, protected data, snapshot and recovery reads."""
+        rows={}
+        def probe(p):
+            p=P(p)
+            if str(p) not in rows:rows[str(p)]=readable(p)
+            return rows[str(p)]['readable']
+        def require_read(p):
+            if not probe(p):raise PreflightBlocked(report())
+        def report():
+            return {'status':'PREFLIGHT_BLOCKED' if any(not x['readable'] for x in rows.values()) else 'PREFLIGHT_READY',
+                    'read_paths':[rows[k] for k in sorted(rows)],'blocked_paths':[rows[k] for k in sorted(rows) if not rows[k]['readable']]}
+        fixed={HERE/'seal.json',*(HERE/x for x in self.seal['artifacts']),self.b.node,P('/usr/bin/python3'),self.b.root/'deploy/vm-runtime-manifest.json',self.b.root/'.podcast-local.json',self.b.conf/'release.json',*self.pin_paths()}
+        for p in sorted(fixed):probe(p)
+        if report()['blocked_paths']:raise PreflightBlocked(report())
+        package=self.package();before=load(self.b.root/'deploy/vm-runtime-manifest.json')
+        paths={self.b.root/r['path'] for r in before['files']}|{self.b.root/x for x in package}
+        unit_paths=self.unit_files();paths|=self.protected_paths()|unit_paths
+        for props in self.b.snapshot().values():
+            paths|={P(x) for x in [props.get('FragmentPath',''),*props.get('DropInPaths','').split()] if x}
+        paths|={self.b.root/'podcast/.tmp/post-close/producer.lock',self.b.root/'podcast/data/drive-receive.lock'}
+        lock=self.b.root/'podcast/data/.production-tick.lock'
+        if lock.exists() or lock.is_symlink():paths.add(lock)
+        for p in sorted(paths):
+            # Explicit absent unit/enable paths and links are snapshot metadata,
+            # not byte reads. All existing regular targets are really opened.
+            if not p.exists() and p in unit_paths:continue
+            probe(p)
+        if report()['blocked_paths']:raise PreflightBlocked(report())
+        spec=importlib.util.spec_from_file_location('preflight_closure',HERE/'closure.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+        for overrides,seeds in [(None,{r['path'] for r in before['files']}),(package,set(package))]:
+            result=mod.dependency_closure(self.b.root,seeds,policy_path=HERE/'runtime-external-inputs.json',source_overrides=overrides,on_read=require_read)
+            for rel in result['files']+result['external']:
+                p=self.b.root/rel
+                if not P(rel).is_absolute() and p.is_file():probe(p)
+        if report()['blocked_paths']:raise PreflightBlocked(report())
+        return report()
+    def preflight(self):
+        need(self.s is None,'ATTEMPT_EXISTS_READ_STATUS')
+        reads=self.read_inventory();pre=self.baseline()
+        pre['read_inventory']=reads;pre['protected']=self.protected()
+        paths=sorted(self.backup_paths(pre))
+        pre['generated_read_paths']=[str(self.statefile),str(self.b.backup/'inventory.json'),str(self.b.backup/'restore.tar.gz')]
+        pre['generated_read_paths'] += [str(self.b.backup/'files'/str(i)) for i,p in enumerate(paths) if record(p)['kind']=='file']
+        pre['generated_read_paths'] += [str(self.b.backup/x) for x in ['seal.json',*self.seal['artifacts']]]
+        return pre
+    def backup(self,pre):
+        need(self.s is None and pre.get('status')=='PREFLIGHT_READY','PREFLIGHT_REQUIRED')
+        current=self.preflight();need(current==pre,'PREFLIGHT_DRIFT')
+        paths=self.backup_paths(current)
+        need(not self.b.backup.exists(),'ATTEMPT_DIRECTORY_EXISTS');self.b.backup.mkdir(parents=True,mode=0o700);(self.b.backup/'files').mkdir(mode=0o700)
+        entries={}
+        for i,p in enumerate(sorted(paths)):
+            row=record(p)
+            if row['kind']=='file':
+                name=str(i);atomic(self.b.backup/'files'/name,p.read_bytes());row['blob']=name
+                need(digest(self.b.backup/'files'/name)==row['sha256'],'BACKUP_DRIFT')
+            entries[str(p)]=row
+        atomic(self.b.backup/'inventory.json',raw_json(entries))
+        with tarfile.open(self.b.backup/'restore.tar.gz','w:gz') as t:
+            t.add(self.b.backup/'inventory.json',arcname='inventory.json');t.add(self.b.backup/'files',arcname='files')
+        with (self.b.backup/'restore.tar.gz').open('rb') as archive:os.fsync(archive.fileno())
+        with tarfile.open(self.b.backup/'restore.tar.gz') as t:
+            for row in entries.values():
+                if row.get('blob'):need(sha(t.extractfile('files/'+row['blob']).read())==row['sha256'],'ARCHIVE_BACKUP_CORRUPT')
+        # Copy the exact reviewed tools next to the backup for recovery; secrets stay local.
+        for name in ['seal.json',*self.seal['artifacts']]:
+            atomic(self.b.backup/name,(HERE/name).read_bytes())
+        self.s={'attempt':ATTEMPT,'target':TARGET,'seal_sha256':digest(HERE/'seal.json'),'status':'BACKED_UP','before':current,'entries':entries,'inventory_sha256':digest(self.b.backup/'inventory.json'),'archive_sha256':digest(self.b.backup/'restore.tar.gz'),'active_timers':[n for n,v in current['units'].items() if n.endswith('.timer') and v.get('ActiveState')=='active'],'install_started':False,'planned':{},'checks':{}}
+        self.save();return self.public()
+    def entry(self,row):return {k:v for k,v in row.items() if k!='blob'}
+    def cas(self,installed=False):
+        need(digest(self.b.backup/'inventory.json')==self.s['inventory_sha256'] and load(self.b.backup/'inventory.json')==self.s['entries'],'INVENTORY_DRIFT')
+        need(digest(self.b.backup/'restore.tar.gz')==self.s['archive_sha256'],'BACKUP_ARCHIVE_DRIFT')
+        for name,row in self.s['entries'].items():
+            allowed=[self.entry(row)]
+            if installed and name in self.s['planned']:allowed.append(self.s['planned'][name]['record'])
+            need(record(name) in allowed,'EXTERNAL_DRIFT '+name)
+            if 'blob' in row:need(digest(self.b.backup/'files'/row['blob'])==row['sha256'],'BACKUP_BLOB_DRIFT')
+        need(self.head()==self.s['before']['head'],'GIT_HEAD_CHANGED')
+        now=self.b.snapshot();need(self.unit_contract(now)==self.unit_contract(self.s['before']['units']),'UNIT_CONTRACT_CHANGED')
+        need(self.unit_files()=={P(x) for x in self.s['before']['unit_files'] if P(x).is_relative_to(self.b.units)},'UNIT_PATH_SET_CHANGED')
+    def stopped(self):
+        snap=self.b.snapshot();need(all(v.get('ActiveState')=='inactive' for n,v in snap.items() if n.endswith('.timer')),'TIMER_NOT_STOPPED')
+    def observation(self):
+        snap=self.b.snapshot();busy=[]
+        for n,v in snap.items():
+            if n.endswith('.service') and not v.get('template'):
+                if v.get('ActiveState') in ('active','activating','deactivating','reloading') or any(int(v.get(k,'0')) for k in ('MainPID','ControlPID')):busy.append(n)
+        lock=self.b.lock();need(lock['status'] in ('ABSENT','LIVE'),'UNKNOWN_OR_DEAD_LOCK_STOP')
+        holders=self.b.holders();return {'idle':not busy and not holders and lock['status']=='ABSENT','services':busy,'holders':holders,'lock':lock}
+    @contextlib.contextmanager
+    def advisory(self):
+        files=[]
+        try:
+            for rel in ['podcast/.tmp/post-close/producer.lock','podcast/data/drive-receive.lock']:
+                p=safe(self.b.root/rel);need(p.is_file(),'ADVISORY_LOCK_MISSING')
+                f=p.open('r+');files.append(f);st=os.fstat(f.fileno());need(stat.S_ISREG(st.st_mode) and st.st_nlink==1,'ADVISORY_LOCK_TYPE')
+                fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB);need(p.stat().st_ino==st.st_ino,'ADVISORY_INODE_CHANGED')
+            yield
+            for f in files:need(P(f.name).stat().st_ino==os.fstat(f.fileno()).st_ino,'ADVISORY_INODE_CHANGED')
+        finally:
+            for f in files:f.close()
+    def quiesce(self):
+        need(self.s['status']=='BACKED_UP','PHASE_QUIESCE');self.cas();self.s['drain_started']=time.time();self.phase('DRAINING')
+        if self.s['active_timers']:self.b.ctl('stop',*self.s['active_timers'])
+        self.stopped();return self.public()
+    def observe(self):
+        need(self.s['status'] in ('DRAINING','ROLLBACK_DRAINING'),'PHASE_OBSERVE');self.stopped();obs=self.observation();self.s['observation']=obs
+        if obs['idle']:self.phase('ROLLBACK_READY' if self.s['status']=='ROLLBACK_DRAINING' else 'DRAINED')
+        elif time.time()-self.s['drain_started']>=1800:
+            need(not self.s['install_started'],'ROLLBACK_DRAIN_TIMEOUT_HOLD')
+            self.cas();self.s['error']='DRAIN_TIMEOUT_SOURCE_UNTOUCHED';self.phase('STOPPED')
+            if self.s['active_timers']:self.b.ctl('start',*self.s['active_timers'])
+        else:self.save()
+        return self.public()
+    def install(self):
+        need(self.s['status']=='DRAINED' and not self.s['install_started'],'INSTALL_ONCE_ONLY')
+        self.s['install_attempted']=True;self.save()
+        with self.advisory():
+            self.stopped();need(self.observation()['idle'],'NOT_DRAINED');self.cas();self.baseline()
+            self.s['protected']=self.protected();planned={};package=self.package()
+            # Rewrite only changed bytes; the archive still contains the complete 465-file closure.
+            for rel,(raw,mode) in package.items():
+                p=self.b.root/rel
+                if p.read_bytes()!=raw:planned[str(p)]=(raw,stat.S_IMODE(p.stat().st_mode))
+            expected=self.expected(self.seal['manifest_sha256'])
+            for p in self.pin_paths():
+                text=p.read_text();need(pins(text)==self.expected(BASE_MANIFEST),'PIN_BEFORE_DRIFT')
+                for key,value in expected.items():text=re.sub(key+r'=[a-f0-9]{64}',key+'='+value,text)
+                need(pins(text)==expected,'PIN_REWRITE');planned[str(p)]=(text.encode(),stat.S_IMODE(p.stat().st_mode))
+            p=self.b.conf/'release.json';v=load(p);v.update(release_sha=TARGET,manifest_sha256=expected[PINS[0]],backup=str(self.b.backup),attempt=ATTEMPT)
+            planned[str(p)]=(raw_json(v),stat.S_IMODE(p.stat().st_mode))
+            self.s['planned']={name:{'record':{**record(name),'sha256':sha(raw)},'bytes_sha256':sha(raw)} for name,(raw,mode) in planned.items()}
+            self.s['install_started']=True;self.phase('INSTALLING')
+            for name,(raw,mode) in planned.items():atomic(name,raw,mode)
+            self.b.ctl('daemon-reload');self.phase('INSTALLED')
+        return self.public()
+    def structural(self,restored=False):
+        expected=self.expected(BASE_MANIFEST if restored else self.seal['manifest_sha256'])
+        checked_manifest(self.b.root,expected[PINS[0]])
+        need(digest(self.b.root/'.podcast-local.json')==BASE_CONFIG,'CONFIG_CHANGED')
+        need(load(self.b.conf/'release.json').get('release_sha')==(BASE if restored else TARGET),'RELEASE_CHANGED')
+        self.cas(installed=not restored)
+        for p in self.pin_paths():need(pins(p.read_text())==expected,'PIN_READBACK')
+        self.b.effective(expected)
+        need(self.protected()==self.s['protected'],'PROTECTED_DATA_CHANGED')
+        if not restored:
+            for name,row in self.s['planned'].items():need(record(name)==row['record'],'INSTALL_INCOMPLETE')
+        return expected
+    def closure(self):
+        spec=importlib.util.spec_from_file_location('sealed_closure',HERE/'closure.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+        m=load(self.b.root/'deploy/vm-runtime-manifest.json');paths={r['path'] for r in m['files']}
+        # Always inspect the real root. A previously sealed graph cannot hide present external data.
+        result=mod.dependency_closure(self.b.root,paths,policy_path=HERE/'runtime-external-inputs.json')
+        result['unshipped']=sorted(set(result['files'])-paths)
+        self.s['closure_observation']={k:result[k] for k in ('missing','unresolved_code','unshipped')};self.save()
+        need(not any(result[k] for k in ('missing','unresolved_code','unshipped')),'FORMAL_CLOSURE_FAILED')
+        return {'status':'PASS','files':len(paths),'external_count':len(result['external'])}
+    def verify(self):
+        need(self.s['status']=='INSTALLED','PHASE_VERIFY')
+        with self.advisory():
+            self.stopped();need(self.observation()['idle'],'VERIFY_BUSY');expected=self.structural()
+            self.s['checks']={'closure':self.closure(),'verify_only':self.b.verify(expected)}
+            self.structural();self.stopped();self.phase('VERIFIED')
+        return self.public()
+    def resume_timers(self,restored=False,unchanged=False):
+        self.stopped();self.s['resume_started_at']=time.time();self.save()
+        if self.s['active_timers']:self.b.ctl('start',*self.s['active_timers'])
+        snap=self.b.snapshot();before=self.s['before']['units']
+        need(self.unit_contract(snap)==self.unit_contract(before),'UNIT_CONTRACT_CHANGED_AFTER_RESUME')
+        for n,v in before.items():
+            if not n.endswith('.timer'):continue
+            after=snap[n];need(after.get('ActiveState')==v.get('ActiveState') and after.get('UnitFileState')==v.get('UnitFileState'),'TIMER_RESTORE_FAILED '+n)
+            if n in self.s['active_timers']:
+                need(after.get('NextElapseUSecRealtime') not in ('','n/a',None) or bool(after.get('TimersMonotonic')),'TIMER_NEXT_MISSING '+n)
+                # A crossed calendar window is unknown and must not silently change NEXT.
+                if v.get('TimersCalendar'):need(after.get('NextElapseUSecRealtime')==v.get('NextElapseUSecRealtime'),'CALENDAR_NEXT_CHANGED '+n)
+        self.s['timer_readback']=snap;self.phase('RESUMED_UNCHANGED' if unchanged else 'ROLLED_BACK' if restored else 'DEPLOYED_VERIFIED')
+    def safe_resume(self,restored=False,unchanged=False):
+        try:self.resume_timers(restored=restored,unchanged=unchanged)
+        except Exception:
+            if self.s['active_timers']:self.b.ctl('stop',*self.s['active_timers'])
+            self.phase('ROLLBACK_FAILED' if restored else 'STOPPED')
+            raise
+    def unchanged(self):
+        need(self.s['status'] in ('DRAINED','STOPPED') and self.s.get('install_failed_before_write') is True,'UNCHANGED_INSTALL_FAILURE_REQUIRED')
+        need(self.s.get('install_started') is False and not self.s.get('planned'),'UNCHANGED_REQUIRES_NO_INSTALL_WRITES')
+        need(any(x.get('action')=='install' for x in self.s.get('error_history',[])),'UNCHANGED_INSTALL_ERROR_REQUIRED')
+        self.stopped();need(self.observation()['idle'],'UNCHANGED_BUSY');self.cas();self.baseline()
+        need(self.protected()==self.s['before']['protected'],'UNCHANGED_PROTECTED_DRIFT')
+        timers=[n for n,v in self.s['before']['units'].items() if n.endswith('.timer') and v.get('ActiveState')=='active']
+        need(self.s['active_timers']==timers,'UNCHANGED_TIMER_SET_DRIFT')
+    def status(self):
+        result=self.public();result['install_started']=self.s['install_started']
+        try:
+            with self.advisory():self.unchanged()
+            result['resume_unchanged']={'allowed':True,'command':shlex.join(['/usr/bin/python3',str(HERE/'controller.py'),'resume-unchanged'])}
+        except Exception as e:result['resume_unchanged']={'allowed':False,'reason':str(e)}
+        return result
+    def resume_unchanged(self):
+        with self.advisory():
+            self.unchanged();self.s['unchanged_verified_at']=time.time();self.phase('RESUMING_UNCHANGED')
+        # Release producer locks before timers can fire; no source write or retry.
+        self.safe_resume(unchanged=True);return self.public()
+    def resume(self):
+        need(self.s['status']=='VERIFIED','VERIFY_BEFORE_RESUME')
+        with self.advisory():
+            self.stopped();need(self.observation()['idle'],'RESUME_BUSY');self.structural();self.phase('RESUMING')
+        # Locks must be released before starting timers, which may fire immediately.
+        self.safe_resume();return self.public()
+    def rollback(self):
+        need(self.s['status'] in {'BACKED_UP','DRAINING','DRAINED','INSTALLING','INSTALLED','VERIFIED','RESUMING','DEPLOYED_VERIFIED','STOPPED'},'PHASE_ROLLBACK_STOP')
+        self.s['drain_started']=time.time();self.phase('ROLLBACK_DRAINING')
+        snap=self.b.snapshot();active=[n for n,v in snap.items() if n.endswith('.timer') and v.get('ActiveState')=='active']
+        need(set(active)<=set(self.s['active_timers']),'UNEXPECTED_ACTIVE_TIMER')
+        if active:self.b.ctl('stop',*active)
+        self.observe()
+        if self.s['status']=='ROLLBACK_READY':return self.restore()
+        return self.public()
+    def restore(self):
+        need(self.s['status']=='ROLLBACK_READY','PHASE_RESTORE')
+        with self.advisory():
+            self.stopped();need(self.observation()['idle'],'RESTORE_BUSY');self.cas(installed=True)
+            if self.s.get('protected'):need(self.protected()==self.s['protected'],'RESTORE_PROTECTED_DRIFT')
+            else:self.s['protected']=self.protected()
+            self.phase('RESTORING')
+            for name in self.s['planned']:
+                row=self.s['entries'][name];need(row['kind']=='file','RESTORE_SCOPE_INVALID')
+                atomic(name,(self.b.backup/'files'/row['blob']).read_bytes(),row['mode'])
+            self.b.ctl('daemon-reload');self.cas();expected=self.structural(restored=True)
+            # Critical barrier: no timer start before all restored entrypoints verify.
+            self.s['rollback_checks']={'closure':self.closure(),'verify_only':self.b.verify(expected)}
+            self.structural(restored=True);self.stopped();self.s['restore_verified_at']=time.time();self.save()
+        self.safe_resume(restored=True);return self.public()
+
+
+def main(argv=None, *, backend=None):
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['preflight','backup','quiesce','observe','install','verify','resume','resume-unchanged','rollback','restore','status']);p.add_argument('--arg',type=P);a=p.parse_args(argv)
+    b=backend if backend is not None else Native();c=None
+    try:
+        b.guard()
+        # One command at a time without creating a lock inside business data.
+        b.backup.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+        with (b.backup.parent/(ATTEMPT+'.command.lock')).open('a') as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB);c=Controller(b)
+            # Explicit rollback owns a separate continuation path; an earlier
+            # install/verify/resume error remains evidence, not a retry permit.
+            recovery_action=bool(c.s and (
+                (a.action=='observe' and c.s['status']=='ROLLBACK_DRAINING') or
+                (a.action=='restore' and c.s['status']=='ROLLBACK_READY')))
+            need(not c.s or not c.s.get('error') or a.action in ('status','rollback','resume-unchanged') or recovery_action,'ERROR_REQUIRES_REVIEW_NO_RETRY')
+            if a.action=='status':need(c.s is not None,'NO_ATTEMPT');result=c.status()
+            elif a.action=='backup':need(a.arg is not None,'PREFLIGHT_RECEIPT_REQUIRED');result=c.backup(load(a.arg))
+            elif a.action=='resume-unchanged':need(c.s is not None,'NO_ATTEMPT');result=c.resume_unchanged()
+            else:result=getattr(c,a.action)()
+        print(json.dumps(result,ensure_ascii=False,indent=2))
+    except Exception as e:
+        # Never auto-retry/restore/start timers following an unknown or interrupted state.
+        if c and c.s:
+            if a.action=='install' and c.s['status']=='DRAINED' and c.s.get('install_attempted') and c.s.get('install_started') is False:
+                c.s['install_failed_before_write']=True
+            c.s.setdefault('error_history',[]).append({
+                'action':a.action,'reason':str(e),
+                'at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
+            c.s['error']=str(e)
+            if c.s['status'] in ('RESTORING','ROLLBACK_READY','ROLLBACK_DRAINING'):c.phase('ROLLBACK_FAILED')
+            else:c.save()
+        if a.action=='preflight':
+            result=e.report if isinstance(e,PreflightBlocked) else {'status':'PREFLIGHT_BLOCKED','reason':str(e),'blocked_paths':[readable(e.filename)] if isinstance(e,OSError) and e.filename else []}
+            print(json.dumps({**result,'attempt':ATTEMPT},ensure_ascii=False));return 2
+        print(json.dumps({'status':'STOPPED','reason':str(e),'attempt':ATTEMPT},ensure_ascii=False));return 2
+    return 0
+if __name__=='__main__':sys.exit(main())
