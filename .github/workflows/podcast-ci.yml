@@ -20,16 +20,16 @@ on:
         default: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{ github.event_name == 'push' && format('-{0}', github.run_id) || '' }}
-  # Metadata waits for the current full fast; a new PR push still cancels it.
-  cancel-in-progress: ${{ github.event_name != 'push' && github.event_name != 'pull_request_review' && !contains(fromJSON('["labeled","unlabeled","ready_for_review","converted_to_draft"]'), github.event.action) }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{ github.event_name == 'push' && format('-{0}', github.run_id) || '' }}${{ contains(fromJSON('["labeled","unlabeled","ready_for_review","converted_to_draft","submitted"]'), github.event.action) && '-metadata' || '' }}
+  # Metadata has its own group: it cannot replace a pending full fast.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
   contents: read
 
 jobs:
   fast:
-    name: ${{ (github.event_name == 'pull_request_review' || (github.event_name == 'pull_request' && contains(fromJSON('["labeled","unlabeled","ready_for_review","converted_to_draft"]'), github.event.action))) && 'merge-syntax' || 'fast' }}
+    name: ${{ contains(fromJSON('["labeled","unlabeled","ready_for_review","converted_to_draft","submitted"]'), github.event.action) && 'merge-syntax' || 'fast' }}
     if: ${{ (github.event_name != 'pull_request_review' || github.event.review.state == 'approved') && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'ready-to-merge') }}
     outputs:
       run_heavy: ${{ steps.scope.outputs.run_heavy }}

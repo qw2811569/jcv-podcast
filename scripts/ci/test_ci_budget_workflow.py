@@ -51,12 +51,22 @@ for(const row of cases){
  assert.equal(evaluate(expressions.fast_if,row.context),row.expected_fast);
  assert.equal(evaluate(expressions.fast_name,row.context),row.expected_name);
  assert.equal(evaluate(expressions.app_if,row.context),row.expected_heavy);
- const metadata=row.context.github.event_name==='pull_request_review'||['labeled','unlabeled','ready_for_review','converted_to_draft'].includes(row.context.github.event.action);
- assert.equal(evaluate(expressions.cancel,row.context),row.context.github.event_name!=='push'&&!metadata);
+ assert.equal(evaluate(expressions.cancel,row.context),row.context.github.event_name!=='push');
 }
 const pr=structuredClone(cases.find(x=>x.context.github.event_name==='pull_request').context);
 const review=structuredClone(pr);review.github.event_name='pull_request_review';review.github.ref='refs/heads/main';
-assert.equal(key(pr),key(review),'review and push of one PR must cancel the same group');
+assert.notEqual(key(pr),key(review),'metadata must never replace a full PR fast, running or pending');
+const label=structuredClone(pr);label.github.event.action='labeled';
+assert.equal(key(label),key(review),'label and review share only the metadata queue');
+// Reproduce review finding: A cancels, B is pending full, then C metadata arrives.
+const pending=new Map([[key(pr),{id:'B',kind:'full-fast'}]]);
+pending.set(key(review),{id:'C',kind:'merge-syntax'});
+assert.equal(pending.get(key(pr)).id,'B','C must not replace pending full fast B');
+const newer=structuredClone(pr);newer.github.run_id=3;
+pending.set(key(newer),{id:'D',kind:'full-fast'});
+assert.equal(pending.get(key(pr)).id,'D','a newer push replaces the older full fast');
+assert.equal(pending.get(key(review)).id,'C','full and metadata queues stay independent');
+console.log('pending sequence A(cancelling) -> B(full pending) -> C(metadata): B retained; new push D replaces B');
 const other=structuredClone(pr);other.github.event.action='labeled';other.github.event.label.name='documentation';
 assert.equal(evaluate(expressions.fast_if,other),false,'unrelated labels must not consume a runner');
 const push=structuredClone(cases[0].context),next=structuredClone(push);next.github.run_id=2;

@@ -28,7 +28,7 @@ paths 篩選直接使用真 Git diff。只有 `README.md`、`INDEX.md`、`CHANGE
 
 輕量檢查讀 package JSON 及 CI Python 自身的語法，再檢查變更中的 Python／JSON／JS／shell；不 import producer、不寫 bytecode、資料或集目錄。
 
-concurrency 的基底 group 使用 `${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}`，PR 新 push／手動事件取消舊 run。label／核准等 metadata 事件不取消正在跑的完整 fast，會排在它後面；輕量綠燈不能蓋掉或取消尚未驗完的完整檢查。push 使用 `cancel-in-progress: false` 並加 `run_id` 尾碼，因 GitHub 即使不取消正在跑的工作，預設仍會替換同 group 的 pending run；唯一尾碼才讓不同 push 都保留。[GitHub concurrency 規則](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency)
+concurrency 的基底 group 使用 `${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}`，PR 新 push／手動事件取消舊 run。label／核准等 metadata 事件使用額外的 `-metadata` group，只會取消舊 metadata，不能取代 running 或 pending 的完整 fast。兩組可並行；merge-syntax 結果不代替原 fast。新 push 不會跨組取消已開始的舊 metadata，這項界線與用量影響列在 RESULT。push 使用 `cancel-in-progress: false` 並加 `run_id` 尾碼，因 GitHub 即使不取消正在跑的工作，預設仍會替換同 group 的 pending run；唯一尾碼才讓不同 push 都保留。[GitHub concurrency 規則](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency)
 
 兩條 base 的原 job／check 名稱為 `fast`、`app-python313`。11/14 只讀 branch API 回報兩條 base 的 `protected=false`、required_status_checks 的 contexts／checks 空、enforcement off；rulesets／effective-rules API 因私有方案回 403，原件與界線在 RESULT。未改 branch protection。將來若另設 required checks，`merge-syntax` 不能代替 `fast`；須注意 skip／缺失 check 與要求的 check 名稱是否一致，本票不替本人改保護規則。
 
