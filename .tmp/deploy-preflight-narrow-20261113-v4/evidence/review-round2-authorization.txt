@@ -1,0 +1,5 @@
+本人透過 Assistant 送達的續令：
+Your Assistant added one review round to JP-14: 2 in all. Have your final commit reviewed, record it with `/home/chenkuichen/.local/bin/herdr-task reviewed JP-14 --folder /home/chenkuichen/app/jcv-podcast --report "<findings, a line>"`, then run ready again.
+
+本次 herdr-task show 原生讀回：
+review rounds: 1 of 2 used (1 added by the assistant)

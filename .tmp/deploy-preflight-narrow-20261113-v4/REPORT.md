@@ -1,4 +1,4 @@
-v4 修正版已通過二十四項本機測試，原封包與正式機未動；最新提交仍待獨立覆核，尚未送驗收。本人只需要請 Assistant 追加一輪獨立覆核；正式機目前不操作。
+v4 修正版已通過二十四項本機測試，原封包與正式機未動；覆核是否放行，以 Herdr 綁定本提交的紀錄為準。本人目前不用動手；覆核通過後只需在任務卡驗收，正式部署仍須另批。
 
 preflight 是部署前檢查；quiesce 是暫停排程、等待現有工作結束；timer 是定時啟動工作的排程器；雜湊是檔案內容指紋；before 是換檔前的原狀快照；閉包是程式會讀到的依賴檔案集合。
 
@@ -93,9 +93,9 @@ b85af9919a3a70734488279d190bf875e4e30b3f0b97c35f40cbda923d6ef6fa  .tmp/deploy-pr
 可查原件：`evidence/pytest-final.txt`、`acceptance.json`、`package-check.txt`、`gitleaks-final.json`、`gitleaks-final.txt`、`original-unchanged.json`。本輪本人額外介入 0 次；最終測試耗時 406.77 秒，整票執行時間可核區間從 `2026-11-13T01:06:01.894600+00:00` 的原件快照起，收尾時間以最終掃描收據與 Herdr 紀錄為準，不將此縮短區間冒充完整計費時長。token/費用來源未提供，仍為 unknown。
 
 
-## 第一輪覆核退件與修正：最新提交尚未覆核
+## 第一輪覆核退件與修正：追加覆核依最新提交登錄
 
-唯一一輪獨立覆核針對 `5f808bb86057afb403cfe0c9cc1573aabf5f566f`，結果是 1 major、1 minor、0 blocker，已依真實結果登錄 Herdr，沒有改成通過。原文保存在 `evidence/review-round1.txt`。
+第一輪獨立覆核針對 `5f808bb86057afb403cfe0c9cc1573aabf5f566f`，結果是 1 major、1 minor、0 blocker，已依真實結果登錄 Herdr，沒有改成通過。原文保存在 `evidence/review-round1.txt`。
 
 major 是兩個作業鎖只在預檢以 rb 讀取，實際 advisory 卻用 r+，所以可讀不可寫仍可能在 quiesce 後失敗，而且 status/resume-unchanged 也需要 r+。作者另用真實 mode 0400、同一個新增案例重現，兩把作業鎖都在預檢錯誤放行，結果見 `evidence/readonly-lock-before.txt`；這不是只靠記憶體模擬。
 
@@ -123,7 +123,7 @@ python3 -m pytest .tmp/deploy-preflight-narrow-20261113-v4/controller/test_contr
 原件：`evidence/gitleaks-review-fix.json` 與 `gitleaks-review-fix.txt`。原封包兩個指紋與開工時仍相同；原二十三項與舊 SHA 只證明受審前一版，不能代證最新提交。
 
 
-**覆核門仍未完成。** 本票 Settings 明列 `Review rounds: at most 1`，唯一一輪已用完。最新修正版未獨立覆核，作者不自行加輪、不再啟動 reviewer、不執行 ready。下一步需要 Assistant 追加一輪覆核額度，再對最新提交核實；正式機與部署授權仍是另案。
+原設定 `Review rounds: at most 1` 已用完，因此作者當時保留待審、沒有送 ready。後續本人透過 Assistant 明確追加一輪，Herdr 已讀回 `1 of 2 used (1 added by the assistant)`；授權原文留在 `evidence/review-round2-authorization.txt`。第二輪對包含本報告的最終提交進行獨立覆核，結果以 Herdr 的 exact-commit reviewed 紀錄為準；只有沒有 major/blocker 才能 ready。這是開發機封包驗收，正式機與部署授權仍是另案。
 
 ## 未證明與界線
 
