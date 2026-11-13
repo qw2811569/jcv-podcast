@@ -1,0 +1,175 @@
+{
+  "at": "2026-11-13T01:26:25.485917+00:00",
+  "pytest": ".......................                                                  [100%]\n23 passed in 406.77s (0:06:46)",
+  "new_tests": 9,
+  "base_tests": 14,
+  "unreadable": {
+    "status": "PREFLIGHT_BLOCKED",
+    "blocked_paths": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast/.tmp/deploy-preflight-narrow-20261113-v4/fixtures/jp14-final/unreadable/home/app/jcv-podcast/podcast/data/notion-transcript-sync/ep70-20261107-corrected-append/notion-append-prefix.json",
+        "uid": 1001,
+        "gid": 1002,
+        "mode": "0o0",
+        "access_r_ok": false,
+        "read_1_byte": false,
+        "error": "[Errno 13] Permission denied: '/home/chenkuichen/app/jcv-podcast/.tmp/deploy-preflight-narrow-20261113-v4/fixtures/jp14-final/unreadable/home/app/jcv-podcast/podcast/data/notion-transcript-sync/ep70-20261107-corrected-append/notion-append-prefix.json'",
+        "readable": false
+      }
+    ],
+    "no_backup": true,
+    "no_quiesce": true
+  },
+  "resume_unchanged": {
+    "state": {
+      "attempt": "preflight-narrow-20261113-2ce3ba0c-v4",
+      "target": "2ce3ba0c81b2e0f8c8b96dfe2ff1f1c096392ee8",
+      "status": "RESUMED_UNCHANGED",
+      "updated_at": "2026-11-13T01:24:55.568676+00:00",
+      "error": "[Errno 11] Resource temporarily unavailable"
+    },
+    "before_unchanged": true,
+    "original_active_only": true,
+    "trace": [
+      {
+        "action": "preflight",
+        "exit": 0,
+        "status": "PREFLIGHT_READY",
+        "reason": null
+      },
+      {
+        "action": "backup",
+        "exit": 0,
+        "status": "BACKED_UP",
+        "reason": null
+      },
+      {
+        "action": "quiesce",
+        "exit": 0,
+        "status": "DRAINING",
+        "reason": null
+      },
+      {
+        "action": "observe",
+        "exit": 0,
+        "status": "DRAINED",
+        "reason": null
+      },
+      {
+        "action": "install",
+        "exit": 2,
+        "status": "STOPPED",
+        "reason": "[Errno 11] Resource temporarily unavailable"
+      },
+      {
+        "action": "status",
+        "exit": 0,
+        "status": "DRAINED",
+        "reason": null
+      },
+      {
+        "action": "resume-unchanged",
+        "exit": 0,
+        "status": "RESUMED_UNCHANGED",
+        "reason": null
+      },
+      {
+        "action": "install",
+        "exit": 2,
+        "status": "STOPPED",
+        "reason": "ERROR_REQUIRES_REVIEW_NO_RETRY"
+      }
+    ]
+  },
+  "started_install_refused": {
+    "state": {
+      "attempt": "preflight-narrow-20261113-2ce3ba0c-v4",
+      "target": "2ce3ba0c81b2e0f8c8b96dfe2ff1f1c096392ee8",
+      "status": "INSTALLED",
+      "updated_at": "2026-11-13T01:25:14.214264+00:00",
+      "error": "UNCHANGED_INSTALL_FAILURE_REQUIRED"
+    },
+    "trace": [
+      {
+        "action": "preflight",
+        "exit": 0,
+        "status": "PREFLIGHT_READY",
+        "reason": null
+      },
+      {
+        "action": "backup",
+        "exit": 0,
+        "status": "BACKED_UP",
+        "reason": null
+      },
+      {
+        "action": "quiesce",
+        "exit": 0,
+        "status": "DRAINING",
+        "reason": null
+      },
+      {
+        "action": "observe",
+        "exit": 0,
+        "status": "DRAINED",
+        "reason": null
+      },
+      {
+        "action": "install",
+        "exit": 0,
+        "status": "INSTALLED",
+        "reason": null
+      },
+      {
+        "action": "status",
+        "exit": 0,
+        "status": "INSTALLED",
+        "reason": null
+      },
+      {
+        "action": "resume-unchanged",
+        "exit": 2,
+        "status": "STOPPED",
+        "reason": "UNCHANGED_INSTALL_FAILURE_REQUIRED"
+      }
+    ]
+  },
+  "resume_readback_failure_cannot_retry": {
+    "state": {
+      "attempt": "preflight-narrow-20261113-2ce3ba0c-v4",
+      "target": "2ce3ba0c81b2e0f8c8b96dfe2ff1f1c096392ee8",
+      "status": "STOPPED",
+      "updated_at": "2026-11-13T01:25:57.863835+00:00",
+      "error": "UNCHANGED_RESUME_ONCE_ONLY"
+    },
+    "one_start_only": true,
+    "trace": [
+      {
+        "action": "install",
+        "exit": 2,
+        "status": "STOPPED",
+        "reason": "[Errno 11] Resource temporarily unavailable"
+      },
+      {
+        "action": "resume-unchanged",
+        "exit": 2,
+        "status": "STOPPED",
+        "reason": "TIMER_NEXT_MISSING jcv-podcast-release.timer"
+      },
+      {
+        "action": "status",
+        "exit": 0,
+        "status": "STOPPED",
+        "reason": null
+      },
+      {
+        "action": "resume-unchanged",
+        "exit": 2,
+        "status": "STOPPED",
+        "reason": "UNCHANGED_RESUME_ONCE_ONLY"
+      }
+    ]
+  },
+  "seal_sha256": "374782c066b57a4f00f073032057da564f66d6eca16e21cbb0662c8ced2ceafc",
+  "package_sha256": "bd050d9d2e4ef90f63fbf417c9eee6cdbdbf44f12a62050ff6e3be15e281c596"
+}

@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "count": 78720,
+  "immutable_files": {
+    "PACKAGE-SHA256SUMS": {
+      "sha256": "b85af9919a3a70734488279d190bf875e4e30b3f0b97c35f40cbda923d6ef6fa"
+    },
+    "controller/seal.json": {
+      "sha256": "069ec9ebf40f3e1e7370d053026e658ecbb81880337ba2388efd21485e8ef596"
+    },
+    "controller/controller.py": {
+      "sha256": "ed0c20dc7eed05898664abf464f577a614556d49b1eb7b2d387b12c5581120a7"
+    },
+    "controller/closure.py": {
+      "sha256": "06de3e4adc4178ec4193a1fa6ee2c052ac7593cb61fd0339d78493df72572a99"
+    },
+    "controller/test_controller.py": {
+      "sha256": "16381eef8050d19582dd001cfc0b71475ab9d6603c94db9692a805cc251020ca"
+    },
+    "RUNBOOK.md": {
+      "sha256": "663846e7410fc4e13b9dbcb6f4dc68d00f5752d52dad86d332a8e05adcb2c722"
+    }
+  }
+}

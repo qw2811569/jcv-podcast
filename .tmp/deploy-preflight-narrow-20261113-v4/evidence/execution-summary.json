@@ -1,0 +1,18 @@
+{
+  "finished_checks_at": "2026-11-13T01:29:14.306425+00:00",
+  "test_exit": 0,
+  "test_count": 23,
+  "added_tests": 9,
+  "test_seconds": 406.77,
+  "scan_exit": 0,
+  "secret_findings": 0,
+  "human_interventions": 0,
+  "tokens": {
+    "input": "unknown",
+    "cached": "unknown",
+    "output": "unknown"
+  },
+  "cost": "unknown",
+  "cost_source": "unknown",
+  "production_operations": 0
+}
