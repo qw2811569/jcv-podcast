@@ -1,0 +1,280 @@
+{
+  "observed_at": "2026-11-13(Fri) Asia/Taipei; tool read in this job",
+  "source": "Google Drive connector / GitHub connector / development-host read-only systemctl",
+  "release_base": "987275587a50ef29cfc0056573ad52cbba5f4387",
+  "open_pr_count": 31,
+  "open_prs": [
+    {
+      "number": 122,
+      "title": "dev-channel：無模型巡檢與新單單次 Codex 回單",
+      "head": "3bf1e5d94d42acee1d984ec0d6219e17d1984d44",
+      "base": "release/p3-drive-flow-v3",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/122"
+    },
+    {
+      "number": 117,
+      "title": "feat(postrecord): 改由 app 校對、持久 relay 與正式 proposal inbox",
+      "head": "0398c033b3fa9d6d83dd85295467ff4aacca8f11",
+      "base": "release/p3-drive-flow-v3",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/117"
+    },
+    {
+      "number": 110,
+      "title": "P3-feed-capacity-20261105: 讓 2026-11-06(Fri) 18:40 的自動 feed 不靠人工放料，也能讀回完整正式原料並放上 Drive",
+      "head": "9178c524c05fc5f63559b255a20833d494f03b96",
+      "base": "recovery-base/p3-production-5ab3e9ff-20261104",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/110"
+    },
+    {
+      "number": 109,
+      "title": "P3-postrecord-independence: 補接可恢復的正式端 RSS 音檔、ASR、閱讀投影與 app 單一 Notion writer 交接／讀回工具",
+      "head": "cc7810fe4a2f9b46f1f6b048a22c9e9ab112ca95",
+      "base": "release/p3-drive-flow-v3",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/109"
+    },
+    {
+      "number": 108,
+      "title": "test(cards): 補 EP50／EP52 原始 HTML 的遠端字型拒絕反例（#104）",
+      "head": "efac79baf70a093d95fa2c4512e5c68f2dd3601f",
+      "base": "release/p3-drive-flow-v3",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/108"
+    },
+    {
+      "number": 107,
+      "title": "fix: 提供可變對帳單預覽誤入 source pins 的精確恢復包",
+      "head": "c78dcd386b13b89f7a36c41ba71bf25ed8e05861",
+      "base": "recovery-base/p3-production-5ab3e9ff-20261104",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/107"
+    },
+    {
+      "number": 106,
+      "title": "P3-97-confirmation-owner: 修復既有 #97 第一項：無法解析的 IG confirmation 原件若明示別集 EP，不得因所在目錄相同而借用 shortcode。",
+      "head": "451eab274dfc7e00c86382d0f80c693c779b3b47",
+      "base": "release/p3-drive-flow-v3",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/106"
+    },
+    {
+      "number": 105,
+      "title": "chore: 接入共用工單規則，保留 repo 專屬設定",
+      "head": "08aea497d18005ea092dcd4b0b28fe8e9444fc07",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/105"
+    },
+    {
+      "number": 84,
+      "title": "docs: 對齊11/02 Podcast真正未完工作與續作分組",
+      "head": "31a16902bdb82307aac012db6ce3eea47051e92e",
+      "base": "release/p3-drive-flow-v3",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/84"
+    },
+    {
+      "number": 82,
+      "title": "feat(skills): Claude App 個股／族群完整研究 skill",
+      "head": "ade7dbe9bbe470c56c7be2573acacab2b2c2687d",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": false,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/82"
+    },
+    {
+      "number": 70,
+      "title": "docs: 策略連續性稽核與 EP60 history 恢復缺件方案",
+      "head": "70a4a32afa8110b77261b7e3d0b6dccf9fba4451",
+      "base": "release/p3-drive-flow-v3",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/70"
+    },
+    {
+      "number": 39,
+      "title": "feat(ci): P3 兩條平行 ephemeral slots（source only）",
+      "head": "e1dee9d3a5b36511324ab3508668ebb7fb7e537a",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/39"
+    },
+    {
+      "number": 32,
+      "title": "Podcast 研究供料、寫稿規範與 EP66 交付（CI 未通過）",
+      "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+      "base": "p3/b3-r2-completion-20261022",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/32"
+    },
+    {
+      "number": 31,
+      "title": "deploy prep: 將 FinMind 研究 guard 疊在正式 EP64 head",
+      "head": "5b0d8c236f66f3c408fce7d4acc3dc105a8f8db4",
+      "base": "fix/ep64-cards-r7-20261018",
+      "draft": false,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/31"
+    },
+    {
+      "number": 29,
+      "title": "修正 P3 Friday 原生邊界與 CI 驗證流程",
+      "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/29"
+    },
+    {
+      "number": 28,
+      "title": "修正 EP65 CI：真原件回歸與隔離瀏覽器",
+      "head": "4a382a4177ac8f6f46271d097c2afa2fd08f2a28",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/28"
+    },
+    {
+      "number": 27,
+      "title": "修復週五圖卡結算與通知／狀態頁回執接線",
+      "head": "b82328dcc8e22dd71046648e3d664c2ceed3339d",
+      "base": "feat/friday-cards-2200-20261018",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/27"
+    },
+    {
+      "number": 26,
+      "title": "test(friday): 將固定部署工具與完整交易接上專用 CI",
+      "head": "5e5f82dcb396ff459150c66415a5b588d6b8be5b",
+      "base": "feat/friday-cards-2200-20261018",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/26"
+    },
+    {
+      "number": 25,
+      "title": "fix(podcast): resume accepted candidate adoption after busy guard",
+      "head": "19e3063630e2f19af26af8329ef1dd039d745652",
+      "base": "fix/p3-ledger-writer-cap-r34-20261018",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/25"
+    },
+    {
+      "number": 23,
+      "title": "fix(podcast): retain writer receipts beyond normal history cap",
+      "head": "31eb7c9516fe72aa6e62fae4171cdff2eb0bfe95",
+      "base": "feat/ep65-dual-flow-20261018",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/23"
+    },
+    {
+      "number": 22,
+      "title": "fix: preserve card evidence through decoder and attestation recovery",
+      "head": "a28a299e8c356300115ce63ee5e92895ea8b008b",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": false,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/22"
+    },
+    {
+      "number": 20,
+      "title": "fix(podcast): integrate admission repairs and production units verification",
+      "head": "f468696eaea45fd3c976bf3b8f52fba4055d689a",
+      "base": "fix/bug45-final-20261018",
+      "draft": false,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/20"
+    },
+    {
+      "number": 19,
+      "title": "週五三組圖卡獨立出卡與 21:00／22:00 告警",
+      "head": "34975bbb20804c9361b7a5755c6038eedb55b50c",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/19"
+    },
+    {
+      "number": 18,
+      "title": "fix(podcast): 補既有告警與 postclose units 接線驗證入口",
+      "head": "3c86ba80f6f054ea41ffa71f1a234e5b79238d63",
+      "base": "fix/ep64-receipt-scope-r5-20261017",
+      "draft": false,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/18"
+    },
+    {
+      "number": 17,
+      "title": "修復主筆失敗後圖卡接續與休市 checkpoint",
+      "head": "e20acb7d1d8c31d8e2e56cad1ba66257c16b9c62",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": false,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/17"
+    },
+    {
+      "number": 16,
+      "title": "恢復 EP64 正式計分與受控修訂，保留藏卡與 VOICE 修正",
+      "head": "05e80e06458efb78c07e17915358c9bf1606d606",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": false,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/16"
+    },
+    {
+      "number": 15,
+      "title": "fix(podcast): accept receipted post-recording card scopes",
+      "head": "8609a9b940d3674673df885fc795086b855cc506",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/15"
+    },
+    {
+      "number": 14,
+      "title": "fix(podcast): unify card discovery for evidence namespaces",
+      "head": "7a3061772d4c22b6559aec9f659da115c14d976f",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": false,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/14"
+    },
+    {
+      "number": 13,
+      "title": "接通 EP65 雙候選稿手機流程與凍結圖卡預覽",
+      "head": "5f547e617a38854865541d7b12de9636d24ee902",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/13"
+    },
+    {
+      "number": 12,
+      "title": "fix(podcast): exclude Firstory receipts from audience and QA scopes",
+      "head": "4b143cef85ee19246948a926a0642793f5d43479",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": false,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/12"
+    },
+    {
+      "number": 10,
+      "title": "fix(podcast): add reviewed EP64 repair and publication eligibility guards",
+      "head": "36824d14ac3b08798c961091844068bcdc162adf",
+      "base": "migration/podcast-standalone-20261007",
+      "draft": true,
+      "url": "https://github.com/qw2811569/jcv-podcast/pull/10"
+    }
+  ],
+  "answer_references": [
+    {
+      "title": "ANS-20261113-packet-stalled-since-ep70.md",
+      "id": "1U1clUMaigdc6dUpj_KfC0jvAW3fTstwB",
+      "url": "https://drive.google.com/file/d/1U1clUMaigdc6dUpj_KfC0jvAW3fTstwB/view?usp=drivesdk"
+    },
+    {
+      "title": "ANS-20261112-story-png-mirror.md",
+      "id": "100TRnDn1_n1bAewvtDNL6uJzbxE5qu4t",
+      "url": "https://drive.google.com/file/d/100TRnDn1_n1bAewvtDNL6uJzbxE5qu4t/view?usp=drivesdk"
+    },
+    {
+      "title": "ANS-20261112-pcb-selloff-why.md",
+      "id": "1jgYVss3NiRiOsjXyM7Vi7k49OKJVS6PP",
+      "url": "https://drive.google.com/file/d/1jgYVss3NiRiOsjXyM7Vi7k49OKJVS6PP/view?usp=drivesdk"
+    },
+    {
+      "title": "ANS-20261112-market-views-into-podcast.md",
+      "id": "1OFcqk590Rk4tv6L8zs1ffM8ipvyqboW2",
+      "url": "https://drive.google.com/file/d/1OFcqk590Rk4tv6L8zs1ffM8ipvyqboW2/view?usp=drivesdk"
+    }
+  ],
+  "formal_host_read": false,
+  "ci_rerun": false
+}

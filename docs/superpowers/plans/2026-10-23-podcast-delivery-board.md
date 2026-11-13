@@ -1,5 +1,9 @@
 # Podcast 本次交付看板
 
+## TOOL-20261113-roles-adopted：分工與待上線盤點
+
+Owner：本單 Codex（規範候選）／release owner（整合與上線）。本人分工原件已收進 method 與 AGENTS／CLAUDE／cowork 入口候選，method 0.8.11 本機來源檢查通過；未合併、未部署、未更新 Drive method。下一步由 release owner 保留另支 0.8.9 與 #122 的 0.8.10 正文後整合重 stamp，再沿既有 feed 讀回驗收；app 自驗依本人定案先行。這不接手其他單或取消下方任何舊承諾。[分工原件](../../reviews/roles-source-20261113.md)、[衝突／所有現存 OPEN PR 與待上線盤點](../../reviews/roles-adopted-20261113.md)、[exact-head 清單](../../reviews/roles-inventory-20261113.json)。
+
 更新：2026-10-29T02:19:30.982314+08:00（Asia/Taipei）。主控維護本表；這不是取代73項工程帳或驗收門的新狀態機。
 
 **EP66審稿實物已交：19張1080＋19張240、四系列、總覽與ZIP v3。** 新core4四張已過Root8實看及同一Claude獨立initial／cross ACCEPT_NARROW；native initial8個Read原bytes全SHA核。ZIP v3為2,758,004B／`eb01ac253a8256945fc49cdb36b03c4f96e8cf7b22786a29bacf098c813b68ea`，實解壓1280／390皆19圖loaded、分類4／復原19、0error／無橫溢。原15張30PNG exact及v2ZIP保。Notion全文exact、本人EP64發布確認已閉。同次Pi已回收審稿資料ACCEPT_NARROW／source REJECT／native E2E REJECT；Pi未看PNG。source未採main，daily／capability／全工程CI／native／formal held仍保。

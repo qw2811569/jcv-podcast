@@ -1,4 +1,4 @@
-<!-- jcv-method-version: {"version":"0.8.8","source_commit":"980709d61390ed955457bba2c5fa5693ad86a7e6","sha256":"1a5a556e3c434ffd458807a0e25bae65f0342fa6b48f7d3bf8c541290885db9f","sha256_scope":"body_utf8_after_header_newline"} -->
+<!-- jcv-method-version: {"version":"0.8.11","source_commit":"05dcc1d40b316b1f9f7b754857ec98ec97013652","sha256":"04c657e819a9bd76908426e360b6156b68c828a930fb0193199c579a9a427548","sha256_scope":"body_utf8_after_header_newline"} -->
 # Claude app 寫稿補充（Drive method 現行版）
 
 三方範圍與 app 收稿驗收先讀 `delivery-contract.md`〈三方分工與收稿驗收（2026-11-13 優先適用）〉；它取代舊 VM 獨佔驗收分工，規則先在 app 生效、正式缺件不擋稿。完整研究、口吻、數字雙證、前集實錄回看與整稿自審仍讀 Drive method 及本檔；既有規則不重抄。本檔補原先只在 Claude Code 記憶、app 讀不到的操作條件。
