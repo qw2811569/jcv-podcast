@@ -4,10 +4,35 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { scopedCardRegistrySha, legacyPublishedCardRegistrySha, compatibleFridayBriefRegistrySha } from './card-registry-source.mjs'
+import { scopedCardRegistrySha, legacyPublishedCardRegistrySha, compatibleFridayBriefRegistrySha, compatibleFridayPublishOnlyRegistrySha } from './card-registry-source.mjs'
 
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const save = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
+
+const publishContract = JSON.parse(fs.readFileSync(new URL('./fixtures/friday-brief-registry-publish.json', import.meta.url)))
+const edits = (value, changes = []) => {
+  for (const change of changes) {
+    const keys = change.slice(0, -2), last = change.at(-2), replacement = change.at(-1)
+    let parent = value
+    for (const key of keys) parent = parent[key]
+    parent[last] = replacement
+  }
+}
+for (const spec of publishContract.cases) {
+  test(`Friday raw registry binding: ${spec.name}`, () => {
+    const before = structuredClone(publishContract.registry)
+    edits(before, spec.before)
+    const bound = Buffer.from(`${JSON.stringify(before, null, 2)}\n${spec.before_suffix ?? ''}`)
+    const current = structuredClone(before)
+    edits(current, spec.after)
+    const raw = Buffer.from(`${JSON.stringify(current, null, spec.after_indent ?? 2)}\n${spec.after_suffix ?? ''}`)
+    const receiptSha = spec.sha_override ?? sha(bound)
+    const receiptBytes = spec.omit_bytes ? null : bound.length + (spec.bytes_delta ?? 0)
+    const accepted = sha(raw) === receiptSha && (receiptBytes === null || raw.length === receiptBytes)
+      || compatibleFridayPublishOnlyRegistrySha(raw, publishContract.episode, receiptSha, receiptBytes) === receiptSha
+    assert.equal(accepted, spec.accepted)
+  })
+}
 
 test('卡片 registry 投影忽略本集發布狀態與後來建號，仍看見舊集變動', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'card-registry-'))

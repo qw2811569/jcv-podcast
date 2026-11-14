@@ -739,7 +739,7 @@
     },
     {
       "path": "podcast/tools/lib/card-registry-source.mjs",
-      "sha256": "516e4c18a65f5e7e70436cde78c5f6162b8fb0c91b17081cee1a75a5d721e125"
+      "sha256": "1576e6bf5295e1fff617d0ee94fc5f406e8bc3d2b85727057045af5d636a69a9"
     },
     {
       "path": "podcast/tools/lib/card-role-projection.mjs",
@@ -811,7 +811,7 @@
     },
     {
       "path": "podcast/tools/lib/drive-session/formal-reader.py",
-      "sha256": "994cf591ac984f931747f87e400f7917ee5c0572a30885cba0b4ab83e4d8f7af"
+      "sha256": "a9f47386d071a14febedb8a3a5b4923b4e0c3db4a050d0e1c9fa3facb48958dc"
     },
     {
       "path": "podcast/tools/lib/drive-session/readonly-apps-client.py",

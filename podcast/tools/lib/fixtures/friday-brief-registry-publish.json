@@ -1,0 +1,41 @@
+{
+  "episode": "ep68",
+  "registry": {
+    "schema_version": 1,
+    "active_episode": "ep68",
+    "episodes": {
+      "ep66": { "episode": 66, "air_date": "2026-10-23", "slot_type": "fri", "status": "published" },
+      "ep67": { "episode": 67, "air_date": "2026-10-28", "slot_type": "wed", "status": "in_production" },
+      "ep68": { "episode": 68, "air_date": "2026-10-30", "slot_type": "fri", "status": "in_production", "title": "週五原件" }
+    }
+  },
+  "cases": [
+    { "name": "unchanged exact binding", "accepted": true },
+    { "name": "preceding Wednesday publish only", "after": [["episodes", "ep67", "status", "published"]], "accepted": true },
+    { "name": "SHA-only receipt still binds all bytes", "after": [["episodes", "ep67", "status", "published"]], "omit_bytes": true, "accepted": true },
+    { "name": "other predecessor field changed", "after": [["episodes", "ep67", "status", "published"], ["episodes", "ep67", "title", "changed"]], "accepted": false },
+    { "name": "holding field changed", "after": [["episodes", "ep67", "status", "published"], ["holdings", "2330"]], "accepted": false },
+    { "name": "current title changed", "after": [["episodes", "ep67", "status", "published"], ["episodes", "ep68", "title", "changed"]], "accepted": false },
+    { "name": "different episode published", "before": [["episodes", "ep66", "status", "in_production"]], "after": [["episodes", "ep66", "status", "published"]], "accepted": false },
+    { "name": "two episodes published", "before": [["episodes", "ep66", "status", "in_production"]], "after": [["episodes", "ep66", "status", "published"], ["episodes", "ep67", "status", "published"]], "accepted": false },
+    { "name": "current episode also published", "after": [["episodes", "ep67", "status", "published"], ["episodes", "ep68", "status", "published"]], "accepted": false },
+    { "name": "active episode changed", "after": [["episodes", "ep67", "status", "published"], ["active_episode", "ep67"]], "accepted": false },
+    { "name": "future episode added", "after": [["episodes", "ep67", "status", "published"], ["episodes", "ep69", {"episode": 69, "air_date": "2026-11-04", "slot_type": "wed", "status": "in_production"}]], "accepted": false },
+    { "name": "predecessor date changed", "after": [["episodes", "ep67", "status", "published"], ["episodes", "ep67", "air_date", "2026-10-21"]], "accepted": false },
+    { "name": "Friday date changed", "after": [["episodes", "ep67", "status", "published"], ["episodes", "ep68", "air_date", "2026-11-06"]], "accepted": false },
+    { "name": "bound predecessor belongs to another week", "before": [["episodes", "ep67", "air_date", "2026-10-21"]], "after": [["episodes", "ep67", "status", "published"]], "accepted": false },
+    { "name": "bound weekday is wrong", "before": [["episodes", "ep67", "air_date", "2026-10-27"]], "after": [["episodes", "ep67", "status", "published"]], "accepted": false },
+    { "name": "both bound dates are wrong weekdays", "before": [["episodes", "ep67", "air_date", "2026-10-27"], ["episodes", "ep68", "air_date", "2026-10-29"]], "after": [["episodes", "ep67", "status", "published"]], "accepted": false },
+    { "name": "invalid bound calendar date", "before": [["episodes", "ep67", "air_date", "2026-02-30"], ["episodes", "ep68", "air_date", "2026-03-04"]], "after": [["episodes", "ep67", "status", "published"]], "accepted": false },
+    { "name": "bound predecessor has wrong slot", "before": [["episodes", "ep67", "slot_type", "fri"]], "after": [["episodes", "ep67", "status", "published"]], "accepted": false },
+    { "name": "Wednesday reader keeps strict binding", "before": [["episodes", "ep68", "slot_type", "wed"]], "after": [["episodes", "ep67", "status", "published"]], "accepted": false },
+    { "name": "missing bound predecessor date", "before": [["episodes", "ep67", "air_date", null]], "after": [["episodes", "ep67", "status", "published"]], "accepted": false },
+    { "name": "cancelled is not in_production", "before": [["episodes", "ep67", "status", "cancelled"]], "after": [["episodes", "ep67", "status", "published"]], "accepted": false },
+    { "name": "publish reversal", "before": [["episodes", "ep67", "status", "published"]], "after": [["episodes", "ep67", "status", "in_production"]], "accepted": false },
+    { "name": "formatting changed with publish", "after": [["episodes", "ep67", "status", "published"]], "after_indent": 4, "accepted": false },
+    { "name": "extra trailing byte with publish", "after": [["episodes", "ep67", "status", "published"]], "after_suffix": " ", "accepted": false },
+    { "name": "noncanonical old receipt", "before_suffix": " ", "after": [["episodes", "ep67", "status", "published"]], "accepted": false },
+    { "name": "wrong receipt byte count", "after": [["episodes", "ep67", "status", "published"]], "bytes_delta": 1, "accepted": false },
+    { "name": "wrong receipt SHA", "after": [["episodes", "ep67", "status", "published"]], "sha_override": "0000000000000000000000000000000000000000000000000000000000000000", "accepted": false }
+  ]
+}

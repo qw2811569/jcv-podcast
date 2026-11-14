@@ -31,6 +31,39 @@ CARD_ROOTS = ('deliverables.json', 'recording-binding.json', 'draft.md', 'broadc
               'friday-release-route.json', 'biaotai-raw-scan.json', 'biaotai-raw-scan.complete.json')
 
 
+def compatible_friday_registry_publish(raw, episode, expected):
+    """Standalone reader counterpart of compatibleFridayPublishOnlyRegistrySha.
+
+    Both implementations run the shared friday-brief-registry-publish contract.
+    Reconstruct only the preceding Wednesday status, never a card projection.
+    """
+    try:
+        if not re.fullmatch(r'ep[1-9][0-9]*', episode) or int(episode[2:]) < 60:
+            return False
+        registry = json.loads(raw)
+        own = registry['episodes'][episode]
+        previous = registry['episodes'][f'ep{int(episode[2:]) - 1}']
+        if registry['active_episode'] != episode or own['slot_type'] != 'fri' \
+                or previous['slot_type'] != 'wed' or previous['status'] != 'published':
+            return False
+        dates = [own['air_date'], previous['air_date']]
+        if any(not isinstance(day, str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', day) for day in dates):
+            return False
+        friday, wednesday = map(datetime.date.fromisoformat, dates)
+        if friday.weekday() != 4 or wednesday.weekday() != 2 or (friday - wednesday).days != 2:
+            return False
+        canonical = lambda value: (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode()
+        # Even whitespace/duplicate-key changes must fail, not be normalized away.
+        if canonical(registry) != raw:
+            return False
+        previous['status'] = 'in_production'
+        reconstructed = canonical(registry)
+        return hashlib.sha256(reconstructed).hexdigest() == expected.get('sha256') \
+            and ('bytes' not in expected or len(reconstructed) == expected['bytes'])
+    except (KeyError, TypeError, ValueError, UnicodeError):
+        return False
+
+
 def collect(request):
     identity = {}
     for key in IDENTITY:
@@ -148,6 +181,11 @@ def collect(request):
         relative = ref.get('path')
         if isinstance(relative, str) and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')) \
                 and not (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
+            if relative == 'episode-registry.json' and entry['slot_type'] == 'fri' \
+                    and compatible_friday_registry_publish(collected_raw(relative), episode, ref):
+                # Keep the actual collected registry bytes/SHA for transport and
+                # final drift checks; the brief and its original pin stay intact.
+                continue
             add(relative, expected=ref, required=entry['slot_type'] == 'wed' or (root / relative).exists())
     # Only the selected actual transcript may stand for a previous episode.
     previous = entry.get('previous_published_episode')

@@ -1,6 +1,6 @@
 import sys
 sys.dont_write_bytecode = True
-import importlib.util, json, hashlib, base64, tempfile, unittest
+import copy, importlib.util, io, json, hashlib, base64, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -10,14 +10,14 @@ sha = lambda raw: hashlib.sha256(raw).hexdigest()
 
 
 class ReaderTest(unittest.TestCase):
-    def collect(self, root):
+    def collect(self, root, request=None):
         class Response:
             def __init__(self, value): self.value = value
             def __enter__(self): return self
             def __exit__(self, *_): pass
             def read(self): return self.value.encode()
         with patch.object(m, 'ROOT', root), patch.object(m.urllib.request, 'urlopen', side_effect=lambda request, timeout: Response(m.IDENTITY[request.full_url.split('/computeMetadata/v1/')[1]])):
-            return m.collect({'episode': 'auto', 'air_date': '2026-10-30', 'slot': 'fri'})
+            return m.collect(request or {'episode': 'auto', 'air_date': '2026-10-30', 'slot': 'fri'})
 
     def materials_tree(self, root):
         def put(rel, raw):
@@ -183,6 +183,86 @@ class ReaderTest(unittest.TestCase):
             self.assertNotIn('ep67/draft.md', paths)
 
 
+
+
+class FridayBriefRegistryPublishTest(unittest.TestCase):
+    collect = ReaderTest.collect
+
+    def test_rss_sync_to_reader_and_transport_keeps_current_pins_and_drift_stops(self):
+        contract = json.loads((Path(__file__).parent / 'lib/fixtures/friday-brief-registry-publish.json').read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry_path = root / 'episode-registry.json'
+            bound = (json.dumps(contract['registry'], ensure_ascii=False, indent=2) + '\n').encode()
+            registry_path.write_bytes(bound)
+            brief = root / 'ep68/cowork/brief.research.json'; brief.parent.mkdir(parents=True)
+            brief.write_text(json.dumps({'required_inputs': [{'path': 'episode-registry.json', 'sha256': sha(bound), 'bytes': len(bound)}]}))
+            rss = root / 'rss.xml'
+            rss.write_text('<rss><channel><item><title>EP.67｜晚到的週三</title><guid>synthetic-ep67</guid>'
+                           '<pubDate>Fri, 30 Oct 2026 10:00:00 GMT</pubDate>'
+                           '<enclosure url="https://example.com/ep67.mp3" /></item></channel></rss>')
+            result = subprocess.run([sys.executable, str(Path(__file__).with_name('sync-published-registry.py')),
+                                     '--podcast-dir', str(root), '--rss-file', str(rss), '--write'], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual([row['episode'] for row in json.loads(result.stdout)['marked']], ['ep67'])
+            raw = registry_path.read_bytes()
+            self.assertNotEqual(sha(raw), sha(bound))
+            snapshot = self.collect(root)
+            plan = m.transport_plan(snapshot)
+            row = plan['files'][0]
+            self.assertEqual((row['sha256'], row['bytes']), (sha(raw), len(raw)))
+            self.assertNotIn('base64', row)
+            anchors = [next(r for r in plan['files'] if r['path'] == name)
+                       for name in ('episode-registry.json', 'ep68/cowork/brief.research.json')]
+            with patch.object(m, 'ROOT', root), patch.object(m.urllib.request, 'urlopen',
+                    side_effect=lambda req, **kw: io.BytesIO(m.IDENTITY[req.full_url.split('/v1/')[1]].encode())):
+                batch = m.read_source_batch({'anchors': anchors, 'rows': [{**row, 'offset': 0, 'length': len(raw)}]})
+                self.assertEqual(base64.b64decode(batch['chunks'][0]['base64']), raw)
+                self.assertTrue(m.read_source_batch({'anchors': anchors, 'rows': [row], 'verify_only': True})['verify_only'])
+                registry_path.write_bytes(raw + b' ')
+                with self.assertRaisesRegex(ValueError, 'SOURCE_CHANGED_DURING_READ: episode-registry.json'):
+                    m.read_source_batch({'anchors': anchors, 'rows': [row], 'verify_only': True})
+            registry_path.write_bytes(raw)
+            original = Path.read_bytes
+            with patch.object(Path, 'read_bytes', lambda path: raw + b' ' if path == registry_path else original(path)):
+                with self.assertRaisesRegex(ValueError, 'REGISTRY_CHANGED_DURING_COLLECTION'):
+                    self.collect(root)
+
+    def test_shared_registry_binding_contract(self):
+        contract = json.loads((Path(__file__).parent / 'lib/fixtures/friday-brief-registry-publish.json').read_text())
+        def edits(value, changes):
+            for *keys, last, replacement in changes:
+                parent = value
+                for key in keys: parent = parent[key]
+                parent[last] = replacement
+        def canonical(value, indent=2):
+            return (json.dumps(value, ensure_ascii=False, indent=indent) + '\n').encode()
+        for case in contract['cases']:
+            with self.subTest(case=case['name']), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                before = copy.deepcopy(contract['registry']); edits(before, case.get('before', []))
+                bound = canonical(before) + case.get('before_suffix', '').encode()
+                ref = {'path': 'episode-registry.json', 'sha256': case.get('sha_override', sha(bound))}
+                if not case.get('omit_bytes'): ref['bytes'] = len(bound) + case.get('bytes_delta', 0)
+                current = copy.deepcopy(before); edits(current, case.get('after', []))
+                raw = canonical(current, case.get('after_indent', 2)) + case.get('after_suffix', '').encode()
+                (root / ref['path']).write_bytes(raw)
+                brief = root / contract['episode'] / 'cowork/brief.research.json'
+                brief.parent.mkdir(parents=True)
+                brief.write_bytes(canonical({'required_inputs': [ref]}))
+                own = current['episodes'][contract['episode']]
+                request = {'episode': contract['episode'], 'air_date': own['air_date'], 'slot': own['slot_type']}
+                if case['accepted']:
+                    snapshot = self.collect(root, request)
+                    row = snapshot['files'][0]
+                    self.assertEqual((base64.b64decode(row['base64']), row['bytes'], row['sha256']), (raw, len(raw), sha(raw)))
+                    self.assertEqual(row['readback']['sha256'], sha(raw))
+                    self.assertEqual(snapshot['writes'], 0)
+                    self.assertEqual((root / ref['path']).read_bytes(), raw)
+                    self.assertEqual(json.loads(brief.read_bytes())['required_inputs'], [ref])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'SOURCE_REFERENCE_BINDING_MISMATCH: episode-registry.json|ACTIVE_EPISODE_MISMATCH'):
+                        self.collect(root, request)
 
 
 class AppRawBriefPinsTest(unittest.TestCase):
