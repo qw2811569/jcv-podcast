@@ -124,6 +124,23 @@ class DailyDriveTest(unittest.TestCase):
                 self.assertTrue(all(r['result'] == '失敗' for r in result['results']))
                 self.assertEqual(set(self.drive.files), {'transcript-status.json'})
 
+    def test_valid_utf8_uncertain_glyphs_are_preserved_as_unreviewed_draft(self):
+        # Real EP71 ASR emitted two U+FFFD glyphs in otherwise valid SRT.
+        self.output = SRT.replace('大家好'.encode(), '大家\ufffd好\ufffd'.encode())
+        report = self.run_tick()
+        self.assertEqual([r['result'] for r in report['results']], ['新交', '新交'])
+        self.assertEqual(self.drive.files['ep71-audio.srt'], self.output)
+        self.assertEqual(self.drive.files['ep71-correction-input.txt'].count('\ufffd'.encode()), 2)
+        meta = json.loads(self.drive.files['ep71-audio.srt.meta.json'])
+        self.assertEqual(meta['replacement_character_count'], 2)
+        self.assertEqual(meta['review_status'], 'asr_draft_unreviewed')
+
+    def test_malformed_utf8_still_never_uploads(self):
+        self.output = SRT.replace('大家好'.encode(), b'\xff')
+        report = self.run_tick()
+        self.assertTrue(all(r['error_type'] == 'UnicodeDecodeError' for r in report['results']))
+        self.assertEqual(set(self.drive.files), {'transcript-status.json'})
+
     def test_tail_gap_boundary_and_symmetric_overrun(self):
         for duration in (64, 65):
             with self.subTest(duration=duration):

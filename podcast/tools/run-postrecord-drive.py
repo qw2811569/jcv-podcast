@@ -53,7 +53,9 @@ def seconds(text):
 
 def parse_srt(raw):
     text = raw.decode('utf-8-sig')
-    if '\ufffd' in text or not text.strip():
+    # A recognizer can emit U+FFFD as uncertain draft text. Preserve it verbatim;
+    # strict decode still rejects malformed UTF-8, and structural guards remain.
+    if not text.strip():
         raise ValueError('TRANSCRIPT_EMPTY_OR_INVALID')
     cues, ids = [], set()
     for block in re.split(r'\n\s*\n', text.replace('\r', '').strip()):
@@ -287,6 +289,7 @@ def run_episode(root, settings, drive, episode, source, fd, *, transcribe=None,
                 'schema': 'podcast-transcript-drive/v1', 'episode': episode, 'file_name': name,
                 'bytes': len(content), 'sha256': worker.sha(content), 'generated_at': worker.stamp(),
                 'review_status': 'asr_draft_unreviewed', 'audio_source': source,
+                'replacement_character_count': sum(c['text'].count('\ufffd') for c in cues),
                 'audio_bytes': audio_identity['bytes'], 'audio_sha256': audio_identity['sha256'],
                 'audio_duration_seconds': duration, 'last_cue_end_seconds': cues[-1]['end'], 'tail_gap_seconds': gap,
                 'model': settings['model'], 'model_files': settings.get('model_files', {}),

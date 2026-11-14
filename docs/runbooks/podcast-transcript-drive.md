@@ -24,6 +24,8 @@ PR #117 仍是獨立 draft：其校對 relay 會建立 request、叫 app、等 p
 
 交件前完整解析非空 SRT、cue 順序與時間碼，以 ASR venv 既有 PyAV 量整支音檔長度（含尾端靜音）；最後 cue 結束時間與音長的絕對差必須 **<60 秒**，60 秒整與超時皆拒交。payload／meta 成對驗 bytes／SHA256、音檔身分與時間，再上傳 payload、最後 meta；每件與整組都 fresh 讀回比對。meta 留模型 pins、音檔來源、audio bytes／SHA、音長／最後 cue／差距、產出時間與 `asr_draft_unreviewed`。`production_independent: false` 保守保留，須靠第 2 段正式原件證明獨立性，不能因在某主機跑就自稱已驗收。
 
+合法 UTF-8 文字中的 `U+FFFD`（`�`，辨識不確定字元）原樣保留，meta 記 `replacement_character_count`，仍是未校對初稿；不刪字、代字或改寫。真正編碼損壞的 UTF-8、空白正文、壞時間碼及尾差門照常拒絕。真 EP71 的一次 ASR 產出 43,064 bytes、541 cues，含兩個這類字元；初版過嚴拒稿原件保留，修正只重播同份輸出的驗證，不重跑 ASR。
+
 四件皆合格才報「已有」，不重下載、ASR 或上傳。已有但無法驗證的 metadata／不同正文／多個同名／不明部分交件均拒絕；不改寫它們。單一 writer 下，已持久 intent 的部分交件或回應遺失，次日沿同名及 exact bytes 對帳後只補缺件。現役狀態與進行中 child 共用 native flock，鎖 inode 不刪；各 stage（download／asr／prepare／upload）最多三次，跨日不中斷額度。controller 中斷後 child 繼承 lock；取得 lock 後才可保留上次已花額度，開始下一 attempt。來源／設定／本機成功產物漂移停下；已讀回成功後缺件不靠舊 receipt 冒充重新交件。
 
 `state_root` 在 Git tree 外；本機每次保留 `attempts/<UTC>-<id>.json`、`transcript-status.json`、每集 `state.json`、stage outputs／logs／receipt。每次開始、每集結束及整次結束都嘗試更新固定 Drive `transcript-status.json`，保持原 Drive ID；含嘗試時間、檢查集數、逐集「已有／新交／沒音檔／失敗」、錯誤原文、音檔來源。Drive 不可達時不可能保證遠端 status 更新，本機仍留完整原文與 `status_upload_error`，CLI 非零；下次沿原 stage 恢復，不能把網路失敗當成功。搶不到正在執行的 flock 回 `BUSY`，不覆蓋正在寫的 status。
