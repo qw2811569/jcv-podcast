@@ -44,3 +44,16 @@ node --test --test-reporter=tap \
 - 固定下週族群表態：forecast role 可見四碼代號不在 frozen calls 必紅，日期年份不誤判
 
 fixture 修復中間輪為 46 項／42 pass／4 fail，新增失敗 0；原件 `verified-focused.tap` 與 `intermediate-comparison.json` 保留。四個剩餘案例加新 fixture browser 測試已以原 timeout 跑到 5/5，0 skipped。最終同版完整 focused 與自然 CI 各自驗收，不以這份 5/5 替代。
+
+## #104 歷史 HTML 的 remoteResources 反例（2026-11-04）
+
+`card-qa-font-fixture.test.mjs` 另直接開啟 EP50、EP52 的原始「下週族群風向」HTML，讀取各集 `card-qa.config.json` 的 `scopes.friday_carousel.font_integrity`。此處不經 `portableCardHtml`；測試前後比較原 HTML 與 config 的完整 bytes。
+
+| 原件 | HTML SHA-256 | 原 remoteResources SHA-256 |
+| --- | --- | --- |
+| EP50 | `bc235df2c9524087c7f5c36a58803968bd8bc644e514dfa6efef02789468c48f` | `98f620641e26c68caa40f3e38d3f8da27259f049e784bbdabe998223fab311a9` |
+| EP52 | `b8b8d95aad110daa78ff2aba9efd47ed4d8e02851650a8ade09a97045186200e` | `a531433bebdaecb540d128a847771717420ad9b2cb884ddc7856643e571d2d67` |
+
+在 navigation 前安裝 route，封鎖所有 HTTP(S)；必須確實攔到原 Google Fonts CSS import、外部 response 為零、實收 remoteResources 為空，再由原 `validateCardFontIntegrity` 回報具體的 `remoteResources expected … actual 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945` 不符。歷史 Mac 字型的其他錯誤不能替代這條斷言。TAP diagnostics 留下原件 SHA、攔截 URL 與該錯誤；完整紀錄由本票工單收據保存。
+
+沿上方三檔 focused 命令重跑，保留原 46 個測名，另加這兩個歷史反例；QA runtime、歷史內容、原門檻及原初輪外連 UNKNOWN 收據保留。原 G12 CI 累計為 1/5，本票沿原計數，不重新起算。NotoSerif 授權原件對應仍是 #104 的另一個待辦，本票不代其驗收；必要 Claude 同 head 複審仍待審。
