@@ -2,7 +2,7 @@
 
 ## 目標與邊界
 
-開發機完成候選程式、離線驗證與真 EP71 本機 ASR 測量；第 2 段才部署。不得寫真 Drive／Notion、操作正式機、啟用 timer、修改 registry／podcast/data／ep* 或開發 runtime。Herdr 負責 PR、CI 與合併流程，本票保留最多兩輪獨立唯讀 review。
+開發機完成候選程式、離線驗證與真 EP71 本機 ASR 測量；第 2 段才部署。不得寫真 Drive／Notion、操作正式機、啟用 timer、修改 registry／podcast/data／ep* 或開發 runtime。Herdr 負責 PR、CI 與合併流程，獨立唯讀 review 依 Herdr 當次授權額度執行。
 
 ## 既有對應物與選擇
 
@@ -11,6 +11,7 @@
 - `lib/drive-native-adapter.py`／`lib/drive-session/readonly-apps-client.py`：重用無模型 Apps transport、完整 folder listing、metadata 與原 bytes readback；新 adapter 僅允許指定快取資料夾的逐字稿與 status，不改權限。
 - PR #117（讀取當時 head `0398c033b3fa9d6d83dd85295467ff4aacca8f11`，仍 draft）：其 relay 是 ASR 後 app 校對、wake 與 proposal inbox，和本票交機器初稿不同。沿用相同 file_uri upload／readback 協定與 correction-input 的 cue 格式，不引入 launcher、Bridge、校對與 Notion stage，也不合入整張未核准 PR。
 - P3 `podcast/tools` 獨立索引 2026-10-30，原 root 已不存在，coverage 顯示本票檔案 missing；本票結構判斷全部回退工作樹原碼與 rg。
+- `previous-friday-inventory.json`：沿既有全工具分類門，登記新 worker 與測試只讀本集 registry 欄位、adapter 不讀欄位；不變更節目 registry，也不放寬上一個週五的查找規則。PR CI 首次發現漏登三檔，原失敗留 proof，修正後重跑同一分類門。
 
 ## 實作單位
 
@@ -21,6 +22,6 @@
 
 ## 驗收與恢復
 
-每項需求對應新離線測試、原 worker regression、closure、workflow checks 與 proof 原始 log；真音檔測量另帳，不等於自然排程或真 Drive。最終 head commit 後最多兩輪唯讀 review，修完 major 以上才 ready；最終 head 僅一次 hosted CI。artifact 記錄 PR／CI 連結、Assistant 代跑環境 PASS 收據與其來源、所有測量／輸出及 Not proven。
+每項需求對應新離線測試、原 worker regression、closure、workflow checks 與 proof 原始 log；真音檔測量另帳，不等於自然排程或真 Drive。最終 head commit 後依授權額度唯讀 review，修完 major 以上才 ready；最終 head 僅一次 hosted CI，不重跑失敗的舊 head。artifact 記錄 PR／CI 連結、Assistant 代跑環境 PASS 收據與其來源、所有測量／輸出及 Not proven。
 
 程式不部署。第 2 段先核正式模型／執行檔／config pins／Drive 能力／現役 timer；部署 owner 備份後只裝具名檔案與更新全部 pin consumers，確認沒有另一條未校對 Notion writer 才啟每日入口。失敗還原本次檔案與 pins、停新 timer，保留 state／lock／Drive 部分交件，不能清額度或重貼。
