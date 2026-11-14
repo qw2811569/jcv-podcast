@@ -5,6 +5,7 @@ import crypto from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { resolvePriorFriday, ambiguousPriorFridayMessage } from './lib/previous-friday.mjs'
+import { compatibleFridayPublishOnlyRegistrySha } from './lib/card-registry-source.mjs'
 import { planCardMaterials, buildCardMaterials, SLOT_ORIGINALS } from './lib/drive-session/card-materials.mjs'
 
 export const INBOX = '1yA7vujHM3gEFxxR0d3P0OROc8j9doVuJ'
@@ -120,7 +121,11 @@ export function buildSession({ snapshot, out, dataAsOf, dryrun = false, replayPa
       transportCount += 1
       const raw = files.get(ref.path)
       if (!raw?.length) coreGaps.push(`${ref.path}: missing/empty required original`)
-      else if (sha(raw) !== ref.sha256 || raw.length !== ref.bytes) throw Error('REQUIRED_RESEARCH_RAW_BINDING_MISMATCH: ' + ref.path)
+      else if ((sha(raw) !== ref.sha256 || raw.length !== ref.bytes)
+        && !(packet.slot === 'fri' && ref.path === 'episode-registry.json'
+          && compatibleFridayPublishOnlyRegistrySha(raw, episode, ref.sha256, ref.bytes))) {
+        throw Error('REQUIRED_RESEARCH_RAW_BINDING_MISMATCH: ' + ref.path)
+      }
       else boundCount += 1
     }
     if (!transportCount && brief.required_inputs.length) coreGaps.push(`${episode}/cowork/brief.research.json: no transportable required inputs`)

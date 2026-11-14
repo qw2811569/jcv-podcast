@@ -196,7 +196,10 @@ class FridayBriefRegistryPublishTest(unittest.TestCase):
             bound = (json.dumps(contract['registry'], ensure_ascii=False, indent=2) + '\n').encode()
             registry_path.write_bytes(bound)
             brief = root / 'ep68/cowork/brief.research.json'; brief.parent.mkdir(parents=True)
-            brief.write_text(json.dumps({'required_inputs': [{'path': 'episode-registry.json', 'sha256': sha(bound), 'bytes': len(bound)}]}))
+            brief.write_text(json.dumps({'episode': 'ep68', 'air_date': '2026-10-30', 'slot_type': 'fri', 'phase': 'research',
+                                         'required_inputs': [{'path': 'episode-registry.json', 'sha256': sha(bound), 'bytes': len(bound)}]}))
+            for name in ('published-calls.json', 'frozen-calls.json', 'forecast-contracts.json'):
+                target = root / 'ep66' / name; target.parent.mkdir(parents=True, exist_ok=True); target.write_text('{}')
             rss = root / 'rss.xml'
             rss.write_text('<rss><channel><item><title>EP.67｜晚到的週三</title><guid>synthetic-ep67</guid>'
                            '<pubDate>Fri, 30 Oct 2026 10:00:00 GMT</pubDate>'
@@ -208,6 +211,19 @@ class FridayBriefRegistryPublishTest(unittest.TestCase):
             raw = registry_path.read_bytes()
             self.assertNotEqual(sha(raw), sha(bound))
             snapshot = self.collect(root)
+            snapshot_path = root / 'snapshot.json'; snapshot_path.write_text(json.dumps(snapshot))
+            packet = subprocess.run(['node', str(Path(__file__).with_name('prepare-drive-session.mjs')),
+                                     '--snapshot', str(snapshot_path), '--out', str(root / 'packet'),
+                                     '--data-as-of', '2026-10-30'], capture_output=True, text=True)
+            self.assertEqual(packet.returncode, 0, packet.stderr)
+            ready = json.loads((root / 'packet/readiness.json').read_text())
+            self.assertEqual(ready['status'], 'READY_PARTIAL')
+            self.assertTrue(ready['core_ready'])
+            self.assertEqual(ready['bound_input_count'], 1)
+            manifest = json.loads((root / 'packet/upload-manifest.json').read_text())
+            emitted = next(row for row in manifest['files'] if row['source'] == 'episode-registry.json')
+            self.assertEqual(Path(emitted['local_path']).read_bytes(), raw)
+            self.assertEqual(emitted['sha256'], sha(raw))
             plan = m.transport_plan(snapshot)
             row = plan['files'][0]
             self.assertEqual((row['sha256'], row['bytes']), (sha(raw), len(raw)))
