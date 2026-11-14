@@ -1359,7 +1359,7 @@
     },
     {
       "path": "podcast/tools/lib/transcript-drive-adapter.py",
-      "sha256": "836c08acc4bf406adcf3c5c31523c1d8289342214a980f01966d5fadafccd70c"
+      "sha256": "22d4aba9fed04d7502c4368fb4faf784601ae3abf7140beb5b1af4f967f0138c"
     },
     {
       "path": "podcast/tools/lib/transcript-reading-heading.mjs",
@@ -1635,7 +1635,7 @@
     },
     {
       "path": "podcast/tools/run-postrecord-drive.py",
-      "sha256": "6922ef86d3a5d4f38296af026dc9283a7288b9dc3d0284fa776dcb04f2707f8d"
+      "sha256": "297cd5225c0cffd967c4ef0e29bcf27d26cb4511945d447b2ea5d282c31353f2"
     },
     {
       "path": "podcast/tools/run-postrecord-transcript.py",

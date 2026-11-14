@@ -17,7 +17,7 @@
 - U1（本票 owner）：`run-postrecord-transcript.py` 最小抽出共用 ASR、允許獨立 Drive runtime 設定；原 Notion 預設與 guards 保留。驗：原 worker regression、新入口開發 host 拒絕、model/source pin 拒絕。
 - U2（本票 owner）：`run-postrecord-drive.py` 與窄 Drive adapter。每日一個 flock、每集持久 stage／最多三次、同名讀回恢復、合格完整四件才算已有；先驗非空、完整時間碼與音檔尾差絕對值 <60 秒，再交件。status 每次本機 fsync 並同步 Drive，交件前後皆有收據；失敗留原文與來源，不能覆蓋未知或不同原稿。驗：fake RSS／下載／ASR／Drive 正常與負件，跨日重試、讀回不符與中斷恢復。
 - U3（本票 owner）：候選 06:00 Asia/Taipei service／timer、disabled example、runbook 第 2 段部署／回退計畫、source manifest pins、既有 CI 加入離線測試。驗：calendar、closure、manifest-only install 與 workflow checks。
-- U4（本票 owner）：真 EP71 本機 ASR，輸出只在本票 ignored proof 目錄；記時間、音檔 bytes／SHA、模型 pins、最後 cue 與全音長差。執行 `.jcv/workflow.json` 全部 checks（原 checkout 的唯讀檔；本 worktree 未含該 untracked 設定），TMPDIR 用 Git tree 外短路徑，不跑會建 ep 目錄的完整 npm test。
+- U4（本票 owner）：真 EP71 本機 ASR，輸出只在本票 ignored proof 目錄；記時間、音檔 bytes／SHA、模型 pins、最後 cue 與全音長差。執行 `.jcv/workflow.json` 全部 checks（原 checkout 的唯讀檔；本 worktree 未含該 untracked 設定），TMPDIR 用 Git tree 外短路徑，不跑會建 ep 目錄的完整 npm test。本輪 `/tmp` 的保護用 `.git` 會觸發既有隔離門，已核 `/var/tmp` 所有祖先無 `.git`，沙箱外 checks 改用 `/var/tmp/j34-*`，原失敗輸出保留。
 
 ## 驗收與恢復
 

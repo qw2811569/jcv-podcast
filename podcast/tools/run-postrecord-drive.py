@@ -202,7 +202,11 @@ def run_episode(root, settings, drive, episode, source, fd, *, transcribe=None,
     state = json.loads(state_file.read_bytes()) if state_file.exists() else None
     remote = read_bundle(drive, episode)
     if len(remote) == 4:
-        return {'result': '已有', **verify_bundle(episode, remote)}
+        summary = verify_bundle(episode, remote)
+        if source and (summary['audio_source'] != source
+                or state and state['contract']['source'] != source):
+            raise ValueError('SOURCE_CHANGED: qualified bundle belongs to a different audio source')
+        return {'result': '已有', **summary}
     if not source:
         return {'result': '沒音檔', 'audio_source': {'kind': 'firstory_rss'}}
     def current_contract():
@@ -219,12 +223,17 @@ def run_episode(root, settings, drive, episode, source, fd, *, transcribe=None,
     if state['stages'].get('upload', {}).get('status') == 'done':
         raise ValueError('DRIVE_DELIVERY_DRIFT: retained successful receipt')
 
+    def check_outputs():
+        for previous in state['stages'].values():
+            if previous.get('status') == 'done':
+                for rel, identity in previous['outputs'].items():
+                    if worker.identify(worker.safe_path(directory, rel)) != identity:
+                        raise ValueError('OUTPUT_CHANGED:' + rel)
+
     def stage(name, action):
+        check_outputs()
         previous = state['stages'].get(name, {})
         if previous.get('status') == 'done':
-            for rel, identity in previous['outputs'].items():
-                if worker.identify(worker.safe_path(directory, rel)) != identity:
-                    raise ValueError('OUTPUT_CHANGED:' + rel)
             return worker.safe_path(directory, previous['directory'])
         attempt = previous.get('attempts', 0) + 1
         if attempt > worker.MAX_ATTEMPTS:
@@ -240,6 +249,7 @@ def run_episode(root, settings, drive, episode, source, fd, *, transcribe=None,
             outputs = action(work)
             if current_contract() != contract:
                 raise ValueError('SOURCE_CHANGED')
+            check_outputs()
             record.update(status='done', ended_at=worker.stamp(),
                 outputs={str(p.relative_to(directory)): worker.identify(p) for p in outputs})
         except Exception as error:
@@ -342,8 +352,13 @@ def tick(root, settings, drive, *, now=None, rss_bytes=None, transcribe=None, do
             rss = worker.rss_module(root)
             raw = rss.load_rss(None) if rss_bytes is None else rss_bytes
             episodes, grouped, registry, rss = inventory(root, settings, raw, now)
-            report['checked_episodes'] = episodes
+            report['scheduled_episodes'] = episodes
             for episode in episodes:
+                report['current_episode'] = episode
+                report['checked_episodes'].append(episode)
+                # Persist which episode was actually entered before download or
+                # ASR can outlive this controller; unvisited episodes stay planned.
+                publish()
                 result = {'episode': episode, 'audio_source': {'kind': 'firstory_rss'}, 'error': None}
                 try:
                     items = grouped.get(int(episode[2:]), [])
@@ -365,6 +380,7 @@ def tick(root, settings, drive, *, now=None, rss_bytes=None, transcribe=None, do
                 publish()
         except Exception as error:
             report['errors'].append({'error': str(error), 'error_type': type(error).__name__})
+        report.pop('current_episode', None)
         report['status'] = 'failed' if report['errors'] or any(r['result'] == '失敗' for r in report['results']) else 'complete'
         report['ended_at'] = worker.stamp()
         publish()

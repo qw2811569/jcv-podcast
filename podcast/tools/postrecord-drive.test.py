@@ -185,6 +185,29 @@ class DailyDriveTest(unittest.TestCase):
         self.assertIn('SOURCE_CHANGED', report['results'][0]['error'])
         self.assertEqual(self.asr_calls, 0)
 
+    def test_new_rss_audio_source_does_not_reuse_old_qualified_bundle(self):
+        self.run_tick()
+        changed = self.rss().replace(b'/ep71.mp3', b'/ep71-rerecorded.mp3')
+        self.drive.writes.clear()
+        report = self.run_tick(rss_bytes=changed)
+        self.assertEqual(report['results'][0]['result'], '失敗')
+        self.assertIn('SOURCE_CHANGED', report['results'][0]['error'])
+        self.assertEqual(report['results'][1]['result'], '已有')
+        self.assertEqual(self.asr_calls, 2)
+        self.assertEqual(set(self.drive.writes), {'transcript-status.json'})
+        # A fresh host without the prior state must reject that old pair too.
+        self.settings['state_root'] = str(Path(self.temp.name) / 'fresh-host-state')
+        again = self.run_tick(rss_bytes=changed)
+        self.assertIn('SOURCE_CHANGED', again['results'][0]['error'])
+
+    def test_audio_drift_during_asr_is_not_repinned_into_new_meta(self):
+        def change_audio(audio, output, **kwargs):
+            self.transcribe(audio, output, **kwargs)
+            audio.write_bytes(b'another recording')
+        report = self.run_tick(transcribe=change_audio)
+        self.assertTrue(all('OUTPUT_CHANGED' in r['error'] for r in report['results']))
+        self.assertEqual(set(self.drive.files), {'transcript-status.json'})
+
     def test_source_drift_during_asr_stops_before_upload(self):
         real_identify = w.worker.identify
         changed = False
@@ -236,6 +259,36 @@ class DailyDriveTest(unittest.TestCase):
         self.assertIn('status_upload_errors', report)
         self.assertTrue(list((Path(self.settings['state_root']) / 'attempts').glob('*.json')))
 
+    def test_interrupted_asr_status_names_only_visited_episodes_and_retry_keeps_budget(self):
+        def interrupt(*_args, **_kwargs):
+            raise KeyboardInterrupt('injected controller interruption')
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_tick(transcribe=interrupt)
+        status = json.loads(self.drive.files['transcript-status.json'])
+        self.assertEqual(status['current_episode'], 'ep71')
+        self.assertEqual(status['checked_episodes'], ['ep71'])
+        self.assertEqual(status['scheduled_episodes'], ['ep71', 'ep72'])
+        state_file = Path(self.settings['state_root']) / 'ep71/state.json'
+        self.assertEqual(json.loads(state_file.read_text())['stages']['asr']['attempts'], 1)
+        report = self.run_tick()
+        self.assertEqual(report['results'][0]['result'], '新交')
+        self.assertEqual(json.loads(state_file.read_text())['stages']['asr']['attempts'], 2)
+
+    def test_transport_startup_failure_keeps_local_attempt_before_network(self):
+        class UnavailableReader:
+            @staticmethod
+            def NativeDrive():
+                raise RuntimeError('Apps transport unavailable')
+        with patch.object(w.adapter, 'load_reader', return_value=UnavailableReader):
+            self.drive = w.adapter.TranscriptDrive(Path(self.settings['state_root']) / 'spool')
+            report = self.run_tick()
+            self.drive.close()
+        self.assertEqual(report['status'], 'failed')
+        self.assertTrue(all(r['error'] == 'Apps transport unavailable' for r in report['results']))
+        local = json.loads((Path(self.settings['state_root']) / 'transcript-status.json').read_text())
+        self.assertEqual(local['status_upload_error'], 'Apps transport unavailable')
+        self.assertEqual(self.asr_calls, 0)
+
     def test_rss_backfill_does_not_require_new_registry_entries(self):
         (self.root / 'episode-registry.json').write_text('{"episodes":{}}')
         report = self.run_tick()
@@ -269,6 +322,20 @@ class DailyDriveTest(unittest.TestCase):
 
 
 class AdapterTest(unittest.TestCase):
+    def test_native_text_error_is_preserved(self):
+        class Reader:
+            thread_id = 'offline'
+            def listing(self, folder):
+                return {'files': []}
+            def rpc(self, method, params, timeout):
+                return {'isError': True, 'content': [{'type': 'text', 'text': '403 PERMISSION_DENIED: missing Drive write scope'}]}
+        reader = Reader()
+        reader.client = reader
+        with tempfile.TemporaryDirectory(prefix='pe-') as temp:
+            transport = w.adapter.TranscriptDrive(Path(temp), reader=reader)
+            with self.assertRaisesRegex(RuntimeError, '^403 PERMISSION_DENIED: missing Drive write scope$'):
+                transport.put(w.FOLDER, 'ep71-audio.srt', SRT)
+
     def test_adapter_limits_scope_and_does_fresh_readback(self):
         with tempfile.TemporaryDirectory(prefix='pa-') as temp:
             fake = FakeDrive()

@@ -8,6 +8,8 @@
 
 音檔選 Firstory RSS 的正式上架音檔，沿 `sync-published-registry.py` 的解析與 exact `EP.<N>｜` 證明欄位。完整串流下載有大小上限，沒有 Drive reader 4 MiB 內嵌限制；不把錄音母帶 65.7 MB／673 MB 搬進內嵌 reader。代價是未上架仍是「沒音檔」，下次每日掃描再檢查；尚未證明未上架的週三／週五錄音隔天一定可取。音檔來源與此限制記進 status。若第 2 段要求上架前也必達，必須先接好 Drive 大檔傳輸，不能假裝此候選已支援。
 
+本票 2026-11-14 以 Moli 唯讀讀取公開 RSS（XML viewer source subtree，非原 HTTP bytes）可見 EP71 上架時間為 11/11 23:26:11 台北、EP72 為 11/13 23:34:31 台北，兩集都早於隔天 06:00。這支持本次補缺的音源選擇，不能保證未來集數的上架時間。來源為 `https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4`，重新導向 `https://feed.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4`；本輪 capture 與解析收據在 proof。
+
 從設定 `first_auto_episode: 71` 起，以 RSS 集號和既有 registry 到播出日的集號取上限，連續掃描缺口。registry 沒有 EP71／72 時也會由 RSS 正常發現，無需手動 backfill 或寫 registry；沒有任何新集時仍檢查第一集缺件。RSS 重複集號、欄位壞、未來／日期衝突不猜；已知 registry entry 另走原 `check_dates`。只驗原 registry，不改其 status、日期或已錄事實。
 
 PR #117 仍是獨立 draft：其校對 relay 會建立 request、叫 app、等 proposal inbox 並進 Notion，這些不在本票。此處沿同一原生 Apps file_uri 上傳及原 bytes 讀回協定，`correction-input.txt` 使用同樣 cue ID／分鐘時間碼／`untrusted_cues` 交換格式，`names=[]`，不冒已校對，也不複製 #117 整條 relay。底層 `NativeDrive`／`readonly-apps-client.py` 只啟 `codex app-server` 作既有無模型工具傳輸，不送 `turn/start`、不呼叫任何推論。

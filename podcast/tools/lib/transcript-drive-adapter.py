@@ -15,13 +15,20 @@ def load_reader():
 
 class TranscriptDrive:
     def __init__(self, spool, *, reader=None):
-        self.reader = reader if reader is not None else load_reader().NativeDrive()
+        # Connect only after tick has persisted its local attempt. A transport
+        # startup failure must leave status just like a later Drive outage.
+        self.reader = reader
         self.spool = Path(spool)
         self.ids = set()
+
+    def connect(self):
+        if self.reader is None:
+            self.reader = load_reader().NativeDrive()
 
     def listing(self, folder):
         if folder != CACHE_FOLDER:
             raise ValueError('TRANSCRIPT_FOLDER_DENIED')
+        self.connect()
         rows = self.reader.listing(folder)['files']
         self.ids.update(row['id'] for row in rows)
         return rows
@@ -81,11 +88,17 @@ class TranscriptDrive:
         if value.get('isError'):
             # Leave the exact provider error in state. Never trust a failed reply
             # as absence: the next tick reconciles name + bytes before any write.
-            raise RuntimeError(str(value.get('structuredContent', {}).get('error', 'DRIVE_WRITE_UNKNOWN')))
+            structured = value.get('structuredContent')
+            error = structured.get('error') if isinstance(structured, dict) else None
+            if not isinstance(error, str) or not error:
+                error = '\n'.join(row['text'] for row in value.get('content', [])
+                    if row.get('type') == 'text' and isinstance(row.get('text'), str))
+            raise RuntimeError(error or 'DRIVE_WRITE_UNKNOWN')
         after = find()
         if not after or prior and prior['id'] != after['id'] or self.raw(after) != raw:
             raise ValueError('DRIVE_READBACK_MISMATCH:' + name)
         return after['id']
 
     def close(self):
-        self.reader.close()
+        if self.reader is not None:
+            self.reader.close()
