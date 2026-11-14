@@ -27,6 +27,7 @@ const requiredFast = [
   'test_drive_receive_runtime',
   'test_scan_biaotai_quadrants test_scan_biaotai_returns',
   'python3 podcast/tools/runtime-manifest.test.py',
+  'python3 podcast/tools/postrecord-drive.test.py',
   'podcast/tools/lib/friday-release-route.test.mjs podcast/tools/lib/drive-session/card-materials.test.mjs',
   'python3 -m unittest discover -s podcast/tests -p test_g15_app_raw.py',
   'python3 podcast/tools/formal-reader.test.py',
