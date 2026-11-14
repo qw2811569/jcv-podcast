@@ -10,6 +10,7 @@ FILES = (
     'podcast/tools/read-drive-formal-inputs.mjs', 'podcast/tools/prepare-drive-session.mjs',
     'podcast/tools/lib/drive-session/bridge-exec.mjs', 'podcast/tools/lib/drive-session/formal-reader.py',
     'podcast/tools/lib/drive-session/ig-patrol-reader.py',
+    'podcast/tools/lib/card-registry-source.mjs',
     'podcast/tools/send-ops-alert.mjs', 'podcast/tools/lib/telegram-transport.mjs',
     'podcast/tools/lib/telegram-channel-config.mjs',
     'podcast/tools/lib/drive-session/card-materials.mjs',

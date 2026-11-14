@@ -35,12 +35,49 @@ function run(s, options = {}) {
   try { return options.inspect ? options.inspect(buildSession({ snapshot: s, out, dataAsOf: packet.data_as_of, ...options }), out) : buildSession({ snapshot: s, out, dataAsOf: packet.data_as_of, ...options }) }
   finally { fs.rmSync(parent, { recursive: true, force: true }) }
 }
+const registryContract = JSON.parse(fs.readFileSync(new URL('./lib/fixtures/friday-brief-registry-publish.json', import.meta.url)))
+for (const spec of registryContract.cases.filter(spec => !spec.omit_bytes)) {
+  test(`packet registry binding: ${spec.name}`, () => {
+    const edits = (value, changes = []) => {
+      for (const change of changes) {
+        const parent = change.slice(0, -2).reduce((value, key) => value[key], value)
+        parent[change.at(-2)] = change.at(-1)
+      }
+    }
+    const before = structuredClone(registryContract.registry); edits(before, spec.before)
+    const bound = Buffer.from(`${JSON.stringify(before, null, 2)}\n${spec.before_suffix ?? ''}`)
+    const current = structuredClone(before); edits(current, spec.after)
+    const raw = Buffer.from(`${JSON.stringify(current, null, spec.after_indent ?? 2)}\n${spec.after_suffix ?? ''}`)
+    const s = snapshot()
+    const row = s.files.find(row => row.path === 'episode-registry.json')
+    Object.assign(row, { base64: raw.toString('base64'), bytes: raw.length, sha256: sha(raw) })
+    s.registry_entry = current.episodes.ep68; s.active_episode = current.active_episode
+    const ref = { role: 'episode_registry', path: row.path, sha256: spec.sha_override ?? sha(bound), bytes: bound.length + (spec.bytes_delta ?? 0) }
+    setBrief(s, { ...readBrief(s), air_date: before.episodes.ep68.air_date, slot_type: before.episodes.ep68.slot_type,
+      required_inputs: [...readBrief(s).required_inputs, ref] })
+    if (!spec.accepted) {
+      assert.throws(() => run(s, { dataAsOf: current.episodes.ep68.air_date }), /REQUIRED_RESEARCH_RAW_BINDING_MISMATCH|CURRENT_WRITABLE_FORMAL_EPISODE_REQUIRED|PACKET_DATE_OR_WEEKDAY_MISMATCH|RESEARCH_BRIEF_IDENTITY_OR_INPUTS_MISMATCH/u)
+      return
+    }
+    run(s, { inspect(result) {
+      assert.equal(result.status, 'READY')
+      assert.equal(result.core_ready, true)
+      assert.equal(result.bound_input_count, 2)
+      const manifest = JSON.parse(fs.readFileSync(result.manifest))
+      const emitted = manifest.files.find(row => row.source === 'episode-registry.json')
+      assert.deepEqual(fs.readFileSync(emitted.local_path), raw)
+      assert.equal(emitted.sha256, sha(raw))
+      const brief = manifest.files.find(row => row.source === 'ep68/cowork/brief.research.json')
+      assert.deepEqual(JSON.parse(fs.readFileSync(brief.local_path)).required_inputs.at(-1), ref)
+    } })
+  })
+}
 test('packet binds exact card inventory and preserves research readiness when materials are missing', () => {
   run(snapshot(), { inspect(result) {
     const manifest = JSON.parse(fs.readFileSync(result.manifest))
     assert.equal(manifest.core_ready, true)
     assert.equal(manifest.ready, true)
-    assert.ok(manifest.card_materials)
+    assert.ok(manifest.card_materials, JSON.stringify(manifest.card_materials_gaps))
     const binding = manifest.card_materials
     const raw = fs.readFileSync(binding.local_path)
     assert.equal(binding.folder_path, 'card-materials/ep68/originals')
