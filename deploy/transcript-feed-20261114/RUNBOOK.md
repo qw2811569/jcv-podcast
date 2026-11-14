@@ -6,7 +6,7 @@ manifest 是逐檔內容指紋清單；pin 是程式入口預期的固定指紋�
 
 ## 交付與固定來源
 
-- 本票目錄：工作樹 `.tmp/deploy-transcript-feed-20261114/`，內有本卡副本、`package-final/`、`receipts/`、`isolated-approved-final/`。接受本票後也須保留這個目錄；它不進 Git，proof 留可下載副本。
+- 本票目錄：工作樹 `.tmp/deploy-transcript-feed-20261114/`，內有本卡副本、`package-final/`、`receipts/`、`isolated-r3-approved-final/`。接受本票後也須保留這個目錄；它不進 Git，proof 留可下載副本。
 - 已提交的重建入口：`deploy/prepare-transcript-feed.py`、`deploy/check-transcript-feed-package.py`、本卡；只讀 Git 物件、寫全新隔離輸出，不連線、不呼叫 installer、不啟 timer。
 - 基底：`2f7dde62532a54758a7dd4c31fc6d61fd06f42a7`。
 - 每日逐字稿來源：#139 `44a02b28189c9f73afcf0ed50c4152a278c572d6`。
@@ -115,6 +115,10 @@ TMPDIR=/var/tmp/jp37-20261114 python3 deploy/check-transcript-feed-package.py --
 
 ## 本票已驗與尚未證明
 
-已驗：固定 Git blobs、3/5/462 逐筆差異、manifest-only 471 檔安全解包及 SHA、五 lane 載入／verify-only、依賴閉包、29 項逐字稿離線測試、2 項窄 reader＋packet 原件串接測試、8 項封包邊界測試與 systemd calendar。前一版最後整輪由 Assistant 在 worker 沙箱外執行 `RUN-FINAL-CHECKS.sh`，使用 `TMPDIR=/var/tmp/jp37-20261114`，exit 0；本 worker 只讀回 `receipts/*-accepted.*` 核結果與 SHA，沒有冒稱親跑。第二輪發現測試子程序仍可能回落 `/tmp`，已補子程序強制 tempdir 及第九項 regression；本 worker 真實唯讀目錄負例已證明子程序原路徑失敗而不回落，但修正版完整測試與額外覆核尚待 Assistant 接續，未完成不得 Ready。測試 ASR/Drive/metadata 是 fake；只有檔案、hash、模組載入與隔離 stage/state/retry 是本輪真實執行。registry／產業地圖 managed input 用合成 placeholder 供 resolver 分類，沒有證明正式動態內容可用。
+已驗：固定 Git blobs、3/5/462 逐筆差異、manifest-only 471 檔安全解包及 SHA、五 lane 載入／verify-only、依賴閉包、29 項逐字稿離線測試、2 項窄 reader＋packet 原件串接測試、9 項封包與暫存邊界測試、7 檔語法檢查與 systemd calendar。修正版整輪由 Assistant 在 worker 沙箱外執行 `RUN-FINAL-CHECKS.sh`，使用 `TMPDIR=/var/tmp/jp37-20261114`，exit 0；新收據為 `receipts/*-r3-accepted.*`，執行者、受測程式 commit 與逐檔指紋見 `receipts/r3-accepted-provenance.json`。本 worker 只讀回核結果與 SHA，沒有冒稱親跑。
+
+第二輪提出的測試子程序回落 `/tmp` 已修正：兩個子程序都強制 `tempfile.tempdir`，不可寫就停止；第九項 regression 用真正子程序與受限替代目錄驗證，不碰 `/tmp`。worker 另親跑真實唯讀 `/var/tmp` 負例，確認原路徑 errno 30、沒有回落。兩輪舊 finding、舊成功收據及失敗原件保留；Assistant 已追加第三輪，最終放行須由該輪原報告與 Herdr reviewed 紀錄核實，不能由本段文字代證。
+
+測試 ASR/Drive/metadata 是 fake；只有檔案、hash、模組載入與隔離 stage/state/retry 是本輪真實執行。registry／產業地圖 managed input 用合成 placeholder 供 resolver 分類，沒有證明正式動態內容可用。
 
 尚未證明：今日正式版/pins/權限、large-v3 模型與套件、正式 Apps 真寫入、原 postrecord timer 競爭、native systemd/lock/rollback、第一個 05:00 交件、EP71/72 正式補件、開發 feed 切換與 11/20 自然晚翻、Notion／通知／本人採用／錄音發布。本票不得因 Ready 或 release 合併移除這些待驗。
