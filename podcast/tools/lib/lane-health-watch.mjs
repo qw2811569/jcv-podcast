@@ -162,7 +162,7 @@ function deadlines(podcastDir,episode,date,slot,now,warnings){
  try { app=recordingNotionWriter(podcastDir)==='claude-app' }
  catch { warnings.push({code:'RECORDING_WRITER_CONFIG_UNREADABLE',fallback:'legacy',blocking:false}) }
  return [
-  {id:'research',hour:slot==='fri'?'19:35':'16:30',label:'研究原料',ready:handoff?.episode===episode&&handoff.status==='RESEARCH_INPUT_READY'&&brief?.episode===episode&&brief.air_date===date&&brief.phase==='research'},
+  {id:'research',hour:slot==='fri'?'16:00':'16:30',label:'研究原料',ready:handoff?.episode===episode&&handoff.status==='RESEARCH_INPUT_READY'&&brief?.episode===episode&&brief.air_date===date&&brief.phase==='research'},
   {id:'official-postclose',hour:'18:00',label:'官方盤後原料',enabled:pending||rawReady,ready:rawReady,message:`${episode.toUpperCase()} 到18:00官方盤後原料仍未取齊，請查 postclose 本輪回執。`},
   {id:'recording',hour:'18:30',label:app?'三稿候選收件':'可錄稿',ready:app?appCandidateReceived(podcastDir,episode,warnings):delivery?.episode===episode&&delivery.status==='DELIVERED'&&Boolean(delivery.recording_version?.url)&&/^[a-f0-9]{64}$/u.test(delivery.recording_version?.projection_sha256??'')},
  ].map(item=>({...item,due:item.enabled!==false&&now>=new Date(`${date}T${item.hour}:00+08:00`)}))

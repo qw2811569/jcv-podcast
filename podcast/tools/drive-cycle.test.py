@@ -12,6 +12,209 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
 
+class RootMetadataEvents(unittest.TestCase):
+    def setUp(self):
+        helper_spec = importlib.util.spec_from_file_location('root_metadata_fixture',
+            Path(__file__).with_name('drive-agent-route.test.py'))
+        self.helper = importlib.util.module_from_spec(helper_spec)
+        helper_spec.loader.exec_module(self.helper)
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.ready, self.receipt, self.trace = self.helper.external_replay(Path(self.temp.name))
+        fixture = json.loads((Path(__file__).parent / 'fixtures/jp19-root-metadata.json').read_text())
+        self.roots = [{k: v for k, v in event.items() if k != 'source_event_index'}
+                      for event in fixture['events']]
+
+    def verify(self, events):
+        trace = {**self.trace, 'events': events + self.trace['events']}
+        self.helper.change_trace(self.receipt, trace)
+        return m.verify_upload_receipt(self.ready, self.receipt)
+
+    def test_jp19_root_metadata_before_file_events_passes(self):
+        self.assertEqual(self.verify(self.roots)['status'], 'DONE')
+
+    def test_known_method_root_absent_from_run_is_not_allowed(self):
+        final = json.loads(Path(self.receipt['final_manifest_path']).read_bytes())
+        final['method_candidates'] = []
+        receipt = {**self.receipt, 'verified_methods': []}
+        trace = {**self.trace, 'events': [self.roots[1]] + self.trace['events']}
+        self.helper.change_trace(receipt, trace)
+        with self.assertRaisesRegex(ValueError, 'EVENT_METADATA_OUTSIDE_SCOPE'):
+            m.verify_upload_events(self.ready, receipt, final)
+
+    def test_unknown_and_denied_folder_metadata_still_rejected(self):
+        for ident in ('unknown-folder', *m.DENIED_FOLDERS):
+            with self.subTest(ident=ident):
+                event = json.loads(json.dumps(self.roots[0]))
+                event['arguments']['fileId'] = event['result']['structuredContent']['id'] = ident
+                with self.assertRaisesRegex(ValueError, 'EVENT_METADATA_OUTSIDE_SCOPE'):
+                    self.verify([event])
+
+    def test_root_metadata_requires_matching_id_folder_mime_and_read_only_arguments(self):
+        for change, error in ((lambda e: e['result']['structuredContent'].update(id='wrong-id'),
+                               'EVENT_METADATA_ID_MISMATCH'),
+                              (lambda e: e['result']['structuredContent'].update(mime_type='text/plain'),
+                               'EVENT_ROOT_FOLDER_METADATA_MISMATCH'),
+                              (lambda e: e['arguments'].update(addParents='outside-folder'),
+                               'EVENT_ROOT_FOLDER_METADATA_MISMATCH'),
+                              (lambda e: e['result'].update(isError=True),
+                               'EVENT_METADATA_ID_MISMATCH')):
+            with self.subTest(error=error):
+                event = json.loads(json.dumps(self.roots[0])); change(event)
+                with self.assertRaisesRegex(ValueError, error):
+                    self.verify([event])
+
+    def test_root_and_outside_ids_cannot_be_updated(self):
+        for ident in [e['arguments']['fileId'] for e in self.roots] + ['outside-file']:
+            with self.subTest(ident=ident):
+                event = {'tool': 'google_drive.update_file', 'arguments': {'fileId': ident},
+                         'result': {'structuredContent': {}}}
+                with self.assertRaisesRegex(ValueError, 'EVENT_MUTATION_OUTSIDE_SCOPE_OR_REPEATED'):
+                    self.verify(self.roots + [event])
+
+    def test_unplanned_uploads_to_roots_and_outside_folders_still_rejected(self):
+        for parent in [e['arguments']['fileId'] for e in self.roots] + ['outside-folder']:
+            with self.subTest(parent=parent):
+                event = {'tool': 'google_drive.upload_file',
+                         'arguments': {'file_name': 'unplanned.txt', 'parent_folder_id': parent},
+                         'result': {'structuredContent': {'id': 'unplanned-file'}}}
+                with self.assertRaisesRegex(ValueError, 'EVENT_UPLOAD_ID_MISMATCH'):
+                    self.verify(self.roots + [event])
+
+
+class UploadCompatibilityEvents(unittest.TestCase):
+    def setUp(self):
+        helper_spec = importlib.util.spec_from_file_location('compat_replay',
+            Path(__file__).with_name('drive-agent-route.test.py'))
+        self.helper = importlib.util.module_from_spec(helper_spec)
+        helper_spec.loader.exec_module(self.helper)
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.ready, self.receipt, self.trace = self.helper.external_replay(Path(self.temp.name))
+        self.shapes = json.loads((Path(__file__).parent / 'fixtures/jp22-event-shapes.json').read_text())['events']
+
+    def verify(self):
+        self.helper.change_trace(self.receipt, self.trace)
+        return m.verify_upload_receipt(self.ready, self.receipt)
+
+    def early_readback(self):
+        import copy
+        final = json.loads(Path(self.receipt['final_manifest_path']).read_bytes())
+        row = final['files'][0]
+        ident = self.receipt['verified_files'][0]['drive_id']
+        events = self.trace['events']
+        before = events[0]
+        after = copy.deepcopy(before)
+        before['result']['structuredContent']['files'] = [
+            r for r in before['result']['structuredContent']['files'] if r['id'] != ident]
+        upload = {'tool': 'google_drive.upload_file', 'arguments': {
+            'file_uri': row['local_path'], 'file_name': row['file_name'],
+            'parent_folder_id': row['folder_id'], 'mime_type': row['mime_type']},
+            'result': {'structuredContent': {'id': ident}}}
+        at = next(i for i, e in enumerate(events) if e['tool'] == 'google_drive.get_file_metadata'
+                  and e['arguments']['fileId'] == ident)
+        events.insert(at, upload)
+        events.insert(at + 3, after)  # upload → metadata → raw → complete listing, like JP-19 43–46.
+        self.receipt['external_mutations'] += 1
+        self.assertEqual([e['tool'] for e in events[at:at + 4]],
+                         [e['tool'] for e in self.shapes if 43 <= e['source_event_index'] <= 46])
+        return upload, events[at + 1], events[at + 2], after
+
+    def expansion(self, count=None):
+        import copy
+        first = self.trace['events'][0]
+        original = first['result']['structuredContent']['files']
+        count = count or self.shapes[1]['row_count']
+        rows = original + [{'id': 'extra-' + str(i), 'title': 'unused-' + str(i)}
+                           for i in range(count - len(original))]
+        first['result']['structuredContent'] = {'files': rows[:100]}
+        second = copy.deepcopy(first)
+        second['arguments']['top_k'] = self.shapes[1]['top_k']
+        second['result']['structuredContent'] = {'files': rows}
+        self.trace['events'].insert(1, second)
+        return second
+
+    def test_jp19_full_100_then_complete_157_of_200(self):
+        self.expansion()
+        self.assertEqual(self.verify()['status'], 'DONE')
+
+    def test_expansion_still_full_or_flagged_is_rejected(self):
+        second = self.expansion(200)
+        with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
+            self.verify()
+        second['result']['structuredContent']['files'].pop()
+        second['result']['structuredContent']['truncated'] = True
+        with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
+            self.verify()
+
+    def test_jp19_upload_metadata_raw_then_listing_passes(self):
+        self.early_readback()
+        self.assertEqual(self.verify()['status'], 'DONE')
+
+    def test_early_readback_requires_later_unique_id_evidence(self):
+        _, _, _, after = self.early_readback()
+        self.trace['events'].remove(after)
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_early_readback_wrong_id_and_duplicate_name_rejected(self):
+        import copy
+        _, _, raw, after = self.early_readback()
+        original = copy.deepcopy(self.trace)
+        raw['arguments']['url'] = 'https://drive.google.com/file/d/foreign/view'
+        with self.assertRaisesRegex(ValueError, 'EVENT_RAW_READBACK_MISSING'):
+            self.verify()
+        self.trace = copy.deepcopy(original)
+        after = next(e for e in self.trace['events'][2:] if e['tool'] == 'google_drive.list_folder'
+                     and e['arguments']['url'].endswith(m.INBOX_FOLDER))
+        ident = self.receipt['verified_files'][0]['drive_id']
+        row = next(r for r in after['result']['structuredContent']['files'] if r['id'] == ident)
+        after['result']['structuredContent']['files'].append({**row, 'id': 'same-name-foreign'})
+        with self.assertRaisesRegex(ValueError, 'MISSING_OR_DUPLICATE_NAME'):
+            self.verify()
+        self.trace = copy.deepcopy(original)
+        after = next(e for e in self.trace['events'][2:] if e['tool'] == 'google_drive.list_folder'
+                     and e['arguments']['url'].endswith(m.INBOX_FOLDER))
+        next(r for r in after['result']['structuredContent']['files'] if r['id'] == ident)['id'] = 'wrong-id'
+        with self.assertRaisesRegex(ValueError, 'MISSING_OR_DUPLICATE_NAME'):
+            self.verify()
+
+    def test_raw_response_id_must_match_requested_id(self):
+        _, _, raw, _ = self.early_readback()
+        raw['result']['structuredContent']['id'] = 'foreign'
+        with self.assertRaisesRegex(ValueError, 'EVENT_RAW_READBACK_MISSING'):
+            self.verify()
+
+    def test_new_metadata_invalidates_provisional_raw(self):
+        import copy
+        _, metadata, _, after = self.early_readback()
+        self.trace['events'].insert(self.trace['events'].index(after), copy.deepcopy(metadata))
+        with self.assertRaisesRegex(ValueError, 'PACKET_PUBLISHED_BEFORE_RAW_READBACK'):
+            self.verify()
+
+    def test_packet_cannot_publish_before_early_readback_is_confirmed(self):
+        _, _, _, after = self.early_readback()
+        self.trace['events'].remove(after)
+        self.trace['events'].append(after)
+        with self.assertRaisesRegex(ValueError, 'PACKET_PUBLISHED_BEFORE_RAW_READBACK'):
+            self.verify()
+
+    def test_upload_identity_and_write_scope_stay_strict(self):
+        import copy
+        upload, _, _, _ = self.early_readback()
+        original = copy.deepcopy(upload)
+        for patch in ({'parent_folder_id': 'outside'}, {'parent_folder_id': next(iter(m.DENIED_FOLDERS))},
+                      {'file_name': 'unplanned'}, {'file_uri': '/outside'}, {'addParents': 'outside'}):
+            with self.subTest(patch=patch):
+                upload['arguments'] = {**original['arguments'], **patch}
+                with self.assertRaises(ValueError):
+                    self.verify()
+        upload['arguments'] = original['arguments']
+        upload['result']['structuredContent']['id'] = 'foreign'
+        with self.assertRaisesRegex(ValueError, 'EVENT_UPLOAD_ID_MISMATCH'):
+            self.verify()
+
+
 class CycleTest(unittest.TestCase):
     def method_fixture(self, root, names):
         folder = '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW'
@@ -288,6 +491,20 @@ class CycleTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
                 m.verify_upload_receipt(ready, receipt)
 
+    def test_upload_event_verifier_rejects_duplicate_listing_ids(self):
+        spec = importlib.util.spec_from_file_location('route_replay', Path(__file__).with_name('drive-agent-route.test.py'))
+        replay = importlib.util.module_from_spec(spec); spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as tmp:
+            ready, receipt, trace = replay.external_replay(Path(tmp))
+            self.assertEqual(m.verify_upload_receipt(ready, receipt)['status'], 'DONE')
+            event = next(e for e in trace['events'] if e['tool'] == 'google_drive.list_folder')
+            rows = event['result']['structuredContent']['files']
+            rows.extend([{'id': 'duplicate-unused-id', 'title': 'unused-a'},
+                         {'id': 'duplicate-unused-id', 'title': 'unused-b'}])
+            replay.change_trace(receipt, trace)
+            with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
+                m.verify_upload_receipt(ready, receipt)
+
     def test_upload_event_listing_boundaries_and_top_k_pin(self):
         spec = importlib.util.spec_from_file_location('route_replay', Path(__file__).with_name('drive-agent-route.test.py'))
         replay = importlib.util.module_from_spec(spec); spec.loader.exec_module(replay)
@@ -305,6 +522,96 @@ class CycleTest(unittest.TestCase):
                     else:
                         with self.assertRaisesRegex(ValueError, 'EVENT_LIST_INCOMPLETE'):
                             m.verify_upload_receipt(ready, receipt)
+
+    def test_upload_event_expansion_accepts_155_and_rejects_incomplete_or_drifting_scan(self):
+        import copy
+        spec=importlib.util.spec_from_file_location('route_replay',Path(__file__).with_name('drive-agent-route.test.py'))
+        replay=importlib.util.module_from_spec(spec);spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as tmp:
+            ready,receipt,trace=replay.external_replay(Path(tmp))
+            index=next(i for i,e in enumerate(trace['events']) if e['tool']=='google_drive.list_folder')
+            first=trace['events'][index]
+            original=first['result']['structuredContent']['files']
+            expanded=original+[{'id':'filler-'+str(i),'title':'irrelevant-'+str(i)} for i in range(155-len(original))]
+            first['result']['structuredContent']={'files':expanded[:100]}
+            second=copy.deepcopy(first);second['arguments']['top_k']=200
+            second['result']['structuredContent']={'files':expanded}
+            trace['events'].insert(index+1,second)
+            replay.change_trace(receipt,trace)
+            self.assertEqual(m.verify_upload_receipt(ready,receipt)['status'],'DONE')
+            second['result']['structuredContent']['truncated']=True
+            replay.change_trace(receipt,trace)
+            with self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):m.verify_upload_receipt(ready,receipt)
+            second['result']['structuredContent']={'files':expanded[1:]}
+            replay.change_trace(receipt,trace)
+            with self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):m.verify_upload_receipt(ready,receipt)
+
+    def test_144_new_original_uploads_and_all_raw_readbacks_gate_packet_after_expansion(self):
+        import copy,base64
+        spec=importlib.util.spec_from_file_location('route_replay',Path(__file__).with_name('drive-agent-route.test.py'))
+        replay=importlib.util.module_from_spec(spec);spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);ready,receipt,trace=replay.external_replay(root)
+            source=Path(ready['manifest']);original=json.loads(source.read_bytes())
+            final_path=Path(receipt['final_manifest_path']);final=json.loads(final_path.read_bytes())
+            extra=[];witnesses=[];uploads=[];readbacks=[]
+            for i in range(144):
+                local=source.parent/('synthetic-original-%03d.json'%i);raw=json.dumps({'synthetic_offline_original':i}).encode();local.write_bytes(raw)
+                ident='extra-'+str(i)
+                row={'source':'ep69/'+local.name,'local_path':str(local),'file_name':local.name,'folder_id':m.INBOX_FOLDER,
+                     'mime_type':'application/json','bytes':len(raw),'sha256':m.hashlib.sha256(raw).hexdigest(),'publish_last':False}
+                extra.append(row);witnesses.append({'local_path':str(local),'drive_id':ident,'bytes':len(raw),'sha256':row['sha256'],'readback_sha256':row['sha256']})
+                uploads.append({'tool':'google_drive.upload_file','arguments':{'file_uri':str(local),'file_name':local.name,
+                                'parent_folder_id':m.INBOX_FOLDER,'mime_type':row['mime_type']},'result':{'structuredContent':{'id':ident}}})
+                readbacks.extend([{'tool':'google_drive.get_file_metadata','arguments':{'fileId':ident},'result':{'structuredContent':{
+                        'id':ident,'title':local.name,'parent_ids':[m.INBOX_FOLDER],'mime_type':row['mime_type'],'size':str(len(raw))}}},
+                    {'tool':'google_drive.fetch','arguments':{'url':'https://drive.google.com/file/d/'+ident+'/view','download_raw_file':True,'include_base64':True},
+                     'result':{'structuredContent':{'b64_string':base64.b64encode(raw).decode(),'file_size_bytes':len(raw)}}}])
+            for value,p in [(original,source),(final,final_path)]:
+                value['files'][-1:-1]=extra;p.write_text(json.dumps(value))
+            ready['manifest_sha256']=m.hashlib.sha256(source.read_bytes()).hexdigest()
+            receipt.update(source_manifest_sha256=ready['manifest_sha256'],final_manifest_sha256=m.hashlib.sha256(final_path.read_bytes()).hexdigest(),external_mutations=145)
+            receipt['verified_files'][-1:-1]=witnesses
+            trace['source_manifest_sha256']=ready['manifest_sha256']
+            initial=next(e for e in trace['events'] if e['tool']=='google_drive.list_folder')
+            all_rows=initial['result']['structuredContent']['files']+[{'id':w['drive_id'],'name':r['file_name']} for r,w in zip(extra,witnesses)]
+            full=copy.deepcopy(initial);full['result']['structuredContent']={'files':all_rows[:100]}
+            expanded=copy.deepcopy(initial);expanded['arguments']['top_k']=200;expanded['result']['structuredContent']={'files':all_rows}
+            at=next(i for i,e in enumerate(trace['events']) if e['tool']=='google_drive.get_file_metadata' and e['arguments']['fileId']==replay.PACKET)
+            trace['events'][at:at]=uploads+[full,expanded]+readbacks
+            replay.change_trace(receipt,trace)
+            self.assertGreater(len(receipt['verified_files']),144)
+            self.assertEqual(m.verify_upload_receipt(ready,receipt)['status'],'DONE')
+            last=readbacks[-1];trace['events'].remove(last);replay.change_trace(receipt,trace)
+            with self.assertRaisesRegex(ValueError,'PACKET_PUBLISHED_BEFORE_RAW_READBACK'):m.verify_upload_receipt(ready,receipt)
+
+    def test_extra_listing_args_rejected_and_trailing_unneeded_partial_scan_cannot_be_ignored(self):
+        import copy
+        spec=importlib.util.spec_from_file_location('route_replay',Path(__file__).with_name('drive-agent-route.test.py'))
+        replay=importlib.util.module_from_spec(spec);spec.loader.exec_module(replay)
+        with tempfile.TemporaryDirectory() as tmp:
+            ready,receipt,trace=replay.external_replay(Path(tmp))
+            first=next(e for e in trace['events'] if e['tool']=='google_drive.list_folder')
+            first['arguments']['page_token']='invented'
+            replay.change_trace(receipt,trace)
+            with self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):m.verify_upload_receipt(ready,receipt)
+            del first['arguments']['page_token']
+            # No method rows depend on this allowed folder, so the final pending-scan guard is essential.
+            ids={r['file_id'] for r in receipt['verified_methods']}
+            source=Path(ready['manifest']);final_path=Path(receipt['final_manifest_path'])
+            for p in [source,final_path]:
+                value=json.loads(p.read_bytes());value['method_candidates']=[];p.write_text(json.dumps(value))
+            ready['manifest_sha256']=m.hashlib.sha256(source.read_bytes()).hexdigest()
+            ready['method_plan']={'methods':[],'method_gaps':[]}
+            receipt.update(source_manifest_sha256=ready['manifest_sha256'],final_manifest_sha256=m.hashlib.sha256(final_path.read_bytes()).hexdigest(),verified_methods=[])
+            trace['source_manifest_sha256']=ready['manifest_sha256']
+            trace['events']=[e for e in trace['events'] if e['arguments'].get('fileId') not in ids
+                and not any('/'+ident+'/view' in e['arguments'].get('url','') for ident in ids)]
+            replay.change_trace(receipt,trace);self.assertEqual(m.verify_upload_receipt(ready,receipt)['status'],'DONE')
+            trace['events'].append({'tool':'google_drive.list_folder','arguments':{'url':'https://drive.google.com/drive/folders/'+m.METHOD_FOLDER,'top_k':100},
+                'result':{'structuredContent':{'files':[{'id':'unused-'+str(i)} for i in range(100)]}}})
+            replay.change_trace(receipt,trace)
+            with self.assertRaisesRegex(ValueError,'EVENT_LIST_INCOMPLETE'):m.verify_upload_receipt(ready,receipt)
 
     def test_replay_rejects_changed_bytes_before_upload_and_does_not_reset_intent(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -351,8 +658,8 @@ class CycleTest(unittest.TestCase):
         self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI)), ('2026-11-04', 'wed'))
         self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 4, 15, 35, tzinfo=m.TAIPEI), {'2026-11-04:wed'}))
         self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 5, 15, 35, tzinfo=m.TAIPEI)))
-        self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 6, 15, 35, tzinfo=m.TAIPEI)))
-        self.assertIsNone(m.slot_for(datetime.datetime(2026, 11, 6, 18, 39, tzinfo=m.TAIPEI)))
+        self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 15, 35, tzinfo=m.TAIPEI)), ('2026-11-06', 'fri'))
+        self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 18, 39, tzinfo=m.TAIPEI)), ('2026-11-06', 'fri'))
         self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 18, 40, tzinfo=m.TAIPEI)), ('2026-11-06', 'fri'))
         self.assertEqual(m.slot_for(datetime.datetime(2026, 11, 6, 10, 40, tzinfo=datetime.timezone.utc)), ('2026-11-06', 'fri'))
 
@@ -430,8 +737,8 @@ class CycleTest(unittest.TestCase):
     def test_zero_research_or_unknown_upload_stops_without_repeating(self):
         with tempfile.TemporaryDirectory() as tmp:
             calls = []
-            now = datetime.datetime(2026, 11, 6, 19, 35, tzinfo=m.TAIPEI)
-            prepare = lambda *_: calls.append('prepare') or {'status': 'STOPPED', 'reason': 'no research originals'}
+            now = datetime.datetime(2026, 11, 6, 15, 35, tzinfo=m.TAIPEI)
+            prepare = lambda *_, **kwargs: calls.append('prepare') or {'status': 'STOPPED', 'reason': 'no research originals'}
             upload = lambda *_: calls.append('upload')
             self.assertEqual(m.execute_slot(now, Path(tmp), prepare, upload)['status'], 'STOPPED')
             self.assertEqual(m.execute_slot(now, Path(tmp), prepare, upload)['status'], 'ALREADY_STOPPED')
@@ -472,7 +779,7 @@ class CycleTest(unittest.TestCase):
         service.read(units / 'jcv-podcast-drive-feed.service')
         timer.read(units / 'jcv-podcast-drive-feed.timer')
         calendars = [line.split('=', 1)[1] for line in (units / 'jcv-podcast-drive-feed.timer').read_text().splitlines() if line.startswith('OnCalendar=')]
-        self.assertEqual(sorted(calendars), ['Fri *-*-* 18:40:00 Asia/Taipei', 'Wed *-*-* 15:35:00 Asia/Taipei'])
+        self.assertEqual(sorted(calendars), ['Fri *-*-* 15:35:00 Asia/Taipei', 'Fri *-*-* 18:40:00 Asia/Taipei', 'Wed *-*-* 15:35:00 Asia/Taipei'])
         self.assertEqual(timer['Timer']['Persistent'], 'false')
         self.assertEqual(timer['Timer']['Unit'], 'jcv-podcast-drive-feed.service')
         command = service['Service']['ExecStart']
@@ -548,6 +855,458 @@ class CycleTest(unittest.TestCase):
             delivered['verified_files'][0]['readback_sha256'] = '0' * 64
             with self.assertRaisesRegex(ValueError, 'DRIVE_READBACK_INCOMPLETE'):
                 m.verify_upload_receipt(ready, delivered)
+
+
+class PrepareResumeTest(unittest.TestCase):
+    now = datetime.datetime(2026, 11, 11, 18, 20, tzinfo=m.TAIPEI)
+    key = '2026-11-11-wed'
+
+    def fixture(self, root):
+        def write(path, value):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(value) if not isinstance(value, str) else value)
+            return {'path': str(path.resolve()), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+        state = root / 'state'; old_run = root / 'runs' / self.key / 'original'
+        old_run.mkdir(parents=True)
+        log = write(old_run / '01-snapshot-plan.json',
+            'Traceback (most recent call last):\nValueError: SOURCE_REQUIRED_MISSING: ep71/cowork/brief.research.json\n')
+        witness = write(old_run / '01-snapshot-error.json', {'stage': 'plan', 'closedObserved': True,
+            'exitCode': 1, 'isolated_output': log['path']})
+        stopped = {'status': 'STOPPED', 'date': '2026-11-11', 'slot': 'wed', 'stage': 'prepare',
+            'reason': 'READINESS_ERROR_STOP_SEE_LOG', 'preparation': {'status': 'STOPPED',
+            'reason': 'READINESS_ERROR_STOP_SEE_LOG', 'pointer': {'status': 'STOPPED',
+            'reason': 'READINESS_ERROR_STOP_SEE_LOG', 'episode': None, 'run': str(old_run.resolve()),
+            'air_date': '2026-11-11', 'slot': 'wed', 'feed_number': 1, 'models': 0, 'external_mutations': 0}}}
+        original = write(state / (self.key + '.json'), stopped)
+        registry = {'active_episode': 'ep71', 'episodes': {'ep71': {'episode': 71, 'air_date': '2026-11-11',
+            'slot_type': 'wed', 'status': 'in_production'}}}
+        news = b'formal research original (fixture)\n'
+        brief = {'episode': 'ep71', 'air_date': '2026-11-11', 'slot_type': 'wed', 'phase': 'research',
+            'data_as_of': '2026-11-11', 'required_inputs': [{'role': 'news', 'path': 'ep71/news.md',
+                'bytes': len(news), 'sha256': hashlib.sha256(news).hexdigest()}]}
+        originals = {'episode-registry.json': json.dumps(registry).encode(), 'ep71/news.md': news,
+            'ep71/cowork/brief.research.json': json.dumps(brief).encode()}
+        snapshot = {'episode': 'ep71', 'active_episode': 'ep71', 'registry_entry': registry['episodes']['ep71'],
+            'at_utc': '2026-11-11T10:17:00Z', 'identity': {'instance/name': 'jcv-dev',
+            'project/project-id': 'jcv-dev-joyce-20260605'}, 'files': [{'path': name, 'bytes': len(raw),
+            'sha256': hashlib.sha256(raw).hexdigest(), 'base64': m.base64.b64encode(raw).decode()}
+            for name, raw in originals.items()]}
+        snap = write(root / 'source-snapshot.json', snapshot)
+        brief_sha = hashlib.sha256(originals['ep71/cowork/brief.research.json']).hexdigest()
+        checker = write(root / 'checker.json', {'schema': 'drive-prepare-check/v1', 'episode': 'ep71',
+            'air_date': '2026-11-11', 'brief_sha256': brief_sha, 'snapshot_sha256': snap['sha256'],
+            'checked_at': '2026-11-11T10:18:00Z', 'exit_code': 0,
+            'stdout': 'COWORK_BRIEF_PASS ep71 phase=research inputs=1 path=ep71/cowork/brief.research.json\n'})
+        authority = write(root / 'source-order.md', 'fixture source owner authority; no live authorization')
+        budget = write(root / 'accounting.json', {'schema': 'drive-prepare-accounting/v1',
+            'source_id': 'original-source-order', 'owner': 'P3 feed/controller owner', 'key': self.key,
+            'original_state_sha256': original['sha256'], 'authority': authority,
+            'limits': {'service_starts': 2, 'prepare_resumes': 1, 'models': 3, 'external_mutations': 100},
+            'used': {'service_starts': 2, 'prepare_resumes': 0, 'models': 0, 'external_mutations': 0},
+            'reserve': {'service_starts': 0, 'prepare_resumes': 1, 'models': 3, 'external_mutations': 100}})
+        request = {'schema': 'drive-prepare-resume/v1', 'key': self.key, 'episode': 'ep71',
+            'original_state_sha256': original['sha256'], 'reason': 'Original brief supplied and checked',
+            'runtime_sha256': hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest(),
+            'stop_witness': witness, 'stop_log': log, 'snapshot': snap, 'brief_sha256': brief_sha,
+            'checker': checker, 'accounting': budget}
+        write(root / 'request.json', request)
+        return state, stopped, request
+
+    def resume(self, root, request, upload):
+        path = root / 'request.json'; path.write_text(json.dumps(request))
+        names = ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md',
+            'audience-and-tone.md', 'pre-write-transcript-review.md', 'app-card-rules.md',
+            'app-writing-rules.md', 'delivery-contract.md']
+        with patch.object(m, 'native_drive', return_value=CycleTest().remote(names)):
+            return m.resume_prepare(self.now, root / 'state', root / 'runs', self.key, path,
+                hashlib.sha256(path.read_bytes()).hexdigest(), upload)
+
+    def test_repaired_brief_reaches_existing_builder_and_same_intent_upload_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state, stopped, request = self.fixture(root)
+            before = (state / (self.key + '.json')).read_bytes()
+            calls = []
+            def upload(ready):
+                calls.append(ready)
+                packet = json.loads(Path(json.loads(Path(ready['manifest']).read_bytes())['files'][-1]['local_path']).read_bytes())
+                self.assertEqual((packet['episode'], packet['air_date']), ('ep71', '2026-11-11'))
+                return {'status': 'DONE', 'episode': 'ep71', 'external_mutations': 2,
+                    'model_attempts': [{'model': 'gpt-6.1-sol', 'status': 'DONE'}]}
+            result = self.resume(root, request, upload)
+            self.assertEqual(result['status'], 'DONE', result)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(Path(result['resume']['original_state']).read_bytes(), before)
+            self.assertEqual(result['resume']['accounting']['used']['service_starts'], 2)
+            self.assertEqual(result['resume']['charged']['prepare_resumes'], 1)
+            self.assertEqual(result['resume']['charged']['models'], 3)
+            self.assertTrue(result['resume']['started_at'])
+            self.assertTrue(result['resume']['ended_at'])
+            self.assertEqual(self.resume(root, request, upload)['status'], 'ALREADY_DONE')
+            self.assertEqual(m.execute_slot(self.now, state, self.fail, self.fail)['status'], 'ALREADY_DONE')
+            self.assertEqual(len(calls), 1)
+
+
+    def update_binding(self, request, name, change):
+        path = Path(request[name]['path'])
+        value = json.loads(path.read_bytes())
+        change(value)
+        path.write_text(json.dumps(value))
+        request[name]['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def test_refusals_preserve_original_bytes_and_never_call_upload(self):
+        cases = ['request_pin', 'state_pin', 'runtime_pin', 'different_episode', 'different_day',
+            'before_slot', 'source_pin', 'missing_brief', 'checker_failure', 'checker_brief_pin',
+            'checker_future', 'unknown_models', 'exhausted_models', 'exhausted_other_counter',
+            'missing_source_authority', 'wrong_stage', 'unknown_upload', 'unknown_prior_usage',
+            'wrong_stop_error', 'unclosed_stop', 'wrong_stop_run', 'already_resumed', 'source_wrong_date',
+            'request_invalid_shape', 'accounting_invalid_shape']
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); state, stopped, request = self.fixture(root)
+                now = self.now
+                if case == 'state_pin': request['original_state_sha256'] = '0' * 64
+                if case == 'runtime_pin': request['runtime_sha256'] = '0' * 64
+                if case == 'different_episode': request['episode'] = 'ep72'
+                if case == 'different_day': now += datetime.timedelta(days=1)
+                if case == 'before_slot': now = now.replace(hour=15, minute=34)
+                if case == 'source_pin': request['snapshot']['sha256'] = '0' * 64
+                if case == 'missing_brief':
+                    self.update_binding(request, 'snapshot', lambda s: s.update(files=[r for r in s['files'] if not r['path'].endswith('brief.research.json')]))
+                if case == 'source_wrong_date':
+                    self.update_binding(request, 'snapshot', lambda s: s['registry_entry'].update(air_date='2026-11-13'))
+                if case.startswith('checker_'):
+                    def change(c):
+                        if case == 'checker_failure': c['exit_code'] = 1
+                        if case == 'checker_brief_pin': c['brief_sha256'] = '0' * 64
+                        if case == 'checker_future': c['checked_at'] = '2026-11-12T10:18:00Z'
+                    self.update_binding(request, 'checker', change)
+                if case in ('unknown_models', 'exhausted_models', 'exhausted_other_counter', 'missing_source_authority'):
+                    def budget(a):
+                        if case == 'unknown_models': a['used']['models'] = 'unknown'
+                        if case == 'exhausted_models': a['limits']['models'] = 0
+                        if case == 'exhausted_other_counter':
+                            a['used']['source_commands'] = 8; a['limits']['source_commands'] = 8; a['reserve']['source_commands'] = 1
+                        if case == 'missing_source_authority': a['authority']['path'] += '.missing'
+                    self.update_binding(request, 'accounting', budget)
+                if case in ('wrong_stage', 'unknown_upload', 'unknown_prior_usage', 'already_resumed'):
+                    if case == 'wrong_stage': stopped['stage'] = 'method_preflight'
+                    if case == 'unknown_upload': stopped.update(status='UPLOAD_INTENT_UNKNOWN', stage='upload', upload={})
+                    if case == 'unknown_prior_usage': stopped['preparation']['pointer']['models'] = None
+                    if case == 'already_resumed': stopped['resume'] = {'started_at': 'earlier'}
+                    (state / (self.key + '.json')).write_text(json.dumps(stopped))
+                    request['original_state_sha256'] = hashlib.sha256((state / (self.key + '.json')).read_bytes()).hexdigest()
+                if case == 'wrong_stop_error':
+                    path = Path(request['stop_log']['path']); path.write_text('ValueError: another failure')
+                    request['stop_log']['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+                if case == 'unclosed_stop': self.update_binding(request, 'stop_witness', lambda w: w.update(closedObserved=False))
+                if case == 'wrong_stop_run': self.update_binding(request, 'stop_witness', lambda w: w.update(isolated_output='/another/run'))
+                if case == 'accounting_invalid_shape':
+                    self.update_binding(request, 'accounting', lambda a: a.update(used=[]))
+                if case == 'request_invalid_shape': request = []
+                path = root / 'request.json'; path.write_text(json.dumps(request))
+                digest = '0' * 64 if case == 'request_pin' else hashlib.sha256(path.read_bytes()).hexdigest()
+                before = (state / (self.key + '.json')).read_bytes()
+                with patch.object(m, 'native_drive', side_effect=AssertionError('must not contact Drive')):
+                    result = m.resume_prepare(now, state, root / 'runs', self.key, path, digest, self.fail)
+                self.assertEqual(result['mode'], 'PREPARE_RESUME_REJECTED', result)
+                self.assertEqual((state / (self.key + '.json')).read_bytes(), before)
+                self.assertEqual(json.loads(Path(result['audit']).read_bytes())['new_models'], 0)
+                self.assertFalse((root / 'runs' / self.key / 'prepare-resume-1').exists())
+
+    def test_unresolved_required_source_fails_actual_producer_and_consumes_claim(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state, _, request = self.fixture(root)
+            self.update_binding(request, 'snapshot', lambda s: s.update(files=[r for r in s['files'] if r['path'] != 'ep71/news.md']))
+            self.update_binding(request, 'checker', lambda c: c.update(snapshot_sha256=request['snapshot']['sha256']))
+            result = self.resume(root, request, self.fail)
+            self.assertEqual(result['status'], 'STOPPED')
+            self.assertEqual(result['stage'], 'prepare')
+            self.assertTrue(result['resume']['ended_at'])
+            self.assertEqual(result['resume']['charged']['models'], 3)
+            before = (state / (self.key + '.json')).read_bytes()
+            self.assertEqual(self.resume(root, request, self.fail)['mode'], 'PREPARE_RESUME_REJECTED')
+            self.assertEqual((state / (self.key + '.json')).read_bytes(), before)
+            self.assertEqual(m.execute_slot(self.now, state, self.fail, self.fail)['status'], 'ALREADY_STOPPED')
+
+    def test_insufficient_mutation_reservation_cannot_reach_uploader(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); _, _, request = self.fixture(root)
+            self.update_binding(request, 'accounting', lambda a: a['reserve'].update(external_mutations=0))
+            result = self.resume(root, request, self.fail)
+            self.assertEqual(result['status'], 'STOPPED')
+            self.assertIn('RESUME_MUTATION_BUDGET_EXHAUSTED', result['reason'])
+            self.assertEqual(result['resume']['charged']['service_starts'], 2)
+
+    def test_crash_after_persistent_intent_cannot_be_retried(self):
+        for seam in ('prepare', 'upload'):
+            with self.subTest(seam=seam), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); state, _, request = self.fixture(root)
+                def crash(*args, **kwargs): raise SystemExit('simulated process exit')
+                real_run = m.subprocess.run
+                def runner(command, **kwargs):
+                    if any(str(part).endswith('/prepare-drive-session.mjs') for part in command): crash()
+                    return real_run(command, **kwargs)
+                with self.assertRaises(SystemExit):
+                    if seam == 'prepare':
+                        with patch.object(m.subprocess, 'run', side_effect=runner): self.resume(root, request, self.fail)
+                    else: self.resume(root, request, crash)
+                before = (state / (self.key + '.json')).read_bytes()
+                saved = json.loads(before)
+                self.assertEqual(saved['status'], 'PREPARE_RESUME_INTENT_UNKNOWN' if seam == 'prepare' else 'UPLOAD_INTENT_UNKNOWN')
+                self.assertIsNone(saved['resume']['ended_at'])
+                self.assertEqual(self.resume(root, request, self.fail)['mode'], 'PREPARE_RESUME_REJECTED')
+                self.assertEqual((state / (self.key + '.json')).read_bytes(), before)
+
+    def test_real_process_locks_exclude_same_key_and_other_writer(self):
+        for name in (self.key + '.lock', 'drive-writer.lock'):
+            with self.subTest(lock=name), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); state, _, request = self.fixture(root)
+                command = [sys.executable, '-c',
+                    'import fcntl,sys; f=open(sys.argv[1],"a+b"); fcntl.flock(f,fcntl.LOCK_EX); print("locked",flush=True); sys.stdin.read()', str(state / name)]
+                child = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                try:
+                    self.assertEqual(child.stdout.readline().strip(), 'locked')
+                    before = (state / (self.key + '.json')).read_bytes()
+                    self.assertEqual(self.resume(root, request, self.fail)['status'], 'BUSY')
+                    self.assertEqual(m.execute_slot(self.now, state, self.fail, self.fail)['status'], 'BUSY')
+                    self.assertEqual((state / (self.key + '.json')).read_bytes(), before)
+                finally:
+                    child.communicate('', timeout=10)
+
+    def test_claim_reserves_all_source_counters_without_resetting_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); _, _, request = self.fixture(root)
+            def budget(a):
+                a['used'].update(models=1, source_commands=9, prepare_resumes=2)
+                a['limits'].update(models=2, source_commands=12, prepare_resumes=3)
+                a['reserve'].update(models=1, source_commands=2)
+            self.update_binding(request, 'accounting', budget)
+            observed = []
+            def upload(ready):
+                observed.append(ready['resume_max_model_attempts'])
+                return {'status': 'STOPPED', 'reason': 'fixture capacity', 'model_attempts': [{}], 'external_mutations': 0}
+            result = self.resume(root, request, upload)
+            self.assertEqual(observed, [1])
+            self.assertEqual(result['resume']['charged'], {'service_starts': 2, 'prepare_resumes': 3,
+                'models': 2, 'external_mutations': 100, 'source_commands': 11})
+            self.assertEqual(result['resume']['observed_model_attempts'], 1)
+            self.assertEqual(result['resume']['observed_external_mutations'], 0)
+
+    def test_budget_caps_capacity_model_fallback(self):
+        calls = []
+        result = m.attempt_models({'episode': 'ep71'}, lambda model, ready: calls.append(model) or
+            {'status': 'CAPACITY', 'pre_execution': True, 'external_mutations': 0}, max_attempts=1)
+        self.assertEqual(result['status'], 'STOPPED')
+        self.assertEqual(calls, ['gpt-6.1-sol'])
+
+    def test_readback_and_replay_modes_cannot_combine_with_prepare_resume(self):
+        common = ['--state-root', '/fixture/state', '--run-root', '/fixture/runs',
+            '--resume-prepare-key', self.key, '--resume-prepare-request', '/fixture/request.json',
+            '--resume-prepare-request-sha256', '0' * 64]
+        for extra in (['--verify-only'], ['--recover-key', self.key], ['--replay-manifest', '/fixture/m.json'],
+                      ['--expected-episode', 'ep71'], ['--method-update-manifest', '/fixture/m.json']):
+            with self.subTest(extra=extra), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                m.main(common + extra)
+            self.assertEqual(error.exception.code, 2)
+
+    def test_friday_fallback_cannot_reset_a_consumed_resume(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / '2026-11-13-fri-1.json').write_text(json.dumps({'date': '2026-11-13', 'slot': 'fri',
+                'feed_number': 1, 'status': 'STOPPED', 'stage': 'prepare', 'resume': {'charged': {'models': 3}}}))
+            with self.assertRaisesRegex(ValueError, 'FIRST_FEED_RESUME_REQUIRES_READBACK'):
+                m.first_feed(root, '2026-11-13')
+
+
+    def test_unsafe_new_run_parent_is_rejected_before_claim(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state, _, request = self.fixture(root)
+            runs = root / 'new-runs'; runs.mkdir()
+            outside = root / 'outside'; outside.mkdir()
+            (runs / self.key).symlink_to(outside, target_is_directory=True)
+            path = root / 'request.json'
+            result = m.resume_prepare(self.now, state, runs, self.key, path,
+                hashlib.sha256(path.read_bytes()).hexdigest(), self.fail)
+            self.assertEqual(result['reason'], 'RESUME_RUN_PATH_UNSAFE')
+            self.assertFalse((state / (self.key + '.before-prepare-resume.json')).exists())
+            self.assertEqual(list(outside.iterdir()), [])
+
+    def test_cli_uses_existing_builder_and_honors_one_remaining_model_attempt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); _, _, request = self.fixture(root)
+            self.update_binding(request, 'accounting', lambda a: a['reserve'].update(models=1))
+            path = root / 'request.json'; path.write_text(json.dumps(request))
+            fixed_now = self.now
+            class Clock(datetime.datetime):
+                @classmethod
+                def now(cls, tz=None): return fixed_now.astimezone(tz or m.TAIPEI)
+            real_run, real_is_file = m.subprocess.run, Path.is_file
+            calls = []
+            def runner(command, **kwargs):
+                calls.append(command)
+                if command[0] == 'bash':
+                    return subprocess.CompletedProcess(command, 1,
+                        stdout='{"type":"turn.failed","error":{"message":"model at capacity"}}\n', stderr='')
+                return real_run(command, **kwargs)
+            def dependency(path):
+                if str(path) in {'/home/chenkuichen/app/test/scripts/launch-codex.sh',
+                        '/home/chenkuichen/app/test/scripts/lib/provider-identity-from-output.mjs'}: return True
+                return real_is_file(path)
+            names = ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md',
+                'audience-and-tone.md', 'pre-write-transcript-review.md', 'app-card-rules.md',
+                'app-writing-rules.md', 'delivery-contract.md']
+            output = io.StringIO()
+            with patch.object(m, 'require_development_host') as host, patch.object(m.datetime, 'datetime', Clock), \
+                    patch.object(m.subprocess, 'run', side_effect=runner), patch.object(Path, 'is_file', dependency), \
+                    patch.object(m, 'native_drive', return_value=CycleTest().remote(names)), contextlib.redirect_stdout(output):
+                code = m.main(['--state-root', str(root / 'state'), '--run-root', str(root / 'runs'),
+                    '--resume-prepare-key', self.key, '--resume-prepare-request', str(path),
+                    '--resume-prepare-request-sha256', hashlib.sha256(path.read_bytes()).hexdigest()])
+            self.assertEqual(code, 3)
+            host.assert_called_once()
+            result = json.loads(output.getvalue())
+            self.assertEqual(result['resume']['observed_model_attempts'], 1)
+            self.assertEqual(sum(c[0] == 'bash' for c in calls), 1)
+            self.assertTrue(any(any(str(p).endswith('/prepare-drive-session.mjs') for p in c) for c in calls))
+            self.assertFalse(any(any('wait-drive-session.py' in str(p) or 'read-drive-formal-inputs.mjs' in str(p) for p in c) for c in calls))
+
+
+    def test_friday_second_or_legacy_intent_prevents_reviving_first_slot(self):
+        for sibling in ('2026-11-13-fri-2.json', '2026-11-13-fri.json'):
+            with self.subTest(sibling=sibling), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); state = root / 'state'; state.mkdir()
+                key = '2026-11-13-fri-1'
+                stopped = b'{"status":"STOPPED","stage":"prepare"}'
+                (state / (key + '.json')).write_bytes(stopped)
+                (state / sibling).write_text('{"status":"UPLOAD_INTENT_UNKNOWN"}')
+                result = m.resume_prepare(self.now, state, root / 'runs', key,
+                    root / 'not-read.json', '0' * 64, self.fail)
+                self.assertEqual(result['reason'], 'RESUME_FRIDAY_SIBLING_INTENT_REQUIRES_READBACK')
+                self.assertEqual((state / (key + '.json')).read_bytes(), stopped)
+
+    def test_observed_over_budget_result_is_retained_and_never_marked_done(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); _, _, request = self.fixture(root)
+            result = self.resume(root, request, lambda _: {'status': 'DONE', 'episode': 'ep71',
+                'external_mutations': 101, 'model_attempts': [{}, {}, {}, {}]})
+            self.assertEqual(result['status'], 'STOPPED')
+            self.assertEqual(result['upload']['reason'], 'RESUME_OBSERVED_BUDGET_EXCEEDED')
+            self.assertEqual(result['resume']['charged']['external_mutations'], 101)
+            self.assertEqual(result['resume']['charged']['models'], 4)
+
+
+    def friday_fixture(self, root):
+        state, stopped, request = self.fixture(root)
+        key = '2026-11-13-fri-1'
+        stopped.update(date='2026-11-13', slot='fri', feed_number=1)
+        stopped['preparation']['pointer'].update(air_date='2026-11-13', slot='fri')
+        state_file = state / (key + '.json'); state_file.write_text(json.dumps(stopped))
+        request.update(key=key, original_state_sha256=hashlib.sha256(state_file.read_bytes()).hexdigest())
+        snapshot = json.loads(Path(request['snapshot']['path']).read_bytes())
+        raw_files = {r['path']: m.base64.b64decode(r['base64']) for r in snapshot['files']}
+        registry = json.loads(raw_files['episode-registry.json'])
+        registry['episodes']['ep71'].update(air_date='2026-11-13', slot_type='fri')
+        registry['episodes']['ep69'] = {'episode': 69, 'air_date': '2026-11-06', 'slot_type': 'fri', 'status': 'published'}
+        raw_files['episode-registry.json'] = json.dumps(registry).encode()
+        brief = json.loads(raw_files['ep71/cowork/brief.research.json'])
+        brief.update(air_date='2026-11-13', slot_type='fri', data_as_of='2026-11-13')
+        raw_files['ep71/cowork/brief.research.json'] = json.dumps(brief).encode()
+        for name in ('event-forward-register.json', 'published-calls.json', 'frozen-calls.json', 'forecast-contracts.json'):
+            raw_files['ep69/' + name] = b'{"episode":"ep69"}'
+        snapshot.update(registry_entry=registry['episodes']['ep71'], at_utc='2026-11-13T10:17:00Z',
+            files=[{'path': name, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+                'base64': m.base64.b64encode(raw).decode()} for name, raw in raw_files.items()])
+        path = Path(request['snapshot']['path']); path.write_text(json.dumps(snapshot))
+        request['snapshot']['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+        request['brief_sha256'] = hashlib.sha256(raw_files['ep71/cowork/brief.research.json']).hexdigest()
+        self.update_binding(request, 'checker', lambda c: c.update(air_date='2026-11-13',
+            checked_at='2026-11-13T10:18:00Z', brief_sha256=request['brief_sha256'], snapshot_sha256=request['snapshot']['sha256']))
+        def budget(a):
+            a.update(key=key, original_state_sha256=request['original_state_sha256'])
+            a['limits']['models'] = 1; a['reserve']['models'] = 1
+        self.update_binding(request, 'accounting', budget)
+        path = root / 'request.json'; path.write_text(json.dumps(request))
+        return state, key, request, path
+
+    def test_crash_after_sidecars_before_state_blocks_friday_fallback_and_retains_charge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state, key, request, path = self.friday_fixture(root)
+            state_file = state / (key + '.json'); before = state_file.read_bytes()
+            real_save = m.save_intent
+            def crash_before_state(target, value):
+                if target == state_file and value['status'] == 'PREPARE_RESUME_INTENT_UNKNOWN':
+                    raise SystemExit('crash after durable claim before initial state')
+                return real_save(target, value)
+            with patch.object(m, 'save_intent', side_effect=crash_before_state), self.assertRaises(SystemExit):
+                m.resume_prepare(datetime.datetime(2026, 11, 13, 18, 20, tzinfo=m.TAIPEI), state,
+                    root / 'runs', key, path, hashlib.sha256(path.read_bytes()).hexdigest(), self.fail)
+            self.assertEqual(state_file.read_bytes(), before)
+            calls = []
+            result = m.execute_slot(datetime.datetime(2026, 11, 13, 18, 45, tzinfo=m.TAIPEI), state,
+                lambda *a, **kw: calls.append('prepare') or {'status': 'STOPPED'},
+                lambda *a: calls.append('upload'))
+            self.assertEqual(calls, [], result)
+            self.assertIn('FIRST_FEED_RESUME_REQUIRES_READBACK', result['reason'])
+            claim = json.loads((state / (key + '.prepare-resume-claim.json')).read_bytes())
+            self.assertEqual(claim['accounting']['reserve']['models'], 1)
+            self.assertEqual(claim['charged']['models'], 1)
+
+    def test_orphan_or_legacy_resume_sidecars_block_friday_fallback_even_without_state(self):
+        for suffix in ('.prepare-resume-claim.json', '.before-prepare-resume.json', '.prepare-resume-request.json'):
+            for has_state in (False, True):
+                with self.subTest(suffix=suffix, has_state=has_state), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp); key = '2026-11-13-fri-1'
+                    if has_state:
+                        (root / (key + '.json')).write_text(json.dumps({'date': '2026-11-13', 'slot': 'fri',
+                            'feed_number': 1, 'status': 'STOPPED', 'stage': 'prepare'}))
+                    (root / (key + suffix)).write_text('{"charged":{"models":1}}')
+                    calls = []
+                    result = m.execute_slot(datetime.datetime(2026, 11, 13, 18, 45, tzinfo=m.TAIPEI), root,
+                        lambda *a, **kw: calls.append('prepare') or {'status': 'STOPPED'},
+                        lambda *a: calls.append('upload'))
+                    self.assertEqual(calls, [], result)
+                    self.assertIn('FIRST_FEED_RESUME_REQUIRES_READBACK', result['reason'])
+
+
+    def test_atomic_claim_survives_crash_before_any_archive_or_state_update(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); state, key, request, path = self.friday_fixture(root)
+            original = (state / (key + '.json')).read_bytes()
+            real_claim = m.create_prepare_claim
+            def crash_after_claim(target, value):
+                real_claim(target, value)
+                raise SystemExit('crash immediately after durable atomic reservation')
+            with patch.object(m, 'create_prepare_claim', side_effect=crash_after_claim), self.assertRaises(SystemExit):
+                m.resume_prepare(datetime.datetime(2026, 11, 13, 18, 20, tzinfo=m.TAIPEI), state,
+                    root / 'runs', key, path, hashlib.sha256(path.read_bytes()).hexdigest(), self.fail)
+            self.assertEqual((state / (key + '.json')).read_bytes(), original)
+            self.assertFalse((state / (key + '.before-prepare-resume.json')).exists())
+            claim = state / (key + '.prepare-resume-claim.json')
+            body = json.loads(claim.read_bytes())
+            self.assertEqual(body['charged']['models'], 1)
+            self.assertEqual(body['accounting']['used']['service_starts'], 2)
+            self.assertEqual(body['admission']['original_state_sha256'], request['original_state_sha256'])
+            with self.assertRaisesRegex(ValueError, 'FIRST_FEED_RESUME_REQUIRES_READBACK'):
+                m.first_feed(state, '2026-11-13')
+            before = claim.read_bytes()
+            with self.assertRaises(FileExistsError): m.create_prepare_claim(claim, {'charged': {'models': 0}})
+            self.assertEqual(claim.read_bytes(), before)
+            again = m.resume_prepare(datetime.datetime(2026, 11, 13, 18, 20, tzinfo=m.TAIPEI), state,
+                root / 'runs', key, path, hashlib.sha256(path.read_bytes()).hexdigest(), self.fail)
+            self.assertEqual(again['reason'], 'RESUME_ALREADY_CLAIMED_REQUIRES_READBACK')
+
+    def test_verified_done_with_resume_claim_still_allows_existing_friday_supplement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); manifest = root / 'final-upload-manifest.json'
+            manifest.write_text('{"feed_number":1}')
+            ready = {'episode': 'ep71'}; delivered = {'final_manifest_path': str(manifest)}
+            (root / '2026-11-13-fri-1.json').write_text(json.dumps({'date': '2026-11-13', 'slot': 'fri',
+                'feed_number': 1, 'status': 'DONE', 'resume': {'charged': {'models': 1}},
+                'preparation': ready, 'upload': delivered}))
+            (root / '2026-11-13-fri-1.prepare-resume-claim.json').write_text('{"charged":{"models":1}}')
+            with patch.object(m, 'verify_upload_receipt', return_value=delivered) as verifier:
+                self.assertEqual(m.first_feed(root, '2026-11-13'), ('ep71', str(manifest)))
+            verifier.assert_called_once_with(ready, delivered)
 
 
 if __name__ == '__main__': unittest.main()

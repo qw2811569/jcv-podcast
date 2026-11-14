@@ -10,8 +10,11 @@ ROOT = Path('/home/chenkuichen/app/jcv-podcast/podcast')
 EXTENSIONS = {'.json', '.jsonl', '.md', '.csv', '.txt', '.pdf'}
 METHOD_FILES = {'editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md',
                 'audience-and-tone.md', 'pre-write-transcript-review.md'}
-MAX_FILE = 4 * 1024 * 1024
-MAX_TOTAL = 24 * 1024 * 1024
+MAX_FILE = 32 * 1024 * 1024
+MAX_TOTAL = 128 * 1024 * 1024
+CHUNK_BYTES = 2 * 1024 * 1024
+BATCH_BYTES = 12 * 1024 * 1024
+MAX_FILES = 800
 MAX_CARD_FILE = 32 * 1024 * 1024
 MAX_CARD_TOTAL = 96 * 1024 * 1024
 CARD_SERIES = {'wed': ('每週對帳單', '本週族群榜'),
@@ -43,7 +46,7 @@ def collect(request):
 
     card_only = set()
 
-    def add_raw(relative, card=False, expected=None):
+    def add_raw(relative, card=False, expected=None, required=False):
         nonlocal total, card_total
         omissions = card_gaps if card else gaps
         if not isinstance(relative, str) or '\\' in relative or any(ord(c) < 32 for c in relative) \
@@ -51,6 +54,8 @@ def collect(request):
             raise ValueError('SOURCE_PATH_ESCAPE')
         if relative in visited:
             row = next((r for r in files if r['path'] == relative), None)
+            if required and row is None:
+                raise ValueError('SOURCE_REQUIRED_NOT_COLLECTED: ' + relative)
             if row and expected and (row['sha256'] != expected.get('sha256') or
                                       ('bytes' in expected and row['bytes'] != expected['bytes'])):
                 raise ValueError('SOURCE_REFERENCE_BINDING_MISMATCH: ' + relative)
@@ -60,25 +65,28 @@ def collect(request):
         if path.is_absolute() and (path == root or root not in path.parents):
             raise ValueError('SOURCE_PATH_ESCAPE')
         if any(p.is_symlink() for p in [path, *path.parents] if p != root and root in p.parents):
+            if required: raise ValueError('SOURCE_REQUIRED_SYMLINK: ' + relative)
             omissions.append(relative + ':symlink'); return
         if not path.is_file():
+            if required: raise ValueError('SOURCE_REQUIRED_MISSING: ' + relative)
             omissions.append(relative + ':missing'); return
         size = path.stat().st_size
         if size > (MAX_CARD_FILE if card else MAX_FILE) or \
-                (card_total + size > MAX_CARD_TOTAL if card else total + size > MAX_TOTAL) or len(files) >= 800:
+                (card_total + size > MAX_CARD_TOTAL if card else total + size > MAX_TOTAL) or len(files) >= MAX_FILES:
+            if required: raise ValueError('SOURCE_CAPACITY_EXCEEDED: ' + relative)
             omissions.append(relative + ':capacity'); return
         # Bounded read even if a producer grows the file between stat and read.
         with path.open('rb') as source:
             raw = source.read(size + 1)
         if len(raw) != size:
-            raise ValueError('SOURCE_CHANGED_DURING_READ')
+            raise ValueError('SOURCE_CHANGED_DURING_READ: ' + relative)
         digest = hashlib.sha256(raw).hexdigest()
         if expected and (digest != expected.get('sha256') or ('bytes' in expected and size != expected['bytes'])):
             raise ValueError('SOURCE_REFERENCE_BINDING_MISMATCH: ' + relative)
         with path.open('rb') as source:
             check = source.read(size + 1)
         if hashlib.sha256(check).hexdigest() != digest:
-            raise ValueError('SOURCE_CHANGED_DURING_READ')
+            raise ValueError('SOURCE_CHANGED_DURING_READ: ' + relative)
         if card: card_total += len(raw)
         else: total += len(raw)
         if card: card_only.add(relative)
@@ -88,9 +96,9 @@ def collect(request):
                                    'path': '/home/chenkuichen/app/jcv-podcast/podcast/' + relative,
                                    'sha256': digest, 'validation': 'formal-readonly-original-bytes; no external verification'}})
 
-    def add(relative, card=False, expected=None):
+    def add(relative, card=False, expected=None, required=False):
         if not card:
-            return add_raw(relative, expected=expected)
+            return add_raw(relative, expected=expected, required=required)
         try:
             return add_raw(relative, card=True, expected=expected)
         except Exception as error:
@@ -108,7 +116,7 @@ def collect(request):
             raise ValueError('TRANSCRIPT_ORIGINAL_NOT_COLLECTED: ' + relative)
         return base64.b64decode(row['base64'])
 
-    add('episode-registry.json')
+    add('episode-registry.json', required=True)
     registry = json.loads(base64.b64decode(files[0]['base64']))
     if request.get('episode', 'auto') == 'auto':
         matches = [key for key, value in registry['episodes'].items()
@@ -123,28 +131,97 @@ def collect(request):
         episode = request['episode']
     if not __import__('re').fullmatch(r'ep[1-9][0-9]*', episode):
         raise ValueError('INVALID_EPISODE')
+    if episode not in registry['episodes']:
+        raise ValueError('REGISTRY_TARGET_MISSING: ' + request['air_date'] +
+                         ' ' + request['slot'] + '; waiting for upstream episode initialization')
     entry = registry['episodes'][episode]
     if request.get('require_active', True) and registry['active_episode'] != episode:
         raise ValueError('ACTIVE_EPISODE_MISMATCH')
     if entry['air_date'] != request['air_date'] or entry['slot_type'] != request['slot']:
         raise ValueError('REGISTRY_DATE_OR_SLOT_MISMATCH')
-    # Episode inputs only; omit audio, rendered products, scripts and old candidate drafts.
-    required = ['cowork/brief.research.json', 'weekly-scorecard-delivery.json']
-    if entry['slot_type'] == 'wed': required.append('sector-board.json')
-    for relative in required:
+    # Reserve the research budget for bound core originals and selected transcripts first.
+    # Supplement globs and context references may only use the remaining capacity.
+    research_brief = f'{episode}/cowork/brief.research.json'
+    add(research_brief, required=entry['slot_type'] == 'wed' or (root / research_brief).exists())
+    brief = json.loads(collected_raw(research_brief)) if any(row['path'] == research_brief for row in files) else {}
+    for ref in brief.get('required_inputs', []):
+        relative = ref.get('path')
+        if isinstance(relative, str) and relative not in METHOD_FILES and not relative.startswith(('tools/', 'vendor/', '.')) \
+                and not (entry['slot_type'] == 'fri' and relative == f'{episode}/sector-board.json'):
+            add(relative, expected=ref, required=entry['slot_type'] == 'wed' or (root / relative).exists())
+    # Only the selected actual transcript may stand for a previous episode.
+    previous = entry.get('previous_published_episode')
+    for _ in range(2):
+        if not previous or previous not in registry['episodes']: break
+        if registry['episodes'][previous].get('status') != 'published':
+            raise ValueError('PRIOR_TRANSCRIPT_EPISODE_NOT_PUBLISHED')
+        pointer_rel = f'{previous}/transcript-authority.json'
+        add(pointer_rel, required=(root / pointer_rel).exists())
+        if any(row['path'] == pointer_rel for row in files):
+            pointer = json.loads(collected_raw(pointer_rel))
+            generation = pointer.get('generation')
+            if pointer.get('episode') != previous or not isinstance(generation, int) or generation < 1:
+                raise ValueError('TRANSCRIPT_POINTER_INVALID')
+            selection_rel = f'{previous}/transcript-selection.g{generation}.json'
+            if pointer.get('selection', {}).get('path') != selection_rel:
+                raise ValueError('TRANSCRIPT_SELECTION_PATH_INVALID')
+            add(selection_rel, required=True)
+            selection_raw = collected_raw(selection_rel)
+            if hashlib.sha256(selection_raw).hexdigest() != pointer['selection'].get('sha256'):
+                raise ValueError('TRANSCRIPT_SELECTION_DRIFT')
+            selection = json.loads(selection_raw)
+            selected = selection.get('selected', {})
+            selected_rel = selected.get('path')
+            if selection.get('episode') != previous or selection.get('review_status') not in {'human_reviewed', 'asr_draft', 'unknown'} \
+                    or not isinstance(selected_rel, str) or not selected_rel.startswith(previous + '/') \
+                    or '..' in Path(selected_rel).parts:
+                raise ValueError('TRANSCRIPT_SELECTED_INVALID')
+            add(selected_rel, required=True)
+            selected_raw = collected_raw(selected_rel)
+            if hashlib.sha256(selected_raw).hexdigest() != selected.get('sha256') or len(selected_raw) != selected.get('bytes'):
+                raise ValueError('TRANSCRIPT_SELECTED_DRIFT')
+            # Carry the selected transcript's producer evidence, without audio or ASR execution.
+            receipt = selection.get('provenance', {}).get('transcript_receipt')
+            if receipt is not None:
+                receipt_rel = f'{previous}/transcript-receipt.json'
+                if not isinstance(receipt, dict) or receipt.get('path') != receipt_rel:
+                    raise ValueError('TRANSCRIPT_RECEIPT_PATH_INVALID')
+                add(receipt_rel, expected=receipt, required=True)
+                evidence = json.loads(collected_raw(receipt_rel))
+                for ref in evidence.get('episode_inputs', []):
+                    relative = ref.get('path')
+                    if not isinstance(relative, str) or not relative.startswith(previous + '/') \
+                            or Path(relative).suffix != '.json':
+                        raise ValueError('TRANSCRIPT_RECEIPT_REFERENCE_INVALID')
+                    add(relative, expected=ref, required=True)
+        previous = registry['episodes'][previous].get('previous_published_episode')
+    # Fixed-unit materials are independent of brief and card-template completeness.
+    for name in ('每週台股大小事/calendar-feed.json', '每週台股大小事/calendar.json', 'calendar.json'):
+        add(episode + '/' + name)
+    same = sorted([(k, v) for k, v in registry['episodes'].items()
+                   if v.get('slot_type') == entry['slot_type'] and v.get('status') == 'published'
+                   and v['air_date'] < entry['air_date']], key=lambda pair: pair[1]['air_date'])
+    if same and sum(v['air_date'] == same[-1][1]['air_date'] for _, v in same) != 1:
+        gaps.append('PREVIOUS_SAME_TYPE_AMBIGUOUS: ' + entry['slot_type'])
+        same = []
+    if same:
+        for name in ('event-forward-register.json', '每週台股大小事/card-data.json'):
+            add(same[-1][0] + '/' + name)
+    # Episode supplements are non-core; overflow remains an explicit omission.
+    for relative in ['weekly-scorecard-delivery.json'] + (['sector-board.json'] if entry['slot_type'] == 'wed' else []):
         add(f'{episode}/{relative}')
     for pattern in ['audience-brief.json', 'editorial-intake*.json', 'recording-market-pack.json', 'market-pack.json',
                     'weekly-scorecard-*-data.json', 'weekly-scorecard-*-data.csv',
                     'weekly-scorecard-*-weekly-scan.json', 'weekly-scorecard-*-cumulative-scan.json',
                     'reveal-*.json', 'verdicts.computed.json', 'event-*.json', 'calls*.json',
-                    'predictions*.json', 'cowork/shared-research.json', 'cowork/brief.writing.json',
+                    'predictions*.json', 'holdings-source.md', 'calendar*.json', 'calendar*.md', 'weekly-taiwan-watch*.json', 'cowork/shared-research.json', 'cowork/brief.writing.json',
                     'cowork/staged/research-pack.md', 'research.md', 'editorial-thesis.md',
                     'editorial-intake-sources/**/*', 'biaotai-preview/*']:
         for path in sorted((root / episode).glob(pattern)):
             if path.suffix in EXTENSIONS and path.is_file():
                 add(str(path.relative_to(root)))
     for relative in ['holdings-disclosure-ledger.json', 'predictions.json', 'event-horizon.json',
-                     'review/error-ledger.jsonl', 'data/industry-map-curriculum.json', 'industry-map-roadmap.md']:
+                     'review/error-ledger.jsonl', 'data/industry-map-series-state.json', 'data/industry-map-curriculum.json', 'industry-map-roadmap.md']:
         add(relative)
     # Brief is the producer's source map. Follow only named, bounded P3 files; no external checkout.
     for row in list(files):
@@ -177,38 +254,7 @@ def collect(request):
             if published.get('source') != 'owner-ruled-card' or published.get('verdict_source') != 'recorded':
                 names += ['frozen-calls.json', 'forecast-contracts.json']
             for name in names: add(prev + '/' + name)
-    # Only the selected actual transcript may stand for a previous episode.
-    previous = entry.get('previous_published_episode')
-    for _ in range(2):
-        if not previous or previous not in registry['episodes']: break
-        if registry['episodes'][previous].get('status') != 'published':
-            raise ValueError('PRIOR_TRANSCRIPT_EPISODE_NOT_PUBLISHED')
-        pointer_rel = f'{previous}/transcript-authority.json'
-        add(pointer_rel)
-        if any(row['path'] == pointer_rel for row in files):
-            pointer = json.loads(collected_raw(pointer_rel))
-            generation = pointer.get('generation')
-            if pointer.get('episode') != previous or not isinstance(generation, int) or generation < 1:
-                raise ValueError('TRANSCRIPT_POINTER_INVALID')
-            selection_rel = f'{previous}/transcript-selection.g{generation}.json'
-            if pointer.get('selection', {}).get('path') != selection_rel:
-                raise ValueError('TRANSCRIPT_SELECTION_PATH_INVALID')
-            add(selection_rel)
-            selection_raw = collected_raw(selection_rel)
-            if hashlib.sha256(selection_raw).hexdigest() != pointer['selection'].get('sha256'):
-                raise ValueError('TRANSCRIPT_SELECTION_DRIFT')
-            selection = json.loads(selection_raw)
-            selected = selection.get('selected', {})
-            selected_rel = selected.get('path')
-            if selection.get('episode') != previous or selection.get('review_status') not in {'human_reviewed', 'asr_draft', 'unknown'} \
-                    or not isinstance(selected_rel, str) or not selected_rel.startswith(previous + '/') \
-                    or '..' in Path(selected_rel).parts:
-                raise ValueError('TRANSCRIPT_SELECTED_INVALID')
-            add(selected_rel)
-            selected_raw = collected_raw(selected_rel)
-            if hashlib.sha256(selected_raw).hexdigest() != selected.get('sha256') or len(selected_raw) != selected.get('bytes'):
-                raise ValueError('TRANSCRIPT_SELECTED_DRIFT')
-        previous = registry['episodes'][previous].get('previous_published_episode')
+            add(prev + '/每週台股大小事/card-data.json')
     # Card inputs have an exact path plan; no directory enumeration or recursive suffix allowance.
     # Errors in this optional material lane must never discard the research snapshot.
     card_plan = set()
@@ -367,3 +413,91 @@ def collect(request):
     return {'schema': 'drive-formal-snapshot/v1', 'at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
             'identity': identity, 'active_episode': registry['active_episode'], 'episode': episode,
             'registry_entry': entry, 'files': files, 'gaps': gaps, 'card_gaps': card_gaps, 'card_plan_paths': sorted(card_plan), 'writes': 0, 'models': 0}
+
+
+def transport_plan(snapshot):
+    """Keep the established collector and optional bindings, but never send a huge frame."""
+    return {**snapshot, 'files': [{k: v for k, v in row.items() if k != 'base64'}
+                                 for row in snapshot['files']],
+            'transport': {'chunk_bytes': CHUNK_BYTES, 'batch_bytes': BATCH_BYTES,
+                          'max_file_bytes': max(MAX_FILE, MAX_CARD_FILE),
+                          'max_total_bytes': MAX_TOTAL + MAX_CARD_TOTAL, 'max_files': MAX_FILES}}
+
+
+def read_source_batch(request):
+    """Read pinned chunks only; a final verify-only pass rejects cross-batch drift."""
+    identity = {}
+    for key in IDENTITY:
+        req = urllib.request.Request('http://metadata.google.internal/computeMetadata/v1/' + key,
+                                     headers={'Metadata-Flavor': 'Google'})
+        with urllib.request.urlopen(req, timeout=6) as response:
+            identity[key] = response.read().decode()
+    if identity != IDENTITY:
+        raise ValueError('FORMAL_IDENTITY_MISMATCH')
+    root = ROOT.resolve(strict=True)
+    rows = request.get('rows')
+    verify = request.get('verify_only') is True
+    if not isinstance(rows, list) or not rows or len(rows) > MAX_FILES:
+        raise ValueError('SOURCE_BATCH_COUNT_LIMIT')
+    if not verify and (len(rows) > 100 or sum(r.get('length', 0) for r in rows) > BATCH_BYTES):
+        raise ValueError('SOURCE_BATCH_BYTES_LIMIT')
+
+    def checked_path(row):
+        relative = row.get('path')
+        if not isinstance(relative, str) or '\\' in relative or relative.startswith('/') \
+                or any(ord(c) < 32 for c in relative) \
+                or any(p in ('', '.', '..') or p.startswith('.') for p in relative.split('/')) \
+                or Path(relative).suffix not in EXTENSIONS | {'.html', '.png', '.jpg', '.jpeg', '.ttf', '.woff2'}:
+            raise ValueError('SOURCE_PATH_ESCAPE')
+        path = root / relative
+        if any(p.is_symlink() for p in (path, *path.parents) if p == root or root in p.parents):
+            raise ValueError('SOURCE_REQUIRED_SYMLINK: ' + relative)
+        if not path.is_file(): raise ValueError('SOURCE_REQUIRED_MISSING: ' + relative)
+        if type(row.get('bytes')) is not int or not 0 <= row['bytes'] <= max(MAX_FILE, MAX_CARD_FILE) \
+                or path.stat().st_size != row['bytes'] or not re.fullmatch(r'[a-f0-9]{64}', str(row.get('sha256'))):
+            raise ValueError('SOURCE_CHANGED_DURING_READ: ' + relative)
+        return path
+
+    def check(row):
+        path = checked_path(row)
+        with path.open('rb') as source:
+            raw = source.read(row['bytes'] + 1)
+        if len(raw) != row['bytes'] or hashlib.sha256(raw).hexdigest() != row['sha256']:
+            raise ValueError('SOURCE_CHANGED_DURING_READ: ' + row['path'])
+        return path
+
+    anchors = request.get('anchors', [])
+    if not isinstance(anchors, list) or len(anchors) != 2 \
+            or anchors[0].get('path') != 'episode-registry.json' \
+            or not re.fullmatch(r'ep[1-9][0-9]*/cowork/brief.research.json', str(anchors[1].get('path'))):
+        raise ValueError('SOURCE_BATCH_ANCHORS_INVALID')
+    def check_anchor(row):
+        if row.get('absent') is True:
+            if set(row) != {'path', 'absent'} or row is not anchors[1]:
+                raise ValueError('SOURCE_BATCH_ANCHORS_INVALID')
+            missing = root / row['path']
+            if any(p.is_symlink() for p in (missing, *missing.parents) if p == root or root in p.parents) or missing.exists():
+                raise ValueError('SOURCE_ABSENT_ANCHOR_CHANGED: ' + row['path'])
+        else: check(row)
+    for row in anchors: check_anchor(row)
+    unique = {row['path']: row for row in rows}
+    if sum(row['bytes'] for row in unique.values()) > MAX_TOTAL + MAX_CARD_TOTAL:
+        raise ValueError('SOURCE_BATCH_TOTAL_LIMIT')
+    for row in unique.values(): check(row)
+    chunks = []
+    if not verify:
+        for row in rows:
+            if type(row.get('offset')) is not int or type(row.get('length')) is not int \
+                    or not 0 <= row['length'] <= CHUNK_BYTES or row['offset'] < 0 \
+                    or row['offset'] + row['length'] > row['bytes']:
+                raise ValueError('SOURCE_CHUNK_RANGE_INVALID: ' + row['path'])
+            with checked_path(row).open('rb') as source:
+                source.seek(row['offset']); raw = source.read(row['length'])
+            if len(raw) != row['length']:
+                raise ValueError('SOURCE_CHANGED_DURING_READ: ' + row['path'])
+            chunks.append({**row, 'chunk_sha256': hashlib.sha256(raw).hexdigest(),
+                           'base64': base64.b64encode(raw).decode()})
+    for row in unique.values(): check(row)
+    for row in anchors: check_anchor(row)
+    return {'identity': identity, 'chunks': chunks, 'verified': list(unique),
+            'verify_only': verify, 'writes': 0, 'models': 0}

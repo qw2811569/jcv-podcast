@@ -1,15 +1,15 @@
 {
   "schema_version": "desktop-writer-sources/2",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "sha256": {
-    "SKILL.md": "a5af8687098e63168692c5f8ce1f23d4f8ac35c6fadd137ac00dcb8515fd1fff"
+    "SKILL.md": "f0c347982f019ee916fcd5ebf6d6b6692881b227c99aa90838cd45eec008a7e2"
   },
   "sources": {
-    "podcast/decisions/owner-rulings.jsonl": "416a605940dc1e7491bf201479ac01fe3a84e64c05c0a1c956e03b00a20ae115",
+    "podcast/decisions/owner-rulings.jsonl": "0ec0854d23343e42b16afecd7be4f1b139dec928ab81f7b9c1ebad42ad1ceb09",
     "podcast/editorial-method.md": "d3862475aaf4578ae8ddc33cad4fd4b5a7192a4e2b249c25f456d983a4ac4af7",
     "podcast/card-format-system.md": "cfc0b78bbd4024fafd88906736dc0ba4b7b73c029a800af50113db4f5171ad4d",
     "podcast/ep-planning-checklist.md": "9c0508e3479a8e389154f281eeb331deb223219ed839f7e005379490c6a52001",
-    "podcast/tools/episode-types.json": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
+    "podcast/tools/episode-types.json": "2d62315ce7f2f676133b52d92c5a5eada2efdf014b44e477af038df569516a81",
     "podcast/tools/lib/weekly-taiwan-watch.mjs": "1a77dcd083699001e94926f0abc2f963a8725c2926b80b29c92ddb2adb2a6046",
     "podcast/tools/lib/weekly-taiwan-watch-render.mjs": "a47a6cf261ee00c8af1a8f9487dc232cec7f1b7a9dd15bbca61bfdda49c5d36f",
     "podcast/tools/lib/weekly-taiwan-watch-visual-lock.mjs": "b80d3c1ef3d04873a26a1f4e6b304f8e1fd637a88d4e66ca9ca29a8a32aa2325",
@@ -95,10 +95,10 @@
   },
   "source_of_truth": "repo owner-rulings latest applicable decision; release/p3-drive-flow-v3 plus exact R075 from PR #64",
   "note": "Repo/CI review pins shell and canonical method separately. Header SHA covers body; feed raw SHA covers full file. App reads header values and does not compute hashes. Rule edits do not require repackaging the shell. Lane-1 delivery.json remains an author declaration, not a byte receipt; R075 card roster/editorial distinction and all release delivery/card-material rules are preserved in method.",
-  "method_version": "0.8.7",
+  "method_version": "0.8.10",
   "method_sha256": {
-    "app-card-rules.md": "03dd41b2016c55ad790ebfebac9f053c48e55ee674a8dea0189a96418f9c9b01",
-    "app-writing-rules.md": "87c71c99666052f2015693d57b4995f1ea32435017e362874cc21dbde78799bc",
-    "delivery-contract.md": "8b354cb4a229be43a7223d76fa410f4282fa6b4841cb45f9a52367c7b447a131"
+    "app-card-rules.md": "6c18148419eaf943d833c5a72ac00489f993133ff90ecf7dd0068d0be42b4123",
+    "app-writing-rules.md": "be5bdbc98c7b330bdc85b2819b7ab226f9b067ada3f97256a095154d7c3c1c64",
+    "delivery-contract.md": "15711c3765dc402d080759ac2aa8eeab328aea26208b496b0cbcabb76e471a63"
   }
 }

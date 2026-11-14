@@ -67,3 +67,20 @@ python3 podcast/tools/drive-cycle.py --state-root <原state-root> --recover-key 
 `create_folder` 只用 `{name, parent_folder}`。父目錄須先有完整 list／metadata 並驗 inbox ancestry；新增前完整列舉同名0筆，新增後重新列唯一 ID／metadata。所有 folder_path 必須是材料檔路徑及其祖先，不接受額外 folder、method 或未知 ID。事件 verifier 驗所有卡料與 manifest raw 及 folder readback 後，才允許唯一 packet update／final raw。舊的研究專用 frozen manifest（無 card_materials binding）仍可驗原收據；新 builder 在材料規劃及建檔成功時附卡料 binding；例外以 CARD_PLAN_ERROR 列卡料 gap、無 binding，研究原料照常交。packet 一旦嘗試 mutation 即封鎖所有後續 mutation（即使尚未 raw readback 或結果未知），只准唯讀核對。
 
 卡料 manifest 本身亦存 `card-materials/<episode>/originals/card-materials-manifest.json`。collector 僅按固定 slot 原件、deliverables.artifacts 明列檔與具名引用計畫讀取，不掃卡料目錄；非正規路徑列 escape、引用 SHA 不合列 sha_mismatch、前集不明列 ambiguous，卡料錯誤不拋到研究。字型缺 SOURCE.json／唯一 SHA pin 時不收 binary 並列 gap。HTML、圖片、card-data 保留正式機唯讀原 bytes 的 host／project／path／SHA readback 來源；SHA 為原 bytes 完整性，沒有外部驗證的宣稱。
+
+
+## 週五兩次放料（本輪 manifest 為準）
+`feed_number=1` 是 15:35 首批；`feed_number=2` 是 18:40 同集補料。
+packet 原五欄仍必填，只允許週五增加整數 feed_number=1 或 2；不要改 delivery.json。
+第 2 次 manifest 已由程式扣除首批 source paths。只能傳 manifest 的新增檔；同名存在只准
+exact raw reuse，bytes 不同就 STOP。不得更新任何舊原料、卡料、method 或首批 START-HERE，
+不更名重傳。新的 START-HERE-EP<N>-feed-2.md 也只准首次建立或 exact reuse；
+最後只更新原固定 ID session-packet.json，必須維持同 episode/air_date/slot/phase。
+首批 START-HERE 保留。本人通常 16:30–17:00 錄音，補料用於數字、圖卡與 Notion，
+已錄稿不回改。來源數字與研究缺件照列；READY_PARTIAL 只表示能交現有原件，不是研究完成。
+
+第 2 次在 packet update 前必再核固定 packet ID 的 immediate-before raw SHA，必須等於
+manifest.previous_feed_packet_sha256（第 1 次 packet）。已切別集、phase 變動或 bytes
+不同都 STOP；不得把已錄／已發布 packet 倒退成 writing。controller 的寫前唯讀核對與
+事後 event verifier 都保留；controller 核對後到 mutation 的競態仍是既有 F1 限制，
+不能將事後拒絕稱作已阻止外部寫入。

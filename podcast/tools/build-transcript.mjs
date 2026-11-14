@@ -23,10 +23,12 @@ import { fileURLToPath } from 'node:url'
 import { buildShortCandidates } from './lib/shorts-candidates.mjs'
 import { runPostTranscriptVoice } from './lib/post-transcript-voice.mjs'
 
-const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const toolsDir = path.dirname(fileURLToPath(import.meta.url))
 const argv = process.argv.slice(2)
 const ep = argv.find((a) => /^ep[1-9]\d*$/.test(a))
 const arg = (flag) => { const i = argv.indexOf(flag); return i >= 0 ? argv[i + 1] : null }
+if (argv.includes('--root') && (!arg('--root') || arg('--root').startsWith('--'))) throw new Error('缺 --root <輸出 podcast root>')
+const podcastDir = path.resolve(arg('--root') || path.join(toolsDir, '..'))
 const checkOnly = argv.includes('--check')
 
 if (!ep) {
@@ -67,7 +69,7 @@ const parseSrt = (raw) => {
 }
 
 // ── ASR 修正 ────────────────────────────────────────────────
-const fixesPath = path.join(podcastDir, 'tools/asr-fixes.json')
+const fixesPath = path.join(toolsDir, 'asr-fixes.json')
 const fixTable = JSON.parse(fs.readFileSync(fixesPath, 'utf8'))
 // 分兩階段：global 先全部套完，再套集別。
 // 不能合併排序——集別修正常常是「global 換完之後才長成那樣」的字串
@@ -471,7 +473,7 @@ const receipt = {
   asr_fixes: fileId(fixesPath),
   producer: [
     fileId(fileURLToPath(import.meta.url)),
-    fileId(path.join(podcastDir, 'tools/lib/shorts-candidates.mjs')),
+    fileId(path.join(toolsDir, 'lib/shorts-candidates.mjs')),
   ],
   episode_inputs: episodeInputs,
   outputs: [

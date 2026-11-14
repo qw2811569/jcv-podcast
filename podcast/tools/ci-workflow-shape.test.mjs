@@ -36,6 +36,7 @@ const requiredFast = [
   'podcast/tools/run-podcast-author-job.test.mjs',
   'podcast/tools/run-podcast-delivery-job.test.mjs',
   'podcast/tools/drive-candidate-delivery.test.mjs podcast/tools/drive-candidate-diagnostics.test.mjs',
+  'podcast/tools/diagnose-emergency-candidate.test.mjs podcast/tools/check-emergency-recording-ready.test.mjs',
   'podcast/tools/lib/official-vm-transport.test.mjs podcast/tools/official-transport-integration.test.mjs',
   'node --test podcast/tools/drive-session.test.mjs',
   'python3 podcast/tools/wait-drive-session.test.py',
@@ -139,4 +140,13 @@ test('非零覆蓋 command 真執行：空集合、漏檔必紅，有測試檔�
     const result = spawnSync(process.execPath, ['-e', command], { cwd: root, encoding: 'utf8', timeout: 10_000 })
     assert.equal(result.status, expected, result.stderr)
   }
+})
+
+// This guard runs inside the existing lane suite in the always-run test:ci step.
+test('runtime source policy guard is loaded by fast CI and isolated core', () => {
+  const parent = 'podcast/tools/run-temporary-vm-lane.test.mjs'
+  for (const name of ['test:ci', 'test:podcast-runtime']) {
+    assert.ok(pkg.scripts[name].trim().split(/\s+/u).slice(2).includes(parent), name)
+  }
+  assert.match(readFileSync(path.join(repoRoot, parent), 'utf8'), /^import '\.\/runtime-source-policy\.test\.mjs'$/mu)
 })

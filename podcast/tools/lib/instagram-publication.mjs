@@ -47,8 +47,29 @@ export function assertUniquePublicationShortcode(root, episode, url) {
       } else if (typeof item === 'string' && item.includes(shortcode)) owners.push(inherited)
     }
     if (hit) {
-      if (owner !== null) owners.push(normalizeOwner(owner))
-      else if (value !== undefined) locate(value, null)
+      if (owner !== null) {
+        owners.push(normalizeOwner(owner))
+        if (reason && value === undefined) {
+          // A malformed confirmation cannot borrow directory ownership over an explicit
+          // episode declaration. These are constraints, not repaired JSON or row attribution:
+          // Decode declaration keys (episode/episode_label/ep), skipping whole string tokens
+          // so quoted declarations in plain text remain mentions. Every declaration
+          // (including duplicates/nested ones) must agree; an incomplete
+          // or unknown value contributes null and fails closed. No declaration keeps the
+          // existing directory fallback. History still requires parsed per-hit row ownership.
+          const text = raw.toString('utf8')
+          for (const key of text.matchAll(/"(?:\\.|[^"\\])*"/gu)) {
+            let name
+            try { name = JSON.parse(key[0]) } catch { continue }
+            if (!['episode', 'episode_label', 'ep'].includes(name)) continue
+            const declaration = /^\s*:\s*("(?:\\.|[^"\\])*"|[^,}\]\r\n]*)/u.exec(text.slice(key.index + key[0].length))
+            if (!declaration) continue
+            let declared
+            try { declared = JSON.parse(declaration[1]) } catch { /* Unknown owner, never directory proof. */ }
+            owners.push(typeof declared === 'string' || typeof declared === 'number' ? normalizeOwner(declared) : null)
+          }
+        }
+      } else if (value !== undefined) locate(value, null)
     }
     const sameEpisode = hit && owners.length > 0 && owners.every(item => item === currentEpisode)
     const gap = { episode: owner, path: relative, reason, bytes: raw.length, raw_sha256: sha(raw),
