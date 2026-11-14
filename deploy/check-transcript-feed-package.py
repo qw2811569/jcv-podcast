@@ -22,6 +22,13 @@ def load(name, path):
     return module
 
 
+def strict_python(code):
+    # TMPDIR alone lets a fresh interpreter silently choose /tmp. Pin the
+    # module's directory inside each child too; an unusable directory must fail.
+    bootstrap = "import os,tempfile; tempfile.tempdir=os.environ['TMPDIR']; "
+    return [sys.executable, '-B', '-c', bootstrap + code]
+
+
 def check(package, scratch):
     repo = Path(__file__).resolve().parents[1]
     prep = load('jp37_prepare', repo / 'deploy/prepare-transcript-feed.py')
@@ -150,8 +157,8 @@ def check(package, scratch):
     test_code = "import importlib.util,unittest; s=importlib.util.spec_from_file_location('friday','podcast/tools/formal-reader.test.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(m.FridayBriefRegistryPublishTest)); raise SystemExit(not r.wasSuccessful())"
     tests = {}
     for label, argv in (
-        ('daily_transcript', [sys.executable, 'podcast/tools/postrecord-drive.test.py', '-v']),
-        ('friday_binding', [sys.executable, '-B', '-c', test_code])):
+        ('daily_transcript', strict_python("import runpy; runpy.run_path('podcast/tools/postrecord-drive.test.py', run_name='__main__')")),
+        ('friday_binding', strict_python(test_code))):
         result = subprocess.run(argv, cwd=runtime, env=env, capture_output=True, text=True, timeout=120)
         (scratch / (label + '.log')).write_text(result.stdout + result.stderr)
         tests[label] = {'exit': result.returncode, 'log': str(scratch / (label + '.log'))}

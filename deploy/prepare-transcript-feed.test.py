@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -96,6 +97,28 @@ class PreparationTest(unittest.TestCase):
         p.archive(a, {'source.py': b'unchanged bytes\n'})
         p.archive(b, {'source.py': b'unchanged bytes\n'})
         self.assertEqual(a.read_bytes(), b.read_bytes())
+
+    def test_child_refuses_unusable_tmpdir_without_selecting_another_directory(self):
+        spec = importlib.util.spec_from_file_location('package_check', HERE / 'check-transcript-feed-package.py')
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        bad = Path(self.temp.name) / 'not-a-directory'
+        bad.write_text('preserve')
+        fallback = Path(self.temp.name) / 'otherwise-writable'
+        fallback.mkdir()
+        # Constrain the stdlib's fallback candidates so even a regression cannot
+        # touch the forbidden /tmp checkout while demonstrating the boundary.
+        code = ("tempfile._candidate_tempdir_list=lambda: [" + repr(str(fallback)) + "]; "
+                "print(tempfile.mkdtemp())")
+        env = {**os.environ, 'TMPDIR': str(bad)}
+        before = subprocess.run([sys.executable, '-B', '-c', 'import tempfile; ' + code],
+                                env=env, capture_output=True, text=True)
+        self.assertEqual(before.returncode, 0, before.stderr)
+        self.assertTrue(Path(before.stdout.strip()).is_relative_to(fallback))
+        after = subprocess.run(checker.strict_python(code), env=env, capture_output=True, text=True)
+        self.assertNotEqual(after.returncode, 0)
+        self.assertIn('NotADirectoryError', after.stderr)
+        self.assertEqual(bad.read_text(), 'preserve')
 
 
 if __name__ == '__main__':
