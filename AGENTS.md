@@ -28,7 +28,7 @@
 - 完整 `npm test` 內的 `podcast/tools/card-renderers-linux.test.mjs`、`podcast/tools/gen-sector-card-editorial.test.mjs` 會直接建立／寫入 repo 的 `podcast/ep*`；後者也在 `podcast/ep49/本週族群榜/.editorial-test-*` 暫存。
   禁寫集目錄的任務須先以 OS 唯讀邊界保護 repo 再跑測試，暫存區另設於可寫目錄。
   拒寫負件（`EACCES`／`EROFS`）與既有缺件（`ENOENT`）分開記錄，不以拒寫或缺件當作測試通過。
-- 唯讀測試的 `TMPDIR` 要用 Git tree 外的短路徑；放在 repo 裡會觸發 `IMAP_LOCAL_READER_REQUIRES_ISOLATED_ROOT`，路徑太長則會讓 Unix socket 測試失敗。（來源：JP-28）
+- 唯讀測試的 `TMPDIR` 要用 Git tree 外的短路徑；放在 repo 裡會觸發 `IMAP_LOCAL_READER_REQUIRES_ISOLATED_ROOT`，路徑太長則會讓 Unix socket 測試失敗。開發機 jcv-code-dev 的 `/tmp` 本身也是 Git repo（有 `/tmp/.git`），不能用；可用像 `~/.cache/<短名>` 這種上層沒有 `.git`、路徑又短的目錄。（來源：JP-28、JP-35）
 - `npm run test:ci` 未包含 `podcast/tools/owner-ruled-card.test.mjs`；改到 IG 歸屬（`instagram-publication` 等）時，要另跑 `node --test podcast/tools/owner-ruled-card.test.mjs`。（來源：JP-29）
 - 本人已要求自行到 IG 核對舊圖卡發布版本時，由主控沿既有瀏覽器／公開貼文及發布原件查證。HTTP 限流、空登錄或本機圖版不同，不得轉成再問本人「是否發過／是不是這版」、請重貼網址或重做同一確認；保留讀取受阻的實際證據，繼續查可用原件，未核實就維持未知。本人責備重問不算公開版本確認。
 - 本人明確說「我就有發」時，發布事實依本人確認接續本集回顧與圖卡；記真實確認時間及所指母體，不再以缺IG網址、平台圖檔SHA或程式cutoff重問本人。平台獨立查驗與事前已知性另列，不倒填發布／確認時間，也不以此代證native／正式工程門。
