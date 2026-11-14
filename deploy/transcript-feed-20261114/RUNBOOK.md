@@ -115,6 +115,6 @@ TMPDIR=/var/tmp/jp37-20261114 python3 deploy/check-transcript-feed-package.py --
 
 ## 本票已驗與尚未證明
 
-已驗：固定 Git blobs、3/5/462 逐筆差異、manifest-only 471 檔安全解包及 SHA、五 lane 載入／verify-only、依賴閉包、29 項逐字稿離線測試、2 項窄 reader＋packet 原件串接測試、8 項封包邊界測試與 systemd calendar。測試 ASR/Drive/metadata 是 fake；只有檔案、hash、模組載入與隔離 stage/state/retry 是本輪真實執行。registry／產業地圖 managed input 用合成 placeholder 供 resolver 分類，沒有證明正式動態內容可用。
+已驗：固定 Git blobs、3/5/462 逐筆差異、manifest-only 471 檔安全解包及 SHA、五 lane 載入／verify-only、依賴閉包、29 項逐字稿離線測試、2 項窄 reader＋packet 原件串接測試、7 項先前封包邊界測試與 systemd calendar。新增的可重建檢查及最終 `/var/tmp` 整輪測試尚待沙箱權限，完成前不可交付為 Ready。測試 ASR/Drive/metadata 是 fake；只有檔案、hash、模組載入與隔離 stage/state/retry 是本輪真實執行。registry／產業地圖 managed input 用合成 placeholder 供 resolver 分類，沒有證明正式動態內容可用。
 
 尚未證明：今日正式版/pins/權限、large-v3 模型與套件、正式 Apps 真寫入、原 postrecord timer 競爭、native systemd/lock/rollback、第一個 05:00 交件、EP71/72 正式補件、開發 feed 切換與 11/20 自然晚翻、Notion／通知／本人採用／錄音發布。本票不得因 Ready 或 release 合併移除這些待驗。
