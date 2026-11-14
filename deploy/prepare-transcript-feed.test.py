@@ -19,9 +19,13 @@ spec.loader.exec_module(p)
 class PreparationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if Path(tempfile.gettempdir()) == Path('/tmp'):
-            raise RuntimeError('Set TMPDIR to the task scratch directory first')
-        cls.temp = tempfile.TemporaryDirectory(prefix='jp37-')
+        configured = Path(os.environ.get('TMPDIR', '')).resolve()
+        permitted = (Path('/var/tmp'), Path.home() / '.cache')
+        if not any(configured.is_relative_to(base) and configured != base for base in permitted):
+            raise RuntimeError('Set TMPDIR to a task directory in /var/tmp or ~/.cache first')
+        # An unwritable TMPDIR makes gettempdir silently probe/fall back to
+        # /tmp. Pass dir explicitly so failure preserves the requested boundary.
+        cls.temp = tempfile.TemporaryDirectory(prefix='jp37-', dir=configured)
         cls.addClassCleanup(cls.temp.cleanup)
         cls.out = Path(cls.temp.name) / 'package'
         cls.result = p.prepare(HERE.parent, cls.out)
