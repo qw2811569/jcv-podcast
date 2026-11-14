@@ -268,6 +268,8 @@
     "tools/check-cowork-staged.mjs": "讀本集 registry 日期與主筆權威，驗 staged 成品，不查找前集",
     "tools/lib/drive-session/formal-reader.test.py": "collector 回歸測試：只建 registry／previous_published_episode fixture 並呼叫 collect 驗原件綁定，不自行選上一個週五",
     "tools/run-postrecord-transcript.py": "只以 episode-registry.json 的本集 episode／status 篩選 published，套用 EP70 起點與明列 backfill，再驗本集 RSS；不查找上一個週五或任何前集。",
+    "tools/run-postrecord-drive.py": "只讀本集 episode／status／air_date 與 RSS 集號，從 EP71 起逐集補缺並核對本集上架日期；不查找上一個週五或任何前集。",
+    "tools/postrecord-drive.test.py": "離線測試只建立隔離 episode-registry.json 與本集日期反例，驗每日補缺及拒交；不作正式前集查找。",
     "tools/friday-flow.test.py": "離線測試合成的 packet／snapshot／恢復 key、UTC 邊界與原件日期；不在產品執行路徑選前週五。"
   },
   "no_registry_fields": [
@@ -403,6 +405,7 @@
     "tools/lib/disclosure-stock-name.mjs",
     "tools/lib/drive-candidate-delivery.mjs",
     "tools/lib/drive-native-adapter.py",
+    "tools/lib/transcript-drive-adapter.py",
     "tools/lib/drive-session/bridge-exec.mjs",
     "tools/lib/drive-session/ig-patrol-reader.py",
     "tools/lib/drive-session/readonly-apps-client.py",

@@ -109,7 +109,9 @@ def rss_module(root):
     return module
 
 
-def verify_runtime(repo, *, hostname=None, env=None):
+def verify_runtime(repo, *, hostname=None, env=None, target='notion'):
+    if target not in ('notion', 'drive'):
+        raise ValueError('POSTRECORD_TARGET_INVALID')
     env = os.environ if env is None else env
     config_file = repo / '.podcast-local.json'
     config_bytes = config_file.read_bytes()
@@ -136,11 +138,16 @@ def verify_runtime(repo, *, hostname=None, env=None):
         pins[item['path']] = item['sha256']
     if any('podcast/' + p not in pins for p in REQUIRED_SOURCES):
         raise ValueError('POSTRECORD_SOURCE_PINS_REQUIRED')
-    settings = config.get('postrecord', {})
-    if settings.get('enabled') is not True or settings.get('notion_append_enabled') is not True:
+    if target == 'drive' and any('podcast/' + p not in pins for p in (
+            'tools/run-postrecord-drive.py', 'tools/lib/transcript-drive-adapter.py',
+            'tools/lib/drive-native-adapter.py', 'tools/lib/drive-session/readonly-apps-client.py')):
+        raise ValueError('POSTRECORD_DRIVE_SOURCE_PINS_REQUIRED')
+    settings = config.get('postrecord_drive' if target == 'drive' else 'postrecord', {})
+    if settings.get('enabled') is not True or (target == 'notion' and settings.get('notion_append_enabled') is not True):
         raise ValueError('POSTRECORD_NOT_CONFIGURED')
-    validate_selection(settings)
-    for key in ('node', 'python', 'model', 'notion_config'):
+    if target == 'notion':
+        validate_selection(settings)
+    for key in (('python', 'model') if target == 'drive' else ('node', 'python', 'model', 'notion_config')):
         if not Path(settings.get(key, '')).is_absolute() or not Path(settings[key]).exists():
             raise ValueError('LOCAL_RUNTIME_PATH_REQUIRED:' + key)
     model = Path(settings['model'])
@@ -299,6 +306,20 @@ def run_command(argv, directory, log, lock_fd, timeout=300, offline=False, pytho
         raise RuntimeError('COMMAND_FAILED:' + Path(argv[0]).name)
 
 
+def recognize_audio(root, audio, directory, settings, fd, *, transcribe=None):
+    """Shared local ASR stage; neither output lane needs another recognizer."""
+    output = directory / (audio.stem + '.srt')
+    if transcribe is None:
+        run_command([settings['python'], str(root / 'tools/transcribe.py'), str(audio),
+            settings['model'], '--out-dir', str(directory)], root,
+            directory / 'asr.log', fd, timeout=7200, offline=True)
+    else:
+        transcribe(audio, output, lock_fd=fd)
+    if not output.is_file() or not re.search(r'\d{2}:\d{2}:\d{2},\d{3} --> ', output.read_text()):
+        raise ValueError('ASR_EMPTY_OR_INVALID')
+    return [output]
+
+
 def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None,
             verify_notion=False, resume_interrupted=False, _test_allow_loopback_http=False):
     if _test_allow_loopback_http and transcribe is None:
@@ -443,16 +464,7 @@ def run_job(root, episode, settings, *, rss_bytes=None, transcribe=None,
         audio = audio_dir / 'audio.mp3'
 
         def recognize(directory):
-            output = directory / 'audio.srt'
-            if transcribe is None:
-                run_command([settings['python'], str(root / 'tools/transcribe.py'), str(audio),
-                    settings['model'], '--out-dir', str(directory)], root,
-                    directory / 'asr.log', fd, timeout=7200, offline=True)
-            else:
-                transcribe(audio, output, lock_fd=fd)
-            if not output.is_file() or not re.search(r'\d{2}:\d{2}:\d{2},\d{3} --> ', output.read_text()):
-                raise ValueError('ASR_EMPTY_OR_INVALID')
-            return [output]
+            return recognize_audio(root, audio, directory, settings, fd, transcribe=transcribe)
 
         asr_dir = stage('asr', recognize)
 

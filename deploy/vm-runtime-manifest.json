@@ -10,6 +10,10 @@
       "sha256": "cc042aad23971dcafce5770b492b79e60a887c84aa3e71c149917802fd9191ce"
     },
     {
+      "path": "deploy/postrecord-drive.example.json",
+      "sha256": "4788a66ce8a4967f9b032f26e33d05b0dc9a41fbb29ab0ab0ec292ddab575e26"
+    },
+    {
       "path": "deploy/systemd-user-formal/jcv-podcast-biaotai-preview.timer",
       "sha256": "5d576e683542a9fca9afc21fa38802eb96003e4e05bcd7ec88bfa4bf32b27b0b"
     },
@@ -52,6 +56,14 @@
     {
       "path": "deploy/systemd-user-formal/jcv-podcast-release.timer",
       "sha256": "15e8929618b01add527931ed41ca881e642f06a6fca23e7140ce978404441ae0"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-transcript-drive.service",
+      "sha256": "e802cad0d35deea435a81cdb7d29b4a92d2a7dd3ad01e8d4555610b6bfca46b2"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-transcript-drive.timer",
+      "sha256": "ddca6c24f5c00451427f4b791083ec0180bd7fa15902b001f547fd926ae06262"
     },
     {
       "path": "deploy/systemd-user-formal/jcv-podcast@.service",
@@ -1346,6 +1358,10 @@
       "sha256": "a10a7d9da0f0ec20e36f8afdebe89447ce3ac94040c77bf7259f2badf365f62c"
     },
     {
+      "path": "podcast/tools/lib/transcript-drive-adapter.py",
+      "sha256": "22d4aba9fed04d7502c4368fb4faf784601ae3abf7140beb5b1af4f967f0138c"
+    },
+    {
       "path": "podcast/tools/lib/transcript-reading-heading.mjs",
       "sha256": "d8385f1b3903f672da1108ef880dfe051fd747797f5f08264cd74c75ab8907a5"
     },
@@ -1618,8 +1634,12 @@
       "sha256": "92ed3aafef88ca771b5e6ecce7cb6052a3348a3821e40c530445cd14a5779416"
     },
     {
+      "path": "podcast/tools/run-postrecord-drive.py",
+      "sha256": "b55313460ca01aa00c7629e4ce6652e4f4eb5eb9aead733af472a581b25cfcba"
+    },
+    {
       "path": "podcast/tools/run-postrecord-transcript.py",
-      "sha256": "f37cebecc685179e3da729707be7acf3dab9303d30d21fae804b29b962c48d9e"
+      "sha256": "d3da64adebab921b40084fd4edd2f4c01f04dcd9427d4c1cbca8eb817c1fbba6"
     },
     {
       "path": "podcast/tools/run-research-mainline-job.mjs",

@@ -99,6 +99,9 @@ jobs:
       - name: Runtime manifest closure and manifest-only lane verification
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: python3 podcast/tools/runtime-manifest.test.py
+      - name: Daily postrecord Drive offline contract
+        if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
+        run: python3 podcast/tools/postrecord-drive.test.py
       - name: G15 app raw route and mechanical successor regressions
         if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}
         run: |

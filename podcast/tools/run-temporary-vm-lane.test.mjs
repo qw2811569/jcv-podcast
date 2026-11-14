@@ -99,7 +99,7 @@ test('production-vm mode runs on the writer host only, with its own config pin',
 test('formal systemd units cover every lane, point each timer at its own service and never self-expire', () => {
   const dir = path.join(import.meta.dirname, '../../deploy/systemd-user-formal')
   const names = fs.readdirSync(dir).sort()
-  assert.deepEqual(names, ['jcv-podcast@.service', 'jcv-podcast-lane-health.service', 'jcv-podcast-lane-health.timer', 'jcv-podcast-drive-receive.service', 'jcv-podcast-drive-receive.timer', 'jcv-podcast-postrecord.service', 'jcv-podcast-postrecord.timer', ...Object.keys(lanes).map(lane => `jcv-podcast-${lane}.timer`)].sort())
+  assert.deepEqual(names, ['jcv-podcast@.service', 'jcv-podcast-lane-health.service', 'jcv-podcast-lane-health.timer', 'jcv-podcast-drive-receive.service', 'jcv-podcast-drive-receive.timer', 'jcv-podcast-postrecord.service', 'jcv-podcast-postrecord.timer', 'jcv-podcast-transcript-drive.service', 'jcv-podcast-transcript-drive.timer', ...Object.keys(lanes).map(lane => `jcv-podcast-${lane}.timer`)].sort())
   const service = fs.readFileSync(path.join(dir, 'jcv-podcast@.service'), 'utf8')
   assert.match(service, /ExecStart=\S+\/node \S+\/podcast\/tools\/run-temporary-vm-lane\.mjs --mode production-vm %i/u)
   for (const lane of Object.keys(lanes)) {
@@ -121,6 +121,23 @@ test('formal systemd units cover every lane, point each timer at its own service
     assert.ok(postrecordService.split('\n').includes(directive), directive)
   }
   assert.equal(names.some(name => name.includes('expire')), false)
+})
+
+test('daily Drive transcript unit is separate, pinned to 06:00 Taipei and disabled by default', () => {
+  const dir = path.join(import.meta.dirname, '../../deploy/systemd-user-formal')
+  const timer = fs.readFileSync(path.join(dir, 'jcv-podcast-transcript-drive.timer'), 'utf8')
+  assert.match(timer, /^Unit=jcv-podcast-transcript-drive\.service$/mu)
+  assert.match(timer, /^OnCalendar=\*-\*-\* 06:00:00 Asia\/Taipei$/mu)
+  assert.match(timer, /^Persistent=false$/mu)
+  const service = fs.readFileSync(path.join(dir, 'jcv-podcast-transcript-drive.service'), 'utf8')
+  assert.match(service, /ExecStart=\/usr\/bin\/python3 \S+\/run-postrecord-drive\.py --tick/u)
+  for (const directive of ['Type=oneshot', 'TimeoutStartSec=21600', 'KillMode=control-group', 'CPUQuota=400%', 'MemoryMax=8G']) {
+    assert.ok(service.split('\n').includes(directive), directive)
+  }
+  const config = JSON.parse(fs.readFileSync(path.join(dir, '../postrecord-drive.example.json'), 'utf8')).postrecord_drive
+  assert.equal(config.enabled, false)
+  assert.equal(config.first_auto_episode, 71)
+  assert.equal(config.cache_folder_id, '1ltyzc0kflbXpT1b-7QyjGjf63-IfLfUQ')
 })
 
 // Codex formal-runner review: the unit states the mode it expects, a non-writer host refuses before
