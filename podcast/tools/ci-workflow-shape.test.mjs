@@ -11,7 +11,7 @@ import { test } from 'node:test'
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const readWorkflow = () => readFileSync(path.join(repoRoot, '.github/workflows/podcast-ci.yml'), 'utf8')
 const pkg = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8'))
-const ALWAYS = 'if: ${{ !cancelled() }}'
+const ALWAYS = "if: ${{ !cancelled() && steps.scope.outputs.full_fast == 'true' }}"
 // Explicit witnesses for every existing fast gate, not a list derived from the
 // workflow under test. A removed command must fail even when its step survives.
 const requiredFast = [
@@ -67,7 +67,7 @@ function assertGate(block, label) {
 }
 function assertFast(src) {
   const fast = job(src, 'fast')
-  assert.doesNotMatch(fast.split('    steps:')[0], /^\s*if:|continue-on-error/mu)
+  assert.doesNotMatch(fast.split('    steps:')[0], /continue-on-error/mu)
   for (const command of requiredFast) {
     const block = steps(fast).find(step => step.includes(command))
     assert.ok(block, `fast 少了 ${command}`)
@@ -78,9 +78,8 @@ function assertTriggers(src) {
   const pr = src.match(/^  pull_request:\n([\s\S]*?)(?=^  \w|^[a-z]|$(?![\s\S]))/m)?.[1]
   assert.ok(pr, '缺 pull_request 觸發')
   assert.doesNotMatch(pr, /^\s*branches(?:-ignore)?:/mu, 'stacked PR 不得過濾 base')
-  for (const entry of ['podcast/tools/**', 'package.json', 'package-lock.json', '.github/workflows/podcast-ci.yml']) {
-    assert.ok(pr.includes(`'${entry}'`), `PR paths 缺 ${entry}`)
-  }
+  assert.doesNotMatch(pr, /paths(?:-ignore)?:/u, '文件 PR 仍須回報 fast 語法檢查')
+  for (const event of ['synchronize', 'labeled', 'ready_for_review']) assert.ok(pr.includes(event), event)
 }
 
 test('CI 存在：P3 workflow 是 podcast-ci.yml', () => assert.doesNotThrow(readWorkflow))
@@ -123,7 +122,7 @@ test('Python 3.13 app gate 保留相依與原有三份離線測試，fast 紅燈
   const app = job(readWorkflow(), 'app-python313')
   assert.match(app, /needs: fast/u)
   assert.match(app, /python-version: '3\.13'/u)
-  assert.ok(app.split('    steps:')[0].includes(ALWAYS))
+  assert.ok(app.split('    steps:')[0].includes("if: ${{ !cancelled() && needs.fast.outputs.run_heavy == 'true' }}"))
   for (const file of ['dev-channel-tools.test.py', 'dev-channel-weekly.test.py', 'verify-drive-binary.test.py']) {
     assert.ok(app.includes(`python3 podcast/tools/${file}`))
   }
