@@ -157,6 +157,79 @@ class WeeklyFixtures(unittest.TestCase):
             self.assertEqual(resolution['status'],'superseded')
             self.assertEqual(resolution['supersedes']['sha256'],m.hashlib.sha256(prior).hexdigest())
             self.assertTrue((root/'data-cache'/resolution['resolved_by']['relative_path']).is_file())
+    def test_past_final_sidecars_skip_automatic_fetch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);day='2026-11-02';prior={}
+            for name,url,form in m.source_specs(day):
+                if name not in ('MI_INDEX','T86'):continue
+                relative='twse/'+name+'-20261102.json'
+                w.mirror.final_failure(root,relative,{'source_endpoint':url,'data_date':day},'fixture unavailable')
+                path=root/'data-cache'/(relative+'.meta.json');prior[path]=path.read_bytes()
+            transport=FixtureTransport({day:pair(day,[('2330','10','1','-1')])})
+            result=w.collect(root,day,transport,now=m.dt.datetime.fromisoformat('2026-11-03T18:20:00+08:00'))
+            self.assertEqual(transport.calls,[])
+            self.assertEqual(result['status'],'UNAVAILABLE')
+            for path,raw in prior.items():self.assertEqual(path.read_bytes(),raw)
+    def test_past_day_without_final_sidecars_is_fetched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            day='2026-11-02';transport=FixtureTransport({day:pair(day,[('2330','10','1','-1')])})
+            result=w.collect(Path(tmp),day,transport,now=m.dt.datetime.fromisoformat('2026-11-03T18:20:00+08:00'))
+            self.assertEqual(len(transport.calls),2);self.assertIsNone(result['error'])
+    def test_manual_past_final_supersession_preserves_bytes_and_reuses_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);day='2026-11-02';prior={}
+            for name,url,form in m.source_specs(day):
+                if name not in ('MI_INDEX','T86'):continue
+                relative='twse/'+name+'-20261102.json'
+                w.mirror.final_failure(root,relative,{'source_endpoint':url,'data_date':day},'fixture unavailable')
+                path=root/'data-cache'/(relative+'.meta.json');prior[path]=path.read_bytes()
+            transport=FixtureTransport({day:pair(day,[('2330','10','1','-1')])})
+            now=m.dt.datetime.fromisoformat('2026-11-03T18:20:00+08:00')
+            result=w.collect(root,day,transport,now=now,supersede_final=True)
+            self.assertEqual(len(transport.calls),2);self.assertIsNone(result['error'])
+            for path,raw in prior.items():
+                self.assertEqual(path.read_bytes(),raw)
+                marker=json.loads(path.with_name(path.name+'.superseded.json').read_bytes())
+                self.assertEqual(marker['supersedes']['sha256'],m.hashlib.sha256(raw).hexdigest())
+                resolved=root/'data-cache'/marker['resolved_by']['relative_path']
+                self.assertEqual(m.hashlib.sha256(resolved.read_bytes()).hexdigest(),marker['resolved_by']['sha256'])
+            class Deny:
+                def fetch(self,*args,**kwargs):raise AssertionError('RECOVERED_RAW_MUST_BE_REUSED')
+            again=w.collect(root,day,Deny(),now=now)
+            self.assertIsNone(again['error']);self.assertEqual(again['new_files'],[])
+    def test_cli_supersession_requires_date(self):
+        with patch('sys.argv',['weekly-market-materials.py','--root','unused','--supersede-final']), patch('sys.stderr',new_callable=io.StringIO) as error:
+            with self.assertRaises(SystemExit) as stopped:w.main()
+            self.assertEqual(stopped.exception.code,2)
+            self.assertIn('--supersede-final requires --date',error.getvalue())
+    def test_cli_manual_date_passes_supersession_only_when_requested(self):
+        for recover in (False,True):
+            with self.subTest(recover=recover),tempfile.TemporaryDirectory() as tmp:
+                args=['weekly-market-materials.py','--root',tmp,'--date','2026-11-02']
+                if recover:args.append('--supersede-final')
+                with patch('sys.argv',args),patch.object(w.socket,'gethostname',return_value='jcv-code-dev'),patch.object(w,'collect',return_value={'error':None}) as collect,patch('sys.stdout',new_callable=io.StringIO):
+                    self.assertEqual(w.main(),0)
+                    self.assertEqual(collect.call_args.kwargs['supersede_final'],recover)
+    def test_weekly_cutoff_pending_before_terminal_at_and_after(self):
+        for clock,final in (('20:49:59',False),('20:50:00',True),('20:50:01',True)):
+            with self.subTest(clock=clock),tempfile.TemporaryDirectory() as tmp:
+                class Failure:
+                    def fetch(self,url,form=None):return b'fixture WAF',{'source_endpoint':url,'error':'fixture WAF'}
+                root=Path(tmp);now=m.dt.datetime.fromisoformat('2026-11-02T'+clock+'+08:00')
+                w.collect(root,'2026-11-02',Failure(),now=now)
+                for name in ('MI_INDEX','T86'):
+                    path=root/'data-cache/twse'/(name+'-20261102.json.meta.json')
+                    self.assertEqual(path.exists(),final)
+                    if final:self.assertEqual(json.loads(path.read_bytes())['status'],'final_failure')
+    def test_weekly_automatic_window_before_start_at_cutoff_and_after(self):
+        for clock,expected in (('18:19:59',False),('18:20:00',True),('20:49:59',True),('20:50:00',True),('20:51:00',False)):
+            with self.subTest(clock=clock),tempfile.TemporaryDirectory() as tmp:
+                now=m.dt.datetime.fromisoformat('2026-11-02T'+clock+'+08:00')
+                class Clock(m.dt.datetime):
+                    @classmethod
+                    def now(cls,tz=None):return now
+                with patch('sys.argv',['weekly-market-materials.py','--root',tmp]),patch.object(w.socket,'gethostname',return_value='jcv-code-dev'),patch.object(w.dt,'datetime',Clock),patch.object(w,'collect',return_value={'error':None}) as collect,patch('sys.stdout',new_callable=io.StringIO):
+                    self.assertEqual(w.main(),0);self.assertEqual(collect.called,expected)
     def test_shared_endpoint_spec_matches_both_consumers(self):
         specs={name:url for name,url,form in m.source_specs('2026-11-02')}
         self.assertEqual(specs['MI_INDEX'],m.BASE+'afterTrading/MI_INDEX?date=20261102&type=ALL&response=json')
