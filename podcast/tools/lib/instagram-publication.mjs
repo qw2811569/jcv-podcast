@@ -48,25 +48,32 @@ export function assertUniquePublicationShortcode(root, episode, url) {
     }
     if (hit) {
       if (owner !== null) {
-        owners.push(normalizeOwner(owner))
+        owners.push(/^ep[1-9]\d*$/u.test(owner) ? owner : null)
+        // Every declaration constrains directory ownership, including aliases, duplicates
+        // and nested keys in parseable JSON. History retains its per-hit row ownership.
+        const text = raw.toString('utf8')
+        const strings = [...text.matchAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gu)]
+        const decode = token => token.startsWith("'") ? token.slice(1, -1) : JSON.parse(token)
+        const addDeclaration = suffix => {
+          const declaration = /^\s*:\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^,}\]\r\n]*)/u.exec(suffix)
+          if (!declaration) return
+          let declared
+          try { declared = decode(declaration[1]) } catch { /* Unknown owner, never directory proof. */ }
+          owners.push(typeof declared === 'string' || typeof declared === 'number' ? normalizeOwner(declared) : null)
+        }
+        for (const key of strings) {
+          let name
+          try { name = decode(key[0]) } catch { continue }
+          if (['episode', 'episode_label', 'ep'].includes(name.toLowerCase())) addDeclaration(text.slice(key.index + key[0].length))
+        }
         if (reason && value === undefined) {
-          // A malformed confirmation cannot borrow directory ownership over an explicit
-          // episode declaration. These are constraints, not repaired JSON or row attribution:
-          // Decode declaration keys (episode/episode_label/ep), skipping whole string tokens
-          // so quoted declarations in plain text remain mentions. Every declaration
-          // (including duplicates/nested ones) must agree; an incomplete
-          // or unknown value contributes null and fails closed. No declaration keeps the
-          // existing directory fallback. History still requires parsed per-hit row ownership.
-          const text = raw.toString('utf8')
-          for (const key of text.matchAll(/"(?:\\.|[^"\\])*"/gu)) {
-            let name
-            try { name = JSON.parse(key[0]) } catch { continue }
-            if (!['episode', 'episode_label', 'ep'].includes(name)) continue
-            const declaration = /^\s*:\s*("(?:\\.|[^"\\])*"|[^,}\]\r\n]*)/u.exec(text.slice(key.index + key[0].length))
-            if (!declaration) continue
-            let declared
-            try { declared = JSON.parse(declaration[1]) } catch { /* Unknown owner, never directory proof. */ }
-            owners.push(typeof declared === 'string' || typeof declared === 'number' ? normalizeOwner(declared) : null)
+          // Broken quotes can shift the token pairs. Also scan literal object keys,
+          // without treating escaped keys or declarations inside intact values as keys.
+          const mentions = strings.filter(token => /:\s*$/u.test(text.slice(0, token.index))
+            && /^\s*(?:[,}\]]|$)/u.test(text.slice(token.index + token[0].length)))
+          for (const key of text.matchAll(/(?:^|[,{])\s*(?:"(?:episode|episode_label|ep)"|'(?:episode|episode_label|ep)'|(?:episode|episode_label|ep)\b)\s*(?=:)/giu)) {
+            if (mentions.some(token => key.index >= token.index && key.index < token.index + token[0].length)) continue
+            addDeclaration(text.slice(key.index + key[0].length))
           }
         }
       } else if (value !== undefined) locate(value, null)
@@ -121,21 +128,38 @@ export function assertUniquePublicationShortcode(root, episode, url) {
     requireThat(found !== shortcode || normalizeOwner(owner) === currentEpisode,
       `shortcode ${shortcode} 已登記於別集或無法辨識集號的 history／published_versions`)
   }
-  for (const name of fs.readdirSync(root).filter(name => /^ep[1-9]\d*$/u.test(name))) {
-    const file = path.join(root, name, 'published-calls.json')
-    if (fs.existsSync(file)) walk(JSON.parse(fs.readFileSync(file)).published_versions ?? [], name)
-    const confirmations = path.join(root, name, 'publication-confirmations')
-    if (!fs.existsSync(confirmations)) continue
+  function scanConfirmations(confirmations, owner) {
     let filenames
     try {
       if (!fs.lstatSync(confirmations).isDirectory()) throw new Error('not_regular_directory')
       filenames = fs.readdirSync(confirmations)
     } catch (error) {
-      gaps.push({ episode: name, path: path.relative(root, confirmations),
+      gaps.push({ episode: owner, path: path.relative(root, confirmations),
         reason: `directory_read_error: ${error.code ?? error.message}`, bytes: null, raw_sha256: null, shortcode_hit: null })
-      continue
+      return
     }
-    for (const filename of filenames) readBinding(path.join(confirmations, filename), name)
+    for (const filename of filenames) {
+      const file = path.join(confirmations, filename)
+      let directory = false
+      try { directory = fs.lstatSync(file).isDirectory() } catch { /* readBinding records the read gap. */ }
+      if (directory) scanConfirmations(file, owner)
+      else readBinding(file, owner)
+    }
+  }
+  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
+    const name = entry.name
+    const file = path.join(root, name, 'published-calls.json')
+    const confirmations = path.join(root, name, 'publication-confirmations')
+    // Non-episode infrastructure (tools/data) is not an episode directory. Any
+    // ep-like or binding-bearing directory must have a canonical name to lend ownership.
+    if (!/^ep[1-9]\d*$/u.test(name)) {
+      if (!/^ep/iu.test(name) && !fs.existsSync(file) && !fs.existsSync(confirmations)) continue
+      gaps.push({ episode: name, path: name, reason: 'invalid_episode_directory',
+        bytes: null, raw_sha256: null, shortcode_hit: null })
+    }
+    if (fs.existsSync(file)) walk(JSON.parse(fs.readFileSync(file)).published_versions ?? [], /^ep[1-9]\d*$/u.test(name) ? name : null)
+    if (fs.existsSync(confirmations)) scanConfirmations(confirmations, name)
   }
   const history = path.join(root, 'tools/biaotai-history.json')
   if (fs.existsSync(history)) readBinding(history, null)
