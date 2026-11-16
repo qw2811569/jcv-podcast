@@ -1423,6 +1423,33 @@ test('#97 intact mentions survive missing separators without hiding real declara
   })
 })
 
+test('#97 comma after an episode in a quoted mention stays text, while a real declaration still binds', async t => {
+  for (const truncated of [false, true]) await t.test(`mention truncated=${truncated}`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-comma-mention-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep66/publication-confirmations/owner.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const complete = JSON.stringify({ episode: 'EP66', note: 'the text, episode: EP68, is a mention', url: '/p/OwnerFixture/' })
+    fs.writeFileSync(file, truncated ? complete.slice(0, -1) : complete)
+    const result = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.equal(result.gaps.length, truncated ? 1 : 0)
+    if (truncated) assert.equal(result.gaps[0].shortcode_hit, true)
+  })
+  for (const truncated of [false, true]) await t.test(`real foreign declaration truncated=${truncated}`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-comma-declaration-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep66/publication-confirmations/owner.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const complete = '{"episode":"EP66","note":"the text, episode: EP68, is a mention","Episode":"EP68","url":"/p/OwnerFixture/"}'
+    const raw = truncated ? complete.slice(0, -1) : complete
+    fs.writeFileSync(file, raw)
+    const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    if (truncated) assert.throws(() => JSON.parse(raw), SyntaxError)
+    else assert.doesNotThrow(() => JSON.parse(raw))
+    assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+  })
+})
+
 test('#97 confirmation subdirectories retain ownership and never follow symbolic links', async t => {
   for (const owner of ['ep66', 'ep68']) for (const hit of [true, false]) {
     await t.test(`nested directory=${owner} hit=${hit}`, st => {
@@ -1498,6 +1525,18 @@ test('#97 invalid episode directories leave gaps and cannot lend ownership', asy
       const result = check()
       assert.ok(result.gaps.some(gap => gap.reason === 'published-calls 無法解析'))
     }
+  })
+  await t.test('null published-calls snapshot records a gap; a normal object does not', st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-null-snapshot-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep066/published-calls.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, 'null')
+    const invalid = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.ok(invalid.gaps.some(gap => gap.reason === 'published-calls 結構無效'))
+    fs.writeFileSync(file, JSON.stringify({ published_versions: [] }))
+    const valid = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.ok(!valid.gaps.some(gap => gap.reason === 'published-calls 結構無效'))
   })
 })
 

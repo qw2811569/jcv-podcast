@@ -73,7 +73,7 @@ export function assertUniquePublicationShortcode(root, episode, url) {
           for (const key of text.matchAll(/(?<![\\\w])(?:"(?:episode|episode_label|ep)"|'(?:episode|episode_label|ep)'|(?:episode|episode_label|ep)\b)\s*(?=:)/giu)) {
             const suffix = text.slice(key.index + key[0].length)
             const insideMention = mentions.some(token => key.index > token.index && key.index < token.index + token[0].length - 1)
-            const declarationLike = /^\s*:\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:EP)?[1-9]\d*)\s*(?=[,}\]\r\n]|$)/iu.test(suffix)
+            const declarationLike = /^\s*:\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:EP)?[1-9]\d*)\s*(?=(?:,\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[A-Za-z_$][\w$]*)\s*:|[}\]]|$)|[}\]]|$)/iu.test(suffix)
             if (insideMention && !declarationLike) continue
             addDeclaration(suffix)
           }
@@ -91,7 +91,7 @@ export function assertUniquePublicationShortcode(root, episode, url) {
     }
     if (reason) gaps.push(gap)
   }
-  function readBinding(file, owner, parseFailure = null) {
+  function readBinding(file, owner, parseFailure = null, invalidValueReason = null) {
     const relative = path.relative(root, file)
     let raw
     try {
@@ -105,6 +105,7 @@ export function assertUniquePublicationShortcode(root, episode, url) {
     let value, reason = null
     try { value = JSON.parse(raw.toString('utf8')) }
     catch { reason = parseFailure ?? (owner === null ? 'history 無法解析' : 'publication-confirmations 無法解析') }
+    if (value !== undefined && invalidValueReason) reason = invalidValueReason
     rawBinding(relative, owner, raw, reason, value)
     if (value !== undefined) walk(value, owner)
   }
@@ -177,7 +178,16 @@ export function assertUniquePublicationShortcode(root, episode, url) {
         if (/^ep[1-9]\d*$/u.test(name)) throw error
         readBinding(file, null, 'published-calls 無法解析')
       }
-      if (snapshot !== undefined) walk(snapshot.published_versions ?? [], /^ep[1-9]\d*$/u.test(name) ? name : null)
+      if (snapshot !== undefined) {
+        const canonical = /^ep[1-9]\d*$/u.test(name)
+        if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)
+          || !Array.isArray(snapshot.published_versions)) {
+          if (canonical) throw new Error(`published-calls 結構無效：${name}`)
+          readBinding(file, null, null, 'published-calls 結構無效')
+        } else {
+          walk(snapshot.published_versions, canonical ? name : null)
+        }
+      }
     }
     if (fs.existsSync(confirmations)) scanConfirmations(confirmations, name)
   }
