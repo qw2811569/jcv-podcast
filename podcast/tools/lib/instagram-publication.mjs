@@ -69,9 +69,9 @@ export function assertUniquePublicationShortcode(root, episode, url) {
         if (reason && value === undefined) {
           // Broken quotes can shift the token pairs. Also scan literal object keys,
           // without treating escaped keys or declarations inside intact values as keys.
-          const mentions = strings.filter(token => /:\s*$/u.test(text.slice(0, token.index))
-            && /^\s*(?:[,}\]]|$)/u.test(text.slice(token.index + token[0].length)))
-          for (const key of text.matchAll(/(?:^|[,{])\s*(?:"(?:episode|episode_label|ep)"|'(?:episode|episode_label|ep)'|(?:episode|episode_label|ep)\b)\s*(?=:)/giu)) {
+          const mentions = strings.filter(token => /[:[,]\s*$/u.test(text.slice(0, token.index))
+            && /^(?:\s|[,}\]"']|$)/u.test(text.slice(token.index + token[0].length)))
+          for (const key of text.matchAll(/(?<![\\\w])(?:"(?:episode|episode_label|ep)"|'(?:episode|episode_label|ep)'|(?:episode|episode_label|ep)\b)\s*(?=:)/giu)) {
             if (mentions.some(token => key.index >= token.index && key.index < token.index + token[0].length)) continue
             addDeclaration(text.slice(key.index + key[0].length))
           }

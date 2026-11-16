@@ -1343,6 +1343,8 @@ test('#97 misplaced quotes and alternate declaration syntax cannot hide a foreig
     ['capitalized key', owner => `"Episode":"${owner}",`],
     ['unquoted key', owner => `episode:"${owner}",`],
     ['unquoted alias', owner => `ep:"${owner}",`],
+    ['missing comma before unquoted key', owner => `"note":"abc" episode:"${owner}",`],
+    ['unquoted key at array start', owner => `"rows":[episode:"${owner}"],`],
     ['misplaced quote with alternate key', owner => `"note":"abc,'Episode_Label':"${owner}",`],
   ]
   for (const [label, declaration] of declarations) for (const owner of ['EP66', 'EP68']) for (const hit of [true, false]) {
@@ -1369,8 +1371,10 @@ test('#97 misplaced quotes and alternate declaration syntax cannot hide a foreig
 
 test('#97 escaped declarations and plain text remain mentions in valid and truncated confirmations', async t => {
   for (const note of ['EP68 was mentioned', 'the text "episode":"EP68" is a mention',
-    "the text 'episode':'EP68' is a mention", 'the text, episode: EP68 is a mention']) {
-    for (const truncated of [false, true]) await t.test(`${note} truncated=${truncated}`, st => {
+    "the text 'episode':'EP68' is a mention", 'the text, episode: EP68 is a mention',
+    ["the text, 'episode':'EP68' is a mention"], ['the text, episode: EP68 is a mention'],
+    [["the text, 'episode':'EP68' is a mention"]]]) {
+    for (const truncated of [false, true]) await t.test(`${JSON.stringify(note)} truncated=${truncated}`, st => {
       const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-mention-owner-'))
       st.after(() => fs.rmSync(root, { recursive: true, force: true }))
       const file = path.join(root, 'ep66/publication-confirmations/owner.json')
@@ -1381,6 +1385,25 @@ test('#97 escaped declarations and plain text remain mentions in valid and trunc
       assert.equal(result.gaps.length, truncated ? 1 : 0)
     })
   }
+})
+
+test('#97 intact mentions survive missing separators without hiding real declarations', async t => {
+  for (const owner of ['EP66', 'EP68']) for (const hit of [true, false]) await t.test(`declared=${owner} hit=${hit}`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-separator-mention-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep66/publication-confirmations/owner.json.tmp')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const raw = `{"episode":"${owner}","note":"the text, episode: EP68 is a mention" "url":"/p/${hit ? 'OwnerFixture' : 'OtherPost'}/"}`
+    assert.throws(() => JSON.parse(raw), SyntaxError)
+    fs.writeFileSync(file, raw)
+    const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    if (hit && owner !== 'EP66') assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+    else {
+      const result = check()
+      assert.equal(result.gaps.length, 1)
+      assert.equal(result.gaps[0].same_episode, hit)
+    }
+  })
 })
 
 test('#97 confirmation subdirectories retain ownership and never follow symbolic links', async t => {
