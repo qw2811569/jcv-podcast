@@ -1,6 +1,6 @@
 # JP-42 正式部署執行收據
 
-新版尚未由本票安裝，沒有可驗的下次 05:00 執行時間；11/17 正式讀回仍顯示新逐字稿排程不存在。gcloud 登入已恢復，本人目前不用操作；正在核對兩個 EP70 舊 Notion 檔是否為必要輸入，尚未送 Ready。
+新版尚未由本票安裝，沒有可驗的下次 05:00 執行時間；11/17 正式讀回仍顯示新逐字稿排程不存在。本人目前不用操作；06 已確認兩個 EP70 舊 Notion 檔不擋這次窄版，不 chown、不 sudo、不讀內容，正在接續正式模型與其餘前置，尚未送 Ready。
 
 唯一操作依據是同目錄 [RUNBOOK.md](RUNBOOK.md)。本票沿用 2026-11-16 13:53 的部署與 Drive 無秘密測試檔授權，沒有擴大到權限修復、恢復舊排程、Notion、開發 feed 或整包 release。manifest 是逐檔內容指紋清單；pin 是執行入口預期的固定指紋；timer 是定時啟動工作的排程器。
 
@@ -18,8 +18,8 @@
 
 | 操作卡項目 | 本票結果與限制 |
 | --- | --- |
-| 1. before 契約 | 檔案層通過：release、Git HEAD、465 筆、config SHA、雙 pin 檔相符。effective 消費端、全部 units 與 drop-ins 尚未核完。 |
-| 2. 讀取權限 | 05 完整採證列出並檢查 34,272 個路徑、列舉完整、目錄錯誤與 symlink 問題均為 0；兩把 advisory lock 的 r+ 能力均 PASS。僅兩個 EP70 舊 Notion 同步檔不可讀，uid/gid 0、mode 0600、errno 13；實際必需性判定見下節。 |
+| 1. before 契約 | 06 重新核正式 context PASS rev139／同 SHA，release 2f7、465 筆無漂移、config SHA、Git HEAD 相符。雙 pin 檔為 11/16 原件；effective 消費端、全部 units 與 drop-ins 尚未核完。 |
+| 2. 讀取權限 | 05 完整採證列出並檢查 34,272 個路徑、列舉完整、目錄錯誤與 symlink 問題均為 0；兩把 advisory lock 的 r+ 能力均 PASS。僅兩個 EP70 舊 Notion 同步檔不可讀；06 與實際程式查核確認本次用不到，依最新指示不擋，不 chown／sudo／讀內容。 |
 | 3. Python／Node／Apps | 未執行。 |
 | 4. large-v3 | 未執行模型快取、套件與逐檔 pin 檢查。 |
 | 5. Drive 能力 | 未執行 folder listing、schema 或真寫入；沒有測試檔 ID／讀回 SHA。 |
@@ -42,6 +42,8 @@
 | 修正資料夾連結分類後採證（Assistant 代跑） | 11/17 02:56:17.299–02:56:18.629 | 1 | `.tmp/jp42/receipts/04-permissions-directory-link.json`；stdout 空白，gcloud 重新登入失敗，未連正式機 |
 | 登入後唯讀權限採證（Assistant 代跑） | 11/17 04:38:00.412–04:38:08.996 | 2 | `.tmp/jp42/receipts/04b-permissions-directory-link.json`；列舉 34,271 路徑，於第一個 root:root 0600 檔停止 |
 | 完整唯讀權限採證（Assistant 代跑） | 11/17 04:41:42.956–04:42:03.278 | 2 | `.tmp/jp42/receipts/05-permissions-all.json`；`READ_ONLY_AUDIT_COMPLETE_WITH_FINDINGS`，34,272 項全部檢查，只有兩檔不可讀 |
+| 正式 before／brief 引用核對（Assistant 代跑） | 11/17 05:04:13.414–05:04:13.890 | 0 | `.tmp/jp42/receipts/06-live-reference-preflight.json`；`REFERENCE_AUDIT_PASS`，27 份 brief／5,159 具名路徑，匹配與錯誤均為 0 |
+| 正式 runtime／large-v3／資源檢查 | 提權逾五分鐘未返回；未有 native 收據 | 未有 | 已停止等待並交 Assistant 代跑，目標 `.tmp/jp42/receipts/07-model-runtime-resources.json` |
 
 第一次採證枚舉 34,097 個路徑，檢查到第 740 個時，對 `podcast/data/card-jobs/ep62/r063-copy/baseline-before-r063/node_modules` 開一 byte 得到 `[Errno 21] Is a directory`。它是指向正式 repo 內 `node_modules` 的資料夾連結，這是本票採證腳本分類錯誤，不是正式檔案的權限失敗；沒有修改正式檔案或連結。採證腳本只在本票 `.tmp/jp42/`，既有部署工具與封包均未修改。
 
@@ -58,7 +60,8 @@
 - 核對的是重建封包 manifest SHA `b482…5d2c` 對應的 470 筆實際檔案，不以浮動 release HEAD 代替。兩檔與 `podcast/data/notion-transcript-sync/` 均不在該清單，`verify_runtime` 逐檔 pin 驗證不會開它們。
 - 每日 Drive 正常呼叫鏈為 `main → verify_runtime(target='drive') → tick → run_episode → recognize_audio → tools/transcribe.py → vendor/transcription/transcribe.py`；本地 job、audio、ASR、spool 與 status 在指定 Git tree 外 `state_root`。它只借用舊 worker 的驗證、RSS、ASR、雜湊與寫入狀態 helper，不呼叫 Notion 的 `run_job`／`resolve_page`／append 流程，也不掃 `data/notion-transcript-sync` 或舊 `data/postrecord-jobs`。
 - #137 的 registry helper 在實際 caller 中只對 `episode-registry.json` 使用相容簽章處理；它不掃 Notion 同步目錄。standalone `formal-reader.py` 不遞迴掃該目錄，但 `collect` 會讀 brief 的 `required_inputs[].path`，也會跟隨 research／writing brief 內明列的其他 `path`。因此不能只以「沒有路徑字串」宣稱它永遠不會讀兩檔。
-- 正式 live brief 引用核對已準備為 `.tmp/jp42/native-reference-preflight.py`，以全新 06 收據核 native identity、shared-context／before 契約與所有 research／writing briefs 的具名引用。06 提權呼叫超過五分鐘沒有返回、沒有收據，已取消等待，並以 status 交完整指令請 Assistant 代跑。此核對未有收據前，不把兩檔的必要性標為已排除；之後仍需完成其餘正式前置。
+- 06 由 Assistant 沙箱外代跑後已讀回：正式 native identity、shared-context／before 契約通過；27 份 research／writing briefs 共 5,159 個具名路徑，對該目錄或兩個 root 檔的匹配為 0、brief 錯誤為 0。06 收據 SHA `167f5c8b34238758417088f62f8b512a08494aafcf226c1597c54da15fa69aef`，每份 brief 的 bytes／SHA 均保留在原件。
+- **判定：兩檔不是本次窄版的必要輸入，不擋部署。** 依 11/17 Assistant 明示裁示，不 chown、不 sudo、不讀內容；只留原不可讀負件與 metadata，bytes SHA 仍未知。兩檔不屬於程式回退 write-set，不能因此省略其他 runtime／config／pins／units 的備份與正式驗證。未來若 brief 新增具名引用，仍會按真正必要來源驗證，並沒有全域忽略這個目錄。
 
 ## 尚未進入的安裝與驗收
 
@@ -68,16 +71,26 @@
 
 ## Proof 與接續原件
 
-- 同一份 recipe artifact：`139-137-proof-7ff1`；v2 保留登入失敗，v3/v4 納入登入恢復、05 完整權限採證與必要性判定尚待 06 的界線。本地來源 `.tmp/jp42/proof/recipe.json`。手機 390×844 與桌面 1280×800 均已開啟並實看截圖。
+- 同一份 recipe artifact：`139-137-proof-7ff1`；v2 保留登入失敗，v3/v4 納入 05 完整權限採證，v5 納入 06 原件與兩個舊 root 檔本次不擋的判定。本地來源 `.tmp/jp42/proof/recipe.json`。手機 390×844 與桌面 1280×800 均依更新開啟並實看截圖。
 - 重建包：`.tmp/deploy-transcript-feed-20261114/package-new/`；隔離檢查：同層 `check-new/`。這些檔案不進 commit。
 - 本票採證與原始命令、時間、exit、stdout／stderr 保留在 `.tmp/jp42/`；設定內容、憑證與 Environment 全文沒有搬回或輸出。
-- gcloud 重新登入阻點已由 04b／05 的正式連線收據確認解除，04 原失敗不覆寫。下一步核 06 正式 brief 引用；確定兩檔非必要才記入 proof 並沿操作卡續行，若必要則列具體 caller／path 停下交 Assistant 轉本人。部署授權仍在，不重問同一部署許可。
+- gcloud 重新登入阻點已解除，04 原失敗不覆寫；06 已把兩個 root 檔的非必要性核實並記入 proof，接續操作卡前置 3–8 項。部署授權仍在，不重問同一部署許可。
 - 最終審查的一輪額度尚未使用，待最終交付再執行。proof 的更新不代表部署完成或可以 Ready。
 
-06 代跑完整指令（`herdr-task status` 接受後會因 40 字上限截短顯示，故此處另留完整內容；收據若已存在不得重跑或覆寫）：
+06 歷史代跑指令（已取得成功收據，不得重跑或覆寫；`herdr-task status` 的 40 字截短限制不改執行命令）：
 
 ```bash
 python3 -B /home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-42-139-137/.tmp/jp42/run.py 06-live-reference-preflight remote /home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-42-139-137/.tmp/jp42/native-reference-preflight.py
 ```
 
-下一個只讀 runtime／large-v3／資源檢查已備為 `.tmp/jp42/native-model-preflight.py`，尚未執行；不能把腳本存在當成正式套件、模型或容量已通過。
+07 只讀 runtime／large-v3／資源檢查已備為 `.tmp/jp42/native-model-preflight.py`。提權呼叫超過五分鐘未返回且沒有收據，已取消等待，並在 status 交下列完整指令請 Assistant 代跑；不能把腳本存在或提權已核准當成正式套件、模型或容量已通過。
+
+```bash
+python3 -B /home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-42-139-137/.tmp/jp42/run.py 07-model-runtime-resources remote /home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-42-139-137/.tmp/jp42/native-model-preflight.py
+```
+
+只有 07 exit 0 且 `MODEL_RUNTIME_RESOURCES_PASS`，下一步才能執行 08。08 已備為 `.tmp/jp42/native-drive-readonly-preflight.py`，只讀 Apps schema、逐字稿快取 folder metadata／完整 listing、重名與 EP71／EP72 現存檔案 raw SHA；不呼叫任何 model turn、不寫 Drive。真 create→update→raw 測試仍保留在批准後、啟 timer 前的正式 gate，不以這份唯讀檢查代證。
+
+```bash
+python3 -B /home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-42-139-137/.tmp/jp42/run.py 08-drive-readonly-preflight remote /home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-42-139-137/.tmp/jp42/native-drive-readonly-preflight.py
+```
