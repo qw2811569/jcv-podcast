@@ -1,0 +1,152 @@
+[
+  {
+    "path": "podcast/ep60/published-calls.json",
+    "git_commit": "356851d9ddd450a6441b2e594fdb2dd3b7ce3846",
+    "sha256": "4dd904fc336672fb75251b885034941b04d9890d43edaba2b72e964cf86566f9",
+    "bytes": 9465,
+    "fields": [
+      "episode",
+      "issued_at",
+      "card_source",
+      "card_html_sha256",
+      "forecast_role_policy",
+      "scoring_basis",
+      "benchmark",
+      "window",
+      "reveal_episode",
+      "published_at",
+      "published_urls",
+      "published_versions",
+      "assets",
+      "calls",
+      "disclosure",
+      "finalization_gap"
+    ],
+    "temporal_fields": {
+      "issued_at": null,
+      "published_at": null,
+      "finalization_gap": {
+        "acceptance_path": "ep60/finalization-gap-acceptance.json",
+        "acceptance_sha256": "3eecc67ae014e8c73a259e65e9b33d25cffcecf1e958d9e38ca6da01b5c35731",
+        "note": "VM 沙箱 final pass 未完成（10/02 公司基本資料已無法重抓；T86 10/5 重抓與 10/2 bytes 不同使 selected-prefix 快照不符）。名單取 ep60/biaotai-scan.json（＝selection-first-pass.json，10/03 00:11 以 10/02 官方資料產生）。"
+      }
+    }
+  },
+  {
+    "path": "podcast/ep60/forecast-contracts.json",
+    "git_commit": "356851d9ddd450a6441b2e594fdb2dd3b7ce3846",
+    "sha256": "6b1c2cc96f3d11fc685026a4966f75526fddc6bd85655e880c8b0a0ba9be7fb4",
+    "bytes": 5340,
+    "fields": [
+      "schema_version",
+      "episode",
+      "parent_population",
+      "note",
+      "reveal_profile_source",
+      "reveal_population_source",
+      "window",
+      "benchmark",
+      "evaluation_order",
+      "large_hit_rule",
+      "profile_snapshots",
+      "profile_snapshot_sources",
+      "selection_policy",
+      "post_result_adjudication",
+      "contracts",
+      "reveal_episode",
+      "reveal_episode_note",
+      "issued_at"
+    ],
+    "temporal_fields": {
+      "schema_version": "forecast-contracts-v2",
+      "issued_at": "2026-10-09T09:03:15.589Z"
+    }
+  },
+  {
+    "path": "podcast/ep60/forecast-contracts.json",
+    "git_commit": "b5d355084e53d0a170ff56105cf106cee89c3161",
+    "sha256": "2b55c96fee3083ef6b038c7c6cec7f0a4df1fea140c07e0e84df17dfe66988d5",
+    "bytes": 1136,
+    "fields": [
+      "schema_version",
+      "episode",
+      "note",
+      "window",
+      "contracts",
+      "issued_at"
+    ],
+    "temporal_fields": {
+      "schema_version": "forecast-contracts-v2",
+      "issued_at": "2026-10-09T09:03:15.589Z"
+    }
+  },
+  {
+    "path": "podcast/ep60/frozen-calls.json",
+    "git_commit": "356851d9ddd450a6441b2e594fdb2dd3b7ce3846",
+    "sha256": "cdd844dc923a753962f3d5078906b19c08d410cfb65aef77349c6b1d557309c2",
+    "bytes": 6323,
+    "fields": [
+      "episode",
+      "status",
+      "note",
+      "q1_research_issuance",
+      "hybrid_selection_authority",
+      "roster_source",
+      "calls",
+      "issued"
+    ],
+    "temporal_fields": {
+      "status": "FROZEN — 已由本人發卡；2026-10-09 依已發卡補登記"
+    }
+  },
+  {
+    "path": "podcast/ep60/frozen-calls.json",
+    "git_commit": "b5d355084e53d0a170ff56105cf106cee89c3161",
+    "sha256": "d7fd8bcf94da857a74dca575f0aa064ecb954676d012df84fc051fb3251b3672",
+    "bytes": 6279,
+    "fields": [
+      "episode",
+      "status",
+      "note",
+      "q1_research_issuance",
+      "hybrid_selection_authority",
+      "roster_source",
+      "calls",
+      "issued"
+    ],
+    "temporal_fields": {
+      "status": "FROZEN — 已由本人發卡；2026-10-09 依已發卡補登記"
+    }
+  },
+  {
+    "path": "podcast/ep60/production-run-receipt.json",
+    "git_commit": "356851d9ddd450a6441b2e594fdb2dd3b7ce3846",
+    "sha256": "a2dcb7e9d71e8c51e2239ab529b998dcddc43fe989e7008f84efe0ae5a5a68d1",
+    "bytes": 3272,
+    "fields": [
+      "schema_version",
+      "episode",
+      "slot_type",
+      "started_at",
+      "completed_at",
+      "node",
+      "runner",
+      "contract",
+      "disposition",
+      "requested_lane",
+      "recording_data_status",
+      "release_data_status",
+      "ran",
+      "failures",
+      "artifacts"
+    ],
+    "temporal_fields": {
+      "schema_version": "production-run-receipt/v2",
+      "started_at": "2026-10-02T17:57:02.298Z",
+      "completed_at": "2026-10-02T17:57:04.032Z",
+      "disposition": "BLOCKED",
+      "recording_data_status": "INCOMPLETE",
+      "release_data_status": "BLOCKED"
+    }
+  }
+]

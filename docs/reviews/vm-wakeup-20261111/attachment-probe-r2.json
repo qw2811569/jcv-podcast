@@ -1,0 +1,13 @@
+{
+  "codex_version": "0.167.1",
+  "method": "thread/attachment/add",
+  "thread_ephemeral": true,
+  "attachmentType": "file",
+  "payload": {
+    "path": "test markdown file",
+    "mime_type": "text/markdown"
+  },
+  "result": "RPC_ERROR_CODE_-32602",
+  "file_reference_produced": false,
+  "limitation": "Ephemeral probe failure alone does not prove all attachment uses impossible; full 106-method schema has no upload RPC, and attachment response defines persisted arbitrary payload, not a file reference."
+}

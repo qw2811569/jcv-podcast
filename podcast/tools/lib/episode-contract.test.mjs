@@ -407,3 +407,14 @@ test('dynamic planned placeholder 必須 exact；materialized object 留給 down
   }
   assert.doesNotThrow(() => assertManifestMatchesContract(materialized, contract))
 })
+
+test('fixed units accept per-unit positive minimum length and reject invalid thresholds', t => {
+  const unit = { id: 'holdings', label: '持倉', heading_any_of: ['持倉'], paragraph_all_of: [], min_body_length: 4 }
+  const root = makeRoot(t, { type: fixtureType({ fixed_units: [unit] }) })
+  assert.doesNotThrow(() => loadEpisodeContract({ podcastDir: root, episodeArg: 'ep44' }))
+  for (const value of [0, -1, 1.5, '4', true, null]) {
+    fs.writeFileSync(path.join(root, 'tools/episode-types.json'), JSON.stringify({ schema_version: 1,
+      types: { fri: fixtureType({ fixed_units: [{ ...unit, min_body_length: value }] }) } }))
+    assert.throws(() => loadEpisodeContract({ podcastDir: root, episodeArg: 'ep44' }), /min_body_length/u)
+  }
+})

@@ -2,6 +2,7 @@
 """Prepare committed mirror closure and unit candidates; never install or activate."""
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -10,12 +11,18 @@ import subprocess
 FILES = ('podcast/tools/lib/workspace_roots.py','podcast/tools/blocked-data-mirror.py','podcast/tools/blocked-data-calendar.mjs',
          'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py',
          'podcast/tools/lib/research-mainline-strategy.mjs','podcast/tools/lib/editorial-intake.mjs',
-         'podcast/tools/lib/market-closure.mjs','deploy/briefs/podcast-blocked-data-upload.md',
+         'podcast/tools/lib/market-closure.mjs','podcast/tools/lib/workspace-roots.mjs','deploy/briefs/podcast-blocked-data-upload.md',
          'deploy/systemd-user/jcv-podcast-blocked-data-mirror.service',
          'deploy/systemd-user/jcv-podcast-blocked-data-mirror.timer')
 
 
-def prepare(repository, commit, releases, unit_output):
+def prepare(repository, commit, releases, unit_output, content_root, feed_runs_root):
+    if not content_root.is_absolute() or not feed_runs_root.is_absolute():raise ValueError('ABSOLUTE_CONTENT_AND_FEED_ROOT_REQUIRED')
+    content_root=content_root.resolve();feed_runs_root=feed_runs_root.resolve()
+    spec=importlib.util.spec_from_file_location('mirror_prepare_source',repository/'podcast/tools/blocked-data-mirror.py')
+    mirror=importlib.util.module_from_spec(spec);spec.loader.exec_module(mirror)
+    workspace=mirror.workspace_paths(repository/'podcast')['launcher'].parents[1]
+    if not (workspace/'scripts/launch-codex.sh').is_file():raise ValueError('WORKSPACE_LAUNCHER_MISSING')
     if not re.fullmatch(r'[a-f0-9]{40}',commit):raise ValueError('EXACT_COMMIT_REQUIRED')
     def git(*args):return subprocess.check_output(['git','-C',str(repository),*args])
     if git('rev-parse',commit+'^{commit}').decode().strip()!=commit:raise ValueError('INVALID_COMMIT')
@@ -35,19 +42,23 @@ def prepare(repository, commit, releases, unit_output):
             with p.open('xb') as out:out.write(raw)
             p.chmod(0o444)
     unit_output.mkdir(parents=True,exist_ok=True)
+    def quote(value):
+        return '"'+str(value).replace('\\','\\\\').replace('"','\\"').replace('%','%%').replace('$','$$')+'"'
     for suffix in ('service','timer'):
         name='jcv-podcast-blocked-data-mirror.'+suffix
-        raw=blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination.resolve()))
+        raw=blobs['deploy/systemd-user/'+name].decode().replace('@SOURCE_ROOT@',str(destination.resolve())).replace('@CONTENT_ROOT@',quote(content_root)).replace('@WORKSPACE_ROOT@',quote('PODCAST_WORKSPACE_ROOT='+str(workspace))).replace('@FEED_RUNS_ROOT@',quote(feed_runs_root))
         with (unit_output/name).open('x') as out:out.write(raw)
-    return {'status':'PREPARED_ONLY','source_root':str(destination),'files':len(FILES),'activated':False,'unit_output':str(unit_output)}
+    return {'status':'PREPARED_ONLY','source_root':str(destination),'files':len(FILES),'activated':False,'unit_output':str(unit_output),'content_root':str(content_root),'workspace_root':str(workspace),'feed_runs_root':str(feed_runs_root),'episode_resolution':'latest natural feed snapshot and packet per run'}
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--repository',type=Path,required=True);p.add_argument('--commit',required=True)
     p.add_argument('--releases-root',type=Path,default=Path.home()/'.local/share/jcv-podcast/blocked-data-mirror/releases')
+    p.add_argument('--feed-runs-root',type=Path,required=True)
+    p.add_argument('--content-root',type=Path,required=True,help='Current host episode content, never the source pin')
     p.add_argument('--unit-output',type=Path,required=True)
-    a=p.parse_args();print(json.dumps(prepare(a.repository,a.commit,a.releases_root,a.unit_output)))
+    a=p.parse_args();print(json.dumps(prepare(a.repository,a.commit,a.releases_root,a.unit_output,a.content_root,a.feed_runs_root)))
 
 
 if __name__=='__main__':main()

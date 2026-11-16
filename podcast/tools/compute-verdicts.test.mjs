@@ -12,6 +12,7 @@ const podcastDir = path.resolve(toolsDir, '..')
 
 const fixtureFiles = [
   'tools/compute-verdicts.mjs',
+  'tools/lib/historical-verdict-rulers.mjs',
   'tools/init-reveal-adjudication.mjs',
   'tools/lib/friday-copy-amendment.mjs',
   'tools/lib/friday-release-markers.mjs',

@@ -1,0 +1,492 @@
+[Artifact d236657f-ea42-4db2-bab9-b0d51b073935 (version 1793119748-9971) — owned by you, private (from the page's Share menu the user's plan and organization allow: anyone with the link — a public link can still be unavailable for what this page uses; the menu says why; email invites to people outside the organization are available); raw HTML follows]
+[Stored for the live version, as the artifact service holds it: no contract pin · no runtime capabilities declared.]
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>韭菜之聲｜人機協作架構比較</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 一欄閱讀流；架構圖區在寬螢幕兩欄並排、手機上下堆疊，節點詳情固定在圖下方 */
+:root{
+  --paper:#F4F7F1; --card:#FFFFFF; --ink:#1D261F; --muted:#56635A; --line:#D3DBD0; --soft:#E8EEE5;
+  --leek:#3B7A33; --leek-soft:#E1EEDC;
+  --me:#C0453A; --ai:#2C69B0; --code:#5A5888; --mem:#8A6A3F;
+  --warn:#9A5B12; --warn-soft:#FBF0DD;
+  --f-display:"LXGW WenKai TC","Noto Serif TC","Songti TC",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#131813; --card:#1A211B; --ink:#E5ECE3; --muted:#A0ACA2; --line:#2E382F; --soft:#222B23;
+  --leek:#8DC67E; --leek-soft:#22331F;
+  --me:#EE8378; --ai:#77A9EC; --code:#A9A7DC; --mem:#CDA673;
+  --warn:#E5B062; --warn-soft:#2F2615; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#131813; --card:#1A211B; --ink:#E5ECE3; --muted:#A0ACA2; --line:#2E382F; --soft:#222B23;
+  --leek:#8DC67E; --leek-soft:#22331F;
+  --me:#EE8378; --ai:#77A9EC; --code:#A9A7DC; --mem:#CDA673;
+  --warn:#E5B062; --warn-soft:#2F2615; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:40px}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;text-wrap:balance;margin:0;line-height:1.3}
+h1{font-size:clamp(1.9rem,4.5vw,2.8rem)}
+h2{font-size:clamp(1.35rem,2.6vw,1.7rem)}
+h3{font-size:1.15rem}
+p{margin:0}
+.lede{max-width:62ch;color:var(--muted);font-size:1.05rem}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;color:var(--leek);text-transform:uppercase}
+header{display:grid;gap:14px}
+.status-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.pill.warn{border-color:transparent;background:var(--warn-soft);color:var(--warn)}
+.formula{font-family:var(--f-display);font-size:clamp(1.05rem,2.2vw,1.3rem);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.formula .arrow{color:var(--muted)}
+
+/* role markers */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.9rem}
+.role{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mk{width:11px;height:11px;flex:none;display:inline-block}
+.mk.me{background:var(--me);border-radius:50%}
+.mk.ai{background:var(--ai);transform:rotate(45deg) scale(.85)}
+.mk.code{background:var(--code);border-radius:2px}
+.mk.mem{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:11px solid var(--mem);background:none}
+
+/* view switch */
+.toolbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:.92rem;border:0;background:none;color:var(--muted);padding:7px 14px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--leek);color:var(--paper);font-weight:500}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--leek);outline-offset:2px}
+
+/* diagrams */
+.diagrams{display:grid;gap:24px;grid-template-columns:1fr}
+.diagrams.both{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.flow{display:grid;gap:12px;align-content:start;min-width:0}
+.flow-head{display:grid;gap:6px}
+.flow-head .tag{font-size:.85rem;color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.steps li{position:relative;padding-bottom:14px}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:23px;bottom:0;height:14px;border-left:2px solid var(--line)}
+.node{width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.node:hover{border-color:var(--muted)}
+.node[aria-current="true"]{border-color:var(--leek);box-shadow:0 0 0 2px var(--leek-soft)}
+.node.sim{box-shadow:0 0 0 3px var(--leek)}
+.node .num{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);width:22px;padding-top:2px}
+.node .t{font-weight:700;font-size:1.02rem;line-height:1.4}
+.node .s{grid-column:2;font-size:.86rem;color:var(--muted);line-height:1.5}
+.node .roles{grid-column:3;grid-row:1/span 2;display:flex;gap:6px;align-items:center;padding-top:5px}
+.badge{font-size:.72rem;font-weight:500;padding:1px 7px;border-radius:5px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.badge.new{background:var(--leek-soft);color:var(--leek)}
+.badge.keep{background:var(--soft);color:var(--muted)}
+.loop{font-size:.85rem;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:8px 12px}
+.callout{font-size:.88rem;background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted);background:var(--card)}
+.chips-note{font-size:.82rem;color:var(--muted)}
+
+/* detail panel */
+.detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:14px}
+.detail-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.detail-top .from{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 20px;margin:0}
+.kv div{min-width:0}
+.kv dt{font-size:.78rem;letter-spacing:.06em;color:var(--muted)}
+.kv dd{margin:2px 0 0}
+.detail .note{font-size:.92rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+
+/* sim */
+.sim-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:14px}
+.sim-label{font-size:.8rem;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:2px 8px;justify-self:start}
+.sim-input{font-family:var(--f-display);font-size:1.05rem;border-left:3px solid var(--me);padding-left:12px}
+.sim-step{display:grid;gap:4px;min-height:5.5em}
+.sim-step .who{font-size:.85rem;color:var(--muted);display:flex;gap:8px;align-items:center}
+.sim-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;font-size:.92rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 14px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:default}
+.sim-count{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+
+/* table + details */
+details{background:var(--card);border:1px solid var(--line);border-radius:12px}
+summary{cursor:pointer;padding:14px 20px;font-weight:700;font-family:var(--f-display);font-size:1.12rem;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"展開";font-family:var(--f-body);font-weight:400;font-size:.85rem;color:var(--muted)}
+details[open] summary::after{content:"收合"}
+.dbody{padding:0 20px 20px;display:grid;gap:14px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid var(--line)}
+thead th{font-size:.78rem;letter-spacing:.06em;color:var(--muted);font-weight:500;border-top:0}
+tbody th{font-weight:700;white-space:nowrap}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.pc section{min-width:0;display:grid;gap:8px;align-content:start}
+.pc h3{font-size:1.02rem}
+.pc ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.pc .plus li::marker{content:"＋ ";color:var(--leek)}
+.pc .minus li::marker{content:"－ ";color:var(--warn)}
+.fine{font-size:.85rem;color:var(--muted)}
+
+/* rollout */
+.rollout{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;counter-reset:r}
+.rollout li{counter-increment:r;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px;align-content:start}
+.rollout li::before{content:"第 " counter(r) " 步";font-family:var(--f-mono);font-size:.75rem;color:var(--leek)}
+.rollout li.now{border-color:var(--leek)}
+.rollout b{font-size:1rem}
+.rollout span{font-size:.88rem;color:var(--muted)}
+.metrics{width:100%;min-width:560px}
+.metrics td.unk{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.lines div{border-radius:10px;padding:12px 14px;font-size:.92rem}
+.lines .ok{background:var(--leek-soft)}
+.lines .stop{background:var(--warn-soft)}
+.lines b{display:block;margin-bottom:2px}
+
+.bounds{margin:0;padding-left:1.2em;display:grid;gap:8px;max-width:75ch}
+section.block{display:grid;gap:16px}
+footer{font-size:.85rem;color:var(--muted)}
+code{font-family:var(--f-mono);font-size:.85em;background:var(--soft);padding:1px 5px;border-radius:4px;word-break:break-all}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">韭菜之聲・人機協作</p>
+    <h1>人機協作架構比較</h1>
+    <p class="lede">左邊是現在的流程，右邊是三方建議的小型旁路。新架構只在現有流程旁邊加一層「理解、分類視圖與知識回用」，主筆、驗收、原件與交付都照舊。</p>
+    <div class="formula" aria-label="新架構分工">
+      <span class="role"><i class="mk me"></i>本人定重要方向</span><span class="arrow">→</span>
+      <span class="role"><i class="mk ai"></i>AI 理解與找反證</span><span class="arrow">→</span>
+      <span class="role"><i class="mk code"></i>程式按規則處理</span><span class="arrow">→</span>
+      <span class="role"><i class="mk mem"></i>原件保存記憶</span>
+    </div>
+    <div class="status-row">
+      <span class="pill">三方方向已收斂</span>
+      <span class="pill warn">本人已同意新框架</span>
+      <span class="pill warn">新 MVP 尚未試行</span>
+      <span class="pill warn">桌面原生完整流程仍在整合驗收</span>
+    </div>
+  </header>
+
+  <section class="block" aria-labelledby="h-arch">
+    <div class="toolbar">
+      <h2 id="h-arch">兩種架構</h2>
+      <div class="seg" role="group" aria-label="切換檢視">
+        <button type="button" id="v-a" data-view="a" aria-pressed="false">原架構</button>
+        <button type="button" id="v-b" data-view="b" aria-pressed="false">新 MVP</button>
+        <button type="button" id="v-both" data-view="both" aria-pressed="true">並排比較</button>
+      </div>
+    </div>
+    <div class="legend" aria-label="角色標記">
+      <span class="role"><i class="mk me"></i>本人</span>
+      <span class="role"><i class="mk ai"></i>AI（Codex／Claude／Pi）</span>
+      <span class="role"><i class="mk code"></i>程式</span>
+      <span class="role"><i class="mk mem"></i>原件記憶</span>
+      <span class="fine">點任一節點看誰做、輸入、輸出、要不要本人介入。</span>
+    </div>
+
+    <div class="diagrams both" id="diagrams">
+      <div class="flow" id="flow-a">
+        <div class="flow-head">
+          <h3>A．目前原流程</h3>
+          <p class="tag">已有分工與原件，知識要回用時靠明確讀回。這是現有設計與實碼的流程，不代表每一段今天都已接通。</p>
+        </div>
+        <ol class="steps" id="steps-a"></ol>
+        <p class="loop">↺ 下一集：Agent 要自己找回研究、review、教訓與裁示，核版本後再判斷要不要用。</p>
+        <p class="callout">桌面原生完整流程仍在整合驗收。</p>
+        <div class="chips" aria-label="可沿用的現有能力">
+          <span class="chip">成品 inbox</span><span class="chip">editorial-intake</span><span class="chip">shared-research</span><span class="chip">review／error-ledger／owner-rulings</span>
+        </div>
+        <p class="chips-note">這些能力已經在，所以 A 有記憶。但目前沒有全庫語意檢索；文件存在不等於找得回來。</p>
+      </div>
+
+      <div class="flow" id="flow-b">
+        <div class="flow-head">
+          <h3>B．建議最小新架構</h3>
+          <p class="tag">在現有流程旁加一層理解、分類視圖與知識回用。不建 Vault、不上向量資料庫、不搬全部歷史。</p>
+        </div>
+        <ol class="steps" id="steps-b"></ol>
+        <p class="loop">↺ 回饋：這集學到的東西回到 AI 理解層，下次找舊主張和反證時用得到。</p>
+        <p class="callout">尚未試行。首輪「語意檢索」是 AI 擴展問題、搜現有文字與 metadata、再回讀原件排序，不是已建好的全庫語意搜尋。</p>
+      </div>
+    </div>
+
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-sim">
+    <h2 id="h-sim">看一則素材怎麼走</h2>
+    <div class="sim-box">
+      <span class="sim-label">流程示意、非真製稿。示例公司與內容是虛構的。</span>
+      <p class="sim-input">本人在對話裡丟一句：「示例公司說新產品已經送樣，這是不是我們之前講過的那條線？」附一個新聞連結。</p>
+      <div class="seg" role="group" aria-label="選擇用哪個架構走">
+        <button type="button" id="s-a" data-sim="a" aria-pressed="false">用原架構走</button>
+        <button type="button" id="s-b" data-sim="b" aria-pressed="true">用新 MVP 走</button>
+      </div>
+      <div class="sim-step" id="sim-step" aria-live="polite"></div>
+      <div class="sim-nav">
+        <button type="button" class="btn" id="sim-prev">上一步</button>
+        <button type="button" class="btn" id="sim-next">下一步</button>
+        <span class="sim-count" id="sim-count"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-diff">
+    <h2 id="h-diff">差異與優缺點</h2>
+    <details open>
+      <summary>差異表</summary>
+      <div class="dbody">
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>面向</th><th>目前</th><th>建議 MVP</th><th>好處與代價</th></tr></thead>
+            <tbody>
+              <tr><th>本人輸入</th><td>既有對話與原料線，由 Agent 整合</td><td>同一個入口，多一個邏輯收件視圖</td><td>可能少交代幾次；要先證明通道接得通、讀得到</td></tr>
+              <tr><th>AI 工作</th><td>找料、研究、寫稿、反證</td><td>多做可追溯的摘要、關聯、待查建議</td><td>前後集比較接得上；也可能配錯或漏掉反例</td></tr>
+              <tr><th>程式工作</th><td>來源、checker、受控採用、交付</td><td>多一個按固定規則產生的分類檢視</td><td>例行事變少；要多維護 metadata</td></tr>
+              <tr><th>決策權</th><td>重要停止點由本人定</td><td>權責不變，普通不確定先由三方處理</td><td>不增加逐筆批准；要防 AI 偷偷升權</td></tr>
+              <tr><th>知識回用</th><td>原件分散，要明確讀回</td><td>一頁有來源的素材與歷史關聯</td><td>比較容易找回；摘要不能取代原文</td></tr>
+              <tr><th>原件與版本</th><td>已保存、可追溯</td><td>原件保留，AI 產生的另外存</td><td>延續現有強項；版本更新要守住</td></tr>
+              <tr><th>開發與導入</th><td>桌面原生仍在整合</td><td>先拿 10–20 則做離線旁路</td><td>很快看得出成本；目前還沒有效益實證</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+    <details>
+      <summary>優缺點</summary>
+      <div class="dbody pc">
+        <section>
+          <h3>A．目前原流程</h3>
+          <ul class="plus">
+            <li>研究與寫稿權責清楚</li>
+            <li>原件、版本、來源都追得到</li>
+            <li>錄音與發布分開記帳</li>
+            <li>可以直接沿用既有工具</li>
+          </ul>
+          <ul class="minus">
+            <li>素材與歷史脈絡入口分散</li>
+            <li>關聯和反證靠每次自己搜尋、自己整合</li>
+            <li>容易重讀，或重複向 AI 交代</li>
+            <li>桌面完整整合還沒完成</li>
+          </ul>
+        </section>
+        <section>
+          <h3>B．建議 MVP</h3>
+          <ul class="plus">
+            <li>可能少找料、少重問</li>
+            <li>比較容易找回舊主張與反證</li>
+            <li>本人的注意力留給重要取捨</li>
+          </ul>
+          <ul class="minus">
+            <li>要維護 AI metadata 和來源連結</li>
+            <li>摘要可能過期或配錯</li>
+            <li>要另外檢查關鍵反證有沒有漏</li>
+          </ul>
+          <p class="fine">B 的好處都還是預期，要試行後才知道。如果試行反而讓本人多整理、多搬檔，或出現錯引，就先停止擴充。</p>
+        </section>
+      </div>
+    </details>
+  </section>
+
+  <section class="block" aria-labelledby="h-roll">
+    <h2 id="h-roll">導入順序</h2>
+    <p class="lede">主要目標只有一個：先證明有沒有讓本人少做事。</p>
+    <ol class="rollout">
+      <li class="now"><b>沿原工程交付</b><span>桌面原生交付照原工單繼續，這個概念不變成它的前置。</span></li>
+      <li><b>10–20 則離線旁路</b><span>已封定 12 則 EP66／EP64 真素材與 34 處原句／日期引用；分類與檢索工具正在施工，尚未試行通過。</span></li>
+      <li><b>量少了哪些操作</b><span>試行前先封定素材集合、已知反例和量法，只記實際事件。</span></li>
+      <li><b>有證據才擴充</b><span>沒有可比較的成本數據，就不擴到全部歷史，也不加索引系統。</span></li>
+    </ol>
+    <details>
+      <summary>要量什麼</summary>
+      <div class="dbody">
+        <div class="tablewrap">
+          <table class="metrics">
+            <thead><tr><th>指標</th><th>怎麼看</th><th>目前</th></tr></thead>
+            <tbody>
+              <tr><th>實際人工步驟</th><td>本人和 Agent 的操作、重複抄貼次數</td><td class="unk">未量測</td></tr>
+              <tr><th>找料時間</th><td>實際計時，不填推估分鐘</td><td class="unk">未量測，無舊基準</td></tr>
+              <tr><th>重問次數</th><td>同一件事要再交代幾次</td><td class="unk">未量測</td></tr>
+              <tr><th>引用正確性</th><td>來源身份與引用原句是否對得上</td><td class="unk">未量測</td></tr>
+              <tr><th>漏掉的反證</th><td>試行前封定的已知反例找回幾則</td><td class="unk">未量測</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="lines">
+          <div class="ok"><b>算成功</b>至少一項可比較的人工負擔下降，其他人工步驟沒增加，關鍵反證找得回來，錯引為 0。沒有舊基準就只報觀察，不說省了多少時間。</div>
+          <div class="stop"><b>先停下</b>出現引用錯誤、把候選升成正式規則，或讓本人多填表、多搬檔、多逐則批准。</div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="block" aria-labelledby="h-bound">
+    <h2 id="h-bound">不管用哪個架構都要守的界線</h2>
+    <ul class="bounds">
+      <li>只拿到網址或摘要時，寫明實際取得範圍，不當成讀過全文。SHA 只能由程式對實際 bytes 計算，不讓模型填。</li>
+      <li>已確認的矛盾要附原件短句、日期和 anchor。模型自己聯想到的，另列「待查關聯」。</li>
+      <li>事後證據可以檢驗舊主張，但舊主張日期和驗證消息日期分開記，不能倒過來說當時已經知道。</li>
+      <li>草稿、實際口播、已發布、研究假設、事後結果分開記。投資事實不由 AI 補。</li>
+      <li>不把全部逐字稿、持倉或任意文字灌進跨產品 prompt，這條照 shared-research 原規則不變。</li>
+      <li>EP66 樣本試行不代表 EP66 整集已在原生或正式流程中結案。</li>
+    </ul>
+  </section>
+
+  <details>
+    <summary>依據與狀態</summary>
+    <div class="dbody">
+      <p><b>狀態：</b>Root、原 Claude、原 Pi 的設計修正已折入；本人已同意新框架。現正製作 12 則真素材的最小試行，尚未試行通過，也未改排程、正式寫入或長期規則。MVP 估計 4–6 小時，完整桌面製稿仍待工程與原生驗收；估時不是完成證明。</p>
+      <p><b>Root 讀過的來源：</b><code>podcast/cowork-workflow.md</code>、<code>podcast/editorial-method.md</code>、<code>podcast/tools/run-podcast-inbox-job.mjs</code>、<code>podcast/tools/lib/editorial-intake.mjs</code>、<code>podcast/tools/lib/shared-research.mjs</code>；另引用 <code>podcast/review/error-ledger.jsonl</code>、<code>podcast/decisions/owner-rulings.jsonl</code>。</p>
+      <p><b>三方討論原件：</b><code>desktop-ready/triad/human-ai-mvp-discussion/observation-001.json</code>、<code>desktop-ready/triad/human-ai-mvp-clarification/observation-001.json</code>，以及原 Pi 的 ADOPT_MODS 報告 <code>…/human-ai-mvp-discussion/report.md</code>。</p>
+      <p class="fine">這一頁由原 Claude 依 Root 提供的工單與討論稿整理成網頁。製作時沒有重讀上列原始檔，也沒有執行任何程式。頁面裡的示例素材是虛構的。</p>
+    </div>
+  </details>
+
+  <footer>韭菜之聲・人機協作架構比較・本頁只供本人閱讀與討論，不是正式制度文件。</footer>
+</div>
+
+<script>
+(function(){
+  var ROLE = {me:'本人', ai:'AI', code:'程式', mem:'原件記憶'};
+  var A = [
+    {id:'a1', t:'收原料', s:'市場、事件、研究原料', r:['code'],
+     who:'程式（editorial-intake、shared-research）', inp:'既定來源的市場、事件、研究原料', out:'原件，附來源與日期收據', hum:'不需要',
+     note:'只收市場與事件原件；任意筆記不會從這裡進來。'},
+    {id:'a2', t:'規劃與研究', s:'Codex＋Claude', r:['ai'],
+     who:'Codex 與 Claude', inp:'已保存的原件，加上前集 review 和教訓（要自己去找）', out:'主題、研究、反證、採用主張', hum:'只有重大未解事項才問本人',
+     note:'找舊主張和反證，靠每次明確搜尋和整合。'},
+    {id:'a3', t:'主筆製稿', s:'原主筆 Claude，一次一份稿', r:['ai'],
+     who:'原主筆 Claude', inp:'已驗過的 brief', out:'研究包、廣播稿、標題敘述、自審', hum:'例行製稿不用逐集批准；重大取捨依原停止點',
+     note:'同一時間只做一份製稿工作。'},
+    {id:'a4', t:'驗收與交付', s:'checker、互審、受控採用', r:['ai','code','me'],
+     who:'程式驗收；Code／主筆互審與受控採用；本人錄音及發布裁定', inp:'候選稿件', out:'Notion 稿、圖卡、錄音、公開發布，各自分開完成', hum:'重大裁定、錄音與發布依原授權；不新增逐集選稿批准',
+     note:'桌面原生完整流程仍在整合驗收。'},
+    {id:'a5', t:'保存與下集讀回', s:'review、error-ledger、owner-rulings', r:['mem','ai'],
+     who:'原件保存；下集由 Agent 讀回', inp:'本集研究資料、逐集 review、教訓、本人裁示', out:'可追溯的歷史紀錄', hum:'本人的裁示也記在這裡',
+     note:'下一集要由 Agent 明確找回、核版本、判斷要不要用。入口分散。'}
+  ];
+  var B = [
+    {id:'b1', t:'一個收件入口', s:'照舊在對話裡丟素材', r:['me','mem'], tag:'新視圖',
+     who:'本人丟素材；程式保存原件', inp:'想法、連結、語音、零碎素材', out:'原件與來源身份，列進一份邏輯收件清單', hum:'只丟素材。不填表、不分類、不搬檔',
+     note:'底層各原件照舊分開保存，不塞進研究稿成品 envelope。原生入口要等原工程驗收才算接通。'},
+    {id:'b2', t:'AI 理解', s:'摘要、關聯、矛盾', r:['ai'], tag:'新增',
+     who:'AI', inp:'收件清單裡的原件', out:'摘要、用途、相關舊主張、矛盾或過期假設、真正待決定事項', hum:'不需要',
+     note:'AI 產生的資料和原件分開存，標「AI 建議／未採」。只有網址時寫明「只有連結，未讀全文」。'},
+    {id:'b3', t:'確定性 Router', s:'按固定規則分類', r:['code'], tag:'新增',
+     who:'程式', inp:'原件與 AI 建議', out:'分類檢視與待辦', hum:'不需要；普通不確定先由三方處理',
+     note:'首輪不搬原件、不自動採用、不改正式規則。AI 的信心分數不等於事實、授權或長期價值。'},
+    {id:'b4', t:'一頁研究視圖', s:'給本人看的一頁', r:['ai','code','me'], tag:'新增',
+     who:'AI 與程式產生；本人閱讀', inp:'分類檢視、舊主張、反證', out:'可用素材、舊主張與反證、本集候選建議、真正待裁定事項', hum:'只看真正待裁定的事',
+     note:'每一點都能點回原件。已確認的矛盾附原件短句、日期、anchor；模型聯想另列「待查關聯」。'},
+    {id:'b5', t:'回原製作流程', s:'research、review、thesis、checker', r:['ai','code','me'], tag:'沿用',
+     who:'原主筆與 Codex、Claude、Pi 照原分工；程式驗收', inp:'一頁視圖裡的候選建議', out:'照原流程產出的稿件與交付', hum:'重要決策由本人；不新增逐筆批准',
+     note:'候選建議不會直接寫進 brief 或正式原件。'},
+    {id:'b6', t:'回饋再利用', s:'error-ledger、review', r:['mem','ai'], tag:'沿用',
+     who:'AI 提出；原件保存', inp:'這集學到什麼、證據、反例', out:'教訓紀錄與下次驗證點', hum:'新的長期方法由本人裁定',
+     note:'模型同意不會讓一條方法升格。'}
+  ];
+  var ALL = {}; A.concat(B).forEach(function(n){ ALL[n.id]=n; });
+
+  var SIM = {
+    a:[
+      {n:'a2', who:['ai'], txt:'這則留在對話裡。要等 Codex 或 Claude 規劃本集時記得它，它才會進研究。'},
+      {n:'a2', who:['ai'], txt:'「之前講過的那條線」要 AI 自己去翻前集 review 和 shared-research。找不找得到，看當下的搜尋詞。'},
+      {n:'a3', who:['ai'], txt:'找到後，主筆判斷送樣不等於接單，寫進稿裡。連結只讀到摘要時要註明。'},
+      {n:'a4', who:['ai','code','me'], txt:'checker、Code／主筆互審與受控採用；本人依原授權處理重大裁定、錄音與發布。'},
+      {n:'a5', who:['mem'], txt:'本集 review 記下來。下一集如果又提到，要再明確讀回一次。'}
+    ],
+    b:[
+      {n:'b1', who:['me','mem'], txt:'本人照樣在對話丟出，不用分類。原件和連結保存下來，標「只有連結，未讀全文」。'},
+      {n:'b2', who:['ai'], txt:'AI 寫摘要，找到前集的舊主張並附原句與日期，列出待查事項：送樣不等於接單。全部標「AI 建議／未採」。'},
+      {n:'b3', who:['code'], txt:'程式核來源讀不讀得到、日期、有沒有重複，放進「本集候選素材」，待辦多一條「讀連結全文」。原件不搬。'},
+      {n:'b4', who:['me'], txt:'本人看到一頁：舊主張（舊日期）、新消息（新日期，標事後驗證）、真正待裁定事項。普通事項不用本人處理。'},
+      {n:'b5', who:['ai','code'], txt:'要用進稿，照原本的研究、互審、checker 走受控採用。'},
+      {n:'b6', who:['ai','mem'], txt:'如果發現舊主張講得太早，記成 error-ledger 候選。要升格成方法，仍照原裁定流程。'}
+    ]
+  };
+
+  function marks(rs){ return rs.map(function(r){ return '<i class="mk '+r+'" title="'+ROLE[r]+'" aria-hidden="true"></i>'; }).join(''); }
+  function roleText(rs){ return rs.map(function(r){ return ROLE[r]; }).join('、'); }
+
+  function renderSteps(list, el){
+    el.innerHTML = list.map(function(n,i){
+      var badge = n.tag ? '<span class="badge '+(n.tag==='沿用'?'keep':'new')+'">'+n.tag+'</span>' : '';
+      return '<li><button type="button" class="node" id="node-'+n.id+'" data-id="'+n.id+'" aria-label="'+n.t+'，角色：'+roleText(n.r)+'">'+
+        '<span class="num">'+(i+1)+'</span><span class="t">'+n.t+badge+'</span>'+
+        '<span class="roles">'+marks(n.r)+'</span><span class="s">'+n.s+'</span></button></li>';
+    }).join('');
+  }
+  renderSteps(A, document.getElementById('steps-a'));
+  renderSteps(B, document.getElementById('steps-b'));
+
+  var current = 'b2';
+  var detail = document.getElementById('detail');
+  function select(id, fromUser){
+    current = id;
+    var n = ALL[id];
+    var arch = id.charAt(0)==='a' ? 'A．目前原流程' : 'B．建議 MVP';
+    detail.innerHTML =
+      '<div class="detail-top"><h3>'+n.t+'</h3><span class="from">'+arch+'・第 '+id.slice(1)+' 步</span>'+
+      '<span class="legend">'+n.r.map(function(r){return '<span class="role"><i class="mk '+r+'"></i>'+ROLE[r]+'</span>';}).join('')+'</span></div>'+
+      '<dl class="kv"><div><dt>誰做</dt><dd>'+n.who+'</dd></div><div><dt>輸入</dt><dd>'+n.inp+'</dd></div>'+
+      '<div><dt>輸出</dt><dd>'+n.out+'</dd></div><div><dt>要本人介入嗎</dt><dd>'+n.hum+'</dd></div></dl>'+
+      (n.note ? '<p class="note">'+n.note+'</p>' : '');
+    document.querySelectorAll('.node').forEach(function(b){ b.setAttribute('aria-current', b.dataset.id===id ? 'true' : 'false'); });
+    if(fromUser && window.matchMedia('(max-width: 900px)').matches){
+      try{ detail.scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto':'smooth'}); }catch(e){}
+    }
+  }
+  document.querySelectorAll('.node').forEach(function(b){ b.addEventListener('click', function(){ select(b.dataset.id, true); }); });
+
+  var view = 'both';
+  function setView(v){
+    view = v;
+    document.querySelectorAll('[data-view]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.view===v ? 'true':'false'); });
+    document.getElementById('flow-a').hidden = (v==='b');
+    document.getElementById('flow-b').hidden = (v==='a');
+    document.getElementById('diagrams').classList.toggle('both', v==='both');
+    if(v==='a' && current.charAt(0)!=='a') select('a1');
+    if(v==='b' && current.charAt(0)!=='b') select('b1');
+    try{ localStorage.setItem('jcv-arch-view', v); }catch(e){}
+  }
+  document.querySelectorAll('[data-view]').forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
+
+  var simArch = 'b', simIdx = 0;
+  var stepEl = document.getElementById('sim-step'), countEl = document.getElementById('sim-count');
+  var prev = document.getElementById('sim-prev'), next = document.getElementById('sim-next');
+  function drawSim(highlight){
+    var steps = SIM[simArch], st = steps[simIdx];
+    stepEl.innerHTML = '<span class="who">'+st.who.map(function(r){return '<span class="role"><i class="mk '+r+'"></i>'+ROLE[r]+'</span>';}).join('')+
+      '<span>・對應「'+ALL[st.n].t+'」</span></span><p>'+st.txt+'</p>';
+    countEl.textContent = (simIdx+1)+' / '+steps.length;
+    prev.disabled = simIdx===0; next.disabled = simIdx===steps.length-1;
+    document.querySelectorAll('.node.sim').forEach(function(b){ b.classList.remove('sim'); });
+    if(highlight){
+      var node = document.getElementById('node-'+st.n);
+      if(node) node.classList.add('sim');
+    }
+  }
+  function setSim(a){
+    simArch = a; simIdx = 0;
+    document.querySelectorAll('[data-sim]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.sim===a ? 'true':'false'); });
+    if(view!=='both' && view!==a) setView(a);
+    drawSim(true);
+  }
+  document.querySelectorAll('[data-sim]').forEach(function(b){ b.addEventListener('click', function(){ setSim(b.dataset.sim); }); });
+  prev.addEventListener('click', function(){ if(simIdx>0){ simIdx--; drawSim(true); } });
+  next.addEventListener('click', function(){ if(simIdx<SIM[simArch].length-1){ simIdx++; drawSim(true); } });
+
+  var saved = null;
+  try{ saved = localStorage.getItem('jcv-arch-view'); }catch(e){}
+  select('b2');
+  setView(saved==='a'||saved==='b'||saved==='both' ? saved : 'both');
+  drawSim(false);
+})();
+</script>
+
+</body></html>

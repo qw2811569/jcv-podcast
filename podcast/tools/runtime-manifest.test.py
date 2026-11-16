@@ -62,7 +62,7 @@ class RuntimeClosureTest(unittest.TestCase):
     def test_manifest_only_install_runs_every_lane_verify_only_and_writer_checks(self):
         result=closure.verify_manifest_install(ROOT)
         self.assertEqual(result['status'], 'PASS', result)
-        self.assertEqual(len(result['lanes']), 10)
+        self.assertEqual(set(result['lanes']), {'postclose','release','mainline-deadline','biaotai-preview','recording-preflight'})
         self.assertEqual(result['author'], 'SKIPPED')
         self.assertEqual(result['delivery'], 'SKIPPED')
         self.assertEqual(result['feed'], 'PASS')

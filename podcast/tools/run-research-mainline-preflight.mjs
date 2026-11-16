@@ -16,7 +16,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         episodeHint: result.episode ?? null })
       if (receipt.action !== 'ignored') console.log(JSON.stringify({ lane: 'mainline-notify', ...receipt }))
       if (receipt.action !== 'ignored' && !notifyReported(receipt)) process.exitCode = 3
-      else if (result.status !== 'ISSUED_VERIFIED') process.exitCode = 4
+      else if (!['ISSUED_VERIFIED', 'APP_DELEGATED'].includes(result.status)) process.exitCode = 4
     }
   } catch (error) {
     console.error(`MAINLINE_PREFLIGHT_ERROR ${error.message}`)

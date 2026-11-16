@@ -15,6 +15,7 @@ import os
 import subprocess
 import re
 import time
+import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -157,10 +158,47 @@ def slot_for(now, completed_slots=()):
         raise ValueError('AWARE_CLOCK_REQUIRED')
     local = now.astimezone(TAIPEI)
     slot = {2: 'wed', 4: 'fri'}.get(local.weekday())
-    if not slot or (local.hour, local.minute) < ({'wed': (15, 35), 'fri': (18, 40)}[slot]):
+    if not slot or (local.hour, local.minute) < ({'wed': (15, 35), 'fri': (15, 35)}[slot]):
         return None
     date = local.date().isoformat()
-    return None if f'{date}:{slot}' in completed_slots else (date, slot)
+    return None if f'{date}:{slot}' in completed_slots or f'{date}:{slot}:{feed_number_for(now)}' in completed_slots else (date, slot)
+
+
+def feed_number_for(now):
+    local = now.astimezone(TAIPEI)
+    return 2 if local.weekday() == 4 and (local.hour, local.minute) >= (18, 40) else 1
+
+
+def first_feed(state_root, date):
+    """Only a proved pre-upload stop or absence permits a late first delivery."""
+    state = Path(state_root) / (date + '-fri-1.json')
+    claimed = any(p.exists() or p.is_symlink() for p in (
+        Path(state_root) / (date + '-fri-1' + suffix) for suffix in
+        ('.prepare-resume-claim.json', '.before-prepare-resume.json', '.prepare-resume-request.json')))
+    if state.is_symlink():
+        raise ValueError('FIRST_FEED_STATE_UNSAFE')
+    if not state.exists():
+        if claimed:
+            raise ValueError('FIRST_FEED_RESUME_REQUIRES_READBACK')
+        return None, None
+    if not state.is_file():
+        raise ValueError('FIRST_FEED_STATE_UNSAFE')
+    first = json.loads(state.read_bytes())
+    if first.get('date') != date or first.get('slot') != 'fri' or first.get('feed_number') != 1:
+        raise ValueError('FIRST_FEED_IDENTITY_INVALID')
+    if first.get('status') != 'DONE' and (first.get('resume') or claimed):
+        raise ValueError('FIRST_FEED_RESUME_REQUIRES_READBACK')
+    if first.get('status') == 'STOPPED' and first.get('stage') in {'prepare', 'method_preflight'} and 'upload' not in first:
+        return None, None
+    if first.get('status') != 'DONE':
+        raise ValueError('FIRST_FEED_UPLOAD_UNKNOWN_REQUIRES_READBACK')
+    ready = first['preparation']
+    verify_upload_receipt(ready, first['upload'])
+    final = Path(first['upload']['final_manifest_path'])
+    manifest = json.loads(final.read_bytes())
+    if manifest.get('feed_number') != 1:
+        raise ValueError('FIRST_FEED_IDENTITY_INVALID')
+    return ready['episode'], str(final)
 
 
 def market_closure(date):
@@ -183,10 +221,12 @@ def no_slot_receipt(now):
             'date': date, 'date_label': local.strftime('%Y-%m-%d(%a)'), 'external_mutations': 0}
 
 
-def attempt_models(ready, attempt):
+def attempt_models(ready, attempt, max_attempts=3):
     """Retry only a proved pre-execution capacity refusal; keep one packet identity."""
     history = []
-    for model in ('gpt-6.1-sol', 'gpt-6-sol', 'gpt-5.6-sol'):
+    if type(max_attempts) is not int or not 1 <= max_attempts <= 3:
+        raise ValueError('MODEL_ATTEMPT_BUDGET_INVALID')
+    for model in ('gpt-6.1-sol', 'gpt-6-sol', 'gpt-5.6-sol')[:max_attempts]:
         result = attempt(model, ready)
         history.append({'model': model, **result})
         if result.get('status') == 'DONE' and result.get('episode') == ready.get('episode'):
@@ -260,15 +300,19 @@ def verify_upload_events(ready, delivered, final):
     if expected.get(packet_id) != final['files'][-1]:
         raise ValueError('PACKET_WITNESS_ID_MISMATCH')
     packet = json.loads(Path(final['files'][-1]['local_path']).read_bytes())
-    if set(packet) != {'episode', 'air_date', 'slot', 'data_as_of', 'phase'} or packet['episode'] != ready['episode'] \
+    if set(packet) not in ({'episode', 'air_date', 'slot', 'data_as_of', 'phase'}, {'episode', 'air_date', 'slot', 'data_as_of', 'phase', 'feed_number'}) or (packet.get('feed_number') is not None and (packet['slot'] != 'fri' or type(packet['feed_number']) is not int or packet['feed_number'] not in (1, 2) or packet['feed_number'] != final.get('feed_number'))) or packet['episode'] != ready['episode'] \
             or packet['phase'] != 'writing' or packet['slot'] not in {'wed', 'fri'}:
         raise ValueError('PACKET_FIVE_FIELD_IDENTITY_MISMATCH')
+    if final.get('feed_number') == 2 and (packet.get('feed_number') != 2 or packet.get('slot') != 'fri'):
+        raise ValueError('SECOND_FEED_PACKET_NUMBER_MISMATCH')
     air = datetime.date.fromisoformat(packet['air_date'])
     data = datetime.date.fromisoformat(packet['data_as_of'])
     if air.weekday() != {'wed': 2, 'fri': 4}[packet['slot']] or data > air:
         raise ValueError('PACKET_DATE_OR_SLOT_MISMATCH')
     dependencies = set(expected) - {packet_id}
     verified, metadata, listings, mutations, before_raw = set(), {}, {}, set(), set()
+    pending_scans = {}
+    created_files, pending_readbacks = set(), set()
     verified_folders, created_folders = set(), set()
     packet_complete = False
     events = trace.get('events')
@@ -278,19 +322,37 @@ def verify_upload_events(ready, delivered, final):
         if not isinstance(event, dict) or not isinstance(event.get('arguments'), dict) or not isinstance(event.get('result', {}), dict):
             raise ValueError('EVENT_ENVELOPE_INVALID')
         tool, args = event.get('tool'), event['arguments']
+        if tool != 'google_drive.list_folder' and pending_scans:
+            raise ValueError('EVENT_LIST_INCOMPLETE')
         result = event.get('result', {})
         value = result.get('structuredContent') if not result.get('isError') else None
         if tool == 'google_drive.list_folder':
             match = re.fullmatch(r'https://drive.google.com/drive/folders/([A-Za-z0-9_-]+)', args.get('url', ''))
-            if not match or type(args.get('top_k')) is not int or args['top_k'] != drive_listing.DEFAULT_PAGE_LIMIT:
+            if not match or set(args) != {'url', 'top_k'}:
                 raise ValueError('EVENT_LIST_INCOMPLETE')
             if match[1] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
                 raise ValueError('EVENT_FOLDER_NOT_VERIFIED')
             try:
-                drive_listing.listing_completeness(value, drive_listing.DEFAULT_PAGE_LIMIT)
+                complete = drive_listing.listing_scan(value, args['top_k'], pending_scans.get(match[1]))
             except ValueError as error:
                 raise ValueError('EVENT_LIST_INCOMPLETE') from error
-            listings[match[1]] = value['files']
+            if complete:
+                listings[match[1]] = value['files']
+                pending_scans.pop(match[1], None)
+                # An early raw read is provisional until a later complete listing
+                # proves the newly uploaded ID is the only file with that name.
+                for ident in list(pending_readbacks):
+                    row = expected[ident]
+                    if row['folder_id'] != match[1]:
+                        continue
+                    same = [x for x in value['files'] if (x.get('name') or x.get('title')) == row['file_name']]
+                    if len(same) != 1 or same[0].get('id') != ident:
+                        raise ValueError('EVENT_MISSING_OR_DUPLICATE_NAME')
+                    pending_readbacks.remove(ident)
+                    verified.add(ident)
+            else:
+                listings.pop(match[1], None)
+                pending_scans[match[1]] = (args['top_k'], value['files'])
         elif tool == 'google_drive.get_file_metadata':
             if not isinstance(value, dict) or value.get('id') != args.get('fileId'):
                 raise ValueError('EVENT_METADATA_ID_MISMATCH')
@@ -310,6 +372,7 @@ def verify_upload_events(ready, delivered, final):
                 raise ValueError('EVENT_METADATA_OUTSIDE_SCOPE')
             metadata[args['fileId']] = value
             verified.discard(args['fileId'])
+            pending_readbacks.discard(args['fileId'])
         elif tool == 'google_drive.create_folder':
             if packet_complete: raise ValueError('MUTATION_AFTER_PACKET_READBACK')
             matches = [ident for ident, row in card_folders.items() if row['name'] == args.get('name')
@@ -351,6 +414,8 @@ def verify_upload_events(ready, delivered, final):
                     raise ValueError('EVENT_CREATE_REQUIRES_ABSENT_UNIQUE_NAME')
             elif len(same) != 1 or same[0].get('id') != ident or ident not in before_raw:
                 raise ValueError('EVENT_UPDATE_REQUIRES_UNIQUE_BEFORE_RAW')
+            elif ident != packet_id and final.get('feed_number') == 2:
+                raise ValueError('SECOND_FEED_IMMUTABLE_SOURCE_UPDATE')
             elif ident != packet_id and row['folder_id'] != '1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW' and row.get('source') != 'generated routing note':
                 raise ValueError('EVENT_IMMUTABLE_SOURCE_UPDATE')
             if args.get('file_uri') != row['local_path'] or args.get('mime_type') != row['mime_type'] \
@@ -359,19 +424,22 @@ def verify_upload_events(ready, delivered, final):
                 raise ValueError('EVENT_MUTATION_BYTES_OR_SCOPE_MISMATCH')
             if ident == packet_id: packet_complete = True
             mutations.add(ident)
+            if tool.endswith('upload_file'):
+                created_files.add(ident)
             verified.discard(ident)
             metadata.pop(ident, None)
         elif tool == 'google_drive.fetch':
             match = re.fullmatch(r'https://drive.google.com/file/d/([A-Za-z0-9_-]+)/view', args.get('url', ''))
             ident = match[1] if match else None
             if ident not in expected or args.get('download_raw_file') is not True or args.get('include_base64') is not True \
-                    or not isinstance(value, dict):
+                    or not isinstance(value, dict) or value.get('id', ident) != ident:
                 raise ValueError('EVENT_RAW_READBACK_MISSING')
             row, meta = expected[ident], metadata.get(ident, {})
             if row['folder_id'] not in {INBOX_FOLDER, METHOD_FOLDER, *verified_folders}:
                 raise ValueError('EVENT_FOLDER_NOT_VERIFIED')
             same = [x for x in listings.get(row['folder_id'], []) if (x.get('name') or x.get('title')) == row['file_name']]
-            if len(same) != 1 or same[0].get('id') != ident:
+            early_created = not same and ident in created_files
+            if not early_created and (len(same) != 1 or same[0].get('id') != ident):
                 raise ValueError('EVENT_MISSING_OR_DUPLICATE_NAME')
             if (meta.get('title') or meta.get('name')) != row['file_name'] or meta.get('parent_ids') != [row['folder_id']] \
                     or meta.get('mime_type') != row['mime_type']:
@@ -379,6 +447,8 @@ def verify_upload_events(ready, delivered, final):
             content = base64.b64decode(value.get('b64_string', ''), validate=True)
             if type(value.get('file_size_bytes')) is not int or value['file_size_bytes'] != len(content) or str(meta.get('size')) != str(len(content)):
                 raise ValueError('EVENT_RAW_SIZE_MISMATCH')
+            if ident == packet_id and ident not in mutations and final.get('feed_number') == 2 and hashlib.sha256(content).hexdigest() != final.get('previous_feed_packet_sha256'):
+                raise ValueError('SECOND_FEED_IMMEDIATE_BEFORE_PACKET_CHANGED')
             before_raw.add(ident)
             if len(content) != row['bytes'] or hashlib.sha256(content).hexdigest() != row['sha256']:
                 # Before raw is preserved for an allowed update, never counted as final readback.
@@ -386,7 +456,10 @@ def verify_upload_events(ready, delivered, final):
                                                or row.get('source') == 'generated routing note'):
                     continue
                 raise ValueError('EVENT_RAW_BYTES_MISMATCH')
-            if ident != packet_id or (dependencies <= verified and verified_folders == set(card_folders)):
+            if early_created:
+                verified.discard(ident)
+                pending_readbacks.add(ident)
+            elif ident != packet_id or (dependencies <= verified and verified_folders == set(card_folders)):
                 verified.add(ident)
                 if ident == packet_id: packet_complete = True
         else:
@@ -399,6 +472,8 @@ def verify_upload_events(ready, delivered, final):
         same = [x for x in listings.get(row['parent_id'], []) if (x.get('name') or x.get('title')) == row['name']]
         if len(same) != 1 or same[0].get('id') != ident:
             raise ValueError('EVENT_FINAL_CARD_FOLDER_DUPLICATE_OR_MISSING')
+    if pending_scans:
+        raise ValueError('EVENT_LIST_INCOMPLETE')
     if verified != set(expected) or verified_folders != set(card_folders) \
             or delivered['external_mutations'] != len(mutations) + len(created_folders):
         raise ValueError('EVENT_READBACK_OR_MUTATION_COUNT_INCOMPLETE')
@@ -507,6 +582,19 @@ def preflight_upload(ready):
         raise ValueError('MANIFEST_CHANGED_BEFORE_METHOD_CHECK')
     manifest = json.loads(raw)
     root = manifest_path.resolve().parent
+    if manifest.get('feed_number') == 2:
+        # Refuse a packet changed by recording/adoption or another writer since feed 1.
+        drive = read_only(native_drive)
+        try:
+            meta = read_only(lambda: drive.metadata('1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt'))
+            if meta.get('id') != '1YEcdoJaBGS0y0ZJY_8fFv-9AvKdiUINt' or meta.get('parent_ids') != [INBOX_FOLDER] or meta.get('name', meta.get('title')) != 'session-packet.json' or meta.get('mime_type') != 'application/json':
+                raise ValueError('SECOND_FEED_CURRENT_PACKET_SCOPE_MISMATCH')
+            packet_raw = read_only(lambda: drive.raw(meta))
+            if hashlib.sha256(packet_raw).hexdigest() != manifest.get('previous_feed_packet_sha256'):
+                raise ValueError('SECOND_FEED_CURRENT_PACKET_CHANGED')
+            (root / 'first-packet-before-supplement.raw.json').write_bytes(packet_raw)
+        finally:
+            drive.close()
     plan = check_methods(manifest, root, read_only=read_only)
     if plan['method_gaps']:
         manifest['method_gaps'] = plan['method_gaps']
@@ -629,8 +717,26 @@ def execute_slot(now, state_root, prepare, upload):
         return {**skipped, 'receipt': str(receipt)}
     slot = slot_for(now)
     date, kind = slot
-    return execute_once(state_root, f'{date}-{kind}', {'date': date, 'slot': kind},
-                        lambda: prepare(date, kind), upload)
+    number = feed_number_for(now)
+    key = f'{date}-{kind}' if kind == 'wed' else f'{date}-{kind}-{number}'
+    identity = {'date': date, 'slot': kind, **({'feed_number': number} if kind == 'fri' else {})}
+    def preparation():
+        if kind == 'wed':
+            return prepare(date, kind)
+        # Preserve pre-upgrade terminal/unknown state; never use a new key to reset an attempt.
+        if (Path(state_root) / f'{date}-fri.json').exists():
+            raise ValueError('LEGACY_FRIDAY_STATE_REQUIRES_READBACK')
+        if number == 1:
+            return prepare(date, kind, feed_number=1)
+        episode, manifest = first_feed(state_root, date)
+        if episode is None:
+            identity.update(feed_number=1, fallback_first=True)
+            return prepare(date, kind, feed_number=1, attempt_key=key + '-first')
+        result = prepare(date, kind, feed_number=2, previous_manifest=manifest, expected_episode=episode)
+        if result.get('episode') != episode:
+            raise ValueError('SECOND_FEED_EPISODE_CHANGED')
+        return result
+    return execute_once(state_root, key, identity, preparation, upload)
 
 
 @contextmanager
@@ -651,6 +757,67 @@ def writer_lock(root, key):
             yield True
 
 
+def sync_directory(root):
+    directory = os.open(root, os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def save_intent(state_file, value):
+    gaps = (value.get('preparation') or {}).get('method_plan', {}).get('method_gaps')
+    if gaps is not None:
+        value['method_gaps'] = gaps
+    with tempfile.NamedTemporaryFile(mode='w', dir=state_file.parent, prefix=state_file.name + '.',
+                                     suffix='.tmp', delete=False) as output:
+        output.write(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+        output.flush()
+        os.fsync(output.fileno())
+    os.replace(output.name, state_file)
+    sync_directory(state_file.parent)
+    return value
+
+
+def create_prepare_claim(claim_file, value):
+    """Publish a complete reservation atomically without replacing an old claim."""
+    with tempfile.NamedTemporaryFile(mode='w', dir=claim_file.parent, prefix=claim_file.name + '.',
+                                     suffix='.tmp', delete=False) as output:
+        output.write(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+        output.flush()
+        os.fsync(output.fileno())
+    try:
+        # Same-filesystem link is exclusive: readers see either no claim or the
+        # complete fsynced accounting/charged record, never a partially written one.
+        os.link(output.name, claim_file)
+        sync_directory(claim_file.parent)
+    finally:
+        os.unlink(output.name)  # Scratch name only; the immutable claim stays.
+
+
+def run_preparation(identity, prepare, upload, save):
+    ready = None
+    stage = 'prepare'
+    try:
+        ready = prepare()
+        if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
+            return save({'status': 'STOPPED', **identity, 'stage': stage,
+                         'reason': ready.get('reason', 'preparation did not return a ready packet'), 'preparation': ready})
+        stage = 'method_preflight'
+        ready = preflight_upload(ready)
+        stage = 'upload'
+        save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})
+        delivered = upload(ready)
+        if delivered.get('status') != 'DONE' or delivered.get('episode') != ready.get('episode'):
+            return save({'status': 'STOPPED', **identity, 'stage': stage,
+                         'reason': 'upload did not prove same-episode DONE; inspect external readback', 'preparation': ready,
+                         'upload': delivered})
+        return save({'status': 'DONE', **identity, 'preparation': ready, 'upload': delivered})
+    except Exception as error:
+        return save({'status': 'STOPPED', **identity, 'stage': stage,
+                     'reason': f'{type(error).__name__}: {error}', 'preparation': ready})
+
+
 def execute_once(state_root, key, identity, prepare, upload):
     """One persistent intent per natural slot or approved replay, including unknown outcomes."""
     root = Path(state_root)
@@ -664,44 +831,216 @@ def execute_once(state_root, key, identity, prepare, upload):
             return {'status': 'ALREADY_DONE' if previous.get('status') == 'DONE' else 'ALREADY_STOPPED',
                     **identity, 'previous': previous}
 
-        def save(value):
-            gaps = (value.get('preparation') or {}).get('method_plan', {}).get('method_gaps')
-            if gaps is not None:
-                value['method_gaps'] = gaps
-            temporary = state_file.with_suffix('.json.tmp')
-            with temporary.open('w') as output:
-                output.write(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
-                output.flush()
-                os.fsync(output.fileno())
-            os.replace(temporary, state_file)
-            directory = os.open(root, os.O_RDONLY)
-            try:
-                os.fsync(directory)
-            finally:
-                os.close(directory)
-            return value
+        return run_preparation(identity, prepare, upload, lambda value: save_intent(state_file, value))
 
-        ready = None
-        stage = 'prepare'
+
+def pinned_bytes(binding, limit=4 * 1024 * 1024):
+    path = Path(binding['path'])
+    if not path.is_absolute() or any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file():
+        raise ValueError('RESUME_EVIDENCE_PATH_UNSAFE')
+    with path.open('rb') as source:
+        raw = source.read(limit + 1)
+    if len(raw) > limit or hashlib.sha256(raw).hexdigest() != binding['sha256']:
+        raise ValueError('RESUME_EVIDENCE_PIN_MISMATCH')
+    return raw
+
+
+def validate_prepare_resume(now, key, previous, original, request):
+    match = re.fullmatch(r'(\d{4}-\d{2}-\d{2})-(wed|fri-1)', key)
+    if not match or not isinstance(request, dict) or request.get('schema') != 'drive-prepare-resume/v1' or request.get('key') != key:
+        raise ValueError('RESUME_KEY_INVALID')
+    date, slot = match[1], match[2].split('-')[0]
+    if now.tzinfo is None or now.utcoffset() is None or now.astimezone(TAIPEI).date().isoformat() != date \
+            or slot_for(now) != (date, slot) or no_slot_receipt(now) is not None:
+        raise ValueError('RESUME_SAME_OPEN_MARKET_DAY_REQUIRED')
+    episode = request.get('episode')
+    if not re.fullmatch(r'ep[1-9][0-9]*', str(episode)) or not isinstance(request.get('reason'), str) or not request['reason'].strip():
+        raise ValueError('RESUME_EPISODE_OR_REASON_REQUIRED')
+    if hashlib.sha256(original).hexdigest() != request.get('original_state_sha256'):
+        raise ValueError('RESUME_ORIGINAL_STATE_PIN_MISMATCH')
+    if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != request.get('runtime_sha256'):
+        raise ValueError('RESUME_RUNTIME_PIN_MISMATCH')
+    preparation = previous.get('preparation') or {}
+    pointer = preparation.get('pointer') or {}
+    if previous.get('status') != 'STOPPED' or previous.get('stage') != 'prepare' \
+            or previous.get('date') != date or previous.get('slot') != slot \
+            or previous.get('reason') != 'READINESS_ERROR_STOP_SEE_LOG' \
+            or preparation.get('status') != 'STOPPED' or preparation.get('reason') != 'READINESS_ERROR_STOP_SEE_LOG' \
+            or pointer.get('status') != 'STOPPED' \
+            or pointer.get('reason') != 'READINESS_ERROR_STOP_SEE_LOG' \
+            or pointer.get('air_date') != date or pointer.get('slot') != slot \
+            or type(pointer.get('feed_number')) is not int or pointer['feed_number'] != 1 \
+            or (slot == 'fri' and (type(previous.get('feed_number')) is not int or previous['feed_number'] != 1)) \
+            or pointer.get('episode') not in (None, episode) or 'upload' in previous or 'resume' in previous \
+            or any(type(pointer.get(k)) is not int or pointer[k] != 0 for k in ('models', 'external_mutations')):
+        raise ValueError('RESUME_PROVEN_PREPARE_STOP_REQUIRED')
+    old_run = Path(pointer['run'])
+    witness = json.loads(pinned_bytes(request['stop_witness']))
+    log = pinned_bytes(request['stop_log']).decode()
+    if Path(request['stop_witness']['path']).parent != old_run or Path(request['stop_log']['path']).parent != old_run \
+            or witness.get('stage') != 'plan' or witness.get('closedObserved') is not True \
+            or type(witness.get('exitCode')) is not int or witness['exitCode'] != 1 \
+            or witness.get('isolated_output') != request['stop_log']['path'] \
+            or log.rstrip().splitlines()[-1:] != [f'ValueError: SOURCE_REQUIRED_MISSING: {episode}/cowork/brief.research.json']:
+        raise ValueError('RESUME_MISSING_BRIEF_STOP_WITNESS_REQUIRED')
+    snapshot = json.loads(pinned_bytes(request['snapshot'], 400 * 1024 * 1024))
+    captured = datetime.datetime.fromisoformat(snapshot['at_utc'].replace('Z', '+00:00'))
+    if captured.tzinfo is None or captured.astimezone(TAIPEI).date().isoformat() != date or captured > now \
+            or snapshot.get('episode') != episode or snapshot.get('registry_entry', {}).get('air_date') != date \
+            or snapshot['registry_entry'].get('slot_type') != slot:
+        raise ValueError('RESUME_SOURCE_IDENTITY_MISMATCH')
+    briefs = [row for row in snapshot['files'] if row.get('path') == f'{episode}/cowork/brief.research.json']
+    if len(briefs) != 1 or briefs[0]['sha256'] != request['brief_sha256']:
+        raise ValueError('RESUME_BRIEF_PIN_MISMATCH')
+    raw = base64.b64decode(briefs[0]['base64'], validate=True)
+    if len(raw) != briefs[0]['bytes'] or hashlib.sha256(raw).hexdigest() != request['brief_sha256']:
+        raise ValueError('RESUME_BRIEF_PIN_MISMATCH')
+    brief = json.loads(raw)
+    checker = json.loads(pinned_bytes(request['checker']))
+    checked = datetime.datetime.fromisoformat(checker['checked_at'].replace('Z', '+00:00'))
+    expected = f'COWORK_BRIEF_PASS {episode} phase=research inputs={len(brief["required_inputs"])} path={episode}/cowork/brief.research.json'
+    if checker.get('schema') != 'drive-prepare-check/v1' or checker.get('episode') != episode \
+            or checker.get('air_date') != date or checker.get('brief_sha256') != request['brief_sha256'] \
+            or checker.get('snapshot_sha256') != request['snapshot']['sha256'] \
+            or type(checker.get('exit_code')) is not int or checker['exit_code'] != 0 \
+            or checker.get('stdout', '').strip() != expected or checked.tzinfo is None or not captured <= checked <= now:
+        raise ValueError('RESUME_BOUND_CHECKER_PASS_REQUIRED')
+    accounting = json.loads(pinned_bytes(request['accounting']))
+    if accounting.get('schema') != 'drive-prepare-accounting/v1' or accounting.get('key') != key \
+            or accounting.get('original_state_sha256') != request['original_state_sha256'] \
+            or any(not isinstance(accounting.get(k), str) or not accounting[k].strip() for k in ('source_id', 'owner')) \
+            or not pinned_bytes(accounting['authority']):
+        raise ValueError('RESUME_SOURCE_ACCOUNTING_REQUIRED')
+    used, limits, reserve = (accounting[k] for k in ('used', 'limits', 'reserve'))
+    counters = {'service_starts', 'prepare_resumes', 'models', 'external_mutations'}
+    if not all(isinstance(v, dict) for v in (used, limits, reserve)) or not counters <= used.keys() \
+            or used.keys() != limits.keys() or used.keys() != reserve.keys() \
+            or any(type(v[k]) is not int or v[k] < 0 for v in (used, limits, reserve) for k in used) \
+            or any(used[k] + reserve[k] > limits[k] for k in used) \
+            or reserve['prepare_resumes'] != 1 \
+            or reserve['service_starts'] != 0 or not 1 <= reserve['models'] <= 3:
+        raise ValueError('RESUME_REMAINING_BUDGET_UNPROVEN_OR_EXHAUSTED')
+    return accounting, snapshot, brief
+
+
+def resume_prepare(now, state_root, run_root, key, request_path, request_sha, upload):
+    """Owner-pinned one-shot continuation; never clears a STOP marker or resets a key.
+
+    The accounting/checker envelopes are operator evidence, like readback recovery;
+    local SHA validation does not authenticate an external approval or formal run.
+    """
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}-(?:wed|fri-1)', key):
+        return {'status': 'STOPPED', 'reason': 'RESUME_KEY_INVALID', 'key': key}
+    root, runs = Path(state_root).absolute(), Path(run_root).absolute()
+    state_file = root / (key + '.json')
+    for path in (root, runs, state_file, root / 'drive-writer.lock', root / (key + '.lock')):
+        if any(p.is_symlink() for p in (path, *path.parents)):
+            return {'status': 'STOPPED', 'reason': 'RESUME_STATE_PATH_UNSAFE', 'key': key}
+    if not state_file.is_file():
+        return {'status': 'STOPPED', 'reason': 'RESUME_EXISTING_INTENT_REQUIRED', 'key': key}
+    with writer_lock(root, key) as acquired:
+        if not acquired:
+            return {'status': 'BUSY', 'key': key}
+        original = state_file.read_bytes()
         try:
-            ready = prepare()
-            if ready.get('status') not in {'READY', 'READY_PARTIAL'}:
-                return save({'status': 'STOPPED', **identity, 'stage': stage,
-                             'reason': ready.get('reason', 'preparation did not return a ready packet'), 'preparation': ready})
-            stage = 'method_preflight'
-            ready = preflight_upload(ready)
-            stage = 'upload'
-            save({'status': 'UPLOAD_INTENT_UNKNOWN', **identity, 'stage': stage, 'preparation': ready})
+            previous = json.loads(original)
+            if previous.get('status') == 'DONE':
+                return {'status': 'ALREADY_DONE', 'previous': previous}
+            # A late Friday fallback may already have claimed or delivered feed 1
+            # under its scheduled second-slot key. Never race it by reviving slot 1.
+            if key.endswith('-fri-1') and any(p.exists() or p.is_symlink() for p in
+                    (root / (key[:-1] + '2.json'), root / (key[:-2] + '.json'))):
+                raise ValueError('RESUME_FRIDAY_SIBLING_INTENT_REQUIRES_READBACK')
+            request_raw = pinned_bytes({'path': str(request_path), 'sha256': request_sha})
+            request = json.loads(request_raw)
+            accounting, snapshot, brief = validate_prepare_resume(now, key, previous, original, request)
+            retained = root / (key + '.before-prepare-resume.json')
+            request_copy = root / (key + '.prepare-resume-request.json')
+            claim = root / (key + '.prepare-resume-claim.json')
+            run = runs / key / 'prepare-resume-1'
+            if any(p.is_symlink() for p in (run, *run.parents)):
+                raise ValueError('RESUME_RUN_PATH_UNSAFE')
+            if any(path.exists() or path.is_symlink() for path in (retained, request_copy, claim, run)):
+                raise ValueError('RESUME_ALREADY_CLAIMED_REQUIRES_READBACK')
+        except (ValueError, KeyError, OSError, TypeError, AttributeError, IndexError) as error:
+            result = {'status': 'STOPPED', 'mode': 'PREPARE_RESUME_REJECTED', 'key': key,
+                'reason': str(error), 'original_state_sha256': hashlib.sha256(original).hexdigest(),
+                'request_sha256': request_sha, 'at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                'new_models': 0, 'new_external_mutations': 0}
+            number = 1
+            while (root / f'{key}.prepare-resume-rejected-{number}.json').exists():
+                number += 1
+            audit = root / f'{key}.prepare-resume-rejected-{number}.json'
+            with audit.open('x') as output:
+                json.dump(result, output, ensure_ascii=False, indent=2)
+                output.flush(); os.fsync(output.fileno())
+            sync_directory(root)
+            return {**result, 'audit': str(audit)}
+        started = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        context = {'original_state': str(retained), 'request': str(request_copy), 'request_sha256': request_sha,
+            'claim': str(claim),
+            'original_state_sha256': request['original_state_sha256'], 'run': str(run),
+            'original_run': (previous['preparation']['pointer']['run']), 'reason': request['reason'],
+            'started_at': started, 'ended_at': None, 'admission': request, 'accounting': accounting,
+            'charged': {k: accounting['used'][k] + accounting['reserve'][k] for k in accounting['used']}}
+        # Every consumer, including Friday fallback, observes this durable claim
+        # even if the process exits before archiving the STOP or updating state.
+        create_prepare_claim(claim, context)
+        for path, raw in ((retained, original), (request_copy, request_raw)):
+            with path.open('xb') as output:
+                output.write(raw); output.flush(); os.fsync(output.fileno())
+        sync_directory(root)
+        identity = {k: previous[k] for k in ('date', 'slot', 'feed_number') if k in previous}
+        def save(value):
+            if value['status'] in {'DONE', 'STOPPED'}:
+                context['ended_at'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            return save_intent(state_file, {**value, 'resume': context})
+        save({'status': 'PREPARE_RESUME_INTENT_UNKNOWN', **identity, 'stage': 'prepare'})
+
+        def prepare():
+            run.mkdir(parents=True, exist_ok=False)
+            # Reuse the actual packet producer, with full core readiness required.
+            command = [NODE, str(ROOT / 'podcast/tools/prepare-drive-session.mjs'),
+                '--snapshot', request['snapshot']['path'], '--out', str(run / 'packet'),
+                '--data-as-of', brief.get('data_as_of') or previous['date'], '--method-root', str(ROOT / 'podcast')]
+            result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+            (run / 'preparation.log').write_text(result.stdout + result.stderr)
+            pinned_bytes(request['snapshot'], 400 * 1024 * 1024)
+            if result.returncode != 0:
+                raise ValueError('RESUME_PRODUCER_NOT_READY_SEE_LOG')
+            manifest = run / 'packet/upload-manifest.json'
+            raw = manifest.read_bytes()
+            value = json.loads(raw)
+            if value.get('episode') != request['episode'] or value.get('dryrun') is not False \
+                    or value.get('ready') is not True or value.get('core_ready') is not True \
+                    or value.get('research_ready') is not True or value.get('core_gaps') != []:
+                raise ValueError('RESUME_FULL_CORE_READINESS_REQUIRED')
+            return {'status': value['status'], 'episode': value['episode'], 'manifest': str(manifest),
+                'manifest_sha256': hashlib.sha256(raw).hexdigest(), 'run': str(run),
+                'formal_snapshot': request['snapshot']['path'], 'formal_snapshot_sha256': request['snapshot']['sha256'],
+                'resume_max_model_attempts': accounting['reserve']['models']}
+
+        def bounded_upload(ready):
+            manifest = json.loads(Path(ready['manifest']).read_bytes())
+            for row in [*manifest['files'], *manifest.get('method_candidates', [])]:
+                raw = pinned_bytes({'path': row['local_path'], 'sha256': row['sha256']}, 32 * 1024 * 1024)
+                if len(raw) != row['bytes']:
+                    raise ValueError('RESUME_LOCAL_SOURCE_BYTES_MISMATCH')
+            rows, folders, _ = card_material_rows(manifest)
+            maximum = len(manifest['files']) + len(ready['method_plan']['methods']) + len(rows) + len(folders)
+            if maximum > accounting['reserve']['external_mutations']:
+                raise ValueError('RESUME_MUTATION_BUDGET_EXHAUSTED')
+            context['maximum_external_mutations'] = maximum
             delivered = upload(ready)
-            if delivered.get('status') != 'DONE' or delivered.get('episode') != ready.get('episode'):
-                return save({'status': 'STOPPED', **identity, 'stage': stage,
-                             'reason': 'upload did not prove same-episode DONE; inspect external readback', 'preparation': ready,
-                             'upload': delivered})
-            return save({'status': 'DONE', **identity,
-                         'preparation': ready, 'upload': delivered})
-        except Exception as error:
-            return save({'status': 'STOPPED', **identity, 'stage': stage,
-                         'reason': f'{type(error).__name__}: {error}', 'preparation': ready})
+            context['observed_model_attempts'] = len(delivered['model_attempts']) if isinstance(delivered.get('model_attempts'), list) else 'unknown'
+            context['observed_external_mutations'] = delivered.get('external_mutations', 'unknown')
+            for counter, observed in (('models', context['observed_model_attempts']),
+                                      ('external_mutations', context['observed_external_mutations'])):
+                if type(observed) is int and observed > accounting['reserve'][counter]:
+                    context['charged'][counter] = accounting['used'][counter] + observed
+                    delivered = {**delivered, 'status': 'STOPPED', 'reason': 'RESUME_OBSERVED_BUDGET_EXCEEDED'}
+            return delivered
+        return run_preparation(identity, prepare, bounded_upload, save)
 
 
 def recover_readback(state_root, key, receipt_path, expected_sha):
@@ -710,7 +1049,7 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
     The operator supplies a frozen external readback receipt, bound by SHA. This
     never retries a mutation and cannot recover legacy intents without preparation.
     """
-    if not re.fullmatch(r'(?:\d{4}-\d{2}-\d{2}-(?:wed|fri)|ep68-2026-10-30-replay)', key):
+    if not re.fullmatch(r'(?:\d{4}-\d{2}-\d{2}-(?:wed|fri(?:-[12])?)|ep68-2026-10-30-replay)', key):
         raise ValueError('RECOVERY_KEY_INVALID')
     root = Path(state_root)
     state_file = root / (key + '.json')
@@ -725,6 +1064,17 @@ def recover_readback(state_root, key, receipt_path, expected_sha):
             return {'status': 'ALREADY_DONE', 'previous': previous}
         if previous.get('status') not in {'STOPPED', 'UPLOAD_INTENT_UNKNOWN'} or not previous.get('preparation'):
             raise ValueError('RECOVERY_BOUND_PREPARATION_REQUIRED')
+        staged = re.fullmatch(r'(\d{4}-\d{2}-\d{2})-fri-([12])', key)
+        if staged:
+            number = 1 if staged[2] == '2' and previous.get('fallback_first') is True else int(staged[2])
+            prepared = previous['preparation']
+            manifest = json.loads(Path(prepared['manifest']).read_bytes())
+            if previous.get('date') != staged[1] or previous.get('slot') != 'fri' or previous.get('feed_number') != number or manifest.get('feed_number') != number:
+                raise ValueError('RECOVERY_STAGE_IDENTITY_MISMATCH')
+            row = manifest['files'][-1]
+            packet = json.loads(Path(row['local_path']).read_bytes())
+            if packet.get('slot') != 'fri' or packet.get('air_date') != staged[1] or packet.get('feed_number') != number:
+                raise ValueError('RECOVERY_STAGE_IDENTITY_MISMATCH')
         if previous['status'] == 'STOPPED':
             upload = previous.get('upload')
             candidates = ([upload, *upload.get('model_attempts', [])]
@@ -884,6 +1234,39 @@ def require_development_host():
                 raise ValueError('DEVELOPMENT_HOST_REQUIRED')
 
 
+def alert_friday_stop(result, *, coordination=Path('/home/chenkuichen/app/test/.tmp/session-coordination.md'),
+                      notification_root=Path('/home/chenkuichen/app/jcv-podcast/podcast'), runner=subprocess.run):
+    if result.get('slot') != 'fri' or result.get('status') not in {'STOPPED', 'ALREADY_STOPPED'}:
+        return None
+    stopped = result.get('previous', result)
+    reason = stopped.get('reason', 'UNKNOWN_STOP_REASON')
+    episode = (stopped.get('preparation') or {}).get('episode', 'unknown')
+    key = f"{result['date']}-fri-{result.get('feed_number', '?')}"
+    body = f"{episode} {key} stage={stopped.get('stage', 'unknown')} reason={reason}"
+    # One line per observation; preserve the original terminal state and failed notification evidence.
+    line = ' '.join(body.splitlines())
+    receipt = {'status': 'FRIDAY_FEED_STOPPED', 'key': key, 'reason': reason}
+    try:
+        with coordination.open('a') as output:
+            output.write('podcast:drive-feed STOPPED ' + line + '\n')
+            output.flush(); os.fsync(output.fileno())
+        receipt['coordination'] = 'APPENDED'
+    except OSError as error:
+        receipt['coordination_error'] = type(error).__name__
+    module = (ROOT / 'podcast/tools/send-ops-alert.mjs').as_uri()
+    script = ('import {sendOpsAlert} from ' + json.dumps(module) + ';'
+              'console.log(JSON.stringify(await sendOpsAlert({podcastDir:process.argv[1],'
+              'title:"週五放料 STOPPED",body:process.argv[2]})))')
+    try:
+        sent = runner([NODE, '--input-type=module', '-e', script, str(notification_root), line],
+                      capture_output=True, text=True, timeout=30, check=True)
+        receipt['notification'] = json.loads(sent.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        receipt['notification_error'] = type(error).__name__
+    print(json.dumps(receipt, ensure_ascii=False), file=sys.stderr)
+    return receipt
+
+
 def main(argv=None):
     repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
@@ -899,8 +1282,19 @@ def main(argv=None):
     parser.add_argument('--recover-key', help='Existing intent key; readback verification only, never upload')
     parser.add_argument('--readback-receipt', type=Path)
     parser.add_argument('--readback-receipt-sha256')
+    parser.add_argument('--resume-prepare-key', help='Explicit same-day missing-brief STOP continuation')
+    parser.add_argument('--resume-prepare-request', type=Path)
+    parser.add_argument('--resume-prepare-request-sha256')
     parser.add_argument('--method-update-manifest', type=Path)
     args = parser.parse_args(argv)
+    resume_args = (args.resume_prepare_key, args.resume_prepare_request, args.resume_prepare_request_sha256)
+    if any(resume_args):
+        if not all(resume_args) or args.state_root is None or args.run_root is None:
+            parser.error('prepare continuation requires state/run roots, key, request and exact SHA256')
+        if any((args.method_update_manifest, args.verify_only, args.air_date, args.registry, args.source_root,
+                args.expected_episode, args.replay_manifest, args.replay_manifest_sha256,
+                args.recover_key, args.readback_receipt, args.readback_receipt_sha256)):
+            parser.error('prepare continuation cannot combine with inventory, replay, method plan or readback')
     if args.method_update_manifest:
         if any((args.state_root, args.run_root,
                 args.verify_only, args.air_date, args.registry, args.source_root, args.expected_episode,
@@ -941,7 +1335,7 @@ def main(argv=None):
         parser.error('--state-root and --run-root are required for execution')
     require_development_host()
     now = datetime.datetime.now(datetime.timezone.utc)
-    if not args.replay_manifest and no_slot_receipt(now) is not None:
+    if not args.replay_manifest and not args.resume_prepare_key and no_slot_receipt(now) is not None:
         result = execute_slot(now, args.state_root, None, None)
         print(json.dumps(result, ensure_ascii=False))
         return 0
@@ -961,12 +1355,16 @@ def main(argv=None):
         replay_run.mkdir(exist_ok=True)
         replay['run'] = str(replay_run)
 
-    def prepare(date, slot):
-        run = args.run_root / f'{date}-{slot}'
+    def prepare(date, slot, feed_number=1, previous_manifest=None, expected_episode=None, attempt_key=None):
+        run = args.run_root / (attempt_key or (f'{date}-{slot}' + (f'-{feed_number}' if slot == 'fri' else '')))
         run.mkdir(parents=True, exist_ok=True)
         command = ['python3', str(repo / 'podcast/tools/wait-drive-session.py'),
                    '--bridge-exec', str(bridge), '--root', str(run),
-                   '--method-root', str(repo / 'podcast'), '--episode', 'auto', '--air-date', date, '--slot', slot]
+                   '--method-root', str(repo / 'podcast'), '--episode', expected_episode or 'auto', '--air-date', date, '--slot', slot, '--feed-number', str(feed_number)]
+        if attempt_key:
+            command.append('--late-first')
+        if previous_manifest:
+            command += ['--previous-manifest', previous_manifest]
         result = subprocess.run(command, capture_output=True, text=True, timeout=5700)
         (run / 'preparation.log').write_text(result.stdout + result.stderr)
         lines = [line for line in result.stdout.splitlines() if line.startswith('{')]
@@ -985,7 +1383,18 @@ def main(argv=None):
         if hashlib.sha256(manifest.read_bytes()).hexdigest() != ready['manifest_sha256']:
             raise ValueError('MANIFEST_CHANGED_BEFORE_MODEL')
         validate_destinations(json.loads(manifest.read_text()))
-        source = template.read_text()
+        source = template.read_text() + '''
+
+本票 feed capacity 的完整列舉契約（取代舊的 top_k=100 單頁限制）：
+google_drive.list_folder 只有 url/top_k，沒有 cursor，不得捏造 page_token。
+對每個 folder 先 top_k=100；剛好滿額且無不完整旗標時依序以 200、400、800、1600
+重新列舉同 folder；後次必包含前次全部 ID 且筆數增加。不得合併不完整清單後宣稱完整。
+任何 partial/truncated/incomplete/incompleteSearch/has_more/hasMore/next cursor/token
+或 complete 非 true 一律 STOP。滿 1600、無進展、ID 消失也 STOP。
+只有最後一次筆數小於 top_k、無不完整旗標，才准沿既有同父同名唯一的 reuse/upload/update
+規則操作；每次 tool 原始 args/result 都記入既有事件收據，供固定 verifier 驗證。
+不刪檔、不更改原件更新語意；packet 仍最後處理。這是有界擴列，不是假稱 cursor 分頁。
+'''
 
         def attempt(model, packet):
             number = ('gpt-6.1-sol', 'gpt-6-sol', 'gpt-5.6-sol').index(model) + 1
@@ -1029,10 +1438,15 @@ def main(argv=None):
             return {'status': 'STOPPED', 'reason': 'MODEL_OR_DRIVE_RESULT_UNKNOWN', 'model': model,
                     'log': str(attempt_dir / 'launcher.log')}
 
-        return attempt_models(ready, attempt)
+        return attempt_models(ready, attempt, max_attempts=ready.get('resume_max_model_attempts', 3))
 
-    result = (execute_replay(now, args.state_root, replay, upload) if replay else
-              execute_slot(now, args.state_root, prepare, upload))
+    if args.resume_prepare_key:
+        result = resume_prepare(now, args.state_root, args.run_root, args.resume_prepare_key,
+                                args.resume_prepare_request, args.resume_prepare_request_sha256, upload)
+    else:
+        result = (execute_replay(now, args.state_root, replay, upload) if replay else
+                  execute_slot(now, args.state_root, prepare, upload))
+    alert_friday_stop(result)
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result['status'] in {'DONE', 'ALREADY_DONE', 'NO_SLOT', 'MARKET_CLOSED'} else 3
 

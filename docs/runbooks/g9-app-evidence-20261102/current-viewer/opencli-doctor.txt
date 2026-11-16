@@ -1,0 +1,14 @@
+opencli v1.8.3 doctor (node v24.13.1)
+
+[OK] Daemon: running on port 19825 (v1.8.3)
+[MISSING] Extension: not connected
+[FAIL] Connectivity: failed (Browser Bridge extension not connected)
+
+Issues:
+  • Daemon is running but the Chrome/Chromium extension is not connected.
+If the extension is already installed, try: opencli daemon restart
+If the extension is not installed:
+  1. Download from https://github.com/jackwener/opencli/releases
+  2. Open chrome://extensions/ → Enable Developer Mode
+  3. Click "Load unpacked" → select the extension folder
+  • Browser connectivity test failed: Browser Bridge extension not connected

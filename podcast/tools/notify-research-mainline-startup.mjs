@@ -28,7 +28,7 @@ export async function main({ podcastDir = root, now = new Date(), transport } = 
   if (!startupNoticeDue({ registry, now })) return { lane: 'mainline-startup-notify', action: 'not_due', episode }
   const result = { episode, status: 'WRITER_STARTUP_FAILED',
     error: '選股 writer 的模組載入失敗，尚未進入研究或留下 state；不是正常等待發行。',
-    next_action: 'Code 立即查 mainline-preflight.err.log，修復 writer import graph 後補跑同集；不得等午夜登記漏發。' }
+    next_action: 'mainline-preflight 已由 G15 退休；Code 查本輪受控 writer log 與 import graph，不重裝舊排程；歷史漏發仍沿 mainline-deadline。' }
   const receipt = await notifyLaneResult({ podcastDir, lane: 'mainline-startup', result, now, transport })
   return { lane: 'mainline-startup-notify', ...receipt }
 }

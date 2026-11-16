@@ -76,7 +76,7 @@ catch (e) { console.log(e instanceof SyntaxError ? 'INVALID_JSON' : e.message) }
             tracking.parent.mkdir(parents=True)
             tracking.write_text('fixture tracking')
             reads = []
-            def companies(topic_stocks, actual_tracking, content_root):
+            def companies(topic_stocks, actual_tracking, content_root, gaps=None, expect_episode=None):
                 reads.append(actual_tracking)
                 self.assertEqual(actual_tracking.read_text(), 'fixture tracking')
                 return {'2330'}, [str(actual_tracking)]
@@ -96,7 +96,7 @@ catch (e) { console.log(e instanceof SyntaxError ? 'INVALID_JSON' : e.message) }
             cache = root/'data-cache';cache.mkdir()
             (cache/'new.json').write_text('{}')
             with patch.dict(os.environ, {'PODCAST_WORKSPACE_ROOT':str(root/'missing')}):
-                with self.assertRaisesRegex(ValueError,'FIXED_DEPENDENCY_MISSING'):
+                with self.assertRaisesRegex(ValueError,'WORKSPACE_LAUNCHER_MISSING'):
                     mirror.upload(root,batch)
             self.assertFalse((batch/'upload-intent.json').exists())
 
@@ -129,6 +129,11 @@ SCRIPT
             run = subprocess.run
             calls = []
             def guarded_run(command, **kwargs):
+                if command[0] == 'node':
+                    self.assertEqual(command[:3], ['node','--input-type=module','-e'])
+                    self.assertIn('workspace-roots.mjs', command[3])
+                    return run(command, **kwargs)
+                self.assertEqual(command[0], 'bash')
                 self.assertEqual(command[1], str(launcher), 'must never invoke the host P1 launcher')
                 calls.append(command)
                 return run(command, **kwargs)

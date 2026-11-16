@@ -26,6 +26,79 @@ export function assertPublicationNotBeforeData(snapshot, postedAt) {
 // partial publication transaction may lend its shortcode to another episode.
 export function assertUniquePublicationShortcode(root, episode, url) {
   const shortcode = igShortcode(url)
+  const gaps = []
+  const normalizeOwner = owner => {
+    const match = /^(?:ep)?([1-9]\d*)$/iu.exec(String(owner ?? ''))
+    return match ? `ep${match[1]}` : null
+  }
+  const currentEpisode = normalizeOwner(episode)
+  function rawBinding(relative, owner, raw, reason, value) {
+    const hit = raw.includes(Buffer.from(shortcode))
+    const owners = []
+    // For history, locate each literal hit in its parsed row, preserving that row's owner.
+    function locate(item, inherited) {
+      if (Array.isArray(item)) { item.forEach(child => locate(child, inherited)); return }
+      if (item && typeof item === 'object') {
+        const current = item.episode === undefined ? inherited : normalizeOwner(item.episode)
+        for (const [key, child] of Object.entries(item)) {
+          if (key.includes(shortcode)) owners.push(current)
+          locate(child, current)
+        }
+      } else if (typeof item === 'string' && item.includes(shortcode)) owners.push(inherited)
+    }
+    if (hit) {
+      if (owner !== null) {
+        owners.push(normalizeOwner(owner))
+        if (reason && value === undefined) {
+          // A malformed confirmation cannot borrow directory ownership over an explicit
+          // episode declaration. These are constraints, not repaired JSON or row attribution:
+          // Decode declaration keys (episode/episode_label/ep), skipping whole string tokens
+          // so quoted declarations in plain text remain mentions. Every declaration
+          // (including duplicates/nested ones) must agree; an incomplete
+          // or unknown value contributes null and fails closed. No declaration keeps the
+          // existing directory fallback. History still requires parsed per-hit row ownership.
+          const text = raw.toString('utf8')
+          for (const key of text.matchAll(/"(?:\\.|[^"\\])*"/gu)) {
+            let name
+            try { name = JSON.parse(key[0]) } catch { continue }
+            if (!['episode', 'episode_label', 'ep'].includes(name)) continue
+            const declaration = /^\s*:\s*("(?:\\.|[^"\\])*"|[^,}\]\r\n]*)/u.exec(text.slice(key.index + key[0].length))
+            if (!declaration) continue
+            let declared
+            try { declared = JSON.parse(declaration[1]) } catch { /* Unknown owner, never directory proof. */ }
+            owners.push(typeof declared === 'string' || typeof declared === 'number' ? normalizeOwner(declared) : null)
+          }
+        }
+      } else if (value !== undefined) locate(value, null)
+    }
+    const sameEpisode = hit && owners.length > 0 && owners.every(item => item === currentEpisode)
+    const gap = { episode: owner, path: relative, reason, bytes: raw.length, raw_sha256: sha(raw),
+      shortcode_hit: hit, same_episode: sameEpisode }
+    if (hit && !sameEpisode) {
+      const error = new Error(`RAW_SHORTCODE_HIT: shortcode ${shortcode} 已登記於別集或無法辨識集號的原件 ${relative}`)
+      error.code = 'IG_BINDING_RAW_SHORTCODE_HIT'
+      error.bindingGap = gap
+      throw error
+    }
+    if (reason) gaps.push(gap)
+  }
+  function readBinding(file, owner) {
+    const relative = path.relative(root, file)
+    let raw
+    try {
+      if (!fs.lstatSync(file).isFile()) throw new Error('not_regular_file')
+      raw = fs.readFileSync(file)
+    } catch (error) {
+      gaps.push({ episode: owner, path: relative, reason: `read_error: ${error.code ?? error.message}`,
+        bytes: null, raw_sha256: null, shortcode_hit: null })
+      return
+    }
+    let value, reason = null
+    try { value = JSON.parse(raw.toString('utf8')) }
+    catch { reason = owner === null ? 'history 無法解析' : 'publication-confirmations 無法解析' }
+    rawBinding(relative, owner, raw, reason, value)
+    if (value !== undefined) walk(value, owner)
+  }
   function walk(value, owner) {
     if (Array.isArray(value)) { value.forEach(item => walk(item, owner)); return }
     if (value && typeof value === 'object') {
@@ -45,7 +118,7 @@ export function assertUniquePublicationShortcode(root, episode, url) {
         if (parsed.protocol !== 'https:' || !['www.instagram.com', 'instagram.com'].includes(parsed.host)) found = null
       } catch { return }
     }
-    requireThat(found !== shortcode || typeof owner === 'string' && owner.toLowerCase() === episode.toLowerCase(),
+    requireThat(found !== shortcode || normalizeOwner(owner) === currentEpisode,
       `shortcode ${shortcode} 已登記於別集或無法辨識集號的 history／published_versions`)
   }
   for (const name of fs.readdirSync(root).filter(name => /^ep[1-9]\d*$/u.test(name))) {
@@ -53,21 +126,25 @@ export function assertUniquePublicationShortcode(root, episode, url) {
     if (fs.existsSync(file)) walk(JSON.parse(fs.readFileSync(file)).published_versions ?? [], name)
     const confirmations = path.join(root, name, 'publication-confirmations')
     if (!fs.existsSync(confirmations)) continue
-    for (const filename of fs.readdirSync(confirmations).filter(filename => filename.endsWith('.json'))) {
-      const confirmationFile = path.join(confirmations, filename)
-      let confirmation
-      try { confirmation = JSON.parse(fs.readFileSync(confirmationFile, 'utf8')) }
-      catch (error) { throw new Error(`publication-confirmations 無法解析：${name} ${path.relative(root, confirmationFile)}：${error.message}`) }
-      walk(confirmation, name)
+    let filenames
+    try {
+      if (!fs.lstatSync(confirmations).isDirectory()) throw new Error('not_regular_directory')
+      filenames = fs.readdirSync(confirmations)
+    } catch (error) {
+      gaps.push({ episode: name, path: path.relative(root, confirmations),
+        reason: `directory_read_error: ${error.code ?? error.message}`, bytes: null, raw_sha256: null, shortcode_hit: null })
+      continue
     }
+    for (const filename of filenames) readBinding(path.join(confirmations, filename), name)
   }
   const history = path.join(root, 'tools/biaotai-history.json')
-  if (fs.existsSync(history)) walk(JSON.parse(fs.readFileSync(history)), null)
+  if (fs.existsSync(history)) readBinding(history, null)
+  return { gaps }
 }
 
 export function verifyContentReceipt(podcastDir, snapshot, url, file, bundleDirectory = null) {
   const shortcode = igShortcode(url)
-  assertUniquePublicationShortcode(podcastDir, snapshot.episode, url)
+  const binding = assertUniquePublicationShortcode(podcastDir, snapshot.episode, url)
   requireThat(typeof file === 'string' && file && !file.startsWith('--'), '必須帶 --content-receipt <path>')
   const receiptFile = path.resolve(file)
   const bytes = fs.readFileSync(receiptFile)
@@ -149,11 +226,11 @@ export function verifyContentReceipt(podcastDir, snapshot, url, file, bundleDire
     const fetchReceipt = add('fetch-receipt.json', fs.readFileSync(path.join(temp, 'fetch-receipt.json')))
     const sealed = Buffer.from(`${JSON.stringify({ schema: 'owner-ig-publication-evidence/v2',
       content_receipt_sha256: sha(bytes), independent_reads: receipt.independent_reads.map(r => r.sha256),
-      fetch_receipt_sha256: fetchReceipt.sha256, live }, null, 2)}\n`)
+      fetch_receipt_sha256: fetchReceipt.sha256, binding_gaps: binding.gaps, live }, null, 2)}\n`)
     add('receipt.json', sealed)
     return { receipt_sha256: sha(sealed), method: bundleDirectory ? 'recent-ig-bundle+codex-claude-visual-sha/v2' : 'live-ig-fetch+codex-claude-visual-sha/v2', posted_at: live.posted_at,
       first_observation_session: first, calendar_sha256: calendar.sha256,
-      evidence: evidence.map(({ data, ...ref }) => ref), evidence_files: evidence }
+      binding_gaps: binding.gaps, evidence: evidence.map(({ data, ...ref }) => ref), evidence_files: evidence }
   } finally { if (!bundleDirectory) fs.rmSync(temp, { recursive: true, force: true }) }
 }
 

@@ -33,7 +33,7 @@ export function isExpectedAuthorBusy(record) {
     && at >= Date.parse(record.started_at) && at <= Date.parse(record.finished_at)
 }
 export function isExpectedLaneWait(lane, record) {
-  return (record.exit_code === 4 && ['cards','mainline-preflight','mainline-deadline'].includes(lane))
+  return (record.exit_code === 4 && lane === 'mainline-deadline')
     || (lane === 'postclose' && isExpectedPostclosePending({ record, witness:record.postclose_witness, target:record.target }))
     || (lane === 'author' && isExpectedAuthorBusy(record))
 }

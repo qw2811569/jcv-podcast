@@ -471,6 +471,11 @@ wednesday_intake_and_raw() {
 # witness 必須寫在 prepare_cowork **之前**、之後不再寫：brief 綁的是 latest.json 的 bytes，
 # 交接後再寫一次就等於讓剛交出去的 SHA 當場失效。
 raw_first_handoff() {
+  # Route is declared under this trigger's existing producer flock, before any scan.
+  if [ "$DOW" -eq 5 ] && [[ "$TODAY" > "2026-11-05" ]]; then
+    run_or_block "friday-route-declare" "週五 producer route 身分／事前宣告失敗" \
+      tools/lib/friday-release-route.mjs --declare
+  fi
   if [ "$DOW" -ne 5 ]; then
     wednesday_intake_and_raw
   elif [ "${ACTIVE_EPISODE#ep}" -ge 54 ]; then

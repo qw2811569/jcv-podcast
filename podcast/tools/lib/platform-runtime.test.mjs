@@ -106,7 +106,7 @@ exit 0
 const calls = root => fs.existsSync(path.join(root, 'calls.txt')) ? fs.readFileSync(path.join(root, 'calls.txt'), 'utf8').trim().split('\n') : []
 
 test('Linux trigger：沒給 Node 且 PATH／HOME 都找不到時明確 PODCAST_NODE_MISSING 127，不跑任何 lane', { skip: !linux }, t => {
-  for (const [name, args] of [['podcast-card-trigger.sh', []], ['podcast-mainline-preflight-trigger.sh', []], ['podcast-release-trigger.sh', []], ['podcast-friday-author-trigger.sh', []]]) {
+  for (const [name, args] of [['podcast-release-trigger.sh', []]]) {
     const root = triggerFixture(t, 'node-missing-', [name])
     const r = spawnSync('/bin/bash', [path.join(root, 'tools', name), ...args],
       { encoding: 'utf8', env: { HOME: root, PATH: '/usr/bin:/bin', ...NO_ALERT_ENV } })
@@ -152,25 +152,6 @@ esac`)
   assert.match(noChannel.stderr, /OPS_ALERT_NOT_DELIVERED action=no_channel/u, 'Linux 沒桌面通知，沒通道也要可見')
 })
 
-test('Linux author trigger：terminal receipt 由真 Node 解析；壞 receipt＝AUTHOR_HANDOFF_INVALID_RECEIPT 2；交付忙＝0', { skip: !linux }, t => {
-  const root = triggerFixture(t, 'author-', ['podcast-friday-author-trigger.sh'])
-  const node = fakeNode(root, `case "$1" in
-  *run-podcast-author-job.mjs) printf '%s\\n' "\${FAKE_AUTHOR_OUT}"; exit 0 ;;
-  *run-podcast-delivery-job.mjs) exit 75 ;;
-esac`)
-  const run = out => spawnSync('/bin/bash', [path.join(root, 'tools/podcast-friday-author-trigger.sh'), node],
-    { encoding: 'utf8', env: { HOME: root, PATH: '/usr/bin:/bin', FAKE_AUTHOR_OUT: out, ...NO_ALERT_ENV } })
-  const bad = run('not-json')
-  assert.equal(bad.status, 2)
-  assert.match(bad.stderr, /AUTHOR_HANDOFF_INVALID_RECEIPT/u)
-  const busy = run('{"status":"SELF_REVIEWED_DRAFT"}')
-  assert.equal(busy.status, 0, busy.stderr)
-  assert.match(busy.stdout, /AUTHOR_HANDOFF_PRODUCTION_BUSY/u)
-  const waiting = run('{"status":"WAITING_DISK_SPACE"}')
-  assert.equal(waiting.status, 0)
-  assert.deepEqual(calls(root).map(x => x.split('|')[0]),
-    ['run-podcast-author-job.mjs', 'run-podcast-author-job.mjs', 'run-podcast-delivery-job.mjs', 'run-podcast-author-job.mjs'])
-})
 
 test('card job 的 releaseProducerBusy 在 Linux 真 flock 持有時回忙（修前 non-darwin 一律 false＝fail-open）', { skip: !linux }, async t => {
   const { releaseProducerBusy } = await import('../run-podcast-card-job.mjs')

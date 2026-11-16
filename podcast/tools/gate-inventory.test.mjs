@@ -88,14 +88,11 @@ const EXPECTED_RECORDING_WORKFLOW_FILES = [
   'tools/check-node-runtime-callsites.mjs',
   'tools/check-post-close-scheduler.mjs',
   'tools/check-recording-ready.mjs',
-  'tools/check-recording-refresh-scheduler.mjs',
-  'tools/com.jiucai.podcast.recording-refresh.plist',
   'tools/collect-editorial-intake.mjs',
   'tools/init-reveal-adjudication.mjs',
   'tools/insight-spine.template.json',
   'tools/lib/recording-market-pack.mjs',
   'tools/prepare-industry-map-week.mjs',
-  'tools/refresh-recording-market-pack.mjs',
   'tools/rollover-episode-registry.mjs',
 ]
 
@@ -332,4 +329,12 @@ test('工具用到的外部套件都在 package.json 宣告過', () => {
   )
   // 反面：宣告了但沒人用也是壞味道，不過那不該擋 merge，只在這裡留一個可見的事實
   for (const name of declared) require_.resolve(name)
+})
+
+// G13: shipped guard and both deploy inputs are required even in a clean clone.
+test('runtime source policy guard and its deploy inputs are shipped', () => {
+  for (const rel of ['podcast/tools/runtime-source-policy.test.mjs', 'deploy/vm-runtime-manifest.json', 'deploy/runtime-external-inputs.json']) {
+    assert.ok(existsSync(path.join(repoRoot, rel)), rel)
+    if (isTracked) assert.ok(isTracked(rel), rel)
+  }
 })

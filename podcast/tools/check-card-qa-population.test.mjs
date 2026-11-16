@@ -6,6 +6,8 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 
+import { fixtureFontIntegrity, portableCardHtml } from './fixtures/card-qa-fonts.mjs'
+
 const gate = path.join(import.meta.dirname, 'check-card-qa.mjs')
 
 test('宣告的卡 HTML 若搬到 sources，整集 QA 不得只掃剩下的卡就 PASS', t => {
@@ -66,7 +68,7 @@ function makeProseLineBreakFixture(t) {
     artifacts: { prose_fixture: { html: 'card.html' } },
   }, null, 2)}\n`)
   const writeAndRun = (copy) => {
-    fs.writeFileSync(htmlPath, `<!doctype html>
+    fs.writeFileSync(htmlPath, portableCardHtml(`<!doctype html>
 <meta charset="utf-8">
 <style>
 html, body { margin: 0; padding: 0; }
@@ -74,7 +76,7 @@ html, body { margin: 0; padding: 0; }
 .copy { position: absolute; left: 100px; top: 100px; font: 64px/1.4 sans-serif; color: #111; }
 </style>
 <div class="card" data-role="hostile"><div class="copy">${copy}</div></div>
-`)
+`))
     const result = spawnSync(process.execPath, [gate, 'ep50', '--podcast-dir', podcastDir], {
       cwd: path.dirname(podcastDir),
       encoding: 'utf8',
@@ -92,45 +94,8 @@ const FIXED_QUADRANT_LABELS = [
   '④ 外資投信對做／背離',
 ]
 const FIXED_Q1_RULE = '每個交易日至少一方買超 · 全週外資投信都買 · 週漲跌在 ±3% 內 · 產業確認'
-const TEST_FRIDAY_FONT_INTEGRITY = {
-  declarations: '68e66afdecfc8b2168773767036c3cccec67ffb2ada09544def3e5d48984ea7f',
-  localFonts: '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945',
-  platformFonts: '07c56e5502404dbb6e458de8459e321356cd3b602fc724472d7099c0ec56d0d4',
-  remoteResources: '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945',
-  systemFontFiles: [
-    {
-      postScriptNames: ['Helvetica'],
-      path: '/System/Library/Fonts/Helvetica.ttc',
-      sha256: '25eceb458d4baf628ee0b6a135a9f8ac5ec7b2826646720834bd2bf00dfc825a',
-    },
-    {
-      postScriptNames: ['PingFangTC-Regular'],
-      path: '/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc',
-      sha256: '9ff3ce9439fe285cdabb46f9ceb46b1ac58f1ca07e6f4a764e8286db621a0af9',
-    },
-    {
-      postScriptNames: ['STSongti-TC-Regular'],
-      path: '/System/Library/Fonts/Supplemental/Songti.ttc',
-      sha256: '6873ac2ccab5c2e74d87d6b690f3773098dd6a6238805363a3b3567f2caf6f47',
-    },
-    {
-      postScriptNames: ['Times-Roman'],
-      path: '/System/Library/Fonts/Times.ttc',
-      sha256: '20e3dc89912f4b37f2c29add764855164efafb4c66ca32551d9eb52c7411c7c7',
-    },
-  ],
-}
-const TEST_PROSE_FONT_INTEGRITY = {
-  declarations: '68e66afdecfc8b2168773767036c3cccec67ffb2ada09544def3e5d48984ea7f',
-  localFonts: '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945',
-  platformFonts: '0288615d25423f888967faceabfb169a64c03bcee7f1cee78b3a3a6427b62659',
-  remoteResources: '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945',
-  systemFontFiles: [{
-    postScriptNames: ['PingFangTC-Regular'],
-    path: '/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc',
-    sha256: '9ff3ce9439fe285cdabb46f9ceb46b1ac58f1ca07e6f4a764e8286db621a0af9',
-  }],
-}
+const TEST_FRIDAY_FONT_INTEGRITY = fixtureFontIntegrity('friday')
+const TEST_PROSE_FONT_INTEGRITY = fixtureFontIntegrity('prose')
 const HYBRID_PUBLIC_FORBIDDEN_PHRASES = [
   '最多兩檔',
   '第二席留現金',
@@ -228,7 +193,7 @@ function makeFridayContractFixture(t, { scopeRole = 'friday_carousel', episode =
     },
   }, null, 2)}\n`)
   const writeAndRun = ({ frozenCodes = ['1111', '2222'], ...htmlOptions } = {}) => {
-    fs.writeFileSync(path.join(cardDir, 'card.html'), fridayCarouselHtml(htmlOptions))
+    fs.writeFileSync(path.join(cardDir, 'card.html'), portableCardHtml(fridayCarouselHtml(htmlOptions)))
     fs.writeFileSync(path.join(epDir, 'frozen-calls.json'), `${JSON.stringify({
       calls: frozenCodes.map((code) => ({
         call_id: `EP50-${code}`,
@@ -288,6 +253,11 @@ function makeHybridProductionBranchFixture(t) {
     },
   }, null, 2)}\n`)
   const htmlPath = path.join(podcastDir, 'ep50/下週族群風向/EP50-下週族群風向.html')
+  fs.writeFileSync(htmlPath, portableCardHtml(fs.readFileSync(htmlPath, 'utf8'), 'hybrid'))
+  const cfgPath = path.join(podcastDir, 'ep50/card-qa.config.json')
+  const cfg = JSON.parse(fs.readFileSync(cfgPath))
+  cfg.scopes.friday_carousel.font_integrity = fixtureFontIntegrity('hybrid')
+  fs.writeFileSync(cfgPath, JSON.stringify(cfg))
   const run = () => {
     const result = spawnSync(process.execPath, [gate, 'ep50', '--podcast-dir', podcastDir], {
       cwd: path.dirname(podcastDir),
@@ -1077,7 +1047,7 @@ test('hybrid production branch：CSS quoted strings 不得誤判成 paint functi
   const anchor = '<div class="cover-kicker">'
   assert.equal(before.split(anchor).length - 1, 1, 'cover kicker anchor 必須精確命中一次')
   for (const quotedFamily of ['paint(fake)', 'url(fake)']) {
-    const replacement = `<div class="cover-kicker" style='font-family:"${quotedFamily}"'>`
+    const replacement = `<div class="cover-kicker" style='font-family:"${quotedFamily}","Noto Sans TC","Fixture Fallback"'>`
     const mutated = before.replace(anchor, replacement)
     assert.notEqual(mutated, before, `${quotedFamily} mutation 不得是 no-op`)
     assert.equal(mutated.split(replacement).length - 1, 1, `${quotedFamily} mutation 寫後必須精確命中一次`)
@@ -1417,7 +1387,11 @@ function makeProcessTerminalCarouselFixture(t, { settlementOverrides = {} } = {}
     'ep52/下週族群風向/EP52-下週族群風向.html',
   ]) copy(rel)
   const fixtureHtmlPath = path.join(podcastDir, 'ep52/下週族群風向/EP52-下週族群風向.html')
-  let fixtureHtml = fs.readFileSync(fixtureHtmlPath, 'utf8')
+  let fixtureHtml = portableCardHtml(fs.readFileSync(fixtureHtmlPath, 'utf8'), 'terminal')
+  const cfgPath = path.join(podcastDir, 'ep52/card-qa.config.json')
+  const cfg = JSON.parse(fs.readFileSync(cfgPath))
+  cfg.scopes.friday_carousel.font_integrity = fixtureFontIntegrity('terminal')
+  fs.writeFileSync(cfgPath, JSON.stringify(cfg))
   for (const [oldText, newText] of [
     ['<span class="o">埋伏 0 檔</span>', '<span class="o">埋伏格本週未發行</span>'],
     ['① 0 檔・② 1 檔', '① 未發行・② 1 檔'],

@@ -1,0 +1,33 @@
+{
+  "at": "2026-10-28T18:17:29.517475+00:00",
+  "action": "update-existing-architecture-with-depth-framing-rewritten-prompt-and-desktop-counterquestions",
+  "slug": "b66c1914-27b9-4ec9-84e8-1d7533f8c4e1",
+  "url": "https://claude.ai/artifact/PXXQAqya2rNsS2xRrchb3N",
+  "sourceBytes": 27327,
+  "sourceSha256": "3bf53bace543310a4ec7d5c1c009ba075e9f0890694a97b06fa4277cc9ce61b7",
+  "baseVersion": "1793201745-e81f",
+  "independentReportsUnchanged": true,
+  "desktopQuestions": 6,
+  "desktopAnswersPending": true,
+  "noProductChanges": true,
+  "noSharingChanges": true,
+  "noForce": true,
+  "publishCalls": 1,
+  "publishHttp": 200,
+  "response": {
+    "slug": "b66c1914-27b9-4ec9-84e8-1d7533f8c4e1",
+    "title": "韭菜之聲｜深入架構共識與重寫題目",
+    "version": "1793211450-ec90",
+    "appliedOver": "1793201745-e81f",
+    "owned": true,
+    "public": false,
+    "read": "owner",
+    "contract": "0.0.0"
+  },
+  "readbackHttp": 200,
+  "readbackVersion": "1793211450-ec90",
+  "ownerOnly": true,
+  "fullStoredBodyVerified": false,
+  "signedInViewerVerified": false,
+  "deliveredAt": "2026-10-28T18:17:30.921729+00:00"
+}

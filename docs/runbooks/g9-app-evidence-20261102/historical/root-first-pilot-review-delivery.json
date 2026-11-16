@@ -1,0 +1,60 @@
+{
+  "at_utc": "2026-10-27T18:23:34.988453+00:00",
+  "state": "FIRST_PILOT_REVIEW_DELIVERED_NATIVE_PUBLICATION_CONFIRMED",
+  "backend_final_unique_cases": 14,
+  "backend_real_items": 12,
+  "backend_quote_date_observations": 34,
+  "backend_relations_candidate": 5,
+  "backend_original_content_files_unchanged": 4,
+  "native": {
+    "actual_private_native_url": "https://claude.ai/artifact/FC5jm6w753naEP1tGb1Kj7",
+    "id": "72ec0ac9-dc81-4901-8d56-66571f6e0952",
+    "version": "1793122269-2c0f",
+    "native_publish_confirmed": true,
+    "native_read_owned_private": true,
+    "native_stored_full_bytes": 76723,
+    "native_tool_read_body_is_truncated": true,
+    "native_full_body_readback": "NOT_PROVEN",
+    "native_partial_head_all_12_items_exact": true,
+    "claude_authoring_input_all_12_and_5_exact": true,
+    "authored_html_bytes": 76177,
+    "authored_html_sha256": "c9a2bf74137eb9ac50ae5b509a2c3e681584c073e081791ded9717fd25a2b290",
+    "scope": "exact Claude authoring events reconstruction; not full native service export",
+    "provider_errors_preserved": [
+      "original result453 reasoning_extraction",
+      "same-session bounded readback result474 reasoning_extraction before tools"
+    ],
+    "further_model_retries": false,
+    "comparison_page_update_pending": true,
+    "native_current_artifact_operations": 2,
+    "original_total_before": 9,
+    "cumulative_operations_now": 11,
+    "remaining_original_operation_budget": 2
+  },
+  "ui": {
+    "scope": "exact Claude authoring bytes reconstructed from public tool events; native service full-body export remains unproven",
+    "widths": [
+      1280,
+      390
+    ],
+    "viewport_case_observations": 34,
+    "unique_ui_case_names": 17,
+    "errors": 0,
+    "network_requests": 0,
+    "Root_screenshots_visually_viewed": true
+  },
+  "github_commit": "532db25edfa400a6c1ee7847eff740c7461b3d6b",
+  "github_scope": "private three-file component archive; no merge/CI/deploy",
+  "human_time_saved": "UNKNOWN",
+  "complete_desktop_or_formal": false,
+  "backend_code_and_tests_frozen": true,
+  "backend_budget": {
+    "before_used": 1,
+    "dev_used": 1,
+    "unused_dev_retired": 1,
+    "unique_final_used": 1,
+    "real_pilot_used": 1
+  },
+  "old_budget_reset": false,
+  "model_retries_after_second_provider_rejection": 0
+}

@@ -1,22 +1,23 @@
 {
   "schema_version": "desktop-writer-sources/2",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "sha256": {
-    "SKILL.md": "a5af8687098e63168692c5f8ce1f23d4f8ac35c6fadd137ac00dcb8515fd1fff"
+    "SKILL.md": "f0c347982f019ee916fcd5ebf6d6b6692881b227c99aa90838cd45eec008a7e2"
   },
   "sources": {
-    "podcast/decisions/owner-rulings.jsonl": "416a605940dc1e7491bf201479ac01fe3a84e64c05c0a1c956e03b00a20ae115",
+    "podcast/decisions/owner-rulings.jsonl": "0ec0854d23343e42b16afecd7be4f1b139dec928ab81f7b9c1ebad42ad1ceb09",
     "podcast/editorial-method.md": "d3862475aaf4578ae8ddc33cad4fd4b5a7192a4e2b249c25f456d983a4ac4af7",
     "podcast/card-format-system.md": "cfc0b78bbd4024fafd88906736dc0ba4b7b73c029a800af50113db4f5171ad4d",
     "podcast/ep-planning-checklist.md": "9c0508e3479a8e389154f281eeb331deb223219ed839f7e005379490c6a52001",
-    "podcast/tools/episode-types.json": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
+    "podcast/tools/episode-types.json": "2d62315ce7f2f676133b52d92c5a5eada2efdf014b44e477af038df569516a81",
     "podcast/tools/lib/weekly-taiwan-watch.mjs": "1a77dcd083699001e94926f0abc2f963a8725c2926b80b29c92ddb2adb2a6046",
     "podcast/tools/lib/weekly-taiwan-watch-render.mjs": "a47a6cf261ee00c8af1a8f9487dc232cec7f1b7a9dd15bbca61bfdda49c5d36f",
     "podcast/tools/lib/weekly-taiwan-watch-visual-lock.mjs": "b80d3c1ef3d04873a26a1f4e6b304f8e1fd637a88d4e66ca9ca29a8a32aa2325",
     "podcast/tools/lib/friday-carousel-presentation.mjs": "0927d4ef8e64eb9ed1d55e934662b559222c4794d51b8a6dbf54f321b650e8d2",
     "podcast/tools/lib/research-mainline-settlement-profile.mjs": "ec9d6363144a14dfd140fc0e428ddabc6c79c4cdd5bc718511f28f24703811dd",
-    "podcast/tools/compute-verdicts.mjs": "e87d65f95656c3c2d33b31e9e78f1dbf6d0c427d668eef98da96263b6c7714e6",
-    "podcast/tools/gen-weekly-scorecard.mjs": "2d93ce0a49be53e965943ad809abcb69285f0529a22a57004e8ad02d0690a91c"
+    "podcast/tools/compute-verdicts.mjs": "7b9fc18b3cee0354095c7d779596c0152578189daba3b24c2ceab9bf2c34468f",
+    "podcast/tools/gen-weekly-scorecard.mjs": "2d93ce0a49be53e965943ad809abcb69285f0529a22a57004e8ad02d0690a91c",
+    "podcast/tools/lib/historical-verdict-rulers.mjs": "3a3997e5c3919d10f27b50144128bc35cfb3b327d17c0c8d4086fb67043cacbe"
   },
   "ruling_bindings": {
     "R043": {
@@ -94,10 +95,10 @@
   },
   "source_of_truth": "repo owner-rulings latest applicable decision; release/p3-drive-flow-v3 plus exact R075 from PR #64",
   "note": "Repo/CI review pins shell and canonical method separately. Header SHA covers body; feed raw SHA covers full file. App reads header values and does not compute hashes. Rule edits do not require repackaging the shell. Lane-1 delivery.json remains an author declaration, not a byte receipt; R075 card roster/editorial distinction and all release delivery/card-material rules are preserved in method.",
-  "method_version": "0.8.4",
+  "method_version": "0.8.10",
   "method_sha256": {
-    "app-card-rules.md": "18d5a8584aff3483b4b5457a070de7900e2f251b4c41d889e53dea397d8e2e52",
-    "app-writing-rules.md": "056da7dbf8aac82259b9dd84f819d08e1e25b032197be264fb99fbe0410289ee",
-    "delivery-contract.md": "c9275a48179841a29fcb73c26967f54777bb42d8ab22fe753f9bb80c1e779386"
+    "app-card-rules.md": "6c18148419eaf943d833c5a72ac00489f993133ff90ecf7dd0068d0be42b4123",
+    "app-writing-rules.md": "be5bdbc98c7b330bdc85b2819b7ab226f9b067ada3f97256a095154d7c3c1c64",
+    "delivery-contract.md": "15711c3765dc402d080759ac2aa8eeab328aea26208b496b0cbcabb76e471a63"
   }
 }

@@ -1,5 +1,7 @@
 # Codex-70：寫稿端主導八項核對（2026-11-01）
 
+> G7（2026-11-02）已將 author、recording-refresh、recording-deadline 的排程來源與專用入口退休；本文涉及這些已刪路徑／行號的內容保留作舊版原件引用，不適用於新安裝，正式刪除另票驗收。
+
 基準 `release/p3-drive-flow-v3@f3dbf503b3cc080766c6a4600a8ec4838894c1c7`。shared-context revision118／SHA 9c2c8e316f97789cda9414a831f2f752fa77869701f35a9241de361eb16defa6 PASS；開發機 jcv-code-dev。新分工原件：Drive `1QiIXgT5Tx_ueTInJcZH3dYF0KWEpiKK_`、封面負件 `1yn-o28t2fZ2pZZWpt9hzf-AB3lWX148V`，均已完整唯讀。開發／正式／內容／發布分別驗收；本票只交 source draft PR 及素材。
 
 | 項 | 既有對應物與本票結果 |
@@ -54,3 +56,77 @@ codebase-memory 先查 `jcv-podcast-tools-release-v3`，索引 generation=2026-1
 receive fixture 現傳真正 folder ID `rev-3`，並斷言 warnings 不含 cards／PNG／parent。EP66 JSON 明標 `reproducible_from_repo=false`；checker 只用人工讀圖確認的固定元素，不把 gitignored ZIP 當 repo 可重算證據，不提交 PNG。verify_only inventory 的時刻改依週五18:40／其他15:35，仍不執行 feed／Drive／模型。
 
 r3 工作樹沿用原票，不新增整份歷史副本；codebase-memory tools 獨立索引仍為2026-10-30T22:35:53Z，coverage 對 excluded／missing／metadata_changed 的檔案已用本分支具名原碼讀核。focused 與 static/isolated closure 原件在 `.tmp/codex70/r3/`。等20:10後 exact SHA ACCEPT／同SHA自然CI綠，才合 release；之後同ID更新Drive素材及重釘開發feed／重裝timer，正式部署與timer不動。
+
+
+## G1 R01–R04 收據（2026-11-02(Mon)）
+
+本輪由最新 release `9e78380049d2d0d3a46f5a05f774d016362c3717` 施工。先讀 codebase-memory 的 tools 獨立索引（generation=2026-10-30T22:35:53Z）；coverage 的 metadata_changed／excluded 檔案均回到本輪具名 Git 原碼查核。只修改 source、測試與文件，正式部署及 timer mutation 均為 0。
+
+### R01：18:30 的完成證據
+
+既有對應物是 `tools/lib/lane-health-watch.mjs:deadlines`、`lib/workspace-roots.mjs:recordingNotionWriter`、`lib/drive-candidate-handoff.mjs` 的候選原件驗證，以及 `lib/drive-candidate-delivery.mjs:deliverDriveCandidate` 的真收件路徑。
+
+legacy 照舊核 `data/delivery-jobs/<ep>/latest.json` 的 DELIVERED／Notion URL／projection SHA；claude-app 改核 production runtime contract 所指 candidate_root 的當集完整三稿。從既有 handoff 抽出共用的 `inspectReceivedDriveCandidate`，核 episode／revision／candidate_path、三份原件 SHA 與大小、regular file／無 symlink、狀態前後一致及新輪次是否使舊稿失效。較新 partial 不作完整稿，較新完整稿壞掉也不能退用舊稿消音。缺 contract／狀態／任一稿、原件漂移或格式錯誤均維持告警；app 不借舊 legacy 成功收據放行。較新 partial 在結果 warnings 另列 NEWER_PARTIAL_CANDIDATE、輪次及缺件檔名（blocking=false），不擋最大完整輪；writer 設定讀取失敗則以 legacy 證據繼續其他告警，另列 RECORDING_WRITER_CONFIG_UNREADABLE，不輸出設定原文。
+
+app 訊息明列「三稿候選收件」，只證收齊當輪原件；不宣稱 Notion、canonical 可錄、本人採用或發布通過。既有 handoff 的後續 canonical／錄音 gate 未降級。18:30 時刻、其他研究／官方盤後原料告警及十個 runtime lane 的失敗告警維持原契約。
+
+測試 `lane-health-watch.test.mjs` 以真正 deliverDriveCandidate 與已追蹤的同輪三稿 fixture 產生收據，不以 stub READY 代合法路徑；包含合法 app、真缺件／漂移／錯集／partial／symlink／壞 contract、較新輪次及 legacy 正反例。原 handoff 測試同跑，runtime manifest 只重釘兩份改動原碼的 SHA。prod_deploy_needed=yes 只指這兩份正式 runtime source／manifest 應隨 Claude 統一的下一次正式 release 帶入，並非目前有正在執行的 lane-health 熱修需求。原件顯示現有 systemd 入口沒有執行 lane-health；若日後要啟用，須另案含 unit／hook 安裝與 native 執行驗收，本票不啟用。
+
+### R02：EP66 封面原件
+
+既有對應物為 `podcast/card-kit/friday-cover-ep66.json` 的 source_original 及 `.tmp/codex70/r2/ep66-cover.png`。本輪重讀 ZIP entry、逐 byte 對照該 PNG 並實看原圖：PNG IHDR bytes 16..23 以 big-endian uint32 讀得1080×1080，機械收據同步保存尺寸；副標「下週 5 檔」、免責「觀念分享 · 非投資建議」均存在。這是歷史封面基準核對，沒有重做圖或認證平台公開版本。
+
+| 原件 | SHA256 | 大小 |
+|---|---|---|
+| 原 PNG／ZIP entry | `31a8186131dcdcd3cc31242b71a94cb97ec674f24b5cba45e5c8eee4d1c1cac8` | 81,419 bytes |
+| `podcast/review/ep66-recording-2026-10-23/ep66/EP66-圖卡審稿包-v3.zip` | `eb01ac253a8256945fc49cdb36b03c4f96e8cf7b22786a29bacf098c813b68ea` | 2,758,004 bytes |
+
+ZIP entry exact：`下週族群風向/EP66-下週族群風向-01-封面.png`。核驗時刻與機械收據：[ep66-cover.json](evidence/g1-alerts-20261102/ep66-cover.json)。PNG／ZIP 不進 git，`reproducible_from_repo=false`；只有 repo 無法重算原圖，須保留既有本機 ZIP。於原件所在的 P3 主工作樹執行：
+
+```bash
+python3 - <<'PYVERIFY'
+from pathlib import Path
+import hashlib, json, zipfile
+m = json.loads(Path('podcast/card-kit/friday-cover-ep66.json').read_text())
+s = m['source_original']
+archive = Path(s['archive'])
+assert hashlib.sha256(archive.read_bytes()).hexdigest() == s['archive_sha256']
+with zipfile.ZipFile(archive) as z:
+    raw = z.read(s['entry'])
+assert len(raw) == s['bytes'] == 81419
+assert hashlib.sha256(raw).hexdigest() == m['source_sha256']
+assert raw == Path('.tmp/codex70/r2/ep66-cover.png').read_bytes()
+print('PASS', len(raw), hashlib.sha256(raw).hexdigest())
+PYVERIFY
+```
+
+### R03：verify_only 週五 slot_result
+
+既有對應物為 `tools/drive-cycle.py:verify_only` 與 `drive-cycle.test.py`，不改 feed 程式。新增真 CLI 離線測試：2026-11-06(Fri) 選 ep70，slot=fri、slot_result exact `{"status":"FEED_SLOT"}`、blockers=[]；2026-11-05(Thu) 則 exact NO_SLOT／NON_FEED_DAY。兩側都斷言日期／星期、models=0、external_mutations=0，且沒有 state／run 目錄。這項可抓出將週五 inventory 時刻退回15:35所造成的 BEFORE_SLOT 誤分類，不只驗 exit 0。
+
+### R04：正式機 list-timers 唯讀快照
+
+既有對應物為 Codex-73 `.tmp/codex73/native-final.json`、`verification.json` 與 `final-readonly.py`。取用時間 **2026-11-02(Mon) 02:23:20 +0800**，metadata=`jcv-dev`／`jcv-dev-joyce-20260605`，正式 release=`b31af620e6fd1c458fff7be47de4dc270bb64a3e`。這是該時間的快照；週期 timer 的 next 會自然變動，不當作目前 live 狀態。
+
+[production-timers.json](evidence/g1-alerts-20261102/production-timers.json) 保存原始 list-timers stdout、timer_properties stdout、unit hashes、來源 byte／SHA 及 Codex-73 verification。原命令為 user bus 內的 `systemctl --user list-timers --all --no-pager 'jcv-podcast*'`，另以 `systemctl --user show 'jcv-podcast-*.timer' --property=Id,LoadState,ActiveState,SubState,UnitFileState,NextElapseUSecRealtime,NextElapseUSecMonotonic,TimersCalendar,TimersMonotonic,Triggers,LastTriggerUSec` 取屬性。
+
+11 組必要欄位已齊，兩命令 rc=0，unit_hashes_unchanged=true，因此 G1 未開正式 operator 補查。原件 shared_check 為空，這份 timer 收據不宣稱重新驗到正式 shared-context PASS。以下 native 時間字串的 CST 指 Asia/Taipei（+0800）；空日曆 next 不替 monotonic 排程編造絕對時刻。
+
+| timer（jcv-podcast- 前綴） | activates（jcv-podcast 前綴） | load/active/sub/unit-file | native calendar next | native last |
+|---|---|---|---|---|
+| recording-preflight.timer | @recording-preflight.service | loaded/active/waiting/enabled | Tue 2026-11-03 20:00:00 CST | n/a |
+| mainline-preflight.timer | @mainline-preflight.service | loaded/active/waiting/enabled | Fri 2026-11-06 16:30:00 CST | Mon 2026-11-02 02:16:10 CST |
+| release.timer | @release.service | loaded/active/waiting/enabled | n/a; monotonic=2w 6d 13h 8min 41.744330s | Mon 2026-11-02 02:21:10 CST |
+| recording-refresh.timer | @recording-refresh.service | loaded/active/waiting/enabled | Wed 2026-11-04 17:15:00 CST | n/a |
+| author.timer | @author.service | loaded/active/waiting/enabled | Wed 2026-11-04 16:30:00 CST | Mon 2026-11-02 02:15:49 CST |
+| mainline-deadline.timer | @mainline-deadline.service | loaded/active/waiting/enabled | Sat 2026-11-07 00:05:00 CST | n/a |
+| cards.timer | @cards.service | loaded/active/running/enabled | n/a; monotonic=infinity | Mon 2026-11-02 02:16:10 CST |
+| biaotai-preview.timer | @biaotai-preview.service | loaded/active/waiting/enabled | Fri 2026-11-06 16:10:00 CST | n/a |
+| postclose.timer | @postclose.service | loaded/active/waiting/enabled | Tue 2026-11-03 18:30:00 CST | n/a |
+| recording-deadline.timer | @recording-deadline.service | loaded/active/waiting/enabled | Wed 2026-11-04 17:30:00 CST | n/a |
+| drive-receive.timer | -drive-receive.service | loaded/active/waiting/enabled | Wed 2026-11-04 13:35:00 CST | n/a |
+
+STOP3／KEEP6／UNSURE2 只是 Codex-73 當時的用途建議，`production_mutations_executed=[]`；本節沒有把建議當成停用完成。該快照的 lane-health 未列為已安裝，不把 source unit 或本票測試當成正式監控已啟用。
+
+
+G1 r2 覆審補證：`production-timers.json#execution_entry_readback` 已納入 Codex-73 原 `native-inventory.json` 的真 `systemctl cat jcv-podcast@.service`（含 runtime-pin drop-in），沒有 ExecStartPre／ExecStopPost 或 lane-health 指令；10個已具現化 service 的 cat 亦逐一核不到該 hook。`native-details.json` 則明列 lane-health.timer／service 的 LoadState=not-found、inactive/dead。因此該快照已觀察的正式 systemd 入口**沒有執行 lane-health**；不是只從 list-timers 缺名推論，也不以 repo 模板代 native。未觀察的手動／cron 入口不作全域否定，沒有為此擴查或操作正式機。新增來源的原檔 SHA／bytes 與取得時刻均在同收據。

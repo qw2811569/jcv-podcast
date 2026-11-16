@@ -21,10 +21,22 @@ function safePath(relative, episode) {
   return relative
 }
 function validCardZip(file) {
-  const listed = spawnSync('unzip', ['-Z1', file], { encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024 })
-  const tested = spawnSync('unzip', ['-tq', file], { encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024 })
-  if (listed.status !== 0 || tested.status !== 0) return false
-  const names = listed.stdout.split('\n').filter(Boolean)
+  // Python 3 is already a P3 runtime dependency (the card renderer creates ZIPs
+  // through zipfile too). Validate with its public API instead of an undeclared
+  // OS unzip executable; missing Python, bad CRC or malformed output fail closed.
+  const checked = spawnSync('python3', ['-c', `import json, sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    # Open each ZipInfo, not its name: duplicate names must not hide an
+    # earlier corrupt entry (ZipFile.testzip resolves duplicates by name).
+    for member in archive.infolist():
+        with archive.open(member) as body:
+            while body.read(1024 * 1024): pass
+    print(json.dumps(archive.namelist(), ensure_ascii=False))
+`, file], { encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024 })
+  if (checked.status !== 0) return false
+  let names
+  try { names = JSON.parse(checked.stdout) } catch { return false }
+  if (!Array.isArray(names) || names.some(name => typeof name !== 'string')) return false
   return names.some(name => /\.png$/iu.test(name))
     && names.every(name => !name.startsWith('/') && !name.includes('\\')
       && !name.split('/').some(part => part === '.' || part === '..'))

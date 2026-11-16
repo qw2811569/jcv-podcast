@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
+import { assertUniquePublicationShortcode } from './lib/instagram-publication.mjs'
 
 const tools = import.meta.dirname
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -157,6 +158,46 @@ test('R075 官方收盤價按錄音窗開獎並入 calls-stats，history 保留�
   assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
 })
 
+test('G15: settled audit reuses exact original pins, inventories every time and rejects changed official originals', async t => {
+  const { inspectAppCardLedger, verifierSourceFingerprint } = await import('./audit-app-card-ledgers.mjs')
+  const { verifyOwnerRuledCard } = await import('./lib/owner-ruled-card.mjs')
+  const f = fixture(t), registry = read(path.join(f.root, 'episode-registry.json'))
+  registry.schema_version = 1; registry.active_episode = 'ep68'
+  for (const [ep, row] of Object.entries(registry.episodes)) Object.assign(row, {
+    weekday: 'fri', previous_published_episode: ep === 'ep66' ? 'ep64' : 'ep66', status: 'in_production', exception: null })
+  f.json('episode-registry.json', registry)
+  fs.mkdirSync(path.join(f.root, 'ep68')); f.json('prices.json', pricePacket())
+  assert.equal(f.run('freeze').status, 0)
+  assert.equal(f.run('freeze', ['--source', 'owner-ruled-card', '--settle', '--official-prices', path.join(f.root, 'prices.json')]).status, 0)
+  let checks = 0
+  const verify = (...args) => { checks++; return verifyOwnerRuledCard(...args) }
+  const args = { podcastDir: f.root, episode: 'ep66', verify,
+    sourceFingerprint: () => verifierSourceFingerprint(path.join(f.root, 'tools')) }
+  const first = await inspectAppCardLedger(args), next = await inspectAppCardLedger(args)
+  assert.equal(checks, 1); assert.equal(first.ledger.verification, 'CHECKED_NOW')
+  assert.equal(next.ledger.verification, 'CACHED_SETTLED_UNCHANGED')
+  assert.equal(next.sets.length, 3); assert.equal(next.scope.includes('not card QA'), true)
+  // Change only isolated verifier dependencies, never the checkout's source.
+  // Includes direct imports, a transitive dependency and subprocess gate roots.
+  for (const file of ['lib/instagram-publication.mjs', 'collect-reveal-scan.mjs',
+    'lib/quadrant-contract-profiles.mjs', 'lib/evaluation-plan.mjs',
+    'lib/forecast-role-stock-codes.mjs', 'lib/market-closure.mjs',
+    'lib/research-mainline-strategy.mjs', 'check-scoring-population.mjs', 'check-forecast-contracts.mjs']) {
+    fs.appendFileSync(path.join(f.root, 'tools', file), '\n// isolated verifier revision\n')
+    assert.equal((await inspectAppCardLedger(args)).ledger.verification, 'CHECKED_NOW', file)
+    assert.equal((await inspectAppCardLedger(args)).ledger.verification, 'CACHED_SETTLED_UNCHANGED', file)
+  }
+  const dependency = path.join(f.root, 'tools/lib/market-closure.mjs')
+  const dependencyBytes = fs.readFileSync(dependency)
+  fs.unlinkSync(dependency)
+  await assert.rejects(() => inspectAppCardLedger(args), /ENOENT/u)
+  fs.writeFileSync(dependency, dependencyBytes)
+  const checksBeforeDrift = checks
+  fs.appendFileSync(path.join(f.root, 'ep66/owner-ruled-card/official-prices.json'), '\n')
+  await assert.rejects(() => inspectAppCardLedger(args), /SHA|sha|原件/u)
+  assert.equal(checks, checksBeforeDrift + 1)
+})
+
 test('verify 拒絕原件 symlink，即使 SHA 相同也不得讀到封存目錄外', t => {
   const f = fixture(t)
   assert.equal(f.run('freeze').status, 0)
@@ -258,9 +299,11 @@ test('PNG 缺獨立 reviewer attestation 時 manifest 和 SHA 不足以入帳', 
   const png = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000b49444154789c636000020000050001a5f645400000000049454e44ae426082', 'hex')
   fs.writeFileSync(path.join(f.root, 'card.png'), png)
   f.json('manifest.json', { episode: 'EP66', card_sha256: sha(png), calls: f.calls })
-  f.args[f.args.indexOf('--card') + 1] = path.join(f.root, 'card.png')
-  f.args[f.args.indexOf('--card-sha256') + 1] = sha(png)
-  const r = f.run('freeze', [...f.args, '--manifest', path.join(f.root, 'manifest.json')])
+  const args = [...f.args]
+  args[args.indexOf('--card') + 1] = path.join(f.root, 'card.png')
+  args[args.indexOf('--card-sha256') + 1] = sha(png)
+  args.push('--manifest', path.join(f.root, 'manifest.json'))
+  const r = f.run('freeze', args)
   assert.notEqual(r.status, 0)
   assert.match(r.stderr, /attestation/u)
 })
@@ -614,7 +657,8 @@ test('PNG contract 開獎保留 SHA 綁定的 attestation HTML 作 scoring 卡�
   fs.writeFileSync(path.join(f.root, 'card.png'), png)
   f.json('manifest.json', { episode: 'EP68', card_sha256: sha(png), calls: f.calls })
   f.json('attestation.json', { episode: 'EP68', card_sha256: sha(png), reviewer: 'synthetic-test-reviewer', reviewed_at: '2026-10-30T01:00:00Z', statement: 'I inspected the PNG and transcribed every forecast-role stock code and name', forecast_role_html: fs.readFileSync(path.join(f.root, 'card.html'), 'utf8') })
-  args[args.indexOf('--card') + 1] = path.join(f.root, 'card.png'); args[args.indexOf('--card-sha256') + 1] = sha(png)
+  args[args.indexOf('--card') + 1] = path.join(f.root, 'card.png')
+  args[args.indexOf('--card-sha256') + 1] = sha(png)
   args.push('--manifest', path.join(f.root, 'manifest.json'), '--reviewer-attestation', path.join(f.root, 'attestation.json'))
   const frozen = f.run('freeze', args); assert.equal(frozen.status, 0, frozen.stderr)
   await prepareContractReveal(f)
@@ -1069,25 +1113,283 @@ test('成功發布後兩個 verify 入口皆不改檔案內容、檔名、mtime 
 
 
 test('publication-confirmations 的 IG shortcode 也保留集號，壞 JSON 列出集號與檔名', async t => {
-  for (const mode of ['published_url', 'published_urls', 'cross-directory', 'same-episode', 'other-shortcode', 'invalid-json']) await t.test(mode, st => {
+  for (const mode of ['published_url', 'published_urls', 'cross-directory', 'same-episode', 'other-shortcode',
+    'invalid-json', 'invalid-json-current', 'invalid-json-hit', 'invalid-json-owner-path-hit', 'invalid-json-current-hit', 'invalid-json-case-different']) await t.test(mode, st => {
     const f = publicationFixture(st)
-    const directory = path.join(f.root, 'ep64/publication-confirmations')
+    const directory = path.join(f.root, `${mode.startsWith('invalid-json-current') || mode === 'same-episode' ? 'ep66' : 'ep64'}/publication-confirmations`)
     fs.mkdirSync(directory, { recursive: true })
     const file = path.join(directory, 'owner-confirmation.json')
     const owner = mode === 'same-episode' ? 'EP66' : mode === 'cross-directory' ? 'EP54' : 'EP64'
     const url = mode === 'other-shortcode' ? 'https://www.instagram.com/p/OtherPost/' : f.url + '?img_index=1'
     const confirmation = { episode: owner, published: true,
       ...(mode === 'published_urls' ? { published_urls: [url.replace('/p/', '/jiucaivoice/p/')] } : { published_url: url }) }
-    fs.writeFileSync(file, mode === 'invalid-json' ? '{invalid' : JSON.stringify(confirmation))
+    const broken = mode.includes('owner-path') ? `{invalid ${f.url.replace('/p/', '/jiucaivoice/p/')}`
+      : mode.endsWith('-hit') ? `{invalid ${f.url}` : mode.endsWith('case-different') ? `{invalid ${f.url.toLowerCase()}` : '{invalid'
+    fs.writeFileSync(file, mode.startsWith('invalid-json') ? broken : JSON.stringify(confirmation))
     const before = fs.readFileSync(f.snapshot)
     const result = f.publish()
-    if (mode === 'same-episode' || mode === 'other-shortcode') assert.equal(result.status, 0, result.stderr)
+    if (['same-episode', 'other-shortcode', 'invalid-json', 'invalid-json-current', 'invalid-json-current-hit', 'invalid-json-case-different'].includes(mode)) {
+      assert.equal(result.status, 0, result.stderr)
+      if (mode.startsWith('invalid-json')) {
+        const sealed = read(path.join(f.root, 'ep66/publication-evidence/OwnerFixture/v1/receipt.json'))
+        assert.equal(sealed.binding_gaps[0].shortcode_hit, mode === 'invalid-json-current-hit')
+        assert.match(sealed.binding_gaps[0].path, /ep(?:64|66)\/publication-confirmations\/owner-confirmation.json/u)
+      }
+    }
     else {
       assert.equal(result.status, 1, result.stderr)
       assert.match(result.stderr, /BLOCK: owner-ruled-card preflight/u)
-      if (mode === 'invalid-json') assert.match(result.stderr, /publication-confirmations 無法解析：ep64 ep64\/publication-confirmations\/owner-confirmation\.json/u)
+      if (mode.startsWith('invalid-json')) assert.match(result.stderr, /RAW_SHORTCODE_HIT.*shortcode.*OwnerFixture/u)
       else assert.match(result.stderr, /shortcode.*別集/u)
       assert.deepEqual(fs.readFileSync(f.snapshot), before)
     }
+  })
+})
+
+test('G15: recorded / contract normal freeze→verify→formal-reader→card-materials keeps exact owner originals without legacy Q1', async t => {
+  const { planCardMaterials } = await import('./lib/drive-session/card-materials.mjs')
+  for (const ep of ['ep66', 'ep68']) await t.test(ep === 'ep66' ? 'recorded' : 'contract', st => {
+    const f = fixture(st, ep)
+    const registry = read(path.join(f.root, 'episode-registry.json'))
+    registry.active_episode = ep
+    for (const row of Object.values(registry.episodes)) row.status = 'in_production'
+    f.json('episode-registry.json', registry)
+    assert.equal(f.run('freeze', ep === 'ep66' ? f.args : prospective(f)).status, 0)
+    assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+    const program = `import importlib.util,json,sys\nfrom pathlib import Path\nfrom unittest.mock import patch\nspec=importlib.util.spec_from_file_location('reader',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nclass R:\n def __init__(self,v): self.v=v\n def __enter__(self): return self\n def __exit__(self,*a): pass\n def read(self): return self.v.encode()\nwith patch.object(m,'ROOT',Path(sys.argv[2])),patch.object(m.urllib.request,'urlopen',side_effect=lambda req,timeout:R(m.IDENTITY[req.full_url.split('/computeMetadata/v1/')[1]])):\n print(json.dumps(m.collect(json.loads(sys.argv[3]))))\n`
+    const request = { episode: ep, air_date: registry.episodes[ep].air_date, slot: 'fri' }
+    const collect = () => {
+      const run = spawnSync('python3', ['-c', program, path.join(tools, 'lib/drive-session/formal-reader.py'), f.root, JSON.stringify(request)], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
+      assert.equal(run.status, 0, run.stderr)
+      return JSON.parse(run.stdout)
+    }
+    const snapshot = collect(), originals = read(f.snapshot).source_refs
+    const material = planCardMaterials({ snapshot })
+    for (const ref of originals) {
+      const source = snapshot.files.find(r => r.path === ref.path)
+      assert.ok(source, `formal reader must ship ${ref.path}`); assert.equal(source.sha256, ref.sha256)
+      const row = material.files.find(r => r.path === ref.path)
+      assert.ok(row, `planner must ship ${ref.path}`); assert.equal(row.sha256, ref.sha256); assert.equal(row.bytes, source.bytes)
+    }
+    const gap = material.gaps.join('\n')
+    assert.doesNotMatch(gap, new RegExp(`${ep}/(?:selection-finalization|research-mainline-shadow-settlement|biaotai-scan)\\.json`))
+    if (ep === 'ep66') assert.doesNotMatch(gap, /ep66\/(?:frozen-calls|forecast-contracts)/)
+    else for (const name of ['frozen-calls.json', 'forecast-contracts.json']) {
+      const canonical = snapshot.files.find(r => r.path === `${ep}/${name}`)
+      const original = snapshot.files.find(r => r.path === `${ep}/owner-ruled-card/${name}`)
+      assert.ok(canonical && original); assert.equal(canonical.sha256, original.sha256)
+    }
+    fs.appendFileSync(path.join(f.root, originals[0].path), 'corruption')
+    const drift = collect()
+    assert.ok(drift.card_gaps.some(g => g.includes(originals[0].path) && g.includes('sha_mismatch')))
+    assert.ok(!drift.files.some(r => r.path === originals[0].path))
+    assert.notEqual(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+  })
+})
+
+test('G15: run-slot settlement / strategy prerequisites allow R075 typed source and next compute without new mainline issuance', async t => {
+  const { settleResearchMainline } = await import('./settle-research-mainline.mjs')
+  const { checkResearchMainlineRevealState } = await import('./check-research-mainline-strategy.mjs')
+  const f = fixture(t, 'ep68')
+  assert.equal(f.run('freeze', prospective(f)).status, 0)
+  await prepareContractReveal(f)
+  fs.mkdirSync(path.join(f.root, 'data/strategy-evaluation'), { recursive: true })
+  f.json('data/strategy-evaluation/research-mainline-shadow-index.json', { contract_version: 'research-mainline-shadow-index-v1', strategy_id: 'research-mainline-shadow-v1',
+    active_policy_ref: { path: 'data/strategy-evaluation/research-mainline-shadow-policy-v2.json', version: 'research-mainline-shadow-v2', sha256: 'a'.repeat(64) }, entries: [], reviews: [] })
+  const before = fs.readFileSync(path.join(f.root, 'data/strategy-evaluation/research-mainline-shadow-index.json'))
+  const settled = settleResearchMainline({ podcastDir: f.root, revealEpisode: 'ep70', write: true, now: '2026-11-06T18:00:00+08:00' })
+  assert.equal(settled.skip_reason, 'SOURCE_EPISODE_NOT_INDEXED')
+  assert.equal(checkResearchMainlineRevealState(f.root, 'ep70').settlement_status, 'NOT_APPLICABLE_OWNER_TYPED')
+  // R075 typed contracts have no legacy research-mainline state authority.
+  // An unrelated invalid legacy index stays untouched and cannot block them.
+  f.json('data/strategy-evaluation/research-mainline-shadow-index.json', { invalid_legacy_state_fixture: true })
+  assert.equal(checkResearchMainlineRevealState(f.root, 'ep70').settlement_status, 'NOT_APPLICABLE_OWNER_TYPED')
+  assert.deepEqual(read(path.join(f.root, 'data/strategy-evaluation/research-mainline-shadow-index.json')), { invalid_legacy_state_fixture: true })
+  fs.writeFileSync(path.join(f.root, 'data/strategy-evaluation/research-mainline-shadow-index.json'), before)
+  const computed = spawnSync(process.execPath, [path.join(f.root, 'tools/compute-verdicts.mjs'), 'ep70', '--write'], { encoding: 'utf8' })
+  assert.equal(computed.status, 0, computed.stderr)
+  assert.equal(read(path.join(f.root, 'ep70/verdicts.computed.json')).results[0].verdict, '中')
+  assert.deepEqual(fs.readFileSync(path.join(f.root, 'data/strategy-evaluation/research-mainline-shadow-index.json')), before)
+  assert.equal(fs.existsSync(path.join(f.root, 'ep70/research-mainline-shadow-issuance.json')), false)
+  const contract = read(path.join(f.root, 'ep68/forecast-contracts.json'))
+  contract.profile_snapshots['quadrants-v2.q2-no-chase@2'].direction = 'research_mainline_settlement'
+  f.json('ep68/forecast-contracts.json', contract)
+  assert.throws(() => checkResearchMainlineRevealState(f.root, 'ep70'), /SHA|sha|pin|漂移|R075/)
+})
+
+test('既有owner章回讀對壞confirmation/history原件的raw shortcode hit仍BLOCK', async t => {
+  for (const kind of ['confirmation', 'history']) await t.test(kind, st => {
+    const f = publicationFixture(st)
+    assert.equal(f.publish().status, 0)
+    const snapshotBefore = fs.readFileSync(f.snapshot)
+    const file = kind === 'history' ? path.join(f.root, 'tools/biaotai-history.json')
+      : path.join(f.root, 'ep64/publication-confirmations/broken.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, `{invalid ${f.url.replace('/p/', '/jiucaivoice/p/')}`)
+    const result = f.run('verify', ['--source', 'owner-ruled-card'])
+    assert.equal(result.status, 2)
+    assert.match(result.stderr, /RAW_SHORTCODE_HIT.*OwnerFixture/u)
+    assert.deepEqual(fs.readFileSync(f.snapshot), snapshotBefore)
+    if (kind === 'confirmation') {
+      fs.writeFileSync(file, '{invalid no candidate here')
+      assert.equal(f.run('verify', ['--source', 'owner-ruled-card']).status, 0)
+    }
+  })
+})
+
+
+test('raw scan covers parseable nonstandard links and every confirmation filename with row ownership', async t => {
+  const variants = [
+    ['no-scheme', 'owner.json', 'www.instagram.com/p/OwnerFixture/'],
+    ['bare-path', 'owner.json', '/p/OwnerFixture/'],
+    ['percent-encoded', 'owner.json', 'https%3A%2F%2Fwww.instagram.com%2Fp%2FOwnerFixture%2F'],
+    ['uppercase-extension', 'owner.JSON', '/p/OwnerFixture/'],
+    ['temporary-extension', 'owner.json.tmp', '/p/OwnerFixture/'],
+    ['unparseable', 'owner.json.tmp', null],
+  ]
+  for (const [label, filename, url] of variants) {
+    for (const same of [false, true]) for (const hit of [false, true]) {
+      await t.test(`${label} same=${same} hit=${hit}`, st => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-raw-binding-'))
+        st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+        const directory = path.join(root, same ? 'ep66' : 'ep64', 'publication-confirmations')
+        fs.mkdirSync(directory, { recursive: true })
+        const candidate = hit ? 'OwnerFixture' : 'OtherPost'
+        const raw = url ? JSON.stringify({ published_url: url.replaceAll('OwnerFixture', candidate) }) : `{invalid ${candidate}`
+        fs.writeFileSync(path.join(directory, filename), raw)
+        const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+        if (hit && !same) assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+        else {
+          const result = check()
+          assert.equal(result.gaps.length, url ? 0 : 1)
+          if (!url) assert.equal(result.gaps[0].shortcode_hit, hit)
+        }
+      })
+    }
+  }
+  for (const owner of ['EP64', 'EP66', 66, null]) for (const hit of [false, true]) {
+    await t.test(`history row=${owner} hit=${hit}`, st => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-history-raw-'))
+      st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+      fs.mkdirSync(path.join(root, 'tools'))
+      fs.writeFileSync(path.join(root, 'tools/biaotai-history.json'), JSON.stringify({ rows: [
+        { episode: owner, url: '/p/' + (hit ? 'OwnerFixture' : 'OtherPost') + '/' },
+        { episode: 'EP64', url: '/p/OtherPost/' },
+      ] }))
+      const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+      if (hit && !['EP66', 66].includes(owner)) assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+      else assert.deepEqual(check(), { gaps: [] })
+    })
+  }
+  await t.test('subdirectory and unreadable entries leave explicit gaps', st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-binding-gap-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const directory = path.join(root, 'ep64/publication-confirmations')
+    fs.mkdirSync(path.join(directory, 'nested'), { recursive: true })
+    fs.writeFileSync(path.join(directory, 'unreadable.json'), 'OwnerFixture')
+    const original = fs.readFileSync
+    st.mock.method(fs, 'readFileSync', function(file, ...args) {
+      if (file === path.join(directory, 'unreadable.json')) { const error = new Error('permission denied'); error.code = 'EACCES'; throw error }
+      return original.call(this, file, ...args)
+    })
+    const result = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.equal(result.gaps.length, 2)
+    assert.equal(result.gaps.every(gap => gap.shortcode_hit === null), true)
+    assert.match(result.gaps.find(gap => gap.path.endsWith('unreadable.json')).reason, /EACCES/u)
+    const originalReaddir = fs.readdirSync
+    st.mock.method(fs, 'readdirSync', file => {
+      if (file === directory) { const error = new Error('permission denied'); error.code = 'EACCES'; throw error }
+      return originalReaddir(file)
+    })
+    const unreadableDirectory = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.equal(unreadableDirectory.gaps.length, 1)
+    assert.match(unreadableDirectory.gaps[0].reason, /directory_read_error: EACCES/u)
+  })
+})
+
+// #97 malformed-episode-owner only: exercise the real authority and actual UTF-8 files.
+// With the pre-fix authority, the same-directory foreign/unknown/conflicting hit cases
+// below fail assert.throws (Missing expected exception), rather than a fixture setup error.
+test('#97 malformed confirmation episode declarations constrain directory ownership', async t => {
+  const declarations = [
+    ['foreign string', '"episode":"EP64",', false],
+    ['foreign number', '"episode":64,', false],
+    ['foreign episode_label', '"episode_label":"EP68",', false],
+    ['same episode_label', '"episode_label":"EP66",', true],
+    ['foreign ep', '"ep":"EP68",', false],
+    ['same ep', '"ep":66,', true],
+    ['foreign escaped episode key', String.raw`"\u0065pisode":"EP68",`, false],
+    ['same escaped episode key', String.raw`"\u0065pisode":"EP66",`, true],
+    ['foreign escaped episode_label key', String.raw`"episode\u005flabel":"EP68",`, false],
+    ['foreign escaped ep key', String.raw`"\u0065p":"EP68",`, false],
+    ['conflicting aliases', '"episode":"EP66","ep":"EP68",', false],
+    ['unknown alias', '"episode_label":"unknown",', false],
+    ['plain-text foreign mention', '"note":"EP68 was mentioned",', true],
+    ['quoted declaration in plain text', String.raw`"note":"the text \"episode\":\"EP68\" is a mention",`, true],
+    ['same string', '"episode":"EP66",', true],
+    ['same normalized string', '"episode":"ep66",', true],
+    ['same number', '"episode":66,', true],
+    ['no declaration', '', true],
+    ['unknown string', '"episode":"unknown",', false],
+    ['null owner', '"episode":null,', false],
+    ['boolean owner', '"episode":true,', false],
+    ['array is not an owner', '"episode":["EP66"],', false],
+    ['truncated owner', '"episode":"EP6', false],
+    ['missing owner', '"episode":', false],
+    ['conflicting duplicate', '"episode":"EP66","episode":"EP64",', false],
+    ['conflicting reverse duplicate', '"episode":"EP64","episode":"EP66",', false],
+    ['agreeing duplicate', '"episode":"EP66","episode":66,', true],
+    ['conflicting nested owner', '"episode":"EP66","row":{"episode":"EP64"},', false],
+  ]
+  for (const [label, declaration, agrees] of declarations) {
+    for (const directoryOwner of ['ep66', 'ep64']) for (const hit of [true, false]) {
+      await t.test(`${label} directory=${directoryOwner} hit=${hit}`, st => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-malformed-owner-'))
+        st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+        const relative = `${directoryOwner}/publication-confirmations/owner.json.tmp`
+        const file = path.join(root, relative)
+        fs.mkdirSync(path.dirname(file), { recursive: true })
+        const candidate = hit ? 'OwnerFixture' : 'OtherPost'
+        // Truncated document: even declarations with a complete scalar cannot parse.
+        const raw = Buffer.from(`{${declaration}\n"published_url":"https://www.instagram.com/p/${candidate}/",\n`)
+        fs.writeFileSync(file, raw)
+        assert.throws(() => JSON.parse(raw.toString('utf8')), SyntaxError)
+        const expectedGap = { episode: directoryOwner, path: relative,
+          reason: 'publication-confirmations 無法解析', bytes: raw.length, raw_sha256: sha(raw),
+          shortcode_hit: hit, same_episode: hit && directoryOwner === 'ep66' && agrees }
+        const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+        if (hit && !expectedGap.same_episode) {
+          assert.throws(check, error => {
+            assert.equal(error.code, 'IG_BINDING_RAW_SHORTCODE_HIT')
+            assert.match(error.message, /RAW_SHORTCODE_HIT.*OwnerFixture/u)
+            assert.deepEqual(error.bindingGap, expectedGap)
+            return true
+          })
+        } else assert.deepEqual(check(), { gaps: [expectedGap] })
+        assert.deepEqual(fs.readFileSync(file), raw, 'binding checks never repair or rewrite the original')
+        assert.deepEqual(fs.readdirSync(path.dirname(file)), ['owner.json.tmp'])
+      })
+    }
+  }
+})
+
+test('#97 malformed same-directory foreign owner blocks publication preflight and owner readback', async t => {
+  for (const stage of ['preflight', 'readback']) await t.test(stage, st => {
+    const f = publicationFixture(st)
+    if (stage === 'readback') assert.equal(f.publish().status, 0)
+    const before = fs.readFileSync(f.snapshot)
+    const historyFile = path.join(f.root, 'tools/biaotai-history.json')
+    const history = fs.readFileSync(historyFile)
+    const file = path.join(f.root, 'ep66/publication-confirmations/foreign.json')
+    const raw = Buffer.from(`{"episode":"EP64","published_url":"${f.url}",`)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, raw)
+    const result = stage === 'preflight' ? f.publish() : f.run('verify', ['--source', 'owner-ruled-card'])
+    assert.equal(result.status, stage === 'preflight' ? 1 : 2, result.stderr)
+    assert.match(result.stderr, /RAW_SHORTCODE_HIT.*OwnerFixture/u)
+    assert.deepEqual(fs.readFileSync(f.snapshot), before)
+    assert.deepEqual(fs.readFileSync(historyFile), history)
+    assert.deepEqual(fs.readFileSync(file), raw)
+    if (stage === 'preflight') assert.equal(fs.existsSync(path.join(f.root, 'ep66/publication-evidence')), false)
   })
 })

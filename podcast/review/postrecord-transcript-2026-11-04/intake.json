@@ -1,0 +1,121 @@
+{
+  "schema": "postrecord-intake/v1",
+  "at": "2026-11-04T13:23:10.363154+00:00",
+  "source": "/home/chenkuichen/app/jcv-podcast/.tmp/ep69-cards-completion-20261104/transcript-production-independence-status.md",
+  "source_observation_at": "2026-11-04T21:05:26+08:00",
+  "work_order": "P3-postrecord-independence",
+  "base_sha": "941ef8a8488689fc028751950ad84cb2cc0f72cc",
+  "status": "ENGINEERING_CANDIDATE",
+  "formal": false,
+  "native_allowed": false,
+  "notion_writer": "claude-app",
+  "claude_started": false,
+  "scope": "new formal-host tool and isolated build output; no protected runtime entry, deployment, Notion mutation, model installation or schedule change",
+  "dedup": {
+    "open_issues": [
+      104,
+      97,
+      96,
+      11
+    ],
+    "open_pull_requests": [
+      108,
+      107,
+      106,
+      105,
+      84,
+      82,
+      70,
+      39,
+      32,
+      31,
+      29,
+      28,
+      27,
+      26,
+      25,
+      23,
+      22,
+      20,
+      19,
+      18,
+      17,
+      16,
+      15,
+      14,
+      13,
+      12,
+      10
+    ],
+    "existing_order_states": {
+      "P3-97-confirmation-owner": "pending_review",
+      "P3-prod-data-recovery-20261104": "pending_review, attempt3 retries2",
+      "P3-104-historical-remote-resources": "pending_review"
+    },
+    "claude_last_substantive": {
+      "P1": "2026-11-02T20:28:17.068Z; 3eee19e2-8b8b-4362-ae4a-3fc092b2f4d8/c4c5fb5d-e687-4f3f-b26d-f13c2536e6db",
+      "P2": "2026-11-02T16:32:37.771Z; c5164b21-61be-4b3a-b432-ba77775c8f95/401c03d4-f7cb-4225-b8ac-909dda64aa24",
+      "P3_task": "2026-11-02T10:27:02.543Z; c71a985e-4516-4387-b8a5-2c6ac6b3d6c0/26203905-3aea-40e4-b2cb-3e173a862ac6",
+      "P3_latest_capacity": "2026-11-02T13:14:20.337Z; edb7edf5-1a15-44b2-978c-b4a5ef98960f/6f98fdc5-ec2c-43eb-9d37-98981d31a7b5",
+      "P4": "2026-11-01T21:07:00.435Z; 6e96c797-374e-41b2-8445-4aaf5e230b5c/a7f5f2cd-8407-4b33-8a6b-3aaab6a8e4a3"
+    }
+  },
+  "required_pin_delta_against_base_manifest": [
+    {
+      "path": "podcast/tools/run-postrecord-transcript.py",
+      "current_pin": null,
+      "candidate_sha256": "3a984c47b7adbf2b6ac552d6a669fa4b1a742acd9fc3d4934e72fc39b0515334"
+    },
+    {
+      "path": "podcast/tools/kuishu-prompt.txt",
+      "current_pin": null,
+      "candidate_sha256": "25d1ebcce9002f3a519b59db2651b1e6372bbe0fd6c7d788eceedda5817a40ad"
+    },
+    {
+      "path": "podcast/tools/build-transcript.mjs",
+      "current_pin": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931",
+      "candidate_sha256": "450a013688215c55e61b40bfa9bd5763c9752eed489affa177d2f42831490781"
+    }
+  ],
+  "required_production_evidence": [
+    "same-head Claude review and complete CI",
+    "reviewed formal manifest/config and unit installation",
+    "formal local model inference on genuine episode audio without development ASR",
+    "app consumption of handoff and original Notion page delivery",
+    "fresh formal full-page readback and retained human edits",
+    "native failure/retry proof"
+  ],
+  "human_interventions": 0,
+  "revision_20261105": {
+    "review": "https://github.com/qw2811569/jcv-podcast/pull/109#issuecomment-6648099373",
+    "fixes": [
+      "chunked audio/source/model sha256",
+      "HTTPS and redirect validation; loopback HTTP via test-only keyword",
+      "pin renderer and voice consumer; private PATH shim execs settings.python"
+    ],
+    "closure_patch": ".tmp/postrecord-revision-20261105/runtime-manifest.patch",
+    "closure_pin": "63c115026de81eae7a341dd5a9f0657e9230d06ec85be502265458670b8160f4",
+    "deploy_modified": false,
+    "formal_evidence": "NOT_RUN; pending owner integration and live acceptance",
+    "tokens": {
+      "input": "unknown",
+      "cached": "unknown",
+      "output": "unknown"
+    },
+    "cost": "unknown",
+    "cost_source": "not exposed by interactive session",
+    "verification": {
+      "workflow_checks": 13,
+      "workflow_checks_status": "PASS",
+      "builder_tests": 16,
+      "postrecord_tests": 24,
+      "closure_tests": 3,
+      "closure_status": "PASS_WITH_PATCH_ONLY",
+      "ignored_outside_exemptions": [],
+      "evidence": "/home/chenkuichen/.local/state/jcv-work-orders/worktrees/P3-postrecord-independence-a1/.tmp/postrecord-revision-20261105"
+    },
+    "checks_started_at": "2026-11-05T15:16:56.463261+00:00",
+    "checks_ended_at": "2026-11-05T15:18:52.209801+00:00",
+    "checks_elapsed_seconds": 95.968
+  }
+}
