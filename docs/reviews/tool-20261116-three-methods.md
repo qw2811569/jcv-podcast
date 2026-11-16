@@ -20,6 +20,13 @@
 
 - `python3 podcast/tools/receive-drive-drafts.test.py`：exit 0，9 tests；含本單新增合成三欄、CRLF 與 UTF-8 原 bytes 保存案例，無 registry／Notion 寫入。
 - `python3 podcast/tools/fixed-units.test.py`：exit 0，7 tests；既有缺段負件仍告警。不是實際單集或正式可錄證明。
-- source stamp 與來源／package 回歸待封版後記錄。
+- `python3 podcast/tools/stamp-desktop-writer-methods.py --write --version 0.8.11 --source-commit ae7c368ccb92d3f5cff5422e14d0a63781ee5e39`：exit 0；三份正文已先 commit，再以真 body commit 蓋標頭，未重新 pin 權威來源。
+- `python3 podcast/tools/check-desktop-writer-sources.py`：exit 0，PASS；method 0.8.11、repo 殼仍 0.9.0，13 個來源、12 個既有裁示 pin 未變。不是帳號殼已更新的證明。
+- `python3 podcast/tools/check-desktop-writer-sources.test.py`：exit 0，28 tests；涵蓋來源漂移拒絕、body commit、標頭與 package 回歸。測試用 ZIP 只在臨時 fixture，不交付殼。
+- `node --test podcast/tools/lib/friday-fixed-units.test.mjs podcast/tools/lib/wednesday-sector-board.test.mjs`：exit 0，31 tests，0 skipped；固定單元正負件維持既有結果。
+- `git diff --check`：exit 0。相關自動測試合計 75 項，沒有執行全 repo CI、正式 gate 或真 app 製稿／出圖。
+- 受限版 `ce-code-review` 同 context 自查：已讀 base→本輪的三份 method、收件測試、發殼 runbook 與 stamp diff，沿實際 receiver 與 fixed-unit 呼叫路徑核對；未發現具證據的 blocker／major／minor。不是獨立 reviewer 簽字。
+
+U1／U2／U3 本機單位完成。下一步由既定整合 owner 採用本分支並依另案權限發布；app 端在真 Drive method 讀回前不要刪第十一節。未取得帳號現行殼原檔，不製作可安裝的新殼；下次發殼 owner 沿 runbook 取原件。沒有新增可泛化的教訓，未執行 ce-compound 寫提案或持久 memory。
 
 `mode: return-to-caller`；`standalone_shipping_skipped: true`。
