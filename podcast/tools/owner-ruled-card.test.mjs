@@ -1281,7 +1281,7 @@ test('raw scan covers parseable nonstandard links and every confirmation filenam
       else assert.deepEqual(check(), { gaps: [] })
     })
   }
-  await t.test('subdirectory and unreadable entries leave explicit gaps', st => {
+  await t.test('empty subdirectory is scanned and unreadable entries leave explicit gaps', st => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-binding-gap-'))
     st.after(() => fs.rmSync(root, { recursive: true, force: true }))
     const directory = path.join(root, 'ep64/publication-confirmations')
@@ -1293,17 +1293,277 @@ test('raw scan covers parseable nonstandard links and every confirmation filenam
       return original.call(this, file, ...args)
     })
     const result = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
-    assert.equal(result.gaps.length, 2)
+    assert.equal(result.gaps.length, 1)
     assert.equal(result.gaps.every(gap => gap.shortcode_hit === null), true)
     assert.match(result.gaps.find(gap => gap.path.endsWith('unreadable.json')).reason, /EACCES/u)
     const originalReaddir = fs.readdirSync
-    st.mock.method(fs, 'readdirSync', file => {
+    st.mock.method(fs, 'readdirSync', (file, ...args) => {
       if (file === directory) { const error = new Error('permission denied'); error.code = 'EACCES'; throw error }
-      return originalReaddir(file)
+      return originalReaddir(file, ...args)
     })
     const unreadableDirectory = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
     assert.equal(unreadableDirectory.gaps.length, 1)
     assert.match(unreadableDirectory.gaps[0].reason, /directory_read_error: EACCES/u)
+  })
+})
+
+test('#97 parseable confirmations check every declared episode against directory ownership', async t => {
+  const declarations = [
+    ['episode', owner => `"episode":"${owner}"`],
+    ['episode_label', owner => `"episode_label":"${owner}"`],
+    ['ep', owner => `"ep":"${owner}"`],
+    ['case insensitive key', owner => `"Episode":"${owner}"`],
+    ['nested alias', owner => `"row":{"episode_label":"${owner}"}`],
+    ['duplicate declaration', owner => `"episode_label":"${owner}","episode_label":"EP66"`],
+    ['conflicting aliases', owner => `"episode":"EP66","ep":"${owner}"`],
+  ]
+  for (const [label, declaration] of declarations) for (const owner of ['EP66', 'EP68']) for (const hit of [true, false]) {
+    await t.test(`${label} declared=${owner} hit=${hit}`, st => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-parsed-owner-'))
+      st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+      const file = path.join(root, 'ep66/publication-confirmations/owner.json')
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      const raw = `{${declaration(owner)},"url":"/p/${hit ? 'OwnerFixture' : 'OtherPost'}/"}`
+      JSON.parse(raw)
+      fs.writeFileSync(file, raw)
+      const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+      if (hit && owner !== 'EP66') assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+      else assert.deepEqual(check(), { gaps: [] })
+      assert.equal(fs.readFileSync(file, 'utf8'), raw)
+    })
+  }
+})
+
+test('#97 misplaced quotes and alternate declaration syntax cannot hide a foreign episode', async t => {
+  const declarations = [
+    ['missing quote before key', owner => `"note":"abc,"episode":"${owner}",`],
+    ['extra quote before key', owner => `"note":"abc"","episode":"${owner}",`],
+    ['single quoted key', owner => `'episode':"${owner}",`],
+    ['single quoted key and value', owner => `'episode_label':'${owner}',`],
+    ['capitalized key', owner => `"Episode":"${owner}",`],
+    ['unquoted key', owner => `episode:"${owner}",`],
+    ['unquoted alias', owner => `ep:"${owner}",`],
+    ['missing comma before unquoted key', owner => `"note":"abc" episode:"${owner}",`],
+    ['unquoted key at array start', owner => `"rows":[episode:"${owner}"],`],
+    ['misplaced quote with alternate key', owner => `"note":"abc,'Episode_Label':"${owner}",`],
+  ]
+  for (const [label, declaration] of declarations) for (const owner of ['EP66', 'EP68']) for (const hit of [true, false]) {
+    await t.test(`${label} declared=${owner} hit=${hit}`, st => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-quote-owner-'))
+      st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+      const file = path.join(root, 'ep66/publication-confirmations/owner.json.tmp')
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      const raw = `{${declaration(owner)}"url":"/p/${hit ? 'OwnerFixture' : 'OtherPost'}/",`
+      assert.throws(() => JSON.parse(raw), SyntaxError)
+      fs.writeFileSync(file, raw)
+      const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+      if (hit && owner !== 'EP66') assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+      else {
+        const result = check()
+        assert.equal(result.gaps.length, 1)
+        assert.equal(result.gaps[0].shortcode_hit, hit)
+        assert.equal(result.gaps[0].same_episode, hit)
+      }
+      assert.equal(fs.readFileSync(file, 'utf8'), raw)
+    })
+  }
+})
+
+test('#97 escaped declarations and plain text remain mentions in valid and truncated confirmations', async t => {
+  for (const note of ['EP68 was mentioned', 'the text "episode":"EP68" is a mention',
+    "the text 'episode':'EP68' is a mention", 'the text, episode: EP68 is a mention',
+    ["the text, 'episode':'EP68' is a mention"], ['the text, episode: EP68 is a mention'],
+    [["the text, 'episode':'EP68' is a mention"]]]) {
+    for (const truncated of [false, true]) await t.test(`${JSON.stringify(note)} truncated=${truncated}`, st => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-mention-owner-'))
+      st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+      const file = path.join(root, 'ep66/publication-confirmations/owner.json')
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      const raw = JSON.stringify({ episode: 'EP66', note, url: '/p/OwnerFixture/' })
+      fs.writeFileSync(file, truncated ? raw.slice(0, -1) : raw)
+      const result = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+      assert.equal(result.gaps.length, truncated ? 1 : 0)
+    })
+  }
+})
+
+test('#97 intact mentions survive missing separators without hiding real declarations', async t => {
+  for (const owner of ['EP66', 'EP68']) for (const hit of [true, false]) await t.test(`declared=${owner} hit=${hit}`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-separator-mention-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep66/publication-confirmations/owner.json.tmp')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const raw = `{"episode":"${owner}","note":"the text, episode: EP68 is a mention" "url":"/p/${hit ? 'OwnerFixture' : 'OtherPost'}/"}`
+    assert.throws(() => JSON.parse(raw), SyntaxError)
+    fs.writeFileSync(file, raw)
+    const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    if (hit && owner !== 'EP66') assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+    else {
+      const result = check()
+      assert.equal(result.gaps.length, 1)
+      assert.equal(result.gaps[0].same_episode, hit)
+    }
+  })
+  for (const owner of ['EP66', 'EP68']) await t.test(`quoted mention followed by malformed tail owner=${owner}`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-mention-tail-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep66/publication-confirmations/owner.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const declaration = owner === 'EP66' ? '' : '"episode":"EP68",'
+    const raw = `{"episode":"EP66","note":"the text, episode: EP68 is a mention"${declaration}"url":"/p/OwnerFixture/"}`
+    assert.throws(() => JSON.parse(raw), SyntaxError)
+    fs.writeFileSync(file, raw)
+    const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    if (owner === 'EP68') assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+    else {
+      const result = check()
+      assert.equal(result.gaps.length, 1)
+      assert.equal(result.gaps[0].same_episode, true)
+    }
+  })
+})
+
+test('#97 comma after an episode in a quoted mention stays text, while a real declaration still binds', async t => {
+  for (const truncated of [false, true]) await t.test(`mention truncated=${truncated}`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-comma-mention-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep66/publication-confirmations/owner.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const complete = JSON.stringify({ episode: 'EP66', note: 'the text, episode: EP68, is a mention', url: '/p/OwnerFixture/' })
+    fs.writeFileSync(file, truncated ? complete.slice(0, -1) : complete)
+    const result = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.equal(result.gaps.length, truncated ? 1 : 0)
+    if (truncated) assert.equal(result.gaps[0].shortcode_hit, true)
+  })
+  for (const truncated of [false, true]) await t.test(`real foreign declaration truncated=${truncated}`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-comma-declaration-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep66/publication-confirmations/owner.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const complete = '{"episode":"EP66","note":"the text, episode: EP68, is a mention","Episode":"EP68","url":"/p/OwnerFixture/"}'
+    const raw = truncated ? complete.slice(0, -1) : complete
+    fs.writeFileSync(file, raw)
+    const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    if (truncated) assert.throws(() => JSON.parse(raw), SyntaxError)
+    else assert.doesNotThrow(() => JSON.parse(raw))
+    assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+  })
+})
+
+test('#97 note text with another key-looking pair remains a mention but external declarations still bind', async t => {
+  for (const truncated of [false, true]) await t.test(`note mention truncated=${truncated}`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-note-key-mention-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep66/publication-confirmations/owner.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const complete = JSON.stringify({ episode: 'EP66', note: 'episode: EP68, url: OtherPost', url: '/p/OwnerFixture/' })
+    fs.writeFileSync(file, truncated ? complete.slice(0, -1) : complete)
+    const result = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.equal(result.gaps.length, truncated ? 1 : 0)
+    if (truncated) assert.equal(result.gaps[0].same_episode, true)
+  })
+  for (const truncated of [false, true]) await t.test(`external foreign declaration truncated=${truncated}`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-note-key-declaration-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep66/publication-confirmations/owner.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const complete = '{"episode":"EP66","note":"episode: EP68, url: OtherPost","Episode":"EP68","url":"/p/OwnerFixture/"}'
+    const raw = truncated ? complete.slice(0, -1) : complete
+    fs.writeFileSync(file, raw)
+    const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    if (truncated) assert.throws(() => JSON.parse(raw), SyntaxError)
+    else assert.doesNotThrow(() => JSON.parse(raw))
+    assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+  })
+})
+
+test('#97 confirmation subdirectories retain ownership and never follow symbolic links', async t => {
+  for (const owner of ['ep66', 'ep68']) for (const hit of [true, false]) {
+    await t.test(`nested directory=${owner} hit=${hit}`, st => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-nested-owner-'))
+      st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+      const file = path.join(root, owner, 'publication-confirmations/archive/old/owner.json.tmp')
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      fs.writeFileSync(file, JSON.stringify({ url: `/p/${hit ? 'OwnerFixture' : 'OtherPost'}/` }))
+      const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+      if (hit && owner !== 'ep66') assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+      else assert.deepEqual(check(), { gaps: [] })
+    })
+  }
+  await t.test('directory symlink leaves a gap without following its cycle', st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-symlink-owner-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const directory = path.join(root, 'ep66/publication-confirmations')
+    fs.mkdirSync(directory, { recursive: true })
+    fs.symlinkSync(directory, path.join(directory, 'cycle'))
+    const result = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.equal(result.gaps.length, 1)
+    assert.match(result.gaps[0].reason, /not_regular_file/u)
+  })
+  await t.test('episode directory symlink is rejected instead of skipped', st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-episode-symlink-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const target = path.join(root, 'outside-ep64')
+    fs.mkdirSync(target)
+    fs.writeFileSync(path.join(target, 'published-calls.json'), JSON.stringify({
+      published_versions: [{ url: 'https://www.instagram.com/p/OwnerFixture/' }],
+    }))
+    fs.symlinkSync(target, path.join(root, 'ep64'))
+    assert.throws(() => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/'),
+      { code: 'IG_BINDING_SCAN_GAP' })
+  })
+})
+
+test('#97 invalid episode directories leave gaps and cannot lend ownership', async t => {
+  for (const directory of ['ep0', 'ep066', 'EP66', 'ep66-old', 'archive']) for (const hit of [false, true]) {
+    await t.test(`directory=${directory} hit=${hit}`, st => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-invalid-directory-'))
+      st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+      const file = path.join(root, directory, 'publication-confirmations/owner.json')
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      fs.writeFileSync(file, JSON.stringify({ episode: 'EP66', url: `/p/${hit ? 'OwnerFixture' : 'OtherPost'}/` }))
+      const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+      if (hit) assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+      else {
+        const result = check()
+        assert.equal(result.gaps.length, 1)
+        assert.equal(result.gaps[0].path, directory)
+        assert.match(result.gaps[0].reason, /invalid_episode_directory/u)
+      }
+    })
+  }
+  await t.test('canonical episode and unrelated tools directory are not gaps', st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-valid-directory-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    fs.mkdirSync(path.join(root, 'tools'))
+    fs.mkdirSync(path.join(root, 'ep66/publication-confirmations'), { recursive: true })
+    fs.writeFileSync(path.join(root, 'ep66/publication-confirmations/owner.json'), '{"episode_label":"EP66","url":"/p/OwnerFixture/"}')
+    assert.deepEqual(assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/'), { gaps: [] })
+  })
+  for (const hit of [false, true]) await t.test(`malformed published-calls hit=${hit} records or blocks`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-invalid-snapshot-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep066/published-calls.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, hit ? '{"url":"/p/OwnerFixture/"' : '{broken')
+    const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    if (hit) assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+    else {
+      const result = check()
+      assert.ok(result.gaps.some(gap => gap.reason === 'published-calls 無法解析'))
+    }
+  })
+  await t.test('null published-calls snapshot records a gap; a normal object does not', st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-null-snapshot-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep066/published-calls.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, 'null')
+    const invalid = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.ok(invalid.gaps.some(gap => gap.reason === 'published-calls 結構無效'))
+    fs.writeFileSync(file, JSON.stringify({ published_versions: [] }))
+    const valid = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.ok(!valid.gaps.some(gap => gap.reason === 'published-calls 結構無效'))
   })
 })
 
@@ -1373,15 +1633,20 @@ test('#97 malformed confirmation episode declarations constrain directory owners
   }
 })
 
-test('#97 malformed same-directory foreign owner blocks publication preflight and owner readback', async t => {
-  for (const stage of ['preflight', 'readback']) await t.test(stage, st => {
+test('#97 mismatched confirmation blocks publication preflight and owner readback', async t => {
+  for (const mode of ['malformed owner', 'parseable label', 'misplaced quote', 'alternate key']) for (const stage of ['preflight', 'readback']) await t.test(`${mode} ${stage}`, st => {
     const f = publicationFixture(st)
     if (stage === 'readback') assert.equal(f.publish().status, 0)
     const before = fs.readFileSync(f.snapshot)
     const historyFile = path.join(f.root, 'tools/biaotai-history.json')
     const history = fs.readFileSync(historyFile)
     const file = path.join(f.root, 'ep66/publication-confirmations/foreign.json')
-    const raw = Buffer.from(`{"episode":"EP64","published_url":"${f.url}",`)
+    const raw = Buffer.from({
+      'malformed owner': `{"episode":"EP64","published_url":"${f.url}",`,
+      'parseable label': JSON.stringify({ episode_label: 'EP68', published_url: f.url }),
+      'misplaced quote': `{"note":"abc,"episode":"EP68","published_url":"${f.url}",`,
+      'alternate key': `{'Episode':"EP68","published_url":"${f.url}",`,
+    }[mode])
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(file, raw)
     const result = stage === 'preflight' ? f.publish() : f.run('verify', ['--source', 'owner-ruled-card'])
