@@ -44,7 +44,7 @@
           "13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org",
           "14": "https://openfontlicense.org"
         },
-        "correspondence_note": "本機 FreeType 讀回：fixture WOFF2 子集沒有 name ID 0／13／14；保留的 ID 3／5／6 與既有完整 TTF 逐字一致，皆指向 Adobe Noto Serif TC Version 2.003。版權原文單獨保留在 copyright_notice，沒有拼入官方 OFL；官方 Serif2.003 的 Serif/LICENSE 原文不含 copyright 抬頭。",
+        "correspondence_note": "本機 FreeType 讀回：fixture WOFF2 子集沒有 name ID 0／13／14；保留的 ID 3／5／6 與既有完整 TTF 逐字一致，皆指向 Adobe Noto Serif TC Version 2.003。版權原文單獨保留在 copyright_notice，沒有拼入官方 OFL；官方 Serif2.003 的 Serif/LICENSE 原文不含 copyright 抬頭。 同份版權原文另存 COPYRIGHT-NotoSerifTC.txt，沿既有 render.sync_assets 複製至報告的 assets/fonts，讓字型交付副本也保留聲明。",
         "provenance_limit": "完整 TTF 只作同 family／version 的版權參照；PROVENANCE.json 的 source_sha256 與本機 TTF 不同，未證明後者是該子集的 exact source，也不以 SHA 相符代替 copyright 核對。",
         "rejected_receipts": [
           {
@@ -55,7 +55,9 @@
             "path": "../../vendor/fonts/NotoSerifTC-OFL.txt",
             "reason": "Copyright 2012 Google Inc. 與參照 TTF 的 Adobe 2017-2024 不符；card-kit 同名收據亦同，不再作本 fixture Serif 的證據。"
           }
-        ]
+        ],
+        "copyright_notice_file": "../../skills/research-reports/common/assets/fonts/COPYRIGHT-NotoSerifTC.txt",
+        "copyright_notice_sha256": "872f89e241453681b64727b97a703fde2bc250ac62d12657126c0030df66d11a"
       }
     },
     {

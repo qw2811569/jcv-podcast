@@ -28,7 +28,9 @@
         "acquired_at": "2026-11-16T06:21:31Z",
         "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
       },
-      "license_note": "JP-39 僅修正授權對應，不改 binary 或既有 source_sha256。子集缺 name ID 0／13／14；copyright_notice 原文取自既有 vendor/fonts/NotoSerifTC-VariableFont_wght.ttf，與子集保留的 ID 3／5／6 同 family／version。該 TTF 非已證明的 exact source；完整參照欄位、排除舊收據理由見 tools/fixtures/card-qa-fonts.json 的 license_evidence。官方 OFL 原文未含 copyright 抬頭，兩者分別保存。"
+      "license_note": "JP-39 僅修正授權對應，不改 binary 或既有 source_sha256。子集缺 name ID 0／13／14；copyright_notice 原文取自既有 vendor/fonts/NotoSerifTC-VariableFont_wght.ttf，與子集保留的 ID 3／5／6 同 family／version。該 TTF 非已證明的 exact source；完整參照欄位、排除舊收據理由見 tools/fixtures/card-qa-fonts.json 的 license_evidence。官方 OFL 原文未含 copyright 抬頭，兩者分別保存。 COPYRIGHT-NotoSerifTC.txt 單獨保存相同版權原文，沿既有資源複製流程隨字型交付；未改寫或拼接官方 OFL。",
+      "copyright_file": "fonts/COPYRIGHT-NotoSerifTC.txt",
+      "copyright_sha256": "872f89e241453681b64727b97a703fde2bc250ac62d12657126c0030df66d11a"
     },
     {
       "path": "img/logo.png",
