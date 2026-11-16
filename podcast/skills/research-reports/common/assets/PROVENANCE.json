@@ -18,9 +18,19 @@
       "sha256": "f22dac5de1d0c07dfa021e01805d201eb4509c365623b725e53dbea413aa3e36",
       "source_sha256": "4cf3f096b0eeccd4aa924c2c8f913042f6b3677230ec6d495c4f4dc6786a0602",
       "license": "OFL-1.1",
-      "license_file": "fonts/OFL-NotoTC.txt",
+      "license_file": "fonts/OFL-NotoSerifTC.txt",
       "process": "fontTools subset to charset.txt, no hinting, retain kern/liga/clig/locl; same 6503-character cmap as PR82; instantiate wght=900 (fontTools.varLib.instancer), WOFF2",
-      "weights": "900 static Heavy, consistent with design-system heading face"
+      "weights": "900 static Heavy, consistent with design-system heading face",
+      "copyright_notice": "(c) 2017-2024 Adobe (http://www.adobe.com/).",
+      "license_source": {
+        "url": "https://github.com/notofonts/noto-cjk/blob/9b0f1436e455d902de067a2501422e5dc71ad16b/Serif/LICENSE",
+        "release_tag": "Serif2.003",
+        "acquired_at": "2026-11-16T06:21:31Z",
+        "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+      },
+      "license_note": "JP-39 僅修正授權對應，不改 binary 或既有 source_sha256。子集缺 name ID 0／13／14；copyright_notice 原文取自既有 vendor/fonts/NotoSerifTC-VariableFont_wght.ttf，與子集保留的 ID 3／5／6 同 family／version。該 TTF 非已證明的 exact source；完整參照欄位、排除舊收據理由見 tools/fixtures/card-qa-fonts.json 的 license_evidence。官方 OFL 原文未含 copyright 抬頭，兩者分別保存。 COPYRIGHT-NotoSerifTC.txt 單獨保存相同版權原文，沿既有資源複製流程隨字型交付；未改寫或拼接官方 OFL。",
+      "copyright_file": "fonts/COPYRIGHT-NotoSerifTC.txt",
+      "copyright_sha256": "872f89e241453681b64727b97a703fde2bc250ac62d12657126c0030df66d11a"
     },
     {
       "path": "img/logo.png",
