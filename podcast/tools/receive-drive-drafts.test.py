@@ -28,6 +28,23 @@ class ReceiveTest(unittest.TestCase):
             b, _ = m.receive('ep68', ids, directory, FakeDrive())
             self.assertNotEqual(a, b); self.assertTrue(receipt['complete'])
             self.assertEqual(receipt['registryWrites'], 0)
+    def test_three_method_review_sections_are_received_as_original_markdown(self):
+        # Synthetic review: new prose fields must not become closed-schema errors.
+        raw = ('# 合成自審樣本\r\n\r\n## 發想候選\r\n主命題候選與選擇理由。\r\n'
+               '## 潤稿\r\n已做 1 輪，只改說法。\r\n'
+               '## 查證\r\n總數 0，已查 0，未查 0；本樣本沒有事實主張。\r\n').encode('utf-8')
+        class MethodDrive(FakeDrive):
+            def raw(self, meta):
+                return raw if meta['title'] == 'candidate-review.md' else super().raw(meta)
+        with tempfile.TemporaryDirectory() as directory:
+            target, receipt = m.receive('ep68', dict(zip(m.NAMES, ['0', '1', '2'])), directory, MethodDrive())
+            self.assertTrue(receipt['complete'])
+            self.assertEqual((target / 'candidate-review.md').read_bytes(), raw)
+            row = next(r for r in receipt['files'] if r['name'] == 'candidate-review.md')
+            self.assertEqual(row['bytes'], len(raw))
+            self.assertEqual(row['sha256'], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(receipt['registryWrites'], 0)
+            self.assertEqual(receipt['notionWrites'], 0)
     def test_cards_r0_readme_and_card_data_without_png_do_not_block_receive(self):
         spec = importlib.util.spec_from_file_location('discover_fixtures', Path(__file__).with_name('discover-drive-deliveries.test.py'))
         helpers = importlib.util.module_from_spec(spec); spec.loader.exec_module(helpers)
