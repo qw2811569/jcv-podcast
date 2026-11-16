@@ -21,6 +21,21 @@ REPO = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('twse_fetch', REPO/'podcast/app-tools/twse-fetch/twse-fetch-v1.0.2.py')
 market = importlib.util.module_from_spec(spec); spec.loader.exec_module(market)
 TAIPEI = market.TAIPEI
+# The weekly MI_INDEX/T86 batch keeps its final slot ten minutes after the T86 mirror.
+COLLECTION_WINDOWS = {'weekly': ((18,20),(20,50)), 'T86': ((18,10),(20,40))}
+
+
+def collection_cutoff(source, day):
+    hour,minute=COLLECTION_WINDOWS[source][1]
+    return dt.datetime.combine(dt.date.fromisoformat(day),dt.time(hour,minute),TAIPEI)
+
+
+def in_collection_window(source, now):
+    now=now.astimezone(TAIPEI)
+    start,end=COLLECTION_WINDOWS[source]
+    return start<=(now.hour,now.minute)<=end
+
+
 CACHE_ID = '1VyvBe_EbxINykSCosZ7PgX8FB5_FJgyE'
 CALENDAR = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
 MOPS = 'https://mopsov.twse.com.tw/server-java/FileDownLoad'
@@ -577,7 +592,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
     # A missed final slot is closed on the next weekday run, including Monday.
     for prior_retry in (root/'state').glob('T86-????-??-??-pending.json'):
         prior=load_state(prior_retry);prior_day=prior_retry.name[4:14]
-        cutoff=dt.datetime.fromisoformat(prior_day+'T20:40:00').replace(tzinfo=TAIPEI)
+        cutoff=collection_cutoff('T86',prior_day)
         if prior.get('status')=='pending' and now>cutoff and not manual_date:
             relative='twse/T86-'+prior_day.replace('-','')+'.json'
             meta=load_state(root/'state/failures'/(relative+'.meta.json'))
@@ -595,7 +610,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
     retry=root/'state'/('T86-'+day+'-pending.json')
     state=load_state(retry)
     # Only successful validated T86 gets a completion mark. Retry every slot to 20:40.
-    if calendar['is_trading_day'] and (manual_date or (18,10)<=(now.hour,now.minute)<=(20,40)) and not mark.exists() and state.get('status')!='final_failure':
+    if calendar['is_trading_day'] and (manual_date or in_collection_window('T86',now)) and not mark.exists() and state.get('status')!='final_failure':
         compact=day.replace('-','')
         url=market.BASE+'fund/T86?'+market.urllib.parse.urlencode({'date':compact,'selectType':'ALLBUT0999','response':'json'})
         raw,meta=transport.fetch(url); error=meta.get('error')
@@ -607,7 +622,7 @@ def collect(root, now, transport, manual_date=None, topic_stocks=(), tracking=No
         relative='twse/T86-'+compact+'.json'
         if error:
             updated=failure_state(retry,now,state,error)
-            final=not manual_date and (now.hour,now.minute)>=(20,40)
+            final=not manual_date and now>=collection_cutoff('T86',day)
             recorded=failure(relative,raw,meta,error,'final_failure' if final else 'pending')
             if final and recorded:save(retry,{**updated,'status':'final_failure','finalized_at':now.isoformat()})
             gaps.append({'source':'T86','error':error})

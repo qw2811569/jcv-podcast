@@ -44,7 +44,7 @@ class Offline:
         return None,{'error':'MIRROR_NOT_AVAILABLE','source_endpoint':url,'fetched_at':market.timestamp()}
 
 
-def collect(root, through, transport, calendar_file=market.DEFAULT_CALENDAR, now=None):
+def collect(root, through, transport, calendar_file=market.DEFAULT_CALENDAR, now=None, supersede_final=False):
     """Reuse the mirror's immutable records and the app tool's full-universe calculation."""
     now=now or dt.datetime.now(market.TAIPEI)
     end=dt.date.fromisoformat(through);start=end-dt.timedelta(days=end.weekday())
@@ -73,6 +73,13 @@ def collect(root, through, transport, calendar_file=market.DEFAULT_CALENDAR, now
                     if probe['days'][0]['sources'][name]['data'] is not None: continue
                     gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':'EXISTING_MIRROR_INVALID: '+str(problem)})
                     continue
+            sidecar=path.with_name(path.name+'.meta.json')
+            if iso<now.astimezone(market.TAIPEI).date().isoformat() and not supersede_final and sidecar.exists():
+                meta=market.json_object(sidecar.read_bytes())
+                if meta.get('status')=='final_failure':
+                    gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),
+                                 'status':'final_failure','error':meta.get('error')})
+                    continue
             raw,meta=transport.fetch(url);error=meta.get('error')
             try:
                 if error:raise ValueError(error)
@@ -84,7 +91,7 @@ def collect(root, through, transport, calendar_file=market.DEFAULT_CALENDAR, now
             if error:
                 # Pending failures never enter the public cache; final slot publishes one terminal sidecar.
                 mirror.record(root/'state/failures',relative,raw,meta,error)
-                cutoff=dt.datetime.fromisoformat(iso+'T20:50:00').replace(tzinfo=market.TAIPEI)
+                cutoff=mirror.collection_cutoff('weekly',iso)
                 if now>=cutoff and not mirror.final_failure(root,relative,meta,error):
                     gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':'FINAL_FAILURE_COLLISION'})
                 gaps.append({'source':name,'data_date':iso,'date_label':market.label(iso),'error':error})
@@ -119,13 +126,15 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root',type=Path,required=True,help='Existing blocked-data-mirror runtime root; shares mirror.lock')
     p.add_argument('--date',help='Manual through-date; default Taipei today')
+    p.add_argument('--supersede-final',action='store_true',help='With --date, explicitly retry past final failures and append immutable supersession markers')
     p.add_argument('--calendar-file',type=Path,default=market.DEFAULT_CALENDAR)
     p.add_argument('--upload',action='store_true',help='Use existing approved mirror uploader')
     args=p.parse_args()
+    if args.supersede_final and not args.date:p.error('--supersede-final requires --date')
     if socket.gethostname().split('.')[0]!='jcv-code-dev':p.error('DEVELOPMENT_HOST_REQUIRED')
     now=dt.datetime.now(market.TAIPEI);day=args.date or now.date().isoformat()
     if dt.date.fromisoformat(day)>now.date():p.error('FUTURE_DATE_FORBIDDEN')
-    if not args.date and (now.weekday()>4 or not (18,20)<=(now.hour,now.minute)<=(20,50)):
+    if not args.date and (now.weekday()>4 or not mirror.in_collection_window('weekly',now)):
         print(json.dumps({'status':'OUTSIDE_COLLECTION_WINDOW','date_label':market.label(day)}));return 0
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
     with (root/'mirror.lock').open('a') as lock:
@@ -135,7 +144,7 @@ def main():
         # Same unknown-upload gate as the existing mirror; no new collection can hide an old intent.
         if args.upload:mirror.check_prior_batches(root)
         batch=root/'batches'/('weekly-'+now.strftime('%Y%m%dT%H%M%S%f%z'));batch.mkdir(parents=True)
-        result=collect(root,day,market.Transport(),args.calendar_file,now)
+        result=collect(root,day,market.Transport(),args.calendar_file,now,supersede_final=args.supersede_final)
         mirror.save(batch/'collection.json',result)
         if args.upload:result['upload']=mirror.upload(root,batch)
         mirror.save(batch/'report.json',result)
