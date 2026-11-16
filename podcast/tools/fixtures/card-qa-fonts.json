@@ -23,9 +23,40 @@
       "weight": "900",
       "bytes": 1206624,
       "licenses": [
-        "../../skills/research-reports/common/assets/fonts/OFL-NotoTC.txt",
-        "../../vendor/fonts/NotoSerifTC-OFL.txt"
-      ]
+        "../../skills/research-reports/common/assets/fonts/OFL-NotoSerifTC.txt"
+      ],
+      "license_evidence": {
+        "copyright_notice": "(c) 2017-2024 Adobe (http://www.adobe.com/).",
+        "subset_missing_name_ids": [
+          0,
+          13,
+          14
+        ],
+        "subset_identity_name_records": {
+          "3": "2.003;GOOG;NotoSerifTC-ExtraLight;ADOBE",
+          "5": "Version 2.003-H1;hotconv 1.1.1;makeotfexe 2.6.0",
+          "6": "NotoSerifTC-ExtraLight"
+        },
+        "reference_binary": "../../vendor/fonts/NotoSerifTC-VariableFont_wght.ttf",
+        "reference_sha256": "0077e18f57c6908f4a000969880940bdb0dad057c0e8d98b49dc364c3d1b09c6",
+        "reference_name_records": {
+          "0": "(c) 2017-2024 Adobe (http://www.adobe.com/).",
+          "13": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org",
+          "14": "https://openfontlicense.org"
+        },
+        "correspondence_note": "本機 FreeType 讀回：fixture WOFF2 子集沒有 name ID 0／13／14；保留的 ID 3／5／6 與既有完整 TTF 逐字一致，皆指向 Adobe Noto Serif TC Version 2.003。版權原文單獨保留在 copyright_notice，沒有拼入官方 OFL；官方 Serif2.003 的 Serif/LICENSE 原文不含 copyright 抬頭。",
+        "provenance_limit": "完整 TTF 只作同 family／version 的版權參照；PROVENANCE.json 的 source_sha256 與本機 TTF 不同，未證明後者是該子集的 exact source，也不以 SHA 相符代替 copyright 核對。",
+        "rejected_receipts": [
+          {
+            "path": "../../skills/research-reports/common/assets/fonts/OFL-NotoTC.txt",
+            "reason": "Copyright 2014-2021 Adobe 與參照 TTF 的 2017-2024 不符；只保留給原有其他 face。"
+          },
+          {
+            "path": "../../vendor/fonts/NotoSerifTC-OFL.txt",
+            "reason": "Copyright 2012 Google Inc. 與參照 TTF 的 Adobe 2017-2024 不符；card-kit 同名收據亦同，不再作本 fixture Serif 的證據。"
+          }
+        ]
+      }
     },
     {
       "family": "Gloock",
@@ -159,8 +190,14 @@
       "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"
     },
     {
-      "path": "../../vendor/fonts/NotoSerifTC-OFL.txt",
-      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"
+      "path": "../../skills/research-reports/common/assets/fonts/OFL-NotoSerifTC.txt",
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
+      "upstream_url": "https://github.com/notofonts/noto-cjk/blob/9b0f1436e455d902de067a2501422e5dc71ad16b/Serif/LICENSE",
+      "release_tag": "Serif2.003",
+      "upstream_commit": "9b0f1436e455d902de067a2501422e5dc71ad16b",
+      "upstream_blob_sha1": "d952d62c065f3f35fb83a173496e90b21525aef3",
+      "acquired_at": "2026-11-16T06:21:31Z",
+      "acquisition_note": "Moli 在 sandbox 內因 DNS 限制失敗，改由 GitHub 連接工具讀取 pinned 官方授權文字的 base64 原始內容；只取授權文字，沒有下載字型。版權聲明見該 face 的 license_evidence。"
     }
   ]
 }
