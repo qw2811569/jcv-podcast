@@ -1450,6 +1450,33 @@ test('#97 comma after an episode in a quoted mention stays text, while a real de
   })
 })
 
+test('#97 note text with another key-looking pair remains a mention but external declarations still bind', async t => {
+  for (const truncated of [false, true]) await t.test(`note mention truncated=${truncated}`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-note-key-mention-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep66/publication-confirmations/owner.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const complete = JSON.stringify({ episode: 'EP66', note: 'episode: EP68, url: OtherPost', url: '/p/OwnerFixture/' })
+    fs.writeFileSync(file, truncated ? complete.slice(0, -1) : complete)
+    const result = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    assert.equal(result.gaps.length, truncated ? 1 : 0)
+    if (truncated) assert.equal(result.gaps[0].same_episode, true)
+  })
+  for (const truncated of [false, true]) await t.test(`external foreign declaration truncated=${truncated}`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-note-key-declaration-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep66/publication-confirmations/owner.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const complete = '{"episode":"EP66","note":"episode: EP68, url: OtherPost","Episode":"EP68","url":"/p/OwnerFixture/"}'
+    const raw = truncated ? complete.slice(0, -1) : complete
+    fs.writeFileSync(file, raw)
+    const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    if (truncated) assert.throws(() => JSON.parse(raw), SyntaxError)
+    else assert.doesNotThrow(() => JSON.parse(raw))
+    assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+  })
+})
+
 test('#97 confirmation subdirectories retain ownership and never follow symbolic links', async t => {
   for (const owner of ['ep66', 'ep68']) for (const hit of [true, false]) {
     await t.test(`nested directory=${owner} hit=${hit}`, st => {

@@ -72,9 +72,12 @@ export function assertUniquePublicationShortcode(root, episode, url) {
           const mentions = strings.filter(token => /[:[,]\s*$/u.test(text.slice(0, token.index)))
           for (const key of text.matchAll(/(?<![\\\w])(?:"(?:episode|episode_label|ep)"|'(?:episode|episode_label|ep)'|(?:episode|episode_label|ep)\b)\s*(?=:)/giu)) {
             const suffix = text.slice(key.index + key[0].length)
-            const insideMention = mentions.some(token => key.index > token.index && key.index < token.index + token[0].length - 1)
+            const mention = mentions.find(token => key.index > token.index && key.index < token.index + token[0].length - 1)
+            const declaredValue = /^\s*:\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:EP)?[1-9]\d*)/iu.exec(suffix)
+            const valueInsideMention = mention && declaredValue
+              && key.index + key[0].length + declaredValue[0].length < mention.index + mention[0].length - 1
             const declarationLike = /^\s*:\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:EP)?[1-9]\d*)\s*(?=(?:,\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[A-Za-z_$][\w$]*)\s*:|[}\]]|$)|[}\]]|$)/iu.test(suffix)
-            if (insideMention && !declarationLike) continue
+            if (mention && (valueInsideMention || !declarationLike)) continue
             addDeclaration(suffix)
           }
         }
