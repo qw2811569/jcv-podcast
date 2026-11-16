@@ -1404,6 +1404,23 @@ test('#97 intact mentions survive missing separators without hiding real declara
       assert.equal(result.gaps[0].same_episode, hit)
     }
   })
+  for (const owner of ['EP66', 'EP68']) await t.test(`quoted mention followed by malformed tail owner=${owner}`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-mention-tail-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep66/publication-confirmations/owner.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const declaration = owner === 'EP66' ? '' : '"episode":"EP68",'
+    const raw = `{"episode":"EP66","note":"the text, episode: EP68 is a mention"${declaration}"url":"/p/OwnerFixture/"}`
+    assert.throws(() => JSON.parse(raw), SyntaxError)
+    fs.writeFileSync(file, raw)
+    const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    if (owner === 'EP68') assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+    else {
+      const result = check()
+      assert.equal(result.gaps.length, 1)
+      assert.equal(result.gaps[0].same_episode, true)
+    }
+  })
 })
 
 test('#97 confirmation subdirectories retain ownership and never follow symbolic links', async t => {
@@ -1428,6 +1445,18 @@ test('#97 confirmation subdirectories retain ownership and never follow symbolic
     const result = assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
     assert.equal(result.gaps.length, 1)
     assert.match(result.gaps[0].reason, /not_regular_file/u)
+  })
+  await t.test('episode directory symlink is rejected instead of skipped', st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-episode-symlink-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const target = path.join(root, 'outside-ep64')
+    fs.mkdirSync(target)
+    fs.writeFileSync(path.join(target, 'published-calls.json'), JSON.stringify({
+      published_versions: [{ url: 'https://www.instagram.com/p/OwnerFixture/' }],
+    }))
+    fs.symlinkSync(target, path.join(root, 'ep64'))
+    assert.throws(() => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/'),
+      { code: 'IG_BINDING_SCAN_GAP' })
   })
 })
 
@@ -1456,6 +1485,19 @@ test('#97 invalid episode directories leave gaps and cannot lend ownership', asy
     fs.mkdirSync(path.join(root, 'ep66/publication-confirmations'), { recursive: true })
     fs.writeFileSync(path.join(root, 'ep66/publication-confirmations/owner.json'), '{"episode_label":"EP66","url":"/p/OwnerFixture/"}')
     assert.deepEqual(assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/'), { gaps: [] })
+  })
+  for (const hit of [false, true]) await t.test(`malformed published-calls hit=${hit} records or blocks`, st => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ig-invalid-snapshot-'))
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const file = path.join(root, 'ep066/published-calls.json')
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, hit ? '{"url":"/p/OwnerFixture/"' : '{broken')
+    const check = () => assertUniquePublicationShortcode(root, 'EP66', 'https://www.instagram.com/p/OwnerFixture/')
+    if (hit) assert.throws(check, { code: 'IG_BINDING_RAW_SHORTCODE_HIT' })
+    else {
+      const result = check()
+      assert.ok(result.gaps.some(gap => gap.reason === 'published-calls 無法解析'))
+    }
   })
 })
 

@@ -69,11 +69,13 @@ export function assertUniquePublicationShortcode(root, episode, url) {
         if (reason && value === undefined) {
           // Broken quotes can shift the token pairs. Also scan literal object keys,
           // without treating escaped keys or declarations inside intact values as keys.
-          const mentions = strings.filter(token => /[:[,]\s*$/u.test(text.slice(0, token.index))
-            && /^(?:\s|[,}\]"']|$)/u.test(text.slice(token.index + token[0].length)))
+          const mentions = strings.filter(token => /[:[,]\s*$/u.test(text.slice(0, token.index)))
           for (const key of text.matchAll(/(?<![\\\w])(?:"(?:episode|episode_label|ep)"|'(?:episode|episode_label|ep)'|(?:episode|episode_label|ep)\b)\s*(?=:)/giu)) {
-            if (mentions.some(token => key.index >= token.index && key.index < token.index + token[0].length)) continue
-            addDeclaration(text.slice(key.index + key[0].length))
+            const suffix = text.slice(key.index + key[0].length)
+            const insideMention = mentions.some(token => key.index > token.index && key.index < token.index + token[0].length - 1)
+            const declarationLike = /^\s*:\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:EP)?[1-9]\d*)\s*(?=[,}\]\r\n]|$)/iu.test(suffix)
+            if (insideMention && !declarationLike) continue
+            addDeclaration(suffix)
           }
         }
       } else if (value !== undefined) locate(value, null)
@@ -89,7 +91,7 @@ export function assertUniquePublicationShortcode(root, episode, url) {
     }
     if (reason) gaps.push(gap)
   }
-  function readBinding(file, owner) {
+  function readBinding(file, owner, parseFailure = null) {
     const relative = path.relative(root, file)
     let raw
     try {
@@ -102,7 +104,7 @@ export function assertUniquePublicationShortcode(root, episode, url) {
     }
     let value, reason = null
     try { value = JSON.parse(raw.toString('utf8')) }
-    catch { reason = owner === null ? 'history 無法解析' : 'publication-confirmations 無法解析' }
+    catch { reason = parseFailure ?? (owner === null ? 'history 無法解析' : 'publication-confirmations 無法解析') }
     rawBinding(relative, owner, raw, reason, value)
     if (value !== undefined) walk(value, owner)
   }
@@ -147,8 +149,18 @@ export function assertUniquePublicationShortcode(root, episode, url) {
     }
   }
   for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue
     const name = entry.name
+    if (entry.isSymbolicLink()) {
+      if (/^ep/iu.test(name)) {
+        gaps.push({ episode: name, path: name, reason: 'episode_directory_symlink',
+          bytes: null, raw_sha256: null, shortcode_hit: null })
+        const error = new Error(`IG_BINDING_SCAN_GAP: episode directory ${name} is a symbolic link`)
+        error.code = 'IG_BINDING_SCAN_GAP'
+        throw error
+      }
+      continue
+    }
+    if (!entry.isDirectory()) continue
     const file = path.join(root, name, 'published-calls.json')
     const confirmations = path.join(root, name, 'publication-confirmations')
     // Non-episode infrastructure (tools/data) is not an episode directory. Any
@@ -158,7 +170,15 @@ export function assertUniquePublicationShortcode(root, episode, url) {
       gaps.push({ episode: name, path: name, reason: 'invalid_episode_directory',
         bytes: null, raw_sha256: null, shortcode_hit: null })
     }
-    if (fs.existsSync(file)) walk(JSON.parse(fs.readFileSync(file)).published_versions ?? [], /^ep[1-9]\d*$/u.test(name) ? name : null)
+    if (fs.existsSync(file)) {
+      let snapshot
+      try { snapshot = JSON.parse(fs.readFileSync(file)) }
+      catch (error) {
+        if (/^ep[1-9]\d*$/u.test(name)) throw error
+        readBinding(file, null, 'published-calls 無法解析')
+      }
+      if (snapshot !== undefined) walk(snapshot.published_versions ?? [], /^ep[1-9]\d*$/u.test(name) ? name : null)
+    }
     if (fs.existsSync(confirmations)) scanConfirmations(confirmations, name)
   }
   const history = path.join(root, 'tools/biaotai-history.json')
