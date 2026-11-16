@@ -1,6 +1,6 @@
 # JP-42 正式部署執行收據
 
-新版尚未安裝；2026-11-16 14:04 台北的正式讀回顯示新逐字稿排程不存在，所以尚未排定下次 05:00 執行。本人目前不用操作；本票仍在唯讀前置核對，未進入正式寫入，也未送 Ready。
+新版尚未由本票安裝，沒有可驗的下次 05:00 執行時間；2026-11-16 14:04 台北的正式讀回顯示新逐字稿排程不存在。本人只需重新登入 `joyce.lee@cctech-support.com` 的 gcloud 帳號；登入前本票停止連線、不重試、不換帳號，也不送 Ready。
 
 唯一操作依據是同目錄 [RUNBOOK.md](RUNBOOK.md)。本票沿用 2026-11-16 13:53 的部署與 Drive 無秘密測試檔授權，沒有擴大到權限修復、恢復舊排程、Notion、開發 feed 或整包 release。manifest 是逐檔內容指紋清單；pin 是執行入口預期的固定指紋；timer 是定時啟動工作的排程器。
 
@@ -9,7 +9,7 @@
 - 開發工作樹：`task-42-139-137`，分支 `task/42-139-137`；開工時沒有 staged 或 unstaged 修改。
 - 開發端共用頁為 revision 139、state SHA `bf7e7fffc494317493b09fc732270e21fac74889465cb899cdafd282db0daaba`。本機 `check` 因 `.shared-context.lock` 唯讀而 exit 3，依 brief 沿用 Assistant 13:53 的 PASS，不把本機失敗寫成親跑 PASS。
 - 正式 native 身分：instance `jcv-dev`、instance ID `6713727124463636319`、project `jcv-dev-joyce-20260605`。正式 `check` exit 0／PASS，revision 與 state SHA 都相同。
-- 正式程式版本仍是 `2f7dde62532a54758a7dd4c31fc6d61fd06f42a7`；Git HEAD 另為 `05e80e06458efb78c07e17915358c9bf1606d606`。不能把 Git HEAD 當現裝程式版本。
+- 11/16 14:02 正式讀回的程式版本是 `2f7dde62532a54758a7dd4c31fc6d61fd06f42a7`；Git HEAD 另為 `05e80e06458efb78c07e17915358c9bf1606d606`。不能把 Git HEAD 當現裝程式版本，也不把昨日快照冒稱 11/17 已重新連線驗證。
 - 正式原 manifest SHA `ae2d1ed68d8f706e2bb7718d4e3a02616308adbceda356a03698acc73ccea8e4`，465 筆逐檔重算，drift 為空。config SHA `5db19995fa2ea9dc328b512fb261b89e0d753954a0e02e79b0ffbda199f18fd5`，兩個 pin 檔內的 manifest/config 值相同；有效服務入口尚未全部核完。
 - 本工作樹重建 05:00 包：3 筆更換、5 筆新增、462 筆相同、0 筆移除，合計 470 筆。新 manifest SHA `b48283957738987197b4e836d2b9c183f29c25b40c298777b73b991ce18b5d2c`，與操作卡相同；seal SHA `39943e43cedd108799c3ae6dfbc7e3e15131f61611ef9afbf8e13b8a174bf0cc`，每個 artifact 重算都相符。
 - 離線 checker exit 0：470 筆、471 個隔離解包檔案、五 lane verify-only、依賴閉包、29 項逐字稿與 2 項週五測試通過。checker 的外部資料與 ASR／Drive 測試是合成資料，不能代證正式模型、Drive 能力或自然交件。本票沒有跑 CI。
@@ -19,7 +19,7 @@
 | 操作卡項目 | 本票結果與限制 |
 | --- | --- |
 | 1. before 契約 | 檔案層通過：release、Git HEAD、465 筆、config SHA、雙 pin 檔相符。effective 消費端、全部 units 與 drop-ins 尚未核完。 |
-| 2. 讀取權限 | 尚未通過。第一次採證把資料夾連結當成普通檔案而 exit 2，負件保留；修正後的相同唯讀採證尚未返回。不能據此宣稱正式檔案不可讀，也未確認歷史 root:root 600 阻點已解除。 |
+| 2. 讀取權限 | 尚未通過。第一次採證把資料夾連結當成普通檔案而 exit 2，負件保留。Assistant 於 11/17 沙箱外代跑修正後採證，gcloud 在連線前因重新登入要求 exit 1；沒有取得新正式權限結果，不能宣稱正式檔案不可讀，也未確認歷史 root:root 600 阻點已解除。 |
 | 3. Python／Node／Apps | 未執行。 |
 | 4. large-v3 | 未執行模型快取、套件與逐檔 pin 檢查。 |
 | 5. Drive 能力 | 未執行 folder listing、schema 或真寫入；沒有測試檔 ID／讀回 SHA。 |
@@ -31,19 +31,21 @@
 
 ## 步驟與負件
 
-以下時間均為 2026-11-16 台北時間；尚未有 exit 的呼叫不列為已執行。
+以下時間均為台北時間；11/16 為本票執行，11/17 的 04 收據為 Assistant 沙箱外代跑，本票只讀回核對。
 
 | 步驟 | 起訖／讀回時間 | exit | 原件 |
 | --- | --- | --- | --- |
-| 重建 05:00 包 | 14:02:43.913–14:02:52.351 | 0 | `.tmp/jp42/receipts/01-package.json` |
-| 正式 native／before 檔案核對 | 正式輸出時間 14:02:06.093 | 0 | `.tmp/jp42/native-before-command.json`；這條命令沒有獨立正式端結束時間 |
-| 離線驗包 | 14:04:53.241–14:05:06.473 | 0 | `.tmp/jp42/receipts/02-check.json` |
-| 第一次唯讀權限採證 | 14:04:53.181–14:04:58.856 | 2 | `.tmp/jp42/receipts/03-permissions.json` |
-| 修正資料夾連結分類後採證 | 尚未返回，沒有新收據 | 未有 | 目標收據 `.tmp/jp42/receipts/04-permissions-directory-link.json` |
+| 重建 05:00 包 | 11/16 14:02:43.913–14:02:52.351 | 0 | `.tmp/jp42/receipts/01-package.json` |
+| 正式 native／before 檔案核對 | 11/16 正式輸出時間 14:02:06.093 | 0 | `.tmp/jp42/native-before-command.json`；這條命令沒有獨立正式端結束時間 |
+| 離線驗包 | 11/16 14:04:53.241–14:05:06.473 | 0 | `.tmp/jp42/receipts/02-check.json` |
+| 第一次唯讀權限採證 | 11/16 14:04:53.181–14:04:58.856 | 2 | `.tmp/jp42/receipts/03-permissions.json` |
+| 修正資料夾連結分類後採證（Assistant 代跑） | 11/17 02:56:17.299–02:56:18.629 | 1 | `.tmp/jp42/receipts/04-permissions-directory-link.json`；stdout 空白，gcloud 重新登入失敗，未連正式機 |
 
 第一次採證枚舉 34,097 個路徑，檢查到第 740 個時，對 `podcast/data/card-jobs/ep62/r063-copy/baseline-before-r063/node_modules` 開一 byte 得到 `[Errno 21] Is a directory`。它是指向正式 repo 內 `node_modules` 的資料夾連結，這是本票採證腳本分類錯誤，不是正式檔案的權限失敗；沒有修改正式檔案或連結。採證腳本只在本票 `.tmp/jp42/`，既有部署工具與封包均未修改。
 
-後續沙箱外命令依 Assistant 的 JP-39 實測改用 `login=false`。先前未返回的採證 cell 已取消；重跑採證仍未返回，且沒有建立新收據，不把等待時間當成命令成功或安裝次數。
+04 收據 SHA 為 `c6e71603ed91ea21acb901fb3f149293048cd492c6c37c7348781449c0232857`。本票讀回確認 exit 1、stdout 0 bytes，stderr 含 `Reauthentication failed. cannot prompt during non-interactive execution`。Assistant 交接確認此呼叫未連上正式機；這是 gcloud 憑證需要本人重新登入，不是正式檔案權限檢查失敗。
+
+先前把長時間等待歸因於 login shell／`login=false` 的說法撤回。Assistant 11/17 更正：Codex 提權核准後指令沒有真正啟動，系統未見子程序，但畫面持續顯示 Working 約 8 小時；這項系統診斷來自 Assistant，本票沒有自行重現。先前未返回的採證 cells 均已取消，未把等待時間當成功或安裝次數。後續提權呼叫若超過 5 分鐘未返回，停止乾等，按 Assistant 指示以 `herdr-task status` 寫明「需 Assistant 代跑：完整指令」，交由 Assistant 在外部執行並交回收據。
 
 ## 尚未進入的安裝與驗收
 
@@ -53,7 +55,8 @@
 
 ## Proof 與接續原件
 
-- 同一份 recipe artifact：`139-137-proof-7ff1`，明示尚未部署；本地來源 `.tmp/jp42/proof/recipe.json`。手機 390×844 與桌面 1280×800 均已開啟、讀回及實看截圖。
+- 同一份 recipe artifact：`139-137-proof-7ff1`，v2 明示 gcloud 重新登入阻點與尚未部署；本地來源 `.tmp/jp42/proof/recipe.json`。v2 手機 390×844 與桌面 1280×800 均已開啟、讀回及實看截圖。
 - 重建包：`.tmp/deploy-transcript-feed-20261114/package-new/`；隔離檢查：同層 `check-new/`。這些檔案不進 commit。
 - 本票採證與原始命令、時間、exit、stdout／stderr 保留在 `.tmp/jp42/`；設定內容、憑證與 Environment 全文沒有搬回或輸出。
-- 下一步是收回修正後的唯讀採證結果，再依八項前置順序判斷。部署授權仍在，不因沙箱傳輸或採證格式問題重問本人。最終審查的一輪額度尚未使用，待最終交付再執行。
+- 現在停止，等待本人重新登入指定 gcloud 帳號；本票不執行登入、不重試、不換帳號。本人確認登入後，保留 04 原件，使用全新收據名稱（例如 `04b-permissions-directory-link`）接續唯讀前置，不覆寫原失敗，也不把舊正式快照當本日通過。部署授權仍在，不重問同一部署許可。
+- 最終審查的一輪額度尚未使用，待最終交付再執行。proof 的更新不代表部署完成或可以 Ready。
