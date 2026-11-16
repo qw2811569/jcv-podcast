@@ -1,6 +1,6 @@
 # JP-42 正式部署執行收據
 
-新版尚未由本票安裝，沒有可驗的下次 05:00 執行時間；2026-11-16 14:04 台北的正式讀回顯示新逐字稿排程不存在。本人只需重新登入 `joyce.lee@cctech-support.com` 的 gcloud 帳號；登入前本票停止連線、不重試、不換帳號，也不送 Ready。
+新版尚未由本票安裝，沒有可驗的下次 05:00 執行時間；11/17 正式讀回仍顯示新逐字稿排程不存在。gcloud 登入已恢復，本人目前不用操作；正在核對兩個 EP70 舊 Notion 檔是否為必要輸入，尚未送 Ready。
 
 唯一操作依據是同目錄 [RUNBOOK.md](RUNBOOK.md)。本票沿用 2026-11-16 13:53 的部署與 Drive 無秘密測試檔授權，沒有擴大到權限修復、恢復舊排程、Notion、開發 feed 或整包 release。manifest 是逐檔內容指紋清單；pin 是執行入口預期的固定指紋；timer 是定時啟動工作的排程器。
 
@@ -19,19 +19,19 @@
 | 操作卡項目 | 本票結果與限制 |
 | --- | --- |
 | 1. before 契約 | 檔案層通過：release、Git HEAD、465 筆、config SHA、雙 pin 檔相符。effective 消費端、全部 units 與 drop-ins 尚未核完。 |
-| 2. 讀取權限 | 尚未通過。第一次採證把資料夾連結當成普通檔案而 exit 2，負件保留。Assistant 於 11/17 沙箱外代跑修正後採證，gcloud 在連線前因重新登入要求 exit 1；沒有取得新正式權限結果，不能宣稱正式檔案不可讀，也未確認歷史 root:root 600 阻點已解除。 |
+| 2. 讀取權限 | 05 完整採證列出並檢查 34,272 個路徑、列舉完整、目錄錯誤與 symlink 問題均為 0；兩把 advisory lock 的 r+ 能力均 PASS。僅兩個 EP70 舊 Notion 同步檔不可讀，uid/gid 0、mode 0600、errno 13；實際必需性判定見下節。 |
 | 3. Python／Node／Apps | 未執行。 |
 | 4. large-v3 | 未執行模型快取、套件與逐檔 pin 檢查。 |
 | 5. Drive 能力 | 未執行 folder listing、schema 或真寫入；沒有測試檔 ID／讀回 SHA。 |
-| 6. timer／競爭 writer | 部分讀回：六個舊 timer 已 enabled／active，與 11/13 歷史收據不同；本票未啟停它們。舊 postrecord disabled／inactive，新 transcript-drive not-found／inactive。effective ExecStart、pins 與競爭 writer 未核完。 |
+| 6. timer／競爭 writer | 11/17 05 採證部分讀回：六個舊 timer 已 enabled／active，與 11/13 歷史收據不同；本票未啟停它們。舊 postrecord disabled，新 transcript-drive 不存在。effective ExecStart、pins 與競爭 writer 未核完。 |
 | 7. lock／state | 未執行；未清鎖、未清 state、未重設任何次數。 |
 | 8. 外部閉包／資源 | 未在真正式 root 執行；隔離 checker 的合成資料不能代證。 |
 
-六個舊 timer 是 `drive-receive`、`postclose`、`recording-preflight`、`release`、`biaotai-preview`、`mainline-deadline`；上述狀態是 14:04 的原生快照，不推定由誰或何時恢復。active 表示排程器啟動等候，不能據此認定服務或製稿工作正在執行。
+六個舊 timer 是 `drive-receive`、`postclose`、`recording-preflight`、`release`、`biaotai-preview`、`mainline-deadline`；11/16 與 11/17 均有上述原生快照，不推定由誰或何時恢復。active 表示排程器啟動等候，不能據此認定服務或製稿工作正在執行。
 
 ## 步驟與負件
 
-以下時間均為台北時間；11/16 為本票執行，11/17 的 04 收據為 Assistant 沙箱外代跑，本票只讀回核對。
+以下時間均為台北時間；11/16 為本票執行，11/17 的 04／04b／05 收據為 Assistant 沙箱外代跑，本票只讀回核對。
 
 | 步驟 | 起訖／讀回時間 | exit | 原件 |
 | --- | --- | --- | --- |
@@ -40,12 +40,25 @@
 | 離線驗包 | 11/16 14:04:53.241–14:05:06.473 | 0 | `.tmp/jp42/receipts/02-check.json` |
 | 第一次唯讀權限採證 | 11/16 14:04:53.181–14:04:58.856 | 2 | `.tmp/jp42/receipts/03-permissions.json` |
 | 修正資料夾連結分類後採證（Assistant 代跑） | 11/17 02:56:17.299–02:56:18.629 | 1 | `.tmp/jp42/receipts/04-permissions-directory-link.json`；stdout 空白，gcloud 重新登入失敗，未連正式機 |
+| 登入後唯讀權限採證（Assistant 代跑） | 11/17 04:38:00.412–04:38:08.996 | 2 | `.tmp/jp42/receipts/04b-permissions-directory-link.json`；列舉 34,271 路徑，於第一個 root:root 0600 檔停止 |
+| 完整唯讀權限採證（Assistant 代跑） | 11/17 04:41:42.956–04:42:03.278 | 2 | `.tmp/jp42/receipts/05-permissions-all.json`；`READ_ONLY_AUDIT_COMPLETE_WITH_FINDINGS`，34,272 項全部檢查，只有兩檔不可讀 |
 
 第一次採證枚舉 34,097 個路徑，檢查到第 740 個時，對 `podcast/data/card-jobs/ep62/r063-copy/baseline-before-r063/node_modules` 開一 byte 得到 `[Errno 21] Is a directory`。它是指向正式 repo 內 `node_modules` 的資料夾連結，這是本票採證腳本分類錯誤，不是正式檔案的權限失敗；沒有修改正式檔案或連結。採證腳本只在本票 `.tmp/jp42/`，既有部署工具與封包均未修改。
 
 04 收據 SHA 為 `c6e71603ed91ea21acb901fb3f149293048cd492c6c37c7348781449c0232857`。本票讀回確認 exit 1、stdout 0 bytes，stderr 含 `Reauthentication failed. cannot prompt during non-interactive execution`。Assistant 交接確認此呼叫未連上正式機；這是 gcloud 憑證需要本人重新登入，不是正式檔案權限檢查失敗。
 
 先前把長時間等待歸因於 login shell／`login=false` 的說法撤回。Assistant 11/17 更正：Codex 提權核准後指令沒有真正啟動，系統未見子程序，但畫面持續顯示 Working 約 8 小時；這項系統診斷來自 Assistant，本票沒有自行重現。先前未返回的採證 cells 均已取消，未把等待時間當成功或安裝次數。後續提權呼叫若超過 5 分鐘未返回，停止乾等，按 Assistant 指示以 `herdr-task status` 寫明「需 Assistant 代跑：完整指令」，交由 Assistant 在外部執行並交回收據。
+
+## 兩個 root 檔與窄版實際讀取範圍
+
+05 原件 SHA `fd35ae8000dd95ad42f4709e3cefa6a69f0c4ab3a30e7c2b7e53ce5a6b959413`。不可讀的只有 `podcast/data/notion-transcript-sync/ep70-20261107-corrected-append/` 下的 `notion-append-prefix.json`（inode 6492808）與 `notion-append-sync-state.json`（inode 6492822）；本票沒有讀到它們的內容，bytes SHA 未知，不以 metadata 冒充內容完整性證明。
+
+按 11/17 Assistant 最新指示，先核真實 runtime 是否使用，未使用才在 proof 記為本次不擋；不 chown、不 sudo、不變更這兩檔。這是本票的最新有界授權，不修改 RUNBOOK 的通用規則或放寬真正必要輸入。
+
+- 核對的是重建封包 manifest SHA `b482…5d2c` 對應的 470 筆實際檔案，不以浮動 release HEAD 代替。兩檔與 `podcast/data/notion-transcript-sync/` 均不在該清單，`verify_runtime` 逐檔 pin 驗證不會開它們。
+- 每日 Drive 正常呼叫鏈為 `main → verify_runtime(target='drive') → tick → run_episode → recognize_audio → tools/transcribe.py → vendor/transcription/transcribe.py`；本地 job、audio、ASR、spool 與 status 在指定 Git tree 外 `state_root`。它只借用舊 worker 的驗證、RSS、ASR、雜湊與寫入狀態 helper，不呼叫 Notion 的 `run_job`／`resolve_page`／append 流程，也不掃 `data/notion-transcript-sync` 或舊 `data/postrecord-jobs`。
+- #137 的 registry helper 在實際 caller 中只對 `episode-registry.json` 使用相容簽章處理；它不掃 Notion 同步目錄。standalone `formal-reader.py` 不遞迴掃該目錄，但 `collect` 會讀 brief 的 `required_inputs[].path`，也會跟隨 research／writing brief 內明列的其他 `path`。因此不能只以「沒有路徑字串」宣稱它永遠不會讀兩檔。
+- 正式 live brief 引用核對已準備為 `.tmp/jp42/native-reference-preflight.py`，以全新 06 收據核 native identity、shared-context／before 契約與所有 research／writing briefs 的具名引用。06 提權呼叫超過五分鐘沒有返回、沒有收據，已取消等待，並以 status 交完整指令請 Assistant 代跑。此核對未有收據前，不把兩檔的必要性標為已排除；之後仍需完成其餘正式前置。
 
 ## 尚未進入的安裝與驗收
 
@@ -55,8 +68,16 @@
 
 ## Proof 與接續原件
 
-- 同一份 recipe artifact：`139-137-proof-7ff1`，v2 明示 gcloud 重新登入阻點與尚未部署；本地來源 `.tmp/jp42/proof/recipe.json`。v2 手機 390×844 與桌面 1280×800 均已開啟、讀回及實看截圖。
+- 同一份 recipe artifact：`139-137-proof-7ff1`；v2 保留登入失敗，v3/v4 納入登入恢復、05 完整權限採證與必要性判定尚待 06 的界線。本地來源 `.tmp/jp42/proof/recipe.json`。手機 390×844 與桌面 1280×800 均已開啟並實看截圖。
 - 重建包：`.tmp/deploy-transcript-feed-20261114/package-new/`；隔離檢查：同層 `check-new/`。這些檔案不進 commit。
 - 本票採證與原始命令、時間、exit、stdout／stderr 保留在 `.tmp/jp42/`；設定內容、憑證與 Environment 全文沒有搬回或輸出。
-- 現在停止，等待本人重新登入指定 gcloud 帳號；本票不執行登入、不重試、不換帳號。本人確認登入後，保留 04 原件，使用全新收據名稱（例如 `04b-permissions-directory-link`）接續唯讀前置，不覆寫原失敗，也不把舊正式快照當本日通過。部署授權仍在，不重問同一部署許可。
+- gcloud 重新登入阻點已由 04b／05 的正式連線收據確認解除，04 原失敗不覆寫。下一步核 06 正式 brief 引用；確定兩檔非必要才記入 proof 並沿操作卡續行，若必要則列具體 caller／path 停下交 Assistant 轉本人。部署授權仍在，不重問同一部署許可。
 - 最終審查的一輪額度尚未使用，待最終交付再執行。proof 的更新不代表部署完成或可以 Ready。
+
+06 代跑完整指令（`herdr-task status` 接受後會因 40 字上限截短顯示，故此處另留完整內容；收據若已存在不得重跑或覆寫）：
+
+```bash
+python3 -B /home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-42-139-137/.tmp/jp42/run.py 06-live-reference-preflight remote /home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-42-139-137/.tmp/jp42/native-reference-preflight.py
+```
+
+下一個只讀 runtime／large-v3／資源檢查已備為 `.tmp/jp42/native-model-preflight.py`，尚未執行；不能把腳本存在當成正式套件、模型或容量已通過。
