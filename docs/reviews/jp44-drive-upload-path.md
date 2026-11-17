@@ -75,7 +75,29 @@ JP-42 的官方 app-server 文件原件是 `.tmp/jp42/receipts/docs-fetch-openai
 
 這是 agent 工具層的原始參數，**轉換後送給 connector 的網路 payload 未被該 log 捕捉**，因此無法從它取得物件欄位或可重用 file-reference。也沒有把成功結果中的 `accepted_input: file_uri` 誤認為上傳參照本身。
 
-本機安裝包只有 native binary 與資源，沒有 `mcp_openai_file.rs`。已按續令寫 Herdr status 請 Assistant 代抓同版 `codex-rs/core/src/mcp_openai_file.rs` 及 `codex-rs/core/src/tools/handlers/mcp.rs`；tag 若不存在需保留失敗、另抓 main 並標版差。本輪尚未收到原碼，所以未將舊 runbook 對內部 rewrite 的描述冒稱本輪原碼驗證。正式機在 JP-42 的歷史版本是 0.161.0，本輪也沒有以開發機 0.167.2 代證正式機相同能力。
+正式機在 JP-42 的歷史版本是 0.161.0；本輪沒有以開發機 0.167.2 代證正式機相同能力。以下同版原碼補查針對開發機 0.167.2 的實作，不代表正式機已升級。
+
+## 同版原碼補查
+
+Assistant 在 2026-11-17 10:00:46–10:00:48（台北）以 Moli 沙箱外代抓，worker 只讀 `.tmp/jp44/fetch/` 的收據與原件。兩個 core 原件 HTTP 200；`app-server/src/codex_message_processor.rs` HTTP 404，失敗原件保留，Moli 的 exit 0 不等於 HTTP 成功。
+
+- `rust-v0.167.2/codex-rs/core/src/mcp_openai_file.rs`：從 Moli HTML 的 pre 區塊還原文字，25,928 bytes，SHA `01336ee1005e93ea911c8d98a9701eb54b580d7900f544ea64cb747d17be71f0`。
+- 同版 `core/src/tools/handlers/mcp.rs`：還原文字 36,306 bytes，SHA `d2685131da1da1402fd7a2282d06a7ab13cbc8087a2c96719b044305983ac1f9`。這些是解析後原碼的大小／SHA，不是外層 Moli JSON 的大小／SHA。
+
+本輪已從原碼實證以下事項：
+
+1. `rewrite_mcp_tool_arguments_for_openai_files()` 是 `pub(crate)` 的 Rust 內部函式，接受 `Session`、`StepContext`、declared file fields 與 optional hosted upload context；不是本輪 RPC schema 中可直接呼叫的方法。
+2. `build_uploaded_argument_value()` 會核 ChatGPT auth、primary turn environment、讀取權限、檔案 metadata／大小，接著讀 file stream，呼叫 `upload_openai_file()`。**這段函式本身沒有模型推論呼叫**；需要 turn context 不等於必須另花一輪模型費用。是否可由既有無模型入口建立所需 context，仍須核 direct RPC handler。
+3. 上傳成功後，原碼第 251–273 行建立包含 `download_url`、`file_id` 的物件；只有被宣告允許時才加 `mime_type`、`file_name`。這補上物件格式的原碼依據，卻沒有補出 11/13 的實際網路 payload，也不提供可自造的有效值。
+4. `McpHandler.handle_call()` 在第 282 行呼叫 `crate::mcp_tool_call::handle_mcp_tool_call()`，傳入 session、step context、工具身分、prepared call 與原始 arguments。因此完整轉換呼叫鏈還缺 `core/src/mcp_tool_call.rs`；不能只憑 handler 的 import 宣稱已證明 direct RPC 會略過 rewrite。
+5. `mcp_openai_file.rs` 的上游測試使用 wiremock，列出建立 file record、PUT bytes、完成 upload 後取得下載位置的序列；worker 本輪只讀測試原碼，沒有完整 Rust workspace／依賴，也沒有執行這些上游測試。
+
+為找正確 app-server 路徑，本輪唯讀掃描已安裝同版 binary 的靜態字串，找到 `app-server/src/request_processors/mcp_processor.rs`，並保存 `.tmp/jp44/app-server-binary-paths.txt`。這是實際 binary 中的路徑證據，不是猜另一版的檔名。已寫 status 請 Assistant 代抓以下同版網址：
+
+- `https://raw.githubusercontent.com/openai/codex/rust-v0.167.2/codex-rs/app-server/src/request_processors/mcp_processor.rs`
+- `https://raw.githubusercontent.com/openai/codex/rust-v0.167.2/codex-rs/core/src/mcp_tool_call.rs`
+
+目前判斷仍限於「未找到公開、受支援的無模型檔案轉換入口」。內部轉換函式已找到，卻尚未證明 Python direct RPC 能使用它；不以模型流程中的成功、schema 沒列欄位，或內部函式不叫模型任一單點硬下結論。
 
 ## 不使用模型的選項與缺少的憑證
 
@@ -129,7 +151,7 @@ production_commands=0, live_drive_calls=0, model_launches=0
 
 - #139 的修正版上傳、完整錯誤收據及所要求的正反例測試。
 - 正式機真寫入、同 ID 更新與 raw bytes 核回。
-- 同版 `mcp_openai_file.rs` 原碼及 direct RPC 是否有未文件化的轉換行為；Assistant 代抓原件尚待。
+- 同版 app-server `request_processors/mcp_processor.rs` 與 core `mcp_tool_call.rs` 的完整呼叫鏈；第二批 Assistant 代抓尚待。
 - 正式機可重用的 Google 憑證、Drive scope、資料夾權限與直接 API 寫入能力。
 - 新版部署、排程、自然日逐字稿、Notion、通知或本人採用。
 - 最終 head 的 hosted CI；目前沒有修正版最終 head，不啟動 CI。
