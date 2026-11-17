@@ -14,6 +14,7 @@
 這是獨立的 P3 工作樹，所有節目程式、稿件與 runtime state 都在本 repo。P1/P2 只經顯式 workspace 設定讀取及呼叫；不得修改外部 checkout。模型必須走既有 launcher；憑證留在主機自己的入口。2026-10-30 本人裁示：Drive 候選稿的 Notion 節目頁只由 Claude app 寫，程式只收件存檔與錄前檢查；舊程式寫頁流程不得再作為這條流程的 writer。詳見 R074 及 `podcast/cowork-workflow.md`。不得把 repo 建立、check 成功或 timer active 當作今日稿件已可錄、通知已送達或正式環境已切換。
 
 2026-10-07 的 VM 執行為本人授權的當日臨時用途（歷史紀錄；現行 VM 職責以共用頁為準），正式 VM／Mac 的接線另案處理。重跑不刪鎖、不改已錄／已發布事實，不為通過 gate 補造本人交易。
+- 隔離 HOME 跑瀏覽器測試時，須設定 `PLAYWRIGHT_BROWSERS_PATH=/home/chenkuichen/.cache/ms-playwright`，指向開發機既有的瀏覽器快取；否則 Playwright 會到隔離 HOME 下找快取，即使主機已安裝瀏覽器也會找不到。
 
 ## 重複裁示與施工續行（本人 2026-10-25）
 
