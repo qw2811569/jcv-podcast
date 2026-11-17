@@ -93,7 +93,7 @@ console.log(`${cases.length} actual workflow event/name/heavy/concurrency cases 
             self.assertIn(event, source)
         self.assertIn('steps.scope.outputs.full_fast', source)
         self.assertIn('needs.fast.outputs.run_heavy', source)
-        self.assertEqual(source.count('timeout-minutes: 6'), 2)
+        self.assertEqual(source.count('timeout-minutes: 20'), 2)
         self.assertNotIn('continue-on-error:', source)
 
 
