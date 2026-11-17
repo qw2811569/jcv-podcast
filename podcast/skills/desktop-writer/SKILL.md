@@ -5,11 +5,11 @@ description: 韭菜之聲 Claude 網頁版／桌面版的固定路由。收到�
 
 # 韭菜之聲固定入口
 
-版本 0.9.0。本殼負責路由；每次開工重新讀 Drive，寫稿規則以 method 為準。本殼只另存下方「本人追加」：它跟 method 或上面步驟衝突時以本人追加為準，method 收進同一件事後改以 method 為準。
+版本 0.9.1。每次開工重新讀 Drive 的現行交件與視覺契約。文字規則由寫稿端管理，寫稿殼「本人追加」、collection `voice`、qu-ai-qiang 與 jcv-ig-posting 可當天修改當天使用；method 舊文字規則只供參考。本人追加不再等收進 method，本殼改版須原樣保留。
 
 1. 用 Google Drive 資料夾 ID `1q6b1oHfy5TIWzmNdjYgRBDqY4B_9tqWW` 開啟 `method/`。各以唯一同名檔讀完整原文：`app-card-rules.md`、`app-writing-rules.md`、`delivery-contract.md`。
-2. 三檔檔頭都必須有 `jcv-method-version` 標頭，含非空 `version`、`source_commit`、`sha256` 與 `sha256_scope`。讀不到、同名不唯一、讀不全、缺標頭或欄位時，回報「規則未接線」、具體檔名與原因，停止。不得憑記憶、對話舊規則或舊 Skill 副本開工。
-3. 在對話回報三檔讀到的版本、來源 commit 與 SHA256 原值；不自行計算雜湊。接著依三份規則讀取 packet、當集原件及其他 method 文件，完成對應的寫稿、圖卡或收尾流程。交件全部依 `delivery-contract.md`，再加上本人追加要求的表格與標記。
+2. `delivery-contract.md`、`app-card-rules.md` 檔頭必須有 `jcv-method-version`，含非空 `version`、`source_commit`、`sha256` 與 `sha256_scope`。這兩檔讀不到、同名不唯一、讀不全或缺標頭欄位時，回報「規則未接線」、具體檔名與原因，停止。`app-writing-rules.md` 讀不到、版本標頭缺漏或有衝突時仍照寫，於 candidate-review 列明缺件或限制，不憑舊 method 補造寫稿規則。
+3. 在對話回報實際讀到的版本、來源 commit 與 SHA256 原值；不自行計算雜湊。接著依交件與視覺契約讀取 packet、當集原件及其他 method 文件，完成對應的寫稿、圖卡或收尾流程。交件全部依 `delivery-contract.md`，再加上本人追加要求的表格與標記。
 
 ## 本人追加（2026-11-08）
 
