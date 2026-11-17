@@ -20,8 +20,8 @@ import path from 'node:path'
 const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const profile = path.join(podcastDir, 'voice-profile-奎叔.md')
 if (!fs.existsSync(profile)) {
-  console.error('找不到 voice-profile-奎叔.md')
-  process.exit(2)
+  console.error('WARN 找不到 voice-profile-奎叔.md；文字規則由寫稿端管理，不擋交件')
+  process.exit(0)
 }
 const text = fs.readFileSync(profile, 'utf8')
 
@@ -45,10 +45,11 @@ console.log('')
 
 const missing = recorded.filter((r) => !written.has(r.n))
 if (missing.length) {
-  console.error(`❌ ${missing.length} 集已錄完但主比喻沒回寫：${missing.map((r) => `EP${r.n}`).join('、')}`)
+  console.error(`WARN ${missing.length} 集已錄完但主比喻沒回寫：${missing.map((r) => `EP${r.n}`).join('、')}`)
   console.error('   回寫到 voice-profile-奎叔.md §8 已用過禁用表，格式 `<比喻>(EP<N> 用)`。')
   console.error('   這一集真的沒有主比喻就寫 `（EP<N> 無主比喻）`——「沒有」跟「忘了」要分得出來。')
   console.error('   ⚠ 必須讀該集逐字稿定主比喻，不能從 Ledger 摘要猜（§8 明文）。')
-  process.exit(1)
+  console.error('只供寫稿端參考，不要求回寫 method，不擋交件。')
+  process.exit(0)
 }
 console.log(`PASS: ${recorded.length} 集已錄完，主比喻全部有回寫或已表態`)

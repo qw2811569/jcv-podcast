@@ -33,7 +33,7 @@ test('各種公開交付物都攔錢變貴直譯，圖卡換色標籤不能漏�
   for (const profile of ['podcast', 'card', 'report']) {
     for (const body of ['錢變貴了。', '資金變貴。', '<h2>錢<span class="o">變貴了</span></h2>']) {
       const result = lint(`money-${profile}.md`, body, profile)
-      assert.equal(result.status, 1, result.out)
+      assert.equal(result.status, 0, result.out)
       assert.match(result.out, /\[英文直譯\].*(?:錢|資金)變貴/u)
     }
     const good = lint(`rates-${profile}.md`, '公債殖利率上升。借款利息增加。公司融資成本提高。股票變貴了。', profile)
@@ -62,7 +62,7 @@ test('podcast、card、report 攔金融「新錢」直譯並保留日常用法�
   for (const profile of ['podcast', 'card', 'report']) {
     for (const [index, body] of positives.entries()) {
       const result = lint(`new-money-${profile}-${index}.md`, `前言。\n${body}`, profile)
-      assert.equal(result.status, 1, result.out)
+      assert.equal(result.status, 0, result.out)
       assert.match(result.out, /:2: \[新錢直譯\].*(?:一筆新錢|一筆新的錢|新錢)/u)
     }
     for (const [index, body] of negatives.entries()) {
@@ -74,18 +74,18 @@ test('podcast、card、report 攔金融「新錢」直譯並保留日常用法�
     assert.equal(lint(`comment-${profile}.md`, '<!-- 一筆新錢要買股票 -->可投入的資金先留著。', profile).status, 0)
     assert.equal(lint(`ignore-${profile}.md`, '<!-- lint-ignore-start -->一筆新的錢要投入股票<!-- lint-ignore-end -->可投入的資金先留著。', profile).status, 0)
     const outside = lint(`outside-${profile}.md`, '<!-- 一筆新錢要買股票 -->一筆新的錢先留現金。', profile)
-    assert.equal(outside.status, 1, outside.out)
+    assert.equal(outside.status, 0, outside.out)
     assert.match(outside.out, /\[新錢直譯\]/u)
   }
   assert.match(lint('unclosed-new-money.md', '<!-- lint-ignore-start -->一筆新錢要買股票', 'report').out, /\[內部邊界\]/u)
 })
 
-test('EP55+ 口播零免責通過，加免責被擋；圖卡要求與歷史稿保持', () => {
+test('EP55+ 口播零免責通過，加免責只警告；圖卡要求與歷史稿保持', () => {
   assert.equal(lint('ep55-no-disclaimer.md', '今天聊訂單。', 'podcast').status, 0)
   assert.equal(lint('ep56-no-disclaimer.md', '今天聊訂單。', 'podcast').status, 0)
   for (const phrase of ['非投資建議', '不是投資建議', '不構成投資建議']) {
     const result = lint('ep55-disclaimer.md', phrase, 'podcast')
-    assert.equal(result.status, 1)
+    assert.equal(result.status, 0)
     assert.match(result.out, /免責.*節目描述/u)
   }
   assert.equal(lint('ep54-old.md', '今天聊訂單。', 'podcast').status, 0)
@@ -118,7 +118,7 @@ test('EP58+ 比喻禁用表讀當集 voice 快照；root 增詞不回溯判紅�
   }
   assert.equal(run('今天的新鐘聲值得留意。\n').status, 0)
   const oldTerm = run('今天的舊鐘聲值得留意。\n')
-  assert.equal(oldTerm.status, 1)
+  assert.equal(oldTerm.status, 0)
   assert.match(oldTerm.output, /舊比喻.*舊鐘聲/u)
   const manifest = JSON.parse(readFileSync(path.join(episodeDir, 'cowork/method-snapshots/manifest.json')))
   const snapshot = manifest.inputs.find(input => input.role === 'voice_profile')
@@ -128,7 +128,7 @@ test('EP58+ 比喻禁用表讀當集 voice 快照；root 增詞不回溯判紅�
   assert.match(blocked.output, /METHOD_SNAPSHOT_CORRUPT/u)
 })
 
-test('EP58+ 錢變貴／新錢規則跟當集 voice 快照走；舊快照不回溯判紅，綁了 R069／R072 才擋', () => {
+test('EP58+ 錢變貴／新錢規則跟當集 voice 快照走；舊快照不回溯判紅，綁了 R069／R072 才警告', () => {
   const sha = (file) => crypto.createHash('sha256').update(readFileSync(file)).digest('hex')
   const frozenDraft = (name, voiceText) => {
     const podcastDir = path.join(workDir, name)
@@ -159,7 +159,7 @@ test('EP58+ 錢變貴／新錢規則跟當集 voice 快照走；舊快照不回�
   const old = run(frozenDraft('frozen-calque-old', base))
   assert.equal(old.status, 0, old.output)
   const bound = run(frozenDraft('frozen-calque-bound', `${base}3. 錢變貴（R069）\n4. 新錢（R072）\n`))
-  assert.equal(bound.status, 1, bound.output)
+  assert.equal(bound.status, 0, bound.output)
   assert.match(bound.output, /\[新錢直譯\].*新錢/u)
   assert.match(bound.output, /\[英文直譯\].*錢變貴/u)
 })
@@ -177,10 +177,10 @@ test('EP55+ 最終交付 linter 同步口吻裁示，不把 Cowork 已放行的�
   }
 })
 
-test('共用破折號規則在真 linter 會攔公開雙破折號，單個 dash 保留舊行為', () => {
+test('共用破折號規則在真 linter 只警告公開雙破折號，單個 dash 保留舊行為', () => {
   for (const profile of ['podcast', 'card', 'report']) {
     const bad = lint(`dash-${profile}.md`, '訂單——交貨。\n', profile)
-    assert.equal(bad.status, 1)
+    assert.equal(bad.status, 0)
     assert.match(bad.out, /\[破折號\] ——/u)
     assert.equal(lint(`single-${profile}.md`, '訂單—交貨。\n', profile).status, 0)
   }
@@ -193,7 +193,7 @@ test('同一行 lint-ignore 起訖不吃掉之後公開全文；註解旁的公�
     '<!-- 內部——備查 -->',
   ]) {
     const bad = lint('ignore-boundary.md', `${ignored}\n公開——內容。\n`, 'podcast')
-    assert.equal(bad.status, 1)
+    assert.equal(bad.status, 0)
     assert.match(bad.out, /\[破折號\] ——/u)
     assert.doesNotMatch(bad.out, /免責.*缺/u)
     assert.equal(lint('ignore-valid.md', `${ignored}\n公開內容。\n`, 'podcast').status, 0)
@@ -310,13 +310,13 @@ test('card HTML 的 data:image base64 payload 不算公開文案', () => {
   assert.doesNotMatch(r.out, /LLM痕跡|看不懂/, r.out)
 })
 
-test('data:image 外面的可見 GLM 仍要擋', () => {
+test('data:image 外面的可見 GLM 仍要警告', () => {
   const r = lint(
     'visible-llm.html',
     '<img alt="來源圖" src="data:image/png;base64,abc123==">\n<div>GLM 寫的</div>\n',
   )
-  assert.notEqual(r.status, 0, r.out)
-  assert.match(r.out, /\[LLM痕跡\] GLM/, r.out)
+  assert.equal(r.status, 0, r.out)
+  assert.match(r.out, /WARN .*\[LLM痕跡\] GLM/, r.out)
 })
 
 const SELF_DEFENSE_CASES = [
@@ -335,10 +335,10 @@ const SELF_DEFENSE_CASES = [
 ]
 
 for (const [index, copy] of SELF_DEFENSE_CASES.entries()) {
-  test(`§13B 自保話術必擋 ${index + 1}`, () => {
+  test(`§13B 自保話術只警告 ${index + 1}`, () => {
     const r = lint(`ep50-self-defense-${index + 1}.md`, copy, 'podcast')
-    assert.notEqual(r.status, 0, r.out)
-    assert.match(r.out, /\[自保話術\]/, r.out)
+    assert.equal(r.status, 0, r.out)
+    assert.match(r.out, /WARN .*\[自保話術\]/, r.out)
   })
 }
 
@@ -357,10 +357,10 @@ for (const [index, copy] of ALLOWED_DATA_BOUNDARIES.entries()) {
   })
 }
 
-test('EP51 起 Podcast 同一句雙重否定必擋', () => {
+test('EP51 起 Podcast 同一句雙重否定只警告', () => {
   const r = lint('ep51-double-negation.md', '這不是我的持股績效，也不是等權投資組合。', 'podcast')
-  assert.notEqual(r.status, 0, r.out)
-  assert.match(r.out, /\[雙重否定\]/, r.out)
+  assert.equal(r.status, 0, r.out)
+  assert.match(r.out, /WARN .*\[雙重否定\]/, r.out)
 })
 
 test('Podcast 正面直述與單一必要邊界放行', () => {
@@ -381,4 +381,34 @@ test('§13B 內部 HTML 註解不算公開自保話術', () => {
   )
   assert.equal(r.status, 0, r.out)
   assert.doesNotMatch(r.out, /\[自保話術\]/, r.out)
+})
+
+
+test('文字警告不能吞掉同檔錯日期與壞內部邊界', () => {
+  const style = lint('writer-style.md', '我不知道。先講結論——換位。', 'podcast')
+  assert.equal(style.status, 0, style.out)
+  assert.match(style.out, /WARN .*\[破折號\]/u)
+  const date = lint('writer-date.md', '先講結論——2026-11-17(Wed)', 'podcast')
+  assert.equal(date.status, 1, date.out)
+  assert.match(date.out, /\[日期\]/u)
+  assert.match(date.out, /WARN /u)
+  assert.equal(lint('writer-boundary.md', '<!-- 未關閉', 'podcast').status, 1)
+})
+
+test('明示寫稿端本機 voice-profile 可更換比喻清單；缺檔仍驗日期', () => {
+  const voice = path.join(workDir, 'writer-voice.md')
+  const draft = path.join(workDir, 'writer-input.md')
+  writeFileSync(voice, '已用過禁用表: 自訂鐘聲(EP20 用)\n')
+  writeFileSync(draft, '自訂鐘聲。便當。\n')
+  const run = () => spawnSync(process.execPath, [linter, draft, '--voice-profile', voice], { encoding: 'utf8' })
+  const result = run()
+  assert.equal(result.status, 0)
+  assert.match(result.stderr, /WARN .*舊比喻.*自訂鐘聲/u)
+  assert.doesNotMatch(result.stderr, /舊比喻.*便當/u)
+  rmSync(voice)
+  writeFileSync(draft, '2026-11-17(Wed)')
+  const missing = run()
+  assert.equal(missing.status, 1)
+  assert.match(missing.stderr, /文字規則缺件/u)
+  assert.match(missing.stderr, /\[日期\]/u)
 })

@@ -147,10 +147,11 @@ function checkResearchOutput(brief, source) {
   return errors
 }
 
-export function checkWritingOutput(podcastDir, brief, source) {
-  const errors = inspectScriptRepetition(source, { file: 'cowork/staged/broadcast-script.md' })
+export function checkWritingOutput(podcastDir, brief, source, { warnings = [] } = {}) {
+  const errors = []
+  warnings.push(...inspectScriptRepetition(source, { file: 'cowork/staged/broadcast-script.md' }))
   for (const term of OBSOLETE_TEMPLATE_TERMS) {
-    if (source.includes(term)) errors.push(`obsolete template 字串仍存在：${term}`)
+    if (source.includes(term)) warnings.push(`obsolete template 字串仍存在：${term}`)
   }
 
   const contract = loadEpisodeContract({
@@ -331,18 +332,19 @@ export function checkStagedContent({
   sourceErrors = {}, now = new Date(), voiceRunner = spawnSync, currentScriptRelative = null,
 }) {
   const errors = []
+  const writingWarnings = []
   let styleAudit = []
   let checkScope = phase === 'research' ? 'research-legacy-structure' : 'writing-legacy-structure'
   if (phase === 'research') {
     if (typeof research !== 'string' || !research.trim()) errors.push(`staged output 不得為空：${brief.output_contract.staged_path}`)
     else errors.push(...checkResearchOutput(brief, research))
-    return { errors, checkScope, styleAudit }
+    return { errors, checkScope, styleAudit, writingWarnings }
   }
   if (typeof script !== 'string' || !script.trim()) {
     errors.push(`staged output 不得為空：${brief.output_contract.staged_path}`)
-    return { errors, checkScope, styleAudit }
+    return { errors, checkScope, styleAudit, writingWarnings }
   }
-  errors.push(...checkWritingOutput(root, brief, script))
+  errors.push(...checkWritingOutput(root, brief, script, { warnings: writingWarnings }))
   if (brief.output_contract.title_and_description_path) {
     if (title === null) errors.push(sourceErrors.title ?? `staged output 缺檔：${brief.output_contract.title_and_description_path}`)
     else errors.push(...checkTitleAndDescriptionOutput(brief, title))
@@ -369,7 +371,7 @@ export function checkStagedContent({
   })
   styleAudit = style.audits
   errors.push(...style.errors)
-  return { errors, checkScope, styleAudit }
+  return { errors, checkScope, styleAudit, writingWarnings }
 }
 
 export function checkCoworkStaged({
@@ -452,6 +454,7 @@ export function checkCoworkStaged({
     // 可不可以錄仍要人／Codex 看過整稿判斷，這裡不冒充那個判斷。
     check_scope: content.checkScope,
     style_audit: content.styleAudit,
+    writing_warnings: content.writingWarnings,
   }
 }
 
@@ -496,6 +499,7 @@ function main() {
   }
   const result = checkCoworkStaged(options)
   for (const audit of result.style_audit ?? []) console.log(`COWORK_STYLE_AUDIT ${JSON.stringify(audit)}`)
+  for (const warning of result.writing_warnings ?? []) console.log(`COWORK_WRITING_WARN ${warning}`)
   if (!result.ok) {
     for (const error of result.errors) console.error(`COWORK_STAGED_BLOCKED ${error}`)
     process.exit(1)

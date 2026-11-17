@@ -290,7 +290,7 @@ test('W3：staged gate 在讀交付前先跑 current brief 與 canonical baselin
   assert.doesNotMatch(child.stdout, /COWORK_STAGED_PASS/u)
 })
 
-test('writing staged 固定 current 三段 headings，且舊四段任一字串都 BLOCK', (t) => {
+test('writing staged 保留固定三段檢查，舊模板字詞只警告', (t) => {
   const fixture = makeFixture(t)
   assert.equal(build(fixture, 'research').status, 0)
   const researchBrief = JSON.parse(fs.readFileSync(fixture.briefPath, 'utf8'))
@@ -325,7 +325,7 @@ test('writing staged 固定 current 三段 headings，且舊四段任一字串�
   child = check(fixture, 'writing')
   assert.equal(child.status, 1)
   for (const term of ['拔韭甚歡', '凡夫視角', '狀態回報', '下飯結尾']) {
-    assert.match(child.stderr, new RegExp(`obsolete template 字串.*${term}`, 'u'))
+    assert.match(child.stdout, new RegExp(`obsolete template 字串.*${term}`, 'u'))
   }
   assert.match(child.stderr, /writing 第 1 段缺 current heading/u)
 })
@@ -622,9 +622,11 @@ test('checkCoworkStaged：writing 且 episode_number >= 54 才要求自審；ep5
   assert.equal(fs.existsSync(path.join(fixture.root, 'ep51/cowork/review.md')), false)
 })
 
-test('writing staged 對 EP64 原件先擋同論點重播，不等升格 draft', t => {
+test('writing staged 對 EP64 重播只警告，固定單元錯誤仍保留', t => {
   const f = makeFixture(t)
   const source = fs.readFileSync(path.join(import.meta.dirname, 'fixtures/script-repetition/ep64-recorded.md'), 'utf8')
-  const errors = checkWritingOutput(f.root, { episode: 'ep51' }, source)
-  assert.match(errors.join('\n'), /SCRIPT_REPETITION.*鴻海/u)
+  const warnings = []
+  const errors = checkWritingOutput(f.root, { episode: 'ep51' }, source, { warnings })
+  assert.match(warnings.join('\n'), /SCRIPT_REPETITION.*鴻海/u)
+  assert.doesNotMatch(errors.join('\n'), /SCRIPT_REPETITION/u)
 })

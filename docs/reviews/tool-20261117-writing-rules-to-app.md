@@ -16,3 +16,15 @@
 release 的 method 已是 0.8.10，指定「交易所倍數未必還原」段落只一份，本單不再刪。repo 寫稿殼只有本人追加第一至三節，app 現行第一至十二節未收進 repo；本單不補造、不用舊殼覆蓋 app。三張舊單的未合併工作樹不在本單修改範圍。
 
 驗收原始輸出放本工作樹 `.tmp/writing-rules-proof/`；結果與後續依賴由本單 ANS 回報。沒有新增跨模型或 agent。
+
+## 交回狀態
+
+`TOOL-20261112-market-views-into-podcast`、`TOOL-20261113-roles-adopted`、`TOOL-20261116-three-methods` 的文字規則「收進 method」要求，由本單最新裁示撤回；不撤回它們的資料來源、工具或交件工程部分，不修改其舊收據與未合併分支。app 的本人追加已是現行文字規則，不等待本候選上線。
+
+已加上 staged 與錄前出口的重複論點警告，另保留比喻回寫診斷，但不再要求回寫 method 才交件。密度原就是 review，未新增門檻。舊字串只作診斷；本單未讀取或同步 app collection，也未把 app 的新文字規則抄進程式。lint 的 `--voice-profile` 可讀寫稿端明示交出的本機 Markdown 比喻表，缺表仍繼續日期檢查；沒有宣稱已接上 app 的原生儲存位置。
+
+方法 body 原件 commit 為 `89e840a1`，依既有 stamp 工具產生 method 0.8.11，殼版本 0.9.1。圖卡與 delivery-contract 僅更新版本標頭，正文 bytes 未改。寫稿殼本人追加 1,668 bytes 的原文雜湊不變（實際精確值見本機 preservation.json；以當次程式核對為準）。
+
+本 context 依 ce-code-review 逐項讀取實作、caller、diff 與正負測試，未發現需阻擋本候選的具體缺陷。這是同作者自查，沒有獨立 reviewer／正式環境／app 原生驗收。本單沒有新的可泛用教訓，因此不另寫持久學習提案。
+
+分工頁的原 bytes 保存在 `writing-rules-roles-source-20261113.md`；候選 `分工界定-20261113.md` 只改第一節，其餘原 bytes 不動。遠端原 ID 與 app 寫稿殼更新須由已具寫入權限的 owner 接手；本輪不以外部單據擴張遠端寫入範圍。

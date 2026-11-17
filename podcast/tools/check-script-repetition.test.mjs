@@ -9,10 +9,10 @@ const cli = path.join(import.meta.dirname, 'check-script-repetition.mjs')
 const fixture = name => path.join(import.meta.dirname, 'fixtures/script-repetition', name)
 const run = args => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' })
 
-test('CLI exit 1 擋 EP64 原件，exit 0 允許 EP63 跨段引用', () => {
+test('CLI exit 0 並警告 EP64 重播，exit 0 允許 EP63 跨段引用', () => {
   const blocked = run([fixture('ep64-recorded.md')])
-  assert.equal(blocked.status, 1)
-  assert.match(blocked.stdout, /SCRIPT_REPETITION.*鴻海/u)
+  assert.equal(blocked.status, 0)
+  assert.match(blocked.stdout, /WARN SCRIPT_REPETITION.*鴻海/u)
   assert.equal(run([fixture('ep63-draft.md')]).status, 0)
 })
 

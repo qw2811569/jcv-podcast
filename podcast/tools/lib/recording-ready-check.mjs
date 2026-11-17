@@ -20,7 +20,7 @@ export function checkRecordingReady(episodeArg, podcastDir, imapReader, loadEpis
   const episodeDir = path.join(root, contract.episodeArg)
   const issues = []
   const reviewReasons = []
-  issues.push(...inspectRecordingRepetition(episodeDir))
+  const warnings = inspectRecordingRepetition(episodeDir)
   issues.push(...inspectIndustryMapRecording({ podcastDir: root, contract, reader: imapReader }))
   const marketProjection = resolveWednesdayMarketProjection({ contract, podcastDir: root })
   if (!['READY', 'NOT_APPLICABLE'].includes(marketProjection.status)) issues.push(...marketProjection.issues)
@@ -116,6 +116,7 @@ export function checkRecordingReady(episodeArg, podcastDir, imapReader, loadEpis
     slotType: contract.slotType,
     issues,
     reviewReasons,
+    warnings,
     editorial_evidence: deliveryEvidence?.ok ? deliveryEvidence.mode : 'legacy-authoring-order',
   }
 }

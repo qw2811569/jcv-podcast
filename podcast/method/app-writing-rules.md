@@ -1,4 +1,4 @@
-<!-- jcv-method-version: {"version":"0.8.10","source_commit":"fcccf319ddd5cda09c02287bf432fcfb152925c7","sha256":"1a5a556e3c434ffd458807a0e25bae65f0342fa6b48f7d3bf8c541290885db9f","sha256_scope":"body_utf8_after_header_newline"} -->
+<!-- jcv-method-version: {"version":"0.8.11","source_commit":"89e840a13130cb1a68ca29829edcf16f8b6b88d5","sha256":"39643b4f385a59fc6ffa926ebd70d86ce48353074d3bfbe5cbfd0edfdbe4e4aa","sha256_scope":"body_utf8_after_header_newline"} -->
 # Claude app 寫稿補充（Drive method 現行版）
 
 ## 文字規則歸屬（2026-11-17 本人裁示）

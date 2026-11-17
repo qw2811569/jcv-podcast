@@ -1,4 +1,4 @@
-// 可量測的口播風格檢查；只攔明文禁用項，密度提供定位而非冒充敘事評分。
+// 文字規則歸寫稿端；既有詞表只作 review，格式邊界仍檢查。
 import { calqueRulesFor, findMoneyCostCalque, findNewMoneyCalque, hasForbiddenDash, publicStyleText } from './public-style-rules.mjs'
 export const COWORK_STYLE_FIRST_EPISODE = 55
 
@@ -27,7 +27,7 @@ export function analyzeCoworkStyle(source, { label = 'broadcast-script.md', prof
   const lines = visible.text.split(/\r?\n/u)
   const originalLines = original.split(/\r?\n/u)
   const add = (rule, severity, index, text, detail) => findings.push({
-    rule, severity, file: label, line: index + 1, excerpt: originalLines[index].trim().slice(0, 160), detail,
+    rule, severity: rule === 'internal-boundary' ? severity : 'review', file: label, line: index + 1, excerpt: originalLines[index].trim().slice(0, 160), detail,
   })
   if (visible.malformed) add('internal-boundary', 'error', 0, original, '內部註解或 lint-ignore 邊界未成對，請補齊後再驗公開文字。')
   lines.forEach((line, index) => {

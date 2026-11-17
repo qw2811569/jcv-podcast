@@ -1,12 +1,12 @@
 {
   "schema_version": "desktop-writer-sources/2",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "sha256": {
-    "SKILL.md": "f0c347982f019ee916fcd5ebf6d6b6692881b227c99aa90838cd45eec008a7e2"
+    "SKILL.md": "ee147e9e70d1f042caeeb0ed4aa25c8c405c3862c8e22d595f2b3af273c54fa8"
   },
   "sources": {
     "podcast/decisions/owner-rulings.jsonl": "0ec0854d23343e42b16afecd7be4f1b139dec928ab81f7b9c1ebad42ad1ceb09",
-    "podcast/editorial-method.md": "d3862475aaf4578ae8ddc33cad4fd4b5a7192a4e2b249c25f456d983a4ac4af7",
+    "podcast/editorial-method.md": "568a955bdf73da089bdf4e23ffd55f2380b2f3951dd61e7d9dfcde164f98ad18",
     "podcast/card-format-system.md": "cfc0b78bbd4024fafd88906736dc0ba4b7b73c029a800af50113db4f5171ad4d",
     "podcast/ep-planning-checklist.md": "9c0508e3479a8e389154f281eeb331deb223219ed839f7e005379490c6a52001",
     "podcast/tools/episode-types.json": "2d62315ce7f2f676133b52d92c5a5eada2efdf014b44e477af038df569516a81",
@@ -94,11 +94,11 @@
     }
   },
   "source_of_truth": "repo owner-rulings latest applicable decision; release/p3-drive-flow-v3 plus exact R075 from PR #64",
-  "note": "Repo/CI review pins shell and canonical method separately. Header SHA covers body; feed raw SHA covers full file. App reads header values and does not compute hashes. Rule edits do not require repackaging the shell. Lane-1 delivery.json remains an author declaration, not a byte receipt; R075 card roster/editorial distinction and all release delivery/card-material rules are preserved in method.",
-  "method_version": "0.8.10",
+  "note": "Repo/CI review pins shell and canonical method separately. Header SHA covers body; feed raw SHA covers full file. App reads header values and does not compute hashes. Rule edits do not require repackaging the shell. Lane-1 delivery.json remains an author declaration, not a byte receipt; R075 card roster/editorial distinction and all release delivery/card-material rules are preserved in method. 2026-11-17: writer owns wording; app-writing-rules is advisory. Required contract and visual sources retain integrity checks. Owner additions are preserved; no automatic import into method.",
+  "method_version": "0.8.11",
   "method_sha256": {
-    "app-card-rules.md": "6c18148419eaf943d833c5a72ac00489f993133ff90ecf7dd0068d0be42b4123",
-    "app-writing-rules.md": "be5bdbc98c7b330bdc85b2819b7ab226f9b067ada3f97256a095154d7c3c1c64",
-    "delivery-contract.md": "15711c3765dc402d080759ac2aa8eeab328aea26208b496b0cbcabb76e471a63"
+    "app-card-rules.md": "8fd5cdb67e514cc04033d3243bdac094b8d6f2298947ea8967b5b9773a5be91c",
+    "app-writing-rules.md": "9e9a82f7a5ce6fe23d1dd9f67531af5013a98ba1d495c529ab2a5fa84d20dbb4",
+    "delivery-contract.md": "690f2a3b39ed053f408963db8af7b75cbcc49ea91476c2d3d8754e8b728b497a"
   }
 }

@@ -191,6 +191,21 @@ const runGate = (script, args) => {
 
 const FIXTURES = [
   {
+    n: 47,
+    name: '文字只警告時，錯星期仍擋；修正日期後同一禁句可交件',
+    gate: 'lint-deliverable.mjs',
+    setup() {
+      const f = path.join(tmp, 'writer-warning-date.md')
+      fs.writeFileSync(f, '先講結論——2026-11-17(Wed)\n')
+      return {
+        args: [f],
+        restore: () => fs.writeFileSync(f, '先講結論——2026-11-17(Tue)\n'),
+        detail: '同時含舊禁句與錯星期；只修日期，不刪禁句',
+      }
+    },
+    expect: /\[日期\].*2026-11-17/,
+  },
+  {
     n: 46,
     name: '五頁 variant 的 evidence 不得偷加／換掉四象限計分個股',
     gate: 'freeze-published-calls.mjs',

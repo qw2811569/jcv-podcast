@@ -18,6 +18,7 @@ SKILL = Path('podcast/skills/desktop-writer')
 METHOD = Path('podcast/method')
 MANIFEST = METHOD / 'source-manifest.json'
 RULE_FILES = ('app-card-rules.md', 'app-writing-rules.md', 'delivery-contract.md')
+OPTIONAL_WRITING_RULE = 'app-writing-rules.md'
 HEADER = '<!-- jcv-method-version: '
 LEDGER = 'podcast/decisions/owner-rulings.jsonl'
 
@@ -119,10 +120,11 @@ def verify(root, release_export=False):
         raise ValueError('unsupported source-manifest schema')
     bundled = {str(p.relative_to(skill)) for p in skill.rglob('*') if p.is_file() or p.is_symlink()}
     if bundled != {'SKILL.md'} or set(manifest['sha256']) != bundled:
-        raise ValueError('Skill shell inventory drift; rules must live only in method')
-    if set(manifest['method_sha256']) != set(RULE_FILES):
+        raise ValueError('Skill shell inventory drift')
+    warnings = []
+    if set(manifest['method_sha256']) - set(RULE_FILES) or set(RULE_FILES) - {OPTIONAL_WRITING_RULE} - set(manifest['method_sha256']):
         raise ValueError('method file inventory drift')
-    for scope, entries in [(skill, manifest['sha256']), (root / METHOD, manifest['method_sha256']), (root, manifest['sources'])]:
+    for scope, entries in [(skill, manifest['sha256']), (root / METHOD, {name: sha for name, sha in manifest['method_sha256'].items() if name != OPTIONAL_WRITING_RULE}), (root, manifest['sources'])]:
         for relative, expected in entries.items():
             if not re.fullmatch(r'[a-f0-9]{64}', expected) or digest(read_inside(scope, relative)) != expected:
                 raise ValueError(f'source/projection drift: {relative}')
@@ -132,11 +134,21 @@ def verify(root, release_export=False):
     text = read_inside(skill, 'SKILL.md').decode('utf-8')
     if f'版本 {version}。' not in text:
         raise ValueError('Skill version differs from source-manifest')
+    valid_methods = set()
     for name in RULE_FILES:
-        metadata, _ = split_rule(read_inside(root / METHOD, name))
-        verify_source_commit(root, name, metadata, release_export=release_export)
-        if metadata['version'] != manifest['method_version']:
-            raise ValueError('method version differs from source-manifest')
+        try:
+            raw = read_inside(root / METHOD, name)
+            if digest(raw) != manifest['method_sha256'].get(name):
+                raise ValueError('source/projection drift: ' + name)
+            metadata, _ = split_rule(raw)
+            verify_source_commit(root, name, metadata, release_export=release_export)
+            if metadata['version'] != manifest['method_version']:
+                raise ValueError('method version differs from source-manifest')
+            valid_methods.add(name)
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            if name != OPTIONAL_WRITING_RULE:
+                raise
+            warnings.append(f'{name}: {error}; candidate-review 列缺，寫稿端照寫')
     if LEDGER not in manifest['sources']:
         raise ValueError('owner-rulings ledger must be pinned')
     rulings = {}
@@ -154,12 +166,14 @@ def verify(root, release_export=False):
             raise ValueError(f'no projection for {ruling_id}')
         for reference in binding['references']:
             name, separator, heading = reference.partition('#')
-            if not separator or not heading or name not in manifest['method_sha256']:
+            if not separator or not heading or name not in RULE_FILES:
                 raise ValueError(f'invalid ruling reference: {reference}')
+            if name == OPTIONAL_WRITING_RULE:
+                continue
             if heading not in read_inside(root / METHOD, name).decode('utf-8'):
                 raise ValueError(f'ruling reference missing: {reference}')
     return {'status': 'PASS', 'version': version, 'method_version': manifest['method_version'],
-            'files': len(bundled), 'methods': len(RULE_FILES),
+            'files': len(bundled), 'methods': len(valid_methods), 'warnings': warnings,
             'sources': len(manifest['sources']), 'rulings': len(manifest['ruling_bindings'])}
 
 

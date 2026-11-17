@@ -1226,7 +1226,7 @@ test('EP61 口播稿：底稿只有世芯，講創意、講沒登記的股票、
 })
 
 // 原件分散論點保留第41行的中間轉題；未登錄 focus topics 也必須攔截，不能只驗作者自選標籤。
-test('EP64 組裝便宜的重播即使 focus contract 有效，唯一錄音出口也必須 BLOCKED', (t) => {
+test('EP64 組裝便宜重播只警告，focus 的數字契約仍檢查', (t) => {
   const fixture = makeFixture('fri')
   cleanup(t, fixture.root)
   const source = fs.readFileSync(path.join(import.meta.dirname, 'fixtures/script-repetition/ep64-recorded.md'), 'utf8').split('\n')
@@ -1237,7 +1237,13 @@ test('EP64 組裝便宜的重播即使 focus contract 有效，唯一錄音出�
   focus.counted_sets.push({ id: 'assemblers', triggers: ['兩檔'], expected_count: 2, members: ['鴻海', '緯創'] })
   writeJson(focusFile, focus)
   const child = runGate(fixture)
-  assert.equal(child.status, 1, child.stderr || child.stdout)
-  assert.match(child.stdout, /SCRIPT_REPETITION/u)
+  assert.equal(child.status, 0, child.stderr || child.stdout)
+  assert.match(child.stdout, /WARN: SCRIPT_REPETITION/u)
+  assert.doesNotMatch(child.stdout, /BLOCK: SCRIPT_REPETITION/u)
   assert.match(child.stdout, /鴻海|緯創/u)
+  focus.counted_sets.at(-1).expected_count = 3
+  writeJson(focusFile, focus)
+  const badCount = runGate(fixture)
+  assert.equal(badCount.status, 1, badCount.stdout)
+  assert.match(badCount.stdout, /BLOCK:.*(?:檔|count)/u)
 })

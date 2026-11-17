@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // 交付物共用 linter（2026-07-22 立·backlog 兌現）：禁句/全名/日期星期/免責次數/比喻禁用表/LLM 字樣，fail-closed。
 // 用法：node tools/lint-deliverable.mjs <file...> [--profile podcast|card|report] [--allow 詞1,詞2]
-// 任一命中 exit 1；--allow 只放行「比喻禁用表」類（其餘規則不可放行）。
+// 文字診斷只警告；日期與內部邊界仍 exit 1。
+// --voice-profile <本機檔> 可讀寫稿端交出的比喻表；未指定時舊表只作診斷。
 
 import { readFileSync } from 'fs';
 import path from 'path';
@@ -15,9 +16,15 @@ const voiceProfilePath = path.join(toolsDir, '..', 'voice-profile-奎叔.md');
 const args = process.argv.slice(2);
 const files = [];
 let profile = 'podcast';
+let writerVoiceProfile = null;
 const allow = new Set();
 for (let i = 0; i < args.length; i += 1) {
   if (args[i] === '--profile') profile = args[++i];
+  else if (args[i] === '--voice-profile') {
+    const input = args[++i];
+    if (!input || input.startsWith('--')) { console.error('--voice-profile 缺本機檔案路徑'); process.exit(2); }
+    writerVoiceProfile = path.resolve(input);
+  }
   else if (args[i] === '--allow') args[++i].split(',').forEach((t) => allow.add(t.trim()));
   else files.push(args[i]);
 }
@@ -36,7 +43,7 @@ if (!files.length) {
 // 修法：記住每個詞是哪一集首用，lint 該集自己的檔時跳過自己的詞。
 // 對「下一集不准重用」的效力零影響，那才是這張表的目的。
 function voiceProfileFor(file) {
-  return boundVoiceProfileForFile(file) ?? voiceProfilePath;
+  return writerVoiceProfile ?? boundVoiceProfileForFile(file) ?? voiceProfilePath;
 }
 
 function loadBannedMetaphors(profilePath) {
@@ -137,13 +144,20 @@ const DOUBLE_NEGATION_FORMS = [
 ];
 
 const findings = [];
+const warnings = [];
 let disclaimerTotal = 0;
 let bannedCount = 0;
 
 for (const file of files) {
   const profilePath = voiceProfileFor(file);
-  const banned = loadBannedMetaphors(profilePath).filter((entry) => !allow.has(entry.term));
-  const calques = calqueRulesFor(profilePath === voiceProfilePath ? null : readFileSync(profilePath, 'utf8'));
+  let banned = [];
+  let calques = { moneyCost: false, newMoney: false };
+  try {
+    banned = loadBannedMetaphors(profilePath).filter((entry) => !allow.has(entry.term));
+    calques = calqueRulesFor(profilePath === voiceProfilePath ? null : readFileSync(profilePath, 'utf8'));
+  } catch (error) {
+    warnings.push(`${file}: [文字規則缺件] ${error.message}`);
+  }
   bannedCount += banned.length;
   // 從路徑推集號（ep39/draft.md → 39）。推不出來就當最新集，所有規則都跑。
   const epMatch = file.match(/\bep(\d+)\b/i);
@@ -156,10 +170,10 @@ for (const file of files) {
   if (profile === 'podcast') {
     const count = (visible.text.match(/非投資建議|不是投資建議|不構成投資建議/g) || []).length;
     if (episodeNo === null || episodeNo >= 55) {
-      if (count) findings.push(`${file}: [免責] 口播不放免責聲明；保留於 Podcast 節目描述（2026-09-12 本人裁示）`);
+      if (count) warnings.push(`${file}: [免責] 口播不放免責聲明；保留於 Podcast 節目描述（2026-09-12 本人裁示）`);
     } else {
-      if (count === 0) findings.push(`${file}: [免責] 歷史口播稿缺「非投資建議」收尾`);
-      if (count > 1) findings.push(`${file}: [免責] 歷史稿免責出現 ${count} 次，原規範收尾一次`);
+      if (count === 0) warnings.push(`${file}: [免責] 歷史口播稿缺「非投資建議」收尾`);
+      if (count > 1) warnings.push(`${file}: [免責] 歷史稿免責出現 ${count} 次，原規範收尾一次`);
     }
   }
   if (visible.malformed) findings.push(`${file}:1: [內部邊界] HTML 註解或 lint-ignore 未成對`);
@@ -168,7 +182,10 @@ for (const file of files) {
   // 忽略 gate（2026-07-30 EP42 圖卡踩過一次）。卡片 HTML 不套此邏輯——
   // 卡的 <!-- --> 是版面註解，本來就不該有口播文案。
   lines.forEach((line, idx) => {
-    const at = (rule, detail) => findings.push(`${file}:${idx + 1}: [${rule}] ${detail}`);
+    const at = (rule, detail) => {
+      const target = rule === '日期' ? findings : warnings;
+      target.push(`${file}:${idx + 1}: [${rule}] ${detail}`);
+    };
 
     // 1. LLM 痕跡（公開成品零容忍；內部底稿不該用本 linter）
     // 「第三方」是正常財經用詞（第三方報價／第三方數列），裸 /三方/ 會誤報。
@@ -350,7 +367,7 @@ for (const file of files) {
 
 // 9. 免責次數（profile 級規則）
 if (profile === 'card') {
-  if (disclaimerTotal === 0) findings.push(`(全檔): [免責] 圖卡缺「非投資建議」標示`);
+  if (disclaimerTotal === 0) warnings.push(`(全檔): [免責] 圖卡缺「非投資建議」標示`);
 }
 
 // 10. 已知的「台灣人看不懂」句式（regression guard·非偵測器）
@@ -404,7 +421,7 @@ for (const file of files) {
   if (!covers.length) continue;
   const cover = covers[0];
   if (!stocks.some((n) => cover.includes(n))) {
-    findings.push(`${file}: [封面] 大標「${cover.slice(0, 24)}」沒點名任何個股 — card-data 宣告了 ${stocks.slice(0, 4).join('／')}。股名要當標題主角，別只縮在 kicker`);
+    warnings.push(`${file}: [封面] 大標「${cover.slice(0, 24)}」沒點名任何個股 — card-data 宣告了 ${stocks.slice(0, 4).join('／')}。股名要當標題主角，別只縮在 kicker`);
   }
 }
 
@@ -442,7 +459,7 @@ if (profile === 'card') {
       // 從匹配結束處往後取，才拿得到真正的文案；從 m.index 取會把 class 屬性一起抓進來
       const excerpt = html.slice(m.index + m[0].length - 1, m.index + m[0].length + 60)
         .replace(/<[^>]*>/g, '').replace(/\s+/g, '').trim();
-      findings.push(`${file}: [§13.5E否定開頭] 「${excerpt.slice(0, 18)}」 — 文案區塊禁用否定句起手，改正面直給。句中對比否定不在此限`);
+      warnings.push(`${file}: [§13.5E否定開頭] 「${excerpt.slice(0, 18)}」 — 文案區塊禁用否定句起手，改正面直給。句中對比否定不在此限`);
     }
   }
 }
@@ -455,7 +472,7 @@ if (profile === 'card') {
   for (const file of files) {
     if (lockedCards.has(file)) continue;
     const m = readFileSync(file, 'utf8').match(/市場窗|窗內|同窗|開獎窗/);
-    if (m) findings.push(`${file}: [看不懂] 「${m[0]}」 — 「窗」是內部口徑術語，台灣人不這樣講。改「計算期間」「這 N 天」`);
+    if (m) warnings.push(`${file}: [看不懂] 「${m[0]}」 — 「窗」是內部口徑術語，台灣人不這樣講。改「計算期間」「這 N 天」`);
   }
 }
 
@@ -463,10 +480,15 @@ for (const file of files) {
   const text = stripDataUris(readFileSync(file, 'utf8'));
   for (const [re, why] of KNOWN_UNREADABLE) {
     const m = text.match(re);
-    if (m) findings.push(`${file}: [看不懂] 「${m[0]}」 — ${why}`);
+    if (m) warnings.push(`${file}: [看不懂] 「${m[0]}」 — ${why}`);
   }
 }
 // report profile：頁尾逐頁免責屬版型，不計次。
+
+if (warnings.length) {
+  console.error(warnings.map(message => `WARN ${message}`).join('\n'));
+  console.error(`文字診斷 ${warnings.length} 項，只供寫稿端判斷，不擋交件。`);
+}
 
 if (findings.length) {
   console.error(findings.join('\n'));

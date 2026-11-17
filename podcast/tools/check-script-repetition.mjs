@@ -19,8 +19,8 @@ export function main(argv = process.argv.slice(2)) {
   }
   const issues = inspectScriptRepetition(source, { file: argv[0] })
   if (issues.length) {
-    console.log(issues.join('\n'))
-    return 1
+    console.log(issues.map(issue => `WARN ${issue}`).join('\n'))
+    return 0
   }
   console.log(`PASS ${argv[0]} repetition scan；語意取捨仍須依 editorial-method.md〈同集論點重複〉完成內容互審。`)
   return 0
