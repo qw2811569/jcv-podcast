@@ -3,7 +3,7 @@ sys.dont_write_bytecode = True
 import configparser
 import contextlib
 import io
-import datetime, hashlib, importlib.util, json, subprocess, tempfile, unittest
+import datetime, hashlib, importlib.util, json, os, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -1155,8 +1155,13 @@ class PrepareResumeTest(unittest.TestCase):
             names = ['editorial-method.md', 'voice-profile-奎叔.md', 'voice-lexicon-奎叔.md',
                 'audience-and-tone.md', 'pre-write-transcript-review.md', 'app-card-rules.md',
                 'app-writing-rules.md', 'delivery-contract.md']
+            workspace = root / 'workspace'
+            (workspace / 'scripts/lib').mkdir(parents=True)
+            (workspace / 'scripts/launch-codex.sh').write_text('# fixture launcher\n')
+            (workspace / 'scripts/lib/provider-identity-from-output.mjs').write_text('// fixture\n')
             output = io.StringIO()
-            with patch.object(m, 'require_development_host') as host, patch.object(m.datetime, 'datetime', Clock), \
+            with patch.dict(os.environ, {'PODCAST_WORKSPACE_ROOT': str(workspace)}), \
+                    patch.object(m, 'require_development_host') as host, patch.object(m.datetime, 'datetime', Clock), \
                     patch.object(m.subprocess, 'run', side_effect=runner), patch.object(Path, 'is_file', dependency), \
                     patch.object(m, 'native_drive', return_value=CycleTest().remote(names)), contextlib.redirect_stdout(output):
                 code = m.main(['--state-root', str(root / 'state'), '--run-root', str(root / 'runs'),

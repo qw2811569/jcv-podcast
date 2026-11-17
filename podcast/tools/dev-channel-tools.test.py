@@ -276,6 +276,28 @@ class Fixtures(unittest.TestCase):
                 (root/'state/T86-2026-10-30.json').unlink()
                 self.collect_mirror(root,dt.datetime(2026,10,30,20,41,tzinfo=m.TAIPEI),fake)
                 self.assertEqual(fake.t86_calls,2)
+
+    def test_t86_window_and_cutoff_before_at_and_after(self):
+        for hour,minute,second,fetches,status in ((18,9,59,0,None),(18,10,0,1,'pending'),
+                (20,39,59,1,'pending'),(20,40,0,1,'final_failure'),(20,41,0,0,None)):
+            with self.subTest(clock=(hour,minute,second)),tempfile.TemporaryDirectory() as d:
+                root=Path(d);fake,helper=self.mirror_fixture(root,t86_errors=['fixture unavailable'])
+                with patch.object(mirror,'helper',side_effect=helper):
+                    self.collect_mirror(root,dt.datetime(2026,10,30,hour,minute,second,tzinfo=m.TAIPEI),fake)
+                self.assertEqual(fake.t86_calls,fetches)
+                state=mirror.load_state(root/'state/T86-2026-10-30-pending.json')
+                self.assertEqual(state.get('status'),status)
+                self.assertEqual((root/'data-cache/twse/T86-20261030.json.meta.json').exists(),status=='final_failure')
+
+    def test_t86_missed_cutoff_finalizes_before_next_slot_without_fetch(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);fake,helper=self.mirror_fixture(root,t86_errors=['fixture unavailable'])
+            with patch.object(mirror,'helper',side_effect=helper):
+                self.collect_mirror(root,dt.datetime(2026,10,30,20,39,59,tzinfo=m.TAIPEI),fake)
+                self.collect_mirror(root,dt.datetime(2026,10,30,20,40,1,tzinfo=m.TAIPEI),fake)
+            self.assertEqual(fake.t86_calls,1)
+            self.assertEqual(mirror.load_state(root/'state/T86-2026-10-30-pending.json')['status'],'final_failure')
+
     def test_pdf_backoff_failure_no_versions_no_new_files_then_final(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);fake,helper=self.mirror_fixture(root,self.event(),pdf_error='WAF fixture')
@@ -474,27 +496,6 @@ class Fixtures(unittest.TestCase):
                 self.assertEqual(path.read_bytes(),raw);self.assertEqual(fake.t86_calls,1)
                 self.assertFalse(path.with_name('T86-20261030.json').exists())
                 self.assertFalse(list(path.parent.glob('*sha256*')))
-
-    def test_t86_window_and_cutoff_before_at_and_after(self):
-        for hour,minute,second,fetches,status in ((18,9,59,0,None),(18,10,0,1,'pending'),
-                (20,39,59,1,'pending'),(20,40,0,1,'final_failure'),(20,41,0,0,None)):
-            with self.subTest(clock=(hour,minute,second)),tempfile.TemporaryDirectory() as d:
-                root=Path(d);fake,helper=self.mirror_fixture(root,t86_errors=['fixture unavailable'])
-                with patch.object(mirror,'helper',side_effect=helper):
-                    self.collect_mirror(root,dt.datetime(2026,10,30,hour,minute,second,tzinfo=m.TAIPEI),fake)
-                self.assertEqual(fake.t86_calls,fetches)
-                state=mirror.load_state(root/'state/T86-2026-10-30-pending.json')
-                self.assertEqual(state.get('status'),status)
-                self.assertEqual((root/'data-cache/twse/T86-20261030.json.meta.json').exists(),status=='final_failure')
-
-    def test_t86_missed_cutoff_finalizes_before_next_slot_without_fetch(self):
-        with tempfile.TemporaryDirectory() as d:
-            root=Path(d);fake,helper=self.mirror_fixture(root,t86_errors=['fixture unavailable'])
-            with patch.object(mirror,'helper',side_effect=helper):
-                self.collect_mirror(root,dt.datetime(2026,10,30,20,39,59,tzinfo=m.TAIPEI),fake)
-                self.collect_mirror(root,dt.datetime(2026,10,30,20,40,1,tzinfo=m.TAIPEI),fake)
-            self.assertEqual(fake.t86_calls,1)
-            self.assertEqual(mirror.load_state(root/'state/T86-2026-10-30-pending.json')['status'],'final_failure')
 
     def test_pdf_failure_identity_and_final_meta_ignore_list_sha(self):
         with tempfile.TemporaryDirectory() as d:

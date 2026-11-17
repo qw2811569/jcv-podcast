@@ -13,7 +13,8 @@
     "scan-2026-10-03-r16": "R16 把 Python／shell 納入時逐檔看過：post-close-trigger.sh 只讀 active 那一集；public-release-context.py、sync-published-registry.py 只拿本集 air_date 比外部公開日期；scan_biaotai.py 的 Q2 baseline 從已發布的 published-calls 帳本找最近一次，屬另一份契約，不在 registry 列之間選前集",
     "codebase-memory-2026-10-03": "R17 用 codebase-memory-mcp 以函式為單位盤點：逐一走過 registry 各集的 20 個函式（search_code）逐個讀原始碼（get_code_snippet），找出 prepareRevealInputs、priorContextReceipts 兩個先前誤列為非查找的前集查找",
     "codex-r18-2026-10-03": "Codex R18 列出的自訂規則前集查找（ensure-production-episode／run-weekly-scorecard／collect-weekly-scorecard 兩處／script-vs-delivery.py）與 resolvePriorActualTranscript；build-cowork-brief 新增 parent_friday_transcript 後改列 callers",
-    "g13-2026-11-02": "release 5b82bbb8 逐檔補齊 214 個未分類 path；無欄位依原機械規則驗，含欄位逐檔判用途，Q3／formal raw reader 另登記自訂原料契約與 witness；保留所有掃描範圍。"
+    "g13-2026-11-02": "release 5b82bbb8 逐檔補齊 214 個未分類 path；無欄位依原機械規則驗，含欄位逐檔判用途，Q3／formal raw reader 另登記自訂原料契約與 witness；保留所有掃描範圍。",
+    "jp41-merge-2026-11-17": "JP-41 逐檔核對預設端帶入的 9 個模組：FinMind fixture 只處理 signal、錯誤、配額、診斷與行情 dataset；Bridge／Python workspace helper 只解析本機路徑；兩個 Python 測試入口只驗證外部依賴隔離與路徑傳遞。都不讀 episode registry 欄位，也不選上一個週五，列 no_registry_fields；掃描規則不變。"
   },
   "callers": {
     "tools/lib/friday-fixed-units.mjs": {
@@ -365,6 +366,11 @@
     "tools/finmind-research-gate.mjs",
     "tools/fixed-units.test.py",
     "tools/fixtures/card-qa-fonts.mjs",
+    "tools/fixtures/finmind-workspace/api/_lib/abort-signals.js",
+    "tools/fixtures/finmind-workspace/api/_lib/finmind-errors.js",
+    "tools/fixtures/finmind-workspace/api/_lib/finmind-governor.js",
+    "tools/fixtures/finmind-workspace/api/_lib/silentDropLog.js",
+    "tools/fixtures/finmind-workspace/src/lib/dataAdapters/finmindDatasetRegistry.js",
     "tools/fixtures/launcher-snapshot/scripts/ai-git-identity.sh",
     "tools/fixtures/launcher-snapshot/scripts/launch-claude.sh",
     "tools/fixtures/launcher-snapshot/scripts/launch-preflight.sh",
@@ -407,6 +413,7 @@
     "tools/lib/drive-native-adapter.py",
     "tools/lib/transcript-drive-adapter.py",
     "tools/lib/drive-session/bridge-exec.mjs",
+    "tools/lib/drive-session/bridge-local-config.mjs",
     "tools/lib/drive-session/ig-patrol-reader.py",
     "tools/lib/drive-session/readonly-apps-client.py",
     "tools/lib/ep62-copy-cleanup.mjs",
@@ -571,6 +578,7 @@
     "tools/lib/weekly-taiwan-watch.fixture.mjs",
     "tools/lib/weekly-taiwan-watch.mjs",
     "tools/lib/workspace-roots.mjs",
+    "tools/lib/workspace_roots.py",
     "tools/lib/write-cowork-handoff-receipt.py",
     "tools/lint-deliverable.mjs",
     "tools/mark-published.mjs",
@@ -625,6 +633,7 @@
     "tools/sync-transcript-to-notion.mjs",
     "tools/test-finmind-research-gate-mutations.mjs",
     "tools/test-isolated-runtime.mjs",
+    "tools/test-p1-independent.py",
     "tools/test-support/research-gate-fixture.mjs",
     "tools/testlib/audience-brief-fixture.mjs",
     "tools/testlib/friday-copy-fixture.mjs",
@@ -645,7 +654,8 @@
     "tools/voice-feedback.mjs",
     "tools/voice-lexicon-attribution.py",
     "tools/voice-lexicon-candidates.py",
-    "tools/weekly-market-materials.py"
+    "tools/weekly-market-materials.py",
+    "tools/workspace-routing.test.py"
   ],
   "registry_field_witnesses": {
     "tools/export-scorecard-source.mjs": {
