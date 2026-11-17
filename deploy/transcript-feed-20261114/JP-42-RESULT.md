@@ -1,6 +1,6 @@
 # JP-42 正式部署執行收據
 
-新版尚未安裝，新逐字稿排程尚不存在，沒有可驗的下次 05:00 執行時間；正式 Drive 上傳測試失敗，而 #139 使用相同傳檔路徑，所以停止部署。本人先不用操作；Assistant 將轉達傳檔修正的範圍決定。唯讀對帳仍待 12 收據，不能先斷言測試檔未建立；尚未送 Ready。
+沒裝，因為 Drive 上傳在正式機失敗。本人不用再操作；本次交付停止報告，修復與重新部署另行決定。#139 使用相同傳檔路徑，新逐字稿排程未安裝，沒有可驗的下次 05:00；12 唯讀對帳確認固定資料夾仍為原有六檔，沒有留下測試檔。
 
 唯一操作依據是同目錄 [RUNBOOK.md](RUNBOOK.md)。本票沿用 2026-11-16 13:53 的部署與 Drive 無秘密測試檔授權，沒有擴大到權限修復、恢復舊排程、Notion、開發 feed 或整包 release。manifest 是逐檔內容指紋清單；pin 是執行入口預期的固定指紋；timer 是定時啟動工作的排程器。
 
@@ -49,7 +49,7 @@
 | 09 最後唯讀前置（Assistant 代跑） | 11/17 06:01:04.101–06:01:10.235 | 2 | `STOPPED / FORMAL_CLOSURE_NOT_CLEAN`；missing 0、unresolved 0、unshipped 10；未跑到五 lane／receiver |
 | 10 精確 runtime-data 分類後重核（Assistant 代跑） | 11/17 07:02:22.308–07:02:30.791 | 0 | `FINAL_READONLY_PREFLIGHT_PASS`；五 lane 均 ok，receiver `VERIFIED_ONLY` |
 | 11 Drive 真寫入測試（Assistant 代跑） | 11/17 07:02:45.406–07:02:58.041 | 2 | `STOPPED / DRIVE_WRITE_TOOL_ERROR:google_drive.upload_file`；僅一次 upload，結果 `REQUESTED_UNCONFIRMED`，沒有 update 或成功 raw 核回 |
-| 12 寫入結果唯讀對帳 | 尚待 Assistant 代跑收據 | 未有 | 查固定資料夾是否有測試檔，不上傳、不刪除、不改 intent |
+| 12 寫入結果唯讀對帳（Assistant 代跑） | 11/17 08:01:43.908–08:01:54.794 | 0 | `PROBE_NOT_FOUND_BASELINE_LISTING_UNCHANGED`；原有六檔 ID／title 不變，新增、缺少、改名、同名測試檔均 0；寫入／模型回合／分享操作均 0 |
 
 第一次採證枚舉 34,097 個路徑，檢查到第 740 個時，對 `podcast/data/card-jobs/ep62/r063-copy/baseline-before-r063/node_modules` 開一 byte 得到 `[Errno 21] Is a directory`。它是指向正式 repo 內 `node_modules` 的資料夾連結，這是本票採證腳本分類錯誤，不是正式檔案的權限失敗；沒有修改正式檔案或連結。採證腳本只在本票 `.tmp/jp42/`，既有部署工具與封包均未修改。
 
@@ -94,7 +94,7 @@
 
 11 原件 SHA `6c0c38b1bbd5c984e90324fa1d56da7a7235c79069cd797086ace05d2ee3710e`。正式身分仍為 jcv-dev／jcv-dev-joyce-20260605；只有一次 `google_drive.upload_file` 呼叫，07:02:56.812 送出、07:02:57.392 返回工具錯誤，結果保留為 `REQUESTED_UNCONFIRMED`。沒有重試、沒有 update、沒有分享操作或 model turn。`intent.json` 留在正式 `~/.cache/jp42/drive-write-probe-20261117/`，不刪、不改名重交。
 
-本票 probe 沒有保存完整 provider 錯誤正文，只保存 SHA `2445481a049745d8e23b3d34ad1c4b41db9f75e59a399778781cb264e7ff98a2` 與 `file_uri` 片段。因此目前能證明「這條正式傳檔路徑失敗」，不能證明「絕對路徑一律不支援」、也不能把歷史錯誤正文冒稱本次原文；不為補錯誤而重跑寫入。
+可證的完整錯誤鏈是：正式本機檔案已建立 → `file_uri`（工具的檔案來源欄位）絕對路徑字串經 `mcpServer/tool/call` 送出 → `google_drive.upload_file` 回覆 `isError` → probe 記為 `DRIVE_WRITE_TOOL_ERROR:google_drive.upload_file` 並停止 → update／raw 核回未執行 → 12 重新列固定資料夾確認未留下測試檔。**本次 provider（上傳工具背後的服務）的完整錯誤正文與最底層原因未能取得**：本票 probe 沒有保存完整 provider 錯誤正文，只保存 SHA `2445481a049745d8e23b3d34ad1c4b41db9f75e59a399778781cb264e7ff98a2` 與 `file_uri` 片段。因此目前能證明「這條正式傳檔路徑失敗」，不能證明「絕對路徑一律不支援」、也不能把歷史錯誤正文冒稱本次原文；不為補錯誤而重跑寫入。
 
 | 核對面 | #139 每日程式 | 11 真測 |
 | --- | --- | --- |
@@ -106,7 +106,7 @@
 
 實查重建封包 `transcript-drive-adapter.py` 與 #139 source `44a02b28…` 完全相同，檔案 SHA `22d4aba9fed04d7502c4368fb4faf784601ae3abf7140beb5b1af4f967f0138c`；`put()` 第 70–96 行沒有另一條傳檔路徑。下層 `AppServer.rpc()` 只把參數序列化成 JSON 送進 app-server，沒有把檔案內容轉成服務端 file reference（服務可讀取的檔案物件）。完整 #139 與窄包基底的下層差異只有搜尋與 `apps_only` 啟動，`rpc()` AST（解析後的程式結構）相同，沒有漏裝一個已修好的 uploader。機械查核原件為 `.tmp/jp42/upload-path-analysis.json`，不執行正式命令。
 
-**判定：#139 會使用此次未通過的同一條傳檔路徑，沒有已驗證可用的替代，所以不安裝、不啟 timer。** `run-postrecord-drive.py` 的 status 上傳失敗會留下錯誤，但仍可能往下做 ASR；因此不能先啟用，等每日工作自行撞錯。測試失敗發生於 runtime 換檔前，不需要程式回退，也不能將測試檔結果當作已證不存在。
+**判定：#139 會使用此次未通過的同一條傳檔路徑，沒有已驗證可用的替代，所以不安裝、不啟 timer。** `run-postrecord-drive.py` 的 status 上傳失敗會留下錯誤，但仍可能往下做 ASR；因此不能先啟用，等每日工作自行撞錯。測試失敗發生於 runtime 換檔前，不需要程式回退，12 已獨立讀回固定資料夾沒有測試檔；11 原 intent 仍保留未知結果，不改寫歷史失敗。
 
 ### file_uri 的正確契約與處理選項
 
@@ -119,22 +119,33 @@
 
 ### 未知寫入結果的唯讀對帳
 
-12 腳本已備為 `.tmp/jp42/native-drive-probe-readonly-reconcile.py`：重核身分、transport 指紋、intent 指紋與本機測試 bytes；只列固定 folder，對照 08 原有六個 ID／title，若找到唯一同名測試檔再讀 metadata／raw SHA。沒有寫入、刪檔、分享或 model turn，也不改 intent。收據尚未回來，所以測試檔是否存在仍未證；不能以錯誤回覆推定未寫入。
+12 由 Assistant 沙箱外代跑，本票讀回；原件 SHA `677a834005042b55e5a7c8a33e12f41a62a307b8b0b54b60781de92f24a4ea9f`。正式身分與 transport 指紋相同，固定 folder 完整列出六檔（`below_top_k_no_flags`，top_k 100）；相較 08，新增、缺少、改名均 0，同名測試檔 0，狀態 `PROBE_NOT_FOUND_BASELINE_LISTING_UNCHANGED`。所以這次對帳確認失敗寫入沒有在該資料夾留下檔案；範圍限於此次讀回時間與固定資料夾，不冒稱所有 Drive 位置或過去任一瞬間都不存在。沒有可報的測試 Drive ID 或遠端 raw SHA。
+
+對帳沒有寫入、刪檔、分享或 model turn，也不改 intent。本機測試檔 49 bytes，SHA `49b372f3bd9dd6d49eafb26d2b391baa470d36cceea560e2b8390826010ac441`；這是本機內容，不能冒充 Drive 讀回。intent SHA `f66d581b5314e07309351b03d642e453145f307bfc604ad3622e8755ca97dc76`，前後不變，仍為 `REQUESTED_UNCONFIRMED`／`DRIVE_WRITE_TOOL_ERROR`，保留這份失敗歷史。
+
+### 修正後重新部署的必要驗證
+
+1. 先獲得新傳檔實作、正式端授權入口與新封包的明確批准。不能只把本機路徑換成另一種字串；若用 Drive API，必須由 SDK／HTTP 真正讀取並傳送原始 bytes，不把憑證搬到開發機或報告。
+2. 在本機用修正後真正會走的 adapter 驗 create／同 ID update、重名與內容衝突、寫入結果未知後先對帳、錯誤不盲目重交；合成測試只驗程式分流，不代正式能力。
+3. 在同一正式 host、相同授權與相同執行入口，用已批准的無秘密測試檔完成 create→fresh metadata／raw SHA→同 ID update→fresh metadata／raw SHA，留存原 ID、不改分享，保留完整且不含秘密的 provider 錯誤與每步收據。不能拿互動模型寫入成功代無模型 timer 能力。
+4. 檢查修正後的封包閉包、逐檔 manifest 差異、離線測試與新 seal；保留本次封版包，不更改既有操作卡 SHA。重新讀正式 context／runtime／config／pins／units／locks／模型與 Drive 狀態後，依新批准操作卡做備份、窄版安裝、config 片段合併、全部有效 pins 與五 lane／receiver verify-only；任一步失敗按原卡回退，不重裝湊成功。
+5. 最後才啟新 timer，驗 enabled／active／NextElapse 為 05:00 Asia/Taipei、Persistent=false，再等待第一個自然執行，驗正式音檔→large-v3→SRT 尾差→四件 Drive raw SHA／status。EP71／EP72 補件、週五 feed、Notion／本人採用各自驗，不由部署或這份停止報告代證。
 
 ## 尚未進入的安裝與驗收
 
 本次正式 backup attempt 尚未建立，因此沒有本次備份路徑、備份成功或回退成功可宣稱。未上傳／stage runtime 封包，未停止 timers，未取 producer／receiver／worker lock，未換任何 runtime 檔、config、release、pin 或 unit；未 enable/start 新 timer，也未手動 `--tick`。沒有呼叫舊 v3／v4 controller、sudo、chown／chmod 或舊 attempt 恢復操作。唯一正式寫入嘗試是已授權的 11 Drive 測試，不是 runtime 安裝。
 
-尚未證明：Drive create→同 ID update→raw SHA 完成、12 唯讀對帳、正式 470 筆重算、config 只多 `postrecord_drive`、所有有效 pins 同步、新 timer 的 enabled／active／NextElapse、第一次自然 05:00 交件、EP71／EP72 補件、開發端週五 feed、Notion／本人採用。07 模型資源、08 Drive 唯讀、10 五 lane／receiver verify-only 已完成，不能再列為未執行，也不能代真寫入或自然交件。
+尚未證明：本次 provider 完整錯誤正文／精確底層原因、Drive create→同 ID update→raw SHA 完成、正式 470 筆重算、config 只多 `postrecord_drive`、所有有效 pins 同步、新 timer 的 enabled／active／NextElapse、第一次自然 05:00 交件、EP71／EP72 補件、開發端週五 feed、Notion／本人採用。07 模型資源、08 Drive 唯讀、10 五 lane／receiver verify-only 已完成，不能再列為未執行，也不能代真寫入或自然交件。
 
 ## Proof 與接續原件
 
-- 同一份 recipe artifact：`139-137-proof-7ff1`；本次更新納入 10 正式通過、11 真測負件、#139 exact source／RPC 比對、官方文件界線與 12 待補狀態。歷史登入、權限、閉包負件均保留；不是部署完成或 Ready。
+- 同一份 recipe artifact：`139-137-proof-7ff1`；本次更新納入 10 正式通過、11 真測負件、#139 exact source／RPC 比對、官方文件界線與 12 成功對帳。歷史登入、權限、閉包負件均保留；停止報告的 Ready 不代表部署成功。
 - 重建包：`.tmp/deploy-transcript-feed-20261114/package-new/`；隔離檢查：同層 `check-new/`。採證、分析與 proof 檔留在本票 `.tmp/jp42/`，不進 commit；設定內容、憑證與 Environment 全文沒有搬回或輸出。
-- 01–11 已有收據，均不覆寫、不重跑；11 的 intent 與未知結果保留。只等 12 唯讀對帳，不再試上傳。
-- 最終一輪 reviewer 額度尚未使用；部署因真寫入阻點未完成，所以不消耗最終 review、不送 Ready。需要程式／部署工具修正時依 brief 停下回報。
+- 01–12 已有收據，均不覆寫、不重跑；11 的 intent 與未知結果保留，12 只補獨立對帳結論，不再試上傳。
+- 依 11/17 Assistant 最新指示，交付範圍改為「停止報告」，走原定一輪獨立唯讀 review 後送 Ready；Ready 不代表部署成功。需要程式／部署工具修正時仍依 brief 停下，不在本票擴修。
+- proof v10 的手機 390×844、桌面 1280×800 截圖已由 Assistant 代跑，本票親自開圖核對，內容可讀、無水平截斷；手機三欄表格偏擠，本次改為逐項敘述。原圖保留為 `.tmp/jp42/phone-proof-assistant.png`、`desktop-proof-assistant.png`，在 proof 明示是 v10 的顯示檢查，不能代正式部署畫面。本票另以任務瀏覽器讀回 v11，親自檢查手機 390×844 與桌面 1280×800，均可讀、無水平截斷；截圖 `.tmp/jp42/phone-proof-v11.png`、`desktop-proof-v11.png`。
 
-待 Assistant 先讀後代跑的唯一正式命令（只讀）：
+12 的歷史只讀命令（已成功，保留追溯；不要重跑或覆寫收據）：
 
 ```bash
 python3 -B /home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-42-139-137/.tmp/jp42/run.py 12-drive-probe-readonly-reconcile remote /home/chenkuichen/.local/share/shepherdr/worktrees/jcv-podcast/task-42-139-137/.tmp/jp42/native-drive-probe-readonly-reconcile.py
